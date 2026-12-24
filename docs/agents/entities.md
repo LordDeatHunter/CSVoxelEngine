@@ -791,6 +791,41 @@ one rule now (`IItemThief`, `PrizeErrand`): the manager's `SendThieves`/`TakeLoo
 tuning has a thief range (the seagull) alike; a hurt thief drops its errand. The owl keeps no hours (it is about by
 day too) and its head does not follow the player. `BirdTests`; `visual-examples/birds.json`.
 
+**The vulture** (`Vulture`, a `FlyingAnimal` of the desert's days, neutral; `vulture.json` hp 16, `VultureConfig`,
+in ones to threes). It is a scavenger with three interests, briefed every tick by `Simulation/Scavenging` (owned by
+`WildlifeManager`, authoritative side only). **Carrion**: every mob that dies a real death (not an ambient animal, a
+critter or a vulture) leaves a carrion point for `CarrionSeconds` with `CarrionBites` on it, nearby kills merging;
+a vulture within `CarrionRange` wheels over it (`Wheel`: a circle of `CircleRadius` at its hover band, glided with a
+`flap` clip now and then, posture bit `Circling`), then comes down to its own seat in the ring round the meat
+(`ChoosePerchSpot`), and feeds: the `feed` clip with wings half open, a bite off the carrion at each `tear` event,
+hops between. A player within `ShyRange` of a feeding bird crowds it off (`Brief` cuts the clip, `LeavePerch`).
+**The dying**: a player under `WatchHealthFraction` of their health (`IMobTarget.HealthFraction`: the local player's
+and a `ServerPlayer`'s real health) is circled the same way; under `DiveHealthFraction` they are prey: the bird
+stoops from within `DiveRange` (posture bit `Diving`, the `dive` clip, `DiveSpeedFactor`) and rakes at the `rake`
+clip's `impact` (`RakeDamage`), pecks on the ground (`PeckDamage`), each on its `Strike*Seconds` clock. A healthy
+player is left alone. **Hit**, it fights back at whoever hit it for `AngerSeconds`, healthy or not. It drops feathers
+and sometimes a bone, and uses the crow's sounds until it has its own. A mirror reads the perch, the circle and the
+dive from the posture byte and plays the counted actions (rake, peck, feed, takeoff, land, flap) from the attack
+count, like every animal.
+
+**The giant scarab** (`GiantScarab`, hostile; `giant_scarab.json` hp 34, home tier 1, `GiantScarabConfig`; about
+1.2 blocks wide and 0.8 high, so knee to waist; the small `scarab` critter is untouched). It lives in the **desert
+caves**: a cave spawn turn in range of `DesertEcho` becomes a scarab with `CaveSpawnChance`
+(`Simulation/GiantScarabSpawns`, on the rats' ring and under the shared caps), and on the **desert surface by night**
+through `WildlifeSpawnRules` (a rule's `Hours`), where at most `SurfaceMaxNearby` stand within `SurfaceCrowdRadius`.
+By morning (`Animal.FeelHour`, the night factor under `LeaveNightFactor`) one under the open sky (`OpenSkyLight`)
+that nobody has hurt for `HurtMemorySeconds` plays `burrow` (action 3) and is gone when the clip ends (`HasStrayed`,
+no loot). **The fight**: it walks at its target, and between `ChargeMin..MaxRange` with its cooldown up it stops and
+plays the `windup` tell (head down, scraping); the clip's `release` event locks the direction and starts the
+**charge** (`ChargeSpeed` for `ChargeSeconds`, a ram like the tumbleweed's through `WildlifeManager.Ram`: the first
+body it touches takes `ChargeDamage` and is thrown back `ChargeKnockback` and up `ChargeLift`). A charge that touches
+nobody, runs out or stalls on a wall leaves it **winded** (`daze`, hits count `WindedDamageFactor`). In reach it
+**snaps** (`snap` clip's `impact`, `SnapDamage`, `SnapCooldownSeconds`). **The shell**: a hit from within
+`ShellHalfAngleDegrees` of its facing counts only `ShellFrontShare` (`ShellCovers`, `ScaleDamage`); from behind or the
+side, from below its feet or while it is winded it takes the hit in full. It drops bones (no shell item: no recipe has a
+place for one yet). `ZoneLadderTests` holds it in the desert surface zone's band by its snap. A mirror shows the tell,
+the charge's run and the burrow from the counted actions and its moving body.
+
 **Small flyers** (critters that never land: `FlyingAnimal.Perches` false; Blockbench models, `USER_TODO.md`).
 The **bats** (`Bat`, two species): the **bat** of the surface nights (every biome but the frozen and charred ones)
 and the **cave bat** (any cave biome, clusters of `CaveBatGroupMin..Max`). Both jink (a new point within
