@@ -21,6 +21,20 @@ internal interface ISpellForm
     ChannelLook Channel(SpellReading reading) => default;
 
     /// <summary>
+    /// The traits that add nothing to this form, because it already does what they would (a pulse passes through walls
+    /// without phase). A spell's description says so for each one its ring carries (<see cref="SpellText.Description"/>),
+    /// so no trait costs mana and does nothing silently. Empty by default: every trait changes every other form.
+    /// </summary>
+    System.Collections.Generic.IReadOnlyList<string> AddsNothing => [];
+
+    /// <summary>
+    /// The words a description uses for a trait on this form where the trait's own verb would mislead, by trait id
+    /// (on a form that does not travel, bounce turns arrows back rather than bouncing off walls:
+    /// <see cref="SpellForms.TurnsMissilesBack"/>). None by default.
+    /// </summary>
+    System.Collections.Generic.IReadOnlyDictionary<string, string> Verbs => SpellForms.NoVerbs;
+
+    /// <summary>
     /// Delivers one cast, or one tick of a held form (<see cref="FormCast.Seconds"/> long), on the authoritative side.
     /// </summary>
     void Cast(FormCast cast);

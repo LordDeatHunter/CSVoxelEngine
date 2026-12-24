@@ -110,6 +110,10 @@ public static class FormFlightConfig
     public const float GustFlySpeed = 18f;
     public const int GustCrescents = 3;
 
+    /// <summary>The widest a gust's landing at the end of its middle reaches, in blocks (what a pull or a blind
+    /// there spreads over).</summary>
+    public const float GustLandSize = 3f;
+
     // --- Chain bolt ---
 
     /// <summary>How many times the bolt jumps on by itself, and what each point of the chain trait adds.</summary>

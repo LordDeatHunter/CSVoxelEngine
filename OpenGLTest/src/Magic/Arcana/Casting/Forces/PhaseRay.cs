@@ -31,4 +31,15 @@ internal static class PhaseRay
         end = from + direction * length;
         return null;
     }
+
+    /// <summary>
+    /// Where a field form of <paramref name="cast"/> (a bubble, a slam) is set down: the crosshair's spot, or for a
+    /// phasing spell the first mob behind the blocks the look meets within the reach (its feet), when there is one.
+    /// </summary>
+    public static Vector3 TargetOf(FormCast cast)
+    {
+        if (cast.Traits.Tuning.Phase <= 0) return cast.Target;
+        var mob = Walk(cast.World, cast.Caster.Eye, cast.Caster.Forward, cast.Reading.Reach, out _);
+        return mob?.Position ?? cast.Target;
+    }
 }

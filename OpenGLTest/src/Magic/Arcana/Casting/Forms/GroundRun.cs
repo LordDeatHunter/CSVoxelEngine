@@ -19,6 +19,8 @@ internal sealed class GroundRun
     private float _z;
     private int _floor;
     private float _gap;
+    private float _lastX;
+    private float _lastZ;
 
     private GroundRun(ChunkManager chunks, Vector3 heading, float x, int floor, float z)
     {
@@ -40,6 +42,10 @@ internal sealed class GroundRun
 
     /// <summary>Whether a wall, a wide gap or the edge of the loaded world ended it.</summary>
     public bool Ended { get; private set; }
+
+    /// <summary>The flat unit normal of the wall that ended it, zero when it was not a wall (a gap, the edge of the
+    /// loaded world, or still running).</summary>
+    public Vector3 WallNormal { get; private set; }
 
     /// <summary>
     /// A run that starts on the ground at or just under <paramref name="feet"/> along the flat part of
@@ -67,6 +73,30 @@ internal sealed class GroundRun
     /// <summary>A second run from where this one is, along <paramref name="heading"/> (a vine's branch).</summary>
     public GroundRun? Fork(Vector3 heading) => Ended || !OnGround ? null : From(Position, heading, _chunks);
 
+    /// <summary>A run that glances off the wall that ended this one (its heading mirrored off the wall), from the last
+    /// spot before the wall; null when no wall ended it or there is no ground to go on.</summary>
+    public GroundRun? Rebounded()
+    {
+        if (WallNormal == Vector3.Zero) return null;
+        var heading = Heading - 2f * Vector3.Dot(Heading, WallNormal) * WallNormal;
+        if (heading.LengthSquared() < 1e-6f) heading = -Heading;
+        return From(new Vector3(_lastX, _floor, _lastZ), heading, _chunks);
+    }
+
+    /// <summary>A run that goes on along the same heading on the far side of the wall that ended this one, if that
+    /// wall is at most <paramref name="thickness"/> blocks thick and there is ground beyond it; null otherwise.</summary>
+    public GroundRun? Beyond(int thickness)
+    {
+        if (WallNormal == Vector3.Zero) return null;
+        for (var through = 1; through <= thickness + 1; through++)
+        {
+            var at = new Vector3(_lastX, _floor, _lastZ) + Heading * through;
+            if (Blocks(MathUtils.FloorToInt(at.X), _floor, MathUtils.FloorToInt(at.Z))) continue;
+            return From(at, Heading, _chunks);
+        }
+        return null;
+    }
+
     /// <summary>Runs <paramref name="distance"/> blocks on; false once it has ended.</summary>
     public bool Advance(float distance)
     {
@@ -84,6 +114,8 @@ internal sealed class GroundRun
     {
         var fromX = MathUtils.FloorToInt(_x);
         var fromZ = MathUtils.FloorToInt(_z);
+        _lastX = _x;
+        _lastZ = _z;
         _x += Heading.X * step;
         _z += Heading.Z * step;
         var x = MathUtils.FloorToInt(_x);
@@ -101,6 +133,7 @@ internal sealed class GroundRun
             if (!climbs)
             {
                 Ended = true;
+                WallNormal = WallNormalOf(fromX, fromZ, x, z);
                 return;
             }
             _floor++;
@@ -117,6 +150,16 @@ internal sealed class GroundRun
         }
         _gap += step;
         if (_gap > FormFlightConfig.RunMaxGapBlocks) Ended = true;
+    }
+
+    // The face of the wall a step from (fromX, fromZ) into (x, z) ran into: the one axis whose move alone is blocked,
+    // or straight back at a corner, where both or neither are
+    private Vector3 WallNormalOf(int fromX, int fromZ, int x, int z)
+    {
+        var xWall = x != fromX && Blocks(x, _floor, fromZ);
+        var zWall = z != fromZ && Blocks(fromX, _floor, z);
+        if (xWall == zWall) return -Heading;
+        return xWall ? new Vector3(-MathF.Sign(Heading.X), 0f, 0f) : new Vector3(0f, 0f, -MathF.Sign(Heading.Z));
     }
 
     // A cell a run cannot enter

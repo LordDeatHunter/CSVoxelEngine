@@ -21,7 +21,8 @@ four groups (everyday, force, oddity, worldly), and 10 fusions in `fusions/<id>.
   "studies": 4,                                    // different carriers to scan to learn it
   "pay": "health",                                 // optional: a spell with this aspect active costs health, not mana
   "heart": { "form": "spray", "noun": "Spray", "text": "a spray of flame", "held": true,
-             "cost": 4, "power": 2, "reach": 6, "size": 1, "duration": 0 },   // the spell's form as a heart
+             "cost": 4, "power": 2, "reach": 6, "size": 1, "duration": 0,     // the spell's form as a heart
+             "says": [] },                         // optional: trait ids its text already says (echo's pulse: phase)
   "ring": { "burn": 1 },                           // traits it adds from a ring place (and as a heart), by strength
   "greater": { "studies": 2, "adds": { "linger": 1 }, "text": "leaves burning ground" }
 }
@@ -94,11 +95,11 @@ outward text is how the shipped class reads it.
 | `leech` | Leech | Part of the damage dealt heals the caster. | Turns a little mana back into health. | cost 2, power .1 |
 | `repeat` | Echo | The spell repeats by itself from the same spot a moment later, once per strength. | The self effect fires again a moment later. | cost 3, power -.1 |
 | `lift` | Lift | Mobs float up, then drop; a falling form flips upward before it falls. | You become light: slow falls and higher jumps for a while. | cost 1.5, size .05, duration .15 |
-| `bounce` | Bounce | Traveling forms bounce off blocks instead of stopping (once per strength); a point form reflects arrows and enemy spells; **a held form returns those that reach the tip, a pane takes one more crack per strength.** | A pane in front of you returns arrows and enemy spells. | cost 1.5, reach .2, duration .1 |
+| `bounce` | Bounce | Traveling forms bounce off blocks instead of stopping (once per strength); a point form reflects arrows and enemy spells; **a held form returns those that reach the tip, a pane takes one more crack per strength; a lance, shard or chain glances off the wall's face, a ground run turns off the wall; a gust turns the arrows and enemy spells in its cone back.** | A pane in front of you returns arrows and enemy spells. | cost 1.5, reach .2, duration .1 |
 | `devour` | Devour | Grows stronger with every mob or plant it passes through; if it eats nothing it turns back on the caster. **A plant is grazed, never removed; a held form only grows.** | Grazes on a plant at your feet, which feeds you a little. | cost 1.5, power .2, size .1 |
-| `phase` | Phase | Passes through blocks to reach what is behind them, and shatters glass and ice on the way. **Only glass and ice the world generated (`shatters`, never a player-placed cell).** | A ping that outlines ores and mobs behind stone for a moment. | cost 2, power -.1, reach .25 |
+| `phase` | Phase | Passes through blocks to reach what is behind them, and shatters glass and ice on the way. **Only glass and ice the world generated (`shatters`, never a player-placed cell). A ground run carries on past a wall up to `PhaseRunWallBlocks` thick per strength; a dome or slam is set on the first mob along the look behind the wall; a pulse already passes walls, so phase adds nothing to it and its text says so.** | A ping that outlines ores and mobs behind stone for a moment. | cost 2, power -.1, reach .25 |
 | `stick` | Stick | Shards stick in the target: it bleeds a little, and storm and gravity spells are drawn to it. | A short-lived armor of metal on you. | cost 1.5, power .1, duration .1 |
-| `seek` | Seek | Bolts curve to the nearest mob, boulders roll after enemies, walls walk. **A held form leans onto the nearest mob near its aim; a field settles on one.** | A small helper spirit follows you and strikes what hits you. | cost 2, reach .15, duration .1 |
+| `seek` | Seek | Bolts curve to the nearest mob, boulders roll after enemies, walls walk. **A held form leans onto the nearest mob near its aim; a field settles on one; a lance and its shards turn toward one per block flown (`Forces/Steering`); a ground run forks toward one each `SeekRunLookBlocks` (`Forces/RunWill`); a gust leans its cone onto one; a chain that meets no mob aims at the nearest in reach.** | A small helper spirit follows you and strikes what hits you. | cost 2, reach .15, duration .1 |
 | `cloud` | Cloud | Leaves a lingering cloud of the spell's element where it lands (steam scalds, frost chills). | A cloud of the element around you, which keeps mobs back. | cost 1.5, power -.05, size .2, duration .3 |
 | `linger` | Linger | Leaves a short-lived patch of the element on the ground: burning ground, ice, vines, magma. | The patch forms around your feet and does not touch you. | cost 2, size .1, duration .3 |
 | `split` | Split | On hit the spell splits into smaller copies that scatter (one more per strength). | Copies of the self effect reach your nearest ally too. | cost 2.5, power -.15 |
@@ -185,7 +186,10 @@ so a stronger circle never costs less. `SpellReading` has `Form`, `Traits` (stro
 `SpellText` generates from data: `Name` (the one or two strongest ring aspects' adjectives and the heart's noun,
 "Scalding Spray", or the heart's name and noun with an empty ring, "Fire Spray"; when the heart would fuse with the
 leading ring aspect the fusion's name stands in for its adjective, "Steam Spray"; "Greater " leads for a greater heart),
-`Description` (one sentence from the heart text and the trait verbs), `Hint` (shown until first cast: the form, how many
+`Description` (one sentence from the heart text and the trait verbs: a verb the heart's `says` lists is left out, a
+form's `ISpellForm.Verbs` stands in for a trait's own verb on it, each verb is said once, a text that already has a
+clause takes "; it also ..." instead of a second "that", and a trait in the form's `AddsNothing` that a ring orb brings
+is told: "Phase adds nothing to a pulse."), `Hint` (shown until first cast: the form, how many
 ring orbs, and whether something cancels or fuses, without saying what) and `Verdict` (a refusal's text).
 
 ```csharp
@@ -400,6 +404,10 @@ scenario ops `circle`, `learn`, `orb`, `bind` (see `dev-tools.md`), `visual-exam
 half, where frames are drawn. `CircleCastRules.TryCast` compiles the circle to its `SpellReading` and judges it with
 the old spells' own `CastPacing`, mana (or health, for a spell paid in blood: `CastVerdict.NoHealth`) and cooldown, so
 the slot wheel, the HUD line and the tip's ready glow treat a circle like any spell. There is no fizzle or backfire.
+A held button that is refused (no mana, no health to pay with, a staff that cannot cast the circle) or that sweeps onto a
+spell table (which opens only on a fresh press) says why on the HUD toast once a hold (`Magic/CastRefusalNotice`, on
+`RightClickAction.Refusals`, read by the staff's click and `ChargeCasting.Release`; letting go resets it). The verdict is
+the client's own prediction of the server's rule, so a client tells the same.
 
 - **A form** (`ISpellForm`) is how the heart sends the spell out. `SpellForms.Of(reading.Form.Form)` finds it by the
   heart's `form` key; a heart whose form has no class yet casts `PlainBoltForm`, a plain bolt in its color. Shipped:
@@ -424,7 +432,8 @@ the slot wheel, the HUD line and the tip's ready glow treat a circle like any sp
   `time_slowed`, arrows and enemy spells crawl; players are never slowed), `SlamForm` (gravity: a ring at the caster's
   feet or the aim whose mobs rise, hang and are thrown down), `PaneForm` (mirror: a pane before the caster facing the
   aim that sends arrows and enemy spells back to where they came from, cracks with each and breaks), `MawForm`
-  (hunger: hunts mobs and wild plants, grows with each meal, and with none turns back and bites its caster),
+  (hunger: hunts mobs and wild plants, grows with each meal, and with none turns back and bites its caster; a plant is
+  `MawBody.IsPlant`: no solid, flammable, not a fluid and swaying, so a dungeon's rope and a cobweb are left alone),
   `PulseForm` (echo: a ring that flies through walls, shoves and hurts each mob once and shatters generated glass and
   ice) and `SpiritForm` (soul: a spirit that picks hostile targets itself, strikes and comes home). Bosses, minibosses
   and bodies taller than `GripMaxBodyHeight` resist being held, lifted, pulled or thrown (`Forces/SpellGrip.Resists`).
@@ -454,8 +463,10 @@ the slot wheel, the HUD line and the tip's ready glow treat a circle like any sp
     (`Mob.Blind`).
     What resists a grip (`Forces/SpellGrip.Resists`) is never lifted and takes only a share of a pull.
   - **Hooks:** `Tune` (once per cast), `OnMob`, `OnCell`, `OnCast` (after each delivery, echoes included) and `OnLand`
-    (a `TraitLand`: the form ended somewhere, reported through `FormWorld.Land`; the ground runs, the volley's shards and
-    the held forms never land).
+    (a `TraitLand`: the form ended somewhere, reported through `FormWorld.Land`). Every form that is not held lands once
+    where it ends: a lance at its last pierce or its reach, the volley once for all its shards (`SharedLanding`, when the
+    last shard ends), a ground run at the end of its run (a vine's branches do not), a gust at the far edge of its cone,
+    a chain at the mob or its reach, and a split's splinters each where they end. Only the held forms never land.
 - **Holding a mob** (`HoldResistance`): a boss and a miniboss (the entity's data flags) are never held, a big body
   only for a share of the time, and a mob just released cannot be held again for `TraitEffectConfig.HoldRestSeconds`.
   Every form or trait that holds, lifts, pulls or throws asks it (`FormTargets.Shove` for a push).
@@ -514,7 +525,12 @@ more, discovered once; a pulse shatters generated glass and leaves placed glass)
    `ClearWay`). Deal damage through `FormWorld.Hit` and report cells through `FormWorld.Touch`, so the traits apply.
 3. A held form returns its look from `Channel(reading)` (`ChannelForm.Stream` or `Beam`); a thrown one that flies
    launches a `SpellBody` subclass kept beside the form.
-4. Put its numbers in `CircleCastConfig`, add a row to `SpellFormsTests` if it has a rule of its own, and film it with
+4. Make every trait do something on it: a flying body reads `FormTuning.Seek`, `Phase` and `Bounces` (`Forces/Steering`,
+   `Forces/PhaseRay`, `BoltBody.Reflect`, `BodySweep.Move` with the face normal), a ground run takes a `Forces/RunWill`,
+   and it calls `FormWorld.Land` once where it ends. A trait that truly has nothing to do on it goes in
+   `ISpellForm.AddsNothing`, which the circle's text then says; a trait that does something else on it than its verb
+   says names that in `ISpellForm.Verbs`. `SteeringTraitsTests` and `CircleCompilerTests` hold every form to this.
+5. Put its numbers in `CircleCastConfig`, add a row to `SpellFormsTests` if it has a rule of its own, and film it with
    a `channel` step in `visual-examples/spell-forms.json`.
 
 **How to add a trait.** One file and its data row:
@@ -546,7 +562,8 @@ multiplies every lasting effect's duration by `1 + SelfCastConfig.ChargeDuration
 **What it does** (`Magic/Arcana/Casting/Self/`). `SelfReading.Of(reading)` reads the circle on yourself: the heart's
 strength is its tier plus the tier of every active ring orb of its own aspect (doubles make it stronger), and every
 other active ring orb adds its traits (times its tier, greater adds included); the heart's own ring traits are its
-effect already and are not added. A fused heart takes its first parent's form and so its heart effect. `SelfDelivery`
+effect already and are not added: one that another orb brings (a greater orb's adds) raises the heart's strength
+instead of being listed twice. A fused heart takes its first parent's form and so its heart effect. `SelfDelivery`
 runs the heart (`ISelfHeart`, one class per form in `Self/Hearts/`, found by `SelfHearts` through `CastDiscovery`),
 then each ring trait's `ISpellTrait.OnSelf(SelfCast, strength)`, then shows the wrap. `SelfCast` is what they receive:
 the caster, the target (the caster, or the ally a split reached), the readings and the `FormCast` any body belongs to;

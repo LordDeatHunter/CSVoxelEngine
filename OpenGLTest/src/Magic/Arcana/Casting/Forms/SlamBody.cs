@@ -12,7 +12,8 @@ namespace VoxelEngine.Magic.Arcana.Casting.Forms;
 /// point of lift; they hang for a beat (a share of the reading's duration); then every mob in the ring takes the cast's
 /// damage and traits and the lifted ones are thrown down, the harder for heavy. Bosses and big mobs keep their feet
 /// (<see cref="SpellGrip"/>) but still take the slam. The ring centers on a mob with stuck metal near the aimed spot,
-/// or with seek on the nearest mob there, and returns missiles over it while it bounces.
+/// or with seek on the nearest mob there, and returns missiles over it while it bounces; a phasing ring is laid under
+/// the first mob behind the wall the aim meets (<see cref="PhaseRay.TargetOf"/>).
 /// </summary>
 internal sealed class SlamBody : SpellBody
 {
@@ -47,7 +48,7 @@ internal sealed class SlamBody : SpellBody
     private static Vector3 Center(FormCast cast)
     {
         var world = cast.World;
-        var at = cast.Target;
+        var at = PhaseRay.TargetOf(cast);
         foreach (var mob in SpellTargeting.Within(world.Mobs, at, FieldFormsConfig.SlamMetalReach))
         {
             if (!StuckMetal.Has(mob)) continue;

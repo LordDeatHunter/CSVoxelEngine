@@ -55,6 +55,10 @@ public sealed class ArcanaAspectDefinition
         public float? Reach { get; set; }
         public float? Size { get; set; }
         public float? Duration { get; set; }
+
+        /// <summary>The trait ids the heart's text already says (a pulse "passes through walls"), so a description
+        /// does not say them twice.</summary>
+        public string[]? Says { get; set; }
     }
 
     /// <summary>The <c>greater</c> object.</summary>

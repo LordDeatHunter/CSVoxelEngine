@@ -240,4 +240,61 @@ public sealed class CircleCompilerTests
         var name = SpellText.Name(Read(SpellCircle.Of(first).With(0, new ArcanaOrb(second))));
         Assert.StartsWith(fused.Name, name);
     }
+
+    // Every base heart alone and with each single orb of either tier, then the random sample
+    private static IEnumerable<SpellCircle> HeartsWithEachOrb() =>
+        Catalog.Base.SelectMany(heart => Places().Select(orb => SpellCircle.Of(heart).With(0, orb))).Concat(Sample(20));
+
+    private static int Count(string text, string part)
+    {
+        var count = 0;
+        for (var at = text.IndexOf(part, StringComparison.Ordinal); at >= 0; at = text.IndexOf(part, at + part.Length, StringComparison.Ordinal))
+            count++;
+        return count;
+    }
+
+    [Fact]
+    public void NoDescriptionSaysAThingTwice()
+    {
+        foreach (var circle in HeartsWithEachOrb())
+        {
+            var reading = Read(circle);
+            var text = SpellText.Description(reading);
+            var form = VoxelEngine.Magic.Arcana.Casting.SpellForms.Of(reading.Form.Form);
+            foreach (var amount in reading.Traits)
+            {
+                var verb = form.Verbs.GetValueOrDefault(amount.Trait.Id) ?? amount.Trait.Verb;
+                Assert.True(Count(text, verb) <= 1, $"'{text}' says '{verb}' twice");
+            }
+            Assert.True(Count(text, " that ") <= 1, $"'{text}' strings one clause onto another");
+            var self = SpellText.SelfDescription(reading);
+            var sentences = self.Split(". ", StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(sentences.Length, sentences.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            // On yourself the heart's own traits are what its effect already is: never said again in their own words
+            foreach (var own in reading.Heart.Aspect.Ring)
+                Assert.DoesNotContain(own.Trait.Self.TrimEnd('.'), self);
+        }
+    }
+
+    [Fact]
+    public void ATraitThatAddsNothingToItsFormIsSaidToAndOnlyWhenTheRingBringsIt()
+    {
+        var checkedOne = false;
+        foreach (var heart in Catalog.Base)
+        {
+            var idle = VoxelEngine.Magic.Arcana.Casting.SpellForms.Of(heart.Heart.Form).AddsNothing;
+            foreach (var traitId in idle)
+            {
+                var name = Catalog.Traits[traitId].Name;
+                Assert.DoesNotContain(name + " adds nothing", SpellText.Description(Read(SpellCircle.Of(heart))));
+                foreach (var orb in Catalog.Base.Where(o => o.Ring.Any(t => t.Trait.Id == traitId)))
+                {
+                    var text = SpellText.Description(Read(SpellCircle.Of(heart).With(0, new ArcanaOrb(orb))));
+                    Assert.Contains(name + " adds nothing", text);
+                    checkedOne = true;
+                }
+            }
+        }
+        Assert.True(checkedOne, "no form declares a trait that adds nothing to it");
+    }
 }

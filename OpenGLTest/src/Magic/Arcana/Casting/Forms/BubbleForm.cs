@@ -9,5 +9,7 @@ internal sealed class BubbleForm : ISpellForm
 {
     public string Id => "bubble";
 
+    public System.Collections.Generic.IReadOnlyDictionary<string, string> Verbs => SpellForms.TurnsMissilesBack;
+
     public void Cast(FormCast cast) => cast.World.Launch(new BubbleBody(cast));
 }

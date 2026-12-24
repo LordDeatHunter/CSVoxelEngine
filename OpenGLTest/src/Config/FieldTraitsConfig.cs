@@ -66,6 +66,10 @@ public static class FieldTraitsConfig
     /// <summary>How many cells around a phasing spell's landing it shatters, per point (a cube's half side).</summary>
     public const int PhaseShatterReach = 1;
 
+    /// <summary>How thick a wall a phasing ground run (spikes, vines) burrows through to come out on its far side, in
+    /// blocks, per point.</summary>
+    public const int PhaseRunWallBlocks = 3;
+
     // --- Seek ---
 
     /// <summary>How far a seeking form looks for a mob, in blocks, per point.</summary>
@@ -80,6 +84,14 @@ public static class FieldTraitsConfig
     /// <summary>How fast a seeking boulder rolls after a mob once it landed, blocks a second, and for how long.</summary>
     public const float SeekRollSpeed = 6f;
     public const float SeekRollSeconds = 2.5f;
+
+    /// <summary>How often a seeking ground run (spikes, vines) looks for a mob to turn toward, in blocks run, and how
+    /// far it turns each time, radians per point.</summary>
+    public const float SeekRunLookBlocks = 1f;
+    public const float SeekRunTurn = 0.35f;
+
+    /// <summary>How far past the edge of its cone a seeking gust turns its aim toward a mob, radians per point.</summary>
+    public const float SeekAimTurn = 0.3f;
 
     // --- Glow ---
 

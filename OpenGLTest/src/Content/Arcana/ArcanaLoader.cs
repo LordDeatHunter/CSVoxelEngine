@@ -103,7 +103,7 @@ internal static class ArcanaLoader
             throw new InvalidOperationException(
                 $"Arcana aspect '{path}' has greater.studies {d.Greater?.Studies}; expected 1 or more.");
         var aspect = Common(id, d, path, traits, group, studies, greaterStudies);
-        aspect.Heart = CompileHeart(d.Heart, path);
+        aspect.Heart = CompileHeart(d.Heart, path, traits);
         return aspect;
     }
 
@@ -173,7 +173,8 @@ internal static class ArcanaLoader
         return list;
     }
 
-    private static HeartForm CompileHeart(ArcanaAspectDefinition.HeartDefinition? h, string path)
+    private static HeartForm CompileHeart(ArcanaAspectDefinition.HeartDefinition? h, string path,
+        IReadOnlyDictionary<string, ArcanaTrait> traits)
     {
         if (h == null || Blank(h.Form) || Blank(h.Noun) || Blank(h.Text) || Blank(h.Self) || h.Held == null)
             throw new InvalidOperationException(
@@ -183,8 +184,14 @@ internal static class ArcanaLoader
             if (value is { } v && float.IsFinite(v) && (v > 0f || (zeroOk && v == 0f))) return v;
             throw new InvalidOperationException($"Arcana aspect '{path}' has heart.{field} {value}; expected a number above 0.");
         }
+        foreach (var said in h.Says ?? [])
+            if (!traits.ContainsKey(said))
+                throw new InvalidOperationException($"Arcana aspect '{path}' has heart.says '{said}', which is no trait.");
         return new HeartForm(h.Form!, h.Noun!, h.Text!, h.Held.Value, Positive(h.Cost, "cost"), Positive(h.Power, "power"),
-            Positive(h.Reach, "reach"), Positive(h.Size, "size"), Positive(h.Duration, "duration", zeroOk: true), h.Self!);
+            Positive(h.Reach, "reach"), Positive(h.Size, "size"), Positive(h.Duration, "duration", zeroOk: true), h.Self!)
+        {
+            Says = h.Says ?? [],
+        };
     }
 
     private static void LinkOpposites(List<ArcanaAspect> aspects, Dictionary<string, ArcanaAspect> byId,

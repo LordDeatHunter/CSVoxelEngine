@@ -9,7 +9,7 @@
   "heart": {
     "form": "vines",
     "noun": "Vines",
-    "text": "creeping vines along the ground",
+    "text": "a creeping vine that branches along the ground",
     "self": "Heals you slowly while you stand still.",
     "held": false,
     "cost": 6,

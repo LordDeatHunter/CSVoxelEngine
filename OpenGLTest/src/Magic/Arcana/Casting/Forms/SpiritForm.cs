@@ -8,5 +8,7 @@ internal sealed class SpiritForm : ISpellForm
 {
     public string Id => "spirit";
 
+    public System.Collections.Generic.IReadOnlyDictionary<string, string> Verbs => SpellForms.TurnsMissilesBack;
+
     public void Cast(FormCast cast) => cast.World.Launch(new SpiritBody(cast));
 }

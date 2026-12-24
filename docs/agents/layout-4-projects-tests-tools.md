@@ -177,9 +177,11 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Magic/                       # (Arcana/Casting/SpellFormsTests: the form and trait registries, the bodies' wire form;
                                #   FormRulesTests, TraitRulesTests: a rule per form and per trait on a CastingServer;
                                #   SpellChargeTests: the charge rule, its wire forms, every shape drawn; FieldFormsTests and FieldTraitsTests: the
-                               #   field forms' and their traits' rules; Self/SelfHeartRulesTests and SelfTraitRulesTests: each
+                               #   field forms' and their traits' rules; SteeringTraitsTests: seek, phase and bounce change
+                               #   every flying and ground form, and each lands where it ends; Self/SelfHeartRulesTests and SelfTraitRulesTests: each
                                #   heart's and trait's rule on yourself, and every heart with every orb cast on yourself)
-                               #   the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
+                               #   the cast rules, pacing and held-staff lookup, a refused cast told once a hold
+                               #   (CastRefusalNoticeTests), the spell effects (bolt flight,
                                #   (Book/: the Arcanum's scan rules, hold clock, page and sketch, look label, prompt,
                                #   cards and codecs, BookScanRulesTests)
                                #   impact rules, the element impacts on a server world), the stages (beam, aura,

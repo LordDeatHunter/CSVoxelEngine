@@ -9,7 +9,8 @@ namespace VoxelEngine.Magic.Arcana.Casting.Self;
 /// What a circle does cast on yourself, read from its <see cref="SpellReading"/>: the heart gives the main effect, at
 /// a strength of its tier plus every active ring orb of its own aspect (doubles make it stronger), and every other
 /// active ring orb adds its traits' self effects. The heart's own ring traits are what the heart's effect already is,
-/// so they are not added twice. Pure and deterministic, like the reading.
+/// so they are not added twice: one that another orb brings (a greater orb's extra trait) strengthens the heart's
+/// effect instead. Pure and deterministic, like the reading.
 /// </summary>
 /// <param name="HeartStrength">The heart effect's strength, at least 1.</param>
 /// <param name="Traits">The ring's traits with their summed strengths, strongest first (ties by id).</param>
@@ -36,7 +37,11 @@ internal sealed record SelfReading(int HeartStrength, IReadOnlyList<TraitAmount>
             .OrderByDescending(t => t.Strength).ThenBy(t => t.Trait.Id, StringComparer.Ordinal).ToList();
         return new SelfReading(strength, list);
 
-        void Add(ArcanaTrait trait, int amount) => traits[trait] = traits.GetValueOrDefault(trait) + amount;
+        void Add(ArcanaTrait trait, int amount)
+        {
+            if (heart.Ring.Any(own => own.Trait == trait)) strength += amount;
+            else traits[trait] = traits.GetValueOrDefault(trait) + amount;
+        }
     }
 
     /// <summary>The strength of <paramref name="traitId"/> among the ring's traits, 0 when it has none.</summary>

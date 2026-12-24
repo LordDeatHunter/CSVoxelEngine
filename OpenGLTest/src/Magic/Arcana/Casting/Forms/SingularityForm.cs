@@ -9,6 +9,8 @@ internal sealed class SingularityForm : ISpellForm
 {
     public string Id => "singularity";
 
+    public System.Collections.Generic.IReadOnlyDictionary<string, string> Verbs => SpellForms.TurnsMissilesBack;
+
     public void Cast(FormCast cast) => cast.World.Launch(new SingularityBody(cast, IsBlackHole(cast)));
 
     /// <summary>Whether <paramref name="cast"/> makes a black hole: a singularity its traits made heavier than plain.</summary>

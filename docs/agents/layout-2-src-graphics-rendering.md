@@ -228,6 +228,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       CastRisk.cs              # the pure fizzle roll and backfire damage, with the gear resistance hook
       CastPacing.cs            # one caster's pace (the spell's interval: cast cooldown or channel tick; network slack
                                #   passed in) and whether the last delivery continued a held channel
+      CastRefusalNotice.cs     # why a held cast cannot start (no mana, no health, a staff that cannot cast it, a spell
+                               #   table under the aim), told on the HUD toast once a hold
       CastRules.cs             # the pure cast judgement: held staff, selected bound slot, valid recipe, pacing,
                                #   then mana spent (or, for a client's prediction, only checked)
       CastVerdict.cs           # why a cast was refused, or Cast
@@ -274,6 +276,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           SpellLook.cs, WetMobs.cs, SpellDiscoveries.cs # a spell's color and sprite; the mobs soaked; the discovery flourish's queue
           SpellBodyShape.cs, TraitGate.cs # what a body is drawn as (the view's last field); a trait's once-per-while gate
           HoldResistance.cs, StuckMetal.cs # who can be held and for how long (bosses never); the mobs with shards in them
+          SharedLanding.cs     # one landing for a cast of many bodies (the volley's shards): reported when the last one ends
           Charging/            # SpellCharge (the charge rule: level, cost, the charged reading), HeldCharge (a player's
                                #   held charge), ChargeLook (what the others are shown), ChargeOrbs (GL-free: the orbs' places)
           Forms/               # PlainBoltForm and BoltBody (the fallback), SprayForm, BoulderForm and BoulderBody, BeamForm;
@@ -285,7 +288,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   Pulse, Spirit
           Forces/              # what the field forms and traits share: SpellGrip (draw, lift, who resists), MissileGrip (enemy
                                #   arrows and spells: slow, return, swallow), Seeking (nearest prey, a capped turn), PhaseRay
-                               #   (a way through blocks)
+                               #   (a way through blocks, the target a phasing field is set on), Steering (a flying body's
+                               #   seek turn per block flown), RunWill (seek, phase and bounce on a ground run)
           Traits/              # BurnTrait, ChillTrait, SoakTrait, HeavyTrait, PushTrait; RootTrait, ChainTrait,
                                #   LeechTrait and ThreadBody, StickTrait and StuckBody, LingerTrait, CloudTrait, ZoneTraits
                                #   and ZoneBody, SplitTrait and SplinterBody, WitherTrait, EncaseTrait and IceBody,

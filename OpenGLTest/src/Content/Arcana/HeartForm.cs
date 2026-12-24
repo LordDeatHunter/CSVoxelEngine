@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace VoxelEngine.Content.Arcana;
 
 /// <summary>
@@ -16,4 +18,9 @@ namespace VoxelEngine.Content.Arcana;
 /// <param name="Self">What the heart does cast on yourself (sneak + right-click), one sentence
 /// (<c>Your skin turns to stone ...</c>).</param>
 public sealed record HeartForm(string Form, string Noun, string Text, bool Held, float Cost, float Power, float Reach,
-    float Size, float Duration, string Self);
+    float Size, float Duration, string Self)
+{
+    /// <summary>The trait ids <see cref="Text"/> already says (<c>a ring pulse that passes through walls</c> says phase):
+    /// a description leaves their verbs out, so nothing is said twice.</summary>
+    public IReadOnlyList<string> Says { get; init; } = [];
+}
