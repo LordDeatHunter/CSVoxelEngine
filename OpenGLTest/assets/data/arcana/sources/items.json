@@ -205,6 +205,14 @@
       "earth": 16,
       "earth+": 4
     },
+    "sky_boulder": {
+      "earth": 16,
+      "air": 8
+    },
+    "raptor_feather": {
+      "air": 12,
+      "storm": 4
+    },
     "vulcanite_shard": {
       "fire": 12,
       "metal": 12

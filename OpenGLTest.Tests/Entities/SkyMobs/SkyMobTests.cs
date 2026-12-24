@@ -14,9 +14,10 @@ namespace VoxelEngine.Tests.Entities.SkyMobs;
 /// The sky mobs' own rules, driven headless: both kinds' shipped models satisfy their contracts (a walker's
 /// model is no flyer's, and a model that falls short names its file), the zone difficulty never eases with the
 /// tier and only a big zone takes the bruiser, a mob of a bigger zone is tougher and the golem outclasses a
-/// first-layer hellbrute, an idle galeraptor holds its hover band over the island, its strike and the golem's
-/// shockwave land only at their clips' impact on targets in reach, the golem's ledge caution keeps it on
-/// its island, and the galeraptor notices a target only from its own shorter range.
+/// first-layer hellbrute, an idle galeraptor holds its hover band over the island, the golem's shockwave lands
+/// only at its clip's impact on targets in reach, the golem's ledge caution keeps it on its island, and the
+/// galeraptor notices a target only from its own shorter range. The galeraptor's duel has its own class
+/// (<see cref="GaleraptorDuelTests"/>).
 /// </summary>
 public sealed class SkyMobTests
 {
@@ -109,7 +110,7 @@ public sealed class SkyMobTests
         Assert.True(bigRaptor.Tier > smallRaptor.Tier);
         Assert.True(bigRaptor.MaxHealth > smallRaptor.MaxHealth);
         Assert.Equal(bigRaptor.MaxHealth, bigRaptor.Health);
-        Assert.True(bigRaptor.DiveDamage >= smallRaptor.DiveDamage);
+        Assert.True(bigRaptor.RakeDamage >= smallRaptor.RakeDamage);
 
         // Where it walks (only the big zones, SkyDifficulty.AllowsBruiser) the golem is tougher and hits harder than a
         // brute on hell's first layer: the sky comes after hell
@@ -128,7 +129,7 @@ public sealed class SkyMobTests
     public void AGaleraptorNoticesOnlyWithinItsOwnShorterRange()
     {
         var chunks = StoneFloor();
-        var raptorRadius = MobConfig.GaleraptorNoticeRadiusBlocks;
+        var raptorRadius = GaleraptorConfig.NoticeRadiusBlocks;
         Assert.True(raptorRadius < MobConfig.MobNoticeRadiusBlocks, "the galeraptor should be shorter-sighted");
 
         // Between the two ranges: a golem (the shared range) chases the target, the galeraptor does not
@@ -150,7 +151,7 @@ public sealed class SkyMobTests
         var chunks = StoneFloor();
         var raptor = new Galeraptor(Raptor, new Vector3(8.5f, FloorTop + 10f, 8.5f), spawnIn: false);
         var half = new Vector3(raptor.BodyHalfWidth, raptor.BodyHalfHeight, raptor.BodyHalfWidth);
-        var slack = MobConfig.GaleraptorBobBlocks + 0.25f;
+        var slack = GaleraptorConfig.BobBlocks + 0.25f;
 
         for (var i = 0; i < (int)(20f / Dt); i++)
         {
@@ -158,76 +159,9 @@ public sealed class SkyMobTests
             Assert.False(BoxSweep.IsColliding(raptor.Position, half, chunks), "the galeraptor entered the island");
             if (i < (int)(8f / Dt)) continue;
             Assert.InRange(raptor.Position.Y - raptor.BodyHalfHeight - FloorTop,
-                MobConfig.GaleraptorHoverMinBlocks - slack, MobConfig.GaleraptorHoverMaxBlocks + slack);
+                GaleraptorConfig.HoverMinBlocks - slack, GaleraptorConfig.HoverMaxBlocks + slack);
         }
         Assert.Equal(raptor.MaxHealth, raptor.Health);
-    }
-
-    [Fact]
-    public void TheGaleraptorsStrikeLandsOnlyAtItsDiveImpactWhileInReach()
-    {
-        var chunks = StoneFloor();
-        var raptor = new Galeraptor(Raptor, new Vector3(8.5f, FloorTop + 6f, 8.5f), spawnIn: false);
-        var target = PlayerAt(8.5f, 8.5f);
-
-        var impacts = 0;
-        for (var i = 0; i < (int)(12f / Dt) && impacts < 2; i++)
-        {
-            raptor.Update(Dt, chunks, target);
-            var diving = raptor.IsDiving;
-            if (!raptor.TryTakeDiveImpact()) continue;
-            impacts++;
-            Assert.True(diving, "the strike landed after the dive clip had ended");
-            Assert.True(Galeraptor.InDiveReach(raptor.Position, target.Eye), "struck from out of reach");
-        }
-        Assert.Equal(2, impacts);
-
-        // Through the manager: the strike hurts a target under it, and one that leaves during the stoop takes nothing
-        var manager = new SkyMobManager(Raptor, null);
-        var drops = new DropManager();
-        var under = PlayerAt(8.5f, 8.5f);
-        manager.Spawn(Galeraptor.EntityName, new Vector3(8.5f, FloorTop + 6f, 8.5f), spawnIn: false);
-        for (var i = 0; i < (int)(8f / Dt) && under.DamageTaken == 0; i++)
-            manager.Update(Dt, chunks, drops, [under]);
-        Assert.True(under.DamageTaken > 0, "the galeraptor never struck the target under it");
-
-        var dodging = new SkyMobManager(Raptor, null);
-        var dodger = PlayerAt(8.5f, 8.5f);
-        var stooping = (Galeraptor)dodging.Spawn(Galeraptor.EntityName, new Vector3(8.5f, FloorTop + 6f, 8.5f), spawnIn: false)!;
-        for (var i = 0; i < (int)(6f / Dt) && !stooping.IsDiving; i++)
-            dodging.Update(Dt, chunks, drops, [dodger]);
-        Assert.True(stooping.IsDiving, "the galeraptor never dove at a target under it");
-        dodger.Eye += new Vector3(30f, 0f, 0f);
-        for (var i = 0; i < (int)(1.2f / Dt); i++)
-            dodging.Update(Dt, chunks, drops, [dodger]);
-        Assert.Equal(0, dodger.DamageTaken);
-    }
-
-    [Fact]
-    public void ACarriedTargetHangsBelowTheRaptorWhichLetsGoUnderACeiling()
-    {
-        var chunks = StoneFloor();
-        var raptor = new Galeraptor(Raptor, new Vector3(8.5f, FloorTop + 6f, 8.5f), spawnIn: false);
-        var target = PlayerAt(10.5f, 9.5f);
-        raptor.Grab(target);
-
-        // However the load is hoisted, the bird rides on top of it: over the same column, its feet above the eye
-        for (var i = 0; i < (int)(1f / Dt); i++)
-        {
-            target.Eye += new Vector3(0.02f, MobConfig.GaleraptorCarryLiftSpeed * Dt, 0f);
-            raptor.Update(Dt, chunks, target);
-            Assert.True(raptor.IsCarrying);
-            Assert.True(raptor.Feet.Y > target.Eye.Y, $"the raptor's feet {raptor.Feet} sank below the eye {target.Eye}");
-            Assert.True(new Vector2(raptor.Position.X - target.Eye.X, raptor.Position.Z - target.Eye.Z).Length() < 1e-3f,
-                "the raptor drifted off the carried target's head");
-        }
-
-        // A ceiling over the head leaves the bird no room there, so the talons open
-        var cell = raptor.CarryPositionFor(target.Eye);
-        chunks.Chunks[Vector3.Zero].SetBlockRaw((int)MathF.Floor(cell.X), (int)MathF.Floor(cell.Y), (int)MathF.Floor(cell.Z),
-            ContentRegistry.RequireBlock("stone").Id, 0);
-        raptor.Update(Dt, chunks, target);
-        Assert.False(raptor.IsCarrying);
     }
 
     [Fact]

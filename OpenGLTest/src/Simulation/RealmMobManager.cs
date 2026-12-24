@@ -280,7 +280,7 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     protected abstract void Attack(TMob mob, IReadOnlyList<IMobTarget> targets);
 
     /// <summary>The seconds of the frame <see cref="UpdateMobs"/> is running, for attacks that last longer than
-    /// their impact event (a raptor's carry).</summary>
+    /// their impact event (a boss's fight clock).</summary>
     protected float FrameDelta { get; private set; }
 
     /// <summary>How fast a player walking into a grounded <paramref name="mob"/> shoves it aside.</summary>

@@ -213,7 +213,8 @@ public abstract class RiggedMob : Mob
     // Unit horizontal direction to the mob's right
     protected Vector3 Right => new(MathF.Cos(Facing), 0f, -MathF.Sin(Facing));
 
-    private Vector3 HalfExtents => new(BodyHalfWidth, BodyHeight * 0.5f, BodyHalfWidth);
+    /// <summary>The collision body's half extents about <see cref="Mob.Position"/>.</summary>
+    protected Vector3 HalfExtents => new(BodyHalfWidth, BodyHeight * 0.5f, BodyHalfWidth);
 
     /// <summary>The looping clip a dormant mob lies in (a dungeon's sleeper, <see cref="Doze"/>).</summary>
     public const string SleepClip = "sleep";
@@ -516,6 +517,8 @@ public abstract class RiggedMob : Mob
         var along = _velocity.X * Forward.X + _velocity.Z * Forward.Z;
         var leanTarget = Math.Clamp(along * LeanPerSpeed, -MaxLean, MaxLean) - (_inWater ? WaterLean : 0f);
         _lean = MathUtils.Damp(_lean, IsDying ? 0f : leanTarget, 8f, deltaTime);
+        // A flyer set down on the ground levels out of whatever turn it banked into
+        _bank = MathUtils.Damp(_bank, 0f, FlightLeanRate, deltaTime);
     }
 
     /// <summary>
@@ -535,10 +538,11 @@ public abstract class RiggedMob : Mob
     /// (<see cref="Mob.Swims"/>) flies the same way through water: the seabed is its floor
     /// (<see cref="FlightSteering.GroundBelow"/>), its goal height and its climb stay under the surface
     /// (<see cref="FlightSteering.SwimCeiling"/>) and it never steers into a dry cell or into water shallower than
-    /// its <see cref="MinSwimDepth"/> (<see cref="FlightSteering.AvoidDry"/>).
+    /// its <see cref="MinSwimDepth"/> (<see cref="FlightSteering.AvoidDry"/>). With <paramref name="faceGoal"/> false it
+    /// keeps the facing its owner gave it (a flyer circling a target it watches).
     /// </summary>
     protected void Fly(Vector3? goal, bool chasing, float speedFactor, float deltaTime, ChunkManager chunks,
-        (float Sink, float Gravity)? glide = null)
+        (float Sink, float Gravity)? glide = null, bool faceGoal = true)
     {
         if (Flight is not { } flight)
             throw new InvalidOperationException($"Entity '{Type.Name}' has no flight tuning and cannot fly.");
@@ -577,7 +581,7 @@ public abstract class RiggedMob : Mob
             _velocity = steered;
 
             var toGoal = new Vector3(aim.X - Position.X, 0f, aim.Z - Position.Z);
-            if (toGoal.LengthSquared() > MobConfig.MobFlightArriveBlocks * MobConfig.MobFlightArriveBlocks)
+            if (faceGoal && toGoal.LengthSquared() > MobConfig.MobFlightArriveBlocks * MobConfig.MobFlightArriveBlocks)
                 FaceYaw(YawOf(toGoal), deltaTime);
         }
 
@@ -606,18 +610,20 @@ public abstract class RiggedMob : Mob
         if (Flies) LeanIntoFlight(deltaTime);
     }
 
-    /// <summary>A flyer's frame held at <paramref name="center"/>, moving with <paramref name="velocity"/>: a load's
-    /// carrier pinned to what it hauls, so no steering and no sweep, only its clips and its lean. False, and nothing
-    /// moves, when the body would overlap a solid there.</summary>
-    protected bool TryHoldAt(Vector3 center, Vector3 velocity, float deltaTime, ChunkManager chunks)
+    /// <summary>A flyer's frame flown at exactly <paramref name="velocity"/>, with no steering, floor rule or wall
+    /// probe: a committed rush nothing bends (zero holds it where it is). The body still sweeps through
+    /// <see cref="BoxSweep"/>, so it never enters a solid cell; it faces the way it flies and its clips and lean run.
+    /// Returns whether a solid stopped it on any axis.</summary>
+    protected bool Rush(Vector3 velocity, float deltaTime, ChunkManager chunks)
     {
-        if (BoxSweep.IsColliding(center, HalfExtents, chunks)) return false;
-        Position = center;
         _velocity = velocity;
         _flightClock += deltaTime;
+        var across = new Vector3(velocity.X, 0f, velocity.Z);
+        if (across.LengthSquared() > 1e-4f) FaceYaw(YawOf(across), deltaTime);
+        var stopped = SweepBody(deltaTime, chunks);
         AdvancePose(deltaTime);
         LeanIntoFlight(deltaTime);
-        return true;
+        return stopped;
     }
 
     /// <summary>The water depth a swimmer (<see cref="Mob.Swims"/>) needs: <see cref="Fly"/> treats shallower water as
@@ -724,8 +730,9 @@ public abstract class RiggedMob : Mob
         }
     }
 
-    // Moves the body by its velocity one axis at a time (X, Z, then Y), stopping each at a solid
-    private void SweepBody(float deltaTime, ChunkManager chunks)
+    // Moves the body by its velocity one axis at a time (X, Z, then Y), stopping each at a solid; returns whether
+    // any axis was stopped
+    private bool SweepBody(float deltaTime, ChunkManager chunks)
     {
         var movement = _velocity * deltaTime;
         var half = HalfExtents;
@@ -752,5 +759,6 @@ public abstract class RiggedMob : Mob
         {
             IsGrounded = false;
         }
+        return hitX || hitZ || hitY;
     }
 }

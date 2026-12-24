@@ -696,7 +696,7 @@ public class World
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay, _debris,
                 clientMode, serverMode);
             Throws = new ThrowAction(this, _chunkManager, _dropManager, _goblins, _hellMobs, _caveMobs, _skeletons, _kings,
-                _sandworms, _wildlife, _mobs, _projectiles, clientMode, serverMode ? null : _leaves);
+                _sandworms, _wildlife, _mobs, _projectiles, clientMode, serverMode ? null : _leaves, _skyMobs);
             DoorSwings = new DoorSwings(_chunkManager);
             Fishing = new FishingManager(FlagInventoryChanged);
             Interactions = new BlockInteractions(this, _chunkManager, _dropManager, _campfires, _querns, _kilns,
@@ -1449,6 +1449,11 @@ public class World
         LeftClick.UpdateSelection();
         FrameProfiler.End(ProfileSection.Raycast);
     }
+
+    /// <summary>Scenario seam: the nearest galeraptor not in an attack starts <paramref name="attack"/> on the player now,
+    /// whatever its cooldowns say; false with none free (or none that can, a boulder with no ground near).</summary>
+    internal bool BeginRaptorAttack(RaptorAttack attack) =>
+        _skyMobs?.BeginRaptorAttack(attack, Camera, _chunkManager) == true;
 
     /// <summary>Scenario seam: damages every live mob (see <see cref="MobDirector.DamageAllMobs"/>).</summary>
     internal void DamageAllMobs(int amount) => Director.DamageAllMobs(amount);

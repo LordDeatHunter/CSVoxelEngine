@@ -555,8 +555,12 @@ public static class NetFraming
     /// 154: chain armor and furnace parts. Every work station record ends with its second input (id and count) and the
     /// result it last finished (which a trip hammer repeats), every kiln record with whether its retort is fitted, and
     /// every tanning vat record carries the hide its batch holds (a vat tans one bath kind at a time). An older peer
-    /// would misread the station snapshot.</summary>
-    public const int ProtocolVersion = 154;
+    /// would misread the station snapshot.
+    /// 155: the galeraptor's duel. A <see cref="NetEntityKind.Galeraptor"/> entry's item field is its phase
+    /// (<c>RaptorPhase</c>) instead of the id of a carried player (it carries nobody now), and its live ground mark
+    /// follows it as a <see cref="NetEntityKind.RaptorMark"/> entry (<see cref="NetRaptorMark"/>); an older peer would
+    /// misplay its clips and take the mark for an unknown entity.</summary>
+    public const int ProtocolVersion = 155;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

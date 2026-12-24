@@ -28,6 +28,7 @@ internal sealed class ThrowAction
     private readonly DropManager _dropManager;
     private readonly GoblinManager? _goblins;
     private readonly HellMobManager? _hellMobs;
+    private readonly SkyMobManager? _skyMobs;
     private readonly CaveMobManager? _caveMobs;
     private readonly SkeletonManager? _skeletons;
     private readonly SkeletonKingManager? _kings;
@@ -48,9 +49,10 @@ internal sealed class ThrowAction
     internal ThrowAction(World world, ChunkManager chunkManager, DropManager dropManager, GoblinManager? goblins,
         HellMobManager? hellMobs, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings,
         SandwormManager? sandworms, WildlifeManager? wildlife, List<Mob> mobs, List<ThrownProjectile> projectiles,
-        bool clientMode, LeafParticleSystem? leaves)
+        bool clientMode, LeafParticleSystem? leaves, SkyMobManager? skyMobs = null)
     {
         _leaves = leaves;
+        _skyMobs = skyMobs;
         _kings = kings;
         _sandworms = sandworms;
         _wildlife = wildlife;
@@ -83,7 +85,8 @@ internal sealed class ThrowAction
     /// <summary>Rebuilds the projectile list (<c>_projectiles</c>) from the player's throws, the
     /// goblins' stones, the hell casters' fire bolts, the shardlings' crystal shards, the spiders' webs, the scorpions'
     /// spat venom, the ashcallers' and the Magma Elemental's magma bolts and its smash's boulders, the skeletons' arrows, the Skeleton Kings'
-    /// bones, the sandworm's spat sand, the venom spitters' globs and the fire wisps' firebolts, with indexed loops so a frame allocates no enumerator. A client's managers fly none of those: it draws its
+    /// bones, the sandworm's spat sand, the venom spitters' globs, the fire wisps' firebolts and the galeraptors' feathers
+    /// and boulders, with indexed loops so a frame allocates no enumerator. A client's managers fly none of those: it draws its
     /// own throws and the server's projectiles instead (<see cref="Networking.Client.ClientMirror.Projectiles"/>).</summary>
     internal void RefreshProjectiles()
     {
@@ -92,6 +95,11 @@ internal sealed class ThrowAction
         if (_clientMode) AddProjectiles(_world.ClientMirror.Projectiles);
         if (_goblins != null) AddProjectiles(_goblins.Stones);
         if (_hellMobs != null) AddProjectiles(_hellMobs.Bolts);
+        if (_skyMobs != null)
+        {
+            AddProjectiles(_skyMobs.Feathers);
+            AddProjectiles(_skyMobs.Boulders);
+        }
         if (_caveMobs != null)
         {
             AddProjectiles(_caveMobs.Shards);

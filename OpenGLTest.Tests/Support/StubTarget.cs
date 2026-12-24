@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Player;
@@ -49,14 +50,27 @@ internal sealed class StubTarget(Vector3 eye) : IMobTarget
     /// <summary>How many hits it blocked.</summary>
     public int Blocked { get; private set; }
 
+    /// <summary>How many hits landed on it, harmless ones (a push) included.</summary>
+    public int HitsTaken { get; private set; }
+
+    /// <summary>The greatest upward speed any hit, landed or blocked, asked for.</summary>
+    public float MaxLift { get; private set; }
+
+    /// <summary>The horizontal knockback of the last hit that landed: its direction scaled by its speed.</summary>
+    public Vector3 LastKnockback { get; private set; }
+
     public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift, string? attacker = null)
     {
+        MaxLift = MathF.Max(MaxLift, lift);
         if (Blocks == kind)
         {
             Blocked++;
             return false;
         }
         DamageTaken += damage;
+        HitsTaken++;
+        var away = new Vector3(awayHorizontal.X, 0f, awayHorizontal.Z);
+        LastKnockback = away.LengthSquared() > 1e-8f ? Vector3.Normalize(away) * knockbackSpeed : Vector3.Zero;
         return true;
     }
 

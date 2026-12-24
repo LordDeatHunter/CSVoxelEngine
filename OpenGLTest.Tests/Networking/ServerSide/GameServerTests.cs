@@ -2914,43 +2914,76 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
-    public void ACarryingRaptorNamesItsLoadAndTheCarriedClientsMirrorRidesOnItsHead()
+    public void AClientSeesTheRaptorsSwoopFeathersAndBoulderAndIsHitOnceByEach()
     {
-        using var client = Connect("Carried");
+        using var client = Connect("Duelist");
         var player = PlayerOf(client);
-        var spawn = client.Server!.Value.Spawn;
-        Assert.True(_world.SpawnEntity(Galeraptor.EntityName, spawn + new Vector3(0f, 3f, 0f)));
+        player.Creative = false;
+        player.Flying = false;
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var chunks = _world.GetChunkManager();
+        Assert.True(_world.SpawnEntity(Galeraptor.EntityName, arena.Eye + new Vector3(3f, 3f, 0f)));
         var raptor = (Galeraptor)Assert.Single(_world.SkyMobs, m => m is Galeraptor);
-        raptor.Grab(player);
-
         var inbox = InboxOf(client);
-        var sw = Stopwatch.StartNew();
-        while (sw.Elapsed.TotalSeconds < 5
-               && inbox.Entities?.Exists(e => e.Kind == NetEntityKind.Galeraptor && e.ItemId == player.Id) != true)
-        {
-            _server.Pump(0.01);
-            Thread.Sleep(5);
-            DrainAll();
-        }
-        var entry = Assert.Single(inbox.Entities!, e => e.Kind == NetEntityKind.Galeraptor);
-        Assert.Equal(player.Id, entry.ItemId);
-
-        // The carried client pins the bird over its own eye, which runs ahead of the server's copy, and a snapshot
-        // naming nobody lets it fly free again
+        var feather = ContentRegistry.RequireItem(RaptorAttacks.FeatherItem).Id;
+        var boulder = ContentRegistry.RequireItem(RaptorAttacks.BoulderItem).Id;
         var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
         try
         {
             mirror.GetChunkManager().Headless = true;
-            mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!, player.Id);
-            var bird = (Galeraptor)Assert.Single(mirror.SkyMobs, m => m is Galeraptor);
-            Assert.True(bird.IsCarrying);
-            mirror.Camera.TestTeleport(spawn + new Vector3(0f, 5f, 0f), 0f, 0f);
-            mirror.ClientMirror.AnimateMirrors(0.016f);
-            Assert.Equal(bird.CarryPositionFor(mirror.Camera.Position), bird.Position);
-            Assert.True(bird.Feet.Y > mirror.Camera.Position.Y, "the bird hangs below the carried player's eye");
 
-            mirror.ClientMirror.ApplyNetworkEntities([entry with { ItemId = 0 }], player.Id);
-            Assert.False(bird.IsCarrying);
+            // Runs one attack to its end, standing still: what the client was sent on the way, and how often it was hurt
+            (HashSet<RaptorPhase> Phases, HashSet<RaptorMarkKind> Marks, HashSet<ushort> Flying, int Hurts) Run(RaptorAttack attack)
+            {
+                var phases = new HashSet<RaptorPhase>();
+                var marks = new HashSet<RaptorMarkKind>();
+                var flying = new HashSet<ushort>();
+                var hurts = 0;
+                TickUntil(() => !raptor.IsEngaged, "the raptor never came free");
+                player.Status.Heal(player.Status.Max);
+                var health = player.Health;
+                Assert.True(raptor.Begin(attack, player, chunks), $"the {attack} would not start");
+                var sw = Stopwatch.StartNew();
+                while (raptor.IsEngaged && sw.Elapsed.TotalSeconds < 40)
+                {
+                    Tick(0.02);
+                    if (player.Health < health) hurts++;
+                    health = player.Health;
+                    if (inbox.Entities is not { } entities) continue;
+                    mirror.ClientMirror.ApplyNetworkEntities(entities, player.Id);
+                    foreach (var entry in entities)
+                    {
+                        if (entry.Kind == NetEntityKind.RaptorMark) marks.Add(NetRaptorMark.Unpack(entry).Kind);
+                        if (entry.Kind == NetEntityKind.Projectile) flying.Add(entry.ItemId);
+                        if (entry.Kind != NetEntityKind.Galeraptor) continue;
+                        phases.Add((RaptorPhase)entry.ItemId);
+                        // The client's own raptor shows the phase it was sent, and the mark sent with it
+                        var bird = (Galeraptor)Assert.Single(mirror.SkyMobs, m => m is Galeraptor);
+                        Assert.Equal((RaptorPhase)entry.ItemId, bird.Phase);
+                        Assert.Equal(entities.Exists(e => e.Kind == NetEntityKind.RaptorMark && e.Id == entry.Id), bird.Mark != null);
+                    }
+                }
+                Assert.False(raptor.IsEngaged, $"the {attack} never ended");
+                Assert.False(player.IsDead);
+                return (phases, marks, flying, hurts);
+            }
+
+            var swoop = Run(RaptorAttack.Swoop);
+            Assert.Contains(RaptorPhase.SwoopTell, swoop.Phases);
+            Assert.Contains(RaptorPhase.Rake, swoop.Phases);
+            Assert.Contains(RaptorMarkKind.Swoop, swoop.Marks);
+            Assert.Equal(1, swoop.Hurts);
+
+            var volley = Run(RaptorAttack.Volley);
+            Assert.Contains(RaptorPhase.Volley, volley.Phases);
+            Assert.Contains(feather, volley.Flying);
+            Assert.Equal(1, volley.Hurts);
+
+            var drop = Run(RaptorAttack.Boulder);
+            Assert.Contains(RaptorPhase.BoulderCarry, drop.Phases);
+            Assert.Contains(RaptorMarkKind.Boulder, drop.Marks);
+            Assert.Contains(boulder, drop.Flying);
+            Assert.Equal(1, drop.Hurts);
         }
         finally
         {

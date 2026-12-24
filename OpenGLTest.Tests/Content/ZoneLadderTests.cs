@@ -71,14 +71,28 @@ public sealed class ZoneLadderTests
                 CaveDifficulty.Multiplier(MobConfig.CaveMaxTier)),
         ],
         [7] = [Foe.Of("cinder_knight", MobConfig.CinderKnightMeleeDamage, MobConfig.CinderKnightMeleeCooldownSeconds)],
-        // The golem walks only the islands' outer, tier-two zones (the galeraptor dives in packs, too seldom alone to
-        // weigh against a walker's trade)
+        // The golem walks only the islands' outer, tier-two zones, where the galeraptor is at its strongest too
         [8] =
         [
             Foe.Of("cloudgolem", MobConfig.CloudgolemSlamDamage, MobConfig.CloudgolemSlamCooldownSeconds,
                 SkyDifficulty.Multiplier(SkyZone.BigTier)),
+            BigZoneRaptor(),
         ],
     };
+
+    // The galeraptor of a big zone as it is spawned there: its pool, and its rake every swoop it lands (the rest after
+    // a hit, the tell at a calm raptor's pace, the folded hold and the rush from the ring it circles at)
+    private static Foe BigZoneRaptor()
+    {
+        var big = SkyZoneFinder.Center(zone => zone.Tier == SkyZone.BigTier);
+        var type = EntityRegistry.Require(Galeraptor.EntityName);
+        var raptor = new Galeraptor(type, new System.Numerics.Vector3(big.X, WorldGenerationConfig.SkyIslandBottomY + 30f, big.Y));
+        var tell = raptor.Animation.Find(Galeraptor.DiveClip)!.Events.First(e => e.Name == Galeraptor.LockEvent).Time
+                   * GaleraptorConfig.CalmTellStretch;
+        var rush = GaleraptorConfig.StandoffBlocks / GaleraptorConfig.SwoopSpeed;
+        return new Foe(Galeraptor.EntityName, raptor.MaxHealth, raptor.RakeDamage,
+            GaleraptorConfig.RestAfterHitSeconds + tell + GaleraptorConfig.SwoopLockSeconds + rush);
+    }
 
     private static string Read(Kit kit, Foe foe) =>
         $"{foe.Name} vs {kit.Name}: {CombatModel.HitsToDie(kit, foe)} hits to die, {CombatModel.BlowsToKill(kit, foe)} blows "

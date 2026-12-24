@@ -272,7 +272,7 @@ internal sealed class ClientMirror
                 if (existing is CrawlerMob crawling) crawling.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
                 if (existing is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
                 if (existing is SkeletonKing king) king.MirrorNet(entry.ItemId);
-                if (existing is Galeraptor raptor) raptor.MirrorCarry(entry.ItemId);
+                if (existing is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
                 if (!_serverMode && existing.Health < before)
                     Strikes.ShowDamageNumber(existing, before - existing.Health);
                 continue;
@@ -302,6 +302,7 @@ internal sealed class ClientMirror
 
         ApplySandwormTargets(entities);
         ApplyMagmaMarks(entities);
+        ApplyRaptorMarks(entities);
 
         ApplyNetworkDrops(entities);
 
@@ -366,31 +367,12 @@ internal sealed class ClientMirror
         }
     }
 
-    /// <summary>Advances the mirrored drops between snapshots (spin clock and glide) and pins each carrying galeraptor
-    /// on its load's head; a client frame's tick, after the mobs' and remote players' own.</summary>
+    /// <summary>Advances the mirrored drops between snapshots (spin clock and glide); a client frame's tick, after the
+    /// mobs' and remote players' own.</summary>
     internal void AnimateMirrors(float deltaTime)
     {
         foreach (var drop in _netDrops.Values)
             drop.AnimateMirror(deltaTime);
-        PinCarriers();
-    }
-
-    // A raptor rides on the head of the player it carries: this client's own eye (which runs ahead of the server's
-    // copy, so the snapshot alone would leave the bird trailing below) or a remote player's drawn eye
-    private void PinCarriers()
-    {
-        foreach (var mob in _netMobs.Values)
-        {
-            if (mob is not Galeraptor { CarriedNetId: not 0 } raptor) continue;
-            var id = raptor.CarriedNetId;
-            if (id == SelfId)
-            {
-                raptor.PinMirrorOver(Camera.Position);
-                continue;
-            }
-            var index = IndexOfRemote(id);
-            if (index >= 0) raptor.PinMirrorOver(_remotePlayers[index].Eye);
-        }
     }
 
     /// <summary>
@@ -619,6 +601,20 @@ internal sealed class ClientMirror
         }
     }
 
+    // The live ground mark of each galeraptor, the entry sharing its id: a mirror holds the one this snapshot lists
+    // (none when it lists none)
+    private void ApplyRaptorMarks(IReadOnlyList<NetEntity> entities)
+    {
+        foreach (var (id, mob) in _netMobs)
+        {
+            if (mob is not Galeraptor raptor) continue;
+            RaptorMark? mark = null;
+            foreach (var entry in entities)
+                if (entry.Kind == NetEntityKind.RaptorMark && entry.Id == id) mark = NetRaptorMark.Unpack(entry);
+            raptor.MirrorMark(mark);
+        }
+    }
+
     private readonly List<MagmaMark> _magmaMarks = [];
 
     // The live ground marks of each Magma Elemental, entries sharing its id: a mirror holds exactly the ones this
@@ -731,7 +727,7 @@ internal sealed class ClientMirror
         if (mob is CrawlerMob crawler) crawler.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
         if (mob is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
         if (mob is SkeletonKing king) king.MirrorNet(entry.ItemId);
-        if (mob is Galeraptor raptor) raptor.MirrorCarry(entry.ItemId);
+        if (mob is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
         return mob;
     }
 
