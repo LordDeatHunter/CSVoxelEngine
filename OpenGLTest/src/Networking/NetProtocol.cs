@@ -634,8 +634,10 @@ public static class NetFraming
     /// 170: tapping rubber trees. The station snapshot ends with the drained tap holes (<c>TapManager.WriteNet</c>: a
     /// count, then each hole's cell and the latex it has left), and each <see cref="NetMessage.PlayerList"/> entry ends
     /// with the tap hole its sap extractor drains (a bool, then the cell and the side byte); an older peer would misread
-    /// both frames.</summary>
-    public const int ProtocolVersion = 170;
+    /// both frames.
+    /// 171: a column's terrain carries its corner sky frost weight after the climate (<see cref="Chunks.ColumnTerrain.SkyFrost"/>,
+    /// the sky grass's tint); an older peer would misread the column payload.</summary>
+    public const int ProtocolVersion = 171;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

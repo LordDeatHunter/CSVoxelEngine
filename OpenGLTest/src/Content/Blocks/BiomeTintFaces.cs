@@ -118,14 +118,16 @@ public sealed class BiomeTintFaces
     }
 
     /// <summary>Parses a palette name, case-blind: null or <c>"grass"</c> is the default,
-    /// <c>"foliage"</c> the other; anything else throws naming the block's file.</summary>
+    /// <c>"foliage"</c> and <c>"sky"</c> the others; anything else throws naming the block's file.</summary>
     internal static BiomeTintPalette ParsePalette(string? name, string path)
     {
         if (name == null || string.Equals(name, "grass", StringComparison.OrdinalIgnoreCase))
             return BiomeTintPalette.Grass;
         if (string.Equals(name, "foliage", StringComparison.OrdinalIgnoreCase))
             return BiomeTintPalette.Foliage;
+        if (string.Equals(name, "sky", StringComparison.OrdinalIgnoreCase))
+            return BiomeTintPalette.Sky;
         throw new InvalidOperationException(
-            $"Block '{path}' names biome tint palette '{name}'; valid palettes are 'grass' and 'foliage'.");
+            $"Block '{path}' names biome tint palette '{name}'; valid palettes are 'grass', 'foliage' and 'sky'.");
     }
 }

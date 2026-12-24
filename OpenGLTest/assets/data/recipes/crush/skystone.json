@@ -1,0 +1,6 @@
+{
+  // Skystone crushed (in the quern, or broken with a hammer) into four stone pebbles, like stone
+  "input": "block/skystone",
+  "result": "item/stone_pebble",
+  "count": 4
+}

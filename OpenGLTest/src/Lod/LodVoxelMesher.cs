@@ -113,7 +113,7 @@ internal static class LodVoxelMesher
         private byte[] _kind = [];
         private byte[] _tops = [];
         private int[] _skyTop = [];
-        private Vector3[] _grassTint = [], _foliageTint = [];
+        private Vector3[] _grassTint = [], _foliageTint = [], _skyTint = [];
         private float _yMin = float.MaxValue, _yMax = float.MinValue;
         private bool _full;
 
@@ -186,6 +186,7 @@ internal static class LodVoxelMesher
             var lattice = _span + 1;
             _grassTint = new Vector3[lattice * lattice];
             _foliageTint = new Vector3[lattice * lattice];
+            _skyTint = new Vector3[lattice * lattice];
             for (var li = 0; li < lattice; li++)
             for (var lj = 0; lj < lattice; lj++)
             {
@@ -193,12 +194,12 @@ internal static class LodVoxelMesher
                 if (source.Supplies(baseCx + li, baseCz + lj))
                 {
                     var column = source.GetColumn(baseCx + li, baseCz + lj);
-                    BiomeTint.TintsFromClimate(column.CornerWarmth, column.CornerWetness, out _grassTint[k],
-                        out _foliageTint[k]);
+                    BiomeTint.TintsFromClimate(column.CornerWarmth, column.CornerWetness, column.CornerSkyFrost,
+                        out _grassTint[k], out _foliageTint[k], out _skyTint[k]);
                 }
                 else
                 {
-                    BiomeTint.LatticeTints(baseCx + li, baseCz + lj, out _grassTint[k], out _foliageTint[k]);
+                    BiomeTint.LatticeTints(baseCx + li, baseCz + lj, out _grassTint[k], out _foliageTint[k], out _skyTint[k]);
                 }
             }
         }
@@ -463,7 +464,12 @@ internal static class LodVoxelMesher
         // The tint at a region-local position, bilinear over its chunk column's lattice corners like the chunk mesher
         private Vector3 SampleTint(BiomeTintPalette palette, Vector3 local)
         {
-            var grid = palette == BiomeTintPalette.Foliage ? _foliageTint : _grassTint;
+            var grid = palette switch
+            {
+                BiomeTintPalette.Foliage => _foliageTint,
+                BiomeTintPalette.Sky => _skyTint,
+                _ => _grassTint,
+            };
             var lattice = _span + 1;
             var cx = Math.Clamp((int)local.X >> Chunk.SizeShift, 0, _span - 1);
             var cz = Math.Clamp((int)local.Z >> Chunk.SizeShift, 0, _span - 1);

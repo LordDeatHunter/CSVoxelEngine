@@ -1,0 +1,52 @@
+{
+  // The sky islands' own ground (sky-look): skystone, skysoil and the one sky grass whose tint fades from the
+  // meadow's sea green to the frost highland's ice blue. Run from OpenGLTest/ with
+  //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/sky-look.json
+  // Shots land in visual/sky-look/. On the default seed (Dynamic) one landmass plate carries the whole blend: along
+  // the line from (466, 2991) (frost weight 0, top 364) to (366, 3115) (0.92, top 367), direction (-0.62, 0.78); the
+  // pure frost plate beyond it tops out near 398 around (311, 3186), and a green terraced island sits at (291, 3733).
+  // sky-look-light.json films the blend again at sunset and at night.
+  "steps": [
+    { "op": "fly", "on": true },
+
+    { "op": "teleport", "pos": [307.5, 450.5, 2966.5], "yaw": 38.5, "pitch": -35 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "blend_above", "hideHud": true },
+
+    { "op": "teleport", "pos": [456.5, 520.5, 2990.5], "yaw": 128.5, "pitch": -62 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "blend_top_down", "hideHud": true },
+
+    { "op": "teleport", "pos": [200.5, 380.5, 3733.5], "yaw": 0, "pitch": -3 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "green_island_far_side", "hideHud": true },
+
+    { "op": "teleport", "pos": [466.5, 367.5, 2991.5], "yaw": 128.5, "pitch": -12 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "blend_on_green_looking_frost", "hideHud": true },
+
+    { "op": "teleport", "pos": [366.5, 370.5, 3115.5], "yaw": -51.5, "pitch": -12 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "blend_on_frost_looking_green", "hideHud": true },
+
+    { "op": "teleport", "pos": [311.5, 401.5, 3186.5], "yaw": 128.5, "pitch": -15 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "frost_plate_on", "hideHud": true },
+
+    { "op": "teleport", "pos": [220.5, 395.5, 3733.5], "yaw": 0, "pitch": -10 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "green_island_side", "hideHud": true },
+
+    { "op": "teleport", "pos": [235.5, 345.5, 3733.5], "yaw": 0, "pitch": 25 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "green_island_underside", "hideHud": true },
+
+    { "op": "teleport", "pos": [100.5, 470.5, 2700.5], "yaw": 48, "pitch": -15 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "far_view", "hideHud": true },
+
+    { "op": "teleport", "pos": [560.5, 440.5, 2860.5], "yaw": 128, "pitch": -28 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "reference_framing", "hideHud": true }
+  ]
+}

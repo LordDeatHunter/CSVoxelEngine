@@ -1,0 +1,12 @@
+{
+  // The sky islands' rock: their core, underside and stalactites (SkyBiomes, Dynamic worlds), a cool blue-green
+  // stone that mines and crushes like stone (tags/stone.json). Tile from tools/generate-sky-soil-art.py
+  // (placeholder, USER_TODO.md).
+  "name": "Skystone",
+  "model": { "parent": "block/cube_all", "textures": { "all": "skystone" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  // Breaks into cobblestone like stone, which bakes back into plain stone (recipes/cook/stone.json)
+  "loot": "stone"
+}

@@ -340,6 +340,13 @@ public static class SkyIslandConfig
     /// <summary>The biome noise value above which an island is frost highland; below it is meadow.</summary>
     public const float SkyFrostMinValue = 0f;
 
+    /// <summary>
+    /// Half the width, in biome noise, of the band across <see cref="SkyFrostMinValue"/> where the sky eases from meadow
+    /// to frost (<see cref="VoxelEngine.WorldGen.Sky.SkyBiomeField.FrostWeight"/>): the sky grass fades from green to ice
+    /// blue across it and, in Dynamic worlds, a landmass's frost flora thins out across it instead of starting at a line.
+    /// </summary>
+    public const float SkyFrostBlendHalfWidth = 0.2f;
+
     /// <summary>The longest vine hanging under an island's underside, in cells.</summary>
     public const int SkyVineMaxLength = 6;
 

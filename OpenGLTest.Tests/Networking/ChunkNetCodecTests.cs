@@ -198,6 +198,7 @@ public sealed class ChunkNetCodecTests
         Assert.Equal(terrain.WaterLevel, decoded.WaterLevel);
         Assert.Equal(BitConverter.SingleToInt32Bits(terrain.Warmth), BitConverter.SingleToInt32Bits(decoded.Warmth));
         Assert.Equal(BitConverter.SingleToInt32Bits(terrain.Wetness), BitConverter.SingleToInt32Bits(decoded.Wetness));
+        Assert.Equal(BitConverter.SingleToInt32Bits(terrain.SkyFrost), BitConverter.SingleToInt32Bits(decoded.SkyFrost));
         Assert.True(decoded.ContentEquals(terrain));
     }
 
@@ -294,6 +295,6 @@ public sealed class ChunkNetCodecTests
             water[i] = i % 3 == 0 ? TerrainGenerator.NoWater : i - 100;
         }
 
-        return new ColumnTerrain(heights, water, 0.12345679f, 0.8764432f);
+        return new ColumnTerrain(heights, water, 0.12345679f, 0.8764432f, 0.31415927f);
     }
 }

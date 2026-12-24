@@ -94,10 +94,10 @@ therefore generates as if the source were not there (see the known gaps).
 **`ImportedMapSource`** (`Chunks/Sources/ImportedMapSource.cs`) is the non-generating source: a map
 folder (`<world>/import/` on a server, `ImportedMapSource.DirectoryName`) holding
 `columns/<cx>_<cz>.col` and `chunks/<cx>_<cy>_<cz>.bin`. A column file is `ColumnFileCodec`
-(`Saves/ColumnFileCodec.cs`): the magic `CVXL`, a version byte (1), then a Deflate body of 256
+(`Saves/ColumnFileCodec.cs`): the magic `CVXL`, a version byte (2; 1 is still read), then a Deflate body of 256
 int32 heights, 256 int32 bed, 256 int32 water levels, 256 biome bytes, 256 dirt-depth bytes and the
-corner warmth and wetness floats, all little-endian; `EntranceWeight` and `CaveIntensity` are
-worldgen-only carver inputs, not stored and decoded as zeros. Both climate floats must be finite:
+corner warmth, wetness and (version 2) sky frost floats, all little-endian, a version 1 file reading sky frost 0; `EntranceWeight` and `CaveIntensity` are
+worldgen-only carver inputs, not stored and decoded as zeros. Every climate float must be finite:
 NaN or infinity makes the column unreadable and refuses the whole map; finite values are preserved
 without clamping. A chunk file is the save store's own
 `ChunkSaveCodec` (block-name paletted, so ids never leak into a map; player-placed cells in it are

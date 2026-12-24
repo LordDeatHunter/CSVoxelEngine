@@ -220,6 +220,12 @@ public static class SurfaceShadingConfig
     public static readonly Vector3 GrassColorWarmMarsh = new Vector3(78f, 98f, 44f) / 255f;
     public static readonly Vector3 FoliageColorColdMarsh = new Vector3(52f, 76f, 44f) / 255f;
     public static readonly Vector3 FoliageColorWarmMarsh = new Vector3(58f, 84f, 36f) / 255f;
+    // The sky palette (sky grass, the islands' tall grass): no climate, one axis, the sky frost weight
+    // (SkyBiomes.FrostWeight, 0 deep in a meadow, 1 deep in a frost highland), from a muted, bluish sea green to
+    // the frosted turf's crystalline ice blue. Under the same Gain ceiling as the rows above.
+    // tools/generate-sky-soil-art.py paints the sky grass icon tiles at the meadow end: keep the two in step.
+    public static readonly Vector3 SkyGrassColorMeadow = new Vector3(70f, 118f, 88f) / 255f;
+    public static readonly Vector3 SkyGrassColorFrost = new Vector3(108f, 150f, 172f) / 255f;
     // The sRGB gray every textureless tile averages to (the two supplied grass tiles measure 98.4
     // and 97.4, and every leaf tile is normalized to it), so the
     // one BiomeTint.Gain fits them all.

@@ -1,0 +1,15 @@
+{
+  // sky-look.json's blend from above and standing on it, for a sunset run (VOXEL_TIME=880) and a night run
+  // (VOXEL_TIME=1480): run from OpenGLTest/ with VOXEL_SCRIPT=visual-examples/sky-look-light.json.
+  "steps": [
+    { "op": "fly", "on": true },
+
+    { "op": "teleport", "pos": [307.5, 450.5, 2966.5], "yaw": 38.5, "pitch": -35 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "blend_above", "hideHud": true },
+
+    { "op": "teleport", "pos": [466.5, 367.5, 2991.5], "yaw": 128.5, "pitch": -12 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "blend_on_green_looking_frost", "hideHud": true }
+  ]
+}

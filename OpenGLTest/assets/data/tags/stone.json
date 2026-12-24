@@ -1,0 +1,5 @@
+{
+  // Plain building stone: what a recipe that takes stone accepts (stone bricks, overgrown stone), and what the
+  // "Stone Age" quest's mining counts. The sky islands' skystone serves wherever stone does.
+  "items": ["block/stone", "block/skystone"]
+}

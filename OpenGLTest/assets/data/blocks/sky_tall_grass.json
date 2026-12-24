@@ -1,0 +1,28 @@
+{
+  "sfx": "hit_plant",
+  "stepSfx": "step_grass",
+  // The tall grass of the sky islands: tall grass in the sky palette, so it fades with the sky grass under it
+  // from sea green to ice blue (BiomeTint)
+  "name": "Tall Grass",
+  "model": {
+    "parent": "block/cross",
+    "textures": { "cross": "tall_grass_textureless" }
+  },
+  "modelTint": "sky",
+  "hardness": 0,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  // A punch or a goblin throw reaches through the plant (BlockRaycaster sightOnly)
+  "blocksSight": false,
+  // A placement aimed at the plant fills its own cell, discarding it (Placement)
+  "replaceableByPlacement": true,
+  "loot": "tall_grass",
+  "hitbox": { "min": [0.2, 0, 0.2], "max": [0.8, 1, 0.8] }
+}

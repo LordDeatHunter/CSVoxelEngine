@@ -290,7 +290,7 @@ Distance** option draws the fins only on chunks within its reach (see "Shadow ca
 climate at their position, Minecraft style, while `FaceTiles` keep the default colored tiles, so
 inventory icons, item drops and the held block never change. It is block data: a `biomeTint`
 object on the block JSON (`BlockDefinition.BiomeTintDefinition`) names a `palette` (`grass`, the
-default, or `foliage`) and a `faces` map keyed by face name (`north`..`down`, or the shorthands
+default, `foliage`, or `sky`, the sky grass's, see below) and a `faces` map keyed by face name (`north`..`down`, or the shorthands
 `side` and `all`). A face entry is either `{ "tile" }`, a tinted tile drawn *instead of* the
 model's face (one quad; the leaves use it on every face), or `{ "overlay", "base"? }`, a tinted
 cutout tile drawn *over* the face with `base` optionally replacing the untinted tile beneath (the
@@ -317,8 +317,8 @@ climate is `TerrainGenerator.TintClimate`, which pulls the wetness toward 2 by t
 `PaletteSrgb` blends Wet to Marsh over wetness 1..2, so a swamp or a mangrove wears the marsh tint and its fringe fades back
 continuously. It rides the stored corner wetness (a float), so the wire and saves needed no change. `BiomeTint` samples it on a 16-block lattice of
 chunk-column corners: `TintsAt` reads the climate once and returns both palettes (through
-`TintsFromClimate`), `FieldsFor(cx, cz)` gives a chunk column's `BiomeTintFields` (a grass and a
-foliage `BiomeTintField`, four corners each) and `BiomeTintField.Sample` interpolates bilinearly in
+`TintsFromClimate`), `FieldsFor(cx, cz)` gives a chunk column's `BiomeTintFields` (a grass, a
+foliage and a sky `BiomeTintField`, four corners each; `BiomeTintFields.Field(palette)` is the one lookup every consumer uses) and `BiomeTintField.Sample` interpolates bilinearly in
 weighted-sum form, which makes two columns sharing lattice points agree bit for bit, so the color
 is continuous across chunk borders. The lattice climate is stored per column:
 `TerrainGenerator.Compute` evaluates `TintClimate` once at the column's minimum corner into
@@ -326,7 +326,12 @@ is continuous across chunk borders. The lattice climate is stored per column:
 `ChunkManager.ColumnSource` (`BiomeTint.FieldsFromNeighborhood` over the build's resolved 3x3
 `ColumnTerrain`; `TryFieldsFor`/`TryCellTint` for any `IColumnSource`, false when a streamed corner
 column is missing; `FieldsFor`/`CellTint` are those over `WorldgenColumnSource`), so a build
-evaluates no noise and a multiplayer client tints from the server's streamed climate.
+evaluates no noise and a multiplayer client tints from the server's streamed climate. The **sky** palette
+(`sky_grass`, `sky_tall_grass`) reads no climate: `BiomeTint.SkySrgb` lerps `SurfaceShadingConfig.SkyGrassColorMeadow`
+to `SkyGrassColorFrost` by the sky frost weight (`SkyBiomeField.FrostWeight`, see "Sky biomes" in
+`content-blocks-items.md`), stored the same way as `ColumnData.CornerSkyFrost` and `ColumnTerrain.SkyFrost`, written by
+the column file (version 2) and the network column (protocol 171), so it is pure at both ends and continuous across
+chunk and biome borders (`SkyGrassTintTests`, `StreamedTerrainMeshTests.SkyGrassInTheBlendMeshesOnAClientAsOnTheServer`).
 `FieldsAt`/`LatticeTints` still evaluate `Climate` directly (the felled tree's arbitrary origin, the
 far LOD); the stored value is the same call at the same int-to-float lattice arguments, so both are
 the same bits, which `BiomeTintTests.TheStoredCornerClimateReproducesTheDirectLatticeEvaluation`

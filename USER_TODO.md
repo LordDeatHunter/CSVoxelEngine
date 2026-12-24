@@ -396,6 +396,10 @@ fully opaque and tileable on both axes.
   `tools/generate-rubber-art.py`; `rubber_tree_leaves_fringe_textureless.png` comes from
   `tools/generate-leaf-fringe-textures.py` and follows the leaf tile, so re-run that one after redrawing the leaves.
 
+### Sky ground
+
+- [ ] **Skysoil, skystone, sky grass** — `blocks/skysoil.png`, `blocks/skystone.png`, `blocks/sky_grass_top.png`, `blocks/sky_grass_side.png` (colored icons) and the gray tint tiles `blocks/sky_grass_top_textureless.png`, `blocks/sky_grass_side_textureless.png` (`tools/generate-sky-soil-art.py`: dirt, stone and grass recolored onto grayish teal ramps). Replace with hand-drawn art; keep them 32x32, the textureless tiles gray around sRGB 98 (the tint gain's gray, `BiomeTintTextureTests`), the side overlay a cutout fringe, then delete the generator.
+
 ### Sea floor sediment
 
 - [ ] **Silt, shell sand, sea clay** — `blocks/silt.png`, `blocks/shell_sand.png`, `blocks/sea_clay.png`.

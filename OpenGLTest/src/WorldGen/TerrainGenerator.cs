@@ -18,6 +18,7 @@ using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Scorch;
+using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Uplands;
@@ -924,6 +925,8 @@ public static class TerrainGenerator
         // as BiomeTint.TintsAt(chunkX << LatticeShift, ...) receives them on the direct path (the
         // far LOD, the felled tree), so both paths see the same bits; do not reuse baseX/baseZ.
         TintClimate(chunkX << Chunk.SizeShift, chunkZ << Chunk.SizeShift, out var cornerWarmth, out var cornerWetness);
+        // And the sky grass's tint at the same corner, with the same int-to-float arguments
+        var cornerSkyFrost = SkyBiomeField.FrostWeight(chunkX << Chunk.SizeShift, chunkZ << Chunk.SizeShift);
 
         // Raises each funky column's height to its real top, before ColumnData takes the min and max
         var funky = funkWeight is null ? null : FunkyTerrain.Build(chunkX, chunkZ, heights, funkWeight);
@@ -953,7 +956,7 @@ public static class TerrainGenerator
             ? SeaCliffColumns.Build(chunkX, chunkZ, cliffStrength, cliffOcean) : null;
 
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
-            cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs, scorchCover);
+            cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs, scorchCover, cornerSkyFrost);
     }
 
     /// <summary>

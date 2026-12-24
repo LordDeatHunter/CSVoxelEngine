@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.WorldGen;
@@ -210,7 +211,8 @@ public sealed class TreeGrowthWriter
     /// <summary>
     /// Whether a sapling may root on this ground: a solid, non-fluid cell; one of the species' own ground blocks
     /// when it names them (<see cref="TreeWorldgenRules.GroundIds"/>, a cactus's sand); otherwise, for a species
-    /// whose worldgen needs soil (<see cref="TreeWorldgenRules.MinSoil"/> above 0), the surface or soil block.
+    /// whose worldgen needs soil (<see cref="TreeWorldgenRules.MinSoil"/> above 0), a member of the <c>soil</c> tag
+    /// (the ground's grass and dirt, the sky islands' sky grass and skysoil).
     /// </summary>
     private static bool IsSaplingGround(TreeSpecies species, ushort id, byte state)
     {
@@ -219,7 +221,7 @@ public sealed class TreeGrowthWriter
         if (species.Worldgen is { GroundIds.Length: > 0 } rules)
             return Array.IndexOf(rules.GroundIds, id) >= 0;
         if (species.Worldgen?.MinSoil > 0)
-            return id == TerrainGenerator.SurfaceBlock || id == TerrainGenerator.SoilBlock;
+            return ContentRegistry.IsInTag("soil", id);
         return true;
     }
 

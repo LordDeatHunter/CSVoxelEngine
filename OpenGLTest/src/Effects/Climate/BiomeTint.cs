@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Sky;
 
 namespace VoxelEngine.Effects.Climate;
 
@@ -12,7 +13,10 @@ namespace VoxelEngine.Effects.Climate;
 /// palette (<see cref="PaletteSrgb"/>), which is turned into the linear multiplier a vertex carries against the gray
 /// textureless tiles. Meshes sample it on the 16-block lattice of chunk-column corners and
 /// interpolate bilinearly, so neighboring chunks agree bit for bit at their shared borders and
-/// the tint depends on vertex position only, never on the cell.
+/// the tint depends on vertex position only, never on the cell. The sky palette (<see cref="BiomeTintPalette.Sky"/>)
+/// reads no climate: its one axis is the sky frost weight (<see cref="SkyBiomeField.FrostWeight"/>), stored and
+/// sampled on the same lattice beside the climate, so the sky grass fades from the meadow's green to the frost
+/// highland's ice blue as smoothly as the ground grass dries.
 /// <para>
 /// The lattice climate is evaluated once per chunk column into <see cref="ColumnData"/>
 /// (<see cref="ColumnData.CornerWarmth"/>/<see cref="ColumnData.CornerWetness"/>) and reaches the
@@ -69,6 +73,12 @@ public static class BiomeTint
                 warmth01, wetness01);
     }
 
+    /// <summary>The sRGB target color of the sky palette at sky frost weight <paramref name="skyFrost01"/>:
+    /// the meadow color at 0, the frost color at 1, linear between.</summary>
+    public static Vector3 SkySrgb(float skyFrost01) =>
+        Vector3.Lerp(SurfaceShadingConfig.SkyGrassColorMeadow, SurfaceShadingConfig.SkyGrassColorFrost,
+            Math.Clamp(skyFrost01, 0f, 1f));
+
     /// <summary>A palette's piecewise interpolation over its Dry, Mid and Wet rows (each a cold
     /// and a warm corner); see <see cref="PaletteSrgb"/>.</summary>
     private static Vector3 ThreeRows(Vector3 coldDry, Vector3 warmDry, Vector3 coldMid, Vector3 warmMid,
@@ -86,34 +96,41 @@ public static class BiomeTint
             Vector3.Zero, Vector3.One);
 
     /// <summary>
-    /// Both palettes' vertex tints at world (x, z), evaluating the climate directly. Climate is
-    /// the only costly part, so both come out of one evaluation. A real chunk reads the climate
-    /// stored per column instead (<see cref="TryFieldsFor"/>).
+    /// Every palette's vertex tint at world (x, z), evaluating the climate and the sky frost weight directly.
+    /// Climate is the costly part, so the grass and foliage come out of one evaluation. A real chunk reads the
+    /// values stored per column instead (<see cref="TryFieldsFor"/>).
     /// </summary>
-    public static void TintsAt(float worldX, float worldZ, out Vector3 grass, out Vector3 foliage)
+    public static void TintsAt(float worldX, float worldZ, out Vector3 grass, out Vector3 foliage, out Vector3 sky)
     {
         TerrainGenerator.TintClimate(worldX, worldZ, out var warmth, out var wetness);
-        TintsFromClimate(warmth, wetness, out grass, out foliage);
+        TintsFromClimate(warmth, wetness, SkyBiomeField.FrostWeight(worldX, worldZ), out grass, out foliage, out sky);
     }
 
-    /// <summary>Both palettes' vertex tints at a given climate: the one palette lookup every
-    /// tint path shares, whether the climate was just evaluated or read from a column.</summary>
-    public static void TintsFromClimate(float warmth01, float wetness01, out Vector3 grass, out Vector3 foliage)
+    /// <summary>Every palette's vertex tint at a given climate and sky frost weight: the one palette lookup
+    /// every tint path shares, whether the values were just evaluated or read from a column.</summary>
+    public static void TintsFromClimate(float warmth01, float wetness01, float skyFrost01, out Vector3 grass,
+        out Vector3 foliage, out Vector3 sky)
     {
         grass = VertexTint(PaletteSrgb(BiomeTintPalette.Grass, warmth01, wetness01));
         foliage = VertexTint(PaletteSrgb(BiomeTintPalette.Foliage, warmth01, wetness01));
+        sky = VertexTint(SkySrgb(skyFrost01));
     }
 
-    /// <summary>Both palettes' tints at lattice point (latticeX, latticeZ), i.e. the minimum
+    /// <summary>Every palette's tint at lattice point (latticeX, latticeZ), i.e. the minimum
     /// corner of chunk column (latticeX, latticeZ).</summary>
-    public static void LatticeTints(int latticeX, int latticeZ, out Vector3 grass, out Vector3 foliage) =>
-        TintsAt(latticeX << LatticeShift, latticeZ << LatticeShift, out grass, out foliage);
+    public static void LatticeTints(int latticeX, int latticeZ, out Vector3 grass, out Vector3 foliage, out Vector3 sky) =>
+        TintsAt(latticeX << LatticeShift, latticeZ << LatticeShift, out grass, out foliage, out sky);
 
     /// <summary>One palette's tint at lattice point (latticeX, latticeZ).</summary>
     public static Vector3 LatticeTint(BiomeTintPalette palette, int latticeX, int latticeZ)
     {
-        LatticeTints(latticeX, latticeZ, out var grass, out var foliage);
-        return palette == BiomeTintPalette.Foliage ? foliage : grass;
+        LatticeTints(latticeX, latticeZ, out var grass, out var foliage, out var sky);
+        return palette switch
+        {
+            BiomeTintPalette.Foliage => foliage,
+            BiomeTintPalette.Sky => sky,
+            _ => grass,
+        };
     }
 
     /// <summary>
@@ -123,12 +140,12 @@ public static class BiomeTint
     /// </summary>
     public static BiomeTintFields FieldsAt(int worldX, int worldZ)
     {
-        TintsAt(worldX, worldZ, out var g00, out var f00);
-        TintsAt(worldX + Chunk.Size, worldZ, out var g10, out var f10);
-        TintsAt(worldX, worldZ + Chunk.Size, out var g01, out var f01);
-        TintsAt(worldX + Chunk.Size, worldZ + Chunk.Size, out var g11, out var f11);
+        TintsAt(worldX, worldZ, out var g00, out var f00, out var s00);
+        TintsAt(worldX + Chunk.Size, worldZ, out var g10, out var f10, out var s10);
+        TintsAt(worldX, worldZ + Chunk.Size, out var g01, out var f01, out var s01);
+        TintsAt(worldX + Chunk.Size, worldZ + Chunk.Size, out var g11, out var f11, out var s11);
         return new BiomeTintFields(new BiomeTintField(g00, g10, g01, g11),
-            new BiomeTintField(f00, f10, f01, f11));
+            new BiomeTintField(f00, f10, f01, f11), new BiomeTintField(s00, s10, s01, s11));
     }
 
     /// <summary>
@@ -201,17 +218,17 @@ public static class BiomeTint
             ? tint
             : throw new InvalidOperationException("the worldgen column source never misses a column");
 
-    /// <summary>Both palettes' fields over four lattice corners' stored climate, in the corner
+    /// <summary>Every palette's fields over four lattice corners' stored climate and sky frost, in the corner
     /// order of <see cref="FieldsAt"/>.</summary>
     private static BiomeTintFields FieldsFromCorners(in ColumnTerrain c00, in ColumnTerrain c10,
         in ColumnTerrain c01, in ColumnTerrain c11)
     {
-        TintsFromClimate(c00.Warmth, c00.Wetness, out var g00, out var f00);
-        TintsFromClimate(c10.Warmth, c10.Wetness, out var g10, out var f10);
-        TintsFromClimate(c01.Warmth, c01.Wetness, out var g01, out var f01);
-        TintsFromClimate(c11.Warmth, c11.Wetness, out var g11, out var f11);
+        TintsFromClimate(c00.Warmth, c00.Wetness, c00.SkyFrost, out var g00, out var f00, out var s00);
+        TintsFromClimate(c10.Warmth, c10.Wetness, c10.SkyFrost, out var g10, out var f10, out var s10);
+        TintsFromClimate(c01.Warmth, c01.Wetness, c01.SkyFrost, out var g01, out var f01, out var s01);
+        TintsFromClimate(c11.Warmth, c11.Wetness, c11.SkyFrost, out var g11, out var f11, out var s11);
         return new BiomeTintFields(new BiomeTintField(g00, g10, g01, g11),
-            new BiomeTintField(f00, f10, f01, f11));
+            new BiomeTintField(f00, f10, f01, f11), new BiomeTintField(s00, s10, s01, s11));
     }
 
     /// <summary>

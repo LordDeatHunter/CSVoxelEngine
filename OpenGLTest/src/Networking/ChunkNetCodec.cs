@@ -176,7 +176,7 @@ public static class ChunkNetCodec
 
     /// <summary>
     /// Encodes one chunk column's <see cref="ColumnTerrain"/>: the 256 heights and the 256 water
-    /// levels as int32, then the corner warmth and wetness as float32, Deflate-compressed. Throws
+    /// levels as int32, then the corner warmth, wetness and sky frost as float32, Deflate-compressed. Throws
     /// <see cref="ArgumentException"/> when either array is not one value per column of the chunk.
     /// </summary>
     public static byte[] EncodeColumn(in ColumnTerrain terrain)
@@ -196,6 +196,7 @@ public static class ChunkNetCodec
                 writer.Write(level);
             writer.Write(terrain.Warmth);
             writer.Write(terrain.Wetness);
+            writer.Write(terrain.SkyFrost);
         }
 
         return output.ToArray();
@@ -217,7 +218,8 @@ public static class ChunkNetCodec
             var waterLevel = ReadColumnInts(reader);
             var warmth = reader.ReadSingle();
             var wetness = reader.ReadSingle();
-            return new ColumnTerrain(heights, waterLevel, warmth, wetness);
+            var skyFrost = reader.ReadSingle();
+            return new ColumnTerrain(heights, waterLevel, warmth, wetness, skyFrost);
         }
         catch (EndOfStreamException e)
         {

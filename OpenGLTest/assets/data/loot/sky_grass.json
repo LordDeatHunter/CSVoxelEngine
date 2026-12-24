@@ -1,0 +1,6 @@
+{
+  // Mining sky grass leaves the skysoil under it
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/skysoil", "weight": 1, "count": 1 } ] }
+  ]
+}

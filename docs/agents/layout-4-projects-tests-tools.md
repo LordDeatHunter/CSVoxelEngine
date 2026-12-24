@@ -407,7 +407,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   WindingLakeTests (sea-level water behind its banks, no pond or great lake inside, the
                                #   flank only lowers and stays continuous, islets and braid islands dry, Legacy/spawn kept)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
-                               #   flora (mirrors src/WorldGen/Sky)
+                               #   flora, the sky's own ground (SkyGroundTests; mirrors src/WorldGen/Sky)
     Outposts/                  # the abandoned outposts: a pure site under its cover, posts, ropes and lanterns held
                                #   across chunk seams, its ore crates of the depth's ores on solid floor off the lanes,
                                #   none in a Legacy world (OutpostTests)
@@ -459,6 +459,8 @@ tools/                                # asset generators: models, animation clip
   profiling/                          # analyzers for VOXEL_TRACE timelines and dotnet-trace speedscope captures (dev-tools.md, "Deep profiling")
   generate-hell-mob-models.py         # deterministic hellbrute/cinderwitch .bbmodel (rig + clips) and skins, and the
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check
+  generate-sky-soil-art.py            # skysoil, skystone and the sky grass tiles (gray tint tiles and colored icons) as
+                                      #   palette swaps of dirt, stone and grass; refuses an unmapped color; USER_TODO.md
   generate-sky-mob-models.py          # deterministic galeraptor/cloudgolem .bbmodel (rig + clips) on the hell script's
                                       #   machinery; it never writes the painted skins or sprites; --check
   generate-desert-fauna-models.py     # deterministic vulture and giant_scarab .bbmodels (rigs, clips, embedded skins) on

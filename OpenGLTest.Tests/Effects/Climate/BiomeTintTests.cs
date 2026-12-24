@@ -188,13 +188,14 @@ public sealed class BiomeTintTests
     }
 
     [Fact]
-    public void BothPalettesReadOneClimate()
+    public void EveryPaletteReadsOneLatticeLookup()
     {
         foreach (var (lx, lz) in Chunks)
         {
-            BiomeTint.LatticeTints(lx, lz, out var grass, out var foliage);
+            BiomeTint.LatticeTints(lx, lz, out var grass, out var foliage, out var sky);
             Assert.Equal(BiomeTint.LatticeTint(BiomeTintPalette.Grass, lx, lz), grass);
             Assert.Equal(BiomeTint.LatticeTint(BiomeTintPalette.Foliage, lx, lz), foliage);
+            Assert.Equal(BiomeTint.LatticeTint(BiomeTintPalette.Sky, lx, lz), sky);
         }
     }
 
@@ -261,9 +262,11 @@ public sealed class BiomeTintTests
         for (var i = 0; i < corners.Length; i++)
         {
             var column = all.Columns[corners[i]];
-            BiomeTint.TintsFromClimate(column.Warmth, column.Wetness, out var grass, out var foliage);
+            BiomeTint.TintsFromClimate(column.Warmth, column.Wetness, column.SkyFrost, out var grass, out var foliage,
+                out var sky);
             Assert.Equal(grass, fields.Grass.Sample(local[i].X, local[i].Z));
             Assert.Equal(foliage, fields.Foliage.Sample(local[i].X, local[i].Z));
+            Assert.Equal(sky, fields.Sky.Sample(local[i].X, local[i].Z));
         }
 
         Assert.True(BiomeTint.TryCellTint(all, BiomeTintPalette.Foliage, cx * 16 + 3, cz * 16 + 9, out var tint));
