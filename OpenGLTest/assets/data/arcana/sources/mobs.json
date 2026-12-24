@@ -421,6 +421,21 @@
       "air": 12,
       "growth": 8,
       "gravity": 4
+    },
+    "mob/yeti": {
+      "frost": 16,
+      "blood": 12,
+      "hunger": 4
+    },
+    "mob/frost_stalker": {
+      "frost": 12,
+      "blood": 12,
+      "hunger": 8
+    },
+    "mob/frost_wisp": {
+      "frost": 12,
+      "soul": 12,
+      "light": 4
     }
   }
 }

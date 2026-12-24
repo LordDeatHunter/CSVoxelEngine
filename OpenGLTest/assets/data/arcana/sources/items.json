@@ -798,6 +798,48 @@
       "storm": 12,
       "air": 12,
       "mirror": 4
+    },
+    "yeti_fur": {
+      "blood": 8,
+      "frost": 8,
+      "growth": 4
+    },
+    "yeti_claw": {
+      "blood": 12,
+      "frost": 8,
+      "hunger": 4
+    },
+    "yeti_claw_dagger": {
+      "blood": 12,
+      "frost": 8,
+      "hunger": 8
+    },
+    "frostburn_shard": {
+      "frost": 12,
+      "metal": 12
+    },
+    "refined_frostburn": {
+      "metal": 16,
+      "frost": 12,
+      "earth": 4
+    },
+    "frost_bolt": {
+      "frost": 12,
+      "air": 4
+    },
+    "frost_boulder": {
+      "frost": 12,
+      "earth": 8,
+      "gravity": 4
+    },
+    "sulfur": {
+      "fire": 12,
+      "earth": 8
+    },
+    "saltpeter": {
+      "earth": 8,
+      "fire": 4,
+      "air": 4
     }
   }
 }
