@@ -32,7 +32,7 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
         float offset;
         if (view.RecipeSearch.IsEmpty)
         {
-            recipes = inventory.ListedRecipes(creative);
+            recipes = view.Recipes(inventory, creative);
             offset = view.RecipeScrollOffset;
         }
         else
@@ -79,14 +79,18 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
     }
 
     /// <summary>Whether a left-click at <paramref name="window"/> would land on one of the side panel's buttons (a page
-    /// tab, or a stepper, a member chip or CRAFT on the craft card): what the button click sounds answer to.</summary>
+    /// tab, HIDE MISSING, or a stepper, a member chip or CRAFT on the craft card): what the button click sounds answer
+    /// to.</summary>
     internal bool OverButton(Vector2 window) =>
         SidePanelLayout.PageAt(Canvas(window), Screen) != null
-        || view.Page == SidePage.Crafting && renderManager.Ui.CraftCard.CraftHitAt(window, view).Kind != CraftHitKind.None;
+        || view.Page == SidePage.Crafting
+        && (SidePanelLayout.MissingToggle(Screen).Contains(Canvas(window))
+            || renderManager.Ui.CraftCard.CraftHitAt(window, view).Kind != CraftHitKind.None);
 
     /// <summary>
-    /// A left click on the side panel: a page button switches the page, the recipe field takes the keyboard, a recipe
-    /// row opens its recipe, and the craft card's controls act. False when the click is not the side panel's.
+    /// A left click on the side panel: a page button switches the page, the recipe field takes the keyboard, HIDE MISSING
+    /// toggles the recipes the player lacks materials for, a recipe row opens its recipe, and the craft card's controls
+    /// act. False when the click is not the side panel's.
     /// </summary>
     internal bool HandleClick(Vector2 window, Inventory inventory, bool creative)
     {
@@ -102,12 +106,27 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
             view.Focus = InventoryFocus.RecipeSearch;
             return true;
         }
+        if (SidePanelLayout.MissingToggle(Screen).Contains(p))
+        {
+            ToggleMissing();
+            return true;
+        }
         if (RecipeAt(window, inventory, creative) is { } recipe)
         {
             OpenRecipe(recipe);
             return true;
         }
         return ClickCraftCard(window, inventory);
+    }
+
+    // Saved with the settings, like the map's shape; both lists restart at their top, since their rows changed
+    private void ToggleMissing()
+    {
+        GameSettings.HideMissingRecipes = !GameSettings.HideMissingRecipes;
+        GameSettings.Save();
+        view.RecipeScrollOffset = 0f;
+        view.RecipeSearch.ScrollOffset = 0f;
+        view.RecipeSearch.Highlight = -1;
     }
 
     // The craft card's steppers, member chips and CRAFT button

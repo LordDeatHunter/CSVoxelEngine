@@ -19,7 +19,9 @@ its world right before it judges a `Craft` intent (`IntentReplay`), so the gate 
 (`workbench`, six oak planks and two logs; a pair two cells wide, see `sideHalf` in content-blocks-items.md) is the one
 station: the hafting of every metal tool and weapon (bronze up to magmasteel, lead, silver and gold), the shields, the
 bows, the chests (the wooden one too), the anvil and the clock need it; flint, copper and most wooden things stay
-hand-made. A right-click on either half opens the [E] panel on its crafting page (`BlockInteractions.TryOpenWorkbench`,
+hand-made. The page's HIDE MISSING toggle (`GameSettings.HideMissingRecipes`, saved with the settings) leaves out, of the
+list and its search, every recipe whose ingredients are not all on hand (`InventoryView.Recipes`,
+`Inventory.HasMaterials`); one that only misses its station stays. A right-click on either half opens the [E] panel on its crafting page (`BlockInteractions.TryOpenWorkbench`,
 for any block a recipe names as its station; `RightClickOutcome.Workbench`, `InventoryPanelInput.OpenCraftingPage`)
 whatever is in hand, after an upgrade in hand had its turn; a crouched click with a block places it. `WorkbenchTests`,
 `RightClickPriorityTests`, the workbench case in `GameServerTests`; `visual-examples/workbench.json` (`VOXEL_TIME=147`).

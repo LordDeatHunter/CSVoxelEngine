@@ -84,6 +84,10 @@ public static class GameSettings
     /// view and other players keep the whole body.</summary>
     public static bool HideBodyInFirstPerson { get; set; }
 
+    /// <summary>Whether the crafting page leaves out the recipes the player lacks materials for (its HIDE MISSING
+    /// toggle).</summary>
+    public static bool HideMissingRecipes { get; set; }
+
     // Map
     /// <summary>Whether the top-right minimap is round instead of square (the [M] map screen's toggle).</summary>
     public static bool MinimapRound { get; set; }
@@ -197,6 +201,7 @@ public static class GameSettings
         SprintToggle = false;
         PauseInPanels = false;
         HideBodyInFirstPerson = false;
+        HideMissingRecipes = false;
         MinimapRound = false;
         ShowFps = true;
     }
@@ -256,6 +261,7 @@ public static class GameSettings
         if (dto.SprintToggle is { } sprintToggle) SprintToggle = sprintToggle;
         if (dto.PauseInPanels is { } pauseInPanels) PauseInPanels = pauseInPanels;
         if (dto.HideBodyInFirstPerson is { } hideBody) HideBodyInFirstPerson = hideBody;
+        if (dto.HideMissingRecipes is { } hideMissing) HideMissingRecipes = hideMissing;
         if (dto.MinimapRound is { } minimapRound) MinimapRound = minimapRound;
         if (dto.ShowFps is { } showFps) ShowFps = showFps;
         if (dto.HostPort is { } hostPort) HostPort = Math.Clamp(hostPort, ServerAddress.MinPort, ServerAddress.MaxPort);
@@ -315,6 +321,7 @@ public static class GameSettings
             SprintToggle = SprintToggle,
             PauseInPanels = PauseInPanels,
             HideBodyInFirstPerson = HideBodyInFirstPerson,
+            HideMissingRecipes = HideMissingRecipes,
             MinimapRound = MinimapRound,
             ShowFps = ShowFps,
             HostPort = HostPort,
@@ -373,6 +380,7 @@ public static class GameSettings
         public bool? SprintToggle { get; set; }
         public bool? PauseInPanels { get; set; }
         public bool? HideBodyInFirstPerson { get; set; }
+        public bool? HideMissingRecipes { get; set; }
         public bool? MinimapRound { get; set; }
         public bool? ShowFps { get; set; }
         public int? HostPort { get; set; }

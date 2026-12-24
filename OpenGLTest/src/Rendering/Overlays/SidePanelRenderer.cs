@@ -27,7 +27,6 @@ internal sealed class SidePanelRenderer(GL gl, UIRenderer ui)
     {
         var screen = ui.ScreenSize;
         ui.DrawPanelFrame(SidePanelLayout.Panel(screen));
-        var recipes = inventory.ListedRecipes(creative);
         DrawPageButton(SidePage.Crafting,
             $"CRAFTING ({PanelTabLabels.Subtitle(inventory, InventoryCategory.Crafting, creative)})", view);
         DrawPageButton(SidePage.Equipment, "EQUIPMENT", view);
@@ -42,7 +41,9 @@ internal sealed class SidePanelRenderer(GL gl, UIRenderer ui)
         var search = SidePanelLayout.SearchBox(screen);
         ui.DrawInputField(search.Center, search.Size, view.RecipeSearch.Text, view.Focus == InventoryFocus.RecipeSearch,
             "Search recipes", time);
-        DrawRecipeList(inventory, view, recipes, time, headingDegrees, creative);
+        ui.Bevel.Button(SidePanelLayout.MissingToggle(screen), "HIDE MISSING", true,
+            GameSettings.HideMissingRecipes ? AccentAmber : SlotBorderColor);
+        DrawRecipeList(inventory, view, view.Recipes(inventory, creative), time, headingDegrees, creative);
         ui.CraftCard.DrawCraftDetail(inventory, view, time, headingDegrees);
     }
 

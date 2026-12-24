@@ -653,6 +653,10 @@ public class Inventory
     public IReadOnlyList<CraftingRecipe> ListedRecipes(bool creative) =>
         creative ? VoxelEngine.Content.ContentRegistry.CraftingRecipes : InventoryCrafting.InReach(this);
 
+    /// <summary>Whether every ingredient of one craft of this recipe is on hand, wherever its station is and whether the
+    /// result fits or not.</summary>
+    public bool HasMaterials(CraftingRecipe recipe) => InventoryCrafting.HasMaterials(this, recipe);
+
     /// <summary>Whether one craft of this recipe would succeed: ingredients on hand plus
     /// room for the result (consumption frees room first, so a full pool still crafts
     /// when the ingredients come out of it). Tag ingredients pool every member's stock.</summary>

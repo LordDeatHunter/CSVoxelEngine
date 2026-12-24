@@ -49,6 +49,20 @@ public sealed class CraftingInReachTests
     }
 
     [Fact]
+    public void ARecipeWithItsMaterialsOnHandCountsAsSuchEvenAwayFromItsStation()
+    {
+        var recipe = ContentRegistry.CraftingRecipes.First(r => r.NeedsStation && r.Ingredients.Length > 1
+            && r.Ingredients.All(i => Inventory.CategoryOf(i.AcceptedIds[0]) is InventoryCategory.Blocks or InventoryCategory.Misc));
+        var inventory = Inventory.Empty();
+        Assert.True(inventory.Add(recipe.Ingredients[0].AcceptedIds[0], recipe.Ingredients[0].Count));
+        Assert.False(inventory.HasMaterials(recipe));
+
+        Stock(inventory, recipe, 1);
+        Assert.True(inventory.HasMaterials(recipe));
+        Assert.False(inventory.CanCraft(recipe));
+    }
+
+    [Fact]
     public void ACardWithNoChoicesFeedsItselfAndFollowsTheBatch()
     {
         var inventory = Inventory.Empty();

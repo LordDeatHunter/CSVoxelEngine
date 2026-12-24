@@ -42,6 +42,14 @@ internal static class InventoryCrafting
         return false;
     }
 
+    /// <inheritdoc cref="Inventory.HasMaterials"/>
+    internal static bool HasMaterials(Inventory inventory, CraftingRecipe recipe)
+    {
+        foreach (var ingredient in recipe.Ingredients)
+            if (AvailableFor(inventory, ingredient) < ingredient.Count) return false;
+        return true;
+    }
+
     /// <summary>Whether the station <paramref name="recipe"/> names (if any) stands near the crafter, itself carrying the
     /// upgrade the recipe names (if any).</summary>
     internal static bool HasStation(Inventory inventory, CraftingRecipe recipe) =>

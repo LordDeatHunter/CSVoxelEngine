@@ -20,6 +20,7 @@ public static class SidePanelLayout
     public const float SearchHeight = InventoryPanelLayout.SearchHeight;
     public const float RowHeight = InventoryPanelLayout.RowHeight;
     public const float ScrollbarBand = 14f;
+    public const float MissingToggleWidth = 160f;
 
     /// <summary>The fewest and most recipe rows the list shows before it scrolls.</summary>
     public const int MinRecipeRows = 3;
@@ -60,11 +61,20 @@ public static class SidePanelLayout
 
     private static float PageBottom(Vector2 screen) => Inner(screen).Top + PageButtonHeight + Gap;
 
-    /// <summary>The crafting page's recipe search field.</summary>
+    /// <summary>The crafting page's recipe search field, left of <see cref="MissingToggle"/>.</summary>
     public static UiRect SearchBox(Vector2 screen)
     {
         var inner = Inner(screen);
-        return UiRect.FromTopLeft(new Vector2(inner.Left, PageBottom(screen)), new Vector2(inner.Size.X, SearchHeight));
+        return UiRect.FromTopLeft(new Vector2(inner.Left, PageBottom(screen)),
+            new Vector2(inner.Size.X - MissingToggleWidth - Gap, SearchHeight));
+    }
+
+    /// <summary>The crafting page's toggle for the recipes the player lacks materials for, right of the search.</summary>
+    public static UiRect MissingToggle(Vector2 screen)
+    {
+        var inner = Inner(screen);
+        return UiRect.FromTopLeft(new Vector2(inner.Right - MissingToggleWidth, PageBottom(screen)),
+            new Vector2(MissingToggleWidth, SearchHeight));
     }
 
     /// <summary>The recipe list's viewport: under the search, a share of the page's height in whole rows.</summary>

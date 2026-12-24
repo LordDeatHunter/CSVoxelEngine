@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using VoxelEngine.Content.Recipes;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI.Widgets;
 
@@ -108,9 +110,24 @@ public sealed class InventoryView
         return listed;
     }
 
-    /// <summary>This frame's recipe search results for the recipe field's query.</summary>
-    public IReadOnlyList<SearchHit> RecipeHits(Inventory inventory, bool creative) =>
-        InventorySearch.Search(RecipeSearch.Query, inventory, creative, SearchScope.Recipes);
+    /// <summary>The recipes the crafting page lists this frame: <see cref="Inventory.ListedRecipes"/>, without the ones the
+    /// player lacks materials for while the page hides them (<see cref="GameSettings.HideMissingRecipes"/>). One that only
+    /// misses its station stays.</summary>
+    public IReadOnlyList<CraftingRecipe> Recipes(Inventory inventory, bool creative)
+    {
+        var listed = inventory.ListedRecipes(creative);
+        return GameSettings.HideMissingRecipes ? listed.Where(inventory.HasMaterials).ToArray() : listed;
+    }
+
+    /// <summary>This frame's recipe search results for the recipe field's query, out of the same recipes as
+    /// <see cref="Recipes"/>.</summary>
+    public IReadOnlyList<SearchHit> RecipeHits(Inventory inventory, bool creative)
+    {
+        var hits = InventorySearch.Search(RecipeSearch.Query, inventory, creative, SearchScope.Recipes);
+        return GameSettings.HideMissingRecipes
+            ? hits.Where(hit => hit.Recipe is { } recipe && inventory.HasMaterials(recipe)).ToArray()
+            : hits;
+    }
 
     /// <summary>Which text field keys go to; clicking a box focuses it, clicking elsewhere clears it.</summary>
     public InventoryFocus Focus { get; set; }
