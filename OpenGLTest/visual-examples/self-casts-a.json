@@ -1,0 +1,44 @@
+{
+  // The first nine hearts cast on yourself, then three in first person (see "Casting on yourself" in arcana.md).
+  // Every self cast is a `channel` with "sneak": true (sneak + right-click), filmed in third person from the side, one
+  // shot each. The player is in survival so the lasting effects stay (creative clears them); the hearts are split over
+  // self-casts-a.json and self-casts-b.json so a fresh mana pool pays for each half. Run with
+  // VOXEL_SCRIPT=visual-examples/self-casts-a.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/self-casts-a/.
+  "testWorld": {"floor": {"top": 20}, "shapes": [{"shape": "box", "block": "tall_grass", "min": [-2, 21, -2], "max": [2, 21, 2]}, {"shape": "box", "block": "stone", "min": [-6, 21, -9], "max": [6, 24, -9]}]},
+  "steps": [
+    {"op": "teleport", "pos": [0.5, 22.0, 0.5], "yaw": -90, "pitch": 0},
+    {"op": "wait", "seconds": 6},
+    {"op": "give", "block": "item/crystal_staff", "count": 1},
+    {"op": "wait", "seconds": 0.5},
+    {"op": "view", "mode": "side"},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "earth:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_earth"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "water:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_water"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "fire:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_fire"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "frost:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_frost"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "metal:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_metal"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "storm:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_storm"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "growth:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_growth"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "hunger:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_hunger"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "void:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_void"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "view", "mode": "first"},
+    {"op": "look", "yaw": -90, "pitch": -20},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "earth:_,_,_,_", "shots": 1, "shotAt": 0.45, "name": "first_earth"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "storm:_,_,_,_", "shots": 1, "shotAt": 0.45, "name": "first_storm"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "fire:_,_,_,_", "shots": 1, "shotAt": 0.45, "name": "first_fire"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "lasting"}
+  ]
+}

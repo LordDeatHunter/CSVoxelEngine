@@ -14,8 +14,9 @@ namespace VoxelEngine.Tests.Quests;
 
 /// <summary>
 /// The spell circles' quest requirements: <c>learn</c> and <c>discover</c> read the player's own study (when an aspect
-/// is learned or a spell first cast, and once when the quest unlocks), <c>bind</c> counts each accepted bind, none of
-/// them names a target, and the shipped book leads from the Arcanum to a first cast.
+/// is learned or a spell first cast, and once when the quest unlocks), <c>bind</c> and <c>selfcast</c> count each
+/// accepted bind and self cast, none of them names a target, and the shipped book leads from the Arcanum to a first
+/// cast and on to a first cast on yourself.
 /// </summary>
 public class QuestCircleTests
 {
@@ -99,6 +100,20 @@ public class QuestCircleTests
     }
 
     [Fact]
+    public void EachSelfCastIsOneStepOfASelfCastRequirementAndOfNothingElse()
+    {
+        var book = Book(Quest("self", null, Circle("selfcast", 2)), Quest("bind", null, Circle("bind")));
+        var log = new QuestLog(book);
+        Bound(log);
+
+        log.OnSelfCast();
+        Assert.Equal(1, log.ProgressOf(book.Of("self"), 0));
+        log.OnSelfCast();
+        Assert.True(log.IsComplete(book.Of("self")));
+        Assert.False(log.IsComplete(book.Of("bind")));
+    }
+
+    [Fact]
     public void AQuestThatUnlocksCountsWhatTheStudyAlreadyHolds()
     {
         var book = Book(Quest("gate", null, Circle("bind")), Quest("learned", ["gate"], Circle("learn")),
@@ -120,7 +135,7 @@ public class QuestCircleTests
     [Fact]
     public void ACircleRequirementNamesNothingAndSaysWhatToDo()
     {
-        foreach (var type in new[] { "learn", "bind", "discover" })
+        foreach (var type in new[] { "learn", "bind", "discover", "selfcast" })
         {
             var targeted = Circle(type);
             targeted.Item = "stone";
@@ -154,8 +169,9 @@ public class QuestCircleTests
         var orb = With(r => r.Kind == QuestRequirementKind.Obtain && r.Members != null && r.Members.IsSubsetOf(filled));
         var bind = With(r => r.Kind == QuestRequirementKind.Bind);
         var cast = With(r => r.Kind == QuestRequirementKind.Discover);
+        var self = With(r => r.Kind == QuestRequirementKind.SelfCast);
 
-        var path = new[] { arcanum, learn, alembic, orb, bind, cast };
+        var path = new[] { arcanum, learn, alembic, orb, bind, cast, self };
         for (var i = 1; i < path.Length; i++)
             Assert.True(Under(path[i], path[i - 1]), $"'{path[i].Id}' does not come after '{path[i - 1].Id}'");
         // The path never needs the old codex

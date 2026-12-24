@@ -2,7 +2,7 @@ namespace VoxelEngine.Networking;
 
 /// <summary>
 /// The wire form of one <see cref="NetMessage.EntityList"/> entry: <c>(byte kind, int id, Vector3 position,
-/// float yaw, int health, int ammo, id itemId, Vector3 velocity, ushort effects, byte danger)</c> (the id at the width
+/// float yaw, int health, int ammo, id itemId, Vector3 velocity, uint effects, byte danger)</c> (the id at the width
 /// <see cref="PacketWriter.WriteId"/> fixes), every kind in the same
 /// shape (<see cref="NetEntity"/> documents what each kind puts in the fields). The server writes the list
 /// through <see cref="Write"/> and the client reads it back through <see cref="Read"/>, so the two can never

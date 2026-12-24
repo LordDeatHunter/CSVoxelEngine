@@ -55,6 +55,11 @@ public class StatusEffectLoaderTests
     [InlineData("""{ "durationSeconds": 2, "moveFactor": 0.5, "icon": " " }""")]
     [InlineData("""{ "durationSeconds": 2, "moveFactor": 0.5, "icon": "assets/textures/ui/x.jpg" }""")]
     [InlineData("""{ "durationSeconds": 2, "moveFactor": 0.5, "deathMessage": " " }""")]
+    [InlineData("""{ "durationSeconds": 2, "ward": { "damageFactor": 1.5 } }""")]
+    [InlineData("""{ "durationSeconds": 2, "ward": { "gravityFactor": 0 } }""")]
+    [InlineData("""{ "durationSeconds": 2, "ward": { "speedFactor": 0.5 } }""")]
+    [InlineData("""{ "durationSeconds": 2, "ward": { "healStillSeconds": -1 } }""")]
+    [InlineData("""{ "durationSeconds": 2, "ward": { "damageFactor": 1, "jumpFactor": 1 } }""")]
     public void InvalidEffectNamesItsFile(string json) => InTempDir(dir =>
     {
         var path = WriteEffect(dir, "bad", json);
@@ -93,11 +98,11 @@ public class StatusEffectLoaderTests
         });
 
         TestContent.EnsureLoaded();
-        ushort seen = 0;
+        uint seen = 0;
         foreach (var effect in StatusEffectRegistry.All)
         {
             Assert.Equal(effect.Bit, StatusEffectRegistry.KnownMask & effect.Bit);
-            Assert.Equal(0, seen & effect.Bit);
+            Assert.Equal(0u, seen & effect.Bit);
             seen |= effect.Bit;
             Assert.Same(effect, StatusEffectRegistry.ById(effect.Id));
             Assert.Same(effect, StatusEffectRegistry.Require(effect.Name));

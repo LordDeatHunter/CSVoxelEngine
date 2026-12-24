@@ -1,0 +1,10 @@
+{
+  // The blind trait on yourself: mobs notice the body only from close by for a moment.
+  "name": "Hidden",
+  "durationSeconds": 5,
+  "ward": {
+    "noticeFactor": 0.15
+  },
+  "tint": [96, 84, 120],
+  "icon": "assets/textures/ui/effect_hidden.png"
+}

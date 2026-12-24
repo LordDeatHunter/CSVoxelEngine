@@ -169,7 +169,7 @@ public enum NetEntityKind : byte
 /// fits in a byte, but for a crawler's surface in the byte above. GL-free and content-free.
 /// </summary>
 public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Position, float Yaw,
-    int Health, int Ammo, ushort ItemId, Vector3 Velocity, ushort Effects = 0, Saves.PlayerSaveData.ToolData? Instance = null,
+    int Health, int Ammo, ushort ItemId, Vector3 Velocity, uint Effects = 0, Saves.PlayerSaveData.ToolData? Instance = null,
     byte Danger = 0, byte Guard = 0, NetBond Bond = default)
 {
     /// <summary>The flag a <see cref="NetEntityKind.Projectile"/> entry's health field carries for a critical bow shot

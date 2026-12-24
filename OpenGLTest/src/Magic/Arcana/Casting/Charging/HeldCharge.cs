@@ -21,6 +21,9 @@ public sealed class HeldCharge
     /// <summary>Whether a charge is held.</summary>
     public bool IsHeld => _look.IsHeld;
 
+    /// <summary>Whether the charge will be cast on the caster itself (begun with a sneaking press).</summary>
+    public bool OnSelf { get; private set; }
+
     /// <summary>The staff slot being charged; -1 for none.</summary>
     public int Slot => IsHeld ? _slot : -1;
 
@@ -31,9 +34,11 @@ public sealed class HeldCharge
     public double HeldSeconds(double now) => IsHeld ? now - _beganAt : 0.0;
 
     /// <summary>Begins charging <paramref name="slot"/> of the staff with the tool instance
-    /// <paramref name="staffInstance"/> at <paramref name="now"/>, the caster at <paramref name="health"/>.</summary>
-    internal void Begin(ChargeLook look, int staffInstance, int slot, double now, int health)
+    /// <paramref name="staffInstance"/> at <paramref name="now"/>, the caster at <paramref name="health"/>, to be cast
+    /// on the caster when <paramref name="onSelf"/>.</summary>
+    internal void Begin(ChargeLook look, int staffInstance, int slot, double now, int health, bool onSelf = false)
     {
+        OnSelf = onSelf;
         _look = look;
         _staffInstance = staffInstance;
         _slot = slot;

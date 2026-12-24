@@ -56,15 +56,17 @@ internal sealed class CircleCaster
     internal Action<PlayerContext, SpellReading>? Discovered { get; set; }
 
     /// <summary>Judges and runs a cast of <paramref name="slot"/> for <paramref name="player"/>, released at
-    /// <paramref name="charge"/> of a full charge (0 for a tap).</summary>
+    /// <paramref name="charge"/> of a full charge (0 for a tap); <paramref name="onSelf"/> casts it on the caster
+    /// (sneak + right-click), by the same price, pace and discovery (<see cref="CastSelf"/>).</summary>
     internal CastVerdict CastFor(PlayerContext player, int slot, CastPacing pacing, double now, double slackSeconds,
-        float charge = 0f)
+        float charge = 0f, bool onSelf = false)
     {
         if (!_world.IsPlaying) return CastVerdict.NotPlaying;
         // Any cast, accepted or not, is what a held charge was for
         player.Charge.Drop();
         var verdict = CircleCastRules.TryCast(player, slot, pacing, now, slackSeconds, spend: !_clientMode, out var cast,
-            charge);
+            charge, onSelf);
+        if (verdict == CastVerdict.Cast && onSelf) return CastSelf(player, cast);
         if (verdict != CastVerdict.Cast)
         {
             // A tick that came too soon is the held form's own pace; any other refusal (the mana ran out) ends it
@@ -93,6 +95,34 @@ internal sealed class CircleCaster
             _world.SpellFx.Emit(SpellFx.Cast(BurstPoint(cast), false, SpellLook.ColorOf(cast.Reading),
                 player.PlayerId, player.PlayerId));
         return verdict;
+    }
+
+    // An accepted cast on the caster itself: no channel is held (a held heart on yourself is one cast), the heart and
+    // the ring's traits act on the caster (Self/SelfDelivery), the first one discovers the spell like any cast
+    private CastVerdict CastSelf(PlayerContext player, CircleCast cast)
+    {
+        player.Channel.Stop();
+        cast = cast with { Tip = _world.StaffTips.Of(player, cast.Staff) };
+        if (_forms != null)
+        {
+            var form = Aimed(cast, _forms);
+            Self.SelfDelivery.Deliver(new Self.SelfCast
+            {
+                Caster = player,
+                Target = player,
+                Reading = cast.Reading,
+                Self = Self.SelfReading.Of(cast.Reading),
+                Form = form,
+            });
+            if (player.Inventory.Arcana.Discover(cast.Reading)) Discovered?.Invoke(player, cast.Reading);
+            player.Quests?.OnSelfCast();
+        }
+        Feedback?.Invoke(cast);
+        // Where no frame draws the cast (a server), the others see the burst at the caster's staff and hear it
+        if (Feedback == null)
+            _world.SpellFx.Emit(SpellFx.Cast(BurstPoint(cast), false, SpellLook.ColorOf(cast.Reading),
+                player.PlayerId, player.PlayerId));
+        return CastVerdict.Cast;
     }
 
     /// <summary>Where a cast's burst shows: the staff's tip, else the launch point ahead of the eye.</summary>
@@ -129,7 +159,7 @@ internal sealed class CircleCaster
             Target = aim.Target,
             FromTip = aim.FromTip,
             Continuing = cast.Continuing,
-            Seconds = reading.Held ? SpellConfig.ChannelTickSeconds : 0f,
+            Seconds = reading.Held && !cast.OnSelf ? SpellConfig.ChannelTickSeconds : 0f,
             Charge = cast.Charge,
         };
     }

@@ -41,6 +41,7 @@ internal sealed class FormWorld
         _bodies = bodies;
         Chunks = chunks;
         Missiles = new MissileGrip(world);
+        Wards = new Self.SelfWards(this);
     }
 
     /// <summary>The arrows and enemy spells in flight, as the forms turn them.</summary>
@@ -49,8 +50,12 @@ internal sealed class FormWorld
     /// <summary>The live spell bodies, oldest first.</summary>
     public IReadOnlyList<SpellBody> Bodies => _bodies();
 
-    /// <summary>Steps what the world keeps for the forms between casts (the returned missiles).</summary>
-    public void Update(float deltaTime) => Missiles.Update(deltaTime);
+    /// <summary>Steps what the world keeps for the forms between casts (the returned missiles, the self wards).</summary>
+    public void Update(float deltaTime)
+    {
+        Missiles.Update(deltaTime);
+        Wards.Update(deltaTime);
+    }
 
     /// <summary>The loaded cells.</summary>
     public ChunkManager Chunks { get; }
@@ -155,14 +160,71 @@ internal sealed class FormWorld
     /// The caster of <paramref name="cast"/> as the mobs see it (the local camera, or a connected player), or null when
     /// it is not in play or no hit can reach it right now (creative, flying, dead).
     /// </summary>
-    public IMobTarget? CasterTarget(FormCast cast)
+    public IMobTarget? CasterTarget(FormCast cast) => TargetOf(cast.Caster);
+
+    /// <summary>
+    /// <paramref name="player"/> as the mobs see it (the local camera, or a connected player), or null when it is not
+    /// in play or no hit can reach it right now (creative, flying, dead).
+    /// </summary>
+    public IMobTarget? TargetOf(PlayerContext player)
     {
         IMobTarget? target = null;
-        if (cast.Caster.Camera != null) target = _world.Camera;
+        if (player.Camera != null) target = _world.Camera;
         else
-            foreach (var player in _world.ServerPlayers)
-                if (ReferenceEquals(player.Context, cast.Caster)) target = player;
+            foreach (var connected in _world.ServerPlayers)
+                if (ReferenceEquals(connected.Context, player)) target = connected;
         return target == null || target.IsImmune || target.IsDead ? null : target;
+    }
+
+    /// <summary>The players a self cast's wards watch over: the local one in singleplayer, each connected one on a
+    /// server, each with its body as the mobs see it (null while no hit reaches it).</summary>
+    public void Players(System.Collections.Generic.List<(PlayerContext Player, IMobTarget? Body)> into)
+    {
+        into.Clear();
+        if (_world.IsServerMode)
+        {
+            foreach (var connected in _world.ServerPlayers) into.Add((connected.Context, TargetOf(connected.Context)));
+            return;
+        }
+        var local = _world.LocalPlayer.LocalContext();
+        into.Add((local, TargetOf(local)));
+    }
+
+    /// <summary>What watches the bodies a self cast warded (the still healing, the static crackle, the blows).</summary>
+    public Self.SelfWards Wards { get; }
+
+    /// <summary>
+    /// Counts the wild plants (<see cref="Forms.MawBody.IsPlant"/>, no player placed) within <paramref name="reach"/>
+    /// cells of <paramref name="feet"/>, at most <paramref name="max"/>; <paramref name="last"/> is the cell of the last
+    /// one counted. Nothing is removed: a plant is grazed, never eaten away.
+    /// </summary>
+    public int PlantsNear(Vector3 feet, int reach, int max, out Vector3 last)
+    {
+        last = feet;
+        var (cx, cy, cz) = feet.BlockCell();
+        var count = 0;
+        for (var dy = -1; dy <= 1; dy++)
+        for (var dx = -reach; dx <= reach; dx++)
+        for (var dz = -reach; dz <= reach; dz++)
+        {
+            if (count >= max) return count;
+            int x = cx + dx, y = cy + dy, z = cz + dz;
+            if (!Chunks.TryGetCell(x, y, z, out var id, out _) || !Forms.MawBody.IsPlant(id)
+                || Chunks.IsPlayerPlaced(x, y, z)) continue;
+            last = new Vector3(x, y, z);
+            count++;
+        }
+        return count;
+    }
+
+    /// <summary>The static crackle's answer to a blow: <paramref name="mob"/> takes <paramref name="damage"/> as the
+    /// caster's blow, and an arc in <paramref name="colorSrgb"/> jumps to it from <paramref name="from"/>.</summary>
+    public void Shock(PlayerContext caster, Mob mob, int damage, Vector3 from, Vector3 colorSrgb)
+    {
+        if (!Forms.FormTargets.IsTarget(mob)) return;
+        _world.Strikes.StrikeMob(mob, damage, from, caster.Health, MobConfig.SlimePunchShoveSpeed);
+        Show(SpellFx.Line(from, mob.Position + Vector3.UnitY * mob.BodyHalfHeight * 0.5f, colorSrgb));
+        Sound(SfxLibrary.SpellImpactGroup, mob.Position);
     }
 
     /// <summary>The caster's spell turned on it (a starved maw): <paramref name="damage"/> off its own pool and a
@@ -309,8 +371,8 @@ internal sealed class FormWorld
         return _world.TryGrowTree(species.Name, x, y, z, steps: 1).Succeeded;
     }
 
-    // A pool changed between two status ticks: a server sends it now
-    private void MarkStatus(PlayerContext caster)
+    /// <summary>A pool or an effect of <paramref name="caster"/> changed between two status ticks: a server sends it now.</summary>
+    internal void MarkStatus(PlayerContext caster)
     {
         var players = _world.ServerPlayers;
         for (var i = 0; i < players.Count; i++)

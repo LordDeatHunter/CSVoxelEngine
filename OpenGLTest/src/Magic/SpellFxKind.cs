@@ -19,5 +19,13 @@ public enum SpellFxKind : byte
     Cast,
 
     /// <summary>A beam: a laser from the staff to where it lands, its size the element's glow (0..1).</summary>
-    Beam
+    Beam,
+
+    /// <summary>A self cast landing on a player (<see cref="SpellFx.CasterId"/>): the aspect's strip winds up around
+    /// the body from the feet, its sprite the heart's, its size the heart's strength.</summary>
+    Wrap,
+
+    /// <summary>An echo ping from a player's eye (<see cref="SpellFx.CasterId"/>), its size the reach: that player sees
+    /// the ores and mobs within it outlined through stone for a moment; everybody sees the ring go out.</summary>
+    Ping,
 }

@@ -48,6 +48,7 @@ public sealed class ArcanaAspectDefinition
         public string? Form { get; set; }
         public string? Noun { get; set; }
         public string? Text { get; set; }
+        public string? Self { get; set; }
         public bool? Held { get; set; }
         public float? Cost { get; set; }
         public float? Power { get; set; }

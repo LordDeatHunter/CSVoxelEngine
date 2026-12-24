@@ -1,0 +1,33 @@
+{
+  // The last eight hearts cast on yourself.
+  // Every self cast is a `channel` with "sneak": true (sneak + right-click), filmed in third person from the side, one
+  // shot each. The player is in survival so the lasting effects stay (creative clears them); the hearts are split over
+  // self-casts-a.json and self-casts-b.json so a fresh mana pool pays for each half. Run with
+  // VOXEL_SCRIPT=visual-examples/self-casts-b.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/self-casts-b/.
+  "testWorld": {"floor": {"top": 20}, "shapes": [{"shape": "box", "block": "tall_grass", "min": [-2, 21, -2], "max": [2, 21, 2]}, {"shape": "box", "block": "stone", "min": [-6, 21, -9], "max": [6, 24, -9]}]},
+  "steps": [
+    {"op": "teleport", "pos": [0.5, 22.0, 0.5], "yaw": -90, "pitch": 0},
+    {"op": "wait", "seconds": 6},
+    {"op": "give", "block": "item/crystal_staff", "count": 1},
+    {"op": "wait", "seconds": 0.5},
+    {"op": "view", "mode": "side"},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "time:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_time"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "gravity:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_gravity"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "blood:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_blood"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "echo:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_echo"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "air:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_air"},
+    {"op": "wait", "seconds": 3.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "light:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_light"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "soul:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_soul"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "channel", "seconds": 0.9, "sneak": true, "circle": "mirror:_,_,_,_", "shots": 1, "shotAt": 0.4, "name": "side_mirror"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "lasting"}
+  ]
+}

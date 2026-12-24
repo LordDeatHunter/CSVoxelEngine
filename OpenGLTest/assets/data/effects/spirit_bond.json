@@ -1,0 +1,8 @@
+{
+  // Soul on yourself and the seek trait: a helper spirit stays near and strikes what hurts the body (WardSpiritBody).
+  "name": "Spirit Bond",
+  "durationSeconds": 20,
+  "marker": true,
+  "tint": [150, 230, 220],
+  "icon": "assets/textures/ui/effect_spirit_bond.png"
+}

@@ -1,0 +1,13 @@
+{
+  // Earth on yourself (StoneSkinHeart): the skin turns to stone. Blows hurt less and shove less, and the body is slow.
+  "name": "Stone Skin",
+  "durationSeconds": 8,
+  "moveFactor": 0.7,
+  "ward": {
+    "damageFactor": 0.6,
+    "knockbackFactor": 0.5
+  },
+  "tint": [150, 140, 128],
+  "particle": "dust",
+  "icon": "assets/textures/ui/effect_stone_skin.png"
+}

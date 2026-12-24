@@ -152,7 +152,7 @@ public sealed class FormRulesTests : IDisposable
 
         _s.TickFor(12);
         Assert.Empty(_s.BodiesOf(SpellBodyShape.Vine));
-        Assert.Equal(0, slime.Effects.Mask & rooted);
+        Assert.Equal(0u, slime.Effects.Mask & rooted);
     }
 
     [Fact]

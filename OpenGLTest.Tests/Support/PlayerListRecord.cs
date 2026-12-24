@@ -8,7 +8,7 @@ namespace VoxelEngine.Tests.Support;
 /// <summary>One player of a <see cref="NetMessage.PlayerList"/> as a loopback test reads it: the fields the tests ask
 /// about, in the record shape <c>PlayerSessions.BroadcastPlayerList</c> writes.</summary>
 internal readonly record struct PlayerListRecord(string Name, NetPlayerFlags Flags, NetPlayerAction Action, bool Dead,
-    ushort Effects, ushort Bait, (int X, int Y, int Z)? Pour, byte Ledge, StaffLook Staff,
+    uint Effects, ushort Bait, (int X, int Y, int Z)? Pour, byte Ledge, StaffLook Staff,
     GrappleLook Grapple)
 {
     /// <summary>Reads a whole player list, the reader standing just past the message byte.</summary>

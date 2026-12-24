@@ -153,6 +153,9 @@ internal sealed class PlayerPhysics
                 PlayerConfig.FloatSettleRate, deltaTime);
     }
 
+    // What a jump's speed is multiplied by: a self cast's light step lifts it, an ice shell allows none
+    private static float JumpFactor(Camera camera) => camera.Effects?.Ward.JumpFactor ?? 1f;
+
     /// <summary>Clears the vertical, horizontal and knockback velocity (a teleport is not a fall).</summary>
     public void ResetMotion()
     {
@@ -174,6 +177,8 @@ internal sealed class PlayerPhysics
     /// </summary>
     public void AddKnockback(Camera camera, Vector3 horizontalDirection, float horizontalSpeed, float lift)
     {
+        // Planted feet or a stone skin (a self cast's ward) take less of the shove, or none
+        horizontalSpeed *= camera.Effects?.Ward.KnockbackFactor ?? 1f;
         horizontalDirection.Y = 0f;
         if (horizontalDirection.LengthSquared() > 1e-6f)
         {
@@ -336,7 +341,9 @@ internal sealed class PlayerPhysics
         // Pass-through blocks scale the walk instead of blocking it; flight is noclip.
         // A slowing status effect (frostburn) or the cold scales the same way, the slower of the two; flight ignores them.
         camera.SetMovementFactor(BlockMoveFactor(camera, chunkManager));
-        var statusFactor = Math.Min(camera.Effects?.MoveFactor ?? 1f, camera.ClimateMoveFactor);
+        // A self cast's quickening (a ward's speed factor) lifts the walk on top of whatever slows it
+        var statusFactor = Math.Min(camera.Effects?.MoveFactor ?? 1f, camera.ClimateMoveFactor)
+                           * (camera.Effects?.Ward.SpeedFactor ?? 1f);
         if (!camera.IsFlying) moveSpeed *= camera.MovementFactor * statusFactor * camera.GearMoveFactor;
         // Lava is denser than water: body contact drags the walk (and the stroke below) to a crawl,
         // so a sprint cannot carry through a shallow dip.
@@ -452,7 +459,7 @@ internal sealed class PlayerPhysics
             // Standing on the bottom of a shallow puddle still jumps, so wading out of one works
             if (camera.IsGrounded && keyboard.IsKeyPressed(Key.Space) && PayJump(camera, staminaFree))
             {
-                _verticalVelocity = JumpSpeed;
+                _verticalVelocity = JumpSpeed * JumpFactor(camera);
                 JumpCount++;
                 camera.SetGrounded(false);
             }
@@ -484,7 +491,7 @@ internal sealed class PlayerPhysics
             // A dodge stays down in its slide: no jump of either kind starts until it is over
             if (!dodging && camera.IsGrounded && spaceDown && !_jumpAwaitsRelease && PayJump(camera, staminaFree))
             {
-                _verticalVelocity = JumpSpeed;
+                _verticalVelocity = JumpSpeed * JumpFactor(camera);
                 JumpCount++;
                 camera.SetGrounded(false);
             }
@@ -493,12 +500,12 @@ internal sealed class PlayerPhysics
             {
                 // The cloud boots' air jump, a fresh Space press while airborne: as high as a ground jump,
                 // the horizontal speed (sprint momentum) kept, and JumpCount never moved
-                _verticalVelocity = JumpSpeed;
+                _verticalVelocity = JumpSpeed * JumpFactor(camera);
                 _airJumpReady = false;
                 AirJumpCount++;
             }
 
-            _verticalVelocity -= Gravity * deltaTime;
+            _verticalVelocity -= Gravity * (camera.Effects?.Ward.GravityFactor ?? 1f) * deltaTime;
             // A cobweb (or any block with a fall speed) holds the fall to a crawl
             var fallCap = PlayerBodyProbe.FallCap(camera.Position, chunkManager);
             if (fallCap > 0f && _verticalVelocity < -fallCap)

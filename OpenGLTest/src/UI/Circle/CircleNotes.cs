@@ -93,6 +93,7 @@ public static class CircleNotes
             CircleNoteStyle.Title));
         lines.Add(new CircleNoteLine(reading.Traits.Count > 0 ? SpellText.Description(reading) : Sentence(reading.Form.Text) + ".",
             CircleNoteStyle.Body));
+        lines.Add(new CircleNoteLine(SpellText.SelfDescription(reading), CircleNoteStyle.Body));
         foreach (var reaction in reading.Reactions)
         {
             var (first, second) = Pair(reading, reaction);

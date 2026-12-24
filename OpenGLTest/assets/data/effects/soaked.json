@@ -1,0 +1,8 @@
+{
+  // Water on yourself and the soak trait: wet through. Fire does not catch, and storm reaches the body (its own included).
+  "name": "Soaked",
+  "durationSeconds": 12,
+  "marker": true,
+  "tint": [96, 140, 220],
+  "icon": "assets/textures/ui/effect_soaked.png"
+}

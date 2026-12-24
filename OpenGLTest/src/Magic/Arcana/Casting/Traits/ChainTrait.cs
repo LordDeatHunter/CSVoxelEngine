@@ -1,6 +1,7 @@
-using System;
 using System.Numerics;
+using System;
 using VoxelEngine.Magic.Arcana.Casting.Forms;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -12,6 +13,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class ChainTrait : ISpellTrait
 {
     public string Id => ChainForm.ChainTraitId;
+
+    /// <summary>On yourself: a static crackle that shocks the next mob that hits you; in water it shocks you too.</summary>
+    public void OnSelf(SelfCast cast, int strength) => SelfEffects.Charge(cast, strength);
 
     public void OnCast(FormCast cast, int strength)
     {

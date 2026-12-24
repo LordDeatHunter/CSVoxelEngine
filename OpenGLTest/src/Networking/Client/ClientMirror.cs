@@ -556,7 +556,7 @@ internal sealed class ClientMirror
     /// <summary>A client shows the status effects the server's status reports (an effect bitmask,
     /// unknown bits dropped); the server alone ticks them, so a mirrored effect never deals damage
     /// here, while the physics and the attack pace still read its factors.</summary>
-    internal void ApplyNetworkEffects(ushort mask)
+    internal void ApplyNetworkEffects(uint mask)
     {
         if (_clientMode)
             _health.Effects.SetMirrorMask(mask);

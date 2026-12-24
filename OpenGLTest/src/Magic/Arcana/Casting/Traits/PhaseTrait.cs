@@ -1,5 +1,6 @@
-using System;
 using System.Numerics;
+using System;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -9,6 +10,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class PhaseTrait : ISpellTrait
 {
     public string Id => "phase";
+
+    /// <summary>On yourself: a ping that outlines ores and mobs behind stone for a moment.</summary>
+    public void OnSelf(SelfCast cast, int strength) => SelfEffects.Ping(cast, strength);
 
     public void Tune(ref FormTuning tuning, int strength) => tuning.Phase += strength;
 

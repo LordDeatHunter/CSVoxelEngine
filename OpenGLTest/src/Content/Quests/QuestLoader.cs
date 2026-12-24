@@ -202,13 +202,15 @@ internal static class QuestLoader
             "learn" => QuestRequirementKind.Learn,
             "bind" => QuestRequirementKind.Bind,
             "discover" => QuestRequirementKind.Discover,
+            "selfcast" => QuestRequirementKind.SelfCast,
             _ => throw new InvalidOperationException(
-                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill, study, unlock, learn, bind or discover.")
+                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill, study, unlock, learn, bind, discover or selfcast.")
         };
 
         switch (kind)
         {
-            case QuestRequirementKind.Learn or QuestRequirementKind.Bind or QuestRequirementKind.Discover:
+            case QuestRequirementKind.Learn or QuestRequirementKind.Bind or QuestRequirementKind.Discover
+                or QuestRequirementKind.SelfCast:
                 return CompileCircleRequirement(definition, kind, count, quest, path);
             case QuestRequirementKind.Kill:
                 if (definition.Entity == null || EntityRegistry.TryGet(definition.Entity) is not { } entity)

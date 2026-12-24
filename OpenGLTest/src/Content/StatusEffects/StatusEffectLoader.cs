@@ -28,7 +28,7 @@ internal static class StatusEffectLoader
         var files = ContentFiles.JsonFilesIn(folder);
         if (files.Count > StatusEffect.MaxKinds)
             throw new InvalidOperationException(
-                $"Status effect folder '{folder}' holds {files.Count} effects; at most {StatusEffect.MaxKinds} fit the two-byte effect masks.");
+                $"Status effect folder '{folder}' holds {files.Count} effects; at most {StatusEffect.MaxKinds} fit the four-byte effect masks.");
 
         for (var i = 0; i < files.Count; i++)
         {
@@ -82,9 +82,11 @@ internal static class StatusEffectLoader
         }
 
         var fallImmune = definition.FallImmune == true;
-        if (!ticks && moveFactor >= 1f && attackFactor >= 1f && !fallImmune)
+        var ward = Ward(definition.Ward, path);
+        if (!ticks && moveFactor >= 1f && attackFactor >= 1f && !fallImmune && !ward.DoesSomething
+            && definition.Marker != true)
             throw new InvalidOperationException(
-                $"Status effect '{path}' does nothing; it needs damage, a moveFactor or attackFactor below 1, a block action or fallImmune.");
+                $"Status effect '{path}' does nothing; it needs damage, a moveFactor or attackFactor below 1, a block action, fallImmune, a ward or marker.");
 
         Vector3? tint = null;
         if (definition.Tint != null)
@@ -114,7 +116,31 @@ internal static class StatusEffectLoader
             throw new InvalidOperationException($"Status effect '{path}' has a blank deathMessage.");
 
         return new StatusEffect(id, name, definition.Name ?? name, duration, tickSeconds, damageShare,
-            moveFactor, attackFactor, blocks, tint, particle, definition.Icon, definition.DeathMessage, fallImmune);
+            moveFactor, attackFactor, blocks, tint, particle, definition.Icon, definition.DeathMessage, fallImmune, ward);
+    }
+
+    // The ward block, each field in its range (see StatusEffectWard); none when absent
+    private static StatusEffectWard Ward(StatusEffectDefinition.WardDefinition? ward, string path)
+    {
+        if (ward == null) return StatusEffectWard.None;
+        return new StatusEffectWard(
+            Ranged(ward.DamageFactor, 1f, 0f, 1f, "ward.damageFactor", path),
+            Ranged(ward.KnockbackFactor, 1f, 0f, 1f, "ward.knockbackFactor", path),
+            Ranged(ward.JumpFactor, 1f, 0f, 2f, "ward.jumpFactor", path),
+            Ranged(ward.GravityFactor, 1f, 0.05f, 3f, "ward.gravityFactor", path),
+            Ranged(ward.SpeedFactor, 1f, 1f, 2f, "ward.speedFactor", path),
+            Ranged(ward.NoticeFactor, 1f, 0f, 1f, "ward.noticeFactor", path),
+            ward.Light == true,
+            ward.ShocksAttacker == true,
+            Ranged(ward.HealStillSeconds, 0f, 0f, 60f, "ward.healStillSeconds", path));
+    }
+
+    private static float Ranged(float? value, float neutral, float min, float max, string field, string path)
+    {
+        if (value is not { } v) return neutral;
+        if (!float.IsFinite(v) || v < min || v > max)
+            throw new InvalidOperationException($"Status effect '{path}' has {field} {v}; expected {min}..{max}.");
+        return v;
     }
 
     /// <summary>A slowing factor: 1 when unset; otherwise finite and in 0..1, exclusive of 0.</summary>

@@ -55,6 +55,8 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Use = "use";
     public const string Bow = "bow";
     public const string Cast = "cast";
+    /// <summary>A staff cast on yourself: raised, then folded toward the chest with the tip turned back (select a staff).</summary>
+    public const string SelfCast = "self cast";
     public const string Channel = "channel";
     public const string Pour = "pour";
     /// <summary>The open Arcanum held on both hands, raised for a scan and lowered again (select the Arcanum).</summary>
@@ -75,7 +77,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public static readonly IReadOnlyList<string> AllModes =
     [
         Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Ride, FlyRide,
-        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bow, Cast, Channel, Pour, Book, Hurt, Equip, Death,
+        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bow, Cast, SelfCast, Channel, Pour, Book, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
 
@@ -97,6 +99,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         SlideBack => "SLIDE B",
         SlideBackLeft => "SLIDE BL",
         SlideBackRight => "SLIDE BR",
+        SelfCast => "SELF",
         _ => mode.ToUpperInvariant(),
     };
 
@@ -216,7 +219,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Throw => ThrowChargeSeconds + ThrowHoldSeconds + PlayerModel.ThrowDuration + 0.1f,
         Use => (EatingSeconds ?? (UseChargeSeconds + UseHoldSeconds)) + 0.4f,
         Bow => UseChargeSeconds + BowHoldSeconds + BowPose.ReleaseSeconds + 0.5f,
-        Cast => PlayerModel.CastDuration + 0.1f,
+        Cast or SelfCast => PlayerModel.CastDuration + 0.1f,
         Hurt => 1f,
         Equip => 1.2f,
         Death => DeathFallSeconds + DeathHoldSeconds,
@@ -245,7 +248,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public float Elapsed => _clock;
 
     /// <summary>True for the modes that replay a swing or reaction (everything after the swim poses).</summary>
-    public bool IsOneShot => Mode is Punch or HeavyPunch or Slice or SliceBack or Cut or BackCut or Chop or Axe or AxeSplit or Hammer or Reap or Throw or Cast or Hurt or Equip or Death or Land;
+    public bool IsOneShot => Mode is Punch or HeavyPunch or Slice or SliceBack or Cut or BackCut or Chop or Axe or AxeSplit or Hammer or Reap or Throw or Cast or SelfCast or Hurt or Equip or Death or Land;
 
     /// <summary>Switches to <paramref name="mode"/> (any case); false when there is no such mode.</summary>
     public bool SetMode(string mode)
@@ -388,6 +391,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case Hammer:
             case Reap:
             case Cast:
+            case SelfCast:
             case Hurt:
             case Equip:
                 OneShot(deltaTime);
@@ -593,7 +597,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Punch or HeavyPunch => _model.MineT < 1f,
         Slice or SliceBack => _model.IsSlicing,
         Cut or BackCut or Chop or Axe or AxeSplit or Hammer or Reap => _model.IsSwordSwinging,
-        Cast => _model.IsCasting,
+        Cast or SelfCast => _model.IsCasting,
         Hurt => MathF.Abs(_model.Flinch) > 0.02f,
         Equip => MathF.Abs(_model.EquipLowering) > 0.02f,
         _ => false,
@@ -616,6 +620,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case Hammer: _model.StartHammerStrike(PlayerModel.SwordDuration(SwordSwing.HammerStrike)); break;
             case Reap: _model.StartSword(SwordSwing.ScytheReap); break;
             case Cast: _model.Cast(); break;
+            case SelfCast: _model.Cast(onSelf: true); break;
             case Hurt: _model.Hurt(1f); break;
             case Equip: _model.NotifyEquip(); break;
         }

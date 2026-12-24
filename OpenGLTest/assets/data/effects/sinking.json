@@ -1,0 +1,11 @@
+{
+  // The heavy trait on yourself: no knockback, and the body falls harder for a while.
+  "name": "Sinking",
+  "durationSeconds": 8,
+  "ward": {
+    "knockbackFactor": 0,
+    "gravityFactor": 1.6
+  },
+  "tint": [132, 100, 70],
+  "icon": "assets/textures/ui/effect_sinking.png"
+}

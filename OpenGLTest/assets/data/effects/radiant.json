@@ -1,0 +1,10 @@
+{
+  // Light on yourself and the glow trait: the body sheds a soft light around it (AmbientEffects.LightCells).
+  "name": "Radiant",
+  "durationSeconds": 20,
+  "ward": {
+    "light": true
+  },
+  "tint": [255, 236, 160],
+  "icon": "assets/textures/ui/effect_radiant.png"
+}

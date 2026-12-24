@@ -1,4 +1,5 @@
 using System.Numerics;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -7,6 +8,10 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class PushTrait : ISpellTrait
 {
     public string Id => "push";
+
+    /// <summary>On yourself: a burst of wind throws you backward, away from where you look.</summary>
+    public void OnSelf(SelfCast cast, int strength) =>
+        cast.Throw(-cast.FlatForward, SelfCastConfig.PushSpeed * strength, SelfCastConfig.PushLift);
 
     public void OnMob(in TraitHit hit)
     {

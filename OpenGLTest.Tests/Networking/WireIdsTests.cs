@@ -151,8 +151,8 @@ public sealed class WireIdsTests
         var wire = Read(server.Hello());
 
         Assert.Empty(wire.Missing);
-        var unknownBit = (ushort)(1 << (server.Effects.Count - 1));
-        Assert.Equal(0, wire.EffectMaskToLocal(unknownBit));
+        var unknownBit = 1u << (server.Effects.Count - 1);
+        Assert.Equal(0u, wire.EffectMaskToLocal(unknownBit));
         Assert.Equal(0, wire.TileToLocal((ushort)(server.Tiles.Count - 1)));
     }
 
@@ -187,7 +187,7 @@ public sealed class WireIdsTests
         for (var serverBit = 0; serverBit < server.Effects.Count; serverBit++)
         {
             Assert.True(StatusEffectRegistry.TryGet(server.Effects[serverBit], out var effect));
-            Assert.Equal(effect.Bit, wire.EffectMaskToLocal((ushort)(1 << serverBit)));
+            Assert.Equal(effect.Bit, wire.EffectMaskToLocal(1u << serverBit));
         }
     }
 

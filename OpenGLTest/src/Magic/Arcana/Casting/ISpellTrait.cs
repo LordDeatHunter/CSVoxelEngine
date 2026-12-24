@@ -25,6 +25,11 @@ internal interface ISpellTrait
     /// <see cref="FormCast.Echo"/> says which), after its form ran.</summary>
     void OnCast(FormCast cast, int strength) { }
 
+    /// <summary>The spell was cast on yourself (sneak + right-click) with this trait in its ring at
+    /// <paramref name="strength"/>: its self effect on <see cref="Self.SelfCast.Target"/>, as the trait's <c>self</c>
+    /// text says. Authoritative side only.</summary>
+    void OnSelf(Self.SelfCast cast, int strength) { }
+
     /// <summary>The form arrived somewhere and ended there (a bolt's or a boulder's landing, a field's end). A held form
     /// never lands.</summary>
     void OnLand(in TraitLand land) { }

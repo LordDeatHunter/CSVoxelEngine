@@ -1,0 +1,10 @@
+{
+  // The root trait on yourself: the feet are planted, so no blow shoves the body.
+  "name": "Rooted Feet",
+  "durationSeconds": 8,
+  "ward": {
+    "knockbackFactor": 0
+  },
+  "tint": [112, 168, 80],
+  "icon": "assets/textures/ui/effect_anchored.png"
+}

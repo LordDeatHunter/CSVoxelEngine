@@ -108,10 +108,12 @@ public static class MobTargets
     /// <summary>
     /// How far, horizontally, a mob notices <paramref name="target"/> from: its kind's
     /// <paramref name="noticeRadius"/> (<see cref="MobConfig.MobNoticeRadiusBlocks"/> unless the kind says
-    /// otherwise), times <see cref="MobConfig.MobSneakNoticeFactor"/> while the target sneaks.
+    /// otherwise), times <see cref="MobConfig.MobSneakNoticeFactor"/> while the target sneaks and times its status
+    /// effects' notice factor (a self cast that hides it).
     /// </summary>
     public static float NoticeRadius(IMobTarget target, float noticeRadius = MobConfig.MobNoticeRadiusBlocks) =>
-        noticeRadius * (target.IsSneaking ? MobConfig.MobSneakNoticeFactor : 1f);
+        noticeRadius * (target.IsSneaking ? MobConfig.MobSneakNoticeFactor : 1f)
+                     * (target.Effects?.Ward.NoticeFactor ?? 1f);
 
     /// <summary>
     /// Index of the target a mob at <paramref name="position"/> chases: the horizontally nearest

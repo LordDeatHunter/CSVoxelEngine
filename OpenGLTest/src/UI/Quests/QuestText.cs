@@ -35,6 +35,8 @@ internal static class QuestText
                 return many ? $"Learn {requirement.Count} aspects with the Arcanum" : "Learn an aspect with the Arcanum";
             case QuestRequirementKind.Bind:
                 return many ? $"Bind {requirement.Count} spell circles to a staff" : "Bind a spell circle to a staff";
+            case QuestRequirementKind.SelfCast:
+                return many ? $"Cast {requirement.Count} spells on yourself" : "Cast a spell on yourself (sneak + right-click)";
             case QuestRequirementKind.Discover:
                 return many ? $"Discover {requirement.Count} spells by casting them" : "Cast a spell circle for the first time";
         }

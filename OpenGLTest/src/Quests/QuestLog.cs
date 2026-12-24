@@ -121,6 +121,9 @@ public sealed class QuestLog
         _arcana.SpellDiscovered += _ => Advance(r => r.Kind == QuestRequirementKind.Discover, (_, _) => _arcana.Spells.Count);
     }
 
+    /// <summary>A spell circle was cast on its caster (the authoritative side calls it for an accepted self cast).</summary>
+    public void OnSelfCast() => Advance(r => r.Kind == QuestRequirementKind.SelfCast, (_, have) => have + 1);
+
     /// <summary>A spell circle was bound to a staff (the authoritative side calls it for an accepted bind).</summary>
     public void OnCircleBound() => Advance(r => r.Kind == QuestRequirementKind.Bind, (_, have) => have + 1);
 

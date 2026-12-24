@@ -122,7 +122,7 @@ public sealed class GameServerTests : IDisposable
         public bool Operator;
         public int? Health;
         public bool Dead;
-        public ushort EffectMask;
+        public uint EffectMask;
         public VoxelEngine.WorldGen.Biome? SurfaceBiome;
         public byte Heat;
         public byte Cold;
@@ -145,7 +145,7 @@ public sealed class GameServerTests : IDisposable
         public readonly Dictionary<string, bool> ListedDead = new();
 
         /// <summary>Each listed player's status-effect mask from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
-        public readonly Dictionary<string, ushort> ListedEffects = new();
+        public readonly Dictionary<string, uint> ListedEffects = new();
 
         /// <summary>The bait on each listed player's held rod from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
         public readonly Dictionary<string, ushort> ListedBait = new();
@@ -3970,7 +3970,7 @@ public sealed class GameServerTests : IDisposable
             Tick(0.05);
 
         // The status the server sent carries the effect the server applied, and only what it holds
-        Assert.NotEqual(0, inbox.EffectMask & burning.Bit);
+        Assert.NotEqual(0u, inbox.EffectMask & burning.Bit);
         Assert.Equal(player.Effects.Mask, inbox.EffectMask);
     }
 
@@ -4029,7 +4029,7 @@ public sealed class GameServerTests : IDisposable
         {
             Tick(0.25);
             sawBuilding |= inbox.Cold is > 0 && inbox.Cold < threshold;
-            Assert.Equal(0, inbox.EffectMask & frostburn.Bit);
+            Assert.Equal(0u, inbox.EffectMask & frostburn.Bit);
         }
         mirror.SetNet(inbox.Heat, inbox.Cold, inbox.ColdHits);
         Assert.True(sawBuilding, $"the client never saw the cold gauge part-full (eye {eye}, cold {inbox.Cold}, " +

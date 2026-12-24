@@ -1242,7 +1242,13 @@ public sealed class PlayerModelTests
         // The thrust leans the body forward (negative pitch)
         Assert.True(CastMotion.Lean(CastMotion.ThrustEnd) < 0f);
 
-        foreach (var curve in new Func<float, float>[] { CastMotion.Weight, CastMotion.Shoulder, CastMotion.Elbow, CastMotion.Lean })
+        // The self cast's fold toward the body is as continuous as the thrust
+        foreach (var curve in new Func<float, float>[]
+                 {
+                     CastMotion.Weight, t => CastMotion.Shoulder(t), t => CastMotion.Elbow(t), CastMotion.Lean,
+                     t => CastMotion.Shoulder(t, onSelf: true), t => CastMotion.Elbow(t, onSelf: true),
+                     t => CastMotion.StaffTilt(t, 0f, onSelf: true),
+                 })
         {
             const int steps = 400;
             float min = float.MaxValue, max = float.MinValue, largestStep = 0f;

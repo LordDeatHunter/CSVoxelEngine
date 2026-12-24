@@ -9,6 +9,7 @@
     "form": "pane",
     "noun": "Pane",
     "text": "a pane that returns arrows and spells",
+    "self": "A pane that turns with you and sends arrows and enemy spells back.",
     "held": false,
     "cost": 7,
     "power": 2,

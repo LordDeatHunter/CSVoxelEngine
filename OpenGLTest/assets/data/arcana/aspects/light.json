@@ -10,6 +10,7 @@
     "form": "beam",
     "noun": "Beam",
     "text": "a true beam of light",
+    "self": "You glow, lighting the dark around you.",
     "held": true,
     "cost": 5,
     "power": 3,

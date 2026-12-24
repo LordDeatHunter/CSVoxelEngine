@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Player;
@@ -66,7 +67,7 @@ public sealed class StatusEffectSetTests
             Assert.Equal(burn.TickSeconds, times[i] - times[i - 1], 3);
         Assert.All(times, t => Assert.True(t <= burn.DurationSeconds + 1e-4f, "no tick after the duration"));
         Assert.False(set.IsActive(burn));
-        Assert.Equal(0, set.Mask);
+        Assert.Equal(0u, set.Mask);
     }
 
     [Fact]
@@ -201,7 +202,7 @@ public sealed class StatusEffectSetTests
     {
         TestContent.EnsureLoaded();
         var set = new StatusEffectSet();
-        set.SetMirrorMask(ushort.MaxValue);
+        set.SetMirrorMask(uint.MaxValue);
         Assert.Equal(StatusEffectRegistry.KnownMask, set.Mask);
         foreach (var effect in StatusEffectRegistry.All)
             Assert.True(set.IsActive(effect));
@@ -211,9 +212,9 @@ public sealed class StatusEffectSetTests
         Assert.Equal(StatusEffectRegistry.KnownMask, set.Mask);
 
         set.SetMirrorMask(0);
-        Assert.Equal(0, set.Mask);
+        Assert.Equal(0u, set.Mask);
         Assert.Equal(1f, set.MoveFactor);
-        Assert.False(set.TryGetTint(out _));
+        Assert.Equal(Vector4.Zero, set.TintLook());
     }
 
     [Fact]
@@ -224,14 +225,14 @@ public sealed class StatusEffectSetTests
         var immune = new PlayerHealth();
         immune.Effects.Apply(burn, 1f);
         immune.UpdateEffects(burn.DurationSeconds, immune: true);
-        Assert.Equal(0, immune.Effects.Mask);
+        Assert.Equal(0u, immune.Effects.Mask);
         Assert.Equal(PlayerHealth.MaxHealth, immune.Health);
 
         var dead = new PlayerHealth();
         dead.TakeDamage(PlayerHealth.MaxHealth, DamageSource.Fall);
         dead.Effects.Apply(burn, 1f);
         dead.UpdateEffects(burn.DurationSeconds, immune: false);
-        Assert.Equal(0, dead.Effects.Mask);
+        Assert.Equal(0u, dead.Effects.Mask);
         Assert.Equal(DamageSource.Fall, dead.LastSource);
 
         // The same effect hurts a survival player
@@ -249,11 +250,11 @@ public sealed class StatusEffectSetTests
         var health = new PlayerHealth();
         health.Effects.Apply(burn, 1f);
         health.Respawn();
-        Assert.Equal(0, health.Effects.Mask);
+        Assert.Equal(0u, health.Effects.Mask);
 
         health.Effects.Apply(burn, 1f);
         health.Restore(PlayerHealth.MaxHealth);
-        Assert.Equal(0, health.Effects.Mask);
+        Assert.Equal(0u, health.Effects.Mask);
     }
 
     [Fact]
@@ -271,18 +272,24 @@ public sealed class StatusEffectSetTests
     }
 
     [Fact]
-    public void TheTintIsTheLowestIdTintedEffect()
+    public void TheTintIsTheLowestIdTintedHarmAndABoonShowsOnlyFaintly()
     {
-        var plain = Slow(0, 5f, 0.5f, 1f);
-        var red = Effect(1, new StatusEffectDefinition { DurationSeconds = 5f, MoveFactor = 0.5f, Tint = [255, 0, 0] });
-        var blue = Effect(2, new StatusEffectDefinition { DurationSeconds = 5f, MoveFactor = 0.5f, Tint = [0, 0, 255] });
+        var boon = Effect(0, new StatusEffectDefinition { DurationSeconds = 5f, FallImmune = true, Tint = [0, 255, 0] });
+        var plain = Slow(1, 5f, 0.5f, 1f);
+        var red = Effect(2, new StatusEffectDefinition { DurationSeconds = 5f, MoveFactor = 0.5f, Tint = [255, 0, 0] });
+        var blue = Effect(3, new StatusEffectDefinition { DurationSeconds = 5f, MoveFactor = 0.5f, Tint = [0, 0, 255] });
         var set = new StatusEffectSet();
         set.Apply(plain, 1f);
-        Assert.False(set.TryGetTint(out _));
+        Assert.Equal(Vector4.Zero, set.TintLook());
+
+        set.Apply(boon, 1f);
+        var faint = set.TintLook();
+        Assert.Equal(boon.TintLinear, new Vector3(faint.X, faint.Y, faint.Z));
 
         set.Apply(blue, 1f);
         set.Apply(red, 1f);
-        Assert.True(set.TryGetTint(out var tint));
-        Assert.Equal(red.TintLinear, tint);
+        var harm = set.TintLook();
+        Assert.Equal(red.TintLinear, new Vector3(harm.X, harm.Y, harm.Z));
+        Assert.True(faint.W > 0f && faint.W < harm.W);
     }
 }

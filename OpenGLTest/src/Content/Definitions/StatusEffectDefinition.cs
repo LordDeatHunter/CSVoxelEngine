@@ -46,6 +46,27 @@ public sealed class StatusEffectDefinition
     /// <summary>The death line phrase after the player's name when the effect kills ("burned to death").</summary>
     public string? DeathMessage { get; set; }
 
+    /// <summary>Whether the effect only marks its target for rules that read it by name (soaked: storm reaches the body,
+    /// fire does not catch); such an effect needs nothing else to do. Default false.</summary>
+    public bool? Marker { get; set; }
+
+    /// <summary>What the effect does to the body that carries it (<see cref="VoxelEngine.Content.StatusEffects.StatusEffectWard"/>); none by default.</summary>
+    public WardDefinition? Ward { get; set; }
+
+    /// <summary>JSON shape of an effect's <c>ward</c> block; every field optional and neutral by default.</summary>
+    public sealed class WardDefinition
+    {
+        public float? DamageFactor { get; set; }
+        public float? KnockbackFactor { get; set; }
+        public float? JumpFactor { get; set; }
+        public float? GravityFactor { get; set; }
+        public float? SpeedFactor { get; set; }
+        public float? NoticeFactor { get; set; }
+        public bool? Light { get; set; }
+        public bool? ShocksAttacker { get; set; }
+        public float? HealStillSeconds { get; set; }
+    }
+
     /// <summary>The block actions an effect's tick runs around its target.</summary>
     public sealed class BlocksDefinition
     {

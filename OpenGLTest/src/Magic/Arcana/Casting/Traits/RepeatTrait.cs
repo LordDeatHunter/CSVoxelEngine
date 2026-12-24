@@ -1,3 +1,5 @@
+using VoxelEngine.Magic.Arcana.Casting.Self;
+
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
 /// <summary>
@@ -12,6 +14,14 @@ internal sealed class RepeatTrait : ISpellTrait
     private const string HeldClock = "repeat";
 
     public string Id => "repeat";
+
+    /// <summary>On yourself: the self effect fires again a moment later (a repeat does not repeat; the effects
+    /// refresh, so it lengthens rather than doubles them).</summary>
+    public void OnSelf(SelfCast cast, int strength)
+    {
+        if (cast.Echo) return;
+        cast.World.Launch(new SelfEchoBody(cast.AsEcho(), SelfCastConfig.RepeatDelaySeconds));
+    }
 
     public void OnCast(FormCast cast, int strength)
     {

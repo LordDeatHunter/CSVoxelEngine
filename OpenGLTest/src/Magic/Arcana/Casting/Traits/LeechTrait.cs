@@ -1,5 +1,6 @@
-using System;
 using System.Runtime.CompilerServices;
+using System;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
@@ -14,6 +15,16 @@ internal sealed class LeechTrait : ISpellTrait
     private static readonly ConditionalWeakTable<PlayerContext, StrongBox<float>> Owed = new();
 
     public string Id => "leech";
+
+    /// <summary>On yourself: turns a little mana back into health (as much as the pool holds, never more).</summary>
+    public void OnSelf(SelfCast cast, int strength)
+    {
+        if (cast.Target.Health is not { } health || cast.Body == null) return;
+        var mana = MathF.Min(health.Mana.Current, SelfCastConfig.LeechManaPerStrength * strength);
+        var heal = (int)MathF.Floor(mana * SelfCastConfig.LeechHealthPerMana);
+        if (heal <= 0 || !cast.World.Heal(cast.Target, heal)) return;
+        health.Mana.TrySpend(mana, creative: false);
+    }
 
     public void OnMob(in TraitHit hit)
     {

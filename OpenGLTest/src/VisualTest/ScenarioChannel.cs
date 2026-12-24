@@ -12,7 +12,8 @@ namespace VoxelEngine.VisualTest;
 /// in hand first gets that spell bound to its selected slot (free, as in creative). A spell that charges is cast as a
 /// tap whenever its pace allows, or with <c>charge</c> held that many seconds before each release. With <c>shots</c> it saves that
 /// many consecutive frames (<c>NN-name-KK.png</c>) from <c>shotAt</c> seconds in, which is what shows whether a held
-/// beam follows the view or jumps.
+/// beam follows the view or jumps. With <c>sneak</c> the hold is a sneaking one: the circle is cast on yourself, once
+/// per step, as a press does.
 /// </summary>
 internal sealed class ScenarioChannel
 {
@@ -21,6 +22,7 @@ internal sealed class ScenarioChannel
     private float _fromYaw;
     private float _fromPitch;
     private int _shotsTaken;
+    private bool _pressed;
 
     /// <summary>Runs one frame of <paramref name="step"/>; true once its seconds have passed and the button is let go.</summary>
     internal bool Drive(World world, VisualStep step, int index, VisualScenario scenario, ScriptedKeyboard keys,
@@ -37,8 +39,11 @@ internal sealed class ScenarioChannel
         keys.ReleaseAll();
         world.RightClick.SetUseHeld(true);
         world.Update(deltaTime, keys);
-        // The held button repeats its use; the cast's own pace refuses the ones that come too soon
-        world.RightClick.TryUseOrBeginCharge(World.InteractionReach, out _);
+        // The held button repeats its use; the cast's own pace refuses the ones that come too soon. A sneaking hold is
+        // one press: a self cast never streams
+        if (step.On) world.Camera.SetSneaking(true);
+        if (!step.On || !_pressed)
+            _pressed |= world.RightClick.TryUseOrBeginCharge(World.InteractionReach, out _);
         // A spell that charges is let go after the step's `charge` seconds: at once (a tap) without one
         if (world.RightClick.Charge.IsCharging && world.RightClick.Charge.HeldSeconds >= step.Charge)
             world.RightClick.Charge.Release();
@@ -53,6 +58,7 @@ internal sealed class ScenarioChannel
         if (_elapsed < step.Seconds) return false;
         world.RightClick.Charge.Cancel();
         world.RightClick.SetUseHeld(false);
+        if (step.On) world.Camera.SetSneaking(false);
         _running = false;
         return true;
     }
@@ -62,6 +68,7 @@ internal sealed class ScenarioChannel
         _running = true;
         _elapsed = 0f;
         _shotsTaken = 0;
+        _pressed = false;
         _fromYaw = world.Camera.Yaw;
         _fromPitch = world.Camera.Pitch;
         Log.WriteLine($"[visual] {index + 1}/{scenario.Steps.Count} channel {step.Seconds}s");

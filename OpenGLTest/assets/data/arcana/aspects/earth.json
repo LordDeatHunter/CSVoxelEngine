@@ -10,6 +10,7 @@
     "form": "boulder",
     "noun": "Boulder",
     "text": "a thrown boulder",
+    "self": "Your skin turns to stone: blows hurt less and push you less, but you move slowly.",
     "held": false,
     "cost": 8,
     "power": 8,

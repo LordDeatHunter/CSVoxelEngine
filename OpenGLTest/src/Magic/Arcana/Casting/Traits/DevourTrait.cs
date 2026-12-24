@@ -1,3 +1,5 @@
+using VoxelEngine.Magic.Arcana.Casting.Self;
+
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
 /// <summary>
@@ -9,6 +11,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class DevourTrait : ISpellTrait
 {
     public string Id => "devour";
+
+    /// <summary>On yourself: eats from the plants at your feet to feed you a little (with none it bites you).</summary>
+    public void OnSelf(SelfCast cast, int strength) => SelfEffects.Graze(cast, strength);
 
     public void Tune(ref FormTuning tuning, int strength) => tuning.Hunger += strength;
 

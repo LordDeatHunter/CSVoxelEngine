@@ -206,7 +206,8 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.Throw"/>: the charge, 0..1.</item>
 /// <item><see cref="NetIntentKind.Attack"/>: the attack kind.</item>
 /// <item><see cref="NetIntentKind.Respawn"/>: nothing beyond the eye and aim.</item>
-/// <item><see cref="NetIntentKind.Cast"/>: the staff's spell slot (<see cref="Slot"/>).</item>
+/// <item><see cref="NetIntentKind.Cast"/>: the staff's spell slot (<see cref="Slot"/>) and whether it is cast on the
+/// caster (<see cref="Material"/> 1, <see cref="OnSelf"/>).</item>
 /// <item><see cref="NetIntentKind.Hammer"/>: the anvil's cell.</item>
 /// <item><see cref="NetIntentKind.Waystone"/>: the destination waystone's cell.</item>
 /// <item><see cref="NetIntentKind.Forge"/>: the anvil's cell and the forge recipe's result id (<see cref="Recipe"/>).</item>
@@ -319,8 +320,8 @@ public readonly record struct WorldIntent(
     public static WorldIntent ScanCancel(Vector3 eye, Vector3 direction) =>
         new(NetIntentKind.ScanCancel, eye, direction);
 
-    public static WorldIntent ChargeStart(Vector3 eye, Vector3 direction, int slot) =>
-        new(NetIntentKind.ChargeStart, eye, direction, Slot: slot);
+    public static WorldIntent ChargeStart(Vector3 eye, Vector3 direction, int slot, bool onSelf = false) =>
+        new(NetIntentKind.ChargeStart, eye, direction, Slot: slot, Material: onSelf ? (byte)1 : (byte)0);
 
     public static WorldIntent ChargeRelease(Vector3 eye, Vector3 direction, int slot) =>
         new(NetIntentKind.ChargeRelease, eye, direction, Slot: slot);
@@ -358,8 +359,12 @@ public readonly record struct WorldIntent(
     public static WorldIntent Respawn(Vector3 eye, Vector3 direction) =>
         new(NetIntentKind.Respawn, eye, direction);
 
-    public static WorldIntent Cast(Vector3 eye, Vector3 direction, int slot) =>
-        new(NetIntentKind.Cast, eye, direction, Slot: slot);
+    public static WorldIntent Cast(Vector3 eye, Vector3 direction, int slot, bool onSelf = false) =>
+        new(NetIntentKind.Cast, eye, direction, Slot: slot, Material: onSelf ? (byte)1 : (byte)0);
+
+    /// <summary>Whether a <see cref="NetIntentKind.Cast"/> or <see cref="NetIntentKind.ChargeStart"/> is cast on the
+    /// caster itself (sneak + right-click; protocol 169).</summary>
+    public bool OnSelf => Material != 0;
 
     public static WorldIntent Reap(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.Reap, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);

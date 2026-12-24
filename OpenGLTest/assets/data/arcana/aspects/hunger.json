@@ -10,6 +10,7 @@
     "form": "maw",
     "noun": "Maw",
     "text": "a maw that seeks food",
+    "self": "Feeds you a little from the wild plants around you; with none to eat, it bites you.",
     "held": false,
     "cost": 8,
     "power": 4,

@@ -563,10 +563,11 @@ internal sealed class LocalPlayer
         return weight;
     }
 
-    /// <summary>The staff cast's gesture: the staff raised and thrust forward, with a light view pinch.</summary>
-    internal void CastSwing()
+    /// <summary>The staff cast's gesture: the staff raised and thrust forward (folded toward the body for a cast
+    /// <paramref name="onSelf"/>), with a light view pinch.</summary>
+    internal void CastSwing(bool onSelf = false)
     {
-        Player.Cast(Inventory.OffhandActive);
+        Player.Cast(Inventory.OffhandActive, onSelf);
         Camera.PunchFov(SpellConfig.CastFovKickDegrees);
     }
 

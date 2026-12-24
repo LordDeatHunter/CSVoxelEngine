@@ -148,6 +148,7 @@ internal sealed class PlayerSessions
                 // A rider is judged as its mount (Rides, MountMoveRules), which moves under it
                 Vector3 accepted;
                 // A cart rider sits where its cart is: the server's own seat, whatever the client reported
+                current.Movement.NoteJumpApexScale(current.Effects.Ward.JumpFactor, current.Effects.Ward.GravityFactor);
                 var verdict = _state.World.Railway.Riding.HoldsRider(current.Id, out var seat)
                     ? Seat(seat, out accepted)
                     : current.Riding

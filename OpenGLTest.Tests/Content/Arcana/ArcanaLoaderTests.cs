@@ -31,7 +31,7 @@ public sealed class ArcanaLoaderTests : IDisposable
     private void Aspect(string id, string extra) => File.WriteAllText(Path.Combine(_root, "aspects", id + ".json"),
         $$"""
           { "name": "{{id}}", "adjective": "A", "description": "d", "color": "#102030", "group": "everyday", {{extra}}
-            "studies": 2, "heart": { "form": "f", "noun": "N", "text": "a thing", "held": false, "cost": 1, "power": 1,
+            "studies": 2, "heart": { "form": "f", "noun": "N", "text": "a thing", "self": "s", "held": false, "cost": 1, "power": 1,
             "reach": 1, "size": 1, "duration": 0 }, "ring": { "t": 1 }, "greater": { "studies": 1, "adds": { "t": 1 }, "text": "x" } }
           """);
 

@@ -10,6 +10,7 @@
     "form": "spikes",
     "noun": "Spikes",
     "text": "a run of ice spikes along the ground",
+    "self": "Ends your burning, puts out the fire at your feet and cools you.",
     "held": false,
     "cost": 6,
     "power": 5,

@@ -465,6 +465,12 @@ internal sealed class WorldRenderer
         // Spell beams' lasers and the staffs' flares: additive like the trails, each blooming by its element's glow.
         // A held channel's beam is put on its staff's tip as that is posed for this very frame.
         if (spellSprites != null) renderManager.Billboards.RenderSpellSprites(Camera, spellSprites, additive: true);
+        // An echo ping's marks, over the stone that hides them
+        if (_world.Feedback?.ThroughWalls() is { Count: > 0 } marks)
+        {
+            renderManager.Billboards.RenderSpellSprites(Camera, marks, additive: false, throughWalls: true);
+            renderManager.Billboards.RenderSpellSprites(Camera, marks, additive: true, throughWalls: true);
+        }
         if (_world.Feedback is { } feedback)
             renderManager.Billboards.RenderSpellBeams(Camera, feedback.Beams.Active, feedback.Channels.Anchored(),
                 feedback.Flares(), Now);

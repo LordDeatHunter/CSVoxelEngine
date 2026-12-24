@@ -1,4 +1,5 @@
 using System.Numerics;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -10,6 +11,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class LingerTrait : ISpellTrait
 {
     public string Id => "linger";
+
+    /// <summary>On yourself: the patch forms around your feet and does not touch you.</summary>
+    public void OnSelf(SelfCast cast, int strength) => SelfEffects.Zone(cast, strength, flat: true);
 
     public void OnMob(in TraitHit hit) => Leave(hit.Cast, hit.Mob.Position - Vector3.UnitY * hit.Mob.BodyHalfHeight, hit.Strength);
 

@@ -1,0 +1,10 @@
+{
+  // Time on yourself: a breath of quickened steps.
+  "name": "Quickened",
+  "durationSeconds": 3,
+  "ward": {
+    "speedFactor": 1.4
+  },
+  "tint": [240, 208, 140],
+  "icon": "assets/textures/ui/effect_quickened.png"
+}

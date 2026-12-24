@@ -664,6 +664,14 @@ the placeholders back (`--check` compares).
 - [ ] **Featherfall effect icon** — `effect_featherfall.png`, 32x32, a white feather on a diagonal (5 colors), the HUD
   icon of the fall immunity a collapsing battle tower grants. Drawn by a one-off script (not kept); match the other
   `effect_*.png` icons' framing.
+- [ ] **Self-cast effect icons** — fourteen 32x32 HUD icons for the lasting effects of casting a spell on yourself, drawn
+  by a one-off script (not kept), 4-6 colors each on the `effect_*.png` framing: `effect_stone_skin.png` (a gray
+  cracked stone fist), `effect_iron_skin.png` (a steel breastplate), `effect_weightless.png` (a boot over rising
+  arrows), `effect_sinking.png` (a weight over falling arrows), `effect_anchored.png` (an anchor),
+  `effect_static_charge.png` (a yellow zigzag spark), `effect_radiant.png` (a pale sun), `effect_verdant.png` (a
+  green sprout), `effect_quickened.png` (an hourglass with speed lines), `effect_soaked.png` (a blue drop),
+  `effect_hidden.png` (a closed eye), `effect_ice_shell.png` (a pale ice cube), `effect_spirit_bond.png` (a small
+  soul wisp) and `effect_mirror_ward.png` (a silver pane).
 
 ## Sounds
 

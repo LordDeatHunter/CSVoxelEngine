@@ -1,3 +1,5 @@
+using VoxelEngine.Magic.Arcana.Casting.Self;
+
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
 /// <summary>Bounce: a traveling form bounces off blocks instead of stopping, once per strength; a form that stays at a
@@ -7,6 +9,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class BounceTrait : ISpellTrait
 {
     public string Id => "bounce";
+
+    /// <summary>On yourself: a pane in front of you returns arrows and enemy spells.</summary>
+    public void OnSelf(SelfCast cast, int strength) => SelfEffects.RaisePane(cast, strength);
 
     public void Tune(ref FormTuning tuning, int strength) => tuning.Bounces += strength;
 

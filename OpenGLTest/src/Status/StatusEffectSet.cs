@@ -23,8 +23,8 @@ public sealed class StatusEffectSet
     // Set by SetMirrorMask: a mirror has no timers, so Tick must leave it alone
     private bool _isMirror;
 
-    /// <summary>The active effects as a two-byte mask of their <see cref="StatusEffect.Bit"/>s.</summary>
-    public ushort Mask { get; private set; }
+    /// <summary>The active effects as a four-byte mask of their <see cref="StatusEffect.Bit"/>s.</summary>
+    public uint Mask { get; private set; }
 
     /// <summary>The movement speed factor: the lowest of the active effects', 1 when none slows.</summary>
     public float MoveFactor { get; private set; } = 1f;
@@ -34,6 +34,15 @@ public sealed class StatusEffectSet
 
     /// <summary>Whether any active effect is <see cref="StatusEffect.FallImmune"/>, so a landing bills no damage.</summary>
     public bool FallImmune { get; private set; }
+
+    /// <summary>What the active effects' wards make of the body (<see cref="StatusEffectWard"/>): the lowest damage,
+    /// knockback and notice factors, the product of the jump and gravity factors, the highest speed factor, the
+    /// shortest still-healing pace, and whether any sheds light or shocks an attacker.</summary>
+    public StatusEffectWard Ward { get; private set; } = StatusEffectWard.None;
+
+    /// <summary>The light the active effects shed around the body, in linear light (the brightest tint of those whose
+    /// ward sheds light); zero when none does.</summary>
+    public Vector3 LightLinear { get; private set; }
 
     /// <summary>
     /// Asks whether the owner is immune to an effect by its file name (worn gear that blocks it); an immune
@@ -166,7 +175,7 @@ public sealed class StatusEffectSet
     /// <paramref name="mask"/> (an unknown bit is dropped). No timer runs on a mirror: <see cref="Tick"/>
     /// leaves it alone until an <see cref="Apply"/> makes it authoritative again.
     /// </summary>
-    public void SetMirrorMask(ushort mask)
+    public void SetMirrorMask(uint mask)
     {
         _isMirror = true;
         mask &= StatusEffectRegistry.KnownMask;
@@ -177,26 +186,23 @@ public sealed class StatusEffectSet
         if (_active != null)
         {
             for (var id = 0; id < StatusEffect.MaxKinds; id++)
-                _active[id] = (mask & (1 << id)) != 0 ? StatusEffectRegistry.ById(id) : null;
+                _active[id] = (mask & (1u << id)) != 0 ? StatusEffectRegistry.ById(id) : null;
         }
         Recompute();
     }
 
-    /// <summary>The tint of the lowest-id active effect that has one, in linear light.</summary>
-    public bool TryGetTint(out Vector3 linear)
+    /// <summary>The body tint to draw (the shader's <c>uStatusTint</c>: linear color, mix weight): the first tinted harm,
+    /// else the first tinted boon at its faint weight, else zero.</summary>
+    public Vector4 TintLook()
     {
-        if (_active != null)
+        StatusEffect? boon = null;
+        for (var id = 0; _active != null && id < StatusEffect.MaxKinds; id++)
         {
-            for (var id = 0; id < StatusEffect.MaxKinds; id++)
-            {
-                if (_active[id]?.TintLinear is not { } tint)
-                    continue;
-                linear = tint;
-                return true;
-            }
+            if (_active[id] is not { TintLinear: { } tint } effect) continue;
+            if (effect.Harms) return new Vector4(tint, effect.TintStrength);
+            boon ??= effect;
         }
-        linear = default;
-        return false;
+        return boon is { TintLinear: { } faint } ? new Vector4(faint, boon.TintStrength) : Vector4.Zero;
     }
 
     /// <summary>Whether <paramref name="effect"/> is active.</summary>
@@ -205,6 +211,20 @@ public sealed class StatusEffectSet
     /// <summary>The seconds <paramref name="effect"/> has left; 0 when inactive (and on a mirror).</summary>
     public float RemainingSeconds(StatusEffect effect) =>
         IsActive(effect) && _remaining != null ? Math.Max(0f, _remaining[effect.Id]) : 0f;
+
+    // Two wards at once: each slowing or softening factor keeps the stronger, the jump and gravity multiply
+    private static StatusEffectWard Combine(StatusEffectWard a, StatusEffectWard b) => new(
+        Math.Min(a.DamageFactor, b.DamageFactor),
+        Math.Min(a.KnockbackFactor, b.KnockbackFactor),
+        a.JumpFactor * b.JumpFactor,
+        a.GravityFactor * b.GravityFactor,
+        Math.Max(a.SpeedFactor, b.SpeedFactor),
+        Math.Min(a.NoticeFactor, b.NoticeFactor),
+        a.Light || b.Light,
+        a.ShocksAttacker || b.ShocksAttacker,
+        a.HealStillSeconds <= 0f ? b.HealStillSeconds
+        : b.HealStillSeconds <= 0f ? a.HealStillSeconds
+        : Math.Min(a.HealStillSeconds, b.HealStillSeconds));
 
     private void EnsureArrays()
     {
@@ -217,10 +237,12 @@ public sealed class StatusEffectSet
 
     private void Recompute()
     {
-        ushort mask = 0;
+        uint mask = 0;
         var move = 1f;
         var attack = 1f;
         var fallImmune = false;
+        var ward = StatusEffectWard.None;
+        var light = Vector3.Zero;
         if (_active != null)
         {
             foreach (var effect in _active)
@@ -231,8 +253,12 @@ public sealed class StatusEffectSet
                 move = Math.Min(move, effect.MoveFactor);
                 attack = Math.Min(attack, effect.AttackFactor);
                 fallImmune |= effect.FallImmune;
+                if (effect.Ward.DoesSomething) ward = Combine(ward, effect.Ward);
+                light = Vector3.Max(light, StatusEffectWard.LightOf(effect));
             }
         }
+        Ward = ward;
+        LightLinear = light;
         Mask = mask;
         MoveFactor = move;
         AttackFactor = attack;

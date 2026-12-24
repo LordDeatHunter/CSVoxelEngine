@@ -25,4 +25,7 @@ public readonly record struct CircleCast(PlayerContext Caster, StaffItem Staff, 
 
     /// <summary>How much of a full charge it was released at, 0..1; the reading already carries it.</summary>
     public float Charge { get; init; }
+
+    /// <summary>Whether it was cast on the caster itself (sneak + right-click: <see cref="Self.SelfCast"/>).</summary>
+    public bool OnSelf { get; init; }
 }

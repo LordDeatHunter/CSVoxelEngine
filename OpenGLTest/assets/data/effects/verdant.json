@@ -1,0 +1,11 @@
+{
+  // Growth on yourself: while the body stands still it heals a point every healStillSeconds (SelfWards).
+  "name": "Verdant",
+  "durationSeconds": 15,
+  "ward": {
+    "healStillSeconds": 1.5
+  },
+  "tint": [120, 200, 96],
+  "particle": "pollen",
+  "icon": "assets/textures/ui/effect_verdant.png"
+}

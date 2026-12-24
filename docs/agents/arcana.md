@@ -77,13 +77,13 @@ and orbs (`tools/arcana_art_common.py`), so gas, orbs and chips match; a test ke
 cast outward), `self` (what it does on a self-cast, the shape every self-targeted spell form reads) and its per-strength
 shares of `cost` (added) and `power`, `reach`, `size`, `duration` (fractions added to 1 and multiplied into the form's
 number). This is the vocabulary the spell forms implement. The "Cast outward" column is built (see "Casting a circle" for
-how each trait is done and limited); the self-cast column is not. A bold rule in the outward text is how the shipped
-class reads it.
+how each trait is done and limited), and so is the self-cast column (see "Casting on yourself"). A bold rule in the
+outward text is how the shipped class reads it.
 
 | Trait | Name | Cast outward | Self-cast | Per strength |
 |---|---|---|---|---|
 | `burn` | Burn | Sets mobs on fire, burns plants and melts ice and snow it touches. | You catch fire briefly; a held burn dries you and thaws you out. | cost 1.5, power .15, duration .1 |
-| `chill` | Chill | Slows mobs; at strength 2 or more it freezes them a moment and freezes still water it touches into short-lived ice. | Puts out fire on you and cools lava you stand in to a crust for a moment. | cost 1.5, power .05, duration .15 |
+| `chill` | Chill | Slows mobs; at strength 2 or more it freezes them a moment and freezes still water it touches into short-lived ice. | Puts out fire on you and around you, and sets lava you stand in to a crust of stone. | cost 1.5, power .05, duration .15 |
 | `soak` | Soak | Wets mobs (storm jumps further through wet ones), puts out fires and pushes a little. | Wets you: puts out fire and lets storm reach you. | cost 1, size .1 |
 | `heavy` | Heavy | More impact: extra damage and knockback, and a falling form drops harder. | You sink: no knockback and faster falls for a while. | cost 2, power .25, reach -.1, size .05 |
 | `push` | Push | Knocks mobs, drops and arrows away from the spell's path or point. | A burst of wind throws you backward, away from where you look. | cost 1, reach .15, size .1 |
@@ -95,7 +95,7 @@ class reads it.
 | `repeat` | Echo | The spell repeats by itself from the same spot a moment later, once per strength. | The self effect fires again a moment later. | cost 3, power -.1 |
 | `lift` | Lift | Mobs float up, then drop; a falling form flips upward before it falls. | You become light: slow falls and higher jumps for a while. | cost 1.5, size .05, duration .15 |
 | `bounce` | Bounce | Traveling forms bounce off blocks instead of stopping (once per strength); a point form reflects arrows and enemy spells; **a held form returns those that reach the tip, a pane takes one more crack per strength.** | A pane in front of you returns arrows and enemy spells. | cost 1.5, reach .2, duration .1 |
-| `devour` | Devour | Grows stronger with every mob or plant it passes through; if it eats nothing it turns back on the caster. **A plant is grazed, never removed; a held form only grows.** | Eats a plant at your feet to feed you a little. | cost 1.5, power .2, size .1 |
+| `devour` | Devour | Grows stronger with every mob or plant it passes through; if it eats nothing it turns back on the caster. **A plant is grazed, never removed; a held form only grows.** | Grazes on a plant at your feet, which feeds you a little. | cost 1.5, power .2, size .1 |
 | `phase` | Phase | Passes through blocks to reach what is behind them, and shatters glass and ice on the way. **Only glass and ice the world generated (`shatters`, never a player-placed cell).** | A ping that outlines ores and mobs behind stone for a moment. | cost 2, power -.1, reach .25 |
 | `stick` | Stick | Shards stick in the target: it bleeds a little, and storm and gravity spells are drawn to it. | A short-lived armor of metal on you. | cost 1.5, power .1, duration .1 |
 | `seek` | Seek | Bolts curve to the nearest mob, boulders roll after enemies, walls walk. **A held form leans onto the nearest mob near its aim; a field settles on one.** | A small helper spirit follows you and strikes what hits you. | cost 2, reach .15, duration .1 |
@@ -526,6 +526,104 @@ more, discovered once; a pulse shatters generated glass and leaves placed glass)
 3. Change blocks only through `FormWorld.React` and the status-effect block flags, never a block id.
    `SpellFormsTests.EveryTraitClassAnswersToATraitTheContentHas` fails a class with no data row.
 
+## Casting on yourself
+
+**The gesture.** Sneak + right-click with a staff whose selected slot holds a spell circle casts it on the caster
+(`RightClickAction`, the staff branch: `onSelf` when `PlayerContext.IsSneaking` and `CircleCastRules.HoldsCircle`).
+**The order is the right-click chain's own:** everything above the staff in the chain claims a sneaking click first
+(taming, lanterns, track, a crouched click with a block in hand places it, the stump, a side's config, the arcana works
+and stations (taking orbs from the orb table), chests, the spell table, waystones, the forge, the altar), so a self cast
+happens exactly when nothing usable is aimed at, and a sneaking click on a block that does nothing with a sneak still
+self-casts. An old rune spell in the slot keeps its own shapes (no self flag). The pass goes through the one seam:
+`World.CastFor(..., onSelf: true)` → `SpellCaster.CastFor` → `CircleCaster.CastFor` → `CircleCastRules.TryCast(...,
+onSelf)` (same mana or blood, same pacing, a held heart is one cast at its whole per-second cost on the cast cooldown,
+`CircleCast.OnSelf`) → `CircleCaster.CastSelf`: no channel is held, the first self cast discovers the spell like any
+cast, the quest book counts it (`QuestLog.OnSelfCast`, requirement type `selfcast`, quest `circle_self`), and
+`Self.SelfDelivery.Deliver` runs. A press is one self cast (`IsHoldSpent`): a held button never streams it. A heart that
+can be charged charges on yourself too (`HeldCharge.OnSelf`, `ChargeCasting.TryBegin(..., onSelf)`): a charge
+multiplies every lasting effect's duration by `1 + SelfCastConfig.ChargeDurationShare * charge`.
+
+**What it does** (`Magic/Arcana/Casting/Self/`). `SelfReading.Of(reading)` reads the circle on yourself: the heart's
+strength is its tier plus the tier of every active ring orb of its own aspect (doubles make it stronger), and every
+other active ring orb adds its traits (times its tier, greater adds included); the heart's own ring traits are its
+effect already and are not added. A fused heart takes its first parent's form and so its heart effect. `SelfDelivery`
+runs the heart (`ISelfHeart`, one class per form in `Self/Hearts/`, found by `SelfHearts` through `CastDiscovery`),
+then each ring trait's `ISpellTrait.OnSelf(SelfCast, strength)`, then shows the wrap. `SelfCast` is what they receive:
+the caster, the target (the caster, or the ally a split reached), the readings and the `FormCast` any body belongs to;
+`SelfCast.Apply` puts an effect on the target through `StatusEffects.Apply`, so it refreshes, never stacks, lasts
+`1 + DurationPerStrength * (strength - 1)` times longer per point of strength, and never reaches a body no hit can reach
+(creative, flying, dead: `FormWorld.TargetOf`). The shared rules live in `SelfEffects` (cool, warm, soak, the storm
+charge, graze, ping, draw, cleanse, spirit, pane, zone).
+
+| Heart (form) | Class | On yourself |
+|---|---|---|
+| earth (`boulder`) | `StoneSkinHeart` | `stone_skin`: blows from outside hurt and shove less, the body is slower |
+| air (`gust`) | `HighJumpHeart` | a throw up (and a little along the look) plus a short `featherfall` |
+| water (`jet`) | `DouseHeart` | ends `burning`, puts out block fires at the feet, `soaked` |
+| blood (`lance`) | `BloodTradeHeart` | the health it was paid with comes back as mana |
+| gravity (`slam`) | `LightStepHeart` | `weightless`: higher jumps, lighter gravity, no fall damage |
+| metal (`volley`) | `IronSkinHeart` | `iron_skin`: a short armor that halves blows |
+| storm (`chain`) | `StaticHeart` | `static_charge` (the next mob whose blow lands is shocked, and the charge ends); wading or `soaked`, it shocks its caster |
+| light (`beam`) | `RadiantHeart` | `radiant`: the body sheds a point light |
+| frost (`spikes`) | `CoolHeart` | ends `burning`, douses the fires at the feet, cools the heat gauge |
+| fire (`spray`) | `WarmHeart` | ends `frostburn` and `soaked`, warms the cold gauge, at a little heat and `WarmHealthPrice` health |
+| growth (`vines`) | `VerdantHeart` | `verdant`: a point of health per `healStillSeconds` standing still |
+| soul (`spirit`) | `SpiritHeart` | `spirit_bond` and a `WardSpiritBody` beside the head that strikes the nearest hostile mob after a blow lands |
+| mirror (`pane`) | `PaneHeart` | `mirror_ward` and a `WardPaneBody`, a small pane held low at the offhand side that turns with the look (so it never walls off the first-person view) and returns the missiles that come within `SelfCastConfig.PaneCatchRadius` of it (`MissileGrip.ReturnWithin`) |
+| void (`singularity`) | `DrawHeart` | a `DropDrawBody` that draws the drops within `DrawReach` to the feet |
+| time (`bubble`) | `QuickenHeart` | `quickened`: faster steps for a breath |
+| hunger (`maw`) | `GrazeHeart` | heals per wild plant around (`FormWorld.PlantsNear`, never a placed one, nothing removed); with none, it bites |
+| echo (`pulse`) | `PingHeart` | a `SpellFxKind.Ping` for its caster: ores (tag `ore`) and mobs within reach outlined through stone |
+
+The traits follow the table's self column; where a trait and a heart say the same (storm and chain, light and glow,
+gravity and lift, metal and stick, mirror and bounce, soul and seek, void and pull, echo and phase, hunger and devour),
+both call one rule in `SelfEffects`. Burn sets a dry caster alight (a share of `burning`) but only dries a soaked one, and
+a held burn (a fire heart's) only dries and thaws; chill also crusts the lava the caster stands in through
+`FormWorld.React(Freeze)` (lava's `freezesTo`, a lasting crust of stone); push throws the caster away from its look;
+repeat delivers once more after `RepeatDelaySeconds` (`SelfEchoBody`, which does not repeat); split delivers a copy to
+the nearest ally within `SplitReach` (a copy does not split); wither burns away the single worst harmful effect for
+`WitherHealthPrice` health (nothing, free, without one); leech turns mana into health; skyfall strikes the nearest
+hostile mob within `SkyfallReach` under an open sky; cloud and linger leave a `ZoneBody` around the caster that hurts
+mobs and never a player; heavy, root, blind and encase are the `sinking`, `anchored`, `hidden` and `ice_shell` effects.
+
+**Wards.** A self cast's lasting effects are ordinary status effects (`assets/data/effects/`) with a `ward` block
+(`StatusEffectWard`: damage, knockback, jump, gravity, speed and notice factors, light, shocks-attacker, heal-still
+seconds; see "Status effects" in `player-systems.md`), combined per body by `StatusEffectSet.Ward` and read where they
+apply: `PlayerHealth.TakeDamage` (blows from mobs, falls, lava and cactus), `PlayerPhysics` (speed, jump, gravity,
+knockback), `MobTargets.NoticeRadius`, the server's `MovementRules.AirRiseBudget` (a lighter jump may rise higher,
+`MovementState.NoteJumpApexScale`), and `SelfWards` (`FormWorld.Wards`, once a frame on the authoritative side: the
+still healing, a mob blow seen through `PlayerHealth.MobBlows` that discharges the static crackle and wakes the spirit).
+No ward is better than armor or food: each is short (2.5 to 20 s), a stone skin slows, an ice shell holds, warming and
+a blood trade cost health.
+
+**How it looks.** The gesture (`NetPlayerAction.SelfCast`, `PlayerModel.Cast(onSelf: true)`, `CastMotion` with
+`onSelf`; the DevStudio's SELF mode): the staff raised higher, then folded toward the chest with its tip turned back at the body. The wrap
+(`SpellFxKind.Wrap`, emitted by `SelfDelivery` on the authoritative side for everyone, the caster's client included):
+`SelfWraps` winds the heart's sprite strip up around the body from the feet over `WrapSeconds`, following it, its
+pieces above the chest left out for the viewer's own body in first person. The ping (`SpellFxKind.Ping`): a spark ring
+for everyone, and for its target alone `EchoPings` marks the ores and mobs within its reach (capped at
+`PingScanCap`) for `PingSeconds`, drawn through stone by the depthless sprite pass (`SpellSpriteRenderer.Render(...,
+throughWalls)`). Lasting effects show as the other effects do: the HUD icon row, the status particles and the body tint
+(the local player's too while the shoulder view shows it, `PlayerPasses.DrawPlayer`, `AmbientEffects`; a boon's tint
+is faint and a harm's wins, `StatusEffectSet.TintLook`), and a radiant
+body lights the cells around it (`StatusEffectSet.LightLinear`, `AmbientEffects.LightCells`).
+
+**Words.** Each heart has a `self` sentence in its aspect file; `SpellText.SelfDescription` builds the spell's "On
+yourself:" line from it and the ring traits' `self` texts, shown on the circle screen (`CircleNotes`) and the spell's
+page of the Arcanum.
+
+**Tests:** `SelfHeartRulesTests` (each heart's rule; price, pace and discovery; refresh and charge; no effect on a body
+no hit reaches; every heart has a self effect and a wrap), `SelfTraitRulesTests` (the traits with rules of their own,
+and every heart, base and fused, alone, doubled and with each orb lesser and greater, cast on yourself with no crash and
+nothing left behind) and `SelfCastServerTests` (a self cast intent lands on the server, the caster's client mirrors the
+ward, a watcher sees the effect, the pose and the wrap; a charge on yourself timed by the server); films:
+`visual-examples/self-casts-a.json`, `self-casts-b.json` and `self-cast-echo-cave.json` (see `dev-tools.md`).
+
+**How to add a heart's self effect:** one `Self/Hearts/<Name>Heart.cs` implementing `ISelfHeart` with `Id` equal to the
+form's key, a `self` sentence in the aspect file's heart, and a rule in `SelfHeartRulesTests`. **A trait's:** override
+`ISpellTrait.OnSelf` in its class; a new lasting effect is a JSON file with a `ward` block and an icon (placeholder art
+goes to `USER_TODO.md`).
+
 ## Multiplayer
 
 The design is server-judges, client-predicts: the server owns `ArcanaStudy`, `CircleBinding` and orb fills; a client
@@ -554,3 +652,9 @@ jet is `ChannelForm.Jet` in the `StaffLook`, which now ends with the `ChargeLook
 a client sends `WorldIntent.ChargeStart` and `ChargeRelease` (the slot). The server times the hold on its own clock
 (`IntentReplay`, forgiven `NetworkConfig.NetCastSlackSeconds`), so a client cannot claim a charge it did not hold.
 Protocol 167 adds the field forms' shapes and the `time_slowed` effect.
+**Self casts** (protocol 169): `WorldIntent.Cast` and `ChargeStart` carry a self flag after the slot
+(`WorldIntent.OnSelf`, the `Material` byte; `ChargeRelease` writes it too and the server reads the charge's own);
+`IntentReplay` passes it to `World.CastFor` and notes `NetPlayerAction.SelfCast` for the pose; the wrap and the ping are
+`SpellFx` kinds 6 and 7 (the reader's range grew with them); the status effect masks (`PlayerStatus`, the player list,
+`NetEntity`, `ClientMirror`, `RemotePlayer`, `WireIds`) are four bytes now, for up to 32 effects. A client predicts only
+the gesture and the sound; the effects, the bodies and the wrap come from its server.

@@ -1,0 +1,12 @@
+{
+  // Gravity on yourself and the lift trait: the body is light, jumps higher, falls slowly and lands unhurt.
+  "name": "Light Step",
+  "durationSeconds": 8,
+  "fallImmune": true,
+  "ward": {
+    "jumpFactor": 1.45,
+    "gravityFactor": 0.55
+  },
+  "tint": [196, 170, 255],
+  "icon": "assets/textures/ui/effect_weightless.png"
+}

@@ -76,10 +76,11 @@ public sealed class SpellSpriteRenderer : IDisposable
 
     /// <summary>
     /// Draws the sprites of <paramref name="sprites"/> whose strip is <paramref name="additive"/> or not: the solid
-    /// ones blended back to front and fogged, the light ones added and faded with the fog.
+    /// ones blended back to front and fogged, the light ones added and faded with the fog. <paramref name="throughWalls"/>
+    /// draws them over whatever stands in front (an echo ping's marks).
     /// </summary>
     public void Render(IReadOnlyList<SpellSprite> sprites, bool additive, Matrix4x4 viewProj, Vector3 cameraPos,
-        Vector3 forward, Vector3 fogColor, float fogNear, float fogFar)
+        Vector3 forward, Vector3 fogColor, float fogNear, float fogFar, bool throughWalls = false)
     {
         if (_texture == 0) return;
         var count = 0;
@@ -130,6 +131,7 @@ public sealed class SpellSpriteRenderer : IDisposable
         _gl.Enable(EnableCap.Blend);
         _gl.BlendFunc(BlendingFactor.SrcAlpha, additive ? BlendingFactor.One : BlendingFactor.OneMinusSrcAlpha);
         _gl.DepthMask(false);
+        if (throughWalls) _gl.Disable(EnableCap.DepthTest);
         _gl.BindVertexArray(_vao);
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
         _gl.BufferSubData<Vertex>(BufferTargetARB.ArrayBuffer, 0, new ReadOnlySpan<Vertex>(_verts, 0, count * 4));
@@ -140,6 +142,7 @@ public sealed class SpellSpriteRenderer : IDisposable
         _gl.BindVertexArray(0);
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
         _gl.DepthMask(true);
+        if (throughWalls) _gl.Enable(EnableCap.DepthTest);
         if (cull) _gl.Enable(EnableCap.CullFace);
     }
 
