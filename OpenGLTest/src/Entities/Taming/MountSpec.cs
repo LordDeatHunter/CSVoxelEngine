@@ -14,14 +14,14 @@ public enum MountKind : byte
 }
 
 /// <summary>
-/// How a kind carries its riders (the entity file's <c>mount</c>): its <see cref="Kind"/>, its seats (the top of each
-/// saddle in the unanimated model, in blocks, the model's front toward -Z; the first is the front seat, whose rider
+/// How a kind carries its riders (the entity file's <c>mount</c>): its <see cref="Kind"/>, its seats (the top of each on
+/// the saddle in the unanimated model, in blocks, the model's front toward -Z; the first is the front seat, whose rider
 /// steers), and the numbers its ridden motion (<see cref="Player.Riding.MountMotion"/>) and the server's check of it
 /// (<see cref="Player.Riding.MountMoveRules"/>) both read, so a later mount is a JSON block. GL-free.
 /// </summary>
 /// <param name="Kind">Walker or flyer.</param>
 /// <param name="Seats">Where each rider's hips sit, in blocks from the model origin at its feet, front seat first; one
-/// saddle goes on per seat.</param>
+/// saddle opens them all.</param>
 /// <param name="Speed">Its top speed, in blocks a second: a walker's sprint, a flyer's flight.</param>
 /// <param name="WalkSpeed">A walker's pace without a sprint (and the most it does while exhausted), in blocks a second.</param>
 /// <param name="JumpSpeed">A walker's jump, in blocks a second upward (0: it never jumps).</param>
@@ -42,6 +42,6 @@ public sealed record MountSpec(MountKind Kind, IReadOnlyList<Vector3> Seats, flo
     /// <summary>The front seat, whose rider steers.</summary>
     public Vector3 Seat => Seats[0];
 
-    /// <summary>How many riders (and saddles) it carries.</summary>
+    /// <summary>How many riders it carries.</summary>
     public int SeatCount => Seats.Count;
 }

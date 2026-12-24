@@ -208,12 +208,14 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
 /// <summary>One server cell change: world coordinates and the new block id and state.</summary>
 public readonly record struct NetCellChange(int X, int Y, int Z, ushort Id, byte State);
 
-/// <summary>A wild animal entry's tame bond (protocols 147, 158): its <see cref="Entities.Taming.TameBond.NetFlags"/> (0
+/// <summary>A wild animal entry's tame bond (protocols 147, 158, 184): its <see cref="Entities.Taming.TameBond.NetFlags"/> (0
 /// while it is wild, with <see cref="Entities.Taming.TameBond.ExhaustedBit"/> for a mount out of breath), the connected
 /// player id of its owner (0 when the owner is offline), how many saddles it wears, the rider of each seat (front first,
-/// 0 for an empty seat) and its stamina as a share of its pool. A client finds the mount it rides itself, and the one
+/// 0 for an empty seat), its stamina as a share of its pool and its owner's name, online or not (empty for anybody's),
+/// which tells a client whether its own group may ride it. A client finds the mount it rides itself, and the one
 /// each other player rides, from these.</summary>
-public readonly record struct NetBond(byte Flags, int OwnerId, byte Saddles, int[]? Riders, float Stamina)
+public readonly record struct NetBond(byte Flags, int OwnerId, byte Saddles, int[]? Riders, float Stamina,
+    string? OwnerName = null)
 {
     /// <summary>The rider of <paramref name="seat"/>, 0 for nobody.</summary>
     public int RiderAt(int seat) => Riders != null && seat >= 0 && seat < Riders.Length ? Riders[seat] : 0;

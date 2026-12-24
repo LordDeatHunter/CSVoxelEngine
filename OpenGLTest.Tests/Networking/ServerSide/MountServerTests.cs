@@ -22,7 +22,8 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// <summary>
 /// Mounts over a loopback server: a stranger's click and one from out of reach seat nobody, the owner's seats it on its
 /// saddled camel, its states on the seat move the camel while a faster one is refused, every other client is told who
-/// rides which mount and where, and a dismount stands the rider beside the camel on free ground.
+/// rides which mount and where, a player in the owner's group rides it like the owner, and a dismount stands the rider
+/// beside the camel on free ground.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -31,6 +32,7 @@ public sealed class MountServerTests : IDisposable
     private readonly World _world;
     private readonly GameServer _server;
     private readonly Dictionary<NetworkClient, List<NetEntity>> _entities = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<NetworkClient, GroupStateData> _groups = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<NetworkClient, int> _corrections = new(ReferenceEqualityComparer.Instance);
 
     public MountServerTests()
@@ -92,6 +94,7 @@ public sealed class MountServerTests : IDisposable
                 using var reader = new PacketReader(payload);
                 var message = reader.Message;
                 if (message == NetMessage.PlayerCorrection) _corrections[client]++;
+                if (message == NetMessage.GroupState) _groups[client] = GroupNetCodec.ReadState(reader);
                 if (message != NetMessage.EntityList) continue;
                 var count = reader.ReadInt();
                 var list = new List<NetEntity>(count);
@@ -134,8 +137,8 @@ public sealed class MountServerTests : IDisposable
             w.Write((byte)0);
         });
 
-    // A tamed, saddled camel of Ana's a few blocks from her, once its chunk is in
-    private Animal CamelOf(ServerPlayer owner, int saddles)
+    // A tamed camel of Ana's under one saddle, a few blocks from her, once its chunk is in
+    private Animal CamelOf(ServerPlayer owner)
     {
         var feetY = MathF.Floor(owner.Position.Y - Camera.EyeHeight);
         var at = new Vector3(MathF.Floor(owner.Position.X) + 4.5f, feetY, MathF.Floor(owner.Position.Z) + 0.5f);
@@ -144,7 +147,7 @@ public sealed class MountServerTests : IDisposable
         Assert.True(_world.SpawnEntity(Deer.CamelName, at));
         var camel = _world.Mobs.OfType<Animal>().Single(m => m.Type.Name == Deer.CamelName);
         camel.Tame(owner.Name);
-        camel.Bond!.Saddles = saddles;
+        camel.Bond!.Saddles = 1;
         return camel;
     }
 
@@ -233,7 +236,7 @@ public sealed class MountServerTests : IDisposable
         using var bo = Connect("Bo");
         var anaPlayer = PlayerOf(ana);
         var boPlayer = PlayerOf(bo);
-        var camel = CamelOf(anaPlayer, saddles: 2);
+        var camel = CamelOf(anaPlayer);
         var spec = camel.Type.Mount!;
         var side = camel.Position + new Vector3(-3f, 0.6f, 0f);
 
@@ -307,13 +310,40 @@ public sealed class MountServerTests : IDisposable
     }
 
     [Fact]
-    public void ACrouchedClickTakesTheRearSaddleOffWhateverIsInHandAndNeverWhileRidden()
+    public void APlayerInTheOwnersGroupSteersTheirMountEvenWhileTheOwnerIsAway()
+    {
+        var ana = Connect("Ana");
+        using var bo = Connect("Bo");
+        var anaPlayer = PlayerOf(ana);
+        var boPlayer = PlayerOf(bo);
+        var camel = CamelOf(anaPlayer);
+        var side = camel.Position + new Vector3(-3f, 0.6f, 0f);
+
+        Send(ana, NetMessage.GroupAction, w => GroupNetCodec.WriteAction(w, NetGroupAction.Create));
+        TickUntil(() => _groups.GetValueOrDefault(ana)?.Code != null, "Ana never got a group code");
+        Send(bo, NetMessage.GroupAction, w => GroupNetCodec.WriteAction(w, NetGroupAction.Join, _groups[ana].Code!));
+        TickUntil(() => _groups.GetValueOrDefault(bo)?.Includes("Ana") == true, "Bo never joined");
+        ana.Dispose();
+        _entities.Remove(ana);
+        TickUntil(() => !_server.TryGetPlayer(anaPlayer.Id, out _), "Ana never left");
+
+        // Bo's client can tell the camel is his group's although Ana is away
+        TickUntil(() => _entities[bo].Any(e => e.Bond.OwnerName == "Ana"), "Bo's client was never told whose camel it is");
+        Assert.True(_groups[bo].Includes(_entities[bo].Single(e => e.Bond.Flags != 0).Bond.OwnerName!));
+
+        ClickAt(bo, boPlayer, camel, side);
+        TickUntil(() => camel.IsDriven, "Bo's click never seated him in front");
+        Assert.Equal(0, camel.Bond!.SeatOf(boPlayer.Id));
+    }
+
+    [Fact]
+    public void ACrouchedClickTakesTheSaddleOffWhateverIsInHandAndNeverWhileRidden()
     {
         using var ana = Connect("Ana");
         using var bo = Connect("Bo");
         var anaPlayer = PlayerOf(ana);
         var boPlayer = PlayerOf(bo);
-        var camel = CamelOf(anaPlayer, saddles: 2);
+        var camel = CamelOf(anaPlayer);
         var dirt = ContentRegistry.RequireBlock("dirt").Id;
         var saddle = ContentRegistry.RequireItem(MountItems.SaddleItem).Id;
         Assert.True(anaPlayer.Inventory.Add(dirt, 5));
@@ -325,26 +355,26 @@ public sealed class MountServerTests : IDisposable
         Tick(0.05);
         ClickAt(bo, boPlayer, camel, side + new Vector3(0f, 0f, 1f));
         for (var i = 0; i < 20; i++) Tick(0.02);
-        Assert.Equal(2, camel.Bond!.Saddles);
+        Assert.True(camel.IsSaddled);
 
-        // Ana's, with dirt in hand, takes one saddle (the rear one) into her pack, and places no dirt
+        // Ana's, with dirt in hand, takes the saddle into her pack, and places no dirt
         anaPlayer.Position = side;
         State(ana, side, NetPlayerFlags.Sneaking);
         Tick(0.05);
         ClickAt(ana, anaPlayer, camel, side);
-        TickUntil(() => camel.Bond.Saddles == 1, "the crouched click never took a saddle off");
+        TickUntil(() => !camel.IsSaddled, "the crouched click never took the saddle off");
         for (var i = 0; i < 10; i++) Tick(0.02);
-        Assert.Equal(1, camel.Bond.Saddles);
         Assert.Equal(1, anaPlayer.Inventory.CountFor(saddle));
         Assert.Equal(5, anaPlayer.Inventory.CountFor(dirt));
 
         // Not while somebody sits on it
-        camel.Bond.Seat(0, boPlayer.Id, owner: false);
+        camel.Bond!.Saddles = 1;
+        camel.Bond.Seat(0, boPlayer.Id);
         State(ana, side, NetPlayerFlags.Sneaking);
         Tick(0.05);
         ClickAt(ana, anaPlayer, camel, side);
         for (var i = 0; i < 20; i++) Tick(0.02);
-        Assert.Equal(1, camel.Bond.Saddles);
+        Assert.True(camel.IsSaddled);
     }
 
     [Fact]
@@ -353,7 +383,7 @@ public sealed class MountServerTests : IDisposable
         using var ana = Connect("Ana");
         using var bo = Connect("Bo");
         var anaPlayer = PlayerOf(ana);
-        var camel = CamelOf(anaPlayer, saddles: 1);
+        var camel = CamelOf(anaPlayer);
         ClickAt(ana, anaPlayer, camel, camel.Position + new Vector3(-3f, 0.6f, 0f));
         TickUntil(() => camel.IsDriven, "Ana's click never seated her");
 

@@ -84,11 +84,11 @@ public abstract class Animal : RealmMob
         _fedCalmSeconds = 0f;
     }
 
-    /// <summary>The rig part a mount's front saddle is modeled as (under its torso): drawn only while it wears one. The
-    /// saddle of each further seat is its own part, <see cref="SaddlePartOf"/>.</summary>
+    /// <summary>The rig part a mount's saddle is modeled as (under its torso): drawn only while it wears one. Its part at
+    /// each further seat is its own, <see cref="SaddlePartOf"/>.</summary>
     public const string SaddlePart = "saddle";
 
-    /// <summary>The rig part of the saddle of seat <paramref name="seat"/>: <see cref="SaddlePart"/> for the front, then
+    /// <summary>The rig part of the saddle at seat <paramref name="seat"/>: <see cref="SaddlePart"/> for the front, then
     /// <c>saddle2</c>, <c>saddle3</c> and on.</summary>
     public static string SaddlePartOf(int seat) => seat == 0 ? SaddlePart : SaddlePart + (seat + 1);
 
@@ -222,10 +222,10 @@ public abstract class Animal : RealmMob
     public override void PosePartsAt(RigSkeleton skeleton, in Matrix4x4 root, Span<Matrix4x4> parts)
     {
         base.PosePartsAt(skeleton, root, parts);
-        // Each saddle is part of the model: shrunk to a point unless it is worn, in every pass that poses the rig
-        var seats = Type.Mount?.SeatCount ?? 0;
-        var worn = Bond?.Saddles ?? 0;
-        for (var seat = worn; seat < seats; seat++)
+        // The saddle is part of the model, a part per seat: shrunk to a point unless it is worn, in every pass that poses
+        // the rig
+        if (Type.Mount is not { } mount || Bond is { Saddled: true }) return;
+        for (var seat = 0; seat < mount.SeatCount; seat++)
             if (skeleton.IndexOf(SaddlePartOf(seat)) is >= 0 and var saddle)
                 parts[saddle] = Matrix4x4.CreateScale(HiddenPartScale) * parts[saddle];
     }

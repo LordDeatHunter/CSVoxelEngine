@@ -143,7 +143,7 @@ public sealed class EntityDefinition
         /// <summary>The top of the saddle in the unanimated model, in model units (16 a block): a mount of one seat.</summary>
         public float[]? Seat { get; set; }
 
-        /// <summary>Each seat's saddle top, front (the steering seat) first, in place of <see cref="Seat"/>.</summary>
+        /// <summary>The saddle's top at each seat, front (the steering seat) first, in place of <see cref="Seat"/>.</summary>
         public float[][]? Seats { get; set; }
 
         public float? Speed { get; set; }

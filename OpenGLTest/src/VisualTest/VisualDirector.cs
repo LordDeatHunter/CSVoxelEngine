@@ -563,7 +563,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                                  .MinBy(a => Vector3.DistanceSquared(a.Position, eye))
                              ?? throw new InvalidOperationException($"Step {_step + 1} tames a {step.Entity}, but none is near.");
                 if (!animal.IsTamed) animal.Tame("");
-                if (step.On) animal.Bond!.Saddles = Math.Max(animal.Bond.Saddles, Math.Min(step.Count, animal.Type.Mount?.SeatCount ?? 1));
+                if (step.On && !animal.IsSaddled) animal.Bond!.Saddles = 1;
                 if (step.Pos is { } at) animal.TeleportTo(at);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} tame {step.Entity}{(step.On ? " (saddled)" : "")}");
                 Advance();
@@ -597,16 +597,16 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "passenger":
             {
-                // Another rider in singleplayer: a stand-in drawn like a remote player, in a free saddled seat behind
+                // Another rider in singleplayer: a stand-in drawn like a remote player, in a free seat behind
                 var eye = world.Camera.Position;
                 var mount = world.Mobs.OfType<Animal>()
                                 .Where(a => a.Type.Name == step.Entity && a.Bond is { Ridden: true })
                                 .MinBy(a => Vector3.DistanceSquared(a.Position, eye))
                             ?? throw new InvalidOperationException($"Step {_step + 1} seats a passenger, but no {step.Entity} is ridden.");
                 var bond = mount.Bond!;
-                var seat = Entities.Taming.Taming.SeatFor(bond, mount.Type.Mount!, owner: false);
-                if (seat < 0) throw new InvalidOperationException($"Step {_step + 1}: the {step.Entity} has no free saddled seat behind.");
-                bond.Seat(seat, StandInId, owner: false);
+                var seat = Entities.Taming.Taming.SeatFor(bond, mount.Type.Mount!, maySteer: false);
+                if (seat < 0) throw new InvalidOperationException($"Step {_step + 1}: the {step.Entity} has no free seat behind, or no saddle.");
+                bond.Seat(seat, StandInId);
                 world.AddStandIn(StandInId, "Passenger");
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} passenger on the {step.Entity} (seat {seat})");
                 Advance();

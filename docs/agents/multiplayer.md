@@ -788,7 +788,8 @@ one group, keyed by the slug of their name like their save file, and a group end
 a `GroupAction` (`GroupNetCodec`: create, join with a code, leave) and the server answers that player with a
 `GroupState` (code, members with who is online, a `GroupNotice`), sent too on join and to every member whenever the
 members or who of them is online changed. A group shares **quest progress** and **map waypoints** (the marked battle
-towers and the discovered dungeons); waystone discoveries and the waystone pins stay each player's own. `GroupSessions.Tick` runs
+towers and the discovered dungeons), and its members ride each other's **tamed mounts** (see "Taming and mounts" in
+`entities.md`; the bond in the `EntityList` ends with the owner's name since version 184); waystone discoveries and the waystone pins stay each player's own. `GroupSessions.Tick` runs
 `PlayerGroups.Sync` before the changed quests and inventories go out: every counted quest event (craft, break, place,
 build, kill) of a member also advances the other members online (`QuestLog.SetPartners`), so counts add up; whenever a
 member changed or who is online changed, every member's progress merges into the group's share and back

@@ -81,6 +81,10 @@ public sealed class PlayerGroups(Func<int>? random = null)
     /// <summary>The group the player called <paramref name="name"/> is in, or null.</summary>
     public PlayerGroup? GroupOf(string name) => _bySlug.GetValueOrDefault(WorldNames.Slug(name));
 
+    /// <summary>Whether the players called <paramref name="a"/> and <paramref name="b"/> are in one group, online or not:
+    /// what lets one ride the other's tamed mounts.</summary>
+    public bool AreTogether(string a, string b) => GroupOf(a) is { } group && ReferenceEquals(group, GroupOf(b));
+
     /// <summary>A code in its canonical shape (trimmed, upper case), as a player may have typed it.</summary>
     public static string Normalize(string code) => code.Trim().ToUpperInvariant();
 

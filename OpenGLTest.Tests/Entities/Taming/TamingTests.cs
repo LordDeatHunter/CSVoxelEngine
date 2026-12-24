@@ -109,9 +109,7 @@ public sealed class TamingTests
         camel.Bond!.Saddles = 1;
         Assert.Equal(MobUseKind.Mount, TamingRules.Decide(camel, 0, false, false, "ana"));
         Assert.Equal(MobUseKind.RefuseNotYours, TamingRules.Decide(camel, 0, false, false, "bo"));
-        // A seat without a saddle still takes one; with every seat saddled, a saddle in hand just rides
-        Assert.Equal(MobUseKind.Saddle, TamingRules.Decide(camel, saddle, true, false, "ana"));
-        camel.Bond.Saddles = camel.Type.Mount!.SeatCount;
+        // One saddle does for every seat: another in hand just rides
         Assert.Equal(MobUseKind.Mount, TamingRules.Decide(camel, saddle, true, false, "ana"));
 
         // A crouched click takes a saddle off whatever is in hand, ahead of a saddling or a feeding, for its owner only
@@ -122,7 +120,7 @@ public sealed class TamingTests
         Assert.Equal(MobUseKind.Unsaddle, TamingRules.Decide(camel, other, false, true, "ana"));
         Assert.Equal(MobUseKind.RefuseNotYours, TamingRules.Decide(camel, other, false, true, "bo"));
         // ...and never while somebody sits on it
-        camel.Bond.Seat(1, 5, owner: false);
+        camel.Bond.Seat(1, 5);
         Assert.Equal(MobUseKind.RefuseRidden, TamingRules.Decide(camel, other, false, true, "ana"));
 
         // A mount that is not one (a tamed dragonfly is one; a deer is not tameable at all) never takes a saddle
@@ -208,7 +206,7 @@ public sealed class TamingTests
     }
 
     [Fact]
-    public void OnlyTheOwnerSteersAndOthersRideBehindOnlyWhileTheOwnerIsInFront()
+    public void OnlyTheOwnerAndTheirGroupSteerAndOthersRideBehindOnlyWhileOneOfThemDoes()
     {
         var camel = Standing(NewManager(), Deer.CamelName);
         var spec = camel.Type.Mount!;
@@ -216,20 +214,22 @@ public sealed class TamingTests
         camel.Tame("ana");
         var bond = camel.Bond!;
 
-        // One saddle, one seat: its owner's, nobody else's
-        bond.Saddles = 1;
-        Assert.Equal(0, TamingRules.SeatFor(bond, spec, owner: true));
-        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, owner: false));
+        // Bare, it carries nobody
+        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, maySteer: true));
 
-        // Two saddles: a stranger may sit behind only once the owner sits in front
-        bond.Saddles = 2;
-        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, owner: false));
+        // One saddle opens both seats: the front its owner's, the one behind a stranger's only once the owner sits in front
+        bond.Saddles = 1;
+        Assert.Equal(0, TamingRules.SeatFor(bond, spec, maySteer: true));
+        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, maySteer: false));
         Assert.Equal(MobUseKind.RefuseNotYours, TamingRules.Decide(camel, 0, false, false, "bo"));
-        bond.Seat(0, 1, owner: true);
-        Assert.Equal(1, TamingRules.SeatFor(bond, spec, owner: false));
+        // The owner's group rides it alone too, but only the owner takes the saddle off
+        Assert.Equal(MobUseKind.Mount, TamingRules.Decide(camel, 0, false, false, "bo", inGroup: true));
+        Assert.Equal(MobUseKind.RefuseNotYours, TamingRules.Decide(camel, 0, false, true, "bo", inGroup: true));
+        bond.Seat(0, 1);
+        Assert.Equal(1, TamingRules.SeatFor(bond, spec, maySteer: false));
         Assert.Equal(MobUseKind.Mount, TamingRules.Decide(camel, 0, false, false, "bo"));
-        bond.Seat(1, 2, owner: false);
-        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, owner: false));
+        bond.Seat(1, 2);
+        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, maySteer: false));
         Assert.True(camel.IsDriven);
 
         // The owner gets off: the one behind keeps its seat but never steers, and cannot move up; the owner can
@@ -237,14 +237,8 @@ public sealed class TamingTests
         Assert.False(camel.IsDriven);
         Assert.True(camel.IsRidden);
         Assert.Equal(1, bond.SeatOf(2));
-        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, owner: false));
-        Assert.Equal(0, TamingRules.SeatFor(bond, spec, owner: true));
-
-        // The rear saddle is the first to come off: without it, the seat behind is gone
-        bond.UnseatAll();
-        bond.Saddles--;
-        bond.Seat(0, 1, owner: true);
-        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, owner: false));
+        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, maySteer: false));
+        Assert.Equal(0, TamingRules.SeatFor(bond, spec, maySteer: true));
     }
 
     [Fact]

@@ -30,6 +30,14 @@ internal sealed class TamingInteraction(World world, bool clientMode)
     /// <summary>Gets on a mount the player is allowed to ride (set by the riding side; null refuses every mount).</summary>
     public Func<Animal, PlayerContext, bool>? Mount { get; set; }
 
+    /// <summary>Whether a player is in the group of the player called by the given name (set by a server from its groups
+    /// and by a client from its own; null, as in singleplayer, is never).</summary>
+    public Func<string, PlayerContext, bool>? InGroupOf { get; set; }
+
+    /// <summary>Whether <paramref name="player"/> may steer the mount of <paramref name="bond"/>: its owner and everybody in
+    /// the owner's group, online or not.</summary>
+    public bool MaySteer(TameBond bond, PlayerContext player) => bond.IsOwnedBy(KeyOf(player)) || InGroup(bond, player);
+
     /// <summary>What the newest <see cref="TryUse"/> decided (<see cref="MobUseKind.None"/> when it found no animal). A
     /// held button must not repeat a saddle going on or off, or a ride: the input stops the hold on those.</summary>
     public MobUseKind LastUse { get; private set; }
@@ -80,7 +88,7 @@ internal sealed class TamingInteraction(World world, bool clientMode)
                 world.Sounds.PlayAt("equip", animal.Position);
                 return true;
             case MobUseKind.Unsaddle:
-                // One saddle a click, the rear one first; the client's copy gains it with the server's inventory snapshot
+                // The client's copy gains it with the server's inventory snapshot
                 if (clientMode) return true;
                 if (!player.Inventory.Add(SaddleId))
                     world.DropSpawner.SpawnAt(SaddleId, player.Eye - new Vector3(0f, Camera.EyeHeight, 0f));
@@ -103,13 +111,18 @@ internal sealed class TamingInteraction(World world, bool clientMode)
         }
     }
 
-    // The rules' verdict for this player's click: a client judges with the key its mirrors know it by, so it predicts
-    // the server's
+    private bool InGroup(TameBond bond, PlayerContext player) => InGroupOf?.Invoke(bond.OwnerName, player) == true;
+
+    // A client judges with the key its mirrors know it by, so it predicts the server's verdict
+    private string KeyOf(PlayerContext player) =>
+        clientMode ? TameBond.MirrorKey(world.ClientMirror.SelfId) : player.Name;
+
+    // The rules' verdict for this player's click
     private MobUseKind Decide(Animal animal, PlayerContext player)
     {
         var held = player.Inventory.SelectedCount > 0 ? player.Inventory.SelectedBlockId : (ushort)0;
-        var key = clientMode ? TameBond.MirrorKey(world.ClientMirror.SelfId) : player.Name;
-        return Taming.Decide(animal, held, held != 0 && held == SaddleId, player.IsSneaking, key);
+        return Taming.Decide(animal, held, held != 0 && held == SaddleId, player.IsSneaking, KeyOf(player),
+            animal.Bond is { } bond && InGroup(bond, player));
     }
 
     // A feeding on the authoritative side: the roll that tames, its feedback for everyone

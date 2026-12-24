@@ -114,8 +114,8 @@ public sealed class EntitySaveData
         /// <summary>Whether it wears a saddle: what a save from before two-seat mounts records (one saddle).</summary>
         public bool Saddled { get; set; }
 
-        /// <summary>How many saddles it wears (one per seat); absent in a save from before two-seat mounts, which
-        /// <see cref="Saddled"/> stands for.</summary>
+        /// <summary>How many saddles it wears (more than one only from the days when each seat took its own); absent in a
+        /// save from before two-seat mounts, which <see cref="Saddled"/> stands for.</summary>
         public int? Saddles { get; set; }
 
         public bool Stay { get; set; }

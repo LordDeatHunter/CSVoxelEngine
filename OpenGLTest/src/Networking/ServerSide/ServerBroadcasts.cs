@@ -85,7 +85,7 @@ internal sealed class ServerBroadcasts
         for (var i = 0; i < seats; i++) riders[i] = bond.RiderAt(i);
         var stamina = animal.Stamina;
         var flags = (byte)(bond.NetFlags | (stamina?.IsExhausted == true ? Entities.Taming.TameBond.ExhaustedBit : 0));
-        return new NetBond(flags, ownerId, (byte)bond.Saddles, riders, stamina?.Fraction ?? 1f);
+        return new NetBond(flags, ownerId, (byte)bond.Saddles, riders, stamina?.Fraction ?? 1f, bond.Owner);
     }
 
     internal void BroadcastEntities()

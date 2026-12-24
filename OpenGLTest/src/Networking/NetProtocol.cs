@@ -681,8 +681,10 @@ public static class NetFraming
     /// 181: a sign's alignment byte in both; an older peer would misread them.
     /// 182: <see cref="NetMessage.ChestStackNearby"/>; an older server would ignore it.
     /// 183: the magnifying glass's <see cref="NetMessage.ChestFilterTerm"/> and
-    /// <see cref="NetMessage.ChestFilterMatches"/>; an older peer would ignore both.</summary>
-    public const int ProtocolVersion = 183;
+    /// <see cref="NetMessage.ChestFilterMatches"/>; an older peer would ignore both.
+    /// 184: a tamed animal's <see cref="NetBond"/> ends with its owner's name; an older peer would misread the
+    /// entity list.</summary>
+    public const int ProtocolVersion = 184;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

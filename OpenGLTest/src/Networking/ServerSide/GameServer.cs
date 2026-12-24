@@ -113,6 +113,7 @@ public sealed class GameServer : IDisposable
         _chestFilters = new ChestFilterSessions(_state);
         _groups = new GroupSessions(_state);
         _sessions.PlayerLeft = player => _groups.OnLeft(player.Name);
+        _state.World.RightClick.Taming.InGroupOf = (owner, player) => _groups.Groups.AreTogether(owner, player.Name);
         _state.World.ServerPlayers = _state.PlayerList;
         // A first cast is the caster's own news: its client alone hears of it
         _state.World.Circles.Discovered = (caster, reading) =>

@@ -213,6 +213,7 @@ internal sealed class ClientSession
             // A fresh connection starts in no group until the server says otherwise
             Group.Reset();
             Group.Connected = true;
+            ActiveWorld.RightClick.Taming.InGroupOf = (owner, _) => Group.Current?.Includes(owner) == true;
             // Its explored map is kept on this machine, per server address and world (ClientMapCache)
             ActiveWorld.Persistence.ClientMapPath = ClientMapCache.PathFor(client.Address, server.WorldName, server.Seed);
             renderManager.LightSource = ActiveWorld.GetChunkManager();

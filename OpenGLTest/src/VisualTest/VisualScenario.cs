@@ -577,16 +577,14 @@ public sealed class VisualScenario
                 Entity = element.TryGetProperty("entity", out var carrier) ? carrier.GetString()
                     : throw new InvalidOperationException($"Step {index} (passenger) needs 'entity'."),
             },
-            // On is the saddle here ("saddle", off by default; "saddles": n puts on that many, one per seat), Mode "wild"
-            // picks only among untamed ones ("wild": true); Pos (optional) is where the animal is put
+            // On is the saddle here ("saddle", off by default), Mode "wild" picks only among untamed ones ("wild": true);
+            // Pos (optional) is where the animal is put
             "tame" => new VisualStep
             {
                 Op = "tame",
                 Entity = element.TryGetProperty("entity", out var tamed) ? tamed.GetString()
                     : throw new InvalidOperationException($"Step {index} (tame) needs 'entity'."),
-                On = element.TryGetProperty("saddle", out var saddle) && saddle.GetBoolean()
-                     || element.TryGetProperty("saddles", out _),
-                Count = ReadInt(element, "saddles") is > 0 and var saddles ? saddles : 1,
+                On = element.TryGetProperty("saddle", out var saddle) && saddle.GetBoolean(),
                 Mode = element.TryGetProperty("wild", out var wild) && wild.GetBoolean() ? "wild" : null,
                 Pos = element.TryGetProperty("pos", out _) ? ReadPos(element, index, "tame") : null,
             },

@@ -49,12 +49,12 @@ spell in `"row"` with `"text"`. `visual-examples/arcana-book.json` (`VOXEL_TIME=
 block scan frame by frame, a learned aspect, a mob scan, every menu page and the Deep Cave moment.
 
 The railway's ops (`track`, `cart`, `ride`, `cartspeed`, `railturn`; `visual-examples/railway.json`, `railway-breaking.json`, `railway-night.json` and `railway-chest-cart.json`) are listed in railway.md. `passenger` (`{ "op": "passenger", "entity": "camel" }`) seats a stand-in rider, drawn as a remote player, in the first
-free saddled seat behind the front of the nearest ridden mount of that kind (`World.AddStandIn`), for a two-rider shot in
+free seat behind the front of the nearest ridden mount of that kind (`World.AddStandIn`), for a two-rider shot in
 singleplayer. `tickspeed` (`{ "op": "tickspeed", "scale": 30 }`) runs the random tick and the weather draw that many times
 faster (`RandomTickManager.Speed`; 0 holds them still, 1 is play), so a snowfall or a melt can be filmed in seconds;
 `visual-examples/snowfall.json` (`VOXEL_TIME=147`) uses it with `/weather snow` to film a village spot before, during and
 after a snowfall and a torch and a lava pool melting the frozen plain's snow. `guiscale` (`{ "op": "guiscale", "scale": 0.5 }`, 0 = Auto, else one of `GameSettings.GuiScales`) sets the
-GUI scale for this run, never saved. `tame` (`{ "op": "tame", "entity": "camel", "saddle": true, "saddles": 2, "wild": true, "pos": [x, y, z] }`, `saddles` puts on that many, one per seat) tames the animal of that
+GUI scale for this run, never saved. `tame` (`{ "op": "tame", "entity": "camel", "saddle": true, "wild": true, "pos": [x, y, z] }`) tames the animal of that
 kind nearest the camera (only an untamed one with `"wild"`) as a lucky feeding would, owned by the singleplayer
 player, puts a saddle on it with `"saddle"` and moves it to the body center `pos` when given, so a ride can be filmed
 without waiting on the feeding's odds; `visual-examples/mounts.json` (`VOXEL_TIME=147`) uses it to film feeding, a

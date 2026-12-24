@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using VoxelEngine.Saves;
 
 namespace VoxelEngine.Networking;
 
@@ -36,6 +37,18 @@ public sealed record GroupStateData(string? Code, IReadOnlyList<GroupMemberInfo>
 {
     /// <summary>No group.</summary>
     public static GroupStateData None(GroupNotice notice = GroupNotice.None) => new(null, [], notice);
+
+    /// <summary>Whether the player called <paramref name="name"/> is a member, by the slug of the name as the server's
+    /// own groups judge it.</summary>
+    public bool Includes(string name)
+    {
+        if (name.Length == 0) return false;
+        var slug = WorldNames.Slug(name);
+        foreach (var member in Members)
+            if (WorldNames.Slug(member.Name) == slug)
+                return true;
+        return false;
+    }
 }
 
 /// <summary>

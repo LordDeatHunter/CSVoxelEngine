@@ -5,7 +5,7 @@ namespace VoxelEngine.Entities.Taming;
 
 /// <summary>
 /// What taming made of an animal: whose it is (<see cref="Owner"/>, the player's name; empty for a singleplayer
-/// world's one player), how many saddles it wears (one per seat, <see cref="Saddles"/>), whether it was told to stay,
+/// world's one player), whether it is saddled (<see cref="Saddles"/>, one for all its seats), whether it was told to stay,
 /// and who sits in which seat right now (seat 0 is the front, whose rider steers). The first three are saved with the
 /// animal; the seats are not (a reload, like a disconnect, ends a ride). A client's mirror keeps the server's copy, its
 /// owner and riders as connected player ids (<see cref="OwnerId"/>, <see cref="RiderAt"/>). GL-free; main thread only.
@@ -17,13 +17,17 @@ public sealed class TameBond(string owner)
 
     private readonly bool[] _taken = new bool[MountSpec.MaxSeats];
     private readonly int[] _riders = new int[MountSpec.MaxSeats];
-    // Whether the rider of each seat is the owner (judged when seated, by the side that seated it)
-    private readonly bool[] _byOwner = new bool[MountSpec.MaxSeats];
+    private string? _mirroredOwnerName;
 
-    /// <summary>The name of the player it belongs to; empty is everybody's (tamed in a singleplayer world).</summary>
+    /// <summary>The key of the player it belongs to, their name (<see cref="MirrorKey"/> in a client's mirror); empty is
+    /// everybody's (tamed in a singleplayer world).</summary>
     public string Owner { get; set; } = owner;
 
-    /// <summary>How many saddles it wears: seat <c>i</c> takes a rider only while it wears more than <c>i</c>.</summary>
+    /// <summary>The name of the player it belongs to on either side, online or not: what their group is found by.</summary>
+    public string OwnerName => _mirroredOwnerName ?? Owner;
+
+    /// <summary>How many saddles it wears. One opens every seat and no second goes on; an animal from a save of the days
+    /// when each seat took its own may wear more, and gives each back.</summary>
     public int Saddles
     {
         get;
@@ -51,8 +55,6 @@ public sealed class TameBond(string owner)
     /// <summary>The connected player id of its owner as a server last named it (0: unknown, offline or singleplayer).</summary>
     public int OwnerId { get; set; }
 
-    /// <summary>Whether its owner sits in the front seat, which lets anybody take a free seat behind them.</summary>
-    public bool OwnerInFront => _taken[0] && _byOwner[0];
 
     /// <summary>Whether seat <paramref name="seat"/> has a rider.</summary>
     public bool IsTaken(int seat) => seat >= 0 && seat < _taken.Length && _taken[seat];
@@ -69,13 +71,11 @@ public sealed class TameBond(string owner)
         return -1;
     }
 
-    /// <summary>Seats rider <paramref name="riderId"/> in <paramref name="seat"/>, <paramref name="owner"/> when it is
-    /// the animal's owner.</summary>
-    public void Seat(int seat, int riderId, bool owner)
+    /// <summary>Seats rider <paramref name="riderId"/> in <paramref name="seat"/>.</summary>
+    public void Seat(int seat, int riderId)
     {
         _taken[seat] = true;
         _riders[seat] = riderId;
-        _byOwner[seat] = owner;
     }
 
     /// <summary>Takes the rider of <paramref name="seat"/> off; the others stay where they sit.</summary>
@@ -84,7 +84,6 @@ public sealed class TameBond(string owner)
         if (seat < 0 || seat >= _taken.Length) return;
         _taken[seat] = false;
         _riders[seat] = 0;
-        _byOwner[seat] = false;
     }
 
     /// <summary>Takes every rider off.</summary>
@@ -117,6 +116,7 @@ public sealed class TameBond(string owner)
     public void Mirror(in NetBond net)
     {
         Owner = net.OwnerId == SharedOwnerId ? "" : MirrorKey(net.OwnerId);
+        _mirroredOwnerName = net.OwnerName ?? "";
         Saddles = net.Saddles;
         Staying = (net.Flags & StayingBit) != 0;
         OwnerId = net.OwnerId;
@@ -124,7 +124,7 @@ public sealed class TameBond(string owner)
         {
             var rider = net.RiderAt(i);
             if (rider == 0) Unseat(i);
-            else Seat(i, rider, net.OwnerId == SharedOwnerId || rider == net.OwnerId);
+            else Seat(i, rider);
         }
     }
 }
