@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Player;
@@ -213,7 +214,7 @@ public sealed class StatusEffectSetTests
         set.SetMirrorMask(0);
         Assert.Equal(0u, set.Mask);
         Assert.Equal(1f, set.MoveFactor);
-        Assert.False(set.TryGetTint(out _));
+        Assert.Equal(Vector4.Zero, set.TintLook());
     }
 
     [Fact]
@@ -271,18 +272,24 @@ public sealed class StatusEffectSetTests
     }
 
     [Fact]
-    public void TheTintIsTheLowestIdTintedEffect()
+    public void TheTintIsTheLowestIdTintedHarmAndABoonShowsOnlyFaintly()
     {
-        var plain = Slow(0, 5f, 0.5f, 1f);
-        var red = Effect(1, new StatusEffectDefinition { DurationSeconds = 5f, MoveFactor = 0.5f, Tint = [255, 0, 0] });
-        var blue = Effect(2, new StatusEffectDefinition { DurationSeconds = 5f, MoveFactor = 0.5f, Tint = [0, 0, 255] });
+        var boon = Effect(0, new StatusEffectDefinition { DurationSeconds = 5f, FallImmune = true, Tint = [0, 255, 0] });
+        var plain = Slow(1, 5f, 0.5f, 1f);
+        var red = Effect(2, new StatusEffectDefinition { DurationSeconds = 5f, MoveFactor = 0.5f, Tint = [255, 0, 0] });
+        var blue = Effect(3, new StatusEffectDefinition { DurationSeconds = 5f, MoveFactor = 0.5f, Tint = [0, 0, 255] });
         var set = new StatusEffectSet();
         set.Apply(plain, 1f);
-        Assert.False(set.TryGetTint(out _));
+        Assert.Equal(Vector4.Zero, set.TintLook());
+
+        set.Apply(boon, 1f);
+        var faint = set.TintLook();
+        Assert.Equal(boon.TintLinear, new Vector3(faint.X, faint.Y, faint.Z));
 
         set.Apply(blue, 1f);
         set.Apply(red, 1f);
-        Assert.True(set.TryGetTint(out var tint));
-        Assert.Equal(red.TintLinear, tint);
+        var harm = set.TintLook();
+        Assert.Equal(red.TintLinear, new Vector3(harm.X, harm.Y, harm.Z));
+        Assert.True(faint.W > 0f && faint.W < harm.W);
     }
 }

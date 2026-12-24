@@ -27,6 +27,10 @@ public static class StatusEffectConfig
     /// alpha of the world shader's <c>uStatusTint</c>; under the hit flash, so a hit still reads.</summary>
     public const float MobTintStrength = 0.45f;
 
+    /// <summary>The tint mix of an effect that does not harm (a self cast's skin, glow or haste): faint, so a lasting boon
+    /// shows quietly and never hides a harm, which wins the tint.</summary>
+    public const float BoonTintStrength = 0.14f;
+
     /// <summary>The strength of a champion's aura (RegionDanger; a rim glow and a faint upward sweep in the world shader,
     /// which leave the body's own colors alone), the linear color of a champion with no trait, and the colors of its
     /// traits.</summary>

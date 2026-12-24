@@ -8,7 +8,8 @@ internal sealed class BloodTradeHeart : ISelfHeart
     public void Cast(SelfCast cast)
     {
         if (cast.Target.Health is not { } health || cast.Body == null) return;
-        health.Mana.Restore(SelfCastConfig.BloodManaPerStrength * cast.HeartStrength);
+        // Added to what the pool holds, never past its max (Restore clamps)
+        health.Mana.Restore(health.Mana.Current + SelfCastConfig.BloodManaPerStrength * cast.HeartStrength);
         cast.World.MarkStatus(cast.Target);
     }
 }

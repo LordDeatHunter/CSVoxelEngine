@@ -121,7 +121,7 @@ internal static class SelfEffects
         StatusEffect? worst = null;
         foreach (var effect in StatusEffectRegistry.All)
         {
-            if (!health.Effects.IsActive(effect) || !IsHarmful(effect)) continue;
+            if (!health.Effects.IsActive(effect) || !effect.Harms) continue;
             if (worst == null || Harm(effect) > Harm(worst)) worst = effect;
         }
         if (worst == null) return false;
@@ -132,11 +132,6 @@ internal static class SelfEffects
 
         static float Harm(StatusEffect effect) => effect.DamageShare * 10f + (1f - effect.MoveFactor) + (1f - effect.AttackFactor);
     }
-
-    /// <summary>Whether <paramref name="effect"/> harms its target: it deals damage or slows it, and is no ward of
-    /// a self cast (a stone skin's slowness is the skin's own).</summary>
-    public static bool IsHarmful(StatusEffect effect) =>
-        !effect.Ward.DoesSomething && (effect.DamageShare > 0f || effect.MoveFactor < 1f || effect.AttackFactor < 1f);
 
     /// <summary>The helper spirit: bonded for the effect's time, one per caster (a new one sends the old one home).</summary>
     public static void CallSpirit(SelfCast cast, int strength)

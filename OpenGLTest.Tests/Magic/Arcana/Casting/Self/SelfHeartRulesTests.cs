@@ -133,7 +133,8 @@ public sealed class SelfHeartRulesTests : IDisposable
     {
         var (session, mage) = MageWith("blood:_,_,_,_");
         using var _1 = session;
-        mage.Status.Mana.TrySpend(mage.Status.Mana.Current, creative: false);
+        // Half the pool spent, so the cast must add to what is left rather than set the pool to its gain
+        mage.Status.Mana.TrySpend(mage.Status.Mana.Current * 0.5f, creative: false);
         var (health, mana) = (mage.Status.Health, mage.Status.Mana.Current);
         Cast(mage);
         Assert.True(mage.Status.Health < health, "the blood cast cost no health");

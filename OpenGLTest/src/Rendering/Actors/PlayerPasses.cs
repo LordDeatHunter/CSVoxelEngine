@@ -147,9 +147,7 @@ internal sealed class PlayerPasses : IDisposable
             Units.BindUnit(0, TextureTarget.Texture2DArray, _playerPaletteTex);
             var light = _owner.LightAt(remote.Eye);
             // An affected player is tinted like an affected mob
-            _owner.SetDrawLook(0f, remote.Effects.TryGetTint(out var tint)
-                ? new Vector4(tint, StatusEffectConfig.MobTintStrength)
-                : Vector4.Zero, Vector4.Zero);
+            _owner.SetDrawLook(0f, remote.Effects.TintLook(), Vector4.Zero);
             foreach (var part in PlayerModel.BodyParts)
             {
                 var model = remote.Model.GetPartMatrix(part, remote.Eye, remote.Yaw, remote.Pitch);
@@ -242,10 +240,7 @@ internal sealed class PlayerPasses : IDisposable
         var bodyYaw = camera.PlayerYaw;
         // Seen from outside (the shoulder view, a mirror), the body is tinted by its effects as a remote one is; the
         // first-person arms stay as they are
-        var look = Vector4.Zero;
-        if (blend > 0f && camera.Effects is { } effects && effects.TryGetTint(out var tint))
-            look = new Vector4(tint, StatusEffectConfig.MobTintStrength);
-        _owner.SetDrawLook(0f, look, Vector4.Zero);
+        _owner.SetDrawLook(0f, blend > 0f && camera.Effects is { } effects ? effects.TintLook() : Vector4.Zero, Vector4.Zero);
         // One sample for the whole body: every part is lit alike, so no seam opens between them
         var light = _owner.LightAt(camera.Position);
         if (blend <= 0f)

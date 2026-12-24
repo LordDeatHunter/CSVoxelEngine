@@ -24,7 +24,8 @@ internal sealed class DropDrawBody(SelfCast self, float seconds) : SpellBody(sel
         {
             var to = self.Feet + Vector3.UnitY * 0.3f - drops[i].Position;
             if (to.LengthSquared() > reach * reach || to.LengthSquared() < 0.04f) continue;
-            drops[i].Push(Vector3.Normalize(to) * (SelfCastConfig.DrawSpeed * deltaTime));
+            var pull = Vector3.Normalize(to) + Vector3.UnitY * SelfCastConfig.DrawLift;
+            drops[i].Push(Vector3.Normalize(pull) * (SelfCastConfig.DrawSpeed * deltaTime));
         }
         return Age < MathF.Max(0.2f, seconds);
     }

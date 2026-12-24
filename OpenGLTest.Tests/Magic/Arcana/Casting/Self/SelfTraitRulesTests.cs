@@ -152,9 +152,9 @@ public sealed class SelfTraitRulesTests : IDisposable
         var burning = Effect(SelfEffects.Burning);
         StatusEffects.Apply(mage.Status, immune: false, SelfEffects.Burning);
         StatusEffects.Apply(mage.Status, immune: false, SelfEffects.Frostburn);
-        var harms = StatusEffectRegistry.All.Count(e => mage.Effects.IsActive(e) && SelfEffects.IsHarmful(e));
+        var harms = StatusEffectRegistry.All.Count(e => mage.Effects.IsActive(e) && e.Harms);
         Cast(mage);
-        Assert.Equal(harms - 1, StatusEffectRegistry.All.Count(e => mage.Effects.IsActive(e) && SelfEffects.IsHarmful(e)));
+        Assert.Equal(harms - 1, StatusEffectRegistry.All.Count(e => mage.Effects.IsActive(e) && e.Harms));
         Assert.True(mage.Status.Health < health, "burning a harm away cost nothing");
         Assert.True(burning.DamageShare > 0f);
     }

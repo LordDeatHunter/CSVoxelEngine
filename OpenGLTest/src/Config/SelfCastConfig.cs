@@ -83,9 +83,11 @@ public static class SelfCastConfig
 
     // --- Void and pull: drops drawn in ---
 
-    /// <summary>How far the drops are drawn from, blocks, how fast, blocks a second, and how long, seconds.</summary>
+    /// <summary>How far the drops are drawn from, blocks, how hard, blocks a second squared (it has to beat the ground's
+    /// friction), how much of a lift rides with the pull, so a drop skims instead of dragging, and how long, seconds.</summary>
     public const float DrawReach = 10f;
-    public const float DrawSpeed = 9f;
+    public const float DrawSpeed = 26f;
+    public const float DrawLift = 0.35f;
     public const float DrawSeconds = 2.5f;
 
     // --- Echo and phase: the ping ---
@@ -119,9 +121,14 @@ public static class SelfCastConfig
     public const float SpiritSeconds = 20f;
     public const float SpiritReach = 6f;
 
-    /// <summary>The guard pane's distance in front of the eye, its half width and how long it stands at strength 1.</summary>
-    public const float PaneDistance = 1.3f;
-    public const float PaneHalfWidth = 1.1f;
+    /// <summary>The guard pane: how far in front of the eye it floats, how far to the offhand side and how far below the
+    /// eye (low and aside, so it never walls off the first-person view), its drawn half width, the reach around it that
+    /// still returns a missile (the whole front of the body), and how long it stands at strength 1, seconds.</summary>
+    public const float PaneDistance = 0.9f;
+    public const float PaneSideOffset = 0.6f;
+    public const float PaneDrop = 0.75f;
+    public const float PaneHalfWidth = 0.45f;
+    public const float PaneCatchRadius = 1.2f;
     public const float PaneSeconds = 8f;
 
     /// <summary>The radius and seconds of the cloud and the patch a self cast leaves around the caster.</summary>

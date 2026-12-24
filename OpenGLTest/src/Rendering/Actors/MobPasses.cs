@@ -434,7 +434,7 @@ internal sealed class MobPasses : IDisposable
     {
         var body = mob.BodyTint;
         if (body.W > 0f) return body;
-        return mob.Effects.TryGetTint(out var tint) ? new Vector4(tint, StatusEffectConfig.MobTintStrength) : Vector4.Zero;
+        return mob.Effects.TintLook();
     }
 
     // The uChampionAura value of one mob: zero for an ordinary mob; a champion glows in its trait's color (iron for

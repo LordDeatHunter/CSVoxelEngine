@@ -191,21 +191,18 @@ public sealed class StatusEffectSet
         Recompute();
     }
 
-    /// <summary>The tint of the lowest-id active effect that has one, in linear light.</summary>
-    public bool TryGetTint(out Vector3 linear)
+    /// <summary>The body tint to draw (the shader's <c>uStatusTint</c>: linear color, mix weight): the first tinted harm,
+    /// else the first tinted boon at its faint weight, else zero.</summary>
+    public Vector4 TintLook()
     {
-        if (_active != null)
+        StatusEffect? boon = null;
+        for (var id = 0; _active != null && id < StatusEffect.MaxKinds; id++)
         {
-            for (var id = 0; id < StatusEffect.MaxKinds; id++)
-            {
-                if (_active[id]?.TintLinear is not { } tint)
-                    continue;
-                linear = tint;
-                return true;
-            }
+            if (_active[id] is not { TintLinear: { } tint } effect) continue;
+            if (effect.Harms) return new Vector4(tint, effect.TintStrength);
+            boon ??= effect;
         }
-        linear = default;
-        return false;
+        return boon is { TintLinear: { } faint } ? new Vector4(faint, boon.TintStrength) : Vector4.Zero;
     }
 
     /// <summary>Whether <paramref name="effect"/> is active.</summary>

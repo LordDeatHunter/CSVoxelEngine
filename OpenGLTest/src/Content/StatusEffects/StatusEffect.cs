@@ -70,6 +70,13 @@ public sealed class StatusEffect
     /// <summary>The mob tint in linear light, or null for none.</summary>
     public Vector3? TintLinear { get; }
 
+    /// <summary>Whether the effect harms its target: it deals damage or slows it, and is no ward of a self cast (a stone
+    /// skin's slowness is the skin's own).</summary>
+    public bool Harms => !Ward.DoesSomething && (DamageShare > 0f || MoveFactor < 1f || AttackFactor < 1f);
+
+    /// <summary>How far the tint is mixed into a body's albedo: a harm shows plainly, a boon only faintly.</summary>
+    public float TintStrength => Harms ? StatusEffectConfig.MobTintStrength : StatusEffectConfig.BoonTintStrength;
+
     /// <summary>The particle an affected mob gives off, or null for none.</summary>
     public FireParticleKind? Particle { get; }
 
