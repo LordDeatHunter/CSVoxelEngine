@@ -172,6 +172,31 @@ public static class StructureLocator
     }
 
     /// <summary>
+    /// The railway station nearest column (<paramref name="x"/>, <paramref name="z"/>) among the railway cells within
+    /// <paramref name="maxRings"/> rings of that column's own (<see cref="RailTunnels.RailNodes"/>), or false when none
+    /// of them builds one. The location is the station's center on its track; the landing is the middle of its platform.
+    /// A station an imported map in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static bool TryFindRailway(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null)
+    {
+        location = default;
+        var best = double.MaxValue;
+        foreach (var station in RailTunnels.RailNodes.StationsNear(x, z, maxRings))
+        {
+            var (minX, minZ, maxX, maxZ) = RailTunnels.StationLayout.Footprint(station);
+            if (source != null && Covers(source, minX, minZ, maxX, maxZ)) continue;
+            var dx = (double)station.X - x;
+            var dz = (double)station.Z - z;
+            var distance = Math.Sqrt(dx * dx + dz * dz);
+            if (distance >= best) continue;
+            best = distance;
+            var (landX, landZ) = station.Column(0, -3);
+            location = new StructureLocation(station.X, station.BedY, station.Z, landX, station.BedY + 1, landZ, distance);
+        }
+        return best < double.MaxValue;
+    }
+
+    /// <summary>
     /// The basalt ruin nearest column (<paramref name="x"/>, <paramref name="z"/>) in hell <paramref name="layer"/> among the
     /// ruin cells within <paramref name="maxRings"/> rings of that column's own (<see cref="BasaltRuinPlacement"/>), or false
     /// when none holds one. Rolling a cell is only a hash; the rolled candidates are judged nearest first, so only those

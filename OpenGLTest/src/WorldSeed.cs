@@ -17,6 +17,7 @@ using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
@@ -172,6 +173,12 @@ public static class WorldSeed
         JungleGroves.ResetCache();
         OutpostSites.ResetCache();
         OutpostPlans.ResetCache();
+        RailNodes.ResetCache();
+        RailLinks.ResetCache();
+        RailPlans.ResetCache();
+        // The old railways' track goes into the graph from the same layout in every world (it lays nothing unless the
+        // railways are built, RailNodes.Active)
+        Railway.TrackGenerator.Layout = RailTrackLayout.SpansAt;
         TreeGenerator.ResetCaches();
         HellTrees.ResetCache();
         BasaltRuinPlacement.ResetCache();

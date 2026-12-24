@@ -2,16 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Railway.Carts;
 
 namespace VoxelEngine.Railway;
 
 /// <summary>
 /// Puts worldgen's track (<see cref="TrackGenerator.Layout"/>) into one world's graph, on the authoritative side: every
 /// <see cref="SweepSeconds"/> each loaded chunk column not yet asked gets its generated spans, joined at shared ends to the
-/// nodes already there, and is remembered (<see cref="Columns"/>, saved with the track). Does nothing while no layout is
-/// set. Main thread only.
+/// nodes already there, and is remembered (<see cref="Columns"/>, saved with the track); a span that asks for a cart gets
+/// one set down halfway along it. Does nothing while no layout is set. Main thread only.
 /// </summary>
-public sealed class TrackGeneration(TrackGraph graph)
+public sealed class TrackGeneration(TrackGraph graph, CartManager carts)
 {
     private const float SweepSeconds = 0.5f;
     private const float JoinBlocks = 0.01f;
@@ -52,7 +53,8 @@ public sealed class TrackGeneration(TrackGraph graph)
             var (b, signB) = NodeFor(span.End, span.EndYaw, span.EndGrade, outEnd);
             if (a == b) continue;
             var curve = new TrackCurve(a.Position, a.Outward(signA), b.Position, b.Outward(signB));
-            graph.AddSpan(a, signA, b, signB, span.Look, TrackLimits.Current.RailsFor(curve.Length));
+            var laid = graph.AddSpan(a, signA, b, signB, span.Look, TrackLimits.Current.RailsFor(curve.Length));
+            if (span.Cart is { } kind) carts.Add(kind, graph, laid, laid.Length * 0.5f);
         }
     }
 

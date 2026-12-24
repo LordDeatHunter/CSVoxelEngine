@@ -49,7 +49,7 @@ internal sealed class RailwaySystem
             chunks.CellWrites.Track = _watch.OnCellWritten;
             _bodies = new CartBodies(world, serverMode);
         }
-        Generated = new TrackGeneration(Graph);
+        Generated = new TrackGeneration(Graph, Carts);
         Clicks = new RailClicks(this, world, clientMode);
         Riding = new CartRiding(this, world, clientMode, serverMode);
     }

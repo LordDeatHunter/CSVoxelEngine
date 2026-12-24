@@ -1,0 +1,55 @@
+{
+  // The waystone of an abandoned cave outpost that leads to one (RailNodes.LeadOf): stood where the outpost's first hut
+  // would (OutpostStamp.ShrineOf), a Deep Waystone on a slab dais under a plank roof on four timber posts, two lanterns
+  // hanging from it. Open on every side, so it is found from anywhere in the hall. Layer 0 is its floor.
+  "kind": "outpost",
+  "satellite": true,
+  "weight": 1,
+  "groundLayer": 1,
+  "palette": {
+    "b": "stone_bricks",
+    "h": "cobblestone_slab",
+    "P": {"block": "oak_support_beam", "facing": "up"},
+    "l": "lantern",
+    "s": "oak_planks_slab",
+    "W": "waystone_underground",
+    "U": "waystone_underground_upper"
+  },
+  "layers": [
+    [
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb",
+      "bbbbb"
+    ],
+    [
+      "P...P",
+      ".hhh.",
+      ".hWh.",
+      ".hhh.",
+      "P...P"
+    ],
+    [
+      "P...P",
+      ".....",
+      "..U..",
+      ".....",
+      "P...P"
+    ],
+    [
+      "P...P",
+      ".l...",
+      ".....",
+      "...l.",
+      "P...P"
+    ],
+    [
+      "sssss",
+      "sssss",
+      "sssss",
+      "sssss",
+      "sssss"
+    ]
+  ]
+}
