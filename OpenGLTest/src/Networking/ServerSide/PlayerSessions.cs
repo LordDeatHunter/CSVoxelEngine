@@ -95,7 +95,8 @@ internal sealed class PlayerSessions
         var mountExhausted = reader.ReadByte() != 0;
         if (_state.Players.TryGetValue(client.Id, out var current))
         {
-            if (current.Riding) _state.World.Rides.ReportStamina(current.Id, mountStamina, mountExhausted);
+            if (current.Riding && !_state.World.Railway.Riding.HoldsRider(current.Id, out _))
+                _state.World.Rides.ReportStamina(current.Id, mountStamina, mountExhausted);
             // The client's creative bit (its C toggle) is only a request: this server
             // grants it to everyone while it allows creative, otherwise to its operators
             // only, and flight only with it. Granted first, so this very state's move is
@@ -126,7 +127,10 @@ internal sealed class PlayerSessions
                 var previousEye = current.Position;
                 // A rider is judged as its mount (Rides, MountMoveRules), which moves under it
                 Vector3 accepted;
-                var verdict = current.Riding
+                // A cart rider sits where its cart is: the server's own seat, whatever the client reported
+                var verdict = _state.World.Railway.Riding.HoldsRider(current.Id, out var seat)
+                    ? Seat(seat, out accepted)
+                    : current.Riding
                     ? _state.World.Rides.JudgeState(current, position, yaw, (float)gap, chunks, out accepted)
                     : MovementRules.Judge(current.Position, position, gap, current.Flying, chunks,
                         current.Movement, out accepted, airJumps: current.AirJumps, platforms,
@@ -164,6 +168,12 @@ internal sealed class PlayerSessions
             if (current.ShouldReportModes(requested))
                 SendPlayerStatus(client, current);
         }
+    }
+
+    private static MoveVerdict Seat(Vector3 seat, out Vector3 accepted)
+    {
+        accepted = seat;
+        return MoveVerdict.Accepted;
     }
 
     /// <summary>The lily pads <paramref name="player"/>'s accepted move from <paramref name="previousEye"/> swam through

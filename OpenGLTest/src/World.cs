@@ -1402,6 +1402,9 @@ public class World
         TempWebs.Update((float)deltaTime, null);
 
         Rides.UpdateLocal((float)deltaTime, _health.IsDead);
+        // The carts step before the camera, so a rider's eye sits on its cart as this frame draws it
+        Railway.Update((float)deltaTime);
+        Railway.Riding.UpdateLocal(_health.IsDead);
         var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
         if (_chunkManager.ChunkAt(MathUtils.FloorToInt(feet.X), MathUtils.FloorToInt(feet.Y),
                 MathUtils.FloorToInt(feet.Z)) != null)
@@ -1411,11 +1414,11 @@ public class World
         // A client's networks turn at the server's speeds (the station snapshot), from its own mirrored cells
         Power.Update((float)deltaTime, _chunkManager, authoritative: false);
         Machines.UpdateMirror((float)deltaTime, _chunkManager, Power);
-        Railway.Update((float)deltaTime);
         LocalPlayer.UpdatePlayerModel(deltaTime, _chunkManager);
 
         // Each other rider sits on its mount as this client shows it
         Rides.PinRemoteRiders(_remotePlayers);
+        Railway.Riding.PinRemoteRiders(_remotePlayers);
         foreach (var remotePlayer in _remotePlayers)
             remotePlayer.Update(deltaTime, _chunkManager);
         UpdateSliceTrails();
@@ -1554,6 +1557,9 @@ public class World
         FrameProfiler.Begin(ProfileSection.Camera);
         if (_serverMode) Rides.UpdateServer();
         else Rides.UpdateLocal((float)deltaTime, _health.IsDead);
+        // The carts step before the camera, so a rider's eye sits on its cart as this frame draws it
+        Railway.Update((float)deltaTime);
+        if (!_serverMode) Railway.Riding.UpdateLocal(_health.IsDead);
         Camera.Update((float)deltaTime, keyboard, _chunkManager, _mobs);
         FrameProfiler.End(ProfileSection.Camera);
 
@@ -1611,7 +1617,6 @@ public class World
         _campfires.Update((float)deltaTime, _chunkManager, _dropManager);
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
         MachineStructureSweep.Update((float)deltaTime, _chunkManager);
-        Railway.Update((float)deltaTime);
         _querns.Update((float)deltaTime, _chunkManager, _dropManager, Power);
         Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, _chests, Pipes, PumpBellowsAt);
         Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines, _dropManager);
@@ -1712,6 +1717,7 @@ public class World
         Feedback?.Update((float)deltaTime);
         // Remote player poses ease toward the last broadcast and drive their own walk cycles; a rider sits on its seat
         Rides.PinRemoteRiders(_remotePlayers);
+        Railway.Riding.PinRemoteRiders(_remotePlayers);
         for (var i = 0; i < _remotePlayers.Count; i++)
             _remotePlayers[i].Update(deltaTime, _chunkManager);
         UpdateSliceTrails();

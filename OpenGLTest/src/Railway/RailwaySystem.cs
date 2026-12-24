@@ -12,7 +12,7 @@ namespace VoxelEngine.Railway;
 /// <summary>
 /// One world's railway: its track graph, its carts and the rules a player acts on them by. The authoritative side
 /// (singleplayer, the server) owns both: a player's lay, break, switch, cart placement, hit, ride and leave are decided
-/// here (<see cref="Lay"/> ... <see cref="Leave"/>) for that player's <see cref="PlayerContext"/>, the same whether the
+/// here (<see cref="Lay"/> ... <see cref="Ride"/>) for that player's <see cref="PlayerContext"/>, the same whether the
 /// local player clicked or a server replays a client's <c>RailIntent</c>; the track breaks where it loses its ground
 /// (<see cref="TrackWatch"/>), and carts move, bump, hit bodies and derail. A client holds the server's copy: the graph
 /// it is sent and carts that move by the same steps between the server's snapshots. Built and updated by
@@ -47,7 +47,15 @@ internal sealed class RailwaySystem
             _bodies = new CartBodies(world, serverMode);
         }
         Generated = new TrackGeneration(Graph);
+        Clicks = new RailClicks(this, world, clientMode);
+        Riding = new CartRiding(this, world, clientMode, serverMode);
     }
+
+    /// <summary>What a player's clicks do to the track and the carts.</summary>
+    public RailClicks Clicks { get; }
+
+    /// <summary>Who sits in which cart.</summary>
+    public CartRiding Riding { get; }
 
     /// <summary>The track.</summary>
     public TrackGraph Graph { get; } = new();
@@ -76,6 +84,7 @@ internal sealed class RailwaySystem
         }
         Carts.Update(deltaTime, Graph, _rail, _clientMode ? null : Derail, _clientMode ? null : Tip);
         _bodies?.Update(deltaTime, Carts.Carts);
+        Riding.UpdateServer();
     }
 
     /// <summary>Whether a solid block may not go into a cell: track runs through it, or through the cell under it
@@ -170,19 +179,9 @@ internal sealed class RailwaySystem
     public bool Ride(PlayerContext player, int riderId, int cartId)
     {
         if (Carts.Find(cartId) is not { Rider: 0, Kind: CartKind.Plain } cart || !InReach(player, cart.Position)) return false;
-        if (Carts.RiddenBy(riderId) != null) return false;
-        cart.Rider = riderId;
+        if (Carts.RiddenBy(riderId) != null || !Riding.Seat(cart, riderId)) return false;
         cart.Input = default;
         _world.Sounds.PlayAt(RideSfx, cart.Position);
-        return true;
-    }
-
-    /// <summary>Takes <paramref name="riderId"/> out of its cart; false when it rides none.</summary>
-    public bool Leave(int riderId)
-    {
-        if (Carts.RiddenBy(riderId) is not { } cart) return false;
-        cart.Rider = 0;
-        cart.Input = default;
         return true;
     }
 
@@ -220,13 +219,8 @@ internal sealed class RailwaySystem
     // A cart whose span went: it falls off as its item, and its load spills
     private void Derail(Cart cart) => Spill(cart, dropItem: true);
 
-    // The end of track came too fast: the rider is let off ahead of the cart, which stays
-    private void Tip(Cart cart)
-    {
-        if (cart.Rider == 0) return;
-        cart.Rider = 0;
-        cart.Input = default;
-    }
+    // The end of track came too fast: the rider is thrown off ahead of the cart, which stays
+    private void Tip(Cart cart) => Riding.Release(cart, ahead: true);
 
     private void BreakCart(Cart cart, bool creative)
     {
@@ -241,7 +235,7 @@ internal sealed class RailwaySystem
         var itemId = RailItems.Of(cart.Kind == CartKind.Chest ? RailRole.ChestCart : RailRole.Cart);
         if (dropItem && itemId != 0) _world.DropSpawner.SpawnAt(itemId, at);
         if (cart.Chest is { } chest) ChestManager.SpillAt(chest, at, _world.DropSpawner);
-        cart.Rider = 0;
+        Riding.Release(cart, ahead: false);
     }
 
     // --- Reach ---

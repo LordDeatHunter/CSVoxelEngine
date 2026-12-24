@@ -545,12 +545,16 @@ public class Camera : IMobTarget
         IReadOnlyList<Mob>? platforms = null)
     {
         // A seated rider's mount moves it instead (Riding.Rides starts and ends the ride)
-        if (Ride is { } ride) ride.Update(this, deltaTime, keyboard, chunkManager);
+        if (Seat is { } seat) seat.Update(this, deltaTime, keyboard, chunkManager);
+        else if (Ride is { } ride) ride.Update(this, deltaTime, keyboard, chunkManager);
         else _physics.Update(this, deltaTime, keyboard, chunkManager, platforms);
     }
 
     /// <summary>The mount the player rides, or null on foot (<see cref="Riding.Rides"/>).</summary>
     internal Riding.RideSession? Ride { get; set; }
+
+    /// <summary>The cart the player sits in, or null (<see cref="Railway.CartRiding"/>).</summary>
+    internal Railway.CartSeat? Seat { get; set; }
 
     /// <summary>Drops the physics' built-up motion (a ride starting or ending).</summary>
     internal void ResetMotion() => _physics.ResetMotion();

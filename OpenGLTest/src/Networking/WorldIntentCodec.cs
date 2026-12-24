@@ -126,6 +126,13 @@ public static class WorldIntentCodec
                 writer.Write(intent.Charge);
                 writer.Write(intent.Slot != 0);
                 break;
+            case NetIntentKind.RailStrike:
+                writer.Write(intent.Slot);
+                writer.Write(intent.Material != 0);
+                break;
+            case NetIntentKind.RailSteer:
+                writer.Write(intent.Material);
+                break;
             default:
                 throw new ArgumentException($"Unknown world intent {intent.Kind}.", nameof(intent));
         }
@@ -136,7 +143,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.ScanCancel)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.RailSteer)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -207,6 +214,13 @@ public static class WorldIntentCodec
             case NetIntentKind.Dismount:
             case NetIntentKind.ScanCancel:
                 return new WorldIntent(kind, eye, direction);
+            case NetIntentKind.RailStrike:
+            {
+                var id = reader.ReadInt();
+                return new WorldIntent(kind, eye, direction, Slot: id, Material: reader.ReadBool() ? (byte)1 : (byte)0);
+            }
+            case NetIntentKind.RailSteer:
+                return new WorldIntent(kind, eye, direction, Material: (byte)(reader.ReadByte() & 15));
             case NetIntentKind.ScanStart:
             case NetIntentKind.ScanComplete:
             {

@@ -106,6 +106,8 @@ internal sealed class RightClickAction
         var claimed = TryUseSelected(maxDistance, local, out outcome, beginTimedUse: beginTimedUse);
         if (igniter && outcome == RightClickOutcome.Station) IsHoldSpent = true;
         if (outcome == RightClickOutcome.ItemUse && local.Inventory.HeldItem is { UseEndsHold: true }) IsHoldSpent = true;
+        // Track is laid a click at a time: a held button repeating it would end the span where it starts
+        if (outcome == RightClickOutcome.Rail) IsHoldSpent = true;
         // A saddle on or off, or a seat taken, happens once a press: a held button repeating it would put the saddle
         // that just came off straight back on
         if (outcome == RightClickOutcome.Station && Taming.LastUse is MobUseKind.Saddle or MobUseKind.Unsaddle
@@ -244,6 +246,13 @@ internal sealed class RightClickAction
         }
 
         if (Lantern.TryUse(player, maxDistance, out outcome)) return true;
+
+        // The railway before the blocks: a track or cart item in hand, a cart or a switch under the crosshair
+        if (_world.Railway.Clicks.TryUse(player, maxDistance))
+        {
+            outcome = RightClickOutcome.Rail;
+            return true;
+        }
 
         // A crouched click with a block in hand places it against whatever is aimed at and never works the block there,
         // so a chest goes on top of a machine, a chest or a door

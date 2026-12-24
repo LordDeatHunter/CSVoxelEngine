@@ -420,6 +420,14 @@ internal sealed class LeftClickAction
         var held = HeldItem();
         var player = LocalPlayer.LocalContext();
 
+        // A cart or a span nearer than the block takes a fresh press, whatever is in hand: a cart is hit, a span breaks
+        if (justPressed && StrikeRail(player))
+        {
+            StopBreaking();
+            _awaitRelease = true;
+            return;
+        }
+
         // A work station's tool (a hammer on an anvil, a knife on a fleshing beam, an empty hand on a potter's table) works
         // the recipe on it instead of mining the station. It goes before the blades: a knife or a dagger is a blade too, and its slice would
         // otherwise claim every click on the beam
@@ -974,6 +982,18 @@ internal sealed class LeftClickAction
         LocalPlayer.PunchSwing();
 
         return false;
+    }
+
+    // A left-click on the railway (Railway.RailClicks.TryStrike): the swing plays, and a client tells the server
+    private bool StrikeRail(PlayerContext player)
+    {
+        if (!_world.Railway.Clicks.TryStrike(player, World.InteractionReach, out var cartId, out var spanId)) return false;
+        Camera.NotifyPlayerAction();
+        LocalPlayer.PunchSwing();
+        if (_clientMode)
+            _world.RaiseIntent(WorldIntent.RailStrike(player.Eye, player.ViewDirection, cartId != 0 ? cartId : spanId,
+                span: cartId == 0));
+        return true;
     }
 
     // The punch's target from the head along the aim (Combat.NearestPunchTarget), or false when none is in reach
