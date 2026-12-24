@@ -274,9 +274,15 @@ public sealed class ProgressionReachabilityTests
             }
             foreach (var recipe in ContentRegistry.QuenchRecipes)
                 grew |= Offer(recipe.ResultId, Z(recipe.InputId));
+            // A mix is worked only by a powered crusher; a plain crush by hand too
+            var crusher = AnyOf(blocks.Where(t => t.Power?.Machine == MachineKind.Crush).Select(t => t.Id));
             foreach (var recipe in ContentRegistry.CrushRecipes)
-            foreach (var (id, _) in recipe.Outputs)
-                grew |= Offer(id, Z(recipe.InputId));
+            {
+                var at = recipe.Ingredients.Select(i => Z(i.Id)).Max();
+                if (recipe.MachineOnly) at = Max(at, crusher);
+                foreach (var (id, _) in recipe.Outputs)
+                    grew |= Offer(id, at);
+            }
             foreach (var recipe in ContentRegistry.BakeRecipes)
                 grew |= Offer(recipe.ResultId, Max(baker, Z(recipe.InputId)));
             foreach (var recipe in ContentRegistry.MeltRecipes)

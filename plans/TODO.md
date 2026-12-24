@@ -57,10 +57,6 @@ the other while still being faster together.
 - [ ] **`P-39` · Leatherworking & clothing** — P2, M.
   Hides, the tanning vat, the leather table and leather armor (the first defense layer before metal) shipped
   (`recipes-and-metalworks.md`). Open: cloth clothing and warmth, which needs the cold of `F-5`.
-- [ ] **`P-41` · Charcoal & fuel economy** — P2, S–M.
-  Burn times are data already (`fuel.burnSeconds` on plank, bark, sawdust, coal, coke and ember shards; a kiln takes one
-  fuel kind at a time). Open: a charcoal kiln (log pile -> charcoal) as the renewable, portable fuel; there is no
-  charcoal item yet.
 - [ ] **`P-45` · Food spoilage & preservation** — P3, M. *(taste call; can be dropped)*
   Aging food, salt/smoking/drying, an ice box. Vintage Story depth; only worth it if survival
   is meant to be a long act.

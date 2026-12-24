@@ -454,14 +454,19 @@ works. `fireclay` (`LayeredOres.Fireclay`, a `BandedOre` in the `FireclayMinY..F
 worlds only, see "Worldgen") drops four `fireclay_ball`s; two press into two `fireclay_brick_raw`, which a kiln's **bake
 chamber** fires into a `fire_brick`. The alloy furnace's `alloy_bricks` are two fire bricks and the bloomery's
 `bloomery_bricks` two fire bricks and two cobblestone (`KilnBakeTests.TheFurnaceAndBloomeryShellsAreMadeOfABakedMaterial`).
-Coal bakes into `coke` the same way. **Fuel per structure**: a `kiln` or `bloomery` object may name a `fuels` item tag
+Coal bakes into `coke` the same way; charcoal does not (it is already wood's coke). **Charcoal** (`item/charcoal`) is coal
+from wood: a log charred in a covered pile ("Charcoal piles" below) or baked in the chamber. It burns as long as coal and
+goes wherever coal goes, through data alone: the `coals` tag (the torch takes `{ "tag": "coals" }`), `furnace_fuel` and
+`lantern_fuel` (`CharcoalTests`: every recipe, hearth and lantern that takes coal takes charcoal). **Fuel per structure**: a `kiln` or `bloomery` object may name a `fuels` item tag
 (`KilnProfile.FuelTag`, `BloomeryProfile.FuelTag`, checked once tags load by `RecipeLoader.LoadWorkRecipes`), and its
-hearth then refuses any other fuel (`StationFuel.Accepts`): the alloy furnace burns `tags/furnace_fuel` (coal), the
+hearth then refuses any other fuel (`StationFuel.Accepts`): the alloy furnace burns `tags/furnace_fuel` (coal or charcoal), the
 bloomery `tags/bloomery_fuel` (coke), the mud brick kiln anything.
 
 **The bake chamber** (`Simulation/KilnBakeChamber.cs`, `KilnState.Bake`) is a kiln's second slot, there when its
 profile's `bakeCap` is above 0 (the mud brick kiln's 8). `recipes/bake/<input>.json` share the campfire's schema
-(`{input, result, count, cookSeconds}`, `CookRecipe`, `ContentRegistry.BakeRecipes`/`BakeRecipeForInput`, one per input).
+(`{input, result, count, cookSeconds}`, `CookRecipe`, `ContentRegistry.BakeRecipes`/`BakeRecipeForInput`, one per input;
+a `tag` in place of `input` compiles one recipe per member, so `bake/log.json` chars every whole log into one charcoal,
+slower per log than a pile).
 It holds up to `bakeCap` units of one input, bakes them one at a time while the kiln is lit (a dead fire pauses the unit,
 never resets it) and keeps the results until collected; a load whose result would mix with a different waiting result is
 refused. Right-click: an empty hand collects the waiting results before it lifts the crucible out, an item that melts goes
@@ -474,6 +479,25 @@ record on the wire (protocol 76) and shows in the kiln's bars (`StationBars.Kiln
 hearth floor beside the bowl (`StationPasses.DrawBakeStack` at `KilnLayout.BakeLocal`): the waiting input stacked on
 one side, the baked results on the other, up to `KilnRenderer.MaxBakeShown` each; `visual-examples/kiln-bake.json`
 films both (the kiln op's `bake` loads raw fire bricks). `KilnBakeTests`.
+
+**Charcoal piles** (`Simulation/Charcoal/`, `World.CharcoalPiles`, tuning `CharcoalConfig`). Stack whole
+logs (the `log` tag, a full-cube state: a placed log or a full-girth trunk cell, never a branch or twig;
+`CharcoalPileShape.IsLog`), bury every face in a `charcoal_cover` block (dirt, grass, sand, gravel, mud, silt, the clays,
+ash; under the pile any full solid block seals too) and strike a fire starter (or a fire spell) on a log through the one
+gap left. `CharcoalPileManager.CanIgnite` joins the logs face to face (at most `MaxLogs`), and lights only with at most
+`MaxOpenFacesToLight` faces open, so a bare stack or a tree never lights; it reads cells alone, so a client's target
+agrees, and `IgniteKiln` (the kiln and bloomery path of `IgniteItem` and `SpellBlockImpact.Light`) calls it after them.
+A lit pile smolders `SmolderBaseSeconds + SmolderSecondsPerLog` a log while every face is covered (checked every
+`CheckSeconds`); a face open (the lighting gap, or a cover dug away) counts toward `OpenGraceSeconds`, and a closed cover
+resets the count; past the grace it **burns** for `BurnSeconds` and falls in. Falling in turns the share that had charred
+(`CharcoalCount`, the logs nearest the lit cell first) into `charcoal_heap` (a charred log that crumbles into one charcoal,
+`hasItem: false`) and the rest into `ash`, through `RandomTickCells.Replace` (journaled, remeshed, the fluid, leaf decay,
+gravity and support hooks); a smoldered-through pile is all charcoal. A pile whose logs were all dug out is forgotten, and
+one over an unloaded chunk freezes. Piles save in `stations.json` (`StationSaveData.CharcoalPiles`) and ride the end of
+the station snapshot (`CharcoalPileManager.WriteNet`, protocol 163) for a client's look-at label over a log or its cover
+(`CharcoalPileReadout`: smoldering, open with the seconds until it catches, or burning, and a charring or burn bar) and its
+smoke (`FurnaceEffects.SeepSmoke` puffs through the top cover, thicker while open; a burning pile's top cells join the
+hearth flames). `CharcoalPileTests`, `CharcoalServerTests`; `visual-examples/charcoal-pile.json` (`VOXEL_TIME=147`).
 
 **The kiln** (`Simulation/KilnManager.cs`, keyed by the structure's anchor cell) is the furnace half.
 How a kiln behaves is its anchor block's `KilnProfile` (the `kiln` object, `BlockType.Kiln`), which
@@ -684,8 +708,16 @@ workbench's `saw` upgrade (planks from a hollow log, the slabs, stairs, doors an
 support beams; the stone slabs and stairs a saw bench cuts too; the fence and the wooden shield take two ingredients, so
 no machine works them), less the inputs a saw recipe of the same result already covers. A machine works the recipe its
 player **picked** with the wrench (`MachineManager.Pick`/`PickAt`, below), or on auto the first that takes what it holds
-(`MachineRecipes.Resolve`). On the authoritative side only, a machine holds a stack of one input up to `InputCap`: a
-right-click with an input its pick takes puts as much of the stack in as fits, anything else takes it back
+(`MachineRecipes.Resolve`). On the authoritative side only, a machine holds up to `MaxMixParts` stacks, each up to
+`InputCap` (`MachineManager.MachineState.Held`): one input, or the parts of a **mix**. A crush recipe may list
+`ingredients` (`{item, count}`, at most `MaxMixParts`, `CrushRecipe.Ingredients`, `MachineRecipe.Mix`) and must then be
+`machineOnly`, the tier flag: no quern or hand hammer works it (`ContentRegistry.CrushRecipeForInput` skips it; the quern
+refuses a part with a toast, `BlockInteractions.QuernRefusal`). `recipes/crush/black_powder.json` stamps 3 saltpeter, a
+sulfur and a charcoal into 4 black powder. A machine takes an item only when some recipe (its pick, or on auto any)
+takes it together with what it already holds (`MachineManager.Takes`, `MachineRecipe.TakesAll`), so a stranger never
+joins a mix and a chest feeds only the missing part (`PullInput` tries each slot in turn); a mix works once every part is
+in (`MachineManager.Missing`) and each unit spends every part. A right-click with an input it takes puts as much of the
+stack in as fits, anything else takes every stack back
 (`BlockInteractions.TryMachineInteract`, so a client's `Use` intent does it on the server). While its network turns its
 progress runs at its cell's speed, a stack too small for one unit (the recipe's input count) or that the pick does not
 take waits, and each finished unit spends the input count and throws the recipe's result and byproducts out on top of it;
@@ -717,17 +749,19 @@ what it makes; `MachineTests`, `visual-examples/assembler.json`). A `mechanical_
 strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
 `World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
 is saved (`StationSaveData.Machines`) and rides the station snapshot ahead of the machines' side roles
-(`MachineManager.WriteNet`/`ReadNet`, protocol 117; since protocol 148 the stroke clocks of the bellows, trip hammers
+(`MachineManager.WriteNet`/`ReadNet`, protocol 117; since protocol 163 a stack count and each stack; since protocol 148 the stroke clocks of the bellows, trip hammers
 and assemblers follow the picks, so a client's hammer falls with the server's hit), so a client's look-at label reads the same: a stamp mill or sawmill shows
-what it holds and how many after that item's icon (`LookLabelState.DetailIcon`; or that it is empty) and a bar of the
+what it holds and how many after that item's icon (`LookLabelState.DetailIcon`; or that it is empty; a mix lists every
+stack and then what it still needs, or that no recipe takes them together) and a bar of the
 unit's progress captioned with its network's speed ("... into <result>" or "makes <result>" once a recipe is picked),
 a bellows its speed (`StationBars.Machine`/`MachineDetail`); a quern
 likewise names the crushable waiting on it after its icon (`StationBars.QuernDetail`). All three are made at the workbench
 with a shaft, at their tier on the metal ladder (`MachineTierTests`): the ore washer and the trip hammer from a
 `bronze_gear` (bronze cast in the fired `mold_gear`, which melts back), post-bronze like the power; the sawmill from a `steel_saw_blade` (forged
 hot from a steel bloom and quenched), a steel spring, a bronze gear and two steel plates, steel tier; the mechanical bellows from a hand
-bellows, a steel spring and two steel plates. `MachineTests`, the sawmill case in
-`GameServerTests`; `visual-examples/machines.json` (`VOXEL_TIME=147`).
+bellows, a steel spring and two steel plates. The ore washer also takes a magnetite pebble (its lodestone sorts the
+ore), like the clutch (one) and the power hub (two): the machines past the deep caves the magnetite lies in.
+`MachineTests`, `MachineMixTests`, the sawmill case in `GameServerTests`, the mill's mix in `CharcoalServerTests`; `visual-examples/machines.json` (`VOXEL_TIME=147`).
 
 **Machine side roles** (`Simulation/Logistics/`, plans/TODO.md P-20): each of a machine's six sides (`SideRoles.Faces`, the
 mesher's face order: north, south, west, east, up, down) has a `SideRole` (`Disabled`, `Input`, `Output`, `Both`), kept per

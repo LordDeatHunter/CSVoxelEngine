@@ -171,7 +171,7 @@ public sealed class MachineTests
             power.Update(0.1f, manager, authoritative: true);
             machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), NoPump);
         }
-        var recipe = machines.RecipeFor(MachineCell, kind, input)!;
+        var recipe = MachineRecipes.Resolve(kind, machines.PickAt(MachineCell, kind), input)!;
         var ids = drops.Drops.Select(d => d.BlockId).ToList();
         Assert.Equal(recipe.ResultCount, ids.Count(id => id == recipe.ResultId));
         foreach (var (id, count) in recipe.Byproducts)
@@ -220,9 +220,9 @@ public sealed class MachineTests
         Assert.Equal(MachineConfig.InputCap, 1 + taken);
         Assert.Equal(0, machines.TryInsert(MachineCell, MachineKind.Crush, crushable, 1));
 
-        Assert.True(machines.TryTake(MachineCell, out var id, out var count));
-        Assert.Equal((crushable, MachineConfig.InputCap), (id, count));
-        Assert.False(machines.TryTake(MachineCell, out _, out _));
+        Assert.True(machines.TryTake(MachineCell, out var held));
+        Assert.Equal((crushable, MachineConfig.InputCap), Assert.Single(held));
+        Assert.False(machines.TryTake(MachineCell, out _));
     }
 
     [Fact]

@@ -603,8 +603,10 @@ public static class NetFraming
     /// and an exhausted byte); an older peer would misread both.
     /// 162: the grappling hook. <see cref="NetMessage.PlayerState"/> and each <see cref="NetMessage.PlayerList"/> entry end
     /// with the hook's look (<see cref="GrappleNetCodec"/>: its state, then its point and rope length while it is out), and
-    /// <see cref="NetMessage.GrappleRefused"/> puts a refused hook away; an older peer would misread both frames.</summary>
-    public const int ProtocolVersion = 162;
+    /// <see cref="NetMessage.GrappleRefused"/> puts a refused hook away; an older peer would misread both frames.
+    /// 163: the station snapshot ends with the lit charcoal piles (<c>CharcoalPileManager.WriteNet</c>), and a machine
+    /// entry carries a stack count and one id and count a stack (a stamp mill's mix); an older peer would misread both.</summary>
+    public const int ProtocolVersion = 163;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

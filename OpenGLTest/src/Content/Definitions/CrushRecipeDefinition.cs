@@ -6,6 +6,15 @@ public sealed class CrushRecipeDefinition
     /// <summary>Crushable input id, e.g. <c>item/malachite_ore</c>.</summary>
     public string? Input { get; set; }
 
+    /// <summary>A mix in place of <see cref="Input"/>: every ingredient with its count one unit takes, the first the
+    /// main one (black powder: saltpeter, sulfur and charcoal). Crush recipes only, and only with
+    /// <see cref="MachineOnly"/>: a quern grinds one thing at a time.</summary>
+    public IngredientDefinition[]? Ingredients { get; set; }
+
+    /// <summary>Whether only a powered crusher (the stamp mill) works the recipe, never the quern or a hammer's blow:
+    /// the crushing tier of the recipe. Crush recipes only; default false.</summary>
+    public bool? MachineOnly { get; set; }
+
     /// <summary>Crushed result id, e.g. <c>item/crushed_copper</c>.</summary>
     public string? Result { get; set; }
 
@@ -19,6 +28,14 @@ public sealed class CrushRecipeDefinition
     /// <summary>The sound group the conversion plays in place of its kind's own; water quench recipes only (flour
     /// plops where hot steel hisses), omitted means the kind's.</summary>
     public string? Sfx { get; set; }
+
+    /// <summary>One ingredient of a mix: an id and how many a unit takes, default 1.</summary>
+    public sealed class IngredientDefinition
+    {
+        public string? Item { get; set; }
+
+        public int? Count { get; set; }
+    }
 
     /// <summary>One byproduct: an id and how many, default 1.</summary>
     public sealed class ByproductDefinition

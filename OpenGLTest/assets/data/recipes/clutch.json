@@ -5,6 +5,8 @@
   "ingredients": [
     { "item": "block/shaft", "count": 2 },
     { "item": "item/wooden_gear", "count": 1 },
-    { "item": "item/copper_plate", "count": 1 }
+    { "item": "item/copper_plate", "count": 1 },
+    // A lodestone face on the plate: the two halves snap together on the shaft when it engages
+    { "item": "item/magnetite_pebble", "count": 1 }
   ]
 }

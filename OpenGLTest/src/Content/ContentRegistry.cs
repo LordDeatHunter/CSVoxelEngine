@@ -512,13 +512,19 @@ public static class ContentRegistry
         return null;
     }
 
-    /// <summary>First crush recipe taking this id, or null when it is not crushable.</summary>
+    /// <summary>First crush recipe a quern or a hammer's blow works on this id, or null when it is not crushable by hand
+    /// (a machine-only recipe, such as a mix, needs the stamp mill).</summary>
     public static CrushRecipe? CrushRecipeForInput(ushort id)
     {
         foreach (var recipe in CrushRecipes)
-            if (recipe.InputId == id) return recipe;
+            if (recipe.InputId == id && !recipe.MachineOnly) return recipe;
         return null;
     }
+
+    /// <summary>Whether some machine-only crush recipe (the stamp mill's) takes this id among its ingredients: what a
+    /// quern refuses with a word rather than silently.</summary>
+    public static bool IsMachineCrushIngredient(ushort id) =>
+        CrushRecipes.Any(r => r.MachineOnly && r.Ingredients.Any(i => i.Id == id));
 
     /// <summary>Every molten material, in file-name order; ids are 1-based positions in it.</summary>
     public static IReadOnlyList<MoltenMaterial> MoltenMaterials => MoltenMaterialsList;

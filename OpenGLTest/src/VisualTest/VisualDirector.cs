@@ -125,10 +125,10 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "prime":
                 // A firestarter strike that never misses: the strike's chance roll would make a
-                // blast scenario flaky
-                if (!world.ItemUse.PrimeTnt(step.Pos!.Value))
+                // blast scenario flaky. Where no TNT stands it lights the kiln, bloomery or log pile there instead
+                if (!world.ItemUse.PrimeTnt(step.Pos!.Value) && !world.ItemUse.IgniteAt(step.Pos!.Value))
                     throw new InvalidOperationException(
-                        $"Step {_step + 1} primes {step.Pos}, which holds no primable block.");
+                        $"Step {_step + 1} primes {step.Pos}, which holds no primable or lightable block.");
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} prime {step.Pos}");
                 Advance();
                 break;

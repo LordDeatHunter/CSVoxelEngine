@@ -7,6 +7,10 @@ public static class MachineConfig
     /// <summary>Most units of one input a stamp mill or a sawmill holds.</summary>
     public const int InputCap = 16;
 
+    /// <summary>Most different ingredients a stamp mill holds at once for a mix (black powder's three): each sits in a
+    /// stack of its own, up to <see cref="InputCap"/>.</summary>
+    public const int MaxMixParts = 4;
+
     /// <summary>Seconds between two pulls of a stamp mill or a sawmill from the chests on its pulling sides.</summary>
     public const float PortSeconds = 0.5f;
 

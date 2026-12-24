@@ -1357,7 +1357,10 @@ public class World
     /// <summary>Writes the server-owned stations, including placed lanterns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles,
-        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids);
+        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, CharcoalPiles);
+
+    /// <summary>The lit log piles smoldering into charcoal.</summary>
+    public Simulation.Charcoal.CharcoalPileManager CharcoalPiles { get; } = new();
 
     /// <summary>The alembics, orb tables and gas pipes of the arcana.</summary>
     public ArcanaWorks Works { get; } = new();
@@ -1582,6 +1585,7 @@ public class World
         Pickup.Update(deltaTime);
 
         _tntManager.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _falling, _leaves, _leafDecay);
+        CharcoalPiles.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _leafDecay, _falling);
         // Every blast this frame shoves the players and mobs in range and shakes the local camera by its
         // distance; a server's camera is nobody
         foreach (var blast in _tntManager.Blasts)

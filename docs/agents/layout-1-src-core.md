@@ -349,6 +349,8 @@ OpenGLTest/
       SpawnBoostConfig.cs      # the spawn boosts: the place judge's cadence and radii, each boost's interval, headroom, ring and group
       MagmaElementalConfig.cs  # the Magma Elemental's body, stations, phases, timings and every attack's reach and damage
       GaleraptorConfig.cs      # the galeraptor's body, flight, turns, enrage and every attack's tell, reach and damage
+      CharcoalConfig.cs        # the charcoal pile: size and gap limits, smolder, grace and burn times, check cadence, smoke
+      TntConfig.cs             # TNT blasts: the chance a natural cell's loot survives a blast
       MineralConfig.cs         # the black-powder minerals: saltpeter patches (dry caves), magnetite batches (deep caves), sulfur crusts,
                                #   mounds and hell pockets
       MobConfig.cs             # mob caps and shared mob rules (flight's probes, arrival and wander rise), layer difficulty, hell and sky mobs, slimes, goblins (flee, dodge, pack, torches, notice

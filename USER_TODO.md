@@ -563,6 +563,10 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
   `tools/generate-mineral-art.py` (an output path as its argument writes a 1x/8x contact sheet). Drawn to final quality
   but by a script: charcoal must keep reading apart from `items/coal.png` (a brown-gray stick with grain and broken
   ends, not a black lump). Their blocks and items are added by other changes.
+- [ ] **Charred log** — `blocks/charcoal_heap_side.png` and `blocks/charcoal_heap_top.png` (32x32, opaque, tileable on
+  both axes; a `cube_column` like a log), the block every log of a smoldered charcoal pile turns into. Placeholder art
+  written by `tools/generate-charcoal-heap-tiles.py` (seven charcoal shades: cracked black grain on the side, cracked
+  rings on the end). It must read as a log burnt through, darker than `charred_log_*` and apart from coal ore.
 
 ## Entity models
 

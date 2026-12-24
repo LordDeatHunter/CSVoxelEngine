@@ -125,6 +125,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   CrucibleCharge (the pieces a pending charge stands for: the kiln's drawn pile, and the
                                #   unmelted charge dropped when a vessel leaves the hearth), PourView (where a pour's stream
                                #   lands and whether the local player's held pour shows)
+      Charcoal/                # covered log piles smoldering into charcoal (see "Charcoal piles"): CharcoalPileManager
+                               #   (light, smolder, burn, fall in, save, snapshot), CharcoalPile and CharcoalPilePhase (one
+                               #   pile's logs and clocks), CharcoalPileShape (whole logs, cover blocks, the flood fill and
+                               #   open faces, GL-free), CharcoalPileReadout (the look-at label line and bar)
       Ingots/                  # IngotPileManager: the mixed ingots resting in each ingot pile cell (add, spill, stale sweep, save, snapshot)
       Stumps/                  # the log standing on a tree stump: StumpManager (placement, pick-up, wobble, save, snapshot),
                                #   StumpLog (one log's spot, turn and wobble), StumpInteraction (right-click place/lift, left-click blow)
@@ -271,7 +275,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         VolcanoDeck.cs         # the arena deck's breakable cells: cracked, glowing, fallen by the fight, grown back with none on
         VolcanoRockfall.cs     # the boss's boulders and bombs in flight: launched on a solved arc, gone when their mark lands
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
-                               #   strikes and blasts light TNT, ticks their fuses
+                               #   strikes and blasts light TNT, ticks their fuses, rolls a blast's natural drops
       Pyramids/                # the desert pyramids' living side, namespace VoxelEngine.Simulation.Pyramids (see "Desert
                                #   pyramids" in layers-and-structures.md)
         PyramidManager.cs      # a record per visited pyramid; raises the pharaoh, wakes sarcophagi, runs the traps,

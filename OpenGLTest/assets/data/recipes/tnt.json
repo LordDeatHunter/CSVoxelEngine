@@ -1,0 +1,11 @@
+{
+  // TNT: black powder packed in sand, a rope for the fuse. Two a craft, so a cave's worth of rock is a stamp mill run away.
+  "result": "block/tnt",
+  "station": "block/workbench",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/black_powder", "count": 4 },
+    { "item": "block/sand", "count": 4 },
+    { "item": "block/rope", "count": 1 }
+  ]
+}

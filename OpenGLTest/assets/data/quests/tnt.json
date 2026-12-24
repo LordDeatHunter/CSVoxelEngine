@@ -1,0 +1,10 @@
+{
+  "title": "Blasting Rock",
+  "description": "Pack black powder in sand with a rope for the fuse at the workbench. Light TNT with a fire starter or by breaking it, and walk away: it clears rock fast, but scatters most of what it breaks, so dig ore by hand.",
+  "icon": "tnt",
+  "pos": [11, 4],
+  "parents": ["black_powder"],
+  "requirements": [
+    { "type": "craft", "item": "tnt", "count": 2 }
+  ]
+}

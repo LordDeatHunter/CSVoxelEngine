@@ -1,0 +1,10 @@
+{
+  "title": "Coal from Wood",
+  "description": "Stack logs into a pile and cover every side of it with dirt, sand, gravel or clay. Strike a fire starter on a log through one last gap, then close it: the pile smolders for a few minutes, smoke seeping through the earth, and leaves about a charcoal a log. Opened too soon, it burns to ash. Charcoal burns like coal. A kiln's bake chamber chars a log at a time too, slowly.",
+  "icon": "item/charcoal",
+  "pos": [-2.5, -1.5],
+  "parents": ["coal"],
+  "requirements": [
+    { "type": "obtain", "item": "item/charcoal", "count": 8 }
+  ]
+}

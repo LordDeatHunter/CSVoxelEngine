@@ -26,7 +26,29 @@ internal static class RecipeLoader
     {
         if (!Directory.Exists(folder)) return;
         foreach (var (name, path) in ContentFiles.JsonFilesIn(folder))
-            target.Add(CompileCookRecipe(name, ContentFiles.ReadJson<CookRecipeDefinition>(path), path, target, kind));
+        {
+            var definition = ContentFiles.ReadJson<CookRecipeDefinition>(path);
+            foreach (var inputId in CookInputs(definition, path, kind))
+                target.Add(CompileCookRecipe(name, definition, inputId, path, target, kind));
+        }
+    }
+
+    // The inputs a cook or bake recipe stands for: its one input, or every member of its tag
+    private static IEnumerable<ushort> CookInputs(CookRecipeDefinition definition, string path, string kind)
+    {
+        if (definition.Tag != null && definition.Input != null)
+            throw new InvalidOperationException(
+                $"{kind} recipe '{path}' names both input '{definition.Input}' and tag '{definition.Tag}'; a recipe takes one or the other.");
+        if (definition.Tag != null)
+        {
+            if (!ContentRegistry.Tags.TryGetValue(definition.Tag, out var members) || members.Count == 0)
+                throw new InvalidOperationException($"{kind} recipe '{path}' names tag '{definition.Tag}', which has no loaded members.");
+            return members.OrderBy(id => id);
+        }
+        if (definition.Input == null || !ContentFiles.TryResolve(definition.Input, out var inputId))
+            throw new InvalidOperationException(
+                $"{kind} recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
+        return [inputId];
     }
 
     /// <summary>Loads quern (<c>recipes/crush</c>), water quench (<c>recipes/quench</c>) or sawmill (<c>recipes/saw</c>) recipes, which share one
@@ -315,12 +337,9 @@ internal static class RecipeLoader
     private static string KnownMoltenMaterials() =>
         ContentRegistry.MoltenMaterialsList.Count == 0 ? "(none)" : string.Join(", ", ContentRegistry.MoltenMaterialsList.Select(m => m.Name));
 
-    private static CookRecipe CompileCookRecipe(string name, CookRecipeDefinition definition, string path,
+    private static CookRecipe CompileCookRecipe(string name, CookRecipeDefinition definition, ushort inputId, string path,
         List<CookRecipe> existing, string kind)
     {
-        if (definition.Input == null || !ContentFiles.TryResolve(definition.Input, out var inputId))
-            throw new InvalidOperationException(
-                $"{kind} recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
         if (definition.Result == null || !ContentFiles.TryResolve(definition.Result, out var resultId))
             throw new InvalidOperationException(
                 $"{kind} recipe '{path}' names result '{definition.Result}', which is not a registered block or item.");
@@ -340,9 +359,14 @@ internal static class RecipeLoader
     private static CrushRecipe CompileCrushRecipe(string name, CrushRecipeDefinition definition, string path,
         List<CrushRecipe> existing, string kind)
     {
-        if (definition.Input == null || !ContentFiles.TryResolve(definition.Input, out var inputId))
+        var machineOnly = definition.MachineOnly ?? false;
+        if (machineOnly && kind != "Crush")
+            throw new InvalidOperationException($"{kind} recipe '{path}' is machineOnly; only crush recipes may be.");
+        var ingredients = CompileCrushIngredients(definition, path, kind);
+        if (definition.Ingredients != null && !machineOnly)
             throw new InvalidOperationException(
-                $"{kind} recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
+                $"{kind} recipe '{path}' takes a mix without machineOnly; a quern grinds one thing at a time.");
+        var inputId = ingredients[0].Id;
         if (definition.Result == null || !ContentFiles.TryResolve(definition.Result, out var resultId))
             throw new InvalidOperationException(
                 $"{kind} recipe '{path}' names result '{definition.Result}', which is not a registered block or item.");
@@ -365,7 +389,43 @@ internal static class RecipeLoader
                 throw new InvalidOperationException($"{kind} recipe '{path}' has byproduct count {count}; expected 1 or more.");
             byproducts.Add((byproductId, count));
         }
-        return new CrushRecipe(name, inputId, resultId, resultCount, byproducts, ResolveSfx(definition.Sfx, path, kind));
+        return new CrushRecipe(name, inputId, resultId, resultCount, byproducts, ResolveSfx(definition.Sfx, path, kind),
+            ingredients, machineOnly);
+    }
+
+    // A crush recipe's ingredients: its one input once, or its mix (crush recipes only), each id once with a count
+    private static List<(ushort Id, int Count)> CompileCrushIngredients(CrushRecipeDefinition definition, string path,
+        string kind)
+    {
+        if (definition.Ingredients == null)
+        {
+            if (definition.Input == null || !ContentFiles.TryResolve(definition.Input, out var inputId))
+                throw new InvalidOperationException(
+                    $"{kind} recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
+            return [(inputId, 1)];
+        }
+        if (definition.Input != null)
+            throw new InvalidOperationException($"{kind} recipe '{path}' names both an input and ingredients; it takes one or the other.");
+        if (kind != "Crush" || definition.Ingredients.Length == 0)
+            throw new InvalidOperationException($"{kind} recipe '{path}' has ingredients; only a crush recipe may, and at least one.");
+        var ingredients = new List<(ushort Id, int Count)>();
+        foreach (var ingredient in definition.Ingredients)
+        {
+            if (ingredient?.Item == null || !ContentFiles.TryResolve(ingredient.Item, out var id))
+                throw new InvalidOperationException(
+                    $"{kind} recipe '{path}' names ingredient '{ingredient?.Item}', which is not a registered block or item.");
+            var count = ingredient.Count ?? 1;
+            if (count <= 0 || count > MachineConfig.InputCap)
+                throw new InvalidOperationException(
+                    $"{kind} recipe '{path}' takes {count} of '{ingredient.Item}'; expected 1..{MachineConfig.InputCap}.");
+            if (ingredients.Any(i => i.Id == id))
+                throw new InvalidOperationException($"{kind} recipe '{path}' names '{ingredient.Item}' twice.");
+            ingredients.Add((id, count));
+        }
+        if (ingredients.Count > MachineConfig.MaxMixParts)
+            throw new InvalidOperationException(
+                $"{kind} recipe '{path}' takes {ingredients.Count} ingredients; a machine holds at most {MachineConfig.MaxMixParts}.");
+        return ingredients;
     }
 
     // A recipe's own sound: only a quench has one to replace, and an unknown group is a warning and the kind's sound

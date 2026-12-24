@@ -1,0 +1,6 @@
+{
+  // A charred log crumbles into one charcoal: a pile gives about one a log.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/charcoal", "count": 1 } ] }
+  ]
+}

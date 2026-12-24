@@ -15,20 +15,23 @@ namespace VoxelEngine.Simulation;
 
 /// <summary>
 /// Owns the live primed TNT: spawns cubes where firestarter strikes and blasts light TNT,
-/// ticks their fuses, and detonates them. A blast clears a sphere of blocks (dropping nothing) and primes any dry TNT
-/// caught in it, so blasts chain; submerged TNT just clears. The player itself is never harmed, only
-/// shoved: everything loose in range is flung away from the center (<see cref="BlastImpulse"/>).
-/// Main thread only.
+/// ticks their fuses, and detonates them. A blast clears a sphere of blocks (each dropping what mining it would only at
+/// <see cref="TntConfig.BlastDropChance"/>) and primes any dry TNT caught in it, so blasts chain; submerged TNT just
+/// clears. The player itself is never harmed, only shoved: everything loose in range is flung away from the center
+/// (<see cref="BlastImpulse"/>). Main thread only.
 /// </summary>
-public class TntManager
+public class TntManager(Random? random = null)
 {
+    // Rolls which cleared blocks drop (the authoritative side's; a client never detonates)
+    private readonly Random _random = random ?? new Random();
+
     /// <summary>Blast radius in blocks, measured from the primed cube's center.</summary>
     public const float BlastRadius = 4f;
 
-    /// <summary>Fuse for a cube lit by hand (firestarter): a second, long enough to step back from,
-    /// short enough that a lit cube does not loiter. <see cref="PrimedTnt.WhiteFlash"/> ramps its
+    /// <summary>Fuse for a cube lit by hand (a firestarter, or breaking it): a short real fuse, long enough to walk out
+    /// of the blast, short enough that a lit cube does not loiter. <see cref="PrimedTnt.WhiteFlash"/> ramps its
     /// strobe over whatever the fuse is, so it still reads at this length.</summary>
-    public const float PlayerFuseSeconds = 1f;
+    public const float PlayerFuseSeconds = 3f;
 
     /// <summary>Fuse for a cube lit by another blast, so chains go off promptly.</summary>
     public const float ChainFuseSeconds = 0.5f;
@@ -225,7 +228,8 @@ public class TntManager
             var removed = chunk.ClearBlockAt(new Vector3(x, y, z));
             if (removed == 0) continue;
 
-            // A blasted player build stops counting as placed with the block gone
+            // A blasted player build stops counting as placed with the block gone (and always drops, below)
+            var placed = chunks.IsPlayerPlaced(x, y, z);
             chunks.UnmarkPlayerPlaced(x, y, z);
             touchedChunks.Add(chunkPos);
 
@@ -249,9 +253,10 @@ public class TntManager
                 // flung like everything else the blast reaches
                 _pendingSpawns.Add((cellCenter, removed, BlastImpulse.At(center, cellCenter, radius)));
             }
-            else
+            else if (placed || _random.NextSingle() < TntConfig.BlastDropChance)
             {
-                // Same loot a mined block would leave (stone drops its pebbles)
+                // Same loot a mined block would leave (stone drops its pebbles): always for a player's build, and for the
+                // share of the ground a blast does not scatter
                 DropBlasted(drops, removed, removedState, new Vector3(x, y, z));
             }
         }

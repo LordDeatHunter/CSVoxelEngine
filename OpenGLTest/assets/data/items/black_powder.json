@@ -1,0 +1,7 @@
+{
+  // Black powder: saltpeter, sulfur and charcoal stamped together in a stamp mill (recipes/crush/black_powder.json, a
+  // machine-only crush). It packs TNT (recipes/tnt.json). The sprite is final art.
+  "name": "Black Powder",
+  "description": "Saltpeter, sulfur and charcoal stamped together in a stamp mill. It packs TNT.",
+  "texture": "assets/textures/items/black_powder.png"
+}

@@ -41,11 +41,19 @@ public static class MachineRecipes
     /// The recipe a <paramref name="kind"/> machine with pick <paramref name="pick"/> works <paramref name="inputId"/> by:
     /// the picked recipe when it takes the input, on <see cref="Auto"/> the first that does, else null.
     /// </summary>
-    public static MachineRecipe? Resolve(MachineKind kind, int pick, ushort inputId)
+    public static MachineRecipe? Resolve(MachineKind kind, int pick, ushort inputId) => Resolve(kind, pick, [inputId]);
+
+    /// <summary>
+    /// The recipe a <paramref name="kind"/> machine with pick <paramref name="pick"/> holding the distinct
+    /// <paramref name="ids"/> side by side works by (<see cref="MachineRecipe.TakesAll"/>: a mix's parts, or one input):
+    /// the picked recipe when it takes them all, on <see cref="Auto"/> the first that does, else null.
+    /// </summary>
+    public static MachineRecipe? Resolve(MachineKind kind, int pick, IReadOnlyCollection<ushort> ids)
     {
+        if (ids.Count == 0) return null;
         var recipes = For(kind);
-        if (pick == Auto) return recipes.FirstOrDefault(r => r.Accepts(inputId));
-        return (uint)pick < (uint)recipes.Count && recipes[pick].Accepts(inputId) ? recipes[pick] : null;
+        if (pick == Auto) return recipes.FirstOrDefault(r => r.TakesAll(ids));
+        return (uint)pick < (uint)recipes.Count && recipes[pick].TakesAll(ids) ? recipes[pick] : null;
     }
 
     /// <summary>Whether <paramref name="pick"/> is <see cref="Auto"/> or one of a <paramref name="kind"/> machine's recipes.</summary>
