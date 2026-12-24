@@ -5,7 +5,7 @@
   "count": 1,
   "ingredients": [
     { "item": "block/glass_pane", "count": 1 },
-    { "item": "item/copper_ingot", "count": 1 },
+    { "item": "item/copper_ring", "count": 1 },
     { "item": "item/branch", "count": 1 }
   ]
 }

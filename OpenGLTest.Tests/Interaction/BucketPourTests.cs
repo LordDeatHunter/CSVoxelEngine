@@ -65,9 +65,9 @@ public sealed class BucketPourTests : IDisposable
         var player = _world.Player;
         Assert.True(player.Inventory.Add(held));
         Assert.True(player.Inventory.PickBlock(held));
-        player.Context.RemoteSneaking = sneaking;
         var floor = new Vector3(6.5f, _world.Top + 0.99f, 8.5f);
         player.Aim(player.Context.Eye, Vector3.Normalize(floor - player.Context.Eye));
+        player.Context.RemoteSneaking = sneaking;
         return _world.World.TryUseSelected(World.InteractionReach, player.Context, out outcome);
     }
 
