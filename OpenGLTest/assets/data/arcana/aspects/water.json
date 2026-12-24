@@ -12,7 +12,7 @@
     "self": "Puts out the flames on you and around your feet and soaks you through.",
     "held": true,
     "cost": 3,
-    "power": 1,
+    "power": 1.6,
     "reach": 8,
     "size": 0.6,
     "duration": 0

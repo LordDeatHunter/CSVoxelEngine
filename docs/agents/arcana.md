@@ -21,7 +21,7 @@ four groups (everyday, force, oddity, worldly), and 10 fusions in `fusions/<id>.
   "studies": 4,                                    // different carriers to scan to learn it
   "pay": "health",                                 // optional: a spell with this aspect active costs health, not mana
   "heart": { "form": "spray", "noun": "Spray", "text": "a spray of flame", "held": true,
-             "cost": 4, "power": 2, "reach": 6, "size": 1, "duration": 0,     // the spell's form as a heart
+             "cost": 5, "power": 2, "reach": 6, "size": 1, "duration": 0,     // the spell's form as a heart
              "says": [] },                         // optional: trait ids its text already says (echo's pulse: phase)
   "ring": { "burn": 1 },                           // traits it adds from a ring place (and as a heart), by strength
   "greater": { "studies": 2, "adds": { "linger": 1 }, "text": "leaves burning ground" }

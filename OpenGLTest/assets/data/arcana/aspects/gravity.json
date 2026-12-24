@@ -12,7 +12,7 @@
     "says": ["lift"],
     "self": "Makes you light: higher jumps, slow falls and no fall damage.",
     "held": false,
-    "cost": 9,
+    "cost": 7,
     "power": 6,
     "reach": 12,
     "size": 2.5,

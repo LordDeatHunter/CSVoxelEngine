@@ -13,7 +13,7 @@
     "says": ["pull"],
     "self": "Draws the drops around you to your feet.",
     "held": false,
-    "cost": 10,
+    "cost": 8,
     "power": 6,
     "reach": 14,
     "size": 3,
