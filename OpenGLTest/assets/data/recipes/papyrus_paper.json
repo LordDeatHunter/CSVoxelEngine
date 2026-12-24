@@ -1,0 +1,7 @@
+{
+  "result": "item/papyrus_paper",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/papyrus", "count": 2 }
+  ]
+}

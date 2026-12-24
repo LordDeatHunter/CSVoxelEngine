@@ -159,6 +159,11 @@ public sealed class PlayerSaveData
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public OrbFillData? Orb { get; set; }
 
+        /// <summary>The waystone a scroll is bound to (<see cref="Simulation.Waystones.WaystoneScrollComponent"/>); only
+        /// written for a bound one, and left out of the JSON when null.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public DiscoveredWaystoneData? Scroll { get; set; }
+
         /// <summary>A player rename, or null for the definition name.</summary>
         public string? CustomName { get; set; }
 

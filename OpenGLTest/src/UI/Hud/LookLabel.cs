@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.Content.Arcana;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
@@ -7,7 +8,7 @@ namespace VoxelEngine.UI.Hud;
 
 /// <summary>
 /// The look-at label's rule, GL-free: what the label under the crosshair reads and how it draws.
-/// A block the player has obtained shows its name; one they have not shows "Unknown" with a flat
+/// A block the player has obtained, or studied with the Codex Arcana, shows its name; any other shows "Unknown" with a flat
 /// dark silhouette instead of its texture; creative mode always shows everything, and a block
 /// with no item at all (pebbles, piles, snow layers, kiln parts) is always known. The name is
 /// flagged red when the held item cannot mine the block, so a tool gate is visible before the
@@ -21,7 +22,7 @@ public static class LookLabel
 
     /// <summary>
     /// The label for a targeted cell's block: an empty text with no target (air or an unknown id).
-    /// <paramref name="knows"/> is the player's obtained set (<see cref="Inventory.Knows"/>).
+    /// <paramref name="knows"/> is what the player knows (<see cref="Recognizes"/>).
     /// </summary>
     public static State For(ushort blockId, bool creative, Func<ushort, bool> knows, Item? held,
         byte state = Mining.FullCubeState)
@@ -32,4 +33,9 @@ public static class LookLabel
         var mineable = !block.Unbreakable && (creative || Mining.CanMine(blockId, held, state));
         return new State(known ? block.DisplayName : "Unknown", known, mineable);
     }
+
+    /// <summary>Whether the owner of <paramref name="inventory"/> knows a block by sight: its item was obtained, the block
+    /// mined, or it was studied with the Codex Arcana.</summary>
+    public static bool Recognizes(Inventory inventory, ushort blockId) =>
+        inventory.Knows(blockId) || (ArcanaThings.Of(blockId) is { } thing && inventory.Arcana.Scanned.Contains(thing));
 }

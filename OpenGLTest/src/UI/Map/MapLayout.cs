@@ -97,6 +97,15 @@ internal static class MapLayout
         return Math.Clamp(x, box.Center.X - half, box.Center.X + half);
     }
 
+    /// <summary>What a pin under the pointer says: its <paramref name="name"/>, when it has one, and how many blocks
+    /// <paramref name="place"/> lies from the player at <paramref name="self"/>, over the ground.</summary>
+    public static string HoverText(string? name, Vector2 self, Vector2 place)
+    {
+        var blocks = (int)MathF.Round(Vector2.Distance(self, place));
+        var distance = blocks == 1 ? "1 block" : $"{blocks} blocks";
+        return name == null ? distance : $"{name}, {distance}";
+    }
+
     /// <summary>The middle of a pin's name of <paramref name="text"/> size: under the pin at <paramref name="pin"/>, slid
     /// sideways to stay inside <paramref name="box"/>, and over the pin instead where the box ends too soon below it.</summary>
     public static Vector2 PinName(Vector2 pin, float pinSize, Vector2 text, UiRect box)

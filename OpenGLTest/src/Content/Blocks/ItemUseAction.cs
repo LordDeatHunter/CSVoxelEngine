@@ -90,6 +90,12 @@ public enum ItemUseAction
     MarkPlace,
 
     /// <summary>
+    /// Discovers the waystone the item is bound to (a waystone scroll, <see cref="Items.WaystoneScrollItem"/>), leaving its
+    /// <c>use.result</c>. Refused, and kept, when it is empty or its waystone is known already or lost.
+    /// </summary>
+    DiscoverWaystone,
+
+    /// <summary>
     /// Opens the side configuration of the pipe, stamp mill or sawmill under the crosshair (a wrench, plans/TODO.md P-20,
     /// <c>Interaction.SideConfigInteraction</c>): each side's connection and role. The click itself changes nothing and
     /// spends nothing; the panel's changes go to the server as their own intents.

@@ -98,7 +98,8 @@ public static class ItemFactory
         BaitProfile? Bait = null,
         float? MineDelayMs = null,
         string? Description = null,
-        MapPlace? Place = null);
+        MapPlace? Place = null,
+        ushort BindsToId = 0);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,
@@ -142,6 +143,7 @@ public static class ItemFactory
             ItemUseAction.RestoreMana => new RestoreManaItem(spec),
             ItemUseAction.Summon => new SummonItem(spec),
             ItemUseAction.MarkPlace => new PlaceMapItem(spec),
+            ItemUseAction.DiscoverWaystone => new WaystoneScrollItem(spec),
             ItemUseAction.Till => new Farming.TillItem(spec),
             ItemUseAction.PlantCrop => new Farming.PlantCropItem(spec),
             _ => new PlainItem(spec),

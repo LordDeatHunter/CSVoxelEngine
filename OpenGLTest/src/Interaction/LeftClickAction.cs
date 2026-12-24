@@ -216,7 +216,7 @@ internal sealed class LeftClickAction
 
     /// <summary>
     /// The look-at label's state under the crosshair, or null with no target (see
-    /// <see cref="LookLabel"/>): the block's name ("Unknown" until its item is obtained), whether
+    /// <see cref="LookLabel"/>): the block's name ("Unknown" until its item is obtained or it is studied), whether
     /// the held item can mine it, and the cell, state byte and voxel light the profiler's debug
     /// lines read. A mob the crosshair ray rests on takes the label instead (<see cref="EntityLookLabel.Pick"/>, from the
     /// head along the selection ray's aim): a block nearer on the ray hides the mob and a mob in front of a block wins.
@@ -244,7 +244,7 @@ internal sealed class LeftClickAction
             var (x, y, z) = _selectedBlockPosition.BlockCell();
             // Any cell of a multi-cell block shows the whole object, not the one cell under the crosshair
             var blockId = WholeBlock.IdAt(_chunkManager, x, y, z, out var anchorPos);
-            var state = LookLabel.For(blockId, Camera.IsCreative, Inventory.Knows, HeldItem(),
+            var state = LookLabel.For(blockId, Camera.IsCreative, id => LookLabel.Recognizes(Inventory, id), HeldItem(),
                 _chunkManager.GetStateGlobal(x, y, z));
             if (state.Text.Length == 0) return null;
             // A site-locked block reads red while its structure stands, like an unbreakable one

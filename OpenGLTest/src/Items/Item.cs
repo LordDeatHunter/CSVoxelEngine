@@ -141,6 +141,10 @@ public abstract class Item
     /// stacking with its kind.</summary>
     public bool Single { get; internal init; }
 
+    /// <summary>JSON <c>bindsTo</c>: the waystone scroll this item becomes when it is used on a waystone its holder has
+    /// discovered (paper, or an empty scroll itself), or 0 for an item that binds to none.</summary>
+    public ushort BindsToId { get; internal init; }
+
     /// <summary>JSON <c>rail</c>: what the item does with the railway (lays track, sets a cart down), or nothing.</summary>
     public RailRole Rail { get; internal init; }
 
@@ -347,8 +351,8 @@ public abstract class Item
     public virtual bool TargetsFluids => false;
 
     /// <summary>Whether a use that took effect ends the right-click hold, so holding the button never repeats it (a map
-    /// read once per press).</summary>
-    public virtual bool UseEndsHold => false;
+    /// read once per press, one paper bound to a waystone).</summary>
+    public virtual bool UseEndsHold => BindsToId != 0;
 
     /// <summary>
     /// Right-click behavior while holding this item, against whatever the player is aiming
@@ -462,6 +466,7 @@ public abstract class Item
         SpriteInHand = spec.SpriteInHand;
         ModelInHand = spec.ModelInHand;
         Single = spec.Single;
+        BindsToId = spec.BindsToId;
         Rail = spec.Rail;
         ThrowChargeNeeded = spec.ThrowChargeNeeded;
         ThrowSpeedScale = spec.ThrowSpeedScale;

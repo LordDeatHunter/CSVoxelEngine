@@ -1,5 +1,6 @@
 using System.Numerics;
 using VoxelEngine.Simulation.Maps;
+using VoxelEngine.Simulation.Waystones;
 
 namespace VoxelEngine.Items;
 
@@ -189,6 +190,16 @@ public interface IItemUseWorld
     /// False when the read cannot start (one of this player's is still running), so the use claims nothing.
     /// </summary>
     bool MarkPlace(MapPlace place, ushort mapItem);
+
+    /// <summary>
+    /// Discovers the waystone a scroll is bound to for the player the use runs for
+    /// (<see cref="WaystoneScrolls.TryRead"/>). False, so the scroll is kept, when they know it already or it was lost.
+    /// </summary>
+    bool DiscoverWaystone(in WaystoneScrollComponent target);
+
+    /// <summary>Gives one <paramref name="itemId"/> to the player the use runs for, in the hand when it is free
+    /// (<see cref="UI.InventoryPanel.Inventory.AddToHand"/>).</summary>
+    void PutInHand(ushort itemId);
 }
 
 /// <summary>Inputs to <see cref="Item.OnUse"/> beyond the world itself: how far the aim reaches

@@ -173,6 +173,19 @@ public class Inventory
     public static bool IsInstanceKind(ushort id) =>
         CategoryOf(id) is InventoryCategory.Tools or InventoryCategory.Gear;
 
+    /// <summary>The category whose room an instance of <paramref name="item"/> takes: gear its own, a waystone scroll the
+    /// materials' (a player may carry a stack of them), anything else the tools'.</summary>
+    internal static InventoryCategory RoomOf(Item item) => item switch
+    {
+        GearItem => InventoryCategory.Gear,
+        WaystoneScrollItem => InventoryCategory.Misc,
+        _ => InventoryCategory.Tools,
+    };
+
+    // The category whose room a unit or instance of a collectable id takes
+    private static InventoryCategory? RoomOf(ushort id) =>
+        IsInstanceKind(id) && ItemRegistry.TryGet(id) is { } item ? RoomOf(item) : CategoryOf(id);
+
     public static int CapacityOf(InventoryCategory category) => category switch
     {
         InventoryCategory.Blocks => BlockCapacity,
@@ -185,19 +198,18 @@ public class Inventory
     public int UsedOf(InventoryCategory category) => category switch
     {
         InventoryCategory.Blocks => _blocks.Values.Sum(),
-        InventoryCategory.Tools => _tools.Count(t => t.Item is not GearItem),
-        InventoryCategory.Misc => _misc.Values.Sum(),
-        InventoryCategory.Gear => _tools.Count(t => t.Item is GearItem),
+        InventoryCategory.Misc => _misc.Values.Sum() + InstancesIn(category),
+        InventoryCategory.Tools or InventoryCategory.Gear => InstancesIn(category),
         _ => 0,
     };
+
+    private int InstancesIn(InventoryCategory category) => _tools.Count(t => RoomOf(t.Item) == category);
 
     /// <summary>Whether a pickup of this id would fit (one unit, or one instance for tools).</summary>
     public bool CanAccept(ushort id)
     {
-        var category = CategoryOf(id);
-        return category.HasValue && UsedOf(category.Value) < CapacityOf(category.Value)
-            && (category is not (InventoryCategory.Tools or InventoryCategory.Gear)
-                || _nextToolInstance != ExhaustedInstanceId);
+        return RoomOf(id) is { } room && UsedOf(room) < CapacityOf(room)
+            && (!IsInstanceKind(id) || _nextToolInstance != ExhaustedInstanceId);
     }
 
     /// <summary>
@@ -234,7 +246,8 @@ public class Inventory
         {
             case InventoryCategory.Tools:
             case InventoryCategory.Gear:
-                var room = CapacityOf(category.Value) - UsedOf(category.Value);
+                var pool = RoomOf(id)!.Value;
+                var room = CapacityOf(pool) - UsedOf(pool);
                 if (room <= 0 || _nextToolInstance == ExhaustedInstanceId) return false;
                 var newTool = CountFor(id) == 0;
                 var firstNewIndex = _tools.Count;
@@ -248,7 +261,7 @@ public class Inventory
             {
                 var store = category.Value == InventoryCategory.Blocks ? _blocks : _misc;
                 var capacity = CapacityOf(category.Value);
-                var used = store.Values.Sum();
+                var used = UsedOf(category.Value);
                 if (used >= capacity) return false;
                 var fresh = store.GetValueOrDefault(id) <= 0;
                 var n = Math.Min(capacity - used, amount);
@@ -310,7 +323,7 @@ public class Inventory
         var category = CategoryOf(template.DefinitionId);
         if (category is not (InventoryCategory.Tools or InventoryCategory.Misc or InventoryCategory.Gear))
             return false;
-        var pool = category == InventoryCategory.Gear ? InventoryCategory.Gear : InventoryCategory.Tools;
+        var pool = RoomOf(template.Item);
         if (UsedOf(pool) >= CapacityOf(pool) || _nextToolInstance == ExhaustedInstanceId)
             return false;
         _known.Add(template.DefinitionId);

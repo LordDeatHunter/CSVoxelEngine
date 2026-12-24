@@ -1720,7 +1720,8 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   sandstone bed, clears the dead shrubs, sets rock clusters (`OasisRockChance`: sandstone, cobbled sandstone and
   mossy cobble at the water's edge, rising out of the shallows), and plants the undergrowth: `OasisFloraDensity`
   times the lushness, ferns, tall ferns and bushes near the water, grass and flower patches farther out, sparse
-  grass on the bank. Reeds stand in patches in the shallows (`OasisFlora.IsReedy`, read by `ReedGenerator`).
+  grass on the bank. Reeds stand in patches in the shallows (`OasisFlora.IsReedy`, read by `ReedGenerator`), and
+  `OasisPapyrusShare` of those patches are `papyrus_plant` instead (`OasisFlora.IsPapyrus`), which grows nowhere else.
   Palms (`palm.json`, `worldgen.oasis`) are planted by the tree pass on the green ring, thinning out across it
   (`OasisGenerator.PalmShare`), never in the pond. **Camel hook:** `OasisGenerator.IsOasis(x, z)` (lushness at
   least one half; `LushnessAt` gives the 0..1 value) is the tag a spawn rule targets; it is a pure function of

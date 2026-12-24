@@ -16,6 +16,7 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Maps;
+using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Features;
@@ -78,6 +79,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         _clientMode = clientMode;
         _serverMode = serverMode;
         Maps = new MapReadings(world);
+        Scrolls = new WaystoneScrolls(world);
     }
 
     // Tool instance the item use dispatcher is currently running for (0 for stackable misc
@@ -93,6 +95,9 @@ internal sealed class WorldItemUse : IItemUseWorld
 
     /// <summary>The map items' reads, searched in the background and completed through <see cref="World.Searches"/>.</summary>
     internal MapReadings Maps { get; }
+
+    /// <summary>Writing and reading waystone scrolls.</summary>
+    internal WaystoneScrolls Scrolls { get; }
     private Inventory ActiveInventory => ActiveContext.Inventory;
 
     /// <summary>Primes the primable block (TNT) in <paramref name="cell"/> the way a firestarter strike
@@ -487,6 +492,10 @@ internal sealed class WorldItemUse : IItemUseWorld
         // A client holds no seed to search worldgen with: it predicts the read, and the server's toasts and inventory
         // snapshot bring the mark and the spent map, or the refusal
         _clientMode || Maps.Start(ActiveContext, place, mapItem);
+
+    bool IItemUseWorld.DiscoverWaystone(in WaystoneScrollComponent target) => Scrolls.TryRead(ActiveContext, target);
+
+    void IItemUseWorld.PutInHand(ushort itemId) => ActiveInventory.AddToHand(itemId);
 
     void IItemUseWorld.ConsumeSelected()
     {

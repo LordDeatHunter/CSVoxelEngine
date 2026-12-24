@@ -1,0 +1,9 @@
+{
+  // Pressed papyrus, crafted from the plant or found in desert chests (loot "pyramid_supplies", "ruin_underground_desert").
+  // An empty waystone scroll: a right-click with it on a waystone the player has discovered binds one sheet to that
+  // waystone (bindsTo). A read scroll leaves this again. Committed placeholder sprite.
+  "name": "Papyrus Paper",
+  "description": "Right-click a waystone you have discovered to write a scroll to it.",
+  "texture": "assets/textures/items/papyrus_paper.png",
+  "bindsTo": "item/waystone_scroll"
+}

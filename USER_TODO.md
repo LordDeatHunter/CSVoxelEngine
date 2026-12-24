@@ -132,6 +132,10 @@ transparency around the shape.
 - [ ] **Dates** — `items/date.png` (three glossy dates on an orange stalk) and `blocks/hanging_dates.png` (a cutout cross
   tile, the cluster hanging from the top edge), 32x32, 7 date browns and 4 stalk oranges, from
   `tools/generate-date-art.py`. Keep the stalk on the tile's top edge, then delete the generator.
+- [ ] **Papyrus and waystone scroll** — `blocks/papyrus_plant.png` and `blocks/papyrus_plant_picked.png` (cutout cross tiles,
+  rooted at the bottom edge: the grown stand and its cut stubs), `items/papyrus.png`, `items/papyrus_paper.png` and
+  `items/waystone_scroll.png` (that paper rolled up, a waystone's cyan rune on its band), all 32x32, from
+  `tools/generate-papyrus-art.py`. Redraw them, then delete the generator.
 - [ ] **Windwalker's Pendant** — `items/windwalkers_pendant.png` (the sky citadel's relic, 32x32, 8 colors: a crystal
   teardrop in a silver cap on a chain), made by `tools/generate-citadel-relic-sprite.py`. Redraw, then delete the generator.
   The `citadel_chest` wears the sky ruin chest's skin and the `citadel_vault_chest` the iron chest's.

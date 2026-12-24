@@ -658,8 +658,10 @@ public static class NetFraming
     /// as malformed.
     /// 177: the inventory intent <see cref="NetInventoryAction.DropItem"/>, and gear on the hotbar
     /// (<see cref="NetInventoryAction.Equip"/> of a gear instance); an older server would refuse both.
-    /// 178: the old codex is gone: no <c>StudyItem</c> action and no studied items in the inventory snapshot.</summary>
-    public const int ProtocolVersion = 178;
+    /// 178: the old codex is gone: no <c>StudyItem</c> action and no studied items in the inventory snapshot.
+    /// 179: a waystone scroll's waystone in the inventory snapshot (<c>ToolData.Scroll</c>); an older client would show
+    /// the scroll empty and predict its use wrong.</summary>
+    public const int ProtocolVersion = 179;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

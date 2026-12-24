@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Maps;
+using VoxelEngine.Simulation.Waystones;
 
 namespace VoxelEngine.Tests.Items;
 
@@ -35,6 +36,16 @@ internal sealed class StubItemUseWorld : IItemUseWorld
     public PlayerMana Mana { get; } = new();
 
     public bool RestoreMana(float share) => Mana.TryRestore(share);
+
+    /// <summary>What <see cref="DiscoverWaystone"/> answers.</summary>
+    public bool DiscoversWaystone { get; set; }
+
+    public bool DiscoverWaystone(in WaystoneScrollComponent target) => DiscoversWaystone;
+
+    /// <summary>What <see cref="PutInHand"/> handed over.</summary>
+    public List<ushort> Handed { get; } = [];
+
+    public void PutInHand(ushort itemId) => Handed.Add(itemId);
 
 
     /// <summary>A fixed chance roll, or null for a real random one.</summary>

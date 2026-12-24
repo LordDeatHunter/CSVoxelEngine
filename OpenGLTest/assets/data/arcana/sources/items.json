@@ -331,6 +331,18 @@
       "metal": 12,
       "time": 8
     },
+    "papyrus": {
+      "growth": 8,
+      "water": 4
+    },
+    "papyrus_paper": {
+      "growth": 4,
+      "echo": 8
+    },
+    "waystone_scroll": {
+      "echo": 8,
+      "air": 8
+    },
     "tower_map": {
       "time": 8,
       "earth": 4,

@@ -137,6 +137,28 @@ public sealed class OasisTests
     }
 
     [Fact]
+    public void PapyrusStandsInEveryPondsShallowsAmongTheReeds()
+    {
+        foreach (var site in Sites(3))
+        {
+            var papyrus = 0;
+            var reeds = 0;
+            var r = WorldFeatureConfig.OasisRadius;
+            for (var x = site.X - r; x <= site.X + r; x++)
+            for (var z = site.Z - r; z <= site.Z + r; z++)
+            {
+                if (OasisFlora.IsPapyrus(x, z))
+                {
+                    papyrus++;
+                    Assert.True(OasisGenerator.IsPond(x, z), $"papyrus at ({x},{z}) stands outside the pond");
+                }
+                else if (OasisFlora.IsReedy(x, z)) reeds++;
+            }
+            Assert.True(papyrus > 0 && reeds > 0, $"the oasis at ({site.X},{site.Z}) has {papyrus} papyrus and {reeds} reeds");
+        }
+    }
+
+    [Fact]
     public void TheGreeneryThinsWithDistanceFromThePond()
     {
         // Plants per land column in three rings by lushness: the green ring, the fade's greener half, its outer half

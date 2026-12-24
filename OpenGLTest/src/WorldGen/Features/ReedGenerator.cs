@@ -25,10 +25,12 @@ public static class ReedGenerator
         WorldFeatureConfig.ReedEdgeDensity,
         ClumpSalt);
 
-    /// <summary>Block this generator stamps; resolved once in the static constructor.</summary>
-    public static readonly ushort ReedBlock;
+    /// <summary>The block this generator stamps, and the one it stamps in an oasis's papyrus patches
+    /// (<see cref="OasisFlora.IsPapyrus"/>).</summary>
+    public static readonly ushort ReedBlock = ContentRegistry.RequireBlock("reed").Id;
 
-    static ReedGenerator() => ReedBlock = ContentRegistry.RequireBlock("reed").Id;
+    /// <inheritdoc cref="ReedBlock"/>
+    public static readonly ushort PapyrusBlock = ContentRegistry.RequireBlock("papyrus_plant").Id;
 
     /// <summary>Whether the surface column (x, z) is a reed clump member, before the terrain checks.</summary>
     public static bool TryGetReed(int x, int z) =>
@@ -64,7 +66,7 @@ public static class ReedGenerator
             var i = Chunk.Idx(x, ly, z);
             // The shallow water cell itself, or the air of a dry edge; never a solid block
             if (blocks[i] != BlockType.Air && !BlockType.IsFluid(blocks[i])) continue;
-            blocks[i] = ReedBlock;
+            blocks[i] = OasisFlora.IsPapyrus(worldX0 + x, worldZ0 + z) ? PapyrusBlock : ReedBlock;
         }
     }
 

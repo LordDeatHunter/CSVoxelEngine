@@ -75,8 +75,10 @@ public static class MapConfig
     public const float PlacePinSize = 16f;
     // Gap from the map screen's edge (and from its title row and hint line) to the pins held there
     public const float RimInset = 18f;
-    // The height kept for another player's name under their pin, and the gap between the two
-    public const float PinNameHeight = 12f;
+    // Another player's name under their pin: its size against the UI's small text, the height kept for it, and the gap
+    // between the two
+    public const float PinNameScale = 0.8f;
+    public const float PinNameHeight = 10f;
     public const float PinNameGap = 1f;
     // A pointer within this many canvas units of an icon pin names it on the map screen
     public const float PlaceHoverRadius = 12f;

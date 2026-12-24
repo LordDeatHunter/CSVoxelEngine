@@ -615,6 +615,8 @@ public static class WorldFeatureConfig
     public const float OasisRockChance = 0.035f;
     // The share of the pond's shallow edge columns that grow a reed
     public const float OasisReedShare = 0.55f;
+    // The share of those reedy patches that grow papyrus instead
+    public const float OasisPapyrusShare = 0.45f;
     // The wetness the tint climate leans to over a lush oasis (0 dry, 1 wet), so its grass and fronds read green
     public const float OasisTintWetness = 0.95f;
 }

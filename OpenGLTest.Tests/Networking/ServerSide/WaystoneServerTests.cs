@@ -479,4 +479,47 @@ public sealed class WaystoneServerTests : IDisposable
         Assert.False(Trip(alice, other));
         Assert.True(PlayerOf(alice).Status.Mana.MoreThanHalf);
     }
+
+    [Fact]
+    public void PaperBindsToADiscoveredWaystoneAndTheScrollDiscoversItOnceForAnotherPlayer()
+    {
+        var alice = Connect("Alice");
+        var bob = Connect("Bob");
+        BuildBeside(alice, Home);
+        var paper = ContentRegistry.RequireItem("papyrus_paper").Id;
+        var scroll = ContentRegistry.RequireItem("waystone_scroll").Id;
+        var writer = PlayerOf(alice).Inventory;
+        Assert.True(writer.AddToHand(paper));
+        Assert.True(writer.AddToHand(paper));
+
+        // A waystone she does not know is discovered as with anything else in hand, and the paper stays paper
+        Assert.True(Activate(alice, Home));
+        Assert.Single(_inboxes[alice].Opened);
+        Assert.Equal(2, writer.CountFor(paper));
+
+        // Now each sheet becomes a scroll of its own, and the waystone's screen stays shut
+        Assert.True(Activate(alice, Home));
+        Assert.Equal((1, 1), (writer.CountFor(paper), writer.CountFor(scroll)));
+        Assert.True(Activate(alice, Home));
+        Assert.Equal((0, 2), (writer.CountFor(paper), writer.CountFor(scroll)));
+        Assert.Single(_inboxes[alice].Opened);
+        Assert.Equal(scroll, writer.HeldItem?.Id);
+
+        // Read by someone who knows the waystone it does nothing and is kept
+        Assert.False(Read(alice));
+        Assert.Equal(2, writer.CountFor(scroll));
+
+        // Read by someone who does not, it discovers the waystone and leaves the bare paper
+        var reader = PlayerOf(bob).Inventory;
+        Assert.True(reader.AddLifted(writer.GetToolStack(writer.SelectedToolInstance)!));
+        Assert.True(Read(bob));
+        Assert.True(reader.Waystones.Contains(Home.X, Home.Y, Home.Z));
+        Assert.Equal((1, 0), (reader.CountFor(paper), reader.CountFor(scroll)));
+        TickUntil(() => _inboxes[bob].RowAt(Home).Name == _world.Waystones.Peek(Home.X, Home.Y, Home.Z)!.Name,
+            "the reader's rows never listed the waystone");
+        Assert.False(_inboxes[bob].RowAt(Home).MayRename);
+    }
+
+    /// <summary>A right-click at nothing, overhead, with what is in hand.</summary>
+    private bool Read(NetworkClient client) => Intent(client, WorldIntent.Use(PlayerOf(client).Position, Vector3.UnitY, null));
 }

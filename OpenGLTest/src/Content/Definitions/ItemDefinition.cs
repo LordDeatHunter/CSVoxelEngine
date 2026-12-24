@@ -524,6 +524,10 @@ public sealed class ItemDefinition
     /// <summary>Carried one to a slot, apart from its kind, instead of stacking (<see cref="Items.Item.Single"/>).</summary>
     public bool Single { get; set; }
 
+    /// <summary>The waystone scroll the item becomes when it is used on a waystone its holder has discovered, e.g.
+    /// <c>item/waystone_scroll</c> (<see cref="Items.Item.BindsToId"/>).</summary>
+    public string? BindsTo { get; set; }
+
     /// <summary>What the item does with the railway: <c>track</c> lays it, <c>cart</c> and <c>chest_cart</c> set a cart
     /// down on it (<see cref="Items.Item.Rail"/>).</summary>
     public string? Rail { get; set; }

@@ -1,12 +1,14 @@
 using VoxelEngine.Rendering.Overlays;
+using VoxelEngine.Content.Arcana;
 using VoxelEngine.UI.Hud;
+using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.UI.Hud;
 
 /// <summary>
 /// The look-at label's rules (<see cref="LookLabel"/>): a block reads as "Unknown" until its item
-/// has been obtained, a block with no item is always known, creative mode always knows everything,
+/// has been obtained or the block studied, a block with no item is always known, creative mode always knows everything,
 /// the name is flagged red only when the held item cannot mine the block, and the label's
 /// top-of-screen placement (<see cref="TopStripRenderer.LookLabelTop"/>) sits below the compass or clock
 /// strip while one is equipped.
@@ -34,6 +36,18 @@ public sealed class LookLabelTests
 
         // No target reads as an empty label
         Assert.Equal("", LookLabel.For(BlockType.Air, creative: false, known.Contains, held: null).Text);
+    }
+
+    [Fact]
+    public void ABlockStudiedWithTheBookIsKnownWithoutItsItem()
+    {
+        var inventory = Inventory.Empty();
+        Assert.False(LookLabel.Recognizes(inventory, Block("stone")));
+
+        inventory.Arcana.Scan(ArcanaThings.Of(Block("stone"))!);
+
+        Assert.True(LookLabel.Recognizes(inventory, Block("stone")));
+        Assert.False(LookLabel.Recognizes(inventory, Block("dirt")));
     }
 
     [Fact]

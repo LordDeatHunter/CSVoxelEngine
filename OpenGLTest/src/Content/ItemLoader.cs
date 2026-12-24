@@ -16,6 +16,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Player.Climate;
 using VoxelEngine.Simulation.Maps;
+using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Content;
 
@@ -47,12 +48,13 @@ internal static class ItemLoader
                 "restore_mana" => ItemUseAction.RestoreMana,
                 "summon" => ItemUseAction.Summon,
                 "mark_place" => ItemUseAction.MarkPlace,
+                "discover_waystone" => ItemUseAction.DiscoverWaystone,
                 "configure_sides" => ItemUseAction.ConfigureSides,
                 "till" => ItemUseAction.Till,
                 "plant_crop" => ItemUseAction.PlantCrop,
                 "tap_sap" => ItemUseAction.TapSap,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, codex, restore_mana, summon, mark_place, configure_sides, till, plant_crop or tap_sap."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, codex, restore_mana, summon, mark_place, discover_waystone, configure_sides, till, plant_crop or tap_sap."),
             };
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
@@ -294,7 +296,8 @@ internal static class ItemLoader
                 Bait: RodParser.ParseBait(definition.Bait, path),
                 MineDelayMs: mineDelay,
                 Description: definition.Description,
-                Place: ParsePlace(use, action, path)));
+                Place: ParsePlace(use, action, path),
+                BindsToId: ResolveUseTarget(definition.BindsTo, "bindsTo", path)));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));
@@ -795,6 +798,9 @@ internal static class ItemLoader
         foreach (var (name, path) in files)
         {
             var item = ItemRegistry.ById[ContentRegistry.ItemIds[name]];
+            if (item.BindsToId != 0 && ItemRegistry.TryGet(item.BindsToId) is not WaystoneScrollItem)
+                throw new InvalidOperationException(
+                    $"Item '{path}' has a bindsTo that is not a waystone scroll (an item with use.action 'discover_waystone').");
             switch (item.UseAction)
             {
                 case ItemUseAction.None:
@@ -831,6 +837,9 @@ internal static class ItemLoader
                     break;
                 case ItemUseAction.MarkPlace:
                     ValidateMarkPlace(item, path);
+                    break;
+                case ItemUseAction.DiscoverWaystone:
+                    ValidateDiscoverWaystone(item, path);
                     break;
                 case ItemUseAction.Till:
                     ValidateHeal(item, path, "till");
@@ -943,6 +952,19 @@ internal static class ItemLoader
         if (item is not PlaceMapItem)
             throw new InvalidOperationException(
                 $"Item '{path}' has use.action 'mark_place' but is not built as a map (gear or a tool cannot mark places).");
+    }
+
+    private static void ValidateDiscoverWaystone(Item item, string path)
+    {
+        if (item is not WaystoneScrollItem)
+            throw new InvalidOperationException(
+                $"Item '{path}' has use.action 'discover_waystone' but is not built as a scroll (gear or a tool cannot be bound).");
+        if (!ItemRegistry.IsItem(item.UseResultId) || Inventory.IsInstanceKind(item.UseResultId))
+            throw new InvalidOperationException(
+                $"Item '{path}' has use.action 'discover_waystone' but its use.result is not a stackable item: a read scroll leaves its paper.");
+        if (item.UseFluidId != 0 || item.UseBlockId != 0)
+            throw new InvalidOperationException(
+                $"Item '{path}' has use.action 'discover_waystone' with a use.fluid or use.block: a scroll targets nothing.");
     }
 
     // The kind of place a mark_place map marks (use.place), which it alone names

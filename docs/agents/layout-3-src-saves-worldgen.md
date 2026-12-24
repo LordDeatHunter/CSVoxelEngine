@@ -410,6 +410,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   lost marking (break hook + sweep), either half -> its cell, stations.json Capture/Restore
         WaystoneNames.cs       # GL-free: the mod's random name (4 consonant-vowel pairs) and the rename sanitizer
         WaystoneRecord.cs      # one registry row: name, first discoverer id, lost flag
+        WaystoneScrollComponent.cs # the waystone a scroll is bound to (cell, name), on its stack
+        WaystoneScrolls.cs     # binding paper to a known waystone and reading a scroll, for the local or a server's player
         WaystoneRealm.cs, WaystoneRealms.cs  # surface / underground / hell / sky; GL-free Classify by the bands and the
                                               #   column's surface, and the list's tag
         WaystoneTeleport.cs    # GL-free teleport rule: IsAtWaystone, Judge (current, discovered, registry row, lost, mana over

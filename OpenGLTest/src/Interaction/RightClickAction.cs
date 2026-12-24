@@ -113,9 +113,11 @@ internal sealed class RightClickAction
         var local = LocalPlayer.LocalContext();
         // A shard loaded as fuel by a plain click ends the hold: its repeat would light the kiln with the next one
         var igniter = local.Inventory.HeldItem is IgniteItem { SpendsItself: true } && !local.IsSneaking;
+        // Read before the use, which may leave another item in the hand (a read scroll its paper)
+        var endsHold = local.Inventory.HeldItem is { UseEndsHold: true };
         var claimed = TryUseSelected(maxDistance, local, out outcome, beginTimedUse: beginTimedUse);
         if (igniter && outcome == RightClickOutcome.Station) IsHoldSpent = true;
-        if (outcome == RightClickOutcome.ItemUse && local.Inventory.HeldItem is { UseEndsHold: true }) IsHoldSpent = true;
+        if (outcome == RightClickOutcome.ItemUse && endsHold) IsHoldSpent = true;
         // Track is laid a click at a time: a held button repeating it would end the span where it starts
         if (outcome == RightClickOutcome.Rail) IsHoldSpent = true;
         // A cast on yourself is one cast a press, even of a held heart: a held button does not stream it
@@ -363,6 +365,13 @@ internal sealed class RightClickAction
         // A waystone claims it the same way: discovering it and opening its screen is the local player's own business
         if (Interactions.TryOpenWaystone(maxDistance, player, out var waystoneCell))
         {
+            // Paper in hand is bound to a waystone the player knows instead
+            if (ItemUse.Scrolls.TryBind(player, waystoneCell))
+            {
+                LocalPlayer.PunchSwing();
+                outcome = RightClickOutcome.ItemUse;
+                return true;
+            }
             LastWaystoneCell = waystoneCell;
             outcome = RightClickOutcome.Waystone;
             return true;

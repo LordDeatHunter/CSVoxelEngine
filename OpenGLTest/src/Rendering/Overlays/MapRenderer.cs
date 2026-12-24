@@ -21,7 +21,8 @@ namespace VoxelEngine.Rendering.Overlays;
 /// arrow, a far player, place or own tamed
 /// animal held to the rim and any other far mob left out;</item>
 /// <item>the [M] map screen over the whole canvas, panned and zoomed by its <see cref="MapScreenView"/>, with the same
-/// pins (those the minimap holds to its rim are held to the screen's edge too), the name of the icon under the pointer, the pointer's block coordinates (only in creative or with a compass on the hotbar), the layer it shows and the
+/// pins (those the minimap holds to its rim are held to the screen's edge too), the name and distance of the pin under the
+/// pointer (a player's distance alone, their name always stands), the pointer's block coordinates (only in creative or with a compass on the hotbar), the layer it shows and the
 /// CENTER and minimap shape buttons.</item>
 /// </list>
 /// Owns the pin sprites and the region textures. Render thread only.
@@ -120,14 +121,16 @@ internal sealed class MapRenderer : IDisposable
             else if (!whole.Inset(-MapConfig.PlayerPinSize).Contains(at)) continue;
             DrawPin(pin, at, SizeOf(pin.Kind));
             DrawPlayerName(pin, at, whole);
-            if (pin.IsIcon && view.Hover is { } pointer
+            if ((pin.IsIcon || pin.Kind == MapPinKind.Player) && view.Hover is { } pointer
                 && Vector2.Distance(pointer, at) <= MapConfig.PlaceHoverRadius)
                 hovered = (pin, at);
         }
-        if (hovered is ({ Label: { } name } place, var over))
+        // The local player's own pin is always the last
+        if (hovered is var (place, over) && pins[^1] is { Kind: MapPinKind.Self } self)
         {
-            var x = MapLayout.SlidInside(over.X, _ui.TextWidth(name, _ui.CountScale), whole);
-            _ui.DrawTextMiddle(name, new Vector2(x, over.Y - SizeOf(place.Kind) - 4f), _ui.CountScale, AccentAmber);
+            var text = MapLayout.HoverText(place.IsIcon ? place.Label : null, self.Position, place.Position);
+            var x = MapLayout.SlidInside(over.X, _ui.TextWidth(text, _ui.CountScale), whole);
+            _ui.DrawTextMiddle(text, new Vector2(x, over.Y - SizeOf(place.Kind) - 4f), _ui.CountScale, AccentAmber);
         }
 
         var header = MapLayout.Header;
@@ -199,8 +202,9 @@ internal sealed class MapRenderer : IDisposable
     private void DrawPlayerName(MapPin pin, Vector2 at, UiRect box)
     {
         if (pin is not { Kind: MapPinKind.Player, Label: { } name }) return;
-        var size = new Vector2(_ui.TextWidth(name, _ui.CountScale), MapConfig.PinNameHeight);
-        _ui.DrawTextMiddle(name, MapLayout.PinName(at, SizeOf(pin.Kind), size, box), _ui.CountScale, Rgba.White);
+        var scale = _ui.CountScale * MapConfig.PinNameScale;
+        var size = new Vector2(_ui.TextWidth(name, scale), MapConfig.PinNameHeight);
+        _ui.DrawTextMiddle(name, MapLayout.PinName(at, SizeOf(pin.Kind), size, box), scale, Rgba.White);
     }
 
     // An arrow turned to its heading and tinted by kind, or an icon upright

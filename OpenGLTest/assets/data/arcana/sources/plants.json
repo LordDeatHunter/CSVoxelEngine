@@ -193,6 +193,10 @@
       "growth": 12,
       "earth": 4
     },
+    "papyrus_plant": {
+      "growth": 8,
+      "water": 8
+    },
     "cotton_plant": {
       "growth": 8,
       "air": 8

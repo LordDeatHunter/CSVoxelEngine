@@ -1,0 +1,5 @@
+{
+  // Cut from the papyrus plants of a desert oasis; crafted into papyrus paper. Committed placeholder sprite.
+  "name": "Papyrus",
+  "texture": "assets/textures/items/papyrus.png"
+}

@@ -9,8 +9,8 @@ namespace VoxelEngine.WorldGen.Features;
 /// bushes and patches of flowers over its green ring, thinning with the <see cref="OasisGenerator.Lushness"/> through
 /// the fade into the open desert; a sparse tuft or fern on the sandy bank; and a few rock clusters of sandstone (mossy
 /// cobble at the water's edge) seated on the bank and in the shallows, over a sandstone bed sealing any cave under the
-/// pond and its banks. Its reeds ride <see cref="ReedGenerator"/>
-/// through <see cref="IsReedy"/>. Runs after the plain ground cover, so over the lush ground it clears the desert's
+/// pond and its banks. Its reeds and papyrus ride <see cref="ReedGenerator"/>
+/// through <see cref="IsReedy"/> and <see cref="IsPapyrus"/>. Runs after the plain ground cover, so over the lush ground it clears the desert's
 /// dead shrubs; a pure function of the column and the seed, so chunks agree without shared state.
 /// </summary>
 public static class OasisFlora
@@ -20,6 +20,7 @@ public static class OasisFlora
     private const int FlowerSalt = 0x0A62;
     private const int RockSalt = 0x0A63;
     private const int ReedSalt = 0x0A64;
+    private const int PapyrusSalt = 0x0A65;
 
     // The tallest a rock stands over the bank, and the shallows it may sit in
     private const int RockTall = 2;
@@ -81,6 +82,11 @@ public static class OasisFlora
         var patch = Unit(x >> 1, z >> 1, ReedSalt, 0);
         return patch < WorldFeatureConfig.OasisReedShare;
     }
+
+    /// <summary>Whether the reedy shallow (<see cref="IsReedy"/>) at column (x, z) grows papyrus instead of reeds: whole
+    /// patches, <see cref="WorldFeatureConfig.OasisPapyrusShare"/> of them.</summary>
+    public static bool IsPapyrus(int x, int z) =>
+        Unit(x >> 1, z >> 1, PapyrusSalt, 0) < WorldFeatureConfig.OasisPapyrusShare && IsReedy(x, z);
 
     /// <summary>
     /// The plant a land column of <paramref name="site"/> grows, before the ground and air checks: on the green

@@ -1304,6 +1304,19 @@ public class World
                 connected.InventoryChanged = true;
     }
 
+    /// <summary>Toasts <paramref name="text"/> to the player who owns <paramref name="inventory"/>: the local one, or a
+    /// connected one through the toasts its server sends (<see cref="ServerPlayer.Toasts"/>).</summary>
+    internal void ToastFor(Inventory inventory, string text)
+    {
+        foreach (var connected in ServerPlayers)
+            if (ReferenceEquals(connected.Inventory, inventory))
+            {
+                connected.Toasts.Enqueue(text);
+                return;
+            }
+        Toast.Show(text);
+    }
+
     /// <summary>The bloomeries and anvils (iron works); authoritative worlds tick them, a client's are mirrors.</summary>
     public SmithingStations Smithing => _smithing;
 

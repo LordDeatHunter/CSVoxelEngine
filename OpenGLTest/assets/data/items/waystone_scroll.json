@@ -1,0 +1,10 @@
+{
+  // Papyrus paper bound to a waystone (WaystoneScrolls): reading it discovers that waystone for the reader, once, and
+  // leaves the paper (use.result). It does nothing, and is kept, when the reader knows the waystone already. An empty one
+  // (only the creative catalog hands it out) binds like paper. Committed placeholder sprite.
+  "name": "Waystone Scroll",
+  "description": "Right-click to discover the waystone it leads to.",
+  "texture": "assets/textures/items/waystone_scroll.png",
+  "bindsTo": "item/waystone_scroll",
+  "use": { "action": "discover_waystone", "result": "item/papyrus_paper" }
+}

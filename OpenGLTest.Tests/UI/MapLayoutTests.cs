@@ -175,4 +175,18 @@ public sealed class MapLayoutTests
         Assert.Equal(new Vector2(50f, 50f), view.Center);
         Assert.Equal(MapConfig.DefaultZoom, view.Zoom);
     }
+
+    [Fact]
+    public void AHoveredPinTellsItsNameAndItsDistanceInWholeBlocks()
+    {
+        var self = new Vector2(100f, -40f);
+        var text = MapLayout.HoverText("Battle Tower", self, self + new Vector2(30f, -40f));
+        Assert.StartsWith("Battle Tower", text);
+        Assert.Contains("50 blocks", text);
+
+        // A nameless pin still tells how far it is, and the way back is as long
+        var there = self + new Vector2(12.3f, 7.9f);
+        Assert.Equal(MapLayout.HoverText(null, self, there), MapLayout.HoverText(null, there, self));
+        Assert.EndsWith(" block", MapLayout.HoverText(null, self, self + Vector2.UnitX));
+    }
 }

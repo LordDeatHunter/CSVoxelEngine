@@ -34,7 +34,7 @@ public static class InventorySaveCodec
     [
         typeof(DurabilityComponent), typeof(CrucibleComponent), typeof(DisplayNameComponent),
         typeof(CooldownComponent), typeof(StaffComponent), typeof(ModifiersComponent), typeof(LanternComponent),
-        typeof(RodBait), typeof(StaffCirclesComponent), typeof(OrbFillComponent),
+        typeof(RodBait), typeof(StaffCirclesComponent), typeof(OrbFillComponent), typeof(WaystoneScrollComponent),
     ];
 
     /// <inheritdoc cref="Inventory.Export"/>
@@ -119,6 +119,8 @@ public static class InventorySaveCodec
             tool.Staff = new PlayerSaveData.StaffData { Slots = slots, Selected = spells.Selected, Circles = circles };
         }
         tool.Orb = ArcanaStackCodec.ExportFill(stack);
+        if (stack.Has<WaystoneScrollComponent>() && stack.Get<WaystoneScrollComponent>() is var scroll)
+            tool.Scroll = new PlayerSaveData.DiscoveredWaystoneData { Cell = [scroll.X, scroll.Y, scroll.Z], Name = scroll.Name };
         if (stack.Has<ModifiersComponent>())
             tool.Rolled = ExportRolled(stack.Get<ModifiersComponent>());
         if (LanternState.Of(stack) is { } lantern) tool.Lantern = LanternCodec.Export(lantern);
@@ -163,6 +165,13 @@ public static class InventorySaveCodec
             ArcanaStackCodec.ImportCircles(stack, staffItem, staffData.Circles, tool.Name, dropped);
         }
         ArcanaStackCodec.ImportFill(stack, tool.Orb, dropped);
+        if (item is WaystoneScrollItem && tool.Scroll is { } scroll)
+        {
+            // A scroll whose waystone cannot be read comes back empty
+            if (scroll.Cell is { Length: 3 } cell && WaystoneNames.TrySanitize(scroll.Name, out var name))
+                stack.Set(new WaystoneScrollComponent(cell[0], cell[1], cell[2], name));
+            else dropped.Add($"waystone {scroll.Name ?? "(no name)"}");
+        }
         if (item is GearItem && tool.Rolled is { } rolled)
             RestoreRolled(stack, rolled, tool.Name, dropped);
         if (item.Rod != null && tool.Bait is { Count: > 0 } bait)
@@ -341,7 +350,7 @@ public static class InventorySaveCodec
                     continue;
                 }
                 // Each pool keeps its own cap: a full tools pool never crowds out gear, nor the reverse
-                var pool = item is GearItem ? InventoryCategory.Gear : InventoryCategory.Tools;
+                var pool = Inventory.RoomOf(item);
                 if (!LanternState.IsLantern(id) && inventory.UsedOf(pool) >= Inventory.CapacityOf(pool))
                 {
                     dropped.Add($"{tool.Name} (pool full)");

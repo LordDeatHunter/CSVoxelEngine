@@ -10,7 +10,8 @@ landed punch, slice or sword swing) and on every swing of a tool that cannot min
 screen the **look-at label** shows the targeted block: its name and a small spinning 3D render of
 it, pushed below the compass or clock strip while one is equipped (`TopStripRenderer.DrawLookLabel` and
 its `LookLabelTop` over `BlockCubeCache`), the name in red while the held item cannot mine
-it, and "Unknown" with a flat dark silhouette until its item has been obtained; creative mode and a
+it, and "Unknown" with a flat dark silhouette until its item has been obtained or the block was studied with the Codex
+Arcana (`LookLabel.Recognizes`); creative mode and a
 block with no item at all always know, and `X` adds id, state, sun/block light and cell debug lines
 (`LookLabel`, `LeftClickAction.LookAt`, `LookLabelTests`, `look-label.json`). With the Codex Arcana in hand the label of a
 block or mob gains one line (`LookLabelState.Aspects`, `LookAspects.For`): its aspects as icons with amounts once it
@@ -99,7 +100,7 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   (`MapPin.HoldsToRim`, `MapLayout.ClampToRim`) and any other far mob left out. The map screen holds the same pins to its
   edge while the view does not show them (`MapLayout.HeldOnScreen`: on the line from the screen's center to where they lie,
   clear of the buttons), and they name themselves under the pointer there too. A pin under the pointer also tells how many blocks away it lies over
-  the ground (`MapLayout.HoverText`; a player's pin tells the distance alone, since their name already stands). Another player's name stands under their arrow on both maps (`MapLayout.PinName`: slid
+  the ground (`MapLayout.HoverText`; a player's pin tells the distance alone, since their name already stands). Another player's name stands under their arrow on both maps, a little smaller than the other small text (`MapConfig.PinNameScale`; `MapLayout.PinName`: slid
   sideways to stay inside the map, over the arrow at its bottom edge). An icon pin (`MapPin.IsIcon`) is drawn upright with its icon and shows
   its label and distance under the [M] map's pointer; a marked place's or dungeon's icon is its kind's (`MapPin.Icon`,
   `assets/textures/ui/map/<icon>.png`, loaded by `MapRenderer` the first time one draws). `MapPinsTests`, `MapLayoutTests`.
@@ -749,6 +750,19 @@ solid there, then climbs to the first free height and settles onto the floor. A 
 teleport) cancels it. `PlayerArrivalTests`.
 `WaystoneTeleportTests`, `WaystoneArrivalTests`, `WaystoneRealmsTests`, `WaystoneTravelTests`, `WaystoneViewTests`,
 `WaystoneLayoutTests`; `visual-examples/waystones-ui.json` (`VOXEL_TIME=147`).
+
+**Waystone scrolls.** `item/papyrus_paper` is an empty scroll: a right-click with it on a waystone the player has
+discovered (`bindsTo`, `Item.BindsToId`; `RightClickAction` asks `WaystoneScrolls.TryBind` before the screen opens) turns
+one sheet into an `item/waystone_scroll` bound to that waystone, in the hand when it is free, and the screen stays shut. On
+a waystone the player does not know the click discovers it as ever. A bound scroll (`WaystoneScrollComponent`: the cell
+and the name it had, "Scroll to {name}", saved as `ToolData.Scroll`, so it moves through chests, drops and the inventory
+snapshot like any instance) is read with a right-click anywhere (`use.action: "discover_waystone"`, `WaystoneScrollItem`,
+`WaystoneScrolls.TryRead`): the waystone joins the reader's list under its current name without its chunk being loaded, and
+the scroll leaves its `use.result`, the bare paper. One to a waystone the reader knows does nothing and is kept, and so is
+one whose waystone is lost, with a toast. A creative player spends neither. Each scroll is an instance, but it counts
+against the materials' room, not the eight tools (`Inventory.RoomOf`). A client predicts both; the server's replay of the
+`Use` decides, tells the reader by toast and resends the inventory (protocol 179). `WaystoneScrollItemTests`,
+`WaystoneServerTests`.
 
 **Waystones on a server (W-6, protocol 24).** The server is authoritative and the screens stay the client's. A connected
 client's right-click on a waystone only raises its usual `Use` intent (`WaystoneInput.OpenFromStation` does nothing then): the
