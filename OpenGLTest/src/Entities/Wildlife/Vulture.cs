@@ -73,6 +73,7 @@ public sealed class Vulture : FlyingAnimal
     private float _hopLeft = VultureConfig.HopGiveUpSeconds;
     private float _feedIn;
     private float _flapIn = Roll(VultureConfig.FlapMinSeconds, VultureConfig.FlapMaxSeconds);
+    private readonly float _seat = Roll(0f, MathF.Tau);
 
     public Vulture(EntityType type, Vector3 position, bool spawnIn = true) : base(type, position, Tuning, spawnIn)
     {
@@ -218,15 +219,12 @@ public sealed class Vulture : FlyingAnimal
         return Vector3.Normalize(to);
     }
 
-    // It comes down beside its meal, on the side it arrives from
+    // It comes down beside its meal, at its own place in the ring round it, so a wake does not land in one heap
     /// <inheritdoc />
-    protected override Vector3? ChoosePerchSpot(ChunkManager chunks)
-    {
-        if (_carrion is not { } meat) return null;
-        var from = new Vector3(Position.X - meat.X, 0f, Position.Z - meat.Z);
-        var beside = from.LengthSquared() > 1e-4f ? Vector3.Normalize(from) * VultureConfig.LandBesideBlocks : Vector3.Zero;
-        return meat + beside;
-    }
+    protected override Vector3? ChoosePerchSpot(ChunkManager chunks) =>
+        _carrion is { } meat
+            ? meat + new Vector3(MathF.Cos(_seat), 0f, MathF.Sin(_seat)) * VultureConfig.LandBesideBlocks
+            : null;
 
     /// <inheritdoc />
     protected override bool StaysPerchedNear(IMobTarget target) => InPeckReach(Position, target.Eye);

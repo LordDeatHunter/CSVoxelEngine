@@ -50,12 +50,12 @@ public static class VultureConfig
     // within FeedReach at HopSpeed and feeds, a bite at each tear of its feed clip, pausing FeedPauseMin..MaxSeconds
     // between two. One that cannot hop there within HopGiveUpSeconds, or landed farther than HopRangeBlocks, leaves it ---
     public const float CarrionSeconds = 150f;
-    public const int CarrionBites = 14;
+    public const int CarrionBites = 48;
     public const float CarrionMergeBlocks = 2.5f;
     public const float CarrionRangeBlocks = 48f;
     public const float CircleMinSeconds = 6f;
     public const float CircleMaxSeconds = 12f;
-    public const float LandBesideBlocks = 1.6f;
+    public const float LandBesideBlocks = 1.9f;
     public const float FeedReach = 1.5f;
     public const float HopSpeed = 2.4f;
     public const float HopRangeBlocks = 9f;
