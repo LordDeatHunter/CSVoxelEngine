@@ -1,0 +1,6 @@
+{
+  // Silver Plate: one silver ingot hammered flat on the anvil (recipes/forge/silver_plate.json), a member of the metal_plates
+  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Silver Plate",
+  "texture": "assets/textures/items/silver_plate.png"
+}

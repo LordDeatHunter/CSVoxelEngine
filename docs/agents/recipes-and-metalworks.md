@@ -95,8 +95,29 @@ Metal reaches an item by being cast (iron, never molten, by being forged on the 
 `bronze_saw_blade` (`mold_saw`, bronze only, 300 ml, its silhouette `mold_saw.png` from `tools/generate-handsaw-sprites.py`;
 the `bronze_handsaw` is that blade + branch + 2 vines, no durability: it is set on a workbench, see "Workbench upgrades"). The ring doubles as the
 generic metal part for everything else made of copper, tin or bronze: the bronze armor (cap 5, tunic 8, pants 7, boots 4,
-gloves 4 rings), `bronze_chest` (8 rings and 4 planks), `clock` (4 copper rings and a mud brick), `lantern`,
+gloves 4 rings), `clock` (4 copper rings and a mud brick), `lantern`,
 the `focus_ring` and `reserve_charm` (2 sterling rings and a vine; see "Lead, silver and gold").
+
+**Metal plates** are the sheet metal of machinery. Every metal has one (`<metal>_plate`, the `metal_plates` tag): one
+ingot hammered flat on the anvil in 8 hits (`recipes/forge/<metal>_plate.json`), so the ingot is still never crafted
+from; iron's from one bloom, leaving its slag; steel's from one steel bloom as a `hot_steel_plate` that is quenched;
+rimesteel's and magmasteel's from their ingots and vulcanite's from refined vulcanite. A work that takes one unit caps
+the anvil's stack at one, so plates in number are a trip hammer's job: copper, tin, gold, pewter, electrum and sterling
+ingots have no other work and need no pick, the others (chain, heads) are picked once and repeated
+(`TripHammerWorldTests`). Every machine is built from plates of its stage's metal: copper for the first power (hand
+crank 1, water wheel 2, clutch 1, gearbox 2, power hub 2) and the gas pipe; bronze for the windmill, ore washer and trip
+hammer (2 each), the alembic (6), the orb table (2) and the `bronze_chest` (8 and 4 planks); iron for the stamp mill
+frame and boiler plating (2 each), the item and fluid pipes (3 for eight), the fluid outlet (1) and the `iron_chest`
+(6 and 4 planks); steel for the steam engine (8), the assembler (4), the sawmill and the mechanical bellows (2 each).
+The plates replaced the raw crushed iron, the rings and the cobblestone those recipes took. Not machines, so without
+plates: the shaft, the anvil, quern, campfire, hand bellows, faucet, workbench, potter's and leather tables, tanning
+vat, the wrench and the bucket. `ProgressionReachabilityTests` holds the rules: every machine (told by its block data:
+a power block other than the shaft, a pipe or outlet, an arcana work, a boiler, or the block such a structure is
+stacked from) takes a plate, nothing on the way to a plate takes one, the first power's plates are of a metal open
+from the start, and the trip hammer stands by the iron stage. Sprites: `tools/generate-metal-plate-sprites.py` (one
+hand-drawn plate, seven swatches a metal); `visual-examples/metal-plates.json` (`VOXEL_TIME=147`) films them in the
+pack, the anvil's list for a bronze stack and a copper plate hammered out. Plates derive their aspects from their metal like every worked part
+(see "What carries which aspects" in `arcana.md`).
 
 **Tin** (`cassiterite_ore`, `TinGenerator`) is the second, weaker metal: commoner than malachite, in the
 `TinMinY..TinMaxY` band, mined with any pickaxe; it crushes in the quern into `crushed_tin`, melts as `tin`
@@ -223,7 +244,7 @@ crafting recipe takes (`IronChainTests.NoCraftingRecipeTakesABloomItIsForgedOnTh
 are stacked on the anvil and forged there (`recipes/forge/`, each recipe hammered out in its own `hits`, every bloom leaving
 one `slag`) into the heads (`iron_pickaxe_head` 3, `iron_axe_head` 3,
 `iron_sword_head` 4), `iron_chain` (three from two blooms), which with blooms beside it as plates hammers into the
-five-piece iron armor set (`sets/iron.json`, see "Chain armor"), `iron_ring` (2) and `iron_striker` (1, crafted
+five-piece iron armor set (`sets/iron.json`, see "Chain armor"), `iron_ring` (2), `iron_plate` (1, see "Metal plates") and `iron_striker` (1, crafted
 with a flint into the `flint_and_steel`, the firestarter's upgrade). The tools are still crafted
 from a forged head (`iron_pickaxe`, `iron_axe`, `iron_sword`, each head + branch + 2 vine). The `iron_pickaxe` (power 3, above bronze's 2.5; in the
 `pickaxe` tag) is the tool the hell barrier needs, so hell is now reachable in survival
@@ -598,15 +619,15 @@ block to the block in the next cell along its own axis, either way, when that on
 the turn end to end; two side by side or across never touch), and a machine to a block on any of its six sides that lies
 along the axis toward it, whatever the machine's own axis (`PowerNetworks.Joins`: a shaft's end drives a sawmill placed on a
 floor, and a machine between two shafts on different axes links them like a gearbox; two machines join only end to end), up
-to `MaxNetworkCells`; a network's key is its lowest cell. A **clutch** (`clutch`, two shafts and a wooden gear) is a shaft
+to `MaxNetworkCells`; a network's key is its lowest cell. A **clutch** (`clutch`, two shafts, a wooden gear and a copper plate) is a shaft
 a right-click disengages and engages again (`BlockInteractions.TryToggleClutch`, the state byte's
 `PowerProfile.ClutchOpenBit` written through the edit hooks, so a client's `Use` intent does it on the server and every
 client sees the cell change): disengaged it joins nothing. A **power hub** (`power_hub`, kind `hub`, three wooden gears,
-a shaft and four planks; drawn standing still by the chunk, its model a casing with an axle stub out of every face) takes
+a shaft, four planks and two copper plates; drawn standing still by the chunk, its model a casing with an axle stub out of every face) takes
 the turn on any side and gives it out of every side at the same speed: it joins like a machine on all six sides (any
 block lying along the axis toward it, whatever the hub's own axis) and also joins a machine or another hub on any side
-(`PowerTests.AHubGivesTheTurnOutOfEverySide...`). A **gearbox** (`gearbox`, two wooden gears, a shaft and four
-planks; drawn standing still by the chunk) joins like a shaft, but its fast end, its model's north face (the side it faces,
+(`PowerTests.AHubGivesTheTurnOutOfEverySide...`). A **gearbox** (`gearbox`, two wooden gears, a shaft, four
+planks and two copper plates; drawn standing still by the chunk) joins like a shaft, but its fast end, its model's north face (the side it faces,
 `PowerNetworks.FastSignOf`; the bottom when upright), turns `PowerProfile.GearboxRatio` times as fast as its slow end:
 `Build` gives every cell a shift, a power of that ratio of the key cell's speed (`PowerNetworks.ShiftAcross`,
 `PowerNetwork.RatioOf`/`SpeedOf`), and a loop whose gearboxes bring it back at another speed, or a shift past `MaxShift`,
@@ -623,13 +644,13 @@ draws 4, the sawmill 8, the mechanical bellows 2; the windmill carries 12, the s
 the networks, so no edit path needs a hook. On the authoritative side a right-click on a `hand_crank` (`BlockInteractions.
 TryTurnCrank`, so a client's `Use` intent turns it on the server) starts its spin over: its network turns at its output
 scaled by the spin left, running down to still over `CrankSpinSeconds`; a `water_wheel` turns at its output while water (a
-fluid that does not glow) touches it below or beside; a `windmill` (a bronze gear, a shaft and eight planks; its sails
+fluid that does not glow) touches it below or beside; a `windmill` (a bronze gear, a shaft, eight planks and two bronze plates; its sails
 reach two cells round the hub, so its model is far bigger than its cell and it collides as a plain cube) turns at its
 output scaled by the wind (`PowerManager.WindStrength`: 0 while anything solid stands in the disc of
 `PowerConfig.WindmillSweepRadius` round its hub across its axis, else from `WindmillCalmShare` at sea level up to all of
-it at `WindmillFullHeight` above); a `steam_engine` (two steel gears, two steel springs, a shaft and cobblestone; the
+it at `WindmillFullHeight` above); a `steam_engine` (two steel gears, two steel springs, a shaft and eight steel plates; the
 largest capacity) turns at its output while it touches a lit **boiler** with water at it (`SteamSupply.Steams`, handed to
-`PowerManager` by `World`): the boiler is a 2x2x2 kiln of `boiler_plating` (a forged iron ring and two fire bricks each)
+`PowerManager` by `World`): the boiler is a 2x2x2 kiln of `boiler_plating` (two iron plates and two fire bricks each)
 whose `kiln.boiler` flag marks it, so it is tracked, fuelled (by hand or its pipe Fuel port), lit, saved, swept and
 mirrored like any kiln, and it counts as watered while a water cell stands against any of its cells or a fluid pipe
 reaching into one (`PipeShape.IsPort` takes every boiler cell) belongs to a network with a pulling end in water, which is
@@ -639,8 +660,8 @@ mirrored cells and takes only each network's speed, capacity and stall, by key, 
 (`WriteNet`/`ReadNet`, a byte of `PowerProfile.MaxOutput`, a float and a bool, protocol 130); both sides turn each
 network's angle at `RevolutionsPerSecond` per unit of speed, within `PowerNetworks.AnglePeriod` so every ratio's angle runs
 on without a jump. The `shaft` (four from two oak planks), the
-`hand_crank` and the `water_wheel` (a shaft, planks and one or two `wooden_gear`, four planks sawn into a cog; the shaft and
-the gear at a workbench with a saw) are the first blocks, so power needs the bronze handsaw and is useless until a machine
+`hand_crank` and the `water_wheel` (a shaft, planks, one or two `wooden_gear`, four planks sawn into a cog, and one or two
+copper plates; the shaft and the gear at a workbench with a saw) are the first blocks, so power needs the bronze handsaw and is useless until a machine
 stands on it; machines come with P-21 (below). A **quern** with the end of a power block that spins (not a machine) against it, from above, below or any side
 (the block lies along the axis toward the quern), turns by itself while that block's network turns
 (`PowerManager.TurnsQuern`, `QuernManager.Update`): each rotation starts as the
@@ -667,25 +688,25 @@ right-click with an input its pick takes puts as much of the stack in as fits, a
 progress runs at its cell's speed, a stack too small for one unit (the recipe's input count) or that the pick does not
 take waits, and each finished unit spends the input count and throws the recipe's result and byproducts out on top of it;
 a machine whose block is gone drops what it held. An **ore washer** (`ore_washer`, kind `wash`, a bronze gear, a shaft,
-planks and cobblestone; `MachineKinds.HoldsInput` is the one rule for the machines that hold a stack) works
+planks and two bronze plates; `MachineKinds.HoldsInput` is the one rule for the machines that hold a stack) works
 `recipes/wash` only while water reaches it (`MachineManager.Watered`: a water cell against it, or a fluid pipe against it
 whose network pulls from a water source, `FluidPipeManager.SuppliesWater`; the water is never used up): each crushed ore
 becomes its `washed_<metal>` (melting into 150 ml against crushed ore's 100) and the trace its ore carries as
 `<metal>_flecks` (20 ml: copper gives tin, tin copper, lead silver, silver lead, gold silver); iron is not washed (the
 bloomery takes crushed iron). The **stamp mill** (`stamp_mill`, a 2x2x2 machine structure of `stamp_mill_frame`, two
-frames from a forged `iron_ring`, planks and cobblestone, so iron tier) is the powered crusher: a `crush` machine on
+frames from two forged iron plates, planks and cobblestone, so iron tier) is the powered crusher: a `crush` machine on
 the multiblock anchor, a unit a second for a draw of 8. A shaft's end against any of its cells drives it, a
 right-click, a pipe or the wrench on any cell works its anchor (`MachineManager.AnchorOf`; `KindAt` answers a part with
 its anchor's machine), and its results come out over the whole structure (`StampMillWorldTests`;
 `visual-examples/machines.json`'s `stamp_mill`). A **trip hammer** (`trip_hammer`, kind `hammer`, two bronze gears, a bronze
-hammer head, a shaft and planks, so bronze tier, its draw within a water wheel's give) set on a work station lands one hit
+hammer head, a shaft, planks and two bronze plates, so bronze tier, its draw within a water wheel's give) set on a work station lands one hit
 there every `seconds` at speed 1 (0.8 s, three times a bronze hammer's pace) while its network turns, through the hand's
 own `BlockInteractions.WorkStationHit` (handed to `MachineManager` as its strike, `machine: true`), so it works the recipe
 picked on the station, the only one its stack offers, or with nothing picked the one the station last finished
 (`WorkStationManager.State.MachineWorkable`, `RepeatResultId`), and the last hit drops the result; pipes feed the
 station's Stack port and the second input's Extra port, so a chain line runs unattended without picking again
 (`TripHammerWorldTests`; `MachineTierTests` holds it to an early source's give and to at least twice a hand hammer's pace). An **assembler** (`assembler`, kind
-`assemble`, a workbench, two steel gears, two steel springs and a shaft) holds nothing of its own: its recipes are every
+`assemble`, a workbench, two steel gears, two steel springs, a shaft and four steel plates) holds nothing of its own: its recipes are every
 workbench recipe a plain workbench crafts, none that needs an upgrade, so it is no way round one (`MachineRecipes.For`, `MachineRecipe.Whole` with its `Ingredients`), its
 wrench picks one (`MachineKinds.HasRecipes`: it has side roles and a RECIPE grid, but takes no stack), and once a stroke
 (`seconds` at speed 1) it crafts that recipe out of the chests on its pulling sides when they hold every ingredient
@@ -702,8 +723,8 @@ a bellows its speed (`StationBars.Machine`/`MachineDetail`); a quern
 likewise names the crushable waiting on it after its icon (`StationBars.QuernDetail`). All three are made at the workbench
 with a shaft, at their tier on the metal ladder (`MachineTierTests`): the ore washer and the trip hammer from a
 `bronze_gear` (bronze cast in the fired `mold_gear`, which melts back), post-bronze like the power; the sawmill from a `steel_saw_blade` (forged
-hot from a steel bloom and quenched), a steel spring and a bronze gear, steel tier; the mechanical bellows from a hand
-bellows and a steel spring. `MachineTests`, the sawmill case in
+hot from a steel bloom and quenched), a steel spring, a bronze gear and two steel plates, steel tier; the mechanical bellows from a hand
+bellows, a steel spring and two steel plates. `MachineTests`, the sawmill case in
 `GameServerTests`; `visual-examples/machines.json` (`VOXEL_TIME=147`).
 
 **Machine side roles** (`Simulation/Logistics/`, plans/TODO.md P-20): each of a machine's six sides (`SideRoles.Faces`, the
@@ -774,7 +795,7 @@ Apply` (the role in the pipe's or machine's `SideRoles`, a pipe's connection as 
 singleplayer here, a connected client predicting it and sending a `NetIntentKind.SideConfig` intent (cell, side in `Slot`,
 role and an off bit in `Material`; the server judges the wrench in hand and the reach). The cut reaches every client as a
 cell change and both role stores ride the end of the station snapshot (`SideRoles.WriteNet`/`ReadNet`, protocol 115); the
-pipes' roles save as `StationSaveData.PipeRoles`. `item_pipe` (eight from three crushed iron and a glass) and the wrench
+pipes' roles save as `StationSaveData.PipeRoles`. `item_pipe` (eight from three iron plates and a glass) and the wrench
 (two crushed iron and a steel gear) are made at the workbench. `PipeTests`, the wrench case in `GameServerTests`;
 `visual-examples/pipes.json` (`VOXEL_TIME=147`, with the `sideconfig` scenario op).
 
@@ -789,8 +810,8 @@ Every `PipeConfig.FluidTransferSeconds` a network moves one source: a pulling en
 it: an outlet pours it into the cell under it, a vat fills with it as its water (`TanningVatManager.TryUse` with its water
 item, so the vat rides the station snapshot as before). The scoop and the pour are the bucket's own edit paths
 (`IItemUseWorld.ScoopFluidCell`/`PourFluidCell`, which run the fluid, leaf-decay and edit hooks), so every client sees the
-cells change. `fluid_pipe` (eight from three crushed iron and a fireclay ball) and `fluid_outlet` (a fluid pipe and two
-crushed iron) are made at the workbench. `FluidPipeTests`, the fluid wrench case in `GameServerTests`;
+cells change. `fluid_pipe` (eight from three iron plates and a fireclay ball) and `fluid_outlet` (a fluid pipe and an
+iron plate) are made at the workbench. `FluidPipeTests`, the fluid wrench case in `GameServerTests`;
 `visual-examples/fluid-pipes.json` (`VOXEL_TIME=147`). **Molten metal** rides the same (metal) pipes, though it never
 becomes a cell: a fluid pipe also reaches into a smeltery (a kiln that is its own vessel, any of its cells) and a cast
 mold or basin (`PipeShape.IsPort`), and each transfer a pulling end in a smeltery holding molten metal starts a pour of

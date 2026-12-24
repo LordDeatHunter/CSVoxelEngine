@@ -143,8 +143,9 @@ public sealed class IronChainTests
             var parts = ForgeRecipes.Where(r => refining.Any(f => f.ResultId == r.InputId)).ToList();
             Assert.NotEmpty(parts);
 
-            // Every part is hafted into a tool, and no crafting recipe takes the shard or the refined metal
-            Assert.All(parts, p => Assert.Contains(ContentRegistry.CraftingRecipes,
+            // Every part is hafted into a tool (the plate aside: every metal's sheet stock, whether or not a machine of
+            // its stage exists yet), and no crafting recipe takes the shard or the refined metal
+            Assert.All(parts.Where(p => !ContentRegistry.IsInTag("metal_plates", p.ResultId)), p => Assert.Contains(ContentRegistry.CraftingRecipes,
                 c => c.Ingredients.Any(i => i.Accepts(p.ResultId))));
             Assert.DoesNotContain(ExceptCinderSword, c => c.Ingredients.Any(
                 i => i.Accepts(shard) || refining.Any(f => i.Accepts(f.ResultId))));

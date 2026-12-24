@@ -1,0 +1,6 @@
+{
+  // Steel Plate: a hot plate forged from one steel bloom and quenched (recipes/forge/hot_steel_plate.json), a member of
+  // the metal_plates tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Steel Plate",
+  "texture": "assets/textures/items/steel_plate.png"
+}

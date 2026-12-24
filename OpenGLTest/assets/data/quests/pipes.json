@@ -1,6 +1,6 @@
 {
   "title": "Plumbing",
-  "description": "Item pipes carry stacks between chests, machines and stations. The wrench sets each side to pull, push or both, and picks a machine's recipe.",
+  "description": "Item pipes, rolled from iron plates around glass, carry stacks between chests, machines and stations. The wrench sets each side to pull, push or both, and picks a machine's recipe.",
   "icon": "item_pipe",
   "pos": [8, 7],
   "parents": ["steel_parts"],

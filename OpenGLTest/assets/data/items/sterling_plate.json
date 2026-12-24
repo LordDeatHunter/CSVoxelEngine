@@ -1,0 +1,6 @@
+{
+  // Sterling Plate: one sterling ingot hammered flat on the anvil (recipes/forge/sterling_plate.json), a member of the metal_plates
+  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Sterling Plate",
+  "texture": "assets/textures/items/sterling_plate.png"
+}

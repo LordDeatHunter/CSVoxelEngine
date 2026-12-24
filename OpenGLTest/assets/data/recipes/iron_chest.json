@@ -4,8 +4,8 @@
   "count": 1,
   "ingredients": [
     {
-      "item": "item/crushed_iron",
-      "count": 8
+      "item": "item/iron_plate",
+      "count": 6
     },
     {
       "item": "block/oak_planks",

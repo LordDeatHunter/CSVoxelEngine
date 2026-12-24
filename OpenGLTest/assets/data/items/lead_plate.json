@@ -1,0 +1,6 @@
+{
+  // Lead Plate: one lead ingot hammered flat on the anvil (recipes/forge/lead_plate.json), a member of the metal_plates
+  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Lead Plate",
+  "texture": "assets/textures/items/lead_plate.png"
+}

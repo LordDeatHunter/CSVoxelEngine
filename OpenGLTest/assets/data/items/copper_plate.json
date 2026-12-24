@@ -1,0 +1,6 @@
+{
+  // Copper Plate: one copper ingot hammered flat on the anvil (recipes/forge/copper_plate.json), a member of the metal_plates
+  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Copper Plate",
+  "texture": "assets/textures/items/copper_plate.png"
+}

@@ -1,0 +1,8 @@
+{
+  // One tin ingot hammered flat into one plate, the sheet metal of machines and pipes.
+  "input": "item/tin_ingot",
+  "inputCount": 1,
+  "result": "item/tin_plate",
+  "count": 1,
+  "hits": 8
+}

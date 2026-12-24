@@ -1,0 +1,6 @@
+{
+  // Magmasteel Plate: one magmasteel ingot hammered flat on the anvil (recipes/forge/magmasteel_plate.json), a member of the metal_plates
+  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Magmasteel Plate",
+  "texture": "assets/textures/items/magmasteel_plate.png"
+}

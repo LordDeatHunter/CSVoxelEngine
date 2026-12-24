@@ -1,0 +1,6 @@
+{
+  // Electrum Plate: one electrum ingot hammered flat on the anvil (recipes/forge/electrum_plate.json), a member of the metal_plates
+  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Electrum Plate",
+  "texture": "assets/textures/items/electrum_plate.png"
+}

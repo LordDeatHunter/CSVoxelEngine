@@ -9,7 +9,8 @@ namespace VoxelEngine.Tests.Simulation.Power;
 
 /// <summary>
 /// Where the machines sit on the metal ladder, as relations over the shipped recipes: the power sources and the first
-/// machines are post-bronze (nothing in their crafting tree comes off the anvil), the trip hammer among them so it pays
+/// machines are post-bronze (nothing in their crafting tree is forged from a bloom: their plates are copper and bronze), the
+/// trip hammer among them so it pays
 /// off for the chain armor of the bronze and iron stages, and the sawmill and assembler are steel tier (a part forged
 /// from the steel bloom).
 /// </summary>
@@ -53,7 +54,7 @@ public sealed class MachineTierTests
         tree.SelectMany(r => r.Ingredients).SelectMany(i => i.AcceptedIds);
 
     [Fact]
-    public void ThePowerSourcesNeedNothingForgedOnTheAnvil()
+    public void ThePowerSourcesNeedNothingForgedFromABloom()
     {
         var forged = Forged(IronBloom);
         forged.UnionWith(Forged(SteelBloom));

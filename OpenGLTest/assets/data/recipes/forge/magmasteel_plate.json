@@ -1,0 +1,8 @@
+{
+  // One magmasteel ingot hammered flat into one plate, the sheet metal of machines and pipes.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 1,
+  "result": "item/magmasteel_plate",
+  "count": 1,
+  "hits": 8
+}

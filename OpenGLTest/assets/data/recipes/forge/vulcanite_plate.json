@@ -1,0 +1,8 @@
+{
+  // One refined vulcanite hammered flat into one plate.
+  "input": "item/refined_vulcanite",
+  "inputCount": 1,
+  "result": "item/vulcanite_plate",
+  "count": 1,
+  "hits": 8
+}

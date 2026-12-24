@@ -1,0 +1,10 @@
+{
+  "title": "Flat Out",
+  "description": "Stack an ingot on the anvil and hammer it flat: eight blows make a plate. Every metal has one, and every machine, pipe and boiler is built from them. A copper plate starts the first: the hand crank.",
+  "icon": "item/copper_plate",
+  "pos": [2, 5.5],
+  "parents": ["anvil"],
+  "requirements": [
+    { "type": "craft", "item": "item/copper_plate" }
+  ]
+}

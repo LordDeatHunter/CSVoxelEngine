@@ -285,6 +285,12 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Metal chains** — `items/lead_chain.png`, `bronze_chain.png`, `silver_chain.png`, `iron_chain.png`,
   `steel_chain.png`, `rimesteel_chain.png`, `magmasteel_chain.png` (`tools/generate-metal-chain-sprites.py`: one shape,
   five shades from each metal's ingot, steel's and rimesteel's from their armor).
+- [ ] **Metal plate colors** — `items/<metal>_plate.png` for copper, tin, lead, silver, gold, bronze, pewter, electrum,
+  sterling, iron, steel, rimesteel, magmasteel and vulcanite, and `hot_steel_plate.png`
+  (`tools/generate-metal-plate-sprites.py`). The shape and shading are your hand-drawn plate, texel for texel; only the
+  seven swatches a metal are picked here (from its ingot, ring, chain or armor, with two steps set between the five of
+  lead, silver, gold, pewter, electrum, sterling, hot steel and magmasteel). Review the ramps, mainly the pale metals
+  side by side (tin, silver, sterling, pewter, rimesteel); change one by editing its line in the script's `METALS`.
 - [ ] **Station parts** — `items/masters_tuyere.png`,
   `sealed_retort.png` (`tools/generate-progression-loot-sprites.py`). Keep the one look: aged bronze, verdigris in the
   low places and the same maker's mark (a spoked wheel) on both.

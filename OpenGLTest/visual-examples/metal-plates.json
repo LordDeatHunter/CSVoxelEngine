@@ -1,0 +1,64 @@
+{
+  // Metal plates: run with VOXEL_SCRIPT=visual-examples/metal-plates.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/metal-plates/. In bloomery.json's forest clearing (ground y 9..10):
+  //   plates-inventory   every metal's plate in the [E] panel, found by searching "plate"
+  //   copper-recipes     a copper ingot on the anvil: the plate is its only work, so the hammer opens no list
+  //   bronze-recipes     two bronze ingots: the hammer's list offers the chain and the plate
+  //   plate-forged       the copper ingot hammered flat in eight blows, the plate picked up off the anvil
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "give", "block": "item/copper_plate", "count": 4 },
+    { "op": "give", "block": "item/tin_plate", "count": 5 },
+    { "op": "give", "block": "item/lead_plate", "count": 6 },
+    { "op": "give", "block": "item/silver_plate", "count": 7 },
+    { "op": "give", "block": "item/gold_plate", "count": 8 },
+    { "op": "give", "block": "item/bronze_plate", "count": 9 },
+    { "op": "give", "block": "item/pewter_plate", "count": 10 },
+    { "op": "give", "block": "item/electrum_plate", "count": 11 },
+    { "op": "give", "block": "item/sterling_plate", "count": 12 },
+    { "op": "give", "block": "item/iron_plate", "count": 13 },
+    { "op": "give", "block": "item/steel_plate", "count": 14 },
+    { "op": "give", "block": "item/rimesteel_plate", "count": 15 },
+    { "op": "give", "block": "item/magmasteel_plate", "count": 16 },
+    { "op": "give", "block": "item/vulcanite_plate", "count": 17 },
+    { "op": "give", "block": "item/hot_steel_plate", "count": 2 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "panel", "open": true },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "search", "text": "plate" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plates-inventory" },
+    { "op": "search", "text": "" },
+    { "op": "panel", "open": false },
+
+    { "op": "fly", "on": true },
+    { "op": "anvil", "pos": [-42, 10, 58], "metal": "copper_ingot", "count": 1 },
+    { "op": "anvil", "pos": [-40, 10, 58], "metal": "bronze_ingot", "count": 2 },
+    { "op": "teleport", "pos": [-40.5, 12, 61], "yaw": -90, "pitch": -35 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "give", "block": "item/bronze_hammer", "count": 1 },
+    { "op": "forge", "action": "open", "pos": [-42, 10, 58] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "copper-recipes" },
+    { "op": "forge", "action": "close" },
+    { "op": "forge", "action": "open", "pos": [-40, 10, 58] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "bronze-recipes" },
+    { "op": "forge", "action": "close" },
+
+    { "op": "teleport", "pos": [-41.5, 11.6, 59.8], "yaw": -90, "pitch": -45 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "hammer", "pos": [-42, 10, 58] },
+    { "op": "hammer", "pos": [-42, 10, 58] },
+    { "op": "hammer", "pos": [-42, 10, 58] },
+    { "op": "hammer", "pos": [-42, 10, 58] },
+    { "op": "hammer", "pos": [-42, 10, 58] },
+    { "op": "hammer", "pos": [-42, 10, 58] },
+    { "op": "hammer", "pos": [-42, 10, 58] },
+    { "op": "hammer", "pos": [-42, 10, 58] },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "plate-forged" }
+  ]
+}

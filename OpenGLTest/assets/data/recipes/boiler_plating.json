@@ -3,7 +3,7 @@
   "station": "block/workbench",
   "count": 1,
   "ingredients": [
-    { "item": "item/iron_ring", "count": 1 },
+    { "item": "item/iron_plate", "count": 2 },
     { "item": "item/fire_brick", "count": 2 }
   ]
 }

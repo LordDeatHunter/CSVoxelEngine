@@ -1,0 +1,6 @@
+{
+  // Gold Plate: one gold ingot hammered flat on the anvil (recipes/forge/gold_plate.json), a member of the metal_plates
+  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Gold Plate",
+  "texture": "assets/textures/items/gold_plate.png"
+}

@@ -1,0 +1,9 @@
+{
+  // One steel bloom hammered flat into one plate that comes off the anvil hot (recipes/quench), leaving its slag.
+  "input": "item/steel_bloom",
+  "inputCount": 1,
+  "result": "item/hot_steel_plate",
+  "count": 1,
+  "hits": 8,
+  "byproduct": { "item": "item/slag", "count": 1 }
+}

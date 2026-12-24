@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Recipes;
+using VoxelEngine.Content.Stations;
 using VoxelEngine.Items;
 using Xunit;
 
@@ -17,7 +19,9 @@ namespace VoxelEngine.Tests.Content;
 /// fittings) opens only once that part is reached. Every item a recipe makes is reachable; copper, tin and lead are
 /// open from the start; the furnace that alloys bronze waits for the tower along the intended road (bronze found
 /// ready-made in a ruin is loot, and melting it down is fair); and each gated metal is reachable by the zone its kit is
-/// made for.
+/// made for. Plates (the <c>metal_plates</c> tag) are the sheet metal of machinery: every machine, told by its own block
+/// data, is built from one, nothing on the way to a plate takes a plate, the first power's plates are of a metal open
+/// from the start, and the trip hammer stands by the iron stage.
 /// </summary>
 public sealed class ProgressionReachabilityTests
 {
@@ -106,6 +110,71 @@ public sealed class ProgressionReachabilityTests
                 $"{ItemRegistry.TryGet(part)?.Name} is found past every gated metal's zone");
     }
 
+    [Fact]
+    public void EveryMachineIsBuiltFromAMetalPlate()
+    {
+        var recipes = Machinery().Select(ContentRegistry.RecipeForResult).OfType<CraftingRecipe>().ToList();
+        Assert.NotEmpty(recipes);
+        Assert.All(recipes, r => Assert.True(r.Ingredients.Any(TakesAPlate), $"{r.Name} is built without a metal plate"));
+    }
+
+    [Fact]
+    public void NothingOnTheWayToAPlateTakesAPlate()
+    {
+        // Every plate is reached exactly as early with every plate-built recipe struck out: the anvil, the hammers, the
+        // furnaces and the molds stand without one
+        var (full, _) = Walk(skip: []);
+        var (bare, _) = Walk(skip: [], without: r => r.Ingredients.Any(TakesAPlate));
+        var plates = ContentRegistry.Tags[Plates];
+        Assert.NotEmpty(plates);
+        foreach (var plate in plates)
+        {
+            Assert.True(full.ContainsKey(plate), $"{ItemRegistry.TryGet(plate)?.Name} is never reached");
+            Assert.Equal(full[plate], bare.GetValueOrDefault(plate, Unreached));
+        }
+    }
+
+    [Fact]
+    public void TheFirstPowersPlatesAreOfAMetalOpenFromTheStartAndTheTripHammerStandsByTheIronStage()
+    {
+        var (road, molten) = Walk(skip: Luck);
+        var alloys = ContentRegistry.AlloyRecipes.Select(a => a.ResultId).ToHashSet();
+        var first = BlockType.Types.Values.Where(t => t.Power is { Kind: PowerKind.Crank or PowerKind.WaterWheel }).ToList();
+        Assert.NotEmpty(first);
+        foreach (var source in first)
+        {
+            var plates = ContentRegistry.RecipeForResult(source.Id)!.Ingredients.Where(TakesAPlate)
+                .SelectMany(i => i.AcceptedIds).ToList();
+            Assert.NotEmpty(plates);
+            foreach (var plate in plates)
+            {
+                // The plate's metal: what its ingot is cast from
+                var ingot = ContentRegistry.WorkRecipeForResult(plate)!.InputId;
+                var cast = ContentRegistry.CastRecipesList.Single(c => c.ResultId == ingot);
+                Assert.DoesNotContain(cast.MaterialId, alloys);
+                Assert.Equal(0, molten[cast.MaterialId]);
+            }
+        }
+
+        var iron = KitZones.Single(k => k.Metal == "bloom").Zone;
+        var hammers = BlockType.Types.Values.Where(t => t.Power?.Machine == MachineKind.Hammer).ToList();
+        Assert.NotEmpty(hammers);
+        Assert.All(hammers, t => Assert.True(road.GetValueOrDefault(t.Id, Unreached) <= iron, $"{t.Name} waits past the iron stage"));
+    }
+
+    private const string Plates = "metal_plates";
+
+    private static bool TakesAPlate(CraftingRecipe.Ingredient ingredient) =>
+        ingredient.AcceptedIds.Any(id => ContentRegistry.IsInTag(Plates, id));
+
+    // Machinery by its own block data, as the item it is built as: whatever turns or is turned (every power block but
+    // the plain shaft), a pipe or a pipe's outlet, an arcana work and a boiler; a structure counts as the block it is
+    // stacked from
+    private static IEnumerable<ushort> Machinery() => BlockType.Types.Values
+        .Where(t => t.Power is { Kind: not PowerKind.Shaft } || t.Pipe != PipeKind.None || t.FluidOutlet
+            || t.ArcanaWork != null || t.Kiln is { Boiler: true })
+        .Select(t => t.MultiblockSourceId != 0 ? t.MultiblockSourceId : t.Id).Distinct();
+
     private static IEnumerable<ushort> Fittings() => BlockType.Types.Values
         .SelectMany(t => new[] { t.MultiblockFitting?.ItemId ?? 0, t.Kiln?.Carburize?.Fitting?.ItemId ?? 0 })
         .Where(id => id != 0).Distinct();
@@ -138,8 +207,9 @@ public sealed class ProgressionReachabilityTests
     }
 
     /// <summary>The first zone each item and each molten metal is reached at (absent: never), skipping the named
-    /// tables.</summary>
-    private static (Dictionary<ushort, int> Items, Dictionary<byte, int> Molten) Walk(string[] skip)
+    /// tables and the crafting recipes <paramref name="without"/> strikes out.</summary>
+    private static (Dictionary<ushort, int> Items, Dictionary<byte, int> Molten) Walk(string[] skip,
+        Func<CraftingRecipe, bool>? without = null)
     {
         var zone = new Dictionary<ushort, int>();
         var molten = new Dictionary<byte, int>();
@@ -186,6 +256,7 @@ public sealed class ProgressionReachabilityTests
 
             foreach (var recipe in ContentRegistry.CraftingRecipes)
             {
+                if (without?.Invoke(recipe) == true) continue;
                 var at = recipe.Ingredients.Select(i => AnyOf(i.AcceptedIds)).DefaultIfEmpty(0).Max();
                 if (recipe.NeedsStation) at = Max(at, Z(recipe.StationId));
                 if (recipe.Upgrade is { } upgrade)

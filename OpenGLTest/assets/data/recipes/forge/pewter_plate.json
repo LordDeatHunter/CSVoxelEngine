@@ -1,0 +1,8 @@
+{
+  // One pewter ingot hammered flat into one plate, the sheet metal of machines and pipes.
+  "input": "item/pewter_ingot",
+  "inputCount": 1,
+  "result": "item/pewter_plate",
+  "count": 1,
+  "hits": 8
+}

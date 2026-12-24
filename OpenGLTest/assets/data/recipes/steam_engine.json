@@ -6,6 +6,6 @@
     { "item": "item/steel_gear", "count": 2 },
     { "item": "item/steel_spring", "count": 2 },
     { "item": "block/shaft", "count": 1 },
-    { "item": "block/cobblestone", "count": 4 }
+    { "item": "item/steel_plate", "count": 8 }
   ]
 }

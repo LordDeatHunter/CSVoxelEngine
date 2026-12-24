@@ -4,6 +4,6 @@
   "count": 1,
   "ingredients": [
     { "item": "block/fluid_pipe", "count": 1 },
-    { "item": "item/crushed_iron", "count": 2 }
+    { "item": "item/iron_plate", "count": 1 }
   ]
 }

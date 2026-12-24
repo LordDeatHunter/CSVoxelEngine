@@ -3,7 +3,7 @@
   "station": "block/workbench",
   "count": 8,
   "ingredients": [
-    { "item": "item/copper_ring", "count": 3 },
+    { "item": "item/copper_plate", "count": 3 },
     { "item": "block/glass", "count": 1 }
   ]
 }
