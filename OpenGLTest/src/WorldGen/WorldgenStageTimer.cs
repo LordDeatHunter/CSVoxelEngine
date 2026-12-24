@@ -31,6 +31,8 @@ internal sealed class WorldgenStageTimer
         Fill,
         /// <summary>CaveBiomes.Fill, the per-cell cave biome map every cave consumer reads.</summary>
         CaveBiomeMap,
+        /// <summary>ChamberCaves.Carve (Dynamic only).</summary>
+        Chambers,
         /// <summary>NoiseCaves.Carve.</summary>
         NoiseCaves,
         /// <summary>WormCarver.Carve.</summary>

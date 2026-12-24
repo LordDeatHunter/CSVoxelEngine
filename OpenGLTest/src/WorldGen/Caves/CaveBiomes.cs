@@ -142,6 +142,25 @@ public static class CaveBiomes
     }
 
     /// <summary>
+    /// The sub-band biome at world cell (x, y, z) read without its column: the magma-touched deep under the deep line,
+    /// else the selector's pick, and plain in the echo band and at or below the barrier (echo volumes and the jungle
+    /// groves are not asked). What a chamber's themes lean on (<c>ChamberLayout</c>); never what the palette writes.
+    /// </summary>
+    internal static CaveBiome SubBandAt(int x, int y, int z)
+    {
+        if (y <= WorldGenerationConfig.BarrierTopY) return CaveBiome.Plain;
+        var bx = x & ~Mask;
+        var by = y & ~Mask;
+        var bz = z & ~Mask;
+        var fx = ((x & Mask) + 0.5f) * InvStride;
+        var fy = ((y & Mask) + 0.5f) * InvStride;
+        var fz = ((z & Mask) + 0.5f) * InvStride;
+        if (y > EchoLine(Math.Clamp(Blend(EchoDriftNoise, bx, by, bz, fx, fy, fz), -1f, 1f))) return CaveBiome.Plain;
+        if (y <= DeepLine(Math.Clamp(Blend(DeepDriftNoise, bx, by, bz, fx, fy, fz), -1f, 1f))) return CaveBiome.MagmaDeep;
+        return SelectorBiome(Math.Clamp(Blend(SelectorNoise, bx, by, bz, fx, fy, fz), -1f, 1f));
+    }
+
+    /// <summary>
     /// The one cave-biome rule: the biome of a cell at world y <paramref name="y"/>,
     /// <paramref name="depth"/> blocks under its column's top, whose column's surface biome is
     /// <paramref name="surface"/>, given the three blended noise values (each clamped to -1..1 here, so

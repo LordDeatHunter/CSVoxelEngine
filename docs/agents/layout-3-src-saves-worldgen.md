@@ -836,6 +836,27 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         CaveRichness.cs        # a Y-band ore's threshold shift per cave biome (negative richer)
         CaveOres.cs            # the exclusive ores (amethyst, jade, cinnabar; seeds 183-185): HasOre, the stamp (plain
                                #   stone of its own biome, one merged host scan) and its band
+      Chambers/                # the domed cave chambers (Dynamic only), namespace VoxelEngine.WorldGen.Chambers (see
+                               #   "Cave chambers" in biomes.md)
+        ChamberSites.cs        # the jittered site grid: candidates (cover, barrier, owned boxes), links to near
+                               #   neighbors, the built site per cell (GenerationalCache), Gather by box
+        ChamberSite.cs         # one built chamber: cell, main dome, domes, shafts, owned passages, forms, themes, links, box
+        ChamberCandidate.cs    # a cell's candidate room before linking: fits, center, floor, radius, height, hash
+        ChamberDome.cs         # a dome over a gently tilted, rolling floor with scree at the foot: its signed distance
+        ChamberPassage.cs      # a passage between two rooms (arch, slope, squeeze, drop with a lip): its signed distance
+        ChamberPassages.cs     # picks the kinds and sizes of the passages between two linked rooms
+        PassageKind.cs         # the passage kinds
+        ChamberShaft.cs        # a drifting vertical shaft (the sinkhole's drop into a lower room): its signed distance
+        ChamberBox.cs          # an inclusive integer box: around, union, grow, intersects, contains
+        ChamberLayout.cs       # builds a site's domes, satellites, themes and forms, and its boxes
+        ChamberTheme.cs        # the landform themes a chamber can take
+        ChamberFurnisher.cs    # places one theme's forms in a chamber
+        ChamberField.cs        # the field: low-frequency warp, wall detail and floor roll, smooth union of the domes,
+                               #   shafts and passages near a lattice point
+        ChamberCell.cs         # one cell's verdict: rock, open, or kept (landform rock other carvers leave alone)
+        ChamberCaves.cs        # the chunk stamp on a stride-4 lattice with the keep mask, and its point twin CellAt
+        Forms/                 # the landforms: ChamberForm (the base), PillarForm, BridgeForm, TableRockForm, HillForm,
+                               #   SpireForm, TerraceForm, CurtainForm, HeldSlabForm, LedgeForm, ShapeForm (over an ISolidShape)
       Desert/                  # the Dynamic desert's life zones, namespace VoxelEngine.WorldGen.Desert
         DesertZones.cs         # the life field (dead, plain, lively shares), red ground, the dune profile and the dead-sand ridges
         DesertSkeletons.cs     # hashed large skeletons on dead sand: spine, rib arcs, skull, stamped into air

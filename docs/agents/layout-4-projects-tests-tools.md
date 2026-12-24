@@ -392,6 +392,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   cave floor crates' rules (CaveCratesTests) and their counts and spots over three seeds
                                #   with the outposts' ore crates (CrateSpotTests, a process of its own), the
                                #   jungle groves (JungleGroveTests) (mirrors
+                               #   the cave chambers' spot finder (ChamberSpotTests) and two probes: CaveOpennessProbe
+                               #   (open share, floor cells and fill cost per depth band) and ChamberSliceProbe (plan and
+                               #   cross-section PNGs of the largest chambers)
                                #   src/WorldGen/Caves)
     Coast/                     # shore kinds per climate, low cliffs, offshore feature sites, shapes and stamp
                                #   (mirrors src/WorldGen/Coast)
