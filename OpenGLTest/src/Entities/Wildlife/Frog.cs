@@ -33,7 +33,7 @@ public sealed class Frog(EntityType type, Vector3 position, WildlifeKind kind, b
     protected override float WalkSpeed => WildlifeConfig.FrogWalkSpeed;
 
     /// <inheritdoc />
-    protected override float JumpSpeed => WildlifeConfig.FrogJumpSpeed;
+    protected override float JumpSpeed => MobConfig.StepJumpSpeed;
 
     /// <summary>Throws, naming the model file, unless the model has the humanoid groups and idle and walk clips.</summary>
     public static void ValidateContent(EntityType type) => ValidateWalker(type, "Frog");

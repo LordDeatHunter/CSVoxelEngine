@@ -300,7 +300,7 @@ public class TntManager(Random? random = null)
         for (var z = (int)min.Z; z <= (int)max.Z; z++)
             falling.CheckColumn(chunks, fluids, x, z, (int)min.Y, (int)max.Y + 1);
         foreach (var partner in clearedPartners ?? [])
-            falling.TryTopple(chunks, fluids, (int)partner.X, (int)partner.Y + 1, (int)partner.Z);
+            falling.Disturb(chunks, fluids, (int)partner.X, (int)partner.Y, (int)partner.Z);
 
         // One box for the whole blast, grown by a block so the water just outside it notices
         fluids.ScheduleBox(min - Vector3.One, max + Vector3.One);

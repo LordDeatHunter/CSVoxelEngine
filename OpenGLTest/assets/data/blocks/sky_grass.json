@@ -1,6 +1,7 @@
 {
   "sfx": "hit_grass",
   "stepSfx": "step_grass",
+  "tools": { "pickaxe": 0 },
   "footprintVisibility": 0.3,
   "footprintPersistence": 15,
   // The one turf of the sky islands (SkyBiomes, Dynamic worlds), over skysoil. Its color is the sky palette

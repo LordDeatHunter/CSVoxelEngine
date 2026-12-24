@@ -437,9 +437,7 @@ public class World
         if (!Inventory.Add(id, count)) return 0;
         var total = Inventory.CountFor(id);
         var credited = total - before;
-        PickupFeed.Record(id, credited, total);
-        if (!known)
-            Toast.Show($"New: {Inventory.DisplayName(id)}");
+        Pickup.ShowOwn(new PickupNote(id, credited, total, !known, null));
         return credited;
     }
 
@@ -1533,13 +1531,10 @@ public class World
                 calls.Tick((float)deltaTime, Wildlife, Camera.Position);
         FrameProfiler.End(ProfileSection.Entities);
 
-        _hotbarPops.Update(Inventory, (float)deltaTime);
-        _hotbarName.Update(Inventory, (float)deltaTime);
-        DamageNumbers.Update((float)deltaTime);
+        UpdateHud((float)deltaTime);
         // The pool itself is the server's (ClientMirror.ApplyNetworkHealth mirrors it); only the
         // damage flash fades here
         _health.Update((float)deltaTime);
-        LocalPlayer.UpdateQuestToasts((float)deltaTime);
 
         FrameProfiler.Begin(ProfileSection.Raycast);
         LeftClick.UpdateSelection();
@@ -1811,19 +1806,26 @@ public class World
         Persistence.UpdateAutosave(deltaTime);
         FrameProfiler.End(ProfileSection.Save);
 
-        _hotbarPops.Update(Inventory, (float)deltaTime);
-        _hotbarName.Update(Inventory, (float)deltaTime);
-        DamageNumbers.Update((float)deltaTime);
-        Toast.Update((float)deltaTime);
-        PickupFeed.Update((float)deltaTime);
-        LocalPlayer.UpdateQuestToasts((float)deltaTime);
-        _hitMarker.Update((float)deltaTime);
+        UpdateHud((float)deltaTime);
 
         // Water is aimed through unless the held item is out to scoop it, so a pond never
         // stops the player targeting the block under it
         FrameProfiler.Begin(ProfileSection.Raycast);
         LeftClick.UpdateSelection();
         FrameProfiler.End(ProfileSection.Raycast);
+    }
+
+    // Ages everything the HUD shows for a while; the singleplayer frame and a client's share it, so nothing fades in one
+    // and stays up in the other
+    private void UpdateHud(float deltaTime)
+    {
+        _hotbarPops.Update(Inventory, deltaTime);
+        _hotbarName.Update(Inventory, deltaTime);
+        DamageNumbers.Update(deltaTime);
+        Toast.Update(deltaTime);
+        PickupFeed.Update(deltaTime);
+        LocalPlayer.UpdateQuestToasts(deltaTime);
+        _hitMarker.Update(deltaTime);
     }
 
     /// <summary>

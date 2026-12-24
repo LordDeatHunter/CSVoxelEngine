@@ -43,9 +43,10 @@ public static class ChestTransfer
 
     /// <summary>
     /// Moves up to <paramref name="count"/> units (0 or less = the whole slot) out of a chest slot into the inventory,
-    /// as far as the inventory has room. Returns how many went.
+    /// as far as the inventory has room. Returns how many went. A kind new to the player also takes the first empty
+    /// hotbar slot, unless <paramref name="autoEquip"/> is off.
     /// </summary>
-    public static int Withdraw(Inventory inventory, ChestState chest, int slotIndex, int count)
+    public static int Withdraw(Inventory inventory, ChestState chest, int slotIndex, int count, bool autoEquip = true)
     {
         var slot = chest[slotIndex];
         if (slot.IsEmpty) return 0;
@@ -66,10 +67,25 @@ public static class ChestTransfer
 
         var want = count <= 0 ? slot.Count : Math.Min(count, slot.Count);
         var before = inventory.CountFor(slot.Id);
-        inventory.Add(slot.Id, want);
+        inventory.Add(slot.Id, want, autoEquip);
         var moved = inventory.CountFor(slot.Id) - before;
         if (moved <= 0) return 0;
         chest.Set(slotIndex, slot.Count - moved <= 0 ? ChestSlot.Empty : slot with { Count = slot.Count - moved });
+        return moved;
+    }
+
+    /// <summary>
+    /// Moves a whole chest slot into the inventory (a row dropped on a hotbar slot) and shows what arrived in hotbar slot
+    /// <paramref name="hotbarSlot"/>, replacing what that slot showed, which stays in its pool. Gear is worn rather than
+    /// held, so it only moves; so does everything when the hotbar slot does not exist. Returns how many units moved.
+    /// </summary>
+    public static int WithdrawToHotbar(Inventory inventory, ChestState chest, int slotIndex, int hotbarSlot)
+    {
+        var id = chest[slotIndex].Id;
+        var whole = chest[slotIndex].Instance != null || Inventory.IsInstanceKind(id);
+        var moved = Withdraw(inventory, chest, slotIndex, 0, autoEquip: false);
+        if (moved > 0 && hotbarSlot is >= 0 and < Inventory.SlotCount)
+            RowEquip.DropOnHotbar(inventory, id, whole ? inventory.NewestInstance : 0, hotbarSlot);
         return moved;
     }
 

@@ -16,6 +16,9 @@ public class FallingBlockManager
 {
     private readonly List<FallingBlock> _falling = [];
     private readonly List<FallingBlockLanding> _landings = [];
+    private readonly FallingCascade _cascade;
+
+    public FallingBlockManager() => _cascade = new FallingCascade(this);
 
     public IReadOnlyList<FallingBlock> Falling => _falling;
 
@@ -118,6 +121,20 @@ public class FallingBlockManager
             Settle(block, chunks, drops, fluids);
             i--; // the cube after this one shifted down into its slot
         }
+
+        _cascade.Update(deltaTime, chunks, fluids);
+    }
+
+    /// <summary>
+    /// The block at (x, y, z) was just broken, swapped or placed: topples it or the falls block above it when nothing
+    /// holds it any more, and wakes the ones beside and under it, which topple in their turn when they hang free
+    /// (<see cref="FallingCascade"/>).
+    /// </summary>
+    public void Disturb(ChunkManager chunks, FluidManager fluids, int x, int y, int z)
+    {
+        TryTopple(chunks, fluids, x, y, z);
+        TryTopple(chunks, fluids, x, y + 1, z);
+        _cascade.WakeAround(chunks, x, y, z);
     }
 
     /// <summary>
@@ -128,7 +145,7 @@ public class FallingBlockManager
     /// batch, so a whole column comes down one cube at a time; when the batch holds more than
     /// one cube every member is flagged <see cref="FallingBlock.ChainCollapse"/>, so the
     /// column stacks on sand and rebuilds instead of avalanching. A lone grain keeps the
-    /// default and slides.
+    /// default and slides. Every cell left empty wakes the falls blocks around it (<see cref="FallingCascade"/>).
     /// </summary>
     public bool TryTopple(ChunkManager chunks, FluidManager fluids, int x, int y, int z)
     {
@@ -165,6 +182,9 @@ public class FallingBlockManager
 
         if (batch == null) return false;
 
+        for (var wy = y; wy < cy; wy++)
+            _cascade.WakeAround(chunks, x, wy, z);
+
         // What the toppled cells held up (a torch on top, a wall torch on a side) would float
         // where the cube used to be: pop it like a mined holder
         if (PopUnsupported != null)
@@ -179,12 +199,12 @@ public class FallingBlockManager
 
     /// <summary>
     /// Topples bottom-up over a column span, so a blast or felling that took out several
-    /// blocks drops every unsupported <c>falls</c> block above the hole.
+    /// blocks drops every unsupported <c>falls</c> block above the hole and wakes those around it.
     /// </summary>
     public void CheckColumn(ChunkManager chunks, FluidManager fluids, int x, int z, int yMin, int yMax)
     {
         for (var y = yMin; y <= yMax; y++)
-            TryTopple(chunks, fluids, x, y, z);
+            Disturb(chunks, fluids, x, y, z);
     }
 
     /// <summary>

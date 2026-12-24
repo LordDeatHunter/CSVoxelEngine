@@ -75,6 +75,17 @@ internal sealed class DropPickup
         _world.Sounds.PlayAt(SfxLibrary.PickupGroup, fx.Position);
     }
 
+    /// <summary>Shows the local player's own pickup on the HUD: the feed's row, the icon flying to its hotbar slot and a
+    /// first find's toast. A client is told of its pickups by the server.</summary>
+    internal void ShowOwn(PickupNote note)
+    {
+        if (note.Position is { } from)
+            _world.HotbarPops.Flying.Spawn(note.ItemId, from, FlySlot(note.ItemId));
+        _world.PickupFeed.Record(note.ItemId, note.Count, note.Total);
+        if (note.First)
+            Toast.Show($"New: {Inventory.DisplayName(note.ItemId)}");
+    }
+
     // Where this player sees a pickup sparkle: one at its own chest (its own pickup) moves ahead along the level
     // facing in first person, where the drop dropped out of view, rather than under the camera
     private PickupFx Seen(PickupFx fx)
@@ -171,28 +182,27 @@ internal sealed class DropPickup
             if (_serverMode)
             {
                 var player = ServerPlayers[collectors[i]];
+                var first = !player.Inventory.Knows(collected[i]);
                 if (Credit(player.Inventory, collected[i], _dropManager.CollectedInstances[i]))
                 {
                     player.InventoryChanged = true;
+                    player.NotePickup(new PickupNote(collected[i], 1, player.Inventory.CountFor(collected[i]), first, collectedAt[i]));
                     if (FirstOfDrop(i)) Queue(FxOf(i));
                 }
                 else ReturnRefused(i, collected[i], collectedAt[i]);
                 continue;
             }
 
+            // Add marks the id obtained, so whether it is a first find is read before
             var known = Inventory.Knows(collected[i]);
             var added = Credit(Inventory, collected[i], _dropManager.CollectedInstances[i]);
             if (!added) ReturnRefused(i, collected[i], collectedAt[i]);
             pickedUp |= added;
             if (added)
             {
-                _world.HotbarPops.Flying.Spawn(collected[i], collectedAt[i], FlySlot(collected[i]));
-                _world.PickupFeed.Record(collected[i], 1, Inventory.CountFor(collected[i]));
+                ShowOwn(new PickupNote(collected[i], 1, Inventory.CountFor(collected[i]), !known, collectedAt[i]));
                 if (FirstOfDrop(i)) PickupSparkle.Burst(_fire, Seen(FxOf(i)));
             }
-            // A first find toasts its name: Add marks the id obtained, so read it before
-            if (added && !known)
-                Toast.Show($"New: {Inventory.DisplayName(collected[i])}");
         }
 
         if (pickedUp)

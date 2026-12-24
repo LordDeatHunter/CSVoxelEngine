@@ -15,7 +15,7 @@ namespace VoxelEngine.App;
 /// <see cref="RowEquip.DropOnEquipment"/>); a creative player owning none of it is granted one first. A listed row
 /// released on the open chest's card deposits it. A hotbar slot's drag moves it to another slot, deposits it in an open chest,
 /// or empties its slot anywhere else on the panel; a chest row's drag takes its whole slot into the inventory when released
-/// on the panel or the hotbar; a worn piece on the Gear tab's equipment card comes off when released on the panel or the hotbar. A release elsewhere changes nothing. An unlifted release is left
+/// on the panel or the hotbar, where the slot under the pointer then shows it; a worn piece on the Gear tab's equipment card comes off when released on the panel or the hotbar. A release elsewhere changes nothing. An unlifted release is left
 /// to the click. Applied here at once and, while
 /// connected, sent as the intent the server replays. Owned by <see cref="InventoryPanelInput"/>; main thread only.
 /// </summary>
@@ -147,14 +147,16 @@ internal sealed class RowDragInput(
             Send(InventoryIntent.UnequipGear(slot));
     }
 
-    // A chest row dropped anywhere on the inventory panel or the hotbar takes its whole slot into the inventory; onto the
-    // chest card itself (or outside all of them) nothing changes
+    // A chest row dropped anywhere on the inventory panel or the hotbar takes its whole slot into the inventory, and on a
+    // hotbar slot it is shown there too; onto the chest card itself (or outside all of them) nothing changes
     private void DropChestSlot(World world, int slot, Vector2 window)
     {
         var canvas = renderManager.Ui.ToCanvas(window);
         var screen = renderManager.Ui.ScreenSize;
         if (panel.Chest.IsOpen && ChestCardLayout.Contains(canvas, screen)) return;
-        if (renderManager.Ui.Hud.HotbarSlotAt(window) is { } and >= 0 || InventoryPanelLayout.IsOverInventory(canvas, screen))
+        if (renderManager.Ui.Hud.HotbarSlotAt(window) is { } hotbarSlot and >= 0)
+            panel.Chest.WithdrawToHotbar(world, slot, hotbarSlot);
+        else if (InventoryPanelLayout.IsOverInventory(canvas, screen))
             panel.Chest.Withdraw(world, slot, all: true);
     }
 

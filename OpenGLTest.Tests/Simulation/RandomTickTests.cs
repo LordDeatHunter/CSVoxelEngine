@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Simulation;
@@ -6,6 +7,7 @@ using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.RandomTicks;
 using VoxelEngine.Simulation.Weathering;
+using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation;
@@ -167,6 +169,30 @@ public sealed class RandomTickTests
         plot.Tick(GX, GY, GZ);
 
         Assert.Equal(covers ? Dirt : Grass, plot.At(GX, GY, GZ));
+    }
+
+    /// <summary>Every block that fills its cell kills the grass under it: the plain cubes, leaves, and tree trunks at full
+    /// thickness, however their corners are beveled.</summary>
+    [Fact]
+    public void GrassDiesUnderEveryBlockThatFillsItsCell()
+    {
+        var survived = new List<string>();
+        byte[] whole = [0];
+        byte[] logs = [WoodState.Detached, WoodState.LyingX, WoodState.LyingZ,
+            WoodState.Encode(WoodState.FullCube, WoodState.ParentRoot, false), WoodState.Encode(WoodState.FullCube, WoodState.ParentRoot, true)];
+        foreach (var type in BlockType.Types.Values)
+        foreach (var state in BlockType.IsTreeWood(type.Id) ? logs : whole)
+        {
+            if (!BlockType.HoldsFullFace(type.Id, state) || !BlockType.IsSolidCell(type.Id, state)) continue;
+            var plot = new Plot();
+            plot.Set(GX, GY, GZ, Grass);
+            plot.Set(GX, GY + 1, GZ, type.Id, state);
+
+            plot.Tick(GX, GY, GZ);
+
+            if (plot.At(GX, GY, GZ) != Dirt) survived.Add($"{type.Name} ({state})");
+        }
+        Assert.Empty(survived);
     }
 
     [Fact]

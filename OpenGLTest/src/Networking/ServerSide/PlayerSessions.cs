@@ -11,6 +11,7 @@ using VoxelEngine.Player.Climate;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Maps;
+using VoxelEngine.Simulation;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -370,6 +371,23 @@ internal sealed class PlayerSessions
         {
             if (player.InventoryChanged && _state.Clients.TryGetValue(player.Id, out var client))
                 SendInventory(client, player);
+        }
+    }
+
+    // What each player collected or was given since the last pump, for that player's own HUD. After the inventories, so
+    // the client knows the slot an icon flies to
+    internal void SendOwnPickups()
+    {
+        foreach (var player in _state.PlayerList)
+        {
+            if (player.Pickups.Count == 0) continue;
+            if (_state.Clients.TryGetValue(player.Id, out var client))
+            {
+                using var writer = new PacketWriter(NetMessage.OwnPickups);
+                PickupNoteCodec.Write(writer, player.Pickups);
+                client.Send(writer.ToArray());
+            }
+            player.ClearPickups();
         }
     }
 

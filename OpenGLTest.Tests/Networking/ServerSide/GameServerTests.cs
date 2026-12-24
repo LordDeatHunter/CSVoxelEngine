@@ -195,6 +195,9 @@ public sealed class GameServerTests : IDisposable
         public readonly List<SoundEvent> Sounds = [];
         public readonly List<SpellFx> SpellFx = [];
         public readonly List<PickupFx> Pickups = [];
+
+        /// <summary>What this client's player was told it picked up itself.</summary>
+        public readonly List<PickupNote> OwnPickups = [];
         public readonly List<TreeFell> Fells = [];
         public readonly List<BlockDamageCodec.Cell> Chops = [];
 
@@ -309,6 +312,13 @@ public sealed class GameServerTests : IDisposable
                         var effects = new List<SpellFx>();
                         SpellFxCodec.Read(reader, effects);
                         SpellFx.AddRange(effects);
+                        break;
+                    }
+                    case NetMessage.OwnPickups:
+                    {
+                        var notes = new List<PickupNote>();
+                        PickupNoteCodec.Read(reader, notes);
+                        OwnPickups.AddRange(notes);
                         break;
                     }
                     case NetMessage.PickupFx:
@@ -2566,6 +2576,16 @@ public sealed class GameServerTests : IDisposable
             Assert.Equal(Dirt, fx.ItemId);
             Assert.True(Vector3.Distance(fx.Position, at) <= DropManager.PickupRange + 1f);
         }
+
+        // Only the one who took it is told it is theirs, with what they hold now, for their pickup feed
+        var (taker, other) = PlayerOf(picker).Inventory.CountFor(Dirt) > 0 ? (picker, watcher) : (watcher, picker);
+        for (var i = 0; i < 30 && InboxOf(taker).OwnPickups.Count == 0; i++) Tick(1.0 / 30);
+        var note = Assert.Single(InboxOf(taker).OwnPickups);
+        Assert.Equal(Dirt, note.ItemId);
+        Assert.Equal(1, note.Count);
+        Assert.Equal(PlayerOf(taker).Inventory.CountFor(Dirt), note.Total);
+        Assert.True(note.First);
+        Assert.Empty(InboxOf(other).OwnPickups);
     }
 
     [Fact]
@@ -2609,6 +2629,22 @@ public sealed class GameServerTests : IDisposable
         var wait = Stopwatch.StartNew();
         while (!Seen() && wait.Elapsed.TotalSeconds < 10) Tick(0.1);
         Assert.True(Seen(), "the watcher never saw the vine the server's random tick grew");
+    }
+
+    [Fact]
+    public void GrassBuiltOverNearAPlayerDiesBackOnTheServersOwnClockForEveryClient()
+    {
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(watcher.Server!.Value.Spawn);
+        var grass = ContentRegistry.RequireBlock("grass").Id;
+        var lawn = arena.FloorAhead;
+        SetCell(lawn, grass);
+        SetCell(lawn + Vector3.UnitY, Stone);
+
+        _world.RandomTicks.Speed = 100f;
+        var inbox = InboxOf(watcher);
+        bool Seen() => inbox.Broadcast.FindLast(c => (c.X, c.Y, c.Z) == ((int)lawn.X, (int)lawn.Y, (int)lawn.Z)).Id == Dirt;
+        TickUntil(() => CellAt(lawn).Id == Dirt && Seen(), "the covered grass never died back for the watcher");
     }
 
     [Fact]

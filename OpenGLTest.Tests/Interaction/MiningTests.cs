@@ -64,9 +64,9 @@ public sealed class MiningTests
         Assert.NotNull(log.Tools);
         Assert.NotEmpty(log.Tools!);
 
-        var dirt = ContentRegistry.RequireBlock("dirt");
-        Assert.False(dirt.RequiresTool);
-        Assert.Null(dirt.Tools);
+        var rope = ContentRegistry.RequireBlock("rope");
+        Assert.False(rope.RequiresTool);
+        Assert.Null(rope.Tools);
     }
 
     [Fact]

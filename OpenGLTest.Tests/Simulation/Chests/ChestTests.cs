@@ -145,6 +145,66 @@ public sealed class ChestTests
     }
 
     [Fact]
+    public void AStackDroppedOnAHotbarSlotIsTakenAndShownInThatSlotOnly()
+    {
+        var inventory = Inventory.Empty();
+        inventory.Add(Coal, 3);
+        inventory.EquipStackable(4, Coal);
+        var chest = new ChestState(2);
+        ChestTransfer.Place(chest, Flint, 6);
+
+        Assert.Equal(6, ChestAccess.Apply(inventory, chest, ChestMove.WithdrawToHotbar(0, 4)));
+
+        Assert.True(chest.IsEmpty);
+        Assert.Equal(6, inventory.CountFor(Flint));
+        Assert.Equal([4], Enumerable.Range(0, Inventory.SlotCount).Where(i => inventory.IdAt(i) == Flint));
+        Assert.Equal(3, inventory.CountFor(Coal));
+
+        // Dropped on the slot already showing it, more of the same leaves it shown
+        ChestTransfer.Place(chest, Flint, 2);
+        ChestAccess.Apply(inventory, chest, ChestMove.WithdrawToHotbar(0, 4));
+        Assert.Equal(Flint, inventory.IdAt(4));
+        Assert.Equal(8, inventory.CountFor(Flint));
+    }
+
+    [Fact]
+    public void AToolDroppedOnAHotbarSlotIsTheOneFromTheChestAndGearIsOnlyTaken()
+    {
+        // A kind held as separate instances: each lantern carries its own fuel
+        var lantern = ContentRegistry.RequireBlock("lantern").Id;
+        var inventory = Inventory.Empty();
+        inventory.Add(lantern);
+        inventory.Add(lantern);
+        inventory.Add(Cap.Id);
+        var chest = new ChestState(2);
+        var kept = inventory.ToolEntries()[0].InstanceId;
+        ChestTransfer.DepositInstance(inventory, chest, inventory.ToolEntries()[1].InstanceId);
+        ChestTransfer.DepositInstance(inventory, chest, inventory.GearEntries()[0].InstanceId);
+
+        ChestAccess.Apply(inventory, chest, ChestMove.WithdrawToHotbar(0, 5));
+        ChestAccess.Apply(inventory, chest, ChestMove.WithdrawToHotbar(1, 6));
+
+        Assert.NotEqual(0, inventory.ToolInstanceAt(5));
+        Assert.NotEqual(kept, inventory.ToolInstanceAt(5));
+        Assert.Single(inventory.GearEntries());
+        Assert.Equal(0, inventory.IdAt(6));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(Inventory.OffhandIndex)]
+    [InlineData(int.MaxValue)]
+    public void AHotbarSlotThatDoesNotExistStillTakesTheStackAndShowsItNowhere(int hotbarSlot)
+    {
+        var inventory = Inventory.Empty();
+        var chest = new ChestState(1);
+        ChestTransfer.Place(chest, Flint, 2);
+
+        Assert.Equal(2, ChestAccess.Apply(inventory, chest, ChestMove.WithdrawToHotbar(0, hotbarSlot)));
+        Assert.DoesNotContain(Flint, Enumerable.Range(0, Inventory.SlotCount + 1).Select(inventory.IdAt));
+    }
+
+    [Fact]
     public void ADepositedWornPieceComesOffAndAFullGearPoolKeepsTheChestCopy()
     {
         var inventory = Inventory.Empty();

@@ -54,6 +54,7 @@ public sealed class LanternState
         ChestMoveKind.DepositStack when move.Id > 0 && move.Id <= ushort.MaxValue && Accepts((ushort)move.Id) =>
             ChestTransfer.Deposit(inventory, Storage, (ushort)move.Id, move.Count <= 0 ? int.MaxValue : move.Count),
         ChestMoveKind.Withdraw => ChestTransfer.Withdraw(inventory, Storage, move.Slot, move.Count),
+        ChestMoveKind.WithdrawToHotbar => ChestTransfer.WithdrawToHotbar(inventory, Storage, move.Slot, move.Id),
         ChestMoveKind.LootAll => ChestTransfer.LootAll(inventory, Storage),
         ChestMoveKind.QuickStack => QuickStack(inventory),
         _ => 0,

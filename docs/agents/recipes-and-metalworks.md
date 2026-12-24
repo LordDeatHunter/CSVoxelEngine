@@ -486,7 +486,7 @@ works. `fireclay` (`LayeredOres.Fireclay`, a `BandedOre` in the `FireclayMinY..F
 worlds only, see "Worldgen") drops four `fireclay_ball`s; two press into two `fireclay_brick_raw`, which a kiln's **bake
 chamber** fires into a `fire_brick`. The alloy furnace's `alloy_bricks` are two fire bricks and the bloomery's
 `bloomery_bricks` two fire bricks and two cobblestone (`KilnBakeTests.TheFurnaceAndBloomeryShellsAreMadeOfABakedMaterial`).
-Coal bakes into `coke` the same way; charcoal does not (it is already wood's coke). **Charcoal** (`item/charcoal`) is coal
+Coal and charcoal bake into `coke` the same way (`bake/coal.json`, the `coals` tag). **Charcoal** (`item/charcoal`) is coal
 from wood: a log charred in a covered pile ("Charcoal piles" below) or baked in the chamber. It burns as long as coal and
 goes wherever coal goes, through data alone: the `coals` tag (the torch takes `{ "tag": "coals" }`), `furnace_fuel` and
 `lantern_fuel` (`CharcoalTests`: every recipe, hearth and lantern that takes coal takes charcoal). **Fuel per structure**: a `kiln` or `bloomery` object may name a `fuels` item tag

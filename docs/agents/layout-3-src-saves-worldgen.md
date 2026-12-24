@@ -119,9 +119,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       DropManager.cs           # owns the live item drops: spawns them where blocks break, pulls nearby ones toward the player
       DropPickup.cs            # World component: the per-frame drop collection (the local player, or every
                                #   connected player on a server, plus goblin scavenging), its sound and sparkle, and a
-                               #   server's queued PickupFx for the broadcast
+                               #   server's queued PickupFx for the broadcast; ShowOwn puts a pickup on the player's HUD
+      PickupNote.cs            # one player's own pickup as their HUD shows it (item, count, total, first find, where)
       FallingBlockManager.cs   # owns gravity-affected blocks: topples a falls block
                                #   into a FallingBlock entity when its support goes away
+      FallingCascade.cs        # the falls blocks woken by a neighbor's edit or fall: ring by ring, the free-hanging topple too
       FallingBlockStrikes.cs   # a falling cube's blow on the players and mobs under it, by how far it fell
       Fluids/                  # the fluid simulation, namespace VoxelEngine.Simulation.Fluids
         FluidCells.cs          # the tick's cell access: its own ChunkCellCache and the Write hooks

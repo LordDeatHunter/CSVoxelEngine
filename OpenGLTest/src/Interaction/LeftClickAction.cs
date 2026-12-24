@@ -138,6 +138,9 @@ internal sealed class LeftClickAction
     private Vector3? _bridgeCell;
     private Vector3 _bridgeFace;
     private bool _isBreaking;
+    // What the held button works on until it comes up: mobs first (true), or blocks alone (false), so a mob that runs or
+    // jumps past the aim never stops the mining. Null until the press has met either
+    private bool? _holdFights;
     private Vector3 _breakingBlockPosition;
     private ushort _breakingBlockId;
     private ushort _breakingHeldId;
@@ -429,6 +432,7 @@ internal sealed class LeftClickAction
         }
         var justPressed = isHolding && !_attackWasPressed;
         _attackWasPressed = isHolding;
+        if (justPressed || !isHolding) _holdFights = null;
         _workCooldown = MathF.Max(0f, _workCooldown - (float)deltaTime);
         _stumpCooldown = MathF.Max(0f, _stumpCooldown - (float)deltaTime);
         Rails.Tick((float)deltaTime);
@@ -515,7 +519,7 @@ internal sealed class LeftClickAction
         Camera.NotifyPlayerAction();
 
         // Attack-first: while a mob is in the punch cone it owns the swing, so no block is
-        // mined through it (including while the punch itself is on cooldown).
+        // mined through it (including while the punch itself is on cooldown), unless this hold mines already.
         if (UpdatePunch(player))
         {
             StopBreaking();
@@ -526,6 +530,7 @@ internal sealed class LeftClickAction
         // would go straight on into the ground it lay on
         if (Rails.Update(player, out var railsBroke))
         {
+            _holdFights ??= false;
             // StopBreaking would give the rails up too, so only a block's break ends here
             RaiseBreakAbort();
             _isBreaking = false;
@@ -555,6 +560,7 @@ internal sealed class LeftClickAction
             return;
         }
 
+        _holdFights ??= false;
         if (Camera.IsCreative)
         {
             StopBreaking();
@@ -985,7 +991,8 @@ internal sealed class LeftClickAction
     /// The punch half of the left-click action. While a mob sits in the forward cone the
     /// swing belongs to it: once the held item's pace has elapsed the nearest one takes
     /// <c>entityDamage</c> and a knockback shove. Returns true when a mob owns the swing (the
-    /// caller must not mine). With the cone clear the timer keeps running, so the first mob to
+    /// caller must not mine). A hold that began on a block passes every mob by (<see cref="_holdFights"/>): a fresh press
+    /// strikes them. With the cone clear the timer keeps running, so the first mob to
     /// enter is punched at once; and when there is no block targeted either, the fist still
     /// swings on the same pace, so left-clicking the sky plays the animation. A connected client
     /// never damages a mob itself: it sends the punch, and the server lands it on its own mobs.
@@ -996,8 +1003,9 @@ internal sealed class LeftClickAction
         _punchGap = Mining.PunchGapSeconds(held, Camera.Effects?.AttackFactor ?? 1f,
             player.Inventory.Equipment.Stats.AttackSpeedFactor);
 
-        if (TryFindPunchTarget(player.Eye, player.ViewDirection, out var target))
+        if (_holdFights != false && TryFindPunchTarget(player.Eye, player.ViewDirection, out var target))
         {
+            _holdFights = true;
             if (_punchTimer < _punchGap)
                 return true;
 

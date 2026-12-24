@@ -80,6 +80,12 @@ public static class SimulationConfig
     public const float TreeHitCooldownSeconds = 0.8f;
     public const float TreeHitShoveSpeed = 6f;
 
+    /// <summary>Seconds between two rings of a collapse spreading through hanging falls blocks (<c>FallingCascade</c>).</summary>
+    public const float FallCascadeSeconds = 0.05f;
+    /// <summary>The most falling cubes in the air for a collapse to go on spreading; past it the next ring waits for some to
+    /// land. Each cube is a draw and a network entity.</summary>
+    public const int FallCascadeMaxCubes = 128;
+
     /// <summary>How far a falling block (sand, gravel) comes down on a body unfelt, in blocks; past it every whole block
     /// hurts more (<c>FallingBlockStrikes</c>).</summary>
     public const float FallingBlockSafeBlocks = 3f;

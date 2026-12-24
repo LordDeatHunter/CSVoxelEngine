@@ -234,7 +234,6 @@ public static class WildlifeConfig
     public const float CrabHalfExtent = 0.45f;
     public const float CrabWalkSpeed = 1.6f;
     public const float CrabChaseSpeedFactor = 2.2f;
-    public const float CrabJumpSpeed = 7f;
     public const float CrabShoveSpeed = 1.8f;
     public const float CrabAngerSeconds = 8f;
     public const float CrabPinchReach = 1.4f;
@@ -375,7 +374,6 @@ public static class WildlifeConfig
     public const float SalamanderHalfExtent = 0.45f;
     public const float SalamanderWalkSpeed = 1.8f;
     public const float SalamanderRunSpeed = 6.5f;
-    public const float SalamanderJumpSpeed = 7.5f;
     public const float SalamanderShoveSpeed = 2f;
     public const float SalamanderAngerSeconds = 10f;
     public const float SalamanderBiteReach = 1.6f;
@@ -447,7 +445,6 @@ public static class WildlifeConfig
     public const float SpitterHalfExtent = 0.5f;
     public const float SpitterShoveSpeed = 2.5f;
     public const float SpitterWalkSpeed = 2.6f;
-    public const float SpitterJumpSpeed = 7f;
     public const float SpitterNoticeRangeBlocks = 14f;
     public const float SpitterKeepAwayBlocks = 5f;
     public const float SpitterSpitRangeBlocks = 12f;
@@ -743,7 +740,6 @@ public static class WildlifeConfig
     public const float FrogHeight = 0.18f;
     public const float FrogHalfExtent = 0.14f;
     public const float FrogWalkSpeed = 1.3f;
-    public const float FrogJumpSpeed = 6f;
     // The dart frog (Frog's other species) of the jungle: its skin puts venom, for DartFrogVenomScale of the effect's
     // time, on whoever walks into it barefoot (IMobTarget.FeetCovered spares them) or strikes it bare-handed (gloves
     // spare them, as does a blade)
@@ -838,7 +834,6 @@ public static class WildlifeConfig
     public const float SquirrelHalfExtent = 0.16f;
     public const float SquirrelWalkSpeed = 1.8f;
     public const float SquirrelDartFactor = 3f;
-    public const float SquirrelJumpSpeed = 7f;
     public const float SquirrelSpookRangeBlocks = 5f;
     public const float SquirrelSpookSeconds = 2.5f;
     public const float SquirrelClimbSpeed = 3.5f;
@@ -952,7 +947,6 @@ public static class WildlifeConfig
     public const float RatHalfExtent = 0.2f;
     public const float RatWalkSpeed = 2f;
     public const float RatRunSpeed = 6.5f;
-    public const float RatJumpSpeed = 7f;
     public const float RatShoveSpeed = 2f;
     public const float RatNoticeRangeBlocks = 11f;
     public const float RatBiteReach = 1.3f;
@@ -991,10 +985,10 @@ public static class WildlifeConfig
     public const float SkittishHopRestMaxSeconds = 2.2f;
     public const float SkittishHopFleeRestSeconds = 0.08f;
     public const float SkittishHopBlockedFraction = 0.3f;
-    public static readonly SkittishTuning MouseTuning = new(0.28f, 0.2f, 1.8f, 3f, 5f, 7f);
-    public static readonly SkittishTuning LizardTuning = new(0.2f, 0.2f, 1.6f, 3.4f, 5f, 7f);
-    public static readonly SkittishTuning GrasshopperTuning = new(0.1f, 0.07f, 1.6f, 2.6f, 2.5f, 7f, 5f);
-    public static readonly SkittishTuning JerboaTuning = new(0.18f, 0.09f, 1.8f, 2.8f, 5f, 7.5f, 4.5f);
+    public static readonly SkittishTuning MouseTuning = new(0.28f, 0.2f, 1.8f, 3f, 5f, MobConfig.StepJumpSpeed);
+    public static readonly SkittishTuning LizardTuning = new(0.2f, 0.2f, 1.6f, 3.4f, 5f, MobConfig.StepJumpSpeed);
+    public static readonly SkittishTuning GrasshopperTuning = new(0.1f, 0.07f, 1.6f, 2.6f, 2.5f, MobConfig.StepJumpSpeed, 5f);
+    public static readonly SkittishTuning JerboaTuning = new(0.18f, 0.09f, 1.8f, 2.8f, 5f, MobConfig.StepJumpSpeed, 4.5f);
     public const float MouseSpawnWeight = 3f;
     public const float LizardSpawnWeight = 3f;
     public const float GrasshopperSpawnWeight = 4f;

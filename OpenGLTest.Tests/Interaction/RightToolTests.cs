@@ -78,6 +78,29 @@ public sealed class RightToolTests
             Assert.True(held.Any(i => Mining.IsRightTool(i, block.Id)), $"{block.Name} has no right tool");
     }
 
+    /// <summary>There is no shovel: every pickaxe digs loose ground faster than the hand, which still digs it, and every
+    /// block a hoe tills or a sapling roots in counts as ground, as does whatever falls.</summary>
+    [Fact]
+    public void EveryPickaxeDigsLooseGroundFasterThanTheHand()
+    {
+        var ground = Breakable.Where(b => ContentRegistry.IsInTag("soil", b.Id) || b.Falls
+            || b.Sfx is "hit_sand" or "hit_gravel" or "hit_snow").ToList();
+        Assert.NotEmpty(ground);
+        var picks = Held.Where(Mining.IsPickaxe).ToList();
+        foreach (var block in ground)
+        {
+            Assert.True(Mining.CanMine(block.Id, null), $"{block.Name} by hand");
+            foreach (var pick in picks)
+            {
+                Assert.True(Mining.IsRightTool(pick, block.Id), $"{pick.Name} on {block.Name}");
+                Assert.True(Seconds(block.Id, pick) <= Seconds(block.Id, null), $"{pick.Name} on {block.Name}");
+            }
+            // A block softer than one punch is gone at once either way
+            if (Seconds(block.Id, null) > 0)
+                Assert.Contains(picks, pick => Seconds(block.Id, pick) < Seconds(block.Id, null));
+        }
+    }
+
     [Fact]
     public void AnAuthoredToolsTableNamesTheRightToolsWhateverTheHitSound()
     {

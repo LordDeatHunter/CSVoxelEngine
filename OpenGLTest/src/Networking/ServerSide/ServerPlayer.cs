@@ -731,6 +731,30 @@ public sealed class ServerPlayer : IMobTarget
     /// </summary>
     public bool InventoryChanged { get; set; }
 
+    private readonly List<PickupNote> _pickups = [];
+
+    /// <summary>What this player collected or was given since the last pump, one note an item, which their client's HUD
+    /// is sent as <see cref="NetMessage.OwnPickups"/>.</summary>
+    public IReadOnlyList<PickupNote> Pickups => _pickups;
+
+    /// <summary>Notes a pickup for the player's HUD, adding it to the item's note when one waits already.</summary>
+    public void NotePickup(PickupNote note)
+    {
+        var index = _pickups.FindIndex(p => p.ItemId == note.ItemId);
+        if (index >= 0)
+        {
+            var waiting = _pickups[index];
+            _pickups[index] = note with { Count = waiting.Count + note.Count, First = waiting.First || note.First };
+        }
+        else if (_pickups.Count < NetworkConfig.NetPickupFxPerBroadcast)
+        {
+            _pickups.Add(note);
+        }
+    }
+
+    /// <summary>Forgets the noted pickups once they are sent.</summary>
+    public void ClearPickups() => _pickups.Clear();
+
     /// <summary>Toasts the world raised for this player (a map's read, <c>MapReadings</c>), oldest first; the next pump
     /// sends each to its client as a <see cref="NetMessage.Toast"/>.</summary>
     public Queue<string> Toasts { get; } = new();

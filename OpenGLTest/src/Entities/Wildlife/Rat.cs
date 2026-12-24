@@ -68,7 +68,7 @@ public sealed class Rat(EntityType type, Vector3 position, WildlifeKind kind, bo
     protected override float WalkSpeed => WildlifeConfig.RatWalkSpeed;
 
     /// <inheritdoc />
-    protected override float JumpSpeed => WildlifeConfig.RatJumpSpeed;
+    protected override float JumpSpeed => MobConfig.StepJumpSpeed;
 
     // It runs, in and out: the stroll is only for when it has noticed nobody
     /// <inheritdoc />

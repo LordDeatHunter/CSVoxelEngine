@@ -151,7 +151,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Farming/                     # FarmingTests: tilling needs an open top, seeds only on farmland, harvest by hand and by
                                #   scythe resets the stage and drops the yield, a crop pops with its farmland, cotton picking
   Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials
-  Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), combat and the slice combo,
+  Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), what a held
+                               #   button works on with mobs about (MiningHoldTests), combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
                                #   (CobwebTests), the rope's climb, chain and flags (RopeTests), the potter's table

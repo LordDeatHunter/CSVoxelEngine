@@ -17,6 +17,10 @@ public enum ChestMoveKind : byte
 
     /// <summary>Move every stackable of an id the chest already holds from the inventory into the chest.</summary>
     QuickStack = 4,
+
+    /// <summary>Move a whole chest slot into the inventory (<see cref="ChestMove.Slot"/>) and show it in the hotbar slot
+    /// it was dropped on (<see cref="ChestMove.Id"/>).</summary>
+    WithdrawToHotbar = 5,
 }
 
 /// <summary>
@@ -30,6 +34,9 @@ public readonly record struct ChestMove(ChestMoveKind Kind, int Slot = 0, int Id
     public static ChestMove DepositInstance(int instanceId) => new(ChestMoveKind.DepositInstance, Id: instanceId);
 
     public static ChestMove Withdraw(int slot, int count) => new(ChestMoveKind.Withdraw, Slot: slot, Count: count);
+
+    public static ChestMove WithdrawToHotbar(int slot, int hotbarSlot) =>
+        new(ChestMoveKind.WithdrawToHotbar, Slot: slot, Id: hotbarSlot);
 
     public static ChestMove LootAll() => new(ChestMoveKind.LootAll);
 

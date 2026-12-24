@@ -196,6 +196,10 @@ internal sealed class ChestInput
     /// the scenario runner's click on a chest row.</summary>
     internal void Withdraw(World world, int slot, bool all) => Send(world, ChestMove.Withdraw(slot, all ? 0 : 1));
 
+    /// <summary>Moves a whole chest slot into the inventory and shows it in the hotbar slot it was dropped on.</summary>
+    internal void WithdrawToHotbar(World world, int slot, int hotbarSlot) =>
+        Send(world, ChestMove.WithdrawToHotbar(slot, hotbarSlot));
+
     /// <summary>Moves a stackable from the inventory into the open chest: one unit, or all of it with shift or when
     /// <paramref name="wholeStack"/> asks (a hotbar drag).</summary>
     internal void DepositStack(ushort id, bool wholeStack = false)

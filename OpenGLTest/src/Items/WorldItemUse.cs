@@ -252,7 +252,7 @@ internal sealed class WorldItemUse : IItemUseWorld
     {
         // As in TryPlaceBlockFromRaycast: a client leaves the fall to the server
         if (_clientMode) return;
-        _falling.TryTopple(_chunkManager, _fluidManager, (int)pos.X, (int)pos.Y, (int)pos.Z);
+        _falling.Disturb(_chunkManager, _fluidManager, (int)pos.X, (int)pos.Y, (int)pos.Z);
     }
 
     int IItemUseWorld.PileCountFor(ushort blockId, int x, int y, int z, byte state)

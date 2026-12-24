@@ -52,6 +52,62 @@ public sealed class FallingBlockTests
     }
 
     [Fact]
+    public void ADisturbedSheetOfHangingGravelAllComesDownButWhatStandsStays()
+    {
+        var (chunks, fluids, drops, falling, stone, sand) = Setup();
+        var chunk = chunks.Chunks[Vector3.Zero];
+        for (var x = 0; x < Chunk.Size; x++)
+        for (var z = 0; z < Chunk.Size; z++)
+            chunk.SetBlockRaw(x, 0, z, stone, 0);
+        // A sheet hanging at y = 6 around a corner, one of its columns reaching a block lower and higher
+        (int X, int Z)[] sheet = [(3, 3), (4, 3), (5, 3), (6, 3), (6, 4), (6, 5), (7, 5)];
+        foreach (var (x, z) in sheet) chunk.SetBlockRaw(x, 6, z, sand, 0);
+        chunk.SetBlockRaw(6, 5, 3, sand, 0);
+        chunk.SetBlockRaw(6, 7, 3, sand, 0);
+        // The next cell on stands on a stone post, and nothing past it is reached
+        for (var y = 1; y <= 5; y++) chunk.SetBlockRaw(8, y, 5, stone, 0);
+        chunk.SetBlockRaw(8, 6, 5, sand, 0);
+        chunk.SetBlockRaw(9, 6, 5, sand, 0);
+
+        // The block that was broken stood beside the sheet's first cell
+        falling.Disturb(chunks, fluids, 2, 6, 3);
+        for (var i = 0; i < 600; i++) falling.Update(1f / 60f, chunks, drops, fluids);
+
+        foreach (var (x, z) in sheet) Assert.Equal(BlockType.Air, chunks.GetBlockGlobal(x, 6, z));
+        Assert.Equal(sand, chunks.GetBlockGlobal(8, 6, 5));
+        Assert.Equal(sand, chunks.GetBlockGlobal(9, 6, 5));
+        Assert.Empty(falling.Falling);
+
+        // Nothing is lost on the way: every cube lies on the floor or dropped as an item
+        var landed = 0;
+        for (var x = 0; x < Chunk.Size; x++)
+        for (var y = 1; y < 5; y++)
+        for (var z = 0; z < Chunk.Size; z++)
+            if (chunks.GetBlockGlobal(x, y, z) == sand) landed++;
+        Assert.Equal(sheet.Length + 2, landed + drops.Drops.Count);
+    }
+
+    [Fact]
+    public void ACollapseWaitsWhileTheAirIsFullOfCubes()
+    {
+        var (chunks, fluids, drops, falling, _, sand) = Setup();
+        var chunk = chunks.Chunks[Vector3.Zero];
+        for (var x = 0; x < Chunk.Size; x++)
+        for (var z = 0; z < Chunk.Size; z++)
+            chunk.SetBlockRaw(x, 14, z, sand, 0);
+
+        // Every cube touched off falls slowly out of the chunk, so none lands to make room
+        falling.Disturb(chunks, fluids, 7, 13, 7);
+        var most = 0;
+        for (var i = 0; i < 40; i++)
+        {
+            falling.Update(1f / 60f, chunks, drops, fluids);
+            most = System.Math.Max(most, falling.Falling.Count);
+        }
+        Assert.InRange(most, 2, SimulationConfig.FallCascadeMaxCubes);
+    }
+
+    [Fact]
     public void SandSlidesOffALonePillar()
     {
         var (chunks, fluids, drops, falling, stone, sand) = Setup();

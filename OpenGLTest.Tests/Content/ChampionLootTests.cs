@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Quests;
@@ -59,6 +60,28 @@ public sealed class ChampionLootTests
         into.Clear();
         tiers.Roll(veteran, context, into, () => 0.999f);
         Assert.Empty(into);
+    }
+
+    /// <summary>The fang dagger is made from the sandworm's fangs, and neither it nor a fang comes from anything else.</summary>
+    [Fact]
+    public void TheFangDaggerIsMadeOfWhatOnlyTheSandwormDrops()
+    {
+        var dagger = ContentRegistry.RequireItem("fang_dagger").Id;
+        var fang = ContentRegistry.RequireItem("sandworm_fang").Id;
+        var recipes = ContentRegistry.Recipes.Where(r => r.ResultId == dagger).ToList();
+        Assert.NotEmpty(recipes);
+        Assert.All(recipes, r => Assert.Contains(r.Ingredients, i => !i.IsTag && i.Id == fang));
+        Assert.DoesNotContain(ContentRegistry.Recipes, r => r.ResultId == fang);
+
+        var random = new Random(5);
+        var into = new List<ushort>();
+        foreach (var (name, table) in ContentRegistry.LootTables)
+        {
+            into.Clear();
+            for (var i = 0; i < 300; i++) table.Roll(new LootContext(0, 0, 0, 0), into, random);
+            Assert.DoesNotContain(dagger, into);
+            Assert.True(name == "sandworm" == into.Contains(fang), $"{name} and the sandworm's fang");
+        }
     }
 
     [Fact]

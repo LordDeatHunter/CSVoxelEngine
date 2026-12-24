@@ -61,6 +61,10 @@ public static class MobConfig
     /// stops adding past it), so a very deep layer stays hard but never one-shots a player.</summary>
     public const float LayerDifficultyMaxMultiplier = 4f;
 
+    /// <summary>The jump speed that takes a small animal over a one-block step (<c>RiggedMob.Walk</c>'s auto-jump): under
+    /// <see cref="BodyMotion.Gravity"/> anything much below 8 peaks short of the step's top.</summary>
+    public const float StepJumpSpeed = 8.5f;
+
     // --- Mob fall damage (MobFallDamage, Mob.NoteLanding) ---
     // A mob landing from more than its safe height takes this share of its own full health (at least
     // 1) per whole block past it, so the rule suits a small and a large pool alike. The safe height is

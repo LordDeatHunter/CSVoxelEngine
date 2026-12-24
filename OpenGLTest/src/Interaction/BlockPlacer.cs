@@ -213,7 +213,7 @@ internal sealed class BlockPlacer
         // client never ticks falling blocks, so it leaves the fall to the server, which topples
         // the placement it replays and broadcasts the cells.
         if (!_clientMode)
-            _falling.TryTopple(_chunkManager, _fluidManager, (int)placePos.X, (int)placePos.Y, (int)placePos.Z);
+            _falling.Disturb(_chunkManager, _fluidManager, (int)placePos.X, (int)placePos.Y, (int)placePos.Z);
         return true;
     }
 

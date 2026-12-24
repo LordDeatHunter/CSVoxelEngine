@@ -1,6 +1,7 @@
 using System.Numerics;
 using VoxelEngine.Commands;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -31,10 +32,13 @@ internal sealed class ServerCommandPlayer(ClientConnection client, ServerPlayer 
 
     public int Give(ushort id, int count)
     {
+        var first = !player.Inventory.Knows(id);
         var before = player.Inventory.CountFor(id);
         player.Inventory.Add(id, count);
         player.InventoryChanged = true;
-        return player.Inventory.CountFor(id) - before;
+        var total = player.Inventory.CountFor(id);
+        if (total > before) player.NotePickup(new PickupNote(id, total - before, total, first, null));
+        return total - before;
     }
 
     public bool TrySetModes(bool creative, bool flying, out string refusal)

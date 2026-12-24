@@ -67,7 +67,7 @@ public sealed class FireSalamander : Animal
     protected override float WalkSpeed => WildlifeConfig.SalamanderWalkSpeed;
 
     /// <inheritdoc />
-    protected override float JumpSpeed => WildlifeConfig.SalamanderJumpSpeed;
+    protected override float JumpSpeed => MobConfig.StepJumpSpeed;
 
     /// <inheritdoc />
     protected override float GroundSpeedFactor => IsProvoked && _threatened ? RunSpeed / WalkSpeed : 1f;

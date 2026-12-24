@@ -118,16 +118,17 @@ public sealed class PlayerHealth
 
     /// <summary>
     /// Fall damage for a landing: nothing below <see cref="FallMinBlocks"/>, then 10 HP per
-    /// block past the 4-block grace (5 blocks = 10 HP = 1 heart, 13 blocks = 90 HP),
-    /// clamped to the whole pool. Takes the raw drop distance; callers own the threshold
-    /// epsilon and the water/creative/flying immunity.
+    /// block past the 4-block grace (5 blocks = 10 HP = 1 heart, 13 blocks = 90 HP), with no
+    /// cap: armor and a ward take their share off this number and gear raises the pool, so a fall capped at the
+    /// bare pool would leave anyone wearing something alive from any height. Takes the raw drop distance; callers own
+    /// the threshold epsilon and the water/creative/flying immunity.
     /// </summary>
     public static int FallDamage(float dropBlocks)
     {
         if (dropBlocks < FallMinBlocks - 1e-3f)
             return 0;
         var blocks = (int)MathF.Floor(dropBlocks + 1e-3f);
-        return Math.Clamp((blocks - 4) * HpPerHeart, 0, MaxHealth);
+        return Math.Max(0, (blocks - 4) * HpPerHeart);
     }
 
     /// <summary>

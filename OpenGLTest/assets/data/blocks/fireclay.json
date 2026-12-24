@@ -3,6 +3,7 @@
   // mud, it drops fireclay balls, which are shaped into raw fire bricks and baked hard in a kiln's bake chamber.
   "sfx": "hit_grass",
   "stepSfx": "step_grass",
+  "tools": { "pickaxe": 0 },
   "name": "Fireclay",
   "model": { "parent": "block/cube_all", "textures": { "all": "fireclay" } },
   "pebbleWeight": 0,

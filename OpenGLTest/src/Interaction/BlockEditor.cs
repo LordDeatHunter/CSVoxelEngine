@@ -251,14 +251,13 @@ internal sealed class BlockEditor
         // break path, so it rolls its loot; its own check then no-ops on air, so the recursion
         // always terminates.
         PopUnsupportedAround(blockPos, player);
-        var above = blockPos + Vector3.UnitY;
 
         // Sand and its kind need the block under them too, but they topple into a falling
-        // cube instead of popping: a no-op unless a falls block sits right above the break,
-        // and its own check chains the rest of the column. A client simulates no falling
+        // cube instead of popping: the one above the break comes down with its column, and those
+        // hanging beside it follow, each waking its own neighbors. A client simulates no falling
         // blocks: the server topples them and broadcasts the cells.
         if (!_clientMode)
-            _falling.TryTopple(_chunkManager, _fluidManager, (int)above.X, (int)above.Y, (int)above.Z);
+            _falling.Disturb(_chunkManager, _fluidManager, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z);
         // The mined cell ends as air on every path (plain break, felling, a multiblock revert);
         // a client tags it as predicted, so the server's answer to the break is told from older
         // broadcasts
@@ -379,7 +378,7 @@ internal sealed class BlockEditor
 
         // Sand stacked on the felled wood loses its support with it
         foreach (var block in collected)
-            _falling.TryTopple(_chunkManager, _fluidManager, (int)block.Cell.X, (int)block.Cell.Y + 1, (int)block.Cell.Z);
+            _falling.Disturb(_chunkManager, _fluidManager, (int)block.Cell.X, (int)block.Cell.Y, (int)block.Cell.Z);
 
         List<(Vector3 Cell, ushort Id)>? felledLeaves = null;
         foreach (var block in collected.Where(block => TreeGenerator.IsLeaf(block.Id)))
@@ -560,7 +559,7 @@ internal sealed class BlockEditor
         _leafDecay.ScheduleAround(partnerCell);
         PopUnsupportedAround(partnerCell, player);
         if (!_clientMode)
-            _falling.TryTopple(_chunkManager, _fluidManager, px, py + 1, pz);
+            _falling.Disturb(_chunkManager, _fluidManager, px, py, pz);
         RaiseBlockEdited(partnerCell);
     }
 

@@ -61,7 +61,7 @@ public sealed class Crab(EntityType type, Vector3 position, bool spawnIn = true)
     protected override float WalkSpeed => WildlifeConfig.CrabWalkSpeed;
 
     /// <inheritdoc />
-    protected override float JumpSpeed => WildlifeConfig.CrabJumpSpeed;
+    protected override float JumpSpeed => MobConfig.StepJumpSpeed;
 
     // Angry it scuttles along faster on the same walk cycle
     /// <inheritdoc />

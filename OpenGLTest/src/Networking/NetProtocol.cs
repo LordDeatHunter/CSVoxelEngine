@@ -168,6 +168,10 @@ public enum NetMessage : byte
     /// <summary>Server to a client: the blocks on fire (<see cref="BlockFireCodec"/>), every one on join and each
     /// change after (a cell caught, burnt through, was doused or went out), which the client's mirror draws.</summary>
     BlockFire = 106,
+    /// <summary>Server to one client: what that player collected or was given since the last pump
+    /// (<see cref="PickupNoteCodec"/>), which its HUD shows as the pickup feed's rows, the icons flying to the hotbar and
+    /// the first find's toast. Follows the inventory snapshot that holds them.</summary>
+    OwnPickups = 107,
 }
 
 /// <summary>
@@ -646,8 +650,12 @@ public static class NetFraming
     /// and refuse the second.
     /// 174: every mined block keeps its damage a while and the players' hits on it add up, so
     /// <see cref="NetMessage.BlockDamage"/> covers any block, comes with every hit and carries what the hit dealt and
-    /// whether the cell is natural wood; an older peer would misread it.</summary>
-    public const int ProtocolVersion = 174;
+    /// whether the cell is natural wood; an older peer would misread it.
+    /// 175: the <see cref="NetMessage.OwnPickups"/> message, which tells a player what they themselves picked up; an older
+    /// client would refuse it.
+    /// 176: the chest move <see cref="Simulation.Chests.ChestMoveKind.WithdrawToHotbar"/>; an older server would refuse it
+    /// as malformed.</summary>
+    public const int ProtocolVersion = 176;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

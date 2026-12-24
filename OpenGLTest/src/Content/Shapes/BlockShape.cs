@@ -49,6 +49,8 @@ public static class BlockShape
     public static bool CoversCellBelow(ushort id, byte state, ChunkManager chunks, int x, int y, int z)
     {
         if (!BlockType.IsSolidCell(id, state)) return false;
+        // A full-thickness trunk covers whole even where its boxes bevel a corner
+        if (BlockType.HoldsFullFace(id, state)) return true;
         foreach (var box in BoxesAt(id, chunks, x, y, z))
         {
             if (box.Min.Y <= 0f && box.Min.X <= 0f && box.Min.Z <= 0f && box.Max.X >= 1f && box.Max.Z >= 1f)

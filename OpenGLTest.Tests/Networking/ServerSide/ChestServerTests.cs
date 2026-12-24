@@ -493,6 +493,14 @@ public sealed class ChestServerTests : IDisposable
         Assert.True(_inboxes[a].Contents!.IsEmpty);
         Assert.Equal(5, PlayerOf(b).Inventory.CountFor(Flint));
         Assert.Equal(0, PlayerOf(a).Inventory.CountFor(Flint));
+
+        // A row dragged onto a hotbar slot is taken and shown there in one move
+        Move(b, ChestMove.DepositStack(Flint, 0));
+        TickUntil(() => !_inboxes[b].Contents!.IsEmpty, "the stack never went back");
+        Move(b, ChestMove.WithdrawToHotbar(0, 6));
+        TickUntil(() => _inboxes[b].Contents!.IsEmpty, "the drop on the hotbar never emptied the chest");
+        Assert.Equal(Flint, PlayerOf(b).Inventory.IdAt(6));
+        Assert.Equal(5, PlayerOf(b).Inventory.CountFor(Flint));
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 {
   "sfx": "hit_grass",
   "stepSfx": "step_grass",
+  "tools": { "pickaxe": 0 },
   "footprintVisibility": 0.3,
   "footprintPersistence": 15,
   // The jungle floor's wet mud, laid in noise patches over the rainforest's soil (JungleMud). Placeholder

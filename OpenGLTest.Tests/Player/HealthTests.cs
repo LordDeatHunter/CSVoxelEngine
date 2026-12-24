@@ -24,9 +24,19 @@ public sealed class HealthTests
     [InlineData(6f, 20)]
     [InlineData(12f, 80)]
     [InlineData(13f, 90)]
-    [InlineData(30f, 100)]
+    [InlineData(30f, 260)]
     public void FallDamageScalesPastFiveBlocks(float drop, int expected) =>
         Assert.Equal(expected, PlayerHealth.FallDamage(drop));
+
+    /// <summary>Armor and extra health move the height a fall kills from, they never remove it.</summary>
+    [Fact]
+    public void ALongEnoughFallKillsInAnyArmorAndWithAnyHealth()
+    {
+        foreach (var armor in new[] { 0, 1, PlayerConfig.ArmorShareFullAt, 10 * PlayerConfig.ArmorShareFullAt })
+        foreach (var pool in new[] { PlayerHealth.MaxHealth, PlayerHealth.MaxHealth + GearConfig.MaxHealthBonusCap })
+            Assert.True(ArmorRules.Reduce(PlayerHealth.FallDamage(100f), armor, DamageSource.Fall) >= pool,
+                $"{armor} armor and {pool} health survive a 100-block fall");
+    }
 
     [Fact]
     public void TakeDamageClampsAtZeroAndMarksDead()

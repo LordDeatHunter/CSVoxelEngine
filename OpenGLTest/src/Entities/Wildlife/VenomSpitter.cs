@@ -46,7 +46,7 @@ public sealed class VenomSpitter : Animal
     protected override float WalkSpeed => WildlifeConfig.SpitterWalkSpeed;
 
     /// <inheritdoc />
-    protected override float JumpSpeed => WildlifeConfig.SpitterJumpSpeed;
+    protected override float JumpSpeed => MobConfig.StepJumpSpeed;
 
     /// <inheritdoc />
     public override string AttackClip => SpitClip;

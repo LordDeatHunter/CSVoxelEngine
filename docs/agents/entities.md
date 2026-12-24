@@ -270,7 +270,9 @@ split. Only the authoritative simulation deals damage, so a client's mirror neve
 the children and their own split. The player fights back with
 the left-click punch (`LeftClickAction.UpdatePunch` + `Combat`): a mob inside the forward 3-block, 30°-half-angle
 cone with line of sight takes the held item's `entityDamage` and a knockback shove, and while one is in
-the cone mining stands down (attack-first). `Mining.EntityDamage` is the bare-hand baseline (1) an item
+the cone mining stands down (attack-first), unless the held button is already mining: a hold belongs to what it met first
+(`LeftClickAction._holdFights`), so a mob running past the aim never stops a break and takes a fresh press to hit.
+`Mining.EntityDamage` is the bare-hand baseline (1) an item
 overrides with its `entityDamage` (primitive tools 2, copper tools 5, obsidian dagger 6). The obsidian
 blade (`attack: "slice"`) instead swings a two-phase sweep (`LeftClickAction.UpdateSlice` + `SliceCombo`): each
 swing hits the nearest two mobs in a forward hemisphere of the same reach with line of sight, the
@@ -801,6 +803,9 @@ Its hits and death play `camel_hit`/`camel_death` and `WildlifeCalls` groans `ca
 `visual-examples/camel.json` (`VOXEL_TIME=840`) films a string standing in the low sun and lying down at dusk. `raw_hare` and `raw_goat` cook on a campfire like venison. The **feather** is one shared item
 (`feather`, the former `crow_feather`: `SaveNames` resolves the old name in older saves). `WildlifeTests`,
 `WildlifeDropTests`; `visual-examples/deer-kin.json`.
+
+**Steps.** The small animals (rats, skittish critters, squirrel, crab, fire salamander, venom spitter, frogs) jump a
+one-block step at the shared `MobConfig.StepJumpSpeed` (`WildlifeStepTests`).
 
 **Rats** (`Rat`, two hostile species; `cave_rat.json` hp 12, `plague_rat.json` hp 24 and larger; `WildlifeConfig.Rat*`).
 A rat **harries**: it notices whoever a hit could hurt within `RatNoticeRangeBlocks`, runs in at `RatRunSpeed`, bites

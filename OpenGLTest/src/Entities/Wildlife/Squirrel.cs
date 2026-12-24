@@ -66,7 +66,7 @@ public sealed class Squirrel(EntityType type, Vector3 position, bool spawnIn = t
     protected override float WalkSpeed => WildlifeConfig.SquirrelWalkSpeed;
 
     /// <inheritdoc />
-    protected override float JumpSpeed => WildlifeConfig.SquirrelJumpSpeed;
+    protected override float JumpSpeed => MobConfig.StepJumpSpeed;
 
     /// <inheritdoc />
     protected override float GroundSpeedFactor => IsSpooked ? WildlifeConfig.SquirrelDartFactor : 1f;

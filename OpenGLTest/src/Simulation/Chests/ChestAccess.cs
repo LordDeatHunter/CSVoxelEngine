@@ -11,7 +11,7 @@ namespace VoxelEngine.Simulation.Chests;
 /// The rules of reaching and using a chest as a player, GL-free and shared by singleplayer and a server: the chest
 /// must be a loaded chest block within reach of the player's eye (a little slack for movement), a locked chest
 /// (<see cref="ChestProfile.IsLocked"/>) takes one key from its opener the first time and is refused without one, and a
-/// move is one of the three <see cref="ChestMove"/>s judged by <see cref="ChestTransfer"/>.
+/// move is a <see cref="ChestMove"/> judged by <see cref="ChestTransfer"/>.
 /// </summary>
 public static class ChestAccess
 {
@@ -63,6 +63,7 @@ public static class ChestAccess
             ChestTransfer.Deposit(inventory, chest, (ushort)move.Id, move.Count <= 0 ? int.MaxValue : move.Count),
         ChestMoveKind.DepositInstance => ChestTransfer.DepositInstance(inventory, chest, move.Id) ? 1 : 0,
         ChestMoveKind.Withdraw => ChestTransfer.Withdraw(inventory, chest, move.Slot, move.Count),
+        ChestMoveKind.WithdrawToHotbar => ChestTransfer.WithdrawToHotbar(inventory, chest, move.Slot, move.Id),
         ChestMoveKind.LootAll => ChestTransfer.LootAll(inventory, chest),
         ChestMoveKind.QuickStack => ChestTransfer.QuickStack(inventory, chest),
         _ => 0,

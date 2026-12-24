@@ -1,6 +1,6 @@
 {
-  // Fang Dagger: the sandworm's other unique (PR-10), a fang set on a grip. A quick slice whose
-  // every hit leaves venom in the wound. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  // Fang Dagger: the sandworm's fangs set on a grip (PR-10), made only from what the boss drops, which is what its damage
+  // is priced for. A quick slice whose every hit leaves venom in the wound. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
   "name": "Fang Dagger",
   "texture": "assets/textures/items/fang_dagger.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.4 },

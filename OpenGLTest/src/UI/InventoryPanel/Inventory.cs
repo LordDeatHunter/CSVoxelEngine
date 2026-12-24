@@ -322,6 +322,9 @@ public class Inventory
         return true;
     }
 
+    /// <summary>The instance taken in last (a tool, piece of gear or misc instance), 0 when there is none.</summary>
+    internal int NewestInstance => _tools.Count > 0 ? _tools[^1].InstanceId : 0;
+
     internal int AllocateInstanceId()
     {
         var id = _nextToolInstance;

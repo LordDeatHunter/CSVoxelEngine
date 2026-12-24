@@ -1,6 +1,7 @@
 {
-  // Coal baked (coked) in a lit kiln's bake chamber: load it while sneaking, since a plain click feeds coal to the hearth.
-  "input": "item/coal",
+  // Coal or charcoal baked (coked) in a lit kiln's bake chamber: load it while sneaking, since a plain click feeds it to the
+  // hearth.
+  "tag": "coals",
   "result": "item/coke",
   "count": 1,
   "cookSeconds": 20

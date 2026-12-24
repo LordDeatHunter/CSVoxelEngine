@@ -1,0 +1,10 @@
+{
+  // The sandworm's fangs set on a branch grip bound with leather
+  "result": "item/fang_dagger",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/sandworm_fang", "count": 4 },
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/leather", "count": 1 }
+  ]
+}

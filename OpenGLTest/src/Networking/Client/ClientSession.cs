@@ -17,6 +17,7 @@ using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Fishing;
+using VoxelEngine.Simulation;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.Hud;
@@ -65,6 +66,7 @@ internal sealed class ClientSession
     private readonly List<SpellFx> spellFxScratch = new();
     private readonly List<Magic.Arcana.Casting.SpellBodyView> spellBodiesScratch = new();
     private readonly List<PickupFx> pickupFxScratch = new();
+    private readonly List<PickupNote> pickupNoteScratch = new();
     // What this client predicted and the server has not answered yet; one per connection
     private ClientPrediction prediction = new();
     private double netStateTimer;
@@ -569,6 +571,12 @@ internal sealed class ClientSession
                 PickupFxCodec.Read(reader, pickupFxScratch);
                 foreach (var fx in pickupFxScratch)
                     w.Pickup.Play(fx);
+                break;
+            case NetMessage.OwnPickups:
+                // What this player itself collected or was given: the HUD's rows, flying icons and first finds
+                PickupNoteCodec.Read(reader, pickupNoteScratch);
+                foreach (var note in pickupNoteScratch)
+                    w.Pickup.ShowOwn(note);
                 break;
             case NetMessage.BlockDamage:
                 BlockDamageCodec.Read(reader, damageScratch);

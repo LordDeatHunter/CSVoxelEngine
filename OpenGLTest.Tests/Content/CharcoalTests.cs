@@ -8,8 +8,7 @@ namespace VoxelEngine.Tests.Content;
 
 /// <summary>
 /// Charcoal is coal: every place that takes coal (a tag, a recipe's ingredient, a hearth's fuel, a lantern) takes
-/// charcoal too, and it burns as long. The one exception is coking: charcoal is already wood's coke, so only mined coal
-/// bakes into coke. Every log chars into charcoal in a kiln's bake chamber, the small way to it.
+/// charcoal too, and it burns as long. Every log chars into charcoal in a kiln's bake chamber, the small way to it.
 /// </summary>
 public sealed class CharcoalTests
 {
@@ -40,7 +39,10 @@ public sealed class CharcoalTests
             .Where(x => x.i.AcceptedIds.Contains(Coal.Id)).ToList();
         Assert.NotEmpty(takers);
         Assert.All(takers, x => Assert.True(x.i.AcceptedIds.Contains(Charcoal.Id), $"{x.Name} takes coal but not charcoal"));
-        // The campfire's and the machines' own recipes likewise (the coking bake is coal's alone, below)
+        // The bake chamber's, the campfire's and the machines' own recipes likewise
+        var coked = ContentRegistry.BakeRecipeForInput(Coal.Id);
+        Assert.NotNull(coked);
+        Assert.Equal(coked.ResultId, ContentRegistry.BakeRecipeForInput(Charcoal.Id)?.ResultId);
         foreach (var cook in ContentRegistry.CookRecipes.Where(c => c.InputId == Coal.Id))
             Assert.Contains(ContentRegistry.CookRecipes, c => c.InputId == Charcoal.Id && c.ResultId == cook.ResultId);
         foreach (var crush in ContentRegistry.CrushRecipes.Where(c => c.Ingredients.Any(i => i.Id == Coal.Id)))
@@ -67,8 +69,5 @@ public sealed class CharcoalTests
         Assert.NotEmpty(logs);
         foreach (var log in logs)
             Assert.Equal(Charcoal.Id, ContentRegistry.BakeRecipeForInput(log)?.ResultId);
-        // The coking bake stays mined coal's own: charcoal is wood's coke already
-        Assert.NotNull(ContentRegistry.BakeRecipeForInput(Coal.Id));
-        Assert.Null(ContentRegistry.BakeRecipeForInput(Charcoal.Id));
     }
 }

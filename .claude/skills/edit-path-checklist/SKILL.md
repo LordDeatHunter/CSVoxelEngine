@@ -17,7 +17,7 @@ Existing call sites to mirror: `BlockEditor.RemoveBlock`, `BlockEditor.FellWood`
 ## Side systems
 - [ ] `FluidManager.ScheduleAround(cell)` (or `ScheduleBox(min, max)` for a batch), or water beside the edit never notices.
 - [ ] `LeafDecayManager.ScheduleAround(cell)` / `ScheduleBox` next to it. It grows the box by `ScheduleReach` itself; callers pass only edited cells.
-- [ ] **Gravity**: anything that can unsupport a `falls` block calls `FallingBlockManager.TryTopple` above it (`CheckColumn` bottom-up for batches). Fluids never count as support, so fluid edits need no hook.
+- [ ] **Gravity**: anything that can unsupport a `falls` block calls `FallingBlockManager.Disturb` on the edited cell (`CheckColumn` bottom-up for batches): it topples the block above and wakes the hanging ones beside it. Fluids never count as support, so fluid edits need no hook.
 - [ ] **Needs-support** blocks above a removed cell pop through `BlockEditor.RemoveBlock` (`PopUnsupportedAround`).
 - [ ] **Far LOD**: needs no hook. `Chunk.SetBlockRaw`'s `MarkModified` reports the chunk to the LOD scanner, which re-reads it.
 - [ ] **Station block entities** (campfire, quern, kiln, casting): `NotifyBlockRemoved` when their block goes. Multiblocks: mining any of the 8 cells reverts the rest; a blast path relies on the `KilnManager.Update` integrity sweep.
