@@ -364,6 +364,13 @@ public sealed class ServerPlayer : IMobTarget
         return true;
     }
 
+    /// <summary>A blow of the world's own (a falling block): it cannot be guarded or dodged, and shoves nobody.</summary>
+    public void TakeBlow(int damage, DamageSource source)
+    {
+        Status.TakeDamage(damage, source);
+        StatusDirty = true;
+    }
+
     // Queues a hit's shove for the client's own physics; a zero direction leaves the queued impulse as it was
     private void QueueKnockback(Vector3 awayHorizontal, float knockbackSpeed, float lift)
     {
@@ -541,6 +548,7 @@ public sealed class ServerPlayer : IMobTarget
         // Drowning: an unloaded body is not judged, so it never drains (it refills)
         var underWater = known && PlayerBodyProbe.EyeInFluid(Position, chunks, out var eyeFluid) && !BurningFluid.Is(eyeFluid);
         Status.UpdateBreath(dt, underWater, Creative || Flying || Riding);
+        Status.UpdateSuffocation(dt, known && BodyCollision.HeadStuck(Position, chunks), IsImmune || Riding);
         // An unloaded body is mild; a hit changes the health, which marks the status itself
         var heatBefore = Status.Exposure.NetHeat;
         var coldBefore = Status.Exposure.NetCold;

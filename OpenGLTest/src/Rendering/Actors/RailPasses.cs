@@ -17,7 +17,8 @@ namespace VoxelEngine.Rendering.Actors;
 /// <summary>
 /// The railway's draws: every span as track pieces (<see cref="RailModels"/>) set end to end along its curve, each lit by
 /// the world where it lies; the carts, posed between their steps and leaning into curves; the ghost of the span the
-/// local player would lay next, tinted green or red; and at each switch the first piece of every way it is set to,
+/// local player would lay next, tinted green or red, or the first pieces of the start it would set; the section it points
+/// out, tinted, with its cracks (<see cref="RenderCracks"/>); and at each switch the first piece of every way it is set to,
 /// tinted gold. One instanced draw a mesh and skin. A span's piece matrices are built once (a span never changes) and
 /// its light is sampled again a few spans a frame, so hundreds of spans cost little. Render thread only.
 /// </summary>
@@ -32,6 +33,12 @@ internal sealed class RailPasses : IDisposable
     private static readonly Vector4 GhostOk = new(0.2f, 0.85f, 0.25f, 0.6f);
     private static readonly Vector4 GhostRefused = new(0.95f, 0.15f, 0.1f, 0.6f);
     private static readonly Vector4 SwitchWay = new(1f, 0.75f, 0.15f, 0.55f);
+    // ...a start on free ground (one that joins track there is green, like an allowed plan), and the section pointed out
+    private static readonly Vector4 StartFree = new(0.25f, 0.65f, 1f, 0.6f);
+    private static readonly Vector4 MarkedTint = new(0.75f, 0.9f, 1f, 0.4f);
+    // How many pieces the start's preview is long, and how far a blow lifts the section it lands on, in blocks
+    private const int StartPieces = 3;
+    private const float PopLift = 0.07f;
 
     private readonly GL _gl;
     private readonly RenderManager _owner;
@@ -48,8 +55,11 @@ internal sealed class RailPasses : IDisposable
     private double _clock;
 
     // One span's pieces: their matrices, light points and light, the world box they fill, and when the light was sampled
-    private sealed class SpanPieces(Matrix4x4[] models, Vector3[] lightAt, Vector3 min, Vector3 max, uint skin)
+    private sealed class SpanPieces(Matrix4x4[] models, Vector3[] lightAt, Vector3 min, Vector3 max, uint skin, float step)
     {
+        /// <summary>How far along the span the middle of a piece lies.</summary>
+        public float AlongOf(int piece) => (piece + 0.5f) * step;
+
         public Matrix4x4[] Models { get; } = models;
         public Vector3[] LightAt { get; } = lightAt;
         public EntityLightSample[] Light { get; } = new EntityLightSample[models.Length];
@@ -76,10 +86,10 @@ internal sealed class RailPasses : IDisposable
     internal RailwaySystem? Scene { get; set; }
 
     /// <summary>
-    /// Draws the track, the carts, the ghost (<paramref name="ghost"/>, null for none) and the switch ways the camera can
-    /// see into the entity pass.
+    /// Draws the track, the carts, the local player's ghost or next start, the section it points out
+    /// (<paramref name="mark"/>, null for none) and the switch ways the camera can see into the entity pass.
     /// </summary>
-    internal void Render(Camera camera, RailwaySystem rail, TrackPlan? ghost, double now)
+    internal void Render(Camera camera, RailwaySystem rail, TrackMark? mark, double now)
     {
         if (camera == null || _piece == null) return;
         _clock = now;
@@ -88,7 +98,7 @@ internal sealed class RailPasses : IDisposable
         Sync(rail.Graph);
         var eye = camera.Position;
         var budget = LightBudget;
-        foreach (var (_, pieces) in _spans)
+        foreach (var (id, pieces) in _spans)
         {
             if (!Visible(pieces, frustum, eye)) continue;
             if (_clock - pieces.LitAt > LightMaxAgeSeconds && budget > 0)
@@ -96,15 +106,55 @@ internal sealed class RailPasses : IDisposable
                 Relight(pieces);
                 budget -= pieces.Models.Length;
             }
+            var marked = mark is { } m && m.SpanId == id ? mark : null;
             for (var i = 0; i < pieces.Models.Length; i++)
-                Add(_piece, pieces.Skin, pieces.Models[i], viewProj, pieces.Light[i], default);
+                if (marked is { } on && on.Section.Holds(pieces.AlongOf(i)))
+                    Add(_piece, pieces.Skin, Lifted(pieces.Models[i], on), viewProj, pieces.Light[i], MarkedTint);
+                else
+                    Add(_piece, pieces.Skin, pieces.Models[i], viewProj, pieces.Light[i], default);
         }
         AddSwitchWays(rail.Graph, frustum, viewProj, eye);
-        if (ghost != null) AddGhost(ghost, viewProj);
+        if (rail.Ghost is { } ghost) AddGhost(ghost, viewProj);
+        else if (rail.NextStart is { } start) AddStart(start, viewProj);
         foreach (var cart in rail.Carts.Carts)
             AddCart(cart, rail.Carts.Blend, frustum, viewProj);
         Draw();
     }
+
+    /// <summary>
+    /// Draws the cracks of the section being mined over its pieces: the blocks' break sprite, seen from above
+    /// (<c>uPlanar</c> in break-vertex.glsl), so it breaks across rails and sleepers alike.
+    /// </summary>
+    internal void RenderCracks(Camera camera, TrackMark mark)
+    {
+        if (_piece == null || mark.Progress <= 0f || !_spans.TryGetValue(mark.SpanId, out var pieces)) return;
+        var shader = _owner.BreakShader;
+        shader.Use();
+        _gl.DepthMask(false);
+        _gl.Enable(EnableCap.Blend);
+        _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+        shader.SetUniform("uFrame", (float)Math.Clamp((int)(mark.Progress * PlayerConfig.BreakOverlayFrames), 0,
+            PlayerConfig.BreakOverlayFrames - 1));
+        shader.SetUniform("uPlanar", 1f);
+        _owner.Units.BindUnit(0, TextureTarget.Texture2DArray, _owner.BreakProgressTexture);
+        var viewProj = camera.GetViewProjection();
+        for (var i = 0; i < pieces.Models.Length; i++)
+        {
+            if (!mark.Section.Holds(pieces.AlongOf(i))) continue;
+            // Two pieces share one square of the sprite, so it runs on over the joint between them
+            shader.SetUniform("uUvOffset", new Vector2(i % 2 == 0 ? 0.25f : 0.75f, 0.5f));
+            shader.SetUniform("uUvScale", Vector2.One);
+            // A hair larger than the piece, so the cracks never fight its faces
+            shader.SetUniform("uMVP", Matrix4x4.CreateScale(1.01f, 1.04f, 1.01f) * Lifted(pieces.Models[i], mark) * viewProj);
+            _piece.Render();
+        }
+        shader.SetUniform("uPlanar", 0f);
+        _gl.DepthMask(true);
+    }
+
+    // A piece of the section just hit, hopping off its bed
+    private static Matrix4x4 Lifted(in Matrix4x4 model, TrackMark mark) =>
+        mark.Pop <= 0f ? model : model * Matrix4x4.CreateTranslation(0f, PopLift * mark.Pop, 0f);
 
     /// <summary>The track pieces and carts inside the near light box, as shadow casters: (mesh, skin, model) each.</summary>
     internal IReadOnlyList<(Mesh Mesh, uint Skin, Matrix4x4 Model)> Casters(RailwaySystem rail, Frustum frustum, Vector3 eye)
@@ -161,7 +211,7 @@ internal sealed class RailPasses : IDisposable
             min = Vector3.Min(min, point - new Vector3(0.6f));
             max = Vector3.Max(max, point + new Vector3(0.6f));
         }
-        return new SpanPieces(models, lightAt, min, max, skin);
+        return new SpanPieces(models, lightAt, min, max, skin, step);
     }
 
     private static bool Visible(SpanPieces pieces, Frustum frustum, Vector3 eye)
@@ -205,6 +255,18 @@ internal sealed class RailPasses : IDisposable
         var light = _owner.LightAt(ghost.Curve.PointAt(ghost.Curve.Length * 0.5f) + new Vector3(0f, 0.5f, 0f));
         foreach (var model in pieces.Models)
             Add(_piece!, _newSkin, Matrix4x4.CreateTranslation(0f, 0.03f, 0f) * model, viewProj, light, tint);
+    }
+
+    // The start the next click would set: a short run of track along the way it would leave in
+    private void AddStart(TrackEnd start, in Matrix4x4 viewProj)
+    {
+        var tint = start.NodeId != 0 ? GhostOk : StartFree;
+        var light = _owner.LightAt(start.Position + new Vector3(0f, 0.5f, 0f));
+        for (var i = 0; i < StartPieces; i++)
+        {
+            var at = start.Position + start.Outward * ((i + 0.5f) * RailModels.PieceLength) + new Vector3(0f, 0.03f, 0f);
+            Add(_piece!, _newSkin, Oriented(start.Outward, at, 1f), viewProj, light, tint);
+        }
     }
 
     // --- Carts ---

@@ -218,7 +218,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a thrown, a ground and a held form seen by a second client and a charge the server
                                #   times: FormsALoopbackTests;
                                #   field forms hurting a mob and shown to a watcher in their shapes, a bubble, a starved
-                               #   maw, a single repeat and a pulse's shattering: FieldFormsServerTests);
+                               #   maw, a single repeat and a pulse's shattering: FieldFormsServerTests;
+                               #   a body in the way of a placed block, a head stuck in a block and sand landing on a
+                               #   player and a mob: EntityBlockServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters, the heal aura (HealAuraTests)
@@ -227,7 +229,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     LavaStirs/                 # a lava stir's weight, the store that ages the ones left behind, the packing and the
                                #   array size both shader stages declare (LavaStirTests)
     Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write
-  Player/                      # camera, physics, water phases and swimming, health and fall tracking,
+  Player/                      # camera, physics, water phases and swimming, health and fall tracking, suffocation (SuffocationTests),
                                #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the saved-player restore,
                                #   the bow string's geometry (BowStringTests), pick grip and recovery (PickaxeMotionTests),
                                #   eating reach and once-per-bite crumbs (EatingPoseTests), the bandage wrap's rest-to-rest
@@ -237,8 +239,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Railway/                     # the track rules (TrackPlannerTests: straight and arc spans, arc length, every limit, bridged
                                #   gaps, joins without a gap or kink, switches, freed cells), the cart motion (CartMotionTests:
                                #   energy, no runaway, friction, frame-rate independence, switches and steering, track ends,
-                               #   drives, unloaded chunks, the rider's push), a client's smooth mirror (CartMirrorTests) and the save
-                               #   (RailSavesTests); the loopback
+                               #   drives, unloaded chunks, the rider's push), a client's smooth mirror (CartMirrorTests), the save
+                               #   (RailSavesTests), taking up one section of a span (TrackCutTests) and the blows it takes, by a
+                               #   pickaxe only (TrackMiningTests); the loopback
                                #   RailServerTests (laying, two riders, a shared chest cart) sit in Networking/ServerSide/
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue; the spell
                                #   circles' learn, bind, discover and selfcast requirements and the shipped path to a first cast (QuestCircleTests)
@@ -257,7 +260,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   software and unknown hardware, the GPU kind from real strings) and the presets
                                #   (apply every option, Custom after an edit, first start vs a saved file, Reset), the
                                #   VOXEL_GRAPHICS override's token order and rejects (GraphicsOverrideTests)
-  Simulation/                  # the main-thread simulations: fluids (hot water: HotWaterTests; oil beside water and lava: OilFluidTests), falling blocks, leaf decay, tree growth
+  Simulation/                  # the main-thread simulations: fluids (hot water: HotWaterTests; oil beside water and lava: OilFluidTests), falling blocks and what they land on (FallingBlockStrikeTests), leaf decay, tree growth
                                #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
                                #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
                                #   MudTests: dirt soaking to mud on its tick; FarmlandTickTests: moisture reach, crops grow

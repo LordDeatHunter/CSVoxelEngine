@@ -79,6 +79,10 @@ public static class SimulationConfig
     public const int TreeHitMaxDamage = 45;
     public const float TreeHitCooldownSeconds = 0.8f;
     public const float TreeHitShoveSpeed = 6f;
+
+    /// <summary>How far a falling block (sand, gravel) comes down on a body unfelt, in blocks; past it every whole block
+    /// hurts more (<c>FallingBlockStrikes</c>).</summary>
+    public const float FallingBlockSafeBlocks = 3f;
     public const float TreeHitShoveLift = 3f;
     // A block hitting the ground faster than this (blocks/s) is the thud
     public const float TreeFellImpactSpeed = 3f;

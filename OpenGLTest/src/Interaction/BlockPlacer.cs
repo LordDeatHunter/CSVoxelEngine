@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Entities;
 using VoxelEngine.Juice;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.ServerSide;
@@ -229,19 +230,41 @@ internal sealed class BlockPlacer
             JuiceConfig.PlaceDustSize, columns: _chunkManager.ColumnSource);
     }
 
+    // How far a body may reach into a cell and still not be in its way: a mob standing right beside or on it. Its box
+    // test has a slack of its own to take back first (Mob.OverlapsBox)
+    private const float BodyTouchBlocks = 0.06f;
+
     /// <summary>
-    /// Whether a solid block in <paramref name="cell"/> would trap a player: on a server every
-    /// connected player's body counts (the server's own camera is nobody), elsewhere the local
-    /// player's.
+    /// Whether a solid block in <paramref name="cell"/> would close over a body: any living player's (a server's connected
+    /// players; elsewhere the local one and, on a client, the others it is shown), any mob's but an ambient critter's, or
+    /// primed TNT.
     /// </summary>
     private bool BodyBlocksPlacement(Vector3 cell)
     {
-        if (!_serverMode)
-            return Camera.OverlapsPlayer(cell);
-        var players = ServerPlayers;
-        for (var i = 0; i < players.Count; i++)
-            if (PlayerContext.BodyOverlapsCell(players[i].Position, cell))
+        if (_serverMode)
+        {
+            foreach (var player in ServerPlayers)
+                if (!player.IsDead && PlayerContext.BodyOverlapsCell(player.Position, cell))
+                    return true;
+        }
+        else
+        {
+            if (Camera.OverlapsPlayer(cell)) return true;
+            foreach (var player in _world.RemotePlayers)
+                if (!player.IsDead && PlayerContext.BodyOverlapsCell(player.Eye, cell))
+                    return true;
+        }
+
+        var center = cell.Floor() + new Vector3(0.5f);
+        foreach (var mob in _world.Mobs)
+            if (!mob.IsAmbient && !mob.IsDead && mob.OverlapsBox(center, 0.5f - BodyTouchBlocks))
                 return true;
+        foreach (var tnt in _world.PrimedTnt)
+        {
+            var apart = Vector3.Abs(tnt.Position - center);
+            if (MathF.Max(apart.X, MathF.Max(apart.Y, apart.Z)) < 0.5f + PrimedTnt.HalfExtent - BodyTouchBlocks)
+                return true;
+        }
         return false;
     }
 
@@ -283,7 +306,7 @@ internal sealed class BlockPlacer
         if (_falling.OverlapsAny((int)placePos.X, (int)placePos.Y, (int)placePos.Z))
             return false;
 
-        // A solid block inside a player's body would trap them (or force the physics to
+        // A solid block inside a player's or a mob's body would trap them (or force the physics to
         // shove them out); non-solid blocks are fine to stand in. Flying is noclip but the
         // placement is still refused, so dropping out of flight never leaves the player buried.
         if (BlockType.IsSolid(blockId) && BodyBlocksPlacement(placePos))

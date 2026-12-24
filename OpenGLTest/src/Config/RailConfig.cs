@@ -107,6 +107,14 @@ public static class RailConfig
     /// <summary>How hard a cart shoves a body aside, in blocks per second.</summary>
     public const float ShoveSpeed = 4f;
 
+    // --- Mining track ---
+    /// <summary>The damage a section of track takes before a pickaxe breaks it (<c>TrackMining</c>), like a block's
+    /// hardness.</summary>
+    public const float TrackHardness = 8f;
+
+    /// <summary>How long a section keeps the damage it took after the last blow, in seconds.</summary>
+    public const float TrackMendSeconds = 2f;
+
     // --- Placing and reach ---
     /// <summary>How near to a span a cart is set down, in blocks from the aim.</summary>
     public const float PlaceReachBlocks = 0.8f;

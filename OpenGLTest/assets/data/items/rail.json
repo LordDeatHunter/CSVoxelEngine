@@ -2,10 +2,11 @@
   // Rail: track is laid with it, freely, span by span (Railway/RailClicks). Right-click the ground to set a span's start
   // (it leaves along the way you look, snapped to sixteen headings; right-click a track end to go on from it), then
   // right-click where it should end: the ghost shows the span green, or red with the reason it cannot be laid. A span
-  // costs its length in rails (data/railway/track.json). Sneak-click drops the start. Left-click track to take it up.
+  // costs its length in rails (data/railway/track.json). Crouch and the wheel turn the end placed next; a crouched click
+  // with no turn made drops the start. A pickaxe takes laid track up, a rail and its neighbors at a time.
   // Sprite from tools/generate-railway-art.py.
   "name": "Rail",
-  "description": "Right-click the ground to start a track, right-click again where it ends. It curves and climbs as you aim. Sneak-click cancels; hit track to take it up.",
+  "description": "Right-click the ground to start a track, right-click again where it ends. It curves and climbs as you aim. Crouch and scroll to turn it, crouch-click to cancel. Mine track with a pickaxe to take it up.",
   "texture": "assets/textures/items/rail.png",
   "rail": "track"
 }

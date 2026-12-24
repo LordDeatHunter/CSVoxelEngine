@@ -85,7 +85,7 @@ public sealed class RailTunnelStampTests : IDisposable
                     $"the track from {span.Start} to {span.End} is blocked at ({x}, {y}, {z}) by {region.Cell(x, y, z).Id}"
                     + $" / {region.Cell(x, y + 1, z).Id}");
             }
-            Assert.True(TrackRules.Supported(curve, terrain, limits) == true, $"the track from {span.Start} to {span.End} lacks ground");
+            Assert.True(TrackRules.Supported(curve, terrain, limits, out _) == true, $"the track from {span.Start} to {span.End} lacks ground");
             checkedSpans++;
         }
         _output.WriteLine($"{checkedSpans} spans of {links.Count} lines and their stations hold");

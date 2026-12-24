@@ -70,6 +70,26 @@ public sealed class CartManager(bool mirror)
         return cart;
     }
 
+    /// <summary>
+    /// Moves the carts of a span that was cut (<see cref="TrackCut"/>) onto the stubs they stand on; one on the section
+    /// taken out keeps the span that is gone, so its next step derails it.
+    /// </summary>
+    public void Rehome(TrackSpan span, TrackSection section, TrackCut cut, TrackGraph graph)
+    {
+        foreach (var cart in _carts)
+        {
+            if (cart.SpanId != span.Id) continue;
+            if (cut.Before is { } before && cart.Distance < section.From)
+                (cart.SpanId, cart.Distance) = (before.Id, cart.Distance / section.From * before.Length);
+            else if (cut.After is { } after && cart.Distance > section.To)
+                (cart.SpanId, cart.Distance) =
+                    (after.Id, (cart.Distance - section.To) / (span.Length - section.To) * after.Length);
+            else
+                continue;
+            CartMotion.Pose(cart, graph);
+        }
+    }
+
     /// <summary>Takes a cart out.</summary>
     public void Remove(Cart cart)
     {

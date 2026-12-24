@@ -219,6 +219,18 @@ changes), which a client mirrors (`ClientMirror.ApplyNetworkAir`). `HudRenderer.
 (`assets/textures/ui/bubble.png`) over the hearts, right-aligned, emptying from the left,
 shown only below a full lung. `BreathTests`, `visual-examples/drowning.json` (`VOXEL_TIME=147`).
 
+**Suffocation.** A head stuck in a block (`BodyCollision.HeadStuck`, a hair of a box at the eye under the body's own
+collision rule, so leaves, cobwebs and whatever else a body passes through never count) takes
+`PlayerConfig.SuffocationDamagePerTick` every `SuffocationTickSeconds` (`PlayerHealth.UpdateSuffocation`,
+`DamageSource.Suffocation`, past armor); the first blow waits a whole tick, so a brush is free. Creative, flight, a mount, a
+cart seat and an arrival are immune. Ticked where the lava is, in singleplayer and on a server. `SuffocationTests`.
+
+**Falling blocks.** Sand or gravel coming down on a body from more than `SimulationConfig.FallingBlockSafeBlocks` hurts it
+(`FallingBlockStrikes`, called by `FallingBlockManager` for each cube right after its step, on the authoritative side):
+a heart per whole block past that for a player (`DamageSource.FallingBlock`, armor as against a fall), a mob's own fall
+share for a mob. The drop is measured to the body's top and a cube hits a body once a fall (`FallingBlock.TryStrike`).
+`FallingBlockStrikeTests`, `EntityBlockServerTests`.
+
 **Lava.** A body touching lava burns for `PlayerHealth.LavaDamagePerTick` (10 HP) every
 `LavaTickSeconds` (0.5 s), i.e. 20 HP/s, and catches the `burning` status effect while it is in the
 pool, so the fire rides out with it for the effect's own duration; creative and flight are immune.

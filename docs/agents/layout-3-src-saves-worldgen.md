@@ -6,8 +6,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
     Railway/                   # freely laid track and the carts on it (see railway.md); GL-free but RailwaySystem's wiring
       RailwaySystem.cs         # World.Railway: the graph, carts, watch, clicks, riding and generated track; laying, breaking,
                                #   switching, carts set, hit, ridden and steered on the authoritative side; the client's apply
-      RailClicks.cs            # a player's clicks: the start of a span and its second click, carts set on track, carts and
-                               #   switches right-clicked, strikes on carts and spans; the ghost of the next span
+      RailClicks.cs            # a player's clicks: the start of a span and its second click, the wheel's turn of either, carts
+                               #   set on track, carts and switches right-clicked, strikes on carts; the ghost of the next span
       RailItems.cs             # the lowest-id item of each RailRole (the rails a broken span gives back, a broken cart's item)
       RailWorld.cs             # ICartWorld over the chunks: loaded points, track drives under or beside a point, buffer stops
       CartBodies.cs            # players and mobs in a cart's way: pushed aside, hurt by its speed
@@ -19,13 +19,16 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       TrackCurve.cs            # a span's cubic curve with its arc-length table: points, directions, radius and grade
       TrackHeading.cs          # the sixteen headings and yaw helpers
       TrackPlanner.cs          # a click's start (a new point or a track end) and the plan to an end point; laying a plan
+      TrackSection.cs, TrackCut.cs  # a stretch of a span (a rail and its neighbors), and cutting it out: the stubs left
+      TrackMining.cs, TrackBlow.cs  # one player's blows on a section: damage, pace, mending; what a blow came to
+      TrackMark.cs             # the section the local player points out, as the renderer draws it
       TrackPlan.cs, TrackEnd.cs, TrackVerdict.cs  # a planned span, its ends, and why the rules refuse it (the ghost's reason)
       TrackRules.cs            # the laying rules: length, radius, grade, clearance and support (short gaps bridged)
       TrackLimits.cs, TrackLimitsLoader.cs  # the rules' numbers (data/railway/track.json)
       TrackTerrain.cs          # the solid-cell view the rules read (chunks, or a stub in tests)
       TrackLook.cs             # New (iron on oak) or Old (rusty, worldgen's)
       TrackChange.cs, TrackChangeKind.cs  # a journal entry the server streams to its clients
-      TrackWatch.cs            # cell writes under or through track (CellWriteHook.Track): spans to judge, broken when unheld
+      TrackWatch.cs            # cell writes under or through track (CellWriteHook.Track): spans to judge, sections cut when unheld
       TrackGenerator.cs        # worldgen's entry point: a pure per-chunk-column Layout of GeneratedSpan (empty until set)
       GeneratedSpan.cs, TrackGeneration.cs  # one generated span (and its cart); laying them once per column as chunks load
       Carts/                   # the carts: Cart (span, distance, speed, rider, load), CartMotion (the fixed step: slope,
@@ -119,6 +122,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   server's queued PickupFx for the broadcast
       FallingBlockManager.cs   # owns gravity-affected blocks: topples a falls block
                                #   into a FallingBlock entity when its support goes away
+      FallingBlockStrikes.cs   # a falling cube's blow on the players and mobs under it, by how far it fell
       Fluids/                  # the fluid simulation, namespace VoxelEngine.Simulation.Fluids
         FluidCells.cs          # the tick's cell access: its own ChunkCellCache and the Write hooks
         HotWater.cs            # the hot-water rule: a freezing fluid touching a heatsWater block or within its reach over it

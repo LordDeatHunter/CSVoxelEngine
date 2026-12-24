@@ -194,6 +194,10 @@ public static class PlayerConfig
     public const float DrownTickSeconds = 1f;
     public const int DrownDamagePerTick = 10;
 
+    // --- Suffocation (PlayerHealth.UpdateSuffocation): a head stuck in a block takes a blow every tick ---
+    public const float SuffocationTickSeconds = 0.5f;
+    public const int SuffocationDamagePerTick = 5;
+
     // --- Passive regeneration: out of combat (no damage taken or dealt for RegenDelaySeconds) the
     // pool refills; sprinting slows it by RegenSprintFactor (0 would halt it) ---
     public const float RegenDelaySeconds = 8f;
@@ -201,7 +205,8 @@ public static class PlayerConfig
     public const float RegenSprintFactor = 0.25f;
 
     // --- Armor (ArmorRules): a blow keeps at least this much through any armor, by what dealt it; a source
-    // with no entry keeps GearConfig.UniversalMinDamage. Drowning and magic (burning, frostburn) ignore armor. ---
+    // with no entry keeps GearConfig.UniversalMinDamage. Drowning, suffocation and magic (burning, frostburn) ignore
+    // armor. ---
     public const int ArmorMinDamageMob = 2;
     public const int ArmorMinDamageFall = 3;
     public const int ArmorMinDamageLava = 3;

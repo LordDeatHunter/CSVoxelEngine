@@ -87,6 +87,68 @@ public sealed class TrackPlannerTests
     }
 
     [Fact]
+    public void TheWheelTurnsAFreeStartByWholeHeadingsAndAJointOntoItsOtherSide()
+    {
+        var graph = new TrackGraph();
+        var free = TrackPlanner.StartAt(graph, OnGround(0, 0), 0.1f);
+        Assert.Equal(TrackHeading.YawOf(TrackHeading.Nearest(free.Yaw) + 3),
+            TrackPlanner.StartAt(graph, OnGround(0, 0), 0.1f, turn: 3).Yaw, 4);
+
+        // A joint keeps the track's own line, or the two would meet in a kink: a notch leaves it the other way
+        TrackPlanner.Lay(graph, PlanFrom(graph, OnGround(0, 0), 0f, OnGround(12, 0), Flat()), TrackLook.New);
+        var onward = TrackPlanner.StartAt(graph, OnGround(12, 0), 0f);
+        var turned = TrackPlanner.StartAt(graph, OnGround(12, 0), 0f, turn: 1);
+        Assert.Equal(onward.NodeId, turned.NodeId);
+        Assert.Equal(onward.Yaw, turned.Yaw);
+        Assert.Equal(-onward.Sign, turned.Sign);
+    }
+
+    [Theory]
+    [InlineData(80f)]
+    [InlineData(100f)]
+    [InlineData(-80f)]
+    [InlineData(-100f)]
+    public void AnEndLookedAtFromTheSideGoesOnPastItself(float yawDegrees)
+    {
+        var graph = new TrackGraph();
+        TrackPlanner.Lay(graph, PlanFrom(graph, OnGround(0, 0), 0f, OnGround(12, 0), Flat()), TrackLook.New);
+
+        var far = TrackPlanner.StartAt(graph, OnGround(12, 0), MathUtils.ToRadians(yawDegrees));
+        var near = TrackPlanner.StartAt(graph, OnGround(0, 0), MathUtils.ToRadians(yawDegrees));
+
+        Assert.True(far.Outward.X > 0.9f);
+        Assert.True(near.Outward.X < -0.9f);
+    }
+
+    [Fact]
+    public void TheAimTakesTheSpanAtThePointItCrosses()
+    {
+        var graph = new TrackGraph();
+        TrackPlanner.Lay(graph, PlanFrom(graph, OnGround(0, 0), 0f, OnGround(12, 0), Flat()), TrackLook.New);
+        var over = OnGround(6, 0);
+        var eye = over + new Vector3(0f, 1.7f, 3f);
+
+        Assert.True(graph.Pick(eye, Vector3.Normalize(over - eye), 10f, 0.55f, out _, out _, out var along));
+
+        Assert.Equal(6f, along, 0.26f);
+    }
+
+    [Fact]
+    public void TheWheelTurnsAFreeEndButNotOneThatJoinsTrack()
+    {
+        var graph = new TrackGraph();
+        var start = TrackPlanner.StartAt(graph, OnGround(0, 0), 0f);
+        var turned = TrackPlanner.Plan(graph, start, OnGround(20, 0), Flat(), Limits, turn: 2);
+        Assert.True(turned.Ok, turned.Reason);
+        Assert.Equal(2, TrackHeading.Nearest(TrackHeading.YawOf(turned.Curve.DirectionAt(turned.Curve.Length))));
+
+        TrackPlanner.Lay(graph, PlanFrom(graph, OnGround(14, 0), 0f, OnGround(24, 0), Flat()), TrackLook.New);
+        var plain = TrackPlanner.Plan(graph, start, OnGround(14, 0), Flat(), Limits);
+        var joined = TrackPlanner.Plan(graph, start, OnGround(14, 0), Flat(), Limits, turn: 2);
+        Assert.Equal(plain.Curve.DirectionAt(plain.Curve.Length), joined.Curve.DirectionAt(joined.Curve.Length));
+    }
+
+    [Fact]
     public void AShortGapIsBridgedAndAWideOneIsNot()
     {
         var bridge = (int)MathF.Floor(Limits.MaxBridgeBlocks) - 1;

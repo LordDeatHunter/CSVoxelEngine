@@ -96,6 +96,15 @@ internal static class BodyCollision
     public static bool BodyCollides(Vector3 eyePosition, ChunkManager chunkManager) =>
         BoxCollides(BodyMin(eyePosition), BodyMax(eyePosition), chunkManager);
 
+    // Half the box around the eye that has to be clear of blocks to breathe
+    private const float HeadProbe = 0.05f;
+
+    /// <summary>Whether a head at <paramref name="eye"/> is stuck in a block, by the very rule of
+    /// <see cref="BodyCollides"/>: leaves, cobwebs and whatever else a body passes through never smother it, nor does an
+    /// unloaded cell.</summary>
+    internal static bool HeadStuck(Vector3 eye, ChunkManager chunkManager) =>
+        BoxCollides(eye - new Vector3(HeadProbe), eye + new Vector3(HeadProbe), chunkManager);
+
     /// <summary>Whether the box from <paramref name="min"/> to <paramref name="max"/> overlaps what blocks the player's
     /// body, by the very rule of <see cref="BodyCollides"/>: the ledge probes (<see cref="Ledge.LedgeRules"/>) test the
     /// space in front of and over the body with it, so a slab or a stair is caught by its real shape.</summary>
@@ -139,13 +148,13 @@ internal static class BodyCollision
     }
 
     /// <summary>The lower corner of the player body whose eye is at <paramref name="eye"/>.</summary>
-    private static Vector3 BodyMin(Vector3 eye) => new(
+    internal static Vector3 BodyMin(Vector3 eye) => new(
         eye.X - PlayerPhysics.PlayerRadius,
         eye.Y - Camera.EyeHeight,
         eye.Z - PlayerPhysics.PlayerRadius);
 
     /// <summary>The upper corner of the player body whose eye is at <paramref name="eye"/>.</summary>
-    private static Vector3 BodyMax(Vector3 eye) => new(
+    internal static Vector3 BodyMax(Vector3 eye) => new(
         eye.X + PlayerPhysics.PlayerRadius,
         eye.Y - Camera.EyeHeight + PlayerPhysics.PlayerHeight,
         eye.Z + PlayerPhysics.PlayerRadius);

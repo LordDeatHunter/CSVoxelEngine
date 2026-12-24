@@ -24,7 +24,7 @@ public static class TrackRules
         if (curve.MinRadius() < limits.MinRadiusBlocks) return TrackVerdict.TooSharp;
         if (curve.MaxGrade() > limits.MaxGrade + 1e-3f) return TrackVerdict.TooSteep;
         if (Clearance(curve, terrain) is { } blocked and not TrackVerdict.Ok) return blocked;
-        return Supported(curve, terrain, limits) switch
+        return Supported(curve, terrain, limits, out _) switch
         {
             null => TrackVerdict.NotLoaded,
             false => TrackVerdict.NoGround,
@@ -35,27 +35,33 @@ public static class TrackRules
     /// <summary>
     /// Whether the ground holds the span up: a solid cell within <see cref="TrackLimits.SupportDepth"/> under its bed at
     /// least every <see cref="TrackLimits.MaxBridgeBlocks"/> along it (shorter gaps are bridged). Null when a cell it
-    /// needs is not loaded.
+    /// needs is not loaded. When it is false, <paramref name="gap"/> is the first stretch that hangs too long, from the
+    /// last point held before it to the next one after.
     /// </summary>
-    public static bool? Supported(TrackCurve curve, TrackTerrain terrain, TrackLimits limits)
+    public static bool? Supported(TrackCurve curve, TrackTerrain terrain, TrackLimits limits, out TrackSection gap)
     {
-        var gap = 0f;
+        gap = default;
         var steps = Math.Max(1, (int)MathF.Ceiling(curve.Length / SupportStepBlocks));
         var stride = curve.Length / steps;
         for (var i = 0; i <= steps; i++)
         {
-            var point = curve.PointAt(i * stride);
-            var held = HeldAt(point, terrain, limits.SupportDepth);
-            if (held == null) return null;
-            if (held.Value)
+            var along = i * stride;
+            var held = HeldAt(curve.PointAt(along), terrain, limits.SupportDepth);
+            var hangs = gap.Length > limits.MaxBridgeBlocks + 1e-3f;
+            if (held == null) return hangs ? false : null;
+            if (!held.Value)
             {
-                gap = 0f;
+                gap = gap with { To = along };
                 continue;
             }
-            if (i > 0) gap += stride;
-            if (gap > limits.MaxBridgeBlocks + 1e-3f) return false;
+            if (hangs)
+            {
+                gap = gap with { To = along };
+                return false;
+            }
+            gap = new TrackSection(along, along);
         }
-        return true;
+        return gap.Length <= limits.MaxBridgeBlocks + 1e-3f;
     }
 
     /// <summary>The cell holding up the bed at <paramref name="point"/>: the first solid one within

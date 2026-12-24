@@ -8,7 +8,8 @@ namespace VoxelEngine.Railway;
 /// direction among the sixteen, or the end of track already there, which the new span continues in its own direction),
 /// a second click the end. The end's direction makes the span a circular arc (the start's turned by twice the turn to
 /// the chord, snapped to the sixteen), so a click straight ahead lays a straight line and one off to the side a smooth
-/// curve; a click on an existing node joins it, against the side that faces the start. The grade follows the chord, so
+/// curve; a click on an existing node joins it, against the side that faces the start. The layer turns either end on by
+/// steps of the sixteen (the wheel, <see cref="RailClicks.Turn"/>). The grade follows the chord, so
 /// a span up a hill is an even slope and two in a row climb on without a bump. <see cref="Plan"/> builds and judges a
 /// span, which the ghost shows; <see cref="Lay"/> puts a judged plan into the graph. GL-free.
 /// </summary>
@@ -20,27 +21,38 @@ public static class TrackPlanner
     /// <summary>The largest turn one span makes from its start's direction, in radians (a quarter turn).</summary>
     public const float MaxTurn = MathF.PI / 2f;
 
+    // How little of the look may lie along a track end for it to count as seen from the side (the cosine)
+    private const float SidewaysLook = 0.4f;
+
     /// <summary>
     /// The start a first click at <paramref name="point"/> (the top of the clicked block) sets, looking along
     /// <paramref name="lookYaw"/>: the node there, on the side that best faces the look, or a new point with the look's
-    /// direction snapped to the sixteen.
+    /// direction snapped to the sixteen; a look from the side of an end of track goes on past the end.
+    /// <paramref name="turn"/> steps turn a new point's direction on; a node keeps its
+    /// own, so there each step only swaps the side the span leaves on.
     /// </summary>
-    public static TrackEnd StartAt(TrackGraph graph, Vector3 point, float lookYaw)
+    public static TrackEnd StartAt(TrackGraph graph, Vector3 point, float lookYaw, int turn = 0)
     {
         var look = TrackHeading.Horizontal(lookYaw);
         if (graph.NodeNear(point, NodeSnapBlocks) is { } node)
         {
-            var sign = Vector3.Dot(node.Outward(1).FlattenY(), look) >= 0f ? 1 : -1;
-            return new TrackEnd(node.Id, node.Position, node.Yaw, node.Grade, sign);
+            var onward = Vector3.Dot(node.Outward(1).FlattenY(), look);
+            var sign = onward >= 0f ? 1 : -1;
+            // Looked at from the side, an end of track goes on past its end, not back over itself
+            if (MathF.Abs(onward) < SidewaysLook && node.Side(sign).Count > 0 && node.Side(-sign).Count == 0) sign = -sign;
+            return new TrackEnd(node.Id, node.Position, node.Yaw, node.Grade, turn % 2 == 0 ? sign : -sign);
         }
-        return new TrackEnd(0, point, TrackHeading.Snap(lookYaw), 0f, 1);
+        return new TrackEnd(0, point, TrackHeading.Turned(lookYaw, turn), 0f, 1);
     }
 
     /// <summary>
     /// The span from <paramref name="start"/> to a second click at <paramref name="endPoint"/>, judged against the rules
     /// and the blocks (never the rails: the caller knows the layer's pack). Its rails are what it costs.
+    /// <paramref name="turn"/> steps turn the end's direction on from the arc's own (an S-curve, a lane beside the
+    /// first); an end that joins a node keeps the node's.
     /// </summary>
-    public static TrackPlan Plan(TrackGraph graph, TrackEnd start, Vector3 endPoint, TrackTerrain terrain, TrackLimits limits)
+    public static TrackPlan Plan(TrackGraph graph, TrackEnd start, Vector3 endPoint, TrackTerrain terrain, TrackLimits limits,
+        int turn = 0)
     {
         var startOut = start.Outward.FlattenY().NormalizeSafeOr(Vector3.UnitX);
         var startYaw = TrackHeading.YawOf(startOut);
@@ -52,7 +64,8 @@ public static class TrackPlanner
         var grade = run > 1e-3f ? chord.Y / run : 0f;
         var chordYaw = run > 1e-3f ? TrackHeading.YawOf(chord) : startYaw;
         var turnToChord = TrackHeading.Turn(startYaw, chordYaw);
-        var sharp = MathF.Abs(turnToChord) > MaxTurn / 2f + 1e-3f;
+        // A turned end is no arc of its chord: how tight its curve gets is the radius rule's to judge
+        var sharp = (turn == 0 || endNode != null) && MathF.Abs(turnToChord) > MaxTurn / 2f + 1e-3f;
 
         // A new start takes the chord's grade, so a span up a hill is one even slope
         if (start.NodeId == 0) start = start with { Grade = grade };
@@ -67,7 +80,7 @@ public static class TrackPlanner
         else
         {
             var clamped = Math.Clamp(turnToChord, -MaxTurn / 2f, MaxTurn / 2f);
-            var endYaw = TrackHeading.Snap(startYaw + 2f * clamped);
+            var endYaw = TrackHeading.Turned(startYaw + 2f * clamped, turn);
             end = new TrackEnd(0, endPoint, endYaw, grade, -1);
         }
 

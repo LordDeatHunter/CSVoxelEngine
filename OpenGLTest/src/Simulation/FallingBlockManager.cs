@@ -25,6 +25,10 @@ public class FallingBlockManager
     /// </summary>
     internal System.Action<int, int, int>? PopUnsupported { get; set; }
 
+    /// <summary>Hurts whoever a cube came down on, called for each cube right after its step; the world wires it to
+    /// <see cref="FallingBlockStrikes"/> on the authoritative side.</summary>
+    internal System.Action<FallingBlock>? Strike { get; set; }
+
     /// <summary>
     /// Every cube the last <see cref="Update"/> wrote back as a block, with how far it fell and whether
     /// it settled under water; valid until the next one. The world raises the settling dust from it
@@ -95,6 +99,7 @@ public class FallingBlockManager
         {
             var block = _falling[i];
             block.Update(deltaTime, chunks);
+            Strike?.Invoke(block);
 
             // Wedged somewhere physics cannot free it from: break it into its usual drops
             // rather than hovering forever

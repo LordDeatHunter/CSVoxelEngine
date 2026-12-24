@@ -32,6 +32,12 @@ public enum DamageSource : byte
     /// <summary>The cold gauge's hits past its threshold (<see cref="Climate.ClimateExposure"/>): the taiga, the frozen
     /// wasteland, a snowy peak.</summary>
     Cold,
+
+    /// <summary>The head stuck in a block.</summary>
+    Suffocation,
+
+    /// <summary>A falling block (sand, gravel) coming down on the body.</summary>
+    FallingBlock,
 }
 
 /// <summary>
@@ -56,6 +62,8 @@ public static class DeathMessages
         DamageSource.Drowning => $"{player} drowned",
         DamageSource.Heat => $"{player} succumbed to the heat",
         DamageSource.Cold => $"{player} froze to death",
+        DamageSource.Suffocation => $"{player} suffocated in a wall",
+        DamageSource.FallingBlock => $"{player} was crushed by a falling block",
         _ => $"{player} died",
     };
 }

@@ -92,6 +92,17 @@ public sealed class TrackCurve
         return Vector3.Normalize(_points[i + 1] - _points[i]);
     }
 
+    /// <summary>The unit direction of travel at <paramref name="distance"/> blocks along it, from the curve itself rather
+    /// than its table: what a node set on the curve heads by.</summary>
+    public Vector3 TangentAt(float distance)
+    {
+        var (i, f) = Locate(distance);
+        var t = (i + f) / Segments;
+        var u = 1f - t;
+        var slope = u * u * (_c1 - Start) + 2f * u * t * (_c2 - _c1) + t * t * (End - _c2);
+        return slope.LengthSquared() > 1e-8f ? Vector3.Normalize(slope) : DirectionAt(distance);
+    }
+
     // The table segment holding a distance and how far through it the distance lies
     private (int Index, float Fraction) Locate(float distance)
     {

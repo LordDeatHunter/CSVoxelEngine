@@ -304,7 +304,7 @@ internal sealed class WorldRenderer
         renderManager.Stations.RenderCastings(Camera, _casting);
         renderManager.Stations.ArcanaWorks.Render(Camera, _world.Works, (float)Now);
         renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.ChestLids);
-        renderManager.Rails.Render(Camera, _world.Railway, _world.Railway.Ghost, Now);
+        renderManager.Rails.Render(Camera, _world.Railway, LeftClick.Rails.Mark, Now);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
         renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);
         renderManager.Objects.RenderFallingBlocks(Camera, _falling.Falling);
@@ -357,6 +357,7 @@ internal sealed class WorldRenderer
         // and refract over it exactly as it does over the block itself. Guarded rather than an early
         // return, which would skip the passes below.
         SetGlow(renderManager, false);
+        if (LeftClick.Rails.Mark is { } mark) renderManager.Rails.RenderCracks(Camera, mark);
         var placePopGrow = Placer.PlacePopGrowNow;
         if (LeftClick.HasSelectedBlock || LeftClick.BridgeCell != null || placePopGrow > 0f)
         {
@@ -380,7 +381,8 @@ internal sealed class WorldRenderer
                 // mining hit is under way on the real target
                 if (LeftClick.BridgeCell is { } bridgeCell && !LeftClick.IsBreaking)
                     renderManager.Selection.RenderBlockSelection(Camera, bridgeCell, LeftClick.BridgeFace);
-                else
+                // Rails in front of the block take the click, so the block behind them is not outlined
+                else if (!LeftClick.Rails.IsAimed)
                 {
                     var selectedId = Edits.BlockIdAt(LeftClick.SelectedBlockPosition);
                     renderManager.Selection.RenderBlockSelection(Camera, LeftClick.SelectedBlockPosition, LeftClick.SelectedFaceNormal, popGrow,

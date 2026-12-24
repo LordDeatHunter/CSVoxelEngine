@@ -639,8 +639,11 @@ public static class NetFraming
     /// the sky grass's tint); an older peer would misread the column payload.
     /// 172: a sky mob's entry carries its zone tier in the danger byte's tier bits (<see cref="Entities.Mob.CarriedTier"/>),
     /// since the sky's storeys make the tier depend on the height it spawned at; an older peer would read it as a
-    /// regional danger tier.</summary>
-    public const int ProtocolVersion = 172;
+    /// regional danger tier.
+    /// 173: track is mined blow by blow. A <see cref="NetIntentKind.RailStrike"/> on a span carries the distance along it,
+    /// and <see cref="NetIntentKind.RailTurn"/> turns the end of track being placed; an older peer would misread the first
+    /// and refuse the second.</summary>
+    public const int ProtocolVersion = 173;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

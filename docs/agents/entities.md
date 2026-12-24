@@ -184,7 +184,10 @@ full health (at least 1) per whole block past it, and nothing when the feet were
 update; a body box touching a burning fluid (`MobLava.BodyInLava`, sharing the cell test
 `BurningFluid.AnyInBox` with `PlayerBodyProbe.InLava`) takes `MobLava.DamagePerTick` (`MobLavaDamageShare` of its full health, at
 least 1) every `MobLavaTickSeconds` with the hit flash, leaving it clears the partial tick, and a
-death it causes rolls the loot as usual (`MobLavaTests`). `visual-examples/mob-hazards.json`
+death it causes rolls the loot as usual (`MobLavaTests`). **Suffocation**: the same call takes
+`MobSuffocationDamageShare` of its health every `MobSuffocationTickSeconds` off a mob whose head (`Mob.BreathPoint`; the
+middle of a crawler) is stuck in a block (`BodyCollision.HeadStuck`); ambient critters and bodies that move through the
+ground (`Mob.Suffocates`: the sandworm, the Magma Elemental) are exempt (`SuffocationTests`). `visual-examples/mob-hazards.json`
 (`VOXEL_TIME=147`) films the falls and the lava bath. **Body collision**: after the managers run,
 `MobSeparation.Separate` (called by `World.Update` over the rebuilt `World.Mobs`) pushes every two
 living mobs whose body boxes overlap apart along the shallower horizontal axis, each taking half unless

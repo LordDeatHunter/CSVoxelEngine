@@ -166,6 +166,9 @@ public sealed class MagmaElemental : CaveMob
     /// <inheritdoc />
     protected override bool FacesTarget => false;
 
+    /// <summary>It rises out of the magma and the rock around it.</summary>
+    protected override bool Suffocates => false;
+
     /// <summary>The way it faces, a unit vector on the ground.</summary>
     public Vector3 Heading => Forward;
 

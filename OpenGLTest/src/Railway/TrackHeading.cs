@@ -24,6 +24,10 @@ public static class TrackHeading
     /// <summary>The yaw nearest to <paramref name="yawRadians"/> among the sixteen.</summary>
     public static float Snap(float yawRadians) => YawOf(Nearest(yawRadians));
 
+    /// <summary>The yaw nearest to <paramref name="yawRadians"/> among the sixteen, turned on by
+    /// <paramref name="steps"/> of them.</summary>
+    public static float Turned(float yawRadians, int steps) => YawOf(Nearest(yawRadians) + steps);
+
     /// <summary>The horizontal unit vector of a yaw in radians.</summary>
     public static Vector3 Horizontal(float yawRadians) => new(MathF.Cos(yawRadians), 0f, MathF.Sin(yawRadians));
 

@@ -169,6 +169,7 @@ public sealed class TrackGraph
         rayDistance = reach;
         spanDistance = 0f;
         var found = false;
+        var nearest = float.PositiveInfinity;
         var (ex, ez) = ((int)MathF.Floor(eye.X) >> Chunk.SizeShift, (int)MathF.Floor(eye.Z) >> Chunk.SizeShift);
         var columns = (int)MathF.Ceiling(reach / Chunk.Size) + 1;
         var seen = new HashSet<int>();
@@ -182,11 +183,19 @@ public sealed class TrackGraph
             {
                 var point = curve.Sample(i) + new Vector3(0f, BodyLift * 0.5f, 0f);
                 var along = Vector3.Dot(point - eye, aim);
-                if (along < 0f || along >= rayDistance) continue;
-                if (Vector3.DistanceSquared(eye + aim * along, point) > radius * radius) continue;
-                found = true;
-                span = candidate;
-                rayDistance = along;
+                if (along < 0f || along >= reach) continue;
+                var apart = Vector3.DistanceSquared(eye + aim * along, point);
+                if (apart > radius * radius) continue;
+                // The nearest span is taken, at its point closest to the aim
+                if (along < rayDistance)
+                {
+                    if (span != candidate) nearest = float.PositiveInfinity;
+                    found = true;
+                    span = candidate;
+                    rayDistance = along;
+                }
+                if (span != candidate || apart >= nearest) continue;
+                nearest = apart;
                 spanDistance = curve.Length * i / curve.Segments;
             }
         }

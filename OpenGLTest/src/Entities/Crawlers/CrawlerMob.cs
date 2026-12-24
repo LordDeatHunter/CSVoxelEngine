@@ -61,6 +61,9 @@ public abstract class CrawlerMob : CaveMob
     /// <inheritdoc />
     protected override bool FacesTarget => false;
 
+    /// <inheritdoc/>
+    protected override Vector3 BreathPoint => Position;
+
     /// <inheritdoc />
     public override float SafeFallBlocks => float.PositiveInfinity;
 

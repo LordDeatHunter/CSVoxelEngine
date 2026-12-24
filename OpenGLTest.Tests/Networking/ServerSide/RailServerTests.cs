@@ -213,12 +213,65 @@ public sealed class RailServerTests : IDisposable
         TickFor(20);
         Assert.Single(graph.Spans);
 
-        // Ana's strike takes it up again and gives the rails back; the clients hear it go
-        Intent(ana, WorldIntent.RailStrike(eye, Vector3.UnitX, span.Id, span: true));
-        TickUntil(() => graph.Spans.Count == 0, "the strike never broke the span");
-        Assert.Equal(20, anaPlayer.Inventory.CountFor(rail));
+        // Ana's blows with the rails in hand do nothing to it, however many
+        for (var i = 0; i < 10; i++)
+        {
+            Intent(ana, WorldIntent.TrackStrike(eye, Vector3.UnitX, span.Id, 0f));
+            TickFor(20);
+        }
+        Assert.Same(span, graph.Span(span.Id));
+
+        // A pickaxe's first blow only counts; blow by blow it takes up the end aimed at and gives those rails back, while
+        // the rest of the span stays, on the server and on every client
+        var pickaxe = ContentRegistry.RequireItem("primitive_pickaxe").Id;
+        anaPlayer.Inventory.Add(pickaxe);
+        anaPlayer.Inventory.PickBlock(pickaxe);
+        Intent(ana, WorldIntent.TrackStrike(eye, Vector3.UnitX, span.Id, 0f));
+        TickFor(20);
+        Assert.NotNull(graph.Span(span.Id));
+        for (var i = 0; i < 40 && graph.Span(span.Id) != null; i++)
+        {
+            Intent(ana, WorldIntent.TrackStrike(eye, Vector3.UnitX, span.Id, 0f));
+            TickFor(20);
+        }
+        var stub = Assert.Single(graph.Spans.Values);
+        Assert.NotEqual(span.Id, stub.Id);
+        Assert.True(stub.Length > span.Length / 2f, "the blow took up most of the span");
+        Assert.Equal(20, anaPlayer.Inventory.CountFor(rail) + stub.Rails);
         foreach (var client in new[] { ana, bo })
-            TickUntil(() => _inboxes[client].Track.Span(span.Id) == null, "a client never heard the span go");
+            TickUntil(() => _inboxes[client].Track.Span(span.Id) == null
+                            && _inboxes[client].Track.Span(stub.Id) is { } mirrored
+                            && Vector3.Distance(mirrored.Curve.End, stub.Curve.End) < 1e-3f,
+                "a client never heard the section go");
+    }
+
+    [Fact]
+    public void ThePlayersWheelTurnsTheEndTheServerLays()
+    {
+        using var ana = Connect("Ana");
+        var player = PlayerOf(ana);
+        var rail = ContentRegistry.RequireItem("rail").Id;
+        player.Inventory.Add(rail, 40);
+        player.Inventory.PickBlock(rail);
+        var origin = new Vector3(MathF.Floor(player.Position.X) + 0.3f, _groundY, MathF.Floor(player.Position.Z) + 0.3f);
+        WaitForGround(origin);
+        var eye = origin + new Vector3(0f, Camera.EyeHeight, 0f);
+        var graph = _world.Railway.Graph;
+
+        // The start is turned by nothing, the end by a notch: only the end heads elsewhere than the straight line
+        ClickAt(ana, player, eye, origin + new Vector3(2f, 0f, 0f));
+        TickFor(5);
+        var on = new Vector3(8f, 0f, 0f);
+        player.Position = eye + on;
+        Intent(ana, WorldIntent.RailTurn(eye + on, Vector3.UnitX, 1));
+        ClickAt(ana, player, eye + on, origin + on + new Vector3(5f, 0f, 0f));
+        TickUntil(() => graph.Spans.Count == 1, "the turned span was never laid");
+        var span = graph.Spans.Values.Single();
+        Assert.Equal(0, TrackHeading.Nearest(graph.Node(span.NodeA)!.Yaw));
+        Assert.Equal(1, TrackHeading.Nearest(graph.Node(span.NodeB)!.Yaw));
+
+        // Laying it spent the turn
+        Assert.Equal(0, _world.Railway.Clicks.TurnOf(player.Context));
     }
 
     [Fact]
@@ -348,7 +401,7 @@ public sealed class RailServerTests : IDisposable
                            + new[] { anaPlayer, boPlayer, cyPlayer }.Sum(p => p.Inventory.CountFor(stone));
         var before = StoneHeld() + cart.Chest.CountOf(stone);
         for (var hit = 0; hit < RailConfig.HitsToBreak; hit++)
-            Intent(ana, WorldIntent.RailStrike(anaEye, -Vector3.UnitZ, cart.Id, span: false));
+            Intent(ana, WorldIntent.CartStrike(anaEye, -Vector3.UnitZ, cart.Id));
         TickUntil(() => _world.Railway.Carts.Find(cart.Id) == null, "the blows never broke the cart");
         TickUntil(() => _inboxes[ana].Contents == null && _inboxes[bo].Contents == null, "a viewer's panel never closed");
         Assert.Null(anaPlayer.OpenChest);

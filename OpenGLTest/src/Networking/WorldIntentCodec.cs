@@ -132,9 +132,13 @@ public static class WorldIntentCodec
             case NetIntentKind.RailStrike:
                 writer.Write(intent.Slot);
                 writer.Write(intent.Material != 0);
+                if (intent.Material != 0) writer.Write(intent.Charge);
                 break;
             case NetIntentKind.RailSteer:
                 writer.Write(intent.Material);
+                break;
+            case NetIntentKind.RailTurn:
+                writer.Write((byte)intent.Slot);
                 break;
             default:
                 throw new ArgumentException($"Unknown world intent {intent.Kind}.", nameof(intent));
@@ -146,7 +150,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.RailSteer)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.RailTurn)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -220,10 +224,16 @@ public static class WorldIntentCodec
             case NetIntentKind.RailStrike:
             {
                 var id = reader.ReadInt();
-                return new WorldIntent(kind, eye, direction, Slot: id, Material: reader.ReadBool() ? (byte)1 : (byte)0);
+                if (!reader.ReadBool()) return new WorldIntent(kind, eye, direction, Slot: id);
+                var along = reader.ReadFloat();
+                if (!float.IsFinite(along))
+                    throw new InvalidDataException("world intent track distance is not finite");
+                return new WorldIntent(kind, eye, direction, Slot: id, Material: 1, Charge: along);
             }
             case NetIntentKind.RailSteer:
                 return new WorldIntent(kind, eye, direction, Material: (byte)(reader.ReadByte() & 15));
+            case NetIntentKind.RailTurn:
+                return new WorldIntent(kind, eye, direction, Slot: reader.ReadByte() & 15);
             case NetIntentKind.ScanStart:
             case NetIntentKind.ScanComplete:
             {

@@ -548,6 +548,7 @@ internal sealed class PlayerSessions
             return;
         // A rider leaving is stood beside its mount first, so it is saved on the ground and the mount is free
         _state.World.Rides.Dismount(client.Id);
+        _state.World.Railway.Forget(client.Id);
         if (_state.Players.Remove(client.Id, out var player))
         {
             _state.PlayerList.Remove(player);

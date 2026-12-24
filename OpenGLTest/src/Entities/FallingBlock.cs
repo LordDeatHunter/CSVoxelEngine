@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Juice;
@@ -67,9 +68,19 @@ public class FallingBlock
     // The highest the center has been, so a settle knows how far the cube fell
     private float _peakY;
 
+    // Where this fall began (a landing starts the next one), where the last step left from, and who it hit already
+    private float _dropFromY;
+    private float _stepFromY;
+    private bool _touchedDown;
+    private HashSet<object>? _struck;
+
     /// <summary>How far the cube has dropped from the highest point it reached, in blocks; what its
     /// settling dust is sized by (<see cref="LandingDust.FallingBlockCount"/>).</summary>
     public float FallBlocks => MathF.Max(0f, _peakY - Position.Y);
+
+    /// <summary>How far the cube has come down in this fall, since it last touched down: what a body under it is hit
+    /// by.</summary>
+    public float DropBlocks => MathF.Max(0f, _dropFromY - Position.Y);
 
     /// <summary>Whether the cube's center was under a fluid surface on its last physics step.</summary>
     public bool IsSubmerged { get; private set; }
@@ -84,6 +95,26 @@ public class FallingBlock
         BlockId = blockId;
         _lastPosition = position;
         _peakY = position.Y;
+        _dropFromY = position.Y;
+        _stepFromY = position.Y;
+    }
+
+    /// <summary>
+    /// Whether the last step brought the cube down through the air onto the box <paramref name="min"/>..<paramref name="max"/>,
+    /// and how far it had fallen when it met the box's top. A <paramref name="victim"/> it hit already in this fall is
+    /// passed over.
+    /// </summary>
+    public bool TryStrike(object victim, Vector3 min, Vector3 max, out float dropBlocks)
+    {
+        dropBlocks = 0f;
+        if (IsSubmerged || Position.Y >= _stepFromY) return false;
+        if (Position.X - HalfExtent >= max.X || Position.X + HalfExtent <= min.X) return false;
+        if (Position.Z - HalfExtent >= max.Z || Position.Z + HalfExtent <= min.Z) return false;
+        if (Position.Y - HalfExtent >= max.Y || _stepFromY + HalfExtent <= min.Y) return false;
+        _struck ??= new HashSet<object>(ReferenceEqualityComparer.Instance);
+        if (!_struck.Add(victim)) return false;
+        dropBlocks = MathF.Max(0f, _dropFromY - MathF.Max(Position.Y, max.Y + HalfExtent));
+        return true;
     }
 
     /// <summary>Current velocity in blocks per second.</summary>
@@ -114,8 +145,16 @@ public class FallingBlock
     /// <summary>Advances the physics. Main thread only.</summary>
     public void Update(float deltaTime, ChunkManager chunks)
     {
+        if (_touchedDown)
+        {
+            _touchedDown = false;
+            _dropFromY = Position.Y;
+            _struck?.Clear();
+        }
+        _stepFromY = Position.Y;
         ApplyPhysics(deltaTime, chunks);
         _peakY = MathF.Max(_peakY, Position.Y);
+        _dropFromY = MathF.Max(_dropFromY, Position.Y);
 
         if (Vector3.DistanceSquared(Position, _lastPosition) < 1e-6f)
             _stillTime += deltaTime;
@@ -181,6 +220,7 @@ public class FallingBlock
 
         if (landed)
         {
+            _touchedDown = true;
             _sliding = false;
             RollSlide(chunks);
 

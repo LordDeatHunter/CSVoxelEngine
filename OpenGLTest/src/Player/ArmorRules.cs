@@ -5,9 +5,9 @@ namespace VoxelEngine.Player;
 
 /// <summary>
 /// How worn armor changes a blow (GL-free). A mob's blow loses armor's points flat; a blow from the surroundings (a
-/// fall, lava, a cactus) loses only a share of itself, <see cref="MaxShare"/> of it at most and rising with armor up to
+/// fall, a falling block, lava, a cactus) loses only a share of itself, <see cref="MaxShare"/> of it at most and rising with armor up to
 /// that at <see cref="PlayerConfig.ArmorShareFullAt"/>, so the world stays dangerous in any armor. Either way a blow never
-/// drops below its source's minimum (nor below itself: a 1-point hit stays 1). Drowning, magic damage over time and the
+/// drops below its source's minimum (nor below itself: a 1-point hit stays 1). Drowning, suffocation, magic damage over time and the
 /// climate's heat and cold bypass armor, and a blow with no named source is raw, which is what the save restore and
 /// the client's health mirror use.
 /// </summary>
@@ -16,13 +16,13 @@ public static class ArmorRules
     /// <summary>Whether armor never applies to blows from <paramref name="source"/>.</summary>
     public static bool Bypasses(DamageSource source) =>
         source is DamageSource.None or DamageSource.Drowning or DamageSource.Magic or DamageSource.Heat
-            or DamageSource.Cold;
+            or DamageSource.Cold or DamageSource.Suffocation;
 
     /// <summary>The least a blow from <paramref name="source"/> keeps through armor.</summary>
     public static int MinDamage(DamageSource source) => source switch
     {
         DamageSource.Mob => PlayerConfig.ArmorMinDamageMob,
-        DamageSource.Fall => PlayerConfig.ArmorMinDamageFall,
+        DamageSource.Fall or DamageSource.FallingBlock => PlayerConfig.ArmorMinDamageFall,
         DamageSource.Lava => PlayerConfig.ArmorMinDamageLava,
         DamageSource.Cactus => PlayerConfig.ArmorMinDamageCactus,
         _ => GearConfig.UniversalMinDamage,
@@ -32,7 +32,7 @@ public static class ArmorRules
     /// reduces flat (a mob's blow) or not at all.</summary>
     public static float MaxShare(DamageSource source) => source switch
     {
-        DamageSource.Fall => PlayerConfig.ArmorMaxShareFall,
+        DamageSource.Fall or DamageSource.FallingBlock => PlayerConfig.ArmorMaxShareFall,
         DamageSource.Lava => PlayerConfig.ArmorMaxShareLava,
         DamageSource.Cactus => PlayerConfig.ArmorMaxShareCactus,
         _ => 0f,

@@ -60,6 +60,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Mining.cs                # GL-free mining rules: the tools/requiresTool gate, the right-tool rule
                                #   (IsRightTool: anything else mines like a bare hand), block damage per
                                #   hit and hit pace shared by the break loop, the server's BreakProgress and the tests
+      RailMining.cs            # the held left click on laid track: aim, blows, progress, the marked section
       MobStrikes.cs            # World component: a landed hit's damage, shove, sparks and floating number
       Multiblock.cs            # GL-free multiblock structure rules: the cells of a volume of any size
                                #   (Offsets(size)), the state byte (facing + offset from the anchor),
@@ -846,7 +847,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         PowerPartPasses.cs     # the power blocks' moving parts (Chunk.PartCells): each part posed by PartPose, instanced per
                                #   part mesh; the entity and shadow passes. PowerPartScene.cs: what one frame of it reads
         RailPasses.cs          # the track (a stretched piece per half block along each span, matrices and light cached per
-                               #   span), the switches' set way, the ghost (green or red) and the carts; their shadow casters
+                               #   span), the switches' set way, the ghost (green or red), the next start, the section pointed
+                               #   out and its cracks, and the carts; their shadow casters
         ChestPasses.cs         # the chest draws: the shared chest model's base and lid for every chest cell
                                #   (Chunk.ChestCells), posed by ChestLids, one texture per chest.skin; the entity and
                                #   near-shadow passes

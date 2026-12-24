@@ -5,6 +5,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Particles;
+using VoxelEngine.Player;
 using VoxelEngine.Quests;
 using VoxelEngine.Status;
 
@@ -476,7 +477,8 @@ public abstract class Mob
     /// update, in the authoritative simulation only. The status effects tick first (their damage over
     /// time lands through <see cref="TakeDamage"/>; a dying mob's effects are cleared). Then a body box
     /// in lava (<see cref="MobLava"/>) burns one damage tick per <see cref="MobConfig.MobLavaTickSeconds"/>
-    /// with the hit flash, and leaving it (or dying) clears the partial tick. A death either causes rolls
+    /// with the hit flash, and leaving it (or dying) clears the partial tick; a head stuck in a block
+    /// (<see cref="BodyCollision.HeadStuck"/>) smothers it the same way. A death any of them causes rolls
     /// the loot as usual, since the manager checks <see cref="IsDead"/> after this.
     /// </summary>
     public void UpdateHazards(float deltaTime, ChunkManager chunks)
@@ -484,6 +486,32 @@ public abstract class Mob
         if (deltaTime <= 0f || chunks == null) return;
         UpdateEffects(deltaTime);
         UpdateLava(deltaTime, chunks);
+        UpdateSuffocation(deltaTime, chunks);
+    }
+
+    private float _suffocationTimer;
+
+    /// <summary>The point that must be clear of blocks for the mob to breathe: its head, or the middle of a body that
+    /// clings to walls and ceilings.</summary>
+    protected virtual Vector3 BreathPoint => SightOrigin;
+
+    /// <summary>Whether a block over its head smothers it; not a body that moves through the ground.</summary>
+    protected virtual bool Suffocates => !IsAmbient;
+
+    private void UpdateSuffocation(float deltaTime, ChunkManager chunks)
+    {
+        if (IsDying || !Suffocates || !BodyCollision.HeadStuck(BreathPoint, chunks))
+        {
+            _suffocationTimer = 0f;
+            return;
+        }
+
+        _suffocationTimer += deltaTime;
+        while (_suffocationTimer >= MobConfig.MobSuffocationTickSeconds && !IsDead)
+        {
+            _suffocationTimer -= MobConfig.MobSuffocationTickSeconds;
+            TakeDamage(Math.Max(1, (int)MathF.Ceiling(MaxHealth * MobConfig.MobSuffocationDamageShare)));
+        }
     }
 
     private void UpdateEffects(float deltaTime)

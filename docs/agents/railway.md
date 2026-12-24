@@ -30,9 +30,18 @@ of the open cell over the aimed block, leaving along the look snapped to sixteen
 `TrackPlanner.NodeSnapBlocks` of a track end starts from that end instead, along its direction (a click on a through node
 starts a branch, making a switch). The second click plans and lays the span. The planner keeps the start's heading and
 picks the end's as twice the turn to the chord (a circular arc), snapped to a heading; the grade follows the chord.
-Sneak-click drops the start. Between the clicks the ghost (`RailwaySystem.Ghost`, the local player only, none while
-seated) draws the planned span green, or red with the one reason it is refused, which the look-at label shows in place of
-the block's name (`LeftClickAction.LookAt`: "Lay track: N rails" or the reason).
+Between the clicks the ghost (`RailwaySystem.Ghost`, the local player only, none while seated) draws the planned span
+green, or red with the one reason it is refused, which the look-at label shows in place of the block's name
+(`LeftClickAction.LookAt`: "Lay track: N rails" or the reason). Before the first click a short run of track shows the
+start it would set (`RailwaySystem.NextStart`, `RailPasses.AddStart`): blue on free ground, green where it goes on from a
+track end. An end looked at from the side goes on past itself.
+
+**Turning.** Left Ctrl (crouch) and the wheel with rails in hand turn the end placed next by a heading a notch
+(`InputEvents.OnScroll`, `RailwaySystem.TurnLocal`, `RailClicks.Turn`): the start before it is set, the span's end after.
+A joint keeps the track's line (two spans may not meet in a kink), so there a notch swaps the side the start leaves by and
+does nothing to an end that joins. A turned end makes an S, which `minRadiusBlocks` judges like any curve: one notch needs
+about 8 blocks of span, two about 15. Placing an end spends its turn. A crouched click still places after a turn; a
+crouched click with no turn made, or back at the start, drops the start.
 
 **The rules** (`TrackRules.Judge`, numbers from `data/railway/track.json` through `TrackLimits`): not shorter than a
 block, not longer than `maxSpanBlocks`, no tighter than `minRadiusBlocks`, no steeper than `maxGrade`, two free cells over
@@ -40,11 +49,20 @@ the bed all along (`Blocked`), ground within `supportDepth` under the bed with g
 (`NoGround`), every cell loaded (`NotLoaded`), the end within reach (`OutOfReach`), and the rails to pay
 (`NoRails`; a span costs its length over `blocksPerRail`, rounded up, given back when it breaks).
 
-**Breaking.** A left-click on a span nearer than the aimed block breaks it at once and gives its rails back
-(`RailClicks.TryStrike`, `RailwaySystem.Break`); its bare nodes go with it. Track also breaks when the world changes under
-it: `TrackWatch` hears every cell write (`CellWriteHook.Track`, reported from `Chunk`'s writers) and judges the spans in
-and over that cell at the next update, breaking (and dropping the rails of) any that lost clearance or support. A player's
-solid block is refused in a cell track keeps free (`BlockPlacer`, `RailwaySystem.KeepsFree`).
+**Breaking.** Track nearer than the aimed block is mined before it, with a pickaxe only (`Interaction/RailMining`, owned by
+`LeftClickAction`): while the button is held each swing is a blow (`RailwaySystem.HitTrack`) that adds the tool's block
+damage up to `RailConfig.TrackHardness` in the player's `TrackMining`, which also paces the blows (`TrackMining.GapSeconds`)
+and forgets them after `TrackMendSeconds` or on another section. Any other tool swings and shows the red X; a creative
+player breaks at once with anything. What breaks is a `TrackSection`: the rail aimed at and one on each side. `TrackCut`
+takes it out of the span, leaving each end that is long enough as a span of its own with a new end node at the cut, set to
+by a switch that was set to the span; the rails are shared by length, none made or lost, and carts on what stays move over
+(`CartManager.Rehome`) while one on the section derails. The aimed section is tinted with rails or a pickaxe in hand
+(`TrackMark`), hops at each blow and shows the blocks' break sprite (`RailPasses.RenderCracks`, `uPlanar` in
+`break-vertex.glsl`). Track also breaks when the world changes under it: `TrackWatch` hears every cell write
+(`CellWriteHook.Track`, reported from `Chunk`'s writers) and judges the spans in and over that cell at the next update,
+cutting out the blocked section or the stretch that hangs too long (`TrackRules.Supported`'s gap) and dropping its rails;
+the stubs are judged again. A player's solid block is refused in a cell track keeps free (`BlockPlacer`,
+`RailwaySystem.KeepsFree`).
 
 ## Carts (`Railway/Carts/`)
 
@@ -100,8 +118,10 @@ damaged entry (and a cart whose span is gone) and keep the rest.
 
 **Multiplayer.** The server decides everything; a client predicts nothing that writes. Laying, switching, setting a
 cart and sitting down ride the existing `WorldIntent.Use` replay (`RightClickAction` -> `RailClicks.TryUse`, the start
-kept per player id); a strike on a cart or span is `WorldIntent.RailStrike` (the id, `Material` 0 for a cart, 1 for a
-span); the rider's keys are `WorldIntent.RailSteer` (`CartInput.Pack`), sent when they change; Dismount leaves a cart.
+kept per player id); a strike on a cart or a blow on track is `WorldIntent.RailStrike` (the id, `Material` 0 for a cart, 1
+for a span, and for a span the distance along it in `Charge`), one per blow: the client counts its blows for the progress it
+shows, the server counts them again by the same `TrackMining` and cuts the track. The wheel's turn is `WorldIntent.RailTurn`
+(the steps, 0..15; protocol 173); the rider's keys are `WorldIntent.RailSteer` (`CartInput.Pack`), sent when they change; Dismount leaves a cart.
 The server streams the graph's journal as `NetMessage.RailTrack` (`RailSessions.Pump`, every change to every client) and
 a column's spans in answer to a `ColumnRequest` (`RailSessions.SendColumn`), and the carts within 192 blocks of each
 player as `NetMessage.RailCarts` at the entity pace (`RailSessions.BroadcastCarts`). A client's `CartManager` is a mirror:
@@ -123,7 +143,8 @@ it to the underground railways' `RailTrackLayout.SpansAt` (see "Underground rail
 ## Scenario ops
 
 `track` (`pos`, `yaw` in degrees, `to`, optional `"mode": "old"` and `"embank": "<block>"`, which first builds the ground
-up under the span so it can climb), `cart` (`pos`, `"mode": "chest"`), `ride` and `cartspeed` (`speed`), in
+up under the span so it can climb), `cart` (`pos`, `"mode": "chest"`), `ride`, `cartspeed` (`speed`) and `railturn`
+(`steps`, the wheel's notches; `visual-examples/railway-breaking.json` films it with the mining of track), in
 `VisualTest/ScenarioRails.cs`; `chest` with `"mode": "cart"` opens the nearest chest cart's chest
 (`visual-examples/railway-chest-cart.json`). A `place` with `"sneak": true` is the sneak-click.
 

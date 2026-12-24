@@ -152,6 +152,9 @@ public sealed class Sandworm : Mob
     /// <inheritdoc />
     public override bool IsBoss => true;
 
+    /// <summary>It swims through the sand.</summary>
+    protected override bool Suffocates => false;
+
     /// <inheritdoc />
     /// <remarks>The head dead-reckons along the mirrored velocity itself and drags the chain (<see cref="AnimateMirrorFrame"/>).</remarks>
     protected override bool SmoothsMirror => false;

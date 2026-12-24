@@ -9,6 +9,7 @@ using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Magic.Arcana.Casting.Charging;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Railway;
 using VoxelEngine.Railway.Carts;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Smithing;
@@ -266,8 +267,11 @@ internal sealed class IntentReplay
             case NetIntentKind.RailStrike:
                 player.NoteAction(NetPlayerAction.Punch);
                 return intent.Material != 0
-                    ? _state.World.Railway.Break(context, intent.Slot)
+                    ? _state.World.Railway.HitTrack(context, intent.Slot, intent.Charge) is not TrackBlow.None
                     : _state.World.Railway.Hit(context, intent.Slot, intent.Direction);
+            case NetIntentKind.RailTurn:
+                _state.World.Railway.Clicks.Turn(context, intent.Slot);
+                return true;
             case NetIntentKind.RailSteer:
                 _state.World.Railway.Steer(player.Id, CartInput.Unpack(intent.Material), intent.Direction);
                 return true;

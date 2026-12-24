@@ -386,6 +386,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "railturn":
+                world.Railway.TurnLocal(step.Amount);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} turn the rails by {step.Amount}");
+                Advance();
+                break;
+
             case "setblock":
             {
                 var cell = step.Pos!.Value;

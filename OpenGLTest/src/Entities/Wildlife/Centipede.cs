@@ -77,6 +77,9 @@ public sealed class Centipede : Animal
     /// <inheritdoc />
     public override float SafeFallBlocks => float.PositiveInfinity;
 
+    /// <inheritdoc/>
+    protected override Vector3 BreathPoint => Position;
+
     /// <inheritdoc />
     protected override float LocomotionSpeed => Velocity.Length();
 

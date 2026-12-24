@@ -114,6 +114,7 @@ public sealed class PlayerHealth
     public bool IsDead => Health <= 0;
 
     private float _lavaTimer;
+    private float _suffocationTimer;
 
     /// <summary>
     /// Fall damage for a landing: nothing below <see cref="FallMinBlocks"/>, then 10 HP per
@@ -275,6 +276,25 @@ public sealed class PlayerHealth
         }
     }
 
+    /// <summary>Smothers while the head is stuck in a block (<see cref="BodyCollision.HeadStuck"/>) and not
+    /// <paramref name="immune"/>. The first blow lands after a whole tick, and getting free clears the partial one, so
+    /// a brush with a wall costs nothing.</summary>
+    public void UpdateSuffocation(float deltaTime, bool headStuck, bool immune)
+    {
+        if (immune || !headStuck)
+        {
+            _suffocationTimer = 0f;
+            return;
+        }
+
+        _suffocationTimer += Math.Max(0f, deltaTime);
+        while (_suffocationTimer >= PlayerConfig.SuffocationTickSeconds)
+        {
+            _suffocationTimer -= PlayerConfig.SuffocationTickSeconds;
+            TakeDamage(PlayerConfig.SuffocationDamagePerTick, DamageSource.Suffocation);
+        }
+    }
+
     /// <summary>Catches the <c>burning</c> status effect while the body stands in a lit campfire or in or on a
     /// burning block, unless
     /// <paramref name="immune"/> (creative and flight). Unlike lava it deals no damage of its own: the effect's damage
@@ -377,6 +397,7 @@ public sealed class PlayerHealth
     /// caller owns the teleport.</summary>
     public void Respawn()
     {
+        _suffocationTimer = 0f;
         Health = Max;
         _lavaTimer = 0f;
         Breath.Refill();

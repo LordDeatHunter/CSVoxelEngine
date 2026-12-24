@@ -11,9 +11,10 @@ namespace VoxelEngine.Railway;
 /// What a player's clicks do to the railway. Singleplayer, a client's prediction and a server's replay of the client's
 /// intent all run the same rules on the same aim, so they agree: the right-click (<see cref="TryUse"/>) lays track span by
 /// span with the track item (the first click sets a start, the second the end; a sneak clears the start), sets a cart
-/// down with a cart item, gets into a cart and turns a switch; the left-click (<see cref="TryStrike"/>) hits a cart or
-/// breaks a span that is nearer than the block aimed at. Only the authoritative side changes the track; a client only
-/// keeps its own start (for the ghost) and shows the verdict. Each player has its own start.
+/// down with a cart item, gets into a cart and turns a switch; the wheel turns the end being placed
+/// (<see cref="Turn"/>); the left-click hits a cart (<see cref="TryStrike"/>) or mines the track
+/// (<see cref="Interaction.RailMining"/>) that is nearer than the block aimed at. Only the authoritative side changes the
+/// track; a client only keeps its own start (for the ghost) and shows the verdict. Each player has its own start.
 /// </summary>
 internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMode)
 {
@@ -25,11 +26,28 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
 
     private readonly Dictionary<int, TrackEnd> _starts = [];
 
+    // The steps each player turned the end it places next by; an entry stands from the first turn, even back at 0
+    private readonly Dictionary<int, int> _turns = [];
+
     /// <summary>The start a player's next track click lays from, if it set one.</summary>
     public TrackEnd? StartOf(PlayerContext player) => _starts.TryGetValue(KeyOf(player), out var start) ? start : null;
 
-    /// <summary>Forgets a player's start (it left).</summary>
-    public void Forget(int playerId) => _starts.Remove(playerId);
+    /// <summary>Forgets a player's start and turn (it left).</summary>
+    public void Forget(int playerId)
+    {
+        _starts.Remove(playerId);
+        _turns.Remove(playerId);
+    }
+
+    /// <summary>
+    /// Turns the end of track a player places next, the start before it is set and the span's end after, to
+    /// <paramref name="turn"/> steps of the sixteen headings past the one its aim gives. Placing that end forgets it.
+    /// </summary>
+    public void Turn(PlayerContext player, int turn) =>
+        _turns[KeyOf(player)] = ((turn % TrackHeading.Count) + TrackHeading.Count) % TrackHeading.Count;
+
+    /// <summary>The steps a player turned the end it places next by (0 until it does).</summary>
+    public int TurnOf(PlayerContext player) => _turns.GetValueOrDefault(KeyOf(player));
 
     /// <summary>
     /// The right-click on the railway, before the block interactions: true when the railway claimed it. The held track
@@ -44,7 +62,7 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
         switch (held?.Rail)
         {
             case RailRole.Track:
-                return UseTrack(player, ground);
+                return UseTrack(player, reach, blockDistance, ground);
             case RailRole.Cart:
             case RailRole.ChestCart:
                 return PlaceCart(player, reach, blockDistance, held.Rail == RailRole.ChestCart ? CartKind.Chest : CartKind.Plain);
@@ -71,29 +89,23 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
     public int? ChestCartClicked { get; private set; }
 
     /// <summary>
-    /// The left-click on the railway: a cart or a span nearer than the block aimed at takes the blow. A cart is hit (and
-    /// breaks after a few), a span breaks at once and gives its rails back. A client only names what it hit
-    /// (<paramref name="cartId"/>, <paramref name="spanId"/>) for its intent. False when nothing of the railway was aimed at.
+    /// The left-click on a cart nearer than the track and the block aimed at: it is hit (and breaks after a few). A client
+    /// only names it (<paramref name="cartId"/>) for its intent. False when no cart was aimed at.
     /// </summary>
-    public bool TryStrike(PlayerContext player, float reach, out int cartId, out int spanId)
+    public bool TryStrike(PlayerContext player, float reach, out int cartId)
     {
         cartId = 0;
-        spanId = 0;
         var blockDistance = BlockDistance(player, reach, out _);
-        var cart = CartAt(player, MathF.Min(reach, blockDistance), out var cartDistance);
-        var picked = rail.Graph.Pick(player.Eye, player.Forward, MathF.Min(reach, blockDistance + 0.3f), PickRadius,
-            out var span, out var spanRay, out _);
-        if (cart != null && (!picked || cartDistance <= spanRay))
-        {
-            cartId = cart.Id;
-            if (!clientMode) rail.Hit(player, cart.Id, player.Forward);
-            return true;
-        }
-        if (!picked) return false;
-        spanId = span.Id;
-        if (!clientMode) rail.Break(player, span.Id);
+        if (CartAt(player, MathF.Min(reach, blockDistance), out var cartDistance) is not { } cart) return false;
+        if (PickTrack(player, reach, blockDistance, out _, out var spanRay, out _) && spanRay < cartDistance) return false;
+        cartId = cart.Id;
+        if (!clientMode) rail.Hit(player, cart.Id, player.Forward);
         return true;
     }
+
+    /// <summary>The laid track a player aims at, nearer than the block behind it: its span and how far along it.</summary>
+    public (TrackSpan Span, float Along)? TrackAt(PlayerContext player, float reach) =>
+        PickTrack(player, reach, BlockDistance(player, reach, out _), out var span, out _, out var along) ? (span, along) : null;
 
     /// <summary>The plan the local player's next track click would lay (the ghost), or null without a start or a
     /// ground cell aimed at.</summary>
@@ -105,25 +117,38 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
         return PlanFor(player, start, point);
     }
 
+    /// <summary>The start the local player's next track click would set (its preview), or null with one set already, no
+    /// track item in hand or nothing to set it on.</summary>
+    public TrackEnd? NextStartOf(PlayerContext player, float reach)
+    {
+        if (player.Inventory.HeldItem?.Rail != RailRole.Track || StartOf(player) != null) return null;
+        var blockDistance = BlockDistance(player, reach, out var ground);
+        return StartFor(player, reach, blockDistance, ground);
+    }
+
     // --- Track ---
 
-    private bool UseTrack(PlayerContext player, Vector3? ground)
+    private bool UseTrack(PlayerContext player, float reach, float blockDistance, Vector3? ground)
     {
         var key = KeyOf(player);
-        if (player.IsSneaking)
+        if (!_starts.TryGetValue(key, out var start))
         {
-            if (!_starts.Remove(key)) return false;
+            if (StartFor(player, reach, blockDistance, ground) is not { } set) return false;
+            _starts[key] = set;
+            _turns.Remove(key);
+            Toast(player, "Track start set: click its end   Crouch + wheel: turn   Crouch-click: cancel");
+            return true;
+        }
+        // The crouch that turned the end is still held as it is laid: then only a click back at the start cancels
+        if (player.IsSneaking && (!_turns.ContainsKey(key) || ground is not { } at
+                || Vector3.Distance(at, start.Position) < TrackLimits.Current.MinSpanBlocks))
+        {
+            _starts.Remove(key);
+            _turns.Remove(key);
             Toast(player, "Track canceled");
             return true;
         }
         if (ground is not { } point) return false;
-        if (!_starts.TryGetValue(key, out var start))
-        {
-            var yaw = TrackHeading.YawOf(player.Forward.FlattenY().NormalizeSafeOr(Vector3.UnitX));
-            _starts[key] = TrackPlanner.StartAt(rail.Graph, point, yaw);
-            Toast(player, "Track start set: click its end   Sneak-click: cancel");
-            return true;
-        }
         var plan = PlanFor(player, start, point);
         if (!plan.Ok)
         {
@@ -131,21 +156,33 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
             return true;
         }
         // A client's span is the server's to lay; it clears its start as the server will
-        var verdict = clientMode ? TrackVerdict.Ok : rail.Lay(player, start, point);
+        var verdict = clientMode ? TrackVerdict.Ok : rail.Lay(player, start, point, TurnOf(player));
         if (verdict != TrackVerdict.Ok)
         {
             Toast(player, plan.With(verdict).Reason);
             return true;
         }
         _starts.Remove(key);
+        _turns.Remove(key);
         return true;
+    }
+
+    // Where a click sets the start: the end of track by the rails aimed at, else the ground clicked (or an end by it)
+    private TrackEnd? StartFor(PlayerContext player, float reach, float blockDistance, Vector3? ground)
+    {
+        var yaw = TrackHeading.YawOf(player.Forward.FlattenY().NormalizeSafeOr(Vector3.UnitX));
+        if (PickTrack(player, reach, blockDistance, out var span, out _, out var along)
+            && rail.Graph.NodeNear(span.Curve.PointAt(along), TrackPlanner.NodeSnapBlocks) is { } node)
+            return TrackPlanner.StartAt(rail.Graph, node.Position, yaw, TurnOf(player));
+        return ground is { } point ? TrackPlanner.StartAt(rail.Graph, point, yaw, TurnOf(player)) : null;
     }
 
     // The plan from a start to a ground point, with the rails the player holds judged too
     private TrackPlan PlanFor(PlayerContext player, TrackEnd start, Vector3 point)
     {
         if (start.NodeId != 0 && rail.Graph.Node(start.NodeId) == null) start = start with { NodeId = 0 };
-        var plan = TrackPlanner.Plan(rail.Graph, start, point, TrackTerrain.Of(world.GetChunkManager()), TrackLimits.Current);
+        var plan = TrackPlanner.Plan(rail.Graph, start, point, TrackTerrain.Of(world.GetChunkManager()), TrackLimits.Current,
+            TurnOf(player));
         if (!plan.Ok || player.IsCreative) return plan;
         var railId = RailItems.Of(RailRole.Track);
         return railId != 0 && player.Inventory.CountFor(railId) >= plan.Rails ? plan : plan.With(TrackVerdict.NoRails);
@@ -203,6 +240,12 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
 
     // --- Aim ---
 
+    // The span the aim passes over before the block it hits (the ground right under the rails counts as behind them)
+    private bool PickTrack(PlayerContext player, float reach, float blockDistance, out TrackSpan span, out float ray,
+        out float along) =>
+        rail.Graph.Pick(player.Eye, player.Forward, MathF.Min(reach, blockDistance + 0.3f), PickRadius, out span, out ray,
+            out along);
+
     // How far along the aim the first block is (reach when none), and the ground point a click there names: the bottom
     // middle of the open cell in front of the face hit, where a span's bed lies
     private float BlockDistance(PlayerContext player, float reach, out Vector3? ground)
@@ -211,8 +254,11 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
         if (!player.Raycast(reach, world.GetChunkManager(), out var hit, out var normal)) return reach;
         var open = hit + normal;
         ground = new Vector3(MathF.Floor(open.X) + 0.5f, MathF.Floor(open.Y), MathF.Floor(open.Z) + 0.5f);
-        var middle = hit + new Vector3(0.5f);
-        return MathF.Max(0f, Vector3.Dot(middle - player.Eye, player.Forward) - 0.5f);
+        // Where the aim meets the plane of the face it entered the cell through
+        var (toFace, pace) = normal.X != 0f ? (hit.X + MathF.Max(0f, normal.X) - player.Eye.X, player.Forward.X)
+            : normal.Y != 0f ? (hit.Y + MathF.Max(0f, normal.Y) - player.Eye.Y, player.Forward.Y)
+            : (hit.Z + MathF.Max(0f, normal.Z) - player.Eye.Z, player.Forward.Z);
+        return MathF.Abs(pace) < 1e-4f ? 0f : Math.Clamp(toFace / pace, 0f, reach);
     }
 
     // The local player (whose context has a camera) is 0; a server's players are their ids

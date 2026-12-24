@@ -1,6 +1,7 @@
 using System;
 using Silk.NET.Input;
 using VoxelEngine.Audio;
+using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
@@ -237,7 +238,7 @@ internal sealed class InputEvents
         slider.Set(SettingsLayout.SliderValue(slider, hit.Fraction));
     }
 
-    /// <summary>The wheel: the main menu lists, the hotbar (or, with Left Ctrl held, a held staff's spell slot) and the [E] panel list or craft card; nothing while the spell builder is open.</summary>
+    /// <summary>The wheel: the main menu lists, the hotbar (or, with Left Ctrl held, a held staff's spell slot or the end of track being placed) and the [E] panel list or craft card; nothing while the spell builder is open.</summary>
     internal void OnScroll(ScrollWheel wheel)
     {
         if (Screen == AppScreen.Menu)
@@ -289,6 +290,13 @@ internal sealed class InputEvents
                     && HeldStaff.TryGet(w.Inventory, out _, out _))
                 {
                     if (wheel.Y != 0f) gameplay.RequestCycleStaff(-Math.Sign(wheel.Y));
+                    break;
+                }
+                // ...and with rails in hand it turns the end of track placed next, a notch of the sixteen headings a step
+                if (inputManager.Keyboard?.IsKeyPressed(Key.ControlLeft) == true
+                    && w.Inventory.HeldItem?.Rail == RailRole.Track)
+                {
+                    if (wheel.Y != 0f) w.Railway.TurnLocal(Math.Sign(wheel.Y));
                     break;
                 }
                 if (w.LeftClick.IsBlowInFlight) break;

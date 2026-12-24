@@ -61,7 +61,11 @@ internal sealed class LeftClickAction
         _hitMarker = hitMarker;
         _mobs = mobs;
         _clientMode = clientMode;
+        Rails = new RailMining(world, debris, hitMarker, clientMode);
     }
+
+    /// <summary>The left click on laid track: the section aimed at and its breaking.</summary>
+    internal RailMining Rails { get; }
 
     /// <summary>Whether the crosshair raycast found a block this frame.</summary>
     internal bool HasSelectedBlock => _hasSelectedBlock;
@@ -109,6 +113,7 @@ internal sealed class LeftClickAction
             out _selectedBlockPosition, out _selectedFaceNormal, out _selectedBoxIndex,
             includeFluids: ItemRegistry.TryGet(Inventory.SelectedBlockId)?.TargetsFluids ?? false);
         _selectedAimDirection = Camera.LastAimDirection;
+        Rails.UpdateAim();
 
         // The crouched right-click places a held block straight away (RightClickAction), bridging when the aim does
         _bridgeCell = null;
@@ -185,7 +190,7 @@ internal sealed class LeftClickAction
     /// </summary>
     internal CrosshairState Crosshair =>
         new(Camera.ThrowCharge ?? 0f,
-            Camera.IsCreative ? 0f : _isBreaking ? BreakProgress : StumpSplitProgress,
+            Camera.IsCreative ? 0f : _isBreaking ? BreakProgress : Rails.IsMining ? Rails.Progress : StumpSplitProgress,
             _hitMarker.Alpha);
 
     // How far the axe has split the log on the aimed stump, 0..1: the blows taken plus the swing in flight toward the next
@@ -214,7 +219,7 @@ internal sealed class LeftClickAction
     /// lines read. A mob the crosshair ray rests on takes the label instead (<see cref="EntityLookLabel.Pick"/>, from the
     /// head along the selection ray's aim): a block nearer on the ray hides the mob and a mob in front of a block wins.
     /// While a span of track is being laid its ghost owns the label: the rails it costs, or the one reason it is refused
-    /// (red, as an unmineable block reads).
+    /// (red, as an unmineable block reads). Laid track nearer than the block names itself, red without a pickaxe in hand.
     /// </summary>
     internal LookLabelState? LookAt
     {
@@ -229,6 +234,10 @@ internal sealed class LeftClickAction
                 {
                     Aspects = LookAspects.For(Inventory, ArcanaThings.Mob(mob.Type.Name)),
                 };
+            if (Rails.IsAimed)
+                return new LookLabelState(_world.Railway.NextStart is { NodeId: not 0 } ? "Track: go on from here" : "Track",
+                    Known: true, Mineable: Rails.CanMine(HeldItem()) || HeldItem()?.Rail == RailRole.Track,
+                    _selectedBlockPosition, 0, 0, default);
             if (!_hasSelectedBlock) return null;
             var (x, y, z) = _selectedBlockPosition.BlockCell();
             // Any cell of a multi-cell block shows the whole object, not the one cell under the crosshair
@@ -423,6 +432,7 @@ internal sealed class LeftClickAction
         _attackWasPressed = isHolding;
         _workCooldown = MathF.Max(0f, _workCooldown - (float)deltaTime);
         _stumpCooldown = MathF.Max(0f, _stumpCooldown - (float)deltaTime);
+        Rails.Tick((float)deltaTime);
         UpdateSplit((float)deltaTime);
         UpdateStrike((float)deltaTime);
         // A button still held after a split is spent: it must not go on to mine the stump the log stood on
@@ -439,8 +449,8 @@ internal sealed class LeftClickAction
         var held = HeldItem();
         var player = LocalPlayer.LocalContext();
 
-        // A cart or a span nearer than the block takes a fresh press, whatever is in hand: a cart is hit, a span breaks
-        if (justPressed && StrikeRail(player))
+        // A cart nearer than the block and the track takes a fresh press, whatever is in hand
+        if (justPressed && StrikeCart(player))
         {
             StopBreaking();
             _awaitRelease = true;
@@ -510,6 +520,17 @@ internal sealed class LeftClickAction
         if (UpdatePunch(player))
         {
             StopBreaking();
+            return;
+        }
+
+        // Track nearer than the block is mined before it; the button has to come up after a section broke, or the hold
+        // would go straight on into the ground it lay on
+        if (Rails.Update(player, out var railsBroke))
+        {
+            // StopBreaking would give the rails up too, so only a block's break ends here
+            RaiseBreakAbort();
+            _isBreaking = false;
+            _awaitRelease = railsBroke;
             return;
         }
 
@@ -932,6 +953,7 @@ internal sealed class LeftClickAction
     private void StopBreaking()
     {
         RaiseBreakAbort();
+        Rails.Stop();
         _isBreaking = false;
         _breakNatural = false;
         _chopStarted = false;
@@ -1006,15 +1028,14 @@ internal sealed class LeftClickAction
         return false;
     }
 
-    // A left-click on the railway (Railway.RailClicks.TryStrike): the swing plays, and a client tells the server
-    private bool StrikeRail(PlayerContext player)
+    // A left-click on a cart (Railway.RailClicks.TryStrike): the swing plays, and a client tells the server
+    private bool StrikeCart(PlayerContext player)
     {
-        if (!_world.Railway.Clicks.TryStrike(player, World.InteractionReach, out var cartId, out var spanId)) return false;
+        if (!_world.Railway.Clicks.TryStrike(player, World.InteractionReach, out var cartId)) return false;
         Camera.NotifyPlayerAction();
         LocalPlayer.PunchSwing();
         if (_clientMode)
-            _world.RaiseIntent(WorldIntent.RailStrike(player.Eye, player.ViewDirection, cartId != 0 ? cartId : spanId,
-                span: cartId == 0));
+            _world.RaiseIntent(WorldIntent.CartStrike(player.Eye, player.ViewDirection, cartId));
         return true;
     }
 

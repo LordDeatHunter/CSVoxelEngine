@@ -75,6 +75,12 @@ public static class MobConfig
     // player, so a brush never eats an instant hit.
     public const float MobLavaTickSeconds = 0.5f;
 
+    // --- Mob suffocation (Mob.UpdateHazards) ---
+    // A mob whose head is stuck in a block loses this share of its own full health (at least 1) every tick; the first
+    // blow waits a whole tick, and getting free clears the partial one.
+    public const float MobSuffocationTickSeconds = 0.5f;
+    public const float MobSuffocationDamageShare = 0.05f;
+
     /// <summary>How many times as hard a status effect a mob kind is weak to (its entity file's <c>weakTo</c>: the
     /// mummies' and the pharaoh's <c>burning</c>) bites.</summary>
     public const float WeaknessDamageFactor = 2f;

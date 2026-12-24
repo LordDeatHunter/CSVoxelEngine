@@ -494,6 +494,13 @@ public sealed class VisualScenario
             },
             "ride" => new VisualStep { Op = "ride" },
             "cartspeed" => new VisualStep { Op = "cartspeed", Scale = ReadOptionalFloat(element, "speed") ?? 0f },
+            "railturn" => new VisualStep
+            {
+                Op = "railturn",
+                Amount = element.TryGetProperty("steps", out var turnSteps) && turnSteps.TryGetInt32(out var notches)
+                    ? notches
+                    : throw new InvalidOperationException($"Step {index} (railturn) needs 'steps', the notches of the wheel."),
+            },
             "setblock" => new VisualStep
             {
                 Op = "setblock",

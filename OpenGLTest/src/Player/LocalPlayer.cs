@@ -584,6 +584,17 @@ internal sealed class LocalPlayer
         Camera.PunchFov(SpellConfig.CastFovKickDegrees);
     }
 
+    /// <summary>A blow of the world's own on the local player outside its survival tick (a falling block): the damage, a
+    /// shake sized by it and the hurt sound and flinch. Authoritative singleplayer only.</summary>
+    internal void TakeBlow(int damage, DamageSource source)
+    {
+        var before = _health.Health;
+        _health.TakeDamage(damage, source);
+        if (_health.Health >= before) return;
+        Camera.AddShake(Math.Clamp((before - _health.Health) / 40f, 0.2f, 1f));
+        NotifyPlayerHurt(fromMob: false);
+    }
+
     /// <summary>
     /// Plays the player's hurt feedback: the torso flinches away from the blow and the view rolls
     /// and dips. <paramref name="fromMob"/> finds the nearest living mob and reads the blow's
@@ -723,6 +734,9 @@ internal sealed class LocalPlayer
         _health.UpdateBreath(deltaTime, Camera.IsEyeInWater && !Camera.IsEyeInLava,
             Camera.IsCreative || Camera.IsFlying || Camera.Ride != null
             || Camera.Seat != null);
+        // Not while the player is still being set down somewhere: the cells there are only coming in
+        _health.UpdateSuffocation(deltaTime, BodyCollision.HeadStuck(Camera.Position, chunkManager),
+            Camera.IsImmune || Camera.Ride != null || Camera.Seat != null || !_spawnSettled || Arrival.IsArriving);
         UpdateCactusContact(deltaTime, chunkManager);
         _health.Update(deltaTime);
         _health.UpdateRegen(deltaTime, Camera.IsSprinting, Camera.IsCreative || Camera.IsFlying);
