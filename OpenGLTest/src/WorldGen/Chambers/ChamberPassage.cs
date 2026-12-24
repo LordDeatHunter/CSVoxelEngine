@@ -23,7 +23,7 @@ internal readonly record struct ChamberPassage
     private readonly ChamberBox _bounds;
 
     // The most the mouths and the swells widen the bore and raise its roof, as factors on the width and the height
-    private const float MaxAcross = (1f + ChamberConfig.MouthFlare) * (1f + ChamberConfig.PassageSwell * 1.5f);
+    internal const float MaxAcross = (1f + ChamberConfig.MouthFlare) * (1f + ChamberConfig.PassageSwell * 1.5f);
     private const float MaxTall = (1f + ChamberConfig.MouthFlare) * (1f + ChamberConfig.PassageSwell * 0.75f);
 
     public ChamberPassage(float x0, float y0, float z0, float x1, float y1, float z1, float width, float height,

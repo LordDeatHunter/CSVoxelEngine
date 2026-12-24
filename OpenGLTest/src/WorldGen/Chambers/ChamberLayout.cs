@@ -41,6 +41,12 @@ internal static class ChamberLayout
     /// <summary>How far past a shape's own box the warp and the wall noise can move its surface, blocks.</summary>
     internal static readonly int Pad = (int)MathF.Ceiling(ChamberConfig.WarpAcross + ChamberConfig.DetailAmplitude + ChamberConfig.Blend) + 1;
 
+    /// <summary>A box no <see cref="ChamberSite.Box"/> grown from <paramref name="c"/> leaves, from the candidate alone and
+    /// so roomy: the satellites on the rim reach farthest across in a big room, a sinkhole's shafts in a small one, and
+    /// its lower room lies deepest.</summary>
+    internal static ChamberBox MostBox(in ChamberCandidate c) =>
+        ChamberBox.Around(c.X, c.FloorY, c.Z, c.Radius * 1.8f + 20f, 50f, c.Height + 24f).Grow(Pad);
+
     private static ChamberDome MainDome(in ChamberCandidate c, SplitMix64 rng)
     {
         var yaw = rng.NextFloat() * MathF.Tau;

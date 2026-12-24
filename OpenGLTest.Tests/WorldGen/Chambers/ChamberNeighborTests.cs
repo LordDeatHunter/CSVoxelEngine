@@ -113,6 +113,24 @@ public sealed class ChamberNeighborTests
     }
 
     [Fact]
+    public void ACellsRollsNeverHideASiteThatReachesABox()
+    {
+        ForEachSeed(seed =>
+        {
+            foreach (var site in Sites(0, -520))
+            {
+                // One cell at each corner of what the site can touch: the last cells a query may miss it by
+                var r = site.Reach;
+                foreach (var x in new[] { r.MinX, r.MaxX })
+                foreach (var y in new[] { r.MinY, r.MaxY })
+                foreach (var z in new[] { r.MinZ, r.MaxZ })
+                    Assert.True(ChamberSites.MayReach(site.Cell, new ChamberBox(x, y, z, x, y, z)),
+                        $"seed {seed}: the rolls of {site.Cell} deny it reaches its own corner ({x}, {y}, {z})");
+            }
+        });
+    }
+
+    [Fact]
     public void AChambersAirReachesTheChamberItJoins()
     {
         ForEachSeed(seed =>

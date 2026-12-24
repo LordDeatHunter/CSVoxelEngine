@@ -66,6 +66,24 @@ internal static class ChamberPassages
             PassageKind.Slope, 0f, -bend * 0.6f, 1f - phase));
     }
 
+    /// <summary>A box no passage joining <paramref name="a"/> and <paramref name="b"/> leaves (padded like a site's
+    /// <see cref="ChamberSite.Reach"/>), from the two candidates alone and so roomy.</summary>
+    internal static ChamberBox MostBox(in ChamberCandidate a, in ChamberCandidate b)
+    {
+        var dx = b.X - a.X;
+        var dz = b.Z - a.Z;
+        var length = MathF.Max(1f, MathF.Sqrt(dx * dx + dz * dz));
+        // Rooms nearly over each other: an end can pass the other room's center by its third of the way in. The bow and
+        // the S together stray a bend and a half
+        var across = 0.35f * MathF.Max(a.Radius, b.Radius) + ChamberConfig.ArchMaxWidth * ChamberPassage.MaxAcross * 1.15f
+            + 1.5f * ChamberConfig.MaxBend * length + 3f;
+        var low = ChamberBox.Around(a.X, a.FloorY, a.Z, across, 3f, MostRoof);
+        return low.Union(ChamberBox.Around(b.X, b.FloorY, b.Z, across, 3f, MostRoof)).Grow(ChamberLayout.Pad);
+    }
+
+    // The highest a passage's roof stands over its rooms' floors: an arch at its crown, or a second storey
+    private const float MostRoof = 32f;
+
     // Where along a long run its node room stands, between the shares from and to, and how wide it is; none on a short run
     private static (float T, float Radius) Node(ulong hash, float run, float from, float to)
     {
