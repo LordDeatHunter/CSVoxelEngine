@@ -404,6 +404,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Outposts/                  # the abandoned outposts: a pure site under its cover, posts, ropes and lanterns held
                                #   across chunk seams, its ore crates of the depth's ores on solid floor off the lanes,
                                #   none in a Legacy world (OutpostTests)
+    RailTunnels/               # the underground railways: links agree from either end, outposts connect or hold their
+                               #   waystone, generated spans join inside the limits, every span has room and ground, the
+                               #   stage's cost, network numbers over seeds (RailNetworkTests, RailTunnelStampTests)
     Dens/                      # the spider dens: a pure site, the cavern's dressing and heart chest, the cracks open
                                #   past the shell, the point lookup (mirrors src/WorldGen/Dens)
     Structures/                # templates, the ruins and their waystone satellites, the battle towers (TowerShellTests:

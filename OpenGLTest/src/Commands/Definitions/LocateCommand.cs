@@ -59,6 +59,11 @@ public static class LocateCommand
                 var (text, link) = Outpost(c.Self.Feet, c.Source.Host.WorldSource);
                 c.Reply(text, link);
             }))
+            .Then(Cmd.Literal("railway").Executes(c =>
+            {
+                var (text, link) = Railway(c.Self.Feet, c.Source.Host.WorldSource);
+                c.Reply(text, link);
+            }))
             .Then(Cmd.Literal("basalt_ruin").Executes(c =>
             {
                 var (text, link) = BasaltRuin(c.Self.Feet, c.Source.Host.WorldSource);
@@ -157,6 +162,21 @@ public static class LocateCommand
             return (string.Create(CultureInfo.InvariantCulture,
                 $"No abandoned outpost within {OutpostConfig.LocateRings << OutpostConfig.CellShift} blocks"), null);
         return Found("Nearest abandoned outpost at ", found);
+    }
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest station of an old underground railway within
+    /// <see cref="RailTunnelConfig.LocateRings"/> railway cells (<see cref="StructureLocator.TryFindRailway"/>), its
+    /// coordinates linked to a teleport onto its platform, or a line with no link when none is found; one an imported map
+    /// in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static (string Text, ChatLink? Link) Railway(Vector3 feet, IWorldSource? source = null)
+    {
+        if (!StructureLocator.TryFindRailway((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z),
+                RailTunnelConfig.LocateRings, out var found, source))
+            return (string.Create(CultureInfo.InvariantCulture,
+                $"No railway station within {RailTunnelConfig.LocateRings << OutpostConfig.CellShift} blocks"), null);
+        return Found("Nearest railway station at ", found);
     }
 
     /// <summary>

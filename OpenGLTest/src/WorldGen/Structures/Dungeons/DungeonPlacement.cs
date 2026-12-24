@@ -55,6 +55,17 @@ public static class DungeonPlacement
         }
     }
 
+    /// <summary>Whether any dungeon's written cells (its rooms and its way in) come into the box, whatever its kind.</summary>
+    internal static bool Meets(int minX, int minY, int minZ, int maxX, int maxY, int maxZ)
+    {
+        var margin = Math.Max(maxX - minX, maxZ - minZ) / 2 + 1;
+        foreach (var site in SitesNear((minX + maxX) / 2, (minZ + maxZ) / 2, margin))
+            if (site.MinX <= maxX && site.MaxX >= minX && site.MinZ <= maxZ && site.MaxZ >= minZ
+                && site.BottomY <= maxY && site.TopY >= minY)
+                return true;
+        return false;
+    }
+
     /// <summary>Stamps every dungeon whose cells reach the chunk whose minimum corner is (worldX0, worldY0, worldZ0).</summary>
     public static void Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
     {

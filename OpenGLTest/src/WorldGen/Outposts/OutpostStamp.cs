@@ -4,7 +4,9 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Interaction;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.WorldGen.Outposts;
@@ -23,6 +25,7 @@ public static class OutpostStamp
 {
     private const ulong WebSalt = 0x0B53UL;
     private const ulong LanternSalt = 0x0B54UL;
+    private const ulong ShrineSalt = 0x0B55UL;
 
     // Facing states (the engine's north, south, west, east order): a beam's model runs along Z at north
     private const byte AlongZ = 0;
@@ -73,14 +76,21 @@ public static class OutpostStamp
             }
             var chunk = new Target(blocks, state, worldX0, worldY0, worldZ0);
             DigHall(ref chunk, site);
+            var lead = RailNodes.LeadOf(site);
             if (!stampGates || OutpostPlans.GalleryBand(site).Reaches(worldY0))
             {
+                // The gallery that opens into the outpost's railway station ends on its platform, bare
+                var stationGallery = lead == OutpostLead.Station ? RailNodes.Spot(site.CellX, site.CellZ)!.Gallery : -1;
                 var bridges = OutpostPlans.Of(site);
-                for (var i = 0; i < bridges.Length; i++) DigGallery(ref chunk, site, site.Galleries[i], bridges[i]);
+                for (var i = 0; i < bridges.Length; i++)
+                    DigGallery(ref chunk, site, site.Galleries[i], bridges[i], i == stationGallery);
             }
             state = chunk.State;
-            foreach (var hut in site.Huts)
+            for (var h = 0; h < site.Huts.Length; h++)
             {
+                var hut = site.Huts[h];
+                // An outpost that leads to a waystone keeps it where its first hut would stand
+                if (h == 0 && lead == OutpostLead.Waystone && ShrineOf(site) is { } shrine) hut = shrine;
                 if (!StructureStamper.Stamp(blocks, ref state, worldX0, worldY0, worldZ0, hut.Template, hut.Turns,
                         hut.OriginX, hut.OriginY, hut.OriginZ, int.MinValue, int.MaxValue))
                     continue;
@@ -88,6 +98,23 @@ public static class OutpostStamp
                 OutpostCrates.MatchOres(blocks, ref state, site, hut, worldX0, worldY0, worldZ0);
             }
         }
+    }
+
+    /// <summary>
+    /// The waystone shrine of an outpost that leads to one (<see cref="RailNodes.LeadOf"/>): an outpost satellite
+    /// template stood where its first hut would, on the hall's floor, turned and picked by the site's hash. Null only
+    /// when no hut spot or no outpost satellite exists.
+    /// </summary>
+    public static OutpostHut? ShrineOf(OutpostSite site)
+    {
+        if (site.Huts.Length == 0) return null;
+        var roll = SplitMix64.Unit(site.Hash ^ ShrineSalt, 0);
+        if (!StructureRegistry.TryPick(StructureKind.Outpost, null, roll, out var template, satellite: true)) return null;
+        var hut = site.Huts[0];
+        var centerX = hut.OriginX + hut.Template.Size / 2;
+        var centerZ = hut.OriginZ + hut.Template.Size / 2;
+        return new OutpostHut(template, (int)((site.Hash >> 13) & 3), StructureStamper.OriginOf(centerX, template),
+            site.FloorY - template.GroundLayer, StructureStamper.OriginOf(centerZ, template));
     }
 
     // The chunk being written: world cells in, clipped to the chunk
@@ -173,7 +200,8 @@ public static class OutpostStamp
 
     private static int Mod(int value, int by) => ((value % by) + by) % by;
 
-    private static void DigGallery(ref Target chunk, OutpostSite site, OutpostGallery gallery, OutpostBridge bridge)
+    private static void DigGallery(ref Target chunk, OutpostSite site, OutpostGallery gallery, OutpostBridge bridge,
+        bool opensOnStation)
     {
         var floor = site.FloorY;
         // A frame's beam runs across the gallery
@@ -214,6 +242,7 @@ public static class OutpostStamp
         }
 
         var (endX, endZ) = gallery.Column(site.CenterX, site.CenterZ, gallery.End, 0);
+        if (opensOnStation) return;
         if (bridge.EndChest) chunk.Set(endX, floor, endZ, Chest, (byte)((site.Hash >> 9) & 3));
         if (bridge.EndRopeLength > 0)
             HangRope(ref chunk, gallery.Column(site.CenterX, site.CenterZ, gallery.End + 1, 0), floor, bridge.EndRopeLength,

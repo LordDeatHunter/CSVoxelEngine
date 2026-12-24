@@ -16,6 +16,7 @@ using VoxelEngine.WorldGen.Igloos;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Uplands;
@@ -134,6 +135,9 @@ internal static class ChunkTerrainFill
         // Dynamic only, so a Legacy world keeps generating exactly what it did
         var outposts = generateLakes && OutpostConfig.Enabled && WorldSeed.Profile == WorldGenProfile.Dynamic;
         if (outposts) OutpostSites.Prepare((int)chunk.Position.X * Size, lowerBoundY, (int)chunk.Position.Z * Size, stampGates);
+        // The railways' trestle plans read finished terrain the same way, built before the fill as well
+        var railways = generateLakes && RailNodes.Active;
+        if (railways) RailPlans.Prepare((int)chunk.Position.X * Size, lowerBoundY, (int)chunk.Position.Z * Size);
 
         for (var x = 0; x < Size; x++)
         {
@@ -528,6 +532,16 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.Dungeons);
+
+        // The old railways last of the underground structures, so nothing closes a line: a tunnel cuts through a sealed
+        // ruin room it meets (it keeps clear of dungeons, RailLinks), and an outpost's station opens off its gallery. Dynamic only
+        if (railways && Admits(stampGates, RailTunnelStamp.WriteBand(neighborhoodMaxHeight), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            RailTunnelStamp.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.RailTunnels);
 
         // The hill outcrops' rock, after every deep and palette pass (the strata and the cave palettes would recolor its
         // stone) and before the snow and the surface scatter, whose plants then grow only on the grass beside it

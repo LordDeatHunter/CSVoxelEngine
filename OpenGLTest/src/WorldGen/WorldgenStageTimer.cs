@@ -131,6 +131,8 @@ internal sealed class WorldgenStageTimer
         WaystonesUnderground,
         /// <summary>DungeonPlacement.Stamp: the buried room-set dungeons, their shafts and entrances.</summary>
         Dungeons,
+        /// <summary>RailTunnelStamp.Stamp: the old railways' tunnels, trestles and stations.</summary>
+        RailTunnels,
         /// <summary>HillOutcropStamp.Stamp: the tilted stone ribs and rounded stones on grassy slopes.</summary>
         HillOutcrops,
         /// <summary>BigBoulderStamp.Stamp: the big lone boulders and their clusters.</summary>

@@ -23,6 +23,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// refused without), and every client is sent the span; two players ride two carts at once, a rider's keys move only
 /// its own cart, every client hears where both carts are and who rides them, and a dismount frees the seat. A chest cart
 /// opens in the chest screen for several players at once, refuses one out of reach, and spills its load once when broken.
+/// Worldgen's track and the cart left on it are laid by the server alone and reach every client.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -218,6 +219,41 @@ public sealed class RailServerTests : IDisposable
         Assert.Equal(20, anaPlayer.Inventory.CountFor(rail));
         foreach (var client in new[] { ana, bo })
             TickUntil(() => _inboxes[client].Track.Span(span.Id) == null, "a client never heard the span go");
+    }
+
+    [Fact]
+    public void GeneratedTrackAndItsCartAreLaidByTheServerAndReachEveryClient()
+    {
+        using var ana = Connect("Ana");
+        using var bo = Connect("Bo");
+        var anaPlayer = PlayerOf(ana);
+        var origin = new Vector3(MathF.Floor(anaPlayer.Position.X) + 0.5f, _groundY, MathF.Floor(anaPlayer.Position.Z) + 0.5f);
+        var column = ((int)MathF.Floor(origin.X) >> Chunk.SizeShift, (int)MathF.Floor(origin.Z) >> Chunk.SizeShift);
+        var span = new GeneratedSpan(origin, 0f, 0f, origin + new Vector3(12f, 0f, 0f), 0f, 0f, TrackLook.Old, CartKind.Chest);
+        var layout = TrackGenerator.Layout;
+        TrackGenerator.Layout = (cx, cz) => (cx, cz) == column ? [span] : [];
+        try
+        {
+            WaitForGround(origin);
+            var graph = _world.Railway.Graph;
+            TickUntil(() => graph.Spans.Values.Any(s => s.Look == TrackLook.Old), "the server never laid the generated span");
+            var laid = graph.Spans.Values.Single(s => s.Look == TrackLook.Old);
+            var cart = Assert.Single(_world.Railway.Carts.Carts, c => c.SpanId == laid.Id);
+            Assert.Equal(CartKind.Chest, cart.Kind);
+
+            foreach (var client in new[] { ana, bo })
+            {
+                var inbox = _inboxes[client];
+                TickUntil(() => inbox.Track.Spans.ContainsKey(laid.Id) && inbox.Carts.Any(c => c.Id == cart.Id),
+                    "a client never got the generated span and its cart");
+                Assert.Equal(TrackLook.Old, inbox.Track.Spans[laid.Id].Look);
+                Assert.Equal(CartKind.Chest, inbox.Carts.Single(c => c.Id == cart.Id).Kind);
+            }
+        }
+        finally
+        {
+            TrackGenerator.Layout = layout;
+        }
     }
 
     [Fact]

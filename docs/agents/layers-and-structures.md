@@ -136,7 +136,19 @@ so it opens off the floor), so a hall in solid rock is not met only through its 
 side of each post's head, a standing lantern at some feet, cobwebs under the shell, and `oak_planks` wherever the floor
 lies over open cave, so a hall over a cavern is a plank platform. A gallery gets a post-beam-post frame every `FrameStep` (the lintel beam is the corridor's top row),
 a hanging lantern under the lintel at every `LanternEveryFrames`th and cobwebs under its roof; where its floor is open cave the cell's
-own content makes it a plank deck. The huts are `StructureStamper` stamps on the floor. The cracks are carved first
+own content makes it a plank deck. The huts are `StructureStamper` stamps on the floor.
+
+**What an outpost leads to** (`OutpostSite.Lead`, `OutpostLead`, rolled by `OutpostSites.RollLead` off the site's hash):
+`RailTunnelConfig.OutpostStationShare` of the sites lead to an underground railway, `OutpostWaystoneShare` hold a
+waystone, the rest neither (in a world with the `RailTunnels` switch off, only the waystone share is rolled). A station
+roll pulls the hall's floor to the railway level (`RailLevel.BedAt`) when that lies inside its depth range, and one of
+its galleries (`RailNodes.Spot(...).Gallery`) runs out to the station's platform instead of ending at a chest or a rope
+(see "Underground railways" below). A waystone roll replaces the first hut with the `outpost_waystone` shrine (a
+satellite template of kind `outpost`: a slab dais under a roof on four posts with two lanterns;
+`OutpostStamp.ShrineOf`), so the waystone is always there; it registers, takes its name and is discovered like every
+other waystone (see "Waystones" in `player-systems.md`). A station roll whose station cannot be built (no feasible link)
+holds the waystone instead, so a rolled outpost always leads somewhere: over the 8 rings round seed 1337's origin about a
+quarter of the sites end with a station and a third with a waystone. The cracks are carved first
 (`WormCarver.CarveNode`, as the dens' are), so the hall's own dressing wins where they meet.
 
 **Bridges need the terrain.** A chunk generates alone, so what a gallery meets comes from one plan per site
@@ -174,6 +186,55 @@ teleport onto its floor's center. `OutpostTests` (a pure site under its cover, e
 rope and lantern held, the cracks opening off the hall and never crossing a gallery's lane, none in a Legacy world), the
 outpost lantern case in `ChestServerTests` (its hanging and standing lanterns reach a client lit);
 `visual-examples/outposts.json` (`VOXEL_TIME=147`).
+
+### Underground railways
+
+Old railway lines run through the rock between small stations (`WorldGen/RailTunnels/`, tuning `RailTunnelConfig`,
+switch `RailTunnels`, Dynamic worlds only). Everything is a pure function of position and seed over the outpost grid
+(`OutpostSites.CellShift`), so each chunk stamps only its own part:
+
+- **Stations** (`RailNodes`, `RailNode`). Each cell holds at most one station spot: an outpost whose lead is a station
+  puts it past the end of its station gallery, across the gallery's heading, at the hall's floor; any other cell rolls
+  `StationChance` for a lone station at the railway level (`RailLevel.BedAt`, a gentle lattice round `LevelBaseY`),
+  jittered `StationMargin` inside the cell, turned along X or Z by which neighbors rolled, and kept only where it lies
+  `StationCover` under the ground, off the barrier, a volcano's box, every dungeon, a den and a grove, and clear of outposts.
+- **Links** (`RailLinks`, `RailLink`, `RailPath`). Two neighboring spots (4-neighbors) are linked when the line between
+  them is feasible and `LinkChance` rolls, decided by `RailNodes.Linked` from either end with the same key
+  (`RailLinks.KeyOf`, the lesser cell). An outpost's station is first given one forced link to a feasible neighbor, so
+  it never stands alone. Feasible: the course (a Hermite curve between the two stations' ports with a slow sideways
+  wander of up to `MaxWander`) is long enough, its grade under `MaxGrade` (0.08: a rider can push a cart up it), and
+  every `CheckStepBlocks` of it lies `LinkCover` under the ground and off volcanoes, dungeons (`DungeonPlacement.Meets`), dens, groves and outpost halls. A
+  spot with no link builds nothing. The track is cut into `SpanBlocks` spans of `GeneratedSpan`s (`TrackLook.Old`);
+  `RollBreaks` collapses a stretch now and then (`CollapseChance`: a short span missing and the tunnel choked with
+  cobblestone and gravel, a couple of rails to mend) and drops a single span (`GapChance`); `DeadChance` of the links
+  are dead lines (no lanterns, more webs).
+- **Track** (`RailTrackLayout.SpansAt`, set as `TrackGenerator.Layout` by `WorldSeed.Apply`) hands the railway the spans
+  that start in a column: a link's spans (not the missing ones) and every station's (`StationLayout.Spans`: the main
+  line, a passing siding on S-bends with its switches, and at a terminus a dead end into the rich vein), a cart stood on
+  some (`GeneratedSpan.Cart`: `StationCartChance`, `TerminusCartChance`, `LineCartChance`, `ChestCartShare` of them
+  chest carts).
+- **The tunnel** (`RailTunnelStamp`, stage `RailTunnels`, after the buried dungeons, band `WriteBand`). A chunk writes
+  the bore (`TunnelHalfWidth` x `TunnelHeight`) along the link samples that meet it, the shell round it turns fluids to
+  cobblestone (no lava or lake pours in), the floor is cobblestone in rock and `oak_planks` over open cave, with fence
+  rails on its edges. A timber frame stands every `FrameStep` (posts, lintel, a hanging lantern every
+  `LanternEveryFrames`th on a live line), and over a cave the frame's legs go down to the ground (`RailPlans`: a probe
+  read per link like `OutpostPlans`, built in `ChunkTerrainFill` before the fill), so a line over a cavern is a trestle.
+  `RailTarget` keeps the cart's lane clear: no dressing writes into the cells a span needs.
+- **Stations** (`StationStamp`). A hall `HalfLength` x `HalfDepth` with a plank platform beside the track, posts and
+  beams, lanterns, and goods along the back wall: ore crates of the depth's ores (`OutpostCrates.OresAt`), coal, wooden
+  crates, provision barrels, a tool crate and one `outpost_chest` (`loot/outpost`). Unused ports get buffer stops; a
+  terminus (a lone station with one link) ends in a buffer at a face of ore blocks and ore crates (`VeinShare`).
+
+`/locate railway` (`StructureLocator.TryFindRailway`, within `LocateRings` cells) names the nearest built station and
+links a teleport onto its platform. Over seeds 1337 and 1 to 4 the nearest station lies 60 to 670 blocks from the
+origin, about 15 systems (connected lines) lie within 8 cells, a system holds a median of 3 to 4 stations and 370 to 780
+blocks of line, the longest several kilometers (`RailNetworkTests` prints them). The stage costs about 0.3 to 0.8 ms a
+chunk on the chunks a line crosses and nothing elsewhere; a link's plan about 0.15 to 0.3 s, only near it.
+`RailNetworkTests` (links agree from either end, every rolled outpost connects or holds its waystone, the spans of every
+column join into unbroken track inside the limits whichever order the columns are asked in), `RailTunnelStampTests`
+(every laid span has room for a cart and ground under it and its timber stands, an outpost's station gallery and
+waystone shrine, none in a Legacy world, the stage's cost), `RailServerTests` (a generated span and its cart reach a
+client); `visual-examples/rail-tunnels.json` (`VOXEL_TIME=147`).
 
 ### Igloos
 

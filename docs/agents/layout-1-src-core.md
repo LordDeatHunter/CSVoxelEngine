@@ -262,7 +262,7 @@ OpenGLTest/
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, MistCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   KillMobsCommand (/killmobs, alias /butcher),
-                               #   LocateCommand (Tower, Volcano, Den, Grove, Outpost, BasaltRuin: the linked /locate answers), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
+                               #   LocateCommand (Tower, Volcano, Den, Grove, Outpost, Railway, BasaltRuin: the linked /locate answers), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
                                #   multiplayer-only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
@@ -413,6 +413,8 @@ OpenGLTest/
       MachineConfig.cs         # the powered machines: a machine's input cap, a mechanical bellows' stroke pace and press
       OutpostConfig.cs         # the abandoned outposts: cell and chance, hall size and cover, props, huts, gallery
                                #   length and frames, prop and rope drops
+      RailTunnelConfig.cs      # the underground railways: the outposts' lead shares, station and link chances, the level,
+                               #   cover, grade, the bore, frames and lanterns, collapses, webs and carts
       SpiderDenConfig.cs       # the spider dens: cell and chance, cavern size, cover, warp, cracks, web and bone density
       IglooConfig.cs           # the igloos: cell and biome chances, hall, tunnel, side dome and cellar sizes, the fit
                                #   rules, decay shares, the dweller's wake range and respawn

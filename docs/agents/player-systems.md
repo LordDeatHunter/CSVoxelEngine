@@ -650,8 +650,9 @@ took either half) marks the record lost instead of forgetting it. Each player's 
 the name at discovery, with a `Version`), saved as `InventoryData.Waystones` (null in an older save) and carried by the
 `InventoryState` snapshot; a server flags `InventoryChanged` when a discovery or rename changed it. `PlayerMana.Drain` and
 `MoreThanHalf` are the teleport cost's halves. `WaystoneManagerTests`, `WaystoneNamesTests`, `WaystoneContentTests`.
-Worldgen stands them only beside ruins, one realm template each (W-4, `WaystonePlacement`, see "Waystone satellites" under
-"Structure templates and ruins").
+Worldgen stands them beside ruins, one realm template each (W-4, `WaystonePlacement`, see "Waystone satellites" under
+"Structure templates and ruins"), and in the shrine of an outpost that rolled one (see "What an outpost leads to" under
+"Abandoned outposts").
 **The waystone screen and the trip (W-5, singleplayer).** A right-click on a waystone (`BlockInteractions.TryOpenWaystone`,
 `RightClickOutcome.Waystone`) reaches `App/WaystoneInput`, which discovers it (`World.DiscoverWaystoneFor`) and opens the
 GL-free `WaystoneView` (`UI/Waystone/`, drawn by `WaystoneRenderer` in `UiPasses.RenderUI`, geometry and hit-tests in

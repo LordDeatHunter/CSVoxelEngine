@@ -34,7 +34,7 @@ public sealed class RailSavesTests
         var chest = carts.Add(CartKind.Chest, graph, branch, 4f)!;
         chest.Chest = new ChestState(RailConfig.ChestCartSlots);
         chest.Chest.Set(4, new ChestSlot(ContentRegistry.RequireItem("coal").Id, 9, null));
-        var generated = new TrackGeneration(graph);
+        var generated = new TrackGeneration(graph, carts);
         generated.MarkLaid(3, -2);
         return (graph, carts, generated);
     }
@@ -52,7 +52,7 @@ public sealed class RailSavesTests
 
         var graph2 = new TrackGraph();
         var carts2 = new CartManager(mirror: false);
-        var generated2 = new TrackGeneration(graph2);
+        var generated2 = new TrackGeneration(graph2, carts2);
         Assert.Equal(0, RailSaves.Restore(saved, graph2, carts2, generated2));
 
         Assert.Equal(graph.Spans.Keys.Order(), graph2.Spans.Keys.Order());
@@ -96,7 +96,7 @@ public sealed class RailSavesTests
 
         var graph2 = new TrackGraph();
         var carts2 = new CartManager(mirror: false);
-        Assert.Equal(2, RailSaves.Restore(saved, graph2, carts2, new TrackGeneration(graph2)));
+        Assert.Equal(2, RailSaves.Restore(saved, graph2, carts2, new TrackGeneration(graph2, carts2)));
         Assert.Null(graph2.Span(lost.Id!.Value));
         Assert.Equal(graph.Spans.Count - 1, graph2.Spans.Count);
         Assert.Null(carts2.Find(99));

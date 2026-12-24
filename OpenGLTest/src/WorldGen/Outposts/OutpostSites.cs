@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Dens;
+using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
 
@@ -25,6 +26,7 @@ public static class OutpostSites
     private const int Salt = 0x0B51;
     private const ulong LayoutSalt = 0x0B520B52UL;
     private const ulong CrackSalt = 0x0B5C0B5CUL;
+    private const ulong LeadSalt = 0x0B5D0B5DUL;
 
     // The cracks leave the hall's wall on the diagonals, between the galleries (which run along the axes), and never
     // drift far enough round to meet one; kept clear of the barrier
@@ -126,6 +128,11 @@ public static class OutpostSites
             top - OutpostConfig.DepthRange);
         if (top < bottom) return null;
         var y = bottom + (int)(SplitMix64.Unit(hash, 5) * (top - bottom + 1));
+        // An outpost that leads to a railway sits at the lines' level when its cover allows, so its station's bed (one
+        // under the hall's floor) can link the stations round it
+        var lead = RollLead(hash);
+        if (lead == OutpostLead.Station && RailLevel.BedAt(x, z) + 1 + below is var railY && railY >= bottom && railY <= top)
+            y = railY;
         var floorY = y - below;
 
         var reach = (int)MathF.Ceiling(Math.Max(radiusX, radiusZ));
@@ -138,11 +145,21 @@ public static class OutpostSites
         var huts = BuildHuts(rng, x, floorY, z, radiusX, radiusZ);
         var galleries = BuildGalleries(rng, radiusX, radiusZ);
         var cracks = WallCracks.Build(hash ^ CrackSalt, new Vector3(x + 0.5f, floorY + 1.5f, z + 0.5f), radiusX, radiusZ, Cracks);
-        return new OutpostSite(cellX, cellZ, x, y, z, radiusX, radiusZ, radiusUp, floorY, hash, huts, galleries, cracks);
+        return new OutpostSite(cellX, cellZ, x, y, z, radiusX, radiusZ, radiusUp, floorY, hash, huts, galleries, cracks, lead);
+    }
+
+    // What the outpost rolled to lead to, from its own hash (a salt of its own, so nothing else it rolls moves)
+    private static OutpostLead RollLead(ulong hash)
+    {
+        var roll = SplitMix64.Unit(hash ^ LeadSalt, 0);
+        if (!RailTunnelConfig.Enabled) return roll < RailTunnelConfig.OutpostWaystoneShare ? OutpostLead.Waystone : OutpostLead.None;
+        return roll < RailTunnelConfig.OutpostStationShare ? OutpostLead.Station
+            : roll < RailTunnelConfig.OutpostStationShare + RailTunnelConfig.OutpostWaystoneShare ? OutpostLead.Waystone
+            : OutpostLead.None;
     }
 
     // Whether a spider den's center lies within the clearance of (x, y, z): the two caverns never share rock
-    private static bool NearDen(int x, int y, int z)
+    internal static bool NearDen(int x, int y, int z)
     {
         const int clearance = OutpostConfig.DenClearance;
         for (var cx = (x - clearance) >> SpiderDenConfig.CellShift; cx <= (x + clearance) >> SpiderDenConfig.CellShift; cx++)
@@ -157,7 +174,7 @@ public static class OutpostSites
     }
 
     // Whether a jungle grove's cavern comes within the hall's reach of (x, y, z): the two never share rock
-    private static bool NearGrove(int x, int y, int z, int reach)
+    internal static bool NearGrove(int x, int y, int z, int reach)
     {
         const int span = JungleGroveConfig.Reach;
         var near = span + reach;
