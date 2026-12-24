@@ -108,6 +108,8 @@ public class PlayerModel
     // let go at and its progress (1 = no release playing)
     private UsePose _usePose;
     internal EatingPose Eating { get; } = new();
+    /// <summary>A bandage wound round the forearm, and the strip it leaves there.</summary>
+    internal WrapPose Wrap { get; } = new();
     private float _bowReleaseT = 1f;
     private float _bowReleaseCharge;
     private float _bowCarry;
@@ -271,7 +273,8 @@ public class PlayerModel
     /// A blade swing is always the main hand's, so it ends the swap.
     /// </summary>
     internal bool ArmsSwapped => _actionOffhand && !IsSlicing && !IsSwordSwinging
-        && (_mineT < 1f || _castT < 1f || _throwT < 1f || _bowReleaseT < 1f || _useCharge01.HasValue || Eating.Weight > 0f || _throwCharge01.HasValue);
+        && (_mineT < 1f || _castT < 1f || _throwT < 1f || _bowReleaseT < 1f || _useCharge01.HasValue || Eating.Weight > 0f || Wrap.Weight > 0f
+            || _throwCharge01.HasValue);
 
     /// <summary>Whether the right hand currently holds something; eases the carrying pose in and out.</summary>
     public bool HoldingItem { get; set; }
@@ -734,6 +737,7 @@ public class PlayerModel
             _dodgeT = Math.Min(1f, _dodgeT + deltaTime / CombatConfig.DodgeSeconds);
 
         if (!_useCharge01.HasValue) Eating.Lower(deltaTime);
+        Wrap.Step(deltaTime);
         if (_bowReleaseT < 1f)
             _bowReleaseT = Math.Min(1f, _bowReleaseT + deltaTime / BowPose.ReleaseSeconds);
     }
@@ -867,12 +871,15 @@ public class PlayerModel
         _throwCharge01 = 0f;
     }
 
-    /// <summary>Starts the timed-use pose (see <see cref="VoxelEngine.Interaction.RightClickAction.TryBeginUseCharge()"/>).</summary>
-    public void StartUseCharge(UsePose pose = UsePose.Raise, bool offhand = false)
+    /// <summary>Starts the timed-use pose (see <see cref="VoxelEngine.Interaction.RightClickAction.TryBeginUseCharge()"/>);
+    /// <paramref name="itemId"/> is the item used, which a wound strip takes its colors from.</summary>
+    public void StartUseCharge(UsePose pose = UsePose.Raise, bool offhand = false, ushort itemId = 0)
     {
         _actionOffhand = offhand;
         _usePose = pose;
         Eating.Reset();
+        if (pose == UsePose.Wrap) Wrap.Start(itemId, offhand);
+        else Wrap.Cancel();
         _useCharge01 = 0f;
         _bowReleaseT = 1f;
     }
@@ -895,6 +902,15 @@ public class PlayerModel
         if (!_useCharge01.HasValue) return;
         _useCharge01 = MathUtils.Clamp01(charge01);
         if (_usePose == UsePose.Eat) Eating.SetProgress(_useCharge01.Value);
+        if (_usePose == UsePose.Wrap) Wrap.SetProgress(_useCharge01.Value);
+    }
+
+    /// <summary>The timed use ran its length and took effect: the pose is let go like <see cref="CancelUseCharge"/>,
+    /// and what the use leaves behind stays (a wound strip on the arm).</summary>
+    public void CompleteUseCharge()
+    {
+        if (_useCharge01.HasValue && _usePose == UsePose.Wrap) Wrap.Complete();
+        CancelUseCharge();
     }
 
     /// <summary>Lets the timed-use pose go; the arm eases back to whatever it was doing.</summary>
@@ -907,6 +923,7 @@ public class PlayerModel
             _bowReleaseT = 0f;
         }
         _useCharge01 = null;
+        Wrap.Cancel();
     }
 
     public void UpdateThrowCharge(float charge01)
@@ -993,6 +1010,15 @@ public class PlayerModel
         foreach (var cube in Rig.Parts["ForearmR"].Cubes)
             depth = Math.Min(depth, cube.Min.Y);
         return depth;
+    }
+
+    /// <summary>How far the forearm's faces are from its bone: the widest its cuboids reach to either side, in blocks.</summary>
+    public float ForearmHalfWidth()
+    {
+        var half = 0f;
+        foreach (var cube in Rig.Parts["ForearmR"].Cubes)
+            half = Math.Max(half, Math.Max(Math.Max(-cube.Min.X, cube.Max.X), Math.Max(-cube.Min.Z, cube.Max.Z)));
+        return half;
     }
 
     /// <summary>

@@ -57,6 +57,8 @@ public sealed class DebugSceneRenderer : IDisposable
     private Mesh? _stringRod;
     private Mesh? _lineRod;
     private Mesh? _hookRod;
+    // A wound bandage's plates: one unit cube per shade
+    private readonly Dictionary<Rgba, Mesh> _wrapPlates = new();
 
     /// <summary>The bait drawn on a held fishing rod's hook (DEV_STUDIO_BAIT), 0 for a bare hook.</summary>
     internal ushort RodBait { get; set; }
@@ -188,6 +190,7 @@ public sealed class DebugSceneRenderer : IDisposable
         if (!firstPerson)
             DrawPart("Head", viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset);
 
+        DrawWrapStrip(viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset);
         DrawHeldItem(viewProj, eyePos, bodyYaw, bodyPitch, player, editor, time, backOffset);
     }
 
@@ -424,6 +427,8 @@ public sealed class DebugSceneRenderer : IDisposable
             if (player.Eating.Weight > 0f && player.ArmsSwapped == offhand)
                 model = player.Eating.Held(hand, editor.DisplayMatrix(swing), bodyPitch, offhand,
                     editor.ItemHeldScale, editor.ItemGrip);
+            if (player.Wrap.Weight > 0f && player.ArmsSwapped == offhand)
+                model = player.Wrap.Held(hand, editor.DisplayMatrix(swing), editor.ItemHeldScale, editor.ItemGrip);
             var guard = player.GuardRotationOffset(offhand);
             if (guard != Vector3.Zero)
                 model = HeldItemPose.Turned(model, sprite * RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing + guard),
@@ -454,6 +459,25 @@ public sealed class DebugSceneRenderer : IDisposable
             : RenderManager.PoseHeldItem(hand, Matrix4x4.Identity,
                 editor.BlockHeldScale * HeldItemPose.BlockSizeFactor(block), editor.BlockGrip);
         Draw(cube, blockModel, viewProj);
+    }
+
+    // The strip a wound bandage leaves on the forearm and its loose end, as the game's player pass draws them
+    private void DrawWrapStrip(Matrix4x4 viewProj, Vector3 eyePos, float bodyYaw, float bodyPitch, PlayerModel player,
+        float backOffset)
+    {
+        Span<WrapStrip.Plate> pieces = stackalloc WrapStrip.Plate[WrapStrip.MaxPieces];
+        var count = WrapStrip.Pieces(player, armored: false, eyePos, bodyYaw, bodyPitch, backOffset, pieces);
+        if (count == 0) return;
+        if (_whiteTex == 0) _whiteTex = TextureLoader.Upload(_gl, [255, 255, 255, 255], 1, 1, srgb: true);
+        BindArray(0, _whiteTex);
+        var shades = WrapPalette.Of(player.Wrap.ItemId);
+        for (var i = 0; i < count; i++)
+        {
+            var color = shades[pieces[i].Shade];
+            if (!_wrapPlates.TryGetValue(color, out var mesh))
+                mesh = _wrapPlates[color] = Primitives.CreateCube(_gl, 1f, color);
+            Draw(mesh, pieces[i].Model, viewProj, player.Wrap.Opacity);
+        }
     }
 
     // The held bow's string and, while it is drawn, the nocked arrow, as the game's player pass draws them
@@ -505,11 +529,11 @@ public sealed class DebugSceneRenderer : IDisposable
         Draw(_playerMeshes[part], model, viewProj);
     }
 
-    private void Draw(Mesh mesh, in Matrix4x4 model, in Matrix4x4 viewProj)
+    private void Draw(Mesh mesh, in Matrix4x4 model, in Matrix4x4 viewProj, float alpha = 1f)
     {
         _world.SetUniform(_locModel, model);
         _world.SetUniform(_locMvp, model * viewProj);
-        _world.SetUniform(_locAlpha, 1f);
+        _world.SetUniform(_locAlpha, alpha);
         mesh.Render();
     }
 
@@ -619,6 +643,7 @@ public sealed class DebugSceneRenderer : IDisposable
         _stringRod?.Dispose();
         _lineRod?.Dispose();
         _hookRod?.Dispose();
+        foreach (var plate in _wrapPlates.Values) plate.Dispose();
         if (_whiteTex != 0) _gl.DeleteTexture(_whiteTex);
         foreach (var mesh in _playerMeshes.Values) mesh.Dispose();
         foreach (var preview in _entityPreviews.Values)

@@ -71,16 +71,21 @@ internal static class ItemLoader
                     $"Item '{path}' has use.seconds {use?.Seconds}; expected 0..10 seconds.");
             var usePose = use?.Pose?.Trim().ToLowerInvariant() switch
             {
-                null or "" or "raise" => UsePose.Raise,
+                // A heal that takes time and names no pose is wound on like a bandage
+                null or "" => action == ItemUseAction.Heal && useSeconds > 0f ? UsePose.Wrap : UsePose.Raise,
+                "raise" => UsePose.Raise,
                 "bow" => UsePose.Bow,
                 "eat" => UsePose.Eat,
+                "wrap" => UsePose.Wrap,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.pose '{use!.Pose}'; expected raise, bow or eat."),
+                    $"Item '{path}' has unknown use.pose '{use!.Pose}'; expected raise, bow, eat or wrap."),
             };
             if (usePose == UsePose.Bow && useSeconds <= 0f)
                 throw new InvalidOperationException($"Item '{path}' has use.pose bow but no use.seconds to draw over.");
             if (usePose == UsePose.Eat && useSeconds <= 0f)
                 throw new InvalidOperationException($"Item '{path}' needs positive use.seconds for eating.");
+            if (usePose == UsePose.Wrap && useSeconds <= 0f)
+                throw new InvalidOperationException($"Item '{path}' has use.pose wrap but no use.seconds to wind over.");
             var chance = use?.Chance ?? 1f;
             if (!float.IsFinite(chance) || chance <= 0f || chance > 1f)
                 throw new InvalidOperationException(

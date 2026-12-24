@@ -6,7 +6,8 @@ namespace VoxelEngine.Content.Blocks;
 /// </summary>
 public enum UsePose
 {
-    /// <summary>The hand raised in front of the chest presenting the item (a bandage, a firestarter); the default.</summary>
+    /// <summary>The hand raised in front of the chest presenting the item (a firestarter); the default for every use
+    /// but a timed heal.</summary>
     Raise,
 
     /// <summary>
@@ -18,4 +19,8 @@ public enum UsePose
 
     /// <summary>Bring food to the mouth for a series of bites.</summary>
     Eat,
+
+    /// <summary>Wind the item round the other forearm (a bandage): the free arm comes up across the body, the hand goes
+    /// round it turn by turn and pulls the end tight. The default for a timed heal that is not eaten.</summary>
+    Wrap,
 }

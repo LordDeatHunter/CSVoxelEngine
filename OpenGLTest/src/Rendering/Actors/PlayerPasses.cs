@@ -161,6 +161,7 @@ internal sealed class PlayerPasses : IDisposable
             _owner.SetDrawUniforms(head, head * viewProj, 1f, light);
             DrawPart("Head", remote.Armor);
 
+            DrawWrapStrip(remote.Model, remote.Armor, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
             DrawRemoteHeldItem(remote, remote.HeldId, offhand: false, viewProj, light);
             DrawRemoteHeldItem(remote, remote.OffhandId, offhand: true, viewProj, light);
         }
@@ -280,7 +281,34 @@ internal sealed class PlayerPasses : IDisposable
             _gl.DepthMask(true);
         }
 
+        DrawWrapStrip(player, armor, camera.Position, bodyYaw, camera.Pitch,
+            player.FirstPersonBack * (1f - MathUtils.Clamp01(blend)), viewProj, light);
         _owner.BindEntityTextures(mirror);
+    }
+
+    /// <summary>
+    /// Draws the strip a wound bandage leaves on <paramref name="player"/>'s forearm and its loose end
+    /// (<see cref="WrapStrip"/>), in the shades of the item wound (<see cref="WrapPalette"/>), with the pose arguments
+    /// the body was drawn with. Leaves the white texture on unit 0 when it drew anything.
+    /// </summary>
+    private void DrawWrapStrip(PlayerModel player, ArmorLook armor, Vector3 eye, float yaw, float pitch,
+        float backOffset, in Matrix4x4 viewProj, EntityLightSample light)
+    {
+        Span<WrapStrip.Plate> pieces = stackalloc WrapStrip.Plate[WrapStrip.MaxPieces];
+        var count = WrapStrip.Pieces(player, armor.Covers("ForearmL"), eye, yaw, pitch, backOffset, pieces);
+        if (count == 0) return;
+        var shades = WrapPalette.Of(player.Wrap.ItemId);
+        Units.BindUnit(0, TextureTarget.Texture2DArray, _whiteTex);
+        // A healed strip fades out over the arm it lies on, so it is blended without writing depth
+        var opacity = player.Wrap.Opacity;
+        if (opacity < 1f) _gl.DepthMask(false);
+        for (var i = 0; i < count; i++)
+        {
+            _owner.SetDrawUniforms(pieces[i].Model, pieces[i].Model * viewProj, opacity, light);
+            RodOf(shades[pieces[i].Shade]).Render();
+        }
+        if (opacity < 1f) _gl.DepthMask(true);
+        _owner.SetDrawAlpha(1f);
     }
 
     /// <summary>

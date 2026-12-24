@@ -11,6 +11,8 @@ internal sealed class BodyPartMatrices
     internal BodyPartMatrices(PlayerModel model) => _model = model;
 
     private const float PelvisFallback = 0.75f;
+    // How far the head bows (radians) to the arm being wrapped
+    private const float WrapNod = 0.10f;
 
     /// <summary>The body of <see cref="PlayerModel.GetPartMatrix"/>.</summary>
     internal Matrix4x4 GetPartMatrix(string part, Vector3 eyePos, float yawDeg, float pitchDeg, float backOffset = 0f)
@@ -77,11 +79,13 @@ internal sealed class BodyPartMatrices
         // On a ledge the head only tilts toward the look, and stays level while the torso leans over the edge
         var ledgeBlend = _model.Ledge.Blend;
         var headPitch = MathUtils.Lerp(MathUtils.ToRadians(pitchDeg) * 0.8f, LedgePose.HeadTiltPitch(pitchDeg), ledgeBlend);
-        Matrix4x4 Head() =>
-            Matrix4x4.CreateFromAxisAngle(swingAxis, headPitch + mods.HeadPitch - 0.06f * _model.Eating.Bite)
+        // nod: how far the head bows to what the hands do (a bite, the arm being wrapped)
+        Matrix4x4 HeadFrame(float nod) =>
+            Matrix4x4.CreateFromAxisAngle(swingAxis, headPitch + mods.HeadPitch - nod)
             * Matrix4x4.CreateRotationY(mods.HeadYaw)
             * Matrix4x4.CreateFromAxisAngle(swingAxis, -pose.TorsoPitch * ledgeBlend)
             * Matrix4x4.CreateTranslation(Pivot("Head") - Pivot("Torso")) * torsoFrame;
+        Matrix4x4 Head() => HeadFrame(0.06f * _model.Eating.Bite + WrapNod * _model.Wrap.Weight);
 
         // The arm's two frames: the base flexion and yaw, then the pose-specific overlays.
         void ArmFrames(Vector3 pivot, float shoulder, float sweep, float elbow,
@@ -107,6 +111,7 @@ internal sealed class BodyPartMatrices
                 ArmSolver.BlendReach(pivot - Pivot("Torso") + _model.ShoulderPull(true), -Vector3.UnitX,
                     target, new Vector3(0.7f, -1f, -0.2f), _model.HandDepth(), _model.Eating.Weight, ref upper, ref fore);
             }
+            WrapArm(side, ref upper, ref fore);
             LedgeArm(pivot, side, ref upper, ref fore);
             BookArm(pivot, side, ref upper, ref fore);
             // The arm now hangs off the torso, so the torso's twist turns it too. The authored poses (a blade
@@ -169,6 +174,19 @@ internal sealed class BodyPartMatrices
             var weight = MathUtils.SmoothStep(grapple.Weight);
             LimbFrames.Blend(ref upper, solvedUpper, weight);
             LimbFrames.Blend(ref fore, solvedFore, weight);
+        }
+
+        // A bandage's winding: the free slot's fist is put across the body before the head and the acting slot's goes
+        // round that forearm (WrapPose), in the torso's space; the head's frame without its nod, so the arms do not
+        // chase the head they bow
+        void WrapArm(float side, ref Quaternion upper, ref Quaternion fore)
+        {
+            var wrap = _model.Wrap;
+            if (wrap.Weight <= 0.001f || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
+            Vector3 Shoulder(bool right) =>
+                Pivot(right ? "UpperArmR" : "UpperArmL") - Pivot("Torso") + _model.ShoulderPull(right);
+            wrap.ApplyArm(side, HeadFrame(0f) * toTorso, _model.ArmsSwapped, Shoulder(false), Shoulder(true), backOffset,
+                _model.HandDepth(), _model.ForearmHalfWidth(), ref upper, ref fore);
         }
 
         // A ledge's hold: both fists are put on the edge (LedgePose.HandOnEdge, in the body's own space), worked out in the

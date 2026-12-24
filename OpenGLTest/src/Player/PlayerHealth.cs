@@ -202,6 +202,9 @@ public sealed class PlayerHealth
         return PlayerConfig.RegenPerSecond * (sprinting ? PlayerConfig.RegenSprintFactor : 1f) + gear;
     }
 
+    /// <summary>Whether there is anything to restore: alive and not at full health.</summary>
+    public bool CanHeal => Health > 0 && Health < Max;
+
     /// <summary>Heals what a bandage or food restores, <paramref name="amount"/> raised by worn gear's
     /// <see cref="GearStats.HealingFactor"/>; false (nothing changes) when <see cref="Heal"/> would refuse.</summary>
     public bool HealFromItem(int amount) =>
@@ -242,7 +245,7 @@ public sealed class PlayerHealth
     /// </summary>
     public bool Heal(int amount)
     {
-        if (amount <= 0 || Health <= 0 || Health >= Max)
+        if (amount <= 0 || !CanHeal)
             return false;
         Health = Math.Min(Max, Health + amount);
         return true;
