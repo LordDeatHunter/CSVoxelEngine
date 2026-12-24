@@ -1,0 +1,11 @@
+{
+  // Iron pipe sealed with rubber gaskets instead of fireclay (fluid_pipe.json): the seals waste less pipe, so the same
+  // plates make more of it
+  "result": "block/fluid_pipe",
+  "station": "block/workbench",
+  "count": 12,
+  "ingredients": [
+    { "item": "item/iron_plate", "count": 3 },
+    { "item": "item/rubber_bar", "count": 1 }
+  ]
+}

@@ -634,6 +634,9 @@ public sealed record BlockType
     /// <summary>Axe blows it takes to split this log on a stump (<c>wood.splitHits</c> / <c>stumpLog.hits</c>).</summary>
     public int SplitHits { get; init; }
 
+    /// <summary>For a tree-wood block, its tap holes (<c>wood.tapHole</c>), or null when it is never tapped.</summary>
+    public TapHoleProfile? TapHole { get; init; }
+
     /// <summary>Atlas slice the cut face of this log wears while it is split on a stump (<c>splitFace</c>); meaningful
     /// only when <see cref="SplitLoot"/> is set. Set in <c>ModelBakeSteps.ResolveSplitFaces</c>.</summary>
     public ushort SplitFaceTile { get; internal set; }

@@ -48,12 +48,19 @@ public static class CrucibleInventory
     /// What the crucible in <paramref name="inventory"/>'s hand holds, for drawing it in that hand: its contents and
     /// how full of molten metal it is (0..1 of its capacity). False, with nothing out, when the hand holds no crucible.
     /// </summary>
-    public static bool TryHeld(Inventory inventory, out CrucibleComponent contents, out float molten01)
+    public static bool TryHeld(Inventory inventory, out CrucibleComponent contents, out float molten01) =>
+        TryIn(inventory, inventory.HeldItem, inventory.SelectedToolInstance, out contents, out molten01);
+
+    /// <summary>As <see cref="TryHeld"/> for the vessel in the offhand, whichever hand is selected: a tap fills it.</summary>
+    public static bool TryOffhand(Inventory inventory, out CrucibleComponent contents, out float molten01) =>
+        TryIn(inventory, inventory.OffhandItem, inventory.OffhandToolInstance, out contents, out molten01);
+
+    private static bool TryIn(Inventory inventory, Item? item, int instance, out CrucibleComponent contents,
+        out float molten01)
     {
         contents = default;
         molten01 = 0f;
-        if (inventory.HeldItem is not CrucibleItem crucible
-            || inventory.GetToolStack(inventory.SelectedToolInstance) is not { } stack) return false;
+        if (item is not CrucibleItem crucible || inventory.GetToolStack(instance) is not { } stack) return false;
         contents = stack.Get<CrucibleComponent>();
         molten01 = crucible.CrucibleCapacityMl > 0
             ? Math.Clamp(contents.MoltenMl / (float)crucible.CrucibleCapacityMl, 0f, 1f)

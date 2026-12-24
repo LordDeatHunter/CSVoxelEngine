@@ -50,6 +50,18 @@ public sealed class StationSaveData
     /// <summary>The logs standing on stumps.</summary>
     public List<StumpData>? Stumps { get; set; }
 
+    /// <summary>The tap holes drained below full, with what each has left (<see cref="Simulation.Tapping.TapManager"/>).</summary>
+    public List<TapHoleData>? TapHoles { get; set; }
+
+    /// <summary>One drained tap hole, keyed by its cell.</summary>
+    public sealed class TapHoleData
+    {
+        public int[]? Cell { get; set; }
+
+        /// <summary>Milliliters of latex it has left.</summary>
+        public float LeftMl { get; set; }
+    }
+
     /// <summary>The ingot piles, each with its ingots in laying order.</summary>
     public List<IngotPileData>? IngotPiles { get; set; }
 

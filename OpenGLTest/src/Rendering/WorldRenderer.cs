@@ -116,7 +116,7 @@ internal sealed class WorldRenderer
         return _bookHolders;
     }
 
-    // Every grappling hook that is out, each with the left fist its rope is tied to (GrapplePose reaches it along it):
+    // Every grappling hook that is out, each with the left fist its rope is tied to (ReachPose reaches it along it):
     // the local player's, then the remote ones'
     private List<(Vector3 Hand, GrappleLook Look)> GrappleHooks()
     {
@@ -337,6 +337,8 @@ internal sealed class WorldRenderer
         renderManager.Players.LocalBait = RodBait.Of(RodBait.HeldRod(Inventory)).BaitId;
         CrucibleInventory.TryHeld(Inventory, out var heldCrucible, out var heldMolten01);
         renderManager.Players.LocalCrucible = (heldCrucible.MostMoltenMaterial, heldMolten01);
+        CrucibleInventory.TryOffhand(Inventory, out var offhandCrucible, out var offhandMolten01);
+        renderManager.Players.LocalOffhandCrucible = (offhandCrucible.MostMoltenMaterial, offhandMolten01);
         renderManager.Players.AnglerOf ??= _world.AnglerLookOf;
         renderManager.Players.RenderPlayer(Camera, Player);
         renderManager.Players.RenderHeldItem(Camera, Player, LocalPlayer.HeldId, LocalPlayer.HasHeld,

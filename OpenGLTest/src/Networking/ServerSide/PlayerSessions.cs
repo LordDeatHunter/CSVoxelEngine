@@ -526,6 +526,14 @@ internal sealed class PlayerSessions
                 player.Context.Charge.Look(_state.Elapsed)));
             // Its grappling hook, which the others draw with its rope and the arm along it
             GrappleNetCodec.Write(writer, player.Grapple.Look);
+            // The tap hole its sap extractor drains, which the others see it hold the tool to and latex drip from
+            var tap = _state.World.Taps.FlowingHoleOf(player.Context);
+            writer.Write(tap.HasValue);
+            if (tap is { } hole)
+            {
+                StationNetCodec.WriteCell(writer, hole.X, hole.Y, hole.Z);
+                writer.Write((byte)hole.Face);
+            }
         }
         _state.Broadcast(writer.ToArray());
     }

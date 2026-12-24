@@ -24,6 +24,7 @@ TILES = {
     "baobab_leaves_textureless": "baobab_leaves_fringe_textureless",
     "stone_pine_leaves_textureless": "stone_pine_leaves_fringe_textureless",
     "mahogany_leaves_textureless": "mahogany_leaves_fringe_textureless",
+    "rubber_tree_leaves_textureless": "rubber_tree_leaves_fringe_textureless",
     "sky_oak_leaves": "sky_oak_leaves_fringe",
 }
 CLUMPS = 26

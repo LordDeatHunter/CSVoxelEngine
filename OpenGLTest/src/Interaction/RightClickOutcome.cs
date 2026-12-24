@@ -61,4 +61,13 @@ public enum RightClickOutcome
     /// panel asked for, <see cref="Railway.RailClicks.ChestCartClicked"/>); it happens
     /// once a press (<see cref="Railway.RailClicks.TryUse"/>).</summary>
     Rail,
+
+    /// <summary>A sap extractor in hand started a tap on a tap hole (<see cref="Simulation.Tapping.TapInteraction"/>): latex
+    /// runs for as long as the button stays held on that hole, so the local player holds the click there instead of
+    /// repeating it, and nobody sees a punch.</summary>
+    Tap,
+
+    /// <summary>A sap extractor in hand was refused (no container, a full or foreign one, no hole, a dry hole, a young
+    /// tree): the warning shows once, and the held button repeats nothing until it is let go.</summary>
+    TapRefused,
 }

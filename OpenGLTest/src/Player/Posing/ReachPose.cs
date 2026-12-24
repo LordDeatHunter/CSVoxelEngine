@@ -4,12 +4,13 @@ using System.Numerics;
 namespace VoxelEngine.Player.Posing;
 
 /// <summary>
-/// A grappling hook's rope as the body shows it: while the hook is out the left fist reaches along the rope toward it
-/// (put on <see cref="HandTarget"/> by a two-bone solve in <c>BodyPartMatrices</c>), blending in and out over
-/// <see cref="BlendRate"/>, so the right hand keeps whatever it holds. The local player, a remote one and DevStudio drive
-/// it alike (<see cref="PlayerModel.SetGrapple"/>). GL-free.
+/// An arm reaching toward a point in the world, put on <see cref="HandTarget"/> by a two-bone solve in
+/// <c>BodyPartMatrices</c> and blending in and out over <see cref="BlendRate"/>: the left fist along a grappling hook's
+/// rope (<see cref="PlayerModel.SetGrapple"/>, so the right hand keeps whatever it holds) and the right fist holding a
+/// sap extractor against a tap hole (<see cref="PlayerModel.SetTap"/>). The local player, a remote one and DevStudio
+/// drive it alike. GL-free.
 /// </summary>
-internal sealed class GrapplePose
+internal sealed class ReachPose
 {
     /// <summary>How fast the reach blends in and out, a share a second.</summary>
     internal const float BlendRate = 8f;
@@ -19,13 +20,13 @@ internal sealed class GrapplePose
 
     private bool _reaching;
 
-    /// <summary>How far the arm is on the rope, 0 (hanging) to 1 (reaching along it).</summary>
+    /// <summary>How far the arm is reaching, 0 (hanging) to 1 (reaching out to the target).</summary>
     internal float Weight { get; private set; }
 
-    /// <summary>The hook the arm reaches toward, in the world.</summary>
+    /// <summary>The point the arm reaches toward, in the world.</summary>
     internal Vector3 Target { get; private set; }
 
-    /// <summary>Sets whether the hook is out and where it is; once it is in, the arm comes down toward the last target.</summary>
+    /// <summary>Sets whether the arm reaches and toward where; once it stops, the arm comes down from the last target.</summary>
     internal void Set(bool reaching, Vector3 target)
     {
         _reaching = reaching;

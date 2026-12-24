@@ -1,0 +1,9 @@
+{
+  // A rubber tree leaf's own table (the shared leaves table plus the seed): vines and branches like every leaf, and
+  // about one time in fifteen the seed that plants a new rubber tree.
+  "pools": [
+    { "rolls": 1, "chance": 0.025, "entries": [ { "item": "item/vine" } ] },
+    { "rolls": 1, "chance": 0.025, "entries": [ { "item": "item/branch" } ] },
+    { "rolls": 1, "chance": 0.065, "entries": [ { "item": "item/rubber_tree_seed" } ] }
+  ]
+}

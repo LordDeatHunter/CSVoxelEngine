@@ -335,7 +335,22 @@ public sealed class ItemDefinition
     {
         /// <summary>Milliliters the vessel holds, melted and pending together; 100..10000.</summary>
         public int? CapacityMl { get; set; }
+
+        /// <summary>Whether it takes hot material (molten metal) and stands in a kiln or on the ground as a crucible;
+        /// true by default. A vessel that is not (a bucket holding latex) carries only cold liquids.</summary>
+        public bool? Heatproof { get; set; }
+
+        /// <summary>The item this vessel turns back into once it is emptied (a latex bucket's plain bucket); omitted
+        /// means it stays itself, empty (a crucible).</summary>
+        public string? EmptyForm { get; set; }
     }
+
+    /// <summary>
+    /// An empty container that is no vessel itself takes a cold liquid by turning into the vessel named here per
+    /// liquid (<c>{ "latex": "item/latex_bucket" }</c> on the bucket), which must be a non-heatproof crucible whose
+    /// <c>emptyForm</c> is this item. One rule over item data that a later liquid joins with one line.
+    /// </summary>
+    public Dictionary<string, string>? LiquidForms { get; set; }
 
     /// <summary>
     /// Marks the item as a staff: each of its slots holds one bound spell recipe, which rides on its

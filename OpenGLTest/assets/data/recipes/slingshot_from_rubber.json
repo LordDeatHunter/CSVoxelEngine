@@ -1,0 +1,10 @@
+{
+  // A forked branch and a rubber band: the slingshot without a leather band (slingshot.json)
+  "result": "item/slingshot",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/branch", "count": 2 },
+    { "item": "item/rubber_bar", "count": 1 }
+  ]
+}

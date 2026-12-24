@@ -28,7 +28,7 @@ public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
     bool Dead = false, uint Effects = 0, ushort HeldBait = 0, byte HeldMolten = 0, float HeldFill = 0f,
     (int X, int Y, int Z)? PourCell = null, byte Ledge = 0, StaffLook Staff = default,
-    GrappleLook Grapple = default);
+    GrappleLook Grapple = default, (int X, int Y, int Z, int Face)? TapHole = null);
 
 /// <summary>
 /// A player connected to the same server, as the client sees them: a target pose from the last
@@ -140,6 +140,18 @@ public sealed class RemotePlayer
 
     /// <summary>The mold their crucible is pouring into, null when it pours into none.</summary>
     public Vector3? PourCell { get; private set; }
+
+    /// <summary>The tap hole their sap extractor drains right now (cell and side), null when it drains none.</summary>
+    public (int X, int Y, int Z, int Face)? TapHole { get; private set; }
+
+    /// <summary>Adopts the tap hole the server says they drain: the right arm holds the extractor to it.</summary>
+    public void SetTap((int X, int Y, int Z, int Face)? hole, ChunkManager chunks)
+    {
+        TapHole = hole;
+        Model.SetTap(hole != null, hole is { } h
+            ? Content.Shapes.TapHoles.HolePoint(h.X, h.Y, h.Z, h.Face, chunks.GetStateGlobal(h.X, h.Y, h.Z))
+            : default);
+    }
     public bool HeldLit { get; private set; }
 
     /// <summary>The item in this player's left hand and whether it gives off light.</summary>

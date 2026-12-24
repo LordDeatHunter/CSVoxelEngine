@@ -151,6 +151,18 @@ and has no block: `assets/data/molten/<name>.json` declares a `MoltenMaterial` a
 "no material"), and the tile is resolved in `BakeModels`, so `MoltenMaterial.Tile` is 0 until
 then. `ContentRegistry.MoltenMaterialByName` / `MoltenMaterialById` are the lookups.
 
+**Cold liquids.** An optional `"hot": false` (default true, `MoltenMaterial.Hot`) makes a material a cold liquid:
+`latex` (milky, drained from rubber trees, see "Rubber trees and tapping" in `trees.md`) is the one shipped. It neither
+glows nor hisses: its pool, pour stream and cast are lit by the world like any surface (`StationPasses.LiquidLight`).
+No melt recipe makes it, so it never comes out of a kiln, smeltery, faucet or alloy furnace, and a cold cast is exempt
+from the melt-back rule: a rubber bar never melts back (`MetalworksRecipeTests`). It rides in any vessel, the latex
+bucket included (`crucible.heatproof: false`, see "Item schema" in `content-blocks-items.md`), and pours from it onto
+a mold exactly as from a crucible: `recipes/cast/rubber_bar.json` sets 100 ml of latex in a fired ingot mold into a
+`rubber_bar` in a few seconds. The kiln and the crucible stand refuse a vessel that is not heatproof
+(`LiquidVessels.MayStandAsCrucible`), so latex never stands in a fire. The rubber bar goes into alternative
+recipes for early gear (slingshot, goggles, grippy gloves, clutch, fluid and gas pipes, each with more output or a
+cheaper second ingredient than the original) and is a required part of the mechanical bellows (its diaphragm).
+
 Two recipe kinds hang off that. `recipes/melt/<input>.json` is
 `{ "input", "fluid", "amountMl" }` — what a block or item melts into and how much, one recipe per
 input (`MeltRecipe`, `ContentRegistry.MeltRecipeForInput`). `recipes/cast/<result>.json` is the

@@ -75,9 +75,10 @@ public sealed class DynamicTreeProfileTests
             var row = TreeGenerator.DynamicRowFor(biome);
             if (biome == Biome.Jungle)
             {
-                Assert.Equal(2, row.Count);
+                // The mahogany shares the jungle's weighted row with the giant and the uncommon rubber tree
                 Assert.Contains(ordinary, row);
                 Assert.Contains(giant, row);
+                Assert.Contains(TreeSpeciesRegistry.Require("rubber_tree"), row);
                 continue;
             }
             if (biome == Biome.Savanna)

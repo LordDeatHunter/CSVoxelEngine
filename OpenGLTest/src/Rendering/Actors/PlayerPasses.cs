@@ -60,6 +60,9 @@ internal sealed class PlayerPasses : IDisposable
     /// once a frame by the world renderer (a remote's comes on its broadcast).</summary>
     internal (byte Material, float Fill01) LocalCrucible { get; set; }
 
+    /// <summary>As <see cref="LocalCrucible"/> for the vessel in the local player's offhand, which a tap fills.</summary>
+    internal (byte Material, float Fill01) LocalOffhandCrucible { get; set; }
+
     /// <summary>The casts the world (or a client's mirror) holds, set by the world renderer: a pour's stream takes the
     /// metal of the mold it runs into.</summary>
     internal CastingManager? Casting { get; set; }
@@ -202,7 +205,7 @@ internal sealed class PlayerPasses : IDisposable
         if (DrawItemSprite(item, 0, model, viewProj, light, inHand: true) && item.Bow is { } bow)
             DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
         if (crucible)
-            DrawCrucibleContents(remote.Model, model, lip, (remote.HeldMolten, remote.HeldFill), viewProj);
+            DrawCrucibleContents(remote.Model, item, model, lip, (remote.HeldMolten, remote.HeldFill), viewProj);
         if (!offhand && item.Rod is { } rod)
             DrawRodLine(rod, model, 0f, AnglerOf?.Invoke(remote.Id, remote.HeldBait) ?? default, Vector3Utils.FromYawPitch(remote.Yaw, 0f),
                 viewProj, light);
@@ -345,7 +348,10 @@ internal sealed class PlayerPasses : IDisposable
             var lip = Vector3.Zero;
             if (crucible) model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out lip);
             if (!DrawItemSprite(type, frame, model, viewProj, light, inHand: true)) return;
-            if (crucible) DrawCrucibleContents(player, model, lip, LocalCrucible, viewProj);
+            if (crucible) DrawCrucibleContents(player, type, model, lip, LocalCrucible, viewProj);
+            // An offhand vessel stands upright, its pool rising as a tap fills it
+            if (offhand && type is CrucibleItem && ShowsPool(type))
+                DrawPool(model, LocalOffhandCrucible, 1f, viewProj);
             if (type.Bow is { } bow)
                 DrawBowString(player, bow, model, camera.Position, camera.PlayerYaw, camera.Pitch, backOffset, viewProj,
                     light);
@@ -375,21 +381,31 @@ internal sealed class PlayerPasses : IDisposable
     /// runs out over the lip) and, while the pour runs, the stream from its <paramref name="lip"/> into the mold
     /// (<see cref="PourPose"/>), in the metal of the mold it runs into. Leaves the world atlas bound.
     /// </summary>
-    private void DrawCrucibleContents(PlayerModel player, in Matrix4x4 bowl, Vector3 lip,
+    private void DrawCrucibleContents(PlayerModel player, Item vessel, in Matrix4x4 bowl, Vector3 lip,
         (byte Material, float Fill01) contents, in Matrix4x4 viewProj)
     {
         _owner.BindWorldTextures();
-        var tip = player.Pour.Tip();
-        // The bowl's floor center, half a block under the model's center (Primitives.CreateBlockModel centers the cell)
-        var floor = Matrix4x4.CreateTranslation(0f, -0.5f, 0f) * bowl;
-        _owner.Stations.DrawCruciblePool(floor, contents.Fill01, contents.Material,
-            1f - MathUtils.SmoothStep(0f, PoolFadeTip, tip), viewProj);
+        if (ShowsPool(vessel))
+            DrawPool(bowl, contents, 1f - MathUtils.SmoothStep(0f, PoolFadeTip, player.Pour.Tip()), viewProj);
         var share = player.Pour.Stream();
         if (share <= 0f) return;
         var target = player.PourTarget;
         var mold = Casting?.StateAt((int)MathF.Floor(target.X), (int)MathF.Floor(target.Y), (int)MathF.Floor(target.Z));
         _owner.Stations.DrawPourStream(lip, target, share, player.Pouring,
             mold?.Recipe.MaterialId ?? contents.Material, player.PoseTime, viewProj);
+        _owner.SetDrawAlpha(1f);
+    }
+
+    // A liquid's own vessel form (a latex bucket) shows what it holds in its sprite; a crucible's bowl shows a pool
+    private static bool ShowsPool(Item vessel) => vessel.VesselEmptyFormId == 0;
+
+    // The pool in a held bowl whose model matrix is bowl: its floor center half a block under the model's center
+    // (Primitives.CreateBlockModel centers the cell)
+    private void DrawPool(in Matrix4x4 bowl, (byte Material, float Fill01) contents, float alpha, in Matrix4x4 viewProj)
+    {
+        _owner.BindWorldTextures();
+        var floor = Matrix4x4.CreateTranslation(0f, -0.5f, 0f) * bowl;
+        _owner.Stations.DrawCruciblePool(floor, contents.Fill01, contents.Material, alpha, viewProj);
         _owner.SetDrawAlpha(1f);
     }
 

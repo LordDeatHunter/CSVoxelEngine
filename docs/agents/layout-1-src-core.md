@@ -363,6 +363,7 @@ OpenGLTest/
                                #   the caps, rain's douse and spread factors, the spark, and the look's budgets (lights, embers, draw reach)
       CharcoalConfig.cs        # the charcoal pile: size and gap limits, smolder, grace and burn times, check cadence, smoke
       TntConfig.cs             # TNT blasts: the chance a natural cell's loot survives a blast
+      TappingConfig.cs         # rubber tapping: the drain rate, the dry line a hole must refill past, the drips, their sound, the spout
       MineralConfig.cs         # the black-powder minerals: saltpeter patches (dry caves), magnetite batches (deep caves), sulfur crusts,
                                #   mounds and hell pockets
       MobConfig.cs             # mob caps and shared mob rules (flight's probes, arrival and wander rise), layer difficulty, hell and sky mobs, slimes, goblins (flee, dodge, pack, torches, notice
@@ -480,6 +481,7 @@ OpenGLTest/
       FistsParser.cs           # a gloves item's equip.fists object -> FistProfile (bare-fist damage, undead share, block share, onHit), checked against the slot
       PassiveParser.cs         # passive objects (equip.passives, a blade's onHit, equip.fists.onHit) -> GearPassive, with their refusals
       ThrowModelParser.cs      # an item's throwModel object -> ThrowModel (the flight-only shape and how it turns), with its refusals
+      VesselLinkResolver.cs    # resolves the items' liquidForms and emptyForm names to ids once every item is loaded
       TagLoader.cs             # data/tags -> the tag sets; warns on a tool tag no item provides
       TreeSpeciesLoader.cs     # data/trees -> TreeSpeciesRegistry (TreeSpeciesCompiler) and the pixel-rim table
       Blocks/                  # block-side enums and resolved tables (renderer, break, attack, use, biome tint faces)
@@ -490,6 +492,9 @@ OpenGLTest/
         BiomeTintFaces.cs      # a block's resolved biomeTint: palette + per-face base/tinted tiles
         BlockFieldRules.cs     # a block JSON's plain per-field rules: renderer, flow, stacking, support, ground traits, tools,
                                #   the status flags (ValidateStatusFlags), the random tick behavior (ParseRandomTick)
+        TapHoleParser.cs       # a block's tapHole object -> TapHoleProfile (liquid, thickest-needed wood, chance, capacity, refill)
+        TapHoleProfile.cs      # a rubber log's tap holes: the liquid they give, the wood thickness they need, how many cells carry
+                               #   one, how much a hole holds and how fast it refills
         BlockLinkResolver.cs   # the cross-block references (hardening, freezesTo/meltsTo, multiblock, wall block, upper half,
                                #   pickAs, randomTick target/becomes), queued per file and resolved once all load
         RandomTickKind.cs      # a block's random tick behavior (randomTick.behavior): none, grassSpread, soak, growDown,
@@ -599,6 +604,9 @@ OpenGLTest/
         TreeWoodShape.cs       # the one tree_wood shape rule: which cells connect (parent
                                #   edges, never detached wood), node and tube hitboxes,
                                #   body overlap and the beveled pixel-rim boxes (RimBoxes)
+        TapHoles.cs            # the pure tap-hole rule: which mature trunk cell carries a hole and on which side (a position hash,
+                               #   no branch on that face), Classify (hole, not a hole, too young), the hole point and the hole tile
+        TapSpot.cs             # what a tap aimed at a cell finds: not a hole, too young, the hole
       Aspects/                 # the aspects the codex studies: the compiled aspect, loader and registry
         Aspect.cs, AspectItem.cs, AspectStage.cs # one aspect: its items (count per study), stages, Studies/IsMastered
         AspectLoader.cs        # data/aspects/*.json -> aspects; ReadAspects and Compile are pure (tests)

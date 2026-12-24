@@ -1,0 +1,10 @@
+{
+  // A bucket holding latex, by the ml (crucible.capacityMl): the plain bucket turns into it when it takes latex
+  // (bucket.json liquidForms) and back into the plain bucket once poured empty (crucible.emptyForm). Not heatproof, so
+  // it carries only cold liquids and never stands in a kiln. Its sprite is the user's water bucket recolored to latex
+  // (tools/generate-rubber-art.py, USER_TODO.md).
+  "name": "Latex Bucket",
+  "description": "Holds latex. Pour it into a fired ingot mold to set a rubber bar.",
+  "texture": "assets/textures/items/latex_bucket.png",
+  "crucible": { "capacityMl": 1000, "heatproof": false, "emptyForm": "item/bucket" }
+}

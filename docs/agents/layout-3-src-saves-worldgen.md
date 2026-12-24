@@ -103,6 +103,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       AlloyRules.cs            # GL-free vessel rules: which metals may share a vessel (CanMix: one in a crucible, any in a
                                #   smeltery), which melts next (NextToMelt), molten full sets -> the alloy, most sets first (Resolve)
       CampfireManager.cs       # block-entity registry for campfires: lit branch piles with a per-branch burn timer
+      Tapping/                 # rubber tapping, namespace VoxelEngine.Simulation.Tapping (see "Rubber trees and tapping" in trees.md)
+        TapManager.cs          # the drained holes (latex left per cell, refilled each frame, saved and on the wire) and the running
+                               #   taps: a held sap extractor drains its hole into the offhand container while the aim stays on it
+        TapInteraction.cs      # the extractor's right-click: judges the cell, the hole and the offhand container, starts a tap or
+                               #   shows one warning
+        TapClick.cs            # what that click did (none, started, refused)
+        TapText.cs             # the tap refusals' wording
+        TapDrips.cs            # the latex drops and the soft drip sound under every running tap, the local player's and the others'
       CastingManager.cs        # one cast per mold cell: pour from a held crucible (the metal PourRecipe picks), cool, collect
       DropCollector.cs         # one player a drop may fly to on a multiplayer server
       DropManager.cs           # owns the live item drops: spawns them where blocks break, pulls nearby ones toward the player
@@ -493,6 +501,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         LookLabel.cs           # the look-at label's rule: name, "Unknown", the mineable flag
         LookLabelState.cs      # what one frame's label draws: text, flags, cell, state byte, light, detail line, station bars
         StationBar.cs          # one progress bar (caption, fraction, fuel/progress/done kind)
+        TapReadout.cs          # the bars under a tap hole: the latex it has left or that it is dry, and with an extractor in
+                               #   hand the offhand vessel's fill
         StationBars.cs         # GL-free builders of the bars: campfire fuel + cook slots, kiln, bloomery, work station,
                                #   tanning vat, quern, mold
         ArcanaWorksReadout.cs  # GL-free: the look-at label over an alembic (input, layers, why it stopped) or an orb table

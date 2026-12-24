@@ -23,10 +23,11 @@ biome palettes (see "Hell flora"); nor do the sky's broad `sky_oak` and glowing 
 `SkyTrees` plants from the sky biome palettes (see "Sky biomes"). The jungle has three: `jungle_tree`
 grows only under Legacy (its frozen output), while Dynamic grows the `mahogany` canopy tree (umbrella
 growth, a ~20-block bare trunk on buttress fins, about 32 tall) and the emergent `jungle_giant` (oak
-growth, about 45 tall), both hanging `jungle_vine` under their crowns; each owns its wood, leaves and
-stump. The Dynamic wetlands have two: the `swamp_oak` (a dark, low oak hung with `hanging_moss`) and the wading
+growth, about 45 tall), both hanging `jungle_vine` under their crowns, and the uncommon `rubber_tree` (a slender,
+straight, pale mottled trunk under a high glossy crown, about one jungle tree in eighteen, scattered among the
+mahoganies: see "Rubber trees and tapping"); each owns its wood, leaves and stump. The Dynamic wetlands have two: the `swamp_oak` (a dark, low oak hung with `hanging_moss`) and the wading
 `mangrove` (a short trunk standing in up to `wadeDepth` water on arching `prop_roots`, a low dense crown, leaves dropping
-the `mangrove_propagule` that plants it), each with its own wood, leaves and stump. Eighteen species ship in all. See
+the `mangrove_propagule` that plants it), each with its own wood, leaves and stump. Nineteen species ship in all. See
 `### Trees` for what the fields drive.
 
 | field | default | meaning |
@@ -382,3 +383,35 @@ A grown tree shows in the far LOD once its chunks are re-read: its raw writes ma
 Known gap, open: the wide-trunk residue of `M-14` — a wide core cut while its shells stand leaves
 the crown unreachable for reactive growth (`TreeGraph.FromWorld` stops at the missing core). The crown
 still stands on the shells and falls with them, so it never floats.
+
+### Rubber trees and tapping
+
+`trees/rubber_tree.json` is a Dynamic jungle species (`dynamicWeight` 0.06 beside the mahogany's 0.94, so the row's
+total and the jungle giant's share stay as they were: `DynamicJungleGiantSoloTests`). On seeds 1, 42 and 777 the
+nearest rubber tree stood 0.6 to 2.3 thousand blocks from spawn, about as far as the nearest jungle, at 12 to 16
+trees per ten thousand jungle columns. It is a sapling-grown species like the rest (`rubber_tree_seed`, staged growth,
+felling, leaf decay, `rubber_stump`, planks on the saw, burning, far LOD, minimap and creative all come from the
+species and block data). Its art is placeholder (`tools/generate-rubber-art.py`, USER_TODO.md).
+
+**Tap holes.** `blocks/rubber_log.json` carries a `wood.tapHole` object (`TapHoleParser` -> `TapHoleProfile`: `tile`, `liquid`
+(a molten material, `latex`), `minThickness`, `chance`, `capacityMl`, `refillSeconds`). `TapHoles` owns the one rule:
+a cell carries a hole when it is trunk wood (its parent below, not a shell, not a full cube) at least `minThickness`
+thick and a position hash of the cell passes `chance`; the hash also picks the side, and a branch leaving on that
+side removes the hole. It is a pure function of the cell and its tree, so it appears as the trunk thickens, is the
+same on the server and every client and needs no state. The mesher (`TreeWoodEmitter`, `VoxelEmitter`) swaps the
+bark tile on that face for the hole's `tile` (a dark cut, a milky rim, dried latex under it), so the crack overlay and
+the break pop show it too. `TapHoles.Classify` sorts an aimed face into hole, not a hole and too young.
+
+**Draining.** The `sap_extractor` (use `tap_sap`, a workbench craft from a copper ring and a branch) runs in
+`TapInteraction` on a right-click with the main hand: the cell, the hole's latex and the offhand container are judged
+and the click either starts a tap or shows one warning (`TapText`: no container, holds something else, full, not a
+tap hole, dry, too young), once a press. `TapManager` keeps the running taps and the drained holes: while the button
+is held and the aim stays on the hole a tap moves `TappingConfig.DrainMlPerSecond` into the offhand vessel through
+`LiquidVessels.Fill`; letting go, a full vessel, a dry hole, a changed hand or leaving reach ends it and keeps what
+flowed, and looking away only pauses it. A hole holds `capacityMl` (about two bars) and refills over `refillSeconds`
+(one day); a drained hole is dry, refusing taps and saying so in the readout (`TapReadout`), until it has filled back
+past `TappingConfig.DryBelowMl`, while a running tap drains it to empty. Holes are forgotten once full, felled or
+broken; the rest save in `stations.json` (`StationSaveData.TapHoles`) and ride the station snapshot. The player's arm
+reaches to the hole (`ReachPose`, `PlayerModel.SetTap`) and `TapDrips` drops latex and plays a soft drip under every
+running tap. `TapManagerTests`, `GameServerTests.ATapRunsOnTheServerWhileTheButtonIsHeldAndTheOtherClientSeesIt`;
+`visual-examples/rubber-tapping.json`.

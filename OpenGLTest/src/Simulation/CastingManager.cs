@@ -282,6 +282,8 @@ public sealed class CastingManager
         // An emptied metal leaves the vessel's books, so an empty vessel takes any charge next
         var left = contents.With(material, -ml, 0);
         stack.Set(left);
+        // A poured-out latex bucket is a plain bucket again
+        LiquidVessels.SettleEmpty(inventory, stack);
         var leftMolten = left.MoltenOf(material);
 
         if (state.FilledMl >= state.Recipe.AmountMl)

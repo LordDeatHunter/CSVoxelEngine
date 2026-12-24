@@ -243,6 +243,7 @@ internal static class BlockLoader
             IsStump = definition.Stump ?? false,
             SplitLoot = BlockSchemaParser.ParseSplitLoot(definition, path),
             SplitHits = BlockSchemaParser.ParseSplitHits(definition, path),
+            TapHole = TapHoleParser.Parse(definition, renderer, path),
             StandsOnStump = definition.StumpLog != null,
             Chest = BlockSchemaParser.ParseChest(definition.Chest, renderer, path),
             Lantern = definition.Lantern,

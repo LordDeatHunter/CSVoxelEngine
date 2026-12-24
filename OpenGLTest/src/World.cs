@@ -119,6 +119,7 @@ public class World
     private readonly TreeGrowthWriter _treeGrowth = new();
     private readonly LeafParticleSystem _leaves = new();
     private readonly BlockDebrisSystem _debris = new();
+    private readonly Simulation.Tapping.TapDrips _tapDrips = new();
     private readonly GroundDust _dust = new();
 
     /// <summary>The subtle footsteps of the player and the walking mobs.</summary>
@@ -1178,6 +1179,10 @@ public class World
     /// <summary>The logs standing on tree stumps (authoritative on a server and in singleplayer, a mirror on a client).</summary>
     public Simulation.Stumps.StumpManager Stumps { get; } = new();
 
+    /// <summary>The tap holes' latex and the taps draining them (authoritative on a server and in singleplayer, a mirror
+    /// of the holes on a client).</summary>
+    public Simulation.Tapping.TapManager Taps { get; } = new();
+
     /// <summary>The ingots resting in ingot piles (authoritative on a server and in singleplayer, a mirror on a client).</summary>
     public Simulation.Ingots.IngotPileManager IngotPiles { get; } = new();
 
@@ -1377,7 +1382,7 @@ public class World
     /// <summary>Writes the server-owned stations, including placed lanterns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles,
-        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, CharcoalPiles);
+        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, CharcoalPiles, Taps);
 
     /// <summary>The lit log piles smoldering into charcoal.</summary>
     public Simulation.Charcoal.CharcoalPileManager CharcoalPiles { get; } = new();
@@ -1468,6 +1473,8 @@ public class World
         // A mirrored pour fills on between station snapshots
         _casting.AnimateMirrors((float)deltaTime);
         Stumps.Animate((float)deltaTime);
+        Taps.Animate((float)deltaTime, _chunkManager);
+        _tapDrips.Update((float)deltaTime, this);
         ChestLids.Update((float)deltaTime, ChestPanel.OpenCell);
         // A client owns its own body, so its doors move it; the mobs and drops are the server's to move
         DoorSwings.Update((float)deltaTime);
@@ -1684,6 +1691,8 @@ public class World
         // A pour bound to a connected player (its PlayerContext) drains that player's crucible; the
         // local player's context stands for the rest
         _casting.Update((float)deltaTime, _chunkManager, _dropManager, LocalPlayer.LocalContext(), InteractionReach, _kilns);
+        Taps.Update((float)deltaTime, _chunkManager, LocalPlayer.LocalContext(), InteractionReach);
+        if (!_serverMode) _tapDrips.Update((float)deltaTime, this);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
         // The lighting clock (window time plus VOXEL_TIME), so the smoke blows the way the leaves lean

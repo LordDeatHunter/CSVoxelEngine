@@ -144,6 +144,20 @@
       "growth": 12,
       "time": 4
     },
+    "rubber_tree_seed": {
+      "growth": 12,
+      "water": 4
+    },
+    "rubber_bar": {
+      "growth": 8,
+      "air": 4,
+      "gravity": 4
+    },
+    "latex_bucket": {
+      "water": 12,
+      "growth": 8,
+      "metal": 8
+    },
     "apple": {
       "growth": 8,
       "water": 4

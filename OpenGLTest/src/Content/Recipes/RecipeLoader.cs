@@ -283,7 +283,8 @@ internal static class RecipeLoader
 
         var color = new Rgba((byte)definition.Color[0], (byte)definition.Color[1], (byte)definition.Color[2]);
         return new MoltenMaterial(
-            (byte)(ContentRegistry.MoltenMaterialsList.Count + 1), name, definition.Name ?? name, definition.Texture!, color);
+            (byte)(ContentRegistry.MoltenMaterialsList.Count + 1), name, definition.Name ?? name, definition.Texture!, color,
+            definition.Hot ?? true);
     }
 
     private static MeltRecipe CompileMeltRecipe(string name, MeltRecipeDefinition definition, string path)

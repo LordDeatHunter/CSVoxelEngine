@@ -1,0 +1,38 @@
+{
+  // The jungle's rubber tree (Dynamic): a slender, straight, pale trunk that stays bare up to a high, airy crown, scattered
+  // among the mahoganies. Its trunk never passes 13 px, so every cell of it meshes as thin wood and a
+  // mature trunk shows its tap holes (wood.tapHole in rubber_log.json). Weighted into the jungle's row with the
+  // mahogany and the giant, at their spacing. Placeholder art (USER_TODO.md).
+  "wood": "block/rubber_log",
+  "leaves": "block/rubber_tree_leaves",
+  "growth": {
+    "logic": "oak",
+    "signalEnergy": 26,
+    "upProbability": 5,
+    "lowestBranchHeight": 16,
+    "maturitySteps": [80, 110]
+  },
+  "thickness": {
+    "tipPx": 1,
+    "pipeExponent": 1.9,
+    "maxPx": 13,
+    "girthProfile": [[0, 2.0], [0.5, 1.4], [1, 1.0]],
+    "trunkShape": "circle",
+    "rim": "block"
+  },
+  "leafCluster": { "shape": "blob", "radius": 2, "hydration": 3, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 11 },
+  "features": [ { "type": "root_flares", "depth": 1 } ],
+  "worldgen": {
+    "profiles": ["Dynamic"],
+    "biomes": ["jungle"],
+    "density": 0.13,
+    // Carved out of the mahogany's share (mahogany.json): about one jungle tree in eighteen, the giants untouched
+    "dynamicWeight": 0.06,
+    "spacing": 2,
+    "maxSlope": 3,
+    "minSoil": 2,
+    "minGround": 1,
+    "maxGround": 90,
+    "openness": 0
+  }
+}

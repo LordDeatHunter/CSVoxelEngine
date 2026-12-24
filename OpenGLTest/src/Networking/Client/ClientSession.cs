@@ -392,9 +392,17 @@ internal sealed class ClientSession
                     var ledge = reader.ReadByte();
                     var staff = VoxelEngine.Magic.Channels.StaffLookCodec.Read(reader);
                     var grapple = GrappleNetCodec.Read(reader);
+                    (int X, int Y, int Z, int Face)? tapHole = null;
+                    if (reader.ReadBool())
+                    {
+                        var (tx, ty, tz) = StationNetCodec.ReadCell(reader);
+                        var face = reader.ReadByte();
+                        if (face > 3) throw new System.IO.InvalidDataException($"tap hole on side {face}");
+                        tapHole = (tx, ty, tz, face);
+                    }
                     remoteScratch.Add(new RemotePlayerSnapshot(id, name, eye, yaw, pitch, flags, action, actionSeq,
                         VoxelEngine.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit, dead, effects,
-                        heldBait, heldMolten, heldFill, pourCell, ledge, staff, grapple));
+                        heldBait, heldMolten, heldFill, pourCell, ledge, staff, grapple, tapHole));
                 }
                 w.ClientMirror.SyncRemotePlayers(remoteScratch, netPlayerId);
                 break;

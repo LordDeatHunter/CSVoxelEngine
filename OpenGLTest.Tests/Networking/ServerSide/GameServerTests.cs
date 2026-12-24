@@ -10,6 +10,7 @@ using System.Threading;
 using VoxelEngine.Audio;
 using VoxelEngine.Commands;
 using VoxelEngine.Commands.Definitions;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
@@ -155,6 +156,10 @@ public sealed class GameServerTests : IDisposable
         /// by name (null for none).</summary>
         public readonly Dictionary<string, (int X, int Y, int Z)?> ListedPour = new();
 
+        /// <summary>The tap hole each listed player's sap extractor drains from the newest
+        /// <see cref="NetMessage.PlayerList"/>, by name (null for none).</summary>
+        public readonly Dictionary<string, (int X, int Y, int Z, int Face)?> ListedTap = new();
+
         /// <summary>Each listed player's ledge byte (<see cref="VoxelEngine.Player.Ledge.LedgeClimb.ToWire"/>) from the
         /// newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
         public readonly Dictionary<string, byte> ListedLedge = new();
@@ -270,6 +275,7 @@ public sealed class GameServerTests : IDisposable
                             ListedEffects[listed.Name] = listed.Effects;
                             ListedBait[listed.Name] = listed.Bait;
                             ListedPour[listed.Name] = listed.Pour;
+                            ListedTap[listed.Name] = listed.Tap;
                             ListedLedge[listed.Name] = listed.Ledge;
                             ListedStaff[listed.Name] = listed.Staff;
                             ListedGrapple[listed.Name] = listed.Grapple;
@@ -5017,6 +5023,98 @@ public sealed class GameServerTests : IDisposable
         Assert.True(AwaitResult(smith, SendWorld(smith, WorldIntent.Use(arena.Eye, aim, moldCell))), "the second press was refused");
         TickUntil(() => state.FilledMl > released, "the next hold never ran on");
         Assert.Equal(start, Total());
+    }
+
+    /// <summary>
+    /// A tap is the server's: the Use press with a sap extractor on a tap hole drains latex into the offhand vessel on
+    /// the server while the button stays down, the other client's player list carries the hole being tapped while (and
+    /// only while) latex runs, the release stops it with nothing lost, and the other client's station snapshot mirrors
+    /// what the hole has left.
+    /// </summary>
+    [Fact]
+    public void ATapRunsOnTheServerWhileTheButtonIsHeldAndTheOtherClientSeesIt()
+    {
+        using var tapper = Connect("Tapper");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(tapper.Server!.Value.Spawn);
+        var player = PlayerOf(tapper);
+        var rubber = ContentRegistry.RequireBlock("rubber_log");
+        var tapHole = rubber.TapHole!;
+        var (cell, face) = PlantTappedTrunk(arena, rubber);
+        var sap = ContentRegistry.RequireItem("sap_extractor").Id;
+        player.Inventory.Add(sap);
+        Assert.True(player.Inventory.PickBlock(sap));
+        var stack = CrucibleInventory.Add(player.Inventory, ContentRegistry.RequireItem("crucible").Id, default)!;
+        Assert.True(player.Inventory.EquipTool(Inventory.OffhandIndex, stack.InstanceId));
+        var holePoint = TapHoles.HolePoint(cell.X, cell.Y, cell.Z, face, CellAt(new Vector3(cell.X, cell.Y, cell.Z)).State);
+        var aim = Vector3.Normalize(holePoint - arena.Eye);
+        var watching = InboxOf(watcher);
+        int Held() => stack.Get<CrucibleComponent>().MoltenOf(tapHole.MaterialId);
+
+        Assert.True(AwaitResult(tapper, SendWorld(tapper, WorldIntent.Use(arena.Eye, aim, new Vector3(cell.X, cell.Y, cell.Z)))),
+            "the tap was refused");
+        TickUntil(() => Held() > 0, "the held tap never ran");
+        TickUntil(() => watching.ListedTap.GetValueOrDefault("Tapper") == (cell.X, cell.Y, cell.Z, face),
+            "the watcher never saw the tap");
+
+        SendWorld(tapper, WorldIntent.UseRelease(arena.Eye, aim));
+        TickUntil(() => watching.ListedTap.GetValueOrDefault("Tapper") == null, "the watcher still sees a tap");
+        var held = Held();
+        for (var i = 0; i < 10; i++) Tick(0.05);
+        Assert.Equal(held, Held());
+        // What flowed is what the hole lost, give or take what it refilled meanwhile
+        var left = _world.Taps.LeftMl(cell.X, cell.Y, cell.Z, tapHole);
+        Assert.InRange(tapHole.CapacityMl - left, held - tapHole.RefillMlPerSecond * 30f, held + 0.01f);
+
+        // The watcher's station snapshot carries the drained hole
+        TickUntil(() => MirroredTapLeft(watching, cell, tapHole) < tapHole.CapacityMl, "the watcher never mirrored the hole");
+    }
+
+    // A rubber trunk standing in the arena with a tap hole facing the player straight along an axis: the cells are tried
+    // column by column (where a hole is falls out of its position's hash) until one faces the eye
+    private ((int X, int Y, int Z) Cell, int Face) PlantTappedTrunk(Arena arena, BlockType rubber)
+    {
+        var thickness = rubber.TapHole!.MinThickness + 2;
+        // Each candidate column and the side of it that looks back at the player
+        var columns = new List<(int X, int Z, int Face)>();
+        for (var d = 1; d <= 3; d++)
+        {
+            columns.Add((arena.X + d, arena.Z, 2));
+            columns.Add((arena.X - d, arena.Z, 3));
+            columns.Add((arena.X, arena.Z + d, 0));
+            columns.Add((arena.X, arena.Z - d, 1));
+        }
+        foreach (var (x, z, face) in columns)
+        {
+            for (var y = arena.Y; y <= arena.Y + 4; y++)
+                SetCell(new Vector3(x, y, z), rubber.Id,
+                    WoodState.Encode(thickness, y == arena.Y ? WoodState.ParentRoot : 5, false));
+            for (var y = arena.Y + 1; y <= arena.Y + 3; y++)
+                if (TapHoles.FaceAt(_world.GetChunkManager(), x, y, z) == face)
+                    return ((x, y, z), face);
+            for (var y = arena.Y; y <= arena.Y + 4; y++)
+                SetCell(new Vector3(x, y, z), BlockType.Air);
+        }
+        throw new InvalidOperationException("no arena column carries a tap hole facing the player");
+    }
+
+    // What the hole at the cell has left as a client-mode world mirroring the newest station snapshot shows it
+    private static float MirroredTapLeft(Inbox inbox, (int X, int Y, int Z) cell, TapHoleProfile hole)
+    {
+        if (inbox.Stations is not { } stations) return hole.CapacityMl;
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            using var reader = new PacketReader(stations);
+            Assert.Equal(NetMessage.StationState, reader.Message);
+            mirror.ClientMirror.ApplyNetworkStations(reader);
+            return mirror.Taps.LeftMl(cell.X, cell.Y, cell.Z, hole);
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
     }
 
     [Fact]

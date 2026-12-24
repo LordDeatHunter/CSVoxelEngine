@@ -51,8 +51,9 @@ internal static class ItemLoader
                 "configure_sides" => ItemUseAction.ConfigureSides,
                 "till" => ItemUseAction.Till,
                 "plant_crop" => ItemUseAction.PlantCrop,
+                "tap_sap" => ItemUseAction.TapSap,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, open_codex, restore_mana, summon, mark_place, configure_sides, till or plant_crop."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, open_codex, restore_mana, summon, mark_place, configure_sides, till, plant_crop or tap_sap."),
             };
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
@@ -233,6 +234,7 @@ internal static class ItemLoader
             var blade = BladeParser.Parse(definition.Blade, definition.Texture, path);
             var rod = RodParser.Parse(definition.Rod, heldModel, path);
 
+            VesselLinkResolver.Note(id, definition, path);
             types[id] = ItemFactory.Create(name, new ItemFactory.ItemSpec(
                 id, definition.Name ?? name, definition.Texture,
                 action,
@@ -836,6 +838,9 @@ internal static class ItemLoader
                     break;
                 case ItemUseAction.Till:
                     ValidateHeal(item, path, "till");
+                    break;
+                case ItemUseAction.TapSap:
+                    ValidateHeal(item, path, "tap_sap");
                     break;
                 case ItemUseAction.PlantCrop:
                     ValidatePlantCrop(item, path);

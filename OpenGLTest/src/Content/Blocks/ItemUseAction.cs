@@ -114,4 +114,11 @@ public enum ItemUseAction
     /// <see cref="Farming.PlantCropItem"/>), spending one unit. Refused anywhere the crop cannot stand.
     /// </summary>
     PlantCrop,
+
+    /// <summary>
+    /// Drains latex from the tap hole under the crosshair into the fluid container in the offhand while right-click is
+    /// held (a sap extractor, <c>Simulation.Tapping.TapInteraction</c>). The click is claimed by the tap interaction,
+    /// never by the item's own use.
+    /// </summary>
+    TapSap,
 }

@@ -355,6 +355,14 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   segment `models/item/grapple_rope.bbmodel` + `.png` (2 px thick, 16 long, its texture repeats along the rope), all
   from `tools/generate-grappling-hook-art.py`. Redraw, then delete the generator.
 
+### Rubber
+
+- [ ] **Latex bucket, sap extractor, rubber bar, rubber tree seed** - `items/latex_bucket.png` (your water bucket with
+  its water recolored to milky latex), `items/sap_extractor.png` (a copper spile with a spout and a wooden handle),
+  `items/rubber_bar.png` (a dark, matte bar) and `items/rubber_tree_seed.png`, all 32x32 from
+  `tools/generate-rubber-art.py`. Redraw, then stop re-running the script for the ones you drew (it also writes the
+  rubber tree's block tiles below).
+
 ## Blocks
 
 Paths are under `OpenGLTest/assets/textures/blocks/`. All tiles are 32x32; no `tools/` generator
@@ -378,6 +386,15 @@ fully opaque and tileable on both axes.
 
 - [ ] **Brazier** — `blocks/brazier.png`, the coal baskets that light the volcano dungeon (`tools/generate-brazier-tile.py`: coals in four fire shades behind a black iron cage). Replace with hand-drawn art; keep it a 32x32 opaque tile that reads the same on all six faces, bright enough to look lit, then delete the generator.
 - [ ] **Chain** — `blocks/chain.png`, the chains the volcano arena's decks hang on (`tools/generate-chain-texture.py`: a strand of links in five iron shades). Replace with hand-drawn art; keep it a 32x32 cutout drawn on a cross model that tiles vertically, then delete the generator.
+
+### Rubber tree
+
+- [ ] **Rubber log, tapped bark, leaves and latex** - `blocks/rubber_log_side.png` (pale gray-green mottled bark),
+  `rubber_log_top.png`, `rubber_log_tapped.png` (the bark with a dark diagonal cut, a milky rim and dried latex
+  running down under it), `rubber_tree_leaves.png` and its gray twin `rubber_tree_leaves_textureless.png` (glossy dark
+  leaves), and `latex_still.png` (the milky liquid the pool, the pour stream and the cast show), from
+  `tools/generate-rubber-art.py`; `rubber_tree_leaves_fringe_textureless.png` comes from
+  `tools/generate-leaf-fringe-textures.py` and follows the leaf tile, so re-run that one after redrawing the leaves.
 
 ### Sea floor sediment
 

@@ -175,7 +175,9 @@ internal sealed class BlockInteractions
         var inventory = player.Inventory;
         if (inventory.HeldItem is not CrucibleItem) return false;
         var stack = inventory.SelectedToolInstance > 0 ? inventory.GetToolStack(inventory.SelectedToolInstance) : null;
-        if (stack == null || !player.Raycast(maxDistance, _chunkManager, out var hit, out var normal) || normal.Y < 0.5f)
+        // Only a heatproof crucible with no cold liquid stands on the ground; a latex bucket stays in hand
+        if (stack == null || !LiquidVessels.MayStandAsCrucible(stack.Item.Id, stack.Get<CrucibleComponent>())
+            || !player.Raycast(maxDistance, _chunkManager, out var hit, out var normal) || normal.Y < 0.5f)
             return false;
         if (_world.IsClientMode) return true;
         if (!_world.Placer.PlaceBlockAtFace(hit, normal, ContentRegistry.RequireBlock(StandingCrucibleManager.StandBlock).Id, 0,

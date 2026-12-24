@@ -64,6 +64,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string SelfCast = "self cast";
     public const string Channel = "channel";
     public const string Pour = "pour";
+    /// <summary>A sap extractor held to a rubber tree's tap hole while latex runs, then taken away (select the sap
+    /// extractor).</summary>
+    public const string Tap = "tap";
     /// <summary>The open Arcanum held on both hands, raised for a scan and lowered again (select the Arcanum).</summary>
     public const string Book = "book";
     public const string Hurt = "hurt";
@@ -82,7 +85,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public static readonly IReadOnlyList<string> AllModes =
     [
         Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Ride, FlyRide,
-        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bandage, BandageAbort, Bow, Cast, SelfCast, Channel, Pour, Book, Hurt, Equip, Death,
+        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bandage, BandageAbort, Bow, Cast, SelfCast, Channel, Pour, Tap, Book, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
 
@@ -200,7 +203,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public SliceTrailSampler? TrailSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
-    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Ride or FlyRide or Guard or ShieldGuard or Pour or Book or Channel;
+    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Ride or FlyRide or Guard or ShieldGuard or Pour or Tap or Book or Channel;
 
     /// <summary>Seconds one play of the active mode lasts (a cycle for a continuous pose).</summary>
     public float Duration => Mode switch
@@ -237,7 +240,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Equip => 1.2f,
         Death => DeathFallSeconds + DeathHoldSeconds,
         Guard or ShieldGuard => GuardCycleSeconds,
-        Pour => PourCycleSeconds,
+        Pour or Tap => PourCycleSeconds,
         Book => BookCycleSeconds,
         Channel => ChannelCycleSeconds,
         Heavy => HeavyHoldSeconds + PlayerModel.SwordDuration(SwordSwing.Heavy) + 0.1f,
@@ -294,6 +297,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.DeathFall = 0f;
         _model.SetGuard(0f, offhand: false);
         _model.SetPour(false);
+        _model.SetTap(false, default);
         _model.Book.Scanning = false;
         _model.Channeling = false;
         _model.CancelSwordCharge();
@@ -321,6 +325,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
 
     /// <summary>Where the pour mode's crucible pours (the mold's surface in the scene), set by the studio.</summary>
     public Vector3 PourTarget { get; set; }
+
+    /// <summary>Where the tap mode's tap hole is (a point on a trunk's bark in front of the body), set by the studio.</summary>
+    public Vector3 TapTarget { get; set; }
 
     /// <summary>Advances the model by <paramref name="deltaTime"/> seconds in the active mode.</summary>
     public void Update(float deltaTime)
@@ -461,6 +468,11 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case Pour:
                 // The pour as a held right-click feeds it: on for the hold, then let go, so it lowers, tips and rights
                 _model.SetPour(_clock % PourCycleSeconds < PourHoldSeconds, PourTarget);
+                _model.Update(deltaTime, 0f);
+                break;
+            case Tap:
+                // The tap as a held right-click on the hole: the arm reaches the extractor to it, then lets go
+                _model.SetTap(_clock % PourCycleSeconds < PourHoldSeconds, TapTarget);
                 _model.Update(deltaTime, 0f);
                 break;
             default:

@@ -1180,6 +1180,34 @@ public sealed class BlockDefinition
         /// <c>StumpConfig.DefaultSplitHits</c>.
         /// </summary>
         public int? SplitHits { get; set; }
+
+        /// <summary>
+        /// <c>tree_wood</c> only: the tap holes a mature trunk of this wood shows, which a sap extractor drains (the
+        /// rubber tree's latex). Omitted means the wood is never tapped.
+        /// </summary>
+        public TapHoleDefinition? TapHole { get; set; }
+    }
+
+    /// <summary>The <c>wood.tapHole</c> object (<see cref="Blocks.TapHoleProfile"/>).</summary>
+    public sealed class TapHoleDefinition
+    {
+        /// <summary>The atlas tile of the tapped bark: the side tile with the cut in its middle.</summary>
+        public string? Tile { get; set; }
+
+        /// <summary>The thinnest trunk cell that may carry a hole, a thickness code 0..14.</summary>
+        public int? MinThickness { get; set; }
+
+        /// <summary>The share of the thick enough trunk cells carrying a hole, 0..1.</summary>
+        public float? Chance { get; set; }
+
+        /// <summary>Milliliters a full hole holds, 1..10000.</summary>
+        public int? CapacityMl { get; set; }
+
+        /// <summary>World seconds an emptied hole takes to fill again, above 0.</summary>
+        public float? RefillSeconds { get; set; }
+
+        /// <summary>The cold molten material the hole gives (<c>latex</c>).</summary>
+        public string? Liquid { get; set; }
     }
 
     /// <summary>One thickness band of a <c>tree_wood</c> block's loot.</summary>

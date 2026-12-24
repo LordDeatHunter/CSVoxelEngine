@@ -259,6 +259,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
                                #   MudTests: dirt soaking to mud on its tick; FarmlandTickTests: moisture reach, crops grow
                                #   only on wet farmland, dry or covered farmland reverts, picked cotton regrows)
+                               #   rubber tapping (TapManagerTests: holes only on mature trunk wood, draining conserves ml,
+                               #   full or foreign vessels refuse, refill never overfills, felling forgets the hole, the cast)
     Charcoal/                  # the charcoal pile (CharcoalPileTests: lit only covered but for one gap, whole logs only, the
                                #   size limit, smoldered through to charred logs, opened to burn and ash, the save, frozen unloaded)
     Fire/                      # block fires: FireRulesTests (reach, spread and douse chances, tame fires), BlockFireTests (the
@@ -637,6 +639,8 @@ tools/                                # asset generators: models, animation clip
                                       #   recolored by luminance rank onto fixed ramps (moss patches hashed); USER_TODO.md
   generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside
                                       #   seeded jagged clumps, wrapped so the tile repeats; USER_TODO.md
+  generate-rubber-art.py              # placeholder rubber tree tiles (mottled bark, the tapped side, glossy leaves), latex,
+                                      #   the latex bucket, sap extractor, rubber bar and seed sprites; USER_TODO.md
   generate-plant-textureless.py      # the fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
   generate-limestone-tile.py         # placeholder limestone tile: the stone tile's values on a pale warm-gray ramp with two
                                       #   bedding seams; USER_TODO.md
