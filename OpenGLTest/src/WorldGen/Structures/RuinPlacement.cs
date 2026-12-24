@@ -5,6 +5,7 @@ using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Monoliths;
+using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
@@ -142,7 +143,8 @@ public static class RuinPlacement
     }
 
     /// <summary>The world y of <paramref name="template"/>'s bottom layer, sealed under the ground at (x, z) at a depth the
-    /// hash picks between the barrier and <see cref="WorldFeatureConfig.RuinUndergroundCover"/> under the ground.</summary>
+    /// hash picks between the barrier and <see cref="WorldFeatureConfig.RuinUndergroundCover"/> under the ground; false
+    /// under a desert pyramid's reach (an underground ruin and a waystone crypt alike) or in a volcano.</summary>
     internal static bool TryUndergroundOrigin(StructureTemplate template, int x, int z, ulong hash, out int originY)
     {
         originY = 0;
@@ -150,6 +152,8 @@ public static class RuinPlacement
         var highest = HeightAt(x, z) - WorldFeatureConfig.RuinUndergroundCover - (template.Height - template.GroundLayer);
         if (highest < lowest) return false;
 
+        // Never under a desert pyramid's ground at any depth: it holds its own one waystone, and nothing cuts into it
+        if (PyramidPlacement.Meets(x - template.Half, z - template.Half, x + template.Half, z + template.Half)) return false;
         var floor = lowest + (int)(SplitMix64.Unit(hash, 5) * (highest - lowest + 1));
         originY = floor - template.GroundLayer;
         if (VoxelEngine.WorldGen.Volcanoes.VolcanoSites.IntersectsOwnedBox(
