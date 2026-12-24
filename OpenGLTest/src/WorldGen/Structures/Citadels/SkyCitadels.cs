@@ -20,7 +20,9 @@ namespace VoxelEngine.WorldGen.Structures.Citadels;
 /// side facing the tower and reaches the tower's door facing back: a plank deck sloping between the two floors, two cells of
 /// head room cleared over it, half slabs where it stands between rows so it climbs in half steps, fence rails on both
 /// sides with gaps. <see cref="CellAt"/> is the one cell rule the stamp and
-/// any point query share: a building's own cell, else a bridge's, inside the sky's band. A pure function of (cell, seed), cached. GL-free.
+/// any point query share: a building's own cell, else a bridge's, inside the sky's band. Every storey of the sky
+/// (<see cref="SkyStoreys"/>) has its own citadels, a cell rolling one per storey from that storey's islands only, the
+/// first band's with the salt it always had. A pure function of (cell, storey, seed), cached. GL-free.
 /// </summary>
 public static class SkyCitadels
 {
@@ -29,10 +31,10 @@ public static class SkyCitadels
     /// <summary>The farthest a citadel's cells lie from its cell's rolled point.</summary>
     private const int Reach = WorldFeatureConfig.CitadelSearchRadius + WorldFeatureConfig.CitadelLinkMaxDistance + StructureRegistry.MaxSize;
 
-    private static readonly GenerationalCache<(int X, int Z), CitadelSite?> Cache =
+    private static readonly GenerationalCache<(int X, int Z, int Storey), CitadelSite?> Cache =
         new(WorldFeatureConfig.CitadelCacheCapacity, WorldFeatureConfig.CitadelCacheGenerations);
 
-    private static readonly Func<(int X, int Z), CitadelSite?> BuildFor = static key => Build(key.X, key.Z);
+    private static readonly Func<(int X, int Z, int Storey), CitadelSite?> BuildFor = static key => Build(key.X, key.Z, key.Storey);
 
     private static readonly ushort Planks = ContentRegistry.RequireBlock("oak_planks").Id;
     private static readonly ushort Fence = ContentRegistry.RequireBlock("oak_fence").Id;
@@ -41,17 +43,35 @@ public static class SkyCitadels
     /// <summary>Drops every cached site (<see cref="WorldSeed.Apply"/>): they depend on the seed.</summary>
     internal static void ResetCache() => Cache.Clear();
 
-    /// <summary>The citadel of cell (cellX, cellZ), or null.</summary>
-    public static CitadelSite? SiteOf(int cellX, int cellZ) => Cache.GetOrAdd((cellX, cellZ), BuildFor);
+    /// <summary>The citadel of <paramref name="storey"/> in cell (cellX, cellZ), or null.</summary>
+    public static CitadelSite? SiteOf(int cellX, int cellZ, int storey = 0) => Cache.GetOrAdd((cellX, cellZ, storey), BuildFor);
+
+    /// <summary>Whether any citadel's bounds meet the inclusive world box: what a cloud batch keeps clear of.</summary>
+    internal static bool Meets(int minX, int minY, int minZ, int maxX, int maxY, int maxZ)
+    {
+        const int shift = WorldFeatureConfig.CitadelCellShift;
+        var live = SkyStoreys.Live;
+        for (var cx = (minX - Reach) >> shift; cx <= (maxX + Reach) >> shift; cx++)
+        for (var cz = (minZ - Reach) >> shift; cz <= (maxZ + Reach) >> shift; cz++)
+        for (var storey = 0; storey < live; storey++)
+        {
+            if (SiteOf(cx, cz, storey) is { } site && site.MinX <= maxX && site.MaxX >= minX && site.MinZ <= maxZ
+                && site.MaxZ >= minZ && site.MinY <= maxY && site.MaxY >= minY)
+                return true;
+        }
+        return false;
+    }
 
     /// <summary>Stamps every citadel reaching the chunk whose minimum corner is (worldX0, worldY0, worldZ0).</summary>
     public static void Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
     {
         const int shift = WorldFeatureConfig.CitadelCellShift;
+        var live = SkyStoreys.Live;
         for (var cx = (worldX0 - Reach) >> shift; cx <= (worldX0 + Chunk.Size - 1 + Reach) >> shift; cx++)
         for (var cz = (worldZ0 - Reach) >> shift; cz <= (worldZ0 + Chunk.Size - 1 + Reach) >> shift; cz++)
+        for (var storey = 0; storey < live; storey++)
         {
-            if (SiteOf(cx, cz) is not { } site) continue;
+            if (SiteOf(cx, cz, storey) is not { } site) continue;
             if (site.MaxX < worldX0 || site.MinX >= worldX0 + Chunk.Size || site.MaxZ < worldZ0 || site.MinZ >= worldZ0 + Chunk.Size
                 || site.MaxY < worldY0 || site.MinY >= worldY0 + Chunk.Size)
                 continue;
@@ -135,14 +155,14 @@ public static class SkyCitadels
             (int)MathF.Round(bridge.FromZ + (bridge.ToZ - bridge.FromZ) * t));
     }
 
-    private static CitadelSite? Build(int cellX, int cellZ)
+    private static CitadelSite? Build(int cellX, int cellZ, int storey)
     {
         var keepTemplate = StructureRegistry.Of(StructureKind.Citadel).FirstOrDefault(t => t.Name == "citadel_keep");
         var towerTemplate = StructureRegistry.Of(StructureKind.Citadel).FirstOrDefault(t => t.Name == "citadel_tower");
         if (keepTemplate == null || towerTemplate == null) return null;
 
         const int shift = WorldFeatureConfig.CitadelCellShift;
-        var hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt);
+        var hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ (Salt + 0x100 * storey));
         if (SplitMix64.Unit(hash, 0) >= WorldFeatureConfig.CitadelChance) return null;
         var px = (cellX << shift) + (int)(SplitMix64.Unit(hash, 1) * (1 << shift));
         var pz = (cellZ << shift) + (int)(SplitMix64.Unit(hash, 2) * (1 << shift));
@@ -150,8 +170,9 @@ public static class SkyCitadels
         const int r = WorldFeatureConfig.CitadelSearchRadius;
         var islands = new List<SkyIsland>();
         SkyIslands.CollectIslands(px - r - WorldFeatureConfig.CitadelLinkMaxDistance, pz - r - WorldFeatureConfig.CitadelLinkMaxDistance,
-            px + r + WorldFeatureConfig.CitadelLinkMaxDistance, pz + r + WorldFeatureConfig.CitadelLinkMaxDistance, islands);
-        var usable = islands.Where(i => Usable(i, WorldFeatureConfig.CitadelMinTowerRadius)).ToList();
+            px + r + WorldFeatureConfig.CitadelLinkMaxDistance, pz + r + WorldFeatureConfig.CitadelLinkMaxDistance, islands,
+            SkyStoreys.Bottom(storey), SkyStoreys.Top(storey));
+        var usable = islands.Where(i => i.Storey == storey && Usable(i, WorldFeatureConfig.CitadelMinTowerRadius)).ToList();
 
         // The keep: the biggest usable island near the point that holds it level
         CitadelBuilding? keep = null;

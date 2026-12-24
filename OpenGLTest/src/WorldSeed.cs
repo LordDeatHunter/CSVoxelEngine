@@ -193,6 +193,7 @@ public static class WorldSeed
         HotSpringGenerator.ResetCache();
         OilPools.ResetCache();
         SkyCitadels.ResetCache();
+        SkyCloudBatches.ResetCache();
         SkyTrees.ResetCache();
         TowerPlacement.ResetCache();
         WorldGen.Igloos.IglooSites.ResetCache();

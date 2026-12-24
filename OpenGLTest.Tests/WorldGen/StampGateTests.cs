@@ -207,6 +207,8 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => SkyIslandGenerator.Stamp(b, x, y, z), true),
         new("RuinsSky", Stage.RuinsSky, (_, _) => RuinPlacement.SkyBand(),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampSky(b, ref s, x, y, z), false),
+        new("CloudBatches", Stage.CloudBatches, (_, _) => SkyCloudBatches.WriteBand(),
+            (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => SkyCloudBatches.Stamp(b, x, y, z), false),
         new("Citadels", Stage.Citadels, (_, _) => RuinPlacement.SkyBand(),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => SkyCitadels.Stamp(b, ref s, x, y, z), false),
         new("WaystonesSky", Stage.WaystonesSky, (_, _) => WaystonePlacement.SkyBand(),

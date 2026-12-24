@@ -35,7 +35,7 @@ public static class ClientMapCache
         Path.Combine(root ?? DefaultRoot, FileNameFor(address, worldName, seed));
 
     /// <summary>The cached tiles at <paramref name="path"/>, or null when there is none or it cannot be read (warned).</summary>
-    public static IReadOnlyList<(MapLayerKind Kind, MapTile Tile)>? Read(string path)
+    public static IReadOnlyList<(MapLayer Layer, MapTile Tile)>? Read(string path)
     {
         byte[] bytes;
         try
@@ -53,7 +53,7 @@ public static class ClientMapCache
 
     /// <summary>Writes <paramref name="tiles"/> to <paramref name="path"/> through a temporary file; a failure is warned
     /// and keeps the previous file.</summary>
-    public static void Write(string path, IReadOnlyList<(MapLayerKind Kind, MapTile Tile)> tiles)
+    public static void Write(string path, IReadOnlyList<(MapLayer Layer, MapTile Tile)> tiles)
     {
         var temp = path + ".tmp";
         try

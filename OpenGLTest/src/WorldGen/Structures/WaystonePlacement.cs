@@ -311,7 +311,7 @@ public static class WaystonePlacement
     {
         if (StructureRegistry.SatellitesOf(StructureKind.Sky).Count == 0) return;
         Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
-        var count = RuinPlacement.CollectIslandsReaching(worldX0, worldZ0, islands);
+        var count = RuinPlacement.CollectIslandsReaching(worldX0, worldY0, worldZ0, islands);
         for (var k = 0; k < count; k++)
             if (TryFindSky(islands[k], out _, out var waystone))
                 Stamp(blocks, ref state, worldX0, worldY0, worldZ0, waystone);

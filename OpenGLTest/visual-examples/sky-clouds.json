@@ -1,0 +1,28 @@
+{
+  // The chunky cloud batches between the sky islands (SkyCloudBatches): from a first-band island looking out and up,
+  // a wide view from the middle of the sky, level and down onto batches and collared islands, and from under the
+  // islands' range looking up. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-clouds.json;
+  // shots land in visual/sky-clouds/. Default seed (Dynamic). Each spot waits 40 s for the load sphere's shell.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "wait", "seconds": 15 },
+
+    { "op": "teleport", "pos": [-19.5, 408, 385.5], "yaw": -60, "pitch": 8 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "screenshot", "name": "island_out", "hideHud": true },
+    { "op": "look", "yaw": 120, "pitch": 45 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "island_up", "hideHud": true },
+
+    { "op": "teleport", "pos": [-200.5, 700, 200.5], "yaw": -45, "pitch": 0 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "screenshot", "name": "wide_level", "hideHud": true },
+    { "op": "look", "yaw": -45, "pitch": -40 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "wide_down", "hideHud": true },
+
+    { "op": "teleport", "pos": [60.5, 330, 60.5], "yaw": 30, "pitch": 60 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "screenshot", "name": "below_up", "hideHud": true }
+  ]
+}

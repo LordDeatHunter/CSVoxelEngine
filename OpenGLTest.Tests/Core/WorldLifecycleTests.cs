@@ -718,6 +718,9 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.True(first.SpawnEntity(Sporeling.EntityName, new Vector3(-6f, High - 1f, 6f), tier: 3));
         Assert.True(first.SpawnEntity(Magmaborn.EntityName, new Vector3(6f, High - 1f, -6f)));
         var tieredCave = Assert.Single(first.CaveMobs, m => m.Tier > 0);
+        // A raptor at a zone tier its position cannot give back, as one that flew off its spawn's storey or zone
+        var tieredSky = Assert.Single(first.SkyMobs, m => m is Galeraptor);
+        tieredSky.RestoreTier(SkyDifficulty.TierAt(tieredSky.Position.X, tieredSky.Position.Y, tieredSky.Position.Z) == 0 ? 1 : 0);
         var boundFloor = new TowerFloorRef(7, -3, 4);
         var bound = Assert.Single(first.Skeletons, s => s.Position.X > 0f);
         bound.Floor = boundFloor;
@@ -748,6 +751,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
         var caveTier = tieredCave.Tier;
         var caveCenter = tieredCave.Position;
         var cavePool = tieredCave.MaxHealth;
+        var (skyCenter, skyTier, skyPool) = (tieredSky.Position, tieredSky.Tier, tieredSky.MaxHealth);
         var boundCenter = bound.Position;
         var unboundCenter = Assert.Single(first.Skeletons, s => s != bound).Position;
 
@@ -795,6 +799,10 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.Equal(caveTier, restoredCave.Tier);
         Assert.Equal(cavePool, restoredCave.MaxHealth);
         Assert.True(restoredCave.MaxHealth > restoredCave.Type.MaxHealth);
+        // The sky one likewise came back at its saved zone tier and pool
+        var restoredSky = Assert.Single(second.SkyMobs, m => m.Position == skyCenter);
+        Assert.Equal(skyTier, restoredSky.Tier);
+        Assert.Equal(skyPool, restoredSky.MaxHealth);
         Assert.Equal(2 + realmSaved.Count, second.Mobs.Count); // RefreshMobs ran at the flip
 
         var restoredDrop = Assert.Single(second.Drops);

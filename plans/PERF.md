@@ -508,6 +508,21 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
+- **Sky storeys** (2026-12-24, sky-layers; shared machine with other sessions' test hosts running, so treat single figures as
+  +-15 %). Worldgen (a one-off probe, Dynamic default seed, 40 x 40 columns 6 chunks apart, cy 0-8 then 20-70 per column so
+  the column cache is warm, 3 interleaved before/after pairs): first-band sky chunks (cy 20-32) 55-73 us before, 114-122 us
+  after; upper chunks (cy 33-70) 0.4 us before (empty), 45-65 us after, 2.1 % of them non-empty (first band 5.5 %); ground
+  chunks unchanged (same path; 7.3-9.7 ms spread from load alone). The first try cost the first band 180 us: every caller
+  collected every storey's islands, and the tree space's per-column `CollectSpans` and one-column boxes miss the box memo,
+  so each paid all 23 layers' candidates with their yield checks; `CollectIslands` now takes a height window (only the
+  storeys and landmass sets whose band meets it, memo keyed by those parts) and the stamp, point query, trees, tree space,
+  ruins, waystones and citadels pass theirs. In game (2 pairs, orders swapped, `VOXEL_DEBUG` perf lines, median of the
+  last 20 s after 60 s at each spot, same 17 077 loaded chunks): ground hover at y 90 4.50 -> 4.80 ms in both pairs, all
+  GPU: the water reflection +0.21 ms, the world pass +0.07, far shadows +0.06, drawing the high islands the far LOD now
+  shows over the horizon (a fix would be drawing the upper sky's LOD only with the eye over the cloud slab); mid sky
+  (y 700) 1.12-1.20 -> 1.57-1.67 ms (that sky was empty); on a first-band island 1.53-1.64 -> 1.59-1.67 ms. Memory
+  (managed/GC MB) within the run-to-run spread.
+
 - **Black-powder minerals and sulfur-bowl springs** (2026-12-24, `WorldgenCostProbe` plus a one-off probe on the chunks the new stages
   write, 2 interleaved before/after runs, shared machine): the probe's fixed workload holds no Charred, dry-cave or spring chunk (column
   checksum 4708 both sides, the new stages 0.000 ms), and its warm medians stay inside the run-to-run spread. On their own chunks (warm,

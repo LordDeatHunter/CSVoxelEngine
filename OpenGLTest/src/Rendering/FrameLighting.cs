@@ -582,11 +582,11 @@ internal sealed class FrameLighting
             AuroraDrift = Aurora.Drift(time),
         };
 
-        // A cave biome and hell's caverns close the dry fog in; water closes it further
-        _dryFogNear = MathUtils.Lerp(CaveClimate.FogNear(_air.FogNear(LightingConfig.FogNearBlocks), cave),
-            SkyConfig.HellFogNearBlocks, _hellT);
-        _dryFogFar = MathUtils.Lerp(CaveClimate.FogFar(_air.FogFar(LightingConfig.FogFarBlocks), cave),
-            SkyConfig.HellFogFarBlocks, _hellT);
+        // A cave biome, the sky's haze and hell's caverns close the dry fog in; water closes it further
+        _dryFogNear = MathUtils.Lerp(LayerClimate.HazeFogNear(CaveClimate.FogNear(_air.FogNear(LightingConfig.FogNearBlocks), cave),
+            _altitudeT), SkyConfig.HellFogNearBlocks, _hellT);
+        _dryFogFar = MathUtils.Lerp(LayerClimate.HazeFogFar(CaveClimate.FogFar(_air.FogFar(LightingConfig.FogFarBlocks), cave),
+            _altitudeT), SkyConfig.HellFogFarBlocks, _hellT);
         // The sea's fog reaches further than a pond's; an opaque fluid keeps the close one
         var sea = OpenWaterAmount;
         _fogNear = MathUtils.Lerp(_dryFogNear, WaterRenderConfig.UnderwaterFogNearBlocks, wet);

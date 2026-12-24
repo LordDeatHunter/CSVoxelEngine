@@ -505,7 +505,12 @@ internal sealed class WorldPersistence
         if (string.Equals(name, Goblin.ChieftainEntityName, StringComparison.OrdinalIgnoreCase))
             return _goblins!.SpawnChieftain(center, spawnIn: false);
         if (SkyMobManager.HeightOf(name) > 0f)
-            return _skyMobs!.Spawn(name, center);
+        {
+            // Its tier from where it spawned; a mob saved before sky mobs kept one reads it where it stands
+            var sky = _skyMobs!.Spawn(name, center);
+            if (mob.Tier is { } tier) sky?.RestoreTier(tier);
+            return sky;
+        }
         if (WildlifeSpecies.HeightOf(name) > 0f)
             return _wildlife!.Spawn(name, center, spawnIn: false);
         // Before the hell fall-through, which would otherwise take the skeleton
@@ -532,7 +537,7 @@ internal sealed class WorldPersistence
     /// <summary>
     /// The live mobs and drops as <see cref="EntitySaveCodec"/> writes them: every living slime,
     /// goblin, hell, sky and cave mob, skeleton, Skeleton King (not one fading out) and sandworm (kind by <see cref="EntityType.Name"/>, body center, health,
-    /// facing, velocity, a goblin's ammo and torches, a slime's size, a cave mob's depth tier, a king's tower) and the item drops nearest the player first, capped at
+    /// facing, velocity, a goblin's ammo and torches, a slime's size, a cave or sky mob's tier, a king's tower) and the item drops nearest the player first, capped at
     /// <see cref="SaveConfig.MaxSavedDrops"/>, by <see cref="SaveNames"/> name (an id
     /// with no name is skipped with one warning). Entries still pending a restore are appended, so a
     /// flush during loading, or before a far entity's chunk arrived, never loses them.
@@ -547,7 +552,7 @@ internal sealed class WorldPersistence
         mobs.AddRange(from t in goblins where !t.IsDead && !t.IsSleeper
             select MobSaveCodec.Capture(t, t.Ammo, torches: t.Torches));
         mobs.AddRange(from t in HellMobs where !t.IsDead select MobSaveCodec.Capture(t, null));
-        mobs.AddRange(from t in SkyMobs where !t.IsDead select MobSaveCodec.Capture(t, null));
+        mobs.AddRange(from t in SkyMobs where !t.IsDead select MobSaveCodec.Capture(t, null, tier: t.Tier));
         mobs.AddRange(from t in _world.Wildlife where !t.IsDead select MobSaveCodec.Capture(t, null));
         // A pharaoh is not saved: its pyramid raises it fresh on its throne when a player comes back
         mobs.AddRange(from t in CaveMobs where !t.IsDead && t is not Pharaoh

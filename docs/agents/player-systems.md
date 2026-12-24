@@ -70,8 +70,12 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   them in `map.bin` (see "The explored map" in `launch-and-saves.md`); a multiplayer client keeps its own per server and
   world on this machine (`ClientMapCache`). The quest book and the map screen both carry a GROUP button that opens the
   same group card (see "Groups" in `multiplayer.md`): a group shares quest progress and marked towers.
-- **Layers.** `MapLayer.For`: in hell (at or below `HellTopY`) always a cave slice; up among the sky islands the sky band
-  (`SkyIslandTopY` down to the cloud slab); elsewhere a roof over the head (`MapTracker.IsRoofed`: an occluding block
+- **Layers.** `MapLayer.For`: in hell (at or below `HellTopY`) always a cave slice; up among the sky islands a **sky
+  tier** (`MapLayer.SkyAt`): from a top down to the cloud slab, the tops `FirstStoreyTopY` (520) and then every
+  `MapConfig.SkyTierStep` (120) up to `SkyIslandTopY`, the eye taking the lowest tier whose top lies at least
+  `SkyTierHeadroom` (40) over its cell, so on a low island the map shows that island and what lies under it, not one
+  hundreds of blocks overhead, and up high it shows the high islands; each tier keeps its own explored tiles (a tier
+  change is a slice move, so it follows at once); elsewhere a roof over the head (`MapTracker.IsRoofed`: an occluding block
   within `RoofProbeCells` above the eye, so leaves and glass never count) means a cave slice and open ground the surface
   (from under the solid cloud slab, which sits above the relief ceiling). A slice's top is a little above the head,
   snapped up to `CaveSliceStep`. `MapLayerSelector` holds a kind change for `LayerSwitchSeconds`, so a doorway or cave

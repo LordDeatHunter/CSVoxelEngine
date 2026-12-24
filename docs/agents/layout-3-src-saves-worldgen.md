@@ -939,6 +939,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   in the band in IslandLayers layers per cell (large in the open sky, crumbs round a landmass), denser inside zones, stacked clear over one another and
                                #   over or under landmass plates (TryGetIsland, CollectIslands, MaxIslandsPerBox); the
                                #   outline/top/stalactite noises
+        SkyCloudBatches.cs     # the chunky cloud batches between the islands and the collars round small ones: one per
+                               #   cell and slot, gap from islands and citadels, air only (Dynamic only)
+        SkyStoreys.cs          # the sky's storeys: the first band and the overlapping upper bands over it, their layers,
+                               #   the landmass sets, the storey of a height (OfHeight); Live is 1 in a Legacy world
         SkyZone.cs             # the zone at a point: weight, tier (bigger is rarer; L-15 spawns by it), radius, center
       WorldgenStats.cs         # lock-free worldgen timing from the generation workers,
                                #   drained once a second by FrameProfiler
@@ -1076,6 +1080,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         JitteredCells.cs       # a jittered Voronoi: nearest and second cell with hashes and the edge gap
         TiltedSlab.cs          # a thick plate tipped by yaw and pitch, with jagged ends and sides
         FloatingRock.cs        # a flat-domed, keeled, lobed rock mass hanging in the air
+        LobedCumulus.cs        # a chunky cumulus: overlapping flattened lobes cut flat underneath, one body
         HollowDome.cs          # a lobed dome shell round a hall, with an oculus, a doorway and a leveling skirt
         LobedOutline.cs        # a hashed lobed outline (three cosine lobes) and the per-column rim jitter
         BowlPool.cs            # a small pool's lobed bowl (or two): level at the lowest rim, bank, shrink-to-fit, ShapeColumn (hot springs, oil)

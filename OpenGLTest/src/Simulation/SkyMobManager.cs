@@ -146,7 +146,7 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
                 MobConfig.SkySpawnScanDepth, out var x, out var groundY, out var z))
             return;
 
-        var tier = SkyDifficulty.TierAt(x + 0.5f, z + 0.5f);
+        var tier = SkyDifficulty.TierAt(x + 0.5f, groundY + 1, z + 0.5f);
         var pack = 1 + Random.Shared.Next(SkyDifficulty.PackSize(tier));
         SpawnOnIsland(chunks, x, groundY, z, tier);
         for (var member = 1; member < pack && Caps.AllowsNaturalSpawn; member++)

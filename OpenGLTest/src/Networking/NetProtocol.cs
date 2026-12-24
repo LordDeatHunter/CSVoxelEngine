@@ -636,8 +636,11 @@ public static class NetFraming
     /// with the tap hole its sap extractor drains (a bool, then the cell and the side byte); an older peer would misread
     /// both frames.
     /// 171: a column's terrain carries its corner sky frost weight after the climate (<see cref="Chunks.ColumnTerrain.SkyFrost"/>,
-    /// the sky grass's tint); an older peer would misread the column payload.</summary>
-    public const int ProtocolVersion = 171;
+    /// the sky grass's tint); an older peer would misread the column payload.
+    /// 172: a sky mob's entry carries its zone tier in the danger byte's tier bits (<see cref="Entities.Mob.CarriedTier"/>),
+    /// since the sky's storeys make the tier depend on the height it spawned at; an older peer would read it as a
+    /// regional danger tier.</summary>
+    public const int ProtocolVersion = 172;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

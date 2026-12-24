@@ -3,8 +3,8 @@ namespace VoxelEngine.Config;
 /// <summary>
 /// The sky layer's worldgen knobs (<c>L-12</c>): the island zones, the floating
 /// islands inside them and the thick cloud sea under them. The island band itself is
-/// <see cref="WorldGenerationConfig.SkyIslandBottomY"/>..<see cref="WorldGenerationConfig.SkyIslandTopY"/>
-/// and the cloud sea's height and thickness are <see cref="SkyConfig.SkyCloudSeaHeight"/> and
+/// <see cref="WorldGenerationConfig.SkyIslandBottomY"/>..<see cref="WorldGenerationConfig.SkyIslandTopY"/>, in storeys
+/// (the first band up to <see cref="FirstStoreyTopY"/>, then the upper storeys over it) and the cloud sea's height and thickness are <see cref="SkyConfig.SkyCloudSeaHeight"/> and
 /// <see cref="SkyConfig.SkyCloudSeaThickness"/>.
 /// </summary>
 public static class SkyIslandConfig
@@ -208,6 +208,47 @@ public static class SkyIslandConfig
     public const float ShardMinDepthPerRadius = 1.5f;
     public const float ShardMaxDepthPerRadius = 2.2f;
 
+    // --- Storeys: the first band and the storeys stacked over it (SkyStoreys) ---
+
+    /// <summary>Highest cell of the sky's first band (storey 0, from <see cref="WorldGenerationConfig.SkyIslandBottomY"/>),
+    /// the whole sky before it grew storeys: its islands, landmasses, flora, trees and ruins keep exactly their old
+    /// place and shape, and nothing of the storeys above is ever written at or under it.</summary>
+    public const int FirstStoreyTopY = 520;
+
+    /// <summary>Lowest cell of the first storey over the first band.</summary>
+    public const int UpperStoreyBottomY = FirstStoreyTopY + 1;
+
+    /// <summary>How many storeys stand over the first band, each with its own hash salts.</summary>
+    public const int UpperStoreys = 4;
+
+    /// <summary>The height of every upper storey's band: each island rolls its base so its whole reach stays inside it.</summary>
+    public const int UpperStoreyHeight = 240;
+
+    /// <summary>How far each upper storey's band starts over the one below: half its height, so every height but the
+    /// lowest and the highest step lies in two storeys and no empty layer shows between them.</summary>
+    public const int UpperStoreyStep = 120;
+
+    /// <summary>The ordinary island layers of the first upper storey: more than the others, because the heights just
+    /// over the first band lie in that storey alone.</summary>
+    public const int LowUpperIslandLayers = 3;
+
+    /// <summary>The ordinary island layers of every other upper storey.</summary>
+    public const int UpperIslandLayers = 2;
+
+    /// <summary>The crumb layers (rolled only round a landmass of the storey's heights) of every upper storey.</summary>
+    public const int UpperCrumbLayers = 2;
+
+    /// <summary>The share of landmass cells that roll a high landmass over the first band (salt "SKYH"); its base height
+    /// is skewed low (<see cref="HighLandmassHeightSkew"/>), so the big land grows rarer the higher one climbs.</summary>
+    public const float HighLandmassChance = 0.45f;
+
+    /// <summary>The exponent on the 0..1 roll of a high landmass's base over its band: over 1 keeps most low.</summary>
+    public const float HighLandmassHeightSkew = 1.6f;
+
+    /// <summary>How far a high landmass's base may lie outside an upper storey's band and still gather that storey's
+    /// crumbs and denser islands round it.</summary>
+    public const int HighLandmassStoreySlack = 40;
+
     // --- Landmasses: great floating continents, one hashed candidate per big cell (SkyLandmasses) ---
 
     /// <summary>Side of the square cell that rolls at most one landmass.</summary>
@@ -397,4 +438,58 @@ public static class SkyIslandConfig
 
     /// <summary>Frequency of the noise that roughens the sea's top.</summary>
     public const float CloudSeaDetailFrequency = 1f / 18f;
+
+    // --- Cloud batches: bounded chunky cumulus between the islands (SkyCloudBatches, Dynamic only) ---
+
+    /// <summary>Master switch for the cloud batches.</summary>
+    public const bool CloudBatchesEnabled = true;
+
+    /// <summary>Side of the square cell that holds at most one batch per slot; a batch stays inside its cell.</summary>
+    public const int CloudBatchCellBlocks = 112;
+
+    /// <summary>Lowest cell a batch can fill, a little over the islands' floor so the cloud sea stays its own layer.</summary>
+    public const int CloudBatchBottomY = 340;
+
+    /// <summary>Height of one slot: the sky from <see cref="CloudBatchBottomY"/> up is cut into these, each cell rolling
+    /// one batch per slot, and a batch stays inside its slot.</summary>
+    public const int CloudBatchSlotHeight = 130;
+
+    /// <summary>The chance a cell's slot holds a free batch.</summary>
+    public const float CloudBatchChance = 0.3f;
+
+    /// <summary>Smallest and largest horizontal radius of a free batch (12 to 70 blocks across).</summary>
+    public const float CloudBatchMinRadius = 6f;
+
+    /// <inheritdoc cref="CloudBatchMinRadius"/>
+    public const float CloudBatchMaxRadius = 35f;
+
+    /// <summary>How strongly the radius roll leans to small batches (the roll is raised to this power).</summary>
+    public const float CloudBatchSizeSkew = 2f;
+
+    /// <summary>Cells kept clear between a batch and any island's reach, tree, structure or citadel.</summary>
+    public const int CloudBatchGap = 6;
+
+    /// <summary>How flat a lobe is: its vertical radius over its horizontal one.</summary>
+    public const float CloudLobeFlatness = 0.7f;
+
+    /// <summary>The chance a cell's slot first tries to wrap one of its small islands in a cloud collar.</summary>
+    public const float CloudNestChance = 0.25f;
+
+    /// <summary>Largest nominal radius of an island a collar may wrap.</summary>
+    public const float CloudNestMaxIslandRadius = 16f;
+
+    /// <summary>How far a collar reaches past its island's nominal radius, at least and at most.</summary>
+    public const float CloudNestMinMargin = 5f;
+
+    /// <inheritdoc cref="CloudNestMinMargin"/>
+    public const float CloudNestMaxMargin = 12f;
+
+    /// <summary>Cells a collar's top stays under its island's base height, so the island's top stays clear.</summary>
+    public const int CloudNestTopClearance = 2;
+
+    /// <summary>Cached batches (one per cell and slot, most of them none) and the cache's generations.</summary>
+    public const int CloudBatchCacheCapacity = 2048;
+
+    /// <inheritdoc cref="CloudBatchCacheCapacity"/>
+    public const int CloudBatchCacheGenerations = 4;
 }

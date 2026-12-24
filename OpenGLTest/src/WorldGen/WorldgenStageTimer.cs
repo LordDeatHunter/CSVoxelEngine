@@ -14,6 +14,7 @@ namespace VoxelEngine.WorldGen;
 /// the terrain and any water) marks only <see cref="Stage.Columns"/>, one of those in a sky layer's band
 /// marks <see cref="Stage.Columns"/>, <see cref="Stage.Clouds"/>, <see cref="Stage.CloudSea"/>,
 /// <see cref="Stage.SkyIslands"/>, <see cref="Stage.SkyTrees"/>, <see cref="Stage.RuinsSky"/>, <see cref="Stage.WaystonesSky"/>,
+/// <see cref="Stage.Citadels"/>, <see cref="Stage.CloudBatches"/>,
 /// <see cref="Stage.SolidCount"/> and <see cref="Stage.FluidFrontier"/>, and a chunk wholly in hell marks
 /// only <see cref="Stage.Columns"/>, <see cref="Stage.Hell"/>, <see cref="Stage.Vulcanite"/>, <see cref="Stage.HellTrees"/>,
 /// <see cref="Stage.HellFormations"/>, <see cref="Stage.RuinsHell"/>,
@@ -189,6 +190,8 @@ internal sealed class WorldgenStageTimer
         WaystonesSky,
         /// <summary>SkyCitadels.Stamp: the keeps, towers and bridges across the islands.</summary>
         Citadels,
+        /// <summary>SkyCloudBatches.Stamp: the chunky clouds between the sky islands.</summary>
+        CloudBatches,
         /// <summary>BarrierGenerator.Stamp.</summary>
         Barrier,
         /// <summary>HellGenerator.Stamp.</summary>

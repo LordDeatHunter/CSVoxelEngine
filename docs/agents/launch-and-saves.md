@@ -278,7 +278,9 @@ store-failure notice without escaping the input handler, while DELETE remains av
   `FlushAll` write it through a temporary file when the explored version moved, so reconnecting to the same world
   brings the map back.
 - **The explored map** (`map.bin`, `MapSaveCodec`: "CVMP", a version byte, then a Deflate body of the surface and
-  sky `MapTile`s, each its layer kind, chunk column, 256 texels and 256 heights; a cave slice is never kept). Only a
+  sky `MapTile`s, each its layer kind, its layer's top (version 2: which sky tier), chunk column, 256 texels and 256
+  heights; a cave slice is never kept). A version 1 file, from before the sky tiers, still reads, its sky tiles as the
+  lowest tier. Only a
   world that drew a HUD has a map (`WorldRenderer.EnsureMap`, which imports the file when it builds the tracker).
   `WorldPersistence.SaveMapIfChanged` writes only when a tracker exists and `MapTracker.ExploredVersion` has advanced
   since the prior save: a missing map stays absent until exploration advances the version, while importing valid map

@@ -1,3 +1,4 @@
+using System;
 using VoxelEngine.Map;
 using Xunit;
 
@@ -32,8 +33,40 @@ public sealed class MapLayerTests
     public void TheSurfaceWindowStopsBelowTheCloudSlabAndTheSkyWindowAboveIt()
     {
         Assert.True(MapLayer.Surface.TopY < WorldGenerationConfig.CloudSlabBottomY);
-        Assert.True(MapLayer.Sky.BottomY > WorldGenerationConfig.CloudSlabTopY);
-        Assert.True(MapLayer.Sky.TopY >= WorldGenerationConfig.SkyIslandTopY);
+        for (var tier = 0; tier < MapLayer.SkyTiers; tier++)
+            Assert.True(MapLayer.SkyTier(tier).BottomY > WorldGenerationConfig.CloudSlabTopY);
+        Assert.True(MapLayer.SkyTier(MapLayer.SkyTiers - 1).TopY >= WorldGenerationConfig.SkyIslandTopY);
+    }
+
+    [Fact]
+    public void AnEyeInTheSkyGetsTheLowestTierThatClearsItsHead()
+    {
+        // The map shows the island under the feet and what lies below, not an island hundreds of blocks overhead
+        Assert.Equal(MapLayer.Sky, MapLayer.SkyAt(WorldGenerationConfig.SkyIslandBottomY + 10f));
+        for (var eye = (float)WorldGenerationConfig.SkyIslandBottomY; eye <= WorldGenerationConfig.SkyIslandTopY; eye += 3.7f)
+        {
+            var layer = MapLayer.SkyAt(eye);
+            var cell = MathF.Floor(eye);
+            Assert.True(layer.TopY >= cell + MapConfig.SkyTierHeadroom || layer.TopY >= WorldGenerationConfig.SkyIslandTopY,
+                $"tier top {layer.TopY} cuts the head at {eye}");
+            for (var tier = 0; tier < MapLayer.SkyTiers; tier++)
+            {
+                var lower = MapLayer.SkyTier(tier);
+                if (lower.TopY >= layer.TopY) break;
+                Assert.True(lower.TopY < cell + MapConfig.SkyTierHeadroom, $"tier top {lower.TopY} already clears {eye}");
+            }
+        }
+    }
+
+    [Fact]
+    public void EverySkyTierIsFoundAgainByItsTopAndNoOtherHeightIs()
+    {
+        for (var tier = 0; tier < MapLayer.SkyTiers; tier++)
+        {
+            Assert.True(MapLayer.TryGetSkyTier(MapLayer.SkyTier(tier).TopY, out var layer));
+            Assert.Equal(MapLayer.SkyTier(tier), layer);
+            Assert.False(MapLayer.TryGetSkyTier(MapLayer.SkyTier(tier).TopY + 1, out _));
+        }
     }
 
     [Fact]

@@ -868,7 +868,12 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
   battle towers 0x5E7F (TowerPlacement, cell 1536; BT-2), tower ruin 0x5E80 (TowerRuin, BT-8),
-  cave biome accents 0x43415645 (CaveBiomes.BlockFor, through HellBiomes.Hash)
+  cave biome accents 0x43415645 (CaveBiomes.BlockFor, through HellBiomes.Hash),
+  sky storeys (Dynamic only; the first band keeps its own): upper islands 0x534B5955 "SKYU" + 16 x storey + layer
+  (SkyIslands.SaltOf), high landmasses 0x534B5948 "SKYH" (SkyLandmasses), their plates PlateSalt + 1 ("SKYQ"),
+  sky trees and citadels of storey s their salt + 0x100 x s; the high landmasses sample the landmass hill and keel
+  noises (177, 178) 7919 blocks off in x (SkyLandmasses.HighNoiseOffset), no new noise offset; the cloud batches
+  0x534B5943 "SKYC" + slot (SkyCloudBatches, Dynamic only)
 WorldFeatureConfig: CottonMaxDesertWeight = 0.5 - BiomeBorderDither
 PostProcessConfig: BiomeGradeStrength 0.04, ColdStart 0.45, ColdFull 0.85, EaseRate 0.5
 SurfaceShadingConfig: Grass/Foliage Color corners (ColdDry/WarmDry, ColdMid/WarmMid, ColdWet/WarmWet),
@@ -1512,6 +1517,9 @@ unchanged); 23 of 300 random chunk columns changed.
   (`AnomalySites`, hashed sites with salt 0x414E4F4D, no new noise): islands, ledges, pillars, needles, sinkholes, slot
   canyons, mushroom rocks and hollow hills appear in old land, so seams appear at the edge of edited chunks there, and
   ruins and towers whose box meets a site move away.
+* **The sky storeys fill the sky over 520 (2026-12-24).** Existing Dynamic seeds keep the first band (320..520) exactly
+  (`SkyBandIdentityTests`); their unmodified chunks over it regenerate with the upper storeys and the high landmasses (salts
+  "SKYU", "SKYH", "SKYQ", no new noise), so a player-built chunk up there shows seams at its edge. Legacy worlds are untouched.
 * **Rock monoliths re-lay their sites (2026-12-23).** Existing Dynamic seeds regenerate their unmodified chunks with the
   monolith groups (`MonolithSites`, hashed sites with salt 0x4D4F4E4F, no new noise), so seams appear at the edge of
   edited chunks there; an anomaly within its `LandmarkGap` of a group moves to another spot or cell, and ruins and towers

@@ -341,7 +341,8 @@ public static class MobSpawner
     /// most <paramref name="scanDepth"/> cells, taking the first open floor (solid ground under two clear, dry
     /// cells, every cell loaded). The floor and both cells above it must lie in the sky band
     /// (<see cref="InSkyBand"/>), so neither the cloud sea under the islands nor the overworld or hell is ever
-    /// found, the column must lie inside an island zone (<see cref="SkyIslands.ZoneAt"/>), and no man-made light may
+    /// found, a cloud's soft top is not ground (<see cref="BlockType.SoftLandingAt"/>), the column must lie inside an island zone of the storey at the floor's height
+    /// (<see cref="SkyIslands.ZoneAt(float, float, float)"/>), and no man-made light may
     /// light the standing cell (<see cref="IsLitByManMadeLight(ChunkManager, int, int, int)"/>). On success <paramref name="groundY"/> is the
     /// island top's Y.
     /// </summary>
@@ -354,8 +355,8 @@ public static class MobSpawner
             RingColumn(origin, minRadius, maxRadius, out x, out z);
             var top = feetY + Random.Shared.Next(-searchHalfHeight, searchHalfHeight + 1);
             if (!TryScanFloor(chunks, x, top, z, scanDepth, out var y)) continue;
-            if (!InSkyBand(y) || !InSkyBand(y + 2)) continue;
-            if (!SkyIslands.ZoneAt(x + 0.5f, z + 0.5f).InZone || IsLitByManMadeLight(chunks, x, y + 1, z)) continue;
+            if (!InSkyBand(y) || !InSkyBand(y + 2) || OnSoftFloor(chunks, x, y, z)) continue;
+            if (!SkyIslands.ZoneAt(x + 0.5f, y + 1, z + 0.5f).InZone || IsLitByManMadeLight(chunks, x, y + 1, z)) continue;
 
             groundY = y;
             return true;
@@ -364,6 +365,10 @@ public static class MobSpawner
         x = groundY = z = 0;
         return false;
     }
+
+    // A soft floor (a cloud batch's or collar's top) is no island ground: the sky mobs spawn on the islands only
+    private static bool OnSoftFloor(ChunkManager chunks, int x, int y, int z) =>
+        chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.SoftLandingAt(id);
 
     /// <summary>
     /// A random column in the <paramref name="minRadius"/>..<paramref name="maxRadius"/> ring around

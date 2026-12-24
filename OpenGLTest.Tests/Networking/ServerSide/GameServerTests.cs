@@ -61,6 +61,7 @@ using VoxelEngine.Content.Shapes;
 using Xunit;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.Sky;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
@@ -3498,6 +3499,44 @@ public sealed class GameServerTests : IDisposable
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
             Assert.Equal(flyer.Position.Y, Assert.Single(mirror.SkyMobs, m => m is Galeraptor).Position.Y);
             Assert.Single(mirror.SkyMobs, m => m is Cloudgolem);
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+    }
+
+    [Fact]
+    public void ASkyMobKeepsTheTierItSpawnedWithOnTheClientWhereverItFlewSince()
+    {
+        // A sky mob's tier is read where it spawned, at the storey of that height; a client first seeing it elsewhere
+        // (it climbed past a storey's line, or drifted out of its zone) still mirrors the server's tier and pool
+        using var client = Connect("Watcher");
+        var feet = client.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
+        Assert.True(_world.SpawnEntity(Galeraptor.EntityName, feet + new Vector3(3f, 12f, 0f)));
+        var flyer = Assert.Single(_world.SkyMobs, m => m is Galeraptor);
+        var spawnedTier = (flyer.Tier + 1) % (SkyZone.BigTier + 1);
+        flyer.RestoreTier(spawnedTier);
+        Assert.NotEqual(SkyDifficulty.TierAt(flyer.Position.X, flyer.Position.Y, flyer.Position.Z), flyer.Tier);
+
+        var inbox = InboxOf(client);
+        var sw = Stopwatch.StartNew();
+        while (sw.Elapsed.TotalSeconds < 5 && inbox.Entities?.Exists(e => e.Kind == NetEntityKind.Galeraptor) != true)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            DrainAll();
+        }
+
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
+            var mirrored = Assert.Single(mirror.SkyMobs, m => m is Galeraptor);
+            Assert.Equal(flyer.Tier, mirrored.Tier);
+            Assert.Equal(flyer.MaxHealth, mirrored.MaxHealth);
+            Assert.Equal(flyer.DangerTier, mirrored.DangerTier);
         }
         finally
         {

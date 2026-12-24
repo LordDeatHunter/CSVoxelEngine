@@ -103,8 +103,10 @@ calls `RiggedMob.Fly(goal, chasing, speedFactor, ...)` instead of `Walk`:
 ### Sky mobs
 
 The sky islands hold two kinds (`L-15`), both `SkyMob`s (`src/Entities/SkyMobs/`): `RealmMob`s
-like the hell mobs, scaled by the **tier of the island zone** they spawned in (`SkyIslands.ZoneAt`, read once
-from the spawn column into `SkyMob.Tier`, so a save restore and a client mirror over the same column agree).
+like the hell mobs, scaled by the **tier of the island zone** they spawned in (`SkyIslands.ZoneAt(x, y, z)`: the zones of the sky storey at
+its height, read once where it spawned into `SkyMob.Tier`; a save keeps it in the mob's `Tier` field and the wire carries
+it in the danger byte's tier bits, which a sky mob's own danger tier never uses (`Mob.CarriedTier`, protocol 172), so a
+restore and a client mirror agree wherever it flew since; `ASkyMobKeepsTheTierItSpawnedWithOnTheClientWhereverItFlewSince`).
 Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
 (deterministic, `--check`; it loads the hell script's rig, UV and clip machinery from that file, whose
 `main` takes the outputs to write); it writes only the two `.bbmodel` projects, never the skins or the
