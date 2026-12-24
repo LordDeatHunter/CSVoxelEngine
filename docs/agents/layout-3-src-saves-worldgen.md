@@ -850,13 +850,16 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ChamberBox.cs          # an inclusive integer box: around, union, grow, intersects, contains
         ChamberLayout.cs       # builds a site's domes, satellites, themes and forms, and its boxes
         ChamberTheme.cs        # the landform themes a chamber can take
-        ChamberFurnisher.cs    # places one theme's forms in a chamber
+        ChamberThemes.cs       # picks a chamber's themes: the lead by biome, never a neighbor's lead, more in big rooms
+        ChamberFurnisher.cs    # places one theme's forms in a chamber through a FormRoom (see "Landforms" in biomes.md)
         ChamberField.cs        # the field: low-frequency warp, wall detail and floor roll, smooth union of the domes,
                                #   shafts and passages near a lattice point
         ChamberCell.cs         # one cell's verdict: rock, open, or kept (landform rock other carvers leave alone)
         ChamberCaves.cs        # the chunk stamp on a stride-4 lattice with the keep mask, and its point twin CellAt
-        Forms/                 # the landforms: ChamberForm (the base), PillarForm, BridgeForm, TableRockForm, HillForm,
-                               #   SpireForm, TerraceForm, CurtainForm, HeldSlabForm, LedgeForm, ShapeForm (over an ISolidShape)
+        Forms/                 # the landforms, one class per form with its placer: ChamberForm (the base), FormRoom
+                               #   (floor, roof, lanes and free floor), PillarForm and PillarSpec, SpireForm, ShardForm,
+                               #   OrganPipeForm, PendantForm, TableRockForm, HeldSlabForm, HillForm, TerraceForm,
+                               #   CurtainForm, LedgeForm, BridgeForm, ArchForm, StackForm, BoulderForm, SinkholeDrop
       Desert/                  # the Dynamic desert's life zones, namespace VoxelEngine.WorldGen.Desert
         DesertZones.cs         # the life field (dead, plain, lively shares), red ground, the dune profile and the dead-sand ridges
         DesertSkeletons.cs     # hashed large skeletons on dead sand: spine, rib arcs, skull, stamped into air

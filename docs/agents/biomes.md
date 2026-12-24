@@ -1935,3 +1935,31 @@ PR13 comment319 follow-up: `visual-examples/cave-comment319.json` (`VOXEL_TIME=1
 
 
 PR13 comment345 verification: `visual-examples/cave-comment345.json` (seed1337, `VOXEL_TIME=147`) retains the original corridor context and films natural shallow/deep floor depressions, two different desert rooms and close wall views. The final `shallow_open` views give a clearer shallow boundary and floor context. Only lamps are scene edits. `CaveLavaLakeTests` checks bounded spill rejection, natural support, flat closure, depth-related budgets and negative cross-chunk point/stamp/state/concurrent agreement; `CaveRevampSceneTests` verifies real settled pools, independent regeneration and modified snapshot restore. Full-suite results and any unresolved failures are retained with task e78b2b13; no save/wire change.
+
+## Landforms
+
+What stands inside a cave chamber (`WorldGen/Chambers/Forms/`, tuning `ChamberFormConfig`). `ChamberThemes.Pick` gives a
+room one theme, two from radius 12, three from 20, four from 30, and a pillar theme from 24. The **lead** theme is drawn
+from the candidate's own hash by its cave biome's weights (`ChamberThemes.BiomeOf`: the sub-band biome, else the echo of
+the surface: crystal favors spires and shards, fungal tables and terraces, the magma deep broken pillars, arches,
+bridges and basalt columns, frozen curtains, desert stacks and breakdown) and never repeats a lead any fitting neighbor
+cell would draw, so rooms side by side differ; the other themes come from the layout stream with the neighbors' leads
+damped. A sinkhole is always placed first so later forms keep clear of the hole.
+
+`ChamberFurnisher` (the seam with the chambers: `Place(theme)` then `Scree()`) runs each theme through a `FormRoom`:
+the main dome's floor, its roof with the lean, and the floor still free. A spot is free only off every passage's lane
+into the room (rebuilt with `ChamberPassages.Build` for every joined neighbor, owned or not, along its bent centerline),
+off one or two clear patches a big room keeps, off shafts and lower satellite floors, and off forms already standing.
+Each theme works round its own focus (golden-angle headings), so a big room reads as parts; a room from radius 18
+gets a spire pair or a heap in any quarter left bare. One class per form, each with its own placer:
+`PillarForm` (`PillarSpec`: waist 1.5-6 as a share of the span, trumpet flares and aprons, 3D noise, flutes, twist,
+twin stems, lean, broken stump and tooth with rubble; rows/naves, rings, a great pillar with satellites, scatters),
+`SpireForm` (stalagmite and stalactite clusters of every height, pairs about to meet), `ShardForm` (hex prism druses),
+`OrganPipeForm` (stepped basalt columns, standing or hanging), `PendantForm` (a `FloatingRock` hung on a neck),
+`TableRockForm` (mesas, capped hoodoos, or a `HeldSlabForm`), `HillForm` (hill on a hill, heaps, scree), `TerraceForm`
+(rimstone flights toward the wall, off the lanes), `CurtainForm` (parallel folded sheets, frayed hems), `LedgeForm`
+(wall shelves narrowing back into the wall), `BridgeForm` (wall to wall with buried ends, or flush across a shaft),
+`ArchForm` (`ArchRib`: free, in step, or buttressing the wall), `StackForm` (`LayeredRock` buttes, hoodoos,
+top-heavy stacks), `BoulderForm` (breakdown heaps of `TiltedSlab`s in two tiers) and `SinkholeDrop` (a shaft or a rift
+of shafts to a lower room). Every form is rooted (it runs on into floor, roof or wall), keeps tips at least a cell
+thick and leaves `MinHeadroom` under anything hanging; `ChamberLandformTests` holds the rules.
