@@ -1,0 +1,32 @@
+{
+  // Sticks lying on the ground (StickGenerator; Dynamic, default seed): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ground-sticks.json
+  // Shots land in visual/ground-sticks/.
+  //   forest_floor / forest_floor_low / forest_floor_back - the oak wood around (-144, 16, -80): lone sticks and the odd
+  //     pair under the trees, pebble piles and grass around them.
+  //   jungle_floor / jungle_floor_low - the jungle slope around (3828, 27, 809), falling toward +X.
+  // Coordinates come from a headless probe over StickGenerator.TryGetSticks and the ColumnCache heights.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-146.5, 19.8, -76.5], "yaw": -60, "pitch": -28 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [-146.5, 19.8, -76.5], "yaw": -60, "pitch": -28 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "forest_floor", "hideHud": true },
+    { "op": "teleport", "pos": [-151.5, 19.2, -79.5], "yaw": -50, "pitch": -22 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "forest_floor_low", "hideHud": true },
+    { "op": "teleport", "pos": [-137.5, 19.4, -86.5], "yaw": 120, "pitch": -25 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "forest_floor_back", "hideHud": true },
+    { "op": "teleport", "pos": [3820.5, 39.5, 809.5], "yaw": 0, "pitch": -35 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [3820.5, 39.5, 809.5], "yaw": 0, "pitch": -35 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "jungle_floor", "hideHud": true },
+    { "op": "teleport", "pos": [3828.5, 30.2, 812.5], "yaw": 10, "pitch": -30 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "jungle_floor_low", "hideHud": true }
+  ]
+}

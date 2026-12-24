@@ -1066,6 +1066,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   sunk, propped over small gaps, biome material with cobble and moss patches, snow cap
         BoulderSite.cs         # one accepted cluster: its cells, blocks, above-ground flags and kept-clear column mask
         BranchPileGenerator.cs # crossed-stick branch piles: up to 4 long thin logs sharing one air cell above the ground
+        StickGenerator.cs      # the worldgen scatter of branch piles: one or two sticks under leafy trees and, thinly, on
+                               #   the open ground of the wooded biomes (Dynamic only)
         CairnGenerator.cs      # a 3-cell cobblestone stack with a pebble hat on a local summit
         TerrainCanyons.cs      # Dynamic warped dry open-canyon cut after water planning, with shore and elevated-water guards
         TerrainShelves.cs      # stepped Dynamic relief: the highland plateau lift with narrow escarpment risers and the

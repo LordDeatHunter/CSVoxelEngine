@@ -1,0 +1,4 @@
+{
+  // The ground a stick may lie on (StickGenerator): the soils trees stand in. Sand, snow and rock keep none.
+  "items": ["block/grass", "block/dirt", "block/mud", "block/jungle_mud"]
+}

@@ -537,6 +537,16 @@ internal static class ChunkTerrainFill
             PebbleGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Pebbles);
 
+        // After the pebbles, so a stick never takes a pile's cell, and before the flowers and the grass, which fill in
+        // around it
+        if (WorldFeatureConfig.SticksEnabled && Admits(stampGates, StickGenerator.WriteBand(column), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            StickGenerator.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Sticks);
+
         // Before the flowers and foliage, so their per-column scatter fills in around a clump
         // instead of eating into it
         if (WorldFeatureConfig.CottonEnabled && Admits(stampGates, CottonGenerator.WriteBand(column), lowerBoundY))

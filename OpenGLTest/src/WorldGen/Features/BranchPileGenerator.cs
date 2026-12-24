@@ -4,11 +4,11 @@ namespace VoxelEngine.WorldGen.Features;
 
 /// <summary>
 /// Crossed-stick branch piles: up to 4 long thin logs sharing one air cell above the
-/// ground, laid alternately across each other campfire-style. Player-only (nothing stamps
-/// them during worldgen): the count rides the chunk state byte, written 1..max by the
-/// place_stack use, and a bare block with no state reads as a single stick. A pure
-/// function of world position like <see cref="PebbleGenerator"/>, so neighbors agree
-/// without shared state.
+/// ground, laid alternately across each other campfire-style. The count rides the chunk
+/// state byte: written 1..max by the place_stack use and 2 by the worldgen scatter's pairs
+/// (<see cref="StickGenerator"/>, which lays one or two sticks on wooded ground), and a bare
+/// block with no state reads as a single stick. The layout is a pure function of world
+/// position like <see cref="PebbleGenerator"/>'s, so neighbors agree without shared state.
 /// </summary>
 public static class BranchPileGenerator
 {
@@ -16,6 +16,7 @@ public static class BranchPileGenerator
     private const int JitterSalt = 0xB17E02;
     private const int LengthSalt = 0xB17E03;
     private const int CenterSalt = 0xB17E04;
+    private const int TurnSalt = 0xB17E05;
 
     /// <summary>Edge thickness of one stick, in blocks.</summary>
     public const float Thickness = 0.13f;
@@ -28,8 +29,8 @@ public static class BranchPileGenerator
 
     /// <summary>
     /// Sticks rendered (and branches dropped) for a pile cell carrying this state byte: an
-    /// explicit player-built pile (1..<paramref name="max"/>) reads back directly, while
-    /// anything else — a bare block, which worldgen never stamps — is a single stick.
+    /// explicit count (1..<paramref name="max"/>: a player-built pile, a natural pair) reads back
+    /// directly, while anything else, the bare block of a natural lone stick included, is a single stick.
     /// </summary>
     public static int CountWithState(byte state, int max) =>
         state >= 1 && state <= max ? state : 1;
@@ -37,10 +38,12 @@ public static class BranchPileGenerator
     /// <summary>Layout rotation (0-3 quarter turns) so neighboring piles don't look identical.</summary>
     public static int VariantAt(int x, int z) => (int)(UnitHash(x, z, VariantSalt) * 4f);
 
-    /// <summary>Yaw of stick <paramref name="i"/> at (x, z): the pile's cross plus a small
-    /// position-hash jitter so identical counts still differ cell to cell.</summary>
+    /// <summary>Yaw of stick <paramref name="i"/> at (x, z): the pile's cross, turned as a whole by a
+    /// position-hashed angle (so lone sticks on a forest floor point every way and a built cross stays a
+    /// cross), plus a small per-stick jitter so identical counts still differ cell to cell.</summary>
     public static float YawAt(int x, int z, int i) =>
-        BaseYaw(i) + (UnitHash(x, z, JitterSalt, i) - 0.5f) * (16f * MathF.PI / 180f);
+        BaseYaw(i) + UnitHash(x, z, TurnSalt) * MathF.PI
+                   + (UnitHash(x, z, JitterSalt, i) - 0.5f) * (16f * MathF.PI / 180f);
 
     /// <summary>Length of stick <paramref name="i"/> at (x, z), in blocks: 0.8..0.9.</summary>
     public static float LengthAt(int x, int z, int i) =>

@@ -27,6 +27,17 @@ public static class WorldFeatureConfig
     public const float StonePebblePatchThreshold = -0.1f;
     public const float StonePebbleDensity = 0.1f;
 
+    // --- Ground sticks (StickGenerator) ---
+    // Lone branches lying where wood falls: one roll per column, admitted under the near-tree share when a leafy tree
+    // roots within StickTreeReach columns, and under the far smaller open share anywhere in a wooded biome
+    public static readonly bool SticksEnabled = WorldgenSwitches.IsOn("Sticks");
+    public const int StickTreeReach = 3;
+    public const float StickNearTreeDensity = 0.018f;
+    public const float StickOpenDensity = 0.003f;
+    public const float StickSavannaOpenDensity = 0.001f;
+    // The share of natural piles that hold two sticks instead of one (never more)
+    public const float StickPairChance = 0.12f;
+
     // --- Flowers (FlowerGenerator over PlantClumps) ---
     // Meadow cross-blocks in clumps on dry grass, only where the forest is open enough
     public static readonly bool FlowersEnabled = WorldgenSwitches.IsOn("Flowers");
