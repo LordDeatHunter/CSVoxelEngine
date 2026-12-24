@@ -24,8 +24,8 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 /// A room is read only inside the chunk: a neighbor outside counts as closed, so a room cut by the chunk's floor is no
 /// taller than its part inside, and a formation never crosses into another chunk. A point that a lava lake will fill
 /// shortens a stalactite above it and keeps any stalagmite or column off it, so nothing is left floating over the
-/// lava. Each part takes the variant of its rock; plain stone in an echo cave takes the echo's rock, which the cave
-/// palette lays after this pass.
+/// lava. Every part is laid in plain stone: the rock a chain wears is that of its root once every later stamp has laid
+/// it (<see cref="CaveFormationRocks"/>). Hell's caverns take the same pass (<c>maxY</c> keeps it under hell's top).
 /// </summary>
 public static class CaveFormationChains
 {
@@ -63,15 +63,16 @@ public static class CaveFormationChains
     public static FormationPart ColumnPart(int k, int length) =>
         k == 0 && length >= 2 ? FormationPart.Base : FormationPart.Middle;
 
-    /// <summary>Stamps every formation this chunk holds. Runs on a generation worker thread after the carvers and the
-    /// sea, before the pools, so a flooded cave stays bare.</summary>
-    public static void Stamp(ushort[] blocks, ColumnData column, CaveBiomeMap? caves, int worldX0, int worldY0, int worldZ0)
+    /// <summary>Stamps every formation this chunk holds at or below world y <paramref name="maxY"/>. Runs on a
+    /// generation worker thread after the carvers and the sea, before the pools, so a flooded cave stays bare.</summary>
+    public static void Stamp(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, int maxY = int.MaxValue)
     {
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
         {
             var height = column.CarveTop((x << Chunk.SizeShift) | z);
-            var ly = Math.Min(height - WorldFeatureConfig.CaveFormationMinDepth, worldY0 + Chunk.Size - 2) - worldY0;
+            var ly = Math.Min(Math.Min(height - WorldFeatureConfig.CaveFormationMinDepth, worldY0 + Chunk.Size - 2), maxY)
+                     - worldY0;
             while (ly >= 1)
             {
                 if (blocks[Chunk.Idx(x, ly, z)] != BlockType.Air)
@@ -83,7 +84,7 @@ public static class CaveFormationChains
                 while (ly > 0 && blocks[Chunk.Idx(x, ly - 1, z)] == BlockType.Air) ly--;
                 var lo = ly;
                 var room = new Room(x, z, lo, hi, worldX0, worldY0, worldZ0);
-                StampRoom(blocks, caves, room);
+                StampRoom(blocks, room);
                 ly = lo - 1;
             }
         }
@@ -97,7 +98,7 @@ public static class CaveFormationChains
         public int Wz => WorldZ0 + Z;
     }
 
-    private static void StampRoom(ushort[] blocks, CaveBiomeMap? caves, in Room room)
+    private static void StampRoom(ushort[] blocks, in Room room)
     {
         // Rock over the top cell (the run starts at the depth line, whose cell over it is always inside the chunk),
         // rock under the bottom one only when that lies inside the chunk
@@ -115,8 +116,7 @@ public static class CaveFormationChains
 
         if (ceiling && HasHangingRoot(room.Wx, hiY, room.Wz))
         {
-            var hangHost = HostOf(ceilingId, caves, Chunk.Idx(room.X, room.Hi, room.Z));
-            if (floor && TryColumn(blocks, caves, room, hangHost, floorId)) return;
+            if (floor && TryColumn(blocks, room)) return;
             if (budget < 1) return;
 
             var length = Length(room.Wx, hiY, room.Wz, 1, budget);
@@ -128,31 +128,29 @@ public static class CaveFormationChains
             }
             for (var k = 0; k < length; k++)
                 blocks[Chunk.Idx(room.X, room.Hi - k, room.Z)] =
-                    CaveFormationGenerator.HangingPart(hangHost, ChainPart(k, length));
+                    CaveFormationGenerator.HangingPart(Rock, ChainPart(k, length));
             used = length;
 
             if (floor && Roll(room.Wx, hiY, room.Wz, LengthSalt, 2) < CaveLifeConfig.FormationDripShare)
-                stood = TryStand(blocks, caves, room, floorId, Length(room.Wx, hiY, room.Wz, 3, budget - used), ref used);
+                stood = TryStand(blocks, room, Length(room.Wx, hiY, room.Wz, 3, budget - used), ref used);
         }
 
         if (stood || !floor || !HasStandingRoot(room.Wx, loY, room.Wz)) return;
-        TryStand(blocks, caves, room, floorId, Length(room.Wx, loY, room.Wz, 4, budget - used), ref used);
+        TryStand(blocks, room, Length(room.Wx, loY, room.Wz, 4, budget - used), ref used);
     }
 
     // A stalagmite of `length` cells on the room's floor, unless no room is left or a lava lake will fill its root
-    private static bool TryStand(ushort[] blocks, CaveBiomeMap? caves, in Room room, ushort floorId, int length,
-        ref int used)
+    private static bool TryStand(ushort[] blocks, in Room room, int length, ref int used)
     {
         if (length < 1 || InLavaLake(room.Wx, room.WorldY0 + room.Lo, room.Wz)) return false;
-        var host = HostOf(floorId, caves, Chunk.Idx(room.X, room.Lo, room.Z));
         for (var k = 0; k < length; k++)
-            blocks[Chunk.Idx(room.X, room.Lo + k, room.Z)] = CaveFormationGenerator.StandingPart(host, ChainPart(k, length));
+            blocks[Chunk.Idx(room.X, room.Lo + k, room.Z)] = CaveFormationGenerator.StandingPart(Rock, ChainPart(k, length));
         used += length;
         return true;
     }
 
     // A column filling the whole room, its halves meeting at their middles, when the room's height suits one
-    private static bool TryColumn(ushort[] blocks, CaveBiomeMap? caves, in Room room, ushort hangHost, ushort floorId)
+    private static bool TryColumn(ushort[] blocks, in Room room)
     {
         var height = room.Height;
         if (height < CaveLifeConfig.FormationColumnMinHeight || height > CaveLifeConfig.FormationColumnMaxHeight) return false;
@@ -160,15 +158,14 @@ public static class CaveFormationChains
         for (var y = room.Lo; y <= room.Hi; y++)
             if (InLavaLake(room.Wx, room.WorldY0 + y, room.Wz)) return false;
 
-        var standHost = HostOf(floorId, caves, Chunk.Idx(room.X, room.Lo, room.Z));
         var hanging = height / 2;
         var standing = height - hanging;
         for (var k = 0; k < hanging; k++)
             blocks[Chunk.Idx(room.X, room.Hi - k, room.Z)] =
-                CaveFormationGenerator.HangingPart(hangHost, ColumnPart(k, hanging));
+                CaveFormationGenerator.HangingPart(Rock, ColumnPart(k, hanging));
         for (var k = 0; k < standing; k++)
             blocks[Chunk.Idx(room.X, room.Lo + k, room.Z)] =
-                CaveFormationGenerator.StandingPart(standHost, ColumnPart(k, standing));
+                CaveFormationGenerator.StandingPart(Rock, ColumnPart(k, standing));
         return true;
     }
 
@@ -180,10 +177,6 @@ public static class CaveFormationChains
         var roll = MathF.Pow(Roll(x, y, z, LengthSalt, index), CaveLifeConfig.FormationLengthPower);
         return Math.Min(max, 1 + (int)(roll * max));
     }
-
-    // The rock a formation copies: plain stone in an echo cave is that echo's rock, which the palette lays later
-    private static ushort HostOf(ushort rock, CaveBiomeMap? caves, int cell) =>
-        rock == Rock && caves is not null ? CaveBiomes.Palette((CaveBiome)caves.Cells[cell]).Stone : rock;
 
     private static bool InLavaLake(int x, int y, int z) => y < LavaLakeTop && CaveLavaLakes.Contains(x, y, z);
 

@@ -502,6 +502,9 @@ OpenGLTest/
         StageFieldRules.cs     # a block JSON's stages (2..MaxStages models) and harvest (loot, ripe, reset) rules
         HarvestProfile.cs      # a staged block's harvest: its loot, the ripe and reset stages, the next stage toward ripe
         BlockLoader.cs         # data/blocks -> BlockType and the per-id tables: LoadBlocks, BuildType and RegisterTables
+        BlockFamilyExpander.cs # data/block_families -> a block definition per rock and part (template + part + the rock's
+                               #   tile, sound, tools, hardness share, drop); ids, loot and the family table around the load
+        BlockFamily.cs         # a loaded block family: each rock's part ids and the embedded blocks that borrow a rock
         HatchProfile.cs        # a block's hatch: the entity and the min..max a break hatches (a spider egg sac)
         BlockSchemaParser.cs   # a block JSON's shape fields: material, flame, facing/support, pane, open, hitboxes, tree wood
         BurnProfile.cs         # how one block burns: catch chance, burn seconds, ash chance, kindling, spills (BlockType.Burn)
@@ -515,6 +518,7 @@ OpenGLTest/
         FlammableDefinition.cs # a block's `flammable`: true, false, [catch, burn] or an object (its JSON converter)
         BlockDefinition.cs, ItemDefinition.cs,
           LootTableDefinition.cs, ModelDefinition.cs  # JSON DTOs
+        BlockFamilyDefinition.cs # JSON shape of assets/data/block_families/<family>.json: template, texture, parts, rocks, embedded
         HarvestDefinition.cs   # JSON shape of a block's "harvest" object: loot, ripe, reset
         OneOrManyConverter.cs  # reads a field holding one object or an array of them as an array (a blade's onHit)
         AlloyRecipeDefinition.cs # JSON shape of assets/data/recipes/alloy/<name>.json: result + parts

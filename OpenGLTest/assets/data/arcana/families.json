@@ -72,6 +72,22 @@
       }
     },
     {
+      "contains": "stalactite",
+      "aspects": {
+        "earth": 12,
+        "echo": 8,
+        "water": 4
+      }
+    },
+    {
+      "contains": "stalagmite",
+      "aspects": {
+        "earth": 12,
+        "echo": 8,
+        "water": 4
+      }
+    },
+    {
       "contains": "pebble",
       "aspects": {
         "earth": 8

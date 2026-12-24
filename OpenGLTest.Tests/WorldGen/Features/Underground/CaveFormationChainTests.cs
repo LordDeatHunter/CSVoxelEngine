@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Interaction;
 using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Features.Underground;
 using Xunit;
 
@@ -12,8 +11,9 @@ namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 /// A Dynamic world's tall cave formations on hand-built rooms: nothing floats (every part hangs from or stands on rock
 /// or the next part of its chain); no formation closes a two-high passage, and every one but a column leaves the
 /// headroom open; a tall room grows longer points than a low one; columns fill their room, hanging half over standing
-/// half; the stamp roots a stalactite exactly where the point query says, on both sides of a seam; and an echo cave's
-/// formations take its rock.
+/// half; the stamp roots a stalactite exactly where the point query says, on both sides of a seam; and once the rock
+/// pass has run, every part wears its root's rock, an ore root borrows the rock beside it, a root of no rock or a cut
+/// chain leaves nothing, and a column's halves keep their own roots.
 /// </summary>
 public sealed class CaveFormationChainTests
 {
@@ -46,14 +46,14 @@ public sealed class CaveFormationChainTests
 
     // Stamps a grid of rooms of `height` at chunk (cx, 0, cz) for many chunks, yielding each stamped chunk
     private static IEnumerable<(ushort[] Blocks, int Cx, int Cz)> Stamped(int height, int span = 6,
-        ushort? rock = null, CaveBiomeMap? caves = null)
+        ushort? rock = null)
     {
         var column = DeepColumn();
         for (var cx = 0; cx < span; cx++)
         for (var cz = 0; cz < span; cz++)
         {
             var blocks = Room(height, rock ?? Stone);
-            CaveFormationChains.Stamp(blocks, column, caves, cx * Size, 0, cz * Size);
+            CaveFormationChains.Stamp(blocks, column, cx * Size, 0, cz * Size);
             yield return (blocks, cx, cz);
         }
     }
@@ -186,24 +186,117 @@ public sealed class CaveFormationChainTests
         Assert.True((double)near / tried > 2 * overall, $"near a root {near / (double)tried:P1}, anywhere {overall:P1}");
     }
 
-    [Theory]
-    [InlineData(CaveBiome.FrozenEcho, "frost_stone")]
-    [InlineData(CaveBiome.DesertEcho, "sandstone")]
-    public void AnEchoCavesFormationsTakeItsRockInEveryPart(CaveBiome biome, string rock)
+    // Stamped rooms re-rocked under a ceiling and floor of `rock`, as the fill does once every stamp is laid
+    private static List<ushort[]> Rocked(string rock)
     {
-        var map = new CaveBiomeMap();
-        Array.Fill(map.Cells, (byte)biome);
-        map.Recount();
         var host = ContentRegistry.RequireBlock(rock).Id;
-        var parts = new HashSet<ushort>();
-        foreach (var (blocks, _, _) in Stamped(Size - 3, caves: map))
+        var rooms = new List<ushort[]>();
+        foreach (var (blocks, _, _) in Stamped(Size - 3, span: 3))
+        {
+            for (var i = 0; i < blocks.Length; i++)
+                if (blocks[i] == Stone) blocks[i] = host;
+            CaveFormationRocks.Apply(blocks);
+            rooms.Add(blocks);
+        }
+        return rooms;
+    }
+
+    [Theory]
+    [InlineData("sandstone")]
+    [InlineData("basalt")]
+    [InlineData("hellrock")]
+    [InlineData("frost_stone")]
+    public void EveryPartOfAChainWearsItsRootsRock(string rock)
+    {
+        var host = ContentRegistry.RequireBlock(rock).Id;
+        var seen = new HashSet<ushort>();
+        foreach (var blocks in Rocked(rock))
             foreach (var id in blocks)
-                if (IsPart(id)) parts.Add(id);
+                if (IsPart(id)) seen.Add(id);
         foreach (var part in Enum.GetValues<FormationPart>())
         {
-            Assert.Contains(CaveFormationGenerator.HangingPart(host, part), parts);
-            Assert.Contains(CaveFormationGenerator.StandingPart(host, part), parts);
+            Assert.Contains(CaveFormationGenerator.HangingPart(host, part), seen);
+            Assert.Contains(CaveFormationGenerator.StandingPart(host, part), seen);
         }
-        Assert.DoesNotContain(CaveFormationGenerator.StalactiteBlock, parts);
+        foreach (var id in seen)
+            Assert.True(id == CaveFormationGenerator.HangingPart(host, PartOf(id)) || id == CaveFormationGenerator.StandingPart(host, PartOf(id)),
+                $"{BlockType.ById[id]!.Name} grew on {rock}");
+    }
+
+    [Theory]
+    [InlineData("dirt")]
+    [InlineData("sand")]
+    [InlineData("oak_planks")]
+    public void ARootThatIsNoRockGrowsNoFormation(string notRock)
+    {
+        foreach (var blocks in Rocked(notRock))
+            Assert.DoesNotContain(blocks, IsPart);
+    }
+
+    [Fact]
+    public void AnOreOrCrystalRootBorrowsTheRockBesideIt()
+    {
+        // A sandstone ceiling studded with ore: a stalactite under an ore cell wears sandstone, never stone or nothing
+        var sandstone = ContentRegistry.RequireBlock("sandstone").Id;
+        var ore = ContentRegistry.RequireBlock("coal_ore").Id;
+        var blocks = Room(6, sandstone);
+        blocks[Chunk.Idx(5, FloorY + 7, 5)] = ore;
+        blocks[Chunk.Idx(5, FloorY + 6, 5)] = CaveFormationGenerator.HangingPart(Stone, FormationPart.Middle);
+        blocks[Chunk.Idx(5, FloorY + 5, 5)] = CaveFormationGenerator.HangingPart(Stone, FormationPart.Tip);
+        CaveFormationRocks.Apply(blocks);
+        Assert.Equal(CaveFormationGenerator.HangingPart(sandstone, FormationPart.Middle), blocks[Chunk.Idx(5, FloorY + 6, 5)]);
+        Assert.Equal(CaveFormationGenerator.HangingPart(sandstone, FormationPart.Tip), blocks[Chunk.Idx(5, FloorY + 5, 5)]);
+    }
+
+    [Fact]
+    public void AChainCutFromItsRootGoesWhole()
+    {
+        // A later stamp emptied the cell between a stalactite's middle and the rock: nothing is left hanging
+        var blocks = Room(6, Stone);
+        blocks[Chunk.Idx(5, FloorY + 5, 5)] = CaveFormationGenerator.HangingPart(Stone, FormationPart.Middle);
+        blocks[Chunk.Idx(5, FloorY + 4, 5)] = CaveFormationGenerator.HangingPart(Stone, FormationPart.Tip);
+        CaveFormationRocks.Apply(blocks);
+        Assert.DoesNotContain(blocks, IsPart);
+    }
+
+    [Fact]
+    public void AChainCutShortTapersToATipAgain()
+    {
+        // A structure took the lower half of a four-cell stalactite: what still hangs ends in a tip, not a cut middle
+        var blocks = Room(8, Stone);
+        var top = FloorY + 8;
+        blocks[Chunk.Idx(5, top, 5)] = CaveFormationGenerator.HangingPart(Stone, FormationPart.Base);
+        blocks[Chunk.Idx(5, top - 1, 5)] = CaveFormationGenerator.HangingPart(Stone, FormationPart.Middle);
+        CaveFormationRocks.Apply(blocks);
+        Assert.Equal(CaveFormationGenerator.HangingPart(Stone, CaveFormationChains.ChainPart(0, 2)), blocks[Chunk.Idx(5, top, 5)]);
+        Assert.Equal(CaveFormationGenerator.HangingPart(Stone, FormationPart.Tip), blocks[Chunk.Idx(5, top - 1, 5)]);
+    }
+
+    [Fact]
+    public void EachHalfOfAColumnKeepsItsOwnRootsRock()
+    {
+        var sandstone = ContentRegistry.RequireBlock("sandstone").Id;
+        var basalt = ContentRegistry.RequireBlock("basalt").Id;
+        var blocks = Room(4, sandstone);
+        for (var x = 0; x < Size; x++)
+        for (var z = 0; z < Size; z++)
+            blocks[Chunk.Idx(x, FloorY, z)] = basalt;
+        for (var k = 0; k < 2; k++)
+        {
+            blocks[Chunk.Idx(5, FloorY + 4 - k, 5)] = CaveFormationGenerator.HangingPart(Stone, CaveFormationChains.ColumnPart(k, 2));
+            blocks[Chunk.Idx(5, FloorY + 1 + k, 5)] = CaveFormationGenerator.StandingPart(Stone, CaveFormationChains.ColumnPart(k, 2));
+        }
+        CaveFormationRocks.Apply(blocks);
+        Assert.Equal(CaveFormationGenerator.HangingPart(sandstone, FormationPart.Base), blocks[Chunk.Idx(5, FloorY + 4, 5)]);
+        Assert.Equal(CaveFormationGenerator.StandingPart(basalt, FormationPart.Middle), blocks[Chunk.Idx(5, FloorY + 2, 5)]);
+    }
+
+    private static FormationPart PartOf(ushort id)
+    {
+        foreach (var rock in CaveFormationGenerator.Family.Rocks)
+        foreach (var part in Enum.GetValues<FormationPart>())
+            if (CaveFormationGenerator.HangingPart(rock, part) == id || CaveFormationGenerator.StandingPart(rock, part) == id)
+                return part;
+        throw new InvalidOperationException($"{id} is no formation part");
     }
 }

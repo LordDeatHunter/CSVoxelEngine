@@ -1738,9 +1738,13 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   37.8 / 0.4, fungal 38.5 / 20.0, magma deep 37.0 / 0; 7,412 mushrooms became 220. The stamp costs about 6.4 us a
   chunk (2.5 us before). `GlowMushroomPatchTests`.
 - **Cave formations** (`CaveFormationGenerator`): stalactites hanging from ceilings and stalagmites standing on
-  floors, every part `needsSupport` and `flowResistant` (rock: a flow leaves them standing). Each takes the variant
-  of its host rock (`sandstone_*`, `frost_stone_*`, else the stone set), with its own texture and loot. A Legacy
-  world keeps its one-cell points (`StampCells`: a hashed ceiling or floor cell, a stalactite dripping a stalagmite
+  floors, every part `needsSupport` and `flowResistant` (rock: a flow leaves them standing). Every part of every rock
+  is one block family, `block_families/cave_formations.json` (`BlockFamilyExpander`, see "Block families" in
+  `content-blocks-items.md`): six parts for each of 18 rocks (stone, the five sandstones, frost stone, permafrost,
+  ice, limestone, charred stone, mossy cobblestone, overgrown stone, rock salt, obsidian, basalt, hellrock, scorched
+  hellrock; 108 ids, 18 of them the former files), each wearing its rock's own tile and digging and dropping like it.
+  Skystone has none: formations grow only under a column's carved top and in hell, never under a sky island. A Legacy
+  world gives sandstone and frost stone their own and every other host stone's, as before, and keeps its one-cell points (`StampCells`: a hashed ceiling or floor cell, a stalactite dripping a stalagmite
   onto its column's floor). A Dynamic world grows **tall formations** (`CaveFormationChains`, tuning
   `CaveLifeConfig.Formation*`): one to `FormationMaxLength` cells, built of parts (`FormationPart`: a thick `_base`
   at the rock, tapering `_middle`s, the tip, which keeps the one-cell block's id so older worlds keep theirs; a
@@ -1756,11 +1760,26 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   same free height: nothing but a column closes the `FormationHeadroom` cells a player walks through, and a room
   that low grows none. A point a lava lake will fill (`CaveLavaLakes.Contains`, a pure plan the probe builds
   without cave life) shortens a stalactite and keeps a stalagmite or column off it, so nothing floats over the
-  lava. Plain stone in an echo cave takes the echo palette's rock (the palette lays it after this pass). The parts
+  lava. Every part is laid in plain stone; once every later stamp has laid its rock (the cave palettes, biome stone,
+  strata, structures, hell), `CaveFormationRocks` gives each chain the formations of its root (the cell over a
+  stalactite's top, under a stalagmite's foot), part for part, so a basalt ceiling hangs basalt points and a column's
+  two halves keep their own roots' rocks. A root in the family's `embedded` list (the `ore` tag, the crystals, magma,
+  fungal glow, saltpeter, sulfur) borrows a family rock beside it; any other root (soil, sand, gravel, wood, a
+  structure's blocks, or air where a later stamp cut the chain off) takes the chain away. Each chain is shaped again
+  for the length it has, ending in a tip or, where it meets the other half of a column, a middle: a Dynamic
+  `StructureStamper.Stamp` clears formation parts from the cells of its box it leaves as they are, so a structure owns
+  its whole box and a chain it cut short tapers again. **Hell's caverns** grow them too (`StampHellFormations`, the
+  same pass under `HellTopY`, after hell's trees and before its ruins), so the hellrock, basalt and scorched hellrock
+  halls hang long points in tall caverns, none in lava and none in a ruin's box; the volcano's and the barrier's
+  insides are stamped after them and keep none. Hell's fill went from 0.24 to 0.26 ms a chunk (the hell pass 12 us,
+  the rock pass 8 us); in the overworld the rock pass costs 7-60 us a chunk, and the formation stage's own figure
+  includes the lava lake plans it is first to ask for (the lake stamp then finds them built: chunk totals with
+  formations on and off agree within noise). `CaveFormationHostTests` fails when a generator starts laying a rock that
+  roofs or floors a cave and has no line in the family. The parts
   share a `supportKin` (`stalactite`, `stalagmite`), so `BlockSupport.CanHold` lets a part hang from or stand on the
   next one, and mining the rock or any part pops what it held through the usual support recursion (with loot, on
   the server for every client). Over the same 2,592 chunks the hanging lengths 1..6 came out 4,149 / 1,620 / 906 /
-  601 / 405 / 265; the stamp costs about 21 us a chunk (9 us before). `CaveFormationChainTests`,
+  601 / 405 / 265; the stamp costs about 21 us a chunk (9 us before). `CaveFormationChainTests`, `BlockFamilyTests`,
   `CaveFormationBreakTests`, `GameServerTests.MiningAFormationsRootBringsTheWholeChainDownForEveryClient`;
   `visual-examples/cave-formations.json`.
 - **Geodes** (`GeodeGenerator`) and **meteor craters** (`MeteorGenerator`): a hollow, crystal-lined

@@ -68,6 +68,9 @@ public static class ContentRegistry
     // station can draw the item as real geometry (the crucible standing in a kiln's hearth).
     internal static readonly Dictionary<ushort, BlockModel> ItemModels = new();
     internal static readonly Dictionary<ushort, BlockDefinition> BlockDefinitions = new();
+
+    /// <summary>The loaded block families by file name (<see cref="BlockFamilyExpander"/>).</summary>
+    public static readonly Dictionary<string, BlockFamily> BlockFamilies = new(StringComparer.Ordinal);
     internal static readonly List<CraftingRecipe> Recipes = [];
     internal static readonly List<CookRecipe> CookRecipes = [];
 
@@ -127,14 +130,16 @@ public static class ContentRegistry
 
         var blockFiles = ContentFiles.JsonFilesIn(Path.Combine(assetsRoot, "data", "blocks"));
         var itemFiles = ContentFiles.JsonFilesIn(Path.Combine(assetsRoot, "data", "items"));
+        // The blocks the families make for each of their rocks take ids like any file
+        var families = BlockFamilyExpander.Expand(Path.Combine(assetsRoot, "data", "block_families"), blockFiles);
 
         // 0 is air, so blocks and items share the remaining ids; the per-id tables are sized to
         // exactly this many before any loader writes one. ushort.MaxValue is never assigned: it is the
         // wire's "the server has no such id" (WireIds.NotOnServer)
-        var total = 1 + blockFiles.Count + itemFiles.Count;
+        var total = 1 + blockFiles.Count + families.Blocks.Count + itemFiles.Count;
         if (total > ushort.MaxValue)
             throw new InvalidOperationException(
-                $"{blockFiles.Count} blocks + {itemFiles.Count} items exceed the {ushort.MaxValue - 1} ids a block or item id can hold.");
+                $"{blockFiles.Count + families.Blocks.Count} blocks + {itemFiles.Count} items exceed the {ushort.MaxValue - 1} ids a block or item id can hold.");
         BlockTables.Allocate(total);
 
         var nextId = 1;
@@ -144,13 +149,17 @@ public static class ContentRegistry
                 throw new InvalidOperationException($"'{path}' may not be named 'air': id 0 is reserved for empty cells.");
             BlockIds[name] = (ushort)nextId++;
         }
+        foreach (var made in families.Blocks)
+            BlockIds[made.Name] = (ushort)nextId++;
 
         foreach (var (name, _) in itemFiles)
             ItemIds[name] = (ushort)nextId++;
 
         ItemLoader.LoadItems(itemFiles);
         LootTableCompiler.LoadLootTables(Path.Combine(assetsRoot, "data", "loot"));
-        BlockLoader.LoadBlocks(blockFiles);
+        BlockFamilyExpander.ResolveLoot(families);
+        BlockLoader.LoadBlocks(blockFiles, families.Blocks);
+        BlockFamilyExpander.Publish(families);
         PublishBlockItems();
         TagLoader.LoadTags(Path.Combine(assetsRoot, "data", "tags"));
         RecipeLoader.LoadRecipes(Path.Combine(assetsRoot, "data", "recipes"));
@@ -641,6 +650,7 @@ public static class ContentRegistry
         StageModels.Clear();
         ItemModels.Clear();
         BlockDefinitions.Clear();
+        BlockFamilies.Clear();
         TextureSheetRegistry.Reset();
         BiomeTintPending.Clear();
         ModelTintPending.Clear();

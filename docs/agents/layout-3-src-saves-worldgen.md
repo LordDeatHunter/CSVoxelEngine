@@ -1202,7 +1202,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           BarrierGenerator.cs  # the barrier band over the overworld/hell border (BarrierBottomY..BarrierTopY): a gapless
                                #   core, patchy ramps on a 3D noise (seed offset 162); IsBarrier equals the stamp, stamped last
           CaveFormationChains.cs # a Dynamic world's tall formations: clusters, lengths by room, columns, the lava check
-          CaveFormationGenerator.cs # stalactites and stalagmites: the per-rock part table, the Legacy one-cell pass
+          CaveFormationGenerator.cs # stalactites and stalagmites: the cave_formations family's part table, the Legacy one-cell pass
+          CaveFormationRocks.cs # a Dynamic world's last formation pass: each chain takes its root's rock (an embedded ore
+                               #   borrows the rock beside it), no rock takes it away, a cut chain tapers again
           CoalGenerator.cs     # coal ore veins: the same deposits as MalachiteGenerator, thresholding the
                                #   OreNoiseLattice field of its own noise
           GeodeGenerator.cs    # a hollow, crystal-lined sphere deep in solid stone

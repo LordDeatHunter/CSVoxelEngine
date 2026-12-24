@@ -23,7 +23,7 @@ natural block light in the existing teal `[70,240,190]` color.
 
 Ids are `ushort` and chunk storage is palette-compressed (`Chunks/ChunkBlocks`: one id, a palette of up
 to 256 ids with an index byte per cell, or a `ushort` per cell; the per-block state byte stays a `byte`): id 0 is air (it has no definition file, and a block may not be named `air`), then blocks
-sorted by file name, then items sorted by file name. Blocks and items share one id space of up to
+sorted by file name, then the blocks the block families make (see "Block families"), then items sorted by file name. Blocks and items share one id space of up to
 65,535 ids; the registry throws if they overflow, and `BlockTables.Allocate` sizes every per-id
 table on `BlockType` to exactly the loaded id count. Code that has
 to name a specific block or item asks for it by file name — `ContentRegistry.RequireBlock("stone")`,
@@ -185,6 +185,22 @@ crops (`ChunkFaceTables.TiledUv`/`CropUv`). The mining and placement pop needs n
 block or renderer: it is the cell's own chunk geometry (`BlockPopGeometry`, see "Placement pop").
 A side of a model with no full face takes the tile of the largest quad facing it (`ModelBaker`), so
 the cube copies that stand for the block (break debris, drops, icons) show each side's own tile.
+
+### Block families (`assets/data/block_families/<family>.json`)
+
+A set of blocks that differ only by the rock they are made of is one file, not a file per rock and part
+(`BlockFamilyDefinition`, `BlockFamilyExpander`). It holds a `template` (block fields every block shares), `parts`
+(keyed by the part's name; each part's own block fields, its `model` the parent model and its `label` the words after the
+rock's name), `texture` (the model variable the rock's tile fills), `hardnessShare`, `rocks` (one line each: `rock`, and
+optionally `prefix`, the made names' start, default the rock's name and an underscore, and `label`, the display name's
+start) and `embedded` (`tags` and `blocks` that are no rock but sit in one, read by the family's user). For each rock and
+part the expander builds a block named prefix + part key: the template, then the part, then from the rock's own file its
+`textures.all` tile (else its first texture), `sfx`, `requiresTool`, `tools`, `material`, `emissive`, its hardness times
+the share and its `loot`; a rock with no `loot` field gives the table named like it, else a table made at load that drops
+the rock (`family/<rock>`). The made blocks take ids after the block files and load like them (`BlockLoader.LoadBlocks`),
+and saves name them like any block; `ContentRegistry.BlockFamilies` maps each rock to its part ids once loaded. A name that
+clashes with a file, a rock that is no block or one without a texture is a load error naming the family file. The one
+family is `cave_formations` (see "Cave formations" in `biomes.md`); a new rock is one line in its `rocks`.
 
 ### Multiblocks
 

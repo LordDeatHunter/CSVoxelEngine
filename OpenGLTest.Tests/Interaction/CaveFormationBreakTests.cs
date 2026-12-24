@@ -36,8 +36,9 @@ public sealed class CaveFormationBreakTests : IDisposable
         }
     }
 
-    private static ushort Hanging(FormationPart part) => CaveFormationGenerator.HangingPart(0, part);
-    private static ushort Standing(FormationPart part) => CaveFormationGenerator.StandingPart(0, part);
+    private static ushort Stone => ContentRegistry.RequireBlock("stone").Id;
+    private static ushort Hanging(FormationPart part) => CaveFormationGenerator.HangingPart(Stone, part);
+    private static ushort Standing(FormationPart part) => CaveFormationGenerator.StandingPart(Stone, part);
 
     // A stone ceiling over a three-part stalactite in column (8, 8); returns the ceiling's y
     private int HangChain()
@@ -73,10 +74,9 @@ public sealed class CaveFormationBreakTests : IDisposable
     [Fact]
     public void APartIsHeldByRockOrItsOwnSidesPartsOnly()
     {
-        var stone = ContentRegistry.RequireBlock("stone").Id;
         foreach (var part in Enum.GetValues<FormationPart>())
         {
-            Assert.True(BlockSupport.CanHold(Hanging(part), stone, 0));
+            Assert.True(BlockSupport.CanHold(Hanging(part), Stone, 0));
             Assert.True(BlockSupport.CanHold(Hanging(part), Hanging(FormationPart.Base), 0));
             Assert.True(BlockSupport.CanHold(Standing(part), Standing(FormationPart.Middle), 0));
             Assert.False(BlockSupport.CanHold(Hanging(part), Standing(FormationPart.Middle), 0));

@@ -76,7 +76,12 @@ internal static class ChunkTerrainFill
             timer?.Mark(Stage.Vulcanite);
             StampHellTrees(chunk, blocks, (int)chunk.Position.X * Size, lowerBoundY, (int)chunk.Position.Z * Size);
             timer?.Mark(Stage.HellTrees);
+            StampHellFormations(blocks, column, (int)chunk.Position.X * Size, lowerBoundY, (int)chunk.Position.Z * Size,
+                stampGates, generateLakes);
+            timer?.Mark(Stage.HellFormations);
             StampHellRuins(chunk, blocks, (int)chunk.Position.X * Size, lowerBoundY, (int)chunk.Position.Z * Size, stampGates, timer);
+            StampFormationRocks(blocks, generateLakes);
+            timer?.Mark(Stage.FormationRocks);
             Finish(chunk, blocks, column, lowerBoundY, timer, genStart, generateLakes);
             return;
         }
@@ -362,7 +367,7 @@ internal static class ChunkTerrainFill
 
         if (generateLakes && WorldFeatureConfig.CaveFormationsEnabled
             && Admits(stampGates, CaveFormationGenerator.WriteBand(column), lowerBoundY))
-            CaveFormationGenerator.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
+            CaveFormationGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.CaveFormations);
 
         // Loose rock buried inside stone, after the carvers so a pocket never fills a cave
@@ -730,7 +735,12 @@ internal static class ChunkTerrainFill
         if (inHell)
             StampHellTrees(chunk, blocks, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.HellTrees);
+        StampHellFormations(blocks, column, worldX0, lowerBoundY, worldZ0, stampGates, generateLakes);
+        timer?.Mark(Stage.HellFormations);
         StampHellRuins(chunk, blocks, worldX0, lowerBoundY, worldZ0, stampGates, timer);
+        // Every rock is laid now: each formation chain takes its root's
+        StampFormationRocks(blocks, generateLakes);
+        timer?.Mark(Stage.FormationRocks);
 
         // Plan against the completed terrain, including geodes/structures that can open walls.
         // Probe generation omits lakes/cave life and owns scratch/map storage, so it cannot
@@ -821,6 +831,24 @@ internal static class ChunkTerrainFill
         var state = chunk.StateArray;
         HellTrees.Stamp(blocks, ref state, worldX0, worldY0, worldZ0);
         chunk.StateArray = state;
+    }
+
+    /// <summary>Hell's caverns grow cave formations by the overworld's rules (<see cref="CaveFormationChains"/>), under hell's
+    /// top and before its ruins, which then own their footprint (Dynamic only).</summary>
+    private static void StampHellFormations(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0,
+        bool stampGates, bool generateLakes)
+    {
+        if (generateLakes && WorldSeed.Profile == WorldGenProfile.Dynamic && WorldFeatureConfig.CaveFormationsEnabled
+            && WorldGenerationConfig.HellEnabled && Admits(stampGates, HellGenerator.WriteBand(), worldY0))
+            CaveFormationChains.Stamp(blocks, column, worldX0, worldY0, worldZ0, WorldGenerationConfig.HellTopY);
+    }
+
+    /// <summary>Each formation chain takes the rock of its root, or goes where that is no rock (Dynamic only), after
+    /// every other stamp has laid its blocks (<see cref="CaveFormationRocks"/>).</summary>
+    private static void StampFormationRocks(ushort[] blocks, bool generateLakes)
+    {
+        if (generateLakes && WorldSeed.Profile == WorldGenProfile.Dynamic && WorldFeatureConfig.CaveFormationsEnabled)
+            CaveFormationRocks.Apply(blocks);
     }
 
     /// <summary>The hell ruins crossing the chunk (<see cref="RuinPlacement.StampHell"/>), their waystones

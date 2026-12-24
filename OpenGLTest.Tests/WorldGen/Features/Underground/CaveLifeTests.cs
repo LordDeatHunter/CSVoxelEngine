@@ -138,11 +138,14 @@ public sealed class CaveLifeTests
     /// <summary>Every formation part of every rock: the one-cell tips and the longer formations' middles and bases.</summary>
     public static TheoryData<string> FormationParts()
     {
+        TestContent.EnsureLoaded();
         var data = new TheoryData<string>();
-        foreach (var rock in new[] { "", "sandstone_", "frost_stone_" })
-        foreach (var kind in new[] { "stalactite", "stalagmite" })
-        foreach (var part in new[] { "", "_middle", "_base" })
-            data.Add(rock + kind + part);
+        foreach (var rock in CaveFormationGenerator.Family.Rocks)
+        foreach (var part in Enum.GetValues<FormationPart>())
+        {
+            data.Add(BlockType.ById[CaveFormationGenerator.HangingPart(rock, part)]!.Name);
+            data.Add(BlockType.ById[CaveFormationGenerator.StandingPart(rock, part)]!.Name);
+        }
         return data;
     }
 
