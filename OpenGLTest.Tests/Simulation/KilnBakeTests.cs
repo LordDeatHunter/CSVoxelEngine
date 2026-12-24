@@ -185,11 +185,16 @@ public sealed class KilnBakeTests
     }
 
     [Fact]
-    public void WhateverIsShapedFromMudAndFiredOnACampfireFiresTheSameInAKiln()
+    public void WhateverCooksOnACampfireBakesTheSameInAKilnAndNoSlower()
     {
-        var shaped = ContentRegistry.CookRecipes.Where(r => ContentRegistry.WorkRecipeForResult(r.InputId) != null).ToList();
-        Assert.NotEmpty(shaped);
-        Assert.All(shaped, r => Assert.Equal(r.ResultId, ContentRegistry.BakeRecipeForInput(r.InputId)?.ResultId));
+        Assert.NotEmpty(ContentRegistry.CookRecipes);
+        Assert.All(ContentRegistry.CookRecipes, cook =>
+        {
+            var bake = ContentRegistry.BakeRecipeForInput(cook.InputId);
+            Assert.NotNull(bake);
+            Assert.Equal((cook.ResultId, cook.ResultCount), (bake.ResultId, bake.ResultCount));
+            Assert.True(bake.CookSeconds <= cook.CookSeconds);
+        });
     }
 
     [Fact]

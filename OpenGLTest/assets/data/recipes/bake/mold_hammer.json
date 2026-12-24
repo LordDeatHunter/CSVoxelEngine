@@ -1,7 +1,0 @@
-{
-  // A raw mold fired hard in a lit kiln's bake chamber, several to a load, as on a campfire (recipes/cook/mold_hammer.json).
-  "input": "block/mold_hammer",
-  "result": "block/fired_mold_hammer",
-  "count": 1,
-  "cookSeconds": 10
-}

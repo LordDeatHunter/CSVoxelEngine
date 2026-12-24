@@ -33,6 +33,16 @@ internal static class RecipeLoader
         }
     }
 
+    /// <summary>Gives the kiln's bake chamber every campfire recipe whose input no <c>recipes/bake</c> file takes, a
+    /// little quicker (<see cref="KilnConfig.CampfireTimeShare"/>): whatever cooks on a campfire bakes in a kiln.</summary>
+    internal static void BakeWhatCampfiresCook()
+    {
+        foreach (var cook in ContentRegistry.CookRecipes)
+            if (ContentRegistry.BakeRecipeForInput(cook.InputId) == null)
+                ContentRegistry.BakeRecipes.Add(new CookRecipe(cook.Name, cook.InputId, cook.ResultId, cook.ResultCount,
+                    cook.CookSeconds * KilnConfig.CampfireTimeShare));
+    }
+
     // The inputs a cook or bake recipe stands for: its one input, or every member of its tag
     private static IEnumerable<ushort> CookInputs(CookRecipeDefinition definition, string path, string kind)
     {

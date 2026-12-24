@@ -502,15 +502,16 @@ bloomery `tags/bloomery_fuel` (coke), the mud brick kiln anything.
 profile's `bakeCap` is above 0 (the mud brick kiln's 8). `recipes/bake/<input>.json` share the campfire's schema
 (`{input, result, count, cookSeconds}`, `CookRecipe`, `ContentRegistry.BakeRecipes`/`BakeRecipeForInput`, one per input;
 a `tag` in place of `input` compiles one recipe per member, so `bake/log.json` chars every whole log into one charcoal,
-slower per log than a pile).
+slower per log than a pile). Whatever a campfire cooks (`recipes/cook`: meat and fish, cobbled stone, raw molds, mudballs) also
+bakes in the chamber, into the same result in `KilnConfig.CampfireTimeShare` of the time, without a file of its own
+(`RecipeLoader.BakeWhatCampfiresCook`); a `recipes/bake` file for the input takes its place.
 It holds up to `bakeCap` units of one input, bakes them one at a time while the kiln is lit (a dead fire pauses the unit,
 never resets it) and keeps the results until collected; a load whose result would mix with a different waiting result is
 refused. Right-click: an empty hand collects the waiting results before it lifts the crucible out, an item that melts goes
 into a crucible standing in the hearth first (so sand still melts into molten glass for the casting basin wherever a
 crucible stands), and otherwise a bake input loads the chamber, but one that also burns (coal) only while sneaking, so a
-plain click still feeds the hearth. Besides the fire brick and coke, `sand` bakes straight into a `glass` block and a
-`mudball` into a `mud_brick` (plans/TODO.md P-3), every raw mold, the raw crucible and the raw casting basin into their
-fired forms as a campfire does, and `dough` into `bread`, quicker than a campfire does. A broken kiln
+plain click still feeds the hearth. Besides the fire brick and coke, `sand` bakes straight into a `glass` block
+(plans/TODO.md P-3). A broken kiln
 drops what the chamber held, unbaked and baked. It saves with the kiln (`KilnData.Bake*`), rides the end of each kiln
 record on the wire (protocol 76) and shows in the kiln's bars (`StationBars.Kiln`). Its charges are drawn on the
 hearth floor beside the bowl (`StationPasses.DrawBakeStack` at `KilnLayout.BakeLocal`): the waiting input stacked on

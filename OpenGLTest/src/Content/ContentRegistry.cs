@@ -73,7 +73,8 @@ public static class ContentRegistry
     internal static readonly List<CraftingRecipe> Recipes = [];
     internal static readonly List<CookRecipe> CookRecipes = [];
 
-    /// <summary>Kiln bake recipes (<c>recipes/bake</c>): the campfire's schema, baked in a lit kiln's bake chamber.</summary>
+    /// <summary>Kiln bake recipes, baked in a lit kiln's bake chamber: <c>recipes/bake</c> (the campfire's schema), then
+    /// every campfire recipe those leave out (<see cref="RecipeLoader.BakeWhatCampfiresCook"/>).</summary>
     internal static readonly List<CookRecipe> BakeRecipes = [];
     internal static readonly List<CrushRecipe> CrushRecipes = [];
 
@@ -166,6 +167,7 @@ public static class ContentRegistry
             if (recipe.NeedsStation) StationIds.Add(recipe.StationId);
         RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "cook"), CookRecipes, "Cook");
         RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "bake"), BakeRecipes, "Bake");
+        RecipeLoader.BakeWhatCampfiresCook();
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "crush"), CrushRecipes, "Crush");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "quench"), QuenchRecipes, "Quench");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "saw"), SawRecipes, "Saw");
