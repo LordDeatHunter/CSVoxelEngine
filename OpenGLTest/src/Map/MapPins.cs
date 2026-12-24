@@ -142,7 +142,12 @@ public sealed class MapPins
                 MapPlaces.NameOf(place)));
         // A dungeon of a kind no longer loaded (or no longer mapped) has no icon to show
         foreach (var mark in dungeons.Items)
-            if (DungeonRegistry.All.FirstOrDefault(s => s.Name == mark.Dungeon) is { MapIcon: { } icon } spec)
+        {
+            if (mark.Dungeon == DungeonDiscovery.PyramidMark)
+                _places.Add(new MapPin(MapPinKind.Dungeon, new Vector2(mark.X + 0.5f, mark.Z + 0.5f), 0f,
+                    DungeonDiscovery.PyramidLabel, DungeonDiscovery.PyramidIcon));
+            else if (DungeonRegistry.All.FirstOrDefault(s => s.Name == mark.Dungeon) is { MapIcon: { } icon } spec)
                 _places.Add(new MapPin(MapPinKind.Dungeon, new Vector2(mark.X + 0.5f, mark.Z + 0.5f), 0f, spec.MapLabel, icon));
+        }
     }
 }

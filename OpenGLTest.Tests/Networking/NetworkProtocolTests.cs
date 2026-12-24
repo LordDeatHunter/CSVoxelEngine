@@ -317,7 +317,7 @@ public sealed class NetworkProtocolTests
         var status = new PlayerStatusData(NetPlayerFlags.None, 40, false, Vector3.Zero, 0f, EffectMask: 0b1010_0101);
         Assert.Equal(status, RoundTrip(status));
         Assert.Equal(0, RoundTrip(status with { EffectMask = 0 }).EffectMask);
-        Assert.Equal(byte.MaxValue, RoundTrip(status with { EffectMask = byte.MaxValue }).EffectMask);
+        Assert.Equal(ushort.MaxValue, RoundTrip(status with { EffectMask = ushort.MaxValue }).EffectMask);
 
         // A status cut short before its mask is a short frame, never a status with no effects
         using var writer = new PacketWriter(NetMessage.PlayerStatus);

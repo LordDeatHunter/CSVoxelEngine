@@ -1,0 +1,15 @@
+{
+  // A half step of pyramid tile: every odd step of the spiral stairs and the throne's seat. Site-locked.
+  "name": "Pyramid Tile Slab",
+  "model": {
+    "parent": "block/slab",
+    "textures": { "bottom": "pyramid_tiles", "top": "pyramid_tiles", "side": "pyramid_tiles" }
+  },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0, 0], "max": [1, 0.5, 1] },
+  "siteLocked": true
+}

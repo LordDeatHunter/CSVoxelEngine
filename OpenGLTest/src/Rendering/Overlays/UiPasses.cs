@@ -65,7 +65,7 @@ internal sealed class UiPasses
         int health = PlayerHealth.MaxHealth, float airShare = 1f, float manaShare = 1f, float damageFlash = 0f, HotbarNameFade? hotbarName = null,
         HotbarPickupPop? hotbarPops = null, double lightingTime = 0.0, HudToast? toast = null, PickupFeed? pickupFeed = null,
         CrosshairState crosshair = default, LookLabelState? lookAt = null, string? staffSlot = null,
-        byte effectMask = 0, SpellBuilderView? builder = null, int maxHealth = PlayerHealth.MaxHealth,
+        ushort effectMask = 0, SpellBuilderView? builder = null, int maxHealth = PlayerHealth.MaxHealth,
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
         MapFrame? map = null, CodexView? codex = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
         FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null)

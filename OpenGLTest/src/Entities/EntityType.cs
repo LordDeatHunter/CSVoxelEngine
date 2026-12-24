@@ -46,6 +46,10 @@ public sealed class EntityType
     /// <summary>Status effect names this kind is immune to (the entity file's <c>immune</c>); empty by default.</summary>
     public IReadOnlySet<string> Immune { get; init; } = new HashSet<string>();
 
+    /// <summary>Status effect names this kind is weak to (the entity file's <c>weakTo</c>): their damage ticks bite
+    /// <see cref="MobConfig.WeaknessDamageFactor"/> times as hard. Empty by default.</summary>
+    public IReadOnlySet<string> WeakTo { get; init; } = new HashSet<string>();
+
     /// <summary>Whether lava never burns this kind (the entity file's <c>lavaProof</c>); false by default.</summary>
     public bool LavaProof { get; init; }
 

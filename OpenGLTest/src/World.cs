@@ -18,6 +18,7 @@ using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
@@ -49,6 +50,7 @@ using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
+using VoxelEngine.Simulation.Pyramids;
 using VoxelEngine.Simulation.RandomTicks;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Tower;
@@ -298,6 +300,10 @@ public class World
 
     /// <summary>The igloos' yetis (authoritative worlds with wildlife only).</summary>
     internal IglooDwellers? Igloos { get; }
+
+    /// <summary>The desert pyramids: their pharaohs, sarcophagi, traps and conquests (the world's site lock); a client's
+    /// only mirrors the conquests.</summary>
+    public PyramidManager Pyramids { get; }
 
     /// <summary>The webshot bow's temporary webs: strung and cleared where the world is authoritative, mirrored from the
     /// cells on a client; both draw them.</summary>
@@ -645,11 +651,14 @@ public class World
             var cinderKnightType = EntityRegistry.TryGet(CinderKnight.EntityName);
             var ashcallerType = EntityRegistry.TryGet(Ashcaller.EntityName);
             var elementalType = EntityRegistry.TryGet(MagmaElemental.EntityName);
+            var mummyType = EntityRegistry.TryGet(Mummy.EntityName);
+            var pharaohType = EntityRegistry.TryGet(Pharaoh.EntityName);
             if (shardlingType != null || sporelingType != null || magmabornType != null || spiderType != null
                 || broodmotherType != null || scorpionType != null || cinderKnightType != null || ashcallerType != null
-                || elementalType != null || spiderlingType != null)
+                || elementalType != null || spiderlingType != null || mummyType != null || pharaohType != null)
                 _caveMobs = new CaveMobManager(shardlingType, sporelingType, magmabornType, _mobCaps, spiderType,
-                    broodmotherType, scorpionType, cinderKnightType, ashcallerType, elementalType, spiderlingType);
+                    broodmotherType, scorpionType, cinderKnightType, ashcallerType, elementalType, spiderlingType,
+                    mummyType, pharaohType);
             if (EntityRegistry.TryGet(Skeleton.EntityName) is { } skeletonType)
                 _skeletons = new SkeletonManager(skeletonType, _mobCaps, EntityRegistry.TryGet(Skeleton.WarriorEntityName));
             if (EntityRegistry.TryGet(SkeletonKing.EntityName) is { } kingType)
@@ -688,6 +697,11 @@ public class World
                 _falling, Edits.PopUnsupportedAt,
                 spillChest: (x, y, z, profile, state) => _chests.NotifyBlockRemoved(x, y, z, profile, state, _dropManager),
                 replaced: (x, y, z, before, after) => CollapseEffects?.OnCellChanged(x, y, z, before, after)));
+            // The pyramids' own writer (its own frame budget); the conquests are the site lock on every world
+            Pyramids = new PyramidManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
+                _falling, Edits.PopUnsupportedAt), _caveMobs);
+            _chunkManager.SiteLock = Pyramids.IsLocked;
+            if (_caveMobs != null && !clientMode) _caveMobs.SummonGuards = Pyramids.SummonGuards;
             if (!serverMode)
                 CollapseEffects = new TowerCollapseEffects(Camera, _debris, _chunkManager, _towers);
             if (!serverMode)
@@ -1322,7 +1336,7 @@ public class World
     /// <summary>Writes the server-owned stations, including placed lanterns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles,
-        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works);
+        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids);
 
     /// <summary>The alembics, orb tables and gas pipes of the arcana.</summary>
     public ArcanaWorks Works { get; } = new();

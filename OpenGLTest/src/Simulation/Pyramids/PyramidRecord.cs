@@ -1,0 +1,45 @@
+using System.Collections.Generic;
+using VoxelEngine.Entities.PyramidMobs;
+using VoxelEngine.WorldGen.Pyramids;
+
+namespace VoxelEngine.Simulation.Pyramids;
+
+/// <summary>
+/// What a world remembers of one desert pyramid (<see cref="PyramidManager"/>): whether its pharaoh has died (the pyramid
+/// is then conquered and mineable), which sarcophagi's mummies have risen and which rooms' one-shot traps went off, all
+/// saved; and its living side, never saved: the pharaoh standing in it, the treasury seal's cells still to clear, and
+/// the traps at work. Main thread only.
+/// </summary>
+public sealed class PyramidRecord
+{
+    internal PyramidRecord(PyramidSite site)
+    {
+        Site = site;
+    }
+
+    public PyramidSite Site { get; }
+
+    /// <summary>The record's key: the pyramid's placement cell.</summary>
+    public (int CellX, int CellZ) Key => Site.Key;
+
+    /// <summary>Whether its pharaoh has died: every block of it is mineable from then on.</summary>
+    public bool Conquered { get; internal set; }
+
+    /// <summary>The sarcophagi (indices into <see cref="PyramidFeatures.Sarcophagi"/>) whose mummy has risen.</summary>
+    public HashSet<int> Risen { get; } = [];
+
+    /// <summary>The rooms (indices) whose one-shot trap has gone off.</summary>
+    public HashSet<int> Sprung { get; } = [];
+
+    /// <summary>The pharaoh standing in it now, or null (none raised yet, conquered, or set aside while nobody came).</summary>
+    internal Pharaoh? Pharaoh { get; set; }
+
+    /// <summary>Seconds no player has been near the pyramid while its pharaoh stands.</summary>
+    internal float Unvisited { get; set; }
+
+    /// <summary>The seal's cells still to clear after the conquest.</summary>
+    internal List<(int X, int Y, int Z)> SealLeft { get; } = [];
+
+    /// <summary>The traps at work (authoritative side only).</summary>
+    internal PyramidTraps? Traps { get; set; }
+}

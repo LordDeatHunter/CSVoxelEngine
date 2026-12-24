@@ -36,7 +36,7 @@ public sealed class ProgressionReachabilityTests
         ["jungle_stalker"] = 3,
         ["centipede"] = 3,
         ["forge_vault"] = 4,
-        ["pharaoh_treasury"] = 4,
+        ["pyramid_treasury"] = 4,
     };
 
     // A lucky find off the intended road: an early crucible from a goblin stash

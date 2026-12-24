@@ -163,6 +163,8 @@ internal sealed class WorldgenStageTimer
         Towers,
         /// <summary>IglooSites.Stamp, the frost lands' igloos.</summary>
         Igloos,
+        /// <summary>PyramidPlacement.Stamp, the desert pyramids (Dynamic only).</summary>
+        Pyramids,
         /// <summary>CloudPatchGenerator.Stamp.</summary>
         Clouds,
         /// <summary>CloudSeaGenerator.Stamp.</summary>

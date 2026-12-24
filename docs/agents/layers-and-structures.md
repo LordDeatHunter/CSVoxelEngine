@@ -449,4 +449,56 @@ drift at the foot of its rope, a linked headframe and its rope hanging into the 
 `visual-examples/goblin-hideout.json` (`VOXEL_TIME=147`) films the one at (-122, -337): the door, its pin on the [M] map,
 the tunnel, the stash's chieftains asleep and then waking to a player on foot.
 
+### Desert pyramids
+
+A **desert pyramid** is the desert's landmark dungeon (Dynamic worlds only): a stepped pyramid 80-110 blocks across,
+half sunk in a dune bank on one side, a pillared portico before its entrance, and a generated dungeon inside.
+`WorldGen/Pyramids/PyramidPlacement` (stage `Pyramids`, tuning `Config/PyramidConfig`) hashes one candidate per
+`CellBlocks` cell (salt `0x5E88`) and judges the site once (cached, `WorldSeed.Apply` resets it): outside the spawn
+clear, the footprint all desert and dry land, its apron (`ApronCheckBlocks`) mostly so, the ground spread within
+`MaxGroundSpread`, the summit under the cloud slab, clear of ergs and volcano guards, reading only
+`TerrainGenerator.LandHeight`. Every other surface writer (battle towers, wells, skeleton camps, ruins, water) keeps off a
+site through `FeatureExclusion`, so the order is one way. The pyramid's mass shapes the column heights, so the far LOD
+draws it. `PyramidShape` is the stepped mass, the dunes and the portico; `PyramidCells` the one cell function the chunk
+stamp and every point query share (the stamp tests only the rooms and links whose footprint meets the chunk;
+`PyramidLayoutTests` checks the two agree across every seam).
+
+**Dungeon.** `PyramidLayoutBuilder` lays out three upper levels of a 3 x 3 grid of rooms as a randomized spanning tree
+(Kruskal, horizontal links first, one spiral stair, `PyramidStair`, per pair of levels) plus `ExtraLoops` spare links;
+the main path climbs from the entry, crosses the first floor and comes back down the long stair to the crypt: the
+antechamber, the burial chamber with the pharaoh's throne and its sarcophagi, and the treasury behind a seal. Room kinds
+(`PyramidRoomKind`, cells in `PyramidRoomCells`): entry hall, pillar hall, tombs with sarcophagus pairs and a chest,
+collapsed passage with sand piles, gallery over a pit, treasure niche behind a false wall (`pyramid_false_wall`, "Hollow
+Pyramid Bricks", a hidden link), false burial chamber on a dais, and the trap rooms (dart hall, spike hall, crumbling floor over spikes, sand trap,
+boulder run), each dealt once, on the main path first. The grafted side tombs are **sealed off**: a `Plugged` link
+(`PyramidLinkKind`) leaves its passage open but walls the mouth in the host room's wall with one 3 x 3 layer of
+`pyramid_bricks_cracked`, a look-alike of the wall with hairline cracks that is not `siteLocked`, so a pickaxe opens it
+while the pharaoh lives; it drops a plain brick (`loot/pyramid_brick_rubble`), and the trap tiles likewise drop plain
+bricks or tiles, so none of them is an item of its own. `PyramidFeatures` finds the sarcophagi (stand cells by
+`PyramidRoomCells.SarcophagusStandA`), the throne's feet and the seal cells. Chests are `pyramid_chest` sealed by
+`LootChestSeal`, tiers `pyramid_tomb`, `pyramid_reward` and `pyramid_treasury` (one guaranteed `sealed_retort` a
+pyramid, in the treasury; the ring pool `loot/pyramid_rings.json` is a placeholder for the `trinkets` rings).
+`PyramidLayoutTests`: the main path walks through open ways only, every room is reachable, the treasury only through the
+seal, several levels, a layout is a pure function of its site, every room off the open ways (but the treasury) opens
+through a mineable plug or a false wall and holds a chest, the plug one layer deep with no locked block before it, every mummy and the pharaoh stand in open air on floor,
+exactly one retort.
+
+**Living side.** `Simulation/Pyramids/PyramidManager` (built by `World`, ticked from `MobDirector` on authoritative
+worlds) keeps a `PyramidRecord` per visited pyramid: raises the pharaoh on its throne, wakes sarcophagi as players come
+near, runs the traps (`PyramidTraps`: dart, spike, crumble, sand, boulder; each with a tell, set off by a player's step,
+hurting mobs caught in them too; writes through a `TowerBlockWriter`) and their darts, and on the pharaoh's death marks
+the pyramid conquered and clears the seal. **The lock:** every `siteLocked` block (the pyramid's bricks, tiles,
+pillars, sarcophagi, seal, hatches and trap blocks) is unbreakable while its pharaoh lives
+(`ChunkManager.SiteLock` = `PyramidManager.IsLocked`, read by `ChunkManager.IsUnbreakableAt` and the look label, which
+reads red), decided by the record, never by rewriting blocks. Records are saved (`StationSaveData.Pyramids`: conquered,
+sprung traps, risen sarcophagi) and the conquered pyramids' boxes ride the station snapshot, so a client (which has no
+seed) is locked everywhere outside a mirrored conquered box (`PyramidManagerTests`,
+`GameServerTests.AConqueredPyramidOpensForEveryClientIncludingOneThatJoinsLater`). Natural spawns are refused inside a
+pyramid (`MobCaps.AllowsNaturalSpawnAt`); only its own mummies live there (ambient cave bats still flit through). The mobs
+are in "Desert pyramid mobs" in `realm-mobs.md`; the map mark in "Dungeon marks" in `player-systems.md`. Scenarios
+(`VOXEL_TIME=147`, seed 1337): `visual-examples/pyramid-rooms.json` (the pyramid from afar, each room kind, each trap going
+off), `visual-examples/pyramid-plug.json` (a cracked-brick plug beside the wall, mined open while the pharaoh lives, and
+the wall beside it holding) and `visual-examples/pyramid-fight.json` (the floor refusing a pickaxe, the pharaoh's rise,
+combo, cracking mask and death, then the floor mined).
+
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

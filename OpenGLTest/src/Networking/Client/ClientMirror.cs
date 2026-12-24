@@ -9,6 +9,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
@@ -255,6 +256,7 @@ internal sealed class ClientMirror
                 var before = existing.Health;
                 MirrorDanger(existing, entry.Danger);
                 // The mount this client rides goes where its own ride puts it, not where the server last saw it
+                if (existing is Pharaoh pharaoh) pharaoh.MirrorNet(entry.ItemId);
                 if (existing is Animal { IsCarriedHere: true } carried) carried.NetworkSetHealth(entry.Health);
                 else existing.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
                 existing.MirrorGuard(entry.Guard);
@@ -273,6 +275,7 @@ internal sealed class ClientMirror
                 if (existing is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
                 if (existing is SkeletonKing king) king.MirrorNet(entry.ItemId);
                 if (existing is Galeraptor raptor) raptor.MirrorCarry(entry.ItemId);
+                if (existing is Mummy mummy) mummy.MirrorNet(entry.ItemId);
                 if (!_serverMode && existing.Health < before)
                     Strikes.ShowDamageNumber(existing, before - existing.Health);
                 continue;
@@ -517,7 +520,7 @@ internal sealed class ClientMirror
     /// </summary>
     internal void ApplyNetworkStations(PacketReader reader) => StationNetCodec.ReadWorld(reader,
         _campfires, _querns, _kilns, _casting, _world.Smithing, _world.Towers, _world.ChestLids, _world.Lanterns, _world.Stumps, _world.StandingCrucibles, _world.IngotPiles,
-        _world.Power, _world.Machines, _world.Pipes.Ports, _world.FluidPipes.Ports, _world.Works);
+        _world.Power, _world.Machines, _world.Pipes.Ports, _world.FluidPipes.Ports, _world.Works, _world.Pyramids);
 
     /// <summary>
     /// A client mirrors the health the server's <see cref="NetMessage.PlayerStatus"/> reports: the
@@ -569,7 +572,7 @@ internal sealed class ClientMirror
     /// <summary>A client shows the status effects the server's status reports (an effect bitmask,
     /// unknown bits dropped); the server alone ticks them, so a mirrored effect never deals damage
     /// here, while the physics and the attack pace still read its factors.</summary>
-    internal void ApplyNetworkEffects(byte mask)
+    internal void ApplyNetworkEffects(ushort mask)
     {
         if (_clientMode)
             _health.Effects.SetMirrorMask(mask);
@@ -663,6 +666,8 @@ internal sealed class ClientMirror
         NetEntityKind.CinderKnight => mob is CinderKnight knight && knight.Tier == CaveDifficulty.Clamp((byte)entry.ItemId),
         NetEntityKind.Ashcaller => mob is Ashcaller caller && caller.Tier == CaveDifficulty.Clamp((byte)entry.ItemId),
         NetEntityKind.MagmaElemental => mob is MagmaElemental,
+        NetEntityKind.Mummy => mob is Mummy,
+        NetEntityKind.Pharaoh => mob is Pharaoh,
         _ => NetEntity.TryGetWildlife(entry.Kind, out var species) && mob is Animal animal && animal.Kind == species,
     };
 
@@ -706,12 +711,17 @@ internal sealed class ClientMirror
             NetEntityKind.CinderKnight => _caveMobs?.Spawn(CinderKnight.EntityName, entry.Position, (byte)entry.ItemId),
             NetEntityKind.Ashcaller => _caveMobs?.Spawn(Ashcaller.EntityName, entry.Position, (byte)entry.ItemId),
             NetEntityKind.MagmaElemental => _caveMobs?.Spawn(MagmaElemental.EntityName, entry.Position, 0),
+            // A mummy opens with the entrance clip the server says still plays; a pharaoh's pool follows its players
+            NetEntityKind.Mummy => _caveMobs?.SpawnMummy(entry.Position, Mummy.EntranceOf(entry.ItemId)),
+            NetEntityKind.Pharaoh => _caveMobs?.SpawnPharaoh(entry.Position, entry.Yaw),
             // A wild animal's kind names its species
             _ => NetEntity.TryGetWildlife(entry.Kind, out var species)
                 ? _wildlife?.Spawn(WildlifeSpecies.NameOf(species), entry.Position)
                 : null,
         };
         if (mob != null) MirrorDanger(mob, entry.Danger);
+        // A pharaoh's pool is scaled by its players before its health is taken
+        if (mob is Pharaoh pharaoh) pharaoh.MirrorNet(entry.ItemId);
         mob?.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
         mob?.MirrorGuard(entry.Guard);
         mob?.Effects.SetMirrorMask(entry.Effects);
@@ -732,6 +742,7 @@ internal sealed class ClientMirror
         if (mob is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
         if (mob is SkeletonKing king) king.MirrorNet(entry.ItemId);
         if (mob is Galeraptor raptor) raptor.MirrorCarry(entry.ItemId);
+        if (mob is Mummy mummy) mummy.MirrorNet(entry.ItemId);
         return mob;
     }
 

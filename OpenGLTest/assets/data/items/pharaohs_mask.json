@@ -1,0 +1,9 @@
+{
+  // The pharaoh's gold mask (loot "pharaoh", its one sure drop): a head piece as sturdy as a silver cap that keeps
+  // the pharaoh's curse off its wearer and bites a little deeper into the undead. Committed placeholder sprite; not
+  // drawn on the body yet (visible false).
+  "name": "Pharaoh's Mask",
+  "texture": "assets/textures/items/pharaohs_mask.png",
+  "rarity": "epic",
+  "equip": { "slot": "head", "armor": 3, "modifiers": { "undeadDamage": 0.1 }, "immune": ["pharaohs_curse"], "visible": false }
+}

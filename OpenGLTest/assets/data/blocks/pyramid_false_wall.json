@@ -1,0 +1,10 @@
+{
+  // A false brick: the hidden niche's wall, a pyramid brick with a hairline crack, which breaks (not site-locked) to
+  // open the niche behind it. Breaks quicker than real stone and drops nothing.
+  "name": "Hollow Pyramid Bricks",
+  "model": { "parent": "block/cube_all", "textures": { "all": "pyramid_false_wall" } },
+  "sfx": "hit_rock",
+  "hardness": 2,
+  "hasItem": false,
+  "loot": "none"
+}

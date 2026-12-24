@@ -39,6 +39,13 @@ public sealed class EntityDefinition
     /// </summary>
     public string[]? Immune { get; set; }
 
+    /// <summary>
+    /// Status effect file names this entity is weak to: their damage ticks bite <see cref="MobConfig.WeaknessDamageFactor"/>
+    /// times as hard (the undead mummies and pharaoh burn fast). Omitted is weak to nothing; every name is checked against
+    /// the loaded effects.
+    /// </summary>
+    public string[]? WeakTo { get; set; }
+
     /// <summary>Whether lava never burns this entity (a body of molten rock). Omitted is false: it burns like any mob.</summary>
     public bool LavaProof { get; set; }
 

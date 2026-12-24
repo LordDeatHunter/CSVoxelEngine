@@ -93,7 +93,7 @@ public class StatusEffectLoaderTests
         });
 
         TestContent.EnsureLoaded();
-        byte seen = 0;
+        ushort seen = 0;
         foreach (var effect in StatusEffectRegistry.All)
         {
             Assert.Equal(effect.Bit, StatusEffectRegistry.KnownMask & effect.Bit);

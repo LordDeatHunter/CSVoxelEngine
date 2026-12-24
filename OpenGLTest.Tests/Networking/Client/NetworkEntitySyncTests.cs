@@ -9,6 +9,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Slimes;
@@ -1039,5 +1040,41 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Equal(landed.Position, mine.Position);
         _world.ClientMirror.ApplyNetworkEntities([], self);
         Assert.Empty(_world.Lures);
+    }
+
+    [Fact]
+    public void A_mummy_mirrors_its_entrance_and_its_sinking_and_a_pharaoh_its_scaled_pool_and_its_rising()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        var pos = new Vector3(4f, 60f, 4f);
+        var pharaohType = EntityRegistry.Require(Pharaoh.EntityName);
+        var trio = new Pharaoh(pharaohType, pos, players: 3);
+        var risen = new Mummy(EntityRegistry.Require(Mummy.EntityName), pos, MummyEntrance.Rise);
+
+        // A mummy still climbing out of its sarcophagus and a seated pharaoh whose pool the server scaled for three
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.Mummy, 21, pos, 0f, 80, 0, risen.PackNet(), Vector3.Zero),
+            new NetEntity(NetEntityKind.Pharaoh, 22, pos + Vector3.UnitX * 4f, 0f, trio.MaxHealth, 0, trio.PackNet(),
+                Vector3.Zero),
+        ]);
+        var mummy = Assert.IsType<Mummy>(Assert.Single(_world.CaveMobs, m => m is Mummy));
+        var pharaoh = Assert.IsType<Pharaoh>(Assert.Single(_world.CaveMobs, m => m is Pharaoh));
+        Assert.True(mummy.Animation.IsPlaying(Mummy.RiseClip));
+        Assert.True(pharaoh.IsSeated);
+        Assert.Equal(trio.MaxHealth, pharaoh.MaxHealth);
+        Assert.Equal(trio.MaxHealth, pharaoh.Health);
+        Assert.True(pharaoh.MaxHealth > new Pharaoh(pharaohType, pos).MaxHealth);
+
+        // The mummy sinks back into the sand at dawn and the pharaoh rises from its throne: both show it
+        var sinking = new Mummy(EntityRegistry.Require(Mummy.EntityName), pos, MummyEntrance.None);
+        sinking.BeginSink();
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.Mummy, 21, pos, 0f, 80, 0, sinking.PackNet(), Vector3.Zero),
+            new NetEntity(NetEntityKind.Pharaoh, 22, pos + Vector3.UnitX * 4f, 0f, trio.MaxHealth, 1, trio.PackNet(),
+                Vector3.Zero),
+        ]);
+        Assert.True(mummy.IsSinking);
+        Assert.False(pharaoh.IsSeated);
     }
 }

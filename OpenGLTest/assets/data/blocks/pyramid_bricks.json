@@ -1,0 +1,10 @@
+{
+  // A desert pyramid's brick (WorldGen/Pyramids): the stepped mass, every wall and ceiling of its dungeon. Site-locked:
+  // unbreakable while its pyramid's pharaoh lives, then an ordinary sandstone brick, mined and placed like any other.
+  "name": "Pyramid Bricks",
+  "model": { "parent": "block/cube_all", "textures": { "all": "pyramid_bricks" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

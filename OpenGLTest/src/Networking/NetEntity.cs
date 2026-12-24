@@ -118,6 +118,11 @@ public enum NetEntityKind : byte
 
     // One ground mark of a Magma Elemental's attack, sharing its boss's id (NetMagmaMark)
     MagmaMark = 80,
+
+    // The desert pyramid's undead: its mummies (the item field their entrance and sinking, Mummy.PackNet) and its
+    // pharaoh (the item field the players its pool is scaled for, Pharaoh.PackNet)
+    Mummy = 81,
+    Pharaoh = 82,
 }
 
 /// <summary>
@@ -158,7 +163,7 @@ public enum NetEntityKind : byte
 /// fits in a byte, but for a crawler's surface in the byte above. GL-free and content-free.
 /// </summary>
 public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Position, float Yaw,
-    int Health, int Ammo, ushort ItemId, Vector3 Velocity, byte Effects = 0, Saves.PlayerSaveData.ToolData? Instance = null,
+    int Health, int Ammo, ushort ItemId, Vector3 Velocity, ushort Effects = 0, Saves.PlayerSaveData.ToolData? Instance = null,
     byte Danger = 0, byte Guard = 0, NetBond Bond = default)
 {
     /// <summary>The flag a <see cref="NetEntityKind.Projectile"/> entry's health field carries for a critical bow shot
@@ -179,6 +184,7 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
             or NetEntityKind.SkeletonKing or NetEntityKind.Shardling or NetEntityKind.Sporeling or NetEntityKind.Magmaborn
             or NetEntityKind.Spider or NetEntityKind.SpiderBroodmother or NetEntityKind.Spiderling or NetEntityKind.Scorpion
             or NetEntityKind.CinderKnight or NetEntityKind.Ashcaller or NetEntityKind.MagmaElemental
+            or NetEntityKind.Mummy or NetEntityKind.Pharaoh
         || TryGetWildlife(kind, out _);
 
     /// <summary>The entry kind of a wild animal of <paramref name="species"/>.</summary>

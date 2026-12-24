@@ -28,7 +28,7 @@ internal static class StatusEffectLoader
         var files = ContentFiles.JsonFilesIn(folder);
         if (files.Count > StatusEffect.MaxKinds)
             throw new InvalidOperationException(
-                $"Status effect folder '{folder}' holds {files.Count} effects; at most {StatusEffect.MaxKinds} fit the one-byte effect masks.");
+                $"Status effect folder '{folder}' holds {files.Count} effects; at most {StatusEffect.MaxKinds} fit the two-byte effect masks.");
 
         for (var i = 0; i < files.Count; i++)
         {

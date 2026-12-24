@@ -1,0 +1,14 @@
+{
+  "name": "Mummy",
+  "hitSfx": "skeleton_hit",
+  "deathSfx": "skeleton_death",
+  // The desert pyramid's undead (Mummy, a MeleeBrute): slow and tough, it swings and lunges. It rises from the pyramid's
+  // sarcophagi (PyramidManager) and climbs out of the desert's sand at night, sinking back by day (CaveMobManager).
+  // Undead, and weak to fire: burning bites it twice as hard. Zone 4 numbers, PyramidMobConfig
+  "blood": "none",
+  "hp": 80,
+  "weakTo": ["burning"],
+  "loot": "mummy",
+  "emissive": 1.0,
+  "model": "assets/models/entity/mummy.bbmodel"
+}

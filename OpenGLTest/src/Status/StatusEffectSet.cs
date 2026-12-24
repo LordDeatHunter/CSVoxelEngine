@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
 
@@ -22,8 +23,8 @@ public sealed class StatusEffectSet
     // Set by SetMirrorMask: a mirror has no timers, so Tick must leave it alone
     private bool _isMirror;
 
-    /// <summary>The active effects as a one-byte mask of their <see cref="StatusEffect.Bit"/>s.</summary>
-    public byte Mask { get; private set; }
+    /// <summary>The active effects as a two-byte mask of their <see cref="StatusEffect.Bit"/>s.</summary>
+    public ushort Mask { get; private set; }
 
     /// <summary>The movement speed factor: the lowest of the active effects', 1 when none slows.</summary>
     public float MoveFactor { get; private set; } = 1f;
@@ -76,9 +77,11 @@ public sealed class StatusEffectSet
     /// passes the effect's <see cref="StatusEffect.TickSeconds"/>, but only inside the remaining duration;
     /// a tick ORs the effect's block actions into the pending set and, for a damaging effect, adds
     /// <see cref="DamagePerTick"/> of <paramref name="maxHealth"/>. An effect whose time runs out is
-    /// removed with its partial tick. Returns the damage dealt this call. A mirror never ticks.
+    /// removed with its partial tick. A tick of an effect named in <paramref name="weakTo"/> (a mob kind's
+    /// <c>weakTo</c>) bites <see cref="MobConfig.WeaknessDamageFactor"/> times as hard. Returns the damage dealt this
+    /// call. A mirror never ticks.
     /// </summary>
-    public int Tick(float deltaTime, int maxHealth)
+    public int Tick(float deltaTime, int maxHealth, IReadOnlySet<string>? weakTo = null)
     {
         if (_isMirror || Mask == 0 || _active == null || _remaining == null || _tickTimer == null)
             return 0;
@@ -100,7 +103,10 @@ public sealed class StatusEffectSet
                     _pending |= effect.BlockActions;
                     if (effect.DamageShare <= 0f)
                         continue;
-                    damage += DamagePerTick(effect.DamageShare, maxHealth);
+                    var tick = DamagePerTick(effect.DamageShare, maxHealth);
+                    damage += weakTo != null && weakTo.Contains(effect.Name)
+                        ? (int)MathF.Round(tick * MobConfig.WeaknessDamageFactor)
+                        : tick;
                     LastDamageEffect = effect;
                 }
             }
@@ -149,7 +155,7 @@ public sealed class StatusEffectSet
     /// <paramref name="mask"/> (an unknown bit is dropped). No timer runs on a mirror: <see cref="Tick"/>
     /// leaves it alone until an <see cref="Apply"/> makes it authoritative again.
     /// </summary>
-    public void SetMirrorMask(byte mask)
+    public void SetMirrorMask(ushort mask)
     {
         _isMirror = true;
         mask &= StatusEffectRegistry.KnownMask;
@@ -200,7 +206,7 @@ public sealed class StatusEffectSet
 
     private void Recompute()
     {
-        byte mask = 0;
+        ushort mask = 0;
         var move = 1f;
         var attack = 1f;
         var fallImmune = false;

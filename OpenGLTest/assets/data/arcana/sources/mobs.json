@@ -247,6 +247,11 @@
       "growth": 4,
       "hunger": 8
     },
+    "mob/mummy": {
+      "soul": 12,
+      "time": 12,
+      "earth": 4
+    },
     "mob/owl": {
       "air": 8,
       "echo": 8,
@@ -260,6 +265,13 @@
     "mob/penguin": {
       "frost": 12,
       "water": 8
+    },
+    "mob/pharaoh": {
+      "soul": 28,
+      "time": 20,
+      "light": 12,
+      "soul+": 8,
+      "time+": 8
     },
     "mob/plague_rat": {
       "hunger": 16,

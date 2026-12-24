@@ -111,6 +111,7 @@ internal static class BlockTables
         BlockType.MeltsToById = new ushort[idCount];
         BlockType.SubmergedInById = new ushort[idCount];
         BlockType.UnbreakableById = new bool[idCount];
+        BlockType.SiteLockedById = new bool[idCount];
         BlockType.CoversSkyById = new bool[idCount];
         BlockType.FallsById = new bool[idCount];
         BlockType.SweptById = new bool[idCount];

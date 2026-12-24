@@ -1,0 +1,6 @@
+{
+  // A pyramid floor trap (spike, pressure or cracked tile) mined after the conquest breaks into a plain pyramid tile
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/pyramid_tiles" } ] }
+  ]
+}

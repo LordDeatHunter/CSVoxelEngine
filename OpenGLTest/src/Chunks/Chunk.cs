@@ -562,7 +562,8 @@ public class Chunk : IDisposable
         if (!TryLocal(worldPos, out var localX, out var localY, out var localZ)) return false;
         var i = Idx(localX, localY, localZ);
         var existing = _blocks.Get(i);
-        if (existing == 0 || BlockType.IsUnbreakable(existing)) return false;
+        if (existing == 0
+            || chunkManager.IsUnbreakableAt(existing, (int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z)) return false;
         var left = ClearCell(i);
 
         chunkManager.UnmarkPlayerPlaced((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z);

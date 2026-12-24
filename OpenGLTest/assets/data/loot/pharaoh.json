@@ -1,0 +1,18 @@
+{
+  // The pharaoh's boss table: its mask always (the pyramid's one wearable reward besides the treasury's khopesh), its
+  // wrappings and gold.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [ { "item": "item/pharaohs_mask" } ]
+    },
+    {
+      "rolls": 1,
+      "entries": [ { "item": "item/mummy_wrap", "count": { "min": 3, "max": 5 } } ]
+    },
+    {
+      "rolls": 1,
+      "entries": [ { "item": "item/gold_ingot", "count": { "min": 2, "max": 4 } } ]
+    }
+  ]
+}

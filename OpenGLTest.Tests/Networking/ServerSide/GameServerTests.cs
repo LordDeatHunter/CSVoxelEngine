@@ -54,6 +54,7 @@ using VoxelEngine.Simulation.Power;
 using VoxelEngine.Content.Shapes;
 using Xunit;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Pyramids;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
@@ -118,7 +119,7 @@ public sealed class GameServerTests : IDisposable
         public bool Operator;
         public int? Health;
         public bool Dead;
-        public byte EffectMask;
+        public ushort EffectMask;
         public VoxelEngine.WorldGen.Biome? SurfaceBiome;
         public byte Heat;
         public byte Cold;
@@ -1244,6 +1245,45 @@ public sealed class GameServerTests : IDisposable
         var sw = Stopwatch.StartNew();
         while (!Turning() && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
         Assert.True(Turning(), "the watcher never got the turning network's speed");
+    }
+
+    [Fact]
+    public void AConqueredPyramidOpensForEveryClientIncludingOneThatJoinsLater()
+    {
+        using var early = Connect("Early");
+        // A pyramid well away from the spawn: its bricks are site-locked until its pharaoh falls on the server
+        var site = new PyramidSite(9, 9, 9000, 9000, 20, PyramidConfig.MinHalfWidth, 0, 0, 0x9A9Aul);
+        var inside = (site.CenterX, site.BaseY + 2, site.CenterZ);
+        var record = _world.Pyramids.Track(site);
+        Assert.True(MirroredLock(early, inside) ?? true, "a client saw the pyramid open before its pharaoh fell");
+
+        _world.Pyramids.Conquer(record);
+        using var late = Connect("Late");
+        foreach (var player in new[] { early, late })
+        {
+            var sw = Stopwatch.StartNew();
+            while (MirroredLock(player, inside) != false && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+            Assert.False(MirroredLock(player, inside), "a client never saw the conquered pyramid open");
+        }
+    }
+
+    // Whether the cell is site-locked in a client mirror of the player's newest station snapshot; null before one came
+    private bool? MirroredLock(NetworkClient player, (int X, int Y, int Z) cell)
+    {
+        if (InboxOf(player).Stations is not { } stations) return null;
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            using var reader = new PacketReader(stations);
+            Assert.Equal(NetMessage.StationState, reader.Message);
+            mirror.ClientMirror.ApplyNetworkStations(reader);
+            return mirror.Pyramids.IsLocked(cell.X, cell.Y, cell.Z);
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
     }
 
     [Fact]

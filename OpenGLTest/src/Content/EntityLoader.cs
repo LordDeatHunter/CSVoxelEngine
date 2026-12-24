@@ -47,13 +47,14 @@ internal static class EntityLoader
             var blood = ParseBlood(definition.Blood, path);
             var bloodSize = ParseBloodSize(definition.Blood, path);
             var immune = (definition.Immune ?? []).Select(effect => effect.Trim()).ToHashSet(StringComparer.Ordinal);
+            var weakTo = (definition.WeakTo ?? []).Select(effect => effect.Trim()).ToHashSet(StringComparer.Ordinal);
             var attitude = ParseAttitude(definition.Attitude, path);
             if (definition.Ambient && loot != null)
                 throw new InvalidOperationException($"Entity '{path}' is ambient but names loot table '{definition.Loot}'; an ambient kind drops nothing.");
 
             if (definition.Variants != null)
             {
-                types[name] = LoadVariants(name, path, definition, hp, loot, blood, bloodSize, immune, attitude);
+                types[name] = LoadVariants(name, path, definition, hp, loot, blood, bloodSize, immune, weakTo, attitude);
                 continue;
             }
 
@@ -79,6 +80,7 @@ internal static class EntityLoader
                 BloodColor = blood,
                 BloodSizeScale = bloodSize,
                 Immune = immune,
+                WeakTo = weakTo,
                 LavaProof = definition.LavaProof,
                 Ambient = definition.Ambient,
                 IsPlatform = definition.Platform,
@@ -139,15 +141,21 @@ internal static class EntityLoader
         return (strength, mask);
     }
 
-    /// <summary>Matches every entity's <c>immune</c> names against the loaded status effects, so a typo fails
-    /// content load naming the entity.</summary>
+    /// <summary>Matches every entity's <c>immune</c> and <c>weakTo</c> names against the loaded status effects, so a typo
+    /// fails content load naming the entity.</summary>
     internal static void ValidateImmunities()
     {
         foreach (var type in EntityRegistry.ByName.Values)
+        {
             foreach (var effect in type.Immune)
                 if (!StatusEffectRegistry.TryGet(effect, out _))
                     throw new InvalidOperationException(
                         $"Entity '{type.Name}' is immune to unknown status effect '{effect}'.");
+            foreach (var effect in type.WeakTo)
+                if (!StatusEffectRegistry.TryGet(effect, out _))
+                    throw new InvalidOperationException(
+                        $"Entity '{type.Name}' is weak to unknown status effect '{effect}'.");
+        }
     }
 
     /// <summary>Matches every block's <c>hatch</c> entity against the loaded entities, so a typo fails content load naming
@@ -211,7 +219,7 @@ internal static class EntityLoader
     /// and the first one is the kind's <see cref="EntityType.Model"/>.
     /// </summary>
     private static EntityType LoadVariants(string name, string path, EntityDefinition definition, int hp, LootTable? loot,
-        Vector3? blood, float bloodSize, IReadOnlySet<string> immune, EntityAttitude attitude)
+        Vector3? blood, float bloodSize, IReadOnlySet<string> immune, IReadOnlySet<string> weakTo, EntityAttitude attitude)
     {
         var variants = definition.Variants!;
         if (variants.Length == 0)
@@ -242,6 +250,7 @@ internal static class EntityLoader
             BloodColor = blood,
             BloodSizeScale = bloodSize,
             Immune = immune,
+            WeakTo = weakTo,
             LavaProof = definition.LavaProof,
             Ambient = definition.Ambient,
             IsPlatform = definition.Platform,

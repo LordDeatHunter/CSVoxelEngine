@@ -95,7 +95,9 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   hideout, with its sleepers), is marked on a player's map once they come within `DungeonDiscoverRadiusBlocks`
   (horizontally) of any of its cells (`Simulation/Dungeons/DungeonDiscovery`, every `DungeonDiscoverSeconds` from
   `MobDirector` on authoritative worlds: the local inventory, or each `ServerPlayer`'s, flagging `InventoryChanged`), at
-  the column of its way in (`DungeonSite.WayIn`: the shaft, or the entry tunnel's mouth). The marks are the player's
+  the column of its way in (`DungeonSite.WayIn`: the shaft, or the entry tunnel's mouth). A desert pyramid is marked the
+  same way (`DungeonDiscovery.PyramidMark`, its `pyramid` icon and "Desert pyramid" label from `MapPins`) at its
+  entrance's mouth (`PyramidSite.EntranceMouth`), found through `PyramidPlacement.SitesNear`. The marks are the player's
   `DungeonMarks` (kind name and column, discovery order), saved in `player.json` (`InventoryData.DungeonMarks`) and carried
   in the inventory snapshot (protocol 135). A group on a server shares them like the tower marks (`PlayerGroups.SyncDungeons`,
   see "Groups" in `multiplayer.md`); they are never forgotten. `DungeonDiscoveryTests`;

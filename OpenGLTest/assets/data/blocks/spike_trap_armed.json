@@ -1,0 +1,10 @@
+{
+  // A spike trap's floor tile with the tips risen into its holes: the trap's tell, shown for a moment before the
+  // spikes spring (PyramidTraps writes it and writes the plain tile back). Site-locked.
+  "name": "Spike Trap",
+  "model": { "parent": "block/cube_bottom_top", "textures": { "top": "spike_trap_armed", "bottom": "pyramid_bricks", "side": "pyramid_bricks" } },
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true
+}

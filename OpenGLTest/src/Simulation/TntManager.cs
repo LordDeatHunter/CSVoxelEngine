@@ -214,7 +214,7 @@ public class TntManager
             // A blast cannot clear water: it would refill within a tick or two anyway, and a
             // dry crater under the sea would flood from every side at once. An unbreakable block
             // survives the blast (ClearBlockAt would refuse it anyway)
-            if (BlockType.IsFluid(existing) || BlockType.IsUnbreakable(existing)) continue;
+            if (BlockType.IsFluid(existing) || chunks.IsUnbreakableAt(existing, x, y, z)) continue;
 
             var chunkPos = VoxelCoords.ChunkPosOf(x, y, z);
             if (!chunks.Chunks.TryGetValue(chunkPos, out var chunk)) continue;

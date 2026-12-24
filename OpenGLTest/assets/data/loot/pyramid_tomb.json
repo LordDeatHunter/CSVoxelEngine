@@ -1,0 +1,25 @@
+{
+  // A desert pyramid tomb's chest (tier 0): grave goods for a bronze-to-iron explorer: bronze and silver, now and
+  // then a trinket.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "pyramid_supplies" } ] },
+    {
+      "chance": 0.75,
+      "rolls": 1,
+      "entries": [
+        { "item": "item/bronze_ingot", "weight": 3, "count": { "min": 1, "max": 3 } },
+        { "item": "item/silver_ingot", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "item/silver_flecks", "weight": 2, "count": { "min": 2, "max": 5 } }
+      ]
+    },
+    {
+      "chance": 0.35,
+      "rolls": 1,
+      "entries": [
+        { "item": "item/gold_ring", "rarity": { "min": "uncommon", "max": "rare" } },
+        { "item": "item/bone_charm", "rarity": { "min": "uncommon", "max": "rare" } },
+        { "item": "item/amulet_of_vigor", "rarity": { "min": "uncommon", "max": "rare" } }
+      ]
+    }
+  ]
+}

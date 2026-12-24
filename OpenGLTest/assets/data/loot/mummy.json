@@ -1,0 +1,17 @@
+{
+  // The mummy: its wrappings (a bandage that heals), now and then a bar of the tomb's gold.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/mummy_wrap", "weight": 4, "count": { "min": 1, "max": 2 } },
+        { "empty": true, "weight": 1 }
+      ]
+    },
+    {
+      "chance": 0.15,
+      "rolls": 1,
+      "entries": [ { "item": "item/gold_ingot" } ]
+    }
+  ]
+}

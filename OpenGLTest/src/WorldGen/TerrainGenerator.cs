@@ -15,6 +15,7 @@ using VoxelEngine.WorldGen.Frost;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.Ocean;
+using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Spires;
@@ -610,6 +611,7 @@ public static class TerrainGenerator
         var oases = OasisGenerator.Meets(minX, minZ, maxX, maxZ);
         var springs = WorldFeatureConfig.HotSpringsEnabled && HotSpringGenerator.Meets(minX, minZ, maxX, maxZ);
         var earthPillars = EarthPillars.MayReachChunk(chunkX, chunkZ);
+        var pyramids = PyramidPlacement.MayReachChunk(chunkX, chunkZ);
         var ergCore = TerrainErg.IsCore(chunkX, chunkZ);
 
         for (var x = 0; x < Chunk.Size; x++)
@@ -872,6 +874,18 @@ public static class TerrainGenerator
                     if (funkWeight is not null) funkWeight[i] = 0f;
                 }
 
+                // A desert pyramid raises its stepped mass and the dune bank on its buried side, pins its porch and trims
+                // the approach in front (the stamp lays the bricks into the raised rows); no cave mouth opens on it
+                var raisedBy = 0;
+                var onPyramid = pyramids && PyramidPlacement.Shape((int)worldX, (int)worldZ, ref heights[i], out raisedBy);
+                if (onPyramid)
+                {
+                    soil = Math.Min(Math.Max(soil, 1) + raisedBy, byte.MaxValue);
+                    dirtDepth[i] = (byte)soil;
+                    bed[i] = Math.Max(bed[i], heights[i]);
+                    if (funkWeight is not null) funkWeight[i] = 0f;
+                }
+
                 // The sea cliff coast's strength here, for its carver (SeaCliffColumns.Build after the loop)
                 var seaCliff = SeaCliffs.Region(worldX, worldZ, oceanWeight);
                 if (seaCliff > 0f)
@@ -893,6 +907,7 @@ public static class TerrainGenerator
                 if (scorch > 0f && lavaPool[i]) entrance[i] = 0f;
                 // Nor under an oasis's lush ground, where it would drain the pond or pit the green ring
                 entrance[i] *= 1f - oasisLush;
+                if (onPyramid) entrance[i] = 0f;
 
                 intensity[i] = TerrainNoise.IntensityNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.CaveIntensityRange;
                 biomes[i] = BiomeClassifier.DitherBiome(worldX, worldZ, biome, oceanWeight, desertWeight);

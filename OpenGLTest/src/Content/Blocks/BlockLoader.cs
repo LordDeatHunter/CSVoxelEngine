@@ -288,6 +288,7 @@ internal static class BlockLoader
             Flammable = definition.Flammable ?? false,
             SleeperEntity = string.IsNullOrWhiteSpace(definition.Sleeper) ? null : definition.Sleeper.Trim(),
             Unbreakable = definition.Unbreakable ?? false,
+            SiteLocked = definition.SiteLocked ?? false,
             CoversSky = definition.CoversSky ?? false
         };
         // A facing block's selection boxes turn with it, exactly like its model will in BakeModels
@@ -349,6 +350,7 @@ internal static class BlockLoader
         BlockType.HardensTouchingById[id] = type.HardensTouchingId;
         BlockType.FlammableById[id] = type.Flammable;
         BlockType.UnbreakableById[id] = type.Unbreakable;
+        BlockType.SiteLockedById[id] = type.SiteLocked;
         BlockType.CoversSkyById[id] = type.CoversSky;
         BlockType.FreezesToById[id] = type.FreezesToId;
         BlockType.MeltsToById[id] = type.MeltsToId;

@@ -569,8 +569,11 @@ public static class NetFraming
     /// (<see cref="NetPlayerAction.BookScan"/> and on); an older server would drop a client that scans.
     /// 156: the frost lands' mobs: the yeti (<see cref="NetEntityKind.Yeti"/>), the frost stalker
     /// (<see cref="NetEntityKind.FrostStalker"/>) and the frost wisp (<see cref="NetEntityKind.FrostWisp"/>) join the
-    /// animals; an older peer would not know their kinds.</summary>
-    public const int ProtocolVersion = 156;
+    /// animals; an older peer would not know their kinds.
+    /// 157: desert pyramids. Status-effect masks are two bytes (sixteen effects; the pharaoh's curse is the ninth), the
+    /// station snapshot carries each pyramid's record (conquered, woken sarcophagi, trap states) and the mummy and the
+    /// pharaoh are entity kinds; an older peer would misread every effect mask and the station snapshot.</summary>
+    public const int ProtocolVersion = 157;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
@@ -704,9 +707,9 @@ public sealed class PacketReader : IDisposable
 
     /// <summary>Reads a status effect mask (one bit per effect), with each bit moved to this run's bit for the same
     /// effect on a client.</summary>
-    public byte ReadEffectMask()
+    public ushort ReadEffectMask()
     {
-        var mask = _reader.ReadByte();
+        var mask = _reader.ReadUInt16();
         return _wire?.EffectMaskToLocal(mask) ?? mask;
     }
 

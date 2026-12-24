@@ -230,7 +230,9 @@ internal sealed class LeftClickAction
             var state = LookLabel.For(blockId, Camera.IsCreative, Inventory.Knows, HeldItem(),
                 _chunkManager.GetStateGlobal(x, y, z));
             if (state.Text.Length == 0) return null;
-            return new LookLabelState(state.Text, state.Known, state.Mineable, _selectedBlockPosition,
+            // A site-locked block reads red while its structure stands, like an unbreakable one
+            var mineable = state.Mineable && !_chunkManager.IsUnbreakableAt(blockId, x, y, z);
+            return new LookLabelState(state.Text, state.Known, mineable, _selectedBlockPosition,
                 blockId, _chunkManager.GetStateGlobal(x, y, z),
                 EntityLight.Sample(_chunkManager, _selectedBlockPosition),
                 IronWorksDetail(blockId, anchorPos, x, y, z) ?? _world.Towers.Detail(blockId, x, y, z),
@@ -519,7 +521,8 @@ internal sealed class LeftClickAction
             LocalPlayer.PunchSwing();
             PlayHitSfx(creativeTarget, _selectedBlockPosition);
             // Creative swings at an unbreakable block like at any other, but it never breaks
-            if (!BlockType.IsUnbreakable(creativeTarget))
+            if (!_chunkManager.IsUnbreakableAt(creativeTarget, (int)_selectedBlockPosition.X, (int)_selectedBlockPosition.Y,
+                    (int)_selectedBlockPosition.Z))
                 BreakMined(_selectedBlockPosition, player);
             return;
         }
@@ -541,7 +544,9 @@ internal sealed class LeftClickAction
             _breakState = _chunkManager.GetStateGlobal(
                 (int)_selectedBlockPosition.X, (int)_selectedBlockPosition.Y, (int)_selectedBlockPosition.Z);
             _breakHardness = Mining.HardnessOf(_breakingBlockId, _breakState);
-            _breakAllowed = Mining.CanMine(_breakingBlockId, held, _breakState);
+            _breakAllowed = Mining.CanMine(_breakingBlockId, held, _breakState)
+                            && !_chunkManager.IsUnbreakableAt(_breakingBlockId, (int)_breakingBlockPosition.X,
+                                (int)_breakingBlockPosition.Y, (int)_breakingBlockPosition.Z);
             _breakPower = Mining.BlockDamage(held, _breakingBlockId);
             _breakHitSeconds = Mining.BlockHitGapSeconds(held,
                 (Camera.Effects?.AttackFactor ?? 1f) * Inventory.Equipment.Stats.MiningFactor);

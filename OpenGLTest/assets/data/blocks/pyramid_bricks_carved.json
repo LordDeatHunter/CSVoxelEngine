@@ -1,0 +1,16 @@
+{
+  // A pyramid brick carved with invented signs: the entrance's frame, the lintel, the friezes along the rooms' top row.
+  // Each side face shows one of the three carvings, so a frieze reads as a sequence. Site-locked like the plain bricks.
+  "name": "Carved Pyramid Bricks",
+  "model": {
+    "parent": "block/cube",
+    "textures": {
+      "north": "pyramid_bricks_carved_1", "south": "pyramid_bricks_carved_2", "west": "pyramid_bricks_carved_3",
+      "east": "pyramid_bricks_carved_1", "up": "pyramid_bricks", "down": "pyramid_bricks"
+    }
+  },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

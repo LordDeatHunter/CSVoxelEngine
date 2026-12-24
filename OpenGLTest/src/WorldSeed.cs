@@ -16,6 +16,7 @@ using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
+using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
@@ -183,6 +184,7 @@ public static class WorldSeed
         SkyTrees.ResetCache();
         TowerPlacement.ResetCache();
         WorldGen.Igloos.IglooSites.ResetCache();
+        PyramidPlacement.ResetCache();
         WaystonePlacement.ResetCache();
         TerrainPeaks.ResetCaches();
         EarthPillars.ResetCache();

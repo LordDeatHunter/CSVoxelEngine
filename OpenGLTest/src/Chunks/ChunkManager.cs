@@ -508,6 +508,18 @@ public class ChunkManager
         }
     }
 
+    /// <summary>
+    /// The world's site lock: whether the cell (x, y, z) lies inside a structure that still stands unconquered (a desert
+    /// pyramid before its pharaoh falls), so a <see cref="BlockType.IsSiteLocked"/> block there is unbreakable. Null in a
+    /// world without one (every site-locked block is then an ordinary block). Read on the main thread.
+    /// </summary>
+    public Func<int, int, int, bool>? SiteLock { get; set; }
+
+    /// <summary>Whether no gameplay path may remove block <paramref name="id"/> at (x, y, z): an unbreakable block
+    /// anywhere, a site-locked one where the <see cref="SiteLock"/> holds its cell.</summary>
+    public bool IsUnbreakableAt(ushort id, int x, int y, int z) =>
+        BlockType.IsUnbreakable(id) || (BlockType.IsSiteLocked(id) && SiteLock?.Invoke(x, y, z) == true);
+
     /// <summary>This world's raw cell writes, shared by every chunk made here (<see cref="Chunk.WriteHook"/>); a
     /// server observes it to journal them for its clients.</summary>
     public CellWriteHook CellWrites { get; } = new();

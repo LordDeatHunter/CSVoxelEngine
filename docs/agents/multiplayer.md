@@ -721,6 +721,17 @@ echoes the number in every following `PlayerState`, and the server ignores state
 one acks the newest correction (`AcceptsStatePosition`), so the states the client sent before it
 snapped can never trip a second correction. A respawn uses the same correction.
 
+**Desert pyramids and wider effect masks (version 157).** Every status-effect mask on the wire (`PlayerStatus`, the
+`PlayerList` entries, the `EntityList` mob entries; `ReadEffectMask`) is two bytes now, for up to 16 kinds (the
+pharaoh's curse is the ninth). `NetEntityKind.Mummy` (81) and `Pharaoh` (82) carry their state in the item field
+(`Mummy.PackNet`: its entrance and whether it sinks; `Pharaoh.PackNet`: the players its pool is scaled for), and the attack
+count names the pharaoh's clip (`PharaohMove`), so a mirror rises, sinks, stands and cracks its mask with the server.
+The station snapshot ends with the conquered pyramids (`PyramidManager.WriteNet`: a count, then each pyramid's box,
+`ConqueredBox`), so a client, which has no seed to find a pyramid, treats every site-locked block outside a mirrored box as
+locked and every one inside as mineable, late joiners included (see "Desert pyramids" in `layers-and-structures.md`;
+`GameServerTests.AConqueredPyramidOpensForEveryClientIncludingOneThatJoinsLater`, `PyramidManagerTests`,
+`NetworkEntitySyncTests`). The traps' darts and the curse bolts reach clients like every projectile.
+
 **The Magma Elemental's fight (version 150).** Its `EntityList` entry carries its fight state in the item field
 (`MagmaElemental.PackNet`: phase, spent, shielded, dormant) and its attack count names one of seventeen clips; each live
 ground mark follows it as a `MagmaMark` entry sharing its id (`NetMagmaMark`: origin, bearing, size, the time left and

@@ -201,7 +201,7 @@ public sealed class StatusEffectSetTests
     {
         TestContent.EnsureLoaded();
         var set = new StatusEffectSet();
-        set.SetMirrorMask(byte.MaxValue);
+        set.SetMirrorMask(ushort.MaxValue);
         Assert.Equal(StatusEffectRegistry.KnownMask, set.Mask);
         foreach (var effect in StatusEffectRegistry.All)
             Assert.True(set.IsActive(effect));

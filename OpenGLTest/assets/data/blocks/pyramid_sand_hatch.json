@@ -1,0 +1,10 @@
+{
+  // A ceiling hatch in a sand trap room, a store of sand over it. When the trap goes off the hatches open in waves
+  // (PyramidTraps clears them) and the sand pours down. Site-locked.
+  "name": "Sand Hatch",
+  "model": { "parent": "block/cube_all", "textures": { "all": "pyramid_sand_hatch" } },
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true
+}

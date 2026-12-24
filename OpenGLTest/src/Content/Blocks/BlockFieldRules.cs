@@ -163,7 +163,7 @@ internal static class BlockFieldRules
     /// </summary>
     internal static void ValidateUnbreakable(BlockDefinition definition, BlockRenderer renderer, string path)
     {
-        if (!(definition.Unbreakable ?? false)) return;
+        if (!(definition.Unbreakable ?? false) && !(definition.SiteLocked ?? false)) return;
 
         string? field = null;
         if (definition.Fluid ?? false) field = "fluid (a fluid cannot be unbreakable)";
@@ -179,7 +179,7 @@ internal static class BlockFieldRules
         else if (definition.OnBreak == "prime_tnt") field = "onBreak \"prime_tnt\"";
         if (field != null)
             throw new InvalidOperationException(
-                $"Block '{path}' sets unbreakable with {field}; that path would remove the block anyway.");
+                $"Block '{path}' sets unbreakable or siteLocked with {field}; that path would remove the block anyway.");
     }
 
     /// <summary>

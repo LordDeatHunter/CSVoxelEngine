@@ -356,6 +356,10 @@ OpenGLTest/
                                #   zoom), water depth states, lava speed, throws, slime block, sink blocks, bandage
       PostProcessConfig.cs     # biome grade, damage fringe, underwater wobble, FXAA, contact AO, godrays, sun dazzle, lens flare, GPU timer
                                #   gate
+      PyramidConfig.cs         # the desert pyramids: placement, the stepped shape and dune, the dungeon grid, levels and
+                               #   rooms, the traps' timing and harm, the manager's scan
+      PyramidMobConfig.cs      # the mummies (inside and on the night desert) and the pharaoh: health, blows, lunge,
+                               #   rise, the curse bolt, summons, sandstorm, stagger, the mask's phase, the boss bar
       SaveConfig.cs            # autosave, save writer retries and shutdown, teardown joins and drain, entity restore
       ScorpionConfig.cs        # the giant scorpion: body, pinch and sting, desert cave and surface spawn chances
       SandwormConfig.cs        # the sandworm boss: chain, burrow, breach, air and dash numbers, contact, the sand and quake effects
@@ -918,6 +922,14 @@ OpenGLTest/
         MagmaBlow.cs           # a blow the fight landed, for the manager to bill
         MagmaFall.cs           # a boulder or bomb the fight set flying
         MagmaCue.cs            # the clip moments the show answers (surface, roar, death burst)
+      PyramidMobs/             # the desert pyramid's undead (see "Desert pyramid mobs" in realm-mobs.md)
+        Mummy.cs               # the slow, tough melee brute with a lunge; rises from a sarcophagus or out of the sand at
+                               #   night, sinks at dawn; undead, weak to fire
+        MummyEntrance.cs       # how a mummy enters the world, the clip it opens with (none, out of the sand, from its
+                               #   sarcophagus)
+        Pharaoh.cs             # the throne's miniboss: seated until woken, then a combo, the crook's summons or a
+                               #   sandstorm, the cursed bolt, stagger, the cracking mask at half health; scaled to players
+        PharaohMove.cs         # its clips in attack-count order, which a client's mirror replays
       TowerMobs/               # the battle tower's mobs (see "Skeleton" and "Battle tower"): the skeleton, the Skeleton
                                #   King and the floor-tier pile waves and limits
         Skeleton.cs            # the undead archer or warrior (a RealmMob, Role by kind): melee stab or punch at its impact
