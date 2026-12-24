@@ -440,6 +440,27 @@ public sealed class ChestTests
     }
 
     [Fact]
+    public void AChestSearchStaysForTheNextChestButNeverFiltersALanternsFuel()
+    {
+        var first = new ChestState(6);
+        var second = new ChestState(6);
+        ChestTransfer.Place(second, Flint, 3);
+        ChestTransfer.Place(second, Coal, 4);
+        var view = new ChestView();
+        view.Show(ChestTarget.AtCell(0, 0, 0), "Chest", first);
+        view.Search.Text.Set("coal");
+        view.Close();
+
+        view.ShowLantern((2, 0, 0), 0, null);
+        Assert.True(view.Search.IsEmpty);
+        view.Close();
+
+        view.Show(ChestTarget.AtCell(1, 0, 0), "Chest", second);
+        Assert.Equal("coal", view.Search.Query);
+        Assert.Equal([1], view.Rows());
+    }
+
+    [Fact]
     public void ChestCardHitTestsEqualTheDrawnRows()
     {
         var screen = new Vector2(1920f, 1080f);

@@ -13,6 +13,9 @@ namespace VoxelEngine.UI.Chest;
 /// </summary>
 public sealed class ChestView
 {
+    // A lantern's fuel has a field of its own, so a search kept from the chests never hides it
+    private readonly SearchFieldState _chestSearch = new();
+    private readonly SearchFieldState _fuelSearch = new();
     private readonly List<int> _rows = [];
     private int _rowsVersion = -1;
     private string _rowsQuery = "";
@@ -54,8 +57,9 @@ public sealed class ChestView
     /// <summary>What the chest holds, or null while the server has not answered.</summary>
     public ChestState? Contents { get; private set; }
 
-    /// <summary>The chest side's search field: it filters the chest's rows by name.</summary>
-    public SearchFieldState Search { get; } = new();
+    /// <summary>The chest side's search field: it filters the chest's rows by name. A chest's query stays for the next
+    /// chest opened, like the [E] list's; a lantern's starts empty every time.</summary>
+    public SearchFieldState Search => LanternInstance == null ? _chestSearch : _fuelSearch;
 
     /// <summary>Canvas pixels the chest's rows are scrolled by; the draw and the hit-test clamp on read.</summary>
     public float ScrollOffset { get; set; }
@@ -72,21 +76,20 @@ public sealed class ChestView
         Target = target;
         Title = title;
         Contents = contents;
-        Search.Clear();
+        _fuelSearch.Clear();
         ScrollOffset = 0f;
     }
 
     /// <summary>Takes the server's newest snapshot of the open chest.</summary>
     public void SetContents(ChestState? contents) => Contents = contents;
 
-    /// <summary>Closes the panel and forgets the contents.</summary>
+    /// <summary>Closes the panel and forgets the contents; the chest search stays.</summary>
     public void Close()
     {
         LanternInstance = null;
         LanternFuel = null;
         IsOpen = false;
         Contents = null;
-        Search.Clear();
         ScrollOffset = 0f;
     }
 
@@ -94,6 +97,7 @@ public sealed class ChestView
     public void ResetForNewWorld()
     {
         Close();
+        _chestSearch.Clear();
         Transition.Reset();
     }
 
