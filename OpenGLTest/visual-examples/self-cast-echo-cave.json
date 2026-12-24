@@ -1,0 +1,23 @@
+{
+  // The echo heart cast on yourself from inside a cave (the fungal spot of cave-mobs.json on the default seed): the
+  // ping outlines the ores and mobs behind the stone around you, drawn through the walls. Creative flight carries the
+  // camera down while the chunks load; survival is back on before the cast, so the effect stays. Run from OpenGLTest/
+  // with VOXEL_SCRIPT=visual-examples/self-cast-echo-cave.json VOXEL_TIME=147. Shots land in visual/self-cast-echo-cave/.
+  "steps": [
+    {"op": "creative", "on": true},
+    {"op": "fly", "on": true},
+    {"op": "wait", "seconds": 12},
+    {"op": "give", "block": "item/crystal_staff", "count": 1},
+    {"op": "teleport", "pos": [3.5, -219.38, 3.5], "yaw": -90, "pitch": -10},
+    {"op": "wait", "seconds": 24},
+    {"op": "spawn", "entity": "sporeling", "pos": [3.5, -221.0, -9.5]},
+    {"op": "look", "yaw": -60, "pitch": -10},
+    {"op": "fly", "on": false},
+    {"op": "creative", "on": false},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "before"},
+    {"op": "channel", "seconds": 1.8, "sneak": true, "circle": "echo:_,_,_,_", "shots": 2, "shotAt": 0.5, "name": "ping"},
+    {"op": "view", "mode": "shoulder"},
+    {"op": "channel", "seconds": 1.6, "sneak": true, "circle": "echo:_,_,_,_", "shots": 1, "shotAt": 0.6, "name": "ping_shoulder"}
+  ]
+}

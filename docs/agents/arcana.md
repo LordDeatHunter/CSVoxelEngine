@@ -569,7 +569,7 @@ charge, graze, ping, draw, cleanse, spirit, pane, zone).
 | fire (`spray`) | `WarmHeart` | ends `frostburn` and `soaked`, warms the cold gauge, at a little heat and `WarmHealthPrice` health |
 | growth (`vines`) | `VerdantHeart` | `verdant`: a point of health per `healStillSeconds` standing still |
 | soul (`spirit`) | `SpiritHeart` | `spirit_bond` and a `WardSpiritBody` beside the head that strikes the nearest hostile mob after a blow lands |
-| mirror (`pane`) | `PaneHeart` | `mirror_ward` and a `WardPaneBody` that stands where the caster looks and returns missiles (`MissileGrip.ReturnWithin`) |
+| mirror (`pane`) | `PaneHeart` | `mirror_ward` and a `WardPaneBody`, a small pane held low at the offhand side that turns with the look (so it never walls off the first-person view) and returns the missiles that come within `SelfCastConfig.PaneCatchRadius` of it (`MissileGrip.ReturnWithin`) |
 | void (`singularity`) | `DrawHeart` | a `DropDrawBody` that draws the drops within `DrawReach` to the feet |
 | time (`bubble`) | `QuickenHeart` | `quickened`: faster steps for a breath |
 | hunger (`maw`) | `GrazeHeart` | heals per wild plant around (`FormWorld.PlantsNear`, never a placed one, nothing removed); with none, it bites |
@@ -597,14 +597,15 @@ No ward is better than armor or food: each is short (2.5 to 20 s), a stone skin 
 a blood trade cost health.
 
 **How it looks.** The gesture (`NetPlayerAction.SelfCast`, `PlayerModel.Cast(onSelf: true)`, `CastMotion` with
-`onSelf`): the staff raised higher, then folded toward the chest with its tip turned back at the body. The wrap
+`onSelf`; the DevStudio's SELF mode): the staff raised higher, then folded toward the chest with its tip turned back at the body. The wrap
 (`SpellFxKind.Wrap`, emitted by `SelfDelivery` on the authoritative side for everyone, the caster's client included):
 `SelfWraps` winds the heart's sprite strip up around the body from the feet over `WrapSeconds`, following it, its
 pieces above the chest left out for the viewer's own body in first person. The ping (`SpellFxKind.Ping`): a spark ring
 for everyone, and for its target alone `EchoPings` marks the ores and mobs within its reach (capped at
 `PingScanCap`) for `PingSeconds`, drawn through stone by the depthless sprite pass (`SpellSpriteRenderer.Render(...,
 throughWalls)`). Lasting effects show as the other effects do: the HUD icon row, the status particles and the body tint
-(the local player's too while the shoulder view shows it, `PlayerPasses.DrawPlayer`, `AmbientEffects`), and a radiant
+(the local player's too while the shoulder view shows it, `PlayerPasses.DrawPlayer`, `AmbientEffects`; a boon's tint
+is faint and a harm's wins, `StatusEffectSet.TintLook`), and a radiant
 body lights the cells around it (`StatusEffectSet.LightLinear`, `AmbientEffects.LightCells`).
 
 **Words.** Each heart has a `self` sentence in its aspect file; `SpellText.SelfDescription` builds the spell's "On
@@ -615,7 +616,8 @@ page of the Arcanum.
 no hit reaches; every heart has a self effect and a wrap), `SelfTraitRulesTests` (the traits with rules of their own,
 and every heart, base and fused, alone, doubled and with each orb lesser and greater, cast on yourself with no crash and
 nothing left behind) and `SelfCastServerTests` (a self cast intent lands on the server, the caster's client mirrors the
-ward, a watcher sees the effect, the pose and the wrap; a charge on yourself timed by the server).
+ward, a watcher sees the effect, the pose and the wrap; a charge on yourself timed by the server); films:
+`visual-examples/self-casts-a.json`, `self-casts-b.json` and `self-cast-echo-cave.json` (see `dev-tools.md`).
 
 **How to add a heart's self effect:** one `Self/Hearts/<Name>Heart.cs` implementing `ISelfHeart` with `Id` equal to the
 form's key, a `self` sentence in the aspect file's heart, and a rule in `SelfHeartRulesTests`. **A trait's:** override

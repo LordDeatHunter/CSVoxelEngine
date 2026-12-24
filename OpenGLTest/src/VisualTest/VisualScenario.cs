@@ -639,6 +639,8 @@ public sealed class VisualScenario
                 Shots = Math.Max(0, ReadInt(element, "shots")),
                 ShotAt = ReadOptionalFloat(element, "shotAt") ?? 0f,
                 Charge = ReadOptionalFloat(element, "charge") ?? 0f,
+                // A sneaking hold casts the circle on yourself, once per step (the press a player makes)
+                On = element.TryGetProperty("sneak", out var channelSneak) && channelSneak.GetBoolean(),
                 ShotName = element.TryGetProperty("name", out var channelName) ? channelName.GetString() ?? "shot" : "shot",
                 HideHud = element.TryGetProperty("hideHud", out var channelHide) && channelHide.GetBoolean(),
             },
