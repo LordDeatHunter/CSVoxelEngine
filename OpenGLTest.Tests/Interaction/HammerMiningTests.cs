@@ -37,16 +37,25 @@ public sealed class HammerMiningTests : IDisposable
     }
 
     [Fact]
-    public void EveryHammerMinesWhatAPickaxeOfItsPowerMines()
+    public void AHammerMinesRockExactlyWhenItIsInThePickaxeTag()
     {
         var stone = ContentRegistry.RequireBlock("stone").Id;
+        var rockHammers = 0;
         foreach (var hammer in Hammers)
         {
-            Assert.True(Mining.CanMine(stone, hammer), hammer.Name);
-            Assert.True(Mining.HitDamage(stone, hammer) > 0f, hammer.Name);
             // Its mining pace is its own, far quicker than the blow it works an anvil with
             Assert.True(Mining.BlockHitGapMs(hammer) < Mining.HitGapMs(hammer), hammer.Name);
+            if (!ContentRegistry.IsInTag("pickaxe", hammer.Id))
+            {
+                // A soft head (the copper hammer) is no pickaxe and breaks no rock
+                Assert.False(Mining.CanMine(stone, hammer), hammer.Name);
+                continue;
+            }
+            rockHammers++;
+            Assert.True(Mining.CanMine(stone, hammer), hammer.Name);
+            Assert.True(Mining.HitDamage(stone, hammer) > 0f, hammer.Name);
         }
+        Assert.True(rockHammers > 0, "no hammer mines rock");
     }
 
     [Fact]
