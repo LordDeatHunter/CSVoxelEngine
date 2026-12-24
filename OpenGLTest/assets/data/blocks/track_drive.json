@@ -1,0 +1,14 @@
+{
+  // Track drive (Railway/RailWorld.DriveAt): set it beside or under track and join it to a power network like a shaft.
+  // While the network turns, carts passing over it are driven along its facing up to RailConfig.DriveSpeed (faster
+  // on a faster network); while it stands still it brakes them to a stop. Tiles from tools/generate-railway-art.py.
+  "name": "Track Drive",
+  "description": "Set it beside or under track and power it like a shaft: it drives carts along its arrow. Unpowered, it brakes them.",
+  "model": "block/track_drive",
+  "occludes": false,
+  "facing": "horizontal",
+  "axisFromFace": true,
+  "power": { "kind": "machine", "machine": "drive", "draw": 4 },
+  "hardness": 6,
+  "sfx": "hit_metal"
+}

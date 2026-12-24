@@ -518,6 +518,9 @@ internal sealed class GameplayInput
                     panelInput.Chest.OpenLantern(w, w.RightClick.Lantern.Instance, w.RightClick.Lantern.Cell);
                 if (outcome == RightClickOutcome.Container)
                     panelInput.Chest.Open(w, w.RightClick.LastContainerCell);
+                // A chest cart opens the same panel on its chest
+                if (outcome == RightClickOutcome.Rail && rightPressed && w.Railway.Clicks.ChestCartClicked is { } chestCart)
+                    panelInput.Chest.OpenCart(w, chestCart);
                 // A waystone is discovered and its screen opened here (the click itself changes nothing)
                 if (outcome == RightClickOutcome.Waystone)
                     waystoneInput.OpenFromStation(w, w.RightClick.LastWaystoneCell);

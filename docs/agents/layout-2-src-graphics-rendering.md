@@ -129,6 +129,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Item.cs, ItemFactory.cs  # the abstract item; the per-use.action factory building the singletons
       ItemRegistry.cs          # every item by shared id: pure items (vine, branch, flint, ...) plus
                                #   one BlockItem per placeable block
+      RailRole.cs              # what an item is to the railway (JSON rail): track, cart or chest cart
       ShrapnelProfile.cs       # GL-free one hit's bone-shrapnel payload and the rule that resolves it from the
                                #   held weapon and the worn bone_shrapnel ability
       RestoreManaItem.cs       # a mana draught (restore_mana): refills a share of the pool, spent once, refused at a full pool
@@ -806,6 +807,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   one mesh per door block and hinge; the entity and near-shadow passes
         PowerPartPasses.cs     # the power blocks' moving parts (Chunk.PartCells): each part posed by PartPose, instanced per
                                #   part mesh; the entity and shadow passes. PowerPartScene.cs: what one frame of it reads
+        RailPasses.cs          # the track (a stretched piece per half block along each span, matrices and light cached per
+                               #   span), the switches' set way, the ghost (green or red) and the carts; their shadow casters
         ChestPasses.cs         # the chest draws: the shared chest model's base and lid for every chest cell
                                #   (Chunk.ChestCells), posed by ChestLids, one texture per chest.skin; the entity and
                                #   near-shadow passes

@@ -1,0 +1,21 @@
+{
+  // Track drive: a wooden casing with its iron roller on top, a hair inside its cell (a facing model may not fill a whole
+  // cell face). Its arrow points along the way it drives carts.
+  "textures": {
+    "side": "track_drive_side",
+    "top": "track_drive_top"
+  },
+  "elements": [
+    {
+      "from": [0.25, 0, 0.25], "to": [15.75, 15.5, 15.75],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#top" },
+        "down": { "texture": "#side" }
+      }
+    }
+  ]
+}

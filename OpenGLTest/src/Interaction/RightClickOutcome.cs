@@ -56,4 +56,9 @@ public enum RightClickOutcome
     /// whose interaction refused the click: the click is spent (nothing happens, no swing) instead of placing the block
     /// against it.</summary>
     Spent,
+
+    /// <summary>The railway took it (track laid or started, a cart set down or got into, a switch turned, a chest cart's
+    /// panel asked for, <see cref="Railway.RailClicks.ChestCartClicked"/>); it happens
+    /// once a press (<see cref="Railway.RailClicks.TryUse"/>).</summary>
+    Rail,
 }

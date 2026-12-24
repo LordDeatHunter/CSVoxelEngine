@@ -46,7 +46,8 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
     /// <summary>
     /// Seats the player of <paramref name="player"/> on <paramref name="animal"/> (singleplayer or a server's replay;
     /// a client only asks), in reach, in the seat <see cref="Taming.SeatFor"/> gives it (its owner the front when free,
-    /// anybody a free saddled seat behind the owner). False when it cannot get on now.
+    /// anybody a free saddled seat behind the owner). False when it cannot get on now
+    /// (flying, dead, already on a mount or in a cart).
     /// </summary>
     public bool TryMount(Animal animal, PlayerContext player)
     {
@@ -57,14 +58,14 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         if (Vector3.Distance(player.Eye, animal.Position) > TamingConfig.MountReachBlocks + animal.BodyHalfExtent) return false;
         if (player.Camera is { } camera)
         {
-            if (camera.Ride != null || camera.IsFlying) return false;
+            if (camera.Ride != null || camera.Seat != null || camera.IsFlying) return false;
             bond.Seat(seat, 0, owner);
             Begin(camera, animal, spec, seat);
         }
         else
         {
             var rider = ServerPlayer(player.PlayerId);
-            if (rider == null || rider.IsDead || _serverRides.ContainsKey(rider.Id)) return false;
+            if (rider == null || rider.IsDead || rider.Riding) return false;
             bond.Seat(seat, rider.Id, owner);
             _serverRides[rider.Id] = new ServerRide(animal, spec, seat);
             rider.Riding = true;

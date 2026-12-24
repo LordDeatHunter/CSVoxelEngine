@@ -1,0 +1,266 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "free",
+  "box_uv": false
+ },
+ "name": "track_piece",
+ "resolution": {
+  "width": 32,
+  "height": 32
+ },
+ "elements": [
+  {
+   "name": "sleeper",
+   "box_uv": false,
+   "from": [
+    -2,
+    0,
+    -7
+   ],
+   "to": [
+    2,
+    1.5,
+    7
+   ],
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      4,
+      1.5
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      14,
+      1.5
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      4,
+      1.5
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      14,
+      1.5
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      4,
+      14
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      4,
+      14
+     ],
+     "texture": 0
+    }
+   },
+   "uuid": "621f46f3-db14-4bca-ad3f-aa3d59a0a253"
+  },
+  {
+   "name": "rail_left",
+   "box_uv": false,
+   "from": [
+    -4,
+    1.5,
+    -5.25
+   ],
+   "to": [
+    4,
+    3.5,
+    -3.75
+   ],
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      16,
+      0,
+      24,
+      2.0
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      16,
+      0,
+      17.5,
+      2.0
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      16,
+      0,
+      24,
+      2.0
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      16,
+      0,
+      17.5,
+      2.0
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      16,
+      0,
+      24,
+      1.5
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      16,
+      0,
+      24,
+      1.5
+     ],
+     "texture": 0
+    }
+   },
+   "uuid": "4f268b80-93d9-4be1-9a25-2af51c606ae3"
+  },
+  {
+   "name": "rail_right",
+   "box_uv": false,
+   "from": [
+    -4,
+    1.5,
+    3.75
+   ],
+   "to": [
+    4,
+    3.5,
+    5.25
+   ],
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      16,
+      0,
+      24,
+      2.0
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      16,
+      0,
+      17.5,
+      2.0
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      16,
+      0,
+      24,
+      2.0
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      16,
+      0,
+      17.5,
+      2.0
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      16,
+      0,
+      24,
+      1.5
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      16,
+      0,
+      24,
+      1.5
+     ],
+     "texture": 0
+    }
+   },
+   "uuid": "d887000f-b5bb-45af-bd60-828b8ff05d07"
+  }
+ ],
+ "outliner": [
+  {
+   "name": "Piece",
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "27ab7f26-5ea7-494b-a952-74ddec84a57e",
+   "children": [
+    "621f46f3-db14-4bca-ad3f-aa3d59a0a253",
+    "4f268b80-93d9-4be1-9a25-2af51c606ae3",
+    "d887000f-b5bb-45af-bd60-828b8ff05d07"
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "name": "track_piece.png",
+   "id": "0",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAChElEQVR4nO2YPWsbQRCG14sgTQyJhYoUcSPcpBMp3ecfyD8p/0NdQClVpQykNNcFQiQCRmCwMAk4jSubER4znuzsh+5OWcP7FLrVfoz2nd3ZHd3B549nd78urtzw9Ut3/fvv9klwWdf9ubl1rw5fBPtR2/h4aI49/37pPn39ceAEs9nsjp7z+dxNp1PXFrJDxGzJ3xqU/gALtNoIcgQLT7FcLrfPyWTyWG4D2ZF2rT7c7nXj6uI6OMiqD0E7pKR/XzRNk+zjrVVsC9spdYQ1aa6PiZJtVObdELPvcyeW6xgSTCFA8JlQQmjSst5q5zYWyGUtWI8faCNfvv1047dH2zLFcUk86zOCQqErpLAYsj3Vt2mafx3w4fRk+wyJ0M6g1W4rcr1eZ/UbjUaPk+ayZLPZBOtTNr2s4K1rocV2dV7kEhNZKp7x8ou1mqmDLNbe5W2wq8ikA4YiaeGtL+vYMVY/ToxSY0tWui+0be8qQU6s65WO2fa7Gk2dF6XQxNqsfGxszKEDLpRed/q84FgvsRGaeF9OsPBciF1nqdWmPznSRg1pcC4+p1Pqdnj/7s2TK1GnwTU7xPdhlLJJmQbvO18oYdBmsBZGoUBpNGWTfCWSI2L/CRaLxZP3A//VAauWqS2Fgj4EOUeoNQw8F1IJjVVHwnL61RoG3mrIXbFahRU5YPUgVl53ljDLMV0nRnt1wPhBrHyVpYWyQOkYKTp0dlB77Veh1xWhq8s6HC3Rzwmf0ykUDtYOkU6hcu25gN91YK2CenfAyohlufK1xnsnDhirlQ+JfU67w9OHTl4onkMJDYnViU/qbZGuAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAC3R+4Bh52L4mASsrcAAAAASUVORK5CYII="
+  }
+ ],
+ "animations": []
+}

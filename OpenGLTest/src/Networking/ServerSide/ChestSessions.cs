@@ -8,23 +8,26 @@ namespace VoxelEngine.Networking.ServerSide;
 /// shared and the server's alone: any number of players may have the same one open, every move is judged here
 /// (<see cref="ChestAccess"/>) against the mover's own inventory, and the new contents go to everyone who has that chest
 /// open (<see cref="NetMessage.ChestContents"/>), the mover's inventory following through the usual changed-inventory
-/// snapshot. A chest that is out of reach, broken or blasted away closes for its viewers. Main thread only.
+/// snapshot. A chest that is out of reach, broken or blasted away closes for its viewers. A chest cart's chest is worked the
+/// same way (<see cref="ChestTarget"/>, <see cref="ChestTargets"/>) and closes when its cart leaves reach, breaks or its
+/// chunk unloads. Main thread only.
 /// </summary>
 internal sealed class ChestSessions(ServerState state)
 {
     // Scratch for the per-pump sweep, so a quiet frame allocates nothing
     private readonly List<ServerPlayer> _closing = [];
-    // The cells at least one player has open, rebuilt each pump for the world's lids
-    private readonly HashSet<(int X, int Y, int Z)> _viewed = [];
+    // The chests at least one player has open, rebuilt each pump (the cells among them for the world's lids)
+    private readonly HashSet<ChestTarget> _viewed = [];
+    private readonly HashSet<(int X, int Y, int Z)> _viewedCells = [];
     // The contents version each viewed chest was last sent at, so a change nobody's move made still reaches its viewers
-    private readonly Dictionary<(int X, int Y, int Z), int> _sentVersions = [];
-    private readonly List<(int X, int Y, int Z)> _unviewed = [];
+    private readonly Dictionary<ChestTarget, int> _sentVersions = [];
+    private readonly List<ChestTarget> _unviewed = [];
 
-    /// <summary>A player asks to open the chest at a cell: its contents come back, or the closed answer when it
-    /// cannot be opened (not a chest, unloaded, out of reach, dead player).</summary>
+    /// <summary>A player asks to open a chest (a block or a cart's): its contents come back, or the closed answer when
+    /// it cannot be opened (not a chest, unloaded, out of reach, a cart rolling too fast, dead player).</summary>
     internal void OnOpen(ClientConnection client, PacketReader reader)
     {
-        var (x, y, z) = ChestNetCodec.ReadOpen(reader);
+        var target = ChestNetCodec.ReadOpen(reader);
         if (!state.Players.TryGetValue(client.Id, out var player)) return;
         player.OpenChest = null;
         if (player.IsDead)
@@ -33,11 +36,9 @@ internal sealed class ChestSessions(ServerState state)
             return;
         }
 
-        var locked = ChestAccess.IsLocked(state.World.Chests, state.World.GetChunkManager(), x, y, z, out _);
-        var chest = state.World.Towers.IsChestSealed((x, y, z))
-            ? null
-            : ChestAccess.TryOpen(state.World.Chests, state.World.GetChunkManager(), player.Position, x, y, z,
-                World.InteractionReach, player.Inventory);
+        var locked = !target.IsCart
+            && ChestAccess.IsLocked(state.World.Chests, state.World.GetChunkManager(), target.X, target.Y, target.Z, out _);
+        var chest = ChestTargets.TryOpen(state.World, target, player.Position, player.Inventory);
         if (chest == null)
         {
             SendClosed(client);
@@ -45,19 +46,18 @@ internal sealed class ChestSessions(ServerState state)
         }
         // A locked chest's first opening took a key
         if (locked) player.InventoryChanged = true;
-        player.OpenChest = (x, y, z);
-        state.World.OnChestOpened((x, y, z));
-        SendContents(client, x, y, z, chest);
-        _sentVersions[(x, y, z)] = chest.Version;
+        player.OpenChest = target;
+        if (!target.IsCart) state.World.OnChestOpened(target.Cell);
+        SendContents(client, target, chest);
+        _sentVersions[target] = chest.Version;
     }
 
     /// <summary>A player moves things between its inventory and the chest it has open.</summary>
     internal void OnMove(ClientConnection client, PacketReader reader)
     {
         var move = ChestNetCodec.ReadMove(reader);
-        if (!state.Players.TryGetValue(client.Id, out var player) || player.OpenChest is not { } cell) return;
-        var chest = ChestAccess.TryOpen(state.World.Chests, state.World.GetChunkManager(), player.Position, cell.X, cell.Y,
-            cell.Z, World.InteractionReach);
+        if (!state.Players.TryGetValue(client.Id, out var player) || player.OpenChest is not { } target) return;
+        var chest = ChestTargets.StillOpen(state.World, target, player.Position);
         if (chest == null)
         {
             Close(player);
@@ -67,7 +67,7 @@ internal sealed class ChestSessions(ServerState state)
         var moved = ChestAccess.Apply(player.Inventory, chest, move);
         if (moved > 0) player.InventoryChanged = true;
         // Everyone looking at this chest sees the change, the mover included (a refused move re-sends the truth)
-        BroadcastContents(cell, chest);
+        BroadcastContents(target, chest);
     }
 
     /// <summary>A player closed its chest panel.</summary>
@@ -89,35 +89,38 @@ internal sealed class ChestSessions(ServerState state)
     {
         _closing.Clear();
         foreach (var player in state.PlayerList)
-        {
-            if (player.OpenChest is not { } cell) continue;
-            var chests = state.World.Chests;
-            var gone = chests.Peek(cell.X, cell.Y, cell.Z) == null
-                || !ChestManager.TryProfileAt(state.World.GetChunkManager(), cell.X, cell.Y, cell.Z, out _);
-            if (gone || player.IsDead || !ChestAccess.InReach(player.Position, cell.X, cell.Y, cell.Z, World.InteractionReach))
+            if (player.OpenChest is { } target && (player.IsDead || ChestTargets.StillOpen(state.World, target, player.Position) == null))
                 _closing.Add(player);
-        }
         foreach (var player in _closing)
             Close(player);
 
         _viewed.Clear();
+        _viewedCells.Clear();
         foreach (var player in state.PlayerList)
-            if (player.OpenChest is { } cell)
-                _viewed.Add(cell);
-        state.World.ChestLids.SetViewed(_viewed);
+            if (player.OpenChest is { } target)
+            {
+                _viewed.Add(target);
+                if (!target.IsCart) _viewedCells.Add(target.Cell);
+            }
+        state.World.ChestLids.SetViewed(_viewedCells);
 
-        foreach (var cell in _viewed)
+        foreach (var target in _viewed)
         {
-            if (state.World.Chests.Peek(cell.X, cell.Y, cell.Z) is not { } chest) continue;
-            if (_sentVersions.TryGetValue(cell, out var sent) && sent == chest.Version) continue;
-            BroadcastContents(cell, chest);
+            if (Peek(target) is not { } chest) continue;
+            if (_sentVersions.TryGetValue(target, out var sent) && sent == chest.Version) continue;
+            BroadcastContents(target, chest);
         }
         _unviewed.Clear();
-        foreach (var cell in _sentVersions.Keys)
-            if (!_viewed.Contains(cell)) _unviewed.Add(cell);
-        foreach (var cell in _unviewed)
-            _sentVersions.Remove(cell);
+        foreach (var target in _sentVersions.Keys)
+            if (!_viewed.Contains(target)) _unviewed.Add(target);
+        foreach (var target in _unviewed)
+            _sentVersions.Remove(target);
     }
+
+    // A viewed chest's contents as they stand, wherever its viewer is
+    private ChestState? Peek(ChestTarget target) => target.IsCart
+        ? state.World.Railway.Carts.Find(target.CartId)?.Chest
+        : state.World.Chests.Peek(target.X, target.Y, target.Z);
 
     private void Close(ServerPlayer player)
     {
@@ -126,18 +129,18 @@ internal sealed class ChestSessions(ServerState state)
             SendClosed(client);
     }
 
-    private void BroadcastContents((int X, int Y, int Z) cell, ChestState chest)
+    private void BroadcastContents(ChestTarget target, ChestState chest)
     {
-        _sentVersions[cell] = chest.Version;
+        _sentVersions[target] = chest.Version;
         foreach (var player in state.PlayerList)
-            if (player.OpenChest == cell && state.Clients.TryGetValue(player.Id, out var client))
-                SendContents(client, cell.X, cell.Y, cell.Z, chest);
+            if (player.OpenChest == target && state.Clients.TryGetValue(player.Id, out var client))
+                SendContents(client, target, chest);
     }
 
-    private static void SendContents(ClientConnection client, int x, int y, int z, ChestState chest)
+    private static void SendContents(ClientConnection client, ChestTarget target, ChestState chest)
     {
         using var writer = new PacketWriter(NetMessage.ChestContents);
-        ChestNetCodec.WriteOpenContents(writer, x, y, z, chest);
+        ChestNetCodec.WriteOpenContents(writer, target, chest);
         client.Send(writer.ToArray());
     }
 

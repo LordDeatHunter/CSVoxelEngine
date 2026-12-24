@@ -158,6 +158,12 @@ public enum NetMessage : byte
     /// <see cref="PlayerState"/> reported (no hook worn, a throw inside the cooldown, an anchor out of reach or in no
     /// solid block, <c>GrappleRules.HoldAllowed</c>): the client puts its hook away.</summary>
     GrappleRefused = 103,
+    /// <summary>Server to client: track changes (<c>Railway.Net.RailNetCodec</c>): the spans of a column the client
+    /// asked for, and every span laid or broken and every switch turned since the last pump.</summary>
+    RailTrack = 104,
+    /// <summary>Server to client: the carts near the player (<c>Railway.Net.RailNetCodec.WriteCarts</c>), at the entity
+    /// pace.</summary>
+    RailCarts = 105,
 }
 
 /// <summary>
@@ -610,8 +616,14 @@ public static class NetFraming
     /// (<c>SpellBodyShape</c>), each player-list entry's staff look ends with the charge it holds (<c>StaffLookCodec</c>:
     /// an orb count, then two colors and the level while one is held) and knows the <c>Jet</c> channel form, and the
     /// <see cref="NetIntentKind.ChargeStart"/> and <see cref="NetIntentKind.ChargeRelease"/> intents time a charge on
-    /// the server; an older peer would misread both frames and refuse the intents.</summary>
-    public const int ProtocolVersion = 164;
+    /// the server; an older peer would misread both frames and refuse the intents.
+    /// 165: the railway. The <see cref="NetMessage.RailTrack"/> and <see cref="NetMessage.RailCarts"/> messages and the
+    /// <see cref="NetIntentKind.RailStrike"/> and <see cref="NetIntentKind.RailSteer"/> intents; an older peer would drop
+    /// the connection on either message or intent.
+    /// 166: a chest message names a <see cref="Simulation.Chests.ChestTarget"/> (a cart id, 0 for a chest block, then the
+    /// cell): <see cref="NetMessage.ChestOpen"/> and an open <see cref="NetMessage.ChestContents"/> answer carry it, so a
+    /// chest cart opens in the chest screen; an older peer would misread both.</summary>
+    public const int ProtocolVersion = 166;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

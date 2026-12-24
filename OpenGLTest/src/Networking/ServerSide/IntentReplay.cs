@@ -9,6 +9,7 @@ using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Magic.Arcana.Casting.Charging;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Railway.Carts;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.WorkStations;
@@ -258,7 +259,15 @@ internal sealed class IntentReplay
                 return true;
             // Off the mount, stood beside it; the client stands itself on the same spot
             case NetIntentKind.Dismount:
-                return _state.World.Rides.Dismount(player.Id);
+                return _state.World.Railway.Riding.Leave(player.Id) || _state.World.Rides.Dismount(player.Id);
+            case NetIntentKind.RailStrike:
+                player.NoteAction(NetPlayerAction.Punch);
+                return intent.Material != 0
+                    ? _state.World.Railway.Break(context, intent.Slot)
+                    : _state.World.Railway.Hit(context, intent.Slot, intent.Direction);
+            case NetIntentKind.RailSteer:
+                _state.World.Railway.Steer(player.Id, CartInput.Unpack(intent.Material), intent.Direction);
+                return true;
             case NetIntentKind.ScanStart:
                 return BookScanReplay.Start(_state.World, player, intent, _state.Elapsed);
             case NetIntentKind.ScanComplete:

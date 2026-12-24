@@ -2,6 +2,7 @@ using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
+using VoxelEngine.Railway;
 using VoxelEngine.Rendering;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.UI.Chest;
@@ -69,10 +70,28 @@ internal sealed class ChestInput
             }
             world.OnChestOpened((x, y, z));
         }
+        Show(world, ChestTarget.AtCell(x, y, z), type.DisplayName, contents);
+    }
+
+    /// <summary>Opens the chest cart <paramref name="cartId"/> for the local player in the same panel: in singleplayer
+    /// when the railway lets this player reach it, connected once the server answers.</summary>
+    internal void OpenCart(World world, int cartId)
+    {
+        var target = ChestTarget.OfCart(cartId);
+        ChestState? contents = null;
+        if (!Connected && (contents = ChestTargets.TryOpen(world, target, world.Camera.Position, world.Inventory)) == null)
+            return;
+        Show(world, target, ChestCartTitle, contents);
+    }
+
+    private const string ChestCartTitle = "Chest Minecart";
+
+    private void Show(World world, ChestTarget target, string title, ChestState? contents)
+    {
         panel.SetInventoryOpen(true);
-        world.ChestPanel.Show((x, y, z), type.DisplayName, contents);
+        world.ChestPanel.Show(target, title, contents);
         if (Connected)
-            session.SendChestOpen(x, y, z);
+            session.SendChestOpen(target);
     }
 
     internal void OpenLantern(World world, int instance, Vector3 cell)
@@ -109,16 +128,19 @@ internal sealed class ChestInput
             else if (!Connected) view.SetLantern(fuel);
             return;
         }
-        var (x, y, z) = view.Cell;
-        var outOfReach = !ChestAccess.InReach(world.Camera.Position, x, y, z, World.InteractionReach);
         if (Connected)
         {
+            // A client holds no chest state: it closes on its own only what it sees leave reach (a chest block, or the
+            // cart its mirror draws) and the server's closed answer covers the rest
+            var target = view.Target;
+            var outOfReach = target.IsCart
+                ? world.Railway.Carts.Find(target.CartId) is not { } cart
+                    || !RailwaySystem.CartChestInReach(world.Camera.Position, cart.Position, World.InteractionReach)
+                : !ChestAccess.InReach(world.Camera.Position, target.X, target.Y, target.Z, World.InteractionReach);
             if (outOfReach) Close();
             return;
         }
-        var gone = world.Chests.Peek(x, y, z) == null
-            || !ChestManager.TryProfileAt(world.GetChunkManager(), x, y, z, out _);
-        if (gone || outOfReach)
+        if (ChestTargets.StillOpen(world, view.Target, world.Camera.Position) == null)
             Close();
     }
 

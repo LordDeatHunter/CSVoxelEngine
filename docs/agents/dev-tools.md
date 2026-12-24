@@ -41,7 +41,7 @@ or `spells`; `close` shuts it; `aspect` chooses the aspect `"item"` names; `stud
 spell in `"row"` with `"text"`. `visual-examples/arcana-book.json` (`VOXEL_TIME=147`) films the book in the hand, a
 block scan frame by frame, a learned aspect, a mob scan, every menu page and the Deep Cave moment.
 
-`passenger` (`{ "op": "passenger", "entity": "camel" }`) seats a stand-in rider, drawn as a remote player, in the first
+The railway's ops (`track`, `cart`, `ride`, `cartspeed`; `visual-examples/railway.json`, `railway-night.json` and `railway-chest-cart.json`) are listed in railway.md. `passenger` (`{ "op": "passenger", "entity": "camel" }`) seats a stand-in rider, drawn as a remote player, in the first
 free saddled seat behind the front of the nearest ridden mount of that kind (`World.AddStandIn`), for a two-rider shot in
 singleplayer. `tickspeed` (`{ "op": "tickspeed", "scale": 30 }`) runs the random tick and the weather draw that many times
 faster (`RandomTickManager.Speed`; 0 holds them still, 1 is play), so a snowfall or a melt can be filmed in seconds;

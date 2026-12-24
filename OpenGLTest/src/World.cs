@@ -268,6 +268,9 @@ public class World
     /// <summary>Who rides what (<see cref="Player.Riding.Rides"/>).</summary>
     internal Player.Riding.Rides Rides { get; }
 
+    /// <summary>The track and its carts (<see cref="Railway.RailwaySystem"/>).</summary>
+    internal Railway.RailwaySystem Railway { get; }
+
     /// <summary>The cast seam: every staff cast, local or replayed for a server's player, passes it.</summary>
     internal SpellCaster Caster { get; }
 
@@ -735,6 +738,7 @@ public class World
             Scans = new Magic.Book.BookScans(this);
             RightClick = new RightClickAction(this, clientMode);
             Rides = new Player.Riding.Rides(this, clientMode, serverMode);
+            Railway = new Railway.RailwaySystem(this, _chunkManager, Power, clientMode, serverMode);
             RightClick.Taming.Mount = Rides.TryMount;
             Caster = new SpellCaster(this, clientMode);
             StaffTips = new Magic.Tip.StaffTips(this);
@@ -1403,6 +1407,9 @@ public class World
         TempWebs.Update((float)deltaTime, null);
 
         Rides.UpdateLocal((float)deltaTime, _health.IsDead);
+        // The carts step before the camera, so a rider's eye sits on its cart as this frame draws it
+        Railway.Update((float)deltaTime);
+        Railway.Riding.UpdateLocal(_health.IsDead);
         var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
         if (_chunkManager.ChunkAt(MathUtils.FloorToInt(feet.X), MathUtils.FloorToInt(feet.Y),
                 MathUtils.FloorToInt(feet.Z)) != null)
@@ -1416,6 +1423,7 @@ public class World
 
         // Each other rider sits on its mount as this client shows it
         Rides.PinRemoteRiders(_remotePlayers);
+        Railway.Riding.PinRemoteRiders(_remotePlayers);
         foreach (var remotePlayer in _remotePlayers)
             remotePlayer.Update(deltaTime, _chunkManager);
         UpdateSliceTrails();
@@ -1555,6 +1563,9 @@ public class World
         FrameProfiler.Begin(ProfileSection.Camera);
         if (_serverMode) Rides.UpdateServer();
         else Rides.UpdateLocal((float)deltaTime, _health.IsDead);
+        // The carts step before the camera, so a rider's eye sits on its cart as this frame draws it
+        Railway.Update((float)deltaTime);
+        if (!_serverMode) Railway.Riding.UpdateLocal(_health.IsDead);
         Camera.Update((float)deltaTime, keyboard, _chunkManager, _mobs);
         FrameProfiler.End(ProfileSection.Camera);
 
@@ -1714,6 +1725,7 @@ public class World
         Feedback?.Update((float)deltaTime);
         // Remote player poses ease toward the last broadcast and drive their own walk cycles; a rider sits on its seat
         Rides.PinRemoteRiders(_remotePlayers);
+        Railway.Riding.PinRemoteRiders(_remotePlayers);
         for (var i = 0; i < _remotePlayers.Count; i++)
             _remotePlayers[i].Update(deltaTime, _chunkManager);
         UpdateSliceTrails();

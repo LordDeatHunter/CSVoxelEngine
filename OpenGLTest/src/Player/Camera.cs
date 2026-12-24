@@ -551,8 +551,13 @@ public class Camera : IMobTarget
     public void Update(float deltaTime, IKeyboard? keyboard, ChunkManager chunkManager,
         IReadOnlyList<Mob>? platforms = null)
     {
-        // A seated rider's mount moves it instead (Riding.Rides starts and ends the ride), and lets go of the hook
-        if (Ride is { } ride)
+        // A seated rider's cart or mount moves it instead (Riding.Rides starts and ends the ride), and lets go of the hook
+        if (Seat is { } seat)
+        {
+            Grapple.Drop();
+            seat.Update(this, deltaTime, keyboard, chunkManager);
+        }
+        else if (Ride is { } ride)
         {
             Grapple.Drop();
             ride.Update(this, deltaTime, keyboard, chunkManager);
@@ -562,6 +567,9 @@ public class Camera : IMobTarget
 
     /// <summary>The mount the player rides, or null on foot (<see cref="Riding.Rides"/>).</summary>
     internal Riding.RideSession? Ride { get; set; }
+
+    /// <summary>The cart the player sits in, or null (<see cref="Railway.CartRiding"/>).</summary>
+    internal Railway.CartSeat? Seat { get; set; }
 
     /// <summary>Drops the physics' built-up motion (a ride starting or ending).</summary>
     internal void ResetMotion() => _physics.ResetMotion();

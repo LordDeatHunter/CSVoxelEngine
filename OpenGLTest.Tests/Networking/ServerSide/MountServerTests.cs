@@ -181,6 +181,13 @@ public sealed class MountServerTests : IDisposable
         for (var i = 0; i < 20; i++) Tick(0.02);
         Assert.False(camel.IsRidden);
 
+        // Nor does the owner's in reach while it already sits somewhere else (a minecart)
+        anaPlayer.Riding = true;
+        ClickAt(ana, anaPlayer, camel, camel.Position + new Vector3(-3f, 0.6f, 0f));
+        for (var i = 0; i < 20; i++) Tick(0.02);
+        Assert.False(camel.IsRidden);
+        anaPlayer.Riding = false;
+
         // The owner in reach sits down
         ClickAt(ana, anaPlayer, camel, camel.Position + new Vector3(-3f, 0.6f, 0f));
         TickUntil(() => camel.IsRidden, "the owner's click never seated it");

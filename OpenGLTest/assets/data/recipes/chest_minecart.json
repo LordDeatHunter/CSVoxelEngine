@@ -1,0 +1,9 @@
+{
+  "result": "item/chest_minecart",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/minecart", "count": 1 },
+    { "item": "block/wooden_chest", "count": 1 }
+  ]
+}

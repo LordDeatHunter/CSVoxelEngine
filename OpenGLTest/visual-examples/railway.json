@@ -1,0 +1,60 @@
+{
+  // Railway: a straight run, a switch, a climbing curve up an embankment and a branch, a cart and a chest cart; the
+  // ghost of a span being laid, the switch's way, and a ride from first and third person (Railway/, RailPasses).
+  "testWorld": {
+    "floor": { },
+    "shapes": [
+      { "shape": "box", "block": "stone", "min": [40, 1, 10], "max": [52, 4, 24] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "track", "pos": [4, 1, -6], "yaw": 0, "to": [20, 1, -6] },
+    { "op": "track", "pos": [20, 1, -6], "yaw": 0, "to": [36, 1, -6] },
+    { "op": "track", "pos": [20, 1, -6], "yaw": 0, "to": [34, 4, 4], "embank": "dirt" },
+    { "op": "track", "pos": [34, 4, 4], "yaw": 67.5, "to": [44, 5, 16], "embank": "dirt" },
+    { "op": "track", "pos": [36, 1, -6], "yaw": 0, "to": [50, 1, -6] },
+    { "op": "cart", "pos": [10, 1, -6] },
+    { "op": "cart", "pos": [44, 1, -6], "mode": "chest" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [6, 12, 14], "yaw": -20, "pitch": -28 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "overview", "hideHud": true },
+    { "op": "teleport", "pos": [34, 9, -1], "yaw": 70, "pitch": -25 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "curve-climb", "hideHud": true },
+    { "op": "teleport", "pos": [16, 4, -1], "yaw": -20, "pitch": -35 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "switch", "hideHud": true },
+    { "op": "fly", "on": false },
+    { "op": "teleport", "pos": [8.3, 2.7, 4.4], "yaw": 0, "pitch": -35 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "give", "block": "rail", "count": 64 },
+    { "op": "look", "yaw": 0, "pitch": -36 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "place" },
+    { "op": "look", "yaw": 20, "pitch": -10 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "ghost-green" },
+    { "op": "look", "yaw": 150, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "ghost-red" },
+    { "op": "place", "sneak": true },
+    { "op": "teleport", "pos": [10.3, 2.7, -4.4], "yaw": 0, "pitch": -10 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "ride" },
+    { "op": "cartspeed", "speed": 6 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "ride-first-1", "hideHud": true },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "ride-first-2", "hideHud": true },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "ride-third-1", "hideHud": true },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "ride-third-2", "hideHud": true },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "ride-third-3", "hideHud": true }
+  ]
+}

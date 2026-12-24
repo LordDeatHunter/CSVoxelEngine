@@ -1,0 +1,10 @@
+{
+  "title": "Laying Track",
+  "description": "Iron plates and planks make rails at the workbench. Right-click the ground to start a track, right-click again where it ends: it curves and climbs as you aim. Then set a minecart on it and ride.",
+  "icon": "item/rail",
+  "pos": [0.5, 10.25],
+  "parents": ["forged"],
+  "requirements": [
+    { "type": "craft", "item": "item/rail" }
+  ]
+}

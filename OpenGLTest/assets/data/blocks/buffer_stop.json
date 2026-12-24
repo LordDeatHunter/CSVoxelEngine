@@ -1,0 +1,13 @@
+{
+  // Buffer stop (railBuffer): set at the end of a track, it bounces a cart back gently instead of letting it stop dead
+  // or tip its rider off (Railway/Carts/CartMotion). Tiles from tools/generate-railway-art.py.
+  "name": "Buffer Stop",
+  "description": "Set it at the end of a track: a cart that runs into it bounces back gently instead of tipping its rider off.",
+  "model": {
+    "parent": "block/cube_bottom_top",
+    "textures": { "top": "buffer_stop_top", "bottom": "buffer_stop_top", "side": "buffer_stop_side" }
+  },
+  "railBuffer": true,
+  "hardness": 4,
+  "sfx": "hit_wood"
+}

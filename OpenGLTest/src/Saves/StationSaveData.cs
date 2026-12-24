@@ -124,6 +124,9 @@ public sealed class StationSaveData
         public float BurnLeft { get; set; }
     }
 
+    /// <summary>The track, its switches and its carts (<see cref="Railway.Saves.RailSaves"/>).</summary>
+    public Railway.Saves.RailSaveData? Railway { get; set; }
+
     /// <summary>One desert pyramid's memory, keyed by its placement cell (see
     /// <see cref="Simulation.Pyramids.PyramidManager"/>).</summary>
     public sealed class PyramidData

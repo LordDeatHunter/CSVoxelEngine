@@ -176,7 +176,7 @@ public sealed class ChestServerTests : IDisposable
     {
         var inbox = _inboxes[client];
         inbox.Answered = false;
-        Send(client, NetMessage.ChestOpen, w => ChestNetCodec.WriteOpen(w, cell.X, cell.Y, cell.Z));
+        Send(client, NetMessage.ChestOpen, w => ChestNetCodec.WriteOpen(w, ChestTarget.AtCell(cell.X, cell.Y, cell.Z)));
         TickUntil(() => inbox.Answered, "the open was never answered");
     }
 

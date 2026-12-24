@@ -376,8 +376,9 @@ internal static class BlockSchemaParser
             "wash" => MachineKind.Wash,
             "hammer" => MachineKind.Hammer,
             "assemble" => MachineKind.Assemble,
+            "drive" => MachineKind.Drive,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has power.machine '{definition.Machine}'; expected crush, saw, bellows, wash, hammer or assemble."),
+                $"Block '{path}' has power.machine '{definition.Machine}'; expected crush, saw, bellows, wash, hammer, assemble or drive."),
         };
     }
 

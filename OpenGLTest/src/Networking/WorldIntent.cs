@@ -159,6 +159,15 @@ public enum NetIntentKind : byte
     /// of the hold (a tap is the plain cast), by the rules of a <see cref="Cast"/>. A release with no charge held
     /// (it was broken by a blow, a slot change or a death) casts nothing.</summary>
     ChargeRelease = 33,
+
+    /// <summary>A left-click on the railway: a blow on a cart or the break of a span (Railway.RailClicks.TryStrike).
+    /// Carries the cart's or the span's id (<see cref="Slot"/>) and which it is (<see cref="Material"/>: 0 a cart, 1 a
+    /// span).</summary>
+    RailStrike = 34,
+
+    /// <summary>A cart rider's keys changed: its push and its pick at the next switch (<see cref="Material"/>, packed
+    /// Railway.Carts.CartInput) and the way it looks (the aim).</summary>
+    RailSteer = 35,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -218,6 +227,8 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.ScanCancel"/>: nothing beyond the eye and aim.</item>
 /// <item><see cref="NetIntentKind.ChargeStart"/> / <see cref="NetIntentKind.ChargeRelease"/>: the staff's spell slot
 /// (<see cref="Slot"/>).</item>
+/// <item><see cref="NetIntentKind.RailStrike"/>: the cart's or span's id (<see cref="Slot"/>) and which (<see cref="Material"/>).</item>
+/// <item><see cref="NetIntentKind.RailSteer"/>: the packed cart input (<see cref="Material"/>).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -265,7 +276,8 @@ public readonly record struct WorldIntent(
             or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge or NetIntentKind.HeavyCharge
             or NetIntentKind.Shoot or NetIntentKind.SideConfig or NetIntentKind.AirJump or NetIntentKind.PickRecipe
             or NetIntentKind.FishCast or NetIntentKind.FishReel or NetIntentKind.FishBait
-            or NetIntentKind.ScanComplete or NetIntentKind.ChargeRelease;
+            or NetIntentKind.ScanComplete or NetIntentKind.ChargeRelease
+            or NetIntentKind.RailStrike;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -312,6 +324,12 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent ChargeRelease(Vector3 eye, Vector3 direction, int slot) =>
         new(NetIntentKind.ChargeRelease, eye, direction, Slot: slot);
+
+    public static WorldIntent RailStrike(Vector3 eye, Vector3 direction, int id, bool span) =>
+        new(NetIntentKind.RailStrike, eye, direction, Slot: id, Material: span ? (byte)1 : (byte)0);
+
+    public static WorldIntent RailSteer(Vector3 eye, Vector3 direction, byte input) =>
+        new(NetIntentKind.RailSteer, eye, direction, Material: input);
 
     public static WorldIntent Throw(Vector3 eye, Vector3 direction, float charge01) =>
         new(NetIntentKind.Throw, eye, direction, Charge: charge01);

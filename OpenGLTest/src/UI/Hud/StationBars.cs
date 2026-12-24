@@ -204,7 +204,7 @@ public static class StationBars
         PowerNetwork? network = null, string? makes = null, IReadOnlyList<(ushort Id, int Count)>? missing = null,
         bool unworkable = false)
     {
-        if (kind == MachineKind.Bellows) return Turning(speed, network);
+        if (kind is MachineKind.Bellows or MachineKind.Drive) return Turning(speed, network);
         if (kind == MachineKind.Assemble)
             return $"{(makes == null ? "No recipe picked" : $"Makes {makes}")}, {Turning(speed, network).ToLowerInvariant()}";
         if (state is not { Held.Count: > 0 })

@@ -78,23 +78,26 @@ internal sealed class StreamRequests
                 SendChunk(client, cx, cy, cz, snapshot);
     }
 
-    internal void OnColumnRequest(ClientConnection client, PacketReader reader)
+    /// <summary>Serves column (cx, cz)'s terrain to a client; false when the client is too far behind to be sent it.</summary>
+    internal bool OnColumnRequest(ClientConnection client, PacketReader reader, out int cx, out int cz)
     {
-            var cx = reader.ReadInt();
-            var cz = reader.ReadInt();
-            if (client.IsBehind) return;
+            cx = reader.ReadInt();
+            cz = reader.ReadInt();
+            if (client.IsBehind) return false;
+            var (x, z) = (cx, cz);
             // Exactly what this server's own mesher reads for the column (heights, water
             // levels, corner climate) from the world's source - worldgen, or an imported map
             // where it supplies the column - so a client derives nothing from worldgen.
-            _state.World.GetChunkManager().ColumnSource.TryGet(cx, cz, out var terrain);
+            _state.World.GetChunkManager().ColumnSource.TryGet(x, z, out var terrain);
             client.Send(() =>
             {
                 using var writer = new PacketWriter(NetMessage.ColumnTerrain);
-                writer.Write(cx);
-                writer.Write(cz);
+                writer.Write(x);
+                writer.Write(z);
                 writer.WriteBytes(ChunkNetCodec.EncodeColumn(terrain));
                 return writer.ToArray();
             });
+            return true;
     }
 
     internal void OnLodRegionRequest(ClientConnection client, PacketReader reader)

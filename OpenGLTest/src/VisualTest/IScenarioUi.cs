@@ -49,6 +49,9 @@ public interface IScenarioUi
     /// <summary>Opens the chest at a cell (the [E] list opens beside it); throws when the cell is not a chest in reach.</summary>
     void OpenChest(int x, int y, int z);
 
+    /// <summary>Opens the nearest chest cart's chest, as a right-click on it does; throws when none is in reach.</summary>
+    void OpenCartChest();
+
     /// <summary>Closes the chest panel.</summary>
     void CloseChest();
 

@@ -3377,7 +3377,7 @@ public sealed class GameServerTests : IDisposable
             _server.Pump(0.05);
             DrainAll();
         }
-        Assert.True(Marked(), "the client never heard of a mark");
+        Assert.True(Marked(), $"the client never heard of a mark: boss dormant {boss.Dormant}, dying {boss.IsDying}, listed {_world.CaveMobs.Contains(boss)}, attacks {boss.AttackCount}, at {boss.Position}, player dead {PlayerOf(client).IsDead} at {PlayerOf(client).Position}");
 
         var carried = Assert.Single(inbox.Entities!, e => e.Kind == NetEntityKind.MagmaElemental);
         var marks = inbox.Entities!.FindAll(e => e.Kind == NetEntityKind.MagmaMark);

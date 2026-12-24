@@ -221,6 +221,12 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   eating reach and once-per-bite crumbs (EatingPoseTests)
     Climate/                   # the climate: gauges, threshold, hits, slowdown, zones, the probe (hot water's warmth and its
                                #   afterglow), protection, the frost crystals' easing, melt and flash (FrostVignetteTests)
+  Railway/                     # the track rules (TrackPlannerTests: straight and arc spans, arc length, every limit, bridged
+                               #   gaps, joins without a gap or kink, switches, freed cells), the cart motion (CartMotionTests:
+                               #   energy, no runaway, friction, frame-rate independence, switches and steering, track ends,
+                               #   drives, unloaded chunks, the rider's push), a client's smooth mirror (CartMirrorTests) and the save
+                               #   (RailSavesTests); the loopback
+                               #   RailServerTests (laying, two riders, a shared chest cart) sit in Networking/ServerSide/
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue; the spell
                                #   circles' learn, bind and discover requirements and the shipped path to a first cast (QuestCircleTests)
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
@@ -488,6 +494,8 @@ tools/                                # asset generators: models, animation clip
   generate-centipede-gear-sprites.py  # deterministic placeholder centipede hide, salted hide, leather and armor icons: the
                                       #   leather armor's outlines filled with overlapping lit plates; USER_TODO.md; --check
   generate-metal-chain-sprites.py     # one chain pattern in eight metal palettes including hot steel; --check
+  generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
+                                      #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)
   generate-metal-plate-sprites.py     # the hand-drawn plate repainted in each metal's seven swatches (hot steel too); --check
   generate-progression-loot-sprites.py # deterministic placeholder station parts (alloy crucible, master's tuyere, sealed
                                       #   retort), yeti fur and claw, mummy wrap, pharaoh's khopesh and mask; USER_TODO.md; --check

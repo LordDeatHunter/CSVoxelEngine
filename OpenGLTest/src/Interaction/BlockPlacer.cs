@@ -288,6 +288,9 @@ internal sealed class BlockPlacer
         // placement is still refused, so dropping out of flight never leaves the player buried.
         if (BlockType.IsSolid(blockId) && BodyBlocksPlacement(placePos))
             return false;
+        // Track crosses cells without filling them: a solid block where its rails or a rider go is refused
+        if (BlockType.IsSolid(blockId) && _world.Railway.KeepsFree((int)placePos.X, (int)placePos.Y, (int)placePos.Z))
+            return false;
         // Fragile blocks need something solid holding them up (the ground, or the wall a wall
         // torch hangs on), a torch a full block face: a flower planted into mid-air would hover
         // until anything remeshed it, so the placement fails and the caller keeps its item

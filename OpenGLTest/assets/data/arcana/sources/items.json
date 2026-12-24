@@ -248,6 +248,9 @@
       "fire": 16,
       "time": 8
     },
+    "rail": {
+      "metal": 1
+    },
     "water_bucket": {
       "water": 20,
       "metal": 8

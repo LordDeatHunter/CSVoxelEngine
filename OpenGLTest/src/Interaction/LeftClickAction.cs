@@ -213,11 +213,16 @@ internal sealed class LeftClickAction
     /// the held item can mine it, and the cell, state byte and voxel light the profiler's debug
     /// lines read. A mob the crosshair ray rests on takes the label instead (<see cref="EntityLookLabel.Pick"/>, from the
     /// head along the selection ray's aim): a block nearer on the ray hides the mob and a mob in front of a block wins.
+    /// While a span of track is being laid its ghost owns the label: the rails it costs, or the one reason it is refused
+    /// (red, as an unmineable block reads).
     /// </summary>
     internal LookLabelState? LookAt
     {
         get
         {
+            if (_world.Railway.Ghost is { } ghost)
+                return new LookLabelState(ghost.Ok ? $"Lay track: {ghost.Rails} rails" : ghost.Reason, Known: true,
+                    Mineable: ghost.Ok, ghost.Curve.End, 0, 0, default);
             if (EntityLookLabel.Pick(_mobs, Camera.AimEye, _selectedAimDirection, World.InteractionReach, _chunkManager)
                 is { } mob)
                 return EntityLookLabel.For(mob, _chunkManager) with
@@ -431,6 +436,14 @@ internal sealed class LeftClickAction
 
         var held = HeldItem();
         var player = LocalPlayer.LocalContext();
+
+        // A cart or a span nearer than the block takes a fresh press, whatever is in hand: a cart is hit, a span breaks
+        if (justPressed && StrikeRail(player))
+        {
+            StopBreaking();
+            _awaitRelease = true;
+            return;
+        }
 
         // A work station's tool (a hammer on an anvil, a knife on a fleshing beam, an empty hand on a potter's table) works
         // the recipe on it instead of mining the station. It goes before the blades: a knife or a dagger is a blade too, and its slice would
@@ -986,6 +999,18 @@ internal sealed class LeftClickAction
         LocalPlayer.PunchSwing();
 
         return false;
+    }
+
+    // A left-click on the railway (Railway.RailClicks.TryStrike): the swing plays, and a client tells the server
+    private bool StrikeRail(PlayerContext player)
+    {
+        if (!_world.Railway.Clicks.TryStrike(player, World.InteractionReach, out var cartId, out var spanId)) return false;
+        Camera.NotifyPlayerAction();
+        LocalPlayer.PunchSwing();
+        if (_clientMode)
+            _world.RaiseIntent(WorldIntent.RailStrike(player.Eye, player.ViewDirection, cartId != 0 ? cartId : spanId,
+                span: cartId == 0));
+        return true;
     }
 
     // The punch's target from the head along the aim (Combat.NearestPunchTarget), or false when none is in reach

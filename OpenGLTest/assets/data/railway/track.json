@@ -1,0 +1,16 @@
+{
+  // The rules a span of track keeps to be laid (Railway/TrackLimits, TrackRules). A player lays track from a first click
+  // (the start and its direction) to a second (the end); the ghost turns red with the first rule the span breaks.
+  // The longest one span may be, in blocks along the curve
+  "maxSpanBlocks": 32,
+  // The tightest turn, as the radius of the curve, in blocks
+  "minRadiusBlocks": 5,
+  // The steepest rise or fall, as height over horizontal run (0.5 climbs one block in two)
+  "maxGrade": 0.5,
+  // The longest stretch a span may bridge with nothing under it, in blocks
+  "maxBridgeBlocks": 4,
+  // How many cells under the bed the ground may lie and still hold the track up
+  "supportDepth": 2,
+  // The blocks of span one rail lays (a span costs its length over this, rounded up); breaking it gives them back
+  "blocksPerRail": 2
+}

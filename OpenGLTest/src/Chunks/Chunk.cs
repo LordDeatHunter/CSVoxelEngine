@@ -480,8 +480,7 @@ public class Chunk : IDisposable
         }
 
         MarkModified();
-        if (WriteHook?.Written is { } written)
-            written((int)Position.X * Size + x, (int)Position.Y * Size + y, (int)Position.Z * Size + z, id, state);
+        WriteHook?.Report((int)Position.X * Size + x, (int)Position.Y * Size + y, (int)Position.Z * Size + z, id, state);
         return previous;
     }
 
@@ -571,7 +570,7 @@ public class Chunk : IDisposable
         chunkManager.ChopDamage.Clear((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z);
         chunkManager.ImmediateRemeshWithBorders(Position, worldPos);
         chunkManager.MarkEditDirty(worldPos, existing, BlockType.Air, Position);
-        WriteHook?.Written?.Invoke((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, left, 0);
+        WriteHook?.Report((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, left, 0);
         return true;
     }
 
@@ -631,7 +630,7 @@ public class Chunk : IDisposable
         var removed = _blocks.Get(i);
         if (removed == 0 || BlockType.IsUnbreakable(removed)) return 0;
         var left = ClearCell(i);
-        WriteHook?.Written?.Invoke((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, left, 0);
+        WriteHook?.Report((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, left, 0);
         return removed;
     }
 

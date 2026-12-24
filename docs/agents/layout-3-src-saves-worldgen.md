@@ -1,8 +1,39 @@
-# Layout, part 3: Saves through WorldGen
+# Layout, part 3: Railway through WorldGen
 
-File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, VisualTest, WorldGen.
+File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status, UI, VisualTest, WorldGen.
 
 ```
+    Railway/                   # freely laid track and the carts on it (see railway.md); GL-free but RailwaySystem's wiring
+      RailwaySystem.cs         # World.Railway: the graph, carts, watch, clicks, riding and generated track; laying, breaking,
+                               #   switching, carts set, hit, ridden and steered on the authoritative side; the client's apply
+      RailClicks.cs            # a player's clicks: the start of a span and its second click, carts set on track, carts and
+                               #   switches right-clicked, strikes on carts and spans; the ghost of the next span
+      RailItems.cs             # the lowest-id item of each RailRole (the rails a broken span gives back, a broken cart's item)
+      RailWorld.cs             # ICartWorld over the chunks: loaded points, track drives under or beside a point, buffer stops
+      CartBodies.cs            # players and mobs in a cart's way: pushed aside, hurt by its speed
+      CartSeat.cs              # Camera.Seat: the rider's keys (W push, S brake, A/D steer, Ctrl off) and the eye on the seat
+      CartRiding.cs            # who sits where: seating, leaving, tipping out; the local rider's steer intents, the server's
+                               #   held riders, remote riders pinned to their carts
+      TrackGraph.cs            # nodes and spans, the cells and columns each span passes, picking a span on a ray, the journal
+      TrackNode.cs, TrackSpan.cs  # a node (position, yaw, grade, the spans off each side, the switch) and a span between two
+      TrackCurve.cs            # a span's cubic curve with its arc-length table: points, directions, radius and grade
+      TrackHeading.cs          # the sixteen headings and yaw helpers
+      TrackPlanner.cs          # a click's start (a new point or a track end) and the plan to an end point; laying a plan
+      TrackPlan.cs, TrackEnd.cs, TrackVerdict.cs  # a planned span, its ends, and why the rules refuse it (the ghost's reason)
+      TrackRules.cs            # the laying rules: length, radius, grade, clearance and support (short gaps bridged)
+      TrackLimits.cs, TrackLimitsLoader.cs  # the rules' numbers (data/railway/track.json)
+      TrackTerrain.cs          # the solid-cell view the rules read (chunks, or a stub in tests)
+      TrackLook.cs             # New (iron on oak) or Old (rusty, worldgen's)
+      TrackChange.cs, TrackChangeKind.cs  # a journal entry the server streams to its clients
+      TrackWatch.cs            # cell writes under or through track (CellWriteHook.Track): spans to judge, broken when unheld
+      TrackGenerator.cs        # worldgen's entry point: a pure per-chunk-column Layout of GeneratedSpan (empty until set)
+      GeneratedSpan.cs, TrackGeneration.cs  # one generated span; laying them once per column as chunks load
+      Carts/                   # the carts: Cart (span, distance, speed, rider, load), CartMotion (the fixed step: slope,
+                               #   friction, drives, switches, the end of track), CartClock (60 Hz), CartManager (the set,
+                               #   its mirror easing on a client), CartSnapshot, CartInput, CartDrive, CartKind, ICartWorld
+      Net/                     # RailNetCodec (spans, journal changes and cart snapshots on the wire) and RailSessions (the
+                               #   server's journal pump, a column's spans for a ColumnRequest, carts at entity pace)
+      Saves/                   # RailSaveData (stations.json's Railway) and RailSaves (capture and restore, bad entries skipped)
     Saves/                     # GL-free world saves: stores, codecs, names, world sources (see "Saves")
       ChunkSaveCodec.cs        # the chunk file format (v3): block-name palette + Deflate body of byte/ushort indices,
                                #   written from a dense decode of the storage, read back through ChunkBlocks.FromDense
@@ -139,6 +170,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         ChestLoot.cs           # a never-opened chest's contents from its (tier's) loot table, its cell and the seed
         ChestTransfer.cs, ChestMove.cs, ChestAccess.cs  # the conserving moves between an inventory and a chest, the
                                #   move a click or the wire names, and the reach-checked open and apply both sides share
+        ChestTarget.cs, ChestTargets.cs  # what a chest screen has open (a chest block's cell or a cart's chest) and
+                               #   the reach rule for either that singleplayer and the server share
         ChestLids.cs           # GL-free: which chests stand open (at least one viewer) and what each lid plays (open,
                                #   close, the locked wobble), the viewed cells on the wire (the end of StationState)
       Doors/                   # the swinging doors
@@ -581,6 +614,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, circle screen, codex, waystone, forge, chat, menu)
       VisualDirector.cs        # runs a VisualScenario inside the live game
       ScenarioAim.cs           # GL-free: the look that faces the nearest live mob (the aim op)
+      ScenarioRails.cs         # the track, cart, ride and cartspeed ops: spans laid by the player's rules (an embankment
+                               #   built under them on request), carts set and ridden
       ScenarioChannel.cs       # a scenario's channel op: the right button held while the look sweeps, frames saved in a row
       VisualScenario.cs        # a scripted in-game run:
                                #   teleport/look/wait/walk/mine/place/fly/give/spawn/grow/damage/effect/screenshot

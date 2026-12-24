@@ -27,7 +27,7 @@ public sealed class ChestView
 
     public void ShowLantern((int X, int Y, int Z) cell, int instance, Simulation.Lanterns.LanternState? fuel)
     {
-        Show(cell, "Lantern fuel", fuel?.Storage);
+        Show(ChestTarget.AtCell(cell.X, cell.Y, cell.Z), "Lantern fuel", fuel?.Storage);
         LanternInstance = instance;
         LanternFuel = fuel;
     }
@@ -38,12 +38,15 @@ public sealed class ChestView
         Contents = fuel.Storage;
     }
 
-    /// <summary>The cell of the open chest.</summary>
-    public (int X, int Y, int Z) Cell { get; private set; }
+    /// <summary>The open chest: a chest block at a cell or a cart's chest.</summary>
+    public ChestTarget Target { get; private set; }
 
-    /// <summary>The cell of the chest this player is looking into, or null while no panel is up: the local
-    /// viewer the chest lids count (<c>ChestLids.Update</c>).</summary>
-    public (int X, int Y, int Z)? OpenCell => IsOpen && LanternInstance == null ? Cell : null;
+    /// <summary>The cell of the open chest block or lantern (meaningless for a cart's chest).</summary>
+    public (int X, int Y, int Z) Cell => Target.Cell;
+
+    /// <summary>The cell of the chest block this player is looking into, or null while no panel is up or it is a cart's:
+    /// the local viewer the chest lids count (<c>ChestLids.Update</c>).</summary>
+    public (int X, int Y, int Z)? OpenCell => IsOpen && LanternInstance == null && !Target.IsCart ? Cell : null;
 
     /// <summary>The panel title (the chest block's name).</summary>
     public string Title { get; private set; } = "";
@@ -60,13 +63,13 @@ public sealed class ChestView
     /// <summary>The panel's open and close easing, stepped by the UI pass.</summary>
     public PanelTransition Transition { get; } = new();
 
-    /// <summary>Opens the panel on the chest at a cell with what it holds (null to wait for the server).</summary>
-    public void Show((int X, int Y, int Z) cell, string title, ChestState? contents)
+    /// <summary>Opens the panel on a chest with what it holds (null to wait for the server).</summary>
+    public void Show(ChestTarget target, string title, ChestState? contents)
     {
         LanternInstance = null;
         LanternFuel = null;
         IsOpen = true;
-        Cell = cell;
+        Target = target;
         Title = title;
         Contents = contents;
         Search.Clear();

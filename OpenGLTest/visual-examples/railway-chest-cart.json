@@ -1,0 +1,24 @@
+{
+  // A chest cart opened in the chest screen: run with VOXEL_SCRIPT=visual-examples/railway-chest-cart.json VOXEL_TIME=147
+  // from OpenGLTest/. Lays a straight line, sets a chest cart on it, opens its chest (as a right-click on the cart does)
+  // and puts two stacks in from the [E] list.
+  "testWorld": {
+    "floor": { }
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "track", "pos": [4, 1, -6], "yaw": 0, "to": [20, 1, -6] },
+    { "op": "cart", "pos": [10, 1, -6], "mode": "chest" },
+    { "op": "give", "block": "oak_planks", "count": 40 },
+    { "op": "give", "block": "torch", "count": 24 },
+    { "op": "creative", "on": false },
+    { "op": "teleport", "pos": [6.5, 2.7, -2.2], "yaw": -100, "pitch": -30 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "chest", "mode": "cart" },
+    { "op": "row", "row": 1 },
+    { "op": "row", "row": 2 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "chest-cart-open" }
+  ]
+}

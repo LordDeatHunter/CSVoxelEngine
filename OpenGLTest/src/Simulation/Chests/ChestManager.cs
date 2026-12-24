@@ -93,15 +93,19 @@ public sealed class ChestManager
         }
     }
 
-    // Instance drops retain their payload, including a lantern's fuel and reserves.
-    private static void Spill(ChestState state, int x, int y, int z, DropManager drops)
+    private static void Spill(ChestState state, int x, int y, int z, DropManager drops) =>
+        SpillAt(state, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), drops);
+
+    /// <summary>Drops everything a chest holds around <paramref name="center"/> (a broken chest block's middle, a broken
+    /// chest cart). Instance drops retain their payload, including a lantern's fuel and reserves.</summary>
+    public static void SpillAt(ChestState state, Vector3 center, DropManager drops)
     {
-        var cell = new Vector3(x, y, z);
+        var corner = center - new Vector3(0.5f);
         for (var i = 0; i < state.SlotCount; i++)
         {
             var slot = state[i];
-            if (slot.Instance != null) drops.SpawnInstance(slot.Instance, cell + new Vector3(.5f));
-            else for (var c = 0; c < slot.Count && !slot.IsEmpty; c++) drops.Spawn(slot.Id, cell);
+            if (slot.Instance != null) drops.SpawnInstance(slot.Instance, center);
+            else for (var c = 0; c < slot.Count && !slot.IsEmpty; c++) drops.Spawn(slot.Id, corner);
         }
     }
 

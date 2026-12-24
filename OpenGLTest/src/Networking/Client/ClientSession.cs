@@ -610,6 +610,12 @@ internal sealed class ClientSession
                 SpellBodiesCodec.Read(reader, spellBodiesScratch);
                 w.Circles.Board.Mirror(spellBodiesScratch);
                 break;
+            case NetMessage.RailTrack:
+                w.Railway.ApplyTrack(reader);
+                break;
+            case NetMessage.RailCarts:
+                w.Railway.ApplyCarts(reader);
+                break;
             case NetMessage.GroupState:
                 Group.Apply(GroupNetCodec.ReadState(reader));
                 break;
@@ -750,11 +756,11 @@ internal sealed class ClientSession
         return true;
     }
 
-    internal bool SendChestOpen(int x, int y, int z)
+    internal bool SendChestOpen(ChestTarget target)
     {
         if (netClient is not { Status: NetworkStatus.Handshaken } client) return false;
         using var writer = new PacketWriter(NetMessage.ChestOpen, netClient?.Wire);
-        ChestNetCodec.WriteOpen(writer, x, y, z);
+        ChestNetCodec.WriteOpen(writer, target);
         client.Send(writer.ToArray());
         return true;
     }
@@ -798,7 +804,7 @@ internal sealed class ClientSession
             w.ChestPanel.Close();
             return;
         }
-        if (w.ChestPanel is { IsOpen: true } panel && panel.Cell == open.Cell)
+        if (w.ChestPanel is { IsOpen: true, LanternInstance: null } panel && panel.Target == open.Target)
             panel.SetContents(open.Contents);
     }
 

@@ -1,0 +1,10 @@
+{
+  // Rails come in a batch: two iron plates rolled into bars, spiked to planks cut into sleepers.
+  "result": "item/rail",
+  "station": "block/workbench",
+  "count": 16,
+  "ingredients": [
+    { "item": "item/iron_plate", "count": 2 },
+    { "item": "block/oak_planks", "count": 2 }
+  ]
+}

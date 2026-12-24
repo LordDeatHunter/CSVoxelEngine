@@ -167,6 +167,9 @@ public sealed class VisualStep
 
     /// <summary>The tower floor (0 = the ground floor) a <c>towerclear</c> step clears; 0 by default.</summary>
     public int Floor { get; init; }
+
+    /// <summary>Where a <c>track</c> step's span ends.</summary>
+    public Vector3? To { get; init; }
 }
 
 /// <summary>
@@ -473,6 +476,23 @@ public sealed class VisualScenario
             },
             "bind" => new VisualStep { Op = "bind" },
             "study" => new VisualStep { Op = "study", Block = ReadGiveBlock(element, index) },
+            "track" => new VisualStep
+            {
+                Op = "track",
+                Pos = ReadPos(element, index, "track"),
+                To = ReadVector(element, index, "track", "to"),
+                Yaw = ReadOptionalFloat(element, "yaw"),
+                Mode = element.TryGetProperty("mode", out var trackMode) ? trackMode.GetString() : null,
+                Block = element.TryGetProperty("embank", out var embank) ? embank.GetString() : null,
+            },
+            "cart" => new VisualStep
+            {
+                Op = "cart",
+                Pos = ReadPos(element, index, "cart"),
+                Mode = element.TryGetProperty("mode", out var cartMode) ? cartMode.GetString() : null,
+            },
+            "ride" => new VisualStep { Op = "ride" },
+            "cartspeed" => new VisualStep { Op = "cartspeed", Scale = ReadOptionalFloat(element, "speed") ?? 0f },
             "setblock" => new VisualStep
             {
                 Op = "setblock",
@@ -636,13 +656,14 @@ public sealed class VisualScenario
     private static int ReadInt(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.TryGetInt32(out var n) ? n : 0;
 
-    // chest opens the chest at "pos" [x, y, z] (the [E] list opens beside it), or closes it with "open": false.
+    // chest opens the chest at "pos" [x, y, z] (the [E] list opens beside it), the nearest chest cart's with
+    // "mode": "cart", or closes it with "open": false.
     private static VisualStep ReadChest(JsonElement element, int index)
     {
-        var open = ReadOpen(element);
-        return open
-            ? new VisualStep { Op = "chest", On = true, Pos = ReadPos(element, index, "chest") }
-            : new VisualStep { Op = "chest", On = false };
+        if (!ReadOpen(element)) return new VisualStep { Op = "chest", On = false };
+        if (element.TryGetProperty("mode", out var mode) && mode.GetString() == "cart")
+            return new VisualStep { Op = "chest", On = true, Mode = "cart" };
+        return new VisualStep { Op = "chest", On = true, Pos = ReadPos(element, index, "chest") };
     }
 
     // waystone drives the waystone screen like a player's clicks: "action" open (with "pos" [x, y, z], the waystone's

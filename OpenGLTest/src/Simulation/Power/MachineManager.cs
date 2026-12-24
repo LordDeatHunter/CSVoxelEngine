@@ -274,6 +274,8 @@ public sealed class MachineManager(
         if (pull) _portClock = MachineConfig.PortSeconds;
         foreach (var (cell, profile, speed) in power.Machines())
         {
+            // A track drive works the carts beside it (Railway.RailWorld), not a stack or a stroke of its own
+            if (profile.Machine == MachineKind.Drive) continue;
             if (profile.Machine == MachineKind.Bellows)
             {
                 Stroke(cell, speed, deltaTime, MachineConfig.BellowsStrokeSeconds,
