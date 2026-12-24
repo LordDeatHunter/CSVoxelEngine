@@ -41,7 +41,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   and the inventory snapshot; Import clamps to the capacity
       ChunkSaveStore.cs        # one world's chunk files + side cars: pending map, index, async writer thread
       ChunkSnapshot.cs         # immutable copy of a chunk's ids (a ChunkBlocks clone), state bytes and player-placed cells
-      ColumnFileCodec.cs       # an imported column file: magic CVXL, version, Deflate body of ColumnData
+      ColumnFileCodec.cs       # an imported column file: magic CVXL, version (2, reads 1), Deflate body of ColumnData
                                #   (heights, bed, water levels, biomes, dirt depth, corner climate)
       EntitySaveCodec.cs       # reads/writes entities.json
       EntitySaveData.cs        # the entities.json shape: mobs (health/facing/velocity/ammo) and drops
@@ -861,9 +861,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         CloudSeaGenerator.cs   # the thick, nearly continuous cloud sea under the islands (290..301): a CloudLayer
                                #   over a broad cover noise (seed 172) and a detail noise (seed 173)
         SkyBiome.cs            # the sky biomes (L-13): Meadow, FrostHighland; apart from the surface Biome enum
-        SkyBiomes.cs           # the sky biome at a column (a 2D noise, seed 174; an island takes its center's) and
-                               #   each biome's palette; PaletteOfColumn (a lake island's lush meadow, an orchard's, else
-                               #   the biome's); the column hash the flora scatters by
+        SkyBiomeField.cs       # the content-free sky biome noise (seed 174) and its smoothstepped frost weight, which the
+                               #   sky grass's tint and a landmass's flora read; TerrainGenerator stores it per column
+        SkyBiomes.cs           # the sky biome at a column (an island takes its center's, a landmass blends per column) and
+                               #   each biome's palette (the sky's own ground in a Dynamic world, the old one in Legacy);
+                               #   PaletteOfColumn (a lake island's lush meadow, an orchard's, else the biome's); the
+                               #   column hash the flora scatters by
         SkyOrchards.cs         # which meadow islands are floating orchards, and their pool and curb columns
         SkyFlora.cs            # an island column's sparkle top, the plant over it and the vine under it: part of the
                                #   one column rule BlockAt and the stamp share

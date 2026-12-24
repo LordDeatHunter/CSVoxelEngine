@@ -555,11 +555,30 @@ neighborhood scan every chunk pays (plans/PERF.md). `SkyIslandTests`, `StampGate
 density over the origin, open sky, a zone core and rim and a continent's coast).
 
 **Sky biomes** (`L-13`; `WorldGen/Sky/SkyBiome.cs`, `SkyBiomes.cs`, `SkyFlora.cs`, `SkyTrees.cs`,
-`SkyTreeSpace.cs`) are two, `SkyBiome.Meadow` and `SkyBiome.FrostHighland`, an enum of their own like
-`HellBiome` (never the surface `Biome`). `SkyBiomes.At(x, z)` cuts a coherent two-octave 2D noise (seed
-offset 174, `SkyBiomeFrequency`, regions about a zone across) at `SkyFrostMinValue`; an island takes the
-biome at its center (`SkyBiomes.OfIsland`), so every island wears one palette and a zone's islands mostly
-share it. Each biome's `SkyIslandPalette` (`SkyBiomes.Palette`) names its top, soil, core, a sparkle top,
+`SkyTreeSpace.cs`, `SkyBiomeField.cs`) are two, `SkyBiome.Meadow` and `SkyBiome.FrostHighland`, an enum of their own like
+`HellBiome` (never the surface `Biome`). `SkyBiomeField` (content-free, so `TerrainGenerator.Compute` can read it) holds
+a coherent two-octave 2D noise (seed offset 174, `SkyBiomeFrequency`, regions about a zone across): `SkyBiomes.At(x, z)`
+cuts it at `SkyFrostMinValue`, and `SkyBiomeField.FrostWeight` smoothsteps it over `SkyFrostMinValue
+± SkyFrostBlendHalfWidth` (0 deep in the meadow, 1 deep in the frost, a few hundred blocks of band between). An island
+takes the biome at its center (`SkyBiomes.OfIsland`), so every island wears one palette and a zone's islands mostly share
+it; a landmass changes biome per column (`SkyBiomes.OfColumn`): in a Legacy world at the hard cut, in a Dynamic one
+where a salted column hash falls under the frost weight, so the frost flora thins out across the band instead of
+starting at a line (`SkyGroundTests.ALandmassThinsItsFrostFloraOutAcrossTheBlendInsteadOfStartingAtALine`).
+**The sky's own ground** (Dynamic worlds only; `SkyBiomes.OnSkyGround`, so a Legacy world stays byte-identical with
+the palettes below): every palette's top, soil and core become `sky_grass` over `skysoil` over `skystone`, and its tall
+grass `sky_tall_grass`, in both biomes, the frost highland keeping its sparkle, ferns, vines and crystal trees. The one
+`sky_grass` changes color instead of being two blocks: it is `biomeTint` palette `sky` (see "Biome-tinted grass and
+leaves" in `meshing-and-chunks.md`), sea green in the meadow to the ice blue of `frost_grass` in the frost, following
+the frost weight, and `sky_tall_grass` is the tall grass with `modelTint: "sky"`. `skystone` drops what stone drops
+(cobblestone) and crushes to stone pebbles; `skysoil` is dirt (tills, soaks to mud, worms, footprints) and `sky_grass`
+spreads over it and drops it. They join the tags that list stone and soil: `stone` (the stone-brick and overgrown-stone
+recipes and the `stone_age` quest's break count), `soil` (sapling ground, `TreeGrowthWriter.IsSaplingGround`),
+`charcoal_cover`, `stick_ground`, `scythe_harvest`, the mangrove's ground, and the arcana terrain source. No
+cobbled or building forms. `frost_grass`, `permafrost` and `frost_stone` stay live blocks (Legacy islands and the
+surface use them); an old Dynamic save's edited chunks keep the old ground, its unedited chunks regenerate with the new,
+so a partly built island can show a seam at an edited chunk's border (`SkyGroundTests`, `SkyGroundContentTests`;
+`visual-examples/sky-look.json` and `sky-look-light.json` film the blend at noon, sunset and night; tiles from
+`tools/generate-sky-soil-art.py`). Each biome's `SkyIslandPalette` (`SkyBiomes.Palette`) names its top, soil, core, a sparkle top,
 its plants, vine rate and tree species with its chance: the **meadow** is grass over dirt over stone with
 tall grass and flowers (`MeadowPlantRate`), sparse vines and the broad `sky_oak` (`sky_oak_log` wearing the
 oak's bark, `sky_oak_leaves`); the **frost highland** is `frost_grass` (frosted turf) over `permafrost`

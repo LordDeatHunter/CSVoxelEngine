@@ -6,7 +6,7 @@ The climate grid, terrain shape, relief, water bodies, cold weather, vegetation,
 
 Eleven biomes (`WorldGen/Biome.cs`; new values are appended, never inserted, since the ordinals ride
 `ColumnFileCodec` and index `TreeGenerator.SpeciesByBiome`; the network column sends heights,
-water level and corner climate, not biome bytes). **Ocean** is a
+water level, corner climate and sky frost, not biome bytes). **Ocean** is a
 flooded basin ramping from a sandy shore down to bare stone. The original land biomes sit on a **3x3
 climate grid** of temperature (cold / temperate / warm) and humidity (dry / semi-dry / wet),
 `BiomeClassifier.Classify`:

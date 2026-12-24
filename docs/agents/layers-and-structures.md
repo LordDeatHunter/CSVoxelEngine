@@ -70,7 +70,8 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   `plans/BIOMEGEN.md`.
 - **Visual checks** (each with `VOXEL_TIME=147`): `barrier.json`, `cave-biomes.json`, `cave-mobs.json`, `hell.json`, `hell-flora.json`,
   `hell-mobs.json`, `layers-fog.json`, `clouds-solid.json`, `sky-islands.json`, `sky-density.json`, `sky-chaos.json`,
-  `sky-biomes.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm).
+  `sky-biomes.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm); `sky-look.json`
+  (`VOXEL_TIME=280`, the sky ground's green-to-frost blend) and `sky-look-light.json` (870 sunset, 1470 night).
 
 ### Spider dens
 
