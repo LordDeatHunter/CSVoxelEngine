@@ -215,6 +215,15 @@ internal sealed class ChestInput
         Send(world, ChestMove.DepositInstance(instanceId));
     }
 
+    /// <summary>Stacks what the player holds into the used chests around them (<see cref="NearbyChests"/>), whether or not a
+    /// chest is open.</summary>
+    internal void StackNearby()
+    {
+        if (ActiveWorld is not { } world) return;
+        if (Connected) session.SendChestStackNearby();
+        else NearbyChests.Stack(world, world.Camera.Position, world.Inventory);
+    }
+
     /// <summary>Types a character into the focused chest search field.</summary>
     internal void Type(char c)
     {

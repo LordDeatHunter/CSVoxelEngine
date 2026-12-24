@@ -467,6 +467,30 @@ public sealed class ChestServerTests : IDisposable
     }
 
     [Fact]
+    public void StackingIntoNearbyChestsReachesTheirViewersAndTheStackersInventory()
+    {
+        var a = Connect("Alice");
+        var b = Connect("Bob");
+        var cell = PlaceChest(a);
+        Open(b, cell);
+        ChestTransfer.Place(_world.Chests.Peek(cell.X, cell.Y, cell.Z)!, Flint, 1);
+        var held = PlayerOf(a).Inventory;
+        held.Import(new PlayerSaveData.InventoryData());
+        held.Add(Flint, 7);
+
+        Send(a, NetMessage.ChestStackNearby);
+        TickUntil(() => _inboxes[b].Contents?.CountOf(Flint) == 8, "the viewer never saw the stacked flint");
+        Assert.Equal(0, held.CountFor(Flint));
+        TickUntil(() =>
+        {
+            if (_inboxes[a].Inventory is not { } data) return false;
+            var mirror = Inventory.Empty();
+            mirror.Import(data);
+            return mirror.CountFor(Flint) == 0;
+        }, "the stacker's inventory was never resent");
+    }
+
+    [Fact]
     public void TwoPlayersShareOneChestAndEachSeesEveryMove()
     {
         var a = Connect("Alice");

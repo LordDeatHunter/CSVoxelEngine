@@ -663,11 +663,15 @@ internal sealed class InventoryPanelInput
             session.SendInventoryIntent(intent);
     }
 
-    /// <summary>Whether a left-click at <paramref name="position"/> would land on one of the open panel's buttons (a
-    /// filter tab, a side page tab or a craft card control): what the button click sounds answer to. Rows and slots are
-    /// not buttons; picking and equipping have their own sounds.</summary>
+    /// <summary>Whether a left-click at <paramref name="position"/> would land on one of the open panel's buttons (STACK TO
+    /// NEARBY CHESTS, a filter tab, a side page tab or a craft card control): what the button click sounds answer to. Rows
+    /// and slots are not buttons; picking and equipping have their own sounds.</summary>
     internal bool OverButton(Vector2 position) =>
-        renderManager.Ui.Panel.FilterAt(position) != null || !Chest.IsOpen && Crafting.OverButton(position);
+        OverStackButton(position) || renderManager.Ui.Panel.FilterAt(position) != null
+        || !Chest.IsOpen && Crafting.OverButton(position);
+
+    private bool OverStackButton(Vector2 position) =>
+        InventoryPanelLayout.StackButton(renderManager.Ui.ScreenSize).Contains(renderManager.Ui.ToCanvas(position));
 
     /// <summary>
     /// Routes one left-click inside the open panel: the field boxes focus, filter chips toggle, rows pick for preview
@@ -686,6 +690,12 @@ internal sealed class InventoryPanelInput
             return;
         }
         inventoryView.Focus = InventoryFocus.None;
+
+        if (OverStackButton(position))
+        {
+            Chest.StackNearby();
+            return;
+        }
 
         // The chest card (beside the list, while a chest is open) takes its own clicks
         if (Chest.HandleClick(position)) return;

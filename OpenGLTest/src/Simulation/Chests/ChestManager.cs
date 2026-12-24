@@ -23,6 +23,9 @@ public sealed class ChestManager
     /// <summary>How many chests hold state.</summary>
     public int Count => _chests.Count;
 
+    /// <summary>Every chest that has been used, by cell; one in an unloaded chunk included.</summary>
+    public IReadOnlyDictionary<(int X, int Y, int Z), ChestState> Used => _chests;
+
     /// <summary>The state of a chest that has been used, or null when it never was.</summary>
     public ChestState? Peek(int x, int y, int z) => _chests.GetValueOrDefault((x, y, z));
 

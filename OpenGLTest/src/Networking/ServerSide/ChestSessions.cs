@@ -4,7 +4,8 @@ using VoxelEngine.Simulation.Chests;
 namespace VoxelEngine.Networking.ServerSide;
 
 /// <summary>
-/// The server's side of chests: which chest each player has open, and the three requests that work it. A chest is
+/// The server's side of chests: which chest each player has open, the three requests that work it, and the stacking into
+/// the chests around a player. A chest is
 /// shared and the server's alone: any number of players may have the same one open, every move is judged here
 /// (<see cref="ChestAccess"/>) against the mover's own inventory, and the new contents go to everyone who has that chest
 /// open (<see cref="NetMessage.ChestContents"/>), the mover's inventory following through the usual changed-inventory
@@ -68,6 +69,14 @@ internal sealed class ChestSessions(ServerState state)
         if (moved > 0) player.InventoryChanged = true;
         // Everyone looking at this chest sees the change, the mover included (a refused move re-sends the truth)
         BroadcastContents(target, chest);
+    }
+
+    /// <summary>A player stacks what it holds into the chests around it; whoever looks into one of them sees it with the
+    /// next <see cref="Tick"/>.</summary>
+    internal void OnStackNearby(ClientConnection client)
+    {
+        if (!state.Players.TryGetValue(client.Id, out var player) || player.IsDead) return;
+        if (NearbyChests.Stack(state.World, player.Position, player.Inventory) > 0) player.InventoryChanged = true;
     }
 
     /// <summary>A player closed its chest panel.</summary>

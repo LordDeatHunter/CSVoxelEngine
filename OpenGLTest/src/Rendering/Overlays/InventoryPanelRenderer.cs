@@ -48,7 +48,7 @@ internal sealed class InventoryPanelRenderer
     }
 
     /// <summary>
-    /// The [E] panel's list: the title, the filter chips with each category's count, the search field and the list.
+    /// The [E] panel's list: the title with STACK TO NEARBY CHESTS beside it, the filter chips with each category's count, the search field and the list.
     /// The hotbar stays visible underneath so picks can be aimed at slots. The side panel (crafting or equipment) is
     /// drawn by <see cref="SidePanelRenderer"/> unless <paramref name="chestOpen"/>, whose card takes its place.
     /// </summary>
@@ -60,6 +60,7 @@ internal sealed class InventoryPanelRenderer
         _ui.DrawPanelFrame(UiRect.FromTopLeft(new Vector2(PanelLeft, PanelTop), new Vector2(PanelWidth, height)));
         _ui.Bevel.SectionHeader("INVENTORY", PanelLeft + PanelPad + Space.Sm,
             PanelTop + PanelPad + InventoryPanelLayout.TitleHeight * 0.5f, HeaderIcons.Inventory);
+        _ui.Bevel.Button(InventoryPanelLayout.StackButton(screen), "STACK TO NEARBY CHESTS", true, SlotBorderColor);
 
         DrawFilterChips(inventory, view);
 

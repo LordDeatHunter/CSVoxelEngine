@@ -67,6 +67,14 @@ public static class InventoryPanelLayout
     public static float PanelHeight(Vector2 screen) =>
         Math.Max(RowHeight * 2f, HotbarLayout.Top(screen) - 14f - PanelTop);
 
+    /// <summary>The STACK TO NEARBY CHESTS button at the title row's right.</summary>
+    public static UiRect StackButton(Vector2 screen) =>
+        UiRect.FromTopLeft(new Vector2(PanelLeft + PanelWidth(screen) - PanelPad - StackButtonWidth,
+            PanelTop + PanelPad + (TitleHeight - StackButtonHeight) * 0.5f - 2f), new Vector2(StackButtonWidth, StackButtonHeight));
+
+    private const float StackButtonWidth = 290f;
+    private const float StackButtonHeight = 32f;
+
     /// <summary>The filter chips as a tab strip: the panel inside its pads, less half a gap at each end so the outer
     /// chips sit as far from the pads as from their neighbors.</summary>
     public static TabStripLayout FilterStrip(Vector2 screen) =>

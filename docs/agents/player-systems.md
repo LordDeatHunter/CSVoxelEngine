@@ -618,7 +618,11 @@ the open and the contents name a `ChestTarget` (a chest block's cell, or a chest
 reach of either judged by `ChestTargets`; `ChestSessions`
 (server) judges each move against that player's open chest and reach, tells every viewer, and closes the chest when it is
 broken or out of reach; once a pump (`ChestSessions.Tick`) a viewed chest whose `ChestState.Version` moved since it was
-last sent (a change no viewer's move made) goes to its viewers again, so every open panel shows the truth. Right-clicking a chest is a `RightClickOutcome.Container` claim whatever is in hand (sneak places a held block against it instead);
+last sent (a change no viewer's move made) goes to its viewers again, so every open panel shows the truth. STACK TO NEARBY
+CHESTS in the [E] panel's title row (`InventoryPanelLayout.StackButton`, `ChestInput.StackNearby`) quick-stacks into every
+used chest within `ChestConfig.NearbyBlocks` of the eye, the nearest first (`NearbyChests`; an unopened loot or locked chest
+holds no state and is left alone, chest carts take no part), and toasts what moved; a client sends `ChestStackNearby`
+(protocol 182) and the server does the same. Right-clicking a chest is a `RightClickOutcome.Container` claim whatever is in hand (sneak places a held block against it instead);
 `ChestInput` (owned by `InventoryPanelInput`) opens the `ChestView` card (`UI/Chest/`, `ChestCardRenderer`) beside the [E] list,
 whose rows then deposit (one unit, all with shift) while the card's rows withdraw, and whose LOOT ALL and QUICK STACK buttons (`ChestMoveKind.LootAll`/`QuickStack`, `ChestTransfer.LootAll`/`QuickStack`: take everything that fits, or deposit every stackable whose id the chest already holds) sit under the search field (its query stays for the next chest opened, `ChestView.Search`, client-side only; a lantern's fuel search is its own and starts empty); the card's rows wear the same
 `RarityStyle` chrome, accent bar and name color as the [E] rows (see "Rarity chrome"). The chest card takes the right side

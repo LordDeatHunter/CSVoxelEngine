@@ -12,6 +12,9 @@ public static class ChestConfig
     /// <summary>How many chests the stations file and the network snapshot may carry.</summary>
     public const int MaxChests = 4096;
 
+    /// <summary>How far from the player's eye STACK TO NEARBY CHESTS reaches.</summary>
+    public const float NearbyBlocks = 12f;
+
     /// <summary>Seconds the open chest panel waits for the server before it shows nothing (a client with no answer).</summary>
     public const float OpenTimeoutSeconds = 5f;
 }

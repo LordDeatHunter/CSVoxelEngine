@@ -372,6 +372,10 @@ public sealed class GameServer : IDisposable
                 _chests.OnMove(client, reader);
                 break;
 
+            case NetMessage.ChestStackNearby:
+                _chests.OnStackNearby(client);
+                break;
+
             case NetMessage.ChestClose:
                 _chests.OnClose(client);
                 _lanterns.Close(client);

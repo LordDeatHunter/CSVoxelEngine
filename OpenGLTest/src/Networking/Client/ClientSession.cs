@@ -803,6 +803,15 @@ internal sealed class ClientSession
         return true;
     }
 
+    /// <summary>Asks the server to stack what this player holds into the chests around it; false when not connected.</summary>
+    internal bool SendChestStackNearby()
+    {
+        if (netClient is not { Status: NetworkStatus.Handshaken } client) return false;
+        using var writer = new PacketWriter(NetMessage.ChestStackNearby, netClient?.Wire);
+        client.Send(writer.ToArray());
+        return true;
+    }
+
     /// <summary>Tells the server this player closed its chest panel; false when not connected.</summary>
     internal bool SendChestClose()
     {

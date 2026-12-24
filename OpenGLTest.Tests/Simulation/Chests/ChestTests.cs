@@ -83,6 +83,26 @@ public sealed class ChestTests
     }
 
     [Fact]
+    public void StackingNearbyFillsTheUsedChestsInRangeThatAlreadyHoldTheKind()
+    {
+        var (manager, chests, _) = World(Wooden);
+        manager.ChunkAt(4, 4, 4)!.SetBlockRaw(6, 4, 4, RuinSurface, ChestProfile.SealedBit);
+        var chest = chests.Open(manager, 4, 4, 4)!;
+        ChestTransfer.Place(chest, Flint, 1);
+        var inventory = Inventory.Empty();
+        inventory.Add(Flint, 5);
+        inventory.Add(Coal, 5);
+        var beside = new Vector3(5f, 5f, 5f);
+
+        Assert.Equal((0, 0), NearbyChests.Stack(chests, manager, beside + Vector3.UnitY * (ChestConfig.NearbyBlocks + 2f), inventory));
+        Assert.Equal((5, 1), NearbyChests.Stack(chests, manager, beside, inventory));
+        Assert.Equal(6, chest.CountOf(Flint));
+        Assert.Equal(5, inventory.CountFor(Coal));
+        // The loot chest nobody opened was left alone
+        Assert.Null(chests.Peek(6, 4, 4));
+    }
+
+    [Fact]
     public void WithdrawingStopsAtTheInventorysRoomAndTheRestStaysInTheChest()
     {
         var inventory = Inventory.Empty();

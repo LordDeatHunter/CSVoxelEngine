@@ -178,6 +178,9 @@ public enum NetMessage : byte
     /// <summary>Client to server: a sign's cell, its new lines and their alignment (<see cref="SignNetCodec"/>), taken from
     /// a player within reach of the sign.</summary>
     SignWrite = 109,
+    /// <summary>Client to server, no payload: stack what this player holds into the used chests around it
+    /// (<see cref="Simulation.Chests.NearbyChests"/>). Answered by the changed inventory and a toast.</summary>
+    ChestStackNearby = 110,
 }
 
 /// <summary>
@@ -669,8 +672,9 @@ public static class NetFraming
     /// the scroll empty and predict its use wrong.
     /// 180: the signs' <see cref="NetMessage.SignTexts"/> and <see cref="NetMessage.SignWrite"/>; an older peer would
     /// ignore both.
-    /// 181: a sign's alignment byte in both; an older peer would misread them.</summary>
-    public const int ProtocolVersion = 181;
+    /// 181: a sign's alignment byte in both; an older peer would misread them.
+    /// 182: <see cref="NetMessage.ChestStackNearby"/>; an older server would ignore it.</summary>
+    public const int ProtocolVersion = 182;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
