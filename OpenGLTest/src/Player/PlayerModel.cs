@@ -222,7 +222,10 @@ public class PlayerModel
     internal LedgePose Ledge { get; } = new();
 
     /// <summary>The left arm reaching along a grappling hook's rope.</summary>
-    internal GrapplePose GrappleArm { get; } = new();
+    internal ReachPose GrappleArm { get; } = new();
+
+    /// <summary>The right arm holding a sap extractor against a tap hole.</summary>
+    internal ReachPose TapArm { get; } = new();
 
     /// <summary>The Arcanum held open in both hands.</summary>
     internal BookPose Book { get; } = new();
@@ -299,9 +302,13 @@ public class PlayerModel
     /// moves with.</summary>
     public void SetRide(Entities.Taming.MountKind? kind, float seatYaw, Vector3 sway) => Ride.Set(kind, seatYaw, sway);
 
-    /// <summary>Sets the grappling hook the left arm reaches along the rope toward (<see cref="GrapplePose"/>): whether
+    /// <summary>Sets the grappling hook the left arm reaches along the rope toward (<see cref="ReachPose"/>): whether
     /// one is out, and where it is in the world.</summary>
     public void SetGrapple(bool active, Vector3 hook) => GrappleArm.Set(active, hook);
+
+    /// <summary>Sets the tap the right arm reaches for (<see cref="ReachPose"/>): whether a sap extractor in the right
+    /// hand drains a tap hole, and the point on the bark it is held against.</summary>
+    public void SetTap(bool tapping, Vector3 hole) => TapArm.Set(tapping, hole);
 
     /// <summary>
     /// Sets the pour the pose follows (<see cref="PourPose"/>): whether a crucible in the right hand is pouring, and the
@@ -707,6 +714,7 @@ public class PlayerModel
         _guardBlend = MathUtils.Damp(_guardBlend, _guardTarget, ArmOverlays.GuardBlendRate, deltaTime);
         Ledge.Step(deltaTime);
         GrappleArm.Update(deltaTime);
+        TapArm.Update(deltaTime);
         Ride.Step(deltaTime);
         Book.Step(deltaTime);
 

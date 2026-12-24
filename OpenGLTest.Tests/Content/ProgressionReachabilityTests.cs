@@ -13,7 +13,8 @@ namespace VoxelEngine.Tests.Content;
 /// <summary>
 /// No dead ends, walked from an empty pack: every way the shipped content makes an item (crafting at its station and
 /// upgrade, the work stations with their tool, second input and collect item, quenching, the quern, the kiln's bake,
-/// melting and alloying, casting, the bloomery, the smeltery's carburizer, the tanning vat's baths) and every loot table
+/// melting and alloying, tapping a tree's sap into a vessel, casting, the bloomery, the smeltery's carburizer, the
+/// tanning vat's baths) and every loot table
 /// that drops one, each table at the zone of the ladder it is found in (0 spawn ... 8 the sky, as
 /// <see cref="ZoneLadderTests"/> counts them). A furnace built around a found part (the multiblock and carburizer
 /// fittings) opens only once that part is reached. Every item a recipe makes is reachable; copper, tin and lead are
@@ -243,6 +244,8 @@ public sealed class ProgressionReachabilityTests
         var blocks = BlockType.Types.Values.ToList();
         var fuel = ItemRegistry.All.Where(i => i.FuelSeconds > 0f).Select(i => i.Id).ToList();
         var bellows = ContentRegistry.RequireBlock("bellows").Id;
+        var tappers = ItemRegistry.All.Where(i => i.UseAction == ItemUseAction.TapSap).Select(i => i.Id).ToList();
+        var vessels = ItemRegistry.All.Where(i => i.CrucibleCapacityMl > 0 || i.LiquidForms.Count > 0).Select(i => i.Id).ToList();
         do
         {
             grew = false;
@@ -289,6 +292,9 @@ public sealed class ProgressionReachabilityTests
                 grew |= OfferMolten(recipe.MaterialId, Max(melter, Z(recipe.InputId)));
             foreach (var alloy in ContentRegistry.AlloyRecipes)
                 grew |= OfferMolten(alloy.ResultId, alloy.Parts.Select(p => M(p.MaterialId)).Append(alloyer).Max());
+            // A tree's sap is drained from its wood with an extractor in hand and a vessel in the offhand
+            foreach (var type in blocks.Where(t => t.TapHole != null))
+                grew |= OfferMolten(type.TapHole!.MaterialId, Max(Z(type.Id), AnyOf(tappers), AnyOf(vessels)));
             foreach (var cast in ContentRegistry.CastRecipesList)
                 grew |= Offer(cast.ResultId, Max(Z(cast.MoldId), M(cast.MaterialId)));
             foreach (var type in blocks)

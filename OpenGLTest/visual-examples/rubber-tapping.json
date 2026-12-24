@@ -1,0 +1,92 @@
+{
+  // Rubber trees and tapping: run with VOXEL_SEED=42 VOXEL_SCRIPT=visual-examples/rubber-tapping.json VOXEL_TIME=147
+  // from OpenGLTest/. Shots land in visual/rubber-tapping/. Seed 42's nearest jungle holds a rubber tree at
+  // (-392, 16, 528) a few blocks from mahoganies; its trunk carries tap holes on the west side at y 21 (thickness 11)
+  // and y 29 (thickness 8) and none at y 20.
+  //   pair            the rubber tree beside the mahoganies, from the east
+  //   grove           the stand from high up and far off
+  //   hole_thick      a tap hole on the thick lower trunk; hole_thin one higher up on the thinner trunk
+  //   warn_container  a sap extractor on the hole with nothing in the offhand: the warning
+  //   drain_1p        holding right-click with a bucket in the offhand: latex running, the readout under the crosshair
+  //   drain_3p        the same from the shoulder: the arm holding the extractor to the bark, drops falling
+  //   warn_nohole     the extractor on bark with no hole: the warning
+  //   warn_dry        the drained hole: the warning and the dry readout
+  //   latex_bucket    the filled latex bucket in hand; latex_crucible a crucible of latex
+  //   latex_mold      latex poured from the bucket into a fired ingot mold; rubber_bar_cast the set bar in the mold
+  //   rubber_bar      the rubber bar in hand
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "creative" },
+    { "op": "teleport", "pos": [-380.5, 30, 528.5], "yaw": 180, "pitch": 0 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "pair", "hideHud": true },
+    { "op": "teleport", "pos": [-373.5, 27, 490.5], "yaw": 92, "pitch": 8 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "grove", "hideHud": true },
+
+    { "op": "teleport", "pos": [-394.2, 21.5, 528.5], "yaw": 0, "pitch": 0 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "hole_thick", "hideHud": true },
+    { "op": "teleport", "pos": [-394.2, 29.5, 528.5], "yaw": 0, "pitch": 0 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "hole_thin", "hideHud": true },
+
+    { "op": "teleport", "pos": [-393.9, 21.5, 528.5], "yaw": 0, "pitch": 0 },
+    { "op": "give", "block": "sap_extractor" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "pour" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "warn_container" },
+    { "op": "pour", "on": false },
+    { "op": "wait", "seconds": 3 },
+
+    { "op": "give", "block": "bucket" },
+    { "op": "swaphands" },
+    { "op": "give", "block": "sap_extractor" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "pour" },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "drain_1p" },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "screenshot", "name": "drain_3p", "hideHud": true },
+    { "op": "view", "mode": "first" },
+    { "op": "wait", "seconds": 6 },
+    { "op": "pour", "on": false },
+    { "op": "wait", "seconds": 0.5 },
+
+    { "op": "look", "pitch": -20 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "pour" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "warn_nohole" },
+    { "op": "pour", "on": false },
+    { "op": "look", "pitch": 0 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "pour" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "warn_dry" },
+    { "op": "pour", "on": false },
+
+    { "op": "setblock", "block": "dirt", "pos": [-380, 29, 528] },
+    { "op": "setblock", "block": "fired_mold_ingot", "pos": [-380, 30, 528] },
+    { "op": "teleport", "pos": [-379.5, 31.62, 530.3], "yaw": -90, "pitch": -45 },
+    { "op": "give", "block": "latex_bucket", "metal": "latex" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "latex_bucket" },
+    { "op": "pour" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "latex_mold" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "pour", "on": false },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "rubber_bar_cast", "hideHud": true },
+    { "op": "give", "block": "crucible", "metal": "latex" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "latex_crucible" },
+    { "op": "give", "block": "rubber_bar" },
+    { "op": "look", "pitch": 0 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "rubber_bar" }
+  ]
+}

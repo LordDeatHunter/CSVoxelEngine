@@ -43,6 +43,7 @@ internal sealed class RightClickAction
         _clientMode = clientMode;
         Lantern = new Simulation.Lanterns.LanternInteraction(world, clientMode);
         Stump = new Simulation.Stumps.StumpInteraction(world, clientMode);
+        Tap = new Simulation.Tapping.TapInteraction(world, clientMode);
         Taming = new Entities.Taming.TamingInteraction(world, clientMode);
         Charge = new ChargeCasting(world, clientMode);
     }
@@ -53,6 +54,9 @@ internal sealed class RightClickAction
     internal Simulation.Lanterns.LanternInteraction Lantern { get; }
 
     internal Simulation.Stumps.StumpInteraction Stump { get; }
+
+    /// <summary>The right-click of a sap extractor on a tap hole.</summary>
+    internal Simulation.Tapping.TapInteraction Tap { get; }
 
     /// <summary>The right-click on an animal: feeding, saddling, stay and follow, mounting.</summary>
     internal Entities.Taming.TamingInteraction Taming { get; }
@@ -123,6 +127,10 @@ internal sealed class RightClickAction
             IsHoldSpent = true;
         if (outcome == RightClickOutcome.Pour)
             PourHoldCell = Interactions.LastPourCell;
+        if (outcome == RightClickOutcome.Tap)
+            TapHole = Tap.LastHole;
+        // A refused tap warns once a press: a held button repeating it would only repeat the warning
+        if (outcome == RightClickOutcome.TapRefused) IsHoldSpent = true;
         // A charge that just began is no use yet: its completion runs the click again, and that one raises the intent
         if (outcome is RightClickOutcome.UseCharge or RightClickOutcome.CastCharge) return true;
         // A connected client predicted the click; the server replays it for this player. A
@@ -153,6 +161,11 @@ internal sealed class RightClickAction
     /// the click instead of repeating it.</summary>
     internal System.Numerics.Vector3? PourHoldCell { get; private set; }
 
+    /// <summary>The tap hole (cell and side) the local player's held right-click is draining: set by the press that
+    /// started the tap (<see cref="RightClickOutcome.Tap"/>) and cleared when the button is let go. While it is set the
+    /// input holds the click instead of repeating it.</summary>
+    internal (int X, int Y, int Z, int Face)? TapHole { get; private set; }
+
     /// <summary>
     /// Whether the right button, still down, has done all it may until it is let go: a finished timed use emptied the hand
     /// (the last shard lit a kiln, and a repeat with the bare hand would lift the crucible back out of it), or a shard went
@@ -173,6 +186,7 @@ internal sealed class RightClickAction
         if (local.UseHeld && !held)
         {
             PourHoldCell = null;
+            TapHole = null;
             // Letting go ends a held channel, here at once and on the server by the same release
             var channeled = local.Channel.IsHeld;
             local.Channel.Stop();
@@ -274,6 +288,17 @@ internal sealed class RightClickAction
             LocalPlayer.PunchSwing();
             outcome = RightClickOutcome.Station;
             return true;
+        }
+
+        // A sap extractor on a tree: a tap hole starts draining, anything else is refused with a warning
+        switch (Tap.TryUse(player, maxDistance))
+        {
+            case Simulation.Tapping.TapClick.Started:
+                outcome = RightClickOutcome.Tap;
+                return true;
+            case Simulation.Tapping.TapClick.Refused:
+                outcome = RightClickOutcome.TapRefused;
+                return true;
         }
 
         // A wrench on a pipe or a machine opens its side configuration before the machine takes the click

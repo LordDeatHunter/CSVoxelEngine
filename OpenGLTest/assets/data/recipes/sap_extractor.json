@@ -1,0 +1,11 @@
+{
+  // A copper ring hammered into a spile and a branch for its handle: a copper-age tool, so a player who has found a
+  // jungle can tap its rubber trees long before bronze
+  "result": "item/sap_extractor",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/copper_ring", "count": 1 },
+    { "item": "item/branch", "count": 1 }
+  ]
+}

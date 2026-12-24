@@ -504,7 +504,7 @@ internal sealed class ClientMirror
     internal void ApplyNetworkStations(PacketReader reader) => StationNetCodec.ReadWorld(reader,
         _campfires, _querns, _kilns, _casting, _world.Smithing, _world.Towers, _world.ChestLids, _world.Lanterns, _world.Stumps, _world.StandingCrucibles, _world.IngotPiles,
         _world.Power, _world.Machines, _world.Pipes.Ports, _world.FluidPipes.Ports, _world.Works, _world.Pyramids,
-        _world.CharcoalPiles);
+        _world.CharcoalPiles, _world.Taps);
 
     /// <summary>
     /// A client mirrors the health the server's <see cref="NetMessage.PlayerStatus"/> reports: the
@@ -797,6 +797,7 @@ internal sealed class ClientMirror
                 entry.Armor, entry.HeldId, entry.HeldLit, entry.OffhandId, entry.OffhandLit, entry.Dead, entry.Effects,
                 entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.PourCell, _world.Casting, entry.Ledge);
             remote.SetStaff(entry.Staff);
+            remote.SetTap(entry.TapHole, _chunkManager);
             // A hook thrown whooshes from the thrower, and one biting thunks into its block
             var hookBefore = remote.SetGrapple(entry.Grapple);
             if (hookBefore == GrappleState.Idle && entry.Grapple.State == GrappleState.Flying)

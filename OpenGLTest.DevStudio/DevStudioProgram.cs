@@ -400,6 +400,7 @@ public static class DevStudioProgram
         _playerAnim.PickaxeGap = Mining.IsPickaxe(equipped) ? Mining.BlockHitGapSeconds(equipped) : null;
         _playerAnim.EatingSeconds = equipped?.UsePose == UsePose.Eat ? equipped.UseSeconds : null;
         _playerAnim.PourTarget = _modelOffset + PourMoldOffset;
+        _playerAnim.TapTarget = _modelOffset + TapHoleOffset;
         _playerAnim.HoldsBook = VoxelEngine.Magic.Book.HeldBook.Is(equipped);
 
         var motion = _mouseDelta;
@@ -591,6 +592,9 @@ public static class DevStudioProgram
 
     // The pour mode's mold surface from the feet: a little ahead of the body (facing -Z), just above the floor
     private static readonly Vector3 PourMoldOffset = new(0f, 0.15f, -1.2f);
+
+    // The tap mode's hole from the feet: on a trunk's bark at chest height, a little ahead and to the right hand's side
+    private static readonly Vector3 TapHoleOffset = new(0.25f, 1.1f, -0.6f);
 
     private static Vector3 BodyEye() => _modelOffset + new Vector3(0f, Camera.EyeHeight, 0f);
 

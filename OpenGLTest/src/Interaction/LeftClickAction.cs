@@ -269,6 +269,7 @@ internal sealed class LeftClickAction
         if (type.Bloomery != null) return StationBars.Bloomery(_world.Smithing.Bloomeries.StateAt(ax, ay, az));
         if (type.WorkStation != null) return StationBars.WorkStation(_world.Smithing.WorkStations.StateAt(x, y, z));
         if (type.Tanning != null) return StationBars.Vat(_world.Smithing.Vats.StateAt(x, y, z));
+        if (type.TapHole != null) return TapReadout.Bars(_world.Taps, _chunkManager, Inventory, x, y, z);
         if (type.Power is { Kind: PowerKind.Machine } power)
             return StationBars.Machine(_world.Machines.StateAt(MachineManager.AnchorOf(_chunkManager, (x, y, z))), power.Seconds,
                 _world.Power.SpeedAt((x, y, z)),

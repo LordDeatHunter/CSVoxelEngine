@@ -118,6 +118,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BucketPickupItem.cs      # scoops a targeted fluid source into the item (empty bucket)
       BucketPlaceItem.cs       # pours a fluid source into the targeted cell (full bucket), becoming the empty item again (kept full in creative)
       CrucibleInventory.cs     # GL-free helper that adds a crucible and hands back its stack
+      LiquidVessels.cs         # the one liquid-vessel rule: Judge (takes, holds something else, full, no container, not heatproof),
+                               #   Fill by ml with the bucket -> liquid-form morph, SettleEmpty back to the empty form, MayStandAsCrucible
+      VesselVerdict.cs         # why a container refuses a liquid (or that it takes it)
       CrucibleItem.cs          # a vessel whose molten contents ride on its own ItemStack
       FirestarterItem.cs       # the firestarter's own code class: the worked example of a per-item override
       GrowItem.cs              # ash: grows the tree the targeted cell belongs to by a few pulses, or the unripe crop it holds by a few stages
@@ -664,7 +667,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   or a sword swing): the one struct the body code reads of either
         BodyPartMatrices.cs    # the world matrices of the body parts and the held item's hand anchor (GetPartMatrix/GetHandAnchorMatrix bodies)
         LedgePose.cs           # the ledge hang and climb: the hands on the edge, the legs and lean by the climb's progress
-        GrapplePose.cs         # the left arm turned toward the grappling hook, eased in and out
+        ReachPose.cs           # an arm reaching toward a point, eased in and out: the grappling hook's rope, a sap extractor's tap hole
         FlightPose.cs          # the creative-flight pose: legs sway and trail bent back, the torso leans, scaling with flight speed to the PlayerConfig.Flight* caps
         LimbFrames.cs          # the arm-frame builders (FrameOf, UpperFrame, ForeFrame, Blend) and the shoulder socket
         PoseBuilder.cs         # assembles the frame's joint pose: gait and jump blend, then swim, mods, jab, throw and use in order

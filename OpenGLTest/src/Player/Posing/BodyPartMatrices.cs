@@ -100,6 +100,7 @@ internal sealed class BodyPartMatrices
             BowArm(pivot, side, ref upper, ref fore);
             PourArm(pivot, side, ref upper, ref fore);
             GrappleReach(pivot, side, ref upper, ref fore);
+            TapReach(pivot, side, ref upper, ref fore);
             if (side > 0f && _model.Eating.Weight > 0f && Matrix4x4.Invert(torsoFrame, out var toTorso))
             {
                 var target = Vector3.Transform(_model.Eating.HandTarget(backOffset, _model.ArmsSwapped), Head() * toTorso);
@@ -154,7 +155,7 @@ internal sealed class BodyPartMatrices
             _model.Pour.ApplyArm(shoulder, Vector3.Transform(hand, toTorso), _model.HandDepth(), ref upper, ref fore);
         }
 
-        // A grappling hook's rope: the left fist reaches along it toward the hook (GrapplePose.HandTarget), worked out in
+        // A grappling hook's rope: the left fist reaches along it toward the hook (ReachPose.HandTarget), worked out in
         // the world from the shoulder and brought into the torso's space like the pour's; the right hand keeps its hold
         void GrappleReach(Vector3 pivot, float side, ref Quaternion upper, ref Quaternion fore)
         {
@@ -162,11 +163,28 @@ internal sealed class BodyPartMatrices
             if (side >= 0f || _model.ArmsSwapped || grapple.Weight <= 0.001f
                 || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
             var shoulder = pivot - Pivot("Torso") + _model.ShoulderPull(false);
-            var hand = GrapplePose.HandTarget(Vector3.Transform(shoulder, torsoFrame), grapple.Target,
+            var hand = ReachPose.HandTarget(Vector3.Transform(shoulder, torsoFrame), grapple.Target,
                 PlayerRig.UpperArmLength - _model.HandDepth());
             var (solvedUpper, solvedFore) = ArmSolver.Reach(Vector3.Transform(hand, toTorso) - shoulder,
                 new Vector3(-0.6f, -1f, 0.3f), -_model.HandDepth());
             var weight = MathUtils.SmoothStep(grapple.Weight);
+            LimbFrames.Blend(ref upper, solvedUpper, weight);
+            LimbFrames.Blend(ref fore, solvedFore, weight);
+        }
+
+        // A sap extractor held to a tap hole: the right fist reaches the tool's spout onto the bark (ReachPose.HandTarget),
+        // worked out in the world like the pour's; the extractor is the main hand's, so not while the arms are swapped
+        void TapReach(Vector3 pivot, float side, ref Quaternion upper, ref Quaternion fore)
+        {
+            var tap = _model.TapArm;
+            if (side <= 0f || _model.ArmsSwapped || tap.Weight <= 0.001f
+                || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
+            var shoulder = pivot - Pivot("Torso") + _model.ShoulderPull(true);
+            var hand = ReachPose.HandTarget(Vector3.Transform(shoulder, torsoFrame), tap.Target,
+                PlayerRig.UpperArmLength - _model.HandDepth());
+            var (solvedUpper, solvedFore) = ArmSolver.Reach(Vector3.Transform(hand, toTorso) - shoulder,
+                new Vector3(0.6f, -1f, 0.3f), -_model.HandDepth());
+            var weight = MathUtils.SmoothStep(tap.Weight);
             LimbFrames.Blend(ref upper, solvedUpper, weight);
             LimbFrames.Blend(ref fore, solvedFore, weight);
         }
