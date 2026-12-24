@@ -49,6 +49,9 @@ internal sealed class WorldFireHost : IFireHost
 
         _world.Edits.RemoveBlock(cell, _nobody, predicted: false, burnt: true);
         if (!_chunks.TryGetCell(x, y, z, out var after, out _) || after == id) return;
+        // Wood gives way with its own crack; a leaf goes without a sound
+        if (profile.AshChance > 0f && BlockType.BreakSfxOf(id) is { } crack)
+            _world.Sounds.PlayAt(crack, cell + new Vector3(0.5f));
         if (whole) _drops.SpawnLoot(id, cell, state: state);
         else if (Random.Shared.NextSingle() < profile.AshChance) _drops.Spawn(_ash, cell);
     }

@@ -5,7 +5,7 @@ namespace VoxelEngine.Config;
 public static class FireConfig
 {
     /// <summary>How easily a spreading fire lights wood that names no number of its own.</summary>
-    public const float WoodCatch = 0.45f;
+    public const float WoodCatch = 0.55f;
 
     /// <summary>Seconds a block of wood burns, on average.</summary>
     public const float WoodBurnSeconds = 30f;
@@ -30,7 +30,7 @@ public static class FireConfig
     public const float TickSeconds = 0.5f;
 
     /// <summary>The chance one fire tick of a cell tries to spread (to one cell in reach), under a clear sky.</summary>
-    public const float SpreadChance = 0.22f;
+    public const float SpreadChance = 0.3f;
 
     /// <summary>How many times a fire may hand itself on, counted from the strike: each cell it lights carries one
     /// less, and a cell with none left burns out without spreading. What keeps a careless strike to a few trees.</summary>
@@ -49,10 +49,10 @@ public static class FireConfig
     public const int MaxCells = 1536;
 
     /// <summary>The chance a tick puts out a cell under open sky in full rain (scaled by how hard it rains there).</summary>
-    public const float RainDouseChance = 0.12f;
+    public const float RainDouseChance = 0.05f;
 
     /// <summary>A storm's extra douse chance on top of the rain's.</summary>
-    public const float StormDouseChance = 0.12f;
+    public const float StormDouseChance = 0.08f;
 
     /// <summary>The share of its spread chance a fire under open sky keeps in full rain; a storm takes the rest too.</summary>
     public const float RainSpreadFactor = 0.25f;
@@ -68,7 +68,7 @@ public static class FireConfig
     public const int MaxHeatCells = 256;
 
     /// <summary>The most point lights burning blocks add to a frame, one for each cluster nearest the eye.</summary>
-    public const int MaxLights = 6;
+    public const int MaxLights = 4;
 
     /// <summary>Burning cells this close (blocks) share one point light.</summary>
     public const float LightClusterBlocks = 5f;

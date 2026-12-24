@@ -46,6 +46,10 @@ public sealed class BlockFireManager : IBurningCells
     /// <summary>Whether fire hands itself on to other blocks (<c>/firespread</c>); a lit block burns either way.</summary>
     public bool SpreadEnabled { get; set; } = true;
 
+    /// <summary>Told of every fire that ends where the world is authoritative (the cell and why), for what the end
+    /// sounds like; a client's mirror leaves it unset.</summary>
+    public Action<int, int, int, FireEnd>? Ended { get; set; }
+
     /// <summary>Whether changes are kept for <see cref="DrainJournal"/>: a server's, which has clients to tell.</summary>
     public bool Journals { get; set; }
 
@@ -338,5 +342,6 @@ public sealed class BlockFireManager : IBurningCells
         Version++;
         if (_ends.Count < MaxKeptEnds) _ends.Add((new Vector3(x, y, z), end, cell.IsSpark));
         if (Journals) _journal.Add(new FireChange(x, y, z, null, end));
+        if (!cell.IsSpark) Ended?.Invoke(x, y, z, end);
     }
 }

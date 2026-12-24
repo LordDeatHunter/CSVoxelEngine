@@ -564,6 +564,13 @@ public class World
             _serverMode = serverMode;
             _clientMode = clientMode;
             Fires.Journals = serverMode;
+            // Water on a fire hisses for everyone near (a client hears the server's)
+            if (!clientMode)
+                Fires.Ended = (x, y, z, end) =>
+                {
+                    if (end == Simulation.Fire.FireEnd.Doused)
+                        Sounds.PlayAt(SfxLibrary.QuenchGroup, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
+                };
             _randomTicks = new RandomTickManager(_dropManager, _fluidManager, _leafDecay, _falling);
             // A client never searches the worldgen spawn: it has no terrain of its own, so it
             // starts at the server's spawn (or a fixed placeholder until one is known).

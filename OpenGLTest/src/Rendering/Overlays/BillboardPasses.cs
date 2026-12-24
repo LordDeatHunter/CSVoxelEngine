@@ -104,6 +104,18 @@ internal sealed class BillboardPasses
             Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);
     }
 
+    /// <summary>Draws the blocks on fire: the char on their faces and the flames off them
+    /// (<see cref="BlockFireRenderer"/>), one batch for all of them.</summary>
+    internal void RenderBlockFires(Camera camera, Simulation.Fire.BlockFireManager fires, Chunks.ChunkManager chunks)
+    {
+        if (camera == null || _owner.BlockFire == null || fires.Count == 0) return;
+
+        _owner.BlockFire.Render(fires, chunks, camera.GetViewProjection(), camera.RenderEye, _owner.AtlasTexture,
+            Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);
+        // The fire batch binds the block atlas to unit 0 itself
+        Units.InvalidateTextureUnits();
+    }
+
     internal void RenderFootprints(Camera camera, IReadOnlyList<Footprint> prints)
     {
         if (camera == null || prints.Count == 0 || _owner.Footprints == null) return;

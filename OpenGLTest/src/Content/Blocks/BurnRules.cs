@@ -7,8 +7,8 @@ namespace VoxelEngine.Content.Blocks;
 /// <summary>
 /// What burns, as a rule over block data instead of a list: a block that names <c>flammable</c> burns as it says
 /// (<see cref="FlammableDefinition"/>; the bare <c>true</c> is kindling, a leaf or a plant), and every other block of
-/// wood burns as wood without saying so. Wood is a block that sounds like it (<c>sfx: hit_wood</c>) or grows as it
-/// (the <c>tree_wood</c> renderer): logs, planks, slabs, stairs, fences, doors, beams, chests and wooden machines.
+/// wood burns as wood without saying so. Wood is a block that sounds like it (<c>sfx: hit_wood</c>, so a crystal
+/// tree's trunk is none): logs, planks, slabs, stairs, fences, doors, beams, chests and wooden machines.
 /// Nothing else burns: grass and dirt neither catch nor carry fire. A wooden block that must not burn writes
 /// <c>"flammable": false</c>, and the rule never lights what could not be removed cleanly: a fluid, a cell of a
 /// multiblock, an unbreakable or site-locked block.
@@ -21,7 +21,7 @@ public static class BurnRules
     {
         var declared = definition.Flammable;
         if (declared is { Burns: false }) return null;
-        var wood = IsWood(sfx, renderer);
+        var wood = IsWood(sfx);
         if (declared == null && (!wood || !CanBurnAway(definition, renderer))) return null;
 
         // Kindling by default when the file says it burns and it is no wood: a leaf, a plant, cloth
@@ -40,9 +40,9 @@ public static class BurnRules
         return profile;
     }
 
-    /// <summary>Whether a block with this hit sound and renderer is made of wood.</summary>
-    public static bool IsWood(string sfx, BlockRenderer renderer) =>
-        sfx == SfxLibrary.WoodGroup || renderer == BlockRenderer.TreeWood;
+    /// <summary>Whether a block with this hit sound is made of wood.</summary>
+    public static bool IsWood(string sfx) =>
+        sfx == SfxLibrary.WoodGroup;
 
     // What the wood rule may light without being asked: nothing a burn could not take out whole
     private static bool CanBurnAway(BlockDefinition definition, BlockRenderer renderer) =>

@@ -443,6 +443,8 @@ internal sealed class WorldRenderer
         renderManager.Billboards.RenderFootprints(Camera, _world.Footprints.Prints);
         renderManager.Billboards.RenderLeafParticles(Camera, _leaves.Particles);
         SetGlow(renderManager, true);
+        // The burning blocks first: their flames write depth, so the embers and smoke they throw sort against them
+        renderManager.Billboards.RenderBlockFires(Camera, _world.Fires, _chunkManager);
         renderManager.Billboards.RenderFireParticles(Camera, _fire);
         // Lava embers are a second batch; the renderer re-uploads with BufferSubData, so two
         // calls a frame are safe. The batches are not depth-sorted against each other, which

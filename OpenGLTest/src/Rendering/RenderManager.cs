@@ -206,6 +206,7 @@ public class RenderManager : IDisposable
     // cubes. Null until LoadResources builds it.
     private LeafParticleRenderer? _leaves;
     private FireParticleRenderer? _fire;
+    private Overlays.BlockFireRenderer? _blockFire;
     private BubbleParticleRenderer? _bubbles;
     private FootprintRenderer? _footprints;
     private SliceTrailRenderer? _sliceTrails;
@@ -422,6 +423,7 @@ public class RenderManager : IDisposable
     internal uint AtlasTexture => textureAtlas;
     internal LeafParticleRenderer? Leaves => _leaves;
     internal FireParticleRenderer? Fire => _fire;
+    internal Overlays.BlockFireRenderer? BlockFire => _blockFire;
     internal BubbleParticleRenderer? Bubbles => _bubbles;
 
     internal FootprintRenderer? Footprints => _footprints;
@@ -628,6 +630,7 @@ public class RenderManager : IDisposable
         _vignette = new DamageVignetteRenderer(gl);
         _leaves = new LeafParticleRenderer(gl);
         _fire = new FireParticleRenderer(gl);
+        _blockFire = new Overlays.BlockFireRenderer(gl);
         _bubbles = new BubbleParticleRenderer(gl);
         _footprints = new FootprintRenderer(gl);
         _sliceTrails = new SliceTrailRenderer(gl, linearOutput: true);
@@ -1276,6 +1279,7 @@ public class RenderManager : IDisposable
         _vignette?.Dispose();
         _leaves?.Dispose();
         _fire?.Dispose();
+        _blockFire?.Dispose();
         _bubbles?.Dispose();
         _footprints?.Dispose();
         _sliceTrails?.Dispose();

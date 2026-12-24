@@ -413,6 +413,26 @@ public sealed class CommandDispatcherTests
     }
 
     [Fact]
+    public void FireSpreadIsSwitchedByOperatorsOnlyAndAnsweredWhenAsked()
+    {
+        Assert.True(_host.FireSpread);
+        Run("/firespread off", CommandPermission.Everyone);
+        Assert.True(_host.FireSpread);
+
+        Run("/firespread off");
+        Assert.False(_host.FireSpread);
+        Assert.Single(_host.Announced);
+
+        // Asked without a word it says which it is and changes nothing
+        Run("/firespread");
+        Assert.False(_host.FireSpread);
+        Assert.Contains("off", _host.LastReply);
+
+        Run("/firespread on");
+        Assert.True(_host.FireSpread);
+    }
+
+    [Fact]
     public void ACommandThatNeedsAPlayerRefusesASourceWithNone()
     {
         var replies = new List<string>();

@@ -83,14 +83,25 @@ public sealed class EmberShardTests : IDisposable
     }
 
     [Fact]
-    public void AnUnfinishedPileOrPlainGroundSpendsNothing()
+    public void AnUnfinishedPileOrPlainGroundTakesOnlyAFlameThatSpendsNothing()
     {
         Put(Pile.Id, (byte)(Pile.StackMax - 1));
-        Assert.False(Click());
+        Click();
         Put(_world.Stone);
-        Assert.False(Click());
+        Click();
         Assert.Empty(_world.World.Campfires.LitCells);
+        // What does not burn carries a small flame on the struck face, never a fire of its own
+        Assert.False(_world.World.Fires.IsBurning(Cell.X, Cell.Y, Cell.Z));
         Assert.Equal(Stack, Left);
+    }
+
+    [Fact]
+    public void WoodCatchesFireForOneShard()
+    {
+        Put(ContentRegistry.RequireBlock("oak_planks").Id);
+        Assert.True(Click());
+        Assert.True(_world.World.Fires.IsBurning(Cell.X, Cell.Y, Cell.Z));
+        Assert.Equal(Stack - 1, Left);
     }
 
     [Fact]

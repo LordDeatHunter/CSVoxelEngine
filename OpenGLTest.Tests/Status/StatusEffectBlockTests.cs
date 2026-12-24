@@ -2,6 +2,7 @@ using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Interaction;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Fire;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Status;
@@ -13,7 +14,8 @@ namespace VoxelEngine.Tests.Status;
 /// The status effects' block interaction: the pure rule (<see cref="StatusEffectBlockRule"/>) reads
 /// only the block flags and the action flags, never effect names; the writer
 /// (<see cref="StatusEffectBlockWriter"/>) runs every edit hook, never empties a cell that holds
-/// something up, never freezes the body in, skips unloaded cells and stays inside its caps.
+/// something up, never freezes the body in, skips unloaded cells and stays inside its caps. An ignite
+/// writes no cell: it sets kindling on fire (<see cref="BlockFireManager"/>) and leaves worked wood alone.
 /// </summary>
 public sealed class StatusEffectBlockTests
 {
@@ -29,6 +31,7 @@ public sealed class StatusEffectBlockTests
         public required LeafDecayManager LeafDecay;
         public required FallingBlockManager Falling;
         public required StatusEffectBlockWriter Writer;
+        public required BlockFireManager Fires;
     }
 
     // One loaded chunk at the origin with a stone floor at y = 0, and a writer over it
@@ -46,15 +49,20 @@ public sealed class StatusEffectBlockTests
         var fluids = new FluidManager();
         var leafDecay = new LeafDecayManager();
         var falling = new FallingBlockManager();
-        var writer = new StatusEffectBlockWriter(chunks, fluids, leafDecay, falling);
+        var fires = new BlockFireManager();
+        var writer = new StatusEffectBlockWriter(chunks, fluids, leafDecay, falling)
+        {
+            Fires = fires, FireHost = new StubFireHost { Chunks = chunks },
+        };
         return new Rig
         {
             Chunks = chunks, Chunk = chunk, Fluids = fluids, LeafDecay = leafDecay, Falling = falling, Writer = writer,
+            Fires = fires,
         };
     }
 
     [Fact]
-    public void TheRuleBurnsFreezesAndThawsOnlyWhatItsFlagsAllow()
+    public void TheRuleLightsFreezesAndThawsOnlyWhatItsFlagsAllow()
     {
         var leaf = Id("oak_leaves");
         var water = Id("water");
@@ -66,14 +74,15 @@ public sealed class StatusEffectBlockTests
         const StatusEffectBlockAction all = StatusEffectBlockAction.Ignite | StatusEffectBlockAction.Freeze
             | StatusEffectBlockAction.Thaw;
 
-        Assert.True(StatusEffectBlockRule.TryConvert(leaf, 0, StatusEffectBlockAction.Ignite, true, out var id, out var state));
-        Assert.Equal(BlockType.Air, id);
-        Assert.Equal(0, state);
-        Assert.False(StatusEffectBlockRule.TryConvert(leaf, 0,
-            StatusEffectBlockAction.Freeze | StatusEffectBlockAction.Thaw, true, out _, out _));
+        // An ignite converts nothing: it lights kindling, and only kindling (never worked wood)
+        Assert.True(StatusEffectBlockRule.Lights(leaf, StatusEffectBlockAction.Ignite));
+        Assert.False(StatusEffectBlockRule.Lights(leaf, StatusEffectBlockAction.Freeze | StatusEffectBlockAction.Thaw));
+        Assert.False(StatusEffectBlockRule.Lights(Id("oak_planks"), all));
+        Assert.False(StatusEffectBlockRule.Lights(stone, all));
+        Assert.False(StatusEffectBlockRule.TryConvert(leaf, 0, all, true, out _, out _));
 
         Assert.True(StatusEffectBlockRule.TryConvert(water, FluidState.Source, StatusEffectBlockAction.Freeze, true,
-            out id, out state));
+            out var id, out var state));
         Assert.Equal(BlockType.FreezesToById[water], id);
         Assert.False(BlockType.IsFluid(id));
         Assert.Equal(0, state);
@@ -136,26 +145,38 @@ public sealed class StatusEffectBlockTests
     }
 
     [Fact]
-    public void ABurnedLeafRunsTheFluidAndLeafDecayHooks()
+    public void AnIgniteSetsALeafOnFireAndWritesNoCell()
     {
         var rig = Setup();
         var leaf = Id("oak_leaves");
-        var water = Id("water");
+        var planks = Id("oak_planks");
         rig.Chunk.SetBlockRaw(5, 1, 5, leaf, 0);
-        rig.Chunk.SetBlockRaw(6, 1, 5, water, FluidState.Source);
+        rig.Chunk.SetBlockRaw(6, 1, 5, planks, 0);
         rig.Chunk.TakeSnapshot(null);
-        Assert.False(rig.Chunk.ModifiedSinceSave);
-        Assert.Equal(0, rig.Fluids.PendingCells);
-        Assert.Equal(0, rig.LeafDecay.PendingCells);
 
         rig.Writer.BeginFrame();
         Assert.Equal(1, rig.Writer.Apply(new Vector3(5.5f, 1f, 5.5f), StatusEffectBlockAction.Ignite));
 
-        Assert.Equal(BlockType.Air, rig.Chunks.GetBlockGlobal(5, 1, 5));
-        Assert.Equal(water, rig.Chunks.GetBlockGlobal(6, 1, 5));
-        Assert.True(rig.Chunk.ModifiedSinceSave);
-        Assert.True(rig.Fluids.PendingCells > 0);
-        Assert.True(rig.LeafDecay.PendingCells > 0);
+        // The leaf burns where it stands; what a player built of wood beside it does not catch from a spell
+        Assert.Equal(leaf, rig.Chunks.GetBlockGlobal(5, 1, 5));
+        Assert.True(rig.Fires.IsBurning(5, 1, 5));
+        Assert.False(rig.Fires.IsBurning(6, 1, 5));
+        Assert.False(rig.Chunk.ModifiedSinceSave);
+    }
+
+    [Fact]
+    public void AFreezePutsOutTheFiresInItsReach()
+    {
+        var rig = Setup();
+        rig.Chunk.SetBlockRaw(5, 1, 5, Id("oak_leaves"), 0);
+        rig.Writer.BeginFrame();
+        rig.Writer.Apply(new Vector3(5.5f, 1f, 5.5f), StatusEffectBlockAction.Ignite);
+        Assert.True(rig.Fires.IsBurning(5, 1, 5));
+
+        rig.Writer.Apply(new Vector3(5.5f, 1f, 5.5f), StatusEffectBlockAction.Freeze);
+
+        Assert.False(rig.Fires.IsBurning(5, 1, 5));
+        Assert.Equal(Id("oak_leaves"), rig.Chunks.GetBlockGlobal(5, 1, 5));
     }
 
     [Fact]
@@ -177,24 +198,24 @@ public sealed class StatusEffectBlockTests
     }
 
     [Fact]
-    public void ABlockHoldingSomethingUpNeverBurns()
+    public void ABlockHoldingSomethingUpNeverThaws()
     {
         var rig = Setup();
-        var leaf = Id("oak_leaves");
+        var ice = Id("ice");
         var torch = Id("wall_torch");
         var held = new Vector3(5, 2, 5);
         var torchCell = held + Chunk.CubeFaces[0].normal;
-        rig.Chunk.SetBlockRaw(5, 2, 5, leaf, 0);
+        rig.Chunk.SetBlockRaw(5, 2, 5, ice, 0);
         rig.Chunk.SetBlockRaw((int)torchCell.X, (int)torchCell.Y, (int)torchCell.Z, torch, 0);
-        rig.Chunk.SetBlockRaw(6, 2, 6, leaf, 0);
+        rig.Chunk.SetBlockRaw(6, 2, 6, ice, 0);
         Assert.True(BlockSupport.IsHeldUpBy(torch, 0, torchCell, held));
 
         rig.Writer.BeginFrame();
-        Assert.Equal(1, rig.Writer.Apply(new Vector3(5.5f, 2f, 5.5f), StatusEffectBlockAction.Ignite));
+        Assert.Equal(1, rig.Writer.Apply(new Vector3(5.5f, 2f, 5.5f), StatusEffectBlockAction.Thaw));
 
-        Assert.Equal(leaf, rig.Chunks.GetBlockGlobal(5, 2, 5));
+        Assert.Equal(ice, rig.Chunks.GetBlockGlobal(5, 2, 5));
         Assert.Equal(torch, rig.Chunks.GetBlockGlobal((int)torchCell.X, (int)torchCell.Y, (int)torchCell.Z));
-        Assert.Equal(BlockType.Air, rig.Chunks.GetBlockGlobal(6, 2, 6));
+        Assert.Equal(BlockType.MeltsToById[ice], rig.Chunks.GetBlockGlobal(6, 2, 6));
     }
 
     [Fact]
@@ -207,7 +228,7 @@ public sealed class StatusEffectBlockTests
         for (var z = 4; z <= 6; z++)
             rig.Chunk.SetBlockRaw(x, y, z, leaf, 0);
         var feet = new Vector3(5.5f, 2f, 5.5f);
-        // More leaves in reach than one frame may burn
+        // More leaves in reach than one frame may light
         Assert.True(27 > StatusEffectConfig.MaxBlockWritesPerFrame);
 
         rig.Writer.BeginFrame();
@@ -220,7 +241,7 @@ public sealed class StatusEffectBlockTests
         }
         Assert.Equal(StatusEffectConfig.MaxBlockWritesPerFrame, frame);
 
-        // A new frame burns on
+        // A new frame lights on
         rig.Writer.BeginFrame();
         Assert.True(rig.Writer.Apply(feet, StatusEffectBlockAction.Ignite) > 0);
     }
@@ -268,7 +289,7 @@ public sealed class StatusEffectBlockTests
     }
 
     [Fact]
-    public void AnImpactIgniteBurnsAFlammableBlockWithItsHooks()
+    public void AnImpactIgniteLightsTheKindlingAroundIt()
     {
         var rig = Setup();
         var leaf = Id("oak_leaves");
@@ -278,10 +299,9 @@ public sealed class StatusEffectBlockTests
         rig.Writer.BeginFrame();
         Assert.Equal(1, rig.Writer.ApplyAt(new Vector3(5, 1, 5), 1, StatusEffectBlockAction.Ignite));
 
-        Assert.Equal(BlockType.Air, rig.Chunks.GetBlockGlobal(5, 2, 5));
-        Assert.Equal(Id("stone"), rig.Chunks.GetBlockGlobal(5, 0, 5));
-        Assert.True(rig.Chunk.ModifiedSinceSave);
-        Assert.True(rig.LeafDecay.PendingCells > 0);
+        Assert.True(rig.Fires.IsBurning(5, 2, 5));
+        Assert.Equal(leaf, rig.Chunks.GetBlockGlobal(5, 2, 5));
+        Assert.Equal(1, rig.Fires.Count);
     }
 
     [Fact]
@@ -303,7 +323,8 @@ public sealed class StatusEffectBlockTests
             written += rig.Writer.Apply(new Vector3(0.5f, 1f, 1.5f), StatusEffectBlockAction.Ignite);
 
         Assert.Equal(1, written);
-        Assert.Equal(BlockType.Air, rig.Chunks.GetBlockGlobal(0, 1, 1));
+        Assert.True(rig.Fires.IsBurning(0, 1, 1));
+        Assert.Equal(1, rig.Fires.Count);
         for (var y = 0; y <= 2; y++)
         for (var z = 0; z <= 2; z++)
             Assert.Equal(leaf, unready.GetLocalBlock(Chunk.Size - 1, y, z));
