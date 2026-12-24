@@ -80,8 +80,13 @@ public static class OutpostStamp
             }
             state = chunk.State;
             foreach (var hut in site.Huts)
-                StructureStamper.Stamp(blocks, ref state, worldX0, worldY0, worldZ0, hut.Template, hut.Turns, hut.OriginX,
-                    hut.OriginY, hut.OriginZ, int.MinValue, int.MaxValue);
+            {
+                if (!StructureStamper.Stamp(blocks, ref state, worldX0, worldY0, worldZ0, hut.Template, hut.Turns,
+                        hut.OriginX, hut.OriginY, hut.OriginZ, int.MinValue, int.MaxValue))
+                    continue;
+                // A template's ore crates become the ore this outpost's depth holds
+                OutpostCrates.MatchOres(blocks, ref state, site, hut, worldX0, worldY0, worldZ0);
+            }
         }
     }
 
@@ -149,6 +154,7 @@ public static class OutpostStamp
         if (y == site.FloorY && IsPropColumn(site, x, z - 1) && site.Holds(x, y + 1, z)
             && SplitMix64.Unit(HellBiomes.Hash(x, y, z, LanternSalt), 0) < OutpostConfig.HallLanternChance)
             return (Lantern, Standing);
+        if (CrateConfig.Enabled && OutpostCrates.HallHolds(site, x, y, z)) return OutpostCrates.CrateAt(site, x, y, z);
         if (y > site.FloorY + 1 && site.ShellDistance(x, y, z) > 0.8f
                                 && SplitMix64.Unit(HellBiomes.Hash(x, y, z, WebSalt), 0) < OutpostConfig.HallWebChance)
             return (Cobweb, 0);
@@ -176,6 +182,7 @@ public static class OutpostStamp
         {
             var frame = t % OutpostConfig.FrameStep == 0;
             var ropeHere = t == bridge.SideRopeStep;
+            var crateSide = CrateConfig.Enabled ? OutpostCrates.GallerySide(site, gallery, bridge, t) : 0;
             for (var side = -1; side <= 1; side++)
             {
                 var (x, z) = gallery.Column(site.CenterX, site.CenterZ, t, side);
@@ -187,7 +194,10 @@ public static class OutpostStamp
                 for (var h = 0; h < OutpostConfig.GalleryHeight; h++)
                 {
                     if (site.Holds(x, floor + h, z)) continue;
-                    var (id, cellState) = GalleryCell(gallery, t, side, h, frame, decked, ropeHere, across, x, floor + h, z);
+                    // An ore crate against the wall of a bay, on the lane's solid floor
+                    var (id, cellState) = h == 0 && side != 0 && side == crateSide
+                        ? OutpostCrates.CrateAt(site, x, floor, z)
+                        : GalleryCell(gallery, t, side, h, frame, decked, ropeHere, across, x, floor + h, z);
                     chunk.Set(x, floor + h, z, id, cellState);
                 }
 

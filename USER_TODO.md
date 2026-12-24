@@ -421,6 +421,21 @@ fully opaque and tileable on both axes.
 - [ ] **Slime block** — `slime_block.png`. Opaque, green gel in 4x4-texel cells with rims and
   glints; tileable on both axes (greedy-merged faces repeat it).
 
+### Crates
+
+- [ ] **Crates and the barrel** - `blocks/crate_wooden_side.png`, `crate_wooden_front.png`, `crate_wooden_top.png` (the
+  supply crate: framed oak boards with a diagonal brace, an arrow burned into the front), `crate_tool_side.png`,
+  `crate_tool_front.png`, `crate_tool_top.png` (dark upright boards under two pale battens, crossed tools on the front),
+  `crate_reinforced_side.png`, `crate_reinforced_top.png` (iron straps and rivets), `barrel_side.png`, `barrel_top.png`
+  (staves and two hoops), `crate_ore_side.png` (the open ore box) and `crate_inside.png` (the dark inside), all from
+  `tools/generate-crate-tiles.py`: 32x32, the oak planks tile's browns and the iron ingot's grays only. A replacement
+  keeps the windows the models crop: a crate side shows columns 2..29 and rows 0..31 (rows 0..7 the lid's edge), the
+  ore box rows 16..31, a top columns and rows 2..29 (`models/block/crate.json`, `crate_ajar.json`, `barrel.json`,
+  `ore_crate.json`, `ore_crate_low.json`; the models themselves are stand-ins too). Delete the script with the last tile.
+- [ ] **Ore heaps** - `blocks/ore_heap_copper.png`, `_tin`, `_lead`, `_silver`, `_iron`, `_gold`, `_coal`: the raw ore in
+  an ore crate, lumps drawn by `tools/generate-crate-tiles.py` in the six most used shades of each ore's own chunk
+  sprite (`items/malachite_ore.png` and so on). 32x32, seamless; the heap's boxes crop small windows anywhere in it.
+
 ### Other
 
 - [ ] **Cassiterite ore block** — `cassiterite_ore.png` (the block tile; the item sprite above is a separate file

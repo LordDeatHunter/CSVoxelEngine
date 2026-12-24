@@ -354,6 +354,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   finder behind cave-biomes.json, the eye probe (EyeCaveBiomeProbeTests), the cave
                                #   dressing's rules and its spot finder (CaveDressingTests, CaveDressingSpotTests), the saltpeter and
                                #   magnetite (CaveMineralsTests), the
+                               #   cave floor crates' rules (CaveCratesTests) and their counts and spots over three seeds
+                               #   with the outposts' ore crates (CrateSpotTests, a process of its own), the
                                #   jungle groves (JungleGroveTests) (mirrors
                                #   src/WorldGen/Caves)
     Coast/                     # shore kinds per climate, low cliffs, offshore feature sites, shapes and stamp
@@ -372,7 +374,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
                                #   flora (mirrors src/WorldGen/Sky)
     Outposts/                  # the abandoned outposts: a pure site under its cover, posts, ropes and lanterns held
-                               #   across chunk seams, none in a Legacy world (OutpostTests)
+                               #   across chunk seams, its ore crates of the depth's ores on solid floor off the lanes,
+                               #   none in a Legacy world (OutpostTests)
     Dens/                      # the spider dens: a pure site, the cavern's dressing and heart chest, the cracks open
                                #   past the shell, the point lookup (mirrors src/WorldGen/Dens)
     Structures/                # templates, the ruins and their waystone satellites, the battle towers (TowerShellTests:
@@ -425,6 +428,8 @@ tools/                                # asset generators: models, animation clip
                                       #   bulkier, empty handed: its dagger is the held item) .bbmodels (rigs from proportions,
                                       #   shared clips) and palette skins on the hell script's machinery;
                                       #   --check
+  generate-crate-tiles.py             # placeholder crate, barrel and ore box tiles from the oak planks and iron ingot
+                                      #   shades, and an ore heap tile per ore from its chunk sprite's shades
   generate-chest-textures.py          # chest skins, embedded wooden skin and six matching block tiles per variant; --check
   generate-tower-lock-textures.py     # deterministic placeholder tower_door (portcullis cutout) and
                                       #   tower_altar_top tiles, stdlib PNG writer, small palettes; listed in USER_TODO.md; --check

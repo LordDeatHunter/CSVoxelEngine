@@ -1865,6 +1865,27 @@ the cell and the seed read against the chunk's own cells (a neighbor outside the
   stone and permafrost that face the cave turn to ice, one cell deep (gathered before any is written, since ice does not
   occlude), and still water with air over it freezes over.
 
+**Crates** (`WorldGen/Caves/CaveCrates.cs`, tuning `CrateConfig`, switch `Crates`, Dynamic only) are stood by a pass of
+their own in the same stage, right after the dressing, so they take only cells it left open. Unlike a pot a crate is
+**mined** (no `cutBySwings`: a punch or a blade's swing only chips it, an axe is quick, see "Crates" in
+`content-blocks-items.md`), and each kind spills its own table: the `wooden_crate` (supplies), the `provision_barrel`
+(food), the `tool_crate` (fittings, now and then a tool) and the rare `reinforced_crate` (cast metal, sometimes gear).
+A crate takes an air cell on rock or soil with air over it, against a wall, at least `CaveMinDepth` under its column's
+top, never in the magma deep, a sea hollow or a volcano's dungeon, and only where it **leaves the way round it open**
+(`CaveCrates.LeavesTheWayOpen`: of the eight cells round it, the ones a body can stand in that share a face with it form
+one run, so a corridor one cell wide or a corner a body would cut through is refused). It never stands on a chunk's
+border cells, whose neighbors the chunk cannot read. They are lone finds: `CaveChance` of the fitting cells, about one
+crate to twenty pots, `OutpostNearBoost` times likelier in a chunk within `OutpostNearRadius` of an abandoned outpost's
+center. Which crate it is follows the depth under the column's top and the cave biome (`CaveCrates.KindAt`: supplies
+and barrels near the surface, tool and reinforced crates a growing share from `MidDepth` and `DeepDepth` down; the
+fungal, jungle and frozen caves keep more barrels, the desert's more plain crates, a crystal cave more banded ones).
+One in `StackChance` carries a second crate where the cave is high enough, each is turned by its hash, and
+`AjarChance` of those that can stand open have the lid askew (never the lower crate of a stack). The ore crates belong
+to the outposts and mineshafts (see "Abandoned outposts" in `layers-and-structures.md`). `CaveCratesTests` (the rules
+on hand-built chunks), `CrateSpotTests` (counts and a spot per kind over three seeds: 1,100 to 1,260 sampled cave
+chunks held 68 to 83 crates away from an outpost and 174 round one, to 1,300 to 1,650 pots; it swaps the seed, so it
+runs in a process of its own); `visual-examples/crates.json` (`VOXEL_TIME=1494`).
+
 A lake plan's terrain probe skips the pass, like the other cave life. `CaveDressingTests` (rules on hand-built chunks),
 `CaveDressingSpotTests` (prints a spot per kind in generated terrain); `visual-examples/cave-dressing.json`
 (`VOXEL_TIME=147`).

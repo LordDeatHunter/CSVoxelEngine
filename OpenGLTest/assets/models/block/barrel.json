@@ -1,0 +1,65 @@
+{
+    // A barrel standing on end, a full 16 px tall: a 12 px core with a one-pixel slab on each side, so its plan is a stepped
+    // round. The boxes do not overlap, and UVs are the defaults (each face crops #side or #top).
+    "textures": {
+        "particle": "#side"
+    },
+    "elements": [
+        {
+            "from": [2, 0, 2],
+            "to": [14, 16, 14],
+            "faces": {
+                "north": { "texture": "#side" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#top" }
+            }
+        },
+        {
+            "from": [4, 0, 1],
+            "to": [12, 16, 2],
+            "faces": {
+                "north": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#top" }
+            }
+        },
+        {
+            "from": [4, 0, 14],
+            "to": [12, 16, 15],
+            "faces": {
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#top" }
+            }
+        },
+        {
+            "from": [1, 0, 4],
+            "to": [2, 16, 12],
+            "faces": {
+                "west": { "texture": "#side" },
+                "north": { "texture": "#side" },
+                "south": { "texture": "#side" },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#top" }
+            }
+        },
+        {
+            "from": [14, 0, 4],
+            "to": [15, 16, 12],
+            "faces": {
+                "east": { "texture": "#side" },
+                "north": { "texture": "#side" },
+                "south": { "texture": "#side" },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#top" }
+            }
+        }
+    ]
+}

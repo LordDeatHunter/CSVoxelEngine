@@ -1,0 +1,19 @@
+{
+  // A broken provision barrel: a plank or two of its staves and the food that kept
+  "pools": [
+    { "rolls": { "min": 1, "max": 2 }, "entries": [ { "item": "item/plank" } ] },
+    {
+      "rolls": { "min": 2, "max": 3 },
+      "entries": [
+        { "empty": true, "weight": 2 },
+        { "item": "item/bread", "weight": 4, "count": { "min": 1, "max": 3 } },
+        { "item": "item/apple", "weight": 3, "count": { "min": 2, "max": 4 } },
+        { "item": "item/date", "weight": 2, "count": { "min": 2, "max": 4 } },
+        { "item": "item/cooked_boar_meat", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "item/cooked_cod", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "item/salt", "weight": 2, "count": { "min": 1, "max": 3 } },
+        { "item": "item/flour", "weight": 2, "count": { "min": 1, "max": 3 } }
+      ]
+    }
+  ]
+}

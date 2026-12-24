@@ -152,6 +152,23 @@ deck under the floor, the lane, the deepest prop and rope under it) builds or re
 under an outpost never wait on it (PERF G20; `stampGates: false` digs the galleries everywhere, and
 `OutpostTests.AChunkOutsideTheGalleryBandIsTheSameWithoutThePlan` proves the two fills identical). Generated lanterns are stocked with a fragile everfuel like every
 structure's (see "Fragile everfuel" in `player-systems.md`), so an outpost is lit when found.
+
+**Ore crates** (`OutpostCrates`, tuning `CrateConfig`, switch `Crates`). What the miners dug stands in open boxes
+heaped with raw ore, one block per ore (`ore_crate_copper`, `_tin`, `_lead`, `_iron`, `_silver`, `_gold`, `_coal`;
+see "Crates" in `content-blocks-items.md`). A site works **one ore** (`SiteOre`: a metal whose veins lie at the hall's
+floor, by weight among the generators' own Y bands, `OresAt`; copper lies everywhere) and `SiteOreShare` of its crates
+hold it, the rest coal (`CoalShare`) or another ore of the depth, `LowHeapShare` of them filled only to the rim
+(`CrateAt`, a pure function of the site and the cell). They stand in three places: round the feet of the hall's props
+nearest the center (`HallHolds`: `HallOreChance` of the floor cells beside a prop within `HallPropReach` of the center,
+never on the lanes that cross it), in a gallery's bays (`GallerySide`: `GalleryOreChance` of the steps right after a
+timber frame, on one side lane and only on solid floor, never a bridge's deck, so two lanes stay clear), and wherever a
+hut's template stands one: a template names `ore_crate_coal` for "an ore crate here" and `MatchOres` turns it into the
+site's after the hut is stamped (`outpost_store` holds two beside a wooden crate stack and a provision barrel; the
+smithy holds a tool crate and the hut a wooden crate). Over three seeds an outpost holds 4 to 12 ore crates, about 15 to
+50 raw ore chunks in all (a stray one none); `CrateSpotTests` prints them. The collapsed mineshaft's rooms hold a few
+crates too (`mineshaft_vein` a coal and a tin crate at its face, `mineshaft_landing` a wooden crate and a barrel), and
+the goblin hideout's store a crate and a barrel. `OutpostTests.ItsOreCratesHoldTheOresOfItsDepthOnSolidFloorAndLeaveTheLanesClear`,
+`CrateContentTests`.
 `/locate outpost` (`StructureLocator.TryFindOutpost`, within `LocateRings` cells) names the nearest hall and links a
 teleport onto its floor's center. `OutpostTests` (a pure site under its cover, every post standing on something, every
 rope and lantern held, the cracks opening off the hall and never crossing a gallery's lane, none in a Legacy world), the

@@ -674,6 +674,22 @@ flowers), so a mob behind one is still reachable. **A placement takes the plant'
 the targeted block is `replaceableByPlacement` (the layered snow idiom), so building against a plant
 fills where it stands instead of hovering beside it (`PlacementTests`).
 
+**Crates** are worldgen-only blocks that are mined open for their loot (`hasItem: false`, `sfx: hit_wood`, planks'
+hardness, no `cutBySwings`, so a punch or a blade's swing does not shatter them the way it does a pot; an axe is the
+quick tool). Breaking one spills its table and a plank or two, never the crate. The `wooden_crate` (supplies),
+`tool_crate` (fittings and spares, nothing above copper, tin and lead) and `reinforced_crate` (iron-banded, more than
+twice as hard, cast metal and now and then uncommon gear) share `models/block/crate.json`, a 14 px wide, full-height
+box that stacks, each in its own tiles; they are `facing: horizontal` (the stenciled face) and the first two carry an
+`open` state drawn with `crate_ajar.json` (the lid turned 22.5 degrees), so a generated crate can stand with its lid
+askew and a right-click knocks it either way; nothing is stored. The `provision_barrel` (food) is round in plan
+(`models/block/barrel.json`) and has no facing. The seven **ore crates** (`ore_crate_<copper|tin|lead|iron|silver|gold|coal>`)
+share `models/block/ore_crate.json` and name only their heap tile (`ore_heap_<metal>`); their two `stages` are the
+state byte (0 heaped, 1 filled to the rim, `ore_crate_low.json`), and their loot tables pick the handful by the loot
+pool's `state` (a heaped copper, tin or coal crate 4-6 chunks, lead and iron 3-5, silver 2-4, gold 2-3; to the rim
+about half). Where they stand: "Cave dressing" in `biomes.md` and "Abandoned outposts" in `layers-and-structures.md`.
+Every tile is a placeholder from `tools/generate-crate-tiles.py` (`USER_TODO.md`). `CrateContentTests`;
+`GameServerTests.ACrateOutlastsARemoteSwordSwingAndMinedOpenSpillsItsOreForEveryClient`.
+
 ### Item schema (`assets/data/items/<name>.json`)
 
 ```json
@@ -765,6 +781,7 @@ aimed straight through, and mining refuses fluid cells regardless.
     {
       "rolls": 1,                    // int, {"min":1,"max":3}, or {"provider":"pebble_count"}
       "chance": 0.15,                // the whole pool is skipped otherwise; default 1
+      "state": 1,                    // only for a broken cell whose state byte is this (a staged block's stage); default any
       "entries": [
         { "item": "cobblestone", "weight": 1, "count": 1 },  // count: int or {min,max}; weight default 1
         { "empty": true, "weight": 3 }                       // weighted nothing

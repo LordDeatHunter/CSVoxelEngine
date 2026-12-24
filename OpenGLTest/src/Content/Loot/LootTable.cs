@@ -67,6 +67,7 @@ public sealed class LootTable
         foreach (var pool in _pools)
         {
             if (context.Y < pool.MinY || context.Y > pool.MaxY) continue;
+            if (pool.State != Pool.AnyState && pool.State != context.State) continue;
             if (pool.Chance < 1f && random.NextSingle() >= pool.Chance) continue;
 
             var rolls = pool.Rolls(context, random);
@@ -129,6 +130,13 @@ public sealed class LootTable
         /// <summary>The world-Y band the pool applies in (inclusive); open by default.</summary>
         public int MinY = int.MinValue;
         public int MaxY = int.MaxValue;
+
+        /// <summary><see cref="State"/> of a pool that rolls whatever the broken cell's state byte.</summary>
+        public const int AnyState = -1;
+
+        /// <summary>The state byte of the broken cell the pool applies to (a staged block's stage: a heaped ore
+        /// crate and one filled to the rim drop different handfuls); <see cref="AnyState"/> by default.</summary>
+        public int State = AnyState;
 
         public int Rolls(LootContext context, Random random) => Provider switch
         {

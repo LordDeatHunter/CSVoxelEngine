@@ -1,0 +1,34 @@
+{
+    // A shut crate, authored facing north (the stenciled face): a 14 x 12 px body under a 13 px lid, a full 16 px tall in
+    // all and inset a pixel from the cell, so no face covers a whole cell side (it is a facing block). UVs are the
+    // defaults, which crop each face out of its tile: a side shows columns 2..29 and rows 4..31 of #side, the lid's
+    // edge rows 4..7. One model for every crate; a block names its #side, #front, #top and #inside tiles.
+    "textures": {
+        "particle": "#side"
+    },
+    "elements": [
+        {
+            "from": [1, 0, 1],
+            "to": [15, 12, 15],
+            "faces": {
+                "north": { "texture": "#front" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#inside" },
+                "down": { "texture": "#top" }
+            }
+        },
+        {
+            "from": [1.5, 12, 1.5],
+            "to": [14.5, 16, 14.5],
+            "faces": {
+                "north": { "texture": "#front" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#top" }
+            }
+        }
+    ]
+}

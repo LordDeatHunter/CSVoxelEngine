@@ -1,0 +1,17 @@
+{
+  // A dark-stained crate of fittings and spares (loot/tool_crate.json: gears, chains, handles, now and then a tool).
+  // The wooden crate's rules and model in its own tiles.
+  "name": "Tool Crate",
+  "model": { "parent": "block/crate", "textures": {"side": "crate_tool_side", "front": "crate_tool_front", "top": "crate_tool_top", "inside": "crate_inside"} },
+  "facing": "horizontal",
+  "hardness": 6,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "hasItem": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 1, 0.9375] },
+  "open": {
+    "model": { "parent": "block/crate_ajar", "textures": {"side": "crate_tool_side", "front": "crate_tool_front", "top": "crate_tool_top", "inside": "crate_inside"} },
+    "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 1, 0.9375] }
+  }
+}

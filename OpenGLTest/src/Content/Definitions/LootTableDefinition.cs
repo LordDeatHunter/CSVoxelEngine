@@ -29,6 +29,10 @@ public sealed class LootTableDefinition
 
         /// <summary>The pool only rolls at or below this world Y; default no limit.</summary>
         public int? MaxY { get; set; }
+
+        /// <summary>The pool only rolls for a broken cell whose state byte is this (a <c>stages</c> block's stage);
+        /// default any.</summary>
+        public int? State { get; set; }
     }
 
     /// <summary>One weighted outcome of a pool.</summary>

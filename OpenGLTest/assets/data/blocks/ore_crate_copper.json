@@ -1,0 +1,18 @@
+{
+  // An open crate of raw copper ore, what the miners of an abandoned outpost dug and never hauled out (OutpostCrates; a
+  // mineshaft holds a few too). Mined like planks; breaking it spills the ore and a plank (loot/ore_crate_copper.json),
+  // never the crate. The state byte is its stage: 0 heaped (models/block/ore_crate.json), 1 filled to the rim
+  // (ore_crate_low.json), which holds about half as much. Every ore crate shares the two models and names its heap tile.
+  "name": "Crate of Copper Ore",
+  "model": { "parent": "block/ore_crate", "textures": { "side": "crate_ore_side", "inside": "crate_inside", "ore": "ore_heap_copper" } },
+  "stages": [
+    { "parent": "block/ore_crate", "textures": { "side": "crate_ore_side", "inside": "crate_inside", "ore": "ore_heap_copper" } },
+    { "parent": "block/ore_crate_low", "textures": { "side": "crate_ore_side", "inside": "crate_inside", "ore": "ore_heap_copper" } }
+  ],
+  "hardness": 6,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "hasItem": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.5, 0.9375] }
+}

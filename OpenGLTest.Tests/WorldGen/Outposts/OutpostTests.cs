@@ -103,6 +103,52 @@ public sealed class OutpostTests : IDisposable
     }
 
     [Fact]
+    public void ItsOreCratesHoldTheOresOfItsDepthOnSolidFloorAndLeaveTheLanesClear()
+    {
+        var site = Nearest();
+        var world = new Region(site);
+        int hall = 0, gallery = 0;
+
+        void Check(int x, int y, int z, ushort id)
+        {
+            Assert.True(id == OutpostCrates.Coal || OutpostCrates.FoundAt(id, site.FloorY),
+                $"{BlockType.ById[id].Name} at ({x}, {y}, {z}): its ore has no veins at the hall's depth");
+            Assert.True(BlockType.IsSolid(world.At(x, y - 1, z)), $"the ore crate at ({x}, {y}, {z}) stands on nothing");
+        }
+
+        foreach (var (x, y, z, id, _) in world.Cells())
+        {
+            if (!OutpostCrates.IsOreCrate(id) || !site.Holds(x, y, z)) continue;
+            hall++;
+            Check(x, y, z, id);
+            // The lanes cross the center three wide along both axes
+            Assert.True(Math.Abs(x - site.CenterX) >= 2 && Math.Abs(z - site.CenterZ) >= 2,
+                $"the ore crate at ({x}, {y}, {z}) stands in a lane");
+        }
+
+        foreach (var lane in site.Galleries)
+        for (var t = lane.Start; t <= lane.End; t++)
+        {
+            var here = 0;
+            for (var side = -1; side <= 1; side++)
+            {
+                var (x, z) = lane.Column(site.CenterX, site.CenterZ, t, side);
+                var id = world.At(x, site.FloorY, z);
+                if (!OutpostCrates.IsOreCrate(id) || site.Holds(x, site.FloorY, z)) continue;
+                Assert.NotEqual(0, side);
+                here++;
+                gallery++;
+                Check(x, site.FloorY, z, id);
+            }
+            Assert.True(here <= 1, "a gallery keeps two lanes clear beside a crate");
+        }
+
+        _output.WriteLine($"ore crates: {hall} in the hall, {gallery} in the galleries, site ore "
+                          + BlockType.ById[OutpostCrates.SiteOre(site)].Name);
+        Assert.True(hall + gallery > 0, "an outpost holds ore crates");
+    }
+
+    [Fact]
     public void ItsCracksOpenOffTheHallAndNeverCrossAGallery()
     {
         // Several sites, so the rule holds whatever the rolls

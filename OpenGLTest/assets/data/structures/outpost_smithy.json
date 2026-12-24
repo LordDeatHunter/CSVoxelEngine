@@ -14,7 +14,8 @@
     "o": "coal_ore",
     "s": "oak_planks_slab",
     "w": "cobweb",
-    "L": "lantern"
+    "L": "lantern",
+    "T": {"block": "tool_crate", "facing": "east"}
   },
   "layers": [
     [
@@ -30,7 +31,7 @@
       "PWWWWWP",
       "Woo....",
       "Wo.A...",
-      "W......",
+      "WT.....",
       "W......",
       ".......",
       "P.....P"

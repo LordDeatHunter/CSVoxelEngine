@@ -5115,6 +5115,42 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ACrateOutlastsARemoteSwordSwingAndMinedOpenSpillsItsOreForEveryClient()
+    {
+        using var miner = Connect("Miner");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(miner.Server!.Value.Spawn);
+        var crate = ContentRegistry.RequireBlock("ore_crate_copper").Id;
+        var ore = ContentRegistry.RequireItem("malachite_ore").Id;
+        // An ore crate filled to the rim (stage 1) in front of the miner: the server keeps the stage it was given
+        SetCell(arena.Front, crate, 1);
+        GrantAsSurvival(miner, ContentRegistry.RequireItem("bronze_sword").Id, 1);
+
+        // A blade's swing shatters a pot; a crate stands through it
+        Assert.True(AwaitResult(miner, SendWorld(miner, WorldIntent.AttackWith(arena.Eye, arena.AimAtFront, NetAttackKind.SwordCut))));
+        Assert.Equal((crate, (byte)1), CellAt(arena.Front));
+
+        // Mined at the pace its hardness asks, it breaks, and the server spills its ore (never the crate)
+        var held = ContentRegistry.RequireItem("bronze_sword");
+        var seconds = BreakProgress.RequiredSeconds(Mining.HardnessOf(crate, 1), Mining.BlockDamage(held, crate),
+            Mining.BlockHitGapSeconds(held));
+        Assert.True(AwaitResult(miner, SendWorld(miner, WorldIntent.BreakStart(arena.Eye, arena.AimAtFront, arena.Front))));
+        for (var waited = 0.0; waited < seconds + 0.05; waited += 0.25) Tick(0.25);
+        Assert.True(AwaitResult(miner, SendWorld(miner, WorldIntent.BreakComplete(arena.Eye, arena.AimAtFront, arena.Front))));
+        Assert.Equal(BlockType.Air, CellAt(arena.Front).Id);
+        Assert.Contains(_world.Drops, d => d.BlockId == ore);
+        Assert.DoesNotContain(_world.Drops, d => d.BlockId == crate);
+
+        var inbox = InboxOf(watcher);
+        bool Heard() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z)
+                                                 && c.Id == BlockType.Air);
+        var sw = Stopwatch.StartNew();
+        while (!Heard() && sw.Elapsed.TotalSeconds < 5)
+            Tick(0.05);
+        Assert.True(Heard(), "the watcher never heard the crate break");
+    }
+
+    [Fact]
     public void ARemoteSwordSwingLeavesOneBlockGrassAndBushesStandingInItsArc()
     {
         using var knight = Connect("Knight");

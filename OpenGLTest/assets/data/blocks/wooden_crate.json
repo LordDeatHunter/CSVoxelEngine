@@ -1,0 +1,20 @@
+{
+  // A supply crate left in the caves (WorldGen/Caves/CaveCrates, the outposts and the mineshafts). Mined like planks,
+  // never shattered: a punch or a swing only chips it, an axe is quick. Breaking it spills loot/wooden_crate.json
+  // (food, rope, torches, bandages and a plank or two), never the crate. The state byte holds the facing and the
+  // open bit: a crate generated with its lid askew draws models/block/crate_ajar.json, and a right-click knocks the
+  // lid either way. No block entity: it stores nothing.
+  "name": "Wooden Crate",
+  "model": { "parent": "block/crate", "textures": {"side": "crate_wooden_side", "front": "crate_wooden_front", "top": "crate_wooden_top", "inside": "crate_inside"} },
+  "facing": "horizontal",
+  "hardness": 6,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "hasItem": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 1, 0.9375] },
+  "open": {
+    "model": { "parent": "block/crate_ajar", "textures": {"side": "crate_wooden_side", "front": "crate_wooden_front", "top": "crate_wooden_top", "inside": "crate_inside"} },
+    "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 1, 0.9375] }
+  }
+}
