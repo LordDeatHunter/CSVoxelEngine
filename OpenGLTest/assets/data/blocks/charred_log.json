@@ -1,4 +1,5 @@
 {
+  "flammable": false,
   // The burnt trunk of a charred tree (trees/charred_tree.json) in the hell's Ashlands: leafless tree
   // wood, its thickness in the state byte. Tiles are committed art.
   "name": "Charred Log",

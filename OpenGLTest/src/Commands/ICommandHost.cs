@@ -26,6 +26,14 @@ public interface ICommandHost
     /// <summary>Sets the lighting clock for everyone.</summary>
     void SetLightingTime(double seconds);
 
+    /// <summary>Whether fire spreads from a burning block to the blocks around it (<c>/firespread</c>), for everyone
+    /// and saved with the world. A host without a world of its own refuses.</summary>
+    bool FireSpread
+    {
+        get => throw new CommandException("This world has no fire");
+        set => throw new CommandException("This world has no fire");
+    }
+
     /// <summary>Holds the weather at <paramref name="kind"/> (at full strength) for <paramref name="seconds"/> of the
     /// lighting clock, for everyone. A host without weather of its own refuses.</summary>
     void ForceWeather(WeatherKind kind, double seconds) => throw new CommandException("This world has no weather");

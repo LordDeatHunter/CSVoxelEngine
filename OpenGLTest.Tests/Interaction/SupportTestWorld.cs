@@ -24,7 +24,7 @@ internal sealed class SupportTestWorld : IDisposable
     private const int PlateauLift = 24;
 
     /// <param name="biome">The biome of the plateau's columns (the climate tests stand on a cold one).</param>
-    public SupportTestWorld(Biome biome = Biome.Desert)
+    public SupportTestWorld(Biome biome = Biome.Desert, float warmth = 0.95f, float wetness = 0.05f)
     {
         Stone = ContentRegistry.RequireBlock("stone").Id;
         var tallest = int.MinValue;
@@ -33,7 +33,7 @@ internal sealed class SupportTestWorld : IDisposable
             tallest = Math.Max(tallest, ColumnCache.Get(cx, cz).MaxHeight);
         Top = tallest + PlateauLift;
 
-        var source = new FlatWorldSource(-1, 1, -1, 1, Top, Stone, biome, warmth: 0.95f, wetness: 0.05f);
+        var source = new FlatWorldSource(-1, 1, -1, 1, Top, Stone, biome, warmth, wetness);
         var eye = new Vector3(8.5f, Top + 1 + Camera.EyeHeight, 8.5f);
         World = new World(null!, null!, null!, null!, null!, null!, null, null, serverMode: true,
             spawn: eye, worldSource: source);

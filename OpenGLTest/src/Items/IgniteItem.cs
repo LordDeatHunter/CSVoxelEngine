@@ -3,13 +3,16 @@ using VoxelEngine.UI.InventoryPanel;
 namespace VoxelEngine.Items;
 
 /// <summary>
-/// Strikes a spark at the aimed block: a dry TNT block primes, a fully built firepit lights.
+/// Strikes a spark at the aimed block: a dry TNT block primes, a fully built firepit, a fueled kiln or a covered
+/// log pile lights, and any other block is struck itself: one that burns catches fire, one that does not gets a small
+/// flame on the struck face that goes out by itself (<c>BlockFireManager.Strike</c>).
 /// Every attempt spends one durability and starts the item's use delay, and is heard: the strike itself from the
 /// striker (the item's use sound), then at the target either what caught or the sparks fizzling out
-/// (<see cref="IItemUseWorld.StrikeFizzled"/>). Aiming anywhere else
+/// (<see cref="IItemUseWorld.StrikeFizzled"/>). Aiming at nothing, or at a block already burning,
 /// does nothing (and its timed use never starts charging there, <see cref="HasUseTarget"/>).
 /// Never morphs — ignite items wear out instead of swapping. One without durability (an ember shard) burns up
-/// instead (<see cref="SpendsItself"/>): it stacks, always catches and spends one unit per fire.
+/// instead (<see cref="SpendsItself"/>): it stacks, always catches and spends one unit per fire (the small flame on a
+/// block that does not burn costs it nothing).
 /// The targets are separate virtuals so a per-item class can narrow them (a spark that
 /// lights piles but never primes TNT overrides <see cref="CanPrimeTnt"/> to false).
 /// </summary>
@@ -42,23 +45,26 @@ public class IgniteItem : Item
         Tnt,
         Kiln,
         Pile,
+        Block,
     }
 
     /// <inheritdoc />
     public override bool HasUseTarget(ItemUseContext ctx) =>
-        IsReady(ctx.World) && FindTarget(ctx, out _, out _, out _, out _) != Target.None;
+        IsReady(ctx.World) && FindTarget(ctx, out _, out _, out _, out _, out _) != Target.None;
 
     public override ItemUseResult OnUse(ItemUseContext ctx, ItemStack? stack)
     {
         var world = ctx.World;
         if (!IsReady(world))
             return ItemUseResult.Ignored;
-        var target = FindTarget(ctx, out var hx, out var hy, out var hz, out var hitId);
+        var target = FindTarget(ctx, out var hx, out var hy, out var hz, out var hitId, out var normal);
         if (target == Target.None)
             return ItemUseResult.Ignored;
 
+        // A fire is what a shard is spent on: the small flame on a block that does not burn is free
+        var fire = target != Target.Block || world.BurnsBlock(hitId);
         if (world.DefersChance)
-            return DeferredStrike(world);
+            return DeferredStrike(world, fire);
 
         switch (target)
         {
@@ -86,6 +92,11 @@ public class IgniteItem : Item
                 var kindled = world.NextUseRoll() < UseChance && world.IgniteKiln(hx, hy, hz);
                 return Struck(world, kindled, hx, hy, hz);
             }
+            case Target.Block:
+            {
+                var lit = world.NextUseRoll() < UseChance && world.StrikeFire(hx, hy, hz, normal);
+                return Struck(world, lit, hx, hy, hz, spends: fire);
+            }
             default:
             {
                 var lit = world.NextUseRoll() < UseChance && world.IgniteCampfire(hx, hy, hz);
@@ -108,9 +119,9 @@ public class IgniteItem : Item
 
     // The end of every strike that had a target: the strike is paid for, and a spark that did not catch fizzles at the cell
     // (what did catch makes its own sound there: the fire's whoomp, the fuse)
-    private ItemUseResult Struck(IItemUseWorld world, bool caught, int x, int y, int z)
+    private ItemUseResult Struck(IItemUseWorld world, bool caught, int x, int y, int z, bool spends = true)
     {
-        Spend(world, caught);
+        Spend(world, caught && spends);
         world.MarkToolUsed(caught ? UseDelaySeconds : FailedStrikeDelaySeconds);
         if (caught) return ItemUseResult.Succeed(null);
         world.StrikeFizzled(x, y, z);
@@ -119,13 +130,15 @@ public class IgniteItem : Item
 
     // The aimed cell and what a strike there would act on: a dry TNT block, a fueled kiln (or a bloomery with ore and
     // fuel) from any of its cells, or a full, unlit branch pile. Anything else (an unfinished pile, a kiln that is not
-    // ready) is no target at all, so a strike against it spends neither durability nor the use delay
-    private Target FindTarget(ItemUseContext ctx, out int hx, out int hy, out int hz, out ushort hitId)
+    // ready) is struck as the block it is. A block already burning is no target at all, so a strike against it spends
+    // neither durability nor the use delay
+    private Target FindTarget(ItemUseContext ctx, out int hx, out int hy, out int hz, out ushort hitId,
+        out System.Numerics.Vector3 normal)
     {
         var world = ctx.World;
         hx = hy = hz = 0;
         hitId = 0;
-        if (!world.RaycastSolid(ctx.MaxDistance, out var hit, out _))
+        if (!world.RaycastSolid(ctx.MaxDistance, out var hit, out normal))
             return Target.None;
 
         hx = (int)hit.X;
@@ -140,25 +153,22 @@ public class IgniteItem : Item
         if (CanLightKiln && world.CanIgniteKiln(hx, hy, hz))
             return Target.Kiln;
 
-        if (!CanLightPile)
-            return Target.None;
         var pile = BlockType.ById[UseBlockId];
-        if (pile == null || hitId != UseBlockId)
-            return Target.None;
-        if (world.PileCountFor(UseBlockId, hx, hy, hz, hitState) < pile.StackMax)
-            return Target.None;
-        return world.IsCampfireLit(hx, hy, hz) ? Target.None : Target.Pile;
+        if (CanLightPile && pile != null && hitId == UseBlockId
+            && world.PileCountFor(UseBlockId, hx, hy, hz, hitState) >= pile.StackMax)
+            return world.IsCampfireLit(hx, hy, hz) ? Target.None : Target.Pile;
+        return world.CanStrikeFire(hx, hy, hz) ? Target.Block : Target.None;
     }
 
     // A connected client's strike: the server rolls the spark, so this side lights and primes nothing itself (the
     // server's station snapshot or primed TNT shows what caught) and only claims the attempt, which wears the tool
     // (or spends the shard) and sends the Use the server replays
-    private ItemUseResult DeferredStrike(IItemUseWorld world)
+    private ItemUseResult DeferredStrike(IItemUseWorld world, bool fire)
     {
         // The server rolls the spark and this side cannot tell a miss from a catch, so it waits the miss's short delay
         // (a catch leaves no target to strike again anyway)
         world.MarkToolUsed(FailedStrikeDelaySeconds);
-        Spend(world, caught: true);
+        Spend(world, caught: fire);
         return ItemUseResult.Succeed(null);
     }
 }

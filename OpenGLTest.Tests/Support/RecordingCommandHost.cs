@@ -28,6 +28,8 @@ public sealed class RecordingCommandHost : ICommandHost
     public ICommandPlayer? FindPlayer(string name) =>
         Players.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
 
+    public bool FireSpread { get; set; } = true;
+
     public double LightingTime { get; private set; }
 
     public void SetLightingTime(double seconds) => LightingTime = seconds;

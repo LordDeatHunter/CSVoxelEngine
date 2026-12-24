@@ -121,6 +121,8 @@ OpenGLTest/
                                #   PlayerBodyProbe.InLava
       CellWriteHook.cs         # one world's raw-cell-write observer (Written), shared by every chunk its ChunkManager makes;
                                #   a server journals its own world's writes through it, never another world's
+      IBurningCells.cs         # "is this block on fire" for code that holds only the chunks (ChunkManager.Burning; the world's
+                               #   BlockFireManager): IsBurning and the body test Touches
       CellKey.cs               # packs a world block cell into one long (fluid and leaf-decay schedules, tree growth sets),
                                #   forwarding to ChunkKey's one 21-bit bit math
       Chunk.cs                 # one 16^3 chunk: the volatile reference to its id storage (ChunkBlocks), the per-block
@@ -355,6 +357,8 @@ OpenGLTest/
       SpawnBoostConfig.cs      # the spawn boosts: the place judge's cadence and radii, each boost's interval, headroom, ring and group
       MagmaElementalConfig.cs  # the Magma Elemental's body, stations, phases, timings and every attack's reach and damage
       GaleraptorConfig.cs      # the galeraptor's body, flight, turns, enrage and every attack's tell, reach and damage
+      FireConfig.cs            # block fires: the wood and kindling burn defaults, the fire tick, spread chance, tries and vigor,
+                               #   the caps, rain's douse and spread factors, the spark, and the look's budgets (lights, embers, draw reach)
       CharcoalConfig.cs        # the charcoal pile: size and gap limits, smolder, grace and burn times, check cadence, smoke
       TntConfig.cs             # TNT blasts: the chance a natural cell's loot survives a blast
       MineralConfig.cs         # the black-powder minerals: saltpeter patches (dry caves), magnetite batches (deep caves), sulfur crusts,
@@ -489,9 +493,13 @@ OpenGLTest/
         BlockLoader.cs         # data/blocks -> BlockType and the per-id tables: LoadBlocks, BuildType and RegisterTables
         HatchProfile.cs        # a block's hatch: the entity and the min..max a break hatches (a spider egg sac)
         BlockSchemaParser.cs   # a block JSON's shape fields: material, flame, facing/support, pane, open, hitboxes, tree wood
+        BurnProfile.cs         # how one block burns: catch chance, burn seconds, ash chance, kindling, spills (BlockType.Burn)
+        BurnRules.cs           # what burns, as a rule over block data: a declared `flammable`, else anything with the wood hit
+                               #   sound, never what could not burn away whole; resolves a BurnProfile and checks its ranges
         BlockTables.cs         # sizes every BlockType per-id table to the loaded id count (Allocate, air's defaults) and
                                #   bounds peer ids (IsAssignedId on the server, RequireAssigned on the client)
       Definitions/             # the JSON DTOs
+        FlammableDefinition.cs # a block's `flammable`: true, false, [catch, burn] or an object (its JSON converter)
         BlockDefinition.cs, ItemDefinition.cs,
           LootTableDefinition.cs, ModelDefinition.cs  # JSON DTOs
         HarvestDefinition.cs   # JSON shape of a block's "harvest" object: loot, ripe, reset
@@ -732,6 +740,8 @@ OpenGLTest/
                                #   order (Up, Down, Left, Right, Forward, Backward)
       Vertex.cs                # the one vertex layout every textured mesh shares (chunks, LOD, drops, icons, UI, sun)
     Effects/                   # GL-free twins of shader terms, by sub-domain
+      Fire/                    # the look of a burning block, GL-free: FireVertex (the batch's vertex: char or flame) and
+                               #   BlockFireGeometry (a cell's own mesh into char quads and flame sheets, a spark, a box)
       Climate/                 # the biome tint lattice and palettes, the eye's climate
         BiomeTint.cs           # GL-free biome tint: Climate -> palette -> vertex tint on a 16-block lattice, Gain, Shade, CellTint
         BiomeTintField.cs      # one palette's four lattice corners over a 16-block field, sampled bilinearly

@@ -17,5 +17,5 @@ public static class ClimateSurroundings
 
     /// <summary>The lit fire cells of <paramref name="world"/>, each list live (read, never kept).</summary>
     public static IReadOnlyList<IReadOnlyList<Vector3>> FiresOf(World world) =>
-        [world.Campfires.LitCells, world.Kilns.LitCells, world.Smithing.Bloomeries.LitCells];
+        [world.Campfires.LitCells, world.Kilns.LitCells, world.Smithing.Bloomeries.LitCells, world.Fires.HeatCells];
 }

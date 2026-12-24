@@ -214,6 +214,8 @@ public sealed class TraitRulesTests : IDisposable
 
         Assert.Contains(wild, c => chunks.GetBlockGlobal(c.X, _s.FloorY + 1, c.Z) != plant);
         Assert.All(planted, c => Assert.Equal(plant, chunks.GetBlockGlobal(c.X, _s.FloorY + 1, c.Z)));
+        // A wither is no fire: nothing it wilted may carry a blaze to the player's own plants
+        Assert.Equal(0, _s.World.Fires.Count);
     }
 
     [Fact]

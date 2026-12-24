@@ -31,7 +31,8 @@ public sealed class UnbreakableTests
     private static ushort Control => Id("stone_bricks");
 
     private const StatusEffectBlockAction AllActions =
-        StatusEffectBlockAction.Ignite | StatusEffectBlockAction.Freeze | StatusEffectBlockAction.Thaw;
+        StatusEffectBlockAction.Ignite | StatusEffectBlockAction.Freeze | StatusEffectBlockAction.Thaw
+        | StatusEffectBlockAction.Shatter | StatusEffectBlockAction.Wilt;
 
     // One loaded chunk at the origin with a stone floor at y = 0
     private static (ChunkManager Chunks, Chunk Chunk) FlooredChunk()
@@ -172,11 +173,11 @@ public sealed class UnbreakableTests
         Assert.False(StatusEffectBlockRule.TryConvert(Brick, 0, AllActions, true, out _, out _));
 
         var (chunks, chunk) = FlooredChunk();
-        var leaf = Id("oak_leaves");
+        var plant = Id("fern");
         chunk.SetBlockRaw(5, 0, 5, Brick, 0);
         foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
             chunk.SetBlockRaw(5 + dx, 1, 5 + dz, Brick, 0);
-        chunk.SetBlockRaw(6, 1, 6, leaf, 0);
+        chunk.SetBlockRaw(6, 1, 6, plant, 0);
         var writer = new StatusEffectBlockWriter(chunks, new FluidManager(), new LeafDecayManager(),
             new FallingBlockManager());
 
@@ -185,8 +186,11 @@ public sealed class UnbreakableTests
             writer.BeginFrame();
             writer.Apply(new Vector3(5.5f, 1f, 5.5f), AllActions);
             writer.ApplyAt(new Vector3(5, 1, 5), 1, AllActions);
+            // On its own as a wither asks for it: together with an ignite the plant would catch fire instead
+            writer.ApplyAt(new Vector3(5, 1, 5), 1, StatusEffectBlockAction.Wilt);
         }
 
+        // The plant between the bricks wilts, so the reactions did run
         Assert.Equal(BlockType.Air, chunks.GetBlockGlobal(6, 1, 6));
         Assert.Equal(Brick, chunks.GetBlockGlobal(5, 0, 5));
         foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })

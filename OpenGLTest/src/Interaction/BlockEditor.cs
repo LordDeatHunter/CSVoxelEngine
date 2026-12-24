@@ -119,7 +119,11 @@ internal sealed class BlockEditor
     /// </summary>
     /// <param name="predicted">Whether <paramref name="player"/>'s own client already showed (and sounded) this
     /// break, as it does for its own mining; false for a break the world made on their behalf (a burst egg sac).</param>
-    internal void RemoveBlock(Vector3 blockPos, PlayerContext player, bool pickedUp = false, bool predicted = true)
+    /// <param name="burnt">Whether a fire took the block (<c>WorldFireHost</c>): the block itself drops nothing
+    /// and leaves no stump, chips or break sound (the fire leaves its ash), while everything a break sets off still
+    /// runs, so what it held up fells, pops and topples and what it held spills.</param>
+    internal void RemoveBlock(Vector3 blockPos, PlayerContext player, bool pickedUp = false, bool predicted = true,
+        bool burnt = false)
     {
         // One mesh per touched chunk for the break and everything it pops (a hanging vine's whole strand), not one per cell
         using var remeshBatch = _chunkManager.BatchRemesh();
@@ -140,16 +144,17 @@ internal sealed class BlockEditor
         // debris, no hooks, no BlockEdited
         if (_chunkManager.IsUnbreakableAt(brokenId, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z)) return;
 
-        _debris.Burst(blockPos, brokenId, ParticleConfig.BlockDebrisOnBreak,
-            columns: _chunkManager.ColumnSource);
+        if (!burnt)
+            _debris.Burst(blockPos, brokenId, ParticleConfig.BlockDebrisOnBreak,
+                columns: _chunkManager.ColumnSource);
         // The break's own pop, on top of the last mining hit; the breaking player's client already played its prediction
-        if (!pickedUp && BlockType.BreakSfxOf(brokenId) is { } breakSfx)
+        if (!pickedUp && !burnt && BlockType.BreakSfxOf(brokenId) is { } breakSfx)
             _world.Sounds.PlayAt(breakSfx, blockPos + new Vector3(0.5f), predicted ? player.PlayerId : 0);
 
         // Creative breaks drop nothing, but trees still fall. A client rolls no loot at all: what
         // a break drops is the server's, and reaches the client as drops it can pick up.
         var creative = player.IsCreative;
-        var dropsLoot = !creative && !_clientMode;
+        var dropsLoot = !creative && !_clientMode && !burnt;
         // Stations hand back what they held only where they really run
         var stationDrops = _clientMode ? null : _dropManager;
 
@@ -158,7 +163,7 @@ internal sealed class BlockEditor
         // A multiplayer client fells nothing itself: it clears the cut cell like any other block
         // and forwards it, and what the server makes of the cut arrives in its broadcast.
         if (BlockType.IsTreeWood(brokenId) && !_clientMode)
-            FellWood(blockPos, brokenId, brokenState, chunk, creative, player.Eye, player);
+            FellWood(blockPos, brokenId, brokenState, chunk, creative, player.Eye, player, burnt);
         // Mining any cell of a multiblock takes the whole structure apart instead of leaving
         // invisible part cells standing (see RevertMultiblock)
         else if (Multiblock.IsMultiblockCell(brokenId))
@@ -290,11 +295,13 @@ internal sealed class BlockEditor
     /// plain drop with no entity and no animation. A lone block with no children just drops
     /// as-is. A creative break (<paramref name="creative"/>) still topples, but drops nothing.
     /// The tree tips away from <paramref name="feller"/>, the eye of whoever cut it, and anything
-    /// the felled cells held up (a torch on the trunk) pops for <paramref name="player"/>.
+    /// the felled cells held up (a torch on the trunk) pops for <paramref name="player"/>. A <paramref name="burnt"/>
+    /// cut cell is gone: it neither drops, nor stays as a stump, nor falls with what it held up.
     /// </summary>
     private void FellWood(Vector3 blockPos, ushort brokenId, byte brokenState, Chunk chunk, bool creative,
-        Vector3 feller, PlayerContext player)
+        Vector3 feller, PlayerContext player, bool burnt)
     {
+        var cutDrops = !creative && !burnt;
         var x = (int)blockPos.X;
         var y = (int)blockPos.Y;
         var z = (int)blockPos.Z;
@@ -303,7 +310,7 @@ internal sealed class BlockEditor
         // RemoveBlockAt remeshes, so unlike the batch paths below nothing lingers.
         if (WoodState.IsDetached(brokenState) || _chunkManager.IsPlayerPlaced(x, y, z))
         {
-            if (chunk.RemoveBlockAt(blockPos, _chunkManager) && !creative)
+            if (chunk.RemoveBlockAt(blockPos, _chunkManager) && cutDrops)
                 _dropManager.SpawnLoot(brokenId, blockPos, state: brokenState);
             _fluidManager.ScheduleAround(blockPos);
             _leafDecay.ScheduleAround(blockPos);
@@ -311,7 +318,7 @@ internal sealed class BlockEditor
         }
 
         var collected = TopplingTree.Collect(_chunkManager, blockPos, brokenId, brokenState);
-        var leavesStump = TreeStump.TryFind(brokenId, brokenState, out var stumpId);
+        var leavesStump = TreeStump.TryFind(brokenId, brokenState, out var stumpId) && !burnt;
         if (collected.Count < 2 && leavesStump)
         {
             // A trunk with nothing above its root: the root itself becomes the stump
@@ -333,7 +340,7 @@ internal sealed class BlockEditor
         {
             // Nothing was held up by this block: drop it as-is through the normal
             // single-block path, which remeshes synchronously.
-            if (chunk.RemoveBlockAt(blockPos, _chunkManager) && !creative)
+            if (chunk.RemoveBlockAt(blockPos, _chunkManager) && cutDrops)
                 _dropManager.SpawnLoot(brokenId, blockPos, state: brokenState);
             _fluidManager.ScheduleAround(blockPos);
             _leafDecay.ScheduleAround(blockPos);
@@ -362,6 +369,8 @@ internal sealed class BlockEditor
         }
 
         if (leavesStump) LeaveStump(blockPos, stumpId, touchedChunks, ref min, ref max);
+        // The burnt cell was cleared with the rest and is not part of what falls
+        if (burnt) collected.RemoveAll(block => block.Cell == blockPos);
 
         // One box for the whole fell, never one per cell (a 500-cell fell times a reach box
         // would be hundreds of thousands of adds): the leaves left standing beyond the

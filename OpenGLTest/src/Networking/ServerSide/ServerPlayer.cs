@@ -516,7 +516,7 @@ public sealed class ServerPlayer : IMobTarget
     /// <paramref name="sky"/> and lit <paramref name="fires"/>) and mark the status dirty when a gauge crosses a wire step.
     /// </summary>
     public void TickStatus(float dt, ChunkManager chunks, CampfireManager? campfires = null, ClimateSky sky = default,
-        IReadOnlyList<IReadOnlyList<Vector3>>? fires = null)
+        IReadOnlyList<IReadOnlyList<Vector3>>? fires = null, Simulation.Fire.BlockFireManager? blockFires = null)
     {
         if (IsDead)
         {
@@ -536,7 +536,8 @@ public sealed class ServerPlayer : IMobTarget
         var known = PlayerBodyProbe.IsKnown(Position, chunks);
         var inLava = known && PlayerBodyProbe.InLava(Position, chunks);
         Status.UpdateLava(dt, inLava, Creative || Flying);
-        Status.UpdateCampfire(campfires != null && PlayerBodyProbe.OnLitCampfire(Position, campfires), Creative || Flying);
+        Status.UpdateCampfire(campfires != null && PlayerBodyProbe.OnLitCampfire(Position, campfires)
+                              || blockFires != null && PlayerBodyProbe.InBlockFire(Position, blockFires), Creative || Flying);
         // Drowning: an unloaded body is not judged, so it never drains (it refills)
         var underWater = known && PlayerBodyProbe.EyeInFluid(Position, chunks, out var eyeInLava) && !eyeInLava;
         Status.UpdateBreath(dt, underWater, Creative || Flying || Riding);

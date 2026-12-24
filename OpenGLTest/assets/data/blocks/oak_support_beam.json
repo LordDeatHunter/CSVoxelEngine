@@ -11,7 +11,7 @@
   "axisFromFace": true,
   "hardness": 8,
   "sfx": "hit_wood",
-  "flammable": true,
+  "flammable": { "kindling": true },
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": { "min": [0.25, 0.25, 0], "max": [0.75, 0.75, 1] }

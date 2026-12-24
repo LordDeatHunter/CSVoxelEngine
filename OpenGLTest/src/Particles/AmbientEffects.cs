@@ -80,6 +80,7 @@ internal sealed class AmbientEffects
         _kilns = kilns;
         _goblins = goblins;
         _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries, world.CharcoalPiles);
+        _blockFires = new BlockFireEffects(fire, world.Fires);
         _trails = new ProjectileTrails(fire);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
@@ -88,6 +89,7 @@ internal sealed class AmbientEffects
     /// <summary>Burning stations feed both hearth particles and warm point lights.</summary>
     internal IReadOnlyList<Vector3> FireCells => _fireCells;
 
+    private readonly BlockFireEffects _blockFires;
     private readonly List<Vector3> _goblinTorches = [];
     private readonly List<Vector3> _fireCells = [];
     private readonly List<FireLight> _lightCells = [];
@@ -112,6 +114,7 @@ internal sealed class AmbientEffects
             }
             _world.Lanterns.AppendLights(_chunkManager, _lightCells);
             foreach (var cell in _fireCells) _lightCells.Add(FireLight.Warm(cell));
+            _blockFires.AppendLights(_lightCells);
             foreach (var point in _goblinTorches) _lightCells.Add(FireLight.Warm(point - FireParticleSystem.SpawnOffset));
             // A glowing spell's motes light the cells around them while they last, on every side that draws them
             foreach (var body in _world.Circles.Board.Views)
@@ -155,6 +158,8 @@ internal sealed class AmbientEffects
             if (pile.Phase == Simulation.Charcoal.CharcoalPilePhase.Burning)
                 _fireCells.AddRange(pile.Tops);
         if (!_serverMode) _furnaces.Update(deltaTime, Camera.RenderEye);
+        // The blocks on fire: their embers, smoke and collapse
+        if (!_serverMode) _blockFires.Update(deltaTime, Camera.RenderEye);
     }
 
     /// <summary>Gathers lit goblin torches for the torch batch and point lights, right after

@@ -82,11 +82,11 @@ public sealed class StatusBlockFlagTests
         foreach (var type in BlockType.Types.Values)
         {
             Assert.False(type.Fluid && type.Flammable, $"{type.Name} is a flammable fluid");
-            Assert.Equal(type.Flammable, BlockType.FlammableById[type.Id]);
+            Assert.Equal(type.Flammable, BlockType.BurnById[type.Id] != null);
             Assert.Equal(type.FreezesToId, BlockType.FreezesToById[type.Id]);
             Assert.Equal(type.MeltsToId, BlockType.MeltsToById[type.Id]);
         }
-        Assert.False(BlockType.FlammableById[BlockType.Air]);
+        Assert.Null(BlockType.BurnById[BlockType.Air]);
         Assert.Equal(0, BlockType.FreezesToById[BlockType.Air]);
         Assert.Equal(0, BlockType.MeltsToById[BlockType.Air]);
     }

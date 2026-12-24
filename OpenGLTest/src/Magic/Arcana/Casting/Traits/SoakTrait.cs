@@ -4,7 +4,7 @@ using VoxelEngine.Content.StatusEffects;
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
 /// <summary>Soak: wets a mob (<see cref="WetMobs"/>, which storm asks), puts out the fire on it and pushes it a
-/// little along the spell.</summary>
+/// little along the spell; where it lands it puts out the block fires.</summary>
 internal sealed class SoakTrait : ISpellTrait
 {
     public string Id => "soak";
@@ -19,4 +19,6 @@ internal sealed class SoakTrait : ISpellTrait
         if (!hit.Mob.IsMidAttack && push.LengthSquared() > 1e-6f)
             hit.Mob.Shove(push, CircleCastConfig.SoakShoveSpeed);
     }
+
+    public void OnCell(in TraitTouch touch) => touch.Cast.World.Douse(touch.Cell);
 }

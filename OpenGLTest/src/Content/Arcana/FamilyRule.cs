@@ -48,7 +48,8 @@ internal sealed class FamilyRule
         "item" => ItemRegistry.IsItem,
         "fluid" => id => BlockType.ById[id] is { Fluid: true },
         "light" => id => BlockType.ById[id] is { LightEmission: > 0 },
-        "flammable" => id => BlockType.ById[id] is { Flammable: true },
+        // Kindling, the blocks a fire spell lights: what "flammable" named before wood burned too
+        "flammable" => id => BlockType.ById[id] is { Burn.Kindling: true },
         "tool" => id => ItemRegistry.TryGet(id) is { IsTool: true } and not GearItem,
         "gear" => id => ItemRegistry.TryGet(id) is GearItem,
         _ => throw new InvalidOperationException(

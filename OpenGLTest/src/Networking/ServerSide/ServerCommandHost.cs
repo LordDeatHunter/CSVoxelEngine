@@ -50,6 +50,12 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
         broadcasts.BroadcastTime();
     }
 
+    public bool FireSpread
+    {
+        get => state.World.Fires.SpreadEnabled;
+        set => state.World.Fires.SpreadEnabled = value;
+    }
+
     public void ForceMist(float? strength)
     {
         state.World.Weather.ForceMist(strength);

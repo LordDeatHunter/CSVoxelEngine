@@ -481,11 +481,13 @@ the slot wheel, the HUD line and the tip's ready glow treat a circle like any sp
   whether a flying one sheds sparks.
 - **Everything leaves from the staff's tip** (`StaffTips`, `SpellAim.Resolve`): the caster's own view, third person
   and the other players draw a stream, a beam and a burst from the drawn tip, aimed at what the eye's ray hits.
-- **Blocks:** a form touches cells only through the status-effect block flags (`flammable`, `freezesTo`, `meltsTo`),
-  which content gives only to what a burn or a frost may safely change; no form breaks a block, except that a
-  `shatters` block (glass, glass pane, ice) breaks to air with no drop where the world generated it
-  (`StatusEffectBlockAction.Shatter`; `StatusEffectBlockWriter` refuses a cell in `ChunkManager.IsPlayerPlaced`).
-  `FormWorld.Wilt` passes `wildOnly`, so a plant a player set down is left alone.
+- **Blocks:** a form touches cells only through the status-effect block flags (`flammable` kindling, `freezesTo`,
+  `meltsTo`), which content gives only to what a burn or a frost may safely change; no form breaks a block, except that
+  a `shatters` block (glass, glass pane, ice) breaks to air with no drop where the world generated it
+  (`StatusEffectBlockAction.Shatter`; `StatusEffectBlockWriter` refuses a cell in `ChunkManager.IsPlayerPlaced`). A burn
+  lights kindling through the block fires, and a chill or a soak puts out the fires on the cell it lands on
+  (`FormWorld.Douse`). `FormWorld.Wilt` takes rooted plants away with no fire (`StatusEffectBlockAction.Wilt`) and passes
+  `wildOnly`, so a plant a player set down is left alone.
 - **Discovery:** the first accepted cast of a spell calls `ArcanaStudy.Discover` and raises
   `CircleCaster.Discovered`: singleplayer shows the flourish card (`SpellDiscoveries`, `SpellDiscoveryRenderer`) and
   a server queues `NetMessage.SpellDiscovered` for that player only. The Arcanum's spells page then shows the circle,

@@ -160,6 +160,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   (light, smolder, burn, fall in, save, snapshot), CharcoalPile and CharcoalPilePhase (one
                                #   pile's logs and clocks), CharcoalPileShape (whole logs, cover blocks, the flood fill and
                                #   open faces, GL-free), CharcoalPileReadout (the look-at label line and bar)
+      Fire/                    # blocks on fire (see "Block fires"): BlockFireManager (the burning cells, strike, ignite,
+                               #   extinguish, the fire tick, journal, snapshot, mirror), BurningCell, FireChange and FireEnd (one
+                               #   start or end), FireRules (reach, spread and douse chances, rain, wetness, GL-free), IFireHost and
+                               #   WorldFireHost (burn a block away through the break path, ash or spilled loot, prime TNT),
+                               #   FireSaves (the stations-file form)
       Ingots/                  # IngotPileManager: the mixed ingots resting in each ingot pile cell (add, spill, stale sweep, save, snapshot)
       Stumps/                  # the log standing on a tree stump: StumpManager (placement, pick-up, wobble, save, snapshot),
                                #   StumpLog (one log's spot, turn and wobble), StumpInteraction (right-click place/lift, left-click blow)

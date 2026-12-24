@@ -203,6 +203,7 @@ public sealed class GameServer : IDisposable
         _streaming.ServeLodRequests();
         _broadcasts.DrainCellJournal();
         _broadcasts.BroadcastFells();
+        _broadcasts.BroadcastFires();
         _broadcasts.BroadcastSounds();
         _broadcasts.BroadcastSpellFx();
         _broadcasts.BroadcastSpellBodies();

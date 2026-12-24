@@ -117,6 +117,21 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public bool IgniteCampfire(int x, int y, int z) => false;
 
+    public bool BurnsBlock(ushort id) => BlockType.BurnById[id] != null;
+
+    /// <summary>Whether a strike finds a block to light where no station claims it; off, as before blocks burned.</summary>
+    public bool CanStrikeFireResult { get; set; }
+
+    public bool CanStrikeFire(int x, int y, int z) => CanStrikeFireResult;
+
+    public List<(int X, int Y, int Z)> StruckFires { get; } = [];
+
+    public bool StrikeFire(int x, int y, int z, Vector3 normal)
+    {
+        StruckFires.Add((x, y, z));
+        return true;
+    }
+
     public List<(int X, int Y, int Z)> Fizzles { get; } = [];
 
     public void StrikeFizzled(int x, int y, int z) => Fizzles.Add((x, y, z));

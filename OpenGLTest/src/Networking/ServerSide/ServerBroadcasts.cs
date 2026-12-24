@@ -348,6 +348,23 @@ internal sealed class ServerBroadcasts
         fells.Clear();
     }
 
+    private readonly List<Simulation.Fire.FireChange> _fireChanges = [];
+
+    /// <summary>
+    /// Sends every client the blocks that caught fire or stopped burning since the last pump; called after
+    /// <see cref="DrainCellJournal"/>, so a burnt block is already gone on the client when its fire ends there.
+    /// </summary>
+    internal void BroadcastFires()
+    {
+        _state.World.Fires.DrainJournal(_fireChanges);
+        for (var sent = 0; sent < _fireChanges.Count;)
+        {
+            using var writer = new PacketWriter(NetMessage.BlockFire);
+            sent += BlockFireCodec.Write(writer, _fireChanges, sent);
+            _state.Broadcast(writer.ToArray());
+        }
+    }
+
     internal void OnCellWritten(int x, int y, int z, ushort id, byte state) =>
         _cellJournal.Enqueue(new NetCellChange(x, y, z, id, state));
 

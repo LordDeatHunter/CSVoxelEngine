@@ -466,9 +466,11 @@ public sealed class BlockDefinition
     /// The registry forces the flags that follow from it rather than trusting the file.</summary>
     public bool? Fluid { get; set; }
 
-    /// <summary>Whether a status effect that ignites (burning) burns the block away to air, with
-    /// no loot. Default false; never on a fluid or a multiblock cell.</summary>
-    public bool? Flammable { get; set; }
+    /// <summary>How the block burns (<see cref="FlammableDefinition"/>): <c>true</c> for kindling (a leaf, a plant),
+    /// <c>false</c> for a wooden block that must not burn, a pair <c>[catch, burn]</c> or an object. Left out, a
+    /// block of wood burns as wood and anything else not at all (<c>BurnRules</c>). Never on a fluid or a multiblock
+    /// cell.</summary>
+    public FlammableDefinition? Flammable { get; set; }
 
     /// <summary>Whether a shattering spell (an echo pulse, a phasing spell) breaks the block away to air, with no
     /// loot, where the world generated it (never a player-placed cell). Default false; never on a fluid, a

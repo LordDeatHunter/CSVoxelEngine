@@ -1,6 +1,6 @@
 {
   "name": "Ember Shard",
-  "description": "Hold right-click on a branch pile, a fueled kiln or TNT to light it: it always catches, and burns up one shard. Crouch and right-click to load it into a kiln as fuel.",
+  "description": "Hold right-click on a branch pile, a fueled kiln, TNT, wood or leaves to light it: it always catches, and burns up one shard. Crouch and right-click to load it into a kiln as fuel.",
   "emissive": 1.5,
   "texture": "assets/textures/items/ember_shard.png",
   // Hurled by hell's casters it flies point first as a jagged glowing splinter; the sprite stays the icon and the drop

@@ -1,4 +1,6 @@
 {
+  // Burns as wood; what it holds drops first
+  "flammable": { "spills": true },
   // A dark-stained crate of fittings and spares (loot/tool_crate.json: gears, chains, handles, now and then a tool).
   // The wooden crate's rules and model in its own tiles.
   "name": "Tool Crate",

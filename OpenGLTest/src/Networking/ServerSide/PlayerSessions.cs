@@ -72,6 +72,15 @@ internal sealed class PlayerSessions
             ChopDamageCodec.Write(chops, ChopDamageCodec.Snapshot(_state.World.GetChunkManager().ChopDamage));
             client.Send(chops.ToArray());
         }
+        // Every block on fire, so a player joining into a burning scene sees its flames
+        var fires = new List<Simulation.Fire.FireChange>();
+        _state.World.Fires.Snapshot(fires);
+        for (var sent = 0; sent < fires.Count;)
+        {
+            using var burning = new PacketWriter(NetMessage.BlockFire);
+            sent += BlockFireCodec.Write(burning, fires, sent);
+            client.Send(burning.ToArray());
+        }
         // A returning player's health (or death) is mirrored at once
         SendPlayerStatus(client, player);
         BroadcastPlayerList();
@@ -391,7 +400,7 @@ internal sealed class PlayerSessions
         foreach (var player in _state.PlayerList)
         {
             ApplyStaleGravity(player, deltaTime, chunks, platforms);
-            player.TickStatus((float)deltaTime, chunks, _state.World.Campfires, climateSky, climateFires);
+            player.TickStatus((float)deltaTime, chunks, _state.World.Campfires, climateSky, climateFires, _state.World.Fires);
             // A held break swings on for the others at its hit pace (its client sends only the start and the end)
             if (player.Breaking.TakeSwing(_state.Elapsed))
                 player.NoteAction(NetPlayerAction.Punch);

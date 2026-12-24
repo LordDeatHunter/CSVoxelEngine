@@ -56,6 +56,7 @@ internal sealed class ClientSession
     private readonly List<RemotePlayerSnapshot> remoteScratch = new();
     private readonly List<NetEntity> netEntitiesScratch = new();
     private readonly List<ChopDamageCodec.Cell> chopScratch = new();
+    private readonly List<Simulation.Fire.FireChange> fireScratch = new();
     private readonly List<NetCellChange> netCellsScratch = new();
     // The server values a message lets through to the world (the rest wait behind a prediction)
     private readonly List<NetCellChange> netApplyScratch = new();
@@ -564,6 +565,12 @@ internal sealed class ClientSession
             case NetMessage.ChopDamage:
                 ChopDamageCodec.Read(reader, chopScratch);
                 w.ClientMirror.ApplyChopDamage(chopScratch);
+                break;
+            case NetMessage.BlockFire:
+                // What caught fire or stopped burning on the server: the mirror this client draws its flames from
+                BlockFireCodec.Read(reader, fireScratch);
+                foreach (var change in fireScratch)
+                    w.Fires.ApplyNet(change);
                 break;
             case NetMessage.TreeFelled:
                 // A tree the server felled falls here too, as a cosmetic copy

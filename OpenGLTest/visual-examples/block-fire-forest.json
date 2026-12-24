@@ -1,0 +1,43 @@
+// A tree set on fire: run with VOXEL_SCRIPT=visual-examples/block-fire-forest.json VOXEL_TIME=147 (day) or
+// VOXEL_TIME=1494 (night) from OpenGLTest/. Six oaks are grown close together on a flat floor and the foot of one is
+// struck (prime). Look for the fire climbing the trunk into the crown, the crown burning away while the charred
+// trunk stands, the collapse from the top, and the fire dying out without taking the whole grove (the three wide
+// shots at the end). For rain, send "/weather rain" before the prime (chat type + send). Shots land in
+// visual/block-fire-forest/.
+{
+  "testWorld": {"floor": {}},
+  "steps": [
+    {"op": "creative"},
+    {"op": "fly"},
+    {"op": "teleport", "pos": [4.5, 6.0, -2.5], "yaw": -110, "pitch": 5},
+    {"op": "wait", "seconds": 12},
+    {"op": "grow", "species": "oak", "pos": [0, -12], "steps": 40},
+    {"op": "grow", "species": "oak", "pos": [9, -15], "steps": 40},
+    {"op": "grow", "species": "oak", "pos": [-9, -16], "steps": 40},
+    {"op": "grow", "species": "oak", "pos": [2, -24], "steps": 40},
+    {"op": "grow", "species": "oak", "pos": [-18, -9], "steps": 40},
+    {"op": "grow", "species": "oak", "pos": [16, -25], "steps": 40},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "before", "hideHud": true},
+    {"op": "prime", "pos": [0, 1, -12]},
+    {"op": "wait", "seconds": 3},
+    {"op": "screenshot", "name": "t03", "hideHud": true},
+    {"op": "wait", "seconds": 5},
+    {"op": "screenshot", "name": "t08", "hideHud": true},
+    {"op": "wait", "seconds": 7},
+    {"op": "screenshot", "name": "t15", "hideHud": true},
+    {"op": "wait", "seconds": 10},
+    {"op": "screenshot", "name": "t25", "hideHud": true},
+    {"op": "wait", "seconds": 15},
+    {"op": "screenshot", "name": "t40", "hideHud": true},
+    {"op": "wait", "seconds": 20},
+    {"op": "screenshot", "name": "t60", "hideHud": true},
+    {"op": "teleport", "pos": [0.5, 40.0, 14.5], "yaw": -90, "pitch": -52},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "t61-wide", "hideHud": true},
+    {"op": "wait", "seconds": 29},
+    {"op": "screenshot", "name": "t90-wide", "hideHud": true},
+    {"op": "wait", "seconds": 40},
+    {"op": "screenshot", "name": "t130-wide", "hideHud": true}
+  ]
+}

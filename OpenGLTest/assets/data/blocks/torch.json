@@ -1,4 +1,5 @@
 {
+  "flammable": false,
   "name": "Torch",
   "sfx": "hit_wood",
   "model": "block/torch",

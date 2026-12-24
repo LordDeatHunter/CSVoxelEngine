@@ -566,6 +566,14 @@ public class World
             SpellFx = new WorldSpellFx(serverMode, fx => Feedback?.Play(fx));
             _serverMode = serverMode;
             _clientMode = clientMode;
+            Fires.Journals = serverMode;
+            // Water on a fire hisses for everyone near (a client hears the server's)
+            if (!clientMode)
+                Fires.Ended = (x, y, z, end) =>
+                {
+                    if (end == Simulation.Fire.FireEnd.Doused)
+                        Sounds.PlayAt(SfxLibrary.QuenchGroup, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
+                };
             _randomTicks = new RandomTickManager(_dropManager, _fluidManager, _leafDecay, _falling);
             // A client never searches the worldgen spawn: it has no terrain of its own, so it
             // starts at the server's spawn (or a fixed placeholder until one is known).
@@ -607,6 +615,7 @@ public class World
             _chunkManager.Headless = serverMode;
             _chunkManager.BuildsLightOnly = serverMode;
             // The burning stations keep mob spawns off the ground they light (MobSpawner.IsLitByManMadeLight)
+            _chunkManager.Burning = Fires;
             _chunkManager.ManMadePointLights = new StationPointLights(_chunkManager, Lanterns, _campfires, _kilns,
                 _smithing.Bloomeries);
             if (serverMode)
@@ -755,7 +764,7 @@ public class World
             // are mirrors, and the server's writes reach it through the journal
             var statusBlocks = clientMode
                 ? null
-                : new StatusEffectBlockWriter(_chunkManager, _fluidManager, _leafDecay, _falling);
+                : new StatusEffectBlockWriter(_chunkManager, _fluidManager, _leafDecay, _falling) { Fires = Fires, FireHost = FireHost };
             Director = new MobDirector(this, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _caveMobs, _skeletons, _kings, _sandworms,
                 _debris, serverMode ? null : _fire, _health, _mobs, serverMode, clientMode, statusBlocks, _campfires,
                 _mobCaps, _wildlife);
@@ -1368,6 +1377,14 @@ public class World
     /// <summary>The lit log piles smoldering into charcoal.</summary>
     public Simulation.Charcoal.CharcoalPileManager CharcoalPiles { get; } = new();
 
+    /// <summary>The blocks on fire: ask <c>Fires.IsBurning(x, y, z)</c> whether a block burns.</summary>
+    public Simulation.Fire.BlockFireManager Fires { get; } = new();
+
+    private Simulation.Fire.WorldFireHost? _fireHost;
+
+    /// <summary>What a block fire does to this world (the burn-away break path, a lit fuse); the authoritative side's.</summary>
+    internal Simulation.Fire.IFireHost FireHost => _fireHost ??= new Simulation.Fire.WorldFireHost(this, _chunkManager, _dropManager);
+
     /// <summary>The alembics, orb tables and gas pipes of the arcana.</summary>
     public ArcanaWorks Works { get; } = new();
 
@@ -1398,6 +1415,7 @@ public class World
     private void UpdateClient(double deltaTime, IKeyboard? keyboard)
     {
         Persistence.UpdateClientMapCache(deltaTime);
+        Fires.UpdateMirror((float)deltaTime);
         UpdateFocus();
         _chunkManager.Update(Focus.Chunks);
         _lodManager.Update(_chunkManager, deltaTime);
@@ -1600,6 +1618,8 @@ public class World
 
         _tntManager.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _falling, _leaves, _leafDecay);
         CharcoalPiles.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _leafDecay, _falling);
+        // The fire's own tick of the burning blocks: each burns through, spreads or is rained out
+        Fires.Update((float)deltaTime, _chunkManager, FireHost, WeatheringInputs.Of(this), Random.Shared);
         // Every blast this frame shoves the players and mobs in range and shakes the local camera by its
         // distance; a server's camera is nobody
         foreach (var blast in _tntManager.Blasts)

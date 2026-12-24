@@ -9,8 +9,9 @@ namespace VoxelEngine.Status;
 /// <summary>
 /// GL-free rule of what a status effect's block actions (<see cref="StatusEffectBlockAction"/>) do to
 /// one cell, read entirely from block data (<c>flammable</c>, <c>freezesTo</c>, <c>meltsTo</c>), never
-/// from an effect's name: <see cref="StatusEffectBlockAction.Ignite"/> burns a flammable block away to
-/// air, <see cref="StatusEffectBlockAction.Freeze"/> turns a fluid source below the body into its
+/// from an effect's name: <see cref="StatusEffectBlockAction.Ignite"/> sets kindling on fire
+/// (<see cref="Lights"/>: a leaf or a plant, never worked wood, so a spell does not burn down what a player
+/// built), <see cref="StatusEffectBlockAction.Freeze"/> turns a fluid source below the body into its
 /// <c>freezesTo</c> block, and <see cref="StatusEffectBlockAction.Thaw"/> turns a meltable block into a
 /// source of its <c>meltsTo</c> fluid. <see cref="StatusEffectBlockWriter"/> applies it to the world.
 /// </summary>
@@ -32,10 +33,10 @@ public static class StatusEffectBlockRule
         if (id == 0 || actions == StatusEffectBlockAction.None || BlockType.IsUnbreakable(id))
             return false;
 
-        if ((actions & StatusEffectBlockAction.Ignite) != 0 && BlockType.FlammableById[id])
+        if ((actions & StatusEffectBlockAction.Shatter) != 0 && BlockType.ShattersById[id])
             return true;
 
-        if ((actions & StatusEffectBlockAction.Shatter) != 0 && BlockType.ShattersById[id])
+        if ((actions & StatusEffectBlockAction.Wilt) != 0 && Wilts(id))
             return true;
 
         var frozen = BlockType.FreezesToById[id];
@@ -55,6 +56,17 @@ public static class StatusEffectBlockRule
 
         return false;
     }
+
+    /// <summary>Whether a withering spell wilts the block <paramref name="id"/> away: kindling that is rooted in the
+    /// ground (a flower, a fern), never a leaf or wood.</summary>
+    public static bool Wilts(ushort id) =>
+        BlockType.BurnById[id] is { Kindling: true } && BlockType.ById[id] is { SwaysFromRoot: true };
+
+    /// <summary>Whether <paramref name="actions"/> set the block <paramref name="id"/> on fire: an igniting action on
+    /// kindling (<c>BurnProfile.Kindling</c>). The fire itself is the block fire's (<c>BlockFireManager</c>), which
+    /// burns it away in its own time and spreads to other kindling only.</summary>
+    public static bool Lights(ushort id, StatusEffectBlockAction actions) =>
+        (actions & StatusEffectBlockAction.Ignite) != 0 && BlockType.BurnById[id] is { Kindling: true };
 
     /// <summary>
     /// Whether the cell (x, y, z) holds up a support-fragile neighbor (<see cref="BlockSupport"/>): a

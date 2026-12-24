@@ -9,8 +9,8 @@ namespace VoxelEngine.Status;
 
 /// <summary>
 /// Writes the cells a status effect's block actions convert around an affected body
-/// (<see cref="StatusEffectBlockRule"/>): a burning body burns the flammable blocks beside it away and
-/// thaws ice, a frostburned one freezes the fluid sources under it. Owned by <see cref="World"/> and
+/// (<see cref="StatusEffectBlockRule"/>): a burning body sets the kindling beside it on fire and
+/// thaws ice, a frostburned one freezes the fluid sources under it and puts out the fires around it. Owned by <see cref="World"/> and
 /// drained by <see cref="MobDirector"/> from every body's <see cref="StatusEffectSet.TakeBlockActions"/>;
 /// main thread only, and built only where the simulation is authoritative (singleplayer and the
 /// server), never on a client, whose effect sets are mirrors that never tick. A second entry point,
@@ -33,8 +33,10 @@ namespace VoxelEngine.Status;
 /// emptied (<see cref="StatusEffectBlockRule.HoldsSomethingUp"/>);</item>
 /// <item>far LOD: no hook, the raw write's <c>Chunk.MarkModified</c> reports the chunk to the LOD
 /// scanner;</item>
-/// <item>stations: never flammable, freezable or meltable, so none is ever removed here;</item>
-/// <item>loot: none - a burned or converted block was destroyed, not mined;</item>
+/// <item>stations: never freezable or meltable, so none is ever removed here;</item>
+/// <item>loot: none - a converted block was destroyed, not mined;</item>
+/// <item>fire: an ignite writes no cell at all; it lights the block in <see cref="Fires"/>, whose own burn-away
+/// runs the break path;</item>
 /// <item>multiplayer: a client never runs this; a server's raw writes reach the clients through the
 /// journal, and no player predicted them, so no <c>World.BlockEdited</c>;</item>
 /// <item>unloaded chunks: every read goes through <see cref="ChunkManager.TryGetCell"/>, and an
@@ -48,6 +50,13 @@ public sealed class StatusEffectBlockWriter(ChunkManager chunks, FluidManager fl
     FallingBlockManager falling)
 {
     private int _writesThisFrame;
+
+    /// <summary>The world's block fires and what they do to it: where an ignite lights kindling and a freeze puts
+    /// fire out. Unset (a bare writer in a test), neither happens.</summary>
+    internal Simulation.Fire.BlockFireManager? Fires { get; init; }
+
+    /// <inheritdoc cref="Fires"/>
+    internal Simulation.Fire.IFireHost? FireHost { get; init; }
 
     /// <summary>Starts a frame: the per-frame write budget is full again.</summary>
     public void BeginFrame() => _writesThisFrame = 0;
@@ -93,6 +102,8 @@ public sealed class StatusEffectBlockWriter(ChunkManager chunks, FluidManager fl
     private int ConvertBox(int minX, int maxX, int minY, int maxY, int minZ, int maxZ, float freezeCeiling,
         StatusEffectBlockAction actions, bool wildOnly = false)
     {
+        // Frost puts out what burns in its reach, block or not
+        if ((actions & StatusEffectBlockAction.Freeze) != 0) Fires?.Extinguish(minX, minY, minZ, maxX, maxY, maxZ);
         var written = 0;
         for (var y = minY; y <= maxY; y++)
         for (var x = minX; x <= maxX; x++)
@@ -117,12 +128,14 @@ public sealed class StatusEffectBlockWriter(ChunkManager chunks, FluidManager fl
     {
         if (!chunks.TryGetCell(x, y, z, out var id, out var state))
             return false;
+        if (StatusEffectBlockRule.Lights(id, actions))
+            return Fires != null && FireHost != null
+                   && Fires.Ignite(chunks, FireHost, x, y, z, tame: true, System.Random.Shared, FireConfig.TameVigor);
         var belowFeet = y + 1 <= freezeCeiling + 0.01f;
         if (!StatusEffectBlockRule.TryConvert(id, state, actions, belowFeet, out var newId, out var newState))
             return false;
         // A shatter breaks only what the world generated: glass or ice a player placed stays
         if (newId == 0 && BlockType.ShattersById[id] && (actions & StatusEffectBlockAction.Shatter) != 0
-            && !(BlockType.FlammableById[id] && (actions & StatusEffectBlockAction.Ignite) != 0)
             && chunks.IsPlayerPlaced(x, y, z))
             return false;
 

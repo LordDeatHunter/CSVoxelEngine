@@ -313,6 +313,14 @@ internal sealed class WorldItemUse : IItemUseWorld
 
     bool IItemUseWorld.IgniteCampfire(int x, int y, int z) => Kindled(_campfires.Ignite(x, y, z), x, y, z);
 
+    bool IItemUseWorld.BurnsBlock(ushort id) => BlockType.BurnById[id] != null;
+
+    bool IItemUseWorld.CanStrikeFire(int x, int y, int z) =>
+        !_world.Fires.IsBurning(x, y, z) && !_world.FireHost.Protects(x, y, z);
+
+    bool IItemUseWorld.StrikeFire(int x, int y, int z, Vector3 normal) => Kindled(
+        _world.Fires.Strike(_chunkManager, _world.FireHost, x, y, z, Simulation.Fire.FireRules.FaceOf(normal), Random.Shared), x, y, z);
+
     // A fire that caught whooshes for everyone near, the striker included: whether it caught is the authoritative
     // side's roll, so a client never plays it for itself
     private bool Kindled(bool lit, int x, int y, int z)

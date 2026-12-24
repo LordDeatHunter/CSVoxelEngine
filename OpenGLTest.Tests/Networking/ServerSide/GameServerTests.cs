@@ -542,7 +542,7 @@ public sealed class GameServerTests : IDisposable
         SendIntent(client, InventoryIntent.PickBlock(id));
         AwaitInventory(client);
         SendModes(client, NetPlayerFlags.None);
-        PumpFor(0.05);
+        for (var i = 0; i < 100 && PlayerOf(client).Creative; i++) PumpFor(0.05);
         Assert.False(PlayerOf(client).Creative);
     }
 

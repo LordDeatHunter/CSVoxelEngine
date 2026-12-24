@@ -164,6 +164,9 @@ public enum NetMessage : byte
     /// <summary>Server to client: the carts near the player (<c>Railway.Net.RailNetCodec.WriteCarts</c>), at the entity
     /// pace.</summary>
     RailCarts = 105,
+    /// <summary>Server to a client: the blocks on fire (<see cref="BlockFireCodec"/>), every one on join and each
+    /// change after (a cell caught, burnt through, was doused or went out), which the client's mirror draws.</summary>
+    BlockFire = 106,
 }
 
 /// <summary>
@@ -624,8 +627,9 @@ public static class NetFraming
     /// cell): <see cref="NetMessage.ChestOpen"/> and an open <see cref="NetMessage.ChestContents"/> answer carry it, so a
     /// chest cart opens in the chest screen; an older peer would misread both.
     /// 167: the field forms' body shapes (<c>SpellBodyShape</c> 20 to 27) and the <c>time_slowed</c> effect in the
-    /// effect mask; an older peer would draw nothing for the first and does not know the second.</summary>
-    public const int ProtocolVersion = 167;
+    /// effect mask; an older peer would draw nothing for the first and does not know the second.
+    /// 168: <see cref="NetMessage.BlockFire"/>, the blocks on fire; an older client would not know the message.</summary>
+    public const int ProtocolVersion = 168;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

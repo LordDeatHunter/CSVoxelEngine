@@ -893,3 +893,30 @@ placeholder tile. Like glass it writes depth, so particles behind the dome are h
 Shaders (`assets/shaders/**/*.glsl`), textures (`assets/textures/**/*.png`), fonts (`assets/fonts/**/*.ttf`) and all content JSON (`assets/**/*.json` — blocks, items, loot tables, models) are copied to the output directory via `CopyToOutputDirectory` rules in the csproj — **new asset types/extensions need a matching `<None Update>` entry** or they won't be found at runtime. The JSON rule is a wildcard over the whole `assets` tree, so adding a block, item, loot table or model needs no csproj edit.
 
 Assets are opened by **relative** path (`FileUtils.ReadFile("assets/shaders/...")`, `TextureAtlas.Build(gl, "assets/textures/blocks")` in `RenderManager.LoadResources`), so the app must be launched with a working directory that contains `assets/` — either the build output directory or `OpenGLTest/`. `dotnet run --project OpenGLTest/VoxelEngine.csproj` satisfies this (it runs from the project folder); launching the built executable from an arbitrary directory does not.
+
+**Burning blocks.** A block on fire (`World.Fires`, see "Block fires") is drawn by `BlockFireRenderer`
+(`Rendering/Overlays/`, owned by `RenderManager`, called through `BillboardPasses.RenderBlockFires` just before the
+fire particles, inside the glow pass so its light blooms) from the cell's **own mesh**: `CellMesher.TryMesh` gives the
+quads the chunk draws for that cell (a stair's steps, a fence's post and rails, a trunk's taper, only the faces a
+neighbor leaves bare), and the GL-free `BlockFireGeometry` turns them into `FireVertex` quads: a **char quad** on
+every face (the face's own UV and atlas layer, lifted a hair, skipped on swaying leaves and plants), a **flame sheet**
+standing off every side face over its whole width, and two crossed, tapered sheets on every top face, their height by
+the face's width (`TopHeight`), so a fence post carries a small flame and a plank block a tall one. A spark (a strike on
+a block that does not burn) is one small crossed flame on the struck face (`AppendSpark`), and a burning block the
+chunk does not draw (a chest) gets sheets round a box (`AppendBox`). All cells share one dynamic vertex buffer and
+**two draws**: the char blended with a polygon offset and no depth write, then the flames as opaque cutout pixels that
+write depth, so nothing is sorted. A cell is meshed when it catches and again every `RefreshSeconds` (a few cells a
+frame), which is how a face bared by a burnt neighbor gets its flames; the buffer is rebuilt only when the set or a
+cell's geometry changed, and the draw skips everything past `FireConfig.DrawDistance` and `MaxDrawnCells`. Measured
+with 560 burning cells in view: 1.63 ms a frame against 1.44 ms with none. `block-fire-fragment.glsl` keeps to the
+blocks' 32-texel grid with hard pixels and the hearth flame's six-color ramp (`fire-particle-fragment.glsl`): the char
+creeps in texel by texel from hashed seeds (a brown scorch ahead of a flickering ember front, charcoal black behind it
+with a few glowing cracks), following the face's alpha cutout; the flames are stepped at 12 frames a second, three
+rolling waves and a per-column jitter shaping the tongues, hotter toward the foot, with flecks torn off the tips; a
+side sheet stays low so the face shows, and every sheet rises in its first 0.7 s and sinks as the block gives out.
+Both write the glow buffer. `BlockFireEffects` (`Particles/`) adds embers and smoke through the campfire's
+`FireParticleSystem` on a fixed budget (`Rate`: per-cell rates until `MaxParticlesPerSecond`), the end of each fire
+(`BlockFireManager.TakeEnds`: a collapse into embers, ash and smoke for a block burnt through, steam for one doused),
+and up to `MaxLights` warm, flickering point lights, one per cluster of burning cells nearest the eye
+(`LightClusterBlocks`), into `AmbientEffects.LightCells`. All of it reads only the burning set, so a client's mirror
+looks the same as singleplayer.

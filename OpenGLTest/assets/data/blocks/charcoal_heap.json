@@ -1,4 +1,5 @@
 {
+  "flammable": false,
   // A log charred under a covered pile (CharcoalPileManager): what every log of a pile that smoldered through becomes.
   // It crumbles into one charcoal when dug (loot/charcoal_heap.json) and is never placed. Tiles are placeholder art
   // (tools/generate-charcoal-heap-tiles.py, USER_TODO.md).

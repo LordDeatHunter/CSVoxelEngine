@@ -1,4 +1,6 @@
 {
+  // Burns as wood; what it holds drops first
+  "flammable": { "spills": true },
   // An iron-banded strongbox of a crate: rare, more than twice as hard as the wooden one and holding better
   // (loot/reinforced_crate.json). The wooden crate's rules and model in its own tiles; its lid is nailed down, so it
   // has no open state.

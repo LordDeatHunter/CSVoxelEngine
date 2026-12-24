@@ -198,6 +198,10 @@ public class ChunkManager
     /// </summary>
     public IManMadePointLights? ManMadePointLights { get; set; }
 
+    /// <summary>The world's blocks on fire (<see cref="IBurningCells"/>), or null where there is no world (a bare
+    /// manager in a test): what a mob keeps out of.</summary>
+    public IBurningCells? Burning { get; set; }
+
     /// <inheritdoc cref="ChunkMeshScheduler.DirtyStartBudget"/>
     public int DirtyStartBudget { get => _meshScheduler.DirtyStartBudget; set => _meshScheduler.DirtyStartBudget = value; }
 

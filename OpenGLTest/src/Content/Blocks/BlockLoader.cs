@@ -287,7 +287,7 @@ internal static class BlockLoader
             SwimBreaks = collidesByHitbox && (definition.SwimBreaks ?? false),
             HardensToId = 0,
             HardensTouchingId = 0,
-            Flammable = definition.Flammable ?? false,
+            Burn = BurnRules.Resolve(definition, ResolveSfx(path, definition.Sfx, warn: false), renderer, path),
             Shatters = definition.Shatters ?? false,
             SleeperEntity = string.IsNullOrWhiteSpace(definition.Sleeper) ? null : definition.Sleeper.Trim(),
             Unbreakable = definition.Unbreakable ?? false,
@@ -351,7 +351,7 @@ internal static class BlockLoader
         BlockType.FluidInfiniteById[id] = type.FluidInfinite;
         BlockType.HardensToById[id] = type.HardensToId;
         BlockType.HardensTouchingById[id] = type.HardensTouchingId;
-        BlockType.FlammableById[id] = type.Flammable;
+        BlockType.BurnById[id] = type.Burn;
         BlockType.ShattersById[id] = type.Shatters;
         BlockType.UnbreakableById[id] = type.Unbreakable;
         BlockType.SiteLockedById[id] = type.SiteLocked;

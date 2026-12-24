@@ -110,6 +110,14 @@ internal sealed class FormWorld
     public int React(Vector3 cell, StatusEffectBlockAction actions) =>
         _blocks.ApplyAt(cell, SpellConfig.ImpactReachBlocks, actions);
 
+    /// <summary>Puts out the block fires around <paramref name="cell"/> (water and frost do); returns how many.</summary>
+    public int Douse(Vector3 cell)
+    {
+        const int reach = SpellConfig.ImpactReachBlocks;
+        int x = MathUtils.FloorToInt(cell.X), y = MathUtils.FloorToInt(cell.Y), z = MathUtils.FloorToInt(cell.Z);
+        return _world.Fires.Extinguish(x - reach, y - reach, z - reach, x + reach, y + reach, z + reach);
+    }
+
     /// <summary>A landing at <paramref name="at"/>: the impact sound (at most one per gap) and the cast's impact
     /// sprite and sparks, <paramref name="size"/> blocks across.</summary>
     public void Impact(FormCast cast, Vector3 at, float size = 1f)
@@ -273,7 +281,7 @@ internal sealed class FormWorld
     }
 
     /// <summary>Wilts the wild plants in and around <paramref name="cell"/>: a plant rooted in the ground that no
-    /// player placed is burned away by the status effects' own writer. Returns the cells changed.</summary>
+    /// player placed goes by the status effects' own writer, with no fire (<see cref="StatusEffectBlockRule.Wilts"/>). Returns the cells changed.</summary>
     public int Wilt(Vector3 cell)
     {
         var (cx, cy, cz) = cell.BlockCell();
@@ -282,8 +290,7 @@ internal sealed class FormWorld
         for (var x = cx - 1; x <= cx + 1; x++)
         for (var z = cz - 1; z <= cz + 1; z++)
         {
-            if (!Chunks.TryGetCell(x, y, z, out var id, out _) || BlockType.ById[id] is not { SwaysFromRoot: true }) continue;
-            wilted += _blocks.ApplyAt(new Vector3(x, y, z), 0, StatusEffectBlockAction.Ignite, wildOnly: true);
+            wilted += _blocks.ApplyAt(new Vector3(x, y, z), 0, StatusEffectBlockAction.Wilt, wildOnly: true);
         }
         return wilted;
     }

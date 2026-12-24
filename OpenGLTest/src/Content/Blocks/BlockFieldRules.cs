@@ -129,7 +129,7 @@ internal static class BlockFieldRules
     }
 
     /// <summary>
-    /// The status-effect block interaction flags (<c>flammable</c>, <c>freezesTo</c>,
+    /// The fire and status-effect block interaction flags (<c>flammable</c>, <c>freezesTo</c>,
     /// <c>meltsTo</c>): a fluid never burns and a multiblock cell never burns out of its structure,
     /// only a fluid freezes, and only a non-fluid melts. The freeze and melt targets themselves are
     /// resolved once every block is loaded (<see cref="BlockLinkResolver"/>).
@@ -137,7 +137,7 @@ internal static class BlockFieldRules
     internal static void ValidateStatusFlags(BlockDefinition definition, string path)
     {
         var fluid = definition.Fluid ?? false;
-        if (definition.Flammable ?? false)
+        if (definition.Flammable is { Burns: true })
         {
             if (fluid)
                 throw new InvalidOperationException(
@@ -174,7 +174,7 @@ internal static class BlockFieldRules
         else if (definition.Falls ?? false) field = "falls";
         else if (definition.NeedsSupport ?? false) field = "needsSupport";
         else if (definition.ReplaceableByPlacement ?? false) field = "replaceableByPlacement";
-        else if (definition.Flammable ?? false) field = "flammable";
+        else if (definition.Flammable is { Burns: true }) field = "flammable";
         else if (definition.Shatters ?? false) field = "shatters";
         else if (definition.MeltsTo != null) field = "meltsTo";
         else if (renderer is BlockRenderer.TreeWood or BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)

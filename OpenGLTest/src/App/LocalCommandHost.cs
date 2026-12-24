@@ -31,6 +31,12 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
 
     public void ForceWeather(WeatherKind kind, double seconds) => world.Weather.Force(kind, 1f, world.LightingTime, seconds);
 
+    public bool FireSpread
+    {
+        get => world.Fires.SpreadEnabled;
+        set => world.Fires.SpreadEnabled = value;
+    }
+
     public void ForceMist(float? strength) => world.Weather.ForceMist(strength);
 
     public bool SpawnEntity(string name, Vector3 feet) => world.SpawnEntity(name, feet);

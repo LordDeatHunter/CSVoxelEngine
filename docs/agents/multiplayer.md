@@ -518,7 +518,15 @@ empty. Then, by kind:
   keeps the claim clamped between the damage it started with and what the hits that fit the server's clock could
   deal (always short of the hardness), which a natural trunk stores in the server's `ChunkManager.ChopDamage`
   (saved like singleplayer's) and broadcasts as a `ChopDamage` frame (`ChopDamageCodec`; every chopped cell is sent
-  on join too). The client stores them for its mesher's bite and its own count (`ClientMirror.ApplyChopDamage`;
+  on join too). **Block fires on the wire** (protocol 168): the burning cells are no block ids, so they travel as
+  their own `BlockFire` frames (`BlockFireCodec`: per change the cell and either a set, with the elapsed and total
+  burn seconds and a spark's face, or the reason it ended, `FireEnd` burnt, doused or gone; at most
+  `BlockFireCodec.MaxChanges` a frame, a longer list is split). `ServerBroadcasts.BroadcastFires` drains
+  `BlockFireManager`'s journal to everyone each tick, `PlayerSessions` sends a joiner the whole set
+  (`BlockFireManager.Snapshot`), and `ClientSession` applies both to the client world's own `Fires`
+  (`ApplyNet`), which is what its renderer, embers, lights and ash puffs read. The set is global, not per streamed
+  chunk: it is capped at `FireConfig.MaxCells`, and a fire in a chunk the client has not loaded simply draws nothing.
+  A strike is the existing item-use intent, decided on the server. The client stores chop damage for its mesher's bite and its own count (`ClientMirror.ApplyChopDamage`;
   a block change to anything but wood clears a cell). While a break is in progress the server shows the others one
   `Punch` per hit at the held item's pace (`BreakProgress.TakeSwing` in `PlayerSessions.TickPlayers`), capped by
   `NetBreakSwingCapSeconds` and `NetBreakSwingGraceSeconds` so a lost abort cannot swing forever. The break itself is
@@ -1063,7 +1071,7 @@ and sunset, morning sits halfway between sunrise and noon), `/weather clear|over
 `rain`, which a cold place sees as snow; holds that weather for everyone, then hands back to the seeded cycle; the server broadcasts the clock at once), `/mist <0..1> |
 clear | auto` (holds the mist weather at that strength for everyone until `auto` hands it back to its drift; broadcast
 the same way),
-`/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/kill [target]`, `/killmobs all | <radius> | <entity> [radius]` (alias `/butcher`; kills the
+`/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/firespread [on|off]` (whether block fires spread, for the world and saved; without a word it answers which), `/kill [target]`, `/killmobs all | <radius> | <entity> [radius]` (alias `/butcher`; kills the
 living mobs `MobSelector` picks, around the source's feet, through `ICommandHost.KillMobs` -> `MobDirector.KillMobs`,
 which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/locate tower|volcano|den|basalt_ruin` and `/op <name>`
 / `/deop <name>` (any name, online or not, `Arg.PlayerName`), all but `/help` and `/locate` operator-only. A root marked
