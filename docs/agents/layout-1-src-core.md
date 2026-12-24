@@ -341,6 +341,7 @@ OpenGLTest/
                                #   the mount reach, the ride's accelerations and gravity, the server's ride slack
       SpawnBoostConfig.cs      # the spawn boosts: the place judge's cadence and radii, each boost's interval, headroom, ring and group
       MagmaElementalConfig.cs  # the Magma Elemental's body, stations, phases, timings and every attack's reach and damage
+      GaleraptorConfig.cs      # the galeraptor's body, flight, turns, enrage and every attack's tell, reach and damage
       MobConfig.cs             # mob caps and shared mob rules (flight's probes, arrival and wander rise), layer difficulty, hell and sky mobs, slimes, goblins (flee, dodge, pack, torches, notice
                                #   pip, cave weights), the cave mobs and their depth tier, healthbars, damage numbers, the realm layer
                                #   difficulty step
@@ -879,7 +880,13 @@ OpenGLTest/
                                #   (waterside hopper), ShellCritter (snail, crystal snail, hermit crab, skull crab: withdraw into the shell while somebody is near), SkittishCritter and SkittishTuning (mouse, lizard, grasshopper, jerboa: bolt from whoever comes near), Moth (four species on one rig: moth, ember moth, frost moth, ash moth), LightLure (the
                                #   reusable light-drawn flight: the nearest glow in sight, circled), CritterHours (any / day / night, and the night-factor rule)
         SkyMob.cs              # abstract sky mob (a RealmMob): the zone tier it spawned in and its tier-scaled pool
-        Galeraptor.cs          # the diving flyer: FlightTuning, the hover over its target, the dive clip's impact event
+        Galeraptor.cs          # the dueling flyer: FlightTuning and the RaptorPhase machine (swoop, opening, volley, gust, boulder)
+        RaptorPhase.cs         # the galeraptor's phases (hover ... boulder fall), their wire values
+        RaptorAttack.cs        # its four attacks: swoop, volley, gust, boulder
+        SwoopPlan.cs           # GL-free: a committed swoop's fixed line and the landing spot past its target
+        GustPush.cs            # GL-free: how far a push may slide a target before a ledge (SafeBlocks, CapSpeed)
+        RaptorMark.cs          # its live ground mark (strip, cone or disc) with the wind-up fill
+        RaptorMarkKind.cs      # the three mark shapes
         Cloudgolem.cs          # the ground bruiser: walk with ledge caution, the slam clip's impact event, the shockwave
         SkyDifficulty.cs       # GL-free: the zone tier's multiplier (health, damage), pack size, the bruiser's big-zone gate
       CaveMobs/                # the cave sub-biomes' mobs (see "Cave mobs"): the shared base, the three kinds, the depth tier

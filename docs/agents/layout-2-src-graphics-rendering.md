@@ -303,6 +303,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       NetEntity.cs             # NetEntityKind/NetEntity (ItemId: a drop's, TNT's or falling block's id, or a goblin's
                                #   torches or a skeleton's role and outfit) and NetCellChange
       NetMagmaMark.cs          # a Magma Elemental's ground mark as an EntityList entry sharing its boss's id
+      NetRaptorMark.cs         # a galeraptor's ground mark as an EntityList entry sharing its raptor's id
       NetEntityCodec.cs        # one EntityList entry on the wire (the server writes, the client reads)
       NetPlayerAction.cs       # the swing a player just made, as the server rebroadcasts it in each
                                #   player list entry (with a counter that moves on every new one)
@@ -431,6 +432,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GroundMarkRenderer.cs  # draws them as translucent decals over the ground (ground-mark-*.glsl)
         KingGroundMarks.cs     # GL-free: a Skeleton King's marks from its Windup and its live eruptions, cages and rains
         MagmaGroundMarks.cs    # GL-free: a Magma Elemental's marks and the ring where it will surface
+        RaptorGroundMarks.cs   # GL-free: a galeraptor's swoop strip, gust cone or boulder disc
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with

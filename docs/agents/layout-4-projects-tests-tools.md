@@ -128,8 +128,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Goblins/                   # goblin AI, aim and stones, flee, dodge, pack alert,
                                #   torches, cave spawns, the chieftain, the content contract (mirrors src/Entities/Goblins)
     HellMobs/                  # hell mob contracts, layer difficulty, brute blow, caster cast and bolt burn
-    SkyMobs/                   # sky mob contracts, zone difficulty, the flyer's hover and dive, the golem's
-                               #   shockwave and ledge caution
+    SkyMobs/                   # sky mob contracts, zone difficulty, the flyer's hover, the golem's shockwave and
+                               #   ledge caution, the galeraptor's duel rules (GaleraptorDuelTests)
     CaveMobs/                  # cave mob contracts, the depth tier and its scaling, the shard band, each attack's event
     Crawlers/                  # the leg contract and solver, climbing a cliff, rounding a ledge, the knock off a wall,
                                #   footholds, the wire stance, the cave spawn share, the venom bite, the slowing web;
@@ -387,8 +387,8 @@ tools/                                # asset generators: models, animation clip
   profiling/                          # analyzers for VOXEL_TRACE timelines and dotnet-trace speedscope captures (dev-tools.md, "Deep profiling")
   generate-hell-mob-models.py         # deterministic hellbrute/cinderwitch .bbmodel (rig + clips) and skins, and the
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check
-  generate-sky-mob-models.py          # deterministic galeraptor/cloudgolem .bbmodel (rig + clips) and skins, and the
-                                      #   cloud_shard sprite, on the hell script's machinery; --check
+  generate-sky-mob-models.py          # deterministic galeraptor/cloudgolem .bbmodel (rig + clips) on the hell script's
+                                      #   machinery; it never writes the painted skins or sprites; --check
   generate-skeleton-model.py          # deterministic skeleton (lanky archer with its bow) and skeleton_warrior (shorter,
                                       #   bulkier, empty handed: its dagger is the held item) .bbmodels (rigs from proportions,
                                       #   shared clips) and palette skins on the hell script's machinery;

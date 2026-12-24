@@ -50,7 +50,7 @@ torso) checked at startup (`Hellbrute.ValidateContent`, `Cinderwitch.ValidateCon
   `GameServerTests.HellMobsReachTheClientsEntityListAndItsMirrorKeepsTheirLayerAndAttacks` (a deep, scaled
   mob keeps its scaled pool on the client, since the mirror reads its layer from where it stands).
 - **A mirror's attack clip** (every realm mob, hell, sky and the tower's skeleton alike): a kind starts its attack clip
-  (`RealmMob.AttackClip`: the brute's melee, the witch's cast, the raptor's dive, the golem's slam) through
+  (`RealmMob.AttackClip`: the brute's melee, the witch's cast, the raptor's dive tell, the golem's slam) through
   `RealmMob.StartAttack`, which counts it (`AttackCount`). A kind with several attack clips declares
   `AttackVariants` and `AttackClipOf(variant)` (the skeleton: 0 its melee, 1 its shot): `StartAttack(variant)` moves
   the count to the next value whose remainder modulo the variant count is that variant (so by 1 up to n; with one
@@ -105,37 +105,54 @@ calls `RiggedMob.Fly(goal, chasing, speedFactor, ...)` instead of `Walk`:
 The sky islands hold two kinds (`L-15`), both `SkyMob`s (`src/Entities/SkyMobs/`): `RealmMob`s
 like the hell mobs, scaled by the **tier of the island zone** they spawned in (`SkyIslands.ZoneAt`, read once
 from the spawn column into `SkyMob.Tier`, so a save restore and a client mirror over the same column agree).
-Both models, their skins and the `cloud_shard` sprite come from `tools/generate-sky-mob-models.py`
-(deterministic, `--check`; it loads the hell script's rig, UV, PNG and clip machinery from that file, whose
-`main` takes the outputs to write). Both rigs carry the humanoid groups, head and arms under the torso.
-- **The galeraptor** (`galeraptor.json`, hp 180, loot a cloud shard sometimes) is a flyer
-  (`Galeraptor.Tuning`, a `FlightTuning`; `EntityContract.RequireFlyer`: idle, `fly`, and `dive` with an
-  `impact` event; its wings are `ArmL`/`ArmR` and its talons the legs). It hovers `HoverHeight` (inside
-  `GaleraptorHoverMin..MaxBlocks`) over its target's eye (`FlightSteering.ChaseGoal`) and, off its cooldown
-  with a clear line within `GaleraptorDiveRangeBlocks` horizontally, plays `dive` and stoops at the chest at
-  `GaleraptorDiveSpeedFactor` of its flight (`Galeraptor.Locomote` overrides the walk with `Fly`). It notices a target
-only within `GaleraptorNoticeRadiusBlocks` (its `NoticeRadiusBlocks` override, shorter than the shared range since the
-open sky never blocks its view); at the
-  clip's `impact` the manager bills `DiveDamage` to every non-immune target whose chest is within
-  `GaleraptorDiveReach` (`Galeraptor.InDiveReach`), then it climbs back to its hover. Idle it holds its hover
-  band over the island; wandering it flies its 3D wander goal.
-  The first target struck is **grabbed** (`Galeraptor.Grab`): each frame the manager hoists it with
-  `GaleraptorCarryLiftSpeed` of lift (a hit of 0 damage, so a server player's own client flies it up), and the bird
-  rides **on its head**: `Locomote` pins it (`RiggedMob.TryHoldAt`, no steering or sweep, level, no lean) at
-  `Galeraptor.CarryPositionFor(eye)`, straight over the eye with its feet `GaleraptorCarryFeetAboveEyeBlocks` up, so the
-  load hangs beneath it and a first-person camera looking up sees the talons and belly clear of its near plane. While
-  it holds, its gait is the `carry` clip (`Galeraptor.CarryClip`, required by `ValidateContent`: hard beats over the
-  back, the head bent at the load, the talons reaching down and splayed onto the crown); the grab cuts the dive's rake
-  short. It lets go (`CarryDone`) once the load is `GaleraptorCarryHeightBlocks` above where it was grabbed, after
-  `GaleraptorCarryMaxSeconds`, when the load turns immune or dies or the bird is dying, or when a ceiling leaves no room
-  for its body over the head; then it flies on as before and the player falls. On a server the entry's item field is
-  the carried player's id (0: none); the client mirror takes it (`Galeraptor.MirrorCarry`, the same gait switch) and
-  `ClientMirror.AnimateMirrors` pins the bird over the carried player's drawn eye each frame (`PinMirrorOver`): the
-  client's own camera eye, which runs ahead of the server's copy, or a remote player's. Tests:
-  `SkyMobTests.ACarriedTargetHangsBelowTheRaptorWhichLetsGoUnderACeiling` and the loopback
-  `GameServerTests.ACarryingRaptorNamesItsLoadAndTheCarriedClientsMirrorRidesOnItsHead`;
-  `visual-examples/raptor-carry.json` (`VOXEL_TIME=147`) films a grab and carry in first person looking up and from
-  two orbit heights.
+Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
+(deterministic, `--check`; it loads the hell script's rig, UV and clip machinery from that file, whose
+`main` takes the outputs to write); it writes only the two `.bbmodel` projects, never the skins or the
+`cloud_shard` sprite, which are painted by hand. Both rigs carry the humanoid groups, head and arms under the torso.
+- **The galeraptor** (`galeraptor.json`, hp 280, loot a cloud shard sometimes) is a flyer and a duel
+  (`Galeraptor.Tuning`, a `FlightTuning`; tuning in `GaleraptorConfig`; its wings are `ArmL`/`ArmR` and its talons the
+  legs). **It never lifts a target**: no attack passes any lift, and every knockback it deals (rake, feather, rock,
+  gust) is cut by `GustPush.CapSpeed` to the ground the target has left in that direction, so none carries a player
+  over an island's edge. It notices a target only within `NoticeRadiusBlocks` (shorter than the shared range since
+  the open sky never blocks its view). `Galeraptor.Locomote` runs a phase machine (`RaptorPhase`, wire values 0-12):
+  it hovers at `StandoffBlocks` circling its target, and when it holds the turn (`HasTurn`) and has rested,
+  `ChooseAttack` picks one of four (`RaptorAttack`; `Begin(attack, victim, chunks)` is the seam for tests and the
+  `raptor` scenario op):
+  - **Raking swoop**, the default. It plays `dive` (a climb and a screech, then the wings fold; the clip's `lock`
+    event), stretched by `CalmTellStretch` until enraged. At the lock it fixes a `SwoopPlan`: a straight line through
+    where the target stands then, ending `SwoopTailMin..MaxBlocks` past it on ground it can land on, and from then
+    on neither the line nor the ground strip that marks it (`RaptorMarkKind.Strip`) moves. After
+    `SwoopLockSeconds` (shorter enraged, never under the readable floor the tests hold) it `Rush`es the line at
+    `SwoopSpeed` with the `rake` clip; `RaptorAttacks.Land` bills `RakeDamage` (`+ RakeDamagePerTier` per zone
+    tier) once to each target within `RakeReach` of the line as it passes.
+  - **The opening.** A swoop that touched nobody ends in `skid` then `grounded` on the ground for
+    `OpeningSeconds`, within sword reach of where the target stood (`IsOpen`); a rake a shield or blade turned
+    (`TakeHit` false) stuns it for the longer `StunSeconds`; a rake that landed gives none (it climbs away and
+    rests `RestAfterHitSeconds`). `takeoff` brings it back up.
+  - **Feather volley** at `VolleyMinRange..MaxRangeBlocks`: the `volley` clip's `release` event throws a level fan
+    of `VolleyFeathers` (more enraged) `raptor_feather` projectiles at `VolleySpeed`, slow enough to sidestep; a
+    feather stops at the first solid cell, so cover blocks it.
+  - **Wing gust** inside `GustTriggerBlocks`: the `gust` clip's `blow` event pushes every target in the marked cone
+    (`RaptorMarkKind.Cone`) along the ground by at most `GustPushBlocks`, cut by `GustPush.SafeBlocks` to end
+    `GustEdgeMarginBlocks` short of the first ledge deeper than `GustLedgeDropBlocks`; a target gusted within
+    `GustStackSeconds` is not pushed again (two raptors never stack), and it deals `GustDamage` (none).
+  - **Boulder drop**: it fetches a rock from nearby ground (`BoulderFetch`, the `carry` clip, a `sky_boulder`
+    projectile pinned to `RockPoint`), hauls it over the target, marks a disc (`RaptorMarkKind.Disc`,
+    `BoulderRadius`) that stays put from the moment it aims, and lets go after `BoulderAimSeconds`; the rock hurts
+    only targets inside that disc when it lands.
+
+  Two raptors on one target **take turns** (`RaptorAttacks.GiveTurn`: one holds the turn, the other waits farther
+  out and higher at `WaitingStandoffBlocks`). Below `EnrageHealthShare` of its health it is enraged
+  (`IsEnraged`): faster, shorter rests, tells at clip speed, a shorter opening. The marks are `GroundMark`s drawn by
+  `RaptorGroundMarks.Collect`. On a server the Galeraptor entry's item field is its phase and its live mark rides
+  the entity list as a `NetEntityKind.RaptorMark` entry (`NetRaptorMark`); the client mirror takes both
+  (`MirrorPhase`, `MirrorMark`, `ClientMirror.ApplyRaptorMarks`) and plays the same clips, and feathers and rocks
+  mirror as thrown projectiles. `ValidateContent` requires every clip and event above. Zone ladder: the big-zone
+  raptor is a zone 8 foe in `ZoneLadderTests`. Tests: `GaleraptorDuelTests` (no attack lifts, a committed swoop
+  keeps its line, a miss always gives an opening in reach, the gust never pushes off an island, turns, the wire
+  round trip) and the loopback `GameServerTests.AClientSeesTheRaptorsSwoopFeathersAndBoulderAndIsHitOnceByEach`;
+  `visual-examples/raptor-attacks.json` films each attack and `raptor-fight-sword.json` / `raptor-fight-bow.json`
+  a whole fight (`VOXEL_TIME=147`).
 - **The cloud golem** (`cloudgolem.json`, hp 230, loot cloud shards and cobblestone) is a slow ground bruiser,
   tougher and harder-hitting than a first-layer hellbrute. In `CloudgolemSlamTriggerReach` and off its
   cooldown it plays `slam`; at its `impact` the **shockwave** bills `SlamDamage` with a big shove and lift to
