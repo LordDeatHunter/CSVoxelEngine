@@ -100,6 +100,7 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
             SweepSeal(record);
             if (!near) continue;
             CollectMobs(record.Site, mobs);
+            JoinLooseHalves(record, chunks);
             WakeSarcophagi(record, targets);
             DamageDealtThisFrame += record.Traps!.Update(deltaTime, chunks, targets, _nearMobs, _darts,
                 room => RaiseRoom(record, room));
@@ -178,6 +179,28 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
             var (x, y, z) = record.SealLeft[i];
             var result = writer.TryClear(x, y, z, PyramidPalette.Seal);
             if (result is TowerWriteResult.Written or TowerWriteResult.Gone) record.SealLeft.RemoveAt(i);
+        }
+    }
+
+    /// <summary>
+    /// Joins the sarcophagi of a world made before a sarcophagus was one block two cells long: its generated chunks hold
+    /// two head halves end to end, each a block of its own, and the second becomes the foot half it stands for (with the
+    /// head's facing), so the coffin is whole, breaks as one and drops once. Each coffin is looked at once per session, as
+    /// soon as its cells are loaded; one already joined, mined or rebuilt is left alone.
+    /// </summary>
+    internal void JoinLooseHalves(PyramidRecord record, ChunkManager chunks)
+    {
+        if (writer == null) return;
+        var left = record.CoffinsToJoin ??= [.. record.Site.Features.Coffins];
+        for (var i = left.Count - 1; i >= 0; i--)
+        {
+            var (head, foot, state) = left[i];
+            if (!chunks.TryGetCell(head.X, head.Y, head.Z, out var headId, out var headState)
+                || !chunks.TryGetCell(foot.X, foot.Y, foot.Z, out var footId, out _)) continue;
+            var loose = headId == PyramidPalette.Sarcophagus && headState == state && footId == PyramidPalette.Sarcophagus;
+            if (loose && writer.TryReplace(foot.X, foot.Y, foot.Z, footId, PyramidPalette.SarcophagusFoot, state)
+                    is TowerWriteResult.Capped or TowerWriteResult.Unloaded) continue;
+            left.RemoveAt(i);
         }
     }
 

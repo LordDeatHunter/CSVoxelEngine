@@ -179,8 +179,9 @@ internal static class BlockFieldRules
         else if (definition.MeltsTo != null) field = "meltsTo";
         else if (renderer is BlockRenderer.TreeWood or BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)
             field = $"renderer \"{definition.Renderer}\"";
-        else if (definition.UpperHalf != null) field = "upperHalf";
-        else if (definition.SideHalf != null) field = "sideHalf";
+        // A site-locked pair is locked as one (ChunkManager.IsUnbreakableAt); an unbreakable one has no such guard
+        else if (definition.UpperHalf != null && (definition.Unbreakable ?? false)) field = "upperHalf";
+        else if (definition.SideHalf != null && (definition.Unbreakable ?? false)) field = "sideHalf";
         else if (definition.OnBreak == "prime_tnt") field = "onBreak \"prime_tnt\"";
         if (field != null)
             throw new InvalidOperationException(

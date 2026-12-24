@@ -193,8 +193,8 @@ internal static class PyramidRoomCells
         return On(a, r.Length) && On(b, r.Width) && !InLane(r, a, b);
     }
 
-    // The tombs, the sand room and the false burial chamber: sarcophagus pairs along the side walls (a mummy lies in
-    // each), a chest, and in the false chamber an empty sarcophagus on a dais
+    // The tombs, the sand room and the false burial chamber: sarcophagi along the side walls (a mummy lies in each), a
+    // chest, and in the false chamber an empty sarcophagus on a dais
     private static int TombInterior(PyramidSite s, PyramidRoom r, int a, int b, int h)
     {
         if (SarcophagusAt(s, r, a, b, h) is var sarcophagus && sarcophagus >= 0) return sarcophagus;
@@ -204,9 +204,8 @@ internal static class PyramidRoomCells
         {
             var mb = width / 2;
             if (h == 1 && a >= 3 && a <= length - 4 && Math.Abs(b - mb) <= 2) return PyramidPalette.Tiles;
-            if (h == 2 && (a == length / 2 || a == length / 2 + 1) && b == mb)
-                return StructureCell.Pack(PyramidPalette.Sarcophagus,
-                    FacingInto(s, r, a == length / 2 ? -1 : 1, 0));
+            var (da, db, dh) = DaisSarcophagus(r);
+            if (h == dh && (a == da || a == da + 1) && b == db) return Coffin(s, r, a == da);
         }
         if (r.Kind != PyramidRoomKind.SandTrap && h == 1 && a == length - 1 && b == ChestColumn(r))
         {
@@ -223,7 +222,7 @@ internal static class PyramidRoomCells
     // The chest stands against the far wall: in its middle, or by the corner when a doorway opens there
     private static int ChestColumn(PyramidRoom r) => r.HasFarDoor ? 0 : r.Width / 2;
 
-    /// <summary>The sarcophagus pairs' rows of a tomb-like room: each pair lies along a, head first, against a side wall.
+    /// <summary>The sarcophagi of a tomb-like room: each lies along a, two cells long, head first, against a side wall
     /// (head a, side: -1 the left wall b = 0, +1 the right wall).</summary>
     internal static (int HeadA, int Side)[] SarcophagusPairs(PyramidRoom r) => r.Kind switch
     {
@@ -233,6 +232,9 @@ internal static class PyramidRoomCells
         PyramidRoomKind.BurialChamber => [(5, -1), (5, 1), (13, -1), (13, 1)],
         _ => [],
     };
+
+    /// <summary>The head cell of the empty sarcophagus on a false burial chamber's dais; its foot lies one further along a.</summary>
+    internal static (int A, int B, int H) DaisSarcophagus(PyramidRoom r) => (r.Length / 2, r.Width / 2, 2);
 
     /// <summary>The cell (a, b) a pair's mummy stands up on: past the pair's end toward the room's middle (two past the head
     /// of a pair in the room's near half, one short of the head in its far half).</summary>
@@ -246,7 +248,7 @@ internal static class PyramidRoomCells
         return false;
     }
 
-    // A sarcophagus of a pair: the head looks out along -a, the foot along +a
+    // A half of a pair's sarcophagus, which stands whole or not at all (a doorway lane takes both cells)
     private static int SarcophagusAt(PyramidSite s, PyramidRoom r, int a, int b, int h)
     {
         if (h != 1) return StructureCell.None;
@@ -254,11 +256,16 @@ internal static class PyramidRoomCells
         {
             var column = side < 0 ? 0 : r.Width - 1;
             if (b != column || (a != head && a != head + 1)) continue;
-            if (InLane(r, a, b)) continue;
-            return StructureCell.Pack(PyramidPalette.Sarcophagus, FacingInto(s, r, a == head ? -1 : 1, 0));
+            if (InLane(r, head, b) || InLane(r, head + 1, b)) continue;
+            return Coffin(s, r, a == head);
         }
         return StructureCell.None;
     }
+
+    // One sarcophagus two cells long: its head half looks out along -a and its foot half lies behind it, along +a, with
+    // the head's facing (TallBlock, sideHalfBehind)
+    private static int Coffin(PyramidSite s, PyramidRoom r, bool head) =>
+        StructureCell.Pack(head ? PyramidPalette.Sarcophagus : PyramidPalette.SarcophagusFoot, FacingInto(s, r, -1, 0));
 
     private static int ChamberInterior(PyramidSite s, PyramidRoom r, int a, int b, int h)
     {

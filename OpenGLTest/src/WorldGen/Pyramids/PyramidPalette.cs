@@ -17,6 +17,7 @@ internal static class PyramidPalette
         TileSlab = Id("pyramid_tiles_slab");
         Pillar = Id("pyramid_pillar");
         Sarcophagus = Id("sarcophagus");
+        SarcophagusFoot = Id("sarcophagus_foot");
         DartTrap = Id("dart_trap");
         SpikeTrap = Id("spike_trap");
         SpikeTrapArmed = Id("spike_trap_armed");
@@ -43,7 +44,9 @@ internal static class PyramidPalette
     internal static ushort Tiles { get; }
     internal static ushort TileSlab { get; }
     internal static ushort Pillar { get; }
+    /// <summary>A sarcophagus's head half and, in the cell behind it, its foot half (one block two cells long).</summary>
     internal static ushort Sarcophagus { get; }
+    internal static ushort SarcophagusFoot { get; }
     internal static ushort DartTrap { get; }
     internal static ushort SpikeTrap { get; }
     internal static ushort SpikeTrapArmed { get; }

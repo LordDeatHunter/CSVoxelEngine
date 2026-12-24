@@ -1,0 +1,25 @@
+{
+  // The foot half of a sarcophagus (sarcophagus.json names it as its sideHalf): never held, picked as the sarcophagus,
+  // and dropping nothing of its own, since breaking either half drops the one coffin. Its state byte (the facing) is
+  // always the head half's. The hitbox traces the model (models/block/sarcophagus_foot.json): the trough, the lid, the
+  // feet.
+  "name": "Sarcophagus",
+  "model": {
+    "parent": "block/sarcophagus_foot",
+    "textures": { "front": "sarcophagus_front", "side": "sarcophagus_side", "top": "sarcophagus_foot_top", "bottom": "sarcophagus_bottom" }
+  },
+  "facing": "horizontal",
+  "hasItem": false,
+  "loot": "none",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.09375, 0, 0], "max": [0.90625, 0.5625, 0.96875] },
+    { "min": [0.15625, 0.5625, 0], "max": [0.84375, 0.8125, 0.90625] },
+    { "min": [0.34375, 0.8125, 0.625], "max": [0.65625, 0.9375, 0.875] }
+  ],
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

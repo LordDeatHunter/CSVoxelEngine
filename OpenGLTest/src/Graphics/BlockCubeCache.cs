@@ -102,10 +102,11 @@ public class BlockCubeCache : IDisposable
             return (quads, 0.5f, SidewaysMiddle(quads) with { Y = 1f });
         }
 
-        // A wide block shows both halves side by side, the side half where a north-facing one puts it
+        // A wide (or long) block shows both halves together, the side half where a north-facing one puts it
         if (type.SideHalfId != 0 && BlockType.ById[type.SideHalfId]?.BakedModel is { } side)
         {
-            BakedQuad[] quads = [.. model.Quads, .. side.Quads.Select(q => Shifted(q, TallBlock.SideOffset(0)))];
+            var offset = TallBlock.SideOffset(0, type.SideHalfBehind);
+            BakedQuad[] quads = [.. model.Quads, .. side.Quads.Select(q => Shifted(q, offset))];
             return (quads, 0.5f, SidewaysMiddle(quads) with { Y = 0.5f });
         }
 

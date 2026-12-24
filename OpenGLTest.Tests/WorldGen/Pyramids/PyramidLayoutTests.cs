@@ -13,8 +13,9 @@ namespace VoxelEngine.Tests.WorldGen.Pyramids;
 
 /// <summary>
 /// The pyramid's dungeon rules over many seeded layouts: the main path is always walkable to the burial chamber, every
-/// room is reachable, the treasury opens only through the seal, the rise and fall of its undead stand on floor, and a
-/// pyramid holds exactly one sealed retort.
+/// room is reachable, the treasury opens only through the seal, the rise and fall of its undead stand on floor, every
+/// sarcophagus is one block two cells long with its mummy's place at an end of it, and a pyramid holds exactly one sealed
+/// retort.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -125,6 +126,62 @@ public sealed class PyramidLayoutTests
                 Assert.True(IsAir(site, x, y, z) && IsAir(site, x, y + 1, z), $"{feet} is not open: {Name(site, x, y, z)} / {Name(site, x, y + 1, z)} in {site.Features.RoomAt(x, y, z)?.Kind} of site {site.CellX}");
                 Assert.False(IsAir(site, x, y - 1, z), $"{feet} has no floor");
             }
+        }
+    });
+
+    [Fact]
+    public void Every_sarcophagus_is_one_block_head_to_foot_whichever_way_it_lies() => InDynamicWorld(() =>
+    {
+        var head = ContentRegistry.RequireBlock("sarcophagus");
+        var facings = new HashSet<byte>();
+        foreach (var site in Sites().Take(12))
+        {
+            // Every half standing anywhere in the pyramid has its other half beside it, with its own state byte
+            int heads = 0, feet = 0;
+            for (var x = site.MinX; x <= site.MaxX; x++)
+            for (var z = site.MinZ; z <= site.MaxZ; z++)
+            for (var y = site.BottomY; y <= site.WriteTopY; y++)
+            {
+                var cell = PyramidCells.CellAt(site, x, y, z);
+                if (cell < 0) continue;
+                var id = StructureCell.BlockOf(cell);
+                if (id != head.Id && id != head.SideHalfId) continue;
+                if (id == head.Id) heads++;
+                else feet++;
+                var state = StructureCell.StateOf(cell);
+                Assert.True(TallBlock.TryGetPartner(id, state, new System.Numerics.Vector3(x, y, z), out var other, out var otherId));
+                var partner = PyramidCells.CellAt(site, (int)other.X, (int)other.Y, (int)other.Z);
+                Assert.True(partner >= 0 && StructureCell.BlockOf(partner) == otherId && StructureCell.StateOf(partner) == state,
+                    $"the {head.Name} half at ({x}, {y}, {z}) of site {site.CellX} stands alone");
+                facings.Add(state);
+            }
+            Assert.Equal(heads, feet);
+            // The features list each of them once, the false burial chamber's empty one with those that hold a mummy
+            Assert.Equal(heads, site.Features.Coffins.Count);
+            Assert.True(site.Features.Coffins.Count >= site.Features.Sarcophagi.Count);
+        }
+        Assert.Equal(4, facings.Count);
+    });
+
+    [Fact]
+    public void Every_mummy_stands_up_at_an_end_of_its_own_sarcophagus() => InDynamicWorld(() =>
+    {
+        foreach (var site in Sites().Take(12))
+        {
+            var claimed = new HashSet<PyramidCoffin>();
+            foreach (var sarcophagus in site.Features.Sarcophagi)
+            {
+                var feet = sarcophagus.Feet.BlockCell();
+                // In line with the coffin, on the floor one cell past its head or its foot
+                var own = site.Features.Coffins.Where(c =>
+                {
+                    var (dx, dz) = (c.Foot.X - c.Head.X, c.Foot.Z - c.Head.Z);
+                    return feet == (c.Foot.X + dx, c.Foot.Y, c.Foot.Z + dz) || feet == (c.Head.X - dx, c.Head.Y, c.Head.Z - dz);
+                }).ToList();
+                Assert.True(own.Count > 0, $"the mummy at {sarcophagus.Feet} of site {site.CellX} rises beside no sarcophagus");
+                claimed.UnionWith(own);
+            }
+            Assert.True(claimed.Count >= site.Features.Sarcophagi.Count);
         }
     });
 

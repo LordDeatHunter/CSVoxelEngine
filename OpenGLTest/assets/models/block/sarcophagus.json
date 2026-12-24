@@ -1,17 +1,39 @@
 {
-  // A painted sarcophagus lying north-south, its head end (the painted front) on north, a little narrower and lower
-  // than a cell so it reads as a coffin and its facing can turn it (no face spans a whole cell side).
+  // The head half of a sarcophagus lying north-south, its painted head end on north; the foot half
+  // (sarcophagus_foot.json) carries on from its south side with the same cross-section, so the two read as one coffin.
+  // A trough, a lid a texel in from it, and the mask raised on the lid. The south faces lie inside the joined coffin
+  // and show only on a half left alone. The block's hitbox lists these three boxes.
   "textures": { "particle": "#side" },
   "elements": [
     {
-      "from": [1.5, 0, 0.5], "to": [14.5, 13, 15.5],
+      "from": [1.5, 0, 0.5], "to": [14.5, 9, 16],
       "faces": {
-        "north": { "uv": [0, 0, 16, 16], "texture": "#front" },
-        "south": { "uv": [0, 0, 16, 16], "texture": "#front" },
-        "west": { "uv": [0, 0, 16, 16], "texture": "#side" },
-        "east": { "uv": [0, 0, 16, 16], "texture": "#side" },
-        "up": { "uv": [0, 0, 16, 16], "texture": "#top" },
-        "down": { "uv": [0, 0, 16, 16], "texture": "#bottom" }
+        "north": { "texture": "#front" },
+        "south": { "texture": "#front" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#top" },
+        "down": { "texture": "#bottom" }
+      }
+    },
+    {
+      "from": [2.5, 9, 1.5], "to": [13.5, 13, 16],
+      "faces": {
+        "north": { "texture": "#front" },
+        "south": { "texture": "#front" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [4.5, 13, 2.5], "to": [11.5, 15, 9.5],
+      "faces": {
+        "north": { "texture": "#front" },
+        "south": { "texture": "#front" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#top" }
       }
     }
   ]

@@ -822,6 +822,10 @@ public sealed record BlockType
     /// <summary>The main half of a block two cells wide whose side half this is, or 0; see <see cref="TallBlock"/>.</summary>
     public ushort SideMainId { get; internal set; }
 
+    /// <summary>Whether this half's pair lies along its facing, the side half behind the front (a sarcophagus), instead
+    /// of across it (a workbench); set on both halves. See <see cref="TallBlock.SideOffset"/>.</summary>
+    public bool SideHalfBehind { get; internal set; }
+
     /// <summary>The block whose item this one is picked as (a wall torch picks its torch), or 0
     /// when it is picked as itself; see <see cref="PickId"/>.</summary>
     public ushort ItemBlockId { get; internal set; }

@@ -400,6 +400,13 @@ public sealed class BlockDefinition
     public string? SideHalf { get; set; }
 
     /// <summary>
+    /// With <see cref="SideHalf"/>: the side half goes into the cell behind this block's front, away from the placing
+    /// player, so the pair lies along its facing (a sarcophagus) instead of across it (or this half moves one cell
+    /// toward the player when only that is free).
+    /// </summary>
+    public bool? SideHalfBehind { get; set; }
+
+    /// <summary>
     /// The upgrades a crafting station can carry (a workbench's saw and the King's Jaw), at most six, each set by a
     /// right-click with its item and shown by its models; a recipe that names one in its <c>upgrade</c> crafts only near
     /// a station carrying it. Each row's state bit sits beside the facing, so only on a <c>facing: "horizontal"</c> block

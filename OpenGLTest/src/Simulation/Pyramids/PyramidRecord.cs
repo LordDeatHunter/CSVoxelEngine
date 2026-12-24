@@ -7,8 +7,8 @@ namespace VoxelEngine.Simulation.Pyramids;
 /// <summary>
 /// What a world remembers of one desert pyramid (<see cref="PyramidManager"/>): whether its pharaoh has died (the pyramid
 /// is then conquered and mineable), which sarcophagi's mummies have risen and which rooms' one-shot traps went off, all
-/// saved; and its living side, never saved: the pharaoh standing in it, the treasury seal's cells still to clear, and
-/// the traps at work. Main thread only.
+/// saved; and its living side, never saved: the pharaoh standing in it, the treasury seal's cells still to clear, the
+/// sarcophagi still to join and the traps at work. Main thread only.
 /// </summary>
 public sealed class PyramidRecord
 {
@@ -39,6 +39,10 @@ public sealed class PyramidRecord
 
     /// <summary>The seal's cells still to clear after the conquest.</summary>
     internal List<(int X, int Y, int Z)> SealLeft { get; } = [];
+
+    /// <summary>The sarcophagi still to look at for a loose half (<see cref="PyramidManager"/>'s join of a world made
+    /// before a sarcophagus was one block); null until a player first comes near.</summary>
+    internal List<PyramidCoffin>? CoffinsToJoin { get; set; }
 
     /// <summary>The traps at work (authoritative side only).</summary>
     internal PyramidTraps? Traps { get; set; }
