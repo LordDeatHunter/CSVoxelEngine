@@ -41,17 +41,24 @@ public static class SulfurDeposits
     }
 
     /// <summary>Builds the noise from the current seed (static constructor and <see cref="WorldSeed.Apply"/>).</summary>
+    // The lava rim's own crust roll
+    private const int LavaRimSalt = 0x5F21;
+
     internal static void Reseed() => PatchNoise = TerrainGenerator.MakeNoise(225, MineralConfig.SulfurPatchFrequency);
 
     /// <summary>
     /// How many cells of sulfur a Charred column (x, z) wears at its top: 0 bare, 1 a crust (its top cell), 2 or 3 a
-    /// mound (the crust and one or two cells heaped over it). <paramref name="nearLava"/> lowers the thresholds.
+    /// mound (the crust and one or two cells heaped over it). <paramref name="nearLava"/> lowers the thresholds, and a
+    /// lava rim's column outside every patch still crusts by its own roll, so each lava pool's vents gather sulfur
+    /// wherever the patch noise lies low.
     /// </summary>
     public static int ScorchCellsAt(int x, int z, bool nearLava)
     {
         var shift = nearLava ? MineralConfig.SulfurLavaShift : 0f;
         var patch = PatchNoise.GetNoise(x, z);
-        if (patch <= MineralConfig.SulfurCrustThreshold - shift) return 0;
+        if (patch <= MineralConfig.SulfurCrustThreshold - shift)
+            return nearLava && SplitMix64.Unit(SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ LavaRimSalt), 0)
+                < MineralConfig.SulfurLavaRimChance ? 1 : 0;
         var mound = MineralConfig.SulfurMoundThreshold - shift;
         if (patch <= mound) return 1;
         // The mound's height climbs over its threshold toward the patch's core

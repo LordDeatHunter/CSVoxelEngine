@@ -1854,6 +1854,20 @@ A lake plan's terrain probe skips the pass, like the other cave life. `CaveDress
 `CaveDressingSpotTests` (prints a spot per kind in generated terrain); `visual-examples/cave-dressing.json`
 (`VOXEL_TIME=147`).
 
+**Black-powder minerals** (tuning `Config/MineralConfig`, Dynamic only, switches `Saltpeter`, `Magnetite`, `Sulfur` for
+`VOXEL_WORLDGEN_OFF`). `WorldGen/Caves/CaveMinerals` (`Stage.CaveMinerals`, right after the cave dressing, skipped by a lake
+plan's probe and in a volcano dungeon's box): under the dry biomes (`CaveMinerals.IsDry`: desert, steppe, savanna) a cave face
+of stone, sandstone or limestone at least `SaltpeterMinDepth` under its column top turns to `saltpeter_crust` inside a
+value-lattice patch (`SaltpeterPatchAt`, spacing `SaltpeterPatchSpacing`), its edge frayed by a per-cell roll, so the crust lies
+in patches several blocks wide on walls, floors and ceilings and most of a cave stays bare; and a floor air cell at least
+`MagnetiteMinDepth` under the top becomes a `magnetite_pebble_pile` of 3 to `stackMax` stones in lattice batches
+(`MagnetiteChanceAt`). `WorldGen/Features/SulfurDeposits`: on a dry Charred column a 2D patch noise (offset 225) crusts the top
+cell with `sulfur_block` and heaps a 1-2 cell mound over the strongest patches, on gentle ground only (no in-chunk neighbor top
+more than 2 off), except within `SulfurLavaReach` of a lava pool, where the thresholds fall and a column outside every patch
+still crusts by its own roll (`SulfurLavaRimChance`), so every pool's rim gathers some (`Stage.Sulfur`, after the lava); in hell
+a hell-rock face beside air turns to sulfur inside a lattice pocket, more often near a layer's lava (inside the Vulcanite stage).
+A hot spring's sulfur floor is the spring's own (see "Hot springs"). `CaveMineralsTests`, `SulfurDepositsTests` (several seeds).
+
 **Jungle groves** (`WorldGen/Caves/JungleGroves.cs`, `JungleGroveSite`, tuning `JungleGroveConfig`, Dynamic only, its own
 `Stage.JungleGroves` right after the cave dressing with a `StampGateTests` row): wide, low forested caverns deep under the
 jungle. A 2^`CellShift`-block cell (256) rolls `Chance`, kept where the land over its center and four points round it is

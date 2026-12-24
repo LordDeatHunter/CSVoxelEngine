@@ -234,7 +234,8 @@ internal static class ChunkTerrainFill
         timer?.Mark(Stage.Lava);
 
         // The scorchlands' sulfur crusts and mounds, over the finished ground and by its lava; Dynamic only
-        if (WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, SulfurDeposits.ScorchWriteBand(column), lowerBoundY))
+        if (MineralConfig.SulfurEnabled && WorldSeed.Profile == WorldGenProfile.Dynamic
+            && Admits(stampGates, SulfurDeposits.ScorchWriteBand(column), lowerBoundY))
             SulfurDeposits.StampScorch(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Sulfur);
 
@@ -431,7 +432,8 @@ internal static class ChunkTerrainFill
 
         // The caves' black-powder minerals (saltpeter crust under the dry biomes, magnetite piles in the deep), after
         // the dressing and before the dens and rooms, which own their cells; a lake plan's probe skips them like cave life
-        if (generateLakes && WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, CaveMinerals.WriteBand(column), lowerBoundY))
+        if (generateLakes && (MineralConfig.SaltpeterEnabled || MineralConfig.MagnetiteEnabled) && WorldSeed.Profile == WorldGenProfile.Dynamic
+            && Admits(stampGates, CaveMinerals.WriteBand(column), lowerBoundY))
         {
             var mineralState = chunk.StateArray;
             CaveMinerals.Stamp(blocks, ref mineralState, column, worldX0, lowerBoundY, worldZ0);
@@ -747,7 +749,7 @@ internal static class ChunkTerrainFill
         if (WorldGenerationConfig.VulcaniteEnabled && Admits(stampGates, VulcaniteGenerator.WriteBand(), worldY0))
             VulcaniteGenerator.Stamp(blocks, worldX0, worldY0, worldZ0);
         // Hell's sulfur pockets on the faces of its rock, after the ore (vulcanite keeps its basalt); Dynamic only
-        if (WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, SulfurDeposits.HellWriteBand(), worldY0))
+        if (MineralConfig.SulfurEnabled && WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, SulfurDeposits.HellWriteBand(), worldY0))
             SulfurDeposits.StampHell(blocks, worldX0, worldY0, worldZ0);
     }
 

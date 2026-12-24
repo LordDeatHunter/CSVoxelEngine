@@ -497,6 +497,15 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
+- **Black-powder minerals and sulfur-bowl springs** (2026-12-24, `WorldgenCostProbe` plus a one-off probe on the chunks the new stages
+  write, 2 interleaved before/after runs, shared machine): the probe's fixed workload holds no Charred, dry-cave or spring chunk (column
+  checksum 4708 both sides, the new stages 0.000 ms), and its warm medians stay inside the run-to-run spread. On their own chunks (warm,
+  ms per chunk, mean of the stage): the `Sulfur` stage 0.04-0.05 on scorchland surface chunks; `CaveMinerals` 0.15-0.62 on dry-cave chunks,
+  0.15-0.23 on spring chunks (the stage scans every underground cell); hell's sulfur pockets raise the `Vulcanite` stage from 0.005-0.01 to
+  0.19-0.35 on hell chunks (a value-lattice sample per hell-rock face; a per-chunk corner-max gate cannot skip, because the threshold
+  sits under the maximum of a chunk's 64 corners). Spring columns cost nothing measurable in `Columns`. Whole warm chunks: spring
+  1.40/1.62 to 1.50/1.86, scorch 1.11/1.05 to 0.94/0.97, dry cave 2.27/2.75 to 1.68/4.54, hell 0.62/0.57 to 0.78/0.72, inside the noise but
+  for hell's +0.15. Each switches off by `VOXEL_WORLDGEN_OFF=sulfur,saltpeter,magnetite`.
 - **Balanced leaves (F76)** (2026-12-22, RTX 3070, 1080p High, `perf-bench`, 3 rounds): a third leaf style, the closed crown of Fast with the
   fringe of Fancy (`LeafStyle`); Fancy stays the default and unchanged. Settled GPU 2.32-2.35 ms against 2.53-2.56 in five of six Fancy runs
   (`worldPass` -0.13, `shadowNear` -0.10), 379-382 to 413-417 fps; flying `shadowNear` -0.11 ms, the frame within noise; caves the same.

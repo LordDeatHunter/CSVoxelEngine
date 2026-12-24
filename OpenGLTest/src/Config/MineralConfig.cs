@@ -9,6 +9,12 @@ namespace VoxelEngine.Config;
 /// </summary>
 public static class MineralConfig
 {
+    /// <summary>Feature flags (<see cref="WorldgenSwitches"/>): the cave saltpeter, the deep magnetite piles and the
+    /// scorchlands' and hell's sulfur. A hot spring's sulfur floor rides on <see cref="WorldFeatureConfig.HotSpringsEnabled"/>.</summary>
+    public static readonly bool SaltpeterEnabled = WorldgenSwitches.IsOn("Saltpeter");
+    public static readonly bool MagnetiteEnabled = WorldgenSwitches.IsOn("Magnetite");
+    public static readonly bool SulfurEnabled = WorldgenSwitches.IsOn("Sulfur");
+
     // --- Saltpeter crust (the caves under the dry biomes) ---
 
     /// <summary>Blocks under its column's top before a cave face can wear saltpeter: none at a cave mouth.</summary>
@@ -52,6 +58,9 @@ public static class MineralConfig
     /// <summary>How far the thresholds fall on a column within <see cref="SulfurLavaReach"/> columns of a lava pool.</summary>
     public const float SulfurLavaShift = 0.3f;
     public const int SulfurLavaReach = 3;
+
+    /// <summary>The chance a column within <see cref="SulfurLavaReach"/> of lava, outside every patch, still wears a crust.</summary>
+    public const float SulfurLavaRimChance = 0.3f;
 
     /// <summary>Spacing of the lattice hell's sulfur pockets follow, and the value a pocket starts at and is solid from.</summary>
     public const float HellSulfurSpacing = 7f;

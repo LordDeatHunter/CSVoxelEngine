@@ -83,10 +83,10 @@ public static class CaveMinerals
                 if (volcano.Exists && VolcanoShape.InDeepBox(volcano, wx, wy, wz, wx, wy, wz)) continue;
                 var idx = Chunk.Idx(x, y, z);
                 var id = blocks[idx];
-                if (dry && depth >= MineralConfig.SaltpeterMinDepth && Array.IndexOf(Hosts, id) >= 0
+                if (dry && MineralConfig.SaltpeterEnabled && depth >= MineralConfig.SaltpeterMinDepth && Array.IndexOf(Hosts, id) >= 0
                     && FacesCave(blocks, column, x, y, z, wy) && InSaltpeter(wx, wy, wz))
                     blocks[idx] = Saltpeter;
-                else if (id == BlockType.Air && depth >= MineralConfig.MagnetiteMinDepth && y > 0)
+                else if (MineralConfig.MagnetiteEnabled && id == BlockType.Air && depth >= MineralConfig.MagnetiteMinDepth && y > 0)
                     TryMagnetite(blocks, ref state, x, y, z, wx, wy, wz);
             }
         }

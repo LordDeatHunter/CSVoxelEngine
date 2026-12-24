@@ -17,12 +17,12 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 [Trait("Isolation", "Seed")]
 public sealed class SulfurDepositsTests(ITestOutputHelper output)
 {
-    private static void InDynamic(Action body)
+    private static void InDynamic(Action body, int seed = WorldSeed.Default)
     {
         TestContent.EnsureLoaded();
         try
         {
-            WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+            WorldSeed.Apply(seed, WorldGenProfile.Dynamic);
             body();
         }
         finally
@@ -49,6 +49,8 @@ public sealed class SulfurDepositsTests(ITestOutputHelper output)
     [Fact]
     public void TheScorchlandsWearSulfurOnAMinorityOfTheirDryTopsAndNoOtherLandDoes()
     {
+        // Several seeds: each lava pool's rim gathers sulfur wherever the patch noise lies there
+        foreach (var seed in new[] { WorldSeed.Default, 4242, 90210 })
         InDynamic(() =>
         {
             var charred = CharredColumns(40);
@@ -90,12 +92,12 @@ public sealed class SulfurDepositsTests(ITestOutputHelper output)
                     if (sulfur) nearLavaCrusted++;
                 }
             }
-            output.WriteLine($"{tops} dry charred tops, {crusted} sulfur; by lava {nearLava}, {nearLavaCrusted} sulfur");
+            output.WriteLine($"seed {seed}: {tops} dry charred tops, {crusted} sulfur; by lava {nearLava}, {nearLavaCrusted} sulfur");
             Assert.True(crusted > 0, "no sulfur on the scorchlands");
             Assert.True(crusted * 8 < tops, "sulfur carpets the scorchlands");
             if (nearLava > 50)
                 Assert.True((float)nearLavaCrusted / nearLava > (float)crusted / tops, "the sulfur does not gather by the lava");
-        });
+        }, seed);
     }
 
     [Fact]
