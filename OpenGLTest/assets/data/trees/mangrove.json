@@ -37,6 +37,6 @@
     "maxGround": 20,
     "openness": 0,
     "wadeDepth": 3,
-    "ground": ["block/mud", "block/jungle_mud", "block/dirt", "block/grass"]
+    "ground": ["block/mud", "block/jungle_mud", "block/dirt", "block/grass", "block/skysoil", "block/sky_grass"]
   }
 }

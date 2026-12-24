@@ -15,6 +15,20 @@
       "earth": 8,
       "growth": 12
     },
+    "skystone": {
+      "earth": 12,
+      "air": 4
+    },
+    "skysoil": {
+      "earth": 10,
+      "growth": 4,
+      "air": 2
+    },
+    "sky_grass": {
+      "earth": 6,
+      "growth": 10,
+      "air": 4
+    },
     "sand": {
       "earth": 8,
       "air": 4
