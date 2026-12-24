@@ -466,7 +466,7 @@ internal sealed class RightClickAction
         _useChargeSeconds = 0f;
         _useItemId = id;
         _useOffhand = holder.OffhandActive;
-        Player.StartUseCharge(item.UsePose, holder.OffhandActive);
+        Player.StartUseCharge(item.UsePose, holder.OffhandActive, id);
         if (_clientMode)
             _world.RaiseIntent(WorldIntent.UseCharge(Camera.AimEye, Camera.LastAimDirection, _useOffhand));
         return true;
@@ -501,23 +501,28 @@ internal sealed class RightClickAction
 
         // Completed: the use runs now, on the same path a click would have taken
         IsUseCharging = false;
-        Player.CancelUseCharge();
         _forcedHand = _useOffhand;
-        try { TryUseSelected(World.InteractionReach); }
+        var used = false;
+        try { used = TryUseSelected(World.InteractionReach); }
         finally { _forcedHand = null; }
+        // A use that took effect leaves its mark (a wound strip); one refused at the end just lets the pose go
+        if (used) Player.CompleteUseCharge();
+        else Player.CancelUseCharge();
         using (Inventory.UseHand(_useOffhand))
             IsHoldSpent |= Inventory.SelectedBlockId != _useItemId || Inventory.SelectedCount <= 0;
     }
 
-    /// <summary>Cancels a held timed use; the item spends nothing. A drawn bow is lowered without a shot, which a
-    /// connected client tells its server so the others see the arms drop.</summary>
+    /// <summary>Cancels a held timed use; the item spends nothing. A drawn bow is lowered without a shot, a bandage
+    /// half wound comes off again, a meal is put down: whatever the item, a connected client tells its server the use
+    /// ended early (the lowering a zero-charge <see cref="NetIntentKind.Shoot"/> stands for), so the others see the
+    /// pose end with it instead of running on to the item's full use time.</summary>
     internal void CancelUseCharge()
     {
         if (!IsPlaying) return;
-        var wasBow = IsUseCharging && ItemRegistry.TryGet(_useItemId)?.Bow != null;
+        var lowered = IsUseCharging;
         IsUseCharging = false;
         Player.CancelUseCharge();
-        if (wasBow && _clientMode)
+        if (lowered && _clientMode)
             _world.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, Camera.LastAimDirection, 0f, _useOffhand));
     }
 

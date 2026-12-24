@@ -1111,7 +1111,13 @@ instantly (its start sends a cosmetic `UseCharge` intent, protocol 98, which the
 `NetPlayerAction.UseCharge`/`UseChargeOffhand` when that hand holds a timed-use item, and
 watchers derive food bites, sounds and crumbs from the acting hand's item and charge time without particle packets.
 `RemotePlayer` holds the use pose for the item's `use.seconds` or until the next action, a bow at full draw until its
-release, `RemotePlayerAnimationTests`); a break shows the others the whole mining, not just its two ends (protocol 113):
+release, `RemotePlayerAnimationTests`). **Remote timed uses**: a use let go early is told to the server as the
+zero-charge `Shoot` intent a lowered bow sends, whatever the item (`RightClickAction.CancelUseCharge`), so watchers get
+`NetPlayerAction.BowLowered` and end the pose there; a hand that no longer holds the item, or death, ends it on the
+watcher's side without word. A bandage (`UsePose.Wrap`) wound to its end holds its last pull and is completed only by
+the `Punch`/`PunchOffhand` the server notes for the applied use (`IntentReplay`), the heal cue its fade and aura run
+from, played with no jab; no word within `NetRemoteUseLandSeconds` means it never landed and the strip comes off
+(`ABandageLetGoEarlyEndsForTheWatchersAndOnlyAHealCompletesIt`). No wire change; a break shows the others the whole mining, not just its two ends (protocol 113):
 the server notes `BreakStart` as `NetPlayerAction.MineStart` and `BreakComplete`/`BreakAbort` as `MineEnd`, and
 `RemotePlayer` swings the held tool again each time its last swing has run (an axe's `StartAxeChop` over
 `LocalPlayer.AxeChopSeconds` of its hit gap, a pickaxe's `SwingPickaxe` at the tool's cadence, otherwise a

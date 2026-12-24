@@ -4,6 +4,6 @@
   "name": "Mummy Wrap",
   "description": "Hold right-click to bind a wound. Old linen: it heals a little.",
   "texture": "assets/textures/items/mummy_wrap.png",
-  "use": { "action": "heal", "seconds": 1.2, "sfx": "heal" },
+  "use": { "action": "heal", "seconds": 1.6, "sfx": "heal" },
   "heals": 8
 }

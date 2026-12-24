@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using System.Text.Json;
 using Silk.NET.Input;
@@ -394,7 +395,7 @@ public sealed class VisualScenario
             "player" => new VisualStep
             {
                 Op = "player",
-                Action = ReadChoice(element, index, "player", "action", ["use", "hurt", "punch", "slice", "slicereturn", "cut", "backcut", "chop", "axechop", "axesplit", "hammerstrike", "equip", "charge", "release", "throw", "draw", "nock", "halfdraw", "loose", "shoot", "cast", "slideleft", "slideright", "slideback", "die", "revive"]),
+                Action = ReadChoice(element, index, "player", "action", ["use", "letgo", "hurt", "punch", "slice", "slicereturn", "cut", "backcut", "chop", "axechop", "axesplit", "hammerstrike", "equip", "charge", "release", "throw", "draw", "nock", "halfdraw", "loose", "shoot", "cast", "slideleft", "slideright", "slideback", "die", "revive"]),
             },
             "select" => new VisualStep
             {
@@ -549,6 +550,21 @@ public sealed class VisualScenario
             },
             "chest" => ReadChest(element, index),
             "chestwobble" => new VisualStep { Op = "chestwobble", Pos = ReadPos(element, index, "chestwobble") },
+            // Another player standing at pos (the eye), facing yaw: Block is what it holds ("block", optional), Parts the
+            // gear it wears ("wear": item names) and Action what a client is told it did: "use" starts the held item's
+            // timed use, "letgo" ends it early and "landed" is the use taking effect
+            "standin" => new VisualStep
+            {
+                Op = "standin",
+                Pos = ReadPos(element, index, "standin"),
+                Yaw = ReadOptionalFloat(element, "yaw"),
+                Pitch = ReadOptionalFloat(element, "pitch"),
+                Block = element.TryGetProperty("block", out var carried) ? carried.GetString() : null,
+                Action = element.TryGetProperty("action", out _) ? ReadChoice(element, index, "standin", "action", ["use", "letgo", "landed"]) : null,
+                Parts = element.TryGetProperty("wear", out var wear) && wear.ValueKind == JsonValueKind.Array
+                    ? [.. wear.EnumerateArray().Select(w => w.GetString() ?? "")]
+                    : [],
+            },
             // A stand-in rider in the first free seat behind the front of the nearest ridden mount of that kind
             "passenger" => new VisualStep
             {

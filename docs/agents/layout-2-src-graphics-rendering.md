@@ -520,13 +520,15 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with
-      FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff, a floor-conquered pulse mote or an air jump cloud puff, or a pickup glint (tinted, delayed, dot -> plus -> hollow plus)
+      FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff, a floor-conquered pulse mote or an air jump cloud puff, or a pickup glint (tinted, delayed, dot -> plus -> hollow plus), or a heal aura's rising plus or its glow
       FloorConqueredEffects.cs # World component: the clear jingle and the shockwave shells pulsing out of a conquered battle-tower floor
       BlockFireEffects.cs      # what burning blocks throw: budgeted embers and smoke, the collapse or steam where a fire
                                #   ends, and the clustered point lights of the fires nearest the eye
       FireParticleKinds.cs     # the JSON names of the FireParticleKinds (a status effect's particle, an item's flightTrail)
       FireParticleRenderer.cs  # batches flame anchors and free particle billboards
       FireParticleSystem.cs    # animated flame anchors and the ring of drifting particles
+      HealAura.cs              # the named heal aura: green pluses rising in a ring round a healed body and a faint glow; the
+                               #   own first-person view keeps the middle clear
       FootstepDust.cs          # the sprint footstep dust rule, GL-free: when a footfall happens
                                #   (FootfallsBetween) and whether it kicks up a puff (Kicks)
       GoreAmount.cs            # how much a body of a given height bleeds and bursts, GL-free: a small one sheds its share
@@ -672,6 +674,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         PourPose.cs            # a crucible poured into a mold: the lower/tip/stream staging, the bow, the arm solved onto the hold
                                #   point, the bowl carried level and tipped on the palm and the stream's falling arc
         EatingPose.cs          # head-relative food grip, bite timing and crumb emission
+        WrapPose.cs            # the bandage wrap: the free arm across the body, the fist winding round its forearm, the tug,
+                               #   the heal cue (fade, aura), the unwind on a let-go and the carry-over into a new press
+        WrapStrip.cs           # the wound strip's geometry: plates on the forearm's faces in winding order and the loose end
+        WrapPalette.cs         # the strip's three shades: the lightest colors of the item's sprite
         PickaxeMotion.cs       # view-space mining arc, wrist timing and the palm grip used in the game and DevStudio
         PunchPose.cs           # the jab: phase weights and the two-bone IK that drives the fist along the aim
         SecondaryMotion.cs     # the body-wide mods (landing dip, crouch, flinch, sway, twist, swim tilt, death fall) and ApplyMods

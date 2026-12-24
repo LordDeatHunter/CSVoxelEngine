@@ -135,6 +135,8 @@ public class World
     private readonly TowerManager _towers;
     private readonly CastingManager _casting = new();
     private readonly FireParticleSystem _fire = new();
+    /// <summary>The free particles of fires and effects (embers, smoke, glints, a heal aura).</summary>
+    internal FireParticleSystem Fire => _fire;
     // Embers and smoke over exposed lava: a separately tuned instance so a lava lake never
     // competes with campfires for spawn rate or ring slots
     private readonly FireParticleSystem _lavaFire = new(ParticleConfig.LavaEmberPerSecond,

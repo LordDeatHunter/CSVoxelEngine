@@ -400,17 +400,21 @@ internal sealed class WorldItemUse : IItemUseWorld
         // on a server, found through the dispatching context
         if (!_serverMode)
             return _health.HealFromItem(amount);
+        if (ActiveServerPlayer() is not { } serverPlayer || !serverPlayer.Status.HealFromItem(amount)) return false;
+        serverPlayer.StatusDirty = true;
+        return true;
+    }
+
+    bool IItemUseWorld.CanHeal => _serverMode ? ActiveServerPlayer()?.Status.CanHeal == true : _health.CanHeal;
+
+    // The server's player the dispatching context belongs to
+    private ServerPlayer? ActiveServerPlayer()
+    {
         var context = _activeContext;
-        if (context == null) return false;
-        var players = ServerPlayers;
-        foreach (var serverPlayer in players)
-        {
-            if (!ReferenceEquals(serverPlayer.Context, context)) continue;
-            if (!serverPlayer.Status.HealFromItem(amount)) return false;
-            serverPlayer.StatusDirty = true;
-            return true;
-        }
-        return false;
+        if (context == null) return null;
+        foreach (var serverPlayer in ServerPlayers)
+            if (ReferenceEquals(serverPlayer.Context, context)) return serverPlayer;
+        return null;
     }
 
     bool IItemUseWorld.RestoreMana(float share)

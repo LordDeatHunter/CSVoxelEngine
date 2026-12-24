@@ -5679,4 +5679,63 @@ public sealed class GameServerTests : IDisposable
             "the partner's client never got the finder's dungeon");
         Assert.True(PlayerOf(partner).Inventory.DungeonMarks.Contains(mark));
     }
+
+    [Fact]
+    public void ABandageLetGoEarlyEndsForTheWatchersAndOnlyAHealCompletesIt()
+    {
+        using var medic = Connect("Medic");
+        using var watcher = Connect("Watcher");
+        var spawn = medic.Server!.Value.Spawn;
+        var bandage = ContentRegistry.RequireItem("bandage");
+        var player = PlayerOf(medic);
+        Assert.True(player.Inventory.Add(bandage.Id, 2, autoEquip: false));
+        Assert.True(player.Inventory.PickBlock(bandage.Id));
+        player.Status.TakeDamage(40);
+        var hurt = player.Status.Health;
+        var inbox = InboxOf(watcher);
+
+        // What the watcher's client does with the list: the medic's body, fed every action it is sent
+        var body = new VoxelEngine.Networking.Client.RemotePlayer(1, "Medic", VoxelEngine.Player.PlayerRig.BuiltIn());
+        var last = NetPlayerAction.None;
+        byte seq = 0;
+        void AwaitAction(NetPlayerAction action)
+        {
+            var sw = Stopwatch.StartNew();
+            while (!(inbox.ListedActions.TryGetValue("Medic", out var listed) && listed == action) && sw.Elapsed.TotalSeconds < 10)
+                Tick(0.05);
+            Assert.True(inbox.ListedActions.TryGetValue("Medic", out var seen) && seen == action, $"the watcher never saw {action}");
+            if (action != last) body.SetTarget(spawn, -90f, 0f, NetPlayerFlags.None, action, ++seq, heldId: bandage.Id);
+            last = action;
+        }
+        void Animate(float seconds)
+        {
+            for (var t = 0f; t < seconds; t += 1f / 60f) body.Update(1f / 60f);
+        }
+        body.SetTarget(spawn, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.None, seq, heldId: bandage.Id);
+
+        // The wind-up shows, changes nothing, and ends for the watcher when the medic lets go
+        Assert.True(AwaitResult(medic, SendWorld(medic, WorldIntent.UseCharge(spawn, -Vector3.UnitZ, offhand: false))));
+        AwaitAction(NetPlayerAction.UseCharge);
+        Animate(bandage.UseSeconds * 0.5f);
+        Assert.True(body.Model.Wrap.Wound > 0f);
+        Assert.True(AwaitResult(medic, SendWorld(medic, WorldIntent.Shoot(spawn, -Vector3.UnitZ, 0f, offhand: false))));
+        AwaitAction(NetPlayerAction.BowLowered);
+        Animate(0.5f);
+        Assert.Equal(0f, body.Model.Wrap.Wound);
+        Assert.False(body.Model.Wrap.Healed);
+        Assert.Equal(hurt, player.Status.Health);
+        Assert.Equal(2, player.Inventory.CountFor(bandage.Id));
+
+        // Wound on again and used: the heal and the spent bandage come together, and with them the watcher's cue
+        Assert.True(AwaitResult(medic, SendWorld(medic, WorldIntent.UseCharge(spawn, -Vector3.UnitZ, offhand: false))));
+        AwaitAction(NetPlayerAction.UseCharge);
+        Animate(bandage.UseSeconds);
+        Assert.False(body.Model.Wrap.Healed);
+        Assert.True(AwaitResult(medic, SendWorld(medic, WorldIntent.Use(spawn, -Vector3.UnitZ, null))));
+        Assert.True(player.Status.Health > hurt);
+        Assert.Equal(1, player.Inventory.CountFor(bandage.Id));
+        AwaitAction(NetPlayerAction.Punch);
+        Assert.True(body.Model.Wrap.Healed);
+        Assert.True(body.Model.Wrap.TakeHealCue());
+    }
 }

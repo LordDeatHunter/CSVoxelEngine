@@ -97,14 +97,15 @@ public sealed class FireParticleRenderer : IDisposable
             var alpha = (byte)(MathUtils.Clamp01(p?.Alpha ?? 1f) * 255f + 0.5f);
             var (r, g, b) = p?.Color ?? ((byte)255, (byte)255, (byte)255);
             var kind = p?.Kind ?? FireParticleKind.Flame;
-            // Sun and Block are normalized bytes. Five shape codes and a loop phase (a glint's frame) fit without
-            // clipping.
+            // Sun and Block are normalized bytes. Six shape codes (fifths, which fire-particle-vertex.glsl turns
+            // back into 0..5) and a loop phase (a glint's frame) fit without clipping.
             var shape = kind switch
             {
-                FireParticleKind.Ember => 1f / 4f,
-                FireParticleKind.Flame => 2f / 4f,
-                FireParticleKind.Smoke => 3f / 4f,
-                FireParticleKind.Glint => 1f,
+                FireParticleKind.Ember => 1f / 5f,
+                FireParticleKind.Flame => 2f / 5f,
+                FireParticleKind.Smoke => 3f / 5f,
+                FireParticleKind.Glint => 4f / 5f,
+                FireParticleKind.Heal => 1f,
                 _ => 0f,
             };
             // A glint's frame (0..2) rides the phase channel, decoded by fire-particle-fragment.glsl

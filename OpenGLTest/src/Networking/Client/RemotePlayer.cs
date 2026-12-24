@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic.Channels;
@@ -57,6 +58,9 @@ public sealed class RemotePlayer
     // A timed use's wind-up playing on this model: how long it lasts and how far it got (0 seconds when none plays)
     private float _useSeconds;
     private float _useElapsed;
+    // What that wind-up uses, and in which hand
+    private ushort _useItemId;
+    private bool _useOffhand;
     // A break in progress: the held tool swings again each time the last swing has run, until the break's end
     private bool _mining;
     private float _mineSwingLeft;
@@ -236,10 +240,19 @@ public sealed class RemotePlayer
     {
         // An air jump is no swing: its poof is the mirror's to show (ClientMirror), and the pose held goes on
         if (action == NetPlayerAction.AirJump) return;
-        // A bow lowered unshot drops its arms with no release snap
+        // A bow lowered unshot drops its arms with no release snap (any other timed use let go early ends just below)
         if (action == NetPlayerAction.BowLowered) Model.UpdateUseCharge(0f);
         // Any action ends a break's swings; a new break starts them
         if (action != NetPlayerAction.None) _mining = false;
+        // A bandage's winding is its whole gesture: the jab the server sends for a use that took effect is the heal
+        // itself, the cue the strip's fade and the burst run from (the heal sound comes with it), and no jab is thrown
+        if (action is NetPlayerAction.Punch or NetPlayerAction.PunchOffhand && _useSeconds > 0f
+            && Model.UsePoseActive == UsePose.Wrap)
+        {
+            _useSeconds = 0f;
+            Model.CompleteUseCharge();
+            return;
+        }
         // Any new action ends a wind-up still playing (its use landing shows as the punch that follows; a bow's
         // release snaps the drawn string arm back)
         if (action != NetPlayerAction.None && _useSeconds > 0f)
@@ -330,14 +343,16 @@ public sealed class RemotePlayer
         if (_mineSwingLeft <= 0f) SwingMine();
     }
 
-    // The wind-up of the item in that hand, held for its use.seconds (the player may have let go sooner; the pose then
-    // plays out anyway, which the next action cuts short)
+    // The wind-up of the item in that hand, held for its use.seconds unless the player lets go sooner (BowLowered) or
+    // another action cuts it short
     private void StartUseCharge(bool offhand)
     {
         if (ItemRegistry.TryGet(offhand ? OffhandId : HeldId) is not { UseSeconds: > 0f } item) return;
         _useSeconds = item.UseSeconds;
         _useElapsed = 0f;
-        Model.StartUseCharge(item.UsePose, offhand);
+        _useItemId = item.Id;
+        _useOffhand = offhand;
+        Model.StartUseCharge(item.UsePose, offhand, item.Id);
     }
 
     // Advances a playing wind-up and drops the pose once it has run its length; a bow holds at full draw instead,
@@ -345,8 +360,18 @@ public sealed class RemotePlayer
     private void AdvanceUseCharge(float dt)
     {
         if (_useSeconds <= 0f) return;
+        // Nothing is used by a hand that no longer holds it, or by the dead: the pose ends with no word needed
+        if (IsDead || (_useOffhand ? OffhandId : HeldId) != _useItemId)
+        {
+            _useSeconds = 0f;
+            Model.CancelUseCharge();
+            return;
+        }
         _useElapsed += dt;
-        if (_useElapsed < _useSeconds || Model.BowCharge.HasValue)
+        // A bandage wound to its end holds the last pull until the server says the heal took effect (PlayAction): this
+        // clock never heals by itself. Word that does not come in time means it never did, and the strip comes off
+        var awaited = Model.UsePoseActive == UsePose.Wrap ? NetworkConfig.NetRemoteUseLandSeconds : 0f;
+        if (_useElapsed < _useSeconds + awaited || Model.BowCharge.HasValue)
         {
             Model.UpdateUseCharge(_useElapsed / _useSeconds);
             return;

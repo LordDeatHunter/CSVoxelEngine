@@ -35,6 +35,14 @@ public sealed class ArmorLook : IEquatable<ArmorLook>
     /// <summary>The item id drawn in armor slot <paramref name="slot"/> or 0 for none.</summary>
     public ushort PieceAt(int slot) => (uint)slot < _pieces.Length ? _pieces[slot] : (ushort)0;
 
+    /// <summary>Whether a visible piece covers the body part <paramref name="part"/> (a player rig part name).</summary>
+    public bool Covers(string part)
+    {
+        for (var slot = 0; slot < _pieces.Length; slot++)
+            if (_pieces[slot] != 0 && Array.IndexOf(Covered[slot], part) >= 0) return true;
+        return false;
+    }
+
     /// <summary>The look of what <paramref name="equipment"/> wears: its visible armor pieces.</summary>
     public static ArmorLook From(Equipment equipment)
     {

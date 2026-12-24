@@ -538,4 +538,103 @@ public sealed class RemotePlayerAnimationTests
         Assert.False(remote.Model.Book.Scanning);
         Assert.True(remote.Model.Book.Held < 0.1f);
     }
+
+    // A remote player holding a bandage in the hand that is about to wind it on
+    private static RemotePlayer NewBandager(bool offhand, out VoxelEngine.Items.Item bandage, out Action<NetPlayerAction> feed)
+    {
+        TestContent.EnsureLoaded();
+        var item = bandage = ContentRegistry.RequireItem("bandage");
+        var remote = NewRemote();
+        byte seq = 0;
+        var eye = new Vector3(0f, 1.62f, 0f);
+        feed = action => remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, action, ++seq,
+            heldId: offhand ? (ushort)0 : item.Id, offhandId: offhand ? item.Id : (ushort)0);
+        feed(NetPlayerAction.None);
+        return remote;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ARemoteBandageIsWoundFromTheUseStartAndHealsOnlyOnTheServersWord(bool offhand)
+    {
+        var remote = NewBandager(offhand, out var bandage, out var feed);
+        var wrap = remote.Model.Wrap;
+        feed(offhand ? NetPlayerAction.UseChargeOffhand : NetPlayerAction.UseCharge);
+        for (var t = 0f; t < bandage.UseSeconds * 0.5f; t += Dt) remote.Update(Dt);
+        Assert.True(wrap.Weight > 0f);
+        Assert.True(wrap.Wound > 0f);
+        Assert.Equal(offhand, wrap.OnRightArm);
+        Assert.Equal(offhand, remote.Model.ArmsSwapped);
+
+        // Its own clock running out heals nothing: the last pull is held for the server's word
+        for (var t = 0f; t < bandage.UseSeconds * 0.5f + NetworkConfig.NetRemoteUseLandSeconds * 0.5f; t += Dt)
+            remote.Update(Dt);
+        Assert.False(wrap.Healed);
+        Assert.Equal(1f, wrap.Opacity);
+        Assert.Equal(1f, wrap.Weight);
+
+        // The use took effect on the server: that is the cue, and it throws no jab of its own
+        feed(offhand ? NetPlayerAction.PunchOffhand : NetPlayerAction.Punch);
+        Assert.True(wrap.Healed);
+        Assert.True(wrap.TakeHealCue());
+        Assert.Equal(1f, remote.Model.MineT);
+        remote.Update(Dt);
+        Assert.True(wrap.Opacity < 1f);
+        for (var t = 0f; t < 2f; t += Dt) remote.Update(Dt);
+        Assert.Equal(0f, wrap.Wound);
+        Assert.Equal(0f, wrap.Weight);
+    }
+
+    [Theory]
+    [InlineData(0.25f)]
+    [InlineData(0.75f)]
+    public void ARemoteBandageLetGoEarlyEndsThereAndNeverHeals(float share)
+    {
+        var remote = NewBandager(offhand: false, out var bandage, out var feed);
+        var wrap = remote.Model.Wrap;
+        feed(NetPlayerAction.UseCharge);
+        for (var t = 0f; t < bandage.UseSeconds * share; t += Dt) remote.Update(Dt);
+        Assert.True(wrap.Weight > 0f);
+
+        feed(NetPlayerAction.BowLowered);
+        Assert.Null(remote.Model.UseCharge);
+        // It does not run on to the item's use time: half a second later the arms are down and the strip is off
+        for (var t = 0f; t < 0.5f; t += Dt) remote.Update(Dt);
+        Assert.Equal(0f, wrap.Weight);
+        Assert.Equal(0f, wrap.Wound);
+        for (var t = 0f; t < bandage.UseSeconds * 2f; t += Dt) remote.Update(Dt);
+        Assert.False(wrap.Healed);
+        Assert.False(wrap.TakeHealCue());
+    }
+
+    [Fact]
+    public void ARemoteBandageTheServerNeverConfirmsComesOffAgain()
+    {
+        var remote = NewBandager(offhand: false, out var bandage, out var feed);
+        var wrap = remote.Model.Wrap;
+        feed(NetPlayerAction.UseCharge);
+        for (var t = 0f; t < bandage.UseSeconds + NetworkConfig.NetRemoteUseLandSeconds + 1f; t += Dt) remote.Update(Dt);
+        Assert.Null(remote.Model.UseCharge);
+        Assert.False(wrap.Healed);
+        Assert.False(wrap.TakeHealCue());
+        Assert.Equal(0f, wrap.Wound);
+    }
+
+    [Fact]
+    public void ARemoteBandageEndsWhenTheHandNoLongerHoldsIt()
+    {
+        var remote = NewBandager(offhand: false, out var bandage, out var feed);
+        feed(NetPlayerAction.UseCharge);
+        for (var t = 0f; t < bandage.UseSeconds * 0.5f; t += Dt) remote.Update(Dt);
+        Assert.NotNull(remote.Model.UseCharge);
+
+        // The slot was switched: the same action stays listed, only the held item changes
+        remote.SetTarget(new Vector3(0f, 1.62f, 0f), -90f, 0f, NetPlayerFlags.None, NetPlayerAction.UseCharge, 2, heldId: 0);
+        remote.Update(Dt);
+        Assert.Null(remote.Model.UseCharge);
+        for (var t = 0f; t < 0.5f; t += Dt) remote.Update(Dt);
+        Assert.Equal(0f, remote.Model.Wrap.Wound);
+        Assert.False(remote.Model.Wrap.Healed);
+    }
 }

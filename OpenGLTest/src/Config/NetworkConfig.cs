@@ -149,4 +149,8 @@ public static class NetworkConfig
     /// <summary>The longest a remote player's mining swings go on without the break's end arriving (a lost end, a player
     /// who left view mid-break), seconds.</summary>
     public const float NetRemoteMineMaxSeconds = 30f;
+
+    /// <summary>How long a remote player's bandage, wound to its end, holds its last pull for the server's word that
+    /// the heal took effect before it is taken as given up, seconds: the slack for the wire's delay.</summary>
+    public const float NetRemoteUseLandSeconds = 0.6f;
 }

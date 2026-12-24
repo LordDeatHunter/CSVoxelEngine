@@ -54,6 +54,11 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Throw = "throw";
     public const string Use = "use";
     public const string Bow = "bow";
+    /// <summary>A bandage wound round the forearm until it heals, the strip fading from that moment (select the
+    /// bandage for its colors and use time).</summary>
+    public const string Bandage = "bandage";
+    /// <summary>The same winding let go halfway: the strip unwinds and the arms drop.</summary>
+    public const string BandageAbort = "bandage abort";
     public const string Cast = "cast";
     /// <summary>A staff cast on yourself: raised, then folded toward the chest with the tip turned back (select a staff).</summary>
     public const string SelfCast = "self cast";
@@ -77,7 +82,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public static readonly IReadOnlyList<string> AllModes =
     [
         Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Ride, FlyRide,
-        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bow, Cast, SelfCast, Channel, Pour, Book, Hurt, Equip, Death,
+        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bandage, BandageAbort, Bow, Cast, SelfCast, Channel, Pour, Book, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
 
@@ -93,6 +98,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         HeavyPunch => "HEAVY",
         SliceBack => "BACK",
         BackCut => "B-CUT",
+        BandageAbort => "UNWRAP",
         ShieldGuard => "SHIELD",
         SlideLeft => "SLIDE L",
         SlideRight => "SLIDE R",
@@ -132,6 +138,11 @@ public sealed class PlayerPreviewState : IPreviewDriver
     // A bow holds its full draw longer, to be looked at, before the release
     private const float BowHoldSeconds = 0.8f;
     private const float DeathHoldSeconds = 0.7f;
+    // The bandage modes: the use time with no bandage selected, how long the arms and the fading strip are watched
+    // after the heal, and the share of the use the abort mode lets go at
+    private const float DefaultWrapSeconds = 1.6f;
+    private const float WrapAfterSeconds = 1f;
+    private const float WrapAbortShare = 0.55f;
     // A crucible pour holds the button this long, then lets go for the rest of the cycle
     private const float PourHoldSeconds = 1.8f;
     // A held channel's cycle: the cast that starts it, the hold, then let go
@@ -218,6 +229,8 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Reap => PlayerModel.SwordDuration(SwordSwing.ScytheReap) + 0.1f,
         Throw => ThrowChargeSeconds + ThrowHoldSeconds + PlayerModel.ThrowDuration + 0.1f,
         Use => (EatingSeconds ?? (UseChargeSeconds + UseHoldSeconds)) + 0.4f,
+        Bandage => WrapSeconds + WrapAfterSeconds,
+        BandageAbort => WrapSeconds * WrapAbortShare + 0.5f,
         Bow => UseChargeSeconds + BowHoldSeconds + BowPose.ReleaseSeconds + 0.5f,
         Cast or SelfCast => PlayerModel.CastDuration + 0.1f,
         Hurt => 1f,
@@ -296,6 +309,12 @@ public sealed class PlayerPreviewState : IPreviewDriver
 
     /// <summary>Duration of a meal when the selected item is food.</summary>
     public float? EatingSeconds { get; set; }
+
+    /// <summary>The item the bandage modes wind (its sprite colors the strip), 0 for plain linen.</summary>
+    public ushort WrapItemId { get; set; }
+
+    /// <summary>How long the bandage modes' use takes: the selected item's own <c>use.seconds</c>.</summary>
+    public float WrapSeconds { get; set; } = DefaultWrapSeconds;
 
     /// <summary>Whether the selected item is the Arcanum, which every mode then carries open on both hands.</summary>
     public bool HoldsBook { get; set; }
@@ -402,6 +421,12 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case Use:
                 if (EatingSeconds is { } seconds) Using(deltaTime, UsePose.Eat, 0f, seconds);
                 else Using(deltaTime, UsePose.Raise, UseHoldSeconds);
+                break;
+            case Bandage:
+                Using(deltaTime, UsePose.Wrap, 0f, WrapSeconds, lands: true, rest: WrapAfterSeconds);
+                break;
+            case BandageAbort:
+                Using(deltaTime, UsePose.Wrap, 0f, WrapSeconds * WrapAbortShare);
                 break;
             case Bow:
                 Using(deltaTime, UsePose.Bow, BowHoldSeconds);
@@ -670,15 +695,17 @@ public sealed class PlayerPreviewState : IPreviewDriver
         }
     }
 
-    // A timed use: raise the held item over the use time, hold the pose a beat, let it down.
-    private void Using(float dt, UsePose pose, float holdSeconds, float duration = UseChargeSeconds)
+    // A timed use: raise the held item over the use time, hold the pose a beat, let it down. A wrap runs on the
+    // bandage's whole use time whatever share of it is played; lands ends it as a use that took effect.
+    private void Using(float dt, UsePose pose, float holdSeconds, float duration = UseChargeSeconds, bool lands = false,
+        float rest = RestBetweenPlays)
     {
         _model.Update(dt, 0f);
         if (!_useCharging)
         {
             _rest -= dt;
             if (_rest > 0f) return;
-            _model.StartUseCharge(pose);
+            _model.StartUseCharge(pose, itemId: WrapItemId);
             _useCharging = true;
             _useTimer = 0f;
             return;
@@ -687,7 +714,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _useTimer += dt;
         if (_useTimer <= duration)
         {
-            _model.UpdateUseCharge(MathUtils.Clamp01(_useTimer / duration));
+            _model.UpdateUseCharge(MathUtils.Clamp01(_useTimer / (pose == UsePose.Wrap ? WrapSeconds : duration)));
             return;
         }
         if (_useTimer <= duration + holdSeconds)
@@ -695,9 +722,10 @@ public sealed class PlayerPreviewState : IPreviewDriver
             _model.UpdateUseCharge(1f);
             return;
         }
-        _model.CancelUseCharge();
+        if (lands) _model.CompleteUseCharge();
+        else _model.CancelUseCharge();
         _useCharging = false;
-        _rest = RestFor(RestBetweenPlays);
+        _rest = RestFor(rest);
     }
 
     // A death: the body falls over, stays down, then stands back up and starts again.

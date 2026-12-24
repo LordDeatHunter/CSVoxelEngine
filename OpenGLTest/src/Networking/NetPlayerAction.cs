@@ -46,7 +46,8 @@ public enum NetPlayerAction : byte
     HeavyChargeLowered = 20,
     /// <summary>A drawn bow let go with a shot (protocol 107, like the one after it): the string arm snaps back.</summary>
     BowRelease = 21,
-    /// <summary>A drawn bow lowered without a shot: the arms drop.</summary>
+    /// <summary>A drawn bow lowered without a shot: the arms drop. Any other timed use let go before it ran its
+    /// length comes as this too (a bandage half wound, a meal put down): the wind-up ends and nothing took effect.</summary>
     BowLowered = 22,
     /// <summary>A scythe's one sweep (<see cref="Interaction.SwordSwing.ScytheReap"/>).</summary>
     ScytheReap = 23,

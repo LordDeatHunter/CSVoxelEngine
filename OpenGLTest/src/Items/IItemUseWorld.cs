@@ -141,6 +141,10 @@ public interface IItemUseWorld
     /// when they are at full health, so the use is never spent for nothing.</summary>
     bool Heal(int amount);
 
+    /// <summary>Whether <see cref="Heal"/> would restore anything to the player the use runs for: alive and not at
+    /// full health. Changes nothing.</summary>
+    bool CanHeal { get; }
+
     /// <summary>Restores <paramref name="share"/> (0..1) of the mana pool to the player the use runs for (a
     /// mana draught); false at a full pool, so the use is never spent for nothing.</summary>
     bool RestoreMana(float share);

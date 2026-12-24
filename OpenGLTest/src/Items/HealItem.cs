@@ -1,3 +1,4 @@
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Player;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -28,6 +29,10 @@ public class HealItem : Item
             return ItemUseResult.Ignored;
         if (!world.IsCreative)
             world.ConsumeSelected();
-        return ItemUseResult.Succeed(null);
+        // A bandage's winding is the whole gesture: no jab follows it
+        return ItemUseResult.Succeed(null, punch: UsePose != UsePose.Wrap);
     }
+
+    /// <summary>Nothing to heal, nothing to wind on: a bandage's winding never starts at full health (or dead).</summary>
+    public override bool HasUseTarget(ItemUseContext ctx) => UsePose != UsePose.Wrap || ctx.World.CanHeal;
 }

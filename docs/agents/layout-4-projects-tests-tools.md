@@ -218,7 +218,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   maw, a single repeat and a pulse's shattering: FieldFormsServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
-  Particles/                   # every particle system and the dust, splash and pop emitters
+  Particles/                   # every particle system and the dust, splash and pop emitters, the heal aura (HealAuraTests)
     Collapse/                  # a defeated tower's collapse show: its rule, thrown blocks burst and never write a cell
                                #   (TowerCollapseEffectsTests)
     LavaStirs/                 # a lava stir's weight, the store that ages the ones left behind, the packing and the
@@ -227,7 +227,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Player/                      # camera, physics, water phases and swimming, health and fall tracking,
                                #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the saved-player restore,
                                #   the bow string's geometry (BowStringTests), pick grip and recovery (PickaxeMotionTests),
-                               #   eating reach and once-per-bite crumbs (EatingPoseTests)
+                               #   eating reach and once-per-bite crumbs (EatingPoseTests), the bandage wrap's rest-to-rest
+                               #   motion, winding, strip growth, heal cue, unwind and re-press (WrapPoseTests)
     Climate/                   # the climate: gauges, threshold, hits, slowdown, zones, the probe (hot water's warmth and its
                                #   afterglow), protection, the frost crystals' easing, melt and flash (FrostVignetteTests)
   Railway/                     # the track rules (TrackPlannerTests: straight and arc spans, arc length, every limit, bridged

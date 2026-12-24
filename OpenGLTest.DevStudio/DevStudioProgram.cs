@@ -399,6 +399,11 @@ public static class DevStudioProgram
         _playerAnim.GuardRotation = equipped?.Guard?.RaisedRotation ?? default;
         _playerAnim.PickaxeGap = Mining.IsPickaxe(equipped) ? Mining.BlockHitGapSeconds(equipped) : null;
         _playerAnim.EatingSeconds = equipped?.UsePose == UsePose.Eat ? equipped.UseSeconds : null;
+        if (equipped is { UsePose: UsePose.Wrap })
+        {
+            _playerAnim.WrapItemId = equipped.Id;
+            _playerAnim.WrapSeconds = equipped.UseSeconds;
+        }
         _playerAnim.PourTarget = _modelOffset + PourMoldOffset;
         _playerAnim.HoldsBook = VoxelEngine.Magic.Book.HeldBook.Is(equipped);
 

@@ -175,10 +175,12 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public int HealCalls { get; private set; }
 
+    public bool CanHeal => Health > 0 && Health < PlayerHealth.MaxHealth;
+
     public bool Heal(int amount)
     {
         HealCalls++;
-        if (Health <= 0 || Health >= PlayerHealth.MaxHealth) return false;
+        if (!CanHeal) return false;
         Health = System.Math.Min(PlayerHealth.MaxHealth, Health + amount);
         return true;
     }

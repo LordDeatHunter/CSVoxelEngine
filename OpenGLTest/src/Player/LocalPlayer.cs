@@ -462,9 +462,16 @@ internal sealed class LocalPlayer
         {
             Player.Eating.EmitBites(Player, _heldId, _offhandId, Camera.Position, Camera.PlayerYaw, Camera.Pitch,
                 Player.FirstPersonBack * (1f - Camera.ShoulderBlend), _debris, _world.Sounds, local: true);
+            Player.Wrap.Emit(Player, Camera.Position, Camera.PlayerYaw, Camera.Pitch,
+                Player.FirstPersonBack * (1f - Camera.ShoulderBlend), _world.Fire, _world.Sounds, local: true,
+                viewerLook: Camera.ShoulderBlend < 0.5f ? Camera.Forward : null);
             foreach (var remote in _world.RemotePlayers)
+            {
                 remote.Model.Eating.EmitBites(remote.Model, remote.HeldId, remote.OffhandId, remote.Eye, remote.Yaw,
                     remote.Pitch, 0f, _debris, _world.Sounds, local: false);
+                remote.Model.Wrap.Emit(remote.Model, remote.Eye, remote.Yaw, remote.Pitch, 0f, _world.Fire, _world.Sounds,
+                    local: false);
+            }
             _dust.UpdatePlayer(Camera, Player.WalkPhase, horizontalSpeed, chunkManager, _debris);
             _world.Footsteps.UpdatePlayer(Camera, Player.WalkPhase, horizontalSpeed, chunkManager, _world.Sounds);
         }
