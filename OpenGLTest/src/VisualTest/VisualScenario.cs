@@ -116,6 +116,9 @@ public sealed class VisualStep
     /// <summary>Seconds into a <c>channel</c> step its first screenshot is taken.</summary>
     public float ShotAt { get; init; }
 
+    /// <summary>Seconds a <c>channel</c> step holds a spell that charges before it lets it go; 0 for a tap.</summary>
+    public float Charge { get; init; }
+
     /// <summary>The [E] panel tab a <c>tab</c> step opens (<c>blocks</c>, <c>tools</c>, <c>misc</c> or
     /// <c>crafting</c>), or the settings tab a <c>menu</c> step shows (<c>general</c> or <c>graphics</c>).</summary>
     public string? Tab { get; init; }
@@ -384,7 +387,7 @@ public sealed class VisualScenario
                     : throw new InvalidOperationException($"Step {index} (climate) needs 'level' in 0..1."),
             },
             "cast" => ReadCast(element, index),
-            "view" => new VisualStep { Op = "view", Mode = ReadChoice(element, index, "view", "mode", ["first", "shoulder", "orbit"]) },
+            "view" => new VisualStep { Op = "view", Mode = ReadChoice(element, index, "view", "mode", ["first", "shoulder", "orbit", "side"]) },
             "player" => new VisualStep
             {
                 Op = "player",
@@ -609,6 +612,7 @@ public sealed class VisualScenario
                 Text = element.TryGetProperty("circle", out var channelCircle) ? channelCircle.GetString() : null,
                 Shots = Math.Max(0, ReadInt(element, "shots")),
                 ShotAt = ReadOptionalFloat(element, "shotAt") ?? 0f,
+                Charge = ReadOptionalFloat(element, "charge") ?? 0f,
                 ShotName = element.TryGetProperty("name", out var channelName) ? channelName.GetString() ?? "shot" : "shot",
                 HideHud = element.TryGetProperty("hideHud", out var channelHide) && channelHide.GetBoolean(),
             },

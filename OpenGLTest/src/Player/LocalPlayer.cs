@@ -331,7 +331,7 @@ internal sealed class LocalPlayer
     internal PlayerContext LocalContext()
     {
         _localContext.Eye = Camera.AimEye;
-        _localContext.Forward = Camera.ViewDirection;
+        _localContext.Forward = Camera.AimViewDirection;
         _localContext.ViewDirection = Camera.ViewDirection;
         _localContext.IsCreative = Camera.IsCreative;
         return _localContext;

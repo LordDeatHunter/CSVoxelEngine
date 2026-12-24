@@ -10,5 +10,6 @@ namespace VoxelEngine.Magic.Arcana.Casting;
 /// <param name="Velocity">Its velocity, which a mirror moves it by between two snapshots.</param>
 /// <param name="Radius">Its radius in blocks.</param>
 /// <param name="ColorSrgb">Its sRGB color.</param>
+/// <param name="Shape">What it is drawn as; the spell's sprite by default.</param>
 public readonly record struct SpellBodyView(int Id, byte Sprite, Vector3 Position, Vector3 Velocity, float Radius,
-    Vector3 ColorSrgb);
+    Vector3 ColorSrgb, SpellBodyShape Shape = SpellBodyShape.Sprite);

@@ -13,8 +13,9 @@ public static class CircleCastConfig
     /// <summary>The shortest aim a cast is resolved over, in blocks: a form with a tiny reach still aims past its nose.</summary>
     public const float MinAimBlocks = 4f;
 
-    /// <summary>The most spell bodies alive at once; past it the oldest ends.</summary>
-    public const int MaxBodies = 48;
+    /// <summary>The most spell bodies alive at once; past it the oldest ends. Room for a handful of casters at
+    /// <see cref="FormFlightConfig.MaxBodiesPerCaster"/> each, and under the 255 one viewer is sent.</summary>
+    public const int MaxBodies = 200;
 
     /// <summary>The longest any spell body lives, in seconds.</summary>
     public const float BodyLifeSeconds = 8f;

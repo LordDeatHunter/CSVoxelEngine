@@ -9,8 +9,8 @@ using VoxelEngine.Graphics;
 namespace VoxelEngine.Magic.Sprites;
 
 /// <summary>
-/// Draws the spell sprites (<see cref="SpellSprite"/>: a flying body, a stream's puffs, a landing) as camera-facing
-/// quads of the arcana effect strips, all frames of which are the layers of one texture array
+/// Draws the spell sprites (<see cref="SpellSprite"/>: a flying body, a stream's puffs, a landing, a shape's quads) as
+/// quads of the arcana effect strips, camera-facing unless the sprite gives its own edges, all frames of which are the layers of one texture array
 /// (<see cref="SpellStripSet"/>). Two calls a frame: the solid strips with alpha blending, back to front, and the
 /// light ones additively into the color and glow buffers. Main thread only.
 /// </summary>
@@ -104,10 +104,11 @@ public sealed class SpellSpriteRenderer : IDisposable
             var (sprite, layer, size) = _picked[_order[count - 1 - slot]];
             var half = size * 0.5f;
             var tint = sprite.TintSrgb;
+            var (across, along) = Edges(sprite, half, right, up, cameraPos);
             for (var c = 0; c < 4; c++)
             {
                 var (sx, sy) = CornerSigns[c];
-                _verts[slot * 4 + c] = new Vertex(sprite.Position + right * (sx * half) + up * (sy * half),
+                _verts[slot * 4 + c] = new Vertex(sprite.Position + across * sx + along * sy,
                     ToByte(tint.X), ToByte(tint.Y), ToByte(tint.Z), ToByte(sprite.Alpha),
                     new Vector2(sx * 0.5f + 0.5f, 0.5f - sy * 0.5f), (ushort)layer);
             }
@@ -140,6 +141,19 @@ public sealed class SpellSpriteRenderer : IDisposable
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
         _gl.DepthMask(true);
         if (cull) _gl.Enable(EnableCap.CullFace);
+    }
+
+    // The quad's two half edges: toward the camera for a plain sprite, along its axis and turned about it to face the
+    // camera for one with an axis, and fixed for one with a side as well
+    private static (Vector3 Across, Vector3 Along) Edges(in SpellSprite sprite, float half, Vector3 right, Vector3 up,
+        Vector3 cameraPos)
+    {
+        if (sprite.Axis == Vector3.Zero) return (right * half, up * half);
+        if (sprite.Side != Vector3.Zero) return (sprite.Side, sprite.Axis);
+        var across = Vector3.Cross(sprite.Axis, cameraPos - sprite.Position);
+        // Seen end on, an axis has no side to show: any one across it will do
+        if (across.LengthSquared() < 1e-10f) across = Vector3.Cross(sprite.Axis, up);
+        return (across.NormalizeSafeOr(right) * half, sprite.Axis);
     }
 
     private static byte ToByte(float unit) => (byte)(MathUtils.Clamp01(unit) * 255f + 0.5f);

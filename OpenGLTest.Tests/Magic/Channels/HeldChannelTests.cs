@@ -79,7 +79,7 @@ public sealed class HeldChannelTests
         Assert.True(HeldStaff.TrySelect(inventory, 1));
         Assert.Equal(SpellSparks.ColorOf(Part("element/frost")), StaffLook.ReadyColor(inventory));
 
-        var look = StaffLook.Of(inventory, new HeldChannel());
+        var look = StaffLook.Of(inventory, new HeldChannel(), default);
         Assert.False(look.Channel.IsHeld);
         Assert.NotNull(look.ReadyColorSrgb);
     }

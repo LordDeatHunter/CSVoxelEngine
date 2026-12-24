@@ -5,11 +5,13 @@ using System.Text.Json;
 using StbImageSharp;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Graphics;
+using VoxelEngine.Magic.Arcana.Casting.Shapes;
 
 namespace VoxelEngine.Magic.Sprites;
 
 /// <summary>
-/// The body and impact strips of every base aspect (<c>arcana/fx/&lt;aspect&gt;_body</c> and <c>_impact</c>), read
+/// The body and impact strips of every base aspect (<c>arcana/fx/&lt;aspect&gt;_body</c> and <c>_impact</c>) and the
+/// shapes' own strips (<see cref="ShapeStrips"/>, <c>arcana/fx/shape_&lt;name&gt;</c>), read
 /// from disk with their JSON and laid out as the layers of one texture array of <see cref="FrameSize"/> texels (a
 /// smaller frame is scaled up by whole texels). GL-free: <see cref="SpellSpriteRenderer"/> uploads
 /// <see cref="Layers"/>. A sprite byte (<see cref="Arcana.Casting.SpellLook"/>) names an aspect's pair.
@@ -30,6 +32,7 @@ public sealed class SpellStripSet
     private readonly List<byte[]> _layers = [];
     private readonly SpellStrip[] _bodies;
     private readonly SpellStrip[] _impacts;
+    private readonly SpellStrip[] _shapes;
 
     /// <summary>Loads the strips of <paramref name="catalog"/>'s base aspects; a missing strip is left empty with a warning.</summary>
     public SpellStripSet(ArcanaCatalog catalog)
@@ -41,13 +44,20 @@ public sealed class SpellStripSet
             _bodies[i] = Load(catalog.Base[i].Id + "_body");
             _impacts[i] = Load(catalog.Base[i].Id + "_impact");
         }
+        _shapes = new SpellStrip[ShapeStrips.Names.Length];
+        for (var i = 0; i < _shapes.Length; i++)
+            _shapes[i] = Load("shape_" + ShapeStrips.Names[i]);
     }
 
     /// <summary>Every frame, RGBA, <see cref="FrameSize"/> square, in array-layer order.</summary>
     public IReadOnlyList<byte[]> Layers => _layers;
 
     /// <summary>The flying or held body strip of <paramref name="sprite"/>; default (no frames) for none.</summary>
-    public SpellStrip Body(byte sprite) => sprite > 0 && sprite <= _bodies.Length ? _bodies[sprite - 1] : default;
+    public SpellStrip Body(byte sprite)
+    {
+        if (sprite >= ShapeStrips.First) return sprite - ShapeStrips.First < _shapes.Length ? _shapes[sprite - ShapeStrips.First] : default;
+        return sprite > 0 && sprite <= _bodies.Length ? _bodies[sprite - 1] : default;
+    }
 
     /// <summary>The landing strip of <paramref name="sprite"/>; default for none.</summary>
     public SpellStrip Impact(byte sprite) => sprite > 0 && sprite <= _impacts.Length ? _impacts[sprite - 1] : default;

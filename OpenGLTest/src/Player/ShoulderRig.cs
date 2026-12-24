@@ -38,6 +38,8 @@ internal sealed class ShoulderRig
     // Linear 0..1 timer behind ShoulderBlend; toggling mid-glide reverses smoothly.
     // Orbit body facing (degrees) plus its smoothed lateral rig offset, both glided.
     private float _shoulderSide = ShoulderSideOffset;
+    // A scenario's own framing of the shoulder camera (TestFrameFromSide); null for the player's
+    private (float Back, float Height, float Side, float AimDistance)? _testFraming;
 
     internal bool IsShoulderSurf => Mode != CameraMode.FirstPerson;
     internal CameraMode Mode { get; private set; } = CameraMode.FirstPerson;
@@ -45,6 +47,8 @@ internal sealed class ShoulderRig
     internal Vector3 RenderEye => _owner.AimEye + _shoulderOffset;
     internal float ShoulderBlend => MathUtils.SmoothStep(ShoulderBlendT);
     internal Vector3 ViewDirection => _shoulderViewDir.NormalizeSafeOr(_owner.GetForwardVector(), 1e-8f);
+    // A scenario's side framing looks across the player, who still aims along its own look
+    internal Vector3 AimViewDirection => _testFraming != null ? _owner.GetForwardVector() : ViewDirection;
     internal Vector3 LastAimDirection { get; private set; } = -Vector3.UnitZ;
     internal float ShoulderBlendT { get; set; }
     internal float OrbitPlayerYaw { get; set; }
@@ -104,6 +108,12 @@ internal sealed class ShoulderRig
             Mode == CameraMode.Shoulder ? ShoulderSideOffset : 0f, OrbitSideRate, deltaTime);
         var right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitY));
         var desired = -forward * ShoulderBackDist + Vector3.UnitY * ShoulderHeightOffset + right * _shoulderSide;
+        var aimDistance = ShoulderAimDistance;
+        if (_testFraming is { } framing)
+        {
+            desired = -forward * framing.Back + Vector3.UnitY * framing.Height + right * framing.Side;
+            aimDistance = framing.AimDistance;
+        }
         var length = desired.Length();
         if (length < float.Epsilon)
         {
@@ -129,7 +139,7 @@ internal sealed class ShoulderRig
         // march found, so toggling out slides back along the collision-free line.
         var effective = resolved * ShoulderBlend;
         _shoulderOffset = effective;
-        var viewDir = forward * ShoulderAimDistance - effective;
+        var viewDir = forward * aimDistance - effective;
         _shoulderViewDir = viewDir.NormalizeSafeOr(forward, 1e-8f);
     }
 
@@ -140,8 +150,19 @@ internal sealed class ShoulderRig
         return BlockType.IsSolid(id) && BlockType.MovementSpeedOf(id) <= 0f;
     }
 
+    /// <summary>Scenario seam: the shoulder camera stands <paramref name="side"/> blocks to the right of the player
+    /// and <paramref name="ahead"/> blocks along the look, <paramref name="height"/> over the eye, and looks across at
+    /// the point <paramref name="ahead"/> blocks in front of the player, so what the player casts crosses the picture
+    /// from left to right. Aiming still fires from the head along the look.</summary>
+    internal void TestFrameFromSide(float side, float ahead, float height)
+    {
+        TestSetMode(CameraMode.Shoulder);
+        _testFraming = (-ahead, height, side, ahead);
+    }
+
     internal void TestSetMode(CameraMode mode)
     {
+        _testFraming = null;
         Mode = mode;
         ShoulderBlendT = IsShoulderSurf ? 1f : 0f;
         if (mode != CameraMode.Orbit) return;

@@ -13,4 +13,8 @@ public enum ChannelForm : byte
     /// <summary>A stream of puffs of the spell's sprite from the staff's tip, spreading into a cone
     /// (<see cref="ChannelLook.Spread"/>): a spray; a narrow one is a jet.</summary>
     Stream = 2,
+
+    /// <summary>One unbroken, slightly bent ribbon of the spell's element from the staff's tip to where it lands
+    /// (<see cref="ChannelJets"/>); <see cref="ChannelLook.Spread"/> is its half width in blocks.</summary>
+    Jet = 3,
 }

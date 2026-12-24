@@ -8,6 +8,7 @@ using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Player;
 using VoxelEngine.Status;
+using VoxelEngine.WorldGen.Trees;
 
 namespace VoxelEngine.Magic.Arcana.Casting;
 
@@ -66,7 +67,7 @@ internal sealed class FormWorld
         if (whole > 0)
             _world.Strikes.StrikeMob(mob, whole, from, cast.Caster.Health,
                 MobConfig.SlimePunchShoveSpeed * cast.Traits.Tuning.Knockback);
-        cast.Traits.HitMob(cast, mob, from, direction);
+        cast.Traits.HitMob(cast, mob, from, direction, damage);
         return true;
     }
 
@@ -98,6 +99,101 @@ internal sealed class FormWorld
         if (length <= SpellConfig.ProjectileMaxStepBlocks) return true;
         return new SpellProjectile(from, way, SpellConfig.ProjectileSpeed, length - SpellConfig.ProjectileMaxStepBlocks)
             .Resolve(Chunks, null) != SpellFlight.HitCell;
+    }
+
+    /// <summary>The item drops lying or flying about.</summary>
+    public IReadOnlyList<ItemDrop> Drops => _world.Drops;
+
+    /// <summary>The thrown items and arrows in flight.</summary>
+    public IReadOnlyList<ThrownProjectile> Projectiles => _world.Projectiles;
+
+    /// <summary>What paces the things a trait does at most now and then for one caster.</summary>
+    public TraitGate Gate { get; } = new();
+
+    /// <summary>Plays the sound <paramref name="group"/> at <paramref name="at"/> for everyone near.</summary>
+    public void Sound(string group, Vector3 at) => _world.Sounds.PlayAt(group, at);
+
+    /// <summary>Hurts <paramref name="mob"/> for whole <paramref name="damage"/> as the caster's blow with no
+    /// knockback and no traits: what a wound that keeps bleeding deals.</summary>
+    public void Wound(FormCast cast, Mob mob, int damage)
+    {
+        if (damage > 0 && !mob.IsDead && !mob.IsDying && !mob.IsAmbient)
+            _world.Strikes.StrikeMob(mob, damage, mob.Position, cast.Caster.Health, 0f);
+    }
+
+    /// <summary>Gives <paramref name="caster"/> back <paramref name="amount"/> health; false when it took none.</summary>
+    public bool Heal(PlayerContext caster, int amount)
+    {
+        if (caster.Health is not { } health || !health.Heal(amount)) return false;
+        MarkStatus(caster);
+        return true;
+    }
+
+    /// <summary>Hurts <paramref name="caster"/> with its own spell (never in creative), named
+    /// <paramref name="deathMessage"/> if it kills.</summary>
+    public void Backlash(PlayerContext caster, int amount, string deathMessage)
+    {
+        if (amount <= 0 || caster.IsCreative || caster.Health is not { IsDead: false } health) return;
+        health.TakeDamage(amount, DamageSource.Magic, deathMessage);
+        MarkStatus(caster);
+    }
+
+    /// <summary>Whether the body whose eye is at <paramref name="eye"/> stands or swims in a fluid.</summary>
+    public bool Wades(Vector3 eye) => PlayerBodyProbe.InWater(eye, Chunks);
+
+    /// <summary>Whether the cell <paramref name="point"/> lies in holds a fluid.</summary>
+    public bool InFluid(Vector3 point)
+    {
+        var (x, y, z) = point.BlockCell();
+        return Chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.IsFluid(id);
+    }
+
+    /// <summary>
+    /// Grows what stands in <paramref name="cell"/> or on top of it by one stage: a crop that is not ripe through the
+    /// state write every crop grows by, a sapling through the tree growth writer. Returns whether something grew.
+    /// </summary>
+    public bool Grow(Vector3 cell)
+    {
+        var (x, y, z) = cell.BlockCell();
+        return GrowCell(x, y, z) || GrowCell(x, y + 1, z);
+    }
+
+    /// <summary>Wilts the wild plants in and around <paramref name="cell"/>: a plant rooted in the ground that no
+    /// player placed is burned away by the status effects' own writer. Returns the cells changed.</summary>
+    public int Wilt(Vector3 cell)
+    {
+        var (cx, cy, cz) = cell.BlockCell();
+        var wilted = 0;
+        for (var y = cy; y <= cy + 1; y++)
+        for (var x = cx - 1; x <= cx + 1; x++)
+        for (var z = cz - 1; z <= cz + 1; z++)
+        {
+            if (!Chunks.TryGetCell(x, y, z, out var id, out _) || BlockType.ById[id] is not { SwaysFromRoot: true }) continue;
+            wilted += _blocks.ApplyAt(new Vector3(x, y, z), 0, StatusEffectBlockAction.Ignite, wildOnly: true);
+        }
+        return wilted;
+    }
+
+    private bool GrowCell(int x, int y, int z)
+    {
+        if (!Chunks.TryGetCell(x, y, z, out var id, out var state) || id == 0) return false;
+        if (BlockType.ById[id]?.Harvest is { } harvest)
+        {
+            if (harvest.IsRipe(state)) return false;
+            _world.Interactions.WriteCellState(new Vector3(x, y, z), harvest.Advance(state, 1));
+            return true;
+        }
+        // Only a sapling: a spell never adds wood to a grown tree
+        if (BlockType.IsSolid(id) || TreeSpeciesRegistry.ForBlock(id) is not { } species) return false;
+        return _world.TryGrowTree(species.Name, x, y, z, steps: 1).Succeeded;
+    }
+
+    // A pool changed between two status ticks: a server sends it now
+    private void MarkStatus(PlayerContext caster)
+    {
+        var players = _world.ServerPlayers;
+        for (var i = 0; i < players.Count; i++)
+            if (ReferenceEquals(players[i].Context, caster)) players[i].StatusDirty = true;
     }
 
     // The whole points in what the caster's held form has dealt so far

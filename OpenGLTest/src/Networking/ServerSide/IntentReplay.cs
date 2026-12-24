@@ -6,6 +6,8 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
+using VoxelEngine.Magic.Arcana.Casting;
+using VoxelEngine.Magic.Arcana.Casting.Charging;
 using VoxelEngine.Player.Dodge;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Smithing;
@@ -208,7 +210,13 @@ internal sealed class IntentReplay
             case NetIntentKind.Attack:
                 return AttackFor(player, intent);
             case NetIntentKind.Cast:
-                return CastFor(player, intent);
+                return CastFor(player, intent, 0f);
+            case NetIntentKind.ChargeStart:
+                return ChargeFor(player, intent);
+            // The hold is timed here, on the server's clock, forgiven the same jitter a cast's pace is
+            case NetIntentKind.ChargeRelease:
+                return context.Charge.Slot == intent.Slot && CastFor(player, intent, SpellCharge.LevelOf(
+                    context.Charge.Release(_state.Elapsed) + NetworkConfig.NetCastSlackSeconds));
             case NetIntentKind.Dodge:
                 return DodgeFor(player, intent);
             // Cosmetic: the others see the poof only from a player whose worn gear grants an air jump
@@ -242,10 +250,11 @@ internal sealed class IntentReplay
                 return true;
             case NetIntentKind.FishBait:
                 return RodBaiting.Apply(player.Inventory, intent.Recipe);
-            // The button let go: a pour into a mold and a held channel stop with it
+            // The button let go: a pour into a mold, a held channel and a charge that is not cast stop with it
             case NetIntentKind.UseRelease:
                 context.UseHeld = false;
                 context.Channel.Stop();
+                context.Charge.Drop();
                 return true;
             // Off the mount, stood beside it; the client stands itself on the same spot
             case NetIntentKind.Dismount:
@@ -271,7 +280,7 @@ internal sealed class IntentReplay
     {
         NetIntentKind.BreakStart or NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use
             or NetIntentKind.UseCharge or NetIntentKind.Throw or NetIntentKind.Attack or NetIntentKind.Cast
-            or NetIntentKind.Hammer or NetIntentKind.StumpHit or NetIntentKind.Reap or NetIntentKind.FishCast
+            or NetIntentKind.ChargeStart or NetIntentKind.ChargeRelease or NetIntentKind.Hammer or NetIntentKind.StumpHit or NetIntentKind.Reap or NetIntentKind.FishCast
             or NetIntentKind.FishReel => true,
         NetIntentKind.Shoot => intent.Charge > 0f,
         NetIntentKind.HeavyCharge => intent.Slot == 0,
@@ -499,12 +508,13 @@ internal sealed class IntentReplay
     /// Casts the held staff's slot the intent names through the one cast seam
     /// (<see cref="World.CastFor"/>): a staff in hand, the slot its selected one and bound to a
     /// valid recipe, the player's own cast pace, then the mana billed last (free in creative). The
-    /// pool is sent at once on a spend or a refusal for mana.
+    /// pool is sent at once on a spend or a refusal for mana. <paramref name="charge"/> is how much of a full charge
+    /// the server's own clock made of the hold, 0 for a plain cast.
     /// </summary>
-    private bool CastFor(ServerPlayer player, in WorldIntent intent)
+    private bool CastFor(ServerPlayer player, in WorldIntent intent, float charge)
     {
         var verdict = _state.World.CastFor(player.Context, intent.Slot, player.Casting, _state.Elapsed,
-            NetworkConfig.NetCastSlackSeconds);
+            NetworkConfig.NetCastSlackSeconds, charge);
         // TickStatus only sees a mana change across its own tick, so a spend between ticks, or a cast
         // refused on mana the client predicted from a stale mirror, must send the pool now
         if (verdict is CastVerdict.Cast or CastVerdict.NoMana)
@@ -513,6 +523,20 @@ internal sealed class IntentReplay
             return false;
         // Other clients see the gesture once per cast, not on every delivery of a held channel
         if (!player.Casting.Continued) player.NoteAction(NetPlayerAction.Cast);
+        return true;
+    }
+
+    /// <summary>
+    /// Begins the player's charge of the slot the intent names when the staff in its hand holds a circle there that
+    /// can be charged (<see cref="CircleCastRules.Prepare"/>): the hold's clock is the server's from here on.
+    /// </summary>
+    private bool ChargeFor(ServerPlayer player, in WorldIntent intent)
+    {
+        if (CircleCastRules.Prepare(player.Inventory, intent.Slot, out _, out var reading) != CastVerdict.Cast
+            || !reading!.Chargeable)
+            return false;
+        player.Context.Charge.Begin(ChargeLook.Of(reading), player.Inventory.SelectedToolInstance, intent.Slot,
+            _state.Elapsed, player.Status.Health);
         return true;
     }
 

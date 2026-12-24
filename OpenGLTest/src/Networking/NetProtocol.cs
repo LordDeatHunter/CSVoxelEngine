@@ -603,8 +603,13 @@ public static class NetFraming
     /// and an exhausted byte); an older peer would misread both.
     /// 162: the grappling hook. <see cref="NetMessage.PlayerState"/> and each <see cref="NetMessage.PlayerList"/> entry end
     /// with the hook's look (<see cref="GrappleNetCodec"/>: its state, then its point and rope length while it is out), and
-    /// <see cref="NetMessage.GrappleRefused"/> puts a refused hook away; an older peer would misread both frames.</summary>
-    public const int ProtocolVersion = 162;
+    /// <see cref="NetMessage.GrappleRefused"/> puts a refused hook away; an older peer would misread both frames.
+    /// 163: spell shapes and charging. Each body of <see cref="NetMessage.SpellBodies"/> ends with its shape byte
+    /// (<c>SpellBodyShape</c>), each player-list entry's staff look ends with the charge it holds (<c>StaffLookCodec</c>:
+    /// an orb count, then two colors and the level while one is held) and knows the <c>Jet</c> channel form, and the
+    /// <see cref="NetIntentKind.ChargeStart"/> and <see cref="NetIntentKind.ChargeRelease"/> intents time a charge on
+    /// the server; an older peer would misread both frames and refuse the intents.</summary>
+    public const int ProtocolVersion = 163;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -100,7 +100,8 @@ internal sealed class MobStrikes
         // A flyer is knocked away in 3D (up off a blow from below), a ground mob sideways
         var away = mob.Position - from;
         if (!mob.Flies) away.Y = 0f;
-        mob.Shove(away, shoveSpeed);
+        // A blow from straight above (a bolt out of the sky) knocks a ground mob nowhere
+        if (away.LengthSquared() > 1e-8f) mob.Shove(away, shoveSpeed);
         return landed;
     }
 

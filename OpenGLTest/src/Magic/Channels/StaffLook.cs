@@ -1,6 +1,7 @@
 using System.Numerics;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Magic.Arcana.Casting;
+using VoxelEngine.Magic.Arcana.Casting.Charging;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Magic.Channels;
@@ -15,9 +16,13 @@ namespace VoxelEngine.Magic.Channels;
 /// <param name="Channel">The channel it holds.</param>
 public readonly record struct StaffLook(Vector3? ReadyColorSrgb, ChannelLook Channel)
 {
-    /// <summary>The look of the staff in <paramref name="inventory"/>'s hand, holding <paramref name="channel"/>.</summary>
-    internal static StaffLook Of(Inventory inventory, HeldChannel channel) =>
-        new(ReadyColor(inventory), channel.Look);
+    /// <summary>The charge it holds on a spell that is not held (<see cref="ChargeOrbs"/> draws it).</summary>
+    public ChargeLook Charge { get; init; }
+
+    /// <summary>The look of the staff in <paramref name="inventory"/>'s hand, holding <paramref name="channel"/> and
+    /// charging <paramref name="charge"/>.</summary>
+    internal static StaffLook Of(Inventory inventory, HeldChannel channel, ChargeLook charge) =>
+        new(ReadyColor(inventory), channel.Look) { Charge = charge };
 
     /// <summary>The color of the spell in the selected slot of the staff in hand: a circle's heart's, else an old
     /// spell's first stage's element's. Null without a staff, for an unbound slot and for a design this run cannot read.</summary>

@@ -45,6 +45,9 @@ internal sealed class CircleCaster
     /// <summary>The live bodies, oldest first (empty on a client).</summary>
     internal IReadOnlyList<SpellBody> Bodies => _bodies;
 
+    /// <summary>What the forms and traits act on the world through; null where nothing is simulated (a client).</summary>
+    internal FormWorld? Forms => _forms;
+
     /// <summary>The cosmetic side, called for every accepted cast where frames are drawn (a client's as a prediction).</summary>
     internal Action<CircleCast>? Feedback { get; set; }
 
@@ -52,11 +55,16 @@ internal sealed class CircleCaster
     /// and the spell's reading: singleplayer shows the flourish, a server tells that one player.</summary>
     internal Action<PlayerContext, SpellReading>? Discovered { get; set; }
 
-    /// <summary>Judges and runs a cast of <paramref name="slot"/> for <paramref name="player"/>.</summary>
-    internal CastVerdict CastFor(PlayerContext player, int slot, CastPacing pacing, double now, double slackSeconds)
+    /// <summary>Judges and runs a cast of <paramref name="slot"/> for <paramref name="player"/>, released at
+    /// <paramref name="charge"/> of a full charge (0 for a tap).</summary>
+    internal CastVerdict CastFor(PlayerContext player, int slot, CastPacing pacing, double now, double slackSeconds,
+        float charge = 0f)
     {
         if (!_world.IsPlaying) return CastVerdict.NotPlaying;
-        var verdict = CircleCastRules.TryCast(player, slot, pacing, now, slackSeconds, spend: !_clientMode, out var cast);
+        // Any cast, accepted or not, is what a held charge was for
+        player.Charge.Drop();
+        var verdict = CircleCastRules.TryCast(player, slot, pacing, now, slackSeconds, spend: !_clientMode, out var cast,
+            charge);
         if (verdict != CastVerdict.Cast)
         {
             // A tick that came too soon is the held form's own pace; any other refusal (the mana ran out) ends it
@@ -73,7 +81,9 @@ internal sealed class CircleCaster
 
         if (_forms != null)
         {
-            form.Cast(Aimed(cast, _forms));
+            var aimed = Aimed(cast, _forms);
+            aimed.Traits.BeginCast(aimed);
+            form.Cast(aimed);
             if (player.Inventory.Arcana.Discover(cast.Reading)) Discovered?.Invoke(player, cast.Reading);
         }
         Feedback?.Invoke(cast);
@@ -120,13 +130,29 @@ internal sealed class CircleCaster
             FromTip = aim.FromTip,
             Continuing = cast.Continuing,
             Seconds = reading.Held ? SpellConfig.ChannelTickSeconds : 0f,
+            Charge = cast.Charge,
         };
     }
 
-    // A body a form launched: past the cap the oldest ends
+    // A body a form launched: past the caster's own cap its oldest ends, past the cap of all the oldest of all
     private void Launch(SpellBody body)
     {
-        if (_bodies.Count >= CircleCastConfig.MaxBodies) _bodies.RemoveAt(0);
+        // A body may launch another while the bodies are stepped, so the one over the cap is not taken out here: it
+        // ends at its next step
+        var (own, all) = (0, 0);
+        SpellBody? ownOldest = null;
+        SpellBody? oldest = null;
+        foreach (var live in _bodies)
+        {
+            if (live.Expired) continue;
+            all++;
+            oldest ??= live;
+            if (!ReferenceEquals(live.Cast.Caster, body.Cast.Caster)) continue;
+            own++;
+            ownOldest ??= live;
+        }
+        if (own >= FormFlightConfig.MaxBodiesPerCaster) ownOldest!.Expire();
+        else if (all >= CircleCastConfig.MaxBodies) oldest!.Expire();
         body.Id = _nextBodyId++;
         _bodies.Add(body);
     }

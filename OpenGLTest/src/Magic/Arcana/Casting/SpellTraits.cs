@@ -44,10 +44,17 @@ internal sealed class SpellTraits
     }
 
     /// <summary>Every trait's effect on a mob the form hit.</summary>
-    public void HitMob(FormCast cast, Mob mob, Vector3 from, Vector3 direction)
+    public void HitMob(FormCast cast, Mob mob, Vector3 from, Vector3 direction, float damage)
     {
         foreach (var (trait, strength) in _bound)
-            trait.OnMob(new TraitHit(cast, mob, from, direction, strength));
+            trait.OnMob(new TraitHit(cast, mob, from, direction, strength, damage));
+    }
+
+    /// <summary>Every trait's word before the form delivers the cast.</summary>
+    public void BeginCast(FormCast cast)
+    {
+        foreach (var (trait, strength) in _bound)
+            trait.OnCast(cast, strength);
     }
 
     /// <summary>Every trait's effect on a cell the form touched.</summary>

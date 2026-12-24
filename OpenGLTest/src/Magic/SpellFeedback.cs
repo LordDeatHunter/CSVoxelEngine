@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Magic.Arcana.Casting;
+using VoxelEngine.Magic.Arcana.Casting.Charging;
+using VoxelEngine.Magic.Arcana.Casting.Shapes;
 using VoxelEngine.Magic.Beams;
 using VoxelEngine.Magic.Channels;
 using VoxelEngine.Magic.Sprites;
@@ -53,6 +56,11 @@ internal sealed class SpellFeedback
     /// <summary>The landing sprites of the circles' spells.</summary>
     internal SpellImpacts Impacts { get; } = new();
 
+    /// <summary>The held channels drawn as one bent ribbon (a jet), one per caster.</summary>
+    internal ChannelJets Jets { get; }
+
+    private readonly SpellShapes _shapes = new();
+    private readonly ChargeOrbs _chargeOrbs;
     private readonly List<SpellSprite> _sprites = [];
     private float _bodyTrail;
 
@@ -65,6 +73,8 @@ internal sealed class SpellFeedback
         _tipGlows = new TipGlows(world);
         Channels = new ChannelBeams(world, chunks, debris);
         Streams = new ChannelStreams(world, chunks);
+        Jets = new ChannelJets(world, chunks);
+        _chargeOrbs = new ChargeOrbs(world);
     }
 
     /// <summary>This frame's spell sprites, for the render pass: the bodies in flight, the streams' puffs and the
@@ -72,10 +82,15 @@ internal sealed class SpellFeedback
     internal IReadOnlyList<SpellSprite> Sprites()
     {
         _sprites.Clear();
-        foreach (var body in _world.Circles.Board.Views)
-            _sprites.Add(new SpellSprite(body.Position, body.Radius * 2f, body.Sprite, false, (float)_world.Now,
-                SpellLook.TintOf(body.Sprite, body.ColorSrgb), 1f));
+        var bodies = _world.Circles.Board.Views;
+        foreach (var body in bodies)
+            if (body.Shape == SpellBodyShape.Sprite)
+                _sprites.Add(new SpellSprite(body.Position, body.Radius * 2f, body.Sprite, false, (float)_world.Now,
+                    SpellLook.TintOf(body.Sprite, body.ColorSrgb), 1f));
+        _shapes.AppendTo(bodies, (float)_world.Now, _sprites);
         Streams.AppendTo(_sprites);
+        Jets.AppendTo(_sprites);
+        _chargeOrbs.AppendTo(_sprites);
         Impacts.AppendTo(_sprites);
         return _sprites;
     }
@@ -201,8 +216,10 @@ internal sealed class SpellFeedback
         if (_bodyTrail > 0f) return;
         _bodyTrail = CircleCastConfig.BodyTrailSeconds;
         foreach (var body in _world.Circles.Board.Views)
-            _debris.Spark(body.Position, body.ColorSrgb, body.Radius * 0.5f, 1, SpellConfig.BoltSparkSpeed,
-                SpellConfig.BoltSparkSize);
+            // Only what flies sheds: a spike or a patch that stands where it is does not
+            if (body.Velocity.LengthSquared() > 1f && body.Shape != SpellBodyShape.Stuck && body.Shape != SpellBodyShape.Ice)
+                _debris.Spark(body.Position, body.ColorSrgb, MathF.Min(body.Radius, 0.6f) * 0.5f, 1, SpellConfig.BoltSparkSpeed,
+                    SpellConfig.BoltSparkSize);
     }
 
     // How the cast leaves the caster: the rule the server delivers it by
@@ -231,6 +248,7 @@ internal sealed class SpellFeedback
         Beams.Update(deltaTime);
         Channels.Update(deltaTime);
         Streams.Update(deltaTime);
+        _chargeOrbs.Update(deltaTime);
         Impacts.Update(deltaTime);
         _world.Circles.Flourish.Update(deltaTime);
         if (!_world.IsPlaying) return;

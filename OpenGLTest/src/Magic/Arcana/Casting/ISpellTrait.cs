@@ -15,6 +15,10 @@ internal interface ISpellTrait
     /// <summary>Shapes how the cast's form flies and hits, once per cast, at <paramref name="strength"/>.</summary>
     void Tune(ref FormTuning tuning, int strength) { }
 
+    /// <summary>The cast is about to be delivered by its form (every tick of a held one): what the trait does
+    /// whatever the spell then hits.</summary>
+    void OnCast(FormCast cast, int strength) { }
+
     /// <summary>The form hit a mob (the damage is already dealt).</summary>
     void OnMob(in TraitHit hit) { }
 

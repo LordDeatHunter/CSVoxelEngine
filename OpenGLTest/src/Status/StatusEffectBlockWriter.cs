@@ -74,10 +74,11 @@ public sealed class StatusEffectBlockWriter(ChunkManager chunks, FluidManager fl
     /// Applies <paramref name="actions"/> where a spell lands: the cube of <paramref name="reach"/> cells
     /// around the impact cell <paramref name="cell"/> (floored) on all three axes. A freeze only sets the
     /// sources at or below the impact cell's own level, as if the impact were a body standing on top of
-    /// that cell. Returns how many cells it wrote, stopping at either cap; every write runs the same
+    /// that cell. With <paramref name="wildOnly"/> a cell a player placed is left as it is (a wither wilts
+    /// only what grew wild). Returns how many cells it wrote, stopping at either cap; every write runs the same
     /// hooks as <see cref="Apply"/>.
     /// </summary>
-    public int ApplyAt(Vector3 cell, int reach, StatusEffectBlockAction actions)
+    public int ApplyAt(Vector3 cell, int reach, StatusEffectBlockAction actions, bool wildOnly = false)
     {
         if (actions == StatusEffectBlockAction.None)
             return 0;
@@ -85,12 +86,12 @@ public sealed class StatusEffectBlockWriter(ChunkManager chunks, FluidManager fl
         var cx = MathUtils.FloorToInt(cell.X);
         var cy = MathUtils.FloorToInt(cell.Y);
         var cz = MathUtils.FloorToInt(cell.Z);
-        return ConvertBox(cx - reach, cx + reach, cy - reach, cy + reach, cz - reach, cz + reach, cy + 1, actions);
+        return ConvertBox(cx - reach, cx + reach, cy - reach, cy + reach, cz - reach, cz + reach, cy + 1, actions, wildOnly);
     }
 
     // Every cell of the box, Y outermost, under the per-pulse and per-frame caps
     private int ConvertBox(int minX, int maxX, int minY, int maxY, int minZ, int maxZ, float freezeCeiling,
-        StatusEffectBlockAction actions)
+        StatusEffectBlockAction actions, bool wildOnly = false)
     {
         var written = 0;
         for (var y = minY; y <= maxY; y++)
@@ -100,6 +101,7 @@ public sealed class StatusEffectBlockWriter(ChunkManager chunks, FluidManager fl
             if (written >= StatusEffectConfig.MaxBlockWritesPerPulse
                 || _writesThisFrame >= StatusEffectConfig.MaxBlockWritesPerFrame)
                 return written;
+            if (wildOnly && chunks.IsPlayerPlaced(x, y, z)) continue;
             if (TryConvertCell(x, y, z, freezeCeiling, actions))
             {
                 written++;

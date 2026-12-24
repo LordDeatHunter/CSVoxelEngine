@@ -149,6 +149,16 @@ public enum NetIntentKind : byte
     /// <summary>The hold was let go or the look left: the server drops its clock and the others see the book lowered.
     /// Carries nothing beyond the eye and aim.</summary>
     ScanCancel = 31,
+
+    /// <summary>The cast button went down on the staff's <see cref="WorldIntent.Slot"/>, which holds a spell that can be
+    /// charged (protocol 163, like the next): the server starts its own clock for the hold and the others see the orbs
+    /// circle the staff's tip. Spends nothing. Edits no cell.</summary>
+    ChargeStart = 32,
+
+    /// <summary>The button was let go on the slot being charged: the server casts it at the charge its own clock made
+    /// of the hold (a tap is the plain cast), by the rules of a <see cref="Cast"/>. A release with no charge held
+    /// (it was broken by a blow, a slot change or a death) casts nothing.</summary>
+    ChargeRelease = 33,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -206,6 +216,8 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.ScanStart"/> / <see cref="NetIntentKind.ScanComplete"/>: the target's kind
 /// (<see cref="Slot"/>), a block's cell, a moment's index or an item's id (<see cref="Recipe"/>).</item>
 /// <item><see cref="NetIntentKind.ScanCancel"/>: nothing beyond the eye and aim.</item>
+/// <item><see cref="NetIntentKind.ChargeStart"/> / <see cref="NetIntentKind.ChargeRelease"/>: the staff's spell slot
+/// (<see cref="Slot"/>).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -253,7 +265,7 @@ public readonly record struct WorldIntent(
             or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge or NetIntentKind.HeavyCharge
             or NetIntentKind.Shoot or NetIntentKind.SideConfig or NetIntentKind.AirJump or NetIntentKind.PickRecipe
             or NetIntentKind.FishCast or NetIntentKind.FishReel or NetIntentKind.FishBait
-            or NetIntentKind.ScanComplete;
+            or NetIntentKind.ScanComplete or NetIntentKind.ChargeRelease;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -294,6 +306,12 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent ScanCancel(Vector3 eye, Vector3 direction) =>
         new(NetIntentKind.ScanCancel, eye, direction);
+
+    public static WorldIntent ChargeStart(Vector3 eye, Vector3 direction, int slot) =>
+        new(NetIntentKind.ChargeStart, eye, direction, Slot: slot);
+
+    public static WorldIntent ChargeRelease(Vector3 eye, Vector3 direction, int slot) =>
+        new(NetIntentKind.ChargeRelease, eye, direction, Slot: slot);
 
     public static WorldIntent Throw(Vector3 eye, Vector3 direction, float charge01) =>
         new(NetIntentKind.Throw, eye, direction, Charge: charge01);

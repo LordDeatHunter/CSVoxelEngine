@@ -1,0 +1,7 @@
+{
+  "frameSize": 32,
+  "frames": 3,
+  "secondsPerFrame": 0.08,
+  "loop": true,
+  "blend": "alpha"
+}

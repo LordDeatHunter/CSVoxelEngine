@@ -500,7 +500,10 @@ internal sealed class PlayerSessions
             // staff's tip every frame. A channel nothing renews any more (the staff put away, a death, a lost
             // release) ends here.
             player.Context.Channel.Tick(player.Inventory, player.IsDead, _state.Elapsed);
-            StaffLookCodec.Write(writer, StaffLook.Of(player.Inventory, player.Context.Channel));
+            // So does a charge that can no longer be held: its orbs go out for everyone
+            player.Context.Charge.Tick(player.Inventory, player.IsDead, player.Status.Health, _state.Elapsed);
+            StaffLookCodec.Write(writer, StaffLook.Of(player.Inventory, player.Context.Channel,
+                player.Context.Charge.Look(_state.Elapsed)));
             // Its grappling hook, which the others draw with its rope and the arm along it
             GrappleNetCodec.Write(writer, player.Grapple.Look);
         }

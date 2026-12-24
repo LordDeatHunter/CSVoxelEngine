@@ -578,6 +578,15 @@ public class Camera : IMobTarget
 
     /// <summary>Scenario seam: selects the camera mode directly (the F5 cycle without the key).</summary>
     internal void TestSetMode(CameraMode mode) => _shoulder.TestSetMode(mode);
+
+    /// <summary>The direction the player aims in: the view's, except under a scenario's side framing, whose camera
+    /// looks across the player.</summary>
+    internal Vector3 AimViewDirection => _shoulder.AimViewDirection;
+
+    /// <summary>Scenario seam: the third-person camera watches the player from its right side
+    /// (<see cref="ShoulderRig.TestFrameFromSide"/>).</summary>
+    internal void TestFrameFromSide(float side, float ahead, float height) =>
+        _shoulder.TestFrameFromSide(side, ahead, height);
     internal void SetMovementFactor(float factor) => MovementFactor = factor;
     internal void SetGroundFriction(float friction) => GroundFriction = friction;
     internal void SetInWater(bool inWater) => IsInWater = inWater;

@@ -1,0 +1,7 @@
+{
+  // The root trait's hold (RootTrait): vines pin the legs for a moment. No damage of its own, no HUD icon yet.
+  "name": "Rooted",
+  "durationSeconds": 3,
+  "moveFactor": 0.02,
+  "tint": [90, 170, 70]
+}

@@ -1,6 +1,7 @@
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Interaction;
+using VoxelEngine.Magic.Arcana.Casting.Charging;
 using VoxelEngine.Magic.Channels;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Quests;
@@ -72,6 +73,9 @@ public sealed class PlayerContext(Inventory inventory)
 
     /// <summary>The channel the player holds with its staff (a held beam), if any.</summary>
     public HeldChannel Channel { get; } = new();
+
+    /// <summary>The charge this player holds on a spell that is not held (<see cref="HeldCharge"/>).</summary>
+    public HeldCharge Charge { get; } = new();
 
     /// <summary>The player's health pool, which a landed blow tells the player is in combat; null when the context has none.</summary>
     public PlayerHealth? Health { get; init; }

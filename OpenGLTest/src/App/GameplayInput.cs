@@ -481,6 +481,9 @@ internal sealed class GameplayInput
             case true when w.RightClick.IsUseCharging:
                 w.RightClick.UpdateUseCharge((float)deltaTime);
                 break;
+            // A spell being charged holds until the button is let go; a charge that broke does nothing more this hold
+            case true when w.RightClick.Charge.IsCharging || w.RightClick.Charge.DroppedThisHold:
+                break;
             case true when w.Throws.IsThrowCharging:
                 w.Throws.UpdateThrowCharge((float)deltaTime);
                 break;
@@ -549,6 +552,12 @@ internal sealed class GameplayInput
                 // Only a button really let go casts; a menu or chat taking it lowers the rod
                 if (rightDown) Fishing.CancelCharge(w);
                 else Fishing.ReleaseCharge(w);
+                placeTimer = 0;
+                break;
+            case false when w.RightClick.Charge.IsCharging:
+                // Only a button really let go casts; a menu or chat taking it drops the charge
+                if (rightDown) w.RightClick.Charge.Cancel();
+                else w.RightClick.Charge.Release();
                 placeTimer = 0;
                 break;
             case false when w.Throws.IsThrowCharging || w.RightClick.IsUseCharging:

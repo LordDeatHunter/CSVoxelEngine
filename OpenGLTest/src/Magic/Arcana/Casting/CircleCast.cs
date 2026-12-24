@@ -22,4 +22,7 @@ public readonly record struct CircleCast(PlayerContext Caster, StaffItem Staff, 
 {
     /// <summary>The tip of the caster's staff as the cast left it; null for a cast judged without a world.</summary>
     public Vector3? Tip { get; init; }
+
+    /// <summary>How much of a full charge it was released at, 0..1; the reading already carries it.</summary>
+    public float Charge { get; init; }
 }

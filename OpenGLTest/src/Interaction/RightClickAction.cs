@@ -43,7 +43,11 @@ internal sealed class RightClickAction
         Lantern = new Simulation.Lanterns.LanternInteraction(world, clientMode);
         Stump = new Simulation.Stumps.StumpInteraction(world, clientMode);
         Taming = new Entities.Taming.TamingInteraction(world, clientMode);
+        Charge = new ChargeCasting(world, clientMode);
     }
+
+    /// <summary>The local player's charge of a spell that is not held.</summary>
+    internal ChargeCasting Charge { get; }
 
     internal Simulation.Lanterns.LanternInteraction Lantern { get; }
 
@@ -114,7 +118,7 @@ internal sealed class RightClickAction
         if (outcome == RightClickOutcome.Pour)
             PourHoldCell = Interactions.LastPourCell;
         // A charge that just began is no use yet: its completion runs the click again, and that one raises the intent
-        if (outcome == RightClickOutcome.UseCharge) return true;
+        if (outcome is RightClickOutcome.UseCharge or RightClickOutcome.CastCharge) return true;
         // A connected client predicted the click; the server replays it for this player. A
         // placement names the face it went against (the server checks the player can see it), any
         // other claim only the cell under the crosshair, which scopes the correction sent back.
@@ -159,6 +163,7 @@ internal sealed class RightClickAction
     {
         var local = LocalPlayer.LocalContext();
         if (!held) IsHoldSpent = false;
+        if (!held) Charge.ButtonUp();
         if (local.UseHeld && !held)
         {
             PourHoldCell = null;
@@ -343,6 +348,12 @@ internal sealed class RightClickAction
             // A staff never places; a server's Use replay (no camera) claims nothing, since casts come as Cast intents
             if (!local) return false;
             var slot = HeldStaff.SelectedSlot(player.Inventory);
+            // The input's press on a spell that can be charged begins the charge; letting go casts it (ChargeCasting)
+            if (beginTimedUse && Charge.TryBegin(player, slot))
+            {
+                outcome = RightClickOutcome.CastCharge;
+                return true;
+            }
             if (Caster.CastFor(player, slot, Caster.LocalPacing, _world.Now, 0) != CastVerdict.Cast) return false;
             _castSlot = slot;
             // A held channel gestures once, when it starts
