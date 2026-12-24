@@ -641,8 +641,6 @@ tools/                                # asset generators: models, animation clip
                                       #   recolored by luminance rank onto fixed ramps (moss patches hashed); USER_TODO.md
   generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside
                                       #   seeded jagged clumps, wrapped so the tile repeats; USER_TODO.md
-  generate-rubber-art.py              # placeholder rubber tree tiles (mottled bark, the tapped side, glossy leaves), latex,
-                                      #   the latex bucket, sap extractor, rubber bar and seed sprites; USER_TODO.md
   generate-plant-textureless.py      # the fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
   generate-limestone-tile.py         # placeholder limestone tile: the stone tile's values on a pale warm-gray ramp with two
                                       #   bedding seams; USER_TODO.md
