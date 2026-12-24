@@ -99,7 +99,7 @@ trailing commas.
 | `faucet` | false | marks the block a smeltery's faucet: set against an alloy furnace, a right-click pours its picked metal into the cast mold under it (`BlockType.IsFaucet`, see "The alloy furnace") |
 | `bloomery` | none | marks a multiblock anchor as a bloomery (see "The bloomery and the anvil"): `{"oreCap", "fuelCap", "ore", "bloom", "slag"}` (plus an optional `fuels` tag), caps 1..64 (default 4), the three names required and resolved at load (`BloomeryProfile`, `BlockType.Bloomery`). Only on the `multiblock` renderer, never with `kiln` |
 | `workstation` | none | marks a plain model block as a work station (anvil, fleshing beam, leather table, potter's table): `{"tool", "recipes", "surface", "stack", "pool", "doneSfx"}`, the `recipes/` folder required, `doneSfx` the sound group of the hit that finishes a work (the anvil's `forge_done`, the fleshing beam's and leather table's `leather_done`; unset, the block's place group), `tool` the item tag of its tool or left out for an empty hand, `surface` 0..1 (default 1), `stack` 1..64, `pool` (default false) its stack a pool of one material that lists every recipe and takes its results back at cost (`WorkStationProfile`, `BlockType.WorkStation`; see "Work stations"). Only on a plain model block |
-| `spellBuilder` | false | the block is a spell table: a right-click with a staff in hand opens the spell builder (`BlockType.SpellBuilder`, `BlockInteractions.TryOpenSpellTable`, after the other stations and before the staff cast; a block in hand opens it too, only a crouched click places against it). No block entity, no state; legal on any block. `spell_table` |
+| `spellBuilder` | false | the block is a spell table: a right-click with a staff in hand opens the circle screen (`BlockType.SpellBuilder`, `BlockInteractions.TryOpenSpellTable`, after the other stations and before the staff cast; a block in hand opens it too, only a crouched click places against it). No block entity, no state; legal on any block. `spell_table` |
 | `arcanaWork` | none | the block is an arcana work (see "The arcana works" in `arcana.md`): `{"kind": "alembic" \| "orb_table", "tier": 1}` (`ArcanaWorkParser`, `BlockType.ArcanaWork`, `ArcanaWorkProfile.Of`, which also answers for an alembic's glass half). Needs a `model`; an alembic needs an `upperHalf` (its glass). `tier` 1..2 (default 1) caps the gas tier it makes or the orbs it fills. `alembic`, `orb_table` |
 | `waystone` | false | the block is a waystone (`BlockType.Waystone`): a right-click discovers it and a discovered one teleports to the others. Its name, first discoverer and lost flag live in `WaystoneManager` (see "Waystones"), so the block keeps no state; legal on any block. With an `upperHalf` (the shipped ones) the upper half carries no flag: a click on it opens the waystone below, and the waystone stands only while both halves do. `waystone_surface`, `_underground`, `_hell`, `_sky` |
 | `pane` | glass pane | only legal with `renderer: "pane"`: the post and arm dimensions in pixels, `{"post": p, "arm": a, "rails": [[bottom, top], ...]}` (`PaneProfile`): a full-height post `p` (1..16) wide, arms `a` (1..`p`, default `p`) wide filling each `rails` height band (ascending, apart, inside 0..16, default `[[0, 16]]`). Omitted is the glass pane's 2 px post and arms over the full height, drawn byte-identically to before. Panes join only panes of the same dimensions (interned, so equal dimensions are one `PaneProfile`) and solid full cubes, so a fence never reaches into a glass pane. `oak_fence` is `{"post": 4, "arm": 2, "rails": [[6, 9], [12, 15]]}` |
@@ -636,10 +636,10 @@ higher tier with more slots and the `advanced` part tag beside `basic`. Their sp
 
 **Spell table** (`spell_table`, four oak planks and a crystal block) is a plain `cube_bottom_top` block
 wearing the crystal block's tile on top and planks elsewhere, made a station by the `spellBuilder`
-flag alone (no block entity). A right-click with a staff in hand opens the spell workbench
-(`App/ArcanaInput`, `UI/SpellBuilder/`, `SpellBuilderRenderer`), client-side only; without a
-staff a toast asks for one. See "The spell workbench" in `spells-and-effects.md` for the screen
-(`SpellTableTests`, `SpellBuilderViewTests`, `SpellBuilderLayoutTests`).
+flag alone (no block entity). A right-click with a staff in hand opens the circle screen
+(`App/ArcanaInput`, `UI/Circle/`, `CircleScreenRenderer`), client-side only; without a
+staff a toast asks for one. See "The circle screen" in `arcana.md` for the screen
+(`SpellTableTests`, `CircleScreenViewTests`, `CircleScreenLayoutTests`).
 
 **Flint from gravel**: the gravel loot table yields the flint inside it sometimes, so a gravel patch
 is worth digging (`GravelPocketTests` covers the pocket side).

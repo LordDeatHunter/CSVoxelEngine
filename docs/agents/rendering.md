@@ -666,7 +666,7 @@ its face. The other shared widgets are a dialog (a dim over the screen and an op
 study item, a recipe card) outlined in an accent when picked and lit under the pointer, a slider (`Slider`: a sunken
 track, an amber fill and a knob, shared by the settings page and DevStudio), a bare scrollbar for a list that scrolls by
 whole rows (`Scrollbar`), and a toggle whose face fills
-with a dark shade of its accent while on (the wrench's roles, the spell builder's stages and staff slots). A button's
+with a dark shade of its accent while on (the wrench's roles). A button's
 label is the display font shrunk to fit, then the body font, and only then cut (a dense tool panel, DevStudio's,
 asks for the body font outright so a row of buttons reads in one face). Page titles and section headers carry an
 item or block icon beside them, named in one table (`HeaderIcons`, resolved through the content registry; a name that
@@ -683,7 +683,7 @@ ellipsis and reports it (`FittedBlock.Truncated`) so the caller can show the ful
 (a button's) shrinks then cuts by `TextFit.SingleLine`.
 
 **List-based UIs.** The inventory is a list of shared counts against a count capacity, never a grid of slots (a standing
-rule; the hotbar is the only slot row), and the [E] panel, its craft card, the chest card, the spell builder and the other
+rule; the hotbar is the only slot row), and the [E] panel, its craft card, the chest card and the other
 list screens are built from one GL-free kit in `UI/Widgets/`: the geometry comes from a layout (`PanelFrameLayout` for
 every panel and card frame, `ListRowLayout` for a list row's accent bar, icon, hotbar chip, fitted name, count, subline
 and any trailing buttons, `TabStripLayout` for a row of equal tabs such as the filter chips and the side panel's pages,
@@ -695,10 +695,9 @@ interactions: a widget's look follows `WidgetStates.Of` (disabled, then pressed,
 cross-fades from the last pick to the new one over `UiConfig.SelectionFadeSeconds` (`SelectionFade`), and a list's
 scroll glides (`SmoothScroll`: the wheel, a track click and a reveal ease its target, a thumb drag or a reset jumps, and
 the draw and the hit-test both read the shown offset, so a click mid-glide hits the row under it). A clicked row that is
-only partly in view, and a keyboard-highlighted search hit, glide just far enough to show whole. A spell builder shelf
-with more parts than it shows scrolls a row a wheel notch, with a scrollbar only while it overflows. Keyboard navigation
+only partly in view, and a keyboard-highlighted search hit, glide just far enough to show whole. Keyboard navigation
 of the lists is out of scope. Layout rules are locked by GL-free layout and fit tests (no overflow at the narrowest panel,
-hit-tests equal draw rects, `WidgetLayoutTests`, `CraftCardLayoutTests`, `SpellBuilderLayoutTests`, `ListMotionTests`),
+hit-tests equal draw rects, `WidgetLayoutTests`, `CraftCardLayoutTests`, `ListMotionTests`),
 and the look by `visual-examples/inventory-ui.json` at `VOXEL_TIME=147` (see "VOXEL_SCRIPT" in `dev-tools.md`), filmed
 before and after a UI change; a standalone UI preview tool was ruled out in favor of those scenario ops, which use the
 real renderer.

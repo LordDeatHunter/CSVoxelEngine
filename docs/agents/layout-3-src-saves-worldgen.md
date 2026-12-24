@@ -378,7 +378,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   WidgetStates rule, TabStripLayout, ListRowLayout, SlotMarkers (the corner each slot text marker owns), TextBoxLayout, ScrollViewLayout, TooltipLayout,
                                #   PointerDrag (one press-drag-release carrying a payload: a release in place is a click, elsewhere a
                                #   drop), DropdownState (a drop-down list's open flag, row geometry and click rule, drawn by
-                               #   DropdownRenderer); the kit the [E] panel, craft card, chest card and spell builder build on
+                               #   DropdownRenderer); the kit the [E] panel, craft card and chest card build on
                                #   (see "List-based UIs" in rendering.md); ScrollbarLayout (a list's thumb and which edges have more
                                #   past them), HoverTweens (a button's eased hover, keyed by its rect), SmoothScroll (a list's eased
                                #   scroll: a target and the shown offset) and SelectionFade (a list pick's cross-fade)
@@ -430,8 +430,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   tanning vat, quern, mold
         ArcanaWorksReadout.cs  # GL-free: the look-at label over an alembic (input, layers, why it stopped) or an orb table
         ScreenshotPaths.cs     # where F2's capture lands and what it is called
-        StaffSlotIndicator.cs  # GL-free, cached label of the held staff's selected spell slot and its parts (or
-                               #   empty), drawn by HudRenderer.DrawStaffSlot right of the hotbar
+        StaffSlotIndicator.cs  # GL-free, cached label of the held staff's selected spell slot (StaffSlotText), drawn by
+                               #   HudRenderer.DrawStaffSlot right of the hotbar
+        StaffSlotText.cs       # what a staff slot holds, in words: a circle's spell name, a rune spell's parts, or empty
       InventoryPanel/          # inventory, item stacks, hotbar, the [E] panel, crafting cards and session, creative catalog, search
         CraftCardLayout.cs, CraftCardLayoutCache.cs  # the crafting card's layout and its memo
         CrucibleComponent.cs   # what a crucible holds: one CrucibleMetal per molten material (molten + pending ml),
@@ -517,19 +518,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   item tiles, the study strip
         CodexHit.cs, CodexHitKind.cs # one hit-test result: None / Book / Aspect / Item
         CodexText.cs           # the title, the unknown-aspect words, the study toasts
-      SpellBuilder/            # the spell workbench: GL-free state, catalog, layout and text (SpellBuilderRenderer draws it)
-        SpellBuilderCatalog.cs # the rune shelves (element, form, on hit, modifier), the known parts of a kind, how many
-                               #   there are in all, the reagents held
-        SpellBuilderHit.cs     # one hit-test result: kind, shelf or socket kind, index
-        SpellBuilderHitKind.cs # None / Panel / Circle / Part / Reagent / Socket / Stage / Slot / Bind / Clear
-        SpellBuilderLayout.cs  # virtual-canvas geometry shared by the draw and HitAt: shelves (and their scroll), the spell circle and its
-                               #   sockets, stage chips, held reagents, slots, the sentence, stats and buttons
-        SpellBuilderStage.cs   # one stage on the circle: element, form, on-hit rune, distinct modifiers and reagents
-        SpellSocketKind.cs     # Element / Shape / Trigger / Modifier / Reagent
-        SpellBuilderText.cs    # the captions, a phrase per verdict, a design as a sentence (Describe), a rune
-                               #   explained out of its data (Explain), what a bind spends
-        SpellBuilderView.cs    # open flag, transition, chosen slot, the stages (a payload rune opens the next, losing
-                               #   it drops them), the active stage, the dragged rune, the cached design, keys and stats
+      Circle/                  # the circle screen, GL-free (CircleScreenRenderer draws it, ArcanaInput drives it)
+        CircleScreenView.cs    # open flag, transition, chosen slot, the draft circle, the notice, the bind question (asked once)
+        CircleScreenLayout.cs  # the 608x344 texel table at a whole scale: pack cells, heart and ring places, slots, note, buttons, HitAt
+        CircleScreenHit.cs, CircleScreenHitKind.cs, CirclePlaces.cs # one hit-test result; the heart and pack place numbers
+        CircleDragItem.cs, CircleBindStep.cs # the dragged orb and where it came from; Refused / Asked / Bind
+        CircleNotes.cs, CircleNoteLine.cs, CircleNoteStyle.cs # the note: a hint until the first cast, then the spell; what a bind lacks
       Groups/                  # the group card shared by the quest book and the map screen, GL-free (GroupRenderer draws it, GroupInput drives it)
         GroupLayout.cs         # the GROUP button, the card and its controls, the member rows
         GroupView.cs           # open flag, the invite-code field, the notice, the server's word on the player's group
@@ -554,7 +548,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
     VisualTest/                # the VOXEL_SCRIPT scenario runner: parsed scenario, director, scripted keyboard, PNG capture
       ScriptedKeyboard.cs      # an IKeyboard whose pressed keys are set by code instead of the OS
       VisualCapture.cs         # reads the finished frame back from the GPU and writes it as a PNG
-      IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, spell builder, codex, waystone, forge, chat, menu)
+      IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, circle screen, codex, waystone, forge, chat, menu)
       VisualDirector.cs        # runs a VisualScenario inside the live game
       ScenarioChannel.cs       # a scenario's channel op: the right button held while the look sweeps, frames saved in a row
       VisualScenario.cs        # a scripted in-game run:

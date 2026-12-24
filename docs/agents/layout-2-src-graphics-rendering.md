@@ -246,7 +246,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SpellReading.cs        # the compiled spell: form, traits with strengths, cost (mana or health), held/charged,
                                #   power, reach, size, duration
         CircleVerdict.cs       # why a circle does not compile or bind, or Ok
-        SpellText.cs           # the generated name, description, hint and verdict text
+        SpellText.cs           # the generated name, description, numbers line, hint and verdict text
         ArcanaStudy.cs         # the player's study: scanned things, progress, learned (events), discovered spells and names
         ScanVerdict.cs, ScanOutcome.cs, RenameVerdict.cs # what a scan or a rename did
         StaffArcanaLimits.cs   # a staff's spells, ring places, groups and tier, and the check
@@ -257,13 +257,27 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         OrbFillComponent.cs, OrbPour.cs, OrbFilling.cs # a partly filled orb's gas and the pour rule
         OrbFillFrames.cs       # the orb_fill frame an orb's gas shows (table and icon), a partial orb item's tier
         ArcanaStackCodec.cs    # the save form of staff circles and an orb's fill
+        HeldCircles.cs         # binding a circle to the held staff: the screen's prediction and the server's rule (Judge, TryBind)
+        Casting/               # casting a bound circle (see "Casting a circle" in arcana.md)
+          CircleCaster.cs      # the world's one circle caster: judges a cast, runs its form, steps the bodies, raises Discovered
+          CircleCastRules.cs, CircleCast.cs # the GL-free judge (pacing, mana or health, cooldown) and the judged cast
+          ISpellForm.cs, SpellForms.cs, FormCast.cs, FormWorld.cs # a form, the registry by id, one cast, and what a form may do to the world
+          ISpellTrait.cs, SpellTraits.cs, FormTuning.cs, TraitHit.cs, TraitTouch.cs # a trait, a cast's traits, and what they are told
+          CastDiscovery.cs     # finds every form and trait class by reflection, so adding one edits no list
+          SpellBody.cs, SpellBodyView.cs, SpellBodyBoard.cs # a thing in flight, its plain view, and the views posted or mirrored
+          SpellLook.cs, WetMobs.cs, SpellDiscoveries.cs # a spell's color and sprite; the mobs soaked; the discovery flourish's queue
+          Forms/               # PlainBoltForm and BoltBody (the fallback), SprayForm, BoulderForm and BoulderBody, BeamForm
+          Traits/              # BurnTrait, ChillTrait, SoakTrait, HeavyTrait, PushTrait
       Beams/                   # a beam's laser: SpellBeam (one laser: ends, color, glow, strength), SpellBeams (GL-free:
                                #   the flashed lasers, hold then fade), SpellBeamRibbon (GL-free: its camera-facing quad,
                                #   narrowed at the camera), SpellFlare and SpellFlareKind (GL-free: the tip and contact
                                #   flares' quad), SpellBeamRenderer (draws beams and flares additively, blooming by glow)
       Channels/                # a caster's held channel, apart from how it is drawn: HeldChannel (held, renewed, ended),
                                #   ChannelLook and ChannelForm (what it is drawn as), StaffLook and StaffLookCodec (what a
-                               #   staff shows, on the player list), ChannelBeams (one followed beam per caster)
+                               #   staff shows, on the player list), ChannelBeams (one followed beam per caster),
+                               #   ChannelStreams (a held stream's puffs from every caster's tip)
+      Sprites/                 # the spells' animated strips: SpellStrip and SpellStripSet (arcana/fx strips by aspect),
+                               #   SpellSprite (one billboard), SpellImpacts (the impact bursts), SpellSpriteRenderer
       Tip/                     # where magic leaves a staff: StaffTip (GL-free: the drawn tip and the rest-pose twin),
                                #   StaffTips (the local, a remote and a context's tip), SpellAim (the aim rule: crosshair
                                #   target, from the tip unless shut), TipGlows (the ready glow at every staff's tip)
@@ -336,6 +350,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ServerAddress.cs         # host[:port] parsing and formatting (the default port)
       SoundEventCodec.cs       # the SoundEvents frame (group, position per sound), bounds-checked, and which
                                #   queued sounds one player is sent (in earshot, not its own)
+      SpellBodiesCodec.cs      # the spell bodies near a player (NetMessage.SpellBodies): SelectFor, Write, Read
       SpellFxCodec.cs          # the SpellFx frame (kind, two points, size, speed, color, caster per effect), bounds-checked,
                                #   and which queued effects one player is sent (near, not its own prediction)
       PickupFxCodec.cs         # the PickupFx frame (item, rarity, position per pickup), bounds-checked, and which
@@ -909,9 +924,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         NoticePipRenderer.cs   # draws the "!" a goblin pops over its head the moment it first notices a player
         SelectionPasses.cs     # the mining and placement pop (RenderBlockPop), the selection outline and face
                                #   highlight (RenderBlockSelection) and the crack overlay (RenderBlockBreaking)
-        SpellBuilderRenderer.cs # the spell workbench: the rune shelves, the spell circle and its sockets, stage chips,
-                                #   held reagents, staff slots, the spell's sentence, numbers and bind cost, the rune hint,
-                                #   BIND and CLEAR (or the hold-a-staff hint) and the dragged rune
+        CircleScreenRenderer.cs # the circle screen (CircleScreenView at CircleScreenLayout): the orb pack, the living circle
+                               #   (spokes, fusion arcs, broken arcs, pulses, shutters), the staff's slots, the note, BIND and CLEAR
+        SpellDiscoveryRenderer.cs # the "spell discovered" card of a first cast (SpellDiscoveries)
         CodexRenderer.cs       # the codex screen: the aspect list, the chosen aspect's stage track and studied items,
                                 #   the study strip and the item dragged onto the book; strings cached on the studied version
         EntityIconRenderer.cs  # an entity drawn as a UI icon (a quest's entity icon, DevStudio's icon grid): its rig meshes in
