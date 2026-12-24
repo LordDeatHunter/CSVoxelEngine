@@ -12,6 +12,7 @@ using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Tests.Magic.Book;
+using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen;
 using Xunit;
 
@@ -89,8 +90,10 @@ public sealed class BookScanServerTests : IDisposable
             while (client.Inbound.TryDequeue(out var payload))
             {
                 using var reader = new PacketReader(payload);
-                if (reader.Message == NetMessage.ArcanaStudy) studies.Add(ArcanaStudyCodec.Decode(reader.ReadBytes()));
-                else if (reader.Message == NetMessage.PlayerStatus) _maxMana[client] = PlayerStatusCodec.Read(reader).MaxMana;
+                // Read once: the property takes the id off the payload
+                var message = reader.Message;
+                if (message == NetMessage.ArcanaStudy) studies.Add(ArcanaStudyCodec.Decode(reader.ReadBytes()));
+                else if (message == NetMessage.PlayerStatus) _maxMana[client] = PlayerStatusCodec.Read(reader).MaxMana;
             }
     }
 
