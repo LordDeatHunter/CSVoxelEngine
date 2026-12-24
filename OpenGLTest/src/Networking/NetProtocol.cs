@@ -154,6 +154,10 @@ public enum NetMessage : byte
     /// <summary>Server to client: the spell bodies in flight near that player (<see cref="SpellBodiesCodec"/>: a
     /// boulder, a bolt), the whole list each time, sent while there are any and once more when the last is gone.</summary>
     SpellBodies = 102,
+    /// <summary>Server to one client: no payload. The server refused the grappling hook its last
+    /// <see cref="PlayerState"/> reported (no hook worn, a throw inside the cooldown, an anchor out of reach or in no
+    /// solid block, <c>GrappleRules.HoldAllowed</c>): the client puts its hook away.</summary>
+    GrappleRefused = 103,
 }
 
 /// <summary>
@@ -596,8 +600,11 @@ public static class NetFraming
     /// 161: mounts with seats and stamina. A tamed animal's bond (<see cref="NetBond"/>) carries its saddle count, a rider
     /// per seat and its stamina (with <c>TameBond.ExhaustedBit</c> in its flags) in place of the one rider, and
     /// <see cref="NetMessage.PlayerState"/> ends with the stamina of the mount the player steers (a float, NaN for none,
-    /// and an exhausted byte); an older peer would misread both.</summary>
-    public const int ProtocolVersion = 161;
+    /// and an exhausted byte); an older peer would misread both.
+    /// 162: the grappling hook. <see cref="NetMessage.PlayerState"/> and each <see cref="NetMessage.PlayerList"/> entry end
+    /// with the hook's look (<see cref="GrappleNetCodec"/>: its state, then its point and rope length while it is out), and
+    /// <see cref="NetMessage.GrappleRefused"/> puts a refused hook away; an older peer would misread both frames.</summary>
+    public const int ProtocolVersion = 162;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -69,6 +69,8 @@ internal sealed class WaystoneInput
     // Opens the discovery popup for a waystone new to the player, the teleport list for one it knew
     private void Show(World w, (int X, int Y, int Z) cell, string name, bool canRename, bool newToPlayer)
     {
+        // A player who opens a waystone lets go of the grappling hook: the screen takes the keys that hold the rope
+        w.Camera.Grapple.LetGo();
         if (newToPlayer)
             view.ShowDiscovery(cell, name, canRename);
         else

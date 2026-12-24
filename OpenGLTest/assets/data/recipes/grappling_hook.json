@@ -1,0 +1,10 @@
+{
+  "result": "item/grappling_hook",
+  "station": "block/workbench",
+  "upgrade": "jaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/iron_hook", "count": 1 },
+    { "item": "block/rope", "count": 8 }
+  ]
+}

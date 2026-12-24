@@ -13,6 +13,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Player.Climate;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
@@ -293,6 +294,8 @@ internal sealed class LocalPlayer
         Camera.GearAirJump = Inventory.Equipment.Has(GearAbility.AirJump);
         // A dead body lets go of any ledge and falls (singleplayer, and a client from its mirrored health)
         Camera.GearLedgeClimb = !_health.IsDead && Inventory.Equipment.Has(GearAbility.LedgeClimb);
+        // A dead body lets go of the hook too, and one in the grapple slot is what [R] throws
+        Camera.GearGrapple = _health.IsDead ? null : Inventory.Equipment.Grapple;
         Camera.GearWaterSight = Inventory.Equipment.Has(GearAbility.ClearWaterSight);
         Camera.IsWispFriend = Inventory.Equipment.Has(GearAbility.WispFriend);
         Camera.FeetCovered = Inventory.Equipment.Wears(GearSlot.Feet);
@@ -412,6 +415,17 @@ internal sealed class LocalPlayer
         if (ledge.GrabCount != _lastLedgeGrabs && !_serverMode)
             _world.Sounds.Play(SfxLibrary.EquipGroup, LedgeConfig.GrabVolume);
         _lastLedgeGrabs = ledge.GrabCount;
+        // The hook: the left arm reaches along its rope while it is out; a throw whooshes and a bite thunks into its
+        // block (the others hear them from the hook's report, ClientMirror)
+        var hook = Camera.Grapple;
+        // The arm turns toward the hook in third person only: in first person it would fill the view (the rope still runs
+        // from the fist); the others always see it (RemotePlayer)
+        Player.SetGrapple(hook.State != GrappleState.Idle && Camera.IsShoulderSurf, hook.Tip);
+        if (hook.ThrowCount != _lastGrappleThrows && !_serverMode) _world.Sounds.Play(SfxLibrary.ThrowGroup);
+        if (hook.BiteCount != _lastGrappleBites && !_serverMode)
+            _world.Sounds.PlayAt(GrappleRules.BiteSfx(hook.Tip, chunkManager), hook.Tip);
+        _lastGrappleThrows = hook.ThrowCount;
+        _lastGrappleBites = hook.BiteCount;
         // A swim stroke the physics just started thrusts the arms out on the same frame.
         var strokes = Camera.SwimStrokeCount;
         if (strokes != _lastSwimStrokes) Player.TriggerSwimStroke();
@@ -458,6 +472,8 @@ internal sealed class LocalPlayer
     private int _lastDodges;
     private int _lastAirJumps;
     private int _lastLedgeGrabs;
+    private int _lastGrappleThrows;
+    private int _lastGrappleBites;
 
     private bool _equipTracked;
 
@@ -668,7 +684,8 @@ internal sealed class LocalPlayer
             FallTracker.DefaultMaxStepBlocks,
             cushioned: Camera.IsOnPlatform || PlayerBodyProbe.LandingCushioned(Camera.Position, chunkManager),
             fallImmune: _health.Effects.FallImmune,
-            caught: PlayerBodyProbe.HoldsFall(Camera.Position, chunkManager) || Camera.Ledge.IsActive || Camera.Ride != null);
+            caught: PlayerBodyProbe.HoldsFall(Camera.Position, chunkManager) || Camera.Ledge.IsActive || Camera.Ride != null
+                    || Camera.Grapple.IsAttached);
         // Worn no_fall_damage gear negates the blow inside PlayerHealth.TakeDamage; the landing still counts
         if (damage > 0)
             _health.TakeDamage(damage, DamageSource.Fall);

@@ -110,6 +110,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BowProfile.cs            # a bow's ammo, speed, damage, arrow gravity and string, from an item's bow object
       BladeHold.cs             # how a blade sits in the fist (grip, sharp side, flipped) and its sprite-space matrix
       RodProfile.cs            # a fishing rod's cast speed and line (the tip in sprite space), from an item's rod object
+      GrappleProfile.cs        # a grappling hook's reach and reel speed, from an item's equip.grapple object
       BaitProfile.cs           # what an item does on a rod's hook (range and bite factors), from an item's bait object
       BucketPickupItem.cs      # scoops a targeted fluid source into the item (empty bucket)
       BucketPlaceItem.cs       # pours a fluid source into the targeted cell (full bucket), becoming the empty item again (kept full in creative)
@@ -359,6 +360,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ChopDamageCodec.cs       # the ChopDamage frame (chopped trunk cells: damage and bite face), bounds-checked
       TreeFellCodec.cs         # the TreeFelled frame (pivot, direction, pivot-relative felled blocks), bounds-checked
       StationNetCodec.cs       # the StationState snapshot: campfires, querns, kilns, cast molds
+      GrappleNetCodec.cs       # a grappling hook's look (state, point, rope) at the end of PlayerState and of each PlayerList entry
       WaystoneNetCodec.cs      # the waystone messages: the rename request, a player's rows (WaystoneNetRow) and the
                                #   activation answer (WaystoneOpened), bounds-checked
       WireIds.cs               # the server's id name tables in its hello and the client's translation of every wire id
@@ -414,6 +416,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   answered (BlockCorrection, InventoryState, IntentResult)
         LanternSessions.cs     # lantern open/close intents for each player's own lantern
         MovementRules.cs       # GL-free movement rubberband: speed clamp, then collision, rise and hover checks
+        GrappleClaim.cs        # the hook a player claims, judged (worn hook, cooldown, a biting anchor within reach), and the release's lift
         MovementState.cs       # a player's per-connection movement memory (airborne-still time, the airtime rise budget's
                                #   climb, takeoff and bounce, the lift credit)
         MoveVerdict.cs         # Accepted / Clamped / Rejected
@@ -574,6 +577,16 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         PlayerDodge.cs         # GL-free dodge clock: start (paid), active (no blow lands), rest before the next
         DodgeDirection.cs      # left, right, back, back-left, back-right
         DodgeRules.cs          # which held keys make a jump a dodge, its heading and speed curve, the view's lean and dip
+      Grapple/                 # the grappling hook, namespace VoxelEngine.Player.Grapple
+        GrappleHook.cs         # GL-free hook state: throw, flight, bite, tap/hold, reel and extend, let go, the counters sounds read
+        GrappleState.cs        # idle, flying, attached, returning
+        GrappleRules.cs        # what a hook bites, the first bite along a ray, the hand and eye pivot, the line cut, the held check
+        GrappleSwing.cs        # the rope pendulum in fixed substeps (gravity, push, drag, collision, the rope's limit and winch),
+                               #   the tether for walking frames and the coast after letting go
+        GrappleMotion.cs       # PlayerPhysics's hook: the frame's input and the jump that lets go, the swing that takes the
+                               #   frame, the tether, the coast after letting go
+        GrappleLook.cs         # what is drawn of a hook (state, point, rope length), for the local and remote players
+        GrappleRope.cs         # the drawn rope: its sag, points along the curve, the segment and hook matrices
       Ledge/                   # the grippy gloves' ledge climb, namespace VoxelEngine.Player.Ledge
         LedgeClimb.cs          # GL-free hold state: grab, hang, climb, slide back, let go, stamina drain, the wire byte
         LedgeGrip.cs           # a caught edge: wall normal and yaw, top, hang eye, and the one climb path (EyeAt(progress))
@@ -609,6 +622,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   or a sword swing): the one struct the body code reads of either
         BodyPartMatrices.cs    # the world matrices of the body parts and the held item's hand anchor (GetPartMatrix/GetHandAnchorMatrix bodies)
         LedgePose.cs           # the ledge hang and climb: the hands on the edge, the legs and lean by the climb's progress
+        GrapplePose.cs         # the left arm turned toward the grappling hook, eased in and out
         FlightPose.cs          # the creative-flight pose: legs sway and trail bent back, the torso leans, scaling with flight speed to the PlayerConfig.Flight* caps
         LimbFrames.cs          # the arm-frame builders (FrameOf, UpperFrame, ForeFrame, Blend) and the shoulder socket
         PoseBuilder.cs         # assembles the frame's joint pose: gait and jump blend, then swim, mods, jab, throw and use in order
@@ -765,6 +779,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         BookHolder.cs          # one drawn book: its pose, mesh matrix and light
         BookPagePass.cs        # the ink over a held Arcanum: the sketch, rising aspect icons, the turning page, the
                                #   idle corner and the learned burst
+        GrapplePass.cs         # every player's grappling hook: the textured rope segments and the hook model
         SpriteQuadBatch.cs     # a batch of textured world-space quads (shared with ArcanaWorksPass)
         ArcanaWorksPass.cs     # the alembics' gas layers (gas/gas_top strips, aspect colors, the stir's swirl) and the orb
                                #   on each orb table with its fill, drawn before the blended glass

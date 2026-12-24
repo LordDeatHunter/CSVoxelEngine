@@ -81,11 +81,15 @@ internal sealed class PlayerPasses : IDisposable
     /// <summary>What happens on the pages of every held Arcanum.</summary>
     internal BookPagePass BookPages { get; }
 
+    /// <summary>Every grappling hook that is out, with its rope.</summary>
+    internal GrapplePass Grapples { get; }
+
     internal PlayerPasses(GL gl, RenderManager owner)
     {
         _gl = gl;
         _owner = owner;
         BookPages = new BookPagePass(gl, owner);
+        Grapples = new GrapplePass(gl, owner);
         try
         {
             PlayerRig = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerModelPath));
@@ -503,6 +507,7 @@ internal sealed class PlayerPasses : IDisposable
     public void Dispose()
     {
         BookPages.Dispose();
+        Grapples.Dispose();
         foreach (var rod in _stringRods.Values)
             rod.Dispose();
         _stringRods.Clear();

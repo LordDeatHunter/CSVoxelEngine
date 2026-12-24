@@ -1,0 +1,6 @@
+{
+  // Iron Hook: a three-pronged grapnel forged on the anvil from iron chain with an iron bloom beside it
+  // (recipes/forge/iron_hook.json); tied to rope at a workbench with the King's Jaw it becomes the grappling hook.
+  "name": "Iron Hook",
+  "texture": "assets/textures/items/iron_hook.png"
+}

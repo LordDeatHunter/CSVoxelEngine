@@ -511,7 +511,7 @@ internal static class ItemLoader
                 $"Item '{path}' is wearable gear but also declares a use, staff or crucible.");
         if (!GearSlots.TryParse(equip.Slot, out var slot))
             throw new InvalidOperationException(
-                $"Item '{path}' has equip.slot '{equip.Slot}'; expected head, chest, legs, feet, gloves or accessory.");
+                $"Item '{path}' has equip.slot '{equip.Slot}'; expected head, chest, legs, feet, gloves, accessory or grapple.");
 
         var modifiers = new List<GearModifier>();
         if (equip.Armor is { } armor)
@@ -566,7 +566,8 @@ internal static class ItemLoader
         var cooling = ParseShare(equip.Cooling, "cooling", path);
         var climate = new ClimateProtection(ParseShare(equip.Warmth, "warmth", path), cooling,
             equip.DeepCooling is null ? cooling : ParseShare(equip.DeepCooling, "deepCooling", path));
-        return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities, climate);
+        return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities, climate,
+            GrappleParser.Parse(equip.Grapple, slot, path));
     }
 
     // One climate share of an equip object (warmth, cooling, deepCooling): omitted is 0, else 0..1

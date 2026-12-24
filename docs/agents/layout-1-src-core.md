@@ -414,6 +414,8 @@ OpenGLTest/
                                #   upload budgets, loading budgets and gate
       LilyPadConfig.cs         # lily pads: how far under a pad a body passes through it, the rise that spares it
       LedgeConfig.cs           # the ledge climb: grab reach and facing, hang height, climb and slide speeds, drains, server slack
+      GrappleConfig.cs         # the grappling hook: flight and return speeds, tap time, cooldown, shortest rope, reel and
+                               #   extend rates, swing push and drag, substep, release hop, line-cut time, server slack
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap
       SwimConfig.cs            # swimming: stroke time, paddle and boost speeds, the speed cap, glide drag and paddle pickup,
                                #   backing share, the surface dive pitch and the dive heading share
@@ -454,6 +456,7 @@ OpenGLTest/
       BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels)
       BladeParser.cs           # an item's blade object -> BladeHold (the grip texel, the sharp side, a flipped hold)
       RodParser.cs             # an item's rod and bait objects -> RodProfile (cast speed, line, the held model's tip) and BaitProfile
+      GrappleParser.cs         # a grapple-slot item's equip.grapple object -> GrappleProfile (reach, reel speed), checked against the slot
       ThrowModelParser.cs      # an item's throwModel object -> ThrowModel (the flight-only shape and how it turns), with its refusals
       TagLoader.cs             # data/tags -> the tag sets; warns on a tool tag no item provides
       TreeSpeciesLoader.cs     # data/trees -> TreeSpeciesRegistry (TreeSpeciesCompiler) and the pixel-rim table

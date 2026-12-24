@@ -394,7 +394,7 @@ public sealed class ItemDefinition
     /// <summary>The <c>equip</c> object.</summary>
     public sealed class EquipDefinition
     {
-        /// <summary>The slot kind: head, chest, legs, feet, gloves or accessory.</summary>
+        /// <summary>The slot kind: head, chest, legs, feet, gloves, accessory or grapple.</summary>
         public string? Slot { get; set; }
 
         /// <summary>Armor points, a shorthand for a flat <c>armor</c> modifier; 0 or more.</summary>
@@ -428,6 +428,18 @@ public sealed class ItemDefinition
         /// <summary>The piece's share of cooling against hell's and the volcano's heat, 0..1; omitted is its
         /// <see cref="Cooling"/>.</summary>
         public float? DeepCooling { get; set; }
+
+        /// <summary>A grappling hook's flight and rope (required in, and only in, the <c>grapple</c> slot). See
+        /// <see cref="Items.GrappleProfile"/>.</summary>
+        public GrappleDefinition? Grapple { get; set; }
+    }
+
+    /// <summary>The <c>equip.grapple</c> object's fields: <c>reach</c>, how far the hook flies and the rope lets out in
+    /// blocks (4..64), and <c>reelSpeed</c>, the top speed holding the key reels in at in blocks a second (2..40).</summary>
+    public sealed class GrappleDefinition
+    {
+        public float? Reach { get; set; }
+        public float? ReelSpeed { get; set; }
     }
 
     /// <summary>One passive trigger of a piece of gear: when it fires and what it does.</summary>

@@ -131,6 +131,7 @@ public sealed class MountServerTests : IDisposable
             w.Write((byte)0);
             w.Write(mountStamina);
             w.Write((byte)(exhausted ? 1 : 0));
+            w.Write((byte)0);
         });
 
     // A tamed, saddled camel of Ana's a few blocks from her, once its chunk is in

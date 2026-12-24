@@ -95,12 +95,13 @@ public sealed class ChestServerTests : IDisposable
                         Held[name] = (reader.ReadId(), reader.ReadBool());
                         reader.ReadId(); reader.ReadBool(); // the offhand's item and light
                         reader.ReadBool(); // dead
-                        reader.ReadByte(); // status effects
+                        reader.ReadEffectMask(); // status effects
                         reader.ReadId(); // the held rod's bait
                         reader.ReadMaterial(); reader.ReadByte(); // the held crucible's metal and fill
                         if (reader.ReadBool()) StationNetCodec.ReadCell(reader); // the mold being poured into
                         reader.ReadByte(); // the ledge hold
                         VoxelEngine.Magic.Channels.StaffLookCodec.Read(reader); // what its staff shows
+                        GrappleNetCodec.Read(reader); // its grappling hook
                     }
                 }
                 if (message == NetMessage.SoundEvents)

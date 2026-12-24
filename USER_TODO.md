@@ -333,6 +333,14 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   `tools/generate-pharaohs-khopesh.py` (after the blade in the pharaoh model's hand), which replaces the khopesh of the
   loot-sprite generator above; delete it along with that entry.
 
+### Grappling hook
+
+- [ ] **Iron hook and grappling hook** — `items/iron_hook.png`, `items/grappling_hook.png` (32x32, the iron ramp of
+  the newest iron items, a coil of `blocks/rope.png`'s rope around the grappling hook's shank), and the 3D hook in flight
+  and at the anchor, `models/item/grappling_hook.bbmodel` + `.png` (shank, ring, crown, four prongs), and the rope
+  segment `models/item/grapple_rope.bbmodel` + `.png` (2 px thick, 16 long, its texture repeats along the rope), all
+  from `tools/generate-grappling-hook-art.py`. Redraw, then delete the generator.
+
 ## Blocks
 
 Paths are under `OpenGLTest/assets/textures/blocks/`. All tiles are 32x32; no `tools/` generator

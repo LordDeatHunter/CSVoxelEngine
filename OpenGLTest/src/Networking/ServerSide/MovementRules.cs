@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Ledge;
 
 namespace VoxelEngine.Networking.ServerSide;
@@ -77,10 +78,13 @@ public static class MovementRules
     /// cells hold on a ledge (<see cref="LedgeRules.HoldsBody"/>) is supported, so it neither hovers nor spends its rise
     /// budget while it hangs and pulls up, but a hold is no ground to jump from: the airtime that follows it has only the
     /// slack and the air jumps to rise by. Anywhere else the claim is worth nothing.
+    /// <paramref name="grapple"/> is the anchor of the player's accepted grappling hook hold (<see cref="GrappleClaim"/>)
+    /// and <paramref name="grappleReach"/> its hook's reach: a body within that reach of the anchor hangs on the rope, so
+    /// neither the rise cap nor the hover check nor the airtime budget throws it back, and its airtime starts afresh.
     /// </summary>
     public static MoveVerdict Judge(Vector3 from, Vector3 to, double delta, bool flying, ChunkManager chunks,
         MovementState state, out Vector3 accepted, int airJumps = 0, IReadOnlyList<Mob>? platforms = null,
-        float slowFactor = 1f, float gearFactor = 1f, bool ledge = false)
+        float slowFactor = 1f, float gearFactor = 1f, bool ledge = false, Vector3? grapple = null, float grappleReach = 0f)
     {
         state.TickLiftCredit(delta);
         var verdict = NetValidation.AcceptMove(from, to, delta, NetworkConfig.NetMaxMoveBlocksPerSecond,
@@ -120,7 +124,11 @@ public static class MovementRules
             return verdict;
         }
 
-        if (bounded.Y - from.Y > NetworkConfig.NetMaxRiseBlocksPerSecond * (float)delta
+        // A body on a held hook's rope (within its reach of the anchor) is carried by it: the reel may pull it up faster
+        // than any jump, and a hang is no hover
+        var roped = grapple is { } anchor
+                    && Vector3.Distance(GrappleRules.Hand(bounded), anchor) <= grappleReach + GrappleConfig.ServerReachSlackBlocks;
+        if (!roped && bounded.Y - from.Y > NetworkConfig.NetMaxRiseBlocksPerSecond * (float)delta
             + NetworkConfig.NetRiseSlackBlocks)
         {
             accepted = from;
@@ -130,7 +138,7 @@ public static class MovementRules
         var standing = PlayerBodyProbe.Grounded(bounded, chunks)
                        || (platforms != null && MobPlatforms.Supports(platforms, bounded));
         var held = !standing && ledge && LedgeRules.HoldsBody(bounded, chunks);
-        var grounded = standing || held;
+        var grounded = standing || held || roped;
         var inWater = PlayerBodyProbe.InWater(bounded, chunks);
         var hovering = !grounded && !inWater && bounded.Y >= from.Y - HoverSinkToleranceBlocks;
         state.AirborneStillSeconds = hovering ? state.AirborneStillSeconds + delta : 0;
@@ -147,7 +155,7 @@ public static class MovementRules
             return MoveVerdict.Rejected;
         }
         // A hold spends the ground jump, so a claim cannot chain unclimbable ledges up a wall a fresh jump at a time
-        if (held && !inWater) state.AirRiseBlocks = JumpApexBlocks;
+        if (held && !inWater && !roped) state.AirRiseBlocks = JumpApexBlocks;
 
         return verdict;
     }

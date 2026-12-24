@@ -12,21 +12,24 @@ public enum GearSlot : byte
     Feet,
     Gloves,
     Accessory,
+    /// <summary>The grappling hook's own slot (<see cref="GearInfo.Grapple"/>), after the accessories.</summary>
+    Grapple,
 }
 
-/// <summary>Maps gear slot kinds to the player's equipment slot indices (armor slots first, then accessories).</summary>
+/// <summary>Maps gear slot kinds to the player's equipment slot indices (armor slots first, then accessories, then the
+/// grappling hook's slot, so a save written before that slot existed lists the same slots in the same order).</summary>
 public static class GearSlots
 {
     /// <summary>Whether equipment slot <paramref name="index"/> takes a piece of the given kind.</summary>
-    public static bool Fits(GearSlot slot, int index) => slot == GearSlot.Accessory
-        ? index >= GearConfig.ArmorSlotCount && index < GearConfig.EquipmentSlotCount
-        : index == (int)slot;
+    public static bool Fits(GearSlot slot, int index) => IsValid(index) && KindOf(index) == slot;
 
     /// <summary>Whether a piece in this slot counts toward a set's bonuses: head, chest and legs only. Boots and gloves are free-standing armor.</summary>
     public static bool CountsForSets(GearSlot slot) => slot is GearSlot.Head or GearSlot.Chest or GearSlot.Legs;
 
     /// <summary>The slot kind an equipment index holds.</summary>
-    public static GearSlot KindOf(int index) => index < GearConfig.ArmorSlotCount ? (GearSlot)index : GearSlot.Accessory;
+    public static GearSlot KindOf(int index) => index < GearConfig.ArmorSlotCount ? (GearSlot)index
+        : index < GearConfig.GrappleSlotIndex ? GearSlot.Accessory
+        : GearSlot.Grapple;
 
     /// <summary>Whether <paramref name="index"/> names an equipment slot.</summary>
     public static bool IsValid(int index) => index >= 0 && index < GearConfig.EquipmentSlotCount;
@@ -39,6 +42,7 @@ public static class GearSlots
         GearSlot.Legs => "Legs",
         GearSlot.Feet => "Feet",
         GearSlot.Gloves => "Hands",
+        GearSlot.Grapple => "Grapple",
         _ => "Trinket",
     };
 

@@ -611,6 +611,8 @@ tools/                                # asset generators: models, animation clip
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
   generate-farming-textures.py        # deterministic placeholder farming art: farmland dry/wet, wheat and barley stages, wild
                                       #   wheat/barley, picked cotton, seeds, wheat and barley; USER_TODO.md
+  generate-grappling-hook-art.py      # placeholder grappling hook art: iron hook and grappling hook sprites, the hook and rope
+                                      #   models and their skins; USER_TODO.md
 ```
 
 Lantern sessions live in `OpenGLTest/src/Networking/ServerSide/LanternSessions.cs`; lantern interaction rules are covered by

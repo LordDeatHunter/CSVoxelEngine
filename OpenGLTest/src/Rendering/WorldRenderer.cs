@@ -30,6 +30,7 @@ using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Codex;
 using VoxelEngine.UI.Circle;
+using VoxelEngine.Player.Grapple;
 using VoxelEngine.UI.Fishing;
 using VoxelEngine.UI.Forge;
 using VoxelEngine.UI.SideConfig;
@@ -114,6 +115,27 @@ internal sealed class WorldRenderer
                 _bookHolders.Add(new BookHolder(remote.Model, remote.Eye, remote.Yaw, remote.Pitch));
         return _bookHolders;
     }
+
+    // Every grappling hook that is out, each with the left fist its rope is tied to (GrapplePose reaches it along it):
+    // the local player's, then the remote ones'
+    private List<(Vector3 Hand, GrappleLook Look)> GrappleHooks()
+    {
+        _grappleHooks.Clear();
+        var look = GrappleLook.Of(Camera.Grapple);
+        if (look.IsOut)
+        {
+            var back = Player.FirstPersonBack * (1f - Camera.ShoulderBlend);
+            _grappleHooks.Add((Player.GetOffhandAnchorMatrix(Camera.Position, Camera.PlayerYaw, back, Camera.Pitch).Translation,
+                look));
+        }
+        foreach (var remote in _remotePlayers)
+            if (remote.Grapple.IsOut)
+                _grappleHooks.Add((remote.Model.GetOffhandAnchorMatrix(remote.Eye, remote.Yaw, 0f, remote.Pitch).Translation,
+                    remote.Grapple));
+        return _grappleHooks;
+    }
+
+    private readonly List<(Vector3 Hand, GrappleLook Look)> _grappleHooks = [];
 
     // Every clip-animated kind's list, for the entity pass and the water mirror alike
     private List<IReadOnlyList<RiggedMob>> RiggedKinds()
@@ -320,6 +342,7 @@ internal sealed class WorldRenderer
         renderManager.Players.RenderHeldItem(Camera, Player, LocalPlayer.OffhandId, LocalPlayer.HasOffhand,
             (float)Now, Compass.HeadingFromYaw(Camera.Yaw), offhand: true);
         renderManager.Players.BookPages.Render(Camera, BookHolders(), (float)Now);
+        renderManager.Players.Grapples.Render(Camera, GrappleHooks());
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);
         FrameProfiler.End(ProfileSection.EntityPass);
 
