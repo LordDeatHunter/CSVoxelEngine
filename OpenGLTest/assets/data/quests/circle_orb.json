@@ -1,0 +1,10 @@
+{
+  "title": "Bottled Aspect",
+  "description": "Run a gas pipe from the alembic to an orb table and lay an empty orb on it. The table fills the orb with one aspect's gas.",
+  "icon": "item/orb_fire",
+  "pos": [18.5, 3.5],
+  "parents": ["circle_alembic"],
+  "requirements": [
+    { "type": "obtain", "tag": "aspect_orb", "label": "Any Aspect Orb" }
+  ]
+}

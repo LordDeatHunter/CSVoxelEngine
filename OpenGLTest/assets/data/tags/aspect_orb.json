@@ -1,0 +1,12 @@
+{
+  // Every filled aspect orb, lesser and greater (the "Bottled Aspect" quest: any one counts).
+  "items": ["item/greater_orb_air", "item/greater_orb_blood", "item/greater_orb_earth", "item/greater_orb_echo", "item/greater_orb_fire",
+    "item/greater_orb_frost", "item/greater_orb_gravity", "item/greater_orb_growth", "item/greater_orb_hunger", "item/greater_orb_light",
+    "item/greater_orb_metal", "item/greater_orb_mirror", "item/greater_orb_soul", "item/greater_orb_storm", "item/greater_orb_time",
+    "item/greater_orb_void", "item/greater_orb_water", "item/orb_air", "item/orb_blizzard", "item/orb_blood",
+    "item/orb_crystal", "item/orb_earth", "item/orb_echo", "item/orb_eclipse", "item/orb_fire",
+    "item/orb_frost", "item/orb_gravity", "item/orb_growth", "item/orb_hunger", "item/orb_light",
+    "item/orb_magma", "item/orb_metal", "item/orb_mirror", "item/orb_mud", "item/orb_plasma",
+    "item/orb_prism", "item/orb_rot", "item/orb_soul", "item/orb_steam", "item/orb_storm",
+    "item/orb_tempest", "item/orb_time", "item/orb_void", "item/orb_water"]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "The Circle",
+  "description": "Right-click a spell table with a staff in hand. Lay an orb of an aspect you know in the heart of the circle, more in the ring if the staff opens it, and press BIND. The orbs are spent and come back empty.",
+  "icon": "block/spell_table",
+  "pos": [20, 3.5],
+  "parents": ["circle_orb"],
+  "requirements": [
+    { "type": "bind" }
+  ]
+}

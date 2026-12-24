@@ -25,5 +25,16 @@ public enum QuestRequirementKind
     /// Study different items of an aspect in the codex: read from what the player has studied whenever an
     /// item is studied (and once when the quest unlocks), like an obtain.
     /// </summary>
-    Study
+    Study,
+
+    /// <summary>Learn aspects of the new magic with the Arcanum: read from the player's study as how many base aspects
+    /// they know, whenever one is learned (and once when the quest unlocks).</summary>
+    Learn,
+
+    /// <summary>Bind a spell circle to a staff at the spell table, counted per bind.</summary>
+    Bind,
+
+    /// <summary>Cast a spell circle for the first time: read from the player's study as how many spells they have
+    /// discovered, whenever one is (and once when the quest unlocks).</summary>
+    Discover
 }

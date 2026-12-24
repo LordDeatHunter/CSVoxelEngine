@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Aspects;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
@@ -198,12 +199,17 @@ internal static class QuestLoader
             "build" => QuestRequirementKind.Build,
             "kill" => QuestRequirementKind.Kill,
             "study" => QuestRequirementKind.Study,
+            "learn" => QuestRequirementKind.Learn,
+            "bind" => QuestRequirementKind.Bind,
+            "discover" => QuestRequirementKind.Discover,
             _ => throw new InvalidOperationException(
-                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill, study or unlock.")
+                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill, study, unlock, learn, bind or discover.")
         };
 
         switch (kind)
         {
+            case QuestRequirementKind.Learn or QuestRequirementKind.Bind or QuestRequirementKind.Discover:
+                return CompileCircleRequirement(definition, kind, count, quest, path);
             case QuestRequirementKind.Kill:
                 if (definition.Entity == null || EntityRegistry.TryGet(definition.Entity) is not { } entity)
                     throw new InvalidOperationException($"Quest '{quest}' in '{path}' names entity '{definition.Entity}', which is not a registered entity.");
@@ -233,6 +239,27 @@ internal static class QuestLoader
                     throw new InvalidOperationException($"Quest '{quest}' in '{path}' names item '{definition.Item}', which is not a registered item or block item.");
                 return new QuestRequirement(kind, item, null, count, type.Name);
         }
+    }
+
+    // A spell-circle requirement names nothing, so a target on it is a mistake; its row shows the thing the step is done with
+    private static QuestRequirement CompileCircleRequirement(QuestRequirementDefinition definition,
+        QuestRequirementKind kind, int count, string quest, string path)
+    {
+        if (definition.Item != null || definition.Block != null || definition.Tag != null || definition.Entity != null
+            || definition.Aspect != null)
+            throw new InvalidOperationException(
+                $"Quest '{quest}' in '{path}' gives a '{definition.Type}' requirement a target; it takes only a count.");
+        if (kind == QuestRequirementKind.Learn && count > ArcanaRegistry.Catalog.Base.Count)
+            throw new InvalidOperationException(
+                $"Quest '{quest}' in '{path}' asks for {count} learned aspects; there are only {ArcanaRegistry.Catalog.Base.Count}.");
+        var icon = kind switch
+        {
+            QuestRequirementKind.Learn => "item/arcanum",
+            QuestRequirementKind.Bind => "block/spell_table",
+            _ => "item/wooden_staff",
+        };
+        ContentFiles.TryResolve(icon, out var id);
+        return new QuestRequirement(kind, id, null, count, "");
     }
 
     // An unlock is a study of the aspect's mastery threshold (Aspect.IsMastered), so it tracks progress like one

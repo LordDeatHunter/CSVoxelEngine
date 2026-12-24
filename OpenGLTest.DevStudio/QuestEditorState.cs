@@ -26,7 +26,7 @@ public sealed class QuestEditorState
     public const float SnapStep = 0.5f;
 
     /// <summary>The requirement types, in the order the type dropdown lists them.</summary>
-    public static readonly string[] RequirementTypes = ["obtain", "craft", "break", "place", "build", "kill", "study", "unlock"];
+    public static readonly string[] RequirementTypes = ["obtain", "craft", "break", "place", "build", "kill", "study", "unlock", "learn", "bind", "discover"];
 
     /// <summary>The prefix that makes an obtain or craft target a tag instead of an item.</summary>
     public const string TagPrefix = "#";
@@ -616,6 +616,10 @@ public sealed class QuestEditorState
     public static bool TakesAspect(QuestRequirementDefinition requirement) =>
         requirement.Type?.ToLowerInvariant() is "study" or "unlock";
 
+    /// <summary>Whether the requirement's type names nothing (the spell circles' learn, bind and discover).</summary>
+    public static bool TakesNothing(QuestRequirementDefinition requirement) =>
+        requirement.Type?.ToLowerInvariant() is "learn" or "bind" or "discover";
+
     /// <summary>Whether the requirement's type takes a count: every type but unlock, which is met at the aspect's mastery.</summary>
     public static bool TakesCount(QuestRequirementDefinition requirement) =>
         requirement.Type?.ToLowerInvariant() != "unlock";
@@ -803,6 +807,9 @@ public sealed class QuestEditorState
         {
             case "kill":
                 requirement.Entity = target;
+                requirement.Label = null;
+                break;
+            case "learn" or "bind" or "discover":
                 requirement.Label = null;
                 break;
             case "study" or "unlock":

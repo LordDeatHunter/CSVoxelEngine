@@ -1,3 +1,5 @@
+using VoxelEngine.Content.Arcana;
+using VoxelEngine.Magic.Arcana;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,6 +37,7 @@ public sealed class QuestLog
     private sbyte[]? _shown;
     private Func<ushort, int>? _held;
     private IReadOnlySet<ushort>? _studied;
+    private ArcanaStudy? _arcana;
     // The logs of the other group members online, which every counted event here advances too
     private IReadOnlyList<QuestLog> _partners = [];
 
@@ -113,7 +116,13 @@ public sealed class QuestLog
         inventory.Gained += OnGained;
         inventory.Crafted += OnCrafted;
         inventory.Studied += OnStudied;
+        _arcana = inventory.Arcana;
+        _arcana.Learned += _ => Advance(r => r.Kind == QuestRequirementKind.Learn, (_, _) => LearnedAspects());
+        _arcana.SpellDiscovered += _ => Advance(r => r.Kind == QuestRequirementKind.Discover, (_, _) => _arcana.Spells.Count);
     }
+
+    /// <summary>A spell circle was bound to a staff (the authoritative side calls it for an accepted bind).</summary>
+    public void OnCircleBound() => Advance(r => r.Kind == QuestRequirementKind.Bind, (_, have) => have + 1);
 
     /// <summary>An item was studied in the codex: every open <c>study</c> requirement on an aspect it carries rereads its progress.</summary>
     public void OnStudied(ushort item)
@@ -261,12 +270,18 @@ public sealed class QuestLog
             {
                 QuestRequirementKind.Obtain => HeldOf(requirement),
                 QuestRequirementKind.Study => StudiedOf(requirement),
+                QuestRequirementKind.Learn => LearnedAspects(),
+                QuestRequirementKind.Discover => _arcana?.Spells.Count ?? 0,
                 _ => 0,
             };
             progress[r] = Math.Max(progress[r], Math.Min(requirement.Count, have));
         }
         TryComplete(quest);
     }
+
+    // How many base aspects of the new magic the player has learned
+    private int LearnedAspects() =>
+        _arcana is { } study ? ArcanaRegistry.Catalog.Base.Count(aspect => study.Knows(aspect, 1)) : 0;
 
     // How many of a study requirement's aspect items the player has studied
     private int StudiedOf(QuestRequirement requirement)
