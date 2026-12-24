@@ -114,6 +114,10 @@ public static class RailConfig
     /// <summary>The slots a chest cart carries.</summary>
     public const int ChestCartSlots = 27;
 
+    /// <summary>The fastest a chest cart may roll, in blocks a second, and still be opened (an open one stays open while
+    /// it rolls on, within reach).</summary>
+    public const float ChestOpenMaxSpeed = 1.5f;
+
     /// <summary>The most carts one world keeps.</summary>
     public const int MaxCarts = 256;
 

@@ -521,7 +521,9 @@ stackable or one component-preserving instance (`ChestSlot`, `ItemStack.CloneAs`
 the Tools pool capacity, while ordinary misc items remain stackable. Moves are
 `ChestTransfer` (conserving, merging up to `ChestConfig.MaxStack`) behind `ChestAccess.Apply`, the same in singleplayer and on
 the server. A break and the stale sweep spill the contents as drops (instances retain their components there). Over the wire
-(protocol 20) the client sends `ChestOpen`/`ChestMove`/`ChestClose` and gets a per-player `ChestContents`; `ChestSessions`
+(protocol 20) the client sends `ChestOpen`/`ChestMove`/`ChestClose` and gets a per-player `ChestContents`; since protocol 163
+the open and the contents name a `ChestTarget` (a chest block's cell, or a chest cart, see "Chest cart" in `railway.md`), the
+reach of either judged by `ChestTargets`; `ChestSessions`
 (server) judges each move against that player's open chest and reach, tells every viewer, and closes the chest when it is
 broken or out of reach; once a pump (`ChestSessions.Tick`) a viewed chest whose `ChestState.Version` moved since it was
 last sent (a change no viewer's move made) goes to its viewers again, so every open panel shows the truth. Right-clicking a chest is a `RightClickOutcome.Container` claim whatever is in hand (sneak places a held block against it instead);

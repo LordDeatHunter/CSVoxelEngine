@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Arcana;
@@ -8,6 +9,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana;
+using VoxelEngine.Railway.Carts;
 using VoxelEngine.UI.Book;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
@@ -204,6 +206,16 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         // A locked chest refusing a keyless player is an answer too (its toast and rattle show it), not a bad step
         if (!panelInput.Chest.IsOpen && !ChestAccess.IsLocked(world.Chests, world.GetChunkManager(), x, y, z, out _))
             throw new InvalidOperationException($"({x}, {y}, {z}) is not a chest in reach.");
+    }
+
+    public void OpenCartChest()
+    {
+        var world = RequirePlaying("chest cart");
+        var eye = world.Camera.Position;
+        var cart = world.Railway.Carts.Carts.Where(c => c.Kind == CartKind.Chest)
+            .MinBy(c => Vector3.DistanceSquared(c.Position, eye));
+        if (cart != null) panelInput.Chest.OpenCart(world, cart.Id);
+        if (!panelInput.Chest.IsOpen) throw new InvalidOperationException("no chest cart in reach opened.");
     }
 
     public void OpenLantern()

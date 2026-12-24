@@ -58,7 +58,7 @@ public sealed class ChestMiscInstanceTransferTests
         var dropped = new System.Collections.Generic.List<string>();
         var restored = ChestSaveCodec.Import(parsed!.Chests![0], dropped)!;
         using var writer = new PacketWriter(NetMessage.ChestContents);
-        ChestNetCodec.WriteOpenContents(writer, 4, 5, 6, chest);
+        ChestNetCodec.WriteOpenContents(writer, ChestTarget.AtCell(4, 5, 6), chest);
         using var reader = new PacketReader(writer.ToArray());
         Assert.Equal(NetMessage.ChestContents, reader.Message);
         var networkContents = ChestNetCodec.ReadContents(reader);

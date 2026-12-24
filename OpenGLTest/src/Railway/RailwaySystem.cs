@@ -159,7 +159,6 @@ internal sealed class RailwaySystem
         if (!InReach(player, span.Curve.PointAt(distance))) return null;
         if (!player.IsCreative && (itemId == 0 || player.Inventory.CountFor(itemId) < 1)) return null;
         if (Carts.Add(kind, Graph, span, distance) is not { } cart) return null;
-        if (kind == CartKind.Chest) cart.Chest = new ChestState(RailConfig.ChestCartSlots);
         if (!player.IsCreative) player.Inventory.Remove(itemId, 1);
         _world.Sounds.PlayAt(LaySfx, cart.Position);
         return cart;
@@ -253,9 +252,30 @@ internal sealed class RailwaySystem
         var at = cart.Position + new Vector3(0f, 0.5f, 0f);
         var itemId = RailItems.Of(cart.Kind == CartKind.Chest ? RailRole.ChestCart : RailRole.Cart);
         if (dropItem && itemId != 0) _world.DropSpawner.SpawnAt(itemId, at);
+        // The load spills once: the cart forgets it, so no open screen can take from it after
         if (cart.Chest is { } chest) ChestManager.SpillAt(chest, at, _world.DropSpawner);
+        cart.Chest = null;
         Riding.Release(cart, ahead: false);
     }
+
+    /// <summary>
+    /// The chest of cart <paramref name="cartId"/> as a player at <paramref name="eye"/> reaches it: null unless it is a
+    /// chest cart in reach (with a chest's slack) whose point is loaded and, to be <paramref name="opening"/> it, rolls no
+    /// faster than <see cref="RailConfig.ChestOpenMaxSpeed"/>. A client holds no cart contents and always gets null.
+    /// </summary>
+    public ChestState? CartChest(int cartId, Vector3 eye, float reach, bool opening)
+    {
+        if (Carts.Find(cartId) is not { Kind: CartKind.Chest, Chest: { } chest } cart) return null;
+        if (!_rail.IsLoaded(cart.Position)) return null;
+        if (!CartChestInReach(eye, cart.Position, reach)) return null;
+        if (opening && MathF.Abs(cart.Speed) > RailConfig.ChestOpenMaxSpeed) return null;
+        return chest;
+    }
+
+    /// <summary>Whether a cart's chest at <paramref name="cartPosition"/> is within <paramref name="reach"/> (plus a
+    /// chest's slack) of an eye: the one rule the server, singleplayer and a client's own early close share.</summary>
+    public static bool CartChestInReach(Vector3 eye, Vector3 cartPosition, float reach) =>
+        Vector3.Distance(eye, cartPosition + new Vector3(0f, 0.5f, 0f)) <= reach + ChestAccess.ReachSlackBlocks;
 
     // --- Reach ---
 

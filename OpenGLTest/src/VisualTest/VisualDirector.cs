@@ -509,7 +509,8 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "chest":
                 RunUi("chest", u =>
                 {
-                    if (step.On) u.OpenChest((int)step.Pos!.Value.X, (int)step.Pos.Value.Y, (int)step.Pos.Value.Z);
+                    if (step.On && step.Mode == "cart") u.OpenCartChest();
+                    else if (step.On) u.OpenChest((int)step.Pos!.Value.X, (int)step.Pos.Value.Y, (int)step.Pos.Value.Z);
                     else u.CloseChest();
                 });
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} chest {(step.On ? "open" : "closed")}");

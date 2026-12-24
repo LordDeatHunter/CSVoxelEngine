@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Simulation.Chests;
 
 namespace VoxelEngine.Railway.Carts;
 
@@ -55,6 +56,7 @@ public sealed class CartManager(bool mirror)
     {
         if (_carts.Count >= RailConfig.MaxCarts) return null;
         var cart = new Cart(_nextId++, kind);
+        if (kind == CartKind.Chest) cart.Chest = new ChestState(RailConfig.ChestCartSlots);
         CartMotion.Place(cart, graph, span, distance);
         _carts.Add(cart);
         return cart;

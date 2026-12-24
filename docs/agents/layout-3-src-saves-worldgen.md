@@ -166,6 +166,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ChestLoot.cs           # a never-opened chest's contents from its (tier's) loot table, its cell and the seed
         ChestTransfer.cs, ChestMove.cs, ChestAccess.cs  # the conserving moves between an inventory and a chest, the
                                #   move a click or the wire names, and the reach-checked open and apply both sides share
+        ChestTarget.cs, ChestTargets.cs  # what a chest screen has open (a chest block's cell or a cart's chest) and
+                               #   the reach rule for either that singleplayer and the server share
         ChestLids.cs           # GL-free: which chests stand open (at least one viewer) and what each lid plays (open,
                                #   close, the locked wobble), the viewed cells on the wire (the end of StationState)
       Doors/                   # the swinging doors

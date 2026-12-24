@@ -295,11 +295,11 @@ public sealed class ChestTests
         Assert.Equal(rolled.Modifiers, restored[2].Instance!.Get<ModifiersComponent>());
 
         using var writer = new PacketWriter(NetMessage.ChestContents);
-        ChestNetCodec.WriteOpenContents(writer, 1, 2, 3, chest);
+        ChestNetCodec.WriteOpenContents(writer, ChestTarget.AtCell(1, 2, 3), chest);
         using var reader = new PacketReader(writer.ToArray());
         Assert.Equal(NetMessage.ChestContents, reader.Message);
         var read = ChestNetCodec.ReadContents(reader)!.Value;
-        Assert.Equal((1, 2, 3), read.Cell);
+        Assert.Equal(ChestTarget.AtCell(1, 2, 3), read.Target);
         Assert.Equal(12, read.Contents.CountOf(Flint));
         Assert.Equal(rolled.Name, read.Contents[2].Instance!.ResolvedName);
     }
@@ -364,7 +364,7 @@ public sealed class ChestTests
         ChestTransfer.Place(chest, Flint, 3);
         ChestTransfer.Place(chest, Coal, 4);
         var view = new ChestView();
-        view.Show((0, 0, 0), "Chest", chest);
+        view.Show(ChestTarget.AtCell(0, 0, 0), "Chest", chest);
 
         Assert.Equal([0, 1], view.Rows());
         view.Search.Text.Set("coal");

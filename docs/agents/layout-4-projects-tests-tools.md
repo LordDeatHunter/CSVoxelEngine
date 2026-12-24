@@ -219,7 +219,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   energy, no runaway, friction, frame-rate independence, switches and steering, track ends,
                                #   drives, unloaded chunks, the rider's push), a client's smooth mirror (CartMirrorTests) and the save
                                #   (RailSavesTests); the loopback
-                               #   RailServerTests sit in Networking/ServerSide/
+                               #   RailServerTests (laying, two riders, a shared chest cart) sit in Networking/ServerSide/
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue; the spell
                                #   circles' learn, bind and discover requirements and the shipped path to a first cast (QuestCircleTests)
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,

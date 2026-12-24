@@ -2,8 +2,8 @@
 
 Source: `OpenGLTest/src/Railway/` (file list in `layout-3-src-saves-worldgen.md`), drawn by
 `Rendering/Actors/RailPasses.cs`, tuned in `Config/RailConfig.cs` and `assets/data/railway/track.json`, tested in
-`OpenGLTest.Tests/Railway/` and `Networking/ServerSide/RailServerTests.cs`, filmed by `visual-examples/railway.json`
-and `railway-night.json`.
+`OpenGLTest.Tests/Railway/` and `Networking/ServerSide/RailServerTests.cs`, filmed by `visual-examples/railway.json`,
+`railway-night.json` and `railway-chest-cart.json`.
 
 ## Track is a graph beside the blocks
 
@@ -71,9 +71,18 @@ intent); a standing spot is found beside the cart (`StandingSpot.TryFind`). Mobs
 beside the track within `DriveReachBlocks` pushes a cart along its axis toward `DriveSpeed` (scaled by its network's
 speed) while its network turns, and brakes a cart to a stop while it stands still (`RailWorld.DriveAt`).
 
-**Not built.** The chest cart (`"rail": "chest_cart"`, `RailConfig.ChestCartSlots` slots, saved and spilled) has no
-inventory screen yet: the chest UI is keyed to a cell, and opening a cart's chest needs a cart-keyed session
-(next step). Coupling carts into a train and loading a stopped chest cart from pipes are not built either.
+**Chest cart.** A chest cart (`"rail": "chest_cart"`) carries `RailConfig.ChestCartSlots` slots (`Cart.Chest`, made by
+`CartManager.Add`, saved with the cart). A right-click on it opens them in the chest screen: `RailClicks.TryUse` claims the
+click and names the cart (`ChestCartClicked`), and `ChestInput.OpenCart` opens the panel on `ChestTarget.OfCart(id)`;
+sneak passes the click on to the held item, as at a chest block (a chest cart is never ridden). The chest screen, the
+server's `ChestSessions` and the chest messages name what they have open by a `ChestTarget` (a chest block's cell or a cart
+id), and `ChestTargets` holds the one reach rule both kinds share; for a cart that is `RailwaySystem.CartChest`: a chest
+cart in reach (`CartChestInReach`, a chest's slack included), its point loaded, rolling no faster than
+`RailConfig.ChestOpenMaxSpeed` to be opened (an open one stays open while it rolls on in reach). Several players may look in
+at once, the server judges every move, and the panel closes when the cart leaves reach, breaks or its chunk goes. A broken
+chest cart spills its load once and forgets it (`Cart.Chest` is null after), so no open screen can take from it.
+
+**Not built.** Coupling carts into a train and loading a stopped chest cart from pipes.
 
 ## Items, blocks and recipes
 
@@ -113,7 +122,8 @@ not checked) and keeps each span under the limits. Null lays nothing (the curren
 
 `track` (`pos`, `yaw` in degrees, `to`, optional `"mode": "old"` and `"embank": "<block>"`, which first builds the ground
 up under the span so it can climb), `cart` (`pos`, `"mode": "chest"`), `ride` and `cartspeed` (`speed`), in
-`VisualTest/ScenarioRails.cs`. A `place` with `"sneak": true` is the sneak-click.
+`VisualTest/ScenarioRails.cs`; `chest` with `"mode": "cart"` opens the nearest chest cart's chest
+(`visual-examples/railway-chest-cart.json`). A `place` with `"sneak": true` is the sneak-click.
 
 **Sounds.** Existing ones only: `land_metal` (laid), `break_metal` (broken), `hit_metal` (cart hit), `insert_wood`
 (switch), `swoosh` (tipped out).

@@ -605,8 +605,11 @@ public static class NetFraming
     /// and an exhausted byte); an older peer would misread both.
     /// 162: the railway. The <see cref="NetMessage.RailTrack"/> and <see cref="NetMessage.RailCarts"/> messages and the
     /// <see cref="NetIntentKind.RailStrike"/> and <see cref="NetIntentKind.RailSteer"/> intents; an older peer would drop
-    /// the connection on either message or intent.</summary>
-    public const int ProtocolVersion = 162;
+    /// the connection on either message or intent.
+    /// 163: a chest message names a <see cref="Simulation.Chests.ChestTarget"/> (a cart id, 0 for a chest block, then the
+    /// cell): <see cref="NetMessage.ChestOpen"/> and an open <see cref="NetMessage.ChestContents"/> answer carry it, so a
+    /// chest cart opens in the chest screen; an older peer would misread both.</summary>
+    public const int ProtocolVersion = 163;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

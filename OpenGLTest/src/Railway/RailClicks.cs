@@ -38,6 +38,7 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
     /// </summary>
     public bool TryUse(PlayerContext player, float reach)
     {
+        ChestCartClicked = null;
         var held = player.Inventory.HeldItem;
         var blockDistance = BlockDistance(player, reach, out var ground);
         switch (held?.Rail)
@@ -51,13 +52,23 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
         if (player.IsSneaking) return false;
         if (CartAt(player, MathF.Min(reach, blockDistance)) is { } cart)
         {
-            if (clientMode || cart.Kind != CartKind.Plain) return cart.Kind == CartKind.Plain;
+            // A chest cart opens like a chest block: the local player's screen asks for it (a server's replay claims
+            // the click and does nothing); a sneaking click was passed on above, as at a chest
+            if (cart.Kind == CartKind.Chest)
+            {
+                ChestCartClicked = cart.Id;
+                return true;
+            }
+            if (clientMode) return true;
             return rail.Ride(player, RiderIdOf(player), cart.Id);
         }
         if (SwitchAt(player, MathF.Min(reach, blockDistance + 0.5f)) is not { } node) return false;
         if (!clientMode) rail.Switch(player, node.Id);
         return true;
     }
+
+    /// <summary>The chest cart the newest <see cref="TryUse"/> claimed to open, or null.</summary>
+    public int? ChestCartClicked { get; private set; }
 
     /// <summary>
     /// The left-click on the railway: a cart or a span nearer than the block aimed at takes the blow. A cart is hit (and

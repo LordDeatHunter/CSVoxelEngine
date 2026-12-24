@@ -55,7 +55,8 @@ public enum RightClickOutcome
     /// against it.</summary>
     Spent,
 
-    /// <summary>The railway took it (track laid or started, a cart set down or got into, a switch turned); it happens
+    /// <summary>The railway took it (track laid or started, a cart set down or got into, a switch turned, a chest cart's
+    /// panel asked for, <see cref="Railway.RailClicks.ChestCartClicked"/>); it happens
     /// once a press (<see cref="Railway.RailClicks.TryUse"/>).</summary>
     Rail,
 }

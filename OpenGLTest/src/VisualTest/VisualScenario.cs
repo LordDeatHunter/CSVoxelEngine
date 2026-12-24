@@ -646,13 +646,14 @@ public sealed class VisualScenario
     private static int ReadInt(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.TryGetInt32(out var n) ? n : 0;
 
-    // chest opens the chest at "pos" [x, y, z] (the [E] list opens beside it), or closes it with "open": false.
+    // chest opens the chest at "pos" [x, y, z] (the [E] list opens beside it), the nearest chest cart's with
+    // "mode": "cart", or closes it with "open": false.
     private static VisualStep ReadChest(JsonElement element, int index)
     {
-        var open = ReadOpen(element);
-        return open
-            ? new VisualStep { Op = "chest", On = true, Pos = ReadPos(element, index, "chest") }
-            : new VisualStep { Op = "chest", On = false };
+        if (!ReadOpen(element)) return new VisualStep { Op = "chest", On = false };
+        if (element.TryGetProperty("mode", out var mode) && mode.GetString() == "cart")
+            return new VisualStep { Op = "chest", On = true, Mode = "cart" };
+        return new VisualStep { Op = "chest", On = true, Pos = ReadPos(element, index, "chest") };
     }
 
     // waystone drives the waystone screen like a player's clicks: "action" open (with "pos" [x, y, z], the waystone's
