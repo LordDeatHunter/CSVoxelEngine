@@ -58,6 +58,19 @@ public sealed class RatTests
     }
 
     [Fact]
+    public void AnIdleRatFarFromEverybodyFadesOut()
+    {
+        var (manager, rat, _, chunks) = Hunt(WildlifeKind.CaveRat);
+        // Straight overhead, in play but out of its reach: far by the way down alone
+        var above = new StubTarget(new Vector3(0.5f, MobConfig.MobIdleDespawnMinDistanceBlocks + 20f, 0.5f)) { IsFlying = true };
+        var drops = new DropManager();
+        for (var t = 0f; t < MobConfig.MobIdleDespawnSeconds + 2f && !rat.IsDying; t += Dt)
+            manager.Update(Dt, chunks, drops, [above]);
+        Assert.True(rat.IsDying, "a rat with nothing to do far from everybody never left");
+        Assert.Empty(drops.Drops);
+    }
+
+    [Fact]
     public void APlagueRatIsTheRatDoubledAndItsBiteLeavesThePlague()
     {
         var rat = EntityRegistry.Require(Rat.RatName);

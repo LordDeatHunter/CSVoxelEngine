@@ -31,11 +31,16 @@ public interface IMobPopulation
     /// natural caps like the boosted ones, still counted by the hard cap.</summary>
     int LivingKept => 0;
 
+    /// <summary>How many living mobs of a wildlife population are hostile ones that only share its wiring (a rat, a
+    /// giant scarab): they fill the hostile natural cap, not the animals' budget. 0 for every other population, whose
+    /// mobs all fill the one cap <see cref="IsWildlife"/> names.</summary>
+    int LivingUnderHostileCap => 0;
+
     /// <summary>Whether a living miniboss (<see cref="EntityType.IsMiniboss"/>) of this kind stands within
     /// <paramref name="radius"/> blocks of <paramref name="at"/>. False for a kind that has none.</summary>
     bool HasMinibossWithin(Vector3 at, float radius) => false;
 
-    /// <summary>How many living mobs of this kind stand within <paramref name="radius"/> blocks of
+    /// <summary>How many living hostile mobs of this kind stand within <paramref name="radius"/> blocks of
     /// <paramref name="at"/> (in 3D), what the local crowd cap counts (<see cref="MobCaps.AllowsNaturalSpawnAt"/>).
     /// 0 for a kind that never crowds a spawn.</summary>
     int LivingWithin(Vector3 at, float radius) => 0;

@@ -346,10 +346,10 @@ public abstract class Mob
     public MobInterest Interest => _interest;
 
     /// <summary>
-    /// The shared chase rule each manager asks once a frame before the mob's update: the target the
-    /// notice rule picks (<see cref="MobTargets.Nearest"/>), unless this mob has lost interest in it
-    /// after <see cref="MobConfig.MobLoseInterestSeconds"/> without a clear line of sight
-    /// (<see cref="MobInterest"/>). The index into <paramref name="targets"/>, or -1 when it chases nobody.
+    /// The shared chase rule each manager asks once a frame before the mob's update: the nearest target it
+    /// notices and sees, chased until it has been out of sight for
+    /// <see cref="MobConfig.MobLoseInterestSeconds"/> (<see cref="MobInterest"/>). The index into
+    /// <paramref name="targets"/>, or -1 when it chases nobody.
     /// </summary>
     public int PickTarget(IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
     {
@@ -359,10 +359,8 @@ public abstract class Mob
             _blindSeconds -= deltaTime;
             return -1;
         }
-        var index = MobTargets.Nearest(targets, Position, NoticeRadiusBlocks);
-        var chases = _interest.Update(index >= 0 ? targets[index] : null, SightOrigin, deltaTime, chunks);
-        if (!chases) return -1;
-        ForgetWanderGoal();
+        var index = _interest.Update(targets, Position, NoticeRadiusBlocks, SightOrigin, deltaTime, chunks);
+        if (index >= 0) ForgetWanderGoal();
         return index;
     }
 
@@ -431,7 +429,7 @@ public abstract class Mob
     /// despawns (<see cref="MobInterest.ShouldIdleDespawn"/>); never with nobody in play.</summary>
     public bool ShouldIdleDespawn(IReadOnlyList<IMobTarget> targets) =>
         targets.Count > 0
-        && MobInterest.ShouldIdleDespawn(_interest.IdleSeconds, MobTargets.MinHorizontalDistanceSquared(targets, Position));
+        && MobInterest.ShouldIdleDespawn(_interest.IdleSeconds, MobTargets.MinDistanceSquared(targets, Position));
 
     /// <summary>
     /// Ledge caution (<see cref="LedgeProbe"/>): whether moving along the horizontal

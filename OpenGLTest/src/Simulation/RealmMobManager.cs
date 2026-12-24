@@ -39,6 +39,9 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     /// <inheritdoc />
     public virtual int LivingCritters => 0;
 
+    /// <inheritdoc />
+    public virtual int LivingUnderHostileCap => 0;
+
     /// <summary>Whether the cap this manager's ring spawns answer to has room: the hostile natural cap, or the
     /// wildlife budget for the animals' manager.</summary>
     protected virtual bool SpawnAllowed => Caps.AllowsNaturalSpawn;
@@ -46,9 +49,9 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     /// <summary>How fast the ring spawn timer runs (<see cref="MobCaps.SpawnHaste"/>, or the wildlife side's).</summary>
     protected virtual float SpawnHaste => Caps.SpawnHaste;
 
-    /// <summary>Whether a mob idle long and far from everybody fades out (<see cref="Mob.ShouldIdleDespawn"/>).
-    /// True for the hostile kinds; animals, idle by nature, stay.</summary>
-    protected virtual bool DespawnsWhenIdle => true;
+    /// <summary>Whether <paramref name="mob"/>, idle long and far from everybody, fades out
+    /// (<see cref="Mob.ShouldIdleDespawn"/>). True for the hostile kinds; animals, idle by nature, stay.</summary>
+    protected virtual bool DespawnsWhenIdle(TMob mob) => true;
 
     /// <summary>The index of the target <paramref name="mob"/> reacts to this frame, or -1: the shared notice and
     /// interest rule (<see cref="Mob.PickTarget"/>) by default.</summary>
@@ -62,7 +65,7 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     public bool HasMinibossWithin(Vector3 at, float radius) => MobCaps.AnyMinibossWithin(_mobs, at, radius);
 
     /// <inheritdoc />
-    public int LivingWithin(Vector3 at, float radius) => MobCaps.CountLivingWithin(_mobs, at, radius);
+    public virtual int LivingWithin(Vector3 at, float radius) => MobCaps.CountLivingWithin(_mobs, at, radius);
 
     /// <inheritdoc />
     public int LivingBoosted
@@ -220,7 +223,7 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
 
             // Out of every target's play, idle long and far off, or out of its hours: fades out, dropping nothing
             if (targets.Count > 0 && !StaysForever(mob) && (MobTargets.OutOfPlay(targets, mob.Position, despawnRadius)
-                                      || (DespawnsWhenIdle && mob.ShouldIdleDespawn(targets))
+                                      || (DespawnsWhenIdle(mob) && mob.ShouldIdleDespawn(targets))
                                       || IsOutOfHours(mob)))
             {
                 OnDespawn(mob);

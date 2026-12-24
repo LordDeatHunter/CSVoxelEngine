@@ -102,6 +102,32 @@ public sealed class MobCapTests
         Assert.True(caps.AllowsNaturalSpawnAt(spot));
     }
 
+    [Theory]
+    [InlineData(WildlifeKind.CaveRat)]
+    [InlineData(WildlifeKind.PlagueRat)]
+    [InlineData(WildlifeKind.GiantScarab)]
+    public void AHostileKindOfTheWildFillsTheHostileCapsAndLeavesTheAnimalsTheirBudget(WildlifeKind kind)
+    {
+        var caps = new MobCaps();
+        var wildlife = new WildlifeManager(WildlifeSpecies.Names.Select(EntityRegistry.Require), caps);
+        var spot = new Vector3(0.5f, 100f, 0.5f);
+
+        // A deer crowds nobody, the hostile kind does, up to the local cap
+        for (var i = 0; i < MobConfig.MobLocalCap; i++)
+            Assert.NotNull(wildlife.Spawn(Deer.EntityName, spot, spawnIn: false));
+        Assert.True(caps.AllowsNaturalSpawnAt(spot));
+        var animalsHaste = caps.WildlifeSpawnHaste;
+        for (var i = 0; i < MobConfig.MobLocalCap; i++)
+            Assert.NotNull(wildlife.Spawn(WildlifeSpecies.NameOf(kind), spot, spawnIn: false));
+        Assert.False(caps.AllowsNaturalSpawnAt(spot));
+
+        // Enough of them close the hostile cap and never touch the animals' own
+        for (var i = MobConfig.MobLocalCap; i < caps.NaturalCap; i++)
+            Assert.NotNull(wildlife.Spawn(WildlifeSpecies.NameOf(kind), spot, spawnIn: false));
+        Assert.False(caps.AllowsNaturalSpawn);
+        Assert.Equal(animalsHaste, caps.WildlifeSpawnHaste);
+    }
+
     [Fact]
     public void ADyingMobFreesItsPlaceUnderTheNaturalCap()
     {

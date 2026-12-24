@@ -78,7 +78,6 @@ public sealed class MobCaps
         var crowd = 0;
         for (var i = 0; i < _populations.Count; i++)
         {
-            if (_populations[i].IsWildlife) continue;
             crowd += _populations[i].LivingWithin(at, MobConfig.MobLocalCapRadiusBlocks);
             if (crowd >= MobConfig.MobLocalCap) return false;
         }
@@ -106,15 +105,19 @@ public sealed class MobCaps
     private static float Haste(int living, int cap) =>
         1f + MobConfig.MobSpawnRefillHaste * (1f - Math.Min(1f, living / (float)cap));
 
-    // Living animals of the wildlife populations (their critters apart), or the living mobs of all the others; what a
-    // spawn boost placed fills that boost's headroom instead, so it is not counted either
+    // Living animals of the wildlife populations (their critters and their hostile kinds apart), or the living mobs of
+    // all the others with those hostile kinds; what a spawn boost placed fills that boost's headroom instead, so it is
+    // not counted either
     private int LivingOf(bool wildlife)
     {
         var living = 0;
         for (var i = 0; i < _populations.Count; i++)
-            if (_populations[i].IsWildlife == wildlife)
-                living += _populations[i].LivingCount - _populations[i].LivingCritters - _populations[i].LivingBoosted
-                          - _populations[i].LivingKept;
+        {
+            var population = _populations[i];
+            if (population.IsWildlife == wildlife)
+                living += population.LivingCount - population.LivingCritters - population.LivingBoosted - population.LivingKept;
+            living += wildlife ? -population.LivingUnderHostileCap : population.LivingUnderHostileCap;
+        }
         return living;
     }
 
@@ -160,15 +163,18 @@ public sealed class MobCaps
     }
 
     /// <summary>How many living mobs among <paramref name="mobs"/> stand within <paramref name="radius"/> blocks of
-    /// <paramref name="at"/> in 3D: the one rule every population's <see cref="IMobPopulation.LivingWithin"/> runs.</summary>
-    public static int CountLivingWithin<TMob>(IReadOnlyList<TMob> mobs, Vector3 at, float radius) where TMob : Mob
+    /// <paramref name="at"/> in 3D, of those <paramref name="counts"/> admits when given: the one rule every
+    /// population's <see cref="IMobPopulation.LivingWithin"/> runs.</summary>
+    public static int CountLivingWithin<TMob>(IReadOnlyList<TMob> mobs, Vector3 at, float radius,
+        Func<TMob, bool>? counts = null) where TMob : Mob
     {
         var radiusSquared = radius * radius;
         var count = 0;
         for (var i = 0; i < mobs.Count; i++)
         {
             var mob = mobs[i];
-            if (!mob.IsDying && Vector3.DistanceSquared(mob.Position, at) <= radiusSquared) count++;
+            if (!mob.IsDying && Vector3.DistanceSquared(mob.Position, at) <= radiusSquared && counts?.Invoke(mob) != false)
+                count++;
         }
         return count;
     }

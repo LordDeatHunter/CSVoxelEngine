@@ -115,14 +115,29 @@ public static class MobTargets
         noticeRadius * (target.IsSneaking ? MobConfig.MobSneakNoticeFactor : 1f)
                      * (target.Effects?.Ward.NoticeFactor ?? 1f);
 
+    /// <summary>Whether a mob at <paramref name="position"/> notices <paramref name="target"/>: it lives and stands
+    /// horizontally within its <see cref="NoticeRadius"/> (shorter while it sneaks).</summary>
+    public static bool Notices(IMobTarget target, Vector3 position, float noticeRadius)
+    {
+        var notice = NoticeRadius(target, noticeRadius);
+        return !target.IsDead && HorizontalDistanceSquared(target.Eye, position) <= notice * notice;
+    }
+
     /// <summary>
-    /// Index of the target a mob at <paramref name="position"/> chases: the horizontally nearest
-    /// one that is not immune or dead, else (every target immune) the nearest immune one, so mobs still
-    /// face a lone hovering camera. A target farther than its <see cref="NoticeRadius"/> (shorter
-    /// while it sneaks) goes unnoticed. -1 when no target is noticed.
+    /// Index of the target a mob at <paramref name="position"/> takes notice of: the horizontally nearest
+    /// one that is not immune, else (every target immune) the nearest immune one, so mobs still
+    /// face a lone hovering camera; -1 when it <see cref="Notices"/> none.
     /// </summary>
     public static int Nearest(IReadOnlyList<IMobTarget> targets, Vector3 position,
-        float noticeRadius = MobConfig.MobNoticeRadiusBlocks)
+        float noticeRadius = MobConfig.MobNoticeRadiusBlocks) => Pick(targets, position, noticeRadius, null);
+
+    /// <summary><see cref="Nearest"/> among the targets whose eye no block hides from <paramref name="sightOrigin"/>
+    /// (<see cref="BlockRaycaster.SegmentHitsBlock"/>); -1 when the mob sees none it notices.</summary>
+    public static int NearestSeen(IReadOnlyList<IMobTarget> targets, Vector3 position, float noticeRadius,
+        Vector3 sightOrigin, ChunkManager chunks) => Pick(targets, position, noticeRadius, (sightOrigin, chunks));
+
+    private static int Pick(IReadOnlyList<IMobTarget> targets, Vector3 position, float noticeRadius,
+        (Vector3 Origin, ChunkManager Chunks)? sight)
     {
         var best = -1;
         var bestImmune = -1;
@@ -132,19 +147,17 @@ public static class MobTargets
         for (var i = 0; i < targets.Count; i++)
         {
             var target = targets[i];
-            if (target.IsDead) continue;
+            if (!Notices(target, position, noticeRadius)) continue;
             var squared = HorizontalDistanceSquared(target.Eye, position);
-            var notice = NoticeRadius(target, noticeRadius);
-            if (squared > notice * notice) continue;
+            if (squared >= (target.IsImmune ? bestImmuneSquared : bestSquared)) continue;
+            // The line is walked only for one that would be picked
+            if (sight is { } look && BlockRaycaster.SegmentHitsBlock(look.Origin, target.Eye, look.Chunks)) continue;
             if (target.IsImmune)
             {
-                if (squared < bestImmuneSquared)
-                {
-                    bestImmuneSquared = squared;
-                    bestImmune = i;
-                }
+                bestImmuneSquared = squared;
+                bestImmune = i;
             }
-            else if (squared < bestSquared)
+            else
             {
                 bestSquared = squared;
                 best = i;
@@ -197,6 +210,16 @@ public static class MobTargets
             if (squared < min) min = squared;
         }
 
+        return min;
+    }
+
+    /// <summary><see cref="MinHorizontalDistanceSquared"/> in 3D, so a mob in a cave far under a target counts as far
+    /// from it.</summary>
+    public static float MinDistanceSquared(IReadOnlyList<IMobTarget> targets, Vector3 position)
+    {
+        var min = float.PositiveInfinity;
+        for (var i = 0; i < targets.Count; i++)
+            min = MathF.Min(min, Vector3.DistanceSquared(targets[i].Eye, position));
         return min;
     }
 

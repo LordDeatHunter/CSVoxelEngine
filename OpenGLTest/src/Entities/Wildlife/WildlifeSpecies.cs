@@ -196,7 +196,7 @@ public static class WildlifeSpecies
             VultureConfig.Height, VultureConfig.HalfExtent, Flies: true,
             GroupMin: VultureConfig.GroupMin, GroupMax: VultureConfig.GroupMax),
         new(GiantScarab.EntityName, (t, p, s) => new GiantScarab(t, p, s), GiantScarab.ValidateContent,
-            GiantScarabConfig.Height, GiantScarabConfig.HalfExtent),
+            GiantScarabConfig.Height, GiantScarabConfig.HalfExtent, HostileCap: true),
     ];
 
     private static WildlifeSpeciesInfo BatKin(string name, WildlifeKind kind, CritterHours hours, int groupMin,
@@ -210,7 +210,8 @@ public static class WildlifeSpecies
             Bird.TuningOf(kind).HalfExtent, Flies: true, GroupMin: groupMin, GroupMax: groupMax);
 
     private static WildlifeSpeciesInfo RatKin(string name, WildlifeKind kind) =>
-        new(name, (t, p, s) => new Rat(t, p, kind, s), Rat.ValidateContent, Rat.HeightOf(kind), Rat.HalfExtentOf(kind));
+        new(name, (t, p, s) => new Rat(t, p, kind, s), Rat.ValidateContent, Rat.HeightOf(kind), Rat.HalfExtentOf(kind),
+            HostileCap: true);
 
     private static WildlifeSpeciesInfo Grazer(string name, WildlifeKind kind, int groupMin = 1, int groupMax = 1) =>
         new(name, (t, p, s) => new Deer(t, p, kind, s), Deer.ValidateContent,
@@ -298,6 +299,11 @@ public static class WildlifeSpecies
     /// <summary>Whether <paramref name="kind"/> is a critter (<see cref="FlyingCritter"/>, <see cref="Critter"/>): one
     /// hit point, harmless, never a champion, spawned in a group.</summary>
     public static bool IsCritter(WildlifeKind kind) => Of(kind).Critter;
+
+    /// <summary>Whether <paramref name="kind"/> spawns, crowds and fades out as an enemy (a rat, a giant scarab), though
+    /// it runs with the animals: it fills the hostile caps (<see cref="MobCaps"/>) and despawns when idle far from
+    /// everybody.</summary>
+    public static bool FillsHostileCap(WildlifeKind kind) => Of(kind).HostileCap;
 
     /// <summary>Whether <paramref name="kind"/> is a critter of the water's surface: its spawner places it on open
     /// water instead of dry ground (the water strider).</summary>

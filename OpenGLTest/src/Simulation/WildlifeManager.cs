@@ -24,8 +24,8 @@ namespace VoxelEngine.Simulation;
 /// is billed at its impact to every target it still reaches (<see cref="Animal.TryTakeStrike"/>), a launched
 /// <see cref="Scorchback"/> rams every player and mob in its way (<see cref="Animal.IsRamming"/>), a
 /// <see cref="CorpseBloom"/>'s cloud poisons every player and mob standing in it, a <see cref="FireWisp"/>'s
-/// firebolt burns the player it touches (<see cref="Firebolts"/>), and nothing
-/// despawns for standing idle. It spawns herds and flocks on dry surface around the players (a flyer in the open
+/// firebolt burns the player it touches (<see cref="Firebolts"/>), and no animal
+/// despawns for standing idle (the hostile kinds among them do, <see cref="WildlifeSpecies.FillsHostileCap"/>). It spawns herds and flocks on dry surface around the players (a flyer in the open
 /// air over its column)
 /// (<see cref="MobSpawner.TryFindSurfaceSpawn(ChunkManager, SpawnOrigin, float, float, int, out int, out int, out int)"/>),
 /// the species picked for the column's biome (<see cref="WildlifeSpawnRules"/>), under the wildlife budget
@@ -106,6 +106,24 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         }
     }
 
+    /// <inheritdoc />
+    public override int LivingUnderHostileCap
+    {
+        get
+        {
+            var count = 0;
+            foreach (var mob in Mobs)
+                if (mob is { IsDying: false, IsBoosted: false, IsKept: false } && CountsAsHostile(mob)) count++;
+            return count;
+        }
+    }
+
+    /// <inheritdoc />
+    public override int LivingWithin(Vector3 at, float radius) =>
+        MobCaps.CountLivingWithin(Mobs, at, radius, CountsAsHostile);
+
+    private static readonly Func<Animal, bool> CountsAsHostile = static mob => WildlifeSpecies.FillsHostileCap(mob.Kind);
+
     /// <summary>Whether the content of species <paramref name="kind"/> is registered, so it can spawn.</summary>
     public bool Runs(WildlifeKind kind) => _types[(int)kind] != null;
 
@@ -116,7 +134,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     protected override float SpawnHaste => Caps.WildlifeSpawnHaste;
 
     /// <inheritdoc />
-    protected override bool DespawnsWhenIdle => false;
+    protected override bool DespawnsWhenIdle(Animal mob) => CountsAsHostile(mob);
 
     /// <inheritdoc />
     protected override int PickTarget(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
@@ -126,7 +144,11 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         mob.FeelWind(_wind, _stormy);
         mob.FeelHour(_night, deltaTime, chunks);
         // A tamed animal is nobody's prey and nobody's threat: it reacts to no player (it follows its owner instead)
-        if (mob.IsTamed || mob.IsAsleep || !mob.Heeds(targets)) return -1;
+        if (mob.IsTamed || mob.IsAsleep || !mob.Heeds(targets))
+        {
+            mob.Interest.NoteIdle(deltaTime);
+            return -1;
+        }
         var picked = mob.PickTarget(targets, deltaTime, chunks);
         return picked >= 0 && mob.Ignores(targets[picked]) ? -1 : picked;
     }
@@ -540,10 +562,12 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             return;
 
         if (PickLand(chunks, x, groundY, z, kind => !WildlifeSpecies.IsCritter(kind)) is not { } picked) return;
-        // The scarabs that walk the sand at night are few, and hostile: they wait for the hostile cap like the rats
-        if (picked == WildlifeKind.GiantScarab
-            && !(Caps.AllowsNaturalSpawn && GiantScarabSpawns.SurfaceHasRoom(Mobs, new Vector3(x, groundY, z))))
+        // The scarabs that walk the sand at night are few, and hostile: they wait for the hostile caps like the rats
+        if (picked == WildlifeKind.GiantScarab)
+        {
+            if (GiantScarabSpawns.SurfaceHasRoom(Mobs, new Vector3(x, groundY, z))) PlaceHostile(chunks, picked, x, groundY, z);
             return;
+        }
         Place(chunks, picked, x, groundY, z);
 
         // A species that keeps company (the parrot's pair) brings the rest of its group down beside it
@@ -584,11 +608,16 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     {
         if (_types[(int)WildlifeKind.GiantScarab] == null || !Caps.AllowsNaturalSpawn) return false;
         return GiantScarabSpawns.TryFindCaveFloor(chunks, target, out var x, out var groundY, out var z)
-               && Place(chunks, WildlifeKind.GiantScarab, x, groundY, z) != null;
+               && PlaceHostile(chunks, WildlifeKind.GiantScarab, x, groundY, z);
     }
 
-    // A turn of the caves: a pack of rats on a dark floor round a target standing underground, while the hostile cap
-    // has room for it (the rats are hostile, whatever budget their manager fills). Deep enough, some packs are led by
+    // Places a hostile kind the way every hostile ring spawn is placed: only while the natural cap and the crowd cap at
+    // the spot have room
+    private bool PlaceHostile(ChunkManager chunks, WildlifeKind kind, int x, int groundY, int z) =>
+        Caps.AllowsNaturalSpawnAt(new Vector3(x + 0.5f, groundY + 1f, z + 0.5f)) && Place(chunks, kind, x, groundY, z) != null;
+
+    // A turn of the caves: a pack of rats on a dark floor round a target standing underground, each while the hostile
+    // caps have room for it (the pack stops growing once the spot is crowded). Deep enough, some packs are led by
     // a plague rat, or are one alone.
     private void TrySpawnRats(ChunkManager chunks, IMobTarget target)
     {
@@ -605,7 +634,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             var kind = plague && i == 0 ? WildlifeKind.PlagueRat : WildlifeKind.CaveRat;
             if (i == 0)
             {
-                Place(chunks, kind, x, groundY, z);
+                PlaceHostile(chunks, kind, x, groundY, z);
                 continue;
             }
 
@@ -613,7 +642,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             var nx = x + (int)MathF.Round((Random.Shared.NextSingle() * 2f - 1f) * spread);
             var nz = z + (int)MathF.Round((Random.Shared.NextSingle() * 2f - 1f) * spread);
             if (MobSpawner.TryScanFloor(chunks, nx, groundY + 3, nz, 6, out var floorY))
-                Place(chunks, kind, nx, floorY, nz);
+                PlaceHostile(chunks, kind, nx, floorY, nz);
         }
     }
 

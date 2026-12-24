@@ -87,7 +87,7 @@ calls `RiggedMob.Fly(goal, chasing, speedFactor, ...)` instead of `Walk`:
   `BoxSweep` like every mob, so it never enters a solid cell. It faces its goal.
 - **Wander**: `Mob.WanderGoal(count, dt, chunks)` gives a flyer a 3D goal (`MobInterest.FlyingWanderPoint`,
   up to `MobFlightWanderRiseBlocks` above or below), rerolled up to `MobFlightWanderTries` times until it is
-  an air cell, reached in 3D. Interest, idle despawn and the notice rule are unchanged (horizontal).
+  an air cell, reached in 3D. Interest, idle despawn (in 3D) and the notice rule (horizontal) are every mob's.
 - **Hazards and hits**: `Mob.UpdateHazards` still burns a flyer touching lava. `Mob.Shove` knocks a flyer
   along the whole direction (a ground mob keeps the horizontal part): `MobStrikes.StrikeMob` passes the 3D
   direction from the striker for a flyer, and `MobDirector.PushFromBlast` the whole blast impulse. The punch

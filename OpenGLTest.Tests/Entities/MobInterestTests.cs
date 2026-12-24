@@ -10,9 +10,9 @@ using Xunit;
 namespace VoxelEngine.Tests.Entities;
 
 /// <summary>
-/// Losing interest (<see cref="MobInterest"/>, <see cref="Mob.PickTarget"/>): a mob gives up a target it
-/// has not seen for the whole sightless stretch and takes it back once seen, a new target starts the
-/// count over, a mob chasing nobody wanders, and one idle long and far from everyone fades out.
+/// Taking and losing interest (<see cref="MobInterest"/>, <see cref="Mob.PickTarget"/>): a mob takes up only a target
+/// it sees, gives it up once it has not seen it for the whole sightless stretch and takes it back once seen, a new
+/// target starts the count over, a mob chasing nobody wanders, and one idle long and far from everyone fades out.
 /// </summary>
 public sealed class MobInterestTests
 {
@@ -29,44 +29,72 @@ public sealed class MobInterestTests
 
     private static ushort Stone => ContentRegistry.RequireBlock("stone").Id;
 
-    // A stone floor with a wall across x = 8 from y = 1 to the chunk top.
-    private static ChunkManager Walled()
+    // Raises (or takes down) a wall across x = 8 from y = 1 to the chunk top, over the given z cells.
+    private static void Wall(ChunkManager chunks, ushort block, int minZ = 0, int maxZ = Chunk.Size - 1)
     {
-        var chunks = MobTestWorld.Floor(Stone);
         var chunk = chunks.Chunks[Vector3.Zero];
         for (var y = 1; y < Chunk.Size; y++)
-        for (var z = 0; z < Chunk.Size; z++)
-            chunk.SetBlockRaw(8, y, z, Stone, 0);
-        return chunks;
+        for (var z = minZ; z <= maxZ; z++)
+            chunk.SetBlockRaw(8, y, z, block, 0);
+    }
+
+    // Asks the mob for its target over a stretch of time: the last answer.
+    private static int Chased(Mob mob, IMobTarget[] targets, ChunkManager chunks, float seconds)
+    {
+        var chased = -1;
+        for (var t = 0f; t < seconds; t += Dt) chased = mob.PickTarget(targets, Dt, chunks);
+        return chased;
     }
 
     private static Slime SlimeAt(float x, float z) =>
         new(EntityRegistry.Require("slime"), new Vector3(x, 1.05f + Slime.HalfExtent, z));
 
     [Fact]
-    public void AWalledOffTargetIsGivenUpAfterTheSightlessStretchAndWonBackOnceSeen()
+    public void ATargetBehindAWallIsNeverTakenUpUntilItIsSeen()
     {
-        var chunks = Walled();
+        var chunks = MobTestWorld.Floor(Stone);
+        Wall(chunks, Stone);
         var slime = SlimeAt(4.5f, 8.5f);
         IMobTarget[] targets = [new Target(new Vector3(12.5f, 1f + Camera.EyeHeight, 8.5f))];
 
-        var t = 0f;
-        for (; t < MobConfig.MobLoseInterestSeconds - 0.25f; t += Dt)
-            Assert.Equal(0, slime.PickTarget(targets, Dt, chunks));
-        for (; t < MobConfig.MobLoseInterestSeconds + 0.5f; t += Dt)
-            slime.PickTarget(targets, Dt, chunks);
-        Assert.Equal(-1, slime.PickTarget(targets, Dt, chunks));
-        Assert.True(slime.Interest.IsLost);
+        for (var t = 0f; t < 3f; t += Dt)
+            Assert.Equal(-1, slime.PickTarget(targets, Dt, chunks));
+        Assert.True(slime.Interest.IdleSeconds > 2.5f, "a mob that sees nobody was not idle");
 
-        // The wall comes down: the next sight check finds the line clear and the chase resumes
-        var chunk = chunks.Chunks[Vector3.Zero];
-        for (var y = 1; y < Chunk.Size; y++)
-        for (var z = 0; z < Chunk.Size; z++)
-            chunk.SetBlockRaw(8, y, z, 0, 0);
-        var chased = -1;
-        for (var s = 0f; s < MobConfig.MobSightCheckSeconds + 0.1f && chased < 0; s += Dt)
-            chased = slime.PickTarget(targets, Dt, chunks);
-        Assert.Equal(0, chased);
+        Wall(chunks, 0);
+        Assert.Equal(0, Chased(slime, targets, chunks, MobConfig.MobSightCheckSeconds + 0.1f));
+    }
+
+    [Fact]
+    public void ATargetThatHidesIsChasedForTheSightlessStretchThenForgottenUntilSeen()
+    {
+        var chunks = MobTestWorld.Floor(Stone);
+        var slime = SlimeAt(4.5f, 8.5f);
+        IMobTarget[] targets = [new Target(new Vector3(12.5f, 1f + Camera.EyeHeight, 8.5f))];
+        Assert.Equal(0, slime.PickTarget(targets, Dt, chunks));
+
+        Wall(chunks, Stone);
+        for (var t = 0f; t < MobConfig.MobLoseInterestSeconds - 0.25f; t += Dt)
+            Assert.Equal(0, slime.PickTarget(targets, Dt, chunks));
+        // Up to one sight check passes before it learns the line is blocked
+        Assert.Equal(-1, Chased(slime, targets, chunks, MobConfig.MobSightCheckSeconds + 0.5f));
+
+        Wall(chunks, 0);
+        Assert.Equal(0, Chased(slime, targets, chunks, MobConfig.MobSightCheckSeconds + 0.1f));
+    }
+
+    [Fact]
+    public void AMobChasesTheTargetItSeesOverANearerOneBehindAWall()
+    {
+        var chunks = MobTestWorld.Floor(Stone);
+        Wall(chunks, Stone, minZ: 6, maxZ: 10);
+        var slime = SlimeAt(4.5f, 8.5f);
+        var hidden = new Target(new Vector3(10.5f, 1f + Camera.EyeHeight, 8.5f));
+        var seen = new Target(new Vector3(4.5f, 1f + Camera.EyeHeight, 18.5f));
+
+        Assert.Equal(1, slime.PickTarget([hidden, seen], Dt, chunks));
+        // The index follows the target, not its place in the list
+        Assert.Equal(0, slime.PickTarget([seen, hidden], Dt, chunks));
     }
 
     [Fact]
@@ -83,17 +111,22 @@ public sealed class MobInterestTests
     [Fact]
     public void ANewTargetStartsTheCountOver()
     {
-        var chunks = Walled();
+        var chunks = MobTestWorld.Floor(Stone);
         var slime = SlimeAt(4.5f, 8.5f);
         IMobTarget[] first = [new Target(new Vector3(12.5f, 1f + Camera.EyeHeight, 8.5f))];
         IMobTarget[] second = [new Target(new Vector3(12.5f, 1f + Camera.EyeHeight, 6.5f))];
-        var lose = MobConfig.MobLoseInterestSeconds;
+        var most = MobConfig.MobLoseInterestSeconds * 0.75f;
+        var check = MobConfig.MobSightCheckSeconds + 0.1f;
 
-        for (var t = 0f; t < lose * 0.75f; t += Dt)
-            slime.PickTarget(first, Dt, chunks);
-        // Most of the stretch already spent on the first; the second gets a whole one of its own
-        for (var t = 0f; t < lose * 0.75f; t += Dt)
-            Assert.Equal(0, slime.PickTarget(second, Dt, chunks));
+        // Most of the stretch is spent on the first, out of sight
+        Assert.Equal(0, slime.PickTarget(first, Dt, chunks));
+        Wall(chunks, Stone);
+        Assert.Equal(0, Chased(slime, first, chunks, most));
+        // The second, seen once, gets a whole stretch of its own
+        Wall(chunks, 0);
+        Assert.Equal(0, Chased(slime, second, chunks, check));
+        Wall(chunks, Stone);
+        Assert.Equal(0, Chased(slime, second, chunks, most));
     }
 
     [Fact]
@@ -106,6 +139,16 @@ public sealed class MobInterestTests
         Assert.True(MobInterest.ShouldIdleDespawn(long_, far * far));
         Assert.False(MobInterest.ShouldIdleDespawn(short_, far * far));
         Assert.False(MobInterest.ShouldIdleDespawn(long_, near * near));
+    }
+
+    [Fact]
+    public void ATargetFarOverheadCountsAsFar()
+    {
+        var target = new Target(new Vector3(3f, 40f, 0f));
+        var under = new Vector3(3f, 0f, 0f);
+        Assert.Equal(0f, MobTargets.MinHorizontalDistanceSquared([target], under));
+        Assert.True(MobInterest.ShouldIdleDespawn(MobConfig.MobIdleDespawnSeconds + 1f,
+            MobTargets.MinDistanceSquared([target], under)));
     }
 
     [Fact]

@@ -68,8 +68,8 @@ returns null at the **hard cap** (`MobHardCap`, `MobHardCapFactor` times the nat
 cap of its own: it registers with the world's `MobCaps`. A **local crowd cap** sits under the natural one: every
 hostile ring spawn (slime, goblin, cave, spider, scorpion, hell and sky, each member of a pack too) asks
 `MobCaps.AllowsNaturalSpawnAt(spot)`, which refuses once `MobLocalCap` living hostile mobs of any kind stand within
-`MobLocalCapRadiusBlocks` (3D) of it (`IMobPopulation.LivingWithin` over `MobCaps.CountLivingWithin`; wildlife is not
-counted), so one cave or island never soaks up the whole cap (`MobCapTests`). `MobCaps.NaturalSpawns` (on by default; `World.NaturalMobSpawns`) shuts every natural spawner off while
+`MobLocalCapRadiusBlocks` (3D) of it (`IMobPopulation.LivingWithin` over `MobCaps.CountLivingWithin`; of the wildlife
+only the hostile kinds count, `WildlifeSpecies.FillsHostileCap`), so one cave or island never soaks up the whole cap (`MobCapTests`). `MobCaps.NaturalSpawns` (on by default; `World.NaturalMobSpawns`) shuts every natural spawner off while
 forced spawns still land: a perf-lab test world turns it off so its scenario's crowd is exact.
 **Spawn boosts** (`Simulation/SpawnBoosts/`, `SpawnBoostConfig`) make some kinds far more common where a player
 stands: `SpawnBoostTable.Rules` is one row per boost (the places it holds in, its kinds, its interval, headroom, ring
@@ -209,16 +209,16 @@ kind overrides it: the galeraptor's is shorter) horizontally, times
 `MobSneakNoticeFactor` while the target sneaks (`IMobTarget.IsSneaking`: the camera's own crouch, a
 `ServerPlayer`'s cosmetic `NetPlayerFlags.Sneaking`, untrusted but only ever helping the one who
 claims it); a target past it is neither chased nor faced, though despawning still measures every
-target (`MobNoticeTests`). **Lose interest**: each manager picks the chased target through
-`Mob.PickTarget`, the notice rule plus the mob's `MobInterest`, which checks the line of sight from
-`Mob.SightOrigin` to the target's eye every `MobSightCheckSeconds` (`BlockRaycaster.SegmentHitsBlock`)
-and gives the target up once the line has stayed blocked for `MobLoseInterestSeconds`; a clear check
-wins it back and a different target starts the count over. A mob chasing nobody (none noticed, or
+target (`MobNoticeTests`). **Interest**: each manager picks the chased target through
+`Mob.PickTarget`, which runs the mob's `MobInterest`: every `MobSightCheckSeconds` it takes the nearest noticed
+target whose eye it sees from `Mob.SightOrigin` (`MobTargets.NearestSeen`, `BlockRaycaster.SegmentHitsBlock`), so a
+player behind a wall is never taken up and a farther one in sight goes first. A held target that hides is chased for
+`MobLoseInterestSeconds` more, then forgotten until it is seen again. A mob chasing nobody (none seen, or
 interest lost) **wanders**: `Mob.WanderGoal` picks a point `MobWanderMin..MaxRadiusBlocks` away, anew
 every `MobWanderRepickSeconds` or on arrival, which a slime hops toward at its usual cadence and a
 goblin strolls to at `MobWanderSpeedFactor` of its walk (`Goblin.Update`'s `wander`); with nobody in
 play at all it stands still as before. Idle for `MobIdleDespawnSeconds` and farther than
-`MobIdleDespawnMinDistanceBlocks` from every target, it despawns through the same fade
+`MobIdleDespawnMinDistanceBlocks` from every target in 3D (so a cave's mobs leave once the player is well above), it despawns through the same fade
 (`Mob.ShouldIdleDespawn`; `MobInterestTests`). **Torch-safe ground**: the ring spawn search refuses a
 column whose standing cell holds `MobSpawnBlockLightLimit` or more **man-made** light
 (`MobSpawner.IsLitByManMadeLight`), so torches, lamps, fueled lanterns and lit campfires, kilns and
@@ -575,6 +575,9 @@ take a new species from it instead of naming it; adding one means a class (or a 
   never takes an enemy's place nor the other way round; both still count toward the one hard cap. The critters among
   them fill a third budget (`IMobPopulation.LivingCritters`, `MobCaps.CritterCap`: `WildlifeConfig.CritterCap` per
   player, `CritterSpawnHaste`) and are left out of the animals' count, so a swarm never takes a herd's place either.
+  The hostile kinds (rats, the giant scarab: `HostileCap` in their table row, `WildlifeSpecies.FillsHostileCap`) are
+  animals for their wiring only: they fill the hostile natural cap (`IMobPopulation.LivingUnderHostileCap`) and the
+  local crowd cap, spawn through `WildlifeManager.PlaceHostile` and despawn when idle like any enemy (`MobCapTests`).
 - **Spawning.** Each spawn turn searches a dry surface column in the `SpawnMin..MaxRadiusBlocks` ring around a target
   on the surface (`MobSpawner.TryFindSurfaceSpawn`, leaning toward its heading like every ring), picks the species
   for the column's biome and whether surface water is near (`WildlifeSpawnRules.Pick` over
@@ -587,7 +590,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   the surface scorpion keeps off mountain columns the same way. It then places
   that one animal (never a group), its body only where it fits (`BoxSweep.IsColliding` at
   `MobSpawner.StandingCenterY`, a flyer `AirSpawnLiftMin..MaxBlocks` up in the open air). An animal fades out only when no
-  target keeps it in play (`MobTargets.OutOfPlay`); it never despawns for idling
+  target keeps it in play (`MobTargets.OutOfPlay`); it never despawns for idling, the hostile kinds apart
   (`RealmMobManager.DespawnsWhenIdle`). The fire wisp has no biome rule: `WispSpawnChance` of the turns search for
   open lava instead, before the underground check, so a cave pool raises one too (see **Fire wisp**).
 - **Reacting.** The manager hands an animal a target only when it heeds the players near it (`Animal.Heeds`, judged
@@ -815,9 +818,9 @@ for the plague rat) and then backs off for `RatRetreatSeconds` before it comes a
 and more in all; the eighth effect, `StatusEffect.MaxKinds`). They are wildlife species for their wiring (table row,
 wire kind, saves, mirror) but spawn like hostiles: `RatSpawnChance` of the wildlife turns round a target standing
 underground search a dark, torch-safe cave floor of any cave biome (`WildlifeManager.TrySpawnRats`) for a pack of
-`RatPackMin..Max`, only while the hostile natural cap has room; from cave depth tier `PlagueRatMinTier` down,
-`PlagueRatChance` of the packs are led by a plague rat or are one alone (`Simulation/RatPack`). Living rats count in
-the wildlife population, not the hostile one. `RatTests`; `visual-examples/rats.json`.
+`RatPackMin..Max`, each rat only while the hostile caps have room at its spot; from cave depth tier `PlagueRatMinTier` down,
+`PlagueRatChance` of the packs are led by a plague rat or are one alone (`Simulation/RatPack`). Living rats fill the
+hostile caps, not the animals' budget (**Budget** above), and an idle one far from everybody fades out. `RatTests`; `visual-examples/rats.json`.
 
 **The shy birds** (`Bird`, one class over four species, each with a `BirdTuning` in `WildlifeConfig`; Blockbench
 models with embedded skins). Their wings sweep back along the sides at rest. The same pose starts takeoff and
