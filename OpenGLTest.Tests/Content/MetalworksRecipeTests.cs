@@ -1,4 +1,5 @@
 using System.Linq;
+using VoxelEngine.Content.Recipes;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
 using Xunit;
@@ -108,6 +109,44 @@ public sealed class MetalworksRecipeTests
             Assert.Equal(cast.AmountMl, melt.AmountMl * cast.ResultCount);
         }
     }
+
+    [Fact]
+    public void AToolMeltsBackIntoTheMetalOfItsHead()
+    {
+        var tools = ContentRegistry.CraftingRecipes
+            .Where(r => r.Ingredients.Length > 1 && r.Ingredients.Count(i => MeltOf(i.AcceptedIds[0]) != null) == 1
+                        && ItemRegistry.TryGet(r.ResultId) is { IsTool: true })
+            .ToList();
+        Assert.NotEmpty(tools);
+        foreach (var tool in tools)
+        {
+            var head = tool.Ingredients.Single(i => MeltOf(i.AcceptedIds[0]) != null);
+            var melt = MeltOf(tool.ResultId);
+            Assert.NotNull(melt);
+            Assert.Equal(MeltOf(head.AcceptedIds[0])!.MaterialId, melt.MaterialId);
+            Assert.Equal(MeltOf(head.AcceptedIds[0])!.AmountMl * head.Count, melt.AmountMl);
+        }
+    }
+
+    [Fact]
+    public void NoItemMeltsIntoMoreMetalThanAnyOfItsRecipesTook()
+    {
+        foreach (var recipe in ContentRegistry.CraftingRecipes)
+        {
+            if (MeltOf(recipe.ResultId) is not { Salvage: true } melt) continue;
+            var took = recipe.Ingredients.Sum(i => i.Count * i.AcceptedIds.Min(id =>
+                MeltOf(id) is { } part && part.MaterialId == melt.MaterialId ? part.AmountMl : 0));
+            Assert.True(melt.AmountMl * recipe.ResultCount <= took, $"{recipe.Name} gains metal when melted");
+        }
+        foreach (var recipe in ContentRegistry.WorkRecipes)
+        {
+            if (MeltOf(recipe.ResultId) is not { Salvage: true } melt) continue;
+            Assert.True(melt.AmountMl * recipe.ResultCount <= MeltOf(recipe.InputId)!.AmountMl * recipe.InputCount,
+                $"{recipe.Name} gains metal when melted");
+        }
+    }
+
+    private static MeltRecipe? MeltOf(ushort id) => ContentRegistry.MeltRecipeForInput(id);
 
     [Fact]
     public void NoCraftingRecipeTakesAnIngotOfAMoltenMetal()

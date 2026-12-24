@@ -32,7 +32,8 @@ internal static class RecipeMakings
             if (r.ByproductId != 0 && r.ByproductCount > 0) outputs.Add((r.ByproductId, r.ByproductCount));
             list.Add(Single(r.Name, r.InputId, r.InputCount, outputs));
         }
-        foreach (var r in ContentRegistry.MeltRecipes)
+        // A salvaged item only gives back the metal it was made from, which is no making of that metal
+        foreach (var r in ContentRegistry.MeltRecipes.Where(r => !r.Salvage))
             list.Add(Single(r.Name, r.InputId, 1, [(Material(r.MaterialId), r.AmountMl)]));
         foreach (var r in ContentRegistry.CastRecipes)
             list.Add(new AspectMaking(r.Name, [new AspectMaking.Input([Material(r.MaterialId)], r.AmountMl)],

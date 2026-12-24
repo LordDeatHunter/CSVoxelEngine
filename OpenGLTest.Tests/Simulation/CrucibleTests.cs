@@ -343,6 +343,24 @@ public sealed class CrucibleTests
     }
 
     [Fact]
+    public void AToolChargedInComesBackOutAsScrapAndNeverAsATool()
+    {
+        var anchor = new Vector3(2, 2, 2);
+        var (_, kilns, _) = ConvertedKiln(anchor);
+        var tool = MeltOf("copper_pickaxe");
+        Assert.True(kilns.TryPlaceCrucible(anchor, Crucible.Id, default));
+        Assert.True(kilns.TryInsertMelt(anchor, tool.InputId));
+        Assert.Equal(tool.AmountMl, kilns.StateAt(2, 2, 2)!.Contents.PendingMl);
+
+        Assert.True(kilns.TryTakeCrucible(anchor, out _, out var taken));
+        var pieces = new List<ushort>();
+        CrucibleCharge.TakeUnmelted(taken, pieces);
+
+        Assert.DoesNotContain(tool.InputId, pieces);
+        Assert.Equal(tool.AmountMl, pieces.Sum(p => ContentRegistry.MeltRecipeForInput(p)!.AmountMl));
+    }
+
+    [Fact]
     public void PendingChargeRemembersItsLastInputAcrossATakeAndPlace()
     {
         var anchor = new Vector3(2, 2, 2);

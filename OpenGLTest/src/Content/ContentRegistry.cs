@@ -178,6 +178,7 @@ public static class ContentRegistry
         RecipeLoader.LoadAlloyRecipes(Path.Combine(assetsRoot, "data", "recipes", "alloy"));
         VesselLinkResolver.Resolve();
         RecipeLoader.LoadWorkRecipes(Path.Combine(assetsRoot, "data", "recipes"));
+        MeltSalvage.AddRecipes();
         EntityLoader.LoadEntities(assetsRoot);
         ChestModel.Load(assetsRoot);
         RailModels.Load(assetsRoot);

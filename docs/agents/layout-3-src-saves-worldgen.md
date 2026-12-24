@@ -167,6 +167,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   (LanternData, LanternCodec), and FragileFuel (the fuel that vanishes when moved)
       Crucibles/               # a crucible or bucket standing on the ground: StandingCrucibleManager (the vessel's own stack per cell,
                                #   pick-up, stale sweep, save, snapshot), StandingCrucibleData (its save and wire shape),
+                               #   MeltRefusal (what a kiln that refuses a melt input tells the player),
                                #   CrucibleCharge (the pieces a pending charge stands for: the kiln's drawn pile, and the
                                #   unmelted charge dropped when a vessel leaves the hearth), PourView (where a pour's stream
                                #   lands and whether the local player's held pour shows)

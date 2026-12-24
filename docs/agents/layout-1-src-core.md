@@ -594,6 +594,7 @@ OpenGLTest/
         WorkRecipe.cs          # one work-station recipe of a station folder: so many of an input stacked on the station ->
                                #   the result in hits (one per result), its byproduct and the item a waiting result needs
         MeltRecipe.cs          # block/item -> (material, ml)
+        MeltSalvage.cs         # the melt recipes of finished metal items, worked out from what they were made of
         RecipeLoader.cs        # data/recipes (craft, cook, crush, melt, cast, alloy, and every work station folder the blocks
                                #   name: forge, scrape, cut) and data/molten -> the compiled lists
       Shapes/                  # hitboxes and the shape resolvers (pane, multiblock, tree wood, snow, facing, break overlay, split log)

@@ -116,10 +116,13 @@ internal sealed class RightClickAction
         var igniter = local.Inventory.HeldItem is IgniteItem { SpendsItself: true } && !local.IsSneaking;
         // Read before the use, which may leave another item in the hand (a read scroll its paper)
         var endsHold = local.Inventory.HeldItem is { UseEndsHold: true };
+        var handWasFull = local.Inventory.HeldItem != null;
         Interactions.VesselMoved = false;
         var claimed = TryUseSelected(maxDistance, local, out outcome, beginTimedUse: beginTimedUse);
         // A crucible or bucket is set down or lifted once a press: a held button would pick it straight back up
         if (Interactions.VesselMoved) IsHoldSpent = true;
+        // Nor does a station that took the last thing in hand (a pickaxe into the crucible) hand it back to the bare hand
+        if (outcome == RightClickOutcome.Station && handWasFull && local.Inventory.HeldItem == null) IsHoldSpent = true;
         if (igniter && outcome == RightClickOutcome.Station) IsHoldSpent = true;
         if (outcome == RightClickOutcome.ItemUse && endsHold) IsHoldSpent = true;
         // Track is laid a click at a time: a held button repeating it would end the span where it starts

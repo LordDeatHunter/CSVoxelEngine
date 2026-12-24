@@ -448,7 +448,14 @@ internal sealed class BlockInteractions
             return true;
         }
 
-        if (held is not { FuelSeconds: > 0f } || !_kilns.TryAddFuel(anchor, held)) return held is not BlockItem;
+        if (held is not { FuelSeconds: > 0f } || !_kilns.TryAddFuel(anchor, held))
+        {
+            // Only the player's own screen hears of it: a server replaying the click has no one to tell
+            if (player.Camera != null && ContentRegistry.MeltRecipeForInput(inventory.SelectedBlockId) is { } melt
+                && _kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is { } kiln)
+                _world.Toast.Show(MeltRefusal.Text(kiln, melt));
+            return held is not BlockItem;
+        }
         SoundInsert(held, new Vector3(hx, hy, hz), player);
         if (!player.IsCreative)
             SpendStationInput(inventory);

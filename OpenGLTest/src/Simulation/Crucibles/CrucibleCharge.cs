@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content;
+using VoxelEngine.Content.Recipes;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Simulation.Crucibles;
@@ -12,23 +13,20 @@ namespace VoxelEngine.Simulation.Crucibles;
 public static class CrucibleCharge
 {
     /// <summary>The item a waiting piece of <paramref name="material"/> stands for: the last thing charged in when it
-    /// melts into that metal, else an input that does (a crushed ore first, the lowest id on a tie); 0 when none
-    /// melts into it.</summary>
+    /// melts into that metal, else an input that does (a crushed ore first, then the smallest, the lowest id on a tie);
+    /// 0 when none melts into it. A salvaged item is scrap the moment it is charged (<see cref="MeltRecipe.Salvage"/>), so
+    /// taking the vessel back out never hands a worn tool over as a new one.</summary>
     public static ushort PieceOf(CrucibleComponent contents, byte material)
     {
         var last = contents.PendingInputId;
-        if (last != 0 && ContentRegistry.MeltRecipeForInput(last)?.MaterialId == material) return last;
-        ushort best = 0;
-        var bestCrushed = false;
-        foreach (var melt in ContentRegistry.MeltRecipes)
-        {
-            if (melt.MaterialId != material) continue;
-            var crushed = ContentRegistry.CrushRecipes.Exists(c => c.ResultId == melt.InputId);
-            if (best != 0 && (bestCrushed && !crushed || bestCrushed == crushed && melt.InputId > best)) continue;
-            best = melt.InputId;
-            bestCrushed = crushed;
-        }
-        return best;
+        if (last != 0 && ContentRegistry.MeltRecipeForInput(last) is { Salvage: false } charged && charged.MaterialId == material)
+            return last;
+        return ContentRegistry.MeltRecipes
+            .Where(melt => melt.MaterialId == material && !melt.Salvage)
+            .OrderByDescending(melt => ContentRegistry.CrushRecipes.Exists(crush => crush.ResultId == melt.InputId))
+            .ThenBy(melt => melt.AmountMl)
+            .ThenBy(melt => melt.InputId)
+            .FirstOrDefault()?.InputId ?? 0;
     }
 
     /// <summary>

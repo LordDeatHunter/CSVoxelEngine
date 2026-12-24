@@ -9,15 +9,16 @@ namespace VoxelEngine.Content.Recipes;
 /// </summary>
 public sealed class MeltRecipe
 {
-    public MeltRecipe(string name, ushort inputId, byte materialId, int amountMl)
+    public MeltRecipe(string name, ushort inputId, byte materialId, int amountMl, bool salvage = false)
     {
         Name = name;
         InputId = inputId;
         MaterialId = materialId;
         AmountMl = amountMl;
+        Salvage = salvage;
     }
 
-    /// <summary>Recipe file name, for error messages.</summary>
+    /// <summary>Recipe file name, or the item's own for a <see cref="Salvage"/>, for error messages.</summary>
     public string Name { get; }
 
     /// <summary>Block or item id that goes into the crucible, one unit at a time.</summary>
@@ -28,4 +29,8 @@ public sealed class MeltRecipe
 
     /// <summary>Milliliters one unit yields.</summary>
     public int AmountMl { get; }
+
+    /// <summary>Whether it recycles a finished item (<see cref="MeltSalvage"/>): charged in, the item is scrap, and never
+    /// comes back out of the vessel as itself.</summary>
+    public bool Salvage { get; }
 }
