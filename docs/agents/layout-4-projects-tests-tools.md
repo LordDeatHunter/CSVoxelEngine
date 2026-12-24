@@ -501,6 +501,8 @@ tools/                                # asset generators: models, animation clip
                                       #   the luminance-rank recolor, the ASCII painter, the one-texel outline, --check
   generate-chest-ring-sprites.py      # deterministic placeholder ring_of_* sprites: the hand-drawn tin_ring band repainted
                                       #   per metal, with a stone, studs or an engraving stamped on; USER_TODO.md; --check
+  generate-ring-of-plenty-sprite.py   # deterministic placeholder ring_of_plenty sprite: the tin_ring band in brass with a
+                                      #   sprout-green grain; USER_TODO.md; --check
   generate-frostburn-sprites.py       # deterministic placeholder frostburn shard, ingot and rimesteel armor
                                       #   icons (the steel icons repainted pale, cracks of cold fire from their gems); USER_TODO.md; --check
   generate-centipede-gear-sprites.py  # deterministic placeholder centipede hide, salted hide, leather and armor icons: the

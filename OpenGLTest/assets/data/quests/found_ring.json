@@ -1,0 +1,9 @@
+{
+  "title": "A Ring in the Dust",
+  "description": "Old chests still hold enchanted rings, each in a place that suits it: the mole in mines, dew in the desert, cinders in igloos, mending and vitality in crypts and dens, wells and springs where magic gathers. Trinkets don't stack: worn together, only the strongest of each bonus counts.",
+  "icon": "item/ring_of_vitality",
+  "pos": [11.5, -5.5],
+  "requirements": [
+    { "type": "obtain", "tag": "chest_rings", "label": "Any Chest Ring" }
+  ]
+}

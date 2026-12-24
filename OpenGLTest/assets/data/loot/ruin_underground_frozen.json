@@ -16,6 +16,8 @@
       "entries": [
         { "item": "item/frost_charm", "rarity": { "min": "uncommon", "max": "rare" } }
       ]
-    }
+    },
+    // A frost ring now and then (rings_frost)
+    { "chance": 0.15, "rolls": 1, "entries": [ { "table": "rings_frost" } ] }
   ]
 }

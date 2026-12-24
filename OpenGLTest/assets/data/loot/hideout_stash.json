@@ -6,6 +6,8 @@
     { "chance": 0.1, "rolls": 1, "entries": [ { "item": "item/alloy_crucible" } ] },
     { "rolls": 2, "entries": [ { "table": "ruin_hideout" } ] },
     { "rolls": 1, "entries": [ { "item": "item/copper_ingot", "count": { "min": 2, "max": 5 } }, { "item": "item/gold_ingot", "count": { "min": 1, "max": 2 } } ] },
-    { "chance": 0.5, "rolls": 1, "entries": [ { "item": "item/obsidian_dagger" }, { "item": "item/copper_ring", "rarity": { "min": "uncommon", "max": "rare" } }, { "item": "item/leather_tunic", "rarity": { "min": "uncommon", "max": "rare" } }, { "item": "item/bow" } ] }
+    { "chance": 0.5, "rolls": 1, "entries": [ { "item": "item/obsidian_dagger" }, { "item": "item/copper_ring", "rarity": { "min": "uncommon", "max": "rare" } }, { "item": "item/leather_tunic", "rarity": { "min": "uncommon", "max": "rare" } }, { "item": "item/bow" } ] },
+    // The stash's better odds of a crypt ring, over its hideout hauls' (rings_crypt)
+    { "chance": 0.25, "rolls": 1, "entries": [ { "table": "rings_crypt" } ] }
   ]
 }

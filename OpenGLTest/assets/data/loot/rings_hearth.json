@@ -1,0 +1,11 @@
+{
+  // The hearth ring pool (Plenty), nested by abandoned farmsteads and campsites. Never crafted.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/ring_of_plenty", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } }
+      ]
+    }
+  ]
+}

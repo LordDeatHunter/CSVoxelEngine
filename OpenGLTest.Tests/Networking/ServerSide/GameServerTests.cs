@@ -2037,6 +2037,57 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AWornHealthRegenRingHealsMidFightOnTheServerAndItsClientShowsTheSamePool()
+    {
+        using var mender = Connect("Mender");
+        using var bare = Connect("Bare");
+        var player = PlayerOf(mender);
+        var control = PlayerOf(bare);
+        foreach (var p in new[] { player, control })
+        {
+            p.Creative = false;
+            p.Flying = false;
+        }
+        var inbox = InboxOf(mender);
+
+        // Wearing the crafted heart ring: the client's mirrored equipment sizes the same pool the server keeps
+        var heart = ContentRegistry.RequireItem("ring_of_the_heart").Id;
+        Assert.True(player.Inventory.Add(heart));
+        var instance = player.Inventory.GearEntries().Last(e => e.ItemId == heart).InstanceId;
+        SendIntent(mender, InventoryIntent.EquipGear(GearConfig.ArmorSlotCount, instance));
+        var mirror = AwaitInventory(mender);
+        Assert.True(mirror.Equipment.IsEquipped(instance));
+        Tick(0.1);
+        Assert.True(player.Status.Max > PlayerHealth.MaxHealth);
+        Assert.Equal(player.Status.Max, PlayerHealth.MaxHealth + mirror.Equipment.Stats.MaxHealth);
+        Assert.True(mirror.Equipment.Stats.HealthRegen > 0f);
+
+        // Both hurt and kept in a fight (out-of-combat regeneration never starts): only the ring's wearer heals, and
+        // the healing reaches its client
+        player.Status.TakeDamage(40);
+        control.Status.TakeDamage(40);
+        var hurt = player.Status.Health;
+        var controlHurt = control.Status.Health;
+        var sw = Stopwatch.StartNew();
+        while (player.Status.Health <= hurt && sw.Elapsed.TotalSeconds < 20)
+        {
+            player.Status.NoteCombat();
+            control.Status.NoteCombat();
+            Tick(0.25);
+        }
+        Assert.True(player.Status.Health > hurt, "the ring never healed its wearer mid-fight");
+        Assert.Equal(controlHurt, control.Status.Health);
+        sw.Restart();
+        while (inbox.Health != player.Status.Health && sw.Elapsed.TotalSeconds < 5)
+        {
+            player.Status.NoteCombat();
+            Tick(0.05);
+        }
+        Assert.True(inbox.Health > hurt, "the client never saw the ring's healing");
+        Assert.Equal(player.Status.Health, inbox.Health);
+    }
+
+    [Fact]
     public void AGlovedClimberHangsAndClimbsUncorrectedAndTheWatcherSeesTheClimb()
     {
         using var climber = Connect("Climber");

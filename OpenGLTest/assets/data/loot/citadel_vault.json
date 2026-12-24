@@ -3,6 +3,8 @@
   // citadel chests' hauls.
   "pools": [
     { "rolls": 1, "entries": [ { "item": "item/windwalkers_pendant", "rarity": { "min": "epic", "max": "legendary" } } ] },
-    { "rolls": 2, "entries": [ { "table": "ruin_citadel" } ] }
+    { "rolls": 2, "entries": [ { "table": "ruin_citadel" } ] },
+    // The vault's better odds of an arcane ring (rings_arcane)
+    { "chance": 0.3, "rolls": 1, "entries": [ { "table": "rings_arcane" } ] }
   ]
 }

@@ -229,9 +229,13 @@ carry through a shallow dip (`LavaMovementTests`).
 and no blow dealt (`NoteCombat`, called by `MobStrikes.StrikeMob` through `PlayerContext.Health` for
 punches and slices; a thrown item does not count yet) it refills at `RegenPerSecond`, scaled by
 `RegenSprintFactor` while sprinting (0 would halt it). Creative and flying players, the dead and a
-full pool are left alone. Singleplayer ticks it in `LocalPlayer.UpdateHealth`, a server in
+full pool are left alone. Worn gear's `healthRegen` stat (`GearStats.HealthRegen`, points a second, the Ring of Mending
+and the Ring of the Heart) heals on top of it always, in a fight too, never sprint-slowed (`PlayerHealth.RegenRate`);
+it is small next to any zone's common mob (`ZoneLadderTests.NoWornRegenerationLetsAPlayerStandInAZonesCommonMob`,
+`GearConfig.HealthRegenCap`). Singleplayer ticks it in `LocalPlayer.UpdateHealth`, a server in
 `ServerPlayer.TickStatus` (the sprint bit is the client's claim and only slows its own healing),
-and the heal reaches a client through the usual `PlayerStatus` health. `RegenTests`.
+and the heal reaches a client through the usual `PlayerStatus` health (a client sizes the pool from its mirrored
+equipment; `GameServerTests.AWornHealthRegenRingHealsMidFightOnTheServerAndItsClientShowsTheSamePool`). `RegenTests`.
 
 **Climate: heat and cold.** Every player carries two gauges, 0..1 (`PlayerHealth.Exposure`, a `ClimateExposure`,
 GL-free, tuning in `ClimateConfig`), stepped where the world is authoritative: singleplayer's `LocalPlayer` and the
@@ -398,8 +402,9 @@ protocol 24. `AirJumpTests`. Each air jump poofs a ring of cloud puffs out from 
 the others see and hear too (`AmbientEffects.AirJumpPoof`, see "Animation juice"). **Accessories**: the stat accessories are the Ring of Focus (`focus_ring`, mana regen) and the
 Charm of Reserves (`reserve_charm`, max mana), both crafted and looted, plus `amulet_of_vigor`, `miners_belt` and
 `ember_charm`; the **metal ring ladder** is `tin_ring` and `copper_ring` (+1 armor) and `bronze_ring` and `iron_ring` (+2),
-armor only (no mana, no set), never looted, the tin, copper and bronze ones cast in the ring mold (200 ml, see "Cast molds") and the iron one forged on the anvil from two blooms (`recipes/forge/iron_ring.json`, see "The bloomery and the anvil"), their armor adding to the
-body armor's in `GearStatsCalculator`; the ability charms are under "Armor, modifiers and sets". Its instances live in the same `Inventory.Tools` list as tool
+armor only (no mana, no set), never looted, the tin, copper and bronze ones cast in the ring mold (200 ml, see "Cast molds") and the iron one forged on the anvil from two blooms (`recipes/forge/iron_ring.json`, see "The bloomery and the anvil"), the
+strongest worn ring's armor adding to the body armor's in `GearStatsCalculator` (trinkets never stack, see "Armor,
+modifiers and sets"); the ability charms are under "Armor, modifiers and sets", the chest rings under "Chest rings". Its instances live in the same `Inventory.Tools` list as tool
 instances (so every instance lookup, the save and the wire carry them) but count against their own pool
 (`InventoryCategory.Gear`, `GearConfig.GearCapacity`), never take a hotbar slot and come off when removed from the
 pool. `Equipment.Stats` (`GearStatsCalculator`, clamped by `GearStats.Clamped`) is cached until the worn set changes;
@@ -449,7 +454,33 @@ the top a slot can roll), and percent attack damage and attack speed are both th
 falloff, the largest whole and each next one `RollStackFalloff` of the one before, and the sum stops at the stat's cap
 (`GearStatsCalculator.StackRolls`, `GearRoller.RolledCap`; set bonuses and a piece's own stats are not capped this way).
 An old save's roll is clamped to its slot's top on load and on a client's import (`InventorySaveCodec.RestoreRolled`), and
-the tooltip prints the clamped value (`GearRulesTests`). Sets are
+the tooltip prints the clamped value (`GearRulesTests`). **Trinkets never stack**: every accessory is unique
+(`GearInfo.Unique`), so of each fixed stat and climate share the worn accessories give, only the strongest counts
+(`GearStatsCalculator.StrongestOnly`; a second copy of a ring adds nothing, and the Ring of the Heart beside a Ring of
+Vitality adds only its regeneration), and every accessory with a bonus says so in its tooltip (`GearText.UniqueLine`).
+Accessory rolls stack with falloff among themselves, apart from the body's, and what all trinkets add together (that
+strongest bonus plus their rolls) stays within the **trinket budget** (`GearStatsCalculator.TrinketBudget`,
+`GearConfig.Trinket*Budget`: armor, health, regeneration, damage and swing pace), so the best four trinkets with the best
+rolls lift a kit less than a whole zone (`ZoneLadderTests.TheBestFourTrinketsLiftAKitLessThanAWholeZone`,
+`FoundRingTests`). The `healing` stat (`GearStats.Healing`, the Ring of Plenty) raises what a bandage or food heals
+(`PlayerHealth.HealFromItem`, called by `IItemUseWorld.Heal` on the authoritative side and the client's prediction alike).
+
+**Chest rings.** Nine rings are found only in chests, never crafted (the `chest_rings` tag; sprites on the base ring,
+`USER_TODO.md`): Mending (`healthRegen`), Springs (`manaRegen`), Vitality (`maxHealth`), Wells (`maxMana`), the Hare
+(`moveSpeed`), the Mole (`miningSpeed`), Cinders (`warmth`), Dew (`cooling`, half of it against the deep heat) and Plenty
+(`healing`). Each family is a one-roll pool that structure chests nest at low odds (at most a quarter of a chest), their
+hard place's treasure chest at better odds: `loot/rings_crypt` (Vitality, Mending: catacombs and their reliquary, barrows,
+spider dens, goblin hideouts and their stash), `rings_arcane` (Wells, Springs: crystal caves, standing stones, sky ruins,
+citadels and their vault), `rings_mines` (the Mole: mining bases, cave outposts, deep forge halls and their vault),
+`rings_frost` (Cinders: igloos, the yeti's hoard, frozen caves), `rings_jungle` (the Hare: jungle caves), `rings_hearth`
+(Plenty: farmsteads, campsites), `rings_desert` (Dew, sometimes Vitality or Mending: desert caves, the fossil ribcage) and
+`pyramid_rings` (the same rings a rarity up: the pyramid). A pool's rarity range keeps within the tier of every table that
+nests it (`LootDepthTests`). Two are crafted at a workbench under the King's Jaw from a pair: the **Ring of the Heart**
+(Vitality, Mending, a gold ring, jade) and the **Ring of the Deep Well** (Wells, Springs, a silver ring, amethyst), each
+about what its parts give
+together, so it frees a slot (`FoundRingTests`). Quests `found_ring` (any chest ring) and `ring_pair` (either crafted one).
+`visual-examples/chest-rings.json` (`VOXEL_TIME=147`) films every ring in the gear list, their tooltips and a pyramid
+treasury chest holding one. Sets are
 `assets/data/sets/<name>.json` (`GearSetLoader`), bonuses by piece count summed in `GearStatsCalculator`; only head, chest and
 legs count toward a set (`GearSlots.CountsForSets`; boots and gloves are free-standing armor). The
 `undeadDamage` stat is a fraction applied in `MobStrikes.StrikeMob` through `Combat.VersusUndead` to a mob whose

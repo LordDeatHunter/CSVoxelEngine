@@ -12,6 +12,8 @@
         { "item": "item/vine", "weight": 3, "count": { "min": 2, "max": 5 } },
         { "item": "block/mahogany_log", "weight": 2, "count": { "min": 1, "max": 3 } }
       ]
-    }
+    },
+    // A jungle ring now and then (rings_jungle)
+    { "chance": 0.18, "rolls": 1, "entries": [ { "table": "rings_jungle" } ] }
   ]
 }

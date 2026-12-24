@@ -1,0 +1,13 @@
+{
+  // The arcane ring pool (Wells, Springs), nested by crystal caves, standing stones and the sky's ruins and citadels, at
+  // better odds by the citadel's vault. Never crafted.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/ring_of_wells", "weight": 1, "rarity": { "min": "rare", "max": "rare" } },
+        { "item": "item/ring_of_springs", "weight": 1, "rarity": { "min": "rare", "max": "rare" } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  // Ring of the Deep Well: a ring crafted at a workbench with the King's Jaw from a Ring of Wells, a Ring of Springs, a silver ring and amethyst (recipes/ring_of_the_deep_well.json); about what both give, in one slot.
+  // Like every accessory it is unique: worn with other trinkets, only the strongest of each bonus counts. Sprite on the base ring (USER_TODO.md).
+  "name": "Ring of the Deep Well",
+  "texture": "assets/textures/items/ring_of_the_deep_well.png",
+  "rarity": "epic",
+  "description": "Wells and springs in one band.",
+  "equip": { "slot": "accessory", "modifiers": { "maxMana": 30, "manaRegen": 0.2 }, "visible": false }
+}

@@ -25,6 +25,8 @@
         { "item": "item/bronze_tunic", "rarity": { "min": "rare", "max": "legendary" } },
         { "item": "item/bronze_cap", "rarity": { "min": "rare", "max": "legendary" } }
       ]
-    }
+    },
+    // An arcane ring now and then (the citadel's chests nest this table) (rings_arcane)
+    { "chance": 0.08, "rolls": 1, "entries": [ { "table": "rings_arcane" } ] }
   ]
 }

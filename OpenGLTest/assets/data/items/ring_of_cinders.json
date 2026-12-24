@@ -1,0 +1,9 @@
+{
+  // Ring of Cinders: a ring found only in chests (igloos and frozen caves; loot/rings_frost).
+  // Like every accessory it is unique: worn with other trinkets, only the strongest of each bonus counts. Sprite on the base ring (USER_TODO.md).
+  "name": "Ring of Cinders",
+  "texture": "assets/textures/items/ring_of_cinders.png",
+  "rarity": "rare",
+  "description": "Embers glow in it when the frost bites.",
+  "equip": { "slot": "accessory", "warmth": 0.3, "visible": false }
+}

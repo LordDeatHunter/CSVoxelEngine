@@ -28,6 +28,8 @@
     // A saddle: dungeon chests are the only source (no recipe), uncommon enough that a handful of chests finds one
     { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/saddle" } ] },
     // A volcano map: underground chests are its only source, a den's heart among the likeliest
-    { "chance": 0.25, "rolls": 1, "entries": [ { "item": "item/volcano_map" } ] }
+    { "chance": 0.25, "rolls": 1, "entries": [ { "item": "item/volcano_map" } ] },
+    // A crypt ring from the den's victims now and then (rings_crypt)
+    { "chance": 0.18, "rolls": 1, "entries": [ { "table": "rings_crypt" } ] }
   ]
 }

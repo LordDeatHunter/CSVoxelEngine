@@ -1,0 +1,9 @@
+{
+  // Ring of Dew: a ring found only in chests (desert caves, fossils and the pyramid; loot/rings_desert, loot/pyramid_rings).
+  // Like every accessory it is unique: worn with other trinkets, only the strongest of each bonus counts. Sprite on the base ring (USER_TODO.md).
+  "name": "Ring of Dew",
+  "texture": "assets/textures/items/ring_of_dew.png",
+  "rarity": "rare",
+  "description": "Always cool to the touch.",
+  "equip": { "slot": "accessory", "cooling": 0.3, "deepCooling": 0.15, "visible": false }
+}

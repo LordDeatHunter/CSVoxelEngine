@@ -23,6 +23,8 @@
         { "item": "item/leather_gloves", "rarity": { "min": "common", "max": "uncommon" } }
       ]
     },
-    { "chance": 0.2, "rolls": 1, "entries": [ { "item": "item/hearth_stone" } ] }
+    { "chance": 0.2, "rolls": 1, "entries": [ { "item": "item/hearth_stone" } ] },
+    // A frost ring now and then (rings_frost)
+    { "chance": 0.1, "rolls": 1, "entries": [ { "table": "rings_frost" } ] }
   ]
 }

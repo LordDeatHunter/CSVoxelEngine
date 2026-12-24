@@ -1,0 +1,13 @@
+{
+  // The crypt ring pool (Vitality, Mending), nested at low odds by the chests of crypts, barrows, spider dens and goblin
+  // hideouts, at better odds by their treasure chests (catacomb_reliquary, hideout_stash). Never crafted.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/ring_of_vitality", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } },
+        { "item": "item/ring_of_mending", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } }
+      ]
+    }
+  ]
+}

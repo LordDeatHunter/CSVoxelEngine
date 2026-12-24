@@ -1,0 +1,12 @@
+{
+  // The miners' ring pool (the Mole), nested by abandoned mining bases, cave outposts and deep forge halls, at better odds
+  // by the forge vault. Never crafted.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/ring_of_the_mole", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } }
+      ]
+    }
+  ]
+}

@@ -28,6 +28,8 @@
       ]
     },
     // A volcano map: underground chests are its only source, the shallow outposts the least likely
-    { "chance": 0.12, "rolls": 1, "entries": [ { "item": "item/volcano_map" } ] }
+    { "chance": 0.12, "rolls": 1, "entries": [ { "item": "item/volcano_map" } ] },
+    // A miner's ring now and then (rings_mines)
+    { "chance": 0.08, "rolls": 1, "entries": [ { "table": "rings_mines" } ] }
   ]
 }

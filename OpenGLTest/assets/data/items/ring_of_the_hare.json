@@ -1,0 +1,9 @@
+{
+  // Ring of the Hare: a ring found only in chests (the jungle's caves and its hideouts; loot/rings_jungle).
+  // Like every accessory it is unique: worn with other trinkets, only the strongest of each bonus counts. Sprite on the base ring (USER_TODO.md).
+  "name": "Ring of the Hare",
+  "texture": "assets/textures/items/ring_of_the_hare.png",
+  "rarity": "rare",
+  "description": "Light feet, quick feet.",
+  "equip": { "slot": "accessory", "modifiers": { "moveSpeed": 0.08 }, "visible": false }
+}

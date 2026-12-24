@@ -268,6 +268,9 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   the base ring's band untouched under the stones, and the family's grammar: one big stone = a pool (+HP ruby on gold,
   +mana sapphire on silver), three studs = regen (emeralds on copper, aquas on tin), and each crafted ring wears one
   parent's big stone flanked by the other's studs.
+- [ ] **Ring of Plenty** — `items/ring_of_plenty.png` (`tools/generate-ring-of-plenty-sprite.py`: the hand-drawn
+  `tin_ring.png` band repainted in a brass ramp with a sprout-green grain on the upper-left shoulder). 32x32, crisp alpha;
+  keep the base ring's band and the found rings' one-stone grammar, and read as food and harvest next to the others.
 - [ ] **Frostburn items** — `items/frostburn_shard.png`, `refined_frostburn.png` (the refined vulcanite ingot
   repainted), `rime_amulet.png` (`tools/generate-frostburn-sprites.py`). Keep the cold-fire ramp: violet-black
   through deep blue to an icy cyan-white, hot at the tip.
