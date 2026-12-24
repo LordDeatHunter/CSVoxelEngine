@@ -1,3 +1,4 @@
+using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
@@ -13,6 +14,9 @@ internal sealed class SoakTrait : ISpellTrait
         var world = hit.Cast.World;
         world.Wet.Mark(hit.Mob, world.Now + CircleCastConfig.WetSeconds * hit.Strength);
         if (StatusEffectRegistry.TryGet(BurnTrait.Effect, out var burning)) hit.Mob.Effects.Remove(burning);
-        if (!hit.Mob.IsMidAttack) hit.Mob.Shove(hit.Direction, CircleCastConfig.SoakShoveSpeed);
+        // A ground mob takes the flat part of the push, and a spell that came straight down has none
+        var push = hit.Mob.Flies ? hit.Direction : new Vector3(hit.Direction.X, 0f, hit.Direction.Z);
+        if (!hit.Mob.IsMidAttack && push.LengthSquared() > 1e-6f)
+            hit.Mob.Shove(push, CircleCastConfig.SoakShoveSpeed);
     }
 }

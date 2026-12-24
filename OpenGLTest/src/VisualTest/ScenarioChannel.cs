@@ -9,7 +9,8 @@ namespace VoxelEngine.VisualTest;
 /// <summary>
 /// A scenario's <c>channel</c> step: the cast button held for the step's seconds while the view turns evenly from
 /// where it looks onto the step's yaw and pitch, as a player sweeping a held spell does. With <c>parts</c> the staff
-/// in hand first gets that spell bound to its selected slot (free, as in creative). With <c>shots</c> it saves that
+/// in hand first gets that spell bound to its selected slot (free, as in creative). A spell that charges is cast as a
+/// tap whenever its pace allows, or with <c>charge</c> held that many seconds before each release. With <c>shots</c> it saves that
 /// many consecutive frames (<c>NN-name-KK.png</c>) from <c>shotAt</c> seconds in, which is what shows whether a held
 /// beam follows the view or jumps.
 /// </summary>
@@ -38,6 +39,9 @@ internal sealed class ScenarioChannel
         world.Update(deltaTime, keys);
         // The held button repeats its use; the cast's own pace refuses the ones that come too soon
         world.RightClick.TryUseOrBeginCharge(World.InteractionReach, out _);
+        // A spell that charges is let go after the step's `charge` seconds: at once (a tap) without one
+        if (world.RightClick.Charge.IsCharging && world.RightClick.Charge.HeldSeconds >= step.Charge)
+            world.RightClick.Charge.Release();
 
         if (_shotsTaken < step.Shots && _elapsed >= step.ShotAt)
         {
@@ -47,6 +51,7 @@ internal sealed class ScenarioChannel
         }
 
         if (_elapsed < step.Seconds) return false;
+        world.RightClick.Charge.Cancel();
         world.RightClick.SetUseHeld(false);
         _running = false;
         return true;

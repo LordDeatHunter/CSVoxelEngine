@@ -33,6 +33,11 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
     // The player id a scenario's stand-in passenger sits by (no connected player has it)
     private const int StandInId = 9001;
 
+    // Where the "side" view stands: to the caster's right, level with a point this far along the look, a little up
+    private const float SideViewBlocks = 9f;
+    private const float SideViewAheadBlocks = 4f;
+    private const float SideViewHeightBlocks = 1f;
+
     private readonly ScriptedKeyboard _keys = new();
     private readonly ScenarioChannel _channel = new();
     private int _step;
@@ -239,6 +244,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "channel":
                 if (_channel.Drive(world, step, _step, scenario, _keys, deltaTime, this))
                     Advance();
+                break;
+
+            case "view" when step.Mode == "side":
+                world.Camera.TestFrameFromSide(SideViewBlocks, SideViewAheadBlocks, SideViewHeightBlocks);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} view side");
+                Advance();
                 break;
 
             case "view":

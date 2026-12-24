@@ -34,15 +34,30 @@ internal abstract class SpellBody(FormCast cast, Vector3 position, Vector3 veloc
     /// <summary>Its sRGB color (its trail and the tint of its sprite); the cast's by default.</summary>
     public virtual Vector3 ColorSrgb => Cast.ColorSrgb;
 
+    /// <summary>What it is drawn as; the spell's sprite by default.</summary>
+    public virtual SpellBodyShape Shape => SpellBodyShape.Sprite;
+
+    /// <summary>The longest it may live, in seconds; a body that stands (a patch, a cloud) may ask for more.</summary>
+    public virtual float MaxLifeSeconds => CircleCastConfig.BodyLifeSeconds;
+
     /// <summary>Simulates <paramref name="deltaTime"/> seconds; false once it is over.</summary>
     public abstract bool Update(float deltaTime);
 
+    private bool _expired;
+
     /// <summary>What every side draws of it.</summary>
-    public SpellBodyView View => new(Id, Sprite, Position, Velocity, Radius, ColorSrgb);
+    public SpellBodyView View => new(Id, Sprite, Position, Velocity, Radius, ColorSrgb, Shape);
+
+    /// <summary>Ends the body at its next step without a landing: a caster's oldest, when a new one would pass
+    /// the cap.</summary>
+    internal void Expire() => _expired = true;
+
+    /// <summary>Whether it was told to end.</summary>
+    internal bool Expired => _expired;
 
     internal bool Step(float deltaTime)
     {
         Age += deltaTime;
-        return Age < CircleCastConfig.BodyLifeSeconds && Update(deltaTime);
+        return !_expired && Age < MaxLifeSeconds && Update(deltaTime);
     }
 }

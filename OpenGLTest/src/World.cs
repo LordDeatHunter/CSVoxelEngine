@@ -1130,8 +1130,9 @@ public class World
     /// <summary>Casts <paramref name="player"/>'s held staff's <paramref name="slot"/> through the one cast
     /// seam (see <see cref="SpellCaster.CastFor"/>), paced by <paramref name="pacing"/>; public for the
     /// dedicated server.</summary>
-    public CastVerdict CastFor(PlayerContext player, int slot, CastPacing pacing, double now, double slackSeconds) =>
-        Caster.CastFor(player, slot, pacing, now, slackSeconds);
+    public CastVerdict CastFor(PlayerContext player, int slot, CastPacing pacing, double now, double slackSeconds,
+        float charge = 0f) =>
+        Caster.CastFor(player, slot, pacing, now, slackSeconds, charge);
 
     /// <summary>The effect every accepted cast fires (see <see cref="SpellCaster.Effect"/>): by default
     /// <see cref="SpellEffects.Cast"/> in an authoritative world; tests may replace it.</summary>
@@ -1482,6 +1483,7 @@ public class World
         Ambient.UpdateProjectileTrails((float)deltaTime);
         // The server's spell bodies fly on between its snapshots
         Circles.Board.Advance((float)deltaTime);
+        RightClick.Charge.Update();
         Feedback?.Update((float)deltaTime);
         _skeletonRattle?.Tick((float)deltaTime, Skeletons, Camera.Position);
         if (_wildlifeCalls != null)
@@ -1706,6 +1708,7 @@ public class World
         Shrapnel.AppendTo(_projectiles);
         Spells?.Update((float)deltaTime);
         Circles.Update((float)deltaTime);
+        if (!_serverMode) RightClick.Charge.Update();
         Ambient.UpdateSplashes((float)deltaTime);
         Ambient.UpdateProjectileTrails((float)deltaTime);
         Feedback?.Update((float)deltaTime);

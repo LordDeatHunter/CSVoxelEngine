@@ -64,7 +64,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                       #   namespaces mirror the test folders (VoxelEngine.Tests.<folder>)
   VoxelEngine.Tests.csproj            # the test project (references the game, the server and DevStudio)
   GlobalUsings.cs                     # VoxelEngine.Core, VoxelEngine.Chunks, VoxelEngine.Content and VoxelEngine.Tests.Support
-  Support/                     # cross-area fixtures: PlayerListRecord (a NetMessage.PlayerList read as the loopback tests need it),
+  Support/                     # cross-area fixtures: CastingServer (a loopback server on a flat floor with mages, mobs
+                               #   and what each client was sent),
+                               #   PlayerListRecord (a NetMessage.PlayerList read as the loopback tests need it),
                                #   TestContent (the headless content load, and
                                #   SwapIn/RestoreReal for the registry-swap tests), SyntheticContentRoot (a
                                #   temp asset root with N extra stone copies, so ids pass 255), TestInventory (a pre-stocked Inventory),
@@ -169,7 +171,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   chunk volume), draw order, buffer pool, an incomplete region waiting for its last column;
                                #   LodMeshDensityProbe, a measurement harness printing real regions' vertex budget;
                                #   Cells/LodScanCostProbe, the scanner's ms per column and a hash of every recorded cell
-  Magic/                       # (Arcana/Casting/SpellFormsTests: the form and trait registries, the bodies' wire form)
+  Magic/                       # (Arcana/Casting/SpellFormsTests: the form and trait registries, the bodies' wire form;
+                               #   FormRulesTests, TraitRulesTests: a rule per form and per trait on a CastingServer;
+                               #   SpellChargeTests: the charge rule, its wire forms, every shape drawn)
                                #   the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
                                #   (Book/: the Arcanum's scan rules, hold clock, page and sketch, look label, prompt,
                                #   cards and codecs, BookScanRulesTests)
@@ -200,7 +204,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
                                #   a circle bound on the server, a refused bind, a held spray seen by a second client and
                                #   a first cast told to the caster alone: SpellCircleServerTests;
-                               #   a client mirroring a smoldering charcoal pile and its end, and a stamp mill's mix: CharcoalServerTests);
+                               #   a client mirroring a smoldering charcoal pile and its end, and a stamp mill's mix: CharcoalServerTests;
+                               #   a thrown, a ground and a held form seen by a second client and a charge the server
+                               #   times: FormsALoopbackTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters
@@ -531,6 +537,7 @@ tools/                                # asset generators: models, animation clip
                                       #   arcana/orb_fill.png: one glass shell, a hand-placed interior per aspect
   generate-arcana-works-tiles.py      # placeholder tiles of the alembic (bronze, rim, glass), the orb table and the gas pipe
                                       #   (generate-pipe-sprites.py's drawing in copper and violet); USER_TODO.md
+  generate-spell-shapes.py            # the gray shape strips of the spell bodies (textures/arcana/fx/shape_*.png and .json)
   generate-arcana-fx.py               # the effect strips and their JSON (textures/arcana/fx/): palettes, gas, gas_top,
                                       #   scan, tip glow, the tiling check; no randomness
   arcana_fx_kit.py                    # its drawing kit: grid, hashes, periodic noise, shape masks, cleanup, the fields

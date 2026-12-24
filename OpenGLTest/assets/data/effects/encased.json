@@ -1,0 +1,9 @@
+{
+  // The encase trait's hold (EncaseTrait): frozen solid in a block of ice that is only drawn. It neither moves nor
+  // strikes; no damage of its own, no HUD icon yet.
+  "name": "Encased",
+  "durationSeconds": 3,
+  "moveFactor": 0.02,
+  "attackFactor": 0.02,
+  "tint": [170, 220, 255]
+}

@@ -8,9 +8,10 @@ namespace VoxelEngine.Networking;
 
 /// <summary>
 /// The wire form of the spell bodies near a player (<see cref="NetMessage.SpellBodies"/>): a count byte, then per
-/// body its id, its sprite byte, its position and velocity, its radius and its color as three bytes. The reader
-/// refuses, as <see cref="InvalidDataException"/>, a non-finite position or velocity and a radius that is not a
-/// body's (0..<see cref="MaxRadius"/>).
+/// body its id, its sprite byte, its position and velocity, its radius, its color as three bytes and its
+/// <see cref="SpellBodyShape"/> byte. The reader refuses, as <see cref="InvalidDataException"/>, a non-finite position
+/// or velocity and a radius that is not a body's (0..<see cref="MaxRadius"/>); a shape this build does not know is
+/// kept as its byte and drawn as nothing.
 /// </summary>
 public static class SpellBodiesCodec
 {
@@ -39,6 +40,7 @@ public static class SpellBodiesCodec
             writer.Write(body.Velocity);
             writer.Write(body.Radius);
             writer.Write(ToByte(body.ColorSrgb.X)).Write(ToByte(body.ColorSrgb.Y)).Write(ToByte(body.ColorSrgb.Z));
+            writer.Write((byte)body.Shape);
         }
     }
 
@@ -56,7 +58,7 @@ public static class SpellBodiesCodec
             if (!IsFinite(position) || !IsFinite(velocity) || !float.IsFinite(radius) || radius < 0f || radius > MaxRadius)
                 throw new InvalidDataException("spell body with a non-finite or oversized field");
             var color = new Vector3(reader.ReadByte(), reader.ReadByte(), reader.ReadByte()) / 255f;
-            into.Add(new SpellBodyView(id, sprite, position, velocity, radius, color));
+            into.Add(new SpellBodyView(id, sprite, position, velocity, radius, color, (SpellBodyShape)reader.ReadByte()));
         }
     }
 

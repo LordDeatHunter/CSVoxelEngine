@@ -86,6 +86,12 @@ public sealed class SpellReading
     /// <summary>Seconds it lasts (0 for an instant form).</summary>
     public float Duration { get; }
 
+    /// <summary>The same spell with its price, power, reach and size multiplied: what a charge makes of it
+    /// (<see cref="Casting.Charging.SpellCharge.Charged"/>). Its key, and so the spell it is, stays.</summary>
+    internal SpellReading Scaled(float cost, float power, float reach, float size) =>
+        new(Circle, Key, Heart, Places, Reactions, Active, Traits, Cost * cost, PaysWithHealth, Power * power,
+            Reach * reach, Size * size, Duration);
+
     /// <summary>The strength of <paramref name="traitId"/> in the spell, 0 when it has none.</summary>
     public int StrengthOf(string traitId)
     {

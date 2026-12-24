@@ -1,0 +1,47 @@
+using System;
+using System.Collections.Generic;
+using VoxelEngine.Magic.Sprites;
+
+namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+
+/// <summary>
+/// Draws the spell bodies that are more than a sprite, where frames are drawn: every <see cref="ISpellShape"/> class
+/// by its shape (<see cref="CastDiscovery{T}"/>), and for every body how long this side has seen it, which is what a
+/// spike rises and a vine grows in by on a client as in singleplayer. A shape this build has no class for draws
+/// nothing.
+/// </summary>
+internal sealed class SpellShapes
+{
+    private static readonly Dictionary<SpellBodyShape, ISpellShape> ByShape = Build();
+
+    private Dictionary<int, float> _seenAt = [];
+    private Dictionary<int, float> _stillSeen = [];
+
+    /// <summary>The shapes that have a class.</summary>
+    public static IEnumerable<SpellBodyShape> Known => ByShape.Keys;
+
+    /// <summary>Adds this frame's quads of every shaped body in <paramref name="views"/> at <paramref name="now"/>.</summary>
+    public void AppendTo(IReadOnlyList<SpellBodyView> views, float now, List<SpellSprite> sprites)
+    {
+        _stillSeen.Clear();
+        foreach (var view in views)
+        {
+            if (view.Shape == SpellBodyShape.Sprite) continue;
+            var seenAt = _seenAt.GetValueOrDefault(view.Id, now);
+            _stillSeen[view.Id] = seenAt;
+            if (ByShape.TryGetValue(view.Shape, out var shape))
+                shape.Draw(new ShapeBody(view, now - seenAt, now), sprites);
+        }
+        (_seenAt, _stillSeen) = (_stillSeen, _seenAt);
+    }
+
+    private static Dictionary<SpellBodyShape, ISpellShape> Build()
+    {
+        var shapes = new Dictionary<SpellBodyShape, ISpellShape>();
+        foreach (var shape in CastDiscovery<ISpellShape>.Instances)
+            if (!shapes.TryAdd(shape.Shape, shape))
+                throw new InvalidOperationException(
+                    $"Two spell shapes claim '{shape.Shape}': {shapes[shape.Shape].GetType().Name} and {shape.GetType().Name}.");
+        return shapes;
+    }
+}

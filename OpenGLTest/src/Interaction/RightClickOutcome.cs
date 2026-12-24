@@ -15,6 +15,8 @@ public enum RightClickOutcome
     Place,
     /// <summary>The held staff cast its selected slot.</summary>
     Cast,
+    /// <summary>The held staff began charging its selected slot (<see cref="ChargeCasting"/>): letting go casts it.</summary>
+    CastCharge,
     /// <summary>A spell table took it: a local player opens the spell builder (client-side only).</summary>
     SpellTable,
     /// <summary>The held codex took it: a local player opens the codex screen (client-side only).</summary>

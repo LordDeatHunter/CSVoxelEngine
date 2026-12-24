@@ -91,6 +91,8 @@ public static class WorldIntentCodec
                 writer.WriteId(intent.Recipe);
                 break;
             case NetIntentKind.Cast:
+            case NetIntentKind.ChargeStart:
+            case NetIntentKind.ChargeRelease:
                 writer.Write((byte)intent.Slot);
                 break;
             case NetIntentKind.Forge:
@@ -136,7 +138,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.ScanCancel)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.ChargeRelease)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -257,6 +259,8 @@ public static class WorldIntentCodec
                     Slot: reader.ReadBool() ? 1 : 0);
             }
             case NetIntentKind.Cast:
+            case NetIntentKind.ChargeStart:
+            case NetIntentKind.ChargeRelease:
             {
                 var slot = reader.ReadByte();
                 if (slot >= SpellConfig.StaffMaxSlots)

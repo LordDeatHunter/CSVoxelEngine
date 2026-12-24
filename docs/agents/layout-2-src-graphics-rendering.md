@@ -72,6 +72,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       RightClickAction.cs      # World component: the right-click chain (TryUseSelected: stations, the spell table,
                                #   a staff's cast, the item's use, placement; one overload hands back the outcome)
                                #   and the timed use charge
+      ChargeCasting.cs         # the local player's spell charge: begun by a held right-click on a staff, released as a
+                               #   cast, dropped by a slot change, a screen or a blow; predicts what the server times
       RightClickOutcome.cs     # what claimed a right-click: a station, a chest, the spell table, the codex, a waystone, a tower altar, the item's use, a placement or a cast
       SelectionOutlineMesh.cs  # GL-free selection outline: thin beams (no glLineWidth), one per segment
       HitboxUnionEdges.cs      # GL-free: the edge segments of the union of a block's hitboxes (no lines on seams)
@@ -267,8 +269,23 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           CastDiscovery.cs     # finds every form and trait class by reflection, so adding one edits no list
           SpellBody.cs, SpellBodyView.cs, SpellBodyBoard.cs # a thing in flight, its plain view, and the views posted or mirrored
           SpellLook.cs, WetMobs.cs, SpellDiscoveries.cs # a spell's color and sprite; the mobs soaked; the discovery flourish's queue
-          Forms/               # PlainBoltForm and BoltBody (the fallback), SprayForm, BoulderForm and BoulderBody, BeamForm
-          Traits/              # BurnTrait, ChillTrait, SoakTrait, HeavyTrait, PushTrait
+          SpellBodyShape.cs, TraitGate.cs # what a body is drawn as (the view's last field); a trait's once-per-while gate
+          HoldResistance.cs, StuckMetal.cs # who can be held and for how long (bosses never); the mobs with shards in them
+          Charging/            # SpellCharge (the charge rule: level, cost, the charged reading), HeldCharge (a player's
+                               #   held charge), ChargeLook (what the others are shown), ChargeOrbs (GL-free: the orbs' places)
+          Forms/               # PlainBoltForm and BoltBody (the fallback), SprayForm, BoulderForm and BoulderBody, BeamForm;
+                               #   SpikesForm, SpikeRunBody, SpikeBody; VinesForm, VineRunBody, VineBody; GroundRun (the
+                               #   walk along the ground both use); JetForm and JetArc; GustForm and GustBody; ChainForm,
+                               #   ChainJumps, ArcBody; LanceForm, LanceBody; VolleyForm, ShardBody; FormSight (the aim
+                               #   through plants), FormTargets and BodySweep (the mobs a form reaches)
+          Traits/              # BurnTrait, ChillTrait, SoakTrait, HeavyTrait, PushTrait; RootTrait, ChainTrait,
+                               #   LeechTrait and ThreadBody, StickTrait and StuckBody, LingerTrait, CloudTrait, ZoneTraits
+                               #   and ZoneBody, SplitTrait and SplinterBody, WitherTrait, EncaseTrait and IceBody,
+                               #   SkyfallTrait and SkyStrikeBody, TraitDamage
+          Shapes/              # drawing a shaped body: ISpellShape, SpellShapes (the registry), ShapeBody, ShapeStrips
+                               #   (the gray shape_* strips and their tint), and one class per shape (SpikeShape, VineShape,
+                               #   ArcShape, LanceShape, ShardShape, StuckShape, ThreadShape, PatchShape, CloudShape,
+                               #   IceShape, GustShape, CreepShape)
       Beams/                   # a beam's laser: SpellBeam (one laser: ends, color, glow, strength), SpellBeams (GL-free:
                                #   the flashed lasers, hold then fade), SpellBeamRibbon (GL-free: its camera-facing quad,
                                #   narrowed at the camera), SpellFlare and SpellFlareKind (GL-free: the tip and contact
@@ -276,7 +293,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Channels/                # a caster's held channel, apart from how it is drawn: HeldChannel (held, renewed, ended),
                                #   ChannelLook and ChannelForm (what it is drawn as), StaffLook and StaffLookCodec (what a
                                #   staff shows, on the player list), ChannelBeams (one followed beam per caster),
-                               #   ChannelStreams (a held stream's puffs from every caster's tip)
+                               #   ChannelStreams (a held stream's puffs from every caster's tip), ChannelJets (a held
+                               #   jet's ribbon from every caster's tip)
       Sprites/                 # the spells' animated strips: SpellStrip and SpellStripSet (arcana/fx strips by aspect),
                                #   SpellSprite (one billboard), SpellImpacts (the impact bursts), SpellSpriteRenderer
       Tip/                     # where magic leaves a staff: StaffTip (GL-free: the drawn tip and the rest-pose twin),

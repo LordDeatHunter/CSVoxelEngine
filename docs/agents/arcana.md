@@ -76,7 +76,9 @@ and orbs (`tools/arcana_art_common.py`), so gas, orbs and chips match; a test ke
 `assets/data/arcana/traits.json` maps a trait id to `name`, `verb` (for the description), `description` (what it does
 cast outward), `self` (what it does on a self-cast, the shape every self-targeted spell form reads) and its per-strength
 shares of `cost` (added) and `power`, `reach`, `size`, `duration` (fractions added to 1 and multiplied into the form's
-number). This is the vocabulary the spell-form session implements.
+number). This is the vocabulary the spell-form session implements. The "Cast outward" column of `root`, `chain`,
+`leech`, `stick`, `linger`, `cloud`, `split`, `wither`, `encase` and `skyfall` is built (see "Casting a circle" for how
+each is done and limited); the self-cast column is not.
 
 | Trait | Name | Cast outward | Self-cast | Per strength |
 |---|---|---|---|---|
@@ -403,28 +405,73 @@ the slot wheel, the HUD line and the tip's ready glow treat a circle like any sp
   heart's `form` key; a heart whose form has no class yet casts `PlainBoltForm`, a plain bolt in its color. Shipped:
   `SprayForm` (held: a cone from the tip that hurts and touches what stands in it every tick), `BoulderForm` (thrown:
   a `BoulderBody` that arcs, lands and bursts) and `BeamForm` (held: the old beams' channel and laser,
-  `ChannelForm.Beam`).
+  `ChannelForm.Beam`); and the seven of `Forms/` each with its own bodies: `SpikesForm` (frost: a `SpikeRunBody`
+  walks a `GroundRun` from the caster's feet toward the aim, a step up or down at a time, stopping at a wall or a wide
+  gap, and raises a `SpikeBody` per step that pierces what stands on it, stands a moment and shatters), `JetForm`
+  (water, held, `ChannelForm.Jet`: a narrow stream along `JetArc.Trace` that hurts, shoves mobs back and washes drops
+  along; drawn by `ChannelJets` as one ribbon, not the spray's puffs), `GustForm` (air: one wide short blast that
+  shoves mobs, drops and arrows, with a `GustBody` crescent sweeping out), `VinesForm` (growth: a `VineRunBody` creeps
+  along the ground, branches, holds the mobs it reaches and leaves `VineBody` runners that wither), `ChainForm`
+  (storm: instant, an `ArcBody` to what the aim meets and on through `ChainJumps`, farther through water, wet mobs and
+  mobs with metal in them; cast while wading it shocks the caster), `LanceForm` (blood: a fast, long, thin
+  `LanceBody` that pierces every mob on its line and feeds the caster along a `ThreadBody`) and `VolleyForm` (metal:
+  `VolleyForm.ShardsOf` shards in a tight fan, each a `ShardBody` that stays stuck in the wall or mob it hit for a
+  moment). The flying ones aim with `FormSight` (through plants, which `SpellAim` stops at); the ground ones start at
+  the caster's feet with a burst at the tip.
 - **A trait** (`ISpellTrait`) is what the ring adds. A form never names one: it reports `FormWorld.Hit` (a mob) and
   `FormWorld.Touch` (a cell) and reads the `FormTuning` the cast's `SpellTraits` shaped, so every trait works on every
   form. Shipped: `burn` (sets mobs on fire, burns plants, thaws), `chill` (slows, freezes water), `soak` (marks a mob
-  wet in `WetMobs`, puts fire out), `heavy` (more gravity, a harder landing), `push` (knockback). The other traits of
-  `traits.json` count in the reading's numbers and do nothing more yet.
+  wet in `WetMobs`, puts fire out), `heavy` (more gravity, a harder landing), `push` (knockback), and the ten below.
+  The remaining traits of `traits.json` count in the reading's numbers and do nothing more yet. A trait that must not
+  fire once per mob per tick (a held form hits many times a second) asks the cast's `TraitGate` first.
+  - `root`: holds the mob (`rooted` effect) through `HoldResistance.TryHold`, drawn as two crossed vines.
+  - `chain`: `ChainJumps` from the mob hit to the next ones in reach, an `ArcBody` per jump.
+  - `leech`: a share of the damage heals the caster, drawn as a `ThreadBody` back to the tip.
+  - `stick`: marks the mob in `StuckMetal` (the public query `StuckMetal.Has(mob)`, which storm reads) and a
+    `StuckBody` rides it, bleeding it until the mark runs out.
+  - `linger` and `cloud`: one `ZoneBody` per cast (a patch on the ground, a cloud hovering over it) that hurts what
+    comes into it and carries the cast's other traits to it, then goes.
+  - `split`: on a hit, strength + 1 `SplinterBody` copies scatter; a splinter never splits.
+  - `wither`: the `withering` effect (damage over time) and `FormWorld.Wilt` on wild plants around the hit.
+  - `encase`: the `encased` effect through `HoldResistance`, drawn as an `IceBody`; no cell is written.
+  - `skyfall`: a `SkyStrikeBody` lands a moment later where the spell did, only where `SkyfallTrait.SkyIsOpen`.
+- **Holding a mob** (`HoldResistance`): a boss and a miniboss (the entity's data flags) are never held, a big body
+  only for a share of the time, and a mob just released cannot be held again for `TraitEffectConfig.HoldRestSeconds`.
+  Every form or trait that holds, lifts, pulls or throws asks it (`FormTargets.Shove` for a push).
+- **Charging** (`Charging/`, `Interaction/ChargeCasting`): a form that is not held is charged by holding the button.
+  The cast leaves when the button is let go: under `SpellChargeConfig.TapSeconds` it is the plain cast, past it
+  `SpellCharge.LevelOf` fills to 1 and `SpellCharge.Charged` scales the reading (power, size, reach, and the cost by
+  more than the power, so a charge is never a bargain; `Affordable` stops the level at what the caster can pay). The
+  charge (`HeldCharge`, on `PlayerContext.Charge`) is dropped by another slot or item, a blow of
+  `SpellChargeConfig.InterruptDamage` or more, death, an open screen, or `MaxHoldSeconds`. Orbs in the spell's colors
+  (`ChargeLook`, `ChargeOrbs`) circle the tip, closer and faster as it fills.
+- **Limits:** a caster keeps at most `FormFlightConfig.MaxBodiesPerCaster` bodies and the world
+  `CircleCastConfig.MaxBodies`; past either the oldest ends at its next step (`SpellBody.Expire`). No form or trait of
+  this set writes a short-lived block: ice, vines, patches and clouds are bodies.
 - **Bodies** (`SpellBody`) are what outlives a cast: the caster steps them (`CircleCaster.Update`), posts their views
   on `SpellBodyBoard`, and a client mirrors and extrapolates them (`NetMessage.SpellBodies`). They are drawn as
   animated strips (`Magic/Sprites/`, `assets/textures/arcana/fx/<aspect>_body|impact.png`,
-  `spell-sprite-fragment.glsl`); a held stream's puffs are `ChannelStreams`.
+  `spell-sprite-fragment.glsl`); a held stream's puffs are `ChannelStreams`. A body that is not a round sprite names
+  a `SpellBodyShape` (the view's last field; values 1 to 19 belong to the forms above), and the `ISpellShape` class of
+  that shape in `Shapes/` (found like a form) turns it into quads along its heading, from the gray
+  `arcana/fx/shape_<name>.png` strips (`ShapeStrips`) tinted with the spell's color. A standing shape carries its
+  heading in the view's velocity (`FormFlightConfig.HeadingScale`) and its half length in the radius.
 - **Everything leaves from the staff's tip** (`StaffTips`, `SpellAim.Resolve`): the caster's own view, third person
   and the other players draw a stream, a beam and a burst from the drawn tip, aimed at what the eye's ray hits.
 - **Blocks:** a form touches cells only through the status-effect block flags (`flammable`, `freezesTo`, `meltsTo`),
-  which content gives only to what a burn or a frost may safely change; no form breaks a block.
+  which content gives only to what a burn or a frost may safely change; no form breaks a block. `FormWorld.Wilt`
+  passes `wildOnly`, so a plant a player set down is left alone.
 - **Discovery:** the first accepted cast of a spell calls `ArcanaStudy.Discover` and raises
   `CircleCaster.Discovered`: singleplayer shows the flourish card (`SpellDiscoveries`, `SpellDiscoveryRenderer`) and
   a server queues `NetMessage.SpellDiscovered` for that player only. The Arcanum's spells page then shows the circle,
   the name (`SpellText.Name`, or the player's own through the page's RENAME), the description and the numbers.
 
-Tuning lives in `CircleCastConfig`. Filming: `channel` with `"circle"` (see `dev-tools.md`),
-`visual-examples/spell-forms.json`. `SpellFormsTests`, `SpellCircleServerTests` (the bind on a server, a refused
-bind, a held spray that hurts a mob and is listed for a second client, the discovery told to the caster alone).
+Tuning lives in `CircleCastConfig`, `FormFlightConfig` (the seven forms), `TraitEffectConfig` (the ten traits) and
+`SpellChargeConfig`. Filming: `channel` with `"circle"` and `"charge"` (see `dev-tools.md`),
+`visual-examples/spell-forms.json` and `forms-a.json`. `SpellFormsTests`, `SpellCircleServerTests` (the bind on a
+server, a refused bind, a held spray that hurts a mob and is listed for a second client, the discovery told to the
+caster alone), `FormRulesTests`, `TraitRulesTests`, `SpellChargeTests` and `FormsALoopbackTests` (a thrown, a ground
+and a held form on a server with a watching client, and the charge the server times).
 
 **How to add a form.** One file, no shared edits:
 
@@ -471,3 +518,7 @@ list's `StaffLook` (`ChannelForm.Stream`, with the cone's `Spread` and the `Spri
 players near them as `NetMessage.SpellBodies` (`SpellBodiesCodec`); an impact is a `SpellFx` with a sprite byte; and
 `NetMessage.SpellDiscovered` (the spell's key) goes to the caster alone, ahead of the study that holds it. See "The
 circle screen" and "Casting a circle".
+**Shapes and charging** (protocol 164): each body of `NetMessage.SpellBodies` ends with its `SpellBodyShape` byte; a
+jet is `ChannelForm.Jet` in the `StaffLook`, which now ends with the `ChargeLook` (orb count, two colors, level); and
+a client sends `WorldIntent.ChargeStart` and `ChargeRelease` (the slot). The server times the hold on its own clock
+(`IntentReplay`, forgiven `NetworkConfig.NetCastSlackSeconds`), so a client cannot claim a charge it did not hold.

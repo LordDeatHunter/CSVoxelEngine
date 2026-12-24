@@ -40,6 +40,45 @@ internal sealed class FormCast
     /// <summary>The seconds this delivery stands for: a held form's tick, 0 for a form cast once.</summary>
     public float Seconds { get; init; }
 
+    /// <summary>How much of a full charge the cast was released at, 0..1; 0 for a tap and for a held form. The
+    /// reading already carries what the charge added.</summary>
+    public float Charge { get; init; }
+
+    /// <summary>What this delivery's damage is multiplied by: 1 for the cast itself, a share for what a trait sent
+    /// on from it (a splinter, a patch's tick).</summary>
+    public float PowerScale { get; init; } = 1f;
+
+    /// <summary>Whether a trait sent this delivery on from another one (a jump, a splinter, a patch, a cloud, a bolt
+    /// from the sky). A trait that sends deliveries on does nothing for one of these, so nothing feeds itself.</summary>
+    public bool Secondary { get; init; }
+
+    /// <summary>This cast as a trait sends it on: from <paramref name="origin"/> along <paramref name="direction"/>,
+    /// at <paramref name="powerScale"/> of its damage, <see cref="Secondary"/>.</summary>
+    public FormCast SentOn(Vector3 origin, Vector3 direction, float powerScale) =>
+        Copy(origin, direction, origin + direction * Reading.Reach, false, PowerScale * powerScale, true);
+
+    /// <summary>The same cast leaving its origin along <paramref name="direction"/> instead: a form that aims by a
+    /// rule of its own (<see cref="Forms.FormSight"/>).</summary>
+    public FormCast Turned(Vector3 direction) => Copy(Origin, direction, Target, FromTip, PowerScale, Secondary);
+
+    private FormCast Copy(Vector3 origin, Vector3 direction, Vector3 target, bool fromTip, float powerScale,
+        bool secondary) => new()
+    {
+        Caster = Caster,
+        Reading = Reading,
+        Traits = Traits,
+        World = World,
+        Origin = origin,
+        Direction = direction,
+        Target = target,
+        FromTip = fromTip,
+        Continuing = Continuing,
+        Seconds = Seconds,
+        Charge = Charge,
+        PowerScale = powerScale,
+        Secondary = secondary,
+    };
+
     /// <summary>The spell's sRGB color (<see cref="SpellLook.ColorOf"/>).</summary>
     public Vector3 ColorSrgb => SpellLook.ColorOf(Reading);
 
@@ -48,5 +87,6 @@ internal sealed class FormCast
 
     /// <summary>The damage this delivery deals a mob it hits: the reading's power for a form cast once, a tick's
     /// share of <see cref="CircleCastConfig.HeldDamagePerPower"/> a second for a held one.</summary>
-    public float Damage => Reading.Held ? Reading.Power * CircleCastConfig.HeldDamagePerPower * Seconds : Reading.Power;
+    public float Damage =>
+        PowerScale * (Reading.Held ? Reading.Power * CircleCastConfig.HeldDamagePerPower * Seconds : Reading.Power);
 }

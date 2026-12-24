@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Arcana.Casting.Charging;
 using VoxelEngine.Player;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -58,20 +59,23 @@ internal static class CircleCastRules
     /// Judges a cast of <paramref name="slot"/> for <paramref name="player"/> at <paramref name="now"/>. With
     /// <paramref name="spend"/> the price is taken (free in creative); without it (a client's prediction) the pools
     /// are only checked. On <see cref="CastVerdict.Cast"/> the pace is marked and <paramref name="cast"/> describes
-    /// the cast; any other verdict changes nothing.
+    /// the cast; any other verdict changes nothing. A <paramref name="charge"/> (0..1 of a full one) is cut to what
+    /// the caster can pay for, and the cast is of the reading that charge makes (<see cref="SpellCharge.Charged"/>).
     /// </summary>
     public static CastVerdict TryCast(PlayerContext player, int slot, CastPacing pacing, double now,
-        double slackSeconds, bool spend, out CircleCast cast)
+        double slackSeconds, bool spend, out CircleCast cast, float charge = 0f)
     {
         cast = default;
-        var verdict = Prepare(player.Inventory, slot, out var staff, out var reading);
+        var verdict = Prepare(player.Inventory, slot, out var staff, out var plain);
         if (verdict != CastVerdict.Cast) return verdict;
-        if (!pacing.IsReady(now, slackSeconds, IntervalSeconds(reading!))) return CastVerdict.Cooldown;
+        if (!pacing.IsReady(now, slackSeconds, IntervalSeconds(plain!))) return CastVerdict.Cooldown;
         if (player.Health is not { } health) return CastVerdict.NoMana;
-        if (!Pay(health, reading!, player.IsCreative, spend)) return reading!.PaysWithHealth ? CastVerdict.NoHealth : CastVerdict.NoMana;
+        charge = SpellCharge.Affordable(plain!, health, player.IsCreative, charge);
+        var reading = SpellCharge.Charged(plain!, charge);
+        if (!Pay(health, reading, player.IsCreative, spend)) return reading.PaysWithHealth ? CastVerdict.NoHealth : CastVerdict.NoMana;
 
-        pacing.Mark(now, reading!.Held);
-        cast = new CircleCast(player, staff!, slot, reading, player.Eye, player.Forward, pacing.Continued);
+        pacing.Mark(now, reading.Held);
+        cast = new CircleCast(player, staff!, slot, reading, player.Eye, player.Forward, pacing.Continued) { Charge = charge };
         return CastVerdict.Cast;
     }
 
