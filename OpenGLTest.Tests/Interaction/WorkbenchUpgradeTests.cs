@@ -150,12 +150,12 @@ public sealed class WorkbenchUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void APlainClickWithABlockStillPlacesItOnTheBench()
+    public void ABlockThatIsNoUpgradeOpensTheBenchInsteadOfChangingIt()
     {
         var x = PlaceBench(8, 6);
         Hold(_world.Stone);
         Assert.True(Click(new Vector3(x, _y, 6)));
-        Assert.Equal(_world.Stone, _world.IdAt(x, _y + 1, 6));
+        Assert.Equal(BlockType.Air, _world.IdAt(x, _y + 1, 6));
         Assert.Equal(0, _world.StateAt(x, _y, 6) & ~3);
     }
 

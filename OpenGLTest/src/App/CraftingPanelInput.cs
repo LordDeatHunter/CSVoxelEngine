@@ -56,6 +56,7 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
         return SidePanelLayout.RecipeRowAt(Canvas(window), Screen, offset, recipes.Count) is { } row ? recipes[row] : null;
     }
 
+
     /// <summary>Opens a recipe on the crafting page, at the top of its card.</summary>
     internal void OpenRecipe(CraftingRecipe recipe)
     {
@@ -73,6 +74,8 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
         if (row < 0 || row >= recipes.Count)
             throw new InvalidOperationException($"Recipe row {row + 1} is not listed ({recipes.Count} rows).");
         OpenRecipe(recipes[row]);
+        // A scenario's frames run no gameplay input, which feeds the open card
+        view.Craft.AutoFeed(inventory);
     }
 
     /// <summary>Whether a left-click at <paramref name="window"/> would land on one of the side panel's buttons (a page

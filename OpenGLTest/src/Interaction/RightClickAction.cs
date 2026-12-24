@@ -348,6 +348,12 @@ internal sealed class RightClickAction
             outcome = RightClickOutcome.Container;
             return true;
         }
+        // So does a workbench, whose recipes are the local player's own business
+        if (Interactions.TryOpenWorkbench(maxDistance, player))
+        {
+            outcome = RightClickOutcome.Workbench;
+            return true;
+        }
         // A spell table claims the click before the staff casts; opening the builder is not a strike
         if (Interactions.TryOpenSpellTable(maxDistance, player))
         {

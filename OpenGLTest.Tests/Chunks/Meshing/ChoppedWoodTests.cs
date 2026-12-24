@@ -279,7 +279,7 @@ public sealed class ChoppedWoodTests : IDisposable
     }
 
     [Fact]
-    public void APlacedLogKeepsNoDamageAndStartsOverEachTime()
+    public void APlacedLogShowsNoBiteAndHealsOnceItIsLeftAlone()
     {
         var (world, cell) = WorldWithLog(WoodState.Detached);
         var damage = world.GetChunkManager().ChopDamage;
@@ -290,8 +290,18 @@ public sealed class ChoppedWoodTests : IDisposable
         Chop(world, 40, holding: true);
         Assert.True(world.LeftClick.BreakProgress > 0f);
         Assert.True(damage.IsEmpty);
+        var before = world.LeftClick.BreakProgress;
 
+        // Picked up again soon, the break goes on from where it was
         Chop(world, 3, holding: false);
         Assert.Equal(0f, world.LeftClick.BreakProgress);
+        Chop(world, 1, holding: true);
+        Assert.True(world.LeftClick.BreakProgress >= before);
+
+        // Left alone past its time, it starts over
+        Chop(world, 1, holding: false);
+        world.GetChunkManager().Wear.Update(PlayerConfig.BlockWearSeconds, PlayerConfig.BlockWearSeconds, world.GetChunkManager());
+        Chop(world, 1, holding: true);
+        Assert.True(world.LeftClick.BreakProgress < before);
     }
 }

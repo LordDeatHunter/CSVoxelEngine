@@ -8,8 +8,9 @@ namespace VoxelEngine.UI.InventoryPanel;
 /// <summary>
 /// The crafting tab's working state: which recipe is open, how many copies are wanted, and
 /// what the player has "fed" into each ingredient slot. Fed items are only a reservation —
-/// nothing leaves the pools until <see cref="Craft"/> runs. Switching recipes clears the
-/// reservation; closing the panel does too.
+/// nothing leaves the pools until <see cref="Craft"/> runs. An ingredient only one item fits is
+/// fed by itself (<see cref="AutoFeed"/>); the player only picks where there is a choice. Switching
+/// recipes clears the reservation; closing the panel does too.
 /// </summary>
 public sealed class CraftingSession
 {
@@ -99,6 +100,23 @@ public sealed class CraftingSession
             var before = FedAt(index).Count;
             FeedMore(index, inventory);
             if (FedAt(index).Count == before) return;
+        }
+    }
+
+    /// <summary>
+    /// Feeds every ingredient that only one item fits what the batch needs of it, as far as the stock goes, and releases
+    /// what a smaller batch no longer needs. Run once a frame while the panel is open, so it follows the batch, a craft
+    /// and anything picked up meanwhile.
+    /// </summary>
+    public void AutoFeed(Inventory inventory)
+    {
+        if (Recipe == null) return;
+        for (var i = 0; i < Recipe.Ingredients.Length; i++)
+        {
+            var ingredient = Recipe.Ingredients[i];
+            if (ingredient.HasAlternatives) continue;
+            var id = ingredient.AcceptedIds[0];
+            _fed[i] = new FedEntry(id, Math.Min(NeedAt(i), AvailableToFeed(id, inventory, exceptIndex: i)));
         }
     }
 

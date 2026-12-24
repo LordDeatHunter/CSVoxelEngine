@@ -630,9 +630,10 @@ public class Inventory
     /// Never saved or sent; each side scans its own world.</summary>
     public HashSet<int> NearStations { get; } = [];
 
-    /// <summary>The recipes the Craft tab lists: all of them in creative, only the affordable ones in survival.</summary>
+    /// <summary>The recipes the crafting page lists: all of them in creative; in survival the ones that can be crafted
+    /// now, then the ones that use something on hand but still miss something (drawn gray; they open but do not craft).</summary>
     public IReadOnlyList<CraftingRecipe> ListedRecipes(bool creative) =>
-        creative ? VoxelEngine.Content.ContentRegistry.CraftingRecipes : Craftable();
+        creative ? VoxelEngine.Content.ContentRegistry.CraftingRecipes : InventoryCrafting.InReach(this);
 
     /// <summary>Whether one craft of this recipe would succeed: ingredients on hand plus
     /// room for the result (consumption frees room first, so a full pool still crafts

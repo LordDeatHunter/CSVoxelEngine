@@ -13,8 +13,8 @@ namespace VoxelEngine.Chunks.Meshing;
 /// full-cube wood cell, so a damaged cell is drawn with a full-width, low slit cut into its hit face that
 /// gets deeper as the damage rises (<see cref="TreeWoodEmitter.EmitEaten"/>); the hitbox and collision
 /// stay the whole cube. Per world, owned by <see cref="ChunkManager"/>, written on the main thread by the local
-/// player's mining, on a server by the breaks its players abort, and on a client by the server's
-/// <c>ChopDamage</c> frames as well as its own predicted mining.
+/// player's mining, on a server by its players' (<see cref="Interaction.MinedDamage"/>), and on a client by the server's
+/// <c>BlockDamage</c> frames as well as its own predicted mining. Every other block's damage is <see cref="BlockWear"/>.
 /// </summary>
 public sealed class WoodDamage
 {

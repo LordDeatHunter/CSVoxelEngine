@@ -90,6 +90,8 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "wait":
                 _keys.ReleaseAll();
                 if (world.RightClick.IsUseCharging) world.RightClick.UpdateUseCharge((float)deltaTime);
+                // The button a "mine" held is let go
+                if (world.LeftClick.IsBreaking) world.LeftClick.UpdateBlockBreaking(deltaTime, isHolding: false);
                 world.Update(deltaTime, _keys);
                 TickTimed(deltaTime, step, "wait");
                 break;
@@ -124,9 +126,10 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 var wasSneaking = world.Camera.IsSneaking;
                 world.Camera.SetSneaking(step.On || wasSneaking);
                 FrameProfiler.Begin(ProfileSection.UsePlace);
-                world.RightClick.TryUseSelected(World.InteractionReach);
+                world.RightClick.TryUseSelected(World.InteractionReach, out var clicked);
                 FrameProfiler.End(ProfileSection.UsePlace);
                 world.Camera.SetSneaking(wasSneaking);
+                if (clicked == RightClickOutcome.Workbench) RunUi("place", u => u.OpenCraftingPage());
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} place/use{(step.On ? " (crouched)" : "")}");
                 Advance();
                 break;

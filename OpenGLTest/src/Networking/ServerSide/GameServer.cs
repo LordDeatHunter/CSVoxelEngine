@@ -159,6 +159,29 @@ public sealed class GameServer : IDisposable
         _transport.StartAcceptThread();
     }
 
+    // Whether the world stands still because nobody is online
+    private bool _worldPaused;
+
+    /// <summary>
+    /// Main thread, before <see cref="Pump"/>: one frame of the world. With nobody online the world stands still: no
+    /// clock, mob, crop, furnace or fluid moves until somebody joins. It is saved as it stops, since its autosave stops
+    /// with it. A world still loading, or whose spawn has not settled, runs on, so the first player finds it ready.
+    /// </summary>
+    public void UpdateWorld(double deltaTime)
+    {
+        var world = _state.World;
+        if (ClientCount > 0 || !world.IsPlaying || !world.LocalPlayer.SpawnSettled)
+        {
+            _worldPaused = false;
+            world.Update(deltaTime, null);
+            return;
+        }
+        if (_worldPaused) return;
+        _worldPaused = true;
+        world.Persistence.FlushAll();
+        Log.WriteLine("Nobody is online: the world is saved and paused until somebody joins");
+    }
+
     /// <summary>Main thread: applies every queued client message and runs the periodic broadcasts.</summary>
     public void Pump(double deltaTime)
     {

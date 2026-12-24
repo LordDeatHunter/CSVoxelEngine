@@ -130,6 +130,7 @@ OpenGLTest/
                                #   snapshots, its WriteHook, and its GPU slices (UpdateMesh, MarkMeshedHeadless); GenerateBlockData,
                                #   RestoreFrom and GenerateMeshData forward to WorldGen/ChunkTerrainFill, ChunkRestore
                                #   and Meshing/ChunkMeshBuilder
+      BlockWear.cs             # the damage of mined blocks left standing, per cell, forgotten a while after the last hit
       ChunkBlocks.cs           # a chunk's palette-compressed ids: Uniform (one id), Indexed (256-id palette + one index
                                #   byte per cell) or Direct (ushort per cell); one-way upgrades, FromDense compaction,
                                #   the single-writer lock-free rules, the thread-static DenseScratch

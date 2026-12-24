@@ -27,6 +27,28 @@ public sealed class MapLayoutTests
     }
 
     [Fact]
+    public void APinsNameStaysUnderItAndInsideTheMap()
+    {
+        var box = MapLayout.Minimap(Canvas);
+        var text = new Vector2(80f, 14f);
+        const float pin = 16f;
+        var middle = MapLayout.PinName(box.Center, pin, text, box);
+        Assert.Equal(box.Center.X, middle.X);
+        Assert.True(middle.Y - text.Y * 0.5f >= box.Center.Y + pin * 0.5f);
+
+        // Held to the rim at a side or the bottom, the whole name still reads inside the map and off the pin
+        foreach (var way in new[] { Vector2.UnitX, -Vector2.UnitX, Vector2.UnitY, Vector2.One })
+        {
+            var at = box.Center + way * 5000f;
+            MapLayout.ClampToRim(ref at, box, round: false, pin * 0.5f);
+            var name = MapLayout.PinName(at, pin, text, box);
+            Assert.True(MathF.Abs(name.X - box.Center.X) + text.X * 0.5f <= box.Size.X * 0.5f + 1e-3f);
+            Assert.True(MathF.Abs(name.Y - box.Center.Y) + text.Y * 0.5f <= box.Size.Y * 0.5f + 1e-3f);
+            Assert.True(MathF.Abs(name.Y - at.Y) >= (pin + text.Y) * 0.5f);
+        }
+    }
+
+    [Fact]
     public void AWorldPointRoundTripsThroughTheMapScreen()
     {
         var center = new Vector2(-123.5f, 456.25f);

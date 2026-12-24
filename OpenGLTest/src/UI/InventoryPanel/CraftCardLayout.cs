@@ -377,6 +377,8 @@ public sealed class CraftCardLayout
 
         for (var i = 0; i < Ingredients.Length; i++)
         {
+            // An ingredient with nothing to pick is fed by itself and has no controls
+            if (!Recipe.Ingredients[i].HasAlternatives) continue;
             if (InBox(point, IngMinusCenter(i, scroll), new Vector2(IngStepBox)))
                 return new CraftHit(CraftHitKind.IngMinus, i);
             if (InBox(point, IngPlusCenter(i, scroll), new Vector2(IngStepBox)))

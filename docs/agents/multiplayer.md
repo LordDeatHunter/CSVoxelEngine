@@ -178,6 +178,11 @@ page with `View.CreateThenHost`: its CREATE checks the port first (so a bad port
 the world and hosts it, and its BACK/ESC return to the host page. The port and the toggle start from the last host
 that started (`GameSettings.HostPort`/`HostUpnp`, restored by `HostSession.RestoreChoices`).
 
+**An empty server stands still.** Both servers run their world through `GameServer.UpdateWorld`: with nobody online the
+world is not updated at all (no clock, mobs, crops, furnaces or fluids), only the network is pumped, until somebody
+joins. It is saved once as it stops, since its autosave stops with it. A world still loading, or whose spawn has not
+settled, runs on (`SharedBreakServerTests`).
+
 **Hosting from the game.** The game hosts in process, the way both reference Godot projects run a listen server: the
 same `GameServer` over the same headless server-mode `World` the dedicated server runs, opened by the one shared
 launch (`Networking/Hosting/ServerLaunch.Start`: the save-format gate, the world source, the save store's lock, the
@@ -512,13 +517,19 @@ empty. Then, by kind:
   the client counts them (first hit at the start, then one per `Mining.BlockHitGapSeconds`, each dealing
   `Mining.BlockDamage`, summed in float — `BreakProgress.RequiredSeconds`), less
   `NetBreakSlackSeconds` of jitter, never with a tool `Mining.CanMine` refuses, and never after the
-  target or the held item changed; a server-creative player breaks at once. A natural trunk's break
-  counts on from its chop damage (`priorDamage`). A break that ends short (released, retargeted, held item
+  target or the held item changed; a server-creative player breaks at once. Every break counts on from the damage the
+  block already took (`priorDamage`, `MinedDamage.Of`): a natural trunk's for good (`ChunkManager.ChopDamage`, saved),
+  any other block's for `PlayerConfig.BlockWearSeconds` after the last hit (`ChunkManager.Wear`, `BlockWear`; never
+  saved; the server keeps it `NetBlockWearGraceSeconds` longer, so a client never counts on damage the server forgot).
+  **Shared breaks** (protocol 174, `ServerSide/SharedBreaks`): each hit the server's clock lands (the start's, then
+  `BreakProgress.TakeSwing`'s) is kept on the block, counts toward every other player's break of it
+  (`BreakProgress.AddPrior`) and goes to every client but the hitter's as a `BlockDamage` frame (`BlockDamageCodec`: the
+  total, what the hit dealt, whether the cell is natural wood; every damaged cell is sent on join too). A client mining
+  that very block adds the hit to its own count (`LeftClickAction.TryAddSharedHit`), any other takes the total, and
+  `WorldRenderer.RenderWornBlocks` draws the cracks. A break that ends short (released, retargeted, held item
   changed) sends `BreakAbort` (protocol 96) with the damage the client dealt: `BreakProgress.Abort` ends it and
   keeps the claim clamped between the damage it started with and what the hits that fit the server's clock could
-  deal (always short of the hardness), which a natural trunk stores in the server's `ChunkManager.ChopDamage`
-  (saved like singleplayer's) and broadcasts as a `ChopDamage` frame (`ChopDamageCodec`; every chopped cell is sent
-  on join too). **Block fires on the wire** (protocol 168): the burning cells are no block ids, so they travel as
+  deal (always short of the hardness), which the block keeps and everyone is sent. `SharedBreakServerTests`. **Block fires on the wire** (protocol 168): the burning cells are no block ids, so they travel as
   their own `BlockFire` frames (`BlockFireCodec`: per change the cell and either a set, with the elapsed and total
   burn seconds and a spark's face, or the reason it ended, `FireEnd` burnt, doused or gone; at most
   `BlockFireCodec.MaxChanges` a frame, a longer list is split). `ServerBroadcasts.BroadcastFires` drains
@@ -526,8 +537,8 @@ empty. Then, by kind:
   (`BlockFireManager.Snapshot`), and `ClientSession` applies both to the client world's own `Fires`
   (`ApplyNet`), which is what its renderer, embers, lights and ash puffs read. The set is global, not per streamed
   chunk: it is capped at `FireConfig.MaxCells`, and a fire in a chunk the client has not loaded simply draws nothing.
-  A strike is the existing item-use intent, decided on the server. The client stores chop damage for its mesher's bite and its own count (`ClientMirror.ApplyChopDamage`;
-  a block change to anything but wood clears a cell). While a break is in progress the server shows the others one
+  A strike is the existing item-use intent, decided on the server. The client stores the damage for the bite or the cracks and its own count (`ClientMirror.ApplyBlockDamage`;
+  a changed block clears its cell). While a break is in progress the server shows the others one
   `Punch` per hit at the held item's pace (`BreakProgress.TakeSwing` in `PlayerSessions.TickPlayers`), capped by
   `NetBreakSwingCapSeconds` and `NetBreakSwingGraceSeconds` so a lost abort cannot swing forever. The break itself is
   `World.BreakBlockFor` (forwarding to `BlockEditor.BreakBlockFor`), i.e. the full
@@ -1032,8 +1043,9 @@ connection, or SAVE & QUIT while connected, disposes the client world and return
 multiplayer page.
 
 **Chat** is universal: `ChatView`/`ChatLayout` (`OpenGLTest/src/UI/Hud/Chat.cs`, GL-free, tested) hold
-a 100-line log, a 200-char input, arrow-key history and the open flag. `T` opens it from a clean
-play state, `Enter` sends, `Escape` closes; while it is open the keyboard is withheld from the
+a 100-line log, a 200-char input, arrow-key history and the open flag. `Enter` or `/` opens it from a clean
+play state or over the map or the quest book (`GameplayInput.ChatMayOpen`; the mouse and `Escape` are then the chat's
+until it closes, and the page stays open under it), `Enter` sends, `Escape` closes; while it is open the keyboard is withheld from the
 camera exactly like a focused inventory field, and the log sits bottom-left above the hotbar
 (`ChatRenderer.DrawChat`, its own `UiPasses.RenderChat` UI pass). In singleplayer `ClientSession.
 SendChat` echoes locally; in multiplayer it sends `ChatSend` and the server's broadcast is the

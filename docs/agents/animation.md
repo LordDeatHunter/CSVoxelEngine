@@ -225,7 +225,8 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   late). A hit on tree wood also shakes leaves loose from the canopy above it (`TreeShudder` into
   `LeafParticleSystem.BurstCells`, `ParticleConfig.TreeShudder*`), and a heavy hit nudges the camera (`BreakKick`).
   Chopping a **natural** tree's wood (tree wood whose state is not `WoodState.Detached`; a placed log never) keeps its
-  damage **for good**: `LeftClickAction.RecordChop` stores the damage and the side face of the first
+  damage **for good** (any other block keeps its cracks a while, see "World intents" in `multiplayer.md`):
+  `LeftClickAction.KeepDamage` (through `MinedDamage`) stores the damage and the side face of the first
   hit in the world's `ChunkManager.ChopDamage` (`WoodDamage`), a break of that cell seeds its damage from it, so
   releasing, retargeting or switching tools never heals it, and it is saved with the world (`wood-damage.bin`,
   `WoodDamageCodec`, written by `WorldPersistence` when its version moved, read in the `World` constructor before any
@@ -619,7 +620,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
 - **Floating damage numbers**: a landed hit floats its damage over the mob (`World.DamageNumbers`, a
   fixed `DamageNumberPool` of `DamageNumberCapacity` that replaces its oldest number when full),
   drawn by `DamageNumberRenderer` right after the healthbars with their billboard shader and the HUD's
-  font atlas. Singleplayer sees every accepted `Mob.TakeDamage` through `Mob.HitsTaken` /
+  font atlas (`WorldTextBatch`, which the players' name tags share). Singleplayer sees every accepted `Mob.TakeDamage` through `Mob.HitsTaken` /
   `LastHitDamage` (compared around `MobStrikes.StrikeMob`, which punch, slice and throws all use); a client,
   which never damages a mob, floats the health drop between two `EntityList` snapshots, plus the health
   left on a mob that leaves the snapshot within `DamageNumberDeathRangeBlocks` of the camera (the

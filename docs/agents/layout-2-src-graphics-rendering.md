@@ -57,6 +57,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   opposite hinge, read off the state bytes) and the state a placed door starts with
       LeftClickAction.cs       # World component: the crosshair target, mining (UpdateBlockBreaking), punch and
                                #   slice, the look-at label and crosshair state
+      MinedDamage.cs           # where a mined block's damage is kept: WoodDamage for natural wood, BlockWear for the rest
       Mining.cs                # GL-free mining rules: the tools/requiresTool gate, the right-tool rule
                                #   (IsRightTool: anything else mines like a bare hand), block damage per
                                #   hit and hit pace shared by the break loop, the server's BreakProgress and the tests
@@ -407,7 +408,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PickupFxCodec.cs         # the PickupFx frame (item, rarity, position per pickup), bounds-checked, and which
                                #   queued pickups one player is sent (near)
       BlockFireCodec.cs        # the BlockFire frame (burning cells set with their clocks, or ended with the reason), bounds-checked
-      ChopDamageCodec.cs       # the ChopDamage frame (chopped trunk cells: damage and bite face), bounds-checked
+      BlockDamageCodec.cs      # the BlockDamage frame (mined cells: damage, bite face, the hit's share, natural wood), bounds-checked
       TreeFellCodec.cs         # the TreeFelled frame (pivot, direction, pivot-relative felled blocks), bounds-checked
       StationNetCodec.cs       # the StationState snapshot: campfires, querns, kilns, cast molds
       GrappleNetCodec.cs       # a grappling hook's look (state, point, rope) at the end of PlayerState and of each PlayerList entry
@@ -495,6 +496,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ServerState.cs         # what the components share: world, client and player tables,
                                #   pending connections, clock, join spawn, the operators and the hosting player
         ServerTransport.cs     # TCP listener, accept thread, per-connection reader threads
+        SharedBreaks.cs        # adds up what the players deal to one block: kept, counted toward the others' breaks, broadcast
         StaleStateGravity.cs   # the server's own gravity for a body whose client stopped reporting
         StreamRequests.cs      # chunk, column and far-LOD region requests and the LOD queue
         LodTransferCredit.cs   # pure per-client queued nonce and active-transfer ownership
@@ -960,6 +962,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         EntityHealthbarRenderer.cs # five hearts floating above every live mob, always facing the camera: one draw, the
                                #   rows (center + HeartFills) in an SSBO at binding 4, the quads built from the
                                #   vertex id by entity-heartrow-vertex.glsl on a two-slice sprite (shell, full)
+        NameTagRenderer.cs     # the other players' names over their heads
+        WorldTextBatch.cs      # short texts in the world facing the camera, one draw: damage numbers and name tags
         SideConfigRenderer.cs  # the wrench's side configuration panel: a row per side, LINKED/CUT, the four roles in EnderIO colors
         ForgeRenderer.cs       # a work station's recipe list: the station's name, the stacked input, a grid of recipe cards
                                #   (result icon, rarity name, input cost) with a hover look, CLOSE; geometry from ForgeLayout

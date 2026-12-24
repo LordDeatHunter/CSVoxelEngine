@@ -82,7 +82,7 @@ public sealed class InventorySearchTests
     }
 
     [Fact]
-    public void ARecipeJoinsTheSurvivalSearchOnlyOnceItCanBeMade()
+    public void ARecipeJoinsTheSurvivalSearchOnlyOnceSomethingItUsesIsOnHand()
     {
         var inventory = Inventory.Empty();
         // A hand recipe of stackables only, so stocking its ingredients is a plain Add and no station is needed
@@ -94,9 +94,7 @@ public sealed class InventorySearchTests
         Assert.Contains(InventorySearch.Search(query, inventory, creative: true, SearchScope.Recipes),
             h => h.Recipe == recipe);
 
-        foreach (var ingredient in recipe.Ingredients)
-            Assert.True(inventory.Add(ingredient.AcceptedIds[0], ingredient.Count));
-        Assert.True(inventory.CanCraft(recipe));
+        Assert.True(inventory.Add(recipe.Ingredients[0].AcceptedIds[0], 1));
         Assert.Contains(InventorySearch.Search(query, inventory, scope: SearchScope.Recipes), h => h.Recipe == recipe);
     }
 

@@ -119,6 +119,9 @@ internal sealed class InputEvents
             // Only a drawn link is clickable, and the click never reaches the world: mining, use and the middle
             // pick already stand aside while the chat is open
             case MouseButton.Left when chatView.IsOpen && gameplay.HudVisible && inputManager.Mouse != null:
+                // A drag begun before the chat opened over the map or the quest book ends with the button
+                gameplay.QuestBook.View.EndPress();
+                gameplay.Map.View.EndPress();
                 if (renderManager.Ui.Chat.LinkCommandAt(inputManager.Mouse.Position, chatView) is { } command)
                     chatView.Suggest(command);
                 break;
@@ -207,6 +210,9 @@ internal sealed class InputEvents
                                                              && button == MouseButton.Left && inputManager.Mouse != null:
                 panelInput.HandleInventoryScrollbarPress(inputManager.Mouse.Position);
                 panelInput.RowDrag.Press(inputManager.Mouse.Position);
+                return;
+            // The chat over the map or the quest book takes the mouse until it closes
+            case AppScreen.Playing when chatView.IsOpen && (gameplay.QuestBook.IsOpen || gameplay.Map.IsOpen):
                 return;
             case AppScreen.Playing when gameplay.QuestBook.IsOpen && !pauseMenuView.IsOpen
                                                                   && button == MouseButton.Left && inputManager.Mouse != null:

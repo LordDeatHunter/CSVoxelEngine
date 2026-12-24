@@ -196,7 +196,7 @@ public sealed class GameServerTests : IDisposable
         public readonly List<SpellFx> SpellFx = [];
         public readonly List<PickupFx> Pickups = [];
         public readonly List<TreeFell> Fells = [];
-        public readonly List<ChopDamageCodec.Cell> Chops = [];
+        public readonly List<BlockDamageCodec.Cell> Chops = [];
 
         public void Drain(NetworkClient client)
         {
@@ -321,10 +321,10 @@ public sealed class GameServerTests : IDisposable
                     case NetMessage.TreeFelled:
                         Fells.Add(TreeFellCodec.Read(reader));
                         break;
-                    case NetMessage.ChopDamage:
+                    case NetMessage.BlockDamage:
                     {
-                        var cells = new List<ChopDamageCodec.Cell>();
-                        ChopDamageCodec.Read(reader, cells);
+                        var cells = new List<BlockDamageCodec.Cell>();
+                        BlockDamageCodec.Read(reader, cells);
                         Chops.AddRange(cells);
                         break;
                     }

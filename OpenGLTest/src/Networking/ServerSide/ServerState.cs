@@ -39,9 +39,11 @@ internal sealed class ServerState(World world)
         !string.IsNullOrWhiteSpace(HostPlayer) && !string.IsNullOrWhiteSpace(name)
         && WorldNames.Slug(HostPlayer.Trim()) == WorldNames.Slug(name.Trim());
 
-    internal void Broadcast(byte[] payload)
+    /// <summary>Sends a frame to every client, except <paramref name="exceptPlayer"/>'s when it names one (0 names none).</summary>
+    internal void Broadcast(byte[] payload, int exceptPlayer = 0)
     {
         foreach (var client in Clients.Values)
-            client.Send(payload);
+            if (client.Id != exceptPlayer)
+                client.Send(payload);
     }
 }

@@ -1,6 +1,6 @@
 {
   "title": "Hammer Time",
-  "description": "Build an anvil and a bronze hammer. A copper hammer works it too, only slower.",
+  "description": "Build an anvil and a bronze hammer at a workbench. A copper hammer works it too, only slower.",
   "icon": "anvil",
   "pos": [-5, 9],
   "parents": ["bronze"],

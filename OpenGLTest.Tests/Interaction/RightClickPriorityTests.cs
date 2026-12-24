@@ -151,6 +151,36 @@ public sealed class RightClickPriorityTests : IDisposable
         Assert.Equal(_world.Stone, _world.IdAt(4, _world.Top + 1, 4));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AClickOnEitherHalfOfAWorkbenchOpensItAndACrouchedOnePlaces(bool sneaking)
+    {
+        var bench = ContentRegistry.RequireBlock("workbench").Id;
+        _world.Load(4, _world.Top, 4);
+        Assert.True(_world.Place(bench, new Vector3(4, _world.Top, 4), Vector3.UnitY));
+        var halves = (from x in Enumerable.Range(2, 5)
+                      from z in Enumerable.Range(2, 5)
+                      where ContentRegistry.IsCraftingStation(_world.IdAt(x, _world.Top + 1, z))
+                      select new Vector3(x, _world.Top + 1, z)).ToArray();
+        Assert.Equal(2, halves.Length);
+        _world.Player.Inventory.Add(_world.Stone, 4);
+        Assert.True(_world.Player.Inventory.PickBlock(_world.Stone));
+
+        foreach (var half in halves)
+        {
+            var held = _world.Player.Inventory.CountFor(_world.Stone);
+            // Straight down onto its top, where a stone fits
+            var eye = half + new Vector3(0.5f, 3f, 0.5f);
+            _world.Player.Aim(eye, -Vector3.UnitY);
+            // Aim copies the player's sneaking flag from its last movement; this click is crouched or not
+            _world.Player.Context.RemoteSneaking = sneaking;
+            Click(out var outcome);
+            Assert.Equal(sneaking, outcome != RightClickOutcome.Workbench);
+            Assert.Equal(sneaking ? held - 1 : held, _world.Player.Inventory.CountFor(_world.Stone));
+        }
+    }
+
     [Fact]
     public void WithNoBlockToClaimItTheBandageStartsCharging()
     {

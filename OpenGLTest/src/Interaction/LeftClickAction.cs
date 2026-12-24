@@ -20,7 +20,6 @@ using VoxelEngine.Simulation.Power;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen.Trees;
 
 namespace VoxelEngine.Interaction;
 
@@ -598,11 +597,11 @@ internal sealed class LeftClickAction
             _breakPower = Mining.BlockDamage(held, _breakingBlockId, Inventory.Equipment.HandBlockBonus);
             _breakHitSeconds = Mining.BlockHitGapSeconds(held, _breakingBlockId,
                 (Camera.Effects?.AttackFactor ?? 1f) * Inventory.Equipment.Stats.MiningFactor);
-            // A natural tree's wood keeps the damage it took (a placed log never keeps any); a connected client's
-            // comes from the server, which counts its own break on from the same damage (BreakProgress)
-            _breakNatural = BlockType.IsTreeWood(_breakingBlockId) && !WoodState.IsDetached(_breakState);
-            _breakDamage = _breakNatural && _chunkManager.ChopDamage.TryGet((int)_selectedBlockPosition.X,
-                (int)_selectedBlockPosition.Y, (int)_selectedBlockPosition.Z, out var kept) ? kept.Damage : 0f;
+            // The block still carries what it took lately (a natural tree's wood, whatever it ever took), from anyone; a
+            // connected client's comes from the server, which counts its own break on from the same damage (BreakProgress)
+            _breakNatural = MinedDamage.IsNaturalWood(_breakingBlockId, _breakState);
+            _breakDamage = MinedDamage.Of(_chunkManager, (int)_selectedBlockPosition.X, (int)_selectedBlockPosition.Y,
+                (int)_selectedBlockPosition.Z, _breakingBlockId, _breakState);
             // Seed the timer with the time since the last swing, up to a whole interval: after a pause the
             // loop below lands the first hit this frame (a tap counts as one hit), but a press right after
             // a swing waits out what is left of the pace instead of restarting it.
@@ -673,10 +672,10 @@ internal sealed class LeftClickAction
             _breakDamage += _breakPower;
 
             var breaks = _breakDamage >= _breakHardness;
-            if (BlockType.IsTreeWood(_breakingBlockId) && !breaks)
+            if (!breaks)
             {
-                ShudderCanopy(_breakingBlockPosition);
-                if (_breakNatural) RecordChop();
+                if (BlockType.IsTreeWood(_breakingBlockId)) ShudderCanopy(_breakingBlockPosition);
+                KeepDamage();
             }
             var kick = BreakKick.Strength(_breakHardness, breaks);
             if (kick > 0f) Camera.AddHitKick(Vector3.Zero, kick);
@@ -909,7 +908,7 @@ internal sealed class LeftClickAction
     }
 
     // A connected client tells the server a break it started ended short of breaking, with the damage it dealt in
-    // all: the server stops showing the swing and keeps a natural trunk's chop damage (BreakProgress.Abort)
+    // all: the server stops showing the swing and keeps the block's damage (BreakProgress.Abort)
     private void RaiseBreakAbort()
     {
         if (_isBreaking)
@@ -926,25 +925,29 @@ internal sealed class LeftClickAction
     }
 
     /// <summary>
-    /// Keeps the damage so far on the natural trunk cell being chopped for good (<see cref="WoodDamage"/>) and
-    /// remeshes its chunk when the slit in its face got deeper (<see cref="WoodDamage.BiteDepthPx"/>). The bite is
-    /// on the side face the first hit landed on; a hit on a top or bottom face shows none.
+    /// Keeps the damage so far on the block being mined (<see cref="MinedDamage"/>), so letting go does not undo it, and
+    /// remeshes its chunk when the slit in a natural trunk's face got deeper. The bite is on the side face the first hit
+    /// landed on; a hit on a top or bottom face shows none.
     /// </summary>
-    private void RecordChop()
+    private void KeepDamage()
     {
         var cell = _breakingBlockPosition;
-        int x = (int)cell.X, y = (int)cell.Y, z = (int)cell.Z;
-        var damage = _chunkManager.ChopDamage;
-        var before = ShownDepth(damage, x, y, z);
-        damage.Set(x, y, z, _breakDamage, _breakFace < 0 ? WoodDamage.NoFace : _breakFace);
-        if (ShownDepth(damage, x, y, z) != before)
+        if (MinedDamage.Keep(_chunkManager, (int)cell.X, (int)cell.Y, (int)cell.Z, _breakingBlockId, _breakState, _breakDamage,
+                _breakFace < 0 ? WoodDamage.NoFace : _breakFace))
             _chunkManager.ImmediateRemesh(VoxelCoords.ChunkPosOf(cell));
     }
 
-    // How deep the slit of the cell's stored damage is (0 with no damage or no side face)
-    private int ShownDepth(WoodDamage damage, int x, int y, int z) =>
-        damage.TryGet(x, y, z, out var entry) && entry.Face != WoodDamage.NoFace
-            ? WoodDamage.BiteDepthPx(entry.Damage, _breakHardness) : 0;
+    /// <summary>Adds another player's hit of <paramref name="damage"/> on <paramref name="cell"/> to the break in progress,
+    /// handing back what the block has taken in all; false when the local player is not mining that cell. The block still
+    /// waits for this player's own next hit (or the other's) to come down.</summary>
+    internal bool TryAddSharedHit(Vector3 cell, float damage, out float total)
+    {
+        total = 0f;
+        if (!_isBreaking || cell != _breakingBlockPosition || _breakHardness <= 0f) return false;
+        _breakDamage = MathF.Min(_breakDamage + damage, MathF.BitDecrement(_breakHardness));
+        total = _breakDamage;
+        return true;
+    }
 
     /// <summary>A hit on tree wood shakes some of the canopy above and around it loose.</summary>
     private void ShudderCanopy(Vector3 woodCell) =>

@@ -812,7 +812,7 @@ public class World
             }
 
             // The chop damage of natural trunks, before any chunk meshes so the first meshes already show it;
-            // a client's come from its server instead (ChopDamageCodec)
+            // a client's come from its server instead (BlockDamageCodec)
             if (!clientMode)
                 if (WoodDamageSaveReader.Read(_saveStore) is { } savedDamage)
                     _chunkManager.ChopDamage.Import(savedDamage);
@@ -1447,6 +1447,7 @@ public class World
             Camera.Update((float)deltaTime, keyboard, _chunkManager, _mobs);
 
         Placer.AdvancePlacePop(deltaTime);
+        _chunkManager.Wear.Update((float)deltaTime, PlayerConfig.BlockWearSeconds, _chunkManager);
         // A client's networks turn at the server's speeds (the station snapshot), from its own mirrored cells
         Power.Update((float)deltaTime, _chunkManager, authoritative: false);
         Machines.UpdateMirror((float)deltaTime, _chunkManager, Power);
@@ -1609,6 +1610,8 @@ public class World
         if (!_serverMode)
             LocalPlayer.UpdateHealth((float)deltaTime, _chunkManager);
         Placer.AdvancePlacePop(deltaTime);
+        _chunkManager.Wear.Update((float)deltaTime,
+            PlayerConfig.BlockWearSeconds + (_serverMode ? NetworkConfig.NetBlockWearGraceSeconds : 0f), _chunkManager);
         LocalPlayer.UpdatePlayerModel(deltaTime, _chunkManager);
 
         // The chunk update below times itself, so the player span closes here.

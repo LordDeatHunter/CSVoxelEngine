@@ -32,9 +32,10 @@ public enum BreakVerdict
 /// hardness, exactly as the client counts them:
 /// the first hit lands the moment mining starts and one more every
 /// <see cref="Mining.BlockHitGapSeconds(Item?, ushort, float)"/>, each removing
-/// <see cref="Mining.BlockDamage(Item?, ushort, float)"/> (a wrong tool's both the hand's, worn gloves' share included), counted on from the damage a
-/// natural trunk already took (its chop damage). <see cref="Abort"/> ends a break short of breaking and says how much of
-/// the damage the client claims its own clock allows, which a trunk keeps. A changed
+/// <see cref="Mining.BlockDamage(Item?, ushort, float)"/> (a wrong tool's both the hand's, worn gloves' share included), counted on from the damage the
+/// block already took (<see cref="MinedDamage"/>) and what other players deal to it meanwhile (<see cref="AddPrior"/>).
+/// <see cref="Abort"/> ends a break short of breaking and says how much of
+/// the damage the client claims its own clock allows, which the block keeps. A changed
 /// target or held item restarts the break, a refused tool never completes it, and a creative
 /// player breaks at once, except an unbreakable block, which nobody breaks. Any verdict ends the
 /// current break. GL-free; main thread only.
@@ -68,6 +69,32 @@ public sealed class BreakProgress
 
     /// <summary>Whether a break is in progress.</summary>
     public bool IsActive => _active;
+
+    /// <summary>The cell being mined.</summary>
+    public (int X, int Y, int Z) Cell => (_x, _y, _z);
+
+    /// <summary>The block being mined.</summary>
+    public ushort BlockId => _blockId;
+
+    /// <summary>What one hit of the break takes off the block; 0 when the tool is refused or nothing is mined.</summary>
+    public float HitDamage => _active && _allowed ? _hitDamage : 0f;
+
+    /// <summary>What the block has taken in all by the hits shown so far (<see cref="TakeSwing"/>), always short of its
+    /// hardness: only a completion breaks it.</summary>
+    public float DamageDealt => ShortOfBreaking(_priorDamage + (_swingsShown + 1) * HitDamage);
+
+    /// <summary>Whether the break in progress is of this cell.</summary>
+    public bool IsOn(int x, int y, int z) => _active && x == _x && y == _y && z == _z;
+
+    /// <summary>Another player dealt <paramref name="damage"/> to the block being mined: this break needs that much less.</summary>
+    public void AddPrior(float damage)
+    {
+        if (!_active || _hardness <= 0f) return;
+        _priorDamage = ShortOfBreaking(_priorDamage + damage);
+        _requiredSeconds = RequiredSeconds(_hardness, _hitDamage, _hitGapSeconds, _priorDamage);
+    }
+
+    private float ShortOfBreaking(float damage) => Math.Max(0f, Math.Min(damage, MathF.BitDecrement(_hardness)));
 
     /// <summary>
     /// Starts (or restarts) mining the cell (<paramref name="x"/>, <paramref name="y"/>,
@@ -174,7 +201,7 @@ public sealed class BreakProgress
     /// each hit deals <paramref name="damage"/> every <paramref name="hitGapSeconds"/>: hits are
     /// summed in float exactly like the client's loop, so both agree on the count. 0 for a block of
     /// hardness 0 (it pops on first contact); infinity when no number of hits would ever do it.
-    /// <paramref name="priorDamage"/> is what the block already took (a natural trunk's chop damage), the count's start.
+    /// <paramref name="priorDamage"/> is what the block already took, the count's start.
     /// </summary>
     public static double RequiredSeconds(float hardness, float damage, float hitGapSeconds, float priorDamage = 0f)
     {

@@ -470,6 +470,10 @@ public static class ContentRegistry
     /// <summary>Every block some crafting recipe names as its station (a workbench).</summary>
     public static IReadOnlySet<ushort> CraftingStationIds => StationIds;
 
+    /// <summary>Whether block <paramref name="id"/> is a crafting station, either half of a two-cell one.</summary>
+    public static bool IsCraftingStation(ushort id) =>
+        StationIds.Contains(id) || BlockType.ById[id] is { SideMainId: not 0 } side && StationIds.Contains(side.SideMainId);
+
     private static readonly HashSet<ushort> StationIds = [];
 
     /// <summary>First recipe making this id, or null when nothing crafts it.</summary>

@@ -41,6 +41,7 @@ internal sealed class CastingServer : IDisposable
         public readonly Dictionary<string, uint> ListedEffects = new();
         public readonly Dictionary<string, NetPlayerAction> ListedActions = new();
         public readonly List<SpellFx> SpellFx = [];
+        public readonly List<BlockDamageCodec.Cell> BlockDamage = [];
     }
 
     private readonly Dictionary<NetworkClient, Inbox> _inboxes = new(ReferenceEqualityComparer.Instance);
@@ -139,6 +140,11 @@ internal sealed class CastingServer : IDisposable
                         var fx = new List<SpellFx>();
                         SpellFxCodec.Read(reader, fx);
                         inbox.SpellFx.AddRange(fx);
+                        break;
+                    case NetMessage.BlockDamage:
+                        var damaged = new List<BlockDamageCodec.Cell>();
+                        BlockDamageCodec.Read(reader, damaged);
+                        inbox.BlockDamage.AddRange(damaged);
                         break;
                     case NetMessage.SpellBodies:
                         SpellBodiesCodec.Read(reader, inbox.Bodies);

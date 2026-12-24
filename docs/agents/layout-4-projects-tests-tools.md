@@ -220,7 +220,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   field forms hurting a mob and shown to a watcher in their shapes, a bubble, a starved
                                #   maw, a single repeat and a pulse's shattering: FieldFormsServerTests;
                                #   a body in the way of a placed block, a head stuck in a block and sand landing on a
-                               #   player and a mob: EntityBlockServerTests);
+                               #   player and a mob: EntityBlockServerTests;
+                               #   two players' hits adding up on one block, its damage kept, told and forgotten, and an
+                               #   empty server standing still: SharedBreakServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters, the heal aura (HealAuraTests)

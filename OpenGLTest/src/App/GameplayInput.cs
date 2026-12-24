@@ -111,6 +111,10 @@ internal sealed class GameplayInput
     internal bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
                               || SideConfig.IsOpen || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
 
+    // Whether Enter or "/" may open the chat: from play, or over the map or the quest book, which only draw under it (not
+    // while their group card's code field is typing). Any other panel owns the keyboard.
+    private bool ChatMayOpen => !PanelOpen || (QuestBook.IsOpen || Map.IsOpen) && !Group.View.CodeFocused;
+
     /// <summary>Whether the world holds still this frame (singleplayer only: a server keeps ticking, so a connected
     /// client's body keeps falling, swimming and being hit behind any menu): the pause menu is up, or (with
     /// <see cref="GameSettings.PauseInPanels"/> on) the [E] panel, quest book or map is open. An open chest panel only
@@ -266,13 +270,13 @@ internal sealed class GameplayInput
             SyncDeathScreen(w, deathUp);
         }
 
-        // Enter opens the chat: only from a clean play state, so it is never a hotkey while a panel,
-        // the pause menu or the chat itself already owns the keyboard. The chat must also have been
+        // Enter opens the chat where it may (ChatMayOpen), so it is never a hotkey while a panel with keys of
+        // its own, the pause menu or the chat itself already owns the keyboard. The chat must also have been
         // closed on the previous frame, or the Enter that just sent a line would reopen it at once.
         var enterPressed = inputManager.Keyboard?.IsKeyPressed(Key.Enter) == true
             || inputManager.Keyboard?.IsKeyPressed(Key.KeypadEnter) == true;
         if (enterPressed && !enterWasPressed && !chatWasOpen && !chatView.IsOpen && !pauseMenuView.IsOpen
-            && !PanelOpen && !deathUp)
+            && ChatMayOpen && !deathUp)
             chatView.Open();
         enterWasPressed = enterPressed;
         chatWasOpen = chatView.IsOpen;
@@ -280,7 +284,7 @@ internal sealed class GameplayInput
         // "/" opens the chat with the slash already typed, ready for a command
         var slashPressed = inputManager.Keyboard?.IsKeyPressed(Key.Slash) == true;
         if (slashPressed && !slashWasPressed && !chatView.IsOpen && !pauseMenuView.IsOpen
-            && !PanelOpen && !deathUp)
+            && ChatMayOpen && !deathUp)
         {
             chatView.Open();
             chatView.Input.Insert("/");
@@ -372,7 +376,10 @@ internal sealed class GameplayInput
         }
         // ...and so does a row drag, which lifts once the pointer leaves the press
         if (inventoryView.IsOpen)
+        {
             panelInput.RowDrag.Track();
+            inventoryView.Craft.AutoFeed(w.Inventory);
+        }
 
         // The [E] panel owns the mouse: clicks equip, hotbar keys rest, and the world runs on.
         // While a text field has focus, E is typing, not a close.
@@ -524,6 +531,9 @@ internal sealed class GameplayInput
                     panelInput.Chest.OpenLantern(w, w.RightClick.Lantern.Instance, w.RightClick.Lantern.Cell);
                 if (outcome == RightClickOutcome.Container)
                     panelInput.Chest.Open(w, w.RightClick.LastContainerCell);
+                // A workbench opens the [E] panel on its crafting page
+                if (outcome == RightClickOutcome.Workbench && rightPressed)
+                    panelInput.OpenCraftingPage();
                 // A chest cart opens the same panel on its chest
                 if (outcome == RightClickOutcome.Rail && rightPressed && w.Railway.Clicks.ChestCartClicked is { } chestCart)
                     panelInput.Chest.OpenCart(w, chestCart);

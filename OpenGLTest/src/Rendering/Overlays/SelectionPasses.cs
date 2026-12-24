@@ -219,6 +219,8 @@ internal sealed class SelectionPasses : IDisposable
         if (progress <= 0f) return;
 
         _owner.BreakShader.Use();
+        // The face quads wind either way; the outline turns culling off too, but cracks also draw with nothing selected
+        _gl.Disable(EnableCap.CullFace);
         _gl.DepthMask(false);
         _gl.Enable(EnableCap.Blend);
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);

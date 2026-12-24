@@ -17,7 +17,8 @@ namespace VoxelEngine.Rendering.Overlays;
 /// <list type="bullet">
 /// <item>the minimap under the top-right corner, north-up around the player, square (scissored) or round (clipped by
 /// the ui shader's <c>uClipCircle</c>), with the pins over it: arrows for players, hostile and neutral mobs, an icon
-/// per tamed animal, discovered waystone and place marked with a map (each kind's icon), a far player, place or own tamed
+/// per tamed animal, discovered waystone and place marked with a map (each kind's icon), another player's name under their
+/// arrow, a far player, place or own tamed
 /// animal held to the rim and any other far mob left out;</item>
 /// <item>the [M] map screen over the whole canvas, panned and zoomed by its <see cref="MapScreenView"/>, with the same
 /// pins, the name of the icon under the pointer, the pointer's block coordinates (only in creative or with a compass on the hotbar), the layer it shows and the
@@ -95,6 +96,7 @@ internal sealed class MapRenderer : IDisposable
             var size = SizeOf(pin.Kind);
             if (MapLayout.ClampToRim(ref at, inner, round, size * 0.5f) && !pin.HoldsToRim) continue;
             DrawPin(pin, at, size);
+            DrawPlayerName(pin, at, inner);
         }
         if (pins.Count > 0 && pins[^1] is { Kind: MapPinKind.Self } self)
             DrawPin(self, inner.Center, SizeOf(MapPinKind.Self));
@@ -116,6 +118,7 @@ internal sealed class MapRenderer : IDisposable
             var at = MapLayout.ToCanvas(pin.Position, view.Center, view.Zoom, whole.Center);
             if (!whole.Inset(-MapConfig.PlayerPinSize).Contains(at)) continue;
             DrawPin(pin, at, SizeOf(pin.Kind));
+            DrawPlayerName(pin, at, whole);
             if (pin.IsIcon && view.Hover is { } pointer
                 && Vector2.Distance(pointer, at) <= MapConfig.PlaceHoverRadius)
                 hovered = pin;
@@ -190,6 +193,14 @@ internal sealed class MapRenderer : IDisposable
         MapPinKind.Waystone or MapPinKind.Marked or MapPinKind.Dungeon or MapPinKind.Tamed => MapConfig.PlacePinSize,
         _ => MapConfig.MobPinSize,
     };
+
+    // Another player's name under their arrow; no other pin has one drawn all the time
+    private void DrawPlayerName(MapPin pin, Vector2 at, UiRect box)
+    {
+        if (pin is not { Kind: MapPinKind.Player, Label: { } name }) return;
+        var size = new Vector2(_ui.TextWidth(name, _ui.CountScale), MapConfig.PinNameHeight);
+        _ui.DrawTextMiddle(name, MapLayout.PinName(at, SizeOf(pin.Kind), size, box), _ui.CountScale, Rgba.White);
+    }
 
     // An arrow turned to its heading and tinted by kind, or an icon upright
     private void DrawPin(MapPin pin, Vector2 at, float size)

@@ -234,10 +234,12 @@ public sealed class CraftCardLayoutTests
         Expect(layout.BatchMaxCenter(scroll), new CraftHit(CraftHitKind.BatchMax));
         for (var i = 0; i < layout.Ingredients.Length; i++)
         {
-            Expect(layout.IngMinusCenter(i, scroll), new CraftHit(CraftHitKind.IngMinus, i));
-            Expect(layout.IngPlusCenter(i, scroll), new CraftHit(CraftHitKind.IngPlus, i));
+            // An ingredient only one item fits is fed by itself: it has nothing to press
+            var choice = layout.Recipe.Ingredients[i].HasAlternatives;
+            Expect(layout.IngMinusCenter(i, scroll), choice ? new CraftHit(CraftHitKind.IngMinus, i) : new CraftHit(CraftHitKind.None));
+            Expect(layout.IngPlusCenter(i, scroll), choice ? new CraftHit(CraftHitKind.IngPlus, i) : new CraftHit(CraftHitKind.None));
             var members = layout.Recipe.Ingredients[i].AcceptedIds;
-            for (var c = 0; c < members.Length; c++)
+            for (var c = 0; choice && c < members.Length; c++)
                 Expect(layout.ChipCenter(i, c, scroll), new CraftHit(CraftHitKind.MemberChip, i, members[c]));
         }
     }

@@ -28,8 +28,6 @@ internal sealed class SidePanelRenderer(GL gl, UIRenderer ui)
         var screen = ui.ScreenSize;
         ui.DrawPanelFrame(SidePanelLayout.Panel(screen));
         var recipes = inventory.ListedRecipes(creative);
-        // The count reads as the old Craft tab's did: what survival can make now, never a total that gives locked
-        // recipes away
         DrawPageButton(SidePage.Crafting,
             $"CRAFTING ({PanelTabLabels.Subtitle(inventory, InventoryCategory.Crafting, creative)})", view);
         DrawPageButton(SidePage.Equipment, "EQUIPMENT", view);
@@ -52,7 +50,8 @@ internal sealed class SidePanelRenderer(GL gl, UIRenderer ui)
         ui.Bevel.Button(SidePanelLayout.PageButton(page, ui.ScreenSize), label, true,
             view.Page == page ? AccentAmber : SlotBorderColor);
 
-    // The recipe list (or the recipe search's hits): ready recipes marked green, the open one picked
+    // The recipe list (or the recipe search's hits): ready recipes marked green, the ones missing something gray, the
+    // open one picked
     private void DrawRecipeList(Inventory inventory, InventoryView view, IReadOnlyList<CraftingRecipe> recipes, float time,
         float headingDegrees, bool creative)
     {

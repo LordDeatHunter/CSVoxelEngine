@@ -81,7 +81,7 @@ public sealed class HostedServer
         FrameProfiler.BeginWhole(section);
         try
         {
-            if (_pacer.TryTake(deltaTime, out var elapsed)) _world.Update(elapsed, null);
+            if (_pacer.TryTake(deltaTime, out var elapsed)) _server.UpdateWorld(elapsed);
             FrameProfiler.EndWhole(section);
             section = ProfileSection.HostNetwork;
             FrameProfiler.BeginWhole(section);

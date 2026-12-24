@@ -1,22 +1,23 @@
+using System.Linq;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.UI.InventoryPanel;
 
-/// <summary>The Craft tab's count: survival counts only the recipes it lists and never names the total; creative,
-/// which lists every recipe, does.</summary>
+/// <summary>The Craft tab's count: the recipes that can be crafted now out of the ones it lists, which in survival never
+/// names how many recipes there are; creative, which lists every recipe, does.</summary>
 public sealed class PanelTabLabelsTests
 {
     public PanelTabLabelsTests() => TestContent.EnsureLoaded();
 
     [Fact]
-    public void ASurvivalCraftTabCountsTheRecipesItListsAndNamesNoTotal()
+    public void ASurvivalCraftTabCountsTheReadyRecipesOutOfTheOnesItLists()
     {
         foreach (var inventory in new[] { Inventory.Empty(), TestInventory.Stocked() })
         {
+            var listed = inventory.ListedRecipes(creative: false);
             var subtitle = PanelTabLabels.Subtitle(inventory, InventoryCategory.Crafting, creative: false);
-            Assert.Equal(inventory.ListedRecipes(creative: false).Count.ToString(), subtitle);
-            Assert.DoesNotContain("/", subtitle);
+            Assert.Equal($"{listed.Count(inventory.CanCraft)}/{listed.Count}", subtitle);
         }
     }
 

@@ -20,6 +20,28 @@ internal static class InventoryCrafting
     internal static IReadOnlyList<CraftingRecipe> Craftable(Inventory inventory) =>
         ContentRegistry.CraftingRecipes.Where(inventory.CanCraft).ToArray();
 
+    /// <summary>The recipes the inventory's own materials lead to: the ones it can craft now, then the ones it holds at
+    /// least one ingredient of but cannot craft yet (another ingredient, the station or the room is missing).</summary>
+    internal static IReadOnlyList<CraftingRecipe> InReach(Inventory inventory)
+    {
+        var ready = new List<CraftingRecipe>();
+        var started = new List<CraftingRecipe>();
+        foreach (var recipe in ContentRegistry.CraftingRecipes)
+        {
+            if (inventory.CanCraft(recipe)) ready.Add(recipe);
+            else if (HoldsAny(inventory, recipe)) started.Add(recipe);
+        }
+        ready.AddRange(started);
+        return ready;
+    }
+
+    private static bool HoldsAny(Inventory inventory, CraftingRecipe recipe)
+    {
+        foreach (var ingredient in recipe.Ingredients)
+            if (AvailableFor(inventory, ingredient) > 0) return true;
+        return false;
+    }
+
     /// <summary>Whether the station <paramref name="recipe"/> names (if any) stands near the crafter, itself carrying the
     /// upgrade the recipe names (if any).</summary>
     internal static bool HasStation(Inventory inventory, CraftingRecipe recipe) =>

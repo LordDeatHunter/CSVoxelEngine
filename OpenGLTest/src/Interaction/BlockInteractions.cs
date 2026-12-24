@@ -806,6 +806,20 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
+    /// Right-click on either half of a crafting station (a block recipes name as their station, a workbench): claims the
+    /// click whatever is in hand, once an upgrade in hand has had its turn, unless the player is sneaking. No side
+    /// effect: a local player opens the crafting page from the <see cref="RightClickOutcome.Workbench"/> outcome, while a
+    /// server replaying the click claims it and does nothing.
+    /// </summary>
+    internal bool TryOpenWorkbench(float maxDistance, PlayerContext player)
+    {
+        if (player.IsSneaking) return false;
+        if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
+        return _chunkManager.TryGetCell((int)hit.X, (int)hit.Y, (int)hit.Z, out var id, out _)
+               && ContentRegistry.IsCraftingStation(id);
+    }
+
+    /// <summary>
     /// Right-click on a spell table (a block with <see cref="BlockType.SpellBuilder"/>): claims the
     /// click whatever is in hand (a crouched click with a block in hand places it before this is asked).
     /// No side effect and no block entity: the caller decides what to open, so a local player opens

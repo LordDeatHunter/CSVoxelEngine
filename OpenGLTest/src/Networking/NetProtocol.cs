@@ -121,9 +121,10 @@ public enum NetMessage : byte
     /// <summary>Server to every client: a tree it felled (<see cref="TreeFellCodec"/>), which each client runs as a
     /// cosmetic fall of its own; sent after the <see cref="BlockChanges"/> that took its cells.</summary>
     TreeFelled = 92,
-    /// <summary>Server to a client: chopped natural trunk cells (<see cref="ChopDamageCodec"/>), every one on join and
-    /// each change after, which the client's mesher draws as the bite and its own mining counts on from.</summary>
-    ChopDamage = 93,
+    /// <summary>Server to a client: what mined blocks have taken (<see cref="BlockDamageCodec"/>), every damaged one on
+    /// join and each change after, which the client draws (a trunk's bite, any other block's cracks) and its own mining
+    /// counts on from.</summary>
+    BlockDamage = 93,
     /// <summary>Client to server: a group action (<see cref="GroupNetCodec.WriteAction"/>): create, join by invite code
     /// or leave.</summary>
     GroupAction = 94,
@@ -448,7 +449,7 @@ public static class NetFraming
     /// instance (the creative panel's instance rows); an older peer would misread the frame.
     /// 95: <see cref="NetMessage.TreeFelled"/>, a felled tree each client runs as a cosmetic fall; an older client would
     /// drop the connection on the unknown message.
-    /// 96: <see cref="NetIntentKind.BreakAbort"/> and <see cref="NetMessage.ChopDamage"/>: a break that ends short is
+    /// 96: <see cref="NetIntentKind.BreakAbort"/> and <see cref="NetMessage.BlockDamage"/>: a break that ends short is
     /// reported, the others' swing stops with it and a natural trunk keeps its chop damage, synced to every client; an
     /// older server would drop the client for the unknown intent.
     /// 97: every <see cref="NetMessage.PlayerList"/> entry ends with a dead flag, which lays the player's body down on
@@ -642,8 +643,11 @@ public static class NetFraming
     /// regional danger tier.
     /// 173: track is mined blow by blow. A <see cref="NetIntentKind.RailStrike"/> on a span carries the distance along it,
     /// and <see cref="NetIntentKind.RailTurn"/> turns the end of track being placed; an older peer would misread the first
-    /// and refuse the second.</summary>
-    public const int ProtocolVersion = 173;
+    /// and refuse the second.
+    /// 174: every mined block keeps its damage a while and the players' hits on it add up, so
+    /// <see cref="NetMessage.BlockDamage"/> covers any block, comes with every hit and carries what the hit dealt and
+    /// whether the cell is natural wood; an older peer would misread it.</summary>
+    public const int ProtocolVersion = 174;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

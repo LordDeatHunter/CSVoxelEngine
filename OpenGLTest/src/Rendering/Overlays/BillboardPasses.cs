@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Graphics;
+using VoxelEngine.Networking.Client;
 using VoxelEngine.Magic.Beams;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Footprints;
@@ -62,6 +63,18 @@ internal sealed class BillboardPasses
         _owner.DamageNumbers.Render(numbers, camera.GetViewProjection(), camera.RenderEye, camera.ViewDirection,
             Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);
         // The number renderer binds the font atlas to unit 0.
+        Units.InvalidateTextureUnits();
+    }
+
+    /// <summary>Draws the other players' names over their heads (see <see cref="NameTagRenderer"/>), with the damage
+    /// numbers' depth and fog rules.</summary>
+    internal void RenderNameTags(Camera camera, List<RemotePlayer> players)
+    {
+        if (camera == null || players.Count == 0 || _owner.NameTags == null) return;
+
+        _owner.NameTags.Render(players, camera.GetViewProjection(), camera.RenderEye, camera.ViewDirection,
+            Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);
+        // The tag renderer binds the font atlas to unit 0.
         Units.InvalidateTextureUnits();
     }
 

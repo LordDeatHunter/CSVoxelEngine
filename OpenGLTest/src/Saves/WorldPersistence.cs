@@ -732,7 +732,8 @@ internal sealed class WorldPersistence
     /// (<see cref="ChunkManager.DrainMeshWork"/>) first, so this flush sees a quiescent world, then
     /// calls this, then <see cref="ChunkSaveStore.Shutdown"/> with
     /// <see cref="SaveConfig.SaveWriterShutdownTimeoutSeconds"/>, releases the geometry
-    /// and finally <see cref="WorldSeed.EndWorld"/>. Does nothing without a save store.
+    /// and finally <see cref="WorldSeed.EndWorld"/>. A server whose last player left calls it too
+    /// (<see cref="Networking.ServerSide.GameServer.UpdateWorld"/>), with the world still live. Does nothing without a save store.
     /// </summary>
     internal void FlushAll()
     {

@@ -73,6 +73,9 @@ public static class MapConfig
     public const float PlayerPinSize = 16f;
     public const float MobPinSize = 11f;
     public const float PlacePinSize = 16f;
+    // The height kept for another player's name under their pin, and the gap between the two
+    public const float PinNameHeight = 12f;
+    public const float PinNameGap = 1f;
     // A pointer within this many canvas units of an icon pin names it on the map screen
     public const float PlaceHoverRadius = 12f;
 }

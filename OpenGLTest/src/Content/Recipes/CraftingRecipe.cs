@@ -62,6 +62,10 @@ public sealed class CraftingRecipe
         /// <summary>Every id this ingredient accepts: the tag members, or just <see cref="Id"/>.</summary>
         public ushort[] AcceptedIds => MemberIds ?? [Id];
 
+        /// <summary>Whether there is anything to pick: more than one id fits. One that has none is fed by itself
+        /// (<see cref="UI.InventoryPanel.CraftingSession.AutoFeed"/>).</summary>
+        public bool HasAlternatives => MemberIds is { Length: > 1 };
+
         /// <summary>Whether this id satisfies the ingredient (single id or tag member).</summary>
         public bool Accepts(ushort id) => !IsTag ? id == Id : MemberIds != null && Array.IndexOf(MemberIds, id) >= 0;
     }

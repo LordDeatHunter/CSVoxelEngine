@@ -121,6 +121,12 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         panelInput.SetInventoryOpen(open);
     }
 
+    public void OpenCraftingPage()
+    {
+        RequirePlaying("place");
+        panelInput.OpenCraftingPage();
+    }
+
     public void SelectTab(string tab)
     {
         RequirePlaying("tab");

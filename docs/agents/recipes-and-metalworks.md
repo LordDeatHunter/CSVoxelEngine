@@ -16,8 +16,19 @@ card and the craft; the card adds "at a <station>"). The local player rescans ev
 its world right before it judges a `Craft` intent (`IntentReplay`), so the gate is the server's. The **workbench**
 (`workbench`, six oak planks and two logs; a pair two cells wide, see `sideHalf` in content-blocks-items.md) is the one
 station: the hafting of every metal tool and weapon (bronze up to magmasteel, lead, silver and gold), the shields, the
-bows, the metal chests and the clock need it; flint, copper and most wooden things stay hand-made. `WorkbenchTests`,
-the workbench case in `GameServerTests`; `visual-examples/workbench.json` (`VOXEL_TIME=147`).
+bows, the chests (the wooden one too), the anvil and the clock need it; flint, copper and most wooden things stay
+hand-made. A right-click on either half opens the [E] panel on its crafting page (`BlockInteractions.TryOpenWorkbench`,
+for any block a recipe names as its station; `RightClickOutcome.Workbench`, `InventoryPanelInput.OpenCraftingPage`)
+whatever is in hand, after an upgrade in hand had its turn; a crouched click with a block places it. `WorkbenchTests`,
+`RightClickPriorityTests`, the workbench case in `GameServerTests`; `visual-examples/workbench.json` (`VOXEL_TIME=147`).
+
+**The survival recipe list** (`InventoryCrafting.InReach`, through `Inventory.ListedRecipes`) holds what the materials on
+hand lead to: first the recipes that can be crafted now, then, grayed out, every recipe at least one of whose ingredients
+is on hand (another ingredient, the station or the room is missing). A gray one opens its card like any other, but CRAFT
+stays off and the status line says what is missing. The page button counts craftable out of listed. An ingredient only
+one item fits (`CraftingRecipe.Ingredient.HasAlternatives` false) is fed by itself, up to what the batch needs or the
+stock holds (`CraftingSession.AutoFeed`, every frame while the panel is open), and has no steppers; the player feeds only
+the ones with a choice. `CraftingInReachTests`; `visual-examples/shared-mining-and-crafting.json`.
 
 **Workbench upgrades.** A station's block lists the `upgrades` it can carry (`BlockDefinition.Upgrades`, compiled by
 `StationUpgradeParser` into `BlockType.Upgrades`, one `StationUpgrade` each: `name`, the `item` that sets it and comes
@@ -34,8 +45,8 @@ before the work stations): a right-click on either half with an item an upgrade 
 through `BlockInteractions.WriteCellState` (the edit hooks: saved, journaled to every client, remeshed at once) and spends
 one (`BlockInteractions.SpendStationInput`; creative spends nothing); one already set is claimed, spends nothing and
 toasts on the clicker's own screen. A crouched empty hand takes back the upgrade listed last of those set
-(`StationUpgrades.LastSet`), the bare-handed work stations' gesture; anything else falls through, so a plain click with a
-block still places against the bench. Breaking the station drops what it carries with its loot (`DropManager.SpawnLoot`
+(`StationUpgrades.LastSet`), the bare-handed work stations' gesture; anything else falls through and opens the crafting
+page. Breaking the station drops what it carries with its loot (`DropManager.SpawnLoot`
 reads the state byte, so a hand break of either half, a blast or a pop all return them; the side half drops nothing of
 its own; a creative break drops neither the bench nor its upgrades). Looks: `StationUpgradeModels` bakes `4 * 2^n`
 facing shapes, each upgrade combination drawing the last listed upgrade in it that shows on that half.

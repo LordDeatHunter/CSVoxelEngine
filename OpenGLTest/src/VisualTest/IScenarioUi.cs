@@ -12,6 +12,9 @@ public interface IScenarioUi
     /// <summary>Opens or closes the [E] panel.</summary>
     void SetPanelOpen(bool open);
 
+    /// <summary>Opens the [E] panel on its crafting page, as a click on a workbench does.</summary>
+    void OpenCraftingPage();
+
     /// <summary>Switches the [E] panel to a tab by name (<c>blocks</c>, <c>tools</c>, <c>misc</c>, <c>gear</c>, <c>crafting</c>).</summary>
     void SelectTab(string tab);
 

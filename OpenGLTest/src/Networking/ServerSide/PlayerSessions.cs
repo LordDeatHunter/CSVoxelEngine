@@ -22,6 +22,8 @@ internal sealed class PlayerSessions
     private readonly string _worldName;
     private readonly int _seed;
 
+    private readonly SharedBreaks _breaks;
+
     private readonly List<ClientConnection> _idleScratch = [];
     internal Action<ClientConnection>? ClientRemoved;
     // Raised once a player is gone from the tables (their group sees them offline)
@@ -33,6 +35,7 @@ internal sealed class PlayerSessions
         _chat = chat;
         _worldName = worldName;
         _seed = seed;
+        _breaks = new SharedBreaks(state);
     }
 
     internal void Join(ClientConnection client, PacketReader reader)
@@ -66,11 +69,11 @@ internal sealed class PlayerSessions
         SendInventory(client, player);
         SendQuests(client, player);
         SendStudy(client, player);
-        // Every chopped trunk cell, so its bite shows and this player's mining counts on from it
-        using (var chops = new PacketWriter(NetMessage.ChopDamage))
+        // Every chopped trunk and worn block, so its bite or cracks show and this player's mining counts on from it
+        using (var damaged = new PacketWriter(NetMessage.BlockDamage))
         {
-            ChopDamageCodec.Write(chops, ChopDamageCodec.Snapshot(_state.World.GetChunkManager().ChopDamage));
-            client.Send(chops.ToArray());
+            BlockDamageCodec.Write(damaged, BlockDamageCodec.Snapshot(_state.World.GetChunkManager()));
+            client.Send(damaged.ToArray());
         }
         // Every block on fire, so a player joining into a burning scene sees its flames
         var fires = new List<Simulation.Fire.FireChange>();
@@ -404,7 +407,10 @@ internal sealed class PlayerSessions
             player.TickStatus((float)deltaTime, chunks, _state.World.Campfires, climateSky, climateFires, _state.World.Fires);
             // A held break swings on for the others at its hit pace (its client sends only the start and the end)
             if (player.Breaking.TakeSwing(_state.Elapsed))
+            {
                 player.NoteAction(NetPlayerAction.Punch);
+                _breaks.Landed(player);
+            }
             // The players near hear a blow land and a death; the hurt player's own client plays its own
             if (SfxLibrary.PlayerDamageGroup(player.SoundedHealth, player.Status.Health) is { } damageSound)
                 _state.World.Sounds.PlayAt(damageSound, player.Position, player.Id);

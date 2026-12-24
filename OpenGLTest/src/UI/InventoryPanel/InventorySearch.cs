@@ -36,8 +36,8 @@ public readonly record struct SearchHit(
 /// GL-free matching behind the inventory panel's search field. A query narrows the panel to
 /// whatever it can act on right now: the items the player actually owns (blocks, misc and one
 /// row per tool kind) and the crafting recipes that make or consume a matching thing. A survival
-/// player only ever finds the recipes the Craft tab lists (<see cref="Inventory.ListedRecipes"/>),
-/// so a recipe out of reach stays locked away from the search as well. The
+/// player only ever finds the recipes the crafting page lists (<see cref="Inventory.ListedRecipes"/>),
+/// so a recipe nothing on hand goes into stays out of the search as well. The
 /// ranking puts a name that starts with the query ahead of a mere substring, and an owned item
 /// ahead of a recipe that produces it, so typing a few letters surfaces what is in hand first.
 /// </summary>

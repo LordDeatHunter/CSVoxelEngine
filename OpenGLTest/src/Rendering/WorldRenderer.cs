@@ -358,6 +358,7 @@ internal sealed class WorldRenderer
         // return, which would skip the passes below.
         SetGlow(renderManager, false);
         if (LeftClick.Rails.Mark is { } mark) renderManager.Rails.RenderCracks(Camera, mark);
+        RenderWornBlocks(renderManager);
         var placePopGrow = Placer.PlacePopGrowNow;
         if (LeftClick.HasSelectedBlock || LeftClick.BridgeCell != null || placePopGrow > 0f)
         {
@@ -496,12 +497,13 @@ internal sealed class WorldRenderer
         FrameProfiler.Begin(ProfileSection.GodraysPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.GodraysPass);
         renderManager.Screen.RenderMist(Camera);
-        // Healthbars, damage numbers and notice pips are depthless blended billboards: drawn before
+        // Healthbars, damage numbers, name tags and notice pips are depthless blended billboards: drawn before
         // the water and clouds, those would paint over them even when the bar is in front, and
         // drawn before the mist, it would veil them by the depth of whatever stands behind them
         // (the whole sky's worth for a bar seen against the sky). They carry their own distance fog.
         renderManager.Screen.BindSceneForBillboards();
         renderManager.Billboards.RenderEntityHealthbars(Camera, Mobs);
+        renderManager.Billboards.RenderNameTags(Camera, _remotePlayers);
         renderManager.Billboards.RenderDamageNumbers(Camera, DamageNumbers);
         if (_goblins != null)
             renderManager.Billboards.RenderNoticePips(Camera, _goblins.Goblins);
@@ -652,6 +654,25 @@ internal sealed class WorldRenderer
     {
         if (_pop.TryBuild(_chunkManager, blockPos, blockId, grow))
             renderManager.Selection.RenderBlockPop(Camera, _pop.Vertices, _pop.Indices, blockPos);
+    }
+
+    // The cracks of the blocks somebody mined and left standing (BlockWear), or that another player is mining now; the
+    // one under the local player's own tool draws with the selection, on the popping block
+    private void RenderWornBlocks(RenderManager renderManager)
+    {
+        const float range = PlayerConfig.BlockWearDrawBlocks;
+        foreach (var worn in _chunkManager.Wear.Blocks)
+        {
+            var cell = new Vector3(worn.X, worn.Y, worn.Z);
+            if (LeftClick.IsBreaking && LeftClick.BreakingBlockPosition == cell
+                || Vector3.DistanceSquared(cell, Camera.Position) > range * range
+                || !_chunkManager.TryGetCell(worn.X, worn.Y, worn.Z, out var id, out var state) || id != worn.BlockId)
+                continue;
+            var hardness = Mining.HardnessOf(id, state);
+            if (hardness > 0f)
+                renderManager.Selection.RenderBlockBreaking(Camera, cell, worn.Damage / hardness, blockId: id,
+                    boxes: HitboxesAt(cell, id));
+        }
     }
 
     /// <summary>

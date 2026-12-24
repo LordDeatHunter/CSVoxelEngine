@@ -129,7 +129,7 @@ public static class ServerProgram
                 last = now;
                 delta = Math.Clamp(delta, 0.0, 0.25);
 
-                gameWorld.Update(delta, null);
+                server.UpdateWorld(delta);
                 server.Pump(delta);
                 Thread.Sleep(1);
             }

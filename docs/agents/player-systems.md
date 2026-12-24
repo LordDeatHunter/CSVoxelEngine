@@ -51,6 +51,10 @@ with no hit test of its own yet (the quest book, the map, the circle screen, the
 (the buttons, the panel, a craft, a slot move; `SfxManager.PlayUi`) play on the mixer's dry bus, so they stay clear
 while the head is under water and every world sound is muffled (see "World sounds" in `multiplayer.md`).
 
+**Name tags.** Every other player's name floats over their head (`NameTagRenderer`, `RemotePlayer.Name`), hidden by
+terrain and by their death. It keeps its size on screen past `PlayerConfig.NameTagFullSizeBlocks` and fades out toward
+`NameTagRangeBlocks`; the scripted `standin` wears one too.
+
 **Map and minimap (U-10).** A minimap sits under the top-right corner whenever the HUD draws (F1 hides it), north-up
 around the player with the player's arrow turning, square or round (`GameSettings.MinimapRound`, saved with the settings,
 toggled on the map screen); M opens the **map screen** over the whole canvas (`App/MapInput`, owned by `GameplayInput`
@@ -92,7 +96,8 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   and every dungeon discovered (`Inventory.DungeonMarks`, below),
   the places rebuilt only when one of their lists' `Version` moves (each a `Core/VersionedSet`); on a cave slice only the
   mobs in its height band (`MapPins.ShowsMobAt`). On the minimap a far player, place or own tamed animal is held to the rim
-  (`MapPin.HoldsToRim`, `MapLayout.ClampToRim`) and any other far mob left out. An icon pin (`MapPin.IsIcon`) is drawn upright with its icon and shows
+  (`MapPin.HoldsToRim`, `MapLayout.ClampToRim`) and any other far mob left out. Another player's name stands under their arrow on both maps (`MapLayout.PinName`: slid
+  sideways to stay inside the map, over the arrow at its bottom edge). An icon pin (`MapPin.IsIcon`) is drawn upright with its icon and shows
   its label under the [M] map's pointer; a marked place's or dungeon's icon is its kind's (`MapPin.Icon`,
   `assets/textures/ui/map/<icon>.png`, loaded by `MapRenderer` the first time one draws). `MapPinsTests`, `MapLayoutTests`.
 - **Dungeon marks.** A dungeon kind whose file names a `mapIcon` (and `mapLabel`), the places to be conquered (the goblin

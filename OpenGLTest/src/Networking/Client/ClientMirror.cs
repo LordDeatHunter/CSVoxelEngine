@@ -149,20 +149,27 @@ internal sealed class ClientMirror
     private readonly List<(Vector3 Center, ushort BlockId)> _netFallingPrevious = [];
 
     /// <summary>
-    /// The server's chop damage of natural trunk cells (<see cref="NetMessage.ChopDamage"/>): stored (a damage of 0
-    /// clears the cell) so the mesher draws the bite and this client's mining counts on from it, with each chunk
-    /// whose cells changed remeshed.
+    /// The server's damage of mined blocks (<see cref="NetMessage.BlockDamage"/>): stored (a damage of 0
+    /// clears the cell) so the bite or the cracks draw and this client's mining counts on from it, with each chunk
+    /// whose trunk cells changed remeshed. Another player's hit on the very block this client is mining is added to its
+    /// own count, which already holds hits the server has yet to hear of.
     /// </summary>
-    internal void ApplyChopDamage(IReadOnlyList<ChopDamageCodec.Cell> cells)
+    internal void ApplyBlockDamage(IReadOnlyList<BlockDamageCodec.Cell> cells)
     {
         _netTouchedChunks.Clear();
-        var damage = _chunkManager.ChopDamage;
         foreach (var cell in cells)
         {
-            var changed = cell.Damage <= 0f
-                ? damage.Clear(cell.X, cell.Y, cell.Z)
-                : damage.Set(cell.X, cell.Y, cell.Z, cell.Damage, cell.Face);
-            if (changed && _chunkManager.ChunkAt(cell.X, cell.Y, cell.Z) is { } chunk)
+            var total = cell.Hit > 0f && _world.LeftClick.TryAddSharedHit(new Vector3(cell.X, cell.Y, cell.Z), cell.Hit, out var mine)
+                ? mine
+                : cell.Damage;
+            if (!cell.Wood)
+            {
+                if (_chunkManager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) && id != 0)
+                    _chunkManager.Wear.Set(cell.X, cell.Y, cell.Z, id, total);
+                continue;
+            }
+            if (_chunkManager.ChopDamage.Set(cell.X, cell.Y, cell.Z, total, cell.Face)
+                && _chunkManager.ChunkAt(cell.X, cell.Y, cell.Z) is { } chunk)
                 _netTouchedChunks.Add(chunk.Position);
         }
         foreach (var pos in _netTouchedChunks)
@@ -224,6 +231,8 @@ internal sealed class ClientMirror
             // Chop damage belongs to the wood that was there (the server forgets it the same way)
             if (!BlockType.IsTreeWood(change.Id))
                 _chunkManager.ChopDamage.Clear(change.X, change.Y, change.Z);
+            if (id != change.Id)
+                _chunkManager.Wear.Clear(change.X, change.Y, change.Z);
         }
 
         _netCells.FlushDirty(_chunkManager);

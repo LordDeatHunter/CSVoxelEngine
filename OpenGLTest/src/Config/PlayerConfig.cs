@@ -13,6 +13,21 @@ public static class PlayerConfig
     // opacity below is what keeps the black cracks from fully hiding the block underneath.
     public const int BreakOverlayFrames = 8;
     public const float BreakOverlayOpacity = 0.6f;
+    // How long a block somebody stopped mining keeps its damage (BlockWear), and how far away its cracks still draw
+    public const float BlockWearSeconds = 10f;
+    public const float BlockWearDrawBlocks = 32f;
+
+    // --- Name tags over the other players (NameTagRenderer) ---
+    // The gap from the eye to the name's foot, and its capitals' height up to the full-size distance, past which the name
+    // grows with distance to keep its size on screen
+    public const float NameTagLiftBlocks = 0.45f;
+    public const float NameTagCapHeightBlocks = 0.16f;
+    public const float NameTagFullSizeBlocks = 9f;
+    // How far away a name shows, and over how many blocks before that it fades out
+    public const float NameTagRangeBlocks = 64f;
+    public const float NameTagFadeBlocks = 12f;
+    // Names drawn at once
+    public const int NameTagCapacity = 32;
 
     // --- Camera and swing feel (Camera, SprintFov, StrafeTilt, SwingHitStop) ---
     // Degrees the view widens by at a full on-foot sprint, added to the base FOV and the punch

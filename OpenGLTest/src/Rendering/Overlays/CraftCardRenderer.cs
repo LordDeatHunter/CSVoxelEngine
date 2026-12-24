@@ -106,7 +106,7 @@ internal sealed class CraftCardRenderer
             var text = UiRect.FromTopLeft(new Vector2(card.Left + CraftCardLayout.Pad, card.Top + CraftCardLayout.Pad),
                 new Vector2(card.Size.X - 2f * CraftCardLayout.Pad, card.Size.Y - 2f * CraftCardLayout.Pad));
             using var _ = _ui.UseFont(UiFont.Body);
-            _ui.TextBlocks.Draw("Pick a recipe above, then feed it items and press CRAFT.", text, _ui.CountScale,
+            _ui.TextBlocks.Draw("Pick a recipe above, choose its items and press CRAFT.", text, _ui.CountScale,
                 TextDim, TextAlign.Center, middle: true);
             return;
         }
@@ -220,9 +220,13 @@ internal sealed class CraftCardRenderer
                 _ui.DrawTextCenteredY(_ui.FitText($"{fed.Count} / {need} fed", _ui.CountScale, layout.FedTextWidth(i, scroll)),
                     layout.FedTextLeft(i, scroll), fedIcon.Y, _ui.CountScale,
                     fed.Count >= need ? ReadyGreen : Rgba.White);
-            var ingStep = new Vector2(CraftCardLayout.IngStepBox);
-            DrawBoxButton(minus, ingStep, "-");
-            DrawBoxButton(plus, ingStep, "+");
+            // An ingredient only one item fits feeds itself, so it has no steppers
+            if (recipe.Ingredients[i].HasAlternatives)
+            {
+                var ingStep = new Vector2(CraftCardLayout.IngStepBox);
+                DrawBoxButton(minus, ingStep, "-");
+                DrawBoxButton(plus, ingStep, "+");
+            }
 
             var members = recipe.Ingredients[i].AcceptedIds;
             var picked = fed.MemberId;

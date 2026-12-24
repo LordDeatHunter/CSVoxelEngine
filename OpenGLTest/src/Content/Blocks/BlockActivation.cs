@@ -5,7 +5,7 @@ namespace VoxelEngine.Content.Blocks;
 /// <summary>
 /// Whether a block does something of its own on a right-click, read from what its definition declares (a chest, a
 /// waystone, a spell table, a door or trapdoor, a work station, a tanning vat, a kiln, bloomery or machine structure, a
-/// crank, clutch or machine, a crucible stand, a faucet, a quern, an ingot pile, a cast mold, a lantern). The
+/// crank, clutch or machine, a crucible stand, a faucet, a quern, an ingot pile, a cast mold, a lantern, a workbench). The
 /// right-click chain (<see cref="Interaction.RightClickAction"/>) never places a held block against such a block: its
 /// own interaction takes the click (or spends it when it refuses), and only a crouched click places against it.
 /// </summary>
@@ -21,6 +21,6 @@ public static class BlockActivation
                    or BlockRenderer.IngotPile
                || type.Power is { Kind: PowerKind.Crank or PowerKind.Clutch } or { Machine: not MachineKind.None }
                || type.CrucibleStand || type.IsFaucet || type.Lantern || ArcanaWorkProfile.Of(id) != null
-               || ContentRegistry.IsCastMold(id);
+               || ContentRegistry.IsCastMold(id) || ContentRegistry.IsCraftingStation(id);
     }
 }

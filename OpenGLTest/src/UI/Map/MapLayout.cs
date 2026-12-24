@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using VoxelEngine.UI.Widgets;
 
@@ -57,6 +58,17 @@ internal static class MapLayout
         if (clamped == offset) return false;
         point = box.Center + clamped;
         return true;
+    }
+
+    /// <summary>The middle of a pin's name of <paramref name="text"/> size: under the pin at <paramref name="pin"/>, slid
+    /// sideways to stay inside <paramref name="box"/>, and over the pin instead where the box ends too soon below it.</summary>
+    public static Vector2 PinName(Vector2 pin, float pinSize, Vector2 text, UiRect box)
+    {
+        var half = MathF.Max(0f, (box.Size.X - text.X) * 0.5f);
+        var x = Math.Clamp(pin.X, box.Center.X - half, box.Center.X + half);
+        var away = (pinSize + text.Y) * 0.5f + MapConfig.PinNameGap;
+        var fits = pin.Y + away + text.Y * 0.5f <= box.Center.Y + box.Size.Y * 0.5f;
+        return new Vector2(x, fits ? pin.Y + away : pin.Y - away);
     }
 
     /// <summary>The CENTER button, top-right of the map screen.</summary>

@@ -215,6 +215,13 @@ internal sealed class InventoryPanelInput
             : InventoryIntent.EquipStackable(pressedNow, id));
     }
 
+    /// <summary>Opens the [E] panel on its crafting page, as a click on a workbench does.</summary>
+    internal void OpenCraftingPage()
+    {
+        SetInventoryOpen(true);
+        inventoryView.ShowPage(SidePage.Crafting);
+    }
+
     /// <summary>
     /// Opens or closes the [E] panel: the mouse is freed for clicking (and the look frozen)
     /// while it is open, then captured again. Closing also drops any list pick.

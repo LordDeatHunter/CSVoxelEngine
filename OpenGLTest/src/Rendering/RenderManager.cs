@@ -218,6 +218,7 @@ public class RenderManager : IDisposable
     // Null until LoadResources builds it.
     private EntityHealthbarRenderer? _healthbars;
     private DamageNumberRenderer? _damageNumbers;
+    private NameTagRenderer? _nameTags;
     private NoticePipRenderer? _noticePips;
 
     // Directional sun shadows: ShadowPass.RenderShadows fills _nearShadow's depth texture (a
@@ -441,6 +442,7 @@ public class RenderManager : IDisposable
     internal Magic.Sprites.SpellSpriteRenderer? SpellSprites => _spellSprites;
     internal EntityHealthbarRenderer? Healthbars => _healthbars;
     internal DamageNumberRenderer? DamageNumbers => _damageNumbers;
+    internal NameTagRenderer? NameTags => _nameTags;
     internal NoticePipRenderer? NoticePips => _noticePips;
     internal Shader WorldShader => worldShader;
     internal Shader SelectionShader => selectionShader;
@@ -656,10 +658,11 @@ public class RenderManager : IDisposable
         Rails = new RailPasses(gl, this);
         Doors = new DoorPasses(gl, this);
         ui = new UIRenderer(gl, textureAtlas, blockCubes, itemMeshes, atlasIsSrgb: true);
-        // The damage numbers are laid out from the HUD's font; without one there is nothing to draw
+        // The damage numbers and names are laid out from the HUD's font; without one there is nothing to draw
         if (ui.DisplayFont is { } font)
         {
             _damageNumbers = new DamageNumberRenderer(gl, font);
+            _nameTags = new NameTagRenderer(gl, font);
             _noticePips = new NoticePipRenderer(gl, font);
         }
         Selection = new SelectionPasses(gl, this);
@@ -1300,6 +1303,7 @@ public class RenderManager : IDisposable
         _spellSprites?.Dispose();
         _healthbars?.Dispose();
         _damageNumbers?.Dispose();
+        _nameTags?.Dispose();
         _noticePips?.Dispose();
         _sunQuad.Dispose();
         gl.DeleteTexture(_sunTexture);

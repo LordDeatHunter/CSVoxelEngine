@@ -1,9 +1,9 @@
 {
   "title": "Pack Rat",
-  "description": "Build a chest to keep what your pockets cannot.",
+  "description": "Build a chest at a workbench to keep what your pockets cannot.",
   "icon": "wooden_chest",
   "pos": [-11.5, -5],
-  "parents": ["timber"],
+  "parents": ["workbench"],
   "requirements": [
     { "type": "craft", "item": "wooden_chest" }
   ]
