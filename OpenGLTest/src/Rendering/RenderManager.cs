@@ -461,8 +461,8 @@ public class RenderManager : IDisposable
         gl.Enable(GLEnum.DepthTest);
         gl.DepthFunc(GLEnum.Lequal);
         Targets = new RenderTargets(gl, this);
-        Targets.OutputSize = window.Size;
-        Targets.ViewportSize = window.Size;
+        Targets.OutputSize = window.FramebufferSize;
+        Targets.ViewportSize = window.FramebufferSize;
         Lighting = new FrameLighting(this);
         Sky = new SkyPasses(gl, this);
         Billboards = new BillboardPasses(this);
