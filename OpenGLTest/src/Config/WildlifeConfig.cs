@@ -315,9 +315,9 @@ public static class WildlifeConfig
     public const float DragonflyDartRangeBlocks = 5f;
     public const float DragonflyDartSpeedFactor = 2.2f;
     public const float DragonflyBiteReach = 1.9f;
-    public const int DragonflyBiteDamage = 10;
+    public const int DragonflyBiteDamage = 19;
     public const float DragonflyFirstBiteDelaySeconds = 1f;
-    public const float DragonflyBiteCooldownSeconds = 2.6f;
+    public const float DragonflyBiteCooldownSeconds = 2.2f;
     public const float DragonflyKnockbackSpeed = 6f;
     public const float DragonflyKnockbackLift = 2.5f;
     // --- Corpse bloom (CorpseBloom) ---
