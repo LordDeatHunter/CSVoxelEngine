@@ -74,7 +74,7 @@ public sealed class ScytheSweepTests : IDisposable
         var (cx, cz) = (8, 8);
         var y = Meadow(cx, cz, radius + 1, grass);
         // A flower inside the sweep is not grass
-        var flower = Block("flower");
+        var flower = Block("rose");
         _world!.Set(cx + 1, y, cz, flower);
         Hold("copper_scythe");
 

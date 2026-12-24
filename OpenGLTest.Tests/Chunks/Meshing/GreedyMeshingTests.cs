@@ -47,7 +47,7 @@ public sealed class GreedyMeshingTests
         Assert.False(BlockType.IsGreedy(Block("water")));
         Assert.False(BlockType.IsGreedy(Block("pebble")));
         Assert.False(BlockType.IsGreedy(Block("oak_log")));
-        Assert.False(BlockType.IsGreedy(Block("flower")));
+        Assert.False(BlockType.IsGreedy(Block("rose")));
         Assert.False(BlockType.IsGreedy(BlockType.Air));
     }
 

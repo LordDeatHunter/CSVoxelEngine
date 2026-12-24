@@ -91,7 +91,7 @@ public sealed class PaneTests
         var connects = new[] { _pane, _stone, Block("glass"), Block("dirt") };
         var never = new[]
         {
-            BlockType.Air, Block("water"), Block("flower"), Block("torch"), Block("pebble"),
+            BlockType.Air, Block("water"), Block("rose"), Block("torch"), Block("pebble"),
         };
 
         for (var dir = 0; dir < PaneShape.Directions; dir++)

@@ -35,10 +35,10 @@ public static class GroundCoverConfig
     // How far the kind field's raw value spreads over the kinds: the noise rarely leaves +-0.7
     public const float FlowerKindSpread = 0.75f;
     // The meadow flower blocks, one per kind band, each with the scale its clump's column share takes: a
-    // sunflower stand (the two-tall plant) and a bed of the large rose (flower) are sparser than a carpet
+    // sunflower stand (the two-tall plant) and a bed of the large rose are sparser than a carpet
     // of the small three-headed flowers
     public static readonly (string Block, float DensityScale)[] MeadowFlowerKinds =
-        [("poppy", 1f), ("buttercup", 1f), ("sunflower", 0.3f), ("flower", 0.45f), ("cornflower", 1f)];
+        [("poppy", 1f), ("buttercup", 1f), ("sunflower", 0.3f), ("rose", 0.45f), ("cornflower", 1f)];
     // ForestOpenness under which a column grows no flowers, and over which it takes its full share
     public const float FlowerOpennessMin = 0.35f;
     public const float FlowerOpennessFull = 0.6f;

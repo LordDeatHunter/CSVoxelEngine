@@ -77,13 +77,16 @@ public sealed class WorldGenProfileIdentityTests
         writer.Write(column.MaxWaterLevel);
     });
 
-    // Names survive a content registry reorder; numeric block ids do not.
+    private static string? FrozenName(string? name) => name == "rose" ? "flower" : name;
+
+    // Names survive a content registry reorder; numeric block ids do not. A block renamed since the freeze is written under
+    // the name it had then.
     private static string ChunkDigest(Chunk chunk) => Digest(writer =>
     {
         var blocks = chunk.Storage.ToDense();
         writer.Write(blocks.Length);
         foreach (var block in blocks)
-            writer.Write(block == BlockType.Air ? "air" : BlockType.ById[block]?.Name
+            writer.Write(block == BlockType.Air ? "air" : FrozenName(BlockType.ById[block]?.Name)
                 ?? throw new InvalidDataException($"Unknown generated block id {block}"));
         writer.Write(chunk.StateArray != null);
         if (chunk.StateArray != null) Write(writer, chunk.StateArray);

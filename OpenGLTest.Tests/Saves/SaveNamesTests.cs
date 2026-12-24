@@ -68,6 +68,18 @@ public sealed class SaveNamesTests
     }
 
     [Fact]
+    public void ARenamedBlockResolvesByItsFormerNameInAnInventoryAndInAChunkPalette()
+    {
+        Assert.True(SaveNames.TryResolve("block/rose", out var rose));
+        Assert.True(SaveNames.TryResolve("block/flower", out var held));
+        Assert.True(SaveNames.TryResolveBlock("flower", out var placed));
+        Assert.Equal((rose, rose), (held, placed));
+        // A thing studied under the former name is the same thing today, so it is not new to the reader again
+        Assert.Equal("block/rose", SaveNames.Current("block/flower"));
+        Assert.Equal("mob/deer", SaveNames.Current("mob/deer"));
+    }
+
+    [Fact]
     public void UnknownAndBareNamesAreRefused()
     {
         var refused = new List<string?> { null, "", "stone", "block/no-such-block", "item/no-such-item" };

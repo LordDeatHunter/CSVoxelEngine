@@ -232,7 +232,7 @@ public sealed class ContentTests
     {
         // The chunk pass culls back faces, so every plane of no thickness (a plant's cross) comes with a twin facing
         // the other way over the same corners, or the plant would vanish from behind
-        var flower = ContentRegistry.RequireBlock("flower").BakedModel!;
+        var flower = ContentRegistry.RequireBlock("rose").BakedModel!;
         foreach (var quad in flower.Quads)
         {
             var twin = flower.Quads.Where(q => q != quad && Vector3.Dot(q.Normal, quad.Normal) < -0.99f).ToArray();

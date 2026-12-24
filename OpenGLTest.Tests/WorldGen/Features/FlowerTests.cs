@@ -12,7 +12,7 @@ public sealed class FlowerTests
     [Fact]
     public void FlowersStampOnlyOverGrass()
     {
-        var flower = ContentRegistry.RequireBlock("flower").Id;
+        var flower = ContentRegistry.RequireBlock("rose").Id;
         var grass = ContentRegistry.RequireBlock("grass").Id;
         var found = 0;
 

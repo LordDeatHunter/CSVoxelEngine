@@ -44,8 +44,8 @@ public sealed class DesertFloraSupportTests : IDisposable
         Assert.False(BlockSupport.CanHold(blossom, BlockType.Air, 0));
         Assert.False(BlockSupport.CanHold(blossom, Id("stone"), 0));
         Assert.False(BlockSupport.CanHold(blossom, Id("dead_shrub"), 0));
-        Assert.True(BlockSupport.CanHold(Id("flower"), Id("stone"), 0));
-        Assert.False(BlockSupport.CanHold(Id("flower"), cactus, 0));
+        Assert.True(BlockSupport.CanHold(Id("rose"), Id("stone"), 0));
+        Assert.False(BlockSupport.CanHold(Id("rose"), cactus, 0));
     }
 
     [Fact]
@@ -88,9 +88,9 @@ public sealed class DesertFloraSupportTests : IDisposable
     [Fact]
     public void InvalidNamedSupportLinksAreRejectedAtContentResolution()
     {
-        var owner = Id("flower");
+        var owner = Id("rose");
         const string path = "data/blocks/invalid_flower.json";
-        foreach (var target in new[] { "missing_flora_holder", "flower", "coal" })
+        foreach (var target in new[] { "missing_flora_holder", "rose", "coal" })
         {
             var links = new BlockLinkResolver();
             links.Queue(owner, new BlockDefinition { SupportBlock = target }, path);

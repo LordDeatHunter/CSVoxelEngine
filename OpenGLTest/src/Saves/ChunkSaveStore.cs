@@ -189,7 +189,7 @@ public sealed class ChunkSaveStore
             {
                 using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
                 snapshot = ChunkSaveCodec.Read(stream,
-                    static name => ContentRegistry.TryResolveBlock(name, out var id) ? id : null);
+                    static name => SaveNames.TryResolveBlock(name, out var id) ? id : null);
                 return true;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < SaveConfig.SaveMoveRetries)

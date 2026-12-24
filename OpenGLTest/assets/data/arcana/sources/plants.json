@@ -1,7 +1,7 @@
 {
   // Raw aspects of plants and wood that no recipe makes.
   "things": {
-    "flower": {
+    "rose": {
       "growth": 8,
       "light": 4
     },

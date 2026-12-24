@@ -40,7 +40,7 @@ public sealed class SightTests
     [Fact]
     public void EveryPlantIsSightless()
     {
-        foreach (var name in new[] { "tall_grass", "dead_shrub", "flower", "cotton_plant" })
+        foreach (var name in new[] { "tall_grass", "dead_shrub", "rose", "cotton_plant" })
             Assert.False(BlockType.BlocksSightAt(ContentRegistry.RequireBlock(name).Id), name);
     }
 

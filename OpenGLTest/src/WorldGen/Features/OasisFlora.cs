@@ -48,7 +48,7 @@ public static class OasisFlora
         ContentRegistry.RequireBlock("poppy").Id,
         ContentRegistry.RequireBlock("buttercup").Id,
         ContentRegistry.RequireBlock("cornflower").Id,
-        ContentRegistry.RequireBlock("flower").Id,
+        ContentRegistry.RequireBlock("rose").Id,
     ];
 
     /// <summary>The plant kinds a lush column may grow, in the order <see cref="PlantAt"/> rolls them.</summary>

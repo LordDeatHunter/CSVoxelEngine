@@ -29,7 +29,7 @@ public static class SkyBiomes
             Top: TerrainGenerator.SurfaceBlock, Soil: TerrainGenerator.SoilBlock, Core: TerrainGenerator.RockBlock,
             SoilDepth: SkyIslandConfig.IslandSoilDepth, Sparkle: BlockType.Air, SparkleRate: 1,
             // Tall grass twice as often as a flower
-            Plants: [Block("tall_grass"), Block("tall_grass"), Block("flower")], PlantRate: SkyIslandConfig.MeadowPlantRate,
+            Plants: [Block("tall_grass"), Block("tall_grass"), Block("rose")], PlantRate: SkyIslandConfig.MeadowPlantRate,
             VineRate: SkyIslandConfig.MeadowVineRate,
             Tree: TreeSpeciesRegistry.Require("sky_oak"), TreeChance: SkyIslandConfig.MeadowTreeChance);
         Palettes[(int)SkyBiome.FrostHighland] = new SkyIslandPalette(
@@ -43,12 +43,12 @@ public static class SkyBiomes
         var meadow = Palettes[(int)SkyBiome.Meadow];
         LakePalette = meadow with
         {
-            Plants = [Block("tall_grass"), Block("flower"), Block("flower"), Block("bush")], PlantRate = SkyIslandConfig.LakePlantRate,
+            Plants = [Block("tall_grass"), Block("rose"), Block("rose"), Block("bush")], PlantRate = SkyIslandConfig.LakePlantRate,
             TreeChance = SkyIslandConfig.LakeTreeChance,
         };
         OrchardPalette = meadow with
         {
-            Plants = [Block("flower"), Block("flower"), Block("tall_grass")], PlantRate = SkyIslandConfig.OrchardPlantRate,
+            Plants = [Block("rose"), Block("rose"), Block("tall_grass")], PlantRate = SkyIslandConfig.OrchardPlantRate,
             Tree = TreeSpeciesRegistry.Require("apple_tree"), TreeChance = SkyIslandConfig.OrchardTreeChance,
         };
     }

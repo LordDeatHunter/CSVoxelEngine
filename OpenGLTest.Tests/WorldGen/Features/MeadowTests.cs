@@ -46,7 +46,7 @@ public sealed class MeadowTests : IDisposable
     [Fact]
     public void EveryFlowerStandsInAnOpenMeadowClump()
     {
-        var flower = FlowerGenerator.FlowerBlock;
+        var flower = FlowerGenerator.RoseBlock;
         var found = 0;
         for (var cx = -8; cx <= 8; cx++)
         for (var cz = -8; cz <= 8; cz++)

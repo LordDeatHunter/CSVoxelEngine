@@ -1569,7 +1569,7 @@ instead of the Legacy spread rule: a clump field (262, `FlowerClumpFrequency`) a
 `FlowerClumpThreshold`, its share rising from the rim's `FlowerClumpEdgeDensity` to the core's
 `FlowerClumpCoreDensity`, scaled by forest openness (`FlowerOpennessMin..Full`), in the forest and steppe (an oasis
 plants its own flowers, `OasisFlora`); a coarser kind field (263) bands the clumps into one kind each (`MeadowFlowerKinds`: `poppy`,
-`buttercup`, the two-tall `sunflower`, the rose `flower`, `cornflower`, each with its own density scale), so each
+`buttercup`, the two-tall `sunflower`, the large `rose`, `cornflower`, each with its own density scale), so each
 clump is one color. A sunflower stand and a rose bed are sparser than the small flowers, and a sunflower needs its head's air cell in the same chunk, or it is left out (its
 `sunflower_top` holds only on its stem, `supportBlock`, and sways with it as one stem). `CliffVineGenerator`
 (its own `Stage.CliffVines` after the foliage) hangs `cliff_vine` strands on forest, jungle and taiga cliff faces:

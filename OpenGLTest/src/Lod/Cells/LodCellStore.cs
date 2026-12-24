@@ -6,6 +6,7 @@ using System.IO.Compression;
 using System.Numerics;
 using VoxelEngine.Content;
 using VoxelEngine.Map;
+using VoxelEngine.Saves;
 
 namespace VoxelEngine.Lod.Cells;
 
@@ -293,7 +294,7 @@ internal sealed class LodCellStore
         for (var i = 0; i < ids.Length; i++)
         {
             var name = reader.ReadString();
-            ids[i] = name.Length > 0 && ContentRegistry.TryResolveBlock(name, out var id) ? id : (ushort)0;
+            ids[i] = name.Length > 0 && SaveNames.TryResolveBlock(name, out var id) ? id : (ushort)0;
         }
 
         var records = new List<LodColumnRecord>();

@@ -180,7 +180,7 @@ public sealed class ImportedMapSource : IWorldSource
             {
                 using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
                 var snapshot = ChunkSaveCodec.Read(stream,
-                    static name => ContentRegistry.TryResolveBlock(name, out var id) ? id : null);
+                    static name => SaveNames.TryResolveBlock(name, out var id) ? id : null);
                 return snapshot.PlayerPlaced == null
                     ? snapshot
                     : new ChunkSnapshot(snapshot.Storage, snapshot.State, playerPlaced: null);

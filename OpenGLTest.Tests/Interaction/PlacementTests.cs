@@ -89,7 +89,7 @@ public sealed class PlacementTests
         var world = center.Position * Chunk.Size + new Vector3(8, 8, 8);
         var hit = new Vector3(4, 5, 6);
 
-        foreach (var name in new[] { "tall_grass", "dead_shrub", "flower", "cotton_plant" })
+        foreach (var name in new[] { "tall_grass", "dead_shrub", "rose", "cotton_plant" })
         {
             var plant = Block(name);
             // The aim fills the plant's own cell instead of the one across the hit face...

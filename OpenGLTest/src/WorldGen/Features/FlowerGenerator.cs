@@ -32,13 +32,13 @@ public static class FlowerGenerator
     private static readonly Func<int, int, bool> OpennessGate = IsOpenMeadow;
 
     /// <summary>Block this generator stamps; resolved once in the static constructor.</summary>
-    public static readonly ushort FlowerBlock;
+    public static readonly ushort RoseBlock;
 
     private static readonly ushort GrassBlock;
 
     static FlowerGenerator()
     {
-        FlowerBlock = ContentRegistry.RequireBlock("flower").Id;
+        RoseBlock = ContentRegistry.RequireBlock("rose").Id;
         GrassBlock = ContentRegistry.RequireBlock("grass").Id;
     }
 
@@ -119,7 +119,7 @@ public static class FlowerGenerator
             if (TerrainGenerator.IsBeachHeight(height)) continue;
             if (!TryGetFlower(worldX0 + x, worldZ0 + z)) continue;
             if (TerrainGenerator.IsWaterColumn(worldX0 + x, worldZ0 + z, height)) continue;
-            blocks[i] = FlowerBlock;
+            blocks[i] = RoseBlock;
         }
     }
 

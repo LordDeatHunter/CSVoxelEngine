@@ -92,7 +92,7 @@ public sealed class SmallFlyerTests
         var random = new Random(4);
         Assert.Null(NectarVisit.Next(chunks, from, null, random));
 
-        var flower = ContentRegistry.RequireBlock("flower").Id;
+        var flower = ContentRegistry.RequireBlock("rose").Id;
         var origin = chunks.Chunks[Vector3.Zero];
         origin.SetBlockRaw(6, 1, 8, flower, 0);
         Assert.Equal((6, 1, 8), NectarVisit.Next(chunks, from, null, random));

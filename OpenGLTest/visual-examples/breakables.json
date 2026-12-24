@@ -127,7 +127,7 @@
     { "op": "setblock", "pos": [2, 120, -2], "block": "block/fern" },
     { "op": "setblock", "pos": [1, 120, -1], "block": "block/tall_fern" },
     { "op": "setblock", "pos": [1, 121, -1], "block": "block/tall_fern_top" },
-    { "op": "setblock", "pos": [-2, 120, -2], "block": "block/flower" },
+    { "op": "setblock", "pos": [-2, 120, -2], "block": "block/rose" },
     { "op": "setblock", "pos": [-1, 120, -3], "block": "block/clay_urn" },
     { "op": "setblock", "pos": [1, 120, -3], "block": "block/clay_pot" },
     { "op": "setblock", "pos": [0, 120, -6], "block": "block/clay_pot" },

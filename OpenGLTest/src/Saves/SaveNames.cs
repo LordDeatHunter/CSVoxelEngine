@@ -32,6 +32,12 @@ public static class SaveNames
     /// <summary>Prefix of a pure item name: <c>item/&lt;Item.SourceName&gt;</c>.</summary>
     public const string ItemPrefix = "item/";
 
+    // Blocks that were renamed, by the name older saves still hold
+    private static readonly Dictionary<string, string> RenamedBlocks = new(StringComparer.Ordinal)
+    {
+        ["flower"] = "rose",
+    };
+
     // Items that were renamed, by the name older saves still hold: a stack saved under one resolves to the item's
     // name of today instead of being dropped
     private static readonly Dictionary<string, string> RenamedItems = new(StringComparer.Ordinal)
@@ -69,7 +75,7 @@ public static class SaveNames
         id = 0;
         if (string.IsNullOrEmpty(name)) return false;
         if (name.StartsWith(BlockPrefix, StringComparison.Ordinal))
-            return ContentRegistry.TryResolveBlock(name[BlockPrefix.Length..], out id);
+            return TryResolveBlock(name[BlockPrefix.Length..], out id);
         if (!name.StartsWith(ItemPrefix, StringComparison.Ordinal)) return false;
         var item = name[ItemPrefix.Length..];
         // The formerly sprite-only raw vessel is now its own placeable block.
@@ -77,6 +83,17 @@ public static class SaveNames
         return ContentRegistry.TryResolveItem(item, out id)
                || (RenamedItems.TryGetValue(item, out var renamed) && ContentRegistry.TryResolveItem(renamed, out id));
     }
+
+    /// <summary>
+    /// This run's id for a block's bare name as a chunk's saved palette holds it, today's name or a former one; false for
+    /// an unknown name.
+    /// </summary>
+    public static bool TryResolveBlock(string name, out ushort id) =>
+        ContentRegistry.TryResolveBlock(name, out id)
+        || (RenamedBlocks.TryGetValue(name, out var renamed) && ContentRegistry.TryResolveBlock(renamed, out id));
+
+    /// <summary>A saved name as it reads today: a renamed block's or item's present name, anything else unchanged.</summary>
+    public static string Current(string name) => TryResolve(name, out var id) ? NameOf(id) ?? name : name;
 
     /// <summary>The file name of a molten material, or null for 0 ("no material") and
     /// anything out of range.</summary>

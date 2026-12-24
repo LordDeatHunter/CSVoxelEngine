@@ -82,7 +82,7 @@ public sealed class FoliageTests
     [InlineData(false)]
     public void AnUntintedCrossBlockStaysUncolored(bool greedy)
     {
-        var flower = ContentRegistry.RequireBlock("flower");
+        var flower = ContentRegistry.RequireBlock("rose");
         var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)

@@ -193,7 +193,7 @@ public sealed class GroundCoverLifecycleTests : IDisposable
         // A worldgen fern on one side of the source, a player-placed flower on the other: the
         // flower drops itself every time, while a fern's loot may roll nothing at all
         center.SetBlockRaw(9, 1, 8, fern, 0);
-        center.SetBlockRaw(7, 1, 8, Id("flower"), 0);
+        center.SetBlockRaw(7, 1, 8, Id("rose"), 0);
         chunks.MarkPlayerPlaced(7, 1, 8);
 
         var drops = new DropManager();

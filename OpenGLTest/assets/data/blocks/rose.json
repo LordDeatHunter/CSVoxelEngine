@@ -1,9 +1,9 @@
 {
-  "name": "Flower",
+  "name": "Rose",
   "sfx": "hit_plant",
   "model": {
     "parent": "block/cross",
-    "textures": { "cross": "flower" }
+    "textures": { "cross": "rose" }
   },
   "hardness": 0,
   "cutBySwings": true,

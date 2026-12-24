@@ -163,9 +163,10 @@ public sealed class ArcanaStudy
         _spells.Clear();
         _progress.Clear();
         var dropped = new List<string>();
-        foreach (var thing in data?.Scanned ?? [])
+        foreach (var saved in data?.Scanned ?? [])
         {
-            if (thing == null) continue;
+            if (saved == null) continue;
+            var thing = SaveNames.Current(saved);
             var carried = Carried(thing);
             if (carried.Count == 0 || !_scanned.Add(thing))
             {
