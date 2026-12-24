@@ -10,6 +10,7 @@
     "form": "spirit",
     "noun": "Spirit",
     "text": "a small helper spirit",
+    "self": "A helper spirit stays near you and strikes what hurts you.",
     "held": false,
     "cost": 10,
     "power": 3,

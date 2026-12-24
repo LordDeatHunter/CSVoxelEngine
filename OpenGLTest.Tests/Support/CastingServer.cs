@@ -37,6 +37,10 @@ internal sealed class CastingServer : IDisposable
         public readonly Dictionary<string, StaffLook> ListedStaff = new();
         public readonly HashSet<SpellBodyShape> ShapesShown = [];
         public readonly List<SpellBodyView> Bodies = [];
+        public uint EffectMask;
+        public readonly Dictionary<string, uint> ListedEffects = new();
+        public readonly Dictionary<string, NetPlayerAction> ListedActions = new();
+        public readonly List<SpellFx> SpellFx = [];
     }
 
     private readonly Dictionary<NetworkClient, Inbox> _inboxes = new(ReferenceEqualityComparer.Instance);
@@ -121,7 +125,20 @@ internal sealed class CastingServer : IDisposable
                         break;
                     case NetMessage.PlayerList:
                         inbox.ListedStaff.Clear();
-                        foreach (var listed in PlayerListRecord.ReadAll(reader)) inbox.ListedStaff[listed.Name] = listed.Staff;
+                        foreach (var listed in PlayerListRecord.ReadAll(reader))
+                        {
+                            inbox.ListedStaff[listed.Name] = listed.Staff;
+                            inbox.ListedEffects[listed.Name] = listed.Effects;
+                            if (listed.Action != NetPlayerAction.None) inbox.ListedActions[listed.Name] = listed.Action;
+                        }
+                        break;
+                    case NetMessage.PlayerStatus:
+                        inbox.EffectMask = PlayerStatusCodec.Read(reader).EffectMask;
+                        break;
+                    case NetMessage.SpellFx:
+                        var fx = new List<SpellFx>();
+                        SpellFxCodec.Read(reader, fx);
+                        inbox.SpellFx.AddRange(fx);
                         break;
                     case NetMessage.SpellBodies:
                         SpellBodiesCodec.Read(reader, inbox.Bodies);
@@ -187,6 +204,20 @@ internal sealed class CastingServer : IDisposable
         var eye = player.Position;
         player.Aim(eye, Vector3.Normalize(at - eye));
         return World.CastFor(player.Context, 0, new CastPacing(), World.Now, 0, charge);
+    }
+
+    /// <summary>Runs one cast of the staff's first slot on the player itself (sneak + right-click) on the server,
+    /// with no pacing between casts.</summary>
+    public CastVerdict CastSelf(ServerPlayer player, float charge = 0f) =>
+        World.CastFor(player.Context, 0, new CastPacing(), World.Now, 0, charge, onSelf: true);
+
+    /// <summary>A joined mage in survival with a full pool of mana, so a self cast can reach it.</summary>
+    public (NetworkClient Client, ServerPlayer Player) SurvivalMage(string name)
+    {
+        var (client, mage) = Mage(name);
+        mage.Creative = false;
+        mage.Status.Mana.Restore(10000f);
+        return (client, mage);
     }
 
     /// <summary>The point <paramref name="ahead"/> blocks along +X of the player's eye, at chest height over the floor.</summary>

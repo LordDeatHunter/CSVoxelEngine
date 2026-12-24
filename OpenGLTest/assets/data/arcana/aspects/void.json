@@ -10,6 +10,7 @@
     "form": "singularity",
     "noun": "Singularity",
     "text": "a singularity that pulls, then collapses",
+    "self": "Draws the drops around you to your feet.",
     "held": false,
     "cost": 10,
     "power": 6,

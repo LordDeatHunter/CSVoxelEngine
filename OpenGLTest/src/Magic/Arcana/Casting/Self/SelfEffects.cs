@@ -113,22 +113,24 @@ internal static class SelfEffects
     public static void DrawDrops(SelfCast cast, int strength) =>
         cast.World.Launch(new DropDrawBody(cast, SelfCastConfig.DrawSeconds * cast.DurationScale(strength)));
 
-    /// <summary>Burns away the harmful effects on the target (each that hurts or slows), at a little health each;
-    /// how many went.</summary>
-    public static int Cleanse(SelfCast cast)
+    /// <summary>Burns away the worst harmful effect on the target (the one that hurts most, else the one that slows
+    /// most), at a little health; whether one went (with none, it costs nothing).</summary>
+    public static bool Cleanse(SelfCast cast)
     {
-        if (cast.Target.Health is not { } health || cast.Body == null) return 0;
-        var gone = 0;
+        if (cast.Target.Health is not { } health || cast.Body == null) return false;
+        StatusEffect? worst = null;
         foreach (var effect in StatusEffectRegistry.All)
         {
             if (!health.Effects.IsActive(effect) || !IsHarmful(effect)) continue;
-            health.Effects.Remove(effect);
-            gone++;
+            if (worst == null || Harm(effect) > Harm(worst)) worst = effect;
         }
-        if (gone == 0) return 0;
-        cast.World.Backlash(cast.Target, SelfCastConfig.WitherHealthPrice * gone, "burned away too much of themself");
+        if (worst == null) return false;
+        health.Effects.Remove(worst);
+        cast.World.Backlash(cast.Target, SelfCastConfig.WitherHealthPrice, "burned away too much of themself");
         cast.World.MarkStatus(cast.Target);
-        return gone;
+        return true;
+
+        static float Harm(StatusEffect effect) => effect.DamageShare * 10f + (1f - effect.MoveFactor) + (1f - effect.AttackFactor);
     }
 
     /// <summary>Whether <paramref name="effect"/> harms its target: it deals damage or slows it, and is no ward of

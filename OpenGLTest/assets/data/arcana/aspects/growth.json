@@ -10,6 +10,7 @@
     "form": "vines",
     "noun": "Vines",
     "text": "creeping vines along the ground",
+    "self": "Heals you slowly while you stand still.",
     "held": false,
     "cost": 6,
     "power": 3,

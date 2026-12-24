@@ -17,8 +17,8 @@ internal sealed class SplitTrait : ISpellTrait
 {
     public string Id => "split";
 
-    /// <summary>On yourself: copies of the self effect reach your nearest ally too, one more ally per strength
-    /// (a copy does not split again).</summary>
+    /// <summary>On yourself: a copy of the self effect reaches your nearest ally within
+    /// <see cref="SelfCastConfig.SplitReach"/> too (a copy does not split again).</summary>
     public void OnSelf(SelfCast cast, int strength)
     {
         if (cast.Secondary) return;
@@ -27,8 +27,7 @@ internal sealed class SplitTrait : ISpellTrait
         players.RemoveAll(p => p.Body == null || ReferenceEquals(p.Player, cast.Target)
                                || Vector3.Distance(p.Body.Eye, cast.Eye) > SelfCastConfig.SplitReach);
         players.Sort((a, b) => Vector3.DistanceSquared(a.Body!.Eye, cast.Eye).CompareTo(Vector3.DistanceSquared(b.Body!.Eye, cast.Eye)));
-        for (var i = 0; i < players.Count && i < strength; i++)
-            SelfDelivery.Deliver(cast.For(players[i].Player));
+        if (players.Count > 0) SelfDelivery.Deliver(cast.For(players[0].Player));
     }
 
     public void OnMob(in TraitHit hit) =>

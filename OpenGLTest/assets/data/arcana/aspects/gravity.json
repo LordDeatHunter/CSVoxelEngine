@@ -9,6 +9,7 @@
     "form": "slam",
     "noun": "Slam",
     "text": "a field that lifts, then slams",
+    "self": "Makes you light: higher jumps, slow falls and no fall damage.",
     "held": false,
     "cost": 9,
     "power": 6,

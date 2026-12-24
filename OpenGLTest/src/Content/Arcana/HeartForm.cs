@@ -13,5 +13,7 @@ namespace VoxelEngine.Content.Arcana;
 /// <param name="Reach">Base reach in blocks.</param>
 /// <param name="Size">Base radius or width in blocks.</param>
 /// <param name="Duration">Base duration in seconds (0 for an instant form).</param>
+/// <param name="Self">What the heart does cast on yourself (sneak + right-click), one sentence
+/// (<c>Your skin turns to stone ...</c>).</param>
 public sealed record HeartForm(string Form, string Noun, string Text, bool Held, float Cost, float Power, float Reach,
-    float Size, float Duration);
+    float Size, float Duration, string Self);

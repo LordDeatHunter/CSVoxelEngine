@@ -10,6 +10,7 @@
     "form": "spray",
     "noun": "Spray",
     "text": "a spray of flame",
+    "self": "Warms and dries you against the frostburn and the cold, at the price of a little health and heat.",
     "held": true,
     "cost": 4,
     "power": 2,

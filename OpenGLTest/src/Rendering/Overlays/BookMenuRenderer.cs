@@ -300,7 +300,8 @@ internal sealed class BookMenuRenderer : IDisposable
         {
             _spellVersion = study.Version;
             var reading = BookMenuLists.Reading(chosen);
-            _spell = (chosen, reading, BookMenuLists.SpellName(study, chosen), reading != null ? SpellText.Description(reading) : "",
+            _spell = (chosen, reading, BookMenuLists.SpellName(study, chosen),
+                reading != null ? SpellText.Description(reading) + " " + SpellText.SelfDescription(reading) : "",
                 reading != null ? SpellText.Numbers(reading) : "");
         }
         if (_spell.Reading is { } spell) DrawCircle(spell.Circle, canvas, scale);

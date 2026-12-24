@@ -16,7 +16,7 @@
     "verb": "chills",
     "mood": "cold",
     "description": "Slows mobs; at strength 2 or more it freezes them in place a moment and freezes still water it touches into short-lived ice.",
-    "self": "Puts out fire on you and cools lava you stand in to a crust for a moment.",
+    "self": "Puts out fire on you and around you, and sets lava you stand in to a crust of stone.",
     "cost": 1.5,
     "power": 0.05,
     "reach": 0,

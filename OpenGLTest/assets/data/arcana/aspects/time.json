@@ -10,6 +10,7 @@
     "form": "bubble",
     "noun": "Bubble",
     "text": "a bubble where mobs and arrows crawl",
+    "self": "Quickens your steps for a breath.",
     "held": false,
     "cost": 10,
     "power": 0.5,

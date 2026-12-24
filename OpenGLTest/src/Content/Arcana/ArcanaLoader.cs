@@ -175,15 +175,16 @@ internal static class ArcanaLoader
 
     private static HeartForm CompileHeart(ArcanaAspectDefinition.HeartDefinition? h, string path)
     {
-        if (h == null || Blank(h.Form) || Blank(h.Noun) || Blank(h.Text) || h.Held == null)
-            throw new InvalidOperationException($"Arcana aspect '{path}' needs a heart with a form, a noun, a text and held.");
+        if (h == null || Blank(h.Form) || Blank(h.Noun) || Blank(h.Text) || Blank(h.Self) || h.Held == null)
+            throw new InvalidOperationException(
+                $"Arcana aspect '{path}' needs a heart with a form, a noun, a text, a self text and held.");
         float Positive(float? value, string field, bool zeroOk = false)
         {
             if (value is { } v && float.IsFinite(v) && (v > 0f || (zeroOk && v == 0f))) return v;
             throw new InvalidOperationException($"Arcana aspect '{path}' has heart.{field} {value}; expected a number above 0.");
         }
         return new HeartForm(h.Form!, h.Noun!, h.Text!, h.Held.Value, Positive(h.Cost, "cost"), Positive(h.Power, "power"),
-            Positive(h.Reach, "reach"), Positive(h.Size, "size"), Positive(h.Duration, "duration", zeroOk: true));
+            Positive(h.Reach, "reach"), Positive(h.Size, "size"), Positive(h.Duration, "duration", zeroOk: true), h.Self!);
     }
 
     private static void LinkOpposites(List<ArcanaAspect> aspects, Dictionary<string, ArcanaAspect> byId,

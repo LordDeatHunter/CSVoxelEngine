@@ -40,6 +40,21 @@ public static class SpellText
         return char.ToUpperInvariant(text[0]) + text[1..] + " that " + Join(verbs) + ".";
     }
 
+    /// <summary>
+    /// What the spell does cast on yourself: the heart's own self text, then each active ring trait's, strongest first,
+    /// from the same data as <see cref="Description"/> (<c>On yourself: your skin turns to stone ... You catch fire
+    /// briefly ...</c>). The heart's own traits add nothing here: on yourself its effect is the heart's.
+    /// </summary>
+    public static string SelfDescription(SpellReading reading)
+    {
+        var self = Casting.Self.SelfReading.Of(reading);
+        var parts = new List<string> { reading.Form.Self };
+        foreach (var amount in self.Traits)
+            if (!parts.Contains(amount.Trait.Self)) parts.Add(amount.Trait.Self);
+        var text = string.Join(" ", parts);
+        return "On yourself: " + char.ToLowerInvariant(text[0]) + text[1..];
+    }
+
     /// <summary>The spell's numbers on one line: its power, reach and what a cast costs (<c>Power 2.3  Reach 6  Mana 5.5 a second</c>).</summary>
     public static string Numbers(SpellReading reading) =>
         "Power " + Number(reading.Power) + "  Reach " + Number(reading.Reach) + "  "

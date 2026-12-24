@@ -9,6 +9,7 @@
     "form": "jet",
     "noun": "Jet",
     "text": "a jet of water",
+    "self": "Puts out the flames on you and around your feet and soaks you through.",
     "held": true,
     "cost": 3,
     "power": 1,

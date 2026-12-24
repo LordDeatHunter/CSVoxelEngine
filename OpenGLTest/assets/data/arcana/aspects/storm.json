@@ -9,6 +9,7 @@
     "form": "chain",
     "noun": "Bolt",
     "text": "a bolt that chains from target to target",
+    "self": "A static crackle that shocks the next mob to hit you; standing in water or soaked, it shocks you too.",
     "held": false,
     "cost": 8,
     "power": 7,

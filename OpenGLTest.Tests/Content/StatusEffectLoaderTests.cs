@@ -55,6 +55,11 @@ public class StatusEffectLoaderTests
     [InlineData("""{ "durationSeconds": 2, "moveFactor": 0.5, "icon": " " }""")]
     [InlineData("""{ "durationSeconds": 2, "moveFactor": 0.5, "icon": "assets/textures/ui/x.jpg" }""")]
     [InlineData("""{ "durationSeconds": 2, "moveFactor": 0.5, "deathMessage": " " }""")]
+    [InlineData("""{ "durationSeconds": 2, "ward": { "damageFactor": 1.5 } }""")]
+    [InlineData("""{ "durationSeconds": 2, "ward": { "gravityFactor": 0 } }""")]
+    [InlineData("""{ "durationSeconds": 2, "ward": { "speedFactor": 0.5 } }""")]
+    [InlineData("""{ "durationSeconds": 2, "ward": { "healStillSeconds": -1 } }""")]
+    [InlineData("""{ "durationSeconds": 2, "ward": { "damageFactor": 1, "jumpFactor": 1 } }""")]
     public void InvalidEffectNamesItsFile(string json) => InTempDir(dir =>
     {
         var path = WriteEffect(dir, "bad", json);
