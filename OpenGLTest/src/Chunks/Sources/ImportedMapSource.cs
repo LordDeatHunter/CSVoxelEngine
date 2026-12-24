@@ -146,7 +146,7 @@ public sealed class ImportedMapSource : IWorldSource
     public bool TryGet(int chunkX, int chunkZ, out ColumnTerrain terrain)
     {
         var column = GetColumn(chunkX, chunkZ);
-        terrain = new ColumnTerrain(column.Heights, column.WaterLevel, column.CornerWarmth, column.CornerWetness);
+        terrain = ColumnTerrain.Of(column);
         return true;
     }
 

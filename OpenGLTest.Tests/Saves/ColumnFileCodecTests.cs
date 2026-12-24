@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using VoxelEngine.Saves;
 using VoxelEngine.WorldGen;
@@ -35,7 +36,7 @@ public class ColumnFileCodecTests
     // the heights below it), dry and wet cells, every biome, bare rock and deep soil, and climate
     // floats with no short binary form.
     private static ColumnData VariedColumn(Biome[]? biomesOverride = null, float cornerWarmth = MathF.PI / 7f,
-        float cornerWetness = 1f / 3f)
+        float cornerWetness = 1f / 3f, float cornerSkyFrost = 0.70710677f)
     {
         var random = new Random(1234);
         var biomeValues = Enum.GetValues<Biome>();
@@ -54,7 +55,7 @@ public class ColumnFileCodecTests
         }
 
         return new ColumnData(heights, dirt, new float[ColumnArea], new float[ColumnArea], biomesOverride ?? biomes,
-            bed, water, cornerWarmth, cornerWetness);
+            bed, water, cornerWarmth, cornerWetness, cornerSkyFrost: cornerSkyFrost);
     }
 
     [Fact]
@@ -75,6 +76,7 @@ public class ColumnFileCodecTests
         Assert.Equal(column.DirtDepth, back.DirtDepth);
         Assert.Equal(BitConverter.SingleToInt32Bits(column.CornerWarmth), BitConverter.SingleToInt32Bits(back.CornerWarmth));
         Assert.Equal(BitConverter.SingleToInt32Bits(column.CornerWetness), BitConverter.SingleToInt32Bits(back.CornerWetness));
+        Assert.Equal(BitConverter.SingleToInt32Bits(column.CornerSkyFrost), BitConverter.SingleToInt32Bits(back.CornerSkyFrost));
 
         // The bounds are derived from the decoded arrays, not stored, and agree with the original's
         Assert.Equal(column.MinHeight, back.MinHeight);
@@ -121,6 +123,7 @@ public class ColumnFileCodecTests
         {
             yield return new object[] { "warmth", value };
             yield return new object[] { "wetness", value };
+            yield return new object[] { "skyFrost", value };
         }
     }
 
@@ -128,11 +131,42 @@ public class ColumnFileCodecTests
     [MemberData(nameof(NonFiniteClimateValues))]
     public void ANonFiniteCornerClimateIsRefused(string field, float value)
     {
-        var column = field == "warmth"
-            ? VariedColumn(cornerWarmth: value)
-            : VariedColumn(cornerWetness: value);
+        var column = field switch
+        {
+            "warmth" => VariedColumn(cornerWarmth: value),
+            "wetness" => VariedColumn(cornerWetness: value),
+            _ => VariedColumn(cornerSkyFrost: value),
+        };
 
         Assert.Throws<InvalidDataException>(() => Decode(Encode(column)));
+    }
+
+    [Fact]
+    public void AFileFromBeforeTheSkyFrostStillReadsWithTheMeadowsTint()
+    {
+        // A version 1 file: the same header and body without the trailing sky frost float
+        var column = VariedColumn();
+        var current = Encode(column);
+        byte[] body;
+        using (var input = new MemoryStream(current, 5, current.Length - 5))
+        using (var inflate = new DeflateStream(input, CompressionMode.Decompress))
+        using (var plain = new MemoryStream())
+        {
+            inflate.CopyTo(plain);
+            body = plain.ToArray();
+        }
+
+        using var old = new MemoryStream();
+        old.Write(current, 0, 4);
+        old.WriteByte(1);
+        using (var deflate = new DeflateStream(old, CompressionLevel.Fastest, leaveOpen: true))
+            deflate.Write(body, 0, body.Length - sizeof(float));
+
+        var back = Decode(old.ToArray());
+
+        Assert.Equal(column.Heights, back.Heights);
+        Assert.Equal(BitConverter.SingleToInt32Bits(column.CornerWetness), BitConverter.SingleToInt32Bits(back.CornerWetness));
+        Assert.Equal(0f, back.CornerSkyFrost);
     }
 
     [Fact]

@@ -1,6 +1,8 @@
 using System;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Effects.Climate;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Sky;
 
 namespace VoxelEngine.Chunks;
 
@@ -28,13 +30,22 @@ public readonly struct ColumnTerrain
     /// <summary>The <see cref="TerrainGenerator.Climate"/> wetness at the same corner.</summary>
     public readonly float Wetness;
 
-    public ColumnTerrain(int[] heights, int[] waterLevel, float warmth, float wetness)
+    /// <summary>The sky frost weight (<see cref="SkyBiomeField.FrostWeight"/>) at the same corner: the sky grass's
+    /// tint (<see cref="BiomeTintPalette.Sky"/>).</summary>
+    public readonly float SkyFrost;
+
+    public ColumnTerrain(int[] heights, int[] waterLevel, float warmth, float wetness, float skyFrost = 0f)
     {
         Heights = heights;
         WaterLevel = waterLevel;
         Warmth = warmth;
         Wetness = wetness;
+        SkyFrost = skyFrost;
     }
+
+    /// <summary>The terrain a source serves for <paramref name="column"/>.</summary>
+    public static ColumnTerrain Of(ColumnData column) =>
+        new(column.Heights, column.WaterLevel, column.CornerWarmth, column.CornerWetness, column.CornerSkyFrost);
 
     /// <summary>True for <c>default</c>: no column was resolved.</summary>
     public bool IsEmpty => Heights == null;
@@ -49,6 +60,7 @@ public readonly struct ColumnTerrain
         return Heights.AsSpan().SequenceEqual(other.Heights)
                && WaterLevel.AsSpan().SequenceEqual(other.WaterLevel)
                && BitConverter.SingleToInt32Bits(Warmth) == BitConverter.SingleToInt32Bits(other.Warmth)
-               && BitConverter.SingleToInt32Bits(Wetness) == BitConverter.SingleToInt32Bits(other.Wetness);
+               && BitConverter.SingleToInt32Bits(Wetness) == BitConverter.SingleToInt32Bits(other.Wetness)
+               && BitConverter.SingleToInt32Bits(SkyFrost) == BitConverter.SingleToInt32Bits(other.SkyFrost);
     }
 }

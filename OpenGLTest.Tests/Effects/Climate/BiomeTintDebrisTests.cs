@@ -221,7 +221,7 @@ public sealed class BiomeTintDebrisTests
             new int[Chunk.Size * Chunk.Size], new int[Chunk.Size * Chunk.Size], warmth, wetness));
         var swapped = new BlockDebrisSystem();
         swapped.Burst(cell, type.Id, ParticleConfig.BlockDebrisPerHit, new Random(1), columns: opposite);
-        BiomeTint.TintsFromClimate(warmth, wetness, out var grass, out var foliage);
+        BiomeTint.TintsFromClimate(warmth, wetness, 0f, out var grass, out var foliage, out _);
         var uniform = bt.Palette == BiomeTintPalette.Foliage ? foliage : grass;
         Assert.NotEmpty(swapped.Debris);
         foreach (var debris in swapped.Debris)

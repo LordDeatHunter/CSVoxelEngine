@@ -4,6 +4,7 @@ using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Scorch;
+using VoxelEngine.WorldGen.Sky;
 
 namespace VoxelEngine.WorldGen;
 
@@ -77,6 +78,10 @@ public sealed class ColumnData
     /// <summary>The <see cref="TerrainGenerator.Climate"/> wetness at the same corner as
     /// <see cref="CornerWarmth"/>.</summary>
     public readonly float CornerWetness;
+
+    /// <summary>The sky frost weight (<see cref="SkyBiomeField.FrostWeight"/>) at the same corner as
+    /// <see cref="CornerWarmth"/>: what the sky grass's tint reads there, stored and streamed like the climate.</summary>
+    public readonly float CornerSkyFrost;
 
     /// <summary>
     /// The column's <see cref="TerrainGenerator.LandHeight"/>: the land before any water, ravine or site carve
@@ -153,7 +158,7 @@ public sealed class ColumnData
         Biome[]? biomes = null, int[]? bed = null, int[]? waterLevel = null,
         float cornerWarmth = 0.5f, float cornerWetness = 0.5f, bool[]? oasis = null, bool[]? lavaPool = null,
         float[]? land = null, FunkyColumns? funky = null, ShoreColumn[]? shore = null,
-        SeaCliffColumns? seaCliffs = null, ScorchSurface[]? scorch = null)
+        SeaCliffColumns? seaCliffs = null, ScorchSurface[]? scorch = null, float cornerSkyFrost = 0f)
     {
         Heights = heights;
         DirtDepth = dirtDepth;
@@ -171,6 +176,7 @@ public sealed class ColumnData
         Scorch = scorch;
         CornerWarmth = cornerWarmth;
         CornerWetness = cornerWetness;
+        CornerSkyFrost = cornerSkyFrost;
 
         var maxWater = TerrainGenerator.NoWater;
         foreach (var level in WaterLevel)

@@ -628,8 +628,10 @@ public static class NetFraming
     /// chest cart opens in the chest screen; an older peer would misread both.
     /// 167: the field forms' body shapes (<c>SpellBodyShape</c> 20 to 27) and the <c>time_slowed</c> effect in the
     /// effect mask; an older peer would draw nothing for the first and does not know the second.
-    /// 168: <see cref="NetMessage.BlockFire"/>, the blocks on fire; an older client would not know the message.</summary>
-    public const int ProtocolVersion = 169;
+    /// 168: <see cref="NetMessage.BlockFire"/>, the blocks on fire; an older client would not know the message.
+    /// 170: a column's terrain carries its corner sky frost weight after the climate (<see cref="Chunks.ColumnTerrain.SkyFrost"/>,
+    /// the sky grass's tint); an older peer would misread the column payload.</summary>
+    public const int ProtocolVersion = 170;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

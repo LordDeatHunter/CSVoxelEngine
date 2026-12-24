@@ -150,7 +150,7 @@ public static class WorldSeed
         CloudPatchGenerator.Reseed();
         CloudSeaGenerator.Reseed();
         SkyIslands.Reseed();
-        SkyBiomes.Reseed();
+        SkyBiomeField.Reseed();
         LavaGenerator.Reseed();
         PebbleGenerator.Reseed();
         SnowGenerator.Reseed();

@@ -21,7 +21,7 @@ public sealed class WorldgenColumnSource : IColumnSource
     public bool TryGet(int chunkX, int chunkZ, out ColumnTerrain terrain)
     {
         var column = ColumnCache.Get(chunkX, chunkZ);
-        terrain = new ColumnTerrain(column.Heights, column.WaterLevel, column.CornerWarmth, column.CornerWetness);
+        terrain = ColumnTerrain.Of(column);
         return true;
     }
 
@@ -30,7 +30,7 @@ public sealed class WorldgenColumnSource : IColumnSource
     {
         terrain = default;
         if (!ColumnCache.TryPeek(chunkX, chunkZ, out var column) || column == null) return false;
-        terrain = new ColumnTerrain(column.Heights, column.WaterLevel, column.CornerWarmth, column.CornerWetness);
+        terrain = ColumnTerrain.Of(column);
         return true;
     }
 }

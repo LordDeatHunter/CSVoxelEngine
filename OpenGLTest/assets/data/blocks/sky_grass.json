@@ -1,0 +1,31 @@
+{
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "footprintVisibility": 0.3,
+  "footprintPersistence": 15,
+  // The one turf of the sky islands (SkyBiomes, Dynamic worlds), over skysoil. Its color is the sky palette
+  // (BiomeTint): the meadow's sea green fading smoothly into the frost highland's ice blue with the sky biome
+  // noise. The colored tiles are the meadow end, for icons, drops and the held block. Tiles from
+  // tools/generate-sky-soil-art.py (placeholder, USER_TODO.md).
+  "name": "Sky Grass",
+  "hardness": 2.5,
+  "model": {
+    "parent": "block/cube_bottom_top",
+    "textures": { "top": "sky_grass_top", "bottom": "skysoil", "side": "sky_grass_side" }
+  },
+  "biomeTint": {
+    "palette": "sky",
+    "faces": {
+      "up": { "tile": "sky_grass_top_textureless" },
+      "side": { "base": "skysoil", "overlay": "sky_grass_side_textureless" }
+    }
+  },
+  "loot": "sky_grass",
+  // Earth that worms live in: mining it now and then turns up an earthworm (Earthworm)
+  "worms": true,
+  // Random tick (RandomTickManager): dies back to skysoil under a block that covers its top, else greens one
+  // exposed skysoil cell of its 18-neighborhood
+  "randomTick": { "behavior": "grassSpread", "target": "skysoil", "becomes": "skysoil" },
+  // A hoe turns it into farmland (Farming/Tilling)
+  "tillsTo": "farmland"
+}

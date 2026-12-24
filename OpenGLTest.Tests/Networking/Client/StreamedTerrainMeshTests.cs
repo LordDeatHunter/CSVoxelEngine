@@ -11,6 +11,7 @@ using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Sky;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.Client;
@@ -75,6 +76,75 @@ public sealed class StreamedTerrainMeshTests
 
         AssertExercises(target, center, expected);
         AssertSameMesh(expected, actual);
+    }
+
+    /// <summary>
+    /// The sky grass's tint reaches a client exactly: a Dynamic island chunk whose sky grass lies where the sky frost
+    /// weight eases (no corner of its chunk column pure meadow or pure frost) meshes on a client fed the server's
+    /// chunk and column payloads to the same bytes as on the server, its tinted vertices included.
+    /// </summary>
+    [Fact]
+    public void SkyGrassInTheBlendMeshesOnAClientAsOnTheServer()
+    {
+        var previousSeed = WorldSeed.Value;
+        var previousProfile = WorldSeed.Profile;
+        WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+        try
+        {
+            var center = FindSkyGrassInTheBlend();
+            var worldgen = GenerateNeighborhood(center);
+            var expected = worldgen.Chunks[center].GenerateMeshData(worldgen, greedy: true);
+            Assert.NotNull(expected);
+
+            var client = new ChunkManager(null!) { Headless = true };
+            var streamer = new ClientChunkStreamer(client, (_, _, _) => { }, (_, _) => { });
+            StreamChunks(streamer, CaptureChunks(worldgen, center));
+            StreamColumns(streamer, CaptureColumns(center));
+            var actual = client.Chunks[center].GenerateMeshData(client, greedy: true);
+            Assert.NotNull(actual);
+
+            Assert.Contains(expected.Vertices, v => v.IsBiomeTinted);
+            AssertSameMesh(expected, actual);
+        }
+        finally
+        {
+            WorldSeed.Apply(previousSeed, previousProfile);
+        }
+    }
+
+    // The nearest chunk whose center column's island top is sky grass and whose chunk column's four tint corners all
+    // lie inside the sky's blend
+    private static Vector3 FindSkyGrassInTheBlend()
+    {
+        var skyGrass = ContentRegistry.RequireBlock("sky_grass").Id;
+        for (var r = 0; r <= SearchRadius; r++)
+        for (var cx = -r; cx <= r; cx++)
+        for (var cz = -r; cz <= r; cz++)
+        {
+            if (Math.Max(Math.Abs(cx), Math.Abs(cz)) != r || !CornersInTheBlend(cx, cz)) continue;
+            var x = (cx << Chunk.SizeShift) + 8;
+            var z = (cz << Chunk.SizeShift) + 8;
+            if (!SkyIslandGenerator.TryGetColumn(x, z, out _, out var top) || (top & Chunk.SizeMask) >= Chunk.Size - 2) continue;
+            var center = new Vector3(cx, top >> Chunk.SizeShift, cz);
+            var chunk = new Chunk(null!, center, generateBlockData: true);
+            if (chunk.GetLocalBlock(8, top & Chunk.SizeMask, 8) == skyGrass)
+                return center;
+        }
+
+        Assert.Fail($"no sky grass in the blend within {SearchRadius} chunk columns of the origin");
+        return default;
+    }
+
+    private static bool CornersInTheBlend(int cx, int cz)
+    {
+        for (var dx = 0; dx <= 1; dx++)
+        for (var dz = 0; dz <= 1; dz++)
+        {
+            var weight = SkyBiomeField.FrostWeight((cx + dx) << Chunk.SizeShift, (cz + dz) << Chunk.SizeShift);
+            if (weight is <= 0.05f or >= 0.95f) return false;
+        }
+
+        return true;
     }
 
     /// <summary>

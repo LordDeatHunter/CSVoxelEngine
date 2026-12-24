@@ -372,6 +372,10 @@ fully opaque and tileable on both axes.
 - [ ] **Brazier** — `blocks/brazier.png`, the coal baskets that light the volcano dungeon (`tools/generate-brazier-tile.py`: coals in four fire shades behind a black iron cage). Replace with hand-drawn art; keep it a 32x32 opaque tile that reads the same on all six faces, bright enough to look lit, then delete the generator.
 - [ ] **Chain** — `blocks/chain.png`, the chains the volcano arena's decks hang on (`tools/generate-chain-texture.py`: a strand of links in five iron shades). Replace with hand-drawn art; keep it a 32x32 cutout drawn on a cross model that tiles vertically, then delete the generator.
 
+### Sky ground
+
+- [ ] **Skysoil, skystone, sky grass** — `blocks/skysoil.png`, `blocks/skystone.png`, `blocks/sky_grass_top.png`, `blocks/sky_grass_side.png` (colored icons) and the gray tint tiles `blocks/sky_grass_top_textureless.png`, `blocks/sky_grass_side_textureless.png` (`tools/generate-sky-soil-art.py`: dirt, stone and grass recolored onto grayish teal ramps). Replace with hand-drawn art; keep them 32x32, the textureless tiles gray around sRGB 98 (the tint gain's gray, `BiomeTintTextureTests`), the side overlay a cutout fringe, then delete the generator.
+
 ### Sea floor sediment
 
 - [ ] **Silt, shell sand, sea clay** — `blocks/silt.png`, `blocks/shell_sand.png`, `blocks/sea_clay.png`.
