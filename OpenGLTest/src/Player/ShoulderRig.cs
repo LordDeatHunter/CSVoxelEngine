@@ -26,8 +26,8 @@ internal sealed class ShoulderRig
     // How far short of a blocking wall the pulled-in camera stops, and the march step.
     private const float ShoulderPullMargin = 0.3f;
     private const float ShoulderProbeStep = 0.175f;
-    // The camera converges on this point ahead of the head, so the crosshair sits on
-    // the same block the raycast hits. Matches World.InteractionReach.
+    // The camera converges on this point ahead of the head: past World.InteractionReach, so a bow's or a
+    // throw's aim stays true farther out (the block raycast corrects for the camera's offset itself).
     private const float ShoulderAimDistance = 10f;
     // Lateral glide rate for the shoulder<->orbit side offset, same ballpark as the F5 glide.
     private const float OrbitSideRate = 8f;

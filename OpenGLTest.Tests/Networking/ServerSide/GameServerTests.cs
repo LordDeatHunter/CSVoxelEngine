@@ -5787,6 +5787,10 @@ public sealed class GameServerTests : IDisposable
         while (!(Heard(potCell) && Heard(fernCell)) && sw.Elapsed.TotalSeconds < 5)
             Tick(0.05);
         Assert.True(Heard(potCell) && Heard(fernCell), "the watcher never heard the pot and the fern go");
+        // A client does not predict what its swing cuts, so the swinger is sent the break's sound like everyone near
+        var shatter = BlockType.BreakSfxOf(pot);
+        Assert.Contains(inbox.Sounds, s => s.Group == shatter);
+        Assert.Contains(InboxOf(knight).Sounds, s => s.Group == shatter);
     }
 
     [Fact]

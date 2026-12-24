@@ -460,7 +460,7 @@ simulated, so a client's mirrors never sound twice), a mob's hit and death (`Mob
 strikes a mirror, so it hears only these), a spell bolt's impact (excepting the caster via `PlayerContext.PlayerId`,
 whose client heard its own preview bolt land), a block set down or broken (`BlockPlacer.PlaceAgainstFace` and
 `BlockEditor.RemoveBlock`, the block's `placeSfx`/`breakSfx`, excepting the player whose client predicted the edit; a
-break nobody predicted, a den dug out or a trampled egg sac, excepts no one), an item use that sounds (`WorldItemUse.DispatchUse`,
+break nobody predicted, a den dug out, a trampled egg sac or what a blade's swing or a scythe cut, excepts no one), an item use that sounds (`WorldItemUse.DispatchUse`,
 the item's `use.sfx`, excepting the user: an applied use, or a fire starter's strike that did not catch,
 `ItemUseResult.Sounds`), what that strike left at its target (a lit fire's `ignite`, or `ignite_fail` from
 `IItemUseWorld.StrikeFizzled`, excepting no one: only the server's roll knows which), a falling block's landing (its place group), a TNT's

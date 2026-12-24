@@ -128,8 +128,9 @@ public sealed class RailNetworkTests : IDisposable
 
         // Every span ends at a node shared with the next, apart from where a span is missing, a station's spare port or
         // a terminus's buffer: so a node holding only one side's spans lies at one of those
+        // (a line is keyed by the cell it starts in, so one from a ring outside the interior reaches into it too)
         var expectedEnds = new HashSet<(int, int, int)>();
-        foreach (var (cx, cz) in Cells(Rings - 2))
+        foreach (var (cx, cz) in Cells(Rings - 1))
         {
             if (!RailNodes.TryGetStation(cx, cz, out var station, out var links)) continue;
             foreach (var span in StationLayout.Spans(station, links))

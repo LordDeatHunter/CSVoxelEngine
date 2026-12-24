@@ -90,8 +90,8 @@ namespace VoxelEngine;
 /// </summary>
 public class World
 {
-    // How far the player can target blocks (10 blocks)
-    public const float InteractionReach = 10f;
+    // How far the player can target blocks, in blocks
+    public const float InteractionReach = 6.5f;
 
     private readonly ChunkManager _chunkManager;
     private readonly ChunkGenerationWorker _generationWorker;
@@ -1061,11 +1061,12 @@ public class World
     /// <summary>Breaks the block in <paramref name="cell"/> for <paramref name="player"/> with every
     /// consequence a local break has (see <see cref="BlockEditor.BreakBlockFor"/>); public for the
     /// dedicated server. A finished mine also discovers the block for the player (<see cref="Inventory.MarkKnown"/>),
-    /// and a server resends the snapshot that carries it.</summary>
-    public bool BreakBlockFor(PlayerContext player, Vector3 cell)
+    /// and a server resends the snapshot that carries it. <paramref name="predicted"/> is false for a break the
+    /// player's own client did not show (a blade swing's cut), whose sound is then sent to them as well.</summary>
+    public bool BreakBlockFor(PlayerContext player, Vector3 cell, bool predicted = true)
     {
         var id = Edits.BlockIdAt(cell);
-        if (!Edits.BreakBlockFor(player, cell)) return false;
+        if (!Edits.BreakBlockFor(player, cell, predicted)) return false;
         if (player.Inventory.MarkKnown(id)) FlagInventoryChanged(player);
         player.Quests?.OnBroke(id);
         return true;
@@ -1093,7 +1094,7 @@ public class World
                     continue;
                 }
                 var id = Edits.BlockIdAt(cell);
-                if (!ContentRegistry.IsInTag(sweep.Tag, id) || !Edits.BreakBlockFor(player, cell)) continue;
+                if (!ContentRegistry.IsInTag(sweep.Tag, id) || !Edits.BreakBlockFor(player, cell, predicted: false)) continue;
                 player.Quests?.OnBroke(id);
                 reaped++;
             }

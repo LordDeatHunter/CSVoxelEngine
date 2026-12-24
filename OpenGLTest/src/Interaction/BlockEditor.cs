@@ -89,14 +89,16 @@ internal sealed class BlockEditor
     /// was judged complete. Returns whether the cell was cleared; false for an unloaded chunk, air,
     /// a fluid or an unbreakable block (never mined), or while the world is not playing.
     /// </summary>
-    internal bool BreakBlockFor(PlayerContext player, Vector3 cell)
+    /// <param name="predicted">False when <paramref name="player"/>'s client did not show the break itself, so it
+    /// hears the sound too (<see cref="RemoveBlock"/>).</param>
+    internal bool BreakBlockFor(PlayerContext player, Vector3 cell, bool predicted = true)
     {
         if (!IsPlaying) return false;
         int x = (int)cell.X, y = (int)cell.Y, z = (int)cell.Z;
         if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || id == 0 || BlockType.IsFluid(id)
             || _chunkManager.IsUnbreakableAt(id, x, y, z))
             return false;
-        RemoveBlock(cell, player);
+        RemoveBlock(cell, player, predicted: predicted);
         // A broken trunk root stays behind as its stump, so the cell need not end as air, only as something else
         return _chunkManager.TryGetCell(x, y, z, out var after, out _) && after != id;
     }
@@ -220,7 +222,7 @@ internal sealed class BlockEditor
         // this same path, so it rolls its own loot and runs every hook
         if (BlockIdAt(blockPos) == 0 && BlockType.ById[brokenId] is { BreaksHolder: true } dependent
             && BlockIdAt(blockPos - Vector3.UnitY) == dependent.SupportBlockId)
-            RemoveBlock(blockPos - Vector3.UnitY, player);
+            RemoveBlock(blockPos - Vector3.UnitY, player, predicted: predicted);
 
         // A mined waystone (either half: the pair came down together above) stays in its discoverers' lists, marked
         // lost once under its lower half's cell. A client keeps no registry; the server's answer to the break decides.

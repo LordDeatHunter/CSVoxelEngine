@@ -13,7 +13,7 @@ public static class OutpostConfig
     public const int CellShift = 8;
 
     /// <summary>The share of cells that try an outpost; some tries fail on a shallow column, a volcano or a spider den.</summary>
-    public const float Chance = 0.65f;
+    public const float Chance = 0.85f;
 
     /// <summary>How far an outpost's center keeps from its cell's edges, blocks.</summary>
     public const int CellMargin = 48;

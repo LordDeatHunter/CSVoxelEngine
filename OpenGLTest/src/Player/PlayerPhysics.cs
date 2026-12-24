@@ -57,8 +57,6 @@ internal sealed class PlayerPhysics
     // paddle and the boost are SwimStroke's rules (tuning in SwimConfig). Shallow water still uses the
     // swim factor for its steady rise-and-paddle.
     internal const float SwimSpeedFactor = 0.5f;
-    // Crouched walking speed as a share of the base walk.
-    private const float SneakSpeedFactor = 0.4f;
     internal const float SwimUpSpeed = 4f;
     // Reaching a bank still lifts the swimmer out through SwimExitBoost below; a boost's kick stays
     // under the server's rise cap (SwimConfig.MaxSpeed).
@@ -251,7 +249,7 @@ internal sealed class PlayerPhysics
 
         // Orbit faces its motion, so it is always walking forward, never backing up.
         var backing = !camera.IsOrbit && keyboard.IsKeyPressed(Key.S) && !keyboard.IsKeyPressed(Key.W);
-        if (backing && !camera.IsFlying) moveSpeed *= 0.3f;
+        if (backing && !camera.IsFlying) moveSpeed *= PlayerConfig.BackingSpeedFactor;
 
         // In orbit the body turns toward the motion (or, after a click, toward the aim)
         // while the camera orbits freely; everywhere else it already faces the camera. On a ledge it
@@ -334,7 +332,9 @@ internal sealed class PlayerPhysics
             return;
         if (swimming) moveSpeed *= SwimSpeedFactor;
         if (wading) moveSpeed *= PlayerConfig.WadeSpeedFactor;
-        if (sneaking) moveSpeed = BaseSpeed * SneakSpeedFactor;
+        // The crouch replaces a sprint or a wade, but stacks on backing up
+        if (sneaking)
+            moveSpeed = BaseSpeed * PlayerConfig.SneakSpeedFactor * (backing ? PlayerConfig.BackingSpeedFactor : 1f);
         if (guarding)
             moveSpeed *= camera.ChargingHeavy ? CombatConfig.HeavyChargeMoveFactor : CombatConfig.GuardMoveFactor;
         if (aimingCharge) moveSpeed *= PlayerConfig.ChargeMoveFactor;

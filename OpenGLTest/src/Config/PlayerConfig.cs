@@ -108,6 +108,11 @@ public static class PlayerConfig
     // swimming's, with the normal jump.
     public const float WadeSpeedFactor = 0.75f;
 
+    // --- Crouching and backing up (PlayerPhysics) ---
+    // Shares of the base walk. Backing up is as slow as a crouch, and the two multiply when a crouched body backs up.
+    public const float SneakSpeedFactor = 0.4f;
+    public const float BackingSpeedFactor = SneakSpeedFactor;
+
     // --- Crouch edge slowdown (CrouchEdge, MathUtils.CrouchEdgeSpeed) ---
     // A crouched body on the ground slows on each axis as its footing toward that axis's move runs out: the margin
     // is how far it can still go before no part of its footprint stands on a block (the tipping point). Full speed

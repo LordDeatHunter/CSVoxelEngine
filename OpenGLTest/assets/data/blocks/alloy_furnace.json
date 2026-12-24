@@ -50,7 +50,7 @@
       // furnace hands it back
       "fitting": {
         "item": "item/sealed_retort",
-        "hint": "Steel needs a Sealed Retort fitted: look in the pharaoh's treasury under a desert pyramid, or a deep forge hall's vault."
+        "hint": "Steel needs a Sealed Retort fitted: look in the pharaoh's treasury under a desert pyramid."
       }
     }
   },

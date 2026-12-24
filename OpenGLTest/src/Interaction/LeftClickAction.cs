@@ -1317,7 +1317,7 @@ internal sealed class LeftClickAction
         {
             if (BlockType.ById[Edits.BlockIdAt(cell)] is not { CutBySwings: true }) continue;
             if (!BlockRaycaster.ClearLineToCell(player.Eye, cell, _chunkManager)) continue;
-            _world.BreakBlockFor(player, cell);
+            _world.BreakBlockFor(player, cell, predicted: false);
         }
     }
 
