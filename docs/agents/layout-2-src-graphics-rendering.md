@@ -57,8 +57,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   opposite hinge, read off the state bytes) and the state a placed door starts with
       LeftClickAction.cs       # World component: the crosshair target, mining (UpdateBlockBreaking), punch and
                                #   slice, the look-at label and crosshair state
-      Mining.cs                # GL-free mining rules: the tools/requiresTool gate, block damage per
-                               #   hit and hit pace shared by the break loop and the tests
+      Mining.cs                # GL-free mining rules: the tools/requiresTool gate, the right-tool rule
+                               #   (IsRightTool: anything else mines like a bare hand), block damage per
+                               #   hit and hit pace shared by the break loop, the server's BreakProgress and the tests
       MobStrikes.cs            # World component: a landed hit's damage, shove, sparks and floating number
       Multiblock.cs            # GL-free multiblock structure rules: the cells of a volume of any size
                                #   (Offsets(size)), the state byte (facing + offset from the anchor),

@@ -283,8 +283,15 @@ public sealed record BlockType
     public bool RequiresTool { get; init; }
 
     /// <summary>Tool tag name to minimum power the held item must provide, or null when the
-    /// block sets none. Only read while <see cref="RequiresTool"/> is set; see <see cref="Mining"/>.</summary>
+    /// block sets none. Its tags name the block's right tools (<see cref="MiningTools"/>); its tiers are read only while
+    /// <see cref="RequiresTool"/> is set; see <see cref="Mining"/>.</summary>
     public IReadOnlyDictionary<string, float>? Tools { get; init; }
+
+    /// <summary>The tool kinds that are this block's right tools: tag names, or <see cref="Interaction.Mining.BladeTool"/>
+    /// for any blade. A right tool mines it with its own damage and pace, anything else like a bare hand; its
+    /// <see cref="Tools"/> table when it has one, else the kinds of its hit sound (<see cref="Content.Blocks.MiningToolRules"/>).
+    /// Empty when nothing is (soil, sand, snow). Not a gate: that is <see cref="RequiresTool"/>.</summary>
+    public IReadOnlyList<string> MiningTools { get; init; } = [];
 
     /// <summary>Whether the block collides with bodies.</summary>
     public bool Solid { get; init; } = true;

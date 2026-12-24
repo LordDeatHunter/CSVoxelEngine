@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Definitions;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 
 namespace VoxelEngine.Content;
@@ -38,7 +39,7 @@ internal static class TagLoader
         foreach (var type in BlockType.Types.Values)
         {
             if (type.Tools == null) continue;
-            foreach (var tag in type.Tools.Keys)
+            foreach (var tag in type.Tools.Keys.Where(tag => tag != Mining.BladeTool))
                 if (!ContentRegistry.Tags.TryGetValue(tag, out var members) || !members.Any(ItemRegistry.IsItem))
                     Log.Warn($"Block '{type.Name}' gates on tool tag '{tag}', which no item provides.");
         }

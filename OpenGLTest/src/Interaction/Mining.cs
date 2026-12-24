@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
@@ -12,7 +13,9 @@ namespace VoxelEngine.Interaction;
 /// (tag name to minimum tier) gates it when <see cref="BlockType.RequiresTool"/> is set: the
 /// held item must belong to one of those tags at or above the required tier, or the hit deals
 /// nothing. A tool's <c>power</c> is that tier and nothing else — the damage a hit removes is
-/// the item's <see cref="Item.BlockDamage"/>, and its pace its own <see cref="Item.HitDelayMs"/>.
+/// the item's <see cref="Item.BlockDamage"/>, and its pace its own <see cref="Item.HitDelayMs"/>, but only on a block it
+/// is a right tool for (<see cref="IsRightTool"/>): on any other block every item mines exactly like a bare hand, so an
+/// axe digs sand no faster than a fist.
 /// One punch's damage to an enemy is <see cref="Item.EntityDamage"/>; see <see cref="Combat"/>.
 /// </summary>
 public static class Mining
@@ -34,6 +37,10 @@ public static class Mining
     /// <summary>State a gate check assumes when the caller has none: a full-cube log, which keeps the
     /// tool gate (only a thin tree-wood cell is exempt, see <see cref="BlockType.HandMaxThickness"/>).</summary>
     public const byte FullCubeState = WoodState.FullCube;
+
+    /// <summary>The tool kind in a block's <see cref="BlockType.MiningTools"/> (and its <c>tools</c> table) that every blade
+    /// (<see cref="IsBlade"/>) belongs to, though no tag lists them.</summary>
+    public const string BladeTool = "blade";
 
     /// <summary>Damage per punch a bare hand or an item that declares no <c>entityDamage</c>
     /// deals to an enemy.</summary>
@@ -96,15 +103,42 @@ public static class Mining
     /// baseline. This is the item's <c>blockDamage</c>, not its mining tier (<see cref="Power"/>).</summary>
     public static float BlockDamage(Item? held) => held?.BlockDamage ?? DefaultBlockDamage;
 
-    /// <summary>Damage per hit <paramref name="held"/> removes from <paramref name="blockId"/>: its
-    /// <see cref="BlockDamage(Item?)"/>, times the block's <see cref="BlockType.BladeFactor"/> when the item is a blade
-    /// (<see cref="IsBlade"/>: a sword cuts a cobweb fast). The client's break loop and the server's
+    /// <summary>Damage per hit <paramref name="held"/> removes from <paramref name="blockId"/>: a bare hand's unless the
+    /// item is a right tool for the block (<see cref="IsRightTool"/>), then its <see cref="BlockDamage(Item?)"/>, times
+    /// the block's <see cref="BlockType.BladeFactor"/> when the item is a blade (a sword cuts a cobweb fast), and never
+    /// less than the hand's. The client's break loop and the server's
     /// <see cref="Networking.ServerSide.BreakProgress"/> both read this, so they agree.</summary>
     public static float BlockDamage(Item? held, ushort blockId)
     {
+        if (!IsRightTool(held, blockId)) return DefaultBlockDamage;
         var damage = BlockDamage(held);
-        if (!IsBlade(held) || BlockType.ById[blockId] is not { BladeFactor: > 1f } block) return damage;
-        return damage * block.BladeFactor;
+        if (IsBlade(held) && BlockType.ById[blockId] is { BladeFactor: > 1f } block) damage *= block.BladeFactor;
+        return MathF.Max(damage, DefaultBlockDamage);
+    }
+
+    /// <summary>Whether <paramref name="held"/> is a right tool for <paramref name="blockId"/>: a member of one of the
+    /// block's <see cref="BlockType.MiningTools"/> (any blade for <see cref="BladeTool"/>), whatever its tier. A bare
+    /// hand, an item that is no tool (a block, food, a staff) and a tool of another kind are not.</summary>
+    public static bool IsRightTool(Item? held, ushort blockId)
+    {
+        if (held == null || BlockType.ById[blockId] is not { } block) return false;
+        foreach (var kind in block.MiningTools)
+            if (kind == BladeTool ? IsBlade(held) : ContentRegistry.IsInTag(kind, held.Id))
+                return true;
+        return false;
+    }
+
+    /// <summary>The tool kinds <paramref name="held"/> is a right tool of on some block (tag names, or
+    /// <see cref="BladeTool"/>), in a stable order; empty for an item that mines everything like a hand (a hoe, food).
+    /// What its tooltip names.</summary>
+    public static IReadOnlyList<string> ToolKindsOf(Item held)
+    {
+        var kinds = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var block in BlockType.Types.Values)
+            foreach (var kind in block.MiningTools)
+                if (kind == BladeTool ? IsBlade(held) : ContentRegistry.IsInTag(kind, held.Id))
+                    kinds.Add(kind);
+        return [.. kinds];
     }
 
     /// <summary>Whether <paramref name="held"/> has an edge it can cut a block with: it slices or swings as a sword
@@ -128,6 +162,16 @@ public static class Mining
 
     /// <summary>Seconds between block hits for the held item (mining); a bare hand uses its own baseline.</summary>
     public static float BlockHitGapSeconds(Item? held) => BlockHitGapMs(held) / 1000f;
+
+    /// <summary>Seconds between hits <paramref name="held"/> lands on <paramref name="blockId"/>, divided by
+    /// <paramref name="speedFactor"/> (status effects and the mining-speed stat): a bare hand's pace unless the item is
+    /// a right tool for the block (<see cref="IsRightTool"/>), then its own, and never slower than the hand's. The client's
+    /// break loop and the server's <see cref="Networking.ServerSide.BreakProgress"/> both read this.</summary>
+    public static float BlockHitGapSeconds(Item? held, ushort blockId, float speedFactor)
+    {
+        var gapMs = IsRightTool(held, blockId) ? MathF.Min(BlockHitGapMs(held), DefaultBlockHitGapMs) : DefaultBlockHitGapMs;
+        return gapMs / 1000f / MathF.Max(speedFactor, 0.05f);
+    }
 
     /// <summary>The effect-slowed mining pace: <see cref="BlockHitGapSeconds(Item?)"/> divided by
     /// <paramref name="attackFactor"/>, as <see cref="HitGapSeconds(Item?, float)"/> does for punches.</summary>

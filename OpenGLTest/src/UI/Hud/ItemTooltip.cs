@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -63,6 +64,7 @@ public static class ItemTooltip
                 lines.Add(fuel?.Endless == true ? "Everfuel" : $"Fuel {fuel?.Remaining ?? 0f:0.#} s");
             }
             lines.Add($"Hardness {block.Hardness:0.#}");
+            if (block.MiningTools.Count > 0) lines.Add($"Best tool: {ToolList(block.MiningTools)}");
             if (block.LightEmission > 0) lines.Add($"Light {block.LightEmission}");
             if (block.StackMax >= 2) lines.Add($"Stacks to {block.StackMax}");
             return lines;
@@ -73,8 +75,7 @@ public static class ItemTooltip
         var kind = item.IsTool ? "Tool" : "Item";
         lines.Add(style.HasChrome ? $"{Rarities.Label(rarity)} {kind}" : kind);
         AddDescription(lines, colors, item.Description);
-        if (item.IsTool) lines.Add($"Power {item.ToolPower:0.##}   Hit {Mining.BlockHitGapMs(item)} ms");
-        if (item.BlockDamage > Mining.DefaultBlockDamage) lines.Add($"Block damage {item.BlockDamage:0.##}");
+        AddMiningLines(lines, item);
         if (item.EntityDamage > Mining.DefaultEntityDamage) lines.Add($"Damage {item.EntityDamage}");
         if (item.MaxDurability > 0)
         {
@@ -94,6 +95,21 @@ public static class ItemTooltip
     }
 
     // The description sits right under the kind line (which gear rewrites in place), in its own quieter tint
+    // A tool's mining numbers count only on the blocks it is a right tool for (Mining.IsRightTool), so they show only
+    // under the kinds it is one of; an item that is the right tool for nothing (a hoe) mines like a hand and shows none
+    private static void AddMiningLines(List<string> lines, Item item)
+    {
+        var kinds = Mining.ToolKindsOf(item);
+        if (kinds.Count == 0) return;
+        lines.Add($"Mines as {ToolList(kinds)}");
+        if (item.IsTool)
+            lines.Add($"Power {item.ToolPower:0.##}   Hit {MathF.Min(Mining.BlockHitGapMs(item), Mining.DefaultBlockHitGapMs)} ms");
+        if (item.BlockDamage > Mining.DefaultBlockDamage) lines.Add($"Block damage {item.BlockDamage:0.##}");
+    }
+
+    // "axe", "blade or axe": tool kinds as a reader says them
+    private static string ToolList(IReadOnlyList<string> kinds) => string.Join(" or ", kinds);
+
     private static void AddDescription(List<string> lines, Dictionary<int, Rgba> colors, string? description)
     {
         if (string.IsNullOrWhiteSpace(description)) return;

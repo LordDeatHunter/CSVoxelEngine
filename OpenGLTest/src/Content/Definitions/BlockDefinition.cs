@@ -44,7 +44,9 @@ public sealed class BlockDefinition
     /// <summary>
     /// Tag name to minimum tool power: <c>{"pickaxe": 1.0}</c> admits any item listed in the
     /// <c>pickaxe</c> tag whose tool power is 1.0 or more. A <c>0</c> requirement admits any
-    /// member of that tag. Ignored unless <see cref="RequiresTool"/> is set.
+    /// member of that tag. The tags are the block's right tools, which mine it faster than a hand, gate or not
+    /// (<c>"blade"</c> names every blade, see <see cref="Interaction.Mining.BladeTool"/>); without a table the block's hit
+    /// sound picks them (<see cref="Blocks.MiningToolRules"/>). The tiers are ignored unless <see cref="RequiresTool"/> is set.
     /// </summary>
     public Dictionary<string, float>? Tools { get; set; }
 

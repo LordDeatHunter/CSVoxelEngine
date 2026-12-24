@@ -494,6 +494,8 @@ OpenGLTest/
         HatchProfile.cs        # a block's hatch: the entity and the min..max a break hatches (a spider egg sac)
         BlockSchemaParser.cs   # a block JSON's shape fields: material, flame, facing/support, pane, open, hitboxes, tree wood
         BurnProfile.cs         # how one block burns: catch chance, burn seconds, ash chance, kindling, spills (BlockType.Burn)
+        MiningToolRules.cs     # a block's right tools (BlockType.MiningTools), as a rule over block data: its `tools` tags,
+                               #   else by hit sound (wood the axe; rock, metal, glass the pickaxe; plants a blade or the axe)
         BurnRules.cs           # what burns, as a rule over block data: a declared `flammable`, else anything with the wood hit
                                #   sound, never what could not burn away whole; resolves a BurnProfile and checks its ranges
         BlockTables.cs         # sizes every BlockType per-id table to the loaded id count (Allocate, air's defaults) and
