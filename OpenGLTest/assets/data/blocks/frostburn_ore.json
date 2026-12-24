@@ -9,7 +9,7 @@
   // light: a warm torch would otherwise turn it green
   "emissive": 0.55,
   "sfx": "hit_rock",
-  "hardness": 12,
+  "hardness": 44,
   "requiresTool": true,
   "tools": { "pickaxe": 3 }
 }
