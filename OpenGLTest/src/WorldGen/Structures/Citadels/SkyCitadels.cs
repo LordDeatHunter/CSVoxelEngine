@@ -46,6 +46,22 @@ public static class SkyCitadels
     /// <summary>The citadel of <paramref name="storey"/> in cell (cellX, cellZ), or null.</summary>
     public static CitadelSite? SiteOf(int cellX, int cellZ, int storey = 0) => Cache.GetOrAdd((cellX, cellZ, storey), BuildFor);
 
+    /// <summary>Whether any citadel's bounds meet the inclusive world box: what a cloud batch keeps clear of.</summary>
+    internal static bool Meets(int minX, int minY, int minZ, int maxX, int maxY, int maxZ)
+    {
+        const int shift = WorldFeatureConfig.CitadelCellShift;
+        var live = SkyStoreys.Live;
+        for (var cx = (minX - Reach) >> shift; cx <= (maxX + Reach) >> shift; cx++)
+        for (var cz = (minZ - Reach) >> shift; cz <= (maxZ + Reach) >> shift; cz++)
+        for (var storey = 0; storey < live; storey++)
+        {
+            if (SiteOf(cx, cz, storey) is { } site && site.MinX <= maxX && site.MaxX >= minX && site.MinZ <= maxZ
+                && site.MaxZ >= minZ && site.MinY <= maxY && site.MaxY >= minY)
+                return true;
+        }
+        return false;
+    }
+
     /// <summary>Stamps every citadel reaching the chunk whose minimum corner is (worldX0, worldY0, worldZ0).</summary>
     public static void Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
     {

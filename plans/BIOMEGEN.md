@@ -872,7 +872,8 @@ Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays n
   sky storeys (Dynamic only; the first band keeps its own): upper islands 0x534B5955 "SKYU" + 16 x storey + layer
   (SkyIslands.SaltOf), high landmasses 0x534B5948 "SKYH" (SkyLandmasses), their plates PlateSalt + 1 ("SKYQ"),
   sky trees and citadels of storey s their salt + 0x100 x s; the high landmasses sample the landmass hill and keel
-  noises (177, 178) 7919 blocks off in x (SkyLandmasses.HighNoiseOffset), no new noise offset
+  noises (177, 178) 7919 blocks off in x (SkyLandmasses.HighNoiseOffset), no new noise offset; the cloud batches
+  0x534B5943 "SKYC" + slot (SkyCloudBatches, Dynamic only)
 WorldFeatureConfig: CottonMaxDesertWeight = 0.5 - BiomeBorderDither
 PostProcessConfig: BiomeGradeStrength 0.04, ColdStart 0.45, ColdFull 0.85, EaseRate 0.5
 SurfaceShadingConfig: Grass/Foliage Color corners (ColdDry/WarmDry, ColdMid/WarmMid, ColdWet/WarmWet),

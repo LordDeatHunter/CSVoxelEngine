@@ -453,6 +453,20 @@ realms exist only in full-detail chunks), so they show within the load sphere (2
 eye). `CloudPatchTests`, `StampGateTests`; `visual-examples/clouds-solid.json` (`VOXEL_TIME=147`).
 The shape is `WorldGen/Sky/CloudLayer.cs`, which the cloud sea below shares.
 
+**Cloud batches** (`WorldGen/Sky/SkyCloudBatches.cs`, shape `WorldGen/Shapes/LobedCumulus.cs`, Dynamic only) are
+chunky cumulus of the same `cloud_block` between the sky islands, y 340 up to the islands' top: a main flattened lobe
+and 3 to 6 smaller overlapping ones cut flat at the base (a flat underside under rounded domes), 12 to 70 blocks
+across, small ones common. The sky is cut into 112-block cells and 130-block slots; each cell's slot rolls at most one
+batch (`CloudBatchChance`), which stays inside its cell and slot, so `IsCloud` asks one cached batch
+(`GenerationalCache`) and the stamp equals it. A slot may first wrap one of its small islands
+(`CloudNestChance`, nominal radius up to 16) in a collar: a lobed cloud round its lower half whose flat top stops
+under the island's lowest top, never round a landmass, a lake island, a ruin, a waystone or a citadel. Every batch
+keeps `CloudBatchGap` from every other island's reach with a structure's height of room over it (trees, ruins) and
+from every citadel's bounds, and writes only air, last in `ChunkTerrainFill.StampSky` (`Stage.CloudBatches`). A
+cloud's top is soft ground (`softLanding`), which the sky mob spawn refuses (`MobSpawner.TryFindSkySpawn`), and the far
+LOD reads the upper rows a batch fills (`LodFarScanner.UpperSkyRows`). `SkyCloudBatchTests`, `StampGateTests`;
+`visual-examples/sky-clouds.json`.
+
 **Sky islands** (`WorldGen/Sky/`, `L-12`, tuning in `SkyIslandConfig`) float everywhere in
 the band `SkyIslandBottomY..SkyIslandTopY` (320..1120, in storeys, see "Sky storeys" below) and crowd closer together inside **zones**: one hashed
 candidate per `ZoneCellBlocks` cell (`TerrainSites.TryRoll`, salt "SKYZ"), its radius

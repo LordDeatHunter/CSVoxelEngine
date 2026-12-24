@@ -241,7 +241,8 @@ internal sealed class LodFarScanner
     /// <summary>
     /// The chunk rows over the first band (bit 0 the row just over <paramref name="firstHi"/>) that an island of the
     /// storeys over it reaching column (<paramref name="cx"/>, <paramref name="cz"/>) can write in, its trees, ruins and
-    /// flora included (<see cref="SkyIslands.Reach"/>, with a structure's height of room over it).
+    /// flora included (<see cref="SkyIslands.Reach"/>, with a structure's height of room over it), and the rows a cloud
+    /// batch over the first band fills (<see cref="SkyCloudBatches"/>).
     /// </summary>
     internal static ulong UpperSkyRows(int cx, int cz, int firstHi)
     {
@@ -256,6 +257,19 @@ internal sealed class LodFarScanner
             SkyIslands.Reach(islands[k], out var low, out var high);
             var from = Math.Max(firstHi + 1, FloorDiv(low));
             var to = Math.Min(firstHi + 64, FloorDiv(high + StructureRegistry.MaxSize));
+            for (var cy = from; cy <= to; cy++) rows |= 1UL << (cy - firstHi - 1);
+        }
+
+        // The cloud batches over the first band: a column lies in one batch cell, each slot holding at most one
+        var cellX = SkyCloudBatches.CellOf(x0);
+        var cellZ = SkyCloudBatches.CellOf(z0);
+        for (var slot = 0; slot < SkyCloudBatches.Slots; slot++)
+        {
+            if (SkyCloudBatches.BatchAt(cellX, cellZ, slot) is not { } batch) continue;
+            var (minX, minY, minZ, maxX, maxY, maxZ) = batch.Bounds;
+            if (maxX < x0 || minX > x0 + Chunk.Size - 1 || maxZ < z0 || minZ > z0 + Chunk.Size - 1) continue;
+            var from = Math.Max(firstHi + 1, FloorDiv(minY));
+            var to = Math.Min(firstHi + 64, FloorDiv(maxY));
             for (var cy = from; cy <= to; cy++) rows |= 1UL << (cy - firstHi - 1);
         }
         return rows;

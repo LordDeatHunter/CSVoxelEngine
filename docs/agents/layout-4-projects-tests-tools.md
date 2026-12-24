@@ -408,7 +408,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   flank only lowers and stays continuous, islets and braid islands dry, Legacy/spawn kept)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
                                #   flora, the sky's own ground (SkyGroundTests; mirrors src/WorldGen/Sky), the storeys
-                               #   (SkyStoreyTests) and the first band kept exactly (SkyBandIdentityTests against the
+                               #   (SkyStoreyTests), the cloud batches (SkyCloudBatchTests) and the first band kept exactly (SkyBandIdentityTests against the
                                #   embedded SkyBandIdentity.csv, taken before the storeys)
     Outposts/                  # the abandoned outposts: a pure site under its cover, posts, ropes and lanterns held
                                #   across chunk seams, its ore crates of the depth's ores on solid floor off the lanes,

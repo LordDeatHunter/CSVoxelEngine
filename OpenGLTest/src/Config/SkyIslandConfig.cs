@@ -438,4 +438,58 @@ public static class SkyIslandConfig
 
     /// <summary>Frequency of the noise that roughens the sea's top.</summary>
     public const float CloudSeaDetailFrequency = 1f / 18f;
+
+    // --- Cloud batches: bounded chunky cumulus between the islands (SkyCloudBatches, Dynamic only) ---
+
+    /// <summary>Master switch for the cloud batches.</summary>
+    public const bool CloudBatchesEnabled = true;
+
+    /// <summary>Side of the square cell that holds at most one batch per slot; a batch stays inside its cell.</summary>
+    public const int CloudBatchCellBlocks = 112;
+
+    /// <summary>Lowest cell a batch can fill, a little over the islands' floor so the cloud sea stays its own layer.</summary>
+    public const int CloudBatchBottomY = 340;
+
+    /// <summary>Height of one slot: the sky from <see cref="CloudBatchBottomY"/> up is cut into these, each cell rolling
+    /// one batch per slot, and a batch stays inside its slot.</summary>
+    public const int CloudBatchSlotHeight = 130;
+
+    /// <summary>The chance a cell's slot holds a free batch.</summary>
+    public const float CloudBatchChance = 0.3f;
+
+    /// <summary>Smallest and largest horizontal radius of a free batch (12 to 70 blocks across).</summary>
+    public const float CloudBatchMinRadius = 6f;
+
+    /// <inheritdoc cref="CloudBatchMinRadius"/>
+    public const float CloudBatchMaxRadius = 35f;
+
+    /// <summary>How strongly the radius roll leans to small batches (the roll is raised to this power).</summary>
+    public const float CloudBatchSizeSkew = 2f;
+
+    /// <summary>Cells kept clear between a batch and any island's reach, tree, structure or citadel.</summary>
+    public const int CloudBatchGap = 6;
+
+    /// <summary>How flat a lobe is: its vertical radius over its horizontal one.</summary>
+    public const float CloudLobeFlatness = 0.7f;
+
+    /// <summary>The chance a cell's slot first tries to wrap one of its small islands in a cloud collar.</summary>
+    public const float CloudNestChance = 0.25f;
+
+    /// <summary>Largest nominal radius of an island a collar may wrap.</summary>
+    public const float CloudNestMaxIslandRadius = 16f;
+
+    /// <summary>How far a collar reaches past its island's nominal radius, at least and at most.</summary>
+    public const float CloudNestMinMargin = 5f;
+
+    /// <inheritdoc cref="CloudNestMinMargin"/>
+    public const float CloudNestMaxMargin = 12f;
+
+    /// <summary>Cells a collar's top stays under its island's base height, so the island's top stays clear.</summary>
+    public const int CloudNestTopClearance = 2;
+
+    /// <summary>Cached batches (one per cell and slot, most of them none) and the cache's generations.</summary>
+    public const int CloudBatchCacheCapacity = 2048;
+
+    /// <inheritdoc cref="CloudBatchCacheCapacity"/>
+    public const int CloudBatchCacheGenerations = 4;
 }

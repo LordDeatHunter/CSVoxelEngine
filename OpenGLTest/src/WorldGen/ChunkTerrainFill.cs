@@ -745,10 +745,12 @@ internal static class ChunkTerrainFill
     private static bool InSkyLayers(int worldY0) =>
         (WorldGenerationConfig.CloudPatchesEnabled && CloudPatchGenerator.WriteBand().Reaches(worldY0))
         || (SkyIslandConfig.CloudSeaEnabled && CloudSeaGenerator.WriteBand().Reaches(worldY0))
-        || (SkyIslandConfig.SkyIslandsEnabled && SkyIslandGenerator.WriteBand().Reaches(worldY0));
+        || (SkyIslandConfig.SkyIslandsEnabled && SkyIslandGenerator.WriteBand().Reaches(worldY0))
+        || (SkyCloudBatches.Live && SkyCloudBatches.WriteBand().Reaches(worldY0));
 
     /// <summary>The sky layers' stamps, each gated by its band: the solid cloud patches, the cloud sea, the
-    /// sky islands and their trees. Their bands are disjoint and each writes only air (a tree also over the
+    /// sky islands and their trees, then their structures and last the cloud batches, which write only air and so
+    /// never cover what the islands laid. The clouds' bands are disjoint and each writes only air (a tree also over the
     /// islands' plants and vines).</summary>
     private static void StampSky(Chunk chunk, ushort[] blocks, int worldX0, int worldY0, int worldZ0, bool stampGates,
         WorldgenStageTimer? timer)
@@ -798,6 +800,10 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.Citadels);
+
+        if (SkyCloudBatches.Live && Admits(stampGates, SkyCloudBatches.WriteBand(), worldY0))
+            SkyCloudBatches.Stamp(blocks, worldX0, worldY0, worldZ0);
+        timer?.Mark(Stage.CloudBatches);
     }
 
     // The waystone satellites stand only beside ruins, so they need both switches
