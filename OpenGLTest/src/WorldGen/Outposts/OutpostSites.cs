@@ -131,12 +131,23 @@ public static class OutpostSites
         var bottom = Math.Max(WorldGenerationConfig.BarrierTopY + OutpostConfig.BarrierMargin + below,
             top - OutpostConfig.DepthRange);
         if (top < bottom) return null;
-        var y = bottom + (int)(SplitMix64.Unit(hash, 5) * (top - bottom + 1));
         // An outpost that leads to a railway sits at the lines' level when its cover allows, so its station's bed (one
-        // under the hall's floor) can link the stations round it
+        // under the hall's floor) can link the stations round it. A depth whose hall would meet a chamber gives way to the
+        // next one the hash picks (its huts would stand over the chamber's air); its galleries still bridge any chamber
+        // they cross
         var lead = RollLead(hash);
-        if (lead == OutpostLead.Station && RailLevel.BedAt(x, z) + 1 + below is var railY && railY >= bottom && railY <= top)
-            y = railY;
+        var warped = (int)MathF.Ceiling(Math.Max(radiusX, radiusZ) * (1f + OutpostConfig.WarpAmplitude)) + 1;
+        var up = (int)MathF.Ceiling(radiusUp * (1f + OutpostConfig.WarpAmplitude)) + 1;
+        var y = int.MinValue;
+        for (var attempt = 0; attempt < ChamberClearance.Tries && y == int.MinValue; attempt++)
+        {
+            var tryY = bottom + (int)(ChamberClearance.Depth(hash, attempt, SplitMix64.Unit(hash, 5)) * (top - bottom + 1));
+            if (attempt == 0 && lead == OutpostLead.Station && RailLevel.BedAt(x, z) + 1 + below is var railY
+                && railY >= bottom && railY <= top)
+                tryY = railY;
+            if (!ChamberClearance.Meets(x - warped, tryY - below - 1, z - warped, x + warped, tryY + up, z + warped)) y = tryY;
+        }
+        if (y == int.MinValue) return null;
         var floorY = y - below;
 
         var reach = (int)MathF.Ceiling(Math.Max(radiusX, radiusZ));

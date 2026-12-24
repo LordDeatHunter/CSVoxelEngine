@@ -144,7 +144,9 @@ public static class RuinPlacement
 
     /// <summary>The world y of <paramref name="template"/>'s bottom layer, sealed under the ground at (x, z) at a depth the
     /// hash picks between the barrier and <see cref="WorldFeatureConfig.RuinUndergroundCover"/> under the ground; false
-    /// under a desert pyramid's reach (an underground ruin and a waystone crypt alike) or in a volcano.</summary>
+    /// under a desert pyramid's reach (an underground ruin and a waystone crypt alike) or in a volcano. A depth whose room
+    /// would meet a chamber (<see cref="ChamberClearance"/>: it would hang in the room's air or wall off its way) gives way
+    /// to the next depth the hash picks, so the room stays sealed in rock.</summary>
     internal static bool TryUndergroundOrigin(StructureTemplate template, int x, int z, ulong hash, out int originY)
     {
         originY = 0;
@@ -154,13 +156,17 @@ public static class RuinPlacement
 
         // Never under a desert pyramid's ground at any depth: it holds its own one waystone, and nothing cuts into it
         if (PyramidPlacement.Meets(x - template.Half, z - template.Half, x + template.Half, z + template.Half)) return false;
-        var floor = lowest + (int)(SplitMix64.Unit(hash, 5) * (highest - lowest + 1));
-        originY = floor - template.GroundLayer;
-        if (VoxelEngine.WorldGen.Volcanoes.VolcanoSites.IntersectsOwnedBox(
-                x - template.Half, originY, z - template.Half,
-                x + template.Half, originY + template.Height - 1, z + template.Half))
-            return false;
-        return true;
+        for (var attempt = 0; attempt < ChamberClearance.Tries; attempt++)
+        {
+            var share = ChamberClearance.Depth(hash, attempt, SplitMix64.Unit(hash, 5));
+            originY = lowest + (int)(share * (highest - lowest + 1)) - template.GroundLayer;
+            int minX = x - template.Half, maxX = x + template.Half, minZ = z - template.Half, maxZ = z + template.Half;
+            int top = originY + template.Height - 1;
+            if (VoxelEngine.WorldGen.Volcanoes.VolcanoSites.IntersectsOwnedBox(minX, originY, minZ, maxX, top, maxZ))
+                return false;
+            if (!ChamberClearance.Meets(minX - 1, originY - 1, minZ - 1, maxX + 1, top + 1, maxZ + 1)) return true;
+        }
+        return false;
     }
 
     // ---- Hell ----
