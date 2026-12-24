@@ -32,7 +32,7 @@ public enum BreakVerdict
 /// hardness, exactly as the client counts them:
 /// the first hit lands the moment mining starts and one more every
 /// <see cref="Mining.BlockHitGapSeconds(Item?, ushort, float)"/>, each removing
-/// <see cref="Mining.BlockDamage(Item?, ushort)"/> (a wrong tool's both the bare hand's), counted on from the damage a
+/// <see cref="Mining.BlockDamage(Item?, ushort, float)"/> (a wrong tool's both the hand's, worn gloves' share included), counted on from the damage a
 /// natural trunk already took (its chop damage). <see cref="Abort"/> ends a break short of breaking and says how much of
 /// the damage the client claims its own clock allows, which a trunk keeps. A changed
 /// target or held item restarts the break, a refused tool never completes it, and a creative
@@ -73,10 +73,11 @@ public sealed class BreakProgress
     /// Starts (or restarts) mining the cell (<paramref name="x"/>, <paramref name="y"/>,
     /// <paramref name="z"/>) holding <paramref name="blockId"/> with state <paramref name="state"/>,
     /// with <paramref name="held"/> in hand (identified by <paramref name="heldId"/> and, for a tool,
-    /// its <paramref name="heldInstance"/>), at server time <paramref name="now"/>.
+    /// its <paramref name="heldInstance"/>), at server time <paramref name="now"/>; <paramref name="handBonus"/> is the
+    /// worn gloves' share of a hand-like hit (<see cref="UI.InventoryPanel.Equipment.HandBlockBonus"/>).
     /// </summary>
     public void Start(int x, int y, int z, ushort blockId, byte state, Item? held, ushort heldId, int heldInstance,
-        double now, float speedFactor = 1f, float priorDamage = 0f, int face = -1)
+        double now, float speedFactor = 1f, float priorDamage = 0f, int face = -1, float handBonus = 0f)
     {
         _face = face;
         _swingsShown = 0;
@@ -89,7 +90,7 @@ public sealed class BreakProgress
         _startedAt = now;
         _hardness = Mining.HardnessOf(blockId, state);
         _priorDamage = Math.Max(0f, priorDamage);
-        _hitDamage = Mining.BlockDamage(held, blockId);
+        _hitDamage = Mining.BlockDamage(held, blockId, handBonus);
         _hitGapSeconds = Mining.BlockHitGapSeconds(held, blockId, speedFactor);
         _requiredSeconds = RequiredSeconds(_hardness, _hitDamage, _hitGapSeconds, _priorDamage);
     }

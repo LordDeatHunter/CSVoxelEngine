@@ -4,5 +4,7 @@
   "name": "Grippy Gloves",
   "texture": "assets/textures/items/grippy_gloves.png",
   "rarity": "uncommon",
-  "equip": { "slot": "gloves", "armor": 2, "visible": true, "abilities": ["ledge_climb"] }
+  "equip": { "slot": "gloves", "armor": 2, "visible": true, "abilities": ["ledge_climb"],
+    "fists": { "damage": 1, "blockDamage": 0.075,
+      "onHit": { "trigger": "on_hit", "effect": "slowness", "chance": 0.2, "scale": 0.5 } } }
 }

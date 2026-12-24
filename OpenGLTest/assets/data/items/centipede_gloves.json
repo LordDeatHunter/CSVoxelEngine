@@ -4,5 +4,7 @@
   "name": "Centipede Gloves",
   "texture": "assets/textures/items/centipede_gloves.png",
   "rarity": "uncommon",
-  "equip": { "slot": "gloves", "armor": 3, "set": "centipede", "visible": true, "warmth": 0.1 }
+  "equip": { "slot": "gloves", "armor": 3, "set": "centipede", "visible": true, "warmth": 0.1,
+    "fists": { "damage": 1, "blockDamage": 0.05,
+      "onHit": { "trigger": "on_hit", "effect": "poison", "chance": 0.2, "scale": 0.4 } } }
 }

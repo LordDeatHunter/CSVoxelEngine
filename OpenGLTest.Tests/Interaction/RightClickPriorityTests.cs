@@ -37,7 +37,8 @@ public sealed class RightClickPriorityTests : IDisposable
         }
     }
 
-    // A closed door on the plateau and a bandage in hand, the eye in front of it
+    // A closed door on the plateau and a bandage in the hand of a hurt player (it never starts at full health), the eye in
+    // front of it
     private (int X, int Y, int Z) DoorAndBandage()
     {
         var door = BlockType.Types.Values.First(t => t.UpperHalfId != 0 && t.Openable);
@@ -47,6 +48,7 @@ public sealed class RightClickPriorityTests : IDisposable
         Assert.True(bandage.UseSeconds > 0f);
         _world.Player.Inventory.Add(bandage.Id);
         Assert.True(_world.Player.Inventory.PickBlock(bandage.Id));
+        _world.Player.Status.TakeDamage(1);
         return (4, _world.Top + 1, 4);
     }
 

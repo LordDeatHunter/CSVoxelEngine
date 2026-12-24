@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Entities.Guarding;
@@ -42,11 +43,13 @@ internal sealed class MobStrikes
     /// that player's worn undead bonus raises a blow against an undead mob. A landed blow also sprays
     /// <paramref name="shrapnel"/>, the payload the weapon path resolved from the held item and the striker's
     /// gear; it stays empty for a thrown item, a spell and a fragment's own hit, so shrapnel never cascades.
-    /// The blade it was struck with (<paramref name="weapon"/>) puts its <c>onHit</c> effect on the mob.
+    /// The blade it was struck with (<paramref name="weapon"/>) puts its <c>onHit</c> effect on the mob, and so do the
+    /// worn gloves of an empty-handed punch (<paramref name="fists"/>, <see cref="UI.InventoryPanel.Equipment.BareFists"/>),
+    /// whose undead share also raises a blow against an undead mob.
     /// Returns whether the mob's pool accepted the blow.</summary>
     internal bool StrikeMob(Mob mob, int damage, Vector3 from, PlayerHealth? striker = null,
         float shoveSpeed = MobConfig.SlimePunchShoveSpeed, in ShrapnelProfile shrapnel = default, Item? weapon = null,
-        MobBlow blow = MobBlow.Ranged)
+        MobBlow blow = MobBlow.Ranged, FistProfile? fists = null)
     {
         if (mob.IsAmbient) return false;
         // A player's pet shrugs off every player's blow (a misclick from the saddle, a stranger's spite): it only flinches
@@ -68,6 +71,7 @@ internal sealed class MobStrikes
         if (guard == GuardOutcome.Broken) _sounds.PlayAt(MobConfig.GuardBlockSound, mob.Position);
         var hits = mob.HitsTaken;
         var wasAlive = !mob.IsDead;
+        if (mob.IsUndead && fists != null) damage += fists.UndeadDamage;
         damage = Combat.VersusUndead(damage, mob.IsUndead, striker?.Gear?.Stats.UndeadDamage ?? 0f);
         mob.TakeDamage(mob.ScaleDamage(damage, from));
         var landed = mob.HitsTaken != hits;
@@ -83,10 +87,9 @@ internal sealed class MobStrikes
             // Worn gear's on-hit passives (a client never strikes a mob: its mobs are mirrors)
             GearPassives.OnHit(striker, mob, Random.Shared.NextSingle);
             // The blade's own on-hit effects, each rolled on its own (a cinder sword sets its target alight)
-            if (weapon != null)
-                foreach (var onHit in weapon.OnHit)
-                    if (Random.Shared.NextSingle() < onHit.Chance)
-                        StatusEffects.Apply(mob, onHit.Effect, onHit.Scale);
+            // and a bare fist's gloves' (magmasteel knuckles singe what they punch)
+            if (weapon != null) ApplyOnHit(mob, weapon.OnHit);
+            if (fists != null) ApplyOnHit(mob, fists.OnHit);
             if (!shrapnel.IsEmpty) _world.Shrapnel.Burst(mob, shrapnel, striker);
             // A skin that carries an effect (a dart frog's) gives it to a bare hand: gloves keep it off, as a blade does
             if (blow == MobBlow.Melee && weapon == null && striker is { Gear: var gear }
@@ -103,6 +106,14 @@ internal sealed class MobStrikes
         // A blow from straight above (a bolt out of the sky) knocks a ground mob nowhere
         if (away.LengthSquared() > 1e-8f) mob.Shove(away, shoveSpeed);
         return landed;
+    }
+
+    // Each on-hit effect rolled on its own; the mob's own immunities still hold (StatusEffects.Apply)
+    private static void ApplyOnHit(Mob mob, IReadOnlyList<GearPassive> onHit)
+    {
+        foreach (var effect in onHit)
+            if (Random.Shared.NextSingle() < effect.Chance)
+                StatusEffects.Apply(mob, effect.Effect, effect.Scale);
     }
 
     // A blocked blow rings off the guard: the block sound at the mob and sparks off the front it raised (cosmetic

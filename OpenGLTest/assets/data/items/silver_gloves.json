@@ -3,5 +3,6 @@
   "name": "Silver Gloves",
   "texture": "assets/textures/items/silver_gloves.png",
   "rarity": "uncommon",
-  "equip": { "slot": "gloves", "armor": 2, "modifiers": { "attackDamage": 0.06 }, "set": "silver", "visible": true }
+  "equip": { "slot": "gloves", "armor": 2, "modifiers": { "attackDamage": 0.06 }, "set": "silver", "visible": true,
+    "fists": { "damage": 1, "undeadDamage": 2, "blockDamage": 0.05 } }
 }

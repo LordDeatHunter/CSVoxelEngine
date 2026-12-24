@@ -17,6 +17,7 @@ using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
@@ -1996,6 +1997,86 @@ public sealed class GameServerTests : IDisposable
         var complete = SendWorld(client, WorldIntent.BreakComplete(arena.Eye, arena.AimAtFront, arena.Front));
         Assert.True(AwaitResult(client, complete));
         Assert.Equal(0, CellAt(arena.Front).Id);
+    }
+
+    [Fact]
+    public void GlovesShortenAHandBreakOnTheServerByTheNumbersItsClientCounts()
+    {
+        using var client = Connect("Digger");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var planks = ContentRegistry.RequireBlock("oak_planks").Id;
+        Assert.True(Mining.CanMine(planks, null));
+        SetCell(arena.Front, planks);
+        var player = PlayerOf(client);
+        var gloves = ContentRegistry.RequireItem("magmasteel_gloves").Id;
+        Assert.True(player.Inventory.Add(gloves));
+        Assert.True(player.Inventory.Equipment.TryEquipAuto(
+            player.Inventory.GearEntries().Last(e => e.ItemId == gloves).InstanceId));
+
+        // What the client's loop counts with the same worn gloves: quicker than the bare hand by more than the slack
+        var gloved = BreakProgress.RequiredSeconds(Mining.HardnessOf(planks, 0),
+            Mining.BlockDamage(null, planks, player.Inventory.Equipment.HandBlockBonus), Mining.BlockHitGapSeconds(null));
+        Assert.True(gloved + 2 * NetworkConfig.NetBreakSlackSeconds < BareHandSeconds(planks),
+            "the gloves should take a hit off the planks");
+
+        // A completion at the gloved time, well short of the bare hand's, breaks the planks on the server
+        var start = SendWorld(client, WorldIntent.BreakStart(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(client, start));
+        for (var waited = 0.0; waited < gloved + 0.02; waited += 0.02)
+            Tick(0.02);
+        var complete = SendWorld(client, WorldIntent.BreakComplete(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(client, complete), "the server refused a break its client timed with the gloves");
+        Assert.Equal(0, CellAt(arena.Front).Id);
+    }
+
+    [Fact]
+    public void AGlovedBareFistHitsHarderOnTheServerAndItsBurnReachesTheClient()
+    {
+        using var client = Connect("Brawler");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var player = PlayerOf(client);
+        var gloves = ContentRegistry.RequireItem("magmasteel_gloves").Id;
+        Assert.True(player.Inventory.Add(gloves));
+        Assert.True(player.Inventory.Equipment.TryEquipAuto(
+            player.Inventory.GearEntries().Last(e => e.ItemId == gloves).InstanceId));
+        var fists = player.Inventory.Equipment.BareFists;
+        Assert.NotNull(fists);
+        var factor = player.Inventory.Equipment.Stats.DamageFactor;
+        var burning = StatusEffectRegistry.Require("burning");
+        // A fresh goblin at the front each round, punched before it can wander off the aim (the brawler, whom it may have
+        // hit and shoved, healed and put back, and the main hand emptied of the loot the slain ones dropped), until a blow
+        // sets one alight (a chance per blow)
+        var landed = 0;
+        Goblin? lit = null;
+        for (var i = 0; i < 80 && lit == null; i++)
+        {
+            player.Status.Restore(player.Status.Max);
+            player.Teleport(arena.Eye);
+            player.Inventory.ClearSlot(player.Inventory.SelectedIndex);
+            Assert.NotNull(player.Inventory.Equipment.BareFists);
+            Assert.True(_world.SpawnEntity("goblin", arena.Front with { Y = arena.Y }));
+            var goblin = _world.Goblins.Last(g => !g.IsDying && !g.IsDead);
+            var aim = Vector3.Normalize((goblin.AimPointFrom(arena.Eye) ?? goblin.Position) - arena.Eye);
+            var hits = goblin.HitsTaken;
+            Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.AttackWith(arena.Eye, aim, NetAttackKind.Punch))));
+            if (goblin.HitsTaken != hits)
+            {
+                // A champion's armor takes its share of both (Mob.ScaleDamage)
+                landed++;
+                Assert.Equal(goblin.ScaleDamage(Combat.PunchDamage(null, factor, fists), arena.Eye), goblin.LastHitDamage);
+                Assert.True(goblin.LastHitDamage > goblin.ScaleDamage(Combat.PunchDamage(null, factor), arena.Eye),
+                    "the gloves added nothing to the punch");
+            }
+            if (goblin.Effects.IsActive(burning)) lit = goblin;
+            else goblin.Slay();
+            Tick(Mining.PunchGapSeconds(null, 1f) + 0.05);
+        }
+        Assert.True(lit != null, $"none of {landed} gloved punches set a goblin alight");
+        Assert.True(landed > 0);
+
+        // The client sees the burn on the goblin the server lit
+        WaitForEntities(InboxOf(client), entities =>
+            entities.Exists(e => e.Kind == NetEntityKind.Goblin && (e.Effects & burning.Bit) != 0));
     }
 
     [Fact]

@@ -73,6 +73,24 @@ public static class GearText
         return lines;
     }
 
+    /// <summary>What gloves add to a bare hand, as lines: the punch's share ("Bare fists: +3 damage, +1 vs undead,
+    /// burning (20%)") and the block share as a part of the hand's own ("Bare hand on blocks: +15% damage"); none
+    /// without a profile.</summary>
+    public static List<string> FistLines(FistProfile? fists)
+    {
+        var lines = new List<string>();
+        if (fists == null) return lines;
+        var parts = new List<string>();
+        if (fists.Damage > 0) parts.Add($"+{fists.Damage} damage");
+        if (fists.UndeadDamage > 0) parts.Add($"+{fists.UndeadDamage} vs undead");
+        foreach (var onHit in fists.OnHit)
+            parts.Add(onHit.Chance < 1f ? $"{onHit.Effect} ({Percent(onHit.Chance)})" : onHit.Effect);
+        if (parts.Count > 0) lines.Add("Bare fists: " + string.Join(", ", parts));
+        if (fists.BlockDamage > 0f)
+            lines.Add($"Bare hand on blocks: +{Percent(fists.BlockDamage / Interaction.Mining.DefaultBlockDamage)} damage");
+        return lines;
+    }
+
     private static string Percent(float share) => $"{(share * 100f).ToString("0", CultureInfo.InvariantCulture)}%";
 
     /// <summary>The non-zero stats of a sum as lines, armor first.</summary>

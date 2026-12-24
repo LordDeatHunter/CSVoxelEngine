@@ -384,7 +384,7 @@ ending just left of the hearts, hidden while dead. `StatusEffectSetTests`, `Stat
 `Equipment`: one instance id per slot, 5 armor slots in head/chest/legs/feet/gloves order, then 4 accessory slots, then the grapple slot (see "Grappling
 hook"; a save written before it restores every slot in place); a slot takes a `GearItem` of its own `GearSlot`, `GearSlots.Fits`). Gear is an item with an `equip` object in its JSON
 (`slot`, `armor`, `modifiers` by `GearStat` name, `set`, `visible`, `immune`, `passives`, `abilities`, the climate shares
-`warmth`, `cooling` and `deepCooling` (see "Climate protection"); `rarity` beside it),
+`warmth`, `cooling` and `deepCooling` (see "Climate protection"), `fists` on gloves (see "Bare fists"); `rarity` beside it),
 compiled by `ItemLoader.ParseEquip` into a `GearInfo`. `equip.abilities` (`air_jump`, `no_fall_damage`, `extra_air`,
 `magnet`, `bone_shrapnel`, `clear_water_sight`, `wisp_friend`, `ledge_climb`; an unknown name refuses the item) compiles into `GearInfo.Abilities` (`GearAbility` flags), and
 `Equipment.Abilities`/`Has` caches their union with the stats on `Version` (the `no_fall_damage`, `extra_air` and `magnet`
@@ -425,6 +425,25 @@ toggle; a creative catalog row is granted one first), the right-click or a numbe
 grant is picked but stays off the hotbar (`Inventory.Add(..., autoEquip: false)`, on the server's replay too), while a
 world pickup still lands in the first empty slot. A hotbar slot drags the same way while the panel is open (`RowDragInput.Press`, the same `RowDrag` with a `FromSlot`): released on another hotbar slot it moves there (`Inventory.MoveSlot`, the `MoveSlot` intent; the slot it replaces keeps its item in the pool), released on the open chest's card it deposits the whole stack or tool (`ChestInput.DepositStack`/`DepositInstance`; a creative player's deposit is refused, as a row click's is), released anywhere else on the [E] panel it empties the slot (the `ClearSlot` intent), and released outside all of them nothing changes. `GearTests`, `RowEquipTests`, `HotbarMoveTests`; `visual-examples/gear.json` and `accessories.json` (the double jump
 and a feather-charm fall; both `VOXEL_TIME=147`).
+**Bare fists (gloves).** Every pair of gloves carries an `equip.fists` object (`FistsParser` into `GearInfo.Fists`, a
+`FistProfile`; refused on any other slot, or when it adds nothing): `damage` and `undeadDamage` (whole points 0..5), `blockDamage`
+(0..0.25) and `onHit` (one or more `on_hit` passives, `PassiveParser`). `Equipment.Fists` is the worn pair's profile and
+`Equipment.BareFists` the same only while the main hand is empty (a held block, food or tool is no fist). A punch adds
+`damage` before the damage stat scales it and the result is rounded (`Combat.PunchDamage(held, factor, bareFists)`), so +1 survives
+the rounding that eats a 12% bonus on a 1-point fist; `MobStrikes.StrikeMob(..., fists:)` adds `undeadDamage` against an undead
+mob and rolls each `onHit` effect, which a mob's own immunity still refuses (a hell mob does not burn). Worn gear's `passives` and
+a blade's `onHit` are unchanged. The block share counts on every hit that mines like a hand, a wrong tool's and a held block's
+included (`Equipment.HandBlockBonus` into `Mining.BlockDamage(held, blockId, handBonus)`, which the client's break loop and the
+server's `BreakProgress.Start` both read, so "a wrong tool mines like a hand" stays true); a right tool is never worse than the
+gloved hand and the gate (`CanMine`) and the pace are untouched. Shipped: leather, lead, bronze +1 and 0.05; silver +1, +2 vs
+undead, 0.05; centipede +1, 0.05, poison (20%, scale 0.4); grippy +1, 0.075, slowness (20%, 0.5); iron and steel +2, 0.075;
+rimesteel +2, 0.075, frostburn (15%, 0.4); magmasteel +3, 0.075, burning (15%, 0.35). 0.05 takes a hit off hardness 6 and up
+(planks, crates, workbenches, stumps), 0.075 off hardness 4 and up (chests, doors, fungal soil); soil and sand (2.5) need the same
+5 hits. The tooltip and the equipment card show "Bare fists: +3 damage, burning (15%)" and "Bare hand on blocks: +15% damage"
+(`GearText.FistLines`). No wire change: the server reads its own copy of the worn gear. `FistGlovesTests`,
+`GameServerTests.GlovesShortenAHandBreakOnTheServerByTheNumbersItsClientCounts`,
+`GameServerTests.AGlovedBareFistHitsHarderOnTheServerAndItsBurnReachesTheClient`; `visual-examples/fist-gloves.json`.
+
 **Worn armor (I-3).** A body is drawn wearing its visible armor (`equip.visible`, slots head, chest, legs, feet, gloves):
 `ArmorLook` (GL-free) is the item id per armor slot, `ArmorLook.From(Equipment)` for the local player and `FromWire` for a
 peer (a piece in the wrong slot or not visible armor is dropped). Each visible piece uses `assets/models/armor/<item JSON stem>.bbmodel`

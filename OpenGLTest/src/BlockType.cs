@@ -272,7 +272,7 @@ public sealed record BlockType
     public float Hardness { get; init; } = DefaultHardness;
 
     /// <summary>How many times its own block damage a blade (<see cref="Interaction.Mining.IsBlade"/>) deals the block per hit (a cobweb
-    /// cuts fast with a sword); 1 for most blocks. See <see cref="Interaction.Mining.BlockDamage(Items.Item?, ushort)"/>.</summary>
+    /// cuts fast with a sword); 1 for most blocks. See <see cref="Interaction.Mining.BlockDamage(Items.Item?, ushort, float)"/>.</summary>
     public float BladeFactor { get; init; } = 1f;
 
     /// <summary>What the block hatches when it breaks (a spider egg sac's spiders), or null for nearly every block.</summary>

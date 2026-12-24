@@ -129,6 +129,18 @@ public sealed class Equipment
     /// <summary>The grappling hook worn in the grapple slot, or null when none is.</summary>
     public GrappleProfile? Grapple => (StackAt(GearConfig.GrappleSlotIndex)?.Item as GearItem)?.Info.Grapple;
 
+    /// <summary>What the gloves worn add to a bare hand, or null when none are worn or they add nothing.</summary>
+    public FistProfile? Fists => (StackAt((int)GearSlot.Gloves)?.Item as GearItem)?.Info.Fists;
+
+    /// <summary>What the gloves worn add to a punch right now: <see cref="Fists"/> while the main hand is empty, else
+    /// null (a held block, food or tool is no bare fist). Singleplayer, the server and a client's prediction read it.</summary>
+    public FistProfile? BareFists => _inventory.SelectedBlockId == 0 || _inventory.SelectedCount <= 0 ? Fists : null;
+
+    /// <summary>The worn gloves' share of a hand-like block hit (<see cref="FistProfile.BlockDamage"/>), 0 without
+    /// any: what <see cref="Interaction.Mining.BlockDamage(Item?, ushort, float)"/> adds for the client's break loop and
+    /// the server's clock alike.</summary>
+    public float HandBlockBonus => Fists?.BlockDamage ?? 0f;
+
     /// <summary>Whether anything is worn in <paramref name="slot"/>.</summary>
     public bool Wears(GearSlot slot) => InstanceAt((int)slot) != 0;
 

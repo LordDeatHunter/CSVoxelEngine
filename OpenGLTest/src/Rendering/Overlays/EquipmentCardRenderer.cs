@@ -70,6 +70,7 @@ internal sealed class EquipmentCardRenderer
 
         var lines = GearText.Lines(equipment.Stats);
         lines.AddRange(GearText.ClimateLines(equipment.Climate));
+        lines.AddRange(GearText.FistLines(equipment.Fists));
         var origin = EquipmentCardLayout.StatsTopLeft(screen);
         if (lines.Count == 0)
         {

@@ -338,8 +338,9 @@ internal sealed class LeftClickAction
         if (!IsPlaying) return false;
         if (!TryFindPunchTarget(player.Eye, player.ViewDirection, out var target)) return false;
         var held = HeldItem(player.Inventory);
-        Strikes.StrikeMob(target, Combat.PunchDamage(held, GearDamage(player.Inventory)), player.Eye, player.Health,
-            shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee);
+        var fists = player.Inventory.Equipment.BareFists;
+        Strikes.StrikeMob(target, Combat.PunchDamage(held, GearDamage(player.Inventory), fists), player.Eye, player.Health,
+            shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee, fists: fists);
         return true;
     }
 
@@ -572,7 +573,7 @@ internal sealed class LeftClickAction
             _breakAllowed = Mining.CanMine(_breakingBlockId, held, _breakState)
                             && !_chunkManager.IsUnbreakableAt(_breakingBlockId, (int)_breakingBlockPosition.X,
                                 (int)_breakingBlockPosition.Y, (int)_breakingBlockPosition.Z);
-            _breakPower = Mining.BlockDamage(held, _breakingBlockId);
+            _breakPower = Mining.BlockDamage(held, _breakingBlockId, Inventory.Equipment.HandBlockBonus);
             _breakHitSeconds = Mining.BlockHitGapSeconds(held, _breakingBlockId,
                 (Camera.Effects?.AttackFactor ?? 1f) * Inventory.Equipment.Stats.MiningFactor);
             // A natural tree's wood keeps the damage it took (a placed log never keeps any); a connected client's
@@ -983,8 +984,11 @@ internal sealed class LeftClickAction
                 Strikes.SpawnHitSparks(target, player.Eye);
             }
             else
-                Strikes.StrikeMob(target, Combat.PunchDamage(held, GearDamage(player.Inventory)), player.Eye, player.Health,
-                    shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee);
+            {
+                var fists = player.Inventory.Equipment.BareFists;
+                Strikes.StrikeMob(target, Combat.PunchDamage(held, GearDamage(player.Inventory), fists), player.Eye,
+                    player.Health, shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee, fists: fists);
+            }
             // The punch connected, so the swing holds at full extension for a beat (cosmetic: the
             // punch timer above keeps the pace). A client only predicts the connect - a mob was in
             // the cone with a clear line when the swing landed - since the server's verdict comes

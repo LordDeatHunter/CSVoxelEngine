@@ -432,6 +432,24 @@ public sealed class ItemDefinition
         /// <summary>A grappling hook's flight and rope (required in, and only in, the <c>grapple</c> slot). See
         /// <see cref="Items.GrappleProfile"/>.</summary>
         public GrappleDefinition? Grapple { get; set; }
+
+        /// <summary>What gloves add to a bare hand (only legal in the <c>gloves</c> slot). See
+        /// <see cref="Items.FistProfile"/>.</summary>
+        public FistsDefinition? Fists { get; set; }
+    }
+
+    /// <summary>The <c>equip.fists</c> object's fields: <c>damage</c> and <c>undeadDamage</c>, whole hit points 0..5 a punch
+    /// with an empty hand adds (against anything, against the undead), <c>blockDamage</c>, 0..0.25 a hand-like block hit
+    /// adds, and <c>onHit</c>, the effects an empty-handed punch puts on the mob (one object or an array, each an
+    /// <c>on_hit</c> passive).</summary>
+    public sealed class FistsDefinition
+    {
+        public int? Damage { get; set; }
+        public float? BlockDamage { get; set; }
+        public int? UndeadDamage { get; set; }
+
+        [System.Text.Json.Serialization.JsonConverter(typeof(OneOrManyConverter<PassiveDefinition>))]
+        public PassiveDefinition[]? OnHit { get; set; }
     }
 
     /// <summary>The <c>equip.grapple</c> object's fields: <c>reach</c>, how far the hook flies and the rope lets out in
