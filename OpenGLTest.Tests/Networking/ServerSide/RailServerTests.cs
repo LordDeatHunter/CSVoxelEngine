@@ -12,7 +12,6 @@ using VoxelEngine.Player;
 using VoxelEngine.Railway;
 using VoxelEngine.Railway.Carts;
 using VoxelEngine.Railway.Net;
-using VoxelEngine.Simulation;
 using VoxelEngine.WorldGen;
 using Xunit;
 

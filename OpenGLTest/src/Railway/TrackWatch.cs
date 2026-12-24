@@ -17,7 +17,7 @@ internal sealed class TrackWatch(TrackGraph graph, ChunkManager chunks)
 
     /// <summary>A cell was written: the spans whose rails pass through it or the cell under it (a rider's headroom), or
     /// that it may hold up from below, are judged again.</summary>
-    public void OnCellWritten(int x, int y, int z, ushort id, byte state)
+    public void OnCellWritten(int x, int y, int z)
     {
         for (var up = -1; up <= TrackLimits.Current.SupportDepth; up++)
             foreach (var span in graph.SpansIn(x, y + up, z))

@@ -14,7 +14,7 @@ public interface ICartWorld
 
     /// <summary>
     /// The track drive beside <paramref name="point"/>, for a cart whose span runs along <paramref name="along"/>: none,
-    /// or a powered drive (<paramref name="push"/> the signed speed along <paramref name="along"/> it drives to; 0 when
+    /// or a powered drive (its push the signed speed along <paramref name="along"/> it drives to; 0 when
     /// its facing gives no way and the cart's own way is taken) or an unpowered one, which brakes.
     /// </summary>
     CartDrive DriveAt(Vector3 point, Vector3 along);

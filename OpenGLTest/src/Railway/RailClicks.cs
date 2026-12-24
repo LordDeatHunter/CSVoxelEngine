@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Railway.Carts;
@@ -44,7 +43,7 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
         switch (held?.Rail)
         {
             case RailRole.Track:
-                return UseTrack(player, reach, ground);
+                return UseTrack(player, ground);
             case RailRole.Cart:
             case RailRole.ChestCart:
                 return PlaceCart(player, reach, blockDistance, held.Rail == RailRole.ChestCart ? CartKind.Chest : CartKind.Plain);
@@ -97,7 +96,7 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
 
     // --- Track ---
 
-    private bool UseTrack(PlayerContext player, float reach, Vector3? ground)
+    private bool UseTrack(PlayerContext player, Vector3? ground)
     {
         var key = KeyOf(player);
         if (player.IsSneaking)

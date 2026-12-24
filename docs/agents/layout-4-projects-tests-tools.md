@@ -217,7 +217,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Railway/                     # the track rules (TrackPlannerTests: straight and arc spans, arc length, every limit, bridged
                                #   gaps, joins without a gap or kink, switches, freed cells), the cart motion (CartMotionTests:
                                #   energy, no runaway, friction, frame-rate independence, switches and steering, track ends,
-                               #   drives, unloaded chunks, the rider's push) and the save (RailSavesTests); the loopback
+                               #   drives, unloaded chunks, the rider's push), a client's smooth mirror (CartMirrorTests) and the save
+                               #   (RailSavesTests); the loopback
                                #   RailServerTests sit in Networking/ServerSide/
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue; the spell
                                #   circles' learn, bind and discover requirements and the shipped path to a first cast (QuestCircleTests)
