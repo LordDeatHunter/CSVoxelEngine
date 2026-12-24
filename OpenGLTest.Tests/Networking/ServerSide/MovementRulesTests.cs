@@ -434,6 +434,28 @@ public sealed class MovementRulesTests
     }
 
     [Fact]
+    public void ClimbingAndHangingOnAVineIsNeverRejectedButTheSameClimbInTheAirIs()
+    {
+        const int top = 14;
+        var vines = MobTestWorld.Floor(Stone);
+        var chunk = vines.Chunks[Vector3.Zero];
+        var vine = ContentRegistry.RequireBlock("jungle_vine").Id;
+        Assert.True(BlockType.IsClimbable(vine));
+        for (var y = 1; y <= top; y++) chunk.SetBlockRaw(8, y, 8, vine, 0);
+
+        // The client's own climb: up, a long still hang, up again and off the top, letting go into the fall
+        const float hangFrom = 1.5f, hangTo = 5f;
+        var climb = Simulated(vines, Eye(8.5f, Resting, 8.5f), 12f, [], 0f, keysAt: t =>
+            t is > hangFrom and < hangTo || t > 9f ? [] : [Silk.NET.Input.Key.Space]);
+        var highest = 0f;
+        foreach (var eye in climb) highest = MathF.Max(highest, eye.Y);
+        Assert.True(highest - climb[0].Y > 3f * MovementRules.JumpApexBlocks, "the climb is no higher than a jump");
+        AssertNeverRejected("vine climb", vines, climb);
+
+        Assert.NotEqual(-1, FirstRejection(MobTestWorld.Floor(Stone), climb));
+    }
+
+    [Fact]
     public void ABodySinkingIntoASinkBlockIsNeverCorrectedNorAHoverer()
     {
         var sink = ContentRegistry.RequireBlock("cloud_block").Id;

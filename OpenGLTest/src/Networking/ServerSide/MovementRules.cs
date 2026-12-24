@@ -32,7 +32,8 @@ namespace VoxelEngine.Networking.ServerSide;
 /// climb summed since the body was last supported may not pass one jump's apex per jump the player
 /// has (the ground jump plus its gear's air jumps) plus <see cref="NetworkConfig.NetAirRiseSlackBlocks"/>,
 /// so a second air hop is rejected, and so is every further rise until the body lands. A body
-/// grounded or in water starts a fresh airtime; so does a descent turning into a rise with ground
+/// grounded, in water or on something it climbs (<see cref="PlayerBodyProbe.OnClimbable"/>: a vine, a rope) neither
+/// hovers nor spends it and starts a fresh airtime; so does a descent turning into a rise with ground
 /// within reach below the low state (<see cref="PlayerBodyProbe.GroundedWithin"/>: the landing
 /// fell between two states). An airtime begun off a bounce block (<see cref="PlayerBodyProbe.BounceWithin"/>)
 /// may climb a bounce's apex more, and a queued knockback lift (<see cref="MovementState.GrantLift"/>)
@@ -138,7 +139,9 @@ public static class MovementRules
         var standing = PlayerBodyProbe.Grounded(bounded, chunks)
                        || (platforms != null && MobPlatforms.Supports(platforms, bounded));
         var held = !standing && ledge && LedgeRules.HoldsBody(bounded, chunks);
-        var grounded = standing || held || roped;
+        // On a vine or a rope the body climbs or hangs still for as long as it likes
+        var climbing = !standing && PlayerBodyProbe.OnClimbable(bounded, chunks);
+        var grounded = standing || held || roped || climbing;
         var inWater = PlayerBodyProbe.InWater(bounded, chunks);
         var hovering = !grounded && !inWater && bounded.Y >= from.Y - HoverSinkToleranceBlocks;
         state.AirborneStillSeconds = hovering ? state.AirborneStillSeconds + delta : 0;
@@ -155,7 +158,7 @@ public static class MovementRules
             return MoveVerdict.Rejected;
         }
         // A hold spends the ground jump, so a claim cannot chain unclimbable ledges up a wall a fresh jump at a time
-        if (held && !inWater && !roped) state.AirRiseBlocks = JumpApexBlocks;
+        if (held && !inWater && !roped && !climbing) state.AirRiseBlocks = JumpApexBlocks;
 
         return verdict;
     }

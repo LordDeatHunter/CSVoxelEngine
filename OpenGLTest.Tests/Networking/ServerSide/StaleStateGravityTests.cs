@@ -17,6 +17,16 @@ public sealed class StaleStateGravityTests
     public StaleStateGravityTests() => TestContent.EnsureLoaded();
 
     [Fact]
+    public void ABodyLeftHangingOnAVineStaysThere()
+    {
+        var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
+        var player = new ServerPlayer(1, "Climber", new Vector3(8.5f, 6f + Camera.EyeHeight, 8.5f)) { LastStateAt = 0 };
+        Assert.True(StaleStateGravity.Applies(player, 10.0, chunks, null));
+        chunks.Chunks[Vector3.Zero].SetBlockRaw(8, 6, 8, ContentRegistry.RequireBlock("jungle_vine").Id, 0);
+        Assert.False(StaleStateGravity.Applies(player, 10.0, chunks, null));
+    }
+
+    [Fact]
     public void ABodyItsClientStoppedHoldingFallsToTheFloorAndStaysThere()
     {
         var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);

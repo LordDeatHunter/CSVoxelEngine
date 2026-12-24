@@ -714,15 +714,16 @@ player already inside a solid may move, so it can leave), and, when the state ga
 NetRiseSlackBlocks` is rejected, and so is a hover: airborne, not in water and not sinking for
 longer than `NetHoverGraceSeconds` in total, and so is a climb past one airtime's rise budget
 (`MovementRules.AirRiseBudget`: one jump's apex per jump the player has, the ground jump plus `ServerPlayer.AirJumps` from the
-cloud boots, plus `NetAirRiseSlackBlocks`), summed in `MovementState` over the upward steps since the body was last grounded or
-in water; the sum is kept on a rejection, so every further rise of that airtime is refused until a landing. Three exemptions:
+cloud boots, plus `NetAirRiseSlackBlocks`), summed in `MovementState` over the upward steps since the body was last grounded,
+in water or on something it climbs (`PlayerBodyProbe.OnClimbable`, the client's own rule: a vine, a rope, a chain; hanging
+still there is no hover either); the sum is kept on a rejection, so every further rise of that airtime is refused until a landing. Three exemptions:
 a descent turning into a rise with ground within reach below the low state (`PlayerBodyProbe.GroundedWithin`, a bunny hop
 whose landing fell between two states) starts a fresh airtime; an airtime begun off a bounce block
 (`PlayerBodyProbe.BounceWithin`) may climb a bounce's apex more; and a mob hit or blast lift (`ServerPlayer.TakeHit` ->
 `MovementState.GrantLift`) widens the budget by its own climb for `NetLiftCreditSeconds`. A correction keeps the sum (being
 corrected never refills it), a teleport resets it (`MovementState.Reset`). The rules only judge states a client sends, so a client
 that stops reporting (it froze or stalled) no longer holds its body up: once no state has come for `NetStaleStateFallSeconds`,
-`PlayerSessions.TickPlayers` drops a living, non-flying body that is not grounded, in water or on a platform mob under the
+`PlayerSessions.TickPlayers` drops a living, non-flying body that is not grounded, in water, on a vine or on a platform mob under the
 client's own gravity (`StaleStateGravity`, through `BodyCollision.MoveOnAxis`, its speed in `ServerPlayer.StaleFallSpeed`),
 tracks the fall like a reported one (`ObserveAcceptedState`: the landing hurts) and corrects the client where it lands. The
 client itself never pauses while connected: Escape's menu leaves the world running behind it (`GameplayInput.SimulationFrozen`
