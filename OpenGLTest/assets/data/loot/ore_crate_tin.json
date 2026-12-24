@@ -2,7 +2,7 @@
   // A broken crate of raw tin ore: a plank of the box and the heap itself, by the crate's stage (0 heaped, 1 to the rim)
   "pools": [
     { "rolls": 1, "entries": [ { "item": "item/plank" } ] },
-    { "state": 0, "rolls": 1, "entries": [ { "item": "item/cassiterite_ore", "count": { "min": 5, "max": 8 } } ] },
-    { "state": 1, "rolls": 1, "entries": [ { "item": "item/cassiterite_ore", "count": { "min": 2, "max": 4 } } ] }
+    { "state": 0, "rolls": 1, "entries": [ { "item": "item/cassiterite_ore", "count": { "min": 4, "max": 6 } } ] },
+    { "state": 1, "rolls": 1, "entries": [ { "item": "item/cassiterite_ore", "count": { "min": 2, "max": 3 } } ] }
   ]
 }

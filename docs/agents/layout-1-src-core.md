@@ -380,6 +380,8 @@ OpenGLTest/
       SpiderConfig.cs          # the giant spider, the broodmother and the spiderling: body, bite, cave and surface spawn chances
       CaveLifeConfig.cs        # the scattered cave dressing: web clusters and cover, vine reach and rates, loam depth,
                                #   accents and plants, ice regions
+      CrateConfig.cs           # the crates worldgen leaves underground: the cave floor chance, the boost near an
+                               #   outpost, stacks and askew lids, the depth tiers of the mix, the outposts' ore crates
       JungleGroveConfig.cs     # the jungle groves: cell and chance, cavern size and depth, pond, plants, vines, trees
       PowerConfig.cs           # the power networks: turns a second, a crank's spin, the sweep pace, the longest network
       PourConfig.cs            # a crucible's pour on the body: lowering and tip timing and angle, the hold point, the bow, the stream's look

@@ -17,11 +17,11 @@ public static class CrateConfig
 
     /// <summary>The share of cave floor cells against a wall that hold a crate: lone finds, far rarer than the pots'
     /// hoards.</summary>
-    public const float CaveChance = 0.012f;
+    public const float CaveChance = 0.002f;
 
     /// <summary>How many times likelier a crate is in a chunk within <see cref="OutpostNearRadius"/> blocks of an
     /// abandoned outpost's center: the miners' leavings thin out into the caves round their camp.</summary>
-    public const float OutpostNearBoost = 4f;
+    public const float OutpostNearBoost = 3f;
     public const int OutpostNearRadius = 56;
 
     /// <summary>The share of crates with a second one stacked on them (where the cave is high enough), and of
@@ -37,13 +37,13 @@ public static class CrateConfig
     // --- Abandoned outposts ---
 
     /// <summary>The share of the floor cells round a hall's inner props that hold an ore crate.</summary>
-    public const float HallOreChance = 0.16f;
+    public const float HallOreChance = 0.13f;
 
     /// <summary>How far from the hall's center a prop still gathers crates round its foot, cells per axis.</summary>
     public const int HallPropReach = 4;
 
     /// <summary>The share of a gallery's bays (the step after each timber frame) with an ore crate against a wall.</summary>
-    public const float GalleryOreChance = 0.14f;
+    public const float GalleryOreChance = 0.1f;
 
     /// <summary>The share of an outpost's ore crates that hold its own ore, and the share of the rest that hold
     /// coal (the others another ore of the depth).</summary>

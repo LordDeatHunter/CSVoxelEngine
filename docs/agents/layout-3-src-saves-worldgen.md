@@ -753,6 +753,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         CaveDressing.cs        # the scattered dressing after the palette (Dynamic only): batched cobwebs in corners,
                                #   vines near the surface, loam faces and plants under grassy land, ice regions in the
                                #   frozen caves; its band
+        CaveCrates.cs          # the crates on cave floors, right after the dressing: lone crates and stacks against a
+                               #   wall where the way round stays open, the mix by depth and cave biome
         ValueLattice.cs        # smooth 3D value noise over a hashed lattice: the caverns' shell warp and the
                                #   dressing's clusters
         WarpedOval.cs          # a carved cavern's shell distance (a den, an outpost's hall): an oval warped by the
@@ -854,6 +856,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OutpostPlans.cs        # the bridge plan of a site, read through CaveTerrainProbe and cached per cell
         OutpostStamp.cs        # a chunk's share: the propped hall, the galleries with frames, decks, rails, props
                                #   and ropes, the hut stamps; its band
+        OutpostCrates.cs       # the raw ore crates: the ores of a depth, a site's own ore, the crate of a cell, where
+                               #   they stand in the hall and the galleries, a hut template's crates turned to the site's
       Uplands/                 # temperate hill country, Dynamic only (see Biomes, "Double hills", "Earth pillars", "Hill outcrops" and "Lifted land")
         DoubleHills.cs         # stacked hills (base swell, back hill, hump) on temperate land: a LandHeight term
         DoubleHillClimate.cs   # the land weights the stacked hills fade out by (sea, desert, arid, jungle, highland, wetland)
