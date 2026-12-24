@@ -6,6 +6,8 @@
     { "item": "item/bronze_gear", "count": 1 },
     { "item": "block/shaft", "count": 1 },
     { "item": "block/oak_planks", "count": 6 },
-    { "item": "item/bronze_plate", "count": 2 }
+    { "item": "item/bronze_plate", "count": 2 },
+    // A lodestone over the outflow: the magnetic separator that pulls the iron grit out of the wash
+    { "item": "item/magnetite_pebble", "count": 1 }
   ]
 }

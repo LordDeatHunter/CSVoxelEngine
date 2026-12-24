@@ -1,0 +1,10 @@
+{
+  "title": "Black Powder",
+  "description": "Put three saltpeter, a sulfur and a charcoal into a turning stamp mill, by hand, chest or pipe: each part keeps its own stack, and the mill stamps a batch of black powder once all three are in. The quern cannot mix it.",
+  "icon": "item/black_powder",
+  "pos": [9.5, 4],
+  "parents": ["stamp_mill"],
+  "requirements": [
+    { "type": "obtain", "item": "item/black_powder", "count": 4 }
+  ]
+}

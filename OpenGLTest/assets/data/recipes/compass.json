@@ -1,0 +1,12 @@
+{
+  // A compass: a lodestone needle on a copper plate under a pane of glass. Old campsites and earth pillar stashes still hide
+  // the ones made before.
+  "result": "item/compass",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/magnetite_pebble", "count": 1 },
+    { "item": "item/copper_plate", "count": 1 },
+    { "item": "block/glass_pane", "count": 1 }
+  ]
+}

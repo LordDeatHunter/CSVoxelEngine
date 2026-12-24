@@ -1,9 +1,9 @@
 {
   // Magnetite Pebble: picked from the piles on the floors of the deep caves (magnetite_pebble_pile). A lodestone: the
-  // compass and the machines take it later. Thrown, it flies as the pile's small cube. The sprite is placeholder art
-  // (USER_TODO.md).
+  // compass's needle, and the magnet in the ore washer's separator, the clutch and the power hub. Thrown, it flies as
+  // the pile's small cube. The sprite is placeholder art (USER_TODO.md).
   "name": "Magnetite Pebble",
-  "description": "A heavy black lodestone pebble from the deep caves. It pulls at iron.",
+  "description": "A heavy black lodestone pebble from the deep caves. It pulls at iron: compasses and a few machines need one.",
   "texture": "assets/textures/items/magnetite_pebble.png",
   "throwBlock": "block/magnetite_pebble_pile",
   "throwDamage": 1,

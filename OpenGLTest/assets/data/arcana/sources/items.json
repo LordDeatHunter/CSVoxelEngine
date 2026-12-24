@@ -840,6 +840,17 @@
       "earth": 8,
       "fire": 4,
       "air": 4
+    },
+    // Charcoal is listed rather than derived from its log: smoldering turns wood's growth into fire
+    "charcoal": {
+      "fire": 12,
+      "earth": 4
+    },
+    // Black powder is more than its parts: the burst they make together
+    "black_powder": {
+      "fire": 12,
+      "air": 8,
+      "earth": 4
     }
   }
 }

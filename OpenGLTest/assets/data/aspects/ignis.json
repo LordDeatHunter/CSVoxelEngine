@@ -6,6 +6,7 @@
   "color": [1.0, 0.45, 0.15],
   "items": {
     "item/coal": 8,
+    "item/charcoal": 8,
     "item/ash": 8,
     "item/ember_shard": 2,
     "item/wisp_ember": 1,
