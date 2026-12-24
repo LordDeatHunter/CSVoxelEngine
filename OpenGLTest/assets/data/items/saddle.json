@@ -1,7 +1,7 @@
 {
   // A leather saddle, found only in dungeon chests (no recipe). Right-click a tamed mount (an entity whose file has a
-  // "mount" block: the camel, the dragonfly) to put it on; sneak and right-click it with an empty hand to take it off.
-  // One per slot.
+  // "mount" block: the camel, the dragonfly) to put it on, one per seat (the camel has two); sneak and right-click it,
+  // with anything in hand, to take one off (the rear one first). One per slot.
   "name": "Saddle",
   "description": "Right-click a tamed camel or dragonfly to saddle it, then ride it.",
   "texture": "assets/textures/items/saddle.png",

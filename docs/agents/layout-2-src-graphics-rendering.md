@@ -545,7 +545,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlayerHealth.cs          # the player's survival pool, 0-100 HP drawn as 10 hearts (1 heart = 10 HP)
       PlayerMana.cs            # GL-free mana pool: slow regen, spend (creative free, short refused), max from known
                                #   parts (SetKnownParts), wire values (see "Mana")
-      PlayerStamina.cs         # GL-free stamina pool: activity-rated refill, sprint drain, whole-or-refused spends, exhaustion
+      PlayerStamina.cs         # the player's stamina: activity-rated refill, sprint drain, whole-or-refused spends, over a StaminaPool
+      StaminaPool.cs           # GL-free stamina pool the player and mounts share: regen pause after a spend, exhaustion until a recover share
       StaminaActivity.cs       # what the body does this frame (idle, walking, airborne, sprinting, boost-swimming, clinging), which sets the refill
       Guard/                   # the guard (held right-click with a shield or a sword), namespace VoxelEngine.Player.Guard
         PlayerGuard.cs         # GL-free guard state: raise (paid), up after the raise time, block, spent until re-pressed
@@ -571,7 +572,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   walk, jump, step-up, swim, flight, ceiling, landing), MountMoveRules (the server's judge of a
                                #   rider's state), MountSway (the seat's offset as the mount's Torso and body effect move it,
                                #   for the look only), RideSession (the local ride on Camera.Ride: keys, seat, carry), Rides (World's
-                               #   rides: mounting, dismounting, ending, the server's riders, client mirror and remote pinning)
+                               #   rides: mounting into a seat, dismounting, ending, the server's riders, the front rider's stamina
+                               #   report, client mirror and remote pinning)
       Posing/                  # the posing components PlayerModel owns (see PlayerModel.cs), namespace VoxelEngine.Player.Posing
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, the joints that reach an offset,
@@ -892,6 +894,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           FrostLayout.cs       # GL-free: the frost crystals as geometry, faceted ice blades and frost ferns laid out once
                                #   per aspect, each with its growth window (Growth/WidthShare twin the vertex shader)
           FrostVignetteRenderer.cs # uploads FrostLayout and draws it grown to FrostVignette's strength, one draw in the UI pass
+        Riding/                # riding's overlays (namespace VoxelEngine.Rendering.Overlays.Riding)
+          MountCardRenderer.cs # the ridden mount's card left of the offhand slot: icon, name, health and stamina liquid bars
         Fishing/               # fishing's overlays (namespace VoxelEngine.Rendering.Overlays.Fishing)
           BaitMenuRenderer.cs  # draws the bait menu (BaitMenuView at BaitMenuLayout): bait cards with their counts
           FishingBarRenderer.cs # draws the reel minigame bar (FishingBarState): label by outcome, zone, pull side,

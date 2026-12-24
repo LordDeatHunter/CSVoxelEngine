@@ -442,6 +442,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         ScreenshotPaths.cs     # where F2's capture lands and what it is called
         StaffSlotIndicator.cs  # GL-free, cached label of the held staff's selected spell slot and its parts (or
                                #   empty), drawn by HudRenderer.DrawStaffSlot right of the hotbar
+      Riding/                  # riding's HUD: MountVitals (what the card shows of the ridden mount), MountCardLayout (its GL-free geometry)
       InventoryPanel/          # inventory, item stacks, hotbar, the [E] panel, crafting cards and session, creative catalog, search
         CraftCardLayout.cs, CraftCardLayoutCache.cs  # the crafting card's layout and its memo
         CrucibleComponent.cs   # what a crucible holds: one CrucibleMetal per molten material (molten + pending ml),

@@ -263,6 +263,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Status/                      # the status effect set, the Apply API, the speed factors and the block rule and writer
   UI/                          # the canvas, settings, scroll lists, text wrap, the rarity style table and the
                                #   rarity chrome twin (RarityStyleTests, RarityChromeTests)
+    Riding/                    # the mount's HUD card stays on screen, in the hotbar's band and clear of every slot (MountCardLayoutTests)
     Hud/                       # chat (its log layout and link hit-test: ChatLogLayoutTests), clock, compass, hit marker,
                                #   hotbar feedback, toasts, tooltips, the look label, screenshot paths, the liquid bars (LiquidBarTests)
     InventoryPanel/            # the inventory and its save shape, the [E] panel layout, crafting cards, the creative catalog, search
@@ -548,7 +549,7 @@ tools/                                # asset generators: models, animation clip
                                       #   --preview also writes a dressed body to look at in DevStudio (never commit it); USER_TODO.md
   generate-projectile-models.py       # the placeholder flight models (an item's `throwModel`): models/item/ember_shard.bbmodel and
                                       #   bone.bbmodel, skins embedded, in the item sprites' own swatches; USER_TODO.md
-  generate-saddle-art.py              # adds the placeholder saddle group to camel.bbmodel and dragonfly.bbmodel and its texels
+  generate-saddle-art.py              # adds the placeholder saddle groups (the camel's second, saddle2, too) to camel.bbmodel and dragonfly.bbmodel and its texels
                                       #   to their skins' empty rows, leaving the rest byte for byte (its header has the rider's
                                       #   seats); run it after generate-critter-models.py; USER_TODO.md; --check
   generate-fish-art.py                # deterministic trout and catfish .bbmodels (the salmon's rig and clips; the catfish
