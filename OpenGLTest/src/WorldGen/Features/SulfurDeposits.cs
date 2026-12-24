@@ -11,7 +11,7 @@ namespace VoxelEngine.WorldGen.Features;
 /// The sulfur of the volcanic ground (tuning <see cref="MineralConfig"/>; a hot spring's floor is
 /// <c>HotSpringGenerator</c>'s own):
 /// <list type="bullet">
-/// <item><b>The scorchlands</b>: a 2D patch noise over Charred land turns a dry, gentle column's top cell to
+/// <item><b>The scorchlands</b>: a 2D patch noise over Charred land turns a dry column's top cell, on gentle ground or by lava, to
 /// <c>sulfur_block</c> (a crust) and, where it runs higher, heaps a mound of one or two cells over it. Both thresholds fall
 /// on a column a few columns from a lava pool (<see cref="ColumnData.LavaPool"/>), so the sulfur gathers by the lava and
 /// vents. A pure function of the column and the seed; every chunk of the column writes its own share.</item>
@@ -41,7 +41,7 @@ public static class SulfurDeposits
     }
 
     /// <summary>Builds the noise from the current seed (static constructor and <see cref="WorldSeed.Apply"/>).</summary>
-    internal static void Reseed() => PatchNoise = TerrainGenerator.MakeNoise(196, MineralConfig.SulfurPatchFrequency);
+    internal static void Reseed() => PatchNoise = TerrainGenerator.MakeNoise(225, MineralConfig.SulfurPatchFrequency);
 
     /// <summary>
     /// How many cells of sulfur a Charred column (x, z) wears at its top: 0 bare, 1 a crust (its top cell), 2 or 3 a
@@ -74,10 +74,12 @@ public static class SulfurDeposits
             if (column.Biomes[i] != Biome.Charred || column.WaterLevel[i] != TerrainGenerator.NoWater) continue;
             var height = column.Heights[i];
             if (height + 2 < worldY0 || height >= worldY0 + Chunk.Size) continue;
-            // Only gentle ground: a crust on a spire's or a cliff's top would cap it like paint
-            if (!Gentle(column, x, z, height)) continue;
+            // Only gentle ground, or a lava lake's rim however steep (where the vents crust it): a crust on a spire's
+            // or a cliff's top would cap it like paint
+            var nearLava = NearLava(column, x, z);
+            if (!nearLava && !Gentle(column, x, z, height)) continue;
             int wx = worldX0 + x, wz = worldZ0 + z;
-            var cells = ScorchCellsAt(wx, wz, NearLava(column, x, z));
+            var cells = ScorchCellsAt(wx, wz, nearLava);
             if (cells == 0) continue;
             if (volcano.Exists && VolcanoShape.InDeepBox(volcano, wx, height, wz, wx, height + cells, wz)) continue;
             for (var d = 0; d < cells; d++)
@@ -93,14 +95,21 @@ public static class SulfurDeposits
         }
     }
 
-    // Whether no in-chunk face neighbor's top stands more than a block from the column's (the column data is the same
-    // for every chunk of the column, so the answer is too)
+    // Whether no in-chunk face neighbor's top stands more than two blocks from the column's (a spire's or a cliff's
+    // face drops further), a lava or water neighbor
+    // aside (its drop is a shore, where the sulfur gathers, not a cliff); the column data is the same for every chunk of
+    // the column, so the answer is too
     private static bool Gentle(ColumnData column, int x, int z, int height)
     {
         return Near(x - 1, z) && Near(x + 1, z) && Near(x, z - 1) && Near(x, z + 1);
 
-        bool Near(int nx, int nz) => (uint)nx >= Chunk.Size || (uint)nz >= Chunk.Size
-                                     || Math.Abs(column.Heights[(nx << Chunk.SizeShift) | nz] - height) <= 1;
+        bool Near(int nx, int nz)
+        {
+            if ((uint)nx >= Chunk.Size || (uint)nz >= Chunk.Size) return true;
+            var n = (nx << Chunk.SizeShift) | nz;
+            return column.LavaPool[n] || column.WaterLevel[n] != TerrainGenerator.NoWater
+                   || Math.Abs(column.Heights[n] - height) <= 2;
+        }
     }
 
     // Whether a lava pool column lies within the reach of column (x, z) inside this chunk column (the column data is

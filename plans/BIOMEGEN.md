@@ -864,7 +864,7 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   tablelands), FunkyTerrain 250-254, MeadowGrass 261, ExtremeRanges 271-276 (region, spine, spine warp, crest,
   crag, summit; ExtremeRangeConfig), RockTowers 541-544 (region, wobble, crown, apron gravel; RockTowerConfig),
   WildMassifs 621-622 (footprint warp, crag roughness; WildMassifConfig, salt "WMAS"),
-  and the next free noise offset is 225 (225-229 stay free)
+  `SulfurDeposits`' scorchland patches take 225, and the next free noise offset is 226 (226-229 stay free)
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
   battle towers 0x5E7F (TowerPlacement, cell 1536; BT-2), tower ruin 0x5E80 (TowerRuin, BT-8),
@@ -1406,6 +1406,14 @@ unchanged); 23 of 300 random chunk columns changed.
 
 ### 11. Known quirks / limits (things the next model may want to change)
 
+* **Hot springs re-laid as sulfur bowls (2026-12)**: a spring is a lobed bowl (or two) of radius 2 to 9.5 at the level
+  of its lowest rim, with a bank that steps up from the water, a sulfur floor and no snow on its bank; a steep site
+  shrinks or is refused, and one touching any surface water is refused (`HotSpringGenerator`, `HotSpringSite`). The
+  hashed cells, chance and cold gate are unchanged, so the same cells hold springs, but every footprint changed shape:
+  a save regenerates its unmodified chunks with the new springs, and an edited chunk at an old spring can show a seam.
+  The same change adds the scorchlands' sulfur crusts (surface noise offset 225), hell's sulfur pockets and the dry
+  caves' saltpeter and deep magnetite (Dynamic only), which a save shows on regenerated chunks only. Rule tests
+  `HotSpringTests`, `SulfurDepositsTests`, `CaveMineralsTests`.
 * **Nothing dry stands under the sea level beside the sea (Dynamic)**: an oasis or a meteor crater whose footprint,
   grown by one column, holds a sea column is refused (`WorldGen/Ocean/SeaReach`; on seed 304621033 59 of 759 oases and
   330 of 1,598 craters in a 30,000-block square met the sea, 13 of those oases with their pond under the sea level), and

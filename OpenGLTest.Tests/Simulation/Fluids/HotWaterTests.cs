@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Simulation;
@@ -47,6 +48,7 @@ public sealed class HotWaterTests
         var sulfur = Id("sulfur_block");
         var reach = BlockType.HeatsWaterReachOf(sulfur);
         Assert.True(reach > 0);
+        Assert.True(reach < Chunk.Size);
         Column(chunk, 5, 5, reach + 2);
         Assert.False(chunks.IsHotWater(5, 1, 5));
 
@@ -104,5 +106,29 @@ public sealed class HotWaterTests
             Assert.Equal(water, chunks.GetBlockGlobal(4, 1, z));
             Assert.Equal(frozen, chunks.GetBlockGlobal(7, 1, z));
         }
+    }
+
+    [Fact]
+    public void AHeaterSwapRemeshesTheChunksItsReachClimbsIntoAndNoOtherSwapDoes()
+    {
+        // A heater in a chunk's top cell: its reach crosses into the chunk above, whose water tops it starts or stops
+        // heating; every write path (an edit, a fluid or tick write, a client's streamed cell) reads this one rule
+        var sulfur = Id("sulfur_block");
+        var reach = BlockType.HeatsWaterReachOf(sulfur);
+        Assert.True(reach > 0);
+        Assert.True(reach < Chunk.Size);
+        var y = Chunk.Size - 1;
+        foreach (var (previous, id) in new[] { (BlockType.Air, sulfur), (sulfur, BlockType.Air) })
+        {
+            var heated = new HashSet<long>();
+            ChunkCellCache.AddHeatedChunks(3, y, 5, previous, id, heated);
+            Assert.Contains(ChunkKey.Pack(0, 1, 0), heated);
+            Assert.DoesNotContain(ChunkKey.Pack(0, 0, 0), heated);
+            Assert.DoesNotContain(ChunkKey.Pack(0, 2, 0), heated);
+        }
+
+        var none = new HashSet<long>();
+        ChunkCellCache.AddHeatedChunks(3, y, 5, Id("stone"), BlockType.Air, none);
+        Assert.Empty(none);
     }
 }

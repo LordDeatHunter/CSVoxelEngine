@@ -128,7 +128,8 @@ internal sealed class ChunkCellCache
     /// Writes a cell's id and state through the frame's chunk cache with no remesh of its own; false
     /// means the chunk is not loaded and nothing was written. With <paramref name="remesh"/> true it
     /// queues the chunks whose mesh the change shows up in for the <see cref="FlushDirty"/> batch:
-    /// the cell's own chunk and the chunks across a border it touches, and when the swap changes light
+    /// the cell's own chunk, the chunks across a border it touches, the chunks a heater's reach climbs into
+    /// (<see cref="AddHeatedChunks"/>), and when the swap changes light
     /// or shadow (<see cref="ChangesLightOrShadow"/>: lava flowing or hardening, a glowing leaf
     /// decaying, never water) every chunk in its light reach. A leaf decay hydration rewrite passes
     /// false: the mesher never reads <c>LeafState</c>.
@@ -144,11 +145,24 @@ internal sealed class ChunkCellCache
         if (!remesh) return true;
 
         AddTouchedChunks(x, y, z, _dirtyChunks);
+        AddHeatedChunks(x, y, z, previous, id, _dirtyChunks);
         if (!ChangesLightOrShadow(previous, id)) return true;
         ref var box = ref CollectionsMarshal.GetValueRefOrAddDefault(_relit, ChunkKey.PackBlock(x, y, z), out var known);
         if (known) box.Add(lx, ly, lz);
         else box = new CellBox(lx, ly, lz);
         return true;
+    }
+
+    /// <summary>Adds to <paramref name="into"/> the chunks over a cell whose water tops a <c>heatsWater</c> block placed
+    /// there, or removed from there, starts or stops heating: those its reach climbs into
+    /// (<see cref="BlockType.HeatsWaterReachOf"/>); nothing for any other swap.</summary>
+    internal static void AddHeatedChunks(int x, int y, int z, ushort previous, ushort id, HashSet<long> into)
+    {
+        var reach = Math.Max(BlockType.HeatsWaterReachOf(previous), BlockType.HeatsWaterReachOf(id));
+        var cx = x >> Chunk.SizeShift;
+        var cz = z >> Chunk.SizeShift;
+        for (var cy = (y + 1) >> Chunk.SizeShift; cy <= (y + reach) >> Chunk.SizeShift; cy++)
+            into.Add(ChunkKey.Pack(cx, cy, cz));
     }
 
     /// <summary>Adds the chunk owning a cell, plus the face-adjacent chunk on every axis where

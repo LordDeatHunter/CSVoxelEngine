@@ -463,26 +463,22 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     /// </summary>
     public void MarkEditDirty(Vector3 cell, ushort previous, ushort id, Vector3 own)
     {
-        var heat = Math.Max(BlockType.HeatsWaterReachOf(previous), BlockType.HeatsWaterReachOf(id));
-        if (heat > 0)
-        {
-            var heatOwn = ChunkKey.Pack(own);
-            for (var dy = 1; dy <= heat; dy++)
-            {
-                var key = ChunkKey.Pack(VoxelCoords.ChunkPosOf((int)cell.X, (int)cell.Y + dy, (int)cell.Z));
-                if (key != heatOwn && manager.Chunks.ContainsPacked(key)) _dirtyInbox.Enqueue(key);
-            }
-        }
-
+        _touchedScratch.Clear();
+        ChunkCellCache.AddHeatedChunks((int)cell.X, (int)cell.Y, (int)cell.Z, previous, id, _touchedScratch);
         if (ChunkCellCache.ChangesLightOrShadow(previous, id))
         {
+            QueueTouched(ChunkKey.Pack(own));
             MarkLightDirty(cell, cell, skip: own);
             return;
         }
 
-        _touchedScratch.Clear();
         ChunkCellCache.AddTouchedChunks((int)cell.X, (int)cell.Y, (int)cell.Z, _touchedScratch);
-        var ownKey = ChunkKey.Pack(own);
+        QueueTouched(ChunkKey.Pack(own));
+    }
+
+    // Queues every loaded chunk of _touchedScratch but the caller's own for an async rebuild
+    private void QueueTouched(long ownKey)
+    {
         foreach (var key in _touchedScratch)
             if (key != ownKey && manager.Chunks.ContainsPacked(key))
                 _dirtyInbox.Enqueue(key);
