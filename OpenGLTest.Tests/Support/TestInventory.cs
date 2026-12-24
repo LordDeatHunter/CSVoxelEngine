@@ -12,14 +12,15 @@ internal static class TestInventory
 {
     /// <summary>How many of every placeable block <see cref="Stocked"/> holds: small enough that every block fits in
     /// the shared block pool (<see cref="Inventory.BlockCapacity"/>) with room left for crafted results.</summary>
-    internal const int StartingStock = 10;
+    internal const int StartingStock = 8;
 
     private const int MaterialStock = 50;
 
-    /// <summary>Tree wood and leaves are stocked once, not by <see cref="StartingStock"/>: every tree species
-    /// adds two such blocks, and the shared block pool must keep room as the species grow.</summary>
-    private static bool IsTreeMaterial(ushort id) =>
-        BlockType.IsTreeWood(id) || VoxelEngine.WorldGen.TreeGenerator.LeafById[id];
+    /// <summary>Tree wood and leaves, and a structure's site-locked blocks, are stocked once, not by
+    /// <see cref="StartingStock"/>: every tree species adds two such blocks and every lockable structure a handful, and
+    /// the shared block pool must keep room as they grow.</summary>
+    private static bool IsStockedOnce(ushort id) =>
+        BlockType.IsTreeWood(id) || VoxelEngine.WorldGen.TreeGenerator.LeafById[id] || BlockType.IsSiteLocked(id);
 
     internal static Inventory Stocked()
     {
@@ -27,7 +28,7 @@ internal static class TestInventory
         foreach (var type in BlockType.Types.Values)
         {
             if (!type.HasItem || type.Fluid) continue;
-            inventory.Add(type.Id, type.Lantern || IsTreeMaterial(type.Id) ? 1 : StartingStock, autoEquip: false);
+            inventory.Add(type.Id, type.Lantern || IsStockedOnce(type.Id) ? 1 : StartingStock, autoEquip: false);
         }
         // A full pool would silently drop the last blocks and every add a test makes after this
         if (inventory.UsedOf(InventoryCategory.Blocks) >= Inventory.BlockCapacity)

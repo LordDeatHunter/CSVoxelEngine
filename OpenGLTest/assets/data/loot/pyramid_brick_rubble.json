@@ -1,0 +1,6 @@
+{
+  // A pyramid wall fitting (the dart trap, the cracked plug) mined after the conquest breaks into a plain pyramid brick
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/pyramid_bricks" } ] }
+  ]
+}

@@ -4,6 +4,7 @@ using System.Linq;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.Interaction;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Pyramids;
 using Xunit;
@@ -161,6 +162,68 @@ public sealed class PyramidLayoutTests
             Assert.Equal(1, retorts);
         }
     });
+
+    [Fact]
+    public void Every_sealed_off_side_room_opens_through_one_layer_of_mineable_plug() => InDynamicWorld(() =>
+    {
+        var pickaxe = ContentRegistry.RequireItem("primitive_pickaxe");
+        var plugged = 0;
+        foreach (var site in Sites())
+        {
+            var layout = site.Layout;
+            var open = Reachable(layout, Open);
+            // Every room the open ways miss, but the treasury (which the conquest opens), is behind a mineable mouth
+            foreach (var room in layout.Rooms)
+            {
+                if (open.Contains(room.Index) || room.Index == layout.Treasury.Index) continue;
+                Assert.Contains(layout.Links, l => l.Kind is PyramidLinkKind.Plugged or PyramidLinkKind.Hidden
+                    && (l.B == room.Index && open.Contains(l.A) || l.A == room.Index && open.Contains(l.B)));
+            }
+
+            foreach (var link in layout.Links.Where(l => l.Kind == PyramidLinkKind.Plugged))
+            {
+                plugged++;
+                var host = layout.Rooms[link.A];
+                var sealedRoom = layout.Rooms[link.B];
+                Assert.DoesNotContain(sealedRoom.Index, layout.MainPath);
+                Assert.DoesNotContain(sealedRoom.Index, open);
+
+                // The mouth: the host's wall cells facing the sealed room, three wide on the host's middle line
+                var du = Math.Sign(sealedRoom.CenterU - host.CenterU);
+                var dv = Math.Sign(sealedRoom.CenterV - host.CenterV);
+                var wallU = du > 0 ? host.U1 + 1 : du < 0 ? host.U0 - 1 : host.CenterU;
+                var wallV = dv > 0 ? host.V1 + 1 : dv < 0 ? host.V0 - 1 : host.CenterV;
+                for (var h = 1; h <= 3; h++)
+                {
+                    for (var across = -1; across <= 1; across++)
+                    {
+                        var plug = Block(site, wallU + (du == 0 ? across : 0), host.FloorY + h, wallV + (dv == 0 ? across : 0));
+                        Assert.False(BlockType.IsSiteLocked(plug));
+                        Assert.True(Mining.CanMine(plug, pickaxe));
+                    }
+                    // One layer of cracked brick: nothing locked in front of it in the host room (a collapsed passage's
+                    // sand may lie there), the open passage to the sealed room behind it
+                    Assert.False(BlockType.IsSiteLocked(Block(site, wallU - du, host.FloorY + h, wallV - dv)));
+                    Assert.Equal(BlockType.Air, Block(site, wallU + du, host.FloorY + h, wallV + dv));
+                }
+
+                // And the room behind it holds loot
+                var chests = 0;
+                for (var u = sealedRoom.U0; u <= sealedRoom.U1; u++)
+                for (var v = sealedRoom.V0; v <= sealedRoom.V1; v++)
+                for (var y = sealedRoom.FloorY + 1; y < sealedRoom.CeilingY; y++)
+                    if (Block(site, u, y, v) == ContentRegistry.RequireBlock("pyramid_chest").Id) chests++;
+                Assert.True(chests > 0);
+            }
+        }
+        Assert.True(plugged > 0);
+    });
+
+    private static ushort Block(PyramidSite site, int u, int y, int v)
+    {
+        var cell = PyramidCells.CellAtLocal(site, u, y, v);
+        return cell >= 0 ? StructureCell.BlockOf(cell) : BlockType.Air;
+    }
 
     [Fact]
     public void The_chunk_stamp_writes_what_the_point_query_answers_across_every_seam() => InDynamicWorld(() =>

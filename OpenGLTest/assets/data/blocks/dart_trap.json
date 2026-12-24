@@ -7,5 +7,7 @@
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
-  "siteLocked": true
+  "siteLocked": true,
+  "hasItem": false,
+  "loot": "pyramid_brick_rubble"
 }

@@ -1,0 +1,13 @@
+{
+  // A pyramid brick that gave way to time: the plug the generator lays in the mouth of a sealed-off side room (a grafted
+  // tomb with its chest, a PyramidLinkKind.Plugged passage). It passes for a wall brick unless looked at closely (two
+  // hairline cracks, one brick a shade darker) and, unlike the walls round it, is not site-locked: a pickaxe opens it
+  // while the pharaoh still lives. The main route never runs through one.
+  "name": "Cracked Pyramid Bricks",
+  "model": { "parent": "block/cube_all", "textures": { "all": "pyramid_bricks_cracked" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "hasItem": false,
+  "loot": "pyramid_brick_rubble"
+}

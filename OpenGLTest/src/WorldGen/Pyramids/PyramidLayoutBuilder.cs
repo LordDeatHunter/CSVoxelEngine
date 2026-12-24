@@ -417,7 +417,7 @@ internal static class PyramidLayoutBuilder
         }
         foreach (var graft in grafts)
             links.Add(new PyramidLink(index[graft.Host], index[graft.Node],
-                graft.Kind == PyramidRoomKind.TreasureNiche ? PyramidLinkKind.Hidden : PyramidLinkKind.Door));
+                graft.Kind == PyramidRoomKind.TreasureNiche ? PyramidLinkKind.Hidden : PyramidLinkKind.Plugged));
         foreach (var (a, b) in loops) links.Add(new PyramidLink(index[a], index[b], PyramidLinkKind.Door));
 
         // The crypt

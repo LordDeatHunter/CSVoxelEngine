@@ -24,6 +24,7 @@ internal static class PyramidPalette
         PressureTile = Id("pyramid_pressure_tile");
         CrackedTiles = Id("pyramid_cracked_tiles");
         HiddenWall = Id("pyramid_false_wall");
+        PlugBricks = Id("pyramid_bricks_cracked");
         SandHatch = Id("pyramid_sand_hatch");
         Seal = Id("pyramid_seal");
         Chest = Id("pyramid_chest");
@@ -50,6 +51,8 @@ internal static class PyramidPalette
     internal static ushort PressureTile { get; }
     internal static ushort CrackedTiles { get; }
     internal static ushort HiddenWall { get; }
+    /// <summary>The mineable look-alike brick plugging a sealed-off side room's mouth (not site-locked).</summary>
+    internal static ushort PlugBricks { get; }
     internal static ushort SandHatch { get; }
     internal static ushort Seal { get; }
     internal static ushort Chest { get; }

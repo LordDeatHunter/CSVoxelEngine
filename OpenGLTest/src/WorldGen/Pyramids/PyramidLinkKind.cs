@@ -11,4 +11,7 @@ public enum PyramidLinkKind : byte
     Hidden,
     /// <summary>The crypt's way into the treasury: a doorway sealed until the pharaoh dies.</summary>
     Sealed,
+    /// <summary>A doorway into a sealed-off side room, its mouth in the host room's wall plugged with mineable cracked
+    /// bricks (<c>pyramid_bricks_cracked</c>); never on the main path.</summary>
+    Plugged,
 }

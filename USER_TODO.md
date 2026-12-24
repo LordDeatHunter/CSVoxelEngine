@@ -281,6 +281,18 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   `_front.png`, `_bottom.png` (same generator). Opaque and seamless but for the spikes; keep the sandstone tile's
   shades so the pyramid sits in the desert, the signs invented (no real hieroglyphs), and the carved, trap and plain
   bricks sharing their edge bevel so they mix in one wall.
+- [ ] **Pyramid trap and door tiles** — `blocks/pyramid_pressure_tile.png`, `pyramid_cracked_tiles.png`,
+  `pyramid_false_wall.png`, `pyramid_sand_hatch.png`, `pyramid_seal.png` and `spike_trap_armed.png`, from
+  `tools/generate-pyramid-trap-tiles.py` over the committed brick and tile art. Keep each a readable tell next to the
+  plain tile it sits among (a plate with a carved eye, cracks, a hatch, the seal's gold on blue, the spike tips risen),
+  except the false wall, which only a close look gives away. Delete the generator when they land.
+- [ ] **Cracked pyramid bricks** — `blocks/pyramid_bricks_cracked.png`, the mineable plug in front of a sealed tomb,
+  from `tools/generate-pyramid-cracked-bricks.py`: `pyramid_bricks.png` with two hairline cracks in its dusk shade and
+  one brick's highlights a step darker. Keep it subtle (it must pass for the wall unless looked at closely), the same
+  five shades and bevel as `pyramid_bricks.png`, and unlike `pyramid_false_wall.png`. Delete the generator when it lands.
+- [ ] **Pharaoh's Khopesh, redrawn** — `items/pharaohs_khopesh.png` is now written by
+  `tools/generate-pharaohs-khopesh.py` (after the blade in the pharaoh model's hand), which replaces the khopesh of the
+  loot-sprite generator above; delete it along with that entry.
 
 ## Blocks
 
@@ -415,6 +427,12 @@ The gate and altar top are made by `tools/generate-tower-lock-textures.py`: re-r
   (`chest.skin`: `chest_ruin_underground`) and its `chest_ruin_underground_*` tiles; same layouts as the other chests
  . Repoint `tower_chest.json`'s `chest.skin` and textures when they land.
 
+### Desert pyramid chest
+
+- [ ] **Pyramid chest** — `chests/chest_pyramid.png` and `chest_pyramid_{front,back,left,right,top,bottom}.png`. The
+  worldgen-only `pyramid_chest` reuses the underground ruin chest's skin and tiles; repoint `pyramid_chest.json`'s
+  `chest.skin` and textures when they land (sandstone, gold and the sarcophagi's blue would suit).
+
 ### Cave biome ores
 
 All three made by `tools/generate-cave-ore-textures.py` as palette swaps of `malachite_ore.png` (its
@@ -512,6 +530,10 @@ the placeholders back (`--check` compares).
   plume, 12 colors) from `tools/generate-volcano-map-art.py`, the pin a volcano map marks. Drawn at half size on the
   minimap, so keep it bold and unlike the gray tower; then delete the generator (with the item sprite above).
 
+- [ ] **Pyramid map icon** — `map/pyramid.png` (32x32, a stepped pyramid, lit left face and shaded right, a dark
+  doorway) from `tools/generate-pyramid-map-icon.py`, the mark a found pyramid leaves on the map. Drawn at half size,
+  so keep it bold and unlike the tower and the volcano; then delete the generator.
+
 - [ ] **Tamed animal map icon** — `map/tamed.png` (32x32, a rose paw print, 5 colors) from
   `tools/generate-tamed-map-icon.py`. Drawn at half size, so keep it bold; then delete the generator.
 - [ ] **Quest book nodes** — `quest_node_circle.png` (a non-root quest's frame) and `quest_node_hex.png` (a root's, a
@@ -519,6 +541,10 @@ the placeholders back (`--check` compares).
   (open, complete, hovered, the gold selection ring). Keep the item icon's room in the middle (about the inner 60%).
 - [ ] **Quest check badge** — `quest_check.png`, 64x64, a green disc with a white check, drawn untinted at the top-right
   of a complete quest's node.
+- [ ] **Pyramid projectiles** — the pharaoh's cursed bolt flies as the `slimeball` sprite
+  (`CaveMobManager`'s `_curseItemId`) and the dart trap's darts as `flint_arrow` (`PyramidTraps.DartItemId`). Wanted: a
+  dark violet curse orb (32x32 item sprite, faint rings, no lone white pixels) and a short bronze-tipped dart; add them
+  as items and repoint those two ids.
 - [ ] **Featherfall effect icon** — `effect_featherfall.png`, 32x32, a white feather on a diagonal (5 colors), the HUD
   icon of the fall immunity a collapsing battle tower grants. Drawn by a one-off script (not kept); match the other
   `effect_*.png` icons' framing.

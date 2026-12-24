@@ -109,10 +109,12 @@ internal static class PyramidCells
 
         if (Math.Abs(across) > TunnelHalfWidth || h < 0 || h > 3) return StructureCell.None;
         if (h == 0) return PyramidPalette.Tiles;
-        if (link.Kind == PyramidLinkKind.Sealed)
+        if (link.Kind is PyramidLinkKind.Sealed or PyramidLinkKind.Plugged)
         {
+            // The mouth in the first room's wall (the crypt's for the seal, the host's for a plug)
             var mouth = du > 0 || dv > 0 ? from : to;
-            if (along == mouth) return PyramidPalette.Seal;
+            if (along == mouth)
+                return link.Kind == PyramidLinkKind.Sealed ? PyramidPalette.Seal : PyramidPalette.PlugBricks;
         }
         return BlockType.Air;
     }
