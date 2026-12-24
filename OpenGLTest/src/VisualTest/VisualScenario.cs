@@ -164,6 +164,9 @@ public sealed class VisualStep
 
     /// <summary>The tower floor (0 = the ground floor) a <c>towerclear</c> step clears; 0 by default.</summary>
     public int Floor { get; init; }
+
+    /// <summary>Where a <c>track</c> step's span ends.</summary>
+    public Vector3? To { get; init; }
 }
 
 /// <summary>
@@ -470,6 +473,23 @@ public sealed class VisualScenario
             },
             "bind" => new VisualStep { Op = "bind" },
             "study" => new VisualStep { Op = "study", Block = ReadGiveBlock(element, index) },
+            "track" => new VisualStep
+            {
+                Op = "track",
+                Pos = ReadPos(element, index, "track"),
+                To = ReadVector(element, index, "track", "to"),
+                Yaw = ReadOptionalFloat(element, "yaw"),
+                Mode = element.TryGetProperty("mode", out var trackMode) ? trackMode.GetString() : null,
+                Block = element.TryGetProperty("embank", out var embank) ? embank.GetString() : null,
+            },
+            "cart" => new VisualStep
+            {
+                Op = "cart",
+                Pos = ReadPos(element, index, "cart"),
+                Mode = element.TryGetProperty("mode", out var cartMode) ? cartMode.GetString() : null,
+            },
+            "ride" => new VisualStep { Op = "ride" },
+            "cartspeed" => new VisualStep { Op = "cartspeed", Scale = ReadOptionalFloat(element, "speed") ?? 0f },
             "setblock" => new VisualStep
             {
                 Op = "setblock",

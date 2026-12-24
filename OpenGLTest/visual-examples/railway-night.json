@@ -1,0 +1,31 @@
+{
+  // Railway by night: the climbing curve up its embankment lit by torches, and a chest cart on the branch
+  // (run with VOXEL_TIME=1494).
+  "testWorld": {
+    "floor": { },
+    "shapes": [
+      { "shape": "box", "block": "stone", "min": [40, 1, 10], "max": [52, 4, 24] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "track", "pos": [4, 1, -6], "yaw": 0, "to": [20, 1, -6] },
+    { "op": "track", "pos": [20, 1, -6], "yaw": 0, "to": [36, 1, -6] },
+    { "op": "track", "pos": [20, 1, -6], "yaw": 0, "to": [34, 4, 4], "embank": "dirt" },
+    { "op": "track", "pos": [34, 4, 4], "yaw": 67.5, "to": [44, 5, 16], "embank": "dirt" },
+    { "op": "cart", "pos": [27, 1, -6], "mode": "chest" },
+    { "op": "cart", "pos": [12, 1, -6] },
+    { "op": "setblock", "pos": [24, 1, -3], "block": "torch" },
+    { "op": "setblock", "pos": [30, 1, 4], "block": "torch" },
+    { "op": "setblock", "pos": [14, 1, -8], "block": "torch" },
+    { "op": "setblock", "pos": [39, 5, 12], "block": "torch" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [22, 7, 8], "yaw": -10, "pitch": -25 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "night-curve", "hideHud": true },
+    { "op": "teleport", "pos": [24.5, 3.5, -2.5], "yaw": -35, "pitch": -28 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "night-chest-cart", "hideHud": true }
+  ]
+}

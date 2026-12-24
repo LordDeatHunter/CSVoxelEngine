@@ -342,6 +342,30 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "track":
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} track: "
+                              + ScenarioRails.Track(world, step.Pos!.Value, step.Yaw ?? 0f, step.To!.Value, step.Mode == "old", step.Block));
+                Advance();
+                break;
+
+            case "cart":
+                ScenarioRails.PlaceCart(world, step.Pos!.Value, step.Mode == "chest" ? Railway.Carts.CartKind.Chest : Railway.Carts.CartKind.Plain);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} cart near {step.Pos}");
+                Advance();
+                break;
+
+            case "ride":
+                ScenarioRails.Ride(world);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} ride");
+                Advance();
+                break;
+
+            case "cartspeed":
+                ScenarioRails.Speed(world, step.Scale);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} cart speed {step.Scale}");
+                Advance();
+                break;
+
             case "setblock":
             {
                 var cell = step.Pos!.Value;

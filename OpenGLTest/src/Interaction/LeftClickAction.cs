@@ -212,11 +212,16 @@ internal sealed class LeftClickAction
     /// the held item can mine it, and the cell, state byte and voxel light the profiler's debug
     /// lines read. A mob the crosshair ray rests on takes the label instead (<see cref="EntityLookLabel.Pick"/>, from the
     /// head along the selection ray's aim): a block nearer on the ray hides the mob and a mob in front of a block wins.
+    /// While a span of track is being laid its ghost owns the label: the rails it costs, or the one reason it is refused
+    /// (red, as an unmineable block reads).
     /// </summary>
     internal LookLabelState? LookAt
     {
         get
         {
+            if (_world.Railway.Ghost is { } ghost)
+                return new LookLabelState(ghost.Ok ? $"Lay track: {ghost.Rails} rails" : ghost.Reason, Known: true,
+                    Mineable: ghost.Ok, ghost.Curve.End, 0, 0, default);
             if (EntityLookLabel.Pick(_mobs, Camera.AimEye, _selectedAimDirection, World.InteractionReach, _chunkManager)
                 is { } mob)
                 return EntityLookLabel.For(mob, _chunkManager) with

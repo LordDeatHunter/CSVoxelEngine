@@ -89,7 +89,7 @@ internal sealed class RailwaySystem
             Generated.Update(Chunks, deltaTime);
         }
         Carts.Update(deltaTime, Graph, _rail, _clientMode ? null : Derail, _clientMode ? null : Tip);
-        Ghost = _serverMode ? null : Clicks.GhostOf(_world.LocalPlayer.LocalContext(), World.InteractionReach);
+        Ghost = _serverMode || _world.Camera.Seat != null ? null : Clicks.GhostOf(_world.LocalPlayer.LocalContext(), World.InteractionReach);
         _bodies?.Update(deltaTime, Carts.Carts);
         Riding.UpdateServer();
     }

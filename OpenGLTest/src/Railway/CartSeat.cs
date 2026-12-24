@@ -3,6 +3,7 @@ using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Chunks;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Posing;
 using VoxelEngine.Railway.Carts;
 
 namespace VoxelEngine.Railway;
@@ -61,7 +62,7 @@ internal sealed class CartSeat(Cart cart)
 
     /// <summary>A cart's forward as the body yaw of a rider facing along it, in degrees (the player model faces its
     /// yaw's opposite way, like a mount's <see cref="Player.Posing.RidePose.YawOf"/>).</summary>
-    public static float BodyYawOf(Vector3 forward) => MathUtils.ToDegrees(MathF.Atan2(forward.Z, forward.X)) - 180f;
+    public static float BodyYawOf(Vector3 forward) => RidePose.YawOf(MathF.Atan2(-forward.X, -forward.Z));
 
     /// <summary>Puts the eye on the seat as the cart is drawn now.</summary>
     public void Place(Camera camera)
