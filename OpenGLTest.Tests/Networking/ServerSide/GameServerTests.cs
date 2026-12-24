@@ -1965,6 +1965,40 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ABronzeAxeDigsSandAtTheBareHandsPaceAndAnEarlierBreakIsRefused()
+    {
+        using var client = Connect("Digger");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var axe = ContentRegistry.RequireItem("bronze_axe");
+        var sand = ContentRegistry.RequireBlock("sand").Id;
+        GrantAsSurvival(client, axe.Id, 1);
+        Assert.Equal(axe.Id, PlayerOf(client).Inventory.SelectedBlockId);
+        SetCell(arena.Front, sand);
+
+        // The axe is no tool for sand: its own blow would break it at once, the client's loop counts the hand's hits
+        var required = BareHandSeconds(sand);
+        Assert.Equal(required, BreakProgress.RequiredSeconds(Mining.HardnessOf(sand, 0), Mining.BlockDamage(axe, sand),
+            Mining.BlockHitGapSeconds(axe, sand, 1f)), 5);
+        Assert.True(required > 3 * NetworkConfig.NetBreakSlackSeconds, "sand must take several hand hits");
+
+        // A completion well short of the hand's time is refused, though the axe's own numbers would allow it
+        var start = SendWorld(client, WorldIntent.BreakStart(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(client, start));
+        var hurried = SendWorld(client, WorldIntent.BreakComplete(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.False(AwaitResult(client, hurried));
+        Assert.Equal(sand, CellAt(arena.Front).Id);
+
+        // At the hand's pace it breaks
+        start = SendWorld(client, WorldIntent.BreakStart(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(client, start));
+        for (var waited = 0.0; waited < required + 0.05; waited += 0.25)
+            Tick(0.25);
+        var complete = SendWorld(client, WorldIntent.BreakComplete(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(client, complete));
+        Assert.Equal(0, CellAt(arena.Front).Id);
+    }
+
+    [Fact]
     public void StartingAMealShowsTheChargeToWatchersWithoutSpendingFood()
     {
         using var eater = Connect("Eater");

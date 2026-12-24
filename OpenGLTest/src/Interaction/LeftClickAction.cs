@@ -573,7 +573,7 @@ internal sealed class LeftClickAction
                             && !_chunkManager.IsUnbreakableAt(_breakingBlockId, (int)_breakingBlockPosition.X,
                                 (int)_breakingBlockPosition.Y, (int)_breakingBlockPosition.Z);
             _breakPower = Mining.BlockDamage(held, _breakingBlockId);
-            _breakHitSeconds = Mining.BlockHitGapSeconds(held,
+            _breakHitSeconds = Mining.BlockHitGapSeconds(held, _breakingBlockId,
                 (Camera.Effects?.AttackFactor ?? 1f) * Inventory.Equipment.Stats.MiningFactor);
             // A natural tree's wood keeps the damage it took (a placed log never keeps any); a connected client's
             // comes from the server, which counts its own break on from the same damage (BreakProgress)

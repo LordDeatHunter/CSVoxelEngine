@@ -189,6 +189,7 @@ internal static class BlockLoader
             Hatch = BlockFieldRules.ParseHatch(definition, path),
             RequiresTool = requiresTool,
             Tools = tools,
+            MiningTools = MiningToolRules.For(tools, ResolveSfx(path, definition.Sfx, warn: false)),
             Solid = solid,
             MovementSpeed = ground.MovementSpeed,
             FallSpeed = ground.FallSpeed,

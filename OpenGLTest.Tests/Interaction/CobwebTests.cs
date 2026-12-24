@@ -55,8 +55,9 @@ public sealed class CobwebTests : IDisposable
         Assert.False(Mining.IsBlade(null));
 
         Assert.True(Mining.HitDamage(web.Id, sword) > Mining.HitDamage(web.Id, null));
-        Assert.Equal(Mining.BlockDamage(pickaxe), Mining.HitDamage(web.Id, pickaxe), 4);
-        Assert.Equal(Mining.BlockDamage(sword), Mining.BlockDamage(sword, stone), 4);
+        // No other tool is a web's right tool: a pickaxe cuts it like a hand, and a sword is no help on stone
+        Assert.Equal(Mining.HitDamage(web.Id, null), Mining.HitDamage(web.Id, pickaxe), 4);
+        Assert.Equal(Mining.BlockDamage(null, stone), Mining.BlockDamage(sword, stone), 4);
         // Not an instant break: even a blade needs more than one touch
         Assert.True(web.Hardness > 0f);
     }
