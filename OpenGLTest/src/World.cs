@@ -970,6 +970,15 @@ public class World
     /// <summary>The other players on this client's server, drawn each frame. Empty in singleplayer.</summary>
     public IReadOnlyList<RemotePlayer> RemotePlayers => _remotePlayers;
 
+    /// <summary>Adds a stand-in for another player, drawn as a remote one is (a scenario's passenger, which singleplayer
+    /// has no other way to show).</summary>
+    internal RemotePlayer AddStandIn(int id, string name)
+    {
+        var remote = new RemotePlayer(id, name, Player.Rig);
+        _remotePlayers.Add(remote);
+        return remote;
+    }
+
     /// <summary>The slice trails behind the local and remote players' blade swings; fed outside server mode.</summary>
     internal SliceTrailSystem SliceTrails => _sliceTrails;
 
@@ -1675,7 +1684,8 @@ public class World
         Ambient.UpdateSplashes((float)deltaTime);
         Ambient.UpdateProjectileTrails((float)deltaTime);
         Feedback?.Update((float)deltaTime);
-        // Remote player poses ease toward the last broadcast and drive their own walk cycles.
+        // Remote player poses ease toward the last broadcast and drive their own walk cycles; a rider sits on its seat
+        Rides.PinRemoteRiders(_remotePlayers);
         for (var i = 0; i < _remotePlayers.Count; i++)
             _remotePlayers[i].Update(deltaTime, _chunkManager);
         UpdateSliceTrails();
