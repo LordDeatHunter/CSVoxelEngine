@@ -3,5 +3,7 @@
   "name": "Magmasteel Gloves",
   "texture": "assets/textures/items/magmasteel_gloves.png",
   "rarity": "rare",
-  "equip": { "slot": "gloves", "armor": 5, "modifiers": { "attackDamage": 0.12 }, "set": "magmasteel", "visible": true }
+  "equip": { "slot": "gloves", "armor": 5, "modifiers": { "attackDamage": 0.12 }, "set": "magmasteel", "visible": true,
+    "fists": { "damage": 3, "blockDamage": 0.075,
+      "onHit": { "trigger": "on_hit", "effect": "burning", "chance": 0.15, "scale": 0.35 } } }
 }

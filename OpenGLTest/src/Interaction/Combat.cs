@@ -66,9 +66,12 @@ public static class Combat
     public static float ReachOf(Item? held) => held?.Reach ?? PunchReach;
 
     /// <summary>Damage one punch deals, rounded to whole hit points: the held item's
-    /// <c>entityDamage</c>, or the bare-hand baseline when nothing is held.</summary>
-    public static int PunchDamage(Item? held, float damageFactor = 1f) =>
-        (int)MathF.Round(Mining.EntityDamage(held) * damageFactor, MidpointRounding.AwayFromZero);
+    /// <c>entityDamage</c>, or the bare-hand baseline when nothing is held, plus the worn gloves' flat
+    /// <see cref="FistProfile.Damage"/> when <paramref name="bareFists"/> is given (only for an empty main hand,
+    /// <see cref="UI.InventoryPanel.Equipment.BareFists"/>), all scaled by <paramref name="damageFactor"/>.</summary>
+    public static int PunchDamage(Item? held, float damageFactor = 1f, FistProfile? bareFists = null) =>
+        (int)MathF.Round((Mining.EntityDamage(held) + (bareFists?.Damage ?? 0)) * damageFactor,
+            MidpointRounding.AwayFromZero);
 
     /// <summary>
     /// Whether a body at <paramref name="target"/> sits inside the forward hemisphere from

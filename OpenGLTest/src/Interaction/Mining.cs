@@ -15,7 +15,8 @@ namespace VoxelEngine.Interaction;
 /// nothing. A tool's <c>power</c> is that tier and nothing else — the damage a hit removes is
 /// the item's <see cref="Item.BlockDamage"/>, and its pace its own <see cref="Item.HitDelayMs"/>, but only on a block it
 /// is a right tool for (<see cref="IsRightTool"/>): on any other block every item mines exactly like a bare hand, so an
-/// axe digs sand no faster than a fist.
+/// axe digs sand no faster than a fist. Worn gloves add their small share (<see cref="FistProfile.BlockDamage"/>) to every
+/// such hand-like hit, a wrong tool's included, so that stays true with gloves on.
 /// One punch's damage to an enemy is <see cref="Item.EntityDamage"/>; see <see cref="Combat"/>.
 /// </summary>
 public static class Mining
@@ -103,17 +104,19 @@ public static class Mining
     /// baseline. This is the item's <c>blockDamage</c>, not its mining tier (<see cref="Power"/>).</summary>
     public static float BlockDamage(Item? held) => held?.BlockDamage ?? DefaultBlockDamage;
 
-    /// <summary>Damage per hit <paramref name="held"/> removes from <paramref name="blockId"/>: a bare hand's unless the
-    /// item is a right tool for the block (<see cref="IsRightTool"/>), then its <see cref="BlockDamage(Item?)"/>, times
-    /// the block's <see cref="BlockType.BladeFactor"/> when the item is a blade (a sword cuts a cobweb fast), and never
-    /// less than the hand's. The client's break loop and the server's
+    /// <summary>Damage per hit <paramref name="held"/> removes from <paramref name="blockId"/>: a hand's (the bare hand's
+    /// plus the worn gloves' <paramref name="handBonus"/>, <see cref="UI.InventoryPanel.Equipment.HandBlockBonus"/>)
+    /// unless the item is a right tool for the block (<see cref="IsRightTool"/>), then its
+    /// <see cref="BlockDamage(Item?)"/>, times the block's <see cref="BlockType.BladeFactor"/> when the item is a blade (a
+    /// sword cuts a cobweb fast), and never less than the hand's. The client's break loop and the server's
     /// <see cref="Networking.ServerSide.BreakProgress"/> both read this, so they agree.</summary>
-    public static float BlockDamage(Item? held, ushort blockId)
+    public static float BlockDamage(Item? held, ushort blockId, float handBonus = 0f)
     {
-        if (!IsRightTool(held, blockId)) return DefaultBlockDamage;
+        var hand = DefaultBlockDamage + MathF.Max(handBonus, 0f);
+        if (!IsRightTool(held, blockId)) return hand;
         var damage = BlockDamage(held);
         if (IsBlade(held) && BlockType.ById[blockId] is { BladeFactor: > 1f } block) damage *= block.BladeFactor;
-        return MathF.Max(damage, DefaultBlockDamage);
+        return MathF.Max(damage, hand);
     }
 
     /// <summary>Whether <paramref name="held"/> is a right tool for <paramref name="blockId"/>: a member of one of the

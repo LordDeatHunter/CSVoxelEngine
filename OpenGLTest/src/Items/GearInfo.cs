@@ -18,6 +18,8 @@ namespace VoxelEngine.Items;
 /// <param name="Climate">Its share of protection against the cold, the scorchlands' heat and the deep heat (hell, the
 /// volcano), each 0..1; worn pieces sum (<see cref="GearStatsCalculator.Climate"/>).</param>
 /// <param name="Grapple">What it does as a grappling hook (a <see cref="GearSlot.Grapple"/> piece), else null.</param>
+/// <param name="Fists">What it adds to a bare hand (a <see cref="GearSlot.Gloves"/> piece with <c>equip.fists</c>), else
+/// null.</param>
 
 public sealed record GearInfo(
     GearSlot Slot,
@@ -28,7 +30,8 @@ public sealed record GearInfo(
     IReadOnlyList<GearPassive> Passives,
     GearAbility Abilities = GearAbility.None,
     ClimateProtection Climate = default,
-    GrappleProfile? Grapple = null)
+    GrappleProfile? Grapple = null,
+    FistProfile? Fists = null)
 {
     /// <summary>Whether its fixed bonuses do not stack with another unique piece's: of each stat and climate share the
     /// unique pieces worn give, only the strongest counts (<see cref="GearStatsCalculator"/>), so a second copy of a

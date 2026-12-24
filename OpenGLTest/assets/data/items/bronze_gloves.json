@@ -3,5 +3,6 @@
   "name": "Bronze Gloves",
   "texture": "assets/textures/items/bronze_gloves.png",
   "rarity": "uncommon",
-  "equip": { "slot": "gloves", "armor": 2, "modifiers": { "attackDamage": 0.05 }, "set": "bronze", "visible": true }
+  "equip": { "slot": "gloves", "armor": 2, "modifiers": { "attackDamage": 0.05 }, "set": "bronze", "visible": true,
+    "fists": { "damage": 1, "blockDamage": 0.05 } }
 }

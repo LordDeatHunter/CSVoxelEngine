@@ -367,7 +367,7 @@ internal sealed class IntentReplay
             : 0f;
         player.Breaking.Start(intent.X, intent.Y, intent.Z, id, state, inventory.HeldItem,
             inventory.SelectedBlockId, inventory.SelectedToolInstance, _state.Elapsed,
-            inventory.Equipment.Stats.MiningFactor, prior, LeftClickAction.SideFaceOf(normal));
+            inventory.Equipment.Stats.MiningFactor, prior, LeftClickAction.SideFaceOf(normal), inventory.Equipment.HandBlockBonus);
         SoundHit(player, intent, id);
         return true;
     }

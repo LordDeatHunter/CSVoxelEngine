@@ -3,5 +3,6 @@
   "name": "Iron Gloves",
   "texture": "assets/textures/items/iron_gloves.png",
   "rarity": "uncommon",
-  "equip": { "slot": "gloves", "armor": 3, "modifiers": { "attackDamage": 0.08 }, "set": "iron", "visible": true }
+  "equip": { "slot": "gloves", "armor": 3, "modifiers": { "attackDamage": 0.08 }, "set": "iron", "visible": true,
+    "fists": { "damage": 2, "blockDamage": 0.075 } }
 }

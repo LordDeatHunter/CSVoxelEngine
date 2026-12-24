@@ -1999,6 +1999,74 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void GlovesShortenAHandBreakOnTheServerByTheNumbersItsClientCounts()
+    {
+        using var client = Connect("Digger");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var planks = ContentRegistry.RequireBlock("oak_planks").Id;
+        Assert.True(Mining.CanMine(planks, null));
+        SetCell(arena.Front, planks);
+        var player = PlayerOf(client);
+        var gloves = ContentRegistry.RequireItem("magmasteel_gloves").Id;
+        Assert.True(player.Inventory.Add(gloves));
+        Assert.True(player.Inventory.Equipment.TryEquipAuto(
+            player.Inventory.GearEntries().Last(e => e.ItemId == gloves).InstanceId));
+
+        // What the client's loop counts with the same worn gloves: quicker than the bare hand by more than the slack
+        var gloved = BreakProgress.RequiredSeconds(Mining.HardnessOf(planks, 0),
+            Mining.BlockDamage(null, planks, player.Inventory.Equipment.HandBlockBonus), Mining.BlockHitGapSeconds(null));
+        Assert.True(gloved + 2 * NetworkConfig.NetBreakSlackSeconds < BareHandSeconds(planks),
+            "the gloves should take a hit off the planks");
+
+        // A completion at the gloved time, well short of the bare hand's, breaks the planks on the server
+        var start = SendWorld(client, WorldIntent.BreakStart(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(client, start));
+        for (var waited = 0.0; waited < gloved + 0.02; waited += 0.02)
+            Tick(0.02);
+        var complete = SendWorld(client, WorldIntent.BreakComplete(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(client, complete), "the server refused a break its client timed with the gloves");
+        Assert.Equal(0, CellAt(arena.Front).Id);
+    }
+
+    [Fact]
+    public void AGlovedBareFistHitsHarderOnTheServerAndItsBurnReachesTheClient()
+    {
+        using var client = Connect("Brawler");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var player = PlayerOf(client);
+        var gloves = ContentRegistry.RequireItem("magmasteel_gloves").Id;
+        Assert.True(player.Inventory.Add(gloves));
+        Assert.True(player.Inventory.Equipment.TryEquipAuto(
+            player.Inventory.GearEntries().Last(e => e.ItemId == gloves).InstanceId));
+        var fists = player.Inventory.Equipment.BareFists;
+        Assert.NotNull(fists);
+        var factor = player.Inventory.Equipment.Stats.DamageFactor;
+        var burning = StatusEffectRegistry.Require("burning");
+        Assert.True(_world.SpawnEntity("goblin", arena.Front with { Y = arena.Y }));
+        var goblin = Assert.Single(_world.Goblins);
+
+        // Punch at the punch's pace, the goblin healed before each blow, until a blow sets it alight (a chance per blow)
+        for (var i = 0; i < 80 && !goblin.Effects.IsActive(burning); i++)
+        {
+            goblin.RestoreState(goblin.MaxHealth, 0f, Vector3.Zero);
+            var aim = Vector3.Normalize((goblin.AimPointFrom(arena.Eye) ?? goblin.Position) - arena.Eye);
+            var hits = goblin.HitsTaken;
+            Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.AttackWith(arena.Eye, aim, NetAttackKind.Punch))));
+            if (goblin.HitsTaken != hits && goblin.LastHitDamage > 0)
+            {
+                Assert.Equal(Combat.PunchDamage(null, factor, fists), goblin.LastHitDamage);
+                Assert.True(goblin.LastHitDamage > Combat.PunchDamage(null, factor), "the gloves added nothing to the punch");
+            }
+            Tick(Mining.PunchGapSeconds(null, 1f) + 0.05);
+        }
+        Assert.True(goblin.Effects.IsActive(burning), "no gloved punch ever set the goblin alight");
+
+        // The client sees the burn on the goblin the server lit
+        WaitForEntities(InboxOf(client), entities =>
+            entities.Exists(e => e.Kind == NetEntityKind.Goblin && (e.Effects & burning.Bit) != 0));
+    }
+
+    [Fact]
     public void StartingAMealShowsTheChargeToWatchersWithoutSpendingFood()
     {
         using var eater = Connect("Eater");

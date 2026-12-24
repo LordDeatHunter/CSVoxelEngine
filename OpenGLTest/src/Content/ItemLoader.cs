@@ -560,7 +560,7 @@ internal static class ItemLoader
         var passives = new List<GearPassive>();
         if (equip.Passives != null)
             foreach (var passive in equip.Passives)
-                passives.Add(ParsePassive(passive, path));
+                passives.Add(PassiveParser.Parse(passive, path));
 
         if (string.IsNullOrWhiteSpace(equip.Set) && equip.Set != null)
             throw new InvalidOperationException($"Item '{path}' has a blank equip.set.");
@@ -578,7 +578,7 @@ internal static class ItemLoader
         var climate = new ClimateProtection(ParseShare(equip.Warmth, "warmth", path), cooling,
             equip.DeepCooling is null ? cooling : ParseShare(equip.DeepCooling, "deepCooling", path));
         return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities, climate,
-            GrappleParser.Parse(equip.Grapple, slot, path));
+            GrappleParser.Parse(equip.Grapple, slot, path), FistsParser.Parse(equip.Fists, slot, path));
     }
 
     // One climate share of an equip object (warmth, cooling, deepCooling): omitted is 0, else 0..1
@@ -601,42 +601,7 @@ internal static class ItemLoader
         if (attack == AttackPattern.Punch)
             throw new InvalidOperationException(
                 $"Item '{path}' has an onHit object, but only slice and sword items put an effect on what they hit.");
-        var passives = new GearPassive[onHit.Length];
-        for (var i = 0; i < onHit.Length; i++)
-        {
-            passives[i] = ParsePassive(onHit[i], path);
-            if (passives[i].Trigger != PassiveTrigger.OnHit)
-                throw new InvalidOperationException($"Item '{path}' has an onHit trigger other than on_hit.");
-        }
-        return passives;
-    }
-
-    private static GearPassive ParsePassive(ItemDefinition.PassiveDefinition? passive, string path)
-    {
-        if (passive == null)
-            throw new InvalidOperationException($"Item '{path}' has an empty equip.passives entry.");
-        var trigger = passive.Trigger?.Trim().ToLowerInvariant() switch
-        {
-            "on_hit" => PassiveTrigger.OnHit,
-            "on_damaged" => PassiveTrigger.OnDamaged,
-            "low_health" => PassiveTrigger.LowHealth,
-            _ => throw new InvalidOperationException(
-                $"Item '{path}' has passive trigger '{passive.Trigger}'; expected on_hit, on_damaged or low_health."),
-        };
-        if (string.IsNullOrWhiteSpace(passive.Effect))
-            throw new InvalidOperationException($"Item '{path}' has a passive with no effect.");
-        var chance = passive.Chance ?? 1f;
-        if (!float.IsFinite(chance) || chance <= 0f || chance > 1f)
-            throw new InvalidOperationException(
-                $"Item '{path}' has passive chance {passive.Chance}; expected 0..1 exclusive of 0.");
-        var scale = passive.Scale ?? 1f;
-        if (!float.IsFinite(scale) || scale <= 0f)
-            throw new InvalidOperationException($"Item '{path}' has passive scale {passive.Scale}; expected above 0.");
-        var below = passive.Below ?? 0.3f;
-        if (!float.IsFinite(below) || below <= 0f || below > 1f)
-            throw new InvalidOperationException(
-                $"Item '{path}' has passive below {passive.Below}; expected 0..1 exclusive of 0.");
-        return new GearPassive(trigger, passive.Effect.Trim(), chance, scale, below);
+        return PassiveParser.OnHitList(onHit, "onHit", path);
     }
 
     /// <summary>
@@ -656,7 +621,7 @@ internal static class ItemLoader
                 if (!StatusEffectRegistry.TryGet(effect, out _))
                     throw new InvalidOperationException(
                         $"Item '{item.SourceName}' is immune to unknown status effect '{effect}'.");
-            foreach (var passive in gear.Info.Passives)
+            foreach (var passive in gear.Info.Passives.Concat(gear.Info.Fists?.OnHit ?? []))
                 if (!StatusEffectRegistry.TryGet(passive.Effect, out _))
                     throw new InvalidOperationException(
                         $"Item '{item.SourceName}' has a passive applying unknown status effect '{passive.Effect}'.");

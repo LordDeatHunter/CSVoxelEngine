@@ -3,5 +3,6 @@
   "name": "Lead Gloves",
   "texture": "assets/textures/items/lead_gloves.png",
   "rarity": "common",
-  "equip": { "slot": "gloves", "armor": 1, "modifiers": { "attackDamage": 0.03 }, "set": "lead", "visible": true }
+  "equip": { "slot": "gloves", "armor": 1, "modifiers": { "attackDamage": 0.03 }, "set": "lead", "visible": true,
+    "fists": { "damage": 1, "blockDamage": 0.05 } }
 }
