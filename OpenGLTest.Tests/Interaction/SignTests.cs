@@ -1,11 +1,11 @@
 using System;
-using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Interaction;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Signs;
+using VoxelEngine.UI.Sign;
 using Xunit;
 
 namespace VoxelEngine.Tests.Interaction;
@@ -127,7 +127,7 @@ public sealed class SignTests : IDisposable
         Assert.Empty(Signs.Texts);
 
         Assert.True(Signs.TryWrite(_world.Player.Context, _world.Manager, cell, ["Mine", "", "Keep out"]));
-        Assert.Equal("Keep out", Signs.LinesAt(cell)[2]);
+        Assert.Equal("Keep out", Signs.WritingAt(cell).Lines[2]);
         Assert.True(_world.Break(cell.X, cell.Y, cell.Z));
         Assert.Empty(Signs.Texts);
     }
@@ -156,12 +156,15 @@ public sealed class SignTests : IDisposable
         Assert.Equal(clean, SignText.Clean(clean));
     }
 
-    [Fact]
-    public void AWrittenSignComesBackFromTheSaveAndABadEntryIsDropped()
+    [Theory]
+    [InlineData(SignAlign.Left)]
+    [InlineData(SignAlign.Center)]
+    [InlineData(SignAlign.Right)]
+    public void AWrittenSignComesBackFromTheSaveAndABadEntryIsDropped(SignAlign align)
     {
         var (cell, board) = StandingSign();
         _world.Player.Aim(board - Vector3.UnitZ * 2f, Vector3.UnitZ);
-        Assert.True(Signs.TryWrite(_world.Player.Context, _world.Manager, cell, ["Copper", "and tin"]));
+        Assert.True(Signs.TryWrite(_world.Player.Context, _world.Manager, cell, ["Copper", "and tin"], align));
         var saved = Signs.Capture();
         saved.Add(new StationSaveData.SignData { Lines = ["Nowhere"] });
         var parsed = StationSaveCodec.TryParse(StationSaveCodec.ToBytes(new StationSaveData { Signs = saved }));
@@ -169,6 +172,29 @@ public sealed class SignTests : IDisposable
         var restored = new SignManager();
         Assert.Equal(1, restored.Restore(parsed!.Signs));
         Assert.Equal(cell, Assert.Single(restored.Texts).Key);
-        Assert.Equal(Signs.LinesAt(cell).ToArray(), restored.LinesAt(cell).ToArray());
+        Assert.Equal(Signs.WritingAt(cell).Lines, restored.WritingAt(cell).Lines);
+        Assert.Equal(align, restored.WritingAt(cell).Align);
+    }
+
+    [Fact]
+    public void ASignOpensOnWhatItSaysAndASaveWithoutAnAlignmentReadsCentered()
+    {
+        var signs = new SignManager();
+        signs.Restore([new StationSaveData.SignData { Cell = [1, 2, 3], Lines = ["Old"] },
+            new StationSaveData.SignData { Cell = [4, 5, 6], Lines = ["Odd"], Align = "sideways" }]);
+        Assert.All(signs.Texts.Values, writing => Assert.Equal(SignAlign.Center, writing.Align));
+
+        var view = new SignView { Align = SignAlign.Right };
+        view.Open((1, 2, 3), signs.WritingAt((1, 2, 3)));
+        Assert.Equal(SignAlign.Center, view.Align);
+        Assert.Equal("Old", view.Lines[0]);
+    }
+
+    [Fact]
+    public void EachAlignmentHasAButtonOfItsOwn()
+    {
+        var canvas = new Vector2(1920f, 1080f);
+        foreach (var align in Enum.GetValues<SignAlign>())
+            Assert.Equal(align, SignLayout.AlignAt(SignLayout.AlignButton(align, canvas).Center, canvas));
     }
 }

@@ -84,6 +84,9 @@ public sealed class StationSaveData
 
         /// <summary>Its lines, top first.</summary>
         public List<string?>? Lines { get; set; }
+
+        /// <summary>The side its lines keep to (a <see cref="Simulation.Signs.SignAlign"/> name); null when centered.</summary>
+        public string? Align { get; set; }
     }
 
     /// <summary>The saplings still growing on their own (<see cref="Simulation.SaplingManager"/>).</summary>

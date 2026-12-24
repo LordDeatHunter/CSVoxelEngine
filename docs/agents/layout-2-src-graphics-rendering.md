@@ -964,7 +964,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   rows (center + HeartFills) in an SSBO at binding 4, the quads built from the
                                #   vertex id by entity-heartrow-vertex.glsl on a two-slice sprite (shell, full)
         NameTagRenderer.cs     # the other players' names over their heads
-        SignRenderer.cs        # the sign's edit screen: a title, a field a line, DONE; geometry from SignLayout
+        SignRenderer.cs        # the sign's edit screen: a title, the alignment buttons, a field a line, DONE; geometry from SignLayout
         SignTextRenderer.cs    # the writing on the signs near the eye, flat on their boards
         WorldTextBatch.cs      # short texts in the world, one draw: facing the camera (damage numbers, name tags) or flat (signs)
         SideConfigRenderer.cs  # the wrench's side configuration panel: a row per side, LINKED/CUT, the four roles in EnderIO colors

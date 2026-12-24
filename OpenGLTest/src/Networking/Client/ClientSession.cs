@@ -17,6 +17,7 @@ using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Fishing;
+using VoxelEngine.Simulation.Signs;
 using VoxelEngine.Simulation;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Groups;
@@ -845,13 +846,13 @@ internal sealed class ClientSession
         return true;
     }
 
-    /// <summary>Asks the server to write <paramref name="lines"/> on the sign at a cell; false when not connected. The
+    /// <summary>Asks the server to put <paramref name="writing"/> on the sign at a cell; false when not connected. The
     /// answer is fresh <see cref="NetMessage.SignTexts"/>.</summary>
-    internal bool SendSignWrite((int X, int Y, int Z) cell, IReadOnlyList<string> lines)
+    internal bool SendSignWrite((int X, int Y, int Z) cell, SignWriting writing)
     {
         if (netClient is not { Status: NetworkStatus.Handshaken } client) return false;
         using var writer = new PacketWriter(NetMessage.SignWrite, client.Wire);
-        SignNetCodec.WriteSign(writer, cell, lines);
+        SignNetCodec.WriteSign(writer, cell, writing);
         client.Send(writer.ToArray());
         return true;
     }

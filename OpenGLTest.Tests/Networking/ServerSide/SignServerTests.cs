@@ -31,7 +31,7 @@ public sealed class SignServerTests : IDisposable
     private readonly World _world;
     private readonly GameServer _server;
     // The texts each client was last sent, and how often it was sent any
-    private readonly Dictionary<NetworkClient, (Dictionary<(int X, int Y, int Z), string[]> Texts, int Messages)> _seen =
+    private readonly Dictionary<NetworkClient, (Dictionary<(int X, int Y, int Z), SignWriting> Texts, int Messages)> _seen =
         new(ReferenceEqualityComparer.Instance);
 
     public SignServerTests()
@@ -96,12 +96,12 @@ public sealed class SignServerTests : IDisposable
     private static void Write(NetworkClient client, params string[] lines)
     {
         using var writer = new PacketWriter(NetMessage.SignWrite);
-        SignNetCodec.WriteSign(writer, Cell, SignText.Clean(lines));
+        SignNetCodec.WriteSign(writer, Cell, new SignWriting(SignText.Clean(lines), SignAlign.Right));
         client.Send(writer.ToArray());
     }
 
     private bool Reads(NetworkClient client, string firstLine) =>
-        _seen[client].Texts.TryGetValue(Cell, out var lines) && lines[0] == firstLine;
+        _seen[client].Texts.TryGetValue(Cell, out var writing) && writing.Lines[0] == firstLine;
 
     private void StandSign()
     {
@@ -119,7 +119,8 @@ public sealed class SignServerTests : IDisposable
 
         Write(alice, "Hello", "Bob");
         TickUntil(() => Reads(alice, "Hello") && Reads(bob, "Hello"), "the writing never reached both players");
-        Assert.Equal("Bob", _seen[bob].Texts[Cell][1]);
+        Assert.Equal("Bob", _seen[bob].Texts[Cell].Lines[1]);
+        Assert.Equal(SignAlign.Right, _seen[bob].Texts[Cell].Align);
 
         var carol = Connect("Carol");
         TickUntil(() => Reads(carol, "Hello"), "a player who joined later never read the sign");

@@ -8,10 +8,10 @@ internal sealed class SignSessions(ServerState state)
     /// <summary>A player writes on a sign. A refused writing is answered with the texts as they stand.</summary>
     internal void OnWrite(ClientConnection client, PacketReader reader)
     {
-        var (cell, lines) = SignNetCodec.ReadSign(reader);
+        var (cell, writing) = SignNetCodec.ReadSign(reader);
         if (!state.Players.TryGetValue(client.Id, out var player)) return;
         player.Aim(player.Position, player.Context.Forward);
-        if (!state.World.Signs.TryWrite(player.Context, state.World.GetChunkManager(), cell, lines))
+        if (!state.World.Signs.TryWrite(player.Context, state.World.GetChunkManager(), cell, writing.Lines, writing.Align))
             player.SignsSent = -1;
     }
 

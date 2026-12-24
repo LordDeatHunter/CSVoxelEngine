@@ -85,11 +85,12 @@ internal sealed class WorldTextBatch : IDisposable
     /// <summary>Starts a frame of texts lying on surfaces of their own (<see cref="AddFlat"/>).</summary>
     internal void Begin() => _quads = 0;
 
-    /// <summary>Lays one line flat on an upright surface facing <paramref name="normal"/>, centered on
-    /// <paramref name="anchor"/>, with no shadow: capitals <paramref name="capHeight"/> blocks tall, or smaller when the
-    /// line would be wider than <paramref name="maxWidth"/>.</summary>
-    internal void AddFlat(ReadOnlySpan<char> text, Vector3 anchor, Vector3 normal, float capHeight, float maxWidth, Rgba color,
-        float alpha)
+    /// <summary>Lays one line flat on an upright surface facing <paramref name="normal"/>, with no shadow: capitals
+    /// <paramref name="capHeight"/> blocks tall, or smaller when the line would be wider than
+    /// <paramref name="maxWidth"/>. The line stands in a row that wide centered on <paramref name="anchor"/>: in its middle
+    /// for a <paramref name="side"/> of 0, against its reader's left edge for -1 and the right one for 1.</summary>
+    internal void AddFlat(ReadOnlySpan<char> text, Vector3 anchor, Vector3 normal, float capHeight, float maxWidth, float side,
+        Rgba color, float alpha)
     {
         var n = _font.Layout(text, Vector2.Zero, 1f, _glyphs);
         if (n == 0 || _quads + n > _maxQuads) return;
@@ -98,9 +99,10 @@ internal sealed class WorldTextBatch : IDisposable
         var k = MathF.Min(capHeight / _digitHeightPx, maxWidth / MathF.Max(1f, size.X));
         _up = Vector3.UnitY;
         _right = Vector3.Cross(-normal, _up);
+        var middle = anchor + _right * (side * (maxWidth - size.X * k) * 0.5f);
         var face = color.WithAlpha(alpha);
         for (var i = 0; i < n; i++)
-            WriteGlyph(_quads + i, _glyphs[i], size, anchor, k, face);
+            WriteGlyph(_quads + i, _glyphs[i], size, middle, k, face);
         _quads += n;
     }
 

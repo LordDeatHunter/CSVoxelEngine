@@ -175,8 +175,8 @@ public enum NetMessage : byte
     /// <summary>Server to one client: what is written on every sign (<see cref="SignNetCodec"/>), at join and whenever any
     /// of it changed.</summary>
     SignTexts = 108,
-    /// <summary>Client to server: a sign's cell and its new lines (<see cref="SignNetCodec"/>), taken from a player within
-    /// reach of the sign.</summary>
+    /// <summary>Client to server: a sign's cell, its new lines and their alignment (<see cref="SignNetCodec"/>), taken from
+    /// a player within reach of the sign.</summary>
     SignWrite = 109,
 }
 
@@ -668,8 +668,9 @@ public static class NetFraming
     /// 179: a waystone scroll's waystone in the inventory snapshot (<c>ToolData.Scroll</c>); an older client would show
     /// the scroll empty and predict its use wrong.
     /// 180: the signs' <see cref="NetMessage.SignTexts"/> and <see cref="NetMessage.SignWrite"/>; an older peer would
-    /// ignore both.</summary>
-    public const int ProtocolVersion = 180;
+    /// ignore both.
+    /// 181: a sign's alignment byte in both; an older peer would misread them.</summary>
+    public const int ProtocolVersion = 181;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

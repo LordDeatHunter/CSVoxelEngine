@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Chunks;
@@ -16,29 +17,30 @@ namespace VoxelEngine.Simulation.Signs;
 /// </summary>
 public sealed class SignManager
 {
-    private readonly Dictionary<(int X, int Y, int Z), string[]> _texts = new();
+    private readonly Dictionary<(int X, int Y, int Z), SignWriting> _texts = new();
     private readonly List<(int X, int Y, int Z)> _gone = [];
 
-    /// <summary>Every written sign's lines by cell.</summary>
-    public IReadOnlyDictionary<(int X, int Y, int Z), string[]> Texts => _texts;
+    /// <summary>What every written sign says, by cell.</summary>
+    public IReadOnlyDictionary<(int X, int Y, int Z), SignWriting> Texts => _texts;
 
     /// <summary>Moves whenever a sign is written, wiped or lost.</summary>
     public int Version { get; private set; }
 
-    /// <summary>The lines on the sign at the cell, all blank when nothing is written there.</summary>
-    public IReadOnlyList<string> LinesAt((int X, int Y, int Z) cell) =>
-        _texts.TryGetValue(cell, out var lines) ? lines : SignText.Clean(null);
+    /// <summary>What the sign at the cell says: blank, centered lines when nothing is written there.</summary>
+    public SignWriting WritingAt((int X, int Y, int Z) cell) =>
+        _texts.TryGetValue(cell, out var writing) ? writing : new SignWriting(SignText.Clean(null), SignAlign.Center);
 
     /// <summary>Whether a sign stands at the loaded cell.</summary>
     public static bool IsSignAt(ChunkManager chunks, (int X, int Y, int Z) cell) =>
         chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) && BlockType.ById[id] is { IsSign: true };
 
     /// <summary>
-    /// <paramref name="player"/> writes <paramref name="lines"/> (cleaned, <see cref="SignText.Clean"/>) on the sign at a
-    /// cell; blank ones wipe it. Refused, changing nothing, for a dead player, a cell out of reach or holding no sign, and
+    /// <paramref name="player"/> writes <paramref name="lines"/> (cleaned, <see cref="SignText.Clean"/>), lined up by
+    /// <paramref name="align"/>, on the sign at a cell; blank ones wipe it. Refused, changing nothing, for a dead player, a cell out of reach or holding no sign, and
     /// a new sign past <see cref="SignConfig.MaxSigns"/>.
     /// </summary>
-    public bool TryWrite(PlayerContext player, ChunkManager chunks, (int X, int Y, int Z) cell, IReadOnlyList<string?> lines)
+    public bool TryWrite(PlayerContext player, ChunkManager chunks, (int X, int Y, int Z) cell, IReadOnlyList<string?> lines,
+        SignAlign align = SignAlign.Center)
     {
         if (player.Health?.IsDead == true
             || !ChestAccess.InReach(player.Eye, cell.X, cell.Y, cell.Z, World.InteractionReach)
@@ -51,7 +53,7 @@ public sealed class SignManager
             return true;
         }
         if (!_texts.ContainsKey(cell) && _texts.Count >= SignConfig.MaxSigns) return false;
-        _texts[cell] = clean;
+        _texts[cell] = new SignWriting(clean, align);
         Version++;
         return true;
     }
@@ -75,10 +77,10 @@ public sealed class SignManager
     }
 
     /// <summary>Replaces everything with the server's copy.</summary>
-    public void Replace(IEnumerable<KeyValuePair<(int X, int Y, int Z), string[]>> texts)
+    public void Replace(IEnumerable<KeyValuePair<(int X, int Y, int Z), SignWriting>> texts)
     {
         _texts.Clear();
-        foreach (var (cell, lines) in texts) _texts[cell] = lines;
+        foreach (var (cell, writing) in texts) _texts[cell] = writing;
         Version++;
     }
 
@@ -87,7 +89,8 @@ public sealed class SignManager
         _texts.Select(entry => new StationSaveData.SignData
         {
             Cell = [entry.Key.X, entry.Key.Y, entry.Key.Z],
-            Lines = [.. entry.Value],
+            Lines = [.. entry.Value.Lines],
+            Align = entry.Value.Align == SignAlign.Center ? null : entry.Value.Align.ToString(),
         }).ToList();
 
     /// <summary>Adds the saved signs to the empty manager; returns how many entries were dropped (no cell, or nothing
@@ -101,7 +104,9 @@ public sealed class SignManager
             if (data == null || !StationSaveCodec.TryCell(data.Cell, out var cell)) continue;
             var lines = SignText.Clean(data.Lines);
             if (SignText.IsBlank(lines)) continue;
-            _texts[cell] = lines;
+            // An unknown or missing alignment reads as centered
+            var known = Enum.TryParse<SignAlign>(data.Align, ignoreCase: true, out var align) && Enum.IsDefined(align);
+            _texts[cell] = new SignWriting(lines, known ? align : SignAlign.Center);
             kept++;
         }
         Version++;

@@ -31,7 +31,7 @@ internal sealed class SignInput(InputManager inputManager, RenderManager renderM
     internal void Open(World w, (int X, int Y, int Z) cell)
     {
         if (!w.IsPlaying) return;
-        View.Open(cell, w.Signs.LinesAt(cell));
+        View.Open(cell, w.Signs.WritingAt(cell));
         Capture(w, true);
     }
 
@@ -48,8 +48,8 @@ internal sealed class SignInput(InputManager inputManager, RenderManager renderM
     internal void Finish()
     {
         if (!View.IsOpen) return;
-        if (Program.ActiveWorld is { IsPlaying: true } w && !session.SendSignWrite(View.Cell, View.Lines))
-            w.Signs.TryWrite(w.LocalPlayer.LocalContext(), w.GetChunkManager(), View.Cell, View.Lines);
+        if (Program.ActiveWorld is { IsPlaying: true } w && !session.SendSignWrite(View.Cell, new SignWriting(View.Lines, View.Align)))
+            w.Signs.TryWrite(w.LocalPlayer.LocalContext(), w.GetChunkManager(), View.Cell, View.Lines, View.Align);
         Close();
     }
 
@@ -67,16 +67,23 @@ internal sealed class SignInput(InputManager inputManager, RenderManager renderM
         View.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
     }
 
-    /// <summary>Whether a left-click at <paramref name="windowPos"/> would land on DONE: what the button click sounds
-    /// answer to.</summary>
-    internal bool OverButton(Vector2 windowPos) =>
-        View.IsOpen && SignLayout.DoneButton(renderManager.Ui.ScreenSize).Contains(renderManager.Ui.ToCanvas(windowPos));
+    /// <summary>Whether a left-click at <paramref name="windowPos"/> would land on DONE or an alignment button: what the
+    /// button click sounds answer to.</summary>
+    internal bool OverButton(Vector2 windowPos) => View.IsOpen && (OverDone(windowPos) || AlignAt(windowPos) != null);
 
-    /// <summary>One left-click: DONE writes the sign (a press on a field is <see cref="FieldPointer"/>'s).</summary>
+    /// <summary>One left-click: DONE writes the sign, an alignment button lines its writing up (a press on a field is
+    /// <see cref="FieldPointer"/>'s).</summary>
     internal void HandleClick(Vector2 windowPos)
     {
-        if (OverButton(windowPos)) Finish();
+        if (OverDone(windowPos)) Finish();
+        else if (AlignAt(windowPos) is { } align) View.Align = align;
     }
+
+    private bool OverDone(Vector2 windowPos) =>
+        SignLayout.DoneButton(renderManager.Ui.ScreenSize).Contains(renderManager.Ui.ToCanvas(windowPos));
+
+    private SignAlign? AlignAt(Vector2 windowPos) =>
+        SignLayout.AlignAt(renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize);
 
     /// <summary>A typed character goes into the focused line.</summary>
     internal void Type(char c) => View.Focused.TryAppend(c);

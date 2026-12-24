@@ -1,13 +1,13 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Simulation.Signs;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
 
 namespace VoxelEngine.UI.Sign;
 
-/// <summary>The sign's edit screen, GL-free: whether it is up, the sign it writes on, one text field a line and the line
-/// being typed. What a click or key does to the world is <c>SignInput</c>, what is drawn <c>SignRenderer</c>. Main thread
+/// <summary>The sign's edit screen, GL-free: whether it is up, the sign it writes on, one text field a line, the line
+/// being typed and how the lines are to line up. What a click or key does to the world is <c>SignInput</c>, what is drawn <c>SignRenderer</c>. Main thread
 /// only.</summary>
 public sealed class SignView
 {
@@ -33,16 +33,20 @@ public sealed class SignView
     /// <summary>What is in the fields, top line first.</summary>
     public string[] Lines => Fields.Select(f => f.Text).ToArray();
 
+    /// <summary>The picked alignment, written with the lines.</summary>
+    public SignAlign Align { get; set; }
+
     /// <summary>The pointer, canvas units, for the hover look.</summary>
     public Vector2? Hover { get; set; }
 
     public PanelTransition Transition { get; } = new();
 
-    /// <summary>Opens the screen on a sign holding <paramref name="lines"/>, the caret after its first line.</summary>
-    public void Open((int X, int Y, int Z) cell, IReadOnlyList<string> lines)
+    /// <summary>Opens the screen on a sign saying <paramref name="writing"/>, the caret after its first line.</summary>
+    public void Open((int X, int Y, int Z) cell, SignWriting writing)
     {
         Cell = cell;
-        for (var i = 0; i < Fields.Length; i++) Fields[i].Set(i < lines.Count ? lines[i] : "");
+        for (var i = 0; i < Fields.Length; i++) Fields[i].Set(writing.Lines[i]);
+        Align = writing.Align;
         Line = 0;
         IsOpen = true;
     }

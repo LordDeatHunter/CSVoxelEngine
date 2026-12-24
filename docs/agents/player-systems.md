@@ -795,15 +795,16 @@ hangs on a side as `block/wall_sign`; any solid block holds it, a chest included
 sign in hand a crouched click places it on or against a block that would take the click itself (a chest, a station), the rule
 every held block follows. A right-click with an empty main hand on a sign claims `RightClickOutcome.Sign`
 (`SignInteraction.TryOpen`) and opens the edit screen (`SignInput`, `SignView`, `SignLayout`, `SignRenderer`): four fields of
-16 characters, Enter, Tab and Down for the next line, Up for the one before, DONE or Escape to write. The screen owns the
+16 characters, LEFT, CENTER and RIGHT over them for how the lines sit on the board (`SignAlign`, centered until picked),
+Enter, Tab and Down for the next line, Up for the one before, DONE or Escape to write. The screen owns the
 keyboard; walking out of reach, the sign going, death and the pause menu close it unwritten. `SignManager` (`World.Signs`)
-keeps the lines per cell, only for signs with something on them, cleaned by `SignText.Clean` (printable ASCII, cut, trimmed);
+keeps the lines and their alignment per cell (`SignWriting`), only for signs with something on them, cleaned by `SignText.Clean` (printable ASCII, cut, trimmed);
 `TryWrite` asks for a living player within `World.InteractionReach` and a sign in the cell. Anyone may rewrite a sign. A
 broken or unsupported sign loses its words; they are saved in `stations.json` (`Signs`). `SignTextRenderer` draws the writing
 of the nearest 64 signs within 32 blocks flat on the board (`WorldTextBatch.AddFlat`), from the front only, in ink dark enough
-to need no light. On a server the texts travel apart from the station snapshot (protocol 180): `SignTexts` holds every written
+to need no light. On a server the texts travel apart from the station snapshot (protocol 180, the alignment 181): `SignTexts` holds every written
 sign and goes to a client at join and whenever `SignManager.Version` moved (`SignSessions`, `ServerPlayer.SignsSent`); DONE
-sends `SignWrite(cell, lines)`, which the server puts through the same `TryWrite` and answers with the texts when it refuses.
+sends `SignWrite(cell, writing)`, which the server puts through the same `TryWrite` and answers with the texts when it refuses.
 Nothing is predicted. Tuning in `SignConfig`; tests `SignTests`, `SignServerTests`.
 
 **Quests (U-15).** Quests are data: `assets/data/quests/<id>.json`, one file per quest (`QuestDefinition`), loaded last

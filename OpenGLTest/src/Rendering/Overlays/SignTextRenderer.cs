@@ -20,13 +20,13 @@ internal sealed class SignTextRenderer(GL gl, BitmapFont font) : IDisposable
     private static readonly Rgba Ink = WorldTextBatch.Face(new Vector3(0.1f, 0.06f, 0.03f));
 
     private readonly WorldTextBatch _texts = new(gl, font, SignConfig.DrawnSigns * SignConfig.Lines, SignConfig.MaxLineLength);
-    private readonly List<(float Distance, Vector3 Center, Vector3 Normal, string[] Lines)> _shown = [];
+    private readonly List<(float Distance, Vector3 Center, Vector3 Normal, SignWriting Writing)> _shown = [];
 
     internal void Render(SignManager signs, ChunkManager chunks, Matrix4x4 viewProj, Vector3 cameraPos, Vector3 fogColor,
         float fogNear, float fogFar)
     {
         _shown.Clear();
-        foreach (var (cell, lines) in signs.Texts)
+        foreach (var (cell, writing) in signs.Texts)
         {
             var corner = new Vector3(cell.X, cell.Y, cell.Z);
             var distance = Vector3.Distance(corner + new Vector3(0.5f), cameraPos);
@@ -36,20 +36,28 @@ internal sealed class SignTextRenderer(GL gl, BitmapFont font) : IDisposable
                 continue;
             var normal = HorizontalFacing.FrontOf(state & 3);
             var center = corner + face + normal * SignConfig.TextLift;
-            if (Vector3.Dot(cameraPos - center, normal) > 0f) _shown.Add((distance, center, normal, lines));
+            if (Vector3.Dot(cameraPos - center, normal) > 0f) _shown.Add((distance, center, normal, writing));
         }
         if (_shown.Count == 0) return;
         _shown.Sort(static (a, b) => b.Distance.CompareTo(a.Distance));
         if (_shown.Count > SignConfig.DrawnSigns) _shown.RemoveRange(0, _shown.Count - SignConfig.DrawnSigns);
 
         _texts.Begin();
-        foreach (var (distance, center, normal, lines) in _shown)
+        foreach (var (distance, center, normal, writing) in _shown)
         {
+            var lines = writing.Lines;
+            var side = writing.Align switch
+            {
+                SignAlign.Left => -1f,
+                SignAlign.Right => 1f,
+                _ => 0f,
+            };
             var alpha = MathUtils.Clamp01((SignConfig.TextRangeBlocks - distance) / SignConfig.TextFadeBlocks);
             for (var i = 0; i < lines.Length; i++)
             {
                 var up = ((lines.Length - 1) * 0.5f - i) * SignConfig.LinePitch;
-                _texts.AddFlat(lines[i], center + Vector3.UnitY * up, normal, SignConfig.CapHeight, SignConfig.TextWidth, Ink, alpha);
+                _texts.AddFlat(lines[i], center + Vector3.UnitY * up, normal, SignConfig.CapHeight, SignConfig.TextWidth, side,
+                    Ink, alpha);
             }
         }
         _texts.Draw(viewProj, cameraPos, fogColor, fogNear, fogFar);
