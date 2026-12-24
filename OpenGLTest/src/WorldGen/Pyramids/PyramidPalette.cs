@@ -37,6 +37,8 @@ internal static class PyramidPalette
         Skull = Id("bleached_skull");
         Gold = Id("gold_block");
         Cobweb = Id("cobweb");
+        Waystone = Id("waystone_pyramid");
+        WaystoneUpper = Id("waystone_pyramid_upper");
     }
 
     internal static ushort Bricks { get; }
@@ -67,6 +69,9 @@ internal static class PyramidPalette
     internal static ushort Skull { get; }
     internal static ushort Gold { get; }
     internal static ushort Cobweb { get; }
+    /// <summary>The pyramid's one waystone's lower half and, over it, its upper half (<see cref="PyramidWaystone"/>).</summary>
+    internal static ushort Waystone { get; }
+    internal static ushort WaystoneUpper { get; }
 
     /// <summary>The chest tiers (<c>blocks/pyramid_chest.json</c>'s <c>chest.tiers</c>): a tomb's, a reward room's (the
     /// hidden niche and the false burial chamber) and the treasury's one.</summary>

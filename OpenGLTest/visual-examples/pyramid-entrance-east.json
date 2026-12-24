@@ -1,0 +1,15 @@
+{
+  // A desert pyramid entered from its east face: run from OpenGLTest/ with
+  //   VOXEL_SEED=7 VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/pyramid-entrance-east.json
+  // Seed 7's pyramid of placement cell (-1, -4): center (-180, -4397), base row 10, the way in -X, the tunnel's mouth at
+  // (-132, -4397) and the waystone's lower half at (-166, 12, -4397). Films the face from afar and the doorway's view.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-78.5, 42.0, -4396.5], "yaw": 180, "pitch": -16 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "face-east", "hideHud": true },
+    { "op": "teleport", "pos": [-131.5, 12.62, -4396.5], "yaw": 180, "pitch": -1 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "doorway-east", "hideHud": true }
+  ]
+}

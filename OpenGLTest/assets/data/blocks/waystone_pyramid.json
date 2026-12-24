@@ -1,0 +1,38 @@
+{
+  // Sandstone Waystone: the one waystone of a desert pyramid, on the carved dais in the middle of its entry hall
+  // (PyramidWaystone), seen from the doorway. Otherwise the Mossy Waystone's twin (waystone_surface.json): a right-click
+  // discovers it, a discovered one teleports to the others, the registry keys it by this lower half's cell and its upper
+  // half (waystone_pyramid_upper) stands above it. Its facing is the way into the dungeon: a traveler lands beside or
+  // ahead of it looking that way (WaystoneArrival). Site-locked like the pyramid's bricks, so neither half comes loose
+  // while the pharaoh lives; after that a pickaxe breaks it into stone bricks like any generated waystone. Worldgen only:
+  // no item and no catalog entry. Its name follows "Tomb of {name}". Placeholder tiles (USER_TODO.md).
+  "name": "Sandstone Waystone",
+  "description": "Right-click to discover it. From a discovered waystone you can travel to any other one that has been discovered.",
+  "model": { "parent": "block/waystone", "textures": { "stone": "waystone_pyramid_stone", "runes": "waystone_pyramid_runes" } },
+  "emissive": { "strength": 1.5, "tiles": ["waystone_pyramid_runes"] },
+  "upperHalf": "block/waystone_pyramid_upper",
+  "facing": "horizontal",
+  "hardness": 30,
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "light": { "emission": 6 },
+  "castsAO": false,
+  "hasItem": false,
+  "loot": "waystone",
+  "waystone": true,
+  "waystoneName": "Tomb of {name}",
+  "siteLocked": true,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.0625, 0.0, 0.0625], "max": [0.9375, 0.125, 0.9375] },
+    { "min": [0.125, 0.125, 0.125], "max": [0.875, 0.1875, 0.875] },
+    { "min": [0.1875, 0.1875, 0.1875], "max": [0.8125, 0.3125, 0.8125] },
+    { "min": [0.3125, 0.3125, 0.3125], "max": [0.6875, 0.9375, 0.6875] },
+    { "min": [0.25, 0.3125, 0.25], "max": [0.34375, 0.9375, 0.34375] },
+    { "min": [0.25, 0.3125, 0.65625], "max": [0.34375, 0.9375, 0.75] },
+    { "min": [0.65625, 0.3125, 0.25], "max": [0.75, 0.9375, 0.34375] },
+    { "min": [0.65625, 0.3125, 0.65625], "max": [0.75, 0.9375, 0.75] },
+    { "min": [0.21875, 0.9375, 0.21875], "max": [0.78125, 1.0, 0.78125] }
+  ]
+}

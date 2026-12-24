@@ -8,7 +8,7 @@ namespace VoxelEngine.WorldGen.Pyramids;
 /// <summary>
 /// The places in a pyramid its living side needs, worked out once per site from its layout and cells (pure, GL-free):
 /// every sarcophagus with a mummy in it (where it stands up and which way it faces, in a fixed order whose index is its
-/// save id), the throne the pharaoh sits on, the treasury's seal cells, and which room holds a cell. Built lazily by
+/// save id), the throne the pharaoh sits on, the treasury's seal cells, the waystone, and which room holds a cell. Built lazily by
 /// <see cref="PyramidSite.Features"/>.
 /// </summary>
 public sealed class PyramidFeatures
@@ -31,6 +31,10 @@ public sealed class PyramidFeatures
         var (fx, fz) = DirectionOf(chamber, -1, 0);
         ThroneFeet = FeetAt(site, chamber, ta, tb, th) + new Vector3(fx, 0f, fz) * ThroneClearance;
         ThroneFacing = YawAlong(site, chamber, -1, 0);
+
+        var (wu, wy, wv) = PyramidWaystone.LowerCell(site);
+        var (wx, wz) = site.ToWorld(wu, wv);
+        Waystone = (wx, wy, wz);
 
         var treasury = layout.Treasury;
         var u0 = Math.Min(chamber.U1, treasury.U0);
@@ -66,6 +70,9 @@ public sealed class PyramidFeatures
     /// <summary>Where the pharaoh's feet rest on its throne's dais, and the yaw it faces (down the hall).</summary>
     public Vector3 ThroneFeet { get; }
     public float ThroneFacing { get; }
+
+    /// <summary>The lower cell of the pyramid's one waystone, in the middle of its entry hall (<see cref="PyramidWaystone"/>).</summary>
+    public (int X, int Y, int Z) Waystone { get; }
 
     /// <summary>The room whose interior or floor holds the world cell (x, y, z), or null.</summary>
     public PyramidRoom? RoomAt(int x, int y, int z)
