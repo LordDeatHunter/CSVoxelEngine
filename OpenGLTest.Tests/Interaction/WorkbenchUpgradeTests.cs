@@ -183,6 +183,9 @@ public sealed class WorkbenchUpgradeTests : IDisposable
             var x = PlaceBench(sideHit ? 4 : 12, 6, (byte)(First.StateBit | Last.StateBit));
             var main = new Vector3(x, _y, 6);
             var side = SideOf(x, 6);
+            // A blast always gives back what a player built; ground it merely scatters gives it back by chance
+            _world.Manager.MarkPlayerPlaced(x, _y, 6);
+            _world.Manager.MarkPlayerPlaced((int)side.X, _y, (int)side.Z);
             var hit = sideHit ? side : main;
             var other = sideHit ? main : side;
 
