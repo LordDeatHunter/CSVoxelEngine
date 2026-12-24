@@ -2,18 +2,20 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Caves;
 
 namespace VoxelEngine.WorldGen.Features.Underground;
 
 /// <summary>
-/// Cave formations: stone points hanging from cave ceilings and rising from cave floors, decided
-/// per cell from a pure hash of (cell, seed) so chunks agree at borders. A ceiling cell (air under
-/// solid rock) takes a stalactite, a floor cell (air over solid rock) a stalagmite, both at least
-/// <see cref="WorldFeatureConfig.CaveFormationMinDepth"/> under the column's height; a
-/// stalactite also drips a stalagmite onto the floor of its own column when that cell is free, so
-/// the two read as a pair. Each takes the variant of the rock it hangs from or stands on
-/// (sandstone, frost stone, else stone). Both blocks carry needsSupport (above and below), so mining the rock
-/// they hang from or stand on pops them; the far LOD shows none.
+/// Cave formations: stone points hanging from cave ceilings and rising from cave floors, each taking the variant of
+/// the rock it hangs from or stands on (sandstone, frost stone, else stone). A Legacy world decides them per cell from
+/// a pure hash of (cell, seed): a ceiling cell (air under solid rock) takes a one-cell stalactite, a floor cell (air
+/// over solid rock) a stalagmite, both at least <see cref="WorldFeatureConfig.CaveFormationMinDepth"/> under the
+/// column's height, and a stalactite drips a stalagmite onto the floor of its own column. A Dynamic world grows them
+/// one to <see cref="CaveLifeConfig.FormationMaxLength"/> cells long, in clusters, sized to the room, now and then
+/// meeting as a column (<see cref="CaveFormationChains"/>). Every part carries needsSupport (above or below) and
+/// holds the next part of its chain, so mining the rock or a part pops what hung from or stood on it; the far LOD
+/// shows none.
 /// </summary>
 public static class CaveFormationGenerator
 {
@@ -24,26 +26,44 @@ public static class CaveFormationGenerator
     public static readonly ushort StalactiteBlock;
     public static readonly ushort StalagmiteBlock;
 
-    // Host rock id -> its own (stalactite, stalagmite) pair
-    private static readonly Dictionary<ushort, (ushort Stalactite, ushort Stalagmite)> Variants = new();
+    // Host rock id -> its own parts, indexed by FormationPart, hanging and standing
+    private static readonly Dictionary<ushort, (ushort[] Hanging, ushort[] Standing)> Variants = new();
+    private static readonly (ushort[] Hanging, ushort[] Standing) StoneParts;
 
     static CaveFormationGenerator()
     {
-        StalactiteBlock = ContentRegistry.RequireBlock("stalactite").Id;
-        StalagmiteBlock = ContentRegistry.RequireBlock("stalagmite").Id;
+        StoneParts = PartsOf("");
+        StalactiteBlock = StoneParts.Hanging[(int)FormationPart.Tip];
+        StalagmiteBlock = StoneParts.Standing[(int)FormationPart.Tip];
         foreach (var rock in new[] { "sandstone", "frost_stone" })
-            Variants[ContentRegistry.RequireBlock(rock).Id] = (
-                ContentRegistry.RequireBlock(rock + "_stalactite").Id,
-                ContentRegistry.RequireBlock(rock + "_stalagmite").Id);
+            Variants[ContentRegistry.RequireBlock(rock).Id] = PartsOf(rock + "_");
+    }
+
+    // A rock's six parts: its tips keep the one-cell formations' names, so older worlds keep theirs
+    private static (ushort[] Hanging, ushort[] Standing) PartsOf(string prefix)
+    {
+        ushort[] Of(string kind) =>
+        [
+            ContentRegistry.RequireBlock(prefix + kind).Id,
+            ContentRegistry.RequireBlock(prefix + kind + "_middle").Id,
+            ContentRegistry.RequireBlock(prefix + kind + "_base").Id,
+        ];
+        return (Of("stalactite"), Of("stalagmite"));
     }
 
     /// <summary>The stalactite that hangs from <paramref name="host"/>: its own variant, else stone's.</summary>
-    public static ushort StalactiteFor(ushort host) =>
-        Variants.TryGetValue(host, out var v) ? v.Stalactite : StalactiteBlock;
+    public static ushort StalactiteFor(ushort host) => HangingPart(host, FormationPart.Tip);
 
     /// <summary>The stalagmite that stands on <paramref name="host"/>: its own variant, else stone's.</summary>
-    public static ushort StalagmiteFor(ushort host) =>
-        Variants.TryGetValue(host, out var v) ? v.Stalagmite : StalagmiteBlock;
+    public static ushort StalagmiteFor(ushort host) => StandingPart(host, FormationPart.Tip);
+
+    /// <summary>The <paramref name="part"/> of a stalactite hanging from <paramref name="host"/>.</summary>
+    public static ushort HangingPart(ushort host, FormationPart part) =>
+        (Variants.TryGetValue(host, out var v) ? v : StoneParts).Hanging[(int)part];
+
+    /// <summary>The <paramref name="part"/> of a stalagmite standing on <paramref name="host"/>.</summary>
+    public static ushort StandingPart(ushort host, FormationPart part) =>
+        (Variants.TryGetValue(host, out var v) ? v : StoneParts).Standing[(int)part];
 
     /// <summary>Whether a ceiling cell (x, y, z) carries a stalactite, before the terrain checks.</summary>
     public static bool HasStalactite(int x, int y, int z)
@@ -61,13 +81,36 @@ public static class CaveFormationGenerator
                < WorldFeatureConfig.StalagmiteChance;
     }
 
+    /// <summary>The self-contained pass: a Dynamic world classifies the chunk's cave biomes into a fresh map first.</summary>
+    public static void Stamp(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0)
+    {
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic)
+        {
+            StampCells(blocks, column, worldX0, worldY0, worldZ0);
+            return;
+        }
+        var map = new CaveBiomeMap();
+        CaveFormationChains.Stamp(blocks, column, CaveBiomes.Fill(map, column, worldX0, worldY0, worldZ0) ? map : null,
+            worldX0, worldY0, worldZ0);
+    }
+
+    /// <summary>The pass of the world's profile, reading the chunk's cave biomes from <paramref name="caves"/>
+    /// (null: every cell plain).</summary>
+    public static void Stamp(ushort[] blocks, ColumnData column, CaveBiomeMap? caves, int worldX0, int worldY0, int worldZ0)
+    {
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic)
+            CaveFormationChains.Stamp(blocks, column, caves, worldX0, worldY0, worldZ0);
+        else
+            StampCells(blocks, column, worldX0, worldY0, worldZ0);
+    }
+
     /// <summary>
-    /// Stamps every formation this chunk holds: a stalactite on a hashed ceiling cell, a
+    /// The Legacy pass: stamps every formation this chunk holds: a stalactite on a hashed ceiling cell, a
     /// stalagmite on a hashed floor cell, and a stalagmite under a stalactite's own drip point
     /// (the first solid cell below it in its column, its own cell free). Runs on a generation
     /// worker thread after the carvers and the water, so a flooded cave stays bare.
     /// </summary>
-    public static void Stamp(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0)
+    public static void StampCells(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0)
     {
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)

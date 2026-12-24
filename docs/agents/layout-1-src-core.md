@@ -399,7 +399,7 @@ OpenGLTest/
       ScytheConfig.cs          # the scythe's swing: its length, targets, shove, hit-stop and where an unaimed harvest is centered
       SpiderConfig.cs          # the giant spider, the broodmother and the spiderling: body, bite, cave and surface spawn chances
       CaveLifeConfig.cs        # the scattered cave dressing: web clusters and cover, vine reach and rates, loam depth,
-                               #   accents and plants, ice regions
+                               #   accents and plants, ice regions, glow mushroom patches, tall formations
       CrateConfig.cs           # the crates worldgen leaves underground: the cave floor chance, the boost near an
                                #   outpost, stacks and askew lids, the depth tiers of the mix, the outposts' ore crates
       JungleGroveConfig.cs     # the jungle groves: cell and chance, cavern size and depth, pond, plants, vines, trees

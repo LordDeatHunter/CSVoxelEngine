@@ -357,12 +357,12 @@ internal static class ChunkTerrainFill
         // Cave life, after the carvers and the water: only carved, dry air takes any
         if (generateLakes && WorldFeatureConfig.GlowMushroomsEnabled
             && Admits(stampGates, GlowMushroomGenerator.WriteBand(column), lowerBoundY))
-            GlowMushroomGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+            GlowMushroomGenerator.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.GlowMushrooms);
 
         if (generateLakes && WorldFeatureConfig.CaveFormationsEnabled
             && Admits(stampGates, CaveFormationGenerator.WriteBand(column), lowerBoundY))
-            CaveFormationGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+            CaveFormationGenerator.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.CaveFormations);
 
         // Loose rock buried inside stone, after the carvers so a pocket never fills a cave
