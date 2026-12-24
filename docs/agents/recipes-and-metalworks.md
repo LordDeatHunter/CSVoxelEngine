@@ -508,10 +508,9 @@ bakes in the chamber, into the same result in `KilnConfig.CampfireTimeShare` of 
 It holds up to `bakeCap` units of one input, bakes them one at a time while the kiln is lit (a dead fire pauses the unit,
 never resets it) and keeps the results until collected; a load whose result would mix with a different waiting result is
 refused. Right-click: an empty hand collects the waiting results before it lifts the crucible out, an item that melts goes
-into a crucible standing in the hearth first (so sand still melts into molten glass for the casting basin wherever a
-crucible stands), and otherwise a bake input loads the chamber, but one that also burns (coal) only while sneaking, so a
-plain click still feeds the hearth. Besides the fire brick and coke, `sand` bakes straight into a `glass` block
-(plans/TODO.md P-3). A broken kiln
+into a crucible standing in the hearth first (the only way sand turns into glass: molten, poured into the casting
+basin), and otherwise a bake input loads the chamber, but one that also burns (coal) only while sneaking, so a
+plain click still feeds the hearth. A broken kiln
 drops what the chamber held, unbaked and baked. It saves with the kiln (`KilnData.Bake*`), rides the end of each kiln
 record on the wire (protocol 76) and shows in the kiln's bars (`StationBars.Kiln`). Its charges are drawn on the
 hearth floor beside the bowl (`StationPasses.DrawBakeStack` at `KilnLayout.BakeLocal`): the waiting input stacked on

@@ -408,8 +408,7 @@ internal sealed class BlockInteractions
             return true;
         }
 
-        // Ore (or anything else that melts) charges the crucible standing inside first, so sand still melts into glass
-        // for casting wherever a crucible stands
+        // Ore (or anything else that melts) charges the crucible standing inside before the bake chamber or hearth sees it
         if (ContentRegistry.MeltRecipeForInput(held.Id) != null && _kilns.TryInsertMelt(anchor, held.Id))
         {
             SoundInsert(held, new Vector3(hx, hy, hz), player);
@@ -418,7 +417,7 @@ internal sealed class BlockInteractions
             return true;
         }
 
-        // A bake input goes into the bake chamber (sand into glass where no crucible stands, a stove's always); one that
+        // A bake input goes into the bake chamber; one that
         // also burns (coal) only while sneaking, so a plain click still feeds the hearth
         if (ContentRegistry.BakeRecipeForInput(held.Id) != null && (player.IsSneaking || held.FuelSeconds <= 0f)
             && _kilns.TryLoadBake(anchor, held.Id))

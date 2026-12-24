@@ -1,0 +1,12 @@
+<Project>
+    <!-- Content is every JSON file the output's assets/data holds, and a build only ever copies files there: without this a
+         recipe, item or block deleted from the source would go on loading from the output forever. -->
+    <Target Name="RemoveDeletedContent" AfterTargets="CopyFilesToOutputDirectory">
+        <ItemGroup>
+            <OutputContent Include="$(OutDir)assets/data/**/*.json" />
+            <DeletedContent Include="@(OutputContent)"
+                            Condition="!Exists('$(MSBuildThisFileDirectory)OpenGLTest/assets/data/%(RecursiveDir)%(Filename)%(Extension)')" />
+        </ItemGroup>
+        <Delete Files="@(DeletedContent)" />
+    </Target>
+</Project>
