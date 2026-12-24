@@ -112,6 +112,37 @@ public class ChunkSaveCodecTests
     }
 
     [Fact]
+    public void ACellOfARemovedBlockLoadsAsPlainAirAndEveryOtherCellKeepsItsStateAndMark()
+    {
+        var snapshot = RandomSnapshot(33, withState: true, withPlaced: false);
+        var blocks = snapshot.Storage.ToDense();
+        var removed = blocks.First(b => b != 0);
+        // Every cell is marked placed, so the removed block's cells carry a mark and a state byte to lose
+        var marked = new ChunkSnapshot(blocks, snapshot.State,
+            playerPlaced: Enumerable.Range(0, Chunk.BlockCount).Select(i => (ushort)i).ToArray());
+
+        var back = Decode(Encode(marked, NameOf), name => name == NameOf(removed) ? null : IdOf(name));
+
+        var placed = back.PlayerPlaced!.ToHashSet();
+        var lost = 0;
+        for (var i = 0; i < blocks.Length; i++)
+        {
+            if (blocks[i] == removed)
+            {
+                lost++;
+                Assert.Equal(0, back.Storage.Get(i));
+                Assert.Equal(0, back.State![i]);
+                Assert.DoesNotContain((ushort)i, placed);
+                continue;
+            }
+            Assert.Equal(blocks[i], back.Storage.Get(i));
+            Assert.Equal(snapshot.State![i], back.State![i]);
+            Assert.Contains((ushort)i, placed);
+        }
+        Assert.True(lost > 0, "the snapshot held no cell of the removed block");
+    }
+
+    [Fact]
     public void MalformedUtf8PaletteNameIsRejected()
     {
         var malformed = ForgeOneNameChunk([0xFF]);

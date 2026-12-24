@@ -128,7 +128,7 @@ public sealed class TreeGrowthWriter
         // One top-down pass finds the root, and on the way the topmost ground cell at or under the hint a sapling
         // would stand on should the column hold no tree. A tall species' window reaches far over the hint: an
         // unloaded cell there holds no root under the aimed cell and is skipped, and no cell over the hint is ground
-        // (a magic stalk's window reaches the clouds, which would otherwise take the sapling off the aimed ground)
+        // (an overhang or a cloud there would otherwise take the sapling off the aimed ground)
         var rootY = int.MinValue;
         var groundY = int.MinValue;
         ushort groundId = BlockType.Air;
@@ -377,7 +377,7 @@ public sealed class TreeGrowthWriter
         for (var i = woodCount; i < cells.Count && regrow.Count > 0; i++)
         {
             var c = cells[i];
-            if (c.Block == species.HelixId || !regrow.Contains(CellKey.Pack(c.X, c.Y, c.Z)))
+            if (!regrow.Contains(CellKey.Pack(c.X, c.Y, c.Z)))
                 continue;
             if (!chunks.TryGetCell(c.X, c.Y, c.Z, out var id, out var state))
                 continue;
@@ -401,26 +401,13 @@ public sealed class TreeGrowthWriter
             }
         }
 
-        // Helix pass: the climbing spiral's cells go into free air, wherever the spiral now runs (counted with the leaves)
-        for (var i = woodCount; i < cells.Count && species.HelixId != 0; i++)
-        {
-            var c = cells[i];
-            if (c.Block != species.HelixId || !chunks.TryGetCell(c.X, c.Y, c.Z, out var id, out _) || id != 0
-                || !space.IsFree(c.X, c.Y, c.Z))
-                continue;
-            Write(chunks, c.X, c.Y, c.Z, c.Block, c.State, log, idChanged: true, mesh: true);
-            leavesPlaced++;
-        }
-
         FireHooks(chunks, log, fluids, leafDecay);
         return new TreeGrowthResult(status, rx, ry, rz, added, woodWritten, leavesPlaced, hydrationRaised);
     }
 
-    // Air, a non-persistent leaf of the species, a pad of its climbing spiral or a block it overgrows: the cells a new
-    // node or shell may take
+    // Air, a non-persistent leaf of the species or a block it overgrows: the cells a new node or shell may take
     private static bool IsOwnGrowable(TreeSpecies species, ushort id, byte state) =>
-        id == 0 || (species.IsOwnLeaf(id) && !LeafState.IsPersistent(state))
-        || (species.HelixId != 0 && id == species.HelixId) || species.Overgrows(id, state);
+        id == 0 || (species.IsOwnLeaf(id) && !LeafState.IsPersistent(state)) || species.Overgrows(id);
 
     /// <summary>One raw cell write plus its bookkeeping.</summary>
     private static void Write(ChunkManager chunks, int x, int y, int z, ushort id, byte state, WriteLog log,

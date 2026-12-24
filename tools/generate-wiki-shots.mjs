@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 // [slug, title, caption, group, pos, yaw, pitch, settle seconds]; `prelude` is scenario steps run before the first
-// shot (the magic stalk's planting and feeding)
+// shot
 const day = (name, time, comment, shots, prelude = []) => ({ name, time, comment, shots, prelude })
 
 const SCENARIOS = [
@@ -75,21 +75,7 @@ const SCENARIOS = [
   day('hell-ruins', 147, 'Hell\'s halls and the basalt ruins in their cores (default seed; sites from BasaltRuinPlacement.SiteOf, poses from basalt-ruins.json).', [
     ['hell_hall', 'A hell hall', 'In broad halls the caverns open far wider and longer than elsewhere; the basalt ruins stand in their cores.', 'hell', [146.5, -640, 500.5], -90, -15, 24],
     ['basalt_ruin', 'A basalt ruin', 'Collapsed basalt rooms on a hall floor: broken walls, fallen floors, rubble and magma lights.', 'hell', [-162.5, -648, 472.5], -90, -35, 24],
-    ['basalt_ruin_deep', 'A two-floor ruin', 'The upper floors of the bigger ruins are mostly gone; a chest may still hold a magic bean.', 'hell', [-317.5, -645, -333.5], -90, -35, 24]
-  ]),
-  day('stalk', 147, 'A magic stalk, planted from a magic bean and fed with ash (the column of trees.json\'s baobab, ground near y 14; the prelude plants it and feeds it four times, as magic-stalk.json does).', [
-    ['magic_stalk', 'A magic stalk', 'Fed with ash, a magic stalk climbs toward the sky islands, widening as it grows.', 'sky', [-121.5, 170, 140.5], -90, 0, 6],
-    ['magic_stalk_spiral', 'The climbing spiral', 'Shoots with leaf pads spiral up the trunk, wound round by a ramp of pads to climb.', 'sky', [-121.5, 140, 68.5], -90, -5, 4],
-    ['magic_stalk_top', 'Through the cloud sea', 'The stalk breaks through the cloud sea and stops among the floating islands.', 'sky', [-121.5, 342, 85.5], -90, -18, 8]
-  ], [
-    { op: 'teleport', pos: [-121.5, 24, 56.5], yaw: -90, pitch: -15 }, { op: 'wait', seconds: 12 },
-    { op: 'grow', species: 'magic_stalk', pos: [-121, 40], steps: 12 },
-    { op: 'teleport', pos: [-121.5, 90, 110.5], yaw: -90, pitch: 5 }, { op: 'wait', seconds: 10 },
-    { op: 'grow', species: 'magic_stalk', pos: [-121, 40], steps: 256 },
-    { op: 'teleport', pos: [-121.5, 170, 140.5], yaw: -90, pitch: 0 }, { op: 'wait', seconds: 12 },
-    { op: 'grow', species: 'magic_stalk', pos: [-121, 40], steps: 256 }, { op: 'wait', seconds: 1 },
-    { op: 'grow', species: 'magic_stalk', pos: [-121, 40], steps: 256 }, { op: 'wait', seconds: 1 },
-    { op: 'grow', species: 'magic_stalk', pos: [-121, 40], steps: 256 }, { op: 'wait', seconds: 3 }
+    ['basalt_ruin_deep', 'A two-floor ruin', 'The upper floors of the bigger ruins are mostly gone; their chests still stand on the ground floor.', 'hell', [-317.5, -645, -333.5], -90, -35, 24]
   ]),
   day('sky', 30, 'The sky realm.', [
     ['sky_cloud_patches', 'Solid clouds', 'Cloud slabs above every mountain that catch a fall.', 'sky', [-10.5, 201.5, 40.5], -40, 0, 20],

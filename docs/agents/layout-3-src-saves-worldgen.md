@@ -1063,6 +1063,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   sunk, propped over small gaps, biome material with cobble and moss patches, snow cap
         BoulderSite.cs         # one accepted cluster: its cells, blocks, above-ground flags and kept-clear column mask
         BranchPileGenerator.cs # crossed-stick branch piles: up to 4 long thin logs sharing one air cell above the ground
+        StickGenerator.cs      # the worldgen scatter of branch piles: one or two sticks under leafy trees and, thinly, on
+                               #   the open ground of the wooded biomes (Dynamic only)
         CairnGenerator.cs      # a 3-cell cobblestone stack with a pebble hat on a local summit
         TerrainCanyons.cs      # Dynamic warped dry open-canyon cut after water planning, with shore and elevated-water guards
         TerrainShelves.cs      # stepped Dynamic relief: the highland plateau lift with narrow escarpment risers and the
@@ -1163,8 +1165,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           OakGrowthLogic.cs, ConiferGrowthLogic.cs,
             CactusGrowthLogic.cs, BaobabGrowthLogic.cs,
             UmbrellaGrowthLogic.cs, PalmGrowthLogic.cs,
-            StalkGrowthLogic.cs, TieredGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms), baobab,
-                                 #   umbrella (bare limbs), palm (one leaning trunk), stalk (the magic stalk's trunk and spiral shoots),
+            TieredGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms), baobab,
+                                 #   umbrella (bare limbs), palm (one leaning trunk),
                                  #   tiered (the spruce's straight trunk with uneven tiers of short level arms) logics
           IGrowthLogic.cs, GrowthLogicRegistry.cs  # growth.logic: the direction chooser + its table
         Shape/                 # rasterizing a graph: cells, leaf clusters, trunk shapes and rims

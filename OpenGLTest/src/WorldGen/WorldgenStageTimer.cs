@@ -141,6 +141,8 @@ internal sealed class WorldgenStageTimer
         Snow,
         /// <summary>PebbleGenerator.Stamp.</summary>
         Pebbles,
+        /// <summary>StickGenerator.Stamp.</summary>
+        Sticks,
         /// <summary>CottonGenerator.Stamp.</summary>
         Cotton,
         /// <summary>WildCropGenerator.Stamp.</summary>

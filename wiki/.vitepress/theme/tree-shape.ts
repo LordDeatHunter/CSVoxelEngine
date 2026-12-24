@@ -5,8 +5,8 @@
 // direction in cube-face order (0 -Z, 1 +Z, 2 -X, 3 +X, 4 +Y, 5 -Y, 6 root, 7 detached), bit 7 a shell cell
 // of a wide trunk (always a full cube).
 
-/** A cell of the exporter's data: wood (neither flag), a leaf, or another block the tree grows (a hanging vine, a
- * climbing spiral's pad), drawn as a plain cube of that block. The exporter's kind is 0 wood, 1 leaf, 2 other. */
+/** A cell of the exporter's data: wood (neither flag), a leaf, or another block the tree grows (a hanging vine),
+ * drawn as a plain cube of that block. The exporter's kind is 0 wood, 1 leaf, 2 other. */
 export interface Cell { leaf: boolean; other?: boolean; state: number }
 export type CellMap = Map<string, Cell>
 export interface TreeStep { set: number[]; del: number[] }
@@ -94,7 +94,7 @@ export function leafCells(map: CellMap): [number, number, number][] {
   return out
 }
 
-/** The cells of another block the tree grows (vines, a climbing spiral's pads), drawn as plain cubes. */
+/** The cells of another block the tree grows (vines), drawn as plain cubes. */
 export function otherCells(map: CellMap): [number, number, number][] {
   const out: [number, number, number][] = []
   for (const [k, cell] of map) if (cell.other) out.push(unkey(k))

@@ -403,13 +403,10 @@ fully opaque and tileable on both axes.
   fine and are **not** placeholders.
 - [ ] **Crystal tree** — `crystal_log_side.png`, `crystal_log_top.png`, `crystal_leaves.png`.
   The leaves are cutout and glow pale cyan.
-- [ ] **Magic stalk** — `blocks/magic_stalk_log_side.png`, `magic_stalk_log_top.png` and `magic_stalk_leaves.png` (also the
-  climbing spiral's `magic_stalk_pad` tile), made by `tools/generate-magic-stalk-art.py` (4-5 colors each). Draw a vivid
-  beanstalk bark (vertical fibers), a ringed end and broad cutout leaves (keep the transparent gaps); delete the generator
-  in the same change. The basalt ruins'
-  `ruin_chest_basalt` reuses the charred chest's skin; give it its own if it should read differently.
+- [ ] **Basalt ruin chest** — the basalt ruins' `ruin_chest_basalt` reuses the charred chest's skin; give it its own
+  if it should read differently.
 - [ ] **Split log faces** — `blocks/hollow_baobab_log_inner.png`, `hollow_mahogany_log_inner.png`,
-  `hollow_mangrove_log_inner.png`, `hollow_swamp_oak_log_inner.png` and `hollow_magic_stalk_log_inner.png`: the inner wood a
+  `hollow_mangrove_log_inner.png` and `hollow_swamp_oak_log_inner.png`: the inner wood a
   log of those species shows on its cut face while an axe splits it on a stump (`splitFace`), made by
   `tools/generate-log-inner-tiles.py` as oak's `hollow_oak_log_inner.png` with its four shades swapped for each log's own end
   tile ramp (4 colors each). Draw each species' own inner wood (a future hollow log of that species reuses it); delete the
@@ -493,6 +490,10 @@ would share it.
 - [ ] **Amethyst ore** — `amethyst_ore.png`, the crystal caves' exclusive ore (violet).
 - [ ] **Jade ore** — `jade_ore.png`, the fungal caves' exclusive ore (pale green).
 - [ ] **Cinnabar ore** — `cinnabar_ore.png`, the magma-touched deep's exclusive ore (red).
+- [ ] **Cinnabar** — `items/cinnabar.png` (32x32), the mineral the ore drops, from `tools/generate-cinnabar-sprite.py`: a
+  cluster of five blocky crystals in the build of the ore chunks (`items/galena_ore.png`), one-texel outline in the
+  darkest shade, light from the top left, drawn only in `blocks/cinnabar_ore.png`'s eight shades. Keep it reading as
+  the same red as the ore tile; delete the generator in the same change.
 
 ### Emissive masks
 

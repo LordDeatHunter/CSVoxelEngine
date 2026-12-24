@@ -132,7 +132,8 @@ public static class ChunkSaveCodec
     /// <summary>
     /// Decodes a chunk written by <see cref="Write"/>. Each palette name goes through
     /// <paramref name="idOf"/>; a name it does not know (or the "" of an unknown block) decodes
-    /// to air, and the set of such names is reported once per call with <see cref="Log.Warn"/>.
+    /// to plain air (no state byte, no player-placed mark: a block removed from the game leaves nothing behind in
+    /// an old save), and the set of such names is reported once per call with <see cref="Log.Warn"/>.
     /// Bad magic, an unknown version, malformed UTF-8 palette names, a truncated file or an
     /// out-of-range index all surface as one exception type, <see cref="InvalidDataException"/>, so
     /// callers catch that (plus <see cref="IOException"/> for the disk itself).
@@ -239,10 +240,26 @@ public static class ChunkSaveCodec
         }
 
         if (unknown != null)
+        {
+            placed = ClearLostCells(indices, idOfIndex, state, placed);
             Log.Warn($"Chunk save names unknown block(s) {string.Join(", ", unknown)}; loaded as air.");
+        }
 
         // The storage, state and placed arrays are this call's own, so the snapshot takes them over
         return new ChunkSnapshot(storage, state, placed is { Length: > 0 } ? placed : null);
+    }
+
+    // A cell whose block no longer exists is plain air: the state byte's meaning belonged to the lost block, so it is
+    // zeroed, and the cell is no longer a player-placed one. Returns the placed cells that remain.
+    private static ushort[]? ClearLostCells(ushort[] indices, ushort[] idOfIndex, byte[]? state, ushort[]? placed)
+    {
+        bool Lost(int cell) => indices[cell] != 0 && idOfIndex[indices[cell]] == 0;
+
+        for (var i = 0; state != null && i < state.Length; i++)
+        {
+            if (Lost(i)) state[i] = 0;
+        }
+        return placed == null ? null : Array.FindAll(placed, cell => !Lost(cell));
     }
 
     // BinaryReader.ReadString does not flush its buffered decoder at every string boundary. Decode

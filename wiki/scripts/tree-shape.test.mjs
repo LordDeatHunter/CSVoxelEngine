@@ -57,7 +57,7 @@ test('leaves are listed but never become wood boxes', () => {
   assert.equal(woodBoxes(map).length, 0)
 })
 
-test('a cell of the other kind (a vine, a spiral pad) is its own cube, never wood or a leaf, and never connects wood', () => {
+test('a cell of the other kind (a vine) is its own cube, never wood or a leaf, and never connects wood', () => {
   const map = cellsAt([{ set: [0, 1, 0, 0, wood(7, 6), 1, 1, 0, 2, 0, 0, 2, 0, 1, 3], del: [] }], 0)
   assert.deepEqual(otherCells(map), [[1, 1, 0]])
   assert.deepEqual(leafCells(map), [[0, 2, 0]])

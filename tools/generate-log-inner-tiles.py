@@ -7,7 +7,7 @@ the palette becomes the log's, and no blended color is introduced.
 
 Writes, under OpenGLTest/assets/textures/blocks/:
   hollow_baobab_log_inner.png, hollow_mahogany_log_inner.png, hollow_mangrove_log_inner.png,
-  hollow_swamp_oak_log_inner.png, hollow_magic_stalk_log_inner.png
+  hollow_swamp_oak_log_inner.png
 Run from anywhere: python tools/generate-log-inner-tiles.py. Delete this script once real art replaces its output.
 """
 import os
@@ -22,14 +22,12 @@ def rgb(hex_color):
 
 
 # Each species' four shades, darkest first, taken from its <species>_log_top.png. Oak's inner tile uses the four
-# lightest of oak's five end shades, so a five-shade end drops its darkest (the ring line); the magic stalk drops its
-# pale core instead and keeps the green ramp, the way its side tile does.
+# lightest of oak's five end shades, so a five-shade end drops its darkest (the ring line).
 RAMPS = {
     "baobab": ["523122", "673e26", "7a4d30", "8e5d3a"],
     "mahogany": ["341814", "4e241a", "683222", "80422c"],
     "mangrove": ["3a221e", "54322a", "6c4638", "845e4a"],
     "swamp_oak": ["22241c", "323426", "444432", "585640"],
-    "magic_stalk": ["244a16", "3c7a22", "5ea830", "92d44c"],
 }
 
 

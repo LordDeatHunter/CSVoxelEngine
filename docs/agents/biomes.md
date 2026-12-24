@@ -1638,6 +1638,18 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   bark outside, the self drop, the pick, the stump split at half the blows and planks, the open shell that can be stood on, the stamped
   facings) and `SceneryTests` (a whole stamped log in every biome that has one, turned along its
   axis); `visual-examples/hollow-logs.json` (`VOXEL_TIME=147`) frames one in each biome.
+- **Ground sticks** (`StickGenerator`, Dynamic only, stage `Sticks` right after the pebbles, so a pebble pile keeps
+  its cell, and before the flowers and the grass): a `branch_pile` of one stick, or two with `StickPairChance`, never
+  more, in the air cell over the ground. One hashed roll per column: under `StickNearTreeDensity` it lies where a
+  tree with leaves roots within `StickTreeReach` columns (`TreeGenerator.TryGetTree`, so a cactus or a dead tree
+  drops none), under the far smaller `StickOpenDensity` anywhere in a forest, taiga, jungle or swamp
+  (`StickSavannaOpenDensity` in a savanna, nothing elsewhere). The ground must be in the `stick_ground` tag (grass,
+  dirt, mud, jungle mud: no sand, snow or rock), the column dry, outside `FeatureExclusion` and not one the flower
+  scatter claims (`FlowerGenerator.ClaimsColumn`). A pair writes its count into the state byte and a lone stick
+  leaves it 0, which `BranchPileGenerator.CountWithState` reads as one, so the count is the cell's own under any
+  seed and travels to a client unchanged; breaking it drops its sticks (`loot/branch_pile.json`).
+  `StickGeneratorTests`, the loopback case in `GameServerTests`; `visual-examples/ground-sticks.json`
+  (`VOXEL_TIME=147`).
 - **Boulders** (`BoulderGenerator`): a rare 2-4 cell blob of stone or cobblestone on the forest,
   taiga, steppe and savanna floor, never beside a Dynamic hill outcrop (`HillOutcrops.IsNear`, see
   "Hill outcrops", which are the tilted, half-buried bigger rocks of the same biomes) or a big boulder

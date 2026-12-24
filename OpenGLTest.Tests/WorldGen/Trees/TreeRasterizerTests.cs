@@ -71,18 +71,16 @@ public sealed class TreeRasterizerTests
                 shells++;
             }
 
-            // Then the leaves, then any hanging vines, then any climbing spiral
+            // Then the leaves, then any hanging vines
             var inVines = false;
-            var inHelix = false;
             for (var i = woodCount; i < cells.Count; i++)
             {
                 Assert.True(species.HasLeaves);
-                inHelix |= cells[i].Block == species.HelixId && species.HelixId != 0;
                 inVines |= cells[i].Block == species.VineId;
-                if (!inHelix && !inVines)
+                if (!inVines)
                     Assert.True(species.IsOwnLeaf(cells[i].Block), $"{species.Name}: block {cells[i].Block} among the leaves");
                 else
-                    Assert.Equal(inHelix ? species.HelixId : species.VineId, cells[i].Block);
+                    Assert.Equal(species.VineId, cells[i].Block);
             }
         }
         Assert.True(shells > 0, "no species emitted a shell, so the shell section went untested");
@@ -100,8 +98,7 @@ public sealed class TreeRasterizerTests
 
             foreach (var c in cells)
             {
-                if (c.Block == species.WoodId || c.Block == species.VineId
-                    || (species.HelixId != 0 && c.Block == species.HelixId))
+                if (c.Block == species.WoodId || c.Block == species.VineId)
                     continue;
                 Assert.True(species.HasLeaves, $"{species.Name} is leafless but emitted {c}");
 

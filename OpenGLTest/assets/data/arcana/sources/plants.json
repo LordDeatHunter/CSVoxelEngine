@@ -225,23 +225,6 @@
       "growth": 8,
       "light": 8
     },
-    "magic_stalk_log": {
-      "growth": 20,
-      "soul": 8,
-      "gravity": 8,
-      "growth+": 4
-    },
-    "magic_stalk_leaves": {
-      "growth": 16,
-      "soul": 4,
-      "air": 4
-    },
-    "magic_stalk_pad": {
-      "growth": 16,
-      "soul": 8,
-      "gravity": 4,
-      "growth+": 4
-    },
     "mangrove_roots": {
       "growth": 12,
       "water": 8

@@ -62,8 +62,6 @@ Names resolve like loot entries, with `block/` and `item/` prefixes pinning the 
 
 `wood`, `leaves`, `growth` (logic, signal energy, up probability, maturity steps), `thickness` (pipe model), `leafCluster`, `features` (roots, buttress), `lod` (far crown proxy) and an optional `worldgen` block with the placement gates. Trees are grown by a deterministic step-based engine and stored as plain blocks plus a state byte.
 
-A tree that is planted and fed rather than generated (the magic stalk) uses a few more fields: `growth.maxY`, an absolute height no growth passes, and `growth.minHeight`, the rows over its root it may always reach; `growth.feedPulses`, the pulses one use of ash feeds it; `growth.overgrows`, a tag of blocks it grows through (the clouds), and `growth.overgrowsFoliage`, which also lets it replace other trees' leaves and grass; `thickness.solidLimbs`, which keeps limbs swallowed by a widening trunk solid; and `helix`, a climbing spiral of its own block (`block`, `turnHeight`) wound round the trunk. `maxPx` goes up to 256 (sixteen blocks).
-
 ## Structure templates (`assets/data/structures/<name>.json`)
 
 `kind` (`surface`, `underground`, `hell`, `sky`, the battle tower's `towerFloor` and `towerAltar`, or `room`), `weight`, a `palette` (a key to a block, or a block and its facing) and `layers`, bottom first, each a list of rows of palette keys (a space writes nothing, `.` writes air). Footprints are square, at most 17 wide and 24 tall; a template is turned a quarter at a time as it is placed.

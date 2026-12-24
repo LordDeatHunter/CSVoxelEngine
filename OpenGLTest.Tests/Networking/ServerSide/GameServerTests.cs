@@ -47,6 +47,7 @@ using VoxelEngine.Tests.Magic;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.Weather;
+using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.Simulation.Logistics;
@@ -2116,6 +2117,49 @@ public sealed class GameServerTests : IDisposable
         var below = Vector3.Normalize(wallTop + new Vector3(0.5f) - grip.StandEye);
         Assert.True(AwaitResult(climber, SendWorld(climber, WorldIntent.BreakStart(grip.StandEye, below, wallTop))));
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void ANaturalStickPileGoesOutAsTheServerHoldsItAndBreaksIntoTheSticksEveryoneSees(byte natural)
+    {
+        using var gatherer = Connect("Gatherer");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(gatherer.Server!.Value.Spawn);
+        var pile = ContentRegistry.RequireBlock("branch_pile");
+        var branch = ContentRegistry.RequireItem("branch").Id;
+        // The cell as worldgen lays it (StickGenerator): bare for a lone stick, its count for a pair
+        SetCell(arena.Front, pile.Id, natural);
+        DrainAll();
+
+        // The count is the state's alone, so the cell travels unchanged and a client under any seed reads the server's
+        var front = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+        var sent = WireCellState.Resolve(front.Item1, front.Item2, front.Item3, pile.Id, natural);
+        Assert.Equal(natural, sent);
+        var sticks = BranchPileGenerator.CountWithState(sent, pile.StackMax);
+        Assert.Equal(StickGeneratorCount(natural), sticks);
+
+        var aim = Vector3.Normalize(arena.Front + new Vector3(0.5f, 0.1f, 0.5f) - arena.Eye);
+        Assert.True(AwaitResult(gatherer, SendWorld(gatherer, WorldIntent.BreakStart(arena.Eye, aim, arena.Front))));
+        for (var waited = 0.0; waited < BareHandSeconds(pile.Id) + 0.05; waited += 0.25)
+            Tick(0.25);
+        Assert.True(AwaitResult(gatherer, SendWorld(gatherer, WorldIntent.BreakComplete(arena.Eye, aim, arena.Front))));
+
+        // Everyone sees the pile go, and the gatherer's own client hears of exactly the sticks it held
+        var sw = Stopwatch.StartNew();
+        while ((InboxOf(gatherer).Inventory == null || InboxOf(gatherer).Mirror().CountFor(branch) < sticks)
+               && sw.Elapsed.TotalSeconds < 15)
+            Tick(1.0 / 30);
+        Assert.Equal(sticks, PlayerOf(gatherer).Inventory.CountFor(branch));
+        Assert.Equal(sticks, InboxOf(gatherer).Mirror().CountFor(branch));
+        Assert.Equal(0, CellAt(arena.Front).Id);
+        Assert.Contains(InboxOf(watcher).Broadcast, c => c.X == front.Item1 && c.Y == front.Item2
+            && c.Z == front.Item3 && c.Id == 0);
+    }
+
+    /// <summary>The sticks a natural pile written with <paramref name="state"/> stands for: a pair writes its count,
+    /// a lone stick nothing.</summary>
+    private static int StickGeneratorCount(byte state) => state == 0 ? 1 : state;
 
     [Fact]
     public void MinedLootLandsInTheBreakersInventoryOnly()

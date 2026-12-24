@@ -423,10 +423,11 @@ internal sealed class WorldItemUse : IItemUseWorld
         if (TryGrowCrop(x, y + 1, z) is { } cropAbove) return cropAbove;
 
         // The aimed cell names the species (its wood or leaves); the growth writer then finds
-        // the tree's root (up the wood's parent chain, or down that column) and feeds it the
-        // species' pulses per use, or plants a sapling when there is none
+        // the tree's root (up the wood's parent chain, or down that column) and grows it, or
+        // plants a sapling when there is none
         if (TreeSpeciesRegistry.ForBlock(Edits.BlockIdAt(cell)) is not { } species) return false;
-        return _world.TryGrowTree(species.Name, (int)cell.X, (int)cell.Y, (int)cell.Z, species.FeedPulses).Succeeded;
+        return _world.TryGrowTree(species.Name, (int)cell.X, (int)cell.Y, (int)cell.Z,
+            SimulationConfig.AshGrowthPulses).Succeeded;
     }
 
     // Null when the cell holds no harvestable plant; else whether it grew (false on a ripe one)

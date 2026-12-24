@@ -171,6 +171,8 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => SnowGenerator.StampGround(b, c, x, y, z), true),
         new("Pebbles", Stage.Pebbles, (c, _) => PebbleGenerator.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => PebbleGenerator.Stamp(b, c, x, y, z), true),
+        new("Sticks", Stage.Sticks, (c, _) => StickGenerator.WriteBand(c),
+            (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) => StickGenerator.Stamp(b, ref s, c, x, y, z), false),
         new("Cotton", Stage.Cotton, (c, _) => CottonGenerator.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => CottonGenerator.Stamp(b, c, x, y, z), false),
         new("WildCrops", Stage.WildCrops, (c, _) => WildCropGenerator.WriteBand(c),

@@ -54,9 +54,9 @@ OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): 
                                       #   spritesheet in the colors the game shows
   Program.cs                          # content load, then TreeExporter.WriteAll and SheetExporter.WriteAll
   SheetExporter.cs                    # a burning fluid's spritesheet through LavaGlow, opaque (the wiki's lava page)
-  TreeExporter.cs                     # GrowSteps/CellsAt (the engine calls) and the per-species JSON writer; PulsesOf:
-                                      #   every pulse to maturity, then a ceilinged (fed) species' samples every FedStride
-  TreeStepDiff.cs                     # the cells (wood, leaf or other: vines, spiral pads) to write and remove between
+  TreeExporter.cs                     # GrowSteps/CellsAt (the engine calls) and the per-species JSON writer: one step
+                                      #   per pulse up to maturity
+  TreeStepDiff.cs                     # the cells (wood, leaf or other: vines) to write and remove between
                                       #   two steps, and Apply (the replay)
 OpenGLTest.Tests/                     # xUnit tests, headless (no window); a test sits beside the area
                                       #   of the code it tests (by the type under test), a probe beside
@@ -457,6 +457,8 @@ tools/                                # asset generators: models, animation clip
                                       #   iron sprites onto a fixed ember ramp, on the vulcanite script's PNG code; USER_TODO.md; --check
   generate-log-inner-tiles.py         # deterministic placeholder hollow_<species>_log_inner tiles for the logs with no hollow
                                       #   log (a split log's cut face): oak's inner tile with its ramp swapped for each end tile's; USER_TODO.md
+  generate-cinnabar-sprite.py         # deterministic placeholder items/cinnabar.png: a cluster of blocky crystals in the
+                                      #   cinnabar ore tile's eight shades; USER_TODO.md
   generate-gear-recipes-sprites.py    # deterministic placeholder copper_hammer and copper_hammer_head:
                                       #   palette swaps of the bronze hammer onto fixed ramps; USER_TODO.md
   generate-progression-sprites.py     # original galena, argentite, gold, cassiterite and cinnabar tiles and available ore items,

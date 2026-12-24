@@ -19,9 +19,6 @@ namespace VoxelEngine.Tests.WorldGen.Trees;
 /// </summary>
 public sealed class TreeGrowthLogicTests
 {
-    // Pulses a long ash feeding gives a fed species, far past any sapling's maturity
-    private const int FedPulses = 400;
-
     private static readonly (int X, int Y, int Z, int Seed)[] Samples =
     [
         (0, 1, 0, 11), (37, 1, -12, 222), (-200, 1, 91, 3333), (5, 1, 5, 44444),
@@ -425,21 +422,15 @@ public sealed class TreeGrowthLogicTests
     }
 
     [Fact]
-    public void EveryWideSpeciesGrowsShells()
+    public void EveryWideSpeciesGrowsShellsAtMaturity()
     {
         var wide = TreeSpeciesRegistry.All.Where(s => TreeRasterizer.BlockRadius(s.MaxPx) >= 1).ToList();
         Assert.NotEmpty(wide);
         foreach (var species in wide)
         {
             var shells = 0;
-            foreach (var (x, y, z, seed) in Samples)
+            foreach (var (_, cells, woodCount) in Grown(species))
             {
-                // At maturity, or for a fed species whose sapling stops at a sprout (the magic stalk), after the
-                // pulses a long feeding gives it
-                var space = Flat();
-                var graph = TreeGrower.GrowSteps(species, x, y, z, space, seed,
-                    Math.Max(species.MaturityStepsMax, FedPulses), applyFeatures: true);
-                var cells = TreeRasterizer.Rasterize(graph, species, space, out var woodCount);
                 for (var i = 0; i < woodCount; i++)
                 {
                     if (WoodState.IsShell(cells[i].State))

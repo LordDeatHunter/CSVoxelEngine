@@ -124,7 +124,7 @@ Under the jungle the shallow caves are its own:
 - Leaf-covered shafts that drop almost straight down from the surface into them. Their mouths are hidden under a cap of leaves with vines hanging below.
 - Deeper down, the regular caves return.
 
-**Overgrown stone** breaks into mossy cobblestone; a hammer crushes it into stone pebbles and a vine. A stone and a vine craft overgrown stone, and four pebbles and a vine craft mossy cobblestone. Deeper, below about −200, the caves turn into crystal caves, fungal caves or the magma-touched deep, each with its own rock, glowing accents, fog and drifting motes, bigger rooms or wider tunnels, an ore found nowhere else (amethyst, jade, or cinnabar, which needs an iron pickaxe) and its own mob: the shard-throwing **shardling**, the spore-bursting **sporeling** and the burning **magmaborn**. Underground ruin chests hold loot of the cave they stand in.
+**Overgrown stone** breaks into mossy cobblestone; a hammer crushes it into stone pebbles and a vine. A stone and a vine craft overgrown stone, and four pebbles and a vine craft mossy cobblestone. Deeper, below about −200, the caves turn into crystal caves, fungal caves or the magma-touched deep, each with its own rock, glowing accents, fog and drifting motes, bigger rooms or wider tunnels, an ore found nowhere else (amethyst, jade, or cinnabar ore, which needs an iron pickaxe and breaks into the red mineral) and its own mob: the shard-throwing **shardling**, the spore-bursting **sporeling** and the burning **magmaborn**. Underground ruin chests hold loot of the cave they stand in.
 
 <ShotGallery slugs="jungle_tube,jungle_shaft" />
 

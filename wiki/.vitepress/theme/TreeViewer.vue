@@ -10,8 +10,6 @@ const status = ref('Loading tree...')
 const step = ref(0)
 const maxStep = ref(0)
 const maturity = ref(0)
-const pulses = ref<number[]>([])
-const fed = ref(false)
 const playing = ref(false)
 
 let scene: TreeScene | null = null
@@ -45,16 +43,14 @@ async function mount() {
     const species = trees[props.id]
     const wood = tileOf(blocks[String(species.wood).replace(/^block\//, '')], ['side', 'all'])
     const leaves = species.leaves ? tileOf(blocks[String(species.leaves).replace(/^block\//, '')], ['all', 'side']) : null
-    // A climbing spiral's pads or hanging vines: the tree's other block
-    const otherBlock = species.helix ?? species.vines
+    // Hanging vines: the tree's other block
+    const otherBlock = species.vines
     const other = otherBlock ? tileOf(blocks[String(otherBlock).replace(/^block\//, '')], ['all', 'cross', 'side']) : null
     if (!wood) throw new Error('wood tile not found')
     scene = await buildTree(host.value, data, { wood, leaves, other, ground: tileOf(blocks.grass, ['top']) ?? 'grass_top' }, withBase('/assets'))
     if (cancelled) { scene.dispose(); return }
     maxStep.value = data.maxStep
     maturity.value = data.maturity
-    pulses.value = data.pulses ?? Array.from({ length: data.maxStep + 1 }, (_, i) => i)
-    fed.value = pulses.value[data.maxStep] > data.maturity && data.maxStep > data.maturity
     // Opens as the world's tree (the mature step); ?step=N links to any step.
     const asked = Number(new URLSearchParams(location.search).get('step'))
     const start = Number.isInteger(asked) && new URLSearchParams(location.search).has('step') ? Math.min(Math.max(asked, 0), data.maxStep) : data.maturity
@@ -103,12 +99,11 @@ onBeforeUnmount(() => { cancelled = true; stop(); scene?.dispose() })
       <label class="tv-slider">Growth progress
         <input v-model.number="step" type="range" min="0" :max="maxStep" step="1" @input="onSlide" />
       </label>
-      <span class="tv-step">{{ pulses[step] ?? step }} pulses</span>
+      <span class="tv-step">{{ step }} pulses</span>
       <button type="button" @click="jump(maturity)">Mature ({{ maturity }} pulses)</button>
-      <button v-if="fed" type="button" @click="jump(maxStep)">Fully fed ({{ pulses[maxStep] }} pulses)</button>
       <button type="button" @click="jump(0)">Sapling</button>
     </div>
-    <p class="tv-hint">Drag to rotate, scroll to zoom. The trunk thickens and the crown fills in as the tree grows.<template v-if="fed"> Past maturity the slider shows it fed with ash, in steps of several pulses.</template></p>
+    <p class="tv-hint">Drag to rotate, scroll to zoom. The trunk thickens and the crown fills in as the tree grows.</p>
   </div>
 </template>
 

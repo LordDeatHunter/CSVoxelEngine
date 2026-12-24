@@ -51,6 +51,11 @@
       "fire": 16,
       "light": 8
     },
+    "cinnabar": {
+      "earth": 8,
+      "fire": 8,
+      "blood": 8
+    },
     "ember_heart": {
       "fire": 24,
       "soul": 12,
@@ -134,11 +139,6 @@
       "light": 12,
       "time": 8,
       "time+": 4
-    },
-    "magic_bean": {
-      "growth": 20,
-      "soul": 8,
-      "growth+": 8
     },
     "acorn": {
       "growth": 12,

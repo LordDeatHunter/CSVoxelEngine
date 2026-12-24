@@ -61,6 +61,13 @@ public static class FlowerGenerator
         IsSpreadSpot(x, z)
         && PlantClumps.TryGetMember(Clumps, WorldGenerationConfig.Seed, x, z, OpennessGate, out _, out _);
 
+    /// <summary>Whether the flower scatter of the world's profile claims the surface column (x, z) of stored biome
+    /// <paramref name="biome"/>, before the terrain checks: other ground litter keeps off such a column.</summary>
+    internal static bool ClaimsColumn(int x, int z, Biome biome) =>
+        WorldSeed.Profile == WorldGenProfile.Dynamic
+            ? MeadowFlowers.FlowerAt(x, z, biome) != BlockType.Air
+            : TryGetFlower(x, z);
+
     /// <summary>
     /// Whether (x, z) is the one spot of its <see cref="WorldFeatureConfig.MeadowFlowerSpacing"/>-square
     /// patch that may hold a flower: each patch rolls <see cref="WorldFeatureConfig.MeadowFlowerChance"/> and
