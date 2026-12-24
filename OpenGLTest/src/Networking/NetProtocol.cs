@@ -578,8 +578,10 @@ public static class NetFraming
     /// 159: the galeraptor's duel. A <see cref="NetEntityKind.Galeraptor"/> entry's item field is its phase
     /// (<c>RaptorPhase</c>) instead of the id of a carried player (it carries nobody now), and its live ground mark
     /// follows it as a <see cref="NetEntityKind.RaptorMark"/> entry (<see cref="NetRaptorMark"/>); an older peer would
-    /// misplay its clips and take the mark for an unknown entity.</summary>
-    public const int ProtocolVersion = 159;
+    /// misplay its clips and take the mark for an unknown entity.
+    /// 160: the station snapshot ends with the lit charcoal piles (<c>CharcoalPileManager.WriteNet</c>), and a machine
+    /// entry carries a stack count and one id and count a stack (a stamp mill's mix); an older peer would misread both.</summary>
+    public const int ProtocolVersion = 160;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

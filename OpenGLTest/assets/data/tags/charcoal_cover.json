@@ -1,0 +1,7 @@
+{
+  // The earth that seals a log pile so it smolders into charcoal rather than burning (CharcoalPileShape): soil, sand,
+  // gravel, clay and ash. Under the pile any full solid block seals it too.
+  "items": ["block/dirt", "block/grass", "block/dry_grass", "block/frost_grass", "block/sand", "block/red_sand",
+    "block/shell_sand", "block/gravel", "block/mud", "block/jungle_mud", "block/silt", "block/sea_clay",
+    "block/ochre_clay", "block/fireclay", "block/cinder_soil", "block/fungal_soil", "block/ash"]
+}

@@ -79,7 +79,7 @@ internal sealed class AmbientEffects
         _campfires = campfires;
         _kilns = kilns;
         _goblins = goblins;
-        _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries);
+        _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries, world.CharcoalPiles);
         _trails = new ProjectileTrails(fire);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
@@ -145,6 +145,10 @@ internal sealed class AmbientEffects
         _fireCells.AddRange(_campfires.LitCells);
         _fireCells.AddRange(_kilns.LitCells);
         _fireCells.AddRange(_world.Smithing.Bloomeries.LitCells);
+        // A log pile that caught fire flames out of its top
+        foreach (var pile in _world.CharcoalPiles.Piles.Values)
+            if (pile.Phase == Simulation.Charcoal.CharcoalPilePhase.Burning)
+                _fireCells.AddRange(pile.Tops);
         if (!_serverMode) _furnaces.Update(deltaTime, Camera.RenderEye);
     }
 

@@ -321,11 +321,13 @@ internal sealed class WorldItemUse : IItemUseWorld
 
     bool IItemUseWorld.CanIgniteKiln(int x, int y, int z) =>
         Interactions.TryTrackKilnAt(x, y, z, out var anchor) && _kilns.CanIgnite(anchor)
-        || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Smithing.Bloomeries.CanIgnite(bloomery);
+        || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Smithing.Bloomeries.CanIgnite(bloomery)
+        || _world.CharcoalPiles.CanIgnite(_chunkManager, (x, y, z));
 
     bool IItemUseWorld.IgniteKiln(int x, int y, int z) =>
         Kindled(Interactions.TryTrackKilnAt(x, y, z, out var anchor) && _kilns.Ignite(anchor)
-            || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Smithing.Bloomeries.Ignite(bloomery),
+            || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Smithing.Bloomeries.Ignite(bloomery)
+            || _world.CharcoalPiles.Ignite(_chunkManager, (x, y, z)),
             x, y, z);
 
     bool IItemUseWorld.IsPrimedTntBlock(ushort id) =>

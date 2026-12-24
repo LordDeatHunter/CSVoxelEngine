@@ -108,6 +108,22 @@ public sealed class StationSaveData
     /// <summary>The desert pyramids' memory (a pyramid nobody entered has none: locked, every sarcophagus asleep).</summary>
     public List<PyramidData>? Pyramids { get; set; }
 
+    /// <summary>The lit log piles smoldering into charcoal (<see cref="Simulation.Charcoal.CharcoalPileManager"/>).</summary>
+    public List<CharcoalPileData>? CharcoalPiles { get; set; }
+
+    /// <summary>One lit log pile, keyed by the cell it was lit at: its log cells as flat x, y, z triples (the lit cell
+    /// first), whether it burns, and its clocks.</summary>
+    public sealed class CharcoalPileData
+    {
+        public int[]? Cell { get; set; }
+        public int[]? Logs { get; set; }
+        public bool Burning { get; set; }
+        public float Progress { get; set; }
+        public float TotalSeconds { get; set; }
+        public float OpenSeconds { get; set; }
+        public float BurnLeft { get; set; }
+    }
+
     /// <summary>One desert pyramid's memory, keyed by its placement cell (see
     /// <see cref="Simulation.Pyramids.PyramidManager"/>).</summary>
     public sealed class PyramidData

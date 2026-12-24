@@ -1,0 +1,15 @@
+{
+  // A log charred under a covered pile (CharcoalPileManager): what every log of a pile that smoldered through becomes.
+  // It crumbles into one charcoal when dug (loot/charcoal_heap.json) and is never placed. Tiles are placeholder art
+  // (tools/generate-charcoal-heap-tiles.py, USER_TODO.md).
+  "name": "Charred Log",
+  "description": "A log smoldered black under its cover. Dig it out: it crumbles into charcoal.",
+  "model": {
+    "parent": "block/cube_column",
+    "textures": { "end": "charcoal_heap_top", "side": "charcoal_heap_side" }
+  },
+  "hasItem": false,
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "footstepDust": true
+}

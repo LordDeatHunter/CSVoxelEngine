@@ -14,6 +14,7 @@ using VoxelEngine.Juice;
 using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Charcoal;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Power;
 using VoxelEngine.Simulation.WorkStations;
@@ -235,8 +236,11 @@ internal sealed class LeftClickAction
             return new LookLabelState(state.Text, state.Known, mineable, _selectedBlockPosition,
                 blockId, _chunkManager.GetStateGlobal(x, y, z),
                 EntityLight.Sample(_chunkManager, _selectedBlockPosition),
-                IronWorksDetail(blockId, anchorPos, x, y, z) ?? _world.Towers.Detail(blockId, x, y, z),
-                StationBarsAt(blockId, anchorPos, x, y, z), DetailIconAt(blockId, x, y, z),
+                IronWorksDetail(blockId, anchorPos, x, y, z) ?? _world.Towers.Detail(blockId, x, y, z)
+                ?? (_world.CharcoalPiles.PileTouching((x, y, z)) is { } pile ? CharcoalPileReadout.Detail(pile) : null),
+                StationBarsAt(blockId, anchorPos, x, y, z)
+                ?? (_world.CharcoalPiles.PileTouching((x, y, z)) is { } charring ? CharcoalPileReadout.Bars(charring) : null),
+                DetailIconAt(blockId, x, y, z),
                 Aspects: LookAspects.For(Inventory, ArcanaThings.Of(blockId)));
         }
     }
