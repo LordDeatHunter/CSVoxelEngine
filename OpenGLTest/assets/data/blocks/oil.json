@@ -1,0 +1,29 @@
+{
+  "name": "Oil",
+  "model": { "parent": "block/cube_all", "textures": { "all": "oil_still" } },
+  "fluid": true,
+  "renderer": "fluid",
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "flow": {
+    // Thick: it creeps at half water's pace and gives out after four blocks, between water's seven and lava's three
+    "tickDivisor": 2,
+    "range": 4,
+    "infinite": false,
+    // Where it meets lava it cooks into a charred crust, sealing the boundary (lava itself is untouched); water and oil
+    // just meet and stand, neither turning the other into anything
+    "hardensTo": "block/charred_stone",
+    "hardensTouching": "block/lava",
+    // Wading is heavy and swimming poor
+    "swimSpeed": 0.45,
+    // Oil is no water: it puts no fire out, cools nobody, holds no fish and feeds no boiler
+    "wets": false,
+    // Under it the eye sees a close dark brown and nothing else
+    "eyeFog": [46, 30, 16]
+  }
+}

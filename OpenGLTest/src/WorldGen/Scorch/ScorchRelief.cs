@@ -21,7 +21,7 @@ namespace VoxelEngine.WorldGen.Scorch;
 /// <item><b>Ash dunes</b>: long asymmetric ash swells, and <b>glass scars</b>: thin obsidian streaks.</item>
 /// </list>
 /// Lava stands only in a cut whose walls rise over it, and the fill plugs any lava cell that could still spill with
-/// obsidian (<see cref="Features.LavaPoolCrust.HoldsLava"/>), so generated lava is always contained.
+/// obsidian (<see cref="Features.LavaPoolCrust.Holds"/>), so generated lava is always contained.
 /// </summary>
 internal static class ScorchRelief
 {

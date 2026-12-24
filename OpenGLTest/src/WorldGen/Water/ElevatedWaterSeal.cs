@@ -81,7 +81,8 @@ internal static class ElevatedWaterSeal
             for (var k = 0; k < 4; k++)
             {
                 var (nColumn, ni) = Resolve(column, chunkX, chunkZ, x + Neighbors[k].X, z + Neighbors[k].Z);
-                lava[k] = nColumn.LavaPool[ni];
+                // An oil pool spills no water either (OilPools keeps it on dry land, so this is only a guard)
+                lava[k] = nColumn.LavaPool[ni] || nColumn.OilPool[ni];
                 if (IsRaisedWater(nColumn, ni, out tops[k], out levels[k]))
                 {
                     any = true;
@@ -95,7 +96,7 @@ internal static class ElevatedWaterSeal
             // A water column under a raised neighbor's level spills that neighbor over into it (its own level is the floor
             // of the cascade); NoWater where it cannot (dry, lava, a quenched crust, or nothing higher beside it)
             var ownLevel = column.WaterLevel[i];
-            var pours = column.Bed[i] < ownLevel && !column.LavaPool[i]
+            var pours = column.Bed[i] < ownLevel && !column.LavaPool[i] && !column.OilPool[i]
                         && !LavaPoolCrust.IsQuenched(column, x, z, worldX0, worldZ0);
             var ownFrozen = pours && SurfaceFreezes(column, i, worldX0 + x, worldZ0 + z);
             var top = pours ? CascadeTop(ownLevel, ownFrozen, levels, lava, frozen) : WaterBodies.NoWater;

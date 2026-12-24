@@ -110,7 +110,7 @@ public static class MobSpawner
             var level = column.WaterLevel[i];
             if (height >= level) continue;
             // The top water cell must be loaded and wet, or the column is not (yet) flooded in the live map
-            if (!chunks.TryGetCell(x, level, z, out var top, out _) || !BlockType.IsFluid(top) || BurningFluid.Is(top))
+            if (!chunks.TryGetCell(x, level, z, out var top, out _) || !BlockType.IsWater(top))
                 continue;
 
             bedY = height;
@@ -206,7 +206,8 @@ public static class MobSpawner
             var sz = MathUtils.FloorToInt(z + 0.5f + MathF.Sin(angle) * radius * ring * 0.5f);
             var column = chunks.WorldSource.GetColumn(VoxelCoords.WorldToChunk(sx), VoxelCoords.WorldToChunk(sz));
             var i = VoxelCoords.ColumnIndex(VoxelCoords.WorldToLocal(sx), VoxelCoords.WorldToLocal(sz));
-            if (column.Heights[i] < column.WaterLevel[i]) return true;
+            // A lava or oil pool is no waterside
+            if (column.Heights[i] < column.WaterLevel[i] && !column.LavaPool[i] && !column.OilPool[i]) return true;
         }
         return false;
     }

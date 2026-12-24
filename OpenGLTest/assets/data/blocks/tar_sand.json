@@ -1,0 +1,13 @@
+{
+  // Sand soaked with tar round a desert oil pool (OilPoolDressing): the bed and the stained rim. The tar binds it, so
+  // unlike sand it never falls (and a pool's wall never slumps into the oil). It also plugs a pool cell that could
+  // spill (ChunkTerrainFill.FillPool).
+  "sfx": "hit_sand",
+  "stepSfx": "step_sand",
+  "footprintVisibility": 0.8,
+  "footprintPersistence": 120,
+  "name": "Tar Sand",
+  "model": { "parent": "block/cube_all", "textures": { "all": "tar_sand" } },
+  "pebbleWeight": 0,
+  "hardness": 3
+}

@@ -376,7 +376,7 @@ internal static class BoulderShape
         var i = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
         level = column.WaterLevel[i];
         bed = column.Bed[i];
-        lava = column.LavaPool[i];
+        lava = column.LavaPool[i] || column.OilPool[i];
         return column.Heights[i];
     }
 

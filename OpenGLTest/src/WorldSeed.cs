@@ -7,6 +7,7 @@ using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Frost;
 using VoxelEngine.WorldGen.Funky;
@@ -188,6 +189,7 @@ public static class WorldSeed
         OasisGenerator.ResetCache();
         MeteorGenerator.ResetCache();
         HotSpringGenerator.ResetCache();
+        OilPools.ResetCache();
         SkyCitadels.ResetCache();
         SkyTrees.ResetCache();
         TowerPlacement.ResetCache();

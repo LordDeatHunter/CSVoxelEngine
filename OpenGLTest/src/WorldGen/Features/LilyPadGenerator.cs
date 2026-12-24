@@ -46,6 +46,8 @@ public static class LilyPadGenerator
             var waterLevel = column.WaterLevel[i2];
             // The ocean and rivers are sea level; a lake carries its own surface, above its ground
             if (waterLevel == WorldGenerationConfig.SeaLevel || waterLevel <= column.Heights[i2]) continue;
+            // Nothing floats on a lava or oil pool
+            if (column.LavaPool[i2] || column.OilPool[i2]) continue;
 
             var ly = waterLevel - worldY0;
             if ((uint)ly >= Chunk.Size) continue;

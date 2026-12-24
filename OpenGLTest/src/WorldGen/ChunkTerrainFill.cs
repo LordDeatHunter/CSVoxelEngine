@@ -230,6 +230,9 @@ internal static class ChunkTerrainFill
             // A hot spring's water stands on sulfur, the block that keeps it hot
             if (WorldFeatureConfig.HotSpringsEnabled && lowerBoundY <= column.MaxWaterLevel)
                 HotSpringGenerator.StampFloor(blocks, column, worldX0, lowerBoundY, worldZ0);
+            // A desert oil pool stains its bed and rim with tar
+            if (lowerBoundY <= column.MaxHeight + 1 && lowerBoundY + Size > column.MinHeight - 2)
+                OilPoolDressing.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
             // A Charred lava lake's bed and banks cool to obsidian
             if (lowerBoundY <= column.MaxHeight && lowerBoundY + Size > column.MinHeight)
                 LavaPoolCrust.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
@@ -1018,7 +1021,13 @@ internal static class ChunkTerrainFill
 
             if (column.LavaPool[local])
             {
-                FillLava(blocks, column, x, z, worldX0, lowerBoundY, worldZ0, top);
+                FillPool(blocks, column, x, z, worldX0, lowerBoundY, worldZ0, top, LavaGenerator.LavaBlock,
+                    LavaPoolCrust.CrustBlock);
+                continue;
+            }
+            if (column.OilPool[local])
+            {
+                FillPool(blocks, column, x, z, worldX0, lowerBoundY, worldZ0, top, OilPools.OilBlock, OilPoolDressing.TarBlock);
                 continue;
             }
             var fluid = LavaPoolCrust.IsQuenched(column, x, z, worldX0, worldZ0) ? LavaPoolCrust.CrustBlock
@@ -1033,13 +1042,14 @@ internal static class ChunkTerrainFill
     }
 
     /// <summary>
-    /// Floods a lava column (<see cref="ColumnData.LavaPool"/>) from its bed up to its level, never into a cave under
-    /// the bed. A cell whose lava could spill (<see cref="LavaPoolCrust.HoldsLava"/>: a side or the bed under it open,
-    /// a cave carved through a wall included) is plugged with the crust's obsidian instead, so generated lava always
-    /// stands contained and nothing wakes.
+    /// Floods a lava or oil column (<see cref="ColumnData.LavaPool"/>, <see cref="ColumnData.OilPool"/>) with
+    /// <paramref name="fluid"/> from its bed up to its level, never into a cave under the bed. A cell whose fluid could
+    /// spill (<see cref="LavaPoolCrust.Holds"/>: a side or the bed under it open, a cave carved through a wall included) is
+    /// plugged with <paramref name="plug"/> instead (lava's obsidian, oil's tar sand), so a generated pool always stands
+    /// contained and nothing wakes.
     /// </summary>
-    private static void FillLava(ushort[] blocks, ColumnData column, int x, int z, int worldX0, int lowerBoundY,
-        int worldZ0, int top)
+    private static void FillPool(ushort[] blocks, ColumnData column, int x, int z, int worldX0, int lowerBoundY,
+        int worldZ0, int top, ushort fluid, ushort plug)
     {
         var local = (x << SizeShift) | z;
         var from = Math.Max(0, column.Bed[local] + 1 - lowerBoundY);
@@ -1047,8 +1057,7 @@ internal static class ChunkTerrainFill
         {
             var i = Idx(x, y, z);
             if (blocks[i] != BlockType.Air) continue;
-            blocks[i] = LavaPoolCrust.HoldsLava(blocks, column, x, y, z, worldX0, lowerBoundY, worldZ0)
-                ? LavaGenerator.LavaBlock : LavaPoolCrust.CrustBlock;
+            blocks[i] = LavaPoolCrust.Holds(blocks, column, x, y, z, worldX0, lowerBoundY, worldZ0) ? fluid : plug;
         }
     }
 
