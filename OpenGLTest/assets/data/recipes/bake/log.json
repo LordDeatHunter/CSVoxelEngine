@@ -1,0 +1,8 @@
+{
+  // A whole log charred in a lit kiln's bake chamber, one at a time: the small way to charcoal. It is slow and costs the
+  // kiln's fuel, where a covered log pile (CharcoalPileManager) chars a stack at once for nothing but the cover.
+  "tag": "log",
+  "result": "item/charcoal",
+  "count": 1,
+  "cookSeconds": 45
+}

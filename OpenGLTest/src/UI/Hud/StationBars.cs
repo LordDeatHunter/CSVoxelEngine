@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Simulation;
@@ -194,19 +195,27 @@ public static class StationBars
                 StationBarKind.Progress)]
             : null;
 
-    /// <summary>The status line of a machine: what a stamp mill or sawmill holds and how many (or that it is empty, and
-    /// its speed), and what its picked recipe makes (<paramref name="makes"/>, null on auto), and a bellows' speed; a
-    /// stalled or jammed <paramref name="network"/> says so instead of its speed.</summary>
+    /// <summary>The status line of a machine: what a stamp mill or sawmill holds and how many (every stack of a mix), or
+    /// that it is empty, and its speed, and what its picked recipe (or the mix it holds) makes (<paramref name="makes"/>,
+    /// null on auto), and a bellows' speed; a stalled or jammed <paramref name="network"/> says so instead of its speed.
+    /// A mix short of a part says what it still needs (<paramref name="missing"/>, <see cref="MachineManager.Missing"/>),
+    /// and stacks no recipe takes together say so (<paramref name="unworkable"/>).</summary>
     public static string MachineDetail(MachineKind kind, float speed, MachineManager.MachineState? state,
-        PowerNetwork? network = null, string? makes = null)
+        PowerNetwork? network = null, string? makes = null, IReadOnlyList<(ushort Id, int Count)>? missing = null,
+        bool unworkable = false)
     {
         if (kind == MachineKind.Bellows) return Turning(speed, network);
         if (kind == MachineKind.Assemble)
             return $"{(makes == null ? "No recipe picked" : $"Makes {makes}")}, {Turning(speed, network).ToLowerInvariant()}";
+        if (state is not { Held.Count: > 0 })
+            return $"Empty{(makes == null ? "" : $", makes {makes}")}, {Turning(speed, network).ToLowerInvariant()}";
+        // The first stack's name follows its icon; a mix lists its other stacks after it
+        var held = string.Join(", ", state.Held.Select(h => $"{h.Count} {Inventory.DisplayName(h.Id)}"));
         var into = makes == null ? "" : $" into {makes}";
-        return state is { Count: > 0 }
-            ? $"{state.Count} {Inventory.DisplayName(state.InputId)}{into}"
-            : $"Empty{(makes == null ? "" : $", makes {makes}")}, {Turning(speed, network).ToLowerInvariant()}";
+        if (unworkable) return $"{held}: no recipe takes these together";
+        return missing is { Count: > 0 }
+            ? $"{held}{into}, needs {string.Join(", ", missing.Select(m => $"{m.Count} {Inventory.DisplayName(m.Id)}"))}"
+            : $"{held}{into}";
     }
 
     /// <summary>The status line of a power block that is not a machine (a source, a shaft, a gearbox, a clutch): its speed

@@ -4,11 +4,13 @@ using System.Linq;
 namespace VoxelEngine.Content.Recipes;
 
 /// <summary>One compiled one-step conversion: a quern recipe (crushable input and the crushed result), or a water
-/// quench recipe (a hot forged part and the finished one, <c>recipes/quench</c>).</summary>
+/// quench recipe (a hot forged part and the finished one, <c>recipes/quench</c>). A machine-only crush may take a mix
+/// (<see cref="Ingredients"/>: black powder from saltpeter, sulfur and charcoal).</summary>
 public sealed class CrushRecipe
 {
     public CrushRecipe(string name, ushort inputId, ushort resultId, int resultCount,
-        IReadOnlyList<(ushort Id, int Count)>? byproducts = null, string? sfx = null)
+        IReadOnlyList<(ushort Id, int Count)>? byproducts = null, string? sfx = null,
+        IReadOnlyList<(ushort Id, int Count)>? ingredients = null, bool machineOnly = false)
     {
         Sfx = sfx;
         Name = name;
@@ -16,7 +18,16 @@ public sealed class CrushRecipe
         ResultId = resultId;
         ResultCount = resultCount;
         Byproducts = byproducts ?? [];
+        Ingredients = ingredients ?? [(inputId, 1)];
+        MachineOnly = machineOnly;
     }
+
+    /// <summary>Everything one unit takes, each with its count; the first is <see cref="InputId"/>. One entry of one for
+    /// a plain recipe.</summary>
+    public IReadOnlyList<(ushort Id, int Count)> Ingredients { get; }
+
+    /// <summary>Whether only a powered crusher works it (never the quern or a hammer's blow).</summary>
+    public bool MachineOnly { get; }
 
     /// <summary>Further ids one crush throws out beside the result, each with its count; empty for most.</summary>
     public IReadOnlyList<(ushort Id, int Count)> Byproducts { get; }

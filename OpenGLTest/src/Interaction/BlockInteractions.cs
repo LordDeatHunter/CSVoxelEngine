@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
@@ -215,9 +216,10 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
-    /// Right-click on a stamp mill or a sawmill (<see cref="Simulation.Power.MachineManager"/>): holding an input it has a
-    /// recipe for puts as much of the stack in as fits, anything else takes what it holds back out. A client only claims
-    /// the click; its <c>Use</c> intent does the work on the server.
+    /// Right-click on a stamp mill or a sawmill (<see cref="Simulation.Power.MachineManager"/>): holding an input it would
+    /// take beside what it holds (more of its input, or another part of a mix) puts as much of the stack in as fits,
+    /// anything else takes every stack it holds back out. A client only claims the click; its <c>Use</c> intent does the
+    /// work on the server.
     /// </summary>
     internal bool TryMachineInteract(float maxDistance, PlayerContext player)
     {
@@ -228,7 +230,7 @@ internal sealed class BlockInteractions
         if (_world.IsClientMode) return true;
         var inventory = player.Inventory;
         var selected = inventory.SelectedBlockId;
-        if (selected != 0 && inventory.SelectedCount > 0 && _world.Machines.RecipeFor(cell, kind, selected) != null)
+        if (selected != 0 && inventory.SelectedCount > 0 && _world.Machines.Takes(cell, kind, selected))
         {
             var taken = _world.Machines.TryInsert(cell, kind, selected, inventory.SelectedCount);
             if (taken > 0) SoundInsert(inventory.HeldItem, new Vector3(cell.Item1, cell.Item2, cell.Item3), null);
@@ -236,17 +238,19 @@ internal sealed class BlockInteractions
                 for (var i = 0; i < taken; i++) inventory.ConsumeSelected();
             return true;
         }
-        if (!_world.Machines.TryTake(cell, out var inputId, out var count)) return true;
-        for (var i = 0; i < count; i++)
-            if (!inventory.Add(inputId))
-                _dropManager.Spawn(inputId, new Vector3(cell.Item1, cell.Item2 + 1, cell.Item3));
+        if (!_world.Machines.TryTake(cell, out var held)) return true;
+        foreach (var (inputId, count) in held)
+            for (var i = 0; i < count; i++)
+                if (!inventory.Add(inputId))
+                    _dropManager.Spawn(inputId, new Vector3(cell.Item1, cell.Item2 + 1, cell.Item3));
         return true;
     }
 
     /// <summary>
-    /// Right-click on a quern: holding a crushable inserts one unit into an empty quern,
-    /// anything else spins the plate through one full rotation (a quern already turning
-    /// swallows the click). Returns whether a quern was aimed at.
+    /// Right-click on a quern: holding a crushable inserts one unit into an empty quern, holding a part of a mix only a
+    /// stamp mill works (black powder's saltpeter, sulfur or charcoal) is refused with a word to the player and leaves the
+    /// quern be, and anything else spins the plate through one full rotation (a quern already turning swallows the click).
+    /// Returns whether a quern was aimed at.
     /// </summary>
     internal bool TryQuernInteract(float maxDistance, PlayerContext player)
     {
@@ -261,6 +265,13 @@ internal sealed class BlockInteractions
         if (_querns.IsSpinning(hx, hy, hz)) return true;
 
         var selected = inventory.SelectedBlockId;
+        if (selected != 0 && inventory.SelectedCount > 0 && ContentRegistry.CrushRecipeForInput(selected) == null
+            && ContentRegistry.IsMachineCrushIngredient(selected))
+        {
+            // Only the player's own screen hears of it: a server replaying the click has no one to tell
+            if (player.Camera != null) _world.Toast.Show(QuernRefusal(selected));
+            return true;
+        }
         if (selected != 0 && inventory.SelectedCount > 0
             && ContentRegistry.CrushRecipeForInput(selected) != null
             && _querns.TryInsert(hx, hy, hz, selected))
@@ -273,6 +284,13 @@ internal sealed class BlockInteractions
 
         _querns.StartSpin(hx, hy, hz);
         return true;
+    }
+
+    /// <summary>What a quern says to a part of a mix it cannot work: that a stamp mill works it, and into what.</summary>
+    internal static string QuernRefusal(ushort id)
+    {
+        var mix = ContentRegistry.CrushRecipes.First(r => r.MachineOnly && r.Ingredients.Any(i => i.Id == id));
+        return $"A quern cannot mix {Inventory.DisplayName(id)}: {Inventory.DisplayName(mix.ResultId)} is stamped in a stamp mill";
     }
 
     /// <summary>

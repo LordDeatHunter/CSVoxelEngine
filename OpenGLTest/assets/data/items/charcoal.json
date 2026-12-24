@@ -1,0 +1,10 @@
+{
+  // Charcoal: wood smoldered without air. A covered log pile leaves about one a log (CharcoalPileManager), a kiln's bake
+  // chamber one a log more slowly (recipes/bake/log.json). It is coal wherever coal is taken (tags/coals, furnace_fuel,
+  // lantern_fuel) and a third of black powder (recipes/crush/black_powder.json). It does not coke: it is already the
+  // coke of wood. The sprite is final art.
+  "name": "Charcoal",
+  "description": "Wood smoldered under earth. It burns like coal wherever coal is taken, and is a third of black powder.",
+  "texture": "assets/textures/items/charcoal.png",
+  "fuel": { "burnSeconds": 60 }
+}

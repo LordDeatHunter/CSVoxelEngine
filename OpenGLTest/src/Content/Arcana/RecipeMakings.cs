@@ -23,7 +23,9 @@ internal static class RecipeMakings
             list.Add(Single(r.Name, r.InputId, 1, [(r.ResultId, r.ResultCount)]));
         foreach (var r in ContentRegistry.CrushRecipes.Concat(ContentRegistry.QuenchRecipes)
                      .Concat(ContentRegistry.SawRecipes).Concat(ContentRegistry.WashRecipes))
-            list.Add(Single(r.Name, r.InputId, 1, r.Outputs.Select(o => ((int)o.Id, (double)o.Count)).ToList()));
+            list.Add(new AspectMaking(r.Name,
+                r.Ingredients.Select(i => new AspectMaking.Input([i.Id], i.Count)).ToList(),
+                r.Outputs.Select(o => ((int)o.Id, (double)o.Count)).ToList()));
         foreach (var r in ContentRegistry.WorkRecipesList)
         {
             var outputs = new List<(int, double)> { (r.ResultId, r.ResultCount) };

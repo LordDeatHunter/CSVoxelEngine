@@ -290,9 +290,14 @@ internal sealed class LeftClickAction
         if (type?.Power is { Kind: PowerKind.Machine } power)
         {
             var pick = _world.Machines.PickAt((x, y, z), power.Machine);
-            var makes = pick == MachineRecipes.Auto ? null : Inventory.DisplayName(MachineRecipes.For(power.Machine)[pick].ResultId);
-            return StationBars.MachineDetail(power.Machine, _world.Power.SpeedAt((x, y, z)), _world.Machines.StateAt((x, y, z)),
-                _world.Power.NetworkAt((x, y, z)), makes);
+            var state = _world.Machines.StateAt((x, y, z));
+            // What it holds is worked by: its pick, or on auto the recipe that takes every stack (a mix names its result)
+            var recipe = state is { Held.Count: > 0 } ? _world.Machines.RecipeFor((x, y, z), power.Machine, state) : null;
+            var named = pick != MachineRecipes.Auto ? MachineRecipes.For(power.Machine)[pick] : recipe?.Mix != null ? recipe : null;
+            return StationBars.MachineDetail(power.Machine, _world.Power.SpeedAt((x, y, z)), state,
+                _world.Power.NetworkAt((x, y, z)), named == null ? null : Inventory.DisplayName(named.ResultId),
+                recipe == null || state == null ? null : MachineManager.Missing(recipe, state),
+                unworkable: state is { Held.Count: > 0 } && recipe == null && MachineKinds.HoldsInput(power.Machine));
         }
         if (type?.Power is { } block)
             return StationBars.PowerDetail(_world.Power.NetworkAt((x, y, z)), _world.Power.SpeedAt((x, y, z)),

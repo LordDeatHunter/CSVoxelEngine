@@ -276,7 +276,19 @@ public sealed class StationSaveData
         public int[]? Cell { get; set; }
         public string? Input { get; set; }
         public int Count { get; set; }
+
+        /// <summary>The further parts of a mix beside <see cref="Input"/> (a stamp mill's black powder parts); absent for
+        /// one input.</summary>
+        public List<MachinePartData>? Mix { get; set; }
+
         public float Progress { get; set; }
+    }
+
+    /// <summary>One further stack a machine holds for a mix: its content name and how many.</summary>
+    public sealed class MachinePartData
+    {
+        public string? Input { get; set; }
+        public int Count { get; set; }
     }
 
     /// <summary>One machine's picked recipe: its machine kind and the recipe's name (see

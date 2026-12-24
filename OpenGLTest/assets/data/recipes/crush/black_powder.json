@@ -1,0 +1,13 @@
+{
+  // Black powder, stamped in a stamp mill from a mix: mostly saltpeter, with sulfur and charcoal (real powder runs about
+  // 75:10:15). machineOnly keeps it off the quern and the hammer's blow: the parts go into a stamp mill by hand, chest or
+  // pipe, each in a stack of its own, and a unit is stamped once all three are in.
+  "ingredients": [
+    { "item": "item/saltpeter", "count": 3 },
+    { "item": "item/sulfur", "count": 1 },
+    { "item": "item/charcoal", "count": 1 }
+  ],
+  "machineOnly": true,
+  "result": "item/black_powder",
+  "count": 4
+}

@@ -37,14 +37,56 @@ public sealed class MachineManager(
     Action<(int X, int Y, int Z), float>? strike = null,
     Func<(int X, int Y, int Z), bool>? hammerHasWork = null)
 {
-    /// <summary>What one stamp mill or sawmill holds: its input, how many, and how far the unit being worked is.</summary>
+    /// <summary>What one stamp mill or sawmill holds: its stacks (one input, or one per part of a mix, each id once), and
+    /// how far the unit being worked is.</summary>
     public sealed class MachineState
     {
-        public ushort InputId;
-        public int Count;
+        /// <summary>Every stack held, in the order they went in, each id once and never empty.</summary>
+        public List<(ushort Id, int Count)> Held { get; } = [];
 
         /// <summary>Seconds of work done on the current unit, at speed 1.</summary>
         public float Progress;
+
+        /// <summary>The first stack's id (the one input of a plain recipe), or 0 when empty.</summary>
+        public ushort InputId => Held.Count > 0 ? Held[0].Id : (ushort)0;
+
+        /// <summary>How many the first stack holds (the one input of a plain recipe), or 0 when empty.</summary>
+        public int Count => Held.Count > 0 ? Held[0].Count : 0;
+
+        /// <summary>How many of <paramref name="id"/> the machine holds.</summary>
+        public int CountOf(ushort id)
+        {
+            foreach (var (held, count) in Held)
+                if (held == id) return count;
+            return 0;
+        }
+
+        /// <summary>The distinct ids held.</summary>
+        public List<ushort> Ids() => Held.Select(h => h.Id).ToList();
+
+        /// <summary>Adds <paramref name="count"/> to the stack of <paramref name="id"/>, starting one when there is none.</summary>
+        public void Add(ushort id, int count)
+        {
+            for (var i = 0; i < Held.Count; i++)
+                if (Held[i].Id == id)
+                {
+                    Held[i] = (id, Held[i].Count + count);
+                    return;
+                }
+            Held.Add((id, count));
+        }
+
+        /// <summary>Takes <paramref name="count"/> off the stack of <paramref name="id"/>, dropping a stack that empties.</summary>
+        public void Spend(ushort id, int count)
+        {
+            for (var i = 0; i < Held.Count; i++)
+            {
+                if (Held[i].Id != id) continue;
+                if (Held[i].Count <= count) Held.RemoveAt(i);
+                else Held[i] = (id, Held[i].Count - count);
+                return;
+            }
+        }
     }
 
     private readonly Dictionary<(int X, int Y, int Z), MachineState> _machines = new();
@@ -111,11 +153,30 @@ public sealed class MachineManager(
     }
 
     // The recipe the machine is working a unit of now, or null while what it holds waits: an ore washer without water,
-    // a stack its picked recipe does not take, or too few for one unit
+    // stacks its picked recipe does not take, or too few of any part for one unit
     private MachineRecipe? Working((int X, int Y, int Z) cell, MachineKind kind, MachineState state, ChunkManager chunks)
     {
-        if (state.Count <= 0 || (kind == MachineKind.Wash && !Watered(cell, chunks))) return null;
-        return RecipeFor(cell, kind, state.InputId) is { } recipe && state.Count >= recipe.InputCount ? recipe : null;
+        if (state.Held.Count == 0 || (kind == MachineKind.Wash && !Watered(cell, chunks))) return null;
+        return RecipeFor(cell, kind, state) is { } recipe && Missing(recipe, state).Count == 0 ? recipe : null;
+    }
+
+    /// <summary>The recipe the <paramref name="kind"/> machine at <paramref name="cell"/> works what it holds by (its
+    /// pick, or the first that takes every stack), or null when none takes them together.</summary>
+    public MachineRecipe? RecipeFor((int X, int Y, int Z) cell, MachineKind kind, MachineState state) =>
+        MachineRecipes.Resolve(kind, PickAt(cell, kind), state.Ids());
+
+    /// <summary>What a machine holding <paramref name="state"/> still lacks for one unit of <paramref name="recipe"/>: each
+    /// part (or the one input) short, with how many more it needs. Empty once a unit can be worked.</summary>
+    public static List<(ushort Id, int Count)> Missing(MachineRecipe recipe, MachineState state)
+    {
+        var missing = new List<(ushort Id, int Count)>();
+        if (recipe.Mix != null)
+        {
+            foreach (var (id, count) in recipe.Mix)
+                if (state.CountOf(id) < count) missing.Add((id, count - state.CountOf(id)));
+        }
+        else if (state.Count < recipe.InputCount) missing.Add((state.InputId, recipe.InputCount - state.Count));
+        return missing;
     }
 
     /// <summary>Each machine's side roles: which sides pull input from a chest and which push output into one.</summary>
@@ -140,11 +201,6 @@ public sealed class MachineManager(
         return true;
     }
 
-    /// <summary>The recipe the <paramref name="kind"/> machine at <paramref name="cell"/> works <paramref name="inputId"/>
-    /// by (its pick), or null when it takes none.</summary>
-    public MachineRecipe? RecipeFor((int X, int Y, int Z) cell, MachineKind kind, ushort inputId) =>
-        MachineRecipes.Resolve(kind, PickAt(cell, kind), inputId);
-
     /// <summary>The machine kind of the block at <paramref name="cell"/> (<see cref="MachineKind.None"/> for none); a
     /// machine structure's part answers with its anchor's.</summary>
     public static MachineKind KindAt(ChunkManager chunks, (int X, int Y, int Z) cell) =>
@@ -160,35 +216,44 @@ public sealed class MachineManager(
             ? ((int)anchor.X, (int)anchor.Y, (int)anchor.Z)
             : cell;
 
+    /// <summary>Whether the <paramref name="kind"/> machine at <paramref name="cell"/> would take <paramref name="inputId"/>
+    /// beside what it holds: some recipe its pick allows takes every stack together with it (a mix's parts, or more of
+    /// its one input).</summary>
+    public bool Takes((int X, int Y, int Z) cell, MachineKind kind, ushort inputId)
+    {
+        var ids = _machines.TryGetValue(cell, out var state) ? state.Ids() : [];
+        if (!ids.Contains(inputId)) ids.Add(inputId);
+        return MachineRecipes.Resolve(kind, PickAt(cell, kind), ids) != null;
+    }
+
     /// <summary>
     /// Puts up to <paramref name="count"/> of <paramref name="inputId"/> into the <paramref name="kind"/> machine at
-    /// <paramref name="cell"/>: only an input its picked recipe takes, only onto an empty machine or a stack of the same
-    /// input, and only up to <see cref="MachineConfig.InputCap"/>. Returns how many it took.
+    /// <paramref name="cell"/>: only what a recipe its pick allows takes together with every stack it already holds
+    /// (<see cref="Takes"/>: more of its one input, or another part of the mix it holds), each stack up to
+    /// <see cref="MachineConfig.InputCap"/>. Anything else is refused, so a wrong mix never forms and a missing part
+    /// never stops the others going in. Returns how many it took.
     /// </summary>
     public int TryInsert((int X, int Y, int Z) cell, MachineKind kind, ushort inputId, int count)
     {
-        if (count <= 0 || RecipeFor(cell, kind, inputId) == null) return 0;
+        if (count <= 0 || !Takes(cell, kind, inputId)) return 0;
         if (!_machines.TryGetValue(cell, out var state))
         {
             state = new MachineState();
             _machines[cell] = state;
         }
-        if (state.Count > 0 && state.InputId != inputId) return 0;
-        var taken = Math.Min(count, MachineConfig.InputCap - state.Count);
+        var taken = Math.Min(count, MachineConfig.InputCap - state.CountOf(inputId));
         if (taken <= 0) return 0;
-        state.InputId = inputId;
-        state.Count += taken;
+        state.Add(inputId, taken);
         return taken;
     }
 
-    /// <summary>Takes everything the machine at <paramref name="cell"/> holds out of it; false when it holds nothing.</summary>
-    public bool TryTake((int X, int Y, int Z) cell, out ushort inputId, out int count)
+    /// <summary>Takes everything the machine at <paramref name="cell"/> holds out of it, every stack; false when it holds
+    /// nothing.</summary>
+    public bool TryTake((int X, int Y, int Z) cell, out List<(ushort Id, int Count)> held)
     {
-        inputId = 0;
-        count = 0;
-        if (!_machines.Remove(cell, out var state) || state.Count <= 0) return false;
-        inputId = state.InputId;
-        count = state.Count;
+        held = [];
+        if (!_machines.Remove(cell, out var state) || state.Held.Count == 0) return false;
+        held = state.Held;
         return true;
     }
 
@@ -233,29 +298,28 @@ public sealed class MachineManager(
             state.Progress += deltaTime * speed;
             if (state.Progress < profile.Seconds) continue;
             state.Progress = 0f;
-            state.Count -= recipe.InputCount;
+            if (recipe.Mix != null)
+                foreach (var (id, count) in recipe.Mix) state.Spend(id, count);
+            else state.Spend(state.InputId, recipe.InputCount);
             ThrowOut(cell, recipe, chunks, chests, pipes, drops);
-            if (state.Count == 0) _machines.Remove(cell);
+            if (state.Held.Count == 0) _machines.Remove(cell);
         }
         Motion.Update(deltaTime, this, chunks, power);
     }
 
-    // Takes one stack's worth (up to the room left) of an input the machine has a recipe for, and that matches what it
-    // already holds, from the first chest on a pulling side that has one
+    // Takes one stack's worth (up to the room left for it) of an input the machine would take beside what it already
+    // holds (TryInsert's rule, so a mix's missing part is pulled while a full part is passed over), from the first chest
+    // on a pulling side that has one
     private void PullInput((int X, int Y, int Z) cell, MachineKind kind, ChunkManager chunks, ChestManager chests)
     {
-        var state = _machines.GetValueOrDefault(cell);
-        var room = MachineConfig.InputCap - (state?.Count ?? 0);
-        if (room <= 0) return;
         for (var face = 0; face < SideRoles.Faces.Length; face++)
         {
             if (!Ports.Pulls(cell, face) || ChestAt(cell, face, chunks, chests) is not { } chest) continue;
             for (var slot = 0; slot < chest.SlotCount; slot++)
             {
                 var stack = chest[slot];
-                if (stack.IsEmpty || stack.Instance != null || RecipeFor(cell, kind, stack.Id) == null) continue;
-                if (state is { Count: > 0 } && state.InputId != stack.Id) continue;
-                var taken = TryInsert(cell, kind, stack.Id, Math.Min(stack.Count, room));
+                if (stack.IsEmpty || stack.Instance != null) continue;
+                var taken = TryInsert(cell, kind, stack.Id, stack.Count);
                 if (taken <= 0) continue;
                 chest.Set(slot, stack with { Count = stack.Count - taken });
                 return;
@@ -372,13 +436,15 @@ public sealed class MachineManager(
         foreach (var (cell, state) in _machines)
         {
             if (chunks.ChunkAt(cell.X, cell.Y, cell.Z) == null) continue;
-            if (!MachineRecipes.Accepts(KindAt(chunks, cell), state.InputId)) _stale.Add(cell);
+            var kind = KindAt(chunks, cell);
+            if (!state.Held.TrueForAll(h => MachineRecipes.Accepts(kind, h.Id))) _stale.Add(cell);
         }
         foreach (var cell in _stale)
         {
             _machines.Remove(cell, out var state);
-            for (var i = 0; i < state!.Count; i++)
-                drops.Spawn(state.InputId, new Vector3(cell.X, cell.Y, cell.Z));
+            foreach (var (id, count) in state!.Held)
+                for (var i = 0; i < count; i++)
+                    drops.Spawn(id, new Vector3(cell.X, cell.Y, cell.Z));
         }
 
         // Plain loops: this runs every frame
@@ -410,8 +476,12 @@ public sealed class MachineManager(
         foreach (var ((x, y, z), state) in _machines.Take(count))
         {
             StationNetCodec.WriteCell(writer, x, y, z);
-            writer.WriteId(state.InputId);
-            writer.Write(state.Count);
+            writer.Write((byte)state.Held.Count);
+            foreach (var (id, held) in state.Held)
+            {
+                writer.WriteId(id);
+                writer.Write(held);
+            }
             writer.Write(state.Progress);
         }
         var picks = Math.Min(_picks.Count, StationNetCodec.MaxEntries);
@@ -441,12 +511,20 @@ public sealed class MachineManager(
         for (var i = 0; i < count; i++)
         {
             var cell = StationNetCodec.ReadCell(reader);
-            var input = BlockTables.RequireAssigned(reader.ReadId());
-            var held = reader.ReadInt();
-            if (held is <= 0 or > MachineConfig.InputCap)
-                throw new System.IO.InvalidDataException($"machine holding {held}");
-            var progress = StationNetCodec.ReadFinite(reader);
-            _machines[cell] = new MachineState { InputId = input, Count = held, Progress = Math.Max(0f, progress) };
+            var stacks = reader.ReadByte();
+            if (stacks is 0 or > MachineConfig.MaxMixParts)
+                throw new System.IO.InvalidDataException($"machine holding {stacks} stacks");
+            var state = new MachineState();
+            for (var s = 0; s < stacks; s++)
+            {
+                var input = BlockTables.RequireAssigned(reader.ReadId());
+                var held = reader.ReadInt();
+                if (held is <= 0 or > MachineConfig.InputCap || state.CountOf(input) > 0)
+                    throw new System.IO.InvalidDataException($"machine holding {held} of a stack");
+                state.Add(input, held);
+            }
+            state.Progress = Math.Max(0f, StationNetCodec.ReadFinite(reader));
+            _machines[cell] = state;
         }
         var picks = StationNetCodec.ReadCount(reader);
         _picks.Clear();
@@ -477,6 +555,11 @@ public sealed class MachineManager(
             Cell = [pair.Key.X, pair.Key.Y, pair.Key.Z],
             Input = SaveNames.NameOf(pair.Value.InputId),
             Count = pair.Value.Count,
+            Mix = pair.Value.Held.Count > 1
+                ? pair.Value.Held.Skip(1)
+                    .Select(h => new StationSaveData.MachinePartData { Input = SaveNames.NameOf(h.Id), Count = h.Count })
+                    .ToList()
+                : null,
             Progress = pair.Value.Progress,
         })
         .ToList();
@@ -527,12 +610,20 @@ public sealed class MachineManager(
                 skipped++;
                 continue;
             }
-            _machines[cell] = new MachineState
+            var state = new MachineState { Progress = float.IsFinite(data.Progress) ? Math.Max(0f, data.Progress) : 0f };
+            state.Add(input, Math.Min(data.Count, MachineConfig.InputCap));
+            // The further parts of a mix; one that no longer resolves is dropped with the rest of the entry's count kept
+            foreach (var part in (data.Mix ?? []).Take(MachineConfig.MaxMixParts - 1))
             {
-                InputId = input,
-                Count = Math.Min(data.Count, MachineConfig.InputCap),
-                Progress = float.IsFinite(data.Progress) ? Math.Max(0f, data.Progress) : 0f,
-            };
+                if (part?.Input == null || !SaveNames.TryResolve(part.Input, out var id) || part.Count <= 0
+                    || state.CountOf(id) > 0)
+                {
+                    skipped++;
+                    continue;
+                }
+                state.Add(id, Math.Min(part.Count, MachineConfig.InputCap));
+            }
+            _machines[cell] = state;
         }
         return skipped;
     }

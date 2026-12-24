@@ -1,0 +1,4 @@
+{
+  // Everything that counts as coal where a recipe takes coal (the torch): mined coal and charcoal
+  "items": ["item/coal", "item/charcoal"]
+}
