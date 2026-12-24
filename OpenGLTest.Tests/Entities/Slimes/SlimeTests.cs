@@ -157,8 +157,9 @@ public sealed class SlimeTests
         var camera = new Camera(null, null);
         camera.TestTeleport(new Vector3(0.5f, 100f, 0.5f), yaw: 0f, pitch: 0f);
 
+        // Spread out: slimes that touch merge into one, which would leave the population under the cap
         for (var i = 0; i < MobConfig.MobNaturalCap; i++)
-            manager.Spawn(new Vector3(0.5f, 1f + Slime.HalfExtent, 0.5f));
+            manager.Spawn(new Vector3(0.5f + i * 3f, 1f + Slime.HalfExtent, 0.5f));
 
         manager.Update(MobConfig.SlimeSpawnIntervalSeconds + 0.01f, chunks, drops, camera, night: 1f);
 
