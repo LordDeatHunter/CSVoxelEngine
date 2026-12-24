@@ -61,10 +61,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly EntityType? _elementalType;
     private readonly EntityType? _mummyType;
     private readonly EntityType? _pharaohType;
-    private float _surfaceTimer;
-    private float _desertTimer;
-    private float _mummyTimer;
-    private int _surfaceCursor;
+    private readonly CaveSurfaceSpawns _surface;
     // Each missile carries its launcher's damage: a shard its shardling's and a spit its scorpion's, scaled by the
     // tier, a web a light random sting. A web is drawn as spider silk and a spit as a stinger.
     private readonly MobMissiles _shards = new();
@@ -156,6 +153,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         _stingerItemId = ContentRegistry.RequireItem("scorpion_stinger").Id;
         _boltItemId = ContentRegistry.RequireItem("ember_shard").Id;
         _curseItemId = ContentRegistry.RequireItem("slimeball").Id;
+        _surface = new CaveSurfaceSpawns(this, Caps, spiderType != null, scorpionType != null, mummyType != null);
     }
 
     /// <summary>Crystal shards in flight; drawn like the player's own throws.</summary>
@@ -298,7 +296,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         UpdateMissiles(deltaTime, chunks, targets);
         UpdateSpawning(deltaTime, chunks, targets);
         UpdateBoosts(deltaTime, chunks, targets);
-        UpdateSurfaceSpawning(deltaTime, chunks, targets, night);
+        _surface.Update(deltaTime, chunks, targets, night);
     }
 
     // Each boost whose turn came round for a player spawns a group of its kinds on dark floors round that player that
@@ -640,82 +638,9 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         return Spawn(kind, new Vector3(x + 0.5f, groundY + 1 + HeightOf(kind) * 0.5f, z + 0.5f), tier) != null;
     }
 
-    // The crawlers of the surface, each on its own timer under the shared natural cap: the odd spider at night, and
-    // the desert's scorpions, mostly by night
-    private void UpdateSurfaceSpawning(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets, float night)
-    {
-        if (targets.Count == 0 || !Caps.AllowsNaturalSpawn) return;
-        var isNight = night >= 0.5f;
-
-        if (_spiderType != null && isNight)
-        {
-            _surfaceTimer += deltaTime * Caps.SpawnHaste;
-            if (_surfaceTimer >= SpiderConfig.SurfaceSpawnIntervalSeconds)
-            {
-                _surfaceTimer = 0f;
-                if (Random.Shared.NextSingle() < SpiderConfig.SurfaceSpawnChance
-                    && TryFindSurface(chunks, targets, SpiderConfig.SurfaceSpawnMinRadius,
-                        SpiderConfig.SurfaceSpawnMaxRadius, SpiderConfig.SurfaceSpawnTries, out var x, out var y, out var z))
-                    SpawnOnFloor(Spider.EntityName, x, y, z, tier: 0);
-            }
-        }
-
-        UpdateMummySurface(deltaTime, chunks, targets, isNight);
-
-        if (_scorpionType == null) return;
-        _desertTimer += deltaTime * Caps.SpawnHaste;
-        if (_desertTimer < ScorpionConfig.SurfaceSpawnIntervalSeconds) return;
-        _desertTimer = 0f;
-        if (!CaveSpawnRules.ScorpionSurfaces(isNight, Random.Shared.NextSingle())) return;
-        // The desert's own: a column of any other biome spawns none, and neither does a mountain column above it
-        if (TryFindSurface(chunks, targets, ScorpionConfig.SurfaceSpawnMinRadius, ScorpionConfig.SurfaceSpawnMaxRadius,
-                ScorpionConfig.SurfaceSpawnTries, out var sx, out var sy, out var sz)
-            && CaveSpawnRules.ScorpionSurfaceBiome(MobSpawner.SurfaceBiomeAt(chunks, sx, sz))
-            && !WildlifeSpawnRules.IsHighland(sy))
-            SpawnOnFloor(Scorpion.EntityName, sx, sy, sz, tier: 0);
-    }
-
-    // At night a mummy now and then climbs out of the desert's sand round the next player; by day every mummy outside a
-    // pyramid sinks back
-    private void UpdateMummySurface(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets, bool isNight)
-    {
-        if (_mummyType == null) return;
-        if (!isNight)
-            foreach (var mob in Mobs)
-                if (mob is Mummy { IsSinking: false, IsDying: false } mummy
-                    && PyramidMobRules.Sinks(isNight, PyramidPlacement.TryFindHolding(mummy.Position, out _)))
-                    mummy.BeginSink();
-
-        _mummyTimer += deltaTime * Caps.SpawnHaste;
-        if (_mummyTimer < PyramidMobConfig.SurfaceSpawnIntervalSeconds) return;
-        _mummyTimer = 0f;
-        if (!PyramidMobRules.Surfaces(isNight, Random.Shared.NextSingle())) return;
-        if (!TryFindSurface(chunks, targets, PyramidMobConfig.SurfaceSpawnMinRadius, PyramidMobConfig.SurfaceSpawnMaxRadius,
-                PyramidMobConfig.SurfaceSpawnTries, out var x, out var y, out var z)
-            || !CaveSpawnRules.ScorpionSurfaceBiome(MobSpawner.SurfaceBiomeAt(chunks, x, z))
-            || WildlifeSpawnRules.IsHighland(y))
-            return;
-        var at = new Vector3(x + 0.5f, y + 1 + PyramidMobConfig.MummyHeight * 0.5f, z + 0.5f);
-        if (Caps.AllowsNaturalSpawnAt(at)) SpawnMummy(at, MummyEntrance.Sand)?.RollChampion(Random.Shared);
-    }
-
-    // A dry surface column in the ring of the next target in turn, unless that target is underground or in hell
-    private bool TryFindSurface(ChunkManager chunks, IReadOnlyList<IMobTarget> targets, float minRadius, float maxRadius,
-        int tries, out int x, out int groundY, out int z)
-    {
-        x = groundY = z = 0;
-        var index = _surfaceCursor % targets.Count;
-        _surfaceCursor = index + 1;
-        var target = targets[index];
-        if (HellGenerator.InHell(MathUtils.FloorToInt(target.Eye.Y - Camera.EyeHeight))) return false;
-        if (MobSpawner.TargetUnderground(chunks, target.Eye)) return false;
-        return MobSpawner.TryFindSurfaceSpawn(chunks, SpawnOrigin.Of(target), minRadius, maxRadius, tries, out x,
-            out groundY, out z);
-    }
-
     // One natural mob of the kind standing on floor cell (x, y, z) at the given tier, which may be a champion; null when
     // the kind is not registered, the spot is already crowded (MobCaps.AllowsNaturalSpawnAt) or the hard cap is full
-    private CaveMob? SpawnOnFloor(string kind, int x, int y, int z, int tier)
+    internal CaveMob? SpawnOnFloor(string kind, int x, int y, int z, int tier)
     {
         var at = new Vector3(x + 0.5f, y + 1 + HeightOf(kind) * 0.5f, z + 0.5f);
         if (!Caps.AllowsNaturalSpawnAt(at)) return null;
