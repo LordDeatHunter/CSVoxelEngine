@@ -8,6 +8,7 @@ using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.App;
 
@@ -17,6 +18,7 @@ internal sealed class InputEvents
     // Whether the latest right press began with the [E] panel already up (see OnMouseUp)
     private bool _rightPressedOnPanel;
     private readonly ButtonClickSounds _clicks = new();
+    private readonly WheelSteps _wheelSteps = new();
     private readonly InputManager inputManager;
     private readonly RenderManager renderManager;
     private readonly MainMenuController menu;
@@ -265,7 +267,7 @@ internal sealed class InputEvents
         // ...and the open Arcanum, whose lists it scrolls
         if (gameplay.Book.MenuOpen)
         {
-            gameplay.Book.HandleScroll(wheel.Y);
+            gameplay.Book.HandleScroll(_wheelSteps.Add(wheel.Y));
             return;
         }
         // ...and the quest book, where it zooms
@@ -288,11 +290,13 @@ internal sealed class InputEvents
                 if (inputManager.Keyboard?.IsKeyPressed(Key.ControlLeft) == true
                     && HeldStaff.TryGet(w.Inventory, out _, out _))
                 {
-                    if (wheel.Y != 0f) gameplay.RequestCycleStaff(-Math.Sign(wheel.Y));
+                    gameplay.RequestCycleStaff(-_wheelSteps.Add(wheel.Y));
                     break;
                 }
                 if (w.LeftClick.IsBlowInFlight) break;
-                w.Inventory.Scroll(wheel.Y);
+                var steps = _wheelSteps.Add(wheel.Y);
+                if (steps == 0) break;
+                w.Inventory.Scroll(steps);
                 // While connected the server owns the selection: mirror the step as an intent, or
                 // the next inventory sync would put the slot straight back.
                 gameplay.MirrorSelection(w.Inventory.SelectedIndex);

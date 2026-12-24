@@ -124,12 +124,11 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
     }
 
     /// <summary>The wheel over the menu: the study grid and the spell list scroll.</summary>
-    internal void HandleScroll(float wheelY)
+    internal void HandleScroll(int steps)
     {
         if (!Menu.IsOpen) return;
-        var step = wheelY > 0f ? -1 : 1;
-        if (Menu.Tab == BookMenuTab.Study) Menu.ItemRow = BookMenuLayout.ClampItemRow(Menu.ItemRow + step, Menu.Items.Count);
-        if (Menu.Tab == BookMenuTab.Spells) Menu.SpellRow = BookMenuLayout.ClampSpellRow(Menu.SpellRow + step, Menu.Spells.Count);
+        if (Menu.Tab == BookMenuTab.Study) Menu.ItemRow = BookMenuLayout.ClampItemRow(Menu.ItemRow - steps, Menu.Items.Count);
+        if (Menu.Tab == BookMenuTab.Spells) Menu.SpellRow = BookMenuLayout.ClampSpellRow(Menu.SpellRow - steps, Menu.Spells.Count);
     }
 
     /// <summary>A typed character, into the rename field.</summary>
