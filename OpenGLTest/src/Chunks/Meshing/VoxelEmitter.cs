@@ -64,6 +64,9 @@ internal ref struct VoxelEmitter
     /// <summary>Whether a fluid was emitted, and the cells and points the chunk records for its passes (hot fluid
     /// vents, hot-spring vents, flame points, chest cells, cells with moving parts), each allocated at its first entry.</summary>
     internal bool HasWater;
+    /// <summary>Whether a fluid that mirrors the world (water, <see cref="BlockType.IsWater"/>) was emitted: oil and lava
+    /// draw their own surfaces and never sample the planar reflection.</summary>
+    internal bool HasMirror;
     internal List<ushort>? Vents, SpringVents, Chests, PartCells;
     internal List<Vector3>? Flames;
 
@@ -219,6 +222,7 @@ internal ref struct VoxelEmitter
             FluidEmitter.EmitFluid(pool, ref TVertices, ref TIndices, ref TIndexOffset, padded, paddedState, pIdx,
                 sunLight, blockLight, x, y, z, type, basePos);
             HasWater = true;
+            HasMirror |= BlockType.IsWater(padded[pIdx]);
             if (IsHotFluidVent(padded[pIdx], padded[pIdx + FaceNeighborDelta[4]]))
                 (Vents ??= []).Add((ushort)Idx(x, y, z));
             // A water top a heater (a hot spring's sulfur) keeps hot steams, wherever it stands

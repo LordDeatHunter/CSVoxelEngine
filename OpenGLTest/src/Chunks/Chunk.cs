@@ -233,6 +233,10 @@ public class Chunk : IDisposable
     /// </summary>
     public bool HasWaterMesh { get; private set; }
 
+    /// <summary>Whether that fluid includes water, the one fluid that samples the planar reflection
+    /// (<see cref="ChunkMeshData.HasMirror"/>); an oil or lava pool alone never renders the mirror.</summary>
+    public bool HasMirrorMesh { get; private set; }
+
     /// <summary>
     /// Whether a mesh has been applied at least once, even an empty one (all air, or solid with
     /// no exposed face). Main-thread only. The LOD uses it to tell "chunk is drawn" apart from
@@ -804,6 +808,7 @@ public class Chunk : IDisposable
         }
 
         HasWaterMesh = meshData.HasWater && meshData.TranslucentVertices.Count > 0;
+        HasMirrorMesh = HasWaterMesh && meshData.HasMirror;
         HotFluidVents = meshData.HotFluidVents;
         SpringVents = meshData.SpringVents;
         FlamePoints = meshData.FlamePoints;
@@ -832,6 +837,7 @@ public class Chunk : IDisposable
         HasSkyLight = meshData.HasSkyLight;
         PublishLight(meshData.Light);
         HasWaterMesh = meshData.HasWater && meshData.TranslucentVertices.Count > 0;
+        HasMirrorMesh = HasWaterMesh && meshData.HasMirror;
         HotFluidVents = meshData.HotFluidVents;
     }
 
@@ -860,6 +866,7 @@ public class Chunk : IDisposable
     {
         ReleaseSlices();
         HasWaterMesh = false;
+        HasMirrorMesh = false;
         GC.SuppressFinalize(this);
     }
 
