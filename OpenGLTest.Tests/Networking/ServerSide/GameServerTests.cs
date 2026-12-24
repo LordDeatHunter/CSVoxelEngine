@@ -38,6 +38,7 @@ using VoxelEngine.Player.Ledge;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Dens;
+using VoxelEngine.Simulation.Weathering;
 using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Smithing;
@@ -2269,6 +2270,48 @@ public sealed class GameServerTests : IDisposable
         var wait = Stopwatch.StartNew();
         while (!Seen() && wait.Elapsed.TotalSeconds < 10) Tick(0.1);
         Assert.True(Seen(), "the watcher never saw the vine the server's random tick grew");
+    }
+
+    [Fact]
+    public void SnowfallAndMeltOnTheServerReachEveryClient()
+    {
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(watcher.Server!.Value.Spawn);
+        var snow = ContentRegistry.RequireBlock("snow").Id;
+        var chunks = _world.GetChunkManager();
+        var floor = arena.FloorAhead;
+        int x = (int)floor.X, z = (int)floor.Z, focusChunkY = (int)floor.Y >> Chunk.SizeShift;
+        // Whatever stands over the arena's floor in that column (a tree) goes, so the floor is the column's top
+        for (var i = 0; i < 300 && ColumnTops.TryFind(chunks, x, z, focusChunkY, 8, out var top, out _, out _)
+                                 && top > (int)floor.Y; i++)
+            SetCell(new Vector3(x, top, z), BlockType.Air);
+        Assert.True(ColumnTops.TryFind(chunks, x, z, focusChunkY, 8, out var found, out _, out _), "the floor's column is not judged");
+        Assert.Equal((int)floor.Y, found);
+
+        var snowing = new WeatheringInputs(WeatherState.Of(WeatherKind.Rain, 1f), true, []);
+        _world.RandomTicks.ForceSnowfall(chunks, snowing, x, z, focusChunkY);
+        var settled = floor + Vector3.UnitY;
+        Assert.Equal((snow, (byte)1), CellAt(settled));
+        var inbox = InboxOf(watcher);
+        // The cell's latest broadcast id (the arena's own clearing sent it as air first)
+        int? Latest()
+        {
+            var last = inbox.Broadcast.FindLastIndex(c => (c.X, c.Y, c.Z) == (x, (int)settled.Y, z));
+            return last < 0 ? null : inbox.Broadcast[last].Id;
+        }
+        var wait = Stopwatch.StartNew();
+        while (Latest() != snow && wait.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Latest() == snow, "the watcher never saw the layer the server's snowfall laid");
+
+        // A torch beside the layer melts it straight back off
+        SetCell(arena.FloorAhead + Vector3.UnitX, Dirt);
+        SetCell(arena.FloorAhead + Vector3.UnitX + Vector3.UnitY, ContentRegistry.RequireBlock("torch").Id);
+        for (var i = 0; i < 20 && CellAt(settled).Id == snow; i++)
+            _world.RandomTicks.ForceTick(chunks, x, (int)settled.Y, z, WeatheringInputs.Calm with { Daylight = false });
+        Assert.Equal(0, CellAt(settled).Id);
+        wait.Restart();
+        while (Latest() != 0 && wait.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Latest() == 0, "the watcher never saw the torch melt the layer");
     }
 
     [Fact]

@@ -5,13 +5,15 @@ using VoxelEngine.Content.Shapes;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Support;
+using VoxelEngine.Simulation.Weathering;
 
 namespace VoxelEngine.Simulation.RandomTicks;
 
 /// <summary>
 /// The random tick's cell access for one frame, handed to every <see cref="IRandomTickBehavior"/>: reads
 /// through a direct-mapped chunk cache (an unloaded cell reads as absent, never as air, so a behavior that
-/// meets one does nothing), the frame's <see cref="Random"/>, and <see cref="Replace"/>, the random
+/// meets one does nothing), the frame's <see cref="Random"/>, its sky and fires (<see cref="Inputs"/>) and the
+/// <see cref="Heat"/> they make, and <see cref="Replace"/>, the random
 /// tick's one block-edit path, which runs the whole edit-path checklist. Owned by
 /// <see cref="RandomTickManager"/>; main thread only.
 /// </summary>
@@ -28,10 +30,17 @@ internal sealed class RandomTickCells
     /// <summary>The draw every behavior takes its chances from (a seeded one in the tests).</summary>
     internal Random Random { get; }
 
+    /// <summary>The heat reaching a cell (the melt reads it, and the snowfall settles nowhere it reaches).</summary>
+    internal HeatField Heat { get; }
+
+    /// <summary>This frame's sky and lit fires, set by the manager before any behavior runs.</summary>
+    internal WeatheringInputs Inputs { get; set; } = WeatheringInputs.Calm;
+
     internal RandomTickCells(Random random, DropManager drops, FluidManager fluids, LeafDecayManager leafDecay,
         FallingBlockManager falling)
     {
         Random = random;
+        Heat = new HeatField();
         _drops = drops;
         _fluids = fluids;
         _leafDecay = leafDecay;

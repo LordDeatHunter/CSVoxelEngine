@@ -376,7 +376,8 @@ over `MistGroundHeightBlocks`) and an all-round veil (`EyeAtmosphere.VeilFor`: `
 squared, capped at `MistVeilMaxAmount` times the strength, so a light mist leaves the sky showing), both hued `MistHue` over the horizon so dawn warms them and night darkens them,
 and both faded indoors, under water and in caves like the rest of the mist. What falls is the eye's climate's business (`LocalWeather.Resolve` over `EyeClimate`): snow past
 `SnowColdStart..SnowColdFull` of coldness, blown dust instead of rain over the hot dry lands (a storm raises it with
-little rain), rain elsewhere; lightning only with rain. `EyeAtmosphere` eases it (`LocalEaseRate`) and fades it with
+little rain), rain elsewhere; lightning only with rain. Where the world is simulated the same rule decides where snow
+settles and builds up on the ground (`Snowfall`, the weather draw beside the random tick, see "Random ticks"). `EyeAtmosphere` eases it (`LocalEaseRate`) and fades it with
 the reach (gone toward the sky islands, as asked: the clouds' own color still follows the global sky). It then shapes
 the frame: `ApplyPalette` pulls the sky toward a gray of the horizon's own luminance by the cover
 (`OvercastSkyMix`/`OvercastSkyBrightness`, darker toward `StormSkyBrightness` in a storm) and dims the glow; the sun,

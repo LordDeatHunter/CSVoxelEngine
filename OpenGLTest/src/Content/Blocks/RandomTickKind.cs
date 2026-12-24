@@ -30,4 +30,9 @@ public enum RandomTickKind : byte
     /// <summary>A harvestable plant that grows back by itself (cotton): one growth step toward its ripe stage
     /// (<c>Ripen</c>, <see cref="HarvestProfile.NextStage"/>).</summary>
     Ripen,
+
+    /// <summary>Snow and ice: heat in reach (<c>HeatField</c>: a <c>warms</c> block or a lit fire) melts it, nearer
+    /// sooner; a stacked block (snow) loses a layer, a <c>meltsTo</c> block (ice) goes as a broken one does, and
+    /// snow out of the cold also thaws slowly in the sun (<c>Melt</c>).</summary>
+    Melt,
 }

@@ -8,6 +8,8 @@ using VoxelEngine.Chunks.Streaming;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
+using VoxelEngine.Simulation.Weathering;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Simulation.RandomTicks;
 
@@ -36,8 +38,13 @@ namespace VoxelEngine.Simulation.RandomTicks;
 /// Every change goes through <see cref="RandomTickCells.Replace"/>, the full edit path, whose raw writes the
 /// server journals to its clients like any other simulation step.</para>
 ///
+/// <para><b>The weather draw.</b> What falls from the sky lands on any exposed block, not only on ticking ids, so
+/// the snowfall runs as its own draw of columns (<see cref="WeatherDraw"/>) in the same frames, over the same radius
+/// and through the same edit path, after the chunks' cells.</para>
+///
 /// <para><b>Tests.</b> The constructor takes the <see cref="Random"/> to draw from, so a seeded one makes a run
-/// repeatable, and <see cref="ForceTick"/> runs one cell's behavior directly (<c>World.RandomTicks</c> hands a
+/// repeatable, <see cref="ForceTick"/> runs one cell's behavior directly, <see cref="ForceSnowfall"/> one
+/// column's weather (<c>World.RandomTicks</c> hands a
 /// world's own manager to a loopback test).</para>
 ///
 /// Main thread only: it writes block data and schedules remeshes.
@@ -50,6 +57,12 @@ public sealed class RandomTickManager
     private readonly SearchValues<char> _tickingIds;
 
     private readonly RandomTickCells _cells;
+
+    private readonly WeatherDraw _weatherDraw;
+
+    /// <summary>How many times faster than normal the ticks and the weather draw run (a scenario's speed-up op; 1 in
+    /// play). The per-frame cap scales with it.</summary>
+    internal float Speed { get; set; } = 1f;
 
     /// <summary>The full edit path its changes go through, for another simulation that swaps a cell's block the same
     /// way (the volcano arena's breaking deck) between its own <c>BeginFrame</c> and <c>FlushDirty</c>.</summary>
@@ -74,6 +87,7 @@ public sealed class RandomTickManager
         var growDown = new GrowDown();
         var farmland = new FarmlandTick();
         var ripen = new Ripen();
+        var melt = new Melt();
         var ticking = new List<char>();
         foreach (var type in BlockType.Types.Values)
         {
@@ -83,7 +97,8 @@ public sealed class RandomTickManager
                 RandomTickKind.Soak => soak,
                 RandomTickKind.GrowDown => growDown,
                 RandomTickKind.Farmland => farmland,
-                RandomTickKind.Ripen => (IRandomTickBehavior)ripen,
+                RandomTickKind.Ripen => ripen,
+                RandomTickKind.Melt => (IRandomTickBehavior)melt,
                 _ => null,
             };
             if (behavior == null) continue;
@@ -91,27 +106,30 @@ public sealed class RandomTickManager
             ticking.Add((char)type.Id);
         }
         _tickingIds = SearchValues.Create(ticking.ToArray());
+        _weatherDraw = new WeatherDraw([new Snowfall(BlockType.ById[TerrainGenerator.SnowBlock]!, _cells.Heat)]);
     }
 
     /// <summary>
     /// Ticks the chunks due this frame (at most <see cref="SimulationConfig.MaxRandomTicksPerFrame"/> whole passes)
-    /// among the loaded ones near <paramref name="foci"/> (chunk positions, <see cref="StreamingFocus.Chunks"/>), then
-    /// remeshes what they changed in one batch. Called after every other edit path of the frame.
+    /// among the loaded ones near <paramref name="foci"/> (chunk positions, <see cref="StreamingFocus.Chunks"/>) and the
+    /// weather draw's columns under <paramref name="inputs"/>' sky, then remeshes what they changed in one batch. Called
+    /// after every other edit path of the frame.
     /// </summary>
-    public void Update(float deltaTime, ChunkManager chunks, Vector3[] foci)
+    public void Update(float deltaTime, ChunkManager chunks, Vector3[] foci, in WeatheringInputs inputs)
     {
-        var passes = MathF.Min(deltaTime / SimulationConfig.RandomTickSeconds, SimulationConfig.MaxRandomTicksPerFrame);
+        var passes = MathF.Min(deltaTime / SimulationConfig.RandomTickSeconds, SimulationConfig.MaxRandomTicksPerFrame) * Speed;
         _owed += passes * RadiusOffsets.Length;
         var due = (int)_owed;
-        if (due <= 0) return;
         _owed -= due;
 
+        _cells.Inputs = inputs;
         _cells.BeginFrame(chunks);
         for (; due > 0; due--)
         {
             TickChunksAt(RadiusOffsets[_next], chunks, foci);
             _next = (_next + 1) % RadiusOffsets.Length;
         }
+        _weatherDraw.Update(passes, _cells, foci, inputs);
         _cells.FlushDirty();
     }
 
@@ -119,11 +137,25 @@ public sealed class RandomTickManager
     /// Test seam: runs the behavior of the block in world cell (x, y, z) once, as if the tick had drawn it.
     /// Does nothing for an unloaded cell or a block with no behavior.
     /// </summary>
-    internal void ForceTick(ChunkManager chunks, int x, int y, int z)
+    internal void ForceTick(ChunkManager chunks, int x, int y, int z, WeatheringInputs? inputs = null)
     {
+        _cells.Inputs = inputs ?? WeatheringInputs.Calm;
         _cells.BeginFrame(chunks);
         if (_cells.TryGetCell(x, y, z, out var id, out var state))
             _behaviorById[id]?.Tick(_cells, BlockType.ById[id]!, x, y, z, state);
+        _cells.FlushDirty();
+    }
+
+    /// <summary>
+    /// Test seam: hands the column (x, z) to the weather draw's behaviors active under <paramref name="inputs"/> as if
+    /// the draw had picked it and passed its chance, its exposed top searched from chunk height
+    /// <paramref name="focusChunkY"/>.
+    /// </summary>
+    internal void ForceSnowfall(ChunkManager chunks, in WeatheringInputs inputs, int x, int z, int focusChunkY)
+    {
+        _cells.Inputs = inputs;
+        _cells.BeginFrame(chunks);
+        _weatherDraw.ForceColumn(_cells, inputs, x, z, focusChunkY);
         _cells.FlushDirty();
     }
 

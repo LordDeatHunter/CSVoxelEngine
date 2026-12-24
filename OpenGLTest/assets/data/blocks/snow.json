@@ -16,6 +16,9 @@
   "replaceableByPlacement": true,
   "stackMax": 16,
   "stackSolidAt": 16,
+  // Heat in reach takes a layer at a time, and out of the cold the sun thaws it slowly (Melt); falling snow builds it
+  // up from the weather draw (Snowfall), not from its own tick
+  "randomTick": { "behavior": "melt" },
   "loot": "snow",
   "footstepDust": true
 }

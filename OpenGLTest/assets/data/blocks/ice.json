@@ -3,6 +3,8 @@
   "model": { "parent": "block/cube_all", "textures": { "all": "ice" } },
   "hardness": 3,
   "meltsTo": "water",
+  // Heat in reach melts it the way breaking it does: to air the water around may flow into, never a new source (Melt)
+  "randomTick": { "behavior": "melt" },
   "friction": 0.95,
   "sfx": "hit_glass",
   "translucent": true,
