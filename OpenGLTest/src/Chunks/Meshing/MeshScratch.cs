@@ -79,6 +79,11 @@ internal sealed class MeshScratch
     /// at rest.</summary>
     internal readonly ColumnTerrain[] Columns = new ColumnTerrain[9];
 
+    /// <summary>The heaters of the chunk below whose heat climbs into the one being built (<see cref="HotWaterCells"/>),
+    /// and whether there are any; filled before the neighbors are cleared.</summary>
+    internal readonly ushort[] HeatersBelow = new ushort[Chunk.BlockCount];
+    internal bool AnyHeatersBelow;
+
     internal void ClearColumns() => Array.Clear(Columns, 0, Columns.Length);
 
     /// <summary>The four corners of one biome-tinted or fringed face in <see cref="VoxelEmitter"/>: AO shade, smooth

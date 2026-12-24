@@ -126,6 +126,9 @@ public sealed class StatusEffectBlockWriter(ChunkManager chunks, FluidManager fl
         // A falling cube sinking through the water owns its cell: never freeze around it
         if (BlockType.IsFluid(id) && falling.OverlapsAny(x, y, z))
             return false;
+        // Hot water (a hot spring's, kept hot by the sulfur under it) never freezes
+        if (BlockType.IsFluid(id) && newId == BlockType.FreezesToById[id] && chunks.IsHotWater(x, y, z))
+            return false;
 
         var chunk = chunks.ChunkAt(x, y, z);
         if (chunk == null)

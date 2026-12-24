@@ -123,13 +123,25 @@ public static class PebbleGenerator
     /// <summary>Packs a player pile: total stones with that many obsidian among them.</summary>
     public static byte StateFor(int total, int obsidian) => (byte)(total + (obsidian << 2));
 
-    /// <summary>Unpacks a player-pile state; false for worldgen 0 and malformed values.</summary>
+    /// <summary>Unpacks an explicit pile state; false for worldgen 0 and malformed values. A pile of at most
+    /// <see cref="PackedMax"/> stones packs its total in the low two bits and its secondary stones over them; a bigger pile
+    /// (a <c>stackMax</c> over that, the magnetite pile) mixes in no second rock and the whole byte is its total, which
+    /// <see cref="StateFor"/> writes the same way for a secondary of 0.</summary>
     public static bool TryDecode(byte state, int max, out int total, out int obsidian)
     {
+        if (max > PackedMax)
+        {
+            total = state;
+            obsidian = 0;
+            return total >= 1 && total <= max;
+        }
         total = state & 3;
         obsidian = state >> 2;
         return total >= 1 && total <= max && obsidian >= 0 && obsidian <= total;
     }
+
+    /// <summary>The most stones a pile whose state packs a secondary count can hold.</summary>
+    public const int PackedMax = 3;
 
     /// <summary>Layout rotation (0-3 quarter turns) so same-count neighbors don't look identical.</summary>
     public static int VariantAt(int x, int z) => (int)(LayoutHash(x, z, VariantSalt) * 4f);
@@ -200,17 +212,35 @@ public static class PebbleGenerator
             (2, _) => (0.73f, 0.73f),
             (3, 0) => (0.22f, 0.71f),
             (3, 1) => (0.725f, 0.725f),
-            _ => (0.46f, 0.24f),
+            (3, _) => (0.46f, 0.24f),
+            // The bigger piles (a stackMax over three): a loose ring with one stone toward the middle
+            (4, 0) => (0.24f, 0.26f),
+            (4, 1) => (0.74f, 0.22f),
+            (4, 2) => (0.76f, 0.72f),
+            (4, _) => (0.27f, 0.75f),
+            (5, 0) => (0.2f, 0.22f),
+            (5, 1) => (0.78f, 0.2f),
+            (5, 2) => (0.8f, 0.78f),
+            (5, 3) => (0.22f, 0.8f),
+            (5, _) => (0.5f, 0.5f),
+            (_, 0) => (0.2f, 0.2f),
+            (_, 1) => (0.55f, 0.18f),
+            (_, 2) => (0.82f, 0.42f),
+            (_, 3) => (0.78f, 0.8f),
+            (_, 4) => (0.38f, 0.8f),
+            _ => (0.3f, 0.5f),
         };
 
         for (var r = 0; r < (variant & 3); r++)
             (cx, cz) = (1f - cz, cx);
     }
 
-    /// <summary>Edge length of one stone, in blocks: an integer 4-8 true texels.</summary>
-    public static float SizeAt(int x, int z, int i)
+    /// <summary>Edge length of one stone, in blocks: an integer 4-8 true texels, the largest stone a little smaller in a
+    /// pile of more than three, so a big pile's stones do not run into each other.</summary>
+    public static float SizeAt(int x, int z, int i, int count = 1)
     {
-        var range = WorldFeatureConfig.PebbleMaxSizeTexels - WorldFeatureConfig.PebbleMinSizeTexels + 1;
+        var maxTexels = count > PackedMax ? WorldFeatureConfig.PebbleMaxSizeTexels - 2 : WorldFeatureConfig.PebbleMaxSizeTexels;
+        var range = maxTexels - WorldFeatureConfig.PebbleMinSizeTexels + 1;
         return (WorldFeatureConfig.PebbleMinSizeTexels + (int)(LayoutHash(x, z, SizeSalt, i) * range)) / (float)TexelsPerBlock;
     }
 

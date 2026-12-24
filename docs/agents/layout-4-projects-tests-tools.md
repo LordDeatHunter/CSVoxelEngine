@@ -192,7 +192,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   movement and intent rules, operators, the loopback GameServer and the server-mode World
                                #   (a client's volcano map read, marked and spent on the server: MapServerTests;
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
-                               #   the Arcanum's scans judged for two clients, the study sent to its owner: BookScanServerTests);
+                               #   the Arcanum's scans judged for two clients, the study sent to its owner: BookScanServerTests;
+                               #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters
@@ -205,8 +206,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the saved-player restore,
                                #   the bow string's geometry (BowStringTests), pick grip and recovery (PickaxeMotionTests),
                                #   eating reach and once-per-bite crumbs (EatingPoseTests)
-    Climate/                   # the climate: gauges, threshold, hits, slowdown, zones, the probe, protection, the frost
-                               #   crystals' easing, melt and flash (FrostVignetteTests)
+    Climate/                   # the climate: gauges, threshold, hits, slowdown, zones, the probe (hot water's warmth and its
+                               #   afterglow), protection, the frost crystals' easing, melt and flash (FrostVignetteTests)
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
                                #   the Hi-Z occlusion twins (HizOcclusionTests), the Auto render scale (AutoRenderScaleTests)
@@ -223,7 +224,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   software and unknown hardware, the GPU kind from real strings) and the presets
                                #   (apply every option, Custom after an edit, first start vs a saved file, Reset), the
                                #   VOXEL_GRAPHICS override's token order and rejects (GraphicsOverrideTests)
-  Simulation/                  # the main-thread simulations: fluids, falling blocks, leaf decay, tree growth
+  Simulation/                  # the main-thread simulations: fluids (hot water: HotWaterTests), falling blocks, leaf decay, tree growth
                                #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
                                #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
                                #   MudTests: dirt soaking to mud on its tick; FarmlandTickTests: moisture reach, crops grow
@@ -336,13 +337,15 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   pools without dry pits and mangrove roots that all end on the ground
     Features/                  # every feature generator (mirrors src/WorldGen/Features); TablelandTests cover the
                                #   tableland stair, mask zeros, real treads and the desert risers' strata; BigBoulderTests
-                               #   the Legacy gate, firm ground, cross-border identity, trunk clearance and purity
-      Underground/             # coal, malachite, hematite, tin, frostburn, vulcanite, the barrier, gravel pockets, cave life (mirrors src/WorldGen/Features/Underground)
+                               #   the Legacy gate, firm ground, cross-border identity, trunk clearance and purity; SulfurDepositsTests the
+                               #   scorchlands' and hell's sulfur share
+      Underground/             # coal, malachite, hematite, tin, frostburn, vulcanite, the barrier, gravel pockets, cave life, hot springs (HotSpringTests: shore, sizes, sulfur floor, purity, Meets) (mirrors src/WorldGen/Features/Underground)
     Caves/                     # the cave biomes: point query equals stamp, the map, bands, determinism, safe palettes,
                                #   the desert sinkholes (DesertSinkholeTests: desert only, open shaft, no hanging sand, seams),
                                #   the cave shape and worm factor, the ore richness, the exclusive ores, and the spot
                                #   finder behind cave-biomes.json, the eye probe (EyeCaveBiomeProbeTests), the cave
-                               #   dressing's rules and its spot finder (CaveDressingTests, CaveDressingSpotTests), the
+                               #   dressing's rules and its spot finder (CaveDressingTests, CaveDressingSpotTests), the saltpeter and
+                               #   magnetite (CaveMineralsTests), the
                                #   jungle groves (JungleGroveTests) (mirrors
                                #   src/WorldGen/Caves)
     Coast/                     # shore kinds per climate, low cliffs, offshore feature sites, shapes and stamp

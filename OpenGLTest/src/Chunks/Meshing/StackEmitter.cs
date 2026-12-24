@@ -50,7 +50,7 @@ internal static class StackEmitter
         for (var b = 0; b < count; b++)
         {
             PebbleGenerator.GetCenter(count, variant, b, out var cx, out var cz);
-            var s = PebbleGenerator.SizeAt(worldX, worldZ, b);
+            var s = PebbleGenerator.SizeAt(worldX, worldZ, b, count);
             var angle = PebbleGenerator.AngleAt(worldX, worldZ, b);
             var cos = MathF.Cos(angle);
             var sin = MathF.Sin(angle);

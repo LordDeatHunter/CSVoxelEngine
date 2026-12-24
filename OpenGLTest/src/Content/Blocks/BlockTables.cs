@@ -109,6 +109,8 @@ internal static class BlockTables
         BlockType.FlammableById = new bool[idCount];
         BlockType.FreezesToById = new ushort[idCount];
         BlockType.MeltsToById = new ushort[idCount];
+        BlockType.HeatsWaterById = new byte[idCount];
+        BlockType.MaxHeatsWaterReach = 0;
         BlockType.SubmergedInById = new ushort[idCount];
         BlockType.UnbreakableById = new bool[idCount];
         BlockType.SiteLockedById = new bool[idCount];

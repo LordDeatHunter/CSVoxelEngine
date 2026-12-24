@@ -63,6 +63,8 @@ internal sealed class WorldgenStageTimer
         Mud,
         /// <summary>LavaGenerator.Stamp.</summary>
         Lava,
+        /// <summary>SulfurDeposits.StampScorch: the scorchlands' sulfur crusts and mounds.</summary>
+        Sulfur,
         /// <summary>TreeGenerator.Stamp.</summary>
         Trees,
         /// <summary>FallenLogGenerator.Stamp.</summary>
@@ -113,6 +115,8 @@ internal sealed class WorldgenStageTimer
         CoastFeatures,
         /// <summary>CaveDressing.Stamp: scattered webs, vines, loam and ice.</summary>
         CaveDressing,
+        /// <summary>CaveMinerals.Stamp: saltpeter crust and magnetite piles.</summary>
+        CaveMinerals,
         /// <summary>DesertSinkholes.Stamp: the banded shafts, their caverns and tunnels.</summary>
         DesertSinkholes,
         /// <summary>JungleGroves.Stamp: the forested caverns deep under the jungle.</summary>
@@ -183,7 +187,7 @@ internal sealed class WorldgenStageTimer
         Barrier,
         /// <summary>HellGenerator.Stamp.</summary>
         Hell,
-        /// <summary>VulcaniteGenerator.Stamp, over the barrier band's and hell's basalt.</summary>
+        /// <summary>VulcaniteGenerator.Stamp, over the barrier band's and hell's basalt, and hell's sulfur pockets.</summary>
         Vulcanite,
         /// <summary>HellTrees.Stamp (the trees grown on a cache miss included).</summary>
         HellTrees,

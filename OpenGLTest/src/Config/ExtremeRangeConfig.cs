@@ -12,7 +12,7 @@ public static class ExtremeRangeConfig
     /// <summary>Master switch, a multiplier so the compiler never flags the dead branch.</summary>
     public static readonly float Enabled = WorldgenSwitches.Share("ExtremeRange");
 
-    // --- Seed offsets (audited unused; 225-229 are left to the BIOMEGEN free list) ---
+    // --- Seed offsets (audited unused; 225 is SulfurDeposits', 226-229 are left to the BIOMEGEN free list) ---
     public const int RegionSeedOffset = 271;
     public const int SpineSeedOffset = 272;
     public const int SpineWarpSeedOffset = 273;

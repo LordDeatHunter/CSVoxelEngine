@@ -139,6 +139,7 @@ public static class WorldSeed
         FrostburnGenerator.Reseed();
         RockSaltGenerator.Reseed();
         VulcaniteGenerator.Reseed();
+        SulfurDeposits.Reseed();
         BarrierGenerator.Reseed();
         HellGenerator.Reseed();
         HellBiomes.Reseed();

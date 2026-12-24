@@ -171,6 +171,8 @@ public sealed record BlockType
     internal static bool[] FlammableById = new bool[256];
     internal static ushort[] FreezesToById = new ushort[256];
     internal static ushort[] MeltsToById = new ushort[256];
+    // How many cells over a block water stays hot (HotWater); zero for every block that heats nothing
+    internal static byte[] HeatsWaterById = new byte[256];
     // The fluid a submerged plant's cell holds (kelp in water); zero for every other block
     internal static ushort[] SubmergedInById = new ushort[256];
 
@@ -700,6 +702,18 @@ public sealed record BlockType
 
     /// <summary>Whether the block warms only a body under a roof (its <c>warms.sheltered</c>, a torch).</summary>
     public bool WarmsSheltered { get; init; }
+
+    /// <summary>How many cells over the block water stays hot (its <c>heatsWater</c>; 0 heats nothing,
+    /// <see cref="Simulation.Fluids.HotWater"/>).</summary>
+    public byte HeatsWaterReach { get; init; }
+
+    /// <summary>The <see cref="HeatsWaterReach"/> of <paramref name="blockId"/> (0 for an unknown id).</summary>
+    public static int HeatsWaterReachOf(ushort blockId) =>
+        blockId < HeatsWaterById.Length ? HeatsWaterById[blockId] : 0;
+
+    /// <summary>The farthest any loaded block heats water over itself: an edit of a heater dirties the chunks this far
+    /// over it (<see cref="Chunks.Meshing.ChunkMeshScheduler.MarkEditDirty"/>).</summary>
+    public static int MaxHeatsWaterReach { get; internal set; }
 
     /// <summary>Whether <paramref name="blockId"/> is a flame water puts out (<see cref="Douses"/>).</summary>
     public static bool IsDoused(ushort blockId) => ById[blockId]?.Douses == true;

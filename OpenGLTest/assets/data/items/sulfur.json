@@ -1,0 +1,7 @@
+{
+  // Sulfur, mined from sulfur deposits (sulfur_block: hot spring floors, the scorchlands, hell). One of the three parts of
+  // black powder. The sprite is placeholder art (USER_TODO.md).
+  "name": "Sulfur",
+  "description": "A yellow, foul-smelling mineral from hot springs and scorched land. Water over it stays hot.",
+  "texture": "assets/textures/items/sulfur.png"
+}

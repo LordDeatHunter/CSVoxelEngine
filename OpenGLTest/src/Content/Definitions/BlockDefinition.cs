@@ -251,6 +251,12 @@ public sealed class BlockDefinition
     /// nothing.</summary>
     public WarmsDefinition? Warms { get; set; }
 
+    /// <summary>How many cells over this block water stays hot (sulfur): a water cell touching the block on any face, or
+    /// standing at most this many cells over it, steams, never freezes and warms a body in it
+    /// (<see cref="Simulation.Fluids.HotWater"/>). 1..<see cref="SimulationConfig.HeatsWaterReachLimit"/>; omitted heats
+    /// nothing.</summary>
+    public int? HeatsWater { get; set; }
+
     /// <summary>A block's <c>warms</c> object: how far its warmth reaches and whether it needs a roof over the body.</summary>
     public sealed class WarmsDefinition
     {

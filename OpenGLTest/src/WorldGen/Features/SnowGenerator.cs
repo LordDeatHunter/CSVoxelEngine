@@ -206,6 +206,9 @@ public static class SnowGenerator
         var seaBlock = TerrainGenerator.SeaBlock;
         var iceBlock = TerrainGenerator.IceBlock;
         var snowBlock = TerrainGenerator.SnowBlock;
+        // A hot spring's warmth keeps the snow off its bank (one box test per chunk, the site read only inside it)
+        var springs = WorldFeatureConfig.HotSpringsEnabled
+                      && HotSpringGenerator.Meets(worldX0, worldZ0, worldX0 + Chunk.SizeMask, worldZ0 + Chunk.SizeMask);
 
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
@@ -245,8 +248,9 @@ public static class SnowGenerator
                 if (!HasSnow(worldX, worldZ, ColdWeightAt(worldX, worldZ, height))) continue;
                 // A wild massif's steepest faces shed their snow in patches, so the rock shows through
                 if (WildMassifs.ShedsSnow(worldX, worldZ)) continue;
-                // No snow settles on a lava lake's warm obsidian shore
+                // No snow settles on a lava lake's warm obsidian shore, nor on a hot spring's bank
                 if (LavaPoolCrust.IsShore(column, x, z, worldX0, worldZ0)) continue;
+                if (springs && HotSpringGenerator.IsSite(worldX, worldZ)) continue;
             }
 
             var snowLy = surfaceLy + 1;

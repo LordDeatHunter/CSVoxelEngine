@@ -72,6 +72,8 @@ internal static class ChunkMeshBuilder
             Span<ushort> lampIds = stackalloc ushort[MaxLampIds];
             var emitterChunks = EmitterChunks(neighborBlocks, lampIds, out var lampIdCount);
             var visibility = ChunkVisibility.Compute(neighborBlocks[13]!);
+            // The chunk below's heaters, for the hot water vents (slot 10 is the -y face neighbor)
+            scratch.AnyHeatersBelow = !lightOnly && HotWaterCells.FillBelow(neighborBlocks[10], scratch.HeatersBelow);
             scratch.ClearNeighbors();
             Array.Clear(sunLight, 0, LightCount);
             Array.Clear(blockLight, 0, LightCount);

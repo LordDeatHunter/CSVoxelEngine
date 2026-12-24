@@ -126,11 +126,10 @@ public sealed class S2aTerrainTests(ITestOutputHelper output)
             Assert.True(OasisGenerator.IsDisc(ringX, oasisZ));
             Assert.Equal(TerrainGenerator.NoWater, ring.Water);
 
-            const int springX = -1533;
-            const int springZ = 1597;
-            Assert.True(HotSpringGenerator.TryGetSite(springX, springZ, out var springLevel));
+            var site = FirstSpring();
+            var (springX, springZ) = (site.X, site.Z);
             var spring = Read(springX, springZ, ref probes);
-            Assert.Equal(springLevel, spring.Water);
+            Assert.Equal(site.Level, spring.Water);
             Assert.True(spring.Height < spring.Water);
             output.WriteLine($"oasis ({oasisX},{oasisZ}) floor {oasis.Height}, water {oasis.Water}, ring {ring.Height}/{ring.Water}; spring ({springX},{springZ}) floor {spring.Height}, water {spring.Water}");
         }
@@ -139,6 +138,19 @@ public sealed class S2aTerrainTests(ITestOutputHelper output)
             output.WriteLine($"S2 owner direct final-column probes: {probes}");
             WorldSeed.Apply(WorldSeed.Default);
         }
+    }
+
+    // The first hot spring of the cells round the origin, nearest rings first
+    private static HotSpringSite FirstSpring()
+    {
+        for (var r = 0; r <= 40; r++)
+        for (var cellX = -r; cellX <= r; cellX++)
+        for (var cellZ = -r; cellZ <= r; cellZ++)
+        {
+            if (Math.Max(Math.Abs(cellX), Math.Abs(cellZ)) != r) continue;
+            if (HotSpringGenerator.SiteInCell(cellX, cellZ) is { } site) return site;
+        }
+        throw new InvalidOperationException("no hot spring in the cells scanned");
     }
 
     [Fact]

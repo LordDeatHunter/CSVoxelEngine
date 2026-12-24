@@ -1,0 +1,7 @@
+{
+  // Saltpeter, scraped from the crust on the walls of dry caves (saltpeter_crust). One of the three parts of black
+  // powder. The sprite is placeholder art (USER_TODO.md).
+  "name": "Saltpeter",
+  "description": "White crystals scraped from the walls of dry caves under the desert, steppe and savanna.",
+  "texture": "assets/textures/items/saltpeter.png"
+}

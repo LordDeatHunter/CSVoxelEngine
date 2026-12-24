@@ -425,6 +425,19 @@ internal static class BlockFieldRules
         return radius;
     }
 
+    /// <summary>The <c>heatsWater</c> reach: 0 when omitted, else 1..<see cref="SimulationConfig.HeatsWaterReachLimit"/>, on a
+    /// solid non-fluid block only (the water it heats stands over it).</summary>
+    internal static byte ParseHeatsWater(BlockDefinition definition, bool solid, bool fluid, string path)
+    {
+        if (definition.HeatsWater is not { } reach) return 0;
+        if (reach < 1 || reach > SimulationConfig.HeatsWaterReachLimit)
+            throw new InvalidOperationException(
+                $"Block '{path}' has heatsWater {reach}; expected 1..{SimulationConfig.HeatsWaterReachLimit}.");
+        if (!solid || fluid)
+            throw new InvalidOperationException($"Block '{path}' heats water but is not a solid block.");
+        return (byte)reach;
+    }
+
     /// <summary>The block's <c>climbable</c> flag: only a block the body can be inside (not solid, not a fluid) is climbed.</summary>
     internal static bool ParseClimbable(BlockDefinition definition, bool solid, bool fluid, string path)
     {
