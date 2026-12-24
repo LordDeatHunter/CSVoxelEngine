@@ -1,9 +1,9 @@
 {
   "title": "Turning Point",
-  "description": "At your workbench with a saw, cut planks into a wooden gear and a shaft, and build a hand crank on the shaft. Right-click it to spin everything joined to it along its axis.",
+  "description": "At your workbench with a saw, cut planks into a wooden gear and a shaft, and build a hand crank from them and a copper plate. Right-click it to spin everything joined to it along its axis.",
   "icon": "hand_crank",
   "pos": [4, 5.5],
-  "parents": ["saw_bench"],
+  "parents": ["saw_bench", "metal_plate"],
   "requirements": [
     { "type": "craft", "item": "item/wooden_gear" },
     { "type": "craft", "item": "hand_crank" }

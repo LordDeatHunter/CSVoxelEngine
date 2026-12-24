@@ -1,6 +1,6 @@
 {
   "title": "Tireless Smith",
-  "description": "Set a trip hammer over a work station and turn it with a water wheel: it lands the station's hits by itself, three times as fast as a bronze hammer, and keeps making what it last made while a pipe feeds the stack.",
+  "description": "Set a trip hammer over a work station and turn it with a water wheel: it lands the station's hits by itself, three times as fast as a bronze hammer, and keeps making what it last made while a pipe feeds the stack: plates by the chestful.",
   "icon": "trip_hammer",
   "pos": [2, 8.5],
   "parents": ["water_wheel", "anvil"],

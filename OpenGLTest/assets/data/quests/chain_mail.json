@@ -1,6 +1,6 @@
 {
   "title": "Chain Mail",
-  "description": "Stack ingots on the anvil and hammer them into chain. Then stack 32 lengths of chain with two leather beside them and hammer out a tunic: every metal armor piece is hammered from chain.",
+  "description": "Stack ingots on the anvil, pick the chain with the hammer's right-click and hammer it out. Then stack 32 lengths of chain with two leather beside them and hammer out a tunic: every metal armor piece is hammered from chain.",
   "icon": "item/bronze_chain",
   "pos": [-3, 12],
   "parents": ["anvil"],

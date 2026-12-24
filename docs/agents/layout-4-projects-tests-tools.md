@@ -103,7 +103,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   recipes, status effects and the status block flags, the tower lock blocks, the
                                #   pacing relations (PacingTests: digging per kit, chain steps, boss margins; ZoneLadderTests: each
                                #   zone's mobs against its kit, the kit below and two below; ProgressionReachabilityTests:
-                               #   every recipe, drop and furnace part walked from an empty pack by zone; ChainArmorTests:
+                               #   every recipe, drop and furnace part walked from an empty pack by zone, and every machine built
+                               #   from a metal plate; ChainArmorTests:
                                #   armor from chain with a second input, each set's blows), the volcano
                                #   map's underground-only chests (VolcanoMapLootTests) (flat);
                                #   Blocks/ holds the per-id tables and WideIdRegistryTests (a registry past
