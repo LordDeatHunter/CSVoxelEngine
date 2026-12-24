@@ -7,8 +7,8 @@ namespace VoxelEngine.Tests.Player.Climate;
 
 /// <summary>
 /// Where the climate reaches (<see cref="ClimateZones"/>): hell and the volcano are hot at any depth; the charred land is
-/// the scorch, the frozen wasteland the frozen cold and the taiga or a snowy peak the taiga's, but only near the
-/// surface: deep caves and the sky layer are sheltered; every other biome is mild.
+/// the scorch, the frozen wasteland the frozen cold and the taiga the taiga's, in their caves as on the ground; a snowy
+/// peak is cold only near its top; the sky layer and every other biome are mild.
 /// </summary>
 public sealed class ClimateZonesTests
 {
@@ -38,21 +38,23 @@ public sealed class ClimateZonesTests
     public void TheSurfaceTakesItsBiomesClimate(Biome biome, HeatLevel heat, ColdLevel cold)
     {
         Assert.Equal((heat, cold), ClimateZones.At(Surface + 2, biome, Surface, volcano: false, snowyPeak: false));
-        // A little underground (a shallow cave, a dug-in hut) is still out in it
-        Assert.Equal((heat, cold), ClimateZones.At(Surface - ClimateConfig.ShelterDepthBlocks + 1, biome, Surface, false, false));
+        // And so do its caves, right down to the barrier over hell
+        Assert.Equal((heat, cold), ClimateZones.At(Surface - ClimateConfig.ShelterDepthBlocks - 1, biome, Surface, false, false));
+        Assert.Equal((heat, cold), ClimateZones.At(WorldGenerationConfig.BarrierTopY + 1, biome, Surface, false, false));
     }
 
     [Theory]
     [InlineData(Biome.Charred)]
     [InlineData(Biome.Frozen)]
     [InlineData(Biome.Taiga)]
-    public void DeepCavesAndTheSkyAreSheltered(Biome biome)
-    {
-        Assert.Equal((HeatLevel.None, ColdLevel.None),
-            ClimateZones.At(Surface - ClimateConfig.ShelterDepthBlocks - 1, biome, Surface, false, snowyPeak: true));
+    public void TheSkyIsSheltered(Biome biome) =>
         Assert.Equal((HeatLevel.None, ColdLevel.None),
             ClimateZones.At(SkyIslandConfig.CloudSeaBottomY + 10, biome, Surface, false, snowyPeak: true));
-    }
+
+    [Fact]
+    public void ASnowyPeaksColdStaysOutOfTheCavesDeepUnderIt() =>
+        Assert.Equal((HeatLevel.None, ColdLevel.None),
+            ClimateZones.At(Surface - ClimateConfig.ShelterDepthBlocks - 1, Biome.Forest, Surface, false, snowyPeak: true));
 
     [Fact]
     public void ASnowyPeakIsColdLikeTheTaigaButNeverHotLand()

@@ -1,6 +1,6 @@
 {
   "title": "Biting Cold",
-  "description": "North of the forests the ground is frost stone and the cold gauge fills. Fire, shelter and warm clothes empty it; at full it hurts. Bring back a piece of the frozen ground.",
+  "description": "North of the forests the ground is frost stone and the cold gauge fills. Fire and warm clothes hold it off, in the caves below too; near full it hurts. Bring back a piece of the frozen ground.",
   "icon": "block/cobbled_frost_stone",
   "pos": [10, -7.5],
   "requirements": [

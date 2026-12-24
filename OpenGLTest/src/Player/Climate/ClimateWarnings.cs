@@ -8,7 +8,7 @@ namespace VoxelEngine.Player.Climate;
 public sealed class ClimateWarnings
 {
     /// <summary>The line when the heat gauge reaches its threshold and starts to drain health.</summary>
-    public const string HeatLine = "The heat is wearing you down: find water or shade";
+    public const string HeatLine = "The heat is wearing you down: find water or cooler ground";
 
     /// <summary>The line when the cold gauge reaches its threshold and starts to hit.</summary>
     public const string ColdLine = "The cold bites: get to a fire or wrap up warm";

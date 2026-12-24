@@ -15,8 +15,9 @@ namespace VoxelEngine.Player.Climate;
 /// volcano footprint and snowy-peak altitude); every <see cref="ClimateConfig.ProbeSeconds"/> it scans the cells around
 /// the eye for warmth: a lit fire cell (a campfire, kiln or bloomery, given as <c>fires</c>) within
 /// <see cref="ClimateConfig.CampfireWarmRadius"/>, or a block whose JSON <c>warms</c> it within that block's own radius
-/// (a <c>sheltered</c> one, a torch, only under a roof), whether a roof covers the eye (which keeps falling snow
-/// off it), and whether the body is in hot water (<see cref="PlayerBodyProbe.InHotWater"/>, water a hot spring's sulfur
+/// (a <c>sheltered</c> one, a torch, only under a roof), whether a roof covers the eye (which keeps falling snow and
+/// storms off it, as being deep underground does, where the night does not reach either), and whether the body is in hot
+/// water (<see cref="PlayerBodyProbe.InHotWater"/>, water a hot spring's sulfur
 /// keeps hot), which warms it like a fire with no worn warmth at all, and keeps it warm for
 /// <see cref="ClimateConfig.HotWaterAfterglowSeconds"/> after it climbs out.
 /// </summary>
@@ -25,6 +26,7 @@ public sealed class ClimateProbe
     private float _scanTimer;
     private bool _warmed;
     private bool _roofed;
+    private bool _deep;
     private float _afterglow;
 
     /// <summary>Whether the last scan found the body warmed by a fire (for tests and the debug overlay).</summary>
@@ -36,8 +38,8 @@ public sealed class ClimateProbe
 
     /// <summary>
     /// The conditions at <paramref name="eye"/>: <paramref name="inWater"/> is the body's water test,
-    /// <paramref name="sky"/> the night and precipitation of the world's clock and weather, <paramref name="fires"/> the
-    /// lit fire cells to warm by. An eye over a chunk that is not loaded is mild (nothing is judged blind).
+    /// <paramref name="sky"/> the night, precipitation and storm of the world's clock and weather,
+    /// <paramref name="fires"/> the lit fire cells to warm by. An eye over a chunk that is not loaded is mild (nothing is judged blind).
     /// </summary>
     public ClimateConditions Sample(float deltaTime, ChunkManager chunks, Vector3 eye, bool inWater, ClimateSky sky,
         IReadOnlyList<IReadOnlyList<Vector3>> fires)
@@ -54,15 +56,16 @@ public sealed class ClimateProbe
         if (_scanTimer <= 0f)
         {
             _scanTimer = ClimateConfig.ProbeSeconds;
-            _roofed = RoofOver(chunks, x, y, z);
+            _deep = ClimateZones.IsDeep(y, SurfaceHeightAt(chunks, x, z));
+            _roofed = _deep || RoofOver(chunks, x, y, z);
             _warmed = NearFire(eye, fires) || NearWarmingBlock(chunks, eye, x, y, z, _roofed);
             if (inWater && PlayerBodyProbe.InHotWater(eye, chunks))
                 _afterglow = ClimateConfig.HotWaterAfterglowSeconds;
         }
 
         var (heat, cold) = ZoneAt(chunks, x, y, z);
-        return new ClimateConditions(heat, cold, inWater, _warmed || HotWaterWarmed, sky.Night,
-            _roofed ? 0f : sky.Precipitation);
+        return new ClimateConditions(heat, cold, inWater, _warmed || HotWaterWarmed, sky.Night && !_deep,
+            _roofed ? 0f : sky.Precipitation, _roofed ? 0f : sky.Storm);
     }
 
     /// <summary>The heat and cold of the cell (x, y, z) over <paramref name="chunks"/>' world source.</summary>
@@ -82,6 +85,11 @@ public sealed class ClimateProbe
                         && SnowGenerator.ColdWeightAt(x, z, height) >= WorldGenerationConfig.SnowFullColdThreshold;
         return ClimateZones.At(y, biome, height, volcano, snowyPeak);
     }
+
+    // The terrain top of the column at (x, z)
+    private static int SurfaceHeightAt(ChunkManager chunks, int x, int z) =>
+        chunks.WorldSource.GetColumn(x >> Chunk.SizeShift, z >> Chunk.SizeShift)
+            .Heights[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)];
 
     // A solid block in the RoofScanBlocks cells over the eye
     private static bool RoofOver(ChunkManager chunks, int x, int y, int z)

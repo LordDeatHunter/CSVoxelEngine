@@ -271,14 +271,18 @@ equipment; `GameServerTests.AWornHealthRegenRingHealsMidFightOnTheServerAndItsCl
 **Climate: heat and cold.** Every player carries two gauges, 0..1 (`PlayerHealth.Exposure`, a `ClimateExposure`,
 GL-free, tuning in `ClimateConfig`), stepped where the world is authoritative: singleplayer's `LocalPlayer` and the
 server's `ServerPlayer.TickStatus`, each from one `ClimateProbe` per player (the column under the eye, a fire scan every
-`ProbeSeconds`, the roof above, the sky's night and precipitation from `ClimateSurroundings`). `ClimateZones` is the pure
+`ProbeSeconds`, the roof above, the sky's night, precipitation and storm from `ClimateSurroundings`). `ClimateZones` is the pure
 rule of where: hell (at or under `BarrierTopY`) and a volcano's footprint are the **deep heat** at any depth, Charred land
 the **scorch** (Dynamic worlds only), the frozen wasteland the **frozen** cold and the taiga or any snowy peak the **taiga**
-cold; an eye more than `ShelterDepthBlocks` under its column's top, or in the sky layer, is sheltered from the surface
-climate. Creative empties both gauges. **Heat** fills over `ScorchFillSeconds`/`DeepHeatFillSeconds` (stretched by the
-worn cooling share), empties away from it (`HeatCoolSeconds`) and fast in water. **Cold** fills over `TaigaFillSeconds`/
-`FrozenFillSeconds`, faster at night, under falling snow or rain with no roof, and in water (the factors multiply), and
-thaws away from it or, faster, by a fire: a lit campfire, kiln or bloomery cell within `CampfireWarmRadius`, or a block
+cold. A biome's heat or cold reaches all the way down its caves to hell; only the sky layer is free of it, and a snowy
+peak's cold stops `ShelterDepthBlocks` under its top. Past that depth (`ClimateZones.IsDeep`) the night and the weather no
+longer reach a body and a torch warms as under a roof. Creative empties both gauges. **Heat** fills over
+`ScorchFillSeconds`/`DeepHeatFillSeconds` (stretched by the worn cooling share, up to `StormHeatFactor` faster in a storm
+under the open sky), empties away from it (`HeatCoolSeconds`) and fast in water. **Cold** fills over `TaigaFillSeconds`/
+`FrozenFillSeconds`, faster at night, under falling snow or rain and in a storm (`StormColdFactor`) with no roof, and in
+water (the factors multiply); the taiga's stops at `ClimateExposure.ColdCeiling`: `TaigaCalmCeiling`, under the threshold,
+so a calm day there never hurts, raised by those factors to at most `TaigaCeiling`, while the frozen wasteland fills the
+gauge. It thaws away from it or, faster, by a fire: a lit campfire, kiln or bloomery cell within `CampfireWarmRadius`, or a block
 whose JSON `warms` (`{ "radius": n, "sheltered"?: bool }`, `BlockType.WarmRadius`) reaches the eye (brazier, magma,
 lava; a torch only under a roof), or a soak in hot water (any body cell in water a `heatsWater` block keeps hot, a hot
 spring's sulfur, `PlayerBodyProbe.InHotWater`; see "Hot water" in `architecture-and-worldgen.md`), which warms like a

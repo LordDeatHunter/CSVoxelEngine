@@ -6,11 +6,13 @@ namespace VoxelEngine.Player.Climate;
 /// <summary>
 /// The climate's two gauges on one player, GL-free: <see cref="Heat"/> and <see cref="Cold"/>, each 0..1.
 /// <see cref="Step"/> advances them where the world is authoritative (singleplayer, the server): a hot place fills the
-/// heat gauge (<see cref="ClimateConfig.ScorchFillSeconds"/>, <see cref="ClimateConfig.DeepHeatFillSeconds"/>) and, from
+/// heat gauge (<see cref="ClimateConfig.ScorchFillSeconds"/>, <see cref="ClimateConfig.DeepHeatFillSeconds"/>, faster in
+/// a storm) and, from
 /// <see cref="ClimateConfig.HurtThreshold"/> on, takes a point of health every
 /// <see cref="ClimateConfig.ScorchDrainSeconds"/> or <see cref="ClimateConfig.DeepHeatDrainSeconds"/>; water or leaving
 /// the heat empties it. A cold place fills the cold gauge (<see cref="ClimateConfig.TaigaFillSeconds"/>,
-/// <see cref="ClimateConfig.FrozenFillSeconds"/>, faster at night, in falling snow under the open sky and in water) and,
+/// <see cref="ClimateConfig.FrozenFillSeconds"/>, faster at night, in falling snow and storms under the open sky and in
+/// water; the taiga's only up to <see cref="ColdCeiling"/>) and,
 /// from the threshold on, lands separate hits (<see cref="ClimateConfig.ColdHitDamage"/>), rare at the threshold and
 /// closer together toward full, each counted in <see cref="ColdHits"/>; a fire or leaving the cold thaws it. Below the
 /// threshold a gauge only shows. Worn protection (<see cref="ClimateProtection"/>) slows both the fill and the harm by
@@ -109,7 +111,8 @@ public sealed class ClimateExposure
         }
 
         var deep = conditions.Heat == HeatLevel.Deep;
-        Heat = Math.Min(1f, Heat + dt * exposed / (deep ? ClimateConfig.DeepHeatFillSeconds : ClimateConfig.ScorchFillSeconds));
+        Heat = Math.Min(1f, Heat + dt * exposed * StormFactor(ClimateConfig.StormHeatFactor, conditions)
+            / (deep ? ClimateConfig.DeepHeatFillSeconds : ClimateConfig.ScorchFillSeconds));
         if (!HeatHurts)
             return 0;
 
@@ -119,8 +122,9 @@ public sealed class ClimateExposure
         return whole;
     }
 
-    // The cold gauge's step: thaw by a fire or out of the cold, else fill by the unprotected share, aggravated by
-    // night, falling snow and water; from the threshold on, land a hit each time the hit clock runs past the interval
+    // The cold gauge's step: thaw by a fire or out of the cold (or down to what a milder cold holds), else fill by the
+    // unprotected share, aggravated by night, falling snow, storms and water; from the threshold on, land a hit each
+    // time the hit clock runs past the interval
     // the gauge sets (long at the threshold, short at full)
     private int StepCold(float dt, in ClimateConditions conditions, in ClimateProtection protection)
     {
@@ -132,8 +136,11 @@ public sealed class ClimateExposure
         }
         else
         {
+            var ceiling = ColdCeiling(conditions);
             var fillSeconds = conditions.Cold == ColdLevel.Frozen ? ClimateConfig.FrozenFillSeconds : ClimateConfig.TaigaFillSeconds;
-            Cold = Math.Min(1f, Cold + dt * exposed / fillSeconds * ColdFactor(conditions));
+            Cold = Cold > ceiling
+                ? Math.Max(ceiling, Cold - dt / ClimateConfig.ColdThawSeconds)
+                : Math.Min(ceiling, Cold + dt * exposed / fillSeconds * ColdFactor(conditions));
         }
 
         if (!ColdHurts)
@@ -161,16 +168,28 @@ public sealed class ClimateExposure
                + (ClimateConfig.ColdHitSecondsAtFull - ClimateConfig.ColdHitSecondsAtThreshold) * t;
     }
 
+    /// <summary>The gauge the cold of <paramref name="conditions"/> fills to: full in the frozen wasteland; in the taiga
+    /// <see cref="ClimateConfig.TaigaCalmCeiling"/>, raised by what makes the cold worse to at most
+    /// <see cref="ClimateConfig.TaigaCeiling"/>.</summary>
+    public static float ColdCeiling(in ClimateConditions conditions) => conditions.Cold == ColdLevel.Frozen
+        ? 1f
+        : Math.Min(ClimateConfig.TaigaCeiling, ClimateConfig.TaigaCalmCeiling * ColdFactor(conditions));
+
     /// <summary>How much faster than its base rate the cold fills under <paramref name="conditions"/>: night, the
-    /// precipitation falling on the body and water each multiply it.</summary>
+    /// precipitation falling on the body, a storm and water each multiply it.</summary>
     public static float ColdFactor(in ClimateConditions conditions)
     {
         var factor = 1f;
         if (conditions.Night) factor *= ClimateConfig.NightColdFactor;
         factor *= 1f + (ClimateConfig.PrecipitationColdFactor - 1f) * Math.Clamp(conditions.Precipitation, 0f, 1f);
+        factor *= StormFactor(ClimateConfig.StormColdFactor, conditions);
         if (conditions.InWater) factor *= ClimateConfig.WaterColdFactor;
         return factor;
     }
+
+    // `atFull` in a full storm over the body, easing to 1 without one
+    private static float StormFactor(float atFull, in ClimateConditions conditions) =>
+        1f + (atFull - 1f) * Math.Clamp(conditions.Storm, 0f, 1f);
 
     // Floored, so a client sees a gauge past the threshold only once the server's is
     private static byte ToNet(float gauge) => (byte)Math.Clamp((int)MathF.Floor(gauge * ClimateConfig.NetSteps), 0, ClimateConfig.NetSteps);

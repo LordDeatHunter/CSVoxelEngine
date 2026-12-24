@@ -15,10 +15,13 @@ public static class ClimateConfig
     // --- Heat (the scorchlands and charred land; hell and the volcano are the deep heat) ---
 
     /// <summary>Seconds an unprotected body takes to fill the heat gauge in the scorchlands.</summary>
-    public const float ScorchFillSeconds = 45f;
+    public const float ScorchFillSeconds = 35f;
 
     /// <summary>Seconds an unprotected body takes to fill the heat gauge in hell or inside the volcano.</summary>
-    public const float DeepHeatFillSeconds = 20f;
+    public const float DeepHeatFillSeconds = 16f;
+
+    /// <summary>How much faster the heat fills in a full storm under the open sky.</summary>
+    public const float StormHeatFactor = 1.75f;
 
     /// <summary>Seconds a full heat gauge takes to empty away from the heat (or fully cooled).</summary>
     public const float HeatCoolSeconds = 12f;
@@ -36,11 +39,21 @@ public static class ClimateConfig
 
     // --- Cold (the taiga, the frozen wasteland and snowy peaks) ---
 
-    /// <summary>Seconds an unprotected body takes to fill the cold gauge in the taiga (and on a snowy peak).</summary>
-    public const float TaigaFillSeconds = 150f;
+    /// <summary>Seconds the taiga's cold (and a snowy peak's) would take to fill the whole gauge of an unprotected body;
+    /// it stops short of that, at <see cref="TaigaCalmCeiling"/> to <see cref="TaigaCeiling"/>.</summary>
+    public const float TaigaFillSeconds = 130f;
+
+    /// <summary>How far the taiga's cold fills the gauge on a calm, dry day or in its caves: under
+    /// <see cref="HurtThreshold"/>, so it shows and slows but never hits. What makes the cold worse (night, snow, a storm,
+    /// water: <c>ClimateExposure.ColdFactor</c>) raises it by as much, at most to <see cref="TaigaCeiling"/>.</summary>
+    public const float TaigaCalmCeiling = 0.6f;
+
+    /// <summary>The most the taiga's cold ever fills the gauge: past the threshold, but short of the full gauge's
+    /// quick hits, which only the frozen wasteland reaches.</summary>
+    public const float TaigaCeiling = 0.85f;
 
     /// <summary>Seconds an unprotected body takes to fill the cold gauge in the frozen wasteland.</summary>
-    public const float FrozenFillSeconds = 50f;
+    public const float FrozenFillSeconds = 38f;
 
     /// <summary>Seconds a full cold gauge takes to empty out of the cold.</summary>
     public const float ColdThawSeconds = 20f;
@@ -59,6 +72,9 @@ public static class ClimateConfig
 
     /// <summary>How much faster the cold fills in falling snow or rain under the open sky, at full precipitation.</summary>
     public const float PrecipitationColdFactor = 1.5f;
+
+    /// <summary>How much faster still the cold fills in a full storm under the open sky, on top of its snow.</summary>
+    public const float StormColdFactor = 1.5f;
 
     /// <summary>How much faster the cold fills with the body in water.</summary>
     public const float WaterColdFactor = 3f;
@@ -82,8 +98,9 @@ public static class ClimateConfig
 
     // --- Where the climate reaches ---
 
-    /// <summary>How deep under its column's terrain top an eye is sheltered from the surface climate: the caves under a
-    /// cold or scorched biome are neither cold nor hot. Hell and the volcano are hot at any depth.</summary>
+    /// <summary>How deep under its column's terrain top an eye is out of the sky's reach: night, snow and storms no
+    /// longer make the climate worse there, and a <c>warms.sheltered</c> block (a torch) warms as under a roof. The
+    /// biome's own heat or cold goes all the way down; only a snowy peak's altitude cold stops here.</summary>
     public const int ShelterDepthBlocks = 12;
 
     /// <summary>How far, in blocks, a lit campfire's warmth reaches.</summary>

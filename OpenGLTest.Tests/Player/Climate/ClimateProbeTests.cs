@@ -54,11 +54,16 @@ public sealed class ClimateProbeTests : IClassFixture<ClimateProbeTests.FrozenPl
     }
 
     [Fact]
-    public void TheFrozenSurfaceIsColdAndItsDeepRockSheltered()
+    public void TheFrozenDeepIsAsColdAsItsSurfaceButOutOfTheNightAndTheStorm()
     {
-        Assert.Equal(ColdLevel.Frozen, Sample(StandAt(-8, -8)).Cold);
+        var blizzard = new ClimateSky(Night: true, Precipitation: 1f, Storm: 1f);
+        var surface = Sample(StandAt(-8, -8), blizzard);
+        Assert.Equal((ColdLevel.Frozen, true, 1f, 1f), (surface.Cold, surface.Night, surface.Precipitation, surface.Storm));
+
         var deepY = _world.Top - ClimateConfig.ShelterDepthBlocks - 4;
-        Assert.Equal((HeatLevel.None, ColdLevel.None), ClimateProbe.ZoneAt(_world.Manager, -8, deepY, -8));
+        _world.Load(-8, deepY, -8);
+        var deep = Sample(new Vector3(-7.5f, deepY + 0.5f, -7.5f), blizzard);
+        Assert.Equal((ColdLevel.Frozen, false, 0f, 0f), (deep.Cold, deep.Night, deep.Precipitation, deep.Storm));
     }
 
     [Fact]

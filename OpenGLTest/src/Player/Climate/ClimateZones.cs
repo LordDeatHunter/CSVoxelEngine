@@ -5,10 +5,10 @@ namespace VoxelEngine.Player.Climate;
 /// <summary>
 /// Which climate a place has, as a pure rule over what <see cref="ClimateProbe"/> reads of it (GL-free, world-free):
 /// hell (an eye at or under <see cref="WorldGenerationConfig.BarrierTopY"/>) and the volcano (an eye over a volcano's
-/// footprint) are the deep heat at any depth; an eye more than <see cref="ClimateConfig.ShelterDepthBlocks"/> under its
-/// column's terrain top, or up in the sky layer (from <see cref="SkyIslandConfig.CloudSeaBottomY"/>), is sheltered from
-/// the surface climate; otherwise the charred land is the scorch, the frozen wasteland the frozen cold, and the taiga or
-/// a snowy peak of any other biome the taiga's cold.
+/// footprint) are the deep heat at any depth; up in the sky layer (from <see cref="SkyIslandConfig.CloudSeaBottomY"/>)
+/// there is none; otherwise, on the ground and in the caves all the way down to hell, the charred land is the scorch, the
+/// frozen wasteland the frozen cold and the taiga the taiga's cold. A snowy peak of any other biome is as cold as the
+/// taiga, but only to <see cref="ClimateConfig.ShelterDepthBlocks"/> under its top: altitude makes that cold, not the biome.
 /// </summary>
 public static class ClimateZones
 {
@@ -20,14 +20,18 @@ public static class ClimateZones
     {
         if (eyeY <= WorldGenerationConfig.BarrierTopY || volcano)
             return (HeatLevel.Deep, ColdLevel.None);
-        if (eyeY < surfaceHeight - ClimateConfig.ShelterDepthBlocks || eyeY >= SkyIslandConfig.CloudSeaBottomY)
+        if (eyeY >= SkyIslandConfig.CloudSeaBottomY)
             return (HeatLevel.None, ColdLevel.None);
         return surface switch
         {
             Biome.Charred => (HeatLevel.Scorch, ColdLevel.None),
             Biome.Frozen => (HeatLevel.None, ColdLevel.Frozen),
             Biome.Taiga => (HeatLevel.None, ColdLevel.Taiga),
-            _ => (HeatLevel.None, snowyPeak ? ColdLevel.Taiga : ColdLevel.None),
+            _ => (HeatLevel.None, snowyPeak && !IsDeep(eyeY, surfaceHeight) ? ColdLevel.Taiga : ColdLevel.None),
         };
     }
+
+    /// <summary>Whether an eye at <paramref name="eyeY"/> is too deep under a terrain top of
+    /// <paramref name="surfaceHeight"/> for the sky (night, weather, altitude) to reach it.</summary>
+    public static bool IsDeep(int eyeY, int surfaceHeight) => eyeY < surfaceHeight - ClimateConfig.ShelterDepthBlocks;
 }

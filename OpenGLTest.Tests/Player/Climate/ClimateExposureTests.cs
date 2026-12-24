@@ -139,19 +139,46 @@ public sealed class ClimateExposureTests
     [Fact]
     public void TheFrozenWastelandChillsFasterThanTheTaiga()
     {
-        var taiga = SecondsToFill(new ClimateExposure(), Taiga, ClimateProtection.None, e => e.Cold);
-        var frozen = SecondsToFill(new ClimateExposure(), Frozen, ClimateProtection.None, e => e.Cold);
-        Assert.True(frozen < taiga);
+        var taiga = new ClimateExposure();
+        var frozen = new ClimateExposure();
+        Run(taiga, Taiga, ClimateProtection.None, 10f);
+        Run(frozen, Frozen, ClimateProtection.None, 10f);
+        Assert.True(frozen.Cold > taiga.Cold);
     }
 
     [Fact]
-    public void NightSnowAndWaterEachMakeTheColdWorse()
+    public void TheTaigaAloneNeverHurtsAndAtItsWorstStaysMilderThanTheFrozenWasteland()
     {
-        var plain = SecondsToFill(new ClimateExposure(), Taiga, ClimateProtection.None, e => e.Cold);
-        foreach (var worse in new[] { Taiga with { Night = true }, Taiga with { Precipitation = 1f }, Taiga with { InWater = true } })
+        var calm = new ClimateExposure();
+        Assert.Equal(0, Run(calm, Taiga, ClimateProtection.None, 600f).Cold);
+        Assert.True(calm.Cold > 0f);
+
+        var blizzard = Taiga with { Night = true, Precipitation = 1f, Storm = 1f };
+        var worst = new ClimateExposure();
+        var frozen = new ClimateExposure();
+        var taigaHarm = Run(worst, blizzard, ClimateProtection.None, 300f).Cold;
+        Assert.True(taigaHarm > 0, "a night blizzard in the taiga should bite");
+        Assert.True(taigaHarm < Run(frozen, Frozen, ClimateProtection.None, 300f).Cold);
+
+        // Out of the wasteland into the calm taiga, a full gauge eases down to what the taiga holds
+        Run(frozen, Taiga, ClimateProtection.None, 60f);
+        Assert.Equal(calm.Cold, frozen.Cold, 3);
+    }
+
+    [Fact]
+    public void NightSnowStormAndWaterEachMakeTheColdWorse()
+    {
+        var plain = SecondsToFill(new ClimateExposure(), Frozen, ClimateProtection.None, e => e.Cold);
+        foreach (var worse in new[] { Frozen with { Night = true }, Frozen with { Precipitation = 1f }, Frozen with { Storm = 1f },
+                     Frozen with { InWater = true } })
             Assert.True(SecondsToFill(new ClimateExposure(), worse, ClimateProtection.None, e => e.Cold) < plain,
                 $"{worse} did not chill faster");
     }
+
+    [Fact]
+    public void AStormMakesTheHeatFillFaster() =>
+        Assert.True(SecondsToFill(new ClimateExposure(), Scorch with { Storm = 1f }, ClimateProtection.None, e => e.Heat)
+                    < SecondsToFill(new ClimateExposure(), Scorch, ClimateProtection.None, e => e.Heat));
 
     [Fact]
     public void BelowItsThresholdTheColdNeverHits()

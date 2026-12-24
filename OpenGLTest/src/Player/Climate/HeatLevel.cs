@@ -6,7 +6,7 @@ public enum HeatLevel : byte
     /// <summary>Not hot: the heat gauge empties.</summary>
     None,
 
-    /// <summary>The scorchlands and the rest of the charred land, near enough the surface: cooling gear's
+    /// <summary>The scorchlands and the rest of the charred land, their caves included: cooling gear's
     /// <c>cooling</c> share protects.</summary>
     Scorch,
 
