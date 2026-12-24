@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
 
@@ -115,6 +116,8 @@ public static class SpiderDenSites
         var y = bottom + (int)(SplitMix64.Unit(hash, 5) * (top - bottom + 1));
 
         var reachX = (int)MathF.Ceiling(Math.Max(radiusX, radiusZ));
+        // Never under a desert pyramid, whose rooms its cave would cut into
+        if (PyramidPlacement.Meets(x - reachX, z - reachX, x + reachX, z + reachX)) return null;
         if (VolcanoSites.IntersectsOwnedBox(x - reachX, y - below, z - reachX, x + reachX,
                 y + (int)MathF.Ceiling(radiusUp), z + reachX))
             return null;

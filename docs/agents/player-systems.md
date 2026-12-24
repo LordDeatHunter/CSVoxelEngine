@@ -662,7 +662,7 @@ breaks like a door's orphan) is no waystone; `WaystoneArrival.StoneHeight` is wh
 Only a pickaxe breaks it and it crumbles into stone bricks (`loot/waystone.json`). `WaystoneManager` (`Simulation/Waystones/`, owned by `World` as
 `World.Waystones`, authoritative worlds only, saved in `stations.json` as `Waystones`) keeps one `WaystoneRecord` per cell,
 created on the first activation (`Discover`/`DiscoverFor`, `World.DiscoverWaystoneFor`): a random `WaystoneNames.Generate`
-name and the activator as first discoverer (`WaystoneManager.DiscovererOf`: the name slug, or `@local` for the local
+name, set into the block's `waystoneName` pattern when it has one (the pyramid's "Tomb of {name}"), and the activator as first discoverer (`WaystoneManager.DiscovererOf`: the name slug, or `@local` for the local
 player), the only one who may rename it (`TryRename`/`TryRenameFor`, `World.RenameWaystoneFor`, sanitized to printable
 ASCII within `WaystoneNames.MaxLength`). A break of either half (`BlockEditor.RemoveBlock`) or the sweep in `Update` (a blast
 took either half) marks the record lost instead of forgetting it. Each player's discovered list is `Inventory.Waystones` (`DiscoveredWaystones`: cell plus
@@ -670,8 +670,11 @@ the name at discovery, with a `Version`), saved as `InventoryData.Waystones` (nu
 `InventoryState` snapshot; a server flags `InventoryChanged` when a discovery or rename changed it. `PlayerMana.Drain` and
 `MoreThanHalf` are the teleport cost's halves. `WaystoneManagerTests`, `WaystoneNamesTests`, `WaystoneContentTests`.
 Worldgen stands them beside ruins, one realm template each (W-4, `WaystonePlacement`, see "Waystone satellites" under
-"Structure templates and ruins"), and in the shrine of an outpost that rolled one (see "What an outpost leads to" under
-"Abandoned outposts").
+"Structure templates and ruins"), in the shrine of an outpost that rolled one (see "What an outpost leads to" under
+"Abandoned outposts"), and one in every desert pyramid's entry hall: the Sandstone Waystone (`waystone_pyramid`, see "The
+waystone" under "Desert pyramids"), which has no item, is `siteLocked` like the pyramid round it (a client reads every
+site-locked block as locked outside a conquered pyramid, so no player may carry one elsewhere, `WaystoneContentTests`) and
+faces the way into the dungeon.
 **The waystone screen and the trip (W-5, singleplayer).** A right-click on a waystone (`BlockInteractions.TryOpenWaystone`,
 `RightClickOutcome.Waystone`) reaches `App/WaystoneInput`, which discovers it (`World.DiscoverWaystoneFor`) and opens the
 GL-free `WaystoneView` (`UI/Waystone/`, drawn by `WaystoneRenderer` in `UiPasses.RenderUI`, geometry and hit-tests in
@@ -691,7 +694,9 @@ that is not lost, mana strictly over half unless creative or flying, then `Playe
 frame, like the spawn settle, until the destination is loaded and meshed, then lands it on `WaystoneArrival.Find`'s spot (pure
 over an `IArrivalCells` seam, `ChunkArrivalCells` on the live chunks: the nearest free two-cell standing spot within
 `SearchRadius` columns and `SearchHeight` cells, a level spot beating a climb, facing away; on top of the waystone when nothing is
-free or after `StreamingConfig.WaystoneArrivalTimeoutSeconds`), then hands the spot to `PlayerArrival.BeginAt`, which lifts the
+free or after `StreamingConfig.WaystoneArrivalTimeoutSeconds`; a waystone with a horizontal facing, the pyramid's, names a
+look, `IArrivalCells.LookOf` read off its lower half's state by `ChunkArrivalCells`: then a spot beside or ahead of it along
+the look beats one behind it, straight ahead beats beside, and the traveler faces along the look), then hands the spot to `PlayerArrival.BeginAt`, which lifts the
 body out of anything it still overlaps; a landing never bills a fall (`LocalPlayer.ResetFall`).
 
 **Arrival (spawn, respawn, `/tp`, waystone).** Physics reads an unloaded cell as air, so every jump across the world goes
@@ -727,8 +732,9 @@ streaming focus loads it) and issues a correction it never sends, so the client'
 meanwhile; the held player is immune (`IsImmune`). Each pump `WaystoneArrivalHold.Step` retries `WaystoneArrival.Find` until no
 cell it reads is unloaded (on top of the waystone past the timeout), then lands it: `ServerPlayer.Teleport` (the fall
 forgotten), a fresh `PlayerCorrection` and the status. The client's `WaystoneMirror` remembers the trip's intent and, on the
-correction that follows its accepted result, holds the camera there (`WaystoneTravel.BeginLanding`, facing away from the
-waystone, ticked in `World.UpdateClient`) until its own streamed chunk there is meshed. `/tp` ends a waiting trip.
+correction that follows its accepted result, holds the camera there (`WaystoneTravel.BeginLanding`, ticked in `World.UpdateClient`) until its own streamed chunk there
+is meshed, and lands facing by `WaystoneArrival.LandingYaw` off its own mirrored cells, the rule the server's spot faced by
+(away from the waystone, or along its look; the yaw is not on the wire). `/tp` ends a waiting trip.
 `WaystoneServerTests` (loopback), `WaystoneNetCodecTests`, `WaystoneArrivalHoldTests`.
 
 **Quests (U-15).** Quests are data: `assets/data/quests/<id>.json`, one file per quest (`QuestDefinition`), loaded last

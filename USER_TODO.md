@@ -336,6 +336,13 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   from `tools/generate-pyramid-cracked-bricks.py`: `pyramid_bricks.png` with two hairline cracks in its dusk shade and
   one brick's highlights a step darker. Keep it subtle (it must pass for the wall unless looked at closely), the same
   five shades and bevel as `pyramid_bricks.png`, and unlike `pyramid_false_wall.png`. Delete the generator when it lands.
+- [ ] **Sandstone Waystone** — `blocks/waystone_pyramid_stone.png`, `waystone_pyramid_runes.png` and
+  `waystone_pyramid_runes_upper.png` (the desert pyramid's one waystone, `blocks/waystone_pyramid.json`), from
+  `tools/generate-pyramid-waystone-tiles.py`: the committed Mossy Waystone tiles recolored shade for shade to ochre
+  sandstone, a lapis crystal chamber and gold runes (the runes' glyphs are still the mossy one's). Keep the shared
+  waystone model's tile layout, the stone a step darker than `pyramid_bricks.png` so it reads against the hall's walls,
+  and the runes bright enough for the emissive masks (`tools/generate-emissive-masks.py`, red >= 210); an Egyptian-feeling
+  invented sign (no real hieroglyph) would suit it. Delete the generator when it lands.
 - [ ] **Pharaoh's Khopesh, redrawn** — `items/pharaohs_khopesh.png` is now written by
   `tools/generate-pharaohs-khopesh.py` (after the blade in the pharaoh model's hand), which replaces the khopesh of the
   loot-sprite generator above; delete it along with that entry.

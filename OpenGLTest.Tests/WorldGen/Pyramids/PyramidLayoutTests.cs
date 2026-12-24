@@ -283,6 +283,24 @@ public sealed class PyramidLayoutTests
     }
 
     [Fact]
+    public void No_ground_shows_in_the_porchs_back_wall_or_the_tunnel() => InDynamicWorld(() =>
+    {
+        foreach (var site in Sites())
+        {
+            var face = -site.HalfWidth;
+            for (var h = 0; h < PyramidShape.LintelRise; h++)
+            for (var v = -PyramidShape.PorchHalfWidth; v <= PyramidShape.PorchHalfWidth; v++)
+            {
+                // The pyramid writes the whole front itself, and the ground over the tunnel all the way in
+                Assert.NotEqual(StructureCell.None, PyramidCells.CellAtLocal(site, face, site.BaseY + h, v));
+                if (Math.Abs(v) > 2) continue;
+                for (var u = face; u < site.Layout.EntryRoom.U0; u++)
+                    Assert.NotEqual(StructureCell.None, PyramidCells.CellAtLocal(site, u, site.BaseY + h, v));
+            }
+        }
+    });
+
+    [Fact]
     public void The_chunk_stamp_writes_what_the_point_query_answers_across_every_seam() => InDynamicWorld(() =>
     {
         foreach (var site in Sites().Take(4))

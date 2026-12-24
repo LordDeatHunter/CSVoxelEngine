@@ -11,7 +11,10 @@ namespace VoxelEngine.Simulation.Waystones;
 /// <see cref="ArrivalCell.Solid"/>, never the waystone's own column), within <see cref="SearchRadius"/> columns and
 /// <see cref="SearchHeight"/> cells up or down. Nearer is better, a level step better than a climb or a drop, so a cell
 /// beside the waystone on its own floor wins; ties go to the first in a fixed scan order, so the answer never depends on
-/// anything but the cells. The traveler faces away from the waystone. With every cell loaded and none free the traveler
+/// anything but the cells. The traveler faces away from the waystone, unless the waystone names a look
+/// (<see cref="IArrivalCells.LookOf"/>, the pyramid's the way on into its dungeon): then a spot beside it or ahead of it along
+/// the look wins over one behind it, straight ahead over beside at the same reach, and the traveler faces along the look.
+/// With every cell loaded and none free the traveler
 /// stands on top of the waystone; while any cell the search reads is unloaded it answers
 /// <see cref="WaystoneArrivalStatus.Unloaded"/> and the caller holds the traveler.
 /// </summary>
@@ -29,6 +32,10 @@ public static class WaystoneArrival
 
     // A step up or down costs more than the same distance across: a spot on the waystone's own floor wins
     private const float VerticalWeight = 1.5f;
+
+    // With a look: a spot behind the waystone is a last resort, and each block ahead along the look counts this much nearer
+    private const float BehindPenalty = 1000f;
+    private const float AheadBonus = 0.5f;
 
     /// <summary>How many cells a waystone stands: its lower half, the cell the registry keys it by, and the upper half
     /// over it (the waystone blocks' <c>upperHalf</c>).</summary>
@@ -54,6 +61,7 @@ public static class WaystoneArrival
                 return new WaystoneArrivalSpot(WaystoneArrivalStatus.Unloaded, default, null);
         }
 
+        var look = cells.LookOf(wx, wy, wz);
         var bestCost = float.MaxValue;
         (int X, int Y, int Z) best = default;
         for (var dy = -SearchHeight; dy <= SearchHeight; dy++)
@@ -62,6 +70,11 @@ public static class WaystoneArrival
         {
             if (dx == 0 && dz == 0) continue;
             var cost = dx * dx + dz * dz + VerticalWeight * dy * dy;
+            if (look is { } l)
+            {
+                var ahead = dx * l.X + dz * l.Z;
+                cost += ahead < 0 ? BehindPenalty : -AheadBonus * ahead;
+            }
             if (cost >= bestCost) continue;
             var (x, y, z) = (wx + dx, wy + dy, wz + dz);
             if (cells.At(x, y, z) != ArrivalCell.Open || cells.At(x, y + 1, z) != ArrivalCell.Open
@@ -74,7 +87,19 @@ public static class WaystoneArrival
         if (bestCost == float.MaxValue)
             return new WaystoneArrivalSpot(WaystoneArrivalStatus.OnTop, OnTopFeet(waystone), null);
 
-        var away = MathF.Atan2(best.Z - wz, best.X - wx) * (180f / MathF.PI);
-        return new WaystoneArrivalSpot(WaystoneArrivalStatus.Found, new Vector3(best.X + 0.5f, best.Y, best.Z + 0.5f), away);
+        var feet = new Vector3(best.X + 0.5f, best.Y, best.Z + 0.5f);
+        return new WaystoneArrivalSpot(WaystoneArrivalStatus.Found, feet, LandingYaw(cells, waystone, feet));
+    }
+
+    /// <summary>The yaw in degrees of a traveler landing with its feet at <paramref name="feet"/> by the waystone at
+    /// <paramref name="waystone"/>: along the waystone's look when it names one, else away from it; null on top of it
+    /// (the traveler keeps its own). The server's spot and a client's landing on it both face by this.</summary>
+    public static float? LandingYaw(IArrivalCells cells, (int X, int Y, int Z) waystone, Vector3 feet)
+    {
+        var dx = feet.X - (waystone.X + 0.5f);
+        var dz = feet.Z - (waystone.Z + 0.5f);
+        if (dx * dx + dz * dz <= 0.01f) return null;
+        if (cells.LookOf(waystone.X, waystone.Y, waystone.Z) is { } look) return MathF.Atan2(look.Z, look.X) * (180f / MathF.PI);
+        return MathF.Atan2(dz, dx) * (180f / MathF.PI);
     }
 }

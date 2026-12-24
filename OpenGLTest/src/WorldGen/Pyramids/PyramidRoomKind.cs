@@ -4,7 +4,8 @@ namespace VoxelEngine.WorldGen.Pyramids;
 /// (<see cref="PyramidRoomCells"/>).</summary>
 public enum PyramidRoomKind : byte
 {
-    /// <summary>The hall the entrance tunnel opens into: pillars and braziers, nothing that bites.</summary>
+    /// <summary>The hall the entrance tunnel opens into: the pyramid's one waystone on a dais in its middle
+    /// (<see cref="PyramidWaystone"/>), colonnades and braziers, nothing that bites.</summary>
     Entry,
     /// <summary>A room a spiral stair climbs out of, or arrives in through its floor.</summary>
     StairHall,

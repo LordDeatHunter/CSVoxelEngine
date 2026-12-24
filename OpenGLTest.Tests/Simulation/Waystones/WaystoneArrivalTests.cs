@@ -20,6 +20,7 @@ public sealed class WaystoneArrivalTests
     {
         public readonly Dictionary<(int, int, int), ArrivalCell> Overrides = new();
         public Func<int, int, int, bool>? Unloaded { get; init; }
+        public (int X, int Z)? Look { get; init; }
 
         public ArrivalCell At(int x, int y, int z)
         {
@@ -27,11 +28,13 @@ public sealed class WaystoneArrivalTests
             if (Overrides.TryGetValue((x, y, z), out var cell)) return cell;
             return y <= floorY ? ArrivalCell.Solid : ArrivalCell.Open;
         }
+
+        public (int X, int Z)? LookOf(int x, int y, int z) => (x, y, z) == Stone ? Look : null;
     }
 
-    private static Cells FlatAroundTheStone()
+    private static Cells FlatAroundTheStone((int X, int Z)? look = null)
     {
-        var cells = new Cells(Stone.Y - 1);
+        var cells = new Cells(Stone.Y - 1) { Look = look };
         for (var dy = 0; dy < WaystoneArrival.StoneHeight; dy++)
             cells.Overrides[(Stone.X, Stone.Y + dy, Stone.Z)] = ArrivalCell.Solid;
         return cells;
@@ -106,6 +109,45 @@ public sealed class WaystoneArrivalTests
         // Over the waystone's whole height, its upper half included
         Assert.Equal(new Vector3(Stone.X + 0.5f, Stone.Y + WaystoneArrival.StoneHeight, Stone.Z + 0.5f), spot.Feet);
         Assert.Null(spot.Yaw);
+    }
+
+    [Fact]
+    public void AWaystoneThatNamesALookLandsItsTravelerAheadOfItLookingThatWayAndAClientFacesTheSame()
+    {
+        foreach (var look in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+        {
+            var cells = FlatAroundTheStone(look);
+            var spot = WaystoneArrival.Find(cells, Stone);
+
+            Assert.Equal(WaystoneArrivalStatus.Found, spot.Status);
+            var offset = new Vector2(spot.Feet.X - (Stone.X + 0.5f), spot.Feet.Z - (Stone.Z + 0.5f));
+            var along = new Vector2(look.Item1, look.Item2);
+            // Straight ahead of the stone along its look, the nearest free spot on its floor
+            Assert.Equal(along, offset);
+            var facing = Vector3Utils.FromYaw(spot.Yaw!.Value);
+            Assert.True(Vector2.Dot(along, new Vector2(facing.X, facing.Z)) > 0.99f, "the traveler does not look the stone's way");
+            // A client landing on the server's spot reads the same facing off its own cells
+            Assert.Equal(spot.Yaw, WaystoneArrival.LandingYaw(cells, Stone, spot.Feet));
+        }
+    }
+
+    [Fact]
+    public void WithOnlyTheSpotsBehindItFreeTheTravelerStillLandsLookingTheStonesWay()
+    {
+        var cells = FlatAroundTheStone((1, 0));
+        // Everything ahead of the stone and beside it is wall
+        for (var dx = 0; dx <= WaystoneArrival.SearchRadius; dx++)
+        for (var dz = -WaystoneArrival.SearchRadius; dz <= WaystoneArrival.SearchRadius; dz++)
+        for (var y = Stone.Y; y <= Stone.Y + WaystoneArrival.SearchHeight + 2; y++)
+            if (dx != 0 || dz != 0)
+                cells.Overrides[(Stone.X + dx, y, Stone.Z + dz)] = ArrivalCell.Solid;
+
+        var spot = WaystoneArrival.Find(cells, Stone);
+
+        Assert.Equal(WaystoneArrivalStatus.Found, spot.Status);
+        Assert.True(spot.Feet.X < Stone.X, "the traveler did not land behind the stone");
+        var facing = Vector3Utils.FromYaw(spot.Yaw!.Value);
+        Assert.True(facing.X > 0.99f);
     }
 
     [Fact]

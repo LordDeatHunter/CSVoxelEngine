@@ -137,10 +137,16 @@ internal static class PyramidRoomCells
         switch (r.Kind)
         {
             case PyramidRoomKind.Entry:
+            {
+                // The pyramid's one waystone on its dais in the middle, the colonnades along the way in either side
+                var (u, v) = r.FromRoom(a, b);
+                var stone = PyramidWaystone.CellAt(s, r, u, h, v);
+                if (stone != StructureCell.None) return stone;
+                return PyramidWaystone.IsColonnade(r, u, v) ? PyramidPalette.Pillar : HallDressing(r, a, b, h);
+            }
+
             case PyramidRoomKind.PillarHall:
-                if (IsHallPillar(r, a, b)) return PyramidPalette.Pillar;
-                if (h == r.Height && (a == 0 || a == length - 1) && (b == 0 || b == width - 1)) return PyramidPalette.Cobweb;
-                return Corners(r, a, b, h, PyramidPalette.Urn);
+                return IsHallPillar(r, a, b) ? PyramidPalette.Pillar : HallDressing(r, a, b, h);
 
             case PyramidRoomKind.StairHall:
             case PyramidRoomKind.Antechamber:
@@ -181,6 +187,12 @@ internal static class PyramidRoomCells
         }
         return BlockType.Air;
     }
+
+    // A pillared hall's corners: cobwebs up under the ceiling, an urn on the floor
+    private static int HallDressing(PyramidRoom r, int a, int b, int h) =>
+        h == r.Height && (a == 0 || a == r.Length - 1) && (b == 0 || b == r.Width - 1)
+            ? PyramidPalette.Cobweb
+            : Corners(r, a, b, h, PyramidPalette.Urn);
 
     // An urn (or pot) in each corner on the floor, where no doorway lane runs
     private static int Corners(PyramidRoom r, int a, int b, int h, ushort block) =>

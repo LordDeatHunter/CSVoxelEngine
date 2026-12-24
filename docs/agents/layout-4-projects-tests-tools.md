@@ -427,7 +427,10 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   with head room, the vault, stamp equals point query) (mirrors src/WorldGen/Structures)
     Pyramids/                  # PyramidLayoutTests: the main path open, every room reachable, the treasury behind the seal,
                                #   sealed rooms behind one layer of mineable plug, purity, mobs on floor, one retort, the
-                               #   chunk stamp equal to the point query across every seam
+                               #   chunk stamp equal to the point query across every seam; PyramidWaystoneTests: one
+                               #   waystone a pyramid, whole in one chunk, in sight of the doorway, walked round two wide,
+                               #   a landing looking the way in; PyramidNeighborsTests: no ruin, crypt, outpost, station
+                               #   or den in or under a real pyramid
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
                                #   real cave-lake fluid rejection/cache lifecycle
@@ -525,6 +528,8 @@ tools/                                # asset generators: models, animation clip
                                       #   signs, floor, pillar, sarcophagus faces, traps); USER_TODO.md; --check
   generate-pyramid-trap-tiles.py      # the pyramid's trap and door tiles (pressure plate, cracked tiles, false wall, sand
                                       #   hatch, seal, armed spikes) from its brick and tile art; USER_TODO.md
+  generate-pyramid-waystone-tiles.py  # waystone_pyramid_stone/_runes/_runes_upper: the Mossy Waystone's tiles recolored
+                                      #   to ochre sandstone, lapis and gold (placeholder, USER_TODO.md)
   generate-pyramid-cracked-bricks.py  # pyramid_bricks_cracked, the mineable plug: the bricks with two hairline cracks;
                                       #   USER_TODO.md
   generate-pyramid-map-icon.py        # the pyramid's map mark icon (ui/map/pyramid.png); USER_TODO.md

@@ -1,0 +1,32 @@
+{
+  // The upper half of the Sandstone Waystone (waystone_pyramid.json names it as its upperHalf), the Mossy Waystone's upper
+  // half's twin: never held, dropping nothing of its own, and a right-click opens the waystone below it. It shares the
+  // lower half's facing and site lock, as a two-cell block must.
+  "name": "Sandstone Waystone",
+  "model": { "parent": "block/waystone_upper", "textures": { "stone": "waystone_pyramid_stone", "runes": "waystone_pyramid_runes_upper" } },
+  "emissive": { "strength": 1.5, "tiles": ["waystone_pyramid_runes_upper"] },
+  "facing": "horizontal",
+  "hardness": 30,
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "light": { "emission": 6 },
+  "castsAO": false,
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.25, 0.0, 0.25], "max": [0.75, 0.0625, 0.75] },
+    { "min": [0.21875, 0.0625, 0.21875], "max": [0.3125, 0.625, 0.3125] },
+    { "min": [0.21875, 0.0625, 0.6875], "max": [0.3125, 0.625, 0.78125] },
+    { "min": [0.6875, 0.0625, 0.21875], "max": [0.78125, 0.625, 0.3125] },
+    { "min": [0.6875, 0.0625, 0.6875], "max": [0.78125, 0.625, 0.78125] },
+    { "min": [0.375, 0.125, 0.375], "max": [0.625, 0.1875, 0.625] },
+    { "min": [0.34375, 0.1875, 0.34375], "max": [0.65625, 0.5, 0.65625] },
+    { "min": [0.375, 0.5, 0.375], "max": [0.625, 0.5625, 0.625] },
+    { "min": [0.1875, 0.625, 0.1875], "max": [0.8125, 0.75, 0.8125] },
+    { "min": [0.28125, 0.75, 0.28125], "max": [0.71875, 0.875, 0.71875] },
+    { "min": [0.375, 0.875, 0.375], "max": [0.625, 1.0, 0.625] }
+  ]
+}

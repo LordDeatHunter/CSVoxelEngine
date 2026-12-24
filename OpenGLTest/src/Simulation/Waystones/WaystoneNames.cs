@@ -5,7 +5,8 @@ namespace VoxelEngine.Simulation.Waystones;
 
 /// <summary>
 /// Waystone names, GL-free: a fresh waystone gets a completely random name by the Fabric Waystones mod's rule (four
-/// consonant + vowel pairs, the first letter capitalized, e.g. "Kafuziro"; the mod's easter egg is left out), and a
+/// consonant + vowel pairs, the first letter capitalized, e.g. "Kafuziro"; the mod's easter egg is left out), set into
+/// the waystone block's <c>waystoneName</c> pattern when it has one ("Tomb of Kafuziro"), and a
 /// rename is cleaned by <see cref="TrySanitize"/> before it is stored.
 /// </summary>
 public static class WaystoneNames
@@ -24,7 +25,20 @@ public static class WaystoneNames
 
     /// <summary>A random name drawn from <paramref name="rng"/>: <see cref="Pairs"/> consonant-vowel pairs, the
     /// first letter upper case.</summary>
-    public static string Generate(Random rng)
+    public static string Generate(Random rng) => Generate(rng, null);
+
+    /// <summary>A random name (<see cref="Generate(Random)"/>) set into <paramref name="pattern"/> in place of its
+    /// <c>{name}</c> (a waystone block's <c>waystoneName</c>, such as "Tomb of {name}"), cut to <see cref="MaxLength"/>;
+    /// the bare random name when the pattern is null.</summary>
+    public static string Generate(Random rng, string? pattern)
+    {
+        var name = RandomName(rng);
+        if (pattern == null) return name;
+        TrySanitize(pattern.Replace("{name}", name, StringComparison.Ordinal), out var set);
+        return set.Length > 0 ? set : name;
+    }
+
+    private static string RandomName(Random rng)
     {
         var sb = new StringBuilder(Pairs * 2);
         for (var i = 0; i < Pairs; i++)

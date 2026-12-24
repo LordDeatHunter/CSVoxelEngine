@@ -77,8 +77,8 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
 A **spider den** is a webbed cavern deep underground (`WorldGen/Dens/`, tuning `SpiderDenConfig`), the giant spiders'
 home and the broodmother's lair (`realm-mobs.md` "Spiders"). `SpiderDenSites` decides where, a pure function of (cell,
 seed): a 2^`CellShift`-block cell (256) rolls `Chance` for one den, its center jittered `CellMargin` inside the cell at a
-hashed depth between `BarrierMargin` over the barrier and `Cover` under the ground at its center; a column too shallow or a
-volcano's owned box refuses it (about one den per 256x256 blocks). The cavern (`DenSite`) is an oval of hashed radii
+hashed depth between `BarrierMargin` over the barrier and `Cover` under the ground at its center; a column too shallow, a
+volcano's owned box or a desert pyramid's reach refuses it (about one den per 256x256 blocks). The cavern (`DenSite`) is an oval of hashed radii
 (`MinRadius..MaxRadius`, a second axis `MinAspect..MaxAspect` of the first, `HeightShare` of it upward) whose shell distance
 (`SpiderDenSites.ShellDistance`) a smooth hashed value-noise lattice pushes in and out by `WarpAmplitude`, cut flat at its
 floor (`FloorShare` of the height under the center). `MinCracks..MaxCracks` **cracks** leave it low on its wall, spread round
@@ -117,8 +117,8 @@ behind, its floor is loaded and `MobCaps.AllowsMiniboss` agrees; her death is ke
 An **abandoned outpost** is a mining camp carved into the caves (`WorldGen/Outposts/`, tuning `OutpostConfig`, Dynamic
 worlds only). Some are reached from the surface down a collapsed mineshaft's rope (see "Buried dungeons": OutpostShafts). `OutpostSites` decides where, a cheap pure function of (cell, seed): a 2^`CellShift`-block cell (256) rolls
 `Chance`, its center jittered `CellMargin` inside the cell, its hall's roof `Cover` under the ground and its depth hashed up
-to `DepthRange` below that (never within `BarrierMargin` of the barrier); a volcano's owned box or a spider den's center
-within `DenClearance` refuses it. The **hall** (`OutpostSite`) is the den's shape, a warped oval cut flat at its floor (the
+to `DepthRange` below that (never within `BarrierMargin` of the barrier); a volcano's owned box, a spider den's center
+within `DenClearance` or a desert pyramid within its `Reach` refuses it. The **hall** (`OutpostSite`) is the den's shape, a warped oval cut flat at its floor (the
 shared `WorldGen/Caves/WarpedOval` over a `ValueLattice`, which the dens' `ShellDistance` now calls too), roomier and lower.
 A site also rolls `MinHuts..MaxHuts` **huts** (templates of kind `outpost`: `outpost_hut`, `outpost_lean_to`,
 `outpost_store`, `outpost_smithy` (an anvil and a heap of coal ore behind a low cobblestone wall), `outpost_bunks` (two
@@ -197,13 +197,14 @@ switch `RailTunnels`, Dynamic worlds only). Everything is a pure function of pos
   puts it past the end of its station gallery, across the gallery's heading, at the hall's floor; any other cell rolls
   `StationChance` for a lone station at the railway level (`RailLevel.BedAt`, a gentle lattice round `LevelBaseY`),
   jittered `StationMargin` inside the cell, turned along X or Z by which neighbors rolled, and kept only where it lies
-  `StationCover` under the ground, off the barrier, a volcano's box, every dungeon, a den and a grove, and clear of outposts.
+  `StationCover` under the ground, off the barrier, a volcano's box, every dungeon, a desert pyramid's columns, a den and a
+  grove, and clear of outposts.
 - **Links** (`RailLinks`, `RailLink`, `RailPath`). Two neighboring spots (4-neighbors) are linked when the line between
   them is feasible and `LinkChance` rolls, decided by `RailNodes.Linked` from either end with the same key
   (`RailLinks.KeyOf`, the lesser cell). An outpost's station is first given one forced link to a feasible neighbor, so
   it never stands alone. Feasible: the course (a Hermite curve between the two stations' ports with a slow sideways
   wander of up to `MaxWander`) is long enough, its grade under `MaxGrade` (0.08: a rider can push a cart up it), and
-  every `CheckStepBlocks` of it lies `LinkCover` under the ground and off volcanoes, dungeons (`DungeonPlacement.Meets`), dens, groves and outpost halls. A
+  every `CheckStepBlocks` of it lies `LinkCover` under the ground and off volcanoes, dungeons (`DungeonPlacement.Meets`), desert pyramids' columns, dens, groves and outpost halls. A
   spot with no link builds nothing. The track is cut into `SpanBlocks` spans of `GeneratedSpan`s (`TrackLook.Old`);
   `RollBreaks` collapses a stretch now and then (`CollapseChance`: a short span missing and the tunnel choked with
   cobblestone and gravel, a couple of rails to mend) and drops a single span (`GapChance`); `DeadChance` of the links
@@ -399,7 +400,7 @@ template and its turn, and up to `WaystoneSiteTries` distances (`WaystoneMinDist
 each pushed out until the two footprints keep `WaystoneRuinGap` empty columns apart; the first try whose site passes the realm's
 rule wins. The rules are the ruins' own, shared through `RuinPlacement`: surface `TrySurfaceGround` (a land biome, dry, within
 `RuinSurfaceMaxStep`; the template is picked by the ruin's biome), underground `TryUndergroundOrigin` (its own sealed chamber at
-a hashed depth), hell `TryHellFloor` in the ruin's layer, scanned from the pocket top and level within the template's
+a hashed depth, never under a desert pyramid's reach, which holds its own one waystone), hell `TryHellFloor` in the ruin's layer, scanned from the pocket top and level within the template's
 `groundLayer` (its foundation fills dips that deep and the next layers write over or carve bulges; the ruins keep step 0, strictly
 level), sky `TrySkyTop` on the ruin's own island, the distance rolled across the room the island's disc leaves. A chunk checks the
 ruin cells within `MaxCenterDistance` plus `RuinPlacement.Reach` of it and rolls the cheap hashes (and whether any try's ray can
@@ -536,8 +537,12 @@ half sunk in a dune bank on one side, a pillared portico before its entrance, an
 clear, the footprint all desert and dry land, its apron (`ApronCheckBlocks`) mostly so, the ground spread within
 `MaxGroundSpread`, the summit under the cloud slab, clear of ergs and volcano guards, reading only
 `TerrainGenerator.LandHeight`. Every other surface writer (battle towers, wells, skeleton camps, ruins, water) keeps off a
-site through `FeatureExclusion`, so the order is one way. The pyramid's mass shapes the column heights, so the far LOD
-draws it. `PyramidShape` is the stepped mass, the dunes and the portico; `PyramidCells` the one cell function the chunk
+site through `FeatureExclusion`, and nothing underground stands anywhere under its reach box at any depth: the underground
+ruins and their waystone crypts (`RuinPlacement.TryUndergroundOrigin`), the outposts (their whole `OutpostConfig.Reach`),
+the railway's stations and lines and the spider dens all ask `PyramidPlacement.Meets`, so the pyramid's own waystone is the
+only one in or under its box and nothing cuts into its rooms (`PyramidNeighborsTests`, over the real pyramids of several
+seeds). The order is one way. The pyramid's mass shapes the column heights, so the far LOD
+draws it. `PyramidShape` is the stepped mass, the gatehouse (a solid front up to the lintel behind the porch, so no ground shows in the entrance of a sunken pyramid), the dunes and the portico; `PyramidCells` the one cell function the chunk
 stamp and every point query share (the stamp tests only the rooms and links whose footprint meets the chunk;
 `PyramidLayoutTests` checks the two agree across every seam).
 
@@ -545,7 +550,7 @@ stamp and every point query share (the stamp tests only the rooms and links whos
 (Kruskal, horizontal links first, one spiral stair, `PyramidStair`, per pair of levels) plus `ExtraLoops` spare links;
 the main path climbs from the entry, crosses the first floor and comes back down the long stair to the crypt: the
 antechamber, the burial chamber with the pharaoh's throne and its sarcophagi, and the treasury behind a seal. Room kinds
-(`PyramidRoomKind`, cells in `PyramidRoomCells`): entry hall, pillar hall, tombs with sarcophagus pairs and a chest,
+(`PyramidRoomKind`, cells in `PyramidRoomCells`): entry hall (with the waystone, below), pillar hall, tombs with sarcophagus pairs and a chest,
 collapsed passage with sand piles, gallery over a pit, treasure niche behind a false wall (`pyramid_false_wall`, "Hollow
 Pyramid Bricks", a hidden link), false burial chamber on a dais, and the trap rooms (dart hall, spike hall, crumbling floor over spikes, sand trap,
 boulder run), each dealt once, on the main path first. The grafted side tombs are **sealed off**: a `Plugged` link
@@ -566,6 +571,28 @@ pyramid, in the treasury; the desert ring pool `loot/pyramid_rings.json`, mostly
 seal, several levels, a layout is a pure function of its site, every room off the open ways (but the treasury) opens
 through a mineable plug or a false wall and holds a chest, the plug one layer deep with no locked block before it, every mummy and the pharaoh stand in open air on floor,
 exactly one retort.
+
+**The waystone.** Every pyramid holds exactly one waystone and no waystone room: `PyramidWaystone` stands a Sandstone
+Waystone (`waystone_pyramid`, see "Waystones" in `player-systems.md`) in the middle of the entry hall, straight down the
+entrance tunnel, so it is seen from the doorway and its gold runes glow down the dark tunnel to the portico. It stands on a
+low dais of carved bricks three wide with a brazier set flush into each corner (nothing in front of the stone hides it),
+between two colonnades that run along the tunnel (the entry hall's pillars stand only there, `PyramidWaystone.IsColonnade`,
+leaving a lane two wide either side of the dais, so a body two wide, a mob's included, walks round it to every doorway).
+Both halves face the way on into the dungeon, toward the doorway the main path leaves the hall by (`PyramidWaystone.WayOn`:
+the main path's next room is a grid neighbor of the entry hall, ahead or to one side), which is where a traveler arriving
+by it looks, landing beside the dais on that side (`WaystoneArrival`'s look) instead of staring at a blank wall. The dais is one row tall, or two where the
+stone on one row would have its halves in two chunks stacked one on the other (`DaisRows`), so one chunk always writes the
+whole stone: a world that kept an older chunk of the hall (only edited chunks are saved; an untouched one regenerates
+with the new hall) never gets half a stone, and since a waystone is registered only on its first right-click while both
+halves stand, no waystone is ever registered that has no block. Neither half is an item and both are `siteLocked`, so
+the lock covers the stone like the bricks while the pharaoh lives; after that a pickaxe breaks it into stone bricks and its
+record turns lost, as for every generated waystone. Teleporting out of it leaves from the dungeon's start only, and
+teleporting in lands there: it shortcuts past no trap, the pharaoh or the seal. No save keys anything to the entry hall,
+so the sarcophagus indices, trap records, main path and room order are unchanged. `PyramidFeatures.Waystone` is its lower
+cell. `PyramidWaystoneTests`: over sites of every face, buried side, size and base row, exactly one stone in the whole
+pyramid, each chunk writing a whole stone or none, locked, inside the entry hall (the main path's first room) with
+nothing between it and the doorway, a body two wide walking from the doorway round it to every doorway of the hall, and a
+traveler landing inside the hall beside or ahead of it looking the way in. `visual-examples/pyramid-entrance.json` films it.
 
 **Living side.** `Simulation/Pyramids/PyramidManager` (built by `World`, ticked from `MobDirector` on authoritative
 worlds) keeps a `PyramidRecord` per visited pyramid: raises the pharaoh on its throne, wakes sarcophagi as players come
@@ -590,6 +617,10 @@ off), `visual-examples/pyramid-plug.json` (a cracked-brick plug beside the wall,
 the wall beside it holding) and `visual-examples/pyramid-fight.json` (the floor refusing a pickaxe, the pharaoh's rise,
 combo, cracking mask and death, then the floor mined), `visual-examples/sarcophagus-tomb.json` (a tomb's coffins, one from
 above, the false burial's, mummies rising) and `visual-examples/sarcophagus.json` (one set down by hand on a test floor:
-its pop, every side, in hand and in the inventory, the cracks from either half, the one drop).
+its pop, every side, in hand and in the inventory, the cracks from either half, the one drop). `visual-examples/pyramid-entrance.json` films the
+waystone: the portico with the runes' glow down the tunnel, the view from the doorway, the hall entering and from its far
+end, the dais, its discovery and the map, then a second pyramid's north face, its stone and a trip back with the arrival
+view; `pyramid-entrance-east.json` (`VOXEL_SEED=7`) and `pyramid-entrance-west.json` (`VOXEL_SEED=271828`) film the other
+two faces and a doorway.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

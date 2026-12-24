@@ -189,15 +189,17 @@ public sealed class WaystoneServerTests : IDisposable
 
     private bool Loaded((int X, int Y, int Z) c) => _world.GetChunkManager().TryGetCell(c.X, c.Y, c.Z, out _, out _);
 
-    /// <summary>Stands the player beside a waystone cell, waits for it to load and builds the waystone there.</summary>
-    private void BuildBeside(NetworkClient client, (int X, int Y, int Z) waystone)
+    /// <summary>Stands the player beside a waystone cell, waits for it to load and builds the waystone there (a Mossy
+    /// Waystone unless <paramref name="block"/> names another, both halves with <paramref name="state"/>).</summary>
+    private void BuildBeside(NetworkClient client, (int X, int Y, int Z) waystone, BlockType? block = null, byte state = 0)
     {
         PlayerOf(client).Teleport(EyeBeside(waystone));
         TickUntil(() => Loaded(waystone), $"the chunk of {waystone} never loaded");
         var chunk = _world.GetChunkManager().ChunkAt(waystone.X, waystone.Y, waystone.Z)!;
         var (lx, ly, lz) = VoxelCoords.LocalOf(waystone.X, waystone.Y, waystone.Z);
-        chunk.SetBlockRaw(lx, ly, lz, ContentRegistry.RequireBlock("waystone_surface").Id, 0);
-        chunk.SetBlockRaw(lx, ly + 1, lz, ContentRegistry.RequireBlock("waystone_surface_upper").Id, 0);
+        var lower = block ?? ContentRegistry.RequireBlock("waystone_surface");
+        chunk.SetBlockRaw(lx, ly, lz, lower.Id, state);
+        chunk.SetBlockRaw(lx, ly + 1, lz, lower.UpperHalfId, state);
     }
 
     /// <summary>Sends one world intent with the client's next sequence id and waits for its result.</summary>
@@ -416,6 +418,39 @@ public sealed class WaystoneServerTests : IDisposable
         player.Teleport(EyeBeside(other) + new Vector3(0f, 0f, 30f));
         Assert.False(Trip(alice, Home));
         Assert.True(player.Status.Mana.MoreThanHalf);
+    }
+
+    [Fact]
+    public void APyramidWaystoneReachesItsClientUnderItsPatternedNameAndLandsTravelersLookingItsWay()
+    {
+        var alice = Connect("Alice");
+        var inbox = _inboxes[alice];
+        var tomb = ContentRegistry.RequireBlock("waystone_pyramid");
+        (int X, int Y, int Z) other = (Home.X + 6, Home.Y, Home.Z);
+        // Facing east (+X), the way its travelers look
+        const byte east = 3;
+        BuildBeside(alice, other, tomb, east);
+
+        // The server names it in its block's pattern, and the client's popup and rows carry that name
+        Assert.True(Activate(alice, other));
+        var found = inbox.Opened[^1];
+        var at = tomb.WaystoneName!.IndexOf("{name}", StringComparison.Ordinal);
+        Assert.StartsWith(tomb.WaystoneName[..at], found.Name);
+        Assert.EndsWith(tomb.WaystoneName[(at + "{name}".Length)..], found.Name);
+        Assert.Equal(found.Name, _world.Waystones.Peek(other.X, other.Y, other.Z)!.Name);
+        TickUntil(() => inbox.RowAt(other).Name == found.Name, "the client's rows never carried the patterned name");
+
+        // A trip there lands the traveler ahead of it, looking its way
+        BuildBeside(alice, Home);
+        Assert.True(Activate(alice, Home));
+        var player = PlayerOf(alice);
+        player.Creative = true;
+        var corrections = inbox.Corrections.Count;
+        Assert.True(Trip(alice, other, dt: 0));
+        TickUntil(() => inbox.Corrections.Count > corrections, "the traveler never landed");
+        var (_, eye) = inbox.Corrections[^1];
+        Assert.True(eye.X > other.X + 1f, "the traveler did not land ahead of the stone");
+        Assert.True(Vector3Utils.FromYaw(player.Yaw).X > 0.99f, "the traveler does not look the stone's way");
     }
 
     [Fact]

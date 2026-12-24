@@ -66,6 +66,20 @@ public sealed class WaystoneContentTests
     }
 
     [Fact]
+    public void ASiteLockedWaystoneIsWorldgenOnlyAndLockedAsOneWithItsUpperHalf()
+    {
+        var locked = Waystones().Where(w => BlockType.IsSiteLocked(w.Id)).ToList();
+        Assert.NotEmpty(locked);
+        foreach (var waystone in locked)
+        {
+            // A client is locked outside every conquered structure, so one a player could carry and set down anywhere
+            // would read unbreakable there on a client alone; and both halves lock together
+            Assert.False(waystone.HasItem, waystone.Name);
+            Assert.True(BlockType.IsSiteLocked(waystone.UpperHalfId), waystone.Name);
+        }
+    }
+
+    [Fact]
     public void ABrokenWaystoneDropsOnlyThingsAPlayerCanCarry()
     {
         var rolled = new List<ushort>();

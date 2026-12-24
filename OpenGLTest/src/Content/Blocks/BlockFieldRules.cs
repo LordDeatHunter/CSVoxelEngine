@@ -158,6 +158,20 @@ internal static class BlockFieldRules
                 $"Block '{path}' sets meltsTo on a fluid; only a solid block melts into a fluid.");
     }
 
+    /// <summary>The <c>waystoneName</c> pattern: only on a waystone, holding its <c>{name}</c> placeholder exactly
+    /// once.</summary>
+    internal static string? ParseWaystoneName(BlockDefinition definition, string path)
+    {
+        if (definition.WaystoneName is not { } pattern) return null;
+        if (!(definition.Waystone ?? false))
+            throw new InvalidOperationException($"Block '{path}' sets waystoneName without waystone.");
+        const string placeholder = "{name}";
+        var at = pattern.IndexOf(placeholder, StringComparison.Ordinal);
+        if (at < 0 || pattern.IndexOf(placeholder, at + 1, StringComparison.Ordinal) >= 0)
+            throw new InvalidOperationException($"Block '{path}' waystoneName must hold {placeholder} exactly once.");
+        return pattern;
+    }
+
     /// <summary>
     /// The <c>unbreakable</c> flag. Every field refused here would hand the cell to a raw-write
     /// path the unbreakable guards do not cover: the fluid tick (fluid), toppling (falls), support

@@ -1,4 +1,3 @@
-using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Player;
@@ -49,18 +48,15 @@ internal sealed class WaystoneTravel
 
     /// <summary>
     /// A client's trip: the server landed the player with its eye at <paramref name="eye"/> beside the waystone at
-    /// <paramref name="waystone"/>. The camera is held there, facing away from the waystone, until the chunk under it is
-    /// meshed on this side too (or the arrival timeout runs out), so it never falls through terrain still streaming in.
+    /// <paramref name="waystone"/>. The camera is held there until the chunk under it is meshed on this side too (or the
+    /// arrival timeout runs out), so it never falls through terrain still streaming in, and lands facing as the server's
+    /// traveler does (<see cref="WaystoneArrival.LandingYaw"/>, read off this side's own cells).
     /// </summary>
     internal void BeginLanding(Vector3 eye, (int X, int Y, int Z) waystone)
     {
         var feet = eye - new Vector3(0f, Camera.EyeHeight + WaystoneArrival.LandingLift, 0f);
-        var dx = feet.X - (waystone.X + 0.5f);
-        var dz = feet.Z - (waystone.Z + 0.5f);
-        // On top of the waystone the facing is the player's own; beside it, away from it
-        float? yaw = dx * dx + dz * dz > 0.01f ? MathF.Atan2(dz, dx) * (180f / MathF.PI) : null;
         _target = waystone;
-        _landing = new WaystoneArrivalSpot(WaystoneArrivalStatus.Found, feet, yaw);
+        _landing = new WaystoneArrivalSpot(WaystoneArrivalStatus.Found, feet, null);
         _held = 0;
         IsArriving = true;
         Hold(feet);
@@ -71,7 +67,9 @@ internal sealed class WaystoneTravel
     {
         if (!IsArriving) return;
         _held += deltaTime;
-        var spot = _landing ?? WaystoneArrival.Find(_cells, _target);
+        var spot = _landing is { } landing
+            ? landing with { Yaw = WaystoneArrival.LandingYaw(_cells, _target, landing.Feet) }
+            : WaystoneArrival.Find(_cells, _target);
         var ready = spot.Status != WaystoneArrivalStatus.Unloaded && PlayerArrival.IsMeshed(_chunks, spot.Feet);
         if (!ready)
         {
@@ -80,7 +78,8 @@ internal sealed class WaystoneTravel
                 Hold(_landing?.Feet ?? WaystoneArrival.OnTopFeet(_target));
                 return;
             }
-            spot = _landing ?? new WaystoneArrivalSpot(WaystoneArrivalStatus.OnTop, WaystoneArrival.OnTopFeet(_target), null);
+            if (_landing == null)
+                spot = new WaystoneArrivalSpot(WaystoneArrivalStatus.OnTop, WaystoneArrival.OnTopFeet(_target), null);
         }
         Land(spot);
     }

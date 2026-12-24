@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen.Outposts;
+using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -102,6 +103,8 @@ public static class RailLinks
             const int by = (int)RailTunnelConfig.CheckStepBlocks / 2 + 4;
             if (DungeonPlacement.Meets(x - by, bed - 2, z - by, x + by, bed + RailTunnelConfig.TunnelHeight + 1, z + by))
                 return false;
+            // A line never runs under a desert pyramid
+            if (PyramidPlacement.Meets(x - by, z - by, x + by, z + by)) return false;
             if (OutpostSites.NearDen(x, bed, z) || OutpostSites.NearGrove(x, bed, z, 6) || CrossesHall(x, bed, z)) return false;
         }
         return true;

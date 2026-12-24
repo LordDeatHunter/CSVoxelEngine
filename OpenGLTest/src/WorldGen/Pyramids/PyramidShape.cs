@@ -22,21 +22,28 @@ internal static class PyramidShape
     /// <summary>The colonnade's pillars, across the entrance.</summary>
     private static readonly int[] PillarV = [-6, -3, 3, 6];
 
-    /// <summary>The top of the stepped mass over column (<paramref name="u"/>, <paramref name="v"/>) of the local frame, or
-    /// <see cref="int.MinValue"/> off the footprint.</summary>
+    /// <summary>Whether (u, v) lies in the gatehouse: the solid brick front the porch backs onto. The steps recede over the
+    /// entrance, so without it the ground of a sunken pyramid shows in the porch's back wall and the tunnel's ceiling.</summary>
+    private static bool InGatehouse(PyramidSite s, int u, int v) =>
+        u >= -s.HalfWidth && u < 0 && Math.Abs(v) <= PorchHalfWidth;
+
+    /// <summary>The top of the stepped mass (and of the gatehouse up to the lintel) over column (<paramref name="u"/>,
+    /// <paramref name="v"/>) of the local frame, or <see cref="int.MinValue"/> off the footprint.</summary>
     internal static int MassTop(PyramidSite s, int u, int v)
     {
         var c = Math.Max(Math.Abs(u), Math.Abs(v));
         if (c > s.HalfWidth) return int.MinValue;
         // The highest step whose half-width still covers the column
         var tier = Math.Min(s.Tiers - 1, (s.HalfWidth - c) / PyramidConfig.TierInset);
-        return s.BaseY + (tier + 1) * PyramidConfig.TierHeight - 1;
+        var top = s.BaseY + (tier + 1) * PyramidConfig.TierHeight - 1;
+        return InGatehouse(s, u, v) ? Math.Max(top, s.BaseY + LintelRise) : top;
     }
 
-    /// <summary>Whether the stepped mass holds cell (u, y, v).</summary>
+    /// <summary>Whether the stepped mass or its gatehouse holds cell (u, y, v).</summary>
     internal static bool InMass(PyramidSite s, int u, int y, int v)
     {
         if (y < s.BaseY || y > s.TopY) return false;
+        if (y <= s.BaseY + LintelRise && InGatehouse(s, u, v)) return true;
         var tier = (y - s.BaseY) / PyramidConfig.TierHeight;
         return Math.Max(Math.Abs(u), Math.Abs(v)) <= s.HalfWidth - tier * PyramidConfig.TierInset;
     }

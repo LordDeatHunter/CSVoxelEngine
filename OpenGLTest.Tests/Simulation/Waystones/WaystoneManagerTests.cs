@@ -55,6 +55,33 @@ public sealed class WaystoneManagerTests
     }
 
     [Fact]
+    public void AWaystoneWhoseBlockNamesAPatternIsNamedInItAndAPlainOneAtRandom()
+    {
+        var patterned = BlockType.ById.First(b => b is { Waystone: true, WaystoneName: not null })!;
+        var (manager, center) = MeshTestWorld.WalledArea(Vector3.Zero);
+        center.SetBlockRaw(4, 4, 4, Waystone, 0);
+        center.SetBlockRaw(4, 5, 4, BlockType.ById[Waystone]!.UpperHalfId, 0);
+        center.SetBlockRaw(8, 4, 4, patterned.Id, 0);
+        center.SetBlockRaw(8, 5, 4, patterned.UpperHalfId, 0);
+        var waystones = new WaystoneManager(new Random(5));
+        var plain = waystones.Discover(manager, 4, 4, 4, "alice", out _)!;
+        Assert.DoesNotContain(' ', plain.Name);
+
+        var named = waystones.Discover(manager, 8, 4, 4, "alice", out _)!;
+
+        // The pattern around a generated name: its text before and after the placeholder, a fresh random name between
+        var at = patterned.WaystoneName!.IndexOf("{name}", StringComparison.Ordinal);
+        var before = patterned.WaystoneName[..at];
+        var after = patterned.WaystoneName[(at + "{name}".Length)..];
+        Assert.StartsWith(before, named.Name);
+        Assert.EndsWith(after, named.Name);
+        var random = named.Name[before.Length..^after.Length];
+        Assert.Equal(WaystoneNames.Pairs * 2, random.Length);
+        Assert.True(char.IsUpper(random[0]));
+        Assert.True(named.Name.Length <= WaystoneNames.MaxLength);
+    }
+
+    [Fact]
     public void OnlyALoadedWaystoneCellGetsARecord()
     {
         var (manager, waystones) = World();

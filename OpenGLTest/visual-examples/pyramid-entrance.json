@@ -1,0 +1,69 @@
+{
+  // The desert pyramid's one waystone: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/pyramid-entrance.json
+  // Shots land in visual/pyramid-entrance/. The default seed's pyramid of placement cell (-1, -7) (center -964, -7860,
+  // base row 41, entrance on its south face, the way in -Z): the waystone's lower half at (-964, 43, -7846) on its dais in
+  // the entry hall, the tunnel's mouth at (-964, -7817). A second pyramid, cell (-3, -9) (center -3046, -10119, base 10,
+  // entrance on its north face, the way in +Z), has its waystone at (-3046, 12, -10133). The run films the first from
+  // afar, its portico, the view from the doorway, the hall entering and from its far end, the dais from the side, the
+  // discovery (named "Tomb of ...") and the map; then the second pyramid's face, its waystone discovered, and a trip back
+  // to the first, filming the arrival (the approach shot is the south face).
+  // pyramid-entrance-east.json and pyramid-entrance-west.json film the other two faces on other seeds.
+  // Teleports give the eye, 1.62 over the feet: the hall's floor row 41 is stood on at eye 43.62.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-964.5, 80.5, -7772.5], "yaw": -90, "pitch": -18 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "approach", "hideHud": true },
+    { "op": "teleport", "pos": [-964.5, 44.4, -7808.5], "yaw": -90, "pitch": -3 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "portico", "hideHud": true },
+    { "op": "teleport", "pos": [-964.5, 43.62, -7816.5], "yaw": -90, "pitch": -1 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "doorway", "hideHud": true },
+    { "op": "teleport", "pos": [-964.5, 43.62, -7836.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "hall-entering", "hideHud": true },
+    { "op": "teleport", "pos": [-964.5, 44.2, -7850.3], "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "hall-from-far-end", "hideHud": true },
+    { "op": "teleport", "pos": [-960.0, 46.5, -7846.5], "yaw": 180, "pitch": -24 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "dais-side", "hideHud": true },
+
+    // ---- The discovery from the floor in front of the dais, then the map ----
+    { "op": "teleport", "pos": [-964.5, 43.62, -7843.3], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "waystone", "action": "open", "pos": [-964, 43, -7846] },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "discovered" },
+    { "op": "waystone", "action": "confirm" },
+    { "op": "waystone", "action": "close" },
+    { "op": "map", "action": "open" },
+    { "op": "map", "action": "center" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "map" },
+    { "op": "map", "action": "zoom", "factor": 0.4 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "map-zoomed-out" },
+    { "op": "map", "action": "close" },
+
+    // ---- The second pyramid: its north face, its waystone, and the trip back ----
+    { "op": "teleport", "pos": [-3046.5, 38.0, -10200.5], "yaw": 90, "pitch": -16 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "face-north", "hideHud": true },
+    { "op": "teleport", "pos": [-3046.5, 12.62, -10136.5], "yaw": 90, "pitch": -10 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "waystone", "action": "open", "pos": [-3046, 12, -10133] },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "waystone", "action": "confirm" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "list" },
+    // The current waystone is row 1; the first pyramid's is row 2
+    { "op": "waystone", "action": "teleport", "row": 2 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "arrival", "hideHud": true },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "arrival-hud" }
+  ]
+}

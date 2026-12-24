@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Dens;
+using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -118,6 +119,9 @@ public static class OutpostSites
         var inner = (ulong)((1 << OutpostConfig.CellShift) - 2 * margin);
         var x = (cellX << OutpostConfig.CellShift) + margin + (int)(SplitMix64.Mix(hash + 1) % inner);
         var z = (cellZ << OutpostConfig.CellShift) + margin + (int)(SplitMix64.Mix(hash + 2) % inner);
+        // Never under a desert pyramid, whose one waystone its shrine would double and whose rooms its galleries would cut
+        const int reachAll = OutpostConfig.Reach;
+        if (PyramidPlacement.Meets(x - reachAll, z - reachAll, x + reachAll, z + reachAll)) return null;
         var radiusX = MathUtils.Lerp(OutpostConfig.MinRadius, OutpostConfig.MaxRadius, SplitMix64.Unit(hash, 3));
         var radiusZ = radiusX * MathUtils.Lerp(OutpostConfig.MinAspect, OutpostConfig.MaxAspect, SplitMix64.Unit(hash, 4));
         var radiusUp = radiusX * OutpostConfig.HeightShare;
