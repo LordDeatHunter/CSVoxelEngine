@@ -27,6 +27,16 @@ public sealed class BuildingBlockTests
     private static (Vector3 Min, Vector3 Max) Bounds(BlockHitbox[] boxes) =>
         (boxes.Select(b => b.Min).Aggregate(Vector3.Min), boxes.Select(b => b.Max).Aggregate(Vector3.Max));
 
+    /// <summary>The block's models that have a hitbox set: its facing and open shapes. A station's upgrade looks come after
+    /// them (the hitbox set repeats for every upgrade combination) and draw extras on the bench, so they are not compared.</summary>
+    private static BakedModel[] Shapes(BlockType type, int hitboxSets)
+    {
+        var models = type.RotatedModels ?? [type.BakedModel!];
+        Assert.True(models.Length >= hitboxSets && models.Length % hitboxSets == 0,
+            $"{type.Name}: {models.Length} models for {hitboxSets} hitbox sets");
+        return models[..hitboxSets];
+    }
+
     [Fact]
     public void EveryShapeCollidingModelIsDrawnExactlyToItsBoxes()
     {
@@ -35,19 +45,27 @@ public sealed class BuildingBlockTests
         {
             if (!type.CollidesByHitbox || type.Renderer != BlockRenderer.Model) continue;
             checkedAny = true;
-            var models = type.RotatedModels ?? [type.BakedModel!];
             var boxes = type.RotatedHitboxes ?? [type.Hitboxes];
-            Assert.Equal(models.Length, boxes.Length);
+            var models = Shapes(type, boxes.Length);
             for (var facing = 0; facing < models.Length; facing++)
             {
                 var (drawnMin, drawnMax) = Bounds(models[facing]);
                 var (boxMin, boxMax) = Bounds(boxes[facing]);
-                Assert.True(Vector3.Distance(drawnMin, boxMin) < 1e-4f && Vector3.Distance(drawnMax, boxMax) < 1e-4f,
+                // Decoration may rise above the boxes (a flower on a lily pad's walkable leaf), never beside or under them
+                var matches = Vector3.Distance(drawnMin, boxMin) < 1e-4f
+                              && Vector3.Distance(new Vector3(drawnMax.X, 0f, drawnMax.Z), new Vector3(boxMax.X, 0f, boxMax.Z)) < 1e-4f
+                              && drawnMax.Y >= boxMax.Y - 1e-4f;
+                Assert.True(matches,
                     $"{type.Name} facing {facing}: drawn {drawnMin}..{drawnMax}, collides with {boxMin}..{boxMax}");
             }
         }
         Assert.True(checkedAny);
     }
+
+    /// <summary>A quad wholly above every box it overlaps in plan, i.e. decoration standing on the block's floor.</summary>
+    private static bool AboveFloor(BakedQuad quad, BlockHitbox[] boxes) =>
+        quad.Positions.All(p => p.Y >= boxes.Max(b => b.Max.Y) - 1e-4f
+                                && boxes.Any(b => p.X >= b.Min.X - 1e-4f && p.X <= b.Max.X + 1e-4f && p.Z >= b.Min.Z - 1e-4f && p.Z <= b.Max.Z + 1e-4f));
 
     private static bool Inside(BakedQuad quad, BlockHitbox box) =>
         quad.Positions.All(p => p.X >= box.Min.X - 1e-4f && p.Y >= box.Min.Y - 1e-4f && p.Z >= box.Min.Z - 1e-4f
@@ -62,12 +80,12 @@ public sealed class BuildingBlockTests
         foreach (var type in BlockType.Types.Values)
         {
             if (!type.CollidesByHitbox || type.Renderer != BlockRenderer.Model) continue;
-            var models = type.RotatedModels ?? [type.BakedModel!];
             var boxes = type.RotatedHitboxes ?? [type.Hitboxes];
+            var models = Shapes(type, boxes.Length);
             for (var facing = 0; facing < models.Length; facing++)
             {
                 foreach (var quad in models[facing].Quads)
-                    Assert.True(boxes[facing].Any(box => Inside(quad, box)),
+                    Assert.True(boxes[facing].Any(box => Inside(quad, box)) || AboveFloor(quad, boxes[facing]),
                         $"{type.Name} facing {facing}: a quad at {quad.Positions[0]} lies outside every box");
                 foreach (var box in boxes[facing])
                 {
