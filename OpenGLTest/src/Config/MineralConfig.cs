@@ -39,11 +39,9 @@ public static class MineralConfig
     public const float MagnetiteClusterFrom = 0.66f;
     public const float MagnetiteClusterFull = 0.8f;
 
-    /// <summary>The share of floor cells holding a pile at the heart of a batch: far more than the surface scatter.</summary>
-    public const float MagnetitePileChance = 0.3f;
-
-    /// <summary>The fewest stones a natural pile holds (it holds up to the pile's <c>stackMax</c>).</summary>
-    public const int MagnetiteMinStones = 3;
+    /// <summary>The share of floor cells holding a pile (of 1 to the pile's <c>stackMax</c> stones) at the heart of a
+    /// batch.</summary>
+    public const float MagnetitePileChance = 0.15f;
 
     // --- Sulfur (the scorchlands' crusts and mounds, hell's pockets) ---
 

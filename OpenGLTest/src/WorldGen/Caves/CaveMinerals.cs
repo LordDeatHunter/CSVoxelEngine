@@ -17,8 +17,8 @@ namespace VoxelEngine.WorldGen.Caves;
 /// <c>saltpeter_crust</c>, on walls, floors and ceilings alike. The lattice leaves most of the caves bare; a patch is
 /// several blocks wide and its edge frays, each cell near it rolling against how deep in the patch it lies.</item>
 /// <item><b>Magnetite</b> in the deep caves (<see cref="MineralConfig.MagnetiteMinDepth"/> under the column's top and
-/// more): on the floors of a batch, a coarser lattice, piles of <see cref="MineralConfig.MagnetiteMinStones"/> to the
-/// pile's <c>stackMax</c> magnetite pebbles, the count written to the state byte (the pile's own meaning of it).</item>
+/// more): on the floors of a batch, a coarser lattice, piles of 1 to the pile's <c>stackMax</c> magnetite pebbles, the
+/// count written to the state byte (the pile's own meaning of it).</item>
 /// </list>
 /// Dynamic worlds only (a Legacy world generates exactly what it did). Writes only the chunk's own cells.
 /// </summary>
@@ -35,8 +35,7 @@ public static class CaveMinerals
     /// <summary>The magnetite pebble pile.</summary>
     public static readonly ushort Magnetite = ContentRegistry.RequireBlock("magnetite_pebble_pile").Id;
 
-    private static readonly int MagnetiteMaxStones = Math.Max(MineralConfig.MagnetiteMinStones,
-        (int)BlockType.ById[Magnetite]!.StackMax);
+    private static readonly int MagnetiteMaxStones = BlockType.ById[Magnetite]!.StackMax;
 
     // The plain rocks of a cave face the crust takes over
     private static readonly ushort[] Hosts = Array.ConvertAll(
@@ -110,8 +109,7 @@ public static class CaveMinerals
         if (chance <= 0f) return;
         var hash = HellBiomes.Hash(wx, wy, wz, MagnetitePileSalt);
         if (SplitMix64.Unit(hash, 0) >= chance) return;
-        var span = MagnetiteMaxStones - MineralConfig.MagnetiteMinStones + 1;
-        var stones = MineralConfig.MagnetiteMinStones + (int)(SplitMix64.Unit(hash, 1) * span);
+        var stones = 1 + (int)(SplitMix64.Unit(hash, 1) * MagnetiteMaxStones);
         var idx = Chunk.Idx(x, y, z);
         blocks[idx] = Magnetite;
         state ??= new byte[Chunk.BlockCount];

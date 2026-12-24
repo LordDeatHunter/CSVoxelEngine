@@ -2000,7 +2000,7 @@ plan's probe and in a volcano dungeon's box): under the dry biomes (`CaveMineral
 of stone, sandstone or limestone at least `SaltpeterMinDepth` under its column top turns to `saltpeter_crust` inside a
 value-lattice patch (`SaltpeterPatchAt`, spacing `SaltpeterPatchSpacing`), its edge frayed by a per-cell roll, so the crust lies
 in patches several blocks wide on walls, floors and ceilings and most of a cave stays bare; and a floor air cell at least
-`MagnetiteMinDepth` under the top becomes a `magnetite_pebble_pile` of 3 to `stackMax` stones in lattice batches
+`MagnetiteMinDepth` under the top becomes a `magnetite_pebble_pile` of 1 to `stackMax` (3) stones in lattice batches
 (`MagnetiteChanceAt`). `WorldGen/Features/SulfurDeposits`: on a dry Charred column a 2D patch noise (offset 225) crusts the top
 cell with `sulfur_block` and heaps a 1-2 cell mound over the strongest patches, on gentle ground only (no in-chunk neighbor top
 more than 2 off), except within `SulfurLavaReach` of a lava pool, where the thresholds fall and a column outside every patch

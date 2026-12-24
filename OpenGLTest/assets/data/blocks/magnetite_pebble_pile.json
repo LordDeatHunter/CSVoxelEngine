@@ -1,6 +1,6 @@
 {
-  // A pile of magnetite pebbles: three to six on the floors of the deep caves, in batches (CaveMinerals), bigger piles
-  // than the surface pebbles; a magnetite_pebble item builds one up to its stackMax. It drops the pebbles it holds
+  // A pile of magnetite pebbles: one to three on the floors of the deep caves, in batches (CaveMinerals); a
+  // magnetite_pebble item builds one up to its stackMax. It drops the pebbles it holds
   // (loot/magnetite_pebble_pile.json). Tile is placeholder art (USER_TODO.md).
   "name": "Magnetite Pebbles",
   "model": { "parent": "block/cube_all", "textures": { "all": "magnetite" } },
@@ -13,6 +13,6 @@
   "light": { "passes": true },
   "hasItem": false,
   "needsSupport": true,
-  "stackMax": 6,
+  "stackMax": 3,
   "hitbox": { "min": [0, 0, 0], "max": [1, 0.25, 1] }
 }

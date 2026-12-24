@@ -37,6 +37,14 @@ public sealed class ContentTests
     }
 
     [Fact]
+    public void EveryNameAPlayerReadsStartsWithACapital()
+    {
+        var names = BlockType.Types.Values.Select(type => type.DisplayName)
+            .Concat(ItemRegistry.All.Select(item => item.Name));
+        Assert.Empty(names.Where(name => name.Length == 0 || char.IsLower(name[0])).Distinct());
+    }
+
+    [Fact]
     public void FlatMirrorsAgreeWithEveryBlockType()
     {
         // The mesher, the light flood and AO read only the flat per-id arrays, so every

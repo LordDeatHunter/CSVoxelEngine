@@ -125,7 +125,7 @@ public static class PebbleGenerator
 
     /// <summary>Unpacks an explicit pile state; false for worldgen 0 and malformed values. A pile of at most
     /// <see cref="PackedMax"/> stones packs its total in the low two bits and its secondary stones over them; a bigger pile
-    /// (a <c>stackMax</c> over that, the magnetite pile) mixes in no second rock and the whole byte is its total, which
+    /// (a <c>stackMax</c> over that) mixes in no second rock and the whole byte is its total, which
     /// <see cref="StateFor"/> writes the same way for a secondary of 0.</summary>
     public static bool TryDecode(byte state, int max, out int total, out int obsidian)
     {
