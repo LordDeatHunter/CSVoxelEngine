@@ -182,6 +182,9 @@ public class UIRenderer : IDisposable
     /// <summary>The climate gauge right of the hearts.</summary>
     internal ClimateGaugeRenderer ClimateGauge { get; }
 
+    /// <summary>The mount's card while the player rides (its health and stamina).</summary>
+    internal Riding.MountCardRenderer MountCard { get; }
+
     /// <summary>The frost crystals growing in from the screen's border as the cold gauge fills.</summary>
     internal FrostVignetteRenderer Frost { get; }
     /// <summary>The top-right minimap and the [M] map screen.</summary>
@@ -236,6 +239,7 @@ public class UIRenderer : IDisposable
         Hud = new HudRenderer(gl, this);
         OrbFills = new OrbFillIconRenderer(gl, this);
         ClimateGauge = new ClimateGaugeRenderer(gl, this);
+        MountCard = new Riding.MountCardRenderer(this);
         Frost = new FrostVignetteRenderer(gl);
         foreach (var (id, type) in ItemRegistry.ById)
         {
