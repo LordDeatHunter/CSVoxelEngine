@@ -2,5 +2,8 @@
   "name": "Bucket",
   "description": "Right-click a fluid source to scoop it up.",
   "texture": "assets/textures/items/bucket.png",
-  "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/water_bucket" }
+  "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/water_bucket" },
+  // A carried liquid that is no world fluid fills it by the ml: it turns into that liquid's bucket (a vessel by the
+  // ml, LiquidVessels), and back into this one once poured empty
+  "liquidForms": { "latex": "item/latex_bucket" }
 }

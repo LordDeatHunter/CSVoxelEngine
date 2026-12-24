@@ -95,6 +95,12 @@ public sealed class MetalworksRecipeTests
         foreach (var cast in ContentRegistry.CastRecipesList)
         {
             var melt = ContentRegistry.MeltRecipeForInput(cast.ResultId);
+            // A cold liquid (latex) sets for good: its cast never melts back, and nothing melts into it
+            if (ContentRegistry.MoltenMaterialById(cast.MaterialId) is { Hot: false })
+            {
+                Assert.Null(melt);
+                continue;
+            }
             Assert.NotNull(melt);
             Assert.Equal(cast.MaterialId, melt.MaterialId);
             // Mass conservation: re-melting the whole yield returns the poured volume, so a
@@ -107,9 +113,11 @@ public sealed class MetalworksRecipeTests
     public void NoCraftingRecipeTakesAnIngotOfAMoltenMetal()
     {
         // A molten metal reaches an item only by being cast: an ingot is a storage form, so a
-        // recipe that wants metal asks for a cast part (a ring, a head) instead.
+        // recipe that wants metal asks for a cast part (a ring, a head) instead. A cold liquid's bar (rubber) is no
+        // metal's storage form: it is the material itself.
         var ingots = ContentRegistry.CastRecipesList
-            .Where(cast => cast.MoldId == Block("fired_mold_ingot"))
+            .Where(cast => cast.MoldId == Block("fired_mold_ingot")
+                           && ContentRegistry.MoltenMaterialById(cast.MaterialId) is { Hot: true })
             .Select(cast => cast.ResultId)
             .ToHashSet();
         Assert.NotEmpty(ingots);

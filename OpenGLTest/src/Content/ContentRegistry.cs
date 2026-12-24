@@ -120,6 +120,7 @@ public static class ContentRegistry
     {
         AssetsRoot = assetsRoot;
         Reset();
+        VesselLinkResolver.Clear();
 
         ModelFiles = new ModelLoader(Path.Combine(assetsRoot, "models"), ContentFiles.JsonOptions);
         SfxGroups = SfxLibrary.Scan(Path.Combine(assetsRoot, "sfx"));
@@ -165,6 +166,7 @@ public static class ContentRegistry
         RecipeLoader.LoadMeltRecipes(Path.Combine(assetsRoot, "data", "recipes", "melt"));
         RecipeLoader.LoadCastRecipes(Path.Combine(assetsRoot, "data", "recipes", "cast"));
         RecipeLoader.LoadAlloyRecipes(Path.Combine(assetsRoot, "data", "recipes", "alloy"));
+        VesselLinkResolver.Resolve();
         RecipeLoader.LoadWorkRecipes(Path.Combine(assetsRoot, "data", "recipes"));
         EntityLoader.LoadEntities(assetsRoot);
         ChestModel.Load(assetsRoot);

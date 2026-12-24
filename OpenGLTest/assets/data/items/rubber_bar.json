@@ -1,0 +1,6 @@
+{
+  // Latex set in an ingot mold (recipes/cast/rubber_bar.json). Placeholder sprite (USER_TODO.md).
+  "name": "Rubber Bar",
+  "description": "Latex set solid in an ingot mold. Tough, elastic and waterproof.",
+  "texture": "assets/textures/items/rubber_bar.png"
+}

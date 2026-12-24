@@ -370,6 +370,8 @@ public class Inventory
         var item = ItemRegistry.TryGet(toId);
         if (item == null) return false;
         stack.SetItem(item);
+        // A bucket filled is a filled bucket gained: an obtain quest on it counts
+        Gained?.Invoke(toId);
         return true;
     }
 

@@ -1,0 +1,10 @@
+{
+  // Latex poured into a fired ingot mold sets into a rubber bar. Nothing melts it back: latex is no molten metal and
+  // rubber is not remelted (the later rubber processing is its own step).
+  "mold": "block/fired_mold_ingot",
+  "fluid": "latex",
+  "amountMl": 100,
+  "coolSeconds": 4,
+  "result": "item/rubber_bar",
+  "count": 1
+}

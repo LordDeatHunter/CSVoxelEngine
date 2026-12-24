@@ -313,6 +313,8 @@ public sealed class KilnManager
     {
         if (!_kilns.TryGetValue(KeyOf(anchor), out var state)) return false;
         if (state.HasCrucible || state.Profile.IsVessel || !state.Profile.HoldsCrucible) return false;
+        // A bucket, or a crucible holding latex, has no business in a fire
+        if (!LiquidVessels.MayStandAsCrucible(itemId, contents)) return false;
 
         state.HasCrucible = true;
         state.CrucibleItemId = itemId;

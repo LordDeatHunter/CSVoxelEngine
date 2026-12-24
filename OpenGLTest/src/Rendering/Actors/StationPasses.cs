@@ -499,20 +499,25 @@ internal sealed class StationPasses : IDisposable
     /// <summary>
     /// The molten pool of a crucible bowl, in the bowl's own frame <paramref name="bowl"/> (its floor center at the
     /// origin, as a kiln, the ground or a hand holds it): <paramref name="material"/> risen <paramref name="fill01"/> of
-    /// the way up, self-lit, at <paramref name="alpha"/>. The world atlas must be bound.
+    /// the way up, self-lit when hot (<see cref="LiquidLight"/>), at <paramref name="alpha"/>. The world atlas must be
+    /// bound.
     /// </summary>
     internal void DrawCruciblePool(in Matrix4x4 bowl, float fill01, byte material, float alpha, Matrix4x4 viewProj)
     {
         if (fill01 <= 0f || alpha <= 0f || ContentRegistry.MoltenMaterialById(material) is not { } molten) return;
         var liquid = Matrix4x4.CreateScale(KilnRenderer.CrucibleInnerMax - KilnRenderer.CrucibleInnerMin)
                     * Matrix4x4.CreateTranslation(0f, KilnRenderer.LiquidHeightAt(fill01), 0f) * bowl;
-        _owner.SetDrawUniforms(liquid, liquid * viewProj, alpha, EntityLightSample.SelfLit);
+        _owner.SetDrawUniforms(liquid, liquid * viewProj, alpha, LiquidLight(molten, bowl.Translation));
         MoltenQuad(molten).Render();
     }
 
+    // Molten metal is its own light source; a cold liquid (latex) is lit by the world like anything else
+    private EntityLightSample LiquidLight(MoltenMaterial liquid, Vector3 at) =>
+        liquid.Hot ? EntityLightSample.SelfLit : _owner.LightAt(at);
+
     /// <summary>
     /// The molten stream a crucible pours from <paramref name="lip"/> into a mold at <paramref name="end"/>, falling along
-    /// <see cref="PourPose.StreamPoint"/>'s arc, in <paramref name="material"/>'s molten color, self-lit. While the pour
+    /// <see cref="PourPose.StreamPoint"/>'s arc, in <paramref name="material"/>'s molten color, self-lit when hot. While the pour
     /// runs (<paramref name="flowing"/>) the stream reaches <paramref name="share"/> of the way down from the lip; once it
     /// stops it is cut off at the lip and only the last <paramref name="share"/> is still falling into the mold. It sways
     /// a little with <paramref name="time"/>. The world atlas must be bound.
@@ -522,6 +527,7 @@ internal sealed class StationPasses : IDisposable
     {
         if (share <= 0f || ContentRegistry.MoltenMaterialById(material) is not { } molten) return;
         var quad = MoltenQuad(molten);
+        var light = LiquidLight(molten, lip);
         var from = flowing ? 0f : 1f - share;
         var to = flowing ? share : 1f;
         var sway = MathF.Sin(time * MathF.Tau * PourConfig.StreamWobbleHz);
@@ -529,7 +535,7 @@ internal sealed class StationPasses : IDisposable
         for (var i = 1; i <= PourConfig.StreamSegments; i++)
         {
             var next = PourPose.StreamPoint(lip, end, MathUtils.Lerp(from, to, i / (float)PourConfig.StreamSegments), sway);
-            DrawMoltenColumn(quad, previous, next, PourConfig.StreamWidth, viewProj);
+            DrawMoltenColumn(quad, previous, next, PourConfig.StreamWidth, light, viewProj);
             previous = next;
         }
     }
@@ -603,8 +609,9 @@ internal sealed class StationPasses : IDisposable
             var liquid = Matrix4x4.CreateScale(pocket.Width)
                         * Matrix4x4.CreateTranslation(cell + new Vector3(0.5f,
                             pocket.LiquidHeightAt(fill01), 0.5f));
-            // Self-lit, like the kiln's pool: molten metal is its own light source
-            _owner.SetDrawUniforms(liquid, liquid * viewProj, CastingRenderer.LiquidAlpha(cool01), EntityLightSample.SelfLit);
+            // Self-lit when hot, like the kiln's pool
+            _owner.SetDrawUniforms(liquid, liquid * viewProj, CastingRenderer.LiquidAlpha(cool01),
+                LiquidLight(material, cell + new Vector3(0.5f)));
             MoltenQuad(material).Render();
 
             if (faucetStream)
@@ -618,20 +625,21 @@ internal sealed class StationPasses : IDisposable
     /// <summary>
     /// The molten stream a faucet over a mold pours: a thin column from the faucet's spout
     /// (<see cref="CastingRenderer.FaucetSpoutY"/> up in the cell over the mold) down to the pool's surface, drawn as the
-    /// metal's molten quad stood upright four ways round, so it reads from any side, self-lit like the pool.
+    /// metal's molten quad stood upright four ways round, so it reads from any side, lit like the pool.
     /// </summary>
     private void DrawFaucetStream(Vector3 cell, float liquidY, MoltenMaterial material, Matrix4x4 viewProj)
     {
         var top = 1f + CastingRenderer.FaucetSpoutY;
         if (top <= liquidY) return;
         DrawMoltenColumn(MoltenQuad(material), cell + new Vector3(0.5f, top, 0.5f), cell + new Vector3(0.5f, liquidY, 0.5f),
-            CastingRenderer.FaucetStreamWidth, viewProj);
+            CastingRenderer.FaucetStreamWidth, LiquidLight(material, cell + new Vector3(0.5f)), viewProj);
     }
 
     // A square column of molten metal from one point to another, width across: the metal's flat quad stood up along
     // the column (its Z onto the column's axis), pushed out to the column's skin and turned to each of its four sides,
-    // so it reads from any side, self-lit like a pool
-    private void DrawMoltenColumn(Mesh quad, Vector3 from, Vector3 to, float width, Matrix4x4 viewProj)
+    // so it reads from any side, in the pool's light
+    private void DrawMoltenColumn(Mesh quad, Vector3 from, Vector3 to, float width, EntityLightSample light,
+        Matrix4x4 viewProj)
     {
         var axis = to - from;
         var length = axis.Length();
@@ -653,7 +661,7 @@ internal sealed class StationPasses : IDisposable
                        * Matrix4x4.CreateTranslation(0f, 0f, width * 0.5f)
                        * Matrix4x4.CreateRotationY(turn * MathF.PI / 2f)
                        * frame;
-            _owner.SetDrawUniforms(side, side * viewProj, 1f, EntityLightSample.SelfLit);
+            _owner.SetDrawUniforms(side, side * viewProj, 1f, light);
             quad.Render();
         }
     }
