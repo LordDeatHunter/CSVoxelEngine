@@ -7,6 +7,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
+using VoxelEngine.Interaction;
 
 namespace VoxelEngine.Rendering.Geometry;
 
@@ -14,13 +15,17 @@ namespace VoxelEngine.Rendering.Geometry;
 /// The mining and placement pop: the cell's own chunk geometry (<see cref="CellMesher"/>, the same emitters that draw
 /// it in the world, with its neighbors), grown about its bounds and placed at the cell. Because it is the world's
 /// geometry rather than a reconstruction of it, every block pops wearing exactly the tiles, shape, facing, tint and
-/// neighbor connections the world shows, and a new block or renderer needs no pop work at all. Rebuilt every frame
+/// neighbor connections the world shows, and a new block or renderer needs no pop work at all. A two-cell block
+/// (<see cref="TallBlock"/>) pops as one: the other half's geometry joins the popping cell's and both grow about their
+/// shared middle. Rebuilt every frame
 /// it is drawn, so an edit beside the cell (a beam joining it, a chop deepening a bite) shows at once. GL-free:
 /// <c>SelectionPasses.RenderBlockPop</c> streams <see cref="Vertices"/> and <see cref="Indices"/>.
 /// </summary>
 internal sealed class BlockPopGeometry
 {
     private readonly CellMesher _mesher = new();
+    private readonly List<Vertex> _otherVertices = [];
+    private readonly List<uint> _otherIndices = [];
 
     /// <summary>The last built pop, in world space.</summary>
     internal List<Vertex> Vertices { get; } = [];
@@ -48,29 +53,47 @@ internal sealed class BlockPopGeometry
     internal bool TryBuild(ChunkManager chunks, Vector3 cell, ushort blockId, float grow)
     {
         int x = (int)MathF.Floor(cell.X), y = (int)MathF.Floor(cell.Y), z = (int)MathF.Floor(cell.Z);
-        if (chunks.GetBlockGlobal(x, y, z) != blockId || !_mesher.TryMesh(chunks, x, y, z, Vertices, Indices))
-            return false;
-        // A cell another pass draws, wholly (a chest, a shaft) or in part (a machine's moving parts, which its chunk
-        // leaves out), pops as its whole static model instead
-        var state = chunks.GetStateGlobal(x, y, z);
-        if (Vertices.Count == 0 || BlockType.ById[blockId]?.BakedModel is { Parts.Length: > 0 })
-        {
-            Vertices.Clear();
-            Indices.Clear();
-            if (!TryStaticModel(blockId, state)) return false;
-        }
-        Grow(Vertices, grow, new Vector3(x, y, z), BlockShape.BoxesAt(blockId, chunks, x, y, z));
+        if (!TryBuildCell(chunks, x, y, z, blockId, Vertices, Indices)) return false;
+        // The other half of a two-cell block (a door, a workbench, a sarcophagus) pops with it, as the one object they are
+        if (WholeBlock.TryGetOtherHalf(chunks, x, y, z, out var other, out var otherId)
+            && TryBuildCell(chunks, (int)other.X, (int)other.Y, (int)other.Z, otherId, _otherVertices, _otherIndices))
+            Append(other - new Vector3(x, y, z));
+        Grow(Vertices, grow, new Vector3(x, y, z), WholeBlock.BoxesAt(chunks, blockId, x, y, z));
         return true;
     }
 
+    // One cell's geometry at rest, cell-local: false when it holds another block now, draws nothing or cannot be meshed
+    private bool TryBuildCell(ChunkManager chunks, int x, int y, int z, ushort blockId, List<Vertex> vertices,
+        List<uint> indices)
+    {
+        if (chunks.GetBlockGlobal(x, y, z) != blockId || !_mesher.TryMesh(chunks, x, y, z, vertices, indices))
+            return false;
+        // A cell another pass draws, wholly (a chest, a shaft) or in part (a machine's moving parts, which its chunk
+        // leaves out), pops as its whole static model instead
+        if (vertices.Count != 0 && BlockType.ById[blockId]?.BakedModel is not { Parts.Length: > 0 }) return true;
+        vertices.Clear();
+        indices.Clear();
+        return TryStaticModel(blockId, chunks.GetStateGlobal(x, y, z), vertices, indices);
+    }
+
+    // Adds the other half's geometry to the pop, moved to where it stands beside the popping cell
+    private void Append(Vector3 offset)
+    {
+        var first = (uint)Vertices.Count;
+        foreach (var vertex in _otherVertices)
+            Vertices.Add(vertex with { Position = vertex.Position + offset });
+        foreach (var index in _otherIndices)
+            Indices.Add(index + first);
+    }
+
     // The static model of a model block's state, cell-local, for a cell another pass draws
-    private bool TryStaticModel(ushort blockId, byte state)
+    private static bool TryStaticModel(ushort blockId, byte state, List<Vertex> vertices, List<uint> indices)
     {
         if (BlockType.ById[blockId] is not { Renderer: BlockRenderer.Model } type
             || type.ModelForState(state) is not { Quads.Length: > 0 } model)
             return false;
         uint offset = 0;
-        BlockCubeEmitter.EmitModel(Vertices, Indices, ref offset, model, Vector3.Zero, tinted: false);
+        BlockCubeEmitter.EmitModel(vertices, indices, ref offset, model, Vector3.Zero, tinted: false);
         return true;
     }
 

@@ -383,7 +383,10 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   stays flat.
   `BlockPopGeometry.CanPop` keeps out only what the chunk mesh draws in part or across cells (a quern's spinning top, a
   multiblock anchor, a fluid) and a placement that grows a stack; a cell the chunk mesh leaves empty (a chest, an ingot
-  pile) draws no pop. `BlockPopGeometryTests` holds the rule: every poppable block's pop at rest is its cell's chunk mesh.
+  pile) draws no pop. A two-cell block (`TallBlock`: a door, a workbench, a sarcophagus) pops as one object: the other half's
+  cell geometry joins the popping cell's and both grow about their shared middle, and the selection outline and the crack
+  overlay draw `WholeBlock.BoxesAt`, the cell's boxes followed by the other half's. `BlockPopGeometryTests` holds the
+  rules: every poppable block's pop at rest is its cell's chunk mesh, and a two-cell block's is both cells' from either half.
 - **Mob hit sparks.** A punch, slice or throw that connects throws pale chips from the wound point
   on top of the floating damage number.
   The wound also spurts **gore** (`BlockDebrisSystem.Gore`, `JuiceConfig.Gore*`): droplets of the kind's `blood` (its entity file:

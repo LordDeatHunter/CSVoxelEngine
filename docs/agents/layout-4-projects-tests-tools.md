@@ -156,7 +156,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
                                #   (CobwebTests), the rope's climb, chain and flags (RopeTests), the potter's table
                                #   (PotteryWorldTests), a structure built around its found part (StationFittingWorldTests), a blade's on-hit
-                               #   effects (OnHitEffectsTests); its own helper
+                               #   effects (OnHitEffectsTests), the two-cell sarcophagus (SarcophagusTests: placing, breaking across a chunk border,
+                               #   the lock on either half, old worlds' loose halves joined); its own helper
                                #   SupportTestWorld
   DevStudio/                   # the OpenGLTest.DevStudio project: the timeline, the
                                #   preview states (the machines' among them), the display editor and its JSON writer, the quest editor

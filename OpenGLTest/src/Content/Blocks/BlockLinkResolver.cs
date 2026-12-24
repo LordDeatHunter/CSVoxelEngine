@@ -20,7 +20,7 @@ internal sealed class BlockLinkResolver
     private readonly List<(ushort Id, string? Part, string? Source, string Path)> _multiblock = [];
     private readonly List<(ushort Id, string Wall, string Path)> _wall = [];
     private readonly List<(ushort Id, string Upper, string Path)> _upper = [];
-    private readonly List<(ushort Id, string Side, string Path)> _side = [];
+    private readonly List<(ushort Id, string Side, bool Behind, string Path)> _side = [];
     private readonly List<(ushort Id, string Target, string Path)> _pick = [];
     private readonly List<(ushort Id, string Stump, string Path)> _stump = [];
     private readonly List<(ushort Id, string Holder, string Path)> _support = [];
@@ -48,8 +48,11 @@ internal sealed class BlockLinkResolver
             _wall.Add((id, definition.WallBlock, path));
         if (definition.UpperHalf != null)
             _upper.Add((id, definition.UpperHalf, path));
+        if (definition.SideHalfBehind != null && definition.SideHalf == null)
+            throw new InvalidOperationException(
+                $"Block '{path}' sets sideHalfBehind without a sideHalf; it says where that half goes.");
         if (definition.SideHalf != null)
-            _side.Add((id, definition.SideHalf, path));
+            _side.Add((id, definition.SideHalf, definition.SideHalfBehind ?? false, path));
         if (definition.Wood?.Stump != null)
             _stump.Add((id, definition.Wood.Stump, path));
         if (definition.PickAs != null)
@@ -161,12 +164,14 @@ internal sealed class BlockLinkResolver
         }
 
         // And a wide block's side half the same way
-        foreach (var (pendingId, side, pendingPath) in _side)
+        foreach (var (pendingId, side, behind, pendingPath) in _side)
         {
             var sideId = ResolveSideHalf(side, pendingPath, pendingId);
             types[pendingId].SideHalfId = sideId;
             types[sideId].SideMainId = pendingId;
             types[sideId].ItemBlockId = pendingId;
+            types[pendingId].SideHalfBehind = behind;
+            types[sideId].SideHalfBehind = behind;
         }
 
         // A log names the stump its trunk leaves; the stump files load after (or before) it
@@ -393,11 +398,20 @@ internal sealed class BlockLinkResolver
         if (!main.HasHorizontalFacing || !side.HasHorizontalFacing || main.Openable || side.Openable)
             throw new InvalidOperationException(
                 $"Block '{path}' and its sideHalf '{name}' must both face horizontally and never open; the halves share one facing.");
+        RequireSharedLock(main, side, "sideHalf", path);
         foreach (var half in new[] { main, side })
             if (half.Fluid || half.Falls || half.NeedsSupport || half.StackMax >= 2)
                 throw new InvalidOperationException(
                     $"Block '{path}' pairs with sideHalf '{name}', but '{half.Name}' is a fluid, falls, needs support or stacks; a half must stand with its partner.");
         return id;
+    }
+
+    // A two-cell block is locked as one (ChunkManager.IsUnbreakableAt asks both cells), so its halves agree on siteLocked
+    private static void RequireSharedLock(BlockType main, BlockType other, string field, string path)
+    {
+        if (main.SiteLocked != other.SiteLocked)
+            throw new InvalidOperationException(
+                $"Block '{path}' and its {field} '{other.Name}' disagree on siteLocked; a two-cell block is locked as one.");
     }
 
     private static ushort ResolveUpperHalf(string name, string path, ushort ownerId)
@@ -419,6 +433,7 @@ internal sealed class BlockLinkResolver
             || lower.SideHinged != upper.SideHinged)
             throw new InvalidOperationException(
                 $"Block '{path}' and its upperHalf '{name}' disagree on facing, open or hinge; the halves share one state byte.");
+        RequireSharedLock(lower, upper, "upperHalf", path);
         foreach (var half in new[] { lower, upper })
             if (half.Fluid || half.Falls || half.NeedsSupport || half.StackMax >= 2)
                 throw new InvalidOperationException(

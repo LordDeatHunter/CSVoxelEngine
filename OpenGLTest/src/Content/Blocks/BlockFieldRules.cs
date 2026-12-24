@@ -163,7 +163,7 @@ internal static class BlockFieldRules
     /// path the unbreakable guards do not cover: the fluid tick (fluid), toppling (falls), support
     /// and flow pops (needsSupport), placement takeover (replaceableByPlacement), burning and
     /// thawing (flammable, meltsTo), felling, decay and growth (tree wood), multiblock convert and
-    /// revert (multiblock renderers), tall-block removal (upperHalf) and priming (prime_tnt).
+    /// revert (multiblock renderers), two-cell removal (upperHalf, sideHalf) and priming (prime_tnt).
     /// </summary>
     internal static void ValidateUnbreakable(BlockDefinition definition, BlockRenderer renderer, string path)
     {
@@ -179,8 +179,9 @@ internal static class BlockFieldRules
         else if (definition.MeltsTo != null) field = "meltsTo";
         else if (renderer is BlockRenderer.TreeWood or BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)
             field = $"renderer \"{definition.Renderer}\"";
-        else if (definition.UpperHalf != null) field = "upperHalf";
-        else if (definition.SideHalf != null) field = "sideHalf";
+        // A site-locked pair is locked as one (ChunkManager.IsUnbreakableAt); an unbreakable one has no such guard
+        else if (definition.UpperHalf != null && (definition.Unbreakable ?? false)) field = "upperHalf";
+        else if (definition.SideHalf != null && (definition.Unbreakable ?? false)) field = "sideHalf";
         else if (definition.OnBreak == "prime_tnt") field = "onBreak \"prime_tnt\"";
         if (field != null)
             throw new InvalidOperationException(

@@ -14,7 +14,7 @@ namespace VoxelEngine.Tests.Simulation.Pyramids;
 
 /// <summary>
 /// A pyramid's conquest, the way the world keeps it: its site-locked bricks are unbreakable until its pharaoh falls and
-/// mineable after, the conquest and what it woke survive a save, and a client mirrors the conquest from the wire.
+/// mineable after (both halves of a sarcophagus with them), the conquest and what it woke survive a save, and a client mirrors the conquest from the wire.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -73,6 +73,27 @@ public sealed class PyramidManagerTests
 
         pyramids.Conquer(record);
         Assert.False(chunks.IsUnbreakableAt(bricks, x, y, z));
+    });
+
+    [Fact]
+    public void Both_halves_of_every_sarcophagus_are_locked_until_its_pharaoh_falls() => InDynamicWorld(site =>
+    {
+        var pyramids = Authoritative(out var chunks);
+        var head = ContentRegistry.RequireBlock("sarcophagus");
+        var record = pyramids.Track(site);
+        Assert.NotEmpty(site.Features.Coffins);
+
+        bool Locked(PyramidCoffin coffin) =>
+            chunks.IsUnbreakableAt(head.Id, coffin.Head.X, coffin.Head.Y, coffin.Head.Z)
+            && chunks.IsUnbreakableAt(head.SideHalfId, coffin.Foot.X, coffin.Foot.Y, coffin.Foot.Z);
+        Assert.All(site.Features.Coffins, coffin => Assert.True(Locked(coffin)));
+
+        pyramids.Conquer(record);
+        Assert.All(site.Features.Coffins, coffin =>
+        {
+            Assert.False(chunks.IsUnbreakableAt(head.Id, coffin.Head.X, coffin.Head.Y, coffin.Head.Z));
+            Assert.False(chunks.IsUnbreakableAt(head.SideHalfId, coffin.Foot.X, coffin.Foot.Y, coffin.Foot.Z));
+        });
     });
 
     [Fact]

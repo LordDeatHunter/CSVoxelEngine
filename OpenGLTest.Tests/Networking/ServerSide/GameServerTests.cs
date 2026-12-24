@@ -2738,6 +2738,43 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ASarcophagusIsSetDownAndBrokenAsOneBlockForEveryClient()
+    {
+        using var builder = Connect("Builder");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(builder.Server!.Value.Spawn);
+        var coffin = ContentRegistry.RequireBlock("sarcophagus");
+        GrantAsSurvival(builder, coffin.Id, 1);
+
+        // One placement writes the head where the builder aimed and the foot behind it, away from them, and spends one
+        var seq = SendWorld(builder, WorldIntent.Place(arena.Eye, arena.AimAtFloorAhead, arena.FloorAhead, Vector3.UnitY));
+        Assert.True(AwaitResult(builder, seq), "the placement was refused");
+        var head = arena.FloorAhead + Vector3.UnitY;
+        var (id, state) = CellAt(head);
+        Assert.Equal(coffin.Id, id);
+        Assert.True(TallBlock.TryGetPartner(id, state, head, out var foot, out var footId));
+        Assert.Equal(head + Vector3.UnitX, foot);
+        Assert.Equal((footId, state), CellAt(foot));
+        Assert.Equal(0, PlayerOf(builder).Inventory.CountFor(coffin.Id));
+
+        // The other client is sent both halves, with the one state byte
+        var inbox = InboxOf(watcher);
+        bool Sent(Vector3 cell, ushort block) => inbox.Broadcast.Exists(c => c.X == (int)cell.X && c.Y == (int)cell.Y
+            && c.Z == (int)cell.Z && c.Id == block && (block == 0 || c.State == state));
+        TickUntil(() => Sent(head, coffin.Id) && Sent(foot, footId), "the watcher never saw the whole sarcophagus");
+
+        // Breaking the foot half takes the head with it, on the server and for the watcher
+        _server.Operators.Add(builder.PlayerName);
+        SendModes(builder, NetPlayerFlags.Creative);
+        for (var i = 0; i < 100 && !PlayerOf(builder).Creative; i++) PumpFor(0.05);
+        var aim = Vector3.Normalize(foot + new Vector3(0.6f, 0.8f, 0.5f) - arena.Eye);
+        Assert.True(AwaitResult(builder, SendWorld(builder, WorldIntent.BreakComplete(arena.Eye, aim, foot))),
+            "the break was refused");
+        Assert.Equal((BlockType.Air, BlockType.Air), (CellAt(head).Id, CellAt(foot).Id));
+        TickUntil(() => Sent(head, BlockType.Air) && Sent(foot, BlockType.Air), "the watcher never saw both halves go");
+    }
+
+    [Fact]
     public void ARopeARemotePlayerHoldsAgainstARopeLengthensTheChainForEveryClient()
     {
         using var climber = Connect("Climber");

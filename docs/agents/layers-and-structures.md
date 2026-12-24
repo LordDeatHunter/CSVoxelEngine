@@ -552,12 +552,17 @@ boulder run), each dealt once, on the main path first. The grafted side tombs ar
 (`PyramidLinkKind`) leaves its passage open but walls the mouth in the host room's wall with one 3 x 3 layer of
 `pyramid_bricks_cracked`, a look-alike of the wall with hairline cracks that is not `siteLocked`, so a pickaxe opens it
 while the pharaoh lives; it drops a plain brick (`loot/pyramid_brick_rubble`), and the trap tiles likewise drop plain
-bricks or tiles, so none of them is an item of its own. `PyramidFeatures` finds the sarcophagi (stand cells by
-`PyramidRoomCells.SarcophagusStandA`), the throne's feet and the seal cells. Chests are `pyramid_chest` sealed by
+bricks or tiles, so none of them is an item of its own. **Sarcophagi** are one block two cells long (`sarcophagus` and its
+`sarcophagus_foot`, a `sideHalf` pair with `sideHalfBehind`, see `content-blocks-items.md`): `PyramidRoomCells.SarcophagusAt`
+writes the head and the foot together or neither (a doorway lane never takes one cell of a coffin), both with the facing
+that puts the foot behind the head, and the false burial chamber's empty coffin on its dais is such a pair too
+(`DaisSarcophagus`). `PyramidFeatures` finds the sarcophagi with a mummy (stand cells by
+`PyramidRoomCells.SarcophagusStandA`; their order is the save id of `PyramidRecord.Risen` and did not change with the
+second cell), every coffin's head and foot cells (`Coffins`, a `PyramidCoffin` each), the throne's feet and the seal cells. Chests are `pyramid_chest` sealed by
 `LootChestSeal`, tiers `pyramid_tomb`, `pyramid_reward` and `pyramid_treasury` (one guaranteed `sealed_retort` a
 pyramid, in the treasury; the desert ring pool `loot/pyramid_rings.json`, mostly the Ring of Dew, see "Chest rings" in
 `player-systems.md`, rolls in every treasury and in a fifth of the reward chests).
-`PyramidLayoutTests`: the main path walks through open ways only, every room is reachable, the treasury only through the
+`PyramidLayoutTests`: every coffin is a head and a foot joined in whichever of the four directions it lies, every mummy stands at an end of its own coffin, the main path walks through open ways only, every room is reachable, the treasury only through the
 seal, several levels, a layout is a pure function of its site, every room off the open ways (but the treasury) opens
 through a mineable plug or a false wall and holds a chest, the plug one layer deep with no locked block before it, every mummy and the pharaoh stand in open air on floor,
 exactly one retort.
@@ -566,7 +571,12 @@ exactly one retort.
 worlds) keeps a `PyramidRecord` per visited pyramid: raises the pharaoh on its throne, wakes sarcophagi as players come
 near, runs the traps (`PyramidTraps`: dart, spike, crumble, sand, boulder; each with a tell, set off by a player's step,
 hurting mobs caught in them too; writes through a `TowerBlockWriter`) and their darts, and on the pharaoh's death marks
-the pyramid conquered and clears the seal. **The lock:** every `siteLocked` block (the pyramid's bricks, tiles,
+the pyramid conquered and clears the seal. **Worlds from before the two-cell coffin** hold two head halves back to back
+in chunks generated then: `PyramidManager.JoinLooseHalves` turns the second into the foot the first time a player comes
+near the pyramid (through the `TowerBlockWriter`, so it is journaled and reaches clients; only a cell pair still exactly
+as generated is touched, so a coffin a player placed there is never mistaken), after which it breaks and drops as one.
+A lone head half a player placed by hand before the change stays a short coffin and drops one sarcophagus
+(`SarcophagusTests`). **The lock:** every `siteLocked` block (the pyramid's bricks, tiles,
 pillars, sarcophagi, seal, hatches and trap blocks) is unbreakable while its pharaoh lives
 (`ChunkManager.SiteLock` = `PyramidManager.IsLocked`, read by `ChunkManager.IsUnbreakableAt` and the look label, which
 reads red), decided by the record, never by rewriting blocks. Records are saved (`StationSaveData.Pyramids`: conquered,
@@ -578,6 +588,8 @@ are in "Desert pyramid mobs" in `realm-mobs.md`; the map mark in "Dungeon marks"
 (`VOXEL_TIME=147`, seed 1337): `visual-examples/pyramid-rooms.json` (the pyramid from afar, each room kind, each trap going
 off), `visual-examples/pyramid-plug.json` (a cracked-brick plug beside the wall, mined open while the pharaoh lives, and
 the wall beside it holding) and `visual-examples/pyramid-fight.json` (the floor refusing a pickaxe, the pharaoh's rise,
-combo, cracking mask and death, then the floor mined).
+combo, cracking mask and death, then the floor mined), `visual-examples/sarcophagus-tomb.json` (a tomb's coffins, one from
+above, the false burial's, mummies rising) and `visual-examples/sarcophagus.json` (one set down by hand on a test floor:
+its pop, every side, in hand and in the inventory, the cracks from either half, the one drop).
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

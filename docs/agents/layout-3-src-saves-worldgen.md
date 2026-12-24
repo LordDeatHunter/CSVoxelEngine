@@ -763,6 +763,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         PyramidStair.cs        # the spiral stair round a pillar between two levels
         PyramidFeatures.cs     # the places the living side needs: sarcophagi, the throne, the seal cells, a room by cell
         PyramidSarcophagus.cs  # a sarcophagus with a mummy: room, stand cell, yaw, in the burial chamber
+        PyramidCoffin.cs       # a coffin's two cells as generated: head, foot and their shared state
         PyramidPalette.cs      # the blocks a pyramid is built of, resolved once after content loads
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
         ArchipelagoShelf.cs    # the Dynamic shallow floor under archipelago ellipses (Lift, Weight, TopAt, PastRim)

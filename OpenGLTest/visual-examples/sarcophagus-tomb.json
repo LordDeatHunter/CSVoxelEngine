@@ -1,0 +1,39 @@
+{
+  // The sarcophagi of a pyramid, each one coffin two cells long: run with VOXEL_TIME=147
+  // VOXEL_SCRIPT=visual-examples/sarcophagus-tomb.json (working directory OpenGLTest/). The pyramid of placement cell
+  // (-1, -7) of the default seed (pyramid-rooms.json): a tomb with three coffins, one of them from above, the false
+  // burial chamber's empty one on its dais, and then a survival player walking into the tomb so its mummies rise.
+  "steps": [
+    {"op": "fly", "on": true},
+    {"op": "teleport", "pos": [-964.5, 80.5, -7790.5], "yaw": -90, "pitch": -15},
+    {"op": "wait", "seconds": 16},
+    {"op": "give", "block": "torch", "count": 1},
+    {"op": "teleport", "pos": [-954.3, 45.6, -7842.6], "yaw": -40, "pitch": -28},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "tomb", "hideHud": true},
+    {"op": "teleport", "pos": [-945.6, 45.2, -7846.0], "yaw": -155, "pitch": -24},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "tomb-across", "hideHud": true},
+    {"op": "teleport", "pos": [-947.0, 45.4, -7848.2], "yaw": -90, "pitch": -62},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "from-above", "hideHud": true},
+    {"op": "teleport", "pos": [-952.6, 62.4, -7857.2], "yaw": -50, "pitch": -30},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "false-burial", "hideHud": true},
+
+    {"op": "give", "block": "bronze_cap", "count": 1},
+    {"op": "give", "block": "bronze_tunic", "count": 1},
+    {"op": "give", "block": "bronze_gloves", "count": 1},
+    {"op": "give", "block": "bronze_boots", "count": 1},
+    {"op": "give", "block": "torch", "count": 1},
+    {"op": "fly", "on": false},
+    {"op": "creative", "on": false},
+    {"op": "teleport", "pos": [-949.5, 43.65, -7846.5], "yaw": -135, "pitch": -12},
+    {"op": "wait", "seconds": 0.5},
+    {"op": "screenshot", "name": "rising-1", "hideHud": true},
+    {"op": "wait", "seconds": 0.5},
+    {"op": "screenshot", "name": "rising-2", "hideHud": true},
+    {"op": "wait", "seconds": 0.7},
+    {"op": "screenshot", "name": "rising-3", "hideHud": true}
+  ]
+}

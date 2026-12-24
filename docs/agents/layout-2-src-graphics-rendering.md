@@ -90,8 +90,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ReapStep.cs              # what a ReapSwing asks for on one update: none, start, land
       SwordSwings.cs           # GL-free per-swing rules: the chain's successor, power, targets, cone vs
                                #   hemisphere, shove and hit-stop weight
-      WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair
-      TallBlock.cs             # GL-free two-cell block rules (a door, a waystone; a wide workbench, SideOffset): each
+      WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair; a half's present other half and the whole object's boxes (BoxesAt) for the outline, cracks and pop
+      TallBlock.cs             # GL-free two-cell block rules (a door, a waystone; a wide workbench and a long sarcophagus, SideOffset): each
                                #   half's partner cell and block, and the lower (main) half every half drops and picks as
       CraftingStations.cs      # GL-free: the crafting stations (a workbench) within reach of an eye and the upgrades each
                                #   carries, for Inventory.NearStations; the card's "at a Workbench with a saw" (Where)
@@ -894,7 +894,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Geometry/                # CPU-side geometry for draws: the chunk geometry pools and their allocator, the indirect draw
                                #   batch, the entity instance ring and batch, the mesh list pool, the block pop
         BlockPopGeometry.cs    # GL-free mining and placement pop: the cell's own chunk geometry (CellMesher) grown about its
-                               #   bounds and hitboxes, rebuilt each frame; CanPop (not a quern, multiblock, fluid, or a stack being placed)
+                               #   bounds and hitboxes (a two-cell block's other half with it), rebuilt each frame; CanPop (not a quern, multiblock, fluid, or a stack being placed)
         ChunkDrawBatch.cs      # persistent-mapped 3-slot ring of DrawElementsIndirectCommands +
                                #   the vec4(origin, alpha) ChunkInfo SSBO read via gl_DrawID; DrawRange
                                #   issues a pass as consecutive segments (the opaque occlusion cull)

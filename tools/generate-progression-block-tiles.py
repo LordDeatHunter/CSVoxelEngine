@@ -7,7 +7,8 @@ Writes, under OpenGLTest/assets/textures/blocks (32x32, opaque and seamless unle
   pyramid_bricks_carved_1..3         one framed block each, cut with invented signs that keep traces of paint
   pyramid_tiles                      four floor slabs with lapis studs where they meet
   pyramid_pillar, pyramid_pillar_top a fluted drum and its end
-  sarcophagus_top/_side/_front/_bottom   the lid's figure seen from above, the long side, the end, the plain base
+  sarcophagus_top, sarcophagus_foot_top  the lid's figure seen from above, one painting over the coffin's two cells
+  sarcophagus_side/_front/_bottom    its long side, its end, the plain base
   dart_trap                          a carved face whose mouth is the dart hole
   spike_trap                         a floor slab with nine sockets
   spike_trap_spikes                  the spikes themselves, a cutout on a clear ground (for a cross or plane model)
@@ -241,24 +242,34 @@ def pyramid_pillar_top():
     return tile(fill)
 
 
-def trim(x, y):
-    """The sarcophagus's shared edge: a gold rail top and bottom, lapis between gold lines under the top rail."""
-    if y in (0, 31):
-        return GOLD[1]
-    if y in (1, 30):
-        return GOLD[5 if x % 4 else 6]
-    if y in (2, 29):
+def band(x, y):
+    """The sarcophagus's shared rows, the same on its long sides and its ends so they meet round every corner: the
+    mask's and the feet's striped sides (rows 0..5), the lid's gold and lapis edge (6..13), the trough's lit lip (14)
+    and its gold foot rail (29..31)."""
+    if y <= 5:
+        return GOLD[1] if y == 5 else (LAPIS[1], LAPIS[2], GOLD[5], GOLD[3])[x % 4]
+    if y == 6:
+        return GOLD[6 if x % 4 == 1 else 5]
+    if y in (7, 12):
         return GOLD[3]
-    if y in (3, 5):
-        return GOLD[4]
-    if y == 4:
-        return LAPIS[2] if (x // 2) % 2 else LAPIS[1]
+    if 8 <= y <= 11:
+        return GOLD[4] if x % 8 in (3, 4) and y in (9, 10) else LAPIS[2] if (x // 2 + y) % 2 else LAPIS[1]
+    if y == 13:
+        return GOLD[0]                                          # the shadow under the lid
+    if y == 14:
+        return SAND[6]
+    if y == 29:
+        return GOLD[3]
+    if y == 30:
+        return GOLD[5 if x % 4 else 6]
+    if y == 31:
+        return GOLD[1]
     return None
 
 
 def sarcophagus_side():
     def fill(x, y):
-        edge = trim(x, y)
+        edge = band(x, y)
         if edge:
             return edge
         column = x % 8
@@ -266,63 +277,115 @@ def sarcophagus_side():
             return SAND[1]
         if column == 0:
             return SAND[5]
-        if 9 <= y <= 25 and column in (3, 4):                   # a lapis and gold stave down every panel
-            return GOLD[4] if y in (9, 25) else LAPIS[1] if (y // 2) % 2 else LAPIS[2]
+        if 17 <= y <= 26 and column in (3, 4):                  # a lapis and gold stave down every panel
+            return GOLD[4] if y in (17, 26) else LAPIS[1] if (y // 2) % 2 else LAPIS[2]
         return speckle(SAND, 3, x, y, 70)
     return tile(fill)
 
 
 def sarcophagus_front():
     def fill(x, y):
-        edge = trim(x, y)
+        edge = band(x, y)
         if edge:
             return edge
-        if x in (0, 31):
-            return SAND[1]
-        dx, dy = x - 15.5, y - 16.5
+        if x in (3, 28):                                        # the trough's corners (it is 26 texels wide)
+            return SAND[5] if x == 3 else SAND[1]
+        dx, dy = x - 15.5, y - 21.5
         distance = math.hypot(dx, dy)
         if distance <= 3.6:                                     # the sun disc
             return GOLD[6] if dx + dy < -2 else GOLD[5] if dx + dy < 2 else GOLD[4]
         if distance <= 4.6:
             return GOLD[1]
-        if abs(dy) <= 1 and 6 <= abs(dx) <= 12:                 # its wings
+        if abs(dy) <= 1 and 6 <= abs(dx) <= 11:                 # its wings
             return LAPIS[2] if abs(dy) < 1 and int(abs(dx)) % 2 else LAPIS[1]
-        if abs(dy) <= 2 and 5 <= abs(dx) <= 13:
+        if abs(dy) <= 2 and 5 <= abs(dx) <= 12:
             return GOLD[3]
         return speckle(SAND, 3, x, y, 71)
     return tile(fill)
 
 
-def sarcophagus_top():
-    def fill(x, y):
-        if x in (0, 31) or y in (0, 31):
-            return GOLD[1]
-        if x in (1, 30) or y in (1, 30):
-            return GOLD[5]
-        if x in (2, 29) or y in (2, 29):
-            return GOLD[3]
-        dx = abs(x - 15.5)
-        # the figure, head at the top: headcloth, face, collar, banded body tapering to the feet
-        head = y <= 13 and dx <= (5.5 if y < 5 else 8.5 if y < 12 else 7.5)
-        body = 13 < y <= 28 and dx <= (9.5 if y < 18 else 9.5 - (y - 18) * 0.35)
-        if not (head or body):
-            return speckle(SAND, 2, x, y, 72)
-        face = math.hypot((x - 15.5) / 4.2, (y - 8.5) / 4.8)
+EYE = art.rgba("1a1020")
+
+
+def lid_figure(x, y):
+    """The sarcophagus seen from above, one painting 32 texels wide and 64 long over its two cells (head at y 0, the
+    cells meeting between rows 31 and 32): the trough's rim, the lid's gold edge and on it one figure from headcloth to
+    feet. The mask's block shows texels 9..22 by 5..18 on its top, the feet's block 11..20 by 52..59."""
+    if x < 3 or x > 28 or y < 1 or y > 62:
+        return SAND[1]                                          # outside the trough: never drawn
+    if x < 5 or x > 26 or y < 3 or y > 60:                      # the rim, lit outside and shaded under the lid
+        return SAND[5] if x in (3, 28) or y in (1, 62) else SAND[2]
+    if x in (5, 26) or y in (3, 60):
+        return GOLD[3]
+    if x in (6, 25) or y in (4, 59):
+        return GOLD[5]
+    dx = abs(x - 15.5)
+    if 9 <= x <= 22 and 5 <= y <= 18:                           # the mask: a striped headcloth round a gold face
+        face = math.hypot((x - 15.5) / 3.6, (y - 11.5) / 4.6)
         if face <= 1:
-            if y == 8 and 1 <= dx <= 3:
-                return art.rgba("1a1020")
-            return GOLD[6] if x < 15 and y < 8 else GOLD[5] if x < 18 else GOLD[4]
-        if head:
-            return (LAPIS[1], LAPIS[2], GOLD[5], GOLD[3])[(y + int(dx * 0.5)) % 4]
-        if y <= 16:                                             # the broad collar
-            return (GOLD[5], LAPIS[2], GOLD[4])[(y - 14) % 3]
+            if y == 10 and 1 <= dx <= 2.5:
+                return EYE
+            if y == 9 and 1 <= dx <= 3:
+                return LAPIS[1]                                 # brows
+            if y == 14 and dx <= 1:
+                return GOLD[2]                                  # the mouth
+            return GOLD[6] if x < 15 and y < 10 else GOLD[5] if x < 18 else GOLD[4]
+        if face <= 1.25:
+            return GOLD[1]
+        return (LAPIS[1], LAPIS[2], GOLD[5], GOLD[3])[(y + int(dx)) % 4]
+    if 52 <= y <= 59 and 11 <= x <= 20:                         # the feet, side by side, toes at the far end
+        if x in (11, 20) or y in (52, 59):
+            return GOLD[1]
         if dx < 1:
-            return GOLD[6]
-        if dx < 2:
             return GOLD[2]
-        band = (y - 17) % 4
-        return GOLD[5] if band == 0 else GOLD[3] if band == 3 else LAPIS[1] if (int(dx) + y) % 5 == 0 else LAPIS[2] if band == 1 else GOLD[4]
-    return tile(fill)
+        if y >= 57:
+            return GOLD[6] if int(dx) % 2 else GOLD[3]          # toes
+        return GOLD[5] if x < 15 else GOLD[4]
+    # the body: the headcloth's lappets and shoulders, a broad collar, crossed arms, then bands tapering to the ankles
+    if y <= 18:
+        half = 8.5
+    elif y <= 30:
+        half = 9.5
+    else:
+        half = 9.5 - (y - 30) * 0.16
+    if y > 56 or dx > half:
+        return speckle(SAND, 3, x, y, 72)
+    if dx > half - 1 or y in (5, 56):
+        return GOLD[1]                                          # the figure's outline
+    if y <= 18:
+        return (LAPIS[1], LAPIS[2], GOLD[5], GOLD[3])[(y + int(dx)) % 4]
+    if y <= 24:                                                 # the collar: bands bowed round the neck
+        ring = int(y - 19 + dx * dx * 0.04)
+        return (GOLD[5], LAPIS[2], GOLD[4], PAINT_RED, GOLD[5], LAPIS[1], GOLD[3])[min(ring, 6)]
+    if y <= 30:                                                 # the crossed arms
+        cross = abs(dx - (30 - y) * 1.2)
+        if cross < 1.5:
+            return GOLD[6] if cross < 0.5 else GOLD[4]
+        if cross < 2.5:
+            return GOLD[1]
+        return LAPIS[2] if (x + y) % 2 else LAPIS[1]
+    if dx < 1:
+        return GOLD[6]                                          # the column of signs down the middle
+    if dx < 2:
+        return GOLD[2]
+    row = (y - 31) % 6
+    if row == 0:
+        return GOLD[5]
+    if row == 5:
+        return GOLD[3]
+    if row in (2, 3):
+        return LAPIS[1] if (int(dx) + y) % 3 == 0 else LAPIS[2]
+    return PAINT_RED if row == 1 else GOLD[4]
+
+
+# A model's top face samples its tile with v mirrored (ModelBaker.FlipV), so each half's rows are written back to front:
+# the painting's row 0, the crown of the head, lands on the head half's outer end and its two halves meet in the middle.
+def sarcophagus_top():
+    return tile(lambda x, y: lid_figure(x, SIZE - 1 - y))
+
+
+def sarcophagus_foot_top():
+    return tile(lambda x, y: lid_figure(x, 2 * SIZE - 1 - y))
 
 
 def sarcophagus_bottom():
@@ -393,6 +456,7 @@ def outputs():
         "pyramid_pillar": pyramid_pillar(),
         "pyramid_pillar_top": pyramid_pillar_top(),
         "sarcophagus_top": sarcophagus_top(),
+        "sarcophagus_foot_top": sarcophagus_foot_top(),
         "sarcophagus_side": sarcophagus_side(),
         "sarcophagus_front": sarcophagus_front(),
         "sarcophagus_bottom": sarcophagus_bottom(),

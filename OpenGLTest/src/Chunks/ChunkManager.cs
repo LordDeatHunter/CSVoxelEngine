@@ -9,6 +9,7 @@ using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
+using VoxelEngine.Interaction;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering;
@@ -520,9 +521,18 @@ public class ChunkManager
     public Func<int, int, int, bool>? SiteLock { get; set; }
 
     /// <summary>Whether no gameplay path may remove block <paramref name="id"/> at (x, y, z): an unbreakable block
-    /// anywhere, a site-locked one where the <see cref="SiteLock"/> holds its cell.</summary>
-    public bool IsUnbreakableAt(ushort id, int x, int y, int z) =>
-        BlockType.IsUnbreakable(id) || (BlockType.IsSiteLocked(id) && SiteLock?.Invoke(x, y, z) == true);
+    /// anywhere, a site-locked one where the <see cref="SiteLock"/> holds its cell or, for a half of a two-cell block
+    /// (<see cref="TallBlock"/>), the cell of the other half standing beside it: the pair is locked as one.</summary>
+    public bool IsUnbreakableAt(ushort id, int x, int y, int z)
+    {
+        if (BlockType.IsUnbreakable(id)) return true;
+        if (!BlockType.IsSiteLocked(id) || SiteLock is not { } locked) return false;
+        if (locked(x, y, z)) return true;
+        if (!TallBlock.TryGetPartner(id, GetStateGlobal(x, y, z), new Vector3(x, y, z), out var partner, out var partnerId))
+            return false;
+        int px = (int)partner.X, py = (int)partner.Y, pz = (int)partner.Z;
+        return locked(px, py, pz) && TryGetCell(px, py, pz, out var there, out _) && there == partnerId;
+    }
 
     /// <summary>This world's raw cell writes, shared by every chunk made here (<see cref="Chunk.WriteHook"/>); a
     /// server observes it to journal them for its clients.</summary>

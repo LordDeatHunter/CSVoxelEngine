@@ -313,13 +313,14 @@ internal sealed class BlockPlacer
         var upperId = BlockType.ById[blockId]?.UpperHalfId ?? 0;
         if (upperId != 0 && !CanPlacePartner(placePos + Vector3.UnitY, upperId)) return false;
 
-        // A wide block's side half goes to the placer's right; with only the left free the main half moves one cell left
-        // so the side half takes the aimed cell; with neither, nothing is placed or spent
+        // A wide block's side half goes to the placer's right (a long block's behind it, away from the placer); with
+        // only the opposite cell free the main half moves there so the side half takes the aimed cell; with neither,
+        // nothing is placed or spent
         var sideId = BlockType.ById[blockId]?.SideHalfId ?? 0;
         var sideCell = Vector3.Zero;
         if (sideId != 0)
         {
-            var offset = TallBlock.SideOffset(state & 3);
+            var offset = TallBlock.SideOffset(state & 3, BlockType.ById[blockId]!.SideHalfBehind);
             if (CanPlacePartner(placePos + offset, sideId))
                 sideCell = placePos + offset;
             else if (CanPlacePartner(placePos - offset, blockId) && !_falling.OverlapsAny((int)(placePos.X - offset.X),
