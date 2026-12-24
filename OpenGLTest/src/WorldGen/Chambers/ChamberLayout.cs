@@ -57,9 +57,22 @@ internal static class ChamberLayout
         var lean = rng.NextFloat() * ChamberConfig.MaxLean * c.Radius / MathF.Max(c.Height, 1f);
         var tiltYaw = rng.NextFloat() * MathF.Tau;
         var tilt = rng.NextFloat() * ChamberConfig.MaxFloorTilt;
-        return new ChamberDome(c.X, c.FloorY, c.Z, c.Radius, c.Radius * aspect, c.Height, cos, sin,
+        return Lobed(new ChamberDome(c.X, c.FloorY, c.Z, c.Radius, c.Radius * aspect, c.Height, cos, sin,
             MathF.Cos(leanYaw) * lean, MathF.Sin(leanYaw) * lean, MathF.Cos(tiltYaw) * tilt, MathF.Sin(tiltYaw) * tilt,
-            rng.NextFloat(1f, ChamberConfig.MaxScree));
+            rng.NextFloat(1f, ChamberConfig.MaxScree)), c.Hash, 0);
+    }
+
+    // The lobes come from the candidate's own hash, not the layout stream, so they leave the themes' draws alone
+    private static ChamberDome Lobed(in ChamberDome dome, ulong hash, int index)
+    {
+        var (sin, cos) = MathF.SinCos(SplitMix64.Unit(hash, 42 + 3 * index) * MathF.Tau);
+        return dome with
+        {
+            LobeCount = 2 + (int)(SplitMix64.Unit(hash, 40 + 3 * index) * 3f),
+            LobeAmp = MathUtils.Lerp(ChamberConfig.MinLobe, ChamberConfig.MaxLobe, SplitMix64.Unit(hash, 41 + 3 * index)),
+            LobeCos = cos,
+            LobeSin = sin,
+        };
     }
 
     // Satellites stand on the main dome's rim, so the room reads as lobes of different heights and floors, not one bowl
@@ -81,8 +94,8 @@ internal static class ChamberLayout
             var height = MathF.Min(radius * rng.NextFloat(0.5f, 0.9f), c.FloorY + c.Height - floor - 1f);
             if (height < 3f) continue;
             var yaw = rng.NextFloat() * MathF.Tau;
-            domes.Add(new ChamberDome(x, floor, z, radius, radius * rng.NextFloat(ChamberConfig.MinAspect, 1f), height,
-                MathF.Cos(yaw), MathF.Sin(yaw), 0f, 0f, 0f, 0f, rng.NextFloat(0.5f, ChamberConfig.MaxScree)));
+            domes.Add(Lobed(new ChamberDome(x, floor, z, radius, radius * rng.NextFloat(ChamberConfig.MinAspect, 1f), height,
+                MathF.Cos(yaw), MathF.Sin(yaw), 0f, 0f, 0f, 0f, rng.NextFloat(0.5f, ChamberConfig.MaxScree)), c.Hash, i + 1));
         }
     }
 

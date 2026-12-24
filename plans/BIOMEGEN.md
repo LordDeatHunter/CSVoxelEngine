@@ -1743,3 +1743,9 @@ Issue #10 desert pockets use hash salt 0x5E81; elongated tunnels reuse seeds 111
 Issue #10 sparse cave fluid groups use hash salt 0x5E82 (one or two candidates per 64-cube); offset 94 is retired with the old water patch mask.
 
 PR13 comment345 natural cave lava plans retain hash salt 0x5E83. Bounded floods fill connected depressions in completed terrain at a flat source level, rejecting spills/unknown bounds without constructing support; deeper sites admit larger pools. Desert sites retain salt 0x5E81 with broader size/aspect/depth variation and coherent bounded inward/outward wall detail. These changes intentionally re-lay newly generated cave fluids and desert geometry for existing seeds; modified saved snapshots and save/wire formats are unchanged. See `docs/agents/architecture-and-worldgen.md` and `biomes.md` for planning bounds and geometry rules. No new noise offset is consumed.
+
+Cave chambers (branch cave-shapes, 2026-12-24, Dynamic only): hashed sites use salts 0x6C01 (candidate), 0x6C02 (pair
+link roll) and 0x6C03 (layout); the field's value lattices use salts 0x6C10-0x6C14 (warp x/y/z, wall detail, floor roll).
+No noise offset is consumed. Dynamic worlds also lose the noise caverns and fade every noise cave out over the 56 blocks
+above the barrier (`CaveBarrierFade*`). This re-lays the underground of every Dynamic seed (untouched chunks change,
+edited chunks keep their saved shape); Legacy is unchanged.

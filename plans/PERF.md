@@ -141,6 +141,17 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-24 Cave chambers (headless, branch cave-shapes, a busy shared desktop)
+
+- `CaveOpennessProbe` (3 seeds, 144 chunks per band, `DOTNET_TieredCompilation=0`), before the chambers -> the first
+  chamber build: open share 17.0 -> 13.2 % (0..-64), 17.0 -> 13.1 (-64..-160), 26.4 -> 21.6 (-160..-264), 31.8 -> 22.7
+  (-264..-400), 38.7 -> 25.4 (-400..-496); the whole fill 0.64/0.55/0.50/0.49/0.44 -> 0.92/0.75/0.78/1.25/0.77 ms per
+  chunk, of which the chamber stage 0.15/0.19/0.26/0.51/0.28. The after run took 31 minutes against 11 for the
+  baseline, so load inflated it; treat the cost as an upper bound. Since then the stamp opens or skips whole lattice
+  cells whose corners lie surely to one side (`ChamberField.SureMargin`), pre-filters the forms per chunk and caches the
+  passage bounds, and the site chance rose a little to win back open space; neither was measured again (the user
+  stopped the measuring rounds). The probe source lives outside the repo (the session's tools folder).
+
 #### 2026-12-21 FPS audit (dev desktop, branch perf-audit)
 
 RTX 3070, i5-12600KF (6 fast and 4 slow cores), 1280x720 (the benchmarks from 2026-12-22 on ran at 1080p, the saved setting), High, `VOXEL_TIME=147`, Release on .NET 10.0.5, `tools/perf-bench.py`, no

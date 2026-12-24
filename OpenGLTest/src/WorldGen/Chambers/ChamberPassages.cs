@@ -30,6 +30,7 @@ internal static class ChamberPassages
         var rise = MathF.Abs(a.FloorY - b.FloorY);
         var roll = SplitMix64.Unit(hash, 0);
         var narrow = MathF.Min(a.Radius, b.Radius);
+        var phase = SplitMix64.Unit(hash, 8);
 
         if (rise >= ChamberConfig.DropMinRise && (roll < 0.65f || rise > run * 0.45f))
         {
@@ -38,9 +39,11 @@ internal static class ChamberPassages
             var low = aHigh ? b : a;
             var step = Math.Clamp(1f - 0.55f * low.Radius / run, 0.3f, 0.9f);
             var (w, h) = Size(PassageKind.Drop, hash, narrow);
+            // A drop's node room stands on the high run, before the lip
+            var (dropNodeT, dropNodeRadius) = Node(hash, run, step * 0.3f, step * 0.7f);
             into.Add(aHigh
-                ? new ChamberPassage(ax, a.FloorY, az, bx, b.FloorY, bz, w, h, PassageKind.Drop, step, bend)
-                : new ChamberPassage(bx, b.FloorY, bz, ax, a.FloorY, az, w, h, PassageKind.Drop, step, -bend));
+                ? new ChamberPassage(ax, a.FloorY, az, bx, b.FloorY, bz, w, h, PassageKind.Drop, step, bend, phase, dropNodeT, dropNodeRadius)
+                : new ChamberPassage(bx, b.FloorY, bz, ax, a.FloorY, az, w, h, PassageKind.Drop, step, -bend, phase, dropNodeT, dropNodeRadius));
             return;
         }
 
@@ -50,7 +53,8 @@ internal static class ChamberPassages
             : roll < 0.82f ? PassageKind.Squeeze
             : PassageKind.Slope;
         var (width, height) = Size(kind, hash, narrow);
-        into.Add(new ChamberPassage(ax, a.FloorY, az, bx, b.FloorY, bz, width, height, kind, 0f, bend));
+        var (nodeT, nodeRadius) = Node(hash, run, 0.35f, 0.65f);
+        into.Add(new ChamberPassage(ax, a.FloorY, az, bx, b.FloorY, bz, width, height, kind, 0f, bend, phase, nodeT, nodeRadius));
 
         // Two storeys: the last share of the near-level tunnels get a second bore over the first, when both rooms are
         // tall enough to take it as a balcony
@@ -59,7 +63,16 @@ internal static class ChamberPassages
         var upperFloor = height + gap;
         if (roll < 0.82f || upperFloor + upperHeight > MathF.Min(a.Height, b.Height) - 2f) return;
         into.Add(new ChamberPassage(ax, a.FloorY + upperFloor, az, bx, b.FloorY + upperFloor, bz, upperWidth, upperHeight,
-            PassageKind.Slope, 0f, -bend * 0.6f));
+            PassageKind.Slope, 0f, -bend * 0.6f, 1f - phase));
+    }
+
+    // Where along a long run its node room stands, between the shares from and to, and how wide it is; none on a short run
+    private static (float T, float Radius) Node(ulong hash, float run, float from, float to)
+    {
+        if (run < ChamberConfig.NodeMinRun || SplitMix64.Unit(hash, 9) >= ChamberConfig.NodeChance) return (0f, 0f);
+        var radius = Math.Clamp(run * ChamberConfig.NodeRunShare, ChamberConfig.NodeMinRadius, ChamberConfig.NodeMaxRadius)
+            * MathUtils.Lerp(0.75f, 1.2f, SplitMix64.Unit(hash, 10));
+        return (MathUtils.Lerp(from, to, SplitMix64.Unit(hash, 11)), radius);
     }
 
     // A kind's half width and height, the width never wider than the smaller room can take

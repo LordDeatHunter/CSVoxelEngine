@@ -17,8 +17,8 @@ public static class ChamberConfig
     public const float Jitter = 0.6f;
 
     /// <summary>The chance a cell holds a chamber, from the shallowest band to the deep one (by floor y).</summary>
-    public const float ChanceShallow = 0.34f;
-    public const float ChanceDeep = 0.62f;
+    public const float ChanceShallow = 0.42f;
+    public const float ChanceDeep = 0.66f;
     public const float ChanceShallowY = -60f;
     public const float ChanceDeepY = -300f;
 
@@ -62,9 +62,9 @@ public static class ChamberConfig
 
     /// <summary>Links: neighbors at most this far apart (horizontally, as a share of the cell, and vertically, blocks)
     /// may join; a pair joins when its roll is under the chance, and every chamber joins its nearest neighbor.</summary>
-    public const float LinkMaxReach = 1.75f;
+    public const float LinkMaxReach = 1.5f;
     public const int LinkMaxRise = 48;
-    public const float LinkChance = 0.42f;
+    public const float LinkChance = 0.25f;
 
     /// <summary>Passage widths (half, across) and heights over the floor per kind.</summary>
     public const float ArchMinWidth = 4.5f;
@@ -85,6 +85,29 @@ public static class ChamberConfig
 
     /// <summary>How far a passage bows sideways, as a share of its length.</summary>
     public const float MaxBend = 0.22f;
+
+    /// <summary>A passage's mouths: how much wider and taller the bore flares where it meets a room, over what share of
+    /// its length at each end.</summary>
+    public const float MouthFlare = 0.7f;
+    public const float MouthLength = 0.22f;
+
+    /// <summary>A passage's swells between the mouths: how far the width swings either way (the roof half as far), one
+    /// swell per this many blocks of run.</summary>
+    public const float PassageSwell = 0.22f;
+    public const float PassageSwellLength = 26f;
+
+    /// <summary>A passage's node room: runs from this many blocks get one at this chance, its radius this share of the
+    /// run within the bounds, its dome this share of the radius tall.</summary>
+    public const float NodeMinRun = 40f;
+    public const float NodeChance = 0.75f;
+    public const float NodeRunShare = 0.13f;
+    public const float NodeMinRadius = 5f;
+    public const float NodeMaxRadius = 11f;
+    public const float NodeHeightShare = 0.85f;
+
+    /// <summary>The lobes a dome's outline swells into: two to four, this share of the radius deep.</summary>
+    public const float MinLobe = 0.06f;
+    public const float MaxLobe = 0.18f;
 
     /// <summary>The smooth minimum's blend width: how softly rooms and passages run into each other.</summary>
     public const float Blend = 5f;

@@ -24,8 +24,12 @@ internal static class ChamberField
     internal const int DetailSalt = 0x6C13;
     internal const int RollSalt = 0x6C14;
 
-    /// <summary>A lattice cell whose eight corners all lie at least this far outside the field is rock throughout.</summary>
-    internal const float CullMargin = 14f;
+    /// <summary>
+    /// A lattice cell whose eight corners all lie at least this far outside the field is rock throughout, and one whose
+    /// corners all lie this far inside is open throughout (forms aside): every cell lies within half a lattice diagonal
+    /// (2√3) of a corner, and the field, warp and wall noise included, changes by less than 1.6 per block.
+    /// </summary>
+    internal const float SureMargin = 2f * 1.7320508f * 1.6f;
 
     private const float Far = 1e9f;
 
