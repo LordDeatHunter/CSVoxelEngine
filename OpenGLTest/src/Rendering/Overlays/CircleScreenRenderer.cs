@@ -170,7 +170,7 @@ internal sealed class CircleScreenRenderer : IDisposable
         if (compiled)
         {
             DrawReactions(reading, center, radius, time);
-            DrawSpokes(reading, center, radius, time);
+            DrawSpokes(reading, center, time);
             var heart = ColorOf(reading.Heart.Aspect);
             Ring(center, 27f, 28, heart.WithAlpha(0.7f), 2f);
             // A run of light turns round the heart
@@ -255,7 +255,7 @@ internal sealed class CircleScreenRenderer : IDisposable
     }
 
     // Every orb that counts feeds the heart: dots along its spoke, one of them a light running inward
-    private void DrawSpokes(SpellReading reading, Vector2 center, float radius, float time)
+    private void DrawSpokes(SpellReading reading, Vector2 center, float time)
     {
         const int dots = 7;
         var running = dots - 1 - (int)(time * 9f) % dots;

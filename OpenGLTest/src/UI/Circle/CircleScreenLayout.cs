@@ -39,7 +39,6 @@ internal static class CircleScreenLayout
     private const float NoteLeft = 440f;
     private const float NoteTop = 8f;
     private const float NoteWidth = 160f;
-    private const float NoteHeight = 328f;
     private const float NotePadding = 12f;
     private const float ButtonTop = 302f;
     private const float ButtonHeight = 24f;
