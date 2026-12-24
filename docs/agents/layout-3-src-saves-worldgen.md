@@ -1164,8 +1164,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           OakGrowthLogic.cs, ConiferGrowthLogic.cs,
             CactusGrowthLogic.cs, BaobabGrowthLogic.cs,
             UmbrellaGrowthLogic.cs, PalmGrowthLogic.cs,
-            StalkGrowthLogic.cs, TieredGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms), baobab,
-                                 #   umbrella (bare limbs), palm (one leaning trunk), stalk (the magic stalk's trunk and spiral shoots),
+            TieredGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms), baobab,
+                                 #   umbrella (bare limbs), palm (one leaning trunk),
                                  #   tiered (the spruce's straight trunk with uneven tiers of short level arms) logics
           IGrowthLogic.cs, GrowthLogicRegistry.cs  # growth.logic: the direction chooser + its table
         Shape/                 # rasterizing a graph: cells, leaf clusters, trunk shapes and rims

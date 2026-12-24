@@ -206,23 +206,8 @@
   },
   "basalt_ruin_deep": {
     "title": "A two-floor ruin",
-    "caption": "The upper floors of the bigger ruins are mostly gone; a chest may still hold a magic bean.",
+    "caption": "The upper floors of the bigger ruins are mostly gone; their chests still stand on the ground floor.",
     "group": "hell"
-  },
-  "magic_stalk": {
-    "title": "A magic stalk",
-    "caption": "Fed with ash, a magic stalk climbs toward the sky islands, widening as it grows.",
-    "group": "sky"
-  },
-  "magic_stalk_spiral": {
-    "title": "The climbing spiral",
-    "caption": "Shoots with leaf pads spiral up the trunk, wound round by a ramp of pads to climb.",
-    "group": "sky"
-  },
-  "magic_stalk_top": {
-    "title": "Through the cloud sea",
-    "caption": "The stalk breaks through the cloud sea and stops among the floating islands.",
-    "group": "sky"
   },
   "sky_cloud_patches": {
     "title": "Solid clouds",

@@ -135,9 +135,8 @@ const trees = Object.fromEntries(listJson(path.join(assets, 'data/trees')).map((
   const d = readJson(file)
   return [id, {
     id, wood: d.wood, leaves: d.leaves ?? null, biomes: d.worldgen?.biomes ?? [], maxPx: d.thickness?.maxPx ?? null,
-    maturity: d.growth?.maturitySteps ?? null, maxY: d.growth?.maxY ?? null, minHeight: d.growth?.minHeight ?? null,
-    feedPulses: d.growth?.feedPulses ?? null, helix: d.helix?.block ?? null, vines: d.vines?.block ?? null,
-    // The items that plant it (an acorn, a magic bean)
+    maturity: d.growth?.maturitySteps ?? null, vines: d.vines?.block ?? null,
+    // The items that plant it (an acorn)
     plantedBy: Object.values(items).filter((i) => i.plants === id).map((i) => i.id)
   }]
 }))
@@ -371,12 +370,8 @@ const treeName = (id) => id.charAt(0).toUpperCase() + id.slice(1).replace(/_/g, 
 const itemUse = (i) => {
   if (i.plants && trees[i.plants])
     return `\n## Use\n\nUse it on solid ground to plant a [${esc(treeName(i.plants))}](/game/trees/${i.plants}) sapling, which grows by itself to a young tree.\n`
-  if (i.use === 'grow') {
-    const fed = Object.values(trees).filter((t) => t.feedPulses)
-      .map((t) => `a [${esc(treeName(t.id))}](/game/trees/${t.id}) takes ${t.feedPulses} per use`)
-    return `\n## Use\n\nUse it on a tree's wood or leaves to feed it a few growth pulses: the tree grows on from the ones it has` +
-      (fed.length ? `; ${fed.join(', ')}, and needs a lot of it to grow to full size.\n` : '.\n')
-  }
+  if (i.use === 'grow')
+    return `\n## Use\n\nUse it on a tree's wood or leaves to feed it a few growth pulses: the tree grows on from the ones it has.\n`
   return ''
 }
 
@@ -493,18 +488,15 @@ Multiblocks are built from ordinary blocks and converted in place.
 
 
 const plantedFrom = (t) => t.plantedBy.map((i) => ref('item/' + i)).join(', ')
-// Where a species grows: its biomes, or for a species only ever planted and fed (the magic stalk) what plants it
-const growsIn = (t) => {
-  if (t.biomes.length) return t.biomes.map(title).join(', ')
-  return t.plantedBy.length && t.maxY != null ? `grown from ${plantedFrom(t)}` : 'special placement'
-}
+// Where a species grows: its biomes
+const growsIn = (t) => t.biomes.length ? t.biomes.map(title).join(', ') : 'special placement'
 writePage('game/reference/trees.md',
   `# Trees\n\nTrees are grown, not placed from templates: each species is a data file describing how its trunk and branches grow, and every tree in the world is the deterministic result for its position and the world seed.\n\n` +
   table(['Species', 'Wood', 'Leaves', 'Grows in', 'Max trunk (px)', 'Steps to mature'],
     Object.values(trees).map((t) => [`[${title(t.id.replace(/_/g, ' '))}](/game/trees/${t.id})`, ref('block/' + String(t.wood).replace(/^block\//, '')),
       t.leaves ? ref('block/' + String(t.leaves).replace(/^block\//, '')) : '—',
       growsIn(t), t.maxPx ?? '—', t.maturity ? `${t.maturity[0]}–${t.maturity[1]}` : '—'])) +
-  `\nOpen a species to watch a sample tree grow. Species with no biome are never planted by ordinary worldgen: the baobab can only be grown, the palm appears at oases, the hell and sky trees come from their realms' biomes, and the magic stalk only grows from a magic bean and climbs toward the sky islands when fed ash.\n`)
+  `\nOpen a species to watch a sample tree grow. Species with no biome are never planted by ordinary worldgen: the baobab can only be grown, the palm appears at oases and the hell and sky trees come from their realms' biomes.\n`)
 
 const blockRef = (b) => ref('block/' + String(b).replace(/^block\//, ''))
 for (const t of Object.values(trees)) {
@@ -516,11 +508,8 @@ for (const t of Object.values(trees)) {
       ['Leaves', t.leaves ? blockRef(t.leaves) : 'none'],
       ['Grows in', growsIn(t)],
       ...(t.plantedBy.length && t.biomes.length ? [['Planted from', plantedFrom(t)]] : []),
-      ['Largest trunk', t.maxPx ? `${t.maxPx} px across${t.maxPx > 128 ? ` (about ${Math.round(t.maxPx / 16)} blocks)` : ''}` : '—'],
-      ['Steps to mature', t.maturity ? `${t.maturity[0]}–${t.maturity[1]} (depends on the tree)` : '—'],
-      ...(t.feedPulses ? [['Fed with ash', `${t.feedPulses} growth pulses per use; it keeps growing far past maturity, the trunk widening as it climbs`]] : []),
-      ...(t.maxY != null ? [['Height limit', `never above Y ${t.maxY}, wherever it is planted (at least ${t.minHeight ?? 0} blocks over its root)`]] : []),
-      ...(t.helix ? [['Climbing spiral', `${blockRef(t.helix)} pads wound round the trunk, a ramp to climb a jump at a time`]] : [])
+      ['Largest trunk', t.maxPx ? `${t.maxPx} px across` : '—'],
+      ['Steps to mature', t.maturity ? `${t.maturity[0]}–${t.maturity[1]} (depends on the tree)` : '—']
     ]) +
     `\n::: info\nThe sample is the tree the real growth engine produces for one fixed seed, standing on flat ground, and the slider replays its growth step by step. Wide-trunk bevels are drawn as plain cubes here, and every tree in the world is a little different.\n:::\n`)
 }

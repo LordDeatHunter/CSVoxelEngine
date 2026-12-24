@@ -17,7 +17,7 @@ public static class TreeStepDiff
     /// <summary>A leaf cell of the species.</summary>
     public const byte LeafKind = 1;
 
-    /// <summary>Any other cell the tree grows, drawn as a plain cube of its block: a hanging vine, a climbing spiral's pad.</summary>
+    /// <summary>Any other cell the tree grows, drawn as a plain cube of its block: a hanging vine.</summary>
     public const byte OtherKind = 2;
 
     /// <summary>One cell as the wiki draws it: its kind (<see cref="WoodKind"/>, <see cref="LeafKind"/>,

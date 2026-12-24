@@ -18,7 +18,6 @@ public static class GrowthLogicRegistry
         ["cactus"] = new CactusGrowthLogic(),
         ["umbrella"] = new UmbrellaGrowthLogic(),
         ["baobab"] = new BaobabGrowthLogic(),
-        ["stalk"] = new StalkGrowthLogic(),
         ["tiered"] = new TieredGrowthLogic(),
         ["palm"] = new PalmGrowthLogic(),
     };

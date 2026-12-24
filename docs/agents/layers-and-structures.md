@@ -298,7 +298,7 @@ under `BasaltRuinMinKeepRows` over the ground floor), so the top floor is mostly
 ceiling fall in; some wall basalt weathers to cobbled basalt; and an inside air cell over a standing full-block floor now and
 then holds cobbled basalt or a basalt pebble pile. A ground floor chest always survives (the collapse never reaches its row).
 The rooms are basalt, cobbled basalt and scorched hellrock lit by magma floor cells and wall veins; their `ruin_chest_basalt`
-(the charred chest's skin) rolls `loot/ruin_basalt`: the hell ruin's table and a 15% magic bean. Hell trees (`HellTrees`)
+(the charred chest's skin) rolls `loot/ruin_basalt`: the hell ruin's table and, now and then, a few mana draughts or ember shards more. Hell trees (`HellTrees`)
 keep a tree cell clear of every ruin's footprint, and no new mobs come with them. Cached per site
 (`BasaltRuinCacheCapacity`), cleared by `WorldSeed.Apply`. `BasaltRuinTests`, the `RuinsBasalt` `StampGateTests` row;
 `visual-examples/basalt-ruins.json` (`VOXEL_TIME=147`) films three on the default seed. About 7% of a layer's cells hold one

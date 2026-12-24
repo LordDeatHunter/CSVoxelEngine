@@ -594,9 +594,8 @@ palm in three; camels are tamed with it). Both grow through the tree species sch
 **Ash fertilizer** (`use.action: "grow"`) grows the tree the targeted cell belongs to, resolving
 the species from the targeted block (`TreeSpeciesRegistry.ForBlock`, which resolves a wood two
 species share to the leafy owner) and refusing, spending nothing, where the cell holds no tree
-(`GrowItemTests`); one use feeds the species' `growth.feedPulses` pulses (`SimulationConfig.AshGrowthPulses` by
-default). On a block with a harvest below its ripe stage it instead grows the crop FarmingConfig.AshCropStages stages toward ripe (HarvestProfile.Advance, written through BlockInteractions.WriteCellState, so the server's write reaches clients), never past ripe, refused on a ripe one. The **acorn** plants an oak sapling the same way (`AcornTests`), the **magic bean** (`items/magic_bean.json`,
-found in basalt ruin chests) a magic stalk, and `World.TryGrowTree` is the reactive growth path behind them all
+(`GrowItemTests`); one use feeds `SimulationConfig.AshGrowthPulses` pulses. On a block with a harvest below its ripe stage it instead grows the crop FarmingConfig.AshCropStages stages toward ripe (HarvestProfile.Advance, written through BlockInteractions.WriteCellState, so the server's write reaches clients), never past ripe, refused on a ripe one. The **acorn** plants an oak sapling the same way (`AcornTests`),
+and `World.TryGrowTree` is the reactive growth path behind them all
 (`### Trees`).
 
 **Farming** (`src/Farming/`): a **hoe** (`primitive_hoe`, crafted by hand from flint, branches and vine; one per tool metal, `<metal>_hoe` hafted

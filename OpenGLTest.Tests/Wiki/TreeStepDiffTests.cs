@@ -40,37 +40,18 @@ public class TreeStepDiffTests
         {
             // The exporter's own map of each step, which is CellsAt at that step's pulse count
             var grown = new List<Dictionary<(int X, int Y, int Z), TreeStepDiff.Cell>>();
-            var steps = TreeExporter.GrowSteps(species, WorldSeed.Default, out _, out var pulses, grown);
-            Assert.Equal(pulses.Count, steps.Count);
+            var steps = TreeExporter.GrowSteps(species, WorldSeed.Default, out _, grown);
             // Every pulse up to maturity is a step, so the slider's maturity index is the maturity pulse count
-            for (var n = 0; n <= species.MaturityStepsMax; n++) Assert.Equal(n, pulses[n]);
+            Assert.Equal(species.MaturityStepsMax + 1, steps.Count);
 
             var replayed = new Dictionary<(int X, int Y, int Z), TreeStepDiff.Cell>();
             for (var n = 0; n < steps.Count; n++)
             {
                 TreeStepDiff.Apply(replayed, steps[n]);
                 Assert.True(grown[n].Count == replayed.Count && !MissingOrDifferent(grown[n], replayed),
-                    $"{species.Name} diverges from its grown tree at step {n} ({pulses[n]} pulses)");
+                    $"{species.Name} diverges from its grown tree at step {n}");
             }
         }
-    }
-
-    [Fact]
-    public void AFedSpeciesIsExportedPastMaturityUntilFeedingAddsNothingAndItsSpiralIsItsOwnKind()
-    {
-        TestContent.EnsureLoaded();
-        var stalk = TreeSpeciesRegistry.Require("magic_stalk");
-        var pulses = TreeExporter.PulsesOf(stalk, WorldSeed.Default);
-        Assert.True(pulses[^1] > stalk.MaturityStepsMax * 10, $"the stalk's samples stop at {pulses[^1]} pulses");
-        for (var n = 1; n < pulses.Count; n++) Assert.True(pulses[n] > pulses[n - 1]);
-
-        var full = TreeExporter.CellsAt(stalk, WorldSeed.Default, pulses[^1], 0);
-        Assert.Contains(full.Values, c => c.Kind == TreeStepDiff.OtherKind);
-        Assert.Contains(full.Values, c => c.Kind == TreeStepDiff.LeafKind);
-
-        // A species with no ceiling stops at maturity
-        var oak = TreeSpeciesRegistry.Require("oak");
-        Assert.Equal(oak.MaturityStepsMax, TreeExporter.PulsesOf(oak, WorldSeed.Default)[^1]);
     }
 
     private static bool MissingOrDifferent(

@@ -3,9 +3,8 @@
 import { createStage, loadTexture, lit } from './viewer3d.ts'
 import { bounds, cellsAt, leafCells, otherCells, woodBoxes, type TreeStep } from './tree-shape.ts'
 
-/** The exporter's file: `pulses[i]` is the growth pulses step i shows (every pulse to maturity, then a fed species'
- * samples), absent in older exports, where step i is i pulses. */
-export interface TreeData { species: string; seed: number; maturity: number; maxStep: number; pulses?: number[]; steps: TreeStep[] }
+/** The exporter's file: step i shows the tree after i growth pulses. */
+export interface TreeData { species: string; seed: number; maturity: number; maxStep: number; steps: TreeStep[] }
 export interface TreeScene { setStep(step: number): void; dispose(): void }
 
 const GROUND_MARGIN = 3
