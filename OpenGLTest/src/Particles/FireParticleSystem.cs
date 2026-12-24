@@ -73,6 +73,15 @@ public sealed class FireParticleSystem
 
     internal void AddForTest(FireParticle particle) => _particles.Add(particle);
 
+    /// <summary>Adds one ready-made particle (an effect that places its own, like <see cref="HealAura"/>), evicting
+    /// the oldest past the cap like any spawn.</summary>
+    internal void Add(FireParticle particle)
+    {
+        if (_particles.Count >= _maxParticles)
+            _particles.RemoveAt(0);
+        _particles.Add(particle);
+    }
+
     /// <summary>Spawns for the lit cells in range and advances every particle, drifting them along <paramref name="wind"/> (see <see cref="FireParticle.Update"/>).</summary>
     public void Update(float deltaTime, IReadOnlyList<Vector3> litCells, Vector3 cameraPos, Random? random = null,
         Vector2 wind = default)

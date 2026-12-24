@@ -42,6 +42,15 @@ public enum FireParticleKind : byte
     /// additively, that grows dot -> plus -> hollow plus (<see cref="FireParticle.GlintFrame"/>) and goes out. It
     /// may wait a moment before it shows, so a burst's stars wink one after another.</summary>
     Glint,
+
+    /// <summary>A plus of a heal aura (<see cref="HealAura"/>): a small pixel plus in three fixed greens with a dark
+    /// edge, drawn in its own colors, that rises gently with a slight sway and fades out as it climbs. It may wait a
+    /// moment before it shows, so an aura's pluses come up one after another.</summary>
+    Heal,
+
+    /// <summary>The faint green glow round a body a heal aura starts with: one large soft puff that swells a little
+    /// and is gone again within the moment.</summary>
+    HealGlow,
 }
 
 /// <summary>
@@ -75,6 +84,11 @@ public sealed class FireParticle
         // Unseen while it waits its turn, then full until it fades over its last stretch
         FireParticleKind.Glint => _age < 0f ? 0f : JuiceConfig.PickupGlintAlpha
             * MathUtils.Clamp01((_lifetime - _age) / (JuiceConfig.PickupGlintFadeShare * _lifetime)),
+        // Unseen while it waits its turn, quick to show, then fading over the rest of its climb
+        FireParticleKind.Heal => _age < 0f ? 0f : MathUtils.Clamp01(_age / (ParticleConfig.HealPlusShowShare * _lifetime))
+            * MathUtils.Clamp01((_lifetime - _age) / (ParticleConfig.HealPlusFadeShare * _lifetime)),
+        // Swells in and out again, never popping
+        FireParticleKind.HealGlow => ParticleConfig.HealGlowAlpha * MathF.Sin(MathF.PI * MathUtils.Clamp01(_age / _lifetime)),
         _ => 0.45f * (1f - MathUtils.Clamp01(_age / _lifetime)),
     };
 
@@ -90,6 +104,9 @@ public sealed class FireParticle
         FireParticleKind.Ash => ((byte)74, (byte)70, (byte)70),
         FireParticleKind.Cloud => ((byte)248, (byte)250, (byte)255),
         FireParticleKind.Glint => ((byte)255, (byte)238, (byte)170),
+        // A plus is drawn in the shader's own three greens; this is their middle one
+        FireParticleKind.Heal => ((byte)74, (byte)196, (byte)98),
+        FireParticleKind.HealGlow => ((byte)120, (byte)236, (byte)140),
         _ => ((byte)110, (byte)110, (byte)115),
     };
 
@@ -115,6 +132,11 @@ public sealed class FireParticle
     /// </summary>
     public static FireParticle Glint(Vector3 position, (byte R, byte G, byte B) tint, float delay, Random random) =>
         new(position, FireParticleKind.Glint, random) { _tint = tint, _age = -MathF.Max(0f, delay) };
+
+    /// <summary>A heal aura's plus at <paramref name="position"/>, which shows after <paramref name="delay"/> seconds
+    /// (see <see cref="FireParticleKind.Heal"/>).</summary>
+    public static FireParticle Heal(Vector3 position, float delay, Random random) =>
+        new(position, FireParticleKind.Heal, random) { _age = -MathF.Max(0f, delay) };
 
     // A per-particle color over the kind's own (a glint's item tint)
     private (byte R, byte G, byte B)? _tint;
@@ -200,6 +222,20 @@ public sealed class FireParticle
             Size = JuiceConfig.PickupGlintSize * (0.85f + 0.3f * rng.NextSingle());
             _grow = 0f;
         }
+        else if (kind == FireParticleKind.Heal)
+        {
+            _lifetime = ParticleConfig.HealPlusLifetime * (0.8f + 0.4f * rng.NextSingle());
+            _velocity = new Vector3(0f, ParticleConfig.HealPlusRise * (0.7f + 0.6f * rng.NextSingle()), 0f);
+            Size = ParticleConfig.HealPlusSize * (0.8f + 0.4f * rng.NextSingle());
+            _grow = 0f;
+        }
+        else if (kind == FireParticleKind.HealGlow)
+        {
+            _lifetime = ParticleConfig.HealGlowLifetime;
+            _velocity = Vector3.Zero;
+            Size = ParticleConfig.HealGlowSize;
+            _grow = ParticleConfig.HealGlowGrow;
+        }
         else if (kind == FireParticleKind.Miasma)
         {
             _lifetime = ParticleConfig.MiasmaLifetime * (0.7f + 0.6f * rng.NextSingle());
@@ -250,7 +286,8 @@ public sealed class FireParticle
         {
             FireParticleKind.Ember => 0.35f,
             FireParticleKind.Flame => 0.5f,
-            FireParticleKind.Cloud or FireParticleKind.Glint => 0f,
+            FireParticleKind.Cloud or FireParticleKind.Glint or FireParticleKind.HealGlow => 0f,
+            FireParticleKind.Heal => ParticleConfig.HealPlusSway,
             _ => 0.15f,
         };
     }
@@ -288,7 +325,8 @@ public sealed class FireParticle
                 // Motes ride the wind from the start; dust is blown along faster than pollen hangs
                 FireParticleKind.Pollen or FireParticleKind.Ash => ParticleConfig.SurfaceMoteWindDrift,
                 FireParticleKind.Dust => ParticleConfig.DustWindDrift,
-                FireParticleKind.Glint => 0f,
+                // An aura stays round its body whatever the wind
+                FireParticleKind.Glint or FireParticleKind.Heal or FireParticleKind.HealGlow => 0f,
                 _ => SkyConfig.WindSmokeDrift * MathUtils.Clamp01(_age / (0.5f * _lifetime)),
             };
             Position += new Vector3(-wind.Y * sway + wind.X * drift * deltaTime, 0f,

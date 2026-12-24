@@ -14,6 +14,37 @@ public static class ParticleConfig
     public const float CrumbSize = 0.016f;
     public const float CrumbRadius = 0.045f;
 
+    // --- The heal aura (HealAura): green pluses rising in a loose ring round a healed body, and a faint glow ---
+    public const int HealAuraCount = 12;
+    /// <summary>The ring's radius round the body's axis, blocks; each plus stands up to this share nearer or farther.</summary>
+    public const float HealAuraRadius = 0.55f;
+    public const float HealAuraRadiusJitter = 0.18f;
+    /// <summary>The shares of the body's height the pluses start between.</summary>
+    public const float HealAuraLowest = 0.08f;
+    public const float HealAuraHighest = 0.8f;
+    /// <summary>Seconds over which the pluses come up, each at its own moment in them.</summary>
+    public const float HealAuraStagger = 0.3f;
+    /// <summary>Half the arc, degrees, left empty before a viewer standing inside the aura (the healed player's own
+    /// first-person view): the pluses rise through the edges of the view, never across its middle.</summary>
+    public const float HealAuraClearDegrees = 24f;
+    /// <summary>How far to either side of that viewer's look the pluses stand, degrees (past it they would be out of
+    /// view), how far out (the ring's radius would put them in the viewer's face) and from which share of the body's
+    /// height up (lower ones would never climb into view).</summary>
+    public const float HealAuraViewDegrees = 62f;
+    public const float HealAuraViewRadius = 1.05f;
+    public const float HealAuraViewLowest = 0.5f;
+    public const float HealPlusLifetime = 1.1f;
+    public const float HealPlusRise = 0.55f;
+    public const float HealPlusSize = 0.11f;
+    public const float HealPlusSway = 0.1f;
+    /// <summary>The shares of a plus's life it takes to show and, at the end, to fade.</summary>
+    public const float HealPlusShowShare = 0.12f;
+    public const float HealPlusFadeShare = 0.6f;
+    public const float HealGlowLifetime = 0.7f;
+    public const float HealGlowSize = 1.9f;
+    public const float HealGlowGrow = 0.5f;
+    public const float HealGlowAlpha = 0.22f;
+
     // --- Falling leaves (LeafParticleSystem + LeafParticleRenderer) ---
     // Ambient leaf fall around the camera plus a burst whenever canopy is disturbed
     // (mined, felled, blasted). One batched billboard draw covers all of them.

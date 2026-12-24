@@ -81,6 +81,17 @@ void main() {
         col = SrgbToLinear(fTint.rgb);
         glow = col * 0.5;
         alpha *= visibility * tip;
+    } else if (fShape == 5) {
+        // A heal aura's plus on a 9x9 grid: a body three texels thick in two greens, lit from the upper left, inside
+        // a one-texel darker edge so it reads on grass and on sand alike. Its own colors, like the flame.
+        ivec2 c = ivec2(floor(fUv * 9.0)) - 4;
+        ivec2 q = abs(c);
+        bool body = (q.x <= 1 && q.y <= 3) || (q.y <= 1 && q.x <= 3);
+        if (!body && !((q.x <= 2 && q.y <= 4) || (q.y <= 2 && q.x <= 4))) discard;
+        vec3 rgb = !body ? vec3(24, 92, 50) : c.y - c.x >= 2 ? vec3(168, 240, 160) : vec3(74, 196, 98);
+        col = SrgbToLinear(rgb / 255.0);
+        glow = body ? col * 0.2 : vec3(0.0);
+        alpha *= visibility;
     } else if (fShape == 1) {
         // A chipped, incandescent fleck.
         vec2 p = abs(fUv - 0.5);
