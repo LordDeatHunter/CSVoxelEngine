@@ -19,17 +19,19 @@ public static class BossSelection
                 best.BossBarParts);
     }
 
-    /// <summary>The music of the mob with any (<see cref="EntityType.Music"/>) nearest <paramref name="from"/>, one in its
-    /// fight before one that still sleeps, and whether it fights; null when none is within its
-    /// <see cref="Mob.BossBarRange"/>.</summary>
+    /// <summary>The music (<see cref="EntityType.Music"/>) of the nearest boss that fights within its
+    /// <see cref="Mob.BossBarRange"/> of <paramref name="from"/>; without one, that of the nearest living mob with any, at any
+    /// distance and not fighting, so its track can be made ready before its bar shows (a seated pharaoh's range is
+    /// zero). Null when no mob has music.</summary>
     public static (string Track, bool Fighting)? MusicNear(IReadOnlyList<Mob> mobs, Vector3 from)
     {
         var fighting = Pick(mobs, from, static mob => mob.Type.Music != null && mob.IsBoss);
-        var best = fighting ?? Pick(mobs, from, static mob => mob.Type.Music != null);
+        var best = fighting ?? Pick(mobs, from, static mob => mob.Type.Music != null, anywhere: true);
         return best == null ? null : (best.Type.Music!, fighting != null);
     }
 
-    private static Mob? Pick(IReadOnlyList<Mob> mobs, Vector3 from, System.Func<Mob, bool> counts)
+    private static Mob? Pick(IReadOnlyList<Mob> mobs, Vector3 from, System.Func<Mob, bool> counts,
+        bool anywhere = false)
     {
         Mob? best = null;
         var bestDistance = float.MaxValue;
@@ -41,7 +43,7 @@ public static class BossSelection
             if (distance >= bestDistance)
                 continue;
             var range = mob.BossBarRange;
-            if (float.IsFinite(range) && distance > range * range)
+            if (!anywhere && float.IsFinite(range) && distance > range * range)
                 continue;
             best = mob;
             bestDistance = distance;

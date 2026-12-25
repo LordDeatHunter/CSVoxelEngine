@@ -176,10 +176,14 @@ the landed-on block's `landSfx` (`Mob.TryTakeDryLanding`, `Mob.LandsAudibly`; se
 **Boss music.** An entity file's `music` names a track of `assets/sfx/music` (`EntityType.Music`; an unknown one warns and is
 none). `Audio/BossMusic` plays the track of the nearest boss that fights within its `BossBarRange`
 (`BossSelection.MusicNear`), from its start, and fades it out once that boss is dead, asleep or far; the Music slider sets its
-loudness. Every client picks it from the bosses it mirrors, so nothing goes over the wire. A track is an .mp3 that runs on past
+loudness. Every client picks it from the bosses it mirrors, so nothing goes over the wire. The six bosses each have their own
+track, named after their entity file: `old_bloom` (a sour waltz), `antlered_one` (a hunt in six-eight), `skeleton_king` (organ
+and Dies irae, then a dance of bones), `pharaoh` (a procession in D hijaz), `magma_elemental` (low brass grinding three and
+three and two) and `sandworm` (seven eighths). They are scores for recorded CC0 instruments, written by
+`tools/sfx-patches/make_music.py`. A track is an .mp3 that runs on past
 its loop's end, with the loop's exact length in `tracks.json` (`MusicLibrary`): `MusicLoop` jumps back by that length, which
 hides the silence an encoder puts first. Both files come from `tools/sfx-patches/music/<track>.json` through `render.py`
-(README.md there). It is decoded in the background as soon as its boss is near, asleep or not. `MusicLoopTests`,
+(README.md there). It is decoded in the background as soon as its boss is there, asleep, seated or still out of range (`MusicNear` then names it as not fighting), and kept. `MusicLoopTests`,
 `BossSelectionTests`.
 
 **Shared mob rules** live once in `Mob` (or a GL-free helper beside it), so each manager applies them

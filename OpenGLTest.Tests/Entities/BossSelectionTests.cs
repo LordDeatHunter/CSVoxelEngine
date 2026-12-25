@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.GardenMobs;
@@ -79,10 +80,21 @@ public sealed class BossSelectionTests
     }
 
     [Fact]
+    public void ABossOutOfReachIsNotHeardButItsMusicIsKnownAhead()
+    {
+        const float range = 20f;
+        var boss = new RangedBoss(EntityRegistry.ByName.Values.First(type => type.Music != null), Vector3.Zero, range);
+        var mobs = new List<Mob> { boss };
+
+        Assert.Equal((boss.Type.Music!, true), BossSelection.MusicNear(mobs, new Vector3(range - 1f, 0f, 0f)));
+        Assert.Equal((boss.Type.Music!, false), BossSelection.MusicNear(mobs, new Vector3(range + 1f, 0f, 0f)));
+    }
+
+    [Fact]
     public void ABossBarRespectsItsRange()
     {
         const float range = 20f;
-        var boss = new RangedBoss(new Vector3(range - 1f, 0f, 0f), range);
+        var boss = new RangedBoss(EntityRegistry.Require("slime"), new Vector3(range - 1f, 0f, 0f), range);
         Assert.NotNull(BossSelection.Nearest(new List<Mob> { boss }, Vector3.Zero));
         Assert.Null(BossSelection.Nearest(new List<Mob> { boss }, new Vector3(-2f, 0f, 0f)));
 
@@ -95,7 +107,7 @@ public sealed class BossSelectionTests
     }
 
     /// <summary>A boss whose bar shows only within <c>range</c> blocks of the viewer.</summary>
-    private sealed class RangedBoss(Vector3 position, float range) : Statue(EntityRegistry.Require("slime"), position)
+    private sealed class RangedBoss(EntityType type, Vector3 position, float range) : Statue(type, position)
     {
         public override bool IsBoss => true;
         public override float BossBarRange => range;

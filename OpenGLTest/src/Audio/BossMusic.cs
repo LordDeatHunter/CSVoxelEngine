@@ -10,7 +10,7 @@ namespace VoxelEngine.Audio;
 /// <summary>
 /// The music of a boss fight: the track the nearest boss names (<see cref="Entities.BossSelection.MusicNear"/>), from its
 /// start while that boss fights, faded out once it is dead, asleep or far. Each client's own presentation, read from the
-/// bosses it already mirrors. A track is decoded in the background the first time its boss is near, asleep or not, and kept.
+/// bosses it already mirrors. A track is decoded in the background as soon as its boss is there, asleep or far, and kept.
 /// Never throws: without an audio device or a readable file it stays silent. Main thread only.
 /// </summary>
 internal sealed class BossMusic : IDisposable
@@ -21,8 +21,8 @@ internal sealed class BossMusic : IDisposable
     private AudioOutput? _output;
     private bool _broken;
 
-    /// <summary>One frame: <paramref name="near"/> is the track of the nearest boss and whether it is in its fight, null
-    /// without one.</summary>
+    /// <summary>One frame: <paramref name="near"/> is the track of the nearest boss and whether it fights within reach,
+    /// null without one.</summary>
     internal void Update((string Track, bool Fighting)? near)
     {
         if (_broken) return;

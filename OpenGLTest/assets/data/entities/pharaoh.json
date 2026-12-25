@@ -2,6 +2,7 @@
   "name": "Pharaoh",
   "hitSfx": "hit_metal",
   "deathSfx": "break_metal",
+  "music": "pharaoh",
   // The desert pyramid's undead miniboss (Pharaoh), seated on the burial chamber's throne until a player comes near;
   // its pool is scaled with the players in the chamber when it wakes. Undead, and weak to fire. Its death conquers the
   // pyramid (PyramidManager). Zone 4 numbers, PyramidMobConfig
