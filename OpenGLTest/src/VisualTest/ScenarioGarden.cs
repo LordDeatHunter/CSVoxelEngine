@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Player;
 using VoxelEngine.WorldGen.Garden;
+using VoxelEngine.WorldGen.Garden.Statues;
 
 namespace VoxelEngine.VisualTest;
 
@@ -12,9 +13,10 @@ namespace VoxelEngine.VisualTest;
 /// </summary>
 internal static class ScenarioGarden
 {
-    /// <summary>What the step's <c>at</c> may name: three views from outside, a space of a floor, or a closed gate.</summary>
+    /// <summary>What the step's <c>at</c> may name: three views from outside, a space of a floor, a closed
+    /// gate, or a statue.</summary>
     internal static readonly string[] Places =
-        ["air", "tree", "mouth", "entrance", "hub", "hall", "room", "stair", "gate", "approach", "bosshall", "treasury"];
+        ["air", "tree", "mouth", "entrance", "hub", "hall", "room", "stair", "gate", "approach", "bosshall", "treasury", "statue"];
 
     /// <summary>The eye and the look, in degrees, of the place: a view of the hill from the open air, or a stand in the
     /// <paramref name="index"/>th space (or before the gate) of that kind on <paramref name="floor"/>, looking across
@@ -30,6 +32,7 @@ internal static class ScenarioGarden
             "tree" => Look(site, (-60, -45), site.TopY - 5, (0, 0), site.TopY - 25),
             "mouth" => Look(site, (GardenMouth.FaceU - 14, 0), site.BaseY + 3, (GardenMouth.FaceU, 0), site.BaseY + 4),
             "gate" => BeforeGate(site, floor, index),
+            "statue" => BeforeStatue(site, floor, index),
             _ => InSpace(site, Enum.Parse<GardenSpaceKind>(place, ignoreCase: true), floor, index),
         };
     }
@@ -47,6 +50,16 @@ internal static class ScenarioGarden
         }
         var area = space.FreeArea;
         return Look(site, (area.U0, area.V0), space.FloorY + 1, (area.U1, area.V1), space.FloorY + 2);
+    }
+
+    // Three blocks before the statue, looking into its face
+    private static (Vector3 Eye, float Yaw, float Pitch) BeforeStatue(GardenSite site, int floor, int index)
+    {
+        var spot = site.Statues.Spots.Where(s => site.Layout.Spaces.Any(space => space.Floor == floor && space.Holds(s.U, s.Y, s.V)))
+                       .ElementAtOrDefault(index)
+                   ?? throw new InvalidOperationException($"The garden step found no statue {index} on floor {floor}.");
+        var front = StatueBody.Forward(spot.Yaw, 0f) * 3f;
+        return Look(site, (spot.U + (int)MathF.Round(front.X), spot.V + (int)MathF.Round(front.Z)), spot.Y, (spot.U, spot.V), spot.Y + 1);
     }
 
     // Four blocks before the closed gate, on the side the players come from

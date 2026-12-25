@@ -8,6 +8,7 @@ using Silk.NET.Input;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.WorldGen.Garden.Statues;
 
 namespace VoxelEngine.VisualTest;
 
@@ -177,6 +178,9 @@ public sealed class VisualStep
 
     /// <summary>Where a <c>track</c> step's span ends.</summary>
     public Vector3? To { get; init; }
+
+    /// <summary>The garden statue a <c>statue</c> step stands (<see cref="ScenarioStatues"/>), holding <see cref="Block"/>.</summary>
+    internal GardenStatueSpot? Statue { get; init; }
 }
 
 /// <summary>
@@ -525,6 +529,13 @@ public sealed class VisualScenario
                     ? st
                     : 0,
             },
+            "statue" => new VisualStep
+            {
+                Op = "statue",
+                Statue = ScenarioStatues.Read(element, ReadPos(element, index, "statue"), ReadOptionalFloat(element, "yaw") ?? -90f, index),
+                Block = element.TryGetProperty("item", out var gift) ? gift.GetString() : null,
+            },
+            "statuecrumble" => new VisualStep { Op = "statuecrumble" },
             "kiln" => new VisualStep
             {
                 Op = "kiln",
@@ -710,7 +721,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, garden, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, garden, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 
