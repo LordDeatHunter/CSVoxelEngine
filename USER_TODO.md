@@ -480,12 +480,13 @@ fully opaque and tileable on both axes.
 
 ### Arcana works
 
-- [ ] **Alembic, orb table and gas pipe tiles** — `blocks/alembic_bronze.png`, `alembic_rim.png`, `alembic_glass.png`
-  (mostly clear: a faint pane and one glint, so the gas layers read through it), `orb_table_top.png`,
-  `orb_table_side.png` and `blocks/gas_pipe.png`, written by `tools/generate-arcana-works-tiles.py` (the gas pipe is
+- [ ] **Alembic, orb table and gas pipe tiles** — `blocks/alembic_bronze.png` (the belly), `alembic_rim.png` (the deck round
+  the glass), `alembic_band.png` (the frieze), `alembic_cap.png` (the lid), `alembic_glass.png` (mostly clear: a faint
+  pane and two short glints, so the gas layers read through it), `arcana_port.png` (the pipe ports of both), `orb_table_top.png`,
+  `orb_table_side.png` (its frieze) and `blocks/gas_pipe.png`, written by `tools/generate-arcana-works-tiles.py` in the
+  spell table's slate, brass and teal; the models also wear your `oak_log_side`, `station_brass` and `spell_prism` (the gas pipe is
   the item pipe's drawing in copper with a violet window). Replace them by hand and stop re-running the script for the
-  ones you drew. The models (`models/block/alembic.json`, `alembic_upper.json`, `orb_table.json`) are hand-written
-  boxes; a Blockbench pass could give the cauldron a rounder belly and the table a carved foot.
+  ones you drew. Keep the ports the middle twelve texels (the pipe's width) and the friezes' eight-texel repeat.
 
 ### Volcano dungeon masonry
 
