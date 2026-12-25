@@ -617,6 +617,9 @@ internal sealed class ClientSession
             case NetMessage.SignTexts:
                 w.Signs.Replace(SignNetCodec.ReadAll(reader));
                 break;
+            case NetMessage.GardenPuzzles:
+                w.Puzzles.Replace(GardenPuzzleNetCodec.Read(reader));
+                break;
             case NetMessage.WaystoneRows:
                 WaystoneNetCodec.ReadRows(reader, waystoneRowsScratch);
                 Waystones.Replace(waystoneRowsScratch);

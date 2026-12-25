@@ -15,6 +15,7 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Garden.Puzzles;
 using VoxelEngine.Tests.Magic;
 using VoxelEngine.WorldGen;
 using Xunit;
@@ -49,6 +50,9 @@ internal sealed class CastingServer : IDisposable
         public readonly List<SpellFx> SpellFx = [];
         public readonly List<BlockDamageCodec.Cell> BlockDamage = [];
         public List<NetEntity> Entities = [];
+
+        /// <summary>The newest <see cref="NetMessage.GardenPuzzles"/> list.</summary>
+        public List<GardenPuzzleState> Puzzles = [];
     }
 
     private readonly Dictionary<NetworkClient, Inbox> _inboxes = new(ReferenceEqualityComparer.Instance);
@@ -143,6 +147,9 @@ internal sealed class CastingServer : IDisposable
                         break;
                     case NetMessage.GlideRefused:
                         inbox.GlideRefusals++;
+                        break;
+                    case NetMessage.GardenPuzzles:
+                        inbox.Puzzles = GardenPuzzleNetCodec.Read(reader);
                         break;
                     case NetMessage.EntityList:
                         inbox.Entities = Enumerable.Range(0, reader.ReadInt()).Select(_ => NetEntityCodec.Read(reader)).ToList();

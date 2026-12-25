@@ -669,7 +669,7 @@ internal sealed class WorldPersistence
             + _world.Signs.Restore(saved.Signs)
             + _world.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings)
             + _world.Works.Restore(saved.ArcanaWorks) + _world.Pyramids.Restore(saved.Pyramids)
-            + _world.Gardens.Restore(saved.Gardens)
+            + _world.Gardens.Restore(saved.Gardens) + _world.Puzzles.Restore(saved.GardenPuzzles)
             + _world.CharcoalPiles.Restore(saved.CharcoalPiles) + _world.Taps.Restore(saved.TapHoles)
             + Simulation.Fire.FireSaves.Restore(_world.Fires, saved.BlockFires);
         _world.Fires.SpreadEnabled = !saved.FireSpreadOff;
@@ -714,6 +714,7 @@ internal sealed class WorldPersistence
             ArcanaWorks = _world.Works.Capture(),
             Pyramids = _world.Pyramids.Capture(),
             Gardens = _world.Gardens.Capture(),
+            GardenPuzzles = _world.Puzzles.Save(),
             CharcoalPiles = _world.CharcoalPiles.Capture(),
             Railway = RailSaves.Capture(_world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated),
             BlockFires = Simulation.Fire.FireSaves.Capture(_world.Fires),
