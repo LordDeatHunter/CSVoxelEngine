@@ -127,6 +127,32 @@ public sealed class BowShotTests : IDisposable
 
     private static BowProfile Volley => ContentRegistry.RequireItem("antler_bow").Bow!;
 
+    // The damage a second of drawing to the full and letting go, every arrow of the draw striking
+    private static float DamagePerSecond(Item item) =>
+        BowShot.FullDrawDamage(item.Bow!).Most * item.Bow!.Arrows / item.UseSeconds;
+
+    [Fact]
+    public void OneArrowOfTheAntlerBowOutshootsEveryOtherBow()
+    {
+        var antler = ContentRegistry.RequireItem("antler_bow");
+        var others = ItemRegistry.All.Where(i => i.Bow != null && i != antler).ToList();
+        Assert.NotEmpty(others);
+        Assert.All(others, other =>
+        {
+            Assert.True(BowShot.FullDrawDamage(antler.Bow!).Least > BowShot.FullDrawDamage(other.Bow!).Most, other.Name);
+            Assert.True(DamagePerSecond(antler) > DamagePerSecond(other), other.Name);
+        });
+    }
+
+    [Fact]
+    public void TheAntlerBowKeepsUpWithItsTiersSwordAndNeverPassesIt()
+    {
+        // Out of reach of what it shoots, so never more than the sword of its tier; still more than the tier below's
+        var bow = DamagePerSecond(ContentRegistry.RequireItem("antler_bow"));
+        Assert.True(bow > WeaponPace.DamagePerSecond(ContentRegistry.RequireItem("steel_sword")), $"{bow}");
+        Assert.True(bow <= WeaponPace.DamagePerSecond(ContentRegistry.RequireItem("magmasteel_sword")), $"{bow}");
+    }
+
     // A mob broad enough for both arrows and sturdy enough for a few volleys, a few blocks out on the aim line
     private Mob Target(string entity = "yeti")
     {

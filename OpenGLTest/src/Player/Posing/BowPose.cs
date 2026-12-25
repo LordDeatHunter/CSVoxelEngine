@@ -11,7 +11,8 @@ namespace VoxelEngine.Player.Posing;
 /// along the arrow past the corner of the jaw to under the ear, the elbow high and behind. It holds at full draw; on release the string snaps forward at once, the string hand slips back
 /// past the jaw (the follow-through), the bow rocks forward in the hand, and only then do the arms come down. Both
 /// hands are placed on the arrow's line by a two-bone solve (<see cref="ApplyArm"/>), so they stay on it whatever the
-/// torso does. The pose is the body's own: first person looks at the very same hold from the eye. The draw rides the timed-use charge (<see cref="PlayerModel.UseCharge"/>), so the world and the
+/// torso does. The pose is the body's own: first person looks at the very same hold from the eye, the whole body tipped with
+/// the look (<see cref="FirstPersonTip"/>) so that no pitch brings an arm before the crosshair. The draw rides the timed-use charge (<see cref="PlayerModel.UseCharge"/>), so the world and the
 /// debugger drive it exactly alike.
 /// </summary>
 internal sealed class BowPose
@@ -124,6 +125,17 @@ internal sealed class BowPose
 
     /// <summary>The torso pitch the draw adds (a little back).</summary>
     internal float TorsoLean() => Lean * BodyWeight();
+
+    /// <summary>
+    /// How far the whole body is tipped about the eye with the look in first person, radians (up is positive), for a body
+    /// stood <paramref name="backOffset"/> behind the eye. The hold turns with the aim while the shoulders stay on an upright
+    /// body, so a steep look up would run the bow arm straight through the view; tipped as one piece the body shows the hold
+    /// it has at a level look, at every pitch. It leads the raise, so a look down is clear of the body at once, and is
+    /// nothing from outside (no back offset).
+    /// </summary>
+    internal float FirstPersonTip(float backOffset, float pitchDeg) =>
+        MathUtils.ToRadians(pitchDeg) * MathUtils.EaseOutCubic(BodyWeight())
+        * MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack);
 
     /// <summary>
     /// Where the two hands hold the bow in the world for the head's eye at <paramref name="eye"/> looking along the

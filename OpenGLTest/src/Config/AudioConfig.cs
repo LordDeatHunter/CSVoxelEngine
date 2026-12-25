@@ -27,6 +27,10 @@ public static class AudioConfig
     // waits RetrySeconds and asks again, so stepping out of a cave brings the ambience back soon
     public const float AmbienceMinOutdoorShare = 0.15f;
     public const float AmbienceRetrySeconds = 2f;
+    // Seconds the ambience beds (the clips and the rain) take to fade to silence once music plays (MusicDuck), and to
+    // come back once it ends or fades out
+    public const float MusicDuckOutSeconds = 2f;
+    public const float MusicDuckInSeconds = 3f;
 
     // --- Rain (RainAmbience) ---
     // A seamless loop (16-bit PCM .wav, any rate) played at the eye's rain strength times the ambience setting

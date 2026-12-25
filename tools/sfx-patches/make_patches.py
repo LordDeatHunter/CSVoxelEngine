@@ -516,14 +516,19 @@ def _(i, k):
     return recipe("whoosh", seed=351 + i, length_ms=190 + 20 * i, peak=0.4, speed=0.7, tonal=0.1, pan_sweep=0.2, brightness=0.55)
 
 
-@group("bow_shoot", 2, -19)
+@group("bow_shoot", 3, -21)
 def _(i, k):
+    # An arrow let go: the limbs' soft thump in the bow hand, then one narrow band of air that swells for a tenth of a second,
+    # brightens as the arrow passes and sinks as it goes. All of it noise: the plucked string this used to have rang like a
+    # guitar's. A wide band, a hard start or a louder thump makes it a drum hit or a whip's crack
+    peak, end = 88 + 8 * k, 400 + 25 * k
+    gust = env([(0, 0), (peak * 0.35, 0.22), (peak * 0.7, 0.7), (peak, 1), (peak + (end - peak) * 0.3, 0.5),
+                (peak + (end - peak) * 0.65, 0.15), (end, 0)], "linear")
     return patch("", [
-        L("string", {"type": "pluck", "hz": 175 + 14 * k, "decay_ms": 190, "brightness": 0.75, "position": 0.12}),
-        click(3200, 5, -8),
-        L("air", noise("pink"), env([(0, 0), (25, 1), (170, 0)]), -8, [bp(env([(0, 1400), (160, 3800)]), 1.3)], start=8),
-        thump(240, 60, -8),
-    ], seed=361 + i, master=[trans(3), rev(0.1, 0.05, 150)])
+        thud(210 + 15 * k, 75, -14),
+        L("whoosh", noise("pink"), gust, 0, [bp(env([(0, 600), (peak, 1500 + 130 * k), (end, 420)]), 2.1), flutter(30, 3)]),
+        L("air", noise(), gust, -25, [hp(3500), lp(env([(0, 6000), (peak, 11000), (end, 4000)]))]),
+    ], seed=361 + i, master=[hp(100), rev(0.15, 0.06, 220)])
 
 
 # ---------------------------------------------------------------- guard blocks

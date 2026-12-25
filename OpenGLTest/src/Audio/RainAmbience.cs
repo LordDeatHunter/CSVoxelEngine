@@ -10,7 +10,8 @@ namespace VoxelEngine.Audio;
 /// (<c>EyeAtmosphere.Weather.Rain</c>, which snow, dust and hell already zero), faded out by depth below the
 /// top of the eye's column (<see cref="DepthFade"/>) and through the cloud slab (<see cref="CloudFade"/>), and
 /// muffled by a low-pass whose cutoff follows the sky light at the eye (<see cref="CutoffHz"/>), so a roof, a
-/// cave mouth or the water's surface dulls it before depth silences it. The loop is held in memory and mixed on
+/// cave mouth or the water's surface dulls it before depth silences it. While music plays it is faded out and runs on
+/// unheard (<see cref="MusicDuck"/>). The loop is held in memory and mixed on
 /// its own <see cref="AudioOutput"/>. Each client's own presentation, read from the weather and lighting it
 /// already draws. Never throws out of the constructor: a missing file or audio device leaves it silent.
 /// </summary>
@@ -77,16 +78,18 @@ public sealed class RainAmbience : IDisposable
     /// Eases the loop toward the eye's state: <paramref name="rain"/> the local rain strength,
     /// <paramref name="skyLight"/> the sky light at the eye, <paramref name="underwater"/> how far under water it
     /// is, <paramref name="depthBelowGround"/> its depth below the column top and <paramref name="eyeY"/> its height.
-    /// The ambience setting is applied directly, so a slider change is heard at once.
+    /// The ambience setting and <paramref name="musicDuck"/> (<see cref="MusicDuck.Level"/>, the share music leaves of it) are
+    /// applied directly, so a slider change is heard at once.
     /// </summary>
-    public void Update(float rain, float skyLight, float underwater, float depthBelowGround, float eyeY, float deltaTime)
+    public void Update(float rain, float skyLight, float underwater, float depthBelowGround, float eyeY, float musicDuck,
+        float deltaTime)
     {
         if (!Enabled || _disposed)
             return;
         var openness = MathUtils.Clamp01(skyLight) * (1f - MathUtils.Clamp01(underwater));
         _volume = MathUtils.Damp(_volume, TargetVolume(rain, depthBelowGround, eyeY), AudioConfig.RainEaseRate, deltaTime);
         _cutoff = MathUtils.Damp(_cutoff, CutoffHz(openness), AudioConfig.RainEaseRate, deltaTime);
-        _loop!.Volume = _volume * AudioConfig.RainVolume * GameSettings.AmbienceVolume;
+        _loop!.Volume = _volume * AudioConfig.RainVolume * GameSettings.AmbienceVolume * musicDuck;
         _loop.CutoffHz = _cutoff;
     }
 

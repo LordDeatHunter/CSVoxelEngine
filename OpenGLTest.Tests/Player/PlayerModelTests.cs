@@ -1093,23 +1093,81 @@ public sealed class PlayerModelTests
         Assert.True(Vector3.Dot(Vector3.Normalize(arrow), Vector3Utils.FromYawPitch(-90f, pitch)) > 0.98f);
     }
 
-    [Theory]
-    [InlineData(0f)]
-    [InlineData(35f)]
-    [InlineData(-50f)]
-    public void FirstPersonShowsTheVeryHoldTheBodyHasFromOutside(float pitch)
+    private static readonly string[] ArmParts = ["UpperArmL", "ForearmL", "UpperArmR", "ForearmR"];
+
+    [Fact]
+    public void FirstPersonShowsTheVeryHoldTheBodyHasFromOutside()
     {
         var player = Archer(1f, out var eye);
         // First person only stands the body back behind the eye: both fists keep their place on it
         var back = Vector3Utils.FromYawPitch(-90f, 0f) * -PlayerModel.FirstPersonBodyBack;
         foreach (var forearm in new[] { "ForearmL", "ForearmR" })
         {
-            var outside = Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f),
-                player.GetPartMatrix(forearm, eye, -90f, pitch));
+            var outside = Hand(player, forearm, eye);
             var inside = Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f),
-                player.GetPartMatrix(forearm, eye, -90f, pitch, PlayerModel.FirstPersonBodyBack));
+                player.GetPartMatrix(forearm, eye, -90f, 0f, PlayerModel.FirstPersonBodyBack));
             Assert.True(Vector3.Distance(outside + back, inside) < 1e-3f, $"{forearm}: {outside + back} vs {inside}");
         }
+    }
+
+    // A point of a part in the first-person view: right, up and forward of the eye
+    private static Vector3 InView(PlayerModel player, string part, Vector3 local, Vector3 eye, float pitch)
+    {
+        var offset = Vector3.Transform(local, player.GetPartMatrix(part, eye, -90f, pitch, PlayerModel.FirstPersonBodyBack)) - eye;
+        var aim = Vector3Utils.FromYawPitch(-90f, pitch);
+        var (right, up) = BowString.ViewAxes(aim);
+        return new Vector3(Vector3.Dot(offset, right), Vector3.Dot(offset, up), Vector3.Dot(offset, aim));
+    }
+
+    [Theory]
+    [InlineData(0.35f)]
+    [InlineData(0.6f)]
+    [InlineData(1f)]
+    public void ARaisedBowIsHeldInTheSamePlaceOfTheFirstPersonViewAtEveryPitch(float charge)
+    {
+        var player = Archer(charge, out var eye);
+        for (var pitch = MathUtils.PitchMinDegrees; pitch <= MathUtils.PitchMaxDegrees; pitch += 5f)
+            foreach (var part in ArmParts)
+                foreach (var local in new[] { Vector3.Zero, new Vector3(0f, player.HandDepth(), 0f) })
+                {
+                    var level = InView(player, part, local, eye, 0f);
+                    var seen = InView(player, part, local, eye, pitch);
+                    Assert.True(Vector3.Distance(level, seen) < 2e-3f, $"{part} at {pitch}: {seen}, level {level}");
+                }
+    }
+
+    [Theory]
+    [InlineData(0.35f)]
+    [InlineData(0.6f)]
+    [InlineData(1f)]
+    public void ARaisedBowsArmsStayBelowTheCrosshairInFirstPerson(float charge)
+    {
+        var player = Archer(charge, out var eye);
+        var half = player.ForearmHalfWidth();
+        for (var pitch = MathUtils.PitchMinDegrees; pitch <= MathUtils.PitchMaxDegrees; pitch += 5f)
+            foreach (var part in ArmParts)
+                for (var step = 0; step <= 8; step++)
+                    foreach (var x in new[] { -half, half })
+                        foreach (var z in new[] { -half, half })
+                        {
+                            var seen = InView(player, part, new Vector3(x, player.HandDepth() * step / 8f, z), eye, pitch);
+                            // Only what lies before the near plane is drawn
+                            if (seen.Z < Camera.NearPlane) continue;
+                            Assert.True(seen.Y < 0f, $"{part} at {pitch}: {seen}");
+                        }
+    }
+
+    [Theory]
+    [InlineData(-60f)]
+    [InlineData(60f)]
+    public void OnlyADrawnBowTipsTheFirstPersonBody(float pitch)
+    {
+        var drawn = Archer(1f, out _);
+        var tip = drawn.Bow.FirstPersonTip(PlayerModel.FirstPersonBodyBack, pitch);
+        Assert.Equal(MathF.Sign(pitch), MathF.Sign(tip));
+        // From outside (and for every other player) the body stands as it does
+        Assert.Equal(0f, drawn.Bow.FirstPersonTip(0f, pitch));
+        Assert.Equal(0f, new PlayerModel().Bow.FirstPersonTip(PlayerModel.FirstPersonBodyBack, pitch));
     }
 
     [Fact]

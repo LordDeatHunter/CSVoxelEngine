@@ -36,6 +36,11 @@ internal sealed class BodyPartMatrices
             var waist = -bow.TorsoTwist();
             mods = mods with { RootYaw = mods.RootYaw + hips, TorsoYaw = mods.TorsoYaw + waist, HeadYaw = mods.HeadYaw - hips - waist };
         }
+        // A drawn bow tips the first-person body about the eye with the look, all of it (no effect from outside)
+        var bowTip = Matrix4x4.CreateTranslation(-eyePos)
+            * Matrix4x4.CreateFromAxisAngle(BowString.ViewAxes(Vector3Utils.FromYawPitch(yawDeg, 0f)).Right,
+                bow.FirstPersonTip(backOffset, pitchDeg))
+            * Matrix4x4.CreateTranslation(eyePos);
         if (backOffset != 0f)
         {
             // A forward lean (flight torso lean or the swim's body tilt) swings the head toward the eye; shift the
@@ -64,7 +69,8 @@ internal sealed class BodyPartMatrices
         // A dodge's slide leans the whole body over about its feet
         if (_model.IsDodging && _model.DodgeLeans)
             local *= DodgeMotion.BodyLean(_model.DodgeProgress, _model.DodgeDirection);
-        var root = local * Matrix4x4.CreateRotationY(yawRad + mods.RootYaw) * Matrix4x4.CreateTranslation(feet + new Vector3(0f, pose.Bob, 0f));
+        var root = local * Matrix4x4.CreateRotationY(yawRad + mods.RootYaw) * Matrix4x4.CreateTranslation(feet + new Vector3(0f, pose.Bob, 0f))
+            * bowTip;
         var swingAxis = Vector3.UnitX;
 
         // The torso frame: hip-origin, so it turns about the hips. The neck and both shoulders are its
@@ -134,7 +140,7 @@ internal sealed class BodyPartMatrices
         {
             if (bow.BodyWeight() <= 0.001f || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
             var aim = Vector3Utils.FromYawPitch(yawDeg, pitchDeg);
-            var headEye = feet + new Vector3(0f, Camera.EyeHeight + pose.Bob, 0f);
+            var headEye = Vector3.Transform(feet + new Vector3(0f, Camera.EyeHeight + pose.Bob, 0f), bowTip);
             var hands = bow.Hands(headEye, aim);
             var mirrored = _model.ArmsSwapped;
             var mirror = new Vector3(mirrored ? -1f : 1f, 1f, 1f);

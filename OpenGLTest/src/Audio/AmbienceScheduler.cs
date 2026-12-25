@@ -7,8 +7,8 @@ namespace VoxelEngine.Audio;
 /// A clip is due a random gap after the previous one ends (<see cref="AudioConfig"/>'s per-pool gap
 /// ranges, negative to overlap their fades). A due clip starts only while the eye is out in the open
 /// (<see cref="AudioConfig.AmbienceMinOutdoorShare"/>); otherwise it waits
-/// <see cref="AudioConfig.AmbienceRetrySeconds"/> and asks again. Day or night is rolled against the
-/// dayness, so dawn and dusk mix both.
+/// <see cref="AudioConfig.AmbienceRetrySeconds"/> and asks again, and it waits the same way while music plays.
+/// Day or night is rolled against the dayness, so dawn and dusk mix both.
 /// </summary>
 internal sealed class AmbienceScheduler(Random random)
 {
@@ -16,16 +16,16 @@ internal sealed class AmbienceScheduler(Random random)
 
     /// <summary>
     /// Advances the timer by <paramref name="deltaSeconds"/>; true when a clip should start now, from the
-    /// night pool when <paramref name="night"/>. The caller reports the clip it started with
+    /// night pool when <paramref name="night"/>; never while <paramref name="musicPlays"/>. The caller reports the clip it started with
     /// <see cref="Started"/>; until it does, the timer is re-armed for a retry.
     /// </summary>
-    public bool Tick(float deltaSeconds, float dayness, float outdoor, out bool night)
+    public bool Tick(float deltaSeconds, float dayness, float outdoor, bool musicPlays, out bool night)
     {
         night = false;
         _wait -= Math.Max(0f, deltaSeconds);
         if (_wait > 0f) return false;
         _wait = AudioConfig.AmbienceRetrySeconds;
-        if (outdoor < AudioConfig.AmbienceMinOutdoorShare) return false;
+        if (musicPlays || outdoor < AudioConfig.AmbienceMinOutdoorShare) return false;
         night = IsNightPick(dayness, random.NextSingle());
         return true;
     }

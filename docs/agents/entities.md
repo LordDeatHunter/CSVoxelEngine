@@ -177,7 +177,10 @@ the landed-on block's `landSfx` (`Mob.TryTakeDryLanding`, `Mob.LandsAudibly`; se
 **Boss music.** An entity file's `music` names a track of `assets/sfx/music` (`EntityType.Music`; an unknown one warns and is
 none). `Audio/BossMusic` plays the track of the nearest boss that fights within its `BossBarRange`
 (`BossSelection.MusicNear`), from its start, and fades it out once that boss is dead, asleep or far; the Music slider sets its
-loudness. Every client picks it from the bosses it mirrors, so nothing goes over the wire. The six bosses each have their own
+loudness. While music plays (`BossMusic.IsPlaying`; from a track's start until no boss fights and it fades out) the day and night clips and
+the rain fade to silence and none starts, then they fade back in (`MusicDuck`, `AudioConfig.MusicDuckOutSeconds`/`InSeconds`; only their
+volume moves, so a clip runs on unheard; `MusicDuckTests`, `AmbienceTests`): another source of music joins the signal in
+`WorldAmbience.UpdateMusic`. The glider's wind stays. Every client picks it from the bosses it mirrors, so nothing goes over the wire. The six bosses each have their own
 track, named after their entity file: `old_bloom` (a sour waltz), `antlered_one` (a hunt in six-eight), `skeleton_king` (organ
 and Dies irae, then a dance of bones), `pharaoh` (a procession in D hijaz), `magma_elemental` (low brass grinding three and
 three and two) and `sandworm` (seven eighths). They are scores for recorded CC0 instruments, written by

@@ -14,10 +14,10 @@ namespace VoxelEngine.Audio;
 /// NLayer (every OS) into memory on a background task once <see cref="LoadClips"/> asks (after the first chunks
 /// around a world's player have meshed, so the decode never competes with them) and mixed through one
 /// <see cref="SfxMixer"/> and its <see cref="AudioOutput"/>, whose volume is the ambience setting times
-/// the eye's outdoor share, so a clip already playing fades out as the player walks into a cave or
-/// dives, and is heard again as they step out. Purely each client's own presentation, read from the
-/// lighting it already draws. Never throws out of the constructor: missing clips or a missing audio
-/// device log one line and leave the ambience silent.
+/// the eye's outdoor share times what music leaves of it (<see cref="MusicDuck"/>), so a clip already playing fades out as
+/// the player walks into a cave, dives or meets a boss, runs on unheard, and is heard again as that ends.
+/// Purely each client's own presentation, read from the lighting it already draws. Never throws out of the
+/// constructor: missing clips or a missing audio device log one line and leave the ambience silent.
 /// </summary>
 public sealed class AmbienceManager : IDisposable
 {
@@ -38,7 +38,7 @@ public sealed class AmbienceManager : IDisposable
     /// <summary>False when the ambience could not start; Update then does nothing.</summary>
     public bool Enabled { get; }
 
-    /// <summary>The mix volume this frame: the ambience setting times the outdoor share.</summary>
+    /// <summary>The mix volume this frame: the ambience setting times the outdoor share and the music's duck.</summary>
     public float Volume => _mixer?.Volume ?? 0f;
 
     public AmbienceManager(string root = AudioConfig.AmbienceRoot)
@@ -93,17 +93,17 @@ public sealed class AmbienceManager : IDisposable
     /// Sets the mix volume (the setting is applied directly, so a slider change is heard at once) and
     /// starts the next clip when <see cref="AmbienceScheduler"/> says one is due: day or night by
     /// <paramref name="dayness"/>, only while <paramref name="outdoor"/> and <paramref name="underwater"/>
-    /// leave the eye in the open.
+    /// leave the eye in the open and <paramref name="duck"/> hears no music.
     /// </summary>
-    public void Update(float dayness, float outdoor, float underwater, float deltaTime)
+    internal void Update(float dayness, float outdoor, float underwater, MusicDuck duck, float deltaTime)
     {
         if (!Enabled || _disposed)
             return;
         var share = OutdoorShare(outdoor, underwater);
-        _mixer!.Volume = GameSettings.AmbienceVolume * share;
+        _mixer!.Volume = GameSettings.AmbienceVolume * share * duck.Level;
         if (_pools is not { } pools)
             return;
-        if (!_scheduler.Tick(deltaTime, dayness, share, out var night))
+        if (!_scheduler.Tick(deltaTime, dayness, share, duck.MusicPlays, out var night))
             return;
 
         var clips = night ? pools.Night : pools.Day;
