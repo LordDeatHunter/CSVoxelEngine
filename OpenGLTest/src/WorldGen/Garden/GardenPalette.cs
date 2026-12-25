@@ -1,6 +1,8 @@
+using System;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.Interaction;
+using VoxelEngine.WorldGen.Garden.Statues;
 using VoxelEngine.WorldGen.Trees;
 
 namespace VoxelEngine.WorldGen.Garden;
@@ -43,6 +45,9 @@ internal static class GardenPalette
         OvergrownRock = Id("overgrown_stone");
         PlainRock = Id("skystone");
         PathGravel = Id("gravel");
+        Statues = [Id("garden_statue"), Id("garden_statue_moon"), Id("garden_statue_sun"), Id("garden_statue_star")];
+        StatueUpper = Id("garden_statue_upper");
+        StatueRubble = Id("broken_statue");
         Waystone = Id("waystone_sky");
         WaystoneUpper = Id("waystone_sky_upper");
         Tree = TreeSpeciesRegistry.Require("ancient_oak");
@@ -79,6 +84,11 @@ internal static class GardenPalette
     internal static ushort OvergrownRock { get; }
     internal static ushort PlainRock { get; }
     internal static ushort PathGravel { get; }
+    // By StatueSign
+    private static ushort[] Statues { get; }
+    /// <summary>The solid upper cell of every statue, and what a crumbled one leaves on its lower.</summary>
+    internal static ushort StatueUpper { get; }
+    internal static ushort StatueRubble { get; }
     internal static ushort Waystone { get; }
     internal static ushort WaystoneUpper { get; }
 
@@ -89,6 +99,12 @@ internal static class GardenPalette
     /// leaves round it.</summary>
     internal static ushort GateBlock(GardenLink link, int u, int y, int v) =>
         y == link.FloorY + 2 && link.TryLocate(u, v, out _, out var across) && across == 0 ? HeartOf(link.Kind) : GateLeaves;
+
+    /// <summary>The lower cell of a statue under <paramref name="sign"/>.</summary>
+    internal static ushort StatueOf(StatueSign sign) => Statues[(int)sign];
+
+    /// <summary>Whether a block is the lower cell of a statue still standing.</summary>
+    internal static bool IsStatue(ushort block) => Array.IndexOf(Statues, block) >= 0;
 
     private static ushort HeartOf(GardenGateKind kind) => kind switch
     {

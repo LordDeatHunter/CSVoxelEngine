@@ -9,9 +9,9 @@ namespace VoxelEngine.WorldGen.Garden;
 /// <summary>
 /// A garden's cells, GL-free and pure: one cell function (<see cref="CellAt"/>) that the chunk stamp
 /// (<see cref="StampSite"/>) and every point query share, so the two agree across chunk seams. In order: the mouth and the
-/// path before it (<see cref="GardenMouth"/>), the doorways and their gates, the insides of the spaces with their lights
-/// and dressing (<see cref="GardenDressing"/>), the two locked cells of shell round them, the giant tree
-/// (<see cref="GardenTree"/>), and the bare rock of the outcrops and the mouth. Off all of it the garden writes nothing
+/// path before it (<see cref="GardenMouth"/>), the doorways and their gates, the insides of the spaces with their
+/// statues (<see cref="Statues.GardenStatuePlan"/>), lights and dressing (<see cref="GardenDressing"/>), the two locked
+/// cells of shell round them, the giant tree (<see cref="GardenTree"/>), and the bare rock of the outcrops and the mouth. Off all of it the garden writes nothing
 /// (<see cref="StructureCell.None"/>): the hill itself is the landmass's own land (<see cref="GardenShape"/>).
 /// </summary>
 internal static class GardenCells
@@ -53,7 +53,10 @@ internal static class GardenCells
             if (cell != StructureCell.None) return cell;
         }
         foreach (var space in spaces)
-            if (space.Holds(u, y, v)) return GardenDressing.CellAt(site, space, u, y, v);
+            if (space.Holds(u, y, v))
+                return site.Statues.TryCell(u, y, v, out var statue)
+                    ? StructureCell.Pack(statue, 0)
+                    : GardenDressing.CellAt(site, space, u, y, v);
         foreach (var space in spaces)
         {
             // The tunnel's outer end is the mouth: open, with no shell before it
