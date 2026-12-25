@@ -141,8 +141,8 @@ public sealed class KilnBakeTests
 
         kilns.NotifyBlockRemoved(anchor, anchor, drops);
 
-        Assert.Equal(2, drops.Drops.Count(d => d.BlockId == recipe.InputId));
-        Assert.Equal(recipe.ResultCount, drops.Drops.Count(d => d.BlockId == recipe.ResultId));
+        Assert.Equal(2, drops.Drops.CountOf(recipe.InputId));
+        Assert.Equal(recipe.ResultCount, drops.Drops.CountOf(recipe.ResultId));
     }
 
     [Fact]

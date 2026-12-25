@@ -104,7 +104,7 @@ public sealed class MachineRecipeTests
         // The last one makes a unit: the whole input count is spent for one result
         Assert.Equal(1, machines.TryInsert(Cell, MachineKind.Saw, input, 1));
         Run(ContentRegistry.RequireBlock("sawmill").Power!.Seconds * 3f);
-        Assert.Equal(recipe.ResultCount, drops.Drops.Count(d => d.BlockId == recipe.ResultId));
+        Assert.Equal(recipe.ResultCount, drops.Drops.CountOf(recipe.ResultId));
         Assert.Null(machines.StateAt(Cell));
     }
 

@@ -94,11 +94,11 @@ internal sealed class StumpInteraction(World world, bool clientMode)
         table.Roll(new LootContext(x, y, z), rolled);
 
         var top = new Vector3(x + 0.5f + log.OffsetX, y + StumpConfig.StumpTop + StumpConfig.LogHeight / 2f, z + 0.5f + log.OffsetZ);
-        foreach (var id in rolled)
-            world.StationOutput.ThrowOut((x, y, z), id, 1, left =>
+        foreach (var (id, count) in DropManager.Piles(rolled))
+            world.StationOutput.ThrowOut((x, y, z), id, count, (left, n) =>
             {
                 var scatter = new Vector3(Random.Shared.NextSingle() - 0.5f, 0f, Random.Shared.NextSingle() - 0.5f) * StumpConfig.SplitScatter;
-                world.DropSpawner.SpawnAt(left, top, scatter + new Vector3(0f, StumpConfig.SplitLift, 0f));
+                world.DropSpawner.SpawnAt(left, top, scatter + new Vector3(0f, StumpConfig.SplitLift, 0f), count: n);
             });
     }
 }

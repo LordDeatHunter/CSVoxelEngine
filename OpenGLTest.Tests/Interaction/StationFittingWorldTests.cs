@@ -88,7 +88,7 @@ public sealed class StationFittingWorldTests : IDisposable
         var size = structure.MultiblockSize;
         Assert.True(_world.Break(x + size - 1, y, z + size - 1));
         Assert.Equal(structure.MultiblockSourceId, _world.IdAt(x, y, z));
-        Assert.Equal(1, _world.World.Drops.Count(d => d.BlockId == part));
+        Assert.Equal(1, _world.World.Drops.CountOf(part));
     }
 
     [Fact]
@@ -120,8 +120,8 @@ public sealed class StationFittingWorldTests : IDisposable
 
         var size = smeltery.MultiblockSize;
         Assert.True(_world.Break((int)anchor.X + size - 1, (int)anchor.Y, (int)anchor.Z + size - 1));
-        Assert.Equal(1, _world.World.Drops.Count(d => d.BlockId == retort));
+        Assert.Equal(1, _world.World.Drops.CountOf(retort));
         if (crucible != 0)
-            Assert.Equal(1, _world.World.Drops.Count(d => d.BlockId == crucible));
+            Assert.Equal(1, _world.World.Drops.CountOf(crucible));
     }
 }

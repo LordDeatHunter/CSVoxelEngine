@@ -460,12 +460,14 @@ internal sealed class BlockEditor
         if (!_clientMode)
         {
             var size = anchorType.MultiblockSize;
+            var interior = 0;
             foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
             {
                 if (Multiblock.IsInterior(dx, dy, dz, size)
                     && _chunkManager.GetBlockGlobal((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz) == sourceId)
-                    _dropManager.Spawn(sourceId, hitCell + hitNormal);
+                    interior++;
             }
+            _dropManager.Spawn(sourceId, hitCell + hitNormal, interior);
         }
 
         var touchedChunks = new HashSet<Vector3>();
@@ -710,8 +712,8 @@ internal sealed class BlockEditor
                 ThudTree(tree);
             if (!tree.IsDone) continue;
 
-            foreach (var (id, cell) in tree.TakeDrops())
-                _dropManager.Spawn(id, cell);
+            foreach (var (id, cell, count) in DropManager.PilesWithin(tree.TakeDrops(), SimulationConfig.FellPileReachBlocks))
+                _dropManager.Spawn(id, cell, count);
 
             tree.Dispose();
             _toppling.RemoveAt(i);

@@ -171,11 +171,7 @@ public sealed class TanningVatManager
         }
     }
 
-    private static void Drop(DropManager drops, ushort id, int count, Vector3 at)
-    {
-        for (var i = 0; i < count; i++)
-            drops.Spawn(id, at);
-    }
+    private static void Drop(DropManager drops, ushort id, int count, Vector3 at) => drops.Spawn(id, at, count);
 
     private static (int X, int Y, int Z) KeyOf(Vector3 cell) => VoxelCoords.BlockCellOf(cell);
 

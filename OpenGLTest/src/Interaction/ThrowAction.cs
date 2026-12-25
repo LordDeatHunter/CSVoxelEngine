@@ -183,8 +183,8 @@ internal sealed class ThrowAction
     /// <summary>
     /// Throws the selected slot onto the ground in front of the player: one unit, or the whole
     /// stack when <paramref name="wholeStack"/> is set. Works for blocks and pure items alike;
-    /// does nothing when the slot is empty. Each unit spawns its own drop, so a thrown stack
-    /// scatters (every drop rolls its own random pop) and picks back up one unit at a time.
+    /// does nothing when the slot is empty. Whatever is thrown leaves as one pile carrying every unit
+    /// (<see cref="ItemDrop.Count"/>), which flies and lands as one thing and picks back up whole.
     /// Does nothing unless the world is playing: nothing may edit an unloaded world.
     /// </summary>
     internal void ThrowSelected(bool wholeStack = false) =>
@@ -225,11 +225,10 @@ internal sealed class ThrowAction
             return true;
         }
 
-        // Spent first, so only what really left the pool drops
+        // Spent first, so only what really left the pool drops, as one pile
         var units = inventory.Remove(id, count);
-        for (var i = 0; i < units; i++)
-            _dropManager.SpawnAt(id, eye + forward * 0.6f, forward * 4f + Vector3.UnitY * 1.5f,
-                PlayerConfig.ThrownPickupDelaySeconds);
+        _dropManager.SpawnAt(id, eye + forward * 0.6f, forward * 4f + Vector3.UnitY * 1.5f,
+            PlayerConfig.ThrownPickupDelaySeconds, units);
         return units > 0;
     }
 

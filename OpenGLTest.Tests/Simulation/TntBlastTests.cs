@@ -95,7 +95,7 @@ public sealed class TntBlastTests
         tnt.Spawn(new Vector3(8, 8, 8), Tnt, 0f);
         tnt.Update(1e-4f, manager, drops, new FluidManager(), new FallingBlockManager());
         Assert.NotEmpty(ContentRegistry.LootTables["coal_ore"].AllEntries());
-        Assert.True(drops.Drops.Count < cleared / 2, $"{drops.Drops.Count} drops from {cleared} ore blocks");
+        Assert.True(drops.Drops.ItemIds().Count() < cleared / 2, $"{drops.Drops.ItemIds().Count()} drops from {cleared} ore blocks");
 
         // The same blast through a player's planks: every plank comes back
         (manager, center) = MeshTestWorld.WalledArea();
@@ -107,7 +107,7 @@ public sealed class TntBlastTests
         drops = new DropManager();
         tnt.Spawn(new Vector3(8, 8, 8), Tnt, 0f);
         tnt.Update(1e-4f, manager, drops, new FluidManager(), new FallingBlockManager());
-        Assert.Equal(3, drops.Drops.Count(d => d.BlockId == planks));
+        Assert.Equal(3, drops.Drops.CountOf(planks));
         Assert.False(manager.IsPlayerPlaced(8, 9, 8));
     }
 }

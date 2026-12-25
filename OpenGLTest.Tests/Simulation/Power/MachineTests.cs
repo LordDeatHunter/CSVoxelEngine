@@ -81,7 +81,7 @@ public sealed class MachineTests
         // The last one in: one craft takes them all and pushes the result out
         ChestTransfer.Place(chest, needs[^1].AcceptedIds[0], needs[^1].Count);
         Run();
-        Assert.Equal(recipe.ResultCount, drops.Drops.Count(d => d.BlockId == recipe.ResultId));
+        Assert.Equal(recipe.ResultCount, drops.Drops.CountOf(recipe.ResultId));
         Assert.Equal(0, chest.CountOf(needs[0].AcceptedIds[0]));
     }
 
@@ -172,7 +172,7 @@ public sealed class MachineTests
             machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), NoPump);
         }
         var recipe = MachineRecipes.Resolve(kind, machines.PickAt(MachineCell, kind), input)!;
-        var ids = drops.Drops.Select(d => d.BlockId).ToList();
+        var ids = drops.Drops.ItemIds().ToList();
         Assert.Equal(recipe.ResultCount, ids.Count(id => id == recipe.ResultId));
         foreach (var (id, count) in recipe.Byproducts)
             Assert.Equal(count, ids.Count(d => d == id));
@@ -269,7 +269,7 @@ public sealed class MachineTests
 
         chunk.SetBlockRaw(MachineCell.X, MachineCell.Y, MachineCell.Z, 0, 0);
         machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), NoPump);
-        Assert.Equal(3, drops.Drops.Count(d => d.BlockId == input));
+        Assert.Equal(3, drops.Drops.CountOf(input));
         Assert.Null(machines.StateAt(MachineCell));
     }
 

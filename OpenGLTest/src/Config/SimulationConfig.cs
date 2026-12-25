@@ -157,11 +157,13 @@ public static class SimulationConfig
     public const int AshGrowthPulses = 3;
 
     // --- Item drops (DropManager.MergeAndExpire), authoritative side only ---
-    // Loose drops of the same id within DropMergeRadius blocks merge into one carrying their summed count, up to
-    // DropMaxMergedCount a drop; the pass runs every DropMergeIntervalSeconds
-    public const float DropMergeRadius = 1f;
-    public const float DropMergeIntervalSeconds = 0.5f;
-    public const int DropMaxMergedCount = 64;
+    // Loose drops of the same id within DropMergeRadius blocks merge into one pile carrying their summed count, with no
+    // cap; the pass runs every DropMergeIntervalSeconds, often enough that copies bunch up as they land
+    public const float DropMergeRadius = 1.25f;
+    public const float DropMergeIntervalSeconds = 0.2f;
+
+    // A felled tree's loot lies in one pile per kind; blocks that came down further apart than this start another
+    public const float FellPileReachBlocks = 8f;
 
     // A loose drop nobody took vanishes after this long (a drop with its own instance data, a tool or a piece of gear,
     // and one stuck in something never expire)

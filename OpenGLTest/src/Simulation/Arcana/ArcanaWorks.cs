@@ -33,7 +33,7 @@ public sealed class ArcanaWorks
     /// <summary>One authoritative frame: the alembics smelt (<paramref name="steamed"/> says whether steam reaches a
     /// cauldron), the gas pipes carry, and works whose blocks are gone drop what they held.</summary>
     public void Update(float deltaTime, ChunkManager chunks, Func<(int X, int Y, int Z), bool> steamed,
-        Action<ushort, Vector3> drop, Action<ItemStack, Vector3> dropInstance)
+        Action<ushort, Vector3, int> drop, Action<ItemStack, Vector3> dropInstance)
     {
         Alembics.Update(deltaTime, chunks, steamed, drop);
         GasPipes.Update(deltaTime, chunks, Alembics, OrbTables);

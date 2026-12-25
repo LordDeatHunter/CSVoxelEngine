@@ -852,7 +852,7 @@ recipe names a `collectWith` hand still waits on the station) and a stump's spli
 `Simulation/Logistics/StationOutput` (`World.StationOutput`, authoritative only): `PipeManager.DeliverFromStation` hands
 the result, then each byproduct, to the item pipes against any cell of the station, first the sides that pull from it
 (on auto or on Output, the wrench's PULL), then every other linked side that is not NONE, each to the delivering ends of
-its network that are not the station itself; what none takes drops where it always did, with the same toss. So an
+its network that are not the station itself; what none takes drops where it always did, as one pile per kind. So an
 unconfigured pipe from an anvil to a chest carries its work, while a pipe that only feeds the station (its chest side
 PULL) has no other delivering end and leaves the output to drop, never back into the feeding chest. A tool or gear
 piece (`Inventory.IsInstanceKind`) never goes into a pipe. Nothing waits at Output, so a pulling transfer finds it empty

@@ -353,7 +353,7 @@ public sealed class MachineManager(
                 var (dx, dy, dz) = SideRoles.Faces[face];
                 left -= pipes.Deliver((cell.X + dx, cell.Y + dy, cell.Z + dz), cell, id, left, chunks, chests, this);
             }
-            for (var i = 0; i < left; i++) drops.Spawn(id, top);
+            drops.Spawn(id, top, left);
         }
     }
 
@@ -445,8 +445,7 @@ public sealed class MachineManager(
         {
             _machines.Remove(cell, out var state);
             foreach (var (id, count) in state!.Held)
-                for (var i = 0; i < count; i++)
-                    drops.Spawn(id, new Vector3(cell.X, cell.Y, cell.Z));
+                drops.Spawn(id, new Vector3(cell.X, cell.Y, cell.Z), count);
         }
 
         // Plain loops: this runs every frame

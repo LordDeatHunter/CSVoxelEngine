@@ -76,10 +76,11 @@ internal sealed class InFlightSaves(TntManager tnt, FallingBlockManager falling,
         {
             _treeLoot.Clear();
             tree.PeekDrops(_treeLoot);
-            foreach (var (id, cell) in _treeLoot)
+            foreach (var (id, cell, count) in DropManager.PilesWithin(_treeLoot, SimulationConfig.FellPileReachBlocks))
                 if (SaveNames.NameOf(id) is { } name)
                     into.Drops.Add(new EntitySaveData.DropData
-                        { Item = name, Position = Of(cell + new Vector3(0.5f)), Velocity = [0f, 0f, 0f] });
+                        { Item = name, Position = Of(cell + new Vector3(0.5f)), Velocity = [0f, 0f, 0f],
+                            Count = count > 1 ? count : null });
         }
         _treeLoot.Clear();
     }

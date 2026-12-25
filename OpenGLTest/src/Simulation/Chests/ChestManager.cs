@@ -108,7 +108,7 @@ public sealed class ChestManager
         {
             var slot = state[i];
             if (slot.Instance != null) drops.SpawnInstance(slot.Instance, center);
-            else for (var c = 0; c < slot.Count && !slot.IsEmpty; c++) drops.Spawn(slot.Id, corner);
+            else if (!slot.IsEmpty) drops.Spawn(slot.Id, corner, slot.Count);
         }
     }
 

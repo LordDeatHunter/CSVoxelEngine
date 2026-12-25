@@ -206,7 +206,7 @@ public sealed class OrbTableManager
 
     /// <summary>One authoritative frame: a table whose block is gone drops its orbs (the one being filled as a partial
     /// orb, its gas kept) and is forgotten; one in an unloaded chunk is left alone.</summary>
-    public void Update(ChunkManager chunks, Action<ushort, Vector3> drop, Action<ItemStack, Vector3> dropInstance)
+    public void Update(ChunkManager chunks, Action<ushort, Vector3, int> drop, Action<ItemStack, Vector3> dropInstance)
     {
         List<(int X, int Y, int Z)>? gone = null;
         foreach (var (cell, state) in _tables)
@@ -215,12 +215,12 @@ public sealed class OrbTableManager
                 continue;
             (gone ??= []).Add(cell);
             var at = new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f);
-            foreach (var id in state.Filled) drop(id, at);
+            foreach (var (id, count) in DropManager.Piles(state.Filled)) drop(id, at, count);
             state.Filled.Clear();
             while (TakeFilling(cell, out var partial, out var emptyId, out var emptyCount))
             {
                 if (partial != null) dropInstance(partial, at);
-                for (var i = 0; i < emptyCount; i++) drop(emptyId, at);
+                drop(emptyId, at, emptyCount);
             }
         }
         if (gone == null) return;

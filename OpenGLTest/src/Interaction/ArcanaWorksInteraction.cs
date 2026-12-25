@@ -125,8 +125,6 @@ internal sealed class ArcanaWorksInteraction(World world, ChunkManager chunks)
     // Puts count of an item into the inventory, dropping what does not fit
     private void Give(Inventory inventory, ushort id, int count, Vector3 at)
     {
-        for (var i = 0; i < count; i++)
-            if (!inventory.Add(id))
-                world.DropSpawner.SpawnAt(id, at);
+        world.DropSpawner.SpawnAt(id, at, count: count - inventory.AddUpTo(id, count));
     }
 }

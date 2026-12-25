@@ -36,6 +36,10 @@ public sealed class VisualStep
 
     public bool On { get; init; } = true;
 
+    /// <summary>A <c>throw</c> step's <c>"all"</c> (the whole stack, as Ctrl+Q) or a <c>drop</c> step's <c>"pile"</c>
+    /// (one pile carrying the count instead of that many loose drops).</summary>
+    public bool Whole { get; init; }
+
     /// <summary>The entity name a <c>spawn</c> step creates (resolved at run time), or the kind an <c>aim</c> step looks
     /// for (null: any mob).</summary>
     public string? Entity { get; init; }
@@ -359,6 +363,7 @@ public sealed class VisualScenario
                 Block = ReadGiveBlock(element, index),
                 Count = ReadGiveCount(element, index),
                 Pos = ReadPos(element, index, "drop"),
+                Whole = element.TryGetProperty("pile", out var pile) && pile.GetBoolean(),
             },
             "launch" => new VisualStep
             {
@@ -424,7 +429,8 @@ public sealed class VisualScenario
                 Op = "raptor",
                 Text = ReadChoice(element, index, "raptor", "attack", ["swoop", "volley", "gust", "boulder"]),
             },
-            "throw" => new VisualStep { Op = "throw" },
+            "throw" => new VisualStep
+                { Op = "throw", Whole = element.TryGetProperty("all", out var all) && all.GetBoolean() },
             "panel" => new VisualStep { Op = "panel", On = ReadOpen(element) },
             "tab" => new VisualStep
             {

@@ -56,7 +56,7 @@ public sealed class VolcanoBossTests
 
     private static int Bosses(Arena arena) => arena.Mobs.Mobs.Count(m => m is MagmaElemental { Health: > 0 });
 
-    private static int Hearts(Arena arena) => arena.Drops.Drops.Count(d => d.BlockId == Heart);
+    private static int Hearts(Arena arena) => arena.Drops.Drops.CountOf(Heart);
 
     [Fact]
     public void AHeartInTheOpeningIsTakenAndRaisesExactlyOneBossDownInTheLava() => WithSite(site =>
@@ -91,11 +91,10 @@ public sealed class VolcanoBossTests
     public void WhileTheBossLivesAnotherHeartIsLeftAndAfterTheKillItSummonsAgain() => WithSite(site =>
     {
         var arena = Build(site);
-        arena.Drops.SpawnAt(Heart, arena.Opening);
+        // Two hearts in one pile: a summon takes one of them
+        arena.Drops.SpawnAt(Heart, arena.Opening, count: 2);
         arena.Boss.Update();
         var boss = arena.Mobs.Mobs.OfType<MagmaElemental>().Single();
-
-        arena.Drops.SpawnAt(Heart, arena.Opening);
         arena.Boss.Update();
         Assert.Equal(1, Bosses(arena));
         Assert.Equal(1, Hearts(arena));

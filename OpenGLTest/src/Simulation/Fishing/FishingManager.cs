@@ -267,7 +267,7 @@ public sealed class FishingManager(Action<PlayerContext>? inventoryChanged = nul
         fish.Type.LootTable?.Roll(new LootContext(x, y, z), _loot);
         var from = lure.Position + new Vector3(0f, FishingConfig.CatchLaunchLiftBlocks, 0f);
         var toss = CatchToss(from, angler.Eye - new Vector3(0f, FishingConfig.CatchAimBelowEyeBlocks, 0f));
-        foreach (var id in _loot) drops.SpawnAt(id, from, toss);
+        drops.SpawnAllAt(_loot, from, () => toss);
         fish.Land();
 
         session.Result = session.Game!.State;

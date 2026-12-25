@@ -328,13 +328,9 @@ public sealed class BloomeryManager
     private static void SpawnContents(BloomeryState state, Vector3 cell, DropManager? drops)
     {
         if (drops == null) return;
-        for (var i = 0; i < state.Ore; i++)
-            drops.Spawn(state.Profile.OreId, cell);
-        if (state.FuelItemId != 0)
-            for (var i = 0; i < state.Fuel; i++)
-                drops.Spawn(state.FuelItemId, cell);
-        for (var i = 0; i < state.Blooms; i++)
-            drops.Spawn(state.Profile.BloomId, cell);
+        drops.Spawn(state.Profile.OreId, cell, state.Ore);
+        if (state.FuelItemId != 0) drops.Spawn(state.FuelItemId, cell, state.Fuel);
+        drops.Spawn(state.Profile.BloomId, cell, state.Blooms);
         state.Ore = 0;
         state.Fuel = 0;
         state.Blooms = 0;

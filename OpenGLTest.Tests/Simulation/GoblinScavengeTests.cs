@@ -41,7 +41,7 @@ public sealed class GoblinScavengeTests
             drops.Update(Dt, collectors, chunks);
             for (var c = 0; c < drops.Collected.Length; c++)
             {
-                Assert.True(goblins.AwardScavenged(drops.CollectedBy[c], drops.Collected[c]));
+                Assert.Equal(1, goblins.AwardScavenged(drops.CollectedBy[c], drops.Collected[c], drops.CollectedCounts[c]));
                 got = true;
             }
         }
@@ -65,12 +65,13 @@ public sealed class GoblinScavengeTests
         goblins.AppendCollectors(room);
         Assert.Single(room);
         var flint = ContentRegistry.RequireItem("flint").Id;
-        Assert.True(goblins.AwardScavenged(0, flint));
-        Assert.False(goblins.AwardScavenged(0, flint));
+        // A pile bigger than its room hands over only what fits
+        Assert.Equal(1, goblins.AwardScavenged(0, flint, 5));
+        Assert.Equal(0, goblins.AwardScavenged(0, flint));
         var ammoAtCap = nearCap.Ammo;
-        Assert.False(goblins.AwardScavenged(-1, flint));
-        Assert.False(goblins.AwardScavenged(1, flint));
-        Assert.False(goblins.AwardScavenged(0, ContentRegistry.RequireItem("coal").Id));
+        Assert.Equal(0, goblins.AwardScavenged(-1, flint));
+        Assert.Equal(0, goblins.AwardScavenged(1, flint));
+        Assert.Equal(0, goblins.AwardScavenged(0, ContentRegistry.RequireItem("coal").Id));
         Assert.Equal(ammoAtCap, nearCap.Ammo);
         var after = new List<DropCollector>();
         goblins.AppendCollectors(after);

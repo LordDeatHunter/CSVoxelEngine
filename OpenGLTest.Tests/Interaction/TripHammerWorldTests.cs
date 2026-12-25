@@ -77,7 +77,7 @@ public sealed class TripHammerWorldTests : IDisposable
         }
     }
 
-    private int Dropped(ushort id) => _world.World.Drops.Where(d => d.BlockId == id).Sum(d => d.Count);
+    private int Dropped(ushort id) => _world.World.Drops.CountOf(id);
 
     [Fact]
     public void ItForgesWhatIsPickedOnTheAnvilUnderItOnlyWhileItsNetworkTurns()

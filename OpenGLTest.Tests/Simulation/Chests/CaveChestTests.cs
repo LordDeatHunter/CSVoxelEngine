@@ -144,6 +144,6 @@ public sealed class CaveChestTests
 
         var drops = new DropManager();
         new ChestManager().NotifyBlockRemoved(4, 4, 4, Profile, crystal, drops);
-        Assert.Equal(shown, drops.Drops.Select(d => d.BlockId).OrderBy(i => i).ToList());
+        Assert.Equal(shown, drops.Drops.ItemIds().OrderBy(i => i).ToList());
     }
 }

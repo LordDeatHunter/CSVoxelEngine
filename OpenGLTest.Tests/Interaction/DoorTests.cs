@@ -125,12 +125,12 @@ public sealed class DoorTests : IDisposable
         foreach (var upperFirst in new[] { true, false })
         {
             var (x, y, z) = PlaceDoor(door.Id, upperFirst ? 3 : 6, 4, 0);
-            var dropsBefore = _world.World.Drops.Count(d => d.BlockId == door.Id);
+            var dropsBefore = _world.World.Drops.CountOf(door.Id);
             var allBefore = _world.World.Drops.Count;
 
             Assert.True(_world.Break(x, upperFirst ? y + 1 : y, z));
             Assert.Equal((BlockType.Air, BlockType.Air), (_world.IdAt(x, y, z), _world.IdAt(x, y + 1, z)));
-            Assert.Equal(dropsBefore + 1, _world.World.Drops.Count(d => d.BlockId == door.Id));
+            Assert.Equal(dropsBefore + 1, _world.World.Drops.CountOf(door.Id));
             Assert.Equal(allBefore + 1, _world.World.Drops.Count);
         }
     }

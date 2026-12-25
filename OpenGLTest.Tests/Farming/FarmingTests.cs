@@ -66,7 +66,7 @@ public sealed class FarmingTests : IDisposable
         return _world.World.TryUseSelected(World.InteractionReach, player.Context, out _);
     }
 
-    private int DropsOf(ushort id) => _world.World.Drops.Count(d => d.BlockId == id);
+    private int DropsOf(ushort id) => _world.World.Drops.CountOf(id);
 
     [Fact]
     public void AHoeTillsDirtWithAnOpenTopAndNotACoveredOne()

@@ -399,7 +399,6 @@ public sealed class SandwormManager : IMobPopulation
         worm.Type.LootTable.Roll(new LootContext(x, y, z, 0), _loot);
         // The head may be under the sand when it dies: the loot is tossed from above the surface
         var origin = worm.Position with { Y = MathF.Max(worm.Position.Y, SandwormGround.At(chunks, worm.Position.X, worm.Position.Z).SurfaceY) };
-        foreach (var id in _loot)
-            drops.SpawnAt(id, origin, MobLoot.RandomToss());
+        drops.SpawnAllAt(_loot, origin, MobLoot.RandomToss);
     }
 }

@@ -397,7 +397,7 @@ public sealed class RailServerTests : IDisposable
         Assert.Equal(4, cart.Chest!.CountOf(stone));
 
         // Breaking it closes it for both viewers and spills the load once: no stone is made or lost
-        int StoneHeld() => _world.Drops.Where(d => d.BlockId == stone).Sum(d => d.Count)
+        int StoneHeld() => _world.Drops.CountOf(stone)
                            + new[] { anaPlayer, boPlayer, cyPlayer }.Sum(p => p.Inventory.CountFor(stone));
         var before = StoneHeld() + cart.Chest.CountOf(stone);
         for (var hit = 0; hit < RailConfig.HitsToBreak; hit++)

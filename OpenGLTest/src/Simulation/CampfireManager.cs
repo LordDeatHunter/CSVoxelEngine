@@ -228,8 +228,7 @@ public sealed class CampfireManager
         {
             if (slot.IsDone)
             {
-                for (var n = 0; n < slot.OutputCount; n++)
-                    drops.Spawn(slot.OutputId, cell);
+                drops.Spawn(slot.OutputId, cell, slot.OutputCount);
             }
             else
             {
@@ -266,8 +265,7 @@ public sealed class CampfireManager
         try
         {
             var ash = ContentRegistry.RequireItem("ash").Id;
-            for (var i = 0; i < AshPerExtinguish; i++)
-                drops.Spawn(ash, cell);
+            drops.Spawn(ash, cell, AshPerExtinguish);
         }
         catch (InvalidOperationException)
         {

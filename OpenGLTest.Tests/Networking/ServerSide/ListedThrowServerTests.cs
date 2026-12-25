@@ -70,7 +70,7 @@ public sealed class ListedThrowServerTests : IDisposable
         var inventory = player.Inventory;
         var dirt = ContentRegistry.RequireBlock("dirt").Id;
         Assert.True(inventory.Add(dirt, 10, autoEquip: false));
-        int Thrown() => _server.World.Drops.Count(drop => drop.BlockId == dirt);
+        int Thrown() => _server.World.Drops.CountOf(dirt);
 
         Assert.True(Accepted(client, InventoryIntent.DropItem(dirt, 0, 3)));
         Assert.Equal(7, inventory.CountFor(dirt));

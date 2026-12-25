@@ -575,7 +575,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
                     {
                         world.Pickup.Update(1d / 60d);
                         collectedIds = world.DropSpawner.Collected.ToArray();
-                        batchDropIds = world.Drops.Select(drop => drop.BlockId).ToArray();
+                        batchDropIds = world.Drops.ItemIds().ToArray();
                         toastAfterBatch = world.Toast.Text;
                         flintCountAfterBatch = world.Inventory.CountFor(flint);
                         coalCountAfterBatch = world.Inventory.CountFor(coal);
@@ -755,9 +755,13 @@ public sealed partial class WorldLifecycleTests : IDisposable
         var boundCenter = bound.Position;
         var unboundCenter = Assert.Single(first.Skeletons, s => s != bound).Position;
 
+        // The whole stack thrown leaves as one pile, which the save keeps with every item
         var rock = EquipRock(first);
-        first.Throws.ThrowSelected();
+        var held = first.Inventory.CountFor(rock);
+        first.Throws.ThrowSelected(wholeStack: true);
         var thrown = Assert.Single(first.Drops);
+        Assert.Equal(held, thrown.Count);
+        Assert.Equal(0, first.Inventory.CountFor(rock));
         var dropPosition = thrown.Position;
         var dropVelocity = thrown.Velocity;
         Assert.True(first.SaveAndDispose());
@@ -809,6 +813,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.Equal(rock, restoredDrop.BlockId);
         Assert.Equal(dropPosition, restoredDrop.Position);
         Assert.Equal(dropVelocity, restoredDrop.Velocity);
+        Assert.Equal(held, restoredDrop.Count);
         Assert.True(second.SaveAndDispose());
     }
 
@@ -855,7 +860,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
             Assert.Equal(2, world.Drops.Count);
 
             world.Pickup.Update(1d / 60d);
-            collected = world.DropSpawner.Collected.Length;
+            collected = world.DropSpawner.CollectedCounts.ToArray().Sum();
             ammoDelta = goblin.Ammo - ammoBefore;
             remainingDrops = world.Drops.Count;
         }

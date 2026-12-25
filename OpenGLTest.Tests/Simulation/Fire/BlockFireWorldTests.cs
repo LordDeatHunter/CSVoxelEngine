@@ -89,7 +89,7 @@ public sealed class BlockFireWorldTests : IDisposable
         BurnOut(random);
 
         Assert.Equal(BlockType.Air, _world.IdAt(6, Y, 6));
-        Assert.Equal(7, _world.World.Drops.Where(d => d.BlockId == flint).Sum(d => d.Count));
+        Assert.Equal(7, _world.World.Drops.CountOf(flint));
         Assert.Null(_world.World.Chests.Peek(6, Y, 6));
     }
 

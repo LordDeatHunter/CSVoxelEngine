@@ -397,14 +397,11 @@ public sealed class WorkStationManager
         {
             if (!_stations.Remove(key, out var state)) continue;
             var at = new Vector3(key.X, key.Y, key.Z);
-            for (var i = 0; i < state.InputCount; i++)
-                drops.Spawn(state.InputId, at);
-            for (var i = 0; i < state.ExtraCount; i++)
-                drops.Spawn(state.ExtraId, at);
+            drops.Spawn(state.InputId, at, state.InputCount);
+            drops.Spawn(state.ExtraId, at, state.ExtraCount);
             if (ContentRegistry.WorkRecipeForResult(state.FinishedId) is not { } recipe) continue;
             var back = state.FinishedCount * recipe.InputCount / recipe.ResultCount;
-            for (var i = 0; i < back; i++)
-                drops.Spawn(recipe.InputId, at);
+            drops.Spawn(recipe.InputId, at, back);
         }
     }
 

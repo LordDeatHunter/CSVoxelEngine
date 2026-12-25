@@ -432,11 +432,24 @@ nobody can take lets go and falls), crediting that player's inventory and flaggi
 `ServerPlayer.InventoryChanged`, which the next `Pump` answers with that player's snapshot. The authoritative
 side also runs `DropManager.MergeAndExpire` (`DropPickup.Update`, never on a client): every
 `SimulationConfig.DropMergeIntervalSeconds` it removes loose drops older than `DropDespawnSeconds` (a drop with its
-own instance data or stuck in something never expires) and merges loose drops of one id within `DropMergeRadius` into
-one carrying their summed `ItemDrop.Count` (capped at `DropMaxMergedCount`, keeping the youngest member's age); a
-stack collects as that many items, one `Collected` entry each, and draws as two or three offset copies
-(`ObjectPasses.DrawItemDrops`). The count rides the drop entry's `Health` field (protocol 133) and the save's
-`DropData.Count`; the
+own instance data or stuck in something never expires) and bunches loose drops of one id within `DropMergeRadius` into
+one **pile**.
+
+**Item piles.** One `ItemDrop` is a pile of `Count` items of one id, of any size: there is no cap. A drop with its own
+instance data (a tool, gear, a bound staff) is always a pile of one and never merges. `ItemDrop.MergesWith` merges two
+resting piles or two airborne ones, never one of each (a throw passing over a pile flies on and joins it on landing);
+the bigger pile keeps its place, and `Absorb` keeps the youngest age and the longer remaining pickup wait. Whatever
+puts several of one item into the world makes one pile per item kind, never one drop per item: `DropManager.Spawn`/
+`SpawnAt` take a count, `SpawnAll`/`SpawnAllAt` group a list (`Piles`), a felled tree's cells are grouped per kind within
+`FellPileReachBlocks` (`PilesWithin`), and a whole-stack throw (`ThrowAction`) is one pile on one arc. Something that
+takes a single item from the ground (a crow, the volcano altar) uses `TakeOne`, so the rest of the pile stays. A
+collected pile is one `Collected` entry with its count beside it (`CollectedCounts`); `DropPickup.CreditPile` gives the
+player what fits (`Inventory.AddUpTo`) and `ReturnUntaken` leaves the rest lying as one pile, so the pickup note names
+what was taken. `ObjectPasses.DrawItemDrops` draws `ItemDrop.PileCopies(count)` copies, one to five, at fixed offsets, so a
+pile grows with what it holds and never jitters. The count rides the drop entry's `Health` field (protocol 133), so a
+client shows the server's piles, and the save's `DropData.Count` (`DropMergeTests`,
+`GameServerTests.AThrownStackReachesClientsAsOnePileAndAPickerWithLittleRoomLeavesTheRestAsAPile`;
+`visual-examples/drop-piles.json`). The
 server camera and `World.Inventory` never collect.
 
 **World sounds.** Every sound a `World` component makes goes through `World.Sounds` (`Audio/WorldSounds.cs`):

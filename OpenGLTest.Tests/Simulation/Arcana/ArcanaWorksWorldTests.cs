@@ -59,7 +59,7 @@ public sealed class ArcanaWorksWorldTests : IDisposable
     private void Run(float seconds, bool steamed, float step = 0.1f)
     {
         for (var t = 0f; t < seconds; t += step)
-            Works.Update(step, _world.Manager, _ => steamed, (id, _) => _drops.Add(id), (_, _) => { });
+            Works.Update(step, _world.Manager, _ => steamed, (id, _, n) => _drops.AddRange(Enumerable.Repeat(id, n)), (_, _) => { });
     }
 
     // The coal's sources at the alembic's tier, as the source data lists them

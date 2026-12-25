@@ -212,6 +212,24 @@ public class Inventory
             && (!IsInstanceKind(id) || _nextToolInstance != ExhaustedInstanceId);
     }
 
+    /// <summary>How many of <paramref name="id"/> a pickup could still credit (units for a stackable, instances for a
+    /// tool or gear): what a pile's partial pickup takes. 0 for an id with no pool or a full one.</summary>
+    public int RoomFor(ushort id)
+    {
+        if (!CanAccept(id)) return 0;
+        var room = RoomOf(id)!.Value;
+        return CapacityOf(room) - UsedOf(room);
+    }
+
+    /// <summary>Credits as many of <paramref name="count"/> <paramref name="id"/> as there is room for
+    /// (<see cref="RoomFor"/>, see <see cref="Add"/>) and returns how many went in: the caller drops the rest as one
+    /// pile, so a spill that only partly fits is never lost or doubled.</summary>
+    public int AddUpTo(ushort id, int count, bool autoEquip = true)
+    {
+        var take = Math.Min(count, RoomFor(id));
+        return take > 0 && Add(id, take, autoEquip) ? take : 0;
+    }
+
     /// <summary>
     /// Credits picked-up blocks or items to their pool (the HUD pops every hotbar slot whose
     /// count rose, see <see cref="HotbarPickupPop"/>). Tools arrive as new instances.

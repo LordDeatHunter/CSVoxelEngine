@@ -332,8 +332,8 @@ public sealed class BloomeryManagerTests
         Assert.Null(bloomeries.StateAt(2, 2, 2));
         // What it held, and the found part it was built around
         var part = Bloomery.MultiblockFitting!.ItemId;
-        Assert.Equal(1, drops.Drops.Count(d => d.BlockId == part));
-        Assert.Equal(3, drops.Drops.Count(d => d.BlockId != part));
+        Assert.Equal(1, drops.Drops.CountOf(part));
+        Assert.Equal(3, drops.Drops.ItemIds().Count(id => id != part));
         Assert.True(manager.TryGetCell((int)Anchor.X, (int)Anchor.Y, (int)Anchor.Z, out var id, out _));
         Assert.Equal(Bloomery.MultiblockSourceId, id);
     }

@@ -2674,6 +2674,51 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AThrownStackReachesClientsAsOnePileAndAPickerWithLittleRoomLeavesTheRestAsAPile()
+    {
+        using var picker = Connect("Picker");
+        var arena = PrepareArena(picker.Server!.Value.Spawn);
+        var player = PlayerOf(picker);
+        // Fill the picker's block pool, so the pile lies untouched at first
+        var blocks = player.Inventory;
+        blocks.Add(Stone, Inventory.CapacityOf(InventoryCategory.Blocks) - blocks.UsedOf(InventoryCategory.Blocks));
+        Assert.Equal(0, blocks.RoomFor(Dirt));
+
+        // Someone else's whole stack thrown down at the picker's feet leaves as one pile carrying every unit
+        const int thrown = 40;
+        var dropper = Inventory.Empty();
+        dropper.Add(Dirt, thrown);
+        Assert.True(_world.ThrowSelected(true, arena.Eye, -Vector3.UnitY, dropper));
+        Assert.Equal(0, dropper.CountFor(Dirt));
+        Assert.Equal(thrown, Assert.Single(_world.Drops).Count);
+
+        // The client is told of it as one drop with the same count
+        bool ClientSeesPileOf(int count) => InboxOf(picker).Entities?.Count(e => e.Kind == NetEntityKind.Drop) == 1
+                                            && InboxOf(picker).Entities!.Single(e => e.Kind == NetEntityKind.Drop) is
+                                                { ItemId: var id, Health: var health } && id == Dirt && health == count;
+        var sw = Stopwatch.StartNew();
+        while (!ClientSeesPileOf(thrown) && sw.Elapsed.TotalSeconds < 15) Tick(1.0 / 30);
+        Assert.True(ClientSeesPileOf(thrown), "the client never saw the thrown pile whole");
+
+        // Room for a part: the picker takes that part and the rest stays one pile, every unit accounted for
+        const int room = 5;
+        blocks.Remove(Stone, room);
+        sw.Restart();
+        while (blocks.CountFor(Dirt) == 0 && sw.Elapsed.TotalSeconds < 15) Tick(1.0 / 30);
+        Assert.Equal(room, blocks.CountFor(Dirt));
+        Assert.Equal(thrown - room, Assert.Single(_world.Drops).Count);
+        sw.Restart();
+        while (!ClientSeesPileOf(thrown - room) && sw.Elapsed.TotalSeconds < 15) Tick(1.0 / 30);
+        Assert.True(ClientSeesPileOf(thrown - room), "the client never saw what was left of the pile");
+
+        // The pickup note names the part taken
+        for (var i = 0; i < 30 && InboxOf(picker).OwnPickups.Count == 0; i++) Tick(1.0 / 30);
+        var note = Assert.Single(InboxOf(picker).OwnPickups);
+        Assert.Equal(Dirt, note.ItemId);
+        Assert.Equal(room, note.Count);
+    }
+
+    [Fact]
     public void PlacingABlockThePlayerDoesNotOwnIsRefusedAndSpendsNothing()
     {
         using var client = Connect("Builder");
@@ -3212,7 +3257,7 @@ public sealed class GameServerTests : IDisposable
         }
         Assert.Equal(0, station.InputCount);
         // The plate and nothing else of that metal came off the anvil: lying on it, or already in the smith's pack
-        int Made(ushort id) => _world.Drops.Where(d => d.BlockId == id).Sum(d => d.Count) + PlayerOf(client).Inventory.CountFor(id);
+        int Made(ushort id) => _world.Drops.CountOf(id) + PlayerOf(client).Inventory.CountFor(id);
         Assert.Equal(recipe.ResultCount, Made(recipe.ResultId));
         Assert.All(forge.Where(o => o.InputId == recipe.InputId && o.ResultId != recipe.ResultId), o => Assert.Equal(0, Made(o.ResultId)));
     }

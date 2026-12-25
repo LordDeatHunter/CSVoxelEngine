@@ -195,8 +195,8 @@ public sealed class WorkStationManagerTests
         var (manager, _) = MeshTestWorld.WalledArea();
         var drops = new DropManager();
         stations.Update(0.1f, manager, drops);
-        Assert.Equal(0, drops.Drops.Count(d => d.BlockId == recipe.ResultId));
-        Assert.Equal(recipe.InputCount, drops.Drops.Count(d => d.BlockId == recipe.InputId));
+        Assert.Equal(0, drops.Drops.CountOf(recipe.ResultId));
+        Assert.Equal(recipe.InputCount, drops.Drops.CountOf(recipe.InputId));
     }
 
     [Fact]
@@ -448,8 +448,8 @@ public sealed class WorkStationManagerTests
         var (manager, _) = MeshTestWorld.WalledArea();
         var drops = new DropManager();
         anvils.Update(0.1f, manager, drops);
-        Assert.Equal(recipe.InputCount, drops.Drops.Count(d => d.BlockId == recipe.InputId));
-        Assert.Equal(recipe.ExtraCount, drops.Drops.Count(d => d.BlockId == recipe.ExtraId));
+        Assert.Equal(recipe.InputCount, drops.Drops.CountOf(recipe.InputId));
+        Assert.Equal(recipe.ExtraCount, drops.Drops.CountOf(recipe.ExtraId));
     }
 
     [Fact]
@@ -532,6 +532,6 @@ public sealed class WorkStationManagerTests
         var (manager, _) = MeshTestWorld.WalledArea();
         var drops = new DropManager();
         anvils.Update(0.1f, manager, drops);
-        Assert.Equal(recipe.InputCount, drops.Drops.Count(d => d.BlockId == Metal));
+        Assert.Equal(recipe.InputCount, drops.Drops.CountOf(Metal));
     }
 }

@@ -64,8 +64,8 @@ public sealed class IronWorksWorldTests : IDisposable
         Assert.True(_world.Break((int)mined.X, (int)mined.Y, (int)mined.Z));
 
         Assert.Null(bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z));
-        Assert.Equal(2, _world.World.Drops.Count(d => d.BlockId == profile.OreId));
-        Assert.Equal(1, _world.World.Drops.Count(d => d.BlockId == ContentRegistry.RequireItem("coke").Id));
+        Assert.Equal(2, _world.World.Drops.CountOf(profile.OreId));
+        Assert.Equal(1, _world.World.Drops.CountOf(ContentRegistry.RequireItem("coke").Id));
     }
 
     [Fact]
@@ -119,8 +119,8 @@ public sealed class IronWorksWorldTests : IDisposable
         Assert.Empty(_world.World.Drops);
 
         Assert.Equal(WorkHitKind.Finished, _world.World.WorkStationHitFor(cell, 0f, 0f).Kind);
-        Assert.Equal(recipe.ResultCount, _world.World.Drops.Count(d => d.BlockId == recipe.ResultId));
-        Assert.Equal(recipe.ByproductCount, _world.World.Drops.Count(d => d.BlockId == recipe.ByproductId));
+        Assert.Equal(recipe.ResultCount, _world.World.Drops.CountOf(recipe.ResultId));
+        Assert.Equal(recipe.ByproductCount, _world.World.Drops.CountOf(recipe.ByproductId));
         Assert.All(_world.World.Drops, d => Assert.True(d.Position.Y > cell.Y + 0.5f));
         Assert.True(anvils.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!.IsEmpty);
     }

@@ -105,13 +105,21 @@ internal sealed class DropPickup
     /// <summary>Credits one collected drop. A creative player's pickup passes <paramref name="autoEquip"/> false, so
     /// its hotbar stays as it was set up. False, changing nothing, when the pool is full.</summary>
     internal static bool Credit(Inventory inventory, ushort id, ItemStack? instance, bool autoEquip = true) =>
-        instance != null ? inventory.AddInstance(instance, autoEquip) : inventory.Add(id, autoEquip: autoEquip);
+        CreditPile(inventory, id, 1, instance, autoEquip) == 1;
 
-    private void ReturnRefused(int index, ushort id, Vector3 position)
+    /// <summary>Credits as much of a collected pile of <paramref name="count"/> as the pool has room for
+    /// (<see cref="Inventory.AddUpTo"/>) and returns how many it took; the caller returns the rest
+    /// (<see cref="DropManager.ReturnUntaken"/>), so a pile is never lost or doubled.</summary>
+    internal static int CreditPile(Inventory inventory, ushort id, int count, ItemStack? instance, bool autoEquip = true)
     {
-        if (_dropManager.CollectedInstances[index] is { } stack) _dropManager.SpawnInstance(stack, position);
-        else _dropManager.SpawnAt(id, position, Vector3.Zero);
+        if (instance != null) return inventory.AddInstance(instance, autoEquip) ? 1 : 0;
+        return inventory.AddUpTo(id, count, autoEquip);
     }
+
+    // Puts back the part of Collected entry i nobody took, as one pile where it was taken
+    private void ReturnRefused(int i, int left) =>
+        _dropManager.ReturnUntaken(_dropManager.Collected[i], left, _dropManager.CollectedInstances[i],
+            _dropManager.CollectedAt[i]);
 
     // The hotbar slot a collected item's icon flies to: the first slot showing it, else the selected one
     private int FlySlot(ushort id)
@@ -120,11 +128,6 @@ internal sealed class DropPickup
             if (Inventory.IdAt(slot) == id) return slot;
         return Inventory.SelectedIndex;
     }
-
-    // Whether Collected entry i starts a drop: a merged stack reports one entry per item, all at one spot, and
-    // sparkles once
-    private bool FirstOfDrop(int i) => i == 0 || _dropManager.Collected[i - 1] != _dropManager.Collected[i]
-                                                || _dropManager.CollectedAt[i - 1] != _dropManager.CollectedAt[i];
 
     private PickupFx FxOf(int i) => new(_dropManager.Collected[i],
         Rarities.Of(_dropManager.Collected[i], _dropManager.CollectedInstances[i]), _dropManager.CollectedAt[i]);
@@ -170,14 +173,18 @@ internal sealed class DropPickup
 
         var pickedUp = false;
         var collected = _dropManager.Collected;
+        var counts = _dropManager.CollectedCounts;
         var collectors = _dropManager.CollectedBy;
         var collectedAt = _dropManager.CollectedAt;
+        // Each entry is one whole drop (a pile carries its count): whatever its collector has no room for goes back as
+        // one pile where it was taken
         for (var i = 0; !_clientMode && i < collected.Length; i++)
         {
+            int taken;
             if (collectors[i] >= goblinCollectors)
             {
-                if (!_goblins!.AwardScavenged(collectors[i] - goblinCollectors, collected[i]))
-                    ReturnRefused(i, collected[i], collectedAt[i]);
+                taken = _goblins!.AwardScavenged(collectors[i] - goblinCollectors, collected[i], counts[i]);
+                ReturnRefused(i, counts[i] - taken);
                 continue;
             }
 
@@ -185,26 +192,25 @@ internal sealed class DropPickup
             {
                 var player = ServerPlayers[collectors[i]];
                 var first = !player.Inventory.Knows(collected[i]);
-                if (Credit(player.Inventory, collected[i], _dropManager.CollectedInstances[i], autoEquip: !player.Creative))
-                {
-                    player.InventoryChanged = true;
-                    player.NotePickup(new PickupNote(collected[i], 1, player.Inventory.CountFor(collected[i]), first, collectedAt[i]));
-                    if (FirstOfDrop(i)) Queue(FxOf(i));
-                }
-                else ReturnRefused(i, collected[i], collectedAt[i]);
+                taken = CreditPile(player.Inventory, collected[i], counts[i], _dropManager.CollectedInstances[i],
+                    autoEquip: !player.Creative);
+                ReturnRefused(i, counts[i] - taken);
+                if (taken == 0) continue;
+                player.InventoryChanged = true;
+                player.NotePickup(new PickupNote(collected[i], taken, player.Inventory.CountFor(collected[i]), first, collectedAt[i]));
+                Queue(FxOf(i));
                 continue;
             }
 
             // Add marks the id obtained, so whether it is a first find is read before
             var known = Inventory.Knows(collected[i]);
-            var added = Credit(Inventory, collected[i], _dropManager.CollectedInstances[i], autoEquip: !Camera.IsCreative);
-            if (!added) ReturnRefused(i, collected[i], collectedAt[i]);
-            pickedUp |= added;
-            if (added)
-            {
-                ShowOwn(new PickupNote(collected[i], 1, Inventory.CountFor(collected[i]), !known, collectedAt[i]));
-                if (FirstOfDrop(i)) PickupSparkle.Burst(_fire, Seen(FxOf(i)));
-            }
+            taken = CreditPile(Inventory, collected[i], counts[i], _dropManager.CollectedInstances[i],
+                autoEquip: !Camera.IsCreative);
+            ReturnRefused(i, counts[i] - taken);
+            if (taken == 0) continue;
+            pickedUp = true;
+            ShowOwn(new PickupNote(collected[i], taken, Inventory.CountFor(collected[i]), !known, collectedAt[i]));
+            PickupSparkle.Burst(_fire, Seen(FxOf(i)));
         }
 
         if (pickedUp)
