@@ -263,7 +263,11 @@ internal sealed class MobDirector
                 _world.Pyramids.Update((float)deltaTime, _chunkManager, _mobTargets, _world.Mobs);
                 BillLocalPlayer(_world.Pyramids.DamageDealtThisFrame);
             }
-            if (!_clientMode) _world.Gardens.Update((float)deltaTime, _mobTargets);
+            if (!_clientMode)
+            {
+                _world.Gardens.Update((float)deltaTime, _mobTargets);
+                _world.Statues.Update((float)deltaTime, _mobTargets, _world.DropSpawner, _world.Sounds);
+            }
             // An ember heart thrown into a volcano arena's opening summons its Magma Elemental
             _volcanoBoss?.Update();
             _volcanoDeck?.Update((float)deltaTime, _chunkManager, _mobTargets);

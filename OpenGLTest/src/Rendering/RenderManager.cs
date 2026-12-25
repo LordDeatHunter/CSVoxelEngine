@@ -389,6 +389,9 @@ public class RenderManager : IDisposable
     /// <summary>The track, the carts and the ghost of the next span (<see cref="RailPasses"/>).</summary>
     internal RailPasses Rails { get; private set; }
 
+    /// <summary>The figures of the garden's statues, standing and falling to pieces (<see cref="StatuePasses"/>).</summary>
+    internal StatuePasses Statues { get; private set; }
+
     /// <summary>The swinging doors' draws: each door that is mid-swing as one turning panel.</summary>
     internal DoorPasses Doors { get; private set; }
 
@@ -690,6 +693,7 @@ public class RenderManager : IDisposable
         Mobs = new MobPasses(gl, this);
         Chests = new ChestPasses(gl, this);
         Rails = new RailPasses(gl, this);
+        Statues = new StatuePasses(gl, this);
         Doors = new DoorPasses(gl, this);
         ui = new UIRenderer(gl, textureAtlas, blockCubes, itemMeshes, atlasIsSrgb: true);
         // The damage numbers and names are laid out from the HUD's font; without one there is nothing to draw
@@ -1325,6 +1329,7 @@ public class RenderManager : IDisposable
         Players.Dispose();
         Chests.Dispose();
         Rails.Dispose();
+        Statues.Dispose();
         Doors.Dispose();
         Mobs.Dispose();
         worldShader.Dispose();

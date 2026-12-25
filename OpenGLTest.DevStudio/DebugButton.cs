@@ -11,6 +11,7 @@ public enum DebugButton
     TabEntities,
     TabTrees,
     TabMachines,
+    TabStatues,
     TabQuests,
     TreeStepDown,
     TreeStepUp,
@@ -24,6 +25,8 @@ public enum DebugButton
     MachineMode,
     // Shows the selected machine's next facing.
     MachineFacing,
+    // Lays the next gift into the shown statue's hands.
+    StatueGift,
     // Toggles AnimationClock.Loop of the timeline.
     Loop,
 }

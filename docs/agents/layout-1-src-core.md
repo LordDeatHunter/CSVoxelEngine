@@ -453,6 +453,7 @@ OpenGLTest/
       LedgeConfig.cs           # the ledge climb: grab reach and facing, hang height, climb and slide speeds, drains, server slack
       GardenConfig.cs          # the Lost Gardens: how often and where, the plate, the hill, the tree, the floors' depths, the boss hall,
                                #   light spacing, how one is found
+      GardenStatueConfig.cs    # the garden's statues: head turn rate, the gift's size and motion, tremor, breaks, draw distance
       GrappleConfig.cs         # the grappling hook: flight and return speeds, tap time, cooldown, shortest rope, reel and
                                #   extend rates, swing push and drag, substep, release hop, line-cut time, server slack
       GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, reopen rest, the server's slack
@@ -595,6 +596,7 @@ OpenGLTest/
         BbmodelGeometry.cs     # rotated boxes and triangle/quad meshes, per-corner UVs and rest bounds
         BlockModel.cs, ModelLoader.cs  # Minecraft model format: parent chains, #texture refs
         RailModels.cs          # the track piece (models/railway/track_piece.bbmodel) and minecart (minecart.bbmodel) rigs and skins
+        StatueModel.cs         # the garden statue's figure (models/entity/garden_statue.bbmodel): its rig, its skin with cracks
         ChestModel.cs          # the one Blockbench model every chest is drawn with (models/block/chest.bbmodel): its rig,
                                #   the open/close/wobble clips, the contract check, SkinPath, Root (facing) and PartMatrix
         ModelBakeSteps.cs      # BakeModels' steps: facing/multiblock bake checks, BakesGreedy, tint resolution, parent self-check,

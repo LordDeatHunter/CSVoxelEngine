@@ -10,12 +10,13 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.DevStudio;
 
 /// <summary>
-/// Immediate-mode UI for DevStudio in the game's own look (<see cref="StudioWidgets"/>): a left panel with the four
+/// Immediate-mode UI for DevStudio in the game's own look (<see cref="StudioWidgets"/>): a left panel with the
 /// tab chips over a scrolled grid (items, entities, tree species or the quest icons), a right panel sized to what the
 /// tab edits, and on the animated tabs a dock along the bottom of the viewport with one chip per animation mode over
 /// the timeline (progress, speed, loop). ITEMS edits the selected item's display and held transforms, TREES holds
 /// STEP -/STEP +/MATURE, REGROW and the growth step slider (<see cref="TreeStepSlider"/>) over
-/// <see cref="TreePreviewState"/>, ENTITIES only names the entity, and on QUESTS the quest page draws the right
+/// <see cref="TreePreviewState"/>, ENTITIES only names the entity, STATUES poses a garden
+/// statue (<see cref="StatuePreviewState"/>), and on QUESTS the quest page draws the right
 /// panel's content and the grid's header itself. Everything is laid out in canvas units
 /// (<see cref="UIRenderer.ScreenSize"/>); geometry is rebuilt each <see cref="Draw"/> and kept so the next frame's
 /// mouse-down can hit-test it, mirroring how the game's panels work.
@@ -155,7 +156,7 @@ public sealed class DevStudioUi
         slider.Min + Fraction(slider, x) * (slider.Max - slider.Min);
 
     public void Draw(UIRenderer ui, ItemDisplayEditor editor, EntityPreviewState entities, TreePreviewState trees,
-        MachinePreviewState machines, StudioTab tab, PlayerPreviewState player, string status, bool firstPerson,
+        MachinePreviewState machines, StatuePreviewState statues, StudioTab tab, PlayerPreviewState player, string status, bool firstPerson,
         AnimationClock? timeline = null, QuestIconPicker? questIcons = null, QuestType? questIcon = null)
     {
         var screen = ui.ScreenSize;
@@ -171,10 +172,11 @@ public sealed class DevStudioUi
             StudioTab.Entities => entities.Entries.Count,
             StudioTab.Trees => trees.Entries.Count,
             StudioTab.Machines => machines.Entries.Count,
+            StudioTab.Statues => statues.Entries.Count,
             StudioTab.Quests => questIcons?.Visible.Count ?? 0,
             _ => Entries.Count,
         };
-        BuildGrid(screen, count, tab, tab is StudioTab.Entities or StudioTab.Trees or StudioTab.Machines);
+        BuildGrid(screen, count, tab, tab is StudioTab.Entities or StudioTab.Trees or StudioTab.Machines or StudioTab.Statues);
 
         // The right panel ends under what its tab put in it; the quest page fills the whole height itself.
         var right = screen.X - Pad - PanelWidth + Inner;
@@ -183,6 +185,7 @@ public sealed class DevStudioUi
             StudioTab.Entities => SubtitleY + TextSize.Body * 0.5f,
             StudioTab.Trees => BuildTreeControls(trees, right),
             StudioTab.Machines => BuildMachineControls(machines, right),
+            StudioTab.Statues => BuildStatueControls(statues, right),
             StudioTab.Quests => screen.Y - Pad - Inner,
             _ => BuildItemControls(editor, right, firstPerson),
         };
@@ -225,6 +228,12 @@ public sealed class DevStudioUi
                 StudioWidgets.Caption(ui, $"{machines.Selected?.BakedModel?.Parts.Length ?? 0} moving parts", right,
                     SubtitleY, ContentWidth);
                 break;
+            case StudioTab.Statues:
+                DrawGridHeader(ui, $"STATUES ({statues.Entries.Count})");
+                DrawNameGrid(ui, statues.SelectedIndex, i => statues.Entries[i].ToString());
+                StudioWidgets.Title(ui, "Garden statue", right, TitleY, ContentWidth);
+                StudioWidgets.Caption(ui, $"plinth sign: {statues.Entries[statues.SelectedIndex]}", right, SubtitleY, ContentWidth);
+                break;
             case StudioTab.Quests when questIcons != null:
                 DrawQuestIcons(ui, questIcons, questIcon);
                 break;
@@ -244,6 +253,7 @@ public sealed class DevStudioUi
         (DebugButton.TabEntities, StudioTab.Entities, "ENTITIES"),
         (DebugButton.TabTrees, StudioTab.Trees, "TREES"),
         (DebugButton.TabMachines, StudioTab.Machines, "MACHINES"),
+        (DebugButton.TabStatues, StudioTab.Statues, "STATUES"),
         (DebugButton.TabQuests, StudioTab.Quests, "QUESTS"),
     ];
 
@@ -305,6 +315,18 @@ public sealed class DevStudioUi
         AddButton(Row(left, ControlsTop, ContentWidth, ButtonH), DebugButton.MachineFacing,
             $"FACING: {machines.ShapeName}", machines.ShapeCount > 1, false);
         return ControlsTop + ButtonH;
+    }
+
+    // The gift button over the sliders of the head, the arms and the last tremor. Returns where the content ends.
+    private float BuildStatueControls(StatuePreviewState statues, float left)
+    {
+        AddButton(Row(left, ControlsTop, ContentWidth, ButtonH), DebugButton.StatueGift, $"HOLDS: {statues.GiftName}", true, false);
+        var first = _sliders.Count;
+        AddSlider("Head yaw", -90f, 90f, 0, () => statues.HeadYaw, v => statues.HeadYaw = v);
+        AddSlider("Head pitch", -60f, 60f, 0, () => statues.HeadPitch, v => statues.HeadPitch = v);
+        AddSlider("Arms", 0f, 1f, 2, () => statues.Arms, v => statues.Arms = v);
+        AddSlider("Tremor", 0f, 1f, 2, () => statues.Tremor, v => statues.Tremor = v);
+        return PlaceSliders(first, left, ControlsTop + ButtonH + Space.Md);
     }
 
     // STEP -/STEP +/MATURE, REGROW, the growth step slider and what the shown tree is made of. Returns where the

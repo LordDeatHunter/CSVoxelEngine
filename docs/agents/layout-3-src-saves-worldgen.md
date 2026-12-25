@@ -365,6 +365,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   layers-and-structures.md)
         GardenManager.cs       # a record per garden players came near: the lock, the placing rule, Conquer, saves, the wire
         GardenRecord.cs        # what a world remembers of a garden: conquered, the gate cells still to clear
+        GardenStatues.cs       # the gardens' statues: what they hold, sealed hands, turned heads, gazes, the crumbling, saves, the wire
+        GardenStatue.cs        # one statue: its spot, cell, body yaw and what changed since it was carved
+        StatueChange.cs, StatueUse.cs  # what changed about one (saved and sent); a player's click on one (GardenStatues.Used)
+        StatueInteraction.cs   # the right-click on one: give a unit, take it back, touch
+        StatuePose.cs          # the figure's IBonePose: head yaw and pitch, arms from hanging to held out, where the hands cup
+        StatueLook.cs          # how a figure looks at one moment (pose, tremor, cracks) and the matrix of what it holds
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
         SkeletonManager.cs     # the skeletons: forced spawn only (Spawn(position), under the hard cap), the rake at
                                #   its impact, the arrows (MobMissiles), loot, despawn, client mirrors; no ring spawn; reports a
@@ -656,6 +662,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       VisualDirector.cs        # runs a VisualScenario inside the live game
       ScenarioAim.cs           # GL-free: the look that faces the nearest live mob (the aim op)
       ScenarioGarden.cs        # GL-free: the garden op's stand in a space of the nearest Lost Garden
+      ScenarioStatues.cs       # the statue op: a garden statue stood anywhere, posed and holding
       ScenarioRails.cs         # the track, cart, ride and cartspeed ops: spans laid by the player's rules (an embankment
                                #   built under them on request), carts set and ridden
       ScenarioChannel.cs       # a scenario's channel op: the right button held while the look sweeps, frames saved in a row
@@ -826,6 +833,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenOutcrop.cs       # a rock outcrop on the hill
         GardenKnoll.cs         # a swell of the hill
         GardenPalette.cs       # the blocks a garden is built of, resolved once after content loads; a gate's blocks
+        Statues/               # where a garden's statues stand and look; namespace VoxelEngine.WorldGen.Garden.Statues
+          GardenStatuePlan.cs  # every statue of a site, for its cells and the world alike; where a puzzle adds its own
+          GardenStatueSpot.cs, StatueSign.cs  # one statue as carved, in the garden's frame; the sign on its plinth
+          StatueBody.cs        # its measures: plinth, neck, eyes, how far a neck turns, Gaze and LookAt
+          StatueRow.cs         # room for statues in a row along a wall, clear of the doorways
+          HoldingStatues.cs    # the puzzle of three statues that each want one item: layout and rule
+          WatchingStatues.cs   # the puzzle of statues whose gazes cross at a hidden button: layout and rule
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
         ArchipelagoShelf.cs    # the Dynamic shallow floor under archipelago ellipses (Lift, Weight, TopAt, PastRim)
         OceanHabitatField.cs   # four-corner generated warmth interpolation, fill admission and explicit-input labels

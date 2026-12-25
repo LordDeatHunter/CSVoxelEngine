@@ -1,0 +1,20 @@
+{
+    // A stone plate standing a little out of the floor, its middle inlaid: a Lost Garden puzzle's button
+    "textures": {
+        "particle": "#button",
+        "button": "garden_button"
+    },
+    "elements": [
+        {
+            "from": [4, 0, 4],
+            "to": [12, 1, 12],
+            "faces": {
+                "north": { "texture": "#button", "uv": [4, 11, 12, 12] },
+                "south": { "texture": "#button", "uv": [4, 11, 12, 12] },
+                "west": { "texture": "#button", "uv": [4, 11, 12, 12] },
+                "east": { "texture": "#button", "uv": [4, 11, 12, 12] },
+                "up": { "texture": "#button" }
+            }
+        }
+    ]
+}

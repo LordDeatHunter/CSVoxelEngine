@@ -1,0 +1,23 @@
+{
+    // The low plinth a Lost Garden statue stands on, with whatever sign its side tile carries on all four sides. The figure
+    // over it is drawn by the statue pass (Rendering/Actors/StatuePasses), standing on this top.
+    "textures": {
+        "particle": "#side",
+        "top": "garden_plinth_top",
+        "side": "garden_plinth_side"
+    },
+    "elements": [
+        {
+            "from": [1, 0, 1],
+            "to": [15, 5, 15],
+            "faces": {
+                "north": { "texture": "#side", "uv": [1, 11, 15, 16] },
+                "south": { "texture": "#side", "uv": [1, 11, 15, 16] },
+                "west": { "texture": "#side", "uv": [1, 11, 15, 16] },
+                "east": { "texture": "#side", "uv": [1, 11, 15, 16] },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#side" }
+            }
+        }
+    ]
+}

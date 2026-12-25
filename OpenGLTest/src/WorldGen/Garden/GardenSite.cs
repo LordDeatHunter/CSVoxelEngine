@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Garden.Statues;
 
 namespace VoxelEngine.WorldGen.Garden;
 
@@ -11,6 +12,8 @@ namespace VoxelEngine.WorldGen.Garden;
 /// </summary>
 public sealed class GardenSite
 {
+    private readonly Lazy<GardenStatuePlan> _statues;
+
     internal GardenSite(int cellX, int cellZ, int set, int centerX, int centerZ, int baseY, int facing, ulong hash)
     {
         CellX = cellX;
@@ -25,6 +28,7 @@ public sealed class GardenSite
         Layout = GardenLayoutBuilder.Build(hash, baseY);
         Outcrops = GardenShape.OutcropsOf(hash);
         Knolls = GardenShape.KnollsOf(hash);
+        _statues = new Lazy<GardenStatuePlan>(() => new GardenStatuePlan(this));
     }
 
     /// <summary>The landmass cell and set (<see cref="Sky.SkyStoreys.FirstLandmasses"/> or
@@ -55,6 +59,9 @@ public sealed class GardenSite
     /// <summary>The dungeon inside.</summary>
     public GardenLayout Layout { get; }
 
+    /// <summary>The statues standing in it, laid on first use.</summary>
+    public GardenStatuePlan Statues => _statues.Value;
+
     /// <summary>The rock outcrops on the hill, in its own frame.</summary>
     internal GardenOutcrop[] Outcrops { get; }
 
@@ -83,6 +90,9 @@ public sealed class GardenSite
 
     /// <summary>The world direction of a local direction (<paramref name="du"/>, <paramref name="dv"/>).</summary>
     public (int X, int Z) DirectionToWorld(int du, int dv) => (du * InX - dv * InZ, du * InZ + dv * InX);
+
+    /// <summary>The world yaw (radians, 0 along -z) of a yaw in the garden's own frame, where 0 is along -v.</summary>
+    public float YawToWorld(float yaw) => StatueBody.Wrap(yaw + MathF.Atan2(-InZ, InX));
 
     /// <summary>The column on the path just outside the mouth: where the map marks the garden.</summary>
     public (int X, int Z) Mouth => ToWorld(GardenMouth.FaceU - 2, 0);

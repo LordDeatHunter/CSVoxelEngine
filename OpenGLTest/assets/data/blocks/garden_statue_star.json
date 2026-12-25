@@ -1,0 +1,17 @@
+{
+  // garden_statue.json with a star carved into its plinth, by which a hint tells it from the others. Placeholder art (USER_TODO.md).
+  "name": "Garden Statue",
+  "model": { "parent": "block/garden_statue_plinth", "textures": { "side": "garden_plinth_star" } },
+  "sfx": "hit_rock",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "unbreakable": true,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.3125, 0.9375] },
+    { "min": [0.1875, 0.3125, 0.1875], "max": [0.8125, 1, 0.8125] }
+  ]
+}

@@ -407,6 +407,18 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "statue":
+                ScenarioStatues.Stand(world, step.Statue!, step.Block);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} statue {step.Statue}");
+                Advance();
+                break;
+
+            case "statuecrumble":
+                world.Statues.CrumbleLoose();
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} statues crumble");
+                Advance();
+                break;
+
             case "setblock":
             {
                 var cell = step.Pos!.Value;
