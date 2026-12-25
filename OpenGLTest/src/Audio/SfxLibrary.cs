@@ -125,6 +125,27 @@ public static class SfxLibrary
     /// <summary>Group played when the player collects an item drop.</summary>
     public const string PickupGroup = "item_pickup";
 
+    /// <summary>The small key turning in a Lost Garden gate and its plate coming loose.</summary>
+    public const string GardenUnlockGroup = "garden_unlock";
+
+    /// <summary>A bud or a carved sigil of a Lost Garden gate waking.</summary>
+    public const string GardenBloomGroup = "garden_bloom";
+
+    /// <summary>Thorn vines creaking as they grow over a doorway or let go of it.</summary>
+    public const string GardenVinesGroup = "garden_vines";
+
+    /// <summary>A Lost Garden gate that stays shut, shaken.</summary>
+    public const string GardenRattleGroup = "garden_rattle";
+
+    /// <summary>The leaves of a gate withering and falling.</summary>
+    public const string GardenRustleGroup = "garden_rustle";
+
+    /// <summary>The soft low chord of an opened gate and of a finished room.</summary>
+    public const string GardenChordGroup = "garden_chord";
+
+    /// <summary>A small key taken.</summary>
+    public const string GardenKeyGroup = "garden_key";
+
     /// <summary>Group played when the player equips an item on the hotbar or wears gear.</summary>
     public const string EquipGroup = "equip";
 

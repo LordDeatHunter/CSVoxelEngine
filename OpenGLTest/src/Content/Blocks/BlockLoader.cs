@@ -241,6 +241,7 @@ internal static class BlockLoader
             ArcanaWork = ArcanaWorkParser.Parse(definition, renderer, path),
             Upgrades = StationUpgradeParser.Parse(definition, horizontalFacing, path, ResolveModel),
             IsBellows = definition.Bellows ?? false,
+            Withers = definition.Withers ?? false,
             FluidOutlet = definition.FluidOutlet ?? false,
             IsFaucet = definition.Faucet ?? false,
             SpellBuilder = definition.SpellBuilder ?? false,

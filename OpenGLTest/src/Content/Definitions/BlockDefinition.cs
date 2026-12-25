@@ -730,6 +730,10 @@ public sealed class BlockDefinition
     /// tuyeres heats that bloomery, more the farther it fell. Default false.</summary>
     public bool? Bellows { get; set; }
 
+    /// <summary>Marks the block as a cell of a Lost Garden's gate: a hand on it asks the gate to open, and it can be left
+    /// out of the chunk mesh while the gate withers and is drawn moving. Default false.</summary>
+    public bool? Withers { get; set; }
+
     /// <summary>Marks the block as a fluid outlet (plans/TODO.md P-20): a fluid pipe reaches into it, and a source the pipe
     /// delivers to it pours into the cell under it. Default false.</summary>
     public bool? FluidOutlet { get; set; }
