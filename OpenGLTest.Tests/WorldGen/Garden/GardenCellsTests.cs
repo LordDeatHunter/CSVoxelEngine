@@ -119,8 +119,10 @@ public sealed class GardenCellsTests
         foreach (var space in site.Layout.Spaces)
         {
             if (space.Kind == GardenSpaceKind.Stair) continue;
+            // The middle, or beside the furniture on it, or a low mound of turf there
             Assert.True(seen.Contains((space.Box.CenterU, space.FloorY + 1, space.Box.CenterV))
-                        || seen.Contains((space.Box.CenterU, space.FloorY + 1, space.Box.CenterV + 1)),
+                        || seen.Contains((space.Box.CenterU, space.FloorY + 1, space.Box.CenterV + 1))
+                        || seen.Contains((space.Box.CenterU, space.FloorY + 2, space.Box.CenterV)),
                 $"{space.Kind} {space.Index} on floor {space.Floor} cannot be walked to");
         }
 

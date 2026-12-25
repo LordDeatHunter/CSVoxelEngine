@@ -686,8 +686,15 @@ covers its two shell cells with `CoverBlocks` more on every side; the mouth is t
   until that holds. A room hands out its key when `GivesKey`.
 
 **Cells.** `GardenCells.CellAt` is the one cell function of the chunk stamp and every point query. Walls are earth with
-patches of stony earth and cobble and stretches of leaves (`GardenWalls`), two locked cells thick, bulging one column in at
-most; floors are full turf; `GardenDressing` adds vines, moss and plants and leaves a puzzle room's middle bare.
+patches of stony earth and cobble and stretches of leaves (`GardenWalls`), two locked cells thick; floors are full turf;
+`GardenDressing` adds vines, moss and plants and leaves a puzzle room's middle bare.
+`GardenRelief` breaks the flat faces up inside the open space: one surface rule asked at half blocks (swelling, leaning walls,
+corners and ceilings rounded into them, low turf mounds, rocks, a root in some corners and across some ceilings), and each
+cell takes the nearest of the whole block, slab, step or panel, either way up (`GardenReliefShapes`; the part blocks
+`garden_earth_*`, `garden_cobble_*`, `garden_turf_*` have no item). Rock takes the two columns along a wall (one in a puzzle
+room and in narrow spaces), so `FreeArea` stays walkable; a puzzle room's and the boss hall's floor stays level, and it keeps
+off doorway lanes, torches, a nook's patch, and furniture and statues with the cells beside them. Set a body down in a room
+through `GardenRelief.RiseAt`.
 `GardenLights` spaces bellflower lamps (`LampSpacing`) and torches (`TorchSpacing`) so that no turf cell is dark; the boss
 hall's pillars are strung with glowing fruit (`PillarStringAt`). No garden
 light may ask for a new light color: `BlockLightPalette` is full. `GardenMouth` is the mossy rock, the leafy arch, the

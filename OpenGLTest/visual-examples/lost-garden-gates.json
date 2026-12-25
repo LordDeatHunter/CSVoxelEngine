@@ -72,6 +72,17 @@
     { "op": "wait", "seconds": 1.00 },
     { "op": "screenshot", "name": "puzzle-340" },
 
+    { "op": "garden", "at": "fightroom", "floor": 1 },
+    { "op": "creative", "on": false },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "fight-starts" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "fight-first-wave" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "fight-runs" },
+    { "op": "creative", "on": true },
+
     { "op": "garden", "at": "fightgate", "floor": 0 },
     { "op": "wait", "seconds": 3 },
     { "op": "gardenplay", "do": "finish", "at": "fightgate", "floor": 0 },
@@ -93,14 +104,6 @@
     { "op": "screenshot", "name": "fight-240" },
     { "op": "wait", "seconds": 1.00 },
     { "op": "screenshot", "name": "fight-340" },
-
-    { "op": "garden", "at": "fightroom", "floor": 1 },
-    { "op": "creative", "on": false },
-    { "op": "fly", "on": false },
-    { "op": "wait", "seconds": 0.5 },
-    { "op": "screenshot", "name": "fight-starts" },
-    { "op": "wait", "seconds": 4 },
-    { "op": "screenshot", "name": "fight-runs" },
 
     { "op": "garden", "at": "hub", "floor": 1 },
     { "op": "view", "mode": "first" },

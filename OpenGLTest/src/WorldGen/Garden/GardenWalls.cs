@@ -22,6 +22,9 @@ internal static class GardenWalls
 
     /// <summary>A -1..1 noise over the garden's cells about ten blocks to a wave: a 2D one read along a skew, so it
     /// changes with the height too. Each <paramref name="offset"/> reads its own.</summary>
-    internal static float Patch(GardenSite site, int u, int y, int v, float offset) =>
-        SkyIslands.TopNoise.GetNoise(site.CenterX + offset + u + y * 0.83f, site.CenterZ - offset + v - y * 0.61f);
+    internal static float Patch(GardenSite site, int u, int y, int v, float offset) => Noise(site, u, y, v, offset, 1f);
+
+    /// <summary><see cref="Patch"/> at any point, its waves <paramref name="scale"/> times as close.</summary>
+    internal static float Noise(GardenSite site, float u, float y, float v, float offset, float scale) =>
+        SkyIslands.TopNoise.GetNoise(site.CenterX + offset + (u + y * 0.83f) * scale, site.CenterZ - offset + (v - y * 0.61f) * scale);
 }

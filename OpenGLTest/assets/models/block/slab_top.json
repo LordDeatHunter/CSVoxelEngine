@@ -1,0 +1,21 @@
+{
+    // A top half block: one box filling the upper half of the cell, the ceiling's counterpart of block/slab. The bottom
+    // carries no cullface: it hangs half a block over the cell's floor, so nothing below can hide it.
+    "textures": {
+        "particle": "#side"
+    },
+    "elements": [
+        {
+            "from": [0, 8, 0],
+            "to": [16, 16, 16],
+            "faces": {
+                "down": { "texture": "#bottom" },
+                "up": { "texture": "#top", "cullface": "up" },
+                "north": { "texture": "#side", "cullface": "north" },
+                "south": { "texture": "#side", "cullface": "south" },
+                "west": { "texture": "#side", "cullface": "west" },
+                "east": { "texture": "#side", "cullface": "east" }
+            }
+        }
+    ]
+}

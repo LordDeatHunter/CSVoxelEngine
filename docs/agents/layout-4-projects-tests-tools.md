@@ -483,7 +483,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a landing looking the way in; PyramidNeighborsTests: no ruin, crypt, outpost, station
                                #   or den in or under a real pyramid
     Garden/                    # GardenLayoutTests: hill or island over every space, one tree, every key order solvable;
-                               #   GardenCellsTests: whole locked walls, a walk to every room, no dark turf; GardenWorldTests:
+                               #   GardenCellsTests: whole locked walls, a walk to every room, no dark turf; GardenReliefTests: level puzzle floors, free doorways;
+                               #   GardenWorldTests:
                                #   chunk stamp equal to the point query, one waystone, no ruin or citadel on a garden;
                                #   Statues/: StatueBodyTests (gaze and drawn head agree), StatuePuzzleTests (both puzzles in
                                #   every room, the quiet statues); Puzzles/GardenFurnitureTests: every room furnished, hints

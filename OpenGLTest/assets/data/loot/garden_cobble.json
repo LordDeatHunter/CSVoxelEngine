@@ -1,0 +1,6 @@
+{
+  // A part block of garden cobble (garden_cobble_slab and its kin) breaks into the whole one
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/garden_cobble" } ] }
+  ]
+}

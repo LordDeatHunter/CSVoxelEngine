@@ -12,7 +12,6 @@ internal static class GardenRoomPieces
 {
     // Columns from a room's middle to the chest and to the benches
     private const int Reach = 2;
-    private const byte LyingAcross = 2;
 
     /// <summary>The furniture in the row over the floor of <paramref name="space"/> at local (<paramref name="u"/>,
     /// <paramref name="v"/>); false where there is none.</summary>
@@ -74,7 +73,7 @@ internal static class GardenRoomPieces
         // A bench is whole or not there
         for (var along = -1; along <= 1; along++)
             if (GardenDressing.IsDoorLane(site.Layout, space, space.Box.CenterU + du, space.Box.CenterV + along, margin: 0)) return false;
-        cell = StructureCell.Pack(GardenPalette.Root, site.DirectionToWorld(0, 1).X != 0 ? LyingAcross : (byte)0);
+        cell = GardenRelief.LyingRoot(site, along: false);
         return true;
     }
 }

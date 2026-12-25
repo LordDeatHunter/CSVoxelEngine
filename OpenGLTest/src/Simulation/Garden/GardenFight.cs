@@ -123,8 +123,11 @@ internal sealed class GardenFight
         var bestGap = -1f;
         for (var i = 0; i < 12; i++)
         {
-            var (x, z) = Record.Site.ToWorld(area.U0 + Random.Shared.Next(area.Width), area.V0 + Random.Shared.Next(area.Depth));
-            var spot = new Vector3(x + 0.5f, Room.FloorY + 1f, z + 0.5f);
+            int u = area.U0 + Random.Shared.Next(area.Width), v = area.V0 + Random.Shared.Next(area.Depth);
+            var rise = GardenRelief.RiseAt(Record.Site, Room, u, v);
+            if (rise < 0) continue;
+            var (x, z) = Record.Site.ToWorld(u, v);
+            var spot = new Vector3(x + 0.5f, Room.FloorY + 1f + rise, z + 0.5f);
             var gap = float.PositiveInfinity;
             foreach (var target in inside)
                 gap = MathF.Min(gap, Vector3.Distance(spot, target.Eye - new Vector3(0f, Camera.EyeHeight, 0f)));

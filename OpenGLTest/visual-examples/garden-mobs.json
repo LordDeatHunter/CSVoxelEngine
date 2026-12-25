@@ -39,7 +39,7 @@
     // The fight, on foot and mortal: healed by nothing, so the shots come quickly
     { "op": "fly", "on": false },
     { "op": "creative", "on": false },
-    { "op": "teleport", "pos": [0.5, 2.62, 3.5], "yaw": -90, "pitch": -2 },
+    { "op": "teleport", "pos": [0.5, 2.62, 9.5], "yaw": -90, "pitch": -2 },
     { "op": "wait", "seconds": 0.9 },
     { "op": "screenshot", "name": "attacks1" },
     { "op": "wait", "seconds": 0.6 },

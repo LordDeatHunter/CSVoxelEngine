@@ -1,0 +1,40 @@
+{
+    // block/stairs for a block whose side tile hangs down from its top edge: the low front shows the tile's upper half.
+    "textures": {
+        "particle": "#side"
+    },
+    "elements": [
+        {
+            "from": [0, 0, 0],
+            "to": [16, 8, 8],
+            "faces": {
+                "north": { "texture": "#side", "cullface": "north" },
+                "west": { "texture": "#side", "cullface": "west" },
+                "east": { "texture": "#side", "cullface": "east" },
+                "down": { "texture": "#bottom", "cullface": "down" }
+            }
+        },
+        {
+            "from": [0, 0, 8],
+            "to": [16, 8, 16],
+            "faces": {
+                "south": { "texture": "#side", "uv": [0, 0, 16, 8], "cullface": "south" },
+                "west": { "texture": "#side", "uv": [8, 0, 16, 8], "cullface": "west" },
+                "east": { "texture": "#side", "uv": [0, 0, 8, 8], "cullface": "east" },
+                "down": { "texture": "#bottom", "cullface": "down" },
+                "up": { "texture": "#top" }
+            }
+        },
+        {
+            "from": [0, 8, 0],
+            "to": [16, 16, 8],
+            "faces": {
+                "north": { "texture": "#side", "cullface": "north" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side", "cullface": "west" },
+                "east": { "texture": "#side", "cullface": "east" },
+                "up": { "texture": "#top", "cullface": "up" }
+            }
+        }
+    ]
+}

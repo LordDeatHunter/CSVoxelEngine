@@ -6,24 +6,26 @@ namespace VoxelEngine.WorldGen.Garden;
 
 /// <summary>
 /// What fills the open inside of a garden's spaces, GL-free and pure: the lights (<see cref="GardenLights"/>), the uneven
-/// faces of the walls and ceilings (bulges of the wall's own blocks, a root standing in a corner), vines and moss on them,
-/// the pieces of key and rest rooms (<see cref="GardenRoomPieces"/>), and grass, ferns, flowers, bushes and mushrooms on the turf. Everything solid keeps to the column along a wall and to
-/// the highest row, so a room stays the rectangle it was laid as and <see cref="GardenSpace.FreeArea"/> stays free; a
-/// doorway's lane is always clear, and the middle of a puzzle room is bare turf.
+/// walls, ceilings and ground (<see cref="GardenRelief"/>), vines and moss hanging on them, the pieces of key and rest rooms
+/// (<see cref="GardenRoomPieces"/>), and grass, ferns, flowers, bushes and mushrooms on the turf. A room stays the rectangle
+/// it was laid as and <see cref="GardenSpace.FreeArea"/> stays walkable; a doorway's lane is always clear, and the middle of
+/// a puzzle room is bare, level turf.
 /// </summary>
 internal static class GardenDressing
 {
-    private const float BulgeOver = 0.28f;
-    private const float CeilingBulgeOver = 0.4f;
+    /// <summary>Columns in from a doorway that stay clear.</summary>
+    internal const int LaneDepth = 3;
+
     private const float VinesOver = 0.05f;
-    // The lowest ceiling a bulge may hang from, so a body never bumps into one
-    private const int CeilingBulgeRows = 6;
-    // Rows in from a doorway that stay clear
-    private const int LaneDepth = 3;
+    // The columns along a wall vines may hang in
+    private const int VineColumns = 3;
+    // The most rows a strand hangs down
+    private const int HangRows = 2;
+    private const int ClearLaneRows = 4;
+    private static readonly (int DU, int DV)[] Around = [(-1, 0), (1, 0), (0, -1), (0, 1)];
 
     private const ulong PlantSalt = 0x47504CUL;
     private const ulong HangSalt = 0x474847UL;
-    private const ulong CornerSalt = 0x47434FUL;
     private const ulong LampSalt = 0x474C41UL;
 
     /// <summary>The cell of <paramref name="space"/>'s open inside at local (<paramref name="u"/>, <paramref name="y"/>,
@@ -38,14 +40,17 @@ internal static class GardenDressing
         if (GardenLights.PillarStringAt(layout, space, u, y, v) is var hung and not BlockType.Air) return hung;
         var h = y - space.FloorY;
         if (h == 1 && GardenRoomPieces.TryCell(site, space, u, v, out var piece)) return piece;
-        if (GardenLights.IsLampColumn(layout, space, u, v)) return LampCell(site, space, u, y, v);
+        var underLamp = GardenLights.IsLampColumn(layout, space, u, v);
+        if (underLamp && y >= GardenLights.LampY(space) && !(y > GardenLights.LampY(space) && GardenRelief.IsWhole(site, space, u, y, v)))
+            return LampCell(site, space, u, y, v);
 
-        var lane = IsDoorLane(layout, space, u, v, margin: 0);
-        if (!lane && IsBulge(site, space, u, y, v))
-            return IsRootCorner(site, space, u, v) ? GardenPalette.UprightRoot : WallAt(site, space, u, y, v);
-        if (!lane && h > 1 && TryWallVine(site, space, u, y, v, out var vine)) return vine;
+        var relief = GardenRelief.CellAt(site, space, u, y, v);
+        if (relief != StructureCell.None) return relief;
+        if (underLamp || (h <= ClearLaneRows && IsDoorLane(layout, space, u, v, margin: 0))) return BlockType.Air;
+        if (h > 1 && TryWallVine(site, space, u, y, v, out var vine)) return vine;
         if (HangsHere(site, space, u, y, v, out var hanging)) return hanging;
-        return h == 1 && !lane ? PlantAt(site, space, u, v) : BlockType.Air;
+        var onTurf = h == 1 || (h == 2 && StructureCell.BlockOf(GardenRelief.CellAt(site, space, u, y - 1, v)) == GardenPalette.Turf);
+        return onTurf ? PlantAt(site, space, u, v) : BlockType.Air;
     }
 
     /// <summary>Whether the column lies in the lane of one of the space's doorways: its width and
@@ -118,70 +123,42 @@ internal static class GardenDressing
     // A lamp and what it hangs on: always a bellflower, the brightest, on a plain vine or one strung with glowing fruit
     private static int LampCell(GardenSite site, GardenSpace space, int u, int y, int v)
     {
-        var lampY = GardenLights.LampY(space);
-        if (y < lampY) return BlockType.Air;
-        if (y == lampY) return GardenPalette.Bellflower;
+        if (y == GardenLights.LampY(space)) return GardenPalette.Bellflower;
         return Hash(site, u, 0, v, LampSalt) % 3 == 0 ? GardenPalette.GlowfruitVine : GardenPalette.HangingVine;
     }
 
-    private static bool IsBulge(GardenSite site, GardenSpace space, int u, int y, int v)
-    {
-        if (space.Kind == GardenSpaceKind.Entrance) return false;
-        var box = space.Box;
-        var onU = u == box.U0 || u == box.U1;
-        var onV = v == box.V0 || v == box.V1;
-        // Every corner is filled: by a root as often as not, else rounded off by the wall
-        if (onU && onV) return true;
-        if (onU || onV)
-            return GardenWalls.Patch(site, u, y, v, 2711f) > BulgeOver && !IsByTorch(site.Layout, space, u, y, v);
-        return y == space.CeilingY && space.Height >= CeilingBulgeRows && space.Kind != GardenSpaceKind.BossHall
-               && GardenWalls.Patch(site, u, y, v, 3301f) > CeilingBulgeOver;
-    }
-
-    // Whether a torch hangs within a cell of the cell along its wall, so no bulge covers it
-    private static bool IsByTorch(GardenLayout layout, GardenSpace space, int u, int y, int v)
-    {
-        for (var dy = -1; dy <= 1; dy++)
-        for (var d = -1; d <= 1; d++)
-        {
-            var alongU = v == space.Box.V0 || v == space.Box.V1;
-            if (GardenLights.TryTorch(layout, space, alongU ? u + d : u, y + dy, alongU ? v : v + d, out _, out _)) return true;
-        }
-        return false;
-    }
-
-    // Whether a root stands in the column: about every second corner of a space
-    private static bool IsRootCorner(GardenSite site, GardenSpace space, int u, int v)
-    {
-        var box = space.Box;
-        return (u == box.U0 || u == box.U1) && (v == box.V0 || v == box.V1)
-               && (Hash(site, u, 0, v, CornerSalt) & 1) == 0;
-    }
-
+    // A vine on the first whole face beside the cell, the wall itself or what swells out of it
     private static bool TryWallVine(GardenSite site, GardenSpace space, int u, int y, int v, out int vine)
     {
         vine = StructureCell.None;
         var box = space.Box;
-        // The tunnel's outer end is open: no wall there to hang on
-        var du = space.Kind == GardenSpaceKind.Entrance ? 0 : u == box.U0 ? 1 : u == box.U1 ? -1 : 0;
-        var dv = v == box.V0 ? 1 : v == box.V1 ? -1 : 0;
-        if ((du == 0) == (dv == 0) || GardenWalls.Patch(site, u, y, v, 4133f) <= VinesOver) return false;
-        vine = Turned(site, GardenPalette.WallVine, du, dv);
-        return true;
+        if (box.Grown(-VineColumns).Holds(u, v) || GardenWalls.Patch(site, u, y, v, 4133f) <= VinesOver) return false;
+        foreach (var (du, dv) in Around)
+        {
+            // The tunnel's outer end is open: no wall there to hang on
+            if (space.Kind == GardenSpaceKind.Entrance && u + du < box.U0) continue;
+            if (box.Holds(u + du, v + dv) && !GardenRelief.IsWhole(site, space, u + du, y, v + dv)) continue;
+            vine = Turned(site, GardenPalette.WallVine, -du, -dv);
+            return true;
+        }
+        return false;
     }
 
-    // A strand of moss or vine hanging a few rows from the ceiling, well over a body's head: never at a wall, where the
-    // wall's own vines are, nor where the ceiling is needed or the middle must stay clear
+    // A strand of moss or vine hanging a few rows from the ceiling or the rock under it, well over a body's head: never at a
+    // wall, where the wall's own vines are, nor where the ceiling is needed or the middle must stay clear
     private static bool HangsHere(GardenSite site, GardenSpace space, int u, int y, int v, out int hanging)
     {
         hanging = StructureCell.None;
         if (space.Kind == GardenSpaceKind.BossHall || space.Purpose == GardenRoomPurpose.Puzzle
-            || !space.Box.Grown(-1).Holds(u, v))
+            || !space.Box.Grown(-1).Holds(u, v) || space.CeilingY - y > HangRows + 1 || y < space.FloorY + 4)
             return false;
-        var down = space.CeilingY - y;
-        if (down > 2 || y < space.FloorY + 4) return false;
         var hash = Hash(site, u, 0, v, HangSalt);
-        if (hash % 7 != 0 || IsBulge(site, space, u, space.CeilingY, v)) return false;
+        if (hash % 7 != 0) return false;
+        var down = 0;
+        while (y + down < space.CeilingY && !GardenRelief.IsWhole(site, space, u, y + down + 1, v))
+        {
+            if (++down > HangRows || GardenRelief.CellAt(site, space, u, y + down, v) != StructureCell.None) return false;
+        }
         if (down > (int)(hash >> 8 & 3)) return false;
         hanging = (hash >> 12 & 1) == 0 ? GardenPalette.HangingMoss : GardenPalette.HangingVine;
         return true;

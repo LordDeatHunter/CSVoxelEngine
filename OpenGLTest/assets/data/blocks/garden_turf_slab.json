@@ -1,0 +1,19 @@
+{
+  // The Lost Garden's uneven ground, a low half block (WorldGen/Garden/GardenRelief). Only a garden places it, so it has no item;
+  // once the garden is conquered it breaks into the whole block. Site-locked until then.
+  "name": "Garden Turf Slab",
+  "hasItem": false,
+  "loot": "garden_turf",
+  "model": {
+    "parent": "block/turf_slab",
+    "textures": { "bottom": "garden_earth", "top": "garden_turf_top", "side": "garden_turf_side" }
+  },
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "hardness": 2.5,
+  "tools": { "pickaxe": 0 },
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0, 0], "max": [1, 0.5, 1] },
+  "siteLocked": true
+}

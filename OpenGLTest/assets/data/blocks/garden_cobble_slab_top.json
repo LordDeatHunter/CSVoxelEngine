@@ -1,0 +1,18 @@
+{
+  // The Lost Garden's uneven walls and rocks, a half block under the ceiling (WorldGen/Garden/GardenRelief). Only a garden places it, so it has no item;
+  // once the garden is conquered it breaks into the whole block. Site-locked until then.
+  "name": "Garden Cobble Upper Slab",
+  "hasItem": false,
+  "loot": "garden_cobble",
+  "model": {
+    "parent": "block/slab_top",
+    "textures": { "bottom": "garden_cobble", "top": "garden_cobble", "side": "garden_cobble" }
+  },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0.5, 0], "max": [1, 1, 1] },
+  "siteLocked": true
+}

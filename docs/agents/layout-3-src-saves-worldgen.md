@@ -846,6 +846,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenBossKind.cs      # which boss waits below
         GardenCells.cs         # the one cell function the chunk stamp and every point query share
         GardenDressing.cs      # what fills a space: bulging walls, roots, vines, moss, plants, clear door lanes
+        GardenRelief.cs        # the uneven walls, ceilings and ground inside a garden, one surface rule at half blocks
+        GardenReliefShapes.cs  # the whole and part blocks a relief cell takes, nearest shape wins
         GardenRoomPieces.cs    # a key room's pedestal and chest, a rest room's sitting place
         GardenLights.cs        # where the lamps and torches hang, so no turf is dark
         GardenWalls.cs         # which wall block a cell is

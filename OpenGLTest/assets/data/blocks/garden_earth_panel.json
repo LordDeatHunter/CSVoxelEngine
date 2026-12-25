@@ -1,0 +1,20 @@
+{
+  // The Lost Garden's uneven walls, a half block standing against a side of its cell (WorldGen/Garden/GardenRelief). Only a garden places it, so it has no item;
+  // once the garden is conquered it breaks into the whole block. Site-locked until then.
+  "name": "Garden Earth Panel",
+  "hasItem": false,
+  "loot": "garden_turf",
+  "model": {
+    "parent": "block/panel",
+    "textures": { "bottom": "garden_earth", "top": "garden_earth", "side": "garden_earth" }
+  },
+  "facing": "horizontal",
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "hardness": 2.5,
+  "tools": { "pickaxe": 0 },
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0, 0], "max": [1, 1, 0.5] },
+  "siteLocked": true
+}

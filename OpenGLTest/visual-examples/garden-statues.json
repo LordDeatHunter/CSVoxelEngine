@@ -1,14 +1,15 @@
 {
   // The Lost Garden's statues: run from OpenGLTest/ with
-  //   VOXEL_TIME=1494 VOXEL_SCRIPT=visual-examples/garden-statues.json
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/garden-statues.json
   // Shots land in visual/garden-statues/. A turf floor in the open sky over the spawn with a row of statues: arms down,
   // the head turned left, right, up and down, and three with a sign on the plinth and their arms out, two of them holding
   // a gift. One is given an apple and gives it back. Then all of them tremble, crack and break into rubble, nearest first.
   "steps": [
     { "op": "creative", "on": true },
-    { "op": "fly", "on": true },
     { "op": "wait", "seconds": 12 },
+    { "op": "fly", "on": true },
     { "op": "teleport", "pos": [0.5, 122.6, 1.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 5 },
     { "op": "setblock", "pos": [-7, 120, -9], "block": "block/garden_turf" },
     { "op": "setblock", "pos": [-7, 120, -8], "block": "block/garden_turf" },
     { "op": "setblock", "pos": [-7, 120, -7], "block": "block/garden_turf" },
@@ -200,6 +201,7 @@
     { "op": "setblock", "pos": [-6, 121, -3], "block": "block/garden_button" },
     { "op": "setblock", "pos": [-5, 121, -3], "block": "block/garden_button_hidden" },
     { "op": "setblock", "pos": [-4, 121, -2], "block": "block/garden_tuft" },
+    { "op": "teleport", "pos": [0.5, 122.6, 1.5], "yaw": -90, "pitch": -6 },
     { "op": "wait", "seconds": 2 },
     { "op": "screenshot", "name": "all-poses", "hideHud": true },
     { "op": "teleport", "pos": [-2.5, 122.6, -0.2], "yaw": -90, "pitch": -14 },

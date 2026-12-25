@@ -4,6 +4,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Player;
+using VoxelEngine.WorldGen.Garden;
 using Xunit;
 
 namespace VoxelEngine.Tests.Content;
@@ -37,13 +38,16 @@ public sealed class BuildingBlockTests
         return models[..hitboxSets];
     }
 
+    // A garden statue's boxes hold the figure the statue pass draws, not the block's own model
+    private static bool IsStatue(BlockType type) => GardenPalette.IsStatue(type.Id) || type.Id == GardenPalette.StatueUpper;
+
     [Fact]
     public void EveryShapeCollidingModelIsDrawnExactlyToItsBoxes()
     {
         var checkedAny = false;
         foreach (var type in BlockType.Types.Values)
         {
-            if (!type.CollidesByHitbox || type.Renderer != BlockRenderer.Model) continue;
+            if (!type.CollidesByHitbox || type.Renderer != BlockRenderer.Model || IsStatue(type)) continue;
             checkedAny = true;
             var boxes = type.RotatedHitboxes ?? [type.Hitboxes];
             var models = Shapes(type, boxes.Length);
@@ -79,7 +83,7 @@ public sealed class BuildingBlockTests
         // box reaches into air the model leaves empty), on every facing
         foreach (var type in BlockType.Types.Values)
         {
-            if (!type.CollidesByHitbox || type.Renderer != BlockRenderer.Model) continue;
+            if (!type.CollidesByHitbox || type.Renderer != BlockRenderer.Model || IsStatue(type)) continue;
             var boxes = type.RotatedHitboxes ?? [type.Hitboxes];
             var models = Shapes(type, boxes.Length);
             for (var facing = 0; facing < models.Length; facing++)

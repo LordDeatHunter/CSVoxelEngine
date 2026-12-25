@@ -1,0 +1,41 @@
+{
+    // A stair upside down, facing north (the engine's authored facing): a top half block with a lower step under its north
+    // half. Split and left without its buried faces for the reasons block/stairs gives.
+    "textures": {
+        "particle": "#side"
+    },
+    "elements": [
+        {
+            "from": [0, 8, 0],
+            "to": [16, 16, 8],
+            "faces": {
+                "north": { "texture": "#side", "cullface": "north" },
+                "west": { "texture": "#side", "cullface": "west" },
+                "east": { "texture": "#side", "cullface": "east" },
+                "up": { "texture": "#top", "cullface": "up" }
+            }
+        },
+        {
+            "from": [0, 8, 8],
+            "to": [16, 16, 16],
+            "faces": {
+                "south": { "texture": "#side", "cullface": "south" },
+                "west": { "texture": "#side", "cullface": "west" },
+                "east": { "texture": "#side", "cullface": "east" },
+                "up": { "texture": "#top", "cullface": "up" },
+                "down": { "texture": "#bottom" }
+            }
+        },
+        {
+            "from": [0, 0, 0],
+            "to": [16, 8, 8],
+            "faces": {
+                "north": { "texture": "#side", "cullface": "north" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side", "cullface": "west" },
+                "east": { "texture": "#side", "cullface": "east" },
+                "down": { "texture": "#bottom", "cullface": "down" }
+            }
+        }
+    ]
+}

@@ -1,0 +1,31 @@
+{
+    // A half block standing against the north side of its cell (the engine's authored facing), as thick as a slab. Split
+    // into a lower and an upper box, because a facing block's model may carry no face covering a whole cell side.
+    "textures": {
+        "particle": "#side"
+    },
+    "elements": [
+        {
+            "from": [0, 0, 0],
+            "to": [16, 8, 8],
+            "faces": {
+                "north": { "texture": "#side", "cullface": "north" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side", "cullface": "west" },
+                "east": { "texture": "#side", "cullface": "east" },
+                "down": { "texture": "#bottom", "cullface": "down" }
+            }
+        },
+        {
+            "from": [0, 8, 0],
+            "to": [16, 16, 8],
+            "faces": {
+                "north": { "texture": "#side", "cullface": "north" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side", "cullface": "west" },
+                "east": { "texture": "#side", "cullface": "east" },
+                "up": { "texture": "#top", "cullface": "up" }
+            }
+        }
+    ]
+}
