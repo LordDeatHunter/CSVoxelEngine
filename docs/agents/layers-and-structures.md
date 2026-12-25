@@ -786,9 +786,11 @@ puzzle room is dealt a kind from `GardenPuzzleKinds.All`, none twice on a floor 
   `GardenPuzzleKinds.All`. `Furnish` gets a `GardenRoomSketch`: `PickColumns` and `IsFree` (the open floor off the door lanes
   and the middle), `Put`, `Clear`, `AddPiece` (cells players click or step on), `AddPanel` (a picture on its own stones),
   `Answer`, `WantHint` (a mural elsewhere) and `Rng`; an answer drawn from `FloorRng` is the same for every room of the kind on
-  a floor, so no mural is wrong for one of them. `LaysLast` furnishes it after the others, `IsOncePerFloor` caps it,
-  `FillsNook` takes the room's nook. The climb room (`IsTall`) has no kind of its own yet and is dealt like any other.
-- **The living part** takes `Use(piece, sneaking, stage)`, `Step` and `Tick`, calls `Solve()`, and says what its cells show
+  a floor, so no mural is wrong for one of them. `LaysFirst` furnishes it before the others (it needs a wall to itself),
+  `LaysLast` after them, `IsOncePerFloor` caps it, `FillsNook` takes the room's nook. `KeyOver` moves the room's small key
+  over a cell of its own (a pool), out of which it rises; `PutState` writes a block with its state byte (a fluid). The climb room (`IsTall`) has no kind of its own yet and is dealt like any other.
+- **The living part** takes `Use(piece, sneaking, stage)`, `Step`, `Tick` and `TakeKey` (a petrified key restored on a piece
+  that `WantsKey`), may `stage.Drop` an item, calls `Solve()`, and says what its cells show
   (`Looks`: block states, which `GardenPuzzles` writes) and what a panel shows (`FaceOf`). `CaptureOwn`/`RestoreOwn` are its few
   bytes, the same in a save and on the wire; empty means as laid out, and a moment's state (a flower's sulk) stays out. A wrong
   try only ever sets it back to its start.
@@ -806,6 +808,22 @@ puzzle room is dealt a kind from `GardenPuzzleKinds.All`, none twice on a floor 
   answer is how many of that thing stand on the floor, and the pull stone checks it. Its things (`GardenPuzzleBlocks.Things`,
   and the singing flowers) are all `siteLocked`, the count is a census of the furniture's own cells, and they stand only
   where they are reached first. Statues join by a row in `Things` once they are furniture (their icon exists).
+- **Waterfall** (`Waterfall`, once a floor, not in the climb room): restoring water falls down a cliff of `garden_wet_rock`
+  three wide into a pool behind a rim one block high, its bed (`garden_pool_bed`, the light of it) in place of the turf. A
+  mural shows the petrified key, an arrow and the fall. The key lies on a pedestal (`garden_petrified_key`) by a wall of a
+  place sure to be reached first (`SpotsAlongWalls`); a right-click drops it as the item `petrified_key`. Thrown into the
+  water it solves the room. **It cannot lock**: the pedestal's key grows back after `PetrifiedKeySeconds` whatever became of
+  the item, any garden's petrified key will do, and a spare one is only a stone. Where the room gives no key, the restored
+  one rises, hangs a moment and dissolves (`GardenEffects.ShowRisen`), so there are never two.
+
+**Restoring water.** A still fluid (`flow.still`, `flow.restores`; see the block schema in `content-blocks-items.md`): it never
+spreads, drains or mixes, no bucket or pipe takes it, and a pool dug open after the conquest stays where it is.
+`PetrifiedRestorer` (authoritative, owned by `MobDirector`) finds the drops with a `petrified` form lying in it
+(`PetrifiedSoak`), keeps them from being collected, and after `RestoreSeconds` uses up **one** of the pile: an item leaps to
+dry ground (`DryGround`), a mob stands on it (a garden mob through `GardenMobManager.TrySpawnAwake`; with no room for one the
+stone keeps soaking), a key goes to its room (`GardenPuzzles.TakeKey`). Nothing of the show is sent: a client reads the same
+`PetrifiedSoak` off its mirrored drops (`PetrifiedEffects`: the shaking, the chips, the burst). `garden_room` chests hold a
+petrified thing now and then.
 
 Saved in `StationSaveData.GardenPuzzles`, sent as `NetMessage.GardenPuzzles` (see `multiplayer.md`).
 `GardenPuzzleEffects` reads its stars, dust and scratching off the cells and the mirrored state, so none of it is sent.
@@ -817,11 +835,12 @@ Tests: `GardenLayoutTests` (cover, one tree, key orders), `GardenCellsTests` (wh
 dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `StatueBodyTests`,
 `StatuePuzzleTests` (gazes meet, only the right gifts solve), `GardenStatuesTests` (giving, sealing, crumbling once, save and
 wire), `StatueServerTests`, `GardenFurnitureTests` (every
-room furnished, hints reached first, the mural's order and the census right), `LivePuzzleTests`, `GardenPuzzlesTests`,
-`GardenPuzzleServerTests` (a client solving one), `GardenManagerTests`,
+room furnished, hints reached first, the mural's order and the census right), `WaterfallTests` (the pool held in, the key in
+reach), `LivePuzzleTests`, `GardenPuzzlesTests`, `PetrifiedRestorerTests` (one at a time, only in this water),
+`GardenPuzzleServerTests` (a client solving one), `GardenWaterfallServerTests` (a client throwing the key in), `GardenManagerTests`,
 `GardenProgressTests` (any order of rooms and keys), `GardenPlayTests` (gates, fights, scenes, the save),
 `GardenGateServerTests` (loopback) and `GameServerTests.AConqueredGarden...` / `AGardensProgress...`.
-`visual-examples/lost-garden.json` films the place, `lost-garden-puzzles.json` the puzzles, `lost-garden-gates.json` every
-gate, a key, a fight and the scene.
+`visual-examples/lost-garden.json` films the place, `lost-garden-puzzles.json` the puzzles, `garden-falls.json` the waterfall
+and everything petrified, `lost-garden-gates.json` every gate, a key, a fight and the scene.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

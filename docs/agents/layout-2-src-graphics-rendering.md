@@ -144,6 +144,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BladeHold.cs             # how a blade sits in the fist (grip, sharp side, flipped) and its sprite-space matrix
       RodProfile.cs            # a fishing rod's cast speed and line (the tip in sprite space), from an item's rod object
       GrappleProfile.cs        # a grappling hook's reach, reel speed, models and strike on a mob, from an item's equip.grapple object
+      PetrifiedForm.cs         # what a petrified item turns back into: an item, a mob or a garden's small key
       GlideProfile.cs          # a glider's level and dive speeds and its model, from an item's equip.glide object
       FistProfile.cs           # what gloves add to a bare hand (punch damage, undead share, block share, onHit), from equip.fists
       BaitProfile.cs           # what an item does on a rod's hook (range and bite factors), from an item's bait object
@@ -610,7 +611,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       WaterSplash.cs           # GL-free splash rule (droplets by crossing speed) + Track: a body's droplets off the water top
       WaterRipple.cs           # GL-free: one splash ripple (edge radius, slope and phase by age; wider, longer and steeper for a harder crossing)
       RippleWave.cs            # GL-free twin of test-fragment.glsl's RippleEnvelope/RippleSlopeAt: the wave packet trailing a ripple's edge
-      Garden/                  # GardenPuzzleEffects: the Lost Gardens' puzzles' stars, dust, glimmers and scratching
+      Garden/                  # GardenPuzzleEffects: the Lost Gardens' puzzles' stars, dust, glimmers and scratching;
+                               #   WaterfallEffects: a pool's stars, mist and murmur; PetrifiedEffects: a thing breaking out of its stone
       LavaStirs/               # what moves in the lava (the Magma Elemental) heaves, drags and tears its surface
         LavaStir.cs            # GL-free: one disturbance (a disc or a ring: drag, swirl, heave, heat) and its weight, the shader's twin
         LavaStirSystem.cs      # GL-free: the live ones: held for a frame by their maker, or left behind to spread and settle

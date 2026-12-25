@@ -68,8 +68,10 @@ internal static class GardenCells
         {
             // The tunnel's outer end is the mouth: open, with no shell before it
             if (!space.ShellHolds(u, y, v) || u < GardenMouth.FaceU) continue;
+            // A panel in the wall, or the bed of a pool in place of the turf
+            if (site.Furniture.TryGetCell(u, y, v, out var panel)) return panel;
             if (y == space.FloorY && space.Box.Holds(u, v)) return GardenPalette.Turf;
-            return site.Furniture.TryGetCell(u, y, v, out var panel) ? panel : GardenDressing.WallAt(site, space, u, y, v);
+            return GardenDressing.WallAt(site, space, u, y, v);
         }
         foreach (var nook in nooks)
         {

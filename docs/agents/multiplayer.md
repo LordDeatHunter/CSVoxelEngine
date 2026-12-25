@@ -295,7 +295,8 @@ client's STACK TO NEARBY CHESTS, no payload), and the magnifying glass's `ChestF
 183, see "Magnifying glass" in `player-systems.md`), and `GardenPuzzles` (version 195: every Lost Garden puzzle somebody
 touched, as garden, room, kind and a few bytes, `GardenPuzzleNetCodec`; sent whole at join and whenever
 `GardenPuzzles.Version` moved, `GardenPuzzleSessions`. The clicks are ordinary `Use` intents, the flowers' looks ordinary cell
-changes; `GardenPuzzleServerTests`). The intent protocol came with version 3: a client
+changes; `GardenPuzzleServerTests`. Version 196 adds the waterfall rooms and no frame: the petrified key is an ordinary drop
+thrown by an ordinary intent, and a client shows a thing soaking off its mirrored drops; `GardenWaterfallServerTests`). The intent protocol came with version 3: a client
 never writes a cell (the old raw `BlockEdit` is retired and refused), every intent carries a
 per-player sequence id, and `InventoryState` carries the id of the newest intent it reflects.
 Version 4 added the status payload of `PlayerStatus`, the

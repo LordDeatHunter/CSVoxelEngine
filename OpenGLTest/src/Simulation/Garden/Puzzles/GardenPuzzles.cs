@@ -53,6 +53,9 @@ public sealed class GardenPuzzles
     /// something does, each garden has a <see cref="FinishedRooms"/>.</summary>
     public Func<GardenRecord, IGardenRooms> RoomsOf { get; set; }
 
+    /// <summary>Drops an item a puzzle hands out into the world (authoritative side only).</summary>
+    internal Action<ushort, Vector3>? SpawnDrop { get; init; }
+
     /// <summary>Moves whenever anything remembered of a puzzle changed.</summary>
     public int Version { get; private set; }
 
@@ -80,6 +83,18 @@ public sealed class GardenPuzzles
         if (live.IsSolved || !live.TakesUse(piece)) return false;
         if (_writer != null) live.Use(piece, player.IsSneaking, new Stage(this, record));
         return true;
+    }
+
+    /// <summary>Whether a petrified key in the world <paramref name="cell"/> would be restored: in the water of a waterfall
+    /// room that is not solved, in a garden not yet conquered.</summary>
+    internal bool WantsKey((int X, int Y, int Z) cell) =>
+        TryFindPiece(cell.X, cell.Y, cell.Z, out var record, out var room, out var piece) && Of(record, room).WantsKey(piece);
+
+    /// <summary>A petrified key turned back in the world <paramref name="cell"/> (<see cref="WantsKey"/>): its room is
+    /// solved.</summary>
+    internal void TakeKey((int X, int Y, int Z) cell)
+    {
+        if (TryFindPiece(cell.X, cell.Y, cell.Z, out var record, out var room, out _)) Of(record, room).TakeKey();
     }
 
     /// <summary>Runs the puzzles of the gardens with a player near (authoritative side only).</summary>
@@ -223,6 +238,12 @@ public sealed class GardenPuzzles
         {
             var (x, z) = record.Site.ToWorld(at.U, at.V);
             owner._sounds.PlayAt(group, new Vector3(x + 0.5f, at.Y + 0.5f, z + 0.5f));
+        }
+
+        public void Drop(ushort item, GardenCell from)
+        {
+            var (x, z) = record.Site.ToWorld(from.U, from.V);
+            owner.SpawnDrop?.Invoke(item, new Vector3(x + 0.5f, from.Y + 1.1f, z + 0.5f));
         }
 
         public bool TryGetBlock(GardenCell cell, out ushort block)

@@ -26,6 +26,7 @@ using VoxelEngine.Simulation.Dummies;
 using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Garden;
+using VoxelEngine.Simulation.Garden.Restoration;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
 
@@ -51,6 +52,7 @@ internal sealed class MobDirector
     private readonly WildlifeManager? _wildlife;
     private readonly CaveMobManager? _caveMobs;
     private readonly VolcanoBoss? _volcanoBoss;
+    private readonly PetrifiedRestorer? _restorer;
     private readonly VolcanoDeck? _volcanoDeck;
     private readonly SkeletonManager? _skeletons;
     private readonly SkeletonKingManager? _kings;
@@ -101,6 +103,11 @@ internal sealed class MobDirector
         _caveMobs = caveMobs;
         // The arena's boss is summoned from the authoritative drops, so only where the world is authoritative
         if (caveMobs != null && !clientMode) _volcanoBoss = new VolcanoBoss(caveMobs, dropManager);
+        // What was petrified turns back in restoring water, a mob of the Lost Garden wide awake
+        if (!clientMode)
+            _restorer = new PetrifiedRestorer(chunkManager, dropManager, (name, feet) => GardenMobManager.HeightOf(name) > 0f
+                ? _world.GardenMobs.TrySpawnAwake(name, feet)
+                : SpawnMob(name, feet) != null);
         // Its heavy blows break pieces of the arena's deck, and they grow back, through the full edit path
         if (caveMobs != null && !clientMode) _volcanoDeck = new VolcanoDeck(caveMobs, world.RandomTicks.Cells, dropManager);
         _skeletons = skeletons;
@@ -276,6 +283,8 @@ internal sealed class MobDirector
             _world.Dens?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime,
                 (cell, target) => _world.Edits.RemoveBlock(cell, ContextOf(target), predicted: false));
         }
+
+        _restorer?.Update((float)deltaTime, _world.Puzzles, _world.Sounds);
 
         // The Lost Garden's mobs, raised by the dungeon alone, wait hidden, charge, spit and shoot
         _world.GardenMobs.Update((float)deltaTime, _dropManager, _mobTargets, _serverMode ? null : _debris);

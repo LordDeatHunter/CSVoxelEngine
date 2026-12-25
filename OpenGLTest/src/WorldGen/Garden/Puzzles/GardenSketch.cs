@@ -24,6 +24,9 @@ internal sealed class GardenSketch(GardenSite site)
     internal void Put(GardenCell cell, ushort block, int du = 0, int dv = 1) =>
         Cells[cell] = GardenDressing.Turned(site, block, du, dv);
 
+    /// <summary>Writes <paramref name="block"/> with its <paramref name="state"/> byte as given.</summary>
+    internal void PutState(GardenCell cell, ushort block, byte state) => Cells[cell] = StructureCell.Pack(block, state);
+
     /// <summary>Keeps the cell open air, whatever the dressing would put there.</summary>
     internal void Clear(GardenCell cell) => Cells[cell] = BlockType.Air;
 

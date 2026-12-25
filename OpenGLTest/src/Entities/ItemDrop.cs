@@ -329,6 +329,24 @@ public class ItemDrop
         _attractElapsed = 0f;
     }
 
+    /// <summary>Keeps the drop where it is for at least <paramref name="seconds"/> more: nobody can collect it until then,
+    /// not even whoever it was flying at.</summary>
+    internal void HoldBack(float seconds)
+    {
+        _pickupDelay = MathF.Max(_pickupDelay, _age + seconds);
+        Release();
+    }
+
+    /// <summary>How hard the drop shakes where it is shown, 0 to 1 (a petrified thing in restoring water). Cosmetic, set anew
+    /// every frame by whoever shakes it.</summary>
+    internal float Tremble { get; set; }
+
+    /// <summary>Where the drop is drawn: its position, or beside it while it shakes.</summary>
+    internal Vector3 ShownPosition => Tremble <= 0f ? Position
+        : Position + new Vector3(MathF.Sin(_age * 71f), 0.4f * MathF.Sin(_age * 97f), MathF.Cos(_age * 83f)) * (Tremble * TrembleBlocks);
+
+    private const float TrembleBlocks = 0.05f;
+
     /// <summary>
     /// Advances the drop, returning true once it reaches <paramref name="target"/> and should be
     /// collected. While idle the drop falls under gravity and collides with blocks;

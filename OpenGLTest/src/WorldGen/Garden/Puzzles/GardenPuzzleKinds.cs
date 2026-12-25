@@ -4,5 +4,5 @@ namespace VoxelEngine.WorldGen.Garden.Puzzles;
 /// kind, deals the puzzle rooms of every garden anew.</summary>
 public static class GardenPuzzleKinds
 {
-    public static readonly IGardenPuzzle[] All = [new FlowerSequence(), new HiddenWall(), new CountingDials()];
+    public static readonly IGardenPuzzle[] All = [new FlowerSequence(), new HiddenWall(), new CountingDials(), new Waterfall()];
 }
