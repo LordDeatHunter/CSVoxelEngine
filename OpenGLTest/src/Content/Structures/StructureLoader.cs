@@ -254,6 +254,8 @@ internal static class StructureLoader
         if (blockName.StartsWith("block/", StringComparison.Ordinal)) blockName = blockName[6..];
         if (!ContentRegistry.TryResolveBlock(blockName, out var id))
             throw new InvalidOperationException(fail($"names block '{blockName}' (palette '{key}'), which does not exist."));
+        // The world stocks a structure's lantern with everfuel (LanternManager), so it is written burning
+        id = BlockType.LitId(id);
         // A staged block (a crop at some growth, wet farmland) writes its stage as its state byte
         if (stage is { } staged)
         {

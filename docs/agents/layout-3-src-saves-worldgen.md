@@ -166,7 +166,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   angler's line), FishingManager (the authoritative lures, attraction, fights, catches)
       Lanterns/                # per-instance fuel/storage (LanternState, LanternComponent), target/precedence/access
                                #   (LanternTarget, LanternAccess, LanternInteraction), placed ownership/ticking
-                               #   (LanternManager, which also stocks generated lanterns), versioned persistence
+                               #   (LanternManager, which also stocks generated lanterns and swaps a cell between the
+                               #   dark lantern and its lit block), versioned persistence
                                #   (LanternData, LanternCodec), and FragileFuel (the fuel that vanishes when moved)
       Crucibles/               # a crucible or bucket standing on the ground: StandingCrucibleManager (the vessel's own stack per cell,
                                #   pick-up, stale sweep, save, snapshot), StandingCrucibleData (its save and wire shape),

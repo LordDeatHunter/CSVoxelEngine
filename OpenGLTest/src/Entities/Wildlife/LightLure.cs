@@ -62,7 +62,7 @@ public sealed class LightLure(LightDraw draw)
     /// (and <see cref="WildlifeConfig.LightLureRangeUpBlocks"/> up or down) of <paramref name="from"/> that nothing
     /// solid hides from it: a block whose emission reaches <see cref="WildlifeConfig.LightLureMinEmission"/>
     /// (<see cref="BlockType.ManMadeEmission"/>, or <see cref="BlockType.Emission"/> for <see cref="LightDraw.Any"/>)
-    /// or a burning station or lantern (<see cref="ChunkManager.ManMadePointLights"/>). Null when there is none.
+    /// or a burning station (<see cref="ChunkManager.ManMadePointLights"/>). Null when there is none.
     /// </summary>
     public static (int X, int Y, int Z)? Nearest(ChunkManager chunks, Vector3 from, LightDraw draw)
     {

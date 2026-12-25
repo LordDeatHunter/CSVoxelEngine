@@ -100,7 +100,8 @@ internal sealed class AmbientEffects
     private readonly List<Vector3> _fireCells = [];
     private readonly List<FireLight> _lightCells = [];
 
-    /// <summary>Warm point lights include carried items and fueled lanterns without spawning campfire particles.</summary>
+    /// <summary>The frame's moving and flickering lights: carried items, glowing bodies, burning stations and effects. A placed
+    /// torch, lamp or lantern is not one: its light is baked into the chunks.</summary>
     internal IReadOnlyList<FireLight> LightCells
     {
         get
@@ -120,7 +121,6 @@ internal sealed class AmbientEffects
                 if (remote.HeldLit) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: false, remote.HeldId);
                 if (remote.OffhandLit) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: true, remote.OffhandId);
             }
-            _world.Lanterns.AppendLights(_chunkManager, _lightCells);
             foreach (var cell in _fireCells) _lightCells.Add(FireLight.Warm(cell));
             _blockFires.AppendLights(_lightCells);
             _world.GardenEffects?.AppendLights(_lightCells);

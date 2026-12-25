@@ -238,7 +238,8 @@ cells with `ChunkBlocks.FromDense`, so a decoded snapshot never carries a duplic
 or a placed cell (instance 0); `LanternMove` carries only a `ChestMove` intent. `LanternSessions` applies the same
 `LanternAccess` click precedence as gameplay, validates owned selection or loaded/reachable placement on every move,
 and returns `LanternContents` to viewers. `ChestClose` closes either panel. Fuel ticks only on the server;
-clients replace snapshots. `StationState` ends with placed lantern metadata, each drop entry carries an optional
+clients replace snapshots. Whether a placed lantern burns is its cell's block (`litBlock`), told like any block change; its
+fuel reaches only who opens it (protocol 201 dropped the lanterns from `StationState`). Each drop entry carries an optional
 name-based instance payload, and `PlayerList` ends each entry with authoritative held id and whether it emits.
 Protocol 46 combines the lantern layout (messages 72/73/74), upstream protocol 42's hotbar `MoveSlot`/`ClearSlot`
 actions, upstream 43's skeleton role/outfit representation and upstream 44's world sounds (`SoundEvents`, message 90).

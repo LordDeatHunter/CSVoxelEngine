@@ -133,8 +133,8 @@ internal static class BlockLoader
                 support.NeedsSupport, path, out var supportAbove);
         if (definition.Lantern && (renderer != BlockRenderer.Model || fluid || falls || !support.NeedsSupport
             || !supportAbove || horizontalFacing || supportAttached || stack.StackMax > 0 || definition.Unbreakable == true
-            || definition.HasItem == false || definition.Chest != null))
-            throw new InvalidOperationException($"{path}: lantern requires a collectible supported model with its own state byte");
+            || definition.Chest != null))
+            throw new InvalidOperationException($"{path}: lantern requires a breakable supported model with its own state byte");
         if (definition.CrucibleStand && (renderer != BlockRenderer.Model || fluid || falls || !support.NeedsSupport
             || definition.HasItem != false))
             throw new InvalidOperationException($"{path}: crucibleStand requires a supported model block with hasItem false");

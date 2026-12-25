@@ -1,0 +1,12 @@
+{
+  // A burning lantern is a lantern with fuel in it. The world hands back the very one that stood there (LanternManager);
+  // this is what an unowned one is worth
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "block/lantern", "count": 1 }
+      ]
+    }
+  ]
+}

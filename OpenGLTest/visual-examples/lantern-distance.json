@@ -1,0 +1,46 @@
+{
+  // Lanterns seen from far off: run with VOXEL_TIME=1494 (night) and VOXEL_SCRIPT=visual-examples/lantern-distance.json,
+  // once more with VOXEL_RENDERER=vulkan. Shots land in visual/lantern-distance/.
+  //
+  // The flat desert patch of torches.json around (157, 283), sand at y 11, with fifteen standing lanterns six blocks apart:
+  // more than the dynamic light slots ever held. The middle one is written dark and lit by the world, which stocks it like
+  // a structure's; the others are written burning.
+  //   lantern-10, lantern-32, lantern-60   the field from 10, 32 and 60 blocks off: every glass glows and every pool of light
+  //                                        lies on the sand in all three, none missing and none dimmer than at 10
+  //   lantern-close                        one lantern's lit glass
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [157.5, 32, 283.5], "yaw": -90, "pitch": -40 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "block": "lantern", "pos": [157, 12, 283], "state": 1 },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [145, 12, 277], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [151, 12, 277], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [157, 12, 277], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [163, 12, 277], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [169, 12, 277], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [145, 12, 283], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [151, 12, 283], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [163, 12, 283], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [169, 12, 283], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [145, 12, 289], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [151, 12, 289], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [157, 12, 289], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [163, 12, 289], "state": 1 },
+    { "op": "setblock", "block": "burning_lantern", "pos": [169, 12, 289], "state": 1 },
+    { "op": "wait", "seconds": 2 },
+
+    { "op": "teleport", "pos": [157.5, 17, 299.5], "yaw": -90, "pitch": -20 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "lantern-10", "hideHud": true },
+    { "op": "teleport", "pos": [157.5, 23, 321.5], "yaw": -90, "pitch": -16 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "lantern-32", "hideHud": true },
+    { "op": "teleport", "pos": [157.5, 30, 349.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "lantern-60", "hideHud": true },
+    { "op": "teleport", "pos": [157.5, 13.4, 285.6], "yaw": -90, "pitch": -25 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "lantern-close", "hideHud": true }
+  ]
+}

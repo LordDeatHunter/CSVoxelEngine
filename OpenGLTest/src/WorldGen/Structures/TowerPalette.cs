@@ -24,7 +24,7 @@ public sealed record TowerPalette(ushort Brick, ushort Step)
         DoorBlock = ContentRegistry.RequireBlock("tower_door").Id;
         PileSpotBlock = ContentRegistry.RequireBlock("tower_pile_spot").Id;
         ChestBlock = ContentRegistry.RequireBlock("tower_chest").Id;
-        LanternBlock = ContentRegistry.RequireBlock("lantern").Id;
+        LanternBlock = BlockType.LitId(ContentRegistry.RequireBlock("lantern").Id);
         AltarBlock = ContentRegistry.RequireBlock("tower_altar").Id;
         ForcefieldBlock = ContentRegistry.RequireBlock("tower_forcefield").Id;
         Plain = new TowerPalette(DefaultBrick, step);

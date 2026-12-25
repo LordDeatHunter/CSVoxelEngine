@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Interaction;
+using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Structures;
@@ -62,7 +63,7 @@ public sealed class OutpostTests : IDisposable
         var site = Nearest();
         var world = new Region(site);
         ushort Id(string name) => ContentRegistry.RequireBlock(name).Id;
-        ushort beam = Id("oak_support_beam"), rope = Id("rope"), lantern = Id("lantern");
+        ushort beam = Id("oak_support_beam"), rope = Id("rope");
 
         int posts = 0, ropes = 0, lanterns = 0, beams = 0;
         foreach (var (x, y, z, id, state) in world.Cells())
@@ -79,11 +80,12 @@ public sealed class OutpostTests : IDisposable
                 var above = world.At(x, y + 1, z);
                 Assert.True(above == rope || BlockType.IsSolid(above), $"the rope cell ({x}, {y}, {z}) hangs from nothing");
             }
-            else if (id == lantern)
+            else if (LanternState.IsLantern(id))
             {
                 lanterns++;
                 var holder = world.At(x, (state & 1) != 0 ? y - 1 : y + 1, z);
                 Assert.True(BlockType.IsSolid(holder), $"the lantern at ({x}, {y}, {z}) (state {state}) is held by nothing");
+                Assert.True(BlockType.Emission[id] > 0, $"the lantern at ({x}, {y}, {z}) is generated dark");
             }
             else if (id == beam)
             {

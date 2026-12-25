@@ -166,6 +166,8 @@ RED_EYES = fiery(150, 80)
 MASKS = [
     ("blocks", "torch", lambda r, g, b: r >= 230),
     ("blocks", "lantern_lit", bright(150)),
+    # The glass of the burning lantern, whose tile is a copy of lantern.png
+    ("blocks", "lantern_burning", bright(170)),
     ("blocks", "glow_mushroom", bluish(40, 90)),
     # Grove masks and glow moss are painted alongside the tiles by generate-grove-tiles.py.
     ("blocks", "ember_bloom", warm(110)),

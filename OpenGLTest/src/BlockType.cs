@@ -861,6 +861,14 @@ public sealed record BlockType
     /// <see cref="Placement.TryMount(ushort, byte, System.Numerics.Vector3, bool, out ushort, out byte)"/>.</summary>
     public ushort WallBlockId { get; internal set; }
 
+    /// <summary>The block this lantern is while it stands with fuel in it, or 0; see <see cref="LitId"/>.</summary>
+    public ushort LitBlockId { get; internal set; }
+
+    /// <summary>The id a lantern with fuel in it is placed as: its <see cref="LitBlockId"/>. Any other block, a lit
+    /// lantern included, is itself.</summary>
+    public static ushort LitId(ushort blockId) =>
+        ById[blockId] is { LitBlockId: not 0 } type ? type.LitBlockId : blockId;
+
     /// <summary>The upper half of a two-cell block whose lower half this is (a door), or 0; see
     /// <see cref="TallBlock"/>.</summary>
     public ushort UpperHalfId { get; internal set; }
@@ -880,7 +888,7 @@ public sealed record BlockType
     /// of across it (a workbench); set on both halves. See <see cref="TallBlock.SideOffset"/>.</summary>
     public bool SideHalfBehind { get; internal set; }
 
-    /// <summary>The block whose item this one is picked as (a wall torch picks its torch), or 0
+    /// <summary>The block whose item this one is picked as (a wall torch picks its torch, a burning lantern its lantern), or 0
     /// when it is picked as itself; see <see cref="PickId"/>.</summary>
     public ushort ItemBlockId { get; internal set; }
 

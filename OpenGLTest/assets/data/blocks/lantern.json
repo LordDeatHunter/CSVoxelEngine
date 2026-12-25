@@ -1,6 +1,7 @@
 {
   // A fuel-powered lantern. State 0 hangs from the ceiling; bit 0 set stands on the floor.
-  // Fuel/storage live on the instance/block entity, and active lanterns use dynamic point lights.
+  // Fuel/storage live on the instance/block entity. This is the dark one: with fuel in it a placed lantern is its litBlock,
+  // which carries the light.
   "name": "Lantern",
   "sfx": "hit_metal",
   "description": "Burns the fuel stored in it to light its surroundings. Right-click a placed lantern, or right-click in air while holding it, to add fuel. Crouch and right-click to pick a placed one up.",
@@ -9,6 +10,7 @@
   "solid": false,
   "castsAO": false,
   "lantern": true,
+  "litBlock": "block/burning_lantern",
   "needsSupport": true,
   "support": "above",
   // The cage and the chain above it, up to the block it hangs from

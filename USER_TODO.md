@@ -685,6 +685,8 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Magma cracks** — `magma_block.png`.
 - [ ] **Charred log embers** — `charred_log_side.png`, `charred_log_top.png` (the red cracks).
 - [ ] **Tower altar gems** — `tower_altar_top.png`.
+- [ ] **Burning lantern glass** — `lantern_burning.png`. Its tile, `blocks/lantern_burning.png`, is a copy of `lantern.png` so
+  only a lantern with fuel in it glows: repaint both together.
 - [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
   `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
   `lava_bucket.png` (the staffs' masks are generated with their icons, see "Staffs").

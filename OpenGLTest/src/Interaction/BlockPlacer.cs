@@ -200,7 +200,9 @@ internal sealed class BlockPlacer
     /// </summary>
     private bool PlaceAgainstFace(Vector3 hitPos, Vector3 hitNormal, ushort blockId, PlayerContext player)
     {
-        if (!PlaceBlockAtFace(hitPos, hitNormal, blockId, state: 0, player.ViewDirection, out var placePos)) return false;
+        // A lantern with fuel in it goes up already burning
+        var placedId = Simulation.Lanterns.LanternState.Held(player.Inventory) is { HasFuel: true } ? BlockType.LitId(blockId) : blockId;
+        if (!PlaceBlockAtFace(hitPos, hitNormal, placedId, state: 0, player.ViewDirection, out var placePos)) return false;
 
         // The selected block counts, before any wall mount renamed it (a torch, not a wall torch)
         player.Quests?.OnPlaced(blockId);
