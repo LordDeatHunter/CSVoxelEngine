@@ -18,6 +18,8 @@ public sealed class GlideClaim
     private double _foldedAt = double.NegativeInfinity;
     // How much farther the body may drop now
     private float _dropBudget;
+    // The lowest the eye has been since it opened: a glide never comes back over it
+    private float _lowestY;
     private int _health;
 
     /// <summary>Whether the glider is open as the server accepted it.</summary>
@@ -35,7 +37,7 @@ public sealed class GlideClaim
         var hurt = health < _health;
         _health = health;
         var accepted = !reported
-                       || (wing != null && !hurt && !inWater && (IsOpen ? GoesOn(gap, from, to, wing) : Opens(now)));
+                       || (wing != null && !hurt && !inWater && (IsOpen ? GoesOn(gap, from, to, wing) : Opens(now, to)));
         var open = reported && accepted;
         if (IsOpen && !open) _foldedAt = now;
         IsOpen = open;
@@ -45,18 +47,19 @@ public sealed class GlideClaim
     /// <summary>Forgets the glide (a teleport): the next report starts afresh.</summary>
     public void Clear() => IsOpen = false;
 
-    private bool Opens(double now)
+    private bool Opens(double now, Vector3 at)
     {
         _dropBudget = GlideConfig.ServerCatchBlocks;
+        _lowestY = at.Y;
         return now - _foldedAt >= GlideConfig.ReopenSeconds * 0.5;
     }
 
     private bool GoesOn(double gap, Vector3 from, Vector3 to, GlideProfile wing)
     {
-        var drop = from.Y - to.Y;
-        if (drop < -GlideConfig.ServerRiseSlackBlocks) return false;
+        if (to.Y > _lowestY + GlideConfig.ServerRiseSlackBlocks) return false;
+        _lowestY = MathF.Min(_lowestY, to.Y);
         _dropBudget = MathF.Min(_dropBudget, GlideConfig.ServerCatchBlocks)
-                      + wing.DiveSink * GlideConfig.ServerSinkSlack * MathF.Max(0f, (float)gap) - drop;
+                      + wing.DiveSink * GlideConfig.ServerSinkSlack * MathF.Max(0f, (float)gap) - (from.Y - to.Y);
         return _dropBudget >= 0f;
     }
 }

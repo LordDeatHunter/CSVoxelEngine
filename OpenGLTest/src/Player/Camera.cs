@@ -171,6 +171,7 @@ public class Camera : IMobTarget
     /// <summary>The glider worn (<see cref="GearInfo.Glide"/>), null for none or a dead body; set once a frame by the
     /// local player.</summary>
     public GlideProfile? GearGlide { get; internal set; }
+
     /// <summary>Whether worn gear clears the view under water (<see cref="GearAbility.ClearWaterSight"/>, the
     /// goggles); set once a frame by the local player, read by the frame's fog.</summary>
     public bool GearWaterSight { get; internal set; }

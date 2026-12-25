@@ -214,6 +214,22 @@ public sealed class GlideTests
     }
 
     [Fact]
+    public void TheServerRefusesAClimbMadeOfStepsTooSmallToSee()
+    {
+        var claim = new GlideClaim();
+        var eye = new Vector3(0f, 100f, 0f);
+        Assert.True(claim.Judge(true, 0.0, 0.05, eye, eye, false, Leaf, 100));
+        var held = true;
+        for (var i = 1; i < 200 && held; i++)
+        {
+            var next = eye + new Vector3(0f, GlideConfig.ServerRiseSlackBlocks * 0.5f, 0f);
+            held = claim.Judge(true, i * 0.05, 0.05, eye, next, false, Leaf, 100);
+            eye = next;
+        }
+        Assert.False(held);
+    }
+
+    [Fact]
     public void TheServerRefusesAGlideWithNothingWornInWaterOrThroughABlow()
     {
         var eye = new Vector3(0f, 100f, 0f);

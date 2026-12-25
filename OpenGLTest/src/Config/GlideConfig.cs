@@ -35,7 +35,7 @@ public static class GlideConfig
     /// <summary>Seconds after a fold before it opens again.</summary>
     public const float ReopenSeconds = 0.4f;
 
-    /// <summary>How much an open glide's accepted state may lie over the one before: float jitter, never a climb.</summary>
+    /// <summary>How far over the lowest point of its glide an accepted state may lie: float jitter, never a climb.</summary>
     public const float ServerRiseSlackBlocks = 0.05f;
 
     /// <summary>How far a body may drop past its glider's steepest sink before the server folds it: the way a fall from

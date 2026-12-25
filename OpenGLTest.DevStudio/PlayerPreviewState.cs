@@ -38,6 +38,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Fly = "fly";
     public const string Climb = "climb";
     public const string Ledge = "ledge";
+    public const string Glide = "glide";
     public const string Ride = "ride";
     public const string FlyRide = "fly ride";
     public const string Punch = "punch";
@@ -84,7 +85,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>Every mode, in the order the debugger lists them.</summary>
     public static readonly IReadOnlyList<string> AllModes =
     [
-        Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Ride, FlyRide,
+        Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Glide, Ride, FlyRide,
         Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bandage, BandageAbort, Bow, Cast, SelfCast, Channel, Pour, Tap, Book, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
@@ -132,6 +133,11 @@ public sealed class PlayerPreviewState : IPreviewDriver
     private const float LedgeClimbSeconds = LedgeGrip.PathLength / LedgeConfig.ClimbSpeed;
     private const float LedgeCycleSeconds = 2f * LedgeHangSeconds + LedgeHalfUpSeconds + LedgeSlideSeconds
                                             + LedgeClimbSeconds + LedgeStandSeconds;
+    // The glide cycle: opened, a turn to the right and one to the left while it speeds up into a dive and slows again,
+    // then folded for the rest
+    private const float GlideOpenSeconds = 5f;
+    private const float GlideCycleSeconds = 6f;
+    private const float GlideSink = 2.4f;
     // How long the throw charge takes to build, how long it is held cocked, how long death holds the body down.
     private const float ThrowChargeSeconds = 0.8f;
     private const float ThrowHoldSeconds = 0.35f;
@@ -203,7 +209,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public SliceTrailSampler? TrailSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
-    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Ride or FlyRide or Guard or ShieldGuard or Pour or Tap or Book or Channel;
+    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Glide or Ride or FlyRide or Guard or ShieldGuard or Pour or Tap or Book or Channel;
 
     /// <summary>Seconds one play of the active mode lasts (a cycle for a continuous pose).</summary>
     public float Duration => Mode switch
@@ -212,6 +218,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         // One hand-over-hand cycle up a rope at the climb speed
         Climb => MathF.Tau / (PlayerConfig.ClimbReachPerBlock * PlayerConfig.ClimbSpeed),
         Ledge => LedgeCycleSeconds,
+        Glide => GlideCycleSeconds,
         // About two slow sculls of the surface float
         Surface => 3f,
         // One slow ramp from hovering up to the full-speed trail and back
@@ -341,6 +348,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
         // The wall is the one the preview's body is drawn facing
         _model.SetLedge(Mode == Ledge ? LedgeProgressAt(_clock % LedgeCycleSeconds) : null, DevStudioProgram.BodyYaw,
             DevStudioProgram.BodyYaw);
+        var glided = _clock % GlideCycleSeconds / GlideOpenSeconds;
+        _model.SetGlide(Mode == Glide && glided < 1f, MathF.Sin(glided * MathF.Tau),
+            0.5f - 0.5f * MathF.Cos(glided * MathF.Tau));
         // In the saddle exactly as the world sets it from the ride (LocalPlayer, RemotePlayer.Ride)
         _model.SetRide(Mode switch { Ride => MountKind.Ground, FlyRide => MountKind.Flying, _ => null },
             DevStudioProgram.BodyYaw, Vector3.Zero);
@@ -397,6 +407,10 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case Ledge:
                 // On a ledge, exactly as the world feeds it: supported, the hold's progress set above
                 _model.Update(deltaTime, 0f, grounded: true);
+                break;
+            case Glide:
+                // Sinking through the air, the open glider set above
+                _model.Update(deltaTime, WalkSpeed, grounded: false, verticalVelocity: -GlideSink);
                 break;
             case Ride:
             case FlyRide:
