@@ -5,6 +5,8 @@ using System.Numerics;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Shapes;
+using VoxelEngine.Content.StatusEffects;
+using VoxelEngine.Entities;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Content.Blocks;
@@ -20,9 +22,9 @@ internal readonly record struct StackLimits(int StackMax, int StackSolidAt);
 /// only a full block face holds it.</summary>
 internal readonly record struct SupportRules(bool NeedsSupport, bool FlowResistant, bool FullFace);
 
-/// <summary>How a body moves over and through a block: speed, grip, pebbles, footfall dust and contact damage.</summary>
+/// <summary>How a body moves over and through a block: speed, grip, pebbles and footfall dust.</summary>
 internal readonly record struct GroundTraits(
-    float MovementSpeed, float Friction, float PebbleWeight, bool FootstepDust, float ContactDamage, float FallSpeed);
+    float MovementSpeed, float Friction, float PebbleWeight, bool FootstepDust, float FallSpeed);
 
 /// <summary>How the player body meets a block's top: the soft layer it sinks into and whether a landing on it is free.</summary>
 internal readonly record struct BodySurface(float Sink, bool SoftLanding);
@@ -358,7 +360,7 @@ internal static class BlockFieldRules
         return replaceable;
     }
 
-    /// <summary>Movement speed, friction, pebble weight, footstep dust and contact damage, with the fluid exclusions.</summary>
+    /// <summary>Movement speed, friction, pebble weight and footstep dust, with the fluid exclusions.</summary>
     internal static GroundTraits ParseGroundTraits(BlockDefinition definition, bool fluid, string path)
     {
         var movementSpeed = definition.MovementSpeed ?? 0f;
@@ -387,11 +389,6 @@ internal static class BlockFieldRules
                 $"Block '{path}' sets footstepDust on a fluid: nobody runs on a fluid, so it can never puff.");
         var footstepDust = definition.FootstepDust ?? false;
 
-        var contactDamage = definition.ContactDamage ?? 0f;
-        if (!float.IsFinite(contactDamage) || contactDamage < 0f || contactDamage > 100f)
-            throw new InvalidOperationException(
-                $"Block '{path}' has contactDamage {definition.ContactDamage}; expected 0..100.");
-
         var fallSpeed = definition.FallSpeed ?? 0f;
         if (!float.IsFinite(fallSpeed) || fallSpeed < 0f || fallSpeed > 50f)
             throw new InvalidOperationException(
@@ -400,7 +397,42 @@ internal static class BlockFieldRules
             throw new InvalidOperationException(
                 $"Block '{path}' sets fallSpeed but no movementSpeed: only a block the body passes through can hold its fall.");
 
-        return new GroundTraits(movementSpeed, friction, pebbleWeight, footstepDust, contactDamage, fallSpeed);
+        return new GroundTraits(movementSpeed, friction, pebbleWeight, footstepDust, fallSpeed);
+    }
+
+    /// <summary>The block's <c>contactDamage</c>, or null when touching it is harmless. The effect's name is checked once
+    /// the status effects are loaded (<see cref="ValidateContactEffects"/>).</summary>
+    internal static ContactProfile? ParseContact(BlockDefinition definition, string path)
+    {
+        if (definition.ContactDamage is not { } contact) return null;
+        if (!(contact.Damage is >= 0f and <= 100f) || contact.Damage != MathF.Floor(contact.Damage))
+            throw new InvalidOperationException(
+                $"Block '{path}' has contactDamage {contact.Damage}; expected a whole number in 0..100.");
+        if (contact.Damage == 0f) return null;
+
+        var seconds = contact.Seconds ?? ContactDamage.TickSeconds;
+        if (!(seconds is >= 0.1f and <= 60f))
+            throw new InvalidOperationException(
+                $"Block '{path}' has contactDamage.seconds {contact.Seconds}; expected 0.1..60.");
+        if (contact.EffectSeconds != null && (contact.Effect == null || !(contact.EffectSeconds is > 0f and <= 600f)))
+            throw new InvalidOperationException(
+                $"Block '{path}' has contactDamage.effectSeconds {contact.EffectSeconds}; expected above 0 and up to 600, beside an effect.");
+        // Only what a body can be inside can be moved through
+        if (contact.WhileMoving == true && (definition.Solid ?? true))
+            throw new InvalidOperationException(
+                $"Block '{path}' sets contactDamage.whileMoving but is solid: no body moves inside it.");
+        return new ContactProfile((int)contact.Damage, seconds, contact.WhileMoving ?? false, contact.HurtsMobs ?? false,
+            contact.Effect, contact.EffectSeconds);
+    }
+
+    /// <summary>Matches every block's <c>contactDamage.effect</c> against the loaded status effects, so a typo fails
+    /// content load naming the block.</summary>
+    internal static void ValidateContactEffects()
+    {
+        foreach (var block in BlockType.ById)
+            if (block?.Contact?.Effect is { } effect && !StatusEffectRegistry.Contains(effect))
+                throw new InvalidOperationException(
+                    $"Block '{block.Name}' applies unknown status effect '{effect}' on contact.");
     }
 
     /// <summary>The block's <c>hangsFromItself</c> flag: only a block hanging from the cell above can chain downward.</summary>

@@ -476,7 +476,8 @@ public abstract class Mob
     /// time lands through <see cref="TakeDamage"/>; a dying mob's effects are cleared). Then a body box
     /// in lava (<see cref="MobLava"/>) burns one damage tick per <see cref="MobConfig.MobLavaTickSeconds"/>
     /// with the hit flash, and leaving it (or dying) clears the partial tick; a head stuck in a block
-    /// (<see cref="BodyCollision.HeadStuck"/>) smothers it the same way. A death any of them causes rolls
+    /// (<see cref="BodyCollision.HeadStuck"/>) smothers it the same way, and thorns prick a body moving through them
+    /// (<see cref="ContactDamage"/>) unless its kind is <see cref="EntityType.ThornProof"/>. A death any of them causes rolls
     /// the loot as usual, since the manager checks <see cref="IsDead"/> after this.
     /// </summary>
     public void UpdateHazards(float deltaTime, ChunkManager chunks)
@@ -485,6 +486,19 @@ public abstract class Mob
         UpdateEffects(deltaTime);
         UpdateLava(deltaTime, chunks);
         UpdateSuffocation(deltaTime, chunks);
+        UpdateContact(deltaTime, chunks);
+    }
+
+    private readonly ContactTicker _contact = new();
+
+    private void UpdateContact(float deltaTime, ChunkManager chunks)
+    {
+        if (IsDying || IsAmbient || Type.ThornProof) return;
+        var feet = Position - new Vector3(0f, BodyHalfHeight, 0f);
+        var touch = ContactDamage.Touching(chunks, feet, BodyHalfExtent, BodyHalfHeight * 2f, mob: true);
+        var damage = _contact.Tick(deltaTime, touch, feet, out var carrier);
+        if (damage > 0) TakeDamage(damage);
+        if (carrier != null) StatusEffects.Apply(this, carrier.Effect!, carrier.EffectScale);
     }
 
     private float _suffocationTimer;

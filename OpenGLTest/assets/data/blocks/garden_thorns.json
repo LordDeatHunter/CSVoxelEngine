@@ -1,0 +1,24 @@
+{
+  // A tangle of briars a body pushes through at under half its pace, pricked every so often while it moves and left alone
+  // while it stands still (contactDamage, Entities/ContactDamage.cs). Mobs are pricked too, but for the garden's own
+  // (an entity's thornProof). Cut like a cobweb: a blade is quick, a scythe clears it in swathes. Drops itself.
+  // Placeholder art (USER_TODO.md).
+  "name": "Garden Thorns",
+  "description": "Slows and pricks whoever pushes through it.",
+  "model": { "parent": "block/cross", "textures": { "cross": "garden_thorns" } },
+  "hardness": 2,
+  "bladeFactor": 2.5,
+  "solid": false,
+  "movementSpeed": 0.45,
+  "contactDamage": { "damage": 2, "seconds": 0.6, "whileMoving": true, "hurtsMobs": true },
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "flammable": true,
+  "light": { "passes": true },
+  "cutBySwings": true,
+  "blocksSight": false,
+  "sfx": "hit_plant",
+  "stepSfx": "step_grass",
+  "hitbox": { "min": [0.05, 0.05, 0.05], "max": [0.95, 0.95, 0.95] }
+}

@@ -80,9 +80,8 @@ public sealed class DesertFloraSupportTests : IDisposable
         var cell = new Vector3(6, 4, 6);
         center.SetBlockRaw((int)cell.X, (int)cell.Y, (int)cell.Z, cactus, 0);
         var beside = new Vector3(6.5f, MeshTestWorld.HighAbove.Y * Chunk.Size + 4f, 6.5f);
-        Assert.True(ContactDamage.Touches(manager, beside, PlayerPhysics.PlayerRadius,
-            PlayerPhysics.PlayerHeight, out var damage));
-        Assert.True(damage > 0);
+        Assert.True(ContactDamage.Touching(manager, beside, PlayerPhysics.PlayerRadius,
+            PlayerPhysics.PlayerHeight).Resting is { Damage: > 0 });
     }
 
     [Fact]

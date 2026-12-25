@@ -191,6 +191,7 @@ public static class ContentRegistry
         ItemLoader.ValidateGear();
         EntityLoader.ValidateImmunities();
         EntityLoader.ValidateHatches();
+        BlockFieldRules.ValidateContactEffects();
         GearSetLoader.LoadSets(Path.Combine(assetsRoot, "data", "sets"));
         StructureLoader.LoadStructures(Path.Combine(assetsRoot, "data", "structures"));
         DungeonLoader.LoadDungeons(Path.Combine(assetsRoot, "data", "dungeons"));

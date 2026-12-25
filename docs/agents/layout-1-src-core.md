@@ -523,6 +523,7 @@ OpenGLTest/
         BlockFamily.cs         # a loaded block family: each rock's part ids and the embedded blocks that borrow a rock
         HatchProfile.cs        # a block's hatch: the entity and the min..max a break hatches (a spider egg sac)
         BlockSchemaParser.cs   # a block JSON's shape fields: material, flame, facing/support, pane, open, hitboxes, tree wood
+        ContactProfile.cs      # what a block does to a body touching it: damage, interval, moving only, mobs, effect
         BurnProfile.cs         # how one block burns: catch chance, burn seconds, ash chance, kindling, spills (BlockType.Burn)
         MiningToolRules.cs     # a block's right tools (BlockType.MiningTools), as a rule over block data: its `tools` tags,
                                #   else by hit sound (wood the axe; rock, metal, glass the pickaxe; plants a blade or the axe)
@@ -531,6 +532,7 @@ OpenGLTest/
         BlockTables.cs         # sizes every BlockType per-id table to the loaded id count (Allocate, air's defaults) and
                                #   bounds peer ids (IsAssignedId on the server, RequireAssigned on the client)
       Definitions/             # the JSON DTOs
+        ContactDamageDefinition.cs # a block's `contactDamage`: a number or an object (its JSON converter)
         FlammableDefinition.cs # a block's `flammable`: true, false, [catch, burn] or an object (its JSON converter)
         BlockDefinition.cs, ItemDefinition.cs,
           LootTableDefinition.cs, ModelDefinition.cs  # JSON DTOs
@@ -859,7 +861,9 @@ OpenGLTest/
                                #   tracks, linear/catmull-rom/step, loop/once/hold, timeline events
       BossSelection.cs         # GL-free pick of the boss the HUD's boss bar shows: the nearest living IsBoss mob within its
                                #   BossBarRange (the sandworm's unlimited, the Skeleton King's MobConfig.SkeletonKingBossBarRangeBlocks)
-      ContactDamage.cs         # GL-free contact damage a body takes standing against a cactus
+      ContactDamage.cs         # GL-free: which harmful blocks (a cactus, thorns) a body box touches
+      ContactTicker.cs         # one body's contact clock: resting pricks per interval, thorn pricks as it moves
+      ContactTouch.cs          # what a body touches at one moment: the worst resting and the worst moving block
       DamageNumber.cs          # one floating damage number in a DamageNumberPool: where it started, the damage it shows
       DamageNumberPool.cs      # the floating damage numbers over struck mobs, in one fixed array: a hit claims a free slot
       EntityAnimator.cs        # GL-free per-entity animator: idle/walk (or idle/fly) locomotion + one-shot action

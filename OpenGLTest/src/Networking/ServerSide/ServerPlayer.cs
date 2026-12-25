@@ -574,7 +574,7 @@ public sealed class ServerPlayer : IMobTarget
             StatusDirty = true;
         Status.UpdateEffects(dt, Creative || Flying);
         NoteEffectMask();
-        UpdateCactusContact(dt, chunks);
+        UpdateContact(dt, chunks);
         UpdateGuard(dt);
         Dodge.Update(dt);
         Status.Update(dt);
@@ -637,20 +637,23 @@ public sealed class ServerPlayer : IMobTarget
         StatusDirty = true;
     }
 
-    // Standing against a cactus pricks: one tick per ContactDamage.TickSeconds while the reported
-    // body box touches one; creative and flying are immune. The same rule singleplayer's
-    // LocalPlayer.UpdateCactusContact runs on its own pool.
-    private void UpdateCactusContact(float dt, ChunkManager chunks)
+    // A cactus pricks the reported body beside it, thorns the one moving through them; creative and flying are immune.
+    // The same rule singleplayer's LocalPlayer.UpdateContact runs on its own pool.
+    private void UpdateContact(float dt, ChunkManager chunks)
     {
-        var touching = PlayerBodyProbe.IsKnown(Position, chunks);
-        ContactDamage.Touches(touching ? chunks : null, Position - new Vector3(0f, Camera.EyeHeight, 0f),
-            PlayerPhysics.PlayerRadius, PlayerPhysics.PlayerHeight, out var damage);
-        var tick = ContactDamage.Tick(ref _contactTimer, dt, (int)damage, !(Creative || Flying));
-        if (tick > 0)
-            Status.TakeDamage(tick, DamageSource.Cactus);
+        var immune = Creative || Flying;
+        var feet = Position - new Vector3(0f, Camera.EyeHeight, 0f);
+        var touch = immune || !PlayerBodyProbe.IsKnown(Position, chunks)
+            ? default
+            : ContactDamage.Touching(chunks, feet, PlayerPhysics.PlayerRadius, PlayerPhysics.PlayerHeight);
+        var damage = _contact.Tick(dt, touch, feet, out var carrier);
+        if (damage > 0)
+            Status.TakeDamage(damage, DamageSource.Cactus);
+        if (carrier != null)
+            StatusEffects.Apply(Status, immune, carrier.Effect!, carrier.EffectScale);
     }
 
-    private float _contactTimer;
+    private readonly ContactTicker _contact = new();
 
     /// <summary>
     /// The server moves the player: the accepted eye jumps to <paramref name="eye"/> and the fall

@@ -1,0 +1,22 @@
+{
+  // Garden thorns gone violet: the same briars, whose pricks also poison (effects/poison.json). Drops itself. Placeholder
+  // art (USER_TODO.md).
+  "name": "Poison Thorns",
+  "description": "Slows, pricks and poisons whoever pushes through it.",
+  "model": { "parent": "block/cross", "textures": { "cross": "garden_poison_thorns" } },
+  "hardness": 2,
+  "bladeFactor": 2.5,
+  "solid": false,
+  "movementSpeed": 0.45,
+  "contactDamage": { "damage": 2, "seconds": 0.6, "whileMoving": true, "hurtsMobs": true, "effect": "poison", "effectSeconds": 4 },
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "flammable": true,
+  "light": { "passes": true },
+  "cutBySwings": true,
+  "blocksSight": false,
+  "sfx": "hit_plant",
+  "stepSfx": "step_grass",
+  "hitbox": { "min": [0.05, 0.05, 0.05], "max": [0.95, 0.95, 0.95] }
+}
