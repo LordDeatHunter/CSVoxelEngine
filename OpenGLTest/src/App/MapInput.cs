@@ -1,9 +1,13 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
+using VoxelEngine.Networking;
+using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
+using VoxelEngine.Player;
 using VoxelEngine.Rendering;
 using VoxelEngine.UI;
+using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.Map;
 
 namespace VoxelEngine.App;
@@ -16,7 +20,9 @@ namespace VoxelEngine.App;
 /// player);</item>
 /// <item>a release that never traveled presses the button under the pointer: CENTER back on the player at the
 /// default zoom, or the minimap's shape (square or round, saved with the settings);</item>
-/// <item>the wheel zooms about the pointer.</item>
+/// <item>the wheel zooms about the pointer;</item>
+/// <item>in creative, a right-click teleports the player to the block column under the pointer at the height it is at
+/// (<see cref="MapTeleport"/>), through the <c>/tp</c> path, and closes the map; the server judges a client's.</item>
 /// </list>
 /// M, E and Escape close it. Owned by <see cref="GameplayInput"/>; main thread only.
 /// </summary>
@@ -24,11 +30,18 @@ internal sealed class MapInput
 {
     private readonly InputManager inputManager;
     private readonly RenderManager renderManager;
+    private readonly ClientSession session;
+    private readonly ChatView chatView;
     private readonly GroupInput group;
     private bool mWasPressed;
+    // A right press that went down on the open map, so a button held since before it opened never teleports
+    private bool _rightPressed;
 
-    internal MapInput(InputManager inputManager, RenderManager renderManager, GroupInput group)
+    internal MapInput(InputManager inputManager, RenderManager renderManager, ClientSession session, ChatView chatView,
+        GroupInput group)
     {
+        this.session = session;
+        this.chatView = chatView;
         this.inputManager = inputManager;
         this.renderManager = renderManager;
         this.group = group;
@@ -42,6 +55,7 @@ internal sealed class MapInput
     internal void Open(World w)
     {
         if (!w.IsPlaying || View.IsOpen) return;
+        _rightPressed = false;
         View.Open();
         Capture(w, true);
     }
@@ -65,6 +79,7 @@ internal sealed class MapInput
             else Open(w);
         }
         mWasPressed = mPressed;
+        View.Teleports = w.Camera.IsCreative;
 
         if (!View.IsOpen || inputManager.Mouse == null) return;
         var pointer = renderManager.Ui.ToCanvas(inputManager.Mouse.Position);
@@ -88,6 +103,42 @@ internal sealed class MapInput
         View.EndPress();
         if (dragged) return;
         Click(renderManager.Ui.ToCanvas(windowPoint));
+    }
+
+    /// <summary>A right press on the map itself, which its release may answer with a teleport.</summary>
+    internal void HandleRightPress(Vector2 windowPoint)
+    {
+        var point = renderManager.Ui.ToCanvas(windowPoint);
+        _rightPressed = !MapLayout.OnButton(point, renderManager.Ui.ScreenSize) && !group.Claims(point);
+    }
+
+    /// <summary>A right release: a creative player goes to the block column under the pointer.</summary>
+    internal void HandleRightRelease(Vector2 windowPoint, World w)
+    {
+        var pressed = _rightPressed;
+        _rightPressed = false;
+        if (pressed && w.Camera.IsCreative) TeleportTo(w, renderManager.Ui.ToCanvas(windowPoint));
+    }
+
+    /// <summary>Puts the creative player over the block column at canvas point <paramref name="point"/>, at the height it is
+    /// at, and closes the map: here in singleplayer, by the server's leave when connected.</summary>
+    internal void TeleportTo(World w, Vector2 point)
+    {
+        var (x, z) = MapLayout.BlockAt(point, View.Center, View.Zoom, renderManager.Ui.ScreenSize);
+        if (session.Client != null)
+        {
+            w.RaiseIntent(WorldIntent.MapTeleport(w.Camera.AimEye, w.Camera.LastAimDirection, x, z));
+        }
+        else
+        {
+            var self = new LocalCommandPlayer(w, () => chatView.LocalName);
+            if (!self.TryTeleport(MapTeleport.FeetOver(x, z, self.Feet), out var refusal))
+            {
+                w.Toast.Show(refusal);
+                return;
+            }
+        }
+        Close();
     }
 
     /// <summary>The wheel zooms about the pointer; <paramref name="wheelY"/> above 0 (toward the top) zooms in.</summary>

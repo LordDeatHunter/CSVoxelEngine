@@ -61,7 +61,10 @@ around the player with the player's arrow turning, square or round (`GameSetting
 toggled on the map screen); M opens the **map screen** over the whole canvas (`App/MapInput`, owned by `GameplayInput`
 like the quest book, from a clean play state; M, E or Escape close it, and the death screen, the pause menu and a world
 switch put it down): a drag pans, the wheel zooms about the pointer (`MapScreenView`, GL-free: it follows the player
-until panned, every open starts on the player again, and CENTER goes back to that at `MapConfig.DefaultZoom`), the MINIMAP button flips the shape, and the
+until panned, every open starts on the player again, and CENTER goes back to that at `MapConfig.DefaultZoom`), the MINIMAP button flips the shape, a creative
+player's right-click teleports it to the block column under the pointer at the height it is at and closes the map (`MapInput.TeleportTo`,
+`Player/MapTeleport`, over the `/tp` path: held until the chunks there are in, lifted out of rock by `PlayerArrival`; a client asks with
+the `MapTeleport` intent; in survival a right-click does nothing, and the hint line names it only in creative), and the
 name of a waystone under the pointer shows, and so do the pointer's block coordinates, but only in creative or with a compass on the hotbar. The data is GL-free in `src/Map/`:
 - **Tiles.** `MapTracker` (one per client world, built by `WorldRenderer` on the first HUD frame, so a server never
   scans) keeps a `MapTile` (16x16 packed sRGB texels, alpha 0 unexplored, plus each column's height) per (layer, chunk

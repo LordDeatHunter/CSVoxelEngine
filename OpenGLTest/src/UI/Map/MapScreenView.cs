@@ -33,6 +33,9 @@ internal sealed class MapScreenView
     /// <summary>The pointer in canvas units, or null when it is off the window.</summary>
     public Vector2? Hover { get; set; }
 
+    /// <summary>Whether a right-click on the map teleports (a creative player's), which the hint line then says.</summary>
+    public bool Teleports { get; set; }
+
     /// <summary>Where the current press went down, in canvas units; null with no press.</summary>
     public Vector2? PressAt { get; private set; }
 

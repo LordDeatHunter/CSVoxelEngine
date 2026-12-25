@@ -155,11 +155,14 @@ internal sealed class MapRenderer : IDisposable
         _ui.DrawTextCenteredY(LayerName(tracker.Layer), header.X + _ui.TextWidth("MAP", _ui.HeadScale) + 20f, header.Y,
             _ui.CountScale, TextDim);
         var hint = MapLayout.Hint(canvas);
-        _ui.DrawTextCenteredY("Drag to pan   Wheel to zoom   M or Esc to close", hint.X, hint.Y, _ui.CountScale, TextDim);
+        _ui.DrawTextCenteredY(view.Teleports
+                ? "Drag to pan   Wheel to zoom   Right-click to teleport   M or Esc to close"
+                : "Drag to pan   Wheel to zoom   M or Esc to close",
+            hint.X, hint.Y, _ui.CountScale, TextDim);
         if (showCoordinates && view.Hover is { } point)
         {
-            var world = MapLayout.ToWorld(point, view.Center, view.Zoom, canvas);
-            var readout = Readout((int)MathF.Floor(world.X), (int)MathF.Floor(world.Y));
+            var (x, z) = MapLayout.BlockAt(point, view.Center, view.Zoom, canvas);
+            var readout = Readout(x, z);
             var right = MapLayout.Readout(canvas);
             _ui.DrawTextCenteredY(readout, right.X - _ui.TextWidth(readout, _ui.CountScale), right.Y, _ui.CountScale, Rgba.White);
         }

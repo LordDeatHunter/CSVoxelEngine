@@ -1083,6 +1083,31 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARightClickOnTheMapTeleportsACreativePlayerAtItsHeightAndRefusesASurvivalOne()
+    {
+        // Even an operator needs creative for the map's click
+        _server.Operators.Add("Op");
+        using var op = Connect("Op");
+        PumpFor(0.1);
+        var player = PlayerOf(op);
+        var from = player.Position;
+        var (x, z) = ((int)from.X + 120, (int)from.Z - 80);
+
+        Assert.False(AwaitResult(op, SendWorld(op, WorldIntent.MapTeleport(from, -Vector3.UnitZ, x, z))));
+        Assert.Equal(from, player.Position);
+
+        SendModes(op, NetPlayerFlags.Creative);
+        for (var i = 0; i < 100 && !player.Creative; i++) PumpFor(0.05);
+        Assert.True(player.Creative);
+        from = player.Position;
+        Assert.True(AwaitResult(op, SendWorld(op, WorldIntent.MapTeleport(from, -Vector3.UnitZ, x, z))));
+        Assert.Equal(from.Y, player.Position.Y, 3);
+        Assert.Equal((x, z), (MathUtils.FloorToInt(player.Position.X), MathUtils.FloorToInt(player.Position.Z)));
+        // The client is told where it now stands
+        Assert.Contains(InboxOf(op).PlayerCorrections, c => Vector3.Distance(c.Eye, player.Position) < 0.01f);
+    }
+
+    [Fact]
     public void GameModeGivesCreativeOnlyToAPlayerWhoMayBeCreative()
     {
         _server.Operators.Add("Op");

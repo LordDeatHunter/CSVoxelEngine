@@ -668,6 +668,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LocalPlayer.cs           # World component: the local player's spawn settle, health, death and respawn,
                                #   body model, hurt and punch feedback, the saved-player apply, its PlayerContext
       ModeToggles.cs           # the creative (C) and double-tap flight toggles and the sprint latch
+      MapTeleport.cs           # GL-free: where a creative right-click on the [M] map puts the player (same height)
       PlayerArrival.cs         # holds the player over a destination still loading (spawn, respawn, /tp, waystone) and
                                #   lands it by the body's collision rule: the column's top for the spawn, out of any solid
       PlayerBodyProbe.cs       # GL-free body probes over the live chunk map: known (loaded), grounded (a sink

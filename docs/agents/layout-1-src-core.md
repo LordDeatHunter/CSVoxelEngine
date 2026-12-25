@@ -69,7 +69,8 @@ OpenGLTest/
       QuestBookInput.cs        # the [P] quest book's input (built by GameplayInput): the toggle, cursor and look capture, the
                                #   press that pans past the drag threshold or selects on release, the wheel zoom
       MapInput.cs              # the [M] map screen's input (built by GameplayInput): the toggle, cursor and look capture, the
-                               #   press that pans past the drag threshold or presses CENTER / the minimap shape, the wheel zoom
+                               #   press that pans past the drag threshold or presses CENTER / the minimap shape, the wheel zoom,
+                               #   a creative right-click's teleport
       ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the circle screen, pick a tab or row,
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components

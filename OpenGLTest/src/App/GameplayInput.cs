@@ -82,7 +82,7 @@ internal sealed class GameplayInput
         Book = new BookInput(inputManager, renderManager, session);
         Group = new GroupInput(renderManager, session);
         QuestBook = new QuestBookInput(inputManager, renderManager, session, Group);
-        Map = new MapInput(inputManager, renderManager, Group);
+        Map = new MapInput(inputManager, renderManager, session, chatView, Group);
         QuestBook.View.Group = session.Group;
         Map.View.Group = session.Group;
     }

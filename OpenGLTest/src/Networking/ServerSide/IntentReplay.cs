@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
@@ -7,6 +8,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Magic.Arcana.Casting.Charging;
+using VoxelEngine.Player;
 using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Grapple;
 using VoxelEngine.Railway;
@@ -282,6 +284,8 @@ internal sealed class IntentReplay
             case NetIntentKind.SceneSkip:
                 _state.World.Stage.Skip(player);
                 return true;
+            case NetIntentKind.MapTeleport:
+                return MapTeleportFor(client, player, intent);
             case NetIntentKind.RailSteer:
                 _state.World.Railway.Steer(player.Id, CartInput.Unpack(intent.Material), intent.Direction);
                 return true;
@@ -298,6 +302,18 @@ internal sealed class IntentReplay
             default:
                 return false;
         }
+    }
+
+    // A creative player's right-click on its map: the /tp of a command, over the named column at the height the server has
+    // the player at; what refuses it (a sealed chamber) is told as a toast
+    private bool MapTeleportFor(ClientConnection client, ServerPlayer player, in WorldIntent intent)
+    {
+        if (!player.Creative || MathF.Abs(intent.X) > WorldIntentCodec.MaxCoordinate
+            || MathF.Abs(intent.Z) > WorldIntentCodec.MaxCoordinate) return false;
+        var traveler = new ServerCommandPlayer(client, player, _state);
+        if (traveler.TryTeleport(MapTeleport.FeetOver(intent.X, intent.Z, traveler.Feet), out var refusal)) return true;
+        player.Toasts.Enqueue(refusal);
+        return false;
     }
 
     // Whether an intent is a hand at work (an attack, a break, a placement, a use, a throw or shot, a cast, a hammer or

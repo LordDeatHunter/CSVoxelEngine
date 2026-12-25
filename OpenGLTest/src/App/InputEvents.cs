@@ -111,6 +111,10 @@ internal sealed class InputEvents
             case MouseButton.Right when gameplay.QuestBook.IsOpen && inputManager.Mouse != null:
                 gameplay.QuestBook.HandleRightRelease(inputManager.Mouse.Position, ActiveWorld!);
                 break;
+            case MouseButton.Right when gameplay.Map.IsOpen && !chatView.IsOpen && inputManager.Mouse != null:
+                gameplay.ResetPlaceTimer();
+                gameplay.Map.HandleRightRelease(inputManager.Mouse.Position, ActiveWorld!);
+                break;
             case MouseButton.Right:
                 gameplay.ResetPlaceTimer();
                 // A right-click on an [E] panel row equips it; the world's use and place stand aside while it is open.
@@ -252,6 +256,10 @@ internal sealed class InputEvents
             case AppScreen.Playing when gameplay.Map.IsOpen && !pauseMenuView.IsOpen
                                                             && button == MouseButton.Left && inputManager.Mouse != null:
                 gameplay.Map.HandlePress(inputManager.Mouse.Position);
+                return;
+            case AppScreen.Playing when gameplay.Map.IsOpen && !pauseMenuView.IsOpen
+                                                            && button == MouseButton.Right && inputManager.Mouse != null:
+                gameplay.Map.HandleRightPress(inputManager.Mouse.Position);
                 return;
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Player;
 using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Widgets;
@@ -201,5 +202,27 @@ public sealed class MapLayoutTests
         var there = self + new Vector2(12.3f, 7.9f);
         Assert.Equal(MapLayout.HoverText(null, self, there), MapLayout.HoverText(null, there, self));
         Assert.EndsWith(" block", MapLayout.HoverText(null, self, self + Vector2.UnitX));
+    }
+
+    [Theory]
+    [InlineData(12, -7, 2f)]
+    [InlineData(-300, 41, 0.5f)]
+    public void ABlockColumnIsReadBackFromWhereverItsSquareIsDrawn(int x, int z, float zoom)
+    {
+        var center = new Vector2(-20.25f, 13.75f);
+        foreach (var inside in new[] { new Vector2(0.1f, 0.1f), new Vector2(0.9f, 0.9f), new Vector2(0.1f, 0.9f) })
+        {
+            var drawn = MapLayout.ToCanvas(new Vector2(x, z) + inside, center, zoom, Canvas * 0.5f);
+            Assert.Equal((x, z), MapLayout.BlockAt(drawn, center, zoom, Canvas));
+        }
+    }
+
+    [Fact]
+    public void AMapTeleportKeepsTheHeightAndLandsInsideTheClickedColumn()
+    {
+        var feet = new Vector3(3.2f, 71.37f, -9.6f);
+        var landed = MapTeleport.FeetOver(-41, 12, feet);
+        Assert.Equal(feet.Y, landed.Y);
+        Assert.Equal((-41, 12), (MathUtils.FloorToInt(landed.X), MathUtils.FloorToInt(landed.Z)));
     }
 }
