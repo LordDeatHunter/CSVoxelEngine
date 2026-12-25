@@ -128,6 +128,8 @@ uniform float uFlash;
 const float bodyHitFlash = 0.0;
 const vec4 bodyStatusTint = vec4(0.0);
 const vec4 bodyChampionAura = vec4(0.0);
+const vec4 bodyGold = vec4(0.0);
+const float bodyLitShare = 1.0;
 #else
 // The per-body look, handed over by the vertex stage from the per-draw uniforms or the draw's instance record
 // (test-vertex.glsl): the hit flash; a mob's status-effect tint (rgb a linear color, a its mix weight, 0 = none); a
@@ -138,7 +140,17 @@ flat in vec4 fChampionAura;
 #define bodyHitFlash fHitFlash
 #define bodyStatusTint fStatusTint
 #define bodyChampionAura fChampionAura
+// The magnifying glass's chests (RenderManager.SetDrawFilter), plain per-draw uniforms the instanced path never sets: a
+// light-free gold on those with a match (rgb a linear color, a its share, 0 = none) and the share of its lit color one
+// without a match keeps (1 = all)
+uniform vec4 uGold;
+uniform float uLitShare;
+#define bodyGold uGold
+#define bodyLitShare uLitShare
 #endif
+// The gold's share where the texel is black (ChestConfig.FilterGoldFloor); declared in both variants, since the
+// chunk variant still compiles the (constant-false) gold branch
+uniform float uGoldFloor;
 uniform float uAlphaCutoff;
 uniform float uTime;
 uniform vec3 uSunDir;
@@ -1705,6 +1717,20 @@ void main() {
         vec3 aura = bodyChampionAura.rgb * (rim * 0.8 + sweep * 0.3) * bodyChampionAura.a;
         col += aura;
         emit += aura;
+    }
+    // Everything the lights made of a chest without a match, so none of them can cancel the dimming
+    col *= bodyLitShare;
+    emit *= bodyLitShare;
+    // The gold tint replaces the lit color outright, so it looks the same in the dark, by a torch and in daylight: the
+    // gold scaled by the texel's brightness (stretched, so the planks' grain and the latch stay readable) over a floor,
+    // and by a fixed shade per face direction (top full, sides less, bottom least) that gives the box its form without
+    // any light. It glows a little in the bloom so it still reads in the dark; the fog still takes it with distance.
+    if (bodyGold.a > 0.0) {
+        float bright = clamp(dot(texColor.rgb, vec3(0.2126, 0.7152, 0.0722)) * 4.0, 0.0, 1.0);
+        float form = 0.8 + 0.2 * N.y;
+        vec3 gold = bodyGold.rgb * (uGoldFloor + (1.0 - uGoldFloor) * bright) * form;
+        col = mix(col, gold, bodyGold.a);
+        emit = mix(emit, gold * 0.25, bodyGold.a);
     }
     vec3 fogDir = (fWorldPos - uCameraPos) / max(dist, 1e-4);
     float wetDist = dist;

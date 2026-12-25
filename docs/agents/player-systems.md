@@ -820,9 +820,15 @@ Nothing is predicted. Tuning in `SignConfig`; tests `SignTests`, `SignServerTest
 wherever it is right-clicked (`RightClickOutcome.ChestFilter`; stations, doors and the like still take the click first, and a
 chest opens only when the current search found it): `ChestFilterInput`, `UI/ChestFilter/`, `ChestFilterRenderer`. CONFIRM or
 Enter searches for the typed name, CLEAR or an empty field ends the search, Escape leaves it as it was. While the glass is in
-either hand, `ChestFilter` (`World.ChestFilter`) darkens every chest within `ChestConfig.FilterBlocks` of the eye that holds
-nothing whose name contains the term (`ChestSlot.IsNamed`, the chest card's own rule; an unopened loot chest counts as no
-match) by drawing it with a share of its light (`ChestPasses.RenderChests`). The matches are searched again every
+either hand, `ChestFilter` (`World.ChestFilter`) marks every chest within `ChestConfig.FilterBlocks` of the eye: one that holds
+something whose name contains the term (`ChestSlot.IsNamed`, the chest card's own rule) is drawn gold (`GoldOf`), any other
+(an unopened loot chest counts as no match) mildly dimmed (`LitShareOf`, down to `FilterDimmedLight`). `ChestPasses.RenderChests`
+hands both to the world shader for the base and the lid (`RenderManager.SetDrawFilter`: `uGold`, `uLitShare`), which applies
+them to the finished color, before the fog. The gold replaces what the lights made of the chest with `FilterGold` times the
+texel's brightness over `FilterGoldFloor` and a fixed shade per face direction, and is divided by the eye adaptation's
+exposure, so it is the same gold in the dark, by a torch and in daylight; the dimming scales the lit color as a whole, so no
+nearby light cancels it. `visual-examples/magnifying-glass.json` (`VOXEL_TIME=147`, or 1494 for a night sky) films both kinds
+in the open, in a sealed dark room and by a torch, with open lids. The matches are searched again every
 `FilterIntervalSeconds`. A client knows no chest's contents, so it sends `ChestFilterTerm` and its server answers with
 `ChestFilterMatches`, again whenever they change (`ChestFilterSessions`, protocol 183). Chest carts are not filtered. Tests:
 `ChestFilterTests`, the glass cases in `SignTests` and `ChestServerTests`.

@@ -16,6 +16,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Settings;
+using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
 using VoxelEngine.UI;
@@ -623,6 +624,23 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
             }
+
+            case "chestfill":
+            {
+                var cell = step.Pos!.Value;
+                var chest = world.Chests.Open(world.GetChunkManager(), (int)cell.X, (int)cell.Y, (int)cell.Z)
+                            ?? throw new InvalidOperationException($"chestfill: no chest at {cell}");
+                var put = ChestTransfer.Place(chest, ContentRegistry.Require(step.Block!), step.Count);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} chest fill {put} {step.Block} at {cell}");
+                Advance();
+                break;
+            }
+
+            case "glassfilter":
+                world.ChestFilter.Search(step.Text!);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} glass filter '{step.Text}'");
+                Advance();
+                break;
 
             case "chestrow":
                 RunUi("chestrow", u => u.PickChestRow(step.Row - 1, step.On));

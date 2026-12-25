@@ -5,8 +5,8 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Chests;
 
-/// <summary>The magnifying glass: while it is held with a term, the nearby chests holding nothing of that name lose their
-/// light and those with a match, out of range or unsearched keep it.</summary>
+/// <summary>The magnifying glass: while it is held with a term, the nearby chests holding something of that name are tinted
+/// gold and the others dimmed, short of black; one out of range or unsearched keeps its look.</summary>
 public sealed class ChestFilterTests
 {
     private static readonly (int X, int Y, int Z) With = (4, 4, 4);
@@ -36,44 +36,62 @@ public sealed class ChestFilterTests
         Assert.True(_inventory.PickBlock(glass));
     }
 
-    // Long enough for the dark to ease all the way in or out
+    private void AssertPlain((int X, int Y, int Z) cell, Vector3 eye)
+    {
+        Assert.Equal(0f, _filter.GoldOf(cell, eye));
+        Assert.Equal(1f, _filter.LitShareOf(cell, eye));
+    }
+
+    // The match gold at its full light, the other one dimmed but not black and with no gold
+    private void AssertFiltered()
+    {
+        Assert.Equal(1f, _filter.GoldOf(With, Eye));
+        Assert.Equal(1f, _filter.LitShareOf(With, Eye));
+        Assert.Equal(0f, _filter.GoldOf(Without, Eye));
+        Assert.InRange(_filter.LitShareOf(Without, Eye), 0.01f, 0.99f);
+    }
+
+    // Long enough for the look to ease all the way in or out
     private void Settle(ChestManager? chests)
     {
         for (var i = 0; i < 60; i++) _filter.Update(0.05f, _inventory, chests, _manager, Eye);
     }
 
     [Fact]
-    public void ChestsWithoutAMatchGoDarkOnlyWhileTheGlassIsHeld()
+    public void ChestsWithAMatchTurnGoldAndTheOthersDimOnlyWhileTheGlassIsHeld()
     {
         _filter.Search("  FLIN ");
         Settle(_chests);
-        Assert.Equal(1f, _filter.LightOf(Without, Eye));
+        AssertPlain(With, Eye);
+        AssertPlain(Without, Eye);
 
         HoldGlass();
         Settle(_chests);
-        Assert.Equal(1f, _filter.LightOf(With, Eye));
-        Assert.True(_filter.LightOf(Without, Eye) < 0.5f);
-        Assert.Equal(1f, _filter.LightOf(Without, Eye + Vector3.UnitX * (ChestConfig.FilterBlocks + 8f)));
+        AssertFiltered();
+        var far = Eye + Vector3.UnitX * (ChestConfig.FilterBlocks + 8f);
+        AssertPlain(With, far);
+        AssertPlain(Without, far);
         Assert.True(_filter.IsMatch(With));
         Assert.False(_filter.IsMatch(Without));
 
         _filter.Search(" ");
         Settle(_chests);
-        Assert.Equal(1f, _filter.LightOf(Without, Eye));
+        AssertPlain(With, Eye);
+        AssertPlain(Without, Eye);
         Assert.False(_filter.IsMatch(With));
     }
 
     [Fact]
-    public void AClientDarkensNothingUntilItsServerAnswers()
+    public void AClientChangesNothingUntilItsServerAnswers()
     {
         HoldGlass();
         _filter.Search("flint");
         Settle(chests: null);
-        Assert.Equal(1f, _filter.LightOf(Without, Eye));
+        AssertPlain(With, Eye);
+        AssertPlain(Without, Eye);
 
         _filter.SetMatches([With]);
         Settle(chests: null);
-        Assert.True(_filter.LightOf(Without, Eye) < 0.5f);
-        Assert.Equal(1f, _filter.LightOf(With, Eye));
+        AssertFiltered();
     }
 }

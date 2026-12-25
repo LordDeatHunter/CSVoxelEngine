@@ -10,7 +10,7 @@ namespace VoxelEngine.Simulation.Chests;
 
 /// <summary>
 /// The magnifying glass's chest filter, GL-free: the local player's search term, the nearby chests that hold something of
-/// that name, and how dark the others are drawn (<see cref="LightOf"/>) while the glass is in either hand. The term stays
+/// that name, and how gold those (<see cref="GoldOf"/>) and how dim the others (<see cref="LitShareOf"/>) are drawn while the glass is in either hand. The term stays
 /// when the glass goes away. An authoritative world searches its own chests; a client holds no chest contents, so its
 /// server searches for it (<c>ChestFilterSessions</c>) and sends the matches. Main thread only.
 /// </summary>
@@ -18,7 +18,7 @@ public sealed class ChestFilter
 {
     private HashSet<(int X, int Y, int Z)>? _matches;
     private float _untilSearch;
-    private float _dim;
+    private float _shown;
 
     /// <summary>The name searched for; empty filters nothing.</summary>
     public string Term { get; private set; } = "";
@@ -38,7 +38,7 @@ public sealed class ChestFilter
     }
 
     /// <summary>The used chests around <paramref name="eye"/> holding something named like <paramref name="term"/>, a little
-    /// past the distance the others darken within, so walking up to a match never shows it dark first.</summary>
+    /// past the distance the others dim within, so walking up to a match never shows it dim first.</summary>
     public static HashSet<(int X, int Y, int Z)> Find(ChestManager chests, ChunkManager chunks, Vector3 eye, string term)
     {
         var found = new HashSet<(int X, int Y, int Z)>();
@@ -72,7 +72,7 @@ public sealed class ChestFilter
     /// <summary>Whether the filter is on and the chest at the cell holds a match.</summary>
     public bool IsMatch((int X, int Y, int Z) cell) => Term.Length > 0 && _matches?.Contains(cell) == true;
 
-    /// <summary>Once a frame: eases the dark in and out and, given the world's <paramref name="chests"/> (null on a client),
+    /// <summary>Once a frame: eases the look in and out and, given the world's <paramref name="chests"/> (null on a client),
     /// searches them again every <see cref="ChestConfig.FilterIntervalSeconds"/>.</summary>
     public void Update(float deltaTime, Inventory inventory, ChestManager? chests, ChunkManager chunks, Vector3 eye)
     {
@@ -84,16 +84,22 @@ public sealed class ChestFilter
             _untilSearch = ChestConfig.FilterIntervalSeconds;
         }
         var step = deltaTime / ChestConfig.FilterEaseSeconds;
-        _dim = Math.Clamp(_dim + (on && _matches != null ? step : -step), 0f, 1f);
+        _shown = Math.Clamp(_shown + (on && _matches != null ? step : -step), 0f, 1f);
     }
 
-    /// <summary>The share of its light the chest at the cell is drawn with: all of it for a match, for one out of range and
-    /// while the filter is off.</summary>
-    public float LightOf((int X, int Y, int Z) cell, Vector3 eye)
-    {
-        if (_dim <= 0f || _matches == null || _matches.Contains(cell) || !IsWithin(cell, eye, ChestConfig.FilterBlocks)) return 1f;
-        return 1f - _dim * (1f - ChestConfig.FilteredLight);
-    }
+    /// <summary>How much of the gold tint the chest at the cell is drawn with, 0 to 1: none for a chest without a match, for
+    /// one out of range and while the filter is off, all of it for a match once the tint has eased in.</summary>
+    public float GoldOf((int X, int Y, int Z) cell, Vector3 eye) =>
+        IsJudged(cell, eye) && _matches!.Contains(cell) ? _shown : 0f;
+
+    /// <summary>The share of its lit color the chest at the cell is drawn with: all of it for a match, for one out of range and
+    /// while the filter is off, down to <see cref="ChestConfig.FilterDimmedLight"/> for a chest without a match.</summary>
+    public float LitShareOf((int X, int Y, int Z) cell, Vector3 eye) =>
+        IsJudged(cell, eye) && !_matches!.Contains(cell) ? MathUtils.Lerp(1f, ChestConfig.FilterDimmedLight, _shown) : 1f;
+
+    // Whether the filter shows on the chest at the cell at all, one way or the other
+    private bool IsJudged((int X, int Y, int Z) cell, Vector3 eye) =>
+        _shown > 0f && _matches != null && IsWithin(cell, eye, ChestConfig.FilterBlocks);
 
     private static bool IsWithin((int X, int Y, int Z) cell, Vector3 eye, float blocks) =>
         Vector3.DistanceSquared(eye, new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f)) <= blocks * blocks;

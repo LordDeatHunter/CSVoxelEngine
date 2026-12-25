@@ -1,0 +1,62 @@
+{
+  // The magnifying glass's gold and dimmed chests: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/magnifying-glass.json
+  // on both renderers (VOXEL_RENDERER=vulkan). Shots land in visual/magnifying-glass/. The same row of chests stands under the
+  // open sky and in a sealed stone room: wooden and iron with flint (a match for the search "flint"), bronze and a ruin
+  // chest with coal (none). The matching ones have to be the same gold in daylight, in the pitch dark room and with a
+  // torch beside them, lid and all, with their texture still readable; the others are clearly dimmer than in the
+  // "no-search" and "glass-away" shots, their texture still easy to read. VOXEL_TIME=1494 makes the open sky a night.
+  "testWorld": {
+    "floor": {},
+    "shapes": [
+      { "shape": "box", "block": "stone", "min": [-8, 1, -26], "max": [7, 6, -13] },
+      { "shape": "box", "block": "air", "min": [-7, 1, -25], "max": [6, 5, -14] }
+    ]
+  },
+  "steps": [
+    { "op": "fly" },
+    { "op": "teleport", "pos": [-1.5, 3, -0.5], "yaw": -90, "pitch": -25 },
+    { "op": "wait", "seconds": 7 },
+    { "op": "give", "block": "item/magnifying_glass" },
+    { "op": "setblock", "pos": [-5, 1, -5], "block": "wooden_chest", "state": 1 },
+    { "op": "setblock", "pos": [-3, 1, -5], "block": "bronze_chest", "state": 1 },
+    { "op": "setblock", "pos": [-1, 1, -5], "block": "iron_chest", "state": 1 },
+    { "op": "setblock", "pos": [1, 1, -5], "block": "ruin_chest_hell", "state": 1 },
+    { "op": "setblock", "pos": [-5, 1, -20], "block": "wooden_chest", "state": 1 },
+    { "op": "setblock", "pos": [-3, 1, -20], "block": "bronze_chest", "state": 1 },
+    { "op": "setblock", "pos": [-1, 1, -20], "block": "iron_chest", "state": 1 },
+    { "op": "setblock", "pos": [1, 1, -20], "block": "ruin_chest_hell", "state": 1 },
+    { "op": "chestfill", "pos": [-5, 1, -5], "block": "item/flint", "count": 3 },
+    { "op": "chestfill", "pos": [-3, 1, -5], "block": "item/coal", "count": 3 },
+    { "op": "chestfill", "pos": [-1, 1, -5], "block": "item/flint", "count": 3 },
+    { "op": "chestfill", "pos": [1, 1, -5], "block": "item/coal", "count": 3 },
+    { "op": "chestfill", "pos": [-5, 1, -20], "block": "item/flint", "count": 3 },
+    { "op": "chestfill", "pos": [-3, 1, -20], "block": "item/coal", "count": 3 },
+    { "op": "chestfill", "pos": [-1, 1, -20], "block": "item/flint", "count": 3 },
+    { "op": "chestfill", "pos": [1, 1, -20], "block": "item/coal", "count": 3 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "day-no-search", "hideHud": true },
+    { "op": "glassfilter", "text": "flint" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "day", "hideHud": true },
+    { "op": "chest", "pos": [-1, 1, -5] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "day-lid-open", "hideHud": true },
+    { "op": "chest", "open": false },
+    { "op": "panel", "open": false },
+    { "op": "chest", "pos": [-3, 1, -5] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "day-dim-lid-open", "hideHud": true },
+    { "op": "chest", "open": false },
+    { "op": "panel", "open": false },
+    { "op": "teleport", "pos": [-1.5, 3, -15.5], "yaw": -90, "pitch": -25 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "dark", "hideHud": true },
+    { "op": "setblock", "pos": [-2, 1, -20], "block": "torch" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "torch", "hideHud": true },
+    { "op": "select", "slot": 9 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "torch-glass-away", "hideHud": true }
+  ]
+}
