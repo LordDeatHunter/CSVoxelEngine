@@ -188,7 +188,7 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
             {
                 GardenMarkKind.Shockwave => FeetCaught(fighter) && WavePassed(was, now, Flat(fighter)),
                 GardenMarkKind.VineSweep => FeetCaught(fighter) && VinePassed(was, now, Flat(fighter)),
-                GardenMarkKind.Charge => InBand(fighter) && RunOver(Flat(fighter)),
+                GardenMarkKind.Charge => InBand(fighter) && now.Covers(fighter.Eye) && RunOver(Flat(fighter)),
                 _ => false,
             };
             if (!reached || AlreadyHit(now.Id, fighter)) continue;
@@ -223,7 +223,8 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
         return (ahead < 0f ? ahead + MathF.Tau : ahead) <= swept;
     }
 
-    // Whether the charging body is over somebody: its lane's width, from its rump to its antlers
+    // Whether the charging body is over somebody: its lane's width, from its rump to its antlers. Behind its start, off the
+    // marked lane, its rump hits nobody
     private bool RunOver(Vector2 at)
     {
         var offset = at - body.Ground;

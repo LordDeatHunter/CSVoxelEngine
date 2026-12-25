@@ -48,7 +48,8 @@ public static class DungeonDiscovery
             var (x, z) = pyramid.EntranceMouth;
             added |= marks.Add(new DungeonMark(PyramidMark, x, z));
         }
-        foreach (var garden in GardenPlacement.SitesNear((int)MathF.Floor(eye.X), (int)MathF.Floor(eye.Z), r))
+        foreach (var garden in GardenPlacement.SitesNear((int)MathF.Floor(eye.X), (int)MathF.Floor(eye.Z),
+                     r + (int)GardenConfig.HillRadius))
         {
             if (MathF.Abs(eye.Y - garden.BaseY) > GardenConfig.DiscoverHeightBlocks) continue;
             var (x, z) = garden.Mouth;

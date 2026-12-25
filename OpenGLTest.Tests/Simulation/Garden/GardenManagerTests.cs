@@ -187,7 +187,7 @@ public sealed class GardenManagerTests
     {
         var gardens = Authoritative(out _);
         gardens.Update(1f, [new StubTarget(new Vector3(site.CenterX + 4000f, site.BaseY, site.CenterZ))]);
-        Assert.Empty(gardens.Records.Where(r => r.Key == site.Key));
+        Assert.DoesNotContain(gardens.Records, r => r.Key == site.Key);
 
         var (x, z) = site.Mouth;
         gardens.Update(GardenConfig.ScanSeconds, [new StubTarget(new Vector3(x + 0.5f, site.BaseY + 2f, z + 0.5f))]);

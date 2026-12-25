@@ -5,7 +5,7 @@
   // The Lost Garden's rooted flower (SpitterBloom, GardenMobConfig): grows from a floor, a wall or a ceiling, spits a fan
   // of seeds and shuts for a moment, when a blow does it little. Spawned by the dungeon only (GardenMobManager).
   // Placeholder model from tools/generate-garden-mob-models.py (USER_TODO.md)
-  "blood": { "color": [0.55, 0.12, 0.32] },
+  "blood": { "color": [140, 31, 82] },
   "hp": 126,
   "thornProof": true,
   "loot": "spitter_bloom",

@@ -294,7 +294,7 @@ internal sealed class ClientMirror
                 if (existing is SkeletonKing king) king.MirrorNet(entry.ItemId);
                 if (existing is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
                 if (existing is Mummy mummy) mummy.MirrorNet(entry.ItemId);
-                if (existing is GardenMob garden) garden.MirrorNet(entry.ItemId);
+                if (existing is GardenMob gardenMob) gardenMob.MirrorNet(entry.ItemId);
                 if (existing is TrainingDummy dummy) MirrorDummy(dummy, entry);
                 if (!_serverMode && existing.Health < before)
                     Strikes.ShowDamageNumber(existing, before - existing.Health);
@@ -793,7 +793,7 @@ internal sealed class ClientMirror
         if (mob is SkeletonKing king) king.MirrorNet(entry.ItemId);
         if (mob is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
         if (mob is Mummy mummy) mummy.MirrorNet(entry.ItemId);
-        if (mob is GardenMob garden) garden.MirrorNet(entry.ItemId);
+        if (mob is GardenMob gardenMob) gardenMob.MirrorNet(entry.ItemId);
         if (mob is TrainingDummy dummy) MirrorDummy(dummy, entry);
         return mob;
     }

@@ -68,8 +68,8 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
     {
         get
         {
-            var height = 0.5f * GardenBossConfig.BoulderGravity * Left * Left;
-            return height > Inner ? null : height;
+            var falling = MathF.Sqrt(2f * Inner / GardenBossConfig.BoulderGravity) - Left;
+            return falling < 0f ? null : MathF.Max(0f, Inner - 0.5f * GardenBossConfig.BoulderGravity * falling * falling);
         }
     }
 

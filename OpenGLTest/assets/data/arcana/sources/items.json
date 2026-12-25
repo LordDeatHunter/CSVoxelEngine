@@ -369,6 +369,11 @@
       "soul": 4,
       "earth": 4
     },
+    "lost_garden_map": {
+      "growth": 8,
+      "time": 4,
+      "air": 4
+    },
     "clock": {
       "time": 16,
       "metal": 8

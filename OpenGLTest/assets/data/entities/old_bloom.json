@@ -6,7 +6,7 @@
   // three hearts of a third each, hurt only while its petals are open. A minute or two of hitting with the magmasteel
   // kit; the players in the hall scale it when it wakes (GardenBossConfig).
   "blood": { "color": [255, 174, 60] },
-  "hp": 3300,
+  "hp": 3600,
   "weakTo": ["burning"],
   "thornProof": true,
   "loot": "old_bloom",

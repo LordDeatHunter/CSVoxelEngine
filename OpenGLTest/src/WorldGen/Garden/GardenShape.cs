@@ -24,7 +24,7 @@ internal static class GardenShape
 
     /// <summary>The most rows the garden fills over and under its ground.</summary>
     internal const int MaxUp = GardenConfig.HillMaxRows + GardenConfig.TreeRows;
-    internal const int MaxDown = (int)(GardenConfig.KeelDepth + GardenConfig.KeelNoiseRows) + SkyIslandConfig.IslandStalactiteMax
+    internal const int MaxDown = (int)(GardenConfig.KeelDepth + GardenConfig.KeelNoiseRows + SkyIslandConfig.IslandStalactiteMax)
                                  + SkyIslandConfig.SkyVineMaxLength + 2;
 
     // Offsets into the shared noises, so the hill does not repeat the land round it

@@ -73,8 +73,13 @@ public sealed class GardenWorldTests
             });
     }
 
-    private static bool MeetsHill(GardenSite site, int minX, int minZ, int maxX, int maxZ, int y) =>
-        minX <= site.MaxX && maxX >= site.MinX && minZ <= site.MaxZ && maxZ >= site.MinZ && y >= site.BottomY && y <= site.TopY;
+    // The garden's land is a disc: an island past the corner of its box is clear of it
+    private static bool MeetsHill(GardenSite site, int minX, int minZ, int maxX, int maxZ, int y)
+    {
+        var dx = Math.Clamp(site.CenterX, minX, maxX) - site.CenterX;
+        var dz = Math.Clamp(site.CenterZ, minZ, maxZ) - site.CenterZ;
+        return dx * dx + dz * dz <= GardenShape.Reach * GardenShape.Reach && y >= site.BottomY && y <= site.TopY;
+    }
 
     [Fact]
     public void Every_generated_chunk_holds_the_cells_the_point_query_answers_and_one_whole_waystone() => TestGardens.WithFirst(site =>

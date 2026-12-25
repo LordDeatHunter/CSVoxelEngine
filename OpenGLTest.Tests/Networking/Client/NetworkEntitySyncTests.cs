@@ -1057,8 +1057,9 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.True(boss.TryTakeCue(out var cue));
         Assert.Equal(GardenBossCue.BackHit, cue);
 
+        // Gone from the list it falls: the client plays its death out
         _world.ClientMirror.ApplyNetworkEntities([]);
-        Assert.Empty(_world.GardenBosses);
+        Assert.True(boss.IsDying);
     }
 
     [Fact]

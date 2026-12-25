@@ -641,7 +641,7 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   parts of the boss's own rig (`GardenProps`, groups `Root_1`, `Root_2`...), so a boulder can only land in its disc.
 - **The boulder fall** (`BoulderFall`), shared: a ring runs out over the floor (jump it), dust trickles over marked discs and
   boulders drop on them, under the fighters first; they shatter and leave nothing.
-- **Old Bloom** (`old_bloom.json`, hp 3300): rooted in the middle, never turns. Its health is three hearts of a third each,
+- **Old Bloom** (`old_bloom.json`, hp 3600): rooted in the middle, never turns. Its health is three hearts of a third each,
   a third of a turn apart. Covered, nothing hurts it. A turn is every attack its phase knows, the quake last, then its
   petals peel slowly open (`Open`) and it rests `BloomRestSeconds`; a blow then lands on the living heart that looks toward
   the striker and never spills past it. A heart's death covers the others at once and starts the next phase: thorn seeds
