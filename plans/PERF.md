@@ -141,6 +141,24 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-25 OpenGL against Vulkan (dev desktop, branch vulkan-backend)
+
+RTX 3070 (driver 621.47), i5-12600KF, 1920x1080, High, VSync off, `VOXEL_TIME=147`, Release on .NET 10, `tools/perf-bench.py`, 4 interleaved
+pairs, warm shader caches. Mean of the rounds, with the 99% interval of the frame-time difference:
+
+| phase | OpenGL fps | Vulkan fps | frame ms | 1% low fps | main thread ms | GPU ms |
+|---|---|---|---|---|---|---|
+| settled at spawn | 384 | 422 | 2.60 -> 2.37 (-0.23 +-0.05) | 250 -> 281 | 0.99 -> 1.22 | 2.52 -> 2.27 |
+| sprint flight, streaming | 304 | 342 | 3.29 -> 2.92 (-0.36 +-0.05) | 134 -> 141 | 1.99 -> 2.03 | 3.02 -> 2.70 |
+| cave biomes | 733 | 825 | 1.37 -> 1.21 (-0.15 +-0.12) | 315 -> 270 (noise) | 0.98 -> 1.07 | 1.26 -> 1.03 |
+
+- Peak memory 5.5 -> 5.8 GB. Start to first screenshot and exit 5.2 -> 4.8 s (4 pairs), 6.3 s once with an empty `vulkan-cache`.
+- The gain is the GPU's; the main thread does slightly more on Vulkan (`worldPass`, `entityPass`, `bloomPass`), so a scene the CPU limits gains less.
+- `uiPass` reads 0.005 ms against 0.05 on the GPU: the two timers bound short passes differently, so compare frames, not small passes.
+- What mattered while building it: `vkQueuePresentKHR` costs 0.2 ms of the calling thread, so it runs on `PresentThread` (caves 643 -> 820
+  fps, one run each); uniforms are copied into the card's memory at about 1 us per 3 KB, so arrays sit in a block of their own (`entityPass`
+  while flying 0.40 -> 0.22 ms).
+
 #### 2026-12-24 Cave chambers (headless, branch cave-shapes, a busy shared desktop)
 
 - `CaveOpennessProbe` (3 seeds, 144 chunks per band, `DOTNET_TieredCompilation=0`), before the chambers -> the first
