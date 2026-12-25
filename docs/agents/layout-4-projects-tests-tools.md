@@ -74,7 +74,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   DropListExtensions (a drop list read as the items in its piles),
                                #   TestProcessQos (opts the test process out of Windows' background throttling, which starved chunk generation),
                                #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
-                               #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, TestGardens (real and made-up Lost Gardens), SkyZoneFinder (sky zones under the seed),
+                               #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, StillMob, TestGardens (real and made-up Lost Gardens), SkyZoneFinder (sky zones under the seed),
                                #   the stand-and-trade combat model: Kit (a worn kit and weapon), Foe (a mob's health, hit
                                #   and pace) and CombatModel (hits to die, blows to kill, the edge between them),
                                #   GeneratedCells (generated chunks on demand for the waterfall tests' cell reads),
@@ -222,6 +222,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
                                #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
                                #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
+                               #   a garden's key, gate and scene for those inside, near and skipping: GardenGateServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
                                #   a circle bound on the server, a refused bind, a held spray seen by a second client and
                                #   a first cast told to the caster alone: SpellCircleServerTests;
@@ -251,6 +252,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the bow string's geometry (BowStringTests), pick grip and recovery (PickaxeMotionTests),
                                #   eating reach and once-per-bite crumbs (EatingPoseTests), the bandage wrap's rest-to-rest
                                #   motion, winding, strip growth, heal cue, unwind and re-press (WrapPoseTests)
+    Scenes/                    # a scene's camera: ends by itself, changes the view only in the black (SceneCameraTests)
     Climate/                   # the climate: gauges, threshold, hits, slowdown, zones, the probe (hot water's warmth and its
                                #   afterglow), protection, the frost crystals' easing, melt and flash (FrostVignetteTests)
   Railway/                     # the track rules (TrackPlannerTests: straight and arc spans, arc length, every limit, bridged
@@ -318,7 +320,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
                                #   natural spawns refused inside (PyramidManagerTests)
     Garden/                    # GardenManagerTests: the lock and the placing rule in a real world too, the save, a client's copy,
-                               #   discovery, natural spawns refused inside
+                               #   discovery, natural spawns refused inside; GardenProgressTests: any order of rooms and keys; GardenPlayTests:
+                               #   key gates, fights, scenes, the save, the scene's camera
     Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,
                                #   despawn reports; the floor locks (TowerRulesTests, SkeletonPileManagerTests,
                                #   TowerBlockWriterTests, TowerManagerTests, TowerManagerSaveTests: stations.json); the
@@ -529,6 +532,8 @@ tools/                                # asset generators: models, animation clip
   generate-pyramid-map-art.py         # placeholder pyramid map item (the tower map's parchment, a stepped pyramid, a red X); --check
   generate-lost-garden-map-art.py     # placeholder Lost Garden map pin (a hill with a leafed doorway) and map item; --check
   generate-garden-blocks-art.py       # placeholder tiles and glow masks of the Lost Garden's blocks; USER_TODO.md; --check
+  generate-garden-key-art.py          # placeholder small key skin and HUD strip icons of the Lost Garden; USER_TODO.md
+  generate-garden-sfx.py              # placeholder sounds of the Lost Garden's gates and keys (garden_*.wav); USER_TODO.md
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue

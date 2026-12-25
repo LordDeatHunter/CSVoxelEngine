@@ -359,8 +359,17 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       SiteLocks.cs             # the world's one site lock over the pyramids and the Lost Gardens (ChunkManager.SiteLock)
       Garden/                  # the Lost Gardens' rules, namespace VoxelEngine.Simulation.Garden (see "Lost Gardens" in
                                #   layers-and-structures.md)
-        GardenManager.cs       # a record per garden players came near: the lock, the placing rule, Conquer, saves, the wire
-        GardenRecord.cs        # what a world remembers of a garden: conquered, the gate cells still to clear
+        GardenManager.cs       # a record per garden players came near: the lock, the placing rule, a hand on a gate, Conquer, saves,
+                               #   the wire; ticks the rest of this folder
+        GardenRecord.cs        # what a world remembers of a garden: conquered, its progress, the gate cells still to clear
+        GardenProgress.cs      # GL-free rules: finished rooms, the key ring per floor, opened gates; saved and mirrored
+        GardenGates.cs         # opens, rattles and sweeps gates, grows and drops a fight's vines (GardenGateAnswer, GardenGateToast:
+                               #   what a shut gate tells the hand on it)
+        GardenRooms.cs, GardenKeys.cs  # a rest room finished by walking in, a floating key taken; where a key floats
+        GardenFights.cs        # when a fight room's fight starts, resets and is won; the hooks to the garden mobs
+        GardenFight.cs, GardenFightState.cs, GardenWaves.cs  # one running fight, how it stands, what each wave sends
+        GardenScenes.cs        # who watches a finished floor's scene and when they are back
+        GardenShow.cs, GardenShowKind.cs  # one thing to show and sound of a garden, for every side with a screen
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
         SkeletonManager.cs     # the skeletons: forced spawn only (Spawn(position), under the hard cap), the rake at
                                #   its impact, the arrows (MobMissiles), loot, despawn, client mirrors; no ring spawn; reports a
@@ -498,6 +507,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ForgeView.cs           # open flag, the kind, the station (pool, bare-handed), its name, its stack and the recipes offered for it (or the
                                #   molten metals and the pick), hover, transition
         ForgeLayout.cs         # canvas geometry of the panel, the card grid and CLOSE, and HitAt; ForgeHitKind.cs
+      Garden/                  # the Lost Garden strip, GL-free: GardenStrip (slide, filling leaves, flying key), GardenReadout
       Hud/                     # HUD widgets: chat, clock, compass, crosshair state,
                                #   toasts, hotbar feedback, look label, tooltips, screenshots
         LookAspects.cs         # the look label's aspect line for the Codex Arcana's holder: amounts when studied, else unstudied
@@ -651,7 +661,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, circle screen, waystone, forge, chat, menu)
       VisualDirector.cs        # runs a VisualScenario inside the live game
       ScenarioAim.cs           # GL-free: the look that faces the nearest live mob (the aim op)
-      ScenarioGarden.cs        # GL-free: the garden op's stand in a space of the nearest Lost Garden
+      ScenarioGarden.cs        # GL-free: the garden op's stand in a space or before a gate of the nearest Lost Garden, and gardenplay
       ScenarioRails.cs         # the track, cart, ride and cartspeed ops: spans laid by the player's rules (an embankment
                                #   built under them on request), carts set and ridden
       ScenarioChannel.cs       # a scenario's channel op: the right button held while the look sweeps, frames saved in a row
@@ -815,6 +825,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenBossKind.cs      # which boss waits below
         GardenCells.cs         # the one cell function the chunk stamp and every point query share
         GardenDressing.cs      # what fills a space: bulging walls, roots, vines, moss, plants, clear door lanes
+        GardenFurniture.cs     # a key room's pedestal and chest, a rest room's sitting place
         GardenLights.cs        # where the lamps and torches hang, so no turf is dark
         GardenWalls.cs         # which wall block a cell is
         GardenStair.cs         # the spiral stair round a root

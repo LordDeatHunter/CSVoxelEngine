@@ -677,7 +677,7 @@ covers its two shell cells with `CoverBlocks` more on every side; the mouth is t
 - `GardenLayout.Links` (`GardenLink`: `A` on the mouth's side, `B` behind it, `Kind`, `Facing`, `GateCells`). A gate is
   three by three `garden_gate_leaves` with its kind's heart in the middle (`GardenPalette.GateBlock`). `Puzzle` and `Fight`
   gates open when the room before them (`A`) is done, `Key` takes any small key, `Symbol` every room of the floor, `Boss`
-  the boss's death. Nothing opens a gate yet but the conquest.
+  the boss's death (see "Playing one" below).
 - **Keys.** The small keys are one shared ring, any key opens any lock, so `GardenKeyDeal` accepts a deal only when no order
   of spending can strand the players (`IsSolvable`, every order); it adds a key to a puzzle or fight, or takes a lock off,
   until that holds. A room hands out its key when `GivesKey`.
@@ -700,17 +700,47 @@ keeps a `GardenRecord` per garden a player came near.
   asks it: `BlockPlacer.RefusedByGarden` (hands, both halves of a pair), `WorldItemUse.PourFluidCell` and `PlantTree`,
   `RailwaySystem.IsRefused` (the ghost too) and `TempWebs.Refused`. A new way of placing must ask it as well.
 - Hostile mobs never spawn naturally inside (`MobCaps.AllowsNaturalSpawnAt`), conquered or not.
-- `Conquer(record)` lifts lock and rule, raises `Conquered` and clears every gate still standing. No boss calls it yet;
-  `/conquer lost_garden` does, for the garden the player stands by.
+- `Conquer(record)` lifts lock and rule, finishes every room, ends the fights, raises `Conquered` and opens every gate
+  still standing. No boss calls it yet; `/conquer lost_garden` does, for the garden the player stands by.
 
-Conquests are saved (`StationSaveData.Gardens`). The station snapshot carries every tracked garden as the few numbers its
-site is built from (`WriteNet`), so a client lays the same rooms out and predicts both rules.
+**Playing one.** Tuning `GardenPlayConfig`; everything is decided by the authoritative side and shared by everyone.
+- *Progress.* `GardenRecord.Progress` (`GardenProgress`, three bit masks): finished rooms, keys taken, gates opened, each
+  once and for good. Other systems call `FinishRoom(spaceIndex)` (idempotent), `IsFinished`, `HasOpened(linkIndex)` and
+  listen to `RoomFinished`; the bud and thorn gates behind a finished room open by themselves. `KeysOn(floor)` is keys taken
+  less key gates opened there.
+- *Gates.* `GardenGates` keeps a gate's nine blocks solid while it opens (`GateOpenSeconds`), then sweeps them to air through
+  `TowerBlockWriter`. A click reaches `GardenManager.UseGate` through the right-click chain (`BlockInteractions`, blocks with
+  the `withers` flag): it spends a key, or the gate rattles and `GardenGateToast` says what it waits for.
+- *Rooms.* `GardenFurniture` puts the pedestal and a `garden_chest` in a key room and a sitting place in a rest room.
+  `GardenRooms` finishes a rest room that is walked into and hands a floating key (`GardenKeys.SpotOf`, a key room's from the
+  start, another `GivesKey` room's once it is finished) to whoever comes near. A key nobody takes waits. A puzzle room is
+  finished by whoever calls `FinishRoom`.
+- *Fights.* `GardenFights` starts one when a living, walking player is well inside an unfinished fight room and nobody
+  stands in its doorway: thorn vines fill the doorway layer behind the gate's, then two or three waves (`GardenWaves`, from the
+  site's hash and the players inside). Nobody living left inside calls it off (mobs fade, vines fall, it starts over); beating
+  the last wave finishes the room. The mobs come through two hooks, `SpawnMob` and `LivingMobs`: **without them no
+  fight starts**. A mob that got out of the room fades. A manager must neither save nor despawn a mob `Owns(mob)` answers for.
+- *The floor scene.* `GardenScenes`: a beat after a floor's last room every living player inside watches its symbol gate open.
+  `IMobTarget.InScene` spares them: no damage (`PlayerHealth.Spared`), no hit, shove or push, no mob notices them, and a server
+  takes only a letting go or `SceneSkip` from them. The clock alone ends it; a skip, a death or a leaving ends it for that
+  player. With nobody inside the gate just opens. Not saved: a finished floor with a shut gate plays it on the next visit.
+- *What is seen.* Everything that moves is one `GardenShow` (`GardenManager.Shown`), played by `Effects/Garden/GardenEffects`
+  on every side with a screen: a `GardenGateShow` takes the cells out of the chunk mesh (`SwingingCells`) and `GardenPass`
+  draws them from their own block models, the heart cut out of its tile (`GardenHeartShapes`, `GardenHeartMotion`), the
+  leaves browning and shrinking ring by ring (`GardenWither`). The scene's view is `Player/Scenes/SceneCamera`, a reusable
+  temporary camera, on the shot of `GardenSceneShot`, which stays short of the first block in its way.
+
+What was done is saved with the conquests (`StationSaveData.Gardens`; a running fight or opening is not: opened gates are
+swept and vines cleared on load). The station snapshot carries every tracked garden as the few numbers its site is built from
+and its progress (`WriteNet`), so a client lays the same rooms out and predicts the rules, the ring and the gates.
 
 **Finding one.** `/locate lost_garden`, the discovered mark and the lost garden map (see `player-systems.md`) all name the
 column before the mouth (`GardenSite.Mouth`).
 
 Tests: `GardenLayoutTests` (cover, one tree, key orders), `GardenCellsTests` (whole locked walls, a walk to every room, no
-dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `GardenManagerTests` and
-`GameServerTests.AConqueredGardenOpensForEveryClientIncludingOneThatJoinsLater`. `visual-examples/lost-garden.json` films it.
+dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `GardenManagerTests`,
+`GardenProgressTests` (any order of rooms and keys), `GardenPlayTests` (gates, fights, scenes, the save),
+`GardenGateServerTests` (loopback) and `GameServerTests.AConqueredGarden...` / `AGardensProgress...`.
+`visual-examples/lost-garden.json` films the place, `lost-garden-gates.json` every gate, a key, a fight and the scene.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.
