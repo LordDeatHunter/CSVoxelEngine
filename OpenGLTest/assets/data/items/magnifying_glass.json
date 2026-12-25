@@ -1,8 +1,8 @@
 {
-  // The magnifying glass: a right-click opens a search, and while the glass is held the nearby chests that hold nothing of
-  // that name are drawn dark (ChestFilter).
+  // The magnifying glass: a right-click opens a search, and while the glass is held the nearby chests that hold something
+  // of that name are drawn gold and the others a little dimmed (ChestFilter).
   "name": "Magnifying Glass",
-  "description": "Right-click to search the nearby chests. While you hold it, those without a match go dark.",
+  "description": "Right-click to search the nearby chests. While you hold it, those with a match glow gold and the others dim.",
   "texture": "assets/textures/items/magnifying_glass.png",
   "use": { "action": "filter_chests" }
 }

@@ -40,6 +40,10 @@ Skeleton King's bone volley from the orbit camera.
 scenario-only framing (`Camera.TestFrameFromSide`): the camera stands to the player's right and looks across the lane
 ahead of it, while the player keeps aiming along its own look, so a cast is filmed in profile.
 
+`chestfill` (`{ "op": "chestfill", "pos": [x, y, z], "block": "item/flint", "count": 3 }`) puts items into the chest at that cell
+and `glassfilter` (`{ "op": "glassfilter", "text": "flint" }`, `""` clears) sets the magnifying glass's search term as its
+screen's CONFIRM does; the glass has to be in a hand for it to show (`visual-examples/magnifying-glass.json`).
+
 `chestwobble` (`{ "op": "chestwobble", "pos": [x, y, z] }`) plays the locked-chest rattle on the chest at that cell
 (`ChestLids.Wobble`; ignored while its lid is open or moving), which nothing in play triggers yet;
 `visual-examples/chests.json` films it with the lid's open and close.

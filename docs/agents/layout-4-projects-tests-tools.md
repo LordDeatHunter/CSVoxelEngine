@@ -306,7 +306,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a result waiting for its collect item, sweep, save, wire; the pool station (PoolStationTests)
     Chests/                    # chests, tower chests, the underground ruin chests' cave biome tables (CaveChestTests) and
                                #   the lid: open while viewed, the wobble, the model's facing, no chunk quads (ChestLidTests),
-                               #   the magnifying glass's dark chests (ChestFilterTests)
+                               #   the magnifying glass's gold and dimmed chests (ChestFilterTests)
     Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
                                #   natural spawns refused inside (PyramidManagerTests)
     Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,

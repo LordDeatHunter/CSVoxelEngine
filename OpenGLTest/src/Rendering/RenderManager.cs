@@ -166,6 +166,9 @@ public class RenderManager : IDisposable
     private float _drawHitFlash = float.NaN;
     private Vector4 _drawStatusTint = new(float.NaN);
     private Vector4 _drawChampionAura = new(float.NaN);
+    // The magnifying glass's look (uGold, uLitShare) the plain program was last told; only the chests set it
+    private Vector4 _drawGold = new(float.NaN);
+    private float _drawLitShare = float.NaN;
     // A 1x1 white mask: what a self-lit draw (EntityLightSample.Glows) glows through
     private uint _whiteMask;
     private uint _drawEmissiveMask;
@@ -316,6 +319,8 @@ public class RenderManager : IDisposable
     private int _locHitFlash;
     private int _locStatusTint;
     private int _locChampionAura;
+    private int _locGold;
+    private int _locLitShare;
     private int _locAlphaCutoff;
     private int[] _locPointPos = [];
     private int[] _locPointColor = [];
@@ -559,6 +564,8 @@ public class RenderManager : IDisposable
         _opaqueChunks = new ChunkWorldProgram(new Shader(gl, vs, fs, OpaqueChunkDefines));
         _translucentChunks = new ChunkWorldProgram(new Shader(gl, vs, fs, ChunkDrawDefines));
         InitWorldProgram(worldShader);
+        // The gold tint's floor: a plain-program uniform (chunks never take the tint), set once
+        worldShader.SetUniform("uGoldFloor", ChestConfig.FilterGoldFloor);
         // uFlash is only ever non-zero for a primed-TNT draw, which never goes through a chunk program. The opaque
         // passes punch the leaf tiles' holes; the translucent one blends glass's faint interior instead of discarding
         // it away. All set once: nothing else on these programs ever writes them.
@@ -588,6 +595,8 @@ public class RenderManager : IDisposable
         _locHitFlash = worldShader.GetUniformLocation("uHitFlash");
         _locStatusTint = worldShader.GetUniformLocation("uStatusTint");
         _locChampionAura = worldShader.GetUniformLocation("uChampionAura");
+        _locGold = worldShader.GetUniformLocation("uGold");
+        _locLitShare = worldShader.GetUniformLocation("uLitShare");
         _locAlphaCutoff = worldShader.GetUniformLocation("uAlphaCutoff");
         _locPointPos = worldShader.GetUniformArrayLocations("uPointPos", LightingConfig.MaxPointLights);
         _locPointColor = worldShader.GetUniformArrayLocations("uPointColor", LightingConfig.MaxPointLights);
@@ -1078,8 +1087,8 @@ public class RenderManager : IDisposable
     /// these and every later world pass in the frame inherits them. Everything it reads is final
     /// by then: <see cref="FrameLighting.SetLighting"/> (including <c>_nearShadow.ViewProj</c>) runs before
     /// <see cref="BeginFrame"/>, and nothing in a world pass writes these fields.
-    /// <c>uFlash</c>/<c>uHitFlash</c>/<c>uStatusTint</c>/<c>uChampionAura</c> are entity-only (primed TNT / hurt,
-    /// status-affected or champion mobs), so they are reset on the plain program alone.
+    /// <c>uFlash</c>/<c>uHitFlash</c>/<c>uStatusTint</c>/<c>uChampionAura</c>/<c>uGold</c>/<c>uLitShare</c> are entity-only
+    /// (primed TNT / hurt, status-affected or champion mobs, chests under a magnifying glass), so they are reset on the plain program alone.
     /// Leaves <c>worldShader</c> bound, which is what every caller assumes.
     /// </summary>
     internal void ApplyFrameUniforms()
@@ -1094,6 +1103,7 @@ public class RenderManager : IDisposable
         ApplyFrameUniformsTo(worldShader, _locPointPos, _locPointColor, _locBlockLightPalette);
         worldShader.SetUniform(_locFlash, 0f);
         SetDrawLook(0f, Vector4.Zero, Vector4.Zero);
+        SetDrawFilter(Vector4.Zero, 1f);
     }
 
     /// <summary><see cref="InitWorldProgram"/> for a CHUNK_DRAW variant, plus the two uniforms only a chunk program
@@ -1235,6 +1245,22 @@ public class RenderManager : IDisposable
         if (championAura == _drawChampionAura) return;
         worldShader.SetUniform(_locChampionAura, championAura);
         _drawChampionAura = championAura;
+    }
+
+    /// <summary>The magnifying glass's look on the coming plain-program draw (<c>ChestPasses</c>), each uniform written only
+    /// when it changes: <c>uGold</c> (rgb a linear color, a its share, 0 = none), a gold no light, sun or shadow touches,
+    /// and <c>uLitShare</c>, the share of its lit color the draw keeps (1 = all). Whoever sets them puts them back to zero
+    /// and 1 after its draws, so a draw that sets neither shows neither.</summary>
+    internal void SetDrawFilter(Vector4 gold, float litShare)
+    {
+        if (gold != _drawGold)
+        {
+            worldShader.SetUniform(_locGold, gold);
+            _drawGold = gold;
+        }
+        if (litShare == _drawLitShare) return;
+        worldShader.SetUniform(_locLitShare, litShare);
+        _drawLitShare = litShare;
     }
 
     /// <summary>Switches the plain world program to the instanced entity draws (<see cref="EntityInstanceBatch"/>): its

@@ -555,6 +555,22 @@ public sealed class VisualScenario
             },
             "chest" => ReadChest(element, index),
             "chestwobble" => new VisualStep { Op = "chestwobble", Pos = ReadPos(element, index, "chestwobble") },
+            // Count of the item "block" names put into the chest at pos, as a hand would stack it
+            "chestfill" => new VisualStep
+            {
+                Op = "chestfill",
+                Pos = ReadPos(element, index, "chestfill"),
+                Block = ReadGiveBlock(element, index),
+                Count = ReadGiveCount(element, index),
+            },
+            // The magnifying glass's search term, as its screen's CONFIRM sets it ("" clears it)
+            "glassfilter" => new VisualStep
+            {
+                Op = "glassfilter",
+                Text = element.TryGetProperty("text", out var glassText) && glassText.ValueKind == JsonValueKind.String
+                    ? glassText.GetString()!
+                    : throw new InvalidOperationException($"Step {index} (glassfilter) needs a 'text' string."),
+            },
             // Another player standing at pos (the eye), facing yaw: Block is what it holds ("block", optional), Parts the
             // gear it wears ("wear": item names) and Action what a client is told it did: "use" starts the held item's
             // timed use, "letgo" ends it early and "landed" is the use taking effect

@@ -738,12 +738,24 @@ scissor instead. See "Map and minimap" in `player-systems.md`.
 `SelectionPulseMinOpacity` (70 %) and full opacity, one breath every `SelectionPulsePeriodSeconds`:
 `selection-fragment.glsl` scales the outline's `uOpacity` by `1 - uPulseDepth * (0.5 + 0.5 sin)` of
 `uTime`, and `SelectionPulse` is its GL-free twin (`Depth(mining)` is what
-`SelectionPasses.RenderBlockSelection` uploads, `Opacity` the curve). While the block is being mined
+`SelectionPasses.RenderQueuedOutlines` uploads, `Opacity` the curve). While the block is being mined
 (`LeftClickAction.IsBreaking`, passed as `RenderBlockSelection`'s `mining`) the depth is 0, so the
 outline holds steady at full and the crack overlay stays readable; the face highlight (`uDisplayMix`
 1) never pulses. The outline beams draw with back faces culled, so each pixel blends exactly one
 face of a beam: with both faces blended an alpha `a` read as `1-(1-a)^2` and the breath all but
 vanished. `SelectionPulseTests`, `visual-examples/selection-pulse.json` (`VOXEL_TIME=147`).
+
+**The outline over water and glass.** The face highlight, the cracks and the pops draw before the translucent pass, which
+refracts and absorbs them with the block they lie on. The outline must not: drawn there it ended up in the scene copy, and
+the water composed its bent, absorbed look and its reflection over it. So `SelectionPasses.RenderBlockSelection` only queues
+the outline, and `RenderQueuedOutlines` draws it right after `TerrainPasses.RenderWorldTranslucent`, before the clouds and the
+particles. Water, glass and ice write depth, which would hide it there, so the GL depth test is off for that draw and
+`selection-fragment.glsl` (`uSceneDepthTest`, `uSceneDepth`) tests each fragment against the scene's depth copied just before
+the translucent pass: solid terrain, entities and the held item still hide it. The pass takes that copy for the water's
+refraction anyway; with an outline waiting and only glass or unseen water in view it copies the depth alone
+(`outlineWaits`, `CopiedSceneDepth`), and with nothing translucent in view the outline takes the ordinary depth test. The
+outline stands on the true cell, the one the click hits, so the refracted block can sit a few pixels off it.
+`visual-examples/outline-water.json` (`VOXEL_TIME=147`) films it from above, from under water and through glass.
 
 **Warm sun, cool shade.** The day's direct sun (`LightingConfig.DaySunSrgb`) is warm and the sky ambient
 (`DayAmbientSrgb`, the hemispheric fill below) a brighter, cool blue, so a sunlit face reads warm and a face in shade

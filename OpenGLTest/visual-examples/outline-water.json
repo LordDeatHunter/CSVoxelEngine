@@ -1,0 +1,53 @@
+{
+  // The selection outline and the translucent surfaces: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/outline-water.json
+  // on both renderers (VOXEL_RENDERER=vulkan). Shots land in visual/outline-water/. A pool five deep in a flat test world,
+  // a submerged stone pillar in it, a stone on its far bank and a pane wall of glass beside it. The outline has to read
+  // clearly over the water on the pillar's top seen steeply and at a grazing angle from above and seen from under water, on
+  // the bank stone seen from under water, on the bank's floor block (half under water), and through glass; its far edges stay
+  // hidden behind the solid block itself. The last shot mines the pillar: the cracks still show under the water.
+  "testWorld": {
+    "floor": { "thickness": 12 },
+    "shapes": [
+      { "shape": "box", "block": "water", "min": [-5, -4, -8], "max": [5, 0, -3] },
+      { "shape": "box", "block": "stone", "min": [0, -4, -5], "max": [0, -2, -5] },
+      { "shape": "box", "block": "stone", "min": [-3, -4, -5], "max": [-3, -1, -5] },
+      { "shape": "box", "block": "stone", "min": [3, 1, -2], "max": [3, 1, -2] },
+      { "shape": "box", "block": "glass", "min": [10, 1, -5], "max": [12, 3, -5] },
+      { "shape": "box", "block": "stone", "min": [13, 1, -6], "max": [13, 1, -6] }
+    ]
+  },
+  "steps": [
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 3, -1.5], "yaw": -90, "pitch": -53 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "teleport", "pos": [0.5, 3, -1.5], "yaw": -90, "pitch": -53 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "above-steep" },
+    { "op": "teleport", "pos": [-2.5, 2.2, -0.5], "yaw": -90, "pitch": -29 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "above-grazing" },
+    { "op": "teleport", "pos": [3.5, 2.5, -5], "yaw": 90, "pitch": -36 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "above-bank-block" },
+    { "op": "teleport", "pos": [0.5, -1.5, -7.2], "yaw": 90, "pitch": 0 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "below-pillar" },
+    { "op": "teleport", "pos": [3.5, -1, -5.5], "yaw": 90, "pitch": 35.5 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "below-bank-stone" },
+    { "op": "teleport", "pos": [11.5, 2.6, -2.5], "yaw": -90, "pitch": 0 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "glass-own-edges" },
+    { "op": "teleport", "pos": [14.2, 2.4, -3.2], "yaw": -110, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "stone-past-glass" },
+    { "op": "teleport", "pos": [0.5, 3, -1.5], "yaw": -90, "pitch": -53 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "creative", "on": false },
+    { "op": "give", "block": "item/primitive_pickaxe" },
+    { "op": "mine", "seconds": 0.8 },
+    { "op": "screenshot", "name": "above-mining" }
+  ]
+}

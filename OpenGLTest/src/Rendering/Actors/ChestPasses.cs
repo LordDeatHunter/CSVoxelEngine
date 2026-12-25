@@ -34,6 +34,8 @@ internal sealed class ChestPasses : IDisposable
     // The skin texture of each chest block by block id; 0 for every other block
     private readonly uint[] _skinOfBlock = [];
     private readonly List<(Matrix4x4 Base, Matrix4x4 Lid, uint Skin, Vector3 LightAt)> _draws = [];
+    // The magnifying glass's gold (ChestConfig.FilterGold), decoded once: the world program blends in linear light
+    private static readonly Vector3 Gold = ColorSpace.SrgbToLinear(ChestConfig.FilterGold);
 
     private TextureUnits Units => _owner.Units;
 
@@ -63,8 +65,8 @@ internal sealed class ChestPasses : IDisposable
         }
     }
 
-    /// <summary>Draws the chests the camera can see into the entity pass, those a magnifying glass's
-    /// <paramref name="filter"/> rules out nearly unlit.</summary>
+    /// <summary>Draws the chests the camera can see into the entity pass, lid and all: those holding a match for a
+    /// magnifying glass's <paramref name="filter"/> in its light-free gold, the others near it dimmed.</summary>
     internal void RenderChests(Camera camera, IReadOnlyList<Chunk> chestChunks, ChestLids lids, ChestFilter filter)
     {
         if (camera == null || _base == null || _lid == null) return;
@@ -73,6 +75,8 @@ internal sealed class ChestPasses : IDisposable
 
         _owner.WorldShader.Use();
         _owner.BindEntityTextures(mirror: false);
+        // The eye adaptation brightens the finished frame in the dark; divided out, the gold stays the same there
+        var gold = Gold / _owner.Lighting.EyeExposure;
         var bound = 0u;
         foreach (var (baseMatrix, lidMatrix, skin, lightAt) in _draws)
         {
@@ -83,13 +87,14 @@ internal sealed class ChestPasses : IDisposable
             }
             // One sample per chest, shared by the base and the lid
             var light = _owner.LightAt(lightAt);
-            var share = filter.LightOf(lightAt.BlockCell(), camera.Position);
-            if (share < 1f) light = light with { Sun = light.Sun * share, Block = light.Block * share };
+            var cell = lightAt.BlockCell();
+            _owner.SetDrawFilter(new Vector4(gold, filter.GoldOf(cell, camera.Position)), filter.LitShareOf(cell, camera.Position));
             _owner.SetDrawUniforms(baseMatrix, baseMatrix * viewProj, 1f, light);
             _base.Render();
             _owner.SetDrawUniforms(lidMatrix, lidMatrix * viewProj, 1f, light);
             _lid.Render();
         }
+        _owner.SetDrawFilter(Vector4.Zero, 1f);
         _owner.BindEntityTextures(mirror: false);
     }
 
