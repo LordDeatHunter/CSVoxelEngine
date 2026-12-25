@@ -57,6 +57,10 @@ transparency around the shape.
 - [ ] **Leather set** — `leather_cap.png`, `leather_tunic.png`, `leather_pants.png`, `leather_boots.png`, `leather_gloves.png`.
 - [ ] **Bronze set** — `bronze_cap.png`, `bronze_tunic.png`, `bronze_pants.png`, `bronze_boots.png`, `bronze_gloves.png`.
 - [ ] **Iron set** — `iron_cap.png`, `iron_tunic.png`, `iron_pants.png`, `iron_boots.png`, `iron_gloves.png`.
+- [ ] **Spring boots** — the icon `items/spring_boots.png` and the worn model `models/armor/spring_boots.bbmodel` (its
+  128x128 skin is embedded), both written by `tools/generate-spring-boots-art.py` from the leather boots' art plus steel
+  coils. A replacement icon stays 32x32 in the other boots' pose; a replacement model keeps the groups `ShinL` and
+  `ShinR` with the player's pivots and a full-color skin. Delete the script when either file is hand-made.
 - [ ] **Grippy gloves** — the icon `items/grippy_gloves.png` and the worn model `models/armor/grippy_gloves.bbmodel`
   (its 64x64 skin is embedded), both written by `tools/generate-grippy-gloves-art.py` from texel grids: leather with a
   silk-stitched cuff, a silk wrist wrap and slime on the palm and fingertips. A replacement icon stays 32x32 in the other

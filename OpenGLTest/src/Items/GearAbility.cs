@@ -13,10 +13,12 @@ namespace VoxelEngine.Items;
 /// <see cref="ClearWaterSight"/> in <c>Camera.GearWaterSight</c>, read by <c>FrameLighting</c> through <c>WaterGoggles</c>;
 /// <see cref="WispFriend"/> in <c>IMobTarget.IsWispFriend</c> (<c>Camera</c>, <c>ServerPlayer</c>), read by <c>FireWisp</c>;
 /// <see cref="LedgeClimb"/> in <c>Camera.GearLedgeClimb</c>, read by <c>PlayerPhysics</c> (<c>Player/Ledge</c>), and in
-/// <c>ServerPlayer.LedgeHeld</c>, read by the server's movement rules, fall tracker and intent replay. The byte is full.
+/// <c>ServerPlayer.LedgeHeld</c>, read by the server's movement rules, fall tracker and intent replay;
+/// <see cref="SpringJump"/> in <c>Camera.GearSpringJump</c>, read by <c>PlayerPhysics</c>, and in
+/// <c>ServerPlayer.GearJumpFactor</c>, read by the server's movement rules.
 /// </summary>
 [Flags]
-public enum GearAbility : byte
+public enum GearAbility : ushort
 {
     /// <summary>No ability.</summary>
     None = 0,
@@ -44,4 +46,7 @@ public enum GearAbility : byte
 
     /// <summary>A ledge at head height can be caught, hung from and climbed over (<c>Player/Ledge</c>).</summary>
     LedgeClimb = 128,
+
+    /// <summary>Every jump rises <c>GearConfig.SpringJumpExtraBlocks</c> higher and costs no stamina.</summary>
+    SpringJump = 256,
 }

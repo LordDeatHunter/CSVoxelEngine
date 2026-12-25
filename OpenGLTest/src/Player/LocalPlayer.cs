@@ -292,6 +292,7 @@ internal sealed class LocalPlayer
         Camera.GearMoveFactor = Inventory.Equipment.Stats.MoveFactor;
         Camera.ClimateMoveFactor = _health.Exposure.MoveFactor;
         Camera.GearAirJump = Inventory.Equipment.Has(GearAbility.AirJump);
+        Camera.GearSpringJump = Inventory.Equipment.Has(GearAbility.SpringJump);
         // A dead body lets go of any ledge and falls (singleplayer, and a client from its mirrored health)
         Camera.GearLedgeClimb = !_health.IsDead && Inventory.Equipment.Has(GearAbility.LedgeClimb);
         // A dead body lets go of the hook too, and one in the grapple slot is what [R] throws

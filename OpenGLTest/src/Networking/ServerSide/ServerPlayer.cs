@@ -308,6 +308,10 @@ public sealed class ServerPlayer : IMobTarget
     /// </summary>
     public int AirJumps => Inventory.Equipment.Has(GearAbility.AirJump) ? 1 : 0;
 
+    /// <summary>What this player's worn gear multiplies a jump's speed by (the spring boots'
+    /// <see cref="GearAbility.SpringJump"/>), judged by <see cref="MovementRules"/>.</summary>
+    public float GearJumpFactor => PlayerPhysics.GearJumpFactor(Inventory.Equipment.Has(GearAbility.SpringJump));
+
     /// <summary>Whether this player's worn gear makes the fire wisps friendly (<see cref="GearAbility.WispFriend"/>).</summary>
     public bool IsWispFriend => Inventory.Equipment.Has(GearAbility.WispFriend);
 

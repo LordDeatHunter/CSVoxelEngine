@@ -18,6 +18,9 @@ public static class GearConfig
     /// <summary>Every equipment slot: the armor slots, the accessory slots, then the grappling hook's.</summary>
     public const int EquipmentSlotCount = GrappleSlotIndex + 1;
 
+    /// <summary>How much higher than a plain jump one in spring boots rises (<c>spring_jump</c>), in blocks.</summary>
+    public const float SpringJumpExtraBlocks = 1f;
+
     /// <summary>The most extra max health gear may grant, so a status packet can bound it.</summary>
     public const int MaxHealthBonusCap = 300;
 

@@ -57,12 +57,12 @@ public sealed class MovementState
         JumpApexScale = 1f;
     }
 
-    /// <summary>How much higher than a plain jump this player's jumps climb right now: its status effects' jump
-    /// factor squared over their gravity factor (a self cast's light step), never below 1. Kept at the highest seen
+    /// <summary>How much higher than a plain jump this player's jumps climb right now: its status effects' and worn
+    /// gear's jump factor squared over the gravity factor (a self cast's light step, spring boots), never below 1. Kept at the highest seen
     /// until the airtime ends, so a ward that runs out mid-jump does not throw the body back.</summary>
     public float JumpApexScale { get; private set; } = 1f;
 
-    /// <summary>Notes the jump apex scale the player's effects give now (see <see cref="JumpApexScale"/>).</summary>
+    /// <summary>Notes the jump apex scale the player's effects and gear give now (see <see cref="JumpApexScale"/>).</summary>
     public void NoteJumpApexScale(float jumpFactor, float gravityFactor) =>
         JumpApexScale = MathF.Max(JumpApexScale, MathF.Max(1f, jumpFactor * jumpFactor / MathF.Max(0.05f, gravityFactor)));
 

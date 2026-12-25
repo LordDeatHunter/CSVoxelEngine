@@ -4507,6 +4507,79 @@ public sealed class GameServerTests : IDisposable
         Assert.Single(inbox.PlayerCorrections);
     }
 
+    // Clears the cells over the arena's own cleared rows, so a jump that climbs past them meets no ceiling
+    private void ClearHeadroom(int arenaX, int arenaY, int arenaZ)
+    {
+        var manager = _world.GetChunkManager();
+        var top = arenaY + 7;
+        bool Loaded() => Enumerable.Range(arenaY + 5, top - arenaY - 4)
+            .All(y => manager.TryGetCell(arenaX, y, arenaZ, out _, out _));
+        var sw = Stopwatch.StartNew();
+        while (!Loaded() && sw.Elapsed.TotalSeconds < 60)
+            Tick(0.05);
+        Assert.True(Loaded(), "the headroom's chunks never loaded");
+        for (var x = arenaX - 3; x <= arenaX + 3; x++)
+        for (var y = arenaY + 5; y <= top; y++)
+        for (var z = arenaZ - 3; z <= arenaZ + 3; z++)
+            SetCell(new Vector3(x, y, z), 0);
+    }
+
+    // Stands the client's body at an eye the server then holds too
+    private void SettleAt(NetworkClient client, Vector3 eye)
+    {
+        var player = PlayerOf(client);
+        SendState(client, eye, NetPlayerFlags.None);
+        var sw = Stopwatch.StartNew();
+        while (player.Position != eye && sw.Elapsed.TotalSeconds < 15)
+            Tick(0.05);
+        Assert.Equal(eye, player.Position);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ASprungJumpIsCorrectedOnlyWithoutTheSpringBoots(bool worn)
+    {
+        using var client = Connect("Springer");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var inbox = InboxOf(client);
+        var player = PlayerOf(client);
+        ClearHeadroom(arena.X, arena.Y, arena.Z);
+        var resting = arena.Y + 0.01f;
+        var start = new Vector3(arena.Eye.X, resting + Camera.EyeHeight, arena.Eye.Z);
+        SettleAt(client, start);
+        if (worn)
+        {
+            var boots = ContentRegistry.RequireItem("spring_boots").Id;
+            Assert.True(player.Inventory.Add(boots));
+            Assert.True(player.Inventory.Equipment.TryEquipAuto(
+                player.Inventory.GearEntries().Last(e => e.ItemId == boots).InstanceId));
+        }
+
+        // The arc of one sprung jump, two in a row, each state judged before the next goes out
+        var speed = PlayerPhysics.JumpSpeed * PlayerPhysics.GearJumpFactor(true);
+        var dt = (float)NetworkConfig.NetPlayerStateSeconds;
+        var airtime = 2f * speed / PlayerPhysics.Gravity;
+        for (var jump = 0; jump < 2; jump++)
+        for (var t = 0f; t <= airtime + 2f * dt; t += dt)
+        {
+            var feet = MathF.Max(0f, speed * t - 0.5f * PlayerPhysics.Gravity * t * t);
+            var before = player.LastStateAt;
+            SendState(client, start + new Vector3(0f, feet, 0f), feet > 0f ? NetPlayerFlags.Airborne : NetPlayerFlags.None);
+            Tick(dt);
+            var sw = Stopwatch.StartNew();
+            while (player.LastStateAt == before && sw.Elapsed.TotalSeconds < 5)
+            {
+                _server.Pump(0);
+                Thread.Sleep(2);
+                DrainAll();
+            }
+        }
+
+        if (worn) Assert.Empty(inbox.PlayerCorrections);
+        else Assert.NotEmpty(inbox.PlayerCorrections);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(3)]
@@ -4514,36 +4587,15 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Hopper");
         var arena = PrepareArena(client.Server!.Value.Spawn);
-        var manager = _world.GetChunkManager();
         var inbox = InboxOf(client);
         var player = PlayerOf(client);
-
-        // Headroom for two jumps' climb over the arena's cleared rows
-        var top = arena.Y + 7;
-        bool Loaded()
-        {
-            for (var y = arena.Y + 5; y <= top; y++)
-                if (!manager.TryGetCell(arena.X, y, arena.Z, out _, out _))
-                    return false;
-            return true;
-        }
-        var sw = Stopwatch.StartNew();
-        while (!Loaded() && sw.Elapsed.TotalSeconds < 60)
-            Tick(0.05);
-        Assert.True(Loaded(), "the headroom's chunks never loaded");
-        for (var x = arena.X - 3; x <= arena.X + 3; x++)
-        for (var y = arena.Y + 5; y <= top; y++)
-        for (var z = arena.Z - 3; z <= arena.Z + 3; z++)
-            SetCell(new Vector3(x, y, z), 0);
+        ClearHeadroom(arena.X, arena.Y, arena.Z);
 
         // Settle on the arena floor where the client's physics rests a body
         var resting = arena.Y + 0.01f;
         var start = new Vector3(arena.Eye.X, resting + Camera.EyeHeight, arena.Eye.Z);
-        SendState(client, start, NetPlayerFlags.None);
-        sw.Restart();
-        while (player.Position != start && sw.Elapsed.TotalSeconds < 15)
-            Tick(0.05);
-        Assert.Equal(start, player.Position);
+        SettleAt(client, start);
+        var sw = Stopwatch.StartNew();
 
         // Wear the cloud boots (equipment is the server's own)
         var boots = ContentRegistry.RequireItem("cloud_boots").Id;

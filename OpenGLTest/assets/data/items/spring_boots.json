@@ -1,0 +1,8 @@
+{
+  // Spring Boots: leather boots on steel springs. Worn, every jump rises a block higher and costs no stamina (the
+  // spring_jump ability). Not part of a set. Placeholder art (tools/generate-spring-boots-art.py, USER_TODO.md).
+  "name": "Spring Boots",
+  "texture": "assets/textures/items/spring_boots.png",
+  "rarity": "rare",
+  "equip": { "slot": "feet", "armor": 2, "visible": true, "abilities": ["spring_jump"] }
+}

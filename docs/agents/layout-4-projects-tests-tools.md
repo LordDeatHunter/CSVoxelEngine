@@ -626,6 +626,7 @@ tools/                                # asset generators: models, animation clip
   generate-grippy-gloves-art.py       # placeholder grippy gloves art: the items/grippy_gloves.png icon and the worn
                                       #   models/armor/grippy_gloves.bbmodel (leather gloves' rig plus a slime fingertip
                                       #   cap and palm pad, embedded skin), all from texel grids; USER_TODO.md
+  generate-spring-boots-art.py        # placeholder spring boots art: the items/spring_boots.png icon and the worn model
   generate-workbench-upgrade-art.py   # the King's Jaw icon, the workbench_saw and workbench_side_jaw models (the plain bench
                                       #   halves plus elements) and their four workbench_* tiles; USER_TODO.md
   lowpoly_kit.py                      # shared by the fish, king crab, saddle, projectile, yeti, mummy, pharaoh and worn armor model generators:

@@ -721,7 +721,7 @@ player already inside a solid may move, so it can leave), and, when the state ga
 NetRiseSlackBlocks` is rejected, and so is a hover: airborne, not in water and not sinking for
 longer than `NetHoverGraceSeconds` in total, and so is a climb past one airtime's rise budget
 (`MovementRules.AirRiseBudget`: one jump's apex per jump the player has, the ground jump plus `ServerPlayer.AirJumps` from the
-cloud boots, plus `NetAirRiseSlackBlocks`), summed in `MovementState` over the upward steps since the body was last grounded,
+cloud boots, scaled by `MovementState.JumpApexScale` for a light step or spring boots, plus `NetAirRiseSlackBlocks`), summed in `MovementState` over the upward steps since the body was last grounded,
 in water or on something it climbs (`PlayerBodyProbe.OnClimbable`, the client's own rule: a vine, a rope, a chain; hanging
 still there is no hover either); the sum is kept on a rejection, so every further rise of that airtime is refused until a landing. Three exemptions:
 a descent turning into a rise with ground within reach below the low state (`PlayerBodyProbe.GroundedWithin`, a bunny hop

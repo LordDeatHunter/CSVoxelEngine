@@ -151,8 +151,17 @@ internal sealed class PlayerPhysics
                 PlayerConfig.FloatSettleRate, deltaTime);
     }
 
-    // What a jump's speed is multiplied by: a self cast's light step lifts it, an ice shell allows none
-    private static float JumpFactor(Camera camera) => camera.Effects?.Ward.JumpFactor ?? 1f;
+    // A climb grows with the square of the launch speed, so this one tops a plain jump by the extra blocks
+    private static readonly float SpringJumpFactor =
+        MathF.Sqrt(1f + GearConfig.SpringJumpExtraBlocks * 2f * Gravity / (JumpSpeed * JumpSpeed));
+
+    /// <summary>What worn gear multiplies a jump's speed by: more with <see cref="Items.GearAbility.SpringJump"/>
+    /// (<paramref name="springs"/>), else 1. The body and the server's movement rules both read it here.</summary>
+    internal static float GearJumpFactor(bool springs) => springs ? SpringJumpFactor : 1f;
+
+    // What a jump's speed is multiplied by: a self cast's light step and spring boots lift it, an ice shell allows none
+    private static float JumpFactor(Camera camera) =>
+        (camera.Effects?.Ward.JumpFactor ?? 1f) * GearJumpFactor(camera.GearSpringJump);
 
     /// <summary>Clears the vertical, horizontal and knockback velocity (a teleport is not a fall).</summary>
     public void ResetMotion()
@@ -894,7 +903,7 @@ internal sealed class PlayerPhysics
     }
 
     // A jump is paid from stamina first: a body too tired to cover CombatConfig.JumpCost stays on its feet.
-    // A body with no pool (a camera no world has wired) jumps for free.
+    // A body with no pool (a camera no world has wired) jumps for free, and so does one in spring boots.
     private static bool PayJump(Camera camera, bool free) =>
-        camera.Stamina?.TrySpend(CombatConfig.JumpCost, free) ?? true;
+        camera.Stamina?.TrySpend(CombatConfig.JumpCost, free || camera.GearSpringJump) ?? true;
 }

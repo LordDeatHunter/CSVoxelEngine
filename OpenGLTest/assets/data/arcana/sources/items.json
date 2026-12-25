@@ -397,6 +397,10 @@
       "earth": 8,
       "gravity": 8
     },
+    "spring_boots": {
+      "air": 8,
+      "gravity": 12
+    },
     "cloud_boots": {
       "air": 16,
       "gravity": 12,

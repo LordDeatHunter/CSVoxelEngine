@@ -423,7 +423,7 @@ hook"; a save written before it restores every slot in place); a slot takes a `G
 (`slot`, `armor`, `modifiers` by `GearStat` name, `set`, `visible`, `immune`, `passives`, `abilities`, the climate shares
 `warmth`, `cooling` and `deepCooling` (see "Climate protection"), `fists` on gloves (see "Bare fists"); `rarity` beside it),
 compiled by `ItemLoader.ParseEquip` into a `GearInfo`. `equip.abilities` (`air_jump`, `no_fall_damage`, `extra_air`,
-`magnet`, `bone_shrapnel`, `clear_water_sight`, `wisp_friend`, `ledge_climb`; an unknown name refuses the item) compiles into `GearInfo.Abilities` (`GearAbility` flags), and
+`magnet`, `bone_shrapnel`, `clear_water_sight`, `wisp_friend`, `ledge_climb`, `spring_jump`; an unknown name refuses the item) compiles into `GearInfo.Abilities` (`GearAbility` flags), and
 `Equipment.Abilities`/`Has` caches their union with the stats on `Version` (the `no_fall_damage`, `extra_air` and `magnet`
 consumers are under "Armor, modifiers and sets", `bone_shrapnel` under "Bone shrapnel", `ledge_climb` under "Ledge climbing"). Armor icons are 32×32 pixel art with material-specific silhouettes and palettes.
 Hot steel icons represent unquenched parts, which cannot be equipped. Remaining placeholder accessories are listed in
@@ -435,7 +435,10 @@ feeds the flag into `Camera.GearAirJump` every frame (singleplayer and a client'
 hop by `ServerPlayer.AirJumps`: the server's airtime rise budget (`MovementRules.AirRiseBudget`: one jump apex per jump the
 player has plus `NetAirRiseSlackBlocks`, reset by support or a descent-then-rise near ground, widened by a bounce block and a
 queued knockback lift) is what accepts the legal hop and corrects a second (see "The movement rubberband"); no wire change,
-protocol 24. `AirJumpTests`. Each air jump poofs a ring of cloud puffs out from under the feet with the `poof` sound, which
+protocol 24. `AirJumpTests`. **Spring boots** (`spring_boots`, feet, from leather boots, steel springs and a steel plate) carry `spring_jump`: every
+jump rises `GearConfig.SpringJumpExtraBlocks` higher and costs no stamina, so a tired body still jumps. The one rule is
+`PlayerPhysics.GearJumpFactor`, multiplied into the status effects' jump factor by the body (`Camera.GearSpringJump`) and by the
+server's rise budget (`ServerPlayer.GearJumpFactor` into `MovementState.NoteJumpApexScale`). `SpringBootsTests`. Each air jump poofs a ring of cloud puffs out from under the feet with the `poof` sound, which
 the others see and hear too (`AmbientEffects.AirJumpPoof`, see "Animation juice"). **Accessories**: the stat accessories are the Ring of Focus (`focus_ring`, mana regen) and the
 Charm of Reserves (`reserve_charm`, max mana), both crafted and looted, plus `amulet_of_vigor`, `miners_belt` and
 `ember_charm`; the **metal ring ladder** is `tin_ring` and `copper_ring` (+1 armor) and `bronze_ring` and `iron_ring` (+2),

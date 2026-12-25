@@ -159,6 +159,9 @@ public class Camera : IMobTarget
     /// <summary>Whether worn gear grants the one free air jump per airtime (<see cref="GearAbility.AirJump"/>,
     /// the cloud boots); set once a frame by the local player, like <see cref="GearMoveFactor"/>.</summary>
     public bool GearAirJump { get; internal set; }
+    /// <summary>Whether worn gear makes every jump higher and free (<see cref="GearAbility.SpringJump"/>, the spring
+    /// boots); set once a frame by the local player.</summary>
+    public bool GearSpringJump { get; internal set; }
     /// <summary>Whether worn gear lets the body catch and climb ledges (<see cref="GearAbility.LedgeClimb"/>, the grippy
     /// gloves); set once a frame by the local player.</summary>
     public bool GearLedgeClimb { get; internal set; }

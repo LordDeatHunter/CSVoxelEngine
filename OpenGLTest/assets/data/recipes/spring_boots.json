@@ -1,0 +1,12 @@
+{
+  // Leather boots with a steel spring bolted under each sole
+  "result": "item/spring_boots",
+  "station": "block/workbench",
+  "upgrade": "jaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/leather_boots", "count": 1 },
+    { "item": "item/steel_spring", "count": 2 },
+    { "item": "item/steel_plate", "count": 1 }
+  ]
+}
