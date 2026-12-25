@@ -146,6 +146,45 @@ public static class SfxLibrary
     /// <summary>A small key taken.</summary>
     public const string GardenKeyGroup = "garden_key";
 
+    /// <summary>A Lost Garden statue's joints grinding loose as it wakes.</summary>
+    public const string StatueWakeGroup = "statue_wake";
+
+    /// <summary>A woken statue's stone foot coming down.</summary>
+    public const string StatueStepGroup = "statue_step";
+
+    /// <summary>A woken statue's fists breaking the ground.</summary>
+    public const string StatueSlamGroup = "statue_slam";
+
+    /// <summary>A thornling bursting out of its bush.</summary>
+    public const string ThornlingBurstGroup = "thornling_burst";
+
+    /// <summary>A thornling leaping at its target.</summary>
+    public const string ThornlingLeapGroup = "thornling_leap";
+
+    /// <summary>A spitter bloom spitting a seed.</summary>
+    public const string SpitterSpitGroup = "spitter_spit";
+
+    /// <summary>A spitter bloom's petals clapping shut.</summary>
+    public const string SpitterShutGroup = "spitter_shut";
+
+    /// <summary>A moss boar raking the turf before it charges.</summary>
+    public const string BoarPawGroup = "boar_paw";
+
+    /// <summary>A moss boar bellowing into its charge.</summary>
+    public const string MossBoarBellowGroup = "moss_boar_bellow";
+
+    /// <summary>A drift spore letting a lit seed go.</summary>
+    public const string SporeShootGroup = "spore_shoot";
+
+    /// <summary>The leaf glider snapping open.</summary>
+    public const string GliderOpenGroup = "glider_open";
+
+    /// <summary>The leaf glider crumpling shut.</summary>
+    public const string GliderFoldGroup = "glider_fold";
+
+    /// <summary>A partial orb's gas let out.</summary>
+    public const string OrbVentGroup = "orb_vent";
+
     /// <summary>Group played when the player equips an item on the hotbar or wears gear.</summary>
     public const string EquipGroup = "equip";
 

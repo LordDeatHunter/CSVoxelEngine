@@ -1,0 +1,312 @@
+{
+  "name": "garden_note_blue",
+  "seed": 845,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "note",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.45,
+        "damping": 0.35,
+        "mode_count": 12,
+        "strike": {
+          "hardness": 0.55,
+          "position": 0.28
+        },
+        "hz": 392.0
+      },
+      "gain_db": -2.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "notes": [
+        {
+          "at_ms": 0,
+          "semitones": 4,
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "id": "note_lid",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.3,
+        "damping": 0.55,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        },
+        "hz": 1081.9199999999998
+      },
+      "gain_db": -6.0,
+      "fx": [],
+      "notes": [
+        {
+          "at_ms": 0,
+          "semitones": 4,
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "id": "note_hum",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": 392.0,
+        "unison": 5,
+        "detune_cents": 16
+      },
+      "gain_db": -6.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                2600
+              ],
+              [
+                700,
+                900
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            22,
+            1
+          ],
+          [
+            240,
+            0.45
+          ],
+          [
+            820,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "notes": [
+        {
+          "at_ms": 0,
+          "semitones": 4,
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "id": "note_fifth",
+      "source": {
+        "type": "osc",
+        "shape": "triangle",
+        "hz": 588.0,
+        "unison": 3,
+        "detune_cents": 12
+      },
+      "gain_db": -10.0,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            1
+          ],
+          [
+            300,
+            0.3
+          ],
+          [
+            700,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "notes": [
+        {
+          "at_ms": 0,
+          "semitones": 4,
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "id": "note_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1960.0,
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 18,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            60,
+            0.5
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "notes": [
+        {
+          "at_ms": 0,
+          "semitones": 4,
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "id": "note_knock",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.16,
+        "damping": 0.7,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.6,
+          "position": 0.28
+        }
+      },
+      "gain_db": -6.0,
+      "fx": [],
+      "notes": [
+        {
+          "at_ms": 0,
+          "semitones": 4,
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "id": "petal",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              420
+            ],
+            [
+              60.0,
+              252.0
+            ],
+            [
+              150,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1500,
+          7000
+        ],
+        "decay_ms": [
+          2,
+          14
+        ],
+        "q": 2,
+        "gain_jitter_db": 15,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -9,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.5
+          ],
+          [
+            18.0,
+            1
+          ],
+          [
+            150,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.3,
+        "decay_ms": 700,
+        "mix": 0.16,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -19,
+      "peak_db": -1
+    }
+  }
+}

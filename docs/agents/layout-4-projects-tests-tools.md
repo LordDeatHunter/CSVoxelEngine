@@ -554,12 +554,11 @@ tools/                                # asset generators: models, animation clip
   generate-lost-garden-map-art.py     # placeholder Lost Garden map pin (a hill with a leafed doorway) and map item; --check
   generate-garden-blocks-art.py       # placeholder tiles and glow masks of the Lost Garden's blocks; USER_TODO.md; --check
   generate-garden-statue-art.py       # placeholder tiles of the garden statues' plinths, the hidden button and its tuft; USER_TODO.md; --check
+  garden_icon_art.py                  # painter of the puzzle icons and the blossoms the puzzle plants wear (a library of generate-garden-puzzle-art.py)
   generate-garden-puzzle-art.py       # placeholder tiles, glow masks and icon sheet of the Lost Garden's puzzles; USER_TODO.md; --check
   generate-garden-falls-art.py        # placeholder restoring water, wet rock, pool bed, petrified key and item sprites; USER_TODO.md; --check
-  generate-garden-falls-sfx.py        # placeholder sounds of the waterfall and of breaking stone (garden_petrified_*.wav, garden_falls_murmur.wav); --check
   generate-garden-floor-art.py        # placeholder tiles of the root channels, the leaf floor and the climb room; USER_TODO.md; --check
   generate-garden-key-art.py          # placeholder small key skin and HUD strip icons of the Lost Garden; USER_TODO.md
-  generate-garden-sfx.py              # placeholder sounds of the Lost Garden's gates and keys (garden_*.wav); USER_TODO.md
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue
@@ -627,7 +626,6 @@ tools/                                # asset generators: models, animation clip
   generate-mold-models.ps1            # the twenty-two cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
   generate-washed-ore-sprites.py     # placeholder washed ores and trace flecks from the crushed sprites; USER_TODO.md
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
-  generate-garden-puzzle-sfx.py       # placeholder sounds of the Lost Garden's puzzles (garden_note_*.wav and nine more), --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
   generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
   generate-bleached-skull-art.py      # bone tile and 16 x 14 skull portrait in a 32 x 32 tile; --check

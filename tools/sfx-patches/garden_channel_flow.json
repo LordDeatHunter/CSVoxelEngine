@@ -1,0 +1,185 @@
+{
+  "name": "garden_channel_flow",
+  "seed": 879,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "run",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 250,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 7,
+              "depth": 260
+            },
+            "base": 900
+          },
+          "q": 0.5,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            180,
+            1
+          ],
+          [
+            600,
+            0.7
+          ],
+          [
+            1300,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "patter",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              260
+            ],
+            [
+              300,
+              620
+            ],
+            [
+              1250,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          500,
+          2600
+        ],
+        "decay_ms": [
+          5,
+          22
+        ],
+        "q": 0.9,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -6,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.4
+          ],
+          [
+            260,
+            1
+          ],
+          [
+            1290,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "gurgle",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              40
+            ],
+            [
+              300,
+              130
+            ],
+            [
+              1250,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          260,
+          1100
+        ],
+        "decay_ms": [
+          18,
+          60
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 1.5,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -1,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.4
+          ],
+          [
+            300,
+            1
+          ],
+          [
+            1300,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.2,
+        "decay_ms": 340,
+        "mix": 0.1,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    }
+  }
+}

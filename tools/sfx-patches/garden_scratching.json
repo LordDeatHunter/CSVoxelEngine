@@ -1,0 +1,633 @@
+{
+  "name": "garden_scratching",
+  "seed": 875,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "claw0",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              60
+            ],
+            [
+              55.0,
+              190
+            ],
+            [
+              110,
+              40
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          500,
+          2600
+        ],
+        "decay_ms": [
+          2,
+          9
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 0,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.3
+          ],
+          [
+            44.0,
+            1
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "earth0",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              260
+            ],
+            [
+              110,
+              120
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          400,
+          2400
+        ],
+        "decay_ms": [
+          3,
+          14
+        ],
+        "q": 1.5,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -2,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            33.0,
+            1
+          ],
+          [
+            150,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "claw150",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              60
+            ],
+            [
+              45.0,
+              190
+            ],
+            [
+              90,
+              40
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          500,
+          2600
+        ],
+        "decay_ms": [
+          2,
+          9
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -2,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.3
+          ],
+          [
+            36.0,
+            1
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 150
+    },
+    {
+      "id": "earth150",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              260
+            ],
+            [
+              90,
+              120
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          400,
+          2400
+        ],
+        "decay_ms": [
+          3,
+          14
+        ],
+        "q": 1.5,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -4,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            27.0,
+            1
+          ],
+          [
+            130,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 150
+    },
+    {
+      "id": "claw290",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              60
+            ],
+            [
+              60.0,
+              190
+            ],
+            [
+              120,
+              40
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          500,
+          2600
+        ],
+        "decay_ms": [
+          2,
+          9
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -1,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.3
+          ],
+          [
+            48.0,
+            1
+          ],
+          [
+            120,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 290
+    },
+    {
+      "id": "earth290",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              260
+            ],
+            [
+              120,
+              120
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          400,
+          2400
+        ],
+        "decay_ms": [
+          3,
+          14
+        ],
+        "q": 1.5,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -3,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            36.0,
+            1
+          ],
+          [
+            160,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 290
+    },
+    {
+      "id": "claw700",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              60
+            ],
+            [
+              50.0,
+              190
+            ],
+            [
+              100,
+              40
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          500,
+          2600
+        ],
+        "decay_ms": [
+          2,
+          9
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -2,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.3
+          ],
+          [
+            40.0,
+            1
+          ],
+          [
+            100,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 700
+    },
+    {
+      "id": "earth700",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              260
+            ],
+            [
+              100,
+              120
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          400,
+          2400
+        ],
+        "decay_ms": [
+          3,
+          14
+        ],
+        "q": 1.5,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -4,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30.0,
+            1
+          ],
+          [
+            140,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 700
+    },
+    {
+      "id": "claw850",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              60
+            ],
+            [
+              65.0,
+              190
+            ],
+            [
+              130,
+              40
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          500,
+          2600
+        ],
+        "decay_ms": [
+          2,
+          9
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 0,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.3
+          ],
+          [
+            52.0,
+            1
+          ],
+          [
+            130,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 850
+    },
+    {
+      "id": "earth850",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              260
+            ],
+            [
+              130,
+              120
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          400,
+          2400
+        ],
+        "decay_ms": [
+          3,
+          14
+        ],
+        "q": 1.5,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -2,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            39.0,
+            1
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 850
+    },
+    {
+      "id": "trickle",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              30
+            ],
+            [
+              500,
+              90
+            ],
+            [
+              1250,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          500,
+          2200
+        ],
+        "decay_ms": [
+          3,
+          14
+        ],
+        "q": 2,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -8,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.4
+          ],
+          [
+            400,
+            1
+          ],
+          [
+            1300,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "lowpass",
+        "hz": 2600,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.16,
+        "decay_ms": 260,
+        "mix": 0.08,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -24,
+      "peak_db": -1
+    }
+  }
+}

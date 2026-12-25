@@ -1,0 +1,646 @@
+{
+  "name": "garden_bloom",
+  "seed": 865,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "tone-12",
+      "source": {
+        "type": "osc",
+        "shape": "triangle",
+        "hz": 196.0,
+        "unison": 5,
+        "detune_cents": 14
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                500
+              ],
+              [
+                500,
+                2600
+              ],
+              [
+                1400,
+                700
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "chorus",
+          "rate_hz": 0.6,
+          "depth_ms": 3,
+          "delay_ms": 14,
+          "mix": 0.4
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            420,
+            1
+          ],
+          [
+            900,
+            0.5
+          ],
+          [
+            1500,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "tone-5",
+      "source": {
+        "type": "osc",
+        "shape": "triangle",
+        "hz": 293.67,
+        "unison": 5,
+        "detune_cents": 14
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                500
+              ],
+              [
+                500,
+                2600
+              ],
+              [
+                1400,
+                700
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "chorus",
+          "rate_hz": 0.6,
+          "depth_ms": 3,
+          "delay_ms": 14,
+          "mix": 0.4
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            420,
+            1
+          ],
+          [
+            900,
+            0.5
+          ],
+          [
+            1500,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "tone4",
+      "source": {
+        "type": "osc",
+        "shape": "triangle",
+        "hz": 493.89,
+        "unison": 5,
+        "detune_cents": 14
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                500
+              ],
+              [
+                500,
+                2600
+              ],
+              [
+                1400,
+                700
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "chorus",
+          "rate_hz": 0.6,
+          "depth_ms": 3,
+          "delay_ms": 14,
+          "mix": 0.4
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            420,
+            1
+          ],
+          [
+            900,
+            0.5
+          ],
+          [
+            1500,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "petals",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2300,
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 28,
+              "depth": 9
+            },
+            "base": -3
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            210.0,
+            1
+          ],
+          [
+            700,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "open",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              240
+            ],
+            [
+              248.0,
+              144.0
+            ],
+            [
+              620,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1500,
+          7000
+        ],
+        "decay_ms": [
+          2,
+          14
+        ],
+        "q": 2,
+        "gain_jitter_db": 15,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -6,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.5
+          ],
+          [
+            74.39999999999999,
+            1
+          ],
+          [
+            620,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 40
+    },
+    {
+      "id": "stem",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              16
+            ],
+            [
+              190.0,
+              40
+            ],
+            [
+              380,
+              12.8
+            ]
+          ],
+          "curve": "linear"
+        },
+        "hz": [
+          180,
+          750
+        ],
+        "decay_ms": [
+          3,
+          12
+        ],
+        "q": 1.6,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 0,
+        "regularity": 0.7,
+        "spread": 0.2
+      },
+      "gain_db": -12,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            57.0,
+            1
+          ],
+          [
+            266.0,
+            0.8
+          ],
+          [
+            380,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "wake",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.45,
+        "damping": 0.35,
+        "mode_count": 12,
+        "strike": {
+          "hardness": 0.55,
+          "position": 0.28
+        },
+        "hz": 392.0
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "notes": [
+        {
+          "at_ms": 330,
+          "semitones": 7,
+          "gain_db": -4
+        },
+        {
+          "at_ms": 520,
+          "semitones": 12,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "wake_lid",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.3,
+        "damping": 0.55,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        },
+        "hz": 1081.9199999999998
+      },
+      "gain_db": -10,
+      "fx": [],
+      "notes": [
+        {
+          "at_ms": 330,
+          "semitones": 7,
+          "gain_db": -4
+        },
+        {
+          "at_ms": 520,
+          "semitones": 12,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "wake_hum",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": 392.0,
+        "unison": 5,
+        "detune_cents": 16
+      },
+      "gain_db": -10,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                2600
+              ],
+              [
+                700,
+                900
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            22,
+            1
+          ],
+          [
+            240,
+            0.45
+          ],
+          [
+            820,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "notes": [
+        {
+          "at_ms": 330,
+          "semitones": 7,
+          "gain_db": -4
+        },
+        {
+          "at_ms": 520,
+          "semitones": 12,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "wake_fifth",
+      "source": {
+        "type": "osc",
+        "shape": "triangle",
+        "hz": 588.0,
+        "unison": 3,
+        "detune_cents": 12
+      },
+      "gain_db": -14,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            1
+          ],
+          [
+            300,
+            0.3
+          ],
+          [
+            700,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "notes": [
+        {
+          "at_ms": 330,
+          "semitones": 7,
+          "gain_db": -4
+        },
+        {
+          "at_ms": 520,
+          "semitones": 12,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "wake_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1960.0,
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 18,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            60,
+            0.5
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "notes": [
+        {
+          "at_ms": 330,
+          "semitones": 7,
+          "gain_db": -4
+        },
+        {
+          "at_ms": 520,
+          "semitones": 12,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "wake_knock",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.16,
+        "damping": 0.7,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.6,
+          "position": 0.28
+        }
+      },
+      "gain_db": -10,
+      "fx": [],
+      "notes": [
+        {
+          "at_ms": 330,
+          "semitones": 7,
+          "gain_db": -4
+        },
+        {
+          "at_ms": 520,
+          "semitones": 12,
+          "gain_db": -5
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 110,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.36,
+        "decay_ms": 900,
+        "mix": 0.18,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

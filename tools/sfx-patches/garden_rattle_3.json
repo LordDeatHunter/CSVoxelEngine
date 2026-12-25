@@ -1,0 +1,560 @@
+{
+  "name": "garden_rattle_3",
+  "seed": 813,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "lock0",
+      "source": {
+        "type": "modal",
+        "modes": [
+          {
+            "hz": 644.0,
+            "gain_db": -2,
+            "decay_ms": 70
+          },
+          {
+            "hz": 971.7,
+            "gain_db": 0,
+            "decay_ms": 85
+          },
+          {
+            "hz": 1483.5,
+            "gain_db": -3,
+            "decay_ms": 70
+          },
+          {
+            "hz": 2150.5,
+            "gain_db": -6,
+            "decay_ms": 55
+          },
+          {
+            "hz": 3151.0,
+            "gain_db": -9,
+            "decay_ms": 40
+          }
+        ]
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ]
+    },
+    {
+      "id": "lock74",
+      "source": {
+        "type": "modal",
+        "modes": [
+          {
+            "hz": 711.2,
+            "gain_db": -2,
+            "decay_ms": 70
+          },
+          {
+            "hz": 1073.2,
+            "gain_db": 0,
+            "decay_ms": 85
+          },
+          {
+            "hz": 1638.3,
+            "gain_db": -3,
+            "decay_ms": 70
+          },
+          {
+            "hz": 2374.9,
+            "gain_db": -6,
+            "decay_ms": 55
+          },
+          {
+            "hz": 3479.8,
+            "gain_db": -9,
+            "decay_ms": 40
+          }
+        ]
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 74
+    },
+    {
+      "id": "lock128",
+      "source": {
+        "type": "modal",
+        "modes": [
+          {
+            "hz": 694.4,
+            "gain_db": -2,
+            "decay_ms": 70
+          },
+          {
+            "hz": 1047.8,
+            "gain_db": 0,
+            "decay_ms": 85
+          },
+          {
+            "hz": 1599.6,
+            "gain_db": -3,
+            "decay_ms": 70
+          },
+          {
+            "hz": 2318.8,
+            "gain_db": -6,
+            "decay_ms": 55
+          },
+          {
+            "hz": 3397.6,
+            "gain_db": -9,
+            "decay_ms": 40
+          }
+        ]
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 128
+    },
+    {
+      "id": "lock214",
+      "source": {
+        "type": "modal",
+        "modes": [
+          {
+            "hz": 711.2,
+            "gain_db": -2,
+            "decay_ms": 70
+          },
+          {
+            "hz": 1073.2,
+            "gain_db": 0,
+            "decay_ms": 85
+          },
+          {
+            "hz": 1638.3,
+            "gain_db": -3,
+            "decay_ms": 70
+          },
+          {
+            "hz": 2374.9,
+            "gain_db": -6,
+            "decay_ms": 55
+          },
+          {
+            "hz": 3479.8,
+            "gain_db": -9,
+            "decay_ms": 40
+          }
+        ]
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 214
+    },
+    {
+      "id": "lock250",
+      "source": {
+        "type": "modal",
+        "modes": [
+          {
+            "hz": 644.0,
+            "gain_db": -2,
+            "decay_ms": 70
+          },
+          {
+            "hz": 971.7,
+            "gain_db": 0,
+            "decay_ms": 85
+          },
+          {
+            "hz": 1483.5,
+            "gain_db": -3,
+            "decay_ms": 70
+          },
+          {
+            "hz": 2150.5,
+            "gain_db": -6,
+            "decay_ms": 55
+          },
+          {
+            "hz": 3151.0,
+            "gain_db": -9,
+            "decay_ms": 40
+          }
+        ]
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 250
+    },
+    {
+      "id": "lock362",
+      "source": {
+        "type": "modal",
+        "modes": [
+          {
+            "hz": 677.6,
+            "gain_db": -2,
+            "decay_ms": 70
+          },
+          {
+            "hz": 1022.4,
+            "gain_db": 0,
+            "decay_ms": 85
+          },
+          {
+            "hz": 1560.9,
+            "gain_db": -3,
+            "decay_ms": 70
+          },
+          {
+            "hz": 2262.7,
+            "gain_db": -6,
+            "decay_ms": 55
+          },
+          {
+            "hz": 3315.4,
+            "gain_db": -9,
+            "decay_ms": 40
+          }
+        ]
+      },
+      "gain_db": -10,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 362
+    },
+    {
+      "id": "frame0",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.4,
+        "damping": 0.5,
+        "mode_count": 16,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        }
+      },
+      "gain_db": -4,
+      "fx": [],
+      "start_ms": 6
+    },
+    {
+      "id": "frame74",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.4,
+        "damping": 0.5,
+        "mode_count": 16,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        }
+      },
+      "gain_db": -9,
+      "fx": [],
+      "start_ms": 80
+    },
+    {
+      "id": "frame128",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.4,
+        "damping": 0.5,
+        "mode_count": 16,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        }
+      },
+      "gain_db": -6,
+      "fx": [],
+      "start_ms": 134
+    },
+    {
+      "id": "frame214",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.4,
+        "damping": 0.5,
+        "mode_count": 16,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        }
+      },
+      "gain_db": -11,
+      "fx": [],
+      "start_ms": 220
+    },
+    {
+      "id": "frame250",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.4,
+        "damping": 0.5,
+        "mode_count": 16,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        }
+      },
+      "gain_db": -8,
+      "fx": [],
+      "start_ms": 256
+    },
+    {
+      "id": "frame362",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.4,
+        "damping": 0.5,
+        "mode_count": 16,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        }
+      },
+      "gain_db": -13,
+      "fx": [],
+      "start_ms": 368
+    },
+    {
+      "id": "hinge",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              40
+            ],
+            [
+              190.0,
+              80
+            ],
+            [
+              380,
+              32.0
+            ]
+          ],
+          "curve": "linear"
+        },
+        "hz": [
+          400,
+          1500
+        ],
+        "decay_ms": [
+          3,
+          12
+        ],
+        "q": 1.6,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 0,
+        "regularity": 0.7,
+        "spread": 0.2
+      },
+      "gain_db": -9,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            57.0,
+            1
+          ],
+          [
+            266.0,
+            0.8
+          ],
+          [
+            380,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "shake",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              480
+            ],
+            [
+              172.0,
+              288.0
+            ],
+            [
+              430,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1500,
+          7000
+        ],
+        "decay_ms": [
+          2,
+          14
+        ],
+        "q": 2,
+        "gain_jitter_db": 15,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -3,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.5
+          ],
+          [
+            51.6,
+            1
+          ],
+          [
+            430,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "rest",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              180
+            ],
+            [
+              184.0,
+              108.0
+            ],
+            [
+              460,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1500,
+          7000
+        ],
+        "decay_ms": [
+          2,
+          14
+        ],
+        "q": 2,
+        "gain_jitter_db": 15,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -10,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.5
+          ],
+          [
+            55.199999999999996,
+            1
+          ],
+          [
+            460,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 380
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 220,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    }
+  }
+}

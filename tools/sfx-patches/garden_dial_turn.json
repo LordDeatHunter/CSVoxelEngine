@@ -1,0 +1,213 @@
+{
+  "name": "garden_dial_turn",
+  "seed": 871,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "grate",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "random": {
+            "rate_hz": 9,
+            "depth": 130.0
+          },
+          "base": 260
+        },
+        "roughness": 1,
+        "grain_ms": [
+          0.1,
+          0.6
+        ],
+        "cascade": 0.6,
+        "gain_jitter_db": 12
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 170,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "resonator",
+          "mix": 0.9,
+          "modes": [
+            {
+              "hz": 273.7,
+              "gain_db": -9,
+              "decay_ms": 60
+            },
+            {
+              "hz": 420.9,
+              "gain_db": -9,
+              "decay_ms": 55
+            },
+            {
+              "hz": 538.2,
+              "gain_db": -7,
+              "decay_ms": 50
+            },
+            {
+              "hz": 657.8,
+              "gain_db": -5,
+              "decay_ms": 46
+            },
+            {
+              "hz": 777.4,
+              "gain_db": -3,
+              "decay_ms": 42
+            },
+            {
+              "hz": 929.2,
+              "gain_db": -1,
+              "decay_ms": 38
+            },
+            {
+              "hz": 1085.6,
+              "gain_db": 0,
+              "decay_ms": 34
+            },
+            {
+              "hz": 1214.4,
+              "gain_db": 0,
+              "decay_ms": 30
+            },
+            {
+              "hz": 1633.0,
+              "gain_db": 1,
+              "decay_ms": 26
+            },
+            {
+              "hz": 2219.5,
+              "gain_db": 0,
+              "decay_ms": 20
+            },
+            {
+              "hz": 3047.5,
+              "gain_db": -2,
+              "decay_ms": 14
+            },
+            {
+              "hz": 3910.0,
+              "gain_db": -5,
+              "decay_ms": 10
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 3000,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 16,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            25.2,
+            1
+          ],
+          [
+            157.5,
+            0.8
+          ],
+          [
+            210,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "stop",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.4,
+        "damping": 0.4,
+        "mode_count": 20,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        }
+      },
+      "gain_db": -3,
+      "fx": [],
+      "start_ms": 195
+    },
+    {
+      "id": "seat",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 320,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            50,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 195
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 3,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.12,
+        "decay_ms": 180,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

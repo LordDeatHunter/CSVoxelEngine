@@ -196,7 +196,7 @@ transparency around the shape.
 - [ ] **Pharaoh** — `models/entity/pharaoh.bbmodel` (embedded 256 px skin) and `textures/entities_emissive/pharaoh.png` (the eyes behind the mask), from `tools/generate-pharaoh-model.py` with `tools/desert_undead_art.py`. A replacement keeps the humanoid groups plus `MaskShard`, `Apron`, `Cloak`, `Khopesh` and `Crook`, the locators `cast`, `blade_tip`, `hand_r` and `hand_l`, and the clips `idle`, `walk`, `throne_idle`, `stand` (`rise`), `combo` (three `impact`s), `summon` (`summon`), `curse` (`release`), `stagger`, `phase` (`crack`, `burst`), `hurt` and `death` (`collapse`, `settle`). Then delete the scripts (and `tools/mob_rig_kit.py` once the yeti's is gone too).
 - [ ] **Lost Garden statue figure (woken statue)** — `models/entity/garden_statue.bbmodel` (embedded 192 px skin) and `textures/entities_emissive/garden_statue.png` (the eyes), from `tools/generate-garden-mob-models.py` with `tools/garden_mob_art.py`. Any statue of the garden may use it, so a replacement keeps the player's proportions and joints (`Torso` > `Head` > `Eyes`, `Torso` > `ArmR/L` > `ForearmR/L`, `LegR/L` > `ShinR/L`), the locators `hand_r` and `hand_l` and the clips `sleep` (the statue's pose, the eyes shut), `idle`, `walk`, `wake` (`crack`, `step`), `melee` (`impact`), `slam` (`impact`), `hurt`, `death` (`crack`, `settle`) and `spawn`.
 - [ ] **Lost Garden room mobs** — `models/entity/thornling.bbmodel`, `spitter_bloom.bbmodel`, `moss_boar.bbmodel` and `drift_spore.bbmodel` with their masks under `textures/entities_emissive/`, and the seeds they shoot, `items/bloom_seed.png` and `items/drift_seed.png` (mask `items_emissive/drift_seed.png`), from the same script. Replacements keep the thornling's `Torso` > `Crown`, `ArmR/L` and `LegR/L` with `sleep` (sunk to its tuft), `wake` (`burst`), `melee` (`impact`) and `leap` (`leap`); the bloom's `Stem` > `Neck` > `Head` > `Throat` and `Petal0`..`Petal5` rooted at y = 0, the head facing -Z, with `closed`, `spit` (`release`) and `snap` (`impact`); the boar's `Torso` > `Head` > `Jaw`, `EarR/L`, `Torso` > `Tail`, `ArmR/L` > `ArmLowerR/L`, `LegR/L` > `LegLowerR/L` with `run`, `paw` (three `paw`), `stun` and `gore` (`impact`); the spore's `Torso` > `LeafR/L`, `RootA/B` and `Crown` > `Stalk`, `Fluff0`..`Fluff8` with `fly` and `spit` (`release`); and every mob's `idle`, `hurt`, `death` and `spawn`. Then delete both scripts.
-- [ ] **Lost Garden mob sounds** — the five mobs borrow existing groups (`GardenMobEffects` and their entity files): a stone groan and grinding steps for the woken statue, a rustle and a shriek for the thornling, a wet spit and a petal snap for the spitter bloom, a deep mossy snort and a hoof scrape for the moss boar, a chime and a soft pop for the drift spore.
+- [ ] **Lost Garden mob sounds** — sfxer patches `statue_wake`, `statue_step`, `statue_slam`, `thornling_burst`, `thornling_leap`, `spitter_spit`, `spitter_shut`, `boar_paw`, `moss_boar_bellow` (built on the `dire_boar_ambient` clips), `spore_shoot` and `spore_pop`. Hits and most deaths still use the shared `rock_mob_*`, `brush_*`, `hit_plant`/`break_plant` and `dire_boar_*` groups; the statue's swing and the boar's crash play `swoosh` and `land_stone`. Wanted: a wetter spit and a small shriek for the thornling.
 - [ ] **Rimesteel and centipede worn armor** — `models/armor/rimesteel_{cap,tunic,pants,boots,gloves}.bbmodel` and `models/armor/centipede_{cap,tunic,pants,boots,gloves}.bbmodel` (embedded 128 px skins), from `tools/generate-frost-centipede-armor.py`. A replacement keeps each slot's groups and the player's pivots (`ArmorModelTests`). Then delete the script.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png`, `blocks/rock_salt.png`.
 - [ ] **Bone** — `bone.png`.
@@ -371,7 +371,7 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   and `_open.png` (32x32 cutouts, the blossom's stalk meeting the stem at x 14 to 17), with glow masks for the open ones, all from
   `tools/generate-garden-puzzle-art.py`. Each needs a color and a shape no other has, told apart from six blocks and still when closed.
 - [ ] **Lost Garden puzzle icons** — `textures/garden/puzzle_icons.png` (same generator): one row of 45 frames of 32x32 in the
-  order of `GardenIcon`, flat colors in a dark line. A flower's icon must show the open flower.
+  order of `GardenIcon`, painted in relief by `tools/garden_icon_art.py`. A flower's icon must show the open flower.
 - [ ] **Lost Garden puzzle stones** — `blocks/garden_mural.png`, `_left.png`, `_middle.png`, `_right.png` (one frame running over
   up to three blocks, its field dark and plain behind the icons), `garden_dial.png` (the number stands in the middle 22 texels),
   `garden_dial_top.png` and `garden_pull_knob.png` (same generator).
@@ -839,32 +839,29 @@ Synthesized from the patches in `tools/sfx-patches/` (`make_patches.py` groups, 
 group's wavs and delete its `@group` and patch JSONs in the same change, or a re-render puts the placeholders back.
 Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and the level (README.md's loudness table).
 
-- [ ] **Lost Garden gates and keys** - `garden_unlock_1/2`, `garden_bloom_1`, `garden_vines_1/2`, `garden_rattle_1..3`,
-  `garden_rustle_1/2`, `garden_chord_1` and `garden_key_1`, from `tools/generate-garden-sfx.py` (not a patch group): a key in
-  an old lock, a bud or sigil waking, thorn vines creaking over a doorway, a shut gate shaken, a wall of leaves withering,
-  the warm chord of an open way, a key taken. Delete the generator with the last of them.
+- [ ] **Lost Garden gates and keys** - `garden_unlock`, `garden_bloom`, `garden_vines`, `garden_rattle`, `garden_rustle`,
+  `garden_chord` and `garden_key`, sfxer patches. The weak ones are the metal: the judge still hears a drum in the shaken
+  gate and the turning lock. Wanted: a real old lock and a rattled wooden gate.
 - [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
   boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
   molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.
-- [ ] **Leaf glider** - opening borrows `swoosh`, folding `hit_plant`, and the wind past it is the rain loop
-  (`ambience/rain_loop.wav`) low-passed until only its rush is left (`Audio/GlideWind`). Wanted: a big leaf snapping open and
-  crumpling shut, and a seamless wind loop.
+- [ ] **Leaf glider** - `glider_open` and `glider_fold` are sfxer patches; the wind past it is the rain loop
+  (`ambience/rain_loop.wav`) low-passed until only its rush is left (`Audio/GlideWind`). Wanted: a seamless wind loop.
 - [ ] **Garden bosses** - `old_bloom_hit`, `old_bloom_death`, `bloom_cry`, `bloom_peel`, `antlered_one_hit`,
   `antlered_one_death`, `antlered_roar` and `root_burst` are synthesized. The voices are the weak part: sfxer's judge still
   hears a whir or a zap in the cry and the roar. Wanted: a real stag's roar pitched down, and a creaking, breathy moan. The
   slams, the crash and the falls borrow `explosion`, a dead heart `quench`, the sweeps `swoosh`.
-- [ ] **Lost Garden puzzles** - `garden_note_<color>.wav` (six, a pentatonic scale), `garden_flowers_close.wav` (a sad falling
-  chord, also for wrong dials), `garden_dial_turn.wav`, `garden_pull_stone.wav`, `garden_puzzle_solved.wav`,
-  `garden_scratching.wav`, `garden_channel_turn.wav` (stone on stone), `garden_channel_flow.wav` (water let in),
-  `garden_tile_light.wav` and `garden_tile_fall.wav`, all from `tools/generate-garden-puzzle-sfx.py`. Never listened to.
-- [ ] **Lost Garden waterfall** - `garden_petrified_crack.wav` (stone cracking, also the pedestal's), `garden_petrified_restored.wav`
-  (the stone falls off, a bright chord) and `garden_falls_murmur.wav` (a murmur played over itself every three seconds), all from
-  `tools/generate-garden-falls-sfx.py`. Never listened to.
+- [ ] **Lost Garden puzzles** - `garden_note_<color>` (six, a pentatonic scale), `garden_flowers_close` (a sad falling chord,
+  also for wrong dials), `garden_dial_turn`, `garden_pull_stone`, `garden_puzzle_solved`, `garden_scratching`,
+  `garden_channel_turn`, `garden_channel_flow`, `garden_tile_light` and `garden_tile_fall`, sfxer patches. Wanted: real
+  stone dragging and water let into a channel.
+- [ ] **Lost Garden waterfall** - `garden_petrified_crack` (stone cracking, also the pedestal's), `garden_petrified_restored`
+  (the stone falls off, a bright chord) and `garden_falls_murmur` (a murmur played over itself every three seconds), sfxer
+  patches. Wanted: a recorded waterfall.
 - [ ] **Codex Arcana** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
   the quest-complete sound for a learned aspect. Wanted: a quill scratch loop while the ink draws, a paper page turn, a
   soft chime for a learned aspect and a leathery thump for opening and closing the book.
-- [ ] **Arcana works** - the alembic borrows the item insert sounds, `swoosh` for a stir, `poof` when a partial orb's gas is let
-  out and `ui_click` for the orb table's aspect. Wanted: a bubbling simmer loop while an alembic smelts, a glassy swirl
+- [ ] **Arcana works** - the alembic borrows the item insert sounds, `swoosh` for a stir, and `ui_click` for the orb table's aspect. Wanted: a bubbling simmer loop while an alembic smelts, a glassy swirl
   for the stir, a soft hiss as a gas pipe moves gas and a rising glass ring when an orb fills.
 - [ ] **Oil** - the oil bucket borrows every bucket's fill and pour sounds, and a body going into oil is silent
   (splashes are water's alone). Wanted: a thick glug for the scoop and pour, a heavy, muffled plunge in and out of

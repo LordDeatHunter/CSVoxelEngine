@@ -13,11 +13,6 @@ namespace VoxelEngine.Particles;
 /// </summary>
 internal sealed class GardenMobEffects(World world, BlockDebrisSystem debris)
 {
-    // Existing sounds standing in until these mobs have their own (USER_TODO.md)
-    private const string StoneBreakSound = "break_stone";
-    private const string PlantBreakSound = "break_plant";
-    private const string ScrapeSound = "step_gravel";
-
     /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
     internal void Update(Vector3 eye)
     {
@@ -40,12 +35,12 @@ internal sealed class GardenMobEffects(World world, BlockDebrisSystem debris)
         if (cues.HasFlag(GardenCue.Crack))
         {
             debris.Spark(mob.Position, GardenMobConfig.StoneChipColor, mob.BodyHalfExtent, 14, 2.6f, 0.09f);
-            Sound(StoneBreakSound, mob);
+            Sound(SfxLibrary.StatueWakeGroup, mob);
         }
         if (cues.HasFlag(GardenCue.Step))
         {
             debris.Spark(ground, GardenMobConfig.StoneChipColor, mob.BodyHalfExtent, 8, 2f, 0.08f);
-            Sound(BlockSounds.LandStoneGroup, mob);
+            Sound(SfxLibrary.StatueStepGroup, mob);
             Shake(GardenMobConfig.StepShakeStrength, distance);
         }
         if (cues.HasFlag(GardenCue.Swing)) Sound(SfxLibrary.SwooshGroup, mob);
@@ -53,24 +48,24 @@ internal sealed class GardenMobEffects(World world, BlockDebrisSystem debris)
         {
             debris.Spark(ground, GardenMobConfig.StoneChipColor, GardenMobConfig.StatueSlamRadius * 0.6f, 26, 4.5f, 0.12f);
             debris.Spark(ground, GardenMobConfig.EarthChipColor, GardenMobConfig.StatueSlamRadius * 0.6f, 16, 3.5f, 0.1f);
-            Sound(BlockSounds.LandStoneGroup, mob);
+            Sound(SfxLibrary.StatueSlamGroup, mob);
             Shake(GardenMobConfig.SlamShakeStrength, distance);
         }
         if (cues.HasFlag(GardenCue.Burst))
         {
             debris.Spark(ground, GardenMobConfig.LeafChipColor, mob.BodyHalfExtent, 12, 3f, 0.08f);
             debris.Spark(ground, GardenMobConfig.EarthChipColor, mob.BodyHalfExtent, 8, 2.5f, 0.08f);
-            Sound(PlantBreakSound, mob);
+            Sound(SfxLibrary.ThornlingBurstGroup, mob);
         }
-        if (cues.HasFlag(GardenCue.Leap)) Sound(SfxLibrary.SwooshGroup, mob);
+        if (cues.HasFlag(GardenCue.Leap)) Sound(SfxLibrary.ThornlingLeapGroup, mob);
         if (cues.HasFlag(GardenCue.Shoot)) ShowShot(mob);
-        if (cues.HasFlag(GardenCue.Shut)) Sound(SfxLibrary.PlantGroup, mob);
+        if (cues.HasFlag(GardenCue.Shut)) Sound(SfxLibrary.SpitterShutGroup, mob);
         if (cues.HasFlag(GardenCue.Paw))
         {
             debris.Spark(ground + mob.FacingDirection * mob.BodyHalfExtent, GardenMobConfig.EarthChipColor, 0.25f, 7, 2.6f, 0.08f);
-            Sound(ScrapeSound, mob);
+            Sound(SfxLibrary.BoarPawGroup, mob);
         }
-        if (cues.HasFlag(GardenCue.Charge)) Sound(SfxLibrary.DireBoarAmbientGroup, mob);
+        if (cues.HasFlag(GardenCue.Charge)) Sound(SfxLibrary.MossBoarBellowGroup, mob);
         if (cues.HasFlag(GardenCue.Stun))
         {
             debris.Spark(front, GardenMobConfig.StoneChipColor, mob.BodyHalfExtent, 16, 3.5f, 0.1f);
@@ -84,12 +79,12 @@ internal sealed class GardenMobEffects(World world, BlockDebrisSystem debris)
         if (mob is SpitterBloom bloom)
         {
             debris.Spark(bloom.MouthPoint, GardenMobConfig.PetalChipColor, 0.2f, 6, 2.2f, 0.07f);
-            Sound(SfxLibrary.ThrowGroup, mob);
+            Sound(SfxLibrary.SpitterSpitGroup, mob);
         }
         else if (mob is DriftSpore spore)
         {
             debris.Spark(spore.MouthPoint, GardenMobConfig.GlowChipColor, 0.15f, 5, 1.8f, 0.06f);
-            Sound(SfxLibrary.PoofGroup, mob);
+            Sound(SfxLibrary.SporeShootGroup, mob);
         }
     }
 

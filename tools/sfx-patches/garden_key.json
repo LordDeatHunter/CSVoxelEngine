@@ -1,0 +1,382 @@
+{
+  "name": "garden_key",
+  "seed": 869,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "clink0",
+      "source": {
+        "type": "modal",
+        "modes": [
+          {
+            "hz": 1450,
+            "gain_db": 0,
+            "decay_ms": 120
+          },
+          {
+            "hz": 2310,
+            "gain_db": -3,
+            "decay_ms": 100
+          },
+          {
+            "hz": 3720,
+            "gain_db": -6,
+            "decay_ms": 70
+          },
+          {
+            "hz": 5150,
+            "gain_db": -10,
+            "decay_ms": 45
+          }
+        ]
+      },
+      "gain_db": 0,
+      "fx": []
+    },
+    {
+      "id": "clink75",
+      "source": {
+        "type": "modal",
+        "modes": [
+          {
+            "hz": 1638.5,
+            "gain_db": 0,
+            "decay_ms": 120
+          },
+          {
+            "hz": 2610.3,
+            "gain_db": -3,
+            "decay_ms": 100
+          },
+          {
+            "hz": 4203.6,
+            "gain_db": -6,
+            "decay_ms": 70
+          },
+          {
+            "hz": 5819.5,
+            "gain_db": -10,
+            "decay_ms": 45
+          }
+        ]
+      },
+      "gain_db": -3,
+      "fx": [],
+      "start_ms": 75
+    },
+    {
+      "id": "clink190",
+      "source": {
+        "type": "modal",
+        "modes": [
+          {
+            "hz": 1392.0,
+            "gain_db": 0,
+            "decay_ms": 120
+          },
+          {
+            "hz": 2217.6,
+            "gain_db": -3,
+            "decay_ms": 100
+          },
+          {
+            "hz": 3571.2,
+            "gain_db": -6,
+            "decay_ms": 70
+          },
+          {
+            "hz": 4944.0,
+            "gain_db": -10,
+            "decay_ms": 45
+          }
+        ]
+      },
+      "gain_db": -9,
+      "fx": [],
+      "start_ms": 190
+    },
+    {
+      "id": "grip",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -11,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1300,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "answer",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.45,
+        "damping": 0.35,
+        "mode_count": 12,
+        "strike": {
+          "hardness": 0.55,
+          "position": 0.28
+        },
+        "hz": 392.0
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "notes": [
+        {
+          "at_ms": 120,
+          "semitones": 12,
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "id": "answer_lid",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.3,
+        "damping": 0.55,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        },
+        "hz": 1081.9199999999998
+      },
+      "gain_db": -9,
+      "fx": [],
+      "notes": [
+        {
+          "at_ms": 120,
+          "semitones": 12,
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "id": "answer_hum",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": 392.0,
+        "unison": 5,
+        "detune_cents": 16
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                2600
+              ],
+              [
+                700,
+                900
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            22,
+            1
+          ],
+          [
+            240,
+            0.45
+          ],
+          [
+            820,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "notes": [
+        {
+          "at_ms": 120,
+          "semitones": 12,
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "id": "answer_fifth",
+      "source": {
+        "type": "osc",
+        "shape": "triangle",
+        "hz": 588.0,
+        "unison": 3,
+        "detune_cents": 12
+      },
+      "gain_db": -13,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            1
+          ],
+          [
+            300,
+            0.3
+          ],
+          [
+            700,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "notes": [
+        {
+          "at_ms": 120,
+          "semitones": 12,
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "id": "answer_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1960.0,
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 18,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            60,
+            0.5
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "notes": [
+        {
+          "at_ms": 120,
+          "semitones": 12,
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "id": "answer_knock",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.16,
+        "damping": 0.7,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.6,
+          "position": 0.28
+        }
+      },
+      "gain_db": -9,
+      "fx": [],
+      "notes": [
+        {
+          "at_ms": 120,
+          "semitones": 12,
+          "gain_db": 0
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.26,
+        "decay_ms": 560,
+        "mix": 0.13,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

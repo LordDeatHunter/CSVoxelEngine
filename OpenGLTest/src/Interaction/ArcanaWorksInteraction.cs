@@ -34,7 +34,7 @@ internal sealed class ArcanaWorksInteraction(World world, ChunkManager chunks)
         if (InventoryOrbLedger.IdOf(OrbItem.Empty(tier)) is not { } empty) return true;
         if (!inventory.RemoveTool(inventory.SelectedToolInstance)) return true;
         if (!inventory.Add(empty)) world.DropSpawner.SpawnAt(empty, player.Eye);
-        world.Sounds.PlayAt(SfxLibrary.PoofGroup, player.Eye);
+        world.Sounds.PlayAt(SfxLibrary.OrbVentGroup, player.Eye);
         return true;
     }
 

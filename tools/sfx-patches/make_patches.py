@@ -1456,6 +1456,382 @@ def _(i, k):
     ], seed=771 + i, master=[hp(55), rev(0.36, 0.17, 950)])
 
 
+# ---------------------------------------------------------------- the Lost Garden: gates and keys
+def rub(id, at, ms, rate, gain, tune=1.0, top=3000, grain=(0.1, 0.6)):
+    """Stone dragged over stone: grains ringing the stones, no hiss (see the quern)."""
+    return L(id, {"type": "friction", "rate_hz": {"random": {"rate_hz": 9, "depth": rate * 0.5}, "base": rate},
+                  "roughness": 1, "grain_ms": list(grain), "cascade": 0.6, "gain_jitter_db": 12},
+             env([(0, 0), (ms * 0.12, 1), (ms * 0.75, 0.8), (ms, 0)], "linear"), gain,
+             [hp(170), stone_body(tune), lp(top), flutter(16, 4)], start=at)
+
+
+def dry_leaves(id, at, ms, rate, gain, hz=(1500, 7000)):
+    """A wall of leaves shaken: hundreds of tiny dry flakes, no steady hiss."""
+    return L(id, parts("burst", env([(0, rate), (ms * 0.4, rate * 0.6), (ms, 0)]), hz, (2, 14), q=2, jitter=15),
+             env([(0, 0.5), (ms * 0.12, 1), (ms, 0)], "linear"), gain, start=at)
+
+
+# The gates' locks are old bronze set in wood: a clank that is gone at once, never a bell
+BRONZE = [(560, -2, 70), (845, 0, 85), (1290, -3, 70), (1870, -6, 55), (2740, -9, 40)]
+
+
+@group("garden_unlock", 2, -19)
+def _(i, k):
+    # The key goes in, turns past two wards, the bolt falls and the loose plate shakes in its leaves
+    ward = lambda at, gain: modes(f"ward{at}", BRONZE, gain, at, 1.5 + 0.05 * k)
+    return patch("", [
+        L("slide", {"type": "friction", "rate_hz": 190, "roughness": 0.9, "grain_ms": [0.05, 0.3], "cascade": 0.5, "gain_jitter_db": 10},
+          env([(0, 0), (30, 1), (170, 0)], "linear"), -8,
+          [hp(600), {"type": "resonator", "material": "metal", "size": 0.25, "damping": 0.8, "mix": 0.7}]),
+        ward(230 + 10 * i, -9), ward(330, -7),
+        modes("bolt", BRONZE, 2, 520, 0.78 + 0.03 * k),
+        thud(210, 110, 1, "seat", 520),
+        L("snap", noise(), env([(0, 1), (9, 0)]), -9, [bp(2800, 0.8)], start=520),
+        L("loose", parts("ping", env([(0, 30), (300, 0)]), (800, 2600), (14, 45), jitter=12), env([(0, 1), (340, 0)], "linear"), -11, start=590),
+        dry_leaves("leaves", 560, 380, 320, -9),
+    ], seed=801 + i, master=[shaper(4), rev(0.24, 0.11, 460)])
+
+
+@group("garden_rattle", 3, -21)
+def _(i, k):
+    # Shaken and still shut: the plate jars in its frame a handful of times, unevenly, dry leaves with it
+    jars = [(0, 0), (62 + 6 * i, -5), (128, -2), (196 + 9 * i, -7), (250, -4), (338 + 12 * i, -9)]
+    return patch("", [modes(f"lock{at}", BRONZE, gain - 1, at, 1.2 + 0.05 * k + (at % 5) * 0.03, fx=[lp(4200)]) for at, gain in jars]
+                 + [L(f"frame{at}", modal("wood", 0.4, 0.85, 0.5, modes=16), gain=gain - 4, start=at + 6) for at, gain in jars]
+                 + [creak("hinge", 0, 380, -9, 40, 80, (400, 1500)), dry_leaves("shake", 0, 430, 480, -3), dry_leaves("rest", 380, 460, 180, -10)],
+                 seed=811 + i, master=[rev(0.14, 0.07, 220)])
+
+
+@group("garden_vines", 2, -20)
+def _(i, k):
+    # Thorn vines pulling tight: two long creaks of green wood, leaves dragged along, a twig or two giving
+    return patch("", [
+        creak("pull", 0, 460, 0, 30, 85, (260, 1100)),
+        creak("tighten", 360, 560, -1, 24, 70 + 8 * i, (200, 850)),
+        rustle("drag", 0, 900, -8, 2300),
+        dry_leaves("leaves", 40, 860, 260, -5),
+        splinter("twig", 300 + 60 * i, 90, 70, -9, (900, 4200)),
+        splinter("knot", 700, 120, 60, -8, (700, 3600)),
+    ], seed=821 + i, master=[hp(90), rev(0.2, 0.09, 360)])
+
+
+@group("garden_rustle", 2, -21)
+def _(i, k):
+    # A wall of leaves withers: a long dry fall that thins out to single leaves ticking down
+    return patch("", [
+        dry_leaves("fall", 0, 1100, 620, 0, (1300, 6500)),
+        L("sweep", noise("pink"), env([(0, 0), (140, 1), (500, 0.4), (1200, 0)], "linear"), -9,
+          [bp(env([(0, 3000), (1100, 1500 + 150 * k)]), 0.7), flutter(26, 8)]),
+        L("ticks", parts("click", env([(0, 40), (900, 22), (1650, 3)]), (1200, 4500), (1, 6), jitter=14),
+          env([(0, 0.4), (500, 1), (1700, 0)], "linear"), -8),
+        creak("stems", 80, 420, -10, 18, 40), dry_leaves("last", 700, 1300, 150, -9, (1300, 5200)),
+    ], seed=831 + i, master=[rev(0.34, 0.14, 700)])
+
+
+def glass(id, hz, notes, gain=0.0, ring=0.35):
+    """The garden's flowers sing: a soft mallet on a glass cup with a breath of air in it."""
+    seq = [{"at_ms": at, "semitones": st, "gain_db": db} for at, st, db in notes]
+    cup = L(id, modal("glass", 0.45, 0.55, ring, hz=hz, modes=12), gain=gain - 2, fx=[lp(6200)])
+    lid = L(id + "_lid", modal("glass", 0.3, 0.7, min(0.8, ring + 0.2), hz=hz * 2.76, modes=10), gain=gain - 6)
+    hum = L(id + "_hum", {"type": "osc", "shape": "saw", "hz": hz, "unison": 5, "detune_cents": 16},
+            env([(0, 0), (22, 1), (240, 0.45), (820, 0)], "linear"), gain - 6, [lp(env([(0, 2600), (700, 900)]))])
+    fifth = L(id + "_fifth", {"type": "osc", "shape": "triangle", "hz": hz * 1.5, "unison": 3, "detune_cents": 12},
+              env([(0, 0), (40, 1), (300, 0.3), (700, 0)], "linear"), gain - 10)
+    air = L(id + "_air", noise("pink"), env([(0, 0), (8, 1), (60, 0.5), (420, 0)]), gain - 4, [bp(hz * 5, 0.8), flutter(18, 5)])
+    knock = L(id + "_knock", modal("wood", 0.16, 0.6, 0.7, modes=10), gain=gain - 6)
+    layers = [cup, lid, hum, fifth, air, knock]
+    for layer in layers:
+        layer["notes"] = seq
+    return layers
+
+
+# A pentatonic scale on G, so that any order of the flowers sounds like a tune
+NOTES = {"red": 0, "yellow": 2, "blue": 4, "white": 7, "violet": 9, "orange": 12}
+G4 = 392.0
+
+
+def flower_note(color, step):
+    @group(f"garden_note_{color}", 1, -19)
+    def _(i, k):
+        return patch("", glass("note", G4, [(0, step, 0)]) + [dry_leaves("petal", 0, 150, 420, -9)],
+                     seed=841 + step, master=[rev(0.3, 0.16, 700)])
+
+
+for color, step in NOTES.items():
+    flower_note(color, step)
+
+
+@group("garden_flowers_close", 1, -20)
+def _(i, k):
+    # A wrong one: three notes sinking off the scale, muffled as the petals fold over them
+    layers = glass("sink", G4, [(0, 7, 0), (170, 3, -1), (380, -2, -1)], ring=0.6)
+    for layer in layers:
+        layer["fx"].append(lp(env([(0, 2600), (900, 500)])))
+    return patch("", layers + [rustle("fold", 120, 700, -8, 2000), dry_leaves("leaves", 200, 560, 260, -8)],
+                 seed=861, master=[rev(0.26, 0.12, 560)])
+
+
+@group("garden_puzzle_solved", 1, -18)
+def _(i, k):
+    # The same flowers, all of them, climbing to the octave over leaves stirring
+    return patch("", glass("rise", G4, [(0, 0, -3), (110, 4, -2), (220, 7, -1), (330, 12, 0), (460, 16, -1), (590, 19, -3)], ring=0.2) + [
+        rustle("stir", 0, 1100, -12, 2800),
+        L("glint", parts("ping", env([(0, 6), (420, 46), (1200, 0)]), (2600, 6500), (20, 80), jitter=14), env([(0, 0.4), (600, 1), (1300, 0)], "linear"), -17),
+    ], seed=863, master=[rev(0.42, 0.2, 1100)])
+
+
+@group("garden_bloom", 1, -20)
+def _(i, k):
+    # A bud or a carved sigil waking: petals pulling apart and two quiet notes swelling out of them
+    swell = env([(0, 0), (420, 1), (900, 0.5), (1500, 0)], "linear")
+    tone = lambda st, gain: L(f"tone{st}", {"type": "osc", "shape": "triangle", "hz": round(G4 * 2 ** (st / 12), 2), "unison": 5, "detune_cents": 14},
+                              swell, gain, [lp(env([(0, 500), (500, 2600), (1400, 700)])), {"type": "chorus", "rate_hz": 0.6, "depth_ms": 3, "delay_ms": 14, "mix": 0.4}])
+    return patch("", [tone(-12, -6), tone(-5, -5), tone(4, -9), rustle("petals", 0, 700, -5, 2300), dry_leaves("open", 40, 620, 240, -6),
+                      creak("stem", 0, 380, -12, 16, 40)]
+                 + glass("wake", G4, [(330, 7, -4), (520, 12, -5)], -4), seed=865, master=[hp(110), rev(0.36, 0.18, 900)])
+
+
+@group("garden_chord", 1, -18)
+def _(i, k):
+    # The way is open: plucked low strings of wood under a slow warm swell, the flowers on top
+    swell = env([(0, 0), (300, 1), (1300, 0.55), (2800, 0)], "linear")
+    pad = lambda st, gain: L(f"pad{st}", {"type": "osc", "shape": "triangle", "hz": round(G4 * 2 ** (st / 12), 2), "unison": 5, "detune_cents": 12},
+                             swell, gain, [lp(env([(0, 600), (500, 1900), (2600, 500)])), {"type": "chorus", "rate_hz": 0.5, "depth_ms": 3, "delay_ms": 16, "mix": 0.4}])
+    string = L("string", {"type": "pluck", "hz": round(G4 / 4, 2)}, gain=-3, fx=[lp(2400)])
+    string["notes"] = [{"at_ms": 0, "semitones": 0}, {"at_ms": 70, "semitones": 7, "gain_db": -1}, {"at_ms": 140, "semitones": 12, "gain_db": -2},
+                       {"at_ms": 210, "semitones": 16, "gain_db": -3}]
+    return patch("", [pad(-24, -5), pad(-17, -6), pad(-12, -7), pad(-8, -8), string] + glass("crown", G4, [(300, 7, -2), (440, 12, -4)], -5),
+                 seed=867, master=[hp(70), rev(0.5, 0.24, 1500)])
+
+
+@group("garden_key", 1, -20)
+def _(i, k):
+    # A small old key lifted off: it clinks twice in the hand, one flower answers
+    clink = lambda at, tune, gain: modes(f"clink{at}", [(1450, 0, 120), (2310, -3, 100), (3720, -6, 70), (5150, -10, 45)], gain, at, tune)
+    return patch("", [clink(0, 1, 0), clink(75, 1.13, -3), clink(190, 0.96, -9), L("grip", noise("pink"), env([(0, 0), (10, 1), (90, 0)]), -11, [bp(1300, 0.6)])]
+                 + glass("answer", G4, [(120, 12, 0)], -3), seed=869, master=[rev(0.26, 0.13, 560)])
+
+
+# ---------------------------------------------------------------- the Lost Garden: puzzles
+@group("garden_dial_turn", 1, -20)
+def _(i, k):
+    return patch("", [rub("grate", 0, 210, 260, 0, 1.15), L("stop", modal("stone", 0.4, 0.7, 0.4, modes=20), gain=-3, start=195), thud(320, 50, -6, "seat", 195)],
+                 seed=871, master=[shaper(3), rev(0.12, 0.06, 180)])
+
+
+@group("garden_pull_stone", 1, -19)
+def _(i, k):
+    # The stone sinks into its foot and knocks home; something behind it answers with a clank
+    return patch("", [rub("sink", 0, 330, 190, 0, 0.85, 2300, (0.2, 1.0)), L("home", modal("stone", 0.62, 0.6, 0.35, modes=26), gain=0, start=320), thud(180, 130, 0, "weight", 320),
+                      modes("catch", BRONZE, -13, 400, 0.7),
+                      L("dust", parts("burst", env([(0, 300), (220, 0)]), (1200, 5000), (2, 12), q=2), env([(0, 1), (240, 0)], "linear"), -13, start=330)],
+                 seed=873, master=[shaper(4), rev(0.2, 0.09, 340)])
+
+
+@group("garden_scratching", 1, -24)
+def _(i, k):
+    # Claws at the other side of an earth wall: short strokes in twos and threes, each a run of dry ticks in packed earth
+    stroke = lambda at, ms, gain: [
+        L(f"claw{at}", parts("click", env([(0, 60), (ms * 0.5, 190), (ms, 40)]), (500, 2600), (2, 9), jitter=12), env([(0, 0.3), (ms * 0.4, 1), (ms, 0)], "linear"), gain, start=at),
+        L(f"earth{at}", parts("burst", env([(0, 260), (ms, 120)]), (400, 2400), (3, 14), q=1.5, jitter=14), env([(0, 0), (ms * 0.3, 1), (ms + 40, 0)], "linear"), gain - 2, start=at)]
+    return patch("", stroke(0, 110, 0) + stroke(150, 90, -2) + stroke(290, 120, -1) + stroke(700, 100, -2) + stroke(850, 130, 0) + [
+                      L("trickle", parts("burst", env([(0, 30), (500, 90), (1250, 0)]), (500, 2200), (3, 14), q=2, jitter=14), env([(0, 0.4), (400, 1), (1300, 0)], "linear"), -8)],
+                 seed=875, master=[lp(2600), rev(0.16, 0.08, 260)])
+
+
+@group("garden_channel_turn", 1, -20)
+def _(i, k):
+    return patch("", [rub("grind", 0, 380, 230, 0, 0.95, 2700, (0.15, 0.8)), L("settle", modal("stone", 0.52, 0.6, 0.4, modes=22), gain=-2, start=365), thud(240, 80, -4, "seat", 365)],
+                 seed=877, master=[shaper(3), rev(0.14, 0.07, 220)])
+
+
+@group("garden_channel_flow", 1, -21)
+def _(i, k):
+    # Water let on into dry stone: it runs in with a swell, gurgles round the bend and settles
+    return patch("", [
+        L("run", noise("pink"), env([(0, 0), (180, 1), (600, 0.7), (1300, 0)], "linear"), -5, [hp(250), bp({"random": {"rate_hz": 7, "depth": 260}, "base": 900}, 0.5)]),
+        L("patter", parts("burst", env([(0, 260), (300, 620), (1250, 0)]), (500, 2600), (5, 22), q=0.9, jitter=12), env([(0, 0.4), (260, 1), (1290, 0)], "linear"), -6),
+        L("gurgle", parts("bubble", env([(0, 40), (300, 130), (1250, 0)]), (260, 1100), (18, 60), chirp=1.5, jitter=12), env([(0, 0.4), (300, 1), (1300, 0)], "linear"), -1),
+    ], seed=879, master=[rev(0.2, 0.1, 340)])
+
+
+@group("garden_tile_light", 1, -21)
+def _(i, k):
+    # A leaf tile takes the foot and lights: a soft pat of leaves under one high flower
+    return patch("", glass("light", G4, [(0, 16, 0)], ring=0.45) + [dry_leaves("pat", 0, 130, 420, -7), thud(330, 60, -9)], seed=881, master=[rev(0.24, 0.12, 460)])
+
+
+@group("garden_tile_fall", 1, -19)
+def _(i, k):
+    # It gives way: twigs snap one after another, then the leaves go down the pit
+    return patch("", [splinter("snap", 0, 130, 110, 0, (800, 4600)), splinter("second", 120, 180, 70, -3, (600, 3800)), creak("strain", 0, 160, -6, 40, 90),
+                      thud(230, 90, -4, "drop", 60), dry_leaves("leaves", 90, 560, 480, -2), rustle("away", 160, 560, -8, 1700)],
+                 seed=883, master=[rev(0.28, 0.14, 560)])
+
+
+# ---------------------------------------------------------------- the Lost Garden: the waterfall
+@group("garden_petrified_crack", 1, -19)
+def _(i, k):
+    tick = lambda at, size, gain: L(f"tick{at}", modal("stone", size, 0.95, 0.5, modes=18), gain=gain, start=at)
+    return patch("", [tick(0, 0.3, -2), tick(95, 0.22, -7), tick(170, 0.26, -5), tick(330, 0.42, 0),
+                      splinter("run", 0, 420, 60, -4, (900, 4800)), rub("shift", 200, 200, 160, -8, 1.1), thud(260, 70, -5, "give", 330),
+                      L("grit", parts("burst", env([(0, 260), (200, 0)]), (1400, 5600), (2, 12), q=2), env([(0, 1), (230, 0)], "linear"), -10, start=330)],
+                 seed=885, master=[shaper(12), rev(0.24, 0.12, 380)])
+
+
+@group("garden_petrified_restored", 1, -18)
+def _(i, k):
+    # The stone bursts off it, shards patter down, and the thing under it is alive again
+    return patch("", [L("burst", modal("stone", 0.48, 0.95, 0.25, modes=32), gain=-1), thud(230, 110, -2), splinter("shell", 0, 260, 140, -2, (800, 5200)),
+                      L("shards", parts("burst", env([(0, 420), (420, 0)]), (900, 4600), (3, 20), q=3), env([(0, 1), (460, 0)], "linear"), -7), dry_leaves("leaves", 160, 700, 320, -7)]
+                 + glass("alive", G4, [(150, 4, -2), (260, 7, -1), (370, 12, 0), (500, 16, -3)], 0, ring=0.25), seed=887, master=[shaper(3), rev(0.38, 0.18, 950)])
+
+
+@group("garden_falls_murmur", 1, -25)
+def _(i, k):
+    # Four seconds of a small fall into a pool. WaterfallEffects lays the next one over its last second, so it fades
+    # in and out over just that second
+    whole = env([(0, 0), (1000, 1), (3000, 1), (4000, 0)], "linear")
+    return patch("", [
+        L("sheet", noise("pink"), whole, -3, [hp(260), bp({"random": {"rate_hz": 5, "depth": 380}, "base": 1300}, 0.35), flutter(22, 4)]),
+        L("plunge", noise("brown"), whole, -5, [hp(120), lp(520, slope=24), flutter(12, 5)]),
+        L("patter", parts("burst", 420, (700, 3600), (4, 18), q=1.0, jitter=12), whole, -9),
+        L("bubbles", parts("bubble", 170, (350, 1500), (10, 36), chirp=5, jitter=14), whole, -6),
+    ], seed=889, master=[], duration=4000)
+
+
+# ---------------------------------------------------------------- the Lost Garden: its room mobs
+@group("statue_wake", 2, -17)
+def _(i, k):
+    # A stone man stirs: his joints grind loose, a crack runs through him, moss and grit fall
+    return patch("", [rub("joint", 0, 720, 120 + 15 * i, 0, 0.62, 1900, (0.3, 1.8)), rub("neck", 380, 460, 190, -5, 0.85),
+                      L("crack", modal("stone", 0.6 + 0.04 * k, 0.95, 0.3, modes=32), gain=-3, start=60), splinter("run", 60, 380, 70, -6, (700, 3800)),
+                      L("weight", noise("brown"), env([(0, 0), (200, 1), (760, 0)], "linear"), -6, [hp(60), lp(200, slope=24), flutter(14, 5)]),
+                      L("grit", parts("burst", env([(0, 120), (400, 260), (950, 0)]), (900, 4600), (3, 18), q=2), env([(0, 0.5), (400, 1), (980, 0)], "linear"), -9)],
+                 seed=891 + i, master=[shaper(4), rev(0.26, 0.11, 520)])
+
+
+@group("statue_step", 3, -19)
+def _(i, k):
+    return patch("", [thud(150 + 12 * k, 150, 1), L("sole", modal("stone", 0.7 + 0.04 * k, 0.5, 0.5, modes=26), gain=-2), rub("joint", 60, 190, 150, -6, 0.7, 1900, (0.3, 1.5)),
+                      L("floor", noise("brown"), env([(0, 0), (6, 1), (190, 0)]), -4, [hp(60), lp(240, slope=24)]),
+                      L("grit", parts("burst", env([(0, 260), (170, 0)]), (900, 4200), (3, 14), q=2), env([(0, 1), (190, 0)], "linear"), -11)],
+                 seed=901 + i, master=[shaper(6), rev(0.18, 0.08, 300)])
+
+
+@group("statue_slam", 2, -15)
+def _(i, k):
+    return patch("", [thud(140 + 10 * k, 260, 2), L("fists", modal("stone", 0.78, 0.8, 0.3, modes=34), gain=0), L("snap", noise(), env([(0, 1), (22, 0)]), -5, [bp(2200, 0.7)]),
+                      L("ground", noise("brown"), env([(0, 0), (6, 1), (420, 0)]), 0, [hp(55), lp(260, slope=24)]),
+                      L("debris", parts("burst", env([(0, 520), (160, 180), (620, 0)]), (500, 4200), (4, 28), q=3), env([(0, 1), (300, 0.5), (660, 0)], "linear"), -6),
+                      L("stones", modal("stone", 0.3, 0.8, 0.5, modes=16), gain=-11, start=270 + 30 * i)],
+                 seed=911 + i, master=[shaper(8), rev(0.3, 0.12, 620)])
+
+
+# A thornling's throat is a split twig: high, dry, more scrape than voice
+TWIG = [(1500, 2.2, 0), (2700, 3, -2), (4100, 3, -8)]
+
+
+@group("thornling_burst", 2, -18)
+def _(i, k):
+    # Out of its bush: leaves thrown up, earth, and a dry angry screech
+    return patch("", voice("screech", 330 + 30 * k, 330, [(0, -2), (70, 3), (330, -6)], TWIG, 0, -3, start=50, rough=0.2, breath=2, tilt=6000, drive=10) + [
+        dry_leaves("leaves", 0, 380, 720, 0), splinter("twigs", 0, 240, 120, -2, (900, 5000)), thud(260, 90, -4),
+        L("clods", parts("burst", env([(0, 260), (220, 0)]), (500, 2800), (4, 22), q=2), env([(0, 1), (260, 0)], "linear"), -7),
+    ], seed=921 + i, master=[rev(0.16, 0.08, 280)])
+
+
+@group("thornling_leap", 2, -20)
+def _(i, k):
+    # Leaves torn at the push, twigs cracking and a short dry rasp of breath through them
+    return patch("", [
+        dry_leaves("leaves", 0, 300, 900, 0), splinter("push", 0, 120, 160, 0, (700, 3800)), creak("limb", 20, 170, -5, 60, 110, (420, 1700)),
+        L("hiss", noise("pink"), env([(0, 0), (25, 1), (120, 0.6), (240, 0)], "linear"), -5, [bp(2300 + 200 * k, 1.1), flutter(70, 9)], start=20),
+        dry_leaves("trail", 200, 260, 260, -7), thud(260, 60, -8)], seed=931 + i, master=[rev(0.12, 0.06, 200)])
+
+
+@group("spitter_spit", 2, -20)
+def _(i, k):
+    # A wet pop out of a flower's throat, the seed leaving on a puff of air
+    return patch("", [L("puff", noise("pink"), env([(0, 0), (12, 1), (60, 0.5), (200, 0)]), 0, [bp(env([(0, 1500 + 150 * k), (190, 600)]), 0.8), flutter(60, 8)]),
+                      L("pop", parts("bubble", env([(0, 160), (60, 20), (120, 0)]), (420, 1300), (12, 34), chirp=7, jitter=8), env([(0, 1), (130, 0)], "linear"), -2),
+                      L("spray", parts("burst", env([(0, 700), (160, 0)]), (1600, 5600), (2, 9), q=2), env([(0, 1), (180, 0)], "linear"), -9), thud(330, 60, -6)],
+                 seed=941 + i, master=[rev(0.14, 0.07, 220)])
+
+
+@group("spitter_shut", 2, -20)
+def _(i, k):
+    # Thick petals clapping shut one after the other
+    clap = lambda at, gain: [L(f"clap{at}", noise("pink"), env([(0, 0), (3, 1), (60, 0)]), gain, [bp(760 + 70 * k, 0.9)], start=at), dry_leaves(f"leaf{at}", at, 110, 420, gain - 3)]
+    return patch("", clap(0, -4) + clap(60 + 6 * i, -2) + clap(125 + 8 * i, 0) + [creak("stem", 0, 220, -7, 30, 60, (260, 900)), rustle("fold", 0, 240, -8, 1900)],
+                 seed=951 + i, master=[rev(0.12, 0.06, 190)])
+
+
+@group("boar_paw", 2, -21)
+def _(i, k):
+    # A hoof raking turf back, twice: roots tear, earth flies and falls
+    rake = lambda at, gain: [
+        L(f"rake{at}", parts("burst", env([(0, 300), (90, 1100), (230, 200)]), (450, 3200), (3, 16), q=1.2, jitter=15), env([(0, 0), (70, 1), (150, 0.8), (250, 0)], "linear"), gain, start=at),
+        L(f"drag{at}", noise("brown"), env([(0, 0), (70, 1), (230, 0)], "linear"), gain - 3, [bp(420 + 30 * k, 0.6), flutter(38, 10)], start=at),
+        splinter(f"roots{at}", at + 30, 150, 60, gain - 7, (700, 3000)),
+        L(f"clods{at}", parts("burst", env([(0, 160), (240, 0)]), (350, 1800), (5, 24), q=2, jitter=14), env([(0, 1), (260, 0)], "linear"), gain - 7, start=at + 210)]
+    return patch("", rake(0, 0) + rake(370 + 25 * i, -2), seed=961 + i, master=[hp(90), rev(0.12, 0.06, 190)])
+
+
+@group("moss_boar_bellow", 2, -16)
+def _(i, k):
+    # Before the charge. A synthesized throat reads as a zap, so the voice is the dire boar's own recorded grunts, slowed
+    # to a bigger chest and run into each other; the breath, the turf and the moss on its back are made here
+    grunt = lambda clip, at, down, gain: L(f"grunt{at}", {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
+                                           gain=gain, start=at, fx=[shaper(5)])
+    return patch("", [grunt(3, 0, -3 + i, -5), grunt(1 + i, 210, -5, -2), grunt(5 - 3 * i, 520, -7 + i, 0), grunt(4, 860, -6, -4),
+                      L("breath", noise("pink"), env([(0, 0), (220, 0.5), (560, 1), (1200, 0)], "linear"), -13, [bp(900 + 80 * k, 0.7), flutter(30, 8)]),
+                      L("chest", noise("brown"), env([(0, 0), (520, 1), (1150, 0)], "linear"), -10, [bp(150, 0.9), flutter(24, 8)]),
+                      dry_leaves("moss", 420, 760, 260, -13)], seed=971 + i, master=[hp(55), rev(0.2, 0.08, 380)])
+
+
+@group("spore_shoot", 2, -21)
+def _(i, k):
+    # A lit seed let go: a soft puff and one tiny flower note, a little off each time
+    return patch("", glass("seed", G4, [(0, 19 + 2 * i, 0)], -1, ring=0.6) + [
+        L("puff", noise("pink"), env([(0, 0), (18, 1), (190, 0)]), -1, [bp(env([(0, 1700), (180, 900)]), 0.7)]), dry_leaves("fluff", 0, 200, 420, -4, (3000, 9000))],
+        seed=981 + i, master=[rev(0.26, 0.13, 480)])
+
+
+@group("spore_pop", 2, -20)
+def _(i, k):
+    # The seed head bursts: a dry papery crack, a breath let go, fluff ticking down
+    return patch("", [splinter("shell", 0, 70, 150, 0, (1200, 6000)), thud(300 + 40 * k, 60, -5),
+                      L("breath", noise("pink"), env([(0, 0), (8, 1), (90, 0.4), (420, 0)]), -3, [bp(env([(0, 1900 + 200 * k), (400, 700)]), 0.8), flutter(30, 6)]),
+                      dry_leaves("fluff", 30, 620, 260, -4, (2600, 9000))], seed=985 + i, master=[rev(0.2, 0.09, 380)])
+
+
+@group("orb_vent", 2, -20)
+def _(i, k):
+    # A crystal orb's stopper turned: a glass tick, then its gas hissing out and running thin
+    hiss = env([(0, 0), (30, 1), (260, 0.6), (900, 0)], "linear")
+    return patch("", [L("stopper", modal("glass", 0.22, 0.8, 0.6, hz=1850, modes=12), gain=-7), rub("twist", 0, 90, 260, -8, 0.3),
+                      L("hiss", noise("pink"), hiss, 0, [hp(1200), bp(3600 + 300 * k, 0.4)], start=60),
+                      L("sputter", parts("burst", env([(0, 200), (500, 90), (900, 0)]), (1400, 6000), (3, 14), q=1, jitter=12), env([(0, 0.6), (600, 1), (920, 0)], "linear"), -9, start=80)],
+                 seed=997 + i, master=[rev(0.16, 0.08, 280)])
+
+
+# ---------------------------------------------------------------- the leaf glider
+@group("glider_open", 1, -19)
+def _(i, k):
+    # A leaf as big as a door catching the air: ribs crack straight, the blade claps full, a gust runs under it
+    return patch("", [splinter("ribs", 0, 150, 90, -4, (600, 3200)), creak("stem", 0, 180, -4, 40, 90),
+                      L("clap", noise("pink"), env([(0, 0), (6, 1), (110, 0)]), 1, [bp(620, 0.6)], start=110), thud(210, 120, -2, "full", 110),
+                      L("gust", noise("pink"), env([(0, 0), (140, 1), (520, 0)], "linear"), -3, [bp(env([(0, 700), (160, 1900), (500, 800)]), 0.8), flutter(24, 6)], start=90),
+                      dry_leaves("rim", 100, 420, 300, -8)], seed=991, master=[rev(0.14, 0.07, 240)])
+
+
+@group("glider_fold", 1, -21)
+def _(i, k):
+    return patch("", [rustle("crumple", 0, 420, -2, 2100), dry_leaves("creases", 0, 420, 520, 0), creak("ribs", 40, 260, -5, 50, 25, (260, 950)),
+                      L("lay", noise("pink"), env([(0, 0), (10, 1), (120, 0)]), -4, [bp(540, 0.7)], start=330)], seed=995, master=[rev(0.1, 0.05, 160)])
+
+
 only = set(sys.argv[1:])
 for name, builders in G.items():
     if only and name not in only:

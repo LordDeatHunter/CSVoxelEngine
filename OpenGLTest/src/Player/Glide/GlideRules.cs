@@ -12,10 +12,10 @@ namespace VoxelEngine.Player.Glide;
 public static class GlideRules
 {
     /// <summary>What a glider opening is heard as.</summary>
-    public const string OpenSfx = SfxLibrary.SwooshGroup;
+    public const string OpenSfx = SfxLibrary.GliderOpenGroup;
 
     /// <summary>What a glider folding is heard as.</summary>
-    public const string FoldSfx = SfxLibrary.PlantGroup;
+    public const string FoldSfx = SfxLibrary.GliderFoldGroup;
 
     /// <summary>
     /// The forward speed and the sink, both in blocks a second, <paramref name="wing"/> settles at for a look at
