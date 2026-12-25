@@ -147,6 +147,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   footholds, the wire stance, the cave spawn share, the venom bite, the slowing web;
                                #   the scorpion's sting, pinch, venom spit and desert-only spawns; a stuck crawler's
                                #   leap and path, every path step a crawler move, the leap's arc (CrawlerNavigationTests)
+    GardenMobs/                # the garden bosses headless (GardenFightRig): hearts and petals, damage by side, a charge into a
+                               #   pillar, the marks' warnings and what they cover, room mobs, wake, reset, defeat
     PyramidMobs/               # the mummy's rise, lunge, fire weakness, day leave and sinking; the pharaoh's seat, rise, combo,
                                #   summons, curse, stagger, mask phase, scaling and boss bar
     TowerMobs/                 # the skeleton's contract, bow band and line of sight, melee, undead, the ambient rattle's timer and range gate; the
@@ -572,6 +574,9 @@ tools/                                # asset generators: models, animation clip
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
   generate-magma-elemental-clips.py   # writes the Magma Elemental's fight clips into its .bbmodel (re-runnable)
   build-magma-elemental-foot.py       # builds the tiers of melt under its skirt and the waist's core, from the skirt's own plates (re-runnable)
+  generate-garden-boss-models.py      # deterministic old_bloom and antlered_one .bbmodels, clips, skins and glow masks;
+                                      #   USER_TODO.md
+  garden_boss_kit.py                  # its palettes, painters, shapes and shared props (roots, boulders); not run by itself
   generate-breaking-basalt-art.py     # placeholder tiles of the arena deck's two warning stages
   generate-volcano-mob-models.py      # deterministic cinder_knight and ashcaller .bbmodels and skins on the cave
                                       #   script's painters and clips (never runs it: some of its skins are hand-edited);
