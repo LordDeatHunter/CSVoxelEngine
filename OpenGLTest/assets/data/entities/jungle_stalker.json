@@ -5,7 +5,7 @@
   "blood": { "color": [150, 20, 20] },
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 2,
-  "hp": 85,
+  "hp": 102,
   "loot": "jungle_stalker",
   "model": "assets/models/entity/jungle_stalker.bbmodel"
 }

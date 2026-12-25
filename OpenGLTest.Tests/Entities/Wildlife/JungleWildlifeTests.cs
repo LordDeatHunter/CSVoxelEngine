@@ -171,7 +171,8 @@ public sealed class JungleWildlifeTests
         var manager = NewManager();
         var centipede = Standing<Centipede>(manager, Centipede.EntityName, 3.5f, 8.5f);
         var top = SpiderTests.PlateauTop + 1f;
-        var player = new StubTarget(StubTarget.EyeAt(new Vector3(SpiderTests.PlateauX + 4.5f, top, 8.5f)))
+        // Near the edge, where the centipede sees it from the floor: a mob takes up only a target it sees
+        var player = new StubTarget(StubTarget.EyeAt(new Vector3(SpiderTests.PlateauX + 1.5f, top, 8.5f)))
         {
             Effects = new StatusEffectSet(),
         };
@@ -215,8 +216,9 @@ public sealed class JungleWildlifeTests
         var chunks = SpiderTests.Cliff();
         var manager = NewManager();
         var centipede = Standing<Centipede>(manager, Centipede.EntityName, 5.5f, 8.5f);
-        var player = PlayerAt(SpiderTests.PlateauX + 4.5f, 8.5f);
-        player.Eye = StubTarget.EyeAt(new Vector3(SpiderTests.PlateauX + 4.5f, SpiderTests.PlateauTop + 1f, 8.5f));
+        // At the edge, in the centipede's sight
+        var player = PlayerAt(SpiderTests.PlateauX + 0.5f, 8.5f);
+        player.Eye = StubTarget.EyeAt(new Vector3(SpiderTests.PlateauX + 0.5f, SpiderTests.PlateauTop + 1f, 8.5f));
         Assert.True(RunUntil(manager, chunks, [player], 20f, () => MathF.Abs(centipede.SurfaceNormal.Y) < 0.5f),
             "the centipede never took to the cliff face");
 

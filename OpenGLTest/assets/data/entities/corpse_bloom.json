@@ -7,7 +7,7 @@
   "blood": { "color": [120, 150, 60] },
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 2,
-  "hp": 80,
+  "hp": 96,
   // Never hurt by its own cloud or a neighbor's
   "immune": ["poison"],
   "loot": "corpse_bloom",

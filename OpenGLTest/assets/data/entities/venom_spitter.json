@@ -6,7 +6,7 @@
   "blood": { "color": [120, 190, 60] },
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 2,
-  "hp": 60,
+  "hp": 72,
   // Its own venom never takes
   "immune": ["venom", "poison"],
   "loot": "venom_spitter",

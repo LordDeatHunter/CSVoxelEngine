@@ -494,7 +494,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   likewise, `barrage` (five quick heaves, `release` to `release5`), `spit` (three heaves: `release`, `release2`, `release3`), `slump` into the `spent` loop
   (propped on its fists), `enrage` (`roar`) and `death` (swells, bursts at `burst`, stands rigid, cools and sinks; `sink`,
   `gone`). `MagmaElemental.ValidateContent` requires every one. There is no `walk`.
-- **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 80): the jungle's rooted poison plant, a wildlife species that never
+- **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 96): the jungle's rooted poison plant, a wildlife species that never
   moves. Shut on its `closed` loop until a player is within `BloomWakeRangeBlocks` (it opens to `idle`, and shuts again
   `BloomCloseDelaySeconds` after the last one left; the open bit rides `Animal.Posture` so a mirror matches); with a clear
   line within `BloomTriggerRadiusBlocks` and off its cooldown it plays `spew`, and at `impact` a burst hits every target in
@@ -510,7 +510,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   `Spadix` > `SpadixTip`, and under `Bulb` the petals `PetalN/S/E/W`, each with a `...Tip`, lying flat outward. Each petal has a green outer face and a spotted red inner face.
   Clips: `idle` (open), `closed` (a loop: the bud shut, the ambush pose), `spew` with `impact` (the petals gulp
   shut, the bulb swells, the burst is the `impact`), `hurt` and `death`. The bulb's swelling is a scale track.
-- **Giant Centipede** (`Centipede`, `centipede.json`, hp 100): a wildlife species that runs a player within
+- **Giant Centipede** (`Centipede`, `centipede.json`, hp 120): a wildlife species that runs a player within
   `CentipedeNoticeRangeBlocks` down on `walk` and bites, with their chest within `CentipedeBiteReach` of its head
   (from any side), at the `bite` clip's `impact` for `CentipedeBiteDamage` and `venom`. It always leaves 1-3
   `centipede_hide` (`loot/centipede.json`, a champion more), tanned into the centipede set (see "Leatherworking" in
@@ -538,15 +538,15 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   pairs step 0.14 of a cycle apart. Clips: `idle`, `walk`, `bite` with `impact`, `hurt` and `death`.
 - **The jungle at zone 3 (PR-11, retuned to the ladder 2026-12-23).** The jungle is made for full bronze and a bronze
   weapon (see "Progression pacing" in `recipes-and-metalworks.md`): its natives carry `homeTier` 2, the centipede
-  (hp 100, bite 34) and the corpse bloom (hp 80, burst 30, a 12 s cloud) sit there, and two predators join the jungle's spawn table (`WildlifeSpawnRules`):
-  - **Jungle Stalker** (`JungleStalker`, `jungle_stalker.json`, hp 85, `WildlifeConfig.Stalker*`): a big cat that hunts
+  (hp 120, bite 41) and the corpse bloom (hp 96, burst 36, a 12 s cloud) sit there, and two predators join the jungle's spawn table (`WildlifeSpawnRules`):
+  - **Jungle Stalker** (`JungleStalker`, `jungle_stalker.json`, hp 102, `WildlifeConfig.Stalker*`): a big cat that hunts
     whoever comes within its notice range. It creeps up with no health bar (`ShowsHealthbar` waits for `IsRevealed`:
     hurt, or after its first pounce); within `StalkerPounceMinBlocks..StalkerPounceRangeBlocks` with a clear line it plays
     `crouch` for `StalkerCrouchSeconds` (the tell), then leaps (`StalkerPounceSpeed`, `StalkerPounceLift`) on `pounce`
     and the manager bills `StalkerPounceDamage` at its `impact` to whoever is in reach; then it runs off for
     `StalkerRetreatSeconds` before it stalks again. Drops hides, and about one in eight a `masters_tuyere` (the bloomery's
     part; the jungle's camps hold one but lie too far apart to count on).
-  - **Venom Spitter** (`VenomSpitter`, `venom_spitter.json`, hp 60, immune to venom and poison, `WildlifeConfig.Spitter*`):
+  - **Venom Spitter** (`VenomSpitter`, `venom_spitter.json`, hp 72, immune to venom and poison, `WildlifeConfig.Spitter*`):
     a poison toad that hops away inside `SpitterKeepAwayBlocks`, in past `SpitterSpitRangeBlocks`, and between them
     spits (`spit`, at `release`) a venom glob (`WildlifeManager.Globs`, mob missiles drawn and mirrored like the rest)
     that deals `SpitterGlobDamage` and venom on a hit; one that splats on the ground (`MobMissiles.Landings`) leaves a

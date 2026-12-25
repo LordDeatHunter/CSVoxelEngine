@@ -333,7 +333,7 @@ public static class WildlifeConfig
     public const float BloomTriggerRadiusBlocks = 4f;
     public const float BloomBurstRadiusBlocks = 3.5f;
     public const float BloomBurstHeightBlocks = 2f;
-    public const int BloomBurstDamage = 30;
+    public const int BloomBurstDamage = 36;
     public const float BloomSpewCooldownSeconds = 6f;
     public const float BloomCloudSeconds = 12f;
     public const float BloomCloudPulseSeconds = 1f;
@@ -358,7 +358,7 @@ public static class WildlifeConfig
     public const float StalkerPounceSpeed = 11f;
     public const float StalkerPounceLift = 5f;
     public const float StalkerStrikeReach = 2.4f;
-    public const int StalkerPounceDamage = 44;
+    public const int StalkerPounceDamage = 53;
     public const float StalkerKnockbackSpeed = 6f;
     public const float StalkerKnockbackLift = 2f;
     public const float StalkerRetreatSeconds = 3f;
@@ -450,7 +450,7 @@ public static class WildlifeConfig
     public const float SpitterSpitRangeBlocks = 12f;
     public const float SpitterSpitCooldownSeconds = 2.6f;
     public const float SpitterGlobSpeed = 13f;
-    public const int SpitterGlobDamage = 28;
+    public const int SpitterGlobDamage = 34;
     public const float SpitterPuddleRadius = 1.6f;
     public const float SpitterPuddleHeight = 1.5f;
     public const float SpitterPuddleSeconds = 6f;
@@ -467,7 +467,7 @@ public static class WildlifeConfig
     public const float CentipedeWalkSpeed = 3.6f;
     public const float CentipedeNoticeRangeBlocks = 14f;
     public const float CentipedeBiteReach = 1.8f;
-    public const int CentipedeBiteDamage = 34;
+    public const int CentipedeBiteDamage = 41;
     public const float CentipedeBiteCooldownSeconds = 1.8f;
     public const float CentipedeKnockbackSpeed = 4f;
     public const float CentipedeKnockbackLift = 1.5f;

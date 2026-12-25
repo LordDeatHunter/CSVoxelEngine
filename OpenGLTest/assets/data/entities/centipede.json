@@ -8,7 +8,7 @@
   "blood": { "color": [170, 200, 50] },
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 2,
-  "hp": 100,
+  "hp": 120,
   "loot": "centipede",
   "model": "assets/models/entity/centipede.bbmodel"
 }
