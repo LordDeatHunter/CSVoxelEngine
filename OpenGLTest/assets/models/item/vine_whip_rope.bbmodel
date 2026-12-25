@@ -1,0 +1,310 @@
+{
+ "meta": {
+  "format_version": "4.0",
+  "model_format": "free",
+  "box_uv": false
+ },
+ "name": "vine_whip_rope",
+ "resolution": {
+  "width": 16,
+  "height": 32
+ },
+ "textures": [
+  {
+   "id": "0",
+   "name": "vine_whip_rope.png",
+   "source": "vine_whip_rope.png",
+   "width": 16,
+   "height": 32,
+   "uv_width": 16,
+   "uv_height": 32,
+   "particle": false,
+   "use_as_default": false,
+   "render_mode": "default"
+  }
+ ],
+ "elements": [
+  {
+   "name": "vine",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "from": [
+    -0.9,
+    0,
+    -0.9
+   ],
+   "to": [
+    0.9,
+    16,
+    0.9
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "type": "cube",
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      2,
+      16
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      2,
+      0,
+      4,
+      16
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      4,
+      0,
+      6,
+      16
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      6,
+      0,
+      8,
+      16
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      8,
+      0,
+      10,
+      2
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      10,
+      0,
+      12,
+      2
+     ],
+     "texture": 0
+    }
+   },
+   "uuid": "6a7e0001-05de-4000-8000-000000000002"
+  },
+  {
+   "name": "thorn",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "from": [
+    -2.1,
+    11,
+    -0.35
+   ],
+   "to": [
+    -0.8,
+    11.7,
+    0.35
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    -0.8,
+    11,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    -24
+   ],
+   "type": "cube",
+   "faces": {
+    "north": {
+     "uv": [
+      12,
+      0,
+      14,
+      1
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      14,
+      0,
+      15,
+      1
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      0,
+      16,
+      2,
+      17
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      2,
+      16,
+      3,
+      17
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      3,
+      16,
+      5,
+      17
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      5,
+      16,
+      7,
+      17
+     ],
+     "texture": 0
+    }
+   },
+   "uuid": "6a7e0001-05de-4000-8000-000000000003"
+  },
+  {
+   "name": "leaf",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "from": [
+    0.8,
+    4,
+    -0.9
+   ],
+   "to": [
+    3.6,
+    4.35,
+    0.9
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    0.8,
+    4,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    32
+   ],
+   "type": "cube",
+   "faces": {
+    "north": {
+     "uv": [
+      7,
+      16,
+      10,
+      17
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      10,
+      16,
+      12,
+      17
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      12,
+      16,
+      15,
+      17
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      0,
+      17,
+      2,
+      18
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      2,
+      17,
+      5,
+      19
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      5,
+      17,
+      8,
+      19
+     ],
+     "texture": 0
+    }
+   },
+   "uuid": "6a7e0001-05de-4000-8000-000000000004"
+  }
+ ],
+ "outliner": [
+  {
+   "name": "vine_whip_rope",
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "6a7e0001-05de-4000-8000-000000000001",
+   "export": true,
+   "isOpen": true,
+   "visibility": true,
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "children": [
+    "6a7e0001-05de-4000-8000-000000000002",
+    "6a7e0001-05de-4000-8000-000000000003",
+    "6a7e0001-05de-4000-8000-000000000004"
+   ]
+  }
+ ]
+}

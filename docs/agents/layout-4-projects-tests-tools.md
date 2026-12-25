@@ -694,6 +694,8 @@ tools/                                # asset generators: models, animation clip
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
   generate-farming-textures.py        # deterministic placeholder farming art: farmland dry/wet, wheat and barley stages, wild
                                       #   wheat/barley, picked cotton, seeds, wheat and barley; USER_TODO.md
+  generate-garden-reward-art.py       # placeholder art of the Lost Garden's four rewards: the antler bow, vine whip, leaf glider and
+                                      #   living staff icons, and the whip's, the glider's and the staff's models and skins; USER_TODO.md
   generate-grappling-hook-art.py      # placeholder grappling hook art: iron hook and grappling hook sprites, the hook and rope
                                       #   models and their skins; USER_TODO.md
 ```

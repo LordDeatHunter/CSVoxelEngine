@@ -94,6 +94,10 @@ transparency around the shape.
 
 ### Staffs
 
+- [ ] **Living staff** — the icon `living_staff.png` with its `items_emissive/` mask, and `models/item/living_staff.bbmodel`
+  with its skin and `.glow.png`, from `tools/generate-garden-reward-art.py` (see "Lost Garden rewards"). A replacement
+  model follows the staff rules below and keeps every petal in a group of its own named `petal_*`, its origin on the
+  petal's hinge: code tips each away from the staff's axis while the staff casts (`HeldModel.Petals`).
 - [ ] **Staff models** — `models/item/wooden_staff.bbmodel` (a crooked branch bound with cord, a veined stone wedged in
   its fork, a bone-and-feather charm) and `models/item/crystal_staff.bbmodel` (a dark turned shaft, gold bands and
   claw, a floating crystal mesh), both built in Blockbench over MCP with a generated 64x64 skin embedded. A replacement
@@ -370,6 +374,21 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   and at the anchor, `models/item/grappling_hook.bbmodel` + `.png` (shank, ring, crown, four prongs), and the rope
   segment `models/item/grapple_rope.bbmodel` + `.png` (2 px thick, 16 long, its texture repeats along the rope), all
   from `tools/generate-grappling-hook-art.py`. Redraw, then delete the generator.
+
+### Lost Garden rewards
+
+All from `tools/generate-garden-reward-art.py`, which draws them from four shared ramps (bark, leaf, antler, amber). Delete
+it when the last of them is hand-drawn, and never run it over a hand-edited file.
+
+- [ ] **Antler bow** — `items/antler_bow.png` (32x32): an antler beam with five tines, a vine wound round the grip. Keep the
+  limb tips and the grip where `antler_bow.json`'s `string` names them, or move the texels there too.
+- [ ] **Vine whip** — `items/vine_whip.png`, and what it throws: `models/item/vine_whip.bbmodel` (a seed pod with four
+  hooked thorns, the vine's end toward +Y) and `models/item/vine_whip_rope.bbmodel` (one block of vine along +Y), each
+  with its `.png` skin.
+- [ ] **Leaf glider** — `items/leaf_glider.png` and the open leaf `models/item/leaf_glider.bbmodel` + `.png` (a cambered
+  mesh, its tip toward -Z, 16 units to the block). The origin is the point between the two fists and the vine loops end
+  there, 5.2 units to each side.
+- The living staff is listed with the staffs above.
 
 ### Rubber
 
