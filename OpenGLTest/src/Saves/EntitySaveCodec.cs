@@ -71,6 +71,11 @@ public static class EntitySaveCodec
                     mob.Facing = null;
                     ignored = true;
                 }
+                if (mob.Dps is { } dps && !float.IsFinite(dps))
+                {
+                    mob.Dps = null;
+                    ignored = true;
+                }
             }
 
         if (saved.Drops != null)

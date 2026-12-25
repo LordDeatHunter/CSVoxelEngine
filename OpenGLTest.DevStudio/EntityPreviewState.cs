@@ -7,6 +7,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Dummies;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.Posing;
@@ -50,6 +51,9 @@ namespace VoxelEngine.DevStudio;
 /// </summary>
 public sealed class EntityPreviewState : IPreviewDriver
 {
+    /// <summary>Prefix that pins a name lookup to the entities (<c>entity/training_dummy</c>, which is also an item).</summary>
+    public const string NamePrefix = "entity/";
+
     /// <summary>The mode that hurts the entity: the hit flash, recoil and (when authored) the hurt clip.</summary>
     public const string HurtMode = "hurt";
 
@@ -622,6 +626,8 @@ public sealed class EntityPreviewState : IPreviewDriver
             return new Spider(type, Vector3.Zero, tier: 0, spider, spawnIn);
         if (string.Equals(type.Name, Scorpion.EntityName, StringComparison.OrdinalIgnoreCase))
             return new Scorpion(type, Vector3.Zero, tier: 0, spawnIn);
+        if (string.Equals(type.Name, TrainingDummy.EntityName, StringComparison.OrdinalIgnoreCase))
+            return new TrainingDummy(type, Vector3.Zero, yaw: 0f, spawnIn);
         return WildlifeSpecies.Create(type, Vector3.Zero, spawnIn);
     }
 

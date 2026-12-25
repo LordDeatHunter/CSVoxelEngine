@@ -130,6 +130,7 @@ internal sealed class ShadowPass
         IReadOnlyList<RiggedMob>? skyMobs = null, IReadOnlyList<Sandworm>? sandworms = null,
         IReadOnlyList<RiggedMob>? skeletons = null, IReadOnlyList<RiggedMob>? skeletonKings = null,
         IReadOnlyList<RiggedMob>? caveMobs = null, IReadOnlyList<RiggedMob>? wildlife = null,
+        IReadOnlyList<RiggedMob>? dummies = null,
         IReadOnlyList<Chunk>? chestChunks = null, ChestLids? chestLids = null,
         IReadOnlyList<DoorSwing>? doorSwings = null, PowerPartScene? parts = null)
     {
@@ -232,6 +233,7 @@ internal sealed class ShadowPass
         AddRealmCasters(skeletonKings, frustum);
         AddRealmCasters(caveMobs, frustum);
         AddRealmCasters(wildlife, frustum);
+        AddRealmCasters(dummies, frustum);
         AddSandwormCasters(sandworms, frustum);
         // The moving parts of the power blocks, which their chunks leave out, on the atlas like the chunk casters
         if (parts is { } scene)

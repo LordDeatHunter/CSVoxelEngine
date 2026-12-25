@@ -7,7 +7,7 @@ The mob base, shared mob rules, the slime and the goblin.
 Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` gives a display
 `name`, an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
 and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `lavaProof`
-(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback, the fire salamander, the fire wisp), an optional `weakTo` list of status effects that bite it `MobConfig.WeaknessDamageFactor` times as hard (`EntityType.WeakTo`, read by `Mob`'s effect tick; names checked against the loaded effects like `immune`; the mummy's and the pharaoh's `burning`), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
+(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback, the fire salamander, the fire wisp), an optional `weakTo` list of status effects that bite it `MobConfig.WeaknessDamageFactor` times as hard (`EntityType.WeakTo`, read by `Mob`'s effect tick; names checked against the loaded effects like `immune`; the mummy's and the pharaoh's `burning`), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `fixture` (`EntityType.Fixture`, `Mob.IsFixture`: a thing players set up that only counts as a mob to be hit, see "Training dummy"), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
 (`EntityType.IsPlatform`, `Mob.IsPlatform` while it lives: a player stands on top of its body box and lands there softly, see "Sky jellyfish"), an optional `emissive`
 strength (`EntityType.Emissive`: the skin glows where its required mask `assets/textures/entities_emissive/<model file
 name>.png`, the skin's size, says - molten veins, eyes, crystals; `EntityLoader.ParseEmissive`, refused on `variants`;
@@ -1219,3 +1219,29 @@ nobody (`Heeds` is false) and hurts nobody. Numbers: `SkyJelly*` in `WildlifeCon
   on it does not dip its body (the wobble is drawn only), and only the viewer's own landing wobbles it (another
   player's is never told to a client; mobs do not stand on platforms); its hurt health bar is drawn at the top of
   the bell, where a rider stands.
+
+### Training dummy
+
+`TrainingDummy` (`Entities/Dummies/`, `training_dummy.json`, a `fixture`; numbers in `DummyConfig`) is straw on a post with a
+sign on its chest. It is a mob so that every blow, throw, spell and effect tick finds it, and nothing else of one.
+`Simulation/Dummies/TrainingDummies` (`World.Dummies`) owns them: no `MobCaps` population, no spawner, no despawn.
+
+- **It never dies and never moves.** `TakeDamage` counts the hit and fills its pool again, so `LastHitDamage` is what an
+  unarmored mob would take. `Nudge` does nothing, `Shove` only rocks it on its post (two springs, `ShapeEffect` leans the whole
+  rig from the foot), and it falls only when loaded ground under it goes. `/killmobs` skips it, lava and burial do not hurt it.
+- **The number** (`DamageMeter`): the bout's damage over its time, each blow counting the wait to the next, never over less
+  than `MinBoutSeconds` (a first blow reads as itself). Hits within `SameBlowSeconds` are one blow. It moves only with a hit
+  and is held when they stop; a hit after `BoutGapSeconds` of quiet starts a new bout. Everybody's hits add up.
+- **The sign** (`Rendering/Overlays/DummySignRenderer`, over `WorldTextBatch.AddFlat`) writes the number and "DPS" on the front
+  of the rig's `Sign` part through that part's own matrix, so it leans and swings with the board.
+- **Damage numbers** come from `TakeUnshownHits` (status ticks too), not from `MobStrikes.ShowLandedHit`.
+- **Hits farm nothing.** It has no loot and never dies, so no kill credit; a blow does not start combat (regeneration runs on)
+  and the leech trait heals nothing. What sticks in a mob falls at its foot instead.
+- **Placing and taking.** `use.action: "place_entity"` sets it up facing the player where its body fits, up to `MaxPlaced`. A
+  sneaking right-click (`Interaction/DummyInteraction`, first in the right-click chain, anybody's) gives the item back.
+- **Saves and the wire.** `entities.json` keeps its number as `Dps`, and it is restored at once, even over ground that is not
+  loaded. A client's is a mirror (`NetEntityKind.TrainingDummy`, see `NetEntity` for its fields): it floats the difference in
+  total damage between two snapshots and rocks with the push it was sent.
+
+Tests: `DamageMeterTests`, `TrainingDummyTests`, `TrainingDummyServerTests`. `visual-examples/training-dummy.json`
+(`VOXEL_TIME=147`) films it placed, struck, rocking and holding its number.

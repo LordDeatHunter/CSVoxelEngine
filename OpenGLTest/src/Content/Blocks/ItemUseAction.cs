@@ -82,6 +82,12 @@ public enum ItemUseAction
     Summon,
 
     /// <summary>
+    /// Sets up the fixture named by the item's <c>use.entity</c> (a training dummy, <see cref="PlaceEntityItem"/>) at the
+    /// aimed face, facing the player, spending one unit. Refused, and not spent, where its body does not fit.
+    /// </summary>
+    PlaceEntity,
+
+    /// <summary>
     /// Marks on the player's map the nearest place of the item's <c>use.place</c> kind they have not marked yet (a tower
     /// map's battle tower, never a conquered one, or a volcano map's volcano; <see cref="PlaceMapItem"/>), searched in
     /// the background and spending one unit once it is found. Refused, and not spent, when none lies within the locate

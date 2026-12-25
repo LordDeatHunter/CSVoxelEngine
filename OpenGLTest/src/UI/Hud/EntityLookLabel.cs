@@ -46,13 +46,14 @@ public static class EntityLookLabel
     /// <summary>The label state for <paramref name="mob"/>; <paramref name="chunks"/> lights the debug lines.</summary>
     public static LookLabelState For(Mob mob, ChunkManager? chunks) =>
         new(mob.LabelName, Known: true, Mineable: true, mob.Position, BlockId: 0, BlockState: 0,
-            EntityLight.Sample(chunks, mob.Position), Detail(mob), [HealthBar(mob)],
+            EntityLight.Sample(chunks, mob.Position), Detail(mob), mob.IsFixture ? null : [HealthBar(mob)],
             EntityDebugLine: $"entity {mob.Type.Name}   tier {mob.DangerTier}", Effects: mob.Effects.Mask);
 
     /// <summary>How the mob treats a player, the line under its name: a boss reads "Boss", else its kind's attitude,
-    /// followed by a champion's trait.</summary>
+    /// followed by a champion's trait. A dummy says how to take it back instead, and shows no health.</summary>
     public static string Detail(Mob mob)
     {
+        if (mob.IsFixture) return "Sneak + right-click to take it back";
         var attitude = mob.IsBoss ? "Boss" : mob.Type.Attitude == EntityAttitude.Neutral ? "Neutral" : "Hostile";
         return mob.Trait == ChampionTrait.None ? attitude : $"{attitude} - {mob.Trait}";
     }

@@ -56,8 +56,8 @@ internal sealed class SignTextRenderer(GL gl, BitmapFont font) : IDisposable
             for (var i = 0; i < lines.Length; i++)
             {
                 var up = ((lines.Length - 1) * 0.5f - i) * SignConfig.LinePitch;
-                _texts.AddFlat(lines[i], center + Vector3.UnitY * up, normal, SignConfig.CapHeight, SignConfig.TextWidth, side,
-                    Ink, alpha);
+                _texts.AddFlat(lines[i], center + Vector3.UnitY * up, normal, Vector3.UnitY, SignConfig.CapHeight,
+                    SignConfig.TextWidth, side, Ink, alpha);
             }
         }
         _texts.Draw(viewProj, cameraPos, fogColor, fogNear, fogFar);

@@ -83,7 +83,8 @@ internal sealed class MobStrikes
                 mob.KillerQuests = _world.QuestsOf(striker);
                 mob.KillerQuests?.OnKilled(mob.Type.Name);
             }
-            striker?.NoteCombat();
+            // A dummy is no fight: the striker keeps regenerating
+            if (!mob.IsFixture) striker?.NoteCombat();
             // Worn gear's on-hit passives (a client never strikes a mob: its mobs are mirrors)
             GearPassives.OnHit(striker, mob, Random.Shared.NextSingle);
             // The blade's own on-hit effects, each rolled on its own (a cinder sword sets its target alight)
@@ -164,7 +165,7 @@ internal sealed class MobStrikes
         if (mob.HitsTaken == hitsBefore) return;
         var sound = mob.IsDead ? mob.DeathSoundGroup : mob.HitSoundGroup;
         if (sound != null) _sounds.PlayAt(sound, mob.Position);
-        if (!_serverMode) ShowDamageNumber(mob, mob.LastHitDamage);
+        if (!_serverMode && !mob.IsFixture) ShowDamageNumber(mob, mob.LastHitDamage);
     }
 
     internal void ShowDamageNumber(Mob mob, int amount) =>

@@ -183,6 +183,13 @@ public interface IItemUseWorld
     bool SummonBoss(string entity, Vector3 cell);
 
     /// <summary>
+    /// Sets up the fixture <paramref name="entity"/> (a training dummy) in front of the face <paramref name="normal"/> of
+    /// the aimed cell <paramref name="hit"/>, facing the player the use runs for. A world that simulates spawns it, a
+    /// client only judges the same rule as a prediction. False where it does not fit.
+    /// </summary>
+    bool PlaceEntity(string entity, Vector3 hit, Vector3 normal);
+
+    /// <summary>
     /// Starts reading a map of item <paramref name="mapItem"/> for the player the use runs for: a search for the nearest
     /// <paramref name="place"/> they have not marked (nor, for a tower, conquered). A world holding the seed searches in
     /// the background and, once found, marks it and spends one map (creative none), toasting the player either way; a

@@ -149,6 +149,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   in the glass, the swirl), GasCodec, AlembicState/AlembicManager (smelting by steam),
                                #   OrbTableState/OrbTableManager (filling orbs), GasPipeManager (the gas pipes' transfer)
       Camps/                   # goblin camps, namespace VoxelEngine.Simulation.Camps (see "Goblin camps")
+      Dummies/                 # TrainingDummies: the training dummies standing, placing, taking down, their damage numbers
       Dungeons/                # a dungeon's sleepers, namespace VoxelEngine.Simulation.Dungeons (see "Sleepers")
         DungeonSleepers.cs     # lays sleepers dormant on occupied beds near players, wakes them (near, struck, alarms,
                                #   a chest opened), vacates their beds through the edit path

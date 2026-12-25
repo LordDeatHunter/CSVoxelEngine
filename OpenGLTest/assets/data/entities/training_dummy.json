@@ -1,0 +1,14 @@
+{
+  "name": "Training Dummy",
+  // A thing a player sets up to try weapons and spells on (TrainingDummy): it counts every hit, writes the damage per
+  // second on the sign on its chest and never dies. A fixture earns nothing: no loot, quests, life steal or combat.
+  "fixture": true,
+  "attitude": "neutral",
+  // Never spent: the pool a status effect's share of health is taken from, that of a sturdy mob
+  "hp": 100,
+  "blood": "none",
+  "lavaProof": true,
+  "hitSfx": "brush_hit",
+  "deathSfx": "brush_death",
+  "model": "assets/models/entity/training_dummy.bbmodel"
+}

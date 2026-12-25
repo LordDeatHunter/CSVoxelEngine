@@ -42,6 +42,7 @@ internal sealed class CastingServer : IDisposable
         public readonly Dictionary<string, NetPlayerAction> ListedActions = new();
         public readonly List<SpellFx> SpellFx = [];
         public readonly List<BlockDamageCodec.Cell> BlockDamage = [];
+        public List<NetEntity> Entities = [];
     }
 
     private readonly Dictionary<NetworkClient, Inbox> _inboxes = new(ReferenceEqualityComparer.Instance);
@@ -132,6 +133,9 @@ internal sealed class CastingServer : IDisposable
                             inbox.ListedEffects[listed.Name] = listed.Effects;
                             if (listed.Action != NetPlayerAction.None) inbox.ListedActions[listed.Name] = listed.Action;
                         }
+                        break;
+                    case NetMessage.EntityList:
+                        inbox.Entities = Enumerable.Range(0, reader.ReadInt()).Select(_ => NetEntityCodec.Read(reader)).ToList();
                         break;
                     case NetMessage.PlayerStatus:
                         inbox.EffectMask = PlayerStatusCodec.Read(reader).EffectMask;

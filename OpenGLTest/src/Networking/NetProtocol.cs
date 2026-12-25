@@ -688,8 +688,10 @@ public static class NetFraming
     /// older client would count its blocks down faster than the server lets them break.
     /// 186: <see cref="NetInventoryAction.DropItem"/> carries how many units to throw (an int, not a whole-stack bool), and
     /// a chest move's count is no longer cut to one chest stack (the "how many?" popup); an older peer would misread the
-    /// throw.</summary>
-    public const int ProtocolVersion = 186;
+    /// throw.
+    /// 187: the training dummy, <see cref="NetEntityKind.TrainingDummy"/>, in the entity list; an older client would
+    /// ignore it.</summary>
+    public const int ProtocolVersion = 187;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

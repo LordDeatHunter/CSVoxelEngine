@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Dummies;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.PyramidMobs;
@@ -242,7 +243,8 @@ internal sealed class WorldPersistence
             }
 
             var center = new Vector3(p[0], p[1], p[2]);
-            if (!IsCellLoaded(center))
+            // A dummy needs no loaded ground to stand on, and must never be lost to the timeout: it is set up at once
+            if (!IsCellLoaded(center) && !type.Fixture)
                 continue;
             // A tamed animal set aside (Park) comes back only over loaded ground with a player near
             if (mob.Tame != null && (!IsCellLoaded(center - new Vector3(0f, 3f, 0f)) || !PlayerNear(center)))
@@ -366,6 +368,7 @@ internal sealed class WorldPersistence
         spawned.RestoreState(mob.Health ?? spawned.MaxHealth, mob.Facing ?? 0f, ToVector(mob.Velocity));
         if (mob.Tame is { } tame && spawned is Animal animal)
             animal.RestoreBond(tame.Owner ?? "", tame.SaddleCount(), tame.Stay);
+        if (mob.Dps is { } dps && spawned is TrainingDummy dummy) dummy.Meter.Hold(dps);
         return spawned;
     }
 
@@ -503,7 +506,8 @@ internal sealed class WorldPersistence
         || (_caveMobs != null && CaveMobManager.HeightOf(name) > 0f)
         || (_skeletons != null && SkeletonManager.HeightOf(name) > 0f)
         || (_kings != null && SkeletonKingManager.HeightOf(name) > 0f)
-        || (_sandworms != null && string.Equals(name, Sandworm.EntityName, StringComparison.OrdinalIgnoreCase));
+        || (_sandworms != null && string.Equals(name, Sandworm.EntityName, StringComparison.OrdinalIgnoreCase))
+        || _world.Dummies.Knows(name);
 
     // A forced spawn of a saved mob of a known kind (null at a full hard cap); a hell mob's layer and a sky
     // mob's zone tier, and so its pool, follow from its saved position, while a cave mob's depth tier is saved
@@ -520,6 +524,8 @@ internal sealed class WorldPersistence
                 : SkeletonKingHome.Unbound(center - new Vector3(0f, MobConfig.SkeletonKingHeight / 2f, 0f));
             return _kings!.Spawn(center, home, spawnIn: false);
         }
+        if (_world.Dummies.Knows(name))
+            return _world.Dummies.Spawn(center, mob.Facing ?? 0f, spawnIn: false);
         // A file saved before slimes had sizes carries none: those were all the smallest size
         if (string.Equals(name, "slime", StringComparison.OrdinalIgnoreCase))
             return _slimes!.Spawn(center, mob.Size ?? SlimeSize.Min);
@@ -586,6 +592,7 @@ internal sealed class WorldPersistence
         mobs.AddRange(from t in SkeletonKings where !t.IsDead && !t.IsDying
             select MobSaveCodec.Capture(t, null, tower: t.Home.Tower));
         mobs.AddRange(from t in Sandworms where !t.IsDead select MobSaveCodec.Capture(t, null));
+        mobs.AddRange(from t in _world.Dummies.All select MobSaveCodec.Capture(t, null));
         mobs.AddRange(_pendingMobs);
 
         _dropSort.Clear();

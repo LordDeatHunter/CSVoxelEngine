@@ -53,6 +53,11 @@ public sealed class EntityDefinition
     /// hit-tested by a swing, a throw or a spell, no healthbar. Needs no <c>loot</c>. Omitted is false.</summary>
     public bool Ambient { get; set; }
 
+    /// <summary>Whether this entity is a thing a player sets up (the training dummy) rather than a creature: an item's
+    /// <c>place_entity</c> may name it, and hitting it earns nothing (<see cref="Entities.Mob.IsFixture"/>). Omitted is
+    /// false.</summary>
+    public bool Fixture { get; set; }
+
     /// <summary>The guard this kind raises against a player's frontal melee blows (CB-7, CB-11): the name
     /// of a <see cref="MobConfig.GuardTunings"/> entry (<c>shield</c>, <c>arms</c>, <c>chieftain</c>), or omitted for a kind
     /// that never blocks. Its model must have the <c>guard</c> and <c>guard_break</c> clips.</summary>

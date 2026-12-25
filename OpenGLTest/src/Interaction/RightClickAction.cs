@@ -46,6 +46,7 @@ internal sealed class RightClickAction
         Stump = new Simulation.Stumps.StumpInteraction(world, clientMode);
         Tap = new Simulation.Tapping.TapInteraction(world, clientMode);
         Taming = new Entities.Taming.TamingInteraction(world, clientMode);
+        Dummy = new DummyInteraction(world, clientMode);
         Charge = new ChargeCasting(world, clientMode);
     }
 
@@ -58,6 +59,9 @@ internal sealed class RightClickAction
 
     /// <summary>The right-click of a sap extractor on a tap hole.</summary>
     internal Simulation.Tapping.TapInteraction Tap { get; }
+
+    /// <summary>The sneaking right-click that takes a training dummy back.</summary>
+    internal DummyInteraction Dummy { get; }
 
     /// <summary>The right-click on an animal: feeding, saddling, stay and follow, mounting.</summary>
     internal Entities.Taming.TamingInteraction Taming { get; }
@@ -134,6 +138,7 @@ internal sealed class RightClickAction
         if (outcome == RightClickOutcome.Station && Taming.LastUse is MobUseKind.Saddle or MobUseKind.Unsaddle
                 or MobUseKind.RefuseRidden or MobUseKind.Mount)
             IsHoldSpent = true;
+        if (outcome == RightClickOutcome.Station && Dummy.Taken) IsHoldSpent = true;
         if (outcome == RightClickOutcome.Pour)
             PourHoldCell = Interactions.LastPourCell;
         if (outcome == RightClickOutcome.Tap)
@@ -274,8 +279,9 @@ internal sealed class RightClickAction
                 break;
         }
 
-        // An animal under the crosshair takes the click first: its food, a saddle, a word to stay, a ride
-        if (Taming.TryUse(player, maxDistance))
+        // A dummy taken back, or an animal under the crosshair, takes the click first: its food, a saddle, a word to
+        // stay, a ride
+        if (Dummy.TryTake(player, maxDistance) || Taming.TryUse(player, maxDistance))
         {
             outcome = RightClickOutcome.Station;
             return true;

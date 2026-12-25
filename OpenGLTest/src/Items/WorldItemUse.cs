@@ -488,6 +488,11 @@ internal sealed class WorldItemUse : IItemUseWorld
     bool IItemUseWorld.SummonBoss(string entity, Vector3 cell) =>
         _clientMode ? _world.CanSummonBoss(entity, cell) : _world.TrySummonBoss(entity, cell);
 
+    bool IItemUseWorld.PlaceEntity(string entity, Vector3 hit, Vector3 normal) =>
+        _clientMode
+            ? _world.Dummies.Knows(entity) && _world.Dummies.CanPlace(hit, normal, out _)
+            : _world.Dummies.TryPlace(entity, hit, normal, ActiveContext.Eye);
+
     bool IItemUseWorld.MarkPlace(MapPlace place, ushort mapItem) =>
         // A client holds no seed to search worldgen with: it predicts the read, and the server's toasts and inventory
         // snapshot bring the mark and the spent map, or the refusal

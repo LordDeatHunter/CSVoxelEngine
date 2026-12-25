@@ -8,6 +8,7 @@ using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Dummies;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.Slimes;
@@ -19,6 +20,7 @@ using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Camps;
+using VoxelEngine.Simulation.Dummies;
 using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Tower;
@@ -291,6 +293,7 @@ internal sealed class MobDirector
             BillLocalPlayer(_sandworms.DamageDealtThisFrame);
         }
 
+        _world.Dummies.Update((float)deltaTime);
         FireWearerPassives((float)deltaTime);
         IgniteMobsInCampfires();
         ApplyStatusBlockActions();
@@ -483,6 +486,8 @@ internal sealed class MobDirector
 
         if (_sandworms != null)
             AddLiving(_sandworms.Worms);
+
+        AddLiving(_world.Dummies.All);
     }
 
     // Appends the mobs that are not dying, with an indexed loop so a frame allocates no enumerator.
@@ -503,7 +508,7 @@ internal sealed class MobDirector
         var killed = 0;
         foreach (var mob in _mobs)
         {
-            if (mob.IsDead || !selector.Matches(mob.Type.Name, mob.Position)) continue;
+            if (mob.IsDead || mob.IsFixture || !selector.Matches(mob.Type.Name, mob.Position)) continue;
             mob.Slay();
             killed++;
         }
@@ -573,6 +578,8 @@ internal sealed class MobDirector
         // point it will rise at: the terrain top for the [x, z] form of the spawn op)
         if (string.Equals(name, Sandworm.EntityName, StringComparison.OrdinalIgnoreCase) && _sandworms != null)
             return _sandworms.Spawn(new Vector3(feet.X, feet.Y - SandwormConfig.BurrowDepthBlocks, feet.Z));
+        if (_world.Dummies.Knows(name))
+            return _world.Dummies.Spawn(TrainingDummies.CenterAt(feet), yaw: 0f);
         return null;
     }
 

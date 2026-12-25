@@ -28,6 +28,8 @@ internal sealed class LeechTrait : ISpellTrait
 
     public void OnMob(in TraitHit hit)
     {
+        // Straw has no life to steal
+        if (hit.Mob.IsFixture) return;
         var world = hit.Cast.World;
         var caster = hit.Cast.Caster;
         var owed = Owed.GetOrCreateValue(caster);

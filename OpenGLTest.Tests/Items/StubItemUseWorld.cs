@@ -225,6 +225,8 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public List<(string Entity, int X, int Y, int Z)> SummonCalls { get; } = new();
 
+    public bool PlaceEntity(string entity, Vector3 hit, Vector3 normal) => false;
+
     public bool SummonBoss(string entity, Vector3 cell)
     {
         var key = ((int)cell.X, (int)cell.Y, (int)cell.Z);
