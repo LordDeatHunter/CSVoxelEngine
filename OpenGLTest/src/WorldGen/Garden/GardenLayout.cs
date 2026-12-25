@@ -7,18 +7,22 @@ namespace VoxelEngine.WorldGen.Garden;
 /// <summary>
 /// A garden's dungeon (<see cref="GardenLayoutBuilder"/>), a pure function of the site's hash and ground row: its spaces,
 /// the doorways between them and the boss below. Two upper floors, each a hub with halls and rooms branching off it (a
-/// tree, never a ring) and one symbol gate over the way down, then the boss's floor. Everything is in the garden's own
-/// frame; <see cref="GardenSite"/> turns it to the world.
+/// tree, never a ring) and one symbol gate over the way down, then the boss's floor. Behind some rooms' walls lie nooks
+/// (<see cref="Nooks"/>), which are neither spaces nor doorways. Everything is in the garden's own frame;
+/// <see cref="GardenSite"/> turns it to the world.
 /// </summary>
 public sealed class GardenLayout
 {
     private readonly GardenSpace[] _spaces;
     private readonly GardenLink[] _links;
+    private readonly GardenNook[] _nooks;
 
-    internal GardenLayout(GardenSpace[] spaces, GardenLink[] links, GardenBossKind boss, (int U, int V)[] pillars)
+    internal GardenLayout(GardenSpace[] spaces, GardenLink[] links, GardenNook[] nooks, GardenBossKind boss,
+        (int U, int V)[] pillars)
     {
         _spaces = spaces;
         _links = links;
+        _nooks = nooks;
         Boss = boss;
         Pillars = pillars;
         BossHall = spaces.First(s => s.Kind == GardenSpaceKind.BossHall);
@@ -32,8 +36,12 @@ public sealed class GardenLayout
     /// <summary>Every doorway, by index; a link's <see cref="GardenLink.A"/> is always the side the mouth lies on.</summary>
     public IReadOnlyList<GardenLink> Links => _links;
 
+    /// <summary>The hidden nooks behind the rooms' walls, by index; a room has at most one.</summary>
+    public IReadOnlyList<GardenNook> Nooks => _nooks;
+
     internal ReadOnlySpan<GardenSpace> SpaceArray => _spaces;
     internal ReadOnlySpan<GardenLink> LinkArray => _links;
+    internal ReadOnlySpan<GardenNook> NookArray => _nooks;
 
     /// <summary>Which boss waits below.</summary>
     public GardenBossKind Boss { get; }
@@ -57,6 +65,9 @@ public sealed class GardenLayout
 
     /// <summary>The doorways of a space, the one it is reached by and those behind it.</summary>
     public IEnumerable<GardenLink> LinksOf(int space) => _links.Where(l => l.A == space || l.B == space);
+
+    /// <summary>The nook behind the walls of room <paramref name="room"/>, or null.</summary>
+    public GardenNook? NookOf(int room) => Array.Find(_nooks, n => n.Room == room);
 
     /// <summary>Whether nothing hangs from the boss hall's ceiling over local (<paramref name="u"/>, <paramref name="v"/>):
     /// the band boulders can fall from, all of it but the pillars and the lamps in the middle.</summary>

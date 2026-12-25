@@ -37,6 +37,14 @@ public sealed class GardenCellsTests
         return false;
     }
 
+    // The one part of the walls that gives way to digging, and what lies behind it
+    private static bool InAnyNook(GardenSite site, int u, int y, int v)
+    {
+        foreach (var nook in site.Layout.Nooks)
+            if (nook.Holds(u, y, v) || nook.IsPatch(u, y, v)) return true;
+        return false;
+    }
+
     private static bool InAnyDoorway(GardenSite site, int u, int y, int v)
     {
         foreach (var link in site.Layout.Links)
@@ -61,7 +69,8 @@ public sealed class GardenCellsTests
             for (var v = box.V0; v <= box.V1; v++)
             for (var y = space.FloorY - GardenConfig.ShellBlocks + 1; y <= space.CeilingY + GardenConfig.ShellBlocks; y++)
             {
-                if (u < GardenMouth.FaceU || InAnySpace(site, u, y, v) || InAnyDoorway(site, u, y, v)) continue;
+                if (u < GardenMouth.FaceU || InAnySpace(site, u, y, v) || InAnyDoorway(site, u, y, v) || InAnyNook(site, u, y, v))
+                    continue;
                 var block = Block(site, u, y, v);
                 Assert.True(BlockType.IsSolid(block) && BlockType.IsSiteLocked(block),
                     $"{BlockType.ById[block]?.Name ?? "air"} in the wall of {space.Kind} at ({u}, {y}, {v})");
