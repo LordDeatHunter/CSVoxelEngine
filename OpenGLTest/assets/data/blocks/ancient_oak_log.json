@@ -1,0 +1,26 @@
+{
+  // The trunk of the one giant old tree on a Lost Garden's hill (trees/ancient_oak.json): tree wood wearing the oak's own
+  // bark, its thickness in the state byte. Its own block, so the giant never shares a wood (or a leaf decay rule) with
+  // the other oaks. Ordinary wood: it can be felled, the dungeon under it stays.
+  "name": "Ancient Oak Log",
+  "model": {
+    "parent": "block/cube_column",
+    "textures": { "end": "oak_log_top", "side": "oak_log_side" }
+  },
+  "hardness": 20,
+  "renderer": "tree_wood",
+  // Placed upright on a floor or ceiling, or lying out of the wall it is placed against
+  "axisFromFace": true,
+  "sfx": "hit_wood",
+  "requiresTool": true,
+  "tools": { "axe": 1 },
+  // The cut face its halves show while an axe splits it on a stump: the oak hollow log's inner wood
+  "splitFace": "hollow_oak_log_inner",
+  "wood": {
+    "stump": "block/ancient_oak_stump",
+    "split": "log_split",
+    "tipHardness": 0.25,
+    "handMaxThickness": 4,
+    "loot": [ { "minThickness": 0, "loot": "wood" }, { "minThickness": 7, "loot": "self" } ]
+  }
+}
