@@ -351,12 +351,12 @@ internal sealed class WorldRenderer
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);
         FrameProfiler.End(ProfileSection.EntityPass);
 
-        // The selection/breaking overlay is world geometry on the targeted block, so it draws with
-        // the entities and BEFORE the water pass. Drawn after it, the water's written depth would
-        // cull the overlay outright whenever the targeted block sits under the surface while the
-        // eye is above it - the crack simply would not appear. Drawing it here lets the water blend
-        // and refract over it exactly as it does over the block itself. Guarded rather than an early
-        // return, which would skip the passes below.
+        // The breaking overlay, the face highlight and the pops are world geometry on the targeted block, so
+        // they draw with the entities and BEFORE the water pass. Drawn after it, the water's written depth would
+        // cull them outright whenever the targeted block sits under the surface while the eye is above it - the
+        // crack simply would not appear. Drawing them here lets the water blend and refract over them exactly as it
+        // does over the block itself. The outline is only queued here and drawn after the water (see there).
+        // Guarded rather than an early return, which would skip the passes below.
         SetGlow(renderManager, false);
         if (LeftClick.Rails.Mark is { } mark) renderManager.Rails.RenderCracks(Camera, mark);
         RenderWornBlocks(renderManager);
@@ -430,10 +430,23 @@ internal sealed class WorldRenderer
         FrameProfiler.Begin(ProfileSection.WaterPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.WaterPass);
         SetGlow(renderManager, true);
-        renderManager.Terrain.RenderWorldTranslucent(Camera);
+        renderManager.Terrain.RenderWorldTranslucent(Camera, outlineWaits: renderManager.Selection.HasQueuedOutlines);
         SetGlow(renderManager, false);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.WaterPass);
         FrameProfiler.End(ProfileSection.WaterPass);
+
+        // The outline the selection pass queued goes over the translucent surfaces: drawn under them, the water
+        // composed its refracted, absorbed and mirrored look over it and the outline of a block in or beside water was
+        // all but lost. It tests against the depth copied before the water (SelectionPasses.RenderQueuedOutlines),
+        // so solid terrain still hides it, and goes before the clouds and the depthless particles, which cover it.
+        if (renderManager.Selection.HasQueuedOutlines)
+        {
+            FrameProfiler.Begin(ProfileSection.SelectPass);
+            renderManager.GpuTimer.BeginGpuPass(ProfileSection.SelectPass);
+            renderManager.Selection.RenderQueuedOutlines(Camera, renderManager.Terrain.CopiedSceneDepth);
+            renderManager.GpuTimer.EndGpuPass(ProfileSection.SelectPass);
+            FrameProfiler.End(ProfileSection.SelectPass);
+        }
 
         // Clouds blend too, so they go after water has written its depth
         RenderClouds(renderManager, beforeWater: false);

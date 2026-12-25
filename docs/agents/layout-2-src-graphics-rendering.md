@@ -884,8 +884,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   span), the switches' set way, the ghost (green or red), the next start, the section pointed
                                #   out and its cracks, and the carts; their shadow casters
         ChestPasses.cs         # the chest draws: the shared chest model's base and lid for every chest cell
-                               #   (Chunk.ChestCells), posed by ChestLids, one texture per chest.skin; the entity and
-                               #   near-shadow passes
+                               #   (Chunk.ChestCells), posed by ChestLids, one texture per chest.skin, gold or dimmed under a
+                               #   magnifying glass; the entity and near-shadow passes
         MobPasses.cs           # the mob draws (RenderMobs, DrawMirrorMobs): slimes, goblins, every rigged kind and the
                                #   sandworm gathered into an EntityInstanceBatch, one instanced draw per part mesh;
                                #   the slime mesh and skin, one RigMeshes per clip-animated kind, SlimeTransform,
@@ -1045,8 +1045,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   their hit-tests; names, details and notices in the body font
           SettingsPageRenderer.cs # the shared settings page: two columns of section cards, switches, sliders, option arrows
         NoticePipRenderer.cs   # draws the "!" a goblin pops over its head the moment it first notices a player
-        SelectionPasses.cs     # the mining and placement pop (RenderBlockPop), the selection outline and face
-                               #   highlight (RenderBlockSelection) and the crack overlay (RenderBlockBreaking)
+        SelectionPasses.cs     # the mining and placement pop (RenderBlockPop), the selection's face highlight
+                               #   (RenderBlockSelection), its outline, queued there and drawn after the
+                               #   water (RenderQueuedOutlines), and the crack overlay (RenderBlockBreaking)
         CircleScreenRenderer.cs # the circle screen (CircleScreenView at CircleScreenLayout): the orb pack, the living circle
                                #   (spokes, fusion arcs, broken arcs, pulses, shutters), the staff's slots, the note, BIND and CLEAR
         SpellDiscoveryRenderer.cs # the "spell discovered" card of a first cast (SpellDiscoveries)

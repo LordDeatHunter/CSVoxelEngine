@@ -292,6 +292,11 @@ internal sealed class TerrainPasses : IDisposable
         }
     }
 
+    /// <summary>Whether this frame's <see cref="RenderWorldTranslucent"/> copied the scene's depth before it drew, so
+    /// <see cref="RenderTargets.SceneDepthTex"/> holds the frame's depth without its translucent surfaces (what the
+    /// selection outline drawn after them tests against, <c>SelectionPasses.RenderQueuedOutlines</c>).</summary>
+    internal bool CopiedSceneDepth { get; private set; }
+
     /// <summary>
     /// Draws every fluid surface — chunk water first, then the far LOD's water sheets — in one
     /// blended pass after the whole opaque world, so terrain, drops and TNT behind the water
@@ -299,10 +304,12 @@ internal sealed class TerrainPasses : IDisposable
     /// deep from any viewpoint, and writing depth is what makes the chunk-vs-LOD overlap at
     /// the full-detail ring resolve by distance instead of by draw order.
     /// The lists it walks were filled by <see cref="CullWater"/> earlier in the frame, which
-    /// also decided whether the scene copy below is worth taking.
+    /// also decided whether the scene copy below is worth taking. <paramref name="outlineWaits"/> (a selection outline
+    /// draws after this pass) asks for the depth copy alone where the water wants none, as glass and ice write depth too.
     /// </summary>
-    internal void RenderWorldTranslucent(Camera camera)
+    internal void RenderWorldTranslucent(Camera camera, bool outlineWaits)
     {
+        CopiedSceneDepth = false;
         if (camera == null) return;
 
         // The refraction reads the frame as it stands right now: everything opaque plus the
@@ -312,7 +319,8 @@ internal sealed class TerrainPasses : IDisposable
         // for the frames its first pixels show before the query says so. Never from under water, where the surface is
         // seen through the copy.
         var copiesScene = _nearWaterVisible && (WaterSight.MayBeVisible || camera.IsEyeInWater);
-        if (copiesScene) Targets.CopyScene(color: true);
+        CopiedSceneDepth = copiesScene || outlineWaits && _translucentChunks.Count + _translucentRegions.Count > 0;
+        if (CopiedSceneDepth) Targets.CopyScene(color: copiesScene);
 
         // No cutout in this program: glass's faint interior must blend instead of discarding away.
         _owner.TranslucentChunks.Use(camera.GetViewProjection());

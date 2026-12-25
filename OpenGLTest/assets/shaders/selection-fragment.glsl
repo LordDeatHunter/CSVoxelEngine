@@ -18,6 +18,13 @@ uniform float uTime;
 uniform float uPulseDepth;
 uniform float uPulsePeriod;
 
+// The outline draws after the translucent pass, which writes depth, so there the GL depth test is
+// off and uSceneDepthTest 1 tests each fragment against uSceneDepth instead: the scene's depth
+// copied just before the water drew (window depth 0..1, same size as this target). Solid terrain
+// in front still hides the outline, a water or glass surface in front no longer does.
+uniform int uSceneDepthTest;
+uniform sampler2D uSceneDepth;
+
 out vec4 FragColor;
 
 // Exact piecewise sRGB encode, the twin of ColorSpace.LinearToSrgb (and post-fragment.glsl's).
@@ -39,6 +46,7 @@ vec3 SrgbToLinear(vec3 c)
 
 void main() {
     if (uDisplayMix == 0) {
+        if (uSceneDepthTest == 1 && gl_FragCoord.z > texelFetch(uSceneDepth, ivec2(gl_FragCoord.xy), 0).r) discard;
         float breathe = 1.0;
         if (uPulseDepth > 0.0 && uPulsePeriod > 0.0)
             breathe = 1.0 - uPulseDepth * (0.5 + 0.5 * sin(uTime / uPulsePeriod * 6.2831853));

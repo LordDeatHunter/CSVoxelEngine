@@ -32,6 +32,9 @@ internal sealed class SelectionPasses : IDisposable
     private const int MaxOutlineBeams = 256;
     private readonly Vector3[] _outlineVertices = new Vector3[MaxOutlineBeams * SelectionOutlineMesh.CornersPerBeam];
     private readonly List<HitboxUnionEdges.Segment> _outlineSegments = [];
+    // The outlines built this frame and not drawn yet (RenderQueuedOutlines): first beam, beam count, pulse depth
+    private readonly List<(int FirstBeam, int Beams, float PulseDepth)> _queuedOutlines = [];
+    private int _queuedBeams;
     // What _outlineSegments and _faceRegion were built from: both are pure functions of it, so a still target (every
     // frame the crosshair rests on a block) reuses them instead of rebuilding and allocating them each frame
     private readonly List<BlockHitbox> _outlineBoxes = [];
@@ -89,8 +92,10 @@ internal sealed class SelectionPasses : IDisposable
         }
         _gl.BindVertexArray(0);
     }
+
     /// <summary>
-    /// Draws the targeted block's outline and face highlight. The block's hitboxes outline as one
+    /// Draws the targeted block's face highlight and queues its outline for <see cref="RenderQueuedOutlines"/>, which
+    /// draws it after the translucent pass. The block's hitboxes outline as one
     /// merged shape; the highlight lands on the hit box's face. <paramref name="grow"/> is the
     /// block's current pop growth so the highlight tracks it while mining. The outline breathes
     /// (<see cref="SelectionPulse"/>) unless <paramref name="mining"/>, which holds it steady so the
@@ -99,33 +104,82 @@ internal sealed class SelectionPasses : IDisposable
     internal void RenderBlockSelection(Camera camera, Vector3 blockPosition, Vector3 hitNormal, float grow = 0f,
         ushort blockId = 0, int hitBoxIndex = 0, BlockHitbox[]? boxes = null, bool mining = false)
     {
-        _owner.SelectionShader.Use();
+        boxes ??= BlockType.ById[blockId]?.Hitboxes ?? [BlockHitbox.FullCube];
+        QueueOutline(camera, blockPosition, grow, boxes, mining);
+        RenderFaceHighlight(camera, blockPosition, hitNormal, grow, hitBoxIndex, boxes);
+    }
 
-        var viewProj = camera.GetViewProjection();
+    /// <summary>Whether <see cref="RenderBlockSelection"/> queued an outline this frame.</summary>
+    internal bool HasQueuedOutlines => _queuedOutlines.Count > 0;
+
+    /// <summary>
+    /// Draws the outlines <see cref="RenderBlockSelection"/> queued this frame and empties the queue. It runs after the
+    /// translucent pass, so water, glass and ice never blend, refract or absorb over the outline. The water writes
+    /// depth, so with <paramref name="sceneDepthFresh"/> (the translucent pass copied the scene's depth just before it
+    /// drew, <see cref="TerrainPasses.CopiedSceneDepth"/>) the GL depth test is off and selection-fragment.glsl tests each
+    /// fragment against that pre-translucent depth instead: hidden behind solid terrain and entities exactly as
+    /// before, drawn over the water surface in front of it. Without a fresh copy (nothing translucent in view) it is an
+    /// ordinary depth-tested draw.
+    /// </summary>
+    internal void RenderQueuedOutlines(Camera camera, bool sceneDepthFresh)
+    {
+        if (!HasQueuedOutlines) return;
+
+        _owner.SelectionShader.Use();
         _gl.DepthMask(false);
         _gl.Enable(EnableCap.Blend);
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-
-        boxes ??= BlockType.ById[blockId]?.Hitboxes ?? [BlockHitbox.FullCube];
         // sRGB-authored outline colors, decoded: the selection draws into the linear HDR target
         _owner.SelectionShader.SetUniform("uColor", SelectionOutlineColor);
         // Full at the top of each breath: SelectionPulse dips it to SelectionPulseMinOpacity
         _owner.SelectionShader.SetUniform("uOpacity", 1f);
         _owner.SelectionShader.SetUniform("uDisplayMix", 0);
         _owner.SelectionShader.SetUniform("uTime", Lighting.Time);
-        _owner.SelectionShader.SetUniform("uPulseDepth", SelectionPulse.Depth(mining));
         _owner.SelectionShader.SetUniform("uPulsePeriod", HudConfig.SelectionPulsePeriodSeconds);
+        _owner.SelectionShader.SetUniform("uMVP", camera.GetViewProjection());
+        _owner.SelectionShader.SetUniform("uSceneDepthTest", sceneDepthFresh ? 1 : 0);
+        if (sceneDepthFresh)
+        {
+            _owner.SelectionShader.SetUniform("uSceneDepth", RenderManager.SceneReadUnit);
+            Units.BindUnit(RenderManager.SceneReadUnit, TextureTarget.Texture2D, Targets.SceneDepthTex);
+            Units.ActiveUnit(0);
+            _gl.Disable(EnableCap.DepthTest);
+        }
 
-        // The outline is a thin beam per union edge (SelectionOutlineMesh) rather than GL lines, since
-        // LineWidth is unreliable in a core profile. The vertices are already in world space.
-        _gl.BindVertexArray(outlineVao);
-        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, outlineVbo);
-        _owner.SelectionShader.SetUniform("uMVP", viewProj);
         // Back faces culled: a beam is a convex box, so each pixel then blends exactly one face of
         // it. Without that the front and back faces both blend, and an alpha a reads as 1-(1-a)^2,
         // which squashed the breath from 70..100 % into ~91..100 %.
         _gl.Enable(EnableCap.CullFace);
         _gl.CullFace(TriangleFace.Back);
+        _gl.BindVertexArray(outlineVao);
+        foreach (var (firstBeam, beams, pulseDepth) in _queuedOutlines)
+        {
+            _owner.SelectionShader.SetUniform("uPulseDepth", pulseDepth);
+            unsafe
+            {
+                _gl.DrawElements(PrimitiveType.Triangles, (uint)(beams * SelectionOutlineMesh.IndicesPerBeam),
+                    DrawElementsType.UnsignedInt, (void*)(firstBeam * SelectionOutlineMesh.IndicesPerBeam * sizeof(uint)));
+            }
+        }
+        _gl.Disable(EnableCap.CullFace);
+        _gl.BindVertexArray(0);
+
+        if (sceneDepthFresh)
+        {
+            _gl.Enable(EnableCap.DepthTest);
+            _owner.SelectionShader.SetUniform("uSceneDepthTest", 0);
+            Units.BindUnit(RenderManager.SceneReadUnit, TextureTarget.Texture2D, 0);
+            Units.ActiveUnit(0);
+        }
+        _gl.DepthMask(true);
+        _queuedOutlines.Clear();
+        _queuedBeams = 0;
+    }
+
+    // Builds the outline of boxes around blockPosition into the outline buffer after the beams already queued this
+    // frame, for RenderQueuedOutlines to draw
+    private void QueueOutline(Camera camera, Vector3 blockPosition, float grow, BlockHitbox[] boxes, bool mining)
+    {
         // The outline inflates a hair past the grown box so it never z-fights the block
         // The boxes outline as one shape: no lines on the seams between overlapping boxes
         var sameBoxes = boxes.AsSpan().SequenceEqual(CollectionsMarshal.AsSpan(_outlineBoxes));
@@ -140,68 +194,74 @@ internal sealed class SelectionPasses : IDisposable
             _outlinePad = 0.01f + grow;
             HitboxUnionEdges.Build(boxes, _outlinePad, _outlineSegments);
         }
-        var beams = Math.Min(_outlineSegments.Count, MaxOutlineBeams);
+        var first = _queuedBeams;
+        var beams = Math.Min(_outlineSegments.Count, MaxOutlineBeams - first);
+        if (beams <= 0) return;
         // Thickness grows with distance so the beams keep roughly the same on-screen width
         var thickness = MathF.Max(HudConfig.SelectionOutlineMinThickness,
             HudConfig.SelectionOutlinePixelScale * Vector3.Distance(camera.Position, blockPosition + new Vector3(0.5f)));
+        // The outline is a thin beam per union edge (SelectionOutlineMesh) rather than GL lines, since
+        // LineWidth is unreliable in a core profile. The vertices are already in world space.
+        const int corners = SelectionOutlineMesh.CornersPerBeam;
         for (var i = 0; i < beams; i++)
         {
             var s = _outlineSegments[i];
             SelectionOutlineMesh.BuildBeam(blockPosition + s.From, blockPosition + s.To, thickness,
-                _outlineVertices.AsSpan(i * SelectionOutlineMesh.CornersPerBeam, SelectionOutlineMesh.CornersPerBeam));
+                _outlineVertices.AsSpan((first + i) * corners, corners));
         }
-        if (beams > 0)
-        {
-            _gl.BufferSubData<Vector3>(BufferTargetARB.ArrayBuffer, 0,
-                _outlineVertices.AsSpan(0, beams * SelectionOutlineMesh.CornersPerBeam));
-            unsafe
-            {
-                _gl.DrawElements(PrimitiveType.Triangles, (uint)(beams * SelectionOutlineMesh.IndicesPerBeam),
-                    DrawElementsType.UnsignedInt, null);
-            }
-        }
-        _gl.Disable(EnableCap.CullFace);
+        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, outlineVbo);
+        _gl.BufferSubData<Vector3>(BufferTargetARB.ArrayBuffer, first * corners * 3 * sizeof(float),
+            _outlineVertices.AsSpan(first * corners, beams * corners));
+        _queuedOutlines.Add((first, beams, SelectionPulse.Depth(mining)));
+        _queuedBeams += beams;
+    }
 
+    // The display-space highlight on every face connected to the hit box's hit face; drawn in the selection pass, before
+    // the translucent pass, which shows it through water like the block itself
+    private void RenderFaceHighlight(Camera camera, Vector3 blockPosition, Vector3 hitNormal, float grow,
+        int hitBoxIndex, BlockHitbox[] boxes)
+    {
         var faceIndex = FaceIndexFromNormal(hitNormal);
-        if (faceIndex >= 0)
+        if (faceIndex < 0) return;
+
+        _owner.SelectionShader.Use();
+        var viewProj = camera.GetViewProjection();
+        _gl.DepthMask(false);
+        var hit = Math.Clamp(hitBoxIndex, 0, boxes.Length - 1);
+        if (hit != _faceRegionHit || hitNormal != _faceRegionNormal)
         {
-            var hit = Math.Clamp(hitBoxIndex, 0, boxes.Length - 1);
-            if (hit != _faceRegionHit || hitNormal != _faceRegionNormal)
-            {
-                _faceRegion = HitboxFaceRegion.Connected(boxes, hit, hitNormal);
-                _faceRegionHit = hit;
-                _faceRegionNormal = hitNormal;
-            }
-            var region = _faceRegion;
-            // The face highlight mixes in display space (selection-fragment.glsl), so its color
-            // stays sRGB and it reads the very target it writes: one quad touches each texel
-            // once, which is what glTextureBarrier makes legal. Blending is off for that draw.
-            _owner.SelectionShader.SetUniform("uColor", SelectionFaceColorSrgb);
-            _owner.SelectionShader.SetUniform("uOpacity", 0.15f);
-            _owner.SelectionShader.SetUniform("uDisplayMix", 1);
-            _owner.SelectionShader.SetUniform("uScene", RenderManager.SceneReadUnit);
-            Units.BindUnit(RenderManager.SceneReadUnit, TextureTarget.Texture2D, Targets.HdrColorTex);
-            _gl.TextureBarrier();
-            _gl.Disable(EnableCap.Blend);
+            _faceRegion = HitboxFaceRegion.Connected(boxes, hit, hitNormal);
+            _faceRegionHit = hit;
+            _faceRegionNormal = hitNormal;
+        }
+        var region = _faceRegion;
+        // The face highlight mixes in display space (selection-fragment.glsl), so its color
+        // stays sRGB and it reads the very target it writes: one quad touches each texel
+        // once, which is what glTextureBarrier makes legal. Blending is off for that draw.
+        _owner.SelectionShader.SetUniform("uColor", SelectionFaceColorSrgb);
+        _owner.SelectionShader.SetUniform("uOpacity", 0.15f);
+        _owner.SelectionShader.SetUniform("uDisplayMix", 1);
+        _owner.SelectionShader.SetUniform("uScene", RenderManager.SceneReadUnit);
+        Units.BindUnit(RenderManager.SceneReadUnit, TextureTarget.Texture2D, Targets.HdrColorTex);
+        _gl.TextureBarrier();
+        _gl.Disable(EnableCap.Blend);
 
-            _gl.BindVertexArray(faceVao);
-            // Every connected face of the surface lights up, not just the hit box's strip of it
-            foreach (var index in region)
-            {
-                var box = boxes[index];
-                var faceModel = Matrix4x4.CreateTranslation(new Vector3(-0.5f))
-                                * Matrix4x4.CreateScale(box.Size + new Vector3(grow))
-                                * Matrix4x4.CreateTranslation(blockPosition + box.Center + hitNormal * 0.003f);
-                _owner.SelectionShader.SetUniform("uMVP", faceModel * viewProj);
-                _gl.DrawArrays(GLEnum.TriangleFan, faceIndex * 4, 4);
-            }
-
-            _gl.Enable(EnableCap.Blend);
-            // Never leave the render target sitting on a sampler unit
-            Units.BindUnit(RenderManager.SceneReadUnit, TextureTarget.Texture2D, 0);
-            Units.ActiveUnit(0);
+        _gl.BindVertexArray(faceVao);
+        // Every connected face of the surface lights up, not just the hit box's strip of it
+        foreach (var index in region)
+        {
+            var box = boxes[index];
+            var faceModel = Matrix4x4.CreateTranslation(new Vector3(-0.5f))
+                            * Matrix4x4.CreateScale(box.Size + new Vector3(grow))
+                            * Matrix4x4.CreateTranslation(blockPosition + box.Center + hitNormal * 0.003f);
+            _owner.SelectionShader.SetUniform("uMVP", faceModel * viewProj);
+            _gl.DrawArrays(GLEnum.TriangleFan, faceIndex * 4, 4);
         }
 
+        _gl.Enable(EnableCap.Blend);
+        // Never leave the render target sitting on a sampler unit
+        Units.BindUnit(RenderManager.SceneReadUnit, TextureTarget.Texture2D, 0);
+        Units.ActiveUnit(0);
         _gl.BindVertexArray(0);
         _gl.DepthMask(true);
     }
