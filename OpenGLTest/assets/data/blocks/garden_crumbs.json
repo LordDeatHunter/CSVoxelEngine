@@ -1,0 +1,19 @@
+{
+  // Crumbs of earth on the grass before a hidden hole of a Lost Garden: what has worked loose from garden_loose_earth.
+  // Generated only, swept away at a touch. Placeholder art (USER_TODO.md).
+  "name": "Crumbs of Earth",
+  "model": "block/garden_crumbs",
+  "sfx": "hit_grass",
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "needsSupport": true,
+  "blocksSight": false,
+  "replaceableByPlacement": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.0625, 0.9375] }
+}

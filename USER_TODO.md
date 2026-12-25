@@ -355,6 +355,16 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   cutouts that go on across the cell's edges; keep the poison one's violet tips.
 - [ ] **Lost Garden statue rubble** — `blocks/garden_statue_stone.png` and `garden_statue_face.png` (same generator; the
   face is the 16x18 crop at texel 8,7 that `models/block/broken_statue.json` draws).
+- [ ] **Lost Garden singing flowers** — `blocks/garden_flower_stem.png` and `garden_flower_{red,yellow,blue,white,violet,orange}_closed.png`
+  and `_open.png` (32x32 cutouts, the blossom's stalk meeting the stem at x 14 to 17), with glow masks for the open ones, all from
+  `tools/generate-garden-puzzle-art.py`. Each needs a color and a shape no other has, told apart from six blocks and still when closed.
+- [ ] **Lost Garden puzzle icons** — `textures/garden/puzzle_icons.png` (same generator): one row of 31 frames of 32x32 in the
+  order of `GardenIcon`, flat colors in a dark line. A flower's icon must show the open flower.
+- [ ] **Lost Garden puzzle stones** — `blocks/garden_mural.png`, `_left.png`, `_middle.png`, `_right.png` (one frame running over
+  up to three blocks, its field dark and plain behind the icons), `garden_dial.png` (the number stands in the middle 22 texels),
+  `garden_dial_top.png` and `garden_pull_knob.png` (same generator).
+- [ ] **Lost Garden great plants, vines and crumbs** — `blocks/garden_great_clover.png`, `garden_great_lily.png`,
+  `garden_curtain.png` (nearly opaque, amber specks with a glow mask) and `garden_crumbs.png` (same generator).
 - [ ] **Pyramid tiles** — `blocks/pyramid_bricks.png`, `pyramid_bricks_carved_1.png`..`_3.png`, `pyramid_tiles.png`,
   `pyramid_pillar.png`, `pyramid_pillar_top.png`, `dart_trap.png`, `spike_trap.png`, `spike_trap_spikes.png` (a cutout
   on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `sarcophagus_foot_top.png`, `_side.png`,
@@ -802,6 +812,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Leaf glider** - opening borrows `swoosh`, folding `hit_plant`, and the wind past it is the rain loop
   (`ambience/rain_loop.wav`) low-passed until only its rush is left (`Audio/GlideWind`). Wanted: a big leaf snapping open and
   crumpling shut, and a seamless wind loop.
+- [ ] **Lost Garden puzzles** - `garden_note_<color>.wav` (six, a pentatonic scale), `garden_flowers_close.wav` (a sad falling
+  chord, also for wrong dials), `garden_dial_turn.wav`, `garden_pull_stone.wav`, `garden_puzzle_solved.wav` and
+  `garden_scratching.wav`, all from `tools/generate-garden-puzzle-sfx.py`. Never listened to.
 - [ ] **Codex Arcana** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
   the quest-complete sound for a learned aspect. Wanted: a quill scratch loop while the ink draws, a paper page turn, a
   soft chime for a learned aspect and a leathery thump for opening and closing the book.

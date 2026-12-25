@@ -1,0 +1,23 @@
+{
+  // The honey mushroom pad a Lost Garden's counting dials ask the number of (WorldGen/Garden/Puzzles/GardenPuzzleBlocks):
+  // honey_mushroom_pad.json but site-locked, so the number stays right. A block players place must never be site-locked, so
+  // the two are apart. Generated only; it gives the plain pad (loot/garden_mushroom_pad.json).
+  "name": "Honey Mushroom Pad",
+  "model": { "parent": "block/honey_mushroom_pad" },
+  "sfx": "hit_plant",
+  "landSfx": "slime_land",
+  "emissive": { "strength": 0.9, "tiles": ["honey_mushroom_cap", "honey_mushroom_rim"] },
+  "hardness": 1,
+  "bounce": true,
+  "hasItem": false,
+  "siteLocked": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "emission": 7, "color": [255, 204, 136], "passes": true, "natural": true },
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.3125, 0, 0.3125], "max": [0.6875, 0.375, 0.6875] },
+    { "min": [0.0625, 0.375, 0.0625], "max": [0.9375, 0.625, 0.9375] },
+    { "min": [0.1875, 0.625, 0.1875], "max": [0.8125, 0.75, 0.8125] }
+  ]
+}

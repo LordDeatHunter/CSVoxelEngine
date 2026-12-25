@@ -1,0 +1,16 @@
+{
+  // A sunk field in a carved, mossy frame in a Lost Garden's wall: the left end of a wider mural. The icons on it
+  // are no part of the block: they follow from the garden and are drawn over it (Rendering/Actors/GardenPanelPass).
+  // Site-locked, generated only. Placeholder art (USER_TODO.md).
+  "name": "Garden Mural",
+  "model": {
+    "parent": "block/cube_bottom_top",
+    "textures": { "top": "garden_carved_stone", "bottom": "garden_carved_stone", "side": "garden_mural_left" }
+  },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true
+}
