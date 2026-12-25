@@ -265,7 +265,7 @@ a former id (`arcanum`, `arcana_codex`) loads as this one (`SaveNames.RenamedIte
 `BookScans.SizeMana` after a scan that taught something, on the authoritative side only (a client's pool comes with its
 `PlayerStatus`), and `SavedPlayerPools` on a restore. `BookScanServerTests`.
 
-**In the hand** (`HeldBook.IsHeld`, `PlayerModel.Book`, a `BookPose`): it lies open on the right hand in front of the chest
+**In the hand** (`HeldBook.IsHeld`, `PlayerModel.Book`, a `BookPose`): it lies open on the right hand (the left one from the offhand slot, where it is only shown: it scans from the main hand) in front of the chest
 (`BookPose.Frame` is the book's frame from the eye, yaw and pitch; `PalmPoint` the spot behind the middle of the spine
 `BodyPartMatrices.BookArm` solves the right arm to, while the left arm keeps its usual pose; `MeshMatrix` places the model, whose space is texels with the spine at the origin). `Held` eases in
 and out, `Raise` lifts it toward the eyes while `Scanning`, `Turn` is a page turning, `Burst` the learned flourish, and

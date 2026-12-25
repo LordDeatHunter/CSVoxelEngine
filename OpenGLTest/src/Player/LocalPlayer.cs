@@ -388,7 +388,7 @@ internal sealed class LocalPlayer
         Player.HoldingLantern = _hasHeld && Simulation.Lanterns.LanternState.IsLantern(_heldId);
         var heldBow = _hasHeld ? ItemRegistry.TryGet(_heldId)?.Bow : null;
         Player.HoldingBow = heldBow != null;
-        Player.Book.Holding = _hasHeld && Magic.Book.HeldBook.Is(_heldId) && !Inventory.OffhandActive;
+
         _world.Scans.Hold.Update((float)deltaTime);
         Player.NockedAmmoId = heldBow != null ? BowShot.AmmoIn(heldBow, Inventory) : (ushort)0;
         // A held right-click pouring a crucible into a mold brings it down and tips it there (PourPose)
@@ -406,6 +406,9 @@ internal sealed class LocalPlayer
         _offhandId = Inventory.OffhandUsable ? Inventory.OffhandId : (ushort)0;
         HasOffhand = _offhandId != 0 && Inventory.OffhandCount > 0;
         Player.HoldingOffhand = HasOffhand;
+        var bookInHand = _hasHeld && Magic.Book.HeldBook.Is(_heldId);
+        Player.Book.InLeftHand = !bookInHand && HasOffhand && Magic.Book.HeldBook.Is(_offhandId);
+        Player.Book.Holding = Player.Book.InLeftHand || (bookInHand && !Inventory.OffhandActive);
         Player.HoldingOffhandLantern = HasOffhand && Simulation.Lanterns.LanternState.IsLantern(_offhandId);
         // The shoulder camera shows the body from outside, where it trails the look; first person
         // and orbit (which turns the body itself) keep it on the look.

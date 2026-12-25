@@ -222,14 +222,15 @@ internal sealed class BodyPartMatrices
             LimbFrames.Blend(ref fore, solvedFore, ledge.Blend);
         }
 
-        // The open book's hold: the right hand is put under its spine (BookPose.PalmPoint), worked out in the world from
-        // the book's place before the eye and brought into the torso's space like the bow's. The right arm is the left
-        // slot while the slots are mirrored; the other arm is free
+        // The open book's hold: the hand that carries it is put under its spine (BookPose.PalmPoint), worked out in the
+        // world from the book's place before the eye and brought into the torso's space like the bow's. The right arm is
+        // the left slot while the slots are mirrored; the other arm is free
         void BookArm(Vector3 pivot, float side, ref Quaternion upper, ref Quaternion fore)
         {
             var book = _model.Book;
             var mirrored = _model.ArmsSwapped;
-            if (side > 0f == mirrored || book.Held <= 0.001f || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
+            var leftArm = side > 0f == mirrored;
+            if (leftArm != book.InLeftHand || book.Held <= 0.001f || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
             var mirror = new Vector3(mirrored ? -1f : 1f, 1f, 1f);
             var world = Vector3.Transform(BookPose.PalmPoint, book.Frame(eyePos, yawDeg, pitchDeg));
             ArmSolver.BlendReach(pivot - Pivot("Torso") + _model.ShoulderPull(side > 0f), new Vector3(-side, 0f, 0f),

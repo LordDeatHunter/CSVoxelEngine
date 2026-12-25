@@ -7,8 +7,9 @@ namespace VoxelEngine.Player.Posing;
 
 /// <summary>
 /// The Codex Arcana held open, as the body shows it, GL-free: the book lies open in front of the chest, its pages turned
-/// up to the reader's eyes and following the look, its spine resting on the right hand (<see cref="PalmPoint"/>, a
-/// two-bone solve); a scan raises it a little toward the thing studied. It also keeps the book's own small motions: the
+/// up to the reader's eyes and following the look, off to the side of the hand that carries it (<see cref="InLeftHand"/>),
+/// its spine resting on that hand (<see cref="PalmPoint"/>, a two-bone solve); a scan raises it a little toward the thing
+/// studied. It also keeps the book's own small motions: the
 /// page that turns when something new was written (<see cref="TurnPage"/>), the burst when an aspect was learned
 /// (<see cref="Flourish"/>) and the corner that lifts now and then while it is idle (<see cref="CornerLift"/>). The
 /// book's space is its model's: texels, the spine at the origin, +X to the right page, +Y up the page and +Z out of
@@ -25,7 +26,7 @@ internal sealed class BookPose
     private const float RaisedDistance = 0.45f;
     // How far it is held toward the hand that carries it, and how much closer once it is lifted overhead, where the arm
     // reaches less far: by degrees of the book's own pitch
-    private const float SideShift = 0.06f;
+    private const float SideShift = 0.15f;
     private const float OverheadPull = 0.1f;
     private const float OverheadFromDegrees = -10f;
     private const float HighestDegrees = 40f;
@@ -47,8 +48,11 @@ internal sealed class BookPose
     /// <summary>What the left page shows.</summary>
     internal BookPage Page { get; } = new();
 
-    /// <summary>Whether the book is in the main hand (set by the model's owner every frame).</summary>
+    /// <summary>Whether the book is in a hand (set by the model's owner every frame).</summary>
     internal bool Holding { get; set; }
+
+    /// <summary>Whether the left hand carries it, a book in the offhand slot; the pose is the right hand's, mirrored.</summary>
+    internal bool InLeftHand { get; set; }
 
     /// <summary>Whether a scan is being held.</summary>
     internal bool Scanning { get; set; }
@@ -120,7 +124,7 @@ internal sealed class BookPose
         var normal = Vector3.Cross(right, pageUp);
         var overhead = MathUtils.Clamp01((bookPitch - OverheadFromDegrees) / (HighestDegrees - OverheadFromDegrees));
         var center = eye + forward * (MathUtils.Lerp(Distance, RaisedDistance, raise) - OverheadPull * overhead)
-                     + right * SideShift - Vector3.UnitY * (DrawDrop * (1f - MathUtils.SmoothStep(Held)));
+                     + right * (InLeftHand ? -SideShift : SideShift) - Vector3.UnitY * (DrawDrop * (1f - MathUtils.SmoothStep(Held)));
         return new Matrix4x4(
             right.X * TexelSize, right.Y * TexelSize, right.Z * TexelSize, 0f,
             pageUp.X * TexelSize, pageUp.Y * TexelSize, pageUp.Z * TexelSize, 0f,
@@ -136,7 +140,7 @@ internal sealed class BookPose
     private static readonly Matrix4x4 FromSprite =
         (Matrix4x4.Invert(HeldModel.ToSpriteSpace, out var back) ? back : Matrix4x4.Identity) * Matrix4x4.CreateScale(16f);
 
-    /// <summary>Where the right hand carries the book, in its space: under the middle of the spine, far enough behind it
+    /// <summary>Where the hand carries the book, in its space: under the middle of the spine, far enough behind it
     /// that the hand lies against the cover and never comes through the pages.</summary>
-    internal static readonly Vector3 PalmPoint = new(0f, 0f, -22f);
+    internal static readonly Vector3 PalmPoint = new(0f, 0f, -23.5f);
 }

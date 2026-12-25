@@ -109,7 +109,7 @@ internal sealed class WorldRenderer
     private List<BookHolder> BookHolders()
     {
         _bookHolders.Clear();
-        if (Player.Book.Held > 0.01f && LocalPlayer.HasHeld && !Player.Ledge.HidesHeld)
+        if (Player.Book.Held > 0.01f && (LocalPlayer.HasHeld || LocalPlayer.HasOffhand) && !Player.Ledge.HidesHeld)
             _bookHolders.Add(new BookHolder(Player, Camera.Position, Camera.PlayerYaw, Camera.Pitch));
         foreach (var remote in _remotePlayers)
             if (remote.Model.Book.Holding && !remote.IsDead && !remote.Model.Ledge.HidesHeld)

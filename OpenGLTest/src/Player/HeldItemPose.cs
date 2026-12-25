@@ -43,9 +43,12 @@ public static class HeldItemPose
     internal static Matrix4x4 SpriteMatrix(PlayerModel player, Item type, Vector3 eye, float yawDeg,
         float pitchDeg, float backOffset, bool offhand = false)
     {
-        // The open book is not in a fist: it lies on the open hand before the reader (BookPose)
-        if (!offhand && Magic.Book.HeldBook.Is(type))
-            return BookPose.MeshMatrix(player.Book.Frame(eye, yawDeg, pitchDeg));
+        // The open book is not in a fist: it lies on the open hand before the reader (BookPose). Only one is ever open,
+        // so with a book in either hand the second is shrunk to nothing
+        if (Magic.Book.HeldBook.Is(type))
+            return player.Book.InLeftHand == offhand
+                ? BookPose.MeshMatrix(player.Book.Frame(eye, yawDeg, pitchDeg))
+                : Matrix4x4.CreateScale(0f);
         if (Mining.IsPickaxe(type))
         {
             var forearm = player.GetPartMatrix(offhand ? "ForearmL" : "ForearmR", eye, yawDeg, pitchDeg, backOffset);

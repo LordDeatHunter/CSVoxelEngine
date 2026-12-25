@@ -443,7 +443,7 @@ public sealed class DebugSceneRenderer : IDisposable
             if (!offhand && type is CrucibleItem)
                 model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out _);
             // The open book lies on the hand before the reader, as the game draws it (its page ink needs a world)
-            if (!offhand && HeldBook.Is(type))
+            if (HeldBook.Is(type))
                 model = BookPose.MeshMatrix(player.Book.Frame(eyePos, bodyYaw, bodyPitch));
             Draw(mesh, model, viewProj);
             if (type.Bow is { } strung)
