@@ -12,7 +12,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// <summary>
 /// The Lost Garden's room mobs over a loopback server: every kind reaches a client as itself, a statue nobody woke stands
 /// hidden there too and wakes there when it is struck here, a bloom grows there from the face it grows from here, and an
-/// arcana spell of fire does a statue nothing where one of frost hurts it.
+/// arcana spell of fire does a statue nothing where one of frost hurts it. The batches a garden boss calls reach it too.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -93,5 +93,23 @@ public sealed class GardenMobServerTests : IDisposable
         Assert.True(CastingServer.Bind(player, "storm:frost,_,_,_").StrengthOf("chill") > 0);
         Assert.Equal(CastVerdict.Cast, _server.Cast(player, statue.SightOrigin));
         _server.TickUntil(() => statue.Health < statue.MaxHealth, "the frost spell never hurt the statue", 10);
+    }
+
+    [Fact]
+    public void TheMobsABossCallsReachAClientAndAreNotTheWorldsToSave()
+    {
+        // Creative: the stag still fights the only one there, who cannot fall before the batch comes
+        var (client, player) = _server.Mage("Ana");
+        player.Creative = true;
+        var middle = new Vector3(MathF.Floor(player.Position.X) + 8.5f, _server.FloorY + 1f, MathF.Floor(player.Position.Z) + 0.5f);
+        var bosses = _server.World.GardenBossManager!;
+        Assert.True(bosses.TryRaise(AntleredOne.EntityName, new GardenArena(middle, 14f, 14f, (int)middle.Y + 17, [])));
+
+        bool Listed(NetEntityKind kind) => _server.InboxOf(client).Entities.Any(e => e.Kind == kind);
+        _server.TickUntil(() => Listed(NetEntityKind.MossBoar) && Listed(NetEntityKind.DriftSpore), "its batch never reached the client");
+        var mirrored = Mirror(client).GardenMobs.Mobs;
+        Assert.Contains(mirrored, mob => mob is MossBoar);
+        Assert.Contains(mirrored, mob => mob is DriftSpore);
+        Assert.All(_server.World.GardenMobs.Mobs, mob => Assert.True(bosses.Owns(mob)));
     }
 }

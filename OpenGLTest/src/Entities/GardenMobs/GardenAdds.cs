@@ -5,9 +5,10 @@ using System.Numerics;
 namespace VoxelEngine.Entities.GardenMobs;
 
 /// <summary>
-/// The clock of the room mobs a garden boss keeps in its hall: at most <see cref="GardenBossConfig.AddsKept"/> alive, the
-/// first a moment into the fight, and a pause before one that died is replaced. It only says when and where one is due;
-/// the manager calls it in, and tells it how many still live. GL-free.
+/// The room mobs a garden boss called into its hall and that still live. Its fight says when, which and where
+/// (<see cref="TryCall"/>); this keeps count of exactly those, whatever else walks in, and makes sure none holds the fight
+/// up: one that left the hall, or that nobody killed in <see cref="GardenBossConfig.AddLifeSeconds"/>, withers without
+/// loot, as all do when the boss dies or sleeps again (<see cref="SendAway"/>). The authoritative side only. GL-free.
 /// </summary>
 internal sealed class GardenAdds
 {
@@ -16,35 +17,62 @@ internal sealed class GardenAdds
     private const float Clearance = 1.2f;
     private const int Tries = 32;
 
-    private float _due = GardenBossConfig.FirstAddSeconds;
-    private int _living;
-
-    /// <summary>Back to the start of a fight.</summary>
-    public void Reset()
+    private sealed class Add(Mob mob)
     {
-        _due = GardenBossConfig.FirstAddSeconds;
-        _living = 0;
+        internal Mob Mob { get; } = mob;
+        internal float Age { get; set; }
+        internal float Outside { get; set; }
     }
 
-    /// <summary>One frame with <paramref name="living"/> of them alive: true when one is to be called in now. Every death
-    /// starts the pause again, so killing them buys time.</summary>
-    public bool Tick(float deltaTime, int living)
+    private readonly List<Add> _adds = [];
+
+    /// <summary>Puts a called mob into the world and gives it back, or null when it does not fit there. Unset, nothing can
+    /// be called.</summary>
+    public Func<GardenCall, Mob?>? Spawn { get; set; }
+
+    /// <summary>How many live.</summary>
+    public int Living => _adds.Count;
+
+    /// <summary>Whether <paramref name="mob"/> is one of them.</summary>
+    public bool Holds(Mob mob)
     {
-        if (living < _living) _due = MathF.Max(_due, GardenBossConfig.AddPauseSeconds);
-        _living = living;
-        _due -= deltaTime;
-        return _due <= 0f && living < GardenBossConfig.AddsKept;
+        foreach (var add in _adds)
+            if (ReferenceEquals(add.Mob, mob)) return true;
+        return false;
     }
 
-    /// <summary>One was called in (<paramref name="came"/>), or could not be: the next try waits its pause either way.</summary>
-    public void Called(bool came)
+    /// <summary>Calls one in; whether it came.</summary>
+    public bool TryCall(in GardenCall call)
     {
-        _due = came && _living + 1 < GardenBossConfig.AddsKept ? GardenBossConfig.FirstAddSeconds : GardenBossConfig.AddPauseSeconds;
-        if (came) _living++;
+        if (Spawn?.Invoke(call) is not { } mob) return false;
+        _adds.Add(new Add(mob));
+        return true;
     }
 
-    /// <summary>How many live, as far as it knows.</summary>
-    public int Living => _living;
+    /// <summary>One frame: forgets the dead and lets go of the ones outside <paramref name="arena"/> or past their time.</summary>
+    public void Tick(float deltaTime, in GardenArena arena)
+    {
+        for (var i = _adds.Count - 1; i >= 0; i--)
+        {
+            var add = _adds[i];
+            if (!add.Mob.IsDead && !add.Mob.IsDying)
+            {
+                add.Age += deltaTime;
+                add.Outside = arena.Contains(add.Mob.Position) ? 0f : add.Outside + deltaTime;
+                if (add.Age < GardenBossConfig.AddLifeSeconds && add.Outside < GardenBossConfig.AddStraySeconds) continue;
+                add.Mob.BeginDying();
+            }
+            _adds.RemoveAt(i);
+        }
+    }
+
+    /// <summary>Lets every one of them go, without loot.</summary>
+    public void SendAway()
+    {
+        foreach (var add in _adds)
+            if (!add.Mob.IsDead && !add.Mob.IsDying) add.Mob.BeginDying();
+        _adds.Clear();
+    }
 
     /// <summary>Open floor away from the boss and every fighter; the hall's middle when it is too full.</summary>
     public static Vector3 Spot(in GardenArena arena, Vector2 boss, IReadOnlyList<IMobTarget> fighters, Random random)

@@ -114,11 +114,8 @@ internal sealed class MobDirector
         _kings?.SummonRoom = (king, wanted) => _world.Towers.TakeSummonRoom(king.Home.Tower, wanted);
         _sandworms = sandworms;
         _gardenBosses = gardenBosses;
-        // Which of the room mobs a garden boss called still live is read off every manager's list
-        _gardenBosses?.Roster = () => _mobs;
-        // The boars in the Antlered One's hall go for whoever keeps away from it
-        _gardenBosses?.SpawnAdd = (name, feet) =>
-            _world.GardenMobs.TrySpawn(name, feet, new GardenMobState(Harry: true), out _);
+        // The room mobs a garden boss calls into its hall
+        _gardenBosses?.SpawnAdd = call => _world.GardenMobs.Summon(call);
         _embers = embers;
         _statusBlocks = statusBlocks;
         _world = world;

@@ -10,6 +10,9 @@ public enum GardenBossCue : byte
     /// <summary>The Old Bloom's petals start to peel off its hearts.</summary>
     Peel,
 
+    /// <summary>The Old Bloom's petals are open: its spores burst out.</summary>
+    Burst,
+
     /// <summary>The Old Bloom's vine starts round.</summary>
     Lash,
 

@@ -44,10 +44,8 @@ public static class GardenBossConfig
     /// <summary>Blocks per second the ring runs out at, and how far.</summary>
     public const float ShockwaveSpeed = 9.5f;
     public const float ShockwaveReach = 24f;
-    /// <summary>The half width of the band drawn and struck, in blocks.</summary>
+    /// <summary>The half width of the band struck, in blocks, its middle where the raised floor's crest is.</summary>
     public const float ShockwaveHalfWidth = 0.45f;
-    /// <summary>The disc that fills in where a wave is about to start.</summary>
-    public const float ShockwaveCoreRadius = 1.6f;
 
     public const float BoulderRadius = 1.7f;
     /// <summary>Seconds from the shock to the first boulder's strike, and from each boulder to the next.</summary>
@@ -59,6 +57,17 @@ public static class GardenBossConfig
     public const float BoulderSpacing = 3f;
     /// <summary>The most boulders one fall drops: the rig has a part for each.</summary>
     public const int BoulderMax = 14;
+
+    // --- The rocks a dead heart shakes loose (BoulderFall.Shed), wave after wave while the Old Bloom recovers ---
+
+    /// <summary>How long new rocks keep coming loose, and the seconds from one wave to the next.</summary>
+    public const float RockFallSeconds = 3f;
+    public const float RockWaveSeconds = 0.5f;
+    /// <summary>The rocks of one wave, half of them at the most under fighters. Those of the waves still in the air
+    /// together stay under <see cref="BoulderMax"/>.</summary>
+    public const int RocksPerWave = 4;
+    /// <summary>Seconds from a rock's disc to its strike: the fall from the ceiling and a trickle of dust before it.</summary>
+    public const float RockLeadSeconds = 1.15f;
 
     // --- The Old Bloom ---
 
@@ -76,17 +85,27 @@ public static class GardenBossConfig
     public const int BloomBouldersDying = 12;
 
     public static readonly float[] BloomRestSeconds = [8f, 7.5f, 7f];
-    public static readonly float[] BloomRecoverSeconds = [0.7f, 0.5f, 0.35f];
+    // Every time below drops with each dead heart, and no warning goes under MinAnnounceSeconds
+    public static readonly float[] BloomRecoverSeconds = [0.45f, 0.3f, 0.15f];
+    /// <summary>How much of its authored length the wind-up of an attack's clip plays for.</summary>
+    public static readonly float[] BloomWindupFactor = [0.9f, 0.78f, 0.66f];
 
     public static readonly int[] WhipWaves = [3, 4, 5];
-    public static readonly float[] WhipGapSeconds = [0.95f, 0.8f, 0.68f];
-    public const float WhipAnnounceSeconds = 1f;
+    public static readonly float[] WhipGapSeconds = [0.8f, 0.65f, 0.5f];
+    public static readonly float[] WhipAnnounceSeconds = [0.95f, 0.87f, 0.8f];
     public const float WhipRadius = 1.6f;
 
-    public const float SweepLeadSeconds = 1.3f;
-    public static readonly float[] SweepTurnSeconds = [3.4f, 2.9f, 2.4f];
+    public static readonly float[] SweepLeadSeconds = [1.15f, 1f, 0.85f];
+    /// <summary>Seconds from one arm coming over a spot to the next: a jump and time to land and jump again, however many
+    /// arms there are. A whole turn takes one of these for each arm.</summary>
+    public static readonly float[] SweepPassSeconds = [3f, 1.4f, 1f];
+    /// <summary>The links of one arm, by phase, and how long one is: 8.8, 12.4 and 16 blocks from the stalk's middle. The
+    /// rig has a part for every link of the last phase's arms.</summary>
+    public static readonly int[] SweepLinks = [4, 6, 8];
+    public const float SweepLinkBlocks = 1.8f;
     public const float SweepInner = 1.6f;
-    public const float SweepOuter = 15f;
+    /// <summary>Seconds one fighter is spared after an arm hit them.</summary>
+    public const float SweepSpareSeconds = 0.5f;
     /// <summary>How far behind its root the vine's tip trails, in radians.</summary>
     public const float SweepTrailRadians = 0.16f;
     /// <summary>The wedge of floor marked ahead of the vine, in radians.</summary>
@@ -98,7 +117,7 @@ public static class GardenBossConfig
     public const int WhipSpares = 2;
 
     public static readonly int[] SeedCount = [4, 4, 6];
-    public const float SeedFlightSeconds = 1.3f;
+    public static readonly float[] SeedFlightSeconds = [1.2f, 1.05f, 0.9f];
     public const float SeedArcBlocks = 5f;
     public const float ThornRadius = 1.6f;
     public const float ThornPatchSeconds = 6f;
@@ -109,8 +128,23 @@ public static class GardenBossConfig
     public const float SpokeInner = 2.4f;
     public const float SpokeSegmentLength = 3.6f;
     public const float SpokeHalfWidth = 0.95f;
-    public const float SpokeAnnounceSeconds = 1.2f;
+    public static readonly float[] SpokeAnnounceSeconds = [1.1f, 0.95f, 0.82f];
     public const float SpokeStepSeconds = 0.16f;
+
+    // --- What the Old Bloom lets out as its petals open: drift spores in a burst, spitter blooms round its stalk ---
+
+    /// <summary>The spores and the blooms of one opening by phase; more players add spores one for one, blooms one for
+    /// two.</summary>
+    public static readonly int[] BurstSpores = [4, 5, 6];
+    public static readonly int[] BurstBlooms = [1, 2, 2];
+    /// <summary>Where a spore leaves the stalk, out from its middle and over the floor, and how fast, out and up.</summary>
+    public const float BurstRadius = 1.8f;
+    public const float BurstHeight = 2.6f;
+    public const float BurstSpeed = 14f;
+    public const float BurstLift = 2f;
+    /// <summary>How far from the stalk's middle a bloom comes up: past whoever stands at a heart.</summary>
+    public const float BurstBloomNear = 4.5f;
+    public const float BurstBloomFar = 6.5f;
 
     // --- The Antlered One ---
 
@@ -175,10 +209,26 @@ public static class GardenBossConfig
     /// <summary>How long somebody may stand behind it before it kicks.</summary>
     public const float KickPatienceSeconds = 2.5f;
 
-    /// <summary>The room mobs it keeps in the hall, and the pause before one is replaced.</summary>
-    public const int AddsKept = 2;
-    public const float FirstAddSeconds = 4f;
-    public const float AddPauseSeconds = 14f;
+    /// <summary>The batches of room mobs it bellows for, calm and enraged: the seconds from one to the next, however the
+    /// last one fared, and the boars and spores of each. More players add spores one for one, boars one for two.</summary>
+    public const float FirstBatchSeconds = 4f;
+    public static readonly float[] BatchSeconds = [22f, 17f];
+    public static readonly int[] BatchBoars = [1, 2];
+    public static readonly int[] BatchSpores = [2, 2];
+    /// <summary>The most of them alive at once, and how many more each player past the first allows. A batch that is due
+    /// waits until <see cref="BatchLeastRoom"/> fit under it.</summary>
+    public static readonly int[] BatchCap = [5, 6];
+    public const int BatchCapPerPlayer = 2;
+    public const int BatchLeastRoom = 2;
+
+    // --- The mobs either calls (GardenAdds) ---
+
+    /// <summary>One nobody killed withers after this long, so none can hold a fight up for good.</summary>
+    public const float AddLifeSeconds = 45f;
+    /// <summary>So does one that has been outside the hall this long.</summary>
+    public const float AddStraySeconds = 4f;
+    /// <summary>The height over the floor a called spore keeps to: its band ends within a sword's reach.</summary>
+    public const float AddSporeHeight = 2.6f;
 
     /// <summary>The value of a calm and enraged pair or of a phase's list for <paramref name="step"/> (from 0).</summary>
     public static T At<T>(T[] values, int step) => values[Math.Clamp(step, 0, values.Length - 1)];

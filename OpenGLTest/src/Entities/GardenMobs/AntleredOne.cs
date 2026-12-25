@@ -20,9 +20,10 @@ public sealed class AntleredOne : GardenBoss
     public const string GallopClip = "gallop";
     public const string StuckClip = "stuck";
 
-    /// <summary>Timeline events: a blow landing, and a wind-up breaking into the charge.</summary>
+    /// <summary>Timeline events: a blow landing, a wind-up breaking into the charge, and its bellow.</summary>
     public const string ImpactEvent = "impact";
     public const string GoEvent = "go";
+    public const string RoarEvent = "roar";
 
     private const int StuckBit = 1;
     private const int ChargingBit = 2;
@@ -36,7 +37,7 @@ public sealed class AntleredOne : GardenBoss
 
     private static readonly (string, GardenBossCue)[] Cues =
     [
-        ("roar", GardenBossCue.Roar), ("hoof", GardenBossCue.Hoof), ("ram", GardenBossCue.Ram),
+        (RoarEvent, GardenBossCue.Roar), ("hoof", GardenBossCue.Hoof), ("ram", GardenBossCue.Ram),
         ("wilt", GardenBossCue.Wilt), ("fall", GardenBossCue.Fall),
     ];
 
@@ -51,12 +52,6 @@ public sealed class AntleredOne : GardenBoss
     public AntleredOne(EntityType type, Vector3 position) : base(type, position, GardenBossConfig.WalkClipSpeed)
     {
     }
-
-    /// <summary>The room mob it keeps in its hall, so nobody shoots at it in peace.</summary>
-    public const string AddName = "moss_boar";
-
-    /// <inheritdoc />
-    internal override string? AddKind => AddName;
 
     /// <summary>Whether its antlers are stuck in what it ran into: the time to be at its back.</summary>
     public bool Stuck { get; internal set; }
@@ -220,6 +215,7 @@ public sealed class AntleredOne : GardenBoss
         RequireMoveEvent(AntlerMove.Antlers, ImpactEvent);
         RequireMoveEvent(AntlerMove.Stomp, ImpactEvent);
         RequireMoveEvent(AntlerMove.Kick, ImpactEvent);
+        RequireMoveEvent(AntlerMove.Bellow, RoarEvent);
 
         void RequireMoveEvent(AntlerMove move, string eventName) =>
             EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, ClipOf(move)), eventName);

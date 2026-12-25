@@ -1001,6 +1001,9 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Equal(source.MaxHealth, boss.MaxHealth);
         Assert.Equal(source.BossBarParts, boss.BossBarParts);
         Assert.True(boss.Animation.IsPlaying(OldBloom.ClipOf(BloomMove.Peel)));
+        // Opening is what its burst of spores is shown by
+        Assert.True(boss.TryTakeCue(out var opened));
+        Assert.Equal(GardenBossCue.Burst, opened);
         while (boss.TryTakeCue(out _)) { }
 
         // A heart dies there: it goes dark here, its burst shown once, and the petals close
@@ -1025,6 +1028,15 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.True(boss.TryTakeStruck(out var struck));
         Assert.Equal(mark.Id, struck.Id);
         Assert.Same(boss, Assert.Single(_world.GardenBosses));
+
+        // It cowers here for as long as it does there
+        source.Recovering = true;
+        _world.ClientMirror.ApplyNetworkEntities([Boss(BloomMove.Shriek)]);
+        Assert.True(boss.Recovering);
+        Assert.False(boss.Open);
+        source.Recovering = false;
+        _world.ClientMirror.ApplyNetworkEntities([Boss(BloomMove.Shriek)]);
+        Assert.False(boss.Recovering);
     }
 
     [Fact]

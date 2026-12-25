@@ -62,6 +62,9 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
     public float VineAngle(float radius) =>
         Yaw + MathF.Tau * Run01 - GardenBossConfig.SweepTrailRadians * Math.Clamp(radius / MathF.Max(Outer, 1f), 0f, 1f);
 
+    /// <summary>How many links a sweeping vine is made of.</summary>
+    public int VineLinks => Math.Max(1, (int)MathF.Round((Outer - Inner) / GardenBossConfig.SweepLinkBlocks));
+
     /// <summary>How high over its disc a boulder's underside hangs, or null while it has not come loose from the
     /// ceiling: it falls freely and is down exactly when the clock runs out.</summary>
     public float? BoulderHeight
@@ -80,19 +83,14 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
             ? GroundMark.Disc(Origin, Outer, Lead01, colorSrgb)
             : GroundMark.Cone(Origin, Forward, Inner, Outer, HalfAngle, Lead01, colorSrgb);
 
-    /// <summary>Appends its decal: the exact ground it strikes; for a wave its crest, and for a vine the wedge of floor it
-    /// comes over next.</summary>
+    /// <summary>Appends its decal: the exact ground it strikes, and for a vine the wedge of floor it comes over next. A wave
+    /// has none: it is shown by the floor's own blocks, trembling where it will start and rising at its crest
+    /// (<see cref="Particles.Heave.GroundWave"/>).</summary>
     public void AddGround(List<GroundMark> into, Vector3 blowColor, Vector3 thornColor)
     {
         switch (Kind)
         {
-            case GardenMarkKind.Shockwave when IsRunning:
-                var crest = WaveRadius;
-                into.Add(GroundMark.Ring(Origin, MathF.Max(0f, crest - GardenBossConfig.ShockwaveHalfWidth),
-                    crest + GardenBossConfig.ShockwaveHalfWidth, 1f, blowColor));
-                return;
             case GardenMarkKind.Shockwave:
-                into.Add(GroundMark.Disc(Origin, GardenBossConfig.ShockwaveCoreRadius, Lead01, blowColor));
                 return;
             case GardenMarkKind.VineSweep:
                 var half = GardenBossConfig.SweepWarnRadians * 0.5f;

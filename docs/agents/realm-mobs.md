@@ -639,32 +639,50 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   the authoritative side: who is in the hall, what each mark strikes, what the body does next. `GardenBossEffects` is the
   show, played from struck marks and clip cues (`GardenBossCue`), so a client needs no wire of its own for it.
 - **Ground marks** (`GardenMark`): every blow is one, laid when it is announced, at least `MinAnnounceSeconds` ahead, never
-  moved. A mark strikes at its end, or does its work through its `Run` (a wave, the vine, a charge, standing thorns). What
-  comes out of the floor or off the ceiling is posed from the marks too: roots, thorns, boulders, seeds and the vine are
-  parts of the boss's own rig (`GardenProps`, groups `Root_1`, `Root_2`...), so a boulder can only land in its disc.
-- **The boulder fall** (`BoulderFall`), shared: a ring runs out over the floor (jump it), dust trickles over marked discs and
-  boulders drop on them, under the fighters first; they shatter and leave nothing.
+  moved. A mark strikes at its end, or does its work through its `Run` (a wave, a vine's arm, a charge, standing thorns).
+  What comes out of the floor or off the ceiling is posed from the marks too: roots, thorns, boulders, seeds and the vines'
+  links are parts of the boss's own rig (`GardenProps`, groups `Root_1`, `Root_2`...), so a boulder can only land in its disc.
+- **Damage** (`GardenBlows`): armor takes its points off each blow flat, so a blow must stand well over the magmasteel set's
+  58 to be felt; `ZoneLadderTests` holds every blow between a tenth and a half of that kit's pool (one prick of standing
+  thorns may be less). Of several marks that catch a fighter in one frame only the hardest lands (`GardenFight.Land`).
+- **The boulder fall** (`BoulderFall`), shared: a shockwave runs out over the floor (jump it), dust trickles over marked discs
+  and boulders drop on them, under the fighters first; they shatter and leave nothing. `BoulderFall.Shed` drops rocks alone.
+- **The shockwave has no decal**: the ground trembles where it will start (`GroundHeave.Tremble`), then the floor's own blocks
+  rise in a ring whose crest is the mark's `WaveRadius`, the radius it strikes at (`GroundWave`, driven each frame by
+  `GardenBossEffects` from the mark, so a client's is the server's). It spreads from block to block, round pillars but not
+  through walls. Copies are drawn; no cell changes.
+- **Called mobs** (`GardenAdds`, `GardenCall`): a fight says when, which and where; `GardenBossManager.SpawnAdd`, wired by
+  `MobDirector` to `GardenMobManager.Summon`, brings them in past the rooms' own cap. The boss keeps count of exactly the
+  mobs it called. One that has been outside the hall for `AddStraySeconds`, or lived `AddLifeSeconds`, withers without loot,
+  so none can hold a fight up; all of them do when the boss dies or sleeps. They are not saved.
 - **Old Bloom** (`old_bloom.json`, hp 3600): rooted in the middle, never turns. Its health is three hearts of a third each,
   a third of a turn apart. Covered, nothing hurts it. A turn is every attack its phase knows, the quake last, then its
   petals peel slowly open (`Open`) and it rests `BloomRestSeconds`; a blow then lands on the living heart that looks toward
-  the striker and never spills past it. A heart's death covers the others at once and starts the next phase: thorn seeds
-  join from the second, lines of roots from the third, all faster. The quake's boulders grow in number as its health falls
-  (`BloomFight.BouldersAt`). The boss bar shows a bar per heart (`Mob.BossBarParts`).
+  the striker and never spills past it. As they open, drift spores burst out to every side (`DriftSpore.Throw`) and a
+  smaller number of spitter blooms come up round the stalk. **It never opens while any of those lives**: at the turn's end
+  it plays another turn instead (`BloomFight.NextAttack`).
+- **A dead heart** covers the others at once. While the Bloom cowers (`Recovering`, the `recover` loop) rocks come loose for
+  `RockFallSeconds`, a wave every `RockWaveSeconds`, and it does nothing else; then the next phase starts. Thorn seeds
+  join from the second phase, lines of roots from the third, and warnings, wind-ups and pauses all get shorter, no
+  warning under `MinAnnounceSeconds`. **The sweep** has an arm per dead heart and one more (`BloomFight.ArmOf`), evenly
+  spread, each its own mark, of `SweepLinks` links: 8.8, 12.4 and 16 blocks long. `SweepPassSeconds` is the time between
+  two arms at any spot, always more than a jump; after a hit a fighter is spared `SweepSpareSeconds`. The quake's boulders
+  grow in number as its health falls (`BloomFight.BouldersAt`). The boss bar shows a bar per heart (`Mob.BossBarParts`).
 - **Antlered One** (`antlered_one.json`, hp 4200): a blow's share goes by the side it comes from (`ShareFrom`: front, side,
   back), for arrows and spells by where they come from. It stalks one fighter after another round the pillars and charges
   the farthest down a marked lane it never turns out of; one that ends at a pillar or a wall sticks it there for
   `StuckSeconds`, its back open, while the boulder fall runs. Close by it sweeps its antlers or stomps up a line of roots;
   whoever stays behind it past `KickPatienceSeconds` is kicked, except while it is stuck. Under half its health it rages:
-  faster, its stomp fans into three lines. It keeps `AddsKept` `moss_boar`s through `SpawnAdd`, with a pause after each
-  death (`GardenAdds`); they are sent away without loot on its death or reset. `MobDirector` wires it to
-  `GardenMobManager.TrySpawn` with `Harry` set. Unset, it calls none.
+  faster, its stomp fans into three lines. All through the fight it rears and bellows for a batch of moss boars (which harry)
+  and drift spores (`AntlerFight.BatchOf`), every `BatchSeconds` whether the last ones live or not, up to `BatchCap`; a due
+  batch waits for room rather than being dropped. One comes with its rage.
 - **Models**: `tools/generate-garden-boss-models.py [old_bloom] [antlered_one]` over `tools/garden_boss_kit.py`; both
   deterministic, with their glow masks. Sounds: `old_bloom_*`, `bloom_*`, `antlered_*` and `root_burst`.
 - **Plumbing**: `World.GardenBosses`, `World.GardenBossManager`, the `spawn` op, DevStudio's ENTITIES tab, the entity kinds
   `OldBloom`, `AntleredOne` and `GardenMark` (see "The garden bosses' fights" in `multiplayer.md`).
 - Tests: `BloomFightTests`, `AntlerFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in
   `NetworkEntitySyncTests`, `GameServerTests` and `BossSelectionTests`. `visual-examples/garden-bosses.json`
-  (`VOXEL_TIME=147`) films both in halls of plain blocks.
+  (`VOXEL_TIME=147`) films both in halls of plain blocks. The wave's own rules are in `GroundHeaveTests`.
 
 ### Mob guards
 

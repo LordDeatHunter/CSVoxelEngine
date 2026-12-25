@@ -9,7 +9,8 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// The drift spore: a glowing seedling under a fluffy parachute crown. It drifts quickly sideways round its target at a
 /// middle distance, never straight at it, but climbs and sinks only slowly and keeps to the height it was born at
 /// (<see cref="GardenMobState.HomeHeight"/>), so it stays inside its room. It fills with warm light (<c>spit</c>) and
-/// shoots one seed straight at where its target stands: a target that moves is missed. It pops into fluff. Main thread only.
+/// shoots one seed straight at where its target stands: a target that moves is missed. One the Old Bloom throws out
+/// (<see cref="Throw"/>) flies off first. It pops into fluff. Main thread only.
 /// </summary>
 public sealed class DriftSpore : GardenMob
 {
@@ -34,6 +35,8 @@ public sealed class DriftSpore : GardenMob
     private Vector3? _driftGoal;
     private float _driftLeft;
     private (Vector3 Origin, Vector3 Velocity)? _shot;
+    private Vector3 _throw;
+    private float _throwLeft;
 
     /// <param name="type">The kind, with its model and clips.</param>
     /// <param name="position">The body center it floats at.</param>
@@ -95,6 +98,14 @@ public sealed class DriftSpore : GardenMob
         }
     }
 
+    /// <summary>Throws it off at <paramref name="velocity"/>, which dies away over
+    /// <see cref="GardenMobConfig.SporeThrownSeconds"/>; then it drifts as ever.</summary>
+    internal void Throw(Vector3 velocity)
+    {
+        _throw = velocity;
+        _throwLeft = GardenMobConfig.SporeThrownSeconds;
+    }
+
     /// <summary>True once per shot, at its clip's release: where the bolt leaves and how fast it flies, straight at where
     /// the target stood then.</summary>
     public bool TakeShot(out Vector3 origin, out Vector3 velocity)
@@ -142,6 +153,13 @@ public sealed class DriftSpore : GardenMob
     protected override void Locomote(Vector3 move, IMobTarget? target, Vector3? wander, float deltaTime,
         ChunkManager chunks)
     {
+        if (_throwLeft > 0f && !IsDying)
+        {
+            Rush(_throw * (_throwLeft / GardenMobConfig.SporeThrownSeconds), deltaTime, chunks);
+            _throwLeft -= deltaTime;
+            return;
+        }
+
         // The floor rule only keeps its clearance: its height is its home's, whatever the ground below does
         if (target == null)
         {

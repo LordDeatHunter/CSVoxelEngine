@@ -341,7 +341,7 @@ internal sealed class ObjectPasses
     }
 
     /// <summary>
-    /// Draws the ground a Skeleton King's slam heaves (<see cref="GroundHeave"/>): a copy of each heaving block raised
+    /// Draws the ground a boss's blow heaves (<see cref="GroundHeave"/>): a copy of each heaving block raised
     /// over the real one, a hair narrower so its sides never fight a neighbor's or the real block's faces. A block that
     /// has barely left the ground is skipped, since its copy would fight the real top face.
     /// </summary>

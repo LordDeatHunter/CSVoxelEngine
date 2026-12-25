@@ -21,6 +21,9 @@ public sealed class OldBloom : GardenBoss
     /// <summary>The loop it rests in with its petals open.</summary>
     public const string OpenClip = "open";
 
+    /// <summary>The loop it cowers in, wrapped tight and shuddering, while it gets over a dead heart.</summary>
+    public const string RecoverClip = "recover";
+
     /// <summary>Timeline events: a quake's shock, the seeds leaving the crown, the hearts bare.</summary>
     public const string ImpactEvent = "impact";
     public const string ReleaseEvent = "release";
@@ -31,6 +34,7 @@ public sealed class OldBloom : GardenBoss
     private static readonly string[] DeadHeartParts = ["HeartDead_1", "HeartDead_2", "HeartDead_3"];
 
     private const int OpenBit = 1;
+    private const int RecoveringBit = 2;
 
     // The clip of each move, in BloomMove's order
     private static readonly string[] Clips =
@@ -46,12 +50,16 @@ public sealed class OldBloom : GardenBoss
     private readonly float[] _shares = new float[GardenBossConfig.Hearts];
     private int _struckHeart = -1;
     private bool _heartsKnown;
+    private bool _openKnown;
 
     /// <param name="position">The body center, over the floor it is rooted in.</param>
     public OldBloom(EntityType type, Vector3 position) : base(type, position, 1f) => FillHearts();
 
     /// <summary>Whether its petals are peeled back, its living hearts bare.</summary>
     public bool Open { get; internal set; }
+
+    /// <summary>Whether it is getting over a dead heart, cowering while the rocks it shook loose come down.</summary>
+    public bool Recovering { get; internal set; }
 
     /// <summary>Whether a heart just died and its shriek is still to play.</summary>
     internal bool HeartDue { get; set; }
@@ -123,6 +131,20 @@ public sealed class OldBloom : GardenBoss
     /// <inheritdoc />
     private protected override GardenFight CreateFight(in GardenArena arena) => new BloomFight(this, arena);
 
+    // Each dead heart makes it quicker to strike; what only opens or covers it plays as authored
+    /// <inheritdoc />
+    protected override float WindupFactorOf(int variant) =>
+        (BloomMove)variant is BloomMove.Sweep or BloomMove.Quake or BloomMove.Seeds
+            ? GardenBossConfig.At(GardenBossConfig.BloomWindupFactor, Phase - 1)
+            : 1f;
+
+    /// <summary>Its petals are off its hearts, and its spores burst out.</summary>
+    internal void Bare()
+    {
+        Open = true;
+        Cue(GardenBossCue.Burst);
+    }
+
     /// <summary>Starts <paramref name="move"/>: its clip, counted with the attacks.</summary>
     internal void Begin(BloomMove move) => StartAttack((int)move);
 
@@ -146,6 +168,7 @@ public sealed class OldBloom : GardenBoss
         base.Restore();
         FillHearts();
         Open = false;
+        Recovering = false;
         HeartDue = false;
         _struckHeart = -1;
     }
@@ -235,10 +258,17 @@ public sealed class OldBloom : GardenBoss
     // --- The wire ---
 
     /// <inheritdoc />
-    protected override int PackStance() => Open ? OpenBit : 0;
+    protected override int PackStance() => (Open ? OpenBit : 0) | (Recovering ? RecoveringBit : 0);
 
     /// <inheritdoc />
-    protected override void MirrorStance(int stance) => Open = (stance & OpenBit) != 0;
+    protected override void MirrorStance(int stance)
+    {
+        var open = (stance & OpenBit) != 0;
+        if (_openKnown && open && !Open) Cue(GardenBossCue.Burst);
+        Open = open;
+        Recovering = (stance & RecoveringBit) != 0;
+        _openKnown = true;
+    }
 
     /// <summary>The health of its three hearts: it never has a velocity to send.</summary>
     public override Vector3 NetVector => new(_hearts[0], _hearts[1], _hearts[2]);
@@ -257,7 +287,12 @@ public sealed class OldBloom : GardenBoss
     }
 
     /// <inheritdoc />
-    protected override int StanceShowing(string clip) => clip == OpenClip ? OpenBit : 0;
+    protected override int StanceShowing(string clip) => clip switch
+    {
+        OpenClip => OpenBit,
+        RecoverClip => RecoveringBit,
+        _ => 0,
+    };
 
     // --- Looks ---
 
@@ -267,7 +302,7 @@ public sealed class OldBloom : GardenBoss
     /// <inheritdoc />
     protected override void SetGait()
     {
-        var clip = Dormant ? DormantClip : Open ? OpenClip : EntityAnimator.IdleClip;
+        var clip = Dormant ? DormantClip : Open ? OpenClip : Recovering ? RecoverClip : EntityAnimator.IdleClip;
         Animation.SetGait(clip, clip, 1f);
     }
 
@@ -286,8 +321,9 @@ public sealed class OldBloom : GardenBoss
         const string kind = "Old Bloom";
         EntityContract.RequireParts(type, kind,
             [.. HeartParts, .. DeadHeartParts, $"{GardenProps.Root}_1", $"{GardenProps.Thorn}_1",
-                $"{GardenProps.Boulder}_1", $"{GardenProps.Seed}_1", $"{GardenProps.Vine}_1"]);
-        foreach (var clip in (string[])[EntityAnimator.IdleClip, DormantClip, OpenClip, DeathClip, .. Clips])
+                $"{GardenProps.Boulder}_1", $"{GardenProps.Seed}_1",
+                $"{GardenProps.Vine}_{GardenBossConfig.Hearts * GardenBossConfig.SweepLinks[^1]}"]);
+        foreach (var clip in (string[])[EntityAnimator.IdleClip, DormantClip, OpenClip, RecoverClip, DeathClip, .. Clips])
             EntityContract.RequireClip(type, kind, clip);
         RequireMoveEvent(BloomMove.Quake, ImpactEvent);
         RequireMoveEvent(BloomMove.Seeds, ReleaseEvent);

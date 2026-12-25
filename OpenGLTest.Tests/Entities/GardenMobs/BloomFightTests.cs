@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities.GardenMobs;
@@ -8,7 +10,8 @@ namespace VoxelEngine.Tests.Entities.GardenMobs;
 /// <summary>
 /// The Old Bloom's rules, fought headless (<see cref="GardenFightRig"/>): nothing hurts it while its petals are closed; open,
 /// a blow lands on the one living heart that looks its way and never spills into another; a heart's death covers the rest
-/// and starts the next phase; and the less health it has left, the more boulders its quake brings down.
+/// and starts the next phase, with quicker attacks and one more, longer arm to its sweep; the less health it has left, the
+/// more boulders its quake brings down; and it never opens while anything it let out lives, nor waits for it for good.
 /// </summary>
 public sealed class BloomFightTests
 {
@@ -125,9 +128,58 @@ public sealed class BloomFightTests
 
     private static int BouldersOfTheNextQuake(GardenFightRig rig)
     {
-        int Falling() => rig.Boss.Marks.Count(mark => mark.Kind == GardenMarkKind.Boulder);
-        Assert.True(rig.RunUntil(() => Falling() > 0, 90f), "it never shook the hall");
-        return Falling();
+        // A quake's boulders come with its wave; a dead heart's rocks come without one
+        Assert.True(rig.RunUntil(() => rig.Boss.Marks.Any(mark => mark.Kind == GardenMarkKind.Shockwave), 90f), "it never shook the hall");
+        return rig.Boss.Marks.Count(mark => mark.Kind == GardenMarkKind.Boulder);
+    }
+
+    [Fact]
+    public void ADeadHeartBringsRocksDownWaveAfterWaveWhileItRecoversAndAttacksNobody()
+    {
+        var (rig, bloom) = Fight(31);
+        UntilOpen(rig, bloom);
+        rig.Strike(bloom.MaxHealth, SideOf(bloom, 0));
+
+        var landings = new Dictionary<int, float>();
+        var underFighter = 0;
+        var clock = 0f;
+        int? attacks = null;
+        Assert.True(rig.RunUntil(() => attacks != null && !bloom.Recovering, 20f, () =>
+        {
+            clock += GardenFightRig.Step;
+            if (!bloom.Recovering) return;
+            attacks ??= bloom.AttackCount;
+            Assert.Equal(attacks, bloom.AttackCount);
+            Assert.False(bloom.Open);
+            var rocks = bloom.Marks;
+            Assert.All(rocks, mark => Assert.Equal(GardenMarkKind.Boulder, mark.Kind));
+            Assert.True(rocks.Count <= GardenBossConfig.BoulderMax, "more rocks in the air than the rig has parts for");
+            for (var i = 0; i < rocks.Count; i++)
+            {
+                for (var j = 0; j < i; j++)
+                    Assert.True(Vector3.Distance(rocks[i].Origin, rocks[j].Origin) >= GardenBossConfig.BoulderSpacing);
+                if (landings.TryAdd(rocks[i].Id, clock + rocks[i].Left) && rocks[i].Covers(rig.Fighters[0].Eye)) underFighter++;
+            }
+        }), "it never recovered");
+
+        var falls = landings.Values.Order().ToArray();
+        Assert.True(falls[^1] >= GardenBossConfig.RockFallSeconds, $"the last rock came down after {falls[^1]} s");
+        for (var i = 1; i < falls.Length; i++) Assert.True(falls[i] - falls[i - 1] < 1f, "the rocks paused");
+        Assert.InRange(underFighter, 1, falls.Length - 1);
+        Assert.True(rig.RunUntil(() => bloom.AttackCount != attacks, 5f), "it never attacked again");
+    }
+
+    [Fact]
+    public void AHallThatEmptiesWhileTheRocksFallPutsItToSleepWithNoneLeft()
+    {
+        var (rig, bloom) = Fight(32);
+        UntilOpen(rig, bloom);
+        rig.Strike(bloom.MaxHealth, SideOf(bloom, 0));
+        Assert.True(rig.RunUntil(() => bloom.Marks.Count > 0, 5f));
+        rig.Fighters.Clear();
+        Assert.True(rig.RunUntil(() => bloom.Dormant, GardenBossConfig.ResetSeconds + 1f));
+        Assert.False(bloom.Recovering);
+        Assert.Empty(bloom.Marks);
     }
 
     [Fact]
@@ -143,5 +195,123 @@ public sealed class BloomFightTests
         Assert.All(bloom.Marks.Where(mark => mark.Kind == GardenMarkKind.ThornPatch), patch => Assert.Contains(patch.Origin, seeds));
         var first = bloom.Marks.First(mark => mark.Kind == GardenMarkKind.ThornPatch).Id;
         Assert.True(rig.RunUntil(() => bloom.Marks.All(mark => mark.Id != first), GardenBossConfig.ThornPatchSeconds + 1f));
+    }
+
+    [Fact]
+    public void OpeningItThrowsOutSporesAllRoundAndRaisesFewerBloomsNearItsStalk()
+    {
+        var (rig, bloom) = Fight(7);
+        var calls = new List<GardenCall>();
+        rig.AnswerCalls(calls.Add);
+        rig.RunUntil(() => bloom.Open, 90f, () => Assert.True(bloom.Open || calls.Count == 0, "it called some while covered"));
+        Assert.True(bloom.Open);
+
+        var spores = calls.Where(call => call.Kind == DriftSpore.EntityName).ToArray();
+        var blooms = calls.Where(call => call.Kind == SpitterBloom.EntityName).ToArray();
+        Assert.Equal(calls.Count, spores.Length + blooms.Length);
+        Assert.InRange(blooms.Length, 1, spores.Length - 1);
+        Assert.All(blooms, call =>
+        {
+            Assert.True(rig.Arena.IsOpen(new Vector2(call.Feet.X, call.Feet.Z), 0.5f));
+            Assert.Equal(rig.Arena.Floor.Y, call.Feet.Y);
+            Assert.InRange(Vector3.Distance(call.Feet, bloom.Feet), GardenBossConfig.BloomHalfExtent, GardenFightRig.Half * 0.5f);
+        });
+        // Each flies away from the stalk, and together they fly to every side
+        Assert.All(spores, call => Assert.True(Vector3.Dot(call.Launch, call.Feet - bloom.Feet) > 0f));
+        var sum = spores.Aggregate(Vector3.Zero, (total, call) => total + call.Launch with { Y = 0f });
+        Assert.True(sum.Length() < spores[0].Launch.Length() * 0.1f);
+    }
+
+    [Fact]
+    public void ItAttacksOnInsteadOfOpeningWhileAnythingItLetOutLives()
+    {
+        var (rig, bloom) = Fight(8);
+        rig.AnswerCalls();
+        UntilOpen(rig, bloom);
+        Assert.True(rig.RunUntil(() => !bloom.Open, 20f));
+        var quakes = 0;
+        Assert.True(rig.RunUntil(() => bloom.Adds.Living == 0, GardenBossConfig.AddLifeSeconds + 1f, () =>
+        {
+            Assert.False(bloom.Open && bloom.Adds.Living > 0, "it opened with its mobs about");
+            quakes += bloom.Marks.Count(mark => mark.Kind == GardenMarkKind.Slam && mark.Total - mark.Left < GardenFightRig.Step * 0.5f);
+        }), "nobody killed them, and they never went");
+        Assert.True(quakes > 1, $"{quakes} turns played while they lived");
+        // They withered, unkilled, and it opens again
+        Assert.All(rig.Called, mob => Assert.True(mob.IsDying && !mob.IsDead));
+        UntilOpen(rig, bloom);
+    }
+
+    [Fact]
+    public void ItOpensAfterOneTurnOnceTheyAreAllDead()
+    {
+        var (rig, bloom) = Fight(9);
+        rig.AnswerCalls();
+        UntilOpen(rig, bloom);
+        Assert.True(rig.RunUntil(() => !bloom.Open, 20f, rig.KillCalled));
+        var quakes = new HashSet<int>();
+        Assert.True(rig.RunUntil(() => bloom.Open, 90f, () =>
+        {
+            foreach (var mark in bloom.Marks)
+                if (mark.Kind == GardenMarkKind.Slam) quakes.Add(mark.Id);
+        }));
+        Assert.Single(quakes);
+    }
+
+    [Fact]
+    public void ADeadHeartGivesItsSweepOneMoreArmEachLongerAllEvenlySpread()
+    {
+        var reach = 0f;
+        for (var dead = 0; dead < GardenBossConfig.Hearts; dead++)
+        {
+            var (rig, bloom) = Fight(10 + dead);
+            for (var heart = 0; heart < dead; heart++)
+            {
+                UntilOpen(rig, bloom);
+                rig.Strike(bloom.MaxHealth, SideOf(bloom, heart));
+            }
+            Assert.Equal(dead, bloom.DeadHearts);
+            Assert.True(rig.RunUntil(() => Arms(bloom).Length > 0, 90f), "it never swept");
+
+            var arms = Arms(bloom);
+            Assert.Equal(dead + 1, arms.Length);
+            for (var i = 0; i < arms.Length; i++)
+            {
+                Assert.Equal(arms[0].Outer, arms[i].Outer);
+                Assert.Equal(arms[0].Total, arms[i].Total);
+                var next = i + 1 < arms.Length ? arms[i + 1].Yaw : arms[0].Yaw + MathF.Tau;
+                Assert.Equal(MathF.Tau / arms.Length, next - arms[i].Yaw, 0.001f);
+            }
+            Assert.True(arms[0].Outer > reach, "it did not get longer");
+            Assert.True(arms[0].Outer < GardenFightRig.Half, "it reaches into the walls");
+            reach = arms[0].Outer;
+        }
+    }
+
+    private static GardenMark[] Arms(OldBloom bloom) =>
+        bloom.Marks.Where(mark => mark.Kind == GardenMarkKind.VineSweep).ToArray();
+
+    [Fact]
+    public void EveryDeadHeartShortensTheWarningOfEachAttackItKnew()
+    {
+        var before = new Dictionary<GardenMarkKind, float>();
+        for (var dead = 0; dead < GardenBossConfig.Hearts; dead++)
+        {
+            var (rig, bloom) = Fight(20 + dead);
+            for (var heart = 0; heart < dead; heart++)
+            {
+                UntilOpen(rig, bloom);
+                rig.Strike(bloom.MaxHealth, SideOf(bloom, heart));
+            }
+            var now = new Dictionary<GardenMarkKind, float>();
+            Assert.True(rig.RunUntil(() => bloom.Open, 90f, () =>
+            {
+                foreach (var mark in bloom.Marks)
+                    if (mark.Kind is GardenMarkKind.RootWhip or GardenMarkKind.VineSweep or GardenMarkKind.ThornSeed or GardenMarkKind.Slam)
+                        now[mark.Kind] = mark.Total - mark.Run;
+            }));
+            foreach (var (kind, lead) in before)
+                Assert.True(now[kind] < lead, $"{kind} warns {now[kind]} s after {lead} s with {dead} dead hearts");
+            before = now;
+        }
     }
 }

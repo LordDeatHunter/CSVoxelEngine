@@ -132,6 +132,28 @@ public sealed class GardenMobManager : RealmMobManager<GardenMob>
         return true;
     }
 
+    /// <summary>
+    /// Brings in a mob a garden boss calls into its hall, awake: a boar that harries and a bloom where there is floor to
+    /// stand on, a spore in open air, thrown out when the call says so. The garrison's own cap does not count for it (the
+    /// boss has one of its own, and rooms left unfinished must not run its fight dry). Null when it does not fit there.
+    /// </summary>
+    internal GardenMob? Summon(GardenCall call)
+    {
+        var flies = string.Equals(call.Kind, DriftSpore.EntityName, StringComparison.OrdinalIgnoreCase);
+        if (!(flies ? IsOpenAir(call.Feet) : GardenLife.IsFreeGround(_chunks, call.Feet))) return null;
+        var mob = Place(call.Kind, call.Feet + new Vector3(0f, HeightOf(call.Kind) * 0.5f, 0f),
+            new GardenMobState(Harry: true, HomeHeight: call.HomeHeight), spawnIn: true);
+        mob?.StandFacing(Random.Shared.Next(4) * MathF.PI * 0.5f);
+        if (mob is DriftSpore spore && call.Launch != Vector3.Zero) spore.Throw(call.Launch);
+        return mob;
+    }
+
+    private bool IsOpenAir(Vector3 point)
+    {
+        var (x, y, z) = point.BlockCell();
+        return _chunks.TryGetCell(x, y, z, out var id, out var state) && !BlockType.IsSolidCell(id, state);
+    }
+
     /// <summary>Adds a mob of the named kind at an exact body center in the given <paramref name="state"/>, under the hard
     /// cap only: a save's restore and a client's mirror. Null for an unknown kind or a full hard cap.</summary>
     internal GardenMob? Place(string entityName, Vector3 center, GardenMobState state, bool spawnIn)

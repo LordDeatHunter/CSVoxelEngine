@@ -4,6 +4,10 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.GardenMobs;
+using VoxelEngine.Entities.Posing;
+using VoxelEngine.Particles.Heave;
+using VoxelEngine.Particles.Telegraphs;
+using VoxelEngine.Player;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities.GardenMobs;
@@ -108,5 +112,123 @@ public sealed class GardenMarkTests
         rig.Boss.Lay(GardenMark.Vine(GardenFightRig.Center, 0f, 1.5f, 15f, 0.2f, 1.6f));
         rig.Run(2.2f);
         Assert.All(fighters, fighter => Assert.Equal(1, fighter.HitsTaken));
+    }
+
+    [Fact]
+    public void AWaveStrikesExactlyWhereItsRaisedFloorStandsAndLeavesNoDecal()
+    {
+        const float step = 1f / 60f;
+        var fighters = new[] { 3f, 7f, 12f, 17f }.Select(at => GardenFightRig.FighterAt(at, 0f)).ToArray();
+        var body = new GardenFightRig(OldBloom.EntityName, 16, []).Boss;
+        var fight = new QuietFight(body, body.Arena!.Value);
+        fight.Update(step, fighters);
+        body.Lay(GardenMark.Wave(GardenFightRig.Center, GardenBossConfig.ShockwaveReach, 0.2f));
+
+        var decals = new List<GroundMark>();
+        var struck = new List<IMobTarget>();
+        var ran = 0f;
+        while (body.Marks.Count > 0)
+        {
+            body.Marks[0].AddGround(decals, default, default);
+            fight.Update(step, fighters);
+            if (body.Marks.Count == 0) break;
+            var crest = body.Marks[0].WaveRadius;
+            if (body.Marks[0].IsRunning) ran += step;
+            Assert.Equal(ran * GardenBossConfig.ShockwaveSpeed, crest, GardenBossConfig.ShockwaveSpeed * step * 1.5f);
+            foreach (var blow in fight.Blows)
+            {
+                var distance = Vector3.Distance(blow.Target.Eye, GardenFightRig.Center with { Y = blow.Target.Eye.Y });
+                Assert.True(GroundWave.LiftAt(distance, crest) > 0f, $"struck at {distance} with the crest at {crest}");
+                struck.Add(blow.Target);
+            }
+        }
+        // Each once, the nearest first
+        Assert.Equal<IMobTarget>(fighters, struck);
+        Assert.Empty(decals);
+    }
+
+    // A fight that lays nothing by itself: the test lays its marks
+    private sealed class QuietFight(GardenBoss body, GardenArena arena) : GardenFight(body, arena)
+    {
+        protected override void Begin()
+        {
+        }
+
+        protected override void Advance(float deltaTime)
+        {
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 2.2f)]
+    [InlineData(0, 8f)]
+    [InlineData(1, 2.2f)]
+    [InlineData(1, 11f)]
+    [InlineData(2, 2.2f)]
+    [InlineData(2, 15f)]
+    public void AJumpClearsEachArmOfASweepAndWhoeverStandsIsHitByOneAtATime(int deadHearts, float radius)
+    {
+        const float step = 1f / 60f;
+        var standing = GardenFightRig.FighterAt(-radius, 0f);
+        var jumper = GardenFightRig.FighterAt(radius, 0f);
+        var ground = jumper.Eye;
+        var body = new GardenFightRig(OldBloom.EntityName, 14, []).Boss;
+        var arena = body.Arena!.Value;
+        var fight = new QuietFight(body, arena);
+        // Its first frame only wakes it, whole and with a clear floor
+        fight.Update(step, [standing, jumper]);
+        var arms = BloomFight.ArmsAt(deadHearts);
+        for (var arm = 0; arm < arms; arm++) body.Lay(BloomFight.ArmOf(arena.Floor, MathF.PI * 0.5f, deadHearts, arm));
+
+        // One jump of a plain player, started so that its middle is when the arm comes by
+        const float airSeconds = 2f * PlayerPhysics.JumpSpeed / PlayerPhysics.Gravity;
+        var aloft = -1f;
+        var jumps = 0;
+        var struck = new List<float>();
+        for (var clock = 0f; body.Marks.Count > 0; clock += step)
+        {
+            if (aloft < 0f && body.Marks.Any(mark => SecondsUntil(mark, 0f, radius) <= airSeconds * 0.5f))
+            {
+                aloft = 0f;
+                jumps++;
+            }
+            else if (aloft >= 0f && (aloft += step) >= airSeconds) aloft = -1f;
+            jumper.IsGrounded = aloft < 0f;
+            var height = aloft < 0f ? 0f : PlayerPhysics.JumpSpeed * aloft - PlayerPhysics.Gravity * aloft * aloft * 0.5f;
+            jumper.Eye = ground + new Vector3(0f, height, 0f);
+
+            fight.Update(step, [standing, jumper]);
+            Assert.DoesNotContain(fight.Blows, blow => ReferenceEquals(blow.Target, jumper));
+            if (fight.Blows.Count > 0) struck.Add(clock);
+        }
+        Assert.Equal(arms, jumps);
+        Assert.Equal(arms, struck.Count);
+        for (var i = 1; i < struck.Count; i++) Assert.True(struck[i] - struck[i - 1] > airSeconds, "two arms in one jump's time");
+    }
+
+    // How long until a sweeping arm comes over a spot, forever for one that will not any more
+    private static float SecondsUntil(in GardenMark arm, float angle, float radius)
+    {
+        var ahead = (angle - arm.VineAngle(radius)) % MathF.Tau;
+        var turning = (ahead < 0f ? ahead + MathF.Tau : ahead) / MathF.Tau * arm.Run;
+        var running = MathF.Min(arm.Left, arm.Run);
+        return turning > running ? float.PositiveInfinity : turning + arm.Left - running;
+    }
+
+    [Fact]
+    public void EveryArmIsPosedWithItsOwnPartsFromItsRootToItsTip()
+    {
+        var bloom = (OldBloom)new GardenFightRig(OldBloom.EntityName, 15, []).Boss;
+        const int pace = GardenBossConfig.Hearts - 1;
+        for (var arm = 0; arm < BloomFight.ArmsAt(pace); arm++)
+            bloom.Lay(BloomFight.ArmOf(bloom.Feet, 0f, pace, arm) with { Left = 1f });
+        var skeleton = new RigSkeleton(PlayerRig.FromBbmodel(bloom.Type.Model));
+        var parts = new Matrix4x4[skeleton.Names.Length];
+        bloom.PosePartsAt(skeleton, Matrix4x4.Identity, parts);
+
+        var links = Enumerable.Range(1, bloom.Marks.Sum(mark => mark.VineLinks))
+            .Select(n => parts[skeleton.IndexOf($"{GardenProps.Vine}_{n}")]).ToArray();
+        Assert.All(links, link => Assert.True(link.GetDeterminant() > 0f, "a link is missing"));
+        Assert.Equal(links.Length, links.Select(link => link.Translation).Distinct().Count());
     }
 }

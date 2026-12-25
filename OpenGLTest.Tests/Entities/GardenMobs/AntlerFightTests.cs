@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities.GardenMobs;
@@ -8,7 +9,7 @@ namespace VoxelEngine.Tests.Entities.GardenMobs;
 /// <summary>
 /// The Antlered One's rules, fought headless (<see cref="GardenFightRig"/>): what a blow does goes by the side it comes from;
 /// a charge keeps to its marked lane, and one that ends at a pillar sticks it there while the hall shakes; it kicks
-/// whoever camps behind it; and the room mobs it keeps never pass their cap.
+/// whoever camps behind it; and it calls room mobs in batches all through the fight, never past their cap.
 /// </summary>
 public sealed class AntlerFightTests
 {
@@ -110,42 +111,76 @@ public sealed class AntlerFightTests
     }
 
     [Fact]
-    public void ItCallsNoMoreRoomMobsThanItKeepsAndOnlyOntoOpenFloor()
+    public void ItKeepsCallingMixedBatchesOverTheHallWhileOlderOnesLiveButNeverPastItsCap()
     {
-        var (rig, _) = Fight(6, [GardenFightRig.PillarAt(9f, 9f)], GardenFightRig.FighterAt(0f, -12f));
-        var called = 0;
-        rig.Manager.SpawnAdd = (name, feet) =>
+        var (rig, stag) = Fight(6, [GardenFightRig.PillarAt(9f, 9f)], GardenFightRig.FighterAt(0f, -12f));
+        var batches = new List<(float At, int Living)>();
+        var clock = 0f;
+        rig.AnswerCalls(call =>
         {
-            Assert.Equal(AntleredOne.AddName, name);
-            Assert.True(rig.Arena.IsOpen(new Vector2(feet.X, feet.Z), 0.5f));
-            called++;
-            return true;
-        };
-        rig.Run(120f);
-        Assert.Equal(GardenBossConfig.AddsKept, called);
+            Assert.True(rig.Arena.IsOpen(new Vector2(call.Feet.X, call.Feet.Z), 0.5f));
+            // A spore comes in low enough to be struck from the floor
+            Assert.InRange(call.Feet.Y - rig.Arena.Floor.Y, 0f, 3f);
+            if (batches.Count == 0 || clock > batches[^1].At) batches.Add((clock, stag.Adds.Living));
+        });
+        const float fight = 200f;
+        rig.Run(fight, () =>
+        {
+            clock += GardenFightRig.Step;
+            Assert.True(stag.Adds.Living <= GardenBossConfig.BatchCap[0]);
+        });
+
+        // Nobody killed a single one: the second batch came in beside the first, and they never dried up
+        Assert.True(batches.Count > 2, $"{batches.Count} batches");
+        Assert.True(batches[1].Living > 0, "it waited for the first batch to be gone");
+        Assert.True(batches[^1].At > fight * 0.6f, $"the last batch came after {batches[^1].At} s");
+        Assert.Contains(rig.Called, mob => mob is MossBoar);
+        Assert.Contains(rig.Called, mob => mob is DriftSpore);
     }
 
     [Fact]
-    public void ADeadRoomMobIsReplacedOnlyAfterAPause()
+    public void KillingABatchAtOnceNeitherHurriesNorStopsTheNext()
     {
-        var adds = new GardenAdds();
-        var living = 0;
-        float UntilCalled()
+        var (rig, stag) = Fight(7, [], GardenFightRig.FighterAt(0f, -12f));
+        var batches = new List<float>();
+        var clock = 0f;
+        rig.AnswerCalls(_ =>
         {
-            for (var waited = 0f; waited < 120f; waited += GardenFightRig.Step)
-            {
-                if (!adds.Tick(GardenFightRig.Step, living)) continue;
-                adds.Called(true);
-                living++;
-                return waited;
-            }
-            Assert.Fail("none was called");
-            return 0f;
-        }
+            if (batches.Count == 0 || clock > batches[^1]) batches.Add(clock);
+        });
+        rig.Run(120f, () =>
+        {
+            clock += GardenFightRig.Step;
+            rig.KillCalled();
+        });
+        Assert.False(stag.Raging);
+        Assert.True(batches.Count > 2, $"{batches.Count} batches");
+        // On its clock, but for the attack it finishes first
+        for (var i = 1; i < batches.Count; i++)
+            Assert.InRange(batches[i] - batches[i - 1], GardenBossConfig.BatchSeconds[0] - 0.2f,
+                GardenBossConfig.BatchSeconds[0] + 20f);
+    }
 
-        for (var i = 0; i < GardenBossConfig.AddsKept; i++) UntilCalled();
-        for (var frame = 0; frame < 2000; frame++) Assert.False(adds.Tick(GardenFightRig.Step, living));
-        living--;
-        Assert.True(UntilCalled() >= GardenBossConfig.AddPauseSeconds - GardenFightRig.Step * 2f);
+    [Fact]
+    public void ABatchIsLedByABoarFitsItsRoomAndGrowsWithItsRageAndThePlayers()
+    {
+        for (var pace = 0; pace < 2; pace++)
+        for (var players = 1; players <= GardenBossConfig.MaxScaledPlayers; players++)
+        {
+            var whole = AntlerFight.BatchOf(pace, players, int.MaxValue);
+            Assert.True(whole.Boars > 0 && whole.Spores > 0);
+            for (var room = 0; room <= whole.Boars + whole.Spores; room++)
+            {
+                var (boars, spores) = AntlerFight.BatchOf(pace, players, room);
+                Assert.Equal(room, boars + spores);
+                Assert.True(boars <= whole.Boars && spores <= whole.Spores);
+                if (room > 0) Assert.True(boars > 0);
+            }
+            var more = AntlerFight.BatchOf(pace, players + 1, int.MaxValue);
+            Assert.True(more.Boars + more.Spores > whole.Boars + whole.Spores);
+        }
+        var (calmBoars, calmSpores) = AntlerFight.BatchOf(0, 1, int.MaxValue);
+        var (angryBoars, angrySpores) = AntlerFight.BatchOf(1, 1, int.MaxValue);
+        Assert.True(angryBoars + angrySpores > calmBoars + calmSpores);
     }
 }

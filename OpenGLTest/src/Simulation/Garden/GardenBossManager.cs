@@ -10,7 +10,7 @@ namespace VoxelEngine.Simulation.Garden;
 
 /// <summary>
 /// Runs the Lost Garden's bosses, the <see cref="OldBloom"/> and the <see cref="AntleredOne"/>: raises one in its hall
-/// (<see cref="TryRaise"/>), ticks its fight and bills the fight's blows, keeps the room mobs it calls
+/// (<see cref="TryRaise"/>), ticks its fight and bills the fight's blows, brings in the room mobs it calls
 /// (<see cref="SpawnAdd"/>) and reports its death once (<see cref="Defeated"/>). A boss sleeps until somebody comes, heals
 /// and sleeps again when its hall stands empty, never fades out and is never saved: whoever owns the dungeon keeps its
 /// wounds (<see cref="WoundsIn"/>) and raises it again. A boss made by a plain forced spawn (a scenario, a test) finds its hall by itself
@@ -34,19 +34,24 @@ public sealed class GardenBossManager : RealmMobManager<GardenBoss>
         _stagType = stagType;
     }
 
-    /// <summary>The dice of a raised boss's fight and of where a room mob comes in; a test seeds its own.</summary>
+    /// <summary>The dice of a raised boss's fight; a test seeds its own.</summary>
     internal Random Random { get; set; } = Random.Shared;
 
     /// <summary>Called once for each boss that died in a fight or outright: its entity name and the hall it died in.</summary>
     public Action<string, GardenArena>? Defeated { get; set; }
 
-    /// <summary>Puts a living room mob of the named kind with its feet at a point, or answers false. Unset, no boss calls
-    /// any.</summary>
-    public Func<string, Vector3, bool>? SpawnAdd { get; set; }
+    /// <summary>Puts a room mob a fight called into the world and gives it back, or null when it does not fit there. Unset,
+    /// no boss calls any.</summary>
+    internal Func<GardenCall, Mob?>? SpawnAdd { get; set; }
 
-    /// <summary>Every mob of the world: which of the called room mobs still live, and which to send away with the boss.
-    /// Unset, a boss counts the ones it called and never replaces them.</summary>
-    internal Func<IReadOnlyList<Mob>>? Roster { get; set; }
+    /// <summary>Whether <paramref name="mob"/> was called by a boss still fighting, which no save keeps: the fight itself
+    /// is not saved either.</summary>
+    public bool Owns(Mob mob)
+    {
+        foreach (var boss in Mobs)
+            if (boss.Adds.Holds(mob)) return true;
+        return false;
+    }
 
     /// <summary>
     /// Raises the boss named <paramref name="entityName"/>, asleep, in the middle of <paramref name="arena"/>. False for a
@@ -80,7 +85,7 @@ public sealed class GardenBossManager : RealmMobManager<GardenBoss>
         foreach (var boss in Mobs)
         {
             if (boss.IsDying || boss.IsDead || boss.Arena is not { } own || !arena.Contains(own.Floor)) continue;
-            SendAddsAway(boss, own);
+            boss.Adds.SendAway();
             boss.BeginDying();
         }
     }
@@ -112,7 +117,7 @@ public sealed class GardenBossManager : RealmMobManager<GardenBoss>
             var boss = Mobs[i];
             if (!boss.IsDead || boss.DefeatReported || boss.Arena is not { } arena) continue;
             boss.DefeatReported = true;
-            SendAddsAway(boss, arena);
+            boss.Adds.SendAway();
             Defeated?.Invoke(boss.Type.Name, arena);
         }
     }
@@ -120,49 +125,11 @@ public sealed class GardenBossManager : RealmMobManager<GardenBoss>
     /// <inheritdoc />
     protected override void Attack(GardenBoss mob, IReadOnlyList<IMobTarget> targets)
     {
-        if (mob is not { Fight: { } fight, Arena: { } arena }) return;
-        var asleep = mob.Dormant;
+        if (mob.Fight is not { } fight) return;
+        mob.Adds.Spawn = SpawnAdd;
         fight.Update(FrameDelta, targets);
         foreach (var blow in fight.Blows)
             Hit(blow.Target, blow.Damage, blow.Kind, blow.From, blow.Speed, blow.Lift, mob.LabelName);
-        if (mob.Dormant)
-        {
-            if (!asleep) SendAddsAway(mob, arena);
-            return;
-        }
-        KeepAdds(mob, arena, targets);
-    }
-
-    // --- Room mobs ---
-
-    private void KeepAdds(GardenBoss boss, in GardenArena arena, IReadOnlyList<IMobTarget> targets)
-    {
-        if (boss.AddKind is not { } kind || SpawnAdd == null) return;
-        if (!boss.Adds.Tick(FrameDelta, Living(boss, kind, arena))) return;
-        boss.Adds.Called(SpawnAdd(kind, GardenAdds.Spot(arena, boss.Ground, targets, Random)));
-    }
-
-    private int Living(GardenBoss boss, string kind, in GardenArena arena)
-    {
-        if (Roster == null) return boss.Adds.Living;
-        var living = 0;
-        var mobs = Roster();
-        for (var i = 0; i < mobs.Count; i++)
-            if (IsAdd(mobs[i], kind, arena)) living++;
-        return living;
-    }
-
-    private static bool IsAdd(Mob mob, string kind, in GardenArena arena) =>
-        !mob.IsDying && !mob.IsDead && Is(mob.Type.Name, kind) && arena.Contains(mob.Position);
-
-    // With its boss dead or asleep again none stays; they go without loot
-    private void SendAddsAway(GardenBoss boss, in GardenArena arena)
-    {
-        boss.Adds.Reset();
-        if (boss.AddKind is not { } kind || Roster == null) return;
-        var mobs = Roster();
-        for (var i = 0; i < mobs.Count; i++)
-            if (IsAdd(mobs[i], kind, arena)) mobs[i].BeginDying();
     }
 
     // --- The shared frame ---

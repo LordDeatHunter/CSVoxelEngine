@@ -9,7 +9,9 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// and whoever keeps away gets a charge down a marked lane it never turns out of. A charge that reaches a pillar or a wall
 /// rams its antlers into it: it is stuck there for some seconds, the opening at its back, while the crash's wave and
 /// boulders (<see cref="BoulderFall"/>) cross the hall. Whoever stands behind it too long outside that opening is kicked.
-/// Under half its health it rages: faster, and its stomp fans out. No attack starts while a mark of another still waits to
+/// Under half its health it rages: faster, and its stomp fans out. All through the fight it bellows for batches of moss
+/// boars and drift spores (<see cref="BatchOf"/>), on a clock that runs on whether the last ones live or not, up to a cap;
+/// the first comes soon after its entrance and one with its rage. No attack starts while a mark of another still waits to
 /// strike. GL-free.
 /// </summary>
 internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenFight(stag, arena)
@@ -21,6 +23,7 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
     // One far attack in this many is a stomp's roots rather than a charge
     private const int FarStompEvery = 3;
     private const int NearStompEvery = 3;
+    private const int CallTries = 6;
 
     private readonly AntleredOne _stag = stag;
     private Stage _stage;
@@ -37,6 +40,8 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
     private float _run;
     private float _traveled;
     private bool _crashes;
+    private float _batch;
+    private float _bellow;
 
     // The calm or the enraged pace, as an index into the paired tuning
     private int Pace => _stag.Raging ? 1 : 0;
@@ -48,6 +53,8 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
     {
         _focus = null;
         _behind = 0f;
+        _batch = GardenBossConfig.FirstBatchSeconds;
+        _bellow = 0f;
         _stag.Begin(AntlerMove.Roar);
         _stage = Stage.Acting;
     }
@@ -56,6 +63,8 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
     protected override void Advance(float deltaTime)
     {
         _timer -= deltaTime;
+        _batch -= deltaTime;
+        if (_bellow > 0f && (_bellow -= deltaTime) <= 0f) CallBatch();
         var camped = AnyoneBehind();
         _behind = camped && !_stag.Stuck ? _behind + deltaTime : MathF.Max(0f, _behind - deltaTime);
         switch (_stage)
@@ -63,13 +72,18 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
             case Stage.Stalking or Stage.Squaring when !_stag.Raging
                     && _stag.Health <= _stag.MaxHealth * GardenBossConfig.EnrageShare:
                 _stag.Raging = true;
-                Act(AntlerMove.Enrage);
+                Bellow();
                 return;
 
             case Stage.Stalking or Stage.Squaring when camped && _behind >= GardenBossConfig.KickPatienceSeconds
                     && !AnyBlowPending():
                 _behind = 0f;
                 Strike(AntlerMove.Kick);
+                return;
+
+            case Stage.Stalking when _batch <= 0f && Fighters.Count > 0 && _stag.Adds.Spawn != null
+                    && BatchRoom >= GardenBossConfig.BatchLeastRoom && !AnyBlowPending():
+                Bellow();
                 return;
 
             case Stage.Stalking:
@@ -116,6 +130,50 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
     }
 
     private void Stand() => _stag.Place(_stag.Ground, Vector2.Zero);
+
+    // --- The batches ---
+
+    // It rears and bellows, and at its cry a batch comes in
+    private void Bellow()
+    {
+        Act(AntlerMove.Bellow);
+        _bellow = _stag.SecondsTo(AntlerMove.Bellow, AntleredOne.RoarEvent);
+        _batch = GardenBossConfig.At(GardenBossConfig.BatchSeconds, Pace);
+    }
+
+    // How many more may live
+    private int BatchRoom => GardenBossConfig.At(GardenBossConfig.BatchCap, Pace)
+        + GardenBossConfig.BatchCapPerPlayer * (_stag.Players - 1) - _stag.Adds.Living;
+
+    /// <summary>The boars and spores of one batch, by pace (0 calm, 1 enraged) and players, a boar first and turn about as
+    /// far as <paramref name="room"/> goes.</summary>
+    internal static (int Boars, int Spores) BatchOf(int pace, int players, int room)
+    {
+        var boars = GardenBossConfig.At(GardenBossConfig.BatchBoars, pace) + (players - 1) / 2;
+        var spores = GardenBossConfig.At(GardenBossConfig.BatchSpores, pace) + players - 1;
+        var size = Math.Clamp(room, 0, boars + spores);
+        var led = Math.Min(boars, (size + 1) / 2);
+        var followed = Math.Min(spores, size - led);
+        return (Math.Min(boars, size - followed), followed);
+    }
+
+    private void CallBatch()
+    {
+        var (boars, spores) = BatchOf(Pace, _stag.Players, BatchRoom);
+        for (var i = 0; i < boars; i++) CallIn(MossBoar.EntityName, 0f);
+        const float lifted = GardenBossConfig.AddSporeHeight - GardenMobConfig.SporeHeight * 0.5f;
+        for (var i = 0; i < spores; i++) CallIn(DriftSpore.EntityName, lifted);
+    }
+
+    // One somewhere on open floor, or over it, away from everybody; where the floor is not free it tries another spot
+    private void CallIn(string kind, float lifted)
+    {
+        for (var tries = 0; tries < CallTries; tries++)
+        {
+            var spot = GardenAdds.Spot(Arena, _stag.Ground, Fighters, Random) + new Vector3(0f, lifted, 0f);
+            if (_stag.Adds.TryCall(new GardenCall(kind, spot))) return;
+        }
+    }
 
     // --- Stalking ---
 

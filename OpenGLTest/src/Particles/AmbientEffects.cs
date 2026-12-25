@@ -88,7 +88,7 @@ internal sealed class AmbientEffects
         _trails = new ProjectileTrails(fire);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
-        if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager);
+        if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
     }
 
@@ -441,7 +441,7 @@ internal sealed class AmbientEffects
     private float _ritualSparkDebt;
     private float _ritualShakeClock;
 
-    /// <summary>The Skeleton King's slams heaving the ground (<see cref="UpdateBossEffects"/>), drawn by the entity pass.</summary>
+    /// <summary>The ground the bosses' blows heave (<see cref="UpdateBossEffects"/>), drawn by the entity pass.</summary>
     internal GroundHeave Heave { get; } = new();
 
     /// <summary>

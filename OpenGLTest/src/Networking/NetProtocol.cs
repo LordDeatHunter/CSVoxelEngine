@@ -742,8 +742,10 @@ public static class NetFraming
     /// would refuse it as an unknown intent.
     /// 202: the site-locked blocks players placed, which their site's lock does not hold: each <see cref="NetCellChange"/> ends
     /// with whether it is one (a bool) and a chunk's payload with the cells that are (<see cref="ChunkNetCodec"/>). An older
-    /// peer would misread both.</summary>
-    public const int ProtocolVersion = 202;
+    /// peer would misread both.
+    /// 203: an Old Bloom's item field also says whether it is getting over a dead heart, and its sweep comes as one mark an
+    /// arm; an older peer would show it idle and lay one vine only.</summary>
+    public const int ProtocolVersion = 203;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
