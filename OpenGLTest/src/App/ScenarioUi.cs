@@ -52,6 +52,9 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
             case "pan":
                 map.PanBy(point ?? Vector2.Zero);
                 break;
+            case "teleport":
+                map.TeleportTo(world, point!.Value);
+                break;
             case "center":
                 map.Recenter();
                 break;

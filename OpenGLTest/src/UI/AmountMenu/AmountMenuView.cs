@@ -57,7 +57,7 @@ public sealed class AmountMenuView
     public bool SliderHeld { get; set; }
 
     /// <summary>Opens on <paramref name="available"/> units of <paramref name="id"/> with everything chosen, so Enter
-    /// moves the whole stack as a plain shift-click used to. Does nothing for fewer than one.</summary>
+    /// moves the whole stack. Does nothing for fewer than one.</summary>
     public void Open(AmountPurpose purpose, ushort id, int chestSlot, int available, Vector2 anchor)
     {
         if (available < 1) return;

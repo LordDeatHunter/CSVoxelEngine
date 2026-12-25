@@ -58,7 +58,7 @@ internal sealed class InventoryPanelInput
     /// <summary>Dragging a listed row onto a hotbar or equipment slot.</summary>
     internal RowDragInput RowDrag { get; }
 
-    /// <summary>The "how many?" popup a shift-click or Shift+Q opens over the panel.</summary>
+    /// <summary>The "how many?" popup a ctrl-click or Ctrl+Q opens over the panel.</summary>
     internal AmountMenuInput Amount { get; }
 
     private World? ActiveWorld => Program.ActiveWorld;
@@ -632,8 +632,8 @@ internal sealed class InventoryPanelInput
     }
 
     // With a chest open, a click on the inventory list moves what the row holds into the chest instead of picking it:
-    // one unit of a stackable (with shift, the amount popup beside the canvas point anchor asks how many), or the whole
-    // tool or piece of gear. The creative catalog keeps its own clicks.
+    // one unit of a stackable (with shift all of it, with ctrl the amount popup beside the canvas point anchor asks how
+    // many), or the whole tool or piece of gear. The creative catalog keeps its own clicks.
     private bool TryDepositRow(int row, ListState list, Inventory inventory, bool creative, Vector2 anchor)
     {
         if (!Chest.IsOpen || creative) return false;
@@ -642,13 +642,13 @@ internal sealed class InventoryPanelInput
             if (row >= list.Hits.Count) return false;
             var hit = list.Hits[row];
             if (hit.ToolInstance > 0) Chest.DepositInstance(hit.ToolInstance);
-            else if (inventory.CountFor(hit.Id) > 0 && !Inventory.IsInstanceKind(hit.Id)) Chest.ClickDeposit(hit.Id, anchor);
+            else if (inventory.CountFor(hit.Id) > 0 && !Inventory.IsInstanceKind(hit.Id)) Chest.ClickDeposit(hit.Id, textKeys.StackShare, anchor);
             return true;
         }
         var listed = InventoryTabs.Entries(inventory, inventoryView.ListedCategories());
         if (row >= listed.Count) return true;
         if (listed[row].InstanceId != 0) Chest.DepositInstance(listed[row].InstanceId);
-        else Chest.ClickDeposit(listed[row].Id, anchor);
+        else Chest.ClickDeposit(listed[row].Id, textKeys.StackShare, anchor);
         return true;
     }
 

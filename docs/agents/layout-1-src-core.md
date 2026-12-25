@@ -33,8 +33,8 @@ OpenGLTest/
                                #   Escape or jump held
       SignInput.cs             # the sign's edit screen input (built by GameplayInput): opens on an empty hand's right-click, types,
                                #   DONE or Escape writes the sign (sent as SignWrite when connected)
-      AmountMenuInput.cs       # the "how many?" popup's input (built by InventoryPanelInput): opened by a shift-click on a chest or
-                               #   inventory row or Shift+Q, its slider, wheel, keys and buttons, the confirmed chest move or throw
+      AmountMenuInput.cs       # the "how many?" popup's input (built by InventoryPanelInput): opened by a ctrl-click on a chest or
+                               #   inventory row or Ctrl+Q, its slider, wheel, keys and buttons, the confirmed chest move or throw
       ChestFilterInput.cs      # the magnifying glass's chest search input (built by GameplayInput): CONFIRM, CLEAR, Enter
       SideConfigInput.cs       # the wrench's side configuration input (built by GameplayInput): open on a wrench's right-click,
                                #   role and LINKED/CUT clicks applied (and sent as a SideConfig intent when connected), closes
@@ -69,7 +69,8 @@ OpenGLTest/
       QuestBookInput.cs        # the [P] quest book's input (built by GameplayInput): the toggle, cursor and look capture, the
                                #   press that pans past the drag threshold or selects on release, the wheel zoom
       MapInput.cs              # the [M] map screen's input (built by GameplayInput): the toggle, cursor and look capture, the
-                               #   press that pans past the drag threshold or presses CENTER / the minimap shape, the wheel zoom
+                               #   press that pans past the drag threshold or presses CENTER / the minimap shape, the wheel zoom,
+                               #   a creative right-click's teleport
       ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the circle screen, pick a tab or row,
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components
@@ -465,7 +466,7 @@ OpenGLTest/
       GardenPlayConfig.cs      # playing a Lost Garden: gate and vine times, key reach, the fights' waves, the floor's scene
       SceneConfig.cs           # a scene's cut time, bar height and the hold that skips it
       TowerSceneConfig.cs      # the end of a tower's forcefield: the shots, when the altar fires, the dome goes and the tower trembles, beam, motes, light, dust, sounds
-      GrappleConfig.cs         # the grappling hook: flight and return speeds, tap time, cooldown, shortest rope, reel and
+      GrappleConfig.cs         # the grappling hook: flight and return speeds, cooldown, shortest rope, reel and
                                #   extend rates, swing push and drag, substep, release hop, line-cut time, server slack
       GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, reopen rest, the server's slack
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap

@@ -26,6 +26,13 @@ internal static class MapLayout
     public static Vector2 ToWorld(Vector2 point, Vector2 center, float zoom, Vector2 canvas) =>
         center + (point - canvas * 0.5f) / zoom;
 
+    /// <summary>The block column under canvas point <paramref name="point"/> of a full-canvas view.</summary>
+    public static (int X, int Z) BlockAt(Vector2 point, Vector2 center, float zoom, Vector2 canvas)
+    {
+        var world = ToWorld(point, center, zoom, canvas);
+        return ((int)MathF.Floor(world.X), (int)MathF.Floor(world.Y));
+    }
+
     /// <summary>The view center that moves the map by a pointer's travel from <paramref name="center"/> (the map
     /// follows the pointer).</summary>
     public static Vector2 PannedBy(Vector2 center, Vector2 travel, float zoom) => center - travel / zoom;

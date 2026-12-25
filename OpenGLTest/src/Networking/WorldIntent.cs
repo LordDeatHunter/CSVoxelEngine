@@ -183,6 +183,11 @@ public enum NetIntentKind : byte
     /// intent beside a letting go the server takes from a player in a scene, and one it refuses from anybody else. Carries
     /// nothing beyond the eye and aim. Edits no cell.</summary>
     SceneSkip = 38,
+
+    /// <summary>A creative player right-clicked the [M] map (protocol 201): the server puts it over the named block column
+    /// at the height it is at (<see cref="Player.MapTeleport"/>), as its <c>/tp</c> would, and refuses anybody not in
+    /// creative. Carries the column as a cell whose height is not read. Edits no cell.</summary>
+    MapTeleport = 39,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -249,6 +254,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.RailTurn"/>: the steps the next end of track is turned by (<see cref="Slot"/>).</item>
 /// <item><see cref="NetIntentKind.HookStrike"/>: nothing beyond the eye and aim.</item>
 /// <item><see cref="NetIntentKind.SceneSkip"/>: nothing beyond the eye and aim.</item>
+/// <item><see cref="NetIntentKind.MapTeleport"/>: the column to go to, as a cell (its height is not read).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -297,7 +303,7 @@ public readonly record struct WorldIntent(
             or NetIntentKind.Shoot or NetIntentKind.SideConfig or NetIntentKind.AirJump or NetIntentKind.PickRecipe
             or NetIntentKind.FishCast or NetIntentKind.FishReel or NetIntentKind.FishBait
             or NetIntentKind.ScanComplete or NetIntentKind.ChargeRelease
-            or NetIntentKind.RailStrike;
+            or NetIntentKind.RailStrike or NetIntentKind.MapTeleport;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -359,6 +365,9 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent SceneSkip(Vector3 eye, Vector3 direction) =>
         new(NetIntentKind.SceneSkip, eye, direction);
+
+    public static WorldIntent MapTeleport(Vector3 eye, Vector3 direction, int x, int z) =>
+        new(NetIntentKind.MapTeleport, eye, direction, x, 0, z, HasCell: true);
 
     public static WorldIntent RailSteer(Vector3 eye, Vector3 direction, byte input) =>
         new(NetIntentKind.RailSteer, eye, direction, Material: input);

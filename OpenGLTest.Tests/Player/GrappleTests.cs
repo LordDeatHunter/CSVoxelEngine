@@ -13,10 +13,10 @@ namespace VoxelEngine.Tests.Player;
 
 /// <summary>
 /// The grappling hook (<see cref="GrappleHook"/>, <see cref="GrappleSwing"/>), driven through the real
-/// <see cref="PlayerPhysics"/> where the keys matter: a tap throws, the hook flies (not at once) and bites the first solid
-/// cell, passing plants and water, or winds back from its reach; a tap lets go of a flying or holding hook while a hold
-/// never does; a hold reels the body in, speeding up, and stops it short of the hook; crouched it lets rope out up to the
-/// reach; a jump lets go with the whole swing kept; a broken anchor lets go. The swing is a pendulum: the rope never lets
+/// <see cref="PlayerPhysics"/> where the keys matter: [R] throws, the hook flies (not at once) and bites the first solid
+/// cell, passing plants and water, or winds back from its reach; another press calls a flying hook back and lets go of a
+/// holding one with the whole swing kept; Space reels the body in, speeding up, stops it short of the hook and does
+/// nothing else while the hook holds; crouch lets rope out up to the reach; a broken anchor lets go. The swing is a pendulum: the rope never lets
 /// the hand past its length, slack is free fall, it keeps its energy within the drag's loss and never gains any, it is
 /// the same at 30 and 240 frames a second, a hanging body rests still, and a wall stops it without ever holding a body
 /// inside a block.
@@ -170,7 +170,7 @@ public sealed class GrappleTests
     }
 
     [Fact]
-    public void ATapThrowsAHookThatFliesBitesAndASecondTapLetsGo()
+    public void APressThrowsAHookThatFliesBitesAndASecondPressLetsGo()
     {
         var chunks = Sky();
         var camera = Hanger(chunks);
@@ -184,6 +184,34 @@ public sealed class GrappleTests
 
         Tap(camera, chunks);
         Assert.False(camera.Grapple.IsAttached);
+    }
+
+    [Fact]
+    public void APressWhileTheHookFliesCallsItBack()
+    {
+        var chunks = Sky();
+        var camera = Hanger(chunks, below: 14f);
+        Tap(camera, chunks);
+        Assert.Equal(GrappleState.Flying, camera.Grapple.State);
+        Run(camera, chunks, Dt, Key.R);
+        Assert.Equal(GrappleState.Returning, camera.Grapple.State);
+        // Holding the key on neither throws again nor holds the hook out
+        Run(camera, chunks, 1f, Key.R);
+        Assert.Equal(GrappleState.Idle, camera.Grapple.State);
+        Assert.Equal(0, camera.Grapple.BiteCount);
+    }
+
+    [Fact]
+    public void HoldingTheHookKeyOnAfterTheThrowNeitherReelsNorLetsGo()
+    {
+        var chunks = Sky();
+        var camera = Hanger(chunks, below: 10f);
+        Run(camera, chunks, 0.5f, Key.R);
+        Assert.True(camera.Grapple.IsAttached);
+        var rope = camera.Grapple.RopeLength;
+        Run(camera, chunks, 1f, Key.R);
+        Assert.True(camera.Grapple.IsAttached);
+        Assert.Equal(rope, camera.Grapple.RopeLength);
     }
 
     [Fact]
@@ -264,7 +292,7 @@ public sealed class GrappleTests
     }
 
     [Fact]
-    public void HoldingTheKeyReelsInFasterAndFasterAndStopsShortOfTheHookWithoutLettingGo()
+    public void HoldingSpaceReelsInFasterAndFasterAndStopsShortOfTheHookWithoutLettingGo()
     {
         var chunks = Sky();
         var camera = Hanger(chunks, below: 14f);
@@ -273,7 +301,7 @@ public sealed class GrappleTests
         Assert.True(camera.Grapple.IsAttached);
 
         var keys = new ScriptedKeyboard();
-        keys.Press([Key.R]);
+        keys.Press([Key.Space]);
         var lastStep = 0f;
         var sped = false;
         var previous = camera.Position;
@@ -296,7 +324,7 @@ public sealed class GrappleTests
     }
 
     [Fact]
-    public void HoldingTheKeyLiftsABodyStandingOnTheGround()
+    public void HoldingSpaceLiftsABodyStandingOnTheGroundWithoutAJump()
     {
         var chunks = Sky();
         // Standing on a block off to the side of the anchor and well under it, looking at it
@@ -312,27 +340,53 @@ public sealed class GrappleTests
         Run(camera, chunks, 0.6f);
         Assert.True(camera.Grapple.IsAttached);
 
-        Run(camera, chunks, 1.5f, Key.R);
+        var jumps = camera.JumpCount;
+        Run(camera, chunks, 1.5f, Key.Space);
         Assert.True(camera.Position.Y > eye.Y + 5f, $"the reel left the body at {camera.Position}");
+        Assert.Equal(jumps, camera.JumpCount);
+        Assert.True(camera.Grapple.IsAttached);
     }
 
     [Fact]
-    public void CrouchAndHoldLetsRopeOutUpToTheReach()
+    public void CrouchLetsRopeOutUpToTheReach()
     {
         var chunks = Sky();
         var camera = Hanger(chunks, below: 4f);
         Tap(camera, chunks);
         Run(camera, chunks, 0.3f);
         var before = camera.Grapple.RopeLength;
-        Run(camera, chunks, 1f, Key.R, Key.ControlLeft);
+        Run(camera, chunks, 1f, Key.ControlLeft);
         Assert.True(camera.Grapple.RopeLength > before + 1f);
-        Run(camera, chunks, 10f, Key.R, Key.ControlLeft);
+        Run(camera, chunks, 10f, Key.ControlLeft);
         Assert.True(camera.Grapple.RopeLength <= Hook.Reach + 1e-3f);
         Assert.True(camera.Grapple.IsAttached);
     }
 
     [Fact]
-    public void AJumpLetsGoAndKeepsTheWholeSwing()
+    public void SpaceOnTheRopeIsNoAirJumpNoGlideAndNoFlight()
+    {
+        var chunks = Sky();
+        var camera = Hanger(chunks, below: 10f);
+        camera.GearAirJump = true;
+        camera.GearGlide = new GlideProfile(14f, 2.4f, 26f, 13f, "leaf");
+        camera.IsCreative = true;
+        Tap(camera, chunks);
+        Run(camera, chunks, 0.5f);
+        Assert.True(camera.Grapple.IsAttached);
+        // Quick pulls, close enough together for a double tap
+        for (var i = 0; i < 4; i++)
+        {
+            Run(camera, chunks, Dt * 3f, Key.Space);
+            Run(camera, chunks, Dt * 3f);
+        }
+        Assert.True(camera.Grapple.IsAttached);
+        Assert.Equal(0, camera.AirJumpCount);
+        Assert.False(camera.Glide.IsOpen);
+        Assert.False(camera.IsFlying);
+    }
+
+    [Fact]
+    public void TheHookKeyLetsGoAndKeepsTheWholeSwing()
     {
         var chunks = Sky();
         var camera = Hanger(chunks, below: 8f);
@@ -348,9 +402,9 @@ public sealed class GrappleTests
         var before = camera.Velocity;
         Assert.True(camera.HorizontalVelocity.Length() > 2f, "the body never swung");
 
-        Run(camera, chunks, Dt, Key.Space);
+        Run(camera, chunks, Dt, Key.R);
         Assert.False(camera.Grapple.IsAttached);
-        // Gravity's one frame aside, the jump took nothing from the swing: the same speed the same way, and a small hop
+        // Gravity's one frame aside, letting go took nothing from the swing: the same speed the same way
         var after = camera.Velocity;
         Assert.True(after.Length() >= before.Length() * 0.97f);
         Assert.True(Vector2.Dot(Vector2.Normalize(camera.HorizontalVelocity), Vector2.Normalize(new Vector2(before.X, before.Z))) > 0.95f);
@@ -361,6 +415,28 @@ public sealed class GrappleTests
         Run(camera, chunks, 0.4f);
         Assert.False(camera.IsGrounded);
         Assert.True(camera.HorizontalVelocity.Length() >= flung * 0.9f);
+    }
+
+    [Fact]
+    public void LettingGoWhileTheReelWindsFliesOnUpWithThePullAndNoJump()
+    {
+        var chunks = Sky();
+        var camera = Hanger(chunks, below: 14f);
+        Tap(camera, chunks);
+        Run(camera, chunks, 0.4f);
+        Run(camera, chunks, 0.4f, Key.Space);
+        Assert.True(camera.Grapple.IsAttached);
+        var pulled = camera.Velocity.Y;
+        Assert.True(pulled > 0f);
+        var (jumps, height) = (camera.JumpCount, camera.Position.Y);
+
+        // Space still held as [R] lets go
+        Run(camera, chunks, Dt, Key.Space, Key.R);
+        Assert.False(camera.Grapple.IsAttached);
+        Assert.True(camera.Velocity.Y >= pulled - PlayerPhysics.Gravity * Dt * 2f);
+        Run(camera, chunks, 0.1f, Key.Space);
+        Assert.True(camera.Position.Y > height);
+        Assert.Equal(jumps, camera.JumpCount);
     }
 
     [Fact]

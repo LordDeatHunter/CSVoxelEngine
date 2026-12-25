@@ -83,8 +83,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   open bit 2, a side-hinged block's hinge bit 3, the shape counts
       DoubleDoor.cs            # GL-free double-door rules: a door's latch side, its partner (same facing,
                                #   opposite hinge, read off the state bytes) and the state a placed door starts with
-      LeftClickAction.cs       # World component: the crosshair target, mining (UpdateBlockBreaking), punch and
-                               #   slice, the look-at label and crosshair state
+      LeftClickAction.cs       # World component: the crosshair target, mining (UpdateBlockBreaking), the punch, what a
+                               #   landed swing strikes, the look-at label and crosshair state
+      BladeAttack.cs           # the left click with a blade: slice combo, sword chain and heavy charge, scythe sweep
       MinedDamage.cs           # where a mined block's damage is kept: WoodDamage for natural wood, BlockWear for the rest
       Mining.cs                # GL-free mining rules: the tools/requiresTool gate, the right-tool rule
                                #   (IsRightTool: anything else mines like a bare hand), block damage per
@@ -109,11 +110,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SelectionOutlineMesh.cs  # GL-free selection outline: thin beams (no glLineWidth), one per segment
       HitboxUnionEdges.cs      # GL-free: the edge segments of the union of a block's hitboxes (no lines on seams)
       SelectionPulse.cs        # GL-free twin of the outline's breathing opacity (steady while mining)
-      SliceCombo.cs            # the blade's two-phase slice combo: press/queue/advance state
-      SwordCombo.cs            # the sword's cut / back cut / chop chain: press/queue/advance state and the
-                               #   window after a swing in which the next press continues the chain
+      SliceCombo.cs            # the blade's two-phase slice combo: press/click/queue/advance state
+      SwordCombo.cs            # the sword's cut / back cut / chop chain: click/queue/advance state and the
+                               #   window after a swing in which a click let go continues the chain
       SwordSwing.cs            # the three sword swings, in chain order, and the tool swings and the heavy blow outside it
-      HeavyCharge.cs           # GL-free tap-versus-hold rule of a blade's charged heavy blow (tap, charge, heavy, early)
+      HeavyCharge.cs           # GL-free click-versus-hold rule of a blade's press (tap, charge, heavy, early)
       ScytheSweep.cs           # GL-free scythe harvest rules: where a swing's harvest is centered, the cells round it nearest first
       ReapSwing.cs             # GL-free: a scythe's one swing as the left click drives it (start, the strike and the harvest at its
                                #   impact, no second swing until it has played out)
@@ -667,6 +668,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LocalPlayer.cs           # World component: the local player's spawn settle, health, death and respawn,
                                #   body model, hurt and punch feedback, the saved-player apply, its PlayerContext
       ModeToggles.cs           # the creative (C) and double-tap flight toggles and the sprint latch
+      MapTeleport.cs           # GL-free: where a creative right-click on the [M] map puts the player (same height)
       PlayerArrival.cs         # holds the player over a destination still loading (spawn, respawn, /tp, waystone) and
                                #   lands it by the body's collision rule: the column's top for the spawn, out of any solid
       PlayerBodyProbe.cs       # GL-free body probes over the live chunk map: known (loaded), grounded (a sink
@@ -695,12 +697,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GlideRules.cs          # the speeds a look settles at, the turn, the bank and the speed's share
       Grapple/                 # the grappling hook, namespace VoxelEngine.Player.Grapple
         HookStrikes.cs         # the blow of a hook that strikes a mob: dealt in singleplayer and on the server, asked for by a client
-        GrappleHook.cs         # GL-free hook state: throw, flight, bite, tap/hold, reel and extend, let go, the counters sounds read
+        GrappleHook.cs         # GL-free hook state: throw, flight, bite, call back, reel and extend, let go, the counters sounds read
         GrappleState.cs        # idle, flying, attached, returning
         GrappleRules.cs        # what a hook bites, the first bite and the first mob along a ray, the hand and eye pivot, the line cut, the held check
         GrappleSwing.cs        # the rope pendulum in fixed substeps (gravity, push, drag, collision, the rope's limit and winch),
                                #   the tether for walking frames and the coast after letting go
-        GrappleMotion.cs       # PlayerPhysics's hook: the frame's input and the jump that lets go, the swing that takes the
+        GrappleMotion.cs       # PlayerPhysics's hook: the frame's input and the hop of a release mid-reel, the swing that takes the
                                #   frame, the tether, the coast after letting go
         GrappleLook.cs         # what is drawn of a hook (state, point, rope length), for the local and remote players
         GrappleRope.cs         # the drawn rope: its sag, points along the curve, the segment and hook matrices, and how it narrows near the eye

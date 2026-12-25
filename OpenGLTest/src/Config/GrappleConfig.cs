@@ -2,7 +2,7 @@ namespace VoxelEngine.Config;
 
 /// <summary>
 /// Grappling hook tuning (<see cref="VoxelEngine.Player.Grapple.GrappleHook"/>, <see cref="VoxelEngine.Player.Grapple.GrappleSwing"/>):
-/// the hook's flight, the tap-or-hold read of [R], the rope's reel and let-out, the swing's integration and the server's
+/// the hook's flight, the rope's reel and let-out, the swing's integration and the server's
 /// checks. A hook's reach and top reel speed are its item's (<see cref="VoxelEngine.Items.GrappleProfile"/>).
 /// </summary>
 public static class GrappleConfig
@@ -12,10 +12,6 @@ public static class GrappleConfig
 
     /// <summary>How fast a hook that missed, or was let go, winds back to the hand.</summary>
     public const float ReturnSpeed = 70f;
-
-    /// <summary>How long a press of [R] while the hook holds may last and still be a tap (which lets go); held any longer
-    /// it reels in (or, crouched, lets rope out) and never lets go.</summary>
-    public const float TapSeconds = 0.2f;
 
     /// <summary>Seconds after a throw before the next one: what the server allows, and the client keeps to.</summary>
     public const float CooldownSeconds = 0.3f;
@@ -44,7 +40,7 @@ public static class GrappleConfig
     /// <summary>How fast the reel speeds up toward the hook's top speed, in blocks a second per second.</summary>
     public const float ReelAcceleration = 30f;
 
-    /// <summary>How fast crouch + [R] lets rope out, in blocks a second.</summary>
+    /// <summary>How fast crouch lets rope out while the hook holds, in blocks a second.</summary>
     public const float ExtendSpeed = 7f;
 
     /// <summary>The push WASD gives a hanging body, in blocks a second per second: enough to pump a swing up over a few
@@ -58,7 +54,7 @@ public static class GrappleConfig
     /// <summary>The fixed step the swing is integrated at, so it is the same at every frame rate.</summary>
     public const float SubstepSeconds = 1f / 240f;
 
-    /// <summary>The upward speed a jump off the rope adds to the body's own: a small hop, never a brake.</summary>
+    /// <summary>The upward speed letting go while the reel winds adds to the body's own: a small hop, never a brake.</summary>
     public const float ReleaseHopSpeed = 3f;
 
     /// <summary>How long terrain may cut the straight line from the hand to the hook before the hook pulls loose.</summary>

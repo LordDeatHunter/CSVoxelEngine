@@ -287,14 +287,16 @@ the cone mining stands down (attack-first), unless the held button is already mi
 (`LeftClickAction._holdFights`), so a mob running past the aim never stops a break and takes a fresh press to hit.
 `Mining.EntityDamage` is the bare-hand baseline (1) an item
 overrides with its `entityDamage` (primitive tools 2, copper tools 5, obsidian dagger 6). The obsidian
-blade (`attack: "slice"`) instead swings a two-phase sweep (`LeftClickAction.UpdateSlice` + `SliceCombo`): each
+blade (`attack: "slice"`) instead swings a two-phase sweep (`BladeAttack.UpdateSlice` + `SliceCombo`): each
 swing hits the nearest two mobs in a forward hemisphere of the same reach with line of sight, the
 buffered return swing is at half power, and the damage lands at the swing's impact frame rather than on
 the click, with the arm and blade carried across the front by `PlayerModel`. The iron sword
-(`attack: "sword"`) is the long blade: `LeftClickAction.UpdateSword` runs `SwordCombo`, a chain of
-three swings (`SwordSwing`: the cut, the back cut, the chop) that a click buffers while one plays and
-a press within `SwordCombo.ChainWindowSeconds` of the last swing's end continues, a later press
-starting over at the cut. Each swing has its own rules in `SwordSwings`: the cut and the back cut
+(`attack: "sword"`) is the long blade: `BladeAttack.UpdateSword` runs `SwordCombo`, a chain of
+three swings (`SwordSwing`: the cut, the back cut, the chop). *A combo goes on only on a release in time* (every blade):
+`HeavyCharge` calls a press let go within `CombatConfig.HeavyTapSeconds` a click, and only a click continues a chain,
+buffered when let go while a swing plays and still good within `SwordCombo.ChainWindowSeconds` of the last swing's end; a
+later one starts over at the cut. A press held longer never adds a combo swing, so holding a dagger's button swings it
+once (its first swing starts on the press, since it has nothing to charge). A scythe has no combo: holding it sweeps on. Each swing has its own rules in `SwordSwings`: the cut and the back cut
 sweep the forward hemisphere for the nearest `SweepTargets` mobs (the back cut at reduced power), the
 chop takes only the one mob in the punch cone at the highest power (`Combat.SwordDamage`) with a
 double shove and the heaviest hit-stop, and each has its own length and impact frame
@@ -302,14 +304,15 @@ double shove and the heaviest hit-stop, and each has its own length and impact f
 paths land through one `LeftClickAction.StrikeNearest` (nearest first, line of sight required) and
 `MobStrikes.StrikeMob`, whose shove speed a chop doubles. A sword with a `heavy` block (`Item.Heavy`, a `HeavyProfile`:
 charge seconds, damage factor, stamina cost; every sword has one, the two-handed cinder sword the slowest and biggest)
-tells a tap from a hold while its chain is idle (`HeavyCharge`, GL-free): a release inside
-`CombatConfig.HeavyTapSeconds` is an ordinary press, a longer hold raises the blade overhead
+charges on such a hold, at once when idle and as soon as the swing still playing is over otherwise (the charge counts
+from there): the blade goes up overhead
 (`PlayerModel.StartSwordCharge`, which holds the `SwordSwing.Heavy` swing at the top of its wind-up,
 `SwordMotion.ChargeHoldProgress`) while the stamina could pay the blow, slowing the walk to
 `HeavyChargeMoveFactor` (`Camera.ChargingHeavy`), and a release once `chargeSeconds` have charged brings it down
 (`SwordCombo.BeginHeavy`, `ReleaseSwordCharge`, stamina paid) on up to `SwordSwings.HeavyTargets` mobs in the punch
 cone at the blade's damage factor (`Combat.SwordDamage`) with the biggest shove and hit-stop; an early release lowers it
-and swings the chain. The chain starts over at the cut after it. A slice blade's `swingSeconds` sets its own swing
+and starts the chain over at the cut, and a hold let go while a swing still plays does nothing. The chain starts over at
+the cut after a heavy blow too (`BladeAttackTests`). A slice blade's `swingSeconds` sets its own swing
 length (`Combat.SliceSeconds`; the daggers swing quicker than the shared `PlayerModel.SliceDuration`), which the
 animation, the server's pacing and `WeaponPace` all read (`HeavyAttackTests`; DevStudio's `heavy` mode). A mob mid-attack (`Mob.IsMidAttack`: a rigged mob's attack or throw clip is playing) takes the damage but no shove, so a hit never knocks it out of reach of its own swing.
 

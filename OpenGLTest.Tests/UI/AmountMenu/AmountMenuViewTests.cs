@@ -108,4 +108,13 @@ public sealed class AmountMenuViewTests
         Assert.Equal(AmountMenuHit.Outside, AmountMenuLayout.HitAt(anchor, anchor, canvas));
         Assert.True(AmountMenuLayout.Hint(anchor, canvas).Bottom <= panel.Bottom);
     }
+
+    [Fact]
+    public void ShiftMovesTheWholeStackCtrlAsksAndShiftWinsOverBoth()
+    {
+        Assert.Equal(StackShare.One, StackShares.Of(shift: false, ctrl: false));
+        Assert.Equal(StackShare.All, StackShares.Of(shift: true, ctrl: false));
+        Assert.Equal(StackShare.Ask, StackShares.Of(shift: false, ctrl: true));
+        Assert.Equal(StackShare.All, StackShares.Of(shift: true, ctrl: true));
+    }
 }

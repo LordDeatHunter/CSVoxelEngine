@@ -59,7 +59,7 @@ public interface IScenarioUi
     /// <paramref name="all"/>) into the inventory.</summary>
     void PickChestRow(int row, bool all);
 
-    /// <summary>Drives the "how many?" popup as a player's shift-click or Shift+Q does: <c>take</c> a chest row,
+    /// <summary>Drives the "how many?" popup as a player's ctrl-click or Ctrl+Q does: <c>take</c> a chest row,
     /// <c>deposit</c> or <c>throw</c> an inventory list row (0-based <paramref name="row"/>, opened at the scripted
     /// pointer), <c>type</c> the digits of <paramref name="text"/>, <c>press</c> one of its buttons (<c>one</c>,
     /// <c>half</c>, <c>all</c>, <c>cancel</c>, <c>confirm</c>) or <c>wheel</c> it <paramref name="row"/> notches up
@@ -124,7 +124,8 @@ public interface IScenarioUi
     /// Drives the [M] map screen: <c>open</c> and <c>close</c> it, <c>zoom</c> multiplies the zoom by
     /// <paramref name="factor"/> about canvas point <paramref name="point"/> (the center when null), <c>pan</c> drags the
     /// map by <paramref name="point"/>, <c>center</c> presses CENTER, and <c>square</c> or <c>round</c> sets the
-    /// minimap's shape (saved with the settings, as the screen's toggle does), and <c>group</c> opens or closes the group
+    /// minimap's shape (saved with the settings, as the screen's toggle does), <c>teleport</c> right-clicks the canvas
+    /// point <paramref name="point"/> as a creative player does, and <c>group</c> opens or closes the group
     /// card as its GROUP button does.
     /// </summary>
     void Map(string action, float factor, Vector2? point);

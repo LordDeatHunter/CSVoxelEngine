@@ -857,10 +857,11 @@ public sealed class VisualScenario
     ];
 
     // map drives the [M] map screen: "action" open, close, center, square, round (the minimap's shape), zoom (with
-    // "factor", above 0, and an optional "at" [x, y] canvas point) or pan (with "by" [x, y], a drag's canvas travel)
+    // "factor", above 0, and an optional "at" [x, y] canvas point), pan (with "by" [x, y], a drag's canvas travel) or
+    // teleport (a creative right-click, with "at" [x, y])
     private static VisualStep ReadMap(JsonElement element, int index)
     {
-        var action = ReadChoice(element, index, "map", "action", ["open", "close", "center", "square", "round", "zoom", "pan", "group"]);
+        var action = ReadChoice(element, index, "map", "action", ["open", "close", "center", "square", "round", "zoom", "pan", "teleport", "group"]);
         return action switch
         {
             "zoom" => new VisualStep
@@ -878,6 +879,13 @@ public sealed class VisualScenario
                 Action = action,
                 Point = ReadPoint(element, "by", index)
                         ?? throw new InvalidOperationException($"Step {index} (map pan) needs 'by': [x, y]."),
+            },
+            "teleport" => new VisualStep
+            {
+                Op = "map",
+                Action = action,
+                Point = ReadPoint(element, "at", index)
+                        ?? throw new InvalidOperationException($"Step {index} (map teleport) needs 'at': [x, y]."),
             },
             _ => new VisualStep { Op = "map", Action = action },
         };

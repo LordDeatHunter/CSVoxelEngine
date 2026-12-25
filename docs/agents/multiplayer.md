@@ -620,7 +620,7 @@ empty. Then, by kind:
   or for a sword swing the length of the swing before it, `PlayerModel.SwordDuration` of the
   player's last attack, less `NetAttackSlackSeconds`); `World.PunchFor`/`SliceFor`/`SwordFor` find
   the targets among the server's mobs from the intent's eye and aim with the `Combat` rules.
-- **HeavyCharge** (protocol 104) â€” cosmetic: a client raising a blade for a heavy blow (`LeftClickAction.RaiseHeavyCharge`,
+- **HeavyCharge** (protocol 104) â€” cosmetic: a client raising a blade for a heavy blow (`BladeAttack.RaiseHeavyCharge`,
   slot 0) is shown to the others as `NetPlayerAction.HeavyCharge` (refused unless the held item has a heavy blow), and
   one lowering it unstruck (slot 1) as `HeavyChargeLowered`; `RemotePlayer` holds the blade overhead
   (`PlayerModel.StartSwordCharge`) until the `SwordHeavy` action brings it down or any other action lowers it.
@@ -657,6 +657,10 @@ empty. Then, by kind:
 - **Waystone** — `WaystoneSessions.TripFor`: standing at the waystone the player last activated, no trip already waiting,
   then `WaystoneTeleport.TryPay` (discovered, not lost, mana over half unless creative or flying, drained); the player is
   held over the destination until it loads and then landed with a `PlayerCorrection` (see "Waystones on a server").
+- **MapTeleport** (protocol 201) — `IntentReplay.MapTeleportFor`: a creative player's right-click on its [M] map, the column
+  as a cell. Refused out of creative (an operator's too, who has `/tp`); otherwise the command's own teleport
+  (`ServerCommandPlayer.TryTeleport`, a `PlayerCorrection`) at the height the server has the player at
+  (`MapTeleport.FeetOver`), a sealed burial chamber's refusal told as a toast. Rate-limited, edits no cell.
 
 Every intent is answered, in order: an intent that can edit cells gets a `BlockCorrection` with
 the authoritative state of the 3x3x3 cells around its named cell (within edit reach), so whatever

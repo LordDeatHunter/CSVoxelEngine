@@ -1,0 +1,246 @@
+using VoxelEngine.Audio;
+using VoxelEngine.Content.Blocks;
+using VoxelEngine.Entities;
+using VoxelEngine.Items;
+using VoxelEngine.Networking;
+using VoxelEngine.Player;
+
+namespace VoxelEngine.Interaction;
+
+/// <summary>
+/// The left click with a blade in hand, for the local player: the short blade's slice combo (<see cref="SliceCombo"/>),
+/// the sword's chain (<see cref="SwordCombo"/>) with its charged heavy blow, and the scythe's sweep
+/// (<see cref="ReapSwing"/>). A combo goes on only with a click let go in time (<see cref="HeavyCharge"/> tells it from
+/// a hold), so a button held down never chains swings: on a sword it charges the heavy blow, once the swing playing is
+/// over. The swings' animation lives in <see cref="PlayerModel"/>, and what a landed one strikes in
+/// <see cref="LeftClickAction.LandSwing"/>. Owned by <see cref="LeftClickAction"/>; main thread only.
+/// </summary>
+internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool clientMode)
+{
+    private readonly SliceCombo _slice = new();
+    private readonly SwordCombo _sword = new();
+    private readonly HeavyCharge _press = new();
+    private readonly ReapSwing _reap = new();
+    // The per-swing latch that lands a combo swing's damage once, at its impact frame
+    private bool _landed;
+    // The blade the state above belongs to: another one in hand starts over
+    private ushort _bladeId;
+
+    private Camera Camera => world.Camera;
+    private PlayerModel Player => world.Player;
+
+    /// <summary>Whether a scythe's sweep is in flight, its slow pull-back included.</summary>
+    internal bool IsReaping => _reap.InFlight;
+
+    /// <summary>Whether <paramref name="held"/> is a blade, whose left click swings it and never mines.</summary>
+    internal static bool Owns(Item held) => held.Attack is AttackPattern.Slice or AttackPattern.Sword or AttackPattern.Scythe;
+
+    /// <summary>Advances the held <paramref name="blade"/> by one frame of the attack button.</summary>
+    internal void Update(Item blade, bool justPressed, bool isHolding, float deltaTime, PlayerContext player)
+    {
+        if (blade.Id != _bladeId)
+        {
+            Reset();
+            _bladeId = blade.Id;
+        }
+
+        switch (blade.Attack)
+        {
+            case AttackPattern.Slice:
+                UpdateSlice(blade, justPressed, isHolding, deltaTime, player);
+                break;
+            case AttackPattern.Sword:
+                UpdateSword(blade, justPressed, isHolding, deltaTime, player);
+                break;
+            case AttackPattern.Scythe:
+                UpdateScythe(blade, isHolding, player);
+                break;
+        }
+    }
+
+    /// <summary>Abandons everything in flight: a swing not landed yet strikes nothing, a buffered one never starts and a
+    /// raised blade comes down unstruck (the item was switched away, a guard came up, the player went down).</summary>
+    internal void Reset()
+    {
+        DropPress();
+        _slice.Reset();
+        _sword.Reset();
+        _reap.Cancel();
+        _landed = false;
+        _bladeId = 0;
+    }
+
+    /// <summary>
+    /// The short blade's two-phase combo. A press with no swing playing starts a right-to-left swing at once; a click made
+    /// while one plays adds the left-to-right return at half power when it is let go in time (<see cref="SliceCombo"/>).
+    /// Damage lands once per swing at the impact frame (<see cref="PlayerModel.SliceImpactProgress"/>), so targets must
+    /// still be in the hemisphere then; a connected client sends the swing to the server instead of striking anything itself.
+    /// </summary>
+    private void UpdateSlice(Item blade, bool justPressed, bool isHolding, float deltaTime, PlayerContext player)
+    {
+        _slice.Update(deltaTime);
+        if (justPressed && _slice.Press())
+        {
+            StartSlice(blade);
+            justPressed = false;
+        }
+        var step = _press.Update(deltaTime, justPressed, isHolding, heavy: null, canCharge: false);
+        if (step == HeavyChargeStep.Tap ? _slice.Click() : step == HeavyChargeStep.Early && _slice.Press())
+            StartSlice(blade);
+
+        if (!_slice.Active)
+            return;
+
+        if (!_landed && Player.SliceProgress >= PlayerModel.SliceImpactProgress)
+        {
+            _landed = true;
+            var returnSwing = _slice.ReturnSwing;
+            leftClick.LandSwing(player, returnSwing ? NetAttackKind.SliceReturn : NetAttackKind.Slice,
+                Combat.SliceDamage(blade, returnSwing, DamageFactor(player)), Combat.SliceTargets, cone: false,
+                MobConfig.SlimePunchShoveSpeed, hitStopWeight: 0f);
+        }
+
+        if (!Player.IsSlicing && _slice.Advance())
+            StartSlice(blade);
+    }
+
+    /// <summary>
+    /// The sword's chain and its heavy blow. A click let go while a swing plays buffers the next of the chain, one let go
+    /// soon after continues it, and a later one starts over at the cut (<see cref="SwordCombo"/>); a press held past a tap
+    /// charges the heavy blow instead (<see cref="UpdatePress"/>). Damage lands once per swing at its impact frame
+    /// (<see cref="PlayerModel.SwordImpactProgress"/>) with that swing's reach, power and shove (<see cref="SwordSwings"/>);
+    /// a connected client sends the swing to the server instead of striking anything itself.
+    /// </summary>
+    private void UpdateSword(Item blade, bool justPressed, bool isHolding, float deltaTime, PlayerContext player)
+    {
+        _sword.Update(deltaTime);
+        // Without a heavy blow there is nothing to tell a first press from, so it swings at once
+        if (justPressed && blade.Heavy == null && _sword.Press())
+        {
+            StartSword();
+            justPressed = false;
+        }
+        UpdatePress(blade.Heavy, justPressed, isHolding, deltaTime);
+
+        if (!_sword.Active)
+            return;
+
+        var swing = _sword.Swing;
+        if (!_landed && Player.SwordProgress >= PlayerModel.SwordImpactProgress(swing))
+        {
+            _landed = true;
+            LandSword(blade, swing, player);
+        }
+
+        if (!Player.IsSwordSwinging && _sword.Advance())
+            StartSword();
+    }
+
+    /// <summary>
+    /// Tells the sword's clicks from its holds (<see cref="HeavyCharge"/>): a click goes to the chain; a hold raises the
+    /// blade (slowing the walk) once no swing is playing and while the player can pay the blow, and a release once it has
+    /// charged brings the heavy blow down, paid from stamina. A hold let go before that lowers the blade and starts the
+    /// chain over, or does nothing while a swing still plays, so it never adds a combo swing.
+    /// </summary>
+    private void UpdatePress(HeavyProfile? heavy, bool justPressed, bool isHolding, float deltaTime)
+    {
+        var stamina = Camera.Stamina;
+        var free = Camera.IsCreative || Camera.IsFlying;
+        var canCharge = heavy != null && !_sword.Active
+                        && (free || stamina == null || stamina.Current >= heavy.StaminaCost);
+        var step = _press.Update(deltaTime, justPressed, isHolding, heavy, canCharge);
+        Camera.ChargingHeavy = _press.Charging;
+        switch (step)
+        {
+            case HeavyChargeStep.BeginCharge:
+                Player.StartSwordCharge();
+                RaiseHeavyCharge(lowered: false);
+                break;
+            case HeavyChargeStep.Heavy when stamina?.TrySpend(heavy!.StaminaCost, free) != false && _sword.BeginHeavy():
+                Player.ReleaseSwordCharge();
+                PlaySwoosh();
+                _landed = false;
+                break;
+            case HeavyChargeStep.Tap:
+                if (_sword.Click()) StartSword();
+                break;
+            case HeavyChargeStep.Heavy:
+            case HeavyChargeStep.Early:
+                LowerBlade();
+                if (_sword.Restart()) StartSword();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// A scythe's swing (<see cref="ReapSwing"/>, <see cref="SwordSwing.ScytheReap"/>): a press, or the button held
+    /// once the last swing is over, starts the sweep; at its impact, halfway through the sweep, the mobs it reaches are
+    /// struck like a sword's cut and the grass, ferns and webs round the block under the crosshair (else ahead of the
+    /// feet) are reaped (<see cref="World.ReapFor"/>; a client asks the server with a
+    /// <see cref="NetIntentKind.Reap"/> intent). The hotbar is locked meanwhile (<see cref="LeftClickAction.IsBlowInFlight"/>).
+    /// </summary>
+    private void UpdateScythe(Item blade, bool isHolding, PlayerContext player)
+    {
+        const SwordSwing swing = SwordSwing.ScytheReap;
+        switch (_reap.Update(isHolding, Player.IsSwordSwinging, Player.SwordProgress))
+        {
+            case ReapStep.Start:
+                Player.StartSword(swing);
+                PlaySwoosh();
+                break;
+            case ReapStep.Land:
+                LandSword(blade, swing, player);
+                var center = ScytheSweep.Center(leftClick.HasSelectedBlock ? leftClick.SelectedBlockPosition : null, player.Eye,
+                    player.ViewDirection);
+                world.ReapFor(player, center);
+                world.RaiseIntent(WorldIntent.Reap(player.Eye, player.ViewDirection, center));
+                break;
+        }
+    }
+
+    private void StartSlice(Item blade)
+    {
+        Player.StartSlice(_slice.Direction, Combat.SliceSeconds(blade));
+        PlaySwoosh();
+        _landed = false;
+    }
+
+    private void StartSword()
+    {
+        Player.StartSword(_sword.Swing);
+        PlaySwoosh();
+        _landed = false;
+    }
+
+    private void LandSword(Item blade, SwordSwing swing, PlayerContext player) =>
+        leftClick.LandSwing(player, NetAttacks.OfSword(swing), Combat.SwordDamage(blade, swing, DamageFactor(player)),
+            SwordSwings.MaxTargets(swing), SwordSwings.IsCone(swing),
+            MobConfig.SlimePunchShoveSpeed * SwordSwings.ShoveFactor(swing), SwordSwings.HitStopWeight(swing));
+
+    private void PlaySwoosh() => world.Sounds.Play(SfxLibrary.SwooshGroup);
+
+    // The damage multiplier of the gear the player wears
+    private static float DamageFactor(PlayerContext player) => player.Inventory.Equipment.Stats.DamageFactor;
+
+    private void DropPress()
+    {
+        if (!_press.Pending) return;
+        _press.Reset();
+        Camera.ChargingHeavy = false;
+        LowerBlade();
+    }
+
+    // A raised blade comes down unstruck
+    private void LowerBlade()
+    {
+        if (Player.IsChargingSword) RaiseHeavyCharge(lowered: true);
+        Player.CancelSwordCharge();
+    }
+
+    // A connected client tells the server the blade went up or came down unstruck, so the others see it (cosmetic)
+    private void RaiseHeavyCharge(bool lowered)
+    {
+        if (clientMode)
+            world.RaiseIntent(WorldIntent.HeavyCharge(Camera.AimEye, Camera.LastAimDirection, lowered));
+    }
+}

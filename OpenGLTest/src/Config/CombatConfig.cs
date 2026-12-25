@@ -76,9 +76,11 @@ public static class CombatConfig
     /// <summary>The sound group a block plays when its item JSON names none (a metal ring).</summary>
     public const string DefaultGuardSound = "hit_rock";
 
-    /// <summary>Seconds a press on a blade with a heavy attack may be held and still count as a tap (the ordinary
-    /// chain); held longer, the blade rises and the heavy blow starts charging.</summary>
-    public const float HeavyTapSeconds = 0.18f;
+    /// <summary>Seconds a press on a blade may be held and still count as a click, which starts or continues its combo;
+    /// held longer it never does, and a blade with a heavy attack rises and starts charging. Longer than an unhurried
+    /// click, and shorter than the window after a swing (<see cref="Interaction.SwordCombo.ChainWindowSeconds"/>), so a
+    /// click made as a swing ends still counts.</summary>
+    public const float HeavyTapSeconds = 0.2f;
 
     /// <summary>The walk speed factor while a heavy blow is charging (no sprint).</summary>
     public const float HeavyChargeMoveFactor = 0.5f;

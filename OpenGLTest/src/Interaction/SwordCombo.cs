@@ -4,17 +4,17 @@ using VoxelEngine.Player;
 namespace VoxelEngine.Interaction;
 
 /// <summary>
-/// The sword's three-swing chain, GL-free so the attack loop and the tests share it. A press
-/// starts the cut; a press while a swing is playing buffers the next swing of the chain
-/// (<see cref="SwordSwings.Next"/>), which starts when the current one finishes; and a swing that
-/// ends with nothing buffered leaves the chain open for <see cref="ChainWindowSeconds"/>, so a press
-/// inside that window still continues it (cut, back cut, chop) while a later press starts over at
+/// The sword's three-swing chain, GL-free so the attack loop and the tests share it. A click
+/// (a press let go in time, see <see cref="HeavyCharge"/>) starts the cut; one let go while a swing is playing buffers the
+/// next swing of the chain (<see cref="SwordSwings.Next"/>), which starts when the current one finishes; and a swing that
+/// ends with nothing buffered leaves the chain open for <see cref="ChainWindowSeconds"/>, so a click let go
+/// inside that window still continues it (cut, back cut, chop) while a later one starts over at
 /// the cut. The animation lives in <see cref="PlayerModel"/>; this only decides which swing is
 /// active.
 /// </summary>
 public sealed class SwordCombo
 {
-    /// <summary>Seconds after a swing ends during which the next press continues the chain instead of
+    /// <summary>Seconds after a swing ends during which a click let go continues the chain instead of
     /// starting it over.</summary>
     public const float ChainWindowSeconds = 0.35f;
 
@@ -28,12 +28,24 @@ public sealed class SwordCombo
     /// <summary>The swing playing (meaningful while <see cref="Active"/>).</summary>
     public SwordSwing Swing { get; private set; }
 
+    /// <summary>The button going down on a blade with nothing to charge: starts the cut and returns true with no swing
+    /// playing and the chain closed. Otherwise it returns false, and the release decides (<see cref="Click"/>).</summary>
+    public bool Press() => _window <= 0f && Restart();
+
+    /// <summary>Starts over at the cut, whatever the chain was at. Returns false while a swing is playing.</summary>
+    public bool Restart()
+    {
+        if (Active) return false;
+        Begin(SwordSwing.Cut);
+        return true;
+    }
+
     /// <summary>
-    /// Feeds one left-click. Idle, it starts a swing and returns true: the next swing of the chain
+    /// A click was let go. Idle, it starts a swing and returns true: the next swing of the chain
     /// while the window after the last one is still open, else the cut. While a swing is playing it
     /// buffers the next swing instead and returns false.
     /// </summary>
-    public bool Press()
+    public bool Click()
     {
         if (Active)
         {
@@ -84,7 +96,7 @@ public sealed class SwordCombo
         Swing = SwordSwing.Cut;
     }
 
-    /// <summary>Starts a charged heavy blow (<see cref="SwordSwing.Heavy"/>) when idle, dropping any buffered press;
+    /// <summary>Starts a charged heavy blow (<see cref="SwordSwing.Heavy"/>) when idle, dropping any buffered click;
     /// the chain starts over at the cut after it. Returns false while a swing is playing.</summary>
     public bool BeginHeavy()
     {
