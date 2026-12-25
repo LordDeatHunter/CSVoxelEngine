@@ -44,6 +44,7 @@ public sealed class GardenMobManagerTests
     public void OnlyANearPlayerWhoCanBeHurtAndHasAClearLineWakesAStatue()
     {
         var statue = Raise(WokenStatue.EntityName, 8.5f);
+        Assert.False(statue.Animation.IsActionPlaying, "a hidden statue popped into place");
         var at = statue.Position;
         var near = GardenMobConfig.StatueWakeRadius * 0.6f;
 

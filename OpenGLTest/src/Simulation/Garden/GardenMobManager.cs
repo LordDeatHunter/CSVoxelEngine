@@ -25,12 +25,13 @@ public sealed class GardenMobManager : RealmMobManager<GardenMob>
     private sealed record Kind(float Height, Action<EntityType> Validate,
         Func<EntityType, Vector3, GardenMobState, bool, GardenMob> Build);
 
+    // A kind that hides skips the spawn pop when it starts hidden: a statue that pops up is no statue
     private static readonly Dictionary<string, Kind> Kinds = new(StringComparer.OrdinalIgnoreCase)
     {
         [WokenStatue.EntityName] = new(GardenMobConfig.StatueHeight, WokenStatue.ValidateContent,
-            static (type, at, _, spawnIn) => new WokenStatue(type, at, spawnIn)),
+            static (type, at, state, spawnIn) => new WokenStatue(type, at, spawnIn && !state.Dormant)),
         [Thornling.EntityName] = new(GardenMobConfig.ThornlingHeight, Thornling.ValidateContent,
-            static (type, at, _, spawnIn) => new Thornling(type, at, spawnIn)),
+            static (type, at, state, spawnIn) => new Thornling(type, at, spawnIn && !state.Dormant)),
         [SpitterBloom.EntityName] = new(GardenMobConfig.BloomHeight, SpitterBloom.ValidateContent,
             static (type, at, state, spawnIn) => new SpitterBloom(type, at, state.Face, spawnIn)),
         [MossBoar.EntityName] = new(GardenMobConfig.BoarHeight, MossBoar.ValidateContent,
