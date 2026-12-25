@@ -7,8 +7,8 @@ using VoxelEngine.UI.InventoryPanel;
 namespace VoxelEngine.App;
 
 /// <summary>
-/// The "how many?" popup's input (<see cref="AmountMenuView"/>): a shift-click on a row of the open chest or on an
-/// inventory row while a chest is open, or Shift+Q over an item in the [E] panel, opens it (<see cref="Open"/>) on what is
+/// The "how many?" popup's input (<see cref="AmountMenuView"/>): a ctrl-click on a row of the open chest or on an
+/// inventory row while a chest is open, or Ctrl+Q over an item in the [E] panel, opens it (<see cref="Open"/>) on what is
 /// there. While it is up it owns the keyboard (its own <see cref="InventoryFocus.AmountMenu"/> focus, so the number keys,
 /// Q and E rest), the wheel and every click: the slider, 1 / HALF / ALL, CANCEL and the confirm button, a click outside
 /// cancels, Enter confirms and Escape (the polled close in <see cref="GameplayInput"/>) cancels. The confirmed count goes

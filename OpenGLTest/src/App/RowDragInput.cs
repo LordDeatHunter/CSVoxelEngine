@@ -67,15 +67,16 @@ internal sealed class RowDragInput(
 
     /// <summary>
     /// The Q key over the open panel: throws one unit of what the pointer is on (a listed row, a hotbar slot or a worn
-    /// piece) onto the ground, all of it when <paramref name="wholeStack"/> (Ctrl), or with <paramref name="ask"/> (Shift)
-    /// opens the amount popup on a stack of more than one. A creative catalog row the player owns none of is granted one
+    /// piece) onto the ground, or the <paramref name="share"/> the modifier keys name: all of it with Shift, and with Ctrl
+    /// the amount popup asks on a stack of more than one. A creative catalog row the player owns none of is granted one
     /// first, as a drag of it is. A chest's rows and a lifted drag throw nothing.
     /// </summary>
-    internal void ThrowHovered(bool wholeStack, bool ask)
+    internal void ThrowHovered(StackShare share)
     {
         if (inventoryView.Drag is { Lifted: true } || Program.ActiveWorld is not { } world) return;
         if (panel.PointerWindow() is not { } window || HeldAt(world, window) is not { } item) return;
-        ThrowItem(world, item, wholeStack ? int.MaxValue : 1, ask ? renderManager.Ui.ToCanvas(window) : null);
+        ThrowItem(world, item, share == StackShare.All ? int.MaxValue : 1,
+            share == StackShare.Ask ? renderManager.Ui.ToCanvas(window) : null);
     }
 
     /// <summary>

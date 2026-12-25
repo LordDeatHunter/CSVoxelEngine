@@ -504,7 +504,7 @@ toggle; a creative catalog row is granted one first), the right-click or a numbe
 grant is picked but stays off the hotbar (`Inventory.Add(..., autoEquip: false)`, on the server's replay too), a creative
 middle-click pick shows in the selected slot alone (`Inventory.PickBlock`) and a creative player's world pickup equips nothing, while a
 survival pickup of a new item still lands in the first empty slot. Q over a listed row, a hotbar slot or a worn piece throws one
-of it, Ctrl+Q all of it and Shift+Q asks how many in the amount popup (see "The amount popup" below; a single unit or a tool or
+of it, Shift+Q all of it and Ctrl+Q asks how many in the amount popup (see "The amount popup" below; a single unit or a tool or
 piece of gear is thrown at once) (`RowDragInput.ThrowHovered`, the `DropItem` intent, whose count the server's
 `ThrowAction.ThrowItem` cuts to what the player holds; `ListedThrowServerTests`). A hotbar slot drags the same way while the panel is open (`RowDragInput.Press`, the same `RowDrag` with a `FromSlot`): released on another hotbar slot it moves there (`Inventory.MoveSlot`, the `MoveSlot` intent; the slot it replaces keeps its item in the pool), released on the open chest's card it deposits the whole stack or tool (`ChestInput.DepositStack`/`DepositInstance`; a creative player's deposit is refused, as a row click's is), released anywhere else on the [E] panel it empties the slot (the `ClearSlot` intent), and released outside all of them nothing changes. `GearTests`, `RowEquipTests`, `HotbarMoveTests`; `visual-examples/gear.json` and `accessories.json` (the double jump
 and a feather-charm fall; both `VOXEL_TIME=147`).
@@ -667,17 +667,19 @@ used chest within `ChestConfig.NearbyBlocks` of the eye, the nearest first (`Nea
 holds no state and is left alone, chest carts take no part), and toasts what moved; a client sends `ChestStackNearby`
 (protocol 182) and the server does the same. Right-clicking a chest is a `RightClickOutcome.Container` claim whatever is in hand (sneak places a held block against it instead);
 `ChestInput` (owned by `InventoryPanelInput`) opens the `ChestView` card (`UI/Chest/`, `ChestCardRenderer`) beside the [E] list,
-whose rows then deposit (one unit, or with shift the amount popup asks how many) while the card's rows withdraw (the same), and whose LOOT ALL and QUICK STACK buttons (`ChestMoveKind.LootAll`/`QuickStack`, `ChestTransfer.LootAll`/`QuickStack`: take everything that fits, or deposit every stackable whose id the chest already holds) sit under the search field (its query stays for the next chest opened, `ChestView.Search`, client-side only; a lantern's fuel search is its own and starts empty); the card lists its rows by name like the [E] list (`ChestView.Rows`: only the list is sorted, never the slots); they wear the same
+whose rows then deposit (one unit, with shift the whole stack, with ctrl the amount popup asks how many) while the card's rows withdraw (the same), and whose LOOT ALL and QUICK STACK buttons (`ChestMoveKind.LootAll`/`QuickStack`, `ChestTransfer.LootAll`/`QuickStack`: take everything that fits, or deposit every stackable whose id the chest already holds) sit under the search field (its query stays for the next chest opened, `ChestView.Search`, client-side only; a lantern's fuel search is its own and starts empty); the card lists its rows by name like the [E] list (`ChestView.Rows`: only the list is sorted, never the slots); they wear the same
 `RarityStyle` chrome, accent bar and name color as the [E] rows (see "Rarity chrome"). The chest card takes the right side
 of the panel, so the preview, equipment and crafting cards are neither drawn nor clicked while it is up. Drag and drop (`RowDragInput`, the same `RowDrag` as the [E] list): a press on a chest row lifts it (`RowDrag.FromChestSlot`), and released on the inventory panel it withdraws the whole slot (`ChestInput.Withdraw(.., 0)`), while released on a hotbar slot it withdraws the slot and shows it there (`ChestMoveKind.WithdrawToHotbar`, one move so a server does both; nothing else is auto-equipped); a listed row released on the chest card deposits what it names (its whole stack, or the tool or gear instance; refused in creative). A chest row released on the chest card itself, or outside the panel, changes nothing. `ChestTests`, `TowerChestTests`, `ChestServerTests`;
 `visual-examples/chests.json` (`VOXEL_TIME=147`, with the `setblock`, `chest`, `chestrow` and `chestwobble` ops).
 
-**The amount popup.** A shift-click on a chest (or lantern) row or, with one open, on an inventory row of a stackable, and
-Shift+Q over an item in the [E] panel, open one shared "how many?" popup beside the pointer (`AmountMenuInput`, owned by
+**The amount popup.** A ctrl-click on a chest (or lantern) row or, with one open, on an inventory row of a stackable, and
+Ctrl+Q over an item in the [E] panel, open one shared "how many?" popup beside the pointer (`AmountMenuInput`, owned by
 `InventoryPanelInput`; its GL-free state and layout `UI/AmountMenu/AmountMenuView`/`AmountMenuLayout`, drawn by
 `AmountMenuRenderer` over the panel and the hotbar): the item's icon, name and total, a slider, the count field, 1 / HALF /
-ALL, CANCEL and TAKE / DEPOSIT / THROW with the count. It opens on the whole stack, so Enter does what a shift-click did
-before; digits typed replace and then build the count, the wheel and the arrows step it by one (shift + wheel and
+ALL, CANCEL and TAKE / DEPOSIT / THROW with the count. It opens on the whole stack, so Enter moves all
+of it, as a shift-click (and Shift+Q) does without asking (`StackShares.Of`: either Shift or Ctrl key counts, shift wins
+over ctrl, neither means one unit). In the world Ctrl+Q still throws the whole held stack, Shift being the sprint there.
+In the popup, digits typed replace and then build the count, the wheel and the arrows step it by one (shift + wheel and
 PageUp/PageDown by ten), Home/End pick one and all, Enter confirms, Escape or a click outside cancels. Its count is always
 within 1 and what is there now and follows it every frame (a pickup, a viewer's move, the server's answer); it closes when
 the item runs out, the chest closes or the panel closes. A single unit, a tool or a piece of gear never asks: it moves or is
@@ -695,7 +697,7 @@ empty hotbar slot, otherwise the first empty slot, otherwise inventory only; occ
 are preserved, including on the authoritative server. That pickup takes precedence over a held lantern. Otherwise crouch-right-click opens the selected
 lantern anywhere; an ordinary click in air opens it, and a click at another block keeps that block's usual
 interaction/placement precedence. The shared chest card draws the list; inventory rows deposit one unit (all with
-Shift), rows on the card withdraw. While this card is open even creative players browse their owned inventory;
+Shift, Ctrl asks how many), rows on the card withdraw. While this card is open even creative players browse their owned inventory;
 grant Eternal Everfuel (`items/everfuel.json`) in the ordinary creative catalog first. `lantern_fuel` admits coal,
 slimeballs and Eternal Everfuel; `lantern_quarter_fuel` selects the quarter duration, `lantern_endless_fuel` the
 non-consuming override (the eternal and the fragile everfuel; `LanternState.Holds` lets a save or the wire carry both).

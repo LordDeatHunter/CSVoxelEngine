@@ -12,6 +12,7 @@ using VoxelEngine.Rendering;
 using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI;
+using VoxelEngine.UI.AmountMenu;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
@@ -507,11 +508,11 @@ internal sealed class GameplayInput
             // F swaps the selected slot with the offhand, once per press
             if (fPressed && !fWasPressed) RequestSwapHands();
         }
-        // With the panel open, Q throws the item under the pointer instead, Ctrl (crouch) + Q all of it and Shift + Q
+        // With the panel open, Q throws the item under the pointer instead, Shift + Q all of it and Ctrl + Q
         // asks how many (the amount popup, which then owns the keyboard so Q rests)
         else if (qPressed && !qWasPressed && inventoryView.IsOpen && inventoryView.Focus == InventoryFocus.None
                  && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed)
-            panelInput.RowDrag.ThrowHovered(CtrlHeld, ask: !CtrlHeld && ShiftHeld);
+            panelInput.RowDrag.ThrowHovered(StackShares.Of(ShiftHeld, CtrlHeld));
         // The latch tracks the key every frame, gated or not: a Q typed into the chat or the search
         // field must not read as a fresh press the moment the field lets the keyboard go.
         qWasPressed = qPressed;

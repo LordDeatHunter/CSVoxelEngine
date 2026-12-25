@@ -59,7 +59,7 @@ public readonly record struct InventoryIntent(
         DropItem(id, instance, wholeStack ? int.MaxValue : 1);
 
     /// <summary>Throws the tool or gear <paramref name="instance"/>, or for 0 <paramref name="count"/> units of
-    /// <paramref name="id"/> (the "how many?" popup's Shift+Q).</summary>
+    /// <paramref name="id"/> (the "how many?" popup's Ctrl+Q).</summary>
     public static InventoryIntent DropItem(ushort id, int instance, int count) =>
         new(NetInventoryAction.DropItem, IsTool: instance != 0, Id: instance != 0 ? instance : id, Count: count);
 

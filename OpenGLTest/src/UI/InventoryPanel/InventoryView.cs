@@ -220,7 +220,7 @@ public sealed class InventoryView
     /// <summary>A left press on a listed row that may lift into a drag onto a slot; null while none.</summary>
     public RowDrag? Drag { get; set; }
 
-    /// <summary>The "how many?" popup a shift-click on a chest or inventory row, or Shift+Q, opens over the panel.</summary>
+    /// <summary>The "how many?" popup a ctrl-click on a chest or inventory row, or Ctrl+Q, opens over the panel.</summary>
     public AmountMenuView Amount { get; } = new();
 
     /// <summary>The sparkles behind a lifted <see cref="Drag"/>; they outlive it by their lifetime.</summary>

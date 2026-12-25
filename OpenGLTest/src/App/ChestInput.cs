@@ -20,7 +20,6 @@ namespace VoxelEngine.App;
 /// </summary>
 internal sealed class ChestInput
 {
-    private readonly InputManager inputManager;
     private readonly RenderManager renderManager;
     private readonly InventoryView inventoryView;
     private readonly ClientSession session;
@@ -30,7 +29,6 @@ internal sealed class ChestInput
     internal ChestInput(InputManager inputManager, RenderManager renderManager, InventoryView inventoryView,
         ClientSession session, InventoryPanelInput panel)
     {
-        this.inputManager = inputManager;
         this.renderManager = renderManager;
         this.inventoryView = inventoryView;
         this.session = session;
@@ -148,7 +146,8 @@ internal sealed class ChestInput
 
     /// <summary>
     /// A left click while the chest panel is up: the search field takes focus, a row of the chest moves one unit into the
-    /// inventory, or with shift held asks how many (<see cref="AskTake"/>). True when the click was on the card and is spent.
+    /// inventory, with shift held the whole stack, or with ctrl held asks how many (<see cref="ClickTake"/>). True when the
+    /// click was on the card and is spent.
     /// </summary>
     internal bool HandleClick(Vector2 windowPosition)
     {
@@ -177,8 +176,7 @@ internal sealed class ChestInput
         var rows = view.Rows();
         var offset = ChestCardLayout.ClampedOffset(view.ScrollOffset, rows.Count, screen);
         if (ChestCardLayout.RowAt(point, screen, offset, rows.Count) is not { } row) return true;
-        if (ShiftHeld) AskTake(world, rows[row], point);
-        else Send(world, ChestMove.Withdraw(rows[row], 1));
+        ClickTake(world, rows[row], textKeys.StackShare, point);
         return true;
     }
 
@@ -199,8 +197,16 @@ internal sealed class ChestInput
     /// click on a chest row, the amount popup's TAKE and the scenario runner's chest row.</summary>
     internal void Withdraw(World world, int slot, int count) => Send(world, ChestMove.Withdraw(slot, count));
 
+    /// <summary>A click on a chest row: <paramref name="share"/> of its slot moves into the inventory, the popup that asks
+    /// how many opening beside the canvas point <paramref name="anchor"/>.</summary>
+    internal void ClickTake(World world, int slot, StackShare share, Vector2 anchor)
+    {
+        if (share == StackShare.Ask) AskTake(world, slot, anchor);
+        else Withdraw(world, slot, share == StackShare.All ? 0 : 1);
+    }
+
     /// <summary>
-    /// The shift-click on a chest row: a stack of more than one opens the amount popup beside the canvas point
+    /// The ctrl-click on a chest row: a stack of more than one opens the amount popup beside the canvas point
     /// <paramref name="anchor"/>; a single unit, or a tool or piece of gear, moves at once.
     /// </summary>
     internal void AskTake(World world, int slot, Vector2 anchor)
@@ -224,16 +230,16 @@ internal sealed class ChestInput
     }
 
     /// <summary>
-    /// A click on an inventory row of a stackable while the chest is open: one unit goes in, or with shift held the
-    /// amount popup asks how many (<see cref="AskDeposit"/>).
+    /// A click on an inventory row of a stackable while the chest is open: one unit goes in, with shift held all
+    /// of it, or with ctrl held the amount popup asks how many (<see cref="AskDeposit"/>).
     /// </summary>
-    internal void ClickDeposit(ushort id, Vector2 anchor)
+    internal void ClickDeposit(ushort id, StackShare share, Vector2 anchor)
     {
-        if (ShiftHeld) AskDeposit(id, anchor);
-        else DepositStack(id, 1);
+        if (share == StackShare.Ask) AskDeposit(id, anchor);
+        else DepositStack(id, share == StackShare.All ? 0 : 1);
     }
 
-    /// <summary>The shift-click on an inventory row of a stackable: more than one held opens the amount popup beside the
+    /// <summary>The ctrl-click on an inventory row of a stackable: more than one held opens the amount popup beside the
     /// canvas point <paramref name="anchor"/>, a single unit goes in at once.</summary>
     internal void AskDeposit(ushort id, Vector2 anchor)
     {
@@ -276,9 +282,6 @@ internal sealed class ChestInput
         if (textKeys.TryHandle(world.ChestPanel.Search.Text, key, upDownJump: false, out var changed) && changed)
             world.ChestPanel.ScrollOffset = 0f;
     }
-
-    private bool ShiftHeld =>
-        inputManager.Keyboard is { } keyboard && (keyboard.IsKeyPressed(Key.ShiftLeft) || keyboard.IsKeyPressed(Key.ShiftRight));
 
     // Singleplayer applies the move to the live chest and inventory; connected, the server judges it
     private void Send(World world, ChestMove move)

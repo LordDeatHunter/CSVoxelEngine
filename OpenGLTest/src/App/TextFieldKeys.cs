@@ -1,5 +1,6 @@
 using Silk.NET.Input;
 using VoxelEngine.Platform;
+using VoxelEngine.UI.AmountMenu;
 using VoxelEngine.UI.Menus;
 
 namespace VoxelEngine.App;
@@ -19,6 +20,9 @@ internal sealed class TextFieldKeys(InputManager inputManager)
     internal bool CtrlHeld => Held(Key.ControlLeft, Key.ControlRight);
 
     internal bool ShiftHeld => Held(Key.ShiftLeft, Key.ShiftRight);
+
+    /// <summary>How much of a stack a click or Q moves with the modifier keys as they are now.</summary>
+    internal StackShare StackShare => StackShares.Of(ShiftHeld, CtrlHeld);
 
     private bool Held(Key a, Key b) =>
         inputManager.Keyboard is { } keyboard && (keyboard.IsKeyPressed(a) || keyboard.IsKeyPressed(b));
