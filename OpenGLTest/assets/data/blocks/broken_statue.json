@@ -1,0 +1,30 @@
+{
+  // What is left of a Lost Garden statue: a cracked head on its rubble, a raised arm and chips round them. The state byte
+  // holds the facing, taken from the placer's look so the face turns to them. The hitbox boxes are the elements of
+  // models/block/broken_statue.json over 16. Breaks into mossy cobblestone and pebbles. Placeholder art (USER_TODO.md).
+  "name": "Broken Statue",
+  "model": { "parent": "block/broken_statue" },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "sfx": "hit_rock",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "broken_statue",
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.125, 0, 0.25], "max": [0.8125, 0.1875, 0.875] },
+    { "min": [0.1875, 0.1875, 0.3125], "max": [0.6875, 0.75, 0.75] },
+    { "min": [0.375, 0.375, 0.25], "max": [0.5, 0.5, 0.3125] },
+    { "min": [0.8125, 0, 0.5625], "max": [1, 0.6875, 0.75] },
+    { "min": [0.75, 0.6875, 0.5], "max": [1, 0.9375, 0.8125] },
+    { "min": [0, 0, 0.0625], "max": [0.1875, 0.125, 0.25] },
+    { "min": [0.625, 0, 0.0625], "max": [0.875, 0.125, 0.25] },
+    { "min": [0.3125, 0, 0.0625], "max": [0.5, 0.0625, 0.1875] }
+  ]
+}

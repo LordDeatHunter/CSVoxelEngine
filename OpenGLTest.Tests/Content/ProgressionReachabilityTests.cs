@@ -42,6 +42,8 @@ public sealed class ProgressionReachabilityTests
         ["centipede"] = 3,
         ["forge_vault"] = 4,
         ["pyramid_treasury"] = 4,
+        ["garden_room"] = 8,
+        ["garden_treasury"] = 8,
     };
 
     // A lucky find off the intended road: an early crucible from a goblin stash
