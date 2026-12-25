@@ -9,7 +9,7 @@ namespace VoxelEngine.Tests.Support;
 /// about, in the record shape <c>PlayerSessions.BroadcastPlayerList</c> writes.</summary>
 internal readonly record struct PlayerListRecord(string Name, NetPlayerFlags Flags, NetPlayerAction Action, bool Dead,
     uint Effects, ushort Bait, (int X, int Y, int Z)? Pour, byte Ledge, StaffLook Staff,
-    GrappleLook Grapple, (int X, int Y, int Z, int Face)? Tap)
+    GrappleLook Grapple, ushort Hook, ushort Glider, (int X, int Y, int Z, int Face)? Tap)
 {
     /// <summary>Reads a whole player list, the reader standing just past the message byte.</summary>
     public static List<PlayerListRecord> ReadAll(PacketReader reader)
@@ -41,13 +41,16 @@ internal readonly record struct PlayerListRecord(string Name, NetPlayerFlags Fla
             var ledge = reader.ReadByte();
             var staff = StaffLookCodec.Read(reader);
             var grapple = GrappleNetCodec.Read(reader);
+            var hook = reader.ReadId();
+            var glider = reader.ReadId();
             (int X, int Y, int Z, int Face)? tap = null;
             if (reader.ReadBool())
             {
                 var (x, y, z) = StationNetCodec.ReadCell(reader);
                 tap = (x, y, z, reader.ReadByte());
             }
-            records.Add(new PlayerListRecord(name, flags, action, dead, effects, bait, pour, ledge, staff, grapple, tap));
+            records.Add(new PlayerListRecord(name, flags, action, dead, effects, bait, pour, ledge, staff, grapple,
+                hook, glider, tap));
         }
         return records;
     }

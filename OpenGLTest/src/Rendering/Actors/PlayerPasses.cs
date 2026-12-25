@@ -87,12 +87,20 @@ internal sealed class PlayerPasses : IDisposable
     /// <summary>Every grappling hook that is out, with its rope.</summary>
     internal GrapplePass Grapples { get; }
 
+    /// <summary>Every glider held open.</summary>
+    internal GliderPass Gliders { get; }
+
+    // What the hooks, their ropes and the gliders are drawn with
+    private readonly ModelMeshes _gearModels;
+
     internal PlayerPasses(GL gl, RenderManager owner)
     {
         _gl = gl;
         _owner = owner;
         BookPages = new BookPagePass(gl, owner);
-        Grapples = new GrapplePass(gl, owner);
+        _gearModels = new ModelMeshes(gl, owner);
+        Grapples = new GrapplePass(_gearModels, owner);
+        Gliders = new GliderPass(_gearModels, owner);
         try
         {
             PlayerRig = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerModelPath));
@@ -179,8 +187,8 @@ internal sealed class PlayerPasses : IDisposable
         EntityLightSample light)
     {
         // An empty left hand shows nothing (an empty right hand still shows the assumed blade for the swing pose), and
-        // both hands on a ledge hold nothing (LedgePose)
-        if (offhand && heldId == 0 || remote.Model.Ledge.HidesHeld) return;
+        // both hands on a ledge or a glider hold nothing else
+        if (offhand && heldId == 0 || remote.Model.HidesHeld) return;
         if (heldId != 0 && BlockType.ById[heldId] is { } block)
         {
             var cube = _owner.BlockCubes.Get(heldId);
@@ -327,8 +335,8 @@ internal sealed class PlayerPasses : IDisposable
     internal void RenderHeldItem(Camera camera, PlayerModel player, ushort selectedId, bool hasHeld,
         float timeSeconds, float headingDegrees, bool offhand = false)
     {
-        // Both hands on a ledge hold nothing (LedgePose)
-        if (camera == null || player == null || selectedId == 0 || !hasHeld || player.Ledge.HidesHeld) return;
+        // Both hands on a ledge or a glider hold nothing else
+        if (camera == null || player == null || selectedId == 0 || !hasHeld || player.HidesHeld) return;
 
         var backOffset = player.FirstPersonBack * (1f - camera.ShoulderBlend);
         var viewProj = camera.GetViewProjection();
@@ -557,7 +565,7 @@ internal sealed class PlayerPasses : IDisposable
     public void Dispose()
     {
         BookPages.Dispose();
-        Grapples.Dispose();
+        _gearModels.Dispose();
         foreach (var rod in _stringRods.Values)
             rod.Dispose();
         _stringRods.Clear();

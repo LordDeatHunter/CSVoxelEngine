@@ -19,6 +19,7 @@ namespace VoxelEngine.Networking.ServerSide;
 public sealed class GrappleClaim
 {
     private double _lastThrowAt = double.NegativeInfinity;
+    private double _lastStrikeAt = double.NegativeInfinity;
 
     /// <summary>The hook as the server accepted it, which the others are shown.</summary>
     public GrappleLook Look { get; private set; } = GrappleLook.None;
@@ -39,6 +40,15 @@ public sealed class GrappleClaim
         Look = accepted ? reported : GrappleLook.None;
         released = before.State == GrappleState.Attached && Look.State != GrappleState.Attached;
         return accepted;
+    }
+
+    /// <summary>Whether a striking hook may deal another blow at server time <paramref name="now"/>: one every
+    /// <see cref="GrappleConfig.StrikeRestSeconds"/>, less the link's jitter. A blow that may land is recorded.</summary>
+    public bool TryStrike(double now)
+    {
+        if (now - _lastStrikeAt + NetworkConfig.NetAttackSlackSeconds < GrappleConfig.StrikeRestSeconds) return false;
+        _lastStrikeAt = now;
+        return true;
     }
 
     /// <summary>Forgets the hook (a death, a teleport, a mount): the next report starts afresh.</summary>

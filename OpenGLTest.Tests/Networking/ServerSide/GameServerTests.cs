@@ -454,6 +454,7 @@ public sealed class GameServerTests : IDisposable
         writer.Write(float.NaN);
         writer.Write((byte)0);
         GrappleNetCodec.Write(writer, grapple);
+        writer.Write((byte)0);
         client.Send(writer.ToArray());
     }
 

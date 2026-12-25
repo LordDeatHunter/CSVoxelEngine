@@ -1,14 +1,15 @@
 using System;
+using System.Linq;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Items;
-using VoxelEngine.Rendering.Actors;
 using Xunit;
 
 namespace VoxelEngine.Tests.Content;
 
 /// <summary>A hook's <c>equip.grapple</c> data: required in the grapple slot, refused on any other piece, and kept in a
-/// sane range; the shipped hook loads with a profile and fits only the grapple slot, and its models load.</summary>
+/// sane range; a strike names an effect and stays small; the shipped hooks load with a profile and fit only the grapple
+/// slot, and their models load.</summary>
 public sealed class GrappleParserTests
 {
     public GrappleParserTests() => TestContent.EnsureLoaded();
@@ -43,6 +44,34 @@ public sealed class GrappleParserTests
         Assert.Throws<InvalidOperationException>(() => GrappleParser.Parse(Hook(reach, reel), GearSlot.Grapple, "items/test.json"));
 
     [Fact]
+    public void AStrikeKeepsItsBlowAndIsRefusedWithoutAnEffectOrWithAnAbsurdNumber()
+    {
+        ItemDefinition.GrappleDefinition Striking(int? damage, string? effect, float? seconds)
+        {
+            var hook = Hook();
+            hook.Strike = new() { Damage = damage, Effect = effect, Seconds = seconds };
+            return hook;
+        }
+
+        Assert.Equal(new HookStrike(4, "poison", 3f),
+            GrappleParser.Parse(Striking(4, "poison", 3f), GearSlot.Grapple, "items/test.json")!.Strike);
+        foreach (var bad in new[]
+                 {
+                     Striking(null, "poison", 3f), Striking(0, "poison", 3f), Striking(5000, "poison", 3f),
+                     Striking(4, null, 3f), Striking(4, "poison", null), Striking(4, "poison", -1f),
+                 })
+            Assert.Throws<InvalidOperationException>(() => GrappleParser.Parse(bad, GearSlot.Grapple, "items/test.json"));
+    }
+
+    [Fact]
+    public void AModelThatIsNoFileIsRefused()
+    {
+        var hook = Hook();
+        hook.RopeModel = "assets/models/item/no_such_rope.bbmodel";
+        Assert.Throws<InvalidOperationException>(() => GrappleParser.Parse(hook, GearSlot.Grapple, "items/test.json"));
+    }
+
+    [Fact]
     public void TheShippedHookIsWornOnlyInTheGrappleSlot()
     {
         var hook = Assert.IsType<GearItem>(ItemRegistry.TryGet(ContentRegistry.RequireItem("grappling_hook").Id));
@@ -51,12 +80,11 @@ public sealed class GrappleParserTests
     }
 
     [Fact]
-    public void TheHookAndRopeModelsLoadWithTheirSkins()
+    public void EveryShippedHooksAndRopesModelLoadsWithItsSkin()
     {
-        foreach (var path in new[] { GrapplePass.HookModelPath, GrapplePass.RopeModelPath })
-        {
-            var model = HeldModel.Load(path);
-            Assert.NotEmpty(model.TexturePixels);
-        }
+        var hooks = ItemRegistry.All.OfType<GearItem>().Select(item => item.Info.Grapple).OfType<GrappleProfile>().ToList();
+        Assert.NotEmpty(hooks);
+        foreach (var path in hooks.SelectMany(hook => new[] { hook.HookModel, hook.RopeModel }).Distinct())
+            Assert.NotEmpty(HeldModel.Load(path).TexturePixels);
     }
 }

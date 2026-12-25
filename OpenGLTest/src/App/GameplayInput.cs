@@ -492,13 +492,13 @@ internal sealed class GameplayInput
         if (reeling)
         {
             var free = !PanelOpen && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed;
-            free &= !w.Camera.Ledge.IsActive;
+            free &= !w.Camera.HandsTaken;
             Fishing.UpdateReel(w, free && inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true, free && rightDown);
         }
         else
             Fishing.ResetReel();
         var rightHeld = rightDown && !reeling && !PanelOpen && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed
-                        && ledgeHands.MayRightAct(w.Camera.Ledge.IsActive);
+                        && ledgeHands.MayRightAct(w.Camera.HandsTaken);
         var rightPressed = rightHeld && !rightWasDown;
         // A crouched click on a saddled mount takes a saddle off before anything in hand acts, a rod or a book included
         var saddleClick = rightHeld && w.RightClick.Taming.ClaimsSaddleClick(w.LocalPlayer.LocalContext(), World.InteractionReach);
@@ -671,7 +671,7 @@ internal sealed class GameplayInput
                 ? null
                 : inputManager.Keyboard;
             w.Update((float)deltaTime, board);
-            LetHandsGoToLedge(w);
+            LetTakenHandsGo(w);
 
             // The chat log fades its old lines while closed; its clock runs every playing frame
             chatView.Update((float)deltaTime);
@@ -682,7 +682,7 @@ internal sealed class GameplayInput
             FrameProfiler.Begin(ProfileSection.Breaking);
             w.LeftClick.UpdateBlockBreaking(deltaTime,
                 !PanelOpen && !chatView.IsOpen && !downed && !pauseMenuView.IsOpen && !FishingInput.Reeling(w)
-                && ledgeHands.MayLeftAct(w.Camera.Ledge.IsActive)
+                && ledgeHands.MayLeftAct(w.Camera.HandsTaken)
                 && inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true);
             FrameProfiler.End(ProfileSection.Breaking);
 
@@ -708,17 +708,17 @@ internal sealed class GameplayInput
     }
 
     /// <summary>
-    /// Both hands on a ledge (hanging or climbing, <see cref="LedgeClimb"/>) do nothing else: whatever was
-    /// under way is given up (a use, bow, throw or cast being charged, a raised guard, a swing, a heavy blow, a break),
+    /// Both hands on a ledge (hanging or climbing, <see cref="LedgeClimb"/>) or on an open glider do nothing else
+    /// (<see cref="Camera.HandsTaken"/>): whatever was under way is given up (a use, bow, throw or cast being charged, a raised guard, a swing, a heavy blow, a break),
     /// and a button held meanwhile stays spent until it is let go (<see cref="LedgeHands"/>). Run right after the physics
-    /// that caught the ledge.
+    /// that caught the ledge or opened the glider.
     /// </summary>
-    private void LetHandsGoToLedge(World w)
+    private void LetTakenHandsGo(World w)
     {
-        var onLedge = w.Camera.Ledge.IsActive;
-        ledgeHands.Update(onLedge, inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true,
+        var taken = w.Camera.HandsTaken;
+        ledgeHands.Update(taken, inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true,
             inputManager.Mouse?.IsButtonPressed(MouseButton.Right) == true);
-        if (!onLedge) return;
+        if (!taken) return;
         if (w.Throws.IsThrowCharging) w.Throws.CancelThrowCharge();
         if (Fishing.IsCharging) Fishing.CancelCharge(w);
         if (w.RightClick.IsUseCharging) w.RightClick.CancelUseCharge();

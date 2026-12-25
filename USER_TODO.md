@@ -772,6 +772,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
   boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
   molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.
+- [ ] **Leaf glider** - opening borrows `swoosh`, folding `hit_plant`, and the wind past it is the rain loop
+  (`ambience/rain_loop.wav`) low-passed until only its rush is left (`Audio/GlideWind`). Wanted: a big leaf snapping open and
+  crumpling shut, and a seamless wind loop.
 - [ ] **Codex Arcana** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
   the quest-complete sound for a learned aspect. Wanted: a quill scratch loop while the ink draws, a paper page turn, a
   soft chime for a learned aspect and a leathery thump for opening and closing the book.

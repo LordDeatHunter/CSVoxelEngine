@@ -1,0 +1,13 @@
+{
+  // Leaf Glider: a single huge leaf held overhead with both hands, found only at the end of the Lost Garden. An accessory,
+  // so the grapple slot, the boots and the chest stay free. The glide itself is Player/Glide (speeds in blocks a second).
+  "name": "Leaf Glider",
+  "description": "[Space] in the air opens it, again to fold it. Look down to dive for speed, up to slow. No fall hurts under it.",
+  "texture": "assets/textures/items/leaf_glider.png",
+  "rarity": "epic",
+  "equip": {
+    "slot": "accessory",
+    "visible": false,
+    "glide": { "speed": 14, "sink": 2.4, "diveSpeed": 26, "diveSink": 13, "model": "assets/models/item/leaf_glider.bbmodel" }
+  }
+}

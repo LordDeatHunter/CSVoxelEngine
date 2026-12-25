@@ -168,6 +168,9 @@ public class Camera : IMobTarget
     /// <summary>The grappling hook worn in the grapple slot (<see cref="GearSlot.Grapple"/>), null for none or a dead body;
     /// set once a frame by the local player, read by the hook (<see cref="Grapple"/>).</summary>
     public GrappleProfile? GearGrapple { get; internal set; }
+    /// <summary>The glider worn (<see cref="GearInfo.Glide"/>), null for none or a dead body; set once a frame by the
+    /// local player.</summary>
+    public GlideProfile? GearGlide { get; internal set; }
     /// <summary>Whether worn gear clears the view under water (<see cref="GearAbility.ClearWaterSight"/>, the
     /// goggles); set once a frame by the local player, read by the frame's fog.</summary>
     public bool GearWaterSight { get; internal set; }
@@ -408,6 +411,7 @@ public class Camera : IMobTarget
         {
             Ledge.Release();
             Grapple.Drop();
+            Glide.Fold();
         }
         Position = position;
         Yaw = yaw;
@@ -568,15 +572,18 @@ public class Camera : IMobTarget
     public void Update(float deltaTime, IKeyboard? keyboard, ChunkManager chunkManager,
         IReadOnlyList<Mob>? platforms = null)
     {
-        // A seated rider's cart or mount moves it instead (Riding.Rides starts and ends the ride), and lets go of the hook
+        // A seated rider's cart or mount moves it instead (Riding.Rides starts and ends the ride), and lets go of the
+        // hook and the glider
         if (Seat is { } seat)
         {
             Grapple.Drop();
+            Glide.Fold();
             seat.Update(this, deltaTime, keyboard, chunkManager);
         }
         else if (Ride is { } ride)
         {
             Grapple.Drop();
+            Glide.Fold();
             ride.Update(this, deltaTime, keyboard, chunkManager);
         }
         else _physics.Update(this, deltaTime, keyboard, chunkManager, platforms);
@@ -705,6 +712,13 @@ public class Camera : IMobTarget
     /// <summary>The local player's grappling hook, which the physics throws, holds and swings the body on
     /// (<see cref="Player.Grapple.GrappleHook"/>).</summary>
     public Grapple.GrappleHook Grapple { get; } = new();
+
+    /// <summary>The local player's glider, which the physics opens, folds and flies the body by; while it is open both
+    /// hands hold it (<see cref="Player.Glide.GlideWing"/>).</summary>
+    public Glide.GlideWing Glide { get; } = new();
+
+    /// <summary>Whether both hands are taken, on a ledge or on an open glider, so nothing is clicked.</summary>
+    public bool HandsTaken => Ledge.IsActive || Glide.IsOpen;
 
     /// <summary>
     /// A mob hit on the local player: only the knockback is applied here, and the damage direction

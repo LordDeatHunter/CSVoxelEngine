@@ -20,7 +20,8 @@ namespace VoxelEngine.Items;
 /// <param name="Grapple">What it does as a grappling hook (a <see cref="GearSlot.Grapple"/> piece), else null.</param>
 /// <param name="Fists">What it adds to a bare hand (a <see cref="GearSlot.Gloves"/> piece with <c>equip.fists</c>), else
 /// null.</param>
-
+/// <param name="Glide">How it carries its wearer as a glider (a <see cref="GearSlot.Accessory"/> piece with
+/// <c>equip.glide</c>), else null.</param>
 public sealed record GearInfo(
     GearSlot Slot,
     IReadOnlyList<GearModifier> Modifiers,
@@ -31,7 +32,8 @@ public sealed record GearInfo(
     GearAbility Abilities = GearAbility.None,
     ClimateProtection Climate = default,
     GrappleProfile? Grapple = null,
-    FistProfile? Fists = null)
+    FistProfile? Fists = null,
+    GlideProfile? Glide = null)
 {
     /// <summary>Whether its fixed bonuses do not stack with another unique piece's: of each stat and climate share the
     /// unique pieces worn give, only the strongest counts (<see cref="GearStatsCalculator"/>), so a second copy of a

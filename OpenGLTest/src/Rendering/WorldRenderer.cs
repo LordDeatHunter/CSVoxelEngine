@@ -109,34 +109,49 @@ internal sealed class WorldRenderer
     private List<BookHolder> BookHolders()
     {
         _bookHolders.Clear();
-        if (Player.Book.Held > 0.01f && (LocalPlayer.HasHeld || LocalPlayer.HasOffhand) && !Player.Ledge.HidesHeld)
+        if (Player.Book.Held > 0.01f && (LocalPlayer.HasHeld || LocalPlayer.HasOffhand) && !Player.HidesHeld)
             _bookHolders.Add(new BookHolder(Player, Camera.Position, Camera.PlayerYaw, Camera.Pitch));
         foreach (var remote in _remotePlayers)
-            if (remote.Model.Book.Holding && !remote.IsDead && !remote.Model.Ledge.HidesHeld)
+            if (remote.Model.Book.Holding && !remote.IsDead && !remote.Model.HidesHeld)
                 _bookHolders.Add(new BookHolder(remote.Model, remote.Eye, remote.Yaw, remote.Pitch));
         return _bookHolders;
     }
 
     // Every grappling hook that is out, each with the left fist its rope is tied to (ReachPose reaches it along it):
     // the local player's, then the remote ones'
-    private List<(Vector3 Hand, GrappleLook Look)> GrappleHooks()
+    private List<GrapplePass.DrawnHook> GrappleHooks()
     {
         _grappleHooks.Clear();
         var look = GrappleLook.Of(Camera.Grapple);
         if (look.IsOut)
         {
             var back = Player.FirstPersonBack * (1f - Camera.ShoulderBlend);
-            _grappleHooks.Add((Player.GetOffhandAnchorMatrix(Camera.Position, Camera.PlayerYaw, back, Camera.Pitch).Translation,
-                look));
+            _grappleHooks.Add(new(Player.GetOffhandAnchorMatrix(Camera.Position, Camera.PlayerYaw, back, Camera.Pitch).Translation,
+                look, Camera.Grapple.Thrown));
         }
         foreach (var remote in _remotePlayers)
             if (remote.Grapple.IsOut)
-                _grappleHooks.Add((remote.Model.GetOffhandAnchorMatrix(remote.Eye, remote.Yaw, 0f, remote.Pitch).Translation,
-                    remote.Grapple));
+                _grappleHooks.Add(new(remote.Model.GetOffhandAnchorMatrix(remote.Eye, remote.Yaw, 0f, remote.Pitch).Translation,
+                    remote.Grapple, remote.Hook));
         return _grappleHooks;
     }
 
-    private readonly List<(Vector3 Hand, GrappleLook Look)> _grappleHooks = [];
+    private readonly List<GrapplePass.DrawnHook> _grappleHooks = [];
+
+    // Every glider held open overhead (or folding away): the local player's, then the remote ones'
+    private List<GliderPass.DrawnGlider> OpenGliders()
+    {
+        _gliders.Clear();
+        if (Player.Glide.IsShown && Camera.Glide.Profile is { } own)
+            _gliders.Add(new(Player.GetGliderMatrix(Camera.Position, Camera.PlayerYaw,
+                Player.FirstPersonBack * (1f - Camera.ShoulderBlend), Camera.Pitch), Camera.Position, own));
+        foreach (var remote in _remotePlayers)
+            if (remote.Model.Glide.IsShown && remote.Glider is { } theirs)
+                _gliders.Add(new(remote.Model.GetGliderMatrix(remote.Eye, remote.Yaw, 0f, remote.Pitch), remote.Eye, theirs));
+        return _gliders;
+    }
+
+    private readonly List<GliderPass.DrawnGlider> _gliders = [];
 
     // Every clip-animated kind's list, for the entity pass and the water mirror alike
     private List<IReadOnlyList<RiggedMob>> RiggedKinds()
@@ -349,6 +364,7 @@ internal sealed class WorldRenderer
             (float)Now, Compass.HeadingFromYaw(Camera.Yaw), offhand: true);
         renderManager.Players.BookPages.Render(Camera, BookHolders(), (float)Now);
         renderManager.Players.Grapples.Render(Camera, GrappleHooks());
+        renderManager.Players.Gliders.Render(Camera, OpenGliders());
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);
         FrameProfiler.End(ProfileSection.EntityPass);
 

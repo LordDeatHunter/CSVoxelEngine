@@ -468,6 +468,22 @@ public sealed class ItemDefinition
         /// <summary>What gloves add to a bare hand (only legal in the <c>gloves</c> slot). See
         /// <see cref="Items.FistProfile"/>.</summary>
         public FistsDefinition? Fists { get; set; }
+
+        /// <summary>How a glider carries its wearer (only legal in the <c>accessory</c> slot). See
+        /// <see cref="Items.GlideProfile"/>.</summary>
+        public GlideDefinition? Glide { get; set; }
+    }
+
+    /// <summary>The <c>equip.glide</c> object's fields, all required, in blocks a second: <c>speed</c> (4..40) and
+    /// <c>sink</c> (0.5..10) of the level glide, <c>diveSpeed</c> (up to 60) and <c>diveSink</c> (up to 40) of the steepest
+    /// dive, neither under its level one, and <c>model</c>, the Blockbench project held overhead.</summary>
+    public sealed class GlideDefinition
+    {
+        public float? Speed { get; set; }
+        public float? Sink { get; set; }
+        public float? DiveSpeed { get; set; }
+        public float? DiveSink { get; set; }
+        public string? Model { get; set; }
     }
 
     /// <summary>The <c>equip.fists</c> object's fields: <c>damage</c> and <c>undeadDamage</c>, whole hit points 0..5 a punch
@@ -485,11 +501,25 @@ public sealed class ItemDefinition
     }
 
     /// <summary>The <c>equip.grapple</c> object's fields: <c>reach</c>, how far the hook flies and the rope lets out in
-    /// blocks (4..64), and <c>reelSpeed</c>, the top speed holding the key reels in at in blocks a second (2..40).</summary>
+    /// blocks (4..64), and <c>reelSpeed</c>, the top speed holding the key reels in at in blocks a second (2..40), both
+    /// required; <c>hookModel</c> and <c>ropeModel</c>, the Blockbench projects it is drawn with (default the iron hook on
+    /// hemp rope), and <c>strike</c>, what its tip does to a mob it meets (default: it flies past them).</summary>
     public sealed class GrappleDefinition
     {
         public float? Reach { get; set; }
         public float? ReelSpeed { get; set; }
+        public string? HookModel { get; set; }
+        public string? RopeModel { get; set; }
+        public HookStrikeDefinition? Strike { get; set; }
+    }
+
+    /// <summary>The <c>equip.grapple.strike</c> object's fields, all required: <c>damage</c> (1..20), and the status
+    /// <c>effect</c> the blow leaves for <c>seconds</c> (0.5..20). See <see cref="Items.HookStrike"/>.</summary>
+    public sealed class HookStrikeDefinition
+    {
+        public int? Damage { get; set; }
+        public string? Effect { get; set; }
+        public float? Seconds { get; set; }
     }
 
     /// <summary>One passive trigger of a piece of gear: when it fires and what it does.</summary>

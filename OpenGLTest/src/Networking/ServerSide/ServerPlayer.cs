@@ -512,7 +512,7 @@ public sealed class ServerPlayer : IMobTarget
             NetValidation.AllowedDistance(stateGapSeconds, NetworkConfig.NetMaxMoveBlocksPerSecond),
             cushioned: onPlatform || PlayerBodyProbe.LandingCushioned(Position, chunks),
             fallImmune: Status.Effects.FallImmune,
-            caught: PlayerBodyProbe.HoldsFall(Position, chunks) || HangsOnLedge(chunks) || Riding || Grapple.Anchor != null);
+            caught: PlayerBodyProbe.HoldsFall(Position, chunks) || HangsOnLedge(chunks) || Riding || Grapple.Anchor != null || Glide.IsOpen);
         // Worn no_fall_damage gear (the feather charm) negates the blow; read from the inventory itself, so it holds
         // even before the first status tick applied the gear, and a negated fall never dirties the status
         if (fall > 0 && !Inventory.Equipment.Has(GearAbility.NoFallDamage))
@@ -664,6 +664,7 @@ public sealed class ServerPlayer : IMobTarget
         _fall.Reset(eye.Y - Camera.EyeHeight, grounded: false);
         Movement.Reset();
         Grapple.Clear();
+        Glide.Clear();
     }
 
     /// <summary>
@@ -678,6 +679,18 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>The hook this player may throw: the one worn in its grapple slot, while it is alive, on foot and not
     /// flying; null otherwise.</summary>
     public GrappleProfile? WornGrapple => IsDead || Riding || Flying ? null : Inventory.Equipment.Grapple;
+
+    /// <summary>The player's open glider as the server accepted it (<see cref="GlideClaim"/>): it holds the fall and both
+    /// hands, and the others are shown it.</summary>
+    public GlideClaim Glide { get; } = new();
+
+    /// <summary>The glider this player may open: the one it wears, while it is alive, on foot and not flying; null
+    /// otherwise.</summary>
+    public GearItem? WornGlider => IsDead || Riding || Flying ? null : Inventory.Equipment.Glider;
+
+    /// <summary>Whether both hands are taken, on a ledge or on an open glider: its world intents that need one are refused
+    /// meanwhile (<see cref="IntentReplay"/>).</summary>
+    public bool HandsTaken => LedgeClaimed || Glide.IsOpen;
 
     /// <summary>Whether the player sits on a mount (<see cref="Player.Riding.Rides"/>): it neither falls nor lands.</summary>
     public bool Riding { get; set; }
@@ -709,8 +722,8 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>
     /// Whether this player may be on a ledge as the server sees it: its client reports a hold, its worn gear grants
     /// <see cref="GearAbility.LedgeClimb"/> and it is not flying. The movement rules take such a body as held only where
-    /// the cells really make a ledge (<see cref="LedgeRules.HoldsBody"/>, <see cref="HoldsLedge"/>); its world intents
-    /// that need a hand are refused meanwhile (<see cref="IntentReplay"/>).
+    /// the cells really make a ledge (<see cref="LedgeRules.HoldsBody"/>, <see cref="HoldsLedge"/>); its hands are
+    /// taken meanwhile (<see cref="HandsTaken"/>).
     /// </summary>
     public bool LedgeClaimed => LedgeReport != 0 && !Flying && Inventory.Equipment.Has(GearAbility.LedgeClimb);
 

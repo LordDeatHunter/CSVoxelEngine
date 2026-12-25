@@ -71,7 +71,7 @@ OpenGLTest/
       ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the circle screen, pick a tab or row,
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components
-      WorldAmbience.cs         # the surface ambience and rain bed, driven from the frame's lighting while a world plays, silenced on the menus;
+      WorldAmbience.cs         # the surface ambience, the rain bed and the glider's wind, driven from the frame's lighting while a world plays, silenced on the menus;
                                #   starts the ambience decode once the first world's ready sphere has meshed
       LoadingCover.cs          # the loading screen over a playing world: advances its mosaic reveal, draws it, releases
                                #   what the reveal held
@@ -91,6 +91,7 @@ OpenGLTest/
       AmbienceManager.cs       # the surface ambience: random day/night clips, decoded once LoadClips asks, faded out underground and under water
       AmbienceScheduler.cs     # when the next ambience clip starts and from which pool (device-free, tested)
       RainAmbience.cs          # the rain loop: as loud as the eye's rain, faded by depth and through the clouds, muffled by sky light
+      GlideWind.cs             # the wind past an open glider: the rain loop low-passed, louder and brighter with the speed
       AudioDevice.cs           # the shared OpenAL Soft device and context (refcounted; natives for Windows, Linux, macOS);
                                #   asks for or forbids HRTF (SetHrtf, live through alcResetDeviceSOFT) and logs its status;
                                #   moves to the system's new default output (FollowDefaultOutput)
@@ -449,6 +450,7 @@ OpenGLTest/
       LedgeConfig.cs           # the ledge climb: grab reach and facing, hang height, climb and slide speeds, drains, server slack
       GrappleConfig.cs         # the grappling hook: flight and return speeds, tap time, cooldown, shortest rope, reel and
                                #   extend rates, swing push and drag, substep, release hop, line-cut time, server slack
+      GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, reopen rest, the server's slack
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap
       SwimConfig.cs            # swimming: stroke time, paddle and boost speeds, the speed cap, glide drag and paddle pickup,
                                #   backing share, the surface dive pitch and the dive heading share
@@ -494,7 +496,8 @@ OpenGLTest/
                                #   a volley's arrows, spread and pin)
       BladeParser.cs           # an item's blade object -> BladeHold (the grip texel, the sharp side, a flipped hold)
       RodParser.cs             # an item's rod and bait objects -> RodProfile (cast speed, line, the held model's tip) and BaitProfile
-      GrappleParser.cs         # a grapple-slot item's equip.grapple object -> GrappleProfile (reach, reel speed), checked against the slot
+      GrappleParser.cs         # a grapple-slot item's equip.grapple object -> GrappleProfile (reach, reel speed, models, strike), checked against the slot
+      GlideParser.cs           # an accessory's equip.glide object -> GlideProfile (speeds, sinks, model), checked against the slot
       FistsParser.cs           # a gloves item's equip.fists object -> FistProfile (bare-fist damage, undead share, block share, onHit), checked against the slot
       PassiveParser.cs         # passive objects (equip.passives, a blade's onHit, equip.fists.onHit) -> GearPassive, with their refusals
       ThrowModelParser.cs      # an item's throwModel object -> ThrowModel (the flight-only shape and how it turns), with its refusals

@@ -108,6 +108,8 @@ internal sealed class PlayerSessions
         var mountExhausted = reader.ReadByte() != 0;
         // The grappling hook the client reports (GrappleClaim): judged before the move it was made with
         var grapple = GrappleNetCodec.Read(reader);
+        // Whether the client's glider is open (GlideClaim): judged by the move it was made with
+        var gliding = reader.ReadByte() != 0;
         if (_state.Players.TryGetValue(client.Id, out var current))
         {
             if (current.Riding && !_state.World.Railway.Riding.HoldsRider(current.Id, out _))
@@ -132,6 +134,8 @@ internal sealed class PlayerSessions
             }
             // A body let go of a rope may fling up as high as the rope could have swung it
             if (letGo) current.Movement.GrantLift(GrappleClaim.ReleaseLift(hook));
+            var previousEye = current.Position;
+            var gap = _state.Elapsed - current.LastStateAt;
 
             // A dead player stays where it died until it respawns, whatever its client
             // simulated meanwhile, and a corrected one where it was snapped to until its
@@ -145,10 +149,8 @@ internal sealed class PlayerSessions
                 // always advances, so refused states cannot accumulate time until a
                 // teleport fits.
                 var chunks = _state.World.GetChunkManager();
-                var gap = _state.Elapsed - current.LastStateAt;
                 // A body standing on a platform mob (a sky jellyfish's bell) is held by it
                 var platforms = _state.World.Mobs;
-                var previousEye = current.Position;
                 // A rider is judged as its mount (Rides, MountMoveRules), which moves under it
                 Vector3 accepted;
                 // A cart rider sits where its cart is: the server's own seat, whatever the client reported
@@ -165,6 +167,8 @@ internal sealed class PlayerSessions
                 current.Position = accepted;
                 // The client holds its body again: the server's own gravity lets go
                 current.StaleFallSpeed = 0f;
+                // Judged before the fall is observed, which an open glider holds
+                JudgeGlide(client, current, gliding, gap, previousEye, chunks);
                 switch (verdict)
                 {
                     case MoveVerdict.Rejected:
@@ -185,6 +189,8 @@ internal sealed class PlayerSessions
                 if (verdict != MoveVerdict.Rejected)
                     BreakSwumPads(current, previousEye, chunks);
             }
+            else
+                JudgeGlide(client, current, gliding, gap, previousEye, _state.World.GetChunkManager());
             current.LastStateAt = _state.Elapsed;
             // Between intents the context stands where the player does (a pour bound to
             // the player follows it)
@@ -194,6 +200,18 @@ internal sealed class PlayerSessions
             if (current.ShouldReportModes(requested))
                 SendPlayerStatus(client, current);
         }
+    }
+
+    // Judges the glider a state reports by the move it was accepted with; a refused one is told to its client, which folds it
+    private void JudgeGlide(ClientConnection client, ServerPlayer player, bool reported, double gap, Vector3 from,
+        ChunkManager chunks)
+    {
+        var inWater = PlayerBodyProbe.IsKnown(player.Position, chunks) && PlayerBodyProbe.InWater(player.Position, chunks);
+        if (player.Glide.Judge(reported, _state.Elapsed, gap, from, player.Position, inWater,
+                player.WornGlider?.Info.Glide, player.Status.Health))
+            return;
+        using var refused = new PacketWriter(NetMessage.GlideRefused);
+        client.Send(refused.ToArray());
     }
 
     private static MoveVerdict Seat(Vector3 seat, out Vector3 accepted)
@@ -465,7 +483,9 @@ internal sealed class PlayerSessions
         }
         var fallSpeed = player.StaleFallSpeed;
         player.Position = StaleStateGravity.Step(player.Position, ref fallSpeed, (float)deltaTime, chunks, out var landed);
-        player.StaleFallSpeed = fallSpeed;
+        // Under an open glider it comes down no faster than the glider sinks
+        player.StaleFallSpeed = player.Glide.IsOpen && player.WornGlider?.Info.Glide is { } wing
+            ? MathF.Min(fallSpeed, wing.Sink) : fallSpeed;
         PressOnLanding(player, player.ObserveAcceptedState(chunks, deltaTime, platforms));
         if (landed && _state.Clients.TryGetValue(player.Id, out var client))
             SendPlayerCorrection(client, player.IssueCorrection(), player.Position);
@@ -551,6 +571,10 @@ internal sealed class PlayerSessions
                 player.Context.Charge.Look(_state.Elapsed)));
             // Its grappling hook, which the others draw with its rope and the arm along it
             GrappleNetCodec.Write(writer, player.Grapple.Look);
+            // Which hook it threw, whose look and rope the others draw (0 while none is out)
+            writer.WriteId(player.Grapple.Look.IsOut ? player.Inventory.Equipment.GrappleItem?.Id ?? 0 : (ushort)0);
+            // The glider it holds open, which the others draw over it (0 for none)
+            writer.WriteId(player.Glide.IsOpen ? player.WornGlider?.Id ?? 0 : (ushort)0);
             // The tap hole its sap extractor drains, which the others see it hold the tool to and latex drip from
             var tap = _state.World.Taps.FlowingHoleOf(player.Context);
             writer.Write(tap.HasValue);

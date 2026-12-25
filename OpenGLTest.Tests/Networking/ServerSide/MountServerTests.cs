@@ -134,6 +134,8 @@ public sealed class MountServerTests : IDisposable
             w.Write((byte)0);
             w.Write(mountStamina);
             w.Write((byte)(exhausted ? 1 : 0));
+            // No hook out, no glider open
+            w.Write((byte)0);
             w.Write((byte)0);
         });
 

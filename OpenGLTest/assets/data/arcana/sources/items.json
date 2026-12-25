@@ -417,6 +417,14 @@
       "hunger": 12,
       "air": 8
     },
+    "vine_whip": {
+      "growth": 16,
+      "hunger": 12
+    },
+    "leaf_glider": {
+      "growth": 12,
+      "air": 16
+    },
     "webshot_bow": {
       "hunger": 8,
       "air": 8,

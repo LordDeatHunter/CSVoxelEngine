@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities;
 
 namespace VoxelEngine.Player.Grapple;
 
@@ -19,15 +21,15 @@ internal sealed class GrappleMotion
     /// <summary>
     /// The hook's frame of input (<see cref="GrappleHook"/>): [R] throws, holds, reels and lets go, crouch + [R] lets rope
     /// out; flight lets go of it. Returns whether <paramref name="jumpPressed"/>, a fresh jump, let go of a holding hook:
-    /// it is then spent, no ground or air jump.
+    /// it is then spent, no ground or air jump. <paramref name="mobs"/> are the living ones a striking hook may meet.
     /// </summary>
-    public bool Update(Camera camera, float deltaTime, IKeyboard keyboard, ChunkManager chunks, bool jumpPressed,
-        ref Vector3 velocity)
+    public bool Update(Camera camera, float deltaTime, IKeyboard keyboard, ChunkManager chunks,
+        IReadOnlyList<Mob>? mobs, bool jumpPressed, ref Vector3 velocity)
     {
         var hook = camera.Grapple;
         var held = hook.IsAttached;
         hook.Update(deltaTime, keyboard.IsKeyPressed(Key.R), keyboard.IsKeyPressed(Key.ControlLeft), camera.Position,
-            camera.ViewDirection, camera.IsFlying ? null : camera.GearGrapple, chunks);
+            camera.ViewDirection, camera.IsFlying ? null : camera.GearGrapple, chunks, mobs);
         Coasting |= held && !hook.IsAttached && !camera.IsGrounded;
         if (!hook.IsAttached || !jumpPressed) return false;
         Coasting = !camera.IsGrounded;

@@ -226,6 +226,12 @@ public class PlayerModel
     /// <summary>The left arm reaching along a grappling hook's rope.</summary>
     internal ReachPose GrappleArm { get; } = new();
 
+    /// <summary>Both arms on a glider held open overhead, the body hanging under it.</summary>
+    internal GlidePose Glide { get; } = new();
+
+    /// <summary>Whether both hands are on a ledge or a glider, so nothing else is drawn in them.</summary>
+    internal bool HidesHeld => Ledge.HidesHeld || Glide.HidesHeld;
+
     /// <summary>The right arm holding a sap extractor against a tap hole.</summary>
     internal ReachPose TapArm { get; } = new();
 
@@ -312,6 +318,10 @@ public class PlayerModel
     /// <summary>Sets the grappling hook the left arm reaches along the rope toward (<see cref="ReachPose"/>): whether
     /// one is out, and where it is in the world.</summary>
     public void SetGrapple(bool active, Vector3 hook) => GrappleArm.Set(active, hook);
+
+    /// <summary>Sets the glide the pose follows (<see cref="GlidePose"/>): whether a glider is held open overhead, how far
+    /// it banks (-1 left .. 1 right) and how fast it flies (0..1).</summary>
+    public void SetGlide(bool open, float bank, float speedShare) => Glide.Set(open, bank, speedShare);
 
     /// <summary>Sets the tap the right arm reaches for (<see cref="ReachPose"/>): whether a sap extractor in the right
     /// hand drains a tap hole, and the point on the bark it is held against.</summary>
@@ -721,6 +731,7 @@ public class PlayerModel
         _guardBlend = MathUtils.Damp(_guardBlend, _guardTarget, ArmOverlays.GuardBlendRate, deltaTime);
         Ledge.Step(deltaTime);
         GrappleArm.Update(deltaTime);
+        Glide.Step(deltaTime);
         TapArm.Update(deltaTime);
         Ride.Step(deltaTime);
         Book.Step(deltaTime);
@@ -1056,6 +1067,15 @@ public class PlayerModel
     public Matrix4x4 GetOffhandAnchorMatrix(Vector3 eyePos, float yawDeg, float backOffset = 0f,
         float pitchDeg = 0f)
         => Matrices.GetOffhandAnchorMatrix(eyePos, yawDeg, backOffset, pitchDeg);
+
+    /// <summary>The matrix a glider's model is drawn with (<see cref="GlidePose.LeafFrame"/>), between the two fists as
+    /// they are posed.</summary>
+    public Matrix4x4 GetGliderMatrix(Vector3 eyePos, float yawDeg, float backOffset = 0f, float pitchDeg = 0f)
+    {
+        var right = GetHandAnchorMatrix(eyePos, yawDeg, backOffset, pitchDeg).Translation;
+        var left = GetOffhandAnchorMatrix(eyePos, yawDeg, backOffset, pitchDeg).Translation;
+        return Glide.LeafFrame((right + left) * 0.5f, -(DrawnBodyYaw(yawDeg) + 90f) * MathF.PI / 180f, pitchDeg);
+    }
 
     /// <summary>Mesh name per draw; arms/legs draw one mesh twice (left + right matrices).</summary>
     public static readonly string[] BodyParts =

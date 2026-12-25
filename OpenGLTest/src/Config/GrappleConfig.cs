@@ -20,6 +20,21 @@ public static class GrappleConfig
     /// <summary>Seconds after a throw before the next one: what the server allows, and the client keeps to.</summary>
     public const float CooldownSeconds = 0.3f;
 
+    /// <summary>Seconds after a throw that struck a mob before the next one: a striking hook is no fast weapon.</summary>
+    public const float StrikeRestSeconds = 0.8f;
+
+    /// <summary>Half the edge of the box a striking hook's tip meets a mob with.</summary>
+    public const float TipHalfExtent = 0.2f;
+
+    /// <summary>That half edge as the server checks a client's strike: the mob may have moved since the client saw it hit.</summary>
+    public const float ServerTipHalfExtent = 0.4f;
+
+    /// <summary>The step a striking hook's path is searched for a mob at.</summary>
+    public const float StrikeProbeBlocks = 0.3f;
+
+    /// <summary>The shove a striking hook gives a mob, away from its thrower.</summary>
+    public const float StrikeShoveSpeed = 2f;
+
     /// <summary>How far below the eye the rope is tied to the body (the hand it was thrown from).</summary>
     public const float HandDropBlocks = 0.5f;
 

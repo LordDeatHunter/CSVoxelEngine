@@ -13,6 +13,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Player.Climate;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Player.Glide;
 using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
@@ -297,6 +298,7 @@ internal sealed class LocalPlayer
         Camera.GearLedgeClimb = !_health.IsDead && Inventory.Equipment.Has(GearAbility.LedgeClimb);
         // A dead body lets go of the hook too, and one in the grapple slot is what [R] throws
         Camera.GearGrapple = _health.IsDead ? null : Inventory.Equipment.Grapple;
+        Camera.GearGlide = _health.IsDead ? null : Inventory.Equipment.Glider?.Info.Glide;
         Camera.GearWaterSight = Inventory.Equipment.Has(GearAbility.ClearWaterSight);
         Camera.IsWispFriend = Inventory.Equipment.Has(GearAbility.WispFriend);
         Camera.FeetCovered = Inventory.Equipment.Wears(GearSlot.Feet);
@@ -445,6 +447,17 @@ internal sealed class LocalPlayer
             _world.Sounds.PlayAt(GrappleRules.BiteSfx(hook.Tip, chunkManager), hook.Tip);
         _lastGrappleThrows = hook.ThrowCount;
         _lastGrappleBites = hook.BiteCount;
+        if (hook.StrikeCount != _lastHookStrikes && !_serverMode) HookStrikes.Local(_world, hook);
+        _lastHookStrikes = hook.StrikeCount;
+        // The glider: both arms hold it overhead, and it rustles open and shut (the others hear theirs from ClientMirror)
+        var glide = Camera.Glide;
+        Player.SetGlide(glide.IsOpen, glide.Bank, glide.SpeedShare);
+        if (glide.OpenCount != _lastGlideOpens && !_serverMode)
+            _world.Sounds.Play(GlideRules.OpenSfx, GlideConfig.RustleVolume);
+        if (glide.FoldCount != _lastGlideFolds && !_serverMode)
+            _world.Sounds.Play(GlideRules.FoldSfx, GlideConfig.RustleVolume);
+        _lastGlideOpens = glide.OpenCount;
+        _lastGlideFolds = glide.FoldCount;
         // A swim stroke the physics just started thrusts the arms out on the same frame.
         var strokes = Camera.SwimStrokeCount;
         if (strokes != _lastSwimStrokes) Player.TriggerSwimStroke();
@@ -500,6 +513,9 @@ internal sealed class LocalPlayer
     private int _lastLedgeGrabs;
     private int _lastGrappleThrows;
     private int _lastGrappleBites;
+    private int _lastHookStrikes;
+    private int _lastGlideOpens;
+    private int _lastGlideFolds;
 
     private bool _equipTracked;
 
@@ -609,10 +625,11 @@ internal sealed class LocalPlayer
     /// <summary>
     /// Plays the player's hurt feedback: the torso flinches away from the blow and the view rolls
     /// and dips. <paramref name="fromMob"/> finds the nearest living mob and reads the blow's
-    /// direction off it; a fall or lava burn has none and just rocks the body back.
+    /// direction off it; a fall or lava burn has none and just rocks the body back. A blow folds an open glider.
     /// </summary>
     internal void NotifyPlayerHurt(bool fromMob)
     {
+        Camera.Glide.Fold();
         _world.Sounds.Play(_health.IsDead ? SfxLibrary.PlayerDeathGroup : SfxLibrary.PlayerHurtGroup);
         if (!fromMob)
         {
@@ -723,7 +740,7 @@ internal sealed class LocalPlayer
             cushioned: Camera.IsOnPlatform || PlayerBodyProbe.LandingCushioned(Camera.Position, chunkManager),
             fallImmune: _health.Effects.FallImmune,
             caught: PlayerBodyProbe.HoldsFall(Camera.Position, chunkManager) || Camera.Ledge.IsActive || Camera.Ride != null
-                    || Camera.Grapple.IsAttached || Camera.Seat != null);
+                    || Camera.Grapple.IsAttached || Camera.Glide.IsOpen || Camera.Seat != null);
         // Worn no_fall_damage gear negates the blow inside PlayerHealth.TakeDamage; the landing still counts
         if (damage > 0)
             _health.TakeDamage(damage, DamageSource.Fall);

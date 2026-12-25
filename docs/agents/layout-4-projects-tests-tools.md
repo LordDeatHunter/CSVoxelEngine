@@ -219,6 +219,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
                                #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
+                               #   the vine whip's strike, an open glider and the antler bow's volley: GardenRewardServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
                                #   a circle bound on the server, a refused bind, a held spray seen by a second client and
                                #   a first cast told to the caster alone: SpellCircleServerTests;
@@ -243,7 +244,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   array size both shader stages declare (LavaStirTests)
     Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write
   Player/                      # camera, physics, water phases and swimming, health and fall tracking, suffocation (SuffocationTests),
-                               #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the saved-player restore,
+                               #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the glider and the
+                               #   server's check of it (GlideTests), the saved-player restore,
                                #   the bow string's geometry (BowStringTests), pick grip and recovery (PickaxeMotionTests),
                                #   eating reach and once-per-bite crumbs (EatingPoseTests), the bandage wrap's rest-to-rest
                                #   motion, winding, strip growth, heal cue, unwind and re-press (WrapPoseTests)

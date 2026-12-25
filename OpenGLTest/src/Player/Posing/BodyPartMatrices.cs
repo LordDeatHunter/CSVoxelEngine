@@ -114,6 +114,7 @@ internal sealed class BodyPartMatrices
             }
             WrapArm(side, ref upper, ref fore);
             LedgeArm(pivot, side, ref upper, ref fore);
+            GlideArm(pivot, side, ref upper, ref fore);
             BookArm(pivot, side, ref upper, ref fore);
             // The arm now hangs off the torso, so the torso's twist turns it too. The authored poses (a blade
             // swing's sweep, the cocked throw, the cast, the punch) were tuned in body space, so while one is showing the twist
@@ -212,14 +213,30 @@ internal sealed class BodyPartMatrices
         void LedgeArm(Vector3 pivot, float side, ref Quaternion upper, ref Quaternion fore)
         {
             var ledge = _model.Ledge;
-            if (!ledge.Holds || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
+            if (ledge.Holds)
+                HoldArm(pivot, side, ledge.HandOnEdge(side), new Vector3(side * 0.35f, -1f, 0.15f), ledge.Blend, ref upper, ref fore);
+        }
+
+        // A glider's hold: both fists overhead on its grips (GlidePose.HandAt), the elbows out to the sides
+        void GlideArm(Vector3 pivot, float side, ref Quaternion upper, ref Quaternion fore)
+        {
+            var glide = _model.Glide;
+            if (glide.IsShown)
+                HoldArm(pivot, side, glide.HandAt(side), new Vector3(side, -0.4f, 0.2f), MathUtils.SmoothStep(glide.Blend),
+                    ref upper, ref fore);
+        }
+
+        // Puts the slot's fist on a point of the body's own space, its elbow toward the hint
+        void HoldArm(Vector3 pivot, float side, Vector3 at, Vector3 elbow, float weight, ref Quaternion upper,
+            ref Quaternion fore)
+        {
+            if (!Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
             var mirror = new Vector3(_model.ArmsSwapped ? -1f : 1f, 1f, 1f);
             var shoulder = pivot - Pivot("Torso") + _model.ShoulderPull(side > 0f);
-            var hand = Vector3.Transform(Vector3.Transform(ledge.HandOnEdge(side), root) + trueFeet - feet, toTorso) * mirror;
-            var (solvedUpper, solvedFore) = ArmSolver.Reach(hand - shoulder, new Vector3(side * 0.35f, -1f, 0.15f),
-                -_model.HandDepth());
-            LimbFrames.Blend(ref upper, solvedUpper, ledge.Blend);
-            LimbFrames.Blend(ref fore, solvedFore, ledge.Blend);
+            var hand = Vector3.Transform(Vector3.Transform(at, root) + trueFeet - feet, toTorso) * mirror;
+            var (solvedUpper, solvedFore) = ArmSolver.Reach(hand - shoulder, elbow, -_model.HandDepth());
+            LimbFrames.Blend(ref upper, solvedUpper, weight);
+            LimbFrames.Blend(ref fore, solvedFore, weight);
         }
 
         // The open book's hold: the hand that carries it is put under its spine (BookPose.PalmPoint), worked out in the

@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities;
 using VoxelEngine.Items;
 
 namespace VoxelEngine.Player.Grapple;
@@ -8,7 +10,8 @@ namespace VoxelEngine.Player.Grapple;
 /// <summary>
 /// The local player's grappling hook, GL-free: the [R] key read as a tap or a hold, the hook's flight, its bite and its
 /// rope. A tap throws the hook from the hand along the look; it flies out at <see cref="GrappleConfig.FlightSpeed"/> up to
-/// its reach and bites the first cell <see cref="GrappleRules.Bites"/>, or winds back. A tap while it flies, or while it
+/// its reach and bites the first cell <see cref="GrappleRules.Bites"/>, or winds back; a hook that strikes
+/// (<see cref="GrappleProfile.Strike"/>) also winds back from the first mob it meets, which it never holds. A tap while it flies, or while it
 /// holds, lets go. Held past <see cref="GrappleConfig.TapSeconds"/> while it holds, the key reels the rope in, speeding up
 /// toward the hook's reel speed and stopping <see cref="GrappleConfig.MinRopeBlocks"/> short of it; crouched, it lets
 /// rope out up to the reach instead; a hold never lets go. The hook pulls loose when its block is gone or when terrain
@@ -21,9 +24,6 @@ public sealed class GrappleHook
     private float _pressSeconds;
     private bool _pressStartedAttached;
     private float _travelled;
-    // The thrown hook's reach and top reel speed, kept from the throw
-    private float _reach;
-    private float _reelTop;
     private float _blockedSeconds;
     private float _cooldown;
 
@@ -58,13 +58,26 @@ public sealed class GrappleHook
     /// <summary>Moves on every bite.</summary>
     public int BiteCount { get; private set; }
 
+    /// <summary>Moves every time a striking hook meets a mob (<see cref="Struck"/>), so its blow is dealt once
+    /// (<see cref="HookStrikes"/>).</summary>
+    public int StrikeCount { get; private set; }
+
+    /// <summary>The mob the hook struck last.</summary>
+    public Mob? Struck { get; private set; }
+
+    /// <summary>The hook thrown last, whatever is worn since: its reach, its reel, its look and its blow.</summary>
+    public GrappleProfile? Thrown { get; private set; }
+
+    private float Reach => Thrown?.Reach ?? 0f;
+
     /// <summary>
     /// One frame of the hook. <paramref name="keyDown"/> is the hook key, <paramref name="crouch"/> the crouch key,
     /// <paramref name="eye"/> and <paramref name="look"/> the body's eye and unit look, <paramref name="hook"/> the worn
-    /// hook (null for none, which lets go of a held or flying hook and throws nothing).
+    /// hook (null for none, which lets go of a held or flying hook and throws nothing), <paramref name="mobs"/> the living
+    /// mobs a striking hook may meet.
     /// </summary>
     public void Update(float deltaTime, bool keyDown, bool crouch, Vector3 eye, Vector3 look, GrappleProfile? hook,
-        ChunkManager chunks)
+        ChunkManager chunks, IReadOnlyList<Mob>? mobs = null)
     {
         _cooldown = MathF.Max(0f, _cooldown - deltaTime);
         if (hook == null && State is GrappleState.Flying or GrappleState.Attached) LetGo();
@@ -86,7 +99,7 @@ public sealed class GrappleHook
         switch (State)
         {
             case GrappleState.Flying:
-                Fly(deltaTime, hand, chunks);
+                Fly(deltaTime, hand, chunks, mobs);
                 break;
             case GrappleState.Returning:
                 WindBack(deltaTime, hand);
@@ -122,20 +135,33 @@ public sealed class GrappleHook
         Direction = Vector3.Normalize(look);
         Tip = hand;
         _travelled = 0f;
-        _reach = hook.Reach;
-        _reelTop = hook.ReelSpeed;
+        Thrown = hook;
         _cooldown = GrappleConfig.CooldownSeconds;
         ThrowCount++;
     }
 
-    private void Fly(float deltaTime, Vector3 hand, ChunkManager chunks)
+    private void Fly(float deltaTime, Vector3 hand, ChunkManager chunks, IReadOnlyList<Mob>? mobs)
     {
-        var step = MathF.Min(GrappleConfig.FlightSpeed * deltaTime, _reach - _travelled);
-        if (GrappleRules.FirstBite(Tip, Direction, step, chunks) is { } bite)
+        var step = MathF.Min(GrappleConfig.FlightSpeed * deltaTime, Reach - _travelled);
+        var met = GrappleRules.FirstBite(Tip, Direction, step, chunks);
+        if (Thrown?.Strike != null)
+        {
+            var clear = met is { } wall ? Vector3.Distance(Tip, wall) : step;
+            if (GrappleRules.FirstMob(Tip, Direction, clear, GrappleConfig.TipHalfExtent, mobs) is var (mob, point))
+            {
+                Tip = point;
+                Struck = mob;
+                StrikeCount++;
+                _cooldown = GrappleConfig.StrikeRestSeconds;
+                LetGo();
+                return;
+            }
+        }
+        if (met is { } bite)
         {
             State = GrappleState.Attached;
             Tip = bite;
-            RopeLength = MathF.Min(_reach, MathF.Max(GrappleConfig.MinRopeBlocks, Vector3.Distance(hand, bite)));
+            RopeLength = MathF.Min(Reach, MathF.Max(GrappleConfig.MinRopeBlocks, Vector3.Distance(hand, bite)));
             ReelSpeed = 0f;
             IsReeling = false;
             _blockedSeconds = 0f;
@@ -144,7 +170,7 @@ public sealed class GrappleHook
         }
         Tip += Direction * step;
         _travelled += step;
-        if (_travelled >= _reach - 1e-4f) State = GrappleState.Returning;
+        if (_travelled >= Reach - 1e-4f) State = GrappleState.Returning;
     }
 
     private void WindBack(float deltaTime, Vector3 hand)
@@ -180,13 +206,13 @@ public sealed class GrappleHook
             RopeLength = MathF.Max(GrappleConfig.MinRopeBlocks, MathF.Min(RopeLength, Vector3.Distance(hand, Tip)));
             // It speeds up toward its top speed, and brakes as hard as it sped up to arrive at the stop at rest
             var braking = MathF.Sqrt(2f * GrappleConfig.ReelAcceleration * (RopeLength - GrappleConfig.MinRopeBlocks));
-            ReelSpeed = MathF.Min(MathF.Min(_reelTop, ReelSpeed + GrappleConfig.ReelAcceleration * deltaTime), braking);
+            ReelSpeed = MathF.Min(MathF.Min(Thrown?.ReelSpeed ?? 0f, ReelSpeed + GrappleConfig.ReelAcceleration * deltaTime), braking);
             RopeLength = MathF.Max(GrappleConfig.MinRopeBlocks, RopeLength - ReelSpeed * deltaTime);
             IsReeling = true;
             return;
         }
         ReelSpeed = 0f;
         IsReeling = false;
-        if (held) RopeLength = MathF.Min(_reach, RopeLength + GrappleConfig.ExtendSpeed * deltaTime);
+        if (held) RopeLength = MathF.Min(Reach, RopeLength + GrappleConfig.ExtendSpeed * deltaTime);
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.Config;
 using VoxelEngine.Items;
 using VoxelEngine.Player.Climate;
@@ -19,6 +20,7 @@ public sealed class Equipment
     private GearStats _stats;
     private GearAbility _abilities;
     private ClimateProtection _climate;
+    private GearItem? _glider;
 
     internal Equipment(Inventory inventory) => _inventory = inventory;
 
@@ -127,8 +129,22 @@ public sealed class Equipment
         }
     }
 
+    /// <summary>The item worn in the grapple slot, or null when none is.</summary>
+    public GearItem? GrappleItem => StackAt(GearConfig.GrappleSlotIndex)?.Item as GearItem;
+
     /// <summary>The grappling hook worn in the grapple slot, or null when none is.</summary>
-    public GrappleProfile? Grapple => (StackAt(GearConfig.GrappleSlotIndex)?.Item as GearItem)?.Info.Grapple;
+    public GrappleProfile? Grapple => GrappleItem?.Info.Grapple;
+
+    /// <summary>The first worn piece that glides (<see cref="GearInfo.Glide"/>), or null, found only when what is worn
+    /// changes.</summary>
+    public GearItem? Glider
+    {
+        get
+        {
+            Refresh();
+            return _glider;
+        }
+    }
 
     /// <summary>What the gloves worn add to a bare hand, or null when none are worn or they add nothing.</summary>
     public FistProfile? Fists => (StackAt((int)GearSlot.Gloves)?.Item as GearItem)?.Info.Fists;
@@ -154,6 +170,7 @@ public sealed class Equipment
         _stats = GearStatsCalculator.Compute(Worn());
         _abilities = GearStatsCalculator.Abilities(Worn());
         _climate = GearStatsCalculator.Climate(Worn());
+        _glider = Worn().Select(stack => stack.Item).OfType<GearItem>().FirstOrDefault(gear => gear.Info.Glide != null);
         _statsVersion = Version;
     }
 
