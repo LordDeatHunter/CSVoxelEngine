@@ -858,7 +858,6 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **The pharaoh's rise** - `pyramid_slab` (the slab grinding), `pyramid_slab_land`, `pharaoh_stir` (its eyes catching) and
   `pharaoh_rise`, sfxer patches. The judge hears an explosion in the slab's two and a magic spell in the pharaoh's.
   Wanted: a recorded heavy stone drag and thud, and a dry, breathy groan.
-||||||| 5226b7f38
 - [ ] **Boss music** - `OpenGLTest/assets/sfx/music/` `old_bloom`, `antlered_one`, `skeleton_king`, `pharaoh`,
   `magma_elemental` and `sandworm` (.mp3): scores written in code (`tools/sfx-patches/scores/`) for recorded CC0 instruments.
   Nobody has listened to them: they were checked by measurement and sfxer's `judge` alone. Wanted: a composer's ear on

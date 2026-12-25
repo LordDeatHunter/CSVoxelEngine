@@ -101,7 +101,7 @@ internal sealed class TowerTremorEffects(Camera camera, TowerManager towers, Chu
             if (FindSpot(tower, random) is not { } spot) continue;
             var drift = spot.Outward * (TowerSceneConfig.DustDrift * (0.3f + 0.7f * random.NextSingle()));
             var fall = TowerSceneConfig.DustFall * (0.5f + 0.5f * random.NextSingle());
-            // One trickle: its puffs hang under each other, the upper ones behind
+            // One trickle: its puffs hang under each other for as long as there is wall behind them
             var at = spot.At;
             var tint = TintOf(spot.Block, random);
             var aside = new Vector3(-spot.Outward.Z, 0f, spot.Outward.X);
@@ -109,8 +109,10 @@ internal sealed class TowerTremorEffects(Camera camera, TowerManager towers, Chu
             {
                 var speed = fall * (0.8f + 0.6f * random.NextSingle());
                 puffs.Add(FireParticle.StoneDust(at, drift - Vector3.UnitY * speed, tint, random));
-                at += aside * (0.7f * (random.NextSingle() - 0.5f))
-                      - Vector3.UnitY * (TowerSceneConfig.DustTrickleSpacing * (0.3f + 1.4f * random.NextSingle()));
+                at.Y -= TowerSceneConfig.DustTrickleSpacing * (0.3f + 1.4f * random.NextSingle());
+                var next = at + aside * (0.7f * (random.NextSingle() - 0.5f));
+                if (at.Y < tower.Floors[0].BottomY + 1 || BlockType.IsSolid(BlockAt(next))) break;
+                at = next;
             }
             if (random.NextSingle() < TowerSceneConfig.DustGritShare)
                 grit.Puff(spot.At, spot.At, spot.Block, 1, TowerSceneConfig.DustGritSpeed, TowerSceneConfig.DustGritSize, random,

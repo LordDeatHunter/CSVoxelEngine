@@ -175,6 +175,7 @@ public sealed class TowerDomeFallTests
             using var writer = new PacketWriter(NetMessage.StationState);
             from.WriteNet(writer);
             using var reader = new PacketReader(writer.ToArray());
+            Assert.Equal(NetMessage.StationState, reader.Message);
             to.ReadNet(reader);
         }
 
