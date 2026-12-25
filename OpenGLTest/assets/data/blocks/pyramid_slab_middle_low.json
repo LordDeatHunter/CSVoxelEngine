@@ -1,0 +1,18 @@
+{
+  // The lowest row of the middle of the slab that seals a pyramid's burial chamber while its pharaoh is fought (ChamberSeal):
+  // part of a winged scarab three by three blocks large. It comes out of the lintel and goes back into it, and a save never
+  // holds one (fightSeal). Site-locked like the plain bricks.
+  "name": "Burial Slab",
+  "model": {
+    "parent": "block/cube",
+    "textures": {
+      "north": "pyramid_slab_middle_low", "south": "pyramid_slab_middle_low", "west": "pyramid_slab_middle_low",
+      "east": "pyramid_slab_middle_low", "up": "pyramid_bricks", "down": "pyramid_bricks"
+    }
+  },
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "fightSeal": true
+}

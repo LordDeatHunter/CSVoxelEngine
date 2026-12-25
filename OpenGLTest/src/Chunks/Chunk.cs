@@ -530,13 +530,14 @@ public class Chunk : IDisposable
     /// Copies this chunk's blocks and state into a <see cref="ChunkSnapshot"/> for the save
     /// writer and clears <see cref="ModifiedSinceSave"/>. Copies only (a storage clone, no name
     /// palette, no Deflate): the encoding happens on the writer thread. Main thread only, since that is the only
-    /// thread that edits blocks, so the copy is consistent.
+    /// thread that edits blocks, so the copy is consistent. A fight's slab is left out (<see cref="FightSealFilter"/>).
     /// </summary>
     /// <param name="playerPlaced">The chunk's player-placed cells as local <see cref="Idx"/>
     /// indices (the chunk manager owns that set), or null.</param>
     internal ChunkSnapshot TakeSnapshot(ushort[]? playerPlaced)
     {
-        var snapshot = new ChunkSnapshot(_blocks.Clone(), (byte[]?)_state?.Clone(),
+        var state = (byte[]?)_state?.Clone();
+        var snapshot = new ChunkSnapshot(FightSealFilter.Without(_blocks.Clone(), state), state,
             playerPlaced is { Length: > 0 } ? (ushort[])playerPlaced.Clone() : null);
         ModifiedSinceSave = false;
         return snapshot;

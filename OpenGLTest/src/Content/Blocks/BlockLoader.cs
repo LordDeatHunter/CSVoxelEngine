@@ -242,6 +242,7 @@ internal static class BlockLoader
             Upgrades = StationUpgradeParser.Parse(definition, horizontalFacing, path, ResolveModel),
             IsBellows = definition.Bellows ?? false,
             Withers = definition.Withers ?? false,
+            IsFightSeal = definition.FightSeal ?? false,
             FluidOutlet = definition.FluidOutlet ?? false,
             IsFaucet = definition.Faucet ?? false,
             SpellBuilder = definition.SpellBuilder ?? false,

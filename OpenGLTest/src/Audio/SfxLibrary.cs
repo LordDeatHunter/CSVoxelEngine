@@ -188,6 +188,18 @@ public static class SfxLibrary
     /// <summary>A garden boss striking the hall's floor with its whole weight.</summary>
     public const string GardenSlamGroup = "garden_slam";
 
+    /// <summary>The slab of a pyramid's burial chamber grinding down into its doorway, or back up.</summary>
+    public const string PyramidSlabGroup = "pyramid_slab";
+
+    /// <summary>That slab landing on the doorway's floor.</summary>
+    public const string PyramidSlabLandGroup = "pyramid_slab_land";
+
+    /// <summary>The pharaoh's eyes catching light on its throne.</summary>
+    public const string PharaohStirGroup = "pharaoh_stir";
+
+    /// <summary>The pharaoh rising from its throne.</summary>
+    public const string PharaohRiseGroup = "pharaoh_rise";
+
     /// <summary>A dead garden boss coming down.</summary>
     public const string GardenFallGroup = "garden_fall";
 

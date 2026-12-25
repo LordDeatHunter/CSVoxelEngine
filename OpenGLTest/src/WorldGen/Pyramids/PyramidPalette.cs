@@ -28,6 +28,9 @@ internal static class PyramidPalette
         PlugBricks = Id("pyramid_bricks_cracked");
         SandHatch = Id("pyramid_sand_hatch");
         Seal = Id("pyramid_seal");
+        SlabMiddles = SlabColumn("middle");
+        SlabNear = SlabColumn("near");
+        SlabFar = SlabColumn("far");
         Chest = Id("pyramid_chest");
         Brazier = Id("brazier");
         Sand = Id("sand");
@@ -61,6 +64,11 @@ internal static class PyramidPalette
     internal static ushort SandHatch { get; }
     internal static ushort Seal { get; }
     internal static ushort Chest { get; }
+    // The slab that seals the burial chamber for a fight, each column by row from the floor: its middle, its edge toward
+    // -X or -Z and its edge toward +X or +Z
+    private static ushort[] SlabMiddles { get; }
+    private static ushort[] SlabNear { get; }
+    private static ushort[] SlabFar { get; }
     internal static ushort Brazier { get; }
     internal static ushort Sand { get; }
     internal static ushort Rubble { get; }
@@ -79,8 +87,16 @@ internal static class PyramidPalette
     internal const int RewardTier = 1;
     internal const int TreasuryTier = 2;
 
+    /// <summary>The block of the fight's slab at <paramref name="row"/> from the floor (0..2), <paramref name="toward"/> steps
+    /// from its middle along the world axis it lies on (-1..1).</summary>
+    internal static ushort SlabBlock(int row, int toward) =>
+        (toward == 0 ? SlabMiddles : toward < 0 ? SlabNear : SlabFar)[row];
+
     /// <summary>The engine facing (north -Z 0, south +Z 1, west -X 2, east +X 3) of a front looking along world (dx, dz).</summary>
     internal static byte FacingOf(int dx, int dz) => dz < 0 ? (byte)0 : dz > 0 ? (byte)1 : dx < 0 ? (byte)2 : (byte)3;
+
+    private static ushort[] SlabColumn(string column) =>
+        [Id($"pyramid_slab_{column}_low"), Id($"pyramid_slab_{column}"), Id($"pyramid_slab_{column}_high")];
 
     private static ushort Id(string name) => ContentRegistry.RequireBlock(name).Id;
 }
