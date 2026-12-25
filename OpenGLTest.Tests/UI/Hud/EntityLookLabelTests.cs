@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Interaction;
 using VoxelEngine.UI.Hud;
@@ -39,6 +40,17 @@ public sealed class EntityLookLabelTests
         var goblin = GoblinAt(4.5f);
 
         Assert.Same(goblin, EntityLookLabel.Pick([goblin], Eye, Vector3.UnitX, Range, manager));
+    }
+
+    [Fact]
+    public void AStatueNobodyWokeIsNoMobToTheCrosshairUntilItWakes()
+    {
+        var statue = new WokenStatue(EntityRegistry.Require(WokenStatue.EntityName), new Vector3(4.5f, Eye.Y, 8.5f),
+            spawnIn: false);
+        statue.Hide();
+        Assert.Null(EntityLookLabel.Pick([statue], Eye, Vector3.UnitX, Range, EmptyArea()));
+        statue.Wake();
+        Assert.Same(statue, EntityLookLabel.Pick([statue], Eye, Vector3.UnitX, Range, EmptyArea()));
     }
 
     [Fact]

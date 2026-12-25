@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
@@ -686,6 +687,34 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.Equal(wounded, restored.Health);
         Assert.NotEqual(SandwormPhase.Thump, restored.Phase);
         Assert.Contains(restored, second.Mobs);
+        Assert.True(second.SaveAndDispose());
+    }
+
+    [Fact]
+    public void ALostGardenRoomComesBackHiddenRootedAndHarryingAsItWasLeft()
+    {
+        WritePlayerFile(new PlayerSaveData { Position = [0f, High, 0f] });
+
+        var first = NewWorld(new ChunkSaveStore(_dir));
+        Assert.True(RunUntil(first, () => first.IsLoaded, LoadWallSeconds), "the first world did not finish loading");
+        Assert.True(first.SpawnEntity(WokenStatue.EntityName, new Vector3(5f, High - 1f, 2f)));
+        Assert.True(first.GardenMobs.TrySpawn(SpitterBloom.EntityName, new Vector3(-3f, High - 1f, 2f),
+            new GardenMobState(Face: GardenFace.WallEast), out _));
+        Assert.True(first.GardenMobs.TrySpawn(MossBoar.EntityName, new Vector3(3f, High - 1f, -4f),
+            new GardenMobState(Harry: true), out _));
+        Assert.True(first.GardenMobs.TrySpawn(DriftSpore.EntityName, new Vector3(-3f, High - 1f, -4f),
+            new GardenMobState(HomeHeight: High + 1f), out _));
+        foreach (var mob in first.GardenMobs.Mobs)
+            mob.RestoreState(mob.MaxHealth - 2, mob.Facing, Vector3.Zero);
+        var saved = first.GardenMobs.Mobs.Select(m => (m.Type.Name, m.Position, m.Health, m.State)).OrderBy(m => m.Name).ToList();
+        Assert.Equal(4, saved.Count);
+        Assert.True(first.SaveAndDispose());
+
+        var second = NewWorld(new ChunkSaveStore(_dir));
+        Assert.True(RunUntil(second, () => second.IsLoaded, LoadWallSeconds), "the second world did not finish loading");
+        // Read right after the flip, before a manager has run
+        Assert.Equal(saved, second.GardenMobs.Mobs.Select(m => (m.Type.Name, m.Position, m.Health, m.State))
+            .OrderBy(m => m.Name).ToList());
         Assert.True(second.SaveAndDispose());
     }
 

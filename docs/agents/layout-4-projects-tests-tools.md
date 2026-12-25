@@ -135,6 +135,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Entities/                    # the Mob base and the shared mob rules (caps, targets, notice, interest, fall,
                                #   lava, ledge, loot, body separation, only hostiles as champions), clips and the animator, drops, projectiles,
                                #   damage numbers
+    GardenMobs/                # the Lost Garden mobs: a bloom's faces, shutting and rooting, hiding, the packed pose and the save,
+                               #   the boar's charge, dodge, stun and harrying, the spore's height band and bolt
     Goblins/                   # goblin AI, aim and stones, flee, dodge, pack alert,
                                #   torches, cave spawns, the chieftain, the content contract (mirrors src/Entities/Goblins)
     Dummies/                   # the training dummy: DamageMeterTests (the bout rule), TrainingDummyTests (never dies, moves or
@@ -311,6 +313,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Chests/                    # chests, tower chests, the underground ruin chests' cave biome tables (CaveChestTests) and
                                #   the lid: open while viewed, the wobble, the model's facing, no chunk quads (ChestLidTests),
                                #   the magnifying glass's gold and dimmed chests (ChestFilterTests)
+    Garden/                    # what wakes a hidden garden mob and what does not, the pack's call, the garrison's cap
     Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
                                #   natural spawns refused inside (PyramidManagerTests)
     Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,

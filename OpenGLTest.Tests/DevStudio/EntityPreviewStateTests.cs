@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Crawlers;
@@ -288,6 +289,11 @@ public sealed class EntityPreviewStateTests
     [InlineData(Boar.DireEntityName)]
     [InlineData(Crow.EntityName)]
     [InlineData(Dragonfly.EntityName)]
+    [InlineData(WokenStatue.EntityName)]
+    [InlineData(Thornling.EntityName)]
+    [InlineData(SpitterBloom.EntityName)]
+    [InlineData(MossBoar.EntityName)]
+    [InlineData(DriftSpore.EntityName)]
     public void EveryRealmEntityHasAPreviewMob(string name)
     {
         var state = new EntityPreviewState();
