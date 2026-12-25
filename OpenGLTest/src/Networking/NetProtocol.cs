@@ -737,8 +737,11 @@ public static class NetFraming
     /// 199: a <see cref="NetMessage.PlayerCorrection"/> may turn the player too, and a pharaoh's item field says whether its
     /// eyes are lit; an older peer would misread both.
     /// 200: each battle tower of the station snapshot ends with the clock of its end, the forcefield's and the trembling's (a float,
-    /// negative before it begins); an older peer would misread the snapshot.</summary>
-    public const int ProtocolVersion = 200;
+    /// negative before it begins); an older peer would misread the snapshot.
+    /// 201: the site-locked blocks players placed, which their site's lock does not hold: each <see cref="NetCellChange"/> ends
+    /// with whether it is one (a bool) and a chunk's payload with the cells that are (<see cref="ChunkNetCodec"/>). An older
+    /// peer would misread both.</summary>
+    public const int ProtocolVersion = 201;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

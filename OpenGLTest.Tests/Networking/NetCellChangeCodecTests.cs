@@ -7,7 +7,7 @@ namespace VoxelEngine.Tests.Networking;
 
 /// <summary>
 /// The cell-change codec the server writes every BlockChanges and BlockCorrection cell through and the client reads
-/// them back with: the highest id and state come back exactly and leave the frame aligned for what follows, and a
+/// them back with: the highest id and state and the placed mark come back exactly and leave the frame aligned for what follows, and a
 /// change cut short is a short frame, never a guessed cell.
 /// </summary>
 public sealed class NetCellChangeCodecTests
@@ -20,10 +20,12 @@ public sealed class NetCellChangeCodecTests
         return writer.ToArray();
     }
 
-    [Fact]
-    public void ACellChangeRoundTripsTheHighestIdAndState()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ACellChangeRoundTripsTheHighestIdAndState(bool placed)
     {
-        var change = new NetCellChange(int.MaxValue, -1_000_000, int.MinValue, ushort.MaxValue, byte.MaxValue);
+        var change = new NetCellChange(int.MaxValue, -1_000_000, int.MinValue, ushort.MaxValue, byte.MaxValue, placed);
         using var reader = new PacketReader(Frame(change));
         Assert.Equal(NetMessage.BlockChanges, reader.Message);
 
@@ -35,7 +37,7 @@ public sealed class NetCellChangeCodecTests
     public void ATruncatedChangeThrowsEndOfStream()
     {
         var full = Frame(new NetCellChange(3, 70, -9, ushort.MaxValue, 2));
-        // Drop the trailing sentinel and the change's last byte, its state
+        // Drop the trailing sentinel and the change's last byte
         var cut = full.AsSpan(0, full.Length - sizeof(int) - 1).ToArray();
         using var reader = new PacketReader(cut);
         _ = reader.Message;

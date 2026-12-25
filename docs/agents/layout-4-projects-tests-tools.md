@@ -233,6 +233,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
                                #   a garden's key, gate and scene for those inside, near and skipping: GardenGateServerTests;
                                #   a tower's last scene for two viewers and a late joiner, its shots' clear view: TowerSceneServerTests;
+                               #   what a player placed in a locked dungeon broken by another, its own blocks kept: PlacedSiteBlockServerTests;
                                #   a garden's boss raised for a client and its death conquering the garden for it: GardenBossServerTests;
                                #   the fight for a burial chamber with several players: PharaohFightServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;

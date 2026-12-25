@@ -23,7 +23,8 @@ namespace VoxelEngine.Tests.Simulation.Garden;
 
 /// <summary>
 /// A Lost Garden's rules the way the world keeps them: its site-locked blocks are unbreakable and its rooms refuse every
-/// block but a torch until it is conquered, the hub and the halls never do; the conquest survives a save; a client told of
+/// block but a torch until it is conquered, the hub and the halls never do, and whatever a player did place can be broken
+/// again; the conquest survives a save; a client told of
 /// the garden answers the same as its server; and nothing spawns naturally in it.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -63,6 +64,27 @@ public sealed class GardenManagerTests
 
         gardens.Conquer(gardens.Track(site));
         Assert.False(chunks.IsUnbreakableAt(Id("garden_earth"), x, y, z));
+    });
+
+    [Fact]
+    public void What_a_player_placed_in_it_is_not_locked_until_the_garden_puts_something_of_its_own_there() => TestGardens.WithFirst(site =>
+    {
+        Authoritative(out var chunks);
+        var turf = Id("garden_turf");
+        var (x, y, z) = MiddleOf(site, site.Layout.HubOf(1));
+        var at = new Vector3(x, y, z);
+        chunks.ApplyStreamedChunk(VoxelCoords.ChunkPosOf(at), new ChunkSnapshot(new ushort[Chunk.BlockCount], null, playerPlaced: null));
+        var chunk = chunks.ChunkAt(x, y, z)!;
+
+        Assert.True(chunk.PlaceBlockAt(at, turf, chunks));
+        Assert.False(chunks.IsUnbreakableAt(turf, x, y, z));
+        Assert.True(chunk.RemoveBlockAt(at, chunks));
+
+        // A block the garden writes into the same cell later is the garden's, and working it does not free it
+        Assert.Equal(TowerWriteResult.Written, Writer(chunks).TryReplace(x, y, z, BlockType.Air, turf, 0));
+        Assert.True(chunk.SetStateAt(at, 1, chunks));
+        Assert.True(chunks.IsUnbreakableAt(turf, x, y, z));
+        Assert.False(chunk.RemoveBlockAt(at, chunks));
     });
 
     [Fact]

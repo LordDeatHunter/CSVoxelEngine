@@ -234,8 +234,9 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
     }
 }
 
-/// <summary>One server cell change: world coordinates and the new block id and state.</summary>
-public readonly record struct NetCellChange(int X, int Y, int Z, ushort Id, byte State);
+/// <summary>One server cell change: world coordinates, the new block id and state, and whether it is a site-locked block a
+/// player placed (<see cref="Chunks.ChunkManager.IsPlacedSiteLocked"/>), which the site's lock does not hold.</summary>
+public readonly record struct NetCellChange(int X, int Y, int Z, ushort Id, byte State, bool Placed = false);
 
 /// <summary>A wild animal entry's tame bond (protocols 147, 158, 184): its <see cref="Entities.Taming.TameBond.NetFlags"/> (0
 /// while it is wild, with <see cref="Entities.Taming.TameBond.ExhaustedBit"/> for a mount out of breath), the connected

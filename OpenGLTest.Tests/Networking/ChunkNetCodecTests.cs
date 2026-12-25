@@ -38,6 +38,16 @@ public sealed class ChunkNetCodecTests
     }
 
     [Fact]
+    public void ThePlacedCellsRoundTripExactly()
+    {
+        ushort[] placed = [0, 77, Chunk.BlockCount - 1];
+
+        var decoded = ChunkNetCodec.Decode(ChunkNetCodec.Encode(new ChunkSnapshot(new ushort[Chunk.BlockCount], null, placed)));
+
+        Assert.Equal(placed, decoded.PlayerPlaced);
+    }
+
+    [Fact]
     public void AStatelessChunkRoundTripsWithNullState()
     {
         var blocks = new ushort[Chunk.BlockCount];
@@ -179,6 +189,10 @@ public sealed class ChunkNetCodecTests
     [InlineData("no state flag")]
     [InlineData("state flag 2")]
     [InlineData("truncated state")]
+    [InlineData("no placed count")]
+    [InlineData("more placed cells than a chunk has")]
+    [InlineData("truncated placed cells")]
+    [InlineData("placed cell past the chunk")]
     [InlineData("cut compressed stream")]
     public void AMalformedChunkPayloadIsRefusedAsInvalidData(string malformation)
     {
@@ -243,6 +257,10 @@ public sealed class ChunkNetCodecTests
             "no state flag" => Deflated(uniformSeven),
             "state flag 2" => Deflated(uniformSeven, [2]),
             "truncated state" => Deflated(uniformSeven, [1], new byte[Chunk.BlockCount - 1]),
+            "no placed count" => Deflated(uniformSeven, [0]),
+            "more placed cells than a chunk has" => Deflated(uniformSeven, [0], [0xFF, 0xFF], new byte[2 * ushort.MaxValue]),
+            "truncated placed cells" => Deflated(uniformSeven, [0], [2, 0], [5, 0]),
+            "placed cell past the chunk" => Deflated(uniformSeven, [0], [1, 0], [0xFF, 0xFF]),
             "cut compressed stream" => CutInHalf(ChunkNetCodec.Encode(new ChunkSnapshot(
                 StorageCells.WithDistinctIds(40, firstId: 1, seed: 64), new byte[Chunk.BlockCount], playerPlaced: null))),
             _ => throw new ArgumentOutOfRangeException(nameof(malformation), malformation, null),
