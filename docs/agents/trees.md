@@ -285,15 +285,15 @@ cells themselves are gone at once. A multiplayer client holds the same way which
 come in: `MirrorFell` holds the fell's chunks, and a cell update that removes a tree cell
 (`ClientMirror.ApplyNetworkBlockChanges`, `FellRemesh.HoldForFell`) holds its chunk for `TreeFellCellGraceSeconds`
 on its own until the fell message claims it (the server sends a pump's cells first); a removal no fell claims (leaf
-decay, a lone log) remeshes when the grace runs out (`ClientIntentFlowTests.AClientNeverShowsAFelledTreeMissing`). A branch snap's rebuild is a worker build too:
-the parent keeps drawing its old mesh (branch included) under its new body until both new meshes are in. Only a
+decay, a lone log) remeshes when the grace runs out (`ClientIntentFlowTests.AClientNeverShowsAFelledTreeMissing`). A break's rebuild is a worker build too:
+the parent keeps drawing its old mesh (the loose pieces included) under its new body until both new meshes are in. Only a
 tree built with `meshed` builds a mesh at all (`!_serverMode` in `FellWood`, always in `MirrorFell`): a dedicated
 server never meshes, and the fall never reads the mesh, so the server and its clients land it identically
 (`FallingTreeMeshTests`). `visual-examples/perf-lab/fell.json` fells three mahoganies and reads the fell frame as
 the profiler's `breaking` row; `visual-examples/fell-swap.json` shoots the first frames of a fell one by one (the
 tree must be on screen in every one).
 It falls as a rigid body (`FellBody`, GL-free, fixed 1/120 s substeps; `TopplingTree.Update` runs the whole tree, its
-branch snaps, settle cap and rest clock included, in those same ticks and carries unsimulated time instead of dropping
+breaks, settle cap and rest clock included, in those same ticks and carries unsimulated time instead of dropping
 it, so a fall is a function of the fell alone and a server and its clients land it identically): the blocks are point masses with
 the shape's inertia, `BodyMotion.Gravity` pulls, and each block touches the terrain through its real
 extremities (`FellContacts`: a thin wood block reaches only half its diameter from the cell center, except
@@ -322,20 +322,36 @@ pull it over sideways or backward. While pinned, leaves touch nothing (a skirt o
 stop a spruce where it stood; what they sink into stays crushed under them, and `RestCell` lifts such a block
 onto the ground for the thud and the drops) and neither does the butt within `TreeFellButtRadius` of the pin.
 Wood that does hold the tip up is reported (`FellBody.HeldUp`, the blocks in `HardImpacts`): `TopplingTree`
-snaps those branches off under the trunk's weight, and when none can snap (the stem on a ledge) it lets go of
-the stump (`Unpin`). Otherwise the pin lets go when the tree is nearly flat (`TreeHingeReleaseRadians`). A limb
+breaks those segments loose under the trunk's weight, and when nothing can break (a lone segment on a ledge) it lets
+go of the stump (`Unpin`). Otherwise the pin lets go when the tree is nearly flat (`TreeHingeReleaseRadians`). A limb
 or branch set (no ground under the cut or wood leaning out) is free from the start, so it drops and tumbles to
 the ground. The first hard impact is
 the thud (`TryTakeLanding`, shake, leaf burst, dust at the cells the blocks are in then); once the body has
 been still for `TreeFellRestHoldSeconds` (or `TreeFellSettleCapSeconds` passed since the first hard impact) it freezes, and `TreeFellRestSeconds`
 later the drops pop out at the blocks' resting cells. Tuning: the `TreeFell*` and `TreeHinge*` constants.
 Wood is heavier toward the root (`TreeFellRootWeightBoost`) so the base outweighs the crown and a canopy
-cannot prop the tree up on its branches. A side branch (`FellBranches`: the wood walked from the cut over
-`TreeSupport.Links`, the main stem going up at each fork) whose block hits the ground or runs into a wall
-faster than `TreeFellDetachSpeed`, or holds the pinned tree up at any speed, snaps off whole, leaves included, into its
-own `FellPart` that carries on from the parent's pose and speed, free of the pin; the rest is rebuilt and
-remeshed without it, keeping the pin if it still had it (`TopplingTree.Parts`, one model matrix
-and mesh set per part). Only the original part sheds branches. Falling wood hurts: each update `BlockEditor.StrikeWithTree` (singleplayer and server, never a client)
+cannot prop the tree up on its branches.
+
+A falling tree is fragile: it **breaks into segments** wherever it hits blocks. `FellSegments` cuts the wood, walked
+from the cut over its parent edges, every `TreeFellSegmentLength` blocks along the stem, every
+`TreeFellBranchSegmentLength` along the branches and at every fork (a tree that would make more than
+`TreeFellMaxSegments` gets longer ones); a wide trunk's shells go with the core they ring and leaves with the nearest
+wood. A segment whose block hits
+the ground or runs into a wall faster than `TreeFellDetachSpeed`, or holds the pinned tree up at any speed, comes loose
+from all its neighbors (`FellSegments.Split`), and what is left between struck segments stays whole. **Branches are the
+most fragile part**: everything off the stem, and the stem's own top where it is thinner than half the trunk, breaks at
+`TreeFellBranchDetachSpeed`, its leaves coming down on the ground count as a hit even while the tree is pinned (they
+never break the stem), and one hit shatters the whole limb, every segment of it coming loose. Each piece is
+its own `FellPart` (one model matrix and mesh set, lit at its own middle, `FellPart.LightPoint`), carries on from the
+parent's pose and speed, thrown a little aside (`FellBody.Scatter`, a hash of where it stood), and breaks again when it
+hits something; the piece nearest the cut stays the first part and keeps the pin if it still had it. Hits are gathered
+and broken at most once per `TreeFellBreakSeconds`, so the workers can mesh one break before the next, and each break
+restarts the settle cap. A loose body never climbs faster than `TreeFellMaxReboundSpeed`, or a light segment would be
+flung up by the weight of the tree it left. The segments, the breaks and the scatter are pure functions of the fell, so
+clients break the tree exactly like the server. `FellBreakTests`; `visual-examples/fell-break.json` (`VOXEL_TIME=147`)
+films a fell on flat ground, one across a wall and an oak.
+
+Falling wood hurts: each update `BlockEditor.StrikeWithTree` (singleplayer and server, never a client)
 asks `TopplingTree.TryStrike` per player (`IMobTarget.TakeHit`, skipped when immune or dead) and per mob
 (`MobStrikes.StrikeMob`) whether moving wood overlaps its body box faster than `TreeHitMinSpeed`; damage is
 `TopplingTree.StrikeDamage` (`TreeHitDamagePerSpeed` per block/s, capped at `TreeHitMaxDamage`), the victim

@@ -45,9 +45,21 @@ public static class SimulationConfig
     // Wood is heavier toward the root: a block's mass is 1 + this * (1 - height / tree height), so
     // a trunk base outweighs its crown and a canopy cannot stand the tree back up on its branches
     public const float TreeFellRootWeightBoost = 5f;
-    // A side branch whose block hits the ground, or runs into a wall (a neighboring trunk), faster
-    // than this (blocks/s) snaps off the tree
-    public const float TreeFellDetachSpeed = 2.5f;
+    // Wood that hits the ground, or runs into a wall (a neighboring trunk), faster than this
+    // (blocks/s) breaks off the falling tree
+    public const float TreeFellDetachSpeed = 1.5f;
+    // Branches are the most fragile part: they, and the leaves on them, break at barely a touch
+    public const float TreeFellBranchDetachSpeed = 0.5f;
+    // A falling tree breaks into segments of this many blocks along its stem and its branches; a
+    // tree that would make more than TreeFellMaxSegments of them gets longer ones
+    public const int TreeFellSegmentLength = 3;
+    public const int TreeFellBranchSegmentLength = 2;
+    public const int TreeFellMaxSegments = 64;
+    // The least time between two breaks of one tree
+    public const float TreeFellBreakSeconds = 0.1f;
+    // How fast (blocks/s, rad/s) a piece is thrown aside and turned as it breaks off
+    public const float TreeFellScatterSpeed = 0.8f;
+    public const float TreeFellScatterSpin = 1f;
     // While a tree is pinned, its wood within this (blocks) of the pin touches nothing: the butt
     // turns on the pin (a wide trunk's shells included) instead of digging into the ground beside it
     public const float TreeFellButtRadius = 2f;

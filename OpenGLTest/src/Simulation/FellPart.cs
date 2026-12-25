@@ -11,7 +11,7 @@ namespace VoxelEngine.Simulation;
 
 /// <summary>
 /// One rigid piece of a felled <see cref="TopplingTree"/>: a set of its blocks, the body they fall
-/// as and the meshes that draw them. A tree starts as one part; a branch that hits the ground snaps
+/// as and the meshes that draw them. A tree starts as one part; a segment that hits something breaks
 /// off into a part of its own and the rest is rebuilt without it.
 /// The CPU mesh is built on a worker (<see cref="TopplingTree.StartMesh"/>) and only taken in by
 /// <see cref="PollMesh"/> on the main thread's update, so a whole frame (update and render) sees one
@@ -28,6 +28,9 @@ public sealed class FellPart : IDisposable
 
     internal List<int> Blocks { get; private set; }
     internal FellBody Body { get; private set; }
+
+    /// <summary>The segments (<see cref="FellSegments"/>) that hit something hard since the tree last broke.</summary>
+    internal HashSet<int> Struck { get; } = [];
 
     // pendingMesh: the part's mesh being built on a worker, or null for a part that is never drawn (a dedicated server's tree)
     internal FellPart(Vector3 pivot, List<int> blocks, FellBody body, Task<List<ChunkMeshData>>? pendingMesh)
@@ -51,7 +54,11 @@ public sealed class FellPart : IDisposable
     /// world draws, see SelectionPasses.RenderBlockPop).</summary>
     public Matrix4x4 Model => Body.ModelFor(_pivot);
 
-    // The part lost blocks to a snapped-off branch: new body, new mesh. The old GPU mesh (branch included) stays
+    /// <summary>Where the part takes its light: just above its own middle. The mesh's origin is the tree's cut, which a
+    /// loose piece can turn far under the ground, where it would be drawn black.</summary>
+    public Vector3 LightPoint => Body.Center + new Vector3(0f, 0.5f, 0f);
+
+    // The part lost blocks to pieces that broke off: new body, new mesh. The old GPU mesh (those included) stays
     // drawn under the new body, which starts in the old one's pose, until the new mesh is taken in
     internal void Rebuild(List<int> blocks, FellBody body, Task<List<ChunkMeshData>>? pendingMesh)
     {

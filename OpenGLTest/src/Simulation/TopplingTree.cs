@@ -40,11 +40,10 @@ public class TopplingTree : IDisposable
     private readonly bool _meshed;
     private bool _dropsTaken;
     // The physics: the tree is one rigid body (see FellBody), pinned to the stump at the cut while
-    // it tips over like a trunk, or simply dropped when it is a limb. A side branch that hits the
-    // ground snaps off into a part of its own (see FellBranches), so there can be several.
+    // it tips over like a trunk, or simply dropped when it is a limb. Whatever hits something breaks
+    // off into a part of its own (see FellSegments), so there can be many.
     private readonly List<FellPart> _parts = [];
-    private readonly FellPart?[] _partOf;
-    private readonly FellBranches _branches;
+    private readonly FellSegments _segments;
     private readonly Vector3[] _centers;
     private readonly Vector3[][] _contacts;
     private readonly float[] _masses;
@@ -57,10 +56,12 @@ public class TopplingTree : IDisposable
     private bool _landingPending;
     private bool _landed;
     private float _sinceLanding;
+    // Seconds since the tree last broke; the first hit breaks it at once
+    private float _sinceBreak = SimulationConfig.TreeFellBreakSeconds;
     private readonly float[] _hitHalf;
     private readonly Dictionary<object, float> _struck = [];
 
-    /// <summary>The rigid pieces the tree is in now: one at first, more as branches snap off. Each
+    /// <summary>The rigid pieces the tree is in now: one at first, more as it breaks apart. Each
     /// carries its own meshes and model matrix.</summary>
     public IReadOnlyList<FellPart> Parts => _parts;
 
@@ -115,13 +116,8 @@ public class TopplingTree : IDisposable
         var all = new List<int>(blocks.Count);
         for (var i = 0; i < blocks.Count; i++)
             all.Add(i);
-        var body = NewBody(all, pinned, null);
-        _partOf = new FellPart?[blocks.Count];
-        _branches = new FellBranches(blocks, pivot);
-        var part = new FellPart(pivot, all, body, StartMesh(all));
-        _parts.Add(part);
-        foreach (var i in all)
-            _partOf[i] = part;
+        _segments = new FellSegments(blocks, pivot);
+        _parts.Add(new FellPart(pivot, all, NewBody(all, pinned, null), StartMesh(all)));
     }
 
     /// <summary>
@@ -143,14 +139,19 @@ public class TopplingTree : IDisposable
         var masses = new float[indices.Count];
         var contacts = new Vector3[indices.Count][];
         var soft = new bool[indices.Count];
+        var detach = new float[indices.Count];
         for (var k = 0; k < indices.Count; k++)
         {
             soft[k] = TreeGenerator.IsLeaf(_blocks[indices[k]].Id);
             centers[k] = _centers[indices[k]];
             masses[k] = _masses[indices[k]];
             contacts[k] = _contacts[indices[k]];
+            // Leaves break the branch they are on, never the stem
+            detach[k] = _segments.IsBranch(indices[k]) ? SimulationConfig.TreeFellBranchDetachSpeed
+                : soft[k] ? float.PositiveInfinity
+                : SimulationConfig.TreeFellDetachSpeed;
         }
-        return new FellBody(centers, masses, contacts, _pivot, _axis, hinged, _terrain.Stops, inherit, soft);
+        return new FellBody(centers, masses, contacts, _pivot, _axis, hinged, _terrain.Stops, inherit, soft, detach);
     }
 
     /// <summary>
@@ -356,18 +357,15 @@ public class TopplingTree : IDisposable
 
         var impact = false;
         var atRest = true;
-        // Pieces added by a snap-off during this loop are advanced from the next update
-        var count = _parts.Count;
-        for (var i = 0; i < count; i++)
+        foreach (var part in _parts)
         {
-            var part = _parts[i];
             var body = part.Body;
             body.Advance(deltaTime);
             impact |= body.LastImpactSpeed >= SimulationConfig.TreeFellImpactSpeed;
-            // What holds the pinned tree up snaps off; when none of it can, the stump lets go
-            if (i == 0 && !SnapOffBranches(part) && body.HeldUp)
-                body.Unpin();
+            foreach (var local in body.HardImpacts)
+                part.Struck.Add(_segments.SegmentOf(part.Blocks[local]));
         }
+        BreakStruckParts(deltaTime);
         // Whatever still shifts a while after the first hard impact is frozen where it lies
         if (_landed)
             _sinceLanding += deltaTime;
@@ -449,53 +447,46 @@ public class TopplingTree : IDisposable
             ? 0
             : Math.Min(SimulationConfig.TreeHitMaxDamage, (int)MathF.Ceiling(speed * SimulationConfig.TreeHitDamagePerSpeed));
 
-    // A side branch that struck the ground hard breaks off whole and carries on as its own body
-    // with the speed it had; the rest of the tree is rebuilt without it. False when nothing broke off
-    private bool SnapOffBranches(FellPart part)
+    // Breaks every piece at the segments that hit something since the last break: each struck segment comes loose and
+    // carries on as a body of its own with the speed it had, what is left between them stays whole. The breaks come
+    // no closer than TreeFellBreakSeconds, which leaves the workers time to mesh one before the next
+    private void BreakStruckParts(float deltaTime)
     {
-        if (part.Body.HardImpacts.Count == 0) return false;
+        _sinceBreak += deltaTime;
+        if (_sinceBreak < SimulationConfig.TreeFellBreakSeconds) return;
 
-        var roots = new List<int>();
-        foreach (var local in part.Body.HardImpacts)
+        var broke = false;
+        // Pieces that break off during this loop have not hit anything yet
+        var count = _parts.Count;
+        for (var i = 0; i < count; i++)
         {
-            var root = _branches.BranchRootOf(part.Blocks[local]);
-            if (root >= 0 && !roots.Contains(root) && _partOf[root] == part)
-                roots.Add(root);
+            var part = _parts[i];
+            if (Break(part)) broke = true;
+            // What holds the pinned tree up breaks loose; when nothing can, the stump lets go
+            else if (part.Body.HeldUp) part.Body.Unpin();
         }
-        if (roots.Count == 0) return false;
+        if (!broke) return;
+        _sinceBreak = 0f;
+        // The loose pieces get their own time to come down before they are frozen
+        _sinceLanding = 0f;
+    }
+
+    // False when the part is a single segment or nothing struck it
+    private bool Break(FellPart part)
+    {
+        if (part.Struck.Count == 0) return false;
+        var pieces = part.Body.AtRest ? [] : _segments.Split(part.Blocks, part.Struck);
+        part.Struck.Clear();
+        if (pieces.Count < 2) return false;
 
         var parentBody = part.Body;
-        var remaining = part.Blocks;
-        var broken = new List<List<int>>();
-        foreach (var root in roots)
+        for (var i = 1; i < pieces.Count; i++)
         {
-            var members = new List<int>();
-            _branches.Members(root, members);
-            members.RemoveAll(i => _partOf[i] != part);
-            if (members.Count == 0) continue;
-            foreach (var i in members)
-                _partOf[i] = null;
-            broken.Add(members);
+            var body = NewBody(pieces[i], false, parentBody);
+            body.Scatter(parentBody.Center);
+            _parts.Add(new FellPart(_pivot, pieces[i], body, StartMesh(pieces[i])));
         }
-        if (broken.Count == 0) return false;
-
-        remaining = remaining.FindAll(i => _partOf[i] == part);
-        if (remaining.Count == 0)
-        {
-            foreach (var members in broken)
-                foreach (var i in members)
-                    _partOf[i] = part;
-            return false;
-        }
-
-        foreach (var members in broken)
-        {
-            var child = new FellPart(_pivot, members, NewBody(members, false, parentBody), StartMesh(members));
-            _parts.Add(child);
-            foreach (var i in members)
-                _partOf[i] = child;
-        }
-        part.Rebuild(remaining, NewBody(remaining, parentBody.Hinged, parentBody), StartMesh(remaining));
+        part.Rebuild(pieces[0], NewBody(pieces[0], parentBody.Hinged, parentBody), StartMesh(pieces[0]));
         return true;
     }
 
@@ -520,7 +511,7 @@ public class TopplingTree : IDisposable
     public bool IsMeshReady => _parts.TrueForAll(part => part.MeshReady);
 
     /// <summary>Takes in the part meshes once every one of them is built (main thread, once per update, before the
-    /// frame draws), so the swap lands on a frame boundary and all at once: a snapped branch never shows both in its
+    /// frame draws), so the swap lands on a frame boundary and all at once: a broken-off piece never shows both in its
     /// parent's old mesh and as its own part.</summary>
     public void PollMeshes()
     {

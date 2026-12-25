@@ -392,7 +392,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   CellBatchMesher (one mesh per chunk it spans), dropped as a rigid body (FellBody), then popped out as drops
       TreeFell.cs              # a fell as the server sends it (blocks, pivot, direction) for clients to replay
       FellContacts.cs          # GL-free: per block, the points that touch the ground (thin wood reaches half its diameter)
-      FellBranches.cs          # GL-free: a felled tree's main stem and side branches (which blocks snap off together)
+      FellSegments.cs          # GL-free: the segments a felled tree breaks into and how a struck piece splits
       FellPart.cs              # one rigid piece of a felled tree: its blocks, FellBody and meshes (a branch snaps off into its own);
                                #   takes in its worker-built mesh on the main thread
       FellBody.cs              # GL-free rigid body of a felled tree: point masses, gravity, stump pin, terrain contacts, settle

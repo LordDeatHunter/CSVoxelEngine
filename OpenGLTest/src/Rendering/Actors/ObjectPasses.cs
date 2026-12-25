@@ -390,7 +390,7 @@ internal sealed class ObjectPasses
             if (part.Meshes.Count == 0) continue;
 
             var model = part.Model;
-            _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(model.Translation));
+            _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(part.LightPoint));
             foreach (var mesh in part.Meshes)
                 mesh.Render();
         }

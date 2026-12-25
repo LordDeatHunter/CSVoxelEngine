@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Core;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Simulation;
 
@@ -30,7 +31,7 @@ internal sealed class FellBody
     private const int MaxClimbCells = 6;
     // A point sunk deeper than this below the top of its solid column is inside a wall (a
     // neighboring trunk, a cliff face), not resting on ground: lifting the whole body out of it
-    // would launch the tree up the wall, so it gives no contact (it can still snap a branch)
+    // would launch the tree up the wall, so it gives no contact (it can still break the tree)
     private const float MaxGroundDepth = 1f;
     // A point that was clear of the ground one substep and is deeper than this the next did not
     // land on it (no fall is that fast): it ran into the side of a wall (a neighboring trunk's top
@@ -55,6 +56,8 @@ internal sealed class FellBody
     private readonly bool[] _wasTouching;
     // Per contact point: its block is soft (a leaf) and gives way under a pinned tree
     private readonly bool[] _soft;
+    // Per block, the speed it breaks off at; null for TreeFellDetachSpeed throughout
+    private readonly IReadOnlyList<float>? _detachSpeeds;
     private readonly Vector3 _tipAxis;
     private readonly float _invMass;
     private readonly Matrix4x4 _invInertiaBody;
@@ -94,13 +97,13 @@ internal sealed class FellBody
     private Vector3 _angular;
 
     /// <summary>The blocks (by index) that hit the ground, or ran into a wall, faster than
-    /// <see cref="SimulationConfig.TreeFellDetachSpeed"/> during the last <see cref="Advance"/>, and
+    /// they hold together at (<see cref="SimulationConfig.TreeFellDetachSpeed"/> unless told otherwise) during the last <see cref="Advance"/>, and
     /// the blocks that held the pinned tree up at any speed.</summary>
     public IReadOnlyList<int> HardImpacts => _impacts;
 
     /// <summary>True when, during the last <see cref="Advance"/>, wood on the ground held the pinned
     /// tree up short of the feller's shove; those blocks are in <see cref="HardImpacts"/>. The owner
-    /// snaps their branches off, or lets go of the stump (<see cref="Unpin"/>) when none can snap.</summary>
+    /// breaks them loose, or lets go of the stump (<see cref="Unpin"/>) when nothing can break.</summary>
     public bool HeldUp { get; private set; }
 
     /// <summary>Lets go of the stump: the body carries on free.</summary>
@@ -118,10 +121,14 @@ internal sealed class FellBody
     /// only when <paramref name="hinged"/> and the parent still had it.</param>
     /// <param name="soft">Per block, whether it is soft (a leaf): while the pin holds it touches
     /// nothing, so a canopy brushing the ground cannot hold the trunk up. None when omitted.</param>
+    /// <param name="detachSpeeds">Per block, the impact speed it breaks off at;
+    /// <see cref="SimulationConfig.TreeFellDetachSpeed"/> for all when omitted.</param>
     public FellBody(IReadOnlyList<Vector3> centers, IReadOnlyList<float> masses, IReadOnlyList<Vector3[]> contactPoints, Vector3 pivot, Vector3 tipAxis,
-        bool hinged, Func<int, int, int, bool> isSolid, FellBody? inherit = null, IReadOnlyList<bool>? soft = null)
+        bool hinged, Func<int, int, int, bool> isSolid, FellBody? inherit = null, IReadOnlyList<bool>? soft = null,
+        IReadOnlyList<float>? detachSpeeds = null)
     {
         _isSolid = isSolid;
+        _detachSpeeds = detachSpeeds;
         _tipAxis = tipAxis;
         var total = 0f;
         var sum = Vector3.Zero;
@@ -193,7 +200,7 @@ internal sealed class FellBody
         Center = inherit.Center + Vector3.Transform(StartCenter - inherit.StartCenter, inherit.Rotation);
         _angular = inherit._angular;
         _velocity = inherit._velocity + Vector3.Cross(inherit._angular, Center - inherit.Center);
-        // A snapped-off branch drops free; the rest of the tree keeps the pin it still had
+        // A broken-off piece drops free; the rest of the tree keeps the pin it still had
         Hinged = hinged && inherit.Hinged;
         Elapsed = inherit.Elapsed;
     }
@@ -209,11 +216,12 @@ internal sealed class FellBody
             return;
         }
 
-        var parent = new Dictionary<Vector3, bool>(inherit._contactStart.Length);
+        var parent = new Dictionary<Vector3, (bool Embedded, bool Touching)>(inherit._contactStart.Length);
         for (var i = 0; i < inherit._contactStart.Length; i++)
-            parent[inherit._contactStart[i]] = inherit._embedded[i];
+            parent[inherit._contactStart[i]] = (inherit._embedded[i], inherit._wasTouching[i]);
         for (var i = 0; i < _contactStart.Length; i++)
-            _embedded[i] = parent.GetValueOrDefault(_contactStart[i]);
+            if (parent.TryGetValue(_contactStart[i], out var was))
+                (_embedded[i], _wasTouching[i]) = was;
     }
 
     /// <summary>The farthest any block center is from <see cref="Center"/>, plus a block: a sphere
@@ -231,6 +239,20 @@ internal sealed class FellBody
     public Matrix4x4 ModelFor(Vector3 pivot) =>
         Matrix4x4.CreateFromQuaternion(Rotation)
         * Matrix4x4.CreateTranslation(Center + Vector3.Transform(pivot - StartCenter, Rotation));
+
+    /// <summary>
+    /// Throws a piece that just broke off a little away from <paramref name="from"/> and turns it, each piece its own
+    /// way, so the wood comes apart instead of lying on in one line. A function of where the piece stood, never of
+    /// chance: a server and its clients scatter it alike.
+    /// </summary>
+    public void Scatter(Vector3 from)
+    {
+        var (x, y, z) = ((int)MathF.Floor(StartCenter.X), (int)MathF.Floor(StartCenter.Y), (int)MathF.Floor(StartCenter.Z));
+        var turn = MathF.Tau * SplitMix64.Unit(SplitMix64.Hash(x, y, z), 0);
+        var side = new Vector3(MathF.Cos(turn), 0f, MathF.Sin(turn));
+        _velocity += (Center - from).NormalizeHorizontalOr(side) * SimulationConfig.TreeFellScatterSpeed;
+        _angular += side * SimulationConfig.TreeFellScatterSpin;
+    }
 
     /// <summary>Stops the body where it lies.</summary>
     public void Freeze()
@@ -269,6 +291,9 @@ internal sealed class FellBody
             SolveContacts();
         }
         if (Hinged) DriveTip();
+        // Nothing loose climbs faster than a landing block rebounds: a light piece flung off the far side of the swing,
+        // or vaulting over a neighboring trunk it ran into, would otherwise carry the whole tree's speed upward
+        else _velocity.Y = MathF.Min(_velocity.Y, SimulationConfig.TreeFellMaxReboundSpeed);
 
         Center += _velocity * dt;
         Rotation = Quaternion.Normalize(Rotation + Quaternion.Multiply(new Quaternion(_angular, 0f) * Rotation, 0.5f * dt));
@@ -360,6 +385,9 @@ internal sealed class FellBody
             _wasTouching[i] = depth > -ContactSkin;
             if (Hinged && (_soft[i] || (lever - toPin).LengthSquared() < butt))
             {
+                // A leaf holds nothing up, but coming down on the ground it still breaks its branch
+                if (_soft[i] && cameFromClear && _wasTouching[i])
+                    NoteImpact(VelocityAt(point).Length(), _contactOwner[i]);
                 _embedded[i] = depth > PenetrationSlop;
                 continue;
             }
@@ -386,7 +414,7 @@ internal sealed class FellBody
 
     private void NoteImpact(float speed, int index)
     {
-        if (speed >= SimulationConfig.TreeFellDetachSpeed && !_impacts.Contains(index))
+        if (speed >= (_detachSpeeds?[index] ?? SimulationConfig.TreeFellDetachSpeed) && !_impacts.Contains(index))
             _impacts.Add(index);
     }
 
