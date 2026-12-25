@@ -24,6 +24,8 @@ public class ItemMeshCache : IDisposable
     private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _models = new();
     // The flight models of the items that fly as one (Item.ThrowModel)
     private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _throwModels = new();
+    // The held models with a blossom, taken apart: the stem and each petal, sharing the whole model's skin
+    private readonly Dictionary<ushort, (Mesh Stem, Mesh[] Petals)> _blossoms = new();
     // The block models of the items carried as one (Item.ModelInHand), which sample the block atlas
     private readonly Dictionary<ushort, Mesh> _blockModels = new();
     private readonly uint _blockAtlas;
@@ -105,6 +107,20 @@ public class ItemMeshCache : IDisposable
 
         (mesh, texture) = entry;
         return true;
+    }
+
+    /// <summary>
+    /// The held model of an item with a blossom in pieces, for a hand that opens it: the stem and a mesh for each of
+    /// <see cref="HeldModel.Petals"/>, in the space and with the texture of <see cref="TryGetShape"/>. The item must have
+    /// a <paramref name="model"/> with petals.
+    /// </summary>
+    internal (Mesh Stem, Mesh[] Petals) Blossom(ushort itemId, HeldModel model)
+    {
+        if (_blossoms.TryGetValue(itemId, out var known)) return known;
+        var petals = new Mesh[model.Petals.Count];
+        for (var i = 0; i < petals.Length; i++)
+            petals[i] = PlayerRig.BuildTransformedMesh(_gl, model.Petals[i].Part, HeldModel.ToSpriteSpace);
+        return _blossoms[itemId] = (PlayerRig.BuildTransformedMesh(_gl, model.Stem, HeldModel.ToSpriteSpace), petals);
     }
 
     // A model's mesh, turned into the sprite's space, and its skin
@@ -229,6 +245,12 @@ public class ItemMeshCache : IDisposable
         foreach (var mesh in _blockModels.Values)
             mesh.Dispose();
         _blockModels.Clear();
+        foreach (var (stem, petals) in _blossoms.Values)
+        {
+            stem.Dispose();
+            foreach (var petal in petals) petal.Dispose();
+        }
+        _blossoms.Clear();
         foreach (var mask in _masks)
             _gl.DeleteTexture(mask);
         _masks.Clear();

@@ -4,11 +4,13 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
+using VoxelEngine.Magic;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Grapple;
+using VoxelEngine.Tests.Magic;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
@@ -16,7 +18,8 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// <summary>
 /// The Lost Garden's rewards over the wire, on a loopback server: the vine whip's strike is the server's to deal (worn,
 /// paced, poisoning), an open glider is the server's to accept (worn, holding the fall and the hands, shown to the
-/// others), and one shot of the antler bow costs one arrow and flies as many as the bow says.
+/// others), one shot of the antler bow costs one arrow and flies as many as the bow says, and the living staff casts its
+/// favorite aspect at its own price.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -150,6 +153,27 @@ public sealed class GardenRewardServerTests : IDisposable
         Assert.Equal(worn, pilot.Status.Health >= health);
         if (worn) Assert.Equal(0, _server.InboxOf(client).GlideRefusals);
         else _server.TickUntil(() => _server.InboxOf(client).GlideRefusals > 0, "the refusal to arrive", 10);
+    }
+
+    [Fact]
+    public void TheServerChargesTheLivingStaffLessForItsFavoriteThanAPlainStaff()
+    {
+        var (_, mage) = _server.SurvivalMage("Mage");
+        var favorite = StaffFixture.Staff("living_staff").Arcana!.Favorite!;
+        float Price()
+        {
+            CastingServer.Bind(mage, favorite + ":_,_,_,_");
+            mage.Status.Mana.Restore(10000f);
+            var before = mage.Status.Mana.Current;
+            Assert.Equal(CastVerdict.Cast, _server.Cast(mage, _server.Ahead(mage, 6f)));
+            return before - mage.Status.Mana.Current;
+        }
+
+        var plain = Price();
+        StaffFixture.Hold(mage.Inventory, "living_staff", out _, out _);
+        var favored = Price();
+        Assert.True(favored > 0f, "the favorite cost nothing");
+        Assert.True(favored < plain, $"the favorite cost {favored}, elsewhere {plain}");
     }
 
     [Fact]

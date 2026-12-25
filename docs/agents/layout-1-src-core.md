@@ -581,6 +581,7 @@ OpenGLTest/
         PartPose.cs            # GL-free: a part's matrix from the cell's turn and the machine's work cycle, laid into any placed shape
         HeldModel.cs           # GL-free: a 3D item's shape (item JSON `heldModel`), its cubes flattened and turned into the sprite's space,
                                #   and its tip (a `tip` locator, else the highest point)
+        HeldPetal.cs           # GL-free: one petal of a held model's blossom (a `petal_*` group), its hinge and its opened matrix
         ThrowModel.cs          # GL-free: the shape an item flies as and nowhere else (item JSON `throwModel`), with its ThrowFlight
         ThrowFlight.cs         # how a flying projectile's drawn copy turns: spin, point or tumble
         BbmodelLoader.cs       # Blockbench projects, nested groups, skin and keyframe animations
@@ -650,7 +651,7 @@ OpenGLTest/
         FamilyRule.cs          # one family rule (by tag, sound group, name affix or kind) and its match
         AspectMaking.cs, RecipeMakings.cs # every recipe kind as one input/output making, materials in milliliters
         RecipeAspects.cs       # the derivation: per strongly connected recipe group, cheapest offer, loss, no loop gain
-        StaffArcanaParser.cs   # a staff's "arcana" object -> StaffArcanaLimits
+        StaffArcanaParser.cs   # a staff's "arcana" object -> StaffArcanaLimits, and the check of its favorite aspect
       Spells/                  # spell parts, recipes and designs (MG-2): kinds, the compiled part, its registry and
                                #   loader, the recipe and design compile
         SpellPartKind.cs, SpellPart.cs  # element/shape/modifier/trigger/reagent; one compiled part keyed <kind>/<name>

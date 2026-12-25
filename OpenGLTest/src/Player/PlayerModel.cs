@@ -70,6 +70,7 @@ public class PlayerModel
 
     // How fast a held channel's pose eases in and out, per second
     private const float ChannelHoldRate = 9f;
+    private const float BlossomRate = 8f;
     // First-person framing: straight-hanging arms sit ~66 degrees below the view center,
     // invisible until you pitch well down, and hide behind the chest when you do. Resting
     // them slightly forward with bent elbows and a touch of inward yaw parks the hands in
@@ -431,6 +432,14 @@ public class PlayerModel
     /// leveled at what it is aimed at (<see cref="ChannelHold"/>, <see cref="CastMotion"/>) until it is let go.</summary>
     public bool Channeling { get; set; }
 
+    /// <summary>Whether the body charges a spell in its staff, which holds the staff's blossom open
+    /// (<see cref="BlossomOpen"/>).</summary>
+    public bool ChargingSpell { get; set; }
+
+    /// <summary>How far the blossom of a staff that has one (<see cref="Content.Models.HeldModel.Petals"/>) is open, 0..1:
+    /// it opens for a cast's gesture and stays open while a spell is charged or a channel held.</summary>
+    public float BlossomOpen { get; private set; }
+
     /// <summary>How far the held channel's pose has eased in, 0..1.</summary>
     public float ChannelHold => _channelHold;
 
@@ -759,6 +768,8 @@ public class PlayerModel
         if (_castT < 1f)
             _castT = Math.Min(1f, _castT + deltaTime / CastDuration);
         _channelHold = MathUtils.Damp(_channelHold, Channeling ? 1f : 0f, ChannelHoldRate, deltaTime);
+        BlossomOpen = MathUtils.Damp(BlossomOpen, Channeling || ChargingSpell ? 1f : CastMotion.Weight(_castT),
+            BlossomRate, deltaTime);
 
         if (_dodgeT < 1f)
             _dodgeT = Math.Min(1f, _dodgeT + deltaTime / CombatConfig.DodgeSeconds);

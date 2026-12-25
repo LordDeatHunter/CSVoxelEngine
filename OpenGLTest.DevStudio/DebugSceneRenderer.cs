@@ -445,7 +445,18 @@ public sealed class DebugSceneRenderer : IDisposable
             // The open book lies on the hand before the reader, as the game draws it (its page ink needs a world)
             if (HeldBook.Is(type))
                 model = BookPose.MeshMatrix(player.Book.Frame(eyePos, bodyYaw, bodyPitch));
-            Draw(mesh, model, viewProj);
+            if (player.BlossomOpen > 0f && type.HeldModel is { Petals.Count: > 0 } flower)
+            {
+                // A staff's blossom opens in the cast and channel modes, as in the game
+                var (stem, petals) = _itemMeshes.Blossom(type.Id, flower);
+                Draw(stem, model, viewProj);
+                for (var i = 0; i < petals.Length; i++)
+                    Draw(petals[i], flower.Petals[i].Opened(player.BlossomOpen) * model, viewProj);
+            }
+            else
+            {
+                Draw(mesh, model, viewProj);
+            }
             if (type.Bow is { } strung)
                 DrawBowString(viewProj, eyePos, bodyYaw, bodyPitch, player, strung, model, backOffset);
             if (type.Rod is { } rod)

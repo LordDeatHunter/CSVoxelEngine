@@ -412,6 +412,9 @@ public sealed class ItemDefinition
 
         /// <summary>The highest orb tier it channels: 1 (normal only) or 2 (greater too).</summary>
         public int? Tier { get; set; }
+
+        /// <summary>The base aspect (its id) whose spells it casts cheaper and stronger; omitted for none.</summary>
+        public string? Favorite { get; set; }
     }
 
     /// <summary>Rarity name (<c>common</c> to <c>legendary</c>); omitted means common.</summary>

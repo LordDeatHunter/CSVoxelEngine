@@ -33,6 +33,11 @@ public static class SpellText
             : $"{lead}{first} {reading.Form.Noun}";
     }
 
+    /// <summary>The aspect a staff favors as a sentence says it (<c>growth</c>); "" for a staff that favors none.</summary>
+    public static string Favorite(StaffArcanaLimits limits) => limits.Favorite is { } id
+        ? (ArcanaRegistry.TryGet(id)?.Name ?? id).ToLowerInvariant()
+        : "";
+
     /// <summary>
     /// One sentence: the form and what its traits do, strongest first (<c>A thrown boulder that crushes and burns.</c>).
     /// A trait the heart's text already says (<see cref="HeartForm.Says"/>) is not said again; after a text that has a

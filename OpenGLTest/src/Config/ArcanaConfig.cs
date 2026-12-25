@@ -36,6 +36,10 @@ public static class ArcanaConfig
     /// <summary>What a greater heart multiplies its form's power by.</summary>
     public const float GreaterHeartPowerFactor = 1.5f;
 
+    /// <summary>What a staff multiplies the cost and the power of a spell of its favorite aspect by.</summary>
+    public const float FavoriteCostFactor = 0.8f;
+    public const float FavoritePowerFactor = 1.2f;
+
     /// <summary>Health paid per point of mana cost when the spell is paid in blood.</summary>
     public const float HealthPerMana = 0.25f;
 

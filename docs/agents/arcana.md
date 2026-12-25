@@ -213,7 +213,14 @@ A staff item's `staff` object may carry `arcana` beside the old fields:
 `StaffItem.Arcana` is the parsed `StaffArcanaLimits` (null when absent: not an arcana staff). `Check(circle)` gives
 `NoHeart`, `RingTooLarge` (more ring orbs than `ring`), `GroupNotAllowed` (a fusion needs both parents' groups),
 `TierNotAllowed` or `Ok`. The wooden staff holds one spell with one everyday ring orb; the crystal staff four spells
-with a full ring of any group and greater orbs.
+with a full ring of any group and greater orbs, the living staff (a Lost Garden boss's, never crafted) five.
+
+A special staff may add `"favorite": "growth"`: a base aspect it channels (`StaffArcanaParser.ValidateFavorites` refuses
+any other at load). A spell with that aspect in the heart or active in the ring, by itself or as a fusion's half, is cast
+at `ArcanaConfig.FavoriteCostFactor` of its cost and `FavoritePowerFactor` of its power (`StaffArcanaLimits.Favor`). The one
+place that applies it is `CircleCastRules.Prepare`, which every cast, charge and prediction goes through on both sides, so
+a charge multiplies the favored numbers; `CircleNotes` shows the same numbers beside the circle and the tooltip names the
+aspect. The Codex Arcana lists a spell without any staff's favor.
 
 A staff stack's circles are `StaffCirclesComponent` (one circle or none per slot), beside today's `StaffComponent`,
 saved as `StaffData.Circles` (canonical text per slot, omitted when none). A load drops a circle the staff can no

@@ -421,6 +421,11 @@
       "growth": 16,
       "hunger": 12
     },
+    "living_staff": {
+      "growth": 28,
+      "light": 12,
+      "growth+": 4
+    },
     "leaf_glider": {
       "growth": 12,
       "air": 16

@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Content;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Data;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI.InventoryPanel;
@@ -86,7 +87,12 @@ public static class ItemTooltip
         if (item.CrucibleCapacityMl > 0)
             AddCrucibleLines(lines, item.CrucibleCapacityMl, stack?.Get<CrucibleComponent>() ?? default);
         if (item is StaffItem staff)
+        {
             lines.Add($"Staff tier {staff.Tier}   {stack?.Get<StaffComponent>().BoundCount ?? 0}/{staff.Slots} spells");
+            if (staff.Arcana is { Favorite: not null } arcana)
+                lines.Add($"Favors {SpellText.Favorite(arcana)}: {1f - ArcanaConfig.FavoriteCostFactor:P0} cheaper, "
+                          + $"{ArcanaConfig.FavoritePowerFactor - 1f:P0} stronger");
+        }
         if (item is RestoreManaItem draught)
             lines.Add($"Restores {draught.Restores:P0} mana");
         if (item is GearItem gear)

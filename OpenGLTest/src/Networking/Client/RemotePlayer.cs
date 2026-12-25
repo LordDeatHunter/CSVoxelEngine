@@ -98,11 +98,13 @@ public sealed class RemotePlayer
     /// <summary>What their staff shows, as the server last listed it: the spell it has ready and the channel it holds.</summary>
     public StaffLook Staff { get; private set; }
 
-    /// <summary>Takes the listed staff look; a held channel also holds their staff out (<see cref="PlayerModel.Channeling"/>).</summary>
+    /// <summary>Takes the listed staff look; a held channel also holds their staff out (<see cref="PlayerModel.Channeling"/>)
+    /// and a charge keeps its blossom open.</summary>
     public void SetStaff(StaffLook staff)
     {
         Staff = staff;
         Model.Channeling = staff.Channel.IsHeld;
+        Model.ChargingSpell = staff.Charge.IsHeld;
     }
 
     /// <summary>Their grappling hook as the server last listed it, a flying one flown on between broadcasts.</summary>

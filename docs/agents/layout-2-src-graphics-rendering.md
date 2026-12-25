@@ -289,7 +289,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SpellText.cs           # the generated name, description, numbers line, hint and verdict text
         ArcanaStudy.cs         # the player's study: scanned things, progress, learned (events), discovered spells and names
         ScanVerdict.cs, ScanOutcome.cs, RenameVerdict.cs # what a scan or a rename did
-        StaffArcanaLimits.cs   # a staff's spells, ring places, groups and tier, and the check
+        StaffArcanaLimits.cs   # a staff's spells, ring places, groups and tier, and the check; its favorite aspect's bonus (Favor)
         StaffCirclesComponent.cs # the circles bound on a staff stack, beside its StaffComponent
         CircleBinding.cs       # the bind transaction: spend filled orbs, give empty ones back, all or nothing
         IOrbLedger.cs, InventoryOrbLedger.cs # what holds the orbs, and the inventory's ledger

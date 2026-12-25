@@ -75,10 +75,11 @@ public class StaffContentTests
         Assert.True(staff.AllowedTags.SetEquals(tags));
     }
 
+    // A legendary staff is a boss's to give; every other one can be made
     [Fact]
-    public void EveryStaffIsCraftedNeverLootOnly()
+    public void EveryStaffBelowLegendaryIsCraftedNeverLootOnly()
     {
-        var staffs = ItemRegistry.All.OfType<StaffItem>().ToList();
+        var staffs = ItemRegistry.All.OfType<StaffItem>().Where(s => s.Rarity != Rarity.Legendary).ToList();
         Assert.True(staffs.Count >= 2);
         foreach (var staff in staffs)
             Assert.Contains(ContentRegistry.CraftingRecipes, recipe => recipe.ResultId == staff.Id);

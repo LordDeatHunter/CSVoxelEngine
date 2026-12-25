@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Content.Definitions;
+using VoxelEngine.Items;
 using VoxelEngine.Magic.Arcana;
 
 namespace VoxelEngine.Content.Arcana;
@@ -31,6 +32,19 @@ internal static class StaffArcanaParser
             if (!groups.Add(group))
                 throw new InvalidOperationException($"Item '{path}' lists staff.arcana group '{name}' twice.");
         }
-        return new StaffArcanaLimits(spells, ring, groups, tier);
+        if (arcana.Favorite is { } favorite && string.IsNullOrWhiteSpace(favorite))
+            throw new InvalidOperationException($"Item '{path}' has an empty staff.arcana.favorite; leave it out for none.");
+        return new StaffArcanaLimits(spells, ring, groups, tier, arcana.Favorite);
+    }
+
+    /// <summary>Refuses a loaded staff whose favorite is no base aspect or one it cannot channel. Run once the aspects are
+    /// loaded, which is after the items.</summary>
+    internal static void ValidateFavorites()
+    {
+        foreach (var item in ItemRegistry.All)
+            if (item is StaffItem { Arcana: { Favorite: { } favorite } limits }
+                && (ArcanaRegistry.TryGet(favorite) is not { IsFused: false } aspect || !limits.Allows(aspect)))
+                throw new InvalidOperationException(
+                    $"Staff '{item.Name}' has staff.arcana.favorite '{favorite}'; expected a base aspect of a group it channels.");
     }
 }
