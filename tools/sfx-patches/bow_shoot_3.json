@@ -1,0 +1,212 @@
+{
+  "name": "bow_shoot_3",
+  "seed": 363,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -14,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 195.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            75,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "whoosh",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                600
+              ],
+              [
+                80.0,
+                1370.0
+              ],
+              [
+                375.0,
+                420
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 2.1,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 30,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            28.0,
+            0.22
+          ],
+          [
+            56.0,
+            0.7
+          ],
+          [
+            80.0,
+            1
+          ],
+          [
+            168.5,
+            0.5
+          ],
+          [
+            271.75,
+            0.15
+          ],
+          [
+            375.0,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "air",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -25,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 3500,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                6000
+              ],
+              [
+                80.0,
+                11000
+              ],
+              [
+                375.0,
+                4000
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            28.0,
+            0.22
+          ],
+          [
+            56.0,
+            0.7
+          ],
+          [
+            80.0,
+            1
+          ],
+          [
+            168.5,
+            0.5
+          ],
+          [
+            271.75,
+            0.15
+          ],
+          [
+            375.0,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 100,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.15,
+        "decay_ms": 220,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    }
+  }
+}
