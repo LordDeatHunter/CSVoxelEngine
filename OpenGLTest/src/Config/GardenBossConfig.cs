@@ -1,0 +1,185 @@
+using System;
+
+namespace VoxelEngine.Config;
+
+/// <summary>
+/// Tuning of the Lost Garden's two bosses, the Old Bloom and the Antlered One (<c>Entities/GardenMobs/</c>): their bodies,
+/// their fights' pace, and each attack's announced time, reach and damage. An array indexed by phase holds one value per
+/// Old Bloom phase (1 + its dead hearts); one of two values is the Antlered One's calm and enraged pace. Damages are tuned
+/// for the magmasteel kit (zone 8 of <c>ZoneLadderTests</c>).
+/// </summary>
+public static class GardenBossConfig
+{
+    // --- Both ---
+
+    /// <summary>The health each player past the first adds, as a share of the base pool, and the most that count.</summary>
+    public const float HealthPerExtraPlayer = 0.6f;
+    public const int MaxScaledPlayers = 6;
+
+    public const float BossBarRangeBlocks = 48f;
+
+    /// <summary>A fighter this near the middle of the hall wakes a sleeping boss (so does a blow on it).</summary>
+    public const float WakeRadius = 17f;
+
+    /// <summary>Seconds the hall must stand empty before a boss heals and sleeps again.</summary>
+    public const float ResetSeconds = 9f;
+
+    /// <summary>No mark strikes sooner than this after it was laid.</summary>
+    public const float MinAnnounceSeconds = 0.8f;
+
+    /// <summary>A fighter whose feet are this far under or over the floor is in a floor blow's band.</summary>
+    public const float BandBelow = 1.5f;
+    public const float BandAbove = 2.6f;
+
+    /// <summary>A wave or a sweeping vine catches feet this low: a grounded fighter's (on the floor or a low step), and one in
+    /// the air that has not jumped high enough.</summary>
+    public const float WaveGroundedHeight = 1.6f;
+    public const float WaveAirborneHeight = 0.4f;
+
+    /// <summary>Seconds one fighter is spared after thorns pricked them.</summary>
+    public const float ThornTickSeconds = 0.8f;
+
+    // --- The boulder fall (BoulderFall): a shockwave ring over the floor, then boulders on marked discs ---
+
+    /// <summary>Blocks per second the ring runs out at, and how far.</summary>
+    public const float ShockwaveSpeed = 9.5f;
+    public const float ShockwaveReach = 24f;
+    /// <summary>The half width of the band drawn and struck, in blocks.</summary>
+    public const float ShockwaveHalfWidth = 0.45f;
+    /// <summary>The disc that fills in where a wave is about to start.</summary>
+    public const float ShockwaveCoreRadius = 1.6f;
+
+    public const float BoulderRadius = 1.7f;
+    /// <summary>Seconds from the shock to the first boulder's strike, and from each boulder to the next.</summary>
+    public const float BoulderFirstSeconds = 1.5f;
+    public const float BoulderGapSeconds = 0.16f;
+    /// <summary>Blocks per second squared a boulder falls at.</summary>
+    public const float BoulderGravity = 30f;
+    /// <summary>The least room between two boulders' centers, in blocks.</summary>
+    public const float BoulderSpacing = 3f;
+    /// <summary>The most boulders one fall drops: the rig has a part for each.</summary>
+    public const int BoulderMax = 14;
+
+    // --- The Old Bloom ---
+
+    public const int Hearts = 3;
+    public const float BloomHeight = 5.4f;
+    public const float BloomHalfExtent = 1.5f;
+    /// <summary>Where the hearts sit: this far from the stalk's middle and this high over the floor.</summary>
+    public const float HeartRadius = 1.3f;
+    public const float HeartHeight = 1.9f;
+    /// <summary>Half the edge of the box a blow at an open heart must reach, a little more than the heart itself.</summary>
+    public const float HeartHalfExtent = 0.8f;
+
+    /// <summary>Boulders a quake drops at full health and near death.</summary>
+    public const int BloomBouldersWhole = 4;
+    public const int BloomBouldersDying = 12;
+
+    public static readonly float[] BloomRestSeconds = [8f, 7.5f, 7f];
+    public static readonly float[] BloomRecoverSeconds = [0.7f, 0.5f, 0.35f];
+
+    public static readonly int[] WhipWaves = [3, 4, 5];
+    public static readonly float[] WhipGapSeconds = [0.95f, 0.8f, 0.68f];
+    public const float WhipAnnounceSeconds = 1f;
+    public const float WhipRadius = 1.6f;
+
+    public const float SweepLeadSeconds = 1.3f;
+    public static readonly float[] SweepTurnSeconds = [3.4f, 2.9f, 2.4f];
+    public const float SweepInner = 1.6f;
+    public const float SweepOuter = 15f;
+    /// <summary>How far behind its root the vine's tip trails, in radians.</summary>
+    public const float SweepTrailRadians = 0.16f;
+    /// <summary>The wedge of floor marked ahead of the vine, in radians.</summary>
+    public const float SweepWarnRadians = 0.7f;
+
+    public const float QuakeRadius = 4.6f;
+
+    /// <summary>The spare roots a wave throws up beside the ones under the fighters.</summary>
+    public const int WhipSpares = 2;
+
+    public static readonly int[] SeedCount = [4, 4, 6];
+    public const float SeedFlightSeconds = 1.3f;
+    public const float SeedArcBlocks = 5f;
+    public const float ThornRadius = 1.6f;
+    public const float ThornPatchSeconds = 6f;
+    public const int ThornPatchMax = 8;
+
+    public const int SpokeLines = 5;
+    public const int SpokeSegments = 4;
+    public const float SpokeInner = 2.4f;
+    public const float SpokeSegmentLength = 3.6f;
+    public const float SpokeHalfWidth = 0.95f;
+    public const float SpokeAnnounceSeconds = 1.2f;
+    public const float SpokeStepSeconds = 0.16f;
+
+    // --- The Antlered One ---
+
+    public const float AntleredHeight = 4.2f;
+    public const float AntleredHalfExtent = 1.4f;
+    /// <summary>How near the middle of its body may come to a wall or a pillar: its brow touches there, the
+    /// crowns of its lowered antlers in the stone.</summary>
+    public const float AntleredClearance = 3.8f;
+
+    /// <summary>The share of a blow that lands from the front, a side and behind.</summary>
+    public const float FrontDamageShare = 0.1f;
+    public const float SideDamageShare = 0.5f;
+    /// <summary>The half angles of the front and the back about its heading, in degrees; the rest is its sides.</summary>
+    public const float FrontHalfAngleDegrees = 55f;
+    public const float BackHalfAngleDegrees = 60f;
+
+    /// <summary>The health share it rages under.</summary>
+    public const float EnrageShare = 0.5f;
+
+    public const float WalkClipSpeed = 3.4f;
+    public const float GallopClipSpeed = 15f;
+    public static readonly float[] StalkSpeed = [3.4f, 4.2f];
+    /// <summary>Radians per second it turns: slow enough to run round it.</summary>
+    public static readonly float[] TurnRate = [1.3f, 1.6f];
+    public static readonly float[] AttackGapSeconds = [1.5f, 1f];
+    /// <summary>How much longer than authored a wind-up plays before it rages.</summary>
+    public const float CalmWindupFactor = 1.2f;
+    /// <summary>It walks no nearer to the fighter it stalks than this.</summary>
+    public const float StalkBlocks = 4.2f;
+
+    public static readonly float[] ChargeSpeed = [15f, 18f];
+    /// <summary>How far past its mark a charge runs when nothing stops it.</summary>
+    public const float ChargeOvershoot = 7f;
+    public const float ChargeMaxBlocks = 34f;
+    public const float ChargeMinBlocks = 6.5f;
+    public const float ChargeHalfWidth = 1.7f;
+    /// <summary>How far ahead of and behind its middle the running body strikes.</summary>
+    public const float ChargeBodyBlocks = 3.2f;
+    /// <summary>The most seconds it turns toward its aim before it attacks whatever it faces.</summary>
+    public const float SquareSeconds = 2.4f;
+    public const float FaceToleranceRadians = 0.09f;
+    /// <summary>Seconds its antlers stay stuck after it ran into a pillar or a wall.</summary>
+    public static readonly float[] StuckSeconds = [6f, 5f];
+    /// <summary>Boulders a crash drops, calm and enraged.</summary>
+    public static readonly int[] CrashBoulders = [6, 9];
+    public const float CrashWaveLeadSeconds = 0.9f;
+
+    public const float AntlerReach = 6f;
+    public const float AntlerHalfAngleDegrees = 62f;
+    public const float AntlerAimHalfAngleDegrees = 45f;
+
+    public const float StompAhead = 1.6f;
+    public const float StompRadius = 3.2f;
+    public const int StompSegments = 5;
+    /// <summary>The angle between two root lines of an enraged stomp, which raises three.</summary>
+    public const float StompFanDegrees = 24f;
+    /// <summary>Seconds after the hooves come down that the first roots break the floor.</summary>
+    public const float StompRootSeconds = 0.25f;
+
+    public const float KickReach = 5.6f;
+    public const float KickHalfAngleDegrees = 48f;
+    /// <summary>How long somebody may stand behind it before it kicks.</summary>
+    public const float KickPatienceSeconds = 2.5f;
+
+    /// <summary>The room mobs it keeps in the hall, and the pause before one is replaced.</summary>
+    public const int AddsKept = 2;
+    public const float FirstAddSeconds = 4f;
+    public const float AddPauseSeconds = 14f;
+
+    /// <summary>The value of a calm and enraged pair or of a phase's list for <paramref name="step"/> (from 0).</summary>
+    public static T At<T>(T[] values, int step) => values[Math.Clamp(step, 0, values.Length - 1)];
+}

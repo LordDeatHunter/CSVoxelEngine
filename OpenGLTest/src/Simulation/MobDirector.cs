@@ -24,6 +24,7 @@ using VoxelEngine.Simulation.Camps;
 using VoxelEngine.Simulation.Dummies;
 using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Caves;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
 
@@ -53,6 +54,7 @@ internal sealed class MobDirector
     private readonly SkeletonManager? _skeletons;
     private readonly SkeletonKingManager? _kings;
     private readonly SandwormManager? _sandworms;
+    private readonly GardenBossManager? _gardenBosses;
     private readonly BlockDebrisSystem _debris;
     // The campfire particles a fire bolt's ember trail sheds into; null on a server, which draws nothing
     private readonly FireParticleSystem? _embers;
@@ -79,7 +81,8 @@ internal sealed class MobDirector
 
     internal MobDirector(World world, ChunkManager chunkManager, DropManager dropManager, SlimeManager? slimes,
         GoblinManager? goblins, HellMobManager? hellMobs, SkyMobManager? skyMobs, CaveMobManager? caveMobs,
-        SkeletonManager? skeletons, SkeletonKingManager? kings, SandwormManager? sandworms, BlockDebrisSystem debris,
+        SkeletonManager? skeletons, SkeletonKingManager? kings, SandwormManager? sandworms, GardenBossManager? gardenBosses,
+        BlockDebrisSystem debris,
         FireParticleSystem? embers, PlayerHealth health, List<Mob> mobs, bool serverMode, bool clientMode,
         StatusEffectBlockWriter? statusBlocks, CampfireManager campfires, MobCaps caps, WildlifeManager? wildlife)
     {
@@ -104,6 +107,9 @@ internal sealed class MobDirector
         // The king's summons share their tower's living limit with its piles
         _kings?.SummonRoom = (king, wanted) => _world.Towers.TakeSummonRoom(king.Home.Tower, wanted);
         _sandworms = sandworms;
+        _gardenBosses = gardenBosses;
+        // Which of the room mobs a garden boss called still live is read off every manager's list
+        _gardenBosses?.Roster = () => _mobs;
         _embers = embers;
         _statusBlocks = statusBlocks;
         _world = world;
@@ -168,7 +174,7 @@ internal sealed class MobDirector
     }
 
     /// <summary>The mob part of the world's entity update: rebuilds the targets, runs the slime, goblin, hell, sky,
-    /// skeleton, Skeleton King and sandworm managers and bills the damage they dealt, ticks the towers' locks and altars,
+    /// skeleton, Skeleton King, sandworm and garden boss managers and bills the damage they dealt, ticks the towers' locks and altars,
     /// then converts the cells the bodies' status effects pulsed (<see cref="ApplyStatusBlockActions"/>).</summary>
     internal void Update(double deltaTime)
     {
@@ -294,6 +300,13 @@ internal sealed class MobDirector
             BillLocalPlayer(_sandworms.DamageDealtThisFrame);
         }
 
+        // The Lost Garden's boss fights in its hall, once somebody raised it there
+        if (_gardenBosses != null && !_clientMode)
+        {
+            _gardenBosses.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris);
+            BillLocalPlayer(_gardenBosses.DamageDealtThisFrame);
+        }
+
         _world.Dummies.Update((float)deltaTime);
         FireWearerPassives((float)deltaTime);
         IgniteMobsInCampfires();
@@ -316,6 +329,7 @@ internal sealed class MobDirector
         IgniteInCampfires(_skeletons?.Mobs);
         IgniteInCampfires(_kings?.Mobs);
         IgniteInCampfires(_sandworms?.Worms);
+        IgniteInCampfires(_gardenBosses?.Mobs);
     }
 
     private void IgniteInCampfires<T>(IReadOnlyList<T>? mobs) where T : Mob
@@ -388,6 +402,8 @@ internal sealed class MobDirector
             ApplyMobBlockActions(_kings.Mobs);
         if (_sandworms != null)
             ApplyMobBlockActions(_sandworms.Worms);
+        if (_gardenBosses != null)
+            ApplyMobBlockActions(_gardenBosses.Mobs);
         for (var i = 0; i < _mobTargets.Count; i++)
         {
             var target = _mobTargets[i];
@@ -488,6 +504,9 @@ internal sealed class MobDirector
         if (_sandworms != null)
             AddLiving(_sandworms.Worms);
 
+        if (_gardenBosses != null)
+            AddLiving(_gardenBosses.Mobs);
+
         AddLiving(_world.Dummies.All);
     }
 
@@ -582,6 +601,9 @@ internal sealed class MobDirector
         // point it will rise at: the terrain top for the [x, z] form of the spawn op)
         if (string.Equals(name, Sandworm.EntityName, StringComparison.OrdinalIgnoreCase) && _sandworms != null)
             return _sandworms.Spawn(new Vector3(feet.X, feet.Y - SandwormConfig.BurrowDepthBlocks, feet.Z));
+        // A garden boss placed by hand finds the hall round it by itself
+        if (_gardenBosses != null && GardenBossManager.HeightOf(name) > 0f)
+            return _gardenBosses.Spawn(name, feet + new Vector3(0f, GardenBossManager.HeightOf(name) * 0.5f, 0f));
         if (_world.Dummies.Knows(name))
             return _world.Dummies.Spawn(TrainingDummies.CenterAt(feet), yaw: 0f);
         return null;

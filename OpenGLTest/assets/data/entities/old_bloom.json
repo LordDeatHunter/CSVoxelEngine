@@ -1,0 +1,15 @@
+{
+  "name": "Old Bloom",
+  "hitSfx": "old_bloom_hit",
+  "deathSfx": "old_bloom_death",
+  // One of the Lost Garden's two bosses (OldBloom): a giant flower rooted in the middle of the last hall. Its health is
+  // three hearts of a third each, hurt only while its petals are open. A minute or two of hitting with the magmasteel
+  // kit; the players in the hall scale it when it wakes (GardenBossConfig).
+  "blood": { "color": [255, 174, 60] },
+  "hp": 3300,
+  "weakTo": ["burning"],
+  "thornProof": true,
+  "loot": "old_bloom",
+  "emissive": 1.0,
+  "model": "assets/models/entity/old_bloom.bbmodel"
+}

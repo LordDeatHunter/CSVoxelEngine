@@ -8,6 +8,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Dummies;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.PyramidMobs;
@@ -25,6 +26,7 @@ using VoxelEngine.Player.Grapple;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen;
@@ -53,6 +55,7 @@ internal sealed class ClientMirror
     private readonly SkeletonManager? _skeletons;
     private readonly SkeletonKingManager? _kings;
     private readonly SandwormManager? _sandworms;
+    private readonly GardenBossManager? _gardenBosses;
     private readonly CampfireManager _campfires;
     private readonly QuernManager _querns;
     private readonly KilnManager _kilns;
@@ -72,6 +75,7 @@ internal sealed class ClientMirror
     internal ClientMirror(World world, ChunkManager chunkManager, DropManager dropManager, TntManager tntManager,
         FallingBlockManager falling, SlimeManager? slimes, GoblinManager? goblins, HellMobManager? hellMobs,
         SkyMobManager? skyMobs, WildlifeManager? wildlife, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings, SandwormManager? sandworms,
+        GardenBossManager? gardenBosses,
         CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
         BlockDebrisSystem debris, PlayerHealth health, List<RemotePlayer> remotePlayers, bool clientMode,
         bool serverMode)
@@ -90,6 +94,7 @@ internal sealed class ClientMirror
         _skeletons = skeletons;
         _kings = kings;
         _sandworms = sandworms;
+        _gardenBosses = gardenBosses;
         _campfires = campfires;
         _querns = querns;
         _kilns = kilns;
@@ -268,8 +273,9 @@ internal sealed class ClientMirror
                 MirrorDanger(existing, entry.Danger);
                 // The mount this client rides goes where its own ride puts it, not where the server last saw it
                 if (existing is Pharaoh pharaoh) pharaoh.MirrorNet(entry.ItemId);
+                if (existing is GardenBoss garden) garden.MirrorNet(entry.ItemId);
                 if (existing is Animal { IsCarriedHere: true } carried) carried.NetworkSetHealth(entry.Health);
-                else existing.NetworkSetState(entry.Position, entry.Yaw, HealthOf(existing, entry), entry.Velocity);
+                else existing.NetworkSetState(entry.Position, entry.Yaw, HealthOf(existing, entry), VelocityOf(existing, entry));
                 existing.MirrorGuard(entry.Guard);
                 existing.Effects.SetMirrorMask(entry.Effects);
                 // Its phase stretches its wind-ups, so it is taken before the attack count
@@ -318,6 +324,7 @@ internal sealed class ClientMirror
         ApplySandwormTargets(entities);
         ApplyMagmaMarks(entities);
         ApplyRaptorMarks(entities);
+        ApplyGardenMarks(entities);
 
         ApplyNetworkDrops(entities);
 
@@ -647,6 +654,21 @@ internal sealed class ClientMirror
         }
     }
 
+    private readonly List<GardenMark> _gardenMarks = [];
+
+    // The live ground marks of each garden boss, likewise
+    private void ApplyGardenMarks(IReadOnlyList<NetEntity> entities)
+    {
+        foreach (var (id, mob) in _netMobs)
+        {
+            if (mob is not GardenBoss boss) continue;
+            _gardenMarks.Clear();
+            foreach (var entry in entities)
+                if (entry.Kind == NetEntityKind.GardenMark && entry.Id == id) _gardenMarks.Add(NetGardenMark.Unpack(entry));
+            boss.MirrorMarks(_gardenMarks);
+        }
+    }
+
     // A slime mirror also has to be the reported size (the ammo field) and a skeleton its reported look or a cave mob
     // its reported tier (the item id), since each is fixed for life
     private static bool IsSpider(Mob mob, SpiderKind kind, NetEntity entry) =>
@@ -678,6 +700,8 @@ internal sealed class ClientMirror
         NetEntityKind.Mummy => mob is Mummy,
         NetEntityKind.Pharaoh => mob is Pharaoh,
         NetEntityKind.TrainingDummy => mob is TrainingDummy,
+        NetEntityKind.OldBloom => mob is OldBloom,
+        NetEntityKind.AntleredOne => mob is AntleredOne,
         _ => NetEntity.TryGetWildlife(entry.Kind, out var species) && mob is Animal animal && animal.Kind == species,
     };
 
@@ -725,15 +749,18 @@ internal sealed class ClientMirror
             NetEntityKind.Mummy => _caveMobs?.SpawnMummy(entry.Position, Mummy.EntranceOf(entry.ItemId)),
             NetEntityKind.Pharaoh => _caveMobs?.SpawnPharaoh(entry.Position, entry.Yaw),
             NetEntityKind.TrainingDummy => _world.Dummies.Spawn(entry.Position, entry.Yaw),
+            NetEntityKind.OldBloom => _gardenBosses?.Spawn(OldBloom.EntityName, entry.Position),
+            NetEntityKind.AntleredOne => _gardenBosses?.Spawn(AntleredOne.EntityName, entry.Position),
             // A wild animal's kind names its species
             _ => NetEntity.TryGetWildlife(entry.Kind, out var species)
                 ? _wildlife?.Spawn(WildlifeSpecies.NameOf(species), entry.Position)
                 : null,
         };
         if (mob != null) MirrorDanger(mob, entry.Danger);
-        // A pharaoh's pool is scaled by its players before its health is taken
+        // A pharaoh's or a garden boss's pool is scaled by its players before its health is taken
         if (mob is Pharaoh pharaoh) pharaoh.MirrorNet(entry.ItemId);
-        mob?.NetworkSetState(entry.Position, entry.Yaw, HealthOf(mob, entry), entry.Velocity);
+        if (mob is GardenBoss garden) garden.MirrorNet(entry.ItemId);
+        mob?.NetworkSetState(entry.Position, entry.Yaw, HealthOf(mob, entry), VelocityOf(mob, entry));
         mob?.MirrorGuard(entry.Guard);
         mob?.Effects.SetMirrorMask(entry.Effects);
         if (mob is MagmaElemental elemental) elemental.MirrorNet(entry.ItemId, entry.Position.Y);
@@ -761,6 +788,10 @@ internal sealed class ClientMirror
     // A dummy's health field carries its number: its own pool is always full
     private static int HealthOf(Mob mob, NetEntity entry) => mob.IsFixture ? mob.MaxHealth : entry.Health;
 
+    // The Old Bloom, which never moves, takes its hearts from the velocity field
+    private static Vector3 VelocityOf(Mob mob, NetEntity entry) =>
+        mob is GardenBoss boss ? boss.MirrorVector(entry.Velocity) : entry.Velocity;
+
     private static void MirrorDummy(TrainingDummy dummy, NetEntity entry) =>
         dummy.MirrorNet(entry.Health / NetEntity.DpsSteps, entry.Ammo, entry.ItemId);
 
@@ -786,6 +817,7 @@ internal sealed class ClientMirror
             case SkeletonKing king: _kings?.Remove(king); break;
             case Sandworm sandworm: _sandworms?.Remove(sandworm); break;
             case TrainingDummy dummy: _world.Dummies.Remove(dummy); break;
+            case GardenBoss garden: _gardenBosses?.Remove(garden); break;
         }
     }
 

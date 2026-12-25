@@ -129,7 +129,8 @@ internal sealed class ShadowPass
         IReadOnlyList<RiggedMob>? hellMobs = null,
         IReadOnlyList<RiggedMob>? skyMobs = null, IReadOnlyList<Sandworm>? sandworms = null,
         IReadOnlyList<RiggedMob>? skeletons = null, IReadOnlyList<RiggedMob>? skeletonKings = null,
-        IReadOnlyList<RiggedMob>? caveMobs = null, IReadOnlyList<RiggedMob>? wildlife = null,
+        IReadOnlyList<RiggedMob>? caveMobs = null, IReadOnlyList<RiggedMob>? gardenBosses = null,
+        IReadOnlyList<RiggedMob>? wildlife = null,
         IReadOnlyList<RiggedMob>? dummies = null,
         IReadOnlyList<Chunk>? chestChunks = null, ChestLids? chestLids = null,
         IReadOnlyList<DoorSwing>? doorSwings = null, PowerPartScene? parts = null)
@@ -232,6 +233,7 @@ internal sealed class ShadowPass
         AddRealmCasters(skeletons, frustum);
         AddRealmCasters(skeletonKings, frustum);
         AddRealmCasters(caveMobs, frustum);
+        AddRealmCasters(gardenBosses, frustum);
         AddRealmCasters(wildlife, frustum);
         AddRealmCasters(dummies, frustum);
         AddSandwormCasters(sandworms, frustum);

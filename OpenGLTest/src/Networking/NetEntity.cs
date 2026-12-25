@@ -130,6 +130,12 @@ public enum NetEntityKind : byte
     RaptorMark = 83,
 
     TrainingDummy = 84,
+
+    // The Lost Garden's bosses (the item field their state, GardenBoss.PackNet; the Old Bloom, which never moves, sends its
+    // three hearts' health in the velocity field), and one ground mark of either, sharing its boss's id (NetGardenMark)
+    OldBloom = 90,
+    AntleredOne = 91,
+    GardenMark = 92,
 }
 
 /// <summary>
@@ -156,6 +162,9 @@ public enum NetEntityKind : byte
 /// the head between snapshots. While it digs toward a surfacing point a
 /// <see cref="NetEntityKind.SandwormTarget"/> entry with the worm's id follows its head: <see cref="Position"/> the
 /// point and <see cref="Health"/> how near it is in thousandths (the sand telegraph).
+/// A garden boss puts its state in <see cref="ItemId"/> (<c>GardenBoss.PackNet</c>) and each of its live ground marks
+/// follows it as a <see cref="NetEntityKind.GardenMark"/> entry with its id (<see cref="NetGardenMark"/>); the Old Bloom,
+/// rooted for life, puts its three hearts' health in <see cref="Velocity"/> (<c>GardenBoss.NetVector</c>).
 /// A training dummy, whose pool is always full, puts the number on its sign in tenths in <see cref="Health"/>, all the
 /// damage it ever took in <see cref="Ammo"/> (a client floats the difference between two snapshots) and its newest push in
 /// <see cref="ItemId"/> (<c>TrainingDummy.NetSway</c>).
@@ -200,6 +209,7 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
             or NetEntityKind.Spider or NetEntityKind.SpiderBroodmother or NetEntityKind.Spiderling or NetEntityKind.Scorpion
             or NetEntityKind.CinderKnight or NetEntityKind.Ashcaller or NetEntityKind.MagmaElemental
             or NetEntityKind.Mummy or NetEntityKind.Pharaoh or NetEntityKind.TrainingDummy
+            or NetEntityKind.OldBloom or NetEntityKind.AntleredOne
         || TryGetWildlife(kind, out _);
 
     /// <summary>The entry kind of a wild animal of <paramref name="species"/>.</summary>

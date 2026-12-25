@@ -1,6 +1,13 @@
 {
   // Every mob, by entity file name. Bosses and rare mobs carry greater aspects (key ending in +).
   "things": {
+    "mob/antlered_one": {
+      "growth": 28,
+      "earth": 20,
+      "blood": 12,
+      "growth+": 8,
+      "earth+": 8
+    },
     "mob/ash_moth": {
       "fire": 8,
       "air": 8
@@ -256,6 +263,13 @@
       "soul": 12,
       "time": 12,
       "earth": 4
+    },
+    "mob/old_bloom": {
+      "growth": 32,
+      "light": 20,
+      "blood": 12,
+      "growth+": 8,
+      "light+": 8
     },
     "mob/owl": {
       "air": 8,
