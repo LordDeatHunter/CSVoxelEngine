@@ -89,6 +89,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "gardenplay":
+                ScenarioGarden.Play(world, step.Action!, step.Target!, step.Floor, step.Row);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} gardenplay {step.Action} {step.Target} on floor {step.Floor}");
+                Advance();
+                break;
+
             case "look":
                 world.Camera.TestTeleport(world.Camera.Position,
                     step.Yaw ?? world.Camera.Yaw, step.Pitch ?? world.Camera.Pitch);

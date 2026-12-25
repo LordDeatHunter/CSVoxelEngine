@@ -1435,6 +1435,27 @@ public sealed class GameServerTests : IDisposable
         foreach (var player in new[] { early, late }) Await(player, Open, "a client never saw the conquered garden open");
     }
 
+    [Fact]
+    public void AGardensProgressReachesEveryClientIncludingOneThatJoinsLater()
+    {
+        using var early = Connect("Early");
+        var site = new GardenSite(9, 9, 0, 9000, 9000, WorldGenerationConfig.SkyIslandBottomY + 80, 1, 0x9A9Aul);
+        var progress = _world.Gardens.Track(site).Progress;
+        var keyRoom = site.Layout.RoomsOf(1).First(r => r.Purpose == GardenRoomPurpose.Key).Index;
+        Assert.True(progress.TryTakeKey(keyRoom));
+
+        using var late = Connect("Late");
+        foreach (var player in new[] { early, late })
+        {
+            bool Knows(World mirror) => mirror.Gardens.Find(site.Key) is { Progress: { } known }
+                                        && known.IsFinished(keyRoom) && known.KeysOn(1) == progress.KeysOn(1)
+                                        && known.RoomsOn(1) == progress.RoomsOn(1);
+            var sw = Stopwatch.StartNew();
+            while (Mirrored(player, Knows) != true && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+            Assert.True(Mirrored(player, Knows), "a client never heard of the key and the finished room");
+        }
+    }
+
     // Whether the cell is site-locked in a client mirror of the player's newest station snapshot; null before one came
     private bool? MirroredLock(NetworkClient player, (int X, int Y, int Z) cell) =>
         Mirrored(player, mirror => mirror.Pyramids.IsLocked(cell.X, cell.Y, cell.Z));

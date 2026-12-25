@@ -106,6 +106,14 @@ public sealed class GardenMobManager : RealmMobManager<GardenMob>
         return TrySpawn(entityName, feet, new GardenMobState(Dormant: true, Face: face), out mob);
     }
 
+    /// <summary><see cref="TrySpawn(string, Vector3)"/> for a fight already on: a mob that hides comes out at once.</summary>
+    internal bool TrySpawnAwake(string entityName, Vector3 feet)
+    {
+        if (!TrySpawn(entityName, feet, out var mob)) return false;
+        mob.Wake();
+        return true;
+    }
+
     /// <summary>
     /// <see cref="TrySpawn(string, Vector3)"/> with everything asked for: whether it hides, a bloom's face, a boar that
     /// harries, a spore's height (<paramref name="state"/>), and which way it stands (<paramref name="yaw"/> in radians, a

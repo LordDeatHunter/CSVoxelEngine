@@ -21,8 +21,10 @@ internal static class GardenPalette
         Cobble = Id("garden_cobble");
         Leaves = Id("garden_leaves");
         LooseEarth = Id("garden_loose_earth");
+        Root = Id("garden_root");
+        UprightRoot = StructureCell.Pack(Root, Placement.UprightHollow);
+        KeyPedestal = Id("garden_key_pedestal");
         Chest = Id("garden_chest");
-        UprightRoot = StructureCell.Pack(Id("garden_root"), Placement.UprightHollow);
         GateLeaves = Id("garden_gate_leaves");
         GateLock = Id("garden_gate_lock");
         GateBud = Id("garden_gate_bud");
@@ -62,6 +64,8 @@ internal static class GardenPalette
     /// <summary>The unlocked earth that closes a nook.</summary>
     internal static ushort LooseEarth { get; }
     internal static ushort Chest { get; }
+    internal static ushort Root { get; }
+    internal static ushort KeyPedestal { get; }
     /// <summary>The packed cell of a great root standing upright.</summary>
     internal static int UprightRoot { get; }
     private static ushort GateLeaves { get; }
@@ -105,6 +109,10 @@ internal static class GardenPalette
 
     /// <summary>Whether a block is the lower cell of a statue still standing.</summary>
     internal static bool IsStatue(ushort block) => Array.IndexOf(Statues, block) >= 0;
+
+    /// <summary>The block thorn vines over a doorway hold in their row (from 1) and column (-1 to 1): a knot of thorns in
+    /// the middle, leaves round it.</summary>
+    internal static ushort VineBlock(int row, int across) => row == 2 && across == 0 ? GateThorn : GateLeaves;
 
     private static ushort HeartOf(GardenGateKind kind) => kind switch
     {

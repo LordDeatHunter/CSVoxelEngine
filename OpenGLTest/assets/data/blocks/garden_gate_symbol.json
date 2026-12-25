@@ -7,5 +7,6 @@
   "sfx": "hit_plant",
   "hasItem": false,
   "loot": "none",
-  "unbreakable": true
+  "unbreakable": true,
+  "withers": true
 }

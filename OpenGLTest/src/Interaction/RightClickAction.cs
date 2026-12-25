@@ -455,6 +455,13 @@ internal sealed class RightClickAction
             outcome = RightClickOutcome.Altar;
             return true;
         }
+        // A garden's gate claims it the same way: the authoritative world turns a key in it, a client only predicts the answer
+        if (Interactions.TryUseGardenGate(maxDistance, player, out var gateAnswer))
+        {
+            LastGateAnswer = gateAnswer;
+            outcome = RightClickOutcome.GardenGate;
+            return true;
+        }
         var item = player.Inventory.HeldItem;
         if (ChestFilter.IsGlass(item))
         {
@@ -541,6 +548,9 @@ internal sealed class RightClickAction
     /// <summary>What the newest <see cref="RightClickOutcome.Altar"/> claim came to: the ritual's start on the
     /// authoritative side, a prediction from the mirror on a client.</summary>
     internal AltarVerdict LastAltarVerdict { get; private set; }
+
+    /// <summary>What the gate of the newest <see cref="RightClickOutcome.GardenGate"/> claim answered.</summary>
+    internal Simulation.Garden.GardenGateAnswer LastGateAnswer { get; private set; }
 
     /// <summary>Whether a timed use is charging (see <see cref="TryBeginUseCharge()"/>).</summary>
     internal bool IsUseCharging { get; private set; }

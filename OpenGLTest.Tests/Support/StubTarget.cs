@@ -14,7 +14,10 @@ internal sealed class StubTarget(Vector3 eye) : IMobTarget
 
     /// <summary>The velocity the target reports; at rest unless a test sets it.</summary>
     public Vector3 Velocity { get; set; }
-    public bool IsImmune => IsFlying || IsDead;
+    public bool IsImmune => IsFlying || IsDead || InScene;
+
+    /// <summary>Whether it watches a scene, as the side that decides scenes sets it.</summary>
+    public bool InScene { get; set; }
     public bool IsFlying { get; set; }
     public bool IsSneaking { get; set; }
 

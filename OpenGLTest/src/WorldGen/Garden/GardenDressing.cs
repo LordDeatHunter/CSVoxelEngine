@@ -7,7 +7,7 @@ namespace VoxelEngine.WorldGen.Garden;
 /// <summary>
 /// What fills the open inside of a garden's spaces, GL-free and pure: the lights (<see cref="GardenLights"/>), the uneven
 /// faces of the walls and ceilings (bulges of the wall's own blocks, a root standing in a corner), vines and moss on them,
-/// and grass, ferns, flowers, bushes and mushrooms on the turf. Everything solid keeps to the column along a wall and to
+/// the pieces of key and rest rooms (<see cref="GardenRoomPieces"/>), and grass, ferns, flowers, bushes and mushrooms on the turf. Everything solid keeps to the column along a wall and to
 /// the highest row, so a room stays the rectangle it was laid as and <see cref="GardenSpace.FreeArea"/> stays free; a
 /// doorway's lane is always clear, and the middle of a puzzle room is bare turf.
 /// </summary>
@@ -36,12 +36,13 @@ internal static class GardenDressing
         if (space.Kind == GardenSpaceKind.Stair) return GardenStair.CellAt(site, space, DoorSideOf(layout, space), u, y, v);
         if (space.Kind == GardenSpaceKind.BossHall && IsPillar(layout, u, y, v)) return GardenPalette.UprightRoot;
         if (GardenLights.PillarStringAt(layout, space, u, y, v) is var hung and not BlockType.Air) return hung;
+        var h = y - space.FloorY;
+        if (h == 1 && GardenRoomPieces.TryCell(site, space, u, v, out var piece)) return piece;
         if (GardenLights.IsLampColumn(layout, space, u, v)) return LampCell(site, space, u, y, v);
 
         var lane = IsDoorLane(layout, space, u, v, margin: 0);
         if (!lane && IsBulge(site, space, u, y, v))
             return IsRootCorner(site, space, u, v) ? GardenPalette.UprightRoot : WallAt(site, space, u, y, v);
-        var h = y - space.FloorY;
         if (!lane && h > 1 && TryWallVine(site, space, u, y, v, out var vine)) return vine;
         if (HangsHere(site, space, u, y, v, out var hanging)) return hanging;
         return h == 1 && !lane ? PlantAt(site, space, u, v) : BlockType.Air;

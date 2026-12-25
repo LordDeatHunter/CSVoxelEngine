@@ -45,6 +45,9 @@ public enum RightClickOutcome
     /// <summary>A battle tower's roof altar took it: the authoritative side begins the ritual, a client only judges it;
     /// the verdict is in <see cref="RightClickAction.LastAltarVerdict"/>.</summary>
     Altar,
+    /// <summary>A Lost Garden's gate took it: the authoritative side turns a key in it or lets it rattle, a client only
+    /// answers what its server will; the answer is in <see cref="RightClickAction.LastGateAnswer"/>.</summary>
+    GardenGate,
     /// <summary>The held item's timed use began charging (<see cref="RightClickAction.TryBeginUseCharge()"/>); nothing else claimed the click.</summary>
     UseCharge,
     /// <summary>A held or placed lantern opens its fuel list.</summary>

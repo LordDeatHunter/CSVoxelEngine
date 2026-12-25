@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Garden;

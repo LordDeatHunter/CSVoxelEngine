@@ -29,6 +29,8 @@ OpenGLTest/
       LocalCommandPlayer.cs    # singleplayer's ICommandPlayer: the camera, the world's inventory and LocalPlayer.Kill
       DevDiagnostics.cs        # the startup build line, the VOXEL_TIME read, the live debug flag (X, VOXEL_DEBUG), the X debug line
                                #   and the HUD's frame counter (CountFrame, ShownFps)
+      SceneInput.cs            # the input while a scene holds the view (built by GameplayInput): nothing but the wish to leave it,
+                               #   Escape or jump held
       SignInput.cs             # the sign's edit screen input (built by GameplayInput): opens on an empty hand's right-click, types,
                                #   DONE or Escape writes the sign (sent as SignWrite when connected)
       AmountMenuInput.cs       # the "how many?" popup's input (built by InventoryPanelInput): opened by a shift-click on a chest or
@@ -454,6 +456,8 @@ OpenGLTest/
       GardenConfig.cs          # the Lost Gardens: how often and where, the plate, the hill, the tree, the floors' depths, the boss hall,
                                #   light spacing, the nooks and puzzles, how one is found
       GardenStatueConfig.cs    # the garden's statues: head turn rate, the gift's size and motion, tremor, breaks, draw distance
+      GardenPlayConfig.cs      # playing a Lost Garden: gate and vine times, key reach, the fights' waves, the floor's scene
+      SceneConfig.cs           # a scene's cut time, bar height and the hold that skips it
       GrappleConfig.cs         # the grappling hook: flight and return speeds, tap time, cooldown, shortest rope, reel and
                                #   extend rates, swing push and drag, substep, release hop, line-cut time, server slack
       GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, reopen rest, the server's slack
@@ -797,6 +801,16 @@ OpenGLTest/
         BiomeTintPalette.cs    # Grass / Foliage: which palette a biomeTint block reads
         EyeClimate.cs          # GL-free climate at a world column from an IColumnSource's stored corner climate (no worldgen)
         EyeSurfaceBiomeProbe.cs # the surface biome under one player's eye, memoized per column (authoritative side only)
+      Garden/                  # what is seen and heard of the Lost Gardens' gates and keys, GL-free (GardenPass draws it)
+        GardenEffects.cs       # plays each GardenShow: the moving gates, leaves, glints, warm lights, sounds, floating keys, the
+                               #   HUD strip's readout, the scene's start
+        GardenGateShow.cs      # one gate or doorway of vines while it moves (GardenShowMode, GardenShowCell): out of the chunk mesh,
+                               #   its clock, when each ring withers
+        GardenWither.cs        # how a cell of leaves browns, curls and shrinks, ring by ring
+        GardenHeartShapes.cs   # a gate's center tile cut into the pieces that move: the lock's plate, petals, knot, sigil lines
+        GardenHeartMotion.cs   # the pose (GardenPose) of each piece and of the turning key over the opening
+        GardenKeyView.cs       # one floating small key as drawn this frame
+        GardenSceneShot.cs     # the floor scene's shot of the symbol gate, short of the first block in its way
       Lighting/                # the block-light palette, its two-slot tint code and the campfire flicker
         BlockLightPalette.cs   # GL-free 8-slot block-light color palette (slot 0 = the default warm torch color)
         LightFlicker.cs        # GL-free per-cell flicker phase + curve for the campfire point lights

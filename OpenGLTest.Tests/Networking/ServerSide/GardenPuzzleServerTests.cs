@@ -56,7 +56,7 @@ public sealed class GardenPuzzleServerTests : IDisposable
         _server.TickUntil(() => IsOpen(site, room, 1), "the second flower never opened");
         Touch(alice, player, site, room, 3);
         _server.TickUntil(() => room.Answer.Select((_, turn) => turn).All(turn => !IsOpen(site, room, turn))
-                                && _server.InboxOf(bob).Puzzles.Count == 0, "a wrong flower left others open");
+                                && !_server.InboxOf(bob).Puzzles.Exists(p => p.Room == room.Room.Index), "a wrong flower left others open");
 
         for (var turn = 0; turn < room.Answer.Length; turn++)
         {

@@ -196,6 +196,12 @@ public enum NetMessage : byte
     /// <summary>Server to one client: what the players did to every Lost Garden puzzle
     /// (<see cref="GardenPuzzleNetCodec"/>), at join and whenever any of it changed.</summary>
     GardenPuzzles = 119,
+    /// <summary>Server to the clients near a Lost Garden: something its gates, vines or keys do, to be shown and heard from
+    /// its start (<see cref="GardenNetCodec"/>). What it comes to follows with the cells and the station snapshot.</summary>
+    GardenShow = 114,
+    /// <summary>Server to one client: its player watches the scene of a finished garden floor from now on, or is back from it
+    /// (<see cref="GardenNetCodec"/>).</summary>
+    GardenScene = 115,
 }
 
 /// <summary>
@@ -714,6 +720,10 @@ public static class NetFraming
     /// <see cref="NetMessage.GlideRefused"/>; and each <see cref="NetMessage.PlayerList"/> entry carries, after the hook's
     /// look, which hook the player threw and which glider it holds open (two item ids, 0 for none). An older peer would
     /// misread both frames.
+    /// 193: the Lost Garden's gates. Each garden of the station snapshot carries its progress after its conquered flag (its
+    /// finished rooms, taken keys and open gates, <c>GardenProgress.WriteNet</c>), <see cref="NetMessage.GardenShow"/> and
+    /// <see cref="NetMessage.GardenScene"/>, and the intent <see cref="NetIntentKind.SceneSkip"/>. An older peer would
+    /// misread the station snapshot.
     /// 194: <see cref="NetMessage.GardenStatues"/>, what the Lost Gardens' statues hold and where they look; an older client
     /// would not know the message.
     /// 195: the Lost Garden's puzzles, <see cref="NetMessage.GardenPuzzles"/>. A client lays the puzzles out itself, so one

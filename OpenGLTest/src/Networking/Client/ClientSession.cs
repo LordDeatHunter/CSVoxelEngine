@@ -604,6 +604,16 @@ internal sealed class ClientSession
                 foreach (var change in fireScratch)
                     w.Fires.ApplyNet(change);
                 break;
+            case NetMessage.GardenShow:
+                // A Lost Garden's gate, vines or key, played here from its start as on the server's side
+                w.GardenEffects?.Play(GardenNetCodec.ReadShow(reader));
+                break;
+            case NetMessage.GardenScene:
+                // A finished garden floor's scene for this player, spared by the server until it says it is over
+                var (garden, floor, playing) = GardenNetCodec.ReadScene(reader);
+                w.Camera.InScene = playing;
+                w.GardenEffects?.ShowScene(garden, floor, playing);
+                break;
             case NetMessage.TreeFelled:
                 // A tree the server felled falls here too, as a cosmetic copy
                 w.Edits.MirrorFell(TreeFellCodec.Read(reader));

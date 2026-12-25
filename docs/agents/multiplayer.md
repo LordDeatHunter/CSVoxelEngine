@@ -799,10 +799,20 @@ The station snapshot ends with the conquered pyramids (`PyramidManager.WriteNet`
 locked and every one inside as mineable, late joiners included (see "Desert pyramids" in `layers-and-structures.md`;
 `GameServerTests.AConqueredPyramidOpensForEveryClientIncludingOneThatJoinsLater`, `PyramidManagerTests`,
 `NetworkEntitySyncTests`). After them come the Lost Gardens (`GardenManager.WriteNet`, protocol 189): every garden players
-came near, as its landmass cell and set, middle, ground row, facing, hash and whether it is conquered. A client builds the
+came near, as its landmass cell and set, middle, ground row, facing, hash, whether it is conquered and, since protocol 193,
+its progress (three 64-bit masks: finished rooms, taken keys, open gates; a bit its layout lacks is refused). A client builds the
 same `GardenSite` from those and predicts the lock and the placing rule with it (see "Lost Gardens" in
 `layers-and-structures.md`; `GameServerTests.AConqueredGardenOpensForEveryClientIncludingOneThatJoinsLater`). The
-server decides either way, so a click before the first snapshot of a garden is refused there. The traps' darts and the curse bolts reach clients like every projectile.
+server decides either way, so a click before the first snapshot of a garden is refused there.
+
+**Lost Garden gates and scenes (version 193).** `GardenShow` (114, `GardenNetCodec`: the garden's key, a kind, the doorway's or
+space's index, the player who took a key) goes at once to every player within `GardenPlayConfig.ShowRadiusBlocks`
+(`ServerSide/GardenSessions`), so all see a gate move at the same moment and before its cells go; a player who comes later
+sees the open doorway. `GardenScene` (115: key, floor, playing) goes to the one player who is taken to a floor's scene or let
+go. While `ServerPlayer.InScene` the server refuses every intent but a letting go and `SceneSkip` (38), which it refuses from
+anybody else. `GardenGateServerTests`, `GardenNetCodecTests`.
+
+The traps' darts and the curse bolts reach clients like every projectile.
 
 **The Lost Garden's room mobs (version 190).** `NetEntityKind.WokenStatue` (85), `Thornling` (86), `SpitterBloom` (87),
 `MossBoar` (88) and `DriftSpore` (89) are mob entries whose item field is `GardenMob.PackNet`: the top bit says the mob hides

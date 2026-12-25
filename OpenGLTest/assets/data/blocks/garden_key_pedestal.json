@@ -1,0 +1,22 @@
+{
+  // The low mossy pedestal in a Lost Garden's key room, under the small key that floats over it. Site-locked until the
+  // garden is conquered. Generated only. The hitbox boxes are the elements of models/block/garden_key_pedestal.json
+  // over 16; it wears the garden's own cobble and statue stone.
+  "name": "Garden Key Pedestal",
+  "model": { "parent": "block/garden_key_pedestal" },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.125, 0, 0.125], "max": [0.875, 0.1875, 0.875] },
+    { "min": [0.25, 0.1875, 0.25], "max": [0.75, 0.5625, 0.75] },
+    { "min": [0.1875, 0.5625, 0.1875], "max": [0.8125, 0.75, 0.8125] }
+  ]
+}

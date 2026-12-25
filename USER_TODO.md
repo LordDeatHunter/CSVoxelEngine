@@ -350,6 +350,11 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   `garden_gate_lock.png`, `_bud.png`, `_thorn.png`, `_symbol.png`, `garden_emblem_bloom.png`, `garden_emblem_antler.png` and
   `garden_carved_stone.png` (same generator). A center must say at a glance what opens its gate, an emblem read from ten
   blocks away. The bud, the symbol and the emblems have glow masks of the same name in `blocks_emissive/`.
+- [ ] **Lost Garden small key** — `blocks/garden_key.png` (the skin of `models/block/garden_key.json`, a bronze key with a
+  leafy bow that floats in its room and turns in the gate's lock), `ui/garden_key.png` (32x32, the key of the HUD strip),
+  `ui/garden_pip.png` and `garden_pip_empty.png` (16x16 leaves, a finished room and one still to do), all from
+  `tools/generate-garden-key-art.py`. The two pips share one outline; then delete the generator. The pedestal
+  (`models/block/garden_key_pedestal.json`) reuses the garden's cobble, statue stone and carved stone.
 - [ ] **Lost Garden lights** — `blocks/amber_bellflower.png`, `glowfruit_vine.png` (meets itself top to bottom),
   `honey_mushroom.png` (cutouts) and `honey_mushroom_cap.png`, `_rim.png` (the pad shows its top 8 rows), `_gills.png`,
   `_stem.png` (same generator), with glow masks for all but the gills and the stem.
@@ -818,6 +823,10 @@ Synthesized from the patches in `tools/sfx-patches/` (`make_patches.py` groups, 
 group's wavs and delete its `@group` and patch JSONs in the same change, or a re-render puts the placeholders back.
 Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and the level (README.md's loudness table).
 
+- [ ] **Lost Garden gates and keys** - `garden_unlock_1/2`, `garden_bloom_1`, `garden_vines_1/2`, `garden_rattle_1..3`,
+  `garden_rustle_1/2`, `garden_chord_1` and `garden_key_1`, from `tools/generate-garden-sfx.py` (not a patch group): a key in
+  an old lock, a bud or sigil waking, thorn vines creaking over a doorway, a shut gate shaken, a wall of leaves withering,
+  the warm chord of an open way, a key taken. Delete the generator with the last of them.
 - [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
   boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
   molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.

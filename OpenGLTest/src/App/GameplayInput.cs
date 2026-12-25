@@ -9,6 +9,7 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
 using VoxelEngine.Player.Ledge;
 using VoxelEngine.Rendering;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
@@ -71,6 +72,7 @@ internal sealed class GameplayInput
         this.menuInput = menuInput;
         this.session = session;
         this.diagnostics = diagnostics;
+        Scene = new SceneInput(inputManager);
         Forge = new ForgeInput(inputManager, renderManager, session);
         SideConfig = new SideConfigInput(inputManager, renderManager, session);
         Sign = new SignInput(inputManager, renderManager, session);
@@ -110,6 +112,9 @@ internal sealed class GameplayInput
 
     /// <summary>The [P] quest book.</summary>
     internal QuestBookInput QuestBook { get; }
+
+    /// <summary>The view a scene takes over.</summary>
+    private SceneInput Scene { get; }
 
     /// <summary>The [M] map screen.</summary>
     internal MapInput Map { get; }
@@ -169,6 +174,7 @@ internal sealed class GameplayInput
         deathScreenWasUp = chatCursorFree = false;
         placeTimer = MAX_PLACE_TIMER;
         ledgeHands.Reset();
+        Scene.Reset();
         Sign.View.Close();
         ChestFilter.View.Close();
         QuestBook.View.ResetForNewWorld();
@@ -188,24 +194,42 @@ internal sealed class GameplayInput
     /// <summary>On the frame the death screen appears or goes away: puts every other view down and frees or recaptures the cursor and the look.</summary>
     private void SyncDeathScreen(World w, bool up)
     {
-        if (up)
-        {
-            chatView.Close();
-            panelInput.SetInventoryOpen(false);
-            arcanaInput.SetOpen(false);
-            waystoneInput.Close();
-            Forge.Close();
-            SideConfig.Close();
-            Sign.Close();
-            ChestFilter.Close();
-            Fishing.CloseMenu();
-            Book.CloseMenu();
-            QuestBook.Close();
-            Map.Close();
-            menuInput.SetPauseMenu(PauseMenuPage.Closed);
-        }
+        if (up) CloseScreens();
         w.Camera.SuppressLook = up;
         inputManager.Mouse?.Cursor.CursorMode = up ? CursorMode.Normal : CursorMode.Disabled;
+    }
+
+    // Puts the chat, every panel and the pause menu away
+    private void CloseScreens()
+    {
+        chatView.Close();
+        panelInput.SetInventoryOpen(false);
+        arcanaInput.SetOpen(false);
+        waystoneInput.Close();
+        Forge.Close();
+        SideConfig.Close();
+        Sign.Close();
+        ChestFilter.Close();
+        Fishing.CloseMenu();
+        Book.CloseMenu();
+        QuestBook.Close();
+        Map.Close();
+        menuInput.SetPauseMenu(PauseMenuPage.Closed);
+    }
+
+    // A frame of a scene: the world runs on with no key and no button in it, and every key counts as held, so none that is
+    // still down as the scene ends is taken for a fresh press
+    private void UpdateInScene(World w, double deltaTime)
+    {
+        escWasPressed = eWasPressed = qWasPressed = fWasPressed = xWasPressed = enterWasPressed = slashWasPressed = true;
+        rightWasDown = middleWasPressed = true;
+        tabHeld = false;
+        chatWasOpen = chatCursorFree = false;
+        FrameProfiler.End(ProfileSection.ProgramUpdate);
+        w.Update((float)deltaTime, null);
+        chatView.Update((float)deltaTime);
+        if (w.LocalPlayer.TakeDeathMessage() is { } death)
+            chatView.AddSystem(death);
     }
 
     /// <summary>
@@ -292,6 +316,20 @@ internal sealed class GameplayInput
         {
             deathScreenWasUp = deathUp;
             SyncDeathScreen(w, deathUp);
+        }
+
+        // A scene that took the view takes the input too
+        switch (Scene.Update(w, (float)deltaTime))
+        {
+            case SceneInput.Frame.Began:
+                CloseScreens();
+                inputManager.Mouse?.Cursor.CursorMode = CursorMode.Disabled;
+                w.Camera.SuppressLook = false;
+                GiveUpHands(w);
+                goto case SceneInput.Frame.Held;
+            case SceneInput.Frame.Held:
+                UpdateInScene(w, deltaTime);
+                return;
         }
 
         // Enter opens the chat where it may (ChatMayOpen), so it is never a hotkey while a panel with keys of
@@ -587,6 +625,10 @@ internal sealed class GameplayInput
                 // place timer (harmless, the ritual's start is idempotent) but must not repeat the toast
                 if (outcome == RightClickOutcome.Altar && rightPressed)
                     w.Toast.Show(TowerReadout.AltarToast(w.RightClick.LastAltarVerdict));
+                // ...and so does a garden's gate that stays shut
+                if (outcome == RightClickOutcome.GardenGate && rightPressed
+                    && GardenGateToast.Of(w.RightClick.LastGateAnswer) is { } gateToast)
+                    w.Toast.Show(gateToast);
                 // Nothing in the main hand claimed the click and something in hand guards: raise it, on the press or
                 // as soon as a button already held gets something to guard with
                 if (outcome == RightClickOutcome.Guard)
@@ -718,7 +760,12 @@ internal sealed class GameplayInput
         var taken = w.Camera.HandsTaken;
         ledgeHands.Update(taken, inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true,
             inputManager.Mouse?.IsButtonPressed(MouseButton.Right) == true);
-        if (!taken) return;
+        if (taken) GiveUpHands(w);
+    }
+
+    // Whatever the hands were at is given up
+    private void GiveUpHands(World w)
+    {
         if (w.Throws.IsThrowCharging) w.Throws.CancelThrowCharge();
         if (Fishing.IsCharging) Fishing.CancelCharge(w);
         if (w.RightClick.IsUseCharging) w.RightClick.CancelUseCharge();

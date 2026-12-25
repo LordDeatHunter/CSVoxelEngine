@@ -149,10 +149,13 @@ public sealed class PlayerHealth
 
     public void TakeDamage(int amount) => Hurt(amount, flash: true);
 
+    /// <summary>Asked before anything takes health: true while nothing may (the player watches a scene). Null for never.</summary>
+    internal Func<bool>? Spared { get; set; }
+
     // A cold hit flashes the frost crystals red instead of the whole screen (FrostVignette.Flash)
     private void Hurt(int amount, bool flash)
     {
-        if (amount <= 0)
+        if (amount <= 0 || Spared?.Invoke() == true)
             return;
         Health = Math.Max(0, Health - amount);
         if (flash)
@@ -225,7 +228,7 @@ public sealed class PlayerHealth
     /// cold's hits leave <see cref="DamageFlash"/> alone: the frost crystals flash for them.</summary>
     public void TakeDamage(int amount, DamageSource source, string? killer = null)
     {
-        if (source == DamageSource.Fall && NegatesFallDamage)
+        if ((source == DamageSource.Fall && NegatesFallDamage) || Spared?.Invoke() == true)
             return;
         // Worn armor takes points off the blow, down to its source's minimum (see ArmorRules)
         amount = ArmorRules.Reduce(amount, Armor, source);

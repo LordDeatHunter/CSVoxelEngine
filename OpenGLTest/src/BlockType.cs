@@ -598,6 +598,11 @@ public sealed record BlockType
     /// lit bloomery's tuyere heats that bloomery (<see cref="Simulation.Smithing.BloomeryManager.PressBellows"/>).</summary>
     public bool IsBellows { get; init; }
 
+    /// <summary>Whether this block is a cell of a Lost Garden's gate (its <c>withers</c> flag): a hand on it asks the gate
+    /// to open (<see cref="Simulation.Garden.GardenManager.UseGate"/>), and while it withers it is out of the chunk mesh
+    /// (<see cref="ChunkManager.SwingingCells"/>) and drawn moving, so it never joins the greedy pass.</summary>
+    public bool Withers { get; init; }
+
     /// <summary>Whether this block is a fluid outlet (its <c>fluidOutlet</c> flag): a fluid pipe delivers a source into it
     /// and it pours that source into the cell under it (<see cref="Simulation.Logistics.FluidPipeManager"/>).</summary>
     public bool FluidOutlet { get; init; }

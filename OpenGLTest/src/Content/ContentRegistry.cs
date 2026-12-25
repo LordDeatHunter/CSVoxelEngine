@@ -366,9 +366,10 @@ public static class ContentRegistry
             BlockType.FullCubeById[id] = type.Solid && type.Renderer == BlockRenderer.Model && !type.Fluid && baked.IsFullCube;
             BlockType.PassesLightById[id] = type.PassesLight;
             // A bellows leaves the chunk mesh while it is pressed down (BellowsSquash), which only the per-quad
-            // path can do per cell, so it never joins the greedy pass
-            // nor does a staged block, whose look changes with the state byte the greedy pass never reads
+            // path can do per cell, so it never joins the greedy pass; nor does a garden gate's cell, which does the
+            // same while it withers, nor a staged block, whose look changes with the state byte the greedy pass never reads
             BlockType.GreedyById[id] = type.Renderer == BlockRenderer.Model && !type.Fluid && !type.IsBellows
+                                       && !type.Withers
                                        && type.StageModels == null
                                        && ModelBakeSteps.BakesGreedy(baked);
         }

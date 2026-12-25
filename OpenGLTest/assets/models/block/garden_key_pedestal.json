@@ -1,0 +1,47 @@
+{
+    // A stepped foot of mossy cobble, a short shaft of statue stone and a carved cap. The boxes of
+    // blocks/garden_key_pedestal.json's hitbox are these elements.
+    "textures": {
+        "particle": "#stone",
+        "stone": "garden_statue_stone",
+        "cobble": "garden_cobble",
+        "cap": "garden_carved_stone"
+    },
+    "elements": [
+        {
+            "from": [2, 0, 2],
+            "to": [14, 3, 14],
+            "faces": {
+                "north": { "texture": "#cobble" },
+                "south": { "texture": "#cobble" },
+                "west": { "texture": "#cobble" },
+                "east": { "texture": "#cobble" },
+                "up": { "texture": "#cobble" },
+                "down": { "texture": "#cobble" }
+            }
+        },
+        {
+            "from": [4, 3, 4],
+            "to": [12, 9, 12],
+            "faces": {
+                "north": { "texture": "#stone" },
+                "south": { "texture": "#stone" },
+                "west": { "texture": "#stone" },
+                "east": { "texture": "#stone" },
+                "up": { "texture": "#stone" }
+            }
+        },
+        {
+            "from": [3, 9, 3],
+            "to": [13, 12, 13],
+            "faces": {
+                "north": { "texture": "#stone" },
+                "south": { "texture": "#stone" },
+                "west": { "texture": "#stone" },
+                "east": { "texture": "#stone" },
+                "up": { "texture": "#cap" },
+                "down": { "texture": "#stone" }
+            }
+        }
+    ]
+}

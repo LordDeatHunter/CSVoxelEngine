@@ -191,6 +191,9 @@ public class UIRenderer : IDisposable
     /// <summary>The mount's card while the player rides (its health and stamina).</summary>
     internal Riding.MountCardRenderer MountCard { get; }
 
+    /// <summary>The strip of a player inside a Lost Garden: floor, keys and finished rooms.</summary>
+    internal Garden.GardenStripRenderer GardenStrip { get; }
+
     /// <summary>The frost crystals growing in from the screen's border as the cold gauge fills.</summary>
     internal FrostVignetteRenderer Frost { get; }
     /// <summary>The top-right minimap and the [M] map screen.</summary>
@@ -246,6 +249,7 @@ public class UIRenderer : IDisposable
         OrbFills = new OrbFillIconRenderer(gl, this);
         ClimateGauge = new ClimateGaugeRenderer(gl, this);
         MountCard = new Riding.MountCardRenderer(this);
+        GardenStrip = new Garden.GardenStripRenderer(gl, this);
         Frost = new FrostVignetteRenderer(gl);
         foreach (var (id, type) in ItemRegistry.ById)
         {
@@ -1038,6 +1042,7 @@ public class UIRenderer : IDisposable
         Hud.Dispose();
         OrbFills.Dispose();
         ClimateGauge.Dispose();
+        GardenStrip.Dispose();
         Frost.Dispose();
         Quests.Dispose();
         Menu.Dispose();

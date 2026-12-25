@@ -438,6 +438,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PickupFxCodec.cs         # the PickupFx frame (item, rarity, position per pickup), bounds-checked, and which
                                #   queued pickups one player is sent (near)
       PickupNoteCodec.cs       # the OwnPickups frame (what the player itself picked up or was given), bounds-checked
+      GardenNetCodec.cs        # the GardenShow and GardenScene frames: what a Lost Garden's gates and keys do, a player's scene
       BlockFireCodec.cs        # the BlockFire frame (burning cells set with their clocks, or ended with the reason), bounds-checked
       BlockDamageCodec.cs      # the BlockDamage frame (mined cells: damage, bite face, the hit's share, natural wood), bounds-checked
       TreeFellCodec.cs         # the TreeFelled frame (pivot, direction, pivot-relative felled blocks), bounds-checked
@@ -496,6 +497,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   Start/Stop and the Pump (one thread), and dispatches each inbound message (Handle)
         Inbound.cs             # one frame a reader thread queued (a null payload: remove it)
         InventoryIntentRules.cs # GL-free: what the server accepts of an intent, against that player's inventory
+        GardenSessions.cs      # sends a garden's shows to the players near it and a scene's start and end to who watches it
         GroupSessions.cs       # group actions and states, the per-tick share, groups.json saves
         IntentReplay.cs        # world and inventory intents replayed for their player and
                                #   answered (BlockCorrection, InventoryState, IntentResult)
@@ -697,6 +699,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   frame, the tether, the coast after letting go
         GrappleLook.cs         # what is drawn of a hook (state, point, rope length), for the local and remote players
         GrappleRope.cs         # the drawn rope: its sag, points along the curve, the segment and hook matrices, and how it narrows near the eye
+      Scenes/                  # the temporary camera of a scene, namespace VoxelEngine.Player.Scenes
+        SceneCamera.cs         # GL-free: cuts through black to a fixed shot, pushes in, cuts back by its own clock; Camera answers with it
+        SceneShot.cs           # one shot: from, to, look-at, field of view, seconds
+        CameraSight.cs         # how far a camera may stand off before a block is in the way (the F5 rig and the scenes)
       Ledge/                   # the grippy gloves' ledge climb, namespace VoxelEngine.Player.Ledge
         LedgeClimb.cs          # GL-free hold state: grab, hang, climb, slide back, let go, stamina drain, the wire byte
         LedgeGrip.cs           # a caught edge: wall normal and yaw, top, hang eye, and the one climb path (EyeAt(progress))
@@ -895,6 +901,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         BookPagePass.cs        # the ink over a held Codex Arcana: the sketch, rising aspect icons, the turning page, the
                                #   idle corner and the learned burst
         GrapplePass.cs         # every player's grappling hook: the textured rope segments and the hook model its item names
+        GardenPass.cs          # a Lost Garden's moving gates and vines from their blocks' models, their hearts' pieces, the floating keys
         GliderPass.cs          # every player's open glider, and the local one's shadow
         ModelMeshes.cs         # the meshes and skins of the models items name for the hooks and gliders, loaded on first sight
         SpriteQuadBatch.cs     # a batch of textured world-space quads (shared with ArcanaWorksPass, GardenPanelPass)
@@ -1009,6 +1016,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   cell's own mesh, re-meshed a few cells a frame; two draws however many burn
         BillboardPasses.cs     # the world-space billboard draws: healthbars, damage numbers, notice pips and the
                                #   leaf, fire and bubble particles and the slice trails (RenderSliceTrails)
+        Garden/GardenStripRenderer.cs # the Lost Garden strip: the floor, its keys, a leaf per room, a key flying to it
         ChatRenderer.cs        # the chat HUD: draws the log from ChatLogLayout (link runs colored and underlined) and the
                                #   input line; LinkCommandAt, the click hit-test over the same layout
         CraftCardRenderer.cs   # the crafting page's card (bevel card, sunken ingredient boxes, steppers, CRAFT) and its

@@ -124,19 +124,34 @@ public sealed class GardenSite
         return null;
     }
 
+    /// <summary>Whether the world cell is inside the dungeon: in one of its spaces or in the walls and doorways round
+    /// them.</summary>
+    public bool IsIndoors(int x, int y, int z)
+    {
+        if (!Holds(x, y, z)) return false;
+        var (u, v) = ToLocal(x, z);
+        foreach (var space in Layout.SpaceArray)
+            if (space.ShellHolds(u, y, v)) return true;
+        return false;
+    }
+
     /// <summary>Whether the garden refuses building in the world cell until it is conquered: in a room, the boss hall, the
-    /// treasury, a nook, the hole into one or a gate's cells. The hubs, the halls, the stairs and the hill outside allow
-    /// it.</summary>
+    /// treasury, a nook, the hole into one, a gate's cells or a fight room's doorway, which its vines fill. The hubs, the
+    /// halls, the stairs and the hill outside allow it.</summary>
     public bool RefusesBuilding(int x, int y, int z)
     {
         if (!Holds(x, y, z)) return false;
         var (u, v) = ToLocal(x, z);
         foreach (var link in Layout.LinkArray)
-            if (link.IsGateCell(u, y, v)) return true;
+            if (link.IsGateCell(u, y, v) || IsFightDoorway(link, u, y, v)) return true;
         foreach (var space in Layout.SpaceArray)
             if (space.RefusesBuilding && space.Holds(u, y, v)) return true;
         foreach (var nook in Layout.NookArray)
             if (nook.Holds(u, y, v) || nook.IsPatch(u, y, v)) return true;
         return false;
     }
+
+    private bool IsFightDoorway(GardenLink link, int u, int y, int v) =>
+        Layout.SpaceArray[link.B].Purpose == GardenRoomPurpose.Fight && y > link.FloorY
+        && y <= link.FloorY + GardenConfig.GateRows && link.TryLocate(u, v, out _, out _);
 }

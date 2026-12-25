@@ -172,7 +172,7 @@ internal static class BodyCollision
     /// </summary>
     internal static void PushOutOfBox(Camera camera, Vector3 eMin, Vector3 eMax, ChunkManager chunkManager)
     {
-        if (camera.IsFlying) return;
+        if (camera.IsFlying || camera.InScene) return;
 
         var min = BodyMin(camera.Position);
         var max = BodyMax(camera.Position);
