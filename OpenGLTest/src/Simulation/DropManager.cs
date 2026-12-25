@@ -10,6 +10,7 @@ using VoxelEngine.Content.Recipes;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Juice;
+using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Trees;
 
@@ -119,15 +120,19 @@ public class DropManager
     /// <summary>
     /// Drops <paramref name="count"/> of a block or item at an exact world position (no cell-center snap) as one pile
     /// that flies and lands as one thing, for throws. <paramref name="pickupDelaySeconds"/> is how long it waits before
-    /// it can be collected (null keeps the short default). Air, unknown ids and a count below 1 drop nothing.
+    /// it can be collected (null keeps the short default). An id no player could ever collect (air, an unknown id, a fluid,
+    /// a block without an item form) and a count below 1 drop nothing.
     /// </summary>
     public void SpawnAt(ushort blockId, Vector3 position, Vector3? toss = null, float? pickupDelaySeconds = null,
         int count = 1)
     {
-        if (count < 1 || BlockType.ById[blockId] == null && !ItemRegistry.IsItem(blockId)) return;
+        if (count < 1 || !IsCollectable(blockId)) return;
 
         _drops.Add(new ItemDrop(blockId, position, toss, pickupDelaySeconds) { Count = count });
     }
+
+    // Whether an inventory has a pool for the id at all: a drop without one would lie there for good, refused by everybody
+    private static bool IsCollectable(ushort id) => Inventory.CategoryOf(id) != null;
 
     /// <summary>Drops every id of <paramref name="ids"/> at the center of the cell at <paramref name="blockPosition"/>,
     /// one pile per kind carrying as many as the list names (<see cref="ItemDrop.Count"/>), so a roll of several never
@@ -182,7 +187,7 @@ public class DropManager
     public ItemDrop? SpawnStuck(ushort itemId, Vector3 impact, Vector3 heading, Mob? host = null,
         float? pickupDelaySeconds = null)
     {
-        if (BlockType.ById[itemId] == null && !ItemRegistry.IsItem(itemId)) return null;
+        if (!IsCollectable(itemId)) return null;
 
         var drop = new ItemDrop(itemId, ThrownProjectile.StuckCenter(itemId, impact, heading), toss: null, pickupDelaySeconds);
         if (host != null) drop.StickInBody(heading, host);
@@ -232,13 +237,12 @@ public class DropManager
     /// Puts back a drop a save recorded, with its exact position, velocity and age and no pop.
     /// A null <paramref name="pickupDelaySeconds"/> keeps the legacy default; <paramref name="count"/> is a merged
     /// stack's <see cref="ItemDrop.Count"/> (ignored for a drop with an instance, which is always one).
-    /// False (and nothing added) for an id that is neither a block nor an item, the same guard
-    /// as <see cref="SpawnAt"/>.
+    /// False (and nothing added) for an id nobody could collect, the same guard as <see cref="SpawnAt"/>.
     /// </summary>
     public bool SpawnRestored(ushort blockId, Vector3 position, Vector3 velocity, float age,
         UI.InventoryPanel.ItemStack? instance = null, float? pickupDelaySeconds = null, int count = 1)
     {
-        if (BlockType.ById[blockId] == null && !ItemRegistry.IsItem(blockId)) return false;
+        if (!IsCollectable(blockId)) return false;
 
         _drops.Add(new ItemDrop(blockId, position, velocity, age, pickupDelaySeconds)
             { Instance = instance, Count = instance == null ? Math.Max(1, count) : 1 });
@@ -387,7 +391,8 @@ public class DropManager
     /// <summary>
     /// The collector indices that had a drop within their own pickup range refused this update (a
     /// full pool): the local player's index drives the HUD's "Inventory full" warning, so a goblin
-    /// refusing a stone at its feet never warns anyone. Empty when nothing was refused.
+    /// refusing a stone at its feet never warns anyone. A drop nobody could take yet (<see cref="ItemDrop.IsTakeable"/>)
+    /// is refused by itself, not by the pool, and reports nobody. Empty when nothing was refused.
     /// </summary>
     public IReadOnlyList<int> BlockedCollectors => _blockedCollectors;
 
@@ -414,7 +419,7 @@ public class DropManager
             var inRange = Vector3.DistanceSquared(drop.Position, target) <= rangeSquared;
             // A drop within reach that the pool refuses is what the HUD's "Inventory full"
             // warning reads; it is still not attracted, so the drop stays on the ground
-            if (!wanted && inRange && !_blockedCollectors.Contains(0)) _blockedCollectors.Add(0);
+            if (!wanted && inRange && drop.IsTakeable && !_blockedCollectors.Contains(0)) _blockedCollectors.Add(0);
 
             if (!drop.Update(deltaTime, target, wanted && inRange, chunks)) continue;
 
@@ -579,7 +584,7 @@ public class DropManager
                 // BlockedCollectors), and is not a candidate to fly it in
                 if (!(collector.CanCollect?.Invoke(drop.BlockId) ?? true))
                 {
-                    if (distanceSquared <= rangeSquared && !_blockedCollectors.Contains(c))
+                    if (distanceSquared <= rangeSquared && drop.IsTakeable && !_blockedCollectors.Contains(c))
                         _blockedCollectors.Add(c);
                     continue;
                 }

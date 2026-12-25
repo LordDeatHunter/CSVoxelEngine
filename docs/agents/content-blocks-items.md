@@ -941,6 +941,11 @@ decaying leaves and crumbling orphaned wood (`LeafDecayManager`) all go through 
 cell's state byte in `LootContext.State` so tree wood picks its thickness band, so a block's
 yield never depends on how it came down.
 
+A loot entry must have an item form (`Inventory.CategoryOf`): a `hasItem: false` block named in a table could never be
+picked up and would warn "Inventory full" at everybody who came near. `DropManager` spawns no such drop, a saved one
+included, and the warning (`DropManager.BlockedCollectors`) counts only a drop that could be taken now
+(`ItemDrop.IsTakeable`) and that the pool has no room for (`InventoryFullWarningTests`).
+
 ### Model schema (`assets/models/block/<name>.json`)
 
 Machine and workstation faces use one tile per block on both axes. A 32-pixel tile gives two texels per model
