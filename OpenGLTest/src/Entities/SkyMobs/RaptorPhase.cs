@@ -1,7 +1,7 @@
 namespace VoxelEngine.Entities.SkyMobs;
 
 /// <summary>
-/// What a <see cref="Galeraptor"/> is doing: the one value its clips, its ground mark and its attacks follow. The
+/// What a <see cref="Galeraptor"/> is doing: the one value its clips and its attacks follow. The
 /// authoritative side steps it; a server puts it in the entity's item field and a client's mirror shows it
 /// (<see cref="Galeraptor.MirrorPhase"/>), so both play the same fight. The numbers are the wire's: append, never
 /// renumber.
@@ -14,7 +14,7 @@ public enum RaptorPhase : byte
     /// <summary>The swoop's tell: it rears up, screeches and folds its wings, still turning with its target.</summary>
     SwoopTell = 1,
 
-    /// <summary>Wings folded, the swoop's line fixed and marked on the ground.</summary>
+    /// <summary>Wings folded, the swoop's line fixed.</summary>
     SwoopLock = 2,
 
     /// <summary>Sweeping along the fixed line, raking whoever is in reach.</summary>
@@ -32,7 +32,7 @@ public enum RaptorPhase : byte
     /// <summary>The feather volley's tell, up to the release.</summary>
     Volley = 7,
 
-    /// <summary>The wing gust's tell, low over the ground, its cone marked, up to the blow.</summary>
+    /// <summary>The wing gust's tell, low over the ground, its cone fixed, up to the blow.</summary>
     Gust = 8,
 
     /// <summary>Flying down to the ground for a rock.</summary>
@@ -41,9 +41,9 @@ public enum RaptorPhase : byte
     /// <summary>Hauling the rock up over its target.</summary>
     BoulderCarry = 10,
 
-    /// <summary>Holding the rock over the marked spot.</summary>
+    /// <summary>Holding the crumbling rock over the spot it will drop it on.</summary>
     BoulderAim = 11,
 
-    /// <summary>The rock let go, falling on the marked spot.</summary>
+    /// <summary>The rock let go, falling on that spot.</summary>
     BoulderFall = 12,
 }

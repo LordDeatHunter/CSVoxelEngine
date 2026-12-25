@@ -56,6 +56,8 @@ internal sealed class AmbientEffects
     private readonly VolcanoBossEffects? _volcano;
     // The yeti's slam, roar and boulders; null on a headless server
     private readonly FrostMobEffects? _frost;
+    // The crumbs off a galeraptor's aimed boulder; null on a headless server
+    private readonly RaptorEffects? _raptors;
     // The garden bosses' roots, waves and falling boulders; null on a headless server
     private readonly GardenBossEffects? _gardenBosses;
     // The Lost Garden mobs' cracks, blows and shots; null on a headless server
@@ -88,6 +90,7 @@ internal sealed class AmbientEffects
         _trails = new ProjectileTrails(fire);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
+        if (!serverMode) _raptors = new RaptorEffects(debris);
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
     }
@@ -100,7 +103,8 @@ internal sealed class AmbientEffects
     private readonly List<Vector3> _fireCells = [];
     private readonly List<FireLight> _lightCells = [];
 
-    /// <summary>Warm point lights include carried items and fueled lanterns without spawning campfire particles.</summary>
+    /// <summary>The frame's moving and flickering lights: carried items, glowing bodies, burning stations and effects. A placed
+    /// torch, lamp or lantern is not one: its light is baked into the chunks.</summary>
     internal IReadOnlyList<FireLight> LightCells
     {
         get
@@ -120,7 +124,6 @@ internal sealed class AmbientEffects
                 if (remote.HeldLit) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: false, remote.HeldId);
                 if (remote.OffhandLit) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: true, remote.OffhandId);
             }
-            _world.Lanterns.AppendLights(_chunkManager, _lightCells);
             foreach (var cell in _fireCells) _lightCells.Add(FireLight.Warm(cell));
             _blockFires.AppendLights(_lightCells);
             _world.GardenEffects?.AppendLights(_lightCells);
@@ -463,6 +466,7 @@ internal sealed class AmbientEffects
         LavaStirs.Begin();
         _volcano?.Update(eye, deltaTime);
         _frost?.Update(eye);
+        _raptors?.Update(deltaTime, _world.SkyMobs, eye);
         _gardenBosses?.Update(eye, deltaTime);
         _gardenMobs?.Update(eye);
         LavaStirs.Update(deltaTime);

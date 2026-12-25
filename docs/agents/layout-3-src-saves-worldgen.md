@@ -166,7 +166,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   angler's line), FishingManager (the authoritative lures, attraction, fights, catches)
       Lanterns/                # per-instance fuel/storage (LanternState, LanternComponent), target/precedence/access
                                #   (LanternTarget, LanternAccess, LanternInteraction), placed ownership/ticking
-                               #   (LanternManager, which also stocks generated lanterns), versioned persistence
+                               #   (LanternManager, which also stocks generated lanterns and swaps a cell between the
+                               #   dark lantern and its lit block), versioned persistence
                                #   (LanternData, LanternCodec), and FragileFuel (the fuel that vanishes when moved)
       Crucibles/               # a crucible or bucket standing on the ground: StandingCrucibleManager (the vessel's own stack per cell,
                                #   pick-up, stale sweep, save, snapshot), StandingCrucibleData (its save and wire shape),
@@ -1305,8 +1306,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         TowerGenerator.cs      # merges the shell with the floor and altar templates and the dome's forcefield; the point
                                #   query CellAt, StampSite and PileCells (a floor template's skeleton piles),
                                #   ChestCells/AltarChestCells (the tower chests, each carrying its floor's tier in its state)
+        TowerLights.cs         # GL-free, pure: which wall cells of a tower's rooms and stair hold its palette's light block
         TowerPalette.cs        # the biome palette swap: tower_bricks / _sandstone (desert) / _frost (frozen, taiga), the step
-                               #   slab, the door, pile, chest, altar and forcefield blocks
+                               #   slab, the light, the door, pile, chest, altar and forcefield blocks
         TowerRing.cs           # Outside / Apron / OuterWall / Corridor / InnerWall / Room
         TowerRuin.cs           # GL-free, pure: what BT-8's collapse leaves of a tower cell (RuinAt: hashed wall stumps, brick
                                #   rubble, floor 0's dressing kept, gravel and cobblestone piles on the ground slab; salt 0x5E80)

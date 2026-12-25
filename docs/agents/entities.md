@@ -243,7 +243,7 @@ the depth man-made light could still reach it, one level lost per step exactly a
 a wall still shields the ground behind it, an unloaded cell stops the flood), and refuses the cell on
 finding a block whose `BlockType.ManMadeEmission` (its emission, 0 when natural) minus the steps reaches
 the limit, or one of the world's burning stations (`ChunkManager.ManMadePointLights`, the point lights
-that are not voxel light: `StationPointLights` over the lanterns, campfires, kilns and bloomeries, set
+that are not voxel light: `StationPointLights` over the campfires, kilns and bloomeries, set
 by `World`; null on a test world) treated as a torch (`MobSpawner.StationLightEmission`). The cave,
 sky and hell searches use the same rule (`TorchSafeSpawnTests`). **Ledge caution**: a mob
 will not step (a goblin's next step, `MobLedgeProbeBlocks` past its body, zeroing its move in
@@ -763,13 +763,13 @@ take a new species from it instead of naming it; adding one means a class (or a 
   area attacks are `FrostAttacks`, a `WildlifeManager` component that reads the animals' clip events, flies two
   `MobMissiles` lists (`Boulders`, `FrostBolts`, drawn and mirrored through `ThrowAction` like every mob missile) and
   chills through `IMobTarget.Chill` (the local player's `ClimateExposure`, a `ServerPlayer`'s own gauge), so the
-  cold reaches a client in its `PlayerStatus`. The cosmetics (`Particles/FrostMobEffects`, `YetiGroundMarks`) are
+  cold reaches a client in its `PlayerStatus`. The cosmetics (`Particles/FrostMobEffects`, `YetiShockRing`) are
   derived on each side from the mirrored attack count and clip, never sent.
   - **Yeti** (`Yeti`, `yeti.json`, `YetiConfig`): three blocks tall, alone or in pairs, day and night; it minds its
     own until someone it can hurt comes inside `NoticeRangeBlocks` or hurts it (`AngerSeconds`), and stands down the
     moment its quarry is immune. Four attacks, each a clip with a tell, counted in `AttackCount` and named by the
     action (`SwipeAction`..`RoarAction`) so a mirror plays the same clip: the **swipe** (`swipe`, `SwipeDamage` at
-    `impact`); the **slam** (`melee`: both fists up while a ring mark fills at `SlamPoint`, then `SlamDamage` to
+    `impact`); the **slam** (`melee`: both fists up, aimed at `SlamPoint`, then `SlamDamage` to
     whoever stands on the ground inside `SlamRadiusBlocks`, a jump over `SlamHeightBlocks` or a step out clears it,
     and a frost ring runs out for `SlamRingSeconds`); the **boulder** (`throw`: a `frost_boulder` released at
     `release` on a lob timed by distance, `LobVelocity`, for a player between `ThrowMinBlocks` and `ThrowMaxBlocks`,

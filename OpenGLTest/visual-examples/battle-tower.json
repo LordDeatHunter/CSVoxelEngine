@@ -14,10 +14,11 @@
   // (2924, -1411), (2920, -1405)) beside a creative player, then the skeletons one raised once the player turns
   // survival, door 0's portcullis (cells x 2906..2909, y 15..18, z -1426..-1423) seen down the stair, and the open
   // stairwell after a towerclear of floor 0.
-  // BT-10 and BT-9: the floors are lit only by their lanterns and the torches a player brings, never by the sun
-  // (the bricks cover the sky): floor 1's room dark, then lit by three torches set on its slab (y 17, so the torches
-  // stand at y 18 in air over the slab, checked against TowerGenerator.CellAt), and floor 0 under its template
-  // lanterns alone. Then towerdefeat marks the Skeleton King killed, so the real collapse runs (its delay, then the
+  // BT-10 and BT-9: the floors are lit only by the lights in their walls, their lanterns and the torches a player
+  // brings, never by the sun (the bricks cover the sky): floor 1's room as it stands, then with three torches set on its
+  // slab (y 17, so the torches stand at y 18 in air over the slab, checked against TowerGenerator.CellAt), floor 0 under
+  // its own lights alone, one of them up close (cell (2932, 14, -1421)), and the stair before door 0 with the light at
+  // (2902, 15, -1420). Then towerdefeat marks the Skeleton King killed, so the real collapse runs (its delay, then the
   // write-capped pass), and the ruin is shot from the exterior pose, from floor 0's pose (now under open sky) and
   // from above.
   "steps": [
@@ -82,6 +83,14 @@
     { "op": "teleport", "pos": [2910.5, 12.6, -1410.5], "yaw": 0, "pitch": -10 },
     { "op": "wait", "seconds": 1 },
     { "op": "screenshot", "name": "floor0_lanterns", "hideHud": true },
+
+    { "op": "teleport", "pos": [2925.5, 12.6, -1416.5], "yaw": -30, "pitch": 13 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "floor0_wall_light", "hideHud": true },
+
+    { "op": "teleport", "pos": [2904.5, 14.6, -1415.5], "yaw": -110, "pitch": 10 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "stair_light", "hideHud": true },
 
     { "op": "towerdefeat" },
     { "op": "wait", "seconds": 30 },

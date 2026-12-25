@@ -24,6 +24,7 @@ public sealed class LanternTests : IDisposable
     private Inventory Inventory => _test.Player.Inventory;
     private World World => _test.World;
     private static ushort Lantern => ContentRegistry.RequireBlock("lantern").Id;
+    private static ushort Burning => BlockType.LitId(Lantern);
     private static ushort Coal => ContentRegistry.RequireItem("coal").Id;
     private static ushort Slime => ContentRegistry.RequireItem("slimeball").Id;
     private static ushort Everfuel => ContentRegistry.RequireItem("everfuel").Id;
@@ -248,6 +249,84 @@ public sealed class LanternTests : IDisposable
         Assert.Equal(before - .5f, state.Remaining);
     }
 
+    // The cell over the plateau every placement below fills
+    private (int X, int Y, int Z) Standing => (4, _test.Top + 1, 4);
+
+    private (ushort Id, byte State) CellAt((int X, int Y, int Z) cell)
+    {
+        Assert.True(_test.Manager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out var state));
+        return (id, state);
+    }
+
+    private void PlaceOnThePlateau() =>
+        Assert.True(World.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(4, _test.Top, 4), Vector3.UnitY));
+
+    [Fact]
+    public void APlacedLanternIsItsLitBlockExactlyWhileItHasFuel()
+    {
+        AcquireLantern();
+        PlaceOnThePlateau();
+        var (dark, stance) = CellAt(Standing);
+        Assert.Equal(Lantern, dark);
+        World.Lanterns.Update(.1f, _test.Manager, new DropManager());
+        Assert.Equal((dark, stance), CellAt(Standing));
+
+        // Fuel put into the standing lantern lights it, in the same stance and with the same contents
+        var state = LanternState.Of(World.Lanterns.Peek(Standing))!;
+        Assert.True(Inventory.Add(Slime, 1));
+        Assert.Equal(1, state.Move(Inventory, ChestMove.DepositStack(Slime, 1)));
+        World.Lanterns.Update(.1f, _test.Manager, new DropManager());
+        Assert.Equal((Burning, stance), CellAt(Standing));
+        Assert.Same(state, LanternState.Of(World.Lanterns.Peek(Standing)));
+
+        // Burned out, it goes dark again
+        World.Lanterns.Update(LanternState.Duration(Slime) + 1f, _test.Manager, new DropManager());
+        Assert.False(state.HasFuel);
+        Assert.Equal((dark, stance), CellAt(Standing));
+    }
+
+    [Fact]
+    public void AFueledLanternIsPlacedBurningAndComesBackAsTheLanternItem()
+    {
+        Fuel(AcquireLantern(), Coal, 2);
+        PlaceOnThePlateau();
+        Assert.Equal(Burning, CellAt(Standing).Id);
+        Assert.Equal(Lantern, World.Lanterns.Peek(Standing)!.DefinitionId);
+
+        Assert.True(_test.Break(Standing.X, Standing.Y, Standing.Z));
+        var drop = Assert.Single(World.Drops);
+        Assert.Equal(Lantern, drop.BlockId);
+        Assert.Equal(2, LanternState.Of(drop.Instance)!.Storage.CountOf(Coal));
+    }
+
+    [Fact]
+    public void ABurningLanternKeepsMobsOffTheGroundItLightsAndADarkOneDoesNot()
+    {
+        Fuel(AcquireLantern(), Slime, 1);
+        PlaceOnThePlateau();
+        var (x, y, z) = Standing;
+        Assert.True(MobSpawner.IsLitByManMadeLight(_test.Manager, x + 1, y, z));
+
+        World.Lanterns.Update(LanternState.Duration(Slime) + 1f, _test.Manager, new DropManager());
+        Assert.False(MobSpawner.IsLitByManMadeLight(_test.Manager, x + 1, y, z));
+    }
+
+    [Fact]
+    public void ALanternWithFuelLightsLikeAnyBlockHoweverManyOfThemBurn()
+    {
+        // The light is the block's own, so the few dynamic light slots never decide which lanterns shine
+        Assert.True(BlockType.ManMadeEmission[Burning] > 0);
+        Assert.Equal(0, BlockType.Emission[Lantern]);
+        foreach (var x in new[] { 2, 4, 6 })
+        foreach (var z in new[] { 2, 4, 6 })
+            _test.Set(x, _test.Top + 1, z, Lantern, 1);
+        World.Lanterns.StockUnclaimed(_test.Manager);
+        World.Lanterns.Update(.1f, _test.Manager, new DropManager());
+        foreach (var x in new[] { 2, 4, 6 })
+        foreach (var z in new[] { 2, 4, 6 })
+            Assert.Equal(Burning, _test.IdAt(x, _test.Top + 1, z));
+    }
+
     private static ushort Fragile => ContentRegistry.RequireItem("fragile_everfuel").Id;
 
     [Fact]
@@ -400,7 +479,7 @@ public sealed class LanternTests : IDisposable
         AimAt(cell + Vector3.UnitY);
         _test.Player.Context.RemoteSneaking = true;
         Assert.True(Click(out var result)); Assert.Equal(RightClickOutcome.LanternPickup, result);
-        Assert.Equal(Lantern, _test.IdAt(4, _test.Top + 1, 4));
+        Assert.Equal(Burning, _test.IdAt(4, _test.Top + 1, 4));
         Assert.Equal(before, InventoryNetCodec.Encode(Inventory.Export()));
         Assert.Equal(2, LanternState.Of(World.Lanterns.Peek((4, _test.Top + 1, 4)))!.Storage.CountOf(Coal));
         Assert.Equal(2, state.Storage.CountOf(Coal));

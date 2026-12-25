@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Interaction;
 using VoxelEngine.Railway;
+using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.RailTunnels;
@@ -90,7 +91,7 @@ public sealed class RailTunnelStampTests : IDisposable
         }
         _output.WriteLine($"{checkedSpans} spans of {links.Count} lines and their stations hold");
 
-        ushort beam = ContentRegistry.RequireBlock("oak_support_beam").Id, lantern = ContentRegistry.RequireBlock("lantern").Id;
+        var beam = ContentRegistry.RequireBlock("oak_support_beam").Id;
         int posts = 0, lanterns = 0;
         foreach (var (x, y, z, id, state) in region.Generated())
         {
@@ -99,7 +100,7 @@ public sealed class RailTunnelStampTests : IDisposable
                 posts++;
                 Assert.True(BlockType.IsSolid(region.Cell(x, y - 1, z).Id), $"the post at ({x}, {y}, {z}) stands on nothing");
             }
-            else if (id == lantern)
+            else if (LanternState.IsLantern(id))
             {
                 lanterns++;
                 var held = (state & 1) != 0 ? region.Cell(x, y - 1, z).Id : region.Cell(x, y + 1, z).Id;

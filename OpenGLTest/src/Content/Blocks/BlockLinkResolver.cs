@@ -7,8 +7,8 @@ namespace VoxelEngine.Content.Blocks;
 
 /// <summary>
 /// Resolves the cross-block references of <c>data/blocks</c> once every file is loaded: files load
-/// alphabetically, so a block's hardening targets, freeze and melt targets, multiblock part and source, wall block, upper
-/// half and <c>pickAs</c> target may not exist yet while its own file is read. <see cref="BlockLoader"/>
+/// alphabetically, so a block's hardening targets, freeze and melt targets, multiblock part and source, wall block, lit
+/// block, upper half and <c>pickAs</c> target may not exist yet while its own file is read. <see cref="BlockLoader"/>
 /// queues each block's references here as it parses it, then <see cref="Resolve"/> runs the lot.
 /// </summary>
 internal sealed class BlockLinkResolver
@@ -19,6 +19,7 @@ internal sealed class BlockLinkResolver
     private readonly List<(ushort Id, string? Target, string? Becomes, string Path)> _randomTick = [];
     private readonly List<(ushort Id, string? Part, string? Source, string Path)> _multiblock = [];
     private readonly List<(ushort Id, string Wall, string Path)> _wall = [];
+    private readonly List<(ushort Id, string? Lit, string Path)> _lantern = [];
     private readonly List<(ushort Id, string Upper, string Path)> _upper = [];
     private readonly List<(ushort Id, string Side, bool Behind, string Path)> _side = [];
     private readonly List<(ushort Id, string Target, string Path)> _pick = [];
@@ -46,6 +47,10 @@ internal sealed class BlockLinkResolver
             _multiblock.Add((id, definition.Multiblock.Part, definition.Multiblock.Source, path));
         if (definition.WallBlock != null)
             _wall.Add((id, definition.WallBlock, path));
+        if (definition.LitBlock != null && !definition.Lantern)
+            throw new InvalidOperationException($"Block '{path}' sets litBlock without lantern: true; only a lantern has a lit block.");
+        if (definition.Lantern)
+            _lantern.Add((id, definition.LitBlock, path));
         if (definition.UpperHalf != null)
             _upper.Add((id, definition.UpperHalf, path));
         if (definition.SideHalfBehind != null && definition.SideHalf == null)
@@ -153,6 +158,19 @@ internal sealed class BlockLinkResolver
             types[pendingId].WallBlockId = wallId;
             types[wallId].ItemBlockId = pendingId;
         }
+
+        // A lantern and the block it is while it has fuel
+        foreach (var (pendingId, lit, pendingPath) in _lantern)
+        {
+            if (lit == null) continue;
+            var litId = ResolveLitBlock(lit, pendingPath, pendingId);
+            types[pendingId].LitBlockId = litId;
+            types[litId].ItemBlockId = pendingId;
+        }
+        foreach (var (pendingId, _, pendingPath) in _lantern)
+            if (types[pendingId].HasItem != (types[pendingId].LitBlockId != 0) || types[pendingId].HasItem == (types[pendingId].ItemBlockId != 0))
+                throw new InvalidOperationException(
+                    $"Block '{pendingPath}' is a lantern outside a pair: one with an item names its litBlock, and one without is another's litBlock.");
 
         // And a door's upper half may load before or after its lower half
         foreach (var (pendingId, upper, pendingPath) in _upper)
@@ -332,6 +350,25 @@ internal sealed class BlockLinkResolver
         if (wall.ItemBlockId != 0)
             throw new InvalidOperationException(
                 $"Block '{path}' names '{name}' in wallBlock, which another block already names; a wall block belongs to one floor block.");
+        return id;
+    }
+
+    /// <summary>
+    /// Resolves a lantern's <c>litBlock</c>: another lantern, without an item, that emits light and belongs to no other
+    /// lantern yet.
+    /// </summary>
+    private static ushort ResolveLitBlock(string name, string path, ushort ownerId)
+    {
+        if (!ContentFiles.TryResolve(name, out var id) || id == BlockType.Air || ItemRegistry.IsItem(id))
+            throw new InvalidOperationException(
+                $"Block '{path}' names '{name}' in litBlock, which is not a registered block.");
+        var lit = BlockType.ById[id]!;
+        if (id == ownerId || !lit.Lantern || lit.HasItem || lit.LightEmission == 0)
+            throw new InvalidOperationException(
+                $"Block '{path}' names '{name}' in litBlock, which must be another lantern that emits light and has hasItem: false.");
+        if (lit.ItemBlockId != 0)
+            throw new InvalidOperationException(
+                $"Block '{path}' names '{name}' in litBlock, which another lantern already names.");
         return id;
     }
 

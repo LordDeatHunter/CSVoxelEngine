@@ -9,8 +9,8 @@ namespace VoxelEngine.Entities.Wildlife;
 /// The yeti: the frost lands' three-meter brute (<c>yeti.json</c>, <see cref="YetiConfig"/>). It notices whoever comes
 /// within <see cref="YetiConfig.NoticeRangeBlocks"/>, roars once, then hunts them: a loping run to close in, a heavy
 /// <b>swipe</b> up close (<c>swipe</c>'s impact), a two-fisted <b>slam</b> whose shock ring hurts and throws everybody
-/// on the ground near the point it struck (<c>melee</c>'s impact, the wind-up stretched as the telegraph;
-/// <see cref="SlamMark"/> is its ground mark), a <b>boulder</b> lobbed at whoever keeps their distance (<c>throw</c>'s
+/// on the ground near the point it struck (<c>melee</c>'s impact, the wind-up stretched as the telegraph),
+/// a <b>boulder</b> lobbed at whoever keeps their distance (<c>throw</c>'s
 /// release, <see cref="TryTakeBoulder"/>) and a <b>roar</b> that builds the cold gauge of everybody near
 /// (<c>roar</c>'s roar event, <see cref="TryTakeRoar"/>). The manager bills all of it; the attack count's variant
 /// replays the clips on a client's mirror, whose own clip events raise the same shows (<see cref="TryTakeSlamLanded"/>,
@@ -56,8 +56,6 @@ public sealed class Yeti(EntityType type, Vector3 position, bool spawnIn = true)
     private Vector3 _slamPoint;
     private Vector3 _aim;
     private bool _slamming;
-    private float _slamWindupLeft;
-    private float _slamWindupSeconds;
     private float _ringLeft;
     private Vector3? _slamLanded;
     private bool _roarShown;
@@ -68,11 +66,6 @@ public sealed class Yeti(EntityType type, Vector3 position, bool spawnIn = true)
     /// <summary>Where the slam now winding up will strike, or the last one struck: the ground
     /// <see cref="YetiConfig.SlamForwardBlocks"/> in front of it when the wind-up began.</summary>
     public Vector3 SlamPoint => _slamPoint;
-
-    /// <summary>How far the slam's wind-up has run, 0 (just begun) to 1 (the fists land); null while none winds up.
-    /// Counted on a client's mirror as here, from the moment its clip starts.</summary>
-    public float? SlamWindup01 =>
-        _slamWindupLeft > 0f && _slamWindupSeconds > 0f ? 1f - _slamWindupLeft / _slamWindupSeconds : null;
 
     /// <summary>How far the shock ring of the slam that just landed has run out, 0 (at the fists) to 1 (spent at
     /// <see cref="YetiConfig.SlamRadiusBlocks"/>); null when none runs.</summary>
@@ -226,12 +219,8 @@ public sealed class Yeti(EntityType type, Vector3 position, bool spawnIn = true)
         if (Animation.ConsumeEvent(RoarEvent)) _roarShown = true;
     }
 
-    // The slam's wind-up and its ring run on their own clocks, here and on a mirror alike
-    private void TickShow(float deltaTime)
-    {
-        _slamWindupLeft = IsDying ? 0f : MathF.Max(0f, _slamWindupLeft - deltaTime);
-        _ringLeft = MathF.Max(0f, _ringLeft - deltaTime);
-    }
+    // The slam's ring runs on its own clock, here and on a mirror alike
+    private void TickShow(float deltaTime) => _ringLeft = MathF.Max(0f, _ringLeft - deltaTime);
 
     /// <inheritdoc />
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
@@ -297,18 +286,7 @@ public sealed class Yeti(EntityType type, Vector3 position, bool spawnIn = true)
     protected override void OnAttackStarted(int variant)
     {
         _slamming = variant == SlamAction;
-        if (!_slamming) return;
-        _slamPoint = SlamPointAhead;
-        var clip = Animation.Find(SlamClip);
-        _slamWindupSeconds = clip == null ? 0f : ImpactTime(clip) * YetiConfig.SlamWindupFactor;
-        _slamWindupLeft = _slamWindupSeconds;
-    }
-
-    private static float ImpactTime(AnimationClip clip)
-    {
-        foreach (var e in clip.Events)
-            if (string.Equals(e.Name, ImpactEvent, StringComparison.OrdinalIgnoreCase)) return e.Time;
-        return 0f;
+        if (_slamming) _slamPoint = SlamPointAhead;
     }
 
     /// <inheritdoc />
@@ -319,10 +297,9 @@ public sealed class Yeti(EntityType type, Vector3 position, bool spawnIn = true)
         return true;
     }
 
-    // The fists are down: the wind-up is over, the ring runs out and the looks take the strike
+    // The fists are down: the ring runs out and the looks take the strike
     private void LandSlam()
     {
-        _slamWindupLeft = 0f;
         _ringLeft = YetiConfig.SlamRingSeconds;
         _slamLanded = _slamPoint;
     }

@@ -781,8 +781,14 @@ public sealed class BlockDefinition
     /// legal on the `model` renderer.</summary>
     public ChestDefinition? Chest { get; set; }
 
-    /// <summary>Individual fuelled lantern, carried as an instance and lit dynamically.</summary>
+    /// <summary>Individual fuelled lantern, carried as an instance; placed, it is its <see cref="LitBlock"/> while it has
+    /// fuel.</summary>
     public bool Lantern { get; set; }
+
+    /// <summary>The block a placed <c>lantern</c> is while it has fuel (<c>"block/burning_lantern"</c>): another
+    /// <c>lantern</c> that emits light and has no item of its own, picked and dropped as this one. Every lantern with an
+    /// item names one.</summary>
+    public string? LitBlock { get; set; }
 
     /// <summary>A crucible or bucket standing on the ground (the block an item <c>standsAs</c>): the block holds the vessel's own stack in
     /// <c>StandingCrucibleManager</c>, so it is never an item of its own (needs <c>hasItem</c> false).</summary>

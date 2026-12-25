@@ -169,7 +169,7 @@ OpenGLTest/
       ColumnTerrain.cs         # one chunk column's terrain: heights, water levels, corner climate (warmth, wetness)
       EntityLight.cs           # GL-free world light query for entity draws (drops, pops, debris, the player, ...)
       EntityLightSample.cs     # sun and block light (each 0..1) one entity draw is lit with
-      IManMadePointLights.cs   # the man-made point lights (lanterns, lit stations) a world registers on ChunkManager
+      IManMadePointLights.cs   # the man-made point lights (lit stations) a world registers on ChunkManager
                                #   for the mob spawn searches' torch-safe ground
       IColumnSource.cs         # the seam a mesh build, the fluid-surface query and the pop/debris tint read
                                #   chunk-column terrain through (ChunkManager.ColumnSource): IsReady + TryGet
@@ -828,7 +828,7 @@ OpenGLTest/
         FireLight.cs           # one dynamic point light: cell, linear color, strength (a held block uses its own light.color and emission)
         FireLightSelection.cs  # which dynamic point lights get the shader's few slots: the ones nearest the eye
         PointLightCull.cs      # drops the fire lights whose range cannot reach anything a view draws, before the upload
-        StationPointLights.cs  # the world's IManMadePointLights: fueled lanterns and lit campfires, kilns, bloomeries
+        StationPointLights.cs  # the world's IManMadePointLights: lit campfires, kilns and bloomeries
         LightTint.cs           # GL-free 10-bit two-slot tint code: FromSamples/FromWeights/Decode, the C# twin of the shader decode
       Post/                    # the post pass and screen-space effects: tonemap, bloom, eye
                                #   adaptation, biome grade, contact AO, godrays, sun dazzle, lens flare, underwater wobble
@@ -1054,8 +1054,8 @@ OpenGLTest/
         RaptorAttack.cs        # its four attacks: swoop, volley, gust, boulder
         SwoopPlan.cs           # GL-free: a committed swoop's fixed line and the landing spot past its target
         GustPush.cs            # GL-free: how far a push may slide a target before a ledge (SafeBlocks, CapSpeed)
-        RaptorMark.cs          # its live ground mark (strip, cone or disc) with the wind-up fill
-        RaptorMarkKind.cs      # the three mark shapes
+        RaptorMark.cs          # the ground its gust or boulder will strike, fixed as it aims; never drawn
+        RaptorMarkKind.cs      # which of the two: a cone or a disc
         Cloudgolem.cs          # the ground bruiser: walk with ledge caution, the slam clip's impact event, the shockwave
         SkyDifficulty.cs       # GL-free: the zone tier's multiplier (health, damage), pack size, the bruiser's big-zone gate
       CaveMobs/                # the cave sub-biomes' mobs (see "Cave mobs"): the shared base, the three kinds, the depth tier

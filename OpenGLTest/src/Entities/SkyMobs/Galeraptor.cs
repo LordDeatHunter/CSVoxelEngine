@@ -11,19 +11,20 @@ namespace VoxelEngine.Entities.SkyMobs;
 /// (<see cref="HasTurn"/>, which its manager hands to one raptor per target), it starts (<see cref="Begin"/>):
 /// <list type="bullet">
 /// <item>the <b>raking swoop</b>, its main attack: it rears and screeches (<see cref="RaptorPhase.SwoopTell"/>), folds
-/// its wings with the line fixed and marked (<see cref="RaptorPhase.SwoopLock"/>, <see cref="SwoopPlan"/>), then flies
+/// its wings with the line fixed (<see cref="RaptorPhase.SwoopLock"/>, <see cref="SwoopPlan"/>), then flies
 /// that line whatever its target does (<see cref="RaptorPhase.Rake"/>). The manager rakes the first chest in reach
 /// (<see cref="CanRake"/>, <see cref="NoteRake"/>). A swoop that touched nobody ends on the ground in an
 /// <b>opening</b> (<see cref="RaptorPhase.Grounded"/>); a blocked or parried one, or one flown into a wall, in a
 /// longer one (<see cref="RaptorPhase.Stunned"/>);</item>
 /// <item>the <b>feather volley</b> from mid range (<see cref="TryTakeVolley"/>);</item>
-/// <item>the <b>wing gust</b> against a target close by, over a marked cone (<see cref="TryTakeGust"/>);</item>
-/// <item>the <b>boulder drop</b>: a rock fetched from the ground, carried over the target and let go on a marked
-/// spot (<see cref="TryTakeBoulderGrab"/>, <see cref="TryTakeBoulderRelease"/>).</item>
+/// <item>the <b>wing gust</b> against a target close by, down a cone fixed as it starts (<see cref="TryTakeGust"/>);</item>
+/// <item>the <b>boulder drop</b>: a rock fetched from the ground, carried over the target and let go on a spot fixed as
+/// it aims (<see cref="TryTakeBoulderGrab"/>, <see cref="TryTakeBoulderRelease"/>).</item>
 /// </list>
 /// A swoop follows every other attack. Below a third of its pool it is <see cref="IsEnraged"/>: faster, with shorter
-/// tells and rests. Everything it shows follows <see cref="Phase"/> and <see cref="Mark"/>, which a client's mirror
-/// takes from the wire (<see cref="MirrorPhase"/>, <see cref="MirrorMark"/>). It never lifts a player. Main thread only.
+/// tells and rests. Everything it shows follows <see cref="Phase"/>, which a client's mirror takes from the wire
+/// (<see cref="MirrorPhase"/>): its poses are its tells, its attacks are marked nowhere. It never lifts a player. Main
+/// thread only.
 /// </summary>
 public sealed class Galeraptor : SkyMob
 {
@@ -122,8 +123,8 @@ public sealed class Galeraptor : SkyMob
     /// <summary>What it is doing: on a client's mirror, what the server's is (<see cref="MirrorPhase"/>).</summary>
     public RaptorPhase Phase { get; private set; }
 
-    /// <summary>The ground its attack is about to strike, or null: a swoop's strip from the lock on, a gust's cone
-    /// through its tell, the disc under a boulder from the aim until the rock is down.</summary>
+    /// <summary>The ground its attack is about to strike, or null: a gust's cone through its tell, the disc under a
+    /// boulder from the aim until the rock is down. Always null on a client's mirror.</summary>
     public RaptorMark? Mark { get; private set; }
 
     /// <summary>Whether it may start an attack: its manager lets one raptor per target attack at a time and makes the
@@ -213,7 +214,6 @@ public sealed class Galeraptor : SkyMob
             return;
         }
 
-        if (Mark is { } mark) Mark = mark.After(deltaTime);
         _phaseSeconds -= deltaTime;
         switch (Phase)
         {
@@ -308,11 +308,10 @@ public sealed class Galeraptor : SkyMob
                 break;
             case RaptorAttack.Gust:
                 _gustCooldown = GaleraptorConfig.GustCooldownSeconds;
-                var tell = TellSeconds(GustClip, BlowEvent);
-                Enter(RaptorPhase.Gust, tell);
+                Enter(RaptorPhase.Gust, TellSeconds(GustClip, BlowEvent));
                 var to = new Vector3(victim.Eye.X - Position.X, 0f, victim.Eye.Z - Position.Z);
                 Mark = RaptorMark.Gust(new Vector3(Position.X, victim.Eye.Y - Camera.EyeHeight, Position.Z),
-                    to.Length() > 0.5f ? Vector3.Normalize(to) : Forward, tell);
+                    to.Length() > 0.5f ? Vector3.Normalize(to) : Forward);
                 break;
             default:
                 if (!TryFindRock(victim, chunks, out _rockSpot)) return false;
@@ -341,9 +340,7 @@ public sealed class Galeraptor : SkyMob
         _traveled = 0f;
         _rakeSpent = false;
         _rakeLanded = false;
-        var hold = IsEnraged ? GaleraptorConfig.SwoopLockEnragedSeconds : GaleraptorConfig.SwoopLockSeconds;
-        Enter(RaptorPhase.SwoopLock, hold);
-        Mark = _swoop.Mark(hold + _swoop.Length / SwoopSpeed);
+        Enter(RaptorPhase.SwoopLock, IsEnraged ? GaleraptorConfig.SwoopLockEnragedSeconds : GaleraptorConfig.SwoopLockSeconds);
     }
 
     // Wings folded over the fixed line, hanging where it is
@@ -351,7 +348,7 @@ public sealed class Galeraptor : SkyMob
     {
         Rush(Vector3.Zero, deltaTime, chunks);
         FaceYaw(YawOf(_swoop.Forward), deltaTime);
-        if (_phaseSeconds <= 0f) Enter(RaptorPhase.Rake, 0f, keepMark: true);
+        if (_phaseSeconds <= 0f) Enter(RaptorPhase.Rake, 0f);
     }
 
     // The rush along the line: nothing its target does bends it. A wall in the way drops it stunned; at the line's
@@ -450,7 +447,7 @@ public sealed class Galeraptor : SkyMob
         return ready;
     }
 
-    // Drops low over the cone's apex, facing down the cone it marked, and blows at the clip's blow
+    // Drops low over the cone's apex, facing down the cone it fixed, and blows at the clip's blow
     private void Gust(float deltaTime, ChunkManager chunks)
     {
         if (Mark is { } cone)
@@ -474,7 +471,7 @@ public sealed class Galeraptor : SkyMob
         _phaseSeconds = FollowThroughSeconds(GustClip, BlowEvent);
     }
 
-    /// <summary>True once per gust, at its blow: everyone in <paramref name="cone"/>, the cone that was marked, is
+    /// <summary>True once per gust, at its blow: everyone in <paramref name="cone"/>, the cone it aimed, is
     /// pushed.</summary>
     public bool TryTakeGust(out RaptorMark cone)
     {
@@ -550,7 +547,7 @@ public sealed class Galeraptor : SkyMob
         return grabbed;
     }
 
-    // Hauls the rock up over its target; once over it (or out of patience) it marks the ground under the target
+    // Hauls the rock up over its target; once over it (or out of patience) it aims at the ground under the target
     private void CarryRock(float deltaTime, ChunkManager chunks)
     {
         if (Victim is not { IsDead: false } victim)
@@ -570,12 +567,11 @@ public sealed class Galeraptor : SkyMob
             ? feetY + 0.5f - depth
             : feetY;
         var spot = new Vector3(victim.Eye.X, ground, victim.Eye.Z);
-        var fall = MathF.Sqrt(2f * MathF.Max(0f, RockPoint.Y - ground) / ThrownProjectile.Gravity);
         Enter(RaptorPhase.BoulderAim, GaleraptorConfig.BoulderAimSeconds);
-        Mark = RaptorMark.Boulder(spot, GaleraptorConfig.BoulderAimSeconds + fall);
+        Mark = RaptorMark.Boulder(spot);
     }
 
-    // Holds the rock over the marked spot, then lets go
+    // Holds the rock over the spot it aimed at, then lets go
     private void AimRock(float deltaTime, ChunkManager chunks)
     {
         if (Mark is { } spot)
@@ -656,17 +652,6 @@ public sealed class Galeraptor : SkyMob
         if (phase == Phase || IsDying) return;
         Phase = phase;
         ShowPhase(phase);
-    }
-
-    /// <summary>A client's mirror takes the server's mark from a snapshot (null: it lists none).</summary>
-    public void MirrorMark(RaptorMark? mark) => Mark = mark;
-
-    /// <inheritdoc />
-    /// <remarks>Its mark fills on between snapshots.</remarks>
-    public override void AnimateMirror(float deltaTime)
-    {
-        base.AnimateMirror(deltaTime);
-        if (Mark is { } mark) Mark = IsDying ? null : mark.After(deltaTime);
     }
 
     // ---- small rules --------------------------------------------------------------------------------

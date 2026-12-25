@@ -77,6 +77,9 @@ public sealed class ChestServerTests : IDisposable
         /// <summary>The newest station snapshot, whole (it ends with the chests that stand open).</summary>
         public byte[]? Stations;
 
+        /// <summary>The newest block it was told each changed cell holds.</summary>
+        public readonly Dictionary<(int X, int Y, int Z), (ushort Id, byte State)> Cells = [];
+
         /// <summary>The newest matches for its magnifying glass, or null before any.</summary>
         public HashSet<(int X, int Y, int Z)>? Matches;
 
@@ -87,6 +90,15 @@ public sealed class ChestServerTests : IDisposable
                 using var reader = new PacketReader(payload);
                 var message = reader.Message;
                 if (message == NetMessage.StationState) Stations = payload;
+                if (message == NetMessage.BlockChanges)
+                {
+                    var changes = reader.ReadInt();
+                    for (var i = 0; i < changes; i++)
+                    {
+                        var change = NetCellChangeCodec.Read(reader);
+                        Cells[(change.X, change.Y, change.Z)] = (change.Id, change.State);
+                    }
+                }
                 if (message == NetMessage.PlayerList)
                 {
                     var count = reader.ReadInt();
@@ -773,7 +785,7 @@ public sealed class ChestServerTests : IDisposable
     }
 
     [Fact]
-    public void AGeneratedLanternIsStockedOnTheServerAndEveryClientMirrorsItLit()
+    public void AGeneratedLanternIsStockedOnTheServerAndEveryClientIsToldItBurns()
     {
         var a = Connect("Alice");
         var cell = PlaceChest(a);
@@ -781,7 +793,11 @@ public sealed class ChestServerTests : IDisposable
         _world.GetChunkManager().ChunkAt(cell.Item1, cell.Item2, cell.Item3)!.SetBlockRaw(lx, ly, lz,
             ContentRegistry.RequireBlock("lantern").Id, 1);
         TickUntil(() => _world.Lanterns.Peek(cell) != null, "the server never stocked the generated lantern");
-        TickUntil(() => _inboxes[a].Stations is { } s && AClientMirrorsItLit(s, cell), "the client never saw the lantern lit");
+        TickUntil(() => SeesItBurning(a, cell, 1), "the client never saw the lantern lit");
+
+        // Emptied, it goes dark for the client too
+        FragileFuel.Strip(LanternState.Of(_world.Lanterns.Peek(cell))!.Storage);
+        TickUntil(() => _inboxes[a].Cells[cell] == (ContentRegistry.RequireBlock("lantern").Id, 1), "the client never saw the lantern go out");
     }
 
     [Fact]
@@ -790,7 +806,7 @@ public sealed class ChestServerTests : IDisposable
         var a = Connect("Miner");
         var cell = PlaceChest(a);
         var chunks = _world.GetChunkManager();
-        // The outpost stamp's own lanterns as it writes them: one hanging under a frame's beam, one standing at a post's foot
+        // An outpost's lanterns as the stamp writes them: one hanging under a frame's beam, one standing at a post's foot
         var hanging = cell;
         var standing = (cell.X + 1, cell.Y, cell.Z);
         foreach (var (lantern, lit) in new[] { (hanging, (byte)0), (standing, (byte)1) })
@@ -801,27 +817,14 @@ public sealed class ChestServerTests : IDisposable
 
         TickUntil(() => _world.Lanterns.Peek(hanging) != null && _world.Lanterns.Peek(standing) != null,
             "the server never stocked the outpost's lanterns");
-        TickUntil(() => _inboxes[a].Stations is { } s && AClientMirrorsItLit(s, hanging) && AClientMirrorsItLit(s, standing),
+        TickUntil(() => SeesItBurning(a, hanging, 0) && SeesItBurning(a, standing, 1),
             "the client never saw both outpost lanterns lit");
     }
 
-    // Whether a client that applies this station snapshot holds a burning lantern at the cell
-    private static bool AClientMirrorsItLit(byte[] stations, (int X, int Y, int Z) cell)
-    {
-        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
-        try
-        {
-            mirror.GetChunkManager().Headless = true;
-            using var reader = new PacketReader(stations);
-            Assert.Equal(NetMessage.StationState, reader.Message);
-            mirror.ClientMirror.ApplyNetworkStations(reader);
-            return LanternState.Of(mirror.Lanterns.Peek(cell)) is { HasFuel: true, Endless: true };
-        }
-        finally
-        {
-            mirror.SaveAndDispose();
-        }
-    }
+    // Whether the client was last told the cell holds a burning lantern in this stance
+    private bool SeesItBurning(NetworkClient client, (int X, int Y, int Z) cell, byte stance) =>
+        _inboxes[client].Cells.TryGetValue(cell, out var held) && held.State == stance
+        && LanternState.IsLantern(held.Id) && BlockType.Emission[held.Id] > 0;
 
     // Whether a client that applies this station snapshot shows the chest at the cell open
     private static bool AClientShowsItOpen(byte[] stations, (int X, int Y, int Z) cell)

@@ -713,8 +713,8 @@ player's placed lantern always has its entry, so it is never stocked, and an emp
 is never stocked again. The fuel burns like Eternal Everfuel but is in the `vanishes_when_moved` tag: a withdraw deletes
 it instead of moving it (`ChestTransfer.Withdraw`, so any container), and `LanternManager.Take` (the lantern lifted,
 broken, blasted or swept away) strips it (`FragileFuel.Strip`). No recipe or loot makes it, and the deposit rule
-(`lantern_fuel`) refuses it, so a survival player never owns one. The stocked entry rides the station snapshot like any
-placed lantern, so a client draws it lit. `LanternTests`, `ChestServerTests`.
+(`lantern_fuel`) refuses it, so a survival player never owns one. Worldgen writes the lantern burning, and one written dark
+(an older save's) becomes its lit block once stocked. `LanternTests`, `ChestServerTests`.
 
 A lantern spends a stored lump only when its current burn is exhausted. Existing coal `fuel.burnSeconds` is reused
 (60 seconds in current data), so slime lasts 15 seconds; `LanternConfig.SlimeDurationShare` owns the ratio.

@@ -636,7 +636,7 @@ public static class NetFraming
     /// join the animals; an older peer would not know their kinds.
     /// 159: the galeraptor's duel. A <see cref="NetEntityKind.Galeraptor"/> entry's item field is its phase
     /// (<c>RaptorPhase</c>) instead of the id of a carried player (it carries nobody now), and its live ground mark
-    /// follows it as a <see cref="NetEntityKind.RaptorMark"/> entry (<see cref="NetRaptorMark"/>); an older peer would
+    /// follows it as an entry of its own (kind 83, gone since 201); an older peer would
     /// misplay its clips and take the mark for an unknown entity.
     /// 160: casting spell circles. The <see cref="NetInventoryAction.BindCircle"/> inventory action, the
     /// <see cref="NetMessage.SpellDiscovered"/> and <see cref="NetMessage.SpellBodies"/> messages, a spell effect's
@@ -744,8 +744,11 @@ public static class NetFraming
     /// with whether it is one (a bool) and a chunk's payload with the cells that are (<see cref="ChunkNetCodec"/>). An older
     /// peer would misread both.
     /// 203: an Old Bloom's item field also says whether it is getting over a dead heart, and its sweep comes as one mark an
-    /// arm; an older peer would show it idle and lay one vine only.</summary>
-    public const int ProtocolVersion = 203;
+    /// arm; an older peer would show it idle and lay one vine only.
+    /// 204: the station snapshot no longer lists the placed lanterns (a burning one is a block of its own), so an older peer
+    /// would misread it; and a <see cref="NetEntityKind.Galeraptor"/> entry is no longer followed by its ground mark (kind
+    /// 83), since only a boss's attacks are marked on the ground.</summary>
+    public const int ProtocolVersion = 204;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -634,6 +634,11 @@ The gate and altar top are made by `tools/generate-tower-lock-textures.py`: re-r
   is off (the DevStudio). Keep it faint and seamless; it needs no detail.
 
 - [ ] **Skeleton pile** — `skeleton_pile.png`.
+- [ ] **Tower lamps** — `tower_lamp.png`, `tower_lamp_sandstone.png`, `tower_lamp_frost.png`, each with a glow mask of the
+  same name in `blocks_emissive/`, made by `tools/generate-tower-lamp-textures.py` (its own script). 32x32, fully opaque: a
+  barred, arched window with a fire behind it (a cold blue one in the frosted brick), set in the matching `tower_bricks`
+  tile so its courses run on into the bricks round it. A `cube_all`, so it is seen from the room and from the stair; the
+  mask must cover the glass alone.
 
 ### Battle tower chest
 
@@ -685,6 +690,8 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Magma cracks** — `magma_block.png`.
 - [ ] **Charred log embers** — `charred_log_side.png`, `charred_log_top.png` (the red cracks).
 - [ ] **Tower altar gems** — `tower_altar_top.png`.
+- [ ] **Burning lantern glass** — `lantern_burning.png`. Its tile, `blocks/lantern_burning.png`, is a copy of `lantern.png` so
+  only a lantern with fuel in it glows: repaint both together.
 - [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
   `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
   `lava_bucket.png` (the staffs' masks are generated with their icons, see "Staffs").

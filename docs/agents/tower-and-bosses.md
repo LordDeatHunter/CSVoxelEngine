@@ -140,10 +140,19 @@ cave mobs) came after it.
   edit schedules decay; the stair's slab half-steps are breakable (a mined one leaves a pit over brick, never a bypass).
 - **Dark interiors (BT-10)**: the floors get no sun. The three palette bricks carry `coversSky`, so a mesh build over a
   tower chunk starts every sun seed above the slab over it ("Sky cover (BT-10)" under "Chunk meshing"); a floor is lit only
-  by its template lanterns (`TowerPalette.LanternBlock`, the ordinary `lantern`, which the world stocks with a fragile
+  by the lights in its walls, its template lanterns (`TowerPalette.LanternBlock`, the ordinary `lantern`, which the world stocks with a fragile
   everfuel the first time `LanternManager` finds it, see "Fragile everfuel" in `player-systems.md`; a
   player may lift or break it, and the fuel vanishes when it does) and the torches a player brings, identically in singleplayer, on a server and on a client. The
   ruin's rubble does not cover, so the collapse's remesh lets the sun back in.
+- **Lights in the walls** (`TowerLights`, GL-free and pure, kept on the site as `TowerSite.Lights`): the full blocks
+  `tower_lamp` / `_sandstone` / `_frost` (`TowerPalette.Light`, a barred window in the palette's own brick, only its glass
+  glowing; the frosted one burns blue) take the place of single wall bricks in `TowerGenerator`: `TowerRoomLights` round each
+  room just over doorway height, and two per floor in the stair's outer wall at eye height, one on either side of that
+  floor's closed door. They are walls like the bricks (unbreakable, no item, `coversSky`), so the seals, the ruin and the
+  rings' tests treat them alike, and their light is `natural`, so it neither keeps mobs away nor changes what spawns.
+  A chunk saved before they existed keeps its plain bricks (nothing re-stamps it) and `TowerCollapse.ForSite` accepts the
+  brick where the generator now has a light, so an older tower still crumbles whole. Tests: `TowerLightsTests`,
+  `TowerCollapseTests`.
 - **The sealed roof**: the parapet stands `TowerParapetHeight` (4) over the roof slab, solid but for its merlon layer, and
   a forcefield dome closes it: `TowerDome` (GL-free, pure) is half a spheroid standing on that merlon layer, as wide as the
   tower (the outer wall's `r² + r` edge, so its base is the tower's disc) and `TowerDomeHeight` tall over the center, and
@@ -240,7 +249,7 @@ cave mobs) came after it.
 - **Scenario**: the `towerclear` op (`World.ClearTowerFloor`) clears a floor at once and the `towerdefeat` op
   (`World.DefeatTower`, `TowerManager.DefeatAt`) marks the king killed, so the real collapse runs;
   `visual-examples/battle-tower.json` (`VOXEL_TIME=147`) films the tower, the piles, a sealed and an opened door, floor 1
-  dark and then lit by three torches, floor 0 under its lanterns alone, and the ruin from outside, inside and above. Tests: `TowerLockBlockTests`, `TowerShellTests`, `TowerPlacementTests`, `TowerRulesTests`,
+  as it stands and then with three torches, floor 0 under its own lights alone, a wall light and the stair's light up close, and the ruin from outside, inside and above. Tests: `TowerLockBlockTests`, `TowerShellTests`, `TowerPlacementTests`, `TowerRulesTests`,
   `SkeletonPileManagerTests`, `TowerBlockWriterTests`, `TowerManagerTests`, `TowerManagerSaveTests`,
   `StationNetCodecTests`, the skeleton despawn cases of `SkeletonManagerTests`, the bound skeleton in
   `WorldLifecycleTests` and the loopback `GameServerTests.AClientSeesATowerDoorOpenOnceItsFloorIsCleared`.
@@ -402,6 +411,10 @@ cave mobs) came after it.
   decals of the exact ground the blow hits (the bludgeon's cone and its shockwave ring's edge, the charge's lane, the
   whirlwind's disc, a rise's lines; grave green discs on a summon's spots), plus the live hazards (each eruption line's
   unburst rest, every cage and rain spot), each filling in from its origin as its blow nears (`GroundMark.Fill01`).
+  Ground marks are a boss's: `BossGroundMarks.Collect` asks `Mob.IsBoss` (the mobs with a boss bar) before it hands a mob
+  to its collector (`KingGroundMarks`, `MagmaGroundMarks`, `GardenGroundMarks`), so an ordinary mob, however large its
+  attack, is read from its wind-up pose alone (`BossGroundMarksTests`). The one other use of the decal is the look of an
+  impact, a yeti's frost ring (`YetiShockRing`).
   `GroundMarkMesh` tessellates them and `GroundMarkRenderer` (`ground-mark-*.glsl`, `JuiceConfig.GroundMark*`) draws them
   alpha-blended over the ground before the water pass (`WorldRenderer`). The continuous border stays on the hit
   boundary while a bright front advances with the wind-up. Chevrons show the direction of a lane. Circular marks

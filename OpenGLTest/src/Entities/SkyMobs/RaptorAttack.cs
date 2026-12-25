@@ -12,6 +12,6 @@ public enum RaptorAttack
     /// <summary>A beat of the wings that pushes whoever stands close in front of it.</summary>
     Gust,
 
-    /// <summary>A rock fetched from the ground and dropped on a marked spot.</summary>
+    /// <summary>A rock fetched from the ground and dropped where its target stood as it aimed.</summary>
     Boulder,
 }

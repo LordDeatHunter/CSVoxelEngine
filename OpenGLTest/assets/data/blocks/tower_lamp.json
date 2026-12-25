@@ -1,0 +1,15 @@
+{
+  // The battle tower's own light, one of its bricks with a barred window burning in it (TowerLights sets it into
+  // the walls of its rooms and its stair): as unbreakable as the bricks round it until the tower collapses, and only the
+  // glass glows (blocks_emissive/tower_lamp.png). Its light is a torch's, so it takes no new light color.
+  "name": "Tower Lamp",
+  "model": { "parent": "block/cube_all", "textures": { "all": "tower_lamp" } },
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "loot": "none",
+  "unbreakable": true,
+  "coversSky": true,
+  "emissive": 1.0,
+  // Natural: nobody stood it there, so it neither keeps mobs away nor changes what spawns in the tower
+  "light": { "emission": 13, "natural": true }
+}

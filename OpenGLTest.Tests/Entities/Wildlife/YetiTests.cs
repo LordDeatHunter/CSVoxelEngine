@@ -169,9 +169,11 @@ public sealed class YetiTests
         var manager = NewManager();
         var yeti = Standing(manager, 8f, 8f);
         var player = UntilSlamStarts(manager, chunks, yeti);
-        Assert.NotNull(yeti.SlamWindup01);
         var before = player.DamageTaken;
         player.Eye = StubTarget.EyeAt(yeti.SlamPoint with { Y = 1f });
+        // The raised fists alone warn of it: long enough to react and step back
+        Run(manager, chunks, [player], 0.5f);
+        Assert.Equal(before, player.DamageTaken);
         UntilSlamEnds(manager, chunks, yeti, player);
 
         Assert.True(player.DamageTaken > before, "the slam should land on a player standing in its ring");
@@ -256,14 +258,14 @@ public sealed class YetiTests
         var type = EntityRegistry.Require(Yeti.EntityName);
         var mirror = new Yeti(type, new Vector3(8f, 2.5f, 8f), spawnIn: false);
         mirror.MirrorAttackCount(0);
-        Assert.Null(mirror.SlamWindup01);
+        Assert.False(mirror.Animation.IsPlaying(Yeti.SlamClip));
 
         // The next count whose variant is the slam, as the server's StartAttack would have advanced it
         var count = 1;
         while (mirror.AttackClipFor(count) != Yeti.SlamClip) count++;
         mirror.MirrorAttackCount(count);
         Assert.True(mirror.Animation.IsPlaying(Yeti.SlamClip));
-        Assert.NotNull(mirror.SlamWindup01);
+        Assert.Null(mirror.SlamRing01);
 
         var landed = false;
         for (var t = 0f; t < 4f && !landed; t += Dt)

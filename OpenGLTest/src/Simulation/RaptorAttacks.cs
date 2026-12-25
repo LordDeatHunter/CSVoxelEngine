@@ -13,10 +13,10 @@ namespace VoxelEngine.Simulation;
 /// What the galeraptors' attacks do to players, on the authoritative side only (owned by <see cref="SkyMobManager"/>):
 /// it hands the <b>turn</b> to one raptor per target (the rest wait, <see cref="GiveTurn"/>), bills a rush's <b>rake</b>
 /// to the first chest in reach and tells the raptor whether it landed or was turned, throws the <b>feather volley</b>
-/// (plain <see cref="MobMissiles"/>, which a block stops), blows the <b>wing gust</b> over its marked cone (a push
+/// (plain <see cref="MobMissiles"/>, which a block stops), blows the <b>wing gust</b> down the cone it aimed (a push
 /// along the ground as far as <see cref="GustPush"/> finds safe, never twice within
 /// <see cref="GaleraptorConfig.GustStackSeconds"/> on one target), and hangs the <b>boulder</b> in the talons until it
-/// is let go, flies it down and bursts it over its marked disc. Every hit goes through the two billing calls it is
+/// is let go, flies it down and bursts it over the disc it aimed at. Every hit goes through the two billing calls it is
 /// given, neither of which takes a lift, with its knockback cut to end on the ground (<see cref="GustPush.CapSpeed"/>):
 /// no raptor attack can raise a player or shove one off an island. GL-free, main thread only.
 /// </summary>
@@ -150,7 +150,7 @@ internal sealed class RaptorAttacks
         }
     }
 
-    // The gust pushes everyone standing in the marked cone along the ground, away from the raptor, as far as the
+    // The gust pushes everyone standing in the aimed cone along the ground, away from the raptor, as far as the
     // ground allows; nobody a gust pushed a moment ago
     private void Blow(Galeraptor raptor, in RaptorMark cone, IReadOnlyList<IMobTarget> targets, ChunkManager chunks)
     {
@@ -211,12 +211,12 @@ internal sealed class RaptorAttacks
         return false;
     }
 
-    // Everyone standing in the disc that was marked (about where the rock came down, had its mark gone) is hit
+    // Everyone standing in the disc that was aimed at (about where the rock came down, had its mark gone) is hit
     private void Burst(Rock rock, IReadOnlyList<IMobTarget> targets, ChunkManager chunks)
     {
         var disc = rock.Carrier.Mark is { Kind: RaptorMarkKind.Boulder } marked
             ? marked
-            : RaptorMark.Boulder(rock.Body.Position, 0f);
+            : RaptorMark.Boulder(rock.Body.Position);
         for (var t = 0; t < targets.Count; t++)
         {
             var target = targets[t];

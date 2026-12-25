@@ -1,0 +1,35 @@
+{
+  // A lantern with fuel in it (lantern.json's litBlock). The world swaps a placed lantern between the two as its fuel comes
+  // and goes (LanternManager), and worldgen writes this one. Its light is the chunk's own, like a torch's, so it shows from
+  // as far as the chunk is drawn and any number of them burn at once. The state byte is the lantern's: bit 0 set stands on
+  // the floor.
+  "name": "Lantern",
+  "sfx": "hit_metal",
+  // The lantern's shape and art under a tile of its own, so only a burning one's glass glows (blocks_emissive/lantern_burning.png)
+  "model": { "parent": "block/lantern", "textures": { "lantern": "lantern_burning" } },
+  "emissive": 1.6,
+  "hardness": 1,
+  "solid": false,
+  "castsAO": false,
+  // The default warm block-light color, so the lantern costs no palette slot
+  "light": { "emission": 14 },
+  "lantern": true,
+  // Never held: the item is always the lantern, with its fuel inside
+  "hasItem": false,
+  "needsSupport": true,
+  "support": "above",
+  // The lantern's own boxes
+  "hitbox": [
+    { "min": [0.3125, 0.0, 0.3125], "max": [0.6875, 0.09375, 0.6875] },
+    { "min": [0.28125, 0.09375, 0.28125], "max": [0.71875, 0.15625, 0.71875] },
+    { "min": [0.34375, 0.15625, 0.34375], "max": [0.65625, 0.5625, 0.65625] },
+    { "min": [0.3125, 0.15625, 0.3125], "max": [0.375, 0.5625, 0.375] },
+    { "min": [0.3125, 0.15625, 0.625], "max": [0.375, 0.5625, 0.6875] },
+    { "min": [0.625, 0.15625, 0.3125], "max": [0.6875, 0.5625, 0.375] },
+    { "min": [0.625, 0.15625, 0.625], "max": [0.6875, 0.5625, 0.6875] },
+    { "min": [0.28125, 0.5625, 0.28125], "max": [0.71875, 0.625, 0.71875] },
+    { "min": [0.34375, 0.625, 0.34375], "max": [0.65625, 0.6875, 0.65625] },
+    { "min": [0.40625, 0.6875, 0.40625], "max": [0.59375, 0.75, 0.59375] },
+    { "min": [0.46875, 0.75, 0.46875], "max": [0.53125, 1.0, 0.53125] }
+  ]
+}

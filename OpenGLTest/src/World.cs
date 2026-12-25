@@ -563,7 +563,7 @@ public class World
     /// <summary>Every live mob (slimes, goblins), feeding targeting and the healthbars.</summary>
     public IReadOnlyList<Mob> Mobs => _mobs;
 
-    /// <summary>Warm dynamic lights, including active held items and placed lanterns.</summary>
+    /// <summary>The frame's dynamic lights, including active held items (<see cref="AmbientEffects.LightCells"/>).</summary>
     public IReadOnlyList<VoxelEngine.Effects.Lighting.FireLight> FireCells => Ambient.LightCells;
 
     /// <summary>
@@ -672,8 +672,7 @@ public class World
             _chunkManager.BuildsLightOnly = serverMode;
             // The burning stations keep mob spawns off the ground they light (MobSpawner.IsLitByManMadeLight)
             _chunkManager.Burning = Fires;
-            _chunkManager.ManMadePointLights = new StationPointLights(_chunkManager, Lanterns, _campfires, _kilns,
-                _smithing.Bloomeries);
+            _chunkManager.ManMadePointLights = new StationPointLights(_campfires, _kilns, _smithing.Bloomeries);
             if (serverMode)
             {
                 // No local player on a server: hover the camera (creative and flying, so mobs
@@ -1516,9 +1515,9 @@ public class World
     /// <summary>The cell of the altar the newest right-click claim named (<see cref="RightClickOutcome.Altar"/>).</summary>
     public Vector3 LastAltarCell => RightClick.LastAltarCell;
 
-    /// <summary>Writes the server-owned stations, including placed lanterns.</summary>
+    /// <summary>Writes the server-owned stations. A placed lantern is not one: its cell's block says whether it burns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
-        _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles,
+        _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Stumps, StandingCrucibles, IngotPiles,
         Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, Gardens, CharcoalPiles, Taps);
 
     /// <summary>The lit log piles smoldering into charcoal.</summary>

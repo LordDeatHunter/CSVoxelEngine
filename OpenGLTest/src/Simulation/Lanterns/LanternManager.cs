@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
-using System.Text.Json;
 using VoxelEngine.Chunks;
-using VoxelEngine.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Chests;
@@ -13,7 +11,9 @@ namespace VoxelEngine.Simulation.Lanterns;
 /// <summary>Authoritative placed lantern ownership, access, ticking and persistence. Unloaded lanterns pause. A lantern
 /// cell with no entry was generated (a structure's lantern, never touched): it is stocked with one fragile everfuel
 /// (<see cref="FragileFuel"/>) the first time it is opened or a periodic sweep of the loaded chunks finds it
-/// (<see cref="StockUnclaimed"/>), and that fuel vanishes whenever it would leave the lantern.</summary>
+/// (<see cref="StockUnclaimed"/>), and that fuel vanishes whenever it would leave the lantern. The cell shows the fuel: it
+/// holds the lantern's lit block while there is any and the dark one when it runs out (<see cref="ShowFuel"/>), so the
+/// light is the chunk's own and reaches a client, a save and the spawn rules as any block's does.</summary>
 public sealed class LanternManager
 {
     private readonly Dictionary<(int X, int Y, int Z), ItemStack> _placed = new();
@@ -22,6 +22,8 @@ public sealed class LanternManager
     private HashSet<Chunk> _swept = [];
     private HashSet<Chunk> _sweepScratch = [];
     private float _sweepIn;
+    private readonly ChunkCellCache _cells = new();
+
     public ItemStack? Peek((int X, int Y, int Z) cell) => _placed.GetValueOrDefault(cell);
 
     public ItemStack? Open(ChunkManager chunks, (int X, int Y, int Z) cell)
@@ -33,7 +35,7 @@ public sealed class LanternManager
     // A generated lantern's first entry: lit by one fragile everfuel
     private ItemStack Stock((int X, int Y, int Z) cell, ushort id)
     {
-        var stack = new ItemStack(0, id);
+        var stack = new ItemStack(0, BlockType.PickId(id));
         stack.Set(new LanternComponent(FragileFuel.Stocked()));
         _placed.Add(cell, stack);
         return stack;
@@ -122,7 +124,7 @@ public sealed class LanternManager
     internal bool DropRemoved(ushort id, Vector3 cell, DropManager drops)
     {
         if (!LanternState.IsLantern(id)) return false;
-        drops.SpawnInstance(Take(cell.BlockCell()) ?? new ItemStack(0, id), cell + new Vector3(.5f));
+        drops.SpawnInstance(Take(cell.BlockCell()) ?? new ItemStack(0, BlockType.PickId(id)), cell + new Vector3(.5f));
         return true;
     }
 
@@ -135,34 +137,28 @@ public sealed class LanternManager
         }
 
         _stale.Clear();
+        _cells.BeginFrame(chunks);
         foreach (var (cell, stack) in _placed)
         {
-            if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _)) continue;
+            if (!_cells.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out var stance)) continue;
             if (!LanternState.IsLantern(id)) { _stale.Add(cell); continue; }
-            LanternState.Of(stack)!.Advance(seconds);
+            var state = LanternState.Of(stack)!;
+            state.Advance(seconds);
+            ShowFuel(cell, stack, state, id, stance);
         }
+        _cells.FlushDirty(chunks);
         foreach (var cell in _stale)
             if (Take(cell) is { } stack) drops.SpawnInstance(stack, new Vector3(cell.X + .5f, cell.Y + .5f, cell.Z + .5f));
     }
 
-    public void AppendLights(ChunkManager chunks, List<Effects.Lighting.FireLight> lights)
+    // Swaps a cell between the dark lantern and its lit block when its fuel says the other, keeping the stance (the state
+    // byte). Both blocks stand, wash away and fall alike, so of the edit hooks only the write's own apply: it is saved,
+    // reaches the clients and relights the chunks in reach.
+    private void ShowFuel((int X, int Y, int Z) cell, ItemStack stack, LanternState state, ushort id, byte stance)
     {
-        foreach (var (cell, stack) in _placed)
-            if (IsLit(chunks, cell, stack))
-                lights.Add(Effects.Lighting.FireLight.Warm(new Vector3(cell.X, cell.Y - .5f, cell.Z)));
+        var shown = state.HasFuel ? BlockType.LitId(stack.DefinitionId) : stack.DefinitionId;
+        if (shown != id) _cells.Write(cell.X, cell.Y, cell.Z, shown, stance, remesh: true);
     }
-
-    /// <summary>Adds the cell of every placed lantern that burns (fueled and still standing) to <paramref name="cells"/>.</summary>
-    public void AppendLitCells(ChunkManager chunks, List<(int X, int Y, int Z)> cells)
-    {
-        foreach (var (cell, stack) in _placed)
-            if (IsLit(chunks, cell, stack))
-                cells.Add(cell);
-    }
-
-    private static bool IsLit(ChunkManager chunks, (int X, int Y, int Z) cell, ItemStack stack) =>
-        LanternState.Of(stack)!.HasFuel && chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _)
-        && LanternState.IsLantern(id);
 
     /// <summary>Whether the item in either hand emits, derived solely from owned state.</summary>
     public static bool Emits(Inventory inventory) => EmitsFrom(inventory, offhand: false) || EmitsFrom(inventory, offhand: true);
@@ -205,19 +201,10 @@ public sealed class LanternManager
             }
             if (!StationSaveCodec.TryCell(entry.Cell, out var cell) || !SaveNames.TryResolve(entry.Block, out var id)
                 || !LanternState.IsLantern(id)) throw new System.IO.InvalidDataException("Invalid saved lantern");
-            var stack = new ItemStack(0, id);
+            var stack = new ItemStack(0, BlockType.PickId(id));
             stack.Set(new LanternComponent(LanternCodec.Import(entry)));
             if (!_placed.TryAdd(cell, stack)) throw new System.IO.InvalidDataException("Duplicate saved lantern");
         }
         return skipped;
-    }
-
-    public void WriteNet(PacketWriter writer) => writer.WriteBytes(JsonSerializer.SerializeToUtf8Bytes(Capture()));
-    public void ReadNet(PacketReader reader)
-    {
-        var next = new LanternManager();
-        next.Restore(JsonSerializer.Deserialize<List<LanternData>>(reader.ReadBytes()));
-        _placed.Clear();
-        foreach (var pair in next._placed) _placed.Add(pair.Key, pair.Value);
     }
 }

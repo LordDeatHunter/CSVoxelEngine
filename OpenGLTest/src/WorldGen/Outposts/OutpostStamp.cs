@@ -45,7 +45,7 @@ public static class OutpostStamp
         Planks = Block("oak_planks");
         Fence = Block("oak_fence");
         Rope = Block("rope");
-        Lantern = Block("lantern");
+        Lantern = BlockType.LitId(Block("lantern"));
         Cobweb = Block("cobweb");
         Chest = Block("outpost_chest");
     }

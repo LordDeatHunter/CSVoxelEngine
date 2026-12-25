@@ -4,9 +4,7 @@ using Silk.NET.Windowing;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
@@ -433,19 +431,15 @@ internal sealed class WorldRenderer
             FrameProfiler.End(ProfileSection.SelectPass);
         }
 
-        // The bosses' ground marks: translucent decals on the ground an attack will strike, drawn over the finished
-        // terrain and entities but before the water, which blends over them like over the ground itself
+        // The bosses' ground marks: translucent decals on the ground an attack will strike, and the frost ring of a yeti's
+        // slam, drawn over the finished terrain and entities but before the water, which blends over them like over the
+        // ground itself
         _groundMarks.Clear();
-        foreach (var king in _world.SkeletonKings)
-            KingGroundMarks.Collect(king, _groundMarks);
-        foreach (var mob in _world.CaveMobs)
-            if (mob is MagmaElemental elemental) MagmaGroundMarks.Collect(elemental, _groundMarks);
-        foreach (var boss in _world.GardenBosses)
-            GardenGroundMarks.Collect(boss, _groundMarks);
+        BossGroundMarks.Collect(_world.SkeletonKings, _groundMarks);
+        BossGroundMarks.Collect(_world.CaveMobs, _groundMarks);
+        BossGroundMarks.Collect(_world.GardenBosses, _groundMarks);
         foreach (var animal in _world.Wildlife)
-            if (animal is Yeti yeti) YetiGroundMarks.Collect(yeti, _groundMarks);
-        foreach (var mob in _world.SkyMobs)
-            if (mob is Galeraptor raptor) RaptorGroundMarks.Collect(raptor, _groundMarks);
+            if (animal is Yeti yeti) YetiShockRing.Collect(yeti, _groundMarks);
         if (_groundMarks.Count > 0)
             renderManager.GroundMarks?.Render(_groundMarks, Camera.GetViewProjection(), Camera.RenderEye, (float)Now);
 

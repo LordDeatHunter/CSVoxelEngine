@@ -6,6 +6,8 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Tower;
@@ -108,6 +110,27 @@ public sealed class TowerCollapseTests
             }
             Assert.True(lowestWritten >= highestStone, $"wrote y {lowestWritten} while stone stood at y {highestStone}");
         }
+    }
+
+    [Fact]
+    public void ABlockTheSaveHoldsFromBeforeTheGeneratorChangedCrumblesToo()
+    {
+        // The generator now writes a light where the saved chunk still holds the stone that stood there before
+        var rig = Setup(0);
+        var light = TowerPalette.For(Biome.Forest).Light;
+        var collapse = new TowerCollapse(MinX, MaxX, BottomY, TopY, MinZ, MaxZ, (int _, int _, int _, out ushort expected) =>
+        {
+            expected = light;
+            return Id("cobblestone");
+        }, (light, Id("stone")));
+        rig.Chunks.Chunks[Vector3.Zero].SetBlockRaw(1, BottomY, 1, light, 0);
+        rig.Chunks.Chunks[Vector3.Zero].SetBlockRaw(2, BottomY, 1, Id("oak_planks"), 0);
+
+        RunToDone(rig, collapse);
+
+        // Everything but what a player put there
+        Assert.Equal(BoxCells() - 1, CountBox(rig, Id("cobblestone")));
+        Assert.Equal(Id("oak_planks"), rig.Chunks.GetBlockGlobal(2, BottomY, 1));
     }
 
     [Fact]

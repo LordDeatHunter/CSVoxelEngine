@@ -22,7 +22,7 @@ internal static class VolcanoStamp
     private static readonly ushort Paving = ContentRegistry.RequireBlock("cobbled_charred_stone").Id;
     private static readonly ushort Basalt = ContentRegistry.RequireBlock("basalt").Id;
     private static readonly ushort Obsidian = ContentRegistry.RequireBlock("obsidian").Id;
-    private static readonly ushort Lantern = ContentRegistry.RequireBlock("lantern").Id;
+    private static readonly ushort Lantern = BlockType.LitId(ContentRegistry.RequireBlock("lantern").Id);
     private static readonly ushort Ember = ContentRegistry.RequireBlock("ember_crystal").Id;
     private static readonly ushort Brazier = ContentRegistry.RequireBlock("brazier").Id;
     private static readonly ushort Chain = ContentRegistry.RequireBlock("chain").Id;

@@ -123,7 +123,7 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
   - **Raking swoop**, the default. It plays `dive` (a climb and a screech, then the wings fold; the clip's `lock`
     event), stretched by `CalmTellStretch` until enraged. At the lock it fixes a `SwoopPlan`: a straight line through
     where the target stands then, ending `SwoopTailMin..MaxBlocks` past it on ground it can land on, and from then
-    on neither the line nor the ground strip that marks it (`RaptorMarkKind.Strip`) moves. After
+    on the line never moves: the folded wings are the sign to step aside. After
     `SwoopLockSeconds` (shorter enraged, never under the readable floor the tests hold) it `Rush`es the line at
     `SwoopSpeed` with the `rake` clip; `RaptorAttacks.Land` bills `RakeDamage` (`+ RakeDamagePerTier` per zone
     tier) once to each target within `RakeReach` of the line as it passes.
@@ -134,25 +134,27 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
   - **Feather volley** at `VolleyMinRange..MaxRangeBlocks`: the `volley` clip's `release` event throws a level fan
     of `VolleyFeathers` (more enraged) `raptor_feather` projectiles at `VolleySpeed`, slow enough to sidestep; a
     feather stops at the first solid cell, so cover blocks it.
-  - **Wing gust** inside `GustTriggerBlocks`: the `gust` clip's `blow` event pushes every target in the marked cone
-    (`RaptorMarkKind.Cone`) along the ground by at most `GustPushBlocks`, cut by `GustPush.SafeBlocks` to end
+  - **Wing gust** inside `GustTriggerBlocks`: the `gust` clip's `blow` event pushes every target in the cone it fixed
+    as it reared (`RaptorMarkKind.Gust`) along the ground by at most `GustPushBlocks`, cut by `GustPush.SafeBlocks` to end
     `GustEdgeMarginBlocks` short of the first ledge deeper than `GustLedgeDropBlocks`; a target gusted within
     `GustStackSeconds` is not pushed again (two raptors never stack), and it deals `GustDamage` (none).
   - **Boulder drop**: it fetches a rock from nearby ground (`BoulderFetch`, the `carry` clip, a `sky_boulder`
-    projectile pinned to `RockPoint`), hauls it over the target, marks a disc (`RaptorMarkKind.Disc`,
+    projectile pinned to `RockPoint`), hauls it over the target, fixes a disc (`RaptorMarkKind.Boulder`,
     `BoulderRadius`) that stays put from the moment it aims, and lets go after `BoulderAimSeconds`; the rock hurts
-    only targets inside that disc when it lands.
+    only targets inside that disc when it lands. While it aims the rock crumbles: `Particles/RaptorEffects` sheds chips
+    of it onto that spot (`BoulderCrumb*`), read from the phase and the raptor's place, so on a client too.
 
   Two raptors on one target **take turns** (`RaptorAttacks.GiveTurn`: one holds the turn, the other waits farther
   out and higher at `WaitingStandoffBlocks`). Below `EnrageHealthShare` of its health it is enraged
-  (`IsEnraged`): faster, shorter rests, tells at clip speed, a shorter opening. The marks are `GroundMark`s drawn by
-  `RaptorGroundMarks.Collect`. On a server the Galeraptor entry's item field is its phase and its live mark rides
-  the entity list as a `NetEntityKind.RaptorMark` entry (`NetRaptorMark`); the client mirror takes both
-  (`MirrorPhase`, `MirrorMark`, `ClientMirror.ApplyRaptorMarks`) and plays the same clips, and feathers and rocks
+  (`IsEnraged`): faster, shorter rests, tells at clip speed, a shorter opening. Its poses are its tells: nothing is
+  marked on the ground, as for every mob that is no boss ("Ground marks are a boss's" in `tower-and-bosses.md`), and its
+  `RaptorMark` (the gust's cone, the boulder's disc) is only what the authoritative attack steers and strikes by. On a
+  server the Galeraptor entry's item field is its phase; the client mirror takes it (`MirrorPhase`) and plays the same
+  clips, and feathers and rocks
   mirror as thrown projectiles. `ValidateContent` requires every clip and event above. Zone ladder: the big-zone
   raptor is a zone 8 foe in `ZoneLadderTests`. Tests: `GaleraptorDuelTests` (no attack lifts, a committed swoop
-  keeps its line, a miss always gives an opening in reach, the gust never pushes off an island, turns, the wire
-  round trip) and the loopback `GameServerTests.AClientSeesTheRaptorsSwoopFeathersAndBoulderAndIsHitOnceByEach`;
+  keeps its line, a miss always gives an opening in reach, the gust never pushes off an island, turns, the mirrored
+  phases), `RaptorEffectsTests`, and the loopback `GameServerTests.AClientSeesTheRaptorsSwoopFeathersAndBoulderAndIsHitOnceByEach`;
   `visual-examples/raptor-attacks.json` films each attack and `raptor-fight-sword.json` / `raptor-fight-bow.json`
   a whole fight (`VOXEL_TIME=147`).
 - **The cloud golem** (`cloudgolem.json`, hp 230, loot cloud shards and cobblestone) is a slow ground bruiser,
