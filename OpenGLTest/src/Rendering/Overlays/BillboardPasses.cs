@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Dummies;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Graphics;
 using VoxelEngine.Networking.Client;
@@ -86,6 +87,17 @@ internal sealed class BillboardPasses
         if (camera == null || signs.Texts.Count == 0 || _owner.SignTexts == null) return;
 
         _owner.SignTexts.Render(signs, chunks, camera.GetViewProjection(), camera.RenderEye,
+            Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);
+        // The text batch binds the font atlas to unit 0.
+        Units.InvalidateTextureUnits();
+    }
+
+    /// <summary>Writes the training dummies' numbers on their signs (see <see cref="DummySignRenderer"/>).</summary>
+    internal void RenderDummySigns(Camera camera, IReadOnlyList<TrainingDummy> dummies)
+    {
+        if (camera == null || dummies.Count == 0 || _owner.DummySigns == null) return;
+
+        _owner.DummySigns.Render(dummies, _owner.Mobs, camera.GetViewProjection(), camera.RenderEye,
             Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);
         // The text batch binds the font atlas to unit 0.
         Units.InvalidateTextureUnits();

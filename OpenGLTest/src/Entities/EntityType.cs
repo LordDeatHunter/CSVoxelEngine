@@ -57,6 +57,10 @@ public sealed class EntityType
     /// False by default.</summary>
     public bool Ambient { get; init; }
 
+    /// <summary>Whether the kind is a thing rather than a creature (the entity file's <c>fixture</c>):
+    /// <see cref="Mob.IsFixture"/>. False by default.</summary>
+    public bool Fixture { get; init; }
+
     /// <summary>The guard tuning this kind raises (the entity file's <c>guard</c>), or null for a kind that never blocks.</summary>
     public Guarding.GuardTuning? Guard { get; init; }
 

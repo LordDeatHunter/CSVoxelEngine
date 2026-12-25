@@ -1,0 +1,7 @@
+{
+  // Sets up a training dummy (use.action "place_entity"; ItemUseAction.PlaceEntity, PlaceEntityItem) facing the player.
+  "name": "Training Dummy",
+  "description": "Right-click to set it up. It takes any beating and shows your damage per second on its sign. Sneak + right-click to take it back.",
+  "texture": "assets/textures/items/training_dummy.png",
+  "use": { "action": "place_entity", "entity": "training_dummy" }
+}

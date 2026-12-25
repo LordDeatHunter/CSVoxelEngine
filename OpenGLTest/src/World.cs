@@ -47,6 +47,7 @@ using VoxelEngine.Simulation.Arcana;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Dens;
+using VoxelEngine.Simulation.Dummies;
 using VoxelEngine.Simulation.Igloos;
 using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fishing;
@@ -309,6 +310,9 @@ public class World
 
     /// <summary>The spider dens' egg sacs and broodmothers; null on a client (whose spiders are mirrors) and without cave mobs.</summary>
     internal SpiderDenManager? Dens { get; }
+
+    /// <summary>The training dummies the players set up; a client's are mirrors.</summary>
+    internal TrainingDummies Dummies { get; }
 
     /// <summary>The igloos' yetis (authoritative worlds with wildlife only).</summary>
     internal IglooDwellers? Igloos { get; }
@@ -738,6 +742,7 @@ public class World
             }
             if (_wildlife is { } wildlife && !clientMode)
                 Igloos = new IglooDwellers(at => wildlife.Spawn(Yeti.EntityName, at), () => wildlife.Mobs);
+            Dummies = new TrainingDummies(this, _chunkManager, serverMode);
             LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay, _debris,
                 clientMode, serverMode);
@@ -1524,6 +1529,7 @@ public class World
         _skeletons?.AnimateMirrors((float)deltaTime, _debris);
         _kings?.AnimateMirrors((float)deltaTime, _debris);
         _sandworms?.AnimateMirrors((float)deltaTime, _chunkManager);
+        Dummies.AnimateMirrors((float)deltaTime);
         // The server's primed TNT and falling cubes glide on between its snapshots, and a falling cube shoves this
         // client's own body aside as in singleplayer
         _tntManager.AnimateMirrors((float)deltaTime, _chunkManager);

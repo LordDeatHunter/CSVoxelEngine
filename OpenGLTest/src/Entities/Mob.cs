@@ -589,7 +589,7 @@ public abstract class Mob
     /// nudge can never push it into a solid cell: how <see cref="MobSeparation"/> resolves two
     /// bodies standing in the same space.
     /// </summary>
-    internal void Nudge(Vector3 delta, ChunkManager chunks)
+    internal virtual void Nudge(Vector3 delta, ChunkManager chunks)
     {
         var half = new Vector3(BodyHalfExtent, BodyHalfHeight, BodyHalfExtent);
         if (delta.X != 0f) Position = BoxSweep.MoveOnAxis(Position, delta.X, 0, half, chunks, out _);
@@ -607,6 +607,11 @@ public abstract class Mob
     /// swing, throw or spell finds it, and it shows no healthbar. Derived from the kind's data, so a client
     /// mirror agrees with the server without anything on the wire.</summary>
     public bool IsAmbient => Type.Ambient;
+
+    /// <summary>Whether this is a thing rather than a creature (<see cref="EntityType.Fixture"/>, the training dummy):
+    /// hitting it earns nothing (no quest credit, no life steal, no combat for the striker), <c>/killmobs</c> passes it
+    /// by, it shows no health, and it floats the numbers of its hits itself.</summary>
+    public bool IsFixture => Type.Fixture;
 
     /// <summary>The damage a blow of <paramref name="amount"/> from <paramref name="from"/> deals: unchanged by
     /// default; a multi-part body scales it by the part the blow lands on.</summary>

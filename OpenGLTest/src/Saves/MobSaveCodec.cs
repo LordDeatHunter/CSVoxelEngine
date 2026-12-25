@@ -1,4 +1,5 @@
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Dummies;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
 
@@ -35,5 +36,6 @@ internal static class MobSaveCodec
                 Owner = bond.Owner, Saddled = bond.Saddled, Saddles = bond.Saddles, Stay = bond.Staying,
             }
             : null,
+        Dps = mob is TrainingDummy { Meter.Dps: > 0f } dummy ? dummy.Meter.Dps : null,
     };
 }

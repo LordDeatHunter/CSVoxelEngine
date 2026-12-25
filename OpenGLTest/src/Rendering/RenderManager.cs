@@ -221,6 +221,7 @@ public class RenderManager : IDisposable
     private DamageNumberRenderer? _damageNumbers;
     private NameTagRenderer? _nameTags;
     private SignTextRenderer? _signTexts;
+    private DummySignRenderer? _dummySigns;
     private NoticePipRenderer? _noticePips;
 
     // Directional sun shadows: ShadowPass.RenderShadows fills _nearShadow's depth texture (a
@@ -446,6 +447,7 @@ public class RenderManager : IDisposable
     internal DamageNumberRenderer? DamageNumbers => _damageNumbers;
     internal NameTagRenderer? NameTags => _nameTags;
     internal SignTextRenderer? SignTexts => _signTexts;
+    internal DummySignRenderer? DummySigns => _dummySigns;
     internal NoticePipRenderer? NoticePips => _noticePips;
     internal Shader WorldShader => worldShader;
     internal Shader SelectionShader => selectionShader;
@@ -687,6 +689,7 @@ public class RenderManager : IDisposable
             _damageNumbers = new DamageNumberRenderer(gl, font);
             _nameTags = new NameTagRenderer(gl, font);
             _signTexts = new SignTextRenderer(gl, font);
+            _dummySigns = new DummySignRenderer(gl, font);
             _noticePips = new NoticePipRenderer(gl, font);
         }
         Selection = new SelectionPasses(gl, this);
@@ -1329,6 +1332,7 @@ public class RenderManager : IDisposable
         _damageNumbers?.Dispose();
         _nameTags?.Dispose();
         _signTexts?.Dispose();
+        _dummySigns?.Dispose();
         _noticePips?.Dispose();
         _sunQuad.Dispose();
         gl.DeleteTexture(_sunTexture);

@@ -187,12 +187,17 @@ public static class DevStudioProgram
         else if (!string.IsNullOrEmpty(select))
         {
             // Items, then entities, then tree species; "tree/<name>" skips straight to the species,
-            // since a bare name such as "cactus" is also a block.
+            // since a bare name such as "cactus" is also a block, and "entity/<name>" to the entity.
             var forceTree = select.StartsWith(TreePreviewState.NamePrefix, StringComparison.OrdinalIgnoreCase);
             if (select.StartsWith(MachinePreviewState.NamePrefix, StringComparison.OrdinalIgnoreCase))
             {
                 if (_machines.SelectByName(select)) _tab = StudioTab.Machines;
                 else Log.Warn($"DEV_STUDIO_SELECT: no block with moving parts named '{select}'.");
+            }
+            else if (select.StartsWith(EntityPreviewState.NamePrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                if (_entities.SelectByName(select[EntityPreviewState.NamePrefix.Length..])) _tab = StudioTab.Entities;
+                else Log.Warn($"DEV_STUDIO_SELECT: no entity named '{select}'.");
             }
             else if (!forceTree && TrySelectByName(select))
                 _tab = StudioTab.Items;

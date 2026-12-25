@@ -9,7 +9,7 @@ namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// Short texts standing in the world, always facing the camera (the damage numbers and the players' name tags) or lying
-/// flat on a surface (the writing on a sign).
+/// flat on a surface (the writing on a sign, a training dummy's number).
 /// The glyphs are quads laid out from the HUD's own <see cref="BitmapFont"/> atlas (white texels, coverage in alpha),
 /// so the healthbar billboard shader draws them as is: tinted per vertex, depth-tested against the terrain without
 /// writing depth, and fogged with distance. Each facing text is a dark drop shadow then its face, all of a frame's in one draw,
@@ -85,19 +85,20 @@ internal sealed class WorldTextBatch : IDisposable
     /// <summary>Starts a frame of texts lying on surfaces of their own (<see cref="AddFlat"/>).</summary>
     internal void Begin() => _quads = 0;
 
-    /// <summary>Lays one line flat on an upright surface facing <paramref name="normal"/>, with no shadow: capitals
+    /// <summary>Lays one line flat on a surface facing <paramref name="normal"/> whose top points along the unit
+    /// <paramref name="up"/> (a sign on a wall, or one swinging with its bearer), with no shadow: capitals
     /// <paramref name="capHeight"/> blocks tall, or smaller when the line would be wider than
     /// <paramref name="maxWidth"/>. The line stands in a row that wide centered on <paramref name="anchor"/>: in its middle
     /// for a <paramref name="side"/> of 0, against its reader's left edge for -1 and the right one for 1.</summary>
-    internal void AddFlat(ReadOnlySpan<char> text, Vector3 anchor, Vector3 normal, float capHeight, float maxWidth, float side,
-        Rgba color, float alpha)
+    internal void AddFlat(ReadOnlySpan<char> text, Vector3 anchor, Vector3 normal, Vector3 up, float capHeight, float maxWidth,
+        float side, Rgba color, float alpha)
     {
         var n = _font.Layout(text, Vector2.Zero, 1f, _glyphs);
         if (n == 0 || _quads + n > _maxQuads) return;
 
         var size = _font.MeasureSize(text, 1f);
         var k = MathF.Min(capHeight / _digitHeightPx, maxWidth / MathF.Max(1f, size.X));
-        _up = Vector3.UnitY;
+        _up = up;
         _right = Vector3.Cross(-normal, _up);
         var middle = anchor + _right * (side * (maxWidth - size.X * k) * 0.5f);
         var face = color.WithAlpha(alpha);

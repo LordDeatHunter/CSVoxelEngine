@@ -10,6 +10,7 @@ using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Dummies;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Entities.Slimes;
@@ -141,6 +142,7 @@ internal sealed class ServerBroadcasts
                 Pharaoh => NetEntityKind.Pharaoh,
                 Animal animal => NetEntity.KindOf(animal.Kind),
                 Goblin { IsChieftain: true } => NetEntityKind.GoblinChieftain,
+                TrainingDummy => NetEntityKind.TrainingDummy,
                 _ => NetEntityKind.Goblin,
             };
             // The int field is a goblin's ammo, a slime's size and a realm mob's attack count (NetEntity)
@@ -150,6 +152,7 @@ internal sealed class ServerBroadcasts
                 Slime slime => slime.Size,
                 RealmMob realm => realm.AttackCount,
                 Sandworm worm => (int)worm.Phase,
+                TrainingDummy dummy => dummy.TotalDamage,
                 _ => 0,
             };
             // The item field is a goblin's torch count (and its dormant bit), a skeleton's role and outfit, a cave mob's tier (a crawler's
@@ -167,9 +170,14 @@ internal sealed class ServerBroadcasts
                 CaveMob cave => (byte)cave.Tier,
                 Animal animal => animal.NetPosture,
                 Galeraptor raptor => raptor.PackNet(),
+                TrainingDummy dummy => dummy.NetSway,
                 _ => 0,
             };
-            NetEntityCodec.Write(writer, new NetEntity(kind, IdFor(mob), mob.Position, mob.Facing, mob.Health, ammo,
+            // A dummy is always whole, so its health field carries the number on its sign
+            var health = mob is TrainingDummy { Meter: var meter }
+                ? (int)MathF.Round(MathF.Min(meter.Dps, NetEntity.DpsMax) * NetEntity.DpsSteps)
+                : mob.Health;
+            NetEntityCodec.Write(writer, new NetEntity(kind, IdFor(mob), mob.Position, mob.Facing, health, ammo,
                 itemField, mob.Velocity, mob.Effects.Mask, Danger: RegionDanger.Pack(mob.CarriedTier, mob.IsChampion, mob.Trait),
                 Guard: mob.Guard?.NetFlags ?? 0, Bond: BondOf(mob)));
             if (mob is MagmaElemental boss)

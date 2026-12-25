@@ -1,0 +1,11 @@
+{
+  "result": "item/training_dummy",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/sign", "count": 1 },
+    { "item": "item/plank", "count": 2 },
+    { "item": "item/branch", "count": 3 },
+    { "item": "item/wheat", "count": 6 }
+  ]
+}

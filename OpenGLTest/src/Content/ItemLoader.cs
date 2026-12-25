@@ -47,6 +47,7 @@ internal static class ItemLoader
                 "codex" => ItemUseAction.Codex,
                 "restore_mana" => ItemUseAction.RestoreMana,
                 "summon" => ItemUseAction.Summon,
+                "place_entity" => ItemUseAction.PlaceEntity,
                 "mark_place" => ItemUseAction.MarkPlace,
                 "discover_waystone" => ItemUseAction.DiscoverWaystone,
                 "configure_sides" => ItemUseAction.ConfigureSides,
@@ -55,7 +56,7 @@ internal static class ItemLoader
                 "plant_crop" => ItemUseAction.PlantCrop,
                 "tap_sap" => ItemUseAction.TapSap,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, codex, restore_mana, summon, mark_place, discover_waystone, configure_sides, filter_chests, till, plant_crop or tap_sap."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, codex, restore_mana, summon, place_entity, mark_place, discover_waystone, configure_sides, filter_chests, till, plant_crop or tap_sap."),
             };
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
@@ -844,6 +845,9 @@ internal static class ItemLoader
                 case ItemUseAction.Summon:
                     ValidateSummon(item, path);
                     break;
+                case ItemUseAction.PlaceEntity:
+                    ValidatePlaceEntity(item, path);
+                    break;
                 case ItemUseAction.MarkPlace:
                     ValidateMarkPlace(item, path);
                     break;
@@ -951,6 +955,16 @@ internal static class ItemLoader
         if (item.UseResultId != 0 || item.UseFluidId != 0 || item.UseBlockId != 0)
             throw new InvalidOperationException(
                 $"Item '{path}' has use.action 'summon' with a use.result, use.fluid or use.block: summoning spends from its stack, it never morphs.");
+    }
+
+    private static void ValidatePlaceEntity(Item item, string path)
+    {
+        if (item.UseEntityName == null || EntityRegistry.TryGet(item.UseEntityName) is not { Fixture: true })
+            throw new InvalidOperationException(
+                $"Item '{path}' has use.action 'place_entity' and names '{item.UseEntityName}': use.entity must be a fixture under assets/data/entities/.");
+        if (item.UseResultId != 0 || item.UseFluidId != 0 || item.UseBlockId != 0)
+            throw new InvalidOperationException(
+                $"Item '{path}' has use.action 'place_entity' with a use.result, use.fluid or use.block: it spends from its stack, it never morphs.");
     }
 
     private static void ValidateMarkPlace(Item item, string path)

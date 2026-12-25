@@ -128,6 +128,8 @@ public enum NetEntityKind : byte
 
     // The ground mark of a galeraptor's attack, sharing its raptor's id (NetRaptorMark)
     RaptorMark = 83,
+
+    TrainingDummy = 84,
 }
 
 /// <summary>
@@ -154,6 +156,9 @@ public enum NetEntityKind : byte
 /// the head between snapshots. While it digs toward a surfacing point a
 /// <see cref="NetEntityKind.SandwormTarget"/> entry with the worm's id follows its head: <see cref="Position"/> the
 /// point and <see cref="Health"/> how near it is in thousandths (the sand telegraph).
+/// A training dummy, whose pool is always full, puts the number on its sign in tenths in <see cref="Health"/>, all the
+/// damage it ever took in <see cref="Ammo"/> (a client floats the difference between two snapshots) and its newest push in
+/// <see cref="ItemId"/> (<c>TrainingDummy.NetSway</c>).
 /// A primed TNT uses <see cref="ItemId"/> (the block that primed), <see cref="Health"/> (the fuse
 /// remaining, in milliseconds) and <see cref="Ammo"/> (the whole fuse, in milliseconds); a falling
 /// block uses <see cref="ItemId"/> (the block that toppled). A projectile (a mob's missile, a player's throw, the Skeleton
@@ -182,6 +187,10 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
     /// <summary>The flag a <see cref="NetEntityKind.Lure"/> entry's health field carries while a fish has it.</summary>
     public const int NetLureBitten = 2;
 
+    /// <summary>Steps of a training dummy's number per point in <see cref="Health"/>, and the most it carries.</summary>
+    public const float DpsSteps = 10f;
+    public const float DpsMax = 1e8f;
+
     /// <summary>Whether <paramref name="kind"/> is a mob (a slime, a goblin, a hell, sky, cave or tower mob or a wild
     /// animal), the only kinds the client's mob reconcile spawns; drops, primed TNT and falling blocks are mirrored apart.</summary>
     public static bool IsMob(NetEntityKind kind) =>
@@ -190,7 +199,7 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
             or NetEntityKind.SkeletonKing or NetEntityKind.Shardling or NetEntityKind.Sporeling or NetEntityKind.Magmaborn
             or NetEntityKind.Spider or NetEntityKind.SpiderBroodmother or NetEntityKind.Spiderling or NetEntityKind.Scorpion
             or NetEntityKind.CinderKnight or NetEntityKind.Ashcaller or NetEntityKind.MagmaElemental
-            or NetEntityKind.Mummy or NetEntityKind.Pharaoh
+            or NetEntityKind.Mummy or NetEntityKind.Pharaoh or NetEntityKind.TrainingDummy
         || TryGetWildlife(kind, out _);
 
     /// <summary>The entry kind of a wild animal of <paramref name="species"/>.</summary>

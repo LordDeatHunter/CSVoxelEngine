@@ -103,6 +103,10 @@ public sealed class EntitySaveData
         /// <summary>A tamed animal's bond (<see cref="Entities.Taming.TameBond"/>): its owner, saddle and stay; absent for a
         /// wild mob. Its ride is not saved.</summary>
         public TameData? Tame { get; set; }
+
+        /// <summary>The number a training dummy's sign holds (<see cref="Entities.Dummies.DamageMeter.Dps"/>); absent for
+        /// every other kind and for one never struck.</summary>
+        public float? Dps { get; set; }
     }
 
     /// <summary>What a tamed animal keeps across a save.</summary>

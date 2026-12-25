@@ -144,6 +144,7 @@ public static class ItemFactory
             ItemUseAction.PlantTree => new PlantTreeItem(spec),
             ItemUseAction.RestoreMana => new RestoreManaItem(spec),
             ItemUseAction.Summon => new SummonItem(spec),
+            ItemUseAction.PlaceEntity => new PlaceEntityItem(spec),
             ItemUseAction.MarkPlace => new PlaceMapItem(spec),
             ItemUseAction.DiscoverWaystone => new WaystoneScrollItem(spec),
             ItemUseAction.Till => new Farming.TillItem(spec),

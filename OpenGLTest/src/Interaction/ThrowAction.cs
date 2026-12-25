@@ -431,7 +431,8 @@ internal sealed class ThrowAction
     private void LeaveInMob(ThrownProjectile projectile, Mob hit)
     {
         if (!Sticks(projectile) || projectile.Shot) return;
-        if (hit.IsDead)
+        // A dummy never dies to give it back, so it falls at its foot
+        if (hit.IsDead || hit.IsFixture)
             _dropManager.SpawnAt(projectile.ItemId, projectile.Position, pickupDelaySeconds: PlayerConfig.ThrownPickupDelaySeconds);
         else
             _dropManager.SpawnStuck(projectile.ItemId, projectile.Position, projectile.Heading, hit);

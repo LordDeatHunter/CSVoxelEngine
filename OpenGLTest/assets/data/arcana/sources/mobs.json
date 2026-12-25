@@ -394,6 +394,10 @@
     "mob/trout": {
       "water": 12
     },
+    "mob/training_dummy": {
+      "growth": 8,
+      "earth": 4
+    },
     "mob/tumbleweed": {
       "air": 12,
       "growth": 4,

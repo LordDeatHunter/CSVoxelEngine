@@ -7,6 +7,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Dummies;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.PyramidMobs;
@@ -268,7 +269,7 @@ internal sealed class ClientMirror
                 // The mount this client rides goes where its own ride puts it, not where the server last saw it
                 if (existing is Pharaoh pharaoh) pharaoh.MirrorNet(entry.ItemId);
                 if (existing is Animal { IsCarriedHere: true } carried) carried.NetworkSetHealth(entry.Health);
-                else existing.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
+                else existing.NetworkSetState(entry.Position, entry.Yaw, HealthOf(existing, entry), entry.Velocity);
                 existing.MirrorGuard(entry.Guard);
                 existing.Effects.SetMirrorMask(entry.Effects);
                 // Its phase stretches its wind-ups, so it is taken before the attack count
@@ -286,6 +287,7 @@ internal sealed class ClientMirror
                 if (existing is SkeletonKing king) king.MirrorNet(entry.ItemId);
                 if (existing is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
                 if (existing is Mummy mummy) mummy.MirrorNet(entry.ItemId);
+                if (existing is TrainingDummy dummy) MirrorDummy(dummy, entry);
                 if (!_serverMode && existing.Health < before)
                     Strikes.ShowDamageNumber(existing, before - existing.Health);
                 continue;
@@ -305,8 +307,8 @@ internal sealed class ClientMirror
         {
             // The server stops listing a mob the moment it dies, so the killing blow never shows as a
             // drop; one leaving near the camera (far inside every despawn radius) died, and floats
-            // the health it had left
-            if (!_serverMode && _netMobs.TryGetValue(id, out var gone) && gone.Health > 0
+            // the health it had left (a dummy was only taken down)
+            if (!_serverMode && _netMobs.TryGetValue(id, out var gone) && gone is { Health: > 0, IsFixture: false }
                 && Vector3.DistanceSquared(gone.Position, Camera.Position)
                 <= MobConfig.DamageNumberDeathRangeBlocks * MobConfig.DamageNumberDeathRangeBlocks)
                 Strikes.ShowDamageNumber(gone, gone.Health);
@@ -675,6 +677,7 @@ internal sealed class ClientMirror
         NetEntityKind.MagmaElemental => mob is MagmaElemental,
         NetEntityKind.Mummy => mob is Mummy,
         NetEntityKind.Pharaoh => mob is Pharaoh,
+        NetEntityKind.TrainingDummy => mob is TrainingDummy,
         _ => NetEntity.TryGetWildlife(entry.Kind, out var species) && mob is Animal animal && animal.Kind == species,
     };
 
@@ -721,6 +724,7 @@ internal sealed class ClientMirror
             // A mummy opens with the entrance clip the server says still plays; a pharaoh's pool follows its players
             NetEntityKind.Mummy => _caveMobs?.SpawnMummy(entry.Position, Mummy.EntranceOf(entry.ItemId)),
             NetEntityKind.Pharaoh => _caveMobs?.SpawnPharaoh(entry.Position, entry.Yaw),
+            NetEntityKind.TrainingDummy => _world.Dummies.Spawn(entry.Position, entry.Yaw),
             // A wild animal's kind names its species
             _ => NetEntity.TryGetWildlife(entry.Kind, out var species)
                 ? _wildlife?.Spawn(WildlifeSpecies.NameOf(species), entry.Position)
@@ -729,7 +733,7 @@ internal sealed class ClientMirror
         if (mob != null) MirrorDanger(mob, entry.Danger);
         // A pharaoh's pool is scaled by its players before its health is taken
         if (mob is Pharaoh pharaoh) pharaoh.MirrorNet(entry.ItemId);
-        mob?.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
+        mob?.NetworkSetState(entry.Position, entry.Yaw, HealthOf(mob, entry), entry.Velocity);
         mob?.MirrorGuard(entry.Guard);
         mob?.Effects.SetMirrorMask(entry.Effects);
         if (mob is MagmaElemental elemental) elemental.MirrorNet(entry.ItemId, entry.Position.Y);
@@ -750,8 +754,15 @@ internal sealed class ClientMirror
         if (mob is SkeletonKing king) king.MirrorNet(entry.ItemId);
         if (mob is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
         if (mob is Mummy mummy) mummy.MirrorNet(entry.ItemId);
+        if (mob is TrainingDummy dummy) MirrorDummy(dummy, entry);
         return mob;
     }
+
+    // A dummy's health field carries its number: its own pool is always full
+    private static int HealthOf(Mob mob, NetEntity entry) => mob.IsFixture ? mob.MaxHealth : entry.Health;
+
+    private static void MirrorDummy(TrainingDummy dummy, NetEntity entry) =>
+        dummy.MirrorNet(entry.Health / NetEntity.DpsSteps, entry.Ammo, entry.ItemId);
 
     private Skeleton? SpawnSkeletonMirror(NetEntity entry)
     {
@@ -774,6 +785,7 @@ internal sealed class ClientMirror
             case Skeleton skeleton: _skeletons?.Remove(skeleton); break;
             case SkeletonKing king: _kings?.Remove(king); break;
             case Sandworm sandworm: _sandworms?.Remove(sandworm); break;
+            case TrainingDummy dummy: _world.Dummies.Remove(dummy); break;
         }
     }
 
