@@ -229,6 +229,7 @@ public sealed class GardenStatuesTests : IDisposable
         using var writer = new PacketWriter(NetMessage.GardenStatues);
         StatueNetCodec.Write(writer, [new StatueChange((1, 2, 3), 0, false, float.NaN, 0f)]);
         using var reader = new PacketReader(writer.ToArray());
+        Assert.Equal(NetMessage.GardenStatues, reader.Message);
         Assert.Throws<InvalidDataException>(() => StatueNetCodec.Read(reader));
     }
 
@@ -243,6 +244,7 @@ public sealed class GardenStatuesTests : IDisposable
         using var writer = new PacketWriter(NetMessage.GardenStatues);
         StatueNetCodec.Write(writer, changes);
         using var reader = new PacketReader(writer.ToArray());
+        Assert.Equal(NetMessage.GardenStatues, reader.Message);
         return StatueNetCodec.Read(reader);
     }
 }

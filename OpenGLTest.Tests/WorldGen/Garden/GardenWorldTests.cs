@@ -105,7 +105,10 @@ public sealed class GardenWorldTests
                 var cell = GardenCells.CellAt(site, x, y, z);
                 if (cell < 0) continue;
                 written++;
-                if (StructureCell.BlockOf(cell) != block || StructureCell.StateOf(cell) != chunk.GetLocalState(lx, ly, lz))
+                // Generation seals every loot chest after all stamps
+                var state = StructureCell.StateOf(cell);
+                if (BlockType.ById[StructureCell.BlockOf(cell)]?.Chest is { HasLoot: true }) state |= ChestProfile.SealedBit;
+                if (StructureCell.BlockOf(cell) != block || state != chunk.GetLocalState(lx, ly, lz))
                     Assert.Fail($"({x}, {y}, {z}) holds {BlockType.ById[block]?.Name ?? "air"} where the garden puts "
                                 + $"{BlockType.ById[StructureCell.BlockOf(cell)]?.Name ?? "air"}");
             }
