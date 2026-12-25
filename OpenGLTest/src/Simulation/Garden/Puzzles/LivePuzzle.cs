@@ -27,7 +27,8 @@ public abstract class LivePuzzle(GardenPuzzleRoom room)
     /// <summary>Whether a right-click on the piece is the puzzle's. Asked on a client too, whose server then decides.</summary>
     public virtual bool TakesUse(int piece) => false;
 
-    /// <summary>A player right-clicked the piece, <paramref name="sneaking"/> or not.</summary>
+    /// <summary>A player right-clicked the piece, <paramref name="sneaking"/> or not. A piece that is a statue is used
+    /// whenever its hands were, whatever <see cref="TakesUse"/> says.</summary>
     public virtual void Use(int piece, bool sneaking, IPuzzleStage stage) { }
 
     /// <summary>A player's body came onto the piece: into one of its cells or on top of one.</summary>
@@ -36,9 +37,13 @@ public abstract class LivePuzzle(GardenPuzzleRoom room)
     /// <summary>Time passes with a player near.</summary>
     public virtual void Tick(float deltaTime, IPuzzleStage stage) { }
 
-    /// <summary>Adds the state its cells should show: each is written wherever the cell still holds the block with
-    /// another.</summary>
+    /// <summary>Adds what its cells should show: each is written wherever the cell holds something else that
+    /// <see cref="MayReplace"/> allows, the block with another state for one.</summary>
     public virtual void Looks(List<(GardenCell Cell, ushort Block, byte State)> looks) { }
+
+    /// <summary>Whether a look may take the place of the block standing in its cell. By itself a puzzle only ever changes a
+    /// block's state, and leaves a cell alone whose block somebody took.</summary>
+    public virtual bool MayReplace(ushort standing, ushort look) => standing == look;
 
     /// <summary>What a panel of the piece shows now (<see cref="GardenPanel.Piece"/>).</summary>
     public virtual GardenIcon FaceOf(int piece) => GardenIcon.Digit0;

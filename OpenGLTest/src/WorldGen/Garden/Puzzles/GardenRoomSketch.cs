@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.Content.Structures;
+using VoxelEngine.WorldGen.Garden.Statues;
 
 namespace VoxelEngine.WorldGen.Garden.Puzzles;
 
@@ -12,6 +14,7 @@ public sealed class GardenRoomSketch
 {
     private readonly GardenSketch _garden;
     private readonly IReadOnlySet<int> _earlier;
+    private readonly ulong _seed;
     private readonly List<GardenCell[]> _pieces = [];
     private readonly List<GardenPanel> _panels = [];
 
@@ -19,6 +22,7 @@ public sealed class GardenRoomSketch
     {
         _garden = garden;
         _earlier = earlier;
+        _seed = seed;
         Room = room;
         Nook = garden.Layout.NookOf(room.Index);
         Rng = new SplitMix64(seed);
@@ -37,7 +41,16 @@ public sealed class GardenRoomSketch
     public int[] Answer { get; set; } = [];
 
     /// <summary>The pictures it wants found elsewhere on the floor, each a mural of its own.</summary>
-    internal List<GardenGlyph[]> HintsWanted { get; } = [];
+    internal List<GardenPicture> HintsWanted { get; } = [];
+
+    /// <summary>The quarter turns from the garden's frame to the world's: a local side (<see cref="GardenLink.Side"/>) plus
+    /// these is the world's, 0 +x, 1 +z, 2 -x, 3 -z.</summary>
+    public int Turns => (_garden.Site.Facing + 1) & 3;
+
+    /// <summary>A number of the room's own that is the same whenever it is asked for: what
+    /// <see cref="IGardenPuzzle.Fits"/> and <see cref="IGardenPuzzle.Furnish"/> both lay a room out from, so that the one
+    /// answers for the other.</summary>
+    public ulong HashOf(ulong salt) => SplitMix64.Mix(_seed ^ SplitMix64.Mix(salt));
 
     /// <summary>A random number stream that every room of the floor with the same <paramref name="salt"/> shares: rooms of
     /// one kind that draw their answer from it ask for the same thing, so no mural is ever wrong for one of them.</summary>
@@ -59,6 +72,67 @@ public sealed class GardenRoomSketch
     /// <summary>Writes a block; its front, if it has one, looks along (<paramref name="du"/>, <paramref name="dv"/>).</summary>
     public void Put(GardenCell cell, ushort block, int du = 0, int dv = 1) => _garden.Put(cell, block, du, dv);
 
+    /// <summary>Writes a block with the state byte <paramref name="state"/>.</summary>
+    public void PutState(GardenCell cell, ushort block, byte state) => _garden.PutState(cell, block, state);
+
+    /// <summary>Stands a statue in the room.</summary>
+    public void Stand(GardenStatueSpot spot) => _garden.Stand(spot);
+
+    /// <summary>Stands a statue in the room and returns the piece its two cells are.</summary>
+    public int AddStatue(GardenStatueSpot spot)
+    {
+        Stand(spot);
+        return AddPiece(new GardenCell(spot.U, spot.Y, spot.V), new GardenCell(spot.U, spot.Y + 1, spot.V));
+    }
+
+    /// <summary>Whether something solid may stand in the column: a free one that is not right before the nook's
+    /// patch.</summary>
+    public bool CanBlock(int u, int v) => IsFree(u, v) && Nook?.IsBeforePatch(u, v) != true;
+
+    /// <summary>Clears whatever the room grows that a body could climb, on its walls and from its ceiling.</summary>
+    public void ClearClimbables()
+    {
+        var box = Room.Box;
+        for (var u = box.U0; u <= box.U1; u++)
+        for (var v = box.V0; v <= box.V1; v++)
+        for (var y = StandY; y <= Room.CeilingY; y++)
+        {
+            var cell = new GardenCell(u, y, v);
+            if (!IsTaken(cell) && BlockType.IsClimbable(StructureCell.BlockOf(GardenDressing.CellAt(_garden.Site, Room, u, y, v))))
+                Clear(cell);
+        }
+    }
+
+    /// <summary>Whether one of the room's torches or lamps hangs in the cell.</summary>
+    public bool HasLight(GardenCell cell) =>
+        GardenLights.TryTorch(Layout, Room, cell.U, cell.Y, cell.V, out _, out _)
+        || (cell.Y >= GardenLights.LampY(Room) && GardenLights.IsLampColumn(Layout, Room, cell.U, cell.V));
+
+    /// <summary>Whether a <see cref="GardenPit"/> can be dug under <paramref name="box"/> of the room's floor: its shell must
+    /// stay two whole cells off every space and nook round it and under it.</summary>
+    public bool CanDig(GardenBox box)
+    {
+        var pit = GardenPit.Under(box, Room.FloorY);
+        foreach (var space in Layout.SpaceArray)
+            if (space != Room && IsInTheWay(space.Box, space.FloorY, space.CeilingY)) return false;
+        foreach (var nook in Layout.NookArray)
+            if (IsInTheWay(nook.Box, nook.FloorY, nook.CeilingY)) return false;
+        return true;
+
+        bool IsInTheWay(GardenBox other, int floorY, int ceilingY) =>
+            floorY <= Room.FloorY && ceilingY + GardenConfig.ShellBlocks > pit.FloorY
+            && !other.IsApart(box, 2 * GardenConfig.ShellBlocks);
+    }
+
+    /// <summary>Digs the pit under <paramref name="box"/>, open where nothing is put into it. The floor over it is the room's
+    /// turf until something else is put there.</summary>
+    public GardenPit Dig(GardenBox box)
+    {
+        var pit = GardenPit.Under(box, Room.FloorY);
+        _garden.Pits.Add(pit);
+        return pit;
+    }
+
     /// <summary>Keeps a cell open air.</summary>
     public void Clear(GardenCell cell) => _garden.Clear(cell);
 
@@ -78,6 +152,16 @@ public sealed class GardenRoomSketch
                 if (space.Holds(cell.U, cell.Y, cell.V)) sure &= IsReachedBefore(space);
         }
         return sure;
+    }
+
+    /// <summary>Whether furniture of <paramref name="blocks"/> hangs or stands anywhere on the floor but on its turf, where a
+    /// census (<see cref="TryCountReached"/>) does not look and a player might.</summary>
+    public bool HasOffTheTurf(ushort[] blocks)
+    {
+        foreach (var (cell, packed) in _garden.Cells)
+            if (cell.Y > StandY && cell.Y <= Room.FloorY + GardenLayoutBuilder.TallRows
+                && Array.IndexOf(blocks, StructureCell.BlockOf(packed)) >= 0) return true;
+        return false;
     }
 
     /// <summary>The columns a step in from the walls, where something may stand without being in anybody's way, of every
@@ -122,7 +206,11 @@ public sealed class GardenRoomSketch
 
     /// <summary>Asks for a mural of <paramref name="glyphs"/> somewhere else on the floor, where it is sure to be found
     /// before the room is solved.</summary>
-    public void WantHint(params GardenGlyph[] glyphs) => HintsWanted.Add(glyphs);
+    public void WantHint(params GardenGlyph[] glyphs) => HintsWanted.Add(new GardenPicture(glyphs));
+
+    /// <summary>Asks for a mural that shows a grid of <paramref name="columns"/> icons a row, its rows from the top
+    /// down.</summary>
+    public void WantGridHint(int columns, GardenGlyph[] glyphs) => HintsWanted.Add(new GardenPicture(glyphs, columns));
 
     /// <summary>Picks <paramref name="count"/> free columns apart from each other: with a column between them where the room
     /// has the space for it, side by side where not.</summary>

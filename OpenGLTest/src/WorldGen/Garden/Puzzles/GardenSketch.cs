@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.WorldGen.Garden.Statues;
 
 namespace VoxelEngine.WorldGen.Garden.Puzzles;
 
@@ -11,6 +12,10 @@ internal sealed class GardenSketch(GardenSite site)
     internal GardenLayout Layout => site.Layout;
 
     internal Dictionary<GardenCell, int> Cells { get; } = [];
+
+    /// <summary>The statues stood so far, and the pits dug.</summary>
+    internal List<GardenStatueSpot> Statues { get; } = [];
+    internal List<GardenPit> Pits { get; } = [];
 
     /// <summary>Whether something was written to the cell, open air included.</summary>
     internal bool IsTaken(GardenCell cell) => Cells.ContainsKey(cell);
@@ -23,6 +28,17 @@ internal sealed class GardenSketch(GardenSite site)
     /// it has one, or state 0.</summary>
     internal void Put(GardenCell cell, ushort block, int du = 0, int dv = 1) =>
         Cells[cell] = GardenDressing.Turned(site, block, du, dv);
+
+    /// <summary>Writes <paramref name="block"/> with the state byte <paramref name="state"/>.</summary>
+    internal void PutState(GardenCell cell, ushort block, byte state) => Cells[cell] = StructureCell.Pack(block, state);
+
+    /// <summary>Stands a statue: its two cells, and its place among the garden's.</summary>
+    internal void Stand(GardenStatueSpot spot)
+    {
+        Put(new GardenCell(spot.U, spot.Y, spot.V), GardenPalette.StatueOf(spot.Sign));
+        Put(new GardenCell(spot.U, spot.Y + 1, spot.V), GardenPalette.StatueUpper);
+        Statues.Add(spot);
+    }
 
     /// <summary>Keeps the cell open air, whatever the dressing would put there.</summary>
     internal void Clear(GardenCell cell) => Cells[cell] = BlockType.Air;

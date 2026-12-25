@@ -1,73 +1,68 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.WorldGen.Garden.Statues;
 
 namespace VoxelEngine.WorldGen.Garden.Puzzles;
 
 /// <summary>
-/// Furnishes a garden's upper floors from its hash and layout alone: deals every puzzle room a kind from
-/// <see cref="GardenPuzzleKinds.All"/>, no kind twice on a floor while another fits, lets each furnish its room in an
-/// order in which they can be solved, hangs the hints they ask for (<see cref="GardenHintPlacer"/>) and fills the nooks that
-/// are left with a small chest. The climb room (<see cref="GardenSpace.IsTall"/>) is dealt like any other until a climbing
-/// puzzle exists.
+/// Furnishes a garden's upper floors from its hash and layout alone: deals every puzzle room a kind
+/// (<see cref="GardenPuzzleDeal"/>), stands the quiet rooms' statues, lets each puzzle furnish its room in an order in which
+/// they can be solved, hangs the hints they ask for (<see cref="GardenHintPlacer"/>) and fills the nooks that are left with a
+/// small chest.
 /// </summary>
 internal static class GardenFurnisher
 {
-    private const ulong DealSalt = 0x47504BUL;
     private const ulong RoomSalt = 0x475052UL;
     private const ulong HintSalt = 0x474849UL;
 
     internal static GardenFurniture Furnish(GardenSite site)
     {
-        var sketch = new GardenSketch(site);
+        var sketch = Prepare(site);
         var puzzles = new List<GardenPuzzleRoom>();
         var placer = new GardenHintPlacer(sketch, new SplitMix64(SplitMix64.Mix(site.Hash ^ HintSalt)));
-        foreach (var nook in site.Layout.Nooks) OpenNook(sketch, nook);
-        for (var floor = 1; floor <= 2; floor++) FurnishFloor(sketch, floor, puzzles, placer);
-        return new GardenFurniture(sketch.Cells, [.. puzzles], [.. placer.Hints]);
+        var nothing = new HashSet<int>();
+        var dealt = GardenPuzzleDeal.Deal(site.Layout.Spaces.Where(s => s.Purpose == GardenRoomPurpose.Puzzle)
+            .Select(room => SketchOf(sketch, room, nothing)).ToList(), site.Hash);
+        for (var floor = 1; floor <= 2; floor++)
+            FurnishFloor(sketch, floor, dealt.FindAll(d => d.Room.Floor == floor), puzzles, placer);
+        return new GardenFurniture(sketch, [.. puzzles], [.. placer.Hints]);
     }
 
-    private static void FurnishFloor(GardenSketch sketch, int floor, List<GardenPuzzleRoom> puzzles, GardenHintPlacer placer)
+    /// <summary>What stands in a garden before any puzzle does: the way into every nook, and the quiet rooms' statues.</summary>
+    internal static GardenSketch Prepare(GardenSite site)
+    {
+        var sketch = new GardenSketch(site);
+        foreach (var nook in site.Layout.Nooks) OpenNook(sketch, nook);
+        foreach (var space in site.Layout.SpaceArray)
+            if (space.Purpose == GardenRoomPurpose.Rest) QuietStatue.Stand(sketch, space);
+        return sketch;
+    }
+
+    /// <summary>A puzzle room for a kind to look at or furnish, with the rooms of <paramref name="earlier"/> solved before
+    /// it.</summary>
+    internal static GardenRoomSketch SketchOf(GardenSketch sketch, GardenSpace room, IReadOnlySet<int> earlier) =>
+        new(sketch, room, SplitMix64.Mix(sketch.Site.Hash ^ SplitMix64.Mix(RoomSalt + (ulong)room.Index)), earlier);
+
+    private static void FurnishFloor(GardenSketch sketch, int floor, List<(IGardenPuzzle Kind, GardenSpace Room)> dealt,
+        List<GardenPuzzleRoom> puzzles, GardenHintPlacer placer)
     {
         var layout = sketch.Layout;
         var earlier = new HashSet<int>();
-        GardenRoomSketch SketchOf(GardenSpace room) =>
-            new(sketch, room, SplitMix64.Mix(sketch.Site.Hash ^ SplitMix64.Mix(RoomSalt + (ulong)room.Index)), earlier);
-
-        // A room always comes after the one before it, and the kinds that count what the others set out come last
-        var dealt = Deal(layout.RoomsOf(floor).Where(r => r.Purpose == GardenRoomPurpose.Puzzle).Select(SketchOf).ToList(),
-                new SplitMix64(SplitMix64.Mix(sketch.Site.Hash ^ DealSalt) + (ulong)floor))
-            .OrderBy(d => d.Kind.LaysLast).ThenBy(d => d.Room.Index).ToList();
         var nooks = layout.Nooks
             .Where(n => layout.Spaces[n.Room].Floor == floor && !dealt.Exists(d => d.Room.Index == n.Room && d.Kind.FillsNook))
             .ToList();
 
-        foreach (var (kind, room) in dealt)
+        // A room always comes after the one before it, and the kinds that count what the others set out come last
+        foreach (var (kind, room) in dealt.OrderBy(d => d.Kind.LaysLast).ThenBy(d => d.Room.Index))
         {
-            var laid = SketchOf(room);
+            var laid = SketchOf(sketch, room, earlier);
             kind.Furnish(laid);
             puzzles.Add(laid.Finish(kind));
-            foreach (var glyphs in laid.HintsWanted) placer.Place(room, glyphs, earlier, nooks);
+            foreach (var picture in laid.HintsWanted) placer.Place(room, picture, earlier, nooks);
             earlier.Add(room.Index);
         }
         foreach (var nook in nooks) PutChest(sketch.Put, nook);
-    }
-
-    // The rooms few kinds fit choose first, so those that fit any never take a kind another room needs
-    private static List<(IGardenPuzzle Kind, GardenSpace Room)> Deal(List<GardenRoomSketch> rooms, SplitMix64 rng)
-    {
-        var fits = rooms.ConvertAll(room => (Room: room.Room, Kinds: GardenPuzzleKinds.All.Where(k => k.Fits(room)).ToList()));
-        var used = new HashSet<IGardenPuzzle>();
-        var dealt = new List<(IGardenPuzzle, GardenSpace)>();
-        foreach (var (room, kinds) in fits.OrderBy(f => f.Kinds.Count).ThenBy(f => f.Room.Index))
-        {
-            var pool = kinds.FindAll(k => !used.Contains(k));
-            if (pool.Count == 0) pool = kinds.FindAll(k => !k.IsOncePerFloor);
-            var kind = pool[rng.NextInt(pool.Count)];
-            used.Add(kind);
-            dealt.Add((kind, room));
-        }
-        return dealt;
     }
 
     // What every nook has: a mushroom to see by, and before its patch a clear wall and a few crumbs that tell of it

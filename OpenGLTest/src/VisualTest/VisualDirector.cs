@@ -90,7 +90,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "gardenplay":
-                ScenarioGarden.Play(world, step.Action!, step.Target!, step.Floor, step.Row);
+                ScenarioGarden.Play(world, step.Action!, step.Target!, step.Floor, step.Row, step.Mode);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} gardenplay {step.Action} {step.Target} on floor {step.Floor}");
                 Advance();
                 break;

@@ -7,18 +7,17 @@ namespace VoxelEngine.WorldGen.Garden.Statues;
 
 /// <summary>
 /// The puzzle of the three holding statues: they stand in a row with their arms out, each under a sign, and each wants one
-/// thing a player can gather in the garden or anywhere (<see cref="Offerings"/>). A hint elsewhere shows which sign wants
+/// plant that grows in the garden and nearly anywhere else (<see cref="Offerings"/>). A hint elsewhere shows which sign wants
 /// what (<see cref="Wanted"/>); a wrong gift is taken and does nothing. A pure function of the room and a hash, with no
-/// state of its own: whoever runs the room adds <see cref="Statues"/> to the garden's plan, and after every gift
-/// (<see cref="Simulation.Garden.GardenStatues.Used"/>) asks <see cref="IsSolvedBy"/> with what the statues hold.
+/// state of its own: <see cref="Puzzles.StatueGifts"/> stands them in a room and plants what they want.
 /// </summary>
 public sealed class HoldingStatues
 {
-    /// <summary>What a statue may want, by content name: the garden's own plants, common flowers and everyday finds.</summary>
+    /// <summary>What a statue may want, by content name: plants of one block that can stand along a wall as furniture. In the
+    /// order of their icons (<see cref="Puzzles.GardenIcon.HoneyMushroom"/> and on).</summary>
     public static readonly IReadOnlyList<string> Offerings =
     [
-        "block/honey_mushroom", "block/amber_bellflower", "block/glowfruit_vine", "block/buttercup", "block/poppy",
-        "block/cornflower", "block/rose", "item/stone_pebble", "item/feather", "item/apple",
+        "block/honey_mushroom", "block/glow_mushroom", "block/buttercup", "block/poppy", "block/cornflower", "block/rose",
     ];
 
     private static readonly StatueSign[] Signs = [StatueSign.Moon, StatueSign.Sun, StatueSign.Star];
@@ -47,9 +46,13 @@ public sealed class HoldingStatues
         return new HoldingStatues(statues, gifts.Take(statues.Length).Select(Resolve).ToArray());
     }
 
-    /// <summary>Whether every statue holds what it wants: <paramref name="held"/> are the items in their hands, in the order
-    /// of <see cref="Statues"/>, 0 for none.</summary>
-    public bool IsSolvedBy(IEnumerable<ushort> held) => held.SequenceEqual(Wanted);
+    /// <summary>The place of a wanted item in <see cref="Offerings"/>.</summary>
+    internal static int OfferingOf(ushort item)
+    {
+        for (var i = 0; i < Offerings.Count; i++)
+            if (Resolve(Offerings[i]) == item) return i;
+        throw new InvalidOperationException($"No statue wants item {item}.");
+    }
 
     private static ushort Resolve(string name) => SaveNames.TryResolve(name, out var id)
         ? id

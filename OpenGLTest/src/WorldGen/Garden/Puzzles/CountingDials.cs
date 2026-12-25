@@ -7,9 +7,11 @@ namespace VoxelEngine.WorldGen.Garden.Puzzles;
 /// <summary>
 /// Two or three dials in a row, each under a stone that shows a thing, and a stone to pull: the answer is how many of each
 /// thing stand on the whole floor. It sets most of those things out itself, in the halls, the hub and the rooms sure to be
-/// reached before it, and may ask for the tall flowers of another puzzle too. Its answer is a census of the furniture's own
-/// cells, and only things nobody can cut, move or add are asked for (<see cref="GardenThing"/>), so it always stays right.
-/// Another feature's things (statues) join by a row in <see cref="GardenPuzzleBlocks.Things"/> once they are furniture.
+/// reached before it, and may ask for the tall flowers of another puzzle and for the garden's statues too. Its answer is a
+/// census of the furniture's own cells, and only things nobody can cut, move or add are asked for
+/// (<see cref="GardenThing"/>), so it always stays right.
+/// A thing that also grows up a wall somewhere (the climb's pads) is not asked for on that floor: nobody could say whether
+/// those count. Another feature's things join by a row in <see cref="GardenPuzzleBlocks.Things"/>.
 /// </summary>
 public sealed class CountingDials : IGardenPuzzle
 {
@@ -28,10 +30,9 @@ public sealed class CountingDials : IGardenPuzzle
         if (!TryRow(room, dials, out var wall, out var depth, out var left))
             throw new InvalidOperationException($"Room {room.Room.Index} lost the place for its dials.");
 
-        var things = new List<GardenThing>(GardenPuzzleBlocks.Things);
-        if (room.TryCountReached(GardenPuzzleBlocks.FlowerThings, out var flowers)
-            && flowers is >= GardenConfig.LeastCount and <= GardenConfig.MostCount)
-            things.Add(new GardenThing(GardenIcon.AnyFlower, GardenPuzzleBlocks.FlowerThings, IsSetOut: false));
+        List<GardenThing> things =
+            [.. GardenPuzzleBlocks.Things, new GardenThing(GardenIcon.AnyFlower, GardenPuzzleBlocks.FlowerThings, IsSetOut: false)];
+        things.RemoveAll(t => t.IsSetOut ? room.HasOffTheTurf(t.Blocks) : !CanAsk(room, t));
         GardenRoomSketch.Shuffle(things, room.Rng);
         things.RemoveRange(dials, things.Count - dials);
         SetOut(room, things.FindAll(t => t.IsSetOut));
@@ -55,6 +56,10 @@ public sealed class CountingDials : IGardenPuzzle
     }
 
     public LivePuzzle Wake(GardenPuzzleRoom room) => new LiveCountingDials(room);
+
+    // Whether somebody else's things are all in reach, and neither too few nor too many
+    private static bool CanAsk(GardenRoomSketch room, GardenThing thing) =>
+        room.TryCountReached(thing.Blocks, out var count) && count is >= GardenConfig.LeastCount and <= GardenConfig.MostCount;
 
     private static int DialsOf(GardenRoomSketch room) => room.Room.Floor == 1 ? 2 : 3;
 

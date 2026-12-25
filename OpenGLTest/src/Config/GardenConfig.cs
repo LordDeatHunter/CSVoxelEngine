@@ -106,6 +106,13 @@ public static class GardenConfig
     public const float PullStoneSeconds = 0.5f;
     /// <summary>Seconds between two looks at a hidden wall's patch.</summary>
     public const float PatchLookSeconds = 0.25f;
+    /// <summary>How many of each plant the holding statues want grow where they are reached first.</summary>
+    public const int GiftCopies = 3;
+    /// <summary>Seconds a wrong leaf tile holds before it gives way, and until it has grown back.</summary>
+    public const float TileHoldSeconds = 0.45f;
+    public const float TileRegrowSeconds = 3.5f;
+    /// <summary>Seconds the trodden tiles of a leaf floor stay lit with nobody on them.</summary>
+    public const float PathLapseSeconds = 1.5f;
     /// <summary>How near a player must be, over the ground, for a garden's puzzles to run, and the eye for their dust,
     /// glimmers and pictures to show.</summary>
     public const int PuzzleRadiusBlocks = 96;

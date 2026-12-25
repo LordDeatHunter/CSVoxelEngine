@@ -13,9 +13,9 @@ namespace VoxelEngine.Simulation.Garden.Puzzles;
 
 /// <summary>
 /// The puzzles of the Lost Gardens at play. Wakes a room's puzzle the first time something asks for it, hands it the
-/// players' right-clicks (<see cref="TryUse"/>) and steps, ticks it while a player is near, shows its looks in the world's
-/// cells and tells the garden's rooms when it is solved (<see cref="RoomsOf"/>), again after a load and as often as it
-/// takes. A conquered garden's puzzles are dead: nothing answers and nothing is written any more. What is remembered of a
+/// players' right-clicks (<see cref="TryUse"/>), their gifts to its statues and their steps, ticks it while a player is
+/// near, shows its looks in the world's cells and tells the garden's rooms when it is solved (<see cref="RoomsOf"/>), again
+/// after a load and as often as it takes. A conquered garden's puzzles are dead: nothing answers and nothing is written any more. What is remembered of a
 /// puzzle is one <see cref="GardenPuzzleState"/>, saved (<see cref="Capture()"/>) and sent whole to every client whenever
 /// <see cref="Version"/> moves. Built without a writer it is such a client's mirror: it claims the same clicks, shows the
 /// same numbers and never changes anything itself. Main thread only.
@@ -26,6 +26,7 @@ public sealed class GardenPuzzles
     private readonly ChunkManager _chunks;
     private readonly WorldSounds _sounds;
     private readonly TowerBlockWriter? _writer;
+    private readonly GardenStatues? _statues;
 
     // The puzzles awake, and the states told or loaded for ones that are not
     private readonly Dictionary<((int, int, int) Garden, int Room), LivePuzzle> _awake = [];
@@ -36,12 +37,18 @@ public sealed class GardenPuzzles
     private readonly Dictionary<int, (GardenPuzzleRoom Room, int Piece)> _standing = [];
     private readonly List<(GardenCell Cell, ushort Block, byte State)> _looks = [];
 
-    public GardenPuzzles(GardenManager gardens, ChunkManager chunks, WorldSounds sounds, TowerBlockWriter? writer)
+    // The bodies of this frame's players, as the puzzles meet them
+    private readonly List<(Vector3 Min, Vector3 Max)> _bodies = [];
+
+    public GardenPuzzles(GardenManager gardens, ChunkManager chunks, WorldSounds sounds, TowerBlockWriter? writer,
+        GardenStatues? statues = null)
     {
         _gardens = gardens;
         _chunks = chunks;
         _sounds = sounds;
         _writer = writer;
+        _statues = statues;
+        if (statues != null) statues.Used += OnStatueUsed;
         RoomsOf = record =>
         {
             if (!_rooms.TryGetValue(record.Key, out var rooms)) _rooms[record.Key] = rooms = new FinishedRooms();
@@ -82,11 +89,29 @@ public sealed class GardenPuzzles
         return true;
     }
 
+    /// <summary>Uses a piece as a player's click on it does, wherever the players are: for a scenario.</summary>
+    internal void Click(GardenRecord record, GardenPuzzleRoom room, int piece)
+    {
+        if (_writer == null) return;
+        var live = Of(record, room);
+        if (!live.IsSolved && live.TakesUse(piece)) live.Use(piece, sneaking: false, new Stage(this, record));
+    }
+
+    // A gift laid into a statue's hands or taken out again: raised on the authoritative side only
+    private void OnStatueUsed(StatueUse use)
+    {
+        var (x, y, z) = use.Statue.Cell;
+        if (!TryFindPiece(x, y, z, out var record, out var room, out var piece)) return;
+        var live = Of(record, room);
+        if (!live.IsSolved) live.Use(piece, sneaking: false, new Stage(this, record));
+    }
+
     /// <summary>Runs the puzzles of the gardens with a player near (authoritative side only).</summary>
     public void Update(float deltaTime, IReadOnlyList<IMobTarget> targets)
     {
         if (_writer == null) return;
         _writer.BeginFrame();
+        NoteBodies(targets);
         foreach (var record in _gardens.Records)
         {
             if (record.Conquered || !IsAnyoneNear(record, targets)) continue;
@@ -96,10 +121,24 @@ public sealed class GardenPuzzles
                 var live = Of(record, room);
                 live.Tick(deltaTime, stage);
                 Report(record, live, stage);
-                ShowLooks(record, live);
+                ShowLooks(record, live, stage);
             }
         }
         foreach (var target in targets) StepOn(target);
+    }
+
+    private void NoteBodies(IReadOnlyList<IMobTarget> targets)
+    {
+        _bodies.Clear();
+        foreach (var target in targets)
+        {
+            if (target.IsDead || target.IsFlying) continue;
+            var feet = target.Eye - new Vector3(0f, Camera.EyeHeight, 0f);
+            const float radius = PlayerPhysics.PlayerRadius;
+            // Feet that rest on a block are not in it, however their height was rounded
+            const float skin = 0.02f;
+            _bodies.Add((feet + new Vector3(-radius, skin, -radius), feet + new Vector3(radius, PlayerPhysics.PlayerHeight, radius)));
+        }
     }
 
     private static bool IsAnyoneNear(GardenRecord record, IReadOnlyList<IMobTarget> targets)
@@ -125,15 +164,18 @@ public sealed class GardenPuzzles
         stage.Sound("garden_puzzle_solved", new GardenCell(box.CenterU, live.Room.Room.FloorY + 2, box.CenterV));
     }
 
-    private void ShowLooks(GardenRecord record, LivePuzzle live)
+    private void ShowLooks(GardenRecord record, LivePuzzle live, Stage stage)
     {
         _looks.Clear();
         live.Looks(_looks);
         foreach (var (cell, block, state) in _looks)
         {
             var (x, z) = record.Site.ToWorld(cell.U, cell.V);
-            if (_chunks.TryGetCell(x, cell.Y, z, out var id, out var shown) && id == block && shown != state)
-                _writer!.TryReplace(x, cell.Y, z, block, block, state);
+            if (!_chunks.TryGetCell(x, cell.Y, z, out var id, out var shown) || (id == block && shown == state)
+                || !live.MayReplace(id, block)) continue;
+            // Nothing solid closes round a body that is in its place
+            if (id == BlockType.Air && BlockType.IsSolid(block) && stage.IsBodyIn(cell)) continue;
+            _writer!.TryReplace(x, cell.Y, z, id, block, state);
         }
     }
 
@@ -229,6 +271,29 @@ public sealed class GardenPuzzles
         {
             var (x, z) = record.Site.ToWorld(cell.U, cell.V);
             return owner._chunks.TryGetCell(x, cell.Y, z, out block, out _);
+        }
+
+        public bool IsBodyIn(GardenCell cell)
+        {
+            var (x, z) = record.Site.ToWorld(cell.U, cell.V);
+            foreach (var (min, max) in owner._bodies)
+                if (min.X < x + 1 && max.X > x && min.Y < cell.Y + 1 && max.Y > cell.Y && min.Z < z + 1 && max.Z > z) return true;
+            return false;
+        }
+
+        public ushort HeldAt(GardenCell statue) => TryFind(statue, out var found) ? found.HeldId : (ushort)0;
+
+        public void Seal(GardenCell statue)
+        {
+            if (TryFind(statue, out var found)) owner._statues!.Seal(found);
+        }
+
+        private bool TryFind(GardenCell cell, out GardenStatue statue)
+        {
+            statue = null!;
+            if (owner._statues == null) return false;
+            var (x, z) = record.Site.ToWorld(cell.U, cell.V);
+            return owner._statues.TryFind((x, cell.Y, z), out statue);
         }
     }
 }

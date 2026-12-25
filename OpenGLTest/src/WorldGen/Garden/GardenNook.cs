@@ -21,6 +21,9 @@ public sealed record GardenNook(int Index, int Room, GardenFace Wall, int PatchA
     internal const int Rows = 3;
     internal const int PatchRows = 2;
 
+    // How many columns before the patch its sight stays free
+    private const int PatchSight = 3;
+
     /// <summary>The highest open row.</summary>
     public int CeilingY => FloorY + Rows;
 
@@ -48,6 +51,13 @@ public sealed record GardenNook(int Index, int Room, GardenFace Wall, int PatchA
         if (y <= FloorY || y > FloorY + PatchRows) return false;
         var (depth, across) = Wall.Locate(u, v);
         return depth is >= 0 and < GardenConfig.ShellBlocks && across >= PatchAt && across < PatchAt + PatchWidth;
+    }
+
+    /// <summary>Whether the room's column lies right before the patch, where nothing should stand.</summary>
+    public bool IsBeforePatch(int u, int v)
+    {
+        var (depth, across) = Wall.Locate(u, v);
+        return depth is < 0 and >= -PatchSight && across >= PatchAt && across < PatchAt + PatchWidth;
     }
 
     /// <summary>Whether the open inside holds the cell.</summary>

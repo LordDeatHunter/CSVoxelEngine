@@ -727,8 +727,10 @@ public static class NetFraming
     /// 194: <see cref="NetMessage.GardenStatues"/>, what the Lost Gardens' statues hold and where they look; an older client
     /// would not know the message.
     /// 195: the Lost Garden's puzzles, <see cref="NetMessage.GardenPuzzles"/>. A client lays the puzzles out itself, so one
-    /// that lays them out otherwise would show another answer.</summary>
-    public const int ProtocolVersion = 195;
+    /// that lays them out otherwise would show another answer.
+    /// 197: five more kinds of those puzzles (holding, watching, channels, path, climb) and another deal of the kinds, so an
+    /// older peer would lay out other rooms, pits and statues.</summary>
+    public const int ProtocolVersion = 197;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

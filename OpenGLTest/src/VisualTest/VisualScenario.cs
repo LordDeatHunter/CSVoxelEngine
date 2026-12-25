@@ -99,7 +99,7 @@ public sealed class VisualStep
     public Vector3 Velocity { get; init; }
 
     /// <summary>The camera mode a <c>view</c> step selects (<c>first</c>, <c>shoulder</c> or <c>orbit</c>), or the kind of
-    /// puzzle a <c>garden</c> step looks for.</summary>
+    /// puzzle a <c>garden</c> or <c>gardenplay</c> step looks for.</summary>
     public string? Mode { get; init; }
 
     /// <summary>What a <c>player</c> step makes the player's model do (<c>hurt</c>, <c>punch</c>,
@@ -296,16 +296,15 @@ public sealed class VisualScenario
                 Yaw = ReadOptionalFloat(element, "yaw"),
                 Pitch = ReadOptionalFloat(element, "pitch"),
             },
-            // A place in the nearest Lost Garden (ScenarioGarden): the floor is 1 to 3 or 0 for any, the index counts from 0
+            // A place in the nearest Lost Garden, or in the nearest with a puzzle of "kind" (ScenarioGarden): the floor is 1 to 3
+            // or 0 for any, the index counts from 0
             "garden" => new VisualStep
             {
                 Op = "garden",
                 Action = ReadChoice(element, index, "garden", "at", ScenarioGarden.Places),
                 Floor = ReadInt(element, "floor"),
                 Row = ReadInt(element, "index"),
-                Mode = element.TryGetProperty("kind", out _)
-                    ? ReadChoice(element, index, "garden", "kind", ScenarioGarden.Puzzles)
-                    : null,
+                Mode = ReadPuzzleKind(element, index, "garden"),
             },
             // What players do to that garden (ScenarioGarden.Play); "at" is a garden step's place, a floor of 0 is any
             "gardenplay" => new VisualStep
@@ -317,6 +316,7 @@ public sealed class VisualScenario
                     : "gate",
                 Floor = ReadInt(element, "floor"),
                 Row = ReadInt(element, "index"),
+                Mode = ReadPuzzleKind(element, index, "gardenplay"),
             },
             "look" => new VisualStep
             {
@@ -739,6 +739,10 @@ public sealed class VisualScenario
                 $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
+
+    // The kind of puzzle a garden step looks for, or null for any
+    private static string? ReadPuzzleKind(JsonElement element, int index, string op) =>
+        element.TryGetProperty("kind", out _) ? ReadChoice(element, index, op, "kind", ScenarioGarden.Puzzles) : null;
 
     private static int ReadInt(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.TryGetInt32(out var n) ? n : 0;

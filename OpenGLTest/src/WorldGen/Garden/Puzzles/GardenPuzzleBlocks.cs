@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Garden.Statues;
 
 namespace VoxelEngine.WorldGen.Garden.Puzzles;
 
@@ -32,7 +33,21 @@ internal static class GardenPuzzleBlocks
             new GardenThing(GardenIcon.MushroomPad, [Id("garden_mushroom_pad")], IsSetOut: true),
             new GardenThing(GardenIcon.Clover, [Id("garden_great_clover")], IsSetOut: true),
             new GardenThing(GardenIcon.Lily, [Id("garden_great_lily")], IsSetOut: true),
+            new GardenThing(GardenIcon.Statue, Array.ConvertAll(Enum.GetValues<StatueSign>(), GardenPalette.StatueOf), IsSetOut: false),
         ];
+        ButtonHidden = Id("garden_button_hidden");
+        Button = Id("garden_button");
+        Tuft = Id("garden_tuft");
+        Channels = [Id("garden_channel_straight"), Id("garden_channel_bend"), Id("garden_channel_tee")];
+        Spring = Id("garden_spring");
+        WitheredRoot = Id("garden_withered_root");
+        PathTile = Id("garden_leaf_tile");
+        StartStone = Id("garden_start_stone");
+        Thorns = Id("garden_thorns");
+        Moss = Id("garden_moss");
+        ClimbingVine = Id("garden_climbing_vine");
+        BouncePad = Id("garden_mushroom_pad");
+        CrownFlower = Id("garden_crown_flower");
         FlowerThings = Array.ConvertAll(Flowers, f => f.Lower);
     }
 
@@ -45,7 +60,8 @@ internal static class GardenPuzzleBlocks
     /// <summary>The stems of all of them: what counts as one flower.</summary>
     internal static ushort[] FlowerThings { get; }
 
-    /// <summary>What a counting puzzle can ask for and sets out itself.</summary>
+    /// <summary>What a counting puzzle can ask for: what it sets out itself, and the statues where all of them can be
+    /// reached.</summary>
     internal static GardenThing[] Things { get; }
 
     private static ushort Mural { get; }
@@ -63,6 +79,29 @@ internal static class GardenPuzzleBlocks
     internal static ushort Dial { get; }
     internal static ushort SignStone { get; }
     internal static ushort PullStone { get; }
+
+    /// <summary>The button under its tuft, laid bare, and a tuft that hides nothing.</summary>
+    internal static ushort ButtonHidden { get; }
+    internal static ushort Button { get; }
+    internal static ushort Tuft { get; }
+
+    /// <summary>The channel tiles by <see cref="ChannelShape"/>, the spring they lead from and the root they lead to.</summary>
+    internal static ushort[] Channels { get; }
+    internal static ushort Spring { get; }
+    internal static ushort WitheredRoot { get; }
+
+    /// <summary>The leaf floor's tile (<see cref="PathTile"/>'s stages: whole, giving way, trodden), the stone before its first
+    /// one and the thorns under it.</summary>
+    internal static ushort PathTile { get; }
+    internal static ushort StartStone { get; }
+    internal static ushort Thorns { get; }
+
+    /// <summary>The climb: the moss of its ledges and floor, onto which a fall does no harm, the vine nobody can cut, the pad
+    /// and the flower at the top.</summary>
+    internal static ushort Moss { get; }
+    internal static ushort ClimbingVine { get; }
+    internal static ushort BouncePad { get; }
+    internal static ushort CrownFlower { get; }
 
     /// <summary>The block of a mural's <paramref name="at"/>th panel from the left of <paramref name="width"/>.</summary>
     internal static ushort MuralAt(int at, int width) =>
