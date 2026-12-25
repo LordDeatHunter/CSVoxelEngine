@@ -12,6 +12,7 @@ using VoxelEngine.Effects.Water;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Juice;
+using VoxelEngine.Player.Scenes;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Status;
 using VoxelEngine.UI;
@@ -57,7 +58,7 @@ public class Camera : IMobTarget
     public int AirJumpCount => _physics.AirJumpCount;
     /// <summary>Current vertical FOV in degrees: the base FOV plus the eased sprint widening plus the punch
     /// pinch plus the throw charge zoom.</summary>
-    public float CurrentFov => _head.CurrentFov;
+    public float CurrentFov => Scene.IsViewing ? Scene.Fov : _head.CurrentFov;
     /// <summary>
     /// The 0..1 charge of the throw the player is winding up, or null when none. The world sets it
     /// every frame from the player's arm (<see cref="PlayerModel.ThrowCharge"/>); the next head-motion
@@ -106,7 +107,7 @@ public class Camera : IMobTarget
     /// </summary>
     public float PlayerYaw => IsOrbit ? OrbitPlayerYaw : Yaw;
     /// <summary>View eye: the head in first person, the pulled-in shoulder camera in third.</summary>
-    public Vector3 RenderEye => _shoulder.RenderEye;
+    public Vector3 RenderEye => Scene.IsViewing ? Scene.Eye : _shoulder.RenderEye;
     /// <summary>The eye every aim leaves from: <see cref="Position"/> lowered as far as the crouch has lowered the
     /// view, so a crouched crosshair hits what it is drawn over. Raycasts, throws and the intents a client sends
     /// (whose eye the server replays them from) use it; movement and collision keep reading <see cref="Position"/>.</summary>
@@ -116,13 +117,13 @@ public class Camera : IMobTarget
     /// <c>ShoulderTransitionSeconds</c>. The camera offset, the view direction and the
     /// head opacity all ride this, so toggling never snaps.
     /// </summary>
-    public float ShoulderBlend => _shoulder.ShoulderBlend;
+    public float ShoulderBlend => Scene.IsViewing ? 1f : _shoulder.ShoulderBlend;
     /// <summary>
     /// Direction the screen looks along. Equals the head facing in first person; in
     /// shoulder-surf it tilts from the offset camera back onto the crosshair aim point,
     /// which is also the direction <see cref="Raycast(float, ChunkManager, out Vector3, out Vector3, bool)"/> fires.
     /// </summary>
-    public Vector3 ViewDirection => _shoulder.ViewDirection;
+    public Vector3 ViewDirection => Scene.IsViewing ? Scene.Direction : _shoulder.ViewDirection;
     /// <summary>
     /// The unit head ray the last <see cref="Raycast(float, ChunkManager, out Vector3, out Vector3, out int, bool)"/>
     /// fired from <see cref="Position"/>: the facing in first person, the head's re-cast toward the
@@ -483,7 +484,7 @@ public class Camera : IMobTarget
 
     private void OnMouseMove(IMouse mouse, Vector2 position)
     {
-        if (SuppressLook || _firstMouseMovement)
+        if (SuppressLook || Scene.HoldsPlayer || _firstMouseMovement)
         {
             _lastMousePosition = position;
             _firstMouseMovement = false;
@@ -652,8 +653,10 @@ public class Camera : IMobTarget
     /// a second — the normal collision still stops it, so a hit can never push the player through
     /// a wall — plus a small upward pop. Flight ignores both (and cannot be hit).
     /// </summary>
-    public void AddKnockback(Vector3 horizontalDirection, float horizontalSpeed, float lift) =>
-        _physics.AddKnockback(this, horizontalDirection, horizontalSpeed, lift);
+    public void AddKnockback(Vector3 horizontalDirection, float horizontalSpeed, float lift)
+    {
+        if (!InScene) _physics.AddKnockback(this, horizontalDirection, horizontalSpeed, lift);
+    }
 
     /// <summary>
     /// Whether a block cell at <paramref name="blockPos"/> overlaps the player's body. The cell
@@ -678,7 +681,29 @@ public class Camera : IMobTarget
     Vector3 IMobTarget.Velocity => Velocity;
 
     /// <inheritdoc />
-    public bool IsImmune => IsCreative || IsFlying || IsDead;
+    public bool IsImmune => IsCreative || IsFlying || IsDead || InScene;
+
+    /// <summary>The temporary camera of a scene, which takes the view over while it plays.</summary>
+    public SceneCamera Scene { get; } = new();
+
+    /// <inheritdoc />
+    /// <remarks>Set by the authoritative side, or on a client by its server's word. The body lets go of whatever moved it
+    /// and stands.</remarks>
+    public bool InScene
+    {
+        get;
+        set
+        {
+            if (value && !field)
+            {
+                Ledge.Release();
+                Grapple.Drop();
+                Glide.Fold();
+                ResetMotion();
+            }
+            field = value;
+        }
+    }
 
     /// <summary>Whether the local player is dead: set by the health pool's owner each tick. A dead player
     /// is no target, so mobs lose interest in it from the first dead frame.</summary>
@@ -730,8 +755,8 @@ public class Camera : IMobTarget
     public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift,
         string? attacker = null)
     {
-        // A dodge in progress slips the blow whole: no damage and no shove
-        if (Dodge.IsActive)
+        // A dodge in progress slips the blow whole, and so does a scene: no damage and no shove
+        if (Dodge.IsActive || InScene)
             return false;
         // A raised guard turns the blow: no damage, a weakened shove, and the guard is spent
         if (Guard?.TryBlock(kind, awayHorizontal, PlayerYaw, Stamina, IsCreative || IsFlying) == true)
@@ -781,6 +806,8 @@ public class Camera : IMobTarget
 
     public Matrix4x4 GetViewMatrix()
     {
+        // A scene's view is its own: none of the head's or the shake's motion
+        if (Scene.IsViewing) return Matrix4x4.CreateLookAt(Scene.Eye, Scene.Eye + Scene.Direction, Vector3.UnitY);
         var viewDir = ViewDirection;
         var right = Vector3.Normalize(Vector3.Cross(viewDir, Vector3.UnitY));
         var up = Vector3.Transform(Vector3.UnitY,
@@ -829,11 +856,13 @@ public class Camera : IMobTarget
     /// <c>HeadMotion.Roll</c>, <c>ViewShake.Roll</c>, <see cref="Position"/>, <c>HeadMotion.BobHeight</c>,
     /// <c>HeadMotion.BobStrafe</c>, <c>ShoulderRig.ShoulderOffset</c> and <c>ViewShake.Offset</c>;
     /// <see cref="GetProjectionMatrix"/> reads <c>HeadMotion.CurrentFov</c>
-    /// and <c>_aspectRatio</c>. <c>NearPlane</c>/<c>FarPlane</c> are <c>const</c> and so are
+    /// and <c>_aspectRatio</c>. While a <see cref="Scene"/> has the view, its eye, look and field of view stand in for all
+    /// of them but the aspect. <c>NearPlane</c>/<c>FarPlane</c> are <c>const</c> and so are
     /// deliberately not in the key.
     /// </summary>
-    internal ViewProjKey CurrentViewProjKey() =>
-        new(Position, _shoulder.ShoulderViewDir, _shoulder.ShoulderOffset, Yaw, Pitch, _head.Roll, _head.BobHeight, _head.BobStrafe,
+    internal ViewProjKey CurrentViewProjKey() => Scene.IsViewing
+        ? new ViewProjKey(Scene.Eye, Scene.Direction, Vector3.Zero, 0f, 0f, 0f, 0f, 0f, Vector3.Zero, 0f, CurrentFov, _aspectRatio)
+        : new ViewProjKey(Position, _shoulder.ShoulderViewDir, _shoulder.ShoulderOffset, Yaw, Pitch, _head.Roll, _head.BobHeight, _head.BobStrafe,
             _physics.Shake.Offset, _physics.Shake.Roll, CurrentFov, _aspectRatio);
 
     /// <summary>

@@ -56,6 +56,7 @@ public sealed class ServerPlayer : IMobTarget
         // Cached once, so the per-frame pickup loop never allocates a delegate
         CanAcceptDrop = Inventory.CanAccept;
         Context = new PlayerContext(Inventory) { Name = name, PlayerId = id, Eye = position, Health = Status, Quests = Quests };
+        Status.Spared = () => InScene;
     }
 
     /// <summary>This player's quest progress, advanced by its own intents and gains; bound to <see cref="Inventory"/>
@@ -343,8 +344,11 @@ public sealed class ServerPlayer : IMobTarget
     public void ObserveMotion(float deltaTime) => _motion.Observe(Position, deltaTime);
 
     /// <summary>No mob hurts a creative, flying or dead player, nor one held on a waystone trip (it is not really there
-    /// yet).</summary>
-    public bool IsImmune => Creative || Flying || IsDead || WaystoneTrip != null;
+    /// yet) or watching a scene.</summary>
+    public bool IsImmune => Creative || Flying || IsDead || WaystoneTrip != null || InScene;
+
+    /// <inheritdoc />
+    public bool InScene { get; set; }
 
     /// <summary>The client's cosmetic sneaking flag: mobs notice a sneaking player from half as far.</summary>
     public bool IsSneaking => ((NetPlayerFlags)Flags & NetPlayerFlags.Sneaking) != 0;
@@ -358,8 +362,8 @@ public sealed class ServerPlayer : IMobTarget
     public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift,
         string? attacker = null)
     {
-        // A dodge in progress slips the blow whole: no damage and no shove
-        if (Dodge.IsActive)
+        // A dodge in progress slips the blow whole, and so does a scene: no damage and no shove
+        if (Dodge.IsActive || InScene)
             return false;
         // The guard the client reported raised turns the blow (its stamina is the client's to pay, told by the status)
         if (Status.Guard.TryBlock(kind, awayHorizontal, Yaw, stamina: null, free: true))

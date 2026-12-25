@@ -115,12 +115,12 @@ public static class MobTargets
         noticeRadius * (target.IsSneaking ? MobConfig.MobSneakNoticeFactor : 1f)
                      * (target.Effects?.Ward.NoticeFactor ?? 1f);
 
-    /// <summary>Whether a mob at <paramref name="position"/> notices <paramref name="target"/>: it lives and stands
-    /// horizontally within its <see cref="NoticeRadius"/> (shorter while it sneaks).</summary>
+    /// <summary>Whether a mob at <paramref name="position"/> notices <paramref name="target"/>: it lives, watches no
+    /// scene and stands horizontally within its <see cref="NoticeRadius"/> (shorter while it sneaks).</summary>
     public static bool Notices(IMobTarget target, Vector3 position, float noticeRadius)
     {
         var notice = NoticeRadius(target, noticeRadius);
-        return !target.IsDead && HorizontalDistanceSquared(target.Eye, position) <= notice * notice;
+        return !target.IsDead && !target.InScene && HorizontalDistanceSquared(target.Eye, position) <= notice * notice;
     }
 
     /// <summary>

@@ -66,6 +66,14 @@ public interface IMobTarget
     /// reports its server-owned death here, the local camera its health pool's. Mobs lose interest in a dead player.</summary>
     bool IsDead => false;
 
+    /// <summary>Whether the player watches a scene (<see cref="Player.Scenes.SceneCamera"/>): nothing hurts or moves them and no
+    /// mob minds them meanwhile. Set by the side that decides scenes; a target that is no player never is in one.</summary>
+    bool InScene
+    {
+        get => false;
+        set { }
+    }
+
     /// <summary>How much of its health pool the player has left, 0..1: a scavenger circles over a weakened one and
     /// goes for one badly hurt (<see cref="Wildlife.Vulture"/>). 1 for a target that does not report it.</summary>
     float HealthFraction => 1f;

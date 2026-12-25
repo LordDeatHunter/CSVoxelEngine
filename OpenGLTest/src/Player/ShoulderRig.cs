@@ -3,6 +3,7 @@ using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Chunks;
 using VoxelEngine.Interaction;
+using VoxelEngine.Player.Scenes;
 
 namespace VoxelEngine.Player;
 
@@ -23,9 +24,8 @@ internal sealed class ShoulderRig
     private const float ShoulderBackDist = 3.5f;
     private const float ShoulderHeightOffset = 0.7f;
     private const float ShoulderSideOffset = 0.9f;
-    // How far short of a blocking wall the pulled-in camera stops, and the march step.
+    // How far short of a blocking wall the pulled-in camera stops.
     private const float ShoulderPullMargin = 0.3f;
-    private const float ShoulderProbeStep = 0.175f;
     // The camera converges on this point ahead of the head: past World.InteractionReach, so a bow's or a
     // throw's aim stays true farther out (the block raycast corrects for the camera's offset itself).
     private const float ShoulderAimDistance = 10f;
@@ -122,18 +122,7 @@ internal sealed class ShoulderRig
             return;
         }
 
-        var steps = Math.Max(1, (int)MathF.Ceiling(length / ShoulderProbeStep));
-        var resolved = desired;
-        for (var i = 1; i <= steps; i++)
-        {
-            var probe = _owner.AimEye + desired * (i / (float)steps);
-            if (!IsCameraBlocked(probe, chunkManager))
-                continue;
-
-            var safeT = Math.Max(0f, (i - 1) / (float)steps - ShoulderPullMargin / length);
-            resolved = desired * safeT;
-            break;
-        }
+        var resolved = desired * CameraSight.ShareClear(_owner.AimEye, desired, ShoulderPullMargin, chunkManager);
 
         // The glide rides the blend: at 0 the camera sits in the head no matter what the
         // march found, so toggling out slides back along the collision-free line.
@@ -141,13 +130,6 @@ internal sealed class ShoulderRig
         _shoulderOffset = effective;
         var viewDir = forward * aimDistance - effective;
         _shoulderViewDir = viewDir.NormalizeSafeOr(forward, 1e-8f);
-    }
-
-    private static bool IsCameraBlocked(Vector3 point, ChunkManager chunkManager)
-    {
-        var (pointX, pointY, pointZ) = point.BlockCell();
-        var id = chunkManager.GetBlockGlobal(pointX, pointY, pointZ);
-        return BlockType.IsSolid(id) && BlockType.MovementSpeedOf(id) <= 0f;
     }
 
     /// <summary>Scenario seam: the shoulder camera stands <paramref name="side"/> blocks to the right of the player
