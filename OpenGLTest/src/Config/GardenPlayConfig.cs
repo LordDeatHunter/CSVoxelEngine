@@ -94,6 +94,14 @@ public static class GardenPlayConfig
     public const int GarrisonNearBlocks = 18;
     public const float GarrisonGapBlocks = 3f;
 
+    // --- The root channels (ChannelView, ChannelEffects) ---
+    /// <summary>Seconds the root takes to come to life once the water has reached it, and into them the moment it
+    /// greens.</summary>
+    public const float RootBloomSeconds = 1.6f;
+    public const float RootGreenSeconds = 0.6f;
+    /// <summary>How near the middle of a room of them the camera sees their water, their turns and their drops.</summary>
+    public const float ChannelSightBlocks = 48f;
+
     // --- The boss's hall (GardenHalls) ---
     /// <summary>How near the hall's middle a player comes for its boss to be raised, asleep, and how far everybody must be
     /// for it to be let go.</summary>

@@ -330,6 +330,7 @@ internal sealed class WorldRenderer
         renderManager.Statues.Render(Camera);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
         renderManager.Garden.Render(Camera, _world.GardenEffects);
+        renderManager.Channels.Render(Camera, _world.ChannelEffects, (float)Now);
         renderManager.SealSlab.Render(Camera, _world.ChamberSeals);
         renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);
         renderManager.Objects.RenderFallingBlocks(Camera, _falling.Falling);
@@ -459,7 +460,9 @@ internal sealed class WorldRenderer
         SetGlow(renderManager, true);
         // The altar's light goes under the forcefield it strikes, which writes depth
         renderManager.Billboards.RenderTowerBeams(Camera, _world.DomeEffects?.Showing, Now);
-        renderManager.Terrain.RenderWorldTranslucent(Camera, outlineWaits: renderManager.Selection.HasQueuedOutlines);
+        var channelsWait = renderManager.Channels.GatherWater(Camera, _world.ChannelEffects);
+        renderManager.Terrain.RenderWorldTranslucent(Camera, renderManager.Selection.HasQueuedOutlines, channelsWait);
+        renderManager.Channels.RenderWater(Camera);
         SetGlow(renderManager, false);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.WaterPass);
         FrameProfiler.End(ProfileSection.WaterPass);

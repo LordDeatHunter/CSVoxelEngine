@@ -90,7 +90,7 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
     // The stage in which a piece of a floor puzzle or the climb glows; null for a block that never does
     private static byte? LitStageOf(ushort block) =>
         block == GardenPuzzleBlocks.PathTile ? LiveSafePath.Lit
-        : block == GardenPuzzleBlocks.WitheredRoot || block == GardenPuzzleBlocks.CrownFlower ? (byte)1
+        : block == GardenPuzzleBlocks.CrownFlower ? (byte)1
         : null;
 
     private void WatchLit(GardenSite site, GardenCell cell, ushort block, byte lit)

@@ -911,6 +911,14 @@ by a torch. Constants `SurfaceShadingConfig.Oil*`. An eye inside oil sees its mu
 (`VOXEL_TIME=270`, seed 1337) films a pool from afar at noon, close at dusk, by a held torch at night and from inside,
 a poured bucket beside water, and the plastic recipe.
 
+**Channel water.** The water in the grooves of a Lost Garden's root channels is ordinary water too, drawn by `ChannelPass`
+right after `TerrainPasses.RenderWorldTranslucent` from the quads `ChannelWater` builds each frame: the plain world program, a
+draw a cell with its own light. It looks through this frame's scene copy, so `GatherWater` runs first and its answer
+(`channelsWait`) makes the terrain pass take the copy even with no other water near. A groove holds a quarter of a block of
+it, all but clear by the sea's numbers, so absorption and scatter are set to `ChannelDepthScale` times theirs and the foam band
+to `ChannelFoamWidthBlocks`; no other draw of that program is water. Its mirror is always the screen-space one. Heights are
+whole numbers scaled down by the model matrix, since the vertex shader raises any other water vertex by the sea's waves.
+
 **Restoring water.** The Lost Garden's fluid (`uRestoringLayer`, its tile's layer) is ordinary water, waves, refraction, fall
 streaks and foam included, with a block at the end of the water branch: a milky veil (`uRestoringColor` by
 `uRestoringLook.x`) and a light of its own snapped to the texel grid (`uRestoringLight`, strength `.y`, bloom share `.z`),

@@ -243,6 +243,9 @@ public class World
     /// server).</summary>
     internal Effects.Garden.GardenEffects? GardenEffects { get; }
 
+    /// <summary>The Lost Gardens' root channels as this side shows them (never built on a headless server).</summary>
+    internal Effects.Garden.ChannelEffects? ChannelEffects { get; }
+
     /// <summary>Where every component sends its sounds (played here, or queued for nearby players on a server).</summary>
     public WorldSounds Sounds { get; }
 
@@ -818,6 +821,7 @@ public class World
                 _puzzleEffects = new GardenPuzzleEffects(this, _chunkManager, _fire, _debris);
                 GardenEffects = new Effects.Garden.GardenEffects(Camera, _chunkManager, Gardens, Sounds, _fire, _leaves,
                     () => LocalAnglerId);
+                ChannelEffects = new Effects.Garden.ChannelEffects(this, _chunkManager, _fire, _debris, _leaves);
                 Gardens.Shown += GardenEffects.Play;
                 Stage.Watching += (_, shots) => Camera.Scene.Show(shots);
             }
@@ -1654,8 +1658,10 @@ public class World
         ChamberSeals?.Update((float)deltaTime);
         _towers.AnimateMirrors((float)deltaTime);
         DomeEffects?.Update((float)deltaTime);
+        Puzzles.UpdateMirror((float)deltaTime, Camera.Position);
         _puzzleEffects?.Update((float)deltaTime);
         GardenEffects?.Update((float)deltaTime);
+        ChannelEffects?.Update((float)deltaTime);
         Camera.Scene.Update((float)deltaTime);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
@@ -1902,6 +1908,7 @@ public class World
             DomeEffects?.Update((float)deltaTime);
             _puzzleEffects?.Update((float)deltaTime);
             GardenEffects?.Update((float)deltaTime);
+            ChannelEffects?.Update((float)deltaTime);
             Camera.Scene.Update((float)deltaTime);
         }
 
