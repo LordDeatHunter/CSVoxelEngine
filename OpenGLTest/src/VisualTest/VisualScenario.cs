@@ -291,11 +291,22 @@ public sealed class VisualScenario
                 Yaw = ReadOptionalFloat(element, "yaw"),
                 Pitch = ReadOptionalFloat(element, "pitch"),
             },
-            // A place in the nearest Lost Garden (ScenarioGarden): the floor is 1 to 3, the index counts from 0
+            // A place in the nearest Lost Garden (ScenarioGarden): the floor is 1 to 3 or 0 for any, the index counts from 0
             "garden" => new VisualStep
             {
                 Op = "garden",
                 Action = ReadChoice(element, index, "garden", "at", ScenarioGarden.Places),
+                Floor = ReadInt(element, "floor"),
+                Row = ReadInt(element, "index"),
+            },
+            // What players do to that garden (ScenarioGarden.Play); "at" is a garden step's place, a floor of 0 is any
+            "gardenplay" => new VisualStep
+            {
+                Op = "gardenplay",
+                Action = ReadChoice(element, index, "gardenplay", "do", ScenarioGarden.Plays),
+                Target = element.TryGetProperty("at", out _)
+                    ? ReadChoice(element, index, "gardenplay", "at", ScenarioGarden.Places)
+                    : "gate",
                 Floor = ReadInt(element, "floor"),
                 Row = ReadInt(element, "index"),
             },
@@ -710,7 +721,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, garden, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 

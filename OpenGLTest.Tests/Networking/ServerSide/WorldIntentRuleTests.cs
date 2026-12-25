@@ -61,6 +61,7 @@ public sealed class WorldIntentRuleTests
             WorldIntent.HeavyCharge(Eye, direction, lowered: false),
             WorldIntent.HeavyCharge(Eye, direction, lowered: true),
             WorldIntent.HookStrike(Eye, direction),
+            WorldIntent.SceneSkip(Eye, direction),
         };
 
         var seq = 40;

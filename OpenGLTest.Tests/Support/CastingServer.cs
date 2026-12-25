@@ -15,6 +15,7 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Tests.Magic;
 using VoxelEngine.WorldGen;
 using Xunit;
@@ -46,6 +47,10 @@ internal sealed class CastingServer : IDisposable
 
         /// <summary>How many <see cref="NetMessage.GlideRefused"/> messages arrived.</summary>
         public int GlideRefusals;
+
+        /// <summary>What the client was told to show of a Lost Garden, and the starts (true) and ends of its own scenes.</summary>
+        public readonly List<GardenShow> GardenShows = [];
+        public readonly List<bool> GardenScenes = [];
         public readonly List<SpellFx> SpellFx = [];
         public readonly List<BlockDamageCodec.Cell> BlockDamage = [];
         public List<NetEntity> Entities = [];
@@ -143,6 +148,12 @@ internal sealed class CastingServer : IDisposable
                         break;
                     case NetMessage.GlideRefused:
                         inbox.GlideRefusals++;
+                        break;
+                    case NetMessage.GardenShow:
+                        inbox.GardenShows.Add(GardenNetCodec.ReadShow(reader));
+                        break;
+                    case NetMessage.GardenScene:
+                        inbox.GardenScenes.Add(GardenNetCodec.ReadScene(reader).Playing);
                         break;
                     case NetMessage.EntityList:
                         inbox.Entities = Enumerable.Range(0, reader.ReadInt()).Select(_ => NetEntityCodec.Read(reader)).ToList();
