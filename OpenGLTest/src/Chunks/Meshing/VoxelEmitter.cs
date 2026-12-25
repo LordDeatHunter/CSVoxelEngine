@@ -46,7 +46,7 @@ internal ref struct VoxelEmitter
     internal WoodDamage ChopDamage;
     internal SwingingCells Swinging;
 
-    /// <summary>The corner scratch of a biome-tinted or fringed face (<see cref="MeshScratch"/>'s, per thread).</summary>
+    /// <summary>The corner scratch of a biome-tinted face or one something grows on (<see cref="MeshScratch"/>'s, per thread).</summary>
     internal byte[] CornerShade;
     internal float[] CornerSun, CornerBlock;
     internal ushort[] CornerTint;
@@ -510,6 +510,11 @@ internal ref struct VoxelEmitter
             if (type.HasFringe && quad.IsFullFace && LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
                 LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
                     tShade, tSun, tBlock, tTint, in fields);
+
+            // A crystal block is a plain cube too, so its corners were kept the same way
+            if (type.HasCrystals && quad.IsFullFace && CrystalCluster.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
+                CrystalCluster.Emit(dstVertices, dstIndices, ref dstOffset, type, face, new Vector3(x, y, z),
+                    worldX0 + x, worldY0 + y, worldZ0 + z, tShade, tSun, tBlock, tTint, waterSurface);
         }
     }
 }

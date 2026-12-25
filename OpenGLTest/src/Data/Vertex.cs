@@ -33,7 +33,8 @@ public struct Vertex
 
     /// <summary>Low byte of the little-endian ushort the shaders read at attribute 5 (bytes 26-27,
     /// with <see cref="LightTint"/> the high byte). Bits 0-2: face index in
-    /// <see cref="Chunk.CubeFaces"/> order, reconstructed in the vertex shader. Sloped fluid tops
+    /// <see cref="Chunk.CubeFaces"/> order, reconstructed in the vertex shader (6: a normal off the axes,
+    /// <see cref="SetModelNormal"/>). Sloped fluid tops
     /// and spun pebbles snap to their dominant axis; both sit within a few degrees of one, so the
     /// sun diffuse barely moves. Bit 3: the face looks into water, which is what the fragment
     /// shader paints the caustic net onto. Bit 4: biome tint (<see cref="IsBiomeTinted"/>): the
@@ -46,13 +47,16 @@ public struct Vertex
     /// (<see cref="BlockTint"/>).</summary>
     public byte Normal;
 
-    /// <summary>Model-only face code 6 stores an octahedral normal in the unused water word.
-    /// The non-chunk path of test-vertex.glsl unfolds it before applying the entity transform.</summary>
+    /// <summary>Gives the vertex a normal off the six axes: face code 6 stores it octahedrally in the water word, so
+    /// only a dry vertex can carry one (sloped entity models, the facets of a <c>CrystalCluster</c>). An axis-aligned
+    /// normal keeps its plain face code. test-vertex.glsl unfolds it. The flag and tint bits stay as they are.</summary>
     internal void SetModelNormal(Vector3 normal)
     {
-        Normal = EncodeNormal(normal);
-        if (normal == Chunk.CubeFaces[Normal].normal) return;
-        Normal = 6;
+        var face = EncodeNormal(normal);
+        var flags = Normal & ~FaceMask;
+        Normal = (byte)(flags | face);
+        if (normal == Chunk.CubeFaces[face].normal) return;
+        Normal = (byte)(flags | OctahedralFace);
         var p = normal / (MathF.Abs(normal.X) + MathF.Abs(normal.Y) + MathF.Abs(normal.Z));
         if (p.Z < 0)
             (p.X, p.Y) = (MathF.CopySign(1 - MathF.Abs(p.Y), p.X), MathF.CopySign(1 - MathF.Abs(p.X), p.Y));
@@ -75,6 +79,7 @@ public struct Vertex
     /// (<see cref="EncodeWaterSurface"/>); 0 on every other non-fluid face. The caustic net fades with depth
     /// below this, so a pond above sea level measures from its own surface. Also keeps the
     /// struct at 32 bytes.
+    /// <para>On a vertex with face code 6 it holds the normal (<see cref="SetModelNormal"/>), which only a dry one has.</para>
     /// <para>On a fluid quad (alpha byte 254) the same ushort instead carries the flow code
     /// (<see cref="EncodeWaterFlow"/>), one per vertex, i.e. per top corner of the cell
     /// (<see cref="FluidFlow.Corner"/>); 0 means still. That is safe because the shader reads the
@@ -182,6 +187,8 @@ public struct Vertex
     {
     }
 
+    private const int FaceMask = 7;
+    private const int OctahedralFace = 6;
     private const int SubmergedBit = 1 << 3;
     private const int BiomeTintBit = 1 << 4;
     private const int SwayBit = 1 << 5;

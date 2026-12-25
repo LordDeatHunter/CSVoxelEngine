@@ -100,7 +100,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   column cache, fluid surfaces, lava vents, EntityLight; the replay probes
     MeshApplyRecoveryTests.cs  # interrupted applies preserve queued tails and return each owned buffer once
     Meshing/                   # greedy and per-voxel meshing, smooth light, the light volume,
-                               #   opaque-roof edit and restore lighting, plant sway, cell batches, the shadow caster range;
+                               #   opaque-roof edit and restore lighting, plant sway, crystal clusters, cell batches, the shadow caster range;
                                #   the mesh-cost probe (with the caster range's index share);
                                #   controlled registered glow-moss block-light propagation through a sealed water channel
     Sources/                   # the generated and imported world sources
@@ -582,6 +582,8 @@ tools/                                # asset generators: models, animation clip
   generate-gem-crystals.py            # the gems' common crystal tile and glow mask (sapphire, amethyst, jade), one pattern
                                       #   colored per gem in Pixel Composer; keeps the graph in pixel-composer/gem-crystals.pxc;
                                       #   needs the app and the pixel-composer-mcp package
+  generate-crystal-spikes.py          # the facet tile and glow mask of the crystals growing out of each gem block and the
+                                      #   ember crystal, in the block tiles' own shades; needs Pillow; listed in USER_TODO.md
   generate-vulcanite-sprites.py       # deterministic placeholder vulcanite tool heads and sword: palette swaps of the iron
                                       #   sprites' metal onto vulcanite_shard's shades, stdlib PNG reader and writer; never writes
                                       #   the committed vulcanite art; listed in USER_TODO.md; --check

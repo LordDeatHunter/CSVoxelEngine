@@ -387,6 +387,7 @@ public static class ContentRegistry
         ModelBakeSteps.ResolveBiomeTints();
         ModelBakeSteps.ResolveModelTints();
         ModelBakeSteps.ResolveFringes();
+        ModelBakeSteps.ResolveCrystals();
         ModelBakeSteps.ResolveSplitFaces();
         ModelBakeSteps.ResolveTapHoleTiles();
         ModelBakeSteps.ResolveSolidCasterFaces();

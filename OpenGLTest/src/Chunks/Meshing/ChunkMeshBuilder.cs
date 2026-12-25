@@ -311,8 +311,9 @@ internal static class ChunkMeshBuilder
 
         var casters = greedy && shadowCasters ? ShadowCasterMesh.Begin() : null;
         if (greedy)
-            ChunkMesher.EmitGreedyFaces(MeshScratch.Current, padded, paddedState, chunk.LowerBoundY,
-                sunLight, blockLight, emitter.Vertices, emitter.Indices, ref emitter.IndexOffset, pool,
+            ChunkMesher.EmitGreedyFaces(MeshScratch.Current, padded, paddedState,
+                emitter.WorldX0, emitter.WorldY0, emitter.WorldZ0, sunLight, blockLight,
+                emitter.Vertices, emitter.Indices, ref emitter.IndexOffset, pool,
                 ref emitter.TVertices, ref emitter.TIndices, ref emitter.TIndexOffset, in emitter.Fields, casters);
         var greedyBlended = emitter.TVertices?.Count ?? 0;
 

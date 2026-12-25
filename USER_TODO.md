@@ -662,6 +662,11 @@ keyed per tile, so a shared tile would share it.
 
 - [ ] **Gem crystals** — `sapphire_crystal.png`, `amethyst_crystal.png`, `jade_crystal.png` and their glow masks of the
   same names under `blocks_emissive/` (a glimmer, brightest at the lit tips).
+- [ ] **Crystal spikes** — `sapphire_crystal_spikes.png`, `amethyst_crystal_spikes.png`, `jade_crystal_spikes.png` and
+  `ember_crystal_spikes.png`, with glow masks of the same names for the first three (ember glows all over, like its block),
+  from `tools/generate-crystal-spikes.py`: the faces of the crystals growing out of those blocks. Keep them 32x32 and fully
+  opaque, in four strips of 8 texels (lit, half lit, half dark, in shadow) with the tip at the top; only the middle four to
+  six texels of a strip show. Delete the generator in the same change.
 - [ ] **Cinnabar ore** — `cinnabar_ore.png`, the magma-touched deep's exclusive ore (red).
 - [ ] **Cinnabar** — `items/cinnabar.png` (32x32), the mineral the ore drops, from `tools/generate-cinnabar-sprite.py`: a
   cluster of five blocky crystals in the build of the ore chunks (`items/galena_ore.png`), one-texel outline in the

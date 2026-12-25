@@ -23,9 +23,10 @@ the exact-byte water/opaque-foliage flags only ever see non-swaying vertices; th
 canopy leaf, which keeps `Vertex.OpaqueFoliageAlpha` (253), sways at full weight and hands the flag on, see "Leaf fringe";
 252, `Vertex.OneSidedAlpha`, flags a one-sided translucent face, see "Translucent solids"), the `ushort Layer` at 28 (attribute location 7, an integer attribute) and the `ushort
 WaterSurface` at 30 (attribute location 8, also integer): the baked water surface over a
-submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on dry terrain). On non-chunk models, face code 6 repurposes
+submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on dry terrain). On a dry vertex whose normal is off the
+axes (a sloped entity model's face, a facet of a crystal cluster), face code 6 repurposes
 that word for the two bytes of an octahedral normal. `Vertex.SetModelNormal` packs the direction and
-`test-vertex.glsl` unfolds it before applying the model matrix. Axis-aligned normals keep codes 0–5. The mesher
+`test-vertex.glsl` unfolds it, in the chunk programs too, with a tangent frame to match. Axis-aligned normals keep codes 0–5. The mesher
 gets it from `WaterSurfaceCodes.SubmergedSurfaceCode`, which walks the fluid column in the padded snapshot and
 resolves a column that leaves the snapshot from the build's resolved `ColumnTerrain.WaterLevel`
 (`MeshScratch.Columns`, worldgen or streamed, see "Chunk meshing"); it rides the greedy key
@@ -266,6 +267,31 @@ from both sides and wearing a sparse tile of loose clumps, so the crown's outlin
 it from the face's keying step with the face's own decoded corner values, and the per-voxel replay right after the face's
 quad, so both paths agree (`LeafFringeTests`). It sways and takes the leaves' biome tint (sampled at the face's corners)
 and is an alpha-tested tile in `BlockType.CutoutTiles`. A felled crown (`CellBatchMesher`) carries it too.
+
+**Crystal clusters.** A block with a `crystals` tile (`BlockType.HasCrystals`/`CrystalTile`, resolved in
+`ModelBakeSteps.ResolveCrystals`; the four gem and ember crystal blocks) grows a cluster of 3 to 6 flat-sided spikes out of
+every open face (`CrystalCluster`, tuned in `SurfaceShadingConfig.Crystal*`): a lead spike near the middle, tall, medium or
+low by the hash, and a ring of smaller ones leaning outward.
+- **What covers a face** (`CrystalCluster.Grows`): anything but air or a fluid in the cell in front, so a slab, a torch or a
+  kelp stalk takes the crystals as a full cube does. A cluster keeps inside that one cell (its roots, lean and radius are
+  held within `CrystalHalfSpan` of the face's middle, and it is shorter than a block), so nothing else can be pierced and no
+  other neighbor matters. A change of the cell in front already remeshes the block's chunk, across borders too.
+- **Shape** (`CrystalSpike`, in the face's own space, `CrystalFrame`): a tapering shaft with a pyramid point, or just the
+  point when short. Every facet is a quad of four own vertices, a triangle one with its last two corners joined, which is
+  what the shadow caster range expects; the spikes cast shadows as part of its rest. The cluster is a pure hash of the
+  **world** cell and the face, so it survives remeshes and the pop draws the very same one.
+- **Look**: a facet samples one of the tile's four strips by how it faces the painted light, at 32 texels a block from the
+  tip down. Its shade is the face brightness of its own normal, darkened at the root by the face's corner occlusion; its
+  light is the face's corner light at the vertex's place over the face. A dry facet carries its exact normal (face code 6);
+  one in a fluid snaps to the nearest axis, since the word holds the water surface.
+- Emitted from the same two hooks as the fringe, so both mesh paths and the pop agree. The far LOD, the hitbox, the cracks
+  and the break chips stay the plain cube. The item (`BlockCubeCache.WholeModel`) adds shorter clusters on all six sides
+  (`CrystalCluster.ItemQuads`).
+
+About 30 quads an open face against a leaf fringe's four, which the crystals' rarity pays for: they are accents in cave
+walls, geodes and hell ceilings, never a whole terrain layer. `CrystalClusterTests`;
+`visual-examples/crystal-clusters.json` (`VOXEL_TIME=147` and `1494`) films single blocks, a vein, covered faces, a
+neighbor being broken, the pop, the item and a crystal cave.
 
 **Leaves (Fast, Balanced, Fancy).** How canopy leaves mesh is the graphics setting `GameSettings.Leaves` (High and Ultra
 Fancy, Medium and Low Fast), which `MenuInput.SyncWindowSettings` hands to the mesher as `LeafStyle.Current` (a volatile
