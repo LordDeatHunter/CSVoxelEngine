@@ -8,6 +8,10 @@ Placeholder clips, each 16-bit PCM, stereo (identical channels), 44100 Hz, the o
     garden_pull_stone.wav       the pull stone sinking and knocking on its foot
     garden_puzzle_solved.wav    a rising chime
     garden_scratching.wav       something scratching behind an earth wall, muffled
+    garden_channel_turn.wav     a stone tile grinding round a quarter in its bed
+    garden_channel_flow.wav     water running on into the next channel
+    garden_tile_light.wav       a leaf tile lighting up under a foot: one soft drop of glass
+    garden_tile_fall.wav        a leaf tile giving way: twigs cracking, then a rustle falling away
 
 The file names are the SfxLibrary groups of the same names, played by the puzzles (Simulation/Garden/Puzzles) and
 Particles/Garden/GardenPuzzleEffects, never named by a block. The noise comes from random.Random with a fixed seed and the
@@ -142,12 +146,74 @@ def scratching_clip():
     return normalize(out, 0.35)
 
 
+def channel_turn_clip():
+    """A heavier dial: a low grind that swells, slows and seats itself with a knock."""
+    rng = random.Random(0xC4A1)
+    count = int(RATE * 0.42)
+    grit = lowpass(lowpass([rng.uniform(-1.0, 1.0) for _ in range(count)], 0.2), 0.35)
+    out = []
+    for i in range(count):
+        t = i / RATE
+        rasp = 0.5 + 0.5 * math.sin(2.0 * math.pi * (36.0 - 28.0 * t) * t)
+        grind = grit[i] * rasp * min(1.0, t / 0.03) * (1.0 if t < 0.28 else math.exp(-(t - 0.28) / 0.02))
+        knock = 0.0
+        if t >= 0.29:
+            k = t - 0.29
+            knock = (math.sin(2.0 * math.pi * 168.0 * k) + 0.45 * math.sin(2.0 * math.pi * 421.0 * k)) * math.exp(-k / 0.028)
+        out.append(1.5 * grind + 0.6 * knock)
+    return normalize(out, 0.42)
+
+
+def channel_flow_clip():
+    """A rush of filtered noise with bubbles in it, each a short tone sliding up."""
+    rng = random.Random(0xF10A)
+    count = int(RATE * 0.95)
+    noise = [rng.uniform(-1.0, 1.0) for _ in range(count)]
+    high, low = lowpass(noise, 0.18), lowpass(noise, 0.03)
+    out = [(high[i] - low[i]) * 0.5 * min(1.0, i / RATE / 0.12) * min(1.0, (count - i) / RATE / 0.5) for i in range(count)]
+    for _ in range(17):
+        first, freq = int(rng.uniform(0.04, 0.7) * RATE), rng.uniform(380.0, 980.0)
+        length = int(rng.uniform(0.03, 0.07) * RATE)
+        phase = 0.0
+        for k in range(length):
+            u = k / length
+            phase += 2.0 * math.pi * freq * (1.0 + 0.7 * u) / RATE
+            out[first + k] += 0.3 * math.sin(phase) * math.sin(math.pi * u) ** 0.8
+    return normalize(out, 0.36)
+
+
+def tile_light_clip():
+    out = silence(0.45)
+    add_tone(out, 0.0, 698.46, 0.42, 1.0, attack=0.008)
+    add_tone(out, 0.05, 1046.5, 0.36, 0.45, attack=0.008)
+    return normalize(out, 0.34)
+
+
+def tile_fall_clip():
+    rng = random.Random(0x7A11)
+    count = int(RATE * 0.6)
+    noise = [rng.uniform(-1.0, 1.0) for _ in range(count)]
+    high, low = lowpass(noise, 0.4), lowpass(noise, 0.09)
+    out = [(high[i] - low[i]) * 0.55 * min(1.0, i / RATE / 0.05) * math.exp(-i / RATE / 0.17)
+           * (0.55 + 0.45 * math.sin(2.0 * math.pi * 23.0 * i / RATE)) for i in range(count)]
+    for start, freq in ((0.0, 610.0), (0.035, 840.0), (0.085, 520.0), (0.15, 700.0)):
+        first = int(start * RATE)
+        for k in range(int(0.03 * RATE)):
+            t = k / RATE
+            out[first + k] += (math.sin(2.0 * math.pi * freq * t) + noise[first + k]) * math.exp(-t / 0.005) * 0.8
+    return normalize(out, 0.42)
+
+
 CLIPS = [(f"garden_note_{color}.wav", lambda freq=freq: note_clip(freq)) for color, freq in NOTES.items()] + [
     ("garden_flowers_close.wav", close_clip),
     ("garden_dial_turn.wav", dial_clip),
     ("garden_pull_stone.wav", pull_clip),
     ("garden_puzzle_solved.wav", solved_clip),
     ("garden_scratching.wav", scratching_clip),
+    ("garden_channel_turn.wav", channel_turn_clip),
+    ("garden_channel_flow.wav", channel_flow_clip),
+    ("garden_tile_light.wav", tile_light_clip),
+    ("garden_tile_fall.wav", tile_fall_clip),
 ]
 
 

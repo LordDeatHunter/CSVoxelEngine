@@ -649,6 +649,76 @@ def eye_icon():
     return tile.outlined()
 
 
+def disc(tile, cx, cy, r, colors):
+    """A round face lit from its upper left."""
+    for y in range(N):
+        for x in range(N):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            if math.hypot(dx, dy) <= r:
+                tile.set(x, y, colors[2] if dx + dy < -r * 0.45 else colors[1] if dx + dy < r * 0.7 else colors[0])
+
+
+def moon_icon():
+    tile = Tile()
+    disc(tile, 14, 16, 13.5, STEEL[1:])
+    for y in range(N):
+        for x in range(N):
+            if math.hypot(x + 0.5 - 21, y + 0.5 - 13) <= 11.5:
+                tile.px[y][x] = CLEAR
+    return tile.outlined()
+
+
+def sun_icon():
+    tile = Tile()
+    for i in range(8):
+        petal(tile, 16, 16, i * math.tau / 8, 15, 3.0, lambda t: 1 - t * 0.85, [AMBER[1], AMBER[2], AMBER[3], AMBER[3]], start=7)
+    disc(tile, 16, 16, 8, AMBER[2:])
+    return tile.outlined()
+
+
+def star_icon():
+    tile = Tile()
+    for i in range(5):
+        petal(tile, 16, 17, -math.pi / 2 + i * math.tau / 5, 15.5, 6.0, lambda t: 1 - t, [STEEL[1], STEEL[2], STEEL[3], STEEL[3]], start=0)
+    disc(tile, 16, 17, 4, [STEEL[2], STEEL[3], STEEL[3]])
+    return tile.outlined()
+
+
+def plant_icon(name):
+    """The plant as it stands in the world: its own tile, as large as whole texels allow, in the middle."""
+    source = Tile.of(name)
+    xs = [x for y in range(N) for x in range(N) if source.px[y][x][3]]
+    ys = [y for y in range(N) for x in range(N) if source.px[y][x][3]]
+    width, height = max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+    scale = max(1, min((N - 2) // width, (N - 2) // height))
+    left, top = (N - width * scale) // 2, (N - height * scale) // 2
+    tile = Tile()
+    for y in range(height * scale):
+        for x in range(width * scale):
+            tile.set(left + x, top + y, source.px[min(ys) + y // scale][min(xs) + x // scale])
+    return tile.outlined()
+
+
+def square_icon(colors):
+    """A floor tile from above: a lit upper left edge, a dark lower right one."""
+    tile = Tile()
+    for y in range(2, 30):
+        for x in range(2, 30):
+            tile.set(x, y, colors[3] if x < 5 or y < 5 else colors[0] if x > 26 or y > 26 else colors[2 if (x + y) % 9 < 4 else 1])
+    return tile
+
+
+def footprints_icon():
+    tile = Tile()
+    for cx, cy in ((10, 19), (22, 12)):
+        for y in range(N):
+            for x in range(N):
+                dx, dy = x + 0.5 - cx, y + 0.5 - cy
+                if math.hypot(dx / 4.6, (dy + 2) / 6.5) < 1 or math.hypot(dx / 3.6, (dy - 7.5) / 3.4) < 1:
+                    tile.set(x, y, AMBER[4] if dx < -1 else AMBER[3])
+    return tile.outlined()
+
+
 def any_flower_icon():
     """A flower of no color in particular: six gray-green petals on a stem with a leaf."""
     tile = Tile()
@@ -667,7 +737,9 @@ def any_flower_icon():
 ICONS = [lambda color=color: blossom_icon(color) for color in ("red", "yellow", "blue", "white", "violet", "orange")] + [
     pip_icon, lambda: arrow_icon(2), lambda: arrow_icon(0), lambda: arrow_icon(3), lambda: arrow_icon(1), mushroom_icon, clover_icon,
     lily_icon, statue_icon, wall_icon, chest_icon, pickaxe_icon, torch_icon, eye_icon, any_flower_icon,
-] + [lambda number=number: digit_icon(number) for number in range(10)]
+] + [lambda number=number: digit_icon(number) for number in range(10)] + [moon_icon, sun_icon, star_icon] + [
+    lambda name=name: plant_icon(name) for name in ("honey_mushroom", "glow_mushroom", "buttercup", "poppy", "cornflower", "rose", "garden_tuft")
+] + [lambda: square_icon([LEAF[2], LEAF[4], AMBER[3], AMBER[4]]), lambda: square_icon([FIELD[1], STONE[0], STONE[0], STONE[1]]), footprints_icon, Tile]
 
 
 def sheet():
@@ -705,10 +777,11 @@ def outputs():
     return files
 
 
-def main():
+def write(files):
+    """Writes the files, or with --check compares them and exits 1 when one differs."""
     check = "--check" in sys.argv[1:]
     differ = False
-    for path, img in outputs().items():
+    for path, img in files.items():
         if check:
             same = path.exists() and Image.open(path).convert("RGBA").tobytes() == img.tobytes()
             if not same:
@@ -722,4 +795,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    write(outputs())

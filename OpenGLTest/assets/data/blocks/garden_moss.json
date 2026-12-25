@@ -1,0 +1,13 @@
+{
+  // The deep moss of a Lost Garden's climbing room, its floor and its ledges: a fall onto it does no harm. Site-locked,
+  // generated only; it breaks into the earth under it like the turf. Placeholder art (USER_TODO.md).
+  "name": "Deep Moss",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_moss" } },
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "hardness": 2,
+  "softLanding": true,
+  "hasItem": false,
+  "loot": "garden_turf",
+  "siteLocked": true
+}

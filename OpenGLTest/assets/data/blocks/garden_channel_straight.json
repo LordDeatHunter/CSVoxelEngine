@@ -1,0 +1,24 @@
+{
+  // A tile of a Lost Garden's root channels, open to two sides that face each other (WorldGen/Garden/Puzzles/ChannelGrid). The state
+  // byte is its stage: its quarter turns, and 4 more while water stands in it. Lies flush in the floor. Site-locked,
+  // generated only. Placeholder art (USER_TODO.md).
+  "name": "Straight Channel Stone",
+  "model": { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_straight_0_dry", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
+  "stages": [
+    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_straight_0_dry", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
+    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_straight_1_dry", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
+    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_straight_0_dry", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
+    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_straight_1_dry", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
+    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_straight_0_wet", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
+    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_straight_1_wet", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
+    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_straight_0_wet", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
+    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_straight_1_wet", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } }
+  ],
+  "sfx": "hit_rock",
+  "hardness": 3,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true
+}

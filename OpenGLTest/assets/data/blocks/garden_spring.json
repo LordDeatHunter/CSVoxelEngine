@@ -1,0 +1,16 @@
+{
+  // The spring that feeds a Lost Garden's root channels: a welling pool let into the floor, only to be looked at. Site-locked,
+  // generated only. Placeholder art (USER_TODO.md).
+  "name": "Garden Spring",
+  "model": {
+    "parent": "block/cube_bottom_top",
+    "textures": { "top": "garden_spring", "side": "garden_carved_stone", "bottom": "garden_carved_stone" }
+  },
+  "sfx": "hit_rock",
+  "hardness": 3,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true
+}

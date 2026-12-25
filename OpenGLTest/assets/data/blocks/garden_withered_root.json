@@ -1,0 +1,22 @@
+{
+  // The root at the end of a Lost Garden's root channels: stage 0 withered, stage 1 green once the water reaches it
+  // (Simulation/Garden/Puzzles/LiveRootChannels). Site-locked, generated only. Placeholder art (USER_TODO.md).
+  "name": "Withered Root",
+  "model": { "parent": "block/cross", "textures": { "cross": "garden_root_withered" } },
+  "stages": [
+    { "parent": "block/cross", "textures": { "cross": "garden_root_withered" } },
+    { "parent": "block/cross", "textures": { "cross": "garden_root_green" } }
+  ],
+  "sfx": "hit_wood",
+  "hardness": 1,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "blocksSight": false,
+  "hitbox": { "min": [0.125, 0, 0.125], "max": [0.875, 0.875, 0.875] }
+}
