@@ -1,0 +1,332 @@
+{
+  "name": "moss_boar_death",
+  "seed": 1157,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "squeal",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_death_1.wav",
+        "pitch_semitones": -5
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            720.0,
+            0.8
+          ],
+          [
+            1200,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "breath",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_3.wav",
+        "pitch_semitones": -8
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            540.0,
+            0.8
+          ],
+          [
+            900,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 900
+    },
+    {
+      "id": "fall",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 150,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            320,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1050
+    },
+    {
+      "id": "ground",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 60,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 320,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1050
+    },
+    {
+      "id": "bark",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              110
+            ],
+            [
+              360,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          500,
+          2600
+        ],
+        "decay_ms": [
+          5,
+          32
+        ],
+        "q": 3,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1100,
+          "q": 0.5,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            360,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1060
+    },
+    {
+      "id": "moss",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              300
+            ],
+            [
+              520.0,
+              180.0
+            ],
+            [
+              1300,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1500,
+          7000
+        ],
+        "decay_ms": [
+          2,
+          14
+        ],
+        "q": 2,
+        "gain_jitter_db": 15,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -6,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.5
+          ],
+          [
+            156.0,
+            1
+          ],
+          [
+            1300,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1040
+    },
+    {
+      "id": "settle",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1500,
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 28,
+              "depth": 9
+            },
+            "base": -3
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            360.0,
+            1
+          ],
+          [
+            1200,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1150
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 50,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.34,
+        "decay_ms": 900,
+        "mix": 0.16,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -16,
+      "peak_db": -1
+    }
+  }
+}

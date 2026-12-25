@@ -66,6 +66,7 @@ public static class GameSettings
     // Audio
     public static float AmbienceVolume { get; set; }
     public static float SfxVolume { get; set; }
+    public static float MusicVolume { get; set; }
     /// <summary>3D audio: OpenAL Soft's HRTF, which places positional sounds in front, behind, above or below
     /// over headphones (plain left/right panning when off, better on speakers).</summary>
     public static bool Hrtf { get; set; }
@@ -198,6 +199,7 @@ public static class GameSettings
         ApplyPreset(GraphicsPreset.High);
         AmbienceVolume = AudioConfig.AmbienceVolume;
         SfxVolume = AudioConfig.SfxVolume;
+        MusicVolume = AudioConfig.MusicVolume;
         Hrtf = AudioConfig.Hrtf;
         MouseSensitivity = 0.2f;
         FieldOfView = 70f;
@@ -260,6 +262,7 @@ public static class GameSettings
         if (dto.RenderScale is { } renderScale) RenderScale = Math.Clamp(renderScale, RenderScales.Auto, RenderScales.Full);
         if (dto.AmbienceVolume is { } ambience) AmbienceVolume = Math.Clamp(ambience, 0f, 1f);
         if (dto.SfxVolume is { } sfx) SfxVolume = Math.Clamp(sfx, 0f, 1f);
+        if (dto.MusicVolume is { } music) MusicVolume = Math.Clamp(music, 0f, 1f);
         if (dto.Hrtf is { } hrtf) Hrtf = hrtf;
         if (dto.MouseSensitivity is { } sensitivity) MouseSensitivity = Math.Clamp(sensitivity, SettingsRows.SensitivityMin, SettingsRows.SensitivityMax);
         if (dto.FieldOfView is { } fov) FieldOfView = Math.Clamp(fov, SettingsRows.FovMin, SettingsRows.FovMax);
@@ -321,6 +324,7 @@ public static class GameSettings
             RenderScale = RenderScale,
             AmbienceVolume = AmbienceVolume,
             SfxVolume = SfxVolume,
+            MusicVolume = MusicVolume,
             Hrtf = Hrtf,
             MouseSensitivity = MouseSensitivity,
             FieldOfView = FieldOfView,
@@ -381,6 +385,7 @@ public static class GameSettings
         public int? RenderScale { get; set; }
         public float? AmbienceVolume { get; set; }
         public float? SfxVolume { get; set; }
+        public float? MusicVolume { get; set; }
         public bool? Hrtf { get; set; }
         public float? MouseSensitivity { get; set; }
         public float? FieldOfView { get; set; }

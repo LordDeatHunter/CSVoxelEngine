@@ -4,7 +4,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Player.Scenes;
 using VoxelEngine.WorldGen.Garden;
 
-namespace VoxelEngine.Effects.Garden;
+namespace VoxelEngine.Simulation.Garden;
 
 /// <summary>
 /// The shot of a finished floor's scene: from the hub, a little to one side of the symbol gate and a step over a body's

@@ -179,7 +179,7 @@ public enum NetIntentKind : byte
     /// Carries nothing beyond the eye and aim. Edits no cell.</summary>
     HookStrike = 37,
 
-    /// <summary>The player leaves the scene it watches early (protocol 193, <see cref="NetMessage.GardenScene"/>): the only
+    /// <summary>The player leaves the scene it watches early (protocol 193, <see cref="NetMessage.Scene"/>): the only
     /// intent beside a letting go the server takes from a player in a scene, and one it refuses from anybody else. Carries
     /// nothing beyond the eye and aim. Edits no cell.</summary>
     SceneSkip = 38,

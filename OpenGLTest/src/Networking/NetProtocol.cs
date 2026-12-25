@@ -199,9 +199,9 @@ public enum NetMessage : byte
     /// <summary>Server to the clients near a Lost Garden: something its gates, vines or keys do, to be shown and heard from
     /// its start (<see cref="GardenNetCodec"/>). What it comes to follows with the cells and the station snapshot.</summary>
     GardenShow = 114,
-    /// <summary>Server to one client: its player watches the scene of a finished garden floor from now on, or is back from it
-    /// (<see cref="GardenNetCodec"/>).</summary>
-    GardenScene = 115,
+    /// <summary>Server to one client: its player watches these shots from now on, spared from all harm, or is back from them
+    /// (<see cref="SceneNetCodec"/>).</summary>
+    Scene = 115,
 }
 
 /// <summary>
@@ -722,7 +722,7 @@ public static class NetFraming
     /// misread both frames.
     /// 193: the Lost Garden's gates. Each garden of the station snapshot carries its progress after its conquered flag (its
     /// finished rooms, taken keys and open gates, <c>GardenProgress.WriteNet</c>), <see cref="NetMessage.GardenShow"/> and
-    /// <see cref="NetMessage.GardenScene"/>, and the intent <see cref="NetIntentKind.SceneSkip"/>. An older peer would
+    /// <see cref="NetMessage.Scene"/>, and the intent <see cref="NetIntentKind.SceneSkip"/>. An older peer would
     /// misread the station snapshot.
     /// 194: <see cref="NetMessage.GardenStatues"/>, what the Lost Gardens' statues hold and where they look; an older client
     /// would not know the message.
@@ -731,8 +731,10 @@ public static class NetFraming
     /// 196: the Lost Garden's waterfall rooms. No frame changed, but the puzzle rooms are dealt from one kind more
     /// (<c>GardenPuzzleKinds</c>), so an older client would lay other puzzles out than its server.
     /// 197: five more kinds of those puzzles (holding, watching, channels, path, climb) and another deal of the kinds, so an
-    /// older peer would lay out other rooms, pits and statues.</summary>
-    public const int ProtocolVersion = 197;
+    /// older peer would lay out other rooms, pits and statues.
+    /// 198: <see cref="NetMessage.Scene"/> carries its camera shots instead of a garden's floor, so any part of the game can
+    /// play one; an older peer would misread it.</summary>
+    public const int ProtocolVersion = 198;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

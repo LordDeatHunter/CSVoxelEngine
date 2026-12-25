@@ -608,11 +608,11 @@ internal sealed class ClientSession
                 // A Lost Garden's gate, vines or key, played here from its start as on the server's side
                 w.GardenEffects?.Play(GardenNetCodec.ReadShow(reader));
                 break;
-            case NetMessage.GardenScene:
-                // A finished garden floor's scene for this player, spared by the server until it says it is over
-                var (garden, floor, playing) = GardenNetCodec.ReadScene(reader);
-                w.Camera.InScene = playing;
-                w.GardenEffects?.ShowScene(garden, floor, playing);
+            case NetMessage.Scene:
+                // A scene for this player, spared by the server until it says it is over
+                var shots = SceneNetCodec.Read(reader);
+                w.Camera.InScene = shots.Length > 0;
+                w.Camera.Scene.Show(shots);
                 break;
             case NetMessage.TreeFelled:
                 // A tree the server felled falls here too, as a cosmetic copy

@@ -27,6 +27,7 @@ public sealed class GardenLifeTests
     private readonly List<Mob> _mobs = [];
     private readonly List<IMobTarget> _players = [];
     private readonly List<string> _raised = [];
+    private float[]? _raisedWith;
     private int _lettings;
 
     private GardenManager Gardens()
@@ -38,9 +39,10 @@ public sealed class GardenLifeTests
             _mobs.Add(new StillMob(feet));
             return _mobs[^1];
         };
-        gardens.Halls!.RaiseBoss = (name, _) =>
+        gardens.Halls!.RaiseBoss = (name, _, wounds) =>
         {
             _raised.Add(name);
+            _raisedWith ??= wounds;
             return true;
         };
         gardens.Halls.LetBossGo = _ => _lettings++;
@@ -90,6 +92,35 @@ public sealed class GardenLifeTests
         foreach (var mob in Guards()) mob.BeginDying();
         Visit(gardens, corner);
         Assert.Empty(Guards());
+    });
+
+    [Fact]
+    public void A_save_keeps_the_beaten_guards_beaten_and_a_wounded_bosss_wounds() => TestGardens.WithFirst(site =>
+    {
+        var gardens = Gardens();
+        gardens.Track(site);
+        var room = site.Layout.RoomsOf(1).First(r => r.Purpose == GardenRoomPurpose.Key);
+        var (x, z) = site.ToWorld(room.FreeArea.U0, room.FreeArea.V0);
+        var corner = StubTarget.EyeAt(new Vector3(x + 0.5f, room.FloorY + 1f, z + 0.5f));
+        List<Mob> Guards() => _mobs.FindAll(m => !m.IsDead && !m.IsDying && InRoom(site, room, m.Position));
+
+        Visit(gardens, corner);
+        var guards = Guards();
+        guards[0].TakeDamage(1_000_000);
+        float[] wounds = [0.5f, 0f, 1f];
+        gardens.Halls!.WoundsIn = arena => arena.Floor == GardenHalls.ArenaOf(site).Floor ? wounds : null;
+
+        var save = gardens.Capture();
+        _mobs.Clear();
+        var reloaded = Gardens();
+        Assert.Equal(0, reloaded.Restore(save));
+        // Still in the save when nobody came by in between
+        var again = Gardens();
+        Assert.Equal(0, again.Restore(reloaded.Capture()));
+        Visit(again, corner);
+        Assert.Equal(guards.Count - 1, Guards().Count);
+        Visit(again, EyeIn(site, site.Layout.BossHall));
+        Assert.Equal(wounds, _raisedWith);
     });
 
     [Fact]

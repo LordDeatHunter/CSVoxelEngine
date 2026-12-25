@@ -9,8 +9,8 @@ namespace VoxelEngine.Simulation.Garden;
 /// <summary>
 /// The mobs waiting in the gardens' rooms (<see cref="GardenGarrison"/>), on the authoritative side. A room's are set down
 /// once a player comes near it while it is unfinished, those that hide hidden; one that was let go because everybody left
-/// comes back with the next visit, a beaten one does not. None of it is saved, so a loaded world's unfinished rooms are
-/// guarded anew. The mobs come from the world's garden mob manager through <see cref="SpawnMob"/>; without it every room
+/// comes back with the next visit, a beaten one does not, nor after a reload: the mobs themselves are never saved, the beaten
+/// ones' posts are (<see cref="Capture"/>). The mobs come from the world's garden mob manager through <see cref="SpawnMob"/>; without it every room
 /// is empty. Main thread only.
 /// </summary>
 public sealed class GardenGarrisons
@@ -45,15 +45,9 @@ public sealed class GardenGarrisons
         foreach (var room in record.Site.Layout.Spaces)
         {
             if (room.Purpose is not (GardenRoomPurpose.Key or GardenRoomPurpose.Puzzle)) continue;
-            var key = (record, room.Index);
-            if (!_posts.TryGetValue(key, out var posts))
-            {
-                if (record.Progress.IsFinished(room.Index) || !IsAnyoneNear(record.Site, room, targets)) continue;
-                _posts[key] = posts = Array.ConvertAll(GardenGarrison.MobsOf(record.Site, room), kind => new Post(kind));
-            }
-            Muster(posts);
+            if (_posts.TryGetValue((record, room.Index), out var known)) Muster(known);
             if (!record.Progress.IsFinished(room.Index) && IsAnyoneNear(record.Site, room, targets))
-                Fill(record.Site, room, posts, targets);
+                Fill(record.Site, room, PostsOf(record, room), targets);
         }
     }
 
@@ -65,6 +59,39 @@ public sealed class GardenGarrisons
             if (owner != record) continue;
             foreach (var post in posts) post.Mob?.BeginDying();
         }
+    }
+
+    /// <summary>The beaten posts of the record's unfinished rooms for the save, each as (room, post); null for none.</summary>
+    internal int[][]? Capture(GardenRecord record)
+    {
+        List<int[]>? beaten = null;
+        foreach (var ((owner, room), posts) in _posts)
+        {
+            if (owner != record || record.Progress.IsFinished(room)) continue;
+            Muster(posts);
+            for (var i = 0; i < posts.Length; i++)
+                if (posts[i].Beaten) (beaten ??= []).Add([room, i]);
+        }
+        return beaten?.ToArray();
+    }
+
+    /// <summary>Puts back what <see cref="Capture"/> took; an entry naming no post of the garden is dropped.</summary>
+    internal void Restore(GardenRecord record, int[][]? beaten)
+    {
+        foreach (var entry in beaten ?? [])
+        {
+            if (entry is not [var room, var post] || (uint)room >= (uint)record.Site.Layout.Spaces.Count) continue;
+            var posts = PostsOf(record, record.Site.Layout.Spaces[room]);
+            if ((uint)post < (uint)posts.Length) posts[post].Beaten = true;
+        }
+    }
+
+    private Post[] PostsOf(GardenRecord record, GardenSpace room)
+    {
+        if (!_posts.TryGetValue((record, room.Index), out var posts))
+            _posts[(record, room.Index)] = posts =
+                Array.ConvertAll(GardenGarrison.MobsOf(record.Site, room), kind => new Post(kind));
+        return posts;
     }
 
     // Forgets the mobs that are gone: beaten ones for good, those let go for distance until somebody is near again

@@ -1816,6 +1816,175 @@ def _(i, k):
                  seed=997 + i, master=[rev(0.16, 0.08, 280)])
 
 
+# ---------------------------------------------------------------- the Lost Garden: blows, hurts and ends of its mobs
+def swing(id, at, ms, low, high, gain, q=0.9):
+    """Something heavy through the air: its rush rises to the middle of the swing and falls off after it."""
+    return L(id, noise("pink"), env([(0, 0), (ms * 0.45, 1), (ms, 0)], "linear"), gain,
+             [bp(env([(0, low), (ms * 0.45, high), (ms, low * 0.8)]), q), flutter(40, 4)], start=at)
+
+
+@group("statue_swing", 2, -21)
+def _(i, k):
+    # A stone arm comes round: the shoulder grinds, then the slow weight of it through the air
+    return patch("", [swing("arm", 60, 380, 240, 780 + 60 * k, 0), swing("edge", 90, 300, 700, 1900, -11), rub("shoulder", 0, 260, 170, -5, 0.7, 1900, (0.3, 1.5)),
+                      L("grit", parts("burst", env([(0, 60), (200, 160), (420, 0)]), (1200, 4600), (3, 12), q=2), env([(0, 0.4), (200, 1), (440, 0)], "linear"), -14, start=60)],
+                 seed=1101 + i, master=[rev(0.14, 0.06, 240)])
+
+
+@group("thornling_swipe", 2, -22)
+def _(i, k):
+    return patch("", [swing("claw", 0, 190, 900, 2600 + 250 * k, 0), dry_leaves("sleeve", 0, 220, 520, -4), splinter("snap", 70, 70, 120, -7, (1400, 5600))],
+                 seed=1105 + i, master=[rev(0.1, 0.05, 160)])
+
+
+@group("boar_gore", 2, -20)
+def _(i, k):
+    # The head thrown up: a snort, the turf it tears, the tusks past your ear
+    return patch("", [swing("tusks", 30, 240, 420, 1500 + 120 * k, 0), L("snort", noise("pink"), env([(0, 0), (30, 1), (110, 0.5), (230, 0)]), -3, [bp(620 + 50 * k, 1.1), flutter(45, 9)]),
+                      L("turf", parts("burst", env([(0, 420), (160, 0)]), (450, 2800), (3, 18), q=1.5), env([(0, 1), (200, 0)], "linear"), -7), thud(230, 70, -6)],
+                 seed=1109 + i, master=[hp(80), rev(0.12, 0.05, 190)])
+
+
+@group("boar_crash", 2, -16)
+def _(i, k):
+    # Tusks first into the garden's wall: wood on stone, stones jarred loose, a grunt knocked out of it
+    return patch("", [thud(170 + 12 * k, 200, 2), L("skull", modal("wood", 0.85, 0.7, 0.4, modes=24), gain=-3), L("wall", modal("stone", 0.7 + 0.04 * k, 0.8, 0.35, modes=30), gain=-3),
+                      L("smack", noise(), env([(0, 1), (24, 0)]), -8, [bp(2400, 0.7)]), splinter("moss", 10, 240, 90, -7, (800, 4200)),
+                      L("rubble", parts("burst", env([(0, 380), (180, 120), (640, 0)]), (500, 3600), (4, 26), q=3), env([(0, 1), (300, 0.5), (680, 0)], "linear"), -6),
+                      L("wind", noise("pink"), env([(0, 0), (50, 1), (300, 0)]), -8, [bp(env([(0, 820), (280, 380)]), 1.2), flutter(38, 8)], start=110)],
+                 seed=1113 + i, master=[shaper(6), rev(0.24, 0.1, 460)])
+
+
+@group("statue_hit", 3, -17)
+def _(i, k):
+    # A blade on mossy stone: a dull chip off it, no ring, the crumbs after
+    return patch("", [L("chip", modal("stone", 0.44 + 0.05 * k, 0.9, 0.45, modes=30), gain=0), thud(260 + 20 * k, 80, -2), click(3300 + 300 * k, 9, -9),
+                      L("moss", noise("pink"), env([(0, 0), (3, 1), (80, 0)]), -6, [bp(1300, 0.6)]), rub("shift", 20, 120, 200, -9, 0.6),
+                      L("crumbs", parts("burst", env([(0, 380), (200, 0)]), (900, 4800), (2, 14), q=2), env([(0, 1), (240, 0)], "linear"), -8, start=15)],
+                 seed=1121 + i, master=[shaper(14), rev(0.16, 0.07, 260)])
+
+
+@group("statue_death", 1, -16)
+def _(i, k):
+    # It cracks through, the joints let go one after another and the stones lie down
+    fall = lambda n, at, size, gain: [L(f"stone{n}", modal("stone", size, 0.7, 0.45, modes=26), gain=gain, start=at), thud(300 - 400 * (size - 0.4), 140, gain + 1, f"land{n}", at)]
+    return patch("", [L("crack", modal("stone", 0.55, 1.0, 0.3, modes=36), gain=0), splinter("run", 20, 360, 110, -3, (700, 4200)), rub("slide", 160, 620, 210, -3, 0.65, 2100, (0.3, 1.6))]
+                 + fall(1, 380, 0.55, -3) + fall(2, 620, 0.7, 0) + fall(3, 800, 0.45, -5) + fall(4, 1010, 0.36, -9) + [
+                     L("dust", noise("pink"), env([(0, 0), (300, 1), (1300, 0)], "linear"), -14, [bp(900, 0.5)], start=400),
+                     L("grit", parts("burst", env([(0, 160), (500, 420), (1300, 0)]), (700, 4400), (3, 20), q=2), env([(0, 0.6), (500, 1), (1350, 0)], "linear"), -9, start=100)],
+                 seed=1127, master=[shaper(5), rev(0.28, 0.12, 560)])
+
+
+@group("thornling_hit", 3, -18)
+def _(i, k):
+    # A bundle of twigs struck: it snaps, leaves fly, a short dry squeak out of it
+    return patch("", voice("squeak", 420 + 40 * k, 130, [(0, 2), (130, -4)], TWIG, 0, -7, start=25, rough=0.2, breath=3, tilt=6000, drive=8) + [
+        splinter("twigs", 0, 110, 210, 0, (800, 5000)), dry_leaves("leaves", 0, 240, 700, -3), thud(290 + 25 * k, 70, -2),
+        L("slap", noise("pink"), env([(0, 1), (36, 0)]), -4, [bp(1100, 0.9)])], seed=1131 + i, master=[shaper(3), rev(0.12, 0.06, 180)])
+
+
+@group("thornling_death", 2, -18)
+def _(i, k):
+    return patch("", voice("rasp", 380 + 30 * k, 420, [(0, 2), (120, 0), (420, -9)], TWIG, 0, -4, start=30, rough=0.22, breath=3, tilt=5600, drive=9) + [
+        splinter("break", 0, 320, 190, 0, (600, 4600)), thud(260, 90, -2), creak("give", 120, 340, -6, 60, 24, (300, 1500)),
+        dry_leaves("fall", 200, 700, 420, -3), thud(320, 70, -8, "drop", 470)], seed=1135 + i, master=[rev(0.16, 0.08, 280)])
+
+
+@group("spitter_hit", 3, -18)
+def _(i, k):
+    # A thick green stem hit: a wet slap, sap, petals shaken
+    return patch("", [thud(300 + 25 * k, 80, 0), L("slap", noise("pink"), env([(0, 1), (48, 0)]), -1, [bp(1050 + 100 * k, 0.8)]),
+                      L("sap", parts("bubble", env([(0, 260), (90, 40), (170, 0)]), (420, 1500), (8, 26), chirp=5, jitter=10), env([(0, 1), (180, 0)], "linear"), -6),
+                      splinter("fibers", 8, 90, 100, -7, (900, 4200)), dry_leaves("petals", 10, 260, 380, -5)], seed=1141 + i, master=[shaper(3), rev(0.12, 0.06, 190)])
+
+
+@group("spitter_death", 2, -18)
+def _(i, k):
+    # The stem gives, the head droops onto the floor and its sap runs out
+    return patch("", [splinter("stem", 0, 260, 130, -1, (500, 3600)), creak("droop", 60, 460, -2, 44, 14, (240, 1100)), L("slap", noise("pink"), env([(0, 1), (60, 0)]), -3, [bp(900, 0.8)]),
+                      L("sigh", noise("pink"), env([(0, 0), (120, 1), (620, 0)], "linear"), -7, [bp(env([(0, 1300 + 120 * k), (600, 480)]), 1.1), flutter(26, 6)], start=120),
+                      thud(250, 110, 0, "head", 560), rustle("petals", 500, 520, -5, 2200),
+                      L("sap", parts("bubble", env([(0, 60), (300, 130), (820, 0)]), (300, 1100), (12, 36), chirp=4, jitter=12), env([(0, 0.4), (320, 1), (860, 0)], "linear"), -8, start=200)],
+                 seed=1145 + i, master=[rev(0.16, 0.08, 300)])
+
+
+def boar_clip(id, clip, at, down, gain, ms):
+    """The game's own recorded dire boar, slowed to the moss boar's bigger chest (see moss_boar_bellow), its first `ms`."""
+    return L(id, {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/{clip}.wav", "pitch_semitones": down}, env([(0, 1), (ms * 0.6, 0.8), (ms, 0)], "linear"), gain, start=at, fx=[shaper(4)])
+
+
+@group("moss_boar_hit", 3, -17)
+def _(i, k):
+    # A blow into the moss on its back: soaked turf and bark over the squeal
+    return patch("", [boar_clip("squeal", f"dire_boar_hit_{1 + i % 2}", 20, -4 - i, 0, 430), thud(200 + 15 * k, 110, 0), L("moss", noise("pink"), env([(0, 0), (4, 1), (110, 0)]), -4, [bp(620, 0.6)]),
+                      splinter("bark", 5, 120, 110, -7, (800, 4200)), dry_leaves("tuft", 0, 260, 340, -9)], seed=1151 + i, master=[hp(60), shaper(4), rev(0.16, 0.07, 260)])
+
+
+@group("moss_boar_death", 1, -16)
+def _(i, k):
+    return patch("", [boar_clip("squeal", "dire_boar_death_1", 0, -5, 0, 1200), boar_clip("breath", "dire_boar_ambient_3", 900, -8, -7, 900), thud(150, 320, 2, "fall", 1050), L("ground", noise("brown"), env([(0, 0), (8, 1), (420, 0)]), -3, [hp(60), lp(320, slope=24)], start=1050),
+                      splinter("bark", 1060, 360, 110, -5), dry_leaves("moss", 1040, 1300, 300, -6), rustle("settle", 1150, 1200, -9, 1500)], seed=1157, master=[hp(50), rev(0.34, 0.16, 900)])
+
+
+@group("spore_hit", 2, -21)
+def _(i, k):
+    # Hardly anything there: a papery knock and fluff shaken off
+    return patch("", [splinter("shell", 0, 50, 170, 0, (1300, 5600)), thud(380 + 40 * k, 50, -3), L("pat", noise("pink"), env([(0, 0), (3, 1), (70, 0)]), -3, [bp(1500, 0.8)]), dry_leaves("fluff", 5, 260, 420, -4, (2600, 9000))],
+                 seed=1161 + i, master=[rev(0.14, 0.07, 240)])
+
+
+# ---------------------------------------------------------------- the Lost Garden: its bosses' blows
+@group("garden_slam", 2, -14)
+def _(i, k):
+    # Its whole weight on the hall's floor: soil and stone, the roots under it straining, clods coming down
+    return patch("", [thud(120 + 10 * k, 380, 3), L("ground", noise("brown"), env([(0, 0), (8, 1), (700, 0)]), 1, [hp(45), lp(240, slope=24)]), L("smack", noise("pink"), env([(0, 1), (60, 0)]), -3, [bp(900, 0.7)]),
+                      L("floor", modal("stone", 0.85, 0.75, 0.35, modes=32), gain=-3), splinter("roots", 40, 460, 120, -3, (400, 3000)), creak("strain", 120, 620, -7, 30, 12, (200, 900)),
+                      L("clods", parts("burst", env([(0, 200), (320, 420), (1100, 0)]), (350, 2800), (5, 30), q=2.5), env([(0, 0.6), (320, 1), (1150, 0)], "linear"), -5)],
+                 seed=1171 + i, master=[shaper(8), rev(0.36, 0.15, 900)])
+
+
+@group("garden_fall", 1, -14)
+def _(i, k):
+    # The end of a boss: it comes down in two heaves and everything that grew on it after it
+    return patch("", [thud(110, 460, 3), L("ground", noise("brown"), env([(0, 0), (12, 1), (900, 0)]), 1, [hp(42), lp(220, slope=24)]), splinter("trunk", 0, 700, 150, -1, (350, 3200)), thud(150, 300, 0, "second", 420),
+                      splinter("boughs", 430, 620, 110, -4), rustle("crown", 200, 1500, -5, 2200), dry_leaves("leaves", 700, 1700, 220, -9),
+                      L("clods", parts("burst", env([(0, 200), (500, 380), (1500, 0)]), (350, 2600), (5, 30), q=2.5), env([(0, 0.5), (500, 1), (1550, 0)], "linear"), -7)],
+                 seed=1177, master=[shaper(6), rev(0.42, 0.18, 1200)])
+
+
+@group("vine_lash", 2, -18)
+def _(i, k):
+    # A vine as thick as a leg round the hall: a long wet rush with leaves in it
+    return patch("", [swing("vine", 0, 760, 260, 1050 + 90 * k, 0), swing("tip", 180, 480, 800, 2700, -9), creak("root", 0, 420, -6, 26, 52, (220, 1000)), rustle("leaves", 80, 700, -5, 2700)],
+                 seed=1181 + i, master=[hp(70), rev(0.26, 0.11, 520)])
+
+
+@group("antler_sweep", 2, -18)
+def _(i, k):
+    # Two trees swung sideways: a deep rush, boughs creaking, twigs rattling on each other
+    return patch("", [swing("boughs", 0, 560, 200, 840 + 70 * k, 1), swing("twigs", 40, 460, 900, 2400, -8), creak("bend", 0, 380, -4, 40, 70, (300, 1300)), splinter("rattle", 160, 330, 90, -5, (900, 4200)), rustle("crowns", 120, 520, -8, 3000)],
+                 seed=1185 + i, master=[hp(60), rev(0.24, 0.1, 460)])
+
+
+@group("antler_ram", 2, -14)
+def _(i, k):
+    # Antlers into the pillar at full run: a tree breaking on a rock
+    return patch("", [L("trunk", modal("wood", 0.95, 0.85, 0.35, modes=30), gain=0), L("rock", modal("stone", 0.8 + 0.04 * k, 0.9, 0.3, modes=34), gain=-1), thud(140 + 10 * k, 320, 3), L("snap", noise(), env([(0, 1), (28, 0)]), -5, [bp(2100, 0.7)]),
+                      splinter("boughs", 15, 520, 210, 0, (450, 4200)), creak("stuck", 420, 620, -6, 34, 14, (260, 1200)),
+                      L("rubble", parts("burst", env([(0, 460), (260, 200), (1000, 0)]), (450, 3800), (4, 30), q=3), env([(0, 1), (400, 0.5), (1050, 0)], "linear"), -5)],
+                 seed=1191 + i, master=[shaper(13), rev(0.36, 0.15, 850)])
+
+
+@group("heart_burst", 1, -16)
+def _(i, k):
+    # A glowing heart goes dark: it bursts, its sap falls about and its light runs down after it
+    return patch("", glass("light", G4, [(0, 12, 0), (110, 7, -3), (240, 3, -5), (400, 0, -7)], -7, ring=0.8) + [
+        thud(190, 200, 1), L("burst", noise("pink"), env([(0, 0), (4, 1), (150, 0)]), 0, [bp(780, 0.6)]), splinter("fibers", 10, 260, 130, -4, (700, 4200)),
+        L("sap", parts("bubble", env([(0, 420), (160, 160), (900, 0)]), (260, 1300), (10, 40), chirp=4, jitter=13), env([(0, 1), (300, 0.6), (950, 0)], "linear"), -2, start=20),
+        L("spatter", parts("burst", env([(0, 90), (300, 260), (900, 0)]), (420, 2000), (8, 30), q=3), env([(0, 0.4), (320, 1), (940, 0)], "linear"), -7, start=80)],
+                 seed=1197, master=[shaper(4), rev(0.34, 0.15, 850)])
+
+
 # ---------------------------------------------------------------- the leaf glider
 @group("glider_open", 1, -19)
 def _(i, k):
@@ -1832,6 +2001,20 @@ def _(i, k):
                       L("lay", noise("pink"), env([(0, 0), (10, 1), (120, 0)]), -4, [bp(540, 0.7)], start=330)], seed=995, master=[rev(0.1, 0.05, 160)])
 
 
+# The wind past the open leaf, a seamless loop the game opens and closes with a low-pass by the speed (GlideWind): a broad
+# rush under gusts that never keep time, and the blade's edge humming in the strongest of them
+@group("ambience/glide_wind", 1, -20)
+def _(i, k):
+    gust = lambda rate, depth, base: {"type": "gain", "db": {"random": {"rate_hz": rate, "depth": depth}, "base": base}}
+    p = patch("", [L("rush", noise("pink"), None, 0, [hp(90), lp(1500), gust(0.7, 4, -2)]),
+                   L("air", noise("pink"), None, -7, [bp({"random": {"rate_hz": 0.9, "depth": 900}, "base": 2600}, 0.7), gust(1.6, 7, -3)]),
+                   L("body", noise("brown"), None, -3, [hp(60), lp(260), gust(0.5, 5, -2)]),
+                   L("edge", noise("pink"), None, -14, [bp({"random": {"rate_hz": 0.6, "depth": 140}, "base": 760}, 7), gust(0.8, 9, -4)])],
+              seed=1201, master=[], duration=12000)
+    p["master"]["loop"] = True
+    return p
+
+
 only = set(sys.argv[1:])
 for name, builders in G.items():
     if only and name not in only:
@@ -1839,6 +2022,7 @@ for name, builders in G.items():
     for i, build in enumerate(builders):
         p = build()
         clip = p["name"]
+        os.makedirs(os.path.dirname(os.path.join(OUT, clip)), exist_ok=True)
         with open(os.path.join(OUT, clip + ".json"), "w", encoding="utf-8", newline="\r\n") as f:
             json.dump(p, f, indent=2)
             f.write("\n")

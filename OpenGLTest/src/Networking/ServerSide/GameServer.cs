@@ -118,6 +118,7 @@ public sealed class GameServer : IDisposable
         _groups = new GroupSessions(_state);
         // It listens to the world's gardens for as long as both live
         _ = new GardenSessions(_state);
+        _ = new SceneSessions(_state);
         _sessions.PlayerLeft = player => _groups.OnLeft(player.Name);
         _state.World.RightClick.Taming.InGroupOf = (owner, player) => _groups.Groups.AreTogether(owner, player.Name);
         _state.World.ServerPlayers = _state.PlayerList;

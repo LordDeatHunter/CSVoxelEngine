@@ -60,6 +60,7 @@ using VoxelEngine.Simulation.Garden.Puzzles;
 using VoxelEngine.Simulation.Pyramids;
 using VoxelEngine.Simulation.RandomTicks;
 using VoxelEngine.Simulation.Smithing;
+using VoxelEngine.Simulation.Scenes;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.WorkStations;
@@ -339,6 +340,9 @@ public class World
     /// <summary>The Lost Gardens: their conquests (the other half of the site lock) and where they refuse building; a
     /// client's mirrors the ones players came near.</summary>
     public GardenManager Gardens { get; }
+
+    /// <summary>The scenes players are taken to watch (the authoritative side runs them).</summary>
+    public SceneStage Stage { get; } = new();
 
     /// <summary>The Lost Gardens' statues: what they hold, where they look and how they crumble; a client's mirrors its
     /// server's.</summary>
@@ -768,7 +772,7 @@ public class World
             Pyramids = new PyramidManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
                 _falling, Edits.PopUnsupportedAt), _caveMobs);
             Gardens = new GardenManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
-                _falling, Edits.PopUnsupportedAt));
+                _falling, Edits.PopUnsupportedAt), Stage);
             Statues = new GardenStatues(Gardens, _chunkManager, clientMode ? null : new TowerBlockWriter(_chunkManager,
                 _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt,
                 replaced: (x, y, z, before, after) => StatueCrumbles?.OnCellChanged(x, y, z, before, after)));
@@ -797,8 +801,7 @@ public class World
                 GardenEffects = new Effects.Garden.GardenEffects(Camera, _chunkManager, Gardens, Sounds, _fire, _leaves,
                     () => LocalAnglerId);
                 Gardens.Shown += GardenEffects.Play;
-                if (Gardens.Scenes is { } scenes)
-                    scenes.Watching += (_, record, floor, playing) => GardenEffects.ShowScene(record.Key, floor, playing);
+                Stage.Watching += (_, shots) => Camera.Scene.Show(shots);
             }
             // The temporary webs, and the dens' living side (authoritative only); built before the persistence, which
             // restores the webs still standing and the broodmothers' deaths
@@ -1134,7 +1137,7 @@ public class World
     internal void SkipScene()
     {
         if (_clientMode) RaiseIntent(WorldIntent.SceneSkip(Camera.Position, Camera.Forward));
-        else Gardens.Scenes?.Skip(Camera);
+        else Stage.Skip(Camera);
     }
 
     /// <summary>

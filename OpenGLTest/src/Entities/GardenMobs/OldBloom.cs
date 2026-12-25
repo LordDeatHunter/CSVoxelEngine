@@ -150,6 +150,17 @@ public sealed class OldBloom : GardenBoss
         _struckHeart = -1;
     }
 
+    /// <inheritdoc />
+    private protected override float[] TakeWounds() =>
+        [_hearts[0] / (float)FullHeart(0), _hearts[1] / (float)FullHeart(1), _hearts[2] / (float)FullHeart(2)];
+
+    /// <inheritdoc />
+    private protected override void ApplyWounds(float[] wounds)
+    {
+        Health = 0;
+        for (var i = 0; i < _hearts.Length; i++) Health += _hearts[i] = ShareOf(FullHeart(i), wounds[i]);
+    }
+
     /// <summary>
     /// The living heart a blow from <paramref name="from"/> lands on, or -1: the one that looks most toward it, of those
     /// that look its way at all, so a dead heart's side stays shut until the striker walks round. A blow from the stalk's

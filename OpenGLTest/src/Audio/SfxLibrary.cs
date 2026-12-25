@@ -173,6 +173,36 @@ public static class SfxLibrary
     /// <summary>A moss boar bellowing into its charge.</summary>
     public const string MossBoarBellowGroup = "moss_boar_bellow";
 
+    /// <summary>A woken statue's fist coming round.</summary>
+    public const string StatueSwingGroup = "statue_swing";
+
+    /// <summary>A thornling's claws, or a bloom's bite, through the air.</summary>
+    public const string ThornlingSwipeGroup = "thornling_swipe";
+
+    /// <summary>A moss boar throwing its tusks up.</summary>
+    public const string BoarGoreGroup = "boar_gore";
+
+    /// <summary>A moss boar running head first into a wall.</summary>
+    public const string BoarCrashGroup = "boar_crash";
+
+    /// <summary>A garden boss striking the hall's floor with its whole weight.</summary>
+    public const string GardenSlamGroup = "garden_slam";
+
+    /// <summary>A dead garden boss coming down.</summary>
+    public const string GardenFallGroup = "garden_fall";
+
+    /// <summary>The Old Bloom's vine sweeping round the hall.</summary>
+    public const string VineLashGroup = "vine_lash";
+
+    /// <summary>One of the Old Bloom's hearts bursting.</summary>
+    public const string HeartBurstGroup = "heart_burst";
+
+    /// <summary>The Antlered One's antlers swung sideways.</summary>
+    public const string AntlerSweepGroup = "antler_sweep";
+
+    /// <summary>The Antlered One's antlers ramming into stone.</summary>
+    public const string AntlerRamGroup = "antler_ram";
+
     /// <summary>A drift spore letting a lit seed go.</summary>
     public const string SporeShootGroup = "spore_shoot";
 

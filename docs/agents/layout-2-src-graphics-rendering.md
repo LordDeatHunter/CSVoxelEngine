@@ -439,7 +439,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PickupFxCodec.cs         # the PickupFx frame (item, rarity, position per pickup), bounds-checked, and which
                                #   queued pickups one player is sent (near)
       PickupNoteCodec.cs       # the OwnPickups frame (what the player itself picked up or was given), bounds-checked
-      GardenNetCodec.cs        # the GardenShow and GardenScene frames: what a Lost Garden's gates and keys do, a player's scene
+      GardenNetCodec.cs        # the GardenShow frame: what a Lost Garden's gates and keys do
+      SceneNetCodec.cs         # the Scene frame: the camera shots a player is taken to watch
       BlockFireCodec.cs        # the BlockFire frame (burning cells set with their clocks, or ended with the reason), bounds-checked
       BlockDamageCodec.cs      # the BlockDamage frame (mined cells: damage, bite face, the hit's share, natural wood), bounds-checked
       TreeFellCodec.cs         # the TreeFelled frame (pivot, direction, pivot-relative felled blocks), bounds-checked
@@ -498,7 +499,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   Start/Stop and the Pump (one thread), and dispatches each inbound message (Handle)
         Inbound.cs             # one frame a reader thread queued (a null payload: remove it)
         InventoryIntentRules.cs # GL-free: what the server accepts of an intent, against that player's inventory
-        GardenSessions.cs      # sends a garden's shows to the players near it and a scene's start and end to who watches it
+        GardenSessions.cs      # sends a garden's shows to the players near it
+        SceneSessions.cs       # sends a scene's shots, and its end, to the player who watches it
         GroupSessions.cs       # group actions and states, the per-tick share, groups.json saves
         IntentReplay.cs        # world and inventory intents replayed for their player and
                                #   answered (BlockCorrection, InventoryState, IntentResult)
@@ -702,8 +704,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GrappleLook.cs         # what is drawn of a hook (state, point, rope length), for the local and remote players
         GrappleRope.cs         # the drawn rope: its sag, points along the curve, the segment and hook matrices, and how it narrows near the eye
       Scenes/                  # the temporary camera of a scene, namespace VoxelEngine.Player.Scenes
-        SceneCamera.cs         # GL-free: cuts through black to a fixed shot, pushes in, cuts back by its own clock; Camera answers with it
-        SceneShot.cs           # one shot: from, to, look-at, field of view, seconds
+        SceneCamera.cs         # GL-free: cuts through black to a row of shots, cuts back by its own clock; Camera answers with it
+        SceneShot.cs           # one shot: from, to, look-at (and where to), field of view, seconds
         CameraSight.cs         # how far a camera may stand off before a block is in the way (the F5 rig and the scenes)
       Ledge/                   # the grippy gloves' ledge climb, namespace VoxelEngine.Player.Ledge
         LedgeClimb.cs          # GL-free hold state: grab, hang, climb, slide back, let go, stamina drain, the wire byte

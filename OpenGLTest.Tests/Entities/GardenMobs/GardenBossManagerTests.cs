@@ -77,6 +77,44 @@ public sealed class GardenBossManagerTests
     }
 
     [Theory]
+    [InlineData(OldBloom.EntityName, new[] { 1f, 0f, 0.4f })]
+    [InlineData(AntleredOne.EntityName, new[] { 0.4f })]
+    public void ItWakesWithTheWoundsASaveKeptAndAnEmptyHallHealsThem(string boss, float[] wounds)
+    {
+        var rig = Raise(boss);
+        var hall = rig.Arena with { Floor = rig.Arena.Floor + new Vector3(200f, 0f, 0f) };
+        Assert.True(rig.Manager.TryRaise(boss, hall, wounds));
+        var hurt = (GardenBoss)rig.Manager.Mobs[1];
+        Assert.Equal(wounds, rig.Manager.WoundsIn(hall));
+
+        rig.Fighters.Add(new StubTarget(StubTarget.EyeAt(hall.Floor + new Vector3(6f, 0f, 0f))));
+        rig.Tick();
+        Assert.False(hurt.Dormant);
+        var share = 0f;
+        foreach (var wound in wounds) share += wound / wounds.Length;
+        Assert.Equal(share, hurt.Health / (float)hurt.MaxHealth, 0.02f);
+        for (var i = 0; i < wounds.Length; i++) Assert.Equal(wounds[i], rig.Manager.WoundsIn(hall)![i], 0.02f);
+        Assert.Null(rig.Manager.WoundsIn(rig.Arena));
+
+        rig.Fighters.Clear();
+        Assert.True(rig.RunUntil(() => hurt.Dormant, GardenBossConfig.ResetSeconds + 1f));
+        Assert.Null(rig.Manager.WoundsIn(hall));
+        Assert.Equal(hurt.MaxHealth, hurt.Health);
+    }
+
+    [Fact]
+    public void WoundsThatAreNotItsOwnOrLeaveItNoLifeAreIgnored()
+    {
+        foreach (var bad in new float[][] { [], [0.5f], [0f, 0f, 0f], [0.5f, float.NaN, 1f], [2f, 1f, 1f] })
+        {
+            var rig = Raise(AntleredOne.EntityName);
+            var hall = rig.Arena with { Floor = rig.Arena.Floor + new Vector3(200f, 0f, 0f) };
+            Assert.True(rig.Manager.TryRaise(OldBloom.EntityName, hall, bad));
+            Assert.Null(rig.Manager.WoundsIn(hall));
+        }
+    }
+
+    [Theory]
     [InlineData(OldBloom.EntityName)]
     [InlineData(AntleredOne.EntityName)]
     public void ItsDefeatIsReportedOnceAndItsMarksDieWithIt(string boss)

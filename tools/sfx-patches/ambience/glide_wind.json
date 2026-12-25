@@ -1,0 +1,149 @@
+{
+  "name": "ambience/glide_wind",
+  "seed": 1201,
+  "duration": 12000,
+  "layers": [
+    {
+      "id": "rush",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 90,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1500,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.7,
+              "depth": 4
+            },
+            "base": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.9,
+              "depth": 900
+            },
+            "base": 2600
+          },
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 1.6,
+              "depth": 7
+            },
+            "base": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 60,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 260,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.5,
+              "depth": 5
+            },
+            "base": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "edge",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -14,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.6,
+              "depth": 140
+            },
+            "base": 760
+          },
+          "q": 7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.8,
+              "depth": 9
+            },
+            "base": -4
+          }
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

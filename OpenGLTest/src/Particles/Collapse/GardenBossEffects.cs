@@ -88,7 +88,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
             case GardenMarkKind.Slam:
                 Floor(at, 34, 5.5f);
                 Shake(JuiceConfig.GardenSlamShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.ExplosionGroup, at);
+                world.Sounds.PlayAt(SfxLibrary.GardenSlamGroup, at);
                 return;
             case GardenMarkKind.Boulder:
                 debris.Puff(at + new Vector3(0f, 0.6f, 0f), at, _stoneId, JuiceConfig.BoulderBurstChips,
@@ -99,7 +99,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
             case GardenMarkKind.AntlerSweep:
                 Floor(at, 8, 3f);
                 Shake(JuiceConfig.GardenSwingShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.SwooshGroup, at);
+                world.Sounds.PlayAt(SfxLibrary.AntlerSweepGroup, at);
                 return;
             case GardenMarkKind.HindKick:
                 Floor(at, 12, 4f);
@@ -124,12 +124,12 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 world.Sounds.PlayAt(SfxLibrary.BloomPeelGroup, chest);
                 return;
             case GardenBossCue.Lash:
-                world.Sounds.PlayAt(SfxLibrary.SwooshGroup, chest);
+                world.Sounds.PlayAt(SfxLibrary.VineLashGroup, chest);
                 return;
             case GardenBossCue.HeartLost:
                 debris.Spark(chest, JuiceConfig.GardenHeartColor, boss.BodyHalfExtent, 30, 8f, 0.17f);
                 Shake(JuiceConfig.GardenRoarShake, chest, eye);
-                world.Sounds.PlayAt(SfxLibrary.QuenchGroup, chest);
+                world.Sounds.PlayAt(SfxLibrary.HeartBurstGroup, chest);
                 return;
             case GardenBossCue.BackHit:
                 var rump = boss.Position - boss.Heading * boss.BodyHalfExtent * 1.3f;
@@ -146,7 +146,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 var brow = boss.Position + boss.Heading * GardenBossConfig.AntleredClearance;
                 debris.Puff(brow, brow, _stoneId, 26, 6f, JuiceConfig.GardenChipSize, Random.Shared, chunks.ColumnSource);
                 Shake(JuiceConfig.GardenSlamShake, brow, eye);
-                world.Sounds.PlayAt(SfxLibrary.ExplosionGroup, brow);
+                world.Sounds.PlayAt(SfxLibrary.AntlerRamGroup, brow);
                 return;
             case GardenBossCue.Wilt:
                 debris.Splat(boss.Feet + new Vector3(0f, 1f, 0f), JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 14, 3f, 0.16f);
@@ -156,7 +156,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 Floor(boss.Feet, 24, 4f);
                 debris.Splat(boss.Feet + new Vector3(0f, 0.6f, 0f), JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 26, 4.5f, 0.18f);
                 Shake(JuiceConfig.GardenSlamShake, boss.Feet, eye);
-                world.Sounds.PlayAt(SfxLibrary.ExplosionGroup, boss.Feet);
+                world.Sounds.PlayAt(SfxLibrary.GardenFallGroup, boss.Feet);
                 return;
         }
     }

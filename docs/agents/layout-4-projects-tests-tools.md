@@ -327,6 +327,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the lid: open while viewed, the wobble, the model's facing, no chunk quads (ChestLidTests),
                                #   the magnifying glass's gold and dimmed chests (ChestFilterTests)
     Garden/                    # what wakes a hidden garden mob and what does not, the pack's call, the garrison's cap
+    Scenes/                    # who a scene takes and when each is given back (SceneStageTests)
     Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
                                #   natural spawns refused inside (PyramidManagerTests)
     Garden/                    # GardenManagerTests: the lock and the placing rule in a real world too, the save, a client's copy,

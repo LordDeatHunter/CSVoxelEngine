@@ -630,8 +630,9 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
 - **The manager** raises one living boss to a hall, ticks its fight, bills the fight's blows and calls `Defeated(entityName,
   arena)` once per death. A boss sleeps (`Dormant`, no boss bar, unhurt) until a fighter is within `WakeRadius` of the
   middle or strikes it, its pool then scaled by the players in the hall (`HealthPerExtraPlayer` each). With the hall empty
-  for `ResetSeconds` it heals and sleeps in the middle again. A blow from outside the hall counts for nothing. It is never
-  saved: `GardenHalls` raises it again and sends it away (`LetGo`) when everybody has left.
+  for `ResetSeconds` it heals and sleeps in the middle again. A blow from outside the hall counts for nothing. Its
+  wounds alone are saved (`GardenBoss.Wounds`, a share of its health, or one a heart): `GardenHalls` raises it again, to wake
+  with them, and sends it away (`LetGo`) when everybody has left.
 - **Three classes share the job**, as for the Magma Elemental. `GardenBoss` is the body, the same on both sides: clips
   counted with the attacks, its state packed for the wire, its live marks. `GardenFight` (`BloomFight`, `AntlerFight`) is
   the authoritative side: who is in the hall, what each mark strikes, what the body does next. `GardenBossEffects` is the

@@ -1,7 +1,7 @@
 {
   "name": "Moss Boar",
-  "hitSfx": "dire_boar_hit",
-  "deathSfx": "dire_boar_death",
+  "hitSfx": "moss_boar_hit",
+  "deathSfx": "moss_boar_death",
   // The Lost Garden's overgrown boar (MossBoar, GardenMobConfig): paws the ground, charges in a straight line and stuns
   // itself on a wall. Spawned by the dungeon only (GardenMobManager), and by the Antlered One's hall to harry whoever
   // keeps away. Placeholder model from tools/generate-garden-mob-models.py (USER_TODO.md)

@@ -164,7 +164,7 @@ play (`EntityType.HitSfx`/`DeathSfx`, read through `Mob.HitSoundGroup`/`DeathSou
 warns and uses the default (`EntityLoader.ResolveSfx`). The shared families: `squish` (bugs, crabs, snails, spiders,
 the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards), `fish_hit` (fish, jellyfish, the
 shark), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
-(the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight) and `hit_plant`/`break_plant` (the
+(the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight), the Lost Garden's own (`statue_*`, `thornling_*`, `spitter_*`, `moss_boar_*`, `spore_*`) and `hit_plant`/`break_plant` (the
 corpse bloom, the sporeling); the tumbleweed snaps like dry sticks (`brush_hit`/`brush_death`); the goblin, slime, skeleton, boar, dire boar, crow, duck (`duck_hit`/`duck_death`, quacks) and camel
 (`camel_hit`/`camel_death`, gurgling groans) keep their own clips. A new mob
 needs no C# for its sounds. A platform mob's optional `landedOnSfx` (`EntityType.LandedOnSfx`) is the group a body
@@ -172,6 +172,15 @@ landing on it plays in place of a block's landing sound, already under a hop (`L
 `AudioConfig.LandPlatformMinDropBlocks`): the sky jellyfish's `jelly_bounce`. A mob's own landing from a height plays
 the landed-on block's `landSfx` (`Mob.TryTakeDryLanding`, `Mob.LandsAudibly`; see `landSfx` in
 `content-blocks-items.md`).
+
+**Boss music.** An entity file's `music` names a track of `assets/sfx/music` (`EntityType.Music`; an unknown one warns and is
+none). `Audio/BossMusic` plays the track of the nearest boss that fights within its `BossBarRange`
+(`BossSelection.MusicNear`), from its start, and fades it out once that boss is dead, asleep or far; the Music slider sets its
+loudness. Every client picks it from the bosses it mirrors, so nothing goes over the wire. A track is an .mp3 that runs on past
+its loop's end, with the loop's exact length in `tracks.json` (`MusicLibrary`): `MusicLoop` jumps back by that length, which
+hides the silence an encoder puts first. Both files come from `tools/sfx-patches/music/<track>.json` through `render.py`
+(README.md there). It is decoded in the background as soon as its boss is near, asleep or not. `MusicLoopTests`,
+`BossSelectionTests`.
 
 **Shared mob rules** live once in `Mob` (or a GL-free helper beside it), so each manager applies them
 with one call, and they run only in the authoritative simulation (singleplayer and the server; a

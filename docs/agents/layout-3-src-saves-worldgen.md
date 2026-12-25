@@ -360,6 +360,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   with a tell, set off by a player's step, hurting mobs too; the darts in flight
         PyramidMobRules.cs     # GL-free: when the desert's surface mummies spawn (night, rarely day) and sink (day, outside a
                                #   pyramid, their leave spent)
+      Scenes/                  # cutscenes, namespace VoxelEngine.Simulation.Scenes (see "Scenes" in player-systems.md)
+        SceneStage.cs, Scene.cs  # takes players to watch camera shots, spares them, gives each back once; one scene's clock
       SiteLocks.cs             # the world's one site lock over the pyramids and the Lost Gardens (ChunkManager.SiteLock)
       Garden/                  # the Lost Gardens' rules, namespace VoxelEngine.Simulation.Garden (see "Lost Gardens" in
                                #   layers-and-structures.md)
@@ -376,7 +378,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenGarrison.cs, GardenGarrisons.cs  # GL-free: who lives in an unfinished key or puzzle room; the ones standing there
         GardenHalls.cs         # raises the hall's boss when somebody comes near, lets it go when all have left
         GardenLife.cs          # wires fights, garrisons and halls to the world's garden mobs and bosses
-        GardenScenes.cs        # who watches a finished floor's scene and when they are back
+        GardenScenes.cs        # plays a finished floor's scene and opens its symbol gate in it
+        GardenSceneShot.cs     # that scene's shot of the gate, short of the first block in its way
         GardenShow.cs, GardenShowKind.cs  # one thing to show and sound of a garden, for every side with a screen
         GardenStatues.cs       # the gardens' statues: what they hold, sealed hands, turned heads, gazes, the crumbling, saves, the wire
         GardenStatue.cs        # one statue: its spot, cell, body yaw and what changed since it was carved

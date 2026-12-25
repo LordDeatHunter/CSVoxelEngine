@@ -114,6 +114,9 @@ public static class ContentRegistry
     internal static IReadOnlyDictionary<string, IReadOnlyList<string>> SfxGroups =
         new Dictionary<string, IReadOnlyList<string>>();
 
+    /// <summary>The music tracks by name (<see cref="MusicLibrary"/>), which an entity's <c>music</c> names.</summary>
+    internal static IReadOnlyDictionary<string, MusicTrack> MusicTracks = new Dictionary<string, MusicTrack>();
+
     /// <summary>
     /// Parses <c>data/items</c>, <c>data/blocks</c>, <c>data/loot</c> and every model they
     /// reference, assigns ids (air = 0, then blocks by name, then items by name) and publishes
@@ -127,6 +130,7 @@ public static class ContentRegistry
 
         ModelFiles = new ModelLoader(Path.Combine(assetsRoot, "models"), ContentFiles.JsonOptions);
         SfxGroups = SfxLibrary.Scan(Path.Combine(assetsRoot, "sfx"));
+        MusicTracks = MusicLibrary.Scan(Path.Combine(assetsRoot, "sfx"));
 
         var blockFiles = ContentFiles.JsonFilesIn(Path.Combine(assetsRoot, "data", "blocks"));
         var itemFiles = ContentFiles.JsonFilesIn(Path.Combine(assetsRoot, "data", "items"));
@@ -664,6 +668,7 @@ public static class ContentRegistry
         BiomeTintPending.Clear();
         ModelTintPending.Clear();
         SfxGroups = new Dictionary<string, IReadOnlyList<string>>();
+        MusicTracks = new Dictionary<string, MusicTrack>();
         ItemRegistry.Reset();
         EntityRegistry.Reset();
         ChestModel.Reset();

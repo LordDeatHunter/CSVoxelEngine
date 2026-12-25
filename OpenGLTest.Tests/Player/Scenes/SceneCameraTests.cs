@@ -15,14 +15,14 @@ public sealed class SceneCameraTests
     // Runs the scene to its end, checking every frame, and returns how long it held the player
     private static float Run(SceneCamera scene, float stopAt)
     {
-        scene.Play(Shot);
+        scene.Show([Shot]);
         float held = 0f, time = 0f;
         var viewing = scene.IsViewing;
         while (scene.IsActive && time < 60f)
         {
             Assert.True(!scene.IsViewing || scene.HoldsPlayer, "the player plays on while the screen shows the scene");
             if (scene.HoldsPlayer) held += Step;
-            if (time >= stopAt) scene.Stop();
+            if (time >= stopAt) scene.Show([]);
             var before = scene.Black;
             scene.Update(Step);
             time += Step;
@@ -43,5 +43,23 @@ public sealed class SceneCameraTests
         var stoppedAtOnce = Run(new SceneCamera(), 0f);
         Assert.InRange(whole, Shot.Seconds, Shot.Seconds + 1f);
         Assert.True(stoppedAtOnce <= stopped && stopped < whole, $"{stoppedAtOnce}, {stopped}, {whole}");
+    }
+
+    [Fact]
+    public void Its_shots_follow_each_other_in_sight_and_a_look_that_moves_ends_on_its_goal()
+    {
+        var scene = new SceneCamera();
+        var second = new SceneShot(new Vector3(40f, 9f, 0f), new Vector3(40f, 9f, 0f), new Vector3(0f, 9f, 0f), 40f, 2f, new Vector3(40f, 9f, 50f));
+        scene.Show([Shot, second]);
+        var sawFirst = false;
+        for (var t = 0f; t < Shot.Seconds + second.Seconds - 2f * Step; t += Step)
+        {
+            if (scene.IsViewing && scene.Fov == Shot.Fov) sawFirst = true;
+            if (scene.Fov == second.Fov) Assert.True(scene.IsViewing && scene.Black < 1f && Vector3.Distance(scene.Eye, second.From) < 0.01f);
+            scene.Update(Step);
+        }
+        Assert.True(sawFirst);
+        Assert.Equal(second.Fov, scene.Fov);
+        Assert.True(Vector3.Dot(scene.Direction, Vector3.UnitZ) > 0.99f, $"it looks along {scene.Direction}");
     }
 }

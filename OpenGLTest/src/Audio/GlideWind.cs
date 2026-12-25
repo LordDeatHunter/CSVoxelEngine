@@ -5,23 +5,22 @@ using VoxelEngine.UI;
 namespace VoxelEngine.Audio;
 
 /// <summary>
-/// The wind past an open glider: the rain bed's loop with its patter filtered out (<see cref="AudioConfig.WindSlowCutoffHz"/>),
-/// louder and brighter the faster the glide. Only the glider hears its own. Mixed on its own <see cref="AudioOutput"/>.
+/// The wind past an open glider: a seamless loop of its own (<see cref="AudioConfig.WindLoopPath"/>), louder and, by its
+/// low-pass, brighter the faster the glide. Only the glider hears its own. Mixed on its own <see cref="AudioOutput"/>.
 /// Never throws out of the constructor: without a loop or an audio device it stays silent.
 /// </summary>
 internal sealed class GlideWind : IDisposable
 {
-    private readonly RainAmbience.MuffledLoop? _loop;
+    private readonly MuffledLoop? _loop;
     private readonly AudioOutput? _output;
     private float _volume;
     private float _cutoff = AudioConfig.WindSlowCutoffHz;
 
-    /// <summary>Plays <paramref name="loop"/>, a reader of its own over the bed's samples; null for silence.</summary>
-    internal GlideWind(RainAmbience.MuffledLoop? loop)
+    internal GlideWind(string path = AudioConfig.WindLoopPath)
     {
-        if (loop == null) return;
         try
         {
+            var loop = MuffledLoop.Load(path);
             _output = new AudioOutput(loop.ToWaveProvider16());
             _loop = loop;
         }

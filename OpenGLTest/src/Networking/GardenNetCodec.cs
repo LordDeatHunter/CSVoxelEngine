@@ -1,14 +1,12 @@
 using System.IO;
 using VoxelEngine.Simulation.Garden;
-using VoxelEngine.WorldGen.Garden;
 
 namespace VoxelEngine.Networking;
 
 /// <summary>
-/// The frames that tell a client what a Lost Garden does, the only writer and reader of their fields. A garden goes as its
+/// The frame that tells a client what a Lost Garden does, the only writer and reader of its fields. A garden goes as its
 /// key (three ints: the grid cell and the set). <see cref="NetMessage.GardenShow"/>: the key, then <c>(byte kind, int index,
-/// int player)</c>, the index a doorway's or a space's by the kind. <see cref="NetMessage.GardenScene"/>: the key, then
-/// <c>(byte floor, bool playing)</c>. The readers refuse an unknown kind, a negative index and a floor without a symbol gate
+/// int player)</c>, the index a doorway's or a space's by the kind. The reader refuses an unknown kind and a negative index
 /// as <see cref="InvalidDataException"/>; an index the garden's layout lacks parses, and shows nothing.
 /// </summary>
 public static class GardenNetCodec
@@ -30,22 +28,6 @@ public static class GardenNetCodec
         if (kind > GardenShowKind.VinesFalling) throw new InvalidDataException($"garden show {(byte)kind}");
         if (index < 0) throw new InvalidDataException($"garden show at {index}");
         return new GardenShow(kind, garden, index, player);
-    }
-
-    public static void WriteScene(PacketWriter writer, (int CellX, int CellZ, int Set) garden, int floor, bool playing)
-    {
-        WriteKey(writer, garden);
-        writer.Write((byte)floor);
-        writer.Write(playing);
-    }
-
-    public static ((int CellX, int CellZ, int Set) Garden, int Floor, bool Playing) ReadScene(PacketReader reader)
-    {
-        var garden = ReadKey(reader);
-        var floor = reader.ReadByte();
-        var playing = reader.ReadBool();
-        if (floor is < 1 or > GardenLayout.UpperFloors) throw new InvalidDataException($"garden scene on floor {floor}");
-        return (garden, floor, playing);
     }
 
     private static void WriteKey(PacketWriter writer, (int CellX, int CellZ, int Set) key)

@@ -73,7 +73,7 @@ OpenGLTest/
       ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the circle screen, pick a tab or row,
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components
-      WorldAmbience.cs         # the surface ambience, the rain bed and the glider's wind, driven from the frame's lighting while a world plays, silenced on the menus;
+      WorldAmbience.cs         # the surface ambience, the rain bed, the glider's wind and the bosses' music, driven from the frame's lighting while a world plays, silenced on the menus;
                                #   starts the ambience decode once the first world's ready sphere has meshed
       LoadingCover.cs          # the loading screen over a playing world: advances its mosaic reveal, draws it, releases
                                #   what the reveal held
@@ -93,7 +93,11 @@ OpenGLTest/
       AmbienceManager.cs       # the surface ambience: random day/night clips, decoded once LoadClips asks, faded out underground and under water
       AmbienceScheduler.cs     # when the next ambience clip starts and from which pool (device-free, tested)
       RainAmbience.cs          # the rain loop: as loud as the eye's rain, faded by depth and through the clouds, muffled by sky light
-      GlideWind.cs             # the wind past an open glider: the rain loop low-passed, louder and brighter with the speed
+      GlideWind.cs             # the wind past an open glider: its own loop, louder and brighter with the speed
+      MuffledLoop.cs           # a 16-bit .wav looped through a stereo low-pass (the rain, the wind), and its reader
+      BossMusic.cs             # plays the nearest fighting boss's track, decoded in the background, faded in and out
+      MusicLoop.cs             # a decoded track going round without a seam; moves its loudness every sample
+      MusicLibrary.cs          # the tracks under assets/sfx/music and their loops' lengths (tracks.json; MusicTrack)
       AudioDevice.cs           # the shared OpenAL Soft device and context (refcounted; natives for Windows, Linux, macOS);
                                #   asks for or forbids HRTF (SetHrtf, live through alcResetDeviceSOFT) and logs its status;
                                #   moves to the system's new default output (FollowDefaultOutput)
@@ -811,7 +815,6 @@ OpenGLTest/
         GardenHeartShapes.cs   # a gate's center tile cut into the pieces that move: the lock's plate, petals, knot, sigil lines
         GardenHeartMotion.cs   # the pose (GardenPose) of each piece and of the turning key over the opening
         GardenKeyView.cs       # one floating small key as drawn this frame
-        GardenSceneShot.cs     # the floor scene's shot of the symbol gate, short of the first block in its way
       Lighting/                # the block-light palette, its two-slot tint code and the campfire flicker
         BlockLightPalette.cs   # GL-free 8-slot block-light color palette (slot 0 = the default warm torch color)
         LightFlicker.cs        # GL-free per-cell flicker phase + curve for the campfire point lights
@@ -886,7 +889,7 @@ OpenGLTest/
                                #   primed TNT, falling blocks, damage numbers, the entity animator and clips
       AnimationClip.cs         # GL-free Blockbench keyframe clip: per-bone rotation/position/scale
                                #   tracks, linear/catmull-rom/step, loop/once/hold, timeline events
-      BossSelection.cs         # GL-free pick of the boss the HUD's boss bar shows: the nearest living IsBoss mob within its
+      BossSelection.cs         # GL-free pick of the boss the HUD's boss bar shows and of the one whose music plays: the nearest living IsBoss mob within its
                                #   BossBarRange (the sandworm's unlimited, the Skeleton King's MobConfig.SkeletonKingBossBarRangeBlocks)
       ContactDamage.cs         # GL-free: which harmful blocks (a cactus, thorns) a body box touches
       ContactTicker.cs         # one body's contact clock: resting pricks per interval, thorn pricks as it moves

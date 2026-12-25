@@ -846,12 +846,16 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
   boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
   molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.
-- [ ] **Leaf glider** - `glider_open` and `glider_fold` are sfxer patches; the wind past it is the rain loop
-  (`ambience/rain_loop.wav`) low-passed until only its rush is left (`Audio/GlideWind`). Wanted: a seamless wind loop.
+- [ ] **Leaf glider** - `glider_open`, `glider_fold` and the wind past it (`ambience/glide_wind.wav`, a seamless loop) are
+  sfxer patches. Wanted: a recorded rush of wind.
 - [ ] **Garden bosses** - `old_bloom_hit`, `old_bloom_death`, `bloom_cry`, `bloom_peel`, `antlered_one_hit`,
   `antlered_one_death`, `antlered_roar` and `root_burst` are synthesized. The voices are the weak part: sfxer's judge still
-  hears a whir or a zap in the cry and the roar. Wanted: a real stag's roar pitched down, and a creaking, breathy moan. The
-  slams, the crash and the falls borrow `explosion`, a dead heart `quench`, the sweeps `swoosh`.
+  hears a whir or a zap in the cry and the roar. Wanted: a real stag's roar pitched down, and a creaking, breathy moan.
+  Their blows (`garden_slam`, `garden_fall`, `vine_lash`, `antler_sweep`, `antler_ram`, `heart_burst`) are patches too.
+- [ ] **Lost Garden room mobs** - `statue_swing`, `statue_hit`, `statue_death`, `thornling_swipe`, `thornling_hit`,
+  `thornling_death`, `spitter_hit`, `spitter_death`, `boar_gore`, `boar_crash`, `moss_boar_hit`, `moss_boar_death` and
+  `spore_hit`, sfxer patches (the boar's voice is the dire boar's recording, slowed). The judge hears a drum or a shot in the
+  statue's hits and a crow in the thornling's. Wanted: recorded stone knocks and a small dry shriek.
 - [ ] **Lost Garden puzzles** - `garden_note_<color>` (six, a pentatonic scale), `garden_flowers_close` (a sad falling chord,
   also for wrong dials), `garden_dial_turn`, `garden_pull_stone`, `garden_puzzle_solved`, `garden_scratching`,
   `garden_channel_turn`, `garden_channel_flow`, `garden_tile_light` and `garden_tile_fall`, sfxer patches. Wanted: real

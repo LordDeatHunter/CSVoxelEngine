@@ -6,6 +6,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Scenes;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Sky;
@@ -43,8 +44,8 @@ public sealed class GardenManager
     private bool _restoring;
 
     /// <summary>The authoritative side's gardens, which write their blocks through <paramref name="writer"/>; without one, a
-    /// client's mirror.</summary>
-    public GardenManager(TowerBlockWriter? writer)
+    /// client's mirror. Its floors' scenes play on <paramref name="stage"/>, which the world runs.</summary>
+    public GardenManager(TowerBlockWriter? writer, SceneStage? stage = null)
     {
         if (writer == null) return;
         _writer = writer;
@@ -53,7 +54,7 @@ public sealed class GardenManager
         Fights = new GardenFights(_gates);
         Garrisons = new GardenGarrisons();
         Halls = new GardenHalls();
-        Scenes = new GardenScenes();
+        Scenes = new GardenScenes(stage ?? new SceneStage());
     }
 
     /// <summary>The fights of the fight rooms; null on a client.</summary>
@@ -268,12 +269,15 @@ public sealed class GardenManager
         List<StationSaveData.GardenData>? saved = null;
         foreach (var record in _records.Values)
         {
-            if (!record.Conquered && !record.Progress.IsStarted) continue;
+            var beaten = record.Conquered ? null : Garrisons?.Capture(record);
+            var wounds = record.Conquered ? null : Halls?.Capture(record);
+            if (!record.Conquered && !record.Progress.IsStarted && beaten == null && wounds == null) continue;
             var data = new StationSaveData.GardenData { Cell = [record.Key.CellX, record.Key.CellZ, record.Key.Set] };
             if (!record.Conquered)
             {
                 data.Unconquered = true;
                 (data.Rooms, data.Keys, data.Gates) = record.Progress.Capture();
+                (data.Beaten, data.BossWounds) = (beaten, wounds);
             }
             (saved ??= []).Add(data);
         }
@@ -304,6 +308,8 @@ public sealed class GardenManager
         if (data.Unconquered)
         {
             record.Progress.Restore(data.Rooms, data.Keys, data.Gates);
+            Garrisons?.Restore(record, data.Beaten);
+            Halls?.Restore(record, data.BossWounds);
             foreach (var link in record.Site.Layout.Links)
                 if (record.Progress.HasOpened(link.Index)) GardenGates.Clear(record, link);
             return;

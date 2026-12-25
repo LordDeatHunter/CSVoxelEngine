@@ -12,8 +12,8 @@ namespace VoxelEngine.Simulation.Garden;
 /// Runs the Lost Garden's bosses, the <see cref="OldBloom"/> and the <see cref="AntleredOne"/>: raises one in its hall
 /// (<see cref="TryRaise"/>), ticks its fight and bills the fight's blows, keeps the room mobs it calls
 /// (<see cref="SpawnAdd"/>) and reports its death once (<see cref="Defeated"/>). A boss sleeps until somebody comes, heals
-/// and sleeps again when its hall stands empty, never fades out and is never saved: whoever owns the dungeon raises it
-/// again. A boss made by a plain forced spawn (a scenario, a test) finds its hall by itself
+/// and sleeps again when its hall stands empty, never fades out and is never saved: whoever owns the dungeon keeps its
+/// wounds (<see cref="WoundsIn"/>) and raises it again. A boss made by a plain forced spawn (a scenario, a test) finds its hall by itself
 /// (<see cref="GardenArenaSurvey"/>). Main thread only.
 /// </summary>
 public sealed class GardenBossManager : RealmMobManager<GardenBoss>
@@ -50,9 +50,10 @@ public sealed class GardenBossManager : RealmMobManager<GardenBoss>
 
     /// <summary>
     /// Raises the boss named <paramref name="entityName"/>, asleep, in the middle of <paramref name="arena"/>. False for a
-    /// name that is no garden boss, a hall that has one already (a dying one too), or with no room under the mob cap.
+    /// name that is no garden boss, a hall that has one already (a dying one too), or with no room under the mob cap. It wakes
+    /// with <paramref name="wounds"/> (<see cref="GardenBoss.Wounds"/>) when a save kept some.
     /// </summary>
-    public bool TryRaise(string entityName, GardenArena arena)
+    public bool TryRaise(string entityName, GardenArena arena, float[]? wounds = null)
     {
         foreach (var other in Mobs)
             if (other.Arena is { } taken && arena.Contains(taken.Floor)) return false;
@@ -60,7 +61,16 @@ public sealed class GardenBossManager : RealmMobManager<GardenBoss>
             return false;
         boss.Enter(arena);
         boss.Fight!.Random = Random;
+        boss.KeepWounds(wounds);
         return true;
+    }
+
+    /// <summary>What a fight has left of the living boss of <paramref name="arena"/>; null for a whole one, or none.</summary>
+    public float[]? WoundsIn(GardenArena arena)
+    {
+        foreach (var boss in Mobs)
+            if (!boss.IsDying && !boss.IsDead && boss.Arena is { } own && arena.Contains(own.Floor)) return boss.Wounds;
+        return null;
     }
 
     /// <summary>Lets the living boss of <paramref name="arena"/> and the mobs it called fade away, without loot and without a

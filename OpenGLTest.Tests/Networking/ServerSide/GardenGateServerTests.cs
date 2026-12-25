@@ -90,10 +90,10 @@ public sealed class GardenGateServerTests : IDisposable
         Assert.True(hasty.Status.Health < before);
 
         _server.TickUntil(() => !patient.InScene, "the scene never ended");
-        _server.TickUntil(() => _server.InboxOf(patientClient).GardenScenes.Count == 2, "the client was never given back");
-        Assert.Equal(new[] { true, false }, _server.InboxOf(patientClient).GardenScenes);
-        Assert.Equal(new[] { true, false }, _server.InboxOf(hastyClient).GardenScenes);
-        Assert.Empty(_server.InboxOf(outsideClient).GardenScenes);
+        _server.TickUntil(() => _server.InboxOf(patientClient).Scenes.Count == 2, "the client was never given back");
+        Assert.Equal(new[] { true, false }, _server.InboxOf(patientClient).Scenes);
+        Assert.Equal(new[] { true, false }, _server.InboxOf(hastyClient).Scenes);
+        Assert.Empty(_server.InboxOf(outsideClient).Scenes);
 
         // The gate opened before all of them, the one outside too
         var gate = record.Site.Layout.SymbolGateOf(1).Index;

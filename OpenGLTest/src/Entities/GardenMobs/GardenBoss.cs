@@ -113,14 +113,43 @@ public abstract class GardenBoss : RealmMob
     /// <summary>The fight it fights in <paramref name="arena"/>.</summary>
     private protected abstract GardenFight CreateFight(in GardenArena arena);
 
-    /// <summary>Wakes for a fight against <paramref name="players"/> players, its pool scaled to them and whole.</summary>
+    /// <summary>Wakes for a fight against <paramref name="players"/> players, its pool scaled to them and whole but for the
+    /// wounds it kept (<see cref="KeepWounds"/>).</summary>
     internal void Wake(int players)
     {
         Players = Math.Clamp(players, 1, GardenBossConfig.MaxScaledPlayers);
         Dormant = false;
         Provoked = false;
         Restore();
+        if (_keptWounds is { } wounds) ApplyWounds(wounds);
+        _keptWounds = null;
     }
+
+    // Wounds of a fight the world closed on, taken as it wakes
+    private float[]? _keptWounds;
+
+    /// <summary>What its fight has left of it, as shares of its full health for a save: one, or one a heart. Asleep, the
+    /// wounds it will wake with; null for a whole one.</summary>
+    internal float[]? Wounds => Dormant ? _keptWounds : Health < MaxHealth ? TakeWounds() : null;
+
+    /// <summary>Lets it wake with <paramref name="wounds"/> (<see cref="Wounds"/>). Ones that are not its own, or leave it
+    /// no life, are ignored.</summary>
+    internal void KeepWounds(float[]? wounds)
+    {
+        if (wounds?.Length != TakeWounds().Length || !Array.TrueForAll(wounds, static w => w is >= 0f and <= 1f)
+            || Array.TrueForAll(wounds, static w => w == 0f)) return;
+        _keptWounds = wounds;
+    }
+
+    /// <summary>The share of its full health left, in the parts it is counted in.</summary>
+    private protected virtual float[] TakeWounds() => [Health / (float)MaxHealth];
+
+    /// <summary>Sets its health to <paramref name="wounds"/>, which hold some life.</summary>
+    private protected virtual void ApplyWounds(float[] wounds) => Health = ShareOf(MaxHealth, wounds[0]);
+
+    /// <summary>A share of <paramref name="full"/> health points, never none for a share that is some.</summary>
+    private protected static int ShareOf(int full, float share) =>
+        share <= 0f ? 0 : Math.Clamp((int)MathF.Round(full * share), 1, full);
 
     /// <summary>Goes back to sleep on the middle of the floor, whole again: a reset.</summary>
     internal void Rest()

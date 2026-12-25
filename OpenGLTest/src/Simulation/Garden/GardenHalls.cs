@@ -9,8 +9,8 @@ namespace VoxelEngine.Simulation.Garden;
 
 /// <summary>
 /// The gardens' boss halls, on the authoritative side: the boss of an unconquered garden stands asleep in its hall whenever
-/// a player is near, and is let go once everybody is far off again. A boss is never saved, so a loaded world raises it anew,
-/// whole. Its death conquers the garden (<see cref="GardenManager.BossDefeated"/>). The boss itself comes from the world's
+/// a player is near, and is let go once everybody is far off again. A boss is never saved itself, but the wounds of one that
+/// was fighting are (<see cref="Capture"/>), and the one raised after the reload wakes with them. Its death conquers the garden (<see cref="GardenManager.BossDefeated"/>). The boss itself comes from the world's
 /// boss manager through two hooks; without them no hall has one. Main thread only.
 /// </summary>
 public sealed class GardenHalls
@@ -18,13 +18,30 @@ public sealed class GardenHalls
     // The hall's walls swell a little into its box
     private const float WallMargin = 1f;
 
-    /// <summary>Raises the named boss in a hall; false when the hall is not loaded or has one already.
-    /// <c>GardenBossManager.TryRaise</c>.</summary>
-    public Func<string, GardenArena, bool>? RaiseBoss { get; set; }
+    // The wounds a save left the bosses of gardens nobody came near since
+    private readonly Dictionary<GardenRecord, float[]> _wounds = [];
+
+    /// <summary>Raises the named boss in a hall, to wake with the wounds given (null for whole); false when the hall is not
+    /// loaded or has one already. <c>GardenBossManager.TryRaise</c>.</summary>
+    public Func<string, GardenArena, float[]?, bool>? RaiseBoss { get; set; }
 
     /// <summary>Lets the boss of a hall go without a defeat; does nothing for an empty hall.
     /// <c>GardenBossManager.LetGo</c>.</summary>
     public Action<GardenArena>? LetBossGo { get; set; }
+
+    /// <summary>What a fight has left of the boss of a hall (<see cref="GardenBoss.Wounds"/>), null for a whole one or none.
+    /// <c>GardenBossManager.WoundsIn</c>.</summary>
+    public Func<GardenArena, float[]?>? WoundsIn { get; set; }
+
+    /// <summary>The wounds of the record's boss for the save, null when it is whole.</summary>
+    internal float[]? Capture(GardenRecord record) =>
+        _wounds.GetValueOrDefault(record) ?? WoundsIn?.Invoke(ArenaOf(record.Site));
+
+    /// <summary>Keeps the <paramref name="wounds"/> <see cref="Capture"/> took for the boss's next raising.</summary>
+    internal void Restore(GardenRecord record, float[]? wounds)
+    {
+        if (wounds != null) _wounds[record] = wounds;
+    }
 
     internal void Update(GardenRecord record, IReadOnlyList<IMobTarget> targets)
     {
@@ -34,7 +51,9 @@ public sealed class GardenHalls
         for (var i = 0; i < targets.Count; i++)
             nearest = MathF.Min(nearest, Vector3.DistanceSquared(targets[i].Eye, arena.Floor));
         if (nearest <= GardenPlayConfig.BossRaiseBlocks * GardenPlayConfig.BossRaiseBlocks)
-            RaiseBoss(BossOf(record.Site), arena);
+        {
+            if (RaiseBoss(BossOf(record.Site), arena, _wounds.GetValueOrDefault(record))) _wounds.Remove(record);
+        }
         else if (nearest > GardenPlayConfig.BossLetGoBlocks * GardenPlayConfig.BossLetGoBlocks) Abandon(record);
     }
 

@@ -280,7 +280,7 @@ internal sealed class IntentReplay
                 return player.WornGrapple is { Strike: not null } hook && player.Grapple.TryStrike(_state.Elapsed)
                        && HookStrikes.ForPlayer(_state.World, context, hook);
             case NetIntentKind.SceneSkip:
-                _state.World.Gardens.Scenes?.Skip(player);
+                _state.World.Stage.Skip(player);
                 return true;
             case NetIntentKind.RailSteer:
                 _state.World.Railway.Steer(player.Id, CartInput.Unpack(intent.Material), intent.Direction);

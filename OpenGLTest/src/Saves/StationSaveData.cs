@@ -217,6 +217,13 @@ public sealed class StationSaveData
 
         /// <summary>The gates that were opened, by their doorway's index.</summary>
         public int[]? Gates { get; set; }
+
+        /// <summary>The beaten mobs of the rooms not finished yet, each as <c>int[2]</c> (room, place in its garrison).</summary>
+        public int[][]? Beaten { get; set; }
+
+        /// <summary>What a fight that was still on had left of the boss, as shares of its full health: one, or one a
+        /// heart. Absent for a whole boss.</summary>
+        public float[]? BossWounds { get; set; }
     }
 
     /// <summary>What changed about one garden statue (see <see cref="Simulation.Garden.GardenStatues"/>).</summary>

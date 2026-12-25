@@ -162,6 +162,8 @@ public static class SettingsRows
             () => GameSettings.AmbienceVolume, v => GameSettings.AmbienceVolume = v),
         new SliderRow("Audio", "SFX", 0f, 1f, 2, "",
             () => GameSettings.SfxVolume, v => GameSettings.SfxVolume = v),
+        new SliderRow("Audio", "Music", 0f, 1f, 2, "",
+            () => GameSettings.MusicVolume, v => GameSettings.MusicVolume = v),
         new ToggleRow("Audio", "3D Audio (Headphones)",
             () => GameSettings.Hrtf, v => GameSettings.Hrtf = v),
 

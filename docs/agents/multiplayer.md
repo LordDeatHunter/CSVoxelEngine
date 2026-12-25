@@ -808,12 +808,12 @@ same `GardenSite` from those and predicts the lock and the placing rule with it 
 `layers-and-structures.md`; `GameServerTests.AConqueredGardenOpensForEveryClientIncludingOneThatJoinsLater`). The
 server decides either way, so a click before the first snapshot of a garden is refused there.
 
-**Lost Garden gates and scenes (version 193).** `GardenShow` (114, `GardenNetCodec`: the garden's key, a kind, the doorway's or
+**Lost Garden gates (version 193) and scenes (version 198).** `GardenShow` (114, `GardenNetCodec`: the garden's key, a kind, the doorway's or
 space's index, the player who took a key) goes at once to every player within `GardenPlayConfig.ShowRadiusBlocks`
 (`ServerSide/GardenSessions`), so all see a gate move at the same moment and before its cells go; a player who comes later
-sees the open doorway. `GardenScene` (115: key, floor, playing) goes to the one player who is taken to a floor's scene or let
-go. While `ServerPlayer.InScene` the server refuses every intent but a letting go and `SceneSkip` (38), which it refuses from
-anybody else. `GardenGateServerTests`, `GardenNetCodecTests`.
+sees the open doorway. `Scene` (115, `SceneNetCodec`: the camera's shots, none for the end) goes to the one player who is taken
+to a scene, whatever part of the game plays it, or let go (`ServerSide/SceneSessions`). While `ServerPlayer.InScene` the server refuses every intent but a letting go and `SceneSkip` (38), which it refuses from
+anybody else. `GardenGateServerTests`, `GardenNetCodecTests`, `SceneNetCodecTests`.
 
 The traps' darts and the curse bolts reach clients like every projectile.
 

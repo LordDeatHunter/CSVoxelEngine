@@ -59,6 +59,26 @@ public sealed class BossSelectionTests
     }
 
     [Fact]
+    public void ABosssMusicIsHeardWhileItFightsAndOneThatFightsDrownsOutOneAsleep()
+    {
+        static EntityType With(string? music) =>
+            new()
+            {
+                Name = "singer", DisplayName = "Singer", MaxHealth = 10, Music = music,
+                Model = EntityRegistry.Require("slime").Model, ModelPath = EntityRegistry.Require("slime").ModelPath,
+            };
+        var asleep = new Singer(With("lullaby"), new Vector3(3f, 0f, 0f), fights: false);
+        var fighting = new Singer(With("battle"), new Vector3(9f, 0f, 0f), fights: true);
+        var mute = new Singer(With(null), new Vector3(1f, 0f, 0f), fights: true);
+
+        Assert.Null(BossSelection.MusicNear(new List<Mob> { mute }, Vector3.Zero));
+        Assert.Equal(("lullaby", false), BossSelection.MusicNear(new List<Mob> { mute, asleep }, Vector3.Zero));
+        Assert.Equal(("battle", true), BossSelection.MusicNear(new List<Mob> { asleep, mute, fighting }, Vector3.Zero));
+        fighting.BeginDying();
+        Assert.Equal(("lullaby", false), BossSelection.MusicNear(new List<Mob> { asleep, fighting }, Vector3.Zero));
+    }
+
+    [Fact]
     public void ABossBarRespectsItsRange()
     {
         const float range = 20f;
@@ -75,10 +95,20 @@ public sealed class BossSelectionTests
     }
 
     /// <summary>A boss whose bar shows only within <c>range</c> blocks of the viewer.</summary>
-    private sealed class RangedBoss(Vector3 position, float range) : Mob(EntityRegistry.Require("slime"), position)
+    private sealed class RangedBoss(Vector3 position, float range) : Statue(EntityRegistry.Require("slime"), position)
     {
         public override bool IsBoss => true;
         public override float BossBarRange => range;
+    }
+
+    /// <summary>A boss that fights or sleeps.</summary>
+    private sealed class Singer(EntityType type, Vector3 position, bool fights) : Statue(type, position)
+    {
+        public override bool IsBoss => fights;
+    }
+
+    private abstract class Statue(EntityType type, Vector3 position) : Mob(type, position)
+    {
         public override float BodyHalfExtent => 0.5f;
         public override float BodyHalfHeight => 0.5f;
         public override float HeadAboveCenter => 0.5f;

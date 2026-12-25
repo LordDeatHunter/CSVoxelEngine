@@ -43,7 +43,7 @@ internal sealed class GardenMobEffects(World world, BlockDebrisSystem debris)
             Sound(SfxLibrary.StatueStepGroup, mob);
             Shake(GardenMobConfig.StepShakeStrength, distance);
         }
-        if (cues.HasFlag(GardenCue.Swing)) Sound(SfxLibrary.SwooshGroup, mob);
+        if (cues.HasFlag(GardenCue.Swing)) Sound(SwingOf(mob), mob);
         if (cues.HasFlag(GardenCue.Slam))
         {
             debris.Spark(ground, GardenMobConfig.StoneChipColor, GardenMobConfig.StatueSlamRadius * 0.6f, 26, 4.5f, 0.12f);
@@ -69,7 +69,7 @@ internal sealed class GardenMobEffects(World world, BlockDebrisSystem debris)
         if (cues.HasFlag(GardenCue.Stun))
         {
             debris.Spark(front, GardenMobConfig.StoneChipColor, mob.BodyHalfExtent, 16, 3.5f, 0.1f);
-            Sound(BlockSounds.LandStoneGroup, mob);
+            Sound(SfxLibrary.BoarCrashGroup, mob);
             Shake(GardenMobConfig.BoarStunShakeStrength, distance);
         }
     }
@@ -87,6 +87,13 @@ internal sealed class GardenMobEffects(World world, BlockDebrisSystem debris)
             Sound(SfxLibrary.SporeShootGroup, mob);
         }
     }
+
+    private static string SwingOf(GardenMob mob) => mob switch
+    {
+        WokenStatue => SfxLibrary.StatueSwingGroup,
+        MossBoar => SfxLibrary.BoarGoreGroup,
+        _ => SfxLibrary.ThornlingSwipeGroup,
+    };
 
     private void Sound(string group, GardenMob mob) => world.Sounds.PlayAt(group, mob.Position);
 

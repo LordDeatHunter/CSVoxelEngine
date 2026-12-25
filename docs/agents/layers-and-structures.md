@@ -771,19 +771,20 @@ keeps a `GardenRecord` per garden a player came near.
   in every unfinished key and puzzle room somebody comes near (`GardenGarrison`, a pure rule of site and room: two or
   three of any kind for a key, one or two small ones for a puzzle, only spores where things are counted, none on the safe path
   or the climb), on free ground (`GardenSpots`). One that was beaten
-  stays gone for the session, one let go because everybody left comes back, a finished room gets none; rest and fight rooms,
+  stays gone, one let go because everybody left comes back, a finished room gets none; rest and fight rooms,
   hubs and halls have none. `GardenHalls` raises the hall's boss (`BossOf`) once somebody is within `BossRaiseBlocks` and lets it
-  go beyond `BossLetGoBlocks`; its death conquers the garden, which opens the treasury. Neither is ever saved: both are raised
-  again after a load. All of it is asked on the authoritative side and needs loaded chunks.
-- *The floor scene.* `GardenScenes`: a beat after a floor's last room every living player inside watches its symbol gate open.
-  `IMobTarget.InScene` spares them: no damage (`PlayerHealth.Spared`), no hit, shove or push, no mob notices them, and a server
+  go beyond `BossLetGoBlocks`; its death conquers the garden, which opens the treasury. Neither body is ever saved: both are raised
+  again after a load, but the beaten posts of unfinished rooms and a fighting boss's wounds are (`GardenData.Beaten`,
+  `BossWounds`). All of it is asked on the authoritative side and needs loaded chunks.
+- *The floor scene.* `GardenScenes`: a beat after a floor's last room every living player inside watches its symbol gate open,
+  on the world's `SceneStage` (see "Scenes" in `player-systems.md`). `IMobTarget.InScene` spares them: no damage (`PlayerHealth.Spared`), no hit, shove or push, no mob notices them, and a server
   takes only a letting go or `SceneSkip` from them. The clock alone ends it; a skip, a death or a leaving ends it for that
   player. With nobody inside the gate just opens. Not saved: a finished floor with a shut gate plays it on the next visit.
 - *What is seen.* Everything that moves is one `GardenShow` (`GardenManager.Shown`), played by `Effects/Garden/GardenEffects`
   on every side with a screen: a `GardenGateShow` takes the cells out of the chunk mesh (`SwingingCells`) and `GardenPass`
   draws them from their own block models, the heart cut out of its tile (`GardenHeartShapes`, `GardenHeartMotion`), the
-  leaves browning and shrinking ring by ring (`GardenWither`). The scene's view is `Player/Scenes/SceneCamera`, a reusable
-  temporary camera, on the shot of `GardenSceneShot`, which stays short of the first block in its way.
+  leaves browning and shrinking ring by ring (`GardenWither`). The scene's shot is
+  `GardenSceneShot`'s, which stays short of the first block in its way.
 
 What was done is saved with the conquests (`StationSaveData.Gardens`; a running fight or opening is not: opened gates are
 swept and vines cleared on load). The station snapshot carries every tracked garden as the few numbers its site is built from

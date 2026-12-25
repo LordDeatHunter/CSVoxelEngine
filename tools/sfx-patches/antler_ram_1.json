@@ -1,0 +1,297 @@
+{
+  "name": "antler_ram_1",
+  "seed": 1191,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "trunk",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.95,
+        "damping": 0.35,
+        "mode_count": 30,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0,
+      "fx": []
+    },
+    {
+      "id": "rock",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.8,
+        "damping": 0.3,
+        "mode_count": 34,
+        "strike": {
+          "hardness": 0.9,
+          "position": 0.28
+        }
+      },
+      "gain_db": -1,
+      "fx": []
+    },
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 140.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            320,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "snap",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2100,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            28,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "boughs",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              210
+            ],
+            [
+              520,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          450,
+          4200
+        ],
+        "decay_ms": [
+          5,
+          32
+        ],
+        "q": 3,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1100,
+          "q": 0.5,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            520,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 15
+    },
+    {
+      "id": "stuck",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              34
+            ],
+            [
+              310.0,
+              14
+            ],
+            [
+              620,
+              27.200000000000003
+            ]
+          ],
+          "curve": "linear"
+        },
+        "hz": [
+          260,
+          1200
+        ],
+        "decay_ms": [
+          3,
+          12
+        ],
+        "q": 1.6,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 0,
+        "regularity": 0.7,
+        "spread": 0.2
+      },
+      "gain_db": -6,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            93.0,
+            1
+          ],
+          [
+            434.0,
+            0.8
+          ],
+          [
+            620,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 420
+    },
+    {
+      "id": "rubble",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              460
+            ],
+            [
+              260,
+              200
+            ],
+            [
+              1000,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          450,
+          3800
+        ],
+        "decay_ms": [
+          4,
+          30
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -5,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            400,
+            0.5
+          ],
+          [
+            1050,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 13,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.36,
+        "decay_ms": 850,
+        "mix": 0.15,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -14,
+      "peak_db": -1
+    }
+  }
+}

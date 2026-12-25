@@ -81,13 +81,6 @@ internal sealed class GardenEffects(Camera camera, ChunkManager chunks, GardenMa
         }
     }
 
-    /// <summary>Shows this side's player the scene of the finished <paramref name="floor"/>, or cuts back from it.</summary>
-    internal void ShowScene((int CellX, int CellZ, int Set) garden, int floor, bool playing)
-    {
-        if (!playing) camera.Scene.Stop();
-        else if (gardens.Find(garden) is { } record) camera.Scene.Play(GardenSceneShot.Of(record.Site, floor, chunks));
-    }
-
     /// <summary>A short warm light at a point: something petrified broke open.</summary>
     internal void Glow(Vector3 at) => _glows.Add((at, BloomGlowSeconds, 0.55f, 0f));
 

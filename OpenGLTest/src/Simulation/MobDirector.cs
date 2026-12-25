@@ -259,6 +259,7 @@ internal sealed class MobDirector
 
         // The cave biomes' mobs: crystal shardlings throw chilling shards, fungal sporelings burst spores and the
         // magma deep's magmaborn set their target burning
+        if (!_clientMode) _world.Stage.Update((float)deltaTime, _mobTargets);
         if (_caveMobs != null)
         {
             _caveMobs.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris,

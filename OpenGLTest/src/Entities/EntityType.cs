@@ -87,6 +87,9 @@ public sealed class EntityType
     /// sky jellyfish's bell squishes), null for silence.</summary>
     public string? LandedOnSfx { get; init; }
 
+    /// <summary>The track of this boss's fight (the entity file's <c>music</c>), null for none.</summary>
+    public string? Music { get; init; }
+
     /// <summary>Blockbench project that supplies the entity's mesh and skin.</summary>
     public required string ModelPath { get; init; }
 

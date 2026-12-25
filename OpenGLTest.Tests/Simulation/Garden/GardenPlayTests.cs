@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Effects.Garden;
 using VoxelEngine.Entities;
 using VoxelEngine.Networking;
 using VoxelEngine.Player.Scenes;
@@ -10,6 +9,7 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.LeafDecay;
+using VoxelEngine.Simulation.Scenes;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.WorldGen.Garden;
 using Xunit;
@@ -29,6 +29,7 @@ public sealed class GardenPlayTests
 
     private readonly List<Mob> _mobs = [];
     private readonly List<IMobTarget> _players = [];
+    private readonly SceneStage _stage = new();
     private ChunkManager _chunks = null!;
 
     // A garden's authoritative side whose fights take their mobs from _mobs
@@ -36,7 +37,8 @@ public sealed class GardenPlayTests
     {
         _chunks = new ChunkManager(null!);
         var gardens = new GardenManager(new TowerBlockWriter(_chunks, new FluidManager(), new LeafDecayManager(),
-            new FallingBlockManager(), null));
+            new FallingBlockManager(), null), _stage);
+        gardens.Scenes!.ShotOf = (site, floor) => GardenSceneShot.Of(site, floor, _chunks);
         gardens.Fights!.LivingMobs = () => _mobs;
         gardens.Fights.SpawnMob = (_, feet) =>
         {
@@ -46,14 +48,20 @@ public sealed class GardenPlayTests
         return gardens;
     }
 
+    private void Tick(GardenManager gardens)
+    {
+        _stage.Update(Step, _players);
+        gardens.Update(Step, _players);
+    }
+
     private void Run(GardenManager gardens, float seconds)
     {
-        for (var t = 0f; t < seconds; t += Step) gardens.Update(Step, _players);
+        for (var t = 0f; t < seconds; t += Step) Tick(gardens);
     }
 
     private void RunUntil(GardenManager gardens, Func<bool> done, string what)
     {
-        for (var t = 0f; t < 60f && !done(); t += Step) gardens.Update(Step, _players);
+        for (var t = 0f; t < 60f && !done(); t += Step) Tick(gardens);
         Assert.True(done(), what);
     }
 
@@ -175,7 +183,7 @@ public sealed class GardenPlayTests
         var outside = new StubTarget(new Vector3(site.CenterX, site.TopY + 40f, site.CenterZ));
         _players.Add(outside);
         var told = new List<(IMobTarget Player, bool Playing)>();
-        gardens.Scenes!.Watching += (player, _, _, playing) => told.Add((player, playing));
+        _stage.Watching += (player, shots) => told.Add((player, shots.Count > 0));
 
         FinishFloor(record, 1);
         RunUntil(gardens, () => patient.InScene, "no scene began");
@@ -184,7 +192,7 @@ public sealed class GardenPlayTests
         Assert.False(MobTargets.Notices(patient, patient.Eye, 10f));
 
         // One leaves it, one is lost to it, and neither ends it for the third
-        gardens.Scenes.Skip(hasty);
+        _stage.Skip(hasty);
         fallen.IsDead = true;
         Run(gardens, 2f * Step);
         Assert.True(patient.InScene && !hasty.InScene && !fallen.InScene);
@@ -203,7 +211,7 @@ public sealed class GardenPlayTests
     {
         var gardens = Gardens();
         var record = gardens.Track(site);
-        gardens.Scenes!.Watching += (_, _, _, _) => Assert.Fail("a scene for nobody");
+        _stage.Watching += (_, _) => Assert.Fail("a scene for nobody");
         FinishFloor(record, 1);
         RunUntil(gardens, () => record.Progress.HasOpened(site.Layout.SymbolGateOf(1).Index), "the gate stayed shut");
     });

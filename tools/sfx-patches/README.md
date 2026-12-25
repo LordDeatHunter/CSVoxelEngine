@@ -22,6 +22,16 @@ scripts at it with `--sfxer <path>` or the `SFXER_HOME` environment variable.
    `docs/agents/entities.md`) or, for a sound code plays, add a constant to `SfxLibrary`. `ContentSoundsTests`
    fails when anything names a group with no clips.
 
+## Loops and music
+
+A patch in a folder renders into the same folder of `assets/sfx`: `ambience/glide_wind.json` is the wind past an open
+glider, a loop (`"master": { "loop": true }`) one class plays by itself, outside the groups.
+
+`music/<track>.json` is a boss's music: a whole looping track (`"loop": true, "loop_mode": "wrap"`, so the first beat stays
+sharp and the last bar rings over it). `render.py music/<track>` writes `assets/sfx/music/<track>.mp3`, the loop and its
+first second once more, and the loop's exact length into `tracks.json`; the game jumps back by that length, so nothing is
+heard of it. An entity file names its track (`"music": "<track>"`). ffmpeg has to be on the PATH.
+
 ## Loudness
 
 Clips are leveled against the hand-made ones (integrated LUFS, as sfxer's render report measures it), so a

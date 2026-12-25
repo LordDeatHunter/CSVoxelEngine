@@ -90,6 +90,7 @@ internal static class EntityLoader
                 HitSfx = ResolveSfx(path, "hitSfx", definition.HitSfx, SfxLibrary.MobHitGroup),
                 DeathSfx = ResolveSfx(path, "deathSfx", definition.DeathSfx, SfxLibrary.MobDeathGroup),
                 LandedOnSfx = ResolveOptionalSfx(path, "landedOnSfx", definition.LandedOnSfx),
+                Music = ResolveMusic(path, definition.Music),
                 ModelPath = model,
                 Model = parsed,
                 Emissive = emissive,
@@ -264,6 +265,7 @@ internal static class EntityLoader
             HitSfx = ResolveSfx(path, "hitSfx", definition.HitSfx, SfxLibrary.MobHitGroup),
             DeathSfx = ResolveSfx(path, "deathSfx", definition.DeathSfx, SfxLibrary.MobDeathGroup),
             LandedOnSfx = ResolveOptionalSfx(path, "landedOnSfx", definition.LandedOnSfx),
+            Music = ResolveMusic(path, definition.Music),
             ModelPath = variants[0],
             Model = parsed[0],
             VariantPaths = variants,
@@ -350,5 +352,12 @@ internal static class EntityLoader
 
         Log.Warn($"Entity '{path}' names {field} group '{name}', which has no .wav files under assets/sfx; using '{fallback}'.");
         return fallback;
+    }
+
+    private static string? ResolveMusic(string path, string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || ContentRegistry.MusicTracks.ContainsKey(name)) return name;
+        Log.Warn($"Entity '{path}' names music '{name}', which assets/sfx/music/tracks.json does not list; it fights in silence.");
+        return null;
     }
 }

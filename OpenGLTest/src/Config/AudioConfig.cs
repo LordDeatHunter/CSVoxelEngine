@@ -44,15 +44,29 @@ public static class AudioConfig
     // Per-second ease of the volume and the cutoff, so stepping under a roof muffles over a moment
     public const float RainEaseRate = 3f;
 
-    // --- The wind past an open glider (GlideWind): the rain loop, low-passed until only its rush is left ---
+    // --- The wind past an open glider (GlideWind) ---
+    public const string WindLoopPath = "assets/sfx/ambience/glide_wind.wav";
     // Loudness of the fastest glide relative to the ambience setting, and the slowest glide's share of it
-    public const float WindVolume = 0.9f;
+    public const float WindVolume = 1f;
     public const float WindSlowVolume = 0.3f;
     // The low-pass cutoff (Hz) of the slowest and the fastest glide
-    public const float WindSlowCutoffHz = 260f;
-    public const float WindFastCutoffHz = 1300f;
+    public const float WindSlowCutoffHz = 900f;
+    public const float WindFastCutoffHz = 7000f;
     // Per-second ease of both, so the wind swells as the glider opens
     public const float WindEaseRate = 4f;
+
+    // --- Boss music (BossMusic, MusicLibrary) ---
+    public const string MusicFolder = "music";
+    public const string MusicManifest = "tracks.json";
+    // Default of the music volume setting (0..1)
+    public const float MusicVolume = 0.5f;
+    // A track loops from this far in, past the silence an .mp3 starts with; its file runs on for longer than that after
+    // the loop's end, so the jump back lands on the same moment of the music
+    public const float MusicLoopLeadSeconds = 0.25f;
+    // Seconds a track takes to come in, and to go once its boss is dead, asleep or out of range
+    public const float MusicFadeInSeconds = 0.6f;
+    public const float MusicFadeOutSeconds = 3f;
+
     // Peak volume of one-shot gameplay sfx (block hits, pickups) mixed by SfxManager
     public const float SfxVolume = 0.7f;
 
