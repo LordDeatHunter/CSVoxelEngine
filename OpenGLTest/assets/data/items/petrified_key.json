@@ -1,0 +1,9 @@
+{
+  // A Lost Garden's small key turned to stone. It lies on a pedestal on the floor of a waterfall room and opens nothing: thrown
+  // into the room's water it turns back into the key and finishes the room (LiveWaterfall). It grows back on its pedestal.
+  // Placeholder art (USER_TODO.md).
+  "name": "Petrified Key",
+  "description": "A key turned to stone. Some water might wash the stone off.",
+  "texture": "assets/textures/items/petrified_key.png",
+  "petrified": { "key": true }
+}

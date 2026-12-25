@@ -101,7 +101,8 @@ public static class ItemFactory
         string? Description = null,
         MapPlace? Place = null,
         ushort BindsToId = 0,
-        bool OnlyItsFluid = false);
+        bool OnlyItsFluid = false,
+        PetrifiedForm? Petrified = null);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,

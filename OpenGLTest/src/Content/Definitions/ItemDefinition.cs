@@ -578,6 +578,20 @@ public sealed class ItemDefinition
     /// <c>item/waystone_scroll</c> (<see cref="Items.Item.BindsToId"/>).</summary>
     public string? BindsTo { get; set; }
 
+    /// <summary>What the item turns back into in restoring water (a fluid with <c>flow.restores</c>), one at a time: see
+    /// <see cref="PetrifiedDefinition"/> and <see cref="Items.Item.Petrified"/>.</summary>
+    public PetrifiedDefinition? Petrified { get; set; }
+
+    /// <summary>The <c>petrified</c> object's fields, exactly one of them: <c>item</c> (<c>item/x</c> or <c>block/x</c>),
+    /// <c>entity</c> (a file name under <c>assets/data/entities/</c>) or <c>key</c> true (a Lost Garden's small key, which only
+    /// a waterfall room's water restores).</summary>
+    public sealed class PetrifiedDefinition
+    {
+        public string? Item { get; set; }
+        public string? Entity { get; set; }
+        public bool Key { get; set; }
+    }
+
     /// <summary>What the item does with the railway: <c>track</c> lays it, <c>cart</c> and <c>chest_cart</c> set a cart
     /// down on it (<see cref="Items.Item.Rail"/>).</summary>
     public string? Rail { get; set; }

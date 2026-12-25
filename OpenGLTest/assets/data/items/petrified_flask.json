@@ -1,0 +1,8 @@
+{
+  // A flask turned to stone with what was in it, out of a Lost Garden's chests: restoring water makes it a mana draught.
+  // Placeholder art (USER_TODO.md).
+  "name": "Petrified Flask",
+  "description": "Turned to stone. Throw it into restoring water to turn it back.",
+  "texture": "assets/textures/items/petrified_flask.png",
+  "petrified": { "item": "item/mana_draught" }
+}
