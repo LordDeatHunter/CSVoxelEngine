@@ -11,8 +11,9 @@ namespace VoxelEngine.WorldGen.Garden;
 /// It only ever adds to the open inside, never takes from the locked shell, and it keeps out of:
 /// <list type="bullet">
 /// <item><see cref="GardenSpace.FreeArea"/>, but for the mounds, the rocks and what lies over a body's head;</item>
-/// <item>in a puzzle room everything but the column along a wall and the highest row; the boss hall's floor stays level;</item>
-/// <item>the doorways' lanes, the torches, a nook's patch, and all furniture and statues with the cells beside them.</item>
+/// <item>in a puzzle room everything but the column along a wall and the highest row, and of that column in the climb room all
+/// but its foot; the boss hall's floor stays level;</item>
+/// <item>the doorways' lanes, the torches, a nook's patch, and all furniture with the cells beside it.</item>
 /// </list>
 /// </summary>
 internal static class GardenRelief
@@ -23,6 +24,8 @@ internal static class GardenRelief
     private const int WideSpace = 9;
     // The farthest from a wall or the ceiling any rock reaches, in cells
     private const int MostReach = 3;
+    // The rows at the foot of the climb room's walls that rock may stand in
+    private const int TallFootRows = 2;
     private const int RockLattice = 6;
     private const float RockShare = 0.55f;
     private const float MiddleClear = 4.5f;
@@ -60,13 +63,17 @@ internal static class GardenRelief
         CellAt(site, space, u, y, v) is >= 0 and var cell && BlockType.FullCubeById[StructureCell.BlockOf(cell)];
 
     /// <summary>The whole rows the ground is raised at a column of the open floor, or -1 where a body cannot be set down:
-    /// on a half step, on a rock, or in a wall.</summary>
+    /// on a half step, on a rock, in or under a leaning wall, or where furniture stands or takes the floor's place.</summary>
     internal static int RiseAt(GardenSite site, GardenSpace space, int u, int v)
     {
+        for (var h = 0; h < ClearRows; h++)
+            if (site.Furniture.TryGetCell(u, space.FloorY + h, v, out var piece) && piece != BlockType.Air) return -1;
+        // Rock may lean out of a wall over open ground
+        for (var h = 2; h < ClearRows; h++)
+            if (CellAt(site, space, u, space.FloorY + h, v) != StructureCell.None) return -1;
         var cell = CellAt(site, space, u, space.FloorY + 1, v);
         if (cell == StructureCell.None) return 0;
-        return StructureCell.BlockOf(cell) == GardenPalette.Turf
-               && CellAt(site, space, u, space.FloorY + 2, v) == StructureCell.None ? 1 : -1;
+        return StructureCell.BlockOf(cell) == GardenPalette.Turf ? 1 : -1;
     }
 
     /// <summary>The packed cell of a great root lying along the local u axis or the v axis.</summary>
@@ -92,6 +99,8 @@ internal static class GardenRelief
     // Whether rock may lie in a cell so many columns from the nearest wall and rows under the ceiling
     private static bool AllowsRock(GardenSpace space, int edge, int h, int down)
     {
+        // Nothing sticks out halfway up the climb room's walls, where it would be a step past the climb
+        if (space.IsTall && h > TallFootRows && down > 0) return false;
         if (edge < ReachOf(space)) return true;
         if (space.Purpose == GardenRoomPurpose.Puzzle) return down == 0 && h > ClearRows;
         return h > ClearRows && (down < CeilingReachOf(space) || (edge <= MostReach && down <= MostReach));
@@ -117,7 +126,7 @@ internal static class GardenRelief
         }
         for (var du = -1; du <= 1; du++)
         for (var dv = -1; dv <= 1; dv++)
-            if (site.Furniture.TryGetCell(u + du, y, v + dv, out _) || site.Statues.TryCell(u + du, y, v + dv, out _)) return true;
+            if (site.Furniture.TryGetCell(u + du, y, v + dv, out _)) return true;
         return false;
     }
 
@@ -267,7 +276,7 @@ internal static class GardenRelief
     private static bool IsRootCorner(GardenSite site, GardenSpace space, int u, int v)
     {
         var box = space.Box;
-        return space.Kind != GardenSpaceKind.Entrance && (u == box.U0 || u == box.U1) && (v == box.V0 || v == box.V1)
+        return space.Kind != GardenSpaceKind.Entrance && !space.IsTall && (u == box.U0 || u == box.U1) && (v == box.V0 || v == box.V1)
                && GardenDressing.Hash(site, u, 0, v, CornerSalt) % 3 == 0;
     }
 

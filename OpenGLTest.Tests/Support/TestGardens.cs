@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Garden;
+using VoxelEngine.WorldGen.Garden.Puzzles;
 using VoxelEngine.WorldGen.Sky;
 using Xunit;
 
@@ -56,5 +57,23 @@ internal static class TestGardens
         for (var i = 0; i < count; i++)
             yield return new GardenSite(i, -i, SkyStoreys.FirstLandmasses, 700 * i - 9000, 400 * i + 3000, 380 + i % Chunk.Size,
                 i & 3, SplitMix64.Hash(i, 11 * i, 0x5E89));
+    }
+
+    /// <summary>A tile of a root channel puzzle that no turn of its own solves while the others lie as they were laid.</summary>
+    internal static int SpareChannelOf(GardenPuzzleRoom room)
+    {
+        var grid = ChannelGrid.Of(room);
+        for (var tile = 0; tile < grid.Count; tile++)
+        {
+            var turns = ChannelGrid.FirstTurnsOf(room);
+            var solves = false;
+            for (byte turn = 0; turn < ChannelGrid.Sides; turn++)
+            {
+                turns[tile] = turn;
+                solves |= grid.Flood(turns, new bool[grid.Count]);
+            }
+            if (!solves) return tile;
+        }
+        throw new InvalidOperationException("Every tile of the channels solves them alone.");
     }
 }

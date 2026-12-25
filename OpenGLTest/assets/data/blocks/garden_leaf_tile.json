@@ -1,0 +1,22 @@
+{
+  // A tile of a Lost Garden's safe path floor, a mat of leaves over a shallow pit: stage 0 whole, 1 giving way under a wrong
+  // step, 2 trodden and glowing (Simulation/Garden/Puzzles/LiveSafePath, which also takes it away and lets it grow back). The
+  // model named here is the glowing one. Site-locked, generated only. Placeholder art (USER_TODO.md).
+  "name": "Leaf Tile",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_leaf_tile_lit" } },
+  "stages": [
+    { "parent": "block/cube_all", "textures": { "all": "garden_leaf_tile" } },
+    { "parent": "block/cube_all", "textures": { "all": "garden_leaf_tile_withering" } },
+    { "parent": "block/cube_all", "textures": { "all": "garden_leaf_tile_lit" } }
+  ],
+  "emissive": { "strength": 1.2, "tiles": ["garden_leaf_tile_lit"] },
+  "sfx": "hit_plant",
+  "stepSfx": "step_grass",
+  "hardness": 1,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true
+}

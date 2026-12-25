@@ -16,17 +16,19 @@ internal sealed class GardenHintPlacer(GardenSketch sketch, SplitMix64 rng)
     // The panel's row over the floor, and the rows before it that stay clear or hang full of vines
     private const int PanelRow = 2;
     private const int ClearRows = 3;
+    // The columns before a panel in which nothing solid may stand, a statue least of all
+    private const int SightDepth = 3;
 
     private readonly Dictionary<int, int> _perSpace = [];
 
     /// <summary>The murals hung so far.</summary>
     internal List<GardenHint> Hints { get; } = [];
 
-    /// <summary>Hangs a mural of <paramref name="glyphs"/> for the puzzle of <paramref name="room"/>, solved after those of
+    /// <summary>Hangs a mural of <paramref name="picture"/> for the puzzle of <paramref name="room"/>, solved after those of
     /// <paramref name="earlier"/>. <paramref name="nooks"/> are the empty nooks it may take one of.</summary>
-    internal void Place(GardenSpace room, GardenGlyph[] glyphs, IReadOnlySet<int> earlier, List<GardenNook> nooks)
+    internal void Place(GardenSpace room, GardenPicture picture, IReadOnlySet<int> earlier, List<GardenNook> nooks)
     {
-        var width = GardenPanel.WidthFor(glyphs.Length);
+        var width = picture.Width;
         var layout = sketch.Layout;
         var nook = nooks.Find(n => n.Box.Span(n.Wall.Side) is var (from, to) && to - from + 1 >= width
                                    && GardenReach.IsBefore(layout, n.Room, room.Index, earlier));
@@ -34,7 +36,8 @@ internal sealed class GardenHintPlacer(GardenSketch sketch, SplitMix64 rng)
         {
             nooks.Remove(nook);
             var (from, to) = nook.Back.Span;
-            Hang(room, nook.Room, nook.Index, nook.Back, (from + to + 1 - width) / 2, nook.FloorY, width, glyphs, covered: false);
+            Hang(room, nook.Room, nook.Index, nook.Back, (from + to + 1 - width) / 2, nook.FloorY, width, picture,
+                covered: false);
             return;
         }
 
@@ -48,19 +51,22 @@ internal sealed class GardenHintPlacer(GardenSketch sketch, SplitMix64 rng)
             var spots = SpotsIn(space, width);
             if (spots.Count == 0) continue;
             var (wall, across) = spots[rng.NextInt(spots.Count)];
-            Hang(room, space.Index, -1, wall, across, space.FloorY, width, glyphs, rng.NextFloat() < GardenConfig.CoveredHintShare);
+            Hang(room, space.Index, -1, wall, across, space.FloorY, width, picture, rng.NextFloat() < GardenConfig.CoveredHintShare);
             return;
         }
         throw new InvalidOperationException($"No wall for a hint of room {room.Index} in garden {sketch.Site.Key}.");
     }
 
     private void Hang(GardenSpace room, int space, int nook, GardenFace wall, int across, int floorY, int width,
-        GardenGlyph[] glyphs, bool covered)
+        GardenPicture picture, bool covered)
     {
         var y = floorY + PanelRow;
         var left = wall.Rightward > 0 ? across : across + width - 1;
         var (u, v) = wall.ColumnAt(0, left);
-        var panel = new GardenPanel { Cell = new GardenCell(u, y, v), Wall = wall, Width = width, Glyphs = glyphs };
+        var panel = new GardenPanel
+        {
+            Cell = new GardenCell(u, y, v), Wall = wall, Width = width, Glyphs = picture.Glyphs, Columns = picture.Columns,
+        };
         var at = 0;
         foreach (var cell in panel.Cells) sketch.Put(cell, GardenPuzzleBlocks.MuralAt(at++, width));
 
@@ -82,7 +88,7 @@ internal sealed class GardenHintPlacer(GardenSketch sketch, SplitMix64 rng)
     }
 
     // Every place along the walls of the space that holds a panel of the width: off the corners, the doorways, the
-    // torches, the nook's patch and whatever else is furnished
+    // torches, the nook's patch and whatever else is furnished, with nothing solid standing before it
     private List<(GardenFace Wall, int Across)> SpotsIn(GardenSpace space, int width)
     {
         var spots = new List<(GardenFace, int)>();
@@ -113,6 +119,11 @@ internal sealed class GardenHintPlacer(GardenSketch sketch, SplitMix64 rng)
             if (GardenLights.TryTorch(layout, space, eu, y, ev, out _, out _)) return false;
             if (nook != null && nook.IsPatch(wu, y, wv)) return false;
             if (sketch.IsTaken(new GardenCell(eu, y, ev)) || sketch.IsTaken(new GardenCell(wu, y, wv))) return false;
+            for (var depth = 2; depth <= SightDepth; depth++)
+            {
+                var (bu, bv) = wall.ColumnAt(-depth, across);
+                if (BlockType.IsSolid(sketch.BlockAt(new GardenCell(bu, y, bv)))) return false;
+            }
         }
         return true;
     }

@@ -9,9 +9,9 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Garden.Puzzles;
 
 /// <summary>
-/// The puzzles of many made-up gardens: every puzzle room holds one, no kind twice while another would do; what each needs
-/// to be solved can be reached before it is; its mural or its census tells the very answer that solves it; and the cells
-/// the world gets are the ones the furniture wrote.
+/// The puzzles of many made-up gardens: every puzzle room holds one, no kind twice while another would do, and the climb room
+/// the climb; what each needs to be solved can be reached before it is; its mural or its census tells the very answer that
+/// solves it; and the cells the world gets are the ones the furniture wrote.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -33,20 +33,20 @@ public sealed class GardenFurnitureTests
     [Fact]
     public void Every_puzzle_room_holds_a_puzzle_and_none_repeats_while_another_kind_fits() => ForSites(site =>
     {
-        for (var floor = 1; floor <= 2; floor++)
-        {
-            var rooms = site.Layout.RoomsOf(floor).Where(r => r.Purpose == GardenRoomPurpose.Puzzle).ToList();
-            var puzzles = site.Furniture.Puzzles.Where(p => p.Room.Floor == floor).ToList();
-            Assert.Equal(rooms.Select(r => r.Index).Order(), puzzles.Select(p => p.Room.Index).Order());
+        var puzzles = site.Furniture.Puzzles;
+        Assert.Equal(site.Layout.Spaces.Where(r => r.Purpose == GardenRoomPurpose.Puzzle).Select(r => r.Index).Order(),
+            puzzles.Select(p => p.Room.Index).Order());
+        Assert.All(puzzles.GroupBy(p => (p.Kind, p.Room.Floor)).Where(g => g.Count() > 1),
+            twice => Assert.False(twice.Key.Kind.IsOncePerFloor, $"{twice.Key} of {site.Key} is there twice"));
 
-            foreach (var twice in puzzles.GroupBy(p => p.Kind).Where(g => g.Count() > 1))
-            {
-                Assert.False(twice.Key.IsOncePerFloor, $"{twice.Key.Name} is on floor {floor} of {site.Key} twice");
-                // The first of these rooms took the kind while it was free; no other had a place for one that is left out
-                var unused = GardenPuzzleKinds.All.Except(puzzles.Select(p => p.Kind));
-                Assert.All(unused, kind => Assert.True(twice.Count(p => kind.Fits(Bare(site, p.Room))) <= 1,
-                    $"{kind.Name} would have fitted a second {twice.Key.Name} room of {site.Key}"));
-            }
+        // Whatever is left out had no place in any of the rooms whose kind is there twice
+        var sketch = GardenFurnisher.Prepare(site);
+        var unused = GardenPuzzleKinds.All.Except(puzzles.Select(p => p.Kind)).ToList();
+        foreach (var room in puzzles.GroupBy(p => p.Kind).Where(g => g.Count() > 1).SelectMany(g => g))
+        {
+            var empty = GardenFurnisher.SketchOf(sketch, room.Room, new HashSet<int>());
+            Assert.All(unused, kind => Assert.False(kind.Fits(empty),
+                $"{kind.Name} would have fitted a second {room.Kind.Name} room of {site.Key}"));
         }
     });
 
@@ -58,6 +58,10 @@ public sealed class GardenFurnitureTests
             if (StructureCell.BlockOf(written) == GardenPuzzleBlocks.Crumbs) garden.Put(cell, GardenPuzzleBlocks.Crumbs);
         return new GardenRoomSketch(garden, room, site.Hash, new HashSet<int>());
     }
+
+    [Fact]
+    public void The_tall_room_always_holds_the_climb() => ForSites(site =>
+        Assert.All(site.Furniture.Puzzles, p => Assert.Equal(p.Room.IsTall, p.Kind is TallClimb)));
 
     [Fact]
     public void Solved_in_their_order_every_puzzle_has_its_murals_and_its_things_in_reach_first() => ForSites(site =>
@@ -125,7 +129,8 @@ public sealed class GardenFurnitureTests
             Assert.Equal(asked.Count, asked.Select(a => a.Thing.Icon).Distinct().Count());
             foreach (var (thing, answer) in asked)
             {
-                Assert.All(thing.Blocks, block => Assert.True(BlockType.IsSiteLocked(block), $"{thing.Icon} can be cut"));
+                Assert.All(thing.Blocks, block => Assert.True(BlockType.IsSiteLocked(block) || BlockType.IsUnbreakable(block),
+                    $"{thing.Icon} can be cut"));
                 Assert.Equal(Standing(site, puzzle.Room, thing).Count, answer);
                 Assert.InRange(answer, GardenConfig.LeastCount, GardenConfig.MostCount);
             }

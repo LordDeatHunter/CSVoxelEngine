@@ -35,6 +35,9 @@ public interface IGardenPuzzle
     /// <summary>Whether it fills the nook behind its room's wall itself; any other nook gets a chest or a mural.</summary>
     bool FillsNook => false;
 
+    /// <summary>Whether the climb room (<see cref="GardenSpace.IsTall"/>) is always given it, where it fits.</summary>
+    bool TakesTallRoom => false;
+
     /// <summary>Whether the room can hold it: its size, its height, its doorways, its nook. Asked before any puzzle of the
     /// floor is furnished; what is true then stays true, since no other puzzle writes into the room's open floor.</summary>
     bool Fits(GardenRoomSketch room);

@@ -369,7 +369,7 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Lost Garden singing flowers** — `blocks/garden_flower_stem.png` and `garden_flower_{red,yellow,blue,white,violet,orange}_closed.png`
   and `_open.png` (32x32 cutouts, the blossom's stalk meeting the stem at x 14 to 17), with glow masks for the open ones, all from
   `tools/generate-garden-puzzle-art.py`. Each needs a color and a shape no other has, told apart from six blocks and still when closed.
-- [ ] **Lost Garden puzzle icons** — `textures/garden/puzzle_icons.png` (same generator): one row of 33 frames of 32x32 in the
+- [ ] **Lost Garden puzzle icons** — `textures/garden/puzzle_icons.png` (same generator): one row of 45 frames of 32x32 in the
   order of `GardenIcon`, flat colors in a dark line. A flower's icon must show the open flower.
 - [ ] **Lost Garden puzzle stones** — `blocks/garden_mural.png`, `_left.png`, `_middle.png`, `_right.png` (one frame running over
   up to three blocks, its field dark and plain behind the icons), `garden_dial.png` (the number stands in the middle 22 texels),
@@ -385,6 +385,12 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Petrified things** — `items/petrified_key.png`, `petrified_apple.png`, `petrified_flask.png`, `petrified_orb.png`,
   `petrified_hummingbird.png` and `petrified_bulb.png` (32x32, same generator): one cold gray stone ramp for all, cracked,
   each told by its outline alone.
+- [ ] **Lost Garden root channels** — `blocks/garden_channel_{straight,bend,tee}_<turn>_{dry,wet}.png` (seen from above, the
+  picture's right the world's +x and its top +z; the trough must meet at the middle of every edge it opens to),
+  `garden_spring.png`, `garden_root_withered.png` and `garden_root_green.png`, all from `tools/generate-garden-floor-art.py`.
+- [ ] **Lost Garden leaf floor and climb** — `blocks/garden_leaf_tile.png`, `_withering.png`, `_lit.png` (with a glow mask; whole
+  tiles must all look alike, so none gives the way away), `garden_start_stone.png` (two footprints), `garden_moss.png`
+  (seamless) and `garden_crown_flower_closed.png`, `_open.png` (with a glow mask), from the same script.
 - [ ] **Pyramid tiles** — `blocks/pyramid_bricks.png`, `pyramid_bricks_carved_1.png`..`_3.png`, `pyramid_tiles.png`,
   `pyramid_pillar.png`, `pyramid_pillar_top.png`, `dart_trap.png`, `spike_trap.png`, `spike_trap_spikes.png` (a cutout
   on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `sarcophagus_foot_top.png`, `_side.png`,
@@ -847,8 +853,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   hears a whir or a zap in the cry and the roar. Wanted: a real stag's roar pitched down, and a creaking, breathy moan. The
   slams, the crash and the falls borrow `explosion`, a dead heart `quench`, the sweeps `swoosh`.
 - [ ] **Lost Garden puzzles** - `garden_note_<color>.wav` (six, a pentatonic scale), `garden_flowers_close.wav` (a sad falling
-  chord, also for wrong dials), `garden_dial_turn.wav`, `garden_pull_stone.wav`, `garden_puzzle_solved.wav` and
-  `garden_scratching.wav`, all from `tools/generate-garden-puzzle-sfx.py`. Never listened to.
+  chord, also for wrong dials), `garden_dial_turn.wav`, `garden_pull_stone.wav`, `garden_puzzle_solved.wav`,
+  `garden_scratching.wav`, `garden_channel_turn.wav` (stone on stone), `garden_channel_flow.wav` (water let in),
+  `garden_tile_light.wav` and `garden_tile_fall.wav`, all from `tools/generate-garden-puzzle-sfx.py`. Never listened to.
 - [ ] **Lost Garden waterfall** - `garden_petrified_crack.wav` (stone cracking, also the pedestal's), `garden_petrified_restored.wav`
   (the stone falls off, a bright chord) and `garden_falls_murmur.wav` (a murmur played over itself every three seconds), all from
   `tools/generate-garden-falls-sfx.py`. Never listened to.

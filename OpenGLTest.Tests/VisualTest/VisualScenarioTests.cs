@@ -221,6 +221,9 @@ public sealed class VisualScenarioTests
             """{ "steps": [{ "op": "gardenplay", "do": "click", "at": "KeyGate", "floor": 1 }] }""", "gardenplay");
         Assert.Equal(("gardenplay", "click", "keygate", 1),
             (scenario.Steps[0].Op, scenario.Steps[0].Action, scenario.Steps[0].Target, scenario.Steps[0].Floor));
+        var solve = VisualScenario.Parse(
+            """{ "steps": [{ "op": "gardenplay", "do": "solve", "kind": "channels" }] }""", "gardenplay").Steps[0];
+        Assert.Equal(("solve", "channels"), (solve.Action, solve.Mode));
         Assert.Throws<InvalidOperationException>(() =>
             VisualScenario.Parse("""{ "steps": [{ "op": "gardenplay", "do": "burn" }] }""", "gardenplay"));
     }

@@ -1,21 +1,24 @@
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.WorldGen.Garden.Statues;
 
 namespace VoxelEngine.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// Everything the puzzles put into a garden (<see cref="GardenFurnisher"/>): the cells that win over the dressing and the
-/// walls, the puzzle rooms, the hints. A pure function of the site, built once and never changed; what players did to it is
-/// in the world's cells and in the living puzzles.
+/// walls, the puzzle rooms, the hints, the statues, the pits under a floor. A pure function of the site, built once and never
+/// changed; what players did to it is in the world's cells and in the living puzzles.
 /// </summary>
 public sealed class GardenFurniture
 {
     private readonly Dictionary<GardenCell, int> _cells;
     private readonly Dictionary<GardenCell, (GardenPuzzleRoom Room, int Piece)> _pieces = [];
 
-    internal GardenFurniture(Dictionary<GardenCell, int> cells, GardenPuzzleRoom[] puzzles, GardenHint[] hints)
+    internal GardenFurniture(GardenSketch sketch, GardenPuzzleRoom[] puzzles, GardenHint[] hints)
     {
-        _cells = cells;
+        _cells = sketch.Cells;
+        Statues = [.. sketch.Statues];
+        PitArray = [.. sketch.Pits];
         Puzzles = puzzles;
         Hints = hints;
         Petrified = [.. puzzles.Where(p => p.Kind is Waterfall).Select(p => new PetrifiedRoom(p))];
@@ -33,6 +36,13 @@ public sealed class GardenFurniture
 
     /// <summary>The rooms turned to stone but round their water.</summary>
     internal PetrifiedRoom[] Petrified { get; }
+
+    /// <summary>Every statue: the quiet rooms' and the puzzles'.</summary>
+    internal IReadOnlyList<GardenStatueSpot> Statues { get; }
+
+    /// <summary>The pits under the rooms' floors.</summary>
+    public IReadOnlyList<GardenPit> Pits => PitArray;
+    internal GardenPit[] PitArray { get; }
 
     /// <summary>The furnished cells, each with its packed block and state.</summary>
     internal IReadOnlyDictionary<GardenCell, int> Cells => _cells;

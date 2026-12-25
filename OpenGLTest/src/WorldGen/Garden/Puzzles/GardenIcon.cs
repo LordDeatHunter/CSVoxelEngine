@@ -39,6 +39,22 @@ public enum GardenIcon : byte
     Digit7,
     Digit8,
     Digit9,
-    PetrifiedKey,
-    Waterfall,
+    /// <summary>The signs on the holding statues' plinths.</summary>
+    Moon,
+    Sun,
+    Star,
+    /// <summary>What those statues want.</summary>
+    HoneyMushroom,
+    GlowMushroom,
+    Buttercup,
+    Poppy,
+    Cornflower,
+    Rose,
+    /// <summary>A tuft of grass with something under it.</summary>
+    Tuft,
+    /// <summary>The leaf floor from above: a tile that holds, one that does not, where to start, and nothing.</summary>
+    SafeTile,
+    LooseTile,
+    Footprints,
+    Blank,
 }

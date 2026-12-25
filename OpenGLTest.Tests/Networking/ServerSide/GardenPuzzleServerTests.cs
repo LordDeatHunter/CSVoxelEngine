@@ -5,6 +5,8 @@ using VoxelEngine.Content.Structures;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
+using VoxelEngine.Player;
+using VoxelEngine.Simulation.Garden.Puzzles;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Garden.Puzzles;
@@ -14,9 +16,10 @@ using Xunit;
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
 /// <summary>
-/// A Lost Garden's flowers over a loopback server: a garden is laid round the joined player so that a flower room of it
-/// stands on the flat world's floor, and right-clicks alone open the flowers, close them after a wrong one and solve the
-/// room, with everybody told, whoever joins later included.
+/// A Lost Garden's puzzles over a loopback server: a garden is laid round the joined player so that one room of it stands on
+/// the flat world's floor. Right-clicks alone open the flowers, close them after a wrong one and turn the channels until the
+/// root greens, a body alone lights the safe path or falls through it, and everybody is told of a solved room, whoever joins
+/// later included.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -29,24 +32,7 @@ public sealed class GardenPuzzleServerTests : IDisposable
     [Fact]
     public void AClientsClicksSolveTheFlowersForEverybody()
     {
-        var alice = _server.Connect("Alice");
-        var bob = _server.Connect("Bob");
-        Assert.True(_server.Server.TryGetPlayer(alice.Server!.Value.PlayerId, out var player));
-        var (px, _, pz) = player.Position.BlockCell();
-        var chunks = _server.World.GetChunkManager();
-        _server.TickUntil(() => chunks.TryGetCell(px - 8, _server.FloorY + 1, pz - 8, out _, out _)
-                                && chunks.TryGetCell(px + 8, _server.FloorY + 1, pz + 8, out _, out _),
-            "the floor round the player never loaded");
-
-        var (site, room) = GardenRound(px, pz);
-        _server.World.Gardens.Track(site);
-        foreach (var piece in room.Pieces)
-        foreach (var cell in piece)
-        {
-            var (x, z) = site.ToWorld(cell.U, cell.V);
-            Assert.True(site.Furniture.TryGetCell(cell.U, cell.Y, cell.V, out var laid));
-            _server.SetCell(x, cell.Y, z, StructureCell.BlockOf(laid));
-        }
+        var (alice, bob, player, site, room) = Round<FlowerSequence>(CanTouchAllFlowers);
 
         // The first two in order, then one that is not up yet
         Touch(alice, player, site, room, 0);
@@ -70,6 +56,100 @@ public sealed class GardenPuzzleServerTests : IDisposable
         _server.TickUntil(() => Told(carol, carol, room, solved: true), "a player who joined later was not told of the solved room");
     }
 
+    [Fact]
+    public void AClientsClicksRunTheWaterToTheRootForEverybody()
+    {
+        var (alice, bob, player, site, room) = Round<RootChannels>(static _ => true);
+        var (first, solving) = (ChannelGrid.FirstTurnsOf(room), ChannelGrid.SolvingTurnsOf(room));
+        var live = _server.World.Puzzles.Of(_server.World.Gardens.Track(site), room);
+        // One tile round once: told while it lies otherwise, forgotten when it is back
+        var spare = TestGardens.SpareChannelOf(room);
+        Turn(spare, (first[spare] + 1) % ChannelGrid.Sides);
+        _server.TickUntil(() => Told(alice, bob, room, solved: false), "a turned tile was not told to everybody");
+        for (var quarter = 2; quarter <= ChannelGrid.Sides; quarter++) Turn(spare, (first[spare] + quarter) % ChannelGrid.Sides);
+        _server.TickUntil(() => !_server.InboxOf(bob).Puzzles.Exists(p => p.Room == room.Room.Index), "an untouched puzzle was still told of");
+
+        for (var tile = 0; tile < first.Length; tile++)
+            for (int turn = first[tile]; turn != solving[tile] && !live.IsSolved;)
+            {
+                turn = (turn + 1) % ChannelGrid.Sides;
+                Turn(tile, turn);
+            }
+        _server.TickUntil(() => Told(alice, bob, room, solved: true), "the solved channels were not told to everybody");
+        _server.TickUntil(() => CellOf(site, room.Pieces[^1][0]).State == 1, "the root never greened");
+
+        void Turn(int tile, int to)
+        {
+            var (u, y, v) = room.Pieces[tile][0];
+            var (x, z) = site.ToWorld(u, v);
+            // The middle of its top, just under the surface, so no tile before it is in the way
+            var top = new Vector3(x + 0.5f, y + 0.98f, z + 0.5f);
+            _server.Send(alice, WorldIntent.Use(player.Position, Vector3.Normalize(top - player.Position), new Vector3(x, y, z)));
+            _server.TickUntil(() => CellOf(site, room.Pieces[tile][0]).State % ChannelGrid.Sides == to, $"tile {tile} never turned to {to}");
+        }
+    }
+
+    [Fact]
+    public void ABodyOnTheServerFallsThroughAWrongTileAndLightsTheSafePathForEverybody()
+    {
+        var (alice, bob, player, site, room) = Round<SafePath>(static _ => true);
+        var wrong = Enumerable.Range(0, room.Pieces.Count).First(i => !room.Answer.Contains(i));
+        StandOn(wrong);
+        _server.TickUntil(() => CellOf(site, room.Pieces[wrong][0]).Block == BlockType.Air, "a wrong tile held");
+        // No pit lies under this world's floor: the body stands in the hole, which closes only once it is out
+        StandOn(room.Answer[0]);
+        _server.TickUntil(() => CellOf(site, room.Pieces[wrong][0]).Block == GardenPuzzleBlocks.PathTile, "the tile never grew back");
+
+        foreach (var piece in room.Answer)
+        {
+            StandOn(piece);
+            _server.TickUntil(() => CellOf(site, room.Pieces[piece][0]) == (GardenPuzzleBlocks.PathTile, LiveSafePath.Lit),
+                $"tile {piece} of the way never lit");
+        }
+        _server.TickUntil(() => Told(alice, bob, room, solved: true), "the walked path was not told to everybody");
+
+        void StandOn(int piece)
+        {
+            var (u, y, v) = room.Pieces[piece][0];
+            var (x, z) = site.ToWorld(u, v);
+            player.Teleport(new Vector3(x + 0.5f, y + 1 + Camera.EyeHeight, z + 0.5f));
+            // As the state a real client sends from there does: the body stands
+            player.ObserveAcceptedState(_server.World.GetChunkManager(), stateGapSeconds: 1);
+        }
+    }
+
+    // Two joined players and a garden laid so that a room of the kind is round the first of them, its pieces in the world
+    private (NetworkClient Alice, NetworkClient Bob, ServerPlayer Player, GardenSite Site, GardenPuzzleRoom Room) Round<TKind>(
+        Func<GardenPuzzleRoom, bool> isGood) where TKind : IGardenPuzzle
+    {
+        var alice = _server.Connect("Alice");
+        var bob = _server.Connect("Bob");
+        Assert.True(_server.Server.TryGetPlayer(alice.Server!.Value.PlayerId, out var player));
+        var (px, _, pz) = player.Position.BlockCell();
+        var chunks = _server.World.GetChunkManager();
+        _server.TickUntil(() => chunks.TryGetCell(px - 8, _server.FloorY + 1, pz - 8, out _, out _)
+                                && chunks.TryGetCell(px + 8, _server.FloorY + 1, pz + 8, out _, out _),
+            "the floor round the player never loaded");
+
+        var (site, room) = GardenRound(px, pz, p => p.Kind is TKind && isGood(p));
+        _server.World.Gardens.Track(site);
+        foreach (var piece in room.Pieces)
+        foreach (var cell in piece)
+        {
+            var (x, z) = site.ToWorld(cell.U, cell.V);
+            Assert.True(site.Furniture.TryGetCell(cell.U, cell.Y, cell.V, out var laid));
+            _server.SetCell(x, cell.Y, z, StructureCell.BlockOf(laid));
+        }
+        return (alice, bob, player, site, room);
+    }
+
+    private (ushort Block, byte State) CellOf(GardenSite site, GardenCell cell)
+    {
+        var (x, z) = site.ToWorld(cell.U, cell.V);
+        Assert.True(_server.World.GetChunkManager().TryGetCell(x, cell.Y, z, out var block, out var state));
+        return (block, state);
+    }
+
     private void Touch(NetworkClient client, ServerPlayer player, GardenSite site, GardenPuzzleRoom room, int turn)
     {
         var (u, y, v) = room.Pieces[room.Answer[turn]][^1];
@@ -79,30 +159,32 @@ public sealed class GardenPuzzleServerTests : IDisposable
         _server.Send(client, WorldIntent.Use(player.Position, aim, target));
     }
 
-    private bool IsOpen(GardenSite site, GardenPuzzleRoom room, int turn)
-    {
-        var (u, y, v) = room.Pieces[room.Answer[turn]][^1];
-        var (x, z) = site.ToWorld(u, v);
-        return _server.World.GetChunkManager().TryGetCell(x, y, z, out _, out var stage) && stage == PuzzleFlower.Open;
-    }
+    private bool IsOpen(GardenSite site, GardenPuzzleRoom room, int turn) =>
+        CellOf(site, room.Pieces[room.Answer[turn]][^1]).State == PuzzleFlower.Open;
 
     private bool Told(NetworkClient one, NetworkClient other, GardenPuzzleRoom room, bool solved) =>
         new[] { one, other }.All(client => _server.InboxOf(client).Puzzles.Exists(p =>
             p.Room == room.Room.Index && p.State[0] == (solved ? 1 : 0)));
 
-    // A garden with a ground-floor flower room round the column, none of its flowers behind another or out of reach
-    private (GardenSite Site, GardenPuzzleRoom Room) GardenRound(int x, int z)
+    // Whether from the middle of the room no flower is behind another or out of reach
+    private static bool CanTouchAllFlowers(GardenPuzzleRoom room)
+    {
+        var box = room.Room.Box;
+        var ways = room.Pieces.Select(p => new Vector2(p[0].U - box.CenterU, p[0].V - box.CenterV)).ToList();
+        return !ways.Exists(w => w.Length() is > 4.5f or < 1.5f)
+               && !ways.Exists(a => ways.Exists(b => a != b && Vector2.Dot(Vector2.Normalize(a), Vector2.Normalize(b)) > 0.9f));
+    }
+
+    // A garden with a good ground-floor room round the column
+    private (GardenSite Site, GardenPuzzleRoom Room) GardenRound(int x, int z, Func<GardenPuzzleRoom, bool> isGood)
     {
         for (var i = 0; i < 400; i++)
         {
             var hash = SplitMix64.Hash(i, 7, 0x9A3);
             var draft = At(0, 0);
-            foreach (var room in draft.Furniture.Puzzles.Where(p => p.Kind is FlowerSequence && p.Room.Floor == 1))
+            foreach (var room in draft.Furniture.Puzzles.Where(p => p.Room.Floor == 1 && isGood(p)))
             {
                 var box = room.Room.Box;
-                var ways = room.Pieces.Select(p => new Vector2(p[0].U - box.CenterU, p[0].V - box.CenterV)).ToList();
-                if (ways.Exists(w => w.Length() is > 4.5f or < 1.5f)) continue;
-                if (ways.Exists(a => ways.Exists(b => a != b && Vector2.Dot(Vector2.Normalize(a), Vector2.Normalize(b)) > 0.9f))) continue;
                 var (offX, offZ) = draft.ToWorld(box.CenterU, box.CenterV);
                 var site = At(x - offX, z - offZ);
                 return (site, site.Furniture.PuzzleOf(room.Room.Index)!);
@@ -111,6 +193,6 @@ public sealed class GardenPuzzleServerTests : IDisposable
             GardenSite At(int centerX, int centerZ) =>
                 new(90, 90, SkyStoreys.FirstLandmasses, centerX, centerZ, _server.FloorY, i & 3, hash);
         }
-        throw new InvalidOperationException("no made-up garden has such a flower room");
+        throw new InvalidOperationException("no made-up garden has such a room");
     }
 }

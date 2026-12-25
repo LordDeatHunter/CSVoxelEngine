@@ -774,7 +774,7 @@ public class World
                 replaced: (x, y, z, before, after) => StatueCrumbles?.OnCellChanged(x, y, z, before, after)));
             _chunkManager.SiteLock = SiteLocks.Of(Pyramids, Gardens, mirrored: clientMode);
             Puzzles = new GardenPuzzles(Gardens, _chunkManager, Sounds, clientMode ? null : new TowerBlockWriter(_chunkManager,
-                _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt))
+                _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt), Statues)
             {
                 RoomsOf = static record => record.Progress,
                 SpawnDrop = (item, at) => _dropManager.SpawnAt(item, at),

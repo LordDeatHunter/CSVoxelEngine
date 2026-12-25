@@ -72,8 +72,8 @@ public sealed class GardenStatuesTests : IDisposable
             var hash = SplitMix64.Mix(i);
             GardenSite At(int centerX, int centerZ) => new(9, 9, 0, centerX, centerZ, _world.Top, 1, hash);
             var probe = At(0, 0);
-            if (probe.Statues.Spots.Count == 0 || probe.Statues.Spots[0].Y != _world.Top + 1) continue;
-            var (x, z) = probe.ToWorld(probe.Statues.Spots[0].U, probe.Statues.Spots[0].V);
+            if (probe.Statues.Count == 0 || probe.Statues[0].Holds || probe.Statues[0].Y != _world.Top + 1) continue;
+            var (x, z) = probe.ToWorld(probe.Statues[0].U, probe.Statues[0].V);
             return At(6 - x, 6 - z);
         }
     }

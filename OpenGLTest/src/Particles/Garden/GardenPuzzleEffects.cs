@@ -11,10 +11,10 @@ namespace VoxelEngine.Particles.Garden;
 
 /// <summary>
 /// The show of the Lost Gardens' puzzles near the camera: a flower that opens throws stars of its own color and one that
-/// closes a breath of pollen, a room that is solved twinkles, dust drifts from the cracks before a hidden hole with a
-/// scratching behind it now and then, and a covered mural glimmers through its leaves. All of it is read off the cells and
-/// the puzzles as this side holds them, so singleplayer and every client show the same and nothing of it is sent. Never on
-/// a server. Main thread only.
+/// closes a breath of pollen, a leaf tile that lights up glints and one that falls leaves dust, a room that is solved
+/// twinkles, dust drifts from the cracks before a hidden hole with a scratching behind it now and then, and a covered mural
+/// glimmers through its leaves. All of it is read off the cells and the puzzles as this side holds them, so singleplayer and
+/// every client show the same and nothing of it is sent. Never on a server. Main thread only.
 /// </summary>
 internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, FireParticleSystem particles, BlockDebrisSystem debris)
 {
@@ -26,7 +26,10 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
 
     private static readonly (byte R, byte G, byte B) Amber = (255, 190, 96);
 
-    // The stage each flower was last seen in, and the rooms last seen unsolved, forgotten once the camera leaves
+    // What a cell counts as whose block is gone
+    private const byte Gone = byte.MaxValue;
+
+    // The stage each flower and tile was last seen in, and the rooms last seen unsolved, forgotten once the camera leaves
     private readonly Dictionary<(int X, int Y, int Z), byte> _stages = [];
     private readonly HashSet<LivePuzzle> _unsolved = [];
     private readonly PetrifiedEffects _petrified = new(world, chunks, particles, debris);
@@ -66,7 +69,11 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
     {
         for (var i = 0; i < room.Pieces.Count; i++)
         {
-            if (GardenPuzzleBlocks.FlowerOf(room.PieceBlocks[i]) is not { } flower) continue;
+            if (GardenPuzzleBlocks.FlowerOf(room.PieceBlocks[i]) is not { } flower)
+            {
+                if (LitStageOf(room.PieceBlocks[i]) is { } lit) WatchLit(site, room.Pieces[i][^1], room.PieceBlocks[i], lit);
+                continue;
+            }
             var (u, y, v) = room.Pieces[i][^1];
             var (x, z) = site.ToWorld(u, v);
             if (!chunks.TryGetCell(x, y, z, out var id, out var stage) || id != flower.Upper) continue;
@@ -78,6 +85,26 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
             }
             _stages[(x, y, z)] = stage;
         }
+    }
+
+    // The stage in which a piece of a floor puzzle or the climb glows; null for a block that never does
+    private static byte? LitStageOf(ushort block) =>
+        block == GardenPuzzleBlocks.PathTile ? LiveSafePath.Lit
+        : block == GardenPuzzleBlocks.WitheredRoot || block == GardenPuzzleBlocks.CrownFlower ? (byte)1
+        : null;
+
+    private void WatchLit(GardenSite site, GardenCell cell, ushort block, byte lit)
+    {
+        var (x, z) = site.ToWorld(cell.U, cell.V);
+        if (!chunks.TryGetCell(x, cell.Y, z, out var id, out var stage)) return;
+        if (id != block) stage = Gone;
+        if (_stages.TryGetValue((x, cell.Y, z), out var before) && before != stage)
+        {
+            var middle = new Vector3(x + 0.5f, cell.Y + 0.5f, z + 0.5f);
+            if (stage == lit) particles.Glints(middle + new Vector3(0f, 0.6f, 0f), Amber, 7, 0.8f, 0.05f);
+            else if (stage == Gone) particles.Puff(middle, 9, 0.8f, FireParticleKind.Dust);
+        }
+        _stages[(x, cell.Y, z)] = stage;
     }
 
     private void WatchSolved(GardenRecord record, GardenPuzzleRoom room)

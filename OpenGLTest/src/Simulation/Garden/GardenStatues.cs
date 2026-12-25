@@ -16,12 +16,12 @@ namespace VoxelEngine.Simulation.Garden;
 
 /// <summary>
 /// The statues of the Lost Gardens. Where they stand and how they were carved is a pure function of the garden
-/// (<see cref="GardenStatuePlan"/>); this keeps what changed since: the item in their hands, whether those are sealed, where
+/// (<see cref="GardenSite.Statues"/>); this keeps what changed since: the item in their hands, whether those are sealed, where
 /// their heads turned, and their end. A statue is a pair of solid blocks (<c>garden_statue*</c> under
 /// <c>garden_statue_upper</c>) whose figure is drawn over them, so bodies, arrows and clicks meet it like any block, and it
 /// stands exactly as long as its lower cell holds its block (<see cref="Stands"/>).
 /// <para>
-/// For a puzzle: find its statues with <see cref="Of"/> (in the order of the plan's spots) or <see cref="TryGetAt"/>, listen to
+/// For a puzzle: find its statues with <see cref="Of"/> (in the order of the site's spots) or <see cref="TryGetAt"/>, listen to
 /// <see cref="Used"/>, and change them with <see cref="SetHeld"/>, <see cref="Seal"/> and <see cref="TurnHead"/>;
 /// <see cref="TryGaze"/> is where one looks. All of that belongs to the authoritative side; every change moves
 /// <see cref="Version"/>, which sends the changed statues to the clients (<c>StatueSessions</c>), whose copies
@@ -62,7 +62,7 @@ public sealed class GardenStatues(GardenManager gardens, ChunkManager chunks, To
         }
     }
 
-    /// <summary>The statues of <paramref name="site"/>, in the order of its plan (<see cref="GardenStatuePlan.Spots"/>).</summary>
+    /// <summary>The statues of <paramref name="site"/>, in the order of <see cref="GardenSite.Statues"/>.</summary>
     public IReadOnlyList<GardenStatue> Of(GardenSite site)
     {
         Sync();
@@ -145,7 +145,7 @@ public sealed class GardenStatues(GardenManager gardens, ChunkManager chunks, To
         // A client whose server's garden changed under the same key: the old one's statues go
         if (_gardens.Remove(site.Key, out var old))
             foreach (var statue in old.Statues) Forget(statue);
-        var statues = site.Statues.Spots.Select(spot =>
+        var statues = site.Statues.Select(spot =>
         {
             var (x, z) = site.ToWorld(spot.U, spot.V);
             return new GardenStatue(spot, (x, spot.Y, z), site.YawToWorld(spot.Yaw));

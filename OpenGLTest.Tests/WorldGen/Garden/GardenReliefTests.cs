@@ -46,8 +46,7 @@ public sealed class GardenReliefTests
         for (var h = 1; h <= GardenConfig.GateRows; h++)
         {
             var y = space.FloorY + h;
-            if (GardenDressing.IsDoorLane(site.Layout, space, u, v, margin: 0) || site.Furniture.TryGetCell(u, y, v, out _)
-                || site.Statues.TryCell(u, y, v, out _))
+            if (GardenDressing.IsDoorLane(site.Layout, space, u, v, margin: 0) || site.Furniture.TryGetCell(u, y, v, out _))
                 Assert.True(IsOpen(site, space, u, y, v), $"relief in the way at ({u}, {y}, {v}) of {space.Kind} {space.Index}");
         }
     });

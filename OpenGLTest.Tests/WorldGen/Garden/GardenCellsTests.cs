@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Garden;
+using VoxelEngine.WorldGen.Garden.Puzzles;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Garden;
@@ -45,6 +46,14 @@ public sealed class GardenCellsTests
         return false;
     }
 
+    // A puzzle's pit and the floor over it, open in places
+    private static bool InAnyPit(GardenSite site, int u, int y, int v)
+    {
+        foreach (var pit in site.Furniture.Pits)
+            if (pit.HoldsOrCovers(u, y, v)) return true;
+        return false;
+    }
+
     private static bool InAnyDoorway(GardenSite site, int u, int y, int v)
     {
         foreach (var link in site.Layout.Links)
@@ -69,8 +78,8 @@ public sealed class GardenCellsTests
             for (var v = box.V0; v <= box.V1; v++)
             for (var y = space.FloorY - GardenConfig.ShellBlocks + 1; y <= space.CeilingY + GardenConfig.ShellBlocks; y++)
             {
-                if (u < GardenMouth.FaceU || InAnySpace(site, u, y, v) || InAnyDoorway(site, u, y, v) || InAnyNook(site, u, y, v))
-                    continue;
+                if (u < GardenMouth.FaceU || InAnySpace(site, u, y, v) || InAnyDoorway(site, u, y, v) || InAnyNook(site, u, y, v)
+                    || InAnyPit(site, u, y, v)) continue;
                 var block = Block(site, u, y, v);
                 Assert.True(BlockType.IsSolid(block) && BlockType.IsSiteLocked(block),
                     $"{BlockType.ById[block]?.Name ?? "air"} in the wall of {space.Kind} at ({u}, {y}, {v})");
@@ -79,6 +88,30 @@ public sealed class GardenCellsTests
         // And the mouth is open at a body's height
         Assert.False(BlockType.IsSolid(Block(site, GardenMouth.FaceU, site.BaseY + 1, 0)));
         Assert.False(BlockType.IsSolid(Block(site, GardenMouth.FaceU, site.BaseY + 2, 0)));
+    });
+
+    [Fact]
+    public void Every_cell_round_a_pit_is_solid_and_locked() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
+    {
+        var pits = 0;
+        foreach (var site in TestGardens.MadeUp(5 * Sites))
+        foreach (var pit in site.Furniture.Pits)
+        {
+            pits++;
+            var box = pit.Box.Grown(GardenConfig.ShellBlocks);
+            for (var u = box.U0; u <= box.U1; u++)
+            for (var v = box.V0; v <= box.V1; v++)
+            for (var y = pit.FloorY - GardenConfig.ShellBlocks + 1; y <= pit.LidY; y++)
+            {
+                if (pit.HoldsOrCovers(u, y, v)) continue;
+                // Not even another space may show through its walls
+                Assert.False(InAnySpace(site, u, y, v), $"a pit of {site.Key} breaks into a space at ({u}, {y}, {v})");
+                var block = Block(site, u, y, v);
+                Assert.True(BlockType.IsSolid(block) && BlockType.IsSiteLocked(block),
+                    $"{BlockType.ById[block]?.Name ?? "air"} in the wall of a pit at ({u}, {y}, {v})");
+            }
+        }
+        Assert.True(pits > 0, "no garden had a pit");
     });
 
     [Fact]
@@ -156,7 +189,7 @@ public sealed class GardenCellsTests
                 int emission = BlockType.Emission[block];
                 light[(u, y, v)] = emission;
                 byLevel[emission].Enqueue((u, y, v));
-                if (!BlockType.IsSolid(block) && Block(site, u, y - 1, v) == GardenPalette.Turf) stands.Add((u, y, v));
+                if (!BlockType.IsSolid(block) && IsFloor(Block(site, u, y - 1, v))) stands.Add((u, y, v));
             }
             for (var level = 15; level > 1; level--)
                 while (byLevel[level].TryDequeue(out var at))
@@ -174,5 +207,7 @@ public sealed class GardenCellsTests
             Assert.NotEmpty(stands);
             Assert.All(stands, at => Assert.True(light[at] > 0, $"dark turf at {at} in {space.Kind} {space.Index} ({space.Purpose})"));
         }
+
+        static bool IsFloor(ushort block) => block == GardenPalette.Turf || block == GardenPuzzleBlocks.Moss;
     });
 }

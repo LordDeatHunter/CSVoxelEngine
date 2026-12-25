@@ -1,8 +1,8 @@
 {
   // The Lost Garden's puzzles: run with VOXEL_SCRIPT=visual-examples/lost-garden-puzzles.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/lost-garden-puzzles/. The garden steps find the puzzles of the garden nearest the
-  // camera on the run's seed (Dynamic) by their kind, so no coordinate is written here; a garden without one of the kinds
-  // stops the run with a message naming it, and another VOXEL_SEED will do. First the flowers: their mural (the cut takes
+  // OpenGLTest/. Shots land in visual/lost-garden-puzzles/. The garden steps go to the garden nearest the camera that has a
+  // puzzle of their kind, on any seed (Dynamic), so no coordinate is written here, and each kind may be in another garden:
+  // hence the long waits before its first shot. First the flowers: their mural (the cut takes
   // one block of its curtain, if it has one), one right touch, a wrong one that closes them, the whole order. Then the
   // hidden wall, dug through, and the dials: one turned to three, the stone pulled on a wrong answer, the dial back at zero
   // (on floor 2, where there are three dials, the third piece is a dial instead of the stone).
@@ -56,7 +56,7 @@
     { "op": "screenshot", "name": "flowers-solved" },
 
     { "op": "garden", "at": "hint", "kind": "hidden_wall" },
-    { "op": "wait", "seconds": 6 },
+    { "op": "wait", "seconds": 30 },
     { "op": "screenshot", "name": "hidden-wall-mural" },
     { "op": "garden", "at": "puzzle", "kind": "hidden_wall" },
     { "op": "wait", "seconds": 4 },
@@ -69,7 +69,7 @@
     { "op": "screenshot", "name": "hole-dug" },
 
     { "op": "garden", "at": "puzzle", "kind": "counting" },
-    { "op": "wait", "seconds": 6 },
+    { "op": "wait", "seconds": 30 },
     { "op": "screenshot", "name": "dial-room" },
     { "op": "garden", "at": "piece", "kind": "counting", "index": 0 },
     { "op": "wait", "seconds": 2 },

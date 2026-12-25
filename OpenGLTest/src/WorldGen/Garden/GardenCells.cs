@@ -11,8 +11,8 @@ namespace VoxelEngine.WorldGen.Garden;
 /// A garden's cells, GL-free and pure: one cell function (<see cref="CellAt"/>) that the chunk stamp
 /// (<see cref="StampSite"/>) and every point query share, so the two agree across chunk seams. In order: the mouth and the
 /// path before it (<see cref="GardenMouth"/>), the doorways and their gates, the insides of the spaces with their
-/// statues (<see cref="Statues.GardenStatuePlan"/>), furniture (<see cref="Puzzles.GardenFurniture"/>), lights and dressing
-/// (<see cref="GardenDressing"/>), each winning over the next, the hidden nooks, the two locked cells of shell round all of
+/// furniture and statues (<see cref="Puzzles.GardenFurniture"/>), lights and dressing (<see cref="GardenDressing"/>), each
+/// winning over the next, the hidden nooks, the pits a puzzle dug under its floor, the two locked cells of shell round all of
 /// them, and the bare rock of the outcrops and the mouth. Off all of it the garden writes nothing
 /// (<see cref="StructureCell.None"/>): the hill itself is the landmass's own land (<see cref="GardenShape"/>).
 /// </summary>
@@ -31,7 +31,8 @@ internal static class GardenCells
     {
         if (!Reaches(x - site.CenterX, z - site.CenterZ) || y < site.BottomY || y > site.TopY) return StructureCell.None;
         var layout = site.Layout;
-        return CellAt(site, layout.LinkArray, layout.SpaceArray, layout.NookArray, x, y, z, GardenShape.TopAt(site, x, z));
+        return CellAt(site, layout.LinkArray, layout.SpaceArray, layout.NookArray, site.Furniture.PitArray, x, y, z,
+            GardenShape.TopAt(site, x, z));
     }
 
     // Whether the garden can write in the column at all: well inside its own land, where nothing is blended
@@ -41,10 +42,10 @@ internal static class GardenCells
         return dx * dx + dz * dz <= reach * reach;
     }
 
-    // The cell function over a subset of the links, spaces and nooks: the chunk stamp passes only those that meet the
+    // The cell function over a subset of the links, spaces, nooks and pits: the chunk stamp passes only those that meet the
     // chunk, which answers the same for every cell inside it
     private static int CellAt(GardenSite site, ReadOnlySpan<GardenLink> links, ReadOnlySpan<GardenSpace> spaces,
-        ReadOnlySpan<GardenNook> nooks, int x, int y, int z, int top)
+        ReadOnlySpan<GardenNook> nooks, ReadOnlySpan<GardenPit> pits, int x, int y, int z, int top)
     {
         var (u, v) = site.ToLocal(x, z);
         var mouth = GardenMouth.CellAt(site, u, y, v);
@@ -57,19 +58,21 @@ internal static class GardenCells
         }
         foreach (var space in spaces)
             if (space.Holds(u, y, v))
-                return site.Statues.TryCell(u, y, v, out var statue) ? StructureCell.Pack(statue, 0)
-                    : site.Furniture.TryGetCell(u, y, v, out var piece) ? piece
+                return site.Furniture.TryGetCell(u, y, v, out var piece)
+                    ? piece
                     : PetrifiedRoom.Turned(site, u, y, v, GardenDressing.CellAt(site, space, u, y, v));
         foreach (var nook in nooks)
         {
             if (nook.IsPatch(u, y, v)) return PetrifiedRoom.Turned(site, u, y, v, GardenPalette.LooseEarth);
             if (nook.Holds(u, y, v)) return site.Furniture.TryGetCell(u, y, v, out var inside) ? inside : BlockType.Air;
         }
+        foreach (var pit in pits)
+            if (pit.Holds(u, y, v)) return site.Furniture.TryGetCell(u, y, v, out var inside) ? inside : BlockType.Air;
         foreach (var space in spaces)
         {
             // The tunnel's outer end is the mouth: open, with no shell before it
             if (!space.ShellHolds(u, y, v) || u < GardenMouth.FaceU) continue;
-            // A panel in the wall, or the bed of a pool in place of the turf
+            // A mural in the wall, or a puzzle's floor
             if (site.Furniture.TryGetCell(u, y, v, out var panel)) return panel;
             var onFloor = y == space.FloorY && space.Box.Holds(u, v);
             return PetrifiedRoom.Turned(site, u, y, v, onFloor ? GardenPalette.Turf : GardenDressing.WallAt(site, space, u, y, v));
@@ -80,6 +83,9 @@ internal static class GardenCells
             if (y == nook.FloorY && nook.Box.Holds(u, v)) return GardenPalette.Turf;
             return site.Furniture.TryGetCell(u, y, v, out var panel) ? panel : GardenWalls.At(site, u, y, v, leafy: false);
         }
+
+        foreach (var pit in pits)
+            if (pit.ShellHolds(u, y, v)) return GardenWalls.At(site, u, y, v, leafy: false);
 
         if (y > top) return OverGround(site, y, u, v, top);
         return IsRock(site, u, y, v, top) ? RockAt(site, u, y, v) : StructureCell.None;
@@ -129,6 +135,8 @@ internal static class GardenCells
         var links = NearLinks(site, chunk, yLo, yHi);
         var spaces = NearSpaces(site, chunk, yLo, yHi);
         var nooks = NearNooks(site, chunk, yLo, yHi);
+        var pits = Array.FindAll(site.Furniture.PitArray, pit => !pit.Box.Grown(GardenConfig.ShellBlocks).IsApart(chunk, 0)
+            && pit.FloorY - GardenConfig.ShellBlocks <= yHi && pit.LidY >= yLo);
         for (var lx = 0; lx < Chunk.Size; lx++)
         for (var lz = 0; lz < Chunk.Size; lz++)
         {
@@ -138,7 +146,7 @@ internal static class GardenCells
             var top = GardenShape.TopAt(site, x, z);
             for (var y = yLo; y <= yHi; y++)
             {
-                var cell = CellAt(site, links, spaces, nooks, x, y, z, top);
+                var cell = CellAt(site, links, spaces, nooks, pits, x, y, z, top);
                 if (cell >= 0) StructureStamper.WriteCell(blocks, ref state, Chunk.Idx(lx, y - worldY0, lz), cell);
             }
         }

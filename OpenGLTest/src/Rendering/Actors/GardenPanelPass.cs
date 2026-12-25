@@ -17,7 +17,7 @@ using VoxelEngine.WorldGen.Garden.Puzzles;
 namespace VoxelEngine.Rendering.Actors;
 
 /// <summary>
-/// The pictures on the Lost Gardens' stones (<see cref="GardenPanel"/>): the murals' rows of icons and dots, the things over
+/// The pictures on the Lost Gardens' stones (<see cref="GardenPanel"/>): the murals' rows and grids of icons, the things over
 /// the counting dials and the numbers on them. They are not in the block textures: each is laid out from the garden's own
 /// furniture (<see cref="GardenPanel.LayOut"/>) and drawn as flat quads a hair off the stone, in the entity pass, so the
 /// curtain hanging before a hidden mural covers it by depth. A panel whose stone was mined shows nothing. Owns the icon
@@ -122,7 +122,10 @@ internal sealed class GardenPanelPass : IDisposable
         var light = _owner.LightAt(front - new Vector3(dx, 0f, dz) * 0.5f);
         var shade = Math.Clamp(MathF.Max(light.Block, light.Sun * (0.22f + 0.78f * _owner.Lighting.Dayness)), 0.25f, 1f);
         var color = Rgba.FromFloat(shade, shade, shade);
-        foreach (var mark in GardenPanel.LayOut(glyphs, panel.Width))
+        var marks = panel.Columns > 0
+            ? GardenPanel.LayOutGrid(glyphs, panel.Width, panel.Columns)
+            : GardenPanel.LayOut(glyphs, panel.Width);
+        foreach (var mark in marks)
         {
             var low = corner + right * (mark.X - mark.Size * 0.5f) + new Vector3(0f, mark.Y - mark.Size * 0.5f, 0f);
             var up = new Vector3(0f, mark.Size, 0f);

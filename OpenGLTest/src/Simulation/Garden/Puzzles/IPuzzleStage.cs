@@ -13,4 +13,13 @@ public interface IPuzzleStage
 
     /// <summary>The block now in the cell; false while its chunk is not loaded.</summary>
     bool TryGetBlock(GardenCell cell, out ushort block);
+
+    /// <summary>Whether the body of a living player who does not fly reaches into the cell.</summary>
+    bool IsBodyIn(GardenCell cell) => false;
+
+    /// <summary>The item in the hands of the statue whose lower cell this is; 0 for none.</summary>
+    ushort HeldAt(GardenCell statue) => 0;
+
+    /// <summary>Closes that statue's hands for good.</summary>
+    void Seal(GardenCell statue) { }
 }

@@ -384,8 +384,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           GardenPuzzles.cs     # World component: wakes, ticks and shows them, uses and steps, finished rooms, saves, mirrors
           GardenPuzzleState.cs # what is remembered of one: garden, room, kind, bytes
           LivePuzzle.cs        # a puzzle's living half: Use, Step, Tick, Looks, FaceOf, its state
-          LiveFlowerSequence.cs, LiveHiddenWall.cs, LiveCountingDials.cs, LiveWaterfall.cs  # the four kinds
-          IPuzzleStage.cs      # the world as a puzzle sees it: a sound, a drop, a cell
+          LiveFlowerSequence.cs, LiveHiddenWall.cs, LiveCountingDials.cs, LiveStatueGifts.cs, LiveWatchedButton.cs,
+                               #   LiveRootChannels.cs, LiveSafePath.cs, LiveTallClimb.cs, LiveWaterfall.cs: the kinds
+          IPuzzleStage.cs      # the world as a puzzle sees it: a sound, a drop, a cell, a body, a statue's hands
           IGardenRooms.cs, FinishedRooms.cs  # where a solved room is reported; the plain stand-in
         Restoration/           # restoring water at work, namespace VoxelEngine.Simulation.Garden.Restoration
           PetrifiedRestorer.cs # soaks petrified drops and turns one of a pile at a time back (authoritative)
@@ -861,24 +862,29 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenKnoll.cs         # a swell of the hill
         GardenPalette.cs       # the blocks a garden is built of, resolved once after content loads; a gate's blocks
         Statues/               # where a garden's statues stand and look; namespace VoxelEngine.WorldGen.Garden.Statues
-          GardenStatuePlan.cs  # every statue of a site, for its cells and the world alike; where a puzzle adds its own
+          QuietStatue.cs       # the one statue of a quiet room, clear of whatever else is there
           GardenStatueSpot.cs, StatueSign.cs  # one statue as carved, in the garden's frame; the sign on its plinth
           StatueBody.cs        # its measures: plinth, neck, eyes, how far a neck turns, Gaze and LookAt
           StatueRow.cs         # room for statues in a row along a wall, clear of the doorways
-          HoldingStatues.cs    # the puzzle of three statues that each want one item: layout and rule
-          WatchingStatues.cs   # the puzzle of statues whose gazes cross at a hidden button: layout and rule
+          HoldingStatues.cs    # the puzzle of three statues that each want one plant: the layout
+          WatchingStatues.cs   # the puzzle of statues whose gazes cross at a hidden button: the layout
         Puzzles/               # the furniture of the puzzle rooms, namespace VoxelEngine.WorldGen.Garden.Puzzles
           IGardenPuzzle.cs, GardenPuzzleKinds.cs  # a kind of puzzle, and the pool of them
-          FlowerSequence.cs, HiddenWall.cs, CountingDials.cs, Waterfall.cs  # the four kinds
+          FlowerSequence.cs, HiddenWall.cs, CountingDials.cs, StatueGifts.cs, WatchedButton.cs, RootChannels.cs, SafePath.cs,
+                               #   TallClimb.cs, Waterfall.cs: the kinds
           WaterfallBlocks.cs   # the waterfall's water, bed, rock and pedestal, and the petrified key item
           PetrifiedRoom.cs     # the waterfall's room turned to stone but for a ring round the pool: which block becomes which
-          GardenFurnisher.cs   # deals the kinds, furnishes room by room, fills the nooks
+          ChannelGrid.cs, ChannelShape.cs  # the root channels' rule: tiles, turns, where the water runs, a solvable grid
+          GardenPuzzleDeal.cs  # which room gets which kind, over the whole garden
+          GardenFurnisher.cs   # furnishes room by room, fills the nooks
+          GardenPit.cs, GardenGrid.cs  # a shallow pit under a floor with its shell; rows and columns of floor cells
           GardenFurniture.cs   # the result: cells, puzzle rooms, hints, the piece in a cell
           GardenSketch.cs, GardenRoomSketch.cs  # the furniture while it is laid out; what a kind is handed
           GardenPuzzleRoom.cs  # a puzzle laid out: pieces, answer, panels, nook
           GardenHintPlacer.cs, GardenHint.cs  # where the murals hang; one of them
           GardenReach.cs       # which places are sure to be reached before a puzzle is solved
-          GardenPanel.cs, GardenGlyph.cs, GardenIcon.cs  # a picture on a stone: its cells, its layout, its icons
+          GardenPanel.cs, GardenPicture.cs, GardenGlyph.cs, GardenIcon.cs  # a picture on a stone: its cells, its layout
+                               #   in a row or a grid, its icons
           GardenPuzzleBlocks.cs, PuzzleFlower.cs, GardenThing.cs  # the blocks, the flowers, the things to count
           GardenCell.cs        # a cell in the garden's frame
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean

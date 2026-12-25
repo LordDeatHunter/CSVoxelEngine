@@ -788,7 +788,11 @@ climate tint would turn cold up on the islands.
   `model` is the open one, since `emissive.tiles` may only name a tile of that model), `garden_mural`, `_left`, `_middle`,
   `_right`, `garden_dial`, `garden_sign_stone`, `garden_pull_stone` (`stages` up, pulled), and the counted
   `garden_great_clover`, `garden_great_lily` and `garden_mushroom_pad`. That pad is apart from `honey_mushroom_pad` because a
-  block players place must never be site-locked. Never locked: `garden_curtain` (a wall vine over a mural) and `garden_crumbs`.
+  block players place must never be site-locked. The channels, the leaf floor and the climb
+  (`tools/generate-garden-floor-art.py`): `garden_channel_straight`, `_bend`, `_tee` (`stages`: four turns dry, then the four
+  wet), `garden_spring`, `garden_withered_root` (`stages` withered, green), `garden_leaf_tile` (`stages` whole, giving way,
+  lit), `garden_start_stone`, `garden_moss` (`softLanding`), `garden_climbing_vine` (a glowfruit vine that cannot be cut) and
+  `garden_crown_flower` (`stages` closed, open). Never locked: `garden_curtain` (a wall vine over a mural) and `garden_crumbs`.
 - *The waterfall*, generated only, with no item (`tools/generate-garden-falls-art.py`): `restoring_water` (a fluid without a
   light, since a glowing fluid burns like lava), and `siteLocked` `garden_pool_bed` (the pool's light), `garden_wet_rock` and
   `garden_petrified_key` (the key pedestal; `stages` with the key, bare). `petrified_*` are the stone twins of the garden's

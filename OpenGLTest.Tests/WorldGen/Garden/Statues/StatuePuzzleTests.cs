@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Garden;
+using VoxelEngine.WorldGen.Garden.Puzzles;
 using VoxelEngine.WorldGen.Garden.Statues;
 using Xunit;
 
@@ -12,8 +13,8 @@ namespace VoxelEngine.Tests.WorldGen.Garden.Statues;
 
 /// <summary>
 /// The two statue puzzles laid out in every room of made-up gardens: every statue stands clear of the doorways, the watching
-/// ones' gazes really meet at the hidden button and nowhere a player could mistake for it, and only the three right gifts
-/// solve the holding ones. And the quiet statues are cells of the garden itself.
+/// ones' gazes really meet at the hidden button and nowhere a player could mistake for it, and the holding ones want three
+/// different things. And the statues a garden really has are cells of it that hide nothing a player has to find.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -78,7 +79,6 @@ public sealed class StatuePuzzleTests
                     Assert.True(Vector2.Distance(at, way * along) > 0.7f, "a statue stands in another's gaze");
                 }
             }
-            Assert.True(puzzle.IsButton(puzzle.Button.U, puzzle.Button.Y, puzzle.Button.V));
         });
         // Only a few of the smallest rooms with many doorways have no place for it
         Assert.True(laid >= rooms * 0.95f, $"only {laid} of {rooms} rooms could be laid");
@@ -99,50 +99,58 @@ public sealed class StatuePuzzleTests
         }
         foreach (var (u, y, v) in puzzle.Tufts)
         {
-            Assert.False(puzzle.IsButton(u, y, v));
+            Assert.NotEqual(puzzle.Button, (u, y, v));
             Assert.DoesNotContain(puzzle.Statues, s => (s.U, s.V) == (u, v));
             Assert.Contains(eyes, eye => DistanceToWay(new Vector3(u, y, v), eye, button) > WatchingStatues.ClearOfGazes);
         }
     });
 
     [Fact]
-    public void OnlyTheThreeRightGiftsInTheRightHandsSolveTheHoldingStatues() => ForRooms((site, room, hash) =>
+    public void TheHoldingStatuesEachStandUnderASignOfTheirOwnAndWantAThingOfTheirOwn() => ForRooms((site, room, hash) =>
     {
         var puzzle = HoldingStatues.Lay(site.Layout, room, hash);
         AssertStandClear(site, room, puzzle.Statues);
         Assert.All(puzzle.Statues, s => Assert.True(s.Holds));
         Assert.Equal(puzzle.Statues.Count, puzzle.Statues.Select(s => s.Sign).Where(s => s != StatueSign.None).Distinct().Count());
         Assert.Equal(puzzle.Wanted.Count, puzzle.Wanted.Distinct().Count());
-
-        Assert.True(puzzle.IsSolvedBy(puzzle.Wanted));
-        Assert.False(puzzle.IsSolvedBy(puzzle.Wanted.Reverse()));
-        for (var i = 0; i < puzzle.Wanted.Count; i++)
-        {
-            var held = puzzle.Wanted.ToArray();
-            held[i] = 0;
-            Assert.False(puzzle.IsSolvedBy(held));
-            held[i] = ContentRegistry.RequireBlock("stone").Id;
-            Assert.False(puzzle.IsSolvedBy(held));
-        }
     });
 
     [Fact]
-    public void AQuietRoomsStatueStandsInItsCellsAndWatchesItsDoorway()
+    public void AQuietRoomsStatueStandsInItsCellsAndEveryOtherIsAPuzzles()
     {
         var seen = 0;
         ForRooms((site, room, _) =>
         {
-            var spots = site.Statues.Spots.Where(s => room.Holds(s.U, s.Y, s.V)).ToArray();
-            Assert.Equal(room.Purpose == GardenRoomPurpose.Rest, spots.Length > 0);
+            var spots = site.Statues.Where(s => room.Holds(s.U, s.Y, s.V)).ToArray();
+            if (spots.Length > 0)
+                Assert.True(room.Purpose == GardenRoomPurpose.Rest
+                            || site.Furniture.PuzzleOf(room.Index)?.Kind is StatueGifts or WatchedButton, "a statue nobody put there");
             AssertStandClear(site, room, spots);
             foreach (var spot in spots)
             {
-                seen++;
+                if (room.Purpose == GardenRoomPurpose.Rest) seen++;
                 var (x, z) = site.ToWorld(spot.U, spot.V);
                 Assert.True(GardenPalette.IsStatue(StructureCell.BlockOf(GardenCells.CellAt(site, x, spot.Y, z))));
                 Assert.Equal(GardenPalette.StatueUpper, StructureCell.BlockOf(GardenCells.CellAt(site, x, spot.Y + 1, z)));
             }
         });
-        Assert.True(seen > 0, "no garden had a quiet room");
+        Assert.True(seen > 0, "no garden had a statue in a quiet room");
     }
+
+    [Fact]
+    public void NoStatueStandsBeforeAMuralAPatchOrOnABench() => ForRooms((site, room, _) =>
+    {
+        foreach (var spot in site.Statues.Where(s => room.Holds(s.U, s.Y, s.V)))
+        {
+            Assert.False(GardenRoomPieces.TryCell(site, room, spot.U, spot.V, out var _), "a statue stands in the sitting place");
+            Assert.True(site.Layout.NookOf(room.Index)?.IsBeforePatch(spot.U, spot.V) != true, "a statue stands before a hidden hole");
+            foreach (var hint in site.Furniture.Hints.Where(h => h.Space == room.Index && h.Nook < 0))
+            {
+                var wall = hint.Panel.Wall!.Value;
+                var (depth, across) = wall.Locate(spot.U, spot.V);
+                Assert.False(depth >= -3 && hint.Panel.Cells.Any(c => wall.Locate(c.U, c.V).Across == across),
+                    $"a statue of {site.Key} hides a mural");
+            }
+        }
+    });
 }

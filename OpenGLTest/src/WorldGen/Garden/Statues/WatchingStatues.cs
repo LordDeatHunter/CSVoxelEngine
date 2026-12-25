@@ -11,9 +11,8 @@ namespace VoxelEngine.WorldGen.Garden.Statues;
 /// <c>garden_button_hidden</c>). Tufts that hide nothing (<see cref="Tufts"/>, <c>garden_tuft</c>) grow round the floor.
 /// The heads are turned so that every gaze meets the button exactly, passes no other statue, and crosses at least one
 /// other at a clear angle; no tuft but its own, and no cell of the room but the ones right beside it, lies within
-/// <see cref="ClearOfGazes"/> of all of them. A pure function of the room and a hash, with no state of its own: whoever
-/// runs the room adds <see cref="Statues"/> to the garden's plan, sets the button and the tufts, and finishes the room
-/// when a player uses the cell <see cref="IsButton"/> names.
+/// <see cref="ClearOfGazes"/> of all of them. A pure function of the room and a hash, with no state of its own:
+/// <see cref="Puzzles.WatchedButton"/> stands them in a room with the button and the tufts.
 /// </summary>
 public sealed class WatchingStatues
 {
@@ -53,9 +52,6 @@ public sealed class WatchingStatues
 
     /// <summary>The local cells of the tufts that hide nothing.</summary>
     public IReadOnlyList<(int U, int Y, int V)> Tufts { get; }
-
-    /// <summary>Whether using this local cell presses the button, which solves the room.</summary>
-    public bool IsButton(int u, int y, int v) => (u, y, v) == Button;
 
     /// <summary>Lays the puzzle out in <paramref name="room"/>, or null when it is too cramped for it (a few nine by
     /// nine rooms of four doorways and more).</summary>

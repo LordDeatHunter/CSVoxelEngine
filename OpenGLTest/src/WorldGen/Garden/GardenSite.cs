@@ -1,6 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Garden.Statues;
+using System.Collections.Generic;
 using VoxelEngine.WorldGen.Garden.Puzzles;
+using VoxelEngine.WorldGen.Garden.Statues;
 
 namespace VoxelEngine.WorldGen.Garden;
 
@@ -13,7 +14,6 @@ namespace VoxelEngine.WorldGen.Garden;
 /// </summary>
 public sealed class GardenSite
 {
-    private readonly Lazy<GardenStatuePlan> _statues;
     private readonly Lazy<GardenFurniture> _furniture;
 
     internal GardenSite(int cellX, int cellZ, int set, int centerX, int centerZ, int baseY, int facing, ulong hash)
@@ -30,7 +30,6 @@ public sealed class GardenSite
         Layout = GardenLayoutBuilder.Build(hash, baseY);
         Outcrops = GardenShape.OutcropsOf(hash);
         Knolls = GardenShape.KnollsOf(hash);
-        _statues = new Lazy<GardenStatuePlan>(() => new GardenStatuePlan(this));
         _furniture = new Lazy<GardenFurniture>(() => GardenFurnisher.Furnish(this));
     }
 
@@ -62,8 +61,10 @@ public sealed class GardenSite
     /// <summary>The dungeon inside.</summary>
     public GardenLayout Layout { get; }
 
-    /// <summary>The statues standing in it, laid on first use.</summary>
-    public GardenStatuePlan Statues => _statues.Value;
+    /// <summary>Every statue standing in it, the quiet rooms' and the puzzles', in the order they were stood: for its cells
+    /// and for the world's <see cref="Simulation.Garden.GardenStatues"/> alike, so a client carves the same ones as its
+    /// server.</summary>
+    public IReadOnlyList<GardenStatueSpot> Statues => Furniture.Statues;
 
     /// <summary>The puzzles, hints and nooks' contents of the dungeon, laid out on first use from the layout and the hash
     /// alone, so a client's are its server's.</summary>
@@ -132,12 +133,14 @@ public sealed class GardenSite
         var (u, v) = ToLocal(x, z);
         foreach (var space in Layout.SpaceArray)
             if (space.ShellHolds(u, y, v)) return true;
+        foreach (var pit in Furniture.PitArray)
+            if (pit.ShellHolds(u, y, v)) return true;
         return false;
     }
 
     /// <summary>Whether the garden refuses building in the world cell until it is conquered: in a room, the boss hall, the
-    /// treasury, a nook, the hole into one, a gate's cells or a fight room's doorway, which its vines fill. The hubs, the
-    /// halls, the stairs and the hill outside allow it.</summary>
+    /// treasury, a nook, the hole into one, a puzzle's pit and the floor over it, a gate's cells or a fight room's doorway,
+    /// which its vines fill. The hubs, the halls, the stairs and the hill outside allow it.</summary>
     public bool RefusesBuilding(int x, int y, int z)
     {
         if (!Holds(x, y, z)) return false;
@@ -148,6 +151,8 @@ public sealed class GardenSite
             if (space.RefusesBuilding && space.Holds(u, y, v)) return true;
         foreach (var nook in Layout.NookArray)
             if (nook.Holds(u, y, v) || nook.IsPatch(u, y, v)) return true;
+        foreach (var pit in Furniture.PitArray)
+            if (pit.HoldsOrCovers(u, y, v)) return true;
         return false;
     }
 

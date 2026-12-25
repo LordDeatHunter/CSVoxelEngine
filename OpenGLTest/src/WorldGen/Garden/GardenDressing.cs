@@ -48,7 +48,8 @@ internal static class GardenDressing
         var relief = GardenRelief.CellAt(site, space, u, y, v);
         if (relief != StructureCell.None) return relief;
         if (underLamp || (h <= ClearLaneRows && IsDoorLane(layout, space, u, v, margin: 0))) return BlockType.Air;
-        if (h > 1 && TryWallVine(site, space, u, y, v, out var vine)) return vine;
+        // Nothing to climb by in the climb room but what its puzzle hung there
+        if (h > 1 && !space.IsTall && TryWallVine(site, space, u, y, v, out var vine)) return vine;
         if (HangsHere(site, space, u, y, v, out var hanging)) return hanging;
         var onTurf = h == 1 || (h == 2 && StructureCell.BlockOf(GardenRelief.CellAt(site, space, u, y - 1, v)) == GardenPalette.Turf);
         return onTurf && !IsBesideFurniture(site, u, y, v) ? PlantAt(site, space, u, v) : BlockType.Air;
