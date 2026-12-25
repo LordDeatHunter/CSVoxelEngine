@@ -1,0 +1,11 @@
+{
+  // The center of the gate over a Lost Garden floor's stairs, opened by finishing every room: a carved stone disc whose
+  // sigil glows (textures/blocks_emissive). Unbreakable. Placeholder art (USER_TODO.md).
+  "name": "Garden Gate Symbol",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_gate_symbol" } },
+  "emissive": 1.4,
+  "sfx": "hit_plant",
+  "hasItem": false,
+  "loot": "none",
+  "unbreakable": true
+}
