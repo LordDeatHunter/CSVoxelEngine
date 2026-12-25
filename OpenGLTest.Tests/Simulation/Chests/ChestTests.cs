@@ -437,23 +437,24 @@ public sealed class ChestTests
     }
 
     [Fact]
-    public void ThePanelListsOnlyTheMatchingNonEmptySlotsInSlotOrder()
+    public void ThePanelListsOnlyTheMatchingNonEmptySlotsByNameTheFullerStackFirst()
     {
         var chest = new ChestState(6);
-        ChestTransfer.Place(chest, Flint, 3);
-        ChestTransfer.Place(chest, Coal, 4);
+        chest.Set(0, new ChestSlot(Flint, 3, null));
+        chest.Set(1, new ChestSlot(Coal, 4, null));
+        chest.Set(4, new ChestSlot(Flint, 9, null));
         var view = new ChestView();
         view.Show(ChestTarget.AtCell(0, 0, 0), "Chest", chest);
 
-        Assert.Equal([0, 1], view.Rows());
+        Assert.Equal([1, 4, 0], view.Rows());
         view.Search.Text.Set("coal");
         Assert.Equal([1], view.Rows());
         view.Search.Text.Set("zzz");
         Assert.Empty(view.Rows());
 
         view.Search.Clear();
-        chest.Set(0, ChestSlot.Empty);
-        Assert.Equal([1], view.Rows());
+        chest.Set(1, ChestSlot.Empty);
+        Assert.Equal([4, 0], view.Rows());
         view.Close();
         Assert.Empty(view.Rows());
     }

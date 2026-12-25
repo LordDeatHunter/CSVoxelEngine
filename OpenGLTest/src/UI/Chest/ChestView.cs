@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.UI.InventoryPanel;
@@ -101,8 +102,9 @@ public sealed class ChestView
     }
 
     /// <summary>
-    /// The slot indices the list shows: the non-empty slots whose name contains the search query (case-insensitive), in
-    /// slot order. Cached until the contents or the query change.
+    /// The slot indices the list shows: the non-empty slots whose name contains the search query (case-insensitive),
+    /// sorted by name like the [E] list (the fuller stack first, then slot order). Only the list is sorted, never the
+    /// chest. Cached until the contents or the query change.
     /// </summary>
     public IReadOnlyList<int> Rows()
     {
@@ -121,6 +123,13 @@ public sealed class ChestView
         for (var i = 0; i < chest.SlotCount; i++)
             if (chest[i].IsNamed(query))
                 _rows.Add(i);
+        _rows.Sort((a, b) =>
+        {
+            var name = string.Compare(chest[a].Name, chest[b].Name, StringComparison.OrdinalIgnoreCase);
+            if (name != 0) return name;
+            var count = chest[b].Count.CompareTo(chest[a].Count);
+            return count != 0 ? count : a.CompareTo(b);
+        });
         _rowsFor = chest;
         _rowsVersion = chest.Version;
         _rowsQuery = query;
