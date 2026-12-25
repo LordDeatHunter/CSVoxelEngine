@@ -309,6 +309,7 @@ OpenGLTest/
                                #   exponent and spacing, lobing, warp, crags, terraces, fade, bare and snow-shed slopes, tarn
       SeaCliffConfig.cs        # the sea cliffs: region, plateau and foot, lean, notch and roughness, rubble, rock bands,
                                #   site cells, kind shares and each kind's sizes, the grotto glow
+      DummyConfig.cs           # the training dummy: body, bout, wobble spring, sign text sizes and range
       FootprintConfig.cs       # footprints: default visibility and persistence, fade share, cap, print size and tint
       AudioConfig.cs           # ambience clip folders, volume, gaps and outdoor gate; the rain loop's fades and muffle; the sfx volume
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
@@ -1040,6 +1041,8 @@ OpenGLTest/
         SandRing.cs            # GL-free encircle ring: rings closing on a center, one gap left open, each marked then erupting
         SandwormChain.cs       # GL-free follow-the-leader chain of segments: fixed link lengths, a bend limit, the taper
         SandwormPose.cs        # GL-free world matrices of the model parts: a segment's, the inner tooth ring's
+      Dummies/                 # the training dummy (see "Training dummy"): TrainingDummy (the body, its hits and its sway),
+                               #   DamageMeter (the damage per second over a bout, and how it is written)
       Crawlers/                # the mobs that walk every surface on solved legs (see "Spiders", "Scorpion")
         CrawlerMob.cs          # abstract crawler (a CaveMob) on a CrawlDrive: the ranged shot's aim and release,
                                #   the drawn orientation, its part matrices, wire stance and model contract

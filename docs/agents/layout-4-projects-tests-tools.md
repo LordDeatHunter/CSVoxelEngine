@@ -135,6 +135,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   damage numbers
     Goblins/                   # goblin AI, aim and stones, flee, dodge, pack alert,
                                #   torches, cave spawns, the chieftain, the content contract (mirrors src/Entities/Goblins)
+    Dummies/                   # the training dummy: DamageMeterTests (the bout rule), TrainingDummyTests (never dies, moves or
+                               #   despawns, its save); the loopback is Networking/ServerSide/TrainingDummyServerTests
     HellMobs/                  # hell mob contracts, layer difficulty, brute blow, caster cast and bolt burn
     SkyMobs/                   # sky mob contracts, zone difficulty, the flyer's hover, the golem's shockwave and
                                #   ledge caution, the galeraptor's duel rules (GaleraptorDuelTests)

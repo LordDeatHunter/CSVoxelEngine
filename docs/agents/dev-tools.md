@@ -192,7 +192,8 @@ Environment variables for scripted captures:
 - `DEV_STUDIO_SELECT=<item|entity|species>` tries the item grid first, then an entity by name or
   display name (switching to ENTITIES), then a tree species by file name (switching to TREES). A
   `tree/` prefix (`TreePreviewState.NamePrefix`) skips the first two, which is how `tree/cactus`
-  reaches the species past the `cactus` block. `quest/<id>` opens QUESTS with that quest selected and
+  reaches the species past the `cactus` block. `entity/<name>` (`EntityPreviewState.NamePrefix`) goes straight to
+  the entities, for one that shares its name with an item (`entity/training_dummy`). `quest/<id>` opens QUESTS with that quest selected and
   framed, and a bare `quest/` opens it with nothing selected. An unknown name logs a warning.
 - `DEV_STUDIO_TREE_STEP=<n|mature>` pins the TREES step (an integer, clamped to the slider range,
   or `mature`). Without it a selected species shows its mature tree.

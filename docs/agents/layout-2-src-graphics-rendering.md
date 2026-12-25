@@ -62,6 +62,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       QuenchInteraction.cs     # a right-click on water with a hot forged part quenches it, and wets flour into dough (recipes/quench)
       ArcanaWorksInteraction.cs # the arcana works' right-clicks: feed, take back and stir an alembic; load, set, empty an
                                #   orb table; let a held partial orb's gas out (crouched)
+      DummyInteraction.cs      # the sneaking right-click that takes a training dummy back
       SignInteraction.cs       # the empty hand's right-click on a sign, which opens it to write
       SideConfigInteraction.cs # the wrench: opens a pipe's or machine's side configuration, Apply sets a role or cuts a side
       SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
@@ -169,6 +170,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       RestoreManaItem.cs       # a mana draught (restore_mana): refills a share of the pool, spent once, refused at a full pool
       ItemUseResult.cs         # outcome of Item.OnUse: did the use take effect, what
                                #   the tool morphs into, and whether the player punches
+      PlaceEntityItem.cs       # sets up a fixture entity (place_entity): the training dummy
       PlaceStackItem.cs        # builds up a multi-state block (flint or obsidian on a pebble pile)
       PlaceIngotItem.cs        # lays an ingot onto an ingot pile or grounds a fresh one (mixed metals)
       PlainItem.cs             # a plain pickup: no right-click behavior (vine, branch, compass)
@@ -997,6 +999,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         NameTagRenderer.cs     # the other players' names over their heads
         SignRenderer.cs        # the sign's edit screen: a title, the alignment buttons, a field a line, DONE; geometry from SignLayout
         ChestFilterRenderer.cs # the magnifying glass's chest search screen; geometry from ChestFilterLayout
+        DummySignRenderer.cs   # the damage per second on the training dummies' signs, on the rig's own board
         SignTextRenderer.cs    # the writing on the signs near the eye, flat on their boards
         WorldTextBatch.cs      # short texts in the world, one draw: facing the camera (damage numbers, name tags) or flat (signs)
         SideConfigRenderer.cs  # the wrench's side configuration panel: a row per side, LINKED/CUT, the four roles in EnderIO colors

@@ -58,7 +58,7 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
 ## Env vars (scripted captures)
 | var | meaning |
 |---|---|
-| `DEV_STUDIO_SELECT=<item\|entity\|species>` | item grid first, then entity by name/display name (switches to ENTITIES), then tree species (`tree/<name>` forces a species); `quest/<id>` opens QUESTS on that quest, a bare `quest/` with nothing selected |
+| `DEV_STUDIO_SELECT=<item\|entity\|species>` | item grid first, then entity by name/display name (switches to ENTITIES), then tree species (`tree/<name>` forces a species; `entity/<name>` forces an entity); `quest/<id>` opens QUESTS on that quest, a bare `quest/` with nothing selected |
 | `DEV_STUDIO_PLAYER_ANIM=<mode>` | a player animation (selects ITEMS); unknown logs the list |
 | `DEV_STUDIO_ANIM=<clip\|hurt\|hop\|spawn\|death\|landing>` | the entity mode |
 | `DEV_STUDIO_TREE_STEP=<n\|mature>` | the TREES step |

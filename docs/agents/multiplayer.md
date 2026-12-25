@@ -776,6 +776,8 @@ snapped can never trip a second correction. A respawn uses the same correction.
 pharaoh's curse is the ninth). `NetEntityKind.Mummy` (81) and `Pharaoh` (82) carry their state in the item field
 (`Mummy.PackNet`: its entrance and whether it sinks; `Pharaoh.PackNet`: the players its pool is scaled for), and the attack
 count names the pharaoh's clip (`PharaohMove`), so a mirror rises, sinks, stands and cracks its mask with the server.
+`NetEntityKind.TrainingDummy` (84, protocol 186) carries the number on its sign, its total damage and its newest push (see
+"Training dummy" in `entities.md`); placing and taking one back are ordinary `Use` intents.
 The station snapshot ends with the conquered pyramids (`PyramidManager.WriteNet`: a count, then each pyramid's box,
 `ConqueredBox`), so a client, which has no seed to find a pyramid, treats every site-locked block outside a mirrored box as
 locked and every one inside as mineable, late joiners included (see "Desert pyramids" in `layers-and-structures.md`;
