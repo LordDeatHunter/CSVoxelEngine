@@ -700,7 +700,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
                 new Vector3(WildlifeConfig.WispHalfExtent, WildlifeConfig.WispHeight * 0.5f, WildlifeConfig.WispHalfExtent), chunks))
             return false;
 
-        var wisp = Spawn(FireWisp.EntityName, center);
+        var wisp = SpawnNaturally(FireWisp.EntityName, center);
         wisp?.ApplyRegionDanger(Random.Shared);
         return wisp != null;
     }
@@ -723,7 +723,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         var center = new Vector3(x + 0.5f, groundY + 1f + lift + half.Y, z + 0.5f);
         if (SkyJellyfishAround(target.Eye) >= WildlifeConfig.SkyJellyMaxNearby) return;
         if (BoxSweep.IsColliding(center, half, chunks)) return;
-        Spawn(SkyJellyfish.EntityName, center);
+        SpawnNaturally(SkyJellyfish.EntityName, center);
     }
 
     // How many living sky jellyfish drift within their crowd radius of a player, horizontally
@@ -769,12 +769,17 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         if (!chunks.TryGetCell(cx, cy, cz, out var id, out _) || !BlockType.IsFluid(id)) return null;
         if (SwimDepth.WaterDepth(chunks, cx, cy, cz) < SwimDepth.Needed(height)) return null;
         if (BoxSweep.IsColliding(center, new Vector3(halfWidth, height * 0.5f, halfWidth), chunks)) return null;
-        return Spawn(name, center);
+        return SpawnNaturally(name, center);
     }
+
+    /// <summary>The one way the ring spawners (the critters' and the boosts' included) add an animal: null where nature
+    /// keeps out (<see cref="MobCaps.IsClosedToNature"/>) or the hard cap is full.</summary>
+    internal Animal? SpawnNaturally(string name, Vector3 center) =>
+        MobCaps.IsClosedToNature(center) ? null : Spawn(name, center);
 
     // One animal of the species over ground cell (x, y, z): standing on it, or for a flyer in the air a few
     // blocks above; none (null) when its body would overlap a block there (a wide body beside a trunk, a flyer under
-    // a canopy) or the hard cap is full
+    // a canopy), nature keeps out of the spot or the hard cap is full
     internal Animal? Place(ChunkManager chunks, WildlifeKind kind, int x, int y, int z)
     {
         var name = WildlifeSpecies.NameOf(kind);
@@ -786,7 +791,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
                 Random.Shared.NextSingle());
         if (BoxSweep.IsColliding(center, new Vector3(halfWidth, height * 0.5f, halfWidth), chunks)) return null;
         // A natural spawn takes the danger of where it stands (the regional ladder)
-        var animal = Spawn(name, center);
+        var animal = SpawnNaturally(name, center);
         animal?.ApplyRegionDanger(Random.Shared);
         return animal;
     }

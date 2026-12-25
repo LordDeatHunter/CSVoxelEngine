@@ -336,7 +336,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   natural spawns refused inside (PyramidManagerTests); the fight for the burial chamber and its
                                #   scene's clear views (PharaohFightTests, PharaohSceneShotsTests)
     Garden/                    # GardenManagerTests: the lock and the placing rule in a real world too, the save, a client's copy,
-                               #   discovery, natural spawns refused inside; GardenStatuesTests: giving, sealing, turning,
+                               #   discovery; GardenNatureTests: no animal placed or drifting in; GardenStatuesTests: giving, sealing, turning,
                                #   one rubble a statue once, the save and the wire; Puzzles/: LivePuzzleTests (right and wrong
                                #   answers, state round trips), GardenPuzzlesTests (finished rooms, save, wire, conquest);
                                #   Restoration/PetrifiedRestorerTests: each thing back to what it was, one at a time, still water;

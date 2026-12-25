@@ -525,7 +525,8 @@ public sealed class GoblinManager : IMobPopulation
             Spawn(leader, torches: RollTorches(chunks, leader, night))?.ApplyRegionDanger(Random.Shared);
             for (var member = 1; member < cavePack && _caps.AllowsNaturalSpawnAt(leader); member++)
             {
-                if (TryFindCavePackMate(chunks, caveX, caveY, caveZ, biome, null, out var mate))
+                if (TryFindCavePackMate(chunks, caveX, caveY, caveZ, biome, null, out var mate)
+                    && !MobCaps.IsClosedToNature(mate))
                     Spawn(mate, torches: RollTorches(chunks, mate, night))?.ApplyRegionDanger(Random.Shared);
             }
             return;
@@ -555,7 +556,7 @@ public sealed class GoblinManager : IMobPopulation
             }
             for (var member = 1; member < pack && _caps.AllowsNaturalSpawnAt(position); member++)
             {
-                if (TryFindPackMate(chunks, position, out var mate))
+                if (TryFindPackMate(chunks, position, out var mate) && !MobCaps.IsClosedToNature(mate))
                     Spawn(mate, torches: RollTorches(chunks, mate, night))?.ApplyRegionDanger(Random.Shared);
             }
         }

@@ -69,7 +69,8 @@ cap of its own: it registers with the world's `MobCaps`. A **local crowd cap** s
 hostile ring spawn (slime, goblin, cave, spider, scorpion, hell and sky, each member of a pack too) asks
 `MobCaps.AllowsNaturalSpawnAt(spot)`, which refuses once `MobLocalCap` living hostile mobs of any kind stand within
 `MobLocalCapRadiusBlocks` (3D) of it (`IMobPopulation.LivingWithin` over `MobCaps.CountLivingWithin`; of the wildlife
-only the hostile kinds count, `WildlifeSpecies.FillsHostileCap`), so one cave or island never soaks up the whole cap (`MobCapTests`). `MobCaps.NaturalSpawns` (on by default; `World.NaturalMobSpawns`) shuts every natural spawner off while
+only the hostile kinds count, `WildlifeSpecies.FillsHostileCap`), so one cave or island never soaks up the whole cap (`MobCapTests`). No natural spawn of
+any kind, animals and critters included, lands in a Lost Garden (`MobCaps.IsClosedToNature`; a new spawner must ask it for each body). `MobCaps.NaturalSpawns` (on by default; `World.NaturalMobSpawns`) shuts every natural spawner off while
 forced spawns still land: a perf-lab test world turns it off so its scenario's crowd is exact.
 **Spawn boosts** (`Simulation/SpawnBoosts/`, `SpawnBoostConfig`) make some kinds far more common where a player
 stands: `SpawnBoostTable.Rules` is one row per boost (the places it holds in, its kinds, its interval, headroom, ring

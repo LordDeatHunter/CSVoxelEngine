@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Sky;
 
@@ -196,6 +197,14 @@ public static class GardenPlacement
             return true;
         }
         return false;
+    }
+
+    /// <summary>Whether a point lies inside a garden's dungeon (<see cref="GardenSite.IsIndoors"/>): its rooms, halls and
+    /// the walls round them, not the hill over them.</summary>
+    public static bool IsIndoors(Vector3 at)
+    {
+        var (x, y, z) = at.BlockCell();
+        return TryFindHolding(x, y, z, out var site) && site.IsIndoors(x, y, z);
     }
 
     // Every garden whose columns meet the box

@@ -188,7 +188,7 @@ public sealed class CritterSpawner(WildlifeManager wildlife, MobCaps caps)
             center.Y += MathUtils.Lerp(WildlifeConfig.CritterAirLiftMinBlocks, WildlifeConfig.CritterAirLiftMaxBlocks,
                 Random.Shared.NextSingle());
         if (BoxSweep.IsColliding(center, new Vector3(halfWidth, height * 0.5f, halfWidth), chunks)) return false;
-        return wildlife.Spawn(name, center) != null;
+        return wildlife.SpawnNaturally(name, center) != null;
     }
 
     // How many living critters of the species are within a radius of a point

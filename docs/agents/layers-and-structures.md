@@ -770,7 +770,12 @@ keeps a `GardenRecord` per garden a player came near.
   one with the `sitePlaceable` flag (torches). Hubs, halls and stairs allow building. Every path that places for a player
   asks it: `BlockPlacer.RefusedByGarden` (hands, both halves of a pair), `WorldItemUse.PourFluidCell` and `PlantTree`,
   `RailwaySystem.IsRefused` (the ghost too) and `TempWebs.Refused`. A new way of placing must ask it as well.
-- Hostile mobs never spawn naturally inside (`MobCaps.AllowsNaturalSpawnAt`), conquered or not.
+- Nothing spawns naturally in its volume, the hill included, conquered or not: `MobCaps.IsClosedToNature`, asked at the spot
+  of every body (hostile ring spawns through `AllowsNaturalSpawnAt`, animals, critters and boosts through
+  `WildlifeManager.SpawnNaturally`, a pack's mates each). Forced spawns (garrisons, bosses, adds, restored things, a player's)
+  land there. A flyer that only drifts, and any wild flying animal, is stopped at the threshold of the dungeon from outside
+  (`RiggedMob.StaysOutdoors`, `FlightSteering.KeepOutdoors`); a kept one follows its owner in, a chasing sky mob its prey
+  (`GardenNatureTests`).
 - `Conquer(record)` lifts lock and rule, finishes every room, ends the fights, sends the boss and the garrisons away, raises
   `Conquered` and opens every gate still standing. The boss's death calls it (`BossDefeated`), and `/conquer lost_garden`,
   for the garden the player stands by.

@@ -121,6 +121,10 @@ public abstract class Animal : RealmMob
     /// <inheritdoc />
     public override bool IsKept => Bond != null;
 
+    // A wild one keeps out whatever it is after (a perch, a worm); a kept one follows its owner anywhere
+    /// <inheritdoc />
+    protected override bool StaysOutdoors(bool chasing) => !IsKept;
+
     /// <summary>Whether it was fed a moment ago, which calms a wild one (a dragonfly does not bite the feeding hand).</summary>
     public bool IsFedCalm => _fedCalmSeconds > 0f;
 
