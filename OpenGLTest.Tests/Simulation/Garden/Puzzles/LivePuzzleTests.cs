@@ -17,11 +17,19 @@ namespace VoxelEngine.Tests.Simulation.Garden.Puzzles;
 [Trait("Isolation", "Seed")]
 public sealed class LivePuzzleTests
 {
-    // Keeps the sounds, and answers for the cells a test dug
+    // Keeps the sounds, and answers for the cells a test dug, stands in or gave something to
     private sealed class Stage(GardenSite site) : IPuzzleStage
     {
         public readonly List<string> Heard = [];
         public readonly HashSet<GardenCell> Dug = [];
+        // The cells a body is in, what the statues hold, and whose hands were closed
+        public readonly HashSet<GardenCell> Bodies = [];
+        public readonly Dictionary<GardenCell, ushort> Held = [];
+        public readonly HashSet<GardenCell> Sealed = [];
+
+        public bool IsBodyIn(GardenCell cell) => Bodies.Contains(cell);
+        public ushort HeldAt(GardenCell statue) => Held.GetValueOrDefault(statue);
+        public void Seal(GardenCell statue) => Sealed.Add(statue);
 
         public void Sound(string group, GardenCell at) => Heard.Add(group);
 
@@ -45,12 +53,14 @@ public sealed class LivePuzzleTests
             Assert.Fail($"no garden holds a {typeof(TKind).Name}");
         });
 
-    private static byte[] LooksOf(LivePuzzle puzzle)
+    private static List<(GardenCell Cell, ushort Block, byte State)> CellsOf(LivePuzzle puzzle)
     {
         var looks = new List<(GardenCell Cell, ushort Block, byte State)>();
         puzzle.Looks(looks);
-        return [.. looks.Select(l => l.State)];
+        return looks;
     }
+
+    private static byte[] LooksOf(LivePuzzle puzzle) => [.. CellsOf(puzzle).Select(l => l.State)];
 
     [Fact]
     public void The_flowers_open_in_their_order_and_stay_open() => With<FlowerSequence>((room, stage) =>
@@ -146,11 +156,168 @@ public sealed class LivePuzzleTests
     });
 
     [Fact]
+    public void Only_the_right_gifts_in_the_right_hands_solve_the_holding_statues_and_close_them() => With<StatueGifts>((room, stage) =>
+    {
+        var puzzle = room.Kind.Wake(room);
+        var hands = room.Pieces.Select(p => p[0]).ToList();
+        // Every gift there, but two of them swapped
+        Give(1, 0, 2);
+        Assert.False(puzzle.IsSolved);
+        Give(0, 1);
+        Assert.False(puzzle.IsSolved);
+        Assert.Empty(stage.Sealed);
+        Give(0, 1, 2);
+        Assert.True(puzzle.IsSolved);
+        Assert.Equal(hands.Count, stage.Sealed.Count);
+
+        void Give(params int[] gifts)
+        {
+            stage.Held.Clear();
+            for (var i = 0; i < gifts.Length; i++) stage.Held[hands[i]] = (ushort)room.Answer[gifts[i]];
+            puzzle.Use(0, false, stage);
+        }
+    });
+
+    [Fact]
+    public void Only_the_button_under_its_tuft_solves_the_watching_statues() => With<WatchedButton>((room, stage) =>
+    {
+        var puzzle = room.Kind.Wake(room);
+        for (var piece = 0; piece < room.Pieces.Count; piece++)
+            if (piece != room.Answer[0]) puzzle.Use(piece, false, stage);
+        Assert.True(puzzle.IsUntouched);
+
+        puzzle.Use(room.Answer[0], false, stage);
+        Assert.True(puzzle.IsSolved);
+        // It is laid bare, in place of the tuft that hid it and of nothing else
+        var (cell, bare, _) = Assert.Single(CellsOf(puzzle));
+        Assert.Equal(room.Pieces[room.Answer[0]][0], cell);
+        Assert.True(puzzle.MayReplace(room.PieceBlocks[room.Answer[0]], bare));
+        Assert.False(puzzle.MayReplace(BlockType.Air, bare));
+    });
+
+    [Fact]
+    public void A_channel_turns_a_quarter_a_click_and_a_sneaking_click_takes_it_back() => With<RootChannels>((room, stage) =>
+    {
+        var puzzle = room.Kind.Wake(room);
+        var before = LooksOf(puzzle);
+        var tile = TestGardens.SpareChannelOf(room);
+        puzzle.Use(tile, false, stage);
+        Assert.NotEqual(before[tile], LooksOf(puzzle)[tile]);
+        puzzle.Use(tile, true, stage);
+        // What it was laid with needs no memory
+        Assert.True(puzzle.IsUntouched);
+        Assert.Equal(before, LooksOf(puzzle));
+    });
+
+    [Fact]
+    public void The_root_greens_when_the_water_reaches_it_and_no_sooner() => With<RootChannels>((room, stage) =>
+    {
+        var puzzle = room.Kind.Wake(room);
+        var (first, solving) = (ChannelGrid.FirstTurnsOf(room), ChannelGrid.SolvingTurnsOf(room));
+        for (var i = 0; i < first.Length; i++)
+            for (int turn = first[i]; turn != solving[i] && !puzzle.IsSolved; turn = (turn + 1) % ChannelGrid.Sides)
+            {
+                Assert.Equal(0, LooksOf(puzzle)[^1]);
+                puzzle.Use(i, false, stage);
+            }
+        Assert.True(puzzle.IsSolved);
+        Assert.NotEqual(0, LooksOf(puzzle)[^1]);
+    });
+
+    [Fact]
+    public void The_safe_path_holds_under_whoever_walks_it_in_order() => With<SafePath>((room, stage) =>
+    {
+        var puzzle = room.Kind.Wake(room);
+        foreach (var piece in room.Answer)
+        {
+            Assert.False(puzzle.IsSolved);
+            Walk(puzzle, stage, piece);
+            Assert.Equal(LiveSafePath.Lit, LooksOf(puzzle)[piece]);
+        }
+        Assert.True(puzzle.IsSolved);
+        puzzle.Tick(GardenConfig.PathLapseSeconds + GardenConfig.TileHoldSeconds, stage);
+        Assert.All(CellsOf(puzzle), look => Assert.Equal(GardenPuzzleBlocks.PathTile, look.Block));
+    });
+
+    [Fact]
+    public void Every_tile_but_the_next_gives_way_and_grows_back() => With<SafePath>((room, stage) =>
+    {
+        for (var piece = 0; piece < room.Pieces.Count; piece++)
+        {
+            if (piece == room.Answer[0]) continue;
+            var puzzle = room.Kind.Wake(room);
+            puzzle.Step(piece, stage);
+            // For a moment it still holds
+            Assert.Equal(GardenPuzzleBlocks.PathTile, CellsOf(puzzle)[piece].Block);
+            puzzle.Tick(GardenConfig.TileHoldSeconds + 0.01f, stage);
+            Assert.Equal(BlockType.Air, CellsOf(puzzle)[piece].Block);
+            puzzle.Tick(GardenConfig.TileRegrowSeconds, stage);
+            Assert.Equal((GardenPuzzleBlocks.PathTile, LiveSafePath.Whole), (CellsOf(puzzle)[piece].Block, CellsOf(puzzle)[piece].State));
+            Assert.True(puzzle.IsUntouched);
+        }
+    });
+
+    [Fact]
+    public void Leaving_out_any_tile_of_the_safe_path_never_solves_it() => With<SafePath>((room, stage) =>
+    {
+        for (var left = 0; left < room.Answer.Length; left++)
+        {
+            var puzzle = room.Kind.Wake(room);
+            for (var i = 0; i < room.Answer.Length; i++)
+                if (i != left) puzzle.Step(room.Answer[i], stage);
+            Assert.False(puzzle.IsSolved);
+        }
+    });
+
+    [Fact]
+    public void The_trodden_way_goes_out_once_nobody_is_on_it() => With<SafePath>((room, stage) =>
+    {
+        var puzzle = room.Kind.Wake(room);
+        Walk(puzzle, stage, room.Answer[0]);
+        puzzle.Tick(GardenConfig.PathLapseSeconds + 0.1f, stage);
+        Assert.Equal(LiveSafePath.Lit, LooksOf(puzzle)[room.Answer[0]]);
+
+        stage.Bodies.Clear();
+        puzzle.Tick(GardenConfig.PathLapseSeconds + 0.1f, stage);
+        Assert.Equal(LiveSafePath.Whole, LooksOf(puzzle)[room.Answer[0]]);
+        // And it starts from the first tile again
+        puzzle.Step(room.Answer[1], stage);
+        Assert.Equal(LiveSafePath.GivingWay, LooksOf(puzzle)[room.Answer[1]]);
+    });
+
+    [Fact]
+    public void The_last_ledge_solves_the_climb_and_opens_its_flower() => With<TallClimb>((room, stage) =>
+    {
+        var puzzle = room.Kind.Wake(room);
+        var closed = LooksOf(puzzle);
+        puzzle.Step(0, stage);
+        Assert.True(puzzle.IsSolved);
+        Assert.NotEqual(closed, LooksOf(puzzle));
+    });
+
+    // Comes onto the tile and stays over it
+    private static void Walk(LivePuzzle puzzle, Stage stage, int piece)
+    {
+        var tile = puzzle.Room.Pieces[piece][0];
+        stage.Bodies.Clear();
+        stage.Bodies.Add(tile with { Y = tile.Y + 1 });
+        puzzle.Step(piece, stage);
+        puzzle.Tick(GardenConfig.TileHoldSeconds + 0.1f, stage);
+    }
+
+    [Fact]
     public void What_a_puzzle_remembers_comes_back_and_nonsense_changes_nothing()
     {
         With<FlowerSequence>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Use(room.Answer[0], false, stage)));
         With<CountingDials>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Use(1, false, stage)));
         With<HiddenWall>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Step(0, stage)));
+        With<RootChannels>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Use(0, false, stage)));
+        With<WatchedButton>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Use(room.Answer[0], false, stage)));
+        With<TallClimb>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Step(0, stage)));
+        With<SafePath>((room, stage) => ComesBack(room, stage, puzzle =>
+        {
+            foreach (var piece in room.Answer) puzzle.Step(piece, stage);
+        }));
     }
 
     private static void ComesBack(GardenPuzzleRoom room, Stage stage, Action<LivePuzzle> touch)
