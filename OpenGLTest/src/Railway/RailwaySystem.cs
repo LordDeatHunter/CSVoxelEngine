@@ -7,6 +7,7 @@ using VoxelEngine.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Railway.Carts;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Power;
 
 namespace VoxelEngine.Railway;
@@ -109,6 +110,19 @@ internal sealed class RailwaySystem
     /// (where a cart's rider sits).</summary>
     public bool KeepsFree(int x, int y, int z) => Graph.SpansIn(x, y, z).Count > 0 || Graph.SpansIn(x, y - 1, z).Count > 0;
 
+    /// <summary>Whether a plan's track would run through a cell where nothing may be built (a Lost Garden's rooms,
+    /// <see cref="GardenManager.RefusesPlacing"/>). A client asks it for its ghost, the authoritative side as it lays.</summary>
+    internal bool IsRefused(TrackPlan plan)
+    {
+        const float step = 0.5f;
+        for (var along = 0f; along < plan.Curve.Length + step; along += step)
+        {
+            var (x, y, z) = (plan.Curve.PointAt(MathF.Min(along, plan.Curve.Length)) + new Vector3(0f, 0.1f, 0f)).BlockCell();
+            if (_world.Gardens.RefusesPlacing(x, y, z, BlockType.Air)) return true;
+        }
+        return false;
+    }
+
     // --- A player's actions (authoritative side) ---
 
     /// <summary>
@@ -126,6 +140,7 @@ internal sealed class RailwaySystem
         else start = start with { Position = Graph.Node(start.NodeId)!.Position };
         var plan = TrackPlanner.Plan(Graph, start, end, TrackTerrain.Of(Chunks), TrackLimits.Current, turn);
         if (!plan.Ok) return plan.Verdict;
+        if (IsRefused(plan)) return TrackVerdict.Refused;
         var railId = RailItems.Of(RailRole.Track);
         if (!player.IsCreative && (railId == 0 || player.Inventory.CountFor(railId) < plan.Rails))
             return TrackVerdict.NoRails;

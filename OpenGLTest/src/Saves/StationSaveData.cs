@@ -135,6 +135,9 @@ public sealed class StationSaveData
     /// <summary>The desert pyramids' memory (a pyramid nobody entered has none: locked, every sarcophagus asleep).</summary>
     public List<PyramidData>? Pyramids { get; set; }
 
+    /// <summary>The Lost Gardens whose boss has died (any other has none: locked).</summary>
+    public List<GardenData>? Gardens { get; set; }
+
     /// <summary>The lit log piles smoldering into charcoal (<see cref="Simulation.Charcoal.CharcoalPileManager"/>).</summary>
     public List<CharcoalPileData>? CharcoalPiles { get; set; }
 
@@ -187,6 +190,13 @@ public sealed class StationSaveData
 
         /// <summary>The rooms (by index) whose one-shot trap went off (a sand room's hatches, a boulder); absent = none.</summary>
         public List<int>? Sprung { get; set; }
+    }
+
+    /// <summary>One conquered Lost Garden (see <see cref="Simulation.Garden.GardenManager"/>).</summary>
+    public sealed class GardenData
+    {
+        /// <summary>The landmass cell and set of the garden's island as <c>int[3]</c> (cellX, cellZ, set).</summary>
+        public int[]? Cell { get; set; }
     }
 
     /// <summary>One temporary web: its cell and the seconds it has left.</summary>

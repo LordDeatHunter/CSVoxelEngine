@@ -930,6 +930,10 @@ public sealed record BlockType
     /// <summary>Whether the block is unbreakable while its structure stands (see <see cref="IsSiteLocked"/>).</summary>
     public bool SiteLocked { get; init; }
 
+    /// <summary>Whether the block may be placed where an unconquered structure refuses building (its
+    /// <c>sitePlaceable</c> JSON flag).</summary>
+    public bool SitePlaceable { get; init; }
+
     /// <summary>Whether the block hides the sky from every cell under it in a light volume (see
     /// <see cref="CoversSkyById"/>).</summary>
     public bool CoversSky { get; init; }

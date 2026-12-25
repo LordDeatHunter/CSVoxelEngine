@@ -18,6 +18,8 @@
   // Pops (dropping itself) when the block it stands on goes, and a flow washes it away
   // Water puts it out: never placed into water, and dark held under it
   "douses": true,
+  // The one block a Lost Garden lets a player place in its rooms
+  "sitePlaceable": true,
   "needsSupport": true,
   // Only on a full block face: never on a branch, a waystone, stairs or a slab
   "supportFullFace": true,

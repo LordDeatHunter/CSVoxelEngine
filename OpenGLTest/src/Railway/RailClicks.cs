@@ -183,6 +183,7 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
         if (start.NodeId != 0 && rail.Graph.Node(start.NodeId) == null) start = start with { NodeId = 0 };
         var plan = TrackPlanner.Plan(rail.Graph, start, point, TrackTerrain.Of(world.GetChunkManager()), TrackLimits.Current,
             TurnOf(player));
+        if (plan.Ok && rail.IsRefused(plan)) return plan.With(TrackVerdict.Refused);
         if (!plan.Ok || player.IsCreative) return plan;
         var railId = RailItems.Of(RailRole.Track);
         return railId != 0 && player.Inventory.CountFor(railId) >= plan.Rails ? plan : plan.With(TrackVerdict.NoRails);

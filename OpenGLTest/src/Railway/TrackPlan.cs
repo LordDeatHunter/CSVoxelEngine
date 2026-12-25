@@ -1,3 +1,5 @@
+using VoxelEngine.Simulation.Garden;
+
 namespace VoxelEngine.Railway;
 
 /// <summary>
@@ -34,6 +36,7 @@ public sealed record TrackPlan(
         TrackVerdict.NotLoaded => "Not loaded",
         TrackVerdict.NoRails => $"Needs {rails} rails",
         TrackVerdict.OutOfReach => "Out of reach",
+        TrackVerdict.Refused => GardenManager.RefusalText,
         _ => "",
     };
 }

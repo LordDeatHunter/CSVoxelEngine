@@ -211,6 +211,8 @@ internal sealed class WorldItemUse : IItemUseWorld
 
     bool IItemUseWorld.PourFluidCell(Vector3 pos, ushort fluidId)
     {
+        // Only a player's own bucket is told why; a pipe's mouth pours here too, frame after frame
+        if (Placer.RefusedByGarden(pos, fluidId, quiet: _activeContext == null)) return false;
         // A bucket bypasses the fluid tick. Pop a loaded named-dependent top through the
         // ordinary authoritative edit path before its lower holder becomes a source. The
         // loaded holder was accepted for replacement, and a support-needing holder cannot
@@ -481,6 +483,8 @@ internal sealed class WorldItemUse : IItemUseWorld
         // The ground cell: the aimed cell itself when it was hit from above, else the cell
         // across the face (the writer plants on its ground when the column holds no tree)
         var ground = normal.Y > 0.5f ? hit : hit + normal;
+        // A spell plants too, with no player's use behind it
+        if (Placer.RefusedByGarden(ground + Vector3.UnitY, BlockType.Air, quiet: _activeContext == null)) return false;
         var result = _world.TryGrowTree(species, (int)ground.X, (int)ground.Y, (int)ground.Z, steps: 0);
         return result.Status == TreeGrowthStatus.Planted;
     }

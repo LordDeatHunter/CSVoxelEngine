@@ -13,4 +13,5 @@ public enum TrackVerdict : byte
     NotLoaded,
     NoRails,
     OutOfReach,
+    Refused,
 }

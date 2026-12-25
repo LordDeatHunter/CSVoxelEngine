@@ -42,6 +42,10 @@ public interface ICommandHost
     /// returns it to its seeded drift. A host without weather of its own refuses.</summary>
     void ForceMist(float? strength) => throw new CommandException("This world has no weather");
 
+    /// <summary>Conquers the Lost Garden near <paramref name="at"/>, as its boss's death does; false when none is near or it
+    /// is conquered already. A host without a world of its own refuses.</summary>
+    bool ConquerGarden(Vector3 at) => throw new CommandException("This world has no gardens");
+
     /// <summary>Spawns one mob of the named entity kind with its feet at <paramref name="feet"/>; false when it
     /// cannot (an unspawnable kind, a full mob cap).</summary>
     bool SpawnEntity(string name, Vector3 feet);

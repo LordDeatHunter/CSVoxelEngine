@@ -518,7 +518,7 @@ public class ChunkManager
 
     /// <summary>
     /// The world's site lock: whether the cell (x, y, z) lies inside a structure that still stands unconquered (a desert
-    /// pyramid before its pharaoh falls), so a <see cref="BlockType.IsSiteLocked"/> block there is unbreakable. Null in a
+    /// pyramid or a Lost Garden before its boss falls), so a <see cref="BlockType.IsSiteLocked"/> block there is unbreakable. Null in a
     /// world without one (every site-locked block is then an ordinary block). Read on the main thread.
     /// </summary>
     public Func<int, int, int, bool>? SiteLock { get; set; }

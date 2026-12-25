@@ -503,6 +503,10 @@ public sealed class BlockDefinition
     /// block everywhere else. Default false; the same field rules as <see cref="Unbreakable"/>.</summary>
     public bool? SiteLocked { get; set; }
 
+    /// <summary>Whether the block may be placed even where an unconquered structure refuses building (a torch in a Lost
+    /// Garden's rooms, <c>GardenManager.RefusesPlacing</c>). Default false.</summary>
+    public bool? SitePlaceable { get; set; }
+
     /// <summary>Whether the block hides the sky from every cell under it inside a chunk's light
     /// volume: the battle tower's interior darkness (see <c>ChunkLighting.ComputeLight</c>).
     /// Default false; only on a solid, opaque, plain model block that does not pass light.</summary>

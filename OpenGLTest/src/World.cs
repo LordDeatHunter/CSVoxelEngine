@@ -53,6 +53,7 @@ using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Pyramids;
 using VoxelEngine.Simulation.RandomTicks;
 using VoxelEngine.Simulation.Smithing;
@@ -320,6 +321,10 @@ public class World
     /// <summary>The desert pyramids: their pharaohs, sarcophagi, traps and conquests (the world's site lock); a client's
     /// only mirrors the conquests.</summary>
     public PyramidManager Pyramids { get; }
+
+    /// <summary>The Lost Gardens: their conquests (the other half of the site lock) and where they refuse building; a
+    /// client's mirrors the ones players came near.</summary>
+    public GardenManager Gardens { get; }
 
     /// <summary>The webshot bow's temporary webs: strung and cleared where the world is authoritative, mirrored from the
     /// cells on a client; both draw them.</summary>
@@ -726,7 +731,9 @@ public class World
             // The pyramids' own writer (its own frame budget); the conquests are the site lock on every world
             Pyramids = new PyramidManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
                 _falling, Edits.PopUnsupportedAt), _caveMobs);
-            _chunkManager.SiteLock = Pyramids.IsLocked;
+            Gardens = new GardenManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
+                _falling, Edits.PopUnsupportedAt));
+            _chunkManager.SiteLock = SiteLocks.Of(Pyramids, Gardens, mirrored: clientMode);
             if (_caveMobs != null && !clientMode) _caveMobs.SummonGuards = Pyramids.SummonGuards;
             if (!serverMode)
                 CollapseEffects = new TowerCollapseEffects(Camera, _debris, _chunkManager, _towers);
@@ -734,7 +741,10 @@ public class World
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
             // The temporary webs, and the dens' living side (authoritative only); built before the persistence, which
             // restores the webs still standing and the broodmothers' deaths
-            TempWebs = new TempWebs(_chunkManager, clientMode ? null : _fluidManager, !clientMode);
+            TempWebs = new TempWebs(_chunkManager, clientMode ? null : _fluidManager, !clientMode)
+            {
+                Refused = Gardens.RefusesPlacing,
+            };
             if (_caveMobs != null && !clientMode)
             {
                 Dens = new SpiderDenManager(_caveMobs, _mobCaps);
@@ -1419,7 +1429,7 @@ public class World
     /// <summary>Writes the server-owned stations, including placed lanterns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles,
-        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, CharcoalPiles, Taps);
+        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, Gardens, CharcoalPiles, Taps);
 
     /// <summary>The lit log piles smoldering into charcoal.</summary>
     public Simulation.Charcoal.CharcoalPileManager CharcoalPiles { get; } = new();
