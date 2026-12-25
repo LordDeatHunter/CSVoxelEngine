@@ -10,6 +10,7 @@ using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
@@ -778,7 +779,7 @@ internal static class ChunkTerrainFill
         || (SkyCloudBatches.Live && SkyCloudBatches.WriteBand().Reaches(worldY0));
 
     /// <summary>The sky layers' stamps, each gated by its band: the solid cloud patches, the cloud sea, the
-    /// sky islands and their trees, then their structures and last the cloud batches, which write only air and so
+    /// sky islands and their trees, then their structures and the Lost Gardens and last the cloud batches, which write only air and so
     /// never cover what the islands laid. The clouds' bands are disjoint and each writes only air (a tree also over the
     /// islands' plants and vines).</summary>
     private static void StampSky(Chunk chunk, ushort[] blocks, int worldX0, int worldY0, int worldZ0, bool stampGates,
@@ -829,6 +830,14 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.Citadels);
+
+        if (GardenConfig.GardensEnabled && SkyIslandConfig.SkyIslandsEnabled && Admits(stampGates, SkyIslandGenerator.WriteBand(), worldY0))
+        {
+            var state = chunk.StateArray;
+            GardenPlacement.Stamp(blocks, ref state, worldX0, worldY0, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Gardens);
 
         if (SkyCloudBatches.Live && Admits(stampGates, SkyCloudBatches.WriteBand(), worldY0))
             SkyCloudBatches.Stamp(blocks, worldX0, worldY0, worldZ0);

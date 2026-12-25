@@ -1,0 +1,101 @@
+namespace VoxelEngine.Config;
+
+/// <summary>
+/// Tuning for the Lost Garden (<c>WorldGen/Garden</c>, <c>Simulation/Garden</c>): how often a great sky landmass holds one,
+/// the plate and the hill it brings, the depths of its three floors and how it is found. Dynamic worlds only.
+/// </summary>
+public static class GardenConfig
+{
+    /// <summary>Master switch for the gardens.</summary>
+    public static readonly bool GardensEnabled = WorldgenSwitches.IsOn("Gardens");
+
+    // --- Placement (GardenPlacement) ---
+    /// <summary>The share of great landmasses that roll a garden; some of those have no meadow to put it on, which leaves
+    /// about every second one.</summary>
+    public const float Chance = 0.85f;
+    /// <summary>How many hashed spots of its landmass a garden tries, the first good one winning.</summary>
+    public const int SpotTries = 24;
+    /// <summary>The farthest a spot lies from the landmass's center, as a share of the way to where the garden's plate
+    /// would leave the landmass's bounding disc.</summary>
+    public const float SpotSpread = 0.8f;
+    /// <summary>The least distance from the landmass's coast to the garden's middle.</summary>
+    public const float CoastClearBlocks = 55f;
+    /// <summary>How far the garden's ground may be moved from its plate's own base to keep the whole garden in the band.</summary>
+    public const int MaxBaseShift = 10;
+    /// <summary>The site cache's capacity and generations (GenerationalCache).</summary>
+    public const int SiteCacheCapacity = 128;
+    public const int SiteCacheGenerations = 4;
+
+    // --- The plate (GardenShape) ---
+    /// <summary>The garden's own plate: its rim's least distance from the middle, and how much farther the outline noise
+    /// pushes it.</summary>
+    public const float RimMinBlocks = 72f;
+    public const float RimWobbleBlocks = 7f;
+    /// <summary>The open rift between the rim and a neighbor plate at another height.</summary>
+    public const float RiftBlocks = 4f;
+    /// <summary>The width of the band inside the rim across which the garden's ground eases into its own natural plate's.</summary>
+    public const float BlendBlocks = 10f;
+    /// <summary>A natural plate whose base lies within this many rows of the garden's is merged with it; any other keeps
+    /// the rift.</summary>
+    public const int MergeBaseRows = 12;
+    /// <summary>The keel under the dungeon: its depth, how far out it holds it, and how much deeper its noise hangs it.</summary>
+    public const float KeelDepth = 42f;
+    public const float KeelFlatBlocks = 42f;
+    public const float KeelNoiseRows = 5f;
+    /// <summary>The keel's least depth, at the rim.</summary>
+    public const float KeelMinDepth = 5f;
+
+    // --- The hill (GardenShape) ---
+    /// <summary>The hill's radius and height before its noise, which only ever adds to both, and the exponent of its
+    /// profile (1 a cone, larger a fuller dome).</summary>
+    public const float HillRadius = 48f;
+    public const float HillHeight = 42f;
+    public const float HillExponent = 2.6f;
+    /// <summary>How much of a column's distance the outline noise takes off, so the foot wanders outward.</summary>
+    public const float HillWobble = 0.08f;
+    /// <summary>The most rows the shoulders' noise adds.</summary>
+    public const float ShoulderRows = 4f;
+    /// <summary>The highest row over the ground the hill can reach.</summary>
+    public const int HillMaxRows = 46;
+    /// <summary>The rock outcrops: how many, their radius and the rows they stand out of the grass.</summary>
+    public const int Outcrops = 6;
+    public const float OutcropMinRadius = 2.5f;
+    public const float OutcropMaxRadius = 4.5f;
+    public const float OutcropRows = 2.5f;
+
+    // --- The landmark tree (GardenTree) ---
+    /// <summary>The rows over the hill's top the tree may fill, and its crown's farthest reach from the middle.</summary>
+    public const int TreeRows = 38;
+    public const int TreeReach = 26;
+    /// <summary>The share of the crown's leaves with open air under them that hang an amber bellflower.</summary>
+    public const float TreeFlowerChance = 0.16f;
+
+    // --- The dungeon (GardenLayoutBuilder) ---
+    /// <summary>Locked cells round every room, and the rows of hill or island that must cover those.</summary>
+    public const int ShellBlocks = 2;
+    public const int CoverBlocks = 3;
+    /// <summary>How far under the ground floor the second floor's and the boss floor's floors lie.</summary>
+    public const int SecondFloorDrop = 14;
+    public const int BossFloorDrop = 35;
+    /// <summary>The boss hall's side and height inside.</summary>
+    public const int BossHallSize = 38;
+    public const int BossHallHeight = 17;
+    /// <summary>The farthest a shell's corner, with its cover, may lie from the middle under the ground.</summary>
+    public const float UndergroundReach = 50f;
+    /// <summary>A doorway's height, and a gate's: three cells square.</summary>
+    public const int GateRows = 3;
+    /// <summary>The spacing the hanging lamps and the wall torches keep under, in blocks.</summary>
+    public const int LampSpacing = 6;
+    public const int TorchSpacing = 6;
+
+    // --- Finding it ---
+    /// <summary>How many rings of landmass cells round the searcher's own a <c>/locate lost_garden</c> or a garden map
+    /// scans, and how far out from the mouth its teleport lands.</summary>
+    public const int LocateRings = 10;
+    public const int LocateLandingGapBlocks = 6;
+    /// <summary>How far over or under the garden's ground a player still discovers it.</summary>
+    public const int DiscoverHeightBlocks = 96;
+    /// <summary>Seconds between two scans for gardens near the players, and how near counts.</summary>
+    public const float ScanSeconds = 1.5f;
+    public const int TrackRadiusBlocks = 160;
+}

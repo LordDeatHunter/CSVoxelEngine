@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Sky;
 using Xunit;
 
@@ -16,7 +17,8 @@ namespace VoxelEngine.Tests.WorldGen.Sky;
 /// <see cref="SkyIslandConfig.FirstStoreyTopY"/>) taken before the sky grew storeys above it: every island, landmass,
 /// plant, tree and ruin a world held there before must stay exactly where and what it was, so an explored world shows
 /// no cut island where its old chunks meet newly generated ones. The digests cover the band's cells only; the storeys
-/// above write nothing in it. The fixture names its own chunk columns (picked once where the band held land).
+/// above write nothing in it. A Lost Garden brings its own land, so the columns one reaches are left out: every other
+/// column must still be what it was, garden or not on the same landmass. The fixture names its own chunk columns (picked once where the band held land).
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -82,6 +84,12 @@ public sealed class SkyBandIdentityTests
         }
     }
 
+    // How far past its own land a garden can move something: an island it does not leave room for, with its trees
+    private const int GardenMargin = 256;
+
+    private static bool IsNearGarden(int cx, int cz) =>
+        GardenPlacement.SitesNear(cx * Chunk.Size, cz * Chunk.Size, GardenShape.Reach + GardenMargin).Any();
+
     [Fact]
     public void TheFirstBandIsWhatItWasBeforeTheStoreys()
     {
@@ -96,6 +104,7 @@ public sealed class SkyBandIdentityTests
                 if (row.Length > 0) expected.Add(row);
 
             var actual = new List<string>();
+            var kept = new List<string>();
             int? applied = null;
             foreach (var row in expected.Where(r => r.StartsWith("islands,", StringComparison.Ordinal)))
             {
@@ -103,11 +112,16 @@ public sealed class SkyBandIdentityTests
                 var seed = int.Parse(parts[1]);
                 if (applied != seed) WorldSeed.Apply(seed, WorldGenProfile.Dynamic);
                 applied = seed;
-                actual.AddRange(SampleColumn(seed, int.Parse(parts[2]), int.Parse(parts[3])));
+                int cx = int.Parse(parts[2]), cz = int.Parse(parts[3]);
+                if (IsNearGarden(cx, cz)) continue;
+                kept.Add(row);
+                kept.AddRange(expected.Where(r => r.StartsWith($"chunk,{seed},{cx},", StringComparison.Ordinal)
+                                                  && r.Split(',')[4] == parts[3]));
+                actual.AddRange(SampleColumn(seed, cx, cz));
             }
 
-            Assert.True(expected.Count(r => r.StartsWith("chunk,", StringComparison.Ordinal)) > 100);
-            Assert.Equal(expected, actual);
+            Assert.True(kept.Count(r => r.StartsWith("chunk,", StringComparison.Ordinal)) > 100);
+            Assert.Equal(kept, actual);
         }
         finally
         {
