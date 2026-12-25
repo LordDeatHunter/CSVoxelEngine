@@ -186,6 +186,9 @@ internal static class FunkyTerrain
             (int)MathF.Ceiling(center + reach / FunkyTerrainConfig.UpperSteepness), reach, center);
     }
 
+    /// <summary>The foot of the band a column of height <paramref name="height"/> gets: solid, whatever its shape.</summary>
+    internal static int LowestOf(int height, float weight) => Band(height, weight).Lo;
+
     /// <summary>
     /// Drops the noise's speckle from a column: a run of one or two solid cells with air above and below (a floating
     /// fleck) becomes air and a lone air cell between two solid ones (a one-block pinhole) becomes solid. Bit 0 stays set.

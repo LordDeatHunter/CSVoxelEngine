@@ -33,4 +33,8 @@ public sealed class GeneratedWorldSource : IWorldSource
     /// <inheritdoc/>
     public bool TryGet(int chunkX, int chunkZ, out ColumnTerrain terrain) =>
         WorldgenColumnSource.Instance.TryGet(chunkX, chunkZ, out terrain);
+
+    /// <inheritdoc/>
+    public bool TryPeek(int chunkX, int chunkZ, out ColumnTerrain terrain) =>
+        WorldgenColumnSource.Instance.TryPeek(chunkX, chunkZ, out terrain);
 }

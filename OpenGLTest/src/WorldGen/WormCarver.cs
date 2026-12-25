@@ -207,7 +207,7 @@ public static class WormCarver
 
             // Worms starting in an entrance zone begin at the surface and dive, so their opening
             // chamber becomes a visible hole in the ground
-            var isEntrance = EntranceWeight(startX, startZ) > 0.5f;
+            var isEntrance = IsEntrance(startX, startZ);
             var startY = isEntrance
                 ? surface + 1f
                 : surface - rng.NextInt(WorldGenerationConfig.WormStartDepthMin, WorldGenerationConfig.WormStartDepthMax);
@@ -250,8 +250,7 @@ public static class WormCarver
             radius = Math.Clamp(radius + (rng.NextFloat() - 0.5f) * 0.3f,
                 WorldGenerationConfig.WormMinRadius, WorldGenerationConfig.WormMaxRadius);
 
-            if (EntranceWeight(pos.X, pos.Z) < 0.5f
-                && pos.Y + radius > SurfaceHeight(pos.X, pos.Z) - WorldGenerationConfig.WormSurfaceMargin)
+            if (!HasCover(pos, radius) && EntranceWeight(pos.X, pos.Z) < 0.5f)
                 pitch -= 0.1f;
 
             // The unscaled radius keeps steering the walk, so the draws and the path stay as they were
@@ -299,13 +298,18 @@ public static class WormCarver
         return new Worm(nodes.ToArray(), min, max);
     }
 
-    private static int SurfaceHeight(float x, float z)
-    {
-        var bx = MathUtils.FloorToInt(x);
-        var bz = MathUtils.FloorToInt(z);
-        return ColumnCache.Get(VoxelCoords.WorldToChunk(bx), VoxelCoords.WorldToChunk(bz))
-            .Heights[VoxelCoords.ColumnIndex(VoxelCoords.WorldToLocal(bx), VoxelCoords.WorldToLocal(bz))];
-    }
+    private static int SurfaceHeight(float x, float z) =>
+        GroundPoints.HeightAt(MathUtils.FloorToInt(x), MathUtils.FloorToInt(z));
+
+    // Whether the ground stands WormSurfaceMargin over the top of a worm's node: what every step of a walk asks, so it
+    // must not generate the column under each one
+    private static bool HasCover(Vector3 pos, float radius) => GroundPoints.IsAtLeast(MathUtils.FloorToInt(pos.X),
+        MathUtils.FloorToInt(pos.Z), (int)Math.Ceiling((double)(pos.Y + radius) + WorldGenerationConfig.WormSurfaceMargin));
+
+    // Whether a column lies in an entrance zone. The noise alone rules most columns out
+    private static bool IsEntrance(float x, float z) =>
+        TerrainGenerator.MostEntranceWeight(MathUtils.FloorToInt(x), MathUtils.FloorToInt(z)) > 0.5f
+        && EntranceWeight(x, z) > 0.5f;
 
     private static float EntranceWeight(float x, float z)
     {

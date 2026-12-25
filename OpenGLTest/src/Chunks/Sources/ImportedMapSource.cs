@@ -150,6 +150,15 @@ public sealed class ImportedMapSource : IWorldSource
         return true;
     }
 
+    /// <inheritdoc/>
+    public bool TryPeek(int chunkX, int chunkZ, out ColumnTerrain terrain)
+    {
+        if (!_columns.TryGetValue((chunkX, chunkZ), out var column))
+            return ((IColumnSource)_fallback).TryPeek(chunkX, chunkZ, out terrain);
+        terrain = ColumnTerrain.Of(column);
+        return true;
+    }
+
     private static ColumnData ReadColumn(string path)
     {
         try

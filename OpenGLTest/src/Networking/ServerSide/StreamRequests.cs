@@ -1,14 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using VoxelEngine.Chunks;
 using VoxelEngine.Lod;
 using VoxelEngine.Saves;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Networking.ServerSide;
 
 /// <summary>Answers a client's streaming requests from the loaded world: chunks, column terrain and far-LOD regions, the
-/// regions queued, built one at a time on a pool thread and sent a bounded number of pages per Pump. All of it is paced by
-/// what the client's connection takes (<see cref="HasRoom"/>). Main thread only but for that build.</summary>
+/// regions queued, built one at a time on a pool thread and sent a bounded number of pages per Pump. A column not generated
+/// yet is generated on a pool thread too, its request waiting. All of it is paced by what the client's connection takes
+/// (<see cref="HasRoom"/>). Main thread only but for those builds.</summary>
 internal sealed class StreamRequests
 {
     private readonly ServerState _state;
@@ -22,6 +25,10 @@ internal sealed class StreamRequests
     private readonly LodEditInvalidations _invalidations = new();
     private Outbound? _active;
     private Build? _build;
+    // The columns being generated on a pool thread for the requests waiting for them, and those the next batch takes
+    private Task _columnBuild = Task.CompletedTask;
+    private readonly List<(int X, int Z)> _missingColumns = [];
+    private const int MaxColumnsPerBuild = 16;
     private const int MaxQueueScanPerPump = 64;
     private const int MaxPagesPerPump = 8;
 
@@ -93,12 +100,15 @@ internal sealed class StreamRequests
     /// <summary>
     /// Answers the waiting chunk and column requests of every client whose connection keeps up. A chunk is captured only
     /// as it is queued, so every later cell change goes out after it. <paramref name="columnServed"/> sends what else
-    /// belongs to a column.
+    /// belongs to a column. A column nobody has generated yet stays waiting: worked out here, a client that teleported far
+    /// would hold up the server for everyone.
     /// </summary>
     internal void ServeTerrain(Action<ClientConnection, int, int> columnServed)
     {
+        var columns = _state.World.GetChunkManager().ColumnSource;
+        _missingColumns.Clear();
         foreach (var client in _state.Clients.Values)
-            while (HasRoom(client) && client.Terrain.TryTake(out var request))
+            for (var waiting = client.Terrain.Count; waiting > 0 && HasRoom(client) && client.Terrain.TryTake(out var request); waiting--)
             {
                 if (request.Y is { } y)
                 {
@@ -110,10 +120,31 @@ internal sealed class StreamRequests
                     continue;
                 }
 
-                SendColumn(client, request.X, request.Z);
+                if (!columns.TryPeek(request.X, request.Z, out var terrain))
+                {
+                    client.Terrain.Add(request);
+                    if (_missingColumns.Count < MaxColumnsPerBuild) _missingColumns.Add((request.X, request.Z));
+                    continue;
+                }
+
+                SendColumn(client, request.X, request.Z, terrain);
                 client.Terrain.NoteSent(request, _state.Elapsed);
                 columnServed(client, request.X, request.Z);
             }
+        BuildMissingColumns(columns);
+    }
+
+    private void BuildMissingColumns(IColumnSource columns)
+    {
+        if (_missingColumns.Count == 0 || !_columnBuild.IsCompleted) return;
+        if (_columnBuild.Exception?.InnerException is { } failure)
+            Log.Warn($"net: could not generate a column a client asked for: {failure.Message}");
+        var batch = _missingColumns.ToArray();
+        _columnBuild = Task.Run(() => SharedCacheBuilds.RunJoined(() =>
+        {
+            foreach (var (x, z) in batch) columns.TryGet(x, z, out _);
+            return batch.Length;
+        }));
     }
 
     private bool HasRoom(ClientConnection client)
@@ -123,12 +154,11 @@ internal sealed class StreamRequests
         return false;
     }
 
-    private void SendColumn(ClientConnection client, int cx, int cz)
+    // The terrain is exactly what this server's own mesher reads for the column (heights, water levels, corner climate)
+    // from the world's source - worldgen, or an imported map where it supplies the column - so a client derives nothing
+    // from worldgen.
+    private static void SendColumn(ClientConnection client, int cx, int cz, ColumnTerrain terrain)
     {
-        // Exactly what this server's own mesher reads for the column (heights, water
-        // levels, corner climate) from the world's source - worldgen, or an imported map
-        // where it supplies the column - so a client derives nothing from worldgen.
-        _state.World.GetChunkManager().ColumnSource.TryGet(cx, cz, out var terrain);
         client.Send(() =>
         {
             using var writer = new PacketWriter(NetMessage.ColumnTerrain);
@@ -365,10 +395,11 @@ internal sealed class StreamRequests
         client.Send(complete.ToArray());
     }
 
-    /// <summary>Drops every request and waits out the build under way: it reads the world's seed, which the world gives
-    /// up next.</summary>
-    internal void ClearLodQueue()
+    /// <summary>Drops every region request and waits out the builds under way: they read the world's seed, which the world
+    /// gives up next.</summary>
+    internal void Stop()
     {
+        Task.WaitAny(_columnBuild);
         if (_build is { } build) Task.WaitAny(build.Result);
         _build = null;
         _active = null;

@@ -408,6 +408,10 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float DynamicAbyssDepth = 50f;
     public const float DynamicAbyssMaskStart = 0.75f;
     public const float DynamicAbyssMaskEnd = 0.95f;
+    // No generated ground of a Dynamic world lies lower: the deepest basin with a trench at the bottom of an abyss, and
+    // some room. Every other cut (a ravine, a canyon, a sinkhole, a lake) starts from land over the sea and ends far above
+    public const int DynamicLowestGroundY =
+        (int)(DynamicOceanFloorHeight - DynamicTrenchDepth - DynamicAbyssDepth) - 20;
 
     // Desert dunes: smooth rolling sand hills over the base terrain, spaced well apart so the
     // dunes read as broad swells rather than choppy lumps.
@@ -1162,6 +1166,10 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // is Chunk.ColumnCache. GENERATIONS matches the column cache so the two sites read alike.
     public const int CellCacheCapacity = 4096;
     public const int CellCacheGenerations = 4;
+
+    // Single ground heights (GroundPoints). A far teleport's site verdicts read some 30,000 of them before its first chunk,
+    // most of them once: their sites cache the verdict
+    public const int GroundPointCacheCapacity = 65536;
 
     // --- Trees (TreeGenerator) ---
     // Species, placement rules and growth all live in assets/data/trees/*.json; these are the

@@ -70,6 +70,7 @@ internal static class WaterfallSites
         for (var gx = FloorDiv(x - Reach, cell); gx <= FloorDiv(x + Reach, cell); gx++)
         for (var gz = FloorDiv(z - Reach, cell); gz <= FloorDiv(z + Reach, cell); gz++)
         {
+            if (!MayReach(gx, gz, x, z, x, z)) continue;
             var candidate = SiteAt(gx, gz);
             if (!candidate.Accepted) continue;
             var (minX, minZ, maxX, maxZ) = candidate.Box;
@@ -79,6 +80,24 @@ internal static class WaterfallSites
         }
         return false;
     }
+
+    // Whether any of the cell's candidate points stands within Reach of the world box: a hash alone, so a lookup only
+    // judges the cells whose waterfall could be there at all. A verdict measures hundreds of columns
+    private static bool MayReach(int gx, int gz, int minX, int minZ, int maxX, int maxZ)
+    {
+        var hash = Rank(gx, gz);
+        for (var candidate = 0; candidate < BigWaterConfig.WaterfallCandidatesPerCell; candidate++)
+        {
+            var (px, pz) = CandidateAt(gx, gz, hash, candidate);
+            if (px >= minX - Reach && px <= maxX + Reach && pz >= minZ - Reach && pz <= maxZ + Reach) return true;
+        }
+        return false;
+    }
+
+    // The world point of a cell's candidate, the cell's hash given
+    private static (int X, int Z) CandidateAt(int gx, int gz, ulong hash, int candidate) =>
+        (gx * BigWaterConfig.WaterfallCellBlocks + (int)(SplitMix64.Unit(hash, 1 + 2 * candidate) * BigWaterConfig.WaterfallCellBlocks),
+            gz * BigWaterConfig.WaterfallCellBlocks + (int)(SplitMix64.Unit(hash, 2 + 2 * candidate) * BigWaterConfig.WaterfallCellBlocks));
 
     /// <summary>A cell's final verdict: its raw site, unless a neighbor's raw site with a lower hash has a box within a
     /// block of it. A box reaches at most <see cref="Reach"/> from its candidate, less than half a cell, so only the eight
@@ -122,6 +141,7 @@ internal static class WaterfallSites
         for (var gx = FloorDiv(minX - Reach, cell); gx <= FloorDiv(maxX + Reach, cell); gx++)
         for (var gz = FloorDiv(minZ - Reach, cell); gz <= FloorDiv(maxZ + Reach, cell); gz++)
         {
+            if (!MayReach(gx, gz, minX, minZ, maxX, maxZ)) continue;
             var site = SiteAt(gx, gz);
             if (!site.Accepted) continue;
             var box = site.Box;
@@ -195,14 +215,12 @@ internal static class WaterfallSites
     /// <summary>The uncached verdict of a cell (see the class summary).</summary>
     internal static WaterfallSite Build((int X, int Z) cell)
     {
-        const int size = BigWaterConfig.WaterfallCellBlocks;
-        var hash = SplitMix64.Hash(cell.X, cell.Z, WorldGenerationConfig.Seed ^ Salt);
+        var hash = Rank(cell.X, cell.Z);
         if (SplitMix64.Unit(hash, 0) >= BigWaterConfig.WaterfallChance) return default;
 
         for (var candidate = 0; candidate < BigWaterConfig.WaterfallCandidatesPerCell; candidate++)
         {
-            var px = cell.X * size + (int)(SplitMix64.Unit(hash, 1 + 2 * candidate) * size);
-            var pz = cell.Z * size + (int)(SplitMix64.Unit(hash, 2 + 2 * candidate) * size);
+            var (px, pz) = CandidateAt(cell.X, cell.Z, hash, candidate);
             var site = BuildAt(px, pz, hash);
             if (site.Accepted) return site;
         }

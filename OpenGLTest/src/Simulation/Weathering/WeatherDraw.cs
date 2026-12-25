@@ -79,6 +79,8 @@ internal sealed class WeatherDraw(IWeatherDrawBehavior[] behaviors)
             var cx = (int)foci[f].X + offset.X;
             var cz = (int)foci[f].Z + offset.Z;
             if (ReachedEarlier(foci, f, cx, cz)) continue;
+            // Before the chance: a chunk column not loaded yet has no climate at hand, and reading it would generate it here
+            if (!ColumnTops.IsLoaded(cells.Chunks, cx, cz, (int)foci[f].Y)) continue;
             for (var d = 0; d < WeatheringConfig.ColumnDrawsPerChunkColumn; d++)
             {
                 var x = (cx << Chunk.SizeShift) + cells.Random.Next(Chunk.Size);

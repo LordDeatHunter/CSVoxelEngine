@@ -136,7 +136,8 @@ riders to their carts (`PinRemoteRiders`). Protocol 165.
 `TrackLook.Old` for rusty lines, a missing span is one it leaves out, and an optional `Cart` kind to stand on the span's
 middle). `TrackGeneration` (built with the graph and the `CartManager`) asks it once per column as the authoritative
 world loads chunks and lays the spans into the same graph, joining ends that meet within a hundredth of a block, and
-adds their carts; the asked columns are saved, so broken old track stays broken and a cart taken away stays gone. The
+adds their carts. It asks in the background, a batch of columns at a time (`World.Searches`), since a layout at a new
+place plans whole stations, and lays the answers on the main thread; a layout must therefore be thread-safe. The laid columns are saved, so broken old track stays broken and a cart taken away stays gone. The
 layout carves its own room (player rules are not checked) and keeps each span under the limits. `WorldSeed.Apply` sets
 it to the underground railways' `RailTrackLayout.SpansAt` (see "Underground railways" in `layers-and-structures.md`).
 

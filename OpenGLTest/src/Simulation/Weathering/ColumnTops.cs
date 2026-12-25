@@ -59,6 +59,11 @@ public static class ColumnTops
         return false;
     }
 
+    /// <summary>Whether the chunk <see cref="TryFind"/> starts from is loaded in chunk column (cx, cz): without it no
+    /// column there has a top.</summary>
+    public static bool IsLoaded(ChunkManager chunks, int cx, int cz, int focusChunkY) =>
+        TryChunk(chunks, cx, Math.Min(focusChunkY, CloudChunkY), cz, out _);
+
     private static bool TryChunk(ChunkManager chunks, int cx, int cy, int cz, out Chunk chunk) =>
         chunks.Chunks.TryGetValue(new Vector3(cx, cy, cz), out chunk!) && chunk.IsBlockDataReady;
 

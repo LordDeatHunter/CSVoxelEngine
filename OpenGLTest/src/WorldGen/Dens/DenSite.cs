@@ -31,9 +31,12 @@ public sealed record DenSite(
     /// the warped oval shell (<see cref="SpiderDenSites.ShellDistance"/> under 1).</summary>
     public bool Holds(int x, int y, int z) => y >= FloorY && SpiderDenSites.ShellDistance(this, x, y, z) < 1f;
 
+    /// <summary>How far past its radii <see cref="Encloses"/> counts a point in.</summary>
+    public const float EnclosingSlack = 1.15f;
+
     /// <summary>Whether a point lies within the cavern's bounding oval, generously (a spawn and broodmother check, not
     /// the carved shape): inside <paramref name="slack"/> times its radii, above its floor less one block.</summary>
-    public bool Encloses(Vector3 point, float slack = 1.15f)
+    public bool Encloses(Vector3 point, float slack = EnclosingSlack)
     {
         if (point.Y < FloorY - 1f) return false;
         var dx = (point.X - Center.X) / (RadiusX * slack);

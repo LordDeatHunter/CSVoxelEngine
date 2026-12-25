@@ -539,7 +539,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ServerTransport.cs     # TCP listener, accept thread, per-connection reader threads
         SharedBreaks.cs        # adds up what the players deal to one block: kept, counted toward the others' breaks, broadcast
         StaleStateGravity.cs   # the server's own gravity for a body whose client stopped reporting
-        StreamRequests.cs      # chunk, column and far-LOD region requests and the LOD queue, paced by each connection
+        StreamRequests.cs      # chunk, column and far-LOD region requests and the LOD queue, paced by each connection;
+                               #   columns not generated yet are built on a pool thread
         TerrainRequests.cs     # one client's waiting chunk and column requests: one answer each, oldest first
         HeldChunks.cs          # the chunks a client was sent: the only ones it is told cell changes for
         StationFeed.cs         # when a client is due a station snapshot: changed, after a prediction, or once in a while

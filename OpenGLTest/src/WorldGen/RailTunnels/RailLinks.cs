@@ -96,7 +96,7 @@ public static class RailLinks
             var x = (int)MathF.Floor(point.X);
             var z = (int)MathF.Floor(point.Z);
             var bed = (int)MathF.Floor(point.Y);
-            if (RuinPlacement.HeightAt(x, z) < bed + RailTunnelConfig.TunnelHeight + RailTunnelConfig.LinkCover) return false;
+            if (!GroundPoints.IsAtLeast(x, z, bed + RailTunnelConfig.TunnelHeight + RailTunnelConfig.LinkCover)) return false;
             if (VolcanoSites.IntersectsOwnedBox(x - 4, bed - 2, z - 4, x + 4, bed + RailTunnelConfig.TunnelHeight + 1, z + 4))
                 return false;
             // The points stand CheckStepBlocks apart, so each one answers for half a step to either side

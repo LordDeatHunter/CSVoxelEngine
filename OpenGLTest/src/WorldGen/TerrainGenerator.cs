@@ -579,9 +579,57 @@ public static class TerrainGenerator
     /// A waterfall's verdict measures the columns it would shape with <paramref name="waterfalls"/> false, which never
     /// asks for a waterfall or a spire and so cannot recurse into the verdict being built.
     /// </summary>
-    internal static ColumnData Compute(int chunkX, int chunkZ, bool waterfalls)
+    internal static ColumnData Compute(int chunkX, int chunkZ, bool waterfalls) =>
+        Compute(chunkX, chunkZ, waterfalls, WholeColumn, out _)!;
+
+    // Compute's point for the whole chunk column
+    private const int WholeColumn = -1;
+
+    /// <summary>
+    /// The height <see cref="Compute(int, int)"/> gives world column (<paramref name="x"/>, <paramref name="z"/>) before
+    /// the passes that fold rock forms into the finished chunk column, for the cost of that one point; false when the
+    /// funky terrain shapes it, which reads the whole chunk column. <see cref="GroundPoints"/> owns when this is the
+    /// final height.
+    /// </summary>
+    internal static bool TryComputePoint(int x, int z, out int height)
     {
-        const int count = Chunk.Size * Chunk.Size;
+        Compute(x >> Chunk.SizeShift, z >> Chunk.SizeShift, true, PointOf(x, z), out var ground);
+        height = ground.Height;
+        return !ground.Funky;
+    }
+
+    /// <summary>
+    /// A row the final height of world column (<paramref name="x"/>, <paramref name="z"/>) stands at or over, whatever the
+    /// passes that fold rock forms in add, unless a waterfall's slot, an anomaly or a desert sinkhole cuts it: the height
+    /// itself nearly everywhere, the foot of its band where the funky terrain shapes it. Judges none of those three.
+    /// </summary>
+    internal static int ComputeLowest(int x, int z)
+    {
+        Compute(x >> Chunk.SizeShift, z >> Chunk.SizeShift, false, PointOf(x, z), out var ground);
+        return ground.Lowest;
+    }
+
+    /// <summary>The cave entrance weight at (<paramref name="x"/>, <paramref name="z"/>) by its noise alone: the most a
+    /// column's <see cref="ColumnData.EntranceWeight"/> can be, which the shore, water and sites only ever lower.</summary>
+    internal static float MostEntranceWeight(float x, float z) => MathUtils.SmoothStep(WorldGenerationConfig.EntranceStart,
+        WorldGenerationConfig.EntranceEnd, TerrainNoise.EntranceNoise.GetNoise(x, z));
+
+    private static int PointOf(int x, int z) => ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
+
+    // One point's ground: its height before the form passes, whether the funky terrain still reshapes it, and the row no
+    // pass but a cut takes it under
+    private readonly record struct PointGround(int Height, bool Funky, int Lowest);
+
+    // The one column build: the whole chunk column (WholeColumn), or only its point (x << SizeShift | z), which returns
+    // no column
+    private static ColumnData? Compute(int chunkX, int chunkZ, bool waterfalls, int point, out PointGround ground)
+    {
+        ground = default;
+        // A point's build holds that point alone, at index 0
+        var whole = point == WholeColumn;
+        var count = whole ? Chunk.Size * Chunk.Size : 1;
+        var (firstX, lastX) = whole ? (0, Chunk.Size - 1) : (point >> Chunk.SizeShift, point >> Chunk.SizeShift);
+        var (firstZ, lastZ) = whole ? (0, Chunk.Size - 1) : (point & Chunk.SizeMask, point & Chunk.SizeMask);
         var heights = new int[count];
         var bed = new int[count];
         var dirtDepth = new byte[count];
@@ -599,6 +647,7 @@ public static class TerrainGenerator
         float[]? cliffOcean = null;
         ScorchSurface[]? scorchCover = null;
         CrackWaterMemo? crackWater = null;
+        var beforeScorch = int.MaxValue;
 
         var baseX = (float)chunkX * Chunk.Size;
         var baseZ = (float)chunkZ * Chunk.Size;
@@ -609,7 +658,8 @@ public static class TerrainGenerator
         var (minX, minZ) = ((int)baseX, (int)baseZ);
         var (maxX, maxZ) = (minX + Chunk.Size - 1, minZ + Chunk.Size - 1);
         var spireFalls = waterfalls && SpireFalls.Meets(minX, minZ, maxX, maxZ);
-        var cliffFalls = waterfalls && WaterfallSites.Meets(minX, minZ, maxX, maxZ);
+        // A single point leaves the waterfalls to its own lookup (ShapeColumn), which judges fewer of their cells
+        var cliffFalls = waterfalls && (!whole || WaterfallSites.Meets(minX, minZ, maxX, maxZ));
         var oases = OasisGenerator.Meets(minX, minZ, maxX, maxZ);
         var springs = WorldFeatureConfig.HotSpringsEnabled && HotSpringGenerator.Meets(minX, minZ, maxX, maxZ);
         var oilPools = OilPools.Meets(minX, minZ, maxX, maxZ);
@@ -617,13 +667,13 @@ public static class TerrainGenerator
         var pyramids = PyramidPlacement.MayReachChunk(chunkX, chunkZ);
         var ergCore = TerrainErg.IsCore(chunkX, chunkZ);
 
-        for (var x = 0; x < Chunk.Size; x++)
+        for (var x = firstX; x <= lastX; x++)
         {
             var worldX = x + baseX;
-            for (var z = 0; z < Chunk.Size; z++)
+            for (var z = firstZ; z <= lastZ; z++)
             {
                 var worldZ = z + baseZ;
-                var i = (x << Chunk.SizeShift) | z;
+                var i = whole ? (x << Chunk.SizeShift) | z : 0;
 
                 var heightF = LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: true,
                     out var biome, out var oceanWeight, out var desertWeight, out var forestHeight, out var bareRock,
@@ -865,6 +915,7 @@ public static class TerrainGenerator
                     : ScorchStrength.Of(worldX, worldZ, biome, oceanWeight, desertWeight, surfaceWater, volcano);
                 if (scorch > 0f)
                 {
+                    beforeScorch = heights[i];
                     var cover = ScorchRelief.Apply(worldX, worldZ, scorch, ref heights[i], ref bed[i], ref waterLevel[i],
                         ref lavaPool[i]);
                     if (cover != ScorchSurface.None) (scorchCover ??= new ScorchSurface[count])[i] = cover;
@@ -917,10 +968,7 @@ public static class TerrainGenerator
                 var entranceShore = 1f - MathUtils.SmoothStep(
                     WorldGenerationConfig.OceanShoreWeight - WorldGenerationConfig.EntranceShoreFade,
                     WorldGenerationConfig.OceanShoreWeight, oceanWeight);
-                entrance[i] = MathUtils.SmoothStep(
-                    WorldGenerationConfig.EntranceStart,
-                    WorldGenerationConfig.EntranceEnd,
-                    TerrainNoise.EntranceNoise.GetNoise(worldX, worldZ)) * entranceShore;
+                entrance[i] = MostEntranceWeight(worldX, worldZ) * entranceShore;
                 // No cave mouth opens under a scorched lava floor (it would drain it)
                 if (scorch > 0f && lavaPool[i]) entrance[i] = 0f;
                 // Nor under an oasis's lush ground, where it would drain the pond or pit the green ring
@@ -932,6 +980,16 @@ public static class TerrainGenerator
                 intensity[i] = TerrainNoise.IntensityNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.CaveIntensityRange;
                 biomes[i] = BiomeClassifier.DitherBiome(worldX, worldZ, biome, oceanWeight, desertWeight);
             }
+        }
+
+        if (!whole)
+        {
+            // A waterfall keeps the scorched shapes and the funky terrain off its columns
+            var reshaped = funkWeight is not null && funkWeight[0] > 0f;
+            var lowest = Math.Min(heights[0], beforeScorch);
+            if (reshaped) lowest = Math.Min(lowest, FunkyTerrain.LowestOf(heights[0], funkWeight![0]));
+            ground = new PointGround(heights[0], reshaped, lowest);
+            return null;
         }
 
         // The biome-tint lattice climate of this column's minimum corner, evaluated once here so

@@ -196,6 +196,16 @@ internal static class DesertSinkholes
             : default;
     }
 
+    /// <summary>Whether column (x, z) lies in a sinkhole's reach: never false for one <see cref="LowerColumns"/> would
+    /// lower.</summary>
+    internal static bool MayLower(int x, int z)
+    {
+        for (var cx = (x - Reach) >> Shift; cx <= (x + Reach) >> Shift; cx++)
+        for (var cz = (z - Reach) >> Shift; cz <= (z + Reach) >> Shift; cz++)
+            if (SiteOf(cx, cz) is { } site && Math.Abs(x - site.X) <= Reach && Math.Abs(z - site.Z) <= Reach) return true;
+        return false;
+    }
+
     /// <summary>
     /// Lowers every column of the chunk column (chunkX, chunkZ) that a sinkhole opens to the sky to its first row the hole
     /// leaves closed, its rubble counted open (a pebble pile stands over the ground like any pebble), so nothing the hole

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
@@ -147,6 +148,80 @@ public sealed class ChunkStreamingTests : IDisposable
             Assert.True(manager.ColumnSource.TryGet(cx, cz, out var got));
             Assert.True(WorldgenColumnSource.Instance.TryGet(cx, cz, out var expected));
             Assert.True(got.ContentEquals(expected), "the streamed column differs from the server's worldgen column");
+        }
+        finally
+        {
+            world.SaveAndDispose();
+        }
+    }
+
+    /// <summary>Columns nobody generated yet: a read generates one, as worldgen's does, and notes the thread it ran on.</summary>
+    private sealed class UngeneratedColumns : IColumnSource
+    {
+        private readonly ConcurrentDictionary<(int X, int Z), ColumnTerrain> _generated = new();
+
+        public ConcurrentBag<int> GeneratedOn { get; } = [];
+
+        public bool IsReady(int chunkX, int chunkZ) => true;
+
+        public bool TryGet(int chunkX, int chunkZ, out ColumnTerrain terrain)
+        {
+            GeneratedOn.Add(Environment.CurrentManagedThreadId);
+            WorldgenColumnSource.Instance.TryGet(0, 0, out terrain);
+            _generated[(chunkX, chunkZ)] = terrain;
+            return true;
+        }
+
+        public bool TryPeek(int chunkX, int chunkZ, out ColumnTerrain terrain) =>
+            _generated.TryGetValue((chunkX, chunkZ), out terrain);
+    }
+
+    [Fact]
+    public void ColumnsNobodyGeneratedYetAreAnsweredWithoutGeneratingThemOnTheServersTick()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        var world = new World(null!, null!, null!, null!, null!, null!, null, new ChunkSaveStore(_dir), serverMode: true);
+        try
+        {
+            var columns = new UngeneratedColumns();
+            world.GetChunkManager().ColumnSource = columns;
+            using var server = new GameServer(world, "Test", WorldSeed.Default, 0);
+            server.Start();
+            using var client = new NetworkClient(new ServerAddress("127.0.0.1", server.BoundPort), "Traveler", 5);
+            new Thread(client.Connect) { IsBackground = true, Name = "stream-test-connect" }.Start();
+            var sw = Stopwatch.StartNew();
+            while (client.Status == NetworkStatus.Connecting && sw.Elapsed.TotalSeconds < 5)
+            {
+                server.Pump(0.01);
+                Thread.Sleep(5);
+            }
+            Assert.Equal(NetworkStatus.Handshaken, client.Status);
+
+            var waiting = new System.Collections.Generic.HashSet<(int, int)>();
+            for (var x = 0; x < 6; x++)
+            for (var z = 0; z < 6; z++)
+            {
+                waiting.Add((900 + x, -700 + z));
+                using var request = new PacketWriter(NetMessage.ColumnRequest);
+                request.Write(900 + x);
+                request.Write(-700 + z);
+                client.Send(request.ToArray());
+            }
+
+            sw.Restart();
+            while (waiting.Count > 0 && sw.Elapsed.TotalSeconds < 10)
+            {
+                server.Pump(0.01);
+                while (client.Inbound.TryDequeue(out var payload))
+                {
+                    using var reader = new PacketReader(payload);
+                    if (reader.Message == NetMessage.ColumnTerrain) waiting.Remove((reader.ReadInt(), reader.ReadInt()));
+                }
+                Thread.Sleep(2);
+            }
+
+            Assert.True(waiting.Count == 0, $"{waiting.Count} columns were never answered");
+            Assert.DoesNotContain(Environment.CurrentManagedThreadId, columns.GeneratedOn);
         }
         finally
         {

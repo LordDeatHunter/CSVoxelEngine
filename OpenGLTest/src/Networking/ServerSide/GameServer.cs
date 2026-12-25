@@ -455,7 +455,7 @@ public sealed class GameServer : IDisposable
         foreach (var client in _state.Pending)
             client.Close();
         _state.Pending.Clear();
-        _streaming.ClearLodQueue();
+        _streaming.Stop();
         _state.World.GetLodManager().ColumnRecordChanged -= _streaming.OnColumnRecordChanged;
         _state.Clients.Clear();
         _state.Players.Clear();

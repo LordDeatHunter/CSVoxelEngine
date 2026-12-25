@@ -126,7 +126,7 @@ public static class JungleGroves
 
         var depth = JungleGroveConfig.MinDepth
                     + (int)(SplitMix64.Unit(hash, 6) * (JungleGroveConfig.MaxDepth - JungleGroveConfig.MinDepth + 1));
-        var y = RuinPlacement.HeightAt(x, z) - depth;
+        var y = GroundPoints.HeightAt(x, z) - depth;
         var floorY = y - (int)MathF.Round(radiusUp * JungleGroveConfig.FloorShare);
         if (floorY - 2 <= WorldGenerationConfig.BarrierTopY + JungleGroveConfig.BarrierMargin) return null;
 
@@ -154,7 +154,7 @@ public static class JungleGroves
         var x = site.CenterX + (int)MathF.Round(MathF.Cos(angle) * reach);
         var z = site.CenterZ + (int)MathF.Round(MathF.Sin(angle) * reach);
         if (!site.Holds(x, site.FloorY + JungleGroveConfig.RampClearance, z) || site.InPond(x, z)) return site;
-        var top = RuinPlacement.HeightAt(x, z);
+        var top = GroundPoints.HeightAt(x, z);
         return TerrainGenerator.IsWaterColumn(x, z, top) ? site : site with { RampX = x, RampZ = z, RampTop = top + 1 };
     }
 

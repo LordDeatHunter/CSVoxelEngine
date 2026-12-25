@@ -96,7 +96,7 @@ internal sealed class RailwaySystem
         if (!_clientMode)
         {
             foreach (var (id, section) in _watch!.TakeBroken()) BreakSection(id, section, giveTo: null);
-            Generated.Update(Chunks, deltaTime);
+            Generated.Update(Chunks, _world.Searches, deltaTime);
         }
         Carts.Update(deltaTime, Graph, _rail, _clientMode ? null : Derail, _clientMode ? null : Tip);
         var local = _serverMode || _world.Camera.Seat != null ? null : _world.LocalPlayer.LocalContext();

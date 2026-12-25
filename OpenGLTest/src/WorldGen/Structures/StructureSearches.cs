@@ -20,14 +20,19 @@ public sealed class StructureSearches
         public abstract void Complete();
     }
 
-    private sealed class Pending<T>(Task<T> task, Action<T> done) : Pending
+    private sealed class Pending<T>(Task<T> task, Action<T> done, Action? failed) : Pending
     {
         public override Task Task => task;
 
         public override void Complete()
         {
-            if (task.IsCompletedSuccessfully) done(task.Result);
-            else Log.Warn($"Structure search failed: {task.Exception?.GetBaseException().Message}");
+            if (task.IsCompletedSuccessfully)
+            {
+                done(task.Result);
+                return;
+            }
+            Log.Warn($"Structure search failed: {task.Exception?.GetBaseException().Message}");
+            failed?.Invoke();
         }
     }
 
@@ -38,12 +43,12 @@ public sealed class StructureSearches
     public int Count => _pending.Count;
 
     /// <summary>Starts <paramref name="search"/> in the background; a later <see cref="Poll"/> on the main thread calls
-    /// <paramref name="done"/> with its answer. A failed search is logged and completes nothing. After <see cref="Stop"/>
-    /// nothing starts.</summary>
-    public void Run<T>(Func<T> search, Action<T> done)
+    /// <paramref name="done"/> with its answer. A failed search is logged and calls <paramref name="failed"/> instead.
+    /// After <see cref="Stop"/> nothing starts.</summary>
+    public void Run<T>(Func<T> search, Action<T> done, Action? failed = null)
     {
         if (_stopped) return;
-        _pending.Add(new Pending<T>(Task.Run(search), done));
+        _pending.Add(new Pending<T>(Task.Run(search), done, failed));
     }
 
     /// <summary>Completes every search that has finished, oldest first, stopping at the first still running so the

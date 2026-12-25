@@ -753,10 +753,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   sea-level fallback, island), the per-column Sample (weight, surface, floor, ravine
                                #   guard, river level, bank, outflow), RiverLevelAt, RampRiverBeside, RiverShare,
                                #   NearAnyFootprint
+      GroundPoints.cs          # the generated ground of single scattered columns without their chunk column: HeightAt,
+                               #   IsAtLeast (a cover test), for the underground sites' verdicts and the worms
       NoiseCaves.cs            # 3D-noise caves (cheese rooms, wide/narrow spaghetti, deep caverns) on a strided lattice,
                                #   nine channels (the ninth the cave sub-biomes' shape scale, seed offset 182);
                                #   CarvesAt, the exact point twin (tree footing)
-      SharedCacheBuilds.cs     # which threads share GenerationalCache misses (the chunk and LOD workers join; never main)
+      SharedCacheBuilds.cs     # which threads share GenerationalCache misses (the chunk and LOD workers and RunJoined pool jobs join; never main)
       SplitMix64.cs            # deterministic integer-hash PRNG so worms don't depend on System.Random internals
       TerrainGenerator.cs      # the 2D column build: the palette, LandHeight (with the relief layer, trenches and ravines), Compute ->
                                #   ColumnData, Climate, and the column queries (forwarding to BiomeClassifier, WaterBodies, TerrainNoise);

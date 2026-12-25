@@ -381,7 +381,9 @@ queued before it, so chunks, columns and far-region pages are only added while f
 (`StreamRequests.HasRoom`, `ClientConnection.WaitingBytes`), over a socket send buffer held to `NetSendBufferBytes`.
 Until then a chunk or column request waits in the client's `TerrainRequests` (`StreamRequests.ServeTerrain`), where one
 asked again is not queued twice (nor sent twice while the first answer is still in the line, `IsOnItsWay`), and the chunk is captured only as it is queued, so later cell changes follow it. A
-client's far regions are not built while its chunks wait, and it keeps at most `NetChunkRequestsInFlight` chunks asked for.
+column nobody has generated yet stays waiting while a pool thread generates it, a batch at a time
+(`StreamRequests.BuildMissingColumns`): the tick only peeks (`IColumnSource.TryPeek`), so a player who teleports far
+never holds up the server for everyone. A client's far regions are not built while its chunks wait, and it keeps at most `NetChunkRequestsInFlight` chunks asked for.
 `Close` lets what is queued go out first, so a kick's message arrives; `Stop` waits `NetLastFramesMs` for it. The accept thread queues each new connection on `ServerTransport.Accepted` before its reader starts; `Pump`
 moves the ones that have not said hello into `ServerState.Pending`, and once a second sweeps (`PlayerSessions.SweepIdleConnections`) every
 connection, hello'd or pending, whose reader saw no frame for `NetIdleTimeoutSeconds`
@@ -408,7 +410,7 @@ shuts the store) and every `AutosaveIntervalSeconds`. Thereafter it relays chat,
 only while `GameServer.MayBeCreative` holds for that player, and flight only with it, and its
 position goes through the movement rubberband (both below) — syncs the day clock
 (`NetTimeSyncSeconds`), serves `ChunkRequest`/`ColumnRequest` from the loaded world
-(`ChunkManager.TryCaptureChunk`; a column through `WorldgenColumnSource`, exactly what its own
+(`ChunkManager.TryCaptureChunk`; a column through `ChunkManager.ColumnSource`, exactly what its own
 mesher reads, encoded by `ChunkNetCodec.EncodeColumn`), queues `LodRegionRequest`s (`StreamRequests`, deduped
 per connection, `ClientConnection.LodLedger`) and holds only one serialized far region
 server-wide, emitting at most eight pages per `Pump`, fewer on a connection that does not keep up. The region is built, encoded and hashed on a pool thread, one at a

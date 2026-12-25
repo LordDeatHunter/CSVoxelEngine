@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using VoxelEngine.WorldGen.Chambers;
 
 namespace VoxelEngine.WorldGen.Caves;
@@ -18,25 +16,9 @@ internal static class ChamberClearance
     /// which so keeps every site exactly as it was.</summary>
     internal static int Tries => ChamberCaves.Active ? 6 : 1;
 
-    [ThreadStatic] private static List<ChamberSite>? t_sites;
-
     /// <summary>Whether any chamber's rooms or passages can open a cell of the inclusive box.</summary>
-    internal static bool Meets(int minX, int minY, int minZ, int maxX, int maxY, int maxZ)
-    {
-        if (!ChamberCaves.Active) return false;
-        var box = new ChamberBox(minX, minY, minZ, maxX, maxY, maxZ);
-        var sites = t_sites ??= [];
-        sites.Clear();
-        ChamberSites.Gather(box, sites);
-        foreach (var site in sites)
-        {
-            if (site.Box.Intersects(box)) return true;
-            foreach (var passage in site.Passages)
-                if (passage.Bounds.Grow(ChamberLayout.Pad).Intersects(box))
-                    return true;
-        }
-        return false;
-    }
+    internal static bool Meets(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) =>
+        ChamberCaves.Active && ChamberSites.AnyTouches(new ChamberBox(minX, minY, minZ, maxX, maxY, maxZ));
 
     /// <summary>
     /// The share (0..1) of a structure's depth range that try <paramref name="attempt"/> takes: the structure's own

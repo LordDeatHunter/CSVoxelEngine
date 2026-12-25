@@ -284,12 +284,20 @@ public sealed class RailServerTests : IDisposable
         var column = ((int)MathF.Floor(origin.X) >> Chunk.SizeShift, (int)MathF.Floor(origin.Z) >> Chunk.SizeShift);
         var span = new GeneratedSpan(origin, 0f, 0f, origin + new Vector3(12f, 0f, 0f), 0f, 0f, TrackLook.Old, CartKind.Chest);
         var layout = TrackGenerator.Layout;
-        TrackGenerator.Layout = (cx, cz) => (cx, cz) == column ? [span] : [];
+        // The layout may plan a whole station: the server's tick must not wait for it
+        var askedOnTheTick = false;
+        var tick = Environment.CurrentManagedThreadId;
+        TrackGenerator.Layout = (cx, cz) =>
+        {
+            if (Environment.CurrentManagedThreadId == tick) askedOnTheTick = true;
+            return (cx, cz) == column ? [span] : [];
+        };
         try
         {
             WaitForGround(origin);
             var graph = _world.Railway.Graph;
             TickUntil(() => graph.Spans.Values.Any(s => s.Look == TrackLook.Old), "the server never laid the generated span");
+            Assert.False(askedOnTheTick);
             var laid = graph.Spans.Values.Single(s => s.Look == TrackLook.Old);
             var cart = Assert.Single(_world.Railway.Carts.Carts, c => c.SpanId == laid.Id);
             Assert.Equal(CartKind.Chest, cart.Kind);

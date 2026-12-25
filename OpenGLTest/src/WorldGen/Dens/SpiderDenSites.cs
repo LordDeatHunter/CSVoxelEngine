@@ -48,6 +48,10 @@ public static class SpiderDenSites
         for (var cx = cellX - 1; cx <= cellX + 1; cx++)
         for (var cz = cellZ - 1; cz <= cellZ + 1; cz++)
         {
+            // From the cell's hash first: judging a site no point here can lie in would plan it for nothing
+            if (!TryPlace(cx, cz, out var spot)) continue;
+            var reach = Math.Max(spot.RadiusX, spot.RadiusZ) * DenSite.EnclosingSlack + 1f;
+            if (Math.Abs(point.X - spot.X) > reach || Math.Abs(point.Z - spot.Z) > reach) continue;
             if (TryGetSite(cx, cz, out site) && site.Encloses(point)) return true;
         }
         site = null!;
@@ -96,10 +100,14 @@ public static class SpiderDenSites
         WarpedOval.Distance(site.Center, site.RadiusX, site.RadiusUp, site.RadiusZ, x, y, z, SpiderDenConfig.WarpSpacing,
             SpiderDenConfig.WarpAmplitude, WarpSalt);
 
-    private static DenSite? Build(int cellX, int cellZ)
+    /// <summary>Where a cell's hash puts its den and how wide, before the ground there is asked whether it takes one.</summary>
+    private readonly record struct Spot(ulong Hash, int X, int Z, float RadiusX, float RadiusZ);
+
+    private static bool TryPlace(int cellX, int cellZ, out Spot spot)
     {
         var hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt);
-        if (SplitMix64.Unit(hash, 0) >= SpiderDenConfig.Chance) return null;
+        spot = default;
+        if (SplitMix64.Unit(hash, 0) >= SpiderDenConfig.Chance) return false;
 
         const int margin = SpiderDenConfig.CellMargin;
         var inner = (ulong)((1 << SpiderDenConfig.CellShift) - 2 * margin);
@@ -107,10 +115,18 @@ public static class SpiderDenSites
         var z = (cellZ << SpiderDenConfig.CellShift) + margin + (int)(SplitMix64.Mix(hash + 2) % inner);
         var radiusX = MathUtils.Lerp(SpiderDenConfig.MinRadius, SpiderDenConfig.MaxRadius, SplitMix64.Unit(hash, 3));
         var radiusZ = radiusX * MathUtils.Lerp(SpiderDenConfig.MinAspect, SpiderDenConfig.MaxAspect, SplitMix64.Unit(hash, 4));
+        spot = new Spot(hash, x, z, radiusX, radiusZ);
+        return true;
+    }
+
+    private static DenSite? Build(int cellX, int cellZ)
+    {
+        if (!TryPlace(cellX, cellZ, out var spot)) return null;
+        var (hash, x, z, radiusX, radiusZ) = spot;
         var radiusUp = radiusX * SpiderDenConfig.HeightShare;
         var below = (int)MathF.Round(radiusUp * SpiderDenConfig.FloorShare);
 
-        var top = RuinPlacement.HeightAt(x, z) - SpiderDenConfig.Cover - (int)MathF.Ceiling(radiusUp);
+        var top = GroundPoints.HeightAt(x, z) - SpiderDenConfig.Cover - (int)MathF.Ceiling(radiusUp);
         var bottom = WorldGenerationConfig.BarrierTopY + SpiderDenConfig.BarrierMargin + below;
         if (top < bottom) return null;
         var reachX = (int)MathF.Ceiling(Math.Max(radiusX, radiusZ));

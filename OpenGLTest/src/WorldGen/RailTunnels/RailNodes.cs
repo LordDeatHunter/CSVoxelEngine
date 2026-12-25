@@ -145,7 +145,7 @@ public static class RailNodes
         var (minX, minZ, maxX, maxZ) = StationLayout.Footprint(node);
         for (var x = minX; x <= maxX; x += Math.Max(1, (maxX - minX) / 2))
         for (var z = minZ; z <= maxZ; z += Math.Max(1, (maxZ - minZ) / 2))
-            if (RuinPlacement.HeightAt(x, z) < node.BedY + StationLayout.Height + cover)
+            if (!GroundPoints.IsAtLeast(x, z, node.BedY + StationLayout.Height + cover))
                 return false;
         if (node.BedY - 2 < WorldGenerationConfig.BarrierTopY + OutpostConfig.BarrierMargin) return false;
         if (VolcanoSites.IntersectsOwnedBox(minX, node.BedY - 2, minZ, maxX, node.BedY + StationLayout.Height + 1, maxZ))

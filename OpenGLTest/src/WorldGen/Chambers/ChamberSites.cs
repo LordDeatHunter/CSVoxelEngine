@@ -76,6 +76,42 @@ internal static class ChamberSites
                 into.Add(site);
     }
 
+    /// <summary>Whether any chamber's own box (<see cref="ChamberSite.Box"/>) or one of its passages, padded, meets
+    /// <paramref name="box"/>. What a structure asks of each depth it tries, so it stops at the first that does and judges
+    /// only the sites whose rolls leave their rooms or a passage of theirs at the box (<see cref="MayTouch"/>).</summary>
+    internal static bool AnyTouches(in ChamberBox box)
+    {
+        var (x0, y0, z0) = CellOf(box.MinX, box.MinY, box.MinZ);
+        var (x1, y1, z1) = CellOf(box.MaxX, box.MaxY, box.MaxZ);
+        for (var cx = x0 - GatherCells; cx <= x1 + GatherCells; cx++)
+        for (var cy = Math.Max(y0 - GatherCells, LowestCellY); cy <= y1 + GatherCells; cy++)
+        for (var cz = z0 - GatherCells; cz <= z1 + GatherCells; cz++)
+        {
+            if (!MayTouch((cx, cy, cz), box) || !TryGetSite(cx, cy, cz, out var site)) continue;
+            if (site.Box.Intersects(box)) return true;
+            foreach (var passage in site.Passages)
+                if (passage.Bounds.Grow(ChamberLayout.Pad).Intersects(box))
+                    return true;
+        }
+        return false;
+    }
+
+    // MayReach without joining the boxes: a structure asks about the rooms and each passage on their own
+    private static bool MayTouch((int X, int Y, int Z) cell, in ChamberBox box)
+    {
+        var self = Roll(cell);
+        if (!self.Fits) return false;
+        if (ChamberLayout.MostBox(self).Intersects(box)) return true;
+        foreach (var n in Neighbors(cell))
+        {
+            // A passage belongs to its lesser cell
+            if (Ordered(cell, n).Lo != cell) continue;
+            var other = Roll(n);
+            if (InReach(self, other) && ChamberPassages.MostBox(self, other).Intersects(box)) return true;
+        }
+        return false;
+    }
+
     /// <summary>Whether the site of <paramref name="cell"/> could reach <paramref name="box"/> by the hashes alone, its own
     /// and its neighbors': never false for a site whose <see cref="ChamberSite.Reach"/> meets the box. Reads no terrain.</summary>
     internal static bool MayReach((int X, int Y, int Z) cell, in ChamberBox box)
@@ -143,22 +179,22 @@ internal static class ChamberSites
             return ChamberCandidate.None;
         // The jungle's tubes own the rock under it down to their depth
         if (TerrainGenerator.BiomeAt(x, z) == Biome.Jungle
-            && top > RuinPlacement.HeightAt((int)x, (int)z) - WorldGenerationConfig.JungleTubeMaxDepth - 8)
+            && !GroundPoints.IsAtLeast((int)x, (int)z, (int)MathF.Ceiling(top) + WorldGenerationConfig.JungleTubeMaxDepth + 8))
             return ChamberCandidate.None;
         return rolled;
     }
 
-    // The lowest ground over the center and eight points round it, at reach, keeps MinCover over the top
+    // The ground over the center and eight points round it, at reach, keeps MinCover over the top
     private static bool Covered(float x, float z, float reach, float top)
     {
-        var lowest = RuinPlacement.HeightAt((int)x, (int)z);
+        var ground = (int)MathF.Ceiling(top) + ChamberConfig.MinCover;
+        if (!GroundPoints.IsAtLeast((int)x, (int)z, ground)) return false;
         for (var i = 0; i < 8; i++)
         {
             var (sin, cos) = MathF.SinCos(i * MathF.PI / 4f);
-            lowest = Math.Min(lowest, RuinPlacement.HeightAt((int)(x + cos * reach), (int)(z + sin * reach)));
-            if (top > lowest - ChamberConfig.MinCover) return false;
+            if (!GroundPoints.IsAtLeast((int)(x + cos * reach), (int)(z + sin * reach), ground)) return false;
         }
-        return top <= lowest - ChamberConfig.MinCover;
+        return true;
     }
 
     /// <summary>Whether two candidates, or two cells' rolls, stand close enough to join.</summary>
@@ -178,7 +214,7 @@ internal static class ChamberSites
         var roof = MathF.Max(a.FloorY, b.FloorY) + 2f * ChamberConfig.ArchMaxHeight;
         var mx = (int)((a.X + b.X) * 0.5f);
         var mz = (int)((a.Z + b.Z) * 0.5f);
-        return roof <= RuinPlacement.HeightAt(mx, mz) - ChamberConfig.MinCover;
+        return GroundPoints.IsAtLeast(mx, mz, (int)MathF.Ceiling(roof) + ChamberConfig.MinCover);
     }
 
     /// <summary>The neighbor of <paramref name="cell"/> nearest in 3D among those it may join, or false.</summary>
