@@ -19,7 +19,8 @@ namespace VoxelEngine.Rendering.Overlays;
 /// the ui shader's <c>uClipCircle</c>), with the pins over it: arrows for players, hostile and neutral mobs, an icon
 /// per tamed animal, discovered waystone and place marked with a map (each kind's icon), another player's name under their
 /// arrow, a far player, place or own tamed
-/// animal held to the rim and any other far mob left out;</item>
+/// animal held to the rim and any other far mob left out. When the layer changes, the new one grows over the old as a
+/// bright-rimmed circle from the player (<see cref="MapReveal"/>);</item>
 /// <item>the [M] map screen over the whole canvas, panned and zoomed by its <see cref="MapScreenView"/>, with the same
 /// pins (those the minimap holds to its rim are held to the screen's edge too), the name and distance of the pin under the
 /// pointer (a player's distance alone, their name always stands), the pointer's block coordinates (only in creative or with a compass on the hotbar), the layer it shows and the
@@ -36,6 +37,8 @@ internal sealed class MapRenderer : IDisposable
     // What shows where nothing has been explored, and the minimap's frame
     private static readonly Rgba Unexplored = new(14, 16, 20);
     private static readonly Rgba FrameColor = new(58, 62, 72);
+    // The rim of a layer's growing circle
+    private static readonly Rgba RevealRimColor = Rgba.FromFloat(0.86f, 0.93f, 1f, MapConfig.RevealRimOpacity);
     private const float NorthInset = 11f;
 
     private readonly GL _gl;
@@ -69,6 +72,7 @@ internal sealed class MapRenderer : IDisposable
     {
         var box = MapLayout.Minimap(_ui.ScreenSize);
         var inner = box.Inset(MapConfig.MinimapFrame);
+        var reveal = tracker.Reveal;
         if (round)
         {
             ClipToCircle(box.Center, box.Size.X * 0.5f);
@@ -82,8 +86,19 @@ internal sealed class MapRenderer : IDisposable
         }
         try
         {
-            _ui.DrawRect(inner.Center, inner.Size, Unexplored);
-            DrawRegions(tracker, focus, MapConfig.MinimapScale, inner);
+            DrawPicture(tracker, 0, focus, inner);
+            for (var i = 1; i < reveal.Count; i++)
+            {
+                var radius = MapLayout.RevealRadius(inner, round, reveal.ShareOf(i));
+                if (radius <= 0f) continue;
+                // Both circles share the round map's center, so the smaller radius is the two clips in one
+                var edge = round ? inner.Size.X * 0.5f : float.MaxValue;
+                ClipToCircle(inner.Center, MathF.Min(radius, edge));
+                _ui.DrawRect(inner.Center, inner.Size, RevealRimColor);
+                if (radius <= MapConfig.RevealRim) continue;
+                ClipToCircle(inner.Center, MathF.Min(radius - MapConfig.RevealRim, edge));
+                DrawPicture(tracker, i, focus, inner);
+            }
         }
         finally
         {
@@ -110,8 +125,10 @@ internal sealed class MapRenderer : IDisposable
     {
         var canvas = _ui.ScreenSize;
         var whole = new UiRect(canvas * 0.5f, canvas);
+        // This map switches its layer at once, and the minimap it covers has nothing left to change when it is back
+        tracker.Reveal.Finish();
         _ui.DrawRect(whole.Center, whole.Size, Unexplored);
-        DrawRegions(tracker, view.Center, view.Zoom, whole);
+        DrawRegions(tracker, tracker.Reveal.CurrentId, view.Center, view.Zoom, whole);
 
         (MapPin Pin, Vector2 At)? hovered = null;
         foreach (var pin in pins)
@@ -171,10 +188,18 @@ internal sealed class MapRenderer : IDisposable
         return _readout;
     }
 
-    // Every region texture overlapping a view of world XZ center and zoom drawn into `view`
-    private void DrawRegions(MapTracker tracker, Vector2 center, float zoom, UiRect view)
+    // One layer's picture of the minimap, opaque: a place it has not explored covers the layer under it too
+    private void DrawPicture(MapTracker tracker, int index, Vector2 focus, UiRect inner)
     {
-        var half = view.Size / (2f * zoom);
+        _ui.DrawRect(inner.Center, inner.Size, Unexplored);
+        DrawRegions(tracker, tracker.Reveal.IdOf(index), focus, MapConfig.MinimapScale, inner, MapConfig.RevealAheadBlocks);
+    }
+
+    // Every region texture of a picture overlapping a view of world XZ center and zoom drawn into `view`; those within
+    // `ahead` blocks of it are only made
+    private void DrawRegions(MapTracker tracker, int picture, Vector2 center, float zoom, UiRect view, float ahead = 0f)
+    {
+        var half = view.Size / (2f * zoom) + new Vector2(ahead);
         const float region = MapRegionTextures.RegionBlocks;
         var rx0 = (int)MathF.Floor((center.X - half.X) / region);
         var rx1 = (int)MathF.Floor((center.X + half.X) / region);
@@ -184,9 +209,11 @@ internal sealed class MapRenderer : IDisposable
         for (var rz = rz0; rz <= rz1; rz++)
         for (var rx = rx0; rx <= rx1; rx++)
         {
-            var texture = _regions.TextureFor(rx, rz, tracker);
+            var texture = _regions.TextureFor(picture, rx, rz, tracker);
             if (texture == 0) continue;
             var topLeft = MapLayout.ToCanvas(new Vector2(rx * region, rz * region), center, zoom, view.Center);
+            if (topLeft.X >= view.Right || topLeft.Y >= view.Bottom || topLeft.X + size.X <= view.Left || topLeft.Y + size.Y <= view.Top)
+                continue;
             _ui.DrawTexture(topLeft + size * 0.5f, size, texture);
         }
     }

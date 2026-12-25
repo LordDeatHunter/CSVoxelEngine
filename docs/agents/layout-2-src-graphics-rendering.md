@@ -391,6 +391,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       MapLayerSelector.cs      # the current layer with the hold on a kind change
       MapPins.cs               # the frame's pins: the player, other players, mobs by attitude, discovered waystones,
                                #   marked towers and discovered dungeons (their kind's icon and label)
+      MapReveal.cs             # the minimap's layer change: the stack of layer pictures, each growing over the older ones
+                               #   from the center; the wait for tiles, a change midway, the cut
       MapTile.cs               # one chunk column of one layer: 16x16 packed sRGB texels (alpha 0 unexplored) and heights
       MapTracker.cs            # the tiles of a client world: rescans a column on its chunks' remesh or when it comes in
                                #   range, nearest first a few a frame; the roof probe
@@ -1060,7 +1062,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GroupRenderer.cs       # the GROUP button and the group card over the quest book and the map screen
         MapRenderer.cs         # the top-right minimap (square scissored or round via uClipCircle, pins held to the rim) and
                                #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons); owns the pin sprites
-        MapRegionTextures.cs   # one single-slice RGBA8 array texture (a view into blocks of 64 made ahead) per 8x8 chunk-column region of the map's layer, patched per rescanned tile
+        MapRegionTextures.cs   # one single-slice RGBA8 array texture (a view into blocks of 64 made ahead) per 8x8 chunk-column region of a layer's picture (the current one's patched per rescanned tile)
         QuestBookRenderer.cs   # the [P] quest book (grid, edges, node frames and icons, the details panel) and the quest toast card;
                                #   owns the node textures; DrawGraph (backdrop, grid, edges, nodes) is shared with
                                #   DevStudio's quest editor

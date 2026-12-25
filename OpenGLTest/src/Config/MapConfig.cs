@@ -2,7 +2,7 @@ namespace VoxelEngine.Config;
 
 /// <summary>
 /// Map tuning: which slice the map shows (the cave slice's probe, step and depth, the layer switch delay), how much
-/// of the world it scans and keeps, the tile colors it shades with, the top-right minimap's size and scale, and the
+/// of the world it scans and keeps, the tile colors it shades with, the top-right minimap's size, scale and layer change, and the
 /// [M] map screen's zoom range and pins.
 /// </summary>
 public static class MapConfig
@@ -58,6 +58,23 @@ public static class MapConfig
     public const float MinimapFrame = 3f;
     // Canvas units per block: 200 units show 100 blocks across
     public const float MinimapScale = 2f;
+
+    // --- The minimap's layer change (MapReveal, MapRenderer) ---
+    // How long the new layer's circle takes from the center to the whole minimap
+    public const float RevealSeconds = 0.5f;
+    // Chunk columns around the player that must have a tile before the circle opens, and how long that may hold it
+    public const int RevealReadyChunks = 3;
+    public const float RevealMaxWaitSeconds = 0.35f;
+    // A map step longer than this, or one that moved the player farther than RevealCutBlocks (half the minimap's span),
+    // is a cut: the HUD was hidden or the player teleported, and the layer changes with no circle
+    public const float RevealCutSeconds = 0.5f;
+    public const float RevealCutBlocks = MinimapSize * 0.5f / MinimapScale;
+    // The bright rim of the growing circle, in canvas units, and its opacity
+    public const float RevealRim = 2f;
+    public const float RevealRimOpacity = 0.75f;
+    // Blocks past the minimap's edge its textures are made ahead for, so the picture a layer leaves behind still covers
+    // the map as the player moves on (a cave slice's tiles are gone by then)
+    public const float RevealAheadBlocks = 32f;
 
     // --- Map screen (MapScreenRenderer, MapScreenView) ---
     // Canvas units per block: the zoom range, the default (CENTER) and the factor one wheel notch multiplies it by

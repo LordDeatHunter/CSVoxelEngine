@@ -38,6 +38,12 @@ internal static class MapLayout
             MapConfig.MinimapMargin + size * 0.5f), new Vector2(size));
     }
 
+    /// <summary>The radius of a layer's growing circle on the minimap's map (<paramref name="inner"/>) at
+    /// <paramref name="share"/> of its way: from nothing to past the round map's rim or the square one's corners, by its
+    /// own bright rim's width, so the end shows no trace of it.</summary>
+    public static float RevealRadius(UiRect inner, bool round, float share) =>
+        share * ((round ? inner.Size.X * 0.5f : inner.Size.Length() * 0.5f) + MapConfig.RevealRim);
+
     /// <summary>
     /// <paramref name="point"/> held inside the minimap's <paramref name="box"/> shrunk by <paramref name="inset"/>: a
     /// round map pulls it back along its ray from the center to the circle, a square one clamps each axis. Returns

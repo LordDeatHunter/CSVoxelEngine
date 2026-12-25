@@ -732,7 +732,8 @@ real renderer.
 framebuffer pixels, `gl_FragCoord`'s space, y up) when its radius is above 0. `MapRenderer` sets it for the round
 minimap's frame and map (carrying the canvas circle over the way `UiCanvas.ScissorRect` carries a rect, overlay
 offset included) and puts it back to 0 right after, so every other UI draw stays unclipped; the square minimap uses a
-scissor instead. See "Map and minimap" in `player-systems.md`.
+scissor instead. A layer change's growing circle is the same clip in both shapes (its bright rim is a wider circle drawn
+under it). See "Map and minimap" in `player-systems.md`.
 
 **Selection outline pulse.** The targeted block's outline breathes between
 `SelectionPulseMinOpacity` (70 %) and full opacity, one breath every `SelectionPulsePeriodSeconds`:

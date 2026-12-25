@@ -201,7 +201,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   order), the study, the bind and orb rules, the arcana saves
   Map/                         # the map's layer rule and switch hold, the column scan (plants seen through, fluid depth, unexplored,
                                #   cave rock, relief), the tracker (rescans on a remesh, keeps an explored tile, drops a left cave
-                               #   slice, the roof probe) and the pins (attitude, a mob's heading); FakeMapCells is their world
+                               #   slice, the roof probe), the layer change (MapRevealTests: start, growth, a change midway, the cuts) and the pins
+                               #   (attitude, a mob's heading); FakeMapCells is their world
   Networking/                  # protocol and codecs (the chat line's link: ChatMessageCodecTests), end-to-end chunk and
                                #   imported-world streaming
     Client/                    # client streaming, the mesh gate, the join gate (loopback), predictions and intent flow, the entity
