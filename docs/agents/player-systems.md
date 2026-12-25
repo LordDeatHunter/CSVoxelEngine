@@ -29,7 +29,7 @@ and the hearts row like the [E] panel does; `HotbarNameFade` shows the selected 
 server session only). F2
 saves the finished frame through `VisualCapture`; F1 toggles `GameplayInput`'s `hudVisible`, the gate the scenario
 screenshot's `hideHud` drives. The chat commands are `/help`, `/tp x y z`, `/give <item> [count]`
-(the last two needing rights), `/time day|night|<seconds>`, `/weather clear|overcast|rain|snow|storm [seconds]`, `/mist <0..1>|clear|auto`, `/firespread [on|off]` and `/locate tower|volcano|den|igloo|grove|outpost|railway|oil|basalt_ruin`, for operators only on a server: it finds the
+(the last two needing rights), `/time day|night|<seconds>`, `/weather clear|overcast|rain|snow|storm [seconds]`, `/mist <0..1>|clear|auto`, `/firespread [on|off]` and `/locate tower|volcano|den|igloo|grove|outpost|railway|oil|basalt_ruin|lost_garden`, for operators only on a server: it finds the
 nearest battle tower from worldgen (`StructureLocator.TryFindTower`, within `TowerLocateRings` tower cells; a tower the `TowerManager` records as defeated is skipped)
 or the nearest volcano (`StructureLocator.TryFindVolcano` over `VolcanoSites.TryFindNearest`, within `VolcanoLocateRings`
 volcano cells; Dynamic worlds only, landing on the cone's rim past the caldera wall), the nearest spider den, or the
@@ -120,30 +120,34 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   `MobDirector` on authoritative worlds: the local inventory, or each `ServerPlayer`'s, flagging `InventoryChanged`), at
   the column of its way in (`DungeonSite.WayIn`: the shaft, or the entry tunnel's mouth). A desert pyramid is marked the
   same way (`DungeonDiscovery.PyramidMark`, its `pyramid` icon and "Desert pyramid" label from `MapPins`) at its
-  entrance's mouth (`PyramidSite.EntranceMouth`), found through `PyramidPlacement.SitesNear`. The marks are the player's
+  entrance's mouth (`PyramidSite.EntranceMouth`), found through `PyramidPlacement.SitesNear`. A Lost Garden is
+  too (`DungeonDiscovery.GardenMark`, icon `lost_garden`, label "Lost Garden"), before its mouth (`GardenSite.Mouth`), but
+  only for a player within `GardenConfig.DiscoverHeightBlocks` of its ground, not one on the land below. The marks are the player's
   `DungeonMarks` (kind name and column, discovery order), saved in `player.json` (`InventoryData.DungeonMarks`) and carried
   in the inventory snapshot (protocol 135). A group on a server shares them like the tower marks (`PlayerGroups.SyncDungeons`,
   see "Groups" in `multiplayer.md`); they are never forgotten. `DungeonDiscoveryTests`;
   `visual-examples/goblin-hideout.json` films the hideout's pin on the [M] map.
-- **Tower, volcano and pyramid maps.** All are `use.action: "mark_place"` items (`PlaceMapItem`) whose `use.place` names
+- **Tower, volcano, pyramid and lost garden maps.** All are `use.action: "mark_place"` items (`PlaceMapItem`) whose `use.place` names
   the kind of place they mark (`Simulation/Maps/MapPlace`, its names, labels, icons and texts in `MapPlaces`):
   `tower_map` (`"tower"`, found in surface ruin chests, `loot/ruin_surface.json`) `volcano_map` (`"volcano"`, found
   only in underground chests, see below) and `pyramid_map` (`"pyramid"`, dropped now and then by a mummy killed outside
-  every pyramid: `loot/mummy.json`'s `outsidePyramid` pool). A right-click reads the map: the nearest place of its kind the player has not
-  marked (for a tower, nor conquered; for a pyramid, nor come near, since a `DungeonMarks` pin already shows it) is searched the way `/locate` searches (`PlaceMarking.TryFindNearest` over
-  `StructureLocator.TryFindTower` / `TryFindVolcano` / `TryFindPyramid` within their locate rings, the skip filter a main-thread snapshot
+  every pyramid: `loot/mummy.json`'s `outsidePyramid` pool), and `lost_garden_map` (`"lost_garden"`, in sky citadel and sky ruin chests,
+  rarely dropped by galeraptors and cloud golems). A right-click reads the map: the nearest place of its kind the player has not
+  marked (for a tower, nor conquered; for a pyramid or a garden, nor come near, since a `DungeonMarks` pin already shows it) is searched the way `/locate` searches (`PlaceMarking.TryFindNearest` over
+  `StructureLocator.TryFindTower` / `TryFindVolcano` / `TryFindPyramid` / `TryFindGarden` within their locate rings, the skip filter a main-thread snapshot
   of the player's marks and the conquered towers, `PlaceMarking.SkipFor`), so each map reveals the next one out. A cold
   volcano search builds site verdicts for 20 to 200 ms (measured on six seeds from three spots), so every read runs in the
   background (`World.Searches`, a `WorldGen/Structures/StructureSearches` polled once a frame and waited for at teardown):
   `Simulation/Maps/MapReadings` toasts "Reading the map...", and when the search is done marks the place and spends one
   map from the pools (creative none; a map dropped meanwhile marks nothing), or toasts the refusal and keeps it (none in
-  range; for a volcano or a pyramid in a world that raises none, which is every non-Dynamic world
+  range; for a volcano, a pyramid or a garden in a world that raises none, which is every non-Dynamic world
   (`MapPlaces.ExistsInWorld`), "This world has no volcanoes to find"). One read per player at a time, and one per press (`Item.UseEndsHold`). A tower's mark is its center, a
   volcano's is its axis, the way down into its dungeon (the `/locate volcano` location's column), and a
-  pyramid's the mouth of its entrance tunnel (`PyramidSite.EntranceMouth`), with the discovered pyramid's icon and label.
-  The marks are the player's `TowerMarks`, `VolcanoMarks` and `PyramidMarks` (`PlaceMarks`, `Inventory.MarksOf`, marking order), saved in `player.json`
+  pyramid's the mouth of its entrance tunnel (`PyramidSite.EntranceMouth`), with the discovered pyramid's icon and label; a garden's likewise the column before its
+  mouth.
+  The marks are the player's `TowerMarks`, `VolcanoMarks`, `PyramidMarks` and `GardenMarks` (`PlaceMarks`, `Inventory.MarksOf`, marking order), saved in `player.json`
   (`InventoryData`, a list of [x, z] pairs each; a save from before a kind of map has none) and carried in the
-  inventory snapshot (protocol 56, 149, 186). Only a world with the seed reads: a server reads for the sending player,
+  inventory snapshot (protocol 56, 149, 186, 189). Only a world with the seed reads: a server reads for the sending player,
   resends its inventory and sends the toasts as `NetMessage.Toast` (`ServerPlayer.Toasts`, `PlayerSessions.SendToasts`);
   a client claims the click, spends nothing itself and shows what the server sends. A tower's fall
   (`TowerManager.BossDefeated`) takes its mark off every player's map (`MapReadings`: the local inventory and each

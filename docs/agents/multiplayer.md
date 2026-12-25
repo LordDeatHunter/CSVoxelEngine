@@ -795,7 +795,11 @@ The station snapshot ends with the conquered pyramids (`PyramidManager.WriteNet`
 `ConqueredBox`), so a client, which has no seed to find a pyramid, treats every site-locked block outside a mirrored box as
 locked and every one inside as mineable, late joiners included (see "Desert pyramids" in `layers-and-structures.md`;
 `GameServerTests.AConqueredPyramidOpensForEveryClientIncludingOneThatJoinsLater`, `PyramidManagerTests`,
-`NetworkEntitySyncTests`). The traps' darts and the curse bolts reach clients like every projectile.
+`NetworkEntitySyncTests`). After them come the Lost Gardens (`GardenManager.WriteNet`, protocol 189): every garden players
+came near, as its landmass cell and set, middle, ground row, facing, hash and whether it is conquered. A client builds the
+same `GardenSite` from those and predicts the lock and the placing rule with it (see "Lost Gardens" in
+`layers-and-structures.md`; `GameServerTests.AConqueredGardenOpensForEveryClientIncludingOneThatJoinsLater`). The
+server decides either way, so a click before the first snapshot of a garden is refused there. The traps' darts and the curse bolts reach clients like every projectile.
 
 **The Magma Elemental's fight (version 150).** Its `EntityList` entry carries its fight state in the item field
 (`MagmaElemental.PackNet`: phase, spent, shielded, dormant) and its attack count names one of seventeen clips; each live
@@ -826,7 +830,7 @@ towers and the discovered dungeons), and its members ride each other's **tamed m
 build, kill) of a member also advances the other members online (`QuestLog.SetPartners`), so counts add up; whenever a
 member changed or who is online changed, every member's progress merges into the group's share and back
 (`QuestLog.MergeFrom`: completions and the higher count, never lowering), which also hands an offline member the
-group's progress when they return; and every member's tower, volcano and pyramid marks join the group's, kind by kind, and go
+group's progress when they return; and every member's tower, volcano, pyramid and garden marks join the group's, kind by kind, and go
 back to each member (`SyncPlaces`; a fallen king's tower leaves the share through `PlaceMarking.ForgetConquered`), and so
 do the discovered dungeons
 (`SyncDungeons`), so a member's discovery reaches the others and joining merges what each knew. Both shares are saved in
@@ -1127,7 +1131,8 @@ clear | auto` (holds the mist weather at that strength for everyone until `auto`
 the same way),
 `/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/firespread [on|off]` (whether block fires spread, for the world and saved; without a word it answers which), `/kill [target]`, `/killmobs all | <radius> | <entity> [radius]` (alias `/butcher`; kills the
 living mobs `MobSelector` picks, around the source's feet, through `ICommandHost.KillMobs` -> `MobDirector.KillMobs`,
-which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/tamed summon` (brings the player's tamed animals to it, `TamedSummon`), `/locate tower|volcano|den|igloo|grove|outpost|railway|oil|basalt_ruin` and `/op <name>`
+which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/tamed summon` (brings the player's tamed animals to it, `TamedSummon`), `/locate tower|volcano|den|igloo|grove|outpost|railway|oil|basalt_ruin|lost_garden`, `/conquer lost_garden` (conquers the garden
+the player stands by, `ICommandHost.ConquerGarden`) and `/op <name>`
 / `/deop <name>` (any name, online or not, `Arg.PlayerName`), `/say <text>` (the rest of the line, `Arg.Text`, to everyone as `ChatKind.Server`: violet
 with a `[Server]` prefix; multiplayer only) and `/stop` (alias `/quit`; the dedicated server's terminal only, `CommandPermission.Console`), all but `/help` and `/seed` operator-only. A root marked
 `.MultiplayerOnly()` (`/op`, `/deop`) exists only where the host has an operator list (`ICommandHost.Operators`,
@@ -1227,8 +1232,8 @@ and a long synchronous start (a lazy per-column load is the follow-up); and the 
 which `SpawnOverrides.SpawnPosition` still places on the generated origin surface, can start inside or
 under the map's terrain until the spawn settle lifts it. From the status effects (MG-4b): the server's attack pacing checks a minimum gap only, so a slowed client
 stays legal but an unslowed one is not caught. From
-`/locate`: it skips a tower, volcano or pyramid whose footprint an imported map covers (`StructureLocator.Covers` over the host's
+`/locate`: it skips a tower, volcano, pyramid or Lost Garden whose footprint an imported map covers (`StructureLocator.Covers` over the host's
 `ICommandHost.WorldSource`; a map's read, `PlaceMarking.TryFindNearest`, does the same); its teleport lands on the generated heightmap ground beside the tower,
 where a tree, a boulder or a ruin wall may stand; and a cold `/locate tower` builds the site verdicts of the candidates
 nearer than the answer synchronously on the server's main thread, which can take a noticeable moment where no tower is
-near (`/locate volcano`, `/locate pyramid` and the maps' reads search in the background, `ICommandHost.Searches`, `World.Searches`).
+near (`/locate volcano`, `/locate pyramid`, `/locate lost_garden` and the maps' reads search in the background, `ICommandHost.Searches`, `World.Searches`).

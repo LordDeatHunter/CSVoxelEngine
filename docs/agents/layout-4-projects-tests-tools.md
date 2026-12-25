@@ -74,7 +74,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   DropListExtensions (a drop list read as the items in its piles),
                                #   TestProcessQos (opts the test process out of Windows' background throttling, which starved chunk generation),
                                #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
-                               #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, SkyZoneFinder (sky zones under the seed),
+                               #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, TestGardens (real and made-up Lost Gardens), SkyZoneFinder (sky zones under the seed),
                                #   the stand-and-trade combat model: Kit (a worn kit and weapon), Foe (a mob's health, hit
                                #   and pace) and CombatModel (hits to die, blows to kill, the edge between them),
                                #   GeneratedCells (generated chunks on demand for the waterfall tests' cell reads),
@@ -313,12 +313,14 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the magnifying glass's gold and dimmed chests (ChestFilterTests)
     Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
                                #   natural spawns refused inside (PyramidManagerTests)
+    Garden/                    # GardenManagerTests: the lock and the placing rule in a real world too, the save, a client's copy,
+                               #   discovery, natural spawns refused inside
     Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,
                                #   despawn reports; the floor locks (TowerRulesTests, SkeletonPileManagerTests,
                                #   TowerBlockWriterTests, TowerManagerTests, TowerManagerSaveTests: stations.json); the
                                #   altar and the king (TowerAltarTests, TowerAltarWorldTests, SkeletonKingManagerTests);
                                #   the collapse (TowerCollapseTests) and its cost probe (TowerCollapseCostProbe)
-    Maps/                      # the tower, volcano and pyramid maps' marks (PlaceMarkingTests: the next place out, conquered towers
+    Maps/                      # the tower, volcano, pyramid and lost garden maps' marks (PlaceMarkingTests: the next place out, conquered towers
                                #   skipped and forgotten, a read in a world spends on success, refused and kept, the save)
     Waystones/                 # waystone names, the registry's discovery, rename, lost and save rules; the teleport rule,
                                #   the arrival search, the realm tag and a trip in a headless world
@@ -462,6 +464,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   waystone a pyramid, whole in one chunk, in sight of the doorway, walked round two wide,
                                #   a landing looking the way in; PyramidNeighborsTests: no ruin, crypt, outpost, station
                                #   or den in or under a real pyramid
+    Garden/                    # GardenLayoutTests: hill or island over every space, one tree, every key order solvable;
+                               #   GardenCellsTests: whole locked walls, a walk to every room, no dark turf; GardenWorldTests:
+                               #   chunk stamp equal to the point query, one waystone, no ruin or citadel on a garden
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
                                #   real cave-lake fluid rejection/cache lifecycle

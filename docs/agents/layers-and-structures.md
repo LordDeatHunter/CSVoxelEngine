@@ -639,4 +639,78 @@ end, the dais, its discovery and the map, then a second pyramid's north face, it
 view; `pyramid-entrance-east.json` (`VOXEL_SEED=7`) and `pyramid-entrance-west.json` (`VOXEL_SEED=271828`) film the other
 two faces and a doorway.
 
+### Lost Gardens
+
+A **Lost Garden** is the sky's hardest dungeon (Dynamic worlds only): a grassy hill some 95 blocks across and 42 to 46
+tall with one giant old tree on top, on about every second great sky landmass, and an abandoned, overgrown dungeon of three
+floors inside it. `WorldGen/Garden/` lays it out and stamps it, `Simulation/Garden/GardenManager` keeps its rules, tuning
+`Config/GardenConfig`. Its own blocks are the `garden_*` set, resolved once in `GardenPalette`.
+
+**Site.** `GardenPlacement` (stage `Gardens`, salt `0x5E89`, cached, reset by `WorldSeed.Apply`) rolls each landmass cell and
+set once (`Chance`; a cell that rolls none costs that one hash), then judges up to `SpotTries` hashed spots on the landmass:
+meadow in the middle and on a ring round it, `CoastClearBlocks` in from the coast, on a natural plate whose base leaves room
+in the band for the tree above and the boss hall below (the ground may move `MaxBaseShift` rows). The order is one way: a
+site reads the landmass's natural columns only (`SkyLandmasses.TryGetNaturalColumn`), and everything else asks the garden.
+Drifting islands and cloud batches keep off through `SkyLandmasses.TryFindPlates`, sky trees through `KeepsTreesOff`, sky
+ruins and their waystones through `Covers`, and a citadel drops a bridge that would meet one (`Meets`). The mouth faces the
+first hashed side whose land the garden is merged with.
+
+**It brings its own land.** A natural plate's peaks are far too low, so `GardenShape.ShapeColumn` puts a round plate of its
+own (rim 72 to 79 blocks out, a keel `KeelDepth` deep under the dungeon) and the hill over the landmass's columns inside
+`SkyLandmasses.TryGetColumn`. That is the one place, so the stamp, the point queries, the flora and the far LOD all see it,
+and a landmass without a garden is unchanged. It eases into the natural plate it stands on (`MergeBaseRows`) and keeps an
+open rift from any other. The noises only ever **add** to the hill and the keel, so `LeastHillRows` and `KeelDepth` hold for
+every seed; keep it that way, the cover rule below stands on it.
+
+**Layout.** `GardenLayoutBuilder` is a pure function of the site's hash and ground row, in the garden's own frame (`u` runs
+in from the mouth, `v` across; `GardenSite.ToLocal` / `ToWorld`). Floor 1 lies at ground level, floor 2 `SecondFloorDrop`
+rows down, the boss's floor `BossFloorDrop`. An upper floor is a hub with the symbol gate over a spiral stair
+(`GardenStair`), two to four halls and five to seven rooms, some behind others: always a tree, never a ring. One room of
+floor 1 may be a tall climb room (`IsTall`). The boss's floor is a short approach, the hall (38 square, 17 high, six or
+eight root pillars) and the treasury. **Nothing may peek out:** a space is laid only where the least hill (or the flat keel)
+covers its two shell cells with `CoverBlocks` more on every side; the mouth is the one opening. What later systems read:
+
+- `GardenLayout.Spaces` (`GardenSpace`: `Index`, `Floor`, `Kind`, `Box`, `FloorY`, `CeilingY`, `Purpose`, `GivesKey`,
+  `FreeArea`, the floor furniture may stand on), `RoomsOf(floor)`, `HubOf(floor)`, `BossHall`, `Treasury`, `Entrance`,
+  `Pillars`, `IsCeilingOpen(u, v)` (where a boulder can fall from) and `Boss` (`GardenBossKind`, told by the emblem beside
+  the mouth).
+- `GardenLayout.Links` (`GardenLink`: `A` on the mouth's side, `B` behind it, `Kind`, `Facing`, `GateCells`). A gate is
+  three by three `garden_gate_leaves` with its kind's heart in the middle (`GardenPalette.GateBlock`). `Puzzle` and `Fight`
+  gates open when the room before them (`A`) is done, `Key` takes any small key, `Symbol` every room of the floor, `Boss`
+  the boss's death. Nothing opens a gate yet but the conquest.
+- **Keys.** The small keys are one shared ring, any key opens any lock, so `GardenKeyDeal` accepts a deal only when no order
+  of spending can strand the players (`IsSolvable`, every order); it adds a key to a puzzle or fight, or takes a lock off,
+  until that holds. A room hands out its key when `GivesKey`.
+
+**Cells.** `GardenCells.CellAt` is the one cell function of the chunk stamp and every point query. Walls are earth with
+patches of stony earth and cobble and stretches of leaves (`GardenWalls`), two locked cells thick, bulging one column in at
+most; floors are full turf; `GardenDressing` adds vines, moss and plants and leaves a puzzle room's middle bare.
+`GardenLights` spaces bellflower lamps (`LampSpacing`) and torches (`TorchSpacing`) so that no turf cell is dark. No garden
+light may ask for a new light color: `BlockLightPalette` is full. `GardenMouth` is the mossy rock, the leafy arch, the
+emblem, the short lit path and the one sky waystone (`WaystoneCell`, both halves always in one chunk). `GardenTree` grows
+the `ancient_oak` with bellflowers in its crown over the hill; its wood is ordinary and felling it leaves the shell whole.
+
+**The rules until it is conquered.** `GardenManager` (built by `World`, ticked from `MobDirector` on authoritative worlds)
+keeps a `GardenRecord` per garden a player came near.
+- The lock: `siteLocked` cells inside `GardenSite.Holds` are unbreakable. `ChunkManager.SiteLock` is now `SiteLocks.Of`,
+  which asks the pyramids and the gardens (either locks on the authoritative side; a client counts a cell as open only where
+  one of the two told it so). `garden_loose_earth` is not locked, but nothing places it yet.
+- The placing rule: `RefusesPlacing` refuses every block in a room, the boss hall, the treasury and a gate's cells, but for
+  one with the `sitePlaceable` flag (torches). Hubs, halls and stairs allow building. Every path that places for a player
+  asks it: `BlockPlacer.RefusedByGarden` (hands, both halves of a pair), `WorldItemUse.PourFluidCell` and `PlantTree`,
+  `RailwaySystem.IsRefused` (the ghost too) and `TempWebs.Refused`. A new way of placing must ask it as well.
+- Hostile mobs never spawn naturally inside (`MobCaps.AllowsNaturalSpawnAt`), conquered or not.
+- `Conquer(record)` lifts lock and rule, raises `Conquered` and clears every gate still standing. No boss calls it yet;
+  `/conquer lost_garden` does, for the garden the player stands by.
+
+Conquests are saved (`StationSaveData.Gardens`). The station snapshot carries every tracked garden as the few numbers its
+site is built from (`WriteNet`), so a client lays the same rooms out and predicts both rules.
+
+**Finding one.** `/locate lost_garden`, the discovered mark and the lost garden map (see `player-systems.md`) all name the
+column before the mouth (`GardenSite.Mouth`).
+
+Tests: `GardenLayoutTests` (cover, one tree, key orders), `GardenCellsTests` (whole locked walls, a walk to every room, no
+dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `GardenManagerTests` and
+`GameServerTests.AConqueredGardenOpensForEveryClientIncludingOneThatJoinsLater`. `visual-examples/lost-garden.json` films it.
+
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.
