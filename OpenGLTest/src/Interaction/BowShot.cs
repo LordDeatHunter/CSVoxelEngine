@@ -60,4 +60,19 @@ internal static class BowShot
     /// damage (a slingshot's obsidian hits harder than its stone pebble; an arrow has none), scaled by the draw.</summary>
     internal static float Damage(BowProfile bow, float charge01, ushort ammoId) =>
         MathF.Max(1f, (bow.Damage + (ItemRegistry.TryGet(ammoId)?.ThrowDamage ?? 0f)) * Power(charge01));
+
+    /// <summary>What one arrow of a full draw deals (<see cref="Damage"/>), with the weakest and with the strongest of the
+    /// things <paramref name="bow"/> shoots; the same twice for a bow that shoots one thing.</summary>
+    internal static (float Least, float Most) FullDrawDamage(BowProfile bow)
+    {
+        var least = Damage(bow, 1f, bow.AmmoId);
+        var most = least;
+        foreach (var id in bow.AlsoShoots)
+        {
+            var damage = Damage(bow, 1f, id);
+            least = MathF.Min(least, damage);
+            most = MathF.Max(most, damage);
+        }
+        return (least, most);
+    }
 }

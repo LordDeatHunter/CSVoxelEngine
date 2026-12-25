@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Data;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
@@ -89,6 +90,26 @@ public sealed class ItemTooltipTests
 
         var crucible = ContentRegistry.RequireItem("crucible").Id;
         Assert.Contains(ItemTooltip.Lines(crucible, null), l => l.StartsWith("Holds"));
+    }
+
+    [Fact]
+    public void ABowShowsTheDamageOfItsFullDrawAndHowManyArrowsDealIt()
+    {
+        var bows = ItemRegistry.All.Where(i => i.Bow != null).ToList();
+        Assert.NotEmpty(bows);
+        foreach (var item in bows)
+        {
+            var bow = item.Bow!;
+            var line = Assert.Single(ItemTooltip.Lines(item.Id, null), l => l.StartsWith("Damage"));
+            var numbers = line["Damage ".Length..].Split(" x ");
+            // The least and the most of what its shots deal, as they are dealt
+            var shots = bow.AlsoShoots.Append(bow.AmmoId).Select(ammo => BowShot.Damage(bow, 1f, ammo)).ToList();
+            var range = numbers[0].Split('-').Select(n => float.Parse(n)).ToList();
+            Assert.Equal(shots.Min(), range[0], 1);
+            Assert.Equal(shots.Max(), range[^1], 1);
+            // One arrow needs no count
+            Assert.Equal(bow.Arrows, numbers.Length > 1 ? int.Parse(numbers[1]) : 1);
+        }
     }
 
     [Fact]

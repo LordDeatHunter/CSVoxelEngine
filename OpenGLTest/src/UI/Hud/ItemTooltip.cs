@@ -17,7 +17,7 @@ namespace VoxelEngine.UI.Hud;
 /// <summary>
 /// The hover tooltip's lines, GL-free: the display name, what the thing is (a block, a tool, a
 /// plain pickup), its description when its JSON has one, and whichever of the item's own numbers it actually has — tool power and hit
-/// pace, block and entity damage, durability left, fuel seconds, a crucible's capacity and metals, a staff's tier and bound spells, the spell parts a scroll teaches (which is
+/// pace, block and entity damage, a bow's full-draw damage, durability left, fuel seconds, a crucible's capacity and metals, a staff's tier and bound spells, the spell parts a scroll teaches (which is
 /// how the hint scroll shows its example combo). Any item's title takes its rarity's color
 /// (<see cref="RarityStyle"/>), and <see cref="Hover"/> packs the lines with that rarity for the box. A slice of
 /// the UI work (U-1); the panel that draws these lives in <see cref="HudRenderer.DrawTooltip"/>.
@@ -78,6 +78,7 @@ public static class ItemTooltip
         AddDescription(lines, colors, item.Description);
         AddMiningLines(lines, item);
         if (item.EntityDamage > Mining.DefaultEntityDamage) lines.Add($"Damage {item.EntityDamage}");
+        if (item.Bow is { } bow) lines.Add(BowDamageLine(bow));
         if (item.MaxDurability > 0)
         {
             var left = stack?.Get<DurabilityComponent>().UsesLeft ?? item.MaxDurability;
@@ -111,6 +112,15 @@ public static class ItemTooltip
         if (item.IsTool)
             lines.Add($"Power {item.ToolPower:0.##}   Hit {MathF.Min(Mining.BlockHitGapMs(item), Mining.DefaultBlockHitGapMs)} ms");
         if (item.BlockDamage > Mining.DefaultBlockDamage) lines.Add($"Block damage {item.BlockDamage:0.##}");
+    }
+
+    // A full draw's damage, read off the bow and its ammo: "Damage 10", "Damage 22 x 2" for each arrow of a volley,
+    // "Damage 6-8" for a slingshot whose shots differ
+    private static string BowDamageLine(BowProfile bow)
+    {
+        var (least, most) = BowShot.FullDrawDamage(bow);
+        var each = most > least ? $"{least:0.#}-{most:0.#}" : $"{least:0.#}";
+        return bow.Arrows > 1 ? $"Damage {each} x {bow.Arrows}" : $"Damage {each}";
     }
 
     // "axe", "blade or axe": tool kinds as a reader says them
