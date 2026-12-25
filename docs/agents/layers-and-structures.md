@@ -694,15 +694,16 @@ light may ask for a new light color: `BlockLightPalette` is full. `GardenMouth` 
 emblem, the short lit path and the one sky waystone (`WaystoneCell`, both halves always in one chunk).
 
 **Statues.** One stone figure of a player's proportions on a low plinth, reused wherever a garden wants one. Where it stands
-and how it was carved is a pure function of the site: `GardenSite.Statues` (`GardenStatuePlan`, `WorldGen/Garden/Statues/`)
+and how it was carved is a pure function of the site: `GardenSite.Statues`, part of the furniture (see "Puzzles" below),
 lists its `GardenStatueSpot`s (cell, body yaw, head yaw and pitch, `Holds` for arms held out, the `StatueSign` on the
-plinth), and `GardenCells` sets their cells. By itself the plan stands one in every `Rest` room, watching its doorway; **a
-puzzle adds its own in `GardenStatuePlan`'s constructor**, the one place.
+plinth), whose cells are furniture like any other. `QuietStatue` stands one in a `Rest` room, watching its doorway, off the
+bench and never before a nook's patch (a room without such a place goes without); **a puzzle adds its own with
+`GardenRoomSketch.Stand`**, or `AddStatue` for one that is a piece. No mural is hung behind a statue.
 - *Solid by blocks.* A statue is two `siteLocked` blocks, `garden_statue` (or `_moon`, `_sun`, `_star`: the plinth it
   draws) under the undrawn `garden_statue_upper`; the figure is drawn over them (`StatuePasses`, `StatueModel`,
   `StatueLook`). So players, mobs, arrows and clicks meet it, nothing can push it, and saves, the journal and the lock need
   nothing new. It stands exactly as long as its lower cell holds its block.
-- *In the world* `Simulation/Garden/GardenStatues` (`World.Statues`) keeps what changed: `Of(site)` (in the plan's order),
+- *In the world* `Simulation/Garden/GardenStatues` (`World.Statues`) keeps what changed: `Of(site)` (in the site's order),
   `TryGetAt(x, y, z)` (either half), `SetHeld`, `Seal` (hands closed for good), `TurnHead` (grinds round at `HeadTurnRate`),
   `TryGaze(statue, out origin, out direction)` (from between the eyes, `StatueBody.Gaze`), and the event `Used`
   (`StatueUse`: which statue, who, which item was given or 0). Change them on the authoritative side only.
@@ -715,13 +716,12 @@ puzzle adds its own in `GardenStatuePlan`'s constructor**, the one place.
   `TowerBlockWriter`, the gift drops, and `StatueCrumbleEffects` plays the falling pieces, chips and jolt (from the writer's
   hook, or the journal on a client). It is asked of the cells and not remembered: one in an unloaded chunk crumbles when that
   loads, one farther than `ShowBlocks` from everybody at once and unseen.
-- *Two puzzles, laid out and judged, run by nobody yet.* `HoldingStatues.Lay(layout, room, hash)`: three statues under a moon,
-  a sun and a star, `Wanted` (three different `Offerings`), `IsSolvedBy(held)`. `WatchingStatues.Lay(...)`: three or four whose
-  gazes cross at `Button` (`garden_button_hidden`, a stone button under a tuft; `garden_button` is the bare one), `Tufts` that
-  hide nothing (`garden_tuft`) and `IsButton(u, y, v)`. Every gaze meets the button past the other statues, two cross at
-  `ClearAngle` or more, and no cell but the button's own neighbors lies within `ClearOfGazes` of all of them. It is null in a
-  few nine by nine rooms with four doorways or more. Whoever runs one adds its `Statues` to the plan, sets the button and the
-  tufts, listens to `Used` and seals the hands.
+- *Two puzzles' layouts.* `HoldingStatues.Lay(layout, room, hash)`: three statues under a moon, a sun and a star and `Wanted`,
+  three different `Offerings` (plants of one block). `WatchingStatues.Lay(...)`: three or four whose gazes cross at `Button`
+  (`garden_button_hidden`, a stone button under a tuft; `garden_button` is the bare one) and `Tufts` that hide nothing
+  (`garden_tuft`). Every gaze meets the button past the other statues, two cross at `ClearAngle` or more, and no cell but the
+  button's own neighbors lies within `ClearOfGazes` of all of them. It is null in a few nine by nine rooms with four doorways
+  or more. The kinds `StatueGifts` and `WatchedButton` host them.
 
 What changed is saved (`StationSaveData.GardenStatues`) and sent (see "Garden statues" in `multiplayer.md`), tuning
 `Config/GardenStatueConfig`. The DevStudio's STATUES tab poses the figure, `visual-examples/garden-statues.json` films it.
@@ -779,19 +779,26 @@ crumbs before its patch and a honey mushroom inside, and holds a small chest or 
 
 **Puzzles.** `WorldGen/Garden/Puzzles/` lays them out, `Simulation/Garden/Puzzles/` plays them. What a garden holds is
 `GardenSite.Furniture` (`GardenFurnisher`, lazy, once a site): a pure function of the layout and the hash, never of the
-world's noise, so a client builds the same one. Its cells win over dressing, walls and nook insides in `GardenCells`. Every
-puzzle room is dealt a kind from `GardenPuzzleKinds.All`, none twice on a floor while another fits.
+world's noise, so a client builds the same one. Its cells win over dressing, walls and nook insides in `GardenCells`.
+`GardenPuzzleDeal` deals every puzzle room of both floors a kind from `GardenPuzzleKinds.All` at once, as a matching: as many
+different kinds as there are rooms wherever they fit, none twice while an unused one would fit that room, and the tall room
+always the kind that `TakesTallRoom`.
 
 - **A new kind** is an `IGardenPuzzle` (stateless: `Name`, `Fits`, `Furnish`, `Wake`) with its `LivePuzzle` and a line in
   `GardenPuzzleKinds.All`. `Furnish` gets a `GardenRoomSketch`: `PickColumns` and `IsFree` (the open floor off the door lanes
   and the middle), `Put`, `Clear`, `AddPiece` (cells players click or step on), `AddPanel` (a picture on its own stones),
   `Answer`, `WantHint` (a mural elsewhere) and `Rng`; an answer drawn from `FloorRng` is the same for every room of the kind on
-  a floor, so no mural is wrong for one of them. `LaysLast` furnishes it after the others, `IsOncePerFloor` caps it,
-  `FillsNook` takes the room's nook. The climb room (`IsTall`) has no kind of its own yet and is dealt like any other.
+  a floor, so no mural is wrong for one of them. `WantGridHint` asks for a mural that is a grid, `Stand` and `AddStatue` set a
+  statue, `HashOf(salt)` is for a layout `Fits` and `Furnish` must agree on, and `Dig(box)` (ask `CanDig` first) opens a
+  `GardenPit` under the floor: two open rows, their own two locked cells of wall and bottom, never where a space or another
+  pit lies too close. What covers it is the kind's to set. `LaysLast` furnishes it after the others, `IsOncePerFloor` caps
+  it, `FillsNook` takes the room's nook.
 - **The living part** takes `Use(piece, sneaking, stage)`, `Step` and `Tick`, calls `Solve()`, and says what its cells show
   (`Looks`: block states, which `GardenPuzzles` writes) and what a panel shows (`FaceOf`). `CaptureOwn`/`RestoreOwn` are its few
   bytes, the same in a save and on the wire; empty means as laid out, and a moment's state (a flower's sulk) stays out. A wrong
-  try only ever sets it back to its start.
+  try only ever sets it back to its start. A look only changes a block's state unless `MayReplace` allows another block, and a
+  solid one never closes round a body. A piece that is a statue is used whenever `GardenStatues.Used` is raised for it;
+  `IPuzzleStage` tells what one holds and seals its hands.
 - **`GardenPuzzles`** (`World.Puzzles`, ticked after the gardens) wakes them lazily, runs those within `PuzzleRadiusBlocks` of a
   player, and reports a solved room to `RoomsOf(record)`, an `IGardenRooms` (`FinishRoom`, `IsFinished`), as often as that
   forgets it: the garden's `GardenProgress`, which opens the gates behind it.
@@ -799,13 +806,27 @@ puzzle room is dealt a kind from `GardenPuzzleKinds.All`, none twice on a floor 
 - **Hints.** `GardenHintPlacer` hangs each mural in a room, a hall, the hub or a nook of the same floor that is sure to be
   reached first (`GardenReach`: behind open doorways, fights and puzzles furnished earlier, never behind a key's lock), about
   every second one behind `garden_curtain`, which cuts like a vine and glimmers. A mural is one to three `garden_mural*` blocks;
-  its row of icons (`GardenGlyph`: a `GardenIcon` and its dots) is drawn by `GardenPanelPass`, not in the blocks.
+  its icons (`GardenGlyph`: a `GardenIcon` and its dots), in a row or a grid (`GardenPicture.Columns`), are drawn by
+  `GardenPanelPass`, not in the blocks.
 - **Flowers** (`FlowerSequence`): four singing flowers on floor 1, five or six on floor 2, touched in the mural's order.
   A wrong one closes them all. **Hidden wall** (`HiddenWall`): an empty room with a nook; digging a hole through or standing in
   the nook finishes it. **Counting dials** (`CountingDials`): two dials on floor 1, three on floor 2, each under a picture; the
   answer is how many of that thing stand on the floor, and the pull stone checks it. Its things (`GardenPuzzleBlocks.Things`,
   and the singing flowers) are all `siteLocked`, the count is a census of the furniture's own cells, and they stand only
-  where they are reached first. Statues join by a row in `Things` once they are furniture (their icon exists).
+  where they are reached first. Statues are counted too, but never set out for it (`GardenThing.IsSetOut`): only where the
+  floor has some that are all in reach.
+- **Holding statues** (`StatueGifts`): each statue wants the plant its mural shows beside its sign. `GiftCopies` of each wanted
+  plant grow along the walls of places reached before the room. A wrong gift can be taken back; three right ones seal the
+  hands. **Watching statues** (`WatchedButton`): press the tuft all of them stare at; the others only rustle.
+- **Root channels** (`RootChannels`, rule in `ChannelGrid`): a grid of tiles, three by three on floor 1 and up to five by four
+  on floor 2, between a spring and a withered root. A click turns one a quarter, a crouched one back, and wet tiles show how
+  far the water runs. Laid from a random way, so it can always be solved, and never solved at first; no mural.
+- **Safe path** (`SafePath`): leaf tiles over a pit of thorns, with a strip of steps back up beside them. Only the next tile of
+  the mural's way holds when stepped on; any other gives way after `TileHoldSeconds` and grows back after `TileRegrowSeconds`,
+  so jumping, gliding or walking round to the last tile does nothing. The lit way goes out `PathLapseSeconds` after
+  everybody left it. Flying players step on nothing.
+- **Climb** (`TallClimb`): the tall room's kind, once round its walls by two vines, ledges of moss and a bouncing mushroom pad
+  to the ledge that solves it. The floor is all moss (`softLanding`), and nothing else in the room can be climbed.
 
 Saved in `StationSaveData.GardenPuzzles`, sent as `NetMessage.GardenPuzzles` (see `multiplayer.md`).
 `GardenPuzzleEffects` reads its stars, dust and scratching off the cells and the mirrored state, so none of it is sent.
@@ -815,13 +836,14 @@ column before the mouth (`GardenSite.Mouth`).
 
 Tests: `GardenLayoutTests` (cover, one tree, key orders), `GardenCellsTests` (whole locked walls, a walk to every room, no
 dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `StatueBodyTests`,
-`StatuePuzzleTests` (gazes meet, only the right gifts solve), `GardenStatuesTests` (giving, sealing, crumbling once, save and
+`StatuePuzzleTests` (gazes meet, no statue hides anything), `GardenStatuesTests` (giving, sealing, crumbling once, save and
 wire), `StatueServerTests`, `GardenFurnitureTests` (every
-room furnished, hints reached first, the mural's order and the census right), `LivePuzzleTests`, `GardenPuzzlesTests`,
-`GardenPuzzleServerTests` (a client solving one), `GardenManagerTests`,
+room furnished, no kind twice without need, hints reached first, the mural's order and the census right), `FloorPuzzleTests`
+(channels, path, climb and gifts can be done, nobody stuck in a pit), `LivePuzzleTests`, `GardenPuzzlesTests`,
+`GardenPuzzleServerTests` (clients solving flowers, channels and the path), `GardenManagerTests`,
 `GardenProgressTests` (any order of rooms and keys), `GardenPlayTests` (gates, fights, scenes, the save),
 `GardenGateServerTests` (loopback) and `GameServerTests.AConqueredGarden...` / `AGardensProgress...`.
-`visual-examples/lost-garden.json` films the place, `lost-garden-puzzles.json` the puzzles, `lost-garden-gates.json` every
-gate, a key, a fight and the scene.
+`visual-examples/lost-garden.json` films the place, `lost-garden-puzzles.json` and `lost-garden-puzzles-b.json` the
+puzzles, `lost-garden-gates.json` every gate, a key, a fight and the scene.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

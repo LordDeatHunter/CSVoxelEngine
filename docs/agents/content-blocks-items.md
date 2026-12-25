@@ -788,7 +788,11 @@ climate tint would turn cold up on the islands.
   `model` is the open one, since `emissive.tiles` may only name a tile of that model), `garden_mural`, `_left`, `_middle`,
   `_right`, `garden_dial`, `garden_sign_stone`, `garden_pull_stone` (`stages` up, pulled), and the counted
   `garden_great_clover`, `garden_great_lily` and `garden_mushroom_pad`. That pad is apart from `honey_mushroom_pad` because a
-  block players place must never be site-locked. Never locked: `garden_curtain` (a wall vine over a mural) and `garden_crumbs`.
+  block players place must never be site-locked. The channels, the leaf floor and the climb
+  (`tools/generate-garden-floor-art.py`): `garden_channel_straight`, `_bend`, `_tee` (`stages`: four turns dry, then the four
+  wet), `garden_spring`, `garden_withered_root` (`stages` withered, green), `garden_leaf_tile` (`stages` whole, giving way,
+  lit), `garden_start_stone`, `garden_moss` (`softLanding`), `garden_climbing_vine` (a glowfruit vine that cannot be cut) and
+  `garden_crown_flower` (`stages` closed, open). Never locked: `garden_curtain` (a wall vine over a mural) and `garden_crumbs`.
 
 **Crates** are worldgen-only blocks that are mined open for their loot (`hasItem: false`, `sfx: hit_wood`, planks'
 hardness, no `cutBySwings`, so a punch or a blade's swing does not shatter them the way it does a pot; an axe is the

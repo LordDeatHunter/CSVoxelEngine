@@ -226,7 +226,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
                                #   a gift in a garden statue's hands reaching the others and a late joiner: StatueServerTests;
-                               #   a client solving a Lost Garden's flowers, everybody told: GardenPuzzleServerTests;
+                               #   clients solving a Lost Garden's flowers, channels and path, everybody told: GardenPuzzleServerTests;
                                #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
                                #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
                                #   a garden's key, gate and scene for those inside, near and skipping: GardenGateServerTests;
@@ -485,9 +485,10 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Garden/                    # GardenLayoutTests: hill or island over every space, one tree, every key order solvable;
                                #   GardenCellsTests: whole locked walls, a walk to every room, no dark turf; GardenWorldTests:
                                #   chunk stamp equal to the point query, one waystone, no ruin or citadel on a garden;
-                               #   Statues/: StatueBodyTests (gaze and drawn head agree), StatuePuzzleTests (both puzzles in
-                               #   every room, the quiet statues); Puzzles/GardenFurnitureTests: every room furnished, hints
-                               #   reached first, answers right
+                               #   Statues/: StatueBodyTests (gaze and drawn head agree), StatuePuzzleTests (both layouts in
+                               #   every room, no statue hides anything); Puzzles/GardenFurnitureTests: every room furnished, no
+                               #   kind twice without need, hints reached first, answers right; Puzzles/FloorPuzzleTests: gifts,
+                               #   channels, path and climb can be done, nobody stuck in a pit
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
                                #   real cave-lake fluid rejection/cache lifecycle
@@ -548,6 +549,7 @@ tools/                                # asset generators: models, animation clip
   generate-garden-blocks-art.py       # placeholder tiles and glow masks of the Lost Garden's blocks; USER_TODO.md; --check
   generate-garden-statue-art.py       # placeholder tiles of the garden statues' plinths, the hidden button and its tuft; USER_TODO.md; --check
   generate-garden-puzzle-art.py       # placeholder tiles, glow masks and icon sheet of the Lost Garden's puzzles; USER_TODO.md; --check
+  generate-garden-floor-art.py        # placeholder tiles of the root channels, the leaf floor and the climb room; USER_TODO.md; --check
   generate-garden-key-art.py          # placeholder small key skin and HUD strip icons of the Lost Garden; USER_TODO.md
   generate-garden-sfx.py              # placeholder sounds of the Lost Garden's gates and keys (garden_*.wav); USER_TODO.md
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
@@ -617,7 +619,7 @@ tools/                                # asset generators: models, animation clip
   generate-mold-models.ps1            # the twenty-two cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
   generate-washed-ore-sprites.py     # placeholder washed ores and trace flecks from the crushed sprites; USER_TODO.md
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
-  generate-garden-puzzle-sfx.py       # placeholder sounds of the Lost Garden's puzzles (garden_note_*.wav and five more), --check
+  generate-garden-puzzle-sfx.py       # placeholder sounds of the Lost Garden's puzzles (garden_note_*.wav and nine more), --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
   generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
   generate-bleached-skull-art.py      # bone tile and 16 x 14 skull portrait in a 32 x 32 tile; --check
