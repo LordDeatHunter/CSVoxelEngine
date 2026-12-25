@@ -57,7 +57,12 @@ internal sealed class ModeToggles
         _timeSinceSpacePress += deltaTime;
 
         var spacePressed = keyboard.IsKeyPressed(Key.Space);
-        if (spacePressed && !_spaceWasPressed)
+        if (_owner.Grapple.IsAttached)
+        {
+            // Space is the holding hook's reel: two quick pulls on it are no double tap
+            _timeSinceSpacePress = float.MaxValue;
+        }
+        else if (spacePressed && !_spaceWasPressed)
         {
             if (_timeSinceSpacePress <= DoubleTapWindow)
             {

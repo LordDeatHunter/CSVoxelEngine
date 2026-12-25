@@ -315,12 +315,16 @@ internal sealed class PlayerPhysics
         var sneaking = keyboard.IsKeyPressed(Key.ControlLeft) && !camera.IsFlying && !swimming;
         camera.SetSneaking(sneaking);
         var velocity = Velocity;
-        if (_grapple.Update(camera, deltaTime, keyboard, chunkManager, platforms, spaceEdge, ref velocity))
-        {
-            spaceEdge = false;
-            _jumpAwaitsRelease = true;
-        }
+        _grapple.Update(camera, deltaTime, keyboard, chunkManager, platforms, ref velocity);
         Velocity = velocity;
+        // While the hook holds, Space is its reel and nothing else (no jump, dodge, glider, ledge, climb or stroke), and
+        // one still held when it lets go starts no jump
+        if (camera.Grapple.IsAttached)
+        {
+            _jumpAwaitsRelease |= spaceDown;
+            spaceDown = false;
+            spaceEdge = false;
+        }
         // A fresh Space press with back held alone, or with sprint held and a side key (with or without back), is a
         // dodge, not a jump: a slide along the ground that way, through which no blow lands (PlayerDodge)
         if (spaceEdge && camera.IsGrounded && !camera.IsFlying && !camera.IsInWater && !camera.IsOrbit && !sneaking
@@ -378,7 +382,7 @@ internal sealed class PlayerPhysics
         {
             // In shallow water Space swims straight up at once, no stroke to wait for, and the WASD
             // direction paddles steadily at the swim pace, so a ledge ahead is pushed against and climbed out at once
-            shallowRise = !_diving && keyboard.IsKeyPressed(Key.Space)
+            shallowRise = !_diving && spaceDown
                           && PlayerBodyProbe.GroundedWithin(camera.Position, PlayerConfig.ShallowSwimDepth, chunkManager);
             if (shallowRise)
             {
@@ -391,7 +395,7 @@ internal sealed class PlayerPhysics
                 // to the speed the body has, which the water then eases back toward the paddle
                 swimHeading = SwimStroke.Heading(direction, right, eyeUnder, keyboard.IsKeyPressed(Key.W),
                     keyboard.IsKeyPressed(Key.S), keyboard.IsKeyPressed(Key.A), keyboard.IsKeyPressed(Key.D),
-                    keyboard.IsKeyPressed(Key.Space), keyboard.IsKeyPressed(Key.ControlLeft));
+                    spaceDown, keyboard.IsKeyPressed(Key.ControlLeft));
                 var swimFactor = camera.MovementFactor * statusFactor * camera.GearMoveFactor
                                  * camera.FluidSwimFactor;
                 var paddle = SwimStroke.PaddleVelocity(swimHeading, backing, swimFactor);
@@ -468,7 +472,7 @@ internal sealed class PlayerPhysics
         if (camera.IsFlying)
         {
             var verticalInput = 0f;
-            if (keyboard.IsKeyPressed(Key.Space)) verticalInput += 1f;
+            if (spaceDown) verticalInput += 1f;
             if (keyboard.IsKeyPressed(Key.ControlLeft)) verticalInput -= 1f;
             _verticalVelocity = 0f;
             _flightClimb = verticalInput * moveSpeed;
@@ -477,7 +481,7 @@ internal sealed class PlayerPhysics
         else if (swimming)
         {
             // Standing on the bottom of a shallow puddle still jumps, so wading out of one works
-            if (camera.IsGrounded && keyboard.IsKeyPressed(Key.Space) && PayJump(camera, staminaFree))
+            if (camera.IsGrounded && spaceDown && PayJump(camera, staminaFree))
             {
                 _verticalVelocity = JumpSpeed * JumpFactor(camera);
                 JumpCount++;
@@ -578,7 +582,7 @@ internal sealed class PlayerPhysics
 
         // Swimming into a wall while holding Space climbs it. The boost is applied before the
         // vertical move so the lift lands in the same frame as the collision.
-        if (swimming && (collidedX || collidedZ) && keyboard.IsKeyPressed(Key.Space))
+        if (swimming && (collidedX || collidedZ) && spaceDown)
         {
             _verticalVelocity = MathF.Max(_verticalVelocity, SwimExitBoost);
             frameMovement.Y = _verticalVelocity * deltaTime;

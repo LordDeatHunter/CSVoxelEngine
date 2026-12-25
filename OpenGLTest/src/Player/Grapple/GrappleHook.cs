@@ -8,21 +8,19 @@ using VoxelEngine.Items;
 namespace VoxelEngine.Player.Grapple;
 
 /// <summary>
-/// The local player's grappling hook, GL-free: the [R] key read as a tap or a hold, the hook's flight, its bite and its
-/// rope. A tap throws the hook from the hand along the look; it flies out at <see cref="GrappleConfig.FlightSpeed"/> up to
+/// The local player's grappling hook, GL-free: the hook key, the hook's flight, its bite and its rope. A press of [R]
+/// throws the hook from the hand along the look; it flies out at <see cref="GrappleConfig.FlightSpeed"/> up to
 /// its reach and bites the first cell <see cref="GrappleRules.Bites"/>, or winds back; a hook that strikes
-/// (<see cref="GrappleProfile.Strike"/>) also winds back from the first mob it meets, which it never holds. A tap while it flies, or while it
-/// holds, lets go. Held past <see cref="GrappleConfig.TapSeconds"/> while it holds, the key reels the rope in, speeding up
-/// toward the hook's reel speed and stopping <see cref="GrappleConfig.MinRopeBlocks"/> short of it; crouched, it lets
-/// rope out up to the reach instead; a hold never lets go. The hook pulls loose when its block is gone or when terrain
+/// (<see cref="GrappleProfile.Strike"/>) also winds back from the first mob it meets, which it never holds. A press
+/// while it flies calls it back, and one while it holds lets go. While it holds, Space reels the rope in, speeding up toward the hook's
+/// reel speed and stopping <see cref="GrappleConfig.MinRopeBlocks"/> short of it, and crouch lets rope out up to the
+/// reach; both at once keep the rope as it is. The hook pulls loose when its block is gone or when terrain
 /// cuts the rope's straight line for <see cref="GrappleConfig.BlockedReleaseSeconds"/>. The body's swing on the rope is
 /// <see cref="GrappleSwing"/>'s, run by <see cref="PlayerPhysics"/>. Owned by <see cref="Camera"/>; main thread only.
 /// </summary>
 public sealed class GrappleHook
 {
     private bool _wasDown;
-    private float _pressSeconds;
-    private bool _pressStartedAttached;
     private float _travelled;
     private float _blockedSeconds;
     private float _cooldown;
@@ -71,30 +69,26 @@ public sealed class GrappleHook
     private float Reach => Thrown?.Reach ?? 0f;
 
     /// <summary>
-    /// One frame of the hook. <paramref name="keyDown"/> is the hook key, <paramref name="crouch"/> the crouch key,
+    /// One frame of the hook. <paramref name="keyDown"/> is the hook key, <paramref name="reelIn"/> and
+    /// <paramref name="letOut"/> the keys that wind the rope in and let it out while the hook holds,
     /// <paramref name="eye"/> and <paramref name="look"/> the body's eye and unit look, <paramref name="hook"/> the worn
     /// hook (null for none, which lets go of a held or flying hook and throws nothing), <paramref name="mobs"/> the living
-    /// mobs a striking hook may meet.
+    /// mobs a striking hook may meet. Returns whether a press of the hook key let go of a holding hook this frame.
     /// </summary>
-    public void Update(float deltaTime, bool keyDown, bool crouch, Vector3 eye, Vector3 look, GrappleProfile? hook,
-        ChunkManager chunks, IReadOnlyList<Mob>? mobs = null)
+    public bool Update(float deltaTime, bool keyDown, bool reelIn, bool letOut, Vector3 eye, Vector3 look,
+        GrappleProfile? hook, ChunkManager chunks, IReadOnlyList<Mob>? mobs = null)
     {
         _cooldown = MathF.Max(0f, _cooldown - deltaTime);
         if (hook == null && State is GrappleState.Flying or GrappleState.Attached) LetGo();
         var hand = GrappleRules.Hand(eye);
         var pressed = keyDown && !_wasDown;
-        var released = !keyDown && _wasDown;
         _wasDown = keyDown;
+        var letGo = pressed && IsAttached;
         if (pressed)
         {
-            _pressSeconds = 0f;
-            _pressStartedAttached = IsAttached;
-            if (State == GrappleState.Idle && hook != null && _cooldown <= 0f) Throw(hand, look, hook);
-            else if (State == GrappleState.Flying) LetGo();
+            if (State != GrappleState.Idle) LetGo();
+            else if (hook != null && _cooldown <= 0f) Throw(hand, look, hook);
         }
-        if (keyDown) _pressSeconds += deltaTime;
-        if (released && _pressStartedAttached && IsAttached && _pressSeconds < GrappleConfig.TapSeconds) LetGo();
-        var held = keyDown && _pressSeconds >= GrappleConfig.TapSeconds;
 
         switch (State)
         {
@@ -105,9 +99,10 @@ public sealed class GrappleHook
                 WindBack(deltaTime, hand);
                 break;
             case GrappleState.Attached:
-                Hold(deltaTime, hand, held, crouch, chunks);
+                Hold(deltaTime, hand, reelIn && !letOut, letOut && !reelIn, chunks);
                 break;
         }
+        return letGo;
     }
 
     /// <summary>Lets go: a held or flying hook winds back to the hand from where it is.</summary>
@@ -186,7 +181,7 @@ public sealed class GrappleHook
         Tip += toHand / distance * step;
     }
 
-    private void Hold(float deltaTime, Vector3 hand, bool held, bool crouch, ChunkManager chunks)
+    private void Hold(float deltaTime, Vector3 hand, bool reelIn, bool letOut, ChunkManager chunks)
     {
         if (!GrappleRules.BitesAt(Tip, chunks))
         {
@@ -200,7 +195,7 @@ public sealed class GrappleHook
             return;
         }
 
-        if (held && !crouch)
+        if (reelIn)
         {
             // A slack rope is taken up first, so the reel pulls at once
             RopeLength = MathF.Max(GrappleConfig.MinRopeBlocks, MathF.Min(RopeLength, Vector3.Distance(hand, Tip)));
@@ -213,6 +208,6 @@ public sealed class GrappleHook
         }
         ReelSpeed = 0f;
         IsReeling = false;
-        if (held) RopeLength = MathF.Min(Reach, RopeLength + GrappleConfig.ExtendSpeed * deltaTime);
+        if (letOut) RopeLength = MathF.Min(Reach, RopeLength + GrappleConfig.ExtendSpeed * deltaTime);
     }
 }

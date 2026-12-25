@@ -466,7 +466,7 @@ OpenGLTest/
       GardenPlayConfig.cs      # playing a Lost Garden: gate and vine times, key reach, the fights' waves, the floor's scene
       SceneConfig.cs           # a scene's cut time, bar height and the hold that skips it
       TowerSceneConfig.cs      # the end of a tower's forcefield: the shots, when the altar fires, the dome goes and the tower trembles, beam, motes, light, dust, sounds
-      GrappleConfig.cs         # the grappling hook: flight and return speeds, tap time, cooldown, shortest rope, reel and
+      GrappleConfig.cs         # the grappling hook: flight and return speeds, cooldown, shortest rope, reel and
                                #   extend rates, swing push and drag, substep, release hop, line-cut time, server slack
       GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, reopen rest, the server's slack
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap

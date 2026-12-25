@@ -7,8 +7,8 @@ using VoxelEngine.Entities;
 namespace VoxelEngine.Player.Grapple;
 
 /// <summary>
-/// The grappling hook's hold on the body's motion, for <see cref="PlayerPhysics"/>: the frame's input to the hook (a fresh
-/// jump while it holds lets go, keeping the whole swing and adding a small hop), the swing that takes the frame of a body
+/// The grappling hook's hold on the body's motion, for <see cref="PlayerPhysics"/>: the frame's input to the hook
+/// ([R] while it holds lets go, keeping the whole swing), the swing that takes the frame of a body
 /// the hook hangs or reels, the tether for frames other rules moved, and the coast after letting go in the air.
 /// Velocities are the body's whole velocity in blocks/s, read and written.
 /// </summary>
@@ -19,24 +19,23 @@ internal sealed class GrappleMotion
     public bool Coasting { get; private set; }
 
     /// <summary>
-    /// The hook's frame of input (<see cref="GrappleHook"/>): [R] throws, holds, reels and lets go, crouch + [R] lets rope
-    /// out; flight lets go of it. Returns whether <paramref name="jumpPressed"/>, a fresh jump, let go of a holding hook:
-    /// it is then spent, no ground or air jump. <paramref name="mobs"/> are the living ones a striking hook may meet.
+    /// The hook's frame of input (<see cref="GrappleHook"/>): [R] throws, calls back and lets go, and while the hook holds
+    /// Space reels in and crouch lets rope out; flight lets go of it. A body in the air that lets go while the reel winds
+    /// keeps the pull and gets a small hop on top (<see cref="GrappleConfig.ReleaseHopSpeed"/>).
+    /// <paramref name="mobs"/> are the living ones a striking hook may meet.
     /// </summary>
-    public bool Update(Camera camera, float deltaTime, IKeyboard keyboard, ChunkManager chunks,
-        IReadOnlyList<Mob>? mobs, bool jumpPressed, ref Vector3 velocity)
+    public void Update(Camera camera, float deltaTime, IKeyboard keyboard, ChunkManager chunks,
+        IReadOnlyList<Mob>? mobs, ref Vector3 velocity)
     {
         var hook = camera.Grapple;
         var held = hook.IsAttached;
-        hook.Update(deltaTime, keyboard.IsKeyPressed(Key.R), keyboard.IsKeyPressed(Key.ControlLeft), camera.Position,
-            camera.ViewDirection, camera.IsFlying ? null : camera.GearGrapple, chunks, mobs);
-        Coasting |= held && !hook.IsAttached && !camera.IsGrounded;
-        if (!hook.IsAttached || !jumpPressed) return false;
-        Coasting = !camera.IsGrounded;
-        hook.LetGo();
-        velocity.Y += GrappleConfig.ReleaseHopSpeed;
-        camera.SetGrounded(false);
-        return true;
+        var winding = hook.PullSpeed > 0f;
+        var letGo = hook.Update(deltaTime, keyboard.IsKeyPressed(Key.R), keyboard.IsKeyPressed(Key.Space),
+            keyboard.IsKeyPressed(Key.ControlLeft), camera.Position, camera.ViewDirection,
+            camera.IsFlying ? null : camera.GearGrapple, chunks, mobs);
+        if (camera.IsGrounded) return;
+        Coasting |= held && !hook.IsAttached;
+        if (letGo && winding) velocity.Y += GrappleConfig.ReleaseHopSpeed;
     }
 
     /// <summary>Ends the coast: the body landed, swims, flies or is slower than its walk.</summary>

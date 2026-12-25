@@ -697,12 +697,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GlideRules.cs          # the speeds a look settles at, the turn, the bank and the speed's share
       Grapple/                 # the grappling hook, namespace VoxelEngine.Player.Grapple
         HookStrikes.cs         # the blow of a hook that strikes a mob: dealt in singleplayer and on the server, asked for by a client
-        GrappleHook.cs         # GL-free hook state: throw, flight, bite, tap/hold, reel and extend, let go, the counters sounds read
+        GrappleHook.cs         # GL-free hook state: throw, flight, bite, call back, reel and extend, let go, the counters sounds read
         GrappleState.cs        # idle, flying, attached, returning
         GrappleRules.cs        # what a hook bites, the first bite and the first mob along a ray, the hand and eye pivot, the line cut, the held check
         GrappleSwing.cs        # the rope pendulum in fixed substeps (gravity, push, drag, collision, the rope's limit and winch),
                                #   the tether for walking frames and the coast after letting go
-        GrappleMotion.cs       # PlayerPhysics's hook: the frame's input and the jump that lets go, the swing that takes the
+        GrappleMotion.cs       # PlayerPhysics's hook: the frame's input and the hop of a release mid-reel, the swing that takes the
                                #   frame, the tether, the coast after letting go
         GrappleLook.cs         # what is drawn of a hook (state, point, rope length), for the local and remote players
         GrappleRope.cs         # the drawn rope: its sag, points along the curve, the segment and hook matrices, and how it narrows near the eye
