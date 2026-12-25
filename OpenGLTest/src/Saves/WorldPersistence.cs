@@ -13,6 +13,7 @@ using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Entities.Slimes;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Player;
 using VoxelEngine.Railway.Saves;
@@ -253,21 +254,8 @@ internal sealed class WorldPersistence
             // spawners stay refused until the population falls under the natural cap again. At a full
             // hard cap the entry waits like an unloaded chunk: it stays pending (and is re-saved by
             // CaptureEntities) instead of overfilling the cap-sized healthbar buffers.
-            var spawned = SpawnSaved(type.Name, center, mob);
-            if (spawned == null)
-                continue;
-
-            var velocity = ToVector(mob.Velocity);
-            // Its danger first, so the health it comes back with is clamped to its own pool
-            if (mob.Danger is { } danger)
-            {
-                var (tier, champion, trait) = RegionDanger.Unpack((byte)danger);
-                spawned.SetDanger(tier, champion, trait);
-            }
-            spawned.RestoreState(mob.Health ?? spawned.MaxHealth, mob.Facing ?? 0f, velocity);
-            if (mob.Tame is { } tame && spawned is Animal animal)
-                animal.RestoreBond(tame.Owner ?? "", tame.SaddleCount(), tame.Stay);
-            _pendingMobs.RemoveAt(i);
+            if (RestoreMob(type.Name, center, mob) != null)
+                _pendingMobs.RemoveAt(i);
         }
 
         for (var i = _pendingDrops.Count - 1; i >= 0; i--)
@@ -345,6 +333,41 @@ internal sealed class WorldPersistence
     /// <summary>Sets a tamed animal that left every player's play aside, whole, as a pending saved entry: it is saved with
     /// the world and comes back once a player is near it again (<see cref="RestorePendingEntities"/>), never discarded.</summary>
     internal void Park(Animal animal) => _pendingMobs.Add(MobSaveCodec.Capture(animal, null));
+
+    /// <summary>Brings every tamed animal set aside that the player keyed <paramref name="key"/> owns back into the world at
+    /// <paramref name="at"/> at once, each with where it was set aside. One the hard mob cap keeps out goes on waiting.</summary>
+    internal List<(Animal Animal, Vector3 Was)> RecallParked(string key, Vector3 at)
+    {
+        var recalled = new List<(Animal, Vector3)>();
+        for (var i = _pendingMobs.Count - 1; i >= 0; i--)
+        {
+            var mob = _pendingMobs[i];
+            if (mob.Tame is not { } tame || mob.Type is not { } name || mob.Position is not { Length: 3 }
+                || !TameBond.Owns(tame.Owner ?? "", key) || EntityRegistry.TryGet(name) == null || !KnowsKind(name)
+                || RestoreMob(name, at, mob) is not Animal animal) continue;
+            _pendingMobs.RemoveAt(i);
+            recalled.Add((animal, SavedBodyCenter(mob)));
+        }
+        return recalled;
+    }
+
+    // Spawns a saved mob at a point with the health, facing, motion, danger and bond it was saved with; null at a full
+    // hard cap
+    private Mob? RestoreMob(string kind, Vector3 center, EntitySaveData.MobData mob)
+    {
+        var spawned = SpawnSaved(kind, center, mob);
+        if (spawned == null) return null;
+        // Its danger first, so the health it comes back with is clamped to its own pool
+        if (mob.Danger is { } danger)
+        {
+            var (tier, champion, trait) = RegionDanger.Unpack((byte)danger);
+            spawned.SetDanger(tier, champion, trait);
+        }
+        spawned.RestoreState(mob.Health ?? spawned.MaxHealth, mob.Facing ?? 0f, ToVector(mob.Velocity));
+        if (mob.Tame is { } tame && spawned is Animal animal)
+            animal.RestoreBond(tame.Owner ?? "", tame.SaddleCount(), tame.Stay);
+        return spawned;
+    }
 
     // Whether a player the mobs see stands within the parked animals' return distance of a point
     private bool PlayerNear(Vector3 at)

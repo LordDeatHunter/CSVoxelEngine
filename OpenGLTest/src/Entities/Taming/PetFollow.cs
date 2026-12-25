@@ -5,10 +5,10 @@ using VoxelEngine.Entities.Wildlife;
 namespace VoxelEngine.Entities.Taming;
 
 /// <summary>
-/// Where a tamed animal goes with nobody to react to: told to stay, nowhere (it stands, or a flyer sits down); else
-/// after its owner once they are <see cref="TamingConfig.FollowStartBlocks"/> away, until it is within
-/// <see cref="TamingConfig.FollowStopBlocks"/>; and past <see cref="TamingConfig.FollowTeleportBlocks"/> it turns up
-/// beside them instead (the manager places it, <see cref="TooFar"/>). GL-free; main thread only.
+/// Where a tamed animal goes with nobody to react to: nowhere while it stays, as it does until told otherwise (it stands,
+/// or a flyer sits down); told to follow, after its owner once they are <see cref="TamingConfig.FollowStartBlocks"/> away,
+/// until it is within <see cref="TamingConfig.FollowStopBlocks"/>. It always goes on foot or wing: one left behind waits
+/// where it is until its owner comes back or summons it (<see cref="TamedSummon"/>). GL-free; main thread only.
 /// </summary>
 public static class PetFollow
 {
@@ -50,12 +50,6 @@ public static class PetFollow
         return bond.Following ? owner.Eye with { Y = owner.Eye.Y - Player.Camera.EyeHeight } : null;
     }
 
-    /// <summary>Whether a following <paramref name="animal"/> is so far from <paramref name="owner"/> that it should
-    /// turn up beside them rather than walk.</summary>
-    public static bool TooFar(Animal animal, IMobTarget owner) =>
-        animal.Bond is { Staying: false } && !owner.IsFlying
-        && Vector3.DistanceSquared(animal.Position, owner.Eye)
-        > TamingConfig.FollowTeleportBlocks * TamingConfig.FollowTeleportBlocks;
 
     private static float HorizontalDistance(Vector3 a, Vector3 b)
     {

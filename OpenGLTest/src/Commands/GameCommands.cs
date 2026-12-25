@@ -21,6 +21,7 @@ public static class GameCommands
         FlyCommand.Register(dispatcher);
         KillCommand.Register(dispatcher);
         KillMobsCommand.Register(dispatcher);
+        TamedCommand.Register(dispatcher);
         LocateCommand.Register(dispatcher);
         SeedCommand.Register(dispatcher);
         OperatorCommands.Register(dispatcher);

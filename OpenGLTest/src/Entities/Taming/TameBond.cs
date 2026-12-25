@@ -37,8 +37,8 @@ public sealed class TameBond(string owner)
     /// <summary>Whether it wears a saddle, which a rider needs.</summary>
     public bool Saddled => Saddles > 0;
 
-    /// <summary>Whether it was told to stay where it is rather than follow its owner.</summary>
-    public bool Staying { get; set; }
+    /// <summary>Whether it stays where it is, as it does until told to follow its owner.</summary>
+    public bool Staying { get; set; } = true;
 
     /// <summary>Whether it is on its way after its owner (<see cref="PetFollow.Goal"/>); not saved.</summary>
     public bool Following { get; set; }
@@ -97,8 +97,11 @@ public sealed class TameBond(string owner)
     /// treat the animal as theirs: its owner, anybody for an animal tamed in a singleplayer world, and the local
     /// player of a singleplayer world for anything (it is the only one there).
     /// </summary>
-    public bool IsOwnedBy(string key) =>
-        Owner.Length == 0 || key.Length == 0 || string.Equals(Owner, key, StringComparison.Ordinal);
+    public bool IsOwnedBy(string key) => Owns(Owner, key);
+
+    /// <summary><see cref="IsOwnedBy"/> for an animal whose bond names <paramref name="owner"/>.</summary>
+    public static bool Owns(string owner, string key) =>
+        owner.Length == 0 || key.Length == 0 || string.Equals(owner, key, StringComparison.Ordinal);
 
     /// <summary>The bits a server broadcasts: tamed (always), saddled, staying and ridden.</summary>
     public byte NetFlags =>

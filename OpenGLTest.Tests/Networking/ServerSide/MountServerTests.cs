@@ -137,6 +137,39 @@ public sealed class MountServerTests : IDisposable
             w.Write((byte)0);
         });
 
+    [Fact]
+    public void AnOperatorSummonsTheirOwnAnimalsFromPlayAndFromAfarAndNobodyElses()
+    {
+        var ana = Connect("Ana");
+        var owner = PlayerOf(ana);
+        var near = CamelOf(owner);
+        var far = CamelOf(owner);
+        var bos = CamelOf(owner);
+        bos.Tame("Bo");
+
+        void Summon() => Send(ana, NetMessage.ChatSend, w => w.Write("/tamed summon"));
+        float Gap(Animal animal) => Vector3.Distance(animal.Position, owner.Position);
+
+        // Refused to anybody who is no operator
+        var before = near.Position + new Vector3(9f, 0f, 0f);
+        near.TeleportTo(before);
+        Summon();
+        for (var i = 0; i < 20; i++) Tick(0.02);
+        Assert.True(Vector3.Distance(before, near.Position) < 2f, "a player who is no operator summoned a camel");
+
+        // One goes far out of everybody's play, where it is set aside
+        far.TeleportTo(far.Position + new Vector3(4000f, 0f, 0f));
+        TickUntil(() => !_world.Wildlife.Contains(far), "the far camel was never set aside");
+
+        _server.Operators.Add("Ana");
+        var othersAt = bos.Position;
+        Summon();
+        TickUntil(() => Gap(near) < 6f, "the camel in play never came");
+        TickUntil(() => _world.Wildlife.Count(a => a.Bond is { } b && b.IsOwnedBy("Ana") && Gap(a) < 6f) == 2,
+            "the camel set aside never came");
+        Assert.True(Vector3.Distance(othersAt, bos.Position) < 2f, "somebody else's camel came");
+    }
+
     // A tamed camel of Ana's under one saddle, a few blocks from her, once its chunk is in
     private Animal CamelOf(ServerPlayer owner)
     {
@@ -145,7 +178,7 @@ public sealed class MountServerTests : IDisposable
         var chunks = _world.GetChunkManager();
         TickUntil(() => chunks.ChunkAt((int)at.X, (int)at.Y - 1, (int)at.Z) != null, "the camel's chunk never loaded");
         Assert.True(_world.SpawnEntity(Deer.CamelName, at));
-        var camel = _world.Mobs.OfType<Animal>().Single(m => m.Type.Name == Deer.CamelName);
+        var camel = _world.Mobs.OfType<Animal>().Last(m => m.Type.Name == Deer.CamelName);
         camel.Tame(owner.Name);
         camel.Bond!.Saddles = 1;
         return camel;

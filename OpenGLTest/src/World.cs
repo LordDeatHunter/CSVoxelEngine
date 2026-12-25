@@ -24,6 +24,7 @@ using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Entities.Slimes;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
@@ -870,6 +871,14 @@ public class World
     /// <summary>Kills every living mob <paramref name="selector"/> picks (<c>/killmobs</c>, see
     /// <see cref="MobDirector.KillMobs"/>) and returns how many.</summary>
     public int KillMobs(MobSelector selector) => Director.KillMobs(selector);
+
+    /// <summary>Brings the tamed animals of the player keyed <paramref name="key"/> to <paramref name="feet"/>
+    /// (<c>/tamed summon</c>, see <see cref="TamedSummon.Call"/>) and returns how many came.</summary>
+    public int SummonTamed(string key, Vector3 feet, out int left)
+    {
+        left = 0;
+        return _wildlife == null ? 0 : new TamedSummon(_wildlife, Persistence, _chunkManager).Call(key, feet, out left);
+    }
 
     /// <summary>Whether the boss <paramref name="entity"/> could be woken at the solid <paramref name="cell"/>
     /// now: the world is playing and the summon rule holds (desert sand, none alive). A client judges the

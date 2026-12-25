@@ -66,6 +66,8 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
 
     public int KillMobs(MobSelector selector) => state.World.KillMobs(selector);
 
+    public int SummonTamed(ICommandPlayer player, out int left) => state.World.SummonTamed(player.Name, player.Feet, out left);
+
     public bool RaycastBlock(Vector3 origin, Vector3 direction, float range, out Vector3 cell, out Vector3 normal) =>
         BlockRaycaster.Raycast(origin, direction, range, 0f, stopAtRange: false, state.World.GetChunkManager(), out cell, out normal,
             out _, out _, includeFluids: false);

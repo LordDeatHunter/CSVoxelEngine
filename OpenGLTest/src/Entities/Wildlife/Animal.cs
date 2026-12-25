@@ -65,12 +65,14 @@ public abstract class Animal : RealmMob
     /// manager asks whom it heeds: drowsy, at ease (<see cref="RestsEasy"/>) and with nobody close it lies down;
     /// it gets up with the morning, when its ease ends, or when a target a hit could hurt comes within
     /// <see cref="WildlifeConfig.SleepWakeRangeBlocks"/> (a sneaking one only at
-    /// <see cref="WildlifeConfig.SleepSneakWakeFactor"/> of it). Nothing for a species that does not sleep.
+    /// <see cref="WildlifeConfig.SleepSneakWakeFactor"/> of it). A pet told to follow gets up once its owner is out of
+    /// reach. Nothing for a species that does not sleep.
     /// </summary>
     public void TickSleep(float night, IReadOnlyList<IMobTarget> targets, float deltaTime)
     {
         if (_sleep == null) return;
-        if (_sleep.Tick(night, RestsEasy && !IsDying, IsDisturbedBy(targets), deltaTime)) ApplySleep();
+        var called = Bond is { } bond && PetFollow.Goal(this, PetFollow.OwnerOf(bond, Position, targets)) != null;
+        if (_sleep.Tick(night, RestsEasy && !called && !IsDying, IsDisturbedBy(targets), deltaTime)) ApplySleep();
     }
 
     /// <inheritdoc />
@@ -138,7 +140,7 @@ public abstract class Animal : RealmMob
     }
 
     /// <summary>Tames it to the player keyed <paramref name="owner"/> (<see cref="TameBond.Owner"/>): from now on it heeds
-    /// no player as prey or threat, follows its owner and is kept (<see cref="Mob.IsKept"/>).</summary>
+    /// no player as prey or threat, stays where it is until told to follow and is kept (<see cref="Mob.IsKept"/>).</summary>
     public void Tame(string owner)
     {
         Bond = new TameBond(owner);
@@ -168,7 +170,7 @@ public abstract class Animal : RealmMob
         if (!IsCarriedHere) Stamina?.Mirror(net.Stamina, (net.Flags & TameBond.ExhaustedBit) != 0);
     }
 
-    /// <summary>Puts it at <paramref name="center"/> at once, at rest (a tamed animal turning up beside its owner).</summary>
+    /// <summary>Puts it at <paramref name="center"/> at once, at rest (a tamed animal summoned by its owner).</summary>
     public void TeleportTo(Vector3 center)
     {
         Position = center;

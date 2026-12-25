@@ -165,7 +165,7 @@ public sealed class TamingTests
     }
 
     [Fact]
-    public void ATamedAnimalFollowsItsOwnerAndStaysWhenTold()
+    public void ATamedAnimalStaysWhereItIsUntilToldToFollow()
     {
         var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
         var manager = NewManager();
@@ -173,16 +173,30 @@ public sealed class TamingTests
         camel.Tame("");
         var owner = PlayerAt(18f, 4f);
 
+        var before = camel.Position;
+        Run(manager, chunks, [owner], 8f);
+        Assert.True(Vector3.Distance(before, camel.Position) < TamingConfig.FollowStopBlocks,
+            "a tamed camel should not walk after its owner unasked");
+
+        camel.Bond!.Staying = false;
         Run(manager, chunks, [owner], 15f);
         var gap = new Vector2(camel.Position.X - owner.Eye.X, camel.Position.Z - owner.Eye.Z).Length();
         Assert.True(gap < TamingConfig.FollowStartBlocks, $"the camel stayed {gap} blocks from its owner");
+    }
 
-        camel.Bond!.Staying = true;
+    [Fact]
+    public void AFollowingAnimalLeftBehindNeverTurnsUpBesideItsOwner()
+    {
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        var manager = NewManager();
+        var camel = Standing(manager, Deer.CamelName, 4f, 4f);
+        camel.Tame("");
+        camel.Bond!.Staying = false;
+
+        // Fifty blocks off, a second of walking brings it no more than a second of walking closer
         var before = camel.Position;
-        owner.Eye = StubTarget.EyeAt(new Vector3(4f, 1f, 20f));
-        Run(manager, chunks, [owner], 8f);
-        Assert.True(Vector3.Distance(before, camel.Position) < TamingConfig.FollowStartBlocks,
-            "a staying camel should not walk after its owner");
+        Run(manager, chunks, [PlayerAt(54f, 4f)], 1f);
+        Assert.True(Vector3.Distance(before, camel.Position) < 10f, "the camel jumped to its owner");
     }
 
     [Fact]

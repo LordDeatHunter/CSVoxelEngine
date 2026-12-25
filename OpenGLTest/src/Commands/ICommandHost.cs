@@ -50,6 +50,10 @@ public interface ICommandHost
     /// loot), and returns how many.</summary>
     int KillMobs(MobSelector selector);
 
+    /// <summary>Brings every tamed animal of <paramref name="player"/>'s to it, wherever it was left, and returns how many
+    /// came; <paramref name="left"/> found no room there. A host without a world of its own refuses.</summary>
+    int SummonTamed(ICommandPlayer player, out int left) => throw new CommandException("This world has no animals");
+
     /// <summary>The first solid block along the ray from <paramref name="origin"/> in <paramref name="direction"/>
     /// within <paramref name="range"/> blocks: its <paramref name="cell"/> and the <paramref name="normal"/> of the face
     /// the ray entered; false when it hits none.</summary>

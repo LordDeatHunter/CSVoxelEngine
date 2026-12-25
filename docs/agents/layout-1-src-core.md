@@ -268,7 +268,7 @@ OpenGLTest/
                                #   (/help's)
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, MistCommand, GameModeCommand, FlyCommand, KillCommand,
-                               #   KillMobsCommand (/killmobs, alias /butcher),
+                               #   KillMobsCommand (/killmobs, alias /butcher), TamedCommand (/tamed summon),
                                #   LocateCommand (Tower, Volcano, Den, Grove, Outpost, Railway, BasaltRuin, OilPool: the linked /locate answers), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
                                #   multiplayer-only)
     Config/                    # every tuning constant, one static class per domain (all const or static
@@ -937,7 +937,7 @@ OpenGLTest/
                                #   its seats), MountStaminaSpec, MountStamina and MountEffort (a mount's stamina and what it costs),
                                #   TameBond (owner, saddles, stay, a rider per seat, the net flags), Taming (what a click on an
                                #   animal does, the seat a rider gets, one feeding), TamingInteraction (the right-click on an animal,
-                               #   the crouched unsaddle), PetFollow (follow the owner), MountItems (the saddle's item name)
+                               #   the crouched unsaddle), PetFollow (stay or follow the owner), TamedSummon (/tamed summon), MountItems (the saddle's item name)
       Wildlife/                # the animals of the wild (see "Wildlife"): WildlifeSpecies and WildlifeSpeciesInfo (the one table, a row per species), Animal (heeding, idle habits, gaits, sleep), Deer and GrazerTuning (the deer and its kin: mountain goat, snow hare, penguin), Rat (the hostile cave rat and plague rat: run in, bite, back off), Bird and BirdTuning (the shy birds: owl, seagull, parrot, and the duck, which floats; they flee), IItemThief and PrizeErrand (the item thieves' shared errand: crow, seagull), PerchSearch (the tree-top and open-water perch searches), WaterStrider (the skater of the water's surface), Squirrel and TrunkClimb (the trunk climber and its rules), Earthworm (turned up by mined earth, leashed to its patch), Tumbleweed (the ball the wind rolls, a blow in a storm), Bat (the bat and the roosting cave bat), Hummingbird and NectarVisit (the flower round), Vulture (the desert's scavenger: wheels over carrion and the badly hurt, feeds, dives), GiantScarab (the desert caves' charger: tell, horn charge, shell in front, the burrow at morning), WindSeed (the sky meadows' drifter),
                                #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
                                #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until

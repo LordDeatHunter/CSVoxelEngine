@@ -143,7 +143,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         mob.TickSleep(_night, targets, deltaTime);
         mob.FeelWind(_wind, _stormy);
         mob.FeelHour(_night, deltaTime, chunks);
-        // A tamed animal is nobody's prey and nobody's threat: it reacts to no player (it follows its owner instead)
+        // A tamed animal is nobody's prey and nobody's threat: it reacts to no player (it stays, or follows its owner)
         if (mob.IsTamed || mob.IsAsleep || !mob.Heeds(targets))
         {
             mob.Interest.NoteIdle(deltaTime);
@@ -181,13 +181,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         if (mob.Bond is not { } bond) return base.WanderGoalOf(mob, targets, deltaTime, chunks);
         // A rider sits on it with nobody steering: it waits where it was left
         if (bond.Ridden) return null;
-        var owner = PetFollow.OwnerOf(bond, mob.Position, targets);
-        // Left far behind, it turns up beside its owner on free ground rather than walk the whole way
-        if (owner != null && PetFollow.TooFar(mob, owner)
-            && Player.Riding.StandingSpot.TryFind(owner.Eye - new Vector3(0f, Camera.EyeHeight, 0f), 2f, Vector3.Zero,
-                new Vector3(mob.BodyHalfWidth, mob.BodyHalfHeight, mob.BodyHalfWidth), chunks, out var beside))
-            mob.TeleportTo(beside);
-        return PetFollow.Goal(mob, owner);
+        return PetFollow.Goal(mob, PetFollow.OwnerOf(bond, mob.Position, targets));
     }
 
     /// <inheritdoc />

@@ -980,9 +980,11 @@ every other client mirrors it. Unridden, the authoritative side rests it (`Anima
 **The bond** (`TameBond`, `Animal.Bond`): its owner's key (a connected player's name; empty in singleplayer, which any
 player may treat as theirs), whether it is saddled, staying and the rider of each seat. A tamed animal heeds no player (`Heeds` false, never a
 target, never flees), shrugs off every player's blow with a flinch (`MobStrikes.StrikeMob`: a misclick from the saddle
-or a stranger's spite never hurts it, and it never strikes back), follows its owner (`PetFollow`: off past
-`FollowStartBlocks`, stops within `FollowStopBlocks`, turns up beside them on free ground, `StandingSpot`, past
-`FollowTeleportBlocks`), and a staying flyer comes down and sits (`FlyingAnimal.HoldsPerch`). It is kept
+or a stranger's spite never hurts it, and it never strikes back), and stays where it is (`TameBond.Staying`, set when it is
+tamed; a staying flyer comes down and sits, `FlyingAnimal.HoldsPerch`) until its owner tells it to follow (`PetFollow`:
+off past `FollowStartBlocks`, stops within `FollowStopBlocks`). It never teleports by itself: `/tamed summon` (operators,
+`TamedSummon`) brings every animal of the player's, those in play and those set aside (`WorldPersistence.RecallParked`),
+onto free ground (`StandingSpot`) around it, but for one somebody rides. It is kept
 (`Mob.IsKept`): never faded or despawned, and left out of the natural caps (`IMobPopulation.LivingKept`, still counted
 by the hard cap). Out of every player's play, or over a chunk that unloaded, it is set aside whole
 (`WildlifeManager.ParkTamed` -> `WorldPersistence.Park`, a pending save entry that is never discarded) and comes back

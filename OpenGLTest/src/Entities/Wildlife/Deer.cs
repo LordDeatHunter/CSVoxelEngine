@@ -183,7 +183,8 @@ public sealed class Deer : Animal
     {
         _alerted = false;
         _grazeIn -= deltaTime;
-        if (_grazeIn > 0f || !IsGrounded || Animation.IsActionPlaying) return;
+        // A pet on its way to its owner stops for no grass
+        if (_grazeIn > 0f || !IsGrounded || Animation.IsActionPlaying || Bond is { Following: true }) return;
         _grazeIn = Roll(WildlifeConfig.DeerGrazeMinSeconds, WildlifeConfig.DeerGrazeMaxSeconds);
         // A species that rests by day (the camel) lies down for a while instead of grazing now and then
         if (Random.Shared.NextSingle() < _tuning.RestShare)

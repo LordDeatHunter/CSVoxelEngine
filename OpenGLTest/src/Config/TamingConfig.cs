@@ -26,8 +26,6 @@ public static class TamingConfig
     /// <summary>It stops this close to its owner, in blocks.</summary>
     public const float FollowStopBlocks = 3f;
 
-    /// <summary>Past this distance it gives up walking and turns up beside its owner (on loaded, free ground), in blocks.</summary>
-    public const float FollowTeleportBlocks = 28f;
 
     /// <summary>
     /// A tamed animal left out of every player's play is set aside with its save data instead of fading out; it comes
