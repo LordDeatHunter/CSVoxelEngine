@@ -720,8 +720,8 @@ public static class MobConfig
     public const int TowerFloorClearHealMax = 30;
     /// <summary>A bound skeleton farther than this from its tower's center is released and owed back to its floor.</summary>
     public const float TowerSkeletonLeashBlocks = 48f;
-    /// <summary>Seconds a defeated tower waits before it starts to collapse (BT-8), so the Skeleton King's death and loot
-    /// play first (a first guess).</summary>
+    /// <summary>Seconds a defeated tower goes on trembling after the scene of its forcefield's end before it starts to
+    /// collapse (BT-8), so the players see it coming with their own eyes (<see cref="TowerSceneConfig.EndSeconds"/>).</summary>
     public const float TowerCollapseDelaySeconds = 4f;
     /// <summary>The status effect (a <c>fallImmune</c> one) every player inside a tower gets the moment its collapse
     /// starts, so riding the ruin down is never a fall to die from.</summary>

@@ -16,10 +16,11 @@ namespace VoxelEngine.Effects.Tower;
 /// What a tower's end looks and sounds like on this side, read off the clock of its record
 /// (<see cref="TowerRecord.DomeSeconds"/>), the simulation's own or a client's mirror of it: the altar's charge, the beam and
 /// the dying shimmer as sounds, the lights at the altar and the hit, the sparks that drift off the dissolving film, and what
-/// the renderer draws (<see cref="Showing"/>, <see cref="Film"/>). It shows the same to a viewer of the scene and to whoever
-/// stands by. Never built on a headless server. Main thread only.
+/// the renderer draws (<see cref="Showing"/>, <see cref="Film"/>), with the trembling that follows
+/// (<see cref="Tremor"/>). It shows the same to a viewer of the scene and to whoever stands by. Never built on a headless server. Main thread only.
 /// </summary>
-internal sealed class TowerDomeEffects(Camera camera, TowerManager towers, WorldSounds sounds, FireParticleSystem fire)
+internal sealed class TowerDomeEffects(Camera camera, TowerManager towers, WorldSounds sounds, FireParticleSystem fire,
+    TowerTremorEffects tremor)
 {
     // A tower first seen further on than this keeps the sounds it has missed to itself
     private const float LateSeconds = 0.6f;
@@ -44,6 +45,9 @@ internal sealed class TowerDomeEffects(Camera camera, TowerManager towers, World
     private readonly Dictionary<(int, int), float> _before = [];
     private float _sparkDebt;
 
+    /// <summary>The towers trembling before their collapse.</summary>
+    internal TowerTremorEffects Tremor => tremor;
+
     /// <summary>The towers whose altar shines right now.</summary>
     internal IReadOnlyList<TowerShow> Showing => _showing;
 
@@ -53,6 +57,7 @@ internal sealed class TowerDomeEffects(Camera camera, TowerManager towers, World
 
     internal void Update(float deltaTime)
     {
+        tremor.Update(deltaTime);
         _showing.Clear();
         Film = ForcefieldHit.None;
         var nearest = float.MaxValue;
@@ -80,13 +85,20 @@ internal sealed class TowerDomeEffects(Camera camera, TowerManager towers, World
         }
     }
 
+    /// <summary>How loud a tower's end is heard from <paramref name="distance"/> blocks off, 0..1.</summary>
+    internal static float VolumeAt(float distance)
+    {
+        var near = 1f - MathUtils.Clamp01((distance - TowerSceneConfig.SoundFullBlocks)
+                                          / (TowerSceneConfig.SoundRangeBlocks - TowerSceneConfig.SoundFullBlocks));
+        return near * near;
+    }
+
     // What happens at the moments the clock has just passed
     private void Cross(float before, float now, float distance)
     {
-        var volume = 1f - MathUtils.Clamp01((distance - TowerSceneConfig.SoundFullBlocks)
-                                            / (TowerSceneConfig.SoundRangeBlocks - TowerSceneConfig.SoundFullBlocks));
+        var volume = VolumeAt(distance);
         foreach (var (at, group) in Sounds)
-            if (before < at && now >= at && volume > 0f) sounds.Play(group, volume * volume);
+            if (before < at && now >= at && volume > 0f) sounds.Play(group, volume);
         if (before < TowerSceneConfig.HitSeconds && now >= TowerSceneConfig.HitSeconds)
             camera.AddShake(ShakeFalloff.Trauma(ShakeStrength, ShakeNearBlocks, TowerSceneConfig.SoundRangeBlocks, distance));
     }

@@ -15,8 +15,9 @@ namespace VoxelEngine.Simulation.Tower;
 /// player at the tower is taken to watch it from outside (<see cref="TowerSceneShots"/>, on the world's
 /// <see cref="SceneStage"/>); it runs the same with nobody there, after everybody skipped and after a reload, which goes on
 /// where it was without a camera. A block of the dome is taken away once its film has dissolved
-/// (<see cref="ForcefieldDissolve.IsCellGone"/>); one in an unloaded chunk is left to the collapse, which starts when the
-/// show is over (<see cref="TowerRecord.IsDomeGone"/>) and waits for such chunks. Main thread only.
+/// (<see cref="ForcefieldDissolve.IsCellGone"/>); one in an unloaded chunk is left to the collapse, which waits for such
+/// chunks. The clock runs on past the scene while the tower trembles, and the collapse starts at its end
+/// (<see cref="TowerRecord.IsDueToFall"/>). Main thread only.
 /// </summary>
 internal sealed class TowerDomeFalls(SceneStage? stage)
 {
@@ -27,8 +28,6 @@ internal sealed class TowerDomeFalls(SceneStage? stage)
         IReadOnlyList<IMobTarget> targets)
     {
         if (record.Site is not { } site || !record.BossDefeated || record.IsKingDying) return;
-        if (record.IsDomeGone && !_standing.ContainsKey(record)) return;
-
         if (record.DomeSeconds is not { } seconds)
         {
             record.DomeSeconds = 0f;
@@ -36,8 +35,8 @@ internal sealed class TowerDomeFalls(SceneStage? stage)
             Log.WriteLine($"Tower at ({record.CenterX}, {record.CenterZ}) turns its altar on its forcefield.");
             return;
         }
-        record.DomeSeconds = MathF.Min(seconds + deltaTime, TowerSceneConfig.ShowSeconds);
-        TakeAway(record, site, blocks);
+        record.DomeSeconds = MathF.Min(seconds + deltaTime, TowerSceneConfig.EndSeconds);
+        if (!record.IsDomeGone || _standing.ContainsKey(record)) TakeAway(record, site, blocks);
     }
 
     /// <summary>Whether a player whose eye is at <paramref name="eye"/> is in, on or close round the tower: not one in a cave

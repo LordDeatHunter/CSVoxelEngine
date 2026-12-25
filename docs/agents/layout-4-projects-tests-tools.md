@@ -125,6 +125,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   OpenSimplex2BatchTests: the AVX2 noise twin equals the scalar noise bit for bit;
                                #   pending saved-entity admission and teardown (WorldLifecycleTests.NullEntityAdmission)
   Effects/                     # mirrors src/Effects: one folder per sub-domain of shader twins
+    Tower/                     # the trembling tower: when it begins, grows and stops, dust off its own stone (TowerTremorTests)
     Fire/                      # BlockFireGeometryTests: char on every face, flames on sides and top only, sized by the face,
                                #   the spark on its face, the box for an undrawn block, the ember budget
     Climate/                   # the biome tint field and its chunk, LOD, pop and texture consumers

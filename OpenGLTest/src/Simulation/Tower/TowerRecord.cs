@@ -80,12 +80,16 @@ public sealed class TowerRecord
     /// reload finds no king).</summary>
     internal bool IsKingDying { get; set; }
 
-    /// <summary>How far the end of the roof's forcefield has come (<see cref="TowerDomeFalls"/>), in seconds up to
-    /// <see cref="TowerSceneConfig.ShowSeconds"/>; null until it begins. A mirror's runs on between snapshots.</summary>
+    /// <summary>How far the end of the roof's forcefield and the trembling after it have come (<see cref="TowerDomeFalls"/>),
+    /// in seconds up to <see cref="TowerSceneConfig.EndSeconds"/>; null until it begins. A mirror's runs on between
+    /// snapshots.</summary>
     public float? DomeSeconds { get; internal set; }
 
-    /// <summary>Whether the forcefield's end has played out, so the collapse may start.</summary>
+    /// <summary>Whether the forcefield's end and its scene have played out; the tower still trembles.</summary>
     public bool IsDomeGone => DomeSeconds >= TowerSceneConfig.ShowSeconds;
+
+    /// <summary>Whether the tower has trembled long enough after that, so the collapse may start.</summary>
+    public bool IsDueToFall => DomeSeconds >= TowerSceneConfig.EndSeconds;
 
     /// <summary>The roof altar's cell: the center column right above the roof slab (the top floor's top), the same cell
     /// as the site's <see cref="TowerSite.AltarCell"/>.</summary>

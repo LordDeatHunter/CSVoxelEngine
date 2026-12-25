@@ -6,8 +6,8 @@
   // marks the king of the tower around the camera killed, so it runs from above the roof (inside the footprint); every
   // shot then films the west wall from the west, looking down its face, since the bricks thrown off it fly toward the
   // camera and land between it and the wall. The end of the forcefield plays first
-  // (tower-cinematic.json films it; TowerSceneConfig.ShowSeconds, waited out here), and the collapse then
-  // waits MobConfig.TowerCollapseDelaySeconds (4 s) and
+  // (tower-cinematic.json films it; TowerSceneConfig.ShowSeconds, waited out here), the tower
+  // then trembles for MobConfig.TowerCollapseDelaySeconds (4 s) and the collapse
   // rewrites the tower top-down under the per-frame write cap, about a third of a second a layer at the scenario's frame
   // rate, so (seconds after the scene):
   //   6.5  collapse_top: from above the stump, the top floors giving way (chips crumbling off the wall top, whole bricks

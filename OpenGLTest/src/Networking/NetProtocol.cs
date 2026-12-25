@@ -734,8 +734,8 @@ public static class NetFraming
     /// older peer would lay out other rooms, pits and statues.
     /// 198: <see cref="NetMessage.Scene"/> carries its camera shots instead of a garden's floor, so any part of the game can
     /// play one; an older peer would misread it.
-    /// 200: each battle tower of the station snapshot ends with the clock of its forcefield's end (a float, negative before it
-    /// begins); an older peer would misread the snapshot.</summary>
+    /// 200: each battle tower of the station snapshot ends with the clock of its end, the forcefield's and the trembling's (a float,
+    /// negative before it begins); an older peer would misread the snapshot.</summary>
     public const int ProtocolVersion = 200;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>

@@ -1,12 +1,13 @@
 {
-  // The end of a battle tower: the Skeleton King is killed, the scene shows his altar dissolving the roof's forcefield,
-  // and only then does the tower collapse. Run from OpenGLTest/ with
+  // The end of a battle tower: the Skeleton King is killed, the scene shows his altar dissolving the roof's forcefield and
+  // the tower beginning to tremble, it trembles on with the camera back on the roof, and only then does it collapse. Run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-cinematic.json      (VOXEL_TIME=1494 for the night)
   // Shots land in visual/tower-cinematic/. The tower is tower-living-limit.json's: center (6687, 7039), four floors, roof at
   // y 40, altar at y 41, dome y 44 to 56. The towerclear steps open its floors, the altar step raises the king and the damage step kills
   // him; TowerSceneConfig has the scene's clock, which starts when his death (0.8 s) is over. By that clock the shots are
   // the ground's view while the altar gathers its light, the view over the parapet up to the hit and its rings, the dome
-  // dissolving, the empty roof, and, back in the player's eyes, the roof before and during the collapse
+  // dissolving, the empty roof (from dome_late on the walls shed dust and grit and the blocks shudder), and, back in the
+  // player's eyes, the roof trembling, the walls from outside trembling, not a brick missing in either, and the collapse
   // (MobConfig.TowerCollapseDelaySeconds after the scene).
   "steps": [
     { "op": "creative", "on": true },
@@ -49,9 +50,11 @@
     { "op": "screenshot", "name": "dome_gone" },
 
     { "op": "wait", "seconds": 1.5 },
-    { "op": "screenshot", "name": "back_on_the_roof" },
+    { "op": "screenshot", "name": "trembling_on_the_roof" },
     { "op": "teleport", "pos": [6650.5, 47.5, 7045.5], "yaw": -10, "pitch": -14 },
-    { "op": "wait", "seconds": 5 },
+    { "op": "wait", "seconds": 0.9 },
+    { "op": "screenshot", "name": "trembling_from_outside" },
+    { "op": "wait", "seconds": 4.5 },
     { "op": "screenshot", "name": "collapse" }
   ]
 }

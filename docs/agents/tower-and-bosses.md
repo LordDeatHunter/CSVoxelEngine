@@ -441,8 +441,9 @@ cave mobs) came after it.
   living skeleton bound to one of its floors or standing over its footprint disc (the king's summons), once
   (`PurgeDefeated`, `TowerRecord.SkeletonsPurged`, never saved, so a reload kills restored ones too).
 - **The forcefield's end** (tuning in `TowerSceneConfig`): a defeated tower's altar fires a beam into its dome and the
-  film dissolves from the hit outward; only when all of it is over does the collapse begin. One authoritative clock,
-  `TowerRecord.DomeSeconds` (null until it starts, `ShowSeconds` when done, `IsDomeGone`), times everything, so it ends the
+  film dissolves from the hit outward; while it goes the tower begins to tremble, and trembles on after the scene; only then
+  does the collapse begin. One authoritative clock, `TowerRecord.DomeSeconds` (null until it starts, past `ShowSeconds` the
+  scene is over, `IsDomeGone`, at `EndSeconds` the collapse is due, `IsDueToFall`), times everything, so it ends the
   same with nobody there, after a skip, after `World.DefeatTower` and after a reload. `Simulation/Tower/TowerDomeFalls`
   runs it from `TowerManager.Update` before the collapse: it waits while the king is still dying
   (`TowerRecord.IsKingDying`, set by `SettleAltars` until his body is gone), then takes every living player in, on or close
@@ -452,19 +453,25 @@ cave mobs) came after it.
   parapet onto the altar, level with the dome) each try heights, distances and bearings round the tower and take the first
   whose eye stands in open loaded air with a clear line (`CameraSight.Sees`, which looks through the forcefield) to the
   dome; their seconds plus the cut are `ShowSeconds`. **Saves**: `TowerData.Dome`; a scene cut off by a reload is not
-  taken up again, its clock is, and a defeated tower whose collapse had begun has no dome left to end. **The wire**
+  taken up again, its clock is, and a defeated tower whose collapse had begun goes on falling at once. **The wire**
   (protocol 200): each tower in the `StationState` snapshot carries the clock in `ClockStepSeconds` steps; the mirror runs
   it on (`AnimateMirrors`) and never back. **The show** (`Effects/Tower/TowerDomeEffects`, cosmetic, on both sides from the
   record alone): motes drawn to the altar, its flare, the beam, the light at the hit (`TowerBeam`, drawn by
   `TowerBeamRenderer`), sparks off the dissolving film, two point lights, a shake at the hit and the sounds
   `altar_charge`, `altar_beam` and `dome_fade`; the film itself is the world shader's ("Forcefield shimmer" in
-  `rendering.md`). `visual-examples/tower-cinematic.json` films it from the king's death to the collapse. Tests:
-  `TowerDomeFallTests`, `ForcefieldDissolveTests` and the loopback `TowerSceneServerTests`. Known gap: the shader shows one
-  struck dome at a time, the nearest.
-- **Collapse (BT-8)**: once the forcefield is gone the tower falls into a ruin. `TowerManager.Update` polls
-  `TowerRules.CollapseDue` (Defeated, the dome's end over, not done) every frame after the door/pile sweep, so a live defeat and one restored
-  from a save take the same path; a new collapse waits `MobConfig.TowerCollapseDelaySeconds` (time
-  to turn back to the roof), a restored one resumes at once. Only a record built from a world site (`TowerRecord.Site`) collapses. **The rule**
+  `rendering.md`). **The trembling** (`TowerTremorEffects`, off the same clock, its strength and sway from the GL-free
+  `TowerTremor`): from `TremorFromSeconds`, still in the last shot, to `EndSeconds` the tower's blocks shudder (`TowerTremble`,
+  a lean linear in the height that only `test-vertex.glsl`'s chunk draws take, so the cells, light and shadows stay put),
+  dust in the shades of the block it leaves (`FireParticle.StoneDust`) and grit of that block run off its walls, the roof's
+  edge and the ceilings over a player inside, `tower_rumble` rolls and whoever stands on or near it is shaken, all growing
+  to the end. It goes by the clock and not by a viewer's scene, so one who skips sees and feels it sooner. No block changes
+  before `EndSeconds`. `visual-examples/tower-cinematic.json` films it from the king's death to the collapse. Tests:
+  `TowerDomeFallTests`, `ForcefieldDissolveTests`, `TowerTremorTests` and the loopback `TowerSceneServerTests`. Known gap: the shader shows one
+  struck dome and one trembling tower at a time, the nearest.
+- **Collapse (BT-8)**: once it has trembled out the tower falls into a ruin. `TowerManager.Update` polls
+  `TowerRules.CollapseDue` (Defeated, `IsDueToFall`, not done) every frame after the door/pile sweep, so a live defeat and one restored
+  from a save take the same path; the tower trembles for `MobConfig.TowerCollapseDelaySeconds` after the scene
+  before it is due, and a restored collapse resumes at once. Only a record built from a world site (`TowerRecord.Site`) collapses. **The rule**
   (`WorldGen/Structures/TowerRuin.RuinAt`, GL-free and pure in cell, seed and site, salt `0x5E80`, no cache; it returns a
   packed `StructureCell` or `StructureCell.None` to keep the cell, like `TowerGenerator.CellAt`): each wall column
   keeps a hashed stump (`TowerRuinStumpMinBlocks..MaxBlocks` over the ground slab), every unbreakable cell at or below its
@@ -484,7 +491,7 @@ cave mobs) came after it.
   `Waiting` chunks, `Done`; the in-layer index is not saved, since a rescan is idempotent: a cell no longer holding its
   expected block reads gone); an entry on a tower that is not Defeated is ignored, and a Defeated tower with none (a save from
   before BT-8) starts a fresh collapse. No wire change: clients see the ruin through the `BlockChanges` journal (protocol
-  stays 27). **No fall damage**: the moment a collapse starts (its delay over, or at once when resumed from a save) every
+  stays 27). **No fall damage**: the moment a collapse starts or is resumed from a save every
   living player inside the tower (over its footprint disc, above floor 0's slab) gets the `featherfall` status effect
   (`MobConfig.TowerCollapseFallEffect`, 60 s, `fallImmune`; `TowerRecord.CollapseImmunityGranted` makes it once per
   session), and a fall during which the body was fall immune at any point bills no damage (`StatusEffectSet.FallImmune`,
@@ -512,8 +519,8 @@ cave mobs) came after it.
   writer's `replaced` hook, a client from the cells its journal brings (`ClientMirror.ApplyNetworkBlockChanges`, against
   its mirrored tower records), so the same rule plays the same show with no wire of its own;
   `visual-examples/tower-collapse.json` (`VOXEL_TIME=147`) films it. Tests: `TowerRuinTests`, `TowerCollapseTests` (top-down,
-  the per-frame cap, the delay, unloaded cells waiting, the save round trip, done is permanent, no body entombed), the
-  `TryReplace` and spill cases of `TowerBlockWriterTests`, `TowerRulesTests.ACollapseIsDueOnlyForADefeatedTowerWhoseDomeIsGoneAndThatHasNotFinished`,
+  the per-frame cap, unloaded cells waiting, the save round trip, done is permanent, no body entombed), the
+  `TryReplace` and spill cases of `TowerBlockWriterTests`, `TowerRulesTests.ACollapseIsDueOnlyForADefeatedTowerThatHasTrembledOutAndHasNotFinished`,
   the collapse cases of `TowerManagerSaveTests`, `TowerAltarTests.ADefeatedTowerStartsCollapsingAndAnUndefeatedOneNever` and
   `TowerCollapseEffectsTests` (the show's rule, only a cell open on its outer side throws a block, a thrown block always
   ends in a burst and never writes a cell).

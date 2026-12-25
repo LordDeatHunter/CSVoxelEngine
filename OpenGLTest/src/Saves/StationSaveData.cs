@@ -315,7 +315,7 @@ public sealed class StationSaveData
         /// kept, or no ritual).</summary>
         public float? RitualLeft { get; set; }
 
-        /// <summary>How far the end of a defeated tower's forcefield has come, in seconds
+        /// <summary>How far the end of a defeated tower's forcefield and the trembling after it have come, in seconds
         /// (<see cref="Simulation.Tower.TowerRecord.DomeSeconds"/>); absent = not begun.</summary>
         public float? Dome { get; set; }
 

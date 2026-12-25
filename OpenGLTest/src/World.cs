@@ -229,7 +229,8 @@ public class World
 
     internal FloorConqueredEffects? ConqueredEffects { get; }
 
-    /// <summary>The show of a defeated tower's altar dissolving the forcefield (never built on a headless server).</summary>
+    /// <summary>The show of a defeated tower's altar dissolving the forcefield and of the tower trembling after it (never
+    /// built on a headless server).</summary>
     internal Effects.Tower.TowerDomeEffects? DomeEffects { get; }
 
     /// <summary>The Lost Gardens' puzzles' stars, dust and scratching (never on a server).</summary>
@@ -800,7 +801,8 @@ public class World
             if (!serverMode)
             {
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
-                DomeEffects = new Effects.Tower.TowerDomeEffects(Camera, _towers, Sounds, _fire);
+                DomeEffects = new Effects.Tower.TowerDomeEffects(Camera, _towers, Sounds, _fire,
+                    new Effects.Tower.TowerTremorEffects(Camera, _towers, _chunkManager, Sounds, _fire, _debris));
                 _puzzleEffects = new GardenPuzzleEffects(this, _chunkManager, _fire, _debris);
                 GardenEffects = new Effects.Garden.GardenEffects(Camera, _chunkManager, Gardens, Sounds, _fire, _leaves,
                     () => LocalAnglerId);

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Structures;
 using VoxelEngine.Entities;
 using VoxelEngine.Networking;
 using VoxelEngine.Simulation.Tower;
@@ -12,8 +13,8 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 
 /// <summary>
 /// The end of a battle tower on a loopback server: those at the tower are taken to the scene and nothing hurts them there,
-/// each may leave it alone, the forcefield's blocks are gone for everybody once it is over, and only then does the tower
-/// collapse. A client that joins in the middle finds the show where it is.
+/// each may leave it alone, the forcefield's blocks are gone for everybody once it is over, and not a brick of the tower gives
+/// way until it has trembled for a while after that. A client that joins in the middle finds the show where it is.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -39,6 +40,26 @@ public sealed class TowerSceneServerTests : IDisposable
         return (_server.World.Towers.Track(TowerRecord.FromSite(site)), cells);
     }
 
+    // Lays one course of the parapet, of which the ruin keeps nothing
+    private List<(int X, int Y, int Z)> ParapetOf(TowerSite site)
+    {
+        var chunks = _server.World.GetChunkManager();
+        var y = TowerDome.BaseY(site) - 2;
+        var bricks = new List<(int X, int Y, int Z, ushort Block)>();
+        for (var x = site.MinX; x <= site.MaxX; x++)
+        for (var z = site.MinZ; z <= site.MaxZ; z++)
+        {
+            var ruin = TowerRuin.RuinAt(site, x, y, z, out var original);
+            if (ruin < 0 || original < 0 || StructureCell.BlockOf(ruin) != BlockType.Air) continue;
+            var block = StructureCell.BlockOf(original);
+            if (BlockType.IsUnbreakable(block)) bricks.Add((x, y, z, block));
+        }
+        Assert.NotEmpty(bricks);
+        _server.TickUntil(() => bricks.TrueForAll(b => chunks.ChunkAt(b.X, b.Y, b.Z) != null), "the parapet's chunks never loaded");
+        foreach (var (x, _, z, block) in bricks) _server.SetCell(x, y, z, block);
+        return bricks.ConvertAll(b => (b.X, b.Y, b.Z));
+    }
+
     [Fact]
     public void ThoseAtTheTowerWatchUnharmedAndTheCollapseWaitsForThem()
     {
@@ -46,6 +67,7 @@ public sealed class TowerSceneServerTests : IDisposable
         var (hastyClient, hasty) = _server.SurvivalMage("Hasty");
         hasty.Teleport(patient.Position);
         var (record, dome) = DomeOver(patient.Position);
+        var parapet = ParapetOf(record.Site!);
         Assert.True(_server.World.DefeatTower(patient.Position));
         _server.TickUntil(() => patient.InScene && hasty.InScene, "no scene began");
 
@@ -60,14 +82,21 @@ public sealed class TowerSceneServerTests : IDisposable
 
         _server.TickUntil(() => record.DomeSeconds > TowerSceneConfig.HitSeconds, "the altar never fired");
         var (lateClient, _) = _server.Mage("Late");
+        var chunks = _server.World.GetChunkManager();
+        bool IsAir((int X, int Y, int Z) cell) => chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z) == BlockType.Air;
+        _server.TickUntil(() => !patient.InScene, "the scene never ended");
+        Assert.Null(record.Collapse);
+        Assert.All(dome, c => Assert.True(IsAir(c)));
+
+        // Back on the tower: it trembles, but stands
+        var backAt = record.DomeSeconds!.Value;
         _server.TickUntil(() =>
         {
-            Assert.True(record.Collapse == null || !patient.InScene, "the tower collapsed on its viewers");
+            Assert.True(record.IsDueToFall || !parapet.Exists(IsAir), "the tower broke before its time");
             return record.Collapse != null;
         }, "the tower never began to collapse");
-
-        var chunks = _server.World.GetChunkManager();
-        Assert.All(dome, c => Assert.Equal(BlockType.Air, chunks.GetBlockGlobal(c.X, c.Y, c.Z)));
+        Assert.True(record.DomeSeconds - backAt > MobConfig.TowerCollapseDelaySeconds * 0.9f, "it fell right after the scene");
+        _server.TickUntil(() => parapet.TrueForAll(IsAir), "the parapet never fell");
         _server.TickUntil(() => _server.InboxOf(patientClient).Scenes.Count == 2, "the client was never given back");
         Assert.Equal(new[] { true, false }, _server.InboxOf(patientClient).Scenes);
         Assert.Equal(new[] { true, false }, _server.InboxOf(hastyClient).Scenes);

@@ -33,8 +33,8 @@ public sealed class TowerCollapse
     private int _activeIndex;
 
     /// <summary>A collapse of the box <paramref name="minX"/>..<paramref name="maxX"/>, <paramref name="bottomY"/>..<paramref name="topY"/>,
-    /// <paramref name="minZ"/>..<paramref name="maxZ"/> by <paramref name="rule"/>, starting after <paramref name="delaySeconds"/>.</summary>
-    public TowerCollapse(int minX, int maxX, int bottomY, int topY, int minZ, int maxZ, CellRule rule, float delaySeconds)
+    /// <paramref name="minZ"/>..<paramref name="maxZ"/> by <paramref name="rule"/>.</summary>
+    public TowerCollapse(int minX, int maxX, int bottomY, int topY, int minZ, int maxZ, CellRule rule)
     {
         _minX = minX;
         _maxX = maxX;
@@ -46,27 +46,23 @@ public sealed class TowerCollapse
         _layerSize = _width * (maxZ - minZ + 1);
         _rule = rule;
         NextY = topY;
-        DelayLeft = delaySeconds;
     }
 
     /// <summary>The collapse of <paramref name="site"/> into its <see cref="TowerRuin"/>.</summary>
-    public static TowerCollapse ForSite(TowerSite site, float delaySeconds) =>
+    public static TowerCollapse ForSite(TowerSite site) =>
         new(site.MinX, site.MaxX, site.BottomY, site.TopY, site.MinZ, site.MaxZ,
             (int x, int y, int z, out ushort expected) =>
             {
                 var ruin = TowerRuin.RuinAt(site, x, y, z, out var original);
                 expected = original < 0 ? BlockType.Air : StructureCell.BlockOf(original);
                 return ruin;
-            }, delaySeconds);
+            });
 
     /// <summary>The main pass's next layer (world y); below the box's bottom once the main pass is finished.</summary>
     public int NextY { get; private set; }
 
     /// <summary>Chunks whose cells were unloaded when the main pass reached them, still to sweep once they load.</summary>
     public HashSet<(int X, int Y, int Z)> Waiting { get; } = [];
-
-    /// <summary>Seconds left before the collapse starts.</summary>
-    public float DelayLeft { get; private set; }
 
     /// <summary>Whether the collapse has finished; permanent.</summary>
     public bool Done { get; private set; }
@@ -75,19 +71,14 @@ public sealed class TowerCollapse
     public bool MainPassDone => NextY < _bottomY;
 
     /// <summary>
-    /// Advances the collapse by one frame of <paramref name="dt"/> seconds, checking at most <paramref name="scanBudget"/> cells
+    /// Advances the collapse by one frame, checking at most <paramref name="scanBudget"/> cells
     /// (decremented by every cell checked). A cell <paramref name="occupied"/> reports a body in is never filled with a solid
     /// block. Returns false only when the writer reported its frame cap, so the caller writes nothing more this frame.
     /// </summary>
-    internal bool Step(float dt, TowerBlockWriter writer, ChunkManager chunks, ref int scanBudget,
+    internal bool Step(TowerBlockWriter writer, ChunkManager chunks, ref int scanBudget,
         Func<int, int, int, bool>? occupied)
     {
         if (Done) return true;
-        if (DelayLeft > 0)
-        {
-            DelayLeft = Math.Max(0, DelayLeft - dt);
-            return true;
-        }
 
         while (!MainPassDone && scanBudget > 0)
         {
@@ -190,7 +181,6 @@ public sealed class TowerCollapse
     /// collapse starts at once.</summary>
     internal void Apply(StationSaveData.TowerCollapseData data)
     {
-        DelayLeft = 0;
         _active = null;
         _index = 0;
         Waiting.Clear();

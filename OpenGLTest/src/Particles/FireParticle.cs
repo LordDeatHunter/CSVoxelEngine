@@ -139,6 +139,18 @@ public sealed class FireParticle
     public static FireParticle Fleck(Vector3 position, (byte R, byte G, byte B) tint, float scale, Random random) =>
         new(position, FireParticleKind.Ember, random, scale) { _tint = tint };
 
+    /// <summary>A puff of stone dust in <paramref name="tint"/> (sRGB) that leaves <paramref name="position"/> at
+    /// <paramref name="velocity"/> and spreads as it sinks: smoke that falls.</summary>
+    public static FireParticle StoneDust(Vector3 position, Vector3 velocity, (byte R, byte G, byte B) tint, Random random) =>
+        new(position, FireParticleKind.Smoke, random)
+        {
+            _tint = tint,
+            _velocity = velocity,
+            _lifetime = TowerSceneConfig.DustLifetime * (0.7f + 0.6f * random.NextSingle()),
+            _grow = TowerSceneConfig.DustGrow,
+            Size = TowerSceneConfig.DustSize * (0.7f + 0.6f * random.NextSingle()),
+        };
+
     /// <summary>A heal aura's plus at <paramref name="position"/>, which shows after <paramref name="delay"/> seconds
     /// (see <see cref="FireParticleKind.Heal"/>).</summary>
     public static FireParticle Heal(Vector3 position, float delay, Random random) =>

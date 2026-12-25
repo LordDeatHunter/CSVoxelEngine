@@ -27,8 +27,8 @@ namespace VoxelEngine.Simulation.Tower;
 /// carries its roof altar's <see cref="TowerAltarState"/>: <see cref="BeginRitual"/> starts the ritual once every door
 /// is open, and <see cref="MarkDefeated"/> records the Skeleton King's death (<see cref="BossDefeated"/>). A defeated tower's
 /// altar then dissolves the roof's forcefield, which the players there are taken to watch (<see cref="TowerDomeFalls"/>), and
-/// after that the tower collapses into its ruin (BT-8): once <see cref="TowerRules.CollapseDue"/> holds, its <see cref="TowerCollapse"/>
-/// rewrites it top-down after <see cref="MobConfig.TowerCollapseDelaySeconds"/>, sharing the writer's frame cap with the sweep
+/// the tower, trembling since, collapses into its ruin (BT-8) <see cref="MobConfig.TowerCollapseDelaySeconds"/> after that: once
+/// <see cref="TowerRules.CollapseDue"/> holds, its <see cref="TowerCollapse"/> rewrites it top-down, sharing the writer's frame cap with the sweep
 /// under <see cref="MobConfig.TowerCollapseScanCellsPerFrame"/>; unloaded cells wait per chunk, and the progress is saved. A
 /// manager built without a writer is a client's display-only mirror and never ticks (the ruin reaches a client through the
 /// cell journal, like the doors). Main thread only.
@@ -152,7 +152,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
         _targets = targets;
         _bodyAt ??= BodyAt;
         foreach (var record in _records.Values) _domeFalls.Update(dt, record, writer, chunks, targets);
-        Collapse(dt, chunks, writer);
+        Collapse(chunks, writer);
     }
 
     /// <summary>
@@ -390,7 +390,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
     /// re-swept (its cells already cleared read as gone) and a depleted pile's block is cleared by the sweep. Returns how
     /// many entries were skipped. The altar's state comes back by name (absent or unknown reads dormant), and a ritual
     /// under way resumes with the seconds it had left (a full ritual when none were saved, clamped to one). A defeated
-    /// tower's forcefield goes on dissolving where it was, and its saved collapse resumes at once (a finished one stays
+    /// tower's forcefield goes on dissolving, and the tower trembling, where it was, and its saved collapse resumes at once (a finished one stays
     /// finished); either entry on a tower that is not defeated is ignored, and a defeated tower with none starts its end afresh.
     /// </summary>
     public int Restore(List<StationSaveData.TowerData>? towers)
@@ -420,11 +420,11 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
                     ? Math.Clamp(left, 0f, MobConfig.SkeletonKingRitualSeconds)
                     : MobConfig.SkeletonKingRitualSeconds;
             if (data.Dome is { } dome && float.IsFinite(dome) && record.BossDefeated)
-                record.DomeSeconds = Math.Clamp(dome, 0f, TowerSceneConfig.ShowSeconds);
+                record.DomeSeconds = Math.Clamp(dome, 0f, TowerSceneConfig.EndSeconds);
             if (data.Collapse != null && record.BossDefeated)
             {
-                record.DomeSeconds = TowerSceneConfig.ShowSeconds;
-                record.Collapse = TowerCollapse.ForSite(site, 0f);
+                record.DomeSeconds = TowerSceneConfig.EndSeconds;
+                record.Collapse = TowerCollapse.ForSite(site);
                 record.Collapse.Apply(data.Collapse);
             }
             _records[record.Key] = record;
@@ -496,7 +496,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
             }
             writer.Write((byte)record.AltarState);
             writer.Write(record.DomeSeconds is { } dome
-                ? record.IsDomeGone ? dome : MathF.Floor(dome / TowerSceneConfig.ClockStepSeconds) * TowerSceneConfig.ClockStepSeconds
+                ? record.IsDueToFall ? dome : MathF.Floor(dome / TowerSceneConfig.ClockStepSeconds) * TowerSceneConfig.ClockStepSeconds
                 : -1f);
         }
     }
@@ -555,13 +555,13 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
     private static float? MirrorClock(float sent, float? own) =>
         sent < 0f ? null
         : own is { } running && MathF.Abs(running - sent) <= TowerSceneConfig.ClockSlackSeconds ? MathF.Max(running, sent)
-        : Math.Min(sent, TowerSceneConfig.ShowSeconds);
+        : Math.Min(sent, TowerSceneConfig.EndSeconds);
 
     /// <summary>Runs a client's mirrored clocks on between two snapshots.</summary>
     internal void AnimateMirrors(float dt)
     {
         foreach (var record in _records.Values)
-            if (record.DomeSeconds is { } seconds) record.DomeSeconds = MathF.Min(seconds + dt, TowerSceneConfig.ShowSeconds);
+            if (record.DomeSeconds is { } seconds) record.DomeSeconds = MathF.Min(seconds + dt, TowerSceneConfig.EndSeconds);
     }
 
     // Every TowerScanSeconds, tracks the tower each target with a loaded eye chunk stands in
@@ -712,20 +712,20 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
     }
 
     // Runs every defeated tower's collapse under one scan budget and the writer's shared frame cap
-    private void Collapse(float dt, ChunkManager chunks, TowerBlockWriter blocks)
+    private void Collapse(ChunkManager chunks, TowerBlockWriter blocks)
     {
         var scan = MobConfig.TowerCollapseScanCellsPerFrame;
         foreach (var record in _records.Values)
         {
             if (record.Site is not { } site) continue;
-            if (!TowerRules.CollapseDue(record.AltarState, record.IsDomeGone, record.Collapse?.Done == true)) continue;
+            if (!TowerRules.CollapseDue(record.AltarState, record.IsDueToFall, record.Collapse?.Done == true)) continue;
             if (record.Collapse == null)
             {
-                record.Collapse = TowerCollapse.ForSite(site, MobConfig.TowerCollapseDelaySeconds);
+                record.Collapse = TowerCollapse.ForSite(site);
                 Log.WriteLine($"Tower at ({record.CenterX}, {record.CenterZ}) begins to collapse.");
             }
-            var going = record.Collapse.Step(dt, blocks, chunks, ref scan, _bodyAt);
-            if (record.Collapse.DelayLeft <= 0f && !record.CollapseImmunityGranted)
+            var going = record.Collapse.Step(blocks, chunks, ref scan, _bodyAt);
+            if (!record.CollapseImmunityGranted)
             {
                 record.CollapseImmunityGranted = true;
                 GrantCollapseImmunity(record, _targets);

@@ -454,6 +454,9 @@ public class RenderManager : IDisposable
 
     /// <summary>This frame's struck forcefield, for the world programs (<see cref="ForcefieldUniforms"/>).</summary>
     internal ForcefieldHit StruckForcefield { get; set; } = ForcefieldHit.None;
+
+    /// <summary>The tower that trembles this frame, for the chunk programs (<c>Tremble</c> in test-vertex.glsl).</summary>
+    internal Effects.Tower.TowerTremble TremblingTower { get; set; } = Effects.Tower.TowerTremble.None;
     internal SliceTrailRenderer? SliceTrails => _sliceTrails;
     internal GroundMarkRenderer? GroundMarks => _groundMarks;
     internal SpellBeamRenderer? SpellBeams => _spellBeams;
@@ -1165,6 +1168,7 @@ public class RenderManager : IDisposable
         RippleUniforms.Apply(program, WaterRipples);
         LavaStirUniforms.Apply(program, LavaStirs);
         ForcefieldUniforms.Apply(program, StruckForcefield);
+        TremblingTower.Apply(program);
         program.SetUniform("uLightViewProj", _nearShadow.ViewProj);
         program.SetUniform("uShadowStrength", Lighting.ShadowStrength);
         program.SetUniform("uShadowTexel", 1f / LightingConfig.ShadowMapSize);

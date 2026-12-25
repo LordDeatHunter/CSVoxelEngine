@@ -60,7 +60,7 @@ public sealed class TowerCollapseCostProbe(ITestOutputHelper output)
 
         var writer = new TowerBlockWriter(chunks, new FluidManager(), new LeafDecayManager(), new FallingBlockManager(),
             null);
-        var collapse = TowerCollapse.ForSite(site, 0f);
+        var collapse = TowerCollapse.ForSite(site);
 
         var frameMs = new List<double>();
         var sw = new Stopwatch();
@@ -69,7 +69,7 @@ public sealed class TowerCollapseCostProbe(ITestOutputHelper output)
             writer.BeginFrame();
             var budget = MobConfig.TowerCollapseScanCellsPerFrame;
             sw.Restart();
-            collapse.Step(Dt, writer, chunks, ref budget, null);
+            collapse.Step(writer, chunks, ref budget, null);
             sw.Stop();
             frameMs.Add(sw.Elapsed.TotalMilliseconds);
         }

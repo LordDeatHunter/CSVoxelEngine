@@ -24,6 +24,18 @@ layout (std430, binding = 0) readonly buffer ChunkInfo { ChunkDraw draws[]; };
 uniform mat4 uViewProj;
 uniform int uDrawBase;
 #define TO_WORLD(p) ((p) + chunkOrigin)
+// A battle tower trembling before it collapses (TowerTremble): xyz = its center column's x and z and its radius, w = the
+// height it stands still at; the sway is how far it leans per block above that.
+uniform vec4 uTrembleAt;
+uniform vec2 uTrembleSway;
+
+// Linear in the height, so quads of any size over one wall lean alike and no seam opens.
+vec3 Tremble(vec3 p) {
+    vec2 across = p.xz - uTrembleAt.xy;
+    if (dot(across, across) > uTrembleAt.z * uTrembleAt.z) return vec3(0.0);
+    vec2 lean = uTrembleSway * max(p.y - uTrembleAt.w, 0.0);
+    return vec3(lean.x, 0.0, lean.y);
+}
 #else
 uniform mat4 uMVP;
 uniform mat4 uModel;
@@ -228,7 +240,8 @@ void main() {
     }
     fWorldPos = TO_WORLD(displaced);
 #ifdef CHUNK_DRAW
-    gl_Position = uViewProj * vec4(fWorldPos, 1.0);
+    // Only where it is drawn: light, shadow and patterns stay on the block
+    gl_Position = uViewProj * vec4(fWorldPos + Tremble(fWorldPos), 1.0);
 #else
     gl_Position = entityMvp * vec4(displaced, 1.0);
 #endif

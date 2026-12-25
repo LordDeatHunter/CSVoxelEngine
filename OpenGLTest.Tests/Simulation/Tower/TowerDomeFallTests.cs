@@ -18,8 +18,8 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 
 /// <summary>
 /// The end of a defeated tower's forcefield (<see cref="TowerDomeFalls"/>): the king dies in peace first, everybody at the
-/// tower is taken to watch, and the collapse waits for the whole of it, the same with nobody there, after everybody left the
-/// scene, after a reload in the middle and on a client's mirror of its clock.
+/// tower is taken to watch, and the collapse waits for the whole of it and for the trembling that goes on after the scene, the
+/// same with nobody there, after everybody left the scene, after a reload and on a client's mirror of its clock.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -57,7 +57,7 @@ public sealed class TowerDomeFallTests
     // Ticks until the collapse begins and returns how long that took
     private float UntilCollapse(TowerManager towers, TowerRecord record, IReadOnlyList<IMobTarget> targets)
     {
-        for (var t = 0f; t < TowerSceneConfig.ShowSeconds + 5f; t += Dt)
+        for (var t = 0f; t < TowerSceneConfig.EndSeconds + 5f; t += Dt)
         {
             if (record.Collapse != null) return t;
             Tick(towers, targets);
@@ -67,7 +67,7 @@ public sealed class TowerDomeFallTests
     }
 
     [Fact]
-    public void TheCollapseWaitsForTheSceneAndGivesEveryViewerBackFirst()
+    public void TheCollapseWaitsForTheSceneAndForTheTremblingAfterIt()
     {
         var towers = Towers();
         var record = Tower(towers);
@@ -91,8 +91,9 @@ public sealed class TowerDomeFallTests
             Assert.Null(record.Collapse);
             Tick(towers, targets);
         }
-        UntilCollapse(towers, record, targets);
         Assert.All(targets, target => Assert.False(target.InScene));
+        // The viewers are back with their own eyes for the whole of the delay
+        Assert.Equal(MobConfig.TowerCollapseDelaySeconds, UntilCollapse(towers, record, targets), 3f * Dt);
     }
 
     [Fact]
@@ -142,14 +143,16 @@ public sealed class TowerDomeFallTests
         Assert.NotNull(record.DomeSeconds);
     }
 
-    [Fact]
-    public void AReloadInTheMiddleGoesOnWhereItWasAndStillCollapses()
+    [Theory]
+    [InlineData(TowerSceneConfig.ShowSeconds * 0.5f)]
+    [InlineData(TowerSceneConfig.ShowSeconds + MobConfig.TowerCollapseDelaySeconds * 0.5f)]
+    public void AReloadInTheSceneOrTheTremblingGoesOnWhereItWasAndStillCollapses(float savedAt)
     {
         Assert.True(TowerPlacement.TryFindNearest(0, 0, 4, out var site));
         var towers = Towers();
         var record = towers.Track(TowerRecord.FromSite(site));
         towers.MarkDefeated(record);
-        while (record.DomeSeconds is not > TowerSceneConfig.ShowSeconds * 0.5f) Tick(towers, []);
+        while (!(record.DomeSeconds >= savedAt)) Tick(towers, []);
 
         var saved = StationSaveCodec.TryParse(StationSaveCodec.ToBytes(new StationSaveData { Towers = towers.Capture() }))!.Towers;
         var reloaded = Towers();
@@ -159,8 +162,8 @@ public sealed class TowerDomeFallTests
         Assert.Null(back.Collapse);
         var viewer = Standing(back, 3f, back.Floors[^1].TopY + 1f);
         var rest = UntilCollapse(reloaded, back, [viewer]);
-        Assert.InRange(rest, TowerSceneConfig.ShowSeconds * 0.4f, TowerSceneConfig.ShowSeconds * 0.6f);
-        // The scene is over for good; nobody is pulled out of the game for its last half
+        Assert.Equal(TowerSceneConfig.EndSeconds - record.DomeSeconds!.Value, rest, 3f * Dt);
+        // The scene is over for good; nobody is pulled out of the game for the rest of it
         Assert.False(viewer.InScene);
     }
 
@@ -184,19 +187,25 @@ public sealed class TowerDomeFallTests
         server.MarkDefeated(record);
         Tick(server, []);
         Send(server, client);
-        for (var i = 0; i < 100; i++)
+        for (var i = 0; !record.IsDueToFall; i++)
         {
             var before = client.Records.Single().DomeSeconds!.Value;
             Tick(server, []);
             client.AnimateMirrors(Dt);
             if (i % 7 == 0) Send(server, client);
-            Assert.True(client.Records.Single().DomeSeconds > before, "the mirror's clock jumped back or stood still");
-            Assert.Equal(record.DomeSeconds!.Value, client.Records.Single().DomeSeconds!.Value, 0.3f);
+            var shown = client.Records.Single();
+            Assert.True(shown.DomeSeconds > before || shown.IsDueToFall, "the mirror's clock jumped back or stood still");
+            Assert.Equal(record.DomeSeconds!.Value, shown.DomeSeconds!.Value, 0.3f);
+            if (i % 40 != 0) continue;
+
+            // One who joins now is where everybody is
+            var late = new TowerManager(null);
+            Send(server, late);
+            Assert.Equal(record.DomeSeconds!.Value, late.Records.Single().DomeSeconds!.Value, TowerSceneConfig.ClockStepSeconds + 0.01f);
         }
 
-        // One who joins now is where everybody is
-        var late = new TowerManager(null);
-        Send(server, late);
-        Assert.Equal(record.DomeSeconds!.Value, late.Records.Single().DomeSeconds!.Value, TowerSceneConfig.ClockStepSeconds);
+        // Nobody's copy of a tower that fell trembles again
+        Send(server, client);
+        Assert.True(client.Records.Single().IsDueToFall);
     }
 }

@@ -134,6 +134,9 @@ public static class SfxLibrary
     /// <summary>The forcefield's shimmer dying away as it dissolves.</summary>
     public const string DomeFadeGroup = "dome_fade";
 
+    /// <summary>A defeated tower trembling before it collapses, played over itself again and again.</summary>
+    public const string TowerRumbleGroup = "tower_rumble";
+
     /// <summary>The small key turning in a Lost Garden gate and its plate coming loose.</summary>
     public const string GardenUnlockGroup = "garden_unlock";
 

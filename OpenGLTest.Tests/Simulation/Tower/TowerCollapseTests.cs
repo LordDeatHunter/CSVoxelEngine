@@ -11,8 +11,8 @@ using Xunit;
 namespace VoxelEngine.Tests.Simulation.Tower;
 
 /// <summary>
-/// The staged collapse of a defeated tower (<see cref="TowerCollapse"/>, BT-8) over a hand-built box and rule: it waits out its
-/// delay, works from the top down, never writes more in a frame than the writer allows, leaves unloaded cells waiting without
+/// The staged collapse of a defeated tower (<see cref="TowerCollapse"/>, BT-8) over a hand-built box and rule: it works
+/// from the top down, never writes more in a frame than the writer allows, leaves unloaded cells waiting without
 /// holding up the rest and sweeps them once they load, resumes from its saved state to the same end, stays finished, and never
 /// fills a cell a body stands in.
 /// </summary>
@@ -59,14 +59,14 @@ public sealed class TowerCollapseTests
         return Id("cobblestone");
     }
 
-    private static TowerCollapse Collapse(int minX = MinX, float delay = 0f, int topY = TopY, TowerCollapse.CellRule? rule = null) =>
-        new(minX, MaxX, BottomY, topY, MinZ, MaxZ, rule ?? StoneToCobble, delay);
+    private static TowerCollapse Collapse(int minX = MinX, int topY = TopY, TowerCollapse.CellRule? rule = null) =>
+        new(minX, MaxX, BottomY, topY, MinZ, MaxZ, rule ?? StoneToCobble);
 
-    private static bool Frame(Rig rig, TowerCollapse collapse, Func<int, int, int, bool>? occupied = null, float dt = 1f / 60f)
+    private static bool Frame(Rig rig, TowerCollapse collapse, Func<int, int, int, bool>? occupied = null)
     {
         rig.Writer.BeginFrame();
         var budget = MobConfig.TowerCollapseScanCellsPerFrame;
-        return collapse.Step(dt, rig.Writer, rig.Chunks, ref budget, occupied);
+        return collapse.Step(rig.Writer, rig.Chunks, ref budget, occupied);
     }
 
     private static void RunToDone(Rig rig, TowerCollapse collapse, int maxFrames = 1000)
@@ -126,17 +126,6 @@ public sealed class TowerCollapseTests
         }
         Assert.True(collapse.Done);
         Assert.Equal(BoxCells(), CountBox(rig, cobble));
-    }
-
-    [Fact]
-    public void NothingFallsBeforeTheDelay()
-    {
-        var rig = Setup(0);
-        var collapse = Collapse(delay: 1f);
-        for (var f = 0; f < 5; f++) Frame(rig, collapse, dt: 0.15f);
-        Assert.Equal(0, CountBox(rig, Id("cobblestone")));
-        RunToDone(rig, collapse);
-        Assert.Equal(BoxCells(), CountBox(rig, Id("cobblestone")));
     }
 
     [Fact]

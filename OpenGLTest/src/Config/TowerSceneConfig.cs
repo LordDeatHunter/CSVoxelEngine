@@ -4,9 +4,9 @@ namespace VoxelEngine.Config;
 
 /// <summary>
 /// Tuning of a battle tower's end (<see cref="Simulation.Tower.TowerDomeFalls"/>): once its king is dead the roof altar
-/// gathers light, fires a beam into the forcefield dome, and the dome dissolves from the hit outward. Every time is in
-/// seconds of the show's own clock, which the authoritative side runs; the shader's side of the film counts from
-/// <see cref="HitSeconds"/>.
+/// gathers light, fires a beam into the forcefield dome, and the dome dissolves from the hit outward. While it goes the tower
+/// begins to tremble and shed dust, which grows on past the scene until the collapse. Every time is in seconds of one clock,
+/// which the authoritative side runs; the shader's side of the film counts from <see cref="HitSeconds"/>.
 /// </summary>
 public static class TowerSceneConfig
 {
@@ -15,8 +15,12 @@ public static class TowerSceneConfig
     public const float AltarShotSeconds = 2.8f;
     public const float DomeShotSeconds = 4.2f;
 
-    /// <summary>The whole show: the shots and the cut back to the viewers' own eyes. The collapse waits for it.</summary>
+    /// <summary>The whole scene: the shots and the cut back to the viewers' own eyes.</summary>
     public const float ShowSeconds = WideShotSeconds + AltarShotSeconds + DomeShotSeconds + SceneConfig.CutSeconds;
+
+    /// <summary>The end of the clock: the tower has trembled for a while after the scene, and the collapse begins. Not a block
+    /// of it gives way before.</summary>
+    public const float EndSeconds = ShowSeconds + MobConfig.TowerCollapseDelaySeconds;
 
     // --- What happens when ---
     /// <summary>The altar has gathered its light and fires.</summary>
@@ -29,6 +33,8 @@ public static class TowerSceneConfig
     public const float DissolveToSeconds = 8.4f;
     /// <summary>The beam starts to thin out; it is spent when the dome is.</summary>
     public const float BeamFadeFromSeconds = 7.3f;
+    /// <summary>The tower begins to tremble, in sight of the last shot; it goes on until <see cref="EndSeconds"/>.</summary>
+    public const float TremorFromSeconds = 6.4f;
 
     /// <summary>How far below a tower's ground floor a player close by still counts as at the tower.</summary>
     public const float ViewerBelowBlocks = 24f;
@@ -85,6 +91,39 @@ public static class TowerSceneConfig
     /// <summary>The point lights at the altar and at the hit, against a torch's.</summary>
     public const float AltarLight = 2.4f;
     public const float HitLight = 2.8f;
+
+    // --- The trembling tower (TowerTremor, TowerTremorEffects) ---
+    /// <summary>How long the tremor takes to set in, the strength (0..1) it sets in at, and from there it grows to 1.</summary>
+    public const float TremorRiseSeconds = 0.6f;
+    public const float TremorStartStrength = 0.4f;
+    /// <summary>How far the top of the tower sways at full strength; the foot stands still.</summary>
+    public const float TremorSwayBlocks = 0.16f;
+    /// <summary>The camera shake each pulse adds at full strength, within how many blocks of the tower it is felt whole and
+    /// where it ends.</summary>
+    public const float TremorShake = 0.4f;
+    public const float TremorShakeNearBlocks = 6f;
+    public const float TremorShakeRangeBlocks = 48f;
+    public const float TremorPulseSeconds = 0.3f;
+    /// <summary>Seconds between two rumbles, which overlap: a clip is longer.</summary>
+    public const float TremorRumbleSeconds = 1.6f;
+    /// <summary>Puffs of dust a second at full strength, for a camera within the range.</summary>
+    public const float DustPerSecond = 170f;
+    public const float DustRangeBlocks = 140f;
+    /// <summary>The share of the dust that comes off the roof's edge, and, for a camera on a floor inside, off the ceiling
+    /// over it.</summary>
+    public const float DustEdgeShare = 0.45f;
+    public const float DustCeilingShare = 0.4f;
+    /// <summary>The share of the puffs that crumble grit with them.</summary>
+    public const float DustGritShare = 0.3f;
+    public const float DustGritSize = 0.09f;
+    public const float DustGritSpeed = 0.7f;
+    /// <summary>How fast dust sinks and how fast it drifts off the wall, in blocks a second, how long it hangs, its size and
+    /// how fast it spreads.</summary>
+    public const float DustFall = 1.5f;
+    public const float DustDrift = 0.8f;
+    public const float DustLifetime = 2.2f;
+    public const float DustSize = 0.5f;
+    public const float DustGrow = 0.55f;
 
     /// <summary>How far off the show is still heard, and within how many blocks at full volume. The camera stands far
     /// outside a sound's usual range.</summary>
