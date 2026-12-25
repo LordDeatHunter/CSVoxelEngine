@@ -62,6 +62,7 @@ public sealed class EntityAnimator : IBonePose
     private AnimationClip? _action;
     private float _actionTime;
     private float _lastActionTime;
+    private const float MinWindupFactor = 0.1f;
     // The running action plays at 1 / _windupFactor of its authored rate until _windupEnd (its first event), then at it
     private float _windupFactor = 1f;
     private float _windupEnd;
@@ -236,11 +237,11 @@ public sealed class EntityAnimator : IBonePose
     // at the authored rate
     private float Advance(float t, float deltaTime)
     {
-        if (t < _windupEnd && _windupFactor > 1f)
+        if (t < _windupEnd && _windupFactor != 1f)
         {
-            var slowed = MathF.Min(_windupEnd - t, deltaTime / _windupFactor);
-            t += slowed;
-            deltaTime -= slowed * _windupFactor;
+            var played = MathF.Min(_windupEnd - t, deltaTime / _windupFactor);
+            t += played;
+            deltaTime -= played * _windupFactor;
         }
         return t + MathF.Max(0f, deltaTime);
     }
@@ -251,7 +252,8 @@ public sealed class EntityAnimator : IBonePose
     /// different action replaces the running one outright and its blend-in restarts from the
     /// locomotion pose; undelivered events of the replaced play are dropped. A
     /// <paramref name="windupFactor"/> over 1 stretches the clip's wind-up (everything before its first event, the
-    /// blow) by that factor, so the blow lands <paramref name="windupFactor"/> times as late and the rest plays as authored.
+    /// blow) by that factor, so the blow lands <paramref name="windupFactor"/> times as late and the rest plays as authored;
+    /// one under 1 shortens it likewise.
     /// </summary>
     public bool Play(string clipName, float windupFactor = 1f)
     {
@@ -260,7 +262,7 @@ public sealed class EntityAnimator : IBonePose
         if (clip == null) return false;
         _action = clip;
         _actionTime = 0f;
-        _windupFactor = MathF.Max(1f, windupFactor);
+        _windupFactor = MathF.Max(MinWindupFactor, windupFactor);
         _windupEnd = FirstEventTime(clip);
         // Below zero so an event authored at t = 0 still fires on the first Update.
         _lastActionTime = -1f;

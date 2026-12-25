@@ -331,10 +331,11 @@ public sealed class EntityAnimatorTests
     /// <summary>A wind-up factor stretches only what comes before the clip's first event: the blow lands that many times
     /// as late, and the rest of the clip plays at its authored rate.</summary>
     [Theory]
+    [InlineData(0.6f)]
     [InlineData(1f)]
     [InlineData(1.4f)]
     [InlineData(2f)]
-    public void AWindupFactorDelaysTheBlowByItsFactorAndLeavesTheRestAsAuthored(float factor)
+    public void AWindupFactorMovesTheBlowByItsFactorAndLeavesTheRestAsAuthored(float factor)
     {
         const float eventTime = 0.4f;
         var animator = new EntityAnimator([SwingClip("swing", new AnimationClip.Event(eventTime, "hit"))], RefSpeed);
