@@ -200,6 +200,11 @@ internal sealed class SpellStages
     private bool Hit(SpellRun run, SpellPart element, SpellStats stats, Mob mob, int damage, Vector3 from)
     {
         if (!run.TakeHit()) return false;
+        if (mob.ShrugsOff(element.Effect))
+        {
+            _world.Strikes.Glance(mob, from);
+            return true;
+        }
         _world.Strikes.StrikeMob(mob, damage, from, run.Caster.Health);
         if (element.Effect != null)
             StatusEffects.Apply(mob, element.Effect, stats.EffectFactor);

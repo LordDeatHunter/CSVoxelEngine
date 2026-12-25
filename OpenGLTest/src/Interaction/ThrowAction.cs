@@ -368,15 +368,21 @@ internal sealed class ThrowAction
             var alive = projectile.Update(deltaTime, _chunkManager, _mobs, out var hit);
             if (hit != null)
             {
-                if (!_clientMode)
+                if (_clientMode)
+                {
+                    // The cosmetic copy's connect sparks where it stops on the mirrored mob
+                    Strikes.SpawnHitSparks(hit, projectile.Origin);
+                }
+                else if (GlancesOff(projectile, hit))
+                {
+                    Glance(projectile, hit);
+                }
+                else
                 {
                     Strikes.StrikeMob(hit, projectile.Damage, projectile.Origin);
                     LeaveInMob(projectile, hit);
                     if (projectile.Webs is { } webs) _world.TempWebs.String(hit.Position, webs);
                 }
-                else
-                    // The cosmetic copy's connect sparks where it stops on the mirrored mob
-                    Strikes.SpawnHitSparks(hit, projectile.Origin);
                 _thrown.RemoveAt(i);
                 continue;
             }
@@ -391,6 +397,18 @@ internal sealed class ThrowAction
             }
             _thrown.RemoveAt(i);
         }
+    }
+
+    /// <summary>Whether <paramref name="projectile"/> does <paramref name="mob"/> nothing: a plain arrow on a body that
+    /// is proof against them (<see cref="EntityType.ArrowProof"/>).</summary>
+    internal static bool GlancesOff(ThrownProjectile projectile, Mob mob) => mob.Type.ArrowProof && projectile.IsPlainArrow;
+
+    // The arrow springs back off the stone with a spark and a tick, and lies there to be picked up again
+    private void Glance(ThrownProjectile projectile, Mob mob)
+    {
+        Strikes.Glance(mob, projectile.Origin);
+        var back = -projectile.Heading * PlayerConfig.ArrowGlanceSpeed + new Vector3(0f, PlayerConfig.ArrowGlanceLift, 0f);
+        _dropManager.SpawnAt(projectile.ItemId, projectile.Position, back, PlayerConfig.ThrownPickupDelaySeconds);
     }
 
     private static bool Sticks(ThrownProjectile projectile) => ItemRegistry.TryGet(projectile.ItemId)?.ThrowSticks == true;

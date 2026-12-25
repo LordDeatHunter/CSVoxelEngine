@@ -38,6 +38,11 @@ public sealed class ThrownProjectile
     /// <summary>The temporary webs a webshot bow's arrow strings where it strikes, or null for any other projectile.
     /// Authoritative only: a client's copy never strings any (the server's webs reach it as cells).</summary>
     public WebShot? Webs { get; init; }
+
+    /// <summary>Whether this is a bow's ordinary arrow, with no effect of its own to carry in: a stone body
+    /// (<see cref="EntityType.ArrowProof"/>) turns it aside. A webshot's arrow, a thrown javelin and a mob's missile are not.</summary>
+    public bool IsPlainArrow => Shot && Webs == null;
+
     public Vector3 Position { get; private set; }
     /// <summary>Where the projectile was launched from: a mob it hits is shoved away from here.</summary>
     public Vector3 Origin { get; }

@@ -117,8 +117,17 @@ internal sealed class MobStrikes
                 StatusEffects.Apply(mob, effect.Effect, effect.Scale);
     }
 
-    // A blocked blow rings off the guard: the block sound at the mob and sparks off the front it raised (cosmetic
-    // sparks; a server draws none, its sound reaches the players near it)
+    /// <summary>A blow of a kind <paramref name="mob"/> is proof against (<see cref="EntityType.ArrowProof"/>,
+    /// <see cref="Mob.ShrugsOff"/>) glances off: no damage and no shove, a spark and a stone tick where it struck, and a
+    /// mob that lay dormant knows it was struck.</summary>
+    internal void Glance(Mob mob, Vector3 from)
+    {
+        if (mob is RiggedMob rigged) rigged.Rouse();
+        ShowBlock(mob, from);
+    }
+
+    // A blow that did not get through rings off the body: the block sound at the mob and sparks off the side it came from
+    // (cosmetic sparks; a server draws none, its sound reaches the players near it)
     private void ShowBlock(Mob mob, Vector3 from)
     {
         _sounds.PlayAt(MobConfig.GuardBlockSound, mob.Position);

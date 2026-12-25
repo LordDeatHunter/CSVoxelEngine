@@ -87,7 +87,7 @@ public sealed class MapPins
     /// <summary>Rebuilds <see cref="Pins"/> for this frame. <paramref name="ownerKey"/> is the key the local player's tamed
     /// animals know it by (<see cref="Entities.Taming.TameBond.IsOwnedBy"/>), and <paramref name="marks"/> gives the
     /// player's marks of each kind of place (<see cref="UI.InventoryPanel.Inventory.MarksOf"/>). A ridden animal has no
-    /// pin: its rider's arrow is there.</summary>
+    /// pin: its rider's arrow is there; nor has a mob that passes for something else (<see cref="Mob.IsConcealed"/>).</summary>
     public void Collect(MapLayer layer, Vector3 eye, float yaw, IReadOnlyList<RemotePlayer> players,
         IReadOnlyList<Mob> mobs, DiscoveredWaystones waystones, System.Func<MapPlace, PlaceMarks> marks,
         DungeonMarks dungeons, string ownerKey = "")
@@ -97,7 +97,7 @@ public sealed class MapPins
         _pins.AddRange(_places);
         foreach (var mob in mobs)
         {
-            if (mob.IsDead || !ShowsMobAt(layer, mob.Position.Y)) continue;
+            if (mob.IsDead || mob.IsConcealed || !ShowsMobAt(layer, mob.Position.Y)) continue;
             var at = new Vector2(mob.Position.X, mob.Position.Z);
             if (mob is Animal { Bond: { } bond })
             {

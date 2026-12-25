@@ -13,6 +13,8 @@ internal sealed class BurnTrait : ISpellTrait
 
     public string Id => "burn";
 
+    public string? MobEffect => Effect;
+
     /// <summary>On yourself: you catch fire briefly; a held burn (a fire heart's) dries you and thaws you out instead,
     /// and a soaked body does not catch, it only dries.</summary>
     public void OnSelf(SelfCast cast, int strength)

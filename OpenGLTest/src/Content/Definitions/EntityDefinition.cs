@@ -127,6 +127,14 @@ public sealed class EntityDefinition
     /// not raise it twice. Omitted is 0.</summary>
     public int? HomeTier { get; set; }
 
+    /// <summary>Whether a plain arrow (a bow's shot with no effect of its own) glances off this entity unhurt (a body of
+    /// stone). Omitted is false.</summary>
+    public bool ArrowProof { get; set; }
+
+    /// <summary>Whether a spell of an effect in <see cref="Immune"/> does this entity no damage either, not only no effect
+    /// (fire on stone). Omitted is false: the spell's blow still lands.</summary>
+    public bool EffectProof { get; set; }
+
     /// <summary>What tames the kind: <c>{"items", "chance"}</c>, <c>items</c> an item name, an item tag as
     /// <c>"#tag"</c>, or a list of either (<see cref="Entities.EntityType.Tame"/>).</summary>
     public TameDefinition? Tame { get; set; }

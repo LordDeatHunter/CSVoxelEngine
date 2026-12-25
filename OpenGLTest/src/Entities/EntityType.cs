@@ -138,6 +138,14 @@ public sealed class EntityType
     /// default.</summary>
     public int HomeTier { get; init; }
 
+    /// <summary>Whether a plain arrow glances off the kind unhurt (the entity file's <c>arrowProof</c>,
+    /// <see cref="ThrownProjectile.IsPlainArrow"/>); false by default.</summary>
+    public bool ArrowProof { get; init; }
+
+    /// <summary>Whether a spell of an effect in <see cref="Immune"/> deals the kind no damage either (the entity file's
+    /// <c>effectProof</c>, <see cref="Mob.ShrugsOff"/>); false by default.</summary>
+    public bool EffectProof { get; init; }
+
     /// <summary>What tames the kind (the entity file's <c>tame</c>), or null for a kind never tamed.</summary>
     public Taming.TameSpec? Tame { get; init; }
 

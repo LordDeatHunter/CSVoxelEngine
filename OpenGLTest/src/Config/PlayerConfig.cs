@@ -184,6 +184,10 @@ public static class PlayerConfig
     // short ItemDrop grace. ---
     public const float ThrownPickupDelaySeconds = 2f;
 
+    /// <summary>How fast an arrow that glances off a body proof against it springs back, and the upward speed on top.</summary>
+    public const float ArrowGlanceSpeed = 2.5f;
+    public const float ArrowGlanceLift = 2f;
+
     // --- Crafting stations (CraftingStations): a recipe that names a station (a workbench) crafts only within this many
     // blocks of one, measured from the eye to the station cell's center; the local player rescans this often (seconds).
     // No shorter than World.InteractionReach, so a bench a click opens is always one that crafts.

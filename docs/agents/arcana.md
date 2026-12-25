@@ -456,6 +456,8 @@ the client's own prediction of the server's rule, so a client tells the same.
   `FormWorld.Touch` (a cell) and reads the `FormTuning` the cast's `SpellTraits` shaped, so every trait works on every
   form. Shipped: `burn` (sets mobs on fire, burns plants, thaws), `chill` (slows, freezes water), `soak` (marks a mob
   wet in `WetMobs`, puts fire out), `heavy` (more gravity, a harder landing), `push` (knockback), and the ones below.
+  A trait that leaves a status effect on a mob names it in `MobEffect`: a body proof against it (`Mob.ShrugsOff`, the woken
+  statue) takes no damage from a spell whose strongest such trait it is (`SpellTraits.LeadingEffect`).
   A trait that must not fire once per mob per tick (a held form hits many times a second) asks the cast's `TraitGate` first.
   - `root`: holds the mob (`rooted` effect) through `HoldResistance.TryHold`, drawn as two crossed vines.
   - `chain`: `ChainJumps` from the mob hit to the next ones in reach, an `ArcBody` per jump.
@@ -551,7 +553,7 @@ more, discovered once; a pulse shatters generated glass and leaves placed glass)
 1. The trait already has its row in `assets/data/arcana/traits.json` (id, name, description, `mood`).
 2. Add `Magic/Arcana/Casting/Traits/<Name>Trait.cs`: an `internal sealed class` implementing `ISpellTrait` with `Id`
    equal to the row's id. Override only what it needs: `Tune` (shape `FormTuning` once per cast), `OnMob` (a mob was
-   hit; the damage is already dealt) or `OnCell` (a cell was touched). The strength is in the hit.
+   hit; the damage is already dealt), `MobEffect` (the status effect `OnMob` applies) or `OnCell` (a cell was touched). The strength is in the hit.
 3. Change blocks only through `FormWorld.React` and the status-effect block flags, never a block id.
    `SpellFormsTests.EveryTraitClassAnswersToATraitTheContentHas` fails a class with no data row.
 
