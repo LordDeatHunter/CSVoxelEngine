@@ -9,7 +9,7 @@ namespace VoxelEngine.Tests.Particles.Heave;
 /// <summary>
 /// The Skeleton King's slam heave: only the exposed full-cube ground inside its radius heaves (never a pillar's top under
 /// another block), the ring ripples outward and stands highest near the strike, every block settles back, and the world
-/// itself never changes.
+/// itself never changes. A garden boss's shockwave is the same ground raised where its crest is.
 /// </summary>
 public sealed class GroundHeaveTests
 {
@@ -100,6 +100,52 @@ public sealed class GroundHeaveTests
         Assert.False(spike.Trembles);
         Assert.True(spike.Height > block.Height);
         for (var t = 0f; t < 3f && heave.Blocks.Count > 0; t += 0.02f) heave.Update(0.02f);
+        Assert.Empty(heave.Blocks);
+    }
+
+    [Fact]
+    public void AWavesHighestBlocksStandAtItsCrestAndItGoesRoundAPillarButNotThroughAWall()
+    {
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        var chunks = MobTestWorld.WideFloor(stone);
+        void Set(int x, int y, int z) =>
+            chunks.Chunks[new Vector3(MathF.Floor(x / (float)Chunk.Size), 0f, MathF.Floor(z / (float)Chunk.Size))]
+                .SetBlockRaw((x % Chunk.Size + Chunk.Size) % Chunk.Size, y, (z % Chunk.Size + Chunk.Size) % Chunk.Size, stone, 0);
+        // A pillar three square to the west and a wall right across to the east, with floor beyond it
+        for (var y = 1; y <= 3; y++)
+        {
+            for (var x = -1; x <= 1; x++)
+            for (var z = 7; z <= 9; z++)
+                Set(x, y, z);
+            for (var z = -Chunk.Size; z < Chunk.Size * 2; z++) Set(18, y, z);
+        }
+        var origin = new Vector3(8.5f, 1f, 8.5f);
+        float Reach(HeavedBlock block) => new Vector2(block.Center.X - origin.X, block.Center.Z - origin.Z).Length();
+
+        const float reach = 22f;
+        var heave = new GroundHeave();
+        var wave = GroundHeave.StartWave(chunks, origin, reach);
+        for (var radius = 0f; radius <= reach; radius += 0.15f)
+        {
+            heave.MoveWave(wave, radius);
+            heave.Update(0.015f);
+            foreach (var block in heave.Blocks)
+            {
+                Assert.True(block.Center.X < 18f, "it went through the wall");
+                Assert.False(block.Center is { X: > -1f and < 2f, Z: > 7f and < 10f }, "it raised the pillar's foot");
+                if (heave.LiftOf(block) > 0f)
+                    Assert.InRange(MathF.Abs(Reach(block) - radius), 0f, JuiceConfig.GardenWaveHalfWidth);
+            }
+            if (radius < 1f) continue;
+            var highest = heave.Blocks.MaxBy(block => heave.LiftOf(block));
+            Assert.Equal(radius, Reach(highest), 0.5f);
+            Assert.True(heave.LiftOf(highest) > JuiceConfig.GardenWaveHeight * 0.5f);
+        }
+        Assert.True(wave.HasReached(new Vector3(-3.5f, 1f, 8.5f)), "it left out the floor behind the pillar");
+        Assert.False(wave.HasReached(new Vector3(20.5f, 1f, 8.5f)));
+
+        wave.End();
+        heave.Update(0.015f);
         Assert.Empty(heave.Blocks);
     }
 }

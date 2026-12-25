@@ -5,6 +5,8 @@ using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Posing;
+using VoxelEngine.Particles.Heave;
+using VoxelEngine.Particles.Telegraphs;
 using VoxelEngine.Player;
 using Xunit;
 
@@ -110,6 +112,39 @@ public sealed class GardenMarkTests
         rig.Boss.Lay(GardenMark.Vine(GardenFightRig.Center, 0f, 1.5f, 15f, 0.2f, 1.6f));
         rig.Run(2.2f);
         Assert.All(fighters, fighter => Assert.Equal(1, fighter.HitsTaken));
+    }
+
+    [Fact]
+    public void AWaveStrikesExactlyWhereItsRaisedFloorStandsAndLeavesNoDecal()
+    {
+        const float step = 1f / 60f;
+        var fighters = new[] { 3f, 7f, 12f, 17f }.Select(at => GardenFightRig.FighterAt(at, 0f)).ToArray();
+        var body = new GardenFightRig(OldBloom.EntityName, 16, []).Boss;
+        var fight = new QuietFight(body, body.Arena!.Value);
+        fight.Update(step, fighters);
+        body.Lay(GardenMark.Wave(GardenFightRig.Center, GardenBossConfig.ShockwaveReach, 0.2f));
+
+        var decals = new List<GroundMark>();
+        var struck = new List<IMobTarget>();
+        var ran = 0f;
+        while (body.Marks.Count > 0)
+        {
+            body.Marks[0].AddGround(decals, default, default);
+            fight.Update(step, fighters);
+            if (body.Marks.Count == 0) break;
+            var crest = body.Marks[0].WaveRadius;
+            if (body.Marks[0].IsRunning) ran += step;
+            Assert.Equal(ran * GardenBossConfig.ShockwaveSpeed, crest, GardenBossConfig.ShockwaveSpeed * step * 1.5f);
+            foreach (var blow in fight.Blows)
+            {
+                var distance = Vector3.Distance(blow.Target.Eye, GardenFightRig.Center with { Y = blow.Target.Eye.Y });
+                Assert.True(GroundWave.LiftAt(distance, crest) > 0f, $"struck at {distance} with the crest at {crest}");
+                struck.Add(blow.Target);
+            }
+        }
+        // Each once, the nearest first
+        Assert.Equal<IMobTarget>(fighters, struck);
+        Assert.Empty(decals);
     }
 
     // A fight that lays nothing by itself: the test lays its marks

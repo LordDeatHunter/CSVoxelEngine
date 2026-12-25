@@ -6,18 +6,23 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.Particles.Heave;
 
 /// <summary>
-/// The Skeleton King's blows made visible on the ground (cosmetic: singleplayer and a client, never a server): the
+/// The bosses' blows made visible on the ground (cosmetic: singleplayer and a client, never a server): the
 /// surface blocks around where the club struck pop up out of the ground and settle back, in a ring that ripples outward
-/// from the strike, highest near it (<see cref="Raise"/>); a block rise's burst throws one column up high
+/// from the Skeleton King's strike, highest near it (<see cref="Raise"/>); a garden boss's shockwave runs out through the
+/// floor with its crest where it strikes (<see cref="StartWave"/>); a block rise's burst throws one column up high
 /// (<see cref="Spike"/>); and the ground an attack is winding up to hit shivers, harder until the blow lands
 /// (<see cref="Tremble"/>). A copy of each block is drawn raised over the real one, which never changes: no cell, body,
 /// save or wire ever sees the heave (<see cref="LiftOf"/>, drawn by <c>ObjectPasses.RenderGroundHeave</c>). Tuning in
-/// <see cref="JuiceConfig"/> (<c>SlamHeave*</c>, <c>RiseSpike*</c>, <c>Telegraph*</c>). Main thread only.
+/// <see cref="JuiceConfig"/> (<c>SlamHeave*</c>, <c>RiseSpike*</c>, <c>Telegraph*</c>, <c>GardenWave*</c>). Main thread only.
 /// </summary>
 public sealed class GroundHeave
 {
     private readonly List<HeavedBlock> _blocks = [];
+    private readonly Predicate<HeavedBlock> _hasSettled;
     private float _clock;
+
+    public GroundHeave() =>
+        _hasSettled = block => block.Wave is { } wave ? wave.IsPast(block) : _clock >= block.Start + block.Seconds;
 
     /// <summary>The blocks of every heave still under way; empty once each has settled.</summary>
     public IReadOnlyList<HeavedBlock> Blocks => _blocks;
@@ -88,6 +93,14 @@ public sealed class GroundHeave
         }
     }
 
+    /// <summary>Starts a wave through the ground from <paramref name="origin"/> (at the feet's level) out to
+    /// <paramref name="reach"/>; its caller moves the crest (<see cref="MoveWave"/>) and ends it
+    /// (<see cref="GroundWave.End"/>).</summary>
+    internal static GroundWave StartWave(ChunkManager chunks, Vector3 origin, float reach) => new(chunks, origin, reach);
+
+    /// <summary>Moves the crest of <paramref name="wave"/> to <paramref name="radius"/> from its origin.</summary>
+    internal void MoveWave(GroundWave wave, float radius) => wave.Advance(radius, _blocks);
+
     // The columns one Tremble call already shook
     private readonly HashSet<(int, int)> _trembled = [];
 
@@ -97,6 +110,7 @@ public sealed class GroundHeave
     /// of it.</summary>
     public float LiftOf(in HeavedBlock block)
     {
+        if (block.Wave is { } wave) return wave.LiftOf(block);
         var phase = (_clock - block.Start) / block.Seconds;
         if (phase is <= 0f or >= 1f) return 0f;
         if (!block.Trembles) return block.Height * MathF.Sin(MathF.PI * phase);
@@ -115,11 +129,11 @@ public sealed class GroundHeave
             return;
         }
         _clock += deltaTime;
-        _blocks.RemoveAll(b => _clock >= b.Start + b.Seconds);
+        _blocks.RemoveAll(_hasSettled);
     }
 
     // The ground of column (x, z) at or a few cells under level: a full cube under no full cube (a wall's face is no ground)
-    private static bool TryFindGround(ChunkManager chunks, int x, int z, int level, out int y, out ushort id)
+    internal static bool TryFindGround(ChunkManager chunks, int x, int z, int level, out int y, out ushort id)
     {
         id = 0;
         for (y = level; y >= level - JuiceConfig.SlamHeaveSearchDepth; y--)

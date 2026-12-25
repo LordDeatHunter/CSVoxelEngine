@@ -44,10 +44,8 @@ public static class GardenBossConfig
     /// <summary>Blocks per second the ring runs out at, and how far.</summary>
     public const float ShockwaveSpeed = 9.5f;
     public const float ShockwaveReach = 24f;
-    /// <summary>The half width of the band drawn and struck, in blocks.</summary>
+    /// <summary>The half width of the band struck, in blocks, its middle where the raised floor's crest is.</summary>
     public const float ShockwaveHalfWidth = 0.45f;
-    /// <summary>The disc that fills in where a wave is about to start.</summary>
-    public const float ShockwaveCoreRadius = 1.6f;
 
     public const float BoulderRadius = 1.7f;
     /// <summary>Seconds from the shock to the first boulder's strike, and from each boulder to the next.</summary>
@@ -58,6 +56,8 @@ public static class GardenBossConfig
     /// <summary>The least room between two boulders' centers, in blocks.</summary>
     public const float BoulderSpacing = 3f;
     /// <summary>The most boulders one fall drops: the rig has a part for each.</summary>
+    public const int BoulderMax = 14;
+
     // --- The rocks a dead heart shakes loose (BoulderFall.Shed), wave after wave while the Old Bloom recovers ---
 
     /// <summary>How long new rocks keep coming loose, and the seconds from one wave to the next.</summary>
@@ -68,8 +68,6 @@ public static class GardenBossConfig
     public const int RocksPerWave = 4;
     /// <summary>Seconds from a rock's disc to its strike: the fall from the ceiling and a trickle of dust before it.</summary>
     public const float RockLeadSeconds = 1.15f;
-
-    public const int BoulderMax = 14;
 
     // --- The Old Bloom ---
 

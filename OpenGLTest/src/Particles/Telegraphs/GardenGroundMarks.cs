@@ -5,7 +5,8 @@ namespace VoxelEngine.Particles.Telegraphs;
 
 /// <summary>
 /// The ground marks of a garden boss (GL-free): the decals of its live <see cref="GardenMark"/>s, the exact floor each
-/// strikes, in the blow color, and standing thorns in their own, since they stay. Read from the body's own marks, which
+/// strikes, in the blow color, and standing thorns in their own, since they stay; a shockwave has none, the floor itself
+/// shows it. Read from the body's own marks, which
 /// the authoritative fight laid or a client's mirror took from the wire, so both draw the same.
 /// </summary>
 public static class GardenGroundMarks
