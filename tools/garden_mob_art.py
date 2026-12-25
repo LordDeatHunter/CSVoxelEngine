@@ -10,88 +10,141 @@ _spec = importlib.util.spec_from_file_location("mob_rig_kit", HERE / "mob_rig_ki
 mob = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mob)
 kit, ramp, hash2, grid, pick = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick
+rock = mob.load("garden_stone")
 
-STONE = ramp("3c3a38 625e58 8d877b b5ae9c dcd5bf")
-MOSS = ramp("2a4a22 44762b 6ea436 a9d14c")
-LEAF = ramp("17472f 26753a 48ab43 93dc56")
-BARK = ramp("2e1c18 56331f 855530 b9834a")
-HUSK = ramp("5b3b1c 94692a cfa03f f2d57c")
-POD = ramp("38233f 5f3a5c 8c5670 bf8186")
-THORN = ramp("8a2f3c d3604c ffb184")
-PETAL = ramp("7d1d4f c2355f f26d74 ffb7a0")
-FLUFF = ramp("a9b39a dfe3c6 fffdf0")
+STONE, MOSS = rock.STONE, rock.MOSS
+LEAF = ramp("0f3029 17502f 26753a 48a041 7bc84c b4e66a")
+BARK = ramp("1c1114 341d1c 55321f 7d4d2c a87440 cf9f5f")
+HUSK = ramp("4a2c17 75461f a8752c d3a443 f0cf72 fdeeb0")
+POD = ramp("271630 432750 6a4068 96597c c28394 e3b3ac")
+THORN = ramp("5a1c2e 8a2f3c c04a48 e87a58 ffc794")
+PETAL = ramp("4f1238 861b4c c2355f ec5f70 ffa08c ffd3b4")
+FLUFF = ramp("7f907c b3bfa0 dfe3c6 fffdf0")
 GLOW = ramp("f28a26 ffc24d fff2b0")
 INK = ramp("1c1518")[0]
 
 
 # ---- painters -------------------------------------------------------------------------------------
 
-def furry(ink, seed=0, run=3):
-    """Short strokes that run down the part, lit toward its top: moss, hide, a leaf's grain."""
+def level(ink, share):
+    """The swatch a share of the way up a ramp."""
+    return pick(ink, math.floor(share * len(ink)))
+
+
+def form(t):
+    """How far a texel's place on its part lightens it: what looks up is lit, the foot of a part and what looks down dark."""
+    fall = (t.high - t.py) / max(0.5, t.high - t.low)
+    return 0.22 * max(-1.0, min(1.0, t.ny)) + (0.1 - 0.26 * fall if t.high - t.low > 1.5 else 0)
+
+
+def furry(ink, seed=0, wide=4, long=6):
+    """Shaggy locks wide texels across that hang over each other in uneven rows, lit at the root, narrowing to a tip with
+    the dark between them: moss, hide."""
     def paint(t):
         a, b = grid(t)
-        if t.ny > 0.7:
-            return pick(ink, [3, 2, 3, 1, 2][hash2(a, b, seed) % 5])
-        if t.ny < -0.7:
-            return ink[hash2(a, b // 3, seed) % 2]
-        stroke = (b + hash2(a, 7, seed) % run) // run
-        tone = [2, 1, 2, 3, 1, 2][hash2(a, stroke, seed) % 6]
-        if t.y == 0:
-            tone += 1
-        if t.y >= t.h - 1 and t.h > 3:
-            tone -= 1
-        return pick(ink, tone)
+        column = a // wide
+        b += hash2(column, 0, seed) % long
+        u, v = (a % wide + 0.5) / wide, (b % long) / (long - 1)
+        tint = 0.06 * (hash2(column, b // long, seed) % 3 - 1)
+        if abs(u - 0.5) * 2 > 1.15 - 0.75 * max(0.0, v - 0.45) / 0.55:
+            return level(ink, 0.2 + tint + form(t))
+        return level(ink, 0.7 - 0.28 * v + 0.09 * (0.5 - u) + tint + form(t))
     return paint
 
 
-def stone(seed=0, moss=0.0, crack=9):
-    """Carved stone: a lit upper edge, a dark foot, chisel runs, a crack here and there, and moss that lies on every top
-    and hangs down the sides for that share of their height."""
+def carved(seed=0, moss=0.0, shape=None, light=0.0, wear=1.0):
+    """Carved stone, shaded by its form: pale where it looks up, sinking into dark toward the foot of every piece, a lit
+    edge along its top, worn hollows, cracks that run on from piece to piece, and cushions of moss on what looks up that
+    hang down the sides for that share of their height. shape(texel) adds relief of its own to a texel's shade."""
+    def vein(x, y, z):
+        return rock.noise((x * 0.3, y * 0.3, z * 0.3), 77) > 0.5
+
     def paint(t):
-        a, b = grid(t)
+        x, y, z = t.px, t.py, t.pz
+        side = abs(t.ny) <= 0.7
+        tall = max(0.5, t.high - t.low)
+        fall = (t.high - y) / tall
+        row = math.floor((t.high - y) * mob.DENSITY)
         if moss > 0:
-            if t.ny > 0.7 and hash2(a // 2, b // 3, seed + 5) % 100 < 45 + 55 * moss:
-                return pick(MOSS, 1 + hash2(a, b, seed) % 3)
-            hang = moss * t.h * (0.35 + 0.65 * (hash2(a, seed, 11) % 8) / 7)
-            if abs(t.ny) <= 0.7 and t.y < hang and hash2(a // 3, seed, 13) % 5:
-                return MOSS[0] if t.y + 1 >= hang else pick(MOSS, 1 + (hash2(a, b // 2, seed) + (t.y == 0)) % 3)
-        if t.ny < -0.7:
-            return STONE[1]
-        if crack and hash2(a // 5, b // 6, seed) % crack == 0 and (a + b // 2) % 5 == 2:
-            return STONE[0]
+            tuft = rock.noise((x * 0.8, y * 0.8, z * 0.8), seed + 5)
+            hang = moss * (0.35 + 1.1 * rock.noise((x * 0.7, z * 0.7), seed + 6)) + 0.35 * (tuft - 0.5)
+            if fall < hang if side else t.ny > 0.7 and tuft < 0.3 + 0.6 * moss:
+                fringe = side and fall + 0.6 / (mob.DENSITY * tall) * 2 >= hang
+                bead = rock.noise((x * 1.7, y * 1.7, z * 1.7), seed + 7)
+                return rock.shade(MOSS, 0.2 if fringe else 0.6 + 3.6 * bead + (0.2 if side else 0.5))
+            if side and fall - 1.2 / (mob.DENSITY * tall) < hang:
+                return STONE[1]
         if t.ny > 0.7:
-            return STONE[4 if hash2(a // 3, b, seed) % 4 else 3]
-        if t.y == 0 or t.x == 0 and t.w > 3:
-            return STONE[4]
-        if t.y >= t.h - 1:
-            return STONE[1]
-        return STONE[[3, 3, 2, 3, 2, 3, 3, 1][hash2(a // 4, b, seed) % 8]]
+            tone = 4.6
+        elif t.ny < -0.7:
+            tone = 1.6
+        else:
+            tone = 4.0 + 1.2 * t.ny + 0.35 * t.nx - (1.9 * fall if tall > 1.5 else 0.6)
+            tone += 1.0 if row == 0 else -0.6 if tall > 1.5 and t.low + 0.5 > y else 0
+        tone += light + wear * 1.7 * (rock.noise((x * 0.7, y * 0.7, z * 0.7), seed + 1) - 0.5)
+        if wear and rock.noise((x * 0.17, y * 0.17, z * 0.17), 78) > 0.47:
+            here, over, by = vein(x, y, z), vein(x, y + 0.5, z), vein(x + 0.35, y, z + 0.35)
+            if here and not (over and by):
+                return STONE[0]
+            if not here and over is False and vein(x, y - 0.5, z):
+                tone += 1.2
+        return rock.shade(STONE, tone + (shape(t) if shape else 0))
     return paint
+
+
+def folds(gap=2.0, depth=1.5, across=None):
+    """Relief of hanging cloth or locks of hair: flutes gap units apart, lit on one flank and black in the groove."""
+    def shape(t):
+        run = across(t) if across else t.pz if abs(t.nx) > abs(t.nz) else -t.px
+        at = (run / gap) % 1.0
+        return depth * (-1.35 if at < 0.25 else 0.75 if at < 0.55 else 0.1 if at < 0.8 else -0.5)
+    return shape
+
+
+def chart(rows, left, top, front=(0, 0, -1)):
+    """Relief drawn texel by texel on the part of a piece that looks to the front, seen from there: rows of digits, 4 as the
+    stone is, less for a hollow, more for what stands out, a dot where nothing is drawn. left is the X of its left edge."""
+    def shape(t):
+        if t.nx * front[0] + t.nz * front[2] < 0.7:
+            return 0
+        x, y = math.floor((left - t.px) * mob.DENSITY), math.floor((top - t.py) * mob.DENSITY)
+        mark = rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else "."
+        return 0 if mark == "." else int(mark) - 4
+    return shape
 
 
 def leaf(seed=0, ink=LEAF):
-    """A leaf (blade): a light midrib along its length, side veins and a darker rim."""
+    """A leaf (blade): a pale midrib, side veins that run forward from it, one half in shade and a dark rim."""
     def paint(t, along, across):
-        if abs(across) < 0.2:
-            return ink[3]
-        if abs(across) > 0.72:
-            return ink[1]
-        return ink[1 if (math.floor(along * 9) + seed) % 3 == 0 else 2]
+        out = abs(across)
+        if out < 0.16:
+            return level(ink, 0.92 - 0.25 * (1 - along))
+        if out > 0.8:
+            return level(ink, 0.2)
+        vein = (along * 6 - out * 1.8 + seed * 0.37) % 1 < 0.28
+        return level(ink, (0.58 if across > 0 else 0.4) + (0.16 if vein else 0) - 0.22 * (1 - along))
     return paint
 
 
 def grass(seed=0):
-    """A grass blade, dark at the foot and pale at the tip."""
+    """A grass blade, dark at the foot and pale at the tip, one half of it in shade."""
     def paint(t, along, across):
-        return pick(LEAF, math.floor(along * 3.4 + 0.7 * (hash2(t.x, t.y, seed) % 2)))
+        return level(LEAF, 0.1 + 0.8 * along + (0.08 if across > 0 else -0.08) + 0.06 * (hash2(t.x, t.y, seed) % 2))
     return paint
 
 
 def petal(seed=0):
-    """A petal: pale at its rim, deep at its throat, streaked along its length."""
+    """A petal: deep at its throat and pale toward its rim, a dark midrib with veins branching off it, a bright edge."""
     def paint(t, along, across):
-        streak = 0.5 if (math.floor(across * 4) + seed) % 2 else -0.2
-        return pick(PETAL, round(along * 3 + streak + (0.6 if abs(across) > 0.75 else 0)))
+        out = abs(across)
+        share = 0.2 + 0.62 * along + (0.05 if across > 0 else -0.07)
+        if out < 0.13 and along < 0.85:
+            share -= 0.26
+        elif (along * 5 - out * 1.7 + seed * 0.21) % 1 < 0.24 and along < 0.9:
+            share -= 0.17
+        elif out > 0.8 or along > 0.93:
+            share += 0.17
+        return level(PETAL, share)
     return paint
 
 
@@ -103,14 +156,14 @@ def spike(ink=THORN):
 
 
 def bark(seed=0, ink=BARK):
-    """Wood grain that runs down the part."""
+    """Wood: wandering ridges that run down the part, lit on one flank, split across here and there."""
     def paint(t):
         a, b = grid(t)
-        if t.ny > 0.7:
-            return ink[3 if (a + b) % 3 else 2]
-        if t.ny < -0.7:
-            return ink[0]
-        return ink[[2, 1, 2, 3, 0, 2][hash2(a, b // 4, seed) % 6]]
+        a += math.floor(2.5 * rock.noise((b / 5, a / 9), seed))
+        ridge = (0.14, 0.62, 0.8, 0.48)[a % 4] + 0.08 * (hash2(a // 4, b // 6, seed) % 3 - 1)
+        if (b + hash2(a // 4, 3, seed) % 7) % 7 == 0 and a % 4 != 2:
+            ridge = 0.14
+        return level(ink, ridge + form(t))
     return paint
 
 

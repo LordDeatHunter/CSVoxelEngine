@@ -173,19 +173,19 @@ def start_stone():
 
 
 def moss_tile():
-    """Deep cushions of moss: round tufts lit from the upper left, dark between, wrapping at the edges."""
-    tile = Tile(MOSS[0])
-    for i in range(90):
-        # Spread evenly without rows (the R2 sequence)
-        cx, cy, r = i * 0.7548777 % 1 * N, i * 0.5698403 % 1 * N, 2.0 + rnd(52 + i, i) * 2.4
-        for oy in range(-5, 6):
-            for ox in range(-5, 6):
-                d = math.hypot(ox, oy) / r
-                if d > 1:
-                    continue
-                light = -(ox * 0.8 + oy * 1.2) / r + (rnd(53 + i, ox + 9, (oy + 9) * 7) - 0.5) * 1.3
-                shade = 1 if d > 0.82 and light < 0.2 else 4 if light > 1.0 else 3 if light > 0.3 else 2 if light > -0.7 else 1
-                tile.set((int(cx) + ox) % N, (int(cy) + oy) % N, MOSS[shade])
+    """Deep cushions of moss: domes that crowd each other, lit on their upper left and dark in the clefts, wrapping at the
+    edges, with a fine nap over them."""
+    # Spread evenly without rows (the R2 sequence)
+    domes = [(i * 0.7548777 % 1 * N, i * 0.5698403 % 1 * N, 3.2 + rnd(52, i) * 2.6) for i in range(30)]
+
+    def height(x, y):
+        def dome(cx, cy, r):
+            dx, dy = (x - cx + N / 2) % N - N / 2, (y - cy + N / 2) % N - N / 2
+            return r * math.sqrt(max(0.0, 1 - (dx * dx + dy * dy) / (r * r)))
+        return 0.62 * max(dome(*d) for d in domes)
+    relief = art.rock.Relief(56, 0.35).carve(height)
+    tile = Tile()
+    tile.px = [[art.rock.shade(MOSS, 0.72 * relief.tone(x, y) - 0.45 + 1.1 * (rnd(57, x, y) - 0.5)) for x in range(N)] for y in range(N)]
     return tile
 
 

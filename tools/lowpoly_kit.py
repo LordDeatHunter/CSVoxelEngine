@@ -3,7 +3,8 @@ generate-saddle-art.py). Writes nothing.
 
 A Rig collects bones and mesh parts and lays every face out flat: a face's UVs are its own plane at a fixed number of
 texels per unit, so no texel is ever stretched, however tapered the part. A painter is a function of one Texel (its
-place on the face, its point in the model and the face's normal) that returns an RGBA swatch, or None for a hole.
+place on the face, its point in the model, the face's normal and the lowest and highest Y of its part) that returns an
+RGBA swatch, or None for a hole.
 Models are written in Blockbench's 5.0 format with the skin embedded: +X is the model's right, -Z its front, 16 units
 are a block, and keyframes carry the engine's own signs (a positive x rotation lifts what points forward).
 """
@@ -16,7 +17,7 @@ from collections import namedtuple
 
 from PIL import Image
 
-Texel = namedtuple("Texel", "x y w h px py pz nx ny nz face")
+Texel = namedtuple("Texel", "x y w h px py pz nx ny nz face low high")
 CLEAR = (0, 0, 0, 0)
 
 
@@ -167,6 +168,8 @@ class Rig:
         y = self.top
         for item in sorted(placed, key=lambda i: (-i[10][1], i[0], i[1])):
             index, f, label, corners, normal, right, down, flat, left, up, (w, h) = item
+            heights = [point[1] for point in self.parts[index][2]]
+            span = min(heights), max(heights)
             if x + w > self.skin:
                 x, y, shelf = 0, y + shelf, 0
             assert y + h <= self.skin and w <= self.skin, "%s does not fit a skin of %d" % (self.name, self.skin)
@@ -176,7 +179,7 @@ class Rig:
                 for tx in range(w):
                     a, b = left + (tx + 0.5) / self.density, up + (ty + 0.5) / self.density
                     p = [right[k] * a + down[k] * b + normal[k] * base for k in range(3)]
-                    ink = self.parts[index][4](Texel(tx, ty, w, h, *p, *normal, label))
+                    ink = self.parts[index][4](Texel(tx, ty, w, h, *p, *normal, label, *span))
                     sheet.putpixel((x + tx, y + ty), ink or CLEAR)
             uvs[index, f] = [[x + min(w, max(0, (p[0] - left) * self.density)),
                               y + min(h, max(0, (p[1] - up) * self.density))] for p in flat]

@@ -696,6 +696,8 @@ tools/                                # asset generators: models, animation clip
                                       #   emissive mask; USER_TODO.md
   generate-pharaoh-model.py           # deterministic pharaoh .bbmodel (khopesh, crook, a mask shard that breaks off, eleven clips with
                                       #   the throne pair) and its emissive mask; USER_TODO.md
+  garden_stone.py                     # the Lost Garden's one carved stone: its ramps and a relief shaded from a height map, for
+                                      #   the statue's skin, the block tiles and the puzzles; writes nothing
   garden_mob_art.py                   # palettes, painters and shapes (leaf blades, thorns, tubes) of the Lost Garden's mobs; writes nothing
   generate-garden-mob-models.py       # deterministic garden_statue, thornling, spitter_bloom, moss_boar and drift_spore .bbmodels with
                                       #   their emissive masks, and the bloom_seed and drift_seed sprites; USER_TODO.md

@@ -30,9 +30,10 @@ mob, kit = art.mob, art.kit
 Clip, swing, planted, quad = mob.Clip, mob.swing, mob.planted, mob.quad
 STONE, MOSS, LEAF, BARK, HUSK, POD, THORN, PETAL, FLUFF, GLOW, INK = (
     art.STONE, art.MOSS, art.LEAF, art.BARK, art.HUSK, art.POD, art.THORN, art.PETAL, art.FLUFF, art.GLOW, art.INK)
-stone, leaf, grass, petal, furry, bark, spike, glow, flat = (
-    art.stone, art.leaf, art.grass, art.petal, art.furry, art.bark, art.spike, art.glow, art.flat)
+carved, leaf, grass, petal, furry, bark, spike, glow, flat = (
+    art.carved, art.leaf, art.grass, art.petal, art.furry, art.bark, art.spike, art.glow, art.flat)
 ring, tube, thorn, blade, euler = art.ring, art.tube, art.thorn, art.blade, art.euler
+folds, chart, octagon = art.folds, art.chart, mob.octagon
 
 
 def hold(clip, bones, rest, start=True):
@@ -66,47 +67,142 @@ def statue():
         rig.bone("Leg" + side, (1.7 * s, 12, 0))
         rig.bone("Shin" + side, (1.7 * s, 6, 0), "Leg" + side)
 
-    # A gardener in a belted tunic, its hem flaring over the thighs
-    rig.box("chest", "Torso", (-4.1, 14.6, -2.2), (4.1, 22, 2.2), stone(1, 0.3), bottom=0.86)
-    rig.box("hem", "Torso", (-4.3, 8.6, -2.7), (4.3, 13.6, 2.7), stone(2, 0), top=0.84)
-    rig.box("belt", "Torso", (-3.9, 13.1, -2.5), (3.9, 14.9, 2.5), flat_band(STONE[1], STONE[2]))
-    rig.box("strap", "Torso", (-1.0, 13.8, -2.6), (0.8, 22.2, -2.1), flat_band(STONE[2], STONE[3]), turn=(0, 0, 28))
-    rig.box("collar", "Torso", (-2.6, 21.2, -2.5), (2.6, 22.6, 2.5), stone(4, 0.4))
-    rig.box("moss_shoulder", "Torso", (2.6, 21.6, -2.3), (7.0, 23.0, 2.2), furry(MOSS, 5), top=0.8, turn=(0, 0, -8))
+    # A warden of the garden: a breastplate with a blossom on it over a fluted tunic
+    rig.loft("cuirass", "Torso", [octagon((0, 14.2, 0), 3.3, 2.1), octagon((0, 16.4, 0), 3.7, 2.4), octagon((0, 19.4, 0), 4.5, 2.8),
+                                  octagon((0, 21.4, 0), 4.3, 2.4), octagon((0, 22.6, 0), 2.7, 1.9)], carved(1))
+    rig.box("breast", "Torso", (-2.5, 15.4, -3.3), (2.5, 20.8, -2.2), carved(2, light=0.3, wear=0.7, shape=chart(BLOSSOM, 2.5, 20.8)),
+            bottom=0.8)
+    rig.loft("tunic", "Torso", [octagon((0, 7.6, 0), 4.7, 3.3), octagon((0, 10.4, 0), 4.2, 2.9), octagon((0, 13.6, 0), 3.4, 2.3)],
+             carved(3, shape=folds(1.7)))
+    rig.box("tabard", "Torso", (-1.6, 6.9, -3.9), (1.6, 13.4, -2.9), carved(4, light=0.4, wear=0.6, shape=chart(TABARD, 1.6, 13.4)),
+            turn=(5, 0, 0), about=(0, 13.4, -2.9))
+    rig.loft("belt", "Torso", [octagon((0, 12.9, 0), 3.9, 2.8), octagon((0, 14.5, 0), 3.8, 2.7)],
+             carved(5, light=-1.0, shape=lambda t: 1.6 if 13.5 <= t.py < 14 and math.floor(2 * (t.px + t.pz)) % 3 == 0 else 0))
+    rig.box("buckle", "Torso", (-1.25, 12.4, -3.8), (1.25, 14.9, -2.6), carved(6, light=0.6, wear=0, shape=chart(BUCKLE, 1.25, 14.9)))
+    rig.loft("gorget", "Torso", [octagon((0, 21.2, 0), 3.7, 2.7), octagon((0, 22.9, 0), 2.7, 2.3)], carved(7, 0.3, light=0.4))
+    rig.box("moss_shoulder", "Torso", (2.2, 21.9, -1.9), (6.0, 23.3, 1.9), carved(8, 1.0), top=0.7, turn=(0, 0, -10))
 
-    # The head: a carved face under a cap of hair, a wreath of living leaves round it
-    rig.box("skull", "Head", (-3.2, 22, -3.1), (3.2, 28.2, 3.1), stone(6, 0.12), top=0.94)
-    rig.box("hair", "Head", (-3.5, 26.4, -3.4), (3.5, 28.8, 3.5), stone(7, 0.75), top=0.86)
-    rig.box("hair_back", "Head", (-3.4, 23.2, 1.2), (3.4, 26.8, 3.6), stone(8, 0.5), bottom=0.9)
-    rig.box("brow", "Head", (-2.6, 25.8, -3.6), (2.6, 26.6, -3.0), flat_band(STONE[4], STONE[3]))
-    rig.box("nose", "Head", (-0.6, 23.9, -3.9), (0.6, 26.0, -3.0), flat_band(STONE[4], STONE[3]), top=0.7)
-    rig.box("mouth", "Head", (-1.2, 22.9, -3.25), (1.2, 23.4, -3.0), flat(STONE[1]))
+    # The head: a bearded face under heavy locks and a carved band, a wreath of living leaves round it
+    rig.box("skull", "Head", (-3.25, 22, -3.2), (3.25, 28, 3.0), carved(9, light=0.5, wear=0.5, shape=chart(FACE, 3.25, 28)))
+    rig.loft("crown", "Head", [octagon((0, 27.0, 0.1), 3.8, 3.7), octagon((0, 28.6, 0.1), 3.5, 3.4), octagon((0, 29.5, 0.2), 2.0, 2.0)],
+             carved(10, 0.45, shape=folds(1.5, 1.0)))
+    rig.loft("band", "Head", [octagon((0, 26.5, 0), 3.9, 3.8), octagon((0, 27.5, 0), 3.9, 3.8)],
+             carved(11, light=0.5, wear=0.4, shape=lambda t: -1.8 if abs(t.ny) < 0.7 and math.floor(2 * (t.px + t.pz)) % 4 == 0 else 0))
+    rig.loft("locks", "Head", [octagon((0, 21.8, 2.5), 2.7, 1.2), octagon((0, 24.0, 2.7), 3.7, 1.5), octagon((0, 27.0, 2.2), 3.7, 1.8)],
+             carved(12, 0.35, shape=folds(1.5)))
     for s in (1, -1):
-        rig.box("socket", "Head", (min(0.8 * s, 2.4 * s), 24.7, -3.25), (max(0.8 * s, 2.4 * s), 25.8, -3.0), flat(STONE[0]))
-        rig.box("eye", "Eyes", (min(1.0 * s, 2.2 * s), 24.9, -3.5), (max(1.0 * s, 2.2 * s), 25.7, -3.1), ember)
+        rig.box("lock", "Head", (min(3.0 * s, 3.9 * s), 22.6, -2.2), (max(3.0 * s, 3.9 * s), 27.0, 1.6), carved(13, shape=folds(1.4)),
+                bottom=0.75)
+        rig.box("brow", "Head", (min(0.5 * s, 3.0 * s), 25.9, -3.8), (max(0.5 * s, 3.0 * s), 26.7, -3.1), carved(14, light=1.0, wear=0),
+                turn=(0, 0, 7 * s))
+        rig.box("eye", "Eyes", (min(0.9 * s, 2.1 * s), 24.9, -3.55), (max(0.9 * s, 2.1 * s), 25.6, -3.1), ember)
+    rig.loft("nose", "Head", [mob.quad((0, 23.7, -3.5), 0.75, 0.75), mob.quad((0, 24.4, -3.6), 0.7, 0.6), mob.quad((0, 26.2, -3.2), 0.45, 0.4)],
+             carved(15, light=0.9, wear=0))
+    for s in (1, -1):
+        rig.box("mustache", "Head", (min(0.1 * s, 2.3 * s), 23.1, -3.9), (max(0.1 * s, 2.3 * s), 23.9, -3.1), carved(16, light=0.9, wear=0),
+                turn=(0, 0, 14 * s), about=(0, 23.5, -3.5))
+    rig.loft("beard", "Head", [mob.quad((0, 20.0, -3.6), 0.6, 0.35), mob.quad((0, 21.4, -3.4), 1.7, 0.7), mob.quad((0, 22.6, -3.2), 2.7, 0.55),
+                               mob.quad((0, 23.3, -3.1), 2.5, 0.35)], carved(28, light=0.3, wear=0, shape=folds(1.3, 1.1)))
     for n in range(9):
         a = math.tau * (n + 0.5) / 9
-        x, z = 3.4 * math.sin(a), -3.4 * math.cos(a)
-        blade(rig, "wreath%d" % n, "Head", (x, 27.0, z), (x * 1.32 + 1.1 * math.cos(a), 28.6 + n % 2 * 0.6,
-              z * 1.32 + 1.1 * math.sin(a)), 1.7, leaf(n), half=0.2, flat_to=(-x, 1, -z))
+        x, z = 3.7 * math.sin(a), -3.6 * math.cos(a)
+        blade(rig, "wreath%d" % n, "Head", (x, 27.2, z), (x * 1.28 + 1.1 * math.cos(a), 28.8 + n % 2 * 0.7,
+              z * 1.28 + 1.1 * math.sin(a)), 1.8, leaf(n), half=0.2, flat_to=(-x, 1, -z))
 
-    mob.box_pair(rig, "sleeve", "Arm*", (3.9, 16.4, -1.9), (7.3, 21.6, 1.9), stone(9, 0.25), bottom=0.92)
-    mob.box_pair(rig, "elbow", "Arm*", (4.3, 14.8, -1.4), (6.9, 16.8, 1.4), stone(10))
-    mob.box_pair(rig, "forearm", "Forearm*", (4.1, 11.0, -1.6), (7.1, 15.6, 1.6), stone(11), top=0.86)
-    mob.box_pair(rig, "fist", "Forearm*", (3.7, 8.0, -2.0), (7.4, 11.4, 1.9), stone(12))
-    mob.box_pair(rig, "thumb", "Forearm*", (3.5, 9.0, -2.5), (4.9, 11.0, -1.4), stone(13))
-    mob.box_pair(rig, "thigh", "Leg*", (0.1, 5.6, -1.7), (3.3, 12, 1.7), stone(14))
-    mob.box_pair(rig, "shin", "Shin*", (0.2, 1.6, -1.5), (3.2, 6.4, 1.5), stone(15, 0.2))
-    mob.box_pair(rig, "foot", "Shin*", (0.0, 0, -2.8), (3.4, 2.0, 1.8), stone(16, 0.45), top=0.86)
+    # Two scalloped plates on each shoulder, a bracer, a fist with its fingers cut in
+    mob.loft_pair(rig, "arm", "Arm*", [octagon((5.6, 14.8, 0), 1.35, 1.35), octagon((5.6, 18.0, 0), 1.6, 1.6), octagon((5.6, 21.0, 0), 1.5, 1.5)],
+                  carved(17, light=-0.5))
+    mob.loft_pair(rig, "plate_low", "Arm*", [octagon((6.0, 17.6, 0), 2.35, 2.45), octagon((5.8, 20.2, 0), 1.9, 2.1)],
+                  carved(18, shape=scallops))
+    mob.loft_pair(rig, "plate_top", "Arm*", [octagon((6.0, 19.4, 0), 2.7, 2.8), octagon((5.7, 21.6, 0), 2.3, 2.4), octagon((5.2, 22.7, 0), 1.2, 1.4)],
+                  carved(19, 0.3, light=0.4, shape=scallops))
+    mob.loft_pair(rig, "bracer", "Forearm*", [octagon((5.6, 10.9, 0), 1.35, 1.35), octagon((5.6, 14.6, 0), 1.85, 1.85), octagon((5.6, 15.6, 0), 1.5, 1.5)],
+                  carved(20, shape=lambda t: -1.7 if 0 <= t.py - 14.2 < 0.5 or 0 <= t.py - 12.0 < 0.5 else 0))
+    mob.loft_pair(rig, "cuff", "Forearm*", [octagon((5.6, 10.6, 0), 1.75, 1.75), octagon((5.6, 11.7, 0), 1.75, 1.75)], carved(21, light=0.8))
+    mob.box_pair(rig, "fist", "Forearm*", (4.0, 8.0, -1.9), (7.2, 10.9, 1.8), carved(22, light=0.3, wear=0.5, shape=fingers), bottom=0.88)
+    mob.box_pair(rig, "thumb", "Forearm*", (3.7, 8.9, -2.4), (4.9, 10.9, -1.0), carved(23, light=0.6, wear=0))
+
+    # Greaves over the shins, a round guard on each knee, heavy boots
+    mob.loft_pair(rig, "thigh", "Leg*", [octagon((1.75, 5.6, 0), 1.45, 1.5), octagon((1.75, 9.0, 0), 1.65, 1.75), octagon((1.75, 12, 0), 1.65, 1.75)],
+                  carved(24, light=-0.8, shape=folds(1.7, 0.8)))
+    mob.loft_pair(rig, "greave", "Shin*", [octagon((1.75, 1.4, 0), 1.35, 1.4), octagon((1.75, 4.4, 0), 1.75, 1.85), octagon((1.75, 6.2, 0), 1.55, 1.6)],
+                  carved(25, 0.15, shape=lambda t: 1.4 if t.nz < -0.7 and abs(abs(t.px) - 1.75) < 0.5 else 0))
+    mob.box_pair(rig, "knee", "Shin*", (0.7, 4.9, -2.4), (2.8, 7.1, -1.2), carved(26, light=0.7, wear=0, shape=chart(KNEE, 2.8, 7.1)), top=0.75)
+    mob.loft_pair(rig, "boot", "Shin*", [quad((1.75, 0, -0.7), 1.7, 2.5), quad((1.75, 1.1, -0.6), 1.7, 2.3), quad((1.75, 2.3, 0.1), 1.45, 1.5)],
+                  carved(27, 0.22))
 
     # Ivy climbs the left leg, crosses the chest and hangs off the right arm
-    vine(rig, "ivy_leg", "LegL", [(-3.6, 6.4, -1.4), (-3.5, 9.4, 0.2), (-3.1, 11.8, 1.6)], 20)
-    vine(rig, "ivy_chest", "Torso", [(-4.4, 10.4, 2.3), (-4.5, 13.0, -1.4), (-1.6, 16.0, -2.9), (2.2, 19.0, -2.7),
-                                     (4.0, 21.8, -1.6)], 21)
-    vine(rig, "ivy_arm", "ArmR", [(7.5, 21.4, 0.6), (7.6, 18.6, -0.9), (7.4, 15.8, 0.9)], 23)
+    vine(rig, "ivy_leg", "LegL", [(-3.7, 6.4, -1.4), (-3.7, 9.4, 0.2), (-3.3, 11.8, 1.6)], 20)
+    vine(rig, "ivy_chest", "Torso", [(-4.6, 9.6, 1.6), (-4.4, 12.4, -1.6), (-3.3, 14.7, -3.1), (-3.0, 16.6, -3.5), (-3.5, 18.8, -3.4),
+                                     (-3.0, 21.4, -3.0), (-2.6, 23.2, -0.6)], 21)
+    vine(rig, "ivy_arm", "ArmR", [(8.3, 21.2, 0.6), (8.6, 18.8, -0.9), (7.4, 15.8, 0.9)], 23)
     rig.locator("hand_r", "ForearmR", (5.6, 9.0, -1.0))
     rig.locator("hand_l", "ForearmL", (-5.6, 9.0, -1.0))
     return rig
+
+
+# Reliefs of the statue, seen from its front (art.chart). The face looks out from under its band; its lids are shut, and
+# the lit eyes stand before them once it is awake
+FACE = ("2222222222222",
+        "2222222222222",
+        "2222222222222",
+        "3355555555542",
+        "2222135311122",
+        "2111125211112",
+        "3244424244331",
+        "4555533455531",
+        "4566532455620",
+        "3455431345302",
+        "3445443444531",
+        "2344444444421")
+BLOSSOM = ("2222662222",
+           "2622662262",
+           "2262552622",
+           "2225445222",
+           "6654774566",
+           "6654774566",
+           "2225445222",
+           "2262552622",
+           "2622662262",
+           "2222662222",
+           "2222222222")
+TABARD = ("566663",
+          "522223",
+          "524623",
+          "526423",
+          "524623",
+          "526423",
+          "524623",
+          "526423",
+          "524623",
+          "522223",
+          "544443",
+          "424242",
+          "313131")
+BUCKLE = ("56666",
+          "61125",
+          "61615",
+          "52113",
+          "55333")
+KNEE = ("4664",
+        "6765",
+        "5653",
+        "3531")
+
+
+def scallops(t):
+    """The lower rim of a shoulder plate cut into leaves, each with a midrib."""
+    if abs(t.ny) > 0.85 or t.py > t.high - 1:
+        return 0
+    at = (t.pz if abs(t.nx) > abs(t.nz) else t.px) * mob.DENSITY % 4
+    return -2.2 if at < 1 and t.py < t.low + 1.6 else 1.2 if 2 <= at < 3 else 0
+
+
+def fingers(t):
+    """Four fingers cut into the front and the sides of a fist."""
+    if t.ny > 0.7:
+        return 0
+    return -2.4 if t.py < t.high - 1 and math.floor((t.pz if abs(t.nx) > 0.7 else t.px) * mob.DENSITY) % 2 == 0 else 0.5
 
 
 def ember(t):
@@ -115,13 +211,13 @@ def ember(t):
 
 
 def flat_band(ink, edge):
-    """A carved band: its first row a step lighter or darker than the rest, nicked now and then."""
+    """A band: its first row a step lighter or darker than the rest, nicked now and then."""
     return lambda t: edge if t.y == 0 or art.hash2(t.x, t.y, 3) % 7 == 0 else ink
 
 
 def vine(rig, name, bone, path, seed):
     """A stem with a leaf at every joint, turned to alternate sides."""
-    tube(rig, name, bone, path, [0.42] * len(path), bark(seed, LEAF[:3] + LEAF[1:2]))
+    tube(rig, name, bone, path, [0.42] * len(path), bark(seed, LEAF[:5]))
     for n, (x, y, z) in enumerate(path):
         out = kit.unit([x if abs(x) > 3 else 0.2, 0.25, z if abs(z) > 1.5 or abs(x) <= 3 else 0.01])
         side = 1 if n % 2 else -1
@@ -289,7 +385,7 @@ def thornling():
         rig.box("eye", "Torso", (min(0.8 * s, 2.3 * s), 6.5, -4.1), (max(0.8 * s, 2.3 * s), 8.0, -3.3), glow(1),
                 turn=(0, 0, 18 * s))
         rig.box("lid", "Torso", (min(0.6 * s, 2.7 * s), 7.8, -4.3), (max(0.6 * s, 2.7 * s), 8.6, -3.0),
-                flat_band(POD[1], POD[3]), turn=(0, 0, 18 * s))
+                flat_band(POD[1], POD[4]), turn=(0, 0, 18 * s))
     # Leaves clasp it from below, thorns stand off its back
     for n in range(6):
         a = math.tau * (n + 0.5) / 6
@@ -314,7 +410,7 @@ def thornling():
     for side, s in (("R", 1), ("L", -1)):
         arm = "Arm" + side
         tube(rig, "shoot", arm, [(3.0 * s, 6.6, 0), (5.0 * s, 6.0, -0.4), (5.9 * s, 4.4, -1.8), (5.4 * s, 3.2, -3.4)],
-             [0.7, 0.75, 0.7, 0.6], bark(2, [LEAF[0], LEAF[1], LEAF[2], LEAF[2]]), side=(0, 0, 1))
+             [0.7, 0.75, 0.7, 0.6], bark(2, LEAF[:5]), side=(0, 0, 1))
         for n, (dx, dy) in enumerate(((-0.9, 0.1), (0.1, -0.6), (0.9, 0.3))):
             thorn(rig, "claw%d" % n, arm, ((5.4 + dx * 0.4) * s, 3.3 + dy * 0.4, -3.2),
                   ((5.2 + dx * 1.5) * s, 2.6 + dy, -5.8), 0.5)
@@ -457,7 +553,7 @@ def spitter():
         blade(rig, "sepal%d" % n, "Head", (1.6 * x, 14 + 1.6 * y, 4.2), (5.0 * x, 14 + 5.0 * y, -0.8), 2.6, leaf(n + 9),
               flat_to=(x, y, 0.3))
     rim = [[p[0], p[2] + 14, z] for r, z in ((2.7, -2.0), (2.4, -3.3)) for p in ring((0, 0, 0), r, r)]
-    rig.loft("lip", "Head", [rim[:8], rim[8:]], flat_band(PETAL[1], PETAL[2]))
+    rig.loft("lip", "Head", [rim[:8], rim[8:]], flat_band(PETAL[2], PETAL[4]))
     rig.box("throat", "Throat", (-1.4, 12.6, -3.7), (1.4, 15.4, -3.0), glow(1))
     for n in range(PETALS):
         x, y = petal_way(n)
@@ -561,10 +657,10 @@ def boar():
                 [-half * 0.94, low + (high - low) * shoulder, z], [-half, low + (high - low) * 0.35, z]]
 
     rig.loft("body", "Torso", [hoop(-10.4, 7.4, 15.6, 3.8), hoop(-6.6, 5.8, 19.2, 5.7), hoop(-1.0, 5.8, 18.6, 6.0),
-                               hoop(6.0, 6.4, 15.8, 5.4), hoop(11.2, 8.2, 13.8, 3.4)], furry(BARK, 1))
+                               hoop(6.0, 6.4, 15.8, 5.4), hoop(11.2, 8.2, 13.8, 3.4)], furry(BARK, 1, 5, 8))
     # The moss that has grown over it, thick on the hump and hanging in tatters down its flanks
     rig.loft("moss", "Torso", [saddle(-9.8, 14.4, 17.2, 4.2), saddle(-6.4, 13.6, 20.6, 6.2), saddle(-0.8, 13.0, 19.9, 6.5),
-                               saddle(6.0, 11.8, 16.8, 5.9), saddle(10.6, 11.8, 14.8, 3.9)], furry(MOSS, 2))
+                               saddle(6.0, 11.8, 16.8, 5.9), saddle(10.6, 11.8, 14.8, 3.9)], furry(MOSS, 2, 5, 8))
     for n, (s, z, y, long) in enumerate(((1, -7.6, 14.0, 4.6), (1, -3.2, 13.4, 5.8), (1, 1.4, 13.0, 4.2), (1, 5.4, 12.2, 5.0),
                                          (-1, -6.0, 14.0, 5.6), (-1, -1.4, 13.4, 4.4), (-1, 3.0, 12.8, 5.6), (-1, 7.0, 12.0, 3.8))):
         blade(rig, "tatter%d" % n, "Torso", (6.1 * s, y, z), (5.9 * s, y - long, z + 0.6), 3.2, leaf(n, MOSS), half=0.3,
@@ -577,22 +673,22 @@ def boar():
         blade(rig, "fern%d" % n, "Torso", (0.4 * x, 19.0, -4.6 + 0.4 * z), (5.2 * x, 23.6 - n % 2 * 1.4, -4.6 + 5.2 * z), 1.9,
               leaf(n), flat_to=(x * 0.4, 1, z * 0.4))
     for n, (x, y, z, r, tall) in enumerate(((2.4, 18.6, 1.6, 1.7, 2.6), (-0.4, 18.4, 3.0, 1.3, 1.8), (3.6, 17.0, 4.4, 1.1, 1.6))):
-        rig.box("stalk%d" % n, "Torso", (x - 0.5, y - 1.0, z - 0.5), (x + 0.5, y + tall, z + 0.5), flat_band(FLUFF[1], FLUFF[0]))
+        rig.box("stalk%d" % n, "Torso", (x - 0.5, y - 1.0, z - 0.5), (x + 0.5, y + tall, z + 0.5), flat_band(FLUFF[2], FLUFF[1]))
         rig.loft("cap%d" % n, "Torso", [ring((x, y + tall - 0.4, z), r, r), ring((x, y + tall + 0.5, z), r * 0.85, r * 0.85),
                                         ring((x, y + tall + 1.2, z), r * 0.35, r * 0.35)], honey(n))
-    rig.box("rock", "Torso", (-4.6, 16.6, -1.6), (-1.2, 19.8, 1.8), stone(4, 0.4), top=0.7, turn=(0, 24, 12))
+    rig.box("rock", "Torso", (-4.6, 16.6, -1.6), (-1.2, 19.8, 1.8), carved(4, 0.4), top=0.7, turn=(0, 24, 12))
 
     # The head: a long wedge, small burning eyes under a moss brow, and roots for tusks
     rig.loft("skull", "Head", [hoop(-9.0, 7.6, 16.4, 4.2), hoop(-13.0, 7.4, 15.4, 3.7), hoop(-17.4, 7.6, 12.2, 2.4),
-                               hoop(-19.4, 7.8, 11.6, 2.1)], furry(BARK, 7))
+                               hoop(-19.4, 7.8, 11.6, 2.1)], furry(BARK, 7, 5, 8))
     rig.box("snout", "Head", (-2.1, 7.7, -20.4), (2.1, 11.5, -19.2), snout)
-    rig.box("brow", "Head", (-3.9, 13.8, -14.6), (3.9, 16.6, -9.6), furry(MOSS, 8), top=0.8, turn=(14, 0, 0))
-    rig.box("jaw", "Jaw", (-1.9, 6.2, -18.6), (1.9, 8.2, -10.6), furry(BARK[:3], 9), bottom=0.8)
+    rig.box("brow", "Head", (-3.9, 13.8, -14.6), (3.9, 16.6, -9.6), furry(MOSS, 8, 5, 8), top=0.8, turn=(14, 0, 0))
+    rig.box("jaw", "Jaw", (-1.9, 6.2, -18.6), (1.9, 8.2, -10.6), furry(BARK[:5], 9, 5, 8), bottom=0.8)
     for s in (1, -1):
         rig.box("eye", "Head", (min(2.5 * s, 3.6 * s), 12.2, -15.2), (max(2.5 * s, 3.6 * s), 13.5, -13.8), glow(1))
         path = [(2.0 * s, 8.4, -16.4), (4.6 * s, 7.4, -17.6), (6.0 * s, 9.4, -19.2), (5.4 * s, 12.6, -20.4)]
-        tube(rig, "tusk", "Head", path[:3], [1.1, 1.05, 0.8], bark(10, [BARK[1], BARK[2], BARK[3], FLUFF[0]]))
-        thorn(rig, "tusk_tip", "Head", path[2], path[3], 0.85, spike([BARK[3], FLUFF[0], FLUFF[1]]))
+        tube(rig, "tusk", "Head", path[:3], [1.1, 1.05, 0.8], bark(10, [BARK[1], BARK[3], BARK[4], FLUFF[1]]))
+        thorn(rig, "tusk_tip", "Head", path[2], path[3], 0.85, spike([BARK[4], FLUFF[1], FLUFF[2], FLUFF[3]]))
         thorn(rig, "tusk_twig", "Head", (5.4 * s, 8.3, -18.5), (7.8 * s, 9.6, -18.2), 0.5, spike(BARK))
         blade(rig, "ear", "EarR" if s > 0 else "EarL", (3.2 * s, 15.0, -11), (6.6 * s, 18.2, -10.2), 3.0, leaf(5, BARK),
               half=0.3, flat_to=(0, 0, 1))
@@ -600,9 +696,9 @@ def boar():
         thorn(rig, "bristle%d" % n, "Head" if n == 0 else "Torso", (0, 16.0 + n * 1.6, z), (0, 19.6 + n * 1.3, z + 2.4), 0.8, spike(MOSS))
 
     for name, lower, z, back in (("Arm*", "ArmLower*", -6.4, 0), ("Leg*", "LegLower*", 7.6, 0.4)):
-        mob.box_pair(rig, "ham", name, (1.9, 3.8, z - 2.3), (5.5, 10.4, z + 2.3), furry(BARK, 11), bottom=0.68)
-        mob.box_pair(rig, "shank", lower, (2.5, 1.2, z + back - 1.2), (4.9, 4.6, z + back + 1.2), furry(BARK[:3], 12))
-        mob.box_pair(rig, "hoof", lower, (2.3, 0, z + back - 1.6), (5.1, 1.6, z + back + 1.2), stone(13))
+        mob.box_pair(rig, "ham", name, (1.9, 3.8, z - 2.3), (5.5, 10.4, z + 2.3), furry(BARK, 11, 5, 8), bottom=0.68)
+        mob.box_pair(rig, "shank", lower, (2.5, 1.2, z + back - 1.2), (4.9, 4.6, z + back + 1.2), furry(BARK[:5], 12, 5, 8))
+        mob.box_pair(rig, "hoof", lower, (2.3, 0, z + back - 1.6), (5.1, 1.6, z + back + 1.2), carved(13, light=0.6))
     tube(rig, "tail", "Tail", [(0, 13.0, 11.0), (0, 12.6, 13.6), (0, 10.4, 15.0)], [0.6, 0.45, 0.4], bark(14))
     blade(rig, "tail_leaf", "Tail", (0, 10.8, 14.8), (0, 7.2, 16.0), 2.6, leaf(15), flat_to=(1, 0, 0))
     return rig
@@ -618,7 +714,7 @@ def honey(seed):
     """A honey mushroom's cap: glowing, with pale spots."""
     def paint(t):
         if t.ny < -0.5:
-            return FLUFF[1]
+            return FLUFF[2]
         return GLOW[2 if art.hash2(t.x, t.y, seed) % 5 == 0 else 1 if t.ny > 0.4 or t.y % 3 else 0]
     return paint
 
@@ -626,7 +722,7 @@ def honey(seed):
 def snout(t):
     if t.nz < -0.5 and t.y in (3, 4) and t.x in (2, 3, t.w - 3, t.w - 4):
         return INK
-    return PETAL[1] if t.y == 0 else BARK[3 if (t.x + t.y) % 4 else 2]
+    return POD[4 if t.y == 0 else 2 if t.y == t.h - 1 or t.x in (0, t.w - 1) else 3]
 
 
 BOAR_LEGS = ("ArmR", "ArmL", "LegR", "LegL")
@@ -779,7 +875,7 @@ def spore():
         bone = "Fluff%d" % n
         tip = (out * x, 13.0 + rise, out * z)
         tube(rig, "rib%d" % n, bone, [(0.4 * x, 13.0, 0.4 * z), (tip[0] * 0.6, 13.0 + rise * 0.8, tip[2] * 0.6), tip],
-             [0.2, 0.2, 0.16], flat(FLUFF[1]))
+             [0.2, 0.2, 0.16], flat(FLUFF[2]))
         for m, (turn_by, up) in enumerate(((-0.42, 0.6), (0.42, 0.6), (0, 1.9), (-0.2, -0.9), (0.2, -0.9))):
             b = a + turn_by
             blade(rig, "tuft%d_%d" % (n, m), bone, (tip[0] * 0.72, 13.0 + rise * 0.86, tip[2] * 0.72),
@@ -792,13 +888,15 @@ def spore():
 def lantern(t):
     """The seed: lit from inside, brightest at its middle, with dark ribs."""
     around = math.floor(16 * (math.atan2(t.px, -t.pz) / math.tau + 0.5) + 0.5)
+    if around % 4 == 0:
+        return HUSK[2 if t.py < 4.5 else 3]
     if t.py < 2.8 + around % 2 * 0.8:
         return GLOW[0]
     return GLOW[1 if around % 4 == 2 or t.py < 3.6 + around % 3 or t.py > 7.4 else 2]
 
 
 def plume(seed):
-    return lambda t, along, across: FLUFF[2 if along > 0.55 or (t.x + seed) % 3 == 0 else 1 if along > 0.2 else 0]
+    return lambda t, along, across: FLUFF[3 if along > 0.55 or (t.x + seed) % 3 == 0 else 2 if along > 0.3 else 1 if across > 0 else 0]
 
 
 def fluffs(clip, time, degrees, twist=0.0):
@@ -918,7 +1016,7 @@ def bloom_seed():
                     out = side * (dx - dy) * math.sqrt(0.5) - 3.6
                     back = along - (dx + dy) * math.sqrt(0.5)
                     if 0 <= out < 6 and 0.75 * out <= back + 0.6 and back <= 3 + 0.3 * out:
-                        texels[x, y] = THORN[min(2, int(out / 2))]
+                        texels[x, y] = THORN[min(4, 1 + int(out / 2))]
     return outlined(texels, INK)
 
 
@@ -930,9 +1028,9 @@ def drift_seed():
         for n in range(long * 2):
             far = 5 + n / 2
             x, y = math.floor(16 + far * math.cos(a)), math.floor(16 - far * math.sin(a))
-            texels[x, y] = FLUFF[2 if n % 5 < 3 else 1]
+            texels[x, y] = FLUFF[3 if n % 5 < 3 else 2]
             if n > long and n % 3 == 0:
-                texels[x + (1 if turn < 0 else 0), y - (0 if turn < 0 else 1)] = FLUFF[0]
+                texels[x + (1 if turn < 0 else 0), y - (0 if turn < 0 else 1)] = FLUFF[1]
     for y in range(SPRITE):
         for x in range(SPRITE):
             deep, along, across = seed_shape(x - 2, y + 2, 8.5, 6.0)

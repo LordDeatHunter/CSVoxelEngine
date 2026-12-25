@@ -9,17 +9,22 @@ not) to OpenGLTest/assets/textures/blocks_emissive/:
   lights            amber_bellflower, glowfruit_vine, honey_mushroom, honey_mushroom_{cap,rim,gills,stem}
   thorns            garden_thorns, garden_poison_thorns
   statue            garden_statue_stone, garden_statue_face
-The earth is dirt.png's clods and the statue stone skystone.png's planes in the garden's own ramps, so they sit beside the
-ground they are cut from. The four wall tiles share that earth, reach their edges with it and stay close in brightness, so they mix
+The earth is dirt.png's clods in the garden's own ramp, so it sits beside the ground it is
+cut from; the carved stone is that of garden_stone.py. The four wall tiles share that earth, reach their edges with it and stay close in brightness, so they mix
 cell by cell. Small fixed palettes, separated ramps, hard pixels. Every texel comes from a fixed rule, so re-running
 reproduces every file. Run from the repo root:
     python tools/generate-garden-blocks-art.py [--check]     (--check only compares; exit 1 when a file differs)
 """
+import importlib.util
 import math
 import sys
 from pathlib import Path
 
 from PIL import Image
+
+_spec = importlib.util.spec_from_file_location("garden_stone", Path(__file__).resolve().parent / "garden_stone.py")
+rock = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(rock)
 
 ROOT = Path(__file__).resolve().parent.parent
 TEXTURES = ROOT / "OpenGLTest" / "assets" / "textures"
@@ -49,7 +54,7 @@ THORN = ramp("2a1c11 4a331e 6e5030 96744a")
 THORN_TIP = ramp("b98f55 e8cf96")
 VENOM_STEM = ramp("1e1722 372941 523c5f 74557f")
 VENOM_TIP = ramp("b04fd0 e79cf5")
-STATUE = ramp("3c4a49 566766 6f8180 8b9d9a abb9b2")
+STATUE = rock.STONE[1:6]
 CREAM = ramp("8d7650 bfa671 e6d5a0")
 
 
@@ -210,19 +215,24 @@ def garden_cobble():
 
 
 def garden_turf_top():
-    """A dense sward: a fine mottle of short tufts with single lit blades standing out, no shape big enough to repeat."""
-    knots = [(rnd(92, i) * N, rnd(93, i) * N, rnd(94, i)) for i in range(46)]
+    """A dense sward seen from above: clumps of shorter and taller grass, each a step above the next with a dark rim on its
+    lower right, and slanted blades standing out of them; no shape big enough to repeat."""
+    knots = [(i * 0.7548777 % 1 * N, i * 0.5698403 % 1 * N, rnd(94, i)) for i in range(88)]
+
+    def patch(x, y):
+        return min(knots, key=lambda k: math.hypot((x - k[0] + N / 2) % N - N / 2, 0.75 * ((y - k[1] + N / 2) % N - N / 2))
+                   + 0.7 * rnd(96, x, y))[2]
     tile = Tile()
     for y in range(N):
         for x in range(N):
-            near = min(knots, key=lambda k: min((x - k[0]) % N, (k[0] - x) % N) ** 2
-                       + (min((y - k[1]) % N, (k[1] - y) % N) * 0.7) ** 2)
-            tone = 1 + (near[2] > 0.38) + (near[2] > 0.8)
-            tone -= rnd(95, x, y // 2) < 0.16
-            tile.px[y][x] = GRASS[tone]
-    for i in range(44):
-        x, y = int(rnd(90, i) * N), int(rnd(91, i) * N)
-        tile.stamp(("l", "m", "d"), x, y, {"l": GRASS[4 if i % 3 == 0 else 3], "m": GRASS[3], "d": GRASS[0]})
+            tall = patch(x, y)
+            under = max(patch((x - 1) % N, y), patch(x, (y - 1) % N)) > tall + 0.3
+            tile.px[y][x] = GRASS[0 if under and rnd(95, x, y) < 0.6 else 1 if tall < 0.32 or under else 2 if tall < 0.86 else 3]
+    for i in range(22):
+        x, y = int((i * 0.5698403 + 0.3) % 1 * N), int((i * 0.7548777 + 0.6) % 1 * N)
+        lean, tall = (-1 if rnd(90, i) < 0.5 else 1), 3 + int(rnd(91, i) * 3)
+        for h in range(tall + 1):
+            tile.set(x + lean * (h // 2), y - h, GRASS[0 if h == 0 else 4 if h >= tall - (i % 3 == 0) else 3 if h > 1 else 2])
     return tile
 
 
@@ -558,61 +568,52 @@ def garden_gate_symbol():
 
 # ---- emblems and statue stone -----------------------------------------------------------------------------------------
 
+def carving(relief):
+    """A finished relief (garden_stone.py) as a tile."""
+    tile = Tile()
+    tile.px = relief.texels()
+    return tile
+
+
+def statue_stone():
+    """The statues' stone, broken: worn hollows, chips and a long crack, moss creeping over it."""
+    relief = rock.Relief(500, 1.7)
+    relief.crack([(20, 1), (18, 6), (19, 10), (15, 14), (16, 18)]).crack([(5, 19), (9, 22), (11, 27)])
+    return relief.moss(4, 5, 5.0).moss(27, 21, 5.5).moss(14, 31, 4.5)
+
+
 def garden_statue_stone():
-    """The statues' mossy gray stone: broad chiseled planes, a crack, moss creeping over it."""
-    tile = recolor("skystone.png", STATUE)
-    for x, y in ((20, 2), (20, 3), (19, 4), (19, 5), (18, 6), (17, 7), (17, 8), (18, 9), (18, 10), (6, 20), (7, 21), (8, 21), (9, 22),
-                 (10, 23), (10, 24), (11, 25)):
-        tile.set(x, y, STATUE[0])
-        tile.set(x + 1, y, STATUE[4])
-    for i, (cx, cy, r) in enumerate(((4, 5, 4.5), (26, 18, 5), (13, 29, 4))):
-        moss_patch(tile, cx, cy, r, 500 + i)
-    return tile
+    return carving(statue_stone())
 
 
-def carved_frame():
-    """The emblems' block: a raised border round a sunk field."""
-    tile = recolor("skystone.png", STATUE)
-    for y in range(N):
-        for x in range(N):
-            e = min(x, y, N - 1 - x, N - 1 - y)
-            if e == 0:
-                tile.px[y][x] = STATUE[1]
-            elif e in (1, 2):
-                lit = min(x, y) == e and max(x, y) <= N - 1 - e
-                tile.px[y][x] = STATUE[4 if e == 1 else 3] if lit else STATUE[1 if e == 1 else 2]
-            elif e == 3:
-                tile.px[y][x] = STATUE[0]
-    return tile
+def carved_frame(seed, field=0.0):
+    """A block with a raised border round a sunk field: the border's edge is rounded and one corner of it chipped."""
+    relief = rock.framed(rock.Relief(seed, 0.9, wraps=False), 4, 1.9 + field, 0.5)
+    return relief.carve(lambda x, y: -1.3 if x + y < 4 or x - y > 28 else 0)
 
 
 def garden_carved_stone():
-    tile = carved_frame()
-    for i, (cx, cy, r) in enumerate(((7, 8, 4.5), (24, 23, 5.5))):
-        moss_patch(tile, cx, cy, r, 520 + i)
-    return tile
+    relief = carved_frame(520).crack([(19, 4), (17, 9), (18, 13), (13, 18), (14, 22)])
+    return carving(relief.moss(7, 8, 4.6).moss(25, 24, 5.6))
 
 
-def emblem(shape):
-    """A relief standing out of a darkened field: the shape in pale stone with an amber inlay, a hard shadow under it."""
-    tile = carved_frame()
-    for y in range(4, 28):
-        for x in range(4, 28):
-            tile.px[y][x] = STATUE[1] if rnd(530, x // 2, y // 2) < 0.22 else STATUE[0]
-    cells = {(x, y): c for y, row in enumerate(shape) for x, c in enumerate(row) if c != "."}
-    for (x, y) in cells:
-        if (x + 1, y + 1) not in cells:
-            tile.set(x + 1 + 4, y + 1 + 4, (24, 31, 31, 255))
+def emblem(shape, thin=False):
+    """A relief standing out of a deep field: the shape in lit stone with an amber inlay, a hard shadow under it. The bars of
+    a thin shape are too narrow for the relief's own light: they are drawn with a lit and a dark edge."""
+    cells = {(x + 4, y + 4): c for y, row in enumerate(shape) for x, c in enumerate(row) if c != "."}
+    relief = carved_frame(530, 1.0)
+    relief.carve(lambda x, y: 2.6 if (x, y) in cells else 0)
     for (x, y), c in cells.items():
         if c == "#":
-            top = (x, y - 1) not in cells or (x - 1, y) not in cells
-            color = STATUE[4] if top else STATUE[3]
+            relief.extra[x, y] = 0.7
+            if thin:
+                lit, dark = (x - 1, y) not in cells or (x, y - 1) not in cells, (x + 1, y) not in cells or (x, y + 1) not in cells
+                relief.paint(x, y, rock.STONE[6 if lit and not dark else 5 if lit or not dark else 4])
         else:
-            color = {"o": AMBER[3], "O": AMBER[4], "a": AMBER[2]}[c]
-        tile.set(x + 4, y + 4, color)
-    for i, (cx, cy, r) in enumerate(((5, 28, 3.4), (28, 5, 3.0))):
-        moss_patch(tile, cx, cy, r, 540 + i)
-    return tile
+            relief.paint(x, y, {"o": AMBER[3], "O": AMBER[4], "a": AMBER[2]}[c])
+        if (x + 1, y + 1) not in cells:
+            relief.paint(x + 1, y + 1, rock.STONE[0])
+    return carving(relief.moss(5, 28, 3.6).moss(28, 5, 3.2))
 
 
 def bloom_shape():
@@ -781,21 +782,21 @@ def thorns(stem, tips):
 
 
 FACE = (
-    # The front of the fallen head, 16 x 18 texels: the crop models/block/broken_statue.json draws
-    "1444444444444331", "4333333333333331", "4333333333333332", "4322223333222232", "4300003333000032", "310xx013310xx012",
-    "310xx013410xx012", "4300003341000032", "4333333344133332", "4333333344133x32", "433333344413x332", "43333332001xx332",
-    "4333333333333x32", "4332222222223x32", "4320000000002x32", "433444444443x332", "2333333333333321", "1222222222222211")
+    # A warden like the garden's statues, bearded under a studded band: 16 by 18 texels, digits into the stone's ramp
+    "3555555555555542", "4634634634634631", "1111111111111110", "3455555555555421", "4666654445666642", "3555543334555531",
+    "2111112542111110", "2000013653000010", "2100113654100120", "3445433654344320", "4566643654466531", "4555432543255421",
+    "3444666665666420", "2346655335566531", "2245321001235420", "1254645645645310", "1145344345344210", "0134234234233100")
 
 
 def garden_statue_face():
-    """The fallen head's face: a brow over two hollow eyes, a long nose, a thin mouth and a crack down one cheek."""
-    tile = garden_statue_stone()
-    colors = {str(i): c for i, c in enumerate(STATUE)}
-    colors["x"] = (24, 31, 31, 255)
-    tile.stamp(FACE, 8, 7, colors)
-    moss_patch(tile, 9, 24, 3.6, 560)
-    moss_patch(tile, 22, 7, 2.8, 561)
-    return tile
+    """The fallen head's face, a crack down from its brow and moss over its edges."""
+    relief = statue_stone()
+    for dy, row in enumerate(FACE):
+        for dx, c in enumerate(row):
+            relief.paint(8 + dx, 7 + dy, rock.STONE[int(c)])
+    for x, y in ((18, 9), (19, 10), (19, 11), (20, 12), (20, 13), (19, 14), (19, 15), (20, 16), (21, 17), (21, 18), (20, 19)):
+        relief.paint(x, y, rock.STONE[0])
+    return carving(relief.moss(7, 25, 2.8).moss(24, 6, 2.8))
 
 
 def glow(tile, lit):
@@ -816,7 +817,7 @@ def tiles():
         "garden_carved_stone", "amber_bellflower", "glowfruit_vine", "honey_mushroom", "honey_mushroom_cap", "honey_mushroom_rim",
         "honey_mushroom_gills", "honey_mushroom_stem")}
     out["garden_emblem_bloom"] = emblem(bloom_shape())
-    out["garden_emblem_antler"] = emblem(antler_shape())
+    out["garden_emblem_antler"] = emblem(antler_shape(), thin=True)
     out["garden_thorns"] = thorns(THORN, THORN_TIP)
     out["garden_poison_thorns"] = thorns(VENOM_STEM, VENOM_TIP)
     return out

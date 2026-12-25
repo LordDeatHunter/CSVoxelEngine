@@ -3,42 +3,33 @@
 Writes 32x32 tiles to OpenGLTest/assets/textures/blocks/:
   plinth    garden_plinth_top, garden_plinth_side and the side with a sign let into it, garden_plinth_{moon,sun,star}
   button    garden_button (a stone plate), garden_tuft (cutout: the grass that hides one, and grows without one)
-The plinth is cut from the figure's own stone (tools/generate-garden-mob-models.py), so the two read as one piece; only
+The plinth is cut from the figure's own stone (tools/garden_stone.py), so the two read as one piece; only
 the lowest ten rows of a side show (models/block/garden_statue_plinth.json). Small fixed palettes, separated ramps, hard
 pixels, every texel from a fixed rule. Run from the repo root:
     python tools/generate-garden-statue-art.py [--check]     (--check only compares; exit 1 when a file differs)
 """
+import importlib.util
+import math
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-BLOCKS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures" / "blocks"
-N = 32
+HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location("garden_stone", HERE / "garden_stone.py")
+rock = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(rock)
+N, STONE, ramp, rnd = rock.N, rock.STONE, rock.ramp, rock.rnd
+
+BLOCKS = HERE.parent / "OpenGLTest" / "assets" / "textures" / "blocks"
 CLEAR = (0, 0, 0, 0)
 # The rows of a side the plinth shows
 FIRST = 22
 
 
-def ramp(hexes):
-    return [tuple(bytes.fromhex(h)) + (255,) for h in hexes.split()]
-
-
 # Every ramp runs dark to light
-STONE = ramp("3c3a38 625e58 8d877b b5ae9c dcd5bf")
-MOSS = ramp("2a4a22 44762b 6ea436 a9d14c")
 GRASS = ramp("24491c 36691f 4f9128 7bb53a b4dc5a")
 AMBER = ramp("7a3208 b9560d ffb83a ffe07e")
-
-
-def rnd(*key):
-    """A fixed 0..1 value per integer key."""
-    h = 2166136261
-    for k in key:
-        h = ((h ^ (k & 0xFFFFFFFF)) * 16777619) & 0xFFFFFFFF
-        h ^= h >> 13
-    h = (h * 0x5BD1E995) & 0xFFFFFFFF
-    return ((h ^ (h >> 15)) & 0xFFFFFF) / 0x1000000
 
 
 def canvas(fill=CLEAR):
@@ -50,63 +41,35 @@ def put(px, x, y, color):
         px[y][x] = color
 
 
-def stone(seed):
-    """Chiseled planes: short level strokes in the middle shades, a few lit and a few sunk."""
-    px = canvas(STONE[3])
-    for y in range(N):
-        x = int(rnd(seed, y) * 6)
-        while x < N:
-            length = 3 + int(rnd(seed, y, x) * 6)
-            shade = (2, 3, 3, 3, 4)[int(rnd(seed + 1, y, x) * 5)]
-            for i in range(length):
-                put(px, x + i, y, STONE[shade])
-            x += length + int(rnd(seed + 2, y, x) * 3)
-    return px
-
-
-def moss(px, cx, cy, reach, seed, floor=N):
-    """A creeping patch: dark at its rim, lit on top."""
-    for y in range(int(cy - reach), int(cy + reach) + 1):
-        for x in range(int(cx - reach * 1.6), int(cx + reach * 1.6) + 1):
-            d = ((x - cx) / 1.6) ** 2 + (y - cy) ** 2
-            edge = reach * (0.7 + 0.45 * rnd(seed, x, y))
-            if d > edge * edge or y >= floor:
-                continue
-            rim = d > (edge - 1.1) ** 2
-            put(px, x, y, MOSS[0 if rim and y > cy else 1 if rim else 3 if rnd(seed + 1, x, y) < 0.25 else 2])
-
-
 def plinth_top():
-    """The slab the figure stands on: a chamfered edge, a worn middle and moss in two corners."""
-    px = stone(11)
-    for y in range(N):
-        for x in range(N):
-            e = min(x, y, N - 1 - x, N - 1 - y) - 2
-            if e <= 0:
-                px[y][x] = STONE[4]
-            elif e == 2:
-                px[y][x] = STONE[1]
-    for x, y in ((21, 6), (20, 7), (20, 8), (19, 9), (18, 10), (18, 11), (17, 12)):
-        put(px, x, y, STONE[0])
-        put(px, x + 1, y, STONE[4])
-    moss(px, 7, 24, 4.2, 40)
-    moss(px, 25, 8, 3.2, 41)
-    return px
+    """The slab the figure stands on: a chamfered edge, a groove round a worn middle, a crack and moss in two corners."""
+    tile = rock.Relief(11, 0.8, wraps=False)
+
+    def amount(x, y):
+        inset = min(x, y, N - 1 - x, N - 1 - y)
+        return -1.6 if inset < 3 else -1.3 if inset == 6 else 0.3 if inset in (5, 7) else 0
+    tile.carve(amount).crack([(24, 3), (21, 7), (22, 11), (18, 15), (19, 18)])
+    return tile.moss(7, 24, 5.0).moss(26, 8, 3.6).texels()
+
+
+def plinth_relief():
+    """A side: a rounded lip, a band of upright leaves cut under it and a heavy foot."""
+    tile = rock.Relief(12, 0.7)
+    profile = (1.4, 1.6, -1.2, -0.6, -0.3, -0.1, 0.0, -0.8, 1.2, 0.9)
+
+    def amount(x, y):
+        row = y - FIRST
+        if row < 0:
+            return 0
+        if not 3 <= row <= 6:
+            return profile[row]
+        at = x % 4
+        return profile[row] + (-1.7 if at == 0 else 0.9 if at == 2 else 0.4 if row > 3 else -0.9)
+    return tile.carve(amount)
 
 
 def plinth_side():
-    """A lit upper lip, a sunk field and a heavy foot, with moss climbing from the ground."""
-    px = stone(12)
-    for x in range(N):
-        put(px, x, FIRST, STONE[4])
-        put(px, x, FIRST + 1, STONE[2] if x % 9 else STONE[1])
-        put(px, x, N - 2, STONE[2] if rnd(13, x) < 0.7 else STONE[1])
-        put(px, x, N - 1, STONE[1] if rnd(14, x) < 0.7 else STONE[0])
-    for x, y in ((25, 24), (25, 25), (24, 26), (24, 27), (23, 28)):
-        put(px, x, y, STONE[0])
-    moss(px, 5, 31, 3.0, 42)
-    moss(px, 27, 31, 2.4, 43)
-    return px
+    return plinth_relief().crack([(26, 21), (24, 25), (25, 28)]).moss(5, 31, 3.4).moss(27, 31, 2.8).texels()
 
 
 # The signs, ten by eight texels let into the middle of a side: '#' inlay, '+' its lit edge, '.' the sunk field
@@ -139,12 +102,15 @@ SIGNS = {
 
 
 def plinth_sign(rows):
-    px = plinth_side()
+    """The side with a sign's panel let into its middle: a raised rim round a dark field, the sign in amber."""
     left, top = (N - 12) // 2, FIRST
+    px = plinth_side()
     for y in range(10):
         for x in range(12):
             sunk = 0 < x < 11 and 0 < y < 9
-            put(px, left + x, top + y, STONE[0] if sunk else STONE[4] if y == 0 or x == 0 else STONE[1])
+            put(px, left + x, top + y, STONE[0 if y == 1 or x == 1 else 1] if sunk else STONE[6 if y == 0 or x == 0 else 3])
+        put(px, left - 1, top + y, STONE[1])
+        put(px, left + 12, top + y, STONE[1])
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c != ".":
@@ -153,17 +119,18 @@ def plinth_sign(rows):
 
 
 def button():
-    """A stone plate with a sunk ring; only the middle half shows."""
-    px = stone(15)
-    for y in range(N):
-        for x in range(N):
-            e = max(abs(x - 15.5), abs(y - 15.5))
-            if 7 < e <= 8:
-                px[y][x] = STONE[4] if x + y < N else STONE[1]
-            elif 4 < e <= 5:
-                px[y][x] = STONE[0]
-            elif e <= 2:
-                px[y][x] = AMBER[1] if e > 1 else AMBER[2]
+    """A stone plate: a rounded rim, a sunk ring and an amber eye in the raised middle; only the middle half shows."""
+    tile = rock.Relief(15, 0.7)
+
+    def amount(x, y):
+        reach = max(abs(x - 15.5), abs(y - 15.5))
+        return 1.5 if 6 < reach < 8 else -1.8 if 4 < reach < 6 else 1.0 if reach < 4 else 0
+    px = tile.carve(amount).texels()
+    for y in range(13, 19):
+        for x in range(13, 19):
+            d = math.hypot(x - 15.5, y - 15.5)
+            if d < 2.6:
+                px[y][x] = STONE[0] if d > 2.2 else AMBER[0 if x + y > 32 else 3 if x + y < 30 else 2]
     return px
 
 

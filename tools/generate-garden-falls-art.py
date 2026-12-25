@@ -37,11 +37,11 @@ ROCK = ramp("141d22 233036 35464c 4b6065 68807f a3bdb6")
 MOSS = ramp("21401c 37652a 57902f 86b944")
 PEBBLE = ramp("2f3c3c 4a5b58 6a7e77 8fa397 b6c6b4")
 SILT = ramp("a8651c e09a34 ffc75c ffeaa6")
-STONE = ramp("232b2c 4a5857 6b7b78 8c9b96 b3c0b9 d4ddd5")
+STONE = ramp("1a2325 384646 596a68 80928c aebcb2 dde6da")
 
 
 # Colder than stone looks: the garden's amber light would turn a plain gray into earth
-SLATE = ramp("26354a 48607f 6b88ab 90adcf b5cde8 dcebfa")
+SLATE = ramp("131b27 2a3d54 4d6886 7a99b9 abc4dd e4f0fa")
 
 
 def rnd(*key):

@@ -14,11 +14,16 @@ its icon are the same drawing. Small fixed palettes, separated ramps, hard pixel
 re-running reproduces every file. Run from the repo root:
     python tools/generate-garden-puzzle-art.py [--check]     (--check only compares; exit 1 when a file differs)
 """
+import importlib.util
 import math
 import sys
 from pathlib import Path
 
 from PIL import Image
+
+_spec = importlib.util.spec_from_file_location("garden_stone", Path(__file__).resolve().parent / "garden_stone.py")
+rock = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(rock)
 
 ROOT = Path(__file__).resolve().parent.parent
 TEXTURES = ROOT / "OpenGLTest" / "assets" / "textures"
@@ -37,7 +42,7 @@ def ramp(hexes):
 # Every ramp runs dark to light
 STEM = ramp("1f3d1c 35652a 559138 86c24f")
 LEAF = ramp("1b3315 2a4c1b 3c6a22 54892c 78ab3b")
-STONE = ramp("3c4a49 566766 6f8180 8b9d9a abb9b2")
+STONE = rock.STONE[1:6]
 FIELD = ramp("1d2627 273233")
 AMBER = ramp("7a3208 b9560d e88a1b ffb83a ffe07e")
 EARTH = ramp("3d2919 503722 64472b 795936 8f6d43")
@@ -356,29 +361,32 @@ def dial():
 
 
 def dial_top():
-    """The drum from above: grooves a hand turns it by."""
-    tile = Tile.of("garden_carved_stone")
-    for y in range(N):
-        for x in range(N):
-            dx, dy = x - 15.5, y - 15.5
-            d, a = math.hypot(dx, dy), math.atan2(dy, dx)
-            if d > 14.4:
-                continue
-            groove = (a / math.tau * 14) % 1
-            shade = 0 if d > 13.5 else (1 if groove < 0.3 else 4 if groove < 0.45 else 3) if d > 6.5 else 0 if d > 5.6 else 3 if dx + dy < 0 else 2
-            tile.px[y][x] = STONE[shade]
+    """The drum from above: grooves a hand turns it by round a raised hub."""
+    relief = rock.framed(rock.Relief(521, 0.8, wraps=False), 1, 0.6)
+
+    def amount(x, y):
+        dx, dy = x - 15.5, y - 15.5
+        d = math.hypot(dx, dy)
+        if d > 14.4:
+            return -1.6
+        if d > 6.5:
+            return 1.4 - (2.4 if (math.atan2(dy, dx) / math.tau * 12) % 1 < 0.34 else 0)
+        return -1.2 if d > 5.4 else 1.2 - 0.12 * d
+    tile = Tile()
+    tile.px = relief.carve(amount).texels()
     return tile
 
 
 def pull_knob():
-    """The knob's polished stone, worn pale by hands, with an amber band."""
+    """The knob's stone, turned round and worn smooth by hands, with an amber band."""
     tile = Tile()
     for y in range(N):
         for x in range(N):
-            tone = 3 + (rnd(50, x // 2, y) > 0.6) - (rnd(51, x, y // 2) > 0.8)
-            tile.px[y][x] = STONE[tone]
-            if 9 <= y <= 11:
-                tile.px[y][x] = AMBER[(4, 3, 1)[y - 9]]
+            around = math.sin(math.pi * (x % 8 + 0.5) / 8)
+            tone = 2.4 + 2.6 * around - (x % 8) * 0.22 + 0.9 * (rock.noise((x / 3, y / 3), 50) - 0.5)
+            tile.px[y][x] = rock.shade(rock.STONE, tone)
+            if 8 <= y <= 12:
+                tile.px[y][x] = AMBER[(0, 4, 3, 2, 0)[y - 8]]
     return tile
 
 
