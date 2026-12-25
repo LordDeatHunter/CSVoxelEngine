@@ -7,6 +7,7 @@ namespace VoxelEngine.Core;
 /// The in-process A/B switch: with <c>VOXEL_ARMS</c> set, frames rotate through its arms in blocks of
 /// <see cref="BlockFrames"/>, so every arm shares the scene, the clocks and whatever else the machine is doing, which
 /// two separate runs never do. The value is either a count (<c>VOXEL_ARMS=2</c>: prototype code branches on
+/// <see cref="Current"/>, tagged <c>// TEMP-DIAG</c> and stripped before a commit) or a <c>;</c>-separated list of
 /// <c>VOXEL_GRAPHICS</c> values (<c>VOXEL_ARMS=high;high,shadows=off</c>: each arm applies its graphics options, no
 /// code needed). <see cref="FrameLog"/> records each frame's arm and <c>tools/perf-bench.py</c> compares them.
 /// Main thread only.
