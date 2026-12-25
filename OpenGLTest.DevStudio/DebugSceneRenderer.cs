@@ -136,6 +136,8 @@ public sealed class DebugSceneRenderer : IDisposable
         _world.SetUniform("uEntitySun", 1f);
         _world.SetUniform("uEntityBlock", 0f);
         _world.SetUniform("uEntityTint", 0);
+        // The share of its lit color a body keeps (the magnifying glass dims chests with it): unset it is black
+        _world.SetUniform("uLitShare", 1f);
         // The plain vertex path multiplies biome-tinted vertices (grass, leaves) by this per-draw
         // tint; unset it is black. The game writes the same white default in
         // RenderManager.InitWorldProgram.
