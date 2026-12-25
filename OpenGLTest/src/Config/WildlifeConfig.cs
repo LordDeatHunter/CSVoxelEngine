@@ -787,9 +787,9 @@ public static class WildlifeConfig
     // --- Hummingbird (Hummingbird, NectarVisit) ---
     // It holds a point for NectarDwellMin..MaxSeconds, then darts to the next: NectarHoverLiftBlocks over the base
     // of a flower in bloom (a block with `nectar`) within NectarRangeBlocks (NectarRangeUpBlocks up or down), or,
-    // with none about, a point within NectarIdleDartBlocks.
-    public const float HummingbirdHeight = 0.12f;
-    public const float HummingbirdHalfExtent = 0.1f;
+    // with none about, a point within NectarIdleDartBlocks. The body goes with the model's scale (hummingbird.json).
+    public const float HummingbirdHeight = 0.3f;
+    public const float HummingbirdHalfExtent = 0.25f;
     public const float HummingbirdCruiseSpeed = 6f;
     public const float HummingbirdVerticalSpeed = 4f;
     public const float HummingbirdAcceleration = 30f;

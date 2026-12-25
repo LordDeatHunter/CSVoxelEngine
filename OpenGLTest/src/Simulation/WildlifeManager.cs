@@ -589,7 +589,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
 
     /// <inheritdoc />
     protected override bool IsOutOfHours(Animal mob) =>
-        mob.HasStrayed || !CritterHoursRule.Admits(WildlifeSpecies.HoursOf(mob.Kind), _night);
+        mob.HasStrayed
+        || (mob is not Hummingbird { IsRestored: true } && !CritterHoursRule.Admits(WildlifeSpecies.HoursOf(mob.Kind), _night));
 
     // Dark cave floors of any cave biome, torch-safe like every hostile spawn
     private static readonly CaveSpawnSearch RatSearch = new(

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Audio;
+using VoxelEngine.Entities;
+using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
@@ -31,6 +33,8 @@ public sealed class PetrifiedRestorerTests
     private static ushort Restoring => ContentRegistry.RequireBlock("restoring_water").Id;
 
     private static IEnumerable<Item> Petrified => ItemRegistry.All.Where(i => i.Petrified != null);
+
+    private static bool Flies(Item item) => item.Petrified!.EntityName is { } name && WildlifeSpecies.Flies(name);
 
     // A one-chunk world with a stone floor at y 0 and one cell of the restoring water on it
     private static ChunkManager FloorWithPool()
@@ -95,12 +99,36 @@ public sealed class PetrifiedRestorerTests
     [Fact]
     public void A_restored_mob_stands_on_dry_ground()
     {
-        Lay(Petrified.First(i => i.Petrified!.EntityName != null).Id);
+        Lay(Petrified.First(i => i.Petrified!.EntityName != null && !Flies(i)).Id);
+        AssertOnDryGround();
+    }
+
+    private void AssertOnDryGround()
+    {
         Soak(Restorer(), GardenPlayConfig.RestoreSeconds + 2 * Frame);
         var (x, y, z) = Assert.Single(_mobs).Feet.BlockCell();
         Assert.Equal(BlockType.Air, _chunks.GetBlockGlobal(x, y, z));
         Assert.True(BlockType.IsSolid(_chunks.GetBlockGlobal(x, y - 1, z)));
     }
+
+    [Fact]
+    public void A_restored_flyer_comes_up_out_of_the_water_or_on_dry_ground_when_something_is_over_it()
+    {
+        var bird = Petrified.First(Flies).Id;
+        Lay(bird);
+        Soak(Restorer(), GardenPlayConfig.RestoreSeconds + 2 * Frame);
+        Assert.Equal((PoolX, 2, PoolZ), Assert.Single(_mobs).Feet.BlockCell());
+
+        _mobs.Clear();
+        _chunks.Chunks[Vector3.Zero].SetBlockRaw(PoolX, 3, PoolZ, ContentRegistry.RequireBlock("stone").Id, 0);
+        Lay(bird);
+        AssertOnDryGround();
+    }
+
+    [Fact]
+    public void A_restored_flyer_is_no_smaller_than_the_stone_it_was() =>
+        Assert.All(Petrified.Where(Flies), item =>
+            Assert.True(WildlifeSpecies.HalfExtentOf(item.Petrified!.EntityName!) >= ItemDrop.HalfExtent));
 
     [Fact]
     public void A_mob_without_room_stays_stone_until_there_is_some()

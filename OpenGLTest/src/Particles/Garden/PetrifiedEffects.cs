@@ -4,14 +4,17 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.Items;
 using VoxelEngine.Simulation.Garden.Restoration;
 
 namespace VoxelEngine.Particles.Garden;
 
 /// <summary>
 /// What a petrified thing in restoring water looks like while it turns back: it shakes harder and harder, chips of stone fly
-/// off it, and it breaks open in a burst of them with a warm glow. Read off the drops this side holds (a client's mirror
-/// included), so nothing of it is sent. Never on a server. Main thread only.
+/// off it, and it breaks open in a burst of them with a warm glow. A flyer that comes out of it trails lights while it climbs
+/// and hangs there. Read off the drops and mobs this side holds (a client's mirrors included), so nothing of it is sent.
+/// Never on a server. Main thread only.
 /// </summary>
 internal sealed class PetrifiedEffects(World world, ChunkManager chunks, FireParticleSystem particles, BlockDebrisSystem debris)
 {
@@ -22,6 +25,10 @@ internal sealed class PetrifiedEffects(World world, ChunkManager chunks, FirePar
     private const float ChipSize = 0.05f;
     // A client's server is a little ahead or behind: a thing gone after this share of its soak broke open
     private const float BrokenShare = 0.6f;
+    // The lights off a flyer just let out, which is looked for this near the last place it was seen
+    private const float TrailSeconds = GardenPlayConfig.RestoredRiseSeconds + GardenPlayConfig.RestoredHoverSeconds + 0.5f;
+    private const float TrailPerSecond = 16f;
+    private const float TrailReach = 2f;
 
     private static readonly Vector3 PaleStone = new(0.70f, 0.75f, 0.73f);
     private static readonly Vector3 DarkStone = new(0.42f, 0.48f, 0.47f);
@@ -30,8 +37,12 @@ internal sealed class PetrifiedEffects(World world, ChunkManager chunks, FirePar
 
     private readonly record struct Soak(float Seconds, int Count, Vector3 At);
 
+    // A flyer of the named kind let out at a point, or last seen there
+    private readonly record struct Released(string Name, Vector3 At, float Left);
+
     private Dictionary<ItemDrop, Soak> _soaking = [];
     private Dictionary<ItemDrop, Soak> _next = [];
+    private readonly List<Released> _released = [];
 
     internal void Update(float deltaTime)
     {
@@ -44,7 +55,7 @@ internal sealed class PetrifiedEffects(World world, ChunkManager chunks, FirePar
             // One of the pile is done and the next begins
             if (drop.Count < soak.Count)
             {
-                Break(drop.Position);
+                Break(drop, drop.Position);
                 soak = new Soak(0f, drop.Count, drop.Position);
             }
             var seconds = soak.Seconds + deltaTime;
@@ -52,8 +63,34 @@ internal sealed class PetrifiedEffects(World world, ChunkManager chunks, FirePar
             _next[drop] = new Soak(seconds, drop.Count, drop.Position);
         }
         foreach (var (drop, soak) in _soaking)
-            if (soak.Seconds >= GardenPlayConfig.RestoreSeconds * BrokenShare && !world.Drops.Contains(drop)) Break(soak.At);
+            if (soak.Seconds >= GardenPlayConfig.RestoreSeconds * BrokenShare && !world.Drops.Contains(drop)) Break(drop, soak.At);
         (_soaking, _next) = (_next, _soaking);
+        for (var i = _released.Count - 1; i >= 0; i--)
+        {
+            var released = Trail(_released[i], deltaTime);
+            if (released.Left > 0f) _released[i] = released;
+            else _released.RemoveAt(i);
+        }
+    }
+
+    // One frame of a flyer's lights, thinning out toward their end; a client may see it a moment after its stone broke
+    private Released Trail(Released released, float deltaTime)
+    {
+        var left = released.Left - deltaTime;
+        Mob? flyer = null;
+        var nearest = TrailReach * TrailReach;
+        foreach (var mob in world.Mobs)
+        {
+            if (mob.IsDying || mob.Type.Name != released.Name) continue;
+            var distance = Vector3.DistanceSquared(mob.Position, released.At);
+            if (distance >= nearest) continue;
+            nearest = distance;
+            flyer = mob;
+        }
+        if (flyer == null) return released with { Left = left };
+        if (Random.Shared.NextSingle() < TrailPerSecond * MathUtils.Clamp01(left / TrailSeconds) * deltaTime)
+            particles.Glints(flyer.Position, Random.Shared.Next(3) == 0 ? Gold : Jade, 1, 0.5f, 0f);
+        return released with { At = flyer.Position, Left = left };
     }
 
     private void Shake(ItemDrop drop, float share, float deltaTime)
@@ -65,8 +102,10 @@ internal sealed class PetrifiedEffects(World world, ChunkManager chunks, FirePar
             particles.Glints(drop.Position, Gold, 1, 0.5f, 0f);
     }
 
-    private void Break(Vector3 at)
+    private void Break(ItemDrop drop, Vector3 at)
     {
+        if (ItemRegistry.TryGet(drop.BlockId)?.Petrified?.EntityName is { } name && WildlifeSpecies.Flies(name))
+            _released.Add(new Released(name, at, TrailSeconds));
         debris.Spark(at, PaleStone, 0.25f, BurstChips / 2, 2.6f, ChipSize * 1.3f);
         debris.Spark(at, DarkStone, 0.25f, BurstChips / 2, 2.2f, ChipSize);
         particles.Glints(at, Gold, 6, 0.9f, 0.05f);

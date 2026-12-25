@@ -897,8 +897,10 @@ spreads, drains or mixes, no bucket or pipe takes it, and a pool dug open after 
 `PetrifiedRestorer` (authoritative, owned by `MobDirector`) finds the drops with a `petrified` form lying in it
 (`PetrifiedSoak`), keeps them from being collected, and after `RestoreSeconds` uses up **one** of the pile: an item leaps to
 dry ground (`DryGround`), a mob stands on it (a garden mob through `GardenMobManager.TrySpawnAwake`; with no room for one the
-stone keeps soaking), a key goes to its room (`GardenPuzzles.TakeKey`). Nothing of the show is sent: a client reads the same
-`PetrifiedSoak` off its mirrored drops (`PetrifiedEffects`: the shaking, the chips, the burst). `garden_room` chests hold a
+stone keeps soaking), a flyer comes up over the water where its stone broke, a key goes to its room (`GardenPuzzles.TakeKey`).
+The bird climbs slowly, hangs a moment and only then flies off (`Hummingbird.RiseFromStone`, `GardenPlayConfig.Restored*`), and
+keeps no hours. Nothing of the show is sent: a client reads the same `PetrifiedSoak` off its mirrored drops
+(`PetrifiedEffects`: the shaking, the chips, the burst, and the lights off a flyer of that kind near the break). `garden_room` chests hold a
 petrified thing now and then. Their descriptions only hint ("far too lifelike for a carving"): no text says what to do with
 them, and a new one keeps to that.
 

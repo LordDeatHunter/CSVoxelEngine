@@ -901,7 +901,8 @@ straight up for a ceiling whose air is dark (`Bat.IsDark`, block light under `Ba
 ceiling by position (a flyer keeps clear of one). Whoever a hit could hurt within `BatWakeRangeBlocks` (a hanging
 bat is the only one that heeds anybody), a light or a blow bursts it into flight (`Wake`). Hanging is bit 2 of its
 posture, so a mirror hangs with it. The surface bat does not come out of cave mouths: it just spawns by night. The
-**hummingbird** (`Hummingbird`, jungle days) has a ruby throat and forked tail. It flies the round of a `NectarVisit`: it holds a point for
+**hummingbird** (`Hummingbird`, jungle days) has a ruby throat and forked tail, and is drawn about half a block long, far over
+life size, so it can be seen (`scale` and `Hummingbird*` in `WildlifeConfig` go together). It flies the round of a `NectarVisit`: it holds a point for
 `NectarDwell*`, then darts over the next flower in bloom, a block whose file says `nectar` (`BlockType.Nectar`:
 flower, desert flower, cactus flower, ember bloom), never the one it just left when there is another, or with none
 about to some point near it. The **wind seed** (`WindSeed`, the sky's Meadow islands, groups) only drifts. Its four tuft groups carry radiating filaments and down.

@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Garden.Puzzles;
 
@@ -12,9 +13,9 @@ namespace VoxelEngine.Simulation.Garden.Restoration;
 /// <summary>
 /// Turns petrified things back into what they were (<see cref="Item.Petrified"/>) where they lie in restoring water
 /// (<see cref="BlockType.Restores"/>), on the authoritative side only. A thing soaks for a moment, in which nobody can
-/// collect it, then one of its pile is used up: an item leaps out toward dry ground, a mob stands on it, a key goes to its
-/// waterfall room. The drop is only taken once its result is there, so a mob the world has no room for keeps soaking and a
-/// save in the middle loses nothing. Every client sees the drop shake and vanish by itself
+/// collect it, then one of its pile is used up: an item leaps out toward dry ground, a mob stands on it, a flyer comes up
+/// out of the water where its stone broke, a key goes to its waterfall room. The drop is only taken once its result is
+/// there, so a mob the world has no room for keeps soaking and a save in the middle loses nothing. Every client sees the drop shake and vanish by itself
 /// (<c>Particles/Garden/PetrifiedEffects</c>). Main thread only.
 /// </summary>
 /// <param name="spawnMob">Puts a mob of the named kind down with its feet at a point; false when it cannot.</param>
@@ -62,6 +63,8 @@ internal sealed class PetrifiedRestorer(ChunkManager chunks, DropManager drops, 
             puzzles.TakeKey(cell);
             return true;
         }
+        if (form.EntityName is { } flyer && WildlifeSpecies.Flies(flyer) && DryGround.IsClearOver(chunks, cell))
+            return spawnMob(flyer, new Vector3(cell.X + 0.5f, cell.Y + 1f, cell.Z + 0.5f));
         var dry = DryGround.TryFind(chunks, cell, out var feet);
         if (form.EntityName is { } entity) return dry && spawnMob(entity, feet);
         drops.SpawnAt(form.ItemId, drop.Position + new Vector3(0f, 0.5f, 0f), dry ? TossTo(drop.Position, feet) : null);

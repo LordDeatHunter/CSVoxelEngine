@@ -292,6 +292,9 @@ public static class WildlifeSpecies
     /// <summary>Whether <paramref name="kind"/> is a flyer, which spawns in the air over its column.</summary>
     public static bool Flies(WildlifeKind kind) => Of(kind).Flies;
 
+    /// <summary>Whether <paramref name="name"/> is a species that flies; false for any other entity.</summary>
+    public static bool Flies(string name) => KindOf(name) is { } kind && Flies(kind);
+
     /// <summary>Whether <paramref name="kind"/> is an animal of the sea (<see cref="AquaticAnimal"/>), which spawns
     /// in the water of a column rather than on its ground.</summary>
     public static bool Swims(WildlifeKind kind) => Of(kind).Swims;

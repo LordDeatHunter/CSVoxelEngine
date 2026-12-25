@@ -3,7 +3,8 @@
   // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/garden-falls/. The garden steps find the waterfall of the garden
   // nearest the camera on the run's seed (Dynamic); a garden without one stops the run with a message naming it, and another
   // VOXEL_SEED will do. The pedestal and the key off it, the room (stone but round the water), then each petrified thing thrown into the
-  // pool: three items, a pile of three (one at a time), the bird, the key frame by frame until the small key is up, and last
+  // pool: three items, a pile of three (one at a time), the bird (soaking, breaking open, climbing in its lights, hanging there,
+  // off), the key frame by frame until the small key is up, and last
   // the thornling, which comes out awake.
   "output": "visual/garden-falls",
   "steps": [
@@ -75,10 +76,18 @@
     { "op": "give", "block": "item/petrified_hummingbird" },
     { "op": "wait", "seconds": 0.4 },
     { "op": "throw" },
-    { "op": "wait", "seconds": 2.2 },
-    { "op": "screenshot", "name": "bird-breaks-open" },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "screenshot", "name": "bird-soaking" },
     { "op": "wait", "seconds": 0.8 },
-    { "op": "screenshot", "name": "bird-restored" },
+    { "op": "screenshot", "name": "bird-breaks-open" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "bird-climbs" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "bird-climbs-on" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "bird-hangs" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "bird-off" },
 
     { "op": "give", "block": "item/petrified_key" },
     { "op": "wait", "seconds": 0.4 },
