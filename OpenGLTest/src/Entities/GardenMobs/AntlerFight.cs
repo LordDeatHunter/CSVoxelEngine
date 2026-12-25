@@ -1,0 +1,296 @@
+using System;
+using System.Numerics;
+
+namespace VoxelEngine.Entities.GardenMobs;
+
+/// <summary>
+/// The Antlered One's fight. It stalks one fighter after another round the pillars of its hall, turning slowly, and
+/// answers by where they stand: its antlers sweep whoever is before it, a rearing stomp sends roots out along its heading,
+/// and whoever keeps away gets a charge down a marked lane it never turns out of. A charge that reaches a pillar or a wall
+/// rams its antlers into it: it is stuck there for some seconds, the opening at its back, while the crash's wave and
+/// boulders (<see cref="BoulderFall"/>) cross the hall. Whoever stands behind it too long outside that opening is kicked.
+/// Under half its health it rages: faster, and its stomp fans out. No attack starts while a mark of another still waits to
+/// strike. GL-free.
+/// </summary>
+internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenFight(stag, arena)
+{
+    private enum Stage { Stalking, Squaring, Winding, Charging, Stuck, Acting }
+
+    // A charge with less room than this ahead is a stomp instead
+    private const float LeastRun = 4f;
+    // One far attack in this many is a stomp's roots rather than a charge
+    private const int FarStompEvery = 3;
+    private const int NearStompEvery = 3;
+
+    private readonly AntleredOne _stag = stag;
+    private Stage _stage;
+    private AntlerMove _planned;
+    private IMobTarget? _focus;
+    private int _focusTurn;
+    private int _nearTurn;
+    private int _farTurn;
+    private float _timer;
+    private float _behind;
+    private int _lane;
+    private Vector2 _from;
+    private Vector2 _heading;
+    private float _run;
+    private float _traveled;
+    private bool _crashes;
+
+    // The calm or the enraged pace, as an index into the paired tuning
+    private int Pace => _stag.Raging ? 1 : 0;
+
+    private Vector2 Heading => new(_stag.Heading.X, _stag.Heading.Z);
+
+    /// <inheritdoc />
+    protected override void Begin()
+    {
+        _focus = null;
+        _behind = 0f;
+        _stag.Begin(AntlerMove.Roar);
+        _stage = Stage.Acting;
+    }
+
+    /// <inheritdoc />
+    protected override void Advance(float deltaTime)
+    {
+        _timer -= deltaTime;
+        var camped = AnyoneBehind();
+        _behind = camped && !_stag.Stuck ? _behind + deltaTime : MathF.Max(0f, _behind - deltaTime);
+        switch (_stage)
+        {
+            case Stage.Stalking or Stage.Squaring when !_stag.Raging
+                    && _stag.Health <= _stag.MaxHealth * GardenBossConfig.EnrageShare:
+                _stag.Raging = true;
+                Act(AntlerMove.Enrage);
+                return;
+
+            case Stage.Stalking or Stage.Squaring when camped && _behind >= GardenBossConfig.KickPatienceSeconds
+                    && !AnyBlowPending():
+                _behind = 0f;
+                Strike(AntlerMove.Kick);
+                return;
+
+            case Stage.Stalking:
+                Stalk(deltaTime);
+                return;
+
+            case Stage.Squaring:
+                var faces = _focus == null || _stag.TurnTo(Flat(_focus), Rate, deltaTime);
+                if ((faces || _timer <= 0f) && !AnyBlowPending()) LaunchPlanned();
+                return;
+
+            case Stage.Winding:
+                if (_timer > 0f) return;
+                _stag.Charging = true;
+                _stage = Stage.Charging;
+                return;
+
+            case Stage.Charging:
+                Charge(deltaTime);
+                return;
+
+            case Stage.Stuck:
+                if (_timer > 0f) return;
+                _stag.Stuck = false;
+                Act(AntlerMove.Free);
+                return;
+
+            case Stage.Acting:
+                if (!_stag.IsResting) return;
+                _stage = Stage.Stalking;
+                _timer = GardenBossConfig.At(GardenBossConfig.AttackGapSeconds, Pace);
+                return;
+        }
+    }
+
+    private float Rate => GardenBossConfig.At(GardenBossConfig.TurnRate, Pace);
+
+    // Plays a move that strikes nothing by itself, standing still
+    private void Act(AntlerMove move)
+    {
+        Stand();
+        _stag.Begin(move);
+        _stage = Stage.Acting;
+    }
+
+    private void Stand() => _stag.Place(_stag.Ground, Vector2.Zero);
+
+    // --- Stalking ---
+
+    private void Stalk(float deltaTime)
+    {
+        if (Fighters.Count == 0)
+        {
+            Stand();
+            return;
+        }
+        if (_focus == null || !Holds(_focus)) TakeNextFocus();
+        var to = Flat(_focus!) - _stag.Ground;
+        var distance = to.Length();
+        if (_timer <= 0f && !AnyBlowPending())
+        {
+            Plan(distance, to);
+            return;
+        }
+
+        if (distance <= GardenBossConfig.StalkBlocks)
+        {
+            _stag.TurnTo(Flat(_focus!), Rate, deltaTime);
+            Stand();
+            return;
+        }
+        // It walks where it faces, slower the more it still has to turn
+        var room = GardenBossConfig.AntleredHalfExtent + 0.3f;
+        _stag.TurnTo(Arena.Waypoint(_stag.Ground, Flat(_focus!), room), Rate, deltaTime);
+        var goal = Arena.Waypoint(_stag.Ground, Flat(_focus!), room) - _stag.Ground;
+        var ahead = goal.LengthSquared() < 0.01f ? 1f : MathUtils.Clamp01(Vector2.Dot(Vector2.Normalize(goal), Heading));
+        var velocity = Heading * (GardenBossConfig.At(GardenBossConfig.StalkSpeed, Pace) * ahead);
+        _stag.Place(Arena.Clamp(_stag.Ground + velocity * deltaTime, room), velocity);
+    }
+
+    private bool Holds(IMobTarget target)
+    {
+        foreach (var fighter in Fighters)
+            if (ReferenceEquals(fighter, target)) return true;
+        return false;
+    }
+
+    private void TakeNextFocus() => _focus = Fighters[_focusTurn++ % Fighters.Count];
+
+    // What it does next: by how far its fighter stands and on which side
+    private void Plan(float distance, Vector2 to)
+    {
+        if (distance <= GardenBossConfig.AntlerReach)
+        {
+            var before = distance < 0.1f || Vector2.Dot(to / distance, Heading)
+                >= MathF.Cos(MathUtils.ToRadians(GardenBossConfig.AntlerAimHalfAngleDegrees));
+            _planned = before && ++_nearTurn % NearStompEvery != 0 ? AntlerMove.Antlers : AntlerMove.Stomp;
+        }
+        else
+        {
+            // Whoever keeps farthest off is who it charges
+            _focus = Farthest();
+            _planned = distance >= GardenBossConfig.ChargeMinBlocks && ++_farTurn % FarStompEvery != 0
+                ? AntlerMove.Paw
+                : AntlerMove.Stomp;
+        }
+        Stand();
+        _stage = Stage.Squaring;
+        _timer = GardenBossConfig.SquareSeconds;
+    }
+
+    private bool AnyoneBehind()
+    {
+        foreach (var fighter in Fighters)
+        {
+            var to = Flat(fighter) - _stag.Ground;
+            var distance = to.Length();
+            if (distance <= GardenBossConfig.KickReach && distance > 0.1f && Vector2.Dot(to / distance, Heading)
+                <= -MathF.Cos(MathUtils.ToRadians(GardenBossConfig.KickHalfAngleDegrees))) return true;
+        }
+        return false;
+    }
+
+    // --- Attacks ---
+
+    private void LaunchPlanned()
+    {
+        if (_planned == AntlerMove.Paw && TryWindCharge()) return;
+        Strike(_planned == AntlerMove.Antlers ? AntlerMove.Antlers : AntlerMove.Stomp);
+    }
+
+    // A blow struck where it stands, marked from the start of its wind-up
+    private void Strike(AntlerMove move)
+    {
+        Act(move);
+        if (Fighters.Count > 0) TakeNextFocus();
+        var yaw = AngleOf(Heading);
+        var floor = Arena.OnFloor(_stag.Ground);
+        var impact = _stag.SecondsTo(move, AntleredOne.ImpactEvent);
+        switch (move)
+        {
+            case AntlerMove.Antlers:
+                _stag.Lay(GardenMark.Sector(GardenMarkKind.AntlerSweep, floor, yaw, GardenBossConfig.AntlerReach,
+                    MathUtils.ToRadians(GardenBossConfig.AntlerHalfAngleDegrees), impact));
+                return;
+            case AntlerMove.Kick:
+                _stag.Lay(GardenMark.Sector(GardenMarkKind.HindKick, floor, yaw + MathF.PI, GardenBossConfig.KickReach,
+                    MathUtils.ToRadians(GardenBossConfig.KickHalfAngleDegrees), impact));
+                return;
+            default:
+                _stag.Lay(GardenMark.Disc(GardenMarkKind.Slam,
+                    Arena.OnFloor(_stag.Ground + Heading * GardenBossConfig.StompAhead), GardenBossConfig.StompRadius, impact));
+                LayRoots(yaw, impact);
+                if (!_stag.Raging) return;
+                LayRoots(yaw - MathUtils.ToRadians(GardenBossConfig.StompFanDegrees), impact);
+                LayRoots(yaw + MathUtils.ToRadians(GardenBossConfig.StompFanDegrees), impact);
+                return;
+        }
+    }
+
+    // A line of roots runs out from under its hooves until a pillar or a wall
+    private void LayRoots(float yaw, float impact)
+    {
+        for (var segment = 0; segment < GardenBossConfig.StompSegments; segment++)
+        {
+            var start = _stag.Ground + Toward(yaw) * (GardenBossConfig.StompAhead + GardenBossConfig.StompRadius
+                + segment * GardenBossConfig.SpokeSegmentLength);
+            if (!Arena.IsOpen(start + Toward(yaw) * (GardenBossConfig.SpokeSegmentLength * 0.5f), 0.3f)) return;
+            _stag.Lay(GardenMark.Spoke(Arena.OnFloor(start), yaw, GardenBossConfig.SpokeSegmentLength,
+                GardenBossConfig.SpokeHalfWidth,
+                impact + GardenBossConfig.StompRootSeconds + segment * GardenBossConfig.SpokeStepSeconds));
+        }
+    }
+
+    // --- The charge ---
+
+    // Marks the lane from where it stands along its heading, past its fighter, up to what will stop it; false when there
+    // is no room to run
+    private bool TryWindCharge()
+    {
+        if (_focus == null) return false;
+        var length = MathF.Min(GardenBossConfig.ChargeMaxBlocks,
+            Vector2.Distance(_stag.Ground, Flat(_focus)) + GardenBossConfig.ChargeOvershoot);
+        _heading = Heading;
+        _run = Arena.Run(_stag.Ground, _heading, length, GardenBossConfig.AntleredClearance, out _crashes);
+        if (_run < LeastRun) return false;
+
+        Stand();
+        _from = _stag.Ground;
+        _traveled = 0f;
+        _stag.Begin(AntlerMove.Paw);
+        _timer = _stag.SecondsTo(AntlerMove.Paw, AntleredOne.GoEvent);
+        _lane = _stag.Lay(GardenMark.Lane(Arena.OnFloor(_from), AngleOf(_heading), _run + GardenBossConfig.ChargeBodyBlocks,
+            GardenBossConfig.ChargeHalfWidth, _timer, _run / Speed));
+        _stage = Stage.Winding;
+        return true;
+    }
+
+    private float Speed => GardenBossConfig.At(GardenBossConfig.ChargeSpeed, Pace);
+
+    private void Charge(float deltaTime)
+    {
+        _traveled = MathF.Min(_run, _traveled + Speed * deltaTime);
+        var over = _traveled >= _run;
+        _stag.Place(_from + _heading * _traveled, over ? Vector2.Zero : _heading * Speed);
+        if (!over) return;
+
+        _stag.Lift(_lane);
+        _stag.Charging = false;
+        if (Fighters.Count > 0) TakeNextFocus();
+        if (!_crashes)
+        {
+            Act(AntlerMove.Skid);
+            return;
+        }
+        _stag.Stuck = true;
+        _stag.Begin(AntlerMove.Crash);
+        _stage = Stage.Stuck;
+        _timer = GardenBossConfig.At(GardenBossConfig.StuckSeconds, Pace);
+        _behind = 0f;
+        BoulderFall.Lay(_stag, Arena, Fighters, Arena.OnFloor(_stag.Ground + _heading * GardenBossConfig.ChargeBodyBlocks),
+            GardenBossConfig.CrashWaveLeadSeconds, GardenBossConfig.At(GardenBossConfig.CrashBoulders, Pace), Random);
+    }
+}

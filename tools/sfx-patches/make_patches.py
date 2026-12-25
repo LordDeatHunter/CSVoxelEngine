@@ -1323,6 +1323,139 @@ def _(i, k):
     return patch("", layers, seed=661 + i, master=[hp(70), rev(0.16, 0.08, 260)])
 
 
+# ---------------------------------------------------------------- garden bosses
+# The Old Bloom is wood and wet leaves: it creaks, tears and moans through a hollow stalk. The Antlered One is a stag as
+# big as a house: a red deer's rough, falling roar rather than an elk's bugle, since any call that climbs in pitch read
+# as a power-up jingle
+HOLLOW = [(420, 0.9, 0), (980, 1.2, -2), (2500, 1.8, -7)]
+
+
+def splinter(id, at, ms, rate, gain, hz=(500, 2600)):
+    """Wood giving way: uneven dry cracks, dense at first."""
+    return L(id, parts("burst", env([(0, rate), (ms, 0)]), hz, (5, 32), q=3, jitter=14),
+             env([(0, 1), (ms, 0)]), gain, [bp(1100, 0.5)], start=at)
+
+
+def rustle(id, at, ms, gain, hz=2600):
+    """Big leaves dragged over each other."""
+    return L(id, noise("pink"), env([(0, 0), (ms * 0.3, 1), (ms, 0)]), gain,
+             [bp(hz, 0.7), {"type": "gain", "db": {"random": {"rate_hz": 28, "depth": 9}, "base": -3}}], start=at)
+
+
+def moan(at, hz, ms, glide, gain, id="moan"):
+    """The Old Bloom's voice: a slow breath through a hollow stalk."""
+    return voice(f"{id}{at}", hz, ms, glide, HOLLOW, 0, gain, start=at, rough=0.12, breath=3, tilt=2400, drive=8)
+
+
+@group("old_bloom_hit", 3, -17)
+def _(i, k):
+    # A blow into a living heart: a wet slap on something heavy, sap spattering, fibers snapping. No voice: a short
+    # moan under a blow read as a buzzer
+    return patch("", [
+        thud(210 + 15 * k, 130, 0),
+        L("slap", noise("pink"), env([(0, 1), (55, 0)]), -4, [bp(900 + 90 * k, 0.8)]),
+        L("spray", noise(), env([(0, 1), (30, 0)]), -12, [bp(5200, 0.7)]),
+        splinter("fibers", 15, 190, 90, -3, (900, 5200)),
+        L("spatter", parts("burst", env([(0, 240), (260, 0)]), (420, 1900), (8, 34), q=4, chirp=5), env([(0, 1), (300, 0)]), -5, start=25),
+    ],
+        seed=701 + i, master=[hp(60), shaper(6), rev(0.22, 0.1, 380)])
+
+
+@group("old_bloom_death", 1, -16)
+def _(i, k):
+    # Three moans, each lower, while the stalk creaks; then it gives and the whole flower comes down
+    return patch("", moan(0, 210, 800, [(0, 0), (260, 3), (800, -3)], 0)
+                 + moan(980, 180, 900, [(0, 0), (260, 2), (900, -5)], -2, id="more")
+                 + moan(2100, 150, 1300, [(0, 0), (300, 1), (1300, -9)], -3, id="sink") + [
+        creak("strain", 500, 900, -4, 16, 44),
+        creak("give", 2500, 1300, -1, 20, 70),
+        splinter("snap", 3700, 420, 170, 0),
+        rustle("leaves", 3500, 1000, -5),
+        thud(150, 380, 3, "fall", start=3950),
+        rustle("settle", 4100, 900, -10, 1800),
+    ], seed=711, master=[hp(45), rev(0.34, 0.16, 900)])
+
+
+@group("bloom_cry", 2, -16)
+def _(i, k):
+    # Its roar: air forced out through a hollow stalk, sagging as it goes, all its leaves shivering and its wood straining
+    return patch("", moan(0, 142 + 8 * k, 1500, [(0, 1), (300, 2), (1000, -1), (1500, -7)], -2) + [
+        L("gale", noise("pink"), env([(0, 0), (160, 1), (900, 0.8), (1500, 0)], "linear"), 0,
+          [{"type": "formant", "shift_semitones": 0, "mix": 0.9,
+            "bands": [{"hz": hz, "q": q * 2, "gain_db": db} for hz, q, db in HOLLOW]}, flutter(30, 6)]),
+        rustle("shiver", 120, 1500, -4, 3200),
+        creak("stalk", 60, 900, -3, 22, 60),
+    ], seed=721 + i, master=[hp(60), rev(0.34, 0.16, 850)])
+
+
+@group("bloom_peel", 1, -19)
+def _(i, k):
+    # The guard leaves let go one by one: long wet creaks, a pop at each, leaves dragging open. Nothing sharp: a rest
+    pops = [L(f"pop{n}", noise("pink"), env([(0, 1), (45, 0)]), -4 - n, [bp(520 + 70 * n, 1.2)], start=at)
+            for n, at in enumerate((20, 560, 980, 1400))]
+    return patch("", pops + [
+        creak("first", 0, 780, 0, 24, 58),
+        creak("second", 700, 900, -2, 16, 50, (220, 900)),
+        rustle("open", 200, 1000, -7, 2100),
+        rustle("lie", 1100, 1000, -9, 1700),
+    ] + moan(1300, 130, 900, [(0, 0), (300, 1), (900, -4)], -9, id="sigh"), seed=731, master=[hp(60), rev(0.26, 0.12, 520)])
+
+
+@group("root_burst", 3, -18)
+def _(i, k):
+    # A root through the floor: soil thrown up, the heave under it, wood cracking as it stops
+    return patch("", [
+        thud(170 + 12 * k, 170, 1),
+        L("soil", noise("brown"), env([(0, 0), (6, 1), (180, 0)]), -1, [hp(90), lp(900, slope=24)]),
+        L("clods", parts("burst", env([(0, 360), (260, 0)]), (500, 3400), (4, 24), q=2), env([(0, 1), (300, 0)]), -4),
+        splinter("crack", 55 + 10 * i, 170, 120, -2, (700, 5600)),
+        L("spray", noise(), env([(0, 0), (8, 1), (120, 0)]), -17, [bp(5000, 0.6)]),
+    ], seed=741 + i, master=[shaper(3), rev(0.2, 0.09, 320)])
+
+
+def bellow(at, hz, ms, glide, gain, id="bellow"):
+    """A stag's roar: a rough throat, as much breath as voice, shaking all through."""
+    layers = voice(f"{id}{at}", hz, ms, glide, THROAT, 0, gain, start=at, rough=0.14, breath=2, tilt=2600, drive=10)
+    for layer in layers:
+        layer["fx"].append({"type": "gain", "db": {"random": {"rate_hz": 38, "depth": 8}, "base": -2}})
+    return layers
+
+
+@group("antlered_one_hit", 3, -17)
+def _(i, k):
+    # A blow on a bark hide: a dull knock of wood on something heavy, chips flying, a snort of breath behind it
+    return patch("", [
+        L("bark", modal("wood", 0.8 + 0.06 * k, 0.5, 0.35, modes=24), None, -2),
+        thud(190 + 14 * k, 120, 0),
+        L("tick", noise(), env([(0, 1), (16, 0)]), -12, [bp(5200, 0.7)]),
+        splinter("chips", 8, 110, 90, -6, (900, 5200)),
+        L("snort", noise("pink"), env([(0, 0), (40, 1), (90, 0.5), (240, 0)]), -8, [bp(760 + 60 * k, 0.8)], start=70),
+    ], seed=751 + i, master=[hp(60), shaper(9), rev(0.2, 0.09, 340)])
+
+
+@group("antlered_one_death", 1, -16)
+def _(i, k):
+    # A last roar that breaks, a long breath as its legs fold, then the trees on its head come down with it
+    return patch("", bellow(0, 118, 1000, [(0, 1), (250, 2), (1000, -5)], 0)
+                 + bellow(1100, 92, 1000, [(0, 0), (1000, -7)], -3, id="sink") + [
+        creak("lean", 1700, 800, -3, 18, 60),
+        thud(140, 420, 3, "fall", start=2550),
+        splinter("boughs", 2560, 520, 170, -1),
+        rustle("crowns", 2520, 1100, -5),
+    ], seed=761, master=[hp(45), rev(0.34, 0.16, 900)])
+
+
+@group("antlered_roar", 2, -16)
+def _(i, k):
+    # Two roars run together, the second longer and lower, over a chest that rumbles under both
+    return patch("", bellow(0, 124 + 7 * k, 620, [(0, -1), (120, 2), (620, -3)], -1)
+                 + bellow(560, 112 + 7 * k, 1250, [(0, 0), (200, 2), (800, 0), (1250, -7)], 0, id="long") + [
+        L("chest", noise("brown"), env([(0, 0), (90, 1), (1300, 0.7), (1800, 0)], "linear"), 0,
+          [bp(150, 0.7), {"type": "gain", "db": {"random": {"rate_hz": 24, "depth": 8}, "base": 0}}]),
+        rustle("crowns", 500, 1200, -9, 3000),
+    ], seed=771 + i, master=[hp(55), rev(0.36, 0.17, 950)])
+
+
 only = set(sys.argv[1:])
 for name, builders in G.items():
     if only and name not in only:

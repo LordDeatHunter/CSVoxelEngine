@@ -125,7 +125,7 @@ internal sealed class UiPasses
             var labelTop = TopStripRenderer.LookLabelTop(hasCompass, hasClock, showCoordinates);
             if (boss is { } bar)
             {
-                _owner.Ui.Hud.DrawBossBar(bar.Name, bar.Share, labelTop);
+                _owner.Ui.Hud.DrawBossBar(bar, labelTop);
                 labelTop += HudRenderer.BossBarBlockHeight + BossBarLabelGap;
             }
             // The look-at label (its debug lines ride the profiler overlay, i.e. X)

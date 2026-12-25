@@ -417,7 +417,8 @@ cave mobs) came after it.
   and `EntityAnimatorTests.AWindupFactorDelaysTheBlowByItsFactorAndLeavesTheRestAsAuthored`.
 - **The boss bar** comes from `BossSelection.Nearest` over `World.Mobs` (`MobDirector.RefreshMobs` adds the kings), in
   singleplayer and from a client's mirrors alike, limited by the king's `Mob.BossBarRange`
-  (`SkeletonKingBossBarRangeBlocks`; the sandworm's is unlimited).
+  (`SkeletonKingBossBarRangeBlocks`; the sandworm's is unlimited). A boss with several pools (`Mob.BossBarParts`, the Old
+  Bloom's hearts) has one short bar for each.
 - **Saves and the wire (BT-6)**: `stations.json`'s `TowerData.Altar` (the state's name, absent = Dormant; a Ritual restores
   with the seconds it had left, `TowerData.RitualLeft`, a full timer when absent) and `entities.json`'s king (a `MobData` with `TowerCell` its tower; a
   fading king is not saved): a restore re-binds it through `TowerPlacement.TryGetSite` and `Towers.Track(site).KingHome`

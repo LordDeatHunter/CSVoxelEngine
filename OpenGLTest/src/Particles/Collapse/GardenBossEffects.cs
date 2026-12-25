@@ -1,0 +1,167 @@
+using System;
+using System.Numerics;
+using VoxelEngine.Audio;
+using VoxelEngine.Chunks;
+using VoxelEngine.Content;
+using VoxelEngine.Entities.GardenMobs;
+using VoxelEngine.Juice;
+
+namespace VoxelEngine.Particles.Collapse;
+
+/// <summary>
+/// The cosmetic show of the garden bosses' fights, played from what a body itself reports, so the authoritative world and
+/// a client's mirror show the same with no wire of its own: dust trickles from the ceiling over every disc a boulder will
+/// fall on, chips fly along a running wave's crest, every mark that struck bursts by its kind (torn floor where a root
+/// comes up, splinters of stone where a boulder shatters) with a jolt by the camera's distance and a sound, and the moments
+/// of its clips and its state (<see cref="GardenCue"/>) do likewise. The roots, boulders and thorns themselves are parts of
+/// the body's rig (<see cref="GardenProps"/>). Never built on a headless server. Main thread only.
+/// </summary>
+internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, ChunkManager chunks)
+{
+    private readonly ushort _stoneId = ContentRegistry.RequireBlock("stone").Id;
+    private float _dustDebt;
+
+    /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
+    internal void Update(Vector3 eye, float deltaTime)
+    {
+        var bosses = world.GardenBosses;
+        if (bosses.Count == 0) return;
+        _dustDebt += deltaTime;
+        var dust = _dustDebt >= JuiceConfig.GardenDustSeconds;
+        if (dust) _dustDebt = 0f;
+        for (var i = 0; i < bosses.Count; i++)
+        {
+            var boss = bosses[i];
+            while (boss.TryTakeStruck(out var mark)) Burst(mark, eye);
+            while (boss.TryTakeCue(out var cue)) Play(cue, boss, eye);
+            if (!dust) continue;
+            foreach (var mark in boss.Marks) Trickle(mark);
+        }
+    }
+
+    // What a live mark sheds: ceiling dust over a boulder's disc until it comes loose, chips off a wave's crest
+    private void Trickle(in GardenMark mark)
+    {
+        if (mark is { Kind: GardenMarkKind.Boulder, BoulderHeight: null })
+        {
+            var spot = mark.Origin + new Vector3(Spread(mark.Outer), mark.Inner - 0.2f, Spread(mark.Outer));
+            var (x, y, z) = (spot + new Vector3(0f, 0.7f, 0f)).BlockCell();
+            var rock = chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.IsSolid(id) ? id : _stoneId;
+            debris.Puff(spot, new Vector3(x, y, z), rock, 1, 0.4f, JuiceConfig.GardenDustSize, Random.Shared, chunks.ColumnSource);
+        }
+        else if (mark is { Kind: GardenMarkKind.Shockwave, IsRunning: true })
+        {
+            for (var chip = 0; chip < JuiceConfig.GardenCrestChips; chip++)
+            {
+                var (sin, cos) = MathF.SinCos(Random.Shared.NextSingle() * MathF.Tau);
+                Floor(mark.Origin + new Vector3(cos, 0f, sin) * mark.WaveRadius, 1, 2.2f);
+            }
+        }
+    }
+
+    private static float Spread(float radius) => (Random.Shared.NextSingle() * 2f - 1f) * radius * 0.7f;
+
+    // Chips of whatever the floor is made of at a point, thrown up
+    private void Floor(Vector3 at, int chips, float speed)
+    {
+        var (x, y, z) = (at - new Vector3(0f, 0.5f, 0f)).BlockCell();
+        if (!chunks.TryGetCell(x, y, z, out var id, out _) || id == BlockType.Air) id = _stoneId;
+        debris.Puff(at + new Vector3(0f, 0.15f, 0f), new Vector3(x, y, z), id, chips, speed, JuiceConfig.GardenChipSize,
+            Random.Shared, chunks.ColumnSource, new Vector3(0f, speed, 0f));
+    }
+
+    // A struck mark's burst, by its kind
+    private void Burst(in GardenMark mark, Vector3 eye)
+    {
+        var at = mark.Center;
+        switch (mark.Kind)
+        {
+            case GardenMarkKind.RootWhip or GardenMarkKind.RootSpoke:
+                Floor(at, 9, 3.2f);
+                Shake(JuiceConfig.GardenRootShake, at, eye);
+                world.Sounds.PlayAt(SfxLibrary.RootBurstGroup, at);
+                return;
+            case GardenMarkKind.ThornSeed:
+                debris.Splash(at + new Vector3(0f, 0.2f, 0f), JuiceConfig.GardenLeafColor, 0.8f, 8, 4f, 0.13f);
+                world.Sounds.PlayAt(SfxLibrary.PlantGroup, at);
+                return;
+            case GardenMarkKind.Slam:
+                Floor(at, 34, 5.5f);
+                Shake(JuiceConfig.GardenSlamShake, at, eye);
+                world.Sounds.PlayAt(SfxLibrary.ExplosionGroup, at);
+                return;
+            case GardenMarkKind.Boulder:
+                debris.Puff(at + new Vector3(0f, 0.6f, 0f), at, _stoneId, JuiceConfig.BoulderBurstChips,
+                    JuiceConfig.BoulderBurstSpeed, JuiceConfig.BoulderBurstChipSize, Random.Shared, chunks.ColumnSource);
+                Shake(JuiceConfig.GardenBoulderShake, at, eye);
+                world.Sounds.PlayAt(SfxLibrary.StoneGroup, at);
+                return;
+            case GardenMarkKind.AntlerSweep:
+                Floor(at, 8, 3f);
+                Shake(JuiceConfig.GardenSwingShake, at, eye);
+                world.Sounds.PlayAt(SfxLibrary.SwooshGroup, at);
+                return;
+            case GardenMarkKind.HindKick:
+                Floor(at, 12, 4f);
+                Shake(JuiceConfig.GardenSwingShake, at, eye);
+                world.Sounds.PlayAt(SfxLibrary.StoneGroup, at);
+                return;
+        }
+    }
+
+    // A moment of its clips or its state
+    private void Play(GardenCue cue, GardenBoss boss, Vector3 eye)
+    {
+        var chest = boss.Position + new Vector3(0f, boss.BodyHalfHeight * 0.4f, 0f);
+        switch (cue)
+        {
+            case GardenCue.Roar:
+                debris.Spark(chest, JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 22, 7f, 0.15f);
+                Shake(JuiceConfig.GardenRoarShake, chest, eye);
+                world.Sounds.PlayAt(boss is AntleredOne ? SfxLibrary.AntleredRoarGroup : SfxLibrary.BloomCryGroup, chest);
+                return;
+            case GardenCue.Peel:
+                world.Sounds.PlayAt(SfxLibrary.BloomPeelGroup, chest);
+                return;
+            case GardenCue.Lash:
+                world.Sounds.PlayAt(SfxLibrary.SwooshGroup, chest);
+                return;
+            case GardenCue.HeartLost:
+                debris.Spark(chest, JuiceConfig.GardenHeartColor, boss.BodyHalfExtent, 30, 8f, 0.17f);
+                Shake(JuiceConfig.GardenRoarShake, chest, eye);
+                world.Sounds.PlayAt(SfxLibrary.QuenchGroup, chest);
+                return;
+            case GardenCue.BackHit:
+                var rump = boss.Position - boss.Heading * boss.BodyHalfExtent * 1.3f;
+                debris.Spark(rump, JuiceConfig.GardenHeartColor, 0.4f, 10, 6f, 0.14f);
+                debris.Spark(rump, JuiceConfig.GardenLeafColor, 0.6f, 8, 5f, 0.13f);
+                world.Sounds.PlayAt(SfxLibrary.WoodGroup, rump);
+                return;
+            case GardenCue.Hoof:
+                Floor(boss.Feet + boss.Heading * boss.BodyHalfExtent, 6, 2.6f);
+                Shake(JuiceConfig.GardenRootShake, boss.Feet, eye);
+                world.Sounds.PlayAt(SfxLibrary.StoneGroup, boss.Feet);
+                return;
+            case GardenCue.Ram:
+                var brow = boss.Position + boss.Heading * GardenBossConfig.AntleredClearance;
+                debris.Puff(brow, brow, _stoneId, 26, 6f, JuiceConfig.GardenChipSize, Random.Shared, chunks.ColumnSource);
+                Shake(JuiceConfig.GardenSlamShake, brow, eye);
+                world.Sounds.PlayAt(SfxLibrary.ExplosionGroup, brow);
+                return;
+            case GardenCue.Wilt:
+                debris.Splat(boss.Feet + new Vector3(0f, 1f, 0f), JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 14, 3f, 0.16f);
+                world.Sounds.PlayAt(SfxLibrary.PlantGroup, boss.Feet);
+                return;
+            case GardenCue.Fall:
+                Floor(boss.Feet, 24, 4f);
+                debris.Splat(boss.Feet + new Vector3(0f, 0.6f, 0f), JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 26, 4.5f, 0.18f);
+                Shake(JuiceConfig.GardenSlamShake, boss.Feet, eye);
+                world.Sounds.PlayAt(SfxLibrary.ExplosionGroup, boss.Feet);
+                return;
+        }
+    }
+
+    private void Shake(float strength, Vector3 at, Vector3 eye) =>
+        world.Camera.AddShake(ShakeFalloff.Trauma(strength, JuiceConfig.GardenShakeNearBlocks,
+            JuiceConfig.GardenShakeRangeBlocks, Vector3.Distance(at, eye)));
+}

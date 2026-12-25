@@ -347,6 +347,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         VolcanoRockfall.cs     # the boss's boulders and bombs in flight: launched on a solved arc, gone when their mark lands
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
                                #   strikes and blasts light TNT, ticks their fuses, rolls a blast's natural drops
+      Garden/                  # the Lost Garden's living side, namespace VoxelEngine.Simulation.Garden
+        GardenBossManager.cs   # raises a boss in its hall, runs and bills its fight, keeps its room mobs, reports its defeat once
       Pyramids/                # the desert pyramids' living side, namespace VoxelEngine.Simulation.Pyramids (see "Desert
                                #   pyramids" in layers-and-structures.md)
         PyramidManager.cs      # a record per visited pyramid; raises the pharaoh, wakes sarcophagi, runs the traps,
@@ -501,7 +503,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Hud/                     # HUD widgets: chat, clock, compass, crosshair state,
                                #   toasts, hotbar feedback, look label, tooltips, screenshots
         LookAspects.cs         # the look label's aspect line for the Codex Arcana's holder: amounts when studied, else unstudied
-        BossBarState.cs        # what one frame's boss bar draws: the boss's name and health share (BossSelection)
+        BossBarState.cs        # what one frame's boss bar draws: the boss's name, health share and pools (BossSelection)
         Chat.cs                # ChatKind/ChatMessage (with its optional ChatLink), ChatView (log/input/history, Suggest, the
                                #   Completion) and ChatLayout (with the completion popup's geometry)
         ChatCompletion.cs      # GL-free command autocomplete of the chat input: Sync, Tab cycling (Cycle), the ghost text

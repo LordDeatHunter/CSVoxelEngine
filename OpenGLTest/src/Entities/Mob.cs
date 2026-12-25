@@ -647,6 +647,10 @@ public abstract class Mob
     /// a boss bound to an arena (the Skeleton King) shows its bar only nearby.</summary>
     public virtual float BossBarRange => float.PositiveInfinity;
 
+    /// <summary>What a boss's bar is split into when it has several pools, each with its share left (0..1): one short bar
+    /// each. Null, the usual, is one whole bar.</summary>
+    public virtual IReadOnlyList<float>? BossBarParts => null;
+
     /// <summary>Whether this mob is undead (the tower's skeletons): gear with undead damage hits it harder.</summary>
     public virtual bool IsUndead => false;
 

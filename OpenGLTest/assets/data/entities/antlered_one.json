@@ -1,0 +1,14 @@
+{
+  "name": "Antlered One",
+  "hitSfx": "antlered_one_hit",
+  "deathSfx": "antlered_one_death",
+  // The Lost Garden's other boss (AntleredOne): a huge mossy stag with trees for antlers. Its front turns nearly every
+  // blow and its back takes them whole, so its pool is hit at less than full strength most of the fight; the players in
+  // the hall scale it when it wakes (GardenBossConfig).
+  "blood": { "color": [255, 174, 60] },
+  "hp": 4200,
+  "thornProof": true,
+  "loot": "antlered_one",
+  "emissive": 1.0,
+  "model": "assets/models/entity/antlered_one.bbmodel"
+}

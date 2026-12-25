@@ -285,6 +285,27 @@ public static class JuiceConfig
     public const float TowerDebrisBurstShake = 0.15f;
     public const float TowerDebrisBurstShakeNearBlocks = 3f;
     public const float TowerDebrisBurstShakeRangeBlocks = 20f;
+    // --- The garden bosses' show (GardenBossEffects, GardenGroundMarks). Standing thorns are marked in GardenThornColor, every
+    // blow in the blow color. Dust falls from the ceiling over a boulder's disc and chips fly off a wave's crest every
+    // GardenDustSeconds; leaves (GardenLeafColor) and heart sap (GardenHeartColor) fly off the bodies. The enraged Antlered
+    // One is mixed toward GardenRageColor by GardenRageTint. Each shake is the trauma within GardenShakeNearBlocks, fading
+    // out to GardenShakeRangeBlocks. Cosmetic: singleplayer and a client, never a server. ---
+    public static readonly System.Numerics.Vector3 GardenThornColor = new(0.72f, 0.25f, 0.85f);
+    public static readonly System.Numerics.Vector3 GardenLeafColor = new(0.45f, 0.72f, 0.22f);
+    public static readonly System.Numerics.Vector3 GardenHeartColor = new(1f, 0.42f, 0.35f);
+    public static readonly System.Numerics.Vector3 GardenRageColor = new(1f, 0.45f, 0.15f);
+    public const float GardenRageTint = 0.16f;
+    public const float GardenDustSeconds = 0.07f;
+    public const float GardenDustSize = 0.09f;
+    public const float GardenChipSize = 0.13f;
+    public const int GardenCrestChips = 5;
+    public const float GardenShakeNearBlocks = 9f;
+    public const float GardenShakeRangeBlocks = 40f;
+    public const float GardenRootShake = 0.08f;
+    public const float GardenSwingShake = 0.16f;
+    public const float GardenBoulderShake = 0.2f;
+    public const float GardenSlamShake = 0.5f;
+    public const float GardenRoarShake = 0.4f;
     // --- The Magma Elemental's show (VolcanoBossEffects, MagmaGroundMarks). Its telegraphs are ground marks in the
     // blow color (TelegraphBlowColor); the ring where it will surface is MagmaSurfacingColor, dark against the lava.
     // Its body is tinted (MagmaElemental.BodyTint): toward MagmaHotColor as a wind-up runs (up to MagmaWindupTint),

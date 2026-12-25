@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.PyramidMobs;
@@ -104,11 +105,12 @@ internal sealed class ServerBroadcasts
 
         using var writer = new PacketWriter(NetMessage.EntityList);
         // A sandworm also sends its body segments, and the point it will surface at (or slam, or ring) while it has one,
-        // and a Magma Elemental its live ground marks: entries sharing its id
+        // and a Magma Elemental or a garden boss its live ground marks: entries sharing its id
         var wormExtras = 0;
         for (var i = 0; i < mobs.Count; i++)
         {
             if (mobs[i] is MagmaElemental marked) wormExtras += marked.Marks.Count;
+            if (mobs[i] is GardenBoss rooted) wormExtras += rooted.Marks.Count;
             if (mobs[i] is Galeraptor { Mark: not null }) wormExtras++;
             if (mobs[i] is not Sandworm worm) continue;
             wormExtras += worm.Chain.Count - 1;
@@ -143,6 +145,8 @@ internal sealed class ServerBroadcasts
                 Animal animal => NetEntity.KindOf(animal.Kind),
                 Goblin { IsChieftain: true } => NetEntityKind.GoblinChieftain,
                 TrainingDummy => NetEntityKind.TrainingDummy,
+                OldBloom => NetEntityKind.OldBloom,
+                AntleredOne => NetEntityKind.AntleredOne,
                 _ => NetEntityKind.Goblin,
             };
             // The int field is a goblin's ammo, a slime's size and a realm mob's attack count (NetEntity)
@@ -171,18 +175,24 @@ internal sealed class ServerBroadcasts
                 Animal animal => animal.NetPosture,
                 Galeraptor raptor => raptor.PackNet(),
                 TrainingDummy dummy => dummy.NetSway,
+                GardenBoss garden => garden.PackNet(),
                 _ => 0,
             };
             // A dummy is always whole, so its health field carries the number on its sign
             var health = mob is TrainingDummy { Meter: var meter }
                 ? (int)MathF.Round(MathF.Min(meter.Dps, NetEntity.DpsMax) * NetEntity.DpsSteps)
                 : mob.Health;
+            // The Old Bloom never moves: its velocity field carries its hearts
+            var vector = mob is GardenBoss hearted ? hearted.NetVector : mob.Velocity;
             NetEntityCodec.Write(writer, new NetEntity(kind, IdFor(mob), mob.Position, mob.Facing, health, ammo,
-                itemField, mob.Velocity, mob.Effects.Mask, Danger: RegionDanger.Pack(mob.CarriedTier, mob.IsChampion, mob.Trait),
+                itemField, vector, mob.Effects.Mask, Danger: RegionDanger.Pack(mob.CarriedTier, mob.IsChampion, mob.Trait),
                 Guard: mob.Guard?.NetFlags ?? 0, Bond: BondOf(mob)));
             if (mob is MagmaElemental boss)
                 foreach (var mark in boss.Marks)
                     NetEntityCodec.Write(writer, NetMagmaMark.Pack(IdFor(mob), mark));
+            if (mob is GardenBoss striking)
+                foreach (var mark in striking.Marks)
+                    NetEntityCodec.Write(writer, NetGardenMark.Pack(IdFor(mob), mark));
             if (mob is Galeraptor { Mark: { } swept })
                 NetEntityCodec.Write(writer, NetRaptorMark.Pack(IdFor(mob), swept));
             if (mob is not Sandworm sandworm) continue;

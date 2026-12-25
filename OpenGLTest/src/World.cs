@@ -17,6 +17,7 @@ using VoxelEngine.Simulation.Weathering;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Crawlers;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.PyramidMobs;
@@ -52,6 +53,7 @@ using VoxelEngine.Simulation.Igloos;
 using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Pyramids;
@@ -111,6 +113,7 @@ public class World
     private readonly SkeletonManager? _skeletons;
     private readonly SkeletonKingManager? _kings;
     private readonly SandwormManager? _sandworms;
+    private readonly GardenBossManager? _gardenBosses;
     private readonly SaplingManager _saplings = new();
     // The sapling clock's grow callback, built once: a method group allocates a delegate each time it is converted
     private Func<string, int, int, int, int, TreeGrowthResult>? _growTree;
@@ -509,6 +512,12 @@ public class World
     /// <summary>The Skeleton King manager, or null without its content (the tests' and the altar's seam).</summary>
     internal SkeletonKingManager? SkeletonKingManager => _kings;
 
+    /// <summary>The Lost Garden's live bosses, feeding the entity and shadow passes.</summary>
+    public IReadOnlyList<GardenBoss> GardenBosses => _gardenBosses?.Mobs ?? [];
+
+    /// <summary>The garden bosses' manager, or null without their content (the garden's and the tests' seam).</summary>
+    internal GardenBossManager? GardenBossManager => _gardenBosses;
+
     /// <summary>The live sandworm boss, if any (plus one playing its death), feeding the entity and shadow passes.</summary>
     public IReadOnlyList<Sandworm> Sandworms => _sandworms?.Worms ?? [];
 
@@ -693,6 +702,10 @@ public class World
                 _kings = new SkeletonKingManager(kingType, _mobCaps);
             if (EntityRegistry.TryGet(Sandworm.EntityName) is { } wormType)
                 _sandworms = new SandwormManager(wormType, _mobCaps);
+            var bloomType = EntityRegistry.TryGet(OldBloom.EntityName);
+            var stagType = EntityRegistry.TryGet(AntleredOne.EntityName);
+            if (bloomType != null || stagType != null)
+                _gardenBosses = new GardenBossManager(bloomType, stagType, _mobCaps);
             // The per-job components: each only stores its references here and reads this world lazily
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
             FluidPipes = new FluidPipeManager(_kilns, _casting);
@@ -772,7 +785,7 @@ public class World
             Caster = new SpellCaster(this, clientMode);
             StaffTips = new Magic.Tip.StaffTips(this);
             ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, _tntManager, _falling, _slimes, _goblins, _hellMobs,
-                _skyMobs, _wildlife, _caveMobs, _skeletons, _kings, _sandworms, _campfires, _querns, _kilns, _casting, _debris, _health, _remotePlayers, clientMode, serverMode);
+                _skyMobs, _wildlife, _caveMobs, _skeletons, _kings, _sandworms, _gardenBosses, _campfires, _querns, _kilns, _casting, _debris, _health, _remotePlayers, clientMode, serverMode);
             Persistence = new WorldPersistence(this, saveStore, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _wildlife, _caveMobs, _skeletons,
                 _kings, _sandworms, _health, serverMode, savedPlayer, savedEntities, _campfires, _querns, _kilns, _casting, savedStations,
                 new InFlightSaves(_tntManager, _falling, Throws.Thrown, _toppling));
@@ -785,7 +798,7 @@ public class World
             var statusBlocks = clientMode
                 ? null
                 : new StatusEffectBlockWriter(_chunkManager, _fluidManager, _leafDecay, _falling) { Fires = Fires, FireHost = FireHost };
-            Director = new MobDirector(this, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _caveMobs, _skeletons, _kings, _sandworms,
+            Director = new MobDirector(this, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _caveMobs, _skeletons, _kings, _sandworms, _gardenBosses,
                 _debris, serverMode ? null : _fire, _health, _mobs, serverMode, clientMode, statusBlocks, _campfires,
                 _mobCaps, _wildlife);
             Spells = statusBlocks == null
@@ -1538,6 +1551,7 @@ public class World
         _caveMobs?.AnimateMirrors((float)deltaTime, _debris);
         _skeletons?.AnimateMirrors((float)deltaTime, _debris);
         _kings?.AnimateMirrors((float)deltaTime, _debris);
+        _gardenBosses?.AnimateMirrors((float)deltaTime, _debris);
         _sandworms?.AnimateMirrors((float)deltaTime, _chunkManager);
         Dummies.AnimateMirrors((float)deltaTime);
         // The server's primed TNT and falling cubes glide on between its snapshots, and a falling cube shoves this

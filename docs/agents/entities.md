@@ -187,7 +187,7 @@ least 1) every `MobLavaTickSeconds` with the hit flash, leaving it clears the pa
 death it causes rolls the loot as usual (`MobLavaTests`). **Suffocation**: the same call takes
 `MobSuffocationDamageShare` of its health every `MobSuffocationTickSeconds` off a mob whose head (`Mob.BreathPoint`; the
 middle of a crawler) is stuck in a block (`BodyCollision.HeadStuck`); ambient critters and bodies that move through the
-ground (`Mob.Suffocates`: the sandworm, the Magma Elemental) are exempt (`SuffocationTests`). `visual-examples/mob-hazards.json`
+ground (`Mob.Suffocates`: the sandworm, the Magma Elemental, the garden bosses) are exempt (`SuffocationTests`). `visual-examples/mob-hazards.json`
 (`VOXEL_TIME=147`) films the falls and the lava bath. **Body collision**: after the managers run,
 `MobSeparation.Separate` (called by `World.Update` over the rebuilt `World.Mobs`) pushes every two
 living mobs whose body boxes overlap apart along the shallower horizontal axis, each taking half unless
@@ -479,6 +479,11 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   (sideways toward +X; play it backwards to go the other way), `pinch` with `impact`, `threaten` (a loop: claws up,
   the body reared), `hurt` and `death`. Only `idle`, `walk`, `scuttle` and `death` key the legs. The game plays
   `idle`, `walk`, `threaten` (once, as an action), `pinch` and `death`; `scuttle` is unused (`plans/TODO.md` `P-61`).
+- **Old Bloom** and **Antlered One** (`OldBloom`, `AntleredOne`): the Lost Garden's bosses (see "Lost Garden bosses" in
+  `realm-mobs.md`). The Bloom is about 5 blocks tall and 10 wide with its roots: a stalk with three hearts under guard
+  petals (`Guard_n`), a crown of seven petals (`Petal_n`) and lantern tendrils; a dead heart's part gives way to its dark
+  twin (`HeartDead_n`). The stag stands about 9 blocks to the tops of the trees it has for antlers (`AntlerR/L`), its front
+  bark and stone, its rump an open glowing wound: the weak side. Both rigs also hold the things their attacks raise.
 - **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 5000, immune to `burning`, `lavaProof`): the volcano
   dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall on a 3-block foot of melt (`foot_1..3`, three more tiers of the skirt, each wider and a little turned, the last widest where the lava cuts it, their sides cut from the skirt's own plates; and `waist_core`, which closes the joint of waist and skirt in a lean; both built by `tools/build-magma-elemental-foot.py`; the rig is drawn `StandRise` over
   the lava, so the foot reaches down into it), legless: a molten column on a flared, stepped foot, a plated chest with a glowing core, a basalt-framed head and long clawed arms.

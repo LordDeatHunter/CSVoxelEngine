@@ -570,6 +570,51 @@ before that player falls and takes about 5-6 of theirs; the pharaoh about 60-120
 - Known gaps: no sounds of their own yet (existing ones stand in); the sandstorm has no particles; the numbers are first
   guesses.
 
+### Lost Garden bosses
+
+One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or the **Antlered One**. Tuning for both:
+`Config/GardenBossConfig`; damages: `GardenBlows`. The bodies and fights are in `Entities/GardenMobs/`, the manager in
+`Simulation/Garden/GardenBossManager`. Both are `thornProof` and made for the magmasteel kit (`ZoneLadderTests`, zone 8).
+
+- **The hall** is a `GardenArena`: floor middle, half widths, ceiling row and pillar boxes, plain data the dungeon hands over
+  with `GardenBossManager.TryRaise(entityName, arena)`. A boss placed by hand (the `spawn` op, a test) makes its own from
+  the blocks around it (`GardenArenaSurvey`: a flood fill at chest height, up to 22 blocks out).
+- **The manager** raises one living boss to a hall, ticks its fight, bills the fight's blows and calls `Defeated(entityName,
+  arena)` once per death. A boss sleeps (`Dormant`, no boss bar, unhurt) until a fighter is within `WakeRadius` of the
+  middle or strikes it, its pool then scaled by the players in the hall (`HealthPerExtraPlayer` each). With the hall empty
+  for `ResetSeconds` it heals and sleeps in the middle again. A blow from outside the hall counts for nothing. It is never
+  saved: whoever owns the dungeon raises it again.
+- **Three classes share the job**, as for the Magma Elemental. `GardenBoss` is the body, the same on both sides: clips
+  counted with the attacks, its state packed for the wire, its live marks. `GardenFight` (`BloomFight`, `AntlerFight`) is
+  the authoritative side: who is in the hall, what each mark strikes, what the body does next. `GardenBossEffects` is the
+  show, played from struck marks and clip cues (`GardenCue`), so a client needs no wire of its own for it.
+- **Ground marks** (`GardenMark`): every blow is one, laid when it is announced, at least `MinAnnounceSeconds` ahead, never
+  moved. A mark strikes at its end, or does its work through its `Run` (a wave, the vine, a charge, standing thorns). What
+  comes out of the floor or off the ceiling is posed from the marks too: roots, thorns, boulders, seeds and the vine are
+  parts of the boss's own rig (`GardenProps`, groups `Root_1`, `Root_2`...), so a boulder can only land in its disc.
+- **The boulder fall** (`BoulderFall`), shared: a ring runs out over the floor (jump it), dust trickles over marked discs and
+  boulders drop on them, under the fighters first; they shatter and leave nothing.
+- **Old Bloom** (`old_bloom.json`, hp 3300): rooted in the middle, never turns. Its health is three hearts of a third each,
+  a third of a turn apart. Covered, nothing hurts it. A turn is every attack its phase knows, the quake last, then its
+  petals peel slowly open (`Open`) and it rests `BloomRestSeconds`; a blow then lands on the living heart that looks toward
+  the striker and never spills past it. A heart's death covers the others at once and starts the next phase: thorn seeds
+  join from the second, lines of roots from the third, all faster. The quake's boulders grow in number as its health falls
+  (`BloomFight.BouldersAt`). The boss bar shows a bar per heart (`Mob.BossBarParts`).
+- **Antlered One** (`antlered_one.json`, hp 4200): a blow's share goes by the side it comes from (`ShareFrom`: front, side,
+  back), for arrows and spells by where they come from. It stalks one fighter after another round the pillars and charges
+  the farthest down a marked lane it never turns out of; one that ends at a pillar or a wall sticks it there for
+  `StuckSeconds`, its back open, while the boulder fall runs. Close by it sweeps its antlers or stomps up a line of roots;
+  whoever stays behind it past `KickPatienceSeconds` is kicked, except while it is stuck. Under half its health it rages:
+  faster, its stomp fans into three lines. It keeps `AddsKept` `moss_boar`s through `SpawnAdd`, with a pause after each
+  death (`GardenAdds`); they are sent away without loot on its death or reset. Unset, it calls none.
+- **Models**: `tools/generate-garden-boss-models.py [old_bloom] [antlered_one]` over `tools/garden_boss_kit.py`; both
+  deterministic, with their glow masks. Sounds: `old_bloom_*`, `bloom_*`, `antlered_*` and `root_burst`.
+- **Plumbing**: `World.GardenBosses`, `World.GardenBossManager`, the `spawn` op, DevStudio's ENTITIES tab, the entity kinds
+  `OldBloom`, `AntleredOne` and `GardenMark` (see "The garden bosses' fights" in `multiplayer.md`).
+- Tests: `BloomFightTests`, `AntlerFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in
+  `NetworkEntitySyncTests`, `GameServerTests` and `BossSelectionTests`. `visual-examples/garden-bosses.json`
+  (`VOXEL_TIME=147`) films both in halls of plain blocks.
+
 ### Mob guards
 
 Any rigged mob whose entity file names a `guard` (CB-7, CB-11, CB-12) raises one: `EntityLoader.ParseGuard` maps

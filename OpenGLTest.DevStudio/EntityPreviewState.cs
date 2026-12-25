@@ -8,6 +8,7 @@ using VoxelEngine.Content.Models;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Dummies;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.Posing;
@@ -398,6 +399,9 @@ public sealed class EntityPreviewState : IPreviewDriver
         boss?.MirrorNet(MagmaElemental.StateShowing(Mode), 0f);
         if (stance && boss!.IsSubmerged != (Mode == MagmaElemental.UnderClip) && !boss.Animation.IsActionPlaying)
             boss.MirrorMove(Mode == MagmaElemental.UnderClip ? MagmaMove.Submerge : MagmaMove.Emerge);
+        // So is a garden boss's: asleep, the bloom's petals open, the stag galloping or stuck
+        var garden = mob as GardenBoss;
+        stance |= garden?.PreviewStance(Mode) == true;
 
         if (string.Equals(Mode, DeathMode, StringComparison.OrdinalIgnoreCase))
         {
@@ -437,8 +441,9 @@ public sealed class EntityPreviewState : IPreviewDriver
                 _rest -= dt;
                 if (_rest <= 0f)
                 {
-                    // The elemental's clips are told to it as a mirror's attack count tells them, wind-up stretch and all
+                    // A boss's clips are told to it as a mirror's attack count tells them, wind-up stretch and all
                     if (boss != null) boss.MirrorMove(move);
+                    else if (garden != null) garden.PreviewMove(Mode);
                     else mob.Animation.Play(Mode);
                     _rest = RestFor(RestBetweenPlays);
                 }
@@ -622,6 +627,10 @@ public sealed class EntityPreviewState : IPreviewDriver
             elemental.MirrorMove(MagmaMove.Emerge);
             return elemental;
         }
+        if (string.Equals(type.Name, OldBloom.EntityName, StringComparison.OrdinalIgnoreCase))
+            return FirstSeen(new OldBloom(type, Vector3.Zero));
+        if (string.Equals(type.Name, AntleredOne.EntityName, StringComparison.OrdinalIgnoreCase))
+            return FirstSeen(new AntleredOne(type, Vector3.Zero));
         if (Spider.KindOf(type.Name) is { } spider)
             return new Spider(type, Vector3.Zero, tier: 0, spider, spawnIn);
         if (string.Equals(type.Name, Scorpion.EntityName, StringComparison.OrdinalIgnoreCase))
@@ -629,6 +638,13 @@ public sealed class EntityPreviewState : IPreviewDriver
         if (string.Equals(type.Name, TrainingDummy.EntityName, StringComparison.OrdinalIgnoreCase))
             return new TrainingDummy(type, Vector3.Zero, yaw: 0f, spawnIn);
         return WildlifeSpecies.Create(type, Vector3.Zero, spawnIn);
+    }
+
+    // As a mirror that has seen the boss once: the next count it is told plays its move
+    private static GardenBoss FirstSeen(GardenBoss boss)
+    {
+        boss.MirrorAttackCount(0);
+        return boss;
     }
 
     private Slime NewSlime() => new(Selected!, SlimeStart);

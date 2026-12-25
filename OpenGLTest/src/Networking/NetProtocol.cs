@@ -699,6 +699,8 @@ public static class NetFraming
     /// 189: the Lost Gardens. The station snapshot carries the gardens players came near
     /// (<c>GardenManager.WriteNet</c>, between the pyramids and the charcoal piles) and the inventory snapshot the gardens
     /// the player marked (<c>InventoryData.GardenMarks</c>); an older peer would misread the station snapshot.
+    /// 191: the Lost Garden's bosses, <see cref="NetEntityKind.OldBloom"/> and <see cref="NetEntityKind.AntleredOne"/>, and
+    /// their ground marks (<see cref="NetGardenMark"/>) in the entity list; an older client would ignore them.
     /// 192: the Lost Garden's rewards. The intent <see cref="NetIntentKind.HookStrike"/>;
     /// <see cref="NetMessage.PlayerState"/> ends with whether the player's glider is open (a byte), refused by
     /// <see cref="NetMessage.GlideRefused"/>; and each <see cref="NetMessage.PlayerList"/> entry carries, after the hook's

@@ -1,0 +1,28 @@
+{
+  // The Old Bloom's boss table: its living staff always, one of the garden's two shared rewards always, and magmasteel.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [ { "item": "item/living_staff" } ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/leaf_glider" },
+        { "item": "item/vine_whip" }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [ { "item": "item/magmasteel_ingot", "count": { "min": 5, "max": 9 } } ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.7,
+      "entries": [
+        { "item": "block/sapphire_crystal", "weight": 1, "count": { "min": 1, "max": 2 } },
+        { "item": "item/mana_draught", "weight": 2, "count": { "min": 2, "max": 4 } }
+      ]
+    }
+  ]
+}

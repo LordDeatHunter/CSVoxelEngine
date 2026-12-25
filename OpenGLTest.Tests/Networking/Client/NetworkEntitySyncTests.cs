@@ -7,6 +7,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.PyramidMobs;
@@ -973,6 +974,91 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.False(boss.TryTakeStruck(out _));
         Assert.True(boss.IsSubmerged);
         Assert.Same(boss, Assert.Single(_world.CaveMobs));
+    }
+
+    [Fact]
+    public void TheOldBloomMirrorsItsHeartsItsPetalsAndItsMarksFromTheWire()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var at = new Vector3(4f, 60f, 4f);
+        var source = new OldBloom(EntityRegistry.Require(OldBloom.EntityName), at);
+        NetEntity Boss(BloomMove move) =>
+            new(NetEntityKind.OldBloom, 7, at, 0f, source.Health, (int)move, source.PackNet(), source.NetVector);
+
+        _world.ClientMirror.ApplyNetworkEntities([Boss(BloomMove.Rise)]);
+        var boss = Assert.IsType<OldBloom>(Assert.Single(_world.GardenBosses));
+        Assert.True(boss.Dormant);
+        Assert.False(boss.IsBoss);
+
+        // Awake for two players and open, its pool and its hearts are the server's
+        source.Wake(2);
+        source.Open = true;
+        _world.ClientMirror.ApplyNetworkEntities([Boss(BloomMove.Peel)]);
+        Assert.True(boss.IsBoss);
+        Assert.True(boss.Open);
+        Assert.Equal(source.MaxHealth, boss.MaxHealth);
+        Assert.Equal(source.BossBarParts, boss.BossBarParts);
+        Assert.True(boss.Animation.IsPlaying(OldBloom.ClipOf(BloomMove.Peel)));
+        while (boss.TryTakeCue(out _)) { }
+
+        // A heart dies there: it goes dark here, its burst shown once, and the petals close
+        var side = at + OldBloom.HeartSide(1) * 4f;
+        source.TakeDamage(source.ScaleDamage(source.MaxHealth, side));
+        var mark = GardenMark.Disc(GardenMarkKind.RootWhip, at + new Vector3(6f, 0f, 0f), 1.6f, 1f) with { Id = 5 };
+        _world.ClientMirror.ApplyNetworkEntities([Boss(BloomMove.Shriek), NetGardenMark.Pack(7, mark)]);
+        Assert.Equal(source.DeadHearts, boss.DeadHearts);
+        Assert.Equal(0, boss.HeartHealth(1));
+        Assert.Equal(source.Health, boss.Health);
+        Assert.False(boss.Open);
+        Assert.True(boss.TryTakeCue(out var cue));
+        Assert.Equal(GardenCue.HeartLost, cue);
+        Assert.Equal(at, boss.Position);
+
+        // The mark runs down by itself between snapshots, and leaving the list then is its strike
+        Assert.Equal(mark.Kind, Assert.Single(boss.Marks).Kind);
+        boss.AnimateMirror(0.9f);
+        Assert.False(boss.TryTakeStruck(out _));
+        _world.ClientMirror.ApplyNetworkEntities([Boss(BloomMove.Shriek)]);
+        Assert.Empty(boss.Marks);
+        Assert.True(boss.TryTakeStruck(out var struck));
+        Assert.Equal(mark.Id, struck.Id);
+        Assert.Same(boss, Assert.Single(_world.GardenBosses));
+    }
+
+    [Fact]
+    public void TheAntleredOneMirrorsItsStanceAndTheHitsOnItsBackFromTheWire()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var at = new Vector3(4f, 60f, 4f);
+        var source = new AntleredOne(EntityRegistry.Require(AntleredOne.EntityName), at);
+        source.Wake(1);
+        NetEntity Boss(AntlerMove move) =>
+            new(NetEntityKind.AntleredOne, 7, at, source.Facing, source.Health, (int)move, source.PackNet(), Vector3.Zero);
+
+        // A client that joins mid-fight replays nothing, neither a clip nor a hit it did not see
+        source.Raging = true;
+        source.TakeDamage(source.ScaleDamage(100, at - source.Heading * 3f));
+        _world.ClientMirror.ApplyNetworkEntities([Boss(AntlerMove.Stomp)]);
+        var boss = Assert.IsType<AntleredOne>(Assert.Single(_world.GardenBosses));
+        Assert.True(boss.Raging);
+        Assert.False(boss.Animation.IsActionPlaying);
+        Assert.False(boss.TryTakeCue(out _));
+
+        source.Stuck = true;
+        source.TakeDamage(source.ScaleDamage(100, at - source.Heading * 3f));
+        _world.ClientMirror.ApplyNetworkEntities([Boss(AntlerMove.Crash)]);
+        Assert.True(boss.Stuck);
+        Assert.Equal(source.Health, boss.Health);
+        Assert.True(boss.Animation.IsPlaying(AntleredOne.ClipOf(AntlerMove.Crash)));
+        Assert.True(boss.TryTakeCue(out var cue));
+        Assert.Equal(GardenCue.BackHit, cue);
+
+        _world.ClientMirror.ApplyNetworkEntities([]);
+        Assert.Empty(_world.GardenBosses);
     }
 
     [Fact]

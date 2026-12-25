@@ -369,6 +369,7 @@ OpenGLTest/
                                #   the mount reach, the ride's accelerations and gravity, the server's ride slack
       SpawnBoostConfig.cs      # the spawn boosts: the place judge's cadence and radii, each boost's interval, headroom, ring and group
       MagmaElementalConfig.cs  # the Magma Elemental's body, stations, phases, timings and every attack's reach and damage
+      GardenBossConfig.cs      # the Lost Garden's bosses: bodies, hearts, damage by side, pace, every attack's tell and reach, the boulder fall
       GaleraptorConfig.cs      # the galeraptor's body, flight, turns, enrage and every attack's tell, reach and damage
       FireConfig.cs            # block fires: the wood and kindling burn defaults, the fire tick, spread chance, tries and vigor,
                                #   the caps, rain's douse and spread factors, the spark, and the look's budgets (lights, embers, draw reach)
@@ -1012,6 +1013,26 @@ OpenGLTest/
         MagmaBlow.cs           # a blow the fight landed, for the manager to bill
         MagmaFall.cs           # a boulder or bomb the fight set flying
         MagmaCue.cs            # the clip moments the show answers (surface, roar, death burst)
+      GardenMobs/              # the Lost Garden's bosses (see "Lost Garden bosses" in realm-mobs.md)
+        GardenArena.cs         # the hall as plain data: walls, ceiling, pillars; open floor, clamping, runs, ways round a pillar
+        GardenPillar.cs        # one pillar's footprint
+        GardenArenaSurvey.cs   # makes a hall from the blocks round a boss placed by hand
+        GardenBoss.cs          # what both bodies share on both sides: sleep, marks, cues, the wire, posing their props
+        GardenFight.cs         # what both fights share (authoritative): who is in the hall, what marks strike, wake and reset
+        GardenMark.cs          # one ground mark: outline, warning and run; Covers and its GroundMark
+        GardenMarkKind.cs      # what a mark announces
+        GardenBlow.cs          # a blow a fight landed, for the manager to bill
+        GardenBlows.cs         # each mark kind's damage, block kind and throw
+        GardenCue.cs           # the moments the show answers
+        GardenProps.cs         # poses the rig's roots, thorns, boulders, seeds and vine from the marks
+        GardenAdds.cs          # the clock of the room mobs a boss keeps: the cap, the pause, where one comes in
+        BoulderFall.cs         # the shared shockwave and the marked boulders after it
+        OldBloom.cs            # the rooted flower: three hearts, petals, whom a blow finds
+        BloomFight.cs          # its turns of attacks, the peel and the rest, a heart's death
+        BloomMove.cs           # its clips in attack-count order
+        AntleredOne.cs         # the stag: damage by the side of the blow, stuck, charging, raging
+        AntlerFight.cs         # its stalking, charge, crash, sweep, stomp and kick
+        AntlerMove.cs          # its clips in attack-count order
       PyramidMobs/             # the desert pyramid's undead (see "Desert pyramid mobs" in realm-mobs.md)
         Mummy.cs               # the slow, tough melee brute with a lunge; rises from a sarcophagus or out of the sand,
                                #   sinks by day once its leave is spent; undead, weak to fire

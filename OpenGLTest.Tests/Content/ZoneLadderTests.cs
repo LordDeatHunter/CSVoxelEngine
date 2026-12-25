@@ -274,12 +274,13 @@ public sealed class ZoneLadderTests
     public void BossesTakeAMinuteOrTwoOfHittingWithTheirZonesKit()
     {
         var kits = Kits();
-        var bosses = new (string Entity, int Zone)[] { ("skeleton_king", 2), ("sandworm", 4), ("magma_elemental", 7) };
+        var bosses = new (string Entity, int Zone)[] { ("skeleton_king", 2), ("sandworm", 4), ("magma_elemental", 7), ("old_bloom", 8), ("antlered_one", 8) };
         foreach (var (entity, zone) in bosses)
         {
             var seconds = EntityRegistry.Require(entity).MaxHealth / kits[zone].DamagePerSecond;
             Assert.True(seconds is >= 50f and <= 130f, $"{entity}: {seconds:0} s with {kits[zone].Name}");
-            // A kit above the zone finishes it clearly faster
+            // A kit above the zone finishes it clearly faster; the last zone has none above it
+            if (zone + 1 >= kits.Length) continue;
             var above = EntityRegistry.Require(entity).MaxHealth / kits[zone + 1].DamagePerSecond;
             Assert.True(above < seconds * 0.9f, $"{entity}: {above:0} s with {kits[zone + 1].Name}");
         }

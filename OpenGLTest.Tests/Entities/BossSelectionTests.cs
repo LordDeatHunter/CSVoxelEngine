@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.Slimes;
 using Xunit;
@@ -34,6 +35,19 @@ public sealed class BossSelectionTests
         Assert.Equal(near.Type.DisplayName, bar!.Value.Name);
         Assert.Equal(near.Health / (float)near.MaxHealth, bar.Value.Share);
         Assert.True(bar.Value.Share < 1f);
+    }
+
+    [Fact]
+    public void ABossOfSeveralPoolsShowsWhatIsLeftOfEachAndAnyOtherShowsOneBar()
+    {
+        Assert.Null(BossSelection.Nearest(new List<Mob> { Worm(5f) }, Vector3.Zero)!.Value.Parts);
+
+        var bloom = new OldBloom(EntityRegistry.Require(OldBloom.EntityName), new Vector3(5f, 0f, 0f));
+        bloom.Wake(1);
+        bloom.Open = true;
+        bloom.TakeDamage(bloom.ScaleDamage(bloom.MaxHealth, bloom.Position + OldBloom.HeartSide(2) * 4f));
+        var bar = BossSelection.Nearest(new List<Mob> { bloom }, Vector3.Zero);
+        Assert.Equal(new[] { 1f, 1f, 0f }, bar!.Value.Parts!);
     }
 
     [Fact]

@@ -204,6 +204,18 @@ public static class SfxLibrary
     /// <summary>Group played when the cloud boots' air jump bursts its cloud ring under the jumper: a poof.</summary>
     public const string PoofGroup = "poof";
 
+    /// <summary>Group played when a garden boss's root breaks through the floor.</summary>
+    public const string RootBurstGroup = "root_burst";
+
+    /// <summary>Group played when the Old Bloom wakes, or shrieks over a dead heart.</summary>
+    public const string BloomCryGroup = "bloom_cry";
+
+    /// <summary>Group played while the Old Bloom's petals peel off its hearts: a slow, wet creak.</summary>
+    public const string BloomPeelGroup = "bloom_peel";
+
+    /// <summary>Group played when the Antlered One bellows, waking or starting to rage.</summary>
+    public const string AntleredRoarGroup = "antlered_roar";
+
     /// <summary>The group a hit on (or the mining of) a block plays: its authored <c>sfx</c>, the default for an
     /// unknown or air id, which is also what a block with no authored sfx plays.</summary>
     public static string HitGroupOf(ushort blockId) => BlockType.ById[blockId]?.Sfx ?? DefaultGroup;

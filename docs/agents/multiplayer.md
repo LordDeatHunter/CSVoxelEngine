@@ -807,6 +807,14 @@ ground mark follows it as a `MagmaMark` entry sharing its id (`NetMagmaMark`: or
 the whole run). `ClientMirror.ApplyMagmaMarks` hands each mirror exactly the marks its snapshot lists, so the telegraphs,
 the wake and the bursts a client sees are the server's (see "Volcano dungeon mobs" in `realm-mobs.md`).
 
+**The garden bosses' fights (version 191).** An `OldBloom` or `AntleredOne` entry carries its state in the item field
+(`GardenBoss.PackNet`: the players its pool is scaled to, asleep, then its stance: petals open; stuck, charging, raging and a
+counter of blows on its back) and its attack count names its clip. The Old Bloom never moves, so its velocity field carries
+its three hearts' health (`GardenBoss.NetVector`). Each live ground mark follows as a `GardenMark` entry sharing the boss's
+id (`NetGardenMark`); `ClientMirror.ApplyGardenMarks` hands each mirror exactly the listed ones, from which it draws the
+decals, poses the roots, boulders and vine and plays the bursts
+(`GameServerTests.AGardenBosssFightReachesTheClientWhoseMirrorShowsTheSameStateClipAndMarks`).
+
 **Machine strokes (version 148).** The station snapshot's machine block (`MachineManager.WriteNet`/`ReadNet`) carries,
 after the picked recipes, the stroke clock of every bellows, trip hammer and assembler (a count, then a cell and a
 float each), so a client's `MachineMotion` shows the same stroke as the server and the hammer's head lands with the
