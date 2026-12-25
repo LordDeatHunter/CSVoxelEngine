@@ -391,7 +391,9 @@ fits every window size and UI scale; the text grows with it), the words `CircleN
   opposites side by side go dull under a broken gray arc with a red cross, doubles pulse together, and ticks round the
   rim light up when the circle could be bound.
 - **The slots** below are the staff's spell slots with what each holds (`StaffSlotText`: a circle's orb and name, an
-  old spell as `rune`); keys 1 to 4 or a click pick one, and picking a bound slot lays its circle back on the table.
+  old spell as `rune`); the number keys or a click pick one, and picking a bound slot lays its circle back on the table.
+  The rail fits every count up to `SpellConfig.StaffMaxSlots`: the more slots, the narrower the plaque
+  (`CircleScreenLayout.SlotPlaque`: `slot.png` up to four, `slot_medium.png` for five and six, `slot_narrow.png` beyond).
 - **The note** on the right (`CircleNotes.Describe`) is a hint until that circle was cast once: how it would leave the
   staff, its mood (each trait's `mood` word in `traits.json`), its cost as a rough size (`CircleNotes.Cost`, shares of
   a starting mana pool in `CircleCastConfig.Hint*Share`), and a warning in words per reaction and double. It never

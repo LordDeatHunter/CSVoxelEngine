@@ -775,10 +775,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   white only on what glows, and the fill frames registered on `orb_empty.png` with the glint left clear.
 - [ ] **Circle screen** - `textures/arcana/circle/table.png` (608x344: the slate table with the orb pack's wells
   on the left, the brass circle with its heart and four ring seats in the middle, the staff slot tray under it and
-  the paper note on the right), `slot.png` (58x60: one staff slot's frame and well) and `closed.png` (44x44: the brass
+  the paper note on the right), `slot.png`, `slot_medium.png` and `slot_narrow.png` (58, 40 and
+  30x60: one staff slot's frame and well, for up to four, five or six, and seven or eight slots) and `closed.png` (44x44: the brass
   shutter over a ring place the staff lacks), all written by `tools/generate-circle-screen-art.py` in the spell
   dial's slate, brass and teal and the Codex Arcana's paper and ink. Redraw them by hand and delete the generator. Keep:
-  the three canvas sizes and every position `UI/Circle/CircleScreenLayout` reads (the 4x9 grid of 32-texel pack
+  the canvas sizes and every position `UI/Circle/CircleScreenLayout` reads (the 4x9 grid of 32-texel pack
   wells with the fused rows under the divider, the circle centered at texel (304, 128) with the ring seats 78
   texels from it, the slot tray row, the note page and the two buttons' strip at its foot), hard alpha, and the
   seats, wells and note left plain: the orbs, arcs, glows, shutters and text are drawn over them by the game.

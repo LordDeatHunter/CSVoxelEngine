@@ -33,15 +33,20 @@ internal static class CircleScreenLayout
     private const float HeartSize = 48f;
     private const float PlaceSize = 44f;
     private const float SlotTop = 256f;
-    private const float SlotWidth = 58f;
     private const float SlotHeight = 60f;
     private const float SlotGap = 8f;
+    private const float MinSlotGap = 2f;
+    // The clear width of the slot rail's shelf
+    private const float SlotRow = 256f;
     private const float NoteLeft = 440f;
     private const float NoteTop = 8f;
     private const float NoteWidth = 160f;
     private const float NotePadding = 12f;
     private const float ButtonTop = 302f;
     private const float ButtonHeight = 24f;
+
+    // The slot plaques' widths (slot.png, slot_medium.png, slot_narrow.png), widest first
+    private static readonly float[] SlotWidths = [58f, 40f, 30f];
 
     /// <summary>Canvas units per art texel: the largest whole number at which the table and its tab fit.</summary>
     public static float Scale(Vector2 canvas) => Math.Clamp(MathF.Floor(MathF.Min(
@@ -107,11 +112,26 @@ internal static class CircleScreenLayout
     public static UiRect PlaceRect(Vector2 canvas, int place) =>
         place == CirclePlaces.Heart ? Heart(canvas) : Place(canvas, place);
 
-    /// <summary>Staff slot <paramref name="slot"/> of <paramref name="slots"/>, the row centered under the circle.</summary>
+    /// <summary>Which plaque (0 the widest) a staff of <paramref name="slots"/> slots stands on the rail with: the widest
+    /// whose whole row fits it. The narrowest holds <see cref="SpellConfig.StaffMaxSlots"/>.</summary>
+    public static int SlotPlaque(int slots)
+    {
+        for (var i = 0; i < SlotWidths.Length - 1; i++)
+            if (slots * SlotWidths[i] + (slots - 1) * MinSlotGap <= SlotRow) return i;
+        return SlotWidths.Length - 1;
+    }
+
+    /// <summary>The slot rail's shelf, which every slot plaque stands within.</summary>
+    public static UiRect SlotShelf(Vector2 canvas) => Texels(canvas, CircleX - SlotRow * 0.5f, SlotTop, SlotRow, SlotHeight);
+
+    /// <summary>Staff slot <paramref name="slot"/> of <paramref name="slots"/>, the row centered under the circle: the more
+    /// slots, the narrower the plaques and the gaps, so every staff's row fits the rail.</summary>
     public static UiRect Slot(Vector2 canvas, int slot, int slots)
     {
-        var width = slots * SlotWidth + (slots - 1) * SlotGap;
-        return Texels(canvas, CircleX - width * 0.5f + slot * (SlotWidth + SlotGap), SlotTop, SlotWidth, SlotHeight);
+        var width = SlotWidths[SlotPlaque(slots)];
+        var gap = slots > 1 ? MathF.Min(SlotGap, MathF.Floor((SlotRow - slots * width) / (slots - 1))) : 0f;
+        var left = CircleX - MathF.Ceiling((slots * width + (slots - 1) * gap) * 0.5f);
+        return Texels(canvas, left + slot * (width + gap), SlotTop, width, SlotHeight);
     }
 
     /// <summary>The line under the slots that says what the chosen one holds.</summary>

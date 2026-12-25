@@ -57,7 +57,8 @@ internal sealed class CircleScreenRenderer : IDisposable
     private readonly GL _gl;
     private readonly UIRenderer _ui;
     private readonly uint _table;
-    private readonly uint _slot;
+    // The slot plaques, widest first (CircleScreenLayout.SlotPlaque)
+    private readonly uint[] _slots;
     private readonly uint _closed;
     private readonly Dictionary<(string Text, int Width, int Px), string[]> _wrapped = new();
     private readonly List<string> _wrapScratch = [];
@@ -75,7 +76,12 @@ internal sealed class CircleScreenRenderer : IDisposable
         _gl = gl;
         _ui = ui;
         _table = TextureLoader.LoadFromFile(gl, Folder + "table.png");
-        _slot = TextureLoader.LoadFromFile(gl, Folder + "slot.png");
+        _slots =
+        [
+            TextureLoader.LoadFromFile(gl, Folder + "slot.png"),
+            TextureLoader.LoadFromFile(gl, Folder + "slot_medium.png"),
+            TextureLoader.LoadFromFile(gl, Folder + "slot_narrow.png"),
+        ];
         _closed = TextureLoader.LoadFromFile(gl, Folder + "closed.png");
     }
 
@@ -321,11 +327,12 @@ internal sealed class CircleScreenRenderer : IDisposable
     {
         var spells = stack.Get<StaffComponent>();
         var circles = stack.Get<StaffCirclesComponent>();
+        var plaque = _slots[CircleScreenLayout.SlotPlaque(staff.Slots)];
         for (var slot = 0; slot < staff.Slots; slot++)
         {
             var rect = CircleScreenLayout.Slot(_canvas, slot, staff.Slots);
             var holdsCircles = staff.Arcana?.HasSlot(slot) == true;
-            _ui.DrawTexture(rect.Center, rect.Size, _slot, holdsCircles || spells.IsBound(slot) ? Rgba.White : Rgba.Gray(0.55f));
+            _ui.DrawTexture(rect.Center, rect.Size, plaque, holdsCircles || spells.IsBound(slot) ? Rgba.White : Rgba.Gray(0.55f));
             var well = new Vector2(rect.Center.X, rect.Top + 24f * _scale);
             if (circles.CircleAt(slot) is { Heart: { } heart })
             {
@@ -590,7 +597,7 @@ internal sealed class CircleScreenRenderer : IDisposable
     public void Dispose()
     {
         _gl.DeleteTexture(_table);
-        _gl.DeleteTexture(_slot);
+        foreach (var slot in _slots) _gl.DeleteTexture(slot);
         _gl.DeleteTexture(_closed);
     }
 }
