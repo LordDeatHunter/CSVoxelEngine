@@ -1,24 +1,28 @@
 {
-  // A tile of a Lost Garden's root channels, open to two sides that meet (WorldGen/Garden/Puzzles/ChannelGrid). The state
-  // byte is its stage: its quarter turns, and 4 more while water stands in it. Lies flush in the floor. Site-locked,
-  // generated only. Placeholder art (USER_TODO.md).
+  // A tile of a Lost Garden's root channels, its groove open to two sides that meet (WorldGen/Garden/Puzzles/ChannelGrid).
+  // The state byte is its stage: its quarter turns, and 4 more while water stands in it. The water itself is drawn by
+  // Rendering/Actors/ChannelPass. Lies flush in the floor and is walked on as a full cube. Site-locked, generated only.
   "name": "Bent Channel Stone",
-  "model": { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_bend_0_dry", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
+  "model": "block/garden_channel_bend_0",
   "stages": [
-    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_bend_0_dry", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
-    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_bend_1_dry", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
-    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_bend_2_dry", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
-    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_bend_3_dry", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
-    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_bend_0_wet", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
-    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_bend_1_wet", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
-    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_bend_2_wet", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } },
-    { "parent": "block/cube_bottom_top", "textures": { "top": "garden_channel_bend_3_wet", "side": "garden_carved_stone", "bottom": "garden_carved_stone" } }
+    "block/garden_channel_bend_0",
+    "block/garden_channel_bend_1",
+    "block/garden_channel_bend_2",
+    "block/garden_channel_bend_3",
+    { "parent": "block/garden_channel_bend_0", "textures": { "bed": "garden_channel_bed_wet" } },
+    { "parent": "block/garden_channel_bend_1", "textures": { "bed": "garden_channel_bed_wet" } },
+    { "parent": "block/garden_channel_bend_2", "textures": { "bed": "garden_channel_bed_wet" } },
+    { "parent": "block/garden_channel_bend_3", "textures": { "bed": "garden_channel_bed_wet" } }
   ],
   "sfx": "hit_rock",
   "hardness": 3,
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
   "hasItem": false,
   "loot": "none",
-  "siteLocked": true
+  "siteLocked": true,
+  "movesInPlace": true
 }

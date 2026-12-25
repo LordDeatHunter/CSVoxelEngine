@@ -295,8 +295,9 @@ internal ref struct VoxelEmitter
         // A door that is mid-swing is drawn turning by the door pass (DoorPasses) until its panel arrives, and a
         // bellows that is pressed down is drawn squashed by the smithing pass until it is a full block again; a garden
         // gate that moves is drawn by the garden pass until it is gone or stands still, as a fight's slab is by its own
-        if ((type.SideHinged || type.IsBellows || type.Withers || type.IsFightSeal) && swinging.Contains(worldX0 + x,
-                worldY0 + y, worldZ0 + z))
+        // and a turning channel tile by the channel pass
+        if ((type.SideHinged || type.IsBellows || type.Withers || type.MovesInPlace || type.IsFightSeal)
+            && swinging.Contains(worldX0 + x, worldY0 + y, worldZ0 + z))
             return;
 
         // ...and the anchor draws that whole model, pre-rotated to the facing its state

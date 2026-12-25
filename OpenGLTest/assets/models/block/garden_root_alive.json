@@ -1,0 +1,16 @@
+{
+    // Written by tools/generate-garden-channel-art.py
+    "textures": {
+        "particle": "#bark",
+        "bark": "garden_root_side",
+        "crown": "garden_root_green"
+    },
+    "elements": [
+        {"from": [5, 0, 5], "to": [11, 1, 11], "faces": {"north": {"texture": "#bark"}, "south": {"texture": "#bark"}, "west": {"texture": "#bark"}, "east": {"texture": "#bark"}, "up": {"texture": "#bark"}}},
+        {"from": [6, 1, 6], "to": [10, 5, 10], "faces": {"north": {"texture": "#bark"}, "south": {"texture": "#bark"}, "west": {"texture": "#bark"}, "east": {"texture": "#bark"}, "up": {"texture": "#bark"}}},
+        {"from": [7, 5, 7], "to": [9, 10, 9], "faces": {"north": {"texture": "#bark"}, "south": {"texture": "#bark"}, "west": {"texture": "#bark"}, "east": {"texture": "#bark"}, "up": {"texture": "#bark"}}, "rotation": {"origin": [8, 5, 8], "axis": "z", "angle": 22.5}},
+        {"from": [7, 4, 7], "to": [9, 9, 9], "faces": {"north": {"texture": "#bark"}, "south": {"texture": "#bark"}, "west": {"texture": "#bark"}, "east": {"texture": "#bark"}, "up": {"texture": "#bark"}}, "rotation": {"origin": [8, 4, 8], "axis": "x", "angle": -22.5}},
+        {"from": [0, 0, 8], "to": [16, 16, 8], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45}, "shade": false, "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#crown"}}},
+        {"from": [0, 0, 8], "to": [16, 16, 8], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": -45}, "shade": false, "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#crown"}}}
+    ]
+}

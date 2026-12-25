@@ -50,10 +50,12 @@ internal static class GardenDressing
         if (relief != StructureCell.None) return relief;
         if (underLamp || (h <= ClearLaneRows && IsDoorLane(layout, space, u, v, margin: 0))) return BlockType.Air;
         // Nothing to climb by in the climb room but what its puzzle hung there
-        if (h > 1 && !space.IsTall && TryWallVine(site, space, u, y, v, out var vine)) return vine;
+        if (h > 1 && !space.IsTall && TryWallVine(site, space, u, y, v, out var vine) && !site.Furniture.IsBare(u, y, v)) return vine;
         if (HangsHere(site, space, u, y, v, out var hanging)) return hanging;
         var onTurf = h == 1 || (h == 2 && StructureCell.BlockOf(GardenRelief.CellAt(site, space, u, y - 1, v)) == GardenPalette.Turf);
-        return onTurf && !IsBesideFurniture(site, u, y, v) ? PlantAt(site, space, u, v) : BlockType.Air;
+        return onTurf && !site.Furniture.IsBare(u, y, v) && !IsBesideFurniture(site, u, y, v)
+            ? PlantAt(site, space, u, v)
+            : BlockType.Air;
     }
 
     /// <summary>Whether the column lies in the lane of one of the space's doorways: its width and

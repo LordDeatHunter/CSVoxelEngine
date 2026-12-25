@@ -40,6 +40,8 @@ internal static class GardenPuzzleBlocks
         Tuft = Id("garden_tuft");
         Channels = [Id("garden_channel_straight"), Id("garden_channel_bend"), Id("garden_channel_tee")];
         Spring = Id("garden_spring");
+        RootBasin = Id("garden_root_basin");
+        RootPlanter = Id("garden_root_planter");
         WitheredRoot = Id("garden_withered_root");
         PathTile = Id("garden_leaf_tile");
         StartStone = Id("garden_start_stone");
@@ -85,9 +87,12 @@ internal static class GardenPuzzleBlocks
     internal static ushort Button { get; }
     internal static ushort Tuft { get; }
 
-    /// <summary>The channel tiles by <see cref="ChannelShape"/>, the spring they lead from and the root they lead to.</summary>
+    /// <summary>The channel tiles by <see cref="ChannelShape"/>, the spring they lead from, and the root they lead to in its
+    /// planter over a basin in the floor.</summary>
     internal static ushort[] Channels { get; }
     internal static ushort Spring { get; }
+    internal static ushort RootBasin { get; }
+    internal static ushort RootPlanter { get; }
     internal static ushort WitheredRoot { get; }
 
     /// <summary>The leaf floor's tile (<see cref="PathTile"/>'s stages: whole, giving way, trodden), the stone before its first

@@ -1,0 +1,19 @@
+{
+    // Written by tools/generate-garden-channel-art.py
+    "textures": {
+        "particle": "#slab",
+        "slab": "garden_channel_slab",
+        "wall": "garden_channel_wall",
+        "bed": "garden_channel_bed",
+        "gold": "garden_channel_gold"
+    },
+    "elements": [
+        {"from": [0, 0, 0], "to": [16, 10, 16], "faces": {"north": {"texture": "#slab", "cullface": "north"}, "south": {"texture": "#slab", "cullface": "south"}, "west": {"texture": "#slab", "cullface": "west"}, "east": {"texture": "#slab", "cullface": "east"}, "up": {"texture": "#bed"}, "down": {"texture": "#slab", "cullface": "down"}}},
+        {"from": [0, 10, 0], "to": [16, 16, 1], "faces": {"north": {"texture": "#gold", "cullface": "north"}, "south": {"texture": "#gold"}, "west": {"texture": "#gold", "cullface": "west"}, "east": {"texture": "#gold", "cullface": "east"}, "up": {"texture": "#gold", "cullface": "up"}}},
+        {"from": [0, 10, 1], "to": [1, 16, 16], "faces": {"south": {"texture": "#gold", "cullface": "south"}, "west": {"texture": "#gold", "cullface": "west"}, "east": {"texture": "#gold"}, "up": {"texture": "#gold", "cullface": "up"}}},
+        {"from": [15, 10, 1], "to": [16, 16, 16], "faces": {"south": {"texture": "#gold", "cullface": "south"}, "west": {"texture": "#gold"}, "east": {"texture": "#gold", "cullface": "east"}, "up": {"texture": "#gold", "cullface": "up"}}},
+        {"from": [1, 10, 15], "to": [5, 16, 16], "faces": {"north": {"texture": "#gold"}, "south": {"texture": "#gold", "cullface": "south"}, "east": {"texture": "#gold"}, "up": {"texture": "#gold", "cullface": "up"}}},
+        {"from": [11, 10, 15], "to": [15, 16, 16], "faces": {"north": {"texture": "#gold"}, "south": {"texture": "#gold", "cullface": "south"}, "west": {"texture": "#gold"}, "up": {"texture": "#gold", "cullface": "up"}}},
+        {"from": [4, 10, 4], "to": [12, 16, 12], "faces": {"north": {"texture": "#wall"}, "south": {"texture": "#wall"}, "west": {"texture": "#wall"}, "east": {"texture": "#wall"}, "up": {"texture": "#slab", "cullface": "up"}}}
+    ]
+}
