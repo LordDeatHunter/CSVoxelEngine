@@ -176,6 +176,8 @@ public class UIRenderer : IDisposable
     internal SignRenderer Sign { get; }
     /// <summary>The magnifying glass's search screen.</summary>
     internal ChestFilterRenderer ChestFilter { get; }
+    /// <summary>The "how many?" popup over the [E] panel.</summary>
+    internal AmountMenuRenderer AmountMenu { get; }
     internal QuestBookRenderer Quests { get; }
     internal TopStripRenderer TopStrip { get; }
     internal HudRenderer Hud { get; }
@@ -330,6 +332,7 @@ public class UIRenderer : IDisposable
         SideConfig = new SideConfigRenderer(this);
         Sign = new SignRenderer(this);
         ChestFilter = new ChestFilterRenderer(this);
+        AmountMenu = new AmountMenuRenderer(this);
         Quests = new QuestBookRenderer(gl, this);
         TopStrip = new TopStripRenderer(gl, this);
         Map = new MapRenderer(gl, this);

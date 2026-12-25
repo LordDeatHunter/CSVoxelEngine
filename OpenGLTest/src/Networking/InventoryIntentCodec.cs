@@ -105,7 +105,7 @@ public static class InventoryIntentCodec
                 writer.Write(intent.IsTool);
                 if (intent.IsTool) writer.Write(intent.Id);
                 else writer.WriteId((ushort)intent.Id);
-                writer.Write(intent.Count != 0);
+                writer.Write(intent.Count);
                 break;
             case NetInventoryAction.PickBlock:
                 writer.WriteId((ushort)intent.Id);
@@ -168,7 +168,8 @@ public static class InventoryIntentCodec
             {
                 var isInstance = reader.ReadBool();
                 var thrown = isInstance ? reader.ReadInt() : reader.ReadId();
-                return new InventoryIntent(action, IsTool: isInstance, Id: thrown, Count: reader.ReadBool() ? 1 : 0);
+                // A negative count is a malformed request for nothing: the throw refuses fewer than one
+                return new InventoryIntent(action, IsTool: isInstance, Id: thrown, Count: Math.Max(0, reader.ReadInt()));
             }
             case NetInventoryAction.PickBlock:
                 return InventoryIntent.PickBlock(reader.ReadId());

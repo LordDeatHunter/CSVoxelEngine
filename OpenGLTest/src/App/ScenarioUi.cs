@@ -14,6 +14,7 @@ using VoxelEngine.UI.Book;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.Simulation.Power;
+using VoxelEngine.UI.AmountMenu;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Quests;
 using VoxelEngine.VisualTest;
@@ -226,7 +227,53 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         var rows = view.Rows();
         if (!view.IsOpen || row < 0 || row >= rows.Count)
             throw new InvalidOperationException($"Chest row {row + 1} is not listed ({rows.Count} rows).");
-        panelInput.Chest.Withdraw(world, rows[row], all);
+        panelInput.Chest.Withdraw(world, rows[row], all ? 0 : 1);
+    }
+
+    public void Amount(string action, int row, string? text)
+    {
+        var world = RequirePlaying("amount");
+        // The popup opens beside the pointer, as a player's does: a scenario holds it with a hover step first
+        var anchor = panelInput.ScriptedPointer ?? Vector2.Zero;
+        var amount = panelInput.Amount;
+        switch (action)
+        {
+            case "take":
+            {
+                var rows = world.ChestPanel.Rows();
+                if (!world.ChestPanel.IsOpen || row < 0 || row >= rows.Count)
+                    throw new InvalidOperationException($"Chest row {row + 1} is not listed ({rows.Count} rows).");
+                panelInput.Chest.AskTake(world, rows[row], anchor);
+                break;
+            }
+            case "deposit":
+                panelInput.Chest.AskDeposit(panelInput.ListedRow(row).Id, anchor);
+                break;
+            case "throw":
+                panelInput.RowDrag.ThrowItem(world, panelInput.ListedRow(row), 1, anchor);
+                break;
+            case "type":
+                foreach (var c in text ?? "") amount.Type(c);
+                break;
+            case "wheel":
+                amount.HandleScroll(row, shift: false);
+                break;
+            case "press":
+                amount.Press(text switch
+                {
+                    "one" => AmountMenuHit.One,
+                    "half" => AmountMenuHit.Half,
+                    "all" => AmountMenuHit.All,
+                    "cancel" => AmountMenuHit.Cancel,
+                    "confirm" => AmountMenuHit.Confirm,
+                    _ => throw new InvalidOperationException($"The amount popup has no button '{text}'."),
+                });
+                break;
+            default:
+                throw new InvalidOperationException($"Unknown amount action '{action}'.");
+        }
+        if (action is "take" or "deposit" or "throw" && !amount.IsOpen)
+            throw new InvalidOperationException($"The {action} did not open the amount popup (a single unit moves at once).");
     }
 
     public void Waystone(string action, Vector3? cell, string? text, int row)

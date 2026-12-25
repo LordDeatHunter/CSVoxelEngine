@@ -702,7 +702,8 @@ public static class Program
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.UiPass);
         var hideHud = !gameplay.HudVisible
             || (visualDirector?.TakeScreenshot == true && visualDirector.ScreenshotHideHud);
-        inventoryView.HoverCanvas = panelInput.PointerCanvas();
+        // Nothing behind the amount popup lights up under the pointer
+        inventoryView.HoverCanvas = panelInput.Amount.IsOpen ? null : panelInput.PointerCanvas();
         renderManager.Ui.Pointer = panelInput.UiPointerCanvas();
         if (!hideHud)
             world.Renderer.RenderUI(renderManager, inventoryView,

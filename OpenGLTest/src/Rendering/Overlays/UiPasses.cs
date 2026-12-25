@@ -190,6 +190,10 @@ internal sealed class UiPasses
         }
         view.Transition.Step(view.IsOpen, time);
         view.StepScrolls(time);
+        // The buttons of the panel and the chest card behind the "how many?" popup stay unlit; its own take the pointer
+        var amountUp = view.IsOpen && view.Amount.IsOpen;
+        var uiPointer = _owner.Ui.Pointer;
+        if (amountUp) _owner.Ui.Pointer = null;
         if (view.IsOpen || view.Transition.Visible)
         {
             _owner.Ui.SetOverlay(new Vector2(0f, view.Transition.SlideY), view.Transition.Alpha);
@@ -213,6 +217,12 @@ internal sealed class UiPasses
         _owner.Ui.Panel.DrawDragTrail(view.Trail);
         if (view.Drag is { Lifted: true } drag && liftedPointer is { } pointer)
             _owner.Ui.Panel.DrawDraggedRow(drag.Id, pointer, heading, time);
+        // The "how many?" popup rides over the panel, the chest card and the hotbar
+        if (amountUp)
+        {
+            _owner.Ui.Pointer = uiPointer;
+            _owner.Ui.AmountMenu.Draw(view.Amount, time, heading);
+        }
         if (circle != null)
         {
             circle.Transition.Step(circle.IsOpen, time);

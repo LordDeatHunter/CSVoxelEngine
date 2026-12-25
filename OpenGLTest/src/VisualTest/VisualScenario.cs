@@ -588,6 +588,14 @@ public sealed class VisualScenario
                 Mode = element.TryGetProperty("wild", out var wild) && wild.GetBoolean() ? "wild" : null,
                 Pos = element.TryGetProperty("pos", out _) ? ReadPos(element, index, "tame") : null,
             },
+            "amount" => new VisualStep
+            {
+                Op = "amount",
+                Action = ReadChoice(element, index, "amount", "action", ["take", "deposit", "throw", "type", "press", "wheel"]),
+                // A 1-based row for take, deposit and throw; the notches for wheel
+                Row = element.TryGetProperty("row", out var amountRow) && amountRow.TryGetInt32(out var ar) ? ar : 1,
+                Text = element.TryGetProperty("text", out var amountText) ? amountText.GetString() : null,
+            },
             "chestrow" => new VisualStep
             {
                 Op = "chestrow",
@@ -670,7 +678,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 

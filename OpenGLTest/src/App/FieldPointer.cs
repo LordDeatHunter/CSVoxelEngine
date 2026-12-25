@@ -75,6 +75,9 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
                 if (box.Contains(ui.ToCanvas(position))) Begin(chestFilterView.Field, box.Center, box.Size, position);
                 return;
             }
+            // The amount popup owns the mouse: a press never reaches a search field behind it
+            case AppScreen.Playing when inventoryView.Amount.IsOpen:
+                return;
             case AppScreen.Playing when inventoryView.IsOpen && !pauseMenuView.IsOpen && ActiveWorld is { } world:
             {
                 var screen = ui.ScreenSize;

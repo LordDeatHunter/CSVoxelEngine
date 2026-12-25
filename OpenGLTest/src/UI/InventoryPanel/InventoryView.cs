@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Rendering.Overlays;
+using VoxelEngine.UI.AmountMenu;
 using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.InventoryPanel;
@@ -20,6 +21,9 @@ public enum InventoryFocus
 
     /// <summary>The chest panel's search field.</summary>
     ChestSearch,
+
+    /// <summary>The "how many?" popup (<see cref="InventoryView.Amount"/>): it owns the keyboard while it is up.</summary>
+    AmountMenu,
 }
 
 /// <summary>
@@ -215,6 +219,9 @@ public sealed class InventoryView
 
     /// <summary>A left press on a listed row that may lift into a drag onto a slot; null while none.</summary>
     public RowDrag? Drag { get; set; }
+
+    /// <summary>The "how many?" popup a shift-click on a chest or inventory row, or Shift+Q, opens over the panel.</summary>
+    public AmountMenuView Amount { get; } = new();
 
     /// <summary>The sparkles behind a lifted <see cref="Drag"/>; they outlive it by their lifetime.</summary>
     public DragTrail Trail { get; } = new();

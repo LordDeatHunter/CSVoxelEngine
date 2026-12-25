@@ -550,6 +550,76 @@ public sealed class ChestServerTests : IDisposable
     }
 
     [Fact]
+    public void AChosenAmountMovesThatManyAndAskingForMoreMovesOnlyWhatIsThere()
+    {
+        var a = Connect("Alice");
+        var cell = PlaceChest(a);
+        var inventory = PlayerOf(a).Inventory;
+        // More than one chest stack holds, so a deposit from the pool may ask past a stack
+        var held = ChestConfig.MaxStack + 200;
+        Assert.True(inventory.Add(Flint, held));
+        Open(a, cell);
+        var chest = _world.Chests.Peek(cell.X, cell.Y, cell.Z)!;
+        void Answered(ChestMove move)
+        {
+            var answers = _inboxes[a].Answers;
+            Move(a, move);
+            TickUntil(() => _inboxes[a].Answers > answers, "the move was never answered");
+            Assert.Equal(held, inventory.CountFor(Flint) + chest.CountOf(Flint));
+        }
+
+        Answered(ChestMove.DepositStack(Flint, 7));
+        Assert.Equal(7, chest.CountOf(Flint));
+        Answered(ChestMove.DepositStack(Flint, ChestConfig.MaxStack + 50));
+        Assert.Equal(7 + ChestConfig.MaxStack + 50, chest.CountOf(Flint));
+        // Asking for more than the player holds moves what it holds, and no more
+        Answered(ChestMove.DepositStack(Flint, held * 10));
+        Assert.Equal(0, inventory.CountFor(Flint));
+
+        var slot = Enumerable.Range(0, chest.SlotCount).First(i => chest[i].Id == Flint);
+        var inSlot = chest[slot].Count;
+        Answered(ChestMove.Withdraw(slot, 3));
+        Assert.Equal(3, inventory.CountFor(Flint));
+        Assert.Equal(inSlot - 3, chest[slot].Count);
+        // ...and a take of more than the slot holds empties the slot alone
+        Answered(ChestMove.Withdraw(slot, int.MaxValue));
+        Assert.True(chest[slot].IsEmpty);
+        Assert.Equal(inSlot, inventory.CountFor(Flint));
+    }
+
+    [Fact]
+    public void AChosenAmountIntoAFullSideMovesNothingAndLosesNothing()
+    {
+        var a = Connect("Alice");
+        var cell = PlaceChest(a);
+        var inventory = PlayerOf(a).Inventory;
+        Open(a, cell);
+        var chest = _world.Chests.Peek(cell.X, cell.Y, cell.Z)!;
+        void Answered(ChestMove move)
+        {
+            var answers = _inboxes[a].Answers;
+            Move(a, move);
+            TickUntil(() => _inboxes[a].Answers > answers, "the move was never answered");
+        }
+
+        // A full inventory takes nothing out of the chest
+        var pool = Inventory.CategoryOf(Flint)!.Value;
+        Assert.True(inventory.Add(Flint, Inventory.CapacityOf(pool) - inventory.UsedOf(pool), autoEquip: false));
+        var full = inventory.CountFor(Flint);
+        chest.Set(0, new ChestSlot(Flint, 10, null));
+        Answered(ChestMove.Withdraw(0, 5));
+        Assert.Equal(10, chest[0].Count);
+        Assert.Equal(full, inventory.CountFor(Flint));
+
+        // A full chest takes nothing out of the inventory
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        for (var i = 0; i < chest.SlotCount; i++) chest.Set(i, new ChestSlot(stone, ChestConfig.MaxStack, null));
+        Answered(ChestMove.DepositStack(Flint, 5));
+        Assert.Equal(full, inventory.CountFor(Flint));
+        Assert.Equal(0, chest.CountOf(Flint));
+    }
+
+    [Fact]
     public void ASawmillFillsTheChestBesideItFromTheChestAboveAndAViewerSeesItArrive()
     {
         var a = Connect("Alice");
