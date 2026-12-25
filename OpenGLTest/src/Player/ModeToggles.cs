@@ -7,7 +7,7 @@ namespace VoxelEngine.Player;
 internal sealed class ModeToggles
 {
     private readonly Camera _owner;
-    private readonly PlayerPhysics _physics;
+
 
     // The sprint latch (see SprintToggle): with the toggle setting on, the key flips it on each
     // press instead of being held
@@ -30,11 +30,7 @@ internal sealed class ModeToggles
     private bool _creativeWasPressed;
     private float _timeSinceSpacePress = float.MaxValue;
 
-    internal ModeToggles(Camera owner, PlayerPhysics physics)
-    {
-        _owner = owner;
-        _physics = physics;
-    }
+    internal ModeToggles(Camera owner) => _owner = owner;
 
     internal void MarkTogglesHeld()
     {
@@ -50,7 +46,6 @@ internal sealed class ModeToggles
             _owner.IsCreative = !_owner.IsCreative;
             if (!_owner.IsCreative)
                 _owner.IsFlying = false;
-            _physics.ResetVerticalVelocity();
             Log.WriteLine($"Creative {(_owner.IsCreative ? "ON" : "OFF")}");
         }
 
@@ -70,7 +65,6 @@ internal sealed class ModeToggles
                 if (_owner.IsCreative)
                 {
                     _owner.IsFlying = !_owner.IsFlying;
-                    _physics.ResetVerticalVelocity();
                     Log.WriteLine($"Flight {(_owner.IsFlying ? "ON" : "OFF")}");
                 }
                 _timeSinceSpacePress = float.MaxValue; // a toggle requires a fresh double tap

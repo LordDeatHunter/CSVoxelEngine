@@ -80,6 +80,37 @@ public sealed class CreativeModeTests
     }
 
     [Fact]
+    public void ModeTogglesKeepTheBodysMomentum()
+    {
+        var (camera, keys, manager) = Setup();
+        camera.TestTeleport(new Vector3(0.5f, 200f, 0.5f), yaw: 0f, pitch: 0f);
+        for (var i = 0; i < 10; i++) Update(camera, keys, manager);
+
+        // A fall goes on through both toggles
+        var falling = camera.VerticalVelocity;
+        Tap(camera, keys, manager, Key.C);
+        Assert.True(camera.VerticalVelocity < falling);
+        falling = camera.VerticalVelocity;
+        Tap(camera, keys, manager, Key.C);
+        Assert.True(camera.VerticalVelocity < falling);
+
+        // Leaving creative out of a flight downward drops the body at the speed it was sinking at
+        Tap(camera, keys, manager, Key.C);
+        DoubleTapSpace(camera, keys, manager);
+        Assert.True(camera.IsFlying);
+        keys.Press([Key.ControlLeft, Key.W]);
+        for (var i = 0; i < 20; i++) Update(camera, keys, manager);
+        var (before, speed) = (camera.Position.Y, camera.HorizontalVelocity.X);
+        Update(camera, keys, manager);
+        var sinking = (camera.Position.Y - before) / 0.05f;
+        keys.Press([Key.C]);
+        Update(camera, keys, manager);
+        Assert.False(camera.IsFlying);
+        Assert.True(sinking < 0f && camera.VerticalVelocity <= sinking + 0.01f, $"sinking {sinking}, then {camera.VerticalVelocity}");
+        Assert.True(camera.HorizontalVelocity.X > speed * 0.5f, $"from {speed} to {camera.HorizontalVelocity.X}");
+    }
+
+    [Fact]
     public void SprintIsSlightOnFootAndGigaWhileFlying()
     {
         var (camera, keys, manager) = Setup();

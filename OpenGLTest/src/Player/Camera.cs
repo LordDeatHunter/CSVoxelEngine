@@ -318,7 +318,7 @@ public class Camera : IMobTarget
     public Camera(IWindow? window, IInputContext? input, Vector3? startPosition = null)
     {
         _viewCache = new ViewProjectionCache(this);
-        _toggles = new ModeToggles(this, _physics);
+        _toggles = new ModeToggles(this);
         _head = new HeadMotion(this);
         _shoulder = new ShoulderRig(this);
         Position = startPosition ?? SpawnOverrides.SpawnPosition();
@@ -383,8 +383,8 @@ public class Camera : IMobTarget
 
     /// <summary>
     /// Puts the modes where an authority (a multiplayer server refusing a creative or flight
-    /// request) says they are, without moving the player. Flight implies creative; a change
-    /// resets the vertical velocity exactly like the keyboard toggles do.
+    /// request) says they are, without moving the player. Flight implies creative; the player
+    /// keeps its momentum, exactly as with the keyboard toggles.
     /// </summary>
     public void SetModes(bool creative, bool flying)
     {
@@ -393,7 +393,6 @@ public class Camera : IMobTarget
             return;
         IsCreative = creative;
         IsFlying = flying;
-        _physics.ResetVerticalVelocity();
     }
 
     /// <summary>

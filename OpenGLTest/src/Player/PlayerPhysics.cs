@@ -116,6 +116,9 @@ internal sealed class PlayerPhysics
     // Decaying horizontal shove from a mob hit, integrated into the walk each frame
     private Vector3 _knockback;
     private Vector2 _horizontalVelocity;
+    // Flight's own vertical speed, and whether the body flew last frame (a fall goes on from it once flight ends)
+    private float _flightClimb;
+    private bool _wasFlying;
     // The unit (x, z) heading the dodge in progress carries the body along, fixed as it starts
     private Vector2 _dodgeHeading;
 
@@ -169,13 +172,8 @@ internal sealed class PlayerPhysics
         _verticalVelocity = 0f;
         _knockback = Vector3.Zero;
         _horizontalVelocity = Vector2.Zero;
+        _flightClimb = 0f;
     }
-
-    /// <summary>
-    /// Drops only the vertical speed: a creative or flight toggle must not stop a run or a
-    /// knockback mid-stride, it only has to forget the fall it was in.
-    /// </summary>
-    public void ResetVerticalVelocity() => _verticalVelocity = 0f;
 
     /// <summary>
     /// Knocks the player back from a mob hit: a horizontal shove that decays over a few tenths of
@@ -224,6 +222,11 @@ internal sealed class PlayerPhysics
 
         camera.UpdateCreativeToggle(keyboard);
         camera.UpdateFlightToggle(deltaTime, keyboard);
+        // Flight that just ended, by a key or by the server, lets the body go at the speed it was climbing or sinking
+        // at, though no faster upward than a jump
+        if (_wasFlying && !camera.IsFlying)
+            _verticalVelocity = MathF.Min(_flightClimb, JumpSpeed);
+        _wasFlying = camera.IsFlying;
         camera.UpdateShoulderToggle(keyboard);
         camera.UpdateSprintLatch(keyboard.IsKeyPressed(Key.ShiftLeft));
         camera.SetShoulderBlendT(Math.Clamp(camera.ShoulderBlendT
@@ -461,7 +464,9 @@ internal sealed class PlayerPhysics
             var verticalInput = 0f;
             if (keyboard.IsKeyPressed(Key.Space)) verticalInput += 1f;
             if (keyboard.IsKeyPressed(Key.ControlLeft)) verticalInput -= 1f;
-            frameMovement.Y = verticalInput * moveSpeed * deltaTime;
+            _verticalVelocity = 0f;
+            _flightClimb = verticalInput * moveSpeed;
+            frameMovement.Y = _flightClimb * deltaTime;
         }
         else if (swimming)
         {
