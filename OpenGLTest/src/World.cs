@@ -52,6 +52,7 @@ using VoxelEngine.Simulation.Igloos;
 using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Pyramids;
 using VoxelEngine.Simulation.RandomTicks;
@@ -495,6 +496,9 @@ public class World
     /// <summary>Live cave mobs (shardlings, sporelings and magmaborn), feeding the entity and shadow passes.</summary>
     public IReadOnlyList<CaveMob> CaveMobs => _caveMobs?.Mobs ?? [];
 
+    /// <summary>The Lost Garden's room mobs: the dungeon raises them through it, a client mirrors them in it.</summary>
+    internal GardenMobManager GardenMobs { get; }
+
     /// <summary>Live tower skeletons, feeding the entity and shadow passes.</summary>
     public IReadOnlyList<Skeleton> Skeletons => _skeletons?.Mobs ?? [];
 
@@ -682,6 +686,7 @@ public class World
                 _caveMobs = new CaveMobManager(shardlingType, sporelingType, magmabornType, _mobCaps, spiderType,
                     broodmotherType, scorpionType, cinderKnightType, ashcallerType, elementalType, spiderlingType,
                     mummyType, pharaohType);
+            GardenMobs = new GardenMobManager(_chunkManager, EntityRegistry.TryGet, _mobCaps);
             if (EntityRegistry.TryGet(Skeleton.EntityName) is { } skeletonType)
                 _skeletons = new SkeletonManager(skeletonType, _mobCaps, EntityRegistry.TryGet(Skeleton.WarriorEntityName));
             if (EntityRegistry.TryGet(SkeletonKing.EntityName) is { } kingType)
@@ -1526,6 +1531,7 @@ public class World
         _skyMobs?.AnimateMirrors((float)deltaTime, _debris);
         _wildlife?.AnimateMirrors((float)deltaTime, _debris);
         _caveMobs?.AnimateMirrors((float)deltaTime, _debris);
+        GardenMobs.AnimateMirrors((float)deltaTime, _debris);
         _skeletons?.AnimateMirrors((float)deltaTime, _debris);
         _kings?.AnimateMirrors((float)deltaTime, _debris);
         _sandworms?.AnimateMirrors((float)deltaTime, _chunkManager);

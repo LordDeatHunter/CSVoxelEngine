@@ -21,6 +21,7 @@ using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Graphics;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Geometry;
+using VoxelEngine.Simulation.Garden;
 
 namespace VoxelEngine.Rendering.Actors;
 
@@ -75,7 +76,7 @@ internal sealed class MobPasses : IDisposable
             Scorpion.EntityName,
             CinderKnight.EntityName, Ashcaller.EntityName, MagmaElemental.EntityName, Mummy.EntityName, Pharaoh.EntityName,
             TrainingDummy.EntityName,
-            .. WildlifeSpecies.Names];
+            .. GardenMobManager.Names, .. WildlifeSpecies.Names];
 
     internal MobPasses(GL gl, RenderManager owner)
     {

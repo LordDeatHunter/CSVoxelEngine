@@ -1,0 +1,6 @@
+{
+  // The seed a spitter bloom spits (SpitterBloom.SeedItemName): never held or dropped, only flown as a mob missile.
+  // Placeholder sprite (tools/generate-garden-mob-models.py, USER_TODO.md).
+  "name": "Bloom Seed",
+  "texture": "assets/textures/items/bloom_seed.png"
+}

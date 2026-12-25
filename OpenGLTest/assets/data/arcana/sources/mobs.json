@@ -115,6 +115,11 @@
       "mirror": 4,
       "water": 4
     },
+    "mob/drift_spore": {
+      "air": 12,
+      "light": 8,
+      "growth": 4
+    },
     "mob/duck": {
       "water": 8,
       "air": 8
@@ -243,6 +248,11 @@
       "air": 8,
       "light": 4,
       "void": 4
+    },
+    "mob/moss_boar": {
+      "growth": 12,
+      "blood": 8,
+      "earth": 8
     },
     "mob/mountain_goat": {
       "earth": 12,
@@ -387,12 +397,21 @@
       "void": 8,
       "hunger": 4
     },
+    "mob/spitter_bloom": {
+      "growth": 12,
+      "water": 4,
+      "blood": 4
+    },
     "mob/squirrel": {
       "growth": 8,
       "air": 4
     },
     "mob/trout": {
       "water": 12
+    },
+    "mob/thornling": {
+      "growth": 12,
+      "earth": 4
     },
     "mob/training_dummy": {
       "growth": 8,
@@ -425,6 +444,11 @@
       "air": 12,
       "growth": 8,
       "gravity": 4
+    },
+    "mob/woken_statue": {
+      "earth": 12,
+      "soul": 8,
+      "time": 8
     },
     "mob/yeti": {
       "frost": 16,

@@ -37,7 +37,7 @@ public abstract class RealmMob : RiggedMob
 
     /// <summary>Whether a spawn boost placed it (<c>SpawnBoostRule</c>): it fills its boost's headroom around a player
     /// instead of a global natural budget (<see cref="IMobPopulation.LivingBoosted"/>). Authoritative side only; a
-    /// restored or mirrored mob is never boosted.</summary>
+    /// restored or mirrored mob is never boosted, except a Lost Garden's, which no natural budget ever counts.</summary>
     public bool IsBoosted { get; set; }
 
     /// <summary>The kind's walk speed (before a status effect slows it).</summary>

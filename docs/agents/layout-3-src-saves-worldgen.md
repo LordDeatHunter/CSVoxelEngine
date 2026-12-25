@@ -324,6 +324,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   client's mirror from cells, the drawn spread pose
         SpiderDenManager.cs    # hatches a broken sac, bursts trampled and nearby sacs, raises each den's broodmother
                                #   with her saved respawn cooldown
+      Garden/                  # the Lost Garden's living side, namespace VoxelEngine.Simulation.Garden
+        GardenMobManager.cs    # its room mobs: raising them (TrySpawn, Place), the wake rules, blows, seeds and bolts
       Igloos/                  # the living igloos (see "Igloos")
         IglooDwellers.cs       # stands a lived-in hall's yeti behind its fire when a player nears, with its saved
                                #   respawn cooldown

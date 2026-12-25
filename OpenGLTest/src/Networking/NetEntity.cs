@@ -130,6 +130,13 @@ public enum NetEntityKind : byte
     RaptorMark = 83,
 
     TrainingDummy = 84,
+
+    // The Lost Garden's room mobs
+    WokenStatue = 85,
+    Thornling = 86,
+    SpitterBloom = 87,
+    MossBoar = 88,
+    DriftSpore = 89,
 }
 
 /// <summary>
@@ -146,7 +153,8 @@ public enum NetEntityKind : byte
 /// ground marks follows it as a <see cref="NetEntityKind.MagmaMark"/> entry with its id, <see cref="NetMagmaMark"/>; a spider or scorpion packs the face it clings to above the tier, <c>CrawlerMob.PackStance</c>, and its <see cref="Yaw"/> is its
 /// heading's angle on that face) or a wild animal's posture (<c>Animal.Posture</c>: whether a flyer sits on the ground,
 /// which a mirror cannot tell from its velocity) or a galeraptor's phase (<c>Galeraptor.PackNet</c>; its live ground mark
-/// follows it as a <see cref="NetEntityKind.RaptorMark"/> entry with its id, <see cref="NetRaptorMark"/>); a drop uses
+/// follows it as a <see cref="NetEntityKind.RaptorMark"/> entry with its id, <see cref="NetRaptorMark"/>) or a Lost Garden
+/// mob's hiding and pose (<c>GardenMob.PackNet</c>: a bloom's face, shut petals and pitch, a boar's stance); a drop uses
 /// <see cref="ItemId"/> and puts its merged stack size (<c>ItemDrop.Count</c>) in <see cref="Health"/>, and a stuck one (a landed javelin) puts what it is stuck in (<c>DropStick</c>) in
 /// <see cref="Ammo"/> and the heading of its tip in <see cref="Velocity"/>.
 /// A sandworm is a mob entry for its head (<see cref="Position"/>, <see cref="Yaw"/> its heading, <see cref="Velocity"/> the
@@ -171,7 +179,7 @@ public enum NetEntityKind : byte
 /// <see cref="Effects"/>, a mob's active status effects as a bitmask of each effect's
 /// <c>StatusEffect.Bit</c> (0 for every other kind); the client drops the bits no loaded effect owns.
 /// <see cref="ItemId"/> is a block or item id wide enough for any id; the mob data it carries for a mob kind
-/// fits in a byte, but for a crawler's surface in the byte above. GL-free and content-free.
+/// fits in a byte, but for a crawler's surface in the byte above and a garden mob's pose. GL-free and content-free.
 /// </summary>
 public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Position, float Yaw,
     int Health, int Ammo, ushort ItemId, Vector3 Velocity, uint Effects = 0, Saves.PlayerSaveData.ToolData? Instance = null,
@@ -200,6 +208,8 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
             or NetEntityKind.Spider or NetEntityKind.SpiderBroodmother or NetEntityKind.Spiderling or NetEntityKind.Scorpion
             or NetEntityKind.CinderKnight or NetEntityKind.Ashcaller or NetEntityKind.MagmaElemental
             or NetEntityKind.Mummy or NetEntityKind.Pharaoh or NetEntityKind.TrainingDummy
+            or NetEntityKind.WokenStatue or NetEntityKind.Thornling or NetEntityKind.SpitterBloom
+            or NetEntityKind.MossBoar or NetEntityKind.DriftSpore
         || TryGetWildlife(kind, out _);
 
     /// <summary>The entry kind of a wild animal of <paramref name="species"/>.</summary>

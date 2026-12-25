@@ -112,6 +112,26 @@ public sealed class EntitySaveData
         /// (<see cref="Entities.PyramidMobs.Mummy.DayLeave"/>); absent for every other mob, and for a mummy with none
         /// left, which the day takes at once.</summary>
         public float? DayLeave { get; set; }
+
+        /// <summary>How a Lost Garden mob was placed (<see cref="Entities.GardenMobs.GardenMobState"/>); absent for every
+        /// other mob.</summary>
+        public GardenData? Garden { get; set; }
+    }
+
+    /// <summary>What a Lost Garden mob keeps across a save.</summary>
+    public sealed class GardenData
+    {
+        /// <summary>Whether it still hides.</summary>
+        public bool Dormant { get; set; }
+
+        /// <summary>The <see cref="Entities.GardenMobs.GardenFace"/> a bloom grows from, by number.</summary>
+        public int Face { get; set; }
+
+        /// <summary>Whether a boar goes for the farthest or the shooting player.</summary>
+        public bool Harry { get; set; }
+
+        /// <summary>The body-center height a drift spore keeps to; absent for every other kind.</summary>
+        public float? HomeHeight { get; set; }
     }
 
     /// <summary>What a tamed animal keeps across a save.</summary>

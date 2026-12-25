@@ -692,8 +692,10 @@ public static class NetFraming
     /// 187: the training dummy, <see cref="NetEntityKind.TrainingDummy"/>, in the entity list; an older client would
     /// ignore it.
     /// 188: pyramid maps. The inventory snapshot carries the pyramids the player marked (<c>InventoryData.PyramidMarks</c>);
-    /// an older client would never show a pyramid mark.</summary>
-    public const int ProtocolVersion = 188;
+    /// an older client would never show a pyramid mark.
+    /// 190: the Lost Garden's room mobs, <see cref="NetEntityKind.WokenStatue"/> to <see cref="NetEntityKind.DriftSpore"/>,
+    /// in the entity list; an older client would ignore them.</summary>
+    public const int ProtocolVersion = 190;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

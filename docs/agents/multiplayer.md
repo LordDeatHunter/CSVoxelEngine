@@ -797,6 +797,13 @@ locked and every one inside as mineable, late joiners included (see "Desert pyra
 `GameServerTests.AConqueredPyramidOpensForEveryClientIncludingOneThatJoinsLater`, `PyramidManagerTests`,
 `NetworkEntitySyncTests`). The traps' darts and the curse bolts reach clients like every projectile.
 
+**The Lost Garden's room mobs (version 190).** `NetEntityKind.WokenStatue` (85), `Thornling` (86), `SpitterBloom` (87),
+`MossBoar` (88) and `DriftSpore` (89) are mob entries whose item field is `GardenMob.PackNet`: the top bit says the mob hides
+as a statue or a bush, the rest is its kind's pose (a bloom's face, shut petals and head pitch; a boar's stance). A client
+places one hidden or on its face from the first entry (`ClientMirror.SpawnGardenMirror`) and rebuilds a bloom whose face
+changed. Their seeds and bolts go out like every projectile, and their chips, shakes and sounds are played from the clips
+each side runs (`GardenMobServerTests`).
+
 **The Magma Elemental's fight (version 150).** Its `EntityList` entry carries its fight state in the item field
 (`MagmaElemental.PackNet`: phase, spent, shielded, dormant) and its attack count names one of seventeen clips; each live
 ground mark follows it as a `MagmaMark` entry sharing its id (`NetMagmaMark`: origin, bearing, size, the time left and

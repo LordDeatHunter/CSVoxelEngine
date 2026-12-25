@@ -1,0 +1,18 @@
+{
+  "name": "Woken Statue",
+  "hitSfx": "rock_mob_hit",
+  "deathSfx": "rock_mob_death",
+  // The Lost Garden's stone gardener (WokenStatue, GardenMobConfig): an ordinary mossy statue until somebody comes near.
+  // Spawned by the dungeon only (GardenMobManager). A plain arrow glances off it (arrowProof), and a spell of an element
+  // it is immune to does it no harm at all (effectProof). The figure is the garden's shared statue, a placeholder from
+  // tools/generate-garden-mob-models.py (USER_TODO.md)
+  "blood": "none",
+  "hp": 360,
+  "immune": ["burning", "poison", "venom"],
+  "arrowProof": true,
+  "effectProof": true,
+  "thornProof": true,
+  "loot": "woken_statue",
+  "emissive": 2.0,
+  "model": "assets/models/entity/garden_statue.bbmodel"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Thornling",
+  "hitSfx": "brush_hit",
+  "deathSfx": "brush_death",
+  // The Lost Garden's seedpod on legs (Thornling, GardenMobConfig): hides as a tuft of tall grass, then rushes in a pack.
+  // Fragile alone, so its zone numbers are the pack's. Spawned by the dungeon only (GardenMobManager). Placeholder model
+  // from tools/generate-garden-mob-models.py (USER_TODO.md)
+  "blood": { "color": [0.42, 0.55, 0.16] },
+  "hp": 88,
+  "thornProof": true,
+  "loot": "thornling",
+  "emissive": 1.5
+}

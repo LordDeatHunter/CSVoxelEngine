@@ -393,6 +393,8 @@ OpenGLTest/
                                #   rise, the curse bolt, summons, sandstorm, stagger, the mask's phase, the boss bar
       SaveConfig.cs            # autosave, save writer retries and shutdown, teardown joins and drain, entity restore
       ScorpionConfig.cs        # the giant scorpion: body, pinch and sting, desert cave and surface spawn chances
+      GardenMobConfig.cs       # the Lost Garden's room mobs: cap and despawn, then per kind body, wake radius, blows, shots,
+                               #   charge, drift, and the chips and shakes of their show
       GiantScarabConfig.cs     # the giant scarab: body, snap, horn charge and its throw, the shell's arc, cave and night surface spawns
       VultureConfig.cs         # the vulture: soaring flight, carrion and how long it lasts, whom it watches and dives at, its blows
       SandwormConfig.cs        # the sandworm boss: chain, burrow, breach, air and dash numbers, contact, the sand and quake effects
@@ -914,6 +916,18 @@ OpenGLTest/
                                #   its damage scaled by the charge, hits a mob or stops on a block
       VantageSeeker.cs         # GL-free vantage seeking: a ranged mob without a line walks around its target to a
                                #   standable, reachable spot with one (the skeleton archer)
+      GardenMobs/              # the Lost Garden's room mobs (see "Lost Garden mobs" in realm-mobs.md)
+        GardenMob.cs           # the shared base: hiding and waking, cues, packed pose, saved state, the death's fade
+        GardenMobState.cs      # how one was placed: hidden, a bloom's face, a harrying boar, a spore's home height
+        GardenCue.cs           # what a body just did that is worth a sound or chips (flags)
+        GardenFace.cs          # the face a bloom grows from: floor, ceiling or one of four walls
+        GardenFaces.cs         # GL-free: a face's normal, the model's turn, its anchor in a cell, whether a block holds it
+        WokenStatue.cs         # the statue that steps down: fist and slam, proof against arrows and fire
+        Thornling.cs           # the pack seedpod hidden as a bush: claw, small leap, wakes when its plant is cut
+        SpitterBloom.cs        # the rooted flower: turning head, a fan of seeds, shut petals, a weak snap
+        MossBoar.cs            # the boar: pawing, the straight charge, the stun on a wall, the gore, harrying
+        BoarStance.cs          # calm, charging or stunned
+        DriftSpore.cs          # the floating seedling: sideways drift in a height band, the glow and the straight bolt
       Goblins/                 # the goblin: the mob, its stone aim and its torch roll
         Goblin.cs              # the goblin: body physics, throw-then-melee AI, clip/event contract
                                #   (ValidateContent), animation-driven release/impact events

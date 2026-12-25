@@ -1,0 +1,9 @@
+{
+  // The bolt a drift spore shoots (DriftSpore.SeedItemName): never held or dropped, only flown as a mob missile, where it
+  // glows and sheds embers along its path (flightTrail, ProjectileTrails).
+  // Placeholder sprite (tools/generate-garden-mob-models.py, USER_TODO.md).
+  "name": "Drift Seed",
+  "emissive": 2,
+  "texture": "assets/textures/items/drift_seed.png",
+  "flightTrail": ["ember"]
+}
