@@ -36,6 +36,23 @@ public sealed class ClockTests
     }
 
     [Fact]
+    public void TheSunIsUpForTheDaylightShareAndMovesWithoutAJump()
+    {
+        var up = 0;
+        var last = DayCycle.SunDirection(-1.0);
+        for (var t = 0; t < (int)Day; t++)
+        {
+            var sun = DayCycle.SunDirection(t);
+            if (sun.Y > 0f) up++;
+            Assert.True(System.Numerics.Vector3.Distance(sun, last) < 0.01f, $"the sun jumped at {t}");
+            last = sun;
+        }
+        Assert.InRange(up, Day * SkyConfig.DaylightShare - 2.0, Day * SkyConfig.DaylightShare + 2.0);
+        Assert.InRange(DayCycle.SunDirection(DayCycle.NoonTime - DayCycle.DaylightSeconds * 0.5).Y, -0.01f, 0.01f);
+        Assert.InRange(DayCycle.SunDirection(DayCycle.NoonTime + DayCycle.DaylightSeconds * 0.5).Y, -0.01f, 0.01f);
+    }
+
+    [Fact]
     public void TheReadoutRunsTheWholeDay()
     {
         Assert.Equal("00:00", Clock.Readout(Clock.MidnightTime));

@@ -81,7 +81,7 @@ frog, dragonfly (anywhere in them), duck, firefly, water strider and (the swamp)
 water color is one global uniform (`WaterRenderConfig.WaterAbsorb/WaterScatter`), so the pools are not murkier: a
 per-biome water tint would need a per-column water color baked into the water vertices like the grass tint, which is not
 done. Framed in `visual-examples/swamps.json` (a swamp from a hummock and from above, a mangrove stand at water level, at
-its prop roots and from above; `VOXEL_TIME=147` and `840` for dusk); `WetlandTests` hold the rules.
+its prop roots and from above; `VOXEL_TIME=147` and `960` for dusk); `WetlandTests` hold the rules.
 
 **Charred** (`Biome.Charred = 8`, Dynamic only) is a volcanic province independent of the
 temperature/humidity sample. `TerrainNoise.VolcanicProvinceNoise` uses seed offset 199 and

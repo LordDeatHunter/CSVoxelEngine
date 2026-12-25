@@ -20,12 +20,12 @@ public static class TimeCommand
                 .Then(Arg.Number("seconds").Executes(c => Set(c, c.Source.Host.LightingTime + c.Get<double>("seconds"))))));
 
     /// <summary>The lighting time a named point of the day stands for: day is noon, night is midnight, sunrise (dawn)
-    /// and sunset (dusk) sit a quarter cycle either side of noon, and morning halfway between sunrise and noon.</summary>
+    /// and sunset (dusk) sit half the daylight either side of noon, and morning halfway between sunrise and noon.</summary>
     public static double Named(string when) => when switch
     {
-        "dawn" or "sunrise" => DayCycle.NoonTime - SkyConfig.DayLengthSeconds * 0.25,
-        "morning" => DayCycle.NoonTime - SkyConfig.DayLengthSeconds * 0.125,
-        "dusk" or "sunset" => DayCycle.NoonTime + SkyConfig.DayLengthSeconds * 0.25,
+        "dawn" or "sunrise" => DayCycle.NoonTime - DayCycle.DaylightSeconds * 0.5,
+        "morning" => DayCycle.NoonTime - DayCycle.DaylightSeconds * 0.25,
+        "dusk" or "sunset" => DayCycle.NoonTime + DayCycle.DaylightSeconds * 0.5,
         "night" or "midnight" => Clock.MidnightTime,
         _ => DayCycle.NoonTime,
     };

@@ -7,9 +7,12 @@ namespace VoxelEngine.Config;
 public static class SkyConfig
 {
     // --- Lighting ---
-// Full day/night cycle length in seconds (sun orbit + sky + light modulation): 40 real
-// minutes, so the sun crosses the sky at 0.15 degrees per second.
-public const float DayLengthSeconds = 2400f;
+    // Full day/night cycle length in seconds (sun orbit + sky + light modulation): 40 real minutes
+    public const float DayLengthSeconds = 2400f;
+
+    // The share of the cycle the sun is up. The sun crosses the sky slower than it passes under the world, so the days
+    // are longer than the nights; 0.5 makes them equal
+    public const float DaylightShare = 0.6f;
 
     // --- Sky ---
     // Angular radius of the visible sun disc in degrees. The real sun is 0.27 degrees across

@@ -12,20 +12,29 @@ namespace VoxelEngine.Effects.Sky;
 /// </summary>
 public static class DayCycle
 {
-    /// <summary>The sun's orbit angle at lighting time 0, in radians: mid-morning.</summary>
-    public const float StartAngle = 0.8f;
+    // How far into the cycle the first noon falls, so lighting time 0 is mid-morning
+    private const double NoonShare = 0.1227;
 
     /// <summary>The first lighting time at which the sun stands highest (its orbit angle a quarter
     /// turn), about 294 s; noon recurs every <see cref="SkyConfig.DayLengthSeconds"/>.</summary>
-    public static double NoonTime => (MathF.PI / 2f - StartAngle) / MathF.Tau * SkyConfig.DayLengthSeconds;
+    public static double NoonTime => NoonShare * SkyConfig.DayLengthSeconds;
 
-    /// <summary>The sun's orbit angle at <paramref name="time"/>, in radians: one turn per
-    /// <see cref="SkyConfig.DayLengthSeconds"/> about the +Z axis the whole sky turns around, wrapped into
-    /// one turn (in double, before the float cast) so the angle keeps its precision however long the clock runs.</summary>
+    /// <summary>How long the sun is up each cycle, in seconds, half of it either side of noon.</summary>
+    public static double DaylightSeconds => SkyConfig.DaylightShare * (double)SkyConfig.DayLengthSeconds;
+
+    /// <summary>The sun's orbit angle at <paramref name="time"/>, in radians, 0 at sunrise: one turn per
+    /// <see cref="SkyConfig.DayLengthSeconds"/> about the +Z axis the whole sky turns around, its half above the horizon
+    /// taking <see cref="SkyConfig.DaylightShare"/> of the cycle. Wrapped into one turn (in double, before the float cast)
+    /// so the angle keeps its precision however long the clock runs.</summary>
     public static float OrbitAngle(double time)
     {
-        var turns = time / SkyConfig.DayLengthSeconds;
-        return (float)(turns - Math.Floor(turns)) * MathF.Tau + StartAngle;
+        const double daylight = SkyConfig.DaylightShare;
+        var cycles = (time - NoonTime) / SkyConfig.DayLengthSeconds + daylight * 0.5;
+        var sinceSunrise = cycles - Math.Floor(cycles);
+        var halfTurns = sinceSunrise < daylight
+            ? sinceSunrise / daylight
+            : 1.0 + (sinceSunrise - daylight) / (1.0 - daylight);
+        return (float)(halfTurns * Math.PI);
     }
 
     /// <summary>The unit direction toward the sun: one orbit per

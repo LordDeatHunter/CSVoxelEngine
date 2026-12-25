@@ -34,8 +34,8 @@ public static class Clock
             ? 1
             : 2 + (int)Math.Floor((time - MidnightTime) / SkyConfig.DayLengthSeconds);
 
-    /// <summary>The 24-hour readout of a lighting time, "HH:MM", over the game day (one real
-    /// second is 1.2 game minutes at the default 1200-second day).</summary>
+    /// <summary>The 24-hour readout of a lighting time, "HH:MM", over the game day: noon is 12:00 and midnight 00:00,
+    /// with sunrise and sunset where <see cref="SkyConfig.DaylightShare"/> puts them.</summary>
     public static string Readout(double time)
     {
         var fraction = SecondsSinceMidnight(time) / SkyConfig.DayLengthSeconds;

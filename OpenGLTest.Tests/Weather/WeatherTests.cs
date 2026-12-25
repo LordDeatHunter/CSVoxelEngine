@@ -90,7 +90,8 @@ public sealed class WeatherTests
         // A second's step moves the mist at most the steepest smoothstep slope over the transition plus the steepest
         // slope of the morning curve
         var maxStep = 1.5 / WeatherConfig.MistTransitionSeconds
-                      + (1.0 - WeatherConfig.MistAfternoonShare) * 0.5 * Math.Tau / SkyConfig.DayLengthSeconds;
+                      + (1.0 - WeatherConfig.MistAfternoonShare) * 0.5 * Math.PI
+                      / (SkyConfig.DayLengthSeconds * Math.Min(SkyConfig.DaylightShare, 1.0 - SkyConfig.DaylightShare));
         var last = MistCycle.At(Seed, 0.0);
         float lowest = 1f, highest = 0f;
         for (var t = 1.0; t < WeatherConfig.MistSpellSeconds * 60; t += 1.0)

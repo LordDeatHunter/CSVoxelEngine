@@ -803,7 +803,7 @@ hard to shove, spawned in strings of `CamelGroupMin..Max` (see "Spawning"), and 
 `...Low` shin child), head up. It drops `raw_camel` (a campfire roasts it into `cooked_camel`) and one or two hides.
 Its hits and death play `camel_hit`/`camel_death` and `WildlifeCalls` groans `camel_ambient` every
 `CamelGroanMinSeconds`..`Max` from the nearest one within `CamelGroanRangeBlocks` (`AudioConfig`);
-`visual-examples/camel.json` (`VOXEL_TIME=840`) films a string standing in the low sun and lying down at dusk. `raw_hare` and `raw_goat` cook on a campfire like venison. The **feather** is one shared item
+`visual-examples/camel.json` (`VOXEL_TIME=960`) films a string standing in the low sun and lying down at dusk. `raw_hare` and `raw_goat` cook on a campfire like venison. The **feather** is one shared item
 (`feather`, the former `crow_feather`: `SaveNames` resolves the old name in older saves). `WildlifeTests`,
 `WildlifeDropTests`; `visual-examples/deer-kin.json`.
 

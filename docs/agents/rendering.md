@@ -110,7 +110,7 @@ after it, straight into the gamma default framebuffer, so text and icons stay cr
 colors stay display-space; the two textures it shares with the world (the atlas and the item
 meshes) are re-encoded in `ui-fragment.glsl` behind `uSrgbTex` (`UIRenderer`'s `atlasIsSrgb`
 constructor flag, `ItemMeshCache.IsSrgb`), so icons write the same bytes as before.
-`visual-examples/linear-lighting.json` (run at `VOXEL_TIME` 147 day, 894 sunset and 1494 night) frames the surface,
+`visual-examples/linear-lighting.json` (run at `VOXEL_TIME` 147 day, 1014 sunset and 1494 night) frames the surface,
 the Snell window, the lava cave with and without the HUD and a high LOD/fog vista for comparing a
 lighting change against earlier shots.
 
@@ -428,7 +428,7 @@ so grays stay gray and black and white stay put; then a vibrance boost that push
 up to `GradeVibrance`, scaled by one minus the color's chroma (max - min: muted greens and browns gain most, a fully
 saturated color nothing) and faded out over lumas from `GradeVibranceWhiteStart` to 1, so snow, white sand and clouds
 still clip clean. Each channel stays monotonic in its input and the vibrance never lowers chroma. Both knobs at 0 are
-the identity. `visual-examples/vibrant-grade.json` (holds the weather clear; run at `VOXEL_TIME` 147, 894 and
+the identity. `visual-examples/vibrant-grade.json` (holds the weather clear; run at `VOXEL_TIME` 147, 1014 and
 1494) films the ground, the sky gradient, a vista, the sea from below, a cave, hell and the sky layer for this grade,
 the sky palette and the warm/cool light split.
 
@@ -739,7 +739,7 @@ day palette, and no shader keeps the old floor).
 Verified in-game with `visual-examples/sealed-room.json` (a 9x6x9 `tower_bricks` shell, `coversSky`: by `ChunkLighting`'s seeding rule sun is seeded at every
 air cell at or above the terrain height unless a `coversSky` block covers it, so an ordinary roof does not
 seal a room above the heightmap; the scenario writes with `setblock`, the player placement path was not traced or run),
-at `VOXEL_TIME` 255 (lighting time ~310, sun elevation 0.94) and 1454 (~1507, -0.94), `DayLengthSeconds` 2400. Interior skylight
+at `VOXEL_TIME` 255 (lighting time ~310, sun elevation 0.94) and 1454 (~1507, -0.94). Interior skylight
 sampled 0 at both times. Unlit interior ROI means before the fix: about (4.4, 5.7, 9.6) by day and (0.26, 0.37, 1.0) at night
 (the ambient followed the clock); after: exactly 0 at both. A torch lights the room at both times and the open-air control
 still follows the clock. In the tunnel of `sealed-ambient.json` the noon/night mean red differs (2.85 vs 3.24), but so does the same sun
