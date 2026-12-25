@@ -146,6 +146,20 @@ public sealed class MetalworksRecipeTests
         }
     }
 
+    [Fact]
+    public void ACraftedMetalBlockMeltsBackIntoNoMoreThanItsRecipeTook()
+    {
+        foreach (var recipe in ContentRegistry.CraftingRecipes)
+        {
+            if (BlockType.ById[recipe.ResultId] == null || MeltOf(recipe.ResultId) is not { } melt
+                || ContentRegistry.MoltenMaterialById(melt.MaterialId) is not { MetalName: not null }) continue;
+            var took = recipe.Ingredients.Sum(i => i.Count * i.AcceptedIds.Min(id =>
+                MeltOf(id) is { } part && part.MaterialId == melt.MaterialId ? part.AmountMl : 0));
+            Assert.True(melt.AmountMl * recipe.ResultCount <= took, $"{recipe.Name} gains metal when melted");
+        }
+        Assert.NotNull(MeltOf(Block("bronze_chest")));
+    }
+
     private static MeltRecipe? MeltOf(ushort id) => ContentRegistry.MeltRecipeForInput(id);
 
     [Fact]

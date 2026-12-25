@@ -1,0 +1,7 @@
+{
+  // The bronze of its eight plates (recipes/bronze_chest.json); the planks burn away. More than a crucible holds, so only
+  // the alloy furnace takes it.
+  "input": "block/bronze_chest",
+  "fluid": "bronze",
+  "amountMl": 800
+}

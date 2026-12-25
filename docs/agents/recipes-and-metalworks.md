@@ -198,8 +198,9 @@ has a melt recipe, so **a cast melts back into exactly what it took**: `Metalwor
 asserts that conservation as a relation rather than pinning any ml figure. **Finished items melt back too**, with no file of
 their own: `MeltSalvage` gives every item crafted or worked from one molten metal (tools, plates, chain, armor, shields,
 rings with a setting) a melt recipe for exactly the metal its recipes took, the least of them when there are several, worn
-or not. An item of two materials (goggles: glass and silver), anything of iron or steel (never molten) and placed blocks do
-not melt. Such a charge is scrap at once (`MeltRecipe.Salvage`): lifting the vessel before it melted drops crushed ore or
+or not. An item of two materials (goggles: glass and silver) and anything of iron or steel (never molten) does not melt, and a
+placed block only with a file of its own: the gold block (400 ml, a full crucible) and the bronze chest (800 ml, so only the
+alloy furnace takes it). Machine parts such as the faucet have none, since a click on a furnace places them. Such a charge is scrap at once (`MeltRecipe.Salvage`): lifting the vessel before it melted drops crushed ore or
 ingots, never the tool. A melt input the kiln refuses tells the player why (`MeltRefusal`: no crucible, another metal, or
 no room, since a crucible holds 400 ml and armor is over 1000, which only a smeltery takes).
 
