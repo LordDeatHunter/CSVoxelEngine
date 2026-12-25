@@ -18,6 +18,7 @@ using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.Sandworms;
@@ -3897,6 +3898,52 @@ public sealed class GameServerTests : IDisposable
                 // What the client draws covers the ground the server will strike
                 Assert.Equal(held.Covers(held.Center), sent.Covers(held.Center));
             }
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+    }
+
+    [Theory]
+    [InlineData(OldBloom.EntityName, NetEntityKind.OldBloom)]
+    [InlineData(AntleredOne.EntityName, NetEntityKind.AntleredOne)]
+    public void AGardenBosssFightReachesTheClientWhoseMirrorShowsTheSameStateClipAndMarks(string name, NetEntityKind kind)
+    {
+        using var client = Connect("Gardener");
+        var feet = client.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
+        var middle = feet + new Vector3(8f, 0f, 0f);
+        Assert.True(_world.GardenBossManager!.TryRaise(name, new GardenArena(middle, 18f, 18f, (int)middle.Y + 17, [])));
+        var boss = Assert.Single(_world.GardenBosses);
+
+        var inbox = InboxOf(client);
+        var sw = Stopwatch.StartNew();
+        bool Marked() => inbox.Entities?.Exists(e => e.Kind == NetEntityKind.GardenMark) == true;
+        while (sw.Elapsed.TotalSeconds < 60 && !Marked())
+        {
+            _world.Update(0.05, null);
+            _server.Pump(0.05);
+            DrainAll();
+        }
+        Assert.True(Marked(), $"the client never heard of a mark: boss dormant {boss.Dormant}, attacks {boss.AttackCount}, player dead {PlayerOf(client).IsDead} at {PlayerOf(client).Position}");
+
+        var carried = Assert.Single(inbox.Entities!, e => e.Kind == kind);
+        var marks = inbox.Entities!.FindAll(e => e.Kind == NetEntityKind.GardenMark);
+        Assert.All(marks, m => Assert.Equal(carried.Id, m.Id));
+
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
+            var copy = Assert.Single(mirror.GardenBosses);
+            Assert.Equal(boss.GetType(), copy.GetType());
+            Assert.Equal(carried.ItemId, copy.PackNet());
+            Assert.False(copy.Dormant);
+            Assert.Equal(carried.Ammo, copy.AttackCount);
+            Assert.Equal(carried.Health, copy.Health);
+            // What the client draws covers the ground the server will strike
+            Assert.Equal(marks.Select(m => NetGardenMark.Unpack(m)), copy.Marks);
         }
         finally
         {

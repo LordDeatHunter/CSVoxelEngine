@@ -1,0 +1,101 @@
+using System.Collections.Generic;
+using System.Numerics;
+using VoxelEngine.Entities.GardenMobs;
+using Xunit;
+
+namespace VoxelEngine.Tests.Entities.GardenMobs;
+
+/// <summary>What the garden dungeon relies on from its boss's manager: one boss to a hall, asleep until somebody comes, tougher
+/// for more players, whole again once the hall stood empty, and its defeat reported exactly once.</summary>
+public sealed class GardenBossManagerTests
+{
+    private static GardenFightRig Raise(string boss, params StubTarget[] fighters) => new(boss, 21, [], fighters);
+
+    [Fact]
+    public void AHallTakesOneLivingGardenBossAndNoOtherMob()
+    {
+        var rig = Raise(OldBloom.EntityName);
+        Assert.False(rig.Manager.TryRaise(AntleredOne.EntityName, rig.Arena));
+        var elsewhere = rig.Arena with { Floor = rig.Arena.Floor + new Vector3(200f, 0f, 0f) };
+        Assert.False(rig.Manager.TryRaise("slime", elsewhere));
+        Assert.True(rig.Manager.TryRaise(AntleredOne.EntityName, elsewhere));
+        Assert.Equal(2, rig.Manager.Mobs.Count);
+    }
+
+    [Theory]
+    [InlineData(OldBloom.EntityName)]
+    [InlineData(AntleredOne.EntityName)]
+    public void ItSleepsUnhurtUntilSomebodyComesNearOrStrikesIt(string boss)
+    {
+        var far = GardenFightRig.FighterAt(GardenFightRig.Half - 1f, 0f);
+        var rig = Raise(boss, far);
+        rig.Run(3f);
+        Assert.True(rig.Boss.Dormant);
+        Assert.False(rig.Boss.IsBoss);
+
+        // A blow from outside its hall is not one it could answer
+        Assert.Equal(0, rig.Strike(500, GardenFightRig.Center + new Vector3(60f, 1f, 0f)));
+        rig.Tick();
+        Assert.True(rig.Boss.Dormant);
+
+        Assert.Equal(0, rig.Strike(500, far.Eye));
+        rig.Tick();
+        Assert.False(rig.Boss.Dormant);
+        Assert.True(rig.Boss.IsBoss);
+
+        var near = Raise(boss, GardenFightRig.FighterAt(6f, 0f));
+        near.Tick();
+        Assert.False(near.Boss.Dormant);
+    }
+
+    [Theory]
+    [InlineData(OldBloom.EntityName)]
+    [InlineData(AntleredOne.EntityName)]
+    public void MorePlayersInTheHallMakeItTougher(string boss)
+    {
+        var alone = Raise(boss, GardenFightRig.FighterAt(6f, 0f));
+        var together = Raise(boss, GardenFightRig.FighterAt(6f, 0f), GardenFightRig.FighterAt(0f, 6f));
+        alone.Tick();
+        together.Tick();
+        Assert.True(together.Boss.MaxHealth > alone.Boss.MaxHealth);
+        Assert.Equal(together.Boss.MaxHealth, together.Boss.Health);
+    }
+
+    [Fact]
+    public void AnEmptyHallPutsItBackToSleepWholeInTheMiddleWithNoMarksLeft()
+    {
+        var rig = Raise(AntleredOne.EntityName, GardenFightRig.FighterAt(0f, 14f));
+        Assert.True(rig.RunUntil(() => Vector2.Distance(rig.Boss.Ground, rig.Arena.Center) > 3f, 60f));
+        rig.Strike(400, rig.Boss.Position - rig.Boss.Heading * 3f);
+        Assert.True(rig.Boss.Health < rig.Boss.MaxHealth);
+
+        rig.Fighters.Clear();
+        Assert.True(rig.RunUntil(() => rig.Boss.Dormant, GardenBossConfig.ResetSeconds + 1f));
+        Assert.Equal(rig.Boss.MaxHealth, rig.Boss.Health);
+        Assert.Equal(rig.Arena.Center, rig.Boss.Ground);
+        Assert.Empty(rig.Boss.Marks);
+    }
+
+    [Theory]
+    [InlineData(OldBloom.EntityName)]
+    [InlineData(AntleredOne.EntityName)]
+    public void ItsDefeatIsReportedOnceAndItsMarksDieWithIt(string boss)
+    {
+        var rig = Raise(boss, GardenFightRig.FighterAt(8f, 0f));
+        var defeats = new List<(string, GardenArena)>();
+        rig.Manager.Defeated = (name, arena) => defeats.Add((name, arena));
+
+        // Struck from all round, so an open heart is found as well as a back
+        Assert.True(rig.RunUntil(() => rig.Boss.IsDead, 400f, () =>
+        {
+            for (var side = 0; side < 3; side++)
+                rig.Strike(rig.Boss.MaxHealth / 10, rig.Boss.Position + OldBloom.HeartSide(side) * 4f);
+            Assert.True(defeats.Count == 0 || rig.Boss.IsDead);
+        }), "it never died");
+        rig.Tick();
+        Assert.Empty(rig.Boss.Marks);
+        rig.Run(12f);
+        Assert.Equal(new[] { (boss, rig.Arena) }, defeats);
+        Assert.Empty(rig.Manager.Mobs);
+    }
+}
