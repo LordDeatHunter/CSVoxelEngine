@@ -3,7 +3,7 @@
   // into the room's water it turns back into the key and finishes the room (LiveWaterfall). It grows back on its pedestal.
   // Placeholder art (USER_TODO.md).
   "name": "Petrified Key",
-  "description": "A key turned to stone. Some water might wash the stone off.",
+  "description": "Far too lifelike for a carving. It would fit a lock, were it not stone.",
   "texture": "assets/textures/items/petrified_key.png",
   "petrified": { "key": true }
 }

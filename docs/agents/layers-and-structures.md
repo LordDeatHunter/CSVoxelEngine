@@ -894,7 +894,8 @@ spreads, drains or mixes, no bucket or pipe takes it, and a pool dug open after 
 dry ground (`DryGround`), a mob stands on it (a garden mob through `GardenMobManager.TrySpawnAwake`; with no room for one the
 stone keeps soaking), a key goes to its room (`GardenPuzzles.TakeKey`). Nothing of the show is sent: a client reads the same
 `PetrifiedSoak` off its mirrored drops (`PetrifiedEffects`: the shaking, the chips, the burst). `garden_room` chests hold a
-petrified thing now and then.
+petrified thing now and then. Their descriptions only hint ("far too lifelike for a carving"): no text says what to do with
+them, and a new one keeps to that.
 
 Saved in `StationSaveData.GardenPuzzles`, sent as `NetMessage.GardenPuzzles` (see `multiplayer.md`).
 `GardenPuzzleEffects` reads its stars, dust and scratching off the cells and the mirrored state, so none of it is sent.
