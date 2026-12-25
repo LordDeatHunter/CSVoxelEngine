@@ -4,23 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace VoxelEngine.Graphics.Vulkan;
-
-/// <summary>The value types the engine's shaders use for plain uniforms and vertex inputs.</summary>
-internal enum GlslType { Float, Vec2, Vec3, Vec4, Int, IVec2, IVec3, IVec4, UInt, UVec2, UVec3, UVec4, Bool, Mat4 }
-
-/// <summary>A plain uniform: where its elements sit in the block every stage of the program shares.</summary>
-internal sealed record GlslUniform(string Name, GlslType Type, int Count, int Offset, int Stride);
-
-/// <summary>A sampler or image uniform: its descriptor, and the texture or image unit its first element starts at.</summary>
-internal sealed record GlslOpaque(string Name, string Type, int Count, int Binding, bool IsImage, int Unit);
-
-/// <summary>A vertex shader input.</summary>
-internal sealed record GlslInput(int Location, GlslType Type);
-
-/// <summary>A program rewritten for Vulkan: one source per stage, and what the backend needs to feed it.</summary>
-internal sealed record GlslProgram(string[] Sources, GlslUniform[] Uniforms, GlslOpaque[] Opaques, int[] StorageBindings,
-    GlslInput[] Inputs, int BlockBytes);
+namespace VoxelEngine.Graphics.Vulkan.Shaders;
 
 /// <summary>
 /// Rewrites the engine's OpenGL GLSL into the GLSL Vulkan accepts, so both renderers build from the same shader files:

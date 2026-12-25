@@ -1,18 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
+using VoxelEngine.Graphics.Vulkan.Shaders;
 using VkBuffer = Silk.NET.Vulkan.Buffer;
 
-namespace VoxelEngine.Graphics.Vulkan;
-
-/// <summary>One GL shader object: its source until the link that compiles it.</summary>
-internal sealed class GlShader(ShaderType type)
-{
-    internal ShaderType Type { get; } = type;
-    internal string Source = "";
-}
+namespace VoxelEngine.Graphics.Vulkan.Objects;
 
 /// <summary>
 /// One linked GL program: its shader modules and layouts, and the uniform values GL keeps in the program. A uniform

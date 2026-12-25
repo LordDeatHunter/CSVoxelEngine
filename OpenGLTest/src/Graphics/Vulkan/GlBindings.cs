@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
+using VoxelEngine.Graphics.Vulkan.Objects;
 
 namespace VoxelEngine.Graphics.Vulkan;
 

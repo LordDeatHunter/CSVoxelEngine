@@ -36,6 +36,14 @@ of section cards (`SettingsLayout`, whose `HitAt` only hits the open tab's rows)
 a track with a knob, an options row steps back on its left arrow and forward on its right arrow, its value or its label
 (`SettingsLayout.OptionStep`), and a button row has one button (`ButtonRow`, saved after the press).
 
+**Renderer** (Display card, `GameSettings.Renderer`, OpenGL by default, saved by name): OpenGL or Vulkan (see "The Vulkan
+renderer" in `rendering.md`). The window is made for one of them, so a change only applies on the next start: picking the one
+that is not running opens `RestartPrompt` over the page (`SettingsMenuView.Prompt`; while it is up the page under it takes no
+clicks). RESTART saves the settings, leaves the world the way SAVE & QUIT does and starts the game again (`Platform/Relaunch`,
+after the window is gone); LATER or ESC keeps the pick for the next start. On a machine without what the Vulkan renderer needs
+the pick is undone and the popup says why. `RendererChoice.Start` decides at startup: `VOXEL_RENDERER` over the setting, and
+OpenGL with a console warning when Vulkan cannot run.
+
 **Hide Body in First Person** (Gameplay card, `GameSettings.HideBodyInFirstPerson`, off by default): the player's own
 first-person view draws only the arms and their armor (`PlayerModel.FirstPersonPartsShown`, read by
 `PlayerPasses.DrawPlayer`). The shadow, the water's reflection, the F5 view and other players keep the whole body.

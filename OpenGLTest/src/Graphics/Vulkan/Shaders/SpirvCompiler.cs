@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Silk.NET.Shaderc;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace VoxelEngine.Graphics.Vulkan.Shaders;
 
 /// <summary>
 /// GLSL to SPIR-V through shaderc, keeping every result on disk under a hash of its source: the big world shader takes far

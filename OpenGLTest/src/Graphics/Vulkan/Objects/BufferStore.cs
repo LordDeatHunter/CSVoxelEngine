@@ -1,9 +1,6 @@
-using System;
-using System.Runtime.InteropServices;
-using Silk.NET.Vulkan;
 using VkBuffer = Silk.NET.Vulkan.Buffer;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace VoxelEngine.Graphics.Vulkan.Objects;
 
 /// <summary>How a GL buffer's storage is kept, decided by the call that allocated it.</summary>
 internal enum BufferStore : byte
@@ -18,19 +15,4 @@ internal enum BufferStore : byte
     Mapped,
     /// <summary>Reserved addresses with memory bound piece by piece.</summary>
     Sparse,
-}
-
-/// <summary>One GL buffer object and the Vulkan buffer behind it now.</summary>
-internal sealed class GlBuffer
-{
-    internal VkBuffer Handle;
-    internal GpuAllocation Memory;
-    internal ulong Size;
-    internal BufferStore Store;
-
-    /// <summary>The last submission that read or wrote it.</summary>
-    internal ulong LastUse;
-
-    /// <summary>The last submission whose call-order commands (not its uploads) used it.</summary>
-    internal ulong LastMainUse;
 }

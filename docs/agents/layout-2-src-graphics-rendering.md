@@ -26,6 +26,30 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PngFile.cs               # writes GL read-back pixels (bottom-first) as a PNG: screenshots and the menu backdrop
       TileMaterials.cs         # the per-atlas-layer material table the world fragment shader indexes by fLayer:
                                #   metallic, roughness, normal strength and emissive strength
+      Vulkan/                  # the Vulkan renderer: the GL calls the game makes, recorded as Vulkan (see "The Vulkan renderer")
+        VulkanBackend.cs       # the composition root behind the function table: owns every part below, frame end and present, disposal
+        VulkanDevice.cs        # instance, GPU pick, device, queue and the features required (Unsupported says what a machine lacks)
+        VulkanException.cs     # thrown for a GL feature the backend does not map and for failed Vulkan calls
+        VulkanMemory.cs        # suballocates device memory by use; MemoryBlock.cs, GpuAllocation.cs, MemoryUse.cs are its parts
+        CommandStream.cs       # command buffers, submission on a timeline, and what is freed once the GPU is past it
+        ImageBarriers.cs       # image layout changes and the barriers between uses (ImageUse.cs)
+        VulkanBuffers.cs       # GL buffer objects: storage, uploads, renaming of the ones filled every frame
+        VulkanTextures.cs      # GL textures, samplers and framebuffers: storage, uploads, copies, mipmaps, read-back
+        VulkanPrograms.cs      # compiles and links shaders into modules and layouts, and the compute pipelines
+        GraphicsPipelines.cs   # the graphics pipelines by PipelineKey.cs, their warm-up on worker threads, the driver cache on disk
+        PipelineArchive.cs     # the list on disk of the pipelines earlier runs drew with, by program hash
+        PipelineStates.cs      # GL enums to Vulkan blend, compare, topology and vertex formats
+        VertexLayouts.cs       # a vertex array as one program reads it, each distinct layout kept once
+        RenderState.cs         # the GL state a draw reads (blend, depth, cull, masks, viewport, scissor)
+        RenderPasses.cs        # begins passes at the first draw, folds clears into them
+        FeedbackLoops.cs       # draws that sample the image they render to
+        GlBindings.cs          # what is bound to each texture, image and storage unit
+        DrawRecorder.cs        # a draw or dispatch: pipeline, dynamic state, descriptors, uniforms, then the command
+        VulkanQueries.cs       # timer queries and fences
+        WindowTarget.cs        # the swapchain, present mode and the final upside-down copy to the window
+        EntryPoints/           # one static function per GL call, by area (state, buffers, textures, framebuffers, programs, draws)
+        Objects/               # the plain objects behind GL names: buffers, textures, samplers, framebuffers, vertex arrays, programs
+        Shaders/               # GlslTranslator.cs (GL-free: GLSL for Vulkan, tested), its result types, SpirvCompiler.cs (shaderc, cached on disk)
     Interaction/               # GL-free block interaction rules: raycast, mining, combat, placement, support,
                                #   doors and tall blocks, multiblocks, the selection outline, chat commands;
                                #   and the World components that run them for a player: block edits,
@@ -585,7 +609,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         HeavedBlock.cs         # one heaving block: its cell center, block, biome tint, start, height, seconds, tremble flag
     Platform/                  # Silk.NET window and input setup
       InputManager.cs          # keyboard/mouse context
-      WindowManager.cs         # Silk.NET window setup
+      Relaunch.cs              # starts the game again after a renderer change
+      WindowManager.cs         # Silk.NET window setup, for OpenGL or Vulkan
       WindowIcon.cs            # the window's title bar and taskbar icon: the iron pickaxe sprite upscaled to 256 px, set on Load
     Player/                    # the player: camera, physics, water phases, body probes, health,
                                #   fall tracking, the rig and model (its posing components live in Posing/),

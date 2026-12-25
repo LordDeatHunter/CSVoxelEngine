@@ -2,6 +2,7 @@ using System;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
+using VoxelEngine.Graphics.Vulkan.Objects;
 using Semaphore = Silk.NET.Vulkan.Semaphore;
 
 namespace VoxelEngine.Graphics.Vulkan;

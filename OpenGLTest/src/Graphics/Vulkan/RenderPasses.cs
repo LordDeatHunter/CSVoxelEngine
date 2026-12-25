@@ -1,11 +1,7 @@
-using System;
 using Silk.NET.Vulkan;
+using VoxelEngine.Graphics.Vulkan.Objects;
 
 namespace VoxelEngine.Graphics.Vulkan;
-
-/// <summary>Which attachments of a pass its draws also sample.</summary>
-[Flags]
-internal enum FeedbackLoops : byte { None = 0, Color0 = 1, Color1 = 2, Depth = 4 }
 
 /// <summary>
 /// The dynamic rendering passes: opened by the first draw into a framebuffer, closed by whatever cannot run inside one,

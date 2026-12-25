@@ -22,5 +22,5 @@ public sealed record RestartPrompt(string Title, string Message, bool CanRestart
     }
 
     /// <summary>Why Vulkan stays off.</summary>
-    public static RestartPrompt Unavailable(string reason) => new("Vulkan is not available", $"Staying on OpenGL: {reason}.", false);
+    public static RestartPrompt Unavailable(string reason) => new("Vulkan can't run", $"Staying on OpenGL: {reason}.", false);
 }

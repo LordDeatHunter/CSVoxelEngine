@@ -6,7 +6,12 @@ Guidance for AI coding agents working in this repository.
 
 A Minecraft-style voxel engine written in C# on .NET 10, using **Silk.NET** (windowing, input, OpenGL bindings) and StbImageSharp for texture loading. It renders an infinite, procedurally generated world (FastNoiseLite OpenSimplex2 noise) with chunk streaming, an underground of 3D-noise caves, worm-carved tunnels and heightmap ravines, a hell of endless cavern layers below a barrier band and floating sky islands above the clouds (see "Layers: hell below, sky above"), binary greedy chunk meshing with ambient occlusion (plain cubes are culled by bitmask and merged into larger quads wherever the result is pixel-identical; procedural blocks and fluids keep per-quad emitters — see "Chunk meshing"), frustum culling, block breaking/placement via raycast, and simple player physics (gravity, jumping, collision). The player spawns standing on the terrain at the origin (`SpawnOverrides.SpawnPosition`), or where they left a saved world; worlds are created, listed and opened from a main menu and saved to disk (see "Launch flow" and "Saves").
 
-The renderer requires an **OpenGL 4.6 core** context: `WindowManager` requests `APIVersion(4, 6)`
+Two renderers share one code path: **OpenGL** (the default) and **Vulkan 1.3** (the Renderer setting, applied on restart),
+which is an implementation of the GL calls the game makes, under `src/Graphics/Vulkan/` (see "The Vulkan renderer" in
+`rendering.md`). Write rendering code against `GL` as before; a GL function, enum or format the game did not use yet also needs
+its entry there.
+
+The OpenGL renderer requires an **OpenGL 4.6 core** context: `WindowManager` requests `APIVersion(4, 6)`
 with `ContextProfile.Core`, and every shader under `assets/shaders/` declares `#version 460 core`.
 The chunk draw path uses those 4.6 core features directly — `gl_DrawID`, `BufferStorage`,
 persistent buffer mapping and `glMultiDrawElementsIndirect` (see "Chunk drawing" below) — so this
@@ -74,6 +79,7 @@ Cross-references inside the docs such as `see "Chunk drawing" below` name a sect
 
 ## Non-negotiables (details in the docs above)
 
+- **Both renderers draw every change.** Check a rendering change with `VOXEL_RENDERER=vulkan` too.
 - **GL only on the main thread.** Worker threads produce plain data handed over through concurrent queues. A chunk meshes only
   when its block data and all 6 face neighbors (and the 3x3 chunk columns) are ready.
 - **Worldgen is a pure, deterministic, thread-safe function of position and seed.** No cross-chunk writes; a `GenerationalCache`

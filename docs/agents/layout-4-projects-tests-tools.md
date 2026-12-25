@@ -151,7 +151,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Slimes/                    # slime sizes, hops, knockback, split and merge (mirrors src/Entities/Slimes)
   Farming/                     # FarmingTests: tilling needs an open top, seeds only on farmland, harvest by hand and by
                                #   scythe resets the stage and drops the yield, a crop pops with its farmland, cotton picking
-  Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials
+  Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials; Vulkan/: every
+                               #   shader file compiles for Vulkan, every GL call has its counterpart, uniform writes,
+                               #   the pipelines remembered between runs
   Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), what a held
                                #   button works on with mobs about (MiningHoldTests), combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
@@ -265,7 +267,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Settings/                    # the recommended-preset rule (never higher on a weaker machine, the integrated cap,
                                #   software and unknown hardware, the GPU kind from real strings) and the presets
                                #   (apply every option, Custom after an edit, first start vs a saved file, Reset), the
-                               #   VOXEL_GRAPHICS override's token order and rejects (GraphicsOverrideTests)
+                               #   VOXEL_GRAPHICS override's token order and rejects (GraphicsOverrideTests), the renderer a start picks
   Simulation/                  # the main-thread simulations: fluids (hot water: HotWaterTests; oil beside water and lava: OilFluidTests), falling blocks and what they land on (FallingBlockStrikeTests), leaf decay, tree growth
                                #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
                                #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;

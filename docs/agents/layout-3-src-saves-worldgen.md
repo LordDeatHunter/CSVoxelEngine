@@ -86,6 +86,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
     Settings/                  # GL-free graphics presets and the hardware's recommended one (see "Graphics presets")
       GraphicsOptions.cs       # every option a preset sets, as one comparable record
       GraphicsPreset.cs        # Low, Medium, High, Ultra
+      RendererKind.cs          # OpenGl or Vulkan
+      RendererChoice.cs        # which renderer a start uses: VOXEL_RENDERER, the setting, the fallback to OpenGL
       RenderScales.cs          # the Render Scale levels (Auto, then 50%..100%) and the render length at a scale
       ShadowQualities.cs       # the Shadow Quality levels (Low: near cascade only; Medium: the far map reused longer; High);
                                #   AnisotropicCasters (below Ultra the leaf alpha test skips the anisotropy)
@@ -586,6 +588,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         PauseMenu.cs           # pause menu pages, hit kinds, view (HostLines while hosting) and PauseMenuLayout
                                #   (RESUME/SETTINGS/SAVE & QUIT, CLOSE SERVER while hosting; StatusTop; the card around them)
         RespawnPrompt.cs       # GL-free death screen rule (shows after the death plays, one respawn request per death) + DeathScreenLayout
+        RestartPrompt.cs       # the popup a renderer change opens over the settings page: when, its texts and buttons
+        RestartPromptLayout.cs # its geometry
         SettingsMenu.cs        # settings rows (toggle, slider, options, button), their sections, the General and Graphics
                                #   tabs and the two columns each tab's sections sit in; the preset row and Reset to Recommended
         SettingsLayout.cs      # the settings page's geometry + HitAt (shared by both menus): section cards, rows, switch,

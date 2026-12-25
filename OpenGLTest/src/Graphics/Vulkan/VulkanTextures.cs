@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
+using VoxelEngine.Graphics.Vulkan.Objects;
 using Sampler = Silk.NET.Vulkan.Sampler;
 using VkBuffer = Silk.NET.Vulkan.Buffer;
 

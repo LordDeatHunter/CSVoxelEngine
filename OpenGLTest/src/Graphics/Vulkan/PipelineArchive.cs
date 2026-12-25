@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Silk.NET.Vulkan;
+using VoxelEngine.Graphics.Vulkan.Objects;
 
 namespace VoxelEngine.Graphics.Vulkan;
 

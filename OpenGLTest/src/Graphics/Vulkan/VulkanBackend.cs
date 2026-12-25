@@ -1,12 +1,13 @@
 using System;
 using System.IO;
-using Silk.NET.Core;
 using Silk.NET.Core.Native;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
 using Silk.NET.Windowing;
 using VoxelEngine.Graphics.Vulkan.EntryPoints;
+using VoxelEngine.Graphics.Vulkan.Objects;
+using VoxelEngine.Graphics.Vulkan.Shaders;
 
 namespace VoxelEngine.Graphics.Vulkan;
 

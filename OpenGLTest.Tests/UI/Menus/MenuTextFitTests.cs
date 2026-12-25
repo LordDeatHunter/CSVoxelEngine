@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Saves;
+using VoxelEngine.Settings;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Menus;
 using Xunit;
@@ -32,6 +33,8 @@ public sealed class MenuTextFitTests
         yield return (PauseMenuLayout.CloseServerLabel, PauseMenuLayout.ButtonWidth);
         yield return (DeathScreenLayout.RespawnLabel, PauseMenuLayout.ButtonWidth);
         yield return ("BACK", SettingsLayout.BackSize.X);
+        foreach (var l in new[] { RestartPrompt.RestartLabel, RestartPrompt.LaterLabel, RestartPrompt.OkLabel })
+            yield return (l, MainMenuLayout.ConfirmButtonSize.X);
     }
 
     [Fact]
@@ -68,7 +71,8 @@ public sealed class MenuTextFitTests
     public void TheConfirmQuestionsFitTheirBox()
     {
         var scale = Support.UiFonts.HeadScale;
-        foreach (var question in new[] { "Delete this world?", "Delete this server?" })
+        var restart = RestartPrompt.For(RendererKind.Vulkan, RendererKind.OpenGl, false)!.Title;
+        foreach (var question in new[] { "Delete this world?", "Delete this server?", restart, RestartPrompt.Unavailable("").Title })
             Assert.True(Support.UiFonts.DisplayWidth(question, scale) <= MainMenuLayout.ConfirmBoxSize.X - 64f, question);
     }
 

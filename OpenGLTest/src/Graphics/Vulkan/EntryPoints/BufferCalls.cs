@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
+using VoxelEngine.Graphics.Vulkan.Objects;
 
 namespace VoxelEngine.Graphics.Vulkan.EntryPoints;
 

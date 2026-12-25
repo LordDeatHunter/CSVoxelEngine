@@ -4,6 +4,8 @@ using System.Linq;
 using Silk.NET.OpenGL;
 using Silk.NET.Shaderc;
 using Silk.NET.Vulkan;
+using VoxelEngine.Graphics.Vulkan.Objects;
+using VoxelEngine.Graphics.Vulkan.Shaders;
 
 namespace VoxelEngine.Graphics.Vulkan;
 
