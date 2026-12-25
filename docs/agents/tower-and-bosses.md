@@ -154,9 +154,8 @@ cave mobs) came after it.
   `cullSelf`, passes light and covers no sky (the roof stays sunlit, the dome casts no shadow); the world shader draws it
   as a faint shimmering film ("Forcefield shimmer" under "Rendering"). `TowerSite.TopY` is the dome's apex (or the altar
   dressing, if ever taller) and `TowerPlacement.MaxHeightAboveGround` counts the dome, so the stamp band, the chunk range,
-  `TopReaching`, the cloud-slab rule and the collapse scan all include it. The collapse clears it first (it is above every
-  stump, and the scan runs top-down), and `TowerCollapseEffects.ShowsCollapse` skips a translucent block, so it winks out
-  with no chips. Tests: `TowerShellTests.TheParapetAndTheDomeSealTheRoofFromTheOutside` and
+  `TopReaching`, the cloud-slab rule and the collapse scan all include it. The king's death ends it ("The forcefield's
+  end" below); `TowerCollapseEffects.ShowsCollapse` skips a translucent block, so its cells go with no chips. Tests: `TowerShellTests.TheParapetAndTheDomeSealTheRoofFromTheOutside` and
   `EveryAltarDressingStaysUnderTheDomeAtEveryTurn` (a flood fill over the generated tower with every breakable cell and
   pile gone), `TowerPlacementTests.TheDomesForcefieldStopsBodiesButLetsTheSunOntoTheRoof`;
   `visual-examples/tower-dome.json` films it. Known gap: a tower in chunks saved before the dome keeps its low parapet and
@@ -441,10 +440,31 @@ cave mobs) came after it.
 - **The tower's skeletons die with the king**: the first `TowerManager.Update` after a tower turns Defeated kills every
   living skeleton bound to one of its floors or standing over its footprint disc (the king's summons), once
   (`PurgeDefeated`, `TowerRecord.SkeletonsPurged`, never saved, so a reload kills restored ones too).
-- **Collapse (BT-8)**: once the king is killed the tower falls into a ruin. `TowerManager.Update` polls
-  `TowerRules.CollapseDue` (Defeated and not done) every frame after the door/pile sweep, so a live defeat and one restored
-  from a save take the same path; a new collapse waits `MobConfig.TowerCollapseDelaySeconds` (the death and loot play
-  first), a restored one resumes at once. Only a record built from a world site (`TowerRecord.Site`) collapses. **The rule**
+- **The forcefield's end** (tuning in `TowerSceneConfig`): a defeated tower's altar fires a beam into its dome and the
+  film dissolves from the hit outward; only when all of it is over does the collapse begin. One authoritative clock,
+  `TowerRecord.DomeSeconds` (null until it starts, `ShowSeconds` when done, `IsDomeGone`), times everything, so it ends the
+  same with nobody there, after a skip, after `World.DefeatTower` and after a reload. `Simulation/Tower/TowerDomeFalls`
+  runs it from `TowerManager.Update` before the collapse: it waits while the king is still dying
+  (`TowerRecord.IsKingDying`, set by `SettleAltars` until his body is gone), then takes every living player in, on or close
+  round the tower (`IsAtTower`: `ViewerRangeBlocks`) to the scene (`SceneStage`, "Scenes" in `player-systems.md`) and
+  clears each dome cell once `ForcefieldDissolve.IsCellGone` says none of its film is left (an unloaded or refused one is
+  left to the collapse, which writes the dome's cells too). The shots (`TowerSceneShots`: from the ground outside, over the
+  parapet onto the altar, level with the dome) each try heights, distances and bearings round the tower and take the first
+  whose eye stands in open loaded air with a clear line (`CameraSight.Sees`, which looks through the forcefield) to the
+  dome; their seconds plus the cut are `ShowSeconds`. **Saves**: `TowerData.Dome`; a scene cut off by a reload is not
+  taken up again, its clock is, and a defeated tower whose collapse had begun has no dome left to end. **The wire**
+  (protocol 200): each tower in the `StationState` snapshot carries the clock in `ClockStepSeconds` steps; the mirror runs
+  it on (`AnimateMirrors`) and never back. **The show** (`Effects/Tower/TowerDomeEffects`, cosmetic, on both sides from the
+  record alone): motes drawn to the altar, its flare, the beam, the light at the hit (`TowerBeam`, drawn by
+  `TowerBeamRenderer`), sparks off the dissolving film, two point lights, a shake at the hit and the sounds
+  `altar_charge`, `altar_beam` and `dome_fade`; the film itself is the world shader's ("Forcefield shimmer" in
+  `rendering.md`). `visual-examples/tower-cinematic.json` films it from the king's death to the collapse. Tests:
+  `TowerDomeFallTests`, `ForcefieldDissolveTests` and the loopback `TowerSceneServerTests`. Known gap: the shader shows one
+  struck dome at a time, the nearest.
+- **Collapse (BT-8)**: once the forcefield is gone the tower falls into a ruin. `TowerManager.Update` polls
+  `TowerRules.CollapseDue` (Defeated, the dome's end over, not done) every frame after the door/pile sweep, so a live defeat and one restored
+  from a save take the same path; a new collapse waits `MobConfig.TowerCollapseDelaySeconds` (time
+  to turn back to the roof), a restored one resumes at once. Only a record built from a world site (`TowerRecord.Site`) collapses. **The rule**
   (`WorldGen/Structures/TowerRuin.RuinAt`, GL-free and pure in cell, seed and site, salt `0x5E80`, no cache; it returns a
   packed `StructureCell` or `StructureCell.None` to keep the cell, like `TowerGenerator.CellAt`): each wall column
   keeps a hashed stump (`TowerRuinStumpMinBlocks..MaxBlocks` over the ground slab), every unbreakable cell at or below its
@@ -493,7 +513,7 @@ cave mobs) came after it.
   its mirrored tower records), so the same rule plays the same show with no wire of its own;
   `visual-examples/tower-collapse.json` (`VOXEL_TIME=147`) films it. Tests: `TowerRuinTests`, `TowerCollapseTests` (top-down,
   the per-frame cap, the delay, unloaded cells waiting, the save round trip, done is permanent, no body entombed), the
-  `TryReplace` and spill cases of `TowerBlockWriterTests`, `TowerRulesTests.ACollapseIsDueOnlyForADefeatedTowerThatHasNotFinished`,
+  `TryReplace` and spill cases of `TowerBlockWriterTests`, `TowerRulesTests.ACollapseIsDueOnlyForADefeatedTowerWhoseDomeIsGoneAndThatHasNotFinished`,
   the collapse cases of `TowerManagerSaveTests`, `TowerAltarTests.ADefeatedTowerStartsCollapsingAndAnUndefeatedOneNever` and
   `TowerCollapseEffectsTests` (the show's rule, only a cell open on its outer side throws a block, a thrown block always
   ends in a burst and never writes a cell).

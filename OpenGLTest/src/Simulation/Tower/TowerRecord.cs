@@ -76,6 +76,17 @@ public sealed class TowerRecord
     /// the tower's <see cref="Collapse"/>.</summary>
     public bool BossDefeated => AltarState == TowerAltarState.Defeated;
 
+    /// <summary>Whether the killed king is still dying, so the tower's end waits (authoritative side only, never saved: a
+    /// reload finds no king).</summary>
+    internal bool IsKingDying { get; set; }
+
+    /// <summary>How far the end of the roof's forcefield has come (<see cref="TowerDomeFalls"/>), in seconds up to
+    /// <see cref="TowerSceneConfig.ShowSeconds"/>; null until it begins. A mirror's runs on between snapshots.</summary>
+    public float? DomeSeconds { get; internal set; }
+
+    /// <summary>Whether the forcefield's end has played out, so the collapse may start.</summary>
+    public bool IsDomeGone => DomeSeconds >= TowerSceneConfig.ShowSeconds;
+
     /// <summary>The roof altar's cell: the center column right above the roof slab (the top floor's top), the same cell
     /// as the site's <see cref="TowerSite.AltarCell"/>.</summary>
     public (int X, int Y, int Z) AltarCell => (CenterX, Floors[^1].TopY + 1, CenterZ);
@@ -144,11 +155,12 @@ public sealed class TowerRecord
 
     /// <summary>
     /// A client's display-only copy of the server's record: per floor its band, piles left, skeletons left, door bit and
-    /// the spots of the piles to draw, and the altar's state, with no piles or door cells of its own. It never ticks.
+    /// the spots of the piles to draw, the altar's state and how far the dome's end has come, with no piles or door cells of
+    /// its own. Only that last clock runs on by itself.
     /// </summary>
     public static TowerRecord Mirror((int CellX, int CellZ) key, int centerX, int centerZ, int outerRadius,
         IReadOnlyList<(int Bottom, int Top, int PilesLeft, int Alive, bool DoorOpen, Vector3[] Spots)> floors,
-        TowerAltarState altarState)
+        TowerAltarState altarState, float? domeSeconds = null)
     {
         var states = new TowerFloorState[floors.Count];
         for (var k = 0; k < floors.Count; k++)
@@ -162,6 +174,7 @@ public sealed class TowerRecord
                 DoorOpen = floor.DoorOpen,
             };
         }
-        return new TowerRecord(key, centerX, centerZ, outerRadius, states, hasSite: false, null) { AltarState = altarState };
+        return new TowerRecord(key, centerX, centerZ, outerRadius, states, hasSite: false, null)
+            { AltarState = altarState, DomeSeconds = domeSeconds };
     }
 }

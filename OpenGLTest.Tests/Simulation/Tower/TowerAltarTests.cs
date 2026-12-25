@@ -201,7 +201,6 @@ public sealed class TowerAltarTests
         Assert.True(towers.DefeatAt(inside));
         Assert.True(towers.DefeatAt(inside));
         Assert.Equal(TowerAltarState.Defeated, record.AltarState);
-        Assert.True(TowerRules.CollapseDue(record.AltarState, done: false));
         Assert.Equal(1, announced);
 
         // No tower stands far away
@@ -357,7 +356,8 @@ public sealed class TowerAltarTests
             if (defeat) towers.MarkDefeated(record);
             towers.MarkDefeated(siteless);
 
-            for (var i = 0; i < 3; i++) towers.Update(Dt, chunks, skeletons, [], null, null);
+            var steps = (int)(TowerSceneConfig.ShowSeconds / Dt) + 3;
+            for (var i = 0; i < steps; i++) towers.Update(Dt, chunks, skeletons, [], null, null);
 
             Assert.Equal(defeat, record.Collapse != null);
             Assert.False(record.Collapse?.Done ?? false);
@@ -382,8 +382,8 @@ public sealed class TowerAltarTests
         IReadOnlyList<IMobTarget> targets = [inside, onRoof, outside];
         towers.MarkDefeated(record);
 
-        // The death and loot play first: nobody is immune before the collapse itself starts
-        towers.Update(Dt, chunks, skeletons, targets, null, null);
+        // The death, the loot and the forcefield's end play first: nobody is immune before the collapse itself starts
+        while (record.Collapse == null) towers.Update(Dt, chunks, skeletons, targets, null, null);
         Assert.False(inside.Effects.FallImmune);
 
         var steps = (int)(MobConfig.TowerCollapseDelaySeconds / Dt) + 2;

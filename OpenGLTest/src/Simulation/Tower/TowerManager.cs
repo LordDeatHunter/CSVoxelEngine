@@ -9,6 +9,7 @@ using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Scenes;
 using VoxelEngine.Status;
 using VoxelEngine.WorldGen.Structures;
 
@@ -24,20 +25,22 @@ namespace VoxelEngine.Simulation.Tower;
 /// living, owed or pending a restore). A capped, non-blocking sweep then clears depleted piles and open doors through
 /// <see cref="TowerBlockWriter"/>: a cell in an unloaded chunk waits without holding back the others. Each record also
 /// carries its roof altar's <see cref="TowerAltarState"/>: <see cref="BeginRitual"/> starts the ritual once every door
-/// is open, and <see cref="MarkDefeated"/> records the Skeleton King's death (<see cref="BossDefeated"/>). A defeated tower
-/// then collapses into its ruin (BT-8): once <see cref="TowerRules.CollapseDue"/> holds, its <see cref="TowerCollapse"/>
+/// is open, and <see cref="MarkDefeated"/> records the Skeleton King's death (<see cref="BossDefeated"/>). A defeated tower's
+/// altar then dissolves the roof's forcefield, which the players there are taken to watch (<see cref="TowerDomeFalls"/>), and
+/// after that the tower collapses into its ruin (BT-8): once <see cref="TowerRules.CollapseDue"/> holds, its <see cref="TowerCollapse"/>
 /// rewrites it top-down after <see cref="MobConfig.TowerCollapseDelaySeconds"/>, sharing the writer's frame cap with the sweep
 /// under <see cref="MobConfig.TowerCollapseScanCellsPerFrame"/>; unloaded cells wait per chunk, and the progress is saved. A
 /// manager built without a writer is a client's display-only mirror and never ticks (the ruin reaches a client through the
 /// cell journal, like the doors). Main thread only.
 /// </summary>
-public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerSite?>? findSite = null)
+public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerSite?>? findSite = null,
+    SceneStage? stage = null)
 {
-
     private readonly Func<int, int, TowerSite?> _findSite =
         findSite ?? ((x, z) => TowerPlacement.TryFindAt(x, z, out var site) ? site : null);
     private readonly Dictionary<(int, int), TowerRecord> _records = [];
     private readonly SkeletonPileManager _piles = new();
+    private readonly TowerDomeFalls _domeFalls = new(stage);
     // Pile spots of one floor, gathered while writing a snapshot
     private readonly List<Vector3> _spotScratch = [];
 
@@ -132,7 +135,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
     /// One frame of the locks: materializes the towers <paramref name="targets"/> stand in, recounts and leashes the
     /// bound skeletons, credits the owed ones (<paramref name="takeDiscarded"/> hands over timed-out restores), runs
     /// the awake floors' piles, judges every door (<paramref name="pending"/> counts a floor's skeletons still waiting
-    /// to be restored), sweeps and runs the defeated towers' collapses. Does nothing on a client's mirror or without
+    /// to be restored), sweeps and runs the defeated towers' ends, the forcefield's and then the collapse. Does nothing on a client's mirror or without
     /// skeletons.
     /// </summary>
     public void Update(float dt, ChunkManager chunks, SkeletonManager? skeletons, IReadOnlyList<IMobTarget> targets,
@@ -148,6 +151,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
         Sweep(writer);
         _targets = targets;
         _bodyAt ??= BodyAt;
+        foreach (var record in _records.Values) _domeFalls.Update(dt, record, writer, chunks, targets);
         Collapse(dt, chunks, writer);
     }
 
@@ -179,8 +183,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
 
     /// <summary>
     /// Marks the Skeleton King of the tower at <paramref name="near"/> killed (the <c>towerdefeat</c> scenario op), through
-    /// <see cref="MarkDefeated"/>, so the tower then collapses through <see cref="TowerRules.CollapseDue"/> like after a
-    /// real kill. A tower already defeated stays as it is. False when no tower stands there or this is a client's mirror.
+    /// <see cref="MarkDefeated"/>, so the tower's forcefield and then the tower fall like after a real kill. A tower already defeated stays as it is. False when no tower stands there or this is a client's mirror.
     /// </summary>
     public bool DefeatAt(Vector3 near)
     {
@@ -293,9 +296,11 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
         if (writer == null || kings == null) return;
         foreach (var record in _records.Values)
         {
-            if (record.AltarState is not (TowerAltarState.Ritual or TowerAltarState.Awake)) continue;
+            if (record.AltarState == TowerAltarState.Dormant) continue;
             var status = kings.StatusFor(record.Key);
-            if (status == KingStatus.Killed)
+            record.IsKingDying = status == KingStatus.Killed;
+            if (record.BossDefeated) continue;
+            if (record.IsKingDying)
             {
                 MarkDefeated(record);
                 continue;
@@ -372,6 +377,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
                 Floors = floors,
                 Altar = record.AltarState == TowerAltarState.Dormant ? null : record.AltarState.ToString(),
                 RitualLeft = record.AltarState == TowerAltarState.Ritual ? record.RitualLeft : null,
+                Dome = record.DomeSeconds,
                 Collapse = record.Collapse?.Capture(),
             });
         }
@@ -383,8 +389,9 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
     /// holds no tower, or whose floors, piles, waves or owed count no longer fit that tower, is skipped. An open door is
     /// re-swept (its cells already cleared read as gone) and a depleted pile's block is cleared by the sweep. Returns how
     /// many entries were skipped. The altar's state comes back by name (absent or unknown reads dormant), and a ritual
-    /// under way resumes with the seconds it had left (a full ritual when none were saved, clamped to one). A defeated tower's saved collapse resumes at once (a finished one stays finished); a
-    /// collapse entry on a tower that is not defeated is ignored, and a defeated tower with none starts a fresh collapse.
+    /// under way resumes with the seconds it had left (a full ritual when none were saved, clamped to one). A defeated
+    /// tower's forcefield goes on dissolving where it was, and its saved collapse resumes at once (a finished one stays
+    /// finished); either entry on a tower that is not defeated is ignored, and a defeated tower with none starts its end afresh.
     /// </summary>
     public int Restore(List<StationSaveData.TowerData>? towers)
     {
@@ -412,8 +419,11 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
                 record.RitualLeft = data.RitualLeft is { } left && float.IsFinite(left)
                     ? Math.Clamp(left, 0f, MobConfig.SkeletonKingRitualSeconds)
                     : MobConfig.SkeletonKingRitualSeconds;
-            if (data.Collapse != null && record.AltarState == TowerAltarState.Defeated)
+            if (data.Dome is { } dome && float.IsFinite(dome) && record.BossDefeated)
+                record.DomeSeconds = Math.Clamp(dome, 0f, TowerSceneConfig.ShowSeconds);
+            if (data.Collapse != null && record.BossDefeated)
             {
+                record.DomeSeconds = TowerSceneConfig.ShowSeconds;
                 record.Collapse = TowerCollapse.ForSite(site, 0f);
                 record.Collapse.Apply(data.Collapse);
             }
@@ -450,8 +460,8 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
 
     /// <summary>
     /// Writes every tracked tower to the station frame: its cell, center and radius, then per floor its band, piles left,
-    /// skeletons left (both clamped to a byte) and door bit, then the altar's state byte, which is all a client's mirror
-    /// shows.
+    /// skeletons left (both clamped to a byte) and door bit, then the altar's state byte and the clock of the dome's end
+    /// (negative before it begins), which is all a client's mirror shows.
     /// </summary>
     internal void WriteNet(PacketWriter writer)
     {
@@ -485,6 +495,9 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
                 }
             }
             writer.Write((byte)record.AltarState);
+            writer.Write(record.DomeSeconds is { } dome
+                ? record.IsDomeGone ? dome : MathF.Floor(dome / TowerSceneConfig.ClockStepSeconds) * TowerSceneConfig.ClockStepSeconds
+                : -1f);
         }
     }
 
@@ -495,7 +508,8 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
 
     /// <summary>Replaces the tracked towers with display-only mirrors of a snapshot written by <see cref="WriteNet"/>
     /// (a client's). A floor count outside 1..<see cref="MobConfig.TowerMaxTier"/> + 1, a radius outside
-    /// 1..<see cref="MaxNetRadius"/>, an empty band or an undefined altar state is refused as malformed.</summary>
+    /// 1..<see cref="MaxNetRadius"/>, an empty band, an undefined altar state or a dome clock that is no number is refused as
+    /// malformed.</summary>
     internal void ReadNet(PacketReader reader)
     {
         var previous = new Dictionary<(int, int), TowerRecord>(_records);
@@ -526,12 +540,28 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
             }
             var altar = (TowerAltarState)reader.ReadByte();
             if (!Enum.IsDefined(altar)) throw new InvalidDataException($"tower snapshot with altar state {(byte)altar}");
-            var mirror = TowerRecord.Mirror(key, centerX, centerZ, radius, floors, altar);
+            var dome = reader.ReadFloat();
+            if (!float.IsFinite(dome)) throw new InvalidDataException("tower snapshot with a broken dome clock");
+            previous.TryGetValue(key, out var before);
+            var mirror = TowerRecord.Mirror(key, centerX, centerZ, radius, floors, altar, MirrorClock(dome, before?.DomeSeconds));
             _records[key] = mirror;
-            if (!previous.TryGetValue(key, out var before) || before.Floors.Length != floorCount) continue;
+            if (before == null || before.Floors.Length != floorCount) continue;
             for (var k = 0; k < floorCount; k++)
                 if (floors[k].DoorOpen && !before.Floors[k].DoorOpen) FloorConquered?.Invoke(mirror, k);
         }
+    }
+
+    // A mirror's own clock goes on smoothly unless the snapshot's is far off it
+    private static float? MirrorClock(float sent, float? own) =>
+        sent < 0f ? null
+        : own is { } running && MathF.Abs(running - sent) <= TowerSceneConfig.ClockSlackSeconds ? MathF.Max(running, sent)
+        : Math.Min(sent, TowerSceneConfig.ShowSeconds);
+
+    /// <summary>Runs a client's mirrored clocks on between two snapshots.</summary>
+    internal void AnimateMirrors(float dt)
+    {
+        foreach (var record in _records.Values)
+            if (record.DomeSeconds is { } seconds) record.DomeSeconds = MathF.Min(seconds + dt, TowerSceneConfig.ShowSeconds);
     }
 
     // Every TowerScanSeconds, tracks the tower each target with a loaded eye chunk stands in
@@ -688,7 +718,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
         foreach (var record in _records.Values)
         {
             if (record.Site is not { } site) continue;
-            if (!TowerRules.CollapseDue(record.AltarState, record.Collapse?.Done == true)) continue;
+            if (!TowerRules.CollapseDue(record.AltarState, record.IsDomeGone, record.Collapse?.Done == true)) continue;
             if (record.Collapse == null)
             {
                 record.Collapse = TowerCollapse.ForSite(site, MobConfig.TowerCollapseDelaySeconds);

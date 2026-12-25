@@ -216,6 +216,7 @@ public class RenderManager : IDisposable
     private SliceTrailRenderer? _sliceTrails;
     private GroundMarkRenderer? _groundMarks;
     private SpellBeamRenderer? _spellBeams;
+    private Effects.Tower.TowerBeamRenderer? _towerBeams;
     private Magic.Sprites.SpellSpriteRenderer? _spellSprites;
 
     // Entity healthbars: one five-heart billboard row above every live slime.
@@ -450,9 +451,13 @@ public class RenderManager : IDisposable
 
     /// <summary>This frame's lava disturbances, packed for the world programs (<see cref="LavaStirUniforms"/>).</summary>
     internal LavaStirField LavaStirs { get; } = new();
+
+    /// <summary>This frame's struck forcefield, for the world programs (<see cref="ForcefieldUniforms"/>).</summary>
+    internal ForcefieldHit StruckForcefield { get; set; } = ForcefieldHit.None;
     internal SliceTrailRenderer? SliceTrails => _sliceTrails;
     internal GroundMarkRenderer? GroundMarks => _groundMarks;
     internal SpellBeamRenderer? SpellBeams => _spellBeams;
+    internal Effects.Tower.TowerBeamRenderer? TowerBeams => _towerBeams;
     internal Magic.Sprites.SpellSpriteRenderer? SpellSprites => _spellSprites;
     internal EntityHealthbarRenderer? Healthbars => _healthbars;
     internal DamageNumberRenderer? DamageNumbers => _damageNumbers;
@@ -681,6 +686,7 @@ public class RenderManager : IDisposable
         _sliceTrails = new SliceTrailRenderer(gl, linearOutput: true);
         _groundMarks = new GroundMarkRenderer(gl);
         _spellBeams = new SpellBeamRenderer(gl);
+        _towerBeams = new Effects.Tower.TowerBeamRenderer(gl);
         _spellSprites = new Magic.Sprites.SpellSpriteRenderer(gl);
         _healthbars = new EntityHealthbarRenderer(gl);
 
@@ -813,16 +819,7 @@ public class RenderManager : IDisposable
         // Glass blocks and panes share the glass tile; their grazing sky tint (GlassSheen)
         program.SetUniform("uGlassLayer", (float)ContentRegistry.RequireBlock("glass").Top);
         program.SetUniform("uGlassSheen", SurfaceShadingConfig.GlassSheenStrength);
-        // The battle tower dome's self-lit film (ForcefieldShimmer); 0 strength leaves its plain tile
-        program.SetUniform("uForcefieldLayer", (float)ContentRegistry.RequireBlock("tower_forcefield").Top);
-        program.SetUniform("uForcefield", SurfaceShadingConfig.ForcefieldStrength);
-        program.SetUniform("uForcefieldColor",
-            ColorSpace.SrgbToLinear(SurfaceShadingConfig.ForcefieldColor) * SurfaceShadingConfig.ForcefieldGlow);
-        program.SetUniform("uForcefieldTerms", new Vector4(SurfaceShadingConfig.ForcefieldFilmAlpha,
-            SurfaceShadingConfig.ForcefieldRimAlpha, SurfaceShadingConfig.ForcefieldHexAlpha, SurfaceShadingConfig.ForcefieldBandAlpha));
-        program.SetUniform("uForcefieldCells", SurfaceShadingConfig.ForcefieldHexCellsPerBlock);
-        program.SetUniform("uForcefieldFade",
-            new Vector2(SurfaceShadingConfig.ForcefieldDetailFadeNearBlocks, SurfaceShadingConfig.ForcefieldDetailFadeFarBlocks));
+        ForcefieldUniforms.Init(program);
         program.SetUniform("uReflValid", 0f);
         // The water model's tuning constants never change at runtime, so they go up once here
         // instead of riding ApplyFrameUniforms every frame.
@@ -1167,6 +1164,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uWaterCausticStrength", GameSettings.WaterCaustics);
         RippleUniforms.Apply(program, WaterRipples);
         LavaStirUniforms.Apply(program, LavaStirs);
+        ForcefieldUniforms.Apply(program, StruckForcefield);
         program.SetUniform("uLightViewProj", _nearShadow.ViewProj);
         program.SetUniform("uShadowStrength", Lighting.ShadowStrength);
         program.SetUniform("uShadowTexel", 1f / LightingConfig.ShadowMapSize);
@@ -1368,6 +1366,7 @@ public class RenderManager : IDisposable
         _sliceTrails?.Dispose();
         _groundMarks?.Dispose();
         _spellBeams?.Dispose();
+        _towerBeams?.Dispose();
         _spellSprites?.Dispose();
         _healthbars?.Dispose();
         _damageNumbers?.Dispose();

@@ -411,6 +411,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   a defeated tower's collapse (TowerRules.CollapseDue, saved with the tower)
         TowerCollapse.cs       # the staged, capped, resumable collapse of a defeated tower into its TowerRuin: a top-down
                                #   layer cursor under a scan budget, unloaded chunks waiting, the saved NextY/Waiting/Done
+        TowerDomeFalls.cs      # a defeated tower's forcefield on its clock (DomeSeconds): waits for the king to finish dying, takes
+                               #   those at the tower to the scene, clears the dome's cells as their film goes; before any collapse
+        TowerDomeShape.cs      # GL-free: a record's dome for the scene: altar, hit, base, radius, reach, points on the film
+        TowerSceneShots.cs     # the scene's three shots, each from the first spot round the tower with a clear line to the dome
         SkeletonKingManager.cs # the Skeleton King: forced spawn only, one per tower (StatusFor), the slam shockwave and its
                                #   bone shrapnel, the bone volley (both MobMissiles), the summoned minions (capped), the
                                #   empty-server fade, client mirrors

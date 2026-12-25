@@ -214,7 +214,8 @@ nobody watches. A viewer is `IMobTarget.InScene`: no damage, hit, shove or notic
 viewer's `SceneCamera` shows the shots (`Camera.Scene.Show`): it cuts through black to the first, on to the next at once and
 back, a shot's eye moving `From` to `To` and its look `LookAt` to `LookTo`. The body stays where it is. On a server the shots go
 to the viewer alone (`NetMessage.Scene`, see `multiplayer.md`). Nothing is saved: the starter decides what an unfinished one
-comes to. The Lost Garden's floors use it (`GardenScenes`). `SceneStageTests`, `SceneCameraTests`.
+comes to. A camera spot is tested with `CameraSight.Sees` (open loaded air and a clear line to a point, one kind of glass
+seen through). The Lost Garden's floors (`GardenScenes`) and the battle tower's end (`TowerDomeFalls`) use it. `SceneStageTests`, `SceneCameraTests`.
 
 **Lost Garden strip.** While the player is inside an unconquered Lost Garden a small strip slides in at the top left (`UI/Garden/GardenStrip` over a `GardenReadout`, drawn by `GardenStripRenderer`): the floor, its small keys and a leaf per room that fills as rooms are finished. A key the player took flies to it. It hides under a panel and under the `X` profiler. A scene (`SceneCamera`) hides the whole HUD, and `App/SceneInput` takes every key: Escape or half a second of jump leaves it.
 

@@ -947,6 +947,14 @@ flicker and band rates) are written in both the shader and `ForcefieldShimmer`, 
 film moves, nothing but the film far away). `uForcefield` 0 (the DevStudio) leaves the plain
 placeholder tile. Like glass it writes depth, so particles behind the dome are hidden.
 `visual-examples/tower-dome.json` (`VOXEL_TIME=147`, and 1494 for night) films it.
+When the altar's beam strikes the dome ("The forcefield's end" in `tower-and-bosses.md`) `ForcefieldStruck` adds to the
+film by its distance from the hit (`uForcefieldHit`: the point and the seconds since, below 0 for none; reach in
+`uForcefieldDissolve`): rings running out, a charge that lights the honeycomb behind the first of them, and then the film
+thinning and going cell by honeycomb cell from the hit outward, each flaring just before its fragments are discarded. The
+lit film is a deep blue and a crest or flare pale (`heat`). `ForcefieldDissolve` is its GL-free twin and also tells the
+simulation when a block has no film left, so no cube ever pops. `Rendering/ForcefieldUniforms` uploads both parts; the
+beam is its own pass (`BillboardPasses`, `tower-beam-fragment.glsl`), drawn before the translucent pass so it is seen
+through the film. `visual-examples/tower-cinematic.json` films it.
 
 Shaders (`assets/shaders/**/*.glsl`), textures (`assets/textures/**/*.png`), fonts (`assets/fonts/**/*.ttf`) and all content JSON (`assets/**/*.json` — blocks, items, loot tables, models) are copied to the output directory via `CopyToOutputDirectory` rules in the csproj — **new asset types/extensions need a matching `<None Update>` entry** or they won't be found at runtime. The JSON rule is a wildcard over the whole `assets` tree, so adding a block, item, loot table or model needs no csproj edit.
 

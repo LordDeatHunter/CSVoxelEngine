@@ -127,8 +127,10 @@ public static class TowerRules
     }
 
     /// <summary>Whether a tower whose altar is <paramref name="altar"/> should be collapsing into its ruin (BT-8): its
-    /// Skeleton King was killed and its collapse is not <paramref name="done"/> yet.</summary>
-    public static bool CollapseDue(TowerAltarState altar, bool done) => altar == TowerAltarState.Defeated && !done;
+    /// Skeleton King was killed, its dome's end has played out (<paramref name="domeGone"/>) and its collapse is not
+    /// <paramref name="done"/> yet.</summary>
+    public static bool CollapseDue(TowerAltarState altar, bool domeGone, bool done) =>
+        altar == TowerAltarState.Defeated && domeGone && !done;
 
     /// <summary>Whether a bound skeleton at <paramref name="position"/> strayed more than <paramref name="leash"/>
     /// blocks horizontally from its tower's center column.</summary>

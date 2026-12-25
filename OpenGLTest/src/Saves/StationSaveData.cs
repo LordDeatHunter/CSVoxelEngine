@@ -315,6 +315,10 @@ public sealed class StationSaveData
         /// kept, or no ritual).</summary>
         public float? RitualLeft { get; set; }
 
+        /// <summary>How far the end of a defeated tower's forcefield has come, in seconds
+        /// (<see cref="Simulation.Tower.TowerRecord.DomeSeconds"/>); absent = not begun.</summary>
+        public float? Dome { get; set; }
+
         /// <summary>The collapse of a defeated tower (BT-8); absent = not started (or a save from before BT-8).</summary>
         public TowerCollapseData? Collapse { get; set; }
     }

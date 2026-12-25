@@ -81,11 +81,12 @@ public sealed class TowerRulesTests
     }
 
     [Fact]
-    public void ACollapseIsDueOnlyForADefeatedTowerThatHasNotFinished()
+    public void ACollapseIsDueOnlyForADefeatedTowerWhoseDomeIsGoneAndThatHasNotFinished()
     {
         foreach (var altar in System.Enum.GetValues<TowerAltarState>())
+        foreach (var domeGone in new[] { false, true })
         foreach (var done in new[] { false, true })
-            Assert.Equal(altar == TowerAltarState.Defeated && !done, TowerRules.CollapseDue(altar, done));
+            Assert.Equal(altar == TowerAltarState.Defeated && domeGone && !done, TowerRules.CollapseDue(altar, domeGone, done));
     }
 
     [Fact]

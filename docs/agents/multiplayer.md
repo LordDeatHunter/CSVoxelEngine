@@ -815,6 +815,11 @@ sees the open doorway. `Scene` (115, `SceneNetCodec`: the camera's shots, none f
 to a scene, whatever part of the game plays it, or let go (`ServerSide/SceneSessions`). While `ServerPlayer.InScene` the server refuses every intent but a letting go and `SceneSkip` (38), which it refuses from
 anybody else. `GardenGateServerTests`, `GardenNetCodecTests`, `SceneNetCodecTests`.
 
+**The battle tower's last scene (version 200).** Each tower in `StationState` carries its forcefield's clock (a byte of
+`TowerSceneConfig.ClockStepSeconds` steps, or none), so a client that joins in the middle shows the beam and the dissolving
+film where they are; the dome's cells go through the block journal, the shots through `Scene`. `TowerSceneServerTests`,
+`TowerDomeFallTests` (see "The forcefield's end" in `tower-and-bosses.md`).
+
 The traps' darts and the curse bolts reach clients like every projectile.
 
 **The Lost Garden's room mobs (version 190).** `NetEntityKind.WokenStatue` (85), `Thornling` (86), `SpitterBloom` (87),

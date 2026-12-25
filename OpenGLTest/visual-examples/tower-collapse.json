@@ -1,13 +1,15 @@
 {
   // A defeated battle tower falling into its ruin, with its collapse show (TowerCollapseEffects): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-collapse.json
-  // Shots land in visual/tower-collapse/. The tower is battle-tower.json's: center (2920, -1411), radius 18 plus a 3-block
-  // apron (west wall face at x 2902), ground slab at y 10, roof slab at y 45, top y 61, entrance facing -X. towerdefeat
+  // Shots land in visual/tower-collapse/. The tower is tower-living-limit.json's: center (6687, 7039), ground slab
+  // at y 12, roof slab at y 40, top y 56. towerdefeat
   // marks the king of the tower around the camera killed, so it runs from above the roof (inside the footprint); every
   // shot then films the west wall from the west, looking down its face, since the bricks thrown off it fly toward the
-  // camera and land between it and the wall. The collapse waits MobConfig.TowerCollapseDelaySeconds (4 s) and then
+  // camera and land between it and the wall. The end of the forcefield plays first
+  // (tower-cinematic.json films it; TowerSceneConfig.ShowSeconds, waited out here), and the collapse then
+  // waits MobConfig.TowerCollapseDelaySeconds (4 s) and
   // rewrites the tower top-down under the per-frame write cap, about a third of a second a layer at the scenario's frame
-  // rate, so (seconds after towerdefeat):
+  // rate, so (seconds after the scene):
   //   6.5  collapse_top: from above the stump, the top floors giving way (chips crumbling off the wall top, whole bricks
   //        thrown off the face and tumbling down it; the camera rumbles, which a still cannot show);
   //   9.5  collapse_falling: further back and lower, the face down to its foot, bricks falling along it and landing;
@@ -17,25 +19,26 @@
   // How far the collapse has got by each shot follows the frame rate (the cap is per frame).
   "steps": [
     { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [2868.5, 30.5, -1402.5], "yaw": -9, "pitch": 2 },
+    { "op": "teleport", "pos": [6635.5, 25.5, 7047.5], "yaw": -9, "pitch": 2 },
     { "op": "wait", "seconds": 15 },
 
-    { "op": "teleport", "pos": [2920.5, 70.5, -1411.5], "yaw": 0, "pitch": -30 },
+    { "op": "teleport", "pos": [6687.5, 65.5, 7038.5], "yaw": 0, "pitch": -30 },
     { "op": "wait", "seconds": 0.5 },
     { "op": "towerdefeat" },
-    { "op": "teleport", "pos": [2886.5, 47.5, -1405.5], "yaw": -10, "pitch": -14 },
+    { "op": "teleport", "pos": [6653.5, 42.5, 7044.5], "yaw": -10, "pitch": -14 },
+    { "op": "wait", "seconds": 9.7 },
     { "op": "wait", "seconds": 6.5 },
     { "op": "screenshot", "name": "collapse_top", "hideHud": true },
 
-    { "op": "teleport", "pos": [2878.5, 33.5, -1405.5], "yaw": -10, "pitch": -22 },
+    { "op": "teleport", "pos": [6645.5, 28.5, 7044.5], "yaw": -10, "pitch": -22 },
     { "op": "wait", "seconds": 3 },
     { "op": "screenshot", "name": "collapse_falling", "hideHud": true },
 
-    { "op": "teleport", "pos": [2886.5, 14.5, -1405.5], "yaw": -10, "pitch": -6 },
+    { "op": "teleport", "pos": [6653.5, 16.5, 7044.5], "yaw": -10, "pitch": -6 },
     { "op": "wait", "seconds": 3 },
     { "op": "screenshot", "name": "collapse_ground", "hideHud": true },
 
-    { "op": "teleport", "pos": [2878.5, 26.5, -1405.5], "yaw": -10, "pitch": -16 },
+    { "op": "teleport", "pos": [6645.5, 21.5, 7044.5], "yaw": -10, "pitch": -16 },
     { "op": "wait", "seconds": 3 },
     { "op": "screenshot", "name": "collapse_late", "hideHud": true },
 

@@ -462,6 +462,7 @@ OpenGLTest/
       GardenStatueConfig.cs    # the garden's statues: head turn rate, the gift's size and motion, tremor, breaks, draw distance
       GardenPlayConfig.cs      # playing a Lost Garden: gate and vine times, key reach, the fights' waves, the floor's scene
       SceneConfig.cs           # a scene's cut time, bar height and the hold that skips it
+      TowerSceneConfig.cs      # the end of a tower's forcefield: the shots, when the altar fires and the dome goes, beam, motes, light, sounds
       GrappleConfig.cs         # the grappling hook: flight and return speeds, tap time, cooldown, shortest rope, reel and
                                #   extend rates, swing push and drag, substep, release hop, line-cut time, server slack
       GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, reopen rest, the server's slack
@@ -877,6 +878,13 @@ OpenGLTest/
         LavaPulse.cs           # GL-free twin of the lava glow pulse: the slow noise field and the brightness factor
         LeafBacklight.cs       # GL-free twin of the leaf backlight: lobe around the sun, sun and light-through gates
         OreGlint.cs            # GL-free twin of the ore glint: grain mask, sparkle cycle, dot/plus/ring frames, sun/distance gate
+        ForcefieldDissolve.cs  # GL-free twin of the struck film: rings from the hit, the charge, the patchy way it goes, when a cell is gone
+        ForcefieldHit.cs       # where and how long ago an altar's beam struck a dome, as the world shader is told
+      Tower/                   # what is seen and heard of a tower's forcefield ending (TowerRecord.DomeSeconds is its clock)
+        TowerBeam.cs           # GL-free quads of the gathering motes, the altar's flare, the beam and the light at the hit
+        TowerBeamRenderer.cs   # draws them (tower-beam-fragment.glsl), into the scene target before the translucent pass
+        TowerShow.cs           # one dome's end as drawn this frame: its shape and its clock
+        TowerDomeEffects.cs    # every dome ending near the camera: sounds, sparks off the film, lights, shake, the film's hit
       Water/                   # deep-water and ocean fog, the underwater view ray, the wet waterline fresnel, sun glitter
         DeepWaterFog.cs        # the deep-water darkness curve: per-channel fog dim from the eye's depth, red first
         OpenWater.cs           # how open the water around a submerged eye is (probe share, weight), the ocean fog shade

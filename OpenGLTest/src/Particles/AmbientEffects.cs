@@ -124,6 +124,7 @@ internal sealed class AmbientEffects
             foreach (var cell in _fireCells) _lightCells.Add(FireLight.Warm(cell));
             _blockFires.AppendLights(_lightCells);
             _world.GardenEffects?.AppendLights(_lightCells);
+            _world.DomeEffects?.AppendLights(_lightCells);
             foreach (var point in _goblinTorches) _lightCells.Add(FireLight.Warm(point - FireParticleSystem.SpawnOffset));
             // A glowing spell's motes light the cells around them while they last, on every side that draws them
             foreach (var body in _world.Circles.Board.Views)

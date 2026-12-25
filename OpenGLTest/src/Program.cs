@@ -5,6 +5,7 @@ using Silk.NET.Maths;
 using VoxelEngine.App;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Effects.Surfaces;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
 using VoxelEngine.Player;
@@ -685,6 +686,7 @@ public static class Program
             world.Ambient.UpdateRainRipples((float)deltaTime, renderManager.Lighting.Air.Weather.Rain);
             renderManager.WaterRipples.Pack(world.Ambient.Ripples.Ripples, world.Camera.RenderEye);
             renderManager.LavaStirs.Pack(world.Ambient.LavaStirs.Stirs, world.Camera.RenderEye);
+            renderManager.StruckForcefield = world.DomeEffects?.Film ?? ForcefieldHit.None;
         }
 
         using (TraceRecorder.Zone("light.beginFrame"))

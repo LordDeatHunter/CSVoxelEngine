@@ -456,6 +456,8 @@ internal sealed class WorldRenderer
         FrameProfiler.Begin(ProfileSection.WaterPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.WaterPass);
         SetGlow(renderManager, true);
+        // The altar's light goes under the forcefield it strikes, which writes depth
+        renderManager.Billboards.RenderTowerBeams(Camera, _world.DomeEffects?.Showing, Now);
         renderManager.Terrain.RenderWorldTranslucent(Camera, outlineWaits: renderManager.Selection.HasQueuedOutlines);
         SetGlow(renderManager, false);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.WaterPass);

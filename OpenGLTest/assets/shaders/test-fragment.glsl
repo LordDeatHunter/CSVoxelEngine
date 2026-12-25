@@ -114,6 +114,15 @@ uniform vec3 uForcefieldColor;
 uniform vec4 uForcefieldTerms;
 uniform float uForcefieldCells;
 uniform vec2 uForcefieldFade;
+// The tower's end (ForcefieldDissolve is the twin): where the altar's beam struck the film and the seconds since (negative:
+// not struck); the farthest film's distance from there and how far the dissolve has come (1 = all gone); the light's linear
+// color; x the rings' speed, y their spacing, z their alpha, w the share of the dissolve a cell glows before it goes; and
+// x the lit film's alpha, y its honeycomb's, z how ragged the dissolve is.
+uniform vec4 uForcefieldHit;
+uniform vec2 uForcefieldDissolve;
+uniform vec3 uForcefieldLight;
+uniform vec4 uForcefieldRings;
+uniform vec3 uForcefieldCharge;
 // The leaf sway's wind (test-vertex.glsl): downwind direction * WindLean and the gusts' traveled
 // offset; the grass shimmer rolls its bands along it.
 uniform vec2 uWind;
@@ -833,6 +842,48 @@ float ForcefieldAlpha(vec2 face, vec3 world, float cosView, float t, float dist)
     return clamp(uForcefield * (film + detail * sparkle), 0.0, 1.0);
 }
 
+// A 0..1 value of the honeycomb cell a point lies in (p in lattice units, as ForcefieldHexEdge): its center, counted in half
+// steps of the lattice, hashed.
+float ForcefieldCellHash(vec2 p) {
+    const vec2 r = vec2(1.0, 1.7320508);
+    vec2 a = mod(p, r) - 0.5 * r;
+    vec2 b = mod(p - 0.5 * r, r) - 0.5 * r;
+    vec2 center = p - (dot(a, a) < dot(b, b) ? a : b);
+    return Hash12(floor(center * 2.0 / r + 0.5));
+}
+
+// The light in a struck forcefield at a face point (face, world and dist as in ForcefieldAlpha), as an alpha to lay over the
+// film's own; negative where the film is gone. Rings run out from the hit and leave the honeycomb lit; then it dissolves from
+// the hit outward, cell by cell and in patches, each cell flaring up right before it goes. heat (0..1) is how much of the
+// light is a ring's crest or such a flare, which burn paler than the lit film. GL-free twin: ForcefieldDissolve (Charge,
+// Ring, GoneAt).
+float ForcefieldStruck(vec2 face, vec3 world, float dist, out float heat) {
+    heat = 0.0;
+    float reach = uForcefieldDissolve.x;
+    float away = distance(world, uForcefieldHit.xyz);
+    if (uForcefieldHit.w < 0.0 || away > reach + 2.0) return 0.0;
+
+    float share = clamp(away / reach, 0.0, 1.0);
+    float patches = smoothstep(0.2, 0.8, ValueNoise(world.xz * 0.38 + world.y * vec2(0.41, -0.29)));
+    float noise = 0.4 * ForcefieldCellHash(face * uForcefieldCells) + 0.6 * patches;
+    float left = mix(share, noise, uForcefieldCharge.z) - uForcefieldDissolve.y;
+    if (left <= 0.0 || uForcefieldDissolve.y >= 1.0) return -1.0;
+
+    float edge = mix(0.35, ForcefieldHexEdge(face * uForcefieldCells), 1.0 - smoothstep(60.0, 120.0, dist));
+    float behind = uForcefieldHit.w * uForcefieldRings.x - away;
+    float charge = smoothstep(0.0, 3.0, behind);
+    float phase = fract(max(behind, 0.0) / uForcefieldRings.y);
+    float ring = step(0.0, behind) * smoothstep(0.0, 0.08, phase) * (1.0 - smoothstep(0.08, 0.6, phase)) * (1.0 - 0.6 * share);
+    // Once the dissolve runs, the film thins toward its front
+    float begun = clamp(uForcefieldDissolve.y * 12.0, 0.0, 1.0);
+    float thin = 1.0 - 0.6 * begun * (1.0 - smoothstep(0.0, 0.4, left));
+    float flare = begun * (1.0 - smoothstep(0.0, uForcefieldRings.w, left));
+    float lit = thin * charge * (uForcefieldCharge.x + uForcefieldCharge.y * edge);
+    float hot = ring * thin * uForcefieldRings.z * (0.25 + 0.75 * edge) + flare * (0.3 + 0.5 * edge);
+    heat = hot / max(lit + hot, 1e-4);
+    return clamp(lit + hot, 0.0, 0.95);
+}
+
 // FoamField carried along a flow by the same bounded two-phase flow map FlowWaveNormal uses, so
 // foam on a stream travels downstream with the ripples and cells of different flow never seam.
 float FlowFoam(vec2 p, float t, vec2 flow) {
@@ -1376,6 +1427,17 @@ void main() {
         vec3 fieldLight = 0.5 * (uAmbient + uGroundAmbient) * SkyGate(fSun)
                         + max(uSunColor * (fSun * uSunIntensity * 0.5 * shadow), torch + pl);
         col = uForcefieldColor * fieldLight;
+        // The altar's beam lights the film from within, then takes it away
+        float heat;
+        float struck = ForcefieldStruck(face, fWorldPos, dist, heat);
+        if (struck < 0.0) discard;
+        if (struck > 0.0) {
+            float whole = struck + fieldAlpha * (1.0 - struck);
+            vec3 light = uForcefieldLight * mix(vec3(0.3, 0.55, 0.95), vec3(1.0), heat);
+            col = mix(col, light, struck / whole);
+            emit += light * (0.5 * heat * struck / whole);
+            fieldAlpha = whole;
+        }
     }
 
     if (fSubmerged > 0.5 && !isWater && dist < 96.0 && fWorldPos.y <= fWaterSurfaceY) {
