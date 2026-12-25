@@ -9,7 +9,7 @@ namespace VoxelEngine.Graphics.Vulkan.Shaders;
 /// <summary>
 /// Rewrites the engine's OpenGL GLSL into the GLSL Vulkan accepts, so both renderers build from the same shader files:
 /// <list type="bullet">
-/// <item>plain uniforms move into one std140 block, laid out the same in every stage (<see cref="GlslProgram.Uniforms"/>);</item>
+/// <item>plain uniforms move into two std140 blocks, values and arrays, laid out the same in every stage (<see cref="GlslProgram.Uniforms"/>);</item>
 /// <item>samplers and images get a descriptor binding, and stage outputs and inputs a location matched by name;</item>
 /// <item><c>gl_VertexID</c> and <c>gl_InstanceID</c> become their Vulkan counterparts;</item>
 /// <item>the vertex stage maps OpenGL's -1..1 clip depth onto Vulkan's 0..1.</item>
@@ -20,10 +20,14 @@ namespace VoxelEngine.Graphics.Vulkan.Shaders;
 internal static partial class GlslTranslator
 {
     /// <summary>Bindings below this are the shader's own storage buffer numbers.</summary>
-    internal const int FirstOpaqueBinding = 17;
+    internal const int FirstOpaqueBinding = 18;
 
-    /// <summary>The binding of the block that holds the plain uniforms.</summary>
-    internal const int BlockBinding = 16;
+    /// <summary>The binding of the block that holds the plain uniforms that are not arrays.</summary>
+    internal const int ValueBinding = 16;
+
+    /// <summary>The binding of the block that holds the uniform arrays. They are large and set once a frame, while a draw
+    /// sets a few values, so apart from them a draw has much less to copy.</summary>
+    internal const int ArrayBinding = 17;
 
     private static readonly HashSet<string> Qualifiers =
     [
@@ -58,7 +62,7 @@ internal static partial class GlslTranslator
         var varyings = new Dictionary<string, int>();
         var storage = new SortedSet<int>();
         var inputs = new List<GlslInput>();
-        var blockBytes = 0;
+        int valueBytes = 0, arrayBytes = 0;
         var nextLocation = 0;
         var parsed = stages.Select(Parse).ToArray();
 
@@ -89,13 +93,15 @@ internal static partial class GlslTranslator
                 // An array's elements are padded to a vec4 each
                 var stride = count > 0 ? (size + 15) / 16 * 16 : size;
                 if (count > 0) alignment = 16;
-                var offset = (blockBytes + alignment - 1) / alignment * alignment;
+                ref var used = ref count > 0 ? ref arrayBytes : ref valueBytes;
+                var offset = (used + alignment - 1) / alignment * alignment;
                 uniforms[name] = new GlslUniform(name, type, count, offset, stride);
-                blockBytes = offset + stride * Math.Max(1, count);
+                used = offset + stride * Math.Max(1, count);
             }
         }
 
-        var block = Block(uniforms.Values);
+        var block = Block("GlUniforms", ValueBinding, uniforms.Values.Where(u => !u.IsArray))
+                    + Block("GlUniformArrays", ArrayBinding, uniforms.Values.Where(u => u.IsArray));
         var sources = new string[stages.Count];
         for (var stage = 0; stage < stages.Count; stage++)
         {
@@ -110,7 +116,8 @@ internal static partial class GlslTranslator
             }
             sources[stage] = Finish(text.ToString(), block, isVertex);
         }
-        return new GlslProgram(sources, [.. uniforms.Values], [.. opaques.Values], [.. storage], [.. inputs], (blockBytes + 15) / 16 * 16);
+        return new GlslProgram(sources, [.. uniforms.Values], [.. opaques.Values], [.. storage], [.. inputs],
+            (valueBytes + 15) / 16 * 16, arrayBytes);
     }
 
     // The declaration as Vulkan wants it, or null to leave it alone
@@ -169,11 +176,12 @@ internal static partial class GlslTranslator
         return text[version..(end + 1)] + block + text[(end + 1)..];
     }
 
-    private static string Block(IReadOnlyCollection<GlslUniform> uniforms)
+    private static string Block(string name, int binding, IEnumerable<GlslUniform> uniforms)
     {
-        if (uniforms.Count == 0) return "";
-        var text = new StringBuilder($"layout(std140, binding = {BlockBinding}) uniform GlUniforms {{\n");
-        foreach (var uniform in uniforms.OrderBy(u => u.Offset))
+        var members = uniforms.OrderBy(u => u.Offset).ToArray();
+        if (members.Length == 0) return "";
+        var text = new StringBuilder($"layout(std140, binding = {binding}) uniform {name} {{\n");
+        foreach (var uniform in members)
             text.Append($"    layout(offset = {uniform.Offset}) {uniform.Type.ToString().ToLowerInvariant()} {uniform.Name}{Brackets(uniform.Count)};\n");
         return text.Append("};\n").ToString();
     }

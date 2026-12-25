@@ -116,8 +116,10 @@ internal sealed unsafe class VulkanPrograms : IDisposable
         var bindings = new List<DescriptorSetLayoutBinding>();
         foreach (var binding in program.StorageBindings)
             bindings.Add(new DescriptorSetLayoutBinding((uint)binding, DescriptorType.StorageBuffer, 1, stages));
-        if (program.BlockBytes > 0)
-            bindings.Add(new DescriptorSetLayoutBinding(GlslTranslator.BlockBinding, DescriptorType.UniformBuffer, 1, stages));
+        if (program.ValueBytes > 0)
+            bindings.Add(new DescriptorSetLayoutBinding(GlslTranslator.ValueBinding, DescriptorType.UniformBuffer, 1, stages));
+        if (program.ArrayBytes > 0)
+            bindings.Add(new DescriptorSetLayoutBinding(GlslTranslator.ArrayBinding, DescriptorType.UniformBuffer, 1, stages));
         foreach (var opaque in program.Opaques)
             bindings.Add(new DescriptorSetLayoutBinding((uint)opaque.Binding,
                 opaque.IsImage ? DescriptorType.StorageImage : DescriptorType.CombinedImageSampler, (uint)opaque.Count, stages));

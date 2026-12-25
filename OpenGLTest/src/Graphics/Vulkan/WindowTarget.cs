@@ -95,20 +95,15 @@ internal sealed unsafe class WindowTarget : IDisposable
         var drawn = _drawn[index];
         _stream.Submit(_acquired[_frame], drawn);
         _presented[_frame] = _stream.Submitted;
-        var swapchain = _swapchain;
-        var info = new PresentInfoKHR
-        {
-            SType = StructureType.PresentInfoKhr, WaitSemaphoreCount = 1, PWaitSemaphores = &drawn, SwapchainCount = 1,
-            PSwapchains = &swapchain, PImageIndices = &index,
-        };
-        var result = _device.Swapchains.QueuePresent(_device.Queue, &info);
-        if (result is Result.ErrorOutOfDateKhr or Result.SuboptimalKhr) _stale = true;
-        else VulkanException.Check(result, "vkQueuePresentKHR");
+        _device.Presents.Start(_swapchain, index, drawn);
     }
 
     private bool Acquire(out uint index)
     {
         index = 0;
+        var shown = _device.Presents.Wait();
+        if (shown is Result.ErrorOutOfDateKhr or Result.SuboptimalKhr) _stale = true;
+        else VulkanException.Check(shown, "vkQueuePresentKHR");
         // A swapchain can go out of date between its making and its use, while the window is dragged
         for (var attempt = 0; attempt < 3; attempt++)
         {

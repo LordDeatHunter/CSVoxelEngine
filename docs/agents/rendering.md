@@ -8,9 +8,11 @@ Vulkan 1.3. There is no second set of passes: Silk's `GL` object is built over o
 record Vulkan commands. So a new pass is written once, against `GL`, with these consequences:
 - **A GL function, enum or format the game did not use before** needs its entry in the backend too. A missing one throws
   `VulkanException` naming it on first use; `EntryPointTests` finds a missing function without running the game.
-- **Shaders stay OpenGL GLSL.** `Shaders/GlslTranslator` rewrites them (plain uniforms into one std140 block, bindings and
+- **Shaders stay OpenGL GLSL.** `Shaders/GlslTranslator` rewrites them (plain uniforms into two std140 blocks, values and arrays, bindings and
   locations by name, the clip depth) and shaderc compiles them; `GlslTranslatorTests` compiles every file. It refuses uniform
-  blocks and uniform initializers. Storage buffers need an explicit binding under 16.
+  blocks and uniform initializers. Storage buffers need an explicit binding under 16. A draw copies its
+  program's whole value block (about 1 KB for the world program), so per-draw uniforms should stay plain values and big
+  per-frame tables arrays.
 - **Buffers filled every frame** (`DynamicDraw`, `StreamDraw`) get fresh memory when the GPU still reads the old, so an update
   must start at offset 0 and hold everything the draws after it read; one that does not throws.
 - **Rows keep GL's order**: row 0 of every image is the bottom one, as in GL, and only `WindowTarget`'s final copy flips.

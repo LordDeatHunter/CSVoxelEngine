@@ -35,15 +35,19 @@ public sealed class GlslTranslatorTests
         void main() { oColor = texture(uTex, vUv) * vec4(vColor * uTint, uLevels[1] * uTime); }
         """;
 
-    private static string BlockOf(string source) => Regex.Match(source, @"uniform GlUniforms \{.*?\};", RegexOptions.Singleline).Value;
+    private static string BlockOf(string source, string name) =>
+        Regex.Match(source, $@"uniform {name} \{{.*?\}};", RegexOptions.Singleline).Value;
 
     [Fact]
     public void EveryStageSeesTheSameUniformBlock()
     {
         var program = GlslTranslator.Translate([Vertex, Fragment], true);
 
-        Assert.NotEmpty(BlockOf(program.Sources[0]));
-        Assert.Equal(BlockOf(program.Sources[0]), BlockOf(program.Sources[1]));
+        foreach (var name in new[] { "GlUniforms", "GlUniformArrays" })
+        {
+            Assert.NotEmpty(BlockOf(program.Sources[0], name));
+            Assert.Equal(BlockOf(program.Sources[0], name), BlockOf(program.Sources[1], name));
+        }
         Assert.Equal(["uLevels", "uMvp", "uTime", "uTint"], program.Uniforms.Select(u => u.Name).Order());
     }
 
@@ -52,15 +56,18 @@ public sealed class GlslTranslatorTests
     {
         var program = GlslTranslator.Translate([Vertex, Fragment], true);
 
-        var end = 0;
-        foreach (var uniform in program.Uniforms.OrderBy(u => u.Offset))
+        foreach (var block in program.Uniforms.GroupBy(u => u.IsArray))
         {
-            Assert.True(uniform.Offset >= end, uniform.Name);
-            if (uniform.Count > 0 || uniform.Type is GlslType.Vec3 or GlslType.Vec4 or GlslType.Mat4) Assert.Equal(0, uniform.Offset % 16);
-            if (uniform.Count > 0) Assert.Equal(0, uniform.Stride % 16);
-            end = uniform.Offset + uniform.Stride * int.Max(1, uniform.Count);
+            var end = 0;
+            foreach (var uniform in block.OrderBy(u => u.Offset))
+            {
+                Assert.True(uniform.Offset >= end, uniform.Name);
+                if (uniform.IsArray || uniform.Type is GlslType.Vec3 or GlslType.Vec4 or GlslType.Mat4) Assert.Equal(0, uniform.Offset % 16);
+                if (uniform.IsArray) Assert.Equal(0, uniform.Stride % 16);
+                end = uniform.Offset + uniform.Stride * int.Max(1, uniform.Count);
+            }
+            Assert.True((block.Key ? program.ArrayBytes : program.ValueBytes) >= end);
         }
-        Assert.True(program.BlockBytes >= end);
     }
 
     [Fact]

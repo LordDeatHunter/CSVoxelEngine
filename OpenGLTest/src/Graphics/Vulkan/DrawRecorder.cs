@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
@@ -295,11 +296,10 @@ internal sealed unsafe class DrawRecorder : IDisposable
     // The texture an opaque's element reads, or a blank of its kind when the unit holds none that fits
     private GlTexture TextureFor(GlProgram program, int opaque, int element)
     {
-        var type = program.Interface.Opaques[opaque].Type;
-        var array = type.Contains("Array");
-        var bound = (array ? _unitsArray : _units2D)[program.Units[opaque][element]];
+        var declared = program.Interface.Opaques[opaque];
+        var bound = (declared.IsArray ? _unitsArray : _units2D)[program.Units[opaque][element]];
         if (bound?.Image != null) return bound;
-        return array ? _textures.BlankArray : type.EndsWith("Shadow") ? _textures.BlankShadow : _textures.Blank;
+        return declared.IsArray ? _textures.BlankArray : declared.IsShadow ? _textures.BlankShadow : _textures.Blank;
     }
 
     private void BindPipeline(CommandBuffer commands, GlProgram program, GlVertexArray array)
@@ -392,21 +392,21 @@ internal sealed unsafe class DrawRecorder : IDisposable
         return true;
     }
 
-    // Pushes the descriptors that changed; after a program change that is all of them
+    // Pushes the descriptors that changed; after a program change that is all of them. The arrays are written before they
+    // are read, and clearing their 3 KB for every draw would cost more than the rest of it.
+    [SkipLocalsInit]
     private void PushDescriptors(CommandBuffer commands, GlProgram program, PipelineBindPoint bindPoint)
     {
         var writes = stackalloc WriteDescriptorSet[(int)VulkanDevice.MaxPushDescriptors];
         var images = stackalloc DescriptorImageInfo[(int)VulkanDevice.MaxPushDescriptors];
-        var buffers = stackalloc DescriptorBufferInfo[MaxStorageBuffers + 1];
+        var buffers = stackalloc DescriptorBufferInfo[MaxStorageBuffers + 2];
         uint count = 0, imageCount = 0, bufferCount = 0;
         var all = (_dirty & Dirty.Program) != 0;
 
-        if (program.Block.Length > 0 && (all || program.BlockDirty || program.BlockSerial != _stream.Serial))
-        {
-            CopyBlock(program);
-            buffers[bufferCount] = new DescriptorBufferInfo(program.BlockBuffer, program.BlockOffset, (ulong)program.Block.Length);
-            writes[count++] = Write(GlslTranslator.BlockBinding, DescriptorType.UniformBuffer, 1, null, &buffers[bufferCount++]);
-        }
+        if (CopyBlock(program.Values, all, out buffers[bufferCount]))
+            writes[count++] = Write(program.Values.Binding, DescriptorType.UniformBuffer, 1, null, &buffers[bufferCount++]);
+        if (CopyBlock(program.Arrays, all, out buffers[bufferCount]))
+            writes[count++] = Write(program.Arrays.Binding, DescriptorType.UniformBuffer, 1, null, &buffers[bufferCount++]);
         if (all || (_dirty & Dirty.Storage) != 0)
             foreach (var binding in program.Interface.StorageBindings)
             {
@@ -435,14 +435,23 @@ internal sealed unsafe class DrawRecorder : IDisposable
         PImageInfo = images, PBufferInfo = buffer,
     };
 
-    private void CopyBlock(GlProgram program)
+    // Copies a uniform block for the GPU when its values changed; true when its descriptor must be written
+    private bool CopyBlock(UniformBlock block, bool always, out DescriptorBufferInfo info)
     {
-        if (!program.BlockDirty && program.BlockSerial == _stream.Serial) return;
-        var target = _stream.Allocate((ulong)program.Block.Length, Math.Max(16, _device.Properties.Limits.MinUniformBufferOffsetAlignment),
-            MemoryUse.Upload, out program.BlockBuffer, out program.BlockOffset);
-        program.Block.CopyTo(new Span<byte>(target, program.Block.Length));
-        program.BlockSerial = _stream.Serial;
-        program.BlockDirty = false;
+        info = default;
+        var size = block.Bytes.Length;
+        var stale = block.Dirty || block.Serial != _stream.Serial;
+        if (size == 0 || !stale && !always) return false;
+        if (stale)
+        {
+            var target = _stream.Allocate((ulong)size, Math.Max(16, _device.Properties.Limits.MinUniformBufferOffsetAlignment),
+                MemoryUse.Upload, out block.Buffer, out block.Offset);
+            block.Bytes.CopyTo(new Span<byte>(target, size));
+            block.Serial = _stream.Serial;
+            block.Dirty = false;
+        }
+        info = new DescriptorBufferInfo(block.Buffer, block.Offset, (ulong)size);
+        return true;
     }
 
     private DescriptorImageInfo SampledImage(GlProgram program, int opaque, int element)

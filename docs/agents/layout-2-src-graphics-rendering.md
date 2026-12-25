@@ -46,6 +46,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GlBindings.cs          # what is bound to each texture, image and storage unit
         DrawRecorder.cs        # a draw or dispatch: pipeline, dynamic state, descriptors, uniforms, then the command
         VulkanQueries.cs       # timer queries and fences
+        PresentThread.cs       # hands finished frames to the window on a thread of its own
         WindowTarget.cs        # the swapchain, present mode and the final upside-down copy to the window
         EntryPoints/           # one static function per GL call, by area (state, buffers, textures, framebuffers, programs, draws)
         Objects/               # the plain objects behind GL names: buffers, textures, samplers, framebuffers, vertex arrays, programs

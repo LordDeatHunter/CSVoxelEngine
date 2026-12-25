@@ -25,6 +25,7 @@ internal sealed unsafe class VulkanDevice : IDisposable
 
     private readonly Instance _instance;
     private readonly KhrSurface? _surfaces;
+    private Queue _queue;
 
     private VulkanDevice(Vk vk, Instance instance, Func<Instance, SurfaceKHR>? createSurface)
     {
@@ -46,7 +47,18 @@ internal sealed unsafe class VulkanDevice : IDisposable
     internal Vk Vk { get; }
     internal PhysicalDevice Physical { get; }
     internal Device Device { get; private set; }
-    internal Queue Queue { get; private set; }
+    /// <summary>The one queue, free to use: a present still running on its thread is waited for.</summary>
+    internal Queue Queue
+    {
+        get
+        {
+            Presents.Wait();
+            return _queue;
+        }
+    }
+
+    /// <summary>Shows the frames, on its own thread.</summary>
+    internal PresentThread Presents { get; private set; } = null!;
     internal uint QueueFamily { get; }
     internal SurfaceKHR Surface { get; }
     internal KhrSurface Surfaces => _surfaces!;
@@ -295,11 +307,12 @@ internal sealed unsafe class VulkanDevice : IDisposable
         Device = device;
         Vk.CurrentDevice = device;
         Vk.GetDeviceQueue(device, QueueFamily, 0, out var queue);
-        Queue = queue;
+        _queue = queue;
         if (!Vk.TryGetDeviceExtension(_instance, device, out KhrPushDescriptor push)) throw new VulkanException($"{PushDescriptorExtension} did not load");
         if (!Vk.TryGetDeviceExtension(_instance, device, out KhrSwapchain swapchains)) throw new VulkanException($"{SwapchainExtension} did not load");
         PushDescriptors = push;
         Swapchains = swapchains;
+        Presents = new PresentThread(swapchains, queue);
 
         Vk.GetPhysicalDeviceFormatProperties(Physical, Format.X8D24UnormPack32, out var depth);
         const FormatFeatureFlags depthUse = FormatFeatureFlags.DepthStencilAttachmentBit | FormatFeatureFlags.SampledImageBit;
@@ -307,10 +320,15 @@ internal sealed unsafe class VulkanDevice : IDisposable
     }
 
     /// <summary>Waits until the GPU has nothing left to do.</summary>
-    internal void WaitIdle() => Vk.DeviceWaitIdle(Device);
+    internal void WaitIdle()
+    {
+        Presents.Wait();
+        Vk.DeviceWaitIdle(Device);
+    }
 
     public void Dispose()
     {
+        Presents?.Dispose();
         if (Device.Handle != 0) Vk.DestroyDevice(Device, null);
         if (Surface.Handle != 0) Surfaces.DestroySurface(_instance, Surface, null);
         Vk.DestroyInstance(_instance, null);

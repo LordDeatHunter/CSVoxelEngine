@@ -3,20 +3,19 @@ using System.Collections.Generic;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
 using VoxelEngine.Graphics.Vulkan.Shaders;
-using VkBuffer = Silk.NET.Vulkan.Buffer;
 
 namespace VoxelEngine.Graphics.Vulkan.Objects;
 
 /// <summary>
 /// One linked GL program: its shader modules and layouts, and the uniform values GL keeps in the program. A uniform
 /// location is an index into <see cref="_slots"/> with the program's id above it, so one meant for another program is told
-/// apart and ignored, as GL ignores one the current program does not have; a write lands in <see cref="Block"/>, which a draw copies into the
-/// submission's uniform arena when it changed.
+/// apart and ignored, as GL ignores one the current program does not have; a write lands in a <see cref="UniformBlock"/>,
+/// which a draw copies into the submission's uniform arena when it changed.
 /// </summary>
 internal sealed unsafe class GlProgram
 {
-    /// <summary>What a uniform location writes: a place in the block, or the texture unit of an opaque's element.</summary>
-    private readonly record struct Slot(int Offset, int Size, int Opaque, int Element);
+    /// <summary>What a uniform location writes: a place in a block, or without one the texture unit of an opaque's element.</summary>
+    private readonly record struct Slot(UniformBlock? Block, int Offset, int Size, int Opaque, int Element);
 
     private const int IdShift = 12;
 
@@ -27,12 +26,14 @@ internal sealed unsafe class GlProgram
     {
         Id = id;
         Interface = interface_;
-        Block = new byte[interface_.BlockBytes];
+        Values = new UniformBlock(GlslTranslator.ValueBinding, interface_.ValueBytes);
+        Arrays = new UniformBlock(GlslTranslator.ArrayBinding, interface_.ArrayBytes);
         Units = new int[interface_.Opaques.Length][];
         foreach (var uniform in interface_.Uniforms)
         {
             var bytes = uniform.Type == GlslType.Mat4 ? 64 : (int)uniform.Type % 4 * 4 + 4;
-            AddLocations(uniform.Name, uniform.Count, i => new Slot(uniform.Offset + i * uniform.Stride, bytes, -1, 0));
+            AddLocations(uniform.Name, uniform.Count,
+                i => new Slot(uniform.IsArray ? Arrays : Values, uniform.Offset + i * uniform.Stride, bytes, 0, 0));
         }
         for (var o = 0; o < interface_.Opaques.Length; o++)
         {
@@ -40,7 +41,7 @@ internal sealed unsafe class GlProgram
             var index = o;
             Units[o] = new int[opaque.Count];
             for (var i = 0; i < opaque.Count; i++) Units[o][i] = opaque.IsImage ? opaque.Unit + i : opaque.Unit;
-            AddLocations(opaque.Name, opaque.Count > 1 ? opaque.Count : 0, i => new Slot(0, 0, index, i));
+            AddLocations(opaque.Name, opaque.Count > 1 ? opaque.Count : 0, i => new Slot(null, 0, 0, index, i));
         }
     }
 
@@ -56,21 +57,15 @@ internal sealed unsafe class GlProgram
     internal PipelineLayout Layout { get; init; }
     internal Pipeline ComputePipeline { get; init; }
 
-    internal byte[] Block { get; }
+    /// <summary>The plain uniforms: single values, and arrays.</summary>
+    internal UniformBlock Values { get; }
+    internal UniformBlock Arrays { get; }
 
     /// <summary>Per opaque of the interface, the unit each of its elements reads.</summary>
     internal int[][] Units { get; }
 
-    /// <summary>Whether <see cref="Block"/> changed since it was last copied for the GPU.</summary>
-    internal bool BlockDirty = true;
-
     /// <summary>Whether a sampler was pointed at another unit since the descriptors were last written.</summary>
     internal bool UnitsDirty = true;
-
-    /// <summary>Where the block was copied to, good within the submission <see cref="BlockSerial"/>.</summary>
-    internal VkBuffer BlockBuffer;
-    internal ulong BlockOffset;
-    internal ulong BlockSerial;
 
     private void AddLocations(string name, int count, Func<int, Slot> slot)
     {
@@ -89,7 +84,7 @@ internal sealed unsafe class GlProgram
     {
         if (location >> IdShift != Id) return;
         var slot = _slots[location & (1 << IdShift) - 1];
-        if (slot.Opaque >= 0)
+        if (slot.Block is not { } block)
         {
             ref var unit = ref Units[slot.Opaque][slot.Element];
             var next = *(int*)&value;
@@ -99,10 +94,10 @@ internal sealed unsafe class GlProgram
             return;
         }
         var source = new ReadOnlySpan<byte>(&value, Math.Min(sizeof(T), slot.Size));
-        var target = Block.AsSpan(slot.Offset, source.Length);
+        var target = block.Bytes.AsSpan(slot.Offset, source.Length);
         if (target.SequenceEqual(source)) return;
         source.CopyTo(target);
-        BlockDirty = true;
+        block.Dirty = true;
     }
 
     /// <summary>A 4x4 matrix, transposed first when asked.</summary>

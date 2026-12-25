@@ -20,7 +20,7 @@ public sealed class GlProgramTests
     private static GlProgram Program(int id) => new(id, GlslTranslator.Translate([Source], false));
 
     private static float Read(GlProgram program, string name) =>
-        BitConverter.ToSingle(program.Block, Array.Find(program.Interface.Uniforms, u => u.Name == name)!.Offset);
+        BitConverter.ToSingle(program.Values.Bytes, Array.Find(program.Interface.Uniforms, u => u.Name == name)!.Offset);
 
     [Fact]
     public void AWriteReachesItsOwnUniformOnly()
@@ -48,22 +48,22 @@ public sealed class GlProgramTests
     {
         var program = Program(1);
         program.Set(program.LocationOf("uA"), 1f);
-        program.BlockDirty = false;
+        program.Values.Dirty = false;
 
         program.Set(program.LocationOf("uA"), 1f);
-        Assert.False(program.BlockDirty);
+        Assert.False(program.Values.Dirty);
         program.Set(program.LocationOf("uA"), 3f);
-        Assert.True(program.BlockDirty);
+        Assert.True(program.Values.Dirty);
     }
 
     [Fact]
     public void ASamplerTakesATextureUnitInsteadOfAPlaceInTheBlock()
     {
         var program = Program(1);
-        var before = (byte[])program.Block.Clone();
+        var before = (byte[])program.Values.Bytes.Clone();
         program.Set(program.LocationOf("uTex"), 7);
 
         Assert.Equal(7, program.Units[0][0]);
-        Assert.Equal(before, program.Block);
+        Assert.Equal(before, program.Values.Bytes);
     }
 }
