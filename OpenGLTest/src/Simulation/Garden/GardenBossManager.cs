@@ -50,17 +50,29 @@ public sealed class GardenBossManager : RealmMobManager<GardenBoss>
 
     /// <summary>
     /// Raises the boss named <paramref name="entityName"/>, asleep, in the middle of <paramref name="arena"/>. False for a
-    /// name that is no garden boss, a hall that has a living one already, or with no room under the mob cap.
+    /// name that is no garden boss, a hall that has one already (a dying one too), or with no room under the mob cap.
     /// </summary>
     public bool TryRaise(string entityName, GardenArena arena)
     {
         foreach (var other in Mobs)
-            if (!other.IsDying && other.Arena is { } taken && arena.Contains(taken.Floor)) return false;
+            if (other.Arena is { } taken && arena.Contains(taken.Floor)) return false;
         if (Spawn(entityName, arena.Floor + new Vector3(0f, HeightOf(entityName) * 0.5f, 0f), spawnIn: false) is not { } boss)
             return false;
         boss.Enter(arena);
         boss.Fight!.Random = Random;
         return true;
+    }
+
+    /// <summary>Lets the living boss of <paramref name="arena"/> and the mobs it called fade away, without loot and without a
+    /// defeat; nothing happens in a hall without one.</summary>
+    public void LetGo(GardenArena arena)
+    {
+        foreach (var boss in Mobs)
+        {
+            if (boss.IsDying || boss.IsDead || boss.Arena is not { } own || !arena.Contains(own.Floor)) continue;
+            SendAddsAway(boss, own);
+            boss.BeginDying();
+        }
     }
 
     /// <summary>The body height of the kind named <paramref name="kind"/>, 0 for one this manager does not run.</summary>

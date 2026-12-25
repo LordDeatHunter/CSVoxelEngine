@@ -596,8 +596,9 @@ internal sealed class WorldPersistence
         // A pharaoh is not saved: its pyramid raises it fresh on its throne when a player comes back
         mobs.AddRange(from t in CaveMobs where !t.IsDead && t is not Pharaoh
             select MobSaveCodec.Capture(t, null, tier: t.Tier));
-        // A running fight is not saved, so its mobs are not either
+        // A running fight is not saved, so its mobs are not either; unfinished rooms are guarded anew
         mobs.AddRange(from t in _world.GardenMobs.Mobs where !t.IsDead && _world.Gardens.Fights?.Owns(t) != true
+                && _world.Gardens.Garrisons?.Owns(t) != true
             select MobSaveCodec.Capture(t, null));
         mobs.AddRange(from t in Skeletons where !t.IsDead
             select MobSaveCodec.Capture(t, null, floor: t.Floor, outfit: t.Outfit.Code));

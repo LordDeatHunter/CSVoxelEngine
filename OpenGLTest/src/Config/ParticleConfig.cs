@@ -98,6 +98,8 @@ public static class ParticleConfig
     public const float FireEmberRise = 0.8f;
     public const float FireSmokeRise = 0.5f;
     public const float FireEmberSize = 0.042f;
+    /// <summary>Closer to the eye than this an ember is drawn no larger than it looks from here.</summary>
+    public const float FireEmberNearBlocks = 2.5f;
     public const float FireSmokeSize = 0.22f;
     public const float FireSmokeGrow = 0.12f;
     public const int FireParticleMax = 1536;

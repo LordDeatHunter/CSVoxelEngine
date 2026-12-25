@@ -696,7 +696,8 @@ room and in narrow spaces), so `FreeArea` stays walkable; a puzzle room's and th
 off doorway lanes, torches, a nook's patch, and furniture and statues with the cells beside them. Set a body down in a room
 through `GardenRelief.RiseAt`.
 `GardenLights` spaces bellflower lamps (`LampSpacing`) and torches (`TorchSpacing`) so that no turf cell is dark; the boss
-hall's pillars are strung with glowing fruit (`PillarStringAt`). No garden
+hall's pillars are strung with glowing fruit (`PillarStringAt`), and lamps hang from its ceiling close under it and low over the
+floor by turns (`CeilingLampAt`), over an arena bare but for honey mushrooms. No garden
 light may ask for a new light color: `BlockLightPalette` is full. `GardenMouth` is the mossy rock, the leafy arch, the
 emblem, the short lit path and the one sky waystone (`WaystoneCell`, both halves always in one chunk).
 
@@ -743,8 +744,9 @@ keeps a `GardenRecord` per garden a player came near.
   asks it: `BlockPlacer.RefusedByGarden` (hands, both halves of a pair), `WorldItemUse.PourFluidCell` and `PlantTree`,
   `RailwaySystem.IsRefused` (the ghost too) and `TempWebs.Refused`. A new way of placing must ask it as well.
 - Hostile mobs never spawn naturally inside (`MobCaps.AllowsNaturalSpawnAt`), conquered or not.
-- `Conquer(record)` lifts lock and rule, finishes every room, ends the fights, raises `Conquered` and opens every gate
-  still standing. No boss calls it yet; `/conquer lost_garden` does, for the garden the player stands by.
+- `Conquer(record)` lifts lock and rule, finishes every room, ends the fights, sends the boss and the garrisons away, raises
+  `Conquered` and opens every gate still standing. The boss's death calls it (`BossDefeated`), and `/conquer lost_garden`,
+  for the garden the player stands by.
 
 **Playing one.** Tuning `GardenPlayConfig`; everything is decided by the authoritative side and shared by everyone.
 - *Progress.* `GardenRecord.Progress` (`GardenProgress`, three bit masks): finished rooms, keys taken, gates opened, each
@@ -754,7 +756,8 @@ keeps a `GardenRecord` per garden a player came near.
 - *Gates.* `GardenGates` keeps a gate's nine blocks solid while it opens (`GateOpenSeconds`), then sweeps them to air through
   `TowerBlockWriter`. A click reaches `GardenManager.UseGate` through the right-click chain (`BlockInteractions`, blocks with
   the `withers` flag): it spends a key, or the gate rattles and `GardenGateToast` says what it waits for.
-- *Rooms.* `GardenRoomPieces` puts the pedestal and a `garden_chest` in a key room and a sitting place in a rest room.
+- *Rooms.* `GardenRoomPieces` puts the pedestal and a `garden_chest` in a key room, the `garden_treasury_chest` in the treasury
+  and a sitting place in a rest room.
   `GardenRooms` finishes a rest room that is walked into and hands a floating key (`GardenKeys.SpotOf`, a key room's from the
   start, another `GivesKey` room's once it is finished) to whoever comes near. A key nobody takes waits. A puzzle room is
   finished by whoever calls `FinishRoom`.
@@ -764,6 +767,14 @@ keeps a `GardenRecord` per garden a player came near.
   the last wave finishes the room. The mobs come from `World.GardenMobs`
   (`TrySpawnAwake`) through two hooks, `SpawnMob` and `LivingMobs`. A mob that got out of the room fades, and no save keeps one
   `Owns(mob)` answers for.
+- *Who lives there.* `GardenLife.Connect` hands the garden the world's mobs and bosses. `GardenGarrisons` posts a few room mobs
+  in every unfinished key and puzzle room somebody comes near (`GardenGarrison`, a pure rule of site and room: two or
+  three of any kind for a key, one or two small ones for a puzzle, only spores where things are counted, none on the safe path
+  or the climb), on free ground (`GardenSpots`). One that was beaten
+  stays gone for the session, one let go because everybody left comes back, a finished room gets none; rest and fight rooms,
+  hubs and halls have none. `GardenHalls` raises the hall's boss (`BossOf`) once somebody is within `BossRaiseBlocks` and lets it
+  go beyond `BossLetGoBlocks`; its death conquers the garden, which opens the treasury. Neither is ever saved: both are raised
+  again after a load. All of it is asked on the authoritative side and needs loaded chunks.
 - *The floor scene.* `GardenScenes`: a beat after a floor's last room every living player inside watches its symbol gate open.
   `IMobTarget.InScene` spares them: no damage (`PlayerHealth.Spared`), no hit, shove or push, no mob notices them, and a server
   takes only a letting go or `SceneSkip` from them. The clock alone ends it; a skip, a death or a leaving ends it for that

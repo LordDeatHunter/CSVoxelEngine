@@ -19,12 +19,13 @@ namespace VoxelEngine.VisualTest;
 internal static class ScenarioGarden
 {
     /// <summary>What the step's <c>at</c> may name: three views from outside, a space of a floor or a room of one purpose, a
-    /// gate or one of a kind, a statue, or a puzzle's room, a stand before or on one of its pieces, or its mural.</summary>
+    /// gate or one of a kind, a statue, or a puzzle's room, a stand before or on one of its pieces, or its mural; or a stand
+    /// close to the boss in the hall of the nearest garden that holds the Old Bloom or the Antlered One.</summary>
     internal static readonly string[] Places =
     [
         "air", "hill", "mouth", "entrance", "hub", "hall", "room", "stair", "gate", "approach", "bosshall", "treasury",
         "keyroom", "puzzleroom", "fightroom", "restroom", "keygate", "puzzlegate", "fightgate", "symbolgate",
-        "statue", "puzzle", "piece", "onpiece", "hint",
+        "statue", "puzzle", "piece", "onpiece", "hint", "bloomhall", "staghall",
     ];
 
     /// <summary>What the step's <c>kind</c> may name: a kind of puzzle.</summary>
@@ -42,7 +43,13 @@ internal static class ScenarioGarden
     /// in the nearest garden that has such a puzzle.</summary>
     internal static (Vector3 Eye, float Yaw, float Pitch) Stand(Vector3 from, string place, int floor, int index, string? kind)
     {
-        var site = Nearest(from, place is "puzzle" or "piece" or "onpiece" or "hint" ? s => HasPuzzle(s, kind, floor) : null);
+        var site = Nearest(from, place switch
+        {
+            "puzzle" or "piece" or "onpiece" or "hint" => s => HasPuzzle(s, kind, floor),
+            "bloomhall" => s => s.Layout.Boss != GardenBossKind.Antlered,
+            "staghall" => s => s.Layout.Boss == GardenBossKind.Antlered,
+            _ => null,
+        });
         return place switch
         {
             "air" => Look(site, (-110, 55), site.BaseY + 50, (0, 0), site.BaseY + 30),
@@ -53,6 +60,7 @@ internal static class ScenarioGarden
             "piece" => BeforePiece(site, PuzzleOf(site, kind, floor), index),
             "onpiece" => OnPiece(site, PuzzleOf(site, kind, floor), index),
             "hint" => BeforeHint(site, PuzzleOf(site, kind, floor)),
+            "bloomhall" or "staghall" => BeforeBoss(site),
             _ when place.EndsWith("gate", StringComparison.Ordinal) => BeforeGate(site, FindGate(site, place, floor, index)),
             _ => InSpace(site, FindSpace(site, place, floor, index)),
         };
@@ -218,6 +226,13 @@ internal static class ScenarioGarden
                    ?? throw new InvalidOperationException($"The garden step found no statue {index} on floor {floor}.");
         var front = StatueBody.Forward(spot.Yaw, 0f) * 3f;
         return Look(site, (spot.U + (int)MathF.Round(front.X), spot.V + (int)MathF.Round(front.Z)), spot.Y, (spot.U, spot.V), spot.Y + 1);
+    }
+
+    // Above the fight and near enough to wake what sleeps in the middle
+    private static (Vector3 Eye, float Yaw, float Pitch) BeforeBoss(GardenSite site)
+    {
+        var hall = site.Layout.BossHall;
+        return Look(site, (hall.Box.CenterU - 10, hall.Box.CenterV - 8), hall.FloorY + 9, (hall.Box.CenterU, hall.Box.CenterV), hall.FloorY + 2);
     }
 
     private static GardenPuzzleRoom PuzzleOf(GardenSite site, string? kind, int floor) =>

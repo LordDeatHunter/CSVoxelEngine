@@ -18,6 +18,8 @@ internal sealed class GardenFight
     private readonly GardenFights _owner;
     private readonly List<Mob> _mobs = [];
     private readonly Queue<string> _toSpawn = new();
+    // The feet of the players inside, whom no mob rises beside
+    private readonly List<Vector3> _taken = [];
     private readonly int _waves;
     private int _wave = -1;
     private int _placed;
@@ -58,7 +60,7 @@ internal sealed class GardenFight
                 _placed++;
                 _refused = 0f;
                 _wait = GardenPlayConfig.SpawnGapSeconds;
-                mob.WanderAnchor = Middle();
+                mob.WanderAnchor = GardenSpots.MiddleOf(Record.Site, Room);
                 _mobs.Add(mob);
             }
             else
@@ -109,33 +111,10 @@ internal sealed class GardenFight
         return y >= Room.FloorY && y <= Room.CeilingY + 1 && Room.Box.Holds(u, v);
     }
 
-    private Vector3 Middle()
-    {
-        var (x, z) = Record.Site.ToWorld(Room.Box.CenterU, Room.Box.CenterV);
-        return new Vector3(x + 0.5f, Room.FloorY + 1f, z + 0.5f);
-    }
-
-    // A spot of the free floor away from every player, the farthest of a few tries when none is
     private Vector3 SpotFor(List<IMobTarget> inside)
     {
-        var area = Room.FreeArea;
-        var best = Middle();
-        var bestGap = -1f;
-        for (var i = 0; i < 12; i++)
-        {
-            int u = area.U0 + Random.Shared.Next(area.Width), v = area.V0 + Random.Shared.Next(area.Depth);
-            var rise = GardenRelief.RiseAt(Record.Site, Room, u, v);
-            if (rise < 0) continue;
-            var (x, z) = Record.Site.ToWorld(u, v);
-            var spot = new Vector3(x + 0.5f, Room.FloorY + 1f + rise, z + 0.5f);
-            var gap = float.PositiveInfinity;
-            foreach (var target in inside)
-                gap = MathF.Min(gap, Vector3.Distance(spot, target.Eye - new Vector3(0f, Camera.EyeHeight, 0f)));
-            if (gap >= GardenPlayConfig.SpawnClearBlocks) return spot;
-            if (gap <= bestGap) continue;
-            bestGap = gap;
-            best = spot;
-        }
-        return best;
+        _taken.Clear();
+        foreach (var target in inside) _taken.Add(target.Eye - new Vector3(0f, Camera.EyeHeight, 0f));
+        return GardenSpots.Pick(Record.Site, Room, _taken, GardenPlayConfig.SpawnClearBlocks);
     }
 }

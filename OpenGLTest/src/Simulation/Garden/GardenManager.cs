@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Tower;
@@ -14,7 +15,7 @@ namespace VoxelEngine.Simulation.Garden;
 /// <summary>
 /// The Lost Gardens' rules. Keeps one <see cref="GardenRecord"/> per garden a player came near (scanned every
 /// <see cref="GardenConfig.ScanSeconds"/>), runs what goes on in them (<see cref="GardenGates"/>, <see cref="GardenRooms"/>,
-/// <see cref="Fights"/>, <see cref="Scenes"/>) and answers two questions for the whole world:
+/// <see cref="Fights"/>, <see cref="Garrisons"/>, <see cref="Halls"/>, <see cref="Scenes"/>) and answers two questions for the whole world:
 /// <list type="bullet">
 /// <item>the site lock (<see cref="IsLocked"/>, one half of the world's <see cref="SiteLocks"/>): every <c>siteLocked</c>
 /// block of a garden is unbreakable until its boss dies;</item>
@@ -50,11 +51,19 @@ public sealed class GardenManager
         _gates = new GardenGates(writer, Show);
         _rooms = new GardenRooms(Show);
         Fights = new GardenFights(_gates);
+        Garrisons = new GardenGarrisons();
+        Halls = new GardenHalls();
         Scenes = new GardenScenes();
     }
 
     /// <summary>The fights of the fight rooms; null on a client.</summary>
     public GardenFights? Fights { get; }
+
+    /// <summary>The mobs waiting in the other rooms; null on a client.</summary>
+    public GardenGarrisons? Garrisons { get; }
+
+    /// <summary>The boss halls; null on a client.</summary>
+    public GardenHalls? Halls { get; }
 
     /// <summary>The scenes of the finished floors; null on a client.</summary>
     public GardenScenes? Scenes { get; }
@@ -177,7 +186,8 @@ public sealed class GardenManager
         if (_writer == null) return;
         _writer.BeginFrame();
         _scanTimer -= deltaTime;
-        if (_scanTimer <= 0f)
+        var isScan = _scanTimer <= 0f;
+        if (isScan)
         {
             _scanTimer = GardenConfig.ScanSeconds;
             foreach (var target in targets)
@@ -193,6 +203,11 @@ public sealed class GardenManager
                 _rooms!.Update(record, targets);
                 Fights!.Update(deltaTime, record, targets);
                 Scenes!.Watch(record);
+                if (isScan)
+                {
+                    Garrisons!.Update(record, targets);
+                    Halls!.Update(record, targets);
+                }
             }
             _gates!.Sweep(record);
         }
@@ -212,7 +227,18 @@ public sealed class GardenManager
         record.Conquered = true;
         record.Progress.FinishAll();
         Fights?.Abandon(record);
+        Garrisons?.Abandon(record);
+        Halls?.Abandon(record);
         Conquered?.Invoke(record);
+    }
+
+    /// <summary>A garden boss died in <paramref name="hall"/>: conquers the garden whose boss hall that is, if any (a boss
+    /// placed by hand may have died anywhere).</summary>
+    internal void BossDefeated(GardenArena hall)
+    {
+        var (x, y, z) = hall.Floor.BlockCell();
+        if (_writer != null && FindIndoors(hall.Floor) is { } record
+            && record.Site.SpaceAt(x, y, z) is { Kind: GardenSpaceKind.BossHall }) Conquer(record);
     }
 
     /// <summary>Conquers the garden nearest <paramref name="at"/> within <see cref="GardenConfig.TrackRadiusBlocks"/> of it

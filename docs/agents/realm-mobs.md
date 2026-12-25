@@ -582,7 +582,8 @@ in (`ZoneLadderTests`). All are `thornProof` and extend `GardenMob` (a `RealmMob
 open air), a random quarter turn. The overload with a `GardenMobState` says it all: `Dormant`, a bloom's `Face`, a boar's
 `Harry`, a spore's `HomeHeight`, and an optional yaw. `WakeWithin(center, radius)` is a room's call. The manager has its own
 cap (`MaxAlive`); its mobs are `IsBoosted`, so they never take the natural spawns' room. They are let go, without loot,
-past `DespawnRadiusBlocks` of every player and never for idling, so a room not won must raise its mobs again.
+past `DespawnRadiusBlocks` of every player and never for idling. A fight's waves (`GardenFights`) and the posts in unfinished
+rooms (`GardenGarrisons`, which raises them again) are who calls it in a garden; no save keeps the mobs of either.
 
 **Hiding** (`GardenMob.Hide`, `Mob.IsConcealed`): the dormant state of the sleepers with the `sleep` clip as the disguise: no
 name label, map pin or healthbar, no shove, no target. It ends (`Wake`, the `wake` clip) when a living player who is not
@@ -630,7 +631,7 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   arena)` once per death. A boss sleeps (`Dormant`, no boss bar, unhurt) until a fighter is within `WakeRadius` of the
   middle or strikes it, its pool then scaled by the players in the hall (`HealthPerExtraPlayer` each). With the hall empty
   for `ResetSeconds` it heals and sleeps in the middle again. A blow from outside the hall counts for nothing. It is never
-  saved: whoever owns the dungeon raises it again.
+  saved: `GardenHalls` raises it again and sends it away (`LetGo`) when everybody has left.
 - **Three classes share the job**, as for the Magma Elemental. `GardenBoss` is the body, the same on both sides: clips
   counted with the attacks, its state packed for the wire, its live marks. `GardenFight` (`BloomFight`, `AntlerFight`) is
   the authoritative side: who is in the hall, what each mark strikes, what the body does next. `GardenBossEffects` is the

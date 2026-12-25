@@ -372,6 +372,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenRooms.cs, GardenKeys.cs  # a rest room finished by walking in, a floating key taken; where a key floats
         GardenFights.cs        # when a fight room's fight starts, resets and is won; the hooks to the garden mobs
         GardenFight.cs, GardenFightState.cs, GardenWaves.cs  # one running fight, how it stands, what each wave sends
+        GardenSpots.cs         # free ground for a mob in a room, apart from the others and from the players
+        GardenGarrison.cs, GardenGarrisons.cs  # GL-free: who lives in an unfinished key or puzzle room; the ones standing there
+        GardenHalls.cs         # raises the hall's boss when somebody comes near, lets it go when all have left
+        GardenLife.cs          # wires fights, garrisons and halls to the world's garden mobs and bosses
         GardenScenes.cs        # who watches a finished floor's scene and when they are back
         GardenShow.cs, GardenShowKind.cs  # one thing to show and sound of a garden, for every side with a screen
         GardenStatues.cs       # the gardens' statues: what they hold, sealed hands, turned heads, gazes, the crumbling, saves, the wire
@@ -853,7 +857,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenDressing.cs      # what fills a space: bulging walls, roots, vines, moss, plants, clear door lanes
         GardenRelief.cs        # the uneven walls, ceilings and ground inside a garden, one surface rule at half blocks
         GardenReliefShapes.cs  # the whole and part blocks a relief cell takes, nearest shape wins
-        GardenRoomPieces.cs    # a key room's pedestal and chest, a rest room's sitting place
+        GardenRoomPieces.cs    # a key room's pedestal and chest, the treasury's chest, a rest room's sitting place
         GardenLights.cs        # where the lamps and torches hang, so no turf is dark
         GardenWalls.cs         # which wall block a cell is
         GardenStair.cs         # the spiral stair round a root

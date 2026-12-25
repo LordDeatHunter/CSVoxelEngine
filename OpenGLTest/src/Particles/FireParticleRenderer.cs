@@ -94,6 +94,9 @@ public sealed class FireParticleRenderer : IDisposable
             var p = slot < anchors ? null : particles[_order[slot - anchors]];
             var position = p?.Position ?? flames[slot];
             var half = (p?.Size ?? system.FlameWidth) * 0.5f;
+            // An ember a bolt sheds right before the eye would fill it as one flat blob: it never looks larger than from there
+            if (p?.Kind == FireParticleKind.Ember)
+                half *= MathUtils.Clamp01(Vector3.Distance(position, cameraPos) / ParticleConfig.FireEmberNearBlocks);
             var alpha = (byte)(MathUtils.Clamp01(p?.Alpha ?? 1f) * 255f + 0.5f);
             var (r, g, b) = p?.Color ?? ((byte)255, (byte)255, (byte)255);
             var kind = p?.Kind ?? FireParticleKind.Flame;

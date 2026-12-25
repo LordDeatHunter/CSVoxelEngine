@@ -44,6 +44,7 @@ internal static class GardenDressing
         var underLamp = GardenLights.IsLampColumn(layout, space, u, v);
         if (underLamp && y >= GardenLights.LampY(space) && !(y > GardenLights.LampY(space) && GardenRelief.IsWhole(site, space, u, y, v)))
             return LampCell(site, space, u, y, v);
+        if (GardenLights.CeilingLampAt(site, space, u, y, v) is var high and not BlockType.Air) return high;
 
         var relief = GardenRelief.CellAt(site, space, u, y, v);
         if (relief != StructureCell.None) return relief;
@@ -180,7 +181,9 @@ internal static class GardenDressing
         var petrified = Array.Find(site.Furniture.Petrified, room => room.Index == space.Index);
         if (petrified?.IsRestored(site, u, space.FloorY + 1, v) == true) return LushPlantAt(site, u, v);
         var edge = Math.Min(Math.Min(u - space.Box.U0, space.Box.U1 - u), Math.Min(v - space.Box.V0, space.Box.V1 - v));
-        if (edge >= 2 && petrified == null && (space.Purpose == GardenRoomPurpose.Puzzle || space.Kind == GardenSpaceKind.BossHall)) return BlockType.Air;
+        if (edge >= 2 && space.Kind == GardenSpaceKind.BossHall)
+            return IsHallMushroom(site, space, u, v) ? GardenPalette.HoneyMushroom : BlockType.Air;
+        if (edge >= 2 && petrified == null && space.Purpose == GardenRoomPurpose.Puzzle) return BlockType.Air;
         var hash = Hash(site, u, 1, v, PlantSalt);
         var roll = (int)(hash % 1000);
         // Lush along the walls, thin where bodies walk
@@ -191,6 +194,15 @@ internal static class GardenDressing
         if ((roll -= 55 / scale) < 0) return GardenPalette.Flowers[(int)(hash >> 20) & 3];
         if ((roll -= 130 / scale) < 0) return GardenPalette.Fern;
         return roll < 300 / scale ? GardenPalette.TallGrass : BlockType.Air;
+    }
+
+    // The arena is bare but for the small lights in its grass: one somewhere in every square of so many columns
+    private static bool IsHallMushroom(GardenSite site, GardenSpace space, int u, int v)
+    {
+        const int square = 5;
+        int du = u - space.Box.U0, dv = v - space.Box.V0;
+        var hash = Hash(site, du / square, 2, dv / square, PlantSalt);
+        return du % square == (int)(hash % square) && dv % square == (int)((hash >> 16) % square);
     }
 
     // Round restoring water hardly a cell is bare

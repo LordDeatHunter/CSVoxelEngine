@@ -10,7 +10,7 @@ namespace VoxelEngine.Tests.WorldGen.Garden;
 /// <summary>
 /// A garden's cells over made-up sites of every facing: the walls round its spaces are whole and locked with the mouth the
 /// one opening, a body can walk from the mouth over every step and into every room once the gates are open, no turf a body
-/// stands on is dark, and a closed gate fills its doorway.
+/// stands on is dark, the treasury holds its one chest, and a closed gate fills its doorway.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -167,6 +167,25 @@ public sealed class GardenCellsTests
             var inside = InAnySpace(site, u, y, v) || InAnyDoorway(site, u, y, v);
             return open[(u, y, v)] = inside && (IsGate(site, u, y, v) || !BlockType.IsSolid(Block(site, u, y, v)));
         }
+    });
+
+    [Fact]
+    public void The_treasury_holds_one_great_chest_a_body_can_step_up_to() => ForSites(site =>
+    {
+        var space = site.Layout.Treasury;
+        var chests = 0;
+        for (var u = space.Box.U0; u <= space.Box.U1; u++)
+        for (var v = space.Box.V0; v <= space.Box.V1; v++)
+        for (var y = space.FloorY + 1; y <= space.CeilingY; y++)
+        {
+            if (Block(site, u, y, v) != GardenPalette.TreasuryChest) continue;
+            chests++;
+            Assert.Equal(space.FloorY + 1, y);
+            Assert.False(BlockType.IsSolid(Block(site, u, y + 1, v)), "the chest cannot open");
+            Assert.Contains(new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }, side =>
+                !BlockType.IsSolid(Block(site, u + side.Item1, y, v + side.Item2)) && !BlockType.IsSolid(Block(site, u + side.Item1, y + 1, v + side.Item2)));
+        }
+        Assert.Equal(1, chests);
     });
 
     [Fact]

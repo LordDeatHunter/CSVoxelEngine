@@ -25,6 +25,7 @@ internal static class GardenPalette
         UprightRoot = StructureCell.Pack(Root, Placement.UprightHollow);
         KeyPedestal = Id("garden_key_pedestal");
         Chest = Id("garden_chest");
+        TreasuryChest = Id("garden_treasury_chest");
         GateLeaves = Id("garden_gate_leaves");
         GateLock = Id("garden_gate_lock");
         GateBud = Id("garden_gate_bud");
@@ -64,6 +65,7 @@ internal static class GardenPalette
     /// <summary>The unlocked earth that closes a nook.</summary>
     internal static ushort LooseEarth { get; }
     internal static ushort Chest { get; }
+    internal static ushort TreasuryChest { get; }
     internal static ushort Root { get; }
     internal static ushort KeyPedestal { get; }
     /// <summary>The packed cell of a great root standing upright.</summary>

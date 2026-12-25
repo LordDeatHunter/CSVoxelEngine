@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using VoxelEngine.Entities;
+using VoxelEngine.WorldGen.Garden;
+
+namespace VoxelEngine.Simulation.Garden;
+
+/// <summary>
+/// The mobs waiting in the gardens' rooms (<see cref="GardenGarrison"/>), on the authoritative side. A room's are set down
+/// once a player comes near it while it is unfinished, those that hide hidden; one that was let go because everybody left
+/// comes back with the next visit, a beaten one does not. None of it is saved, so a loaded world's unfinished rooms are
+/// guarded anew. The mobs come from the world's garden mob manager through <see cref="SpawnMob"/>; without it every room
+/// is empty. Main thread only.
+/// </summary>
+public sealed class GardenGarrisons
+{
+    // One mob of a room: its kind, the mob while it is in the world, and whether it was beaten
+    private sealed class Post(string kind)
+    {
+        internal string Kind { get; } = kind;
+        internal Mob? Mob { get; set; }
+        internal bool Beaten { get; set; }
+    }
+
+    private readonly Dictionary<(GardenRecord Record, int Room), Post[]> _posts = [];
+    private readonly List<Vector3> _taken = [];
+
+    /// <summary>Sets one garden mob of the named kind down with its feet at a point, hidden when its kind hides; null when
+    /// the ground there is not loaded, the spot is not free or the world takes none.</summary>
+    public Func<string, Vector3, Mob?>? SpawnMob { get; set; }
+
+    /// <summary>Whether <paramref name="mob"/> guards a room, which no save keeps.</summary>
+    public bool Owns(Mob mob)
+    {
+        foreach (var posts in _posts.Values)
+            foreach (var post in posts)
+                if (post.Mob == mob) return true;
+        return false;
+    }
+
+    internal void Update(GardenRecord record, IReadOnlyList<IMobTarget> targets)
+    {
+        if (SpawnMob == null) return;
+        foreach (var room in record.Site.Layout.Spaces)
+        {
+            if (room.Purpose is not (GardenRoomPurpose.Key or GardenRoomPurpose.Puzzle)) continue;
+            var key = (record, room.Index);
+            if (!_posts.TryGetValue(key, out var posts))
+            {
+                if (record.Progress.IsFinished(room.Index) || !IsAnyoneNear(record.Site, room, targets)) continue;
+                _posts[key] = posts = Array.ConvertAll(GardenGarrison.MobsOf(record.Site, room), kind => new Post(kind));
+            }
+            Muster(posts);
+            if (!record.Progress.IsFinished(room.Index) && IsAnyoneNear(record.Site, room, targets))
+                Fill(record.Site, room, posts, targets);
+        }
+    }
+
+    /// <summary>Lets the record's mobs fade away, without loot: its garden was conquered.</summary>
+    internal void Abandon(GardenRecord record)
+    {
+        foreach (var ((owner, _), posts) in _posts)
+        {
+            if (owner != record) continue;
+            foreach (var post in posts) post.Mob?.BeginDying();
+        }
+    }
+
+    // Forgets the mobs that are gone: beaten ones for good, those let go for distance until somebody is near again
+    private static void Muster(Post[] posts)
+    {
+        foreach (var post in posts)
+        {
+            if (post.Mob is not { } mob || (!mob.IsDead && !mob.IsDying)) continue;
+            post.Beaten = mob.IsDead;
+            post.Mob = null;
+        }
+    }
+
+    private void Fill(GardenSite site, GardenSpace room, Post[] posts, IReadOnlyList<IMobTarget> targets)
+    {
+        _taken.Clear();
+        for (var i = 0; i < targets.Count; i++)
+            _taken.Add(targets[i].Eye - new Vector3(0f, Player.Camera.EyeHeight, 0f));
+        foreach (var post in posts)
+            if (post.Mob is { } mob) _taken.Add(mob.Position);
+        foreach (var post in posts)
+        {
+            if (post.Beaten || post.Mob != null) continue;
+            var feet = GardenSpots.Pick(site, room, _taken, GardenPlayConfig.GarrisonGapBlocks);
+            post.Mob = SpawnMob!(post.Kind, feet);
+            if (post.Mob == null) continue;
+            post.Mob.WanderAnchor = GardenSpots.MiddleOf(site, room);
+            _taken.Add(feet);
+        }
+    }
+
+    // Whether a living player is on the room's floor within reach of it
+    private static bool IsAnyoneNear(GardenSite site, GardenSpace room, IReadOnlyList<IMobTarget> targets)
+    {
+        var area = room.Box.Grown(GardenPlayConfig.GarrisonNearBlocks);
+        for (var i = 0; i < targets.Count; i++)
+        {
+            if (targets[i].IsDead) continue;
+            var (x, y, z) = targets[i].Eye.BlockCell();
+            var (u, v) = site.ToLocal(x, z);
+            if (y > room.FloorY && y <= room.CeilingY + 1 && area.Holds(u, v)) return true;
+        }
+        return false;
+    }
+}

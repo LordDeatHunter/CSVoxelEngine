@@ -5,7 +5,7 @@
   "description": "Hangs under a block and lights the room.",
   "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "amber_bellflower" } },
-  "emissive": 1.8,
+  "emissive": 1.4,
   "hardness": 0,
   "solid": false,
   "occludes": false,

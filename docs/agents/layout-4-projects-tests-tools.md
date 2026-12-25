@@ -231,6 +231,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
                                #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
                                #   a garden's key, gate and scene for those inside, near and skipping: GardenGateServerTests;
+                               #   a garden's boss raised for a client and its death conquering the garden for it: GardenBossServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
                                #   a circle bound on the server, a refused bind, a held spray seen by a second client and
                                #   a first cast told to the caster alone: SpellCircleServerTests;
@@ -334,7 +335,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   answers, state round trips), GardenPuzzlesTests (finished rooms, save, wire, conquest);
                                #   Restoration/PetrifiedRestorerTests: each thing back to what it was, one at a time, still water;
                                #   GardenProgressTests: any order of rooms and keys; GardenPlayTests: key gates, fights, scenes,
-                               #   the save, the scene's camera
+                               #   the save, the scene's camera; GardenLifeTests: who is posted in which room, a hall's boss raised,
+                               #   let go and beaten
     Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,
                                #   despawn reports; the floor locks (TowerRulesTests, SkeletonPileManagerTests,
                                #   TowerBlockWriterTests, TowerManagerTests, TowerManagerSaveTests: stations.json); the

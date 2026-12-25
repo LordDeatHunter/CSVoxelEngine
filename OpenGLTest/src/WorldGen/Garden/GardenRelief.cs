@@ -213,7 +213,7 @@ internal static class GardenRelief
         var rise = Math.Clamp((broad + 0.25f * fine) * 1.9f, 0f, 1f);
         if (rise <= 0f) return 0f;
         if (space.Kind == GardenSpaceKind.Hall) rise *= 0.6f;
-        if (space.Kind == GardenSpaceKind.Room)
+        if (space.Kind is GardenSpaceKind.Room or GardenSpaceKind.Treasury)
             rise *= Math.Clamp((FromMiddle(space, u, v) - MiddleClear + 2f) / 2f, 0f, 1f);
         // The line where a mound ends before a doorway wanders
         var near = FromDoorways(site.Layout, space, u, v);

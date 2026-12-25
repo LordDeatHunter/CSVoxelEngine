@@ -5,7 +5,7 @@ namespace VoxelEngine.WorldGen.Garden;
 
 /// <summary>
 /// What stands on the turf of the rooms with a plain purpose, GL-free and pure: the pedestal under a key room's small key
-/// with a chest beyond it, and a rest room's place to sit, two roots lying either side of a glowing mushroom among flowers.
+/// with a chest beyond it, the treasury's great chest before a fallen root, between lights and flowers, and a rest room's place to sit, two roots lying either side of a glowing mushroom among flowers.
 /// All of it stands clear of the doorways' lanes, and beside the middle a body can always stand.
 /// </summary>
 internal static class GardenRoomPieces
@@ -20,6 +20,7 @@ internal static class GardenRoomPieces
         cell = BlockType.Air;
         int du = u - space.Box.CenterU, dv = v - space.Box.CenterV;
         if (Math.Max(Math.Abs(du), Math.Abs(dv)) > Reach) return false;
+        if (space.Kind == GardenSpaceKind.Treasury) return TryTreasury(site, space, du, dv, out cell);
         return space.Purpose switch
         {
             GardenRoomPurpose.Key => TryKeyRoom(site, space, du, dv, out cell),
@@ -35,6 +36,24 @@ internal static class GardenRoomPieces
         var (inU, inV) = WayIn(site.Layout, space);
         if ((du, dv) != ChestAt(site.Layout, space, inU, inV)) return false;
         cell = GardenDressing.Turned(site, GardenPalette.Chest, -inU, -inV);
+        return true;
+    }
+
+    // The chest in the middle looks at whoever comes in; the root lies behind it
+    private static bool TryTreasury(GardenSite site, GardenSpace space, int du, int dv, out int cell)
+    {
+        var (inU, inV) = WayIn(site.Layout, space);
+        int along = du * inU + dv * inV, across = dv * inU - du * inV;
+        cell = BlockType.Air;
+        if (Math.Abs(along) > 1 || Math.Abs(across) > 1) return false;
+        cell = (along, across) switch
+        {
+            (0, 0) => GardenDressing.Turned(site, GardenPalette.TreasuryChest, -inU, -inV),
+            (0, _) => GardenPalette.HoneyMushroom,
+            (1, _) => GardenRelief.LyingRoot(site, along: inU == 0),
+            (_, 0) => BlockType.Air,
+            _ => GardenPalette.Flowers[across + 1],
+        };
         return true;
     }
 

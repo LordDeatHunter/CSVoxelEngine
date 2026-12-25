@@ -7,8 +7,8 @@ namespace VoxelEngine.WorldGen.Garden;
 /// under the ceilings, let down to <see cref="LampRows"/> rows over the floor, and torches along the walls. A puzzle room's
 /// lamps stay two rows higher, over the puzzle, and the climb room's against its ceiling, where nobody can climb them past
 /// the puzzle; a second row of torches lights its walls instead. The boss hall has torches on its walls and
-/// pillars, glowfruit vines with a lamp at their ends down every side of a pillar from under its splayed top, and one cluster of lamps in the
-/// middle, leaving the rest of its ceiling open.
+/// pillars, glowfruit vines with a lamp at their ends down every side of a pillar from under its splayed top, one cluster of lamps in the
+/// middle, and all over its ceiling lamps hung close under it and low over the floor by turns, or both would be black.
 /// </summary>
 internal static class GardenLights
 {
@@ -21,6 +21,10 @@ internal static class GardenLights
     private const int HallTorchRow = 4;
     private const int HallLampRows = 7;
     private const int HallLampSpread = 3;
+    // The rows under the hall's ceiling its high lamps hang, those over its floor the low ones do, and how far apart
+    private const int HallCeilingLampDrop = 2;
+    private const int HallLowLampRows = 6;
+    private const int HallCeilingLampSpacing = 7;
     private const int PillarLampRows = 6;
     private const int PillarReach = 2;
 
@@ -91,6 +95,21 @@ internal static class GardenLights
         if (space.Kind != GardenSpaceKind.BossHall || y < lampY || y > space.CeilingY - 2
             || !TryPillarTorch(layout, u, v, out _, out _)) return BlockType.Air;
         return y == lampY ? GardenPalette.Bellflower : GardenPalette.GlowfruitVine;
+    }
+
+    /// <summary>What hangs in the cell from the boss hall's ceiling, over the fight: a lamp close under it on a glowing vine,
+    /// or low over the floor on a long one; air for any other cell, and where the rounded ceiling comes down that far.</summary>
+    internal static ushort CeilingLampAt(GardenSite site, GardenSpace space, int u, int y, int v)
+    {
+        if (space.Kind != GardenSpaceKind.BossHall || y < space.FloorY + HallLowLampRows) return BlockType.Air;
+        int du = u - space.Box.U0, dv = v - space.Box.V0;
+        if (!IsOnLattice(du, space.Box.Width, HallCeilingLampSpacing) || !IsOnLattice(dv, space.Box.Depth, HallCeilingLampSpacing))
+            return BlockType.Air;
+        var isLow = (du / HallCeilingLampSpacing + dv / HallCeilingLampSpacing) % 2 != 0;
+        var lampY = isLow ? space.FloorY + HallLowLampRows : space.CeilingY - HallCeilingLampDrop;
+        if (y < lampY || GardenRelief.IsWhole(site, space, u, y, v) || GardenRelief.IsWhole(site, space, u, lampY, v))
+            return BlockType.Air;
+        return y == lampY ? GardenPalette.Bellflower : isLow ? GardenPalette.HangingVine : GardenPalette.GlowfruitVine;
     }
 
     private static bool TryPillarTorch(GardenLayout layout, int u, int v, out int du, out int dv)

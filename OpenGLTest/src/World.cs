@@ -784,6 +784,7 @@ public class World
                 fights.SpawnMob = GardenMobs.TrySpawnAwake;
                 fights.LivingMobs = () => GardenMobs.Mobs;
             }
+            GardenLife.Connect(Gardens, GardenMobs, _gardenBosses, _chunkManager);
             if (_caveMobs != null && !clientMode) _caveMobs.SummonGuards = Pyramids.SummonGuards;
             if (!serverMode)
                 CollapseEffects = new TowerCollapseEffects(Camera, _debris, _chunkManager, _towers);

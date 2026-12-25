@@ -83,6 +83,23 @@ public static class GardenPlayConfig
     /// <summary>The least distance from a player to a mob rising beside them.</summary>
     public const float SpawnClearBlocks = 2.5f;
 
+    // --- The rooms' own mobs (GardenGarrisons) ---
+    /// <summary>The fewest and most mobs waiting in a key room, and in a puzzle room.</summary>
+    public const int KeyGarrisonMin = 2;
+    public const int KeyGarrisonMax = 3;
+    public const int PuzzleGarrisonMin = 1;
+    public const int PuzzleGarrisonMax = 2;
+    /// <summary>How far outside a room's walls a player on its floor may be for its mobs to be set down, and the least
+    /// distance between two of them, or from one to a player.</summary>
+    public const int GarrisonNearBlocks = 18;
+    public const float GarrisonGapBlocks = 3f;
+
+    // --- The boss's hall (GardenHalls) ---
+    /// <summary>How near the hall's middle a player comes for its boss to be raised, asleep, and how far everybody must be
+    /// for it to be let go.</summary>
+    public const float BossRaiseBlocks = 48f;
+    public const float BossLetGoBlocks = 90f;
+
     // --- The floor's scene (GardenScenes, GardenSceneShot) ---
     /// <summary>Seconds from a floor's last room to its scene, from the scene's start to the gate opening, and the whole
     /// scene, after which every player is back whatever happened.</summary>
