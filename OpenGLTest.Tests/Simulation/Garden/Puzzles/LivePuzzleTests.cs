@@ -17,13 +17,16 @@ namespace VoxelEngine.Tests.Simulation.Garden.Puzzles;
 [Trait("Isolation", "Seed")]
 public sealed class LivePuzzleTests
 {
-    // Keeps the sounds, and answers for the cells a test dug
+    // Keeps the sounds and the drops, and answers for the cells a test dug
     private sealed class Stage(GardenSite site) : IPuzzleStage
     {
         public readonly List<string> Heard = [];
         public readonly HashSet<GardenCell> Dug = [];
+        public readonly List<ushort> Dropped = [];
 
         public void Sound(string group, GardenCell at) => Heard.Add(group);
+
+        public void Drop(ushort item, GardenCell from) => Dropped.Add(item);
 
         public bool TryGetBlock(GardenCell cell, out ushort block)
         {
@@ -146,8 +149,52 @@ public sealed class LivePuzzleTests
     });
 
     [Fact]
+    public void The_pedestal_gives_one_petrified_key_and_grows_the_next_after_a_while() => With<Waterfall>((room, stage) =>
+    {
+        var puzzle = room.Kind.Wake(room);
+        for (var given = 1; given <= 3; given++)
+        {
+            Assert.True(puzzle.TakesUse(Waterfall.PedestalPiece));
+            puzzle.Use(Waterfall.PedestalPiece, false, stage);
+            // A second player's click gets nothing
+            puzzle.Use(Waterfall.PedestalPiece, false, stage);
+            Assert.Equal(given, stage.Dropped.Count);
+            Assert.Equal([WaterfallBlocks.KeyGone], LooksOf(puzzle));
+            puzzle.Tick(GardenPlayConfig.PetrifiedKeySeconds * 0.5f, stage);
+            Assert.False(puzzle.TakesUse(Waterfall.PedestalPiece));
+            puzzle.Tick(GardenPlayConfig.PetrifiedKeySeconds, stage);
+            Assert.Equal([WaterfallBlocks.KeyThere], LooksOf(puzzle));
+        }
+        Assert.All(stage.Dropped, item => Assert.Equal(WaterfallBlocks.KeyItem, item));
+        Assert.False(puzzle.IsSolved);
+    });
+
+    [Fact]
+    public void A_bare_pedestal_loaded_from_a_save_grows_its_key_back_too() => With<Waterfall>((room, stage) =>
+    {
+        var before = room.Kind.Wake(room);
+        before.Use(Waterfall.PedestalPiece, false, stage);
+        var puzzle = room.Kind.Wake(room);
+        Assert.True(puzzle.Restore(before.Capture()));
+        Assert.False(puzzle.TakesUse(Waterfall.PedestalPiece));
+        puzzle.Tick(GardenPlayConfig.PetrifiedKeySeconds + 0.1f, stage);
+        Assert.True(puzzle.TakesUse(Waterfall.PedestalPiece));
+    });
+
+    [Fact]
+    public void A_key_in_the_water_solves_the_waterfall_and_leaves_the_pedestal_bare() => With<Waterfall>((room, stage) =>
+    {
+        var puzzle = room.Kind.Wake(room);
+        puzzle.TakeKey();
+        Assert.True(puzzle.IsSolved);
+        puzzle.Tick(2f * GardenPlayConfig.PetrifiedKeySeconds, stage);
+        Assert.Equal([WaterfallBlocks.KeyGone], LooksOf(puzzle));
+    });
+
+    [Fact]
     public void What_a_puzzle_remembers_comes_back_and_nonsense_changes_nothing()
     {
+        With<Waterfall>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Use(Waterfall.PedestalPiece, false, stage)));
         With<FlowerSequence>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Use(room.Answer[0], false, stage)));
         With<CountingDials>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Use(1, false, stage)));
         With<HiddenWall>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Step(0, stage)));

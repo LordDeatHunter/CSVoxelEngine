@@ -269,6 +269,14 @@ internal sealed class CastingServer : IDisposable
         client.Send(writer.ToArray());
     }
 
+    public void Send(NetworkClient client, InventoryIntent intent)
+    {
+        using var writer = new PacketWriter(NetMessage.InventoryRequest);
+        writer.Write(++_inboxes[client].Seq);
+        InventoryIntentCodec.Write(writer, intent);
+        client.Send(writer.ToArray());
+    }
+
     public void SetCell(int x, int y, int z, ushort id)
     {
         var chunk = World.GetChunkManager().ChunkAt(x, y, z);
