@@ -743,6 +743,7 @@ OpenGLTest/
       FrameProfiler.cs         # per-frame CPU timing, collected on every frame, plus
                                #   per-pass GPU timing, which is gated by GpuTimingGate, call counts and GC pauses
       LaunchMode.cs            # GL-free rule: VOXEL_SCRIPT/SPAWN/LOOK bypass the menu (storeless world)
+      WorkerPriority.cs        # Lower: a background worker's lower priority, a nice value on Linux where .NET ignores priorities
       Log.cs                   # async console sink: every diagnostic line is enqueued and written by one background thread in order
       MathUtils.cs             # lerp/easing/pulse/sweep helpers for animation curves + shared constants; Terrace,
                                #   the one stair rule of terraced terrain

@@ -88,8 +88,7 @@ public class ChunkGenerationWorker(ChunkManager chunkManager, StreamingFocus foc
             threads[i] = new Thread(WorkerLoop)
             {
                 IsBackground = true,
-                Name = $"ChunkGen-{i}",
-                Priority = ThreadPriority.BelowNormal
+                Name = $"ChunkGen-{i}"
             };
         }
 
@@ -137,6 +136,7 @@ public class ChunkGenerationWorker(ChunkManager chunkManager, StreamingFocus foc
 
     private void WorkerLoop()
     {
+        WorkerPriority.Lower(ThreadPriority.BelowNormal);
         // Workers entering a new tree batch, worm cell or outpost plan together build it once (PERF G17)
         SharedCacheBuilds.JoinOnThisThread();
         while (_isRunning)

@@ -66,7 +66,7 @@ internal sealed class LodFarScanner
         if (_thread != null) return;
         _running = true;
         _stopRequested = false;
-        _thread = new Thread(Loop) { IsBackground = true, Name = "LodScan", Priority = ThreadPriority.Lowest };
+        _thread = new Thread(Loop) { IsBackground = true, Name = "LodScan" };
         _thread.Start();
     }
 
@@ -85,6 +85,7 @@ internal sealed class LodFarScanner
 
     private void Loop()
     {
+        WorkerPriority.Lower(ThreadPriority.Lowest);
         var sinceSave = Stopwatch.StartNew();
         while (_running)
         {

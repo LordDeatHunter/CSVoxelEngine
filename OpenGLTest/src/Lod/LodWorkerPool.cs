@@ -65,8 +65,7 @@ internal sealed class LodWorkerPool(LodManager owner, LodRegionClaims claims)
             threads[i] = new Thread(WorkerLoop)
             {
                 IsBackground = true,
-                Name = $"LodGen-{i}",
-                Priority = ThreadPriority.BelowNormal
+                Name = $"LodGen-{i}"
             };
         }
 
@@ -118,6 +117,7 @@ internal sealed class LodWorkerPool(LodManager owner, LodRegionClaims claims)
 
     private void WorkerLoop()
     {
+        WorkerPriority.Lower(ThreadPriority.BelowNormal);
         // Shares column and site builds with the chunk-generation workers (PERF G17)
         SharedCacheBuilds.JoinOnThisThread();
         while (_isRunning)
