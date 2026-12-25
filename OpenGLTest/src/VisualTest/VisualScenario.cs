@@ -97,7 +97,8 @@ public sealed class VisualStep
     /// <summary>The velocity, in blocks per second, a <c>launch</c> step's projectile leaves <see cref="Pos"/> at.</summary>
     public Vector3 Velocity { get; init; }
 
-    /// <summary>The camera mode a <c>view</c> step selects (<c>first</c>, <c>shoulder</c> or <c>orbit</c>).</summary>
+    /// <summary>The camera mode a <c>view</c> step selects (<c>first</c>, <c>shoulder</c> or <c>orbit</c>), or the kind of
+    /// puzzle a <c>garden</c> step looks for.</summary>
     public string? Mode { get; init; }
 
     /// <summary>What a <c>player</c> step makes the player's model do (<c>hurt</c>, <c>punch</c>,
@@ -298,6 +299,9 @@ public sealed class VisualScenario
                 Action = ReadChoice(element, index, "garden", "at", ScenarioGarden.Places),
                 Floor = ReadInt(element, "floor"),
                 Row = ReadInt(element, "index"),
+                Mode = element.TryGetProperty("kind", out _)
+                    ? ReadChoice(element, index, "garden", "kind", ScenarioGarden.Puzzles)
+                    : null,
             },
             "look" => new VisualStep
             {

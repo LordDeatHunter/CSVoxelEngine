@@ -780,6 +780,12 @@ climate tint would turn cold up on the islands.
   (`contactDamage` above), cut like a cobweb (`bladeFactor`, `cutBySwings`, `scythe_harvest`).
 - `garden_chest` (`garden_room` loot), `garden_treasury_chest` (`garden_treasury`) and `broken_statue` (a facing heap of
   boxes; mossy cobblestone and pebbles).
+- *Puzzles*, generated only, with no item (`tools/generate-garden-puzzle-art.py`; see "Lost Gardens" in
+  `layers-and-structures.md`). `siteLocked`: `garden_flower_<color>` with its `_upper` half (`stages` closed, open; its base
+  `model` is the open one, since `emissive.tiles` may only name a tile of that model), `garden_mural`, `_left`, `_middle`,
+  `_right`, `garden_dial`, `garden_sign_stone`, `garden_pull_stone` (`stages` up, pulled), and the counted
+  `garden_great_clover`, `garden_great_lily` and `garden_mushroom_pad`. That pad is apart from `honey_mushroom_pad` because a
+  block players place must never be site-locked. Never locked: `garden_curtain` (a wall vine over a mural) and `garden_crumbs`.
 
 **Crates** are worldgen-only blocks that are mined open for their loot (`hasItem: false`, `sfx: hit_wood`, planks'
 hardness, no `cutBySwings`, so a punch or a blade's swing does not shatter them the way it does a pot; an axe is the

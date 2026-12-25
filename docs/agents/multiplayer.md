@@ -292,7 +292,10 @@ every change; version 51, see "Quests (U-15)"; version 52 ends the station snaps
 see "Waystones on a server"), and the sign messages `SignWrite` (a client's writing) and `SignTexts` (every written sign;
 `SignNetCodec`, version 180, the alignment 181, see "Signs" in `player-systems.md`), and `ChestStackNearby` (version 182, a
 client's STACK TO NEARBY CHESTS, no payload), and the magnifying glass's `ChestFilterTerm` and `ChestFilterMatches` (version
-183, see "Magnifying glass" in `player-systems.md`). The intent protocol came with version 3: a client
+183, see "Magnifying glass" in `player-systems.md`), and `GardenPuzzles` (version 195: every Lost Garden puzzle somebody
+touched, as garden, room, kind and a few bytes, `GardenPuzzleNetCodec`; sent whole at join and whenever
+`GardenPuzzles.Version` moved, `GardenPuzzleSessions`. The clicks are ordinary `Use` intents, the flowers' looks ordinary cell
+changes; `GardenPuzzleServerTests`). The intent protocol came with version 3: a client
 never writes a cell (the old raw `BlockEdit` is retired and refused), every intent carries a
 per-player sequence id, and `InventoryState` carries the id of the newest intent it reflects.
 Version 4 added the status payload of `PlayerStatus`, the

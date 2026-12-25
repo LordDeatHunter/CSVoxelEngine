@@ -449,7 +449,7 @@ OpenGLTest/
       LilyPadConfig.cs         # lily pads: how far under a pad a body passes through it, the rise that spares it
       LedgeConfig.cs           # the ledge climb: grab reach and facing, hang height, climb and slide speeds, drains, server slack
       GardenConfig.cs          # the Lost Gardens: how often and where, the plate, the hill, the tree, the floors' depths, the boss hall,
-                               #   light spacing, how one is found
+                               #   light spacing, the nooks and puzzles, how one is found
       GrappleConfig.cs         # the grappling hook: flight and return speeds, tap time, cooldown, shortest rope, reel and
                                #   extend rates, swing push and drag, substep, release hop, line-cut time, server slack
       GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, reopen rest, the server's slack

@@ -694,8 +694,8 @@ the `ancient_oak` with bellflowers in its crown over the hill; its wood is ordin
 keeps a `GardenRecord` per garden a player came near.
 - The lock: `siteLocked` cells inside `GardenSite.Holds` are unbreakable. `ChunkManager.SiteLock` is now `SiteLocks.Of`,
   which asks the pyramids and the gardens (either locks on the authoritative side; a client counts a cell as open only where
-  one of the two told it so). `garden_loose_earth` is not locked, but nothing places it yet.
-- The placing rule: `RefusesPlacing` refuses every block in a room, the boss hall, the treasury and a gate's cells, but for
+  one of the two told it so). `garden_loose_earth` is not locked: it closes the nooks (below).
+- The placing rule: `RefusesPlacing` refuses every block in a room, a nook, the boss hall, the treasury and a gate's cells, but for
   one with the `sitePlaceable` flag (torches). Hubs, halls and stairs allow building. Every path that places for a player
   asks it: `BlockPlacer.RefusedByGarden` (hands, both halves of a pair), `WorldItemUse.PourFluidCell` and `PlantTree`,
   `RailwaySystem.IsRefused` (the ghost too) and `TempWebs.Refused`. A new way of placing must ask it as well.
@@ -706,11 +706,52 @@ keeps a `GardenRecord` per garden a player came near.
 Conquests are saved (`StationSaveData.Gardens`). The station snapshot carries every tracked garden as the few numbers its
 site is built from (`WriteNet`), so a client lays the same rooms out and predicts both rules.
 
+**Nooks.** `GardenNookBuilder` hides up to `NooksPerFloor` tiny spaces behind the rooms' walls of each upper floor
+(`GardenLayout.Nooks`, `NookOf(room)`; at most one a room, puzzle rooms first), under the same cover and apart rules as a
+room, drawn from their own stream so the layout is what it was. A nook is no `GardenSpace` and no `GardenLink`: a patch of
+`garden_loose_earth`, one or two columns wide, two rows high and both shell cells deep, is its only way in. Every nook has
+crumbs before its patch and a honey mushroom inside, and holds a small chest or a mural.
+
+**Puzzles.** `WorldGen/Garden/Puzzles/` lays them out, `Simulation/Garden/Puzzles/` plays them. What a garden holds is
+`GardenSite.Furniture` (`GardenFurnisher`, lazy, once a site): a pure function of the layout and the hash, never of the
+world's noise, so a client builds the same one. Its cells win over dressing, walls and nook insides in `GardenCells`. Every
+puzzle room is dealt a kind from `GardenPuzzleKinds.All`, none twice on a floor while another fits.
+
+- **A new kind** is an `IGardenPuzzle` (stateless: `Name`, `Fits`, `Furnish`, `Wake`) with its `LivePuzzle` and a line in
+  `GardenPuzzleKinds.All`. `Furnish` gets a `GardenRoomSketch`: `PickColumns` and `IsFree` (the open floor off the door lanes
+  and the middle), `Put`, `Clear`, `AddPiece` (cells players click or step on), `AddPanel` (a picture on its own stones),
+  `Answer`, `WantHint` (a mural elsewhere) and `Rng`; an answer drawn from `FloorRng` is the same for every room of the kind on
+  a floor, so no mural is wrong for one of them. `LaysLast` furnishes it after the others, `IsOncePerFloor` caps it,
+  `FillsNook` takes the room's nook. The climb room (`IsTall`) has no kind of its own yet and is dealt like any other.
+- **The living part** takes `Use(piece, sneaking, stage)`, `Step` and `Tick`, calls `Solve()`, and says what its cells show
+  (`Looks`: block states, which `GardenPuzzles` writes) and what a panel shows (`FaceOf`). `CaptureOwn`/`RestoreOwn` are its few
+  bytes, the same in a save and on the wire; empty means as laid out, and a moment's state (a flower's sulk) stays out. A wrong
+  try only ever sets it back to its start.
+- **`GardenPuzzles`** (`World.Puzzles`, ticked after the gardens) wakes them lazily, runs those within `PuzzleRadiusBlocks` of a
+  player, and reports a solved room to `RoomsOf(record)`, an `IGardenRooms` (`FinishRoom`, `IsFinished`), as often as that
+  forgets it. Until the garden's own progress is wired there, each garden has an in-memory `FinishedRooms` and no gate opens.
+  A conquered garden's puzzles rest. Right-clicks come through `RightClickAction` before the crouched placement, once a press.
+- **Hints.** `GardenHintPlacer` hangs each mural in a room, a hall, the hub or a nook of the same floor that is sure to be
+  reached first (`GardenReach`: behind open doorways, fights and puzzles furnished earlier, never behind a key's lock), about
+  every second one behind `garden_curtain`, which cuts like a vine and glimmers. A mural is one to three `garden_mural*` blocks;
+  its row of icons (`GardenGlyph`: a `GardenIcon` and its dots) is drawn by `GardenPanelPass`, not in the blocks.
+- **Flowers** (`FlowerSequence`): four singing flowers on floor 1, five or six on floor 2, touched in the mural's order.
+  A wrong one closes them all. **Hidden wall** (`HiddenWall`): an empty room with a nook; digging a hole through or standing in
+  the nook finishes it. **Counting dials** (`CountingDials`): two dials on floor 1, three on floor 2, each under a picture; the
+  answer is how many of that thing stand on the floor, and the pull stone checks it. Its things (`GardenPuzzleBlocks.Things`,
+  and the singing flowers) are all `siteLocked`, the count is a census of the furniture's own cells, and they stand only
+  where they are reached first. Statues join by a row in `Things` once they are furniture (their icon exists).
+
+Saved in `StationSaveData.GardenPuzzles`, sent as `NetMessage.GardenPuzzles` (see `multiplayer.md`).
+`GardenPuzzleEffects` reads its stars, dust and scratching off the cells and the mirrored state, so none of it is sent.
+
 **Finding one.** `/locate lost_garden`, the discovered mark and the lost garden map (see `player-systems.md`) all name the
 column before the mouth (`GardenSite.Mouth`).
 
 Tests: `GardenLayoutTests` (cover, one tree, key orders), `GardenCellsTests` (whole locked walls, a walk to every room, no
-dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `GardenManagerTests` and
+dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `GardenFurnitureTests` (every
+room furnished, hints reached first, the mural's order and the census right), `LivePuzzleTests`, `GardenPuzzlesTests`,
+`GardenPuzzleServerTests` (a client solving one; `visual-examples/lost-garden-puzzles.json` films them), `GardenManagerTests` and
 `GameServerTests.AConqueredGardenOpensForEveryClientIncludingOneThatJoinsLater`. `visual-examples/lost-garden.json` films it.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

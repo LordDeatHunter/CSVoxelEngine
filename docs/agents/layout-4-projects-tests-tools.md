@@ -220,6 +220,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (a client's volcano or pyramid map read, marked and spent on the server: MapServerTests;
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
+                               #   a client solving a Lost Garden's flowers, everybody told: GardenPuzzleServerTests;
                                #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
                                #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
@@ -318,7 +319,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
                                #   natural spawns refused inside (PyramidManagerTests)
     Garden/                    # GardenManagerTests: the lock and the placing rule in a real world too, the save, a client's copy,
-                               #   discovery, natural spawns refused inside
+                               #   discovery, natural spawns refused inside; Puzzles/: LivePuzzleTests (right and wrong
+                               #   answers, state round trips), GardenPuzzlesTests (finished rooms, save, wire, conquest)
     Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,
                                #   despawn reports; the floor locks (TowerRulesTests, SkeletonPileManagerTests,
                                #   TowerBlockWriterTests, TowerManagerTests, TowerManagerSaveTests: stations.json); the
@@ -470,7 +472,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   or den in or under a real pyramid
     Garden/                    # GardenLayoutTests: hill or island over every space, one tree, every key order solvable;
                                #   GardenCellsTests: whole locked walls, a walk to every room, no dark turf; GardenWorldTests:
-                               #   chunk stamp equal to the point query, one waystone, no ruin or citadel on a garden
+                               #   chunk stamp equal to the point query, one waystone, no ruin or citadel on a garden;
+                               #   Puzzles/GardenFurnitureTests: every room furnished, hints reached first, answers right
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
                                #   real cave-lake fluid rejection/cache lifecycle
@@ -529,6 +532,7 @@ tools/                                # asset generators: models, animation clip
   generate-pyramid-map-art.py         # placeholder pyramid map item (the tower map's parchment, a stepped pyramid, a red X); --check
   generate-lost-garden-map-art.py     # placeholder Lost Garden map pin (a hill with a leafed doorway) and map item; --check
   generate-garden-blocks-art.py       # placeholder tiles and glow masks of the Lost Garden's blocks; USER_TODO.md; --check
+  generate-garden-puzzle-art.py       # placeholder tiles, glow masks and icon sheet of the Lost Garden's puzzles; USER_TODO.md; --check
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue
@@ -593,6 +597,7 @@ tools/                                # asset generators: models, animation clip
   generate-mold-models.ps1            # the twenty-two cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
   generate-washed-ore-sprites.py     # placeholder washed ores and trace flecks from the crushed sprites; USER_TODO.md
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
+  generate-garden-puzzle-sfx.py       # placeholder sounds of the Lost Garden's puzzles (garden_note_*.wav and five more), --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
   generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
   generate-bleached-skull-art.py      # bone tile and 16 x 14 skull portrait in a 32 x 32 tile; --check
