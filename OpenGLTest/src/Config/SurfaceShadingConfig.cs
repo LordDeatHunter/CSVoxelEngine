@@ -32,6 +32,16 @@ public static class SurfaceShadingConfig
     public const float OilCatchLightStrength = 0.7f;
     public const float OilCatchLightPower = 64f;
 
+    // --- Restoring water (the end of test-fragment.glsl's water branch, uRestoring*): water with a milky veil and a light of its
+    // own. RestoringMilk is how much of the water behind the veil it hides, RestoringColor (sRGB) the veil and the calm
+    // glow, RestoringLight (sRGB) the slow swirls on a pool and the bands running down a fall; RestoringGlow is their
+    // strength and RestoringBloom the share of it that blooms. ---
+    public static readonly Vector3 RestoringColor = new(0.42f, 0.84f, 0.70f);
+    public static readonly Vector3 RestoringLight = new(1.0f, 0.93f, 0.64f);
+    public const float RestoringMilk = 0.28f;
+    public const float RestoringGlow = 0.42f;
+    public const float RestoringBloom = 0.35f;
+
     // --- Lava stirs (LavaStir, LavaStirSystem, LavaStirField; uLavaStir* in test-vertex.glsl and test-fragment.glsl):
     // what moves in the lava (the Magma Elemental) heaves its surface, drags its texture and tears its crust. At most
     // LavaStirMax at once (const MaxLavaStirs in both shaders); only lava within LavaStirLevelBlocks of a stir's own

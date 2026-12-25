@@ -20,6 +20,18 @@
         { "item": "block/amber_bellflower", "weight": 2, "count": { "min": 1, "max": 2 } }
       ]
     },
+    // Now and then something petrified, for whoever finds a waterfall
+    {
+      "rolls": 1,
+      "chance": 0.2,
+      "entries": [
+        { "item": "item/petrified_apple", "weight": 3, "count": { "min": 1, "max": 3 } },
+        { "item": "item/petrified_flask", "weight": 3 },
+        { "item": "item/petrified_hummingbird", "weight": 2 },
+        { "item": "item/petrified_bulb", "weight": 2 },
+        { "item": "item/petrified_orb", "weight": 1 }
+      ]
+    },
     { "rolls": 1, "chance": 0.35, "entries": [ { "item": "item/orb_growth" }, { "item": "item/orb_light" }, { "item": "item/orb_earth" } ] },
     { "rolls": 1, "chance": 0.25, "entries": [ { "item": "item/magmasteel_ingot" } ] },
     {

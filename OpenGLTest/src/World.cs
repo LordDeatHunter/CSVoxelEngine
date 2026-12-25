@@ -774,7 +774,11 @@ public class World
                 replaced: (x, y, z, before, after) => StatueCrumbles?.OnCellChanged(x, y, z, before, after)));
             _chunkManager.SiteLock = SiteLocks.Of(Pyramids, Gardens, mirrored: clientMode);
             Puzzles = new GardenPuzzles(Gardens, _chunkManager, Sounds, clientMode ? null : new TowerBlockWriter(_chunkManager,
-                _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt)) { RoomsOf = static record => record.Progress };
+                _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt))
+            {
+                RoomsOf = static record => record.Progress,
+                SpawnDrop = (item, at) => _dropManager.SpawnAt(item, at),
+            };
             if (Gardens.Fights is { } fights)
             {
                 fights.SpawnMob = GardenMobs.TrySpawnAwake;
@@ -788,7 +792,7 @@ public class World
             if (!serverMode)
             {
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
-                _puzzleEffects = new GardenPuzzleEffects(this, _chunkManager, _fire);
+                _puzzleEffects = new GardenPuzzleEffects(this, _chunkManager, _fire, _debris);
                 GardenEffects = new Effects.Garden.GardenEffects(Camera, _chunkManager, Gardens, Sounds, _fire, _leaves,
                     () => LocalAnglerId);
                 Gardens.Shown += GardenEffects.Play;

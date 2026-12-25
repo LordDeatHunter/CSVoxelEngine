@@ -21,6 +21,10 @@ public interface IGardenPuzzle
     /// <summary>The kind's name in saves, on the wire and in a scenario. Never changed once released.</summary>
     string Name { get; }
 
+    /// <summary>Whether it is furnished before every other puzzle of its floor, because it needs a wall of its room to itself
+    /// before anybody's mural hangs there. What it needs then lies behind no other puzzle.</summary>
+    bool LaysFirst => false;
+
     /// <summary>Whether it is furnished after every other puzzle of its floor, because its answer depends on what those set
     /// out. Its room's hints may then lie behind any of them.</summary>
     bool LaysLast => false;

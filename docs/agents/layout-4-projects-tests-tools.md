@@ -227,6 +227,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
                                #   a gift in a garden statue's hands reaching the others and a late joiner: StatueServerTests;
                                #   a client solving a Lost Garden's flowers, everybody told: GardenPuzzleServerTests;
+                               #   a client's petrified key off its pedestal and into the waterfall: GardenWaterfallServerTests;
                                #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
                                #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
                                #   a garden's key, gate and scene for those inside, near and skipping: GardenGateServerTests;
@@ -331,6 +332,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   discovery, natural spawns refused inside; GardenStatuesTests: giving, sealing, turning,
                                #   one rubble a statue once, the save and the wire; Puzzles/: LivePuzzleTests (right and wrong
                                #   answers, state round trips), GardenPuzzlesTests (finished rooms, save, wire, conquest);
+                               #   Restoration/PetrifiedRestorerTests: each thing back to what it was, one at a time, still water;
                                #   GardenProgressTests: any order of rooms and keys; GardenPlayTests: key gates, fights, scenes,
                                #   the save, the scene's camera
     Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,
@@ -488,7 +490,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   chunk stamp equal to the point query, one waystone, no ruin or citadel on a garden;
                                #   Statues/: StatueBodyTests (gaze and drawn head agree), StatuePuzzleTests (both puzzles in
                                #   every room, the quiet statues); Puzzles/GardenFurnitureTests: every room furnished, hints
-                               #   reached first, answers right
+                               #   reached first, answers right; Puzzles/WaterfallTests: the pool held in, the key in reach
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
                                #   real cave-lake fluid rejection/cache lifecycle
@@ -549,6 +551,8 @@ tools/                                # asset generators: models, animation clip
   generate-garden-blocks-art.py       # placeholder tiles and glow masks of the Lost Garden's blocks; USER_TODO.md; --check
   generate-garden-statue-art.py       # placeholder tiles of the garden statues' plinths, the hidden button and its tuft; USER_TODO.md; --check
   generate-garden-puzzle-art.py       # placeholder tiles, glow masks and icon sheet of the Lost Garden's puzzles; USER_TODO.md; --check
+  generate-garden-falls-art.py        # placeholder restoring water, wet rock, pool bed, petrified key and item sprites; USER_TODO.md; --check
+  generate-garden-falls-sfx.py        # placeholder sounds of the waterfall and of breaking stone (garden_petrified_*.wav, garden_falls_murmur.wav); --check
   generate-garden-key-art.py          # placeholder small key skin and HUD strip icons of the Lost Garden; USER_TODO.md
   generate-garden-sfx.py              # placeholder sounds of the Lost Garden's gates and keys (garden_*.wav); USER_TODO.md
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge

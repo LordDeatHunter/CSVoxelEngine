@@ -33,6 +33,13 @@ public abstract class LivePuzzle(GardenPuzzleRoom room)
     /// <summary>A player's body came onto the piece: into one of its cells or on top of one.</summary>
     public virtual void Step(int piece, IPuzzleStage stage) { }
 
+    /// <summary>Whether a petrified key in restoring water on the piece would turn back into the room's small key. Asked on
+    /// a client too, for the show.</summary>
+    public virtual bool WantsKey(int piece) => false;
+
+    /// <summary>A petrified key turned back on a piece that wanted one.</summary>
+    public virtual void TakeKey() { }
+
     /// <summary>Time passes with a player near.</summary>
     public virtual void Tick(float deltaTime, IPuzzleStage stage) { }
 

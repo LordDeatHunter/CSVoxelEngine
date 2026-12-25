@@ -369,13 +369,19 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Lost Garden singing flowers** — `blocks/garden_flower_stem.png` and `garden_flower_{red,yellow,blue,white,violet,orange}_closed.png`
   and `_open.png` (32x32 cutouts, the blossom's stalk meeting the stem at x 14 to 17), with glow masks for the open ones, all from
   `tools/generate-garden-puzzle-art.py`. Each needs a color and a shape no other has, told apart from six blocks and still when closed.
-- [ ] **Lost Garden puzzle icons** — `textures/garden/puzzle_icons.png` (same generator): one row of 31 frames of 32x32 in the
+- [ ] **Lost Garden puzzle icons** — `textures/garden/puzzle_icons.png` (same generator): one row of 33 frames of 32x32 in the
   order of `GardenIcon`, flat colors in a dark line. A flower's icon must show the open flower.
 - [ ] **Lost Garden puzzle stones** — `blocks/garden_mural.png`, `_left.png`, `_middle.png`, `_right.png` (one frame running over
   up to three blocks, its field dark and plain behind the icons), `garden_dial.png` (the number stands in the middle 22 texels),
   `garden_dial_top.png` and `garden_pull_knob.png` (same generator).
 - [ ] **Lost Garden great plants, vines and crumbs** — `blocks/garden_great_clover.png`, `garden_great_lily.png`,
   `garden_curtain.png` (nearly opaque, amber specks with a glow mask) and `garden_crumbs.png` (same generator).
+- [ ] **Lost Garden waterfall** — `blocks/restoring_water.png` (tiles in every direction; the shader adds the milk and the
+  moving light), `garden_wet_rock.png`, `garden_pool_bed.png` (glowing pebbles, with a glow mask) and `petrified_key.png` (the
+  key's stone skin on `models/block/garden_petrified_key.json`), all from `tools/generate-garden-falls-art.py`.
+- [ ] **Petrified things** — `items/petrified_key.png`, `petrified_apple.png`, `petrified_flask.png`, `petrified_orb.png`,
+  `petrified_hummingbird.png` and `petrified_bulb.png` (32x32, same generator): one cold gray stone ramp for all, cracked,
+  each told by its outline alone.
 - [ ] **Pyramid tiles** — `blocks/pyramid_bricks.png`, `pyramid_bricks_carved_1.png`..`_3.png`, `pyramid_tiles.png`,
   `pyramid_pillar.png`, `pyramid_pillar_top.png`, `dart_trap.png`, `spike_trap.png`, `spike_trap_spikes.png` (a cutout
   on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `sarcophagus_foot_top.png`, `_side.png`,
@@ -840,6 +846,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Lost Garden puzzles** - `garden_note_<color>.wav` (six, a pentatonic scale), `garden_flowers_close.wav` (a sad falling
   chord, also for wrong dials), `garden_dial_turn.wav`, `garden_pull_stone.wav`, `garden_puzzle_solved.wav` and
   `garden_scratching.wav`, all from `tools/generate-garden-puzzle-sfx.py`. Never listened to.
+- [ ] **Lost Garden waterfall** - `garden_petrified_crack.wav` (stone cracking, also the pedestal's), `garden_petrified_restored.wav`
+  (the stone falls off, a bright chord) and `garden_falls_murmur.wav` (a murmur played over itself every three seconds), all from
+  `tools/generate-garden-falls-sfx.py`. Never listened to.
 - [ ] **Codex Arcana** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
   the quest-complete sound for a learned aspect. Wanted: a quill scratch loop while the ink draws, a paper page turn, a
   soft chime for a learned aspect and a leathery thump for opening and closing the book.

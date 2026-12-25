@@ -384,9 +384,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           GardenPuzzles.cs     # World component: wakes, ticks and shows them, uses and steps, finished rooms, saves, mirrors
           GardenPuzzleState.cs # what is remembered of one: garden, room, kind, bytes
           LivePuzzle.cs        # a puzzle's living half: Use, Step, Tick, Looks, FaceOf, its state
-          LiveFlowerSequence.cs, LiveHiddenWall.cs, LiveCountingDials.cs  # the three kinds
-          IPuzzleStage.cs      # the world as a puzzle sees it: a sound, a cell
+          LiveFlowerSequence.cs, LiveHiddenWall.cs, LiveCountingDials.cs, LiveWaterfall.cs  # the four kinds
+          IPuzzleStage.cs      # the world as a puzzle sees it: a sound, a drop, a cell
           IGardenRooms.cs, FinishedRooms.cs  # where a solved room is reported; the plain stand-in
+        Restoration/           # restoring water at work, namespace VoxelEngine.Simulation.Garden.Restoration
+          PetrifiedRestorer.cs # soaks petrified drops and turns one of a pile at a time back (authoritative)
+          PetrifiedSoak.cs     # whether a drop is soaking: one rule for the simulation and every side's show
+          DryGround.cs         # the standable cell nearest to a cell of water
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
         SkeletonManager.cs     # the skeletons: forced spawn only (Spawn(position), under the hard cap), the rake at
                                #   its impact, the arrows (MobMissiles), loot, despawn, client mirrors; no ring spawn; reports a
@@ -865,7 +869,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           WatchingStatues.cs   # the puzzle of statues whose gazes cross at a hidden button: layout and rule
         Puzzles/               # the furniture of the puzzle rooms, namespace VoxelEngine.WorldGen.Garden.Puzzles
           IGardenPuzzle.cs, GardenPuzzleKinds.cs  # a kind of puzzle, and the pool of them
-          FlowerSequence.cs, HiddenWall.cs, CountingDials.cs  # the three kinds
+          FlowerSequence.cs, HiddenWall.cs, CountingDials.cs, Waterfall.cs  # the four kinds
+          WaterfallBlocks.cs   # the waterfall's water, bed, rock and pedestal, and the petrified key item
           GardenFurnisher.cs   # deals the kinds, furnishes room by room, fills the nooks
           GardenFurniture.cs   # the result: cells, puzzle rooms, hints, the piece in a cell
           GardenSketch.cs, GardenRoomSketch.cs  # the furniture while it is laid out; what a kind is handed

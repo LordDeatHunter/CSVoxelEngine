@@ -36,6 +36,9 @@ public sealed class GardenRoomSketch
     /// <summary>What solves the room, in the kind's own terms (<see cref="GardenPuzzleRoom.Answer"/>).</summary>
     public int[] Answer { get; set; } = [];
 
+    /// <summary>The cell the room's small key floats over (<see cref="GardenPuzzleRoom.KeyOver"/>), or null.</summary>
+    public GardenCell? KeyOver { get; set; }
+
     /// <summary>The pictures it wants found elsewhere on the floor, each a mural of its own.</summary>
     internal List<GardenGlyph[]> HintsWanted { get; } = [];
 
@@ -58,6 +61,9 @@ public sealed class GardenRoomSketch
 
     /// <summary>Writes a block; its front, if it has one, looks along (<paramref name="du"/>, <paramref name="dv"/>).</summary>
     public void Put(GardenCell cell, ushort block, int du = 0, int dv = 1) => _garden.Put(cell, block, du, dv);
+
+    /// <summary>Writes a block with its state byte as given (a fluid's level).</summary>
+    public void PutState(GardenCell cell, ushort block, byte state) => _garden.PutState(cell, block, state);
 
     /// <summary>Keeps a cell open air.</summary>
     public void Clear(GardenCell cell) => _garden.Clear(cell);
@@ -159,6 +165,6 @@ public sealed class GardenRoomSketch
     internal GardenPuzzleRoom Finish(IGardenPuzzle kind) => new()
     {
         Kind = kind, Room = Room, Pieces = _pieces, PieceBlocks = _pieces.ConvertAll(cells => _garden.BlockAt(cells[^1])),
-        Answer = Answer, Panels = _panels, Nook = Nook,
+        Answer = Answer, Panels = _panels, Nook = Nook, KeyOver = KeyOver,
     };
 }

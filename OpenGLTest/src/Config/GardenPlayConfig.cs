@@ -39,6 +39,29 @@ public static class GardenPlayConfig
     public const float KeyOverPedestal = 2.25f;
     public const float KeyOverFloor = 2f;
 
+    // --- The restoring waterfall (LiveWaterfall, PetrifiedRestorer) ---
+    /// <summary>How far over its cell of the pool a restored key floats, how far below that it comes up, and in how many
+    /// seconds.</summary>
+    public const float KeyOverPool = 2.1f;
+    public const float KeyRiseBlocks = 1.7f;
+    public const float KeyRiseSeconds = 1.6f;
+    /// <summary>Seconds a restored key that no gate waits for hangs over the pool before it dissolves, and how long that
+    /// takes.</summary>
+    public const float KeyLingerSeconds = 1.2f;
+    public const float KeyDissolveSeconds = 0.6f;
+    /// <summary>Seconds until a petrified key lies on its pedestal again after somebody took it.</summary>
+    public const float PetrifiedKeySeconds = 60f;
+    /// <summary>Seconds a petrified thing soaks in restoring water before it turns back.</summary>
+    public const float RestoreSeconds = 1.6f;
+    /// <summary>How far round it a restored thing looks for dry ground, and the rows up and down.</summary>
+    public const int DryGroundReach = 7;
+    public const int DryGroundRows = 3;
+    /// <summary>How fast a restored item leaps out, upward and at most sideways, in blocks a second.</summary>
+    public const float RestoredLeap = 4.5f;
+    public const float RestoredToss = 5f;
+    /// <summary>How far away the restoring water still shows its lights and mist.</summary>
+    public const float WaterfallEffectBlocks = 32f;
+
     // --- Fights (GardenFight) ---
     /// <summary>The fewest and most waves of a fight.</summary>
     public const int MinWaves = 2;

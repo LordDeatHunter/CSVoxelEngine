@@ -30,6 +30,8 @@ public sealed class GardenPuzzlesTests
     {
         public void Sound(string group, GardenCell at) { }
 
+        public void Drop(ushort item, GardenCell from) { }
+
         public bool TryGetBlock(GardenCell cell, out ushort block)
         {
             block = 0;
@@ -74,6 +76,9 @@ public sealed class GardenPuzzlesTests
                 break;
             case HiddenWall:
                 puzzle.Step(0, stage);
+                break;
+            case Waterfall:
+                puzzle.TakeKey();
                 break;
         }
         Assert.True(puzzle.IsSolved, $"the answer of {room.Kind.Name} does not solve it");
@@ -130,6 +135,34 @@ public sealed class GardenPuzzlesTests
         var record = gardens.Track(site);
         puzzles.Update(Frame, [finder]);
         Assert.True(puzzles.Of(record, room).IsSolved);
+    });
+
+    [Fact]
+    public void Only_the_water_of_an_unsolved_waterfall_wants_a_key() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
+    {
+        var site = TestGardens.MadeUp(200).First(s => s.Furniture.Puzzles.Any(p => p.Kind is Waterfall));
+        var room = site.Furniture.Puzzles.First(p => p.Kind is Waterfall);
+        var water = WorldCell(room.Pieces[Waterfall.WaterPiece][0]);
+        var pedestal = WorldCell(room.Pieces[Waterfall.PedestalPiece][0]);
+
+        var (gardens, puzzles, _) = Side(authoritative: true);
+        Assert.False(puzzles.WantsKey(water));
+        var record = gardens.Track(site);
+        Assert.False(puzzles.WantsKey(pedestal));
+        Assert.True(puzzles.WantsKey(water));
+        puzzles.TakeKey(water);
+        Assert.True(puzzles.Of(record, room).IsSolved);
+        Assert.False(puzzles.WantsKey(water));
+
+        (gardens, puzzles, _) = Side(authoritative: true);
+        gardens.Conquer(gardens.Track(site));
+        Assert.False(puzzles.WantsKey(water));
+
+        (int X, int Y, int Z) WorldCell(GardenCell cell)
+        {
+            var (x, z) = site.ToWorld(cell.U, cell.V);
+            return (x, cell.Y, z);
+        }
     });
 
     [Fact]

@@ -304,7 +304,8 @@ internal static class ItemLoader
                 Description: definition.Description,
                 Place: ParsePlace(use, action, path),
                 BindsToId: ResolveUseTarget(definition.BindsTo, "bindsTo", path),
-                OnlyItsFluid: ParseOnlyFluid(use, action, path)));
+                OnlyItsFluid: ParseOnlyFluid(use, action, path),
+                Petrified: PetrifiedParser.Parse(definition.Petrified, target => ResolveUseTarget(target, "petrified.item", path), path)));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));
@@ -815,6 +816,7 @@ internal static class ItemLoader
             if (item.BindsToId != 0 && ItemRegistry.TryGet(item.BindsToId) is not WaystoneScrollItem)
                 throw new InvalidOperationException(
                     $"Item '{path}' has a bindsTo that is not a waystone scroll (an item with use.action 'discover_waystone').");
+            PetrifiedParser.Validate(item, path);
             switch (item.UseAction)
             {
                 case ItemUseAction.None:

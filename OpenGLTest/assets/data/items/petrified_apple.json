@@ -1,0 +1,8 @@
+{
+  // An apple turned to stone, out of a Lost Garden's chests: restoring water makes it an apple again. Placeholder art
+  // (USER_TODO.md).
+  "name": "Petrified Apple",
+  "description": "Turned to stone. Throw it into restoring water to turn it back.",
+  "texture": "assets/textures/items/petrified_apple.png",
+  "petrified": { "item": "item/apple" }
+}

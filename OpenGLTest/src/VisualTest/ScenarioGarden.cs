@@ -168,10 +168,12 @@ internal static class ScenarioGarden
         site.Furniture.Puzzles.FirstOrDefault(p => (kind == null || p.Kind.Name == kind) && (floor == 0 || p.Room.Floor == floor))
         ?? throw new InvalidOperationException($"The garden step found no puzzle {kind} on floor {floor}.");
 
-    // Two blocks before the piece, on the side of the room's middle, looking at its top cell. The flowers go in the order
-    // of their mural, and a hidden wall's one piece is seen from before its patch
+    // Two blocks before the piece, on the side of the middle of the place it is in, looking at its top cell. The flowers go
+    // in the order of their mural, a hidden wall's one piece is seen from before its patch and a waterfall's water from
+    // before the pool's rim
     private static (Vector3 Eye, float Yaw, float Pitch) BeforePiece(GardenSite site, GardenPuzzleRoom puzzle, int index)
     {
+        if (puzzle.Kind is Waterfall && index == Waterfall.WaterPiece) return BeforePool(site, puzzle);
         var room = puzzle.Room;
         if (puzzle.Kind.FillsNook)
         {
@@ -181,9 +183,20 @@ internal static class ScenarioGarden
         }
         var piece = puzzle.Kind is FlowerSequence ? puzzle.Answer[index] : index;
         var at = puzzle.Pieces[piece][^1];
-        int du = room.Box.CenterU - at.U, dv = room.Box.CenterV - at.V;
+        var around = site.Layout.Spaces.FirstOrDefault(s => s.Holds(at.U, at.Y, at.V)) ?? room;
+        int du = around.Box.CenterU - at.U, dv = around.Box.CenterV - at.V;
         var stand = Math.Abs(du) > Math.Abs(dv) ? (at.U + 2 * Math.Sign(du), at.V) : (at.U, at.V + 2 * Math.Sign(dv));
         return Look(site, stand, room.FloorY + 1, (at.U, at.V), at.Y);
+    }
+
+    // The key comes up beside the rim's front, the one side of that cell without water
+    private static (Vector3 Eye, float Yaw, float Pitch) BeforePool(GardenSite site, GardenPuzzleRoom puzzle)
+    {
+        var water = puzzle.Pieces[Waterfall.WaterPiece];
+        var at = puzzle.KeyOver!.Value;
+        var (du, dv) = new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.First(way =>
+            Array.IndexOf(water, new GardenCell(at.U + way.Item1, at.Y, at.V + way.Item2)) < 0);
+        return Look(site, (at.U + 2 * du, at.V + 2 * dv), puzzle.Room.FloorY + 1, (at.U, at.V), at.Y);
     }
 
     // Before the middle of the mural: in its nook, or four blocks back in the space

@@ -163,6 +163,9 @@ public sealed record BlockType
     // whether the fluid is water to every rule that asks (it douses, cools, holds fish; lava and oil never wet)
     internal static float[] SwimSpeedById = new float[256];
     internal static bool[] WetsById = new bool[256];
+    // Whether the fluid never moves (flow.still) and whether it restores what is petrified (flow.restores)
+    internal static bool[] StillFluidById = new bool[256];
+    internal static bool[] RestoresById = new bool[256];
 
     // Contact hardening: a fluid cell holding HardensTouchingId next to it becomes HardensToId
     // (lava beside water becomes cobblestone). Zero means the fluid never hardens.
@@ -909,6 +912,12 @@ public sealed record BlockType
     /// <summary>Whether this fluid is water to every rule that asks (<c>flow.wets</c>, see <see cref="IsWater"/>).</summary>
     public bool Wets { get; init; }
 
+    /// <summary>Whether this fluid stays as it was laid (<c>flow.still</c>, see <see cref="IsStillFluid"/>).</summary>
+    public bool FluidStill { get; init; }
+
+    /// <summary>Whether a petrified thing in this fluid turns back (<c>flow.restores</c>, see <see cref="Restores"/>).</summary>
+    public bool FluidRestores { get; init; }
+
     /// <summary>The sRGB 0..1 fog an eye under this opaque fluid sees (<c>flow.eyeFog</c>: lava, oil); null for
     /// water, whose underwater look is its own.</summary>
     public Vector3? EyeFog { get; init; }
@@ -1194,6 +1203,14 @@ public sealed record BlockType
     /// <see cref="IsFluid(ushort)"/>, which every fluid answers.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsWater(ushort blockId) => WetsById[blockId];
+
+    /// <summary>Whether a block id is a fluid the simulation never touches (its <c>flow.still</c>): it neither spreads,
+    /// falls nor dries up, no bucket or pipe takes it, and it stands as it was laid even with its walls gone.</summary>
+    public static bool IsStillFluid(ushort blockId) => StillFluidById[blockId];
+
+    /// <summary>Whether a petrified item lying in this fluid is restored (its <c>flow.restores</c>,
+    /// <see cref="Items.Item.Petrified"/>).</summary>
+    public static bool Restores(ushort blockId) => RestoresById[blockId];
 
     /// <summary>How fast a body moves through block <paramref name="blockId"/> when it is a fluid, 0..1 of its pace in
     /// water (1 for water and for every block that is no fluid).</summary>

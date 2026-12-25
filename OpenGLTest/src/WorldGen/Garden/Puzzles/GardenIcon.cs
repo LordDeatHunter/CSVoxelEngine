@@ -39,4 +39,6 @@ public enum GardenIcon : byte
     Digit7,
     Digit8,
     Digit9,
+    PetrifiedKey,
+    Waterfall,
 }

@@ -34,10 +34,11 @@ internal static class GardenFurnisher
         GardenRoomSketch SketchOf(GardenSpace room) =>
             new(sketch, room, SplitMix64.Mix(sketch.Site.Hash ^ SplitMix64.Mix(RoomSalt + (ulong)room.Index)), earlier);
 
-        // A room always comes after the one before it, and the kinds that count what the others set out come last
+        // A room always comes after the one before it, but for the kinds that need a wall to themselves, which come first,
+        // and those that count what the others set out, which come last
         var dealt = Deal(layout.RoomsOf(floor).Where(r => r.Purpose == GardenRoomPurpose.Puzzle).Select(SketchOf).ToList(),
                 new SplitMix64(SplitMix64.Mix(sketch.Site.Hash ^ DealSalt) + (ulong)floor))
-            .OrderBy(d => d.Kind.LaysLast).ThenBy(d => d.Room.Index).ToList();
+            .OrderByDescending(d => d.Kind.LaysFirst).ThenBy(d => d.Kind.LaysLast).ThenBy(d => d.Room.Index).ToList();
         var nooks = layout.Nooks
             .Where(n => layout.Spaces[n.Room].Floor == floor && !dealt.Exists(d => d.Room.Index == n.Room && d.Kind.FillsNook))
             .ToList();

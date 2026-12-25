@@ -42,6 +42,8 @@ internal sealed class GardenEffects(Camera camera, ChunkManager chunks, GardenMa
     private readonly Dictionary<((int, int, int) Garden, int Room), float> _keyAges = [];
     private readonly List<(Vector3 At, (int, int, int) Garden, int Room, float Age)> _taken = [];
     private readonly List<(Vector3 At, float Seconds, float Strength, float Age)> _glows = [];
+    // Keys that rose from a pool in a room that gives none: they dissolve again
+    private readonly List<(Vector3 At, float Age)> _risen = [];
     private float _time;
 
     /// <summary>The gates and vines moving this frame.</summary>
@@ -85,6 +87,9 @@ internal sealed class GardenEffects(Camera camera, ChunkManager chunks, GardenMa
         if (!playing) camera.Scene.Stop();
         else if (gardens.Find(garden) is { } record) camera.Scene.Play(GardenSceneShot.Of(record.Site, floor, chunks));
     }
+
+    /// <summary>A short warm light at a point: something petrified broke open.</summary>
+    internal void Glow(Vector3 at) => _glows.Add((at, BloomGlowSeconds, 0.55f, 0f));
 
     internal void Update(float deltaTime)
     {
@@ -211,12 +216,38 @@ internal sealed class GardenEffects(Camera camera, ChunkManager chunks, GardenMa
         if (Vector3.Distance(camera.RenderEye, at) > KeySightBlocks) return;
         sounds.PlayAt(SfxLibrary.GardenChordGroup, at, volume: 0.6f);
         fire.Glints(at, WarmGlint, 8, 2f, 0.09f);
+        if (!room.GivesKey && GardenKeys.RisesFrom(record.Site, room) != null) _risen.Add((at, 0f));
+    }
+
+    // How far under its place a key of this age still is, on its way up out of a pool
+    private static float StillToRise(float age) =>
+        GardenPlayConfig.KeyRiseBlocks * (1f - MathUtils.EaseOutCubic(age / GardenPlayConfig.KeyRiseSeconds));
+
+    // The restored keys no gate waits for: up out of the pool like any other, a moment there, and away in warm stars
+    private void ShowRisen(float deltaTime)
+    {
+        const float leaves = GardenPlayConfig.KeyRiseSeconds + GardenPlayConfig.KeyLingerSeconds;
+        for (var i = _risen.Count - 1; i >= 0; i--)
+        {
+            var (at, before) = _risen[i];
+            var age = before + deltaTime;
+            if (before < leaves && age >= leaves) fire.Glints(at, WarmGlint, 10, 0.8f, 0.05f);
+            if (age >= leaves + GardenPlayConfig.KeyDissolveSeconds)
+            {
+                _risen.RemoveAt(i);
+                continue;
+            }
+            _risen[i] = (at, age);
+            var scale = MathUtils.EaseOutBack(age / KeyAppearSeconds) * (1f - MathUtils.EaseInCubic((age - leaves) / GardenPlayConfig.KeyDissolveSeconds));
+            _keys.Add(new GardenKeyView(at - Vector3.UnitY * StillToRise(age), _time * 1.3f, scale));
+        }
     }
 
     // The keys waiting in sight, each risen where it appeared, and those just taken shrinking away
     private void FindKeys(float deltaTime)
     {
         _keys.Clear();
+        ShowRisen(deltaTime);
         for (var i = _taken.Count - 1; i >= 0; i--)
         {
             var taken = _taken[i];
@@ -244,6 +275,7 @@ internal sealed class GardenEffects(Camera camera, ChunkManager chunks, GardenMa
                 var at = GardenKeys.SpotOf(record.Site, room);
                 if (Vector3.Distance(camera.RenderEye, at) > KeySightBlocks) continue;
                 at.Y += MathF.Sin(_time * 2.1f) * KeyBob;
+                if (GardenKeys.RisesFrom(record.Site, room) != null) at.Y -= StillToRise(age);
                 _keys.Add(new GardenKeyView(at, _time * 1.3f, MathUtils.EaseOutBack(age / KeyAppearSeconds)));
             }
         }

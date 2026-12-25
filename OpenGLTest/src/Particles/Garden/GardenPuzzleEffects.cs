@@ -16,7 +16,7 @@ namespace VoxelEngine.Particles.Garden;
 /// the puzzles as this side holds them, so singleplayer and every client show the same and nothing of it is sent. Never on
 /// a server. Main thread only.
 /// </summary>
-internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, FireParticleSystem particles)
+internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, FireParticleSystem particles, BlockDebrisSystem debris)
 {
     private const float DustPerSecond = 1.6f;
     private const float GlimmersPerSecond = 0.35f;
@@ -29,10 +29,14 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
     // The stage each flower was last seen in, and the rooms last seen unsolved, forgotten once the camera leaves
     private readonly Dictionary<(int X, int Y, int Z), byte> _stages = [];
     private readonly HashSet<LivePuzzle> _unsolved = [];
+    private readonly PetrifiedEffects _petrified = new(world, chunks, particles, debris);
+    private readonly WaterfallEffects _waterfalls = new(world, chunks, particles);
     private float _untilScratch = ScratchLeastSeconds;
 
     internal void Update(float deltaTime)
     {
+        // Wherever there is restoring water, a conquered garden's included
+        _petrified.Update(deltaTime);
         var (x, y, z) = world.Camera.Position.BlockCell();
         GardenRecord? here = null;
         foreach (var record in world.Gardens.Records)
@@ -48,6 +52,7 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
         {
             WatchPieces(here.Site, room);
             WatchSolved(here, room);
+            _waterfalls.Update(here.Site, room, deltaTime);
         }
         foreach (var hint in here.Site.Furniture.Hints)
             if (hint.Covered) Glimmer(here.Site, hint.Panel, deltaTime);

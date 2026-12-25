@@ -293,6 +293,8 @@ internal static class BlockLoader
             FluidInfinite = definition.Flow?.Infinite ?? true,
             FluidSwimSpeed = flowTuning.SwimSpeed,
             Wets = flowTuning.Wets,
+            FluidStill = definition.Flow?.Still ?? false,
+            FluidRestores = definition.Flow?.Restores ?? false,
             EyeFog = flowTuning.EyeFog,
             OnBreak = onBreak,
             LootTable = fluid ? LootTable.None : ResolveLoot(name, definition.Loot, path),
@@ -366,6 +368,8 @@ internal static class BlockLoader
         BlockType.FluidInfiniteById[id] = type.FluidInfinite;
         BlockType.SwimSpeedById[id] = type.FluidSwimSpeed;
         BlockType.WetsById[id] = type.Wets;
+        BlockType.StillFluidById[id] = type.FluidStill;
+        BlockType.RestoresById[id] = type.FluidRestores;
         BlockType.HardensToById[id] = type.HardensToId;
         BlockType.HardensTouchingById[id] = type.HardensTouchingId;
         BlockType.BurnById[id] = type.Burn;

@@ -127,7 +127,7 @@ internal sealed class ObjectPasses
                             * Matrix4x4.CreateRotationY(turn)
                             * Matrix4x4.CreateTranslation(offset * drop.Scale)
                             * Matrix4x4.CreateRotationY(drop.Spin)
-                            * Matrix4x4.CreateTranslation(drop.Position);
+                            * Matrix4x4.CreateTranslation(drop.ShownPosition);
                 _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
                 mesh.Render();
             }

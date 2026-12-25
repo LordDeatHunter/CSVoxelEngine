@@ -42,13 +42,22 @@ public sealed class GardenFurnitureTests
             foreach (var twice in puzzles.GroupBy(p => p.Kind).Where(g => g.Count() > 1))
             {
                 Assert.False(twice.Key.IsOncePerFloor, $"{twice.Key.Name} is on floor {floor} of {site.Key} twice");
-                // Whatever is left out had no place in any of these rooms
+                // The first of these rooms took the kind while it was free; no other had a place for one that is left out
                 var unused = GardenPuzzleKinds.All.Except(puzzles.Select(p => p.Kind));
-                Assert.All(unused, kind => Assert.True(kind.FillsNook && twice.All(p => p.Nook == null),
+                Assert.All(unused, kind => Assert.True(twice.Count(p => kind.Fits(Bare(site, p.Room))) <= 1,
                     $"{kind.Name} would have fitted a second {twice.Key.Name} room of {site.Key}"));
             }
         }
     });
+
+    // The room as the kinds are asked about it: nothing in it but the crumbs before its nook
+    private static GardenRoomSketch Bare(GardenSite site, GardenSpace room)
+    {
+        var garden = new GardenSketch(site);
+        foreach (var (cell, written) in site.Furniture.Cells)
+            if (StructureCell.BlockOf(written) == GardenPuzzleBlocks.Crumbs) garden.Put(cell, GardenPuzzleBlocks.Crumbs);
+        return new GardenRoomSketch(garden, room, site.Hash, new HashSet<int>());
+    }
 
     [Fact]
     public void Solved_in_their_order_every_puzzle_has_its_murals_and_its_things_in_reach_first() => ForSites(site =>
@@ -74,6 +83,11 @@ public sealed class GardenFurnitureTests
                 foreach (var (thing, _) in Asked(puzzle))
                 foreach (var cell in Standing(site, puzzle.Room, thing))
                     Assert.Contains(reached, i => site.Layout.Spaces[i].Holds(cell.U, cell.Y, cell.V));
+            if (puzzle.Kind is Waterfall)
+            {
+                var pedestal = puzzle.Pieces[Waterfall.PedestalPiece][0];
+                Assert.Contains(reached, i => site.Layout.Spaces[i].Holds(pedestal.U, pedestal.Y, pedestal.V));
+            }
             solved.Add(puzzle.Room.Index);
         }
     });

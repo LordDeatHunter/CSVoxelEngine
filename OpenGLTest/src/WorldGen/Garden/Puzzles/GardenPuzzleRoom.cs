@@ -28,4 +28,7 @@ public sealed class GardenPuzzleRoom
 
     /// <summary>The nook behind its wall, or null.</summary>
     public required GardenNook? Nook { get; init; }
+
+    /// <summary>The cell its small key rises from and floats over, or null for the middle of the room.</summary>
+    public GardenCell? KeyOver { get; init; }
 }

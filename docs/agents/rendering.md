@@ -910,6 +910,12 @@ by a torch. Constants `SurfaceShadingConfig.Oil*`. An eye inside oil sees its mu
 (`VOXEL_TIME=270`, seed 1337) films a pool from afar at noon, close at dusk, by a held torch at night and from inside,
 a poured bucket beside water, and the plastic recipe.
 
+**Restoring water.** The Lost Garden's fluid (`uRestoringLayer`, its tile's layer) is ordinary water, waves, refraction, fall
+streaks and foam included, with a block at the end of the water branch: a milky veil (`uRestoringColor` by
+`uRestoringLook.x`) and a light of its own snapped to the texel grid (`uRestoringLight`, strength `.y`, bloom share `.z`),
+drifting swirls on a pool and bands running down with the streaks on a fall. Constants `SurfaceShadingConfig.Restoring*`; it
+has no GL-free twin, being look alone. `visual-examples/garden-falls.json` films it.
+
 **Glass sheen.** Glass blocks and panes share the glass tile (`uGlassLayer`) and draw blended in the
 translucent pass; at a graze they mirror the sky. The weight is `GlassSheenStrength` times the
 Schlick fresnel of `|V.N|` (a face seen from inside the cube reads the same), the sky is `SkySample`

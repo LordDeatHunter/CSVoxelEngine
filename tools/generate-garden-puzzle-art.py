@@ -664,10 +664,50 @@ def any_flower_icon():
     return tile.outlined()
 
 
+def petrified_key_icon():
+    """The garden's small key in stone, a crack across its shaft."""
+    tile = Tile()
+    for y in range(N):
+        for x in range(N):
+            d = math.hypot(x + 0.5 - 16, y + 0.5 - 9)
+            if 4.4 < d < 8.4:
+                tile.set(x, y, STONE[4] if x + y < 24 else STONE[2])
+    for y in range(16, 30):
+        for x in range(14, 18):
+            tile.set(x, y, STONE[4] if x < 16 else STONE[2])
+    for y in (*range(20, 23), *range(25, 29)):
+        for x in range(18, 24 if y > 23 else 22):
+            tile.set(x, y, STONE[4] if y in (20, 25) else STONE[2])
+    for x, y in ((14, 18), (15, 18), (15, 19), (16, 19), (17, 18), (9, 5), (10, 6), (10, 7), (11, 7)):
+        tile.set(x, y, INK)
+    return tile.outlined()
+
+
+JADE = ramp("2f8577 52b3a0 97e0c8 e2fbee")
+
+
+def waterfall_icon():
+    """Water falling between two rocks into a round pool."""
+    tile = Tile()
+    for y in range(2, 26):
+        for x in range(3, 29):
+            if x < 9 - (y < 7) * 2 or x > 22 + (y < 7) * 2:
+                tile.set(x, y, STONE[3] if (x + y // 5) % 7 and y % 8 != 2 else STONE[1])
+    for y in range(3, 25):
+        for x in range(9, 23):
+            tile.set(x, y, JADE[(3, 2, 1, 2, 2, 0, 2)[(x + (y // 9)) % 7]])
+    for y in range(20, 31):
+        for x in range(1, 31):
+            d = math.hypot((x + 0.5 - 16) / 15, (y + 0.5 - 25) / 5.5)
+            if d < 1:
+                tile.set(x, y, JADE[3] if 0.55 < d < 0.72 else JADE[1] if d > 0.86 else JADE[2])
+    return tile.outlined()
+
+
 ICONS = [lambda color=color: blossom_icon(color) for color in ("red", "yellow", "blue", "white", "violet", "orange")] + [
     pip_icon, lambda: arrow_icon(2), lambda: arrow_icon(0), lambda: arrow_icon(3), lambda: arrow_icon(1), mushroom_icon, clover_icon,
     lily_icon, statue_icon, wall_icon, chest_icon, pickaxe_icon, torch_icon, eye_icon, any_flower_icon,
-] + [lambda number=number: digit_icon(number) for number in range(10)]
+] + [lambda number=number: digit_icon(number) for number in range(10)] + [petrified_key_icon, waterfall_icon]
 
 
 def sheet():

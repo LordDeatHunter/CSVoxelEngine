@@ -157,6 +157,10 @@ public abstract class Item
     /// discovered (paper, or an empty scroll itself), or 0 for an item that binds to none.</summary>
     public ushort BindsToId { get; internal init; }
 
+    /// <summary>JSON <c>petrified</c>: what this turns back into in restoring water
+    /// (<see cref="Simulation.Garden.Restoration.PetrifiedRestorer"/>), or null for an item that is not petrified.</summary>
+    public PetrifiedForm? Petrified { get; internal init; }
+
     /// <summary>JSON <c>rail</c>: what the item does with the railway (lays track, sets a cart down), or nothing.</summary>
     public RailRole Rail { get; internal init; }
 
@@ -482,6 +486,7 @@ public abstract class Item
         Single = spec.Single;
         BindsToId = spec.BindsToId;
         OnlyItsFluid = spec.OnlyItsFluid;
+        Petrified = spec.Petrified;
         Rail = spec.Rail;
         ThrowChargeNeeded = spec.ThrowChargeNeeded;
         ThrowSpeedScale = spec.ThrowSpeedScale;

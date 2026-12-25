@@ -206,7 +206,7 @@ public class FluidManager
         // An unloaded cell is dropped silently: nothing has to be remembered for it, so
         // chunk unloading needs no hook here
         if (!_cells.TryGetCell(x, y, z, out var id, out var state)) return;
-        if (!BlockType.IsFluid(id)) return;
+        if (!BlockType.IsFluid(id) || BlockType.IsStillFluid(id)) return;
 
         // Slow fluids sit this tick out and ride the next one instead of losing their turn
         var divisor = BlockType.FluidTickDivisorById[id];

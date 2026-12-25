@@ -1,0 +1,8 @@
+{
+  // A thornling curled up and turned to stone, out of a Lost Garden's chests: restoring water wakes it, in no good mood.
+  // Placeholder art (USER_TODO.md).
+  "name": "Petrified Bulb",
+  "description": "Something is curled up in it. Throw it into restoring water to turn it back.",
+  "texture": "assets/textures/items/petrified_bulb.png",
+  "petrified": { "entity": "thornling" }
+}
