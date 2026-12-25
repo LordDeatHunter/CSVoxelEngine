@@ -19,6 +19,7 @@ public sealed class PlaceMapItemTests
     [InlineData("tower_map", MapPlace.Tower)]
     [InlineData("volcano_map", MapPlace.Volcano)]
     [InlineData("pyramid_map", MapPlace.Pyramid)]
+    [InlineData("lost_garden_map", MapPlace.LostGarden)]
     public void AUseReadsTheMapForItsOwnKindOfPlace(string name, MapPlace place)
     {
         var map = ContentRegistry.RequireItem(name);

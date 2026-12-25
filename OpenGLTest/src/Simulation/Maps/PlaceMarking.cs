@@ -35,6 +35,7 @@ public static class PlaceMarking
             MapPlace.Tower => StructureLocator.TryFindTower(ix, iz, WorldGenerationConfig.TowerLocateRings, out found, skip,
                 source),
             MapPlace.Pyramid => StructureLocator.TryFindPyramid(ix, iz, PyramidConfig.LocateRings, out found, source, skip),
+            MapPlace.LostGarden => StructureLocator.TryFindGarden(ix, iz, GardenConfig.LocateRings, out found, source, skip),
             _ => StructureLocator.TryFindVolcano(ix, iz, WorldGenerationConfig.VolcanoLocateRings, out found, source, skip),
         };
     }
@@ -42,7 +43,7 @@ public static class PlaceMarking
     /// <summary>
     /// What a search for <paramref name="place"/> passes over, snapshotted now (main thread) so the search may run
     /// elsewhere: the places in <paramref name="marks"/>, for a tower every one <paramref name="towers"/> records as
-    /// conquered, and for a pyramid every one the player already came near (<paramref name="discovered"/>, marked at the
+    /// conquered, and for a pyramid or a Lost Garden every one the player already came near (<paramref name="discovered"/>, marked at the
     /// same column), which is on their map already.
     /// </summary>
     public static Func<int, int, bool> SkipFor(MapPlace place, PlaceMarks marks, TowerManager? towers,
@@ -52,8 +53,14 @@ public static class PlaceMarking
         if (place == MapPlace.Tower && towers != null)
             foreach (var record in towers.Records.Where(r => r.BossDefeated))
                 skipped.Add((record.CenterX, record.CenterZ));
-        if (place == MapPlace.Pyramid && discovered != null)
-            foreach (var mark in discovered.Items.Where(m => m.Dungeon == DungeonDiscovery.PyramidMark))
+        var dungeon = place switch
+        {
+            MapPlace.Pyramid => DungeonDiscovery.PyramidMark,
+            MapPlace.LostGarden => DungeonDiscovery.GardenMark,
+            _ => null,
+        };
+        if (dungeon != null && discovered != null)
+            foreach (var mark in discovered.Items.Where(m => m.Dungeon == dungeon))
                 skipped.Add((mark.X, mark.Z));
         return (cx, cz) => skipped.Contains((cx, cz));
     }

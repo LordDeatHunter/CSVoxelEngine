@@ -1,0 +1,17 @@
+{
+  // The crown of a Lost Garden's giant tree (trees/ancient_oak.json): the species' own leaves, so a crown cut off its trunk
+  // decays. Wears the sky oak's blossoming tile (placeholder, USER_TODO.md); untinted like it.
+  "name": "Ancient Oak Leaves",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cube_all", "textures": { "all": "sky_oak_leaves" } },
+  "hardness": 1,
+  "flammable": true,
+  "movementSpeed": 0.5,
+  "cutout": true,
+  "sway": true,
+  "fringe": "sky_oak_leaves_fringe",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "loot": "leaves"
+}

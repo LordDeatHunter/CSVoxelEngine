@@ -60,6 +60,7 @@ using VoxelEngine.Simulation.Power;
 using VoxelEngine.Content.Shapes;
 using Xunit;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Sky;
 
@@ -1405,8 +1406,40 @@ public sealed class GameServerTests : IDisposable
         }
     }
 
+    [Fact]
+    public void AConqueredGardenOpensForEveryClientIncludingOneThatJoinsLater()
+    {
+        using var early = Connect("Early");
+        // A garden far off over the land: its rooms refuse building and its walls are locked until it is conquered
+        var site = new GardenSite(9, 9, 0, 9000, 9000, WorldGenerationConfig.SkyIslandBottomY + 80, 1, 0x9A9Aul);
+        var hall = site.Layout.BossHall;
+        var (x, z) = site.ToWorld(hall.Box.CenterU, hall.Box.CenterV);
+        var y = hall.FloorY + 1;
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        bool Shut(World mirror) => mirror.Gardens.RefusesPlacing(x, y, z, stone) && mirror.GetChunkManager().SiteLock!(x, y, z);
+        bool Open(World mirror) => !mirror.Gardens.RefusesPlacing(x, y, z, stone) && !mirror.GetChunkManager().SiteLock!(x, y, z);
+
+        void Await(NetworkClient player, Func<World, bool> state, string what)
+        {
+            var sw = Stopwatch.StartNew();
+            while (Mirrored(player, state) != true && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+            Assert.True(Mirrored(player, state), what);
+        }
+
+        var record = _world.Gardens.Track(site);
+        Await(early, Shut, "a client never heard of the garden it stands by");
+
+        _world.Gardens.Conquer(record);
+        using var late = Connect("Late");
+        foreach (var player in new[] { early, late }) Await(player, Open, "a client never saw the conquered garden open");
+    }
+
     // Whether the cell is site-locked in a client mirror of the player's newest station snapshot; null before one came
-    private bool? MirroredLock(NetworkClient player, (int X, int Y, int Z) cell)
+    private bool? MirroredLock(NetworkClient player, (int X, int Y, int Z) cell) =>
+        Mirrored(player, mirror => mirror.Pyramids.IsLocked(cell.X, cell.Y, cell.Z));
+
+    // What a client mirror of the player's newest station snapshot answers; null before one came
+    private bool? Mirrored(NetworkClient player, Func<World, bool> ask)
     {
         if (InboxOf(player).Stations is not { } stations) return null;
         var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
@@ -1416,7 +1449,7 @@ public sealed class GameServerTests : IDisposable
             using var reader = new PacketReader(stations);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            return mirror.Pyramids.IsLocked(cell.X, cell.Y, cell.Z);
+            return ask(mirror);
         }
         finally
         {

@@ -132,7 +132,8 @@ public sealed class VisualStep
     /// <c>chat</c> step's <c>type</c> types into its field.</summary>
     public string? Text { get; init; }
 
-    /// <summary>The listed row a <c>row</c> step picks, 1-based from the top of the list.</summary>
+    /// <summary>The listed row a <c>row</c> step picks, 1-based from the top of the list, or which of its kind a <c>garden</c> step
+    /// stands in, from 0.</summary>
     public int Row { get; init; }
 
     /// <summary>The state byte a <c>setblock</c> step writes (a facing, for a chest); 0 by default.</summary>
@@ -170,7 +171,8 @@ public sealed class VisualStep
     /// none.</summary>
     public string? Select { get; init; }
 
-    /// <summary>The tower floor (0 = the ground floor) a <c>towerclear</c> step clears; 0 by default.</summary>
+    /// <summary>The tower floor (0 = the ground floor) a <c>towerclear</c> step clears, or the garden floor (1 to 3) of a
+    /// <c>garden</c> step's space; 0 by default.</summary>
     public int Floor { get; init; }
 
     /// <summary>Where a <c>track</c> step's span ends.</summary>
@@ -288,6 +290,14 @@ public sealed class VisualScenario
                 Pos = ReadPos(element, index, "teleport"),
                 Yaw = ReadOptionalFloat(element, "yaw"),
                 Pitch = ReadOptionalFloat(element, "pitch"),
+            },
+            // A place in the nearest Lost Garden (ScenarioGarden): the floor is 1 to 3, the index counts from 0
+            "garden" => new VisualStep
+            {
+                Op = "garden",
+                Action = ReadChoice(element, index, "garden", "at", ScenarioGarden.Places),
+                Floor = ReadInt(element, "floor"),
+                Row = ReadInt(element, "index"),
             },
             "look" => new VisualStep
             {
@@ -700,7 +710,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, garden, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 

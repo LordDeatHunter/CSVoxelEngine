@@ -51,6 +51,9 @@ internal sealed class TempWebs
     /// <summary>The 0..1 rolls a string's count and spread read. A test seam.</summary>
     internal Func<float> Roll { get; set; } = static () => Random.Shared.NextSingle();
 
+    /// <summary>Where the world refuses a web's block (a garden's rooms, <c>GardenManager.RefusesPlacing</c>).</summary>
+    internal Func<int, int, int, ushort, bool> Refused { get; init; } = static (_, _, _, _) => false;
+
     /// <summary>The webs standing now, for the renderer.</summary>
     internal IReadOnlyList<View> Visible => _visible;
 
@@ -100,10 +103,11 @@ internal sealed class TempWebs
         return strung;
     }
 
-    // A cell a web may take: loaded, and air or a non-fluid a placement could take over, and no web already
+    // A cell a web may take: loaded, and air or a non-fluid a placement could take over, no web already and not refused
     private bool Open(int x, int y, int z) =>
         _chunks.TryGetCell(x, y, z, out var id, out var state) && id != WebId
-        && (id == BlockType.Air || (!BlockType.IsFluid(id) && BlockType.IsReplaceableByPlacement(id, state)));
+        && (id == BlockType.Air || (!BlockType.IsFluid(id) && BlockType.IsReplaceableByPlacement(id, state)))
+        && !Refused(x, y, z, WebId);
 
     /// <summary>
     /// Ages the webs. Authoritative: clears every web whose life ran out (unless something else took its cell), forgets

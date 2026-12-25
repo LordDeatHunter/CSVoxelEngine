@@ -1,0 +1,24 @@
+{
+  // The giant old tree on a Lost Garden's hill, clearly taller and far thicker than any sky oak. No worldgen block:
+  // GardenTree grows exactly one on each garden, over the hill and under the sky band's top, and hangs amber bellflowers
+  // in its crown.
+  "wood": "block/ancient_oak_log",
+  "leaves": "block/ancient_oak_leaves",
+  "growth": {
+    "logic": "oak",
+    "signalEnergy": 54,
+    "upProbability": 3,
+    "lowestBranchHeight": 18,
+    "maturitySteps": [700, 800]
+  },
+  "thickness": {
+    "tipPx": 1,
+    "pipeExponent": 1.5,
+    "maxPx": 80,
+    "girthProfile": [[0, 4.6], [0.15, 3.6], [0.5, 2.4], [1, 1.0]],
+    "trunkShape": "circle",
+    "rim": "block"
+  },
+  "leafCluster": { "shape": "blob", "radius": 4, "hydration": 6, "tipMaxPx": 3, "minRadius": 2, "fullRadiusPx": 16 },
+  "features": [ { "type": "buttress" } ]
+}

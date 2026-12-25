@@ -23,6 +23,7 @@ public static class GameCommands
         KillMobsCommand.Register(dispatcher);
         TamedCommand.Register(dispatcher);
         LocateCommand.Register(dispatcher);
+        ConquerCommand.Register(dispatcher);
         SeedCommand.Register(dispatcher);
         OperatorCommands.Register(dispatcher);
         SayCommand.Register(dispatcher);

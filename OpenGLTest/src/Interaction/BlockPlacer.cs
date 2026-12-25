@@ -11,6 +11,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen;
@@ -297,6 +298,8 @@ internal sealed class BlockPlacer
         if (!Placement.TryMount(blockId, state, hitNormal, placePos == hitPos, viewDirection, out blockId, out state))
             return false;
 
+        if (RefusedByGarden(placePos, blockId)) return false;
+
         // A flame water puts out (a torch) is never set into water or any other fluid
         if (BlockType.IsDoused(blockId) && BlockType.IsFluid(Edits.BlockIdAt(placePos)))
             return false;
@@ -383,6 +386,16 @@ internal sealed class BlockPlacer
         return true;
     }
 
+    /// <summary>Whether the Lost Garden holding <paramref name="cell"/> refuses <paramref name="blockId"/> there
+    /// (<see cref="GardenManager.RefusesPlacing"/>), telling the local player why unless <paramref name="quiet"/>. A client
+    /// asks the same rule before its server does, so its player is told at once and a server says nothing.</summary>
+    internal bool RefusedByGarden(Vector3 cell, ushort blockId, bool quiet = false)
+    {
+        if (!_world.Gardens.RefusesPlacing((int)cell.X, (int)cell.Y, (int)cell.Z, blockId)) return false;
+        if (!quiet && !_serverMode) _world.Toast.Show(GardenManager.RefusalText);
+        return true;
+    }
+
     /// <summary>Whether a two-cell block's other half <paramref name="upperId"/> (a door's top, a workbench's side) may go
     /// into <paramref name="cell"/>: loaded, holding nothing a placement may not take over, no live falling cube in it and
     /// no player's body in the way.</summary>
@@ -391,7 +404,7 @@ internal sealed class BlockPlacer
         int x = (int)cell.X, y = (int)cell.Y, z = (int)cell.Z;
         if (!_chunkManager.TryGetCell(x, y, z, out var id, out var state) || !Placement.CanOccupy(id, state, upperId))
             return false;
-        if (_falling.OverlapsAny(x, y, z)) return false;
+        if (_falling.OverlapsAny(x, y, z) || RefusedByGarden(cell, upperId, quiet: true)) return false;
         return !(BlockType.IsSolid(upperId) && BodyBlocksPlacement(cell));
     }
 

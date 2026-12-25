@@ -21,6 +21,8 @@
   // Pops when the block behind it goes, not the one below; drops a torch (loot/wall_torch.json)
   // Water puts it out: never placed into water, and dark held under it
   "douses": true,
+  // The one block a Lost Garden lets a player place in its rooms
+  "sitePlaceable": true,
   "needsSupport": true,
   "support": "attached",
   // Hangs only on a full block face, like the floor torch

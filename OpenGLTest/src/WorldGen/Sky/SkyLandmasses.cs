@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Garden;
 
 namespace VoxelEngine.WorldGen.Sky;
 
@@ -93,12 +94,16 @@ internal static class SkyLandmasses
         landmass.Storey == 0 ? SkyStoreys.FirstLandmasses : SkyStoreys.HighLandmasses;
 
     /// <summary>The lowest and the highest cell any of <paramref name="landmass"/>'s plates, vines and flora can reach:
-    /// every plate's base lies within <see cref="SkyIslandConfig.PlateHeightSpread"/> of the landmass's.</summary>
+    /// every plate's base lies within <see cref="SkyIslandConfig.PlateHeightSpread"/> of the landmass's. A garden on it
+    /// widens both by its own plate, hill and tree.</summary>
     internal static void Reach(in SkyIsland landmass, out int low, out int high)
     {
         var spread = (int)MathF.Ceiling(SkyIslandConfig.PlateHeightSpread) + 1;
         low = landmass.BaseY - spread - SkyPlates.MaxDown(landmass.Depth);
         high = landmass.BaseY + spread + SkyPlates.MaxRise(landmass.Dome) + SkyIslandConfig.IslandFloraHeadroom;
+        if (!GardenPlacement.TryOnLandmass(landmass, out var garden)) return;
+        low = Math.Min(low, garden.BottomY);
+        high = Math.Max(high, garden.TopY);
     }
 
     /// <summary>Writes into <paramref name="into"/> from <paramref name="start"/> on every landmass of
@@ -180,7 +185,8 @@ internal static class SkyLandmasses
     /// open sky, a bay or a missing plate, where an ordinary island may drift at any height. A conservative
     /// closed-form reject (<see cref="MayReach"/>) first, then the disc sampled on a grid of
     /// <see cref="SkyIslandConfig.LandmassClearanceSampleBlocks"/>. A plate counts wherever it lies inside the
-    /// coast, rift or not, so an island in a rift hangs clear over or under both its sides.
+    /// coast, rift or not, so an island in a rift hangs clear over or under both its sides. A garden under the disc counts
+    /// whole, from under its keel to over its tree.
     /// </summary>
     internal static bool TryFindPlates(float x, float z, float radius, out int floor, out int ceiling, int storey = 0)
     {
@@ -199,6 +205,11 @@ internal static class SkyLandmasses
             var dz = z - landmass.CenterZ;
             var spacing = landmass.Radius + radius;
             if (dx * dx + dz * dz >= spacing * spacing) continue;
+            if (GardenPlacement.TryOnLandmass(landmass, out var garden) && GardenShape.IsUnder(garden, x, z, radius))
+            {
+                floor = Math.Min(floor, garden.BottomY);
+                ceiling = Math.Max(ceiling, garden.TopY);
+            }
             if (MayReach(landmass, dx, dz, radius)) SamplePlates(landmass, x, z, radius, ref floor, ref ceiling);
         }
 
@@ -256,7 +267,7 @@ internal static class SkyLandmasses
 
     /// <summary>How many blocks column (x, z) lies in from the warped coast of <paramref name="landmass"/>, along
     /// its short axis, with its long semi-axis: false outside the coast.</summary>
-    private static bool TryGetCoastEdge(in SkyIsland landmass, int x, int z, out float semi, out float edge)
+    internal static bool TryGetCoastEdge(in SkyIsland landmass, int x, int z, out float semi, out float edge)
     {
         edge = 0f;
         semi = landmass.Radius / SkyIslandConfig.LandmassBoundShare;
@@ -288,10 +299,23 @@ internal static class SkyLandmasses
 
     /// <summary>
     /// The cells of <paramref name="landmass"/> in column (x, z), inclusive world y: false outside its outline.
-    /// Every column is at least two cells thick, the top at or above the base and the bottom below it.
+    /// Every column is at least two cells thick, the top at or above the base and the bottom below it. Where a Lost
+    /// Garden stands on the landmass, its own plate and hill take over (<see cref="GardenShape.ShapeColumn"/>).
     /// </summary>
     internal static bool TryGetColumn(in SkyIsland landmass, int x, int z, out int bottom, out int top)
     {
+        var held = TryGetNaturalColumn(landmass, x, z, out var plateBaseY, out bottom, out top);
+        return GardenPlacement.TryOnLandmass(landmass, out var garden)
+            ? GardenShape.ShapeColumn(garden, x, z, held, plateBaseY, ref bottom, ref top)
+            : held;
+    }
+
+    /// <summary><see cref="TryGetColumn"/> before any garden, with the base of the column's plate: what a garden's site is
+    /// judged by and blends into.</summary>
+    internal static bool TryGetNaturalColumn(in SkyIsland landmass, int x, int z, out int plateBaseY, out int bottom,
+        out int top)
+    {
+        plateBaseY = 0;
         bottom = 0;
         top = -1;
         if (!TryGetCoastEdge(landmass, x, z, out var semi, out var edge)) return false;
@@ -303,6 +327,7 @@ internal static class SkyLandmasses
         // coast and the rift
         var plate = SkyPlates.At(landmass, x, z);
         if (plate.Missing) return false;
+        plateBaseY = plate.BaseY;
         edge = MathF.Min(edge, plate.Border - plate.Rift);
         if (edge <= rim) return false;
 

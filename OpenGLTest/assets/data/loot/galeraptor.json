@@ -13,6 +13,12 @@
       "entries": [
         { "item": "item/feather_charm", "weight": 1, "count": 1 }
       ]
+    },
+    {
+      // Rarely a map to the nearest Lost Garden, torn from somebody who was looking for it
+      "rolls": 1,
+      "chance": 0.02,
+      "entries": [ { "item": "item/lost_garden_map" } ]
     }
   ]
 }

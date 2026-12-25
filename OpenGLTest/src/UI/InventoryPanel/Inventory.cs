@@ -81,12 +81,16 @@ public class Inventory
     /// <summary>The desert pyramids this player has marked with pyramid maps, at their entrance tunnels' mouths.</summary>
     public PlaceMarks PyramidMarks { get; } = new();
 
+    /// <summary>The Lost Gardens this player has marked with lost garden maps, before their mouths.</summary>
+    public PlaceMarks GardenMarks { get; } = new();
+
     /// <summary>This player's marks of one kind of place (<see cref="TowerMarks"/>, <see cref="VolcanoMarks"/>,
-    /// <see cref="PyramidMarks"/>).</summary>
+    /// <see cref="PyramidMarks"/>, <see cref="GardenMarks"/>).</summary>
     public PlaceMarks MarksOf(MapPlace place) => place switch
     {
         MapPlace.Tower => TowerMarks,
         MapPlace.Pyramid => PyramidMarks,
+        MapPlace.LostGarden => GardenMarks,
         _ => VolcanoMarks,
     };
 

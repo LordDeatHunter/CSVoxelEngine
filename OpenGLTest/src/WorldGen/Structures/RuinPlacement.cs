@@ -11,6 +11,7 @@ using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Sky;
 
@@ -318,11 +319,12 @@ public static class RuinPlacement
 
     /// <summary>The island top under <paramref name="template"/> centered on (x, z): false unless every footprint column is an
     /// island column within <see cref="WorldFeatureConfig.RuinSkyMaxStep"/> of the center's top, and on a lake island,
-    /// whose middle is its lake.</summary>
+    /// whose middle is its lake; false too where a Lost Garden's plate is.</summary>
     internal static bool TrySkyTop(in SkyIsland island, StructureTemplate template, int x, int z, out int top)
     {
         top = 0;
         if (island.Shape == SkyIslandShape.Lake) return false;
+        if (island.IsLandmass && GardenPlacement.Covers(island, x, z, template.Half)) return false;
         if (!SkyIslandGenerator.TryGetColumn(island, x, z, out _, out top)) return false;
         var half = template.Half;
         for (var dx = -half; dx <= half; dx++)

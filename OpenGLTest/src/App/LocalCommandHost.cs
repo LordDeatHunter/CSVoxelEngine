@@ -39,6 +39,8 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
 
     public void ForceMist(float? strength) => world.Weather.ForceMist(strength);
 
+    public bool ConquerGarden(Vector3 at) => world.Gardens.TryConquerNear(at);
+
     public bool SpawnEntity(string name, Vector3 feet) => world.SpawnEntity(name, feet);
 
     public int KillMobs(MobSelector selector) => world.KillMobs(selector);

@@ -19,6 +19,7 @@ public static class MapPlaces
         MapPlace.Tower => "tower",
         MapPlace.Volcano => "volcano",
         MapPlace.Pyramid => DungeonDiscovery.PyramidIcon,
+        MapPlace.LostGarden => DungeonDiscovery.GardenMark,
         _ => throw new ArgumentOutOfRangeException(nameof(place), place, null),
     };
 
@@ -40,6 +41,7 @@ public static class MapPlaces
     {
         MapPlace.Tower => "Battle tower",
         MapPlace.Pyramid => DungeonDiscovery.PyramidLabel,
+        MapPlace.LostGarden => DungeonDiscovery.GardenLabel,
         _ => "Volcano",
     };
 
@@ -47,6 +49,7 @@ public static class MapPlaces
     {
         MapPlace.Tower => "battle towers",
         MapPlace.Pyramid => "desert pyramids",
+        MapPlace.LostGarden => "Lost Gardens",
         _ => "volcanoes",
     };
 
@@ -55,6 +58,7 @@ public static class MapPlaces
     {
         MapPlace.Tower => WorldGenerationConfig.TowerLocateRings * WorldGenerationConfig.TowerCellBlocks,
         MapPlace.Pyramid => PyramidConfig.LocateRings * PyramidConfig.CellBlocks,
+        MapPlace.LostGarden => GardenConfig.LocateRings * SkyIslandConfig.LandmassCellBlocks,
         _ => WorldGenerationConfig.VolcanoLocateRings * WorldGenerationConfig.VolcanoCellBlocks,
     };
 
@@ -65,8 +69,8 @@ public static class MapPlaces
     public static string MarkedText(MapPlace place, double distance) =>
         string.Create(CultureInfo.InvariantCulture, $"{LabelOf(place)} marked on your map, {distance:0} blocks away");
 
-    /// <summary>Whether a world of the current profile raises the kind at all: volcanoes and pyramids stand in Dynamic
-    /// worlds only.</summary>
+    /// <summary>Whether a world of the current profile raises the kind at all: volcanoes, pyramids and Lost Gardens stand
+    /// in Dynamic worlds only.</summary>
     public static bool ExistsInWorld(MapPlace place) => place == MapPlace.Tower || WorldSeed.Profile == WorldGenProfile.Dynamic;
 
     /// <summary>The toast of a map that found nothing to mark: none in range, or, for a kind the world never raises

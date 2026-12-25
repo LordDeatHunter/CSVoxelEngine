@@ -10,6 +10,7 @@ using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Structures;
 using Xunit;
@@ -142,6 +143,32 @@ public sealed class LocateCommandTests
         }
 
         static double Far(PyramidSite s) => (double)s.CenterX * s.CenterX + (double)s.CenterZ * s.CenterZ;
+    }
+
+    [Fact]
+    public void ALocateLostGardenNamesTheMouthOfTheOneAMapWouldMarkAndSkipsOneAnImportedMapCovers()
+    {
+        WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+        try
+        {
+            var feet = new Vector3(0.5f, 80f, 0.5f);
+            Assert.True(GardenPlacement.TryFindNearest(0, 0, GardenConfig.LocateRings, out var nearest));
+            var (text, link) = LocateCommand.Garden(feet);
+            var numbers = Shown(text, link);
+            Assert.Equal((nearest.Mouth.X, nearest.Mouth.Z), (numbers[0], numbers[2]));
+            Assert.True(PlaceMarking.TryFindNearest(MapPlace.LostGarden, feet.X, feet.Z, (_, _) => false, null, out var marked));
+            Assert.Equal((marked.X, marked.Z), (numbers[0], numbers[2]));
+
+            var map = new MapCovering((cx, cz) => cx == nearest.MinX >> Chunk.SizeShift && cz == nearest.MinZ >> Chunk.SizeShift);
+            (text, link) = LocateCommand.Garden(feet, map);
+            if (link == null) return;
+            var other = Shown(text, link);
+            Assert.NotEqual((nearest.Mouth.X, nearest.Mouth.Z), (other[0], other[2]));
+        }
+        finally
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
     }
 
     [Fact]

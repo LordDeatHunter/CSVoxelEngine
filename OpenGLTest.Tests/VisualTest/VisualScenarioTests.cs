@@ -192,6 +192,17 @@ public sealed class VisualScenarioTests
     }
 
     [Fact]
+    public void AGardenStepParsesItsPlaceAndRefusesAnUnknownOne()
+    {
+        var scenario = VisualScenario.Parse(
+            """{ "steps": [{ "op": "garden", "at": "Room", "floor": 2, "index": 3 }] }""", "garden");
+        Assert.Equal(("garden", "room", 2, 3),
+            (scenario.Steps[0].Op, scenario.Steps[0].Action, scenario.Steps[0].Floor, scenario.Steps[0].Row));
+        Assert.Throws<InvalidOperationException>(() =>
+            VisualScenario.Parse("""{ "steps": [{ "op": "garden", "at": "cellar" }] }""", "garden"));
+    }
+
+    [Fact]
     public void AnAltarStepParsesItsCell()
     {
         var scenario = VisualScenario.Parse(

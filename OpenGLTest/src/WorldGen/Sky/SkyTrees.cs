@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 
@@ -150,7 +151,7 @@ internal static class SkyTrees
 
     /// <summary>The island of <paramref name="storey"/> a tree in column (x, z) roots on and its top there: where the
     /// storey's islands stack, the 0..1 <paramref name="roll"/> picks one of them, so land under an overhang grows trees
-    /// too. False in open sky and under a lake's water.</summary>
+    /// too. False in open sky, under a lake's water and round a Lost Garden's hill.</summary>
     private static bool TryPickRootIsland(int x, int z, int storey, float roll, out SkyIsland island, out int top)
     {
         Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
@@ -165,6 +166,7 @@ internal static class SkyTrees
         if (holding == 0) return false;
 
         island = islands[(int)(roll * holding)];
-        return SkyIslandGenerator.TryGetColumn(island, x, z, out _, out top, out var water) && water == top;
+        return SkyIslandGenerator.TryGetColumn(island, x, z, out _, out top, out var water) && water == top
+               && !(island.IsLandmass && GardenPlacement.KeepsTreesOff(island, x, z));
     }
 }

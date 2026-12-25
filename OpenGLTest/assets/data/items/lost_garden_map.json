@@ -1,0 +1,11 @@
+{
+  // A garden map: right-click to mark the nearest Lost Garden you have not marked yet on your map (the [M] screen and the
+  // minimap), on the path before its mouth, spending one map once it is found (the read searches in the background). Each
+  // use reveals the next garden out; the marks stay. Refused and kept when no garden lies within /locate's range (and
+  // always in a world that raises none: only Dynamic worlds have gardens). Found in the chests of sky ruins and sky
+  // citadels (loot/ruin_sky.json, loot/ruin_citadel.json), rarely on a galeraptor or a cloud golem.
+  "name": "Lost Garden Map",
+  "description": "Right-click to mark the nearest Lost Garden you have not yet found on your map.",
+  "texture": "assets/textures/items/lost_garden_map.png",
+  "use": { "action": "mark_place", "place": "lost_garden" }
+}

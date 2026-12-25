@@ -75,10 +75,11 @@ public sealed class PlaceMarkingTests : IDisposable
     [InlineData(MapPlace.Tower)]
     [InlineData(MapPlace.Volcano)]
     [InlineData(MapPlace.Pyramid)]
+    [InlineData(MapPlace.LostGarden)]
     public void EachReadMarksTheNextNearestPlaceOut(MapPlace place)
     {
         if (place == MapPlace.Volcano) WorldSeed.Apply(VolcanoSeed, WorldGenProfile.Dynamic);
-        if (place == MapPlace.Pyramid) WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+        if (place is MapPlace.Pyramid or MapPlace.LostGarden) WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
         var marks = new PlaceMarks();
         Assert.True(PlaceMarking.TryFindNearest(place, 0.5f, 0.5f, (_, _) => false, null, out var nearest));
 
@@ -107,18 +108,20 @@ public sealed class PlaceMarkingTests : IDisposable
         Assert.True(marks.Contains(located.X, located.Z));
     }
 
-    [Fact]
-    public void APyramidMapPassesOverAPyramidThePlayerAlreadyDiscovered()
+    [Theory]
+    [InlineData(MapPlace.Pyramid, DungeonDiscovery.PyramidMark)]
+    [InlineData(MapPlace.LostGarden, DungeonDiscovery.GardenMark)]
+    public void AMapPassesOverAPlaceThePlayerAlreadyDiscovered(MapPlace place, string mark)
     {
         WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
-        Assert.True(StructureLocator.TryFindPyramid(0, 0, PyramidConfig.LocateRings, out var nearest));
+        Assert.True(PlaceMarking.TryFindNearest(place, 0.5f, 0.5f, (_, _) => false, null, out var nearest));
         var discovered = new DungeonMarks();
-        discovered.Add(new DungeonMark(DungeonDiscovery.PyramidMark, nearest.X, nearest.Z));
+        discovered.Add(new DungeonMark(mark, nearest.X, nearest.Z));
 
-        var skip = PlaceMarking.SkipFor(MapPlace.Pyramid, new PlaceMarks(), null, discovered);
+        var skip = PlaceMarking.SkipFor(place, new PlaceMarks(), null, discovered);
 
         Assert.True(skip(nearest.X, nearest.Z));
-        if (PlaceMarking.TryFindNearest(MapPlace.Pyramid, 0.5f, 0.5f, skip, null, out var found))
+        if (PlaceMarking.TryFindNearest(place, 0.5f, 0.5f, skip, null, out var found))
             Assert.NotEqual((nearest.X, nearest.Z), (found.X, found.Z));
     }
 

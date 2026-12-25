@@ -4,6 +4,7 @@ using System.Linq;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Sky;
 
 namespace VoxelEngine.WorldGen.Structures.Citadels;
@@ -197,7 +198,7 @@ public static class SkyCitadels
             if (!TryStand(island, towerTemplate, out var tower)) continue;
             var bridge = BridgeBetween(k, tower);
             if (Math.Abs(bridge.ToY - bridge.FromY) > bridge.Steps * WorldFeatureConfig.CitadelMaxSlope) continue;
-            if (bridges.Any(b => Crosses(b, bridge))) continue;
+            if (bridges.Any(b => Crosses(b, bridge)) || MeetsGarden(bridge)) continue;
             towers.Add(tower);
             bridges.Add(bridge);
         }
@@ -232,6 +233,11 @@ public static class SkyCitadels
         return new CitadelBridge(from.X + ax * fromOut, from.FloorY - 1, from.Z + az * fromOut,
             to.X - ax * toOut, to.FloorY - 1, to.Z - az * toOut);
     }
+
+    // Whether a Lost Garden's hill or tree stands in the bridge's way
+    private static bool MeetsGarden(CitadelBridge b) => GardenPlacement.Meets(
+        Math.Min(b.FromX, b.ToX) - 1, Math.Min(b.FromY, b.ToY), Math.Min(b.FromZ, b.ToZ) - 1,
+        Math.Max(b.FromX, b.ToX) + 1, Math.Max(b.FromY, b.ToY) + 4, Math.Max(b.FromZ, b.ToZ) + 1);
 
     // Whether two bridges leave from the same door (they would share their first cells)
     private static bool Crosses(CitadelBridge a, CitadelBridge b) => a.FromX == b.FromX && a.FromZ == b.FromZ;

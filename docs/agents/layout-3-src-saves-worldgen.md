@@ -356,6 +356,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   with a tell, set off by a player's step, hurting mobs too; the darts in flight
         PyramidMobRules.cs     # GL-free: when the desert's surface mummies spawn (night, rarely day) and sink (day, outside a
                                #   pyramid, their leave spent)
+      SiteLocks.cs             # the world's one site lock over the pyramids and the Lost Gardens (ChunkManager.SiteLock)
+      Garden/                  # the Lost Gardens' rules, namespace VoxelEngine.Simulation.Garden (see "Lost Gardens" in
+                               #   layers-and-structures.md)
+        GardenManager.cs       # a record per garden players came near: the lock, the placing rule, Conquer, saves, the wire
+        GardenRecord.cs        # what a world remembers of a garden: conquered, the gate cells still to clear
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
         SkeletonManager.cs     # the skeletons: forced spawn only (Spawn(position), under the hard cap), the rake at
                                #   its impact, the arrows (MobMissiles), loot, despawn, client mirrors; no ring spawn; reports a
@@ -406,8 +411,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   any of its wood cells, or down a column; or plant a sapling), GrowFurther in a
                                #   WorldTreeSpace, write the difference back (wood, shells, leaves, the climbing spiral);
                                #   TreeGrowthResult.cs / TreeGrowthStatus.cs are its result
-      Maps/                    # the map items' places, namespace VoxelEngine.Simulation.Maps (see "Tower, volcano and pyramid maps")
-        MapPlace.cs            # Tower / Volcano / Pyramid: the kinds of place a map marks
+      Maps/                    # the map items' places, namespace VoxelEngine.Simulation.Maps (see "Tower, volcano, pyramid and lost garden maps")
+        MapPlace.cs            # Tower / Volcano / Pyramid / LostGarden: the kinds of place a map marks
         MapPlaces.cs           # each kind's content name (and map icon), label, locate range, worlds and toast texts
         PlaceMarks.cs          # the places of one kind a player marked (columns, marking order; a VersionedSet), saved as [x, z] pairs
         PlaceMarking.cs        # the rules: find the nearest unmarked place (thread-safe), the skip snapshot, forget conquered towers
@@ -646,6 +651,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, circle screen, waystone, forge, chat, menu)
       VisualDirector.cs        # runs a VisualScenario inside the live game
       ScenarioAim.cs           # GL-free: the look that faces the nearest live mob (the aim op)
+      ScenarioGarden.cs        # GL-free: the garden op's stand in a space of the nearest Lost Garden
       ScenarioRails.cs         # the track, cart, ride and cartspeed ops: spans laid by the player's rules (an embankment
                                #   built under them on request), carts set and ridden
       ScenarioChannel.cs       # a scenario's channel op: the right button held while the look sweeps, frames saved in a row
@@ -795,6 +801,27 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         PyramidSarcophagus.cs  # a sarcophagus with a mummy: room, stand cell, yaw, in the burial chamber
         PyramidCoffin.cs       # a coffin's two cells as generated: head, foot and their shared state
         PyramidPalette.cs      # the blocks a pyramid is built of, resolved once after content loads
+      Garden/                  # the Lost Gardens (see "Lost Gardens" in layers-and-structures.md); namespace
+                               #   VoxelEngine.WorldGen.Garden
+        GardenPlacement.cs     # one roll per sky landmass, the cached site verdict, who keeps off it, Stamp, SitesNear, TryFindNearest
+        GardenSite.cs          # an accepted site: cell, middle, ground row, facing, hash, layout, the local frame, Holds, SpaceAt
+        GardenShape.cs         # the garden's own plate, keel and hill over the landmass's columns; the least hill the layout trusts
+        GardenLayout.cs        # the dungeon: spaces, links, pillars, the boss, the boss hall's open ceiling
+        GardenLayoutBuilder.cs # the dungeon from the site's hash: hubs, stairs, halls, rooms, the cover rule, the boss's floor
+        GardenKeyDeal.cs       # purposes, gates and keys of a floor, solvable in every order of spending (IsSolvable)
+        GardenSpace.cs, GardenSpaceKind.cs, GardenRoomPurpose.cs  # one space: kind, box, rows, purpose, free floor, key
+        GardenLink.cs, GardenGateKind.cs  # one doorway: its two spaces, facing, gate cells, what closes it
+        GardenBox.cs           # a rectangle of columns in the garden's frame
+        GardenBossKind.cs      # which boss waits below
+        GardenCells.cs         # the one cell function the chunk stamp and every point query share
+        GardenDressing.cs      # what fills a space: bulging walls, roots, vines, moss, plants, clear door lanes
+        GardenLights.cs        # where the lamps and torches hang, so no turf is dark
+        GardenWalls.cs         # which wall block a cell is
+        GardenStair.cs         # the spiral stair round a root
+        GardenMouth.cs         # the rock, arch, emblem, path and waystone at the way in
+        GardenOutcrop.cs       # a rock outcrop on the hill
+        GardenTree.cs          # the giant ancient oak on the hill with its bellflowers
+        GardenPalette.cs       # the blocks a garden is built of, resolved once after content loads; a gate's blocks
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
         ArchipelagoShelf.cs    # the Dynamic shallow floor under archipelago ellipses (Lift, Weight, TopAt, PastRim)
         OceanHabitatField.cs   # four-corner generated warmth interpolation, fill admission and explicit-input labels
@@ -1149,7 +1176,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         RuinPlacement.cs       # the ruins of the four realms on hashed cells, and the realm site rules satellites share
         StructureLocation.cs   # where StructureLocator found a structure: its center and ground floor, the landing beside it,
                                #   the distance
-        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), pyramid, den, outpost, railway station, grove or oil pool from worldgen,
+        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), pyramid, Lost Garden, den, outpost, railway station, grove or oil pool from worldgen,
                                #   exact by roll distance, and the landing beside it; pure, never on a client
         StructureSearches.cs   # runs structure searches on the thread pool, completed on the main thread (World.Searches)
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window; WriteCell,

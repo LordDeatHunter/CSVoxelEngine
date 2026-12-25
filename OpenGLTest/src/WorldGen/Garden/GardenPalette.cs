@@ -1,0 +1,102 @@
+using VoxelEngine.Content;
+using VoxelEngine.Content.Structures;
+using VoxelEngine.Interaction;
+using VoxelEngine.WorldGen.Trees;
+
+namespace VoxelEngine.WorldGen.Garden;
+
+/// <summary>
+/// The blocks a garden is built of, resolved once after content is loaded. A garden's parts are recognized by their id
+/// here, never by a per-id branch elsewhere; what a part does in play is its block's data (<c>siteLocked</c>, light,
+/// bounce).
+/// </summary>
+internal static class GardenPalette
+{
+    static GardenPalette()
+    {
+        Turf = Id("garden_turf");
+        Earth = Id("garden_earth");
+        StonyEarth = Id("garden_stony_earth");
+        Cobble = Id("garden_cobble");
+        Leaves = Id("garden_leaves");
+        UprightRoot = StructureCell.Pack(Id("garden_root"), Placement.UprightHollow);
+        GateLeaves = Id("garden_gate_leaves");
+        GateLock = Id("garden_gate_lock");
+        GateBud = Id("garden_gate_bud");
+        GateThorn = Id("garden_gate_thorn");
+        GateSymbol = Id("garden_gate_symbol");
+        EmblemBloom = Id("garden_emblem_bloom");
+        EmblemAntler = Id("garden_emblem_antler");
+        Bellflower = Id("amber_bellflower");
+        GlowfruitVine = Id("glowfruit_vine");
+        HoneyMushroom = Id("honey_mushroom");
+        GlowMushroom = Id("glow_mushroom");
+        WallTorch = Id("wall_torch");
+        WallVine = Id("cliff_vine");
+        HangingVine = Id("jungle_vine");
+        HangingMoss = Id("hanging_moss");
+        TallGrass = Id("sky_tall_grass");
+        Fern = Id("fern");
+        Bush = Id("bush");
+        Flowers = [Id("buttercup"), Id("poppy"), Id("cornflower"), Id("rose")];
+        Rock = Id("mossy_cobblestone");
+        OvergrownRock = Id("overgrown_stone");
+        PlainRock = Id("skystone");
+        PathGravel = Id("gravel");
+        Waystone = Id("waystone_sky");
+        WaystoneUpper = Id("waystone_sky_upper");
+        Tree = TreeSpeciesRegistry.Require("ancient_oak");
+    }
+
+    /// <summary>The full grass every floor is made of.</summary>
+    internal static ushort Turf { get; }
+    internal static ushort Earth { get; }
+    internal static ushort StonyEarth { get; }
+    internal static ushort Cobble { get; }
+    internal static ushort Leaves { get; }
+    /// <summary>The packed cell of a great root standing upright.</summary>
+    internal static int UprightRoot { get; }
+    private static ushort GateLeaves { get; }
+    private static ushort GateLock { get; }
+    private static ushort GateBud { get; }
+    private static ushort GateThorn { get; }
+    private static ushort GateSymbol { get; }
+    internal static ushort EmblemBloom { get; }
+    internal static ushort EmblemAntler { get; }
+    internal static ushort Bellflower { get; }
+    internal static ushort GlowfruitVine { get; }
+    internal static ushort HoneyMushroom { get; }
+    internal static ushort GlowMushroom { get; }
+    internal static ushort WallTorch { get; }
+    internal static ushort WallVine { get; }
+    internal static ushort HangingVine { get; }
+    internal static ushort HangingMoss { get; }
+    internal static ushort TallGrass { get; }
+    internal static ushort Fern { get; }
+    internal static ushort Bush { get; }
+    internal static ushort[] Flowers { get; }
+    internal static ushort Rock { get; }
+    internal static ushort OvergrownRock { get; }
+    internal static ushort PlainRock { get; }
+    internal static ushort PathGravel { get; }
+    internal static ushort Waystone { get; }
+    internal static ushort WaystoneUpper { get; }
+
+    /// <summary>The species of the giant tree on the hill.</summary>
+    internal static TreeSpecies Tree { get; }
+
+    /// <summary>The block a closed gate holds in its local cell: its kind's heart in the middle, which tells what opens it,
+    /// leaves round it.</summary>
+    internal static ushort GateBlock(GardenLink link, int u, int y, int v) =>
+        y == link.FloorY + 2 && link.TryLocate(u, v, out _, out var across) && across == 0 ? HeartOf(link.Kind) : GateLeaves;
+
+    private static ushort HeartOf(GardenGateKind kind) => kind switch
+    {
+        GardenGateKind.Key => GateLock,
+        GardenGateKind.Puzzle => GateBud,
+        GardenGateKind.Fight => GateThorn,
+        _ => GateSymbol,
+    };
+
+    private static ushort Id(string name) => ContentRegistry.RequireBlock(name).Id;
+}

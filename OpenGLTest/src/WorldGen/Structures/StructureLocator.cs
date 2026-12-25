@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -157,6 +158,30 @@ public static class StructureLocator
         var dx = (double)mouthX - x;
         var dz = (double)mouthZ - z;
         location = new StructureLocation(mouthX, site.BaseY, mouthZ, landX, ground + 1, landZ, Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
+    /// The Lost Garden nearest column (<paramref name="x"/>, <paramref name="z"/>) within <paramref name="maxRings"/> sky
+    /// landmass cells (<see cref="GardenPlacement.TryFindNearest"/>), or false when there is none (every world but a
+    /// Dynamic one): the column before the mouth of its hill on its ground row (the one a lost garden map marks, and the
+    /// one <paramref name="skip"/> is asked about), and a landing a few blocks out on its path. A garden an imported map in
+    /// <paramref name="source"/> covers is skipped. Pure and thread-safe.
+    /// </summary>
+    public static bool TryFindGarden(int x, int z, int maxRings, out StructureLocation location,
+        IWorldSource? source = null, Func<int, int, bool>? skip = null)
+    {
+        location = default;
+        if (!GardenPlacement.TryFindNearest(x, z, maxRings, out var site,
+                source == null && skip == null ? null : s =>
+                    skip?.Invoke(s.Mouth.X, s.Mouth.Z) == true || Covers(source, s.MinX, s.MinZ, s.MaxX, s.MaxZ)))
+            return false;
+        var (mouthX, mouthZ) = site.Mouth;
+        var (landX, landZ) = site.ToWorld(GardenMouth.FaceU - GardenConfig.LocateLandingGapBlocks, 0);
+        var dx = (double)mouthX - x;
+        var dz = (double)mouthZ - z;
+        location = new StructureLocation(mouthX, site.BaseY + 1, mouthZ, landX, site.BaseY + 1, landZ,
+            Math.Sqrt(dx * dx + dz * dz));
         return true;
     }
 

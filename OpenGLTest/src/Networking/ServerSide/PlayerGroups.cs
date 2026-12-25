@@ -64,12 +64,16 @@ public sealed class PlayerGroups(Func<int>? random = null)
         /// <summary>Every pyramid a member marked, kept for members offline.</summary>
         public PlaceMarks Pyramids { get; } = new();
 
+        /// <summary>Every Lost Garden a member marked, kept for members offline.</summary>
+        public PlaceMarks Gardens { get; } = new();
+
         /// <summary>The group's share of one kind of place (<see cref="Towers"/>, <see cref="Volcanoes"/>,
-        /// <see cref="Pyramids"/>).</summary>
+        /// <see cref="Pyramids"/>, <see cref="Gardens"/>).</summary>
         public PlaceMarks MarksOf(MapPlace place) => place switch
         {
             MapPlace.Tower => Towers,
             MapPlace.Pyramid => Pyramids,
+            MapPlace.LostGarden => Gardens,
             _ => Volcanoes,
         };
 
@@ -257,6 +261,7 @@ public sealed class PlayerGroups(Func<int>? random = null)
         public List<int[]>? Towers { get; set; }
         public List<int[]>? Volcanoes { get; set; }
         public List<int[]>? Pyramids { get; set; }
+        public List<int[]>? Gardens { get; set; }
         public List<PlayerSaveData.DungeonMarkData>? Dungeons { get; set; }
     }
 
@@ -273,6 +278,7 @@ public sealed class PlayerGroups(Func<int>? random = null)
                 Towers = g.Towers.ToColumns(),
                 Volcanoes = g.Volcanoes.ToColumns(),
                 Pyramids = g.Pyramids.ToColumns(),
+                Gardens = g.Gardens.ToColumns(),
                 Dungeons = InventorySaveCodec.ExportDungeonMarks(g.Dungeons),
             }).ToList(),
         };
@@ -313,6 +319,7 @@ public sealed class PlayerGroups(Func<int>? random = null)
             group.Towers.ReplaceColumns(entry.Towers);
             group.Volcanoes.ReplaceColumns(entry.Volcanoes);
             group.Pyramids.ReplaceColumns(entry.Pyramids);
+            group.Gardens.ReplaceColumns(entry.Gardens);
             group.Dungeons.Replace(InventorySaveCodec.ImportDungeonMarks(entry.Dungeons));
             groups._byCode[code] = group;
         }

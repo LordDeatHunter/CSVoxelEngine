@@ -1,0 +1,124 @@
+using System;
+
+namespace VoxelEngine.WorldGen.Garden;
+
+/// <summary>
+/// One Lost Garden (<see cref="GardenPlacement"/>): the landmass cell that holds it, its middle column, its ground row,
+/// the way its mouth faces and the dungeon laid inside its hill (<see cref="Layout"/>). Coordinates inside are read in its
+/// own frame (<see cref="ToLocal"/>): <c>u</c> runs in from the mouth, which opens on the hill's side at negative
+/// <c>u</c>, <c>v</c> across it. Everything but the terrain round it follows from the constructor's few numbers, so a
+/// client, which has no seed, rebuilds the same dungeon from them. Immutable.
+/// </summary>
+public sealed class GardenSite
+{
+    private readonly Lazy<GardenTree> _tree;
+
+    internal GardenSite(int cellX, int cellZ, int set, int centerX, int centerZ, int baseY, int facing, ulong hash)
+    {
+        CellX = cellX;
+        CellZ = cellZ;
+        Set = set;
+        CenterX = centerX;
+        CenterZ = centerZ;
+        BaseY = baseY;
+        Facing = facing & 3;
+        Hash = hash;
+        (InX, InZ) = Facing switch { 0 => (0, 1), 1 => (-1, 0), 2 => (0, -1), _ => (1, 0) };
+        Layout = GardenLayoutBuilder.Build(hash, baseY);
+        Outcrops = GardenShape.OutcropsOf(hash);
+        _tree = new Lazy<GardenTree>(() => GardenTree.Grow(this));
+    }
+
+    /// <summary>The landmass cell and set (<see cref="Sky.SkyStoreys.FirstLandmasses"/> or
+    /// <see cref="Sky.SkyStoreys.HighLandmasses"/>) of the garden's island: its key in saves and on the wire.</summary>
+    public int CellX { get; }
+    public int CellZ { get; }
+    public int Set { get; }
+
+    public (int CellX, int CellZ, int Set) Key => (CellX, CellZ, Set);
+
+    /// <summary>The middle column: the hill's top, where the giant tree stands.</summary>
+    public int CenterX { get; }
+    public int CenterZ { get; }
+
+    /// <summary>The ground row: the grass round the hill and the ground floor's turf.</summary>
+    public int BaseY { get; }
+
+    /// <summary>The side the mouth opens to: 0 north (-z), 1 east (+x), 2 south (+z), 3 west (-x).</summary>
+    public int Facing { get; }
+
+    /// <summary>The site's hash, from which every later roll is drawn.</summary>
+    public ulong Hash { get; }
+
+    /// <summary>The world direction pointing in through the mouth (the local +u).</summary>
+    public int InX { get; }
+    public int InZ { get; }
+
+    /// <summary>The dungeon inside.</summary>
+    public GardenLayout Layout { get; }
+
+    /// <summary>The rock outcrops on the hill, in its own frame.</summary>
+    internal GardenOutcrop[] Outcrops { get; }
+
+    /// <summary>The giant tree on the hill, grown on first use (worldgen only: it stands on the terrain).</summary>
+    internal GardenTree Tree => _tree.Value;
+
+    /// <summary>The lowest and highest rows the garden can fill, the plate's vines and the tree's crown included.</summary>
+    public int BottomY => BaseY - GardenShape.MaxDown;
+    public int TopY => BaseY + GardenShape.MaxUp;
+
+    public int MinX => CenterX - GardenShape.Reach;
+    public int MaxX => CenterX + GardenShape.Reach;
+    public int MinZ => CenterZ - GardenShape.Reach;
+    public int MaxZ => CenterZ + GardenShape.Reach;
+
+    /// <summary>The local frame's (u, v) of world column (<paramref name="x"/>, <paramref name="z"/>).</summary>
+    public (int U, int V) ToLocal(int x, int z)
+    {
+        var dx = x - CenterX;
+        var dz = z - CenterZ;
+        return (dx * InX + dz * InZ, -dx * InZ + dz * InX);
+    }
+
+    /// <summary>The world column of the local (<paramref name="u"/>, <paramref name="v"/>).</summary>
+    public (int X, int Z) ToWorld(int u, int v) => (CenterX + u * InX - v * InZ, CenterZ + u * InZ + v * InX);
+
+    /// <summary>The world direction of a local direction (<paramref name="du"/>, <paramref name="dv"/>).</summary>
+    public (int X, int Z) DirectionToWorld(int du, int dv) => (du * InX - dv * InZ, du * InZ + dv * InX);
+
+    /// <summary>The column on the path just outside the mouth: where the map marks the garden.</summary>
+    public (int X, int Z) Mouth => ToWorld(GardenMouth.FaceU - 2, 0);
+
+    /// <summary>Whether a world cell lies in the garden's own volume, the one its lock covers: its hill and the ground
+    /// under it down past the boss's floor.</summary>
+    public bool Holds(int x, int y, int z)
+    {
+        if (y < BaseY - GardenConfig.BossFloorDrop - GardenConfig.ShellBlocks || y > BaseY + GardenConfig.HillMaxRows) return false;
+        var dx = x - CenterX;
+        var dz = z - CenterZ;
+        return dx * dx + dz * dz <= GardenShape.VolumeRadius * GardenShape.VolumeRadius;
+    }
+
+    /// <summary>The space of the dungeon whose open inside holds the world cell, or null.</summary>
+    public GardenSpace? SpaceAt(int x, int y, int z)
+    {
+        if (!Holds(x, y, z)) return null;
+        var (u, v) = ToLocal(x, z);
+        foreach (var space in Layout.SpaceArray)
+            if (space.Holds(u, y, v)) return space;
+        return null;
+    }
+
+    /// <summary>Whether the garden refuses building in the world cell until it is conquered: in a room, the boss hall, the
+    /// treasury or a gate's cells. The hubs, the halls, the stairs and the hill outside allow it.</summary>
+    public bool RefusesBuilding(int x, int y, int z)
+    {
+        if (!Holds(x, y, z)) return false;
+        var (u, v) = ToLocal(x, z);
+        foreach (var link in Layout.LinkArray)
+            if (link.IsGateCell(u, y, v)) return true;
+        foreach (var space in Layout.SpaceArray)
+            if (space.RefusesBuilding && space.Holds(u, y, v)) return true;
+        return false;
+    }
+}

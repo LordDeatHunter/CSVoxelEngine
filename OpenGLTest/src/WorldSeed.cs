@@ -12,6 +12,7 @@ using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Frost;
 using VoxelEngine.WorldGen.Funky;
+using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Karst;
@@ -192,6 +193,7 @@ public static class WorldSeed
         MeteorGenerator.ResetCache();
         HotSpringGenerator.ResetCache();
         OilPools.ResetCache();
+        GardenPlacement.ResetCache();
         SkyCitadels.ResetCache();
         SkyCloudBatches.ResetCache();
         SkyTrees.ResetCache();

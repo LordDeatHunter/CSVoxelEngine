@@ -63,6 +63,8 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
         broadcasts.BroadcastTime();
     }
 
+    public bool ConquerGarden(Vector3 at) => state.World.Gardens.TryConquerNear(at);
+
     public bool SpawnEntity(string name, Vector3 feet) => state.World.SpawnEntity(name, feet);
 
     public int KillMobs(MobSelector selector) => state.World.KillMobs(selector);

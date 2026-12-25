@@ -305,6 +305,7 @@ internal static class BlockLoader
             SleeperEntity = string.IsNullOrWhiteSpace(definition.Sleeper) ? null : definition.Sleeper.Trim(),
             Unbreakable = definition.Unbreakable ?? false,
             SiteLocked = definition.SiteLocked ?? false,
+            SitePlaceable = definition.SitePlaceable ?? false,
             CoversSky = definition.CoversSky ?? false
         };
         // A facing block's selection boxes turn with it, exactly like its model will in BakeModels
