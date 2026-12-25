@@ -620,7 +620,7 @@ empty. Then, by kind:
   or for a sword swing the length of the swing before it, `PlayerModel.SwordDuration` of the
   player's last attack, less `NetAttackSlackSeconds`); `World.PunchFor`/`SliceFor`/`SwordFor` find
   the targets among the server's mobs from the intent's eye and aim with the `Combat` rules.
-- **HeavyCharge** (protocol 104) â€” cosmetic: a client raising a blade for a heavy blow (`LeftClickAction.RaiseHeavyCharge`,
+- **HeavyCharge** (protocol 104) â€” cosmetic: a client raising a blade for a heavy blow (`BladeAttack.RaiseHeavyCharge`,
   slot 0) is shown to the others as `NetPlayerAction.HeavyCharge` (refused unless the held item has a heavy blow), and
   one lowering it unstruck (slot 1) as `HeavyChargeLowered`; `RemotePlayer` holds the blade overhead
   (`PlayerModel.StartSwordCharge`) until the `SwordHeavy` action brings it down or any other action lowers it.

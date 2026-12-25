@@ -17,12 +17,13 @@ public sealed class SliceComboTests
     }
 
     [Fact]
-    public void APressDuringASwingBuffersTheReturn()
+    public void AClickDuringASwingBuffersTheReturnAndAPressAloneDoesNot()
     {
         var combo = new SliceCombo();
         combo.Press();
 
-        Assert.False(combo.Press());     // buffered, not started
+        Assert.False(combo.Press());     // the button went down: nothing yet
+        Assert.False(combo.Click());     // let go: buffered, not started
         Assert.False(combo.ReturnSwing); // still the first swing
         Assert.Equal(1, combo.Direction);
 
@@ -33,7 +34,7 @@ public sealed class SliceComboTests
     }
 
     [Fact]
-    public void NoBufferedPressLetsTheComboGoIdle()
+    public void NoBufferedClickLetsTheComboGoIdle()
     {
         var combo = new SliceCombo();
         combo.Press();
@@ -48,9 +49,9 @@ public sealed class SliceComboTests
     {
         var combo = new SliceCombo();
         combo.Press();
-        combo.Press();       // buffer the return
+        combo.Click();       // buffer the return
         combo.Advance();     // start the left-to-right return
-        combo.Press();       // buffer another
+        combo.Click();       // buffer another
         combo.Advance();     // start a fresh right-to-left
 
         Assert.True(combo.Active);
@@ -59,11 +60,29 @@ public sealed class SliceComboTests
     }
 
     [Fact]
+    public void AClickLetGoSoonAfterTheSwingStillAddsTheReturnAndALaterOneStartsFresh()
+    {
+        var combo = new SliceCombo();
+        combo.Press();
+        combo.Advance();
+        combo.Update(SwordCombo.ChainWindowSeconds * 0.5f);
+        Assert.True(combo.Click());
+        Assert.True(combo.ReturnSwing);
+
+        combo.Reset();
+        combo.Press();
+        combo.Advance();
+        combo.Update(SwordCombo.ChainWindowSeconds * 1.5f);
+        Assert.True(combo.Click());
+        Assert.False(combo.ReturnSwing);
+    }
+
+    [Fact]
     public void ResetDropsEverything()
     {
         var combo = new SliceCombo();
         combo.Press();
-        combo.Press();
+        combo.Click();
         combo.Reset();
 
         Assert.False(combo.Active);

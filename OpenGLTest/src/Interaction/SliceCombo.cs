@@ -1,16 +1,20 @@
+using System;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Interaction;
 
 /// <summary>
 /// The blade's two-phase slice combo, GL-free so the punch loop and the tests share it. A press
-/// starts a right-to-left swing; a press while one is playing buffers the opposite return swing,
-/// which starts (at half power) when the current one finishes. The animation itself lives in
+/// starts a right-to-left swing at once; a click let go while one is playing (<see cref="HeavyCharge"/>) buffers the
+/// opposite return swing, which starts (at half power) when the current one finishes, and one let go within
+/// <see cref="SwordCombo.ChainWindowSeconds"/> of its end still adds it. Holding the button adds nothing. The animation itself lives in
 /// <see cref="PlayerModel"/>; this only decides which swing is active and the power it carries.
 /// </summary>
 public sealed class SliceCombo
 {
     private bool _queued;
+    private float _window;
+    private bool _nextReturns;
 
     /// <summary>Whether a swing is currently playing.</summary>
     public bool Active { get; private set; }
@@ -21,11 +25,21 @@ public sealed class SliceCombo
     /// <summary>+1 for a right-to-left swing, -1 for the left-to-right return; 0 while idle.</summary>
     public int Direction { get; private set; }
 
-    /// <summary>
-    /// Feeds one left-click. Starts a fresh right-to-left swing when idle, returning true; while
-    /// a swing is playing it buffers the return instead, returning false.
-    /// </summary>
+    /// <summary>The button going down: starts a fresh right-to-left swing and returns true, or returns false while a
+    /// swing is playing, when the release decides (<see cref="Click"/>).</summary>
     public bool Press()
+    {
+        if (Active) return false;
+        Begin(returnSwing: false);
+        return true;
+    }
+
+    /// <summary>
+    /// A click that began while a swing was playing was let go. While one still plays it buffers the opposite swing and
+    /// returns false; otherwise it starts a swing and returns true: the opposite one while the window after the last is
+    /// open, else a fresh one.
+    /// </summary>
+    public bool Click()
     {
         if (Active)
         {
@@ -33,8 +47,14 @@ public sealed class SliceCombo
             return false;
         }
 
-        Begin(returnSwing: false);
+        Begin(_window > 0f && _nextReturns);
         return true;
+    }
+
+    /// <summary>Ages the window after a swing while idle; call once a frame.</summary>
+    public void Update(float deltaTime)
+    {
+        if (!Active) _window = MathF.Max(0f, _window - MathF.Max(0f, deltaTime));
     }
 
     /// <summary>
@@ -54,6 +74,8 @@ public sealed class SliceCombo
         }
 
         Active = false;
+        _window = SwordCombo.ChainWindowSeconds;
+        _nextReturns = !ReturnSwing;
         ReturnSwing = false;
         Direction = 0;
         return false;
@@ -63,6 +85,7 @@ public sealed class SliceCombo
     public void Reset()
     {
         _queued = false;
+        _window = 0f;
         Active = false;
         ReturnSwing = false;
         Direction = 0;
@@ -71,6 +94,7 @@ public sealed class SliceCombo
     private void Begin(bool returnSwing)
     {
         Active = true;
+        _window = 0f;
         ReturnSwing = returnSwing;
         Direction = returnSwing ? -1 : 1;
     }

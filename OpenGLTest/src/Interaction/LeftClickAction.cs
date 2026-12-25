@@ -61,6 +61,7 @@ internal sealed class LeftClickAction
         _mobs = mobs;
         _clientMode = clientMode;
         Rails = new RailMining(world, debris, hitMarker, clientMode);
+        _blades = new BladeAttack(world, this, clientMode);
     }
 
     /// <summary>The left click on laid track: the section aimed at and its breaking.</summary>
@@ -167,15 +168,9 @@ internal sealed class LeftClickAction
     private float _punchTimer = float.PositiveInfinity;
     private float _punchGap = Mining.DefaultHitGapMs / 1000f;
 
-    // Slice attack (AttackPattern.Slice): the two-phase combo, one click-buffered return swing,
-    // and the per-swing latch that lands its damage once at the impact frame.
-    private readonly SliceCombo _sliceCombo = new();
-    private bool _sliceImpactDone;
-    // Sword attack (AttackPattern.Sword): the cut, back cut and chop chain and the same latch.
-    private readonly SwordCombo _swordCombo = new();
-    private readonly HeavyCharge _heavyCharge = new();
-    private bool _swordImpactDone;
-    // Previous frame's left-click state, so the combos can see a fresh press.
+    // The blades' left click (slice, sword, scythe): their combos, the sword's charge and the scythe's sweep
+    private readonly BladeAttack _blades;
+    // Previous frame's left-click state, so the blades can see a fresh press.
     private bool _attackWasPressed;
     // The mobs a swing reaches, nearest first (reused every swing, so a swing allocates nothing).
     private readonly List<(float Distance, Mob Mob)> _strikeScratch = [];
@@ -405,7 +400,7 @@ internal sealed class LeftClickAction
     /// </summary>
     internal void StandDown()
     {
-        ResetCombos();
+        _blades.Reset();
         StopBreaking();
         Player.CancelBladeSwing();
         _strikeCell = null;
@@ -418,7 +413,7 @@ internal sealed class LeftClickAction
         // A downed player lands nothing: a swing already in flight (or buffered) is abandoned, not just new presses
         if (Camera.IsDead)
         {
-            ResetCombos();
+            _blades.Reset();
             StopBreaking();
             _strikeCell = null;
             _attackWasPressed = false;
@@ -429,7 +424,7 @@ internal sealed class LeftClickAction
         if (Camera.Guard?.IsRaised == true)
         {
             isHolding = false;
-            ResetCombos();
+            _blades.Reset();
             Player.CancelBladeSwing();
         }
         var justPressed = isHolding && !_attackWasPressed;
@@ -467,7 +462,7 @@ internal sealed class LeftClickAction
         // otherwise claim every click on the beam
         if (_hasSelectedBlock && Mining.IsStationTool(held, BlockType.ById[Edits.BlockIdAt(_selectedBlockPosition)]?.WorkStation))
         {
-            ResetCombos();
+            _blades.Reset();
             StopBreaking();
             if (!isHolding)
             {
@@ -479,35 +474,19 @@ internal sealed class LeftClickAction
             return;
         }
 
-        // A blade owns the left-click outright: every press swings it (and buffers the next swing
-        // while one plays), so it never mines.
-        if (held is { Attack: AttackPattern.Slice })
+        // A blade owns the left-click outright: its clicks swing it and a hold charges it (a scythe reaps), so it
+        // never mines.
+        if (held != null && BladeAttack.Owns(held))
         {
             Camera.NotifyPlayerAction();
-            UpdateSlice(justPressed, player);
-            StopBreaking();
-            return;
-        }
-        if (held is { Attack: AttackPattern.Sword })
-        {
-            Camera.NotifyPlayerAction();
-            UpdateSword(justPressed, isHolding, (float)deltaTime, player);
-            StopBreaking();
-            return;
-        }
-
-        // A scythe owns the left click too: its one slow swing, whose harvest is cut when it is over. It never mines.
-        if (held is { Attack: AttackPattern.Scythe })
-        {
-            Camera.NotifyPlayerAction();
-            UpdateScythe(isHolding, player);
+            _blades.Update(held, justPressed, isHolding, (float)deltaTime, player);
             StopBreaking();
             return;
         }
 
         // Switching away from a blade abandons any in-flight combo; its animation still finishes,
         // it just no longer lands a hit.
-        ResetCombos();
+        _blades.Reset();
 
         _punchTimer += (float)deltaTime;
         if (!isHolding)
@@ -888,7 +867,7 @@ internal sealed class LeftClickAction
     /// Whether a wound-up blow (an axe's split swing, a hammer's strike) is in flight. The hotbar selection is locked
     /// meanwhile, so the tool cannot be swapped out mid-swing (the blow would land with another item in hand).
     /// </summary>
-    internal bool IsBlowInFlight => _splitCell != null || _strikeCell != null || _reap.InFlight;
+    internal bool IsBlowInFlight => _splitCell != null || _strikeCell != null || _blades.IsReaping;
     private bool _awaitRelease;
 
     private float _stumpCooldown;
@@ -1081,184 +1060,6 @@ internal sealed class LeftClickAction
     }
 
     /// <summary>
-    /// Advances the blade's two-phase combo against the player's clicks. A fresh press starts a
-    /// right-to-left swing; a press while one plays buffers the left-to-right return, which
-    /// starts (at half power) once the current swing finishes. Damage lands once per swing at
-    /// the impact frame (<see cref="PlayerModel.SliceImpactProgress"/>), so targets must still be
-    /// in the hemisphere then; a connected client sends the swing to the server instead of
-    /// striking anything itself. The swing animation itself lives in <see cref="PlayerModel"/>.
-    /// </summary>
-    private void UpdateSlice(bool justPressed, PlayerContext player)
-    {
-        if (justPressed && _sliceCombo.Press())
-        {
-            Player.StartSlice(_sliceCombo.Direction, Combat.SliceSeconds(HeldItem()));
-            _world.Sounds.Play(SfxLibrary.SwooshGroup);
-            _sliceImpactDone = false;
-        }
-
-        if (!_sliceCombo.Active)
-            return;
-
-        if (!_sliceImpactDone && Player.SliceProgress >= PlayerModel.SliceImpactProgress)
-        {
-            _sliceImpactDone = true;
-            var returnSwing = _sliceCombo.ReturnSwing;
-            LandSwing(player, returnSwing ? NetAttackKind.SliceReturn : NetAttackKind.Slice,
-                Combat.SliceDamage(HeldItem(), returnSwing, GearDamage(player.Inventory)), Combat.SliceTargets, cone: false,
-                MobConfig.SlimePunchShoveSpeed, hitStopWeight: 0f);
-        }
-
-        if (Player.IsSlicing)
-            return;
-
-        if (!_sliceCombo.Advance()) return;
-        Player.StartSlice(_sliceCombo.Direction, Combat.SliceSeconds(HeldItem()));
-        _world.Sounds.Play(SfxLibrary.SwooshGroup);
-        _sliceImpactDone = false;
-    }
-
-    /// <summary>
-    /// Advances the sword's chain against the player's clicks (<see cref="SwordCombo"/>): a press
-    /// starts the cut, or the next swing of the chain while the window after the last one is open; a
-    /// press while a swing plays buffers the next. Damage lands once per swing at its impact frame
-    /// (<see cref="PlayerModel.SwordImpactProgress"/>) with that swing's reach, power and shove
-    /// (<see cref="SwordSwings"/>); a connected client sends the swing to the server instead of
-    /// striking anything itself. The swing animation lives in <see cref="PlayerModel"/>.
-    /// </summary>
-    private void UpdateSword(bool justPressed, bool isHolding, float deltaTime, PlayerContext player)
-    {
-        _swordCombo.Update(deltaTime);
-        if (justPressed && (_swordCombo.Active || HeldItem()?.Heavy == null) && _swordCombo.Press())
-        {
-            Player.StartSword(_swordCombo.Swing);
-            _world.Sounds.Play(SfxLibrary.SwooshGroup);
-            _swordImpactDone = false;
-        }
-        UpdateHeavyCharge(justPressed && !_swordCombo.Active, isHolding, deltaTime, player);
-
-        if (!_swordCombo.Active)
-            return;
-
-        var swing = _swordCombo.Swing;
-        if (!_swordImpactDone && Player.SwordProgress >= PlayerModel.SwordImpactProgress(swing))
-        {
-            _swordImpactDone = true;
-            LandSwing(player, NetAttacks.OfSword(swing), Combat.SwordDamage(HeldItem(), swing, GearDamage(player.Inventory)),
-                SwordSwings.MaxTargets(swing), SwordSwings.IsCone(swing),
-                MobConfig.SlimePunchShoveSpeed * SwordSwings.ShoveFactor(swing), SwordSwings.HitStopWeight(swing));
-        }
-
-        if (Player.IsSwordSwinging)
-            return;
-
-        if (!_swordCombo.Advance()) return;
-        Player.StartSword(_swordCombo.Swing);
-        _world.Sounds.Play(SfxLibrary.SwooshGroup);
-        _swordImpactDone = false;
-    }
-
-    /// <summary>
-    /// A blade with a heavy attack tells a tap from a hold while the chain is idle (<see cref="HeavyCharge"/>): a tap
-    /// swings the chain as an ordinary press would; a hold raises the blade (slowing the walk) while the player can pay
-    /// the blow, and a release once it has charged brings the heavy blow down, paid from stamina, while an early release
-    /// lowers it and swings the chain instead.
-    /// </summary>
-    private void UpdateHeavyCharge(bool idlePress, bool isHolding, float deltaTime, PlayerContext player)
-    {
-        var heavy = HeldItem()?.Heavy;
-        if (heavy == null)
-        {
-            DropHeavyCharge();
-            return;
-        }
-        var stamina = Camera.Stamina;
-        var free = Camera.IsCreative || Camera.IsFlying;
-        var canAfford = free || stamina == null || stamina.Current >= heavy.StaminaCost;
-        var step = _heavyCharge.Update(deltaTime, idlePress, isHolding, heavy, canAfford);
-        Camera.ChargingHeavy = _heavyCharge.Charging;
-        switch (step)
-        {
-            case HeavyChargeStep.BeginCharge:
-                Player.StartSwordCharge();
-                RaiseHeavyCharge(lowered: false);
-                break;
-            case HeavyChargeStep.Heavy when stamina?.TrySpend(heavy.StaminaCost, free) != false && _swordCombo.BeginHeavy():
-                Player.ReleaseSwordCharge();
-                _world.Sounds.Play(SfxLibrary.SwooshGroup);
-                _swordImpactDone = false;
-                break;
-            case HeavyChargeStep.Heavy:
-            case HeavyChargeStep.Early:
-            case HeavyChargeStep.Tap:
-                if (Player.IsChargingSword) RaiseHeavyCharge(lowered: true);
-                Player.CancelSwordCharge();
-                if (!_swordCombo.Press()) break;
-                Player.StartSword(_swordCombo.Swing);
-                _world.Sounds.Play(SfxLibrary.SwooshGroup);
-                _swordImpactDone = false;
-                break;
-        }
-    }
-
-    private void DropHeavyCharge()
-    {
-        if (!_heavyCharge.Pending) return;
-        _heavyCharge.Reset();
-        Camera.ChargingHeavy = false;
-        if (Player.IsChargingSword) RaiseHeavyCharge(lowered: true);
-        Player.CancelSwordCharge();
-    }
-
-    // A connected client tells the server the blade went up or came down unstruck, so the others see it (cosmetic)
-    private void RaiseHeavyCharge(bool lowered)
-    {
-        if (_clientMode)
-            _world.RaiseIntent(WorldIntent.HeavyCharge(Camera.AimEye, Camera.LastAimDirection, lowered));
-    }
-
-    private void ResetCombos()
-    {
-        DropHeavyCharge();
-        _sliceCombo.Reset();
-        _sliceImpactDone = false;
-        _swordCombo.Reset();
-        _swordImpactDone = false;
-        _reap.Cancel();
-    }
-
-    // Scythe attack (AttackPattern.Scythe): the one swing in flight
-    private readonly ReapSwing _reap = new();
-
-    /// <summary>
-    /// A scythe's swing (<see cref="ReapSwing"/>, <see cref="SwordSwing.ScytheReap"/>): a press, or the button held
-    /// once the last swing is over, starts the sweep; at its impact, halfway through the sweep, the mobs it reaches are
-    /// struck like a sword's cut and the grass, ferns and webs round the block under the crosshair (else ahead of the
-    /// feet) are reaped (<see cref="World.ReapFor"/>; a client asks the server with a
-    /// <see cref="NetIntentKind.Reap"/> intent). The hotbar is locked meanwhile (<see cref="IsBlowInFlight"/>).
-    /// </summary>
-    private void UpdateScythe(bool isHolding, PlayerContext player)
-    {
-        const SwordSwing swing = SwordSwing.ScytheReap;
-        switch (_reap.Update(isHolding, Player.IsSwordSwinging, Player.SwordProgress))
-        {
-            case ReapStep.Start:
-                Player.StartSword(swing);
-                _world.Sounds.Play(SfxLibrary.SwooshGroup);
-                break;
-            case ReapStep.Land:
-                LandSwing(player, NetAttacks.OfSword(swing), Combat.SwordDamage(HeldItem(), swing, GearDamage(player.Inventory)),
-                    SwordSwings.MaxTargets(swing), SwordSwings.IsCone(swing),
-                    MobConfig.SlimePunchShoveSpeed * SwordSwings.ShoveFactor(swing), SwordSwings.HitStopWeight(swing));
-                var center = ScytheSweep.Center(_hasSelectedBlock ? _selectedBlockPosition : null, player.Eye,
-                    player.ViewDirection);
-                _world.ReapFor(player, center);
-                _world.RaiseIntent(WorldIntent.Reap(player.Eye, player.ViewDirection, center));
-                break;
-        }
-    }
-
-    /// <summary>
     /// A blade swing reached its impact frame: lands it on the mobs it reaches, or, on a connected
     /// client, sends it as <paramref name="kind"/> and predicts the connect (a mob in reach with a clear
     /// line, since the server's verdict comes back far too late for a freeze that has to start with the
@@ -1266,7 +1067,7 @@ internal sealed class LeftClickAction
     /// <paramref name="hitStopWeight"/> and flashes the hit marker; it still ends on time, so the combo's
     /// next swing is never delayed.
     /// </summary>
-    private void LandSwing(PlayerContext player, NetAttackKind kind, int damage, int maxTargets, bool cone,
+    internal void LandSwing(PlayerContext player, NetAttackKind kind, int damage, int maxTargets, bool cone,
         float shoveSpeed, float hitStopWeight)
     {
         bool connected;

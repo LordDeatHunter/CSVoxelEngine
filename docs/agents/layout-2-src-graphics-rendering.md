@@ -83,8 +83,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   open bit 2, a side-hinged block's hinge bit 3, the shape counts
       DoubleDoor.cs            # GL-free double-door rules: a door's latch side, its partner (same facing,
                                #   opposite hinge, read off the state bytes) and the state a placed door starts with
-      LeftClickAction.cs       # World component: the crosshair target, mining (UpdateBlockBreaking), punch and
-                               #   slice, the look-at label and crosshair state
+      LeftClickAction.cs       # World component: the crosshair target, mining (UpdateBlockBreaking), the punch, what a
+                               #   landed swing strikes, the look-at label and crosshair state
+      BladeAttack.cs           # the left click with a blade: slice combo, sword chain and heavy charge, scythe sweep
       MinedDamage.cs           # where a mined block's damage is kept: WoodDamage for natural wood, BlockWear for the rest
       Mining.cs                # GL-free mining rules: the tools/requiresTool gate, the right-tool rule
                                #   (IsRightTool: anything else mines like a bare hand), block damage per
@@ -109,11 +110,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SelectionOutlineMesh.cs  # GL-free selection outline: thin beams (no glLineWidth), one per segment
       HitboxUnionEdges.cs      # GL-free: the edge segments of the union of a block's hitboxes (no lines on seams)
       SelectionPulse.cs        # GL-free twin of the outline's breathing opacity (steady while mining)
-      SliceCombo.cs            # the blade's two-phase slice combo: press/queue/advance state
-      SwordCombo.cs            # the sword's cut / back cut / chop chain: press/queue/advance state and the
-                               #   window after a swing in which the next press continues the chain
+      SliceCombo.cs            # the blade's two-phase slice combo: press/click/queue/advance state
+      SwordCombo.cs            # the sword's cut / back cut / chop chain: click/queue/advance state and the
+                               #   window after a swing in which a click let go continues the chain
       SwordSwing.cs            # the three sword swings, in chain order, and the tool swings and the heavy blow outside it
-      HeavyCharge.cs           # GL-free tap-versus-hold rule of a blade's charged heavy blow (tap, charge, heavy, early)
+      HeavyCharge.cs           # GL-free click-versus-hold rule of a blade's press (tap, charge, heavy, early)
       ScytheSweep.cs           # GL-free scythe harvest rules: where a swing's harvest is centered, the cells round it nearest first
       ReapSwing.cs             # GL-free: a scythe's one swing as the left click drives it (start, the strike and the harvest at its
                                #   impact, no second swing until it has played out)
