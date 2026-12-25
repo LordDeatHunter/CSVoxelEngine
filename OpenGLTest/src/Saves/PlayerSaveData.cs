@@ -105,6 +105,10 @@ public sealed class PlayerSaveData
         /// tunnels' mouths, oldest first. Null in an inventory saved before pyramid maps existed.</summary>
         public List<int[]>? PyramidMarks { get; set; }
 
+        /// <summary>The Lost Gardens this player has marked with a lost garden map, as [x, z] columns before their mouths,
+        /// oldest first. Null in an inventory saved before those maps existed.</summary>
+        public List<int[]>? GardenMarks { get; set; }
+
         /// <summary>The dungeons this player has come near, oldest first. Null in an inventory saved before dungeons were
         /// marked.</summary>
         public List<DungeonMarkData>? DungeonMarks { get; set; }

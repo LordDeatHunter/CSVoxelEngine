@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 
@@ -12,7 +13,8 @@ namespace VoxelEngine.Simulation.Dungeons;
 /// (<see cref="DungeonSite.WayIn"/>). Run by <c>MobDirector</c> on authoritative worlds every
 /// <see cref="WorldFeatureConfig.DungeonDiscoverSeconds"/>. A desert pyramid is marked the same way (it is no dungeon
 /// kind of its own, so its mark carries <see cref="PyramidMark"/> and the map its own icon and label), at the mouth of its
-/// entrance tunnel. GL-free.
+/// entrance tunnel, and a Lost Garden (<see cref="GardenMark"/>) before the mouth of its hill, but only for a player up in
+/// the sky with it, not one who walks the land below. GL-free.
 /// </summary>
 public static class DungeonDiscovery
 {
@@ -20,6 +22,11 @@ public static class DungeonDiscovery
     public const string PyramidMark = "desert_pyramid";
     public const string PyramidIcon = "pyramid";
     public const string PyramidLabel = "Desert pyramid";
+
+    /// <summary>The mark name of a Lost Garden, which is also its map icon (<c>textures/ui/map/lost_garden.png</c>), and its
+    /// label.</summary>
+    public const string GardenMark = "lost_garden";
+    public const string GardenLabel = "Lost Garden";
 
     /// <summary>Marks every mapped dungeon near <paramref name="eye"/>; true when a mark was added.</summary>
     public static bool Discover(DungeonMarks marks, Vector3 eye)
@@ -40,6 +47,12 @@ public static class DungeonDiscovery
                 continue;
             var (x, z) = pyramid.EntranceMouth;
             added |= marks.Add(new DungeonMark(PyramidMark, x, z));
+        }
+        foreach (var garden in GardenPlacement.SitesNear((int)MathF.Floor(eye.X), (int)MathF.Floor(eye.Z), r))
+        {
+            if (MathF.Abs(eye.Y - garden.BaseY) > GardenConfig.DiscoverHeightBlocks) continue;
+            var (x, z) = garden.Mouth;
+            added |= marks.Add(new DungeonMark(GardenMark, x, z));
         }
         return added;
     }

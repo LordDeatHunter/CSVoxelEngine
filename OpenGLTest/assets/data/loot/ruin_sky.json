@@ -27,6 +27,8 @@
       ]
     },
     // An arcane ring now and then (the citadel's chests nest this table) (rings_arcane)
-    { "chance": 0.08, "rolls": 1, "entries": [ { "table": "rings_arcane" } ] }
+    { "chance": 0.08, "rolls": 1, "entries": [ { "table": "rings_arcane" } ] },
+    // Now and then a map to the nearest Lost Garden
+    { "chance": 0.12, "rolls": 1, "entries": [ { "item": "item/lost_garden_map" } ] }
   ]
 }

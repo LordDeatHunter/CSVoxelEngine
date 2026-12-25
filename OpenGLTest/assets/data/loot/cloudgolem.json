@@ -19,6 +19,12 @@
       "entries": [
         { "item": "item/frost_charm", "weight": 1, "count": 1 }
       ]
+    },
+    {
+      // Rarely a map to the nearest Lost Garden, grown into its cloud
+      "rolls": 1,
+      "chance": 0.03,
+      "entries": [ { "item": "item/lost_garden_map" } ]
     }
   ]
 }

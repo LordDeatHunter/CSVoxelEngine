@@ -12,4 +12,7 @@ public enum MapPlace : byte
 
     /// <summary>A desert pyramid, marked at the mouth of its entrance tunnel (the pyramid map); its mark stays.</summary>
     Pyramid,
+
+    /// <summary>A Lost Garden, marked before the mouth of its hill (the lost garden map); its mark stays.</summary>
+    LostGarden,
 }

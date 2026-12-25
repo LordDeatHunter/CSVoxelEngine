@@ -12,15 +12,15 @@ namespace VoxelEngine.Commands.Definitions;
 
 /// <summary>
 /// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c>, <c>/locate igloo</c>,
-/// <c>/locate oil</c> and <c>/locate basalt_ruin</c>: the nearest battle tower, volcano, desert pyramid, spider den, igloo,
-/// desert oil pool or basalt ruin, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
+/// <c>/locate oil</c>, <c>/locate basalt_ruin</c> and <c>/locate lost_garden</c>: the nearest battle tower, volcano, desert
+/// pyramid, spider den, igloo, desert oil pool, basalt ruin or Lost Garden, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
 /// it (<see cref="Tower"/>, <see cref="Volcano"/>, <see cref="Pyramid"/>, <see cref="Den"/>, <see cref="BasaltRuin"/>). Reads worldgen, so
 /// it runs where the seed is: singleplayer, or the server for a connected player, searched from that player's eye.
 /// </summary>
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, oil pool or basalt ruin")
+        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, oil pool, basalt ruin or Lost Garden")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -37,6 +37,12 @@ public static class LocateCommand
                 var feet = c.Self.Feet;
                 var source = c.Source.Host.WorldSource;
                 InBackground(c, SearchingPyramid, () => Pyramid(feet, source));
+            }))
+            .Then(Cmd.Literal("lost_garden").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                var source = c.Source.Host.WorldSource;
+                InBackground(c, SearchingGarden, () => Garden(feet, source));
             }))
             .Then(Cmd.Literal("den").Executes(c =>
             {
@@ -129,7 +135,26 @@ public static class LocateCommand
         return Found("Nearest desert pyramid at ", found);
     }
 
-    // A cold search that builds many site verdicts (a volcano's, a pyramid's) runs in the background where the host can,
+    /// <summary>The line a background <c>/locate lost_garden</c> answers at once, before its search is done.</summary>
+    public const string SearchingGarden = "Searching for the nearest Lost Garden...";
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest Lost Garden within
+    /// <see cref="GardenConfig.LocateRings"/> sky landmass cells (<see cref="StructureLocator.TryFindGarden"/>), the mouth of
+    /// its hill linked to a teleport onto the path before it, or a line with no link when none is found; one an imported
+    /// map in <paramref name="source"/> covers is skipped. A world that raises none (every one but a Dynamic one) says so.
+    /// </summary>
+    public static (string Text, ChatLink? Link) Garden(Vector3 feet, IWorldSource? source = null)
+    {
+        if (!MapPlaces.ExistsInWorld(MapPlace.LostGarden)) return (MapPlaces.RefusalText(MapPlace.LostGarden), null);
+        if (!StructureLocator.TryFindGarden((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), GardenConfig.LocateRings,
+                out var found, source))
+            return (string.Create(CultureInfo.InvariantCulture,
+                $"No Lost Garden within {MapPlaces.RangeBlocks(MapPlace.LostGarden)} blocks"), null);
+        return Found("Nearest Lost Garden at ", found);
+    }
+
+    // A cold search that builds many site verdicts (a volcano's, a pyramid's, a garden's) runs in the background where the host can,
     // answering at once that it searches and again when done; elsewhere it answers in place
     private static void InBackground(CommandContext c, string searching, Func<(string Text, ChatLink? Link)> search)
     {
