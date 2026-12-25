@@ -14,6 +14,7 @@ OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, E
   DebugSceneRenderer.cs               # a minimal standalone renderer for DevStudio: content registry, block atlas
   EntityPreviewState.cs               # GL-free state of the ENTITIES tab
   MachinePreviewState.cs              # GL-free state of the MACHINES tab: a power block's parts on the timeline (run, idle, stopped)
+  StatuePreviewState.cs               # GL-free state of the STATUES tab: the garden statue's sign, head, arms, tremor and gift
   DevStudioProgram.cs                 # standalone DevStudio entry point: a window showing the player model holding the selected item
   DevStudioUi.cs                      # immediate-mode UI for DevStudio in the game's look: the tab chips and grid on the left,
                                       #   the tab's right panel, the animation dock (mode chips over the timeline)
@@ -220,6 +221,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (a client's volcano or pyramid map read, marked and spent on the server: MapServerTests;
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
+                               #   a gift in a garden statue's hands reaching the others and a late joiner: StatueServerTests;
                                #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
                                #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
@@ -318,7 +320,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
                                #   natural spawns refused inside (PyramidManagerTests)
     Garden/                    # GardenManagerTests: the lock and the placing rule in a real world too, the save, a client's copy,
-                               #   discovery, natural spawns refused inside
+                               #   discovery, natural spawns refused inside; GardenStatuesTests: giving, sealing, turning,
+                               #   one rubble a statue once, the save and the wire
     Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,
                                #   despawn reports; the floor locks (TowerRulesTests, SkeletonPileManagerTests,
                                #   TowerBlockWriterTests, TowerManagerTests, TowerManagerSaveTests: stations.json); the
@@ -470,7 +473,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   or den in or under a real pyramid
     Garden/                    # GardenLayoutTests: hill or island over every space, one tree, every key order solvable;
                                #   GardenCellsTests: whole locked walls, a walk to every room, no dark turf; GardenWorldTests:
-                               #   chunk stamp equal to the point query, one waystone, no ruin or citadel on a garden
+                               #   chunk stamp equal to the point query, one waystone, no ruin or citadel on a garden;
+                               #   Statues/: StatueBodyTests (gaze and drawn head agree), StatuePuzzleTests (both puzzles in
+                               #   every room, the quiet statues)
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
                                #   real cave-lake fluid rejection/cache lifecycle
@@ -529,6 +534,7 @@ tools/                                # asset generators: models, animation clip
   generate-pyramid-map-art.py         # placeholder pyramid map item (the tower map's parchment, a stepped pyramid, a red X); --check
   generate-lost-garden-map-art.py     # placeholder Lost Garden map pin (a hill with a leafed doorway) and map item; --check
   generate-garden-blocks-art.py       # placeholder tiles and glow masks of the Lost Garden's blocks; USER_TODO.md; --check
+  generate-garden-statue-art.py       # placeholder tiles of the garden statues' plinths, the hidden button and its tuft; USER_TODO.md; --check
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue

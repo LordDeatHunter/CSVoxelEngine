@@ -690,6 +690,39 @@ light may ask for a new light color: `BlockLightPalette` is full. `GardenMouth` 
 emblem, the short lit path and the one sky waystone (`WaystoneCell`, both halves always in one chunk). `GardenTree` grows
 the `ancient_oak` with bellflowers in its crown over the hill; its wood is ordinary and felling it leaves the shell whole.
 
+**Statues.** One stone figure of a player's proportions on a low plinth, reused wherever a garden wants one. Where it stands
+and how it was carved is a pure function of the site: `GardenSite.Statues` (`GardenStatuePlan`, `WorldGen/Garden/Statues/`)
+lists its `GardenStatueSpot`s (cell, body yaw, head yaw and pitch, `Holds` for arms held out, the `StatueSign` on the
+plinth), and `GardenCells` sets their cells. By itself the plan stands one in every `Rest` room, watching its doorway; **a
+puzzle adds its own in `GardenStatuePlan`'s constructor**, the one place.
+- *Solid by blocks.* A statue is two `siteLocked` blocks, `garden_statue` (or `_moon`, `_sun`, `_star`: the plinth it
+  draws) under the undrawn `garden_statue_upper`; the figure is drawn over them (`StatuePasses`, `StatueModel`,
+  `StatueLook`). So players, mobs, arrows and clicks meet it, nothing can push it, and saves, the journal and the lock need
+  nothing new. It stands exactly as long as its lower cell holds its block.
+- *In the world* `Simulation/Garden/GardenStatues` (`World.Statues`) keeps what changed: `Of(site)` (in the plan's order),
+  `TryGetAt(x, y, z)` (either half), `SetHeld`, `Seal` (hands closed for good), `TurnHead` (grinds round at `HeadTurnRate`),
+  `TryGaze(statue, out origin, out direction)` (from between the eyes, `StatueBody.Gaze`), and the event `Used`
+  (`StatueUse`: which statue, who, which item was given or 0). Change them on the authoritative side only.
+- *Giving* (`StatueInteraction`, before the stump in `RightClickAction`): a right-click lays one plain unit of the held item
+  into empty hands that are held out, the next takes it back; tools and gear are never taken, a bare hand on any statue only
+  raises `Used`, and every other click passes through to the held item. It is the ordinary `Use` intent; a client claims the
+  click and predicts nothing.
+- *The end.* Once the garden is conquered its statues tremble and crack (`TremorSeconds`) and break one after another, the
+  nearest a player first, all within `BreakSpreadSeconds`: the pair becomes one `broken_statue` through its
+  `TowerBlockWriter`, the gift drops, and `StatueCrumbleEffects` plays the falling pieces, chips and jolt (from the writer's
+  hook, or the journal on a client). It is asked of the cells and not remembered: one in an unloaded chunk crumbles when that
+  loads, one farther than `ShowBlocks` from everybody at once and unseen.
+- *Two puzzles, laid out and judged, run by nobody yet.* `HoldingStatues.Lay(layout, room, hash)`: three statues under a moon,
+  a sun and a star, `Wanted` (three different `Offerings`), `IsSolvedBy(held)`. `WatchingStatues.Lay(...)`: three or four whose
+  gazes cross at `Button` (`garden_button_hidden`, a stone button under a tuft; `garden_button` is the bare one), `Tufts` that
+  hide nothing (`garden_tuft`) and `IsButton(u, y, v)`. Every gaze meets the button past the other statues, two cross at
+  `ClearAngle` or more, and no cell but the button's own neighbors lies within `ClearOfGazes` of all of them. It is null in a
+  few nine by nine rooms with four doorways or more. Whoever runs one adds its `Statues` to the plan, sets the button and the
+  tufts, listens to `Used` and seals the hands.
+
+What changed is saved (`StationSaveData.GardenStatues`) and sent (see "Garden statues" in `multiplayer.md`), tuning
+`Config/GardenStatueConfig`. The DevStudio's STATUES tab poses the figure, `visual-examples/garden-statues.json` films it.
+
 **The rules until it is conquered.** `GardenManager` (built by `World`, ticked from `MobDirector` on authoritative worlds)
 keeps a `GardenRecord` per garden a player came near.
 - The lock: `siteLocked` cells inside `GardenSite.Holds` are unbreakable. `ChunkManager.SiteLock` is now `SiteLocks.Of`,
@@ -710,7 +743,9 @@ site is built from (`WriteNet`), so a client lays the same rooms out and predict
 column before the mouth (`GardenSite.Mouth`).
 
 Tests: `GardenLayoutTests` (cover, one tree, key orders), `GardenCellsTests` (whole locked walls, a walk to every room, no
-dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `GardenManagerTests` and
+dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `StatueBodyTests`,
+`StatuePuzzleTests` (gazes meet, only the right gifts solve), `GardenStatuesTests` (giving, sealing, crumbling once, save and
+wire), `StatueServerTests`, `GardenManagerTests` and
 `GameServerTests.AConqueredGardenOpensForEveryClientIncludingOneThatJoinsLater`. `visual-examples/lost-garden.json` films it.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

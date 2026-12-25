@@ -445,6 +445,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       WaystoneNetCodec.cs      # the waystone messages: the rename request, a player's rows (WaystoneNetRow) and the
                                #   activation answer (WaystoneOpened), bounds-checked
       SignNetCodec.cs          # the sign messages: a client's writing (SignWrite) and every written sign (SignTexts), bounds-checked
+      StatueNetCodec.cs        # the garden statues that differ from how they were carved (GardenStatues), bounds-checked
       WireIds.cs               # the server's id name tables in its hello and the client's translation of every wire id
       WorldIntent.cs           # one client world intent (break start/complete, place, use, throw, attack, cast, hammer,
                                #   waystone trip)
@@ -540,6 +541,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the rows kept current, the rename, the trip judged, held and landed
         ChestFilterSessions.cs # the magnifying glass for each player: its term kept, the matching chests around it sent
         SignSessions.cs        # signs for each player: a writing judged, the texts sent at join and on every change
+        StatueSessions.cs      # garden statues for each player: what changed about them, sent at join and on every change
         WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
     Particles/                 # every particle system (debris, bubbles, fire, leaves,
                                #   splashes, dust) and its renderer; the ParticleRing buffer
@@ -612,6 +614,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         CollapseDebris.cs      # one block thrown off the tower: tumbles, bounces and rolls on the terrain (read-only), then bursts
         TowerCollapseEffects.cs # World component: the chips, thrown blocks and rumble of a defeated tower's falling cells,
                                #   fed by TowerBlockWriter's replaced hook or a client's journal (ShowsCollapse)
+        StatueCrumbleEffects.cs # World component: a garden statue breaking, its chips and jolt, fed the same two ways
+        StatueBreak.cs         # one statue's figure falling to pieces: how it stood, its age, its BoneFalls
         VolcanoBossEffects.cs  # the Magma Elemental's show: a burst, jolt and sound per struck mark and clip cue, its lava stirs, glide sparks, boulder chips
       Heave/                   # the Skeleton King's slam heaving the ground (never on a server)
         GroundHeave.cs         # GL-free: ground round a strike pops up in a ripple, a rise burst spikes, a wind-up trembles; no write
@@ -897,6 +901,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         RailPasses.cs          # the track (a stretched piece per half block along each span, matrices and light cached per
                                #   span), the switches' set way, the ghost (green or red), the next start, the section pointed
                                #   out and its cracks, and the carts; their shadow casters
+        StatuePasses.cs        # the garden statues' figures over their plinth blocks, what they hold, the pieces of broken ones;
+                               #   Gather serves the camera and the shadow pass
         ChestPasses.cs         # the chest draws: the shared chest model's base and lid for every chest cell
                                #   (Chunk.ChestCells), posed by ChestLids, one texture per chest.skin, gold or dimmed under a
                                #   magnifying glass; the entity and near-shadow passes
