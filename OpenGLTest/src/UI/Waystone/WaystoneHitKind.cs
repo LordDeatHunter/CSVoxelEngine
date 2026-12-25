@@ -12,7 +12,7 @@ public enum WaystoneHitKind
     /// <summary>CONFIRM on the discovery popup.</summary>
     Confirm,
 
-    /// <summary>RENAME on the discovery popup.</summary>
+    /// <summary>RENAME on the discovery popup or the teleport list.</summary>
     Rename,
 
     /// <summary>The rename dialog's text field.</summary>

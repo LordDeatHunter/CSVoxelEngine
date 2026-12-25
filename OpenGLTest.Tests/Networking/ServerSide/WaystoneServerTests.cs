@@ -302,6 +302,9 @@ public sealed class WaystoneServerTests : IDisposable
         TickUntil(() => _inboxes[bob].RowAt(Home).Name == "Home Base", "the rename never reached the other player");
         Assert.Equal("Home Base", _world.Waystones.Peek(Home.X, Home.Y, Home.Z)!.Name);
         TickUntil(() => _inboxes[alice].RowAt(Home).Name == "Home Base", "the renamer's rows never took the name");
+        // The other player's own list, which its map labels waystones from, takes the name too
+        Assert.True(PlayerOf(bob).Inventory.Waystones.TryGetName(Home.X, Home.Y, Home.Z, out var known));
+        Assert.Equal("Home Base", known);
     }
 
     [Fact]

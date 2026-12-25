@@ -92,9 +92,11 @@ internal sealed class WaystoneRenderer
         var canvas = _ui.ScreenSize;
         _ui.DrawPanelFrame(WaystoneLayout.Panel(canvas));
 
-        var title = WaystoneLayout.Title(canvas);
+        var title = WaystoneLayout.Title(canvas, view.CanRename);
         var name = _ui.FitLine(view.Name, _ui.HeadScale, title.Size.X);
         _ui.DrawTextCenteredY(name.Text, title.Left, title.Center.Y, name.Scale, AccentAmber);
+        if (view.CanRename)
+            _ui.DrawButton(WaystoneLayout.ListRenameButton(canvas), "RENAME", true, AccentAmber);
 
         var search = WaystoneLayout.SearchBox(canvas);
         _ui.DrawInputField(search.Center, search.Size, view.Search.Text, view.SearchFocused, WaystoneText.SearchPlaceholder,

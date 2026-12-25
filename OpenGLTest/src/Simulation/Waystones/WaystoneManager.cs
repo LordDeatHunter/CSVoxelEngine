@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.Chunks;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
@@ -119,6 +120,17 @@ public sealed class WaystoneManager(Random? rng = null)
         if (!TryRename(x, y, z, DiscovererOf(player), name)) return false;
         player.Inventory.Waystones.Rename(x, y, z, _records[(x, y, z)].Name);
         return true;
+    }
+
+    /// <summary>Brings the names in a player's discovered list up to the registry's, after another player renamed one
+    /// (maybe while this one was away); returns whether any changed.</summary>
+    public bool RefreshNames(DiscoveredWaystones discovered)
+    {
+        var before = discovered.Version;
+        foreach (var entry in discovered.Entries.ToList())
+            if (Peek(entry.X, entry.Y, entry.Z) is { } record)
+                discovered.Rename(entry.X, entry.Y, entry.Z, record.Name);
+        return discovered.Version != before;
     }
 
     /// <summary>Whether <paramref name="discoverer"/> may rename the waystone at the cell: it has a record, it is not

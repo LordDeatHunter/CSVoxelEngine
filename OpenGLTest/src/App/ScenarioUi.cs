@@ -244,7 +244,7 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
                 break;
             case "rename":
                 if (!waystoneInput.BeginRename())
-                    throw new InvalidOperationException("RENAME is only offered on the discovery popup to the first discoverer.");
+                    throw new InvalidOperationException("RENAME is only offered on the discovery popup and the list, to the first discoverer.");
                 break;
             case "type":
                 waystoneInput.TypeText(text ?? "");

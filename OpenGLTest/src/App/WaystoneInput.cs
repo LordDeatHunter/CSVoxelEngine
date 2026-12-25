@@ -12,8 +12,8 @@ namespace VoxelEngine.App;
 
 /// <summary>
 /// The waystone screen's input: a right-click on a waystone discovers it (<see cref="World.DiscoverWaystoneFor"/>) and opens
-/// the discovery popup when it is new to the player (CONFIRM, and RENAME for its first discoverer, which opens the rename
-/// dialog) or else the teleport list; a click on a list row travels there (<see cref="World.TeleportViaWaystone"/>). The
+/// the discovery popup when it is new to the player or else the teleport list, both with RENAME for its first discoverer,
+/// which opens the rename dialog; a click on a list row travels there (<see cref="World.TeleportViaWaystone"/>). The
 /// cursor is free and the look frozen while it is up; it closes on E or Escape (Escape steps back out of the rename
 /// dialog), the pause menu, the death screen, leaving the waystone's reach or the waystone breaking. Connected to a
 /// server, all of that is the server's: the right-click's Use intent discovers the waystone there and the screen opens on
@@ -214,7 +214,7 @@ internal sealed class WaystoneInput
         Update(w);
     }
 
-    /// <summary>RENAME on the popup; false when this player may not rename.</summary>
+    /// <summary>RENAME on the popup or the list; false when this player may not rename.</summary>
     internal bool BeginRename() => view.BeginRename();
 
     /// <summary>Types a whole string into the focused field (the rename field, or the list's search field, focused first).</summary>

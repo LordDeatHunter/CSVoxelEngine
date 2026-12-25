@@ -727,7 +727,8 @@ faces the way into the dungeon.
 GL-free `WaystoneView` (`UI/Waystone/`, drawn by `WaystoneRenderer` in `UiPasses.RenderUI`, geometry and hit-tests in
 `WaystoneLayout`): a waystone new to the player shows the **discovery popup** ("{name} has been discovered", CONFIRM, and
 RENAME only for its first discoverer), RENAME opens the **rename dialog** (a `TextFieldState` capped at
-`WaystoneNames.MaxLength`, Enter or RENAME saves through `World.RenameWaystoneFor`, Escape or CANCEL steps back to the popup),
+`WaystoneNames.MaxLength`, Enter or RENAME saves through `World.RenameWaystoneFor`, Escape or CANCEL steps back to the page it
+was opened from: the teleport list has the same RENAME at the end of its title row),
 and CONFIRM, or any later visit, shows the **teleport list**: the player's discovered waystones (`WaystoneRows.Build`: the
 current one first and not selectable, then the standing ones nearest first, the lost ones last and greyed), each with its
 realm tag (`WaystoneRealms.Classify`: hell under `HellTopY`, sky from `SkyIslandBottomY`, between them underground when it lies
@@ -779,7 +780,8 @@ that player (`World.DiscoverWaystoneFor` at `World.LastWaystoneCell`), remembers
 to the player), which the client's `WaystoneMirror` (`ClientSession.Waystones`) hands to `WaystoneInput.Update` to open the
 popup or the list. Each player's rows (`WaystoneNetRow`: the registry row of every waystone it discovered, with whether it may
 rename it) are resent by `WaystoneSessions.Tick` whenever `WaystoneManager.Version` or its `DiscoveredWaystones.Version` moved
-(`ServerPlayer.WaystoneRowsSent`), so they go out at join and a rename or a loss reaches everyone who knows the waystone; the
+(`ServerPlayer.WaystoneRowsSent`), so they go out at join and a rename or a loss reaches everyone who knows the waystone
+(`WaystoneManager.RefreshNames` brings the player's own list, which the map labels pins from, up to the new name with them); the
 list reads the mirror instead of the client's empty registry. RENAME sends a `WaystoneRename(cell, name)`, which
 `World.RenameWaystoneFor` takes from the first discoverer only (sanitized), answered with the rows either way. A row click is
 judged on the mirrored rows and pool first (`WaystoneTeleport.Judge`, so a refusal toasts its reason at once), then sent as a

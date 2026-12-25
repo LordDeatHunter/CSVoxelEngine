@@ -21,6 +21,8 @@ public sealed class WaystoneView
     private string _rowsQuery = "";
     private (int X, int Y, int Z) _rowsCell;
     private DiscoveredWaystones? _rowsFor;
+    // The page RENAME was clicked on, which the dialog steps back to
+    private WaystonePage _renameFrom = WaystonePage.Discovered;
 
     /// <summary>Which page is up.</summary>
     public WaystonePage Page { get; private set; }
@@ -88,35 +90,38 @@ public sealed class WaystoneView
             Page = WaystonePage.List;
     }
 
-    /// <summary>RENAME on the discovery popup: the dialog opens holding the current name, all of it selected. Refused
-    /// (false) unless the popup is up and this player may rename.</summary>
+    /// <summary>RENAME on the discovery popup or the teleport list: the dialog opens holding the current name, all of it
+    /// selected. Refused (false) unless one of the two is up and this player may rename.</summary>
     public bool BeginRename()
     {
-        if (Page != WaystonePage.Discovered || !CanRename) return false;
+        if (Page is not (WaystonePage.Discovered or WaystonePage.List) || !CanRename) return false;
+        _renameFrom = Page;
+        SearchFocused = false;
         RenameField.Set(Name);
         RenameField.SelectAll();
         Page = WaystonePage.Rename;
         return true;
     }
 
-    /// <summary>The rename went through as <paramref name="name"/>: back to the popup, which now shows it.</summary>
+    /// <summary>The rename went through as <paramref name="name"/>: back to the page it was begun on, which now shows
+    /// it.</summary>
     public void FinishRename(string name)
     {
         if (Page != WaystonePage.Rename) return;
         Name = name;
-        Page = WaystonePage.Discovered;
+        Page = _renameFrom;
     }
 
     /// <summary>
-    /// Escape: the rename dialog steps back to the popup (the name unchanged), a focused search field lets the
-    /// keyboard go, and anything else closes the screen.
+    /// Escape: the rename dialog steps back to the page it was begun on (the name unchanged), a focused search field
+    /// lets the keyboard go, and anything else closes the screen.
     /// </summary>
     public void Back()
     {
         switch (Page)
         {
             case WaystonePage.Rename:
-                Page = WaystonePage.Discovered;
+                Page = _renameFrom;
                 break;
             case WaystonePage.List when SearchFocused:
                 SearchFocused = false;
@@ -147,7 +152,8 @@ public sealed class WaystoneView
 
     /// <summary>
     /// The list's rows (<see cref="WaystoneRows.Build"/>) for <paramref name="discovered"/>, cached until the discovered
-    /// list, the registry (<paramref name="registryVersion"/>), the query or the current waystone changes.
+    /// list, the registry (<paramref name="registryVersion"/>), the query or the current waystone changes. A rebuild
+    /// also brings <see cref="Name"/> up to the registry's, so a rename by its owner shows on every open screen.
     /// </summary>
     public IReadOnlyList<WaystoneRow> Rows(DiscoveredWaystones discovered, int registryVersion,
         Func<int, int, int, WaystoneRecord?> record, Func<int, int, int, WaystoneRealm> realm)
@@ -157,6 +163,7 @@ public sealed class WaystoneView
             && _rowsRegistry == registryVersion && _rowsQuery == query && _rowsCell == Cell)
             return _rows;
         WaystoneRows.Build(_rows, discovered.Entries, record, realm, Cell, query);
+        if (record(Cell.X, Cell.Y, Cell.Z) is { } here) Name = here.Name;
         _rowsFor = discovered;
         _rowsDiscovered = discovered.Version;
         _rowsRegistry = registryVersion;

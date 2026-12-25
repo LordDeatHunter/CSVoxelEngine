@@ -57,6 +57,17 @@ public sealed class WaystoneLayoutTests
     }
 
     [Fact]
+    public void TheListOffersRenameBesideTheNameOnlyToTheOwner()
+    {
+        var button = WaystoneLayout.ListRenameButton(Canvas);
+
+        Assert.Equal(WaystoneHitKind.Rename, WaystoneLayout.HitAt(WaystonePage.List, button.Center, Canvas, true, 3, 0f).Kind);
+        Assert.Equal(WaystoneHitKind.Panel, WaystoneLayout.HitAt(WaystonePage.List, button.Center, Canvas, false, 3, 0f).Kind);
+        Assert.True(WaystoneLayout.Title(Canvas, true).Right <= button.Left);
+        Assert.True(button.Bottom <= WaystoneLayout.SearchBox(Canvas).Top);
+    }
+
+    [Fact]
     public void TheListSitsBetweenTheSearchFieldAndTheFooterInsideThePanel()
     {
         var panel = WaystoneLayout.Panel(Canvas);

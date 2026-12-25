@@ -28,6 +28,7 @@ public sealed class StationTextFitTests
         yield return ("CONFIRM", WaystoneLayout.ConfirmButton(screen, canRename: true));
         yield return ("RENAME", WaystoneLayout.RenameButton(screen));
         yield return ("RENAME", WaystoneLayout.RenameOk(screen));
+        yield return ("RENAME", WaystoneLayout.ListRenameButton(screen));
         yield return ("CANCEL", WaystoneLayout.RenameCancel(screen));
         yield return ("GROUP *", GroupLayout.Button(screen));
         yield return ("CREATE GROUP", GroupLayout.CreateButton(screen));

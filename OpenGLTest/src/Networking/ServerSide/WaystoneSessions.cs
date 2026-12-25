@@ -120,10 +120,13 @@ internal sealed class WaystoneSessions(ServerState state)
         player.StatusDirty = true;
     }
 
-    // This player's rows: one per discovered waystone the registry knows, with whether this player may rename it
+    // This player's rows: one per discovered waystone the registry knows, with whether this player may rename it. The
+    // player's own list, which its map reads, takes any new name first and goes out with its inventory
     private void SendRows(ClientConnection client, ServerPlayer player)
     {
         var waystones = state.World.Waystones;
+        if (waystones.RefreshNames(player.Inventory.Waystones))
+            player.InventoryChanged = true;
         var discoverer = WaystoneManager.DiscovererOf(player.Context);
         _rows.Clear();
         foreach (var entry in player.Inventory.Waystones.Entries)

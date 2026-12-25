@@ -55,6 +55,42 @@ public sealed class WaystoneViewTests
     }
 
     [Fact]
+    public void TheOwnerRenamesFromTheListAndIsBackOnItAfterwards()
+    {
+        var view = new WaystoneView();
+        view.ShowList(Here, "Kafuziro", canRename: false);
+        Assert.False(view.BeginRename());
+
+        view.ShowList(Here, "Kafuziro", canRename: true);
+        Assert.True(view.BeginRename());
+        view.Back();
+        Assert.Equal(WaystonePage.List, view.Page);
+        Assert.Equal("Kafuziro", view.Name);
+
+        Assert.True(view.BeginRename());
+        view.FinishRename("Home");
+        Assert.Equal(WaystonePage.List, view.Page);
+        Assert.Equal("Home", view.Name);
+    }
+
+    [Fact]
+    public void AnOpenScreenTakesANameAnotherPlayerGaveItsWaystone()
+    {
+        var known = new DiscoveredWaystones();
+        known.Add(Here.X, Here.Y, Here.Z, "Kafuziro");
+        var view = new WaystoneView();
+        view.ShowList(Here, "Kafuziro", canRename: false);
+        var name = "Kafuziro";
+        WaystoneRecord Record(int x, int y, int z) => new(name, "alice");
+        view.Rows(known, 1, Record, (_, _, _) => WaystoneRealm.Surface);
+
+        name = "Home";
+        view.Rows(known, 2, Record, (_, _, _) => WaystoneRealm.Surface);
+
+        Assert.Equal("Home", view.Name);
+    }
+
+    [Fact]
     public void EscapeStepsBackOneLevel()
     {
         var view = new WaystoneView();
