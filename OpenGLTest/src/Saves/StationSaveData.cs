@@ -138,6 +138,9 @@ public sealed class StationSaveData
     /// <summary>The Lost Gardens whose boss has died (any other has none: locked).</summary>
     public List<GardenData>? Gardens { get; set; }
 
+    /// <summary>The Lost Gardens' statues that differ from how they were carved (any other has none).</summary>
+    public List<GardenStatueData>? GardenStatues { get; set; }
+
     /// <summary>The lit log piles smoldering into charcoal (<see cref="Simulation.Charcoal.CharcoalPileManager"/>).</summary>
     public List<CharcoalPileData>? CharcoalPiles { get; set; }
 
@@ -197,6 +200,25 @@ public sealed class StationSaveData
     {
         /// <summary>The landmass cell and set of the garden's island as <c>int[3]</c> (cellX, cellZ, set).</summary>
         public int[]? Cell { get; set; }
+    }
+
+    /// <summary>What changed about one garden statue (see <see cref="Simulation.Garden.GardenStatues"/>).</summary>
+    public sealed class GardenStatueData
+    {
+        /// <summary>The statue's lower cell as <c>int[3]</c>.</summary>
+        public int[]? Cell { get; set; }
+
+        /// <summary>The item in its hands by content name; absent for none.</summary>
+        public string? Held { get; set; }
+
+        /// <summary>Whether its hands have closed for good.</summary>
+        public bool Sealed { get; set; }
+
+        /// <summary>Where its head is turned to from its body, radians.</summary>
+        public float HeadYaw { get; set; }
+
+        /// <summary>Where its head is lifted to, radians.</summary>
+        public float HeadPitch { get; set; }
     }
 
     /// <summary>One temporary web: its cell and the seconds it has left.</summary>

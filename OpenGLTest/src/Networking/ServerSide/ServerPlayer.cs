@@ -242,6 +242,9 @@ public sealed class ServerPlayer : IMobTarget
     /// signs' texts only when they moved.</summary>
     public int SignsSent { get; set; } = -1;
 
+    /// <summary>The <see cref="Simulation.Garden.GardenStatues.Version"/> the client was last sent.</summary>
+    public int StatuesSent { get; set; } = -1;
+
     /// <summary>What the player's magnifying glass searches the chests for; empty for nothing.</summary>
     public string ChestFilterTerm { get; set; } = "";
 

@@ -219,6 +219,9 @@ public class World
     /// server).</summary>
     internal TowerCollapseEffects? CollapseEffects { get; }
 
+    /// <summary>The show of a garden statue breaking (never built on a headless server).</summary>
+    internal StatueCrumbleEffects? StatueCrumbles { get; }
+
     internal FloorConqueredEffects? ConqueredEffects { get; }
 
     /// <summary>Where every component sends its sounds (played here, or queued for nearby players on a server).</summary>
@@ -325,6 +328,10 @@ public class World
     /// <summary>The Lost Gardens: their conquests (the other half of the site lock) and where they refuse building; a
     /// client's mirrors the ones players came near.</summary>
     public GardenManager Gardens { get; }
+
+    /// <summary>The Lost Gardens' statues: what they hold, where they look and how they crumble; a client's mirrors its
+    /// server's.</summary>
+    public GardenStatues Statues { get; }
 
     /// <summary>The webshot bow's temporary webs: strung and cleared where the world is authoritative, mirrored from the
     /// cells on a client; both draw them.</summary>
@@ -733,10 +740,15 @@ public class World
                 _falling, Edits.PopUnsupportedAt), _caveMobs);
             Gardens = new GardenManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
                 _falling, Edits.PopUnsupportedAt));
+            Statues = new GardenStatues(Gardens, _chunkManager, clientMode ? null : new TowerBlockWriter(_chunkManager,
+                _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt,
+                replaced: (x, y, z, before, after) => StatueCrumbles?.OnCellChanged(x, y, z, before, after)));
             _chunkManager.SiteLock = SiteLocks.Of(Pyramids, Gardens, mirrored: clientMode);
             if (_caveMobs != null && !clientMode) _caveMobs.SummonGuards = Pyramids.SummonGuards;
             if (!serverMode)
                 CollapseEffects = new TowerCollapseEffects(Camera, _debris, _chunkManager, _towers);
+            if (!serverMode)
+                StatueCrumbles = new StatueCrumbleEffects(Camera, _debris, _chunkManager, Statues);
             if (!serverMode)
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
             // The temporary webs, and the dens' living side (authoritative only); built before the persistence, which
@@ -1522,6 +1534,7 @@ public class World
         // A mirrored pour fills on between station snapshots
         _casting.AnimateMirrors((float)deltaTime);
         Stumps.Animate((float)deltaTime);
+        Statues.Animate((float)deltaTime);
         Taps.Animate((float)deltaTime, _chunkManager);
         _tapDrips.Update((float)deltaTime, this);
         ChestLids.Update((float)deltaTime, ChestPanel.OpenCell);
@@ -1556,6 +1569,7 @@ public class World
         Ambient.UpdateBossEffects((float)deltaTime);
         WormEffects?.Update((float)deltaTime, Sandworms);
         CollapseEffects?.Update((float)deltaTime);
+        StatueCrumbles?.Update((float)deltaTime);
         ConqueredEffects?.Update((float)deltaTime);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
@@ -1796,6 +1810,7 @@ public class World
             Ambient.UpdateBossEffects((float)deltaTime);
             WormEffects?.Update((float)deltaTime, Sandworms);
             CollapseEffects?.Update((float)deltaTime);
+            StatueCrumbles?.Update((float)deltaTime);
             ConqueredEffects?.Update((float)deltaTime);
         }
 

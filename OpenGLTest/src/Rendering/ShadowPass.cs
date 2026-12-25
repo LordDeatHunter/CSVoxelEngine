@@ -243,6 +243,9 @@ internal sealed class ShadowPass
         if (_owner.Rails.Scene is { } rail)
             foreach (var (mesh, skin, model) in _owner.Rails.Casters(rail, frustum, camera.Position))
                 AddCaster(mesh, skin, model, frustum);
+        // The garden's statues, whose blocks cast only their plinths
+        foreach (var piece in _owner.Statues.Gather(frustum, camera.Position))
+            AddCaster(piece.Mesh, piece.Skin, piece.Model, frustum);
         DrawMobCasters();
         mobZone.Dispose();
 

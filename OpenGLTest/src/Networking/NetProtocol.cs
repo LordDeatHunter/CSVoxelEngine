@@ -190,6 +190,9 @@ public enum NetMessage : byte
     /// <summary>Server to one client: no payload. The server refused the open glider its last <see cref="PlayerState"/>
     /// reported (none worn, a climb, a drop it does not allow, <c>GlideClaim</c>): the client folds it.</summary>
     GlideRefused = 113,
+    /// <summary>Server to one client: everything that changed about the Lost Gardens' statues (<see cref="StatueNetCodec"/>),
+    /// at join and whenever any of it does.</summary>
+    GardenStatues = 118,
 }
 
 /// <summary>
@@ -703,8 +706,10 @@ public static class NetFraming
     /// <see cref="NetMessage.PlayerState"/> ends with whether the player's glider is open (a byte), refused by
     /// <see cref="NetMessage.GlideRefused"/>; and each <see cref="NetMessage.PlayerList"/> entry carries, after the hook's
     /// look, which hook the player threw and which glider it holds open (two item ids, 0 for none). An older peer would
-    /// misread both frames.</summary>
-    public const int ProtocolVersion = 192;
+    /// misread both frames.
+    /// 194: <see cref="NetMessage.GardenStatues"/>, what the Lost Gardens' statues hold and where they look; an older client
+    /// would not know the message.</summary>
+    public const int ProtocolVersion = 194;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

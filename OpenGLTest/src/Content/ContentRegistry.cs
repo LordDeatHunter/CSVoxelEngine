@@ -182,6 +182,7 @@ public static class ContentRegistry
         EntityLoader.LoadEntities(assetsRoot);
         ChestModel.Load(assetsRoot);
         RailModels.Load(assetsRoot);
+        StatueModel.Load(assetsRoot);
         TreeSpeciesLoader.LoadTreeSpecies(Path.Combine(assetsRoot, "data", "trees"));
         StatusEffectLoader.LoadEffects(Path.Combine(assetsRoot, "data", "effects"));
         SpellPartLoader.LoadSpellParts(Path.Combine(assetsRoot, "data", "spell"));
@@ -666,6 +667,7 @@ public static class ContentRegistry
         EntityRegistry.Reset();
         ChestModel.Reset();
         RailModels.Reset();
+        StatueModel.Reset();
         TreeSpeciesRegistry.Reset();
         SpellPartRegistry.Reset();
         ArcanaRegistry.Reset();

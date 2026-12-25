@@ -225,9 +225,13 @@ internal sealed class ClientMirror
             // The server's lava hardening into its rock: steam, like a local hardening
             if (_clientMode && change.Id != 0 && BlockType.IsFluid(id) && BlockType.HardensToById[id] == change.Id)
                 _netHardened.Add(new Vector3(change.X, change.Y, change.Z));
-            // A defeated tower's collapse falling in: the same chips, thrown blocks and rumble as singleplayer's
+            // A defeated tower's collapse falling in: the same chips, thrown blocks and rumble as singleplayer's;
+            // and a garden statue breaking
             if (_clientMode)
+            {
                 _world.CollapseEffects?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
+                _world.StatueCrumbles?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
+            }
             if (BlockType.ById[change.Id]?.Renderer == BlockRenderer.Quern)
                 _querns.Ensure(change.X, change.Y, change.Z);
             // Chop damage belongs to the wood that was there (the server forgets it the same way)

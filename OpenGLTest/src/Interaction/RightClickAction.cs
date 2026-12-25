@@ -44,6 +44,7 @@ internal sealed class RightClickAction
         _clientMode = clientMode;
         Lantern = new Simulation.Lanterns.LanternInteraction(world, clientMode);
         Stump = new Simulation.Stumps.StumpInteraction(world, clientMode);
+        Statue = new Simulation.Garden.StatueInteraction(world, clientMode);
         Tap = new Simulation.Tapping.TapInteraction(world, clientMode);
         Taming = new Entities.Taming.TamingInteraction(world, clientMode);
         Dummy = new DummyInteraction(world, clientMode);
@@ -56,6 +57,9 @@ internal sealed class RightClickAction
     internal Simulation.Lanterns.LanternInteraction Lantern { get; }
 
     internal Simulation.Stumps.StumpInteraction Stump { get; }
+
+    /// <summary>The right-click on a Lost Garden statue: a gift laid into its hands or taken back.</summary>
+    internal Simulation.Garden.StatueInteraction Statue { get; }
 
     /// <summary>The right-click of a sap extractor on a tap hole.</summary>
     internal Simulation.Tapping.TapInteraction Tap { get; }
@@ -122,6 +126,7 @@ internal sealed class RightClickAction
         var endsHold = local.Inventory.HeldItem is { UseEndsHold: true };
         var handWasFull = local.Inventory.HeldItem != null;
         Interactions.VesselMoved = false;
+        Statue.Claimed = false;
         var claimed = TryUseSelected(maxDistance, local, out outcome, beginTimedUse: beginTimedUse);
         // A crucible or bucket is set down or lifted once a press: a held button would pick it straight back up
         if (Interactions.VesselMoved) IsHoldSpent = true;
@@ -139,6 +144,8 @@ internal sealed class RightClickAction
                 or MobUseKind.RefuseRidden or MobUseKind.Mount)
             IsHoldSpent = true;
         if (outcome == RightClickOutcome.Station && Dummy.Taken) IsHoldSpent = true;
+        // Nor does a statue give straight back what it was just given
+        if (Statue.Claimed) IsHoldSpent = true;
         if (outcome == RightClickOutcome.Pour)
             PourHoldCell = Interactions.LastPourCell;
         if (outcome == RightClickOutcome.Tap)
@@ -300,6 +307,14 @@ internal sealed class RightClickAction
         // so a chest goes on top of a machine, a chest or a door
         if (player.IsSneaking && player.Inventory.HeldItem is BlockItem)
             return TryPlace(maxDistance, player, allowPlace, out outcome);
+
+        // A garden statue takes one of the held item or gives back what it holds
+        if (Statue.TryUse(player, maxDistance))
+        {
+            LocalPlayer.PunchSwing();
+            outcome = RightClickOutcome.Station;
+            return true;
+        }
 
         // A stump takes a held log or gives its log back
         if (Stump.TryUse(player, maxDistance))
