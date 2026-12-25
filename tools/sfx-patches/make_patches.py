@@ -2015,6 +2015,64 @@ def _(i, k):
     return p
 
 
+# ---------------------------------------------------------------- the battle tower's end
+D3 = 146.83  # the altar's note; the film above it sings the same chord
+
+
+@group("altar_charge", 1, -19)
+def _(i, k):
+    # An altar of old stone filling with light for three seconds: a low chord that swells and climbs a fifth, air drawn in
+    # past the listener, and the motes ringing ever closer together. It stops dead where the beam breaks loose
+    full = 3250
+    swell = env([(0, 0), (500, 0.08), (1800, 0.32), (full - 40, 1), (full, 0)], "linear")
+    climb = env([(0, 0), (1600, 1.5), (full, 7)], "linear")
+    tone = lambda st, gain, shape="saw": L(f"tone{st}", {"type": "osc", "shape": shape, "hz": round(D3 * 2 ** (st / 12), 2), "unison": 7,
+                                                         "detune_cents": 18, "pitch_semitones": climb},
+                                           swell, gain, [lp(env([(0, 260), (1800, 900), (full, 4200)])),
+                                                         {"type": "chorus", "rate_hz": 0.8, "depth_ms": 3, "delay_ms": 13, "mix": 0.4}])
+    return patch("", [
+        tone(-12, -5), tone(0, -8), tone(7, -10), tone(12, -12, "triangle"),
+        L("drawn", noise("pink"), swell, -9, [bp(env([(0, 380), (1800, 1100), (full, 5200)]), 1.4), flutter(14, 4)]),
+        L("motes", parts("ping", env([(0, 4), (1500, 16), (full - 150, 95), (full, 0.5)]), (1500, 6200), (40, 190), chirp=3, jitter=10), swell, -9),
+        L("grit", parts("burst", env([(0, 10), (full, 60)]), (300, 1400), (8, 30)), swell, -17),
+    ], seed=1301, master=[hp(55), rev(0.5, 0.2, 900)])
+
+
+@group("altar_beam", 1, -16)
+def _(i, k):
+    # The light breaks loose: a crack of air, then a wide steady ray that hums and hisses for as long as it burns, with the
+    # film ringing where it is struck, and thins away at the end
+    burn = env([(0, 0), (12, 1), (320, 0.62), (3600, 0.5), (5000, 0)], "linear")
+    ray = lambda st, gain: L(f"ray{st}", {"type": "osc", "shape": "saw", "hz": round(D3 * 2 ** (st / 12), 2), "unison": 7, "detune_cents": 26,
+                                          "pitch_semitones": env([(0, 9), (170, 0), (3600, 0), (5000, -2)], "linear")},
+                             burn, gain, [lp(env([(0, 9000), (420, 2600), (3600, 1800), (5000, 500)])), flutter(17, 2.5),
+                                          {"type": "chorus", "rate_hz": 1.1, "depth_ms": 4, "delay_ms": 15, "mix": 0.45}])
+    film = L("film", modal("glass", 0.7, 0.5, 0.25, hz=D3 * 4, modes=16), gain=-6, start=150)
+    film["notes"] = [{"at_ms": 0, "semitones": 0}, {"at_ms": 360, "semitones": 7, "gain_db": -4}, {"at_ms": 730, "semitones": 12, "gain_db": -7}]
+    return patch("", [
+        L("crack", noise(), env([(0, 0), (2, 1), (60, 0.35), (420, 0)]), 1, [bp(env([(0, 5200), (420, 700)]), 0.6)]),
+        ray(-12, -3), ray(0, -6), ray(7, -9),
+        L("hiss", noise("pink"), burn, -12, [hp(2400), flutter(23, 3)]),
+        L("sizzle", parts("ping", env([(0, 160), (400, 40), (5000, 10)]), (3200, 9800), (8, 40), chirp=-2, jitter=12), burn, -14),
+        film,
+    ], seed=1303, master=[hp(50), shaper(2), rev(0.55, 0.2, 1300)])
+
+
+@group("dome_fade", 1, -20)
+def _(i, k):
+    # A sheet of light coming apart: glassy flecks by the hundred that thin out and climb as they go, over a held chord that
+    # loses its notes one by one. No crash: nothing of it falls
+    thin = env([(0, 0), (260, 1), (2200, 0.7), (4300, 0)], "linear")
+    held = lambda st, ms, gain: L(f"held{st}", {"type": "osc", "shape": "triangle", "hz": round(D3 * 2 ** (st / 12), 2), "unison": 5, "detune_cents": 14},
+                                  env([(0, 0), (400, 1), (ms, 0)], "linear"), gain,
+                                  [lp(env([(0, 2600), (ms, 900)])), {"type": "chorus", "rate_hz": 0.6, "depth_ms": 4, "delay_ms": 16, "mix": 0.5}])
+    return patch("", [
+        L("flecks", parts("ping", env([(0, 30), (500, 130), (2400, 75), (4200, 3)]), (1900, 7400), (50, 260), chirp=4, jitter=14), thin, -3),
+        L("dust", noise("pink"), thin, -16, [bp(env([(0, 2600), (4300, 7600)]), 0.9), flutter(9, 4)]),
+        held(12, 2200, -10), held(19, 3100, -11), held(24, 4200, -13),
+    ], seed=1305, master=[hp(180), rev(0.6, 0.3, 1900)])
+
+
 only = set(sys.argv[1:])
 for name, builders in G.items():
     if only and name not in only:
