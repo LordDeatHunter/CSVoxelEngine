@@ -17,6 +17,7 @@ using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
+using VoxelEngine.Status;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
@@ -186,7 +187,7 @@ internal sealed class LocalPlayer
     /// <summary>Forgets the walk cycle's previous position, so a whole load never reads as one step.</summary>
     internal void ForgetPreloadPosition() => _hasPrevCamPos = false;
 
-    private float _contactTimer;
+    private readonly ContactTicker _contact = new();
 
     private Vector3 _prevCamPos;
     private bool _hasPrevCamPos;
@@ -265,19 +266,22 @@ internal sealed class LocalPlayer
     // The eye the last health update saw: the lily pad rule needs the move's direction (LilyPads.CellsToBreak)
     private Vector3? _padPreviousEye;
 
-    // Standing against a cactus pricks: one tick per ContactDamage.TickSeconds while the body box
-    // touches one; leaving it (or going creative/flying) clears the partial tick. Singleplayer
-    // only: a client mirrors the server's pool, and a server's players tick their own
+    // A cactus pricks the body beside it, thorns the body moving through them (ContactTicker); creative and flying are
+    // immune. Singleplayer only: a client mirrors the server's pool, and a server's players tick their own
     // (ServerPlayer.TickStatus).
-    private void UpdateCactusContact(float deltaTime, ChunkManager chunkManager)
+    private void UpdateContact(float deltaTime, ChunkManager chunkManager)
     {
         if (_serverMode || _clientMode) return;
-        ContactDamage.Touches(chunkManager, Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f),
-            PlayerPhysics.PlayerRadius, PlayerPhysics.PlayerHeight, out var damage);
-        var tick = ContactDamage.Tick(ref _contactTimer, deltaTime, (int)damage,
-            !(Camera.IsCreative || Camera.IsFlying));
-        if (tick > 0)
-            _health.TakeDamage(tick, DamageSource.Cactus);
+        var immune = Camera.IsCreative || Camera.IsFlying;
+        var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
+        var touch = immune
+            ? default
+            : ContactDamage.Touching(chunkManager, feet, PlayerPhysics.PlayerRadius, PlayerPhysics.PlayerHeight);
+        var damage = _contact.Tick(deltaTime, touch, feet, out var carrier);
+        if (damage > 0)
+            _health.TakeDamage(damage, DamageSource.Cactus);
+        if (carrier != null)
+            StatusEffects.Apply(_health, immune, carrier.Effect!, carrier.EffectScale);
     }
 
     /// <summary>
@@ -748,7 +752,7 @@ internal sealed class LocalPlayer
         // Not while the player is still being set down somewhere: the cells there are only coming in
         _health.UpdateSuffocation(deltaTime, BodyCollision.HeadStuck(Camera.Position, chunkManager),
             Camera.IsImmune || Camera.Ride != null || Camera.Seat != null || !_spawnSettled || Arrival.IsArriving);
-        UpdateCactusContact(deltaTime, chunkManager);
+        UpdateContact(deltaTime, chunkManager);
         _health.Update(deltaTime);
         _health.UpdateRegen(deltaTime, Camera.IsSprinting, Camera.IsCreative || Camera.IsFlying);
         // Singleplayer only: a client mirrors its server's mana and a server ticks ServerPlayer.TickStatus

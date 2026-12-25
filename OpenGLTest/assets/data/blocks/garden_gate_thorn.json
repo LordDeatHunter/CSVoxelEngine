@@ -1,0 +1,10 @@
+{
+  // The center of a Lost Garden gate that a won fight opens: a coiled briar bristling with red hooks. Unbreakable.
+  // Placeholder art (USER_TODO.md).
+  "name": "Garden Gate Thorn",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_gate_thorn" } },
+  "sfx": "hit_plant",
+  "hasItem": false,
+  "loot": "none",
+  "unbreakable": true
+}

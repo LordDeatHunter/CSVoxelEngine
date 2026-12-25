@@ -14,7 +14,6 @@ using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Entities;
 using VoxelEngine.Graphics;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
@@ -112,8 +111,8 @@ public sealed record BlockType
     internal static bool[] BlocksSightById = new bool[256];
     internal static bool[] UntargetableById = new bool[256];
 
-    // Damage a body touching the block takes per contact tick (a cactus); 0 is harmless.
-    internal static float[] ContactDamageById = new float[256];
+    // What a body touching the block takes (a cactus, thorns); null is harmless.
+    internal static ContactProfile?[] ContactById = new ContactProfile?[256];
 
     // Whether the block is the reworked trees' wood (the tree_wood renderer), whose thickness
     // and parent direction live in the state byte. Read per voxel by the mesher's connection
@@ -372,9 +371,9 @@ public sealed record BlockType
     /// through <see cref="TargetableAt"/>.</summary>
     public bool Targetable { get; init; } = true;
 
-    /// <summary>Damage a body touching this block takes every <see cref="ContactDamage.TickSeconds"/>
-    /// (a cactus pricks for 1); 0 is harmless. Read through <see cref="ContactDamageAt"/>.</summary>
-    public float ContactDamage { get; init; }
+    /// <summary>What a body touching this block takes (its file's <c>contactDamage</c>: a cactus, thorns); null is
+    /// harmless. Read through <see cref="ContactOf"/>.</summary>
+    public ContactProfile? Contact { get; init; }
 
     /// <summary>Whether the block hides a neighboring full cube's face. Defaults to "the baked
     /// model is a full cube and it is not cutout", so it is only known after baking.</summary>
@@ -424,10 +423,15 @@ public sealed record BlockType
     /// The sway weight of a vertex at cell-space height <paramref name="cellY"/>: 1 on every
     /// swaying block that is not rooted (leaves), and on a rooted plant the eased (quadratic)
     /// fraction of the way from the model's own base to its own top, so a vertex on the cell's top
-    /// edge reads 1 rather than the 0 a bare <c>fract(y)</c> would give it.
+    /// edge reads 1 rather than the 0 a bare <c>fract(y)</c> would give it. A plant hanging from the cell above
+    /// (<see cref="SupportAbove"/>) is rooted at its top, so its weight grows downward instead.
     /// </summary>
-    public float SwayWeightAt(float cellY) =>
-        SwaysFromRoot ? MathUtils.EaseInQuad(MathUtils.InverseLerp(SwayBaseY, SwayTopY, cellY)) : 1f;
+    public float SwayWeightAt(float cellY)
+    {
+        if (!SwaysFromRoot) return 1f;
+        var fromBase = MathUtils.InverseLerp(SwayBaseY, SwayTopY, cellY);
+        return MathUtils.EaseInQuad(SupportAbove ? 1f - fromBase : fromBase);
+    }
 
     /// <summary>
     /// Which faces wear a climate-tinted tile and from which palette (grass, leaves), or null when
@@ -1125,8 +1129,8 @@ public sealed record BlockType
     /// <summary>Whether a ray may stop on the block (a temporary web is walked through like air).</summary>
     public static bool TargetableAt(ushort blockId) => !UntargetableById[blockId];
 
-    /// <summary>Damage a body touching the block takes per contact tick (0 when harmless).</summary>
-    public static float ContactDamageAt(ushort blockId) => ContactDamageById[blockId];
+    /// <summary>What a body touching the block takes (null when harmless).</summary>
+    public static ContactProfile? ContactOf(ushort blockId) => ContactById[blockId];
 
     /// <summary>Whether a block fully hides a neighboring full cube's face.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

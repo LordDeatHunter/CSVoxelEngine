@@ -1,0 +1,11 @@
+{
+  // The center of a Lost Garden gate that a solved puzzle opens: a big amber bud, still closed. Unbreakable. Its petals
+  // glow (textures/blocks_emissive). Placeholder art (USER_TODO.md).
+  "name": "Garden Gate Bud",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_gate_bud" } },
+  "emissive": 0.8,
+  "sfx": "hit_plant",
+  "hasItem": false,
+  "loot": "none",
+  "unbreakable": true
+}

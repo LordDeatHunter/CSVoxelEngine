@@ -1,0 +1,35 @@
+{
+  // A Lost Garden room's chest (blocks/garden_chest.json): supplies, some of the garden's own lights, now and then an orb
+  // or a magmasteel ingot, and seldom a piece of the zone's gear. No arcane ring: those wait in the treasury.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_supplies" } ] },
+    {
+      "rolls": { "min": 1, "max": 2 },
+      "entries": [
+        { "item": "item/mana_draught", "weight": 3 },
+        { "item": "item/bandage", "weight": 3, "count": { "min": 1, "max": 3 } },
+        { "item": "item/flint_arrow", "weight": 3, "count": { "min": 6, "max": 14 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.6,
+      "entries": [
+        { "item": "block/honey_mushroom", "weight": 3, "count": { "min": 1, "max": 3 } },
+        { "item": "block/glowfruit_vine", "weight": 3, "count": { "min": 2, "max": 4 } },
+        { "item": "block/amber_bellflower", "weight": 2, "count": { "min": 1, "max": 2 } }
+      ]
+    },
+    { "rolls": 1, "chance": 0.35, "entries": [ { "item": "item/orb_growth" }, { "item": "item/orb_light" }, { "item": "item/orb_earth" } ] },
+    { "rolls": 1, "chance": 0.25, "entries": [ { "item": "item/magmasteel_ingot" } ] },
+    {
+      "rolls": 1,
+      "chance": 0.15,
+      "entries": [
+        { "item": "item/magmasteel_cap", "rarity": { "min": "rare", "max": "epic" } },
+        { "item": "item/magmasteel_gloves", "rarity": { "min": "rare", "max": "epic" } },
+        { "item": "item/magmasteel_boots", "rarity": { "min": "rare", "max": "epic" } }
+      ]
+    }
+  ]
+}

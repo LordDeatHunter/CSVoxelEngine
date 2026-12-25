@@ -1,0 +1,73 @@
+{
+  // Raw aspects of the Lost Garden's blocks.
+  "things": {
+    "garden_turf": {
+      "earth": 8,
+      "growth": 12
+    },
+    "garden_earth": {
+      "earth": 12,
+      "growth": 6
+    },
+    "garden_stony_earth": {
+      "earth": 16,
+      "growth": 4
+    },
+    "garden_cobble": {
+      "earth": 16,
+      "growth": 4
+    },
+    "garden_leaves": {
+      "growth": 12
+    },
+    "garden_root": {
+      "growth": 12,
+      "earth": 6,
+      "time": 4
+    },
+    "garden_emblem_bloom": {
+      "earth": 12,
+      "growth": 8,
+      "light": 4
+    },
+    "garden_emblem_antler": {
+      "earth": 12,
+      "growth": 4,
+      "soul": 8
+    },
+    "amber_bellflower": {
+      "growth": 8,
+      "light": 12
+    },
+    "glowfruit_vine": {
+      "growth": 8,
+      "light": 8
+    },
+    "honey_mushroom": {
+      "growth": 8,
+      "light": 8
+    },
+    "honey_mushroom_pad": {
+      "growth": 12,
+      "light": 8,
+      "air": 4
+    },
+    "garden_thorns": {
+      "growth": 8,
+      "blood": 8
+    },
+    "garden_poison_thorns": {
+      "growth": 8,
+      "blood": 8,
+      "hunger": 4
+    },
+    "garden_chest": {
+      "growth": 8,
+      "earth": 4
+    },
+    "garden_treasury_chest": {
+      "growth": 8,
+      "light": 8
+    }
+  }
+}

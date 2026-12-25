@@ -1,0 +1,11 @@
+{
+  // Garden earth with fieldstones sunk in it, mixed into the Lost Garden's walls cell by cell. Site-locked until the
+  // garden is conquered. Placeholder art (USER_TODO.md).
+  "name": "Stony Garden Earth",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_stony_earth" } },
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "hardness": 4,
+  "tools": { "pickaxe": 0 },
+  "siteLocked": true
+}

@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
@@ -10,7 +11,8 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 
 /// <summary>
 /// Blocks and bodies over a loopback server: no player can set a solid block into another player or a mob, a player whose
-/// head is stuck in one smothers, and sand dropped from high up hurts the players and mobs under it.
+/// head is stuck in one smothers, sand dropped from high up hurts the players and mobs under it, and thorns prick the player
+/// walking through them.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -89,6 +91,36 @@ public sealed class EntityBlockServerTests : IDisposable
         _server.TickUntil(() => player.Status.Health < before, "the stuck head never smothered the player", 20);
 
         Assert.Equal(DamageSource.Suffocation, player.Status.LastSource);
+    }
+
+    [Fact]
+    public void PoisonThornsPrickAPlayerWalkingThroughThemAndItsClientSeesThePoison()
+    {
+        var (client, player) = _server.SurvivalMage("Ana");
+        using var _1 = client;
+        _server.TickFor(1.5);
+        var thorns = ContentRegistry.RequireBlock("garden_poison_thorns").Id;
+        var x = (int)MathF.Floor(player.Position.X);
+        var z = (int)MathF.Floor(player.Position.Z);
+        for (var i = 0; i < 6; i++)
+            _server.SetCell(x + i, _server.FloorY + 1, z, thorns);
+        var start = new Vector3(x + 0.5f, _server.FloorY + 1 + Camera.EyeHeight, z + 0.5f);
+
+        // Standing in them costs nothing
+        player.Position = start;
+        var before = player.Status.Health;
+        _server.TickFor(2);
+        Assert.Equal(before, player.Status.Health);
+
+        for (var step = 0; step < 50 && player.Status.Health == before; step++)
+        {
+            player.Position = start + new Vector3(step * 0.1f, 0f, 0f);
+            _server.Tick();
+        }
+        Assert.True(player.Status.Health < before, "the thorns never pricked the walking player");
+        Assert.Equal(DamageSource.Cactus, player.Status.LastSource);
+        var poison = StatusEffectRegistry.Require("poison").Bit;
+        _server.TickUntil(() => (_server.InboxOf(client).EffectMask & poison) != 0, "the client never heard of the poison", 20);
     }
 
     [Fact]

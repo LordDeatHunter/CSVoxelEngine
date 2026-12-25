@@ -1,0 +1,15 @@
+{
+  // The relief at the Lost Garden's entrance that says the Antlered One waits below: a stag's skull and antlers, cut deep into
+  // a stone block, its amber inlay glowing (textures/blocks_emissive). Site-locked until the garden is conquered.
+  // Placeholder art (USER_TODO.md).
+  "name": "Antler Emblem",
+  "model": {
+    "parent": "block/cube_bottom_top",
+    "textures": { "top": "garden_carved_stone", "bottom": "garden_carved_stone", "side": "garden_emblem_antler" }
+  },
+  "emissive": { "strength": 1.4, "tiles": ["garden_emblem_antler"] },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

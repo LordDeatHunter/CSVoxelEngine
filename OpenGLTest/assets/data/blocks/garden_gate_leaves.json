@@ -1,0 +1,15 @@
+{
+  // The leaves of a Lost Garden gate: eight of them round one center cell that shows what opens it (garden_gate_lock,
+  // _bud, _thorn or _symbol). Unbreakable; only the gate itself takes them away. Darker than the walls' garden_leaves and
+  // set with amber buds. Placeholder art (USER_TODO.md).
+  "name": "Garden Gate Leaves",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_gate_leaves" } },
+  "cutout": true,
+  "cullSelf": true,
+  "castsAO": false,
+  "light": { "passes": true },
+  "sfx": "hit_plant",
+  "hasItem": false,
+  "loot": "none",
+  "unbreakable": true
+}

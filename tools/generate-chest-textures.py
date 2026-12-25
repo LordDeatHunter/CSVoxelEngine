@@ -80,10 +80,15 @@ SLATE = ramp("33313c 423f4b 524e5b 665f69 79717a 908993")
 COPPER = ramp("613d34 754a3c 8e5d47 a57355 ba8d69 d4a982")
 FROST = ramp("495867 586d7d 718696 8ca1ad a5b9c0 c3d1d2")
 TEAL = ramp("33484d 435d60 527572 678e87 82a79b a6c8b5")
+# The Lost Garden's: damp old boards, the vine that binds them, and the treasury's red heartwood under amber
+DAMP = ramp("33261a 463421 5c462b 735a37 8b7046 a88b5a")
+VINE = ramp("223a19 30521f 436c28 588734 74a344 97c25e")
+HEARTWOOD = ramp("3c1f18 52291d 6b3825 844a2d 9f6138 bf8149")
+AMBER = ramp("6e3a10 945213 bd7018 dc9128 f2b445 ffdb85")
 
 
-def finish(boards, band, clasp, motif, metal=False):
-    return dict(body=boards, trim=band, latch=clasp, motif=motif, metal=metal)
+def finish(boards, band, clasp, motif, metal=False, overgrown=False):
+    return dict(body=boards, trim=band, latch=clasp, motif=motif, metal=metal, overgrown=overgrown)
 
 
 VARIANTS = {
@@ -95,7 +100,14 @@ VARIANTS = {
     "ruin_sky": finish(FROST, BRASS, FROST, "ruin_sky"),
     "ruin_hell": finish(ASH, SLATE, COPPER, "ruin_hell"),
     "volcanic": finish(SLATE, COPPER, BRASS, "volcanic", True),
+    "garden": finish(DAMP, VINE, BRASS, "garden", overgrown=True),
+    "garden_treasury": finish(HEARTWOOD, AMBER, VINE, "garden_treasury", overgrown=True),
 }
+
+# What grows over a garden chest: pale roots up from the ground (column, the row they reach) and moss hanging off the lid
+PALE_ROOT = ramp("5d432b 94734a b8975f")
+ROOTS = ((8, 17), (1, 12), (21, 14), (25, 19))
+MOSS_DRIP = (2, 3, 1, 1, 2, 4, 3, 1, 0, 1, 2, 1, 0, 2, 3, 2, 1)
 
 
 def paint(width, height, texel):
@@ -126,6 +138,8 @@ SIGILS = {
     "ruin_sky": ("#....#", "##..##", ".####.", "..##..", ".####.", "..##.."),
     "ruin_hell": ("...#..", ".#.##.", ".####.", "##.###", "##..##", ".####."),
     "volcanic": ("..##..", "#....#", "..##..", ".####.", ".#..#.", "##..##"),
+    "garden": ("...###", ".#####", ".####.", "####..", ".##...", "#....."),
+    "garden_treasury": ("#.##.#", ".####.", "##..##", "##..##", ".####.", "#.##.#"),
 }
 
 
@@ -139,6 +153,18 @@ def binding(pal, edge, along):
     return band[(3, 4, 2, 1)[edge - 3] - (along % 13 in (7, 8))]
 
 
+def growth(x, row, face):
+    """The root or moss texel of an overgrown chest's side, or None where its boards show."""
+    drip = MOSS_DRIP[(x + face * 5) % len(MOSS_DRIP)]
+    if row < drip:
+        return VINE[4 if row == 0 else 2 if row == drip - 1 else 3]
+    for i, (column, reach) in enumerate(ROOTS):
+        at = (column + face * 3) % 26 + ((row + 2 * i) // 6 % 2)
+        if row >= reach and x in (at, at + 1):
+            return PALE_ROOT[(2 if row % 5 else 1) if x == at else 0]
+    return None
+
+
 def side_face(pal, width, height, seed, lid):
     body, trim = pal["body"], pal["trim"]
     face = seed % 10
@@ -148,6 +174,9 @@ def side_face(pal, width, height, seed, lid):
         row = y if lid else y + 8
         if row == 8:
             return body[0]
+        grown = growth(x, row, face) if pal["overgrown"] else None
+        if grown and not (face == 1 and e >= 10 and row >= 4):
+            return grown
         if face == 1 and 4 <= row <= 14 and e >= 10 + max(0, row - 12, 6 - row):
             # Cast shadow, inset stepped lock plate and two screws.
             if e == 10 and row in (7, 11):
@@ -172,6 +201,10 @@ def top_face(pal, size, seed):
 
     def texel(x, y):
         u, v = min(x, 27 - x), min(y, 27 - y)
+        # Moss creeping in over an overgrown lid's edges, deepest in two corners
+        creep = MOSS_DRIP[(x * 3 + y * 5) % len(MOSS_DRIP)] + (4 if (x < 14) == (y < 14) else 0)
+        if pal["overgrown"] and u + v < creep + 1:
+            return VINE[4 if (x + 2 * y) % 5 == 0 else 3 if u + v < creep - 1 else 2]
         if 3 <= u <= 6:
             return binding(pal, u, y)
         if motif:

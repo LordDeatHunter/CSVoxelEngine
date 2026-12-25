@@ -334,6 +334,22 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   glow mask `entities_emissive/frost_wisp.png` (the fire wisp's, on the frostburn ramp) and `items/frost_bolt.png` (the
   firebolt on that ramp), all repaints from `tools/generate-frost-lands-art.py`: both mobs want a skin drawn for them
   (the stalker's coat is noisy where the jungle's leaf dapple was), and better a shape of their own.
+- [ ] **Lost Garden walls and floor** — `blocks/garden_earth.png`, `garden_loose_earth.png`, `garden_stony_earth.png`,
+  `garden_cobble.png`, `garden_turf_top.png`, `garden_turf_side.png`, `garden_leaves.png` (cutout) with
+  `garden_leaves_fringe.png`, `garden_root_side.png` and `garden_root_end.png`, all from
+  `tools/generate-garden-blocks-art.py`. Keep them seamless, the four earth and stone tiles on one shared earth and close in
+  brightness so they mix cell by cell, the greens warm (nothing tints them), and the loose earth the plain one with a tell.
+- [ ] **Lost Garden gates and emblems** — `blocks/garden_gate_leaves.png` (a cutout, eroded by alpha when a gate opens),
+  `garden_gate_lock.png`, `_bud.png`, `_thorn.png`, `_symbol.png`, `garden_emblem_bloom.png`, `garden_emblem_antler.png` and
+  `garden_carved_stone.png` (same generator). A center must say at a glance what opens its gate, an emblem read from ten
+  blocks away. The bud, the symbol and the emblems have glow masks of the same name in `blocks_emissive/`.
+- [ ] **Lost Garden lights** — `blocks/amber_bellflower.png`, `glowfruit_vine.png` (meets itself top to bottom),
+  `honey_mushroom.png` (cutouts) and `honey_mushroom_cap.png`, `_rim.png` (the pad shows its top 8 rows), `_gills.png`,
+  `_stem.png` (same generator), with glow masks for all but the gills and the stem.
+- [ ] **Thorns** — `blocks/garden_thorns.png` and `garden_poison_thorns.png` (same generator): one tangle in two palettes,
+  cutouts that go on across the cell's edges; keep the poison one's violet tips.
+- [ ] **Lost Garden statue rubble** — `blocks/garden_statue_stone.png` and `garden_statue_face.png` (same generator; the
+  face is the 16x18 crop at texel 8,7 that `models/block/broken_statue.json` draws).
 - [ ] **Pyramid tiles** — `blocks/pyramid_bricks.png`, `pyramid_bricks_carved_1.png`..`_3.png`, `pyramid_tiles.png`,
   `pyramid_pillar.png`, `pyramid_pillar_top.png`, `dart_trap.png`, `spike_trap.png`, `spike_trap_spikes.png` (a cutout
   on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `sarcophagus_foot_top.png`, `_side.png`,
@@ -564,6 +580,12 @@ The gate and altar top are made by `tools/generate-tower-lock-textures.py`: re-r
   (`chest.skin`: `chest_ruin_underground`) and its `chest_ruin_underground_*` tiles; same layouts as the other chests
  . Repoint `tower_chest.json`'s `chest.skin` and textures when they land.
 
+### Lost Garden chests
+
+- [ ] **Garden and treasury chests** — `chests/chest_garden.png`, `chest_garden_treasury.png` and their six
+  `blocks/chest_garden*_*.png` tiles each, two variants of `tools/generate-chest-textures.py` (damp boards bound in vine; red
+  heartwood bound in amber; roots and moss over both). Same layouts as the other chests; drop the variants when they land.
+
 ### Desert pyramid chest
 
 - [ ] **Pyramid chest** — `chests/chest_pyramid.png` and `chest_pyramid_{front,back,left,right,top,bottom}.png`. The
@@ -720,6 +742,10 @@ the placeholders back (`--check` compares).
 - [ ] **Pyramid map icon** — `map/pyramid.png` (32x32, a stepped pyramid, lit left face and shaded right, a dark
   doorway) from `tools/generate-pyramid-map-icon.py`, the mark a found pyramid, or one marked with a pyramid map, leaves on the map. Drawn at half size,
   so keep it bold and unlike the tower and the volcano; then delete the generator.
+
+- [ ] **Lost Garden map art** — `map/lost_garden.png` (32x32, a grassy hill with a leafed doorway) and the item sprite
+  `items/lost_garden_map.png` (the tower map's parchment, read from `tower_map.png`, the same hill and the red X), both from
+  `tools/generate-lost-garden-map-art.py`. The pin is drawn at half size, so keep it bold; then delete the generator.
 
 - [ ] **Tamed animal map icon** — `map/tamed.png` (32x32, a rose paw print, 5 colors) from
   `tools/generate-tamed-map-icon.py`. Drawn at half size, so keep it bold; then delete the generator.

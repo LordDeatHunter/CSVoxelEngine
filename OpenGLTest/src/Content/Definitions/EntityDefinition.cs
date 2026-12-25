@@ -49,6 +49,10 @@ public sealed class EntityDefinition
     /// <summary>Whether lava never burns this entity (a body of molten rock). Omitted is false: it burns like any mob.</summary>
     public bool LavaProof { get; set; }
 
+    /// <summary>Whether blocks that prick mobs (thorns, a block's <c>contactDamage.hurtsMobs</c>) spare this entity: neither
+    /// their damage nor their effect reaches it (the lost garden's own mobs and bosses). Omitted is false.</summary>
+    public bool ThornProof { get; set; }
+
     /// <summary>Whether this entity is pure ambience (a pollen mote, a firefly): no health, never hurt, never
     /// hit-tested by a swing, a throw or a spell, no healthbar. Needs no <c>loot</c>. Omitted is false.</summary>
     public bool Ambient { get; set; }

@@ -90,7 +90,7 @@ internal static class BlockTables
         BlockType.SinkById = new float[idCount];
         BlockType.BlocksSightById = new bool[idCount];
         BlockType.UntargetableById = new bool[idCount];
-        BlockType.ContactDamageById = new float[idCount];
+        BlockType.ContactById = new ContactProfile?[idCount];
         BlockType.TreeWoodById = new bool[idCount];
         BlockType.FullCubeById = new bool[idCount];
         BlockType.PixelRimById = new bool[idCount];

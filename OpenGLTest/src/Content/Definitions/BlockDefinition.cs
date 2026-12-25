@@ -4,7 +4,6 @@ using VoxelEngine.Audio;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
@@ -171,11 +170,12 @@ public sealed class BlockDefinition
     public bool? Targetable { get; set; }
 
     /// <summary>
-    /// Damage a body overlapping the block takes every <see cref="ContactDamage.TickSeconds"/>
-    /// while it touches it (a cactus pricks for 1). 0 (the default) means harmless. Read only for
-    /// a body's own box, never for the block it stands on top of.
+    /// What a body touching the block takes (<see cref="ContactDamageDefinition"/>): a number is the damage a player takes
+    /// every <see cref="Entities.ContactDamage.TickSeconds"/> while the touch lasts (a cactus pricks for 1), an object
+    /// also says how often, whether only a moving body is pricked, whether mobs are too and which status effect a prick
+    /// applies (thorns). Omitted is harmless. Read only for a body's own box, never for the block it stands on top of.
     /// </summary>
-    public float? ContactDamage { get; set; }
+    public ContactDamageDefinition? ContactDamage { get; set; }
 
     /// <summary>
     /// Whether the block springs a landing body back up (a slime block): the landing bills no fall

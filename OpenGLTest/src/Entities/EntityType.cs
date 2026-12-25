@@ -53,6 +53,10 @@ public sealed class EntityType
     /// <summary>Whether lava never burns this kind (the entity file's <c>lavaProof</c>); false by default.</summary>
     public bool LavaProof { get; init; }
 
+    /// <summary>Whether blocks that prick mobs (thorns) spare this kind (the entity file's <c>thornProof</c>); false by
+    /// default.</summary>
+    public bool ThornProof { get; init; }
+
     /// <summary>Whether the kind is pure ambience (the entity file's <c>ambient</c>): <see cref="Mob.IsAmbient"/>.
     /// False by default.</summary>
     public bool Ambient { get; init; }

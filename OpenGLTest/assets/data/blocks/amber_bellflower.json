@@ -1,0 +1,20 @@
+{
+  // The Lost Garden's lantern: a blossom hung mouth down from a ceiling or a leaf (support "above"), swaying from its stem,
+  // in the soft yellow of a brazier. Drops itself, so it decorates a player's own halls. Placeholder art (USER_TODO.md).
+  "name": "Amber Bellflower",
+  "description": "Hangs under a block and lights the room.",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cross", "textures": { "cross": "amber_bellflower" } },
+  "emissive": 1.8,
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "emission": 14, "color": [255, 204, 136], "passes": true, "natural": true },
+  "needsSupport": true,
+  "support": "above",
+  "blocksSight": false,
+  "hitbox": { "min": [0.1875, 0, 0.1875], "max": [0.8125, 1, 0.8125] }
+}

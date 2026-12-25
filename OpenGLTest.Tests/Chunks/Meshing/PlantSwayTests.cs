@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Blocks;
@@ -9,8 +10,8 @@ namespace VoxelEngine.Tests.Chunks.Meshing;
 /// <summary>
 /// Rooted plants keep their roots: a swaying block whose model is not a full cube (tall grass,
 /// a shrub, a flower) carries a per-vertex sway weight that eases from nothing at the model's
-/// own base to full at its own top, while a swaying full cube (canopy leaves) keeps the uniform
-/// full sway it always had. The weight rides the vertex alpha of a swaying vertex
+/// own base to full at its own top (from its top down for a plant hanging from the cell above), while a swaying full
+/// cube (canopy leaves) keeps the uniform full sway it always had. The weight rides the vertex alpha of a swaying vertex
 /// (<see cref="Vertex.SwayWeight"/>).
 /// </summary>
 public sealed class PlantSwayTests
@@ -47,7 +48,7 @@ public sealed class PlantSwayTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void ARootedPlantSwaysFromNothingAtItsBaseToFullAtItsTip(bool greedy)
+    public void ARootedPlantSwaysFromNothingAtItsRootToFullAtItsFreeEnd(bool greedy)
     {
         var plants = SwayingBlocks(rooted: true).Where(p => !IsStackHalf(p)).ToList();
         Assert.NotEmpty(plants);
@@ -60,16 +61,18 @@ public sealed class PlantSwayTests
             var baseY = vertices.Min(v => v.Position.Y);
             var tipY = vertices.Max(v => v.Position.Y);
             Assert.True(tipY > baseY, $"{plant.Name} has no height to sway over");
-            Assert.All(vertices.Where(v => v.Position.Y == baseY),
+            // A plant hanging from the cell above holds on at its top and swings at its lower end
+            var (rootY, freeY) = plant.SupportAbove ? (tipY, baseY) : (baseY, tipY);
+            Assert.All(vertices.Where(v => v.Position.Y == rootY),
                 v => Assert.Equal(0f, v.SwayWeight));
-            Assert.All(vertices.Where(v => v.Position.Y == tipY),
+            Assert.All(vertices.Where(v => v.Position.Y == freeY),
                 v => Assert.Equal(1f, v.SwayWeight));
 
-            // Never less sway higher up the plant
-            var byHeight = vertices.OrderBy(v => v.Position.Y).ToList();
-            for (var i = 1; i < byHeight.Count; i++)
-                Assert.True(byHeight[i].SwayWeight >= byHeight[i - 1].SwayWeight,
-                    $"{plant.Name}: weight drops between y {byHeight[i - 1].Position.Y} and {byHeight[i].Position.Y}");
+            // Never less sway farther from the root
+            var outward = vertices.OrderBy(v => MathF.Abs(v.Position.Y - rootY)).ToList();
+            for (var i = 1; i < outward.Count; i++)
+                Assert.True(outward[i].SwayWeight >= outward[i - 1].SwayWeight,
+                    $"{plant.Name}: weight drops between y {outward[i - 1].Position.Y} and {outward[i].Position.Y}");
         }
     }
 
@@ -128,17 +131,18 @@ public sealed class PlantSwayTests
     }
 
     [Fact]
-    public void TheLowerHalfOfAPlantBarelyMoves()
+    public void TheRootedHalfOfAPlantBarelyMoves()
     {
         foreach (var plant in SwayingBlocks(rooted: true))
         {
             var mid = (plant.SwayBaseY + plant.SwayTopY) * 0.5f;
-            // Eased, not linear: below half sway at half height, and rising all the way up
+            // Eased, not linear: below half sway at half height, and rising all the way to the free end
             Assert.True(plant.SwayWeightAt(mid) < 0.5f, $"{plant.Name} sways linearly");
             var previous = -1f;
             for (var i = 0; i <= 32; i++)
             {
-                var w = plant.SwayWeightAt(plant.SwayBaseY + (plant.SwayTopY - plant.SwayBaseY) * i / 32f);
+                var fromRoot = (plant.SwayTopY - plant.SwayBaseY) * i / 32f;
+                var w = plant.SwayWeightAt(plant.SupportAbove ? plant.SwayTopY - fromRoot : plant.SwayBaseY + fromRoot);
                 Assert.True(w >= previous, $"{plant.Name}: weight drops at step {i}");
                 previous = w;
             }

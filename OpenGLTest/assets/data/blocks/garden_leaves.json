@@ -1,0 +1,15 @@
+{
+  // A dense wall of leaves in the Lost Garden. It belongs to no tree species, so it never decays, and unlike a canopy's
+  // leaves it is solid (no movementSpeed) and still. Site-locked until the garden is conquered. Untinted. Placeholder art
+  // (USER_TODO.md).
+  "name": "Garden Leaves",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_leaves" } },
+  "sfx": "hit_plant",
+  "hardness": 1,
+  "cutout": true,
+  "fringe": "garden_leaves_fringe",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "siteLocked": true
+}

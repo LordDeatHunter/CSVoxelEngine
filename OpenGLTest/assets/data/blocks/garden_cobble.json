@@ -1,0 +1,10 @@
+{
+  // Mossy fieldstone with earth pressed into its joints: the built parts of the Lost Garden's walls. Site-locked until
+  // the garden is conquered. Placeholder art (USER_TODO.md).
+  "name": "Garden Cobble",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_cobble" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

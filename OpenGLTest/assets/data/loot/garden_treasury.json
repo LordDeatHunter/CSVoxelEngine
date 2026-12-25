@@ -1,0 +1,39 @@
+{
+  // The Lost Garden's treasury chest (blocks/garden_treasury_chest.json), behind its boss: always a piece of the magmasteel
+  // kit, ingots, a trinket and a greater orb, with a few of the garden's lights and the best odds of an arcane ring.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_supplies" } ] },
+    { "rolls": 1, "entries": [ { "item": "item/magmasteel_ingot", "count": { "min": 3, "max": 6 } } ] },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/magmasteel_cap", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/magmasteel_tunic", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/magmasteel_pants", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/magmasteel_boots", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/magmasteel_gloves", "rarity": { "min": "epic", "max": "legendary" } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/amulet_of_vigor", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/gold_ring", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/feather_charm", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/fire_charm", "rarity": { "min": "epic", "max": "legendary" } }
+      ]
+    },
+    { "rolls": 1, "entries": [ { "item": "item/greater_orb_growth" }, { "item": "item/greater_orb_light" }, { "item": "item/greater_orb_earth" } ] },
+    { "rolls": { "min": 1, "max": 2 }, "entries": [ { "item": "item/mana_draught" } ] },
+    {
+      "rolls": 2,
+      "entries": [
+        { "item": "block/amber_bellflower", "count": { "min": 2, "max": 4 } },
+        { "item": "block/glowfruit_vine", "count": { "min": 3, "max": 6 } },
+        { "item": "block/honey_mushroom", "count": { "min": 2, "max": 4 } },
+        { "item": "block/honey_mushroom_pad" }
+      ]
+    },
+    { "rolls": 1, "chance": 0.35, "entries": [ { "table": "rings_arcane" } ] }
+  ]
+}

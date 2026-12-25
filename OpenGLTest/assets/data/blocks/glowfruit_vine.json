@@ -1,0 +1,21 @@
+{
+  // A vine of the Lost Garden strung with small glowing fruit: each cell hangs from the block or the vine above it, and a
+  // body in it climbs. No sway, so a long strand keeps its joints. Drops itself. Placeholder art (USER_TODO.md).
+  "name": "Glowfruit Vine",
+  "description": "Hangs under a block. Climb it with Space and crouch to slide down.",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cross", "textures": { "cross": "glowfruit_vine" } },
+  "emissive": 1.5,
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "emission": 10, "passes": true, "natural": true },
+  "needsSupport": true,
+  "support": "above",
+  "hangsFromItself": true,
+  "climbable": true,
+  "blocksSight": false,
+  "hitbox": { "min": [0.25, 0, 0.25], "max": [0.75, 1, 0.75] }
+}

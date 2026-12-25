@@ -1,0 +1,47 @@
+{
+    // A mushroom one block wide: a stem, a broad cap with gills under it and a low crown the body lands on. The cap comes
+    // first, so its tile is the block's own (debris, the mining pop).
+    "textures": {
+        "particle": "#cap",
+        "cap": "honey_mushroom_cap",
+        "rim": "honey_mushroom_rim",
+        "gills": "honey_mushroom_gills",
+        "stem": "honey_mushroom_stem"
+    },
+    "elements": [
+        {
+            "from": [1, 6, 1],
+            "to": [15, 10, 15],
+            "faces": {
+                "north": { "texture": "#rim", "uv": [1, 0, 15, 4] },
+                "south": { "texture": "#rim", "uv": [1, 0, 15, 4] },
+                "west": { "texture": "#rim", "uv": [1, 0, 15, 4] },
+                "east": { "texture": "#rim", "uv": [1, 0, 15, 4] },
+                "up": { "texture": "#cap" },
+                "down": { "texture": "#gills" }
+            }
+        },
+        {
+            "from": [3, 10, 3],
+            "to": [13, 12, 13],
+            "faces": {
+                "north": { "texture": "#rim", "uv": [3, 0, 13, 2] },
+                "south": { "texture": "#rim", "uv": [3, 0, 13, 2] },
+                "west": { "texture": "#rim", "uv": [3, 0, 13, 2] },
+                "east": { "texture": "#rim", "uv": [3, 0, 13, 2] },
+                "up": { "texture": "#cap" }
+            }
+        },
+        {
+            "from": [5, 0, 5],
+            "to": [11, 6, 11],
+            "faces": {
+                "north": { "texture": "#stem" },
+                "south": { "texture": "#stem" },
+                "west": { "texture": "#stem" },
+                "east": { "texture": "#stem" },
+                "down": { "texture": "#stem" }
+            }
+        }
+    ]
+}

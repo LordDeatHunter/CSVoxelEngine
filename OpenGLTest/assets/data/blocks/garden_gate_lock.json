@@ -1,0 +1,10 @@
+{
+  // The center of a Lost Garden gate that a small key opens: an old bronze keyhole plate grown into the leaves.
+  // Unbreakable. Placeholder art (USER_TODO.md).
+  "name": "Garden Gate Lock",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_gate_lock" } },
+  "sfx": "hit_plant",
+  "hasItem": false,
+  "loot": "none",
+  "unbreakable": true
+}

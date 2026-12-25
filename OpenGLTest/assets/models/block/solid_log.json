@@ -1,0 +1,52 @@
+{
+    // A whole log lying along Z (the engine's authored facing, north), for a facing block that is not tree wood. A facing
+    // block's model may carry no face covering a whole cell side, so the cube is split into four quarters along x = 8 and
+    // z = 8, their buried faces left out. #side is the bark, its grain along the log: the default UVs of the top and bottom
+    // do that already, the west and east faces turn theirs by 90 degrees as models/block/hollow_log.json does. #end is the
+    // cut. Each element lists a #side face first, since the baker takes the block's own tile from the first quad.
+    "textures": {
+        "particle": "#side"
+    },
+    "elements": [
+        {
+            "from": [0, 0, 0],
+            "to": [8, 16, 8],
+            "faces": {
+                "west": { "texture": "#side", "cullface": "west", "uv": [0, 8, 16, 0], "rotation": 90 },
+                "up": { "texture": "#side", "cullface": "up" },
+                "down": { "texture": "#side", "cullface": "down" },
+                "north": { "texture": "#end", "cullface": "north" }
+            }
+        },
+        {
+            "from": [0, 0, 8],
+            "to": [8, 16, 16],
+            "faces": {
+                "west": { "texture": "#side", "cullface": "west", "uv": [0, 16, 16, 8], "rotation": 90 },
+                "up": { "texture": "#side", "cullface": "up" },
+                "down": { "texture": "#side", "cullface": "down" },
+                "south": { "texture": "#end", "cullface": "south" }
+            }
+        },
+        {
+            "from": [8, 0, 0],
+            "to": [16, 16, 8],
+            "faces": {
+                "east": { "texture": "#side", "cullface": "east", "uv": [0, 0, 16, 8], "rotation": 90 },
+                "up": { "texture": "#side", "cullface": "up" },
+                "down": { "texture": "#side", "cullface": "down" },
+                "north": { "texture": "#end", "cullface": "north" }
+            }
+        },
+        {
+            "from": [8, 0, 8],
+            "to": [16, 16, 16],
+            "faces": {
+                "east": { "texture": "#side", "cullface": "east", "uv": [0, 8, 16, 16], "rotation": 90 },
+                "up": { "texture": "#side", "cullface": "up" },
+                "down": { "texture": "#side", "cullface": "down" },
+                "south": { "texture": "#end", "cullface": "south" }
+            }
+        }
+    ]
+}

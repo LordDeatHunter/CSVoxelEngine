@@ -6,8 +6,9 @@ using Xunit;
 namespace VoxelEngine.Tests.Player;
 
 /// <summary>
-/// The slime block's bounce: a body that lands on one is sprung back up and never billed fall
-/// damage (the tracker's cushioned landing), where the same fall onto stone stops dead.
+/// The bounce of a slime block and of a low pad (the honey mushroom's, whose top lies inside its cell): a body that lands
+/// on one is sprung back up and never billed fall damage (the tracker's cushioned landing), where the same fall onto stone
+/// stops dead.
 /// </summary>
 public sealed class SlimeBlockTests
 {
@@ -47,11 +48,13 @@ public sealed class SlimeBlockTests
         return (rebound, camera.IsGrounded);
     }
 
-    [Fact]
-    public void ALandingOnASlimeBlockSpringsBackUpAndSettles()
+    [Theory]
+    [InlineData("slime_block")]
+    [InlineData("honey_mushroom_pad")]
+    public void ALandingOnABounceBlockSpringsBackUpAndSettles(string block)
     {
-        var (rebound, rested) = Drop(ContentRegistry.RequireBlock("slime_block").Id);
-        Assert.True(rebound > 1f, $"the body never bounced: {rebound}");
+        var (rebound, rested) = Drop(ContentRegistry.RequireBlock(block).Id);
+        Assert.True(rebound > 1f, $"the body never bounced off {block}: {rebound}");
         Assert.True(rested, "the bounces never died out");
     }
 
@@ -88,9 +91,8 @@ public sealed class SlimeBlockTests
     }
 
     [Fact]
-    public void OnlyTheSlimeBlockCarriesTheBounceFlag()
+    public void PlainGroundAndAirNeverBounce()
     {
-        Assert.True(BlockType.BouncesAt(ContentRegistry.RequireBlock("slime_block").Id));
         Assert.False(BlockType.BouncesAt(ContentRegistry.RequireBlock("stone").Id));
         Assert.False(BlockType.BouncesAt(BlockType.Air));
     }
