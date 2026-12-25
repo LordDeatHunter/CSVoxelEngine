@@ -14,7 +14,7 @@ internal static class ScenarioGarden
 {
     /// <summary>What the step's <c>at</c> may name: three views from outside, a space of a floor, or a closed gate.</summary>
     internal static readonly string[] Places =
-        ["air", "tree", "mouth", "entrance", "hub", "hall", "room", "stair", "gate", "approach", "bosshall", "treasury"];
+        ["air", "hill", "mouth", "entrance", "hub", "hall", "room", "stair", "gate", "approach", "bosshall", "treasury"];
 
     /// <summary>The eye and the look, in degrees, of the place: a view of the hill from the open air, or a stand in the
     /// <paramref name="index"/>th space (or before the gate) of that kind on <paramref name="floor"/>, looking across
@@ -27,7 +27,7 @@ internal static class ScenarioGarden
         return place switch
         {
             "air" => Look(site, (-110, 55), site.BaseY + 50, (0, 0), site.BaseY + 30),
-            "tree" => Look(site, (-60, -45), site.TopY - 5, (0, 0), site.TopY - 25),
+            "hill" => Look(site, (-85, -45), site.BaseY + 14, (-20, 0), site.BaseY + 16),
             "mouth" => Look(site, (GardenMouth.FaceU - 14, 0), site.BaseY + 3, (GardenMouth.FaceU, 0), site.BaseY + 4),
             "gate" => BeforeGate(site, floor, index),
             _ => InSpace(site, Enum.Parse<GardenSpaceKind>(place, ignoreCase: true), floor, index),

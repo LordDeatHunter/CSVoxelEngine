@@ -7,7 +7,8 @@ namespace VoxelEngine.WorldGen.Garden;
 /// under the ceilings, let down to <see cref="LampRows"/> rows over the floor, and torches along the walls. A puzzle room's
 /// lamps stay two rows higher, over the puzzle, and the climb room's against its ceiling, where nobody can climb them past
 /// the puzzle; a second row of torches lights its walls instead. The boss hall has torches on its walls and
-/// pillars and one cluster of lamps in the middle, leaving the rest of its ceiling open.
+/// pillars, glowfruit vines with a lamp at their ends down every side of a pillar from under its splayed top, and one cluster of lamps in the
+/// middle, leaving the rest of its ceiling open.
 /// </summary>
 internal static class GardenLights
 {
@@ -20,6 +21,7 @@ internal static class GardenLights
     private const int HallTorchRow = 4;
     private const int HallLampRows = 7;
     private const int HallLampSpread = 3;
+    private const int PillarLampRows = 6;
     private const int PillarReach = 2;
 
     /// <summary>The row a lamp of the space hangs in.</summary>
@@ -79,6 +81,16 @@ internal static class GardenLights
             ? IsOnLattice(v - box.V0, box.Depth, GardenConfig.TorchSpacing)
             : IsOnLattice(u - box.U0, box.Width, GardenConfig.TorchSpacing);
         return spot && !GardenDressing.IsDoorLane(layout, space, u, v, margin: 1);
+    }
+
+    /// <summary>What hangs in the cell from the splayed top of one of the boss hall's pillars, at the middle of each of its
+    /// sides: a string of glowing fruit, a lamp at its end; air for any other cell.</summary>
+    internal static ushort PillarStringAt(GardenLayout layout, GardenSpace space, int u, int y, int v)
+    {
+        var lampY = space.FloorY + PillarLampRows;
+        if (space.Kind != GardenSpaceKind.BossHall || y < lampY || y > space.CeilingY - 2
+            || !TryPillarTorch(layout, u, v, out _, out _)) return BlockType.Air;
+        return y == lampY ? GardenPalette.Bellflower : GardenPalette.GlowfruitVine;
     }
 
     private static bool TryPillarTorch(GardenLayout layout, int u, int v, out int du, out int dv)

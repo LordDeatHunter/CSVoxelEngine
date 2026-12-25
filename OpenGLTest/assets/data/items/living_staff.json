@@ -6,10 +6,10 @@
   "name": "Living Staff",
   "description": "Grown, not carved. It holds one spell more than a crystal staff and casts spells of growth cheaper and stronger.",
   "rarity": "legendary",
-  "emissive": 1.5,
+  "emissive": 0.5,
   "texture": "assets/textures/items/living_staff.png",
   "heldModel": "assets/models/item/living_staff.bbmodel",
-  "display": { "rotation": [5, -90, 52], "translation": [0, -0.12, -0.025], "scale": 1.3 },
+  "display": { "rotation": [5, -90, 52], "translation": [0, -0.12, -0.025], "scale": 1.1 },
   "staff": {
     "slots": 5, "tier": 2, "tags": ["basic", "advanced"], "stages": 3, "reagents": 3,
     "arcana": { "spells": 5, "ring": 4, "groups": ["everyday", "force", "oddity", "worldly"], "tier": 2, "favorite": "growth" }

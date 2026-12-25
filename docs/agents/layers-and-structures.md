@@ -641,25 +641,28 @@ two faces and a doorway.
 
 ### Lost Gardens
 
-A **Lost Garden** is the sky's hardest dungeon (Dynamic worlds only): a grassy hill some 95 blocks across and 42 to 46
-tall with one giant old tree on top, on about every second great sky landmass, and an abandoned, overgrown dungeon of three
+A **Lost Garden** is the sky's hardest dungeon (Dynamic worlds only): a wooded hill some 140 blocks across and 30 to 45
+tall that runs out into the island's own slopes, on about every second great sky landmass, and an abandoned, overgrown dungeon of three
 floors inside it. `WorldGen/Garden/` lays it out and stamps it, `Simulation/Garden/GardenManager` keeps its rules, tuning
 `Config/GardenConfig`. Its own blocks are the `garden_*` set, resolved once in `GardenPalette`.
 
 **Site.** `GardenPlacement` (stage `Gardens`, salt `0x5E89`, cached, reset by `WorldSeed.Apply`) rolls each landmass cell and
 set once (`Chance`; a cell that rolls none costs that one hash), then judges up to `SpotTries` hashed spots on the landmass:
 meadow in the middle and on a ring round it, `CoastClearBlocks` in from the coast, on a natural plate whose base leaves room
-in the band for the tree above and the boss hall below (the ground may move `MaxBaseShift` rows). The order is one way: a
+in the band for the hill above and the boss hall below (the ground may move `MaxBaseShift` rows). The order is one way: a
 site reads the landmass's natural columns only (`SkyLandmasses.TryGetNaturalColumn`), and everything else asks the garden.
-Drifting islands and cloud batches keep off through `SkyLandmasses.TryFindPlates`, sky trees through `KeepsTreesOff`, sky
-ruins and their waystones through `Covers`, and a citadel drops a bridge that would meet one (`Meets`). The mouth faces the
+Drifting islands and cloud batches keep off through `SkyLandmasses.TryFindPlates`, sky
+ruins and their waystones through `Covers`, and a citadel drops a bridge that would meet one (`Meets`). The
+ordinary sky trees grow on the hill, as a forest, and keep clear of its mouth and bare rock (`TreeChanceAt`). The mouth faces the
 first hashed side whose land the garden is merged with.
 
 **It brings its own land.** A natural plate's peaks are far too low, so `GardenShape.ShapeColumn` puts a round plate of its
 own (rim 72 to 79 blocks out, a keel `KeelDepth` deep under the dungeon) and the hill over the landmass's columns inside
 `SkyLandmasses.TryGetColumn`. That is the one place, so the stamp, the point queries, the flora and the far LOD all see it,
-and a landmass without a garden is unchanged. It eases into the natural plate it stands on (`MergeBaseRows`) and keeps an
-open rift from any other. The noises only ever **add** to the hill and the keel, so `LeastHillRows` and `KeelDepth` hold for
+and a landmass without a garden is unchanged. The hill is a broad back with hashed knolls (`KnollsOf`) whose slopes
+run out to a wandering foot, and from `ReliefFromBlocks` out the natural plate's own relief carries them, so hill and island
+are one land; any plate at another height keeps an open rift (`MergeBaseRows`). The mouth lies in a level dell. Hill and
+keel never lie **under** their least, so `LeastHillRows` and `KeelDepth` hold for
 every seed; keep it that way, the cover rule below stands on it.
 
 **Layout.** `GardenLayoutBuilder` is a pure function of the site's hash and ground row, in the garden's own frame (`u` runs
@@ -685,10 +688,10 @@ covers its two shell cells with `CoverBlocks` more on every side; the mouth is t
 **Cells.** `GardenCells.CellAt` is the one cell function of the chunk stamp and every point query. Walls are earth with
 patches of stony earth and cobble and stretches of leaves (`GardenWalls`), two locked cells thick, bulging one column in at
 most; floors are full turf; `GardenDressing` adds vines, moss and plants and leaves a puzzle room's middle bare.
-`GardenLights` spaces bellflower lamps (`LampSpacing`) and torches (`TorchSpacing`) so that no turf cell is dark. No garden
+`GardenLights` spaces bellflower lamps (`LampSpacing`) and torches (`TorchSpacing`) so that no turf cell is dark; the boss
+hall's pillars are strung with glowing fruit (`PillarStringAt`). No garden
 light may ask for a new light color: `BlockLightPalette` is full. `GardenMouth` is the mossy rock, the leafy arch, the
-emblem, the short lit path and the one sky waystone (`WaystoneCell`, both halves always in one chunk). `GardenTree` grows
-the `ancient_oak` with bellflowers in its crown over the hill; its wood is ordinary and felling it leaves the shell whole.
+emblem, the short lit path and the one sky waystone (`WaystoneCell`, both halves always in one chunk).
 
 **The rules until it is conquered.** `GardenManager` (built by `World`, ticked from `MobDirector` on authoritative worlds)
 keeps a `GardenRecord` per garden a player came near.

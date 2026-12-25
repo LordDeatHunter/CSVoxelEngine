@@ -10,6 +10,7 @@
     { "op": "fly", "on": true },
     { "op": "wait", "seconds": 12 },
     { "op": "teleport", "pos": [0.5, 122.6, 1.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 4 },
     { "op": "setblock", "pos": [-6, 120, -10], "block": "block/garden_turf" },
     { "op": "setblock", "pos": [-6, 126, -10], "block": "block/garden_earth" },
     { "op": "setblock", "pos": [-6, 120, -9], "block": "block/garden_turf" },

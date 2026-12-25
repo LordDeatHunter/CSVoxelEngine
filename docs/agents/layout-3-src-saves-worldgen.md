@@ -824,7 +824,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenStair.cs         # the spiral stair round a root
         GardenMouth.cs         # the rock, arch, emblem, path and waystone at the way in
         GardenOutcrop.cs       # a rock outcrop on the hill
-        GardenTree.cs          # the giant ancient oak on the hill with its bellflowers
+        GardenKnoll.cs         # a swell of the hill
         GardenPalette.cs       # the blocks a garden is built of, resolved once after content loads; a gate's blocks
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
         ArchipelagoShelf.cs    # the Dynamic shallow floor under archipelago ellipses (Lift, Weight, TopAt, PastRim)

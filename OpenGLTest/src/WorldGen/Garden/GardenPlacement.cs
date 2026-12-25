@@ -28,8 +28,9 @@ public static class GardenPlacement
     private const float MeadowRing = 50f;
     private const int RingSamples = 8;
     private const int ApproachProbe = (int)(GardenConfig.RimMinBlocks + GardenConfig.RimWobbleBlocks) + 6;
-    // How far from the middle no sky tree roots: past the path and the hill, with a tree cell's width more
-    private const int TreeClearRadius = (int)GardenConfig.RimMinBlocks;
+    // The columns round the mouth and its path no sky tree roots in, so no crown hangs over either
+    private const int TreeClearU = GardenMouth.FaceU + 18;
+    private const int TreeClearV = 20;
 
     private static readonly GenerationalCache<(int X, int Z, int Set), GardenSite?> Cache =
         new(GardenConfig.SiteCacheCapacity, GardenConfig.SiteCacheGenerations);
@@ -160,14 +161,17 @@ public static class GardenPlacement
         TryOnLandmass(landmass, out var site) && x + half >= site.MinX && x - half <= site.MaxX && z + half >= site.MinZ
         && z - half <= site.MaxZ;
 
-    /// <summary>Whether no sky tree may root in the column of <paramref name="landmass"/>: on a garden's hill or before its
-    /// mouth, so no crown reaches either.</summary>
-    internal static bool KeepsTreesOff(in SkyIsland landmass, int x, int z)
+    /// <summary>The chance of a sky tree rooted in the column of <paramref name="landmass"/>, given its biome's own
+    /// <paramref name="chance"/>: a forest on a garden's hill, none round its mouth and on its bare rock.</summary>
+    internal static float TreeChanceAt(in SkyIsland landmass, int x, int z, float chance)
     {
-        if (!TryOnLandmass(landmass, out var site)) return false;
+        if (!TryOnLandmass(landmass, out var site)) return chance;
         var dx = x - site.CenterX;
         var dz = z - site.CenterZ;
-        return dx * dx + dz * dz < TreeClearRadius * TreeClearRadius;
+        if (dx * dx + dz * dz >= GardenShape.Reach * GardenShape.Reach) return chance;
+        var (u, v) = site.ToLocal(x, z);
+        if ((u < TreeClearU && Math.Abs(v) < TreeClearV) || GardenShape.OnOutcrop(site, u, v)) return 0f;
+        return GardenConfig.ForestTreeChance;
     }
 
     /// <summary>Whether any garden's box meets the inclusive world box: what a citadel's bridge and a cloud keep clear

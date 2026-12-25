@@ -10,8 +10,7 @@ namespace VoxelEngine.WorldGen.Garden;
 /// A garden's cells, GL-free and pure: one cell function (<see cref="CellAt"/>) that the chunk stamp
 /// (<see cref="StampSite"/>) and every point query share, so the two agree across chunk seams. In order: the mouth and the
 /// path before it (<see cref="GardenMouth"/>), the doorways and their gates, the insides of the spaces with their lights
-/// and dressing (<see cref="GardenDressing"/>), the two locked cells of shell round them, the giant tree
-/// (<see cref="GardenTree"/>), and the bare rock of the outcrops and the mouth. Off all of it the garden writes nothing
+/// and dressing (<see cref="GardenDressing"/>), the two locked cells of shell round them, and the bare rock of the outcrops and the mouth. Off all of it the garden writes nothing
 /// (<see cref="StructureCell.None"/>): the hill itself is the landmass's own land (<see cref="GardenShape"/>).
 /// </summary>
 internal static class GardenCells
@@ -63,7 +62,7 @@ internal static class GardenCells
                 : GardenDressing.WallAt(site, space, u, y, v);
         }
 
-        if (y > top) return OverGround(site, x, y, z, u, v, top);
+        if (y > top) return OverGround(site, y, u, v, top);
         return IsRock(site, u, y, v, top) ? RockAt(site, u, y, v) : StructureCell.None;
     }
 
@@ -79,12 +78,9 @@ internal static class GardenCells
         return GardenDressing.Turned(site, GardenPalette.GateBlock(link, u, y, v), -du, -dv);
     }
 
-    // Over the hill: the tree, and no plant on bare rock
-    private static int OverGround(GardenSite site, int x, int y, int z, int u, int v, int top)
-    {
-        if (y >= site.Tree.MinY && y <= site.Tree.MaxY && site.Tree.TryGetCell(x, y, z, out var cell)) return cell;
-        return y == top + 1 && IsRock(site, u, top, v, top) ? BlockType.Air : StructureCell.None;
-    }
+    // Over the hill: no plant on bare rock
+    private static int OverGround(GardenSite site, int y, int u, int v, int top) =>
+        y == top + 1 && IsRock(site, u, top, v, top) ? BlockType.Air : StructureCell.None;
 
     // Bare rock: the top rows of an outcrop, and the mouth's hump wherever it stands out of the hill, whole at its face
     private static bool IsRock(GardenSite site, int u, int y, int v, int top)

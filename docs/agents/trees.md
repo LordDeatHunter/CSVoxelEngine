@@ -27,8 +27,7 @@ growth, about 45 tall), both hanging `jungle_vine` under their crowns, and the u
 straight, pale mottled trunk under a high glossy crown, about one jungle tree in eighteen, scattered among the
 mahoganies: see "Rubber trees and tapping"); each owns its wood, leaves and stump. The Dynamic wetlands have two: the `swamp_oak` (a dark, low oak hung with `hanging_moss`) and the wading
 `mangrove` (a short trunk standing in up to `wadeDepth` water on arching `prop_roots`, a low dense crown, leaves dropping
-the `mangrove_propagule` that plants it), each with its own wood, leaves and stump. The giant `ancient_oak` has no worldgen block: `GardenTree` grows the one on each Lost Garden's hill (see "Lost Gardens" in
-`layers-and-structures.md`). Twenty species ship in all. See
+the `mangrove_propagule` that plants it), each with its own wood, leaves and stump. Nineteen species ship in all. See
 `### Trees` for what the fields drive.
 
 | field | default | meaning |

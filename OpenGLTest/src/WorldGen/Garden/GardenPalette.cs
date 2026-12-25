@@ -1,7 +1,6 @@
 using VoxelEngine.Content;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.Interaction;
-using VoxelEngine.WorldGen.Trees;
 
 namespace VoxelEngine.WorldGen.Garden;
 
@@ -45,7 +44,6 @@ internal static class GardenPalette
         PathGravel = Id("gravel");
         Waystone = Id("waystone_sky");
         WaystoneUpper = Id("waystone_sky_upper");
-        Tree = TreeSpeciesRegistry.Require("ancient_oak");
     }
 
     /// <summary>The full grass every floor is made of.</summary>
@@ -81,9 +79,6 @@ internal static class GardenPalette
     internal static ushort PathGravel { get; }
     internal static ushort Waystone { get; }
     internal static ushort WaystoneUpper { get; }
-
-    /// <summary>The species of the giant tree on the hill.</summary>
-    internal static TreeSpecies Tree { get; }
 
     /// <summary>The block a closed gate holds in its local cell: its kind's heart in the middle, which tells what opens it,
     /// leaves round it.</summary>

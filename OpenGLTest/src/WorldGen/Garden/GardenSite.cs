@@ -11,8 +11,6 @@ namespace VoxelEngine.WorldGen.Garden;
 /// </summary>
 public sealed class GardenSite
 {
-    private readonly Lazy<GardenTree> _tree;
-
     internal GardenSite(int cellX, int cellZ, int set, int centerX, int centerZ, int baseY, int facing, ulong hash)
     {
         CellX = cellX;
@@ -26,7 +24,7 @@ public sealed class GardenSite
         (InX, InZ) = Facing switch { 0 => (0, 1), 1 => (-1, 0), 2 => (0, -1), _ => (1, 0) };
         Layout = GardenLayoutBuilder.Build(hash, baseY);
         Outcrops = GardenShape.OutcropsOf(hash);
-        _tree = new Lazy<GardenTree>(() => GardenTree.Grow(this));
+        Knolls = GardenShape.KnollsOf(hash);
     }
 
     /// <summary>The landmass cell and set (<see cref="Sky.SkyStoreys.FirstLandmasses"/> or
@@ -37,7 +35,7 @@ public sealed class GardenSite
 
     public (int CellX, int CellZ, int Set) Key => (CellX, CellZ, Set);
 
-    /// <summary>The middle column: the hill's top, where the giant tree stands.</summary>
+    /// <summary>The middle column of the hill.</summary>
     public int CenterX { get; }
     public int CenterZ { get; }
 
@@ -60,10 +58,10 @@ public sealed class GardenSite
     /// <summary>The rock outcrops on the hill, in its own frame.</summary>
     internal GardenOutcrop[] Outcrops { get; }
 
-    /// <summary>The giant tree on the hill, grown on first use (worldgen only: it stands on the terrain).</summary>
-    internal GardenTree Tree => _tree.Value;
+    /// <summary>The swells of the hill, in its own frame.</summary>
+    internal GardenKnoll[] Knolls { get; }
 
-    /// <summary>The lowest and highest rows the garden can fill, the plate's vines and the tree's crown included.</summary>
+    /// <summary>The lowest and highest rows the garden can fill, the plate's vines included.</summary>
     public int BottomY => BaseY - GardenShape.MaxDown;
     public int TopY => BaseY + GardenShape.MaxUp;
 

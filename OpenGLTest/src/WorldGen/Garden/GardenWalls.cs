@@ -2,13 +2,13 @@ using VoxelEngine.WorldGen.Sky;
 
 namespace VoxelEngine.WorldGen.Garden;
 
-/// <summary>What a garden's walls are made of: mostly earth, with patches of stony earth and cobble and stretches of dense
-/// leaves, picked by the island noises so neighboring cells agree.</summary>
+/// <summary>What a garden's walls are made of: earth with patches of stony earth and cobble, overgrown with stretches of
+/// dense leaves, picked by the island noises so neighboring cells agree.</summary>
 internal static class GardenWalls
 {
     private const float StonyOver = 0.3f;
-    private const float CobbleOver = 0.42f;
-    private const float LeavesOver = 0.38f;
+    private const float CobbleOver = 0.36f;
+    private const float LeavesOver = 0.2f;
 
     /// <summary>The locked wall block at local (<paramref name="u"/>, <paramref name="v"/>), world row
     /// <paramref name="y"/>. Leaves only where <paramref name="leafy"/> allows them: the layer a room shows, never one a

@@ -12,7 +12,7 @@
   "castsAO": false,
   "cutout": true,
   "sway": true,
-  "light": { "emission": 14, "color": [255, 204, 136], "passes": true, "natural": true },
+  "light": { "emission": 15, "color": [255, 204, 136], "passes": true, "natural": true },
   "needsSupport": true,
   "support": "above",
   "blocksSight": false,

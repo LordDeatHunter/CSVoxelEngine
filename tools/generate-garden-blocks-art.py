@@ -34,14 +34,14 @@ def ramp(hexes):
 
 
 # Every ramp runs dark to light
-EARTH = ramp("3d2919 503722 64472b 795936 8f6d43")
+EARTH = ramp("3a3022 4e412d 665539 7f6b48 978159")
 ROOT_PALE = ramp("5d432b 94734a b8975f")
 STONE = ramp("3a3b33 55574b 707363 8e917c acae95")
 MOSS = ramp("2c4418 41651f 5a852a 7ba739")
-GRASS = ramp("36611d 488022 5d9a2b 7bb53a a0cd4e")
-LEAF = ramp("1b3315 2a4c1b 3c6a22 54892c 78ab3b")
+GRASS = ramp("447526 58952d 6fae38 8fc64a b4da62")
+LEAF = ramp("213d19 335a21 487c2a 639a36 88bb48")
 GATE_LEAF = ramp("14281a 1f3d22 2f5a2b 477a34 6b9c42")
-BARK = ramp("2a1b12 40291a 583b25 735134 8f6b45")
+BARK = ramp("2f2418 48382a 63503a 7f6a4d 9c8663")
 BRONZE = ramp("3b2613 6b4520 98682c c5933f ebc46c")
 AMBER = ramp("7a3208 b9560d e88a1b ffb83a ffe07e")
 GLOW_CORE = ramp("fff4c4")

@@ -10,12 +10,16 @@ namespace VoxelEngine.WorldGen.Garden;
 /// garden never asks it. Inside the rim the plate is whole (no rift, no missing plate); it eases into the natural plate it
 /// stands on, and keeps an open rift from any other.
 /// <para>
-/// The noises only ever add to the hill and to the keel, so <see cref="LeastHillRows"/> and
+/// Hill and keel never lie under their least, so <see cref="LeastHillRows"/> and
 /// <see cref="GardenConfig.KeelDepth"/> are what is there whatever the seed: the dungeon is laid under those.
 /// </para>
 /// </summary>
 internal static class GardenShape
 {
+    // Half the width of the level dell before the mouth, and where the slopes beside it stand at their full height
+    private const float DellHalf = 9f;
+    private const float DellWide = 27f;
+
     /// <summary>The farthest column from the middle the garden shapes.</summary>
     internal const int Reach = (int)(GardenConfig.RimMinBlocks + GardenConfig.RimWobbleBlocks + GardenConfig.RiftBlocks) + 1;
 
@@ -23,19 +27,21 @@ internal static class GardenShape
     internal const int VolumeRadius = 54;
 
     /// <summary>The most rows the garden fills over and under its ground.</summary>
-    internal const int MaxUp = GardenConfig.HillMaxRows + GardenConfig.TreeRows;
+    internal const int MaxUp = GardenConfig.HillMaxRows;
     internal const int MaxDown = (int)(GardenConfig.KeelDepth + GardenConfig.KeelNoiseRows + SkyIslandConfig.IslandStalactiteMax)
                                  + SkyIslandConfig.SkyVineMaxLength + 2;
 
     // Offsets into the shared noises, so the hill does not repeat the land round it
-    private const float ShoulderOffset = 3041f;
+    private const float FoldOffset = 3041f;
+    private const float FootOffset = 1777f;
     private const float KeelOffset = 6143f;
 
-    /// <summary>The hill's rows over the ground <paramref name="distance"/> from its middle before anything is added: the
-    /// least it can be there. Falls with the distance.</summary>
+    /// <summary>The least rows of the hill over the ground <paramref name="distance"/> from its middle, whatever the seed.
+    /// Falls with the distance.</summary>
     internal static float LeastHillRows(float distance) =>
         distance >= GardenConfig.HillRadius ? 0f
-            : MathF.Floor(GardenConfig.HillHeight * (1f - MathF.Pow(distance / GardenConfig.HillRadius, GardenConfig.HillExponent)));
+            : MathF.Floor(Math.Min(GardenConfig.HillCoverRows,
+                GardenConfig.HillHeight * (1f - MathF.Pow(distance / GardenConfig.HillRadius, GardenConfig.HillExponent))));
 
     /// <summary>Whether a disc of <paramref name="radius"/> round (<paramref name="x"/>, <paramref name="z"/>) meets the
     /// garden's land.</summary>
@@ -62,6 +68,28 @@ internal static class GardenShape
         return outcrops;
     }
 
+    /// <summary>The site's knolls, whose sum makes the hill's uneven back: a broad summit off the middle, a lower one beside
+    /// it, and a spur running out over one side, away from the mouth.</summary>
+    internal static GardenKnoll[] KnollsOf(ulong hash)
+    {
+        var summit = MathF.Tau * SplitMix64.Unit(hash, 70);
+        return
+        [
+            Knoll(71, summit, 5f, 14f, 28f, 36f, 10f, 15f),
+            Knoll(75, summit + MathF.PI * (0.6f + 0.8f * SplitMix64.Unit(hash, 74)), 14f, 24f, 20f, 28f, 4f, 8f),
+            // The mouth lies at the angle pi
+            Knoll(80, MathF.PI * (1.2f * SplitMix64.Unit(hash, 79) - 0.6f), 34f, 42f, 18f, 26f, 5f, 9f),
+        ];
+
+        GardenKnoll Knoll(int roll, float angle, float near, float far, float narrow, float wide, float low, float high)
+        {
+            var distance = MathUtils.Lerp(near, far, SplitMix64.Unit(hash, roll));
+            return new GardenKnoll(MathF.Cos(angle) * distance, MathF.Sin(angle) * distance,
+                MathUtils.Lerp(narrow, wide, SplitMix64.Unit(hash, roll + 1)),
+                MathUtils.Lerp(low, high, SplitMix64.Unit(hash, roll + 2)));
+        }
+    }
+
     /// <summary>Puts the garden's land over the natural column at (<paramref name="x"/>, <paramref name="z"/>):
     /// <paramref name="held"/> says whether the landmass had one, <paramref name="plateBaseY"/> its plate's base. Returns
     /// whether the column holds land now, <paramref name="bottom"/>..<paramref name="top"/>.</summary>
@@ -77,12 +105,15 @@ internal static class GardenShape
         var merges = held && Math.Abs(plateBaseY - site.BaseY) <= GardenConfig.MergeBaseRows;
         if (distance >= rim) return merges;
 
-        var ownTop = site.BaseY + TopRows(site, x, z, distance);
+        var rows = TopRows(site, x, z, distance);
+        var ownTop = site.BaseY + rows;
         var ownBottom = site.BaseY - 1 - KeelRows(x, z, distance, rim);
         if (merges)
         {
             var natural = MathUtils.SmoothStep(rim - GardenConfig.BlendBlocks, rim, distance);
-            ownTop = (int)MathF.Round(MathUtils.Lerp(ownTop, top, natural));
+            // The slopes run out over the plate's own relief, so the two are one land
+            var relief = MathUtils.SmoothStep(ReliefFrom(site, x, z), rim, distance);
+            ownTop = Math.Min((int)MathF.Round(MathUtils.Lerp(site.BaseY, top, relief)) + rows, Math.Max(top, site.TopY));
             ownBottom = Math.Min(ownTop - 1, (int)MathF.Round(MathUtils.Lerp(ownBottom, bottom, natural)));
         }
         bottom = ownBottom;
@@ -101,27 +132,28 @@ internal static class GardenShape
     private static float RimAt(int x, int z) =>
         GardenConfig.RimMinBlocks + GardenConfig.RimWobbleBlocks * Share(SkyIslands.OutlineNoise.GetNoise(x, z));
 
+    // How far out the plate's own relief starts: later before the mouth, whose path lies level
+    private static float ReliefFrom(GardenSite site, int x, int z)
+    {
+        var (u, v) = site.ToLocal(x, z);
+        const float level = GardenConfig.RimMinBlocks - GardenConfig.BlendBlocks;
+        return u >= 0 ? GardenConfig.ReliefFromBlocks
+            : MathUtils.Lerp(level, GardenConfig.ReliefFromBlocks, MathUtils.SmoothStep(DellHalf, DellWide, Math.Abs(v)));
+    }
+
     // The rows of the hill, or of the gently uneven ground round it, over the site's ground row
     private static int TopRows(GardenSite site, int x, int z, float distance)
     {
         var (u, v) = site.ToLocal(x, z);
-        var shoulders = Share(SkyIslands.TopNoise.GetNoise(x + ShoulderOffset, z));
-        var wander = Share(SkyIslands.OutlineNoise.GetNoise(x, z + ShoulderOffset));
-        // The foot does not wander out over the mouth
-        if (u < 0) wander *= MathUtils.SmoothStep(5f, 16f, Math.Abs(v));
-        var reached = distance * (1f - GardenConfig.HillWobble * wander);
-        var rows = 0f;
-        if (reached < GardenConfig.HillRadius)
-        {
-            rows = GardenConfig.HillHeight * (1f - MathF.Pow(reached / GardenConfig.HillRadius, GardenConfig.HillExponent));
-            // The shoulders swell on the flanks only: the top stays level for the tree, the foot meets the ground
-            var flank = MathUtils.SmoothStep(8f, 22f, distance) * MathUtils.SmoothStep(0f, 10f, rows);
-            rows += GardenConfig.ShoulderRows * shoulders * flank;
-        }
-        else if (!GardenMouth.OnApproach(u, v))
-        {
-            rows = 1.9f * shoulders * MathUtils.SmoothStep(GardenConfig.HillRadius, GardenConfig.HillRadius + 6f, reached);
-        }
+        var folds = Share(SkyIslands.TopNoise.GetNoise(x + FoldOffset, z));
+        var rows = SlopeRows(site, x, z, u, v, distance);
+        rows += GardenConfig.FoldRows * folds * MathUtils.SmoothStep(0f, 10f, rows);
+        // The mouth lies in a dell: the slopes draw back to either side of it and close over it farther in
+        var before = 1f - MathUtils.SmoothStep(GardenMouth.FaceU + 1, GardenMouth.FaceU + 14, u);
+        rows *= 1f - before * (1f - MathUtils.SmoothStep(DellHalf, DellWide, Math.Abs(v)));
+        rows = Math.Max(rows, LeastHillRows(distance));
+        if (rows < 1.9f && !GardenMouth.OnApproach(u, v))
+            rows = Math.Max(rows, 1.9f * folds * MathUtils.SmoothStep(GardenConfig.HillRadius, GardenConfig.HillRadius + 6f, distance));
 
         foreach (var outcrop in site.Outcrops)
         {
@@ -129,6 +161,23 @@ internal static class GardenShape
             if (share > 0f) rows += GardenConfig.OutcropRows * MathF.Sqrt(share);
         }
         return Math.Min(GardenConfig.HillMaxRows, Math.Max((int)(rows + 0.5f), GardenMouth.RockRows(u, v)));
+    }
+
+    // The hill's broad back with the knolls on it, and its slopes down to a foot that wanders in and out, inside the rim
+    private static float SlopeRows(GardenSite site, int x, int z, int u, int v, float distance)
+    {
+        var wander = Share(1.4f * SkyIslands.OutlineNoise.GetNoise(0.6f * x, 0.6f * z + FootOffset));
+        var foot = Math.Min(RimAt(x, z) - 1f, MathUtils.Lerp(GardenConfig.FootMinBlocks, GardenConfig.FootMaxBlocks, wander));
+        var slope = 1f - MathUtils.SmoothStep(GardenConfig.SlopeFromBlocks, foot, distance);
+        var rows = GardenConfig.HillCoverRows;
+        foreach (var knoll in site.Knolls)
+        {
+            var du = u - knoll.U;
+            var dv = v - knoll.V;
+            var share = 1f - (du * du + dv * dv) / (knoll.Radius * knoll.Radius);
+            if (share > 0f) rows += knoll.Rows * share * share;
+        }
+        return rows * slope;
     }
 
     /// <summary>Whether the local column lies on one of the site's outcrops: bare rock on top.</summary>

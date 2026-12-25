@@ -11,7 +11,7 @@
   "occludes": false,
   "castsAO": false,
   "cutout": true,
-  "light": { "emission": 10, "passes": true, "natural": true },
+  "light": { "emission": 12, "color": [255, 204, 136], "passes": true, "natural": true },
   "needsSupport": true,
   "support": "above",
   "hangsFromItself": true,

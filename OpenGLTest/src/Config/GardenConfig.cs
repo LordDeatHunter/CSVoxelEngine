@@ -46,29 +46,30 @@ public static class GardenConfig
     public const float KeelMinDepth = 5f;
 
     // --- The hill (GardenShape) ---
-    /// <summary>The hill's radius and height before its noise, which only ever adds to both, and the exponent of its
-    /// profile (1 a cone, larger a fuller dome).</summary>
+    /// <summary>The cover the dungeon is laid under, whatever the seed: a dome's profile of this radius, height and exponent
+    /// (1 a cone, larger a fuller dome), cut off level at <see cref="HillCoverRows"/>. The hill's own slopes hide it.</summary>
     public const float HillRadius = 48f;
     public const float HillHeight = 42f;
     public const float HillExponent = 2.6f;
-    /// <summary>How much of a column's distance the outline noise takes off, so the foot wanders outward.</summary>
-    public const float HillWobble = 0.08f;
-    /// <summary>The most rows the shoulders' noise adds.</summary>
-    public const float ShoulderRows = 4f;
+    /// <summary>The rows of the hill's broad back: enough over the tallest room, and where its slopes start from.</summary>
+    public const float HillCoverRows = 20f;
+    /// <summary>Where the slopes leave the back, and the nearest and farthest their foot wanders from the middle.</summary>
+    public const float SlopeFromBlocks = 36f;
+    public const float FootMinBlocks = 57f;
+    public const float FootMaxBlocks = 78f;
+    /// <summary>The most rows the folds in the hill's sides add.</summary>
+    public const float FoldRows = 4f;
     /// <summary>The highest row over the ground the hill can reach.</summary>
-    public const int HillMaxRows = 46;
+    public const int HillMaxRows = 48;
+    /// <summary>From this far out the natural relief of the plate carries the hill's slopes, fully at the rim.</summary>
+    public const float ReliefFromBlocks = 50f;
+    /// <summary>The share of the sky tree cells on the hill that grow a tree: a forest, where a meadow has a few.</summary>
+    public const float ForestTreeChance = 0.95f;
     /// <summary>The rock outcrops: how many, their radius and the rows they stand out of the grass.</summary>
     public const int Outcrops = 6;
     public const float OutcropMinRadius = 2.5f;
     public const float OutcropMaxRadius = 4.5f;
     public const float OutcropRows = 2.5f;
-
-    // --- The landmark tree (GardenTree) ---
-    /// <summary>The rows over the hill's top the tree may fill, and its crown's farthest reach from the middle.</summary>
-    public const int TreeRows = 38;
-    public const int TreeReach = 26;
-    /// <summary>The share of the crown's leaves with open air under them that hang an amber bellflower.</summary>
-    public const float TreeFlowerChance = 0.16f;
 
     // --- The dungeon (GardenLayoutBuilder) ---
     /// <summary>Locked cells round every room, and the rows of hill or island that must cover those.</summary>
@@ -85,8 +86,8 @@ public static class GardenConfig
     /// <summary>A doorway's height, and a gate's: three cells square.</summary>
     public const int GateRows = 3;
     /// <summary>The spacing the hanging lamps and the wall torches keep under, in blocks.</summary>
-    public const int LampSpacing = 6;
-    public const int TorchSpacing = 6;
+    public const int LampSpacing = 5;
+    public const int TorchSpacing = 9;
 
     // --- Finding it ---
     /// <summary>How many rings of landmass cells round the searcher's own a <c>/locate lost_garden</c> or a garden map

@@ -35,6 +35,7 @@ internal static class GardenDressing
             return Turned(site, GardenPalette.WallTorch, du, dv);
         if (space.Kind == GardenSpaceKind.Stair) return GardenStair.CellAt(site, space, DoorSideOf(layout, space), u, y, v);
         if (space.Kind == GardenSpaceKind.BossHall && IsPillar(layout, u, y, v)) return GardenPalette.UprightRoot;
+        if (GardenLights.PillarStringAt(layout, space, u, y, v) is var hung and not BlockType.Air) return hung;
         if (GardenLights.IsLampColumn(layout, space, u, v)) return LampCell(site, space, u, y, v);
 
         var lane = IsDoorLane(layout, space, u, v, margin: 0);
