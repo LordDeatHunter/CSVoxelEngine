@@ -203,6 +203,18 @@ public sealed class VisualScenarioTests
     }
 
     [Fact]
+    public void AGardenStepParsesTheKindOfPuzzleAndRefusesAnUnknownOne()
+    {
+        var scenario = VisualScenario.Parse(
+            """{ "steps": [{ "op": "garden", "at": "hint", "kind": "flowers" }, { "op": "garden", "at": "piece" }] }""", "garden");
+        Assert.Equal(("hint", "flowers"), (scenario.Steps[0].Action, scenario.Steps[0].Mode));
+        // Without a kind any puzzle will do
+        Assert.Null(scenario.Steps[1].Mode);
+        Assert.Throws<InvalidOperationException>(() =>
+            VisualScenario.Parse("""{ "steps": [{ "op": "garden", "at": "puzzle", "kind": "chess" }] }""", "garden"));
+    }
+
+    [Fact]
     public void AnAltarStepParsesItsCell()
     {
         var scenario = VisualScenario.Parse(

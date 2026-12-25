@@ -76,6 +76,31 @@ public sealed class GardenLayoutTests
     });
 
     [Fact]
+    public void Every_nook_lies_under_cover_behind_its_own_whole_walls() => ForManySites(site =>
+    {
+        const int cover = GardenConfig.ShellBlocks + GardenConfig.CoverBlocks;
+        var layout = site.Layout;
+        foreach (var nook in layout.Nooks)
+        {
+            Assert.Same(nook, layout.NookOf(nook.Room));
+            var box = nook.Box.Grown(cover);
+            for (var u = box.U0; u <= box.U1; u++)
+            for (var v = box.V0; v <= box.V1; v++)
+            {
+                var (x, z) = site.ToWorld(u, v);
+                int bottom = 0, top = 0;
+                Assert.True(GardenShape.ShapeColumn(site, x, z, false, 0, ref bottom, ref top) && top >= nook.CeilingY + cover
+                            && bottom <= nook.FloorY - cover + 1, $"nook {nook.Index} of {site.Key} peeks out");
+            }
+            Assert.DoesNotContain(layout.Spaces, s => Meet(s.FloorY, s.CeilingY) && !nook.Box.IsApart(s.Box, GardenConfig.ShellBlocks));
+            Assert.DoesNotContain(layout.Nooks, n => n != nook && Meet(n.FloorY, n.CeilingY) && !nook.Box.IsApart(n.Box, GardenConfig.ShellBlocks));
+
+            bool Meet(int floorY, int ceilingY) =>
+                floorY - GardenConfig.ShellBlocks < nook.CeilingY && nook.FloorY - GardenConfig.ShellBlocks < ceilingY;
+        }
+    });
+
+    [Fact]
     public void Every_upper_floor_has_a_puzzle_a_fight_and_a_key_room_and_one_symbol_gate() => ForManySites(site =>
     {
         for (var floor = 1; floor <= 2; floor++)

@@ -141,6 +141,9 @@ public sealed class StationSaveData
     /// <summary>The Lost Gardens' statues that differ from how they were carved (any other has none).</summary>
     public List<GardenStatueData>? GardenStatues { get; set; }
 
+    /// <summary>The Lost Gardens' puzzles somebody touched (any other has none: as it was laid out).</summary>
+    public List<GardenPuzzleData>? GardenPuzzles { get; set; }
+
     /// <summary>The lit log piles smoldering into charcoal (<see cref="Simulation.Charcoal.CharcoalPileManager"/>).</summary>
     public List<CharcoalPileData>? CharcoalPiles { get; set; }
 
@@ -219,6 +222,22 @@ public sealed class StationSaveData
 
         /// <summary>Where its head is lifted to, radians.</summary>
         public float HeadPitch { get; set; }
+    }
+
+    /// <summary>One puzzle room of a Lost Garden (see <see cref="Simulation.Garden.Puzzles.GardenPuzzles"/>).</summary>
+    public sealed class GardenPuzzleData
+    {
+        /// <summary>The garden's landmass cell and set as <c>int[3]</c> (cellX, cellZ, set).</summary>
+        public int[]? Cell { get; set; }
+
+        /// <summary>The room, by its index in the garden's layout.</summary>
+        public int Room { get; set; }
+
+        /// <summary>The name of the kind of puzzle it holds; a room that holds another by now starts over.</summary>
+        public string? Kind { get; set; }
+
+        /// <summary>Whether it is solved, then what its kind remembers.</summary>
+        public byte[]? State { get; set; }
     }
 
     /// <summary>One temporary web: its cell and the seconds it has left.</summary>

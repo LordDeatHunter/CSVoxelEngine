@@ -70,6 +70,9 @@ internal sealed class StationPasses : IDisposable
     /// <summary>The alembics' gas and the orbs on the orb tables.</summary>
     internal ArcanaWorksPass ArcanaWorks { get; }
 
+    /// <summary>The Lost Gardens' murals, dials and sign stones.</summary>
+    internal GardenPanelPass GardenPanels { get; }
+
     /// <summary>Whether anything a station at <paramref name="cell"/> draws can reach into the view:
     /// <paramref name="reach"/> is how far its props stand out of that cell.</summary>
     internal static bool InView(in Frustum frustum, Vector3 cell, float reach = StationDisplayConfig.CellReach) =>
@@ -111,6 +114,7 @@ internal sealed class StationPasses : IDisposable
         StumpLogs = new StumpLogPass(gl, owner, this);
         PowerParts = new PowerPartPasses(gl, owner);
         ArcanaWorks = new ArcanaWorksPass(gl, owner);
+        GardenPanels = new GardenPanelPass(gl, owner);
     }
 
     /// <summary>
@@ -698,5 +702,6 @@ internal sealed class StationPasses : IDisposable
         StumpLogs.Dispose();
         PowerParts.Dispose();
         ArcanaWorks.Dispose();
+        GardenPanels.Dispose();
     }
 }

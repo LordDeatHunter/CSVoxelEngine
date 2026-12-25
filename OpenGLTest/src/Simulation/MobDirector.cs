@@ -267,6 +267,7 @@ internal sealed class MobDirector
             {
                 _world.Gardens.Update((float)deltaTime, _mobTargets);
                 _world.Statues.Update((float)deltaTime, _mobTargets, _world.DropSpawner, _world.Sounds);
+                _world.Puzzles.Update((float)deltaTime, _mobTargets);
             }
             // An ember heart thrown into a volcano arena's opening summons its Magma Elemental
             _volcanoBoss?.Update();

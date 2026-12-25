@@ -1,0 +1,23 @@
+{
+  // The blossom of the red singing flower, a full round rose: stage 0 closed, stage 1 open and glowing in its color
+  // (Simulation/Garden/Puzzles/LiveFlowerSequence). The model named here is the open one, whose tile glows. Placeholder
+  // art (USER_TODO.md).
+  "name": "Red Singing Flower",
+  "model": { "parent": "block/cross", "textures": { "cross": "garden_flower_red_open" } },
+  "stages": [
+    { "parent": "block/cross", "textures": { "cross": "garden_flower_red_closed" } },
+    { "parent": "block/cross", "textures": { "cross": "garden_flower_red_open" } }
+  ],
+  "emissive": { "strength": 1.6, "tiles": ["garden_flower_red_open"] },
+  "sfx": "hit_plant",
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "blocksSight": false,
+  "hitbox": { "min": [0.125, 0, 0.125], "max": [0.875, 0.9375, 0.875] }
+}

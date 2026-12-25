@@ -1,0 +1,15 @@
+{
+  // The stone over a counting dial that shows what to count; the picture is drawn over its sunk field
+  // (Rendering/Actors/GardenPanelPass). Site-locked, generated only. Placeholder art (USER_TODO.md).
+  "name": "Sign Stone",
+  "model": {
+    "parent": "block/cube_bottom_top",
+    "textures": { "top": "garden_carved_stone", "bottom": "garden_carved_stone", "side": "garden_mural" }
+  },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true
+}

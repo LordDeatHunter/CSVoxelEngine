@@ -193,6 +193,9 @@ public enum NetMessage : byte
     /// <summary>Server to one client: everything that changed about the Lost Gardens' statues (<see cref="StatueNetCodec"/>),
     /// at join and whenever any of it does.</summary>
     GardenStatues = 118,
+    /// <summary>Server to one client: what the players did to every Lost Garden puzzle
+    /// (<see cref="GardenPuzzleNetCodec"/>), at join and whenever any of it changed.</summary>
+    GardenPuzzles = 119,
 }
 
 /// <summary>
@@ -712,8 +715,10 @@ public static class NetFraming
     /// look, which hook the player threw and which glider it holds open (two item ids, 0 for none). An older peer would
     /// misread both frames.
     /// 194: <see cref="NetMessage.GardenStatues"/>, what the Lost Gardens' statues hold and where they look; an older client
-    /// would not know the message.</summary>
-    public const int ProtocolVersion = 194;
+    /// would not know the message.
+    /// 195: the Lost Garden's puzzles, <see cref="NetMessage.GardenPuzzles"/>. A client lays the puzzles out itself, so one
+    /// that lays them out otherwise would show another answer.</summary>
+    public const int ProtocolVersion = 195;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Player;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Garden.Statues;
+using VoxelEngine.WorldGen.Garden.Puzzles;
 
 namespace VoxelEngine.VisualTest;
 
@@ -13,15 +14,23 @@ namespace VoxelEngine.VisualTest;
 /// </summary>
 internal static class ScenarioGarden
 {
-    /// <summary>What the step's <c>at</c> may name: three views from outside, a space of a floor, a closed
-    /// gate, or a statue.</summary>
+    /// <summary>What the step's <c>at</c> may name: three views from outside, a space of a floor, a closed gate, a statue,
+    /// or a puzzle's room, one of its pieces or its mural.</summary>
     internal static readonly string[] Places =
-        ["air", "hill", "mouth", "entrance", "hub", "hall", "room", "stair", "gate", "approach", "bosshall", "treasury", "statue"];
+    [
+        "air", "hill", "mouth", "entrance", "hub", "hall", "room", "stair", "gate", "approach", "bosshall", "treasury",
+        "statue", "puzzle", "piece", "hint",
+    ];
+
+    /// <summary>What the step's <c>kind</c> may name: a kind of puzzle.</summary>
+    internal static readonly string[] Puzzles = Array.ConvertAll(GardenPuzzleKinds.All, k => k.Name);
 
     /// <summary>The eye and the look, in degrees, of the place: a view of the hill from the open air, or a stand in the
     /// <paramref name="index"/>th space (or before the gate) of that kind on <paramref name="floor"/>, looking across
-    /// it.</summary>
-    internal static (Vector3 Eye, float Yaw, float Pitch) Stand(Vector3 from, string place, int floor, int index)
+    /// it. For the first puzzle of <paramref name="kind"/> (any without one) on the floor, or on either with floor 0: its
+    /// room, a stand before its <paramref name="index"/>th piece in the order that solves it, or before its
+    /// mural.</summary>
+    internal static (Vector3 Eye, float Yaw, float Pitch) Stand(Vector3 from, string place, int floor, int index, string? kind)
     {
         if (!GardenPlacement.TryFindNearest((int)MathF.Floor(from.X), (int)MathF.Floor(from.Z), GardenConfig.LocateRings, out var site))
             throw new InvalidOperationException("The garden step found no Lost Garden near the camera.");
@@ -33,6 +42,9 @@ internal static class ScenarioGarden
             "mouth" => Look(site, (GardenMouth.FaceU - 14, 0), site.BaseY + 3, (GardenMouth.FaceU, 0), site.BaseY + 4),
             "gate" => BeforeGate(site, floor, index),
             "statue" => BeforeStatue(site, floor, index),
+            "puzzle" => Across(site, PuzzleOf(site, kind, floor).Room),
+            "piece" => BeforePiece(site, PuzzleOf(site, kind, floor), index),
+            "hint" => BeforeHint(site, PuzzleOf(site, kind, floor)),
             _ => InSpace(site, Enum.Parse<GardenSpaceKind>(place, ignoreCase: true), floor, index),
         };
     }
@@ -48,6 +60,11 @@ internal static class ScenarioGarden
             return Look(site, way.ColumnAt(GardenConfig.ShellBlocks, 0), way.FloorY + 1, (space.Box.CenterU, space.Box.V1),
                 way.FloorY - 3);
         }
+        return Across(site, space);
+    }
+
+    private static (Vector3 Eye, float Yaw, float Pitch) Across(GardenSite site, GardenSpace space)
+    {
         var area = space.FreeArea;
         return Look(site, (area.U0, area.V0), space.FloorY + 1, (area.U1, area.V1), space.FloorY + 2);
     }
@@ -60,6 +77,40 @@ internal static class ScenarioGarden
                    ?? throw new InvalidOperationException($"The garden step found no statue {index} on floor {floor}.");
         var front = StatueBody.Forward(spot.Yaw, 0f) * 3f;
         return Look(site, (spot.U + (int)MathF.Round(front.X), spot.V + (int)MathF.Round(front.Z)), spot.Y, (spot.U, spot.V), spot.Y + 1);
+    }
+
+    private static GardenPuzzleRoom PuzzleOf(GardenSite site, string? kind, int floor) =>
+        site.Furniture.Puzzles.FirstOrDefault(p => (kind == null || p.Kind.Name == kind) && (floor == 0 || p.Room.Floor == floor))
+        ?? throw new InvalidOperationException($"The garden step found no puzzle {kind} on floor {floor}.");
+
+    // Two blocks before the piece, on the side of the room's middle, looking at its top cell. The flowers go in the order
+    // of their mural, and a hidden wall's one piece is seen from before its patch
+    private static (Vector3 Eye, float Yaw, float Pitch) BeforePiece(GardenSite site, GardenPuzzleRoom puzzle, int index)
+    {
+        var room = puzzle.Room;
+        if (puzzle.Kind.FillsNook)
+        {
+            var nook = puzzle.Nook!;
+            return Look(site, nook.Wall.ColumnAt(-2, nook.PatchAt), nook.FloorY + 1, nook.Wall.ColumnAt(0, nook.PatchAt),
+                nook.FloorY + GardenNook.PatchRows);
+        }
+        var piece = puzzle.Kind is FlowerSequence ? puzzle.Answer[index] : index;
+        var at = puzzle.Pieces[piece][^1];
+        int du = room.Box.CenterU - at.U, dv = room.Box.CenterV - at.V;
+        var stand = Math.Abs(du) > Math.Abs(dv) ? (at.U + 2 * Math.Sign(du), at.V) : (at.U, at.V + 2 * Math.Sign(dv));
+        return Look(site, stand, room.FloorY + 1, (at.U, at.V), at.Y);
+    }
+
+    // Before the middle of the mural: in its nook, or four blocks back in the space
+    private static (Vector3 Eye, float Yaw, float Pitch) BeforeHint(GardenSite site, GardenPuzzleRoom puzzle)
+    {
+        var hint = site.Furniture.Hints.FirstOrDefault(h => h.For == puzzle.Room.Index)
+                   ?? throw new InvalidOperationException($"The garden step found no mural of a {puzzle.Kind.Name} puzzle.");
+        var wall = hint.Panel.Wall!.Value;
+        var middle = hint.Panel.Cells.ElementAt(hint.Panel.Width / 2);
+        var (_, across) = wall.Locate(middle.U, middle.V);
+        var back = hint.Nook >= 0 ? 2 : 4;
+        return Look(site, wall.ColumnAt(-back, across), middle.Y - 1, (middle.U, middle.V), middle.Y);
     }
 
     // Four blocks before the closed gate, on the side the players come from

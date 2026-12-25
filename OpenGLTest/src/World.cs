@@ -37,6 +37,7 @@ using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Footprints;
+using VoxelEngine.Particles.Garden;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Swimming;
 using VoxelEngine.Quests;
@@ -55,6 +56,7 @@ using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.LeafDecay;
+using VoxelEngine.Simulation.Garden.Puzzles;
 using VoxelEngine.Simulation.Pyramids;
 using VoxelEngine.Simulation.RandomTicks;
 using VoxelEngine.Simulation.Smithing;
@@ -226,6 +228,9 @@ public class World
 
     internal FloorConqueredEffects? ConqueredEffects { get; }
 
+    /// <summary>The Lost Gardens' puzzles' stars, dust and scratching (never on a server).</summary>
+    private readonly GardenPuzzleEffects? _puzzleEffects;
+
     /// <summary>Where every component sends its sounds (played here, or queued for nearby players on a server).</summary>
     public WorldSounds Sounds { get; }
 
@@ -334,6 +339,9 @@ public class World
     /// <summary>The Lost Gardens' statues: what they hold, where they look and how they crumble; a client's mirrors its
     /// server's.</summary>
     public GardenStatues Statues { get; }
+
+    /// <summary>The Lost Gardens' puzzles at play; a client's mirror their server's.</summary>
+    public GardenPuzzles Puzzles { get; }
 
     /// <summary>The webshot bow's temporary webs: strung and cleared where the world is authoritative, mirrored from the
     /// cells on a client; both draw them.</summary>
@@ -760,6 +768,8 @@ public class World
                 _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt,
                 replaced: (x, y, z, before, after) => StatueCrumbles?.OnCellChanged(x, y, z, before, after)));
             _chunkManager.SiteLock = SiteLocks.Of(Pyramids, Gardens, mirrored: clientMode);
+            Puzzles = new GardenPuzzles(Gardens, _chunkManager, Sounds, clientMode ? null : new TowerBlockWriter(_chunkManager,
+                _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt));
             if (_caveMobs != null && !clientMode) _caveMobs.SummonGuards = Pyramids.SummonGuards;
             if (!serverMode)
                 CollapseEffects = new TowerCollapseEffects(Camera, _debris, _chunkManager, _towers);
@@ -767,6 +777,8 @@ public class World
                 StatueCrumbles = new StatueCrumbleEffects(Camera, _debris, _chunkManager, Statues);
             if (!serverMode)
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
+            if (!serverMode)
+                _puzzleEffects = new GardenPuzzleEffects(this, _chunkManager, _fire);
             // The temporary webs, and the dens' living side (authoritative only); built before the persistence, which
             // restores the webs still standing and the broodmothers' deaths
             TempWebs = new TempWebs(_chunkManager, clientMode ? null : _fluidManager, !clientMode)
@@ -1589,6 +1601,7 @@ public class World
         CollapseEffects?.Update((float)deltaTime);
         StatueCrumbles?.Update((float)deltaTime);
         ConqueredEffects?.Update((float)deltaTime);
+        _puzzleEffects?.Update((float)deltaTime);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
         _fire.Update((float)deltaTime, Ambient.FireCells, Camera.RenderEye, wind: Wind.Direction(LightingTime));
@@ -1830,6 +1843,7 @@ public class World
             CollapseEffects?.Update((float)deltaTime);
             StatueCrumbles?.Update((float)deltaTime);
             ConqueredEffects?.Update((float)deltaTime);
+            _puzzleEffects?.Update((float)deltaTime);
         }
 
         Edits.UpdateToppling((float)deltaTime);

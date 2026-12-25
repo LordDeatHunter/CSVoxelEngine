@@ -1,0 +1,6 @@
+{
+  // The Lost Garden's counted mushroom pad gives the pad a player can set down
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/honey_mushroom_pad" } ] }
+  ]
+}

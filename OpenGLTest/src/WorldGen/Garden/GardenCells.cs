@@ -10,8 +10,9 @@ namespace VoxelEngine.WorldGen.Garden;
 /// A garden's cells, GL-free and pure: one cell function (<see cref="CellAt"/>) that the chunk stamp
 /// (<see cref="StampSite"/>) and every point query share, so the two agree across chunk seams. In order: the mouth and the
 /// path before it (<see cref="GardenMouth"/>), the doorways and their gates, the insides of the spaces with their
-/// statues (<see cref="Statues.GardenStatuePlan"/>), lights and dressing (<see cref="GardenDressing"/>), the two locked
-/// cells of shell round them, and the bare rock of the outcrops and the mouth. Off all of it the garden writes nothing
+/// statues (<see cref="Statues.GardenStatuePlan"/>), furniture (<see cref="Puzzles.GardenFurniture"/>), lights and dressing
+/// (<see cref="GardenDressing"/>), each winning over the next, the hidden nooks, the two locked cells of shell round all of
+/// them, and the bare rock of the outcrops and the mouth. Off all of it the garden writes nothing
 /// (<see cref="StructureCell.None"/>): the hill itself is the landmass's own land (<see cref="GardenShape"/>).
 /// </summary>
 internal static class GardenCells
@@ -28,7 +29,8 @@ internal static class GardenCells
     internal static int CellAt(GardenSite site, int x, int y, int z)
     {
         if (!Reaches(x - site.CenterX, z - site.CenterZ) || y < site.BottomY || y > site.TopY) return StructureCell.None;
-        return CellAt(site, site.Layout.LinkArray, site.Layout.SpaceArray, x, y, z, GardenShape.TopAt(site, x, z));
+        var layout = site.Layout;
+        return CellAt(site, layout.LinkArray, layout.SpaceArray, layout.NookArray, x, y, z, GardenShape.TopAt(site, x, z));
     }
 
     // Whether the garden can write in the column at all: well inside its own land, where nothing is blended
@@ -38,10 +40,10 @@ internal static class GardenCells
         return dx * dx + dz * dz <= reach * reach;
     }
 
-    // The cell function over a subset of the links and spaces: the chunk stamp passes only those that meet the chunk, which
-    // answers the same for every cell inside it
-    private static int CellAt(GardenSite site, ReadOnlySpan<GardenLink> links, ReadOnlySpan<GardenSpace> spaces, int x, int y,
-        int z, int top)
+    // The cell function over a subset of the links, spaces and nooks: the chunk stamp passes only those that meet the
+    // chunk, which answers the same for every cell inside it
+    private static int CellAt(GardenSite site, ReadOnlySpan<GardenLink> links, ReadOnlySpan<GardenSpace> spaces,
+        ReadOnlySpan<GardenNook> nooks, int x, int y, int z, int top)
     {
         var (u, v) = site.ToLocal(x, z);
         var mouth = GardenMouth.CellAt(site, u, y, v);
@@ -54,16 +56,26 @@ internal static class GardenCells
         }
         foreach (var space in spaces)
             if (space.Holds(u, y, v))
-                return site.Statues.TryCell(u, y, v, out var statue)
-                    ? StructureCell.Pack(statue, 0)
+                return site.Statues.TryCell(u, y, v, out var statue) ? StructureCell.Pack(statue, 0)
+                    : site.Furniture.TryGetCell(u, y, v, out var piece) ? piece
                     : GardenDressing.CellAt(site, space, u, y, v);
+        foreach (var nook in nooks)
+        {
+            if (nook.IsPatch(u, y, v)) return GardenPalette.LooseEarth;
+            if (nook.Holds(u, y, v)) return site.Furniture.TryGetCell(u, y, v, out var inside) ? inside : BlockType.Air;
+        }
         foreach (var space in spaces)
         {
             // The tunnel's outer end is the mouth: open, with no shell before it
             if (!space.ShellHolds(u, y, v) || u < GardenMouth.FaceU) continue;
-            return y == space.FloorY && space.Box.Holds(u, v)
-                ? GardenPalette.Turf
-                : GardenDressing.WallAt(site, space, u, y, v);
+            if (y == space.FloorY && space.Box.Holds(u, v)) return GardenPalette.Turf;
+            return site.Furniture.TryGetCell(u, y, v, out var panel) ? panel : GardenDressing.WallAt(site, space, u, y, v);
+        }
+        foreach (var nook in nooks)
+        {
+            if (!nook.ShellHolds(u, y, v)) continue;
+            if (y == nook.FloorY && nook.Box.Holds(u, v)) return GardenPalette.Turf;
+            return site.Furniture.TryGetCell(u, y, v, out var panel) ? panel : GardenWalls.At(site, u, y, v, leafy: false);
         }
 
         if (y > top) return OverGround(site, y, u, v, top);
@@ -113,6 +125,7 @@ internal static class GardenCells
         var chunk = LocalBounds(site, worldX0, worldZ0);
         var links = NearLinks(site, chunk, yLo, yHi);
         var spaces = NearSpaces(site, chunk, yLo, yHi);
+        var nooks = NearNooks(site, chunk, yLo, yHi);
         for (var lx = 0; lx < Chunk.Size; lx++)
         for (var lz = 0; lz < Chunk.Size; lz++)
         {
@@ -122,7 +135,7 @@ internal static class GardenCells
             var top = GardenShape.TopAt(site, x, z);
             for (var y = yLo; y <= yHi; y++)
             {
-                var cell = CellAt(site, links, spaces, x, y, z, top);
+                var cell = CellAt(site, links, spaces, nooks, x, y, z, top);
                 if (cell >= 0) StructureStamper.WriteCell(blocks, ref state, Chunk.Idx(lx, y - worldY0, lz), cell);
             }
         }
@@ -158,6 +171,19 @@ internal static class GardenCells
             if (space.Box.Grown(GardenConfig.ShellBlocks).IsApart(chunk, 0)) continue;
             if (space.FloorY - GardenConfig.ShellBlocks > yHi || space.CeilingY + GardenConfig.ShellBlocks < yLo) continue;
             near.Add(space);
+        }
+        return near.ToArray();
+    }
+
+    // A nook's own shell reaches back over its patch, so its box alone tells whether any of it meets the chunk
+    private static GardenNook[] NearNooks(GardenSite site, in GardenBox chunk, int yLo, int yHi)
+    {
+        var near = new List<GardenNook>();
+        foreach (var nook in site.Layout.NookArray)
+        {
+            if (nook.Box.Grown(GardenConfig.ShellBlocks).IsApart(chunk, 0)) continue;
+            if (nook.FloorY - GardenConfig.ShellBlocks > yHi || nook.CeilingY + GardenConfig.ShellBlocks < yLo) continue;
+            near.Add(nook);
         }
         return near.ToArray();
     }

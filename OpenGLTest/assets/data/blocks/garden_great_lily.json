@@ -1,0 +1,18 @@
+{
+  // A pink lily as tall as a block, one of the things a Lost Garden's counting dials ask the number of
+  // (WorldGen/Garden/Puzzles/GardenPuzzleBlocks): site-locked, so the number stays right. Generated only. Placeholder art
+  // (USER_TODO.md).
+  "name": "Great Lily",
+  "model": { "parent": "block/cross", "textures": { "cross": "garden_great_lily" } },
+  "sfx": "hit_plant",
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "blocksSight": false,
+  "hitbox": { "min": [0.125, 0, 0.125], "max": [0.875, 0.9375, 0.875] }
+}

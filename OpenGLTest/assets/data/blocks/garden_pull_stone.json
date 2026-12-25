@@ -1,0 +1,22 @@
+{
+  // The stone that checks a row of counting dials: a knob on a post that sinks when it is pulled (stage 1) and comes up
+  // again by itself (Simulation/Garden/Puzzles/LiveCountingDials). Site-locked, generated only. Placeholder art
+  // (USER_TODO.md).
+  "name": "Pull Stone",
+  "model": "block/garden_pull_stone",
+  "stages": [ "block/garden_pull_stone", "block/garden_pull_stone_down" ],
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.125, 0, 0.125], "max": [0.875, 0.25, 0.875] },
+    { "min": [0.3125, 0.25, 0.3125], "max": [0.6875, 0.875, 0.6875] }
+  ]
+}

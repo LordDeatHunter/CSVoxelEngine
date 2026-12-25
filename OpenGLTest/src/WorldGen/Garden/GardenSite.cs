@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.WorldGen.Garden.Statues;
+using VoxelEngine.WorldGen.Garden.Puzzles;
 
 namespace VoxelEngine.WorldGen.Garden;
 
@@ -13,6 +14,7 @@ namespace VoxelEngine.WorldGen.Garden;
 public sealed class GardenSite
 {
     private readonly Lazy<GardenStatuePlan> _statues;
+    private readonly Lazy<GardenFurniture> _furniture;
 
     internal GardenSite(int cellX, int cellZ, int set, int centerX, int centerZ, int baseY, int facing, ulong hash)
     {
@@ -29,6 +31,7 @@ public sealed class GardenSite
         Outcrops = GardenShape.OutcropsOf(hash);
         Knolls = GardenShape.KnollsOf(hash);
         _statues = new Lazy<GardenStatuePlan>(() => new GardenStatuePlan(this));
+        _furniture = new Lazy<GardenFurniture>(() => GardenFurnisher.Furnish(this));
     }
 
     /// <summary>The landmass cell and set (<see cref="Sky.SkyStoreys.FirstLandmasses"/> or
@@ -61,6 +64,10 @@ public sealed class GardenSite
 
     /// <summary>The statues standing in it, laid on first use.</summary>
     public GardenStatuePlan Statues => _statues.Value;
+
+    /// <summary>The puzzles, hints and nooks' contents of the dungeon, laid out on first use from the layout and the hash
+    /// alone, so a client's are its server's.</summary>
+    public GardenFurniture Furniture => _furniture.Value;
 
     /// <summary>The rock outcrops on the hill, in its own frame.</summary>
     internal GardenOutcrop[] Outcrops { get; }
@@ -118,7 +125,8 @@ public sealed class GardenSite
     }
 
     /// <summary>Whether the garden refuses building in the world cell until it is conquered: in a room, the boss hall, the
-    /// treasury or a gate's cells. The hubs, the halls, the stairs and the hill outside allow it.</summary>
+    /// treasury, a nook, the hole into one or a gate's cells. The hubs, the halls, the stairs and the hill outside allow
+    /// it.</summary>
     public bool RefusesBuilding(int x, int y, int z)
     {
         if (!Holds(x, y, z)) return false;
@@ -127,6 +135,8 @@ public sealed class GardenSite
             if (link.IsGateCell(u, y, v)) return true;
         foreach (var space in Layout.SpaceArray)
             if (space.RefusesBuilding && space.Holds(u, y, v)) return true;
+        foreach (var nook in Layout.NookArray)
+            if (nook.Holds(u, y, v) || nook.IsPatch(u, y, v)) return true;
         return false;
     }
 }

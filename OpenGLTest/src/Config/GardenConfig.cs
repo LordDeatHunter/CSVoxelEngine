@@ -89,6 +89,29 @@ public static class GardenConfig
     public const int LampSpacing = 5;
     public const int TorchSpacing = 9;
 
+    /// <summary>How many hidden nooks each upper floor tries to hold.</summary>
+    public const int NooksPerFloor = 2;
+
+    // --- The puzzles (WorldGen/Garden/Puzzles, Simulation/Garden/Puzzles) ---
+    /// <summary>The share of the murals that hang behind a curtain of vines.</summary>
+    public const float CoveredHintShare = 0.5f;
+    /// <summary>The fewest and the most of a thing a counting puzzle asks for.</summary>
+    public const int LeastCount = 2;
+    public const int MostCount = 9;
+    /// <summary>The most of one thing a counting puzzle sets out itself.</summary>
+    public const int MostSetOut = 6;
+    /// <summary>Seconds a wrong flower stands open before every flower closes again.</summary>
+    public const float FlowerSulkSeconds = 0.7f;
+    /// <summary>Seconds a pulled stone stays down before it springs back.</summary>
+    public const float PullStoneSeconds = 0.5f;
+    /// <summary>Seconds between two looks at a hidden wall's patch.</summary>
+    public const float PatchLookSeconds = 0.25f;
+    /// <summary>How near a player must be, over the ground, for a garden's puzzles to run, and the eye for their dust,
+    /// glimmers and pictures to show.</summary>
+    public const int PuzzleRadiusBlocks = 96;
+    public const float PuzzleEffectBlocks = 24f;
+    public const float PanelDrawBlocks = 48f;
+
     // --- Finding it ---
     /// <summary>How many rings of landmass cells round the searcher's own a <c>/locate lost_garden</c> or a garden map
     /// scans, and how far out from the mouth its teleport lands.</summary>

@@ -1,0 +1,19 @@
+{
+  // The stem of the Lost Garden's blue singing flower (WorldGen/Garden/Puzzles/FlowerSequence), two blocks tall: the
+  // blossom is garden_flower_blue_upper. Site-locked, so nobody cuts a puzzle down before the garden is conquered. Generated
+  // only. Placeholder art (USER_TODO.md).
+  "name": "Blue Singing Flower",
+  "model": { "parent": "block/cross", "textures": { "cross": "garden_flower_stem" } },
+  "upperHalf": "block/garden_flower_blue_upper",
+  "sfx": "hit_plant",
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "blocksSight": false,
+  "hitbox": { "min": [0.25, 0, 0.25], "max": [0.75, 1, 0.75] }
+}

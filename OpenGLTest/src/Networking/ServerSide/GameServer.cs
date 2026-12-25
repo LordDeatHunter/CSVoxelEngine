@@ -85,6 +85,7 @@ public sealed class GameServer : IDisposable
     private readonly WaystoneSessions _waystones;
     private readonly SignSessions _signs;
     private readonly StatueSessions _statues;
+    private readonly GardenPuzzleSessions _gardenPuzzles;
     private readonly ChestFilterSessions _chestFilters;
     private readonly GroupSessions _groups;
     private double _playerSaveTimer;
@@ -112,6 +113,7 @@ public sealed class GameServer : IDisposable
         _fishing = new FishingSessions(_state);
         _signs = new SignSessions(_state);
         _statues = new StatueSessions(_state);
+        _gardenPuzzles = new GardenPuzzleSessions(_state);
         _chestFilters = new ChestFilterSessions(_state);
         _groups = new GroupSessions(_state);
         _sessions.PlayerLeft = player => _groups.OnLeft(player.Name);
@@ -259,6 +261,7 @@ public sealed class GameServer : IDisposable
         _waystones.Tick(deltaTime);
         _signs.Tick();
         _statues.Tick();
+        _gardenPuzzles.Tick();
         _chestFilters.Tick(deltaTime);
         _sessions.TickPlayers(deltaTime);
 

@@ -78,6 +78,9 @@ internal sealed class RightClickAction
     private bool _useOffhand;
     private bool? _forcedHand;
 
+    // Whether the newest click went to a Lost Garden's puzzle
+    private bool _puzzleTouched;
+
     // The slot the last local cast went out on, and whether on the caster, which a client's Cast intent names
     private int _castSlot;
     private bool _castOnSelf;
@@ -127,9 +130,12 @@ internal sealed class RightClickAction
         var handWasFull = local.Inventory.HeldItem != null;
         Interactions.VesselMoved = false;
         Statue.Claimed = false;
+        _puzzleTouched = false;
         var claimed = TryUseSelected(maxDistance, local, out outcome, beginTimedUse: beginTimedUse);
         // A crucible or bucket is set down or lifted once a press: a held button would pick it straight back up
         if (Interactions.VesselMoved) IsHoldSpent = true;
+        // A flower is touched, a dial turned and a stone pulled once a press
+        if (_puzzleTouched) IsHoldSpent = true;
         // Nor does a station that took the last thing in hand (a pickaxe into the crucible) hand it back to the bare hand
         if (outcome == RightClickOutcome.Station && handWasFull && local.Inventory.HeldItem == null) IsHoldSpent = true;
         if (igniter && outcome == RightClickOutcome.Station) IsHoldSpent = true;
@@ -300,6 +306,15 @@ internal sealed class RightClickAction
         if (_world.Railway.Clicks.TryUse(player, maxDistance))
         {
             outcome = RightClickOutcome.Rail;
+            return true;
+        }
+
+        // A piece of a Lost Garden's puzzle, before the crouched placement: a sneaking click turns a dial back
+        if (_world.Puzzles.TryUse(player, maxDistance))
+        {
+            LocalPlayer.PunchSwing();
+            _puzzleTouched = true;
+            outcome = RightClickOutcome.Station;
             return true;
         }
 

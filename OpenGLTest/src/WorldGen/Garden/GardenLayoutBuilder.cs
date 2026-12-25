@@ -11,7 +11,8 @@ namespace VoxelEngine.WorldGen.Garden;
 /// from every other, and each is refused unless the hill's least height (<see cref="GardenShape.LeastHillRows"/>), or under
 /// the ground the plate's flat keel, covers its shell with <see cref="GardenConfig.CoverBlocks"/> more on every side. So no
 /// room can peek out of the hill whatever its noise does. A floor that came out too small is laid again from the next hash;
-/// <see cref="GardenKeyDeal"/> then deals the rooms' purposes and gates.
+/// <see cref="GardenKeyDeal"/> then deals the rooms' purposes and gates, and last <see cref="GardenNookBuilder"/> hides
+/// the nooks behind the rooms' walls.
 /// </summary>
 internal static class GardenLayoutBuilder
 {
@@ -48,7 +49,7 @@ internal static class GardenLayoutBuilder
         LayFloor(spaces, links, 1, baseY, hash);
         LayFloor(spaces, links, 2, baseY - GardenConfig.SecondFloorDrop, hash);
         LayBossFloor(spaces, links, baseY - GardenConfig.BossFloorDrop);
-        return new GardenLayout([.. spaces], [.. links], boss, PillarsOf(hash, spaces));
+        return new GardenLayout([.. spaces], [.. links], GardenNookBuilder.Lay(hash, spaces, links), boss, PillarsOf(hash, spaces));
     }
 
     private static void LayFloor(List<GardenSpace> spaces, List<GardenLink> links, int floor, int floorY, ulong hash)
@@ -113,7 +114,7 @@ internal static class GardenLayoutBuilder
 
     /// <summary>Whether the hill (the ground floor) or the plate (under it) covers a space of <paramref name="height"/> rows
     /// in <paramref name="box"/>: its shell and three more on every side, by the least the shape can be.</summary>
-    private static bool IsCovered(int floor, in GardenBox box, int height)
+    internal static bool IsCovered(int floor, in GardenBox box, int height)
     {
         var reach = box.Grown(GardenConfig.ShellBlocks + GardenConfig.CoverBlocks).FarthestCorner();
         return floor == 1

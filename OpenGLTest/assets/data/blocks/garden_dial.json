@@ -1,0 +1,16 @@
+{
+  // A counting dial of the Lost Garden (WorldGen/Garden/Puzzles/CountingDials): a right-click turns it a step on, a sneaking
+  // one a step back. Its number is drawn over the sunk disc (Rendering/Actors/GardenPanelPass). Site-locked, generated only.
+  // Placeholder art (USER_TODO.md).
+  "name": "Stone Dial",
+  "model": {
+    "parent": "block/cube_bottom_top",
+    "textures": { "top": "garden_dial_top", "bottom": "garden_carved_stone", "side": "garden_dial" }
+  },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true
+}

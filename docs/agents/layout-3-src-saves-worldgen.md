@@ -371,6 +371,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         StatueInteraction.cs   # the right-click on one: give a unit, take it back, touch
         StatuePose.cs          # the figure's IBonePose: head yaw and pitch, arms from hanging to held out, where the hands cup
         StatueLook.cs          # how a figure looks at one moment (pose, tremor, cracks) and the matrix of what it holds
+        Puzzles/               # the puzzles at play, namespace VoxelEngine.Simulation.Garden.Puzzles
+          GardenPuzzles.cs     # World component: wakes, ticks and shows them, uses and steps, finished rooms, saves, mirrors
+          GardenPuzzleState.cs # what is remembered of one: garden, room, kind, bytes
+          LivePuzzle.cs        # a puzzle's living half: Use, Step, Tick, Looks, FaceOf, its state
+          LiveFlowerSequence.cs, LiveHiddenWall.cs, LiveCountingDials.cs  # the three kinds
+          IPuzzleStage.cs      # the world as a puzzle sees it: a sound, a cell
+          IGardenRooms.cs, FinishedRooms.cs  # where a solved room is reported; the plain stand-in
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
         SkeletonManager.cs     # the skeletons: forced spawn only (Spawn(position), under the hard cap), the rake at
                                #   its impact, the arrows (MobMissiles), loot, despawn, client mirrors; no ring spawn; reports a
@@ -661,7 +668,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, circle screen, waystone, forge, chat, menu)
       VisualDirector.cs        # runs a VisualScenario inside the live game
       ScenarioAim.cs           # GL-free: the look that faces the nearest live mob (the aim op)
-      ScenarioGarden.cs        # GL-free: the garden op's stand in a space of the nearest Lost Garden
+      ScenarioGarden.cs        # GL-free: the garden op's stand in a space, or before a puzzle or its mural, of the nearest Lost Garden
       ScenarioStatues.cs       # the statue op: a garden statue stood anywhere, posed and holding
       ScenarioRails.cs         # the track, cart, ride and cartspeed ops: spans laid by the player's rules (an embankment
                                #   built under them on request), carts set and ridden
@@ -822,6 +829,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenKeyDeal.cs       # purposes, gates and keys of a floor, solvable in every order of spending (IsSolvable)
         GardenSpace.cs, GardenSpaceKind.cs, GardenRoomPurpose.cs  # one space: kind, box, rows, purpose, free floor, key
         GardenLink.cs, GardenGateKind.cs  # one doorway: its two spaces, facing, gate cells, what closes it
+        GardenNook.cs, GardenNookBuilder.cs  # a hidden space behind a patch of loose earth, and where they fit
+        GardenFace.cs          # one wall of a box: columns by depth and across, which way is right
         GardenBox.cs           # a rectangle of columns in the garden's frame
         GardenBossKind.cs      # which boss waits below
         GardenCells.cs         # the one cell function the chunk stamp and every point query share
@@ -840,6 +849,18 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           StatueRow.cs         # room for statues in a row along a wall, clear of the doorways
           HoldingStatues.cs    # the puzzle of three statues that each want one item: layout and rule
           WatchingStatues.cs   # the puzzle of statues whose gazes cross at a hidden button: layout and rule
+        Puzzles/               # the furniture of the puzzle rooms, namespace VoxelEngine.WorldGen.Garden.Puzzles
+          IGardenPuzzle.cs, GardenPuzzleKinds.cs  # a kind of puzzle, and the pool of them
+          FlowerSequence.cs, HiddenWall.cs, CountingDials.cs  # the three kinds
+          GardenFurnisher.cs   # deals the kinds, furnishes room by room, fills the nooks
+          GardenFurniture.cs   # the result: cells, puzzle rooms, hints, the piece in a cell
+          GardenSketch.cs, GardenRoomSketch.cs  # the furniture while it is laid out; what a kind is handed
+          GardenPuzzleRoom.cs  # a puzzle laid out: pieces, answer, panels, nook
+          GardenHintPlacer.cs, GardenHint.cs  # where the murals hang; one of them
+          GardenReach.cs       # which places are sure to be reached before a puzzle is solved
+          GardenPanel.cs, GardenGlyph.cs, GardenIcon.cs  # a picture on a stone: its cells, its layout, its icons
+          GardenPuzzleBlocks.cs, PuzzleFlower.cs, GardenThing.cs  # the blocks, the flowers, the things to count
+          GardenCell.cs        # a cell in the garden's frame
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
         ArchipelagoShelf.cs    # the Dynamic shallow floor under archipelago ellipses (Lift, Weight, TopAt, PastRim)
         OceanHabitatField.cs   # four-corner generated warmth interpolation, fill admission and explicit-input labels

@@ -445,6 +445,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       GrappleNetCodec.cs       # a grappling hook's look (state, point, rope) at the end of PlayerState and of each PlayerList entry
       WaystoneNetCodec.cs      # the waystone messages: the rename request, a player's rows (WaystoneNetRow) and the
                                #   activation answer (WaystoneOpened), bounds-checked
+      GardenPuzzleNetCodec.cs  # the Lost Gardens' touched puzzles (GardenPuzzles), bounds-checked
       SignNetCodec.cs          # the sign messages: a client's writing (SignWrite) and every written sign (SignTexts), bounds-checked
       StatueNetCodec.cs        # the garden statues that differ from how they were carved (GardenStatues), bounds-checked
       WireIds.cs               # the server's id name tables in its hello and the client's translation of every wire id
@@ -541,6 +542,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         WaystoneSessions.cs    # waystones for each player: discovery on a replayed Use (WaystoneOpened),
                                #   the rows kept current, the rename, the trip judged, held and landed
         ChestFilterSessions.cs # the magnifying glass for each player: its term kept, the matching chests around it sent
+        GardenPuzzleSessions.cs # the Lost Gardens' puzzles sent to each player at join and on every change
         SignSessions.cs        # signs for each player: a writing judged, the texts sent at join and on every change
         StatueSessions.cs      # garden statues for each player: what changed about them, sent at join and on every change
         WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
@@ -606,6 +608,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       WaterSplash.cs           # GL-free splash rule (droplets by crossing speed) + Track: a body's droplets off the water top
       WaterRipple.cs           # GL-free: one splash ripple (edge radius, slope and phase by age; wider, longer and steeper for a harder crossing)
       RippleWave.cs            # GL-free twin of test-fragment.glsl's RippleEnvelope/RippleSlopeAt: the wave packet trailing a ripple's edge
+      Garden/                  # GardenPuzzleEffects: the Lost Gardens' puzzles' stars, dust, glimmers and scratching
       LavaStirs/               # what moves in the lava (the Magma Elemental) heaves, drags and tears its surface
         LavaStir.cs            # GL-free: one disturbance (a disc or a ring: drag, swirl, heave, heat) and its weight, the shader's twin
         LavaStirSystem.cs      # GL-free: the live ones: held for a frame by their maker, or left behind to spread and settle
@@ -894,7 +897,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GrapplePass.cs         # every player's grappling hook: the textured rope segments and the hook model its item names
         GliderPass.cs          # every player's open glider, and the local one's shadow
         ModelMeshes.cs         # the meshes and skins of the models items name for the hooks and gliders, loaded on first sight
-        SpriteQuadBatch.cs     # a batch of textured world-space quads (shared with ArcanaWorksPass)
+        SpriteQuadBatch.cs     # a batch of textured world-space quads (shared with ArcanaWorksPass, GardenPanelPass)
+        GardenPanelPass.cs     # the pictures and numbers on the Lost Gardens' murals, dials and sign stones
         ArcanaWorksPass.cs     # the alembics' gas layers (gas/gas_top strips, aspect colors, the stir's swirl) and the orb
                                #   on each orb table with its fill, drawn before the blended glass
         GasLayerEase.cs        # GL-free: an alembic's drawn layers easing to what its glass holds (linear color, heights)
