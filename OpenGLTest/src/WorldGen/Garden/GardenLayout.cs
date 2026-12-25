@@ -12,6 +12,9 @@ namespace VoxelEngine.WorldGen.Garden;
 /// </summary>
 public sealed class GardenLayout
 {
+    /// <summary>The floors with rooms to finish and a symbol gate, from 1.</summary>
+    public const int UpperFloors = 2;
+
     private readonly GardenSpace[] _spaces;
     private readonly GardenLink[] _links;
 

@@ -19,7 +19,10 @@ internal static class GardenPalette
         StonyEarth = Id("garden_stony_earth");
         Cobble = Id("garden_cobble");
         Leaves = Id("garden_leaves");
-        UprightRoot = StructureCell.Pack(Id("garden_root"), Placement.UprightHollow);
+        Root = Id("garden_root");
+        UprightRoot = StructureCell.Pack(Root, Placement.UprightHollow);
+        KeyPedestal = Id("garden_key_pedestal");
+        Chest = Id("garden_chest");
         GateLeaves = Id("garden_gate_leaves");
         GateLock = Id("garden_gate_lock");
         GateBud = Id("garden_gate_bud");
@@ -54,6 +57,9 @@ internal static class GardenPalette
     internal static ushort StonyEarth { get; }
     internal static ushort Cobble { get; }
     internal static ushort Leaves { get; }
+    internal static ushort Root { get; }
+    internal static ushort KeyPedestal { get; }
+    internal static ushort Chest { get; }
     /// <summary>The packed cell of a great root standing upright.</summary>
     internal static int UprightRoot { get; }
     private static ushort GateLeaves { get; }
@@ -89,6 +95,10 @@ internal static class GardenPalette
     /// leaves round it.</summary>
     internal static ushort GateBlock(GardenLink link, int u, int y, int v) =>
         y == link.FloorY + 2 && link.TryLocate(u, v, out _, out var across) && across == 0 ? HeartOf(link.Kind) : GateLeaves;
+
+    /// <summary>The block thorn vines over a doorway hold in their row (from 1) and column (-1 to 1): a knot of thorns in
+    /// the middle, leaves round it.</summary>
+    internal static ushort VineBlock(int row, int across) => row == 2 && across == 0 ? GateThorn : GateLeaves;
 
     private static ushort HeartOf(GardenGateKind kind) => kind switch
     {

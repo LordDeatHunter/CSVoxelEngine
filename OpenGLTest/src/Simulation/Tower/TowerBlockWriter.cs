@@ -50,6 +50,9 @@ public sealed class TowerBlockWriter(ChunkManager chunks, FluidManager fluids, L
     /// <summary>Starts a frame: the per-frame write budget is full again.</summary>
     public void BeginFrame() => _writesThisFrame = 0;
 
+    /// <summary>Reads the block of a cell; false in an unloaded chunk.</summary>
+    public bool TryRead(int x, int y, int z, out ushort block) => chunks.TryGetCell(x, y, z, out block, out _);
+
     /// <summary>
     /// Clears the cell (<paramref name="x"/>, <paramref name="y"/>, <paramref name="z"/>) to air when it still holds
     /// <paramref name="expected"/>: <see cref="TryReplace"/> with air.

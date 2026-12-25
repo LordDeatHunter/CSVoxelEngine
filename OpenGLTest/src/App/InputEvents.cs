@@ -280,7 +280,7 @@ internal sealed class InputEvents
         if (Screen != AppScreen.Playing) return;
         var w = ActiveWorld!;
 
-        if (chatView.IsOpen || gameplay.DeathScreenUp(w)) return;
+        if (chatView.IsOpen || gameplay.DeathScreenUp(w) || w.Camera.Scene.HoldsPlayer) return;
         // An open arcana screen owns the mouse: the wheel never steps the hotbar or the staff slot behind it
         if (arcanaInput.IsOpen) return;
         // ...and so does the waystone screen, whose list takes the wheel over its panel

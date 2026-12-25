@@ -673,7 +673,9 @@ public static class Program
         using (TraceRecorder.Zone("light.audio"))
         {
             ambience?.Update(renderManager.Lighting, deltaTime, world);
-            sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
+            // A scene is heard from where it is seen
+            if (world.Camera.Scene is { IsViewing: true } scene) sfx?.SetListener(scene.Eye, scene.Direction);
+            else sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
             sfx?.SetUnderwater(world.Camera.IsEyeInWater, (float)deltaTime);
             sfx?.Update();
         }
@@ -700,7 +702,8 @@ public static class Program
 
         FrameProfiler.Begin(ProfileSection.UiPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.UiPass);
-        var hideHud = !gameplay.HudVisible
+        // A scene plays without the HUD, which goes and comes back in the black of its cuts
+        var hideHud = !gameplay.HudVisible || world.Camera.Scene.IsViewing
             || (visualDirector?.TakeScreenshot == true && visualDirector.ScreenshotHideHud);
         // Nothing behind the amount popup lights up under the pointer
         inventoryView.HoverCanvas = panelInput.Amount.IsOpen ? null : panelInput.PointerCanvas();
@@ -734,6 +737,7 @@ public static class Program
         if (!hideHud && gameplay.DeathScreenUp(world))
             renderManager.UiPasses.RenderDeathScreen(windowManager.Window,
                 session.Client == null ? world.LocalPlayer.DeathLine : null);
+        renderManager.UiPasses.RenderSceneBars(windowManager.Window, world.Camera.Scene);
         // The loading screen covers the world's first playing frames, then breaks apart over them
         loadingCover.Draw(windowManager.Window);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.UiPass);

@@ -323,6 +323,7 @@ internal sealed class WorldRenderer
         renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.ChestLids, _world.ChestFilter);
         renderManager.Rails.Render(Camera, _world.Railway, LeftClick.Rails.Mark, Now);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
+        renderManager.Garden.Render(Camera, _world.GardenEffects);
         renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);
         renderManager.Objects.RenderFallingBlocks(Camera, _falling.Falling);
         renderManager.Mobs.RenderMobs(Camera, Slimes, Goblins, RiggedKinds(), _world.Sandworms);
@@ -378,7 +379,7 @@ internal sealed class WorldRenderer
         if (LeftClick.Rails.Mark is { } mark) renderManager.Rails.RenderCracks(Camera, mark);
         RenderWornBlocks(renderManager);
         var placePopGrow = Placer.PlacePopGrowNow;
-        if (LeftClick.HasSelectedBlock || LeftClick.BridgeCell != null || placePopGrow > 0f)
+        if (!Camera.Scene.IsViewing && (LeftClick.HasSelectedBlock || LeftClick.BridgeCell != null || placePopGrow > 0f))
         {
             FrameProfiler.Begin(ProfileSection.SelectPass);
             renderManager.GpuTimer.BeginGpuPass(ProfileSection.SelectPass);
@@ -583,7 +584,7 @@ internal sealed class WorldRenderer
             _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
             _staffSlot.Label(Inventory), _health.Effects.Mask, circle, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
             UpdateMap(mapScreen), sideConfig, baitMenu, _world.LocalFishingBar,
-            showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter);
+            showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter, _world.GardenEffects?.Strip);
     }
 
     // The X overlay's info block: the eye biome (a client's is mirrored from the server's status), the light at the eye

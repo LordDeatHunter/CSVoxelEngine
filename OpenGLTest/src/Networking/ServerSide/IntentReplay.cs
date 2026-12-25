@@ -141,6 +141,9 @@ internal sealed class IntentReplay
         // let-go at once (ClientSession), ahead of any click, so a click from before or after is judged as it was made
         if (player.HandsTaken && NeedsAHand(intent))
             return false;
+        // A player in a scene only leaves it or lets go of what it held; one in none has nothing to skip
+        if (player.InScene ? !MayActInScene(intent) : intent.Kind == NetIntentKind.SceneSkip)
+            return false;
 
         player.Aim(intent.Eye, intent.Direction);
         var context = player.Context;
@@ -276,6 +279,9 @@ internal sealed class IntentReplay
             case NetIntentKind.HookStrike:
                 return player.WornGrapple is { Strike: not null } hook && player.Grapple.TryStrike(_state.Elapsed)
                        && HookStrikes.ForPlayer(_state.World, context, hook);
+            case NetIntentKind.SceneSkip:
+                _state.World.Gardens.Scenes?.Skip(player);
+                return true;
             case NetIntentKind.RailSteer:
                 _state.World.Railway.Steer(player.Id, CartInput.Unpack(intent.Material), intent.Direction);
                 return true;
@@ -304,6 +310,14 @@ internal sealed class IntentReplay
             or NetIntentKind.FishReel => true,
         NetIntentKind.Shoot => intent.Charge > 0f,
         NetIntentKind.HeavyCharge => intent.Slot == 0,
+        _ => false,
+    };
+
+    // Leaving the scene, and letting go of a break, a used thing, a drawn bow, a raised blade or a scan
+    private static bool MayActInScene(in WorldIntent intent) => intent.Kind switch
+    {
+        NetIntentKind.SceneSkip or NetIntentKind.BreakAbort or NetIntentKind.UseRelease or NetIntentKind.ScanCancel => true,
+        NetIntentKind.Shoot or NetIntentKind.HeavyCharge => !NeedsAHand(intent),
         _ => false,
     };
 

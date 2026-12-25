@@ -31,7 +31,13 @@ public class LeafParticleSystem
     /// </summary>
     public void Burst(Vector3 cell, ushort blockId, int count, Random? random = null, IColumnSource? columns = null)
     {
-        if (count <= 0 || !LeafLook.TryFor(blockId, cell, columns, out var look)) return;
+        if (count > 0 && LeafLook.TryFor(blockId, cell, columns, out var look)) Shed(cell, look, count, random);
+    }
+
+    /// <summary>Shakes <paramref name="count"/> leaves of <paramref name="look"/> loose around <paramref name="cell"/>, for
+    /// leaves that are no tree's (a garden gate's withered ones).</summary>
+    public void Shed(Vector3 cell, LeafLook look, int count, Random? random = null)
+    {
         var rng = random ?? Random.Shared;
         for (var i = 0; i < count; i++)
         {

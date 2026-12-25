@@ -7,7 +7,8 @@ namespace VoxelEngine.Chunks;
 /// The cells of the doors that are mid-swing right now. Such a cell is drawn and collided by its moving panel
 /// alone, so the mesher leaves its model out of the chunk mesh and the body sweeps skip its boxes until the swing
 /// ends (<c>DoorSwings</c> owns the entries). A bellows that is pressed down is in here too (<c>BellowsSquash</c>):
-/// the mesher leaves it to the smithing pass, which draws it squashed, while its collision stays its block's own.
+/// the mesher leaves it to the smithing pass, which draws it squashed, while its collision stays its block's own; so are
+/// the cells of a Lost Garden's gate while they wither or shake (<c>GardenGateShow</c>), which stay solid too.
 /// Written on the main thread and read by the mesh workers, so it is
 /// thread-safe, and a world with no door swinging answers from one counter.
 /// </summary>

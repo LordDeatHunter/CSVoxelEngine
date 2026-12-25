@@ -192,11 +192,25 @@ public sealed class StationSaveData
         public List<int>? Sprung { get; set; }
     }
 
-    /// <summary>One conquered Lost Garden (see <see cref="Simulation.Garden.GardenManager"/>).</summary>
+    /// <summary>One Lost Garden that is conquered or on the way to it (see
+    /// <see cref="Simulation.Garden.GardenManager"/>).</summary>
     public sealed class GardenData
     {
         /// <summary>The landmass cell and set of the garden's island as <c>int[3]</c> (cellX, cellZ, set).</summary>
         public int[]? Cell { get; set; }
+
+        /// <summary>Whether its boss still lives. A conquered garden needs none of the lists below: everything in it is
+        /// finished and open.</summary>
+        public bool Unconquered { get; set; }
+
+        /// <summary>The finished rooms, by their index in the layout.</summary>
+        public int[]? Rooms { get; set; }
+
+        /// <summary>The rooms whose small key was taken.</summary>
+        public int[]? Keys { get; set; }
+
+        /// <summary>The gates that were opened, by their doorway's index.</summary>
+        public int[]? Gates { get; set; }
     }
 
     /// <summary>One temporary web: its cell and the seconds it has left.</summary>

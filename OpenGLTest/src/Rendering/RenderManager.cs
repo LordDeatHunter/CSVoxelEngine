@@ -392,6 +392,9 @@ public class RenderManager : IDisposable
     /// <summary>The swinging doors' draws: each door that is mid-swing as one turning panel.</summary>
     internal DoorPasses Doors { get; private set; }
 
+    /// <summary>The Lost Gardens' draws: gates and vines that move, and the small keys.</summary>
+    internal GardenPass Garden { get; private set; }
+
     /// <summary>The depth-only sun shadow passes: the near and far cascades' casters; owns the
     /// CHUNK_DRAW shadow program's uniform locations.</summary>
     internal ShadowPass Shadows { get; private set; }
@@ -691,6 +694,7 @@ public class RenderManager : IDisposable
         Chests = new ChestPasses(gl, this);
         Rails = new RailPasses(gl, this);
         Doors = new DoorPasses(gl, this);
+        Garden = new GardenPass(gl, this);
         ui = new UIRenderer(gl, textureAtlas, blockCubes, itemMeshes, atlasIsSrgb: true);
         // The damage numbers and names are laid out from the HUD's font; without one there is nothing to draw
         if (ui.DisplayFont is { } font)
@@ -1326,6 +1330,7 @@ public class RenderManager : IDisposable
         Chests.Dispose();
         Rails.Dispose();
         Doors.Dispose();
+        Garden.Dispose();
         Mobs.Dispose();
         worldShader.Dispose();
         _opaqueChunks.Shader.Dispose();

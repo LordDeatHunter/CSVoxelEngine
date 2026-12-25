@@ -65,6 +65,7 @@ public static class WorldIntentCodec
             case NetIntentKind.Dismount:
             case NetIntentKind.ScanCancel:
             case NetIntentKind.HookStrike:
+            case NetIntentKind.SceneSkip:
                 break;
             case NetIntentKind.ScanStart:
             case NetIntentKind.ScanComplete:
@@ -151,7 +152,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.HookStrike)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.SceneSkip)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -222,6 +223,7 @@ public static class WorldIntentCodec
             case NetIntentKind.Dismount:
             case NetIntentKind.ScanCancel:
             case NetIntentKind.HookStrike:
+            case NetIntentKind.SceneSkip:
                 return new WorldIntent(kind, eye, direction);
             case NetIntentKind.RailStrike:
             {

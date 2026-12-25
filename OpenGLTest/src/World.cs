@@ -221,6 +221,10 @@ public class World
 
     internal FloorConqueredEffects? ConqueredEffects { get; }
 
+    /// <summary>The Lost Gardens' gates, vines and small keys as this side shows them (never built on a headless
+    /// server).</summary>
+    internal Effects.Garden.GardenEffects? GardenEffects { get; }
+
     /// <summary>Where every component sends its sounds (played here, or queued for nearby players on a server).</summary>
     public WorldSounds Sounds { get; }
 
@@ -597,6 +601,7 @@ public class World
                 Camera.Guard = _health.Guard;
             }
             Camera.Healer = amount => _health.Heal(amount);
+            _health.Spared = () => Camera.InScene;
             Camera.Chiller = amount => _health.Chill(amount);
             LocalPlayer = new LocalPlayer(this, _health, _dust, _debris, _mobs, serverMode, clientMode);
             if (!serverMode) Footsteps.FootfallTaken += Footprints.Spawn;
@@ -738,7 +743,14 @@ public class World
             if (!serverMode)
                 CollapseEffects = new TowerCollapseEffects(Camera, _debris, _chunkManager, _towers);
             if (!serverMode)
+            {
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
+                GardenEffects = new Effects.Garden.GardenEffects(Camera, _chunkManager, Gardens, Sounds, _fire, _leaves,
+                    () => LocalAnglerId);
+                Gardens.Shown += GardenEffects.Play;
+                if (Gardens.Scenes is { } scenes)
+                    scenes.Watching += (_, record, floor, playing) => GardenEffects.ShowScene(record.Key, floor, playing);
+            }
             // The temporary webs, and the dens' living side (authoritative only); built before the persistence, which
             // restores the webs still standing and the broodmothers' deaths
             TempWebs = new TempWebs(_chunkManager, clientMode ? null : _fluidManager, !clientMode)
@@ -1067,6 +1079,14 @@ public class World
 
     /// <summary>Hands an intent to a connected client's sender; nothing in singleplayer or on a server.</summary>
     internal void RaiseIntent(in WorldIntent intent) => IntentRaised?.Invoke(intent);
+
+    /// <summary>The local player has seen enough of the scene it watches: the authoritative side lets it go, and the others
+    /// watch on.</summary>
+    internal void SkipScene()
+    {
+        if (_clientMode) RaiseIntent(WorldIntent.SceneSkip(Camera.Position, Camera.Forward));
+        else Gardens.Scenes?.Skip(Camera);
+    }
 
     /// <summary>
     /// The chance roll every random item use reads (a firestarter's spark), 0..1. A test seam:
@@ -1557,6 +1577,8 @@ public class World
         WormEffects?.Update((float)deltaTime, Sandworms);
         CollapseEffects?.Update((float)deltaTime);
         ConqueredEffects?.Update((float)deltaTime);
+        GardenEffects?.Update((float)deltaTime);
+        Camera.Scene.Update((float)deltaTime);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
         _fire.Update((float)deltaTime, Ambient.FireCells, Camera.RenderEye, wind: Wind.Direction(LightingTime));
@@ -1797,6 +1819,8 @@ public class World
             WormEffects?.Update((float)deltaTime, Sandworms);
             CollapseEffects?.Update((float)deltaTime);
             ConqueredEffects?.Update((float)deltaTime);
+            GardenEffects?.Update((float)deltaTime);
+            Camera.Scene.Update((float)deltaTime);
         }
 
         Edits.UpdateToppling((float)deltaTime);

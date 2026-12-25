@@ -293,8 +293,9 @@ internal ref struct VoxelEmitter
         }
 
         // A door that is mid-swing is drawn turning by the door pass (DoorPasses) until its panel arrives, and a
-        // bellows that is pressed down is drawn squashed by the smithing pass until it is a full block again
-        if ((type.SideHinged || type.IsBellows) && swinging.Contains(worldX0 + x,
+        // bellows that is pressed down is drawn squashed by the smithing pass until it is a full block again; a garden
+        // gate that moves is drawn by the garden pass until it is gone or stands still
+        if ((type.SideHinged || type.IsBellows || type.Withers) && swinging.Contains(worldX0 + x,
                 worldY0 + y, worldZ0 + z))
             return;
 

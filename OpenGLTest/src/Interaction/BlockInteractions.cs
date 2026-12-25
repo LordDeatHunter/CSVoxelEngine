@@ -892,6 +892,23 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
+    /// A right-click on a cell of a Lost Garden's gate (a block that <see cref="BlockType.Withers"/>), claimed whatever is
+    /// in hand unless the player is sneaking: <paramref name="answer"/> is what the gate says to it
+    /// (<see cref="Simulation.Garden.GardenManager.UseGate"/>, which opens it on the authoritative side).
+    /// </summary>
+    internal bool TryUseGardenGate(float maxDistance, PlayerContext player, out Simulation.Garden.GardenGateAnswer answer)
+    {
+        answer = default;
+        if (player.IsSneaking || !_world.IsPlaying) return false;
+        if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
+        int x = (int)hit.X, y = (int)hit.Y, z = (int)hit.Z;
+        if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || BlockType.ById[id] is not { Withers: true }) return false;
+        if (_world.Gardens.UseGate(x, y, z) is not { } found) return false;
+        answer = found;
+        return true;
+    }
+
+    /// <summary>
     /// Whether <paramref name="player"/> aims at a block with a right-click activation
     /// (<see cref="BlockActivation.HasRightClickActivation"/>) or at a lit campfire, which collects its cooking: the
     /// right-click chain spends a held block's click there instead of placing it against that block.

@@ -8,6 +8,7 @@ using VoxelEngine.Data;
 using VoxelEngine.Juice;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Climate;
+using VoxelEngine.Player.Scenes;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Fishing;
@@ -23,6 +24,7 @@ using VoxelEngine.Magic.Book;
 using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Fishing;
 using VoxelEngine.UI.Forge;
+using VoxelEngine.UI.Garden;
 using VoxelEngine.UI.SideConfig;
 using VoxelEngine.UI.ChestFilter;
 using VoxelEngine.UI.Sign;
@@ -72,7 +74,7 @@ internal sealed class UiPasses
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
         MapFrame? map = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
         FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null, SignView? sign = null,
-        ChestFilterView? chestFilter = null)
+        ChestFilterView? chestFilter = null, GardenStrip? garden = null)
     {
         // Any panel (the [E] inventory, the circle screen, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
@@ -156,6 +158,9 @@ internal sealed class UiPasses
             if (debugInfo != null)
                 _owner.Ui.Hud.DrawDebugInfo(debugInfo, below);
         }
+        // The profiler's table takes the garden strip's corner
+        if (garden != null && camera != null && !showProfiler && !panelUp)
+            _owner.Ui.GardenStrip.Draw(garden, camera.GetViewMatrix() * camera.GetProjectionMatrix());
         var heading = camera != null ? Compass.HeadingFromYaw(camera.Yaw) : 0f;
         _owner.Ui.Hud.DrawHotbar(inventory, heading, time, hotbarPops);
         if (hotbarPops != null && camera != null)
@@ -385,6 +390,26 @@ internal sealed class UiPasses
         _owner.Ui.Begin(window.Size, window.FramebufferSize,
             UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
         _owner.Ui.Menu.DrawDeathScreen(deathLine);
+        _owner.Ui.End();
+        Units.InvalidateTextureUnits();
+    }
+
+    /// <summary>The black bars over and under a scene's picture and the black it cuts through; nothing without a
+    /// scene.</summary>
+    internal void RenderSceneBars(IWindow window, SceneCamera scene)
+    {
+        if (!scene.IsActive) return;
+        var windowSize = new Vector2(window.Size.X, window.Size.Y);
+        _owner.Ui.Begin(window.Size, window.FramebufferSize,
+            UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
+        var screen = _owner.Ui.ScreenSize;
+        if (scene.IsViewing)
+        {
+            var bar = new Vector2(screen.X, screen.Y * SceneConfig.BarShare);
+            _owner.Ui.DrawRect(new Vector2(screen.X * 0.5f, bar.Y * 0.5f), bar, Rgba.Gray(0f));
+            _owner.Ui.DrawRect(new Vector2(screen.X * 0.5f, screen.Y - bar.Y * 0.5f), bar, Rgba.Gray(0f));
+        }
+        if (scene.Black > 0f) _owner.Ui.DrawRect(_owner.Ui.ScreenCenter, screen, Rgba.Gray(0f, scene.Black));
         _owner.Ui.End();
         Units.InvalidateTextureUnits();
     }

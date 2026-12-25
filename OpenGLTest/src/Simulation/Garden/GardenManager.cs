@@ -13,25 +13,51 @@ namespace VoxelEngine.Simulation.Garden;
 
 /// <summary>
 /// The Lost Gardens' rules. Keeps one <see cref="GardenRecord"/> per garden a player came near (scanned every
-/// <see cref="GardenConfig.ScanSeconds"/>) and answers two questions for the whole world:
+/// <see cref="GardenConfig.ScanSeconds"/>), runs what goes on in them (<see cref="GardenGates"/>, <see cref="GardenRooms"/>,
+/// <see cref="Fights"/>, <see cref="Scenes"/>) and answers two questions for the whole world:
 /// <list type="bullet">
 /// <item>the site lock (<see cref="IsLocked"/>, one half of the world's <see cref="SiteLocks"/>): every <c>siteLocked</c>
 /// block of a garden is unbreakable until its boss dies;</item>
 /// <item>the placing rule (<see cref="RefusesPlacing"/>): until then nothing but a torch may be placed in its rooms, its
 /// boss hall, its treasury or its gates' cells, while the hubs, halls and stairs allow it.</item>
 /// </list>
-/// <see cref="Conquer"/> lifts both and clears the gates that still stand. The conquered records are saved
-/// (<see cref="Capture"/>). Every tracked garden goes to the clients in the station snapshot (<see cref="WriteNet"/>) as the
-/// few numbers its layout follows from, so a client, which has no seed to find a garden with, asks the same rules of the
-/// same rooms. A manager built without a writer is such a mirror and never ticks. Main thread only.
+/// <see cref="Conquer"/> lifts both, finishes every room and opens the gates that still stand. The conquered gardens and
+/// those anything was done in are saved (<see cref="Capture"/>). Every tracked garden goes to the clients in the station
+/// snapshot (<see cref="WriteNet"/>) as the few numbers its layout follows from and its progress, so a client, which has no
+/// seed to find a garden with, asks the same rules of the same rooms. A manager built without a writer is such a mirror and
+/// never ticks. Main thread only.
 /// </summary>
-public sealed class GardenManager(TowerBlockWriter? writer)
+public sealed class GardenManager
 {
     /// <summary>The toast of a placement the garden refused.</summary>
     public const string RefusalText = "Nothing can be built in this room yet";
 
     private readonly Dictionary<(int, int, int), GardenRecord> _records = [];
+    // All three null on a client's mirror
+    private readonly TowerBlockWriter? _writer;
+    private readonly GardenGates? _gates;
+    private readonly GardenRooms? _rooms;
     private float _scanTimer;
+    // Whether a save is being read: the gates it opens are cleared without a show
+    private bool _restoring;
+
+    /// <summary>The authoritative side's gardens, which write their blocks through <paramref name="writer"/>; without one, a
+    /// client's mirror.</summary>
+    public GardenManager(TowerBlockWriter? writer)
+    {
+        if (writer == null) return;
+        _writer = writer;
+        _gates = new GardenGates(writer, Show);
+        _rooms = new GardenRooms(Show);
+        Fights = new GardenFights(_gates);
+        Scenes = new GardenScenes();
+    }
+
+    /// <summary>The fights of the fight rooms; null on a client.</summary>
+    public GardenFights? Fights { get; }
+
+    /// <summary>The scenes of the finished floors; null on a client.</summary>
+    public GardenScenes? Scenes { get; }
 
     /// <summary>Every tracked garden; on a client those its server told it of.</summary>
     public IReadOnlyCollection<GardenRecord> Records => _records.Values;
@@ -39,12 +65,41 @@ public sealed class GardenManager(TowerBlockWriter? writer)
     /// <summary>Raised with the record when a garden is conquered (the authoritative side only).</summary>
     public event Action<GardenRecord>? Conquered;
 
+    /// <summary>Raised with whatever everybody near a garden is to see and hear of it (the authoritative side only).</summary>
+    public event Action<GardenShow>? Shown;
+
     /// <summary>The record of <paramref name="site"/>, built on first use.</summary>
     public GardenRecord Track(GardenSite site)
     {
-        if (!_records.TryGetValue(site.Key, out var record)) _records[site.Key] = record = new GardenRecord(site);
+        if (_records.TryGetValue(site.Key, out var record)) return record;
+        _records[site.Key] = record = new GardenRecord(site);
+        if (_gates is not { } gates) return record;
+        record.Progress.RoomFinished += room => Show(new GardenShow(GardenShowKind.RoomFinished, record.Key, room));
+        record.Progress.GateOpened += link =>
+        {
+            if (_restoring) GardenGates.Clear(record, site.Layout.Links[link]);
+            else gates.Open(record, site.Layout.Links[link]);
+        };
+        // A fight the world closed on left its vines standing
+        foreach (var room in site.Layout.Spaces)
+            if (room.Purpose == GardenRoomPurpose.Fight)
+                GardenGates.ClearVines(record, GardenFights.DoorOf(site.Layout, room));
         return record;
     }
+
+    /// <summary>The record of the garden of <paramref name="key"/>, or null while none is tracked.</summary>
+    public GardenRecord? Find((int CellX, int CellZ, int Set) key) => _records.GetValueOrDefault(key);
+
+    /// <summary>The tracked garden whose dungeon holds the point <paramref name="at"/>, or null.</summary>
+    public GardenRecord? FindIndoors(Vector3 at)
+    {
+        var (x, y, z) = at.BlockCell();
+        foreach (var record in _records.Values)
+            if (record.Site.IsIndoors(x, y, z)) return record;
+        return null;
+    }
+
+    private void Show(GardenShow show) => Shown?.Invoke(show);
 
     /// <summary>Whether the garden of <paramref name="key"/> is conquered.</summary>
     public bool IsConquered((int CellX, int CellZ, int Set) key) => _records.TryGetValue(key, out var r) && r.Conquered;
@@ -52,7 +107,7 @@ public sealed class GardenManager(TowerBlockWriter? writer)
     /// <summary>Whether the cell (x, y, z) lies in a garden whose boss still lives. A client cannot tell a garden it was not
     /// told of, so there every cell outside a conquered one counts as locked (<see cref="SiteLocks"/>).</summary>
     public bool IsLocked(int x, int y, int z) =>
-        TryFindHolding(x, y, z, out var site) ? !IsConquered(site.Key) : writer == null;
+        TryFindHolding(x, y, z, out var site) ? !IsConquered(site.Key) : _writer == null;
 
     /// <summary>Whether the garden holding the cell refuses block <paramref name="blockId"/> being placed there: an
     /// unconquered one in its rooms and gates (<see cref="GardenSite.RefusesBuilding"/>), but for a block whose
@@ -64,7 +119,7 @@ public sealed class GardenManager(TowerBlockWriter? writer)
     // The authoritative side asks worldgen, a client the gardens it was told of
     private bool TryFindHolding(int x, int y, int z, out GardenSite site)
     {
-        if (writer != null) return GardenPlacement.TryFindHolding(x, y, z, out site);
+        if (_writer != null) return GardenPlacement.TryFindHolding(x, y, z, out site);
         foreach (var record in _records.Values)
         {
             if (!record.Site.Holds(x, y, z)) continue;
@@ -75,11 +130,52 @@ public sealed class GardenManager(TowerBlockWriter? writer)
         return false;
     }
 
-    /// <summary>Tracks the gardens players came near and clears a conquered one's gates (authoritative side only).</summary>
+    /// <summary>
+    /// A hand on the cell (x, y, z), which holds a block that <see cref="BlockType.Withers"/>: null when it is no gate's.
+    /// The authoritative side turns a key of the ring in a key gate and lets any other gate that stays shut rattle; a client
+    /// only answers what its server will, from the progress it was told of.
+    /// </summary>
+    internal GardenGateAnswer? UseGate(int x, int y, int z)
+    {
+        if (!TryFindHolding(x, y, z, out var site)) return null;
+        var (u, v) = site.ToLocal(x, z);
+        GardenLink? found = null;
+        foreach (var link in site.Layout.Links)
+            if (y > link.FloorY && y <= link.FloorY + GardenConfig.GateRows && link.TryLocate(u, v, out _, out _)) found = link;
+        if (found == null) return null;
+
+        var record = Track(site);
+        var isGateCell = found.IsGateCell(u, y, v);
+        var answer = Ask(record, found, isGateCell);
+        if (_gates == null) return answer;
+        if (answer == GardenGateAnswer.Unlocked) record.Progress.TryUnlock(found.Index);
+        else if (isGateCell && answer != GardenGateAnswer.Opening) _gates.Rattle(record, found);
+        return answer;
+    }
+
+    private static GardenGateAnswer Ask(GardenRecord record, GardenLink link, bool isGateCell)
+    {
+        // The layer behind the gate's is a fight's vines
+        if (!isGateCell) return GardenGateAnswer.NeedsFight;
+        if (record.Progress.HasOpened(link.Index)) return GardenGateAnswer.Opening;
+        return link.Kind switch
+        {
+            GardenGateKind.Key => record.Progress.KeysOn(record.Site.Layout.Spaces[link.A].Floor) > 0
+                ? GardenGateAnswer.Unlocked
+                : GardenGateAnswer.NeedsKey,
+            GardenGateKind.Puzzle => GardenGateAnswer.NeedsPuzzle,
+            GardenGateKind.Fight => GardenGateAnswer.NeedsFight,
+            GardenGateKind.Symbol => GardenGateAnswer.NeedsFloor,
+            _ => GardenGateAnswer.NeedsBoss,
+        };
+    }
+
+    /// <summary>Tracks the gardens players came near and runs their rooms, fights, scenes and gates (authoritative side
+    /// only).</summary>
     public void Update(float deltaTime, IReadOnlyList<IMobTarget> targets)
     {
-        if (writer == null) return;
-        writer.BeginFrame();
+        if (_writer == null) return;
+        _writer.BeginFrame();
         _scanTimer -= deltaTime;
         if (_scanTimer <= 0f)
         {
@@ -90,22 +186,32 @@ public sealed class GardenManager(TowerBlockWriter? writer)
                 foreach (var site in GardenPlacement.SitesNear(x, z, GardenConfig.TrackRadiusBlocks)) Track(site);
             }
         }
-        foreach (var record in _records.Values) SweepGates(record);
+        foreach (var record in _records.Values)
+        {
+            if (!record.Conquered)
+            {
+                _rooms!.Update(record, targets);
+                Fights!.Update(deltaTime, record, targets);
+                Scenes!.Watch(record);
+            }
+            _gates!.Sweep(record);
+        }
+        Scenes!.Update(deltaTime, targets);
+        _gates!.Update(deltaTime);
     }
 
-    /// <summary>Conquers the garden: the lock and the placing rule lift, and the gates still standing (the treasury's)
-    /// clear.</summary>
+    /// <summary>Takes the key waiting in a room of the record, wherever the players are; false when none waits there
+    /// (a scenario's <c>garden</c> step).</summary>
+    internal bool TakeKey(GardenRecord record, int room) => _rooms?.TakeKey(record, room, player: 0) == true;
+
+    /// <summary>Conquers the garden: the lock and the placing rule lift, every room counts as finished, and the gates still
+    /// standing (the treasury's) open.</summary>
     internal void Conquer(GardenRecord record)
     {
         if (record.Conquered) return;
         record.Conquered = true;
-        var site = record.Site;
-        foreach (var link in site.Layout.Links)
-        foreach (var (u, y, v) in link.GateCells)
-        {
-            var (x, z) = site.ToWorld(u, v);
-            record.GatesLeft.Add((x, y, z, GardenPalette.GateBlock(link, u, y, v)));
-        }
+        record.Progress.FinishAll();
+        Fights?.Abandon(record);
         Conquered?.Invoke(record);
     }
 
@@ -113,7 +219,7 @@ public sealed class GardenManager(TowerBlockWriter? writer)
     /// (the <c>/conquer</c> command); false when there is none, or it is conquered already.</summary>
     internal bool TryConquerNear(Vector3 at)
     {
-        if (writer == null) return false;
+        if (_writer == null) return false;
         var (x, _, z) = at.BlockCell();
         GardenSite? nearest = null;
         var best = double.MaxValue;
@@ -129,31 +235,27 @@ public sealed class GardenManager(TowerBlockWriter? writer)
         return true;
     }
 
-    private void SweepGates(GardenRecord record)
-    {
-        for (var i = record.GatesLeft.Count - 1; i >= 0; i--)
-        {
-            var (x, y, z, block) = record.GatesLeft[i];
-            if (writer!.TryClear(x, y, z, block) is TowerWriteResult.Written or TowerWriteResult.Gone)
-                record.GatesLeft.RemoveAt(i);
-        }
-    }
-
-    /// <summary>The conquered gardens for <c>stations.json</c>, or null when there is none.</summary>
+    /// <summary>The gardens for <c>stations.json</c>, the conquered and those anything was done in; null when there is
+    /// none.</summary>
     public List<StationSaveData.GardenData>? Capture()
     {
         List<StationSaveData.GardenData>? saved = null;
         foreach (var record in _records.Values)
-            if (record.Conquered)
-                (saved ??= []).Add(new StationSaveData.GardenData
-                {
-                    Cell = [record.Key.CellX, record.Key.CellZ, record.Key.Set],
-                });
+        {
+            if (!record.Conquered && !record.Progress.IsStarted) continue;
+            var data = new StationSaveData.GardenData { Cell = [record.Key.CellX, record.Key.CellZ, record.Key.Set] };
+            if (!record.Conquered)
+            {
+                data.Unconquered = true;
+                (data.Rooms, data.Keys, data.Gates) = record.Progress.Capture();
+            }
+            (saved ??= []).Add(data);
+        }
         return saved;
     }
 
-    /// <summary>Restores what <see cref="Capture"/> saved; an entry whose cell holds no garden is skipped. The gates are
-    /// swept again (cells already cleared read as gone). Returns how many entries were skipped.</summary>
+    /// <summary>Restores what <see cref="Capture"/> saved; an entry whose cell holds no garden is skipped. The cells of the
+    /// opened gates are swept again (those already cleared read as gone). Returns how many entries were skipped.</summary>
     public int Restore(List<StationSaveData.GardenData>? saved)
     {
         if (saved == null) return 0;
@@ -166,15 +268,29 @@ public sealed class GardenManager(TowerBlockWriter? writer)
                 skipped++;
                 continue;
             }
-            Conquer(Track(site));
+            Restore(Track(site), data);
         }
         return skipped;
     }
 
+    private void Restore(GardenRecord record, StationSaveData.GardenData data)
+    {
+        if (data.Unconquered)
+        {
+            record.Progress.Restore(data.Rooms, data.Keys, data.Gates);
+            foreach (var link in record.Site.Layout.Links)
+                if (record.Progress.HasOpened(link.Index)) GardenGates.Clear(record, link);
+            return;
+        }
+        _restoring = true;
+        Conquer(record);
+        _restoring = false;
+    }
+
     private static bool IsSet(int set) => set is SkyStoreys.FirstLandmasses or SkyStoreys.HighLandmasses;
 
-    /// <summary>Writes every tracked garden to the station frame: the numbers it is built from and whether it is
-    /// conquered.</summary>
+    /// <summary>Writes every tracked garden to the station frame: the numbers it is built from, whether it is conquered and
+    /// its progress.</summary>
     internal void WriteNet(PacketWriter writer)
     {
         var count = Math.Min(_records.Count, StationNetCodec.MaxEntries);
@@ -189,6 +305,7 @@ public sealed class GardenManager(TowerBlockWriter? writer)
             writer.Write((int)(site.Hash >> 32));
             writer.Write((int)site.Hash);
             writer.Write(record.Conquered);
+            record.Progress.WriteNet(writer);
         }
     }
 
@@ -214,6 +331,7 @@ public sealed class GardenManager(TowerBlockWriter? writer)
                 || (record.Site.CenterX, record.Site.BaseY, record.Site.CenterZ) != (centerX, baseY, centerZ))
                 record = new GardenRecord(new GardenSite(cellX, cellZ, set, centerX, centerZ, baseY, facing, hash));
             record.Conquered = conquered;
+            record.Progress.ReadNet(reader);
             _records[key] = record;
         }
     }
