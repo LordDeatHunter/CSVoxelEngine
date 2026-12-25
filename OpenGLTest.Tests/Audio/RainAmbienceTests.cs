@@ -54,7 +54,7 @@ public sealed class RainAmbienceTests
     {
         using var rain = new RainAmbience("no-such-rain.wav");
         Assert.False(rain.Enabled);
-        rain.Update(1f, 1f, 0f, 0f, SurfaceY, 0.016f);
+        rain.Update(1f, 1f, 0f, 0f, SurfaceY, musicDuck: 1f, 0.016f);
         Assert.Equal(0f, rain.Volume);
     }
 }

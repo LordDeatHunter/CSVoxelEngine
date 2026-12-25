@@ -14,7 +14,33 @@ public sealed class AmbienceTests
     {
         var scheduler = new AmbienceScheduler(new Random(1));
         for (var i = 0; i < 60 * 600; i++)
-            Assert.False(scheduler.Tick(Frame, 1f, 0f, out _));
+            Assert.False(scheduler.Tick(Frame, 1f, 0f, musicPlays: false, out _));
+    }
+
+    [Fact]
+    public void NoClipStartsUnderMusicAndTheNextComesSoonAfterIt()
+    {
+        var scheduler = new AmbienceScheduler(new Random(5));
+        for (var i = 0; i < 60 * 600; i++)
+            Assert.False(scheduler.Tick(Frame, 1f, 1f, musicPlays: true, out _));
+
+        var seconds = 0f;
+        while (!scheduler.Tick(Frame, 1f, 1f, musicPlays: false, out _))
+            seconds += Frame;
+        Assert.True(seconds <= AudioConfig.AmbienceRetrySeconds + Frame, $"waited {seconds} s");
+    }
+
+    [Fact]
+    public void AClipStillPlayingWhenTheMusicEndsIsNotOverlaidByAnother()
+    {
+        const float clip = 40f, music = 15f;
+        var scheduler = new AmbienceScheduler(new Random(6));
+        scheduler.Started(clip, night: false);
+        var seconds = 0f;
+        while (!scheduler.Tick(Frame, 1f, 1f, musicPlays: seconds < music, out _))
+            seconds += Frame;
+        // The clip ran on unheard, so the next one is due by its end and no earlier than their fades overlap
+        Assert.True(seconds >= clip + AudioConfig.DayAmbienceGapMinSeconds - 1f, $"the next clip came after {seconds} s");
     }
 
     [Fact]
@@ -24,7 +50,7 @@ public sealed class AmbienceTests
         var starts = 0;
         for (var i = 0; i < 60 * 600; i++)
         {
-            if (!scheduler.Tick(Frame, 1f, 1f, out var night)) continue;
+            if (!scheduler.Tick(Frame, 1f, 1f, musicPlays: false, out var night)) continue;
             starts++;
             scheduler.Started(5f, night);
         }
@@ -36,10 +62,10 @@ public sealed class AmbienceTests
     {
         var scheduler = new AmbienceScheduler(new Random(3));
         for (var i = 0; i < 60 * 120; i++)
-            scheduler.Tick(Frame, 1f, 0f, out _);
+            scheduler.Tick(Frame, 1f, 0f, musicPlays: false, out _);
 
         var seconds = 0f;
-        while (!scheduler.Tick(Frame, 1f, 1f, out _))
+        while (!scheduler.Tick(Frame, 1f, 1f, musicPlays: false, out _))
             seconds += Frame;
         Assert.True(seconds <= AudioConfig.AmbienceRetrySeconds + Frame, $"waited {seconds} s");
     }
@@ -93,7 +119,7 @@ public sealed class AmbienceTests
     {
         using var ambience = new AmbienceManager("no-such-ambience-root");
         Assert.False(ambience.Enabled);
-        ambience.Update(1f, 1f, 0f, Frame);
+        ambience.Update(1f, 1f, 0f, new MusicDuck(), Frame);
         Assert.Equal(0f, ambience.Volume);
     }
 

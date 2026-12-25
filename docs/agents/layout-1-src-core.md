@@ -73,7 +73,7 @@ OpenGLTest/
       ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the circle screen, pick a tab or row,
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components
-      WorldAmbience.cs         # the surface ambience, the rain bed, the glider's wind and the bosses' music, driven from the frame's lighting while a world plays, silenced on the menus;
+      WorldAmbience.cs         # the surface ambience, the rain bed, the glider's wind and the bosses' music (which the first two give way to), driven from the frame's lighting while a world plays, silenced on the menus;
                                #   starts the ambience decode once the first world's ready sphere has meshed
       LoadingCover.cs          # the loading screen over a playing world: advances its mosaic reveal, draws it, releases
                                #   what the reveal held
@@ -93,6 +93,7 @@ OpenGLTest/
       AmbienceManager.cs       # the surface ambience: random day/night clips, decoded once LoadClips asks, faded out underground and under water
       AmbienceScheduler.cs     # when the next ambience clip starts and from which pool (device-free, tested)
       RainAmbience.cs          # the rain loop: as loud as the eye's rain, faded by depth and through the clouds, muffled by sky light
+      MusicDuck.cs             # how much of the ambience and the rain is heard under music: the fade out, the fade back in (device-free, tested)
       GlideWind.cs             # the wind past an open glider: its own loop, louder and brighter with the speed
       MuffledLoop.cs           # a 16-bit .wav looped through a stereo low-pass (the rain, the wind), and its reader
       BossMusic.cs             # plays the nearest fighting boss's track, decoded in the background, faded in and out
