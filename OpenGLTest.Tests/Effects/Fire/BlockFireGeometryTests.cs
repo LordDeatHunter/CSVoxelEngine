@@ -95,6 +95,73 @@ public sealed class BlockFireGeometryTests
         Assert.NotEmpty(Flames(fire));
     }
 
+    // A flat element standing on the line through (middleX, middleZ) at the given yaw, as a model bakes it: both
+    // sides, each vertex naming the axis its normal is nearest
+    private static List<Vertex> Plane(float yawDegrees, float middleX = 0.5f, float middleZ = 0.5f)
+    {
+        var yaw = yawDegrees * MathF.PI / 180f;
+        var along = new Vector3(MathF.Cos(yaw), 0f, MathF.Sin(yaw)) * 0.5f;
+        var foot = new Vector3(middleX, 0f, middleZ);
+        Vector3[] front = [foot - along, foot - along + Vector3.UnitY, foot + along + Vector3.UnitY, foot + along];
+        var normal = Vector3.Normalize(Vector3.Cross(front[1] - front[0], front[3] - front[0]));
+        var cell = new List<Vertex>();
+        foreach (var (order, facing) in new[] { (new[] { 0, 1, 2, 3 }, normal), (new[] { 0, 3, 2, 1 }, -normal) })
+            foreach (var i in order)
+                cell.Add(new Vertex(front[i], 255, 255, 255, 255, Vector2.Zero, 3, normal: facing, sway: 1f));
+        return cell;
+    }
+
+    // Each flame sheet's foot: its two lower ends
+    private static List<(Vector3 From, Vector3 To)> Sheets(List<FireVertex> fire) =>
+        Flames(fire).Chunk(4).Select(quad => (quad[0].Position, quad[1].Position)).ToList();
+
+    private static float DistanceToPlane((Vector3 From, Vector3 To) sheet, float x, float z)
+    {
+        var along = Vector3.Normalize(sheet.To - sheet.From);
+        return MathF.Abs(along.X * (z - sheet.From.Z) - along.Z * (x - sheet.From.X));
+    }
+
+    private static bool SamePlane((Vector3 From, Vector3 To) a, (Vector3 From, Vector3 To) b) =>
+        MathF.Abs(Vector3.Dot(Vector3.Normalize(a.To - a.From), Vector3.Normalize(b.To - b.From))) > 0.99f
+        && DistanceToPlane(a, (b.From.X + b.To.X) * 0.5f, (b.From.Z + b.To.Z) * 0.5f) < 0.1f;
+
+    [Theory]
+    [InlineData(0.5f, 0.5f)]
+    [InlineData(0.3f, 0.65f)]
+    public void ACrossPlantBurnsAsTwoSheetsAlongItsDiagonalsThroughItsMiddle(float middleX, float middleZ)
+    {
+        var cell = Plane(45f, middleX, middleZ);
+        cell.AddRange(Plane(-45f, middleX, middleZ));
+
+        var sheets = Sheets(Fire(cell, Vector3.Zero));
+
+        Assert.Equal(2, sheets.Count);
+        Assert.False(SamePlane(sheets[0], sheets[1]));
+        Assert.All(sheets, sheet =>
+        {
+            var run = sheet.To - sheet.From;
+            Assert.Equal(MathF.Abs(run.X), MathF.Abs(run.Z), 3);
+            Assert.Equal(1f, run.Length(), 3);
+            Assert.InRange(DistanceToPlane(sheet, middleX, middleZ), 0f, 0.05f);
+            var center = (sheet.From + sheet.To) * 0.5f;
+            Assert.InRange(Vector2.Distance(new Vector2(center.X, center.Z), new Vector2(middleX, middleZ)), 0f, 0.05f);
+        });
+    }
+
+    [Fact]
+    public void APlantOfSeveralPlanesGetsOneSheetForEachAndNoTwoOnOnePlane()
+    {
+        float[] yaws = [45f, -45f, 0f, 90f];
+        var cell = yaws.SelectMany(yaw => Plane(yaw)).ToList();
+
+        var sheets = Sheets(Fire(cell, new Vector3(5, 2, -7)));
+
+        Assert.Equal(yaws.Length, sheets.Count);
+        for (var i = 0; i < sheets.Count; i++)
+            for (var j = i + 1; j < sheets.Count; j++)
+                Assert.False(SamePlane(sheets[i], sheets[j]));
+    }
+
     [Fact]
     public void AStrikesFlameSitsOnTheStruckFaceAndIsSmallerThanABurningBlocks()
     {

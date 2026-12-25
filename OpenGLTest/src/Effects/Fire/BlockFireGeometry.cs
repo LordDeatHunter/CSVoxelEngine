@@ -10,8 +10,9 @@ namespace VoxelEngine.Effects.Fire;
 /// Turns one burning cell's own mesh (<c>CellMesher</c>: the quads its chunk draws, so a stair's steps, a fence's
 /// post and rails, a trunk's taper, and only the faces a neighbor does not hide) into the fire drawn on it, GL-free:
 /// a char quad on every face, a flame sheet licking up every exposed side and two crossed sheets standing on every
-/// top. Every four vertices make one quad (0-1-2, 0-2-3), as the mesher's do. <see cref="AppendSpark"/> is the small
-/// flame a strike leaves on a face of a block that does not burn.
+/// top. A slanted quad (a cross plant's diagonals) keeps its own plane, one sheet for its two sides. Every four
+/// vertices make one quad (0-1-2, 0-2-3), as the mesher's do. <see cref="AppendSpark"/> is the small flame a strike
+/// leaves on a face of a block that does not burn.
 /// </summary>
 public static class BlockFireGeometry
 {
@@ -34,7 +35,7 @@ public static class BlockFireGeometry
         for (var q = 0; q + 3 < cell.Count; q += 4)
         {
             for (var i = 0; i < 4; i++) corners[i] = cell[q + i].Position + origin;
-            var normal = NormalOf(cell[q], corners);
+            var normal = NormalOf(cell[q], corners, out var ownPlane);
 
             // The char lies on the face itself; a swaying leaf or plant moves under it, so it gets flames only
             if (!cell[q].IsSwaying)
@@ -47,9 +48,28 @@ public static class BlockFireGeometry
 
             var sheetSeed = Fract(seed + q * 0.137f);
             if (normal.Y > 0.5f) AppendTop(into, corners, sheetSeed, start, duration);
-            else if (normal.Y > -0.5f) AppendSide(into, corners, normal, sheetSeed, start, duration);
+            else if (normal.Y > -0.5f && !(ownPlane && HasEarlierTwin(cell, q, normal)))
+                AppendSide(into, corners, normal, sheetSeed, start, duration);
         }
     }
+
+    // Whether a quad before the one at q lies on the same spot of the same plane: a flat element's other side, which
+    // already carries the flame both sides show
+    private static bool HasEarlierTwin(IReadOnlyList<Vertex> cell, int q, Vector3 normal)
+    {
+        var middle = MiddleOf(cell, q);
+        for (var other = 0; other < q; other += 4)
+        {
+            if (Vector3.DistanceSquared(MiddleOf(cell, other), middle) > 1e-6f) continue;
+            var cross = Vector3.Cross(cell[other + 1].Position - cell[other].Position,
+                cell[other + 3].Position - cell[other].Position);
+            if (MathF.Abs(Vector3.Dot(Vector3.Normalize(cross), normal)) > 0.999f) return true;
+        }
+        return false;
+    }
+
+    private static Vector3 MiddleOf(IReadOnlyList<Vertex> cell, int q) =>
+        (cell[q].Position + cell[q + 1].Position + cell[q + 2].Position + cell[q + 3].Position) * 0.25f;
 
     /// <summary>Appends the small flame on <paramref name="face"/> (an index into <c>Chunk.CubeFaces</c>) of the
     /// cell at <paramref name="origin"/>: it burns for <paramref name="duration"/> from <paramref name="start"/>.</summary>
@@ -93,7 +113,7 @@ public static class BlockFireGeometry
         }
     }
 
-    // A sheet over the whole width of a side face, from its foot to a little over its top
+    // A sheet over the whole width of a side face or plane, through its middle, from its foot to a little over its top
     private static void AppendSide(List<FireVertex> into, ReadOnlySpan<Vector3> corners, Vector3 normal, float seed,
         float start, float duration)
     {
@@ -113,7 +133,8 @@ public static class BlockFireGeometry
         var height = maxY - minY;
         if (width < MinExtent || height < MinExtent) return;
 
-        var at = corners[0] + tangent * ((min + max) * 0.5f - Vector3.Dot(corners[0], tangent));
+        var middle = (corners[0] + corners[1] + corners[2] + corners[3]) * 0.25f;
+        var at = middle + tangent * ((min + max) * 0.5f - Vector3.Dot(middle, tangent));
         at.Y = minY;
         AppendSheet(into, at + Vector3.Normalize(flat) * SheetLift, tangent, width, height, taper: 0f, seed, start, duration);
     }
@@ -161,13 +182,21 @@ public static class BlockFireGeometry
             });
     }
 
-    // The face's outward normal: its axis when the mesher named one, else the quad's own
-    private static Vector3 NormalOf(in Vertex first, ReadOnlySpan<Vector3> corners)
+    // The face's outward normal: the quad's own, turned to the side the mesher named, so a slanted quad keeps its
+    // slant. A quad whose named side is not one of its own (a leaf's fringe fins, lit as the face they grow from)
+    // keeps the named one and is no plane of its own.
+    private static Vector3 NormalOf(in Vertex first, ReadOnlySpan<Vector3> corners, out bool ownPlane)
     {
-        var code = first.Normal & 7;
-        if (code < 6) return Chunk.CubeFaces[code].normal;
         var cross = Vector3.Cross(corners[1] - corners[0], corners[3] - corners[0]);
-        return cross.LengthSquared() > 1e-10f ? Vector3.Normalize(cross) : Vector3.UnitY;
+        var own = cross.LengthSquared() > 1e-10f ? Vector3.Normalize(cross) : Vector3.UnitY;
+        ownPlane = true;
+        var code = first.Normal & 7;
+        if (code >= 6) return own;
+        var named = Chunk.CubeFaces[code].normal;
+        var agreement = Vector3.Dot(own, named);
+        ownPlane = MathF.Abs(agreement) > 0.3f;
+        if (!ownPlane) return named;
+        return agreement < 0f ? -own : own;
     }
 
     private static float SeedOf(Vector3 origin) => Fract(origin.X * 0.371f + origin.Y * 0.593f + origin.Z * 0.817f);
