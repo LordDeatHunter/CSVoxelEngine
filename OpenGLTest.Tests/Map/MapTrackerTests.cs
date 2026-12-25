@@ -161,4 +161,60 @@ public sealed class MapTrackerTests
         Assert.Equal(MapLayerKind.Surface, tracker.Layer.Kind);
         Assert.Equal(surfaceTiles, tracker.TileCount);
     }
+
+    // Steps of a frame until the eye's layer is the map's, at most the switch hold and a little
+    private static void StepUntilLayerChanges(MapTracker tracker, Vector3 eye)
+    {
+        for (var t = 0f; t < MapConfig.LayerSwitchSeconds * 2f; t += 0.016f)
+        {
+            tracker.Update(eye, 0.016f);
+            if (tracker.LayerChanged) return;
+        }
+        Assert.Fail("the layer never changed");
+    }
+
+    [Fact]
+    public void GoingUnderARoofOpensTheCaveOverTheSurfaceOnceTheTilesNearThePlayerAreThere()
+    {
+        var cells = Ground();
+        const int r = MapConfig.RevealReadyChunks;
+        for (var cx = -r; cx <= r; cx++)
+        for (var cz = -r; cz <= r; cz++)
+        for (var cy = -1; cy <= 12; cy++)
+            cells.Load(cx, cy, cz);
+        var tracker = new MapTracker(cells);
+        Settle(tracker);
+        cells.Set(8, 20, 8, _stone);
+        StepUntilLayerChanges(tracker, Eye);
+        Assert.Equal(2, tracker.Reveal.Count);
+
+        while (tracker.Reveal.ShownLayer.Kind == MapLayerKind.Surface)
+            tracker.Update(Eye, 0.001f);
+        for (var cx = -r; cx <= r; cx++)
+        for (var cz = -r; cz <= r; cz++)
+            if (cx * cx + cz * cz <= r * r)
+                Assert.True(tracker.TryGetTile(cx, cz, out _), $"opened with no tile at {cx}, {cz}");
+    }
+
+    [Fact]
+    public void AWorldOpenedInACaveATeleportAndAHiddenMapShowTheirLayerWithNoCircle()
+    {
+        var cells = Ground();
+        cells.Set(8, 20, 8, _stone);
+        var tracker = new MapTracker(cells);
+        tracker.Update(Eye, 0f);
+        Assert.Equal(MapLayerKind.Cave, tracker.Layer.Kind);
+        Assert.Equal(1, tracker.Reveal.Count);
+
+        // A slice change is at once, so a jump far off lands on it in the same step
+        var far = Eye + new Vector3(MapConfig.RevealCutBlocks * 4f, WorldGenerationConfig.HellTopY - 40f, 0f);
+        tracker.Update(far, 0.016f);
+        Assert.True(tracker.LayerChanged);
+        Assert.Equal(1, tracker.Reveal.Count);
+
+        // The HUD was hidden while the player climbed
+        tracker.Update(far + new Vector3(0f, MapConfig.CaveSliceStep * 2f, 0f), MapConfig.RevealCutSeconds * 3f);
+        Assert.True(tracker.LayerChanged);
+        Assert.Equal(1, tracker.Reveal.Count);
+    }
 }

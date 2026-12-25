@@ -29,6 +29,19 @@ public sealed class MapLayoutTests
     }
 
     [Fact]
+    public void ALayersCircleGrowsFromNothingToOverTheWholeMinimapInBothShapes()
+    {
+        var inner = MapLayout.Minimap(Canvas).Inset(MapConfig.MinimapFrame);
+        foreach (var round in new[] { true, false })
+        {
+            Assert.Equal(0f, MapLayout.RevealRadius(inner, round, 0f));
+            // What it has to cover at the end, inside its own bright rim
+            var farthest = round ? inner.Size.X * 0.5f : Vector2.Distance(inner.Center, new Vector2(inner.Left, inner.Top));
+            Assert.True(MapLayout.RevealRadius(inner, round, 1f) - MapConfig.RevealRim >= farthest - 1e-3f);
+        }
+    }
+
+    [Fact]
     public void APinsNameStaysUnderItAndInsideTheMap()
     {
         var box = MapLayout.Minimap(Canvas);

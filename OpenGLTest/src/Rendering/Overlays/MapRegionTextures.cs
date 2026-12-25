@@ -7,12 +7,14 @@ namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// The map's GL textures: one per region of <see cref="RegionChunks"/> x <see cref="RegionChunks"/> chunk columns of
-/// the current layer, a single-slice RGBA8 array texture (the ui shader samples arrays) of one texel per block with
-/// nearest filtering and no mips. Each is a view of one slice of a block of <see cref="BlockSlices"/>, the first block
+/// a picture (<see cref="MapReveal"/>: the current layer's, and while the layer changes those it takes over from), a
+/// single-slice RGBA8 array texture (the ui shader samples arrays) of one texel per block with nearest filtering and no
+/// mips. Each is a view of one slice of a block of <see cref="BlockSlices"/>, the first block
 /// made at load: a texture created in flight stalled the driver for 12 ms now and then (PERF.md F70). A region takes a
 /// slice the first time a map draws it, filled in one upload from every tile the <see cref="MapTracker"/> holds there;
 /// afterwards each rescanned tile is copied in by <see cref="Sync"/>. A region with no tile takes none and is
-/// remembered as empty until a tile lands in it. A layer switch hands them all back; past <see cref="MaxRegions"/> the
+/// remembered as empty until a tile lands in it. Only the current layer's picture gains regions and tiles; one left behind
+/// stays as it was, in world space, and hands its textures back when the reveal drops it. Past <see cref="MaxRegions"/> the
 /// least recently drawn go first. Render thread only.
 /// </summary>
 internal sealed class MapRegionTextures : IDisposable
@@ -34,14 +36,15 @@ internal sealed class MapRegionTextures : IDisposable
     private readonly List<uint> _views = [];
     // The views no region holds
     private readonly Stack<uint> _free = new();
-    private readonly Dictionary<(int X, int Z), Region> _regions = new();
+    private readonly Dictionary<(int Picture, int X, int Z), Region> _regions = new();
+    // The current picture's regions with no tile
     private readonly HashSet<(int X, int Z)> _empty = [];
-    private readonly List<(int X, int Z)> _evict = [];
+    private readonly List<(int Picture, int X, int Z)> _evict = [];
     // A new region's texels, put together here so the texture is made with one upload. Each texel packs R
     // in its low byte, so the uints are the RGBA bytes in order on a little-endian CPU
     private readonly uint[] _texels = new uint[RegionBlocks * RegionBlocks];
     private MapTracker? _tracker;
-    private MapLayer? _layer;
+    private int _revealVersion;
     private long _frame;
 
     public MapRegionTextures(GL gl)
@@ -55,36 +58,37 @@ internal sealed class MapRegionTextures : IDisposable
         (chunkX >> RegionShift, chunkZ >> RegionShift);
 
     /// <summary>Takes the frame's rescanned tiles (call once a frame, after <see cref="MapTracker.Update"/>). A new
-    /// tracker (another world) or a new layer hands every texture back.</summary>
+    /// tracker (another world) hands every texture back, a dropped picture its own.</summary>
     public void Sync(MapTracker tracker)
     {
         _frame++;
-        if (!ReferenceEquals(_tracker, tracker) || _layer != tracker.Layer)
+        var reveal = tracker.Reveal;
+        if (!ReferenceEquals(_tracker, tracker) || _revealVersion != reveal.Version)
         {
-            ReleaseAll();
+            Release(ReferenceEquals(_tracker, tracker) ? reveal : null);
             _tracker = tracker;
-            _layer = tracker.Layer;
+            _revealVersion = reveal.Version;
         }
         foreach (var tile in tracker.Changed)
         {
-            var key = RegionOf(tile.ChunkX, tile.ChunkZ);
-            _empty.Remove(key);
-            if (_regions.TryGetValue(key, out var region))
+            var (x, z) = RegionOf(tile.ChunkX, tile.ChunkZ);
+            _empty.Remove((x, z));
+            if (_regions.TryGetValue((reveal.CurrentId, x, z), out var region))
                 UploadTile(region.Texture, tile);
         }
     }
 
-    /// <summary>The texture of region (regionX, regionZ), taken and filled on first use; 0 when the tracker holds
-    /// no tile there.</summary>
-    public uint TextureFor(int regionX, int regionZ, MapTracker tracker)
+    /// <summary>The texture of region (regionX, regionZ) of a picture (<see cref="MapReveal.IdOf"/>), for the current one
+    /// taken and filled on first use; 0 when there is no tile there.</summary>
+    public uint TextureFor(int picture, int regionX, int regionZ, MapTracker tracker)
     {
-        var key = (regionX, regionZ);
+        var key = (picture, regionX, regionZ);
         if (_regions.TryGetValue(key, out var region))
         {
             region.LastDrawn = _frame;
             return region.Texture;
         }
-        if (_empty.Contains(key)) return 0;
+        if (picture != tracker.Reveal.CurrentId || _empty.Contains((regionX, regionZ))) return 0;
 
         var any = false;
         for (var dz = 0; dz < RegionChunks; dz++)
@@ -99,7 +103,7 @@ internal sealed class MapRegionTextures : IDisposable
         }
         if (!any)
         {
-            _empty.Add(key);
+            _empty.Add((regionX, regionZ));
             return 0;
         }
         if (_regions.Count >= MaxRegions) EvictOldest();
@@ -160,11 +164,16 @@ internal sealed class MapRegionTextures : IDisposable
         }
     }
 
-    private void ReleaseAll()
+    // Hands back the textures of every picture the reveal no longer holds (all of them for null). Removing from a
+    // dictionary while walking it is allowed
+    private void Release(MapReveal? kept)
     {
-        foreach (var region in _regions.Values)
+        foreach (var (key, region) in _regions)
+        {
+            if (kept?.Holds(key.Picture) == true) continue;
             _free.Push(region.Texture);
-        _regions.Clear();
+            _regions.Remove(key);
+        }
         _empty.Clear();
     }
 

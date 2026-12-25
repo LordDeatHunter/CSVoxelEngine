@@ -598,7 +598,7 @@ internal sealed class WorldRenderer
         var eye = Camera.Position;
         using (TraceRecorder.Zone("map.scan"))
             tracker.Update(eye, deltaTime);
-        _mapPins.Collect(tracker.Layer, eye, Camera.Yaw, _remotePlayers, Mobs, Inventory.Waystones, _marksOf ??= Inventory.MarksOf,
+        _mapPins.Collect(tracker.Reveal.ShownLayer, eye, Camera.Yaw, _remotePlayers, Mobs, Inventory.Waystones, _marksOf ??= Inventory.MarksOf,
             Inventory.DungeonMarks, _world.ClientMirror?.SelfId is > 0 and var self ? TameBond.MirrorKey(self) : "");
         var focus = new Vector2(eye.X, eye.Z);
         screen.Follow(focus);

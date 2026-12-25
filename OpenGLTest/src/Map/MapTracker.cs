@@ -36,9 +36,13 @@ public sealed class MapTracker(IMapCells cells)
     // Scans the elapsed time has paid for (MapConfig.TilesPerSecond); full at first, so a map shows at once
     private float _scanCredit = MapConfig.TilesPerFrame;
     private (int X, int Z)? _focus;
+    private Vector2 _lastEye;
 
     /// <summary>The layer the map shows.</summary>
     public MapLayer Layer => _selector.Current;
+
+    /// <summary>The pictures the minimap shows while the layer changes, stepped by <see cref="Update"/>.</summary>
+    public MapReveal Reveal { get; } = new();
 
     /// <summary>Whether the last <see cref="Update"/> switched the layer: every tile on screen is new.</summary>
     public bool LayerChanged { get; private set; }
@@ -115,6 +119,23 @@ public sealed class MapTracker(IMapCells cells)
         ScanDue(focus.Item1, focus.Item2);
         if (_tiles.Count > MapConfig.MaxTiles)
             EvictFarthest(focus.Item1, focus.Item2);
+
+        var at = new Vector2(eye.X, eye.Z);
+        var cut = deltaTime > MapConfig.RevealCutSeconds || Vector2.Distance(at, _lastEye) > MapConfig.RevealCutBlocks;
+        _lastEye = at;
+        // The tiles are looked up only while a layer change is under way
+        Reveal.Update(Layer, deltaTime, (LayerChanged || Reveal.Count > 1) && HasTilesNear(focus.Item1, focus.Item2), cut);
+    }
+
+    // Whether every column within MapConfig.RevealReadyChunks of the focus has a tile of the current layer
+    private bool HasTilesNear(int focusX, int focusZ)
+    {
+        const int r = MapConfig.RevealReadyChunks;
+        for (var dx = -r; dx <= r; dx++)
+        for (var dz = -r; dz <= r; dz++)
+            if (dx * dx + dz * dz <= r * r && !_tiles.ContainsKey((Layer, focusX + dx, focusZ + dz)))
+                return false;
+        return true;
     }
 
     /// <summary>
