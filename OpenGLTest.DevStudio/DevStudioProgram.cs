@@ -28,7 +28,8 @@ namespace VoxelEngine.DevStudio;
 /// which grows the selected tree species pulse by pulse over flat grass at a fixed seed through
 /// <see cref="TreePreviewState"/>, framed on the tree's bounds (the wheel zooms that framing). MACHINES shows a power
 /// block or a powered machine moving its parts (<see cref="MachinePreviewState"/>; <c>DEV_STUDIO_SELECT=machine/</c>
-/// plus its name, <c>DEV_STUDIO_ANIM</c> its mode and <c>DEV_STUDIO_FACING</c> its shape). QUESTS edits the
+/// plus its name, <c>DEV_STUDIO_ANIM</c> its mode and <c>DEV_STUDIO_FACING</c> its shape). STATUES poses a garden statue
+/// (<see cref="StatuePreviewState"/>; <c>DEV_STUDIO_SELECT=statue/</c> plus its sign, <c>DEV_STUDIO_STATUE</c> its pose). QUESTS edits the
 /// quest graphs under <c>assets/data/quests</c> (<see cref="QuestEditorPage"/>) and saves them back.
 /// <c>DEV_STUDIO_SELECT</c> resolves an item, then an entity, then a species (a <c>tree/</c>
 /// prefix forces the species, a <c>quest/</c> prefix selects a quest on the QUESTS tab), and
@@ -49,6 +50,7 @@ public static class DevStudioProgram
     private static TreePreviewState _trees = null!;
     // No initializer for the same reason: it snapshots the block registry.
     private static MachinePreviewState _machines = null!;
+    private static readonly StatuePreviewState Statues = new();
     // Built in OnLoad too: the quest editor compiles against the loaded blocks, items and entities.
     private static QuestEditorPage _quests = null!;
     // The QUESTS tab's entity pictures, drawn once at load
@@ -77,6 +79,9 @@ public static class DevStudioProgram
     private static float _treeZoom = 1f;
     // The MACHINES tab orbits a one-cell block from this share of the orbit distance, so it fills the view
     private const float MachineViewShare = 0.36f;
+    // The STATUES tab orbits the figure on its plinth from this share of it, about its middle
+    private const float StatueViewShare = 0.75f;
+    private const float StatueMiddle = 1.1f;
     private const float FieldOfViewY = 70f * MathF.PI / 180f;
     private const float NearPlane = 0.05f;
     private const float FarPlane = 200f;
@@ -194,6 +199,11 @@ public static class DevStudioProgram
                 if (_machines.SelectByName(select)) _tab = StudioTab.Machines;
                 else Log.Warn($"DEV_STUDIO_SELECT: no block with moving parts named '{select}'.");
             }
+            else if (select.StartsWith(StatuePreviewState.NamePrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                if (Statues.SelectByName(select)) _tab = StudioTab.Statues;
+                else Log.Warn($"DEV_STUDIO_SELECT: no statue '{select}' ({string.Join(", ", Statues.Entries)}).");
+            }
             else if (select.StartsWith(EntityPreviewState.NamePrefix, StringComparison.OrdinalIgnoreCase))
             {
                 if (_entities.SelectByName(select[EntityPreviewState.NamePrefix.Length..])) _tab = StudioTab.Entities;
@@ -258,6 +268,20 @@ public static class DevStudioProgram
                 _machines.SetShape(shape);
             else
                 Log.Warn($"DEV_STUDIO_FACING: '{facing}' is not a shape index.");
+        }
+
+        // The STATUES tab's pose (DEV_STUDIO_STATUE=yaw,pitch,arms): degrees, and 0..1 for the arms.
+        var statue = Environment.GetEnvironmentVariable("DEV_STUDIO_STATUE")?.Trim();
+        if (!string.IsNullOrEmpty(statue))
+        {
+            var parts = statue.Split(',');
+            if (parts.Length == 3
+                && float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var headYaw)
+                && float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var headPitch)
+                && float.TryParse(parts[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var arms))
+                (Statues.HeadYaw, Statues.HeadPitch, Statues.Arms) = (headYaw, headPitch, arms);
+            else
+                Log.Warn($"DEV_STUDIO_STATUE: '{statue}' is not 'yaw,pitch,arms'.");
         }
 
         // A clip name of the selected entity, or "hurt"; on the MACHINES tab one of its modes.
@@ -345,7 +369,7 @@ public static class DevStudioProgram
             _quests.KeyDown(key, Held(Key.ControlLeft, Key.ControlRight), Held(Key.ShiftLeft, Key.ShiftRight));
             return;
         }
-        if (key != Key.Space || _tab == StudioTab.Trees) return;
+        if (key != Key.Space || _tab is StudioTab.Trees or StudioTab.Statues) return;
 
         ActiveClock.Paused = !ActiveClock.Paused;
     }
@@ -453,8 +477,9 @@ public static class DevStudioProgram
             case StudioTab.Machines:
                 MachineClock.Update((float)dt);
                 break;
-            case StudioTab.Trees or StudioTab.Quests:
-                // A tree only changes on a step, seed or species change, a quest graph on an edit; nothing animates.
+            case StudioTab.Trees or StudioTab.Quests or StudioTab.Statues:
+                // A tree only changes on a step, seed or species change, a quest graph on an edit, a statue on its sliders;
+                // nothing animates.
                 break;
             default:
                 UpdateAnimation((float)dt);
@@ -489,6 +514,12 @@ public static class DevStudioProgram
                 _scene.RenderMachine(machineView * projection, cameraEye, _machines, (float)_time, size);
                 break;
             }
+            case StudioTab.Statues:
+            {
+                var statueView = BuildView(new Vector3(0f, StatueMiddle, 0f), _distance * StatueViewShare, out var cameraEye);
+                _scene.RenderStatue(statueView * projection, cameraEye, Statues, (float)_time, size);
+                break;
+            }
             case StudioTab.Quests:
                 // No scene: the quest canvas covers the window
                 _gl.Viewport(0, 0, (uint)size.X, (uint)size.Y);
@@ -505,7 +536,7 @@ public static class DevStudioProgram
         _scene.Ui.Begin(size, _window.FramebufferSize, UiScale);
         if (_tab == StudioTab.Quests)
             _quests.DrawCanvas(_scene.Ui, pointer, (float)_time);
-        _ui.Draw(_scene.Ui, Editor, _entities, _trees, _machines, _tab, _playerAnim, _status,
+        _ui.Draw(_scene.Ui, Editor, _entities, _trees, _machines, Statues, _tab, _playerAnim, _status,
             _firstPerson && _tab == StudioTab.Items,
             _tab is StudioTab.Items or StudioTab.Entities or StudioTab.Machines ? ActiveClock : null,
             _quests.Icons, _quests.HighlightedIcon);
@@ -715,6 +746,9 @@ public static class DevStudioProgram
                         _machines.Select(slot);
                         MachineClock.Reset();
                         break;
+                    case StudioTab.Statues:
+                        Statues.Select(slot);
+                        break;
                     case StudioTab.Quests:
                         _quests.BeginIconDrag(_quests.Icons.Visible[slot], position);
                         break;
@@ -822,6 +856,12 @@ public static class DevStudioProgram
                 break;
             case DebugButton.TabMachines:
                 _tab = StudioTab.Machines;
+                break;
+            case DebugButton.TabStatues:
+                _tab = StudioTab.Statues;
+                break;
+            case DebugButton.StatueGift:
+                Statues.NextGift();
                 break;
             case DebugButton.MachineMode:
                 if (arg >= 0 && arg < _machines.Modes.Count)

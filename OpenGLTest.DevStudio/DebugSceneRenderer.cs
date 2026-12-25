@@ -93,6 +93,10 @@ public sealed class DebugSceneRenderer : IDisposable
     private (BlockType Type, int Shape)? _machineShown;
     private Mesh? _machineBody;
     private Mesh?[] _machineParts = [];
+    // The STATUES tab's figure with its whole and its cracked skin, and the plinth of the shown sign
+    private EntityPreview? _statue;
+    private uint _crackedStatue;
+    private (ushort Block, Mesh Mesh)? _plinth;
     private int _treeVersion = -1;
 
     public PlayerRig Rig { get; }
@@ -320,6 +324,57 @@ public sealed class DebugSceneRenderer : IDisposable
         for (var i = 0; i < _machineParts.Length; i++)
             if (_machineParts[i] is { } part)
                 Draw(part, state.PartMatrix(i) * stand, viewProj);
+    }
+
+    /// <summary>
+    /// Draws the STATUES tab: the plinth its block draws and the figure over it, posed, cracked and holding as the game's
+    /// <c>StatuePasses</c> has it (<see cref="StatueLook"/>), standing on the origin and facing -z.
+    /// </summary>
+    internal void RenderStatue(Matrix4x4 viewProj, Vector3 eyePos, StatuePreviewState state, float time, Vector2D<int> size)
+    {
+        BeginScene(viewProj, eyePos, time, size);
+        var statue = _statue ??= BuildStatue();
+        if (_plinth?.Block != state.Block && BlockType.ById[state.Block].BakedModel is { } plinth)
+        {
+            _plinth?.Mesh.Dispose();
+            _plinth = (state.Block, Primitives.CreateBlockModel(_gl, plinth.Quads, center: Vector3.Zero));
+        }
+
+        BindWorldTextures();
+        if (_plinth is { } shown) Draw(shown.Mesh, Matrix4x4.CreateTranslation(-0.5f, 0f, -0.5f), viewProj);
+
+        var look = state.LookAt(time);
+        if (state.HeldId != 0 && !ItemRegistry.IsItem(state.HeldId) && _blockCubes.Get(state.HeldId) is { } cube)
+            Draw(cube, look.HeldMatrix(cube.BoundsMin, cube.BoundsMax, float.MaxValue), viewProj);
+        if (ItemRegistry.IsItem(state.HeldId) && _itemMeshes.TryGetShape(state.HeldId, out var item, out var texture))
+        {
+            BindArray(0, texture);
+            Draw(item, look.HeldMatrix(item.BoundsMin, item.BoundsMax, float.MaxValue), viewProj);
+        }
+
+        BindArray(0, look.IsCracked ? _crackedStatue : statue.Texture);
+        statue.Skeleton.Pose(look.Pose, look.Root, statue.Pose);
+        for (var i = 0; i < statue.Parts.Length; i++) Draw(statue.Parts[i], statue.Pose[i], viewProj);
+    }
+
+    private EntityPreview BuildStatue()
+    {
+        var figure = StatueModel.Figure;
+        var byName = PlayerRig.BuildMeshes(_gl, figure);
+        var skeleton = new RigSkeleton(figure);
+        var meshes = Array.ConvertAll(skeleton.Names, name => byName[name]);
+        _crackedStatue = TextureLoader.Upload(_gl, StatueModel.CrackedSkin(figure), figure.TextureWidth, figure.TextureHeight);
+        return new EntityPreview(skeleton, meshes, new Matrix4x4[meshes.Length],
+            TextureLoader.Upload(_gl, figure.TexturePixels, figure.TextureWidth, figure.TextureHeight));
+    }
+
+    private void DisposeStatue()
+    {
+        _plinth?.Mesh.Dispose();
+        if (_statue == null) return;
+        foreach (var mesh in _statue.Parts) mesh.Dispose();
+        _gl.DeleteTexture(_statue.Texture);
+        _gl.DeleteTexture(_crackedStatue);
     }
 
     // The quads of one part (-1: the standing ones) as a mesh in the model's own space, or null for none
@@ -698,6 +753,7 @@ public sealed class DebugSceneRenderer : IDisposable
         foreach (var mesh in _treeMeshes) mesh.Dispose();
         _treeMeshes.Clear();
         DisposeMachineMeshes();
+        DisposeStatue();
         _world.Dispose();
         _gl.DeleteTexture(_paletteTex);
         _gl.DeleteTexture(_dummyColor);

@@ -44,6 +44,8 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
 - **MACHINES**: every power block with moving parts (`DEV_STUDIO_SELECT=machine/<block>`), housing still and parts
   posed as in the world: `run idle stopped` (`DEV_STUDIO_ANIM`), FACING steps the placed shapes
   (`DEV_STUDIO_FACING=<state>`), on the shared timeline.
+- **STATUES**: the Lost Garden statue on its plinth (`DEV_STUDIO_SELECT=statue/<none|moon|sun|star>`), sliders for its head,
+  arms and last tremor (`DEV_STUDIO_STATUE=<yaw>,<pitch>,<arms>`), and a button for the gift in its hands. No timeline.
 - **TREES**: a species grown pulse by pulse at a fixed seed (Step slider, STEP -/+, MATURE, REGROW).
 - **QUESTS**: a visual editor for `assets/data/quests/*.json` (add, delete, drag, link with Ctrl+click,
   fields, requirements, icon from the grid, SAVE / Ctrl+S, refused while it does not compile). Prefer it
