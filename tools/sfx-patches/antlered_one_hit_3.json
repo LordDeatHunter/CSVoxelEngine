@@ -1,0 +1,210 @@
+{
+  "name": "antlered_one_hit_3",
+  "seed": 753,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "bark",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.74,
+        "damping": 0.35,
+        "mode_count": 24,
+        "strike": {
+          "hardness": 0.5,
+          "position": 0.28
+        }
+      },
+      "gain_db": -2,
+      "fx": []
+    },
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 176.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            120,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "tick",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -12,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 5200,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "chips",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              90
+            ],
+            [
+              110,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          900,
+          5200
+        ],
+        "decay_ms": [
+          5,
+          32
+        ],
+        "q": 3,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1100,
+          "q": 0.5,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 8
+    },
+    {
+      "id": "snort",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 700.0,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            1
+          ],
+          [
+            90,
+            0.5
+          ],
+          [
+            240,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 70
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 60,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "shaper",
+        "drive_db": 9,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.2,
+        "decay_ms": 340,
+        "mix": 0.09,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -17,
+      "peak_db": -1
+    }
+  }
+}

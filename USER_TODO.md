@@ -622,6 +622,12 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
   `hellbrute` (eyes), `cloudgolem` (cyan inlays), `fire_salamander` (blotches, plates, eyes), `fire_wisp` (all but the eyes), `skeleton`, `skeleton_warrior`, `skeleton_king`, `spider` (eyes),
   `spider_broodmother` (eyes and marks), `shardling` (crystals), `sporeling` (spots), `jellyfish` (bands).
 
+- [ ] **Lost Garden bosses** — `old_bloom.bbmodel` and `antlered_one.bbmodel` (models, embedded skins, clips) and their masks in
+  `entities_emissive/`, by `tools/generate-garden-boss-models.py` over `tools/garden_boss_kit.py` (never re-run it over a
+  hand-edited model: it replaces all of it). A replacement keeps: every clip and its events (an `impact`, `release`, `go`
+  or `bare` is the moment its ground mark lands), the parts `Heart_1..3` and `HeartDead_1..3`, and the props `Root_n`,
+  `Boulder_n`, `Thorn_n`, `Seed_n` and `Vine_n`, each modeled standing on the origin.
+
 ### Minerals (sulfur, saltpeter, magnetite, charcoal, black powder)
 
 - [ ] **Mineral tiles and sprites** — `blocks/sulfur_block.png`, `blocks/saltpeter_crust.png`, `blocks/magnetite.png`
@@ -753,6 +759,10 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
   boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
   molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.
+- [ ] **Garden bosses** - `old_bloom_hit`, `old_bloom_death`, `bloom_cry`, `bloom_peel`, `antlered_one_hit`,
+  `antlered_one_death`, `antlered_roar` and `root_burst` are synthesized. The voices are the weak part: sfxer's judge still
+  hears a whir or a zap in the cry and the roar. Wanted: a real stag's roar pitched down, and a creaking, breathy moan. The
+  slams, the crash and the falls borrow `explosion`, a dead heart `quench`, the sweeps `swoosh`.
 - [ ] **Codex Arcana** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
   the quest-complete sound for a learned aspect. Wanted: a quill scratch loop while the ink draws, a paper page turn, a
   soft chime for a learned aspect and a leathery thump for opening and closing the book.
