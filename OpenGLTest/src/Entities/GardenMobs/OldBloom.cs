@@ -46,6 +46,7 @@ public sealed class OldBloom : GardenBoss
     private readonly float[] _shares = new float[GardenBossConfig.Hearts];
     private int _struckHeart = -1;
     private bool _heartsKnown;
+    private bool _openKnown;
 
     /// <param name="position">The body center, over the floor it is rooted in.</param>
     public OldBloom(EntityType type, Vector3 position) : base(type, position, 1f) => FillHearts();
@@ -122,6 +123,20 @@ public sealed class OldBloom : GardenBoss
 
     /// <inheritdoc />
     private protected override GardenFight CreateFight(in GardenArena arena) => new BloomFight(this, arena);
+
+    // Each dead heart makes it quicker to strike; what only opens or covers it plays as authored
+    /// <inheritdoc />
+    protected override float WindupFactorOf(int variant) =>
+        (BloomMove)variant is BloomMove.Sweep or BloomMove.Quake or BloomMove.Seeds
+            ? GardenBossConfig.At(GardenBossConfig.BloomWindupFactor, Phase - 1)
+            : 1f;
+
+    /// <summary>Its petals are off its hearts, and its spores burst out.</summary>
+    internal void Bare()
+    {
+        Open = true;
+        Cue(GardenBossCue.Burst);
+    }
 
     /// <summary>Starts <paramref name="move"/>: its clip, counted with the attacks.</summary>
     internal void Begin(BloomMove move) => StartAttack((int)move);
@@ -238,7 +253,13 @@ public sealed class OldBloom : GardenBoss
     protected override int PackStance() => Open ? OpenBit : 0;
 
     /// <inheritdoc />
-    protected override void MirrorStance(int stance) => Open = (stance & OpenBit) != 0;
+    protected override void MirrorStance(int stance)
+    {
+        var open = (stance & OpenBit) != 0;
+        if (_openKnown && open && !Open) Cue(GardenBossCue.Burst);
+        Open = open;
+        _openKnown = true;
+    }
 
     /// <summary>The health of its three hearts: it never has a velocity to send.</summary>
     public override Vector3 NetVector => new(_hearts[0], _hearts[1], _hearts[2]);
@@ -286,7 +307,8 @@ public sealed class OldBloom : GardenBoss
         const string kind = "Old Bloom";
         EntityContract.RequireParts(type, kind,
             [.. HeartParts, .. DeadHeartParts, $"{GardenProps.Root}_1", $"{GardenProps.Thorn}_1",
-                $"{GardenProps.Boulder}_1", $"{GardenProps.Seed}_1", $"{GardenProps.Vine}_1"]);
+                $"{GardenProps.Boulder}_1", $"{GardenProps.Seed}_1",
+                $"{GardenProps.Vine}_{GardenBossConfig.Hearts * GardenBossConfig.SweepLinks[^1]}"]);
         foreach (var clip in (string[])[EntityAnimator.IdleClip, DormantClip, OpenClip, DeathClip, .. Clips])
             EntityContract.RequireClip(type, kind, clip);
         RequireMoveEvent(BloomMove.Quake, ImpactEvent);

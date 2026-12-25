@@ -62,6 +62,9 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
     public float VineAngle(float radius) =>
         Yaw + MathF.Tau * Run01 - GardenBossConfig.SweepTrailRadians * Math.Clamp(radius / MathF.Max(Outer, 1f), 0f, 1f);
 
+    /// <summary>How many links a sweeping vine is made of.</summary>
+    public int VineLinks => Math.Max(1, (int)MathF.Round((Outer - Inner) / GardenBossConfig.SweepLinkBlocks));
+
     /// <summary>How high over its disc a boulder's underside hangs, or null while it has not come loose from the
     /// ceiling: it falls freely and is down exactly when the clock runs out.</summary>
     public float? BoulderHeight

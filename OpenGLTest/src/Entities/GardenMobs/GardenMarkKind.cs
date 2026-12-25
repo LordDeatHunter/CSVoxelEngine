@@ -10,7 +10,7 @@ public enum GardenMarkKind : byte
     /// <summary>One stretch of a line of roots breaking the floor (Old Bloom's spokes, the Antlered One's stomp).</summary>
     RootSpoke,
 
-    /// <summary>The ring of floor a vine sweeps round the bloom over the mark's run: jump it.</summary>
+    /// <summary>The ring of floor one arm of the bloom's vines sweeps over the mark's run: jump it.</summary>
     VineSweep,
 
     /// <summary>Where a thorn seed in the air comes down.</summary>

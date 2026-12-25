@@ -27,6 +27,6 @@ public enum AntlerMove : byte
     /// <summary>It kicks out behind.</summary>
     Kick,
 
-    /// <summary>At half health it bellows and rages from then on.</summary>
-    Enrage,
+    /// <summary>It rears and bellows: for a batch of room mobs, and at half health, raging from then on.</summary>
+    Bellow,
 }

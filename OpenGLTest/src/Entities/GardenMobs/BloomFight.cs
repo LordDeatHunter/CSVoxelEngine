@@ -7,10 +7,14 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// The Old Bloom's fight: covered by its petals it plays every attack its phase knows, the hall-shaking quake last, then
 /// slowly peels itself open and rests with its hearts bare before it snaps shut and starts over. A heart's death ends the
 /// rest at once with a shriek, and from then on it knows one more attack and waits less between them. Every attack is
-/// marked on the floor before it strikes, and reaches far fighters as well as near ones: roots whip out under everybody,
-/// a vine goes once round the hall (jump it), thorn seeds come down on the farthest and leave thorns standing, lines of
-/// roots run out between the pillars, and the quake's boulders fall on all (<see cref="BoulderFall"/>), the more the less
-/// health it has left. No attack starts while a mark of another still waits to strike.
+/// marked on the floor before it strikes, for a shorter time the more hearts are dead, and reaches far fighters as well as
+/// near ones: roots whip out under everybody, vines go once round the hall (jump them), an arm for every dead heart and
+/// one more, each longer than before, thorn seeds come down on the farthest and leave thorns standing, lines of roots run
+/// out between the pillars, and the quake's boulders fall on all (<see cref="BoulderFall"/>), the more the less health it
+/// has left. No attack starts while a mark of another still waits to strike.
+/// As its petals open a burst of drift spores flies out of it and a few spitter blooms come up round its stalk; until the
+/// last of them is gone it stays covered and plays another turn instead of opening (<see cref="GardenAdds"/> sees to it
+/// that the last one always goes).
 /// </summary>
 internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFight(bloom, arena)
 {
@@ -28,6 +32,11 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
     private const float StalkRoom = 2.4f;
     private const float SpareNear = 2.6f;
     private const float SpareFar = 5.5f;
+
+    // A called bloom's room to a wall and to a fighter, and the tries at a spot for it
+    private const float BloomClearance = 0.8f;
+    private const float BloomFighterRoom = 2f;
+    private const int BloomTries = 12;
 
     private readonly OldBloom _bloom = bloom;
     private Stage _stage;
@@ -91,7 +100,8 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
 
             case Stage.Peeling:
                 if (_timer > 0f) return;
-                _bloom.Open = true;
+                _bloom.Bare();
+                LetOut();
                 _stage = Stage.Resting;
                 _timer = GardenBossConfig.At(GardenBossConfig.BloomRestSeconds, Pace);
                 return;
@@ -114,6 +124,12 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
             return;
         }
         var turn = Turns[Pace];
+        // It never bares its hearts while anything it let out still lives: another turn instead
+        if (_step >= turn.Length && _bloom.Adds.Living > 0)
+        {
+            _turn++;
+            _step = 0;
+        }
         if (_step >= turn.Length)
         {
             _bloom.Begin(BloomMove.Peel);
@@ -138,10 +154,9 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
 
             case BloomMove.Sweep:
                 _bloom.Begin(move);
-                // It lies down well away from whoever it is meant for, and reaches them half a turn later
-                var start = AngleOf(Flat(PickFighter()) - Arena.Center) + MathF.PI;
-                _bloom.Lay(GardenMark.Vine(Arena.Floor, start, GardenBossConfig.SweepInner, GardenBossConfig.SweepOuter,
-                    GardenBossConfig.SweepLeadSeconds, GardenBossConfig.At(GardenBossConfig.SweepTurnSeconds, Pace)));
+                // Whoever it is meant for stands midway between two arms, as far from the next one as can be
+                var start = AngleOf(Flat(PickFighter()) - Arena.Center) - MathF.PI / ArmsAt(Pace);
+                for (var arm = 0; arm < ArmsAt(Pace); arm++) _bloom.Lay(ArmOf(Arena.Floor, start, Pace, arm));
                 return;
 
             case BloomMove.Seeds:
@@ -163,6 +178,19 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
                 return;
         }
     }
+
+    /// <summary>The arms its vines sweep the hall with at <paramref name="pace"/> (its dead hearts): one more than
+    /// those.</summary>
+    internal static int ArmsAt(int pace) => pace + 1;
+
+    /// <summary>Arm <paramref name="arm"/> of a sweep whose first lies at <paramref name="start"/>: they are spread evenly
+    /// round the stalk, turn together once round, and are longer by some links for every dead heart.</summary>
+    internal static GardenMark ArmOf(Vector3 floor, float start, int pace, int arm) =>
+        GardenMark.Vine(floor, start + MathF.Tau * arm / ArmsAt(pace), GardenBossConfig.SweepInner,
+            GardenBossConfig.SweepInner
+                + GardenBossConfig.At(GardenBossConfig.SweepLinks, pace) * GardenBossConfig.SweepLinkBlocks,
+            GardenBossConfig.At(GardenBossConfig.SweepLeadSeconds, pace),
+            GardenBossConfig.At(GardenBossConfig.SweepPassSeconds, pace) * ArmsAt(pace));
 
     private IMobTarget PickFighter() => Fighters[Random.Next(Fighters.Count)];
 
@@ -188,7 +216,7 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
     {
         at = Arena.Clamp(at, 0.5f);
         _bloom.Lay(GardenMark.Disc(GardenMarkKind.RootWhip, Arena.OnFloor(at), GardenBossConfig.WhipRadius,
-            GardenBossConfig.WhipAnnounceSeconds));
+            GardenBossConfig.At(GardenBossConfig.WhipAnnounceSeconds, Pace)));
     }
 
     // A spot a few steps off a fighter, to any side
@@ -208,7 +236,7 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
             var offset = at - Arena.Center;
             if (offset.Length() < StalkRoom) at = Arena.Center + Toward(AngleOf(offset)) * StalkRoom;
             _bloom.Lay(GardenMark.Disc(GardenMarkKind.ThornSeed, Arena.OnFloor(Arena.Clamp(at, 0.5f)),
-                GardenBossConfig.ThornRadius, GardenBossConfig.SeedFlightSeconds));
+                GardenBossConfig.ThornRadius, GardenBossConfig.At(GardenBossConfig.SeedFlightSeconds, Pace)));
         }
     }
 
@@ -225,9 +253,52 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
                 if (!Arena.IsOpen(start + Toward(angle) * (GardenBossConfig.SpokeSegmentLength * 0.5f), 0.3f)) break;
                 _bloom.Lay(GardenMark.Spoke(Arena.OnFloor(start), angle, GardenBossConfig.SpokeSegmentLength,
                     GardenBossConfig.SpokeHalfWidth,
-                    GardenBossConfig.SpokeAnnounceSeconds + segment * GardenBossConfig.SpokeStepSeconds));
+                    GardenBossConfig.At(GardenBossConfig.SpokeAnnounceSeconds, Pace)
+                        + segment * GardenBossConfig.SpokeStepSeconds));
             }
         }
+    }
+
+    // --- What it lets out ---
+
+    // The spores leave all round at once; the blooms come up near the stalk, spread round it
+    private void LetOut()
+    {
+        var more = _bloom.Players - 1;
+        var home = Arena.Floor.Y + GardenBossConfig.AddSporeHeight;
+        var spores = GardenBossConfig.At(GardenBossConfig.BurstSpores, Pace) + more;
+        var turned = Random.NextSingle() * MathF.Tau;
+        for (var i = 0; i < spores; i++)
+        {
+            var away = Toward(turned + MathF.Tau * i / spores);
+            var from = Arena.OnFloor(Arena.Center + away * GardenBossConfig.BurstRadius)
+                       + new Vector3(0f, GardenBossConfig.BurstHeight, 0f);
+            var launch = new Vector3(away.X, 0f, away.Y) * GardenBossConfig.BurstSpeed
+                         + new Vector3(0f, GardenBossConfig.BurstLift, 0f);
+            _bloom.Adds.TryCall(new GardenCall(DriftSpore.EntityName, from, home, launch));
+        }
+
+        var blooms = GardenBossConfig.At(GardenBossConfig.BurstBlooms, Pace) + more / 2;
+        for (var i = 0; i < blooms; i++) RaiseBloom(turned + MathF.Tau * i / blooms, MathF.Tau / blooms);
+    }
+
+    // One bloom somewhere in its share of the ring round the stalk, on open floor and under nobody's feet
+    private void RaiseBloom(float angle, float share)
+    {
+        for (var tries = 0; tries < BloomTries; tries++)
+        {
+            var spot = Arena.Center + Toward(angle + (Random.NextSingle() - 0.5f) * share)
+                * MathUtils.Lerp(GardenBossConfig.BurstBloomNear, GardenBossConfig.BurstBloomFar, Random.NextSingle());
+            if (!Arena.IsOpen(spot, BloomClearance) || AnyoneAt(spot)) continue;
+            if (_bloom.Adds.TryCall(new GardenCall(SpitterBloom.EntityName, Arena.OnFloor(spot)))) return;
+        }
+    }
+
+    private bool AnyoneAt(Vector2 spot)
+    {
+        foreach (var fighter in Fighters)
+            if (Vector2.Distance(Flat(fighter), spot) < BloomFighterRoom) return true;
+        return false;
     }
 
     /// <summary>A seed that came down leaves its thorns standing.</summary>

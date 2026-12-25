@@ -7,8 +7,8 @@ namespace VoxelEngine.Entities.GardenMobs;
 
 /// <summary>
 /// The things a garden boss's attacks bring up from the floor and down from the ceiling (roots, thorn patches, boulders,
-/// flying seeds, the sweeping vine), as parts of its own rig: groups named <c>Root_1</c>, <c>Root_2</c> and so on, all of
-/// one kind alike, each modeled standing on its pivot. Every frame the live marks take them in turn and pose them where
+/// flying seeds, the arms of the sweeping vine), as parts of its own rig: groups named <c>Root_1</c>, <c>Root_2</c> and so
+/// on, all of one kind alike, each modeled standing on its pivot. Every frame the live marks take them in turn and pose them where
 /// the mark lies, and the rest are scaled away; so what is seen is a function of the marks alone, the same on the
 /// authoritative side and on a client's mirror, and a boulder can come down nowhere but in its disc. GL-free.
 /// </summary>
@@ -87,9 +87,9 @@ internal sealed class GardenProps
                 case GardenMarkKind.ThornSeed when seeds < _seeds.Length:
                     parts[_seeds[seeds++]] = Flying(mark, mouth);
                     break;
-                case GardenMarkKind.VineSweep when vines == 0:
-                    LayVine(mark, parts);
-                    vines = _vines.Length;
+                case GardenMarkKind.VineSweep when vines + mark.VineLinks <= _vines.Length:
+                    LayVine(mark, _vines.AsSpan(vines, mark.VineLinks), parts);
+                    vines += mark.VineLinks;
                     break;
             }
         }
@@ -137,20 +137,20 @@ internal sealed class GardenProps
         return Matrix4x4.CreateFromYawPitchRoll(TurnOf(mark), mark.Left * 9f, 0f) * Matrix4x4.CreateTranslation(at);
     }
 
-    // The vine's links end to end from its root to its tip, each lying along the chord between its two ends. While it only
+    // One arm's links end to end from its root to its tip, each lying along the chord between its two ends. While it only
     // warns it grows out of the floor where it will start from
-    private void LayVine(in GardenMark mark, Span<Matrix4x4> parts)
+    private static void LayVine(in GardenMark mark, ReadOnlySpan<int> links, Span<Matrix4x4> parts)
     {
         var grown = MathUtils.EaseOutCubic(mark.Lead01) * (mark.IsRunning ? MathUtils.Clamp01(mark.Left / 0.25f) : 1f);
-        var step = (mark.Outer - mark.Inner) * grown / Math.Max(1, _vines.Length);
-        for (var link = 0; link < _vines.Length; link++)
+        var step = (mark.Outer - mark.Inner) * grown / links.Length;
+        for (var link = 0; link < links.Length; link++)
         {
             var from = PointOn(mark, mark.Inner + step * link);
             var chord = PointOn(mark, mark.Inner + step * (link + 1)) - from;
             var length = chord.Length();
             // The tip links are thinner. A link is modeled one block long along -Z
-            var thick = MathUtils.Lerp(1f, 0.45f, link / (float)Math.Max(1, _vines.Length - 1)) * MathF.Max(grown, 0.05f);
-            parts[_vines[link]] = Matrix4x4.CreateScale(thick, thick, MathF.Max(length, 0.001f))
+            var thick = MathUtils.Lerp(1f, 0.45f, link / (float)Math.Max(1, links.Length - 1)) * MathF.Max(grown, 0.05f);
+            parts[links[link]] = Matrix4x4.CreateScale(thick, thick, MathF.Max(length, 0.001f))
                                   * Matrix4x4.CreateRotationY(MathF.Atan2(-chord.X, -chord.Z))
                                   * Matrix4x4.CreateTranslation(from);
         }

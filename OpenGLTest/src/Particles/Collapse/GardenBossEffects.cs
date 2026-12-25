@@ -123,6 +123,12 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
             case GardenBossCue.Peel:
                 world.Sounds.PlayAt(SfxLibrary.BloomPeelGroup, chest);
                 return;
+            case GardenBossCue.Burst:
+                debris.Spark(chest, JuiceConfig.GardenPollenColor, boss.BodyHalfExtent, 34, 9f, 0.13f);
+                debris.Spark(chest, JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 14, 6f, 0.15f);
+                Shake(JuiceConfig.GardenSwingShake, chest, eye);
+                world.Sounds.PlayAt(SfxLibrary.SporeShootGroup, chest);
+                return;
             case GardenBossCue.Lash:
                 world.Sounds.PlayAt(SfxLibrary.VineLashGroup, chest);
                 return;

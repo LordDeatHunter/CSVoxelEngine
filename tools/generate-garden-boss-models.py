@@ -202,7 +202,7 @@ def build_bloom():
     garden.add_boulder(rig, 14)
     add_thorns(rig, 8)
     add_seed(rig, 8)
-    add_vine(rig, 7)
+    add_vine(rig, 24)
     return rig
 
 
@@ -246,7 +246,8 @@ def add_seed(rig, count):
 
 
 def add_vine(rig, count):
-    """One link of the sweeping vine, a block long along -Z from its pivot; the game stretches it to its share."""
+    """One link of the sweeping vines, a block long along -Z from its pivot; the game stretches it to its share. Three arms
+    of eight at the most (GardenBossConfig.SweepLinks)."""
     rig.bone("Vine_1", (0, 0, 0))
     rig.loft("vine", "Vine_1", [garden.ring((0, 6, 1), (0, 0, -1), (1, 0, 0), 5.0, 5.0), garden.ring((0, 7, -8), (0, 0, -1), (1, 0, 0), 5.6, 5.6),
                                 garden.ring((0, 6, -17), (0, 0, -1), (1, 0, 0), 5.0, 5.0)], bark(88, moss=0.5))

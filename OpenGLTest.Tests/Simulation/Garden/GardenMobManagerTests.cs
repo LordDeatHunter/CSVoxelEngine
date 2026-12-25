@@ -138,4 +138,33 @@ public sealed class GardenMobManagerTests
         Assert.Empty(_manager.Mobs);
         Assert.Empty(_drops.Drops);
     }
+
+    [Fact]
+    public void ABosssCallIsAnsweredWhereItsMobFitsHoweverFullTheRoomsAre()
+    {
+        while (_manager.TrySpawn(MossBoar.EntityName, new Vector3(8.5f, 1f, 8.5f)))
+        {
+        }
+
+        Assert.IsType<MossBoar>(_manager.Summon(new GardenCall(MossBoar.EntityName, new Vector3(4.5f, 1f, 4.5f))));
+        var bloom = Assert.IsType<SpitterBloom>(_manager.Summon(new GardenCall(SpitterBloom.EntityName, new Vector3(6.5f, 1f, 4.5f))));
+        Assert.Equal(GardenFace.Floor, bloom.Face);
+        // Nothing that stands comes in over nothing, and nothing at all inside a block
+        Assert.Null(_manager.Summon(new GardenCall(SpitterBloom.EntityName, new Vector3(6.5f, 5f, 4.5f))));
+        Assert.Null(_manager.Summon(new GardenCall(MossBoar.EntityName, new Vector3(6.5f, 5f, 4.5f))));
+        Assert.Null(_manager.Summon(new GardenCall(DriftSpore.EntityName, new Vector3(6.5f, 0.2f, 4.5f))));
+    }
+
+    [Fact]
+    public void AThrownSporeFliesOffThenKeepsToTheHeightItWasCalledFor()
+    {
+        var from = new Vector3(0.5f, 4f, 8.5f);
+        var spore = Assert.IsType<DriftSpore>(_manager.Summon(new GardenCall(DriftSpore.EntityName, from, 3f, new Vector3(14f, 2f, 0f))));
+        var watcher = PlayerAt(8.5f, 24.5f);
+        watcher.IsFlying = true;
+        Run(watcher, GardenMobConfig.SporeThrownSeconds);
+        Assert.True(spore.Position.X - from.X > 4f, $"it only got to {spore.Position}");
+        Run(watcher, 14f);
+        Assert.InRange(spore.Position.Y, 3f - GardenMobConfig.SporeHeightBandBlocks, 3f + GardenMobConfig.SporeHeightBandBlocks);
+    }
 }

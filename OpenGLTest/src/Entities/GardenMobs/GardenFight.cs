@@ -9,8 +9,9 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// What the fights of the two garden bosses share, on the authoritative side only (singleplayer and the server): who is
 /// in the hall, the marks' clocks and whom they strike (at their end for most, all through their run for a wave, a
 /// sweeping vine, a charge and standing thorns), the sleep until somebody comes near and the reset once the hall has stood
-/// empty. A kind says what its body does when (<see cref="Advance"/>). It bills nothing itself: each <see cref="Update"/>
-/// leaves the frame's <see cref="Blows"/> for the manager. GL-free.
+/// empty. A kind says what its body does when (<see cref="Advance"/>) and which room mobs it calls
+/// (<see cref="GardenBoss.Adds"/>). It bills nothing itself: each <see cref="Update"/> leaves the frame's
+/// <see cref="Blows"/> for the manager, at most one a fighter. GL-free.
 /// </summary>
 internal abstract class GardenFight(GardenBoss body, GardenArena arena)
 {
@@ -20,7 +21,7 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
     private readonly List<IMobTarget> _fighters = [];
     private readonly List<GardenMark> _struck = [];
     private readonly List<(int Mark, IMobTarget Target)> _hitOnce = [];
-    private readonly List<(IMobTarget Target, float Left)> _pricked = [];
+    private readonly List<(IMobTarget Target, GardenMarkKind Kind, float Left)> _spared = [];
     private float _empty;
 
     /// <summary>The dice of the fight; a test seeds its own.</summary>
@@ -39,6 +40,7 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
     public void Update(float deltaTime, IReadOnlyList<IMobTarget> targets)
     {
         Blows.Clear();
+        body.Adds.Tick(deltaTime, arena);
         Gather(targets);
         RunMarks(deltaTime);
 
@@ -55,6 +57,7 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
         if (_empty >= GardenBossConfig.ResetSeconds)
         {
             _hitOnce.Clear();
+            body.Adds.SendAway();
             body.Rest();
             return;
         }
@@ -137,11 +140,11 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
 
     private void RunMarks(float deltaTime)
     {
-        for (var i = _pricked.Count - 1; i >= 0; i--)
+        for (var i = _spared.Count - 1; i >= 0; i--)
         {
-            var (target, left) = _pricked[i];
-            if (left <= deltaTime) _pricked.RemoveAt(i);
-            else _pricked[i] = (target, left - deltaTime);
+            var (target, kind, left) = _spared[i];
+            if (left <= deltaTime) _spared.RemoveAt(i);
+            else _spared[i] = (target, kind, left - deltaTime);
         }
 
         for (var i = 0; i < body.Marks.Count; i++)
@@ -179,7 +182,7 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
         FeetOf(fighter).Y - arena.Floor.Y
         < (fighter.IsGrounded ? GardenBossConfig.WaveGroundedHeight : GardenBossConfig.WaveAirborneHeight);
 
-    // What a running mark swept over between two frames, each fighter once
+    // What a running mark swept over between two frames, each fighter once, and no fighter by two arms of a vine at a time
     private void Pass(in GardenMark was, in GardenMark now)
     {
         foreach (var fighter in _fighters)
@@ -191,8 +194,9 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
                 GardenMarkKind.Charge => InBand(fighter) && now.Covers(fighter.Eye) && RunOver(Flat(fighter)),
                 _ => false,
             };
-            if (!reached || AlreadyHit(now.Id, fighter)) continue;
+            if (!reached || AlreadyHit(now.Id, fighter) || Spared(fighter, now.Kind)) continue;
             _hitOnce.Add((now.Id, fighter));
+            if (now.Kind == GardenMarkKind.VineSweep) _spared.Add((fighter, now.Kind, GardenBossConfig.SweepSpareSeconds));
             Land(now, fighter, now.Kind == GardenMarkKind.Charge ? body.Position : now.Origin);
         }
     }
@@ -239,22 +243,27 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
     {
         foreach (var fighter in _fighters)
         {
-            if (!FeetCaught(fighter) || !mark.Covers(fighter.Eye) || Spared(fighter)) continue;
-            _pricked.Add((fighter, GardenBossConfig.ThornTickSeconds));
+            if (!FeetCaught(fighter) || !mark.Covers(fighter.Eye) || Spared(fighter, mark.Kind)) continue;
+            _spared.Add((fighter, mark.Kind, GardenBossConfig.ThornTickSeconds));
             Land(mark, fighter, mark.Origin);
         }
     }
 
-    private bool Spared(IMobTarget fighter)
+    private bool Spared(IMobTarget fighter, GardenMarkKind from)
     {
-        foreach (var (target, _) in _pricked)
-            if (ReferenceEquals(target, fighter)) return true;
+        foreach (var (target, kind, _) in _spared)
+            if (kind == from && ReferenceEquals(target, fighter)) return true;
         return false;
     }
 
+    // Of several marks that catch a fighter in one frame only the hardest lands: where roots or boulders overlap nobody is
+    // felled from full health at a stroke
     private void Land(in GardenMark mark, IMobTarget fighter, Vector3 from)
     {
         var (damage, kind, speed, lift) = GardenBlows.Of(mark.Kind);
-        Blows.Add(new GardenBlow(fighter, damage, kind, from, speed, lift));
+        var blow = new GardenBlow(fighter, damage, kind, from, speed, lift);
+        var landed = Blows.FindIndex(other => ReferenceEquals(other.Target, fighter));
+        if (landed < 0) Blows.Add(blow);
+        else if (damage > Blows[landed].Damage) Blows[landed] = blow;
     }
 }

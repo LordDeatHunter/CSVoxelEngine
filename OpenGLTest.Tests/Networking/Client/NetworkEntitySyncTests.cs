@@ -1001,6 +1001,9 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Equal(source.MaxHealth, boss.MaxHealth);
         Assert.Equal(source.BossBarParts, boss.BossBarParts);
         Assert.True(boss.Animation.IsPlaying(OldBloom.ClipOf(BloomMove.Peel)));
+        // Opening is what its burst of spores is shown by
+        Assert.True(boss.TryTakeCue(out var opened));
+        Assert.Equal(GardenBossCue.Burst, opened);
         while (boss.TryTakeCue(out _)) { }
 
         // A heart dies there: it goes dark here, its burst shown once, and the petals close

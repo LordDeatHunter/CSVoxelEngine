@@ -197,6 +197,8 @@ public static class GardenMobConfig
     public const float SporeDriftMaxSeconds = 2.8f;
     public const float SporeDriftArriveBlocks = 0.9f;
     public const int SporeDriftTries = 6;
+    /// <summary>How long one thrown out of the Old Bloom flies before it drifts; its throw dies away over it.</summary>
+    public const float SporeThrownSeconds = 0.9f;
     /// <summary>Its pace with nobody near, and while it gathers a shot.</summary>
     public const float SporeIdlePace = 0.3f;
     public const float SporeShootingPace = 0.35f;

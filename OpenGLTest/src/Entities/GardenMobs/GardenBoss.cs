@@ -67,10 +67,7 @@ public abstract class GardenBoss : RealmMob
     /// <summary>The way it faces, a unit vector on the ground.</summary>
     public Vector3 Heading => Forward;
 
-    /// <summary>The entity name of the room mobs it keeps in its hall (<see cref="GardenAdds"/>); null for none.</summary>
-    internal virtual string? AddKind => null;
-
-    /// <summary>The room mobs it called, on the authoritative side.</summary>
+    /// <summary>The room mobs its fight called that still live, on the authoritative side.</summary>
     internal GardenAdds Adds { get; } = new();
 
     /// <summary>Its middle on the ground plane (x, z).</summary>

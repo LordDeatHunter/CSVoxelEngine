@@ -20,8 +20,9 @@ internal static class GardenLife
         bosses.Defeated = (_, hall) => gardens.BossDefeated(hall);
     }
 
-    // Whether a body can stand with its feet at the point: loaded, nothing solid in the cell and something under it
-    private static bool IsFreeGround(ChunkManager chunks, Vector3 feet)
+    /// <summary>Whether a body can stand with its feet at the point: loaded, nothing solid in the cell and something under
+    /// it.</summary>
+    internal static bool IsFreeGround(ChunkManager chunks, Vector3 feet)
     {
         var (x, y, z) = (feet + new Vector3(0f, 0.01f, 0f)).BlockCell();
         return chunks.TryGetCell(x, y, z, out var here, out _) && !BlockType.IsSolid(here)

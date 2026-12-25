@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Entities;
 using VoxelEngine.Entities.GardenMobs;
+using VoxelEngine.Simulation.Garden;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities.GardenMobs;
@@ -135,5 +137,58 @@ public sealed class GardenBossManagerTests
         rig.Run(12f);
         Assert.Equal(new[] { (boss, rig.Arena) }, defeats);
         Assert.Empty(rig.Manager.Mobs);
+    }
+
+    [Theory]
+    [InlineData(OldBloom.EntityName, false)]
+    [InlineData(OldBloom.EntityName, true)]
+    [InlineData(AntleredOne.EntityName, false)]
+    [InlineData(AntleredOne.EntityName, true)]
+    public void TheMobsItCalledAreItsOwnAndWitherWithoutADeathWhenItDiesOrSleeps(string boss, bool dies)
+    {
+        var rig = Raise(boss, GardenFightRig.FighterAt(8f, 0f));
+        rig.AnswerCalls();
+        Assert.True(rig.RunUntil(() => rig.Called.Count > 1, 90f), "it called none");
+        Assert.All(rig.Called, mob => Assert.True(rig.Manager.Owns(mob)));
+        Assert.False(rig.Manager.Owns(rig.Boss));
+
+        if (dies)
+            while (!rig.Boss.IsDead)
+            {
+                if (rig.Boss is OldBloom bloom) bloom.Open = true;
+                rig.Boss.TakeDamage(rig.Boss.MaxHealth);
+            }
+        else rig.Fighters.Clear();
+        Assert.True(rig.RunUntil(() => rig.Boss.Dormant || rig.Boss.Adds.Living == 0, GardenBossConfig.ResetSeconds + 1f));
+        // Dying without having died is what leaves no loot
+        Assert.All(rig.Called, mob => Assert.True(mob.IsDying && !mob.IsDead));
+        Assert.All(rig.Called, mob => Assert.False(rig.Manager.Owns(mob)));
+    }
+
+    [Fact]
+    public void ACalledMobThatLeavesTheHallIsLetGoAndOneThatStaysIsKept()
+    {
+        var rig = Raise(OldBloom.EntityName);
+        var adds = new GardenAdds
+        {
+            Spawn = call => GardenMobManager.Build(EntityRegistry.Require(call.Kind), call.Feet, default, spawnIn: false),
+        };
+        var inside = new GardenCall(MossBoar.EntityName, rig.Arena.Floor + new Vector3(6f, 0f, 0f));
+        Assert.True(adds.TryCall(inside));
+        Assert.True(adds.TryCall(inside with { Feet = rig.Arena.Floor + new Vector3(60f, 0f, 0f) }));
+        Assert.Equal(2, adds.Living);
+        for (var t = 0f; t < GardenBossConfig.AddStraySeconds + 0.5f; t += GardenFightRig.Step) adds.Tick(GardenFightRig.Step, rig.Arena);
+        Assert.Equal(1, adds.Living);
+    }
+
+    [Fact]
+    public void OfTwoBlowsThatCatchAFighterAtOnceOnlyTheHarderLands()
+    {
+        var fighter = GardenFightRig.FighterAt(GardenFightRig.Half - 1f, 0f);
+        var rig = Raise(OldBloom.EntityName, fighter);
+        foreach (var kind in new[] { GardenMarkKind.ThornSeed, GardenMarkKind.Slam, GardenMarkKind.RootWhip })
+            rig.Boss.Lay(GardenMark.Disc(kind, fighter.Eye with { Y = rig.Arena.Floor.Y }, 2f, 0.5f));
+        Assert.True(rig.RunUntil(() => rig.Boss.Fight!.Blows.Count > 0, 2f));
+        Assert.Equal(GardenBlows.Of(GardenMarkKind.Slam).Damage, Assert.Single(rig.Boss.Fight!.Blows).Damage);
     }
 }
