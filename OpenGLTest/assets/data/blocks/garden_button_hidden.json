@@ -1,0 +1,19 @@
+{
+  // The same button under a tuft of grass that looks like the garden_tufts round it, until somebody tries to pull it out.
+  // Placeholder art (USER_TODO.md).
+  "name": "Grass Tuft",
+  "model": { "parent": "block/garden_button_hidden" },
+  "sfx": "hit_plant",
+  "stepSfx": "step_grass",
+  "hardness": 1.5,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "blocksSight": false,
+  "hitbox": { "min": [0.1875, 0, 0.1875], "max": [0.8125, 0.75, 0.8125] }
+}

@@ -1,0 +1,39 @@
+{
+    // The plate of block/garden_button under a tuft that looks like any other garden_tuft (block/cross)
+    "textures": {
+        "particle": "#tuft",
+        "button": "garden_button",
+        "tuft": "garden_tuft"
+    },
+    "elements": [
+        {
+            "from": [4, 0, 4],
+            "to": [12, 1, 12],
+            "faces": {
+                "north": { "texture": "#button", "uv": [4, 11, 12, 12] },
+                "south": { "texture": "#button", "uv": [4, 11, 12, 12] },
+                "west": { "texture": "#button", "uv": [4, 11, 12, 12] },
+                "east": { "texture": "#button", "uv": [4, 11, 12, 12] },
+                "up": { "texture": "#button" }
+            }
+        },
+        {
+            "from": [0, 0, 8],
+            "to": [16, 16, 8],
+            "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45 },
+            "shade": false,
+            "faces": {
+                "north": { "uv": [0, 0, 16, 16], "texture": "#tuft" }
+            }
+        },
+        {
+            "from": [0, 0, 8],
+            "to": [16, 16, 8],
+            "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": -45 },
+            "shade": false,
+            "faces": {
+                "north": { "uv": [0, 0, 16, 16], "texture": "#tuft" }
+            }
+        }
+    ]
+}

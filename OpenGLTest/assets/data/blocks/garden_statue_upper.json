@@ -1,0 +1,14 @@
+{
+  // The upper cell of every Lost Garden statue: the solid upper half of the figure's body, drawing nothing itself.
+  "name": "Garden Statue",
+  "model": { "parent": "block/garden_statue_upper" },
+  "sfx": "hit_rock",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "unbreakable": true,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.1875, 0, 0.1875], "max": [0.8125, 0.9375, 0.8125] }
+}

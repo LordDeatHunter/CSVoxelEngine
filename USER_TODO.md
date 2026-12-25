@@ -355,6 +355,10 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   cutouts that go on across the cell's edges; keep the poison one's violet tips.
 - [ ] **Lost Garden statue rubble** — `blocks/garden_statue_stone.png` and `garden_statue_face.png` (same generator; the
   face is the 16x18 crop at texel 8,7 that `models/block/broken_statue.json` draws).
+- [ ] **Lost Garden statue plinths, button and tuft** — `blocks/garden_plinth_top.png`, `garden_plinth_side.png`,
+  `garden_plinth_moon.png`, `_sun.png`, `_star.png` (the side with a carved sign that must read from across a room),
+  `garden_button.png` and `garden_tuft.png` (a cutout), all from `tools/generate-garden-statue-art.py`. The figure itself is
+  `models/entity/garden_statue.bbmodel`; keep plinth, figure and rubble in one weathered gray-green stone.
 - [ ] **Pyramid tiles** — `blocks/pyramid_bricks.png`, `pyramid_bricks_carved_1.png`..`_3.png`, `pyramid_tiles.png`,
   `pyramid_pillar.png`, `pyramid_pillar_top.png`, `dart_trap.png`, `spike_trap.png`, `spike_trap_spikes.png` (a cutout
   on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `sarcophagus_foot_top.png`, `_side.png`,

@@ -1,0 +1,13 @@
+{
+    // The upper cell of a Lost Garden statue: a box with no faces, so the chunk draws nothing there and the figure of the
+    // statue pass is all that shows.
+    "textures": {
+        "particle": "garden_plinth_side"
+    },
+    "elements": [
+        {
+            "from": [3, 0, 3],
+            "to": [13, 15, 13]
+        }
+    ]
+}
