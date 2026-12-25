@@ -279,6 +279,9 @@ internal static class PyramidRoomCells
     private static int Coffin(PyramidSite s, PyramidRoom r, bool head) =>
         StructureCell.Pack(head ? PyramidPalette.Sarcophagus : PyramidPalette.SarcophagusFoot, FacingInto(s, r, -1, 0));
 
+    // How far across from the doorway's middle the burial chamber's two door braziers stand
+    private const int DoorBrazierSide = 4;
+
     private static int ChamberInterior(PyramidSite s, PyramidRoom r, int a, int b, int h)
     {
         var length = r.Length;
@@ -287,6 +290,8 @@ internal static class PyramidRoomCells
         if (SarcophagusAt(s, r, a, b, h) is var sarcophagus && sarcophagus >= 0) return sarcophagus;
         // Two rows of pillars down the hall
         if (Math.Abs(b - mb) == 6 && (a == 3 || a == 7 || a == 11 || a == 15)) return PyramidPalette.Pillar;
+        // A brazier to either side of the doorway, so its slab is seen from inside
+        if (a == 1 && Math.Abs(b - mb) == DoorBrazierSide && h == 1) return StructureCell.Pack(PyramidPalette.Brazier, 0);
         // The dais at the far end, the throne on it against the far wall, braziers on its corners
         var onDais = a >= length - 6 && Math.Abs(b - mb) <= 4;
         if (onDais && h == 1) return PyramidPalette.Tiles;

@@ -97,7 +97,7 @@ public static class TowerSceneConfig
     public const float TremorRiseSeconds = 0.6f;
     public const float TremorStartStrength = 0.4f;
     /// <summary>How far the top of the tower sways at full strength; the foot stands still.</summary>
-    public const float TremorSwayBlocks = 0.16f;
+    public const float TremorSwayBlocks = 0.22f;
     /// <summary>The camera shake each pulse adds at full strength, within how many blocks of the tower it is felt whole and
     /// where it ends.</summary>
     public const float TremorShake = 0.4f;
@@ -106,8 +106,15 @@ public static class TowerSceneConfig
     public const float TremorPulseSeconds = 0.3f;
     /// <summary>Seconds between two rumbles, which overlap: a clip is longer.</summary>
     public const float TremorRumbleSeconds = 1.6f;
-    /// <summary>Puffs of dust a second at full strength, for a camera within the range.</summary>
-    public const float DustPerSecond = 170f;
+    /// <summary>Trickles of dust a second at full strength, for a camera within the range, the puffs in each and how far
+    /// they lie apart down the wall, in blocks.</summary>
+    public const float DustPerSecond = 130f;
+    public const int DustTricklePuffs = 4;
+    public const float DustTrickleSpacing = 0.55f;
+    /// <summary>How far round the tower from the side a camera outside sees it from the dust falls, in radians either way.</summary>
+    public const float DustSeenArc = 1.6f;
+    /// <summary>The share of its daylight color dust keeps by night.</summary>
+    public const float DustNightLight = 0.12f;
     public const float DustRangeBlocks = 140f;
     /// <summary>The share of the dust that comes off the roof's edge, and, for a camera on a floor inside, off the ceiling
     /// over it.</summary>
@@ -122,8 +129,8 @@ public static class TowerSceneConfig
     public const float DustFall = 1.5f;
     public const float DustDrift = 0.8f;
     public const float DustLifetime = 2.2f;
-    public const float DustSize = 0.5f;
-    public const float DustGrow = 0.55f;
+    public const float DustSize = 0.7f;
+    public const float DustGrow = 0.7f;
 
     /// <summary>How far off the show is still heard, and within how many blocks at full volume. The camera stands far
     /// outside a sound's usual range.</summary>

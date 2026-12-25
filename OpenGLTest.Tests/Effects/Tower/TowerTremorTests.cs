@@ -54,7 +54,8 @@ public sealed class TowerTremorTests
             TowerAltarState.Defeated, TowerSceneConfig.HitSeconds));
         var camera = new Camera(null, null, new Vector3(Center, 6f, Center - 12f));
         var puffs = new FireParticleSystem();
-        var tremor = new TowerTremorEffects(camera, towers, chunks, new WorldSounds(null, false), puffs, new BlockDebrisSystem());
+        var tremor = new TowerTremorEffects(camera, towers, chunks, new WorldSounds(null, false), puffs, new BlockDebrisSystem(),
+            () => 0d);
 
         tremor.Update(0.5f);
         Assert.Empty(puffs.Particles);

@@ -52,9 +52,9 @@
     { "op": "wait", "seconds": 1.5 },
     { "op": "screenshot", "name": "trembling_on_the_roof" },
     { "op": "teleport", "pos": [6650.5, 47.5, 7045.5], "yaw": -10, "pitch": -14 },
-    { "op": "wait", "seconds": 0.9 },
+    { "op": "wait", "seconds": 2.4 },
     { "op": "screenshot", "name": "trembling_from_outside" },
-    { "op": "wait", "seconds": 4.5 },
+    { "op": "wait", "seconds": 3 },
     { "op": "screenshot", "name": "collapse" }
   ]
 }

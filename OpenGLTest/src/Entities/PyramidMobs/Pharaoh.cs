@@ -127,6 +127,10 @@ public sealed class Pharaoh : CaveMob
     /// <inheritdoc />
     protected override bool FacesTarget => !IsSeated && !IsHeld;
 
+    // The players who watch its rise are nobody to chase, and it stays on its throne for them
+    /// <inheritdoc />
+    protected override bool Wanders => !IsSeated && !IsHeld;
+
     /// <inheritdoc />
     public override string AttackClip => ComboClip;
 

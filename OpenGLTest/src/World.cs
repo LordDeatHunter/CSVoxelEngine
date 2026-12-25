@@ -814,7 +814,7 @@ public class World
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
                 ChamberSeals = new Effects.Pyramid.ChamberSealEffects(Camera, _debris, _chunkManager);
                 DomeEffects = new Effects.Tower.TowerDomeEffects(Camera, _towers, Sounds, _fire,
-                    new Effects.Tower.TowerTremorEffects(Camera, _towers, _chunkManager, Sounds, _fire, _debris));
+                    new Effects.Tower.TowerTremorEffects(Camera, _towers, _chunkManager, Sounds, _fire, _debris, () => LightingTime));
                 _puzzleEffects = new GardenPuzzleEffects(this, _chunkManager, _fire, _debris);
                 GardenEffects = new Effects.Garden.GardenEffects(Camera, _chunkManager, Gardens, Sounds, _fire, _leaves,
                     () => LocalAnglerId);

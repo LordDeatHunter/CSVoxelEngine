@@ -148,7 +148,7 @@ public sealed class FireParticle
             _velocity = velocity,
             _lifetime = TowerSceneConfig.DustLifetime * (0.7f + 0.6f * random.NextSingle()),
             _grow = TowerSceneConfig.DustGrow,
-            Size = TowerSceneConfig.DustSize * (0.7f + 0.6f * random.NextSingle()),
+            Size = TowerSceneConfig.DustSize * (0.5f + random.NextSingle()),
         };
 
     /// <summary>A heal aura's plus at <paramref name="position"/>, which shows after <paramref name="delay"/> seconds

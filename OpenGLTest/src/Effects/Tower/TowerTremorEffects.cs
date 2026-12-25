@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
+using VoxelEngine.Effects.Sky;
 using VoxelEngine.Juice;
 using VoxelEngine.Map;
 using VoxelEngine.Particles;
@@ -19,13 +20,15 @@ namespace VoxelEngine.Effects.Tower;
 /// has its own show (<see cref="Particles.Collapse.TowerCollapseEffects"/>). Main thread only.
 /// </summary>
 internal sealed class TowerTremorEffects(Camera camera, TowerManager towers, ChunkManager chunks, WorldSounds sounds,
-    FireParticleSystem puffs, BlockDebrisSystem grit)
+    FireParticleSystem puffs, BlockDebrisSystem grit, Func<double> time)
 {
     // How far a dust spot is looked for from the wall's outer edge inward, or over the head
     private const float WallDepth = 9f;
     private const float WallStep = 0.5f;
     private const int CeilingBlocks = 12;
     private const float CeilingReach = 7f;
+    // Linear light
+    private static readonly Vector3 Chalk = new(0.52f, 0.47f, 0.42f);
 
     // The rumble each tower played last, counted from the tremor's start
     private readonly Dictionary<(int, int), int> _rumbles = [];
@@ -98,7 +101,17 @@ internal sealed class TowerTremorEffects(Camera camera, TowerManager towers, Chu
             if (FindSpot(tower, random) is not { } spot) continue;
             var drift = spot.Outward * (TowerSceneConfig.DustDrift * (0.3f + 0.7f * random.NextSingle()));
             var fall = TowerSceneConfig.DustFall * (0.5f + 0.5f * random.NextSingle());
-            puffs.Add(FireParticle.StoneDust(spot.At, drift - Vector3.UnitY * fall, TintOf(spot.Block, random), random));
+            // One trickle: its puffs hang under each other, the upper ones behind
+            var at = spot.At;
+            var tint = TintOf(spot.Block, random);
+            var aside = new Vector3(-spot.Outward.Z, 0f, spot.Outward.X);
+            for (var puff = 0; puff < TowerSceneConfig.DustTricklePuffs; puff++)
+            {
+                var speed = fall * (0.8f + 0.6f * random.NextSingle());
+                puffs.Add(FireParticle.StoneDust(at, drift - Vector3.UnitY * speed, tint, random));
+                at += aside * (0.7f * (random.NextSingle() - 0.5f))
+                      - Vector3.UnitY * (TowerSceneConfig.DustTrickleSpacing * (0.3f + 1.4f * random.NextSingle()));
+            }
             if (random.NextSingle() < TowerSceneConfig.DustGritShare)
                 grit.Puff(spot.At, spot.At, spot.Block, 1, TowerSceneConfig.DustGritSpeed, TowerSceneConfig.DustGritSize, random,
                     chunks.ColumnSource, spot.Outward * TowerSceneConfig.DustGritSpeed);
@@ -120,7 +133,10 @@ internal sealed class TowerTremorEffects(Camera camera, TowerManager towers, Chu
         var y = atEdge
             ? roof + 1f + random.NextSingle() * WorldGenerationConfig.TowerParapetHeight
             : foot + random.NextSingle() * (roof - foot);
-        var (sin, cos) = MathF.SinCos(random.NextSingle() * MathF.Tau);
+        // From outside only the side toward the eye is seen
+        var toEye = new Vector2(eye.X - tower.CenterX - 0.5f, eye.Z - tower.CenterZ - 0.5f);
+        var spread = toEye.Length() > tower.OuterRadius + 1f ? TowerSceneConfig.DustSeenArc : MathF.PI;
+        var (sin, cos) = MathF.SinCos(MathF.Atan2(toEye.Y, toEye.X) + spread * (2f * random.NextSingle() - 1f));
         var outward = new Vector3(cos, 0f, sin);
         var axis = new Vector3(tower.CenterX + 0.5f, y, tower.CenterZ + 0.5f);
         var fromInside = atEdge && random.Next(2) == 0;
@@ -158,10 +174,12 @@ internal sealed class TowerTremorEffects(Camera camera, TowerManager towers, Chu
         return chunks.GetBlockGlobal(x, y, z);
     }
 
-    // Ground stone is paler than the block: one of three lighter shades of the block's own color
-    private static (byte R, byte G, byte B) TintOf(ushort block, Random random)
+    // Ground stone is paler than the block: one of three shades between the block's own color and a pale chalk
+    // (a puff takes no light of its own, so by night it is darkened here)
+    private (byte R, byte G, byte B) TintOf(ushort block, Random random)
     {
-        var color = MapColors.ColorOf(block) * (1.8f + 0.9f * random.Next(3));
+        var color = Vector3.Lerp(MapColors.ColorOf(block), Chalk, 0.35f + 0.15f * random.Next(3))
+                    * MathUtils.Lerp(1f, TowerSceneConfig.DustNightLight, DayCycle.NightFactor(time()));
         return (ColorSpace.LinearToSrgbByte(color.X), ColorSpace.LinearToSrgbByte(color.Y), ColorSpace.LinearToSrgbByte(color.Z));
     }
 }

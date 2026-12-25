@@ -19,7 +19,7 @@
     { "op": "wait", "seconds": 0.5 },
     { "op": "fly", "on": false },
     { "op": "creative", "on": false },
-    { "op": "teleport", "pos": [-963.5, 31.7, -7872.5], "yaw": -90, "pitch": -4 },
+    { "op": "teleport", "pos": [-963.5, 31.7, -7870.3], "yaw": -90, "pitch": -4 },
     { "op": "wait", "seconds": 0.75 },
     { "op": "screenshot", "name": "slab-coming" },
     { "op": "wait", "seconds": 0.5 },

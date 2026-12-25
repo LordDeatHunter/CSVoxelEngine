@@ -554,7 +554,7 @@ before that player falls and takes about 5-6 of theirs; the pharaoh about 60-120
   side judges it; a client mirrors the sinking bit. Drops `mummy_wrap` and, outside a pyramid, rarely a `pyramid_map`
   (`loot/mummy.json`).
 - **Pharaoh** (`Pharaoh`, a miniboss, boss bar within `PharaohBossBarRangeBlocks` once risen): raised on its throne by
-  `PyramidManager` and seated (`throne_idle`), its eyes dark (`SkinGlows`), until the fight for its chamber begins (see "The
+  `PyramidManager` and seated (`throne_idle`, on the spot: `RealmMob.Wanders` is off while it sits or is held), its eyes dark (`SkinGlows`), until the fight for its chamber begins (see "The
   fight for the burial chamber" in `layers-and-structures.md`): its eyes light (`Stir`), and it `stand`s with its pool scaled by the players in the chamber (`PharaohHealthPerExtraPlayer`, up to
   `PharaohMaxScaledPlayers`, lost health kept). Its moves (`PharaohMove`, replayed by a mirror from the attack count):
   a three-cut `combo` with a slowed wind-up as the tell; the crook (`summon`), which wakes the chamber's sleeping

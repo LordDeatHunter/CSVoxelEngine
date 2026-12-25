@@ -560,7 +560,7 @@ stamp and every point query share (the stamp tests only the rooms and links whos
 **Dungeon.** `PyramidLayoutBuilder` lays out three upper levels of a 3 x 3 grid of rooms as a randomized spanning tree
 (Kruskal, horizontal links first, one spiral stair, `PyramidStair`, per pair of levels) plus `ExtraLoops` spare links;
 the main path climbs from the entry, crosses the first floor and comes back down the long stair to the crypt: the
-antechamber, the burial chamber with the pharaoh's throne and its sarcophagi, and the treasury behind a seal. Room kinds
+antechamber, the burial chamber with the pharaoh's throne, its sarcophagi and braziers by the doorway and the dais, and the treasury behind a seal. Room kinds
 (`PyramidRoomKind`, cells in `PyramidRoomCells`): entry hall (with the waystone, below), pillar hall, tombs with sarcophagus pairs and a chest,
 collapsed passage with sand piles, gallery over a pit, treasure niche behind a false wall (`pyramid_false_wall`, "Hollow
 Pyramid Bricks", a hidden link), false burial chamber on a dais, and the trap rooms (dart hall, spike hall, crumbling floor over spikes, sand trap,

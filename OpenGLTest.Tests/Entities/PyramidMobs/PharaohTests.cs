@@ -49,6 +49,18 @@ public sealed class PharaohTests
     }
 
     [Fact]
+    public void Seated_with_nobody_to_chase_it_stays_on_its_throne_and_looks_the_same_way()
+    {
+        var facing = _pharaoh.Facing;
+        var watcher = new StubTarget(StubTarget.EyeAt(Throne + new Vector3(9f, 0f, 0f))) { InScene = true };
+        Run(20f, [watcher]);
+        Assert.True(_pharaoh.IsSeated);
+        Assert.Equal(Throne.X, _pharaoh.Position.X, 2);
+        Assert.Equal(Throne.Z, _pharaoh.Position.Z, 2);
+        Assert.Equal(facing, _pharaoh.Facing, 3);
+    }
+
+    [Fact]
     public void Held_it_neither_acts_nor_is_hurt_even_risen()
     {
         var player = new StubTarget(StubTarget.EyeAt(Throne + new Vector3(2f, 0f, 0f)));

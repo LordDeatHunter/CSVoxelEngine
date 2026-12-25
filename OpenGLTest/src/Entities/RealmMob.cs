@@ -53,6 +53,9 @@ public abstract class RealmMob : RiggedMob
     /// running away answers false and faces the way it moves instead.</summary>
     protected virtual bool FacesTarget => true;
 
+    /// <summary>Whether the mob strolls toward a wander point with nobody to chase; false holds it where it stands.</summary>
+    protected virtual bool Wanders => true;
+
     /// <summary>Whether <see cref="Decide"/> still runs while an action clip plays. False by default: an
     /// attack holds the mob still until its clip ends. An animal answers true for a clip it would break off
     /// (grazing, rooting) when somebody comes too close.</summary>
@@ -168,7 +171,7 @@ public abstract class RealmMob : RiggedMob
         else
         {
             React(null, 0f, deltaTime);
-            if (wander is { } goal) move = WanderMove(goal, deltaTime);
+            if (Wanders && wander is { } goal) move = WanderMove(goal, deltaTime);
         }
 
         Locomote(move, target, wander, deltaTime, chunks);
