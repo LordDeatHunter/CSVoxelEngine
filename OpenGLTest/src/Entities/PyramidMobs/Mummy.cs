@@ -9,8 +9,9 @@ namespace VoxelEngine.Entities.PyramidMobs;
 /// The mummy: the desert pyramid's undead, a slow, tough <see cref="MeleeBrute"/> that hits hard. In reach it swings
 /// (the <c>melee</c> clip); a target a few blocks off draws its lunge (the <c>lunge</c> clip), a leap at the clip's
 /// <c>leap</c> event and a heavier blow at its <c>impact</c>. It rises from its sarcophagus (<c>rise</c>) when a body comes
-/// near or a trap or the pharaoh wakes it, and at night on the desert's sand it climbs out of the ground (<c>spawn</c>);
-/// such a surface mummy sinks back by day (<see cref="BeginSink"/>). Undead, and weak to fire (its entity file's
+/// near or a trap or the pharaoh wakes it, and on the desert's sand it climbs out of the ground (<c>spawn</c>), mostly at
+/// night; such a surface mummy sinks back by day (<see cref="BeginSink"/>), one that rose by day only once its leave
+/// (<see cref="DayLeave"/>) is spent. Undead, and weak to fire (its entity file's
 /// <c>weakTo</c>). Main thread only.
 /// </summary>
 public sealed class Mummy : MeleeBrute
@@ -39,6 +40,7 @@ public sealed class Mummy : MeleeBrute
 
     private float _lungeCooldown;
     private float _sinkTime = -1f;
+    private float _dayLeave;
 
     /// <param name="type">The kind, with its model and clips.</param>
     /// <param name="position">The body center it stands at.</param>
@@ -86,6 +88,18 @@ public sealed class Mummy : MeleeBrute
 
     /// <summary>Whether the blow under way lands on a player whose eye is at <paramref name="eye"/>.</summary>
     public bool StrikeReaches(Vector3 eye) => MobTargets.InMeleeReach(Position, eye, StrikeReach);
+
+    /// <summary>Seconds it may still stay out under the sun before the day takes it (a mummy that rose from the sand by day,
+    /// <see cref="KeepOutFor"/>); 0 for every other, which the day takes at once. Authoritative state, saved with the
+    /// mob; a client never needs it (it mirrors the sinking bit).</summary>
+    public float DayLeave => _dayLeave;
+
+    /// <summary>Gives it <paramref name="seconds"/> of leave to stay out by day (a fresh day riser, or one restored from a
+    /// save).</summary>
+    public void KeepOutFor(float seconds) => _dayLeave = MathF.Max(0f, seconds);
+
+    /// <summary>Spends <paramref name="deltaTime"/> of its leave.</summary>
+    public void SpendLeave(float deltaTime) => _dayLeave = MathF.Max(0f, _dayLeave - deltaTime);
 
     /// <summary>Starts the slow sink back into the sand (a surface mummy caught by the day); a sinking mummy neither
     /// moves nor attacks.</summary>

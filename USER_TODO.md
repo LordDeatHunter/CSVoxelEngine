@@ -267,6 +267,9 @@ replaced entry from its `SPRITES` list with the replacement.
   (read from `tower_map.png`) with its edge scorched and a basalt cone with a glowing vent and a lava run over the middle.
   Keep it the tower map's sheet at a glance but clearly the other map; the script also writes the volcano map pin below,
   so delete it once both are replaced.
+- [ ] **Pyramid map** — `items/pyramid_map.png` from `tools/generate-pyramid-map-art.py`: the tower map's parchment
+  (read from `tower_map.png`) with a stepped pyramid in the pyramid pin's colors and the tower map's red X at its door.
+  Keep it the same sheet as the other two maps; then delete the generator. Its pin is the pyramid map icon below.
 - [ ] **Sandworm dagger** — `items/fang_dagger.png` (the copper dagger in bone ivory).
 
 ### Progression overhaul (frostburn, centipede gear, chains, station parts, chest rings, frost and desert finds)
@@ -715,7 +718,7 @@ the placeholders back (`--check` compares).
   minimap, so keep it bold and unlike the gray tower; then delete the generator (with the item sprite above).
 
 - [ ] **Pyramid map icon** — `map/pyramid.png` (32x32, a stepped pyramid, lit left face and shaded right, a dark
-  doorway) from `tools/generate-pyramid-map-icon.py`, the mark a found pyramid leaves on the map. Drawn at half size,
+  doorway) from `tools/generate-pyramid-map-icon.py`, the mark a found pyramid, or one marked with a pyramid map, leaves on the map. Drawn at half size,
   so keep it bold and unlike the tower and the volcano; then delete the generator.
 
 - [ ] **Tamed animal map icon** — `map/tamed.png` (32x32, a rose paw print, 5 colors) from

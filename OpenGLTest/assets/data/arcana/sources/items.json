@@ -364,6 +364,11 @@
       "time": 4,
       "earth": 4
     },
+    "pyramid_map": {
+      "time": 8,
+      "soul": 4,
+      "earth": 4
+    },
     "clock": {
       "time": 16,
       "metal": 8

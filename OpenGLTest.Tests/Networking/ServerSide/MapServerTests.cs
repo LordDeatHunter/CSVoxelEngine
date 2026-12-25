@@ -11,14 +11,13 @@ using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Maps;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
 /// <summary>
-/// Map items over a loopback server: a client's Use of a volcano map is read on the server for that player, in the
-/// background, which marks the nearest volcano and spends the map in the server's inventory; the client hears the read
+/// Map items over a loopback server: a client's Use of a volcano or pyramid map is read on the server for that player, in
+/// the background, which marks the nearest place and spends the map in the server's inventory; the client hears the read
 /// start and end as toasts (<see cref="NetMessage.Toast"/>) and its inventory snapshot brings the mark and the spent map.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -102,36 +101,41 @@ public sealed class MapServerTests : IDisposable
         Assert.True(done(), what);
     }
 
-    [Fact]
-    public void AClientsReadMarksTheNearestVolcanoAndSpendsTheMapOnTheServer()
+    [Theory]
+    [InlineData("volcano_map", MapPlace.Volcano)]
+    [InlineData("pyramid_map", MapPlace.Pyramid)]
+    public void AClientsReadMarksTheNearestPlaceAndSpendsTheMapOnTheServer(string mapName, MapPlace place)
     {
         var ana = Connect("Ana");
         Assert.True(_server.TryGetPlayer(ana.Server!.Value.PlayerId, out var player));
-        var map = ContentRegistry.RequireItem("volcano_map").Id;
+        var map = ContentRegistry.RequireItem(mapName).Id;
         Assert.True(player.Inventory.Add(map, 2));
         player.Inventory.Select(Enumerable.Range(0, Inventory.SlotCount).First(i => player.Inventory.IdAt(i) == map));
         var eye = player.Position;
-        Assert.True(StructureLocator.TryFindVolcano((int)MathF.Floor(eye.X), (int)MathF.Floor(eye.Z),
-            WorldGenerationConfig.VolcanoLocateRings, out var nearest, _source));
+        Assert.True(PlaceMarking.TryFindNearest(place, eye.X, eye.Z, (_, _) => false, _source, out var nearest));
 
         using (var writer = new PacketWriter(NetMessage.WorldIntent))
         {
             WorldIntentCodec.Write(writer, 1, WorldIntent.Use(eye, -Vector3.UnitZ, null));
             ana.Send(writer.ToArray());
         }
-        TickUntil(ana, () => player.Inventory.VolcanoMarks.Count == 1, "the server never marked a volcano");
+        TickUntil(ana, () => player.Inventory.MarksOf(place).Count == 1, "the server never marked the place");
 
-        // The server's inventory: the nearest volcano marked, one map spent
-        Assert.True(player.Inventory.VolcanoMarks.Contains(nearest.X, nearest.Z));
+        // The server's inventory: the nearest place marked, one map spent
+        Assert.True(player.Inventory.MarksOf(place).Contains(nearest.X, nearest.Z));
         Assert.Equal(1, player.Inventory.CountFor(map));
 
         // The client's: its snapshot brings the mark and the spent map, and it heard the read start and end
-        TickUntil(ana, () => _toasts.Count >= 2 && _inventory?.VolcanoMarks is { Count: 1 }, "the client never heard back");
         var mirror = Inventory.Empty();
-        mirror.Import(_inventory!);
-        Assert.True(mirror.VolcanoMarks.Contains(nearest.X, nearest.Z));
+        TickUntil(ana, () =>
+        {
+            if (_toasts.Count < 2 || _inventory == null) return false;
+            mirror.Import(_inventory);
+            return mirror.MarksOf(place).Count == 1;
+        }, "the client never heard back");
+        Assert.True(mirror.MarksOf(place).Contains(nearest.X, nearest.Z));
         Assert.Equal(1, mirror.CountFor(map));
         Assert.Equal(MapPlaces.Reading, _toasts[0]);
-        Assert.Equal(MapPlaces.MarkedText(MapPlace.Volcano, nearest.Distance), _toasts[^1]);
+        Assert.Equal(MapPlaces.MarkedText(place, nearest.Distance), _toasts[^1]);
     }
 }

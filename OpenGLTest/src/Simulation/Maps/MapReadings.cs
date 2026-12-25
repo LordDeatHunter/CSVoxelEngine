@@ -40,7 +40,7 @@ internal sealed class MapReadings
     {
         var inventory = reader.Inventory;
         if (!_reading.Add(inventory)) return false;
-        var skip = PlaceMarking.SkipFor(place, inventory.MarksOf(place), _world.Towers);
+        var skip = PlaceMarking.SkipFor(place, inventory.MarksOf(place), _world.Towers, inventory.DungeonMarks);
         var x = reader.Eye.X;
         var z = reader.Eye.Z;
         var source = _world.GetChunkManager().WorldSource;

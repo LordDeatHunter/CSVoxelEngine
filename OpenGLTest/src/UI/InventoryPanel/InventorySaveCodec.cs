@@ -82,6 +82,7 @@ public static class InventorySaveCodec
                 .ToList(),
             TowerMarks = inventory.TowerMarks.ToColumns(),
             VolcanoMarks = inventory.VolcanoMarks.ToColumns(),
+            PyramidMarks = inventory.PyramidMarks.ToColumns(),
             DungeonMarks = ExportDungeonMarks(inventory.DungeonMarks),
         };
         if (unnamed.Count > 0)
@@ -241,6 +242,7 @@ public static class InventorySaveCodec
         inventory.Waystones.Replace(ImportWaystones(data.Waystones, dropped));
         inventory.TowerMarks.ReplaceColumns(data.TowerMarks);
         inventory.VolcanoMarks.ReplaceColumns(data.VolcanoMarks);
+        inventory.PyramidMarks.ReplaceColumns(data.PyramidMarks);
         inventory.DungeonMarks.Replace(ImportDungeonMarks(data.DungeonMarks));
 
         ImportStore(data.Blocks, InventoryCategory.Blocks, inventory.Blocks, dropped);

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Items;
+using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.InventoryPanel;
@@ -73,9 +74,11 @@ public sealed class PlaceMarkingTests : IDisposable
     [Theory]
     [InlineData(MapPlace.Tower)]
     [InlineData(MapPlace.Volcano)]
+    [InlineData(MapPlace.Pyramid)]
     public void EachReadMarksTheNextNearestPlaceOut(MapPlace place)
     {
         if (place == MapPlace.Volcano) WorldSeed.Apply(VolcanoSeed, WorldGenProfile.Dynamic);
+        if (place == MapPlace.Pyramid) WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
         var marks = new PlaceMarks();
         Assert.True(PlaceMarking.TryFindNearest(place, 0.5f, 0.5f, (_, _) => false, null, out var nearest));
 
@@ -102,6 +105,21 @@ public sealed class PlaceMarkingTests : IDisposable
         Assert.True(PlaceMarking.TryMarkNearest(MapPlace.Volcano, marks, 0.5f, 0.5f, null, out _));
 
         Assert.True(marks.Contains(located.X, located.Z));
+    }
+
+    [Fact]
+    public void APyramidMapPassesOverAPyramidThePlayerAlreadyDiscovered()
+    {
+        WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+        Assert.True(StructureLocator.TryFindPyramid(0, 0, PyramidConfig.LocateRings, out var nearest));
+        var discovered = new DungeonMarks();
+        discovered.Add(new DungeonMark(DungeonDiscovery.PyramidMark, nearest.X, nearest.Z));
+
+        var skip = PlaceMarking.SkipFor(MapPlace.Pyramid, new PlaceMarks(), null, discovered);
+
+        Assert.True(skip(nearest.X, nearest.Z));
+        if (PlaceMarking.TryFindNearest(MapPlace.Pyramid, 0.5f, 0.5f, skip, null, out var found))
+            Assert.NotEqual((nearest.X, nearest.Z), (found.X, found.Z));
     }
 
     [Fact]

@@ -271,7 +271,7 @@ OpenGLTest/
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, MistCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   KillMobsCommand (/killmobs, alias /butcher), TamedCommand (/tamed summon),
-                               #   LocateCommand (Tower, Volcano, Den, Grove, Outpost, Railway, BasaltRuin, OilPool: the linked /locate answers), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
+                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Grove, Outpost, Railway, BasaltRuin, OilPool: the linked /locate answers), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
                                #   multiplayer-only), SayCommand (/say, the server's own chat line), StopCommand (/stop, /quit: the server's terminal only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
@@ -389,7 +389,7 @@ OpenGLTest/
                                #   gate
       PyramidConfig.cs         # the desert pyramids: placement, the stepped shape and dune, the dungeon grid, levels and
                                #   rooms, the traps' timing and harm, the manager's scan
-      PyramidMobConfig.cs      # the mummies (inside and on the night desert) and the pharaoh: health, blows, lunge,
+      PyramidMobConfig.cs      # the mummies (inside and on the desert's surface) and the pharaoh: health, blows, lunge,
                                #   rise, the curse bolt, summons, sandstorm, stagger, the mask's phase, the boss bar
       SaveConfig.cs            # autosave, save writer retries and shutdown, teardown joins and drain, entity restore
       ScorpionConfig.cs        # the giant scorpion: body, pinch and sting, desert cave and surface spawn chances
@@ -1001,8 +1001,8 @@ OpenGLTest/
         MagmaFall.cs           # a boulder or bomb the fight set flying
         MagmaCue.cs            # the clip moments the show answers (surface, roar, death burst)
       PyramidMobs/             # the desert pyramid's undead (see "Desert pyramid mobs" in realm-mobs.md)
-        Mummy.cs               # the slow, tough melee brute with a lunge; rises from a sarcophagus or out of the sand at
-                               #   night, sinks at dawn; undead, weak to fire
+        Mummy.cs               # the slow, tough melee brute with a lunge; rises from a sarcophagus or out of the sand,
+                               #   sinks by day once its leave is spent; undead, weak to fire
         MummyEntrance.cs       # how a mummy enters the world, the clip it opens with (none, out of the sand, from its
                                #   sarcophagus)
         Pharaoh.cs             # the throne's miniboss: seated until woken, then a combo, the crook's summons or a

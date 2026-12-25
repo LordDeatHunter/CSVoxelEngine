@@ -1,5 +1,6 @@
 {
-  // The mummy: its wrappings (a bandage that heals), now and then a bar of the tomb's gold.
+  // The mummy: its wrappings (a bandage that heals), now and then a bar of the tomb's gold, and out on the sand, rarely, a
+  // pyramid map.
   "pools": [
     {
       "rolls": 1,
@@ -12,6 +13,13 @@
       "chance": 0.15,
       "rolls": 1,
       "entries": [ { "item": "item/gold_ingot" } ]
+    },
+    {
+      // Now and then a mummy out on the sand carries a map to the pyramids; one in the halls never does
+      "chance": 0.04,
+      "outsidePyramid": true,
+      "rolls": 1,
+      "entries": [ { "item": "item/pyramid_map" } ]
     }
   ]
 }

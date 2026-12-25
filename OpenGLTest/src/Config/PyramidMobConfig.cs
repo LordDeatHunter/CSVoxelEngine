@@ -39,15 +39,23 @@ public static class PyramidMobConfig
     /// <summary>How long the rise clip and the spawn clip hold a mummy before it hunts (their lengths).</summary>
     public const float MummyDeathSeconds = 1.5f;
 
-    // --- Mummies on the desert's surface at night ---
-    /// <summary>Seconds between two rolls for a surface mummy round the next player, and the chance a roll at night
-    /// places one (none by day).</summary>
-    public const float SurfaceSpawnIntervalSeconds = 14f;
-    public const float SurfaceSpawnChance = 0.35f;
-    /// <summary>The ring round a player the surface spawn searches, and how many columns it tries.</summary>
+    // --- Mummies on the desert's surface ---
+    /// <summary>The chance a mummy's desert spawn turn places one, by night and by day. The turn's interval and tries are
+    /// the scorpions' (<see cref="ScorpionConfig.SurfaceSpawnIntervalSeconds"/>); by night its chance is the scorpions'
+    /// daytime one times <see cref="NightCrowdFactor"/>, so a desert night brings as many mummies as a desert day brings
+    /// scorpions (<c>DesertSurfaceSpawnTests</c> runs both under the shared caps).</summary>
+    public const float NightSpawnChance = ScorpionConfig.DaySpawnChance * NightCrowdFactor;
+    public const float DaySpawnChance = 0.06f;
+    /// <summary>What the night's crowd costs a spawn turn: the goblins, slimes and night scorpions out under the same caps
+    /// slow the shared timers (<c>MobCaps.SpawnHaste</c>) and refuse spots a quiet day would give. Measured: about 1.2
+    /// night turns place what one day turn does.</summary>
+    public const float NightCrowdFactor = 1.2f;
+    /// <summary>The ring round a player a mummy rises in. It starts nearer than the scorpions': a mummy shambles at a third
+    /// of their pace, so one raised past its notice radius would rarely reach anyone.</summary>
     public const float SurfaceSpawnMinRadius = 18f;
     public const float SurfaceSpawnMaxRadius = 40f;
-    public const int SurfaceSpawnTries = 6;
+    /// <summary>How long a mummy that rose by day stays out before it too sinks (one from the night sinks at dawn).</summary>
+    public const float DayRiserStaySeconds = 150f;
     /// <summary>A surface mummy out by day sinks back into the sand over this long, this deep, and is gone.</summary>
     public const float SinkSeconds = 2.2f;
     public const float SinkDepthBlocks = 2.2f;

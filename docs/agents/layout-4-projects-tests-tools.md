@@ -112,7 +112,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   every recipe, drop and furnace part walked from an empty pack by zone, and every machine built
                                #   from a metal plate; ChainArmorTests:
                                #   armor from chain with a second input, each set's blows), the volcano
-                               #   map's underground-only chests (VolcanoMapLootTests) (flat);
+                               #   map's underground-only chests (VolcanoMapLootTests), the pyramid map's drop outside pyramids only
+                               #   (PyramidMapLootTests) (flat);
                                #   Blocks/ holds the per-id tables and WideIdRegistryTests (a registry past
                                #   the byte range, meshed, saved and streamed)
                                #   ColumnCacheGenerationTests compares material-query gating with the legacy column fill
@@ -146,7 +147,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   footholds, the wire stance, the cave spawn share, the venom bite, the slowing web;
                                #   the scorpion's sting, pinch, venom spit and desert-only spawns; a stuck crawler's
                                #   leap and path, every path step a crawler move, the leap's arc (CrawlerNavigationTests)
-    PyramidMobs/               # the mummy's rise, lunge, fire weakness and dawn sinking; the pharaoh's seat, rise, combo,
+    PyramidMobs/               # the mummy's rise, lunge, fire weakness, day leave and sinking; the pharaoh's seat, rise, combo,
                                #   summons, curse, stagger, mask phase, scaling and boss bar
     TowerMobs/                 # the skeleton's contract, bow band and line of sight, melee, undead, the ambient rattle's timer and range gate; the
                                #   Skeleton King's contract, leash, shockwave and volley fan, its brain's phases and choices
@@ -214,7 +215,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     ServerSide/                # the server player and its status (the eye's cave biome: ServerPlayerCaveBiomeTests),
                                #   the frost mobs' attacks, missiles, cold and hits reaching a client (FrostLandsServerTests),
                                #   movement and intent rules, operators, the loopback GameServer and the server-mode World
-                               #   (a client's volcano map read, marked and spent on the server: MapServerTests;
+                               #   (a client's volcano or pyramid map read, marked and spent on the server: MapServerTests;
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
                                #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
@@ -294,7 +295,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   one's bed spent while a despawned one's lays another, every bed's kind can lie down;
                                #   DungeonDiscoveryTests: marked once near a mapped kind, never an unmapped one, the marks
                                #   through the save and the snapshot)
-    Caves/                     # the cave spawn filter and rules, the cave mob manager (spawns by biome, tier, caps, attacks)
+    Caves/                     # the cave spawn filter and rules, the cave mob manager (spawns by biome, tier, caps, attacks), the desert's
+                               #   mummies by night against its scorpions by day (DesertSurfaceSpawnTests)
     SpawnBoosts/               # the spawn boosts: the rows and the clock (SpawnBoostClockTests: only in place, per player,
                                #   none for the immune, headroom), the wildlife's on a shore (ShoreBoostTests: the place
                                #   judge, crab beach, own headroom past a full budget, the hard cap, lake and sea fish)
@@ -316,7 +318,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   TowerBlockWriterTests, TowerManagerTests, TowerManagerSaveTests: stations.json); the
                                #   altar and the king (TowerAltarTests, TowerAltarWorldTests, SkeletonKingManagerTests);
                                #   the collapse (TowerCollapseTests) and its cost probe (TowerCollapseCostProbe)
-    Maps/                      # the tower and volcano maps' marks (PlaceMarkingTests: the next place out, conquered towers
+    Maps/                      # the tower, volcano and pyramid maps' marks (PlaceMarkingTests: the next place out, conquered towers
                                #   skipped and forgotten, a read in a world spends on success, refused and kept, the save)
     Waystones/                 # waystone names, the registry's discovery, rename, lost and save rules; the teleport rule,
                                #   the arrival search, the realm tag and a trip in a headless world
@@ -515,6 +517,7 @@ tools/                                # asset generators: models, animation clip
   generate-jungle-mob-models.py       # deterministic jungle stalker and venom spitter .bbmodels, clips and skins, on the
                                       #   critter script's machinery; USER_TODO.md; --check
   generate-volcano-map-art.py         # placeholder volcano map item (the tower map's parchment, scorched, a cone) and its map pin; --check
+  generate-pyramid-map-art.py         # placeholder pyramid map item (the tower map's parchment, a stepped pyramid, a red X); --check
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue

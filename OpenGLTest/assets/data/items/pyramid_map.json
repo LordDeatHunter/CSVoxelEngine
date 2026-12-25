@@ -1,0 +1,11 @@
+{
+  // A pyramid map: right-click to mark the nearest desert pyramid you have not marked yet on your map (the [M] screen and
+  // the minimap), at the mouth of its entrance tunnel, spending one map once it is found (the read searches in the
+  // background). Each use reveals the next pyramid out; the marks stay. Refused and kept when no pyramid lies within
+  // /locate's range (and always in a world that raises none: only Dynamic worlds have pyramids). Dropped now and then by a
+  // mummy killed out on the sand (loot/mummy.json), never by one in a pyramid's halls.
+  "name": "Pyramid Map",
+  "description": "Right-click to mark the nearest desert pyramid you have not yet found on your map.",
+  "texture": "assets/textures/items/pyramid_map.png",
+  "use": { "action": "mark_place", "place": "pyramid" }
+}

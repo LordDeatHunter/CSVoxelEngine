@@ -543,9 +543,16 @@ before that player falls and takes about 5-6 of theirs; the pharaoh about 60-120
 - **Mummy** (`Mummy`, a `MeleeBrute`): slow and tough; swings in reach (`melee`) and lunges at a target a few blocks off
   (`lunge`: a leap at its `leap` event, the blow at `impact`). Its `MummyEntrance` picks the opening clip: `rise` from a
   sarcophagus (woken by a body within `PyramidConfig.SarcophagusWakeBlocks`, a sand trap or the pharaoh's crook; each
-  sarcophagus once, `PyramidRecord.Risen`, saved) or `spawn` out of the sand on the desert surface at night
-  (`CaveMobManager` spawn turn, `PyramidMobRules`: never by day, and by day a mummy outside every pyramid sinks away,
-  `BeginSink`, without loot). Drops `mummy_wrap` (`loot/mummy.json`).
+  sarcophagus once, `PyramidRecord.Risen`, saved) or `spawn` out of the sand on the desert surface.
+  The surface turn (`CaveSurfaceSpawns.TryDesertTurn`, `PyramidMobRules.Surfaces`) runs at the scorpions' interval: by night
+  with `NightSpawnChance`, the scorpions' daytime chance times `NightCrowdFactor` (what the night's other mobs cost it under
+  the shared caps), so as many mummies turn up on a desert night as scorpions on a desert day (`DesertSurfaceSpawnTests`
+  runs both), and by day with the small `DaySpawnChance`. Its ring starts nearer than the scorpions', as a mummy raised
+  past its notice radius is too slow to reach anyone. By day a mummy outside every pyramid sinks away
+  (`PyramidMobRules.Sinks`, `BeginSink`, without loot): one from the night at dawn, one that rose by day (or was summoned)
+  after its leave (`Mummy.DayLeave`, `DayRiserStaySeconds`, saved as `DayLeave` in `entities.json`). Only the authoritative
+  side judges it; a client mirrors the sinking bit. Drops `mummy_wrap` and, outside a pyramid, rarely a `pyramid_map`
+  (`loot/mummy.json`).
 - **Pharaoh** (`Pharaoh`, a miniboss, boss bar within `PharaohBossBarRangeBlocks` once risen): raised on its throne by
   `PyramidManager` and seated (`throne_idle`) until a player comes within `PharaohWakeBlocks` of the throne or strikes it,
   then `stand`s with its pool scaled by the players in the chamber (`PharaohHealthPerExtraPlayer`, up to

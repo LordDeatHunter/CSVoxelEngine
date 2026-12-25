@@ -9,4 +9,7 @@ public enum MapPlace : byte
 
     /// <summary>A volcano, marked on its axis, the way down into its dungeon (the volcano map); its mark stays.</summary>
     Volcano,
+
+    /// <summary>A desert pyramid, marked at the mouth of its entrance tunnel (the pyramid map); its mark stays.</summary>
+    Pyramid,
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.WorldGen.Structures;
 
@@ -28,22 +29,32 @@ public static class PlaceMarking
     {
         var ix = (int)MathF.Floor(x);
         var iz = (int)MathF.Floor(z);
-        return place == MapPlace.Tower
-            ? StructureLocator.TryFindTower(ix, iz, WorldGenerationConfig.TowerLocateRings, out found, skip, source)
-            : StructureLocator.TryFindVolcano(ix, iz, WorldGenerationConfig.VolcanoLocateRings, out found, source, skip);
+        found = default;
+        return place switch
+        {
+            MapPlace.Tower => StructureLocator.TryFindTower(ix, iz, WorldGenerationConfig.TowerLocateRings, out found, skip,
+                source),
+            MapPlace.Pyramid => StructureLocator.TryFindPyramid(ix, iz, PyramidConfig.LocateRings, out found, source, skip),
+            _ => StructureLocator.TryFindVolcano(ix, iz, WorldGenerationConfig.VolcanoLocateRings, out found, source, skip),
+        };
     }
 
     /// <summary>
     /// What a search for <paramref name="place"/> passes over, snapshotted now (main thread) so the search may run
-    /// elsewhere: the places in <paramref name="marks"/>, and for a tower every one <paramref name="towers"/> records as
-    /// conquered.
+    /// elsewhere: the places in <paramref name="marks"/>, for a tower every one <paramref name="towers"/> records as
+    /// conquered, and for a pyramid every one the player already came near (<paramref name="discovered"/>, marked at the
+    /// same column), which is on their map already.
     /// </summary>
-    public static Func<int, int, bool> SkipFor(MapPlace place, PlaceMarks marks, TowerManager? towers)
+    public static Func<int, int, bool> SkipFor(MapPlace place, PlaceMarks marks, TowerManager? towers,
+        DungeonMarks? discovered = null)
     {
         var skipped = new HashSet<(int, int)>(marks.Places);
         if (place == MapPlace.Tower && towers != null)
             foreach (var record in towers.Records.Where(r => r.BossDefeated))
                 skipped.Add((record.CenterX, record.CenterZ));
+        if (place == MapPlace.Pyramid && discovered != null)
+            foreach (var mark in discovered.Items.Where(m => m.Dungeon == DungeonDiscovery.PyramidMark))
+                skipped.Add((mark.X, mark.Z));
         return (cx, cz) => skipped.Contains((cx, cz));
     }
 

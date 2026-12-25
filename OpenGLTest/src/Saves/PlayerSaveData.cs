@@ -101,6 +101,10 @@ public sealed class PlayerSaveData
         /// an inventory saved before volcano maps existed.</summary>
         public List<int[]>? VolcanoMarks { get; set; }
 
+        /// <summary>The desert pyramids this player has marked with a pyramid map, as [x, z] columns of their entrance
+        /// tunnels' mouths, oldest first. Null in an inventory saved before pyramid maps existed.</summary>
+        public List<int[]>? PyramidMarks { get; set; }
+
         /// <summary>The dungeons this player has come near, oldest first. Null in an inventory saved before dungeons were
         /// marked.</summary>
         public List<DungeonMarkData>? DungeonMarks { get; set; }

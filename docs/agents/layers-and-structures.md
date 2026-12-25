@@ -605,6 +605,11 @@ pyramid, each chunk writing a whole stone or none, locked, inside the entry hall
 nothing between it and the doorway, a body two wide walking from the doorway round it to every doorway of the hall, and a
 traveler landing inside the hall beside or ahead of it looking the way in. `visual-examples/pyramid-entrance.json` films it.
 
+**Finding one.** `/locate pyramid` and the pyramid map (see "Tower, volcano and pyramid maps" in `player-systems.md`)
+share `StructureLocator.TryFindPyramid` over `PyramidPlacement.TryFindNearest` (within `PyramidConfig.LocateRings` cells,
+nearest first, skipping what an imported map covers). It names the mouth of the entrance tunnel and lands on the approach
+before it; both search in the background and refuse outside Dynamic worlds.
+
 **Living side.** `Simulation/Pyramids/PyramidManager` (built by `World`, ticked from `MobDirector` on authoritative
 worlds) keeps a `PyramidRecord` per visited pyramid: raises the pharaoh on its throne, wakes sarcophagi as players come
 near, runs the traps (`PyramidTraps`: dart, spike, crumble, sand, boulder; each with a tell, set off by a player's step,

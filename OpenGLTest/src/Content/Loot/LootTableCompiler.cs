@@ -62,6 +62,7 @@ internal static class LootTableCompiler
                 MinY = poolDefinition.MinY ?? int.MinValue,
                 MaxY = poolDefinition.MaxY ?? int.MaxValue,
                 State = poolDefinition.State ?? LootTable.Pool.AnyState,
+                OutsidePyramid = poolDefinition.OutsidePyramid ?? false,
             };
             if (poolDefinition.State is < 0 or > byte.MaxValue)
                 throw new InvalidOperationException($"Loot table '{path}' has a pool whose state is not a byte (0..255).");

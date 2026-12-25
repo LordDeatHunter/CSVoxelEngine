@@ -690,8 +690,10 @@ public static class NetFraming
     /// a chest move's count is no longer cut to one chest stack (the "how many?" popup); an older peer would misread the
     /// throw.
     /// 187: the training dummy, <see cref="NetEntityKind.TrainingDummy"/>, in the entity list; an older client would
-    /// ignore it.</summary>
-    public const int ProtocolVersion = 187;
+    /// ignore it.
+    /// 188: pyramid maps. The inventory snapshot carries the pyramids the player marked (<c>InventoryData.PyramidMarks</c>);
+    /// an older client would never show a pyramid mark.</summary>
+    public const int ProtocolVersion = 188;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

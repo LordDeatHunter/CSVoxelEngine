@@ -44,6 +44,12 @@ public static class PyramidConfig
     /// <summary>The site cache's capacity and generations (GenerationalCache).</summary>
     public const int SiteCacheCapacity = 64;
     public const int SiteCacheGenerations = 4;
+    /// <summary>How many Chebyshev rings of cells round the searcher's own a <c>/locate pyramid</c> or a pyramid map scans
+    /// (12 * 1152 blocks: most cells fail the desert rule, so the nearest pyramid is often 6 or 7 rings out, and a second map
+    /// needs the next one), and how far out from
+    /// the porch, down the approach, its teleport lands.</summary>
+    public const int LocateRings = 12;
+    public const int LocateLandingGapBlocks = 3;
 
     // --- The dungeon inside (PyramidLayoutBuilder) ---
     /// <summary>The room grid's pitch: rooms sit on a 3 x 3 grid of cells this far apart on each level.</summary>

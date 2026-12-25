@@ -214,29 +214,36 @@ public static class PyramidPlacement
         }
     }
 
-    /// <summary>The pyramid nearest (<paramref name="x"/>, <paramref name="z"/>) within <paramref name="maxRings"/> rings of
-    /// cells, or false. Scans whole cells, so it is for tests and tools.</summary>
-    internal static bool TryFindNearest(int x, int z, int maxRings, out PyramidSite site)
+    /// <summary>
+    /// The pyramid nearest column (<paramref name="x"/>, <paramref name="z"/>) among the cells within
+    /// <paramref name="maxRings"/> Chebyshev rings of that column's own, skipping any <paramref name="skip"/> reports, or
+    /// false when none is left (always false outside the Dynamic profile): <c>/locate pyramid</c> and the pyramid map.
+    /// Rolling a cell is only a hash; the rolled candidates are judged nearest first, so only those nearer than the answer
+    /// pay their cached site verdict. A site's center is its roll's center, so the first accepted one is the nearest. Pure
+    /// and thread-safe.
+    /// </summary>
+    public static bool TryFindNearest(int x, int z, int maxRings, out PyramidSite site, Func<PyramidSite, bool>? skip = null)
     {
         site = null!;
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic || maxRings < 0) return false;
         var homeX = CellOf(x);
         var homeZ = CellOf(z);
-        for (var ring = 0; ring <= maxRings; ring++)
+        var candidates = new List<(double DistanceSquared, int CellX, int CellZ)>();
+        for (var cellX = homeX - maxRings; cellX <= homeX + maxRings; cellX++)
+        for (var cellZ = homeZ - maxRings; cellZ <= homeZ + maxRings; cellZ++)
         {
-            var best = double.MaxValue;
-            for (var i = -ring; i <= ring; i++)
-            for (var j = -ring; j <= ring; j++)
-            {
-                if (Math.Max(Math.Abs(i), Math.Abs(j)) != ring) continue;
-                if (!TryGetSite(homeX + i, homeZ + j, out var candidate)) continue;
-                var ddx = (double)candidate.CenterX - x;
-                var ddz = (double)candidate.CenterZ - z;
-                var d = ddx * ddx + ddz * ddz;
-                if (d >= best) continue;
-                best = d;
-                site = candidate;
-            }
-            if (site != null) return true;
+            if (!TryRoll(cellX, cellZ, out _, out var cx, out var cz, out _)) continue;
+            var dx = (double)cx - x;
+            var dz = (double)cz - z;
+            candidates.Add((dx * dx + dz * dz, cellX, cellZ));
+        }
+
+        candidates.Sort();
+        foreach (var (_, cellX, cellZ) in candidates)
+        {
+            if (!TryGetSite(cellX, cellZ, out var candidate) || skip?.Invoke(candidate) == true) continue;
+            site = candidate;
+            return true;
         }
         return false;
     }
