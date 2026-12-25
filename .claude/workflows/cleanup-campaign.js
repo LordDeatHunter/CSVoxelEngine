@@ -22,7 +22,7 @@ export const meta = {
 // ---------------------------------------------------------------------------
 const SONNET = 'sonnet'
 const OPUS = 'opus'
-const TRAILER = 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
+const TRAILER = 'Co-Authored-By: Claude Opus <noreply@anthropic.com>'
 
 // ---------------------------------------------------------------------------
 // Inputs
