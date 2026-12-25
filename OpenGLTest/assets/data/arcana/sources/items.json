@@ -411,6 +411,12 @@
       "gravity": 12,
       "gravity+": 4
     },
+    // The Lost Garden's unique rewards
+    "antler_bow": {
+      "growth": 12,
+      "hunger": 12,
+      "air": 8
+    },
     "webshot_bow": {
       "hunger": 8,
       "air": 8,

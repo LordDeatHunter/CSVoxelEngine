@@ -490,7 +490,8 @@ OpenGLTest/
       EntityLoader.cs          # data/entities -> EntityRegistry (hp, loot table, the parsed .bbmodel, the held item)
       TamingParser.cs          # an entity file's "tame" and "mount" objects -> TameSpec and MountSpec
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
-      BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels)
+      BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels,
+                               #   a volley's arrows, spread and pin)
       BladeParser.cs           # an item's blade object -> BladeHold (the grip texel, the sharp side, a flipped hold)
       RodParser.cs             # an item's rod and bait objects -> RodProfile (cast speed, line, the held model's tip) and BaitProfile
       GrappleParser.cs         # a grapple-slot item's equip.grapple object -> GrappleProfile (reach, reel speed), checked against the slot
@@ -914,6 +915,7 @@ OpenGLTest/
                                #   its damage scaled by the charge, hits a mob or stops on a block
       VantageSeeker.cs         # GL-free vantage seeking: a ranged mob without a line walks around its target to a
                                #   standable, reachable spot with one (the skeleton archer)
+      ArrowVolley.cs           # what the arrows of one volley-bow draw share: the pin on a mob two of them strike
       Goblins/                 # the goblin: the mob, its stone aim and its torch roll
         Goblin.cs              # the goblin: body physics, throw-then-melee AI, clip/event contract
                                #   (ValidateContent), animation-driven release/impact events

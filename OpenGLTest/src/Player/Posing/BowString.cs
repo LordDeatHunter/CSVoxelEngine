@@ -188,6 +188,14 @@ public static class BowString
         return eye + right * offset.X + up * offset.Y + aim * offset.Z;
     }
 
+    // How far apart the arrows of a volley lie on the string, in blocks, closer than they fly
+    private const float NockedSpacing = 0.09f;
+
+    /// <summary>How far beside the string's nock arrow <paramref name="index"/> of <paramref name="bow"/>'s volley lies
+    /// while it is drawn along the unit <paramref name="aim"/>; nothing for a bow that shoots one.</summary>
+    public static Vector3 NockedOffset(BowProfile bow, int index, Vector3 aim) =>
+        ViewAxes(aim).Right * BowProfile.OffsetOf(index, bow.Arrows, NockedSpacing);
+
     // The view's right and up for a unit aim (straight up or down falls back to +X as the right)
     internal static (Vector3 Right, Vector3 Up) ViewAxes(Vector3 aim)
     {

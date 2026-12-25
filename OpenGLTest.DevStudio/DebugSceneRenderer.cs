@@ -496,8 +496,13 @@ public sealed class DebugSceneRenderer : IDisposable
         if (!player.BowCharge.HasValue || ItemRegistry.TryGet(bow.AmmoId) is not { } ammo
             || !_itemMeshes.TryGetShape(ammo.Id, out var mesh, out var texture, 0)) return;
         BindArray(0, texture);
-        Draw(mesh, BowString.NockedArrow(nock, BowString.ArrowRest(bow, sprite),
-            Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), ammo.Id, seated: bow.Fork), viewProj);
+        var aim = Vector3Utils.FromYawPitch(bodyYaw, bodyPitch);
+        var rest = BowString.ArrowRest(bow, sprite);
+        for (var i = 0; i < bow.Arrows; i++)
+        {
+            var beside = BowString.NockedOffset(bow, i, aim);
+            Draw(mesh, BowString.NockedArrow(nock + beside, rest + beside, aim, ammo.Id, seated: bow.Fork), viewProj);
+        }
     }
 
     // The held rod's line dangling from its tip with the hook and RodBait on it, as the game's player pass draws it

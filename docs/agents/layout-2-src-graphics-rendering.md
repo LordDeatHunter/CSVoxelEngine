@@ -140,7 +140,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BlockItem.cs             # the Item every placeable block also is, so hotbar,
                                #   drops and recipes resolve both through ItemRegistry
       SweepProfile.cs          # a scythe's sweep (radius and block tag), from an item's sweep object
-      BowProfile.cs            # a bow's ammo, speed, damage, arrow gravity and string, from an item's bow object
+      BowProfile.cs            # a bow's ammo, speed, damage, arrow gravity, string and volley, from an item's bow object
       BladeHold.cs             # how a blade sits in the fist (grip, sharp side, flipped) and its sprite-space matrix
       RodProfile.cs            # a fishing rod's cast speed and line (the tip in sprite space), from an item's rod object
       GrappleProfile.cs        # a grappling hook's reach and reel speed, from an item's equip.grapple object

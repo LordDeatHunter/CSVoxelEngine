@@ -621,8 +621,8 @@ internal static class ItemLoader
     }
 
     /// <summary>
-    /// Matches every gear item's immunities and passive effects against the loaded status effects, so a typo
-    /// fails content load naming the item.
+    /// Matches every gear item's immunities and passive effects, every blade's hits and every volley bow's pin against
+    /// the loaded status effects, so a typo fails content load naming the item.
     /// </summary>
     internal static void ValidateGear()
     {
@@ -632,6 +632,9 @@ internal static class ItemLoader
                 if (!StatusEffectRegistry.TryGet(onHit.Effect, out _))
                     throw new InvalidOperationException(
                         $"Item '{item.SourceName}' hits with unknown status effect '{onHit.Effect}'.");
+            if (item.Bow?.Pin is { } pin && !StatusEffectRegistry.TryGet(pin.Effect, out _))
+                throw new InvalidOperationException(
+                    $"Item '{item.SourceName}' pins with unknown status effect '{pin.Effect}'.");
             if (item is not GearItem gear) continue;
             foreach (var effect in gear.Info.Immune)
                 if (!StatusEffectRegistry.TryGet(effect, out _))

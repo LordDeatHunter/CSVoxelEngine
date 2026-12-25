@@ -434,8 +434,8 @@ internal sealed class PlayerPasses : IDisposable
 
     /// <summary>
     /// Draws a held bow's string (<see cref="BowString"/>) as two lit rods from the limb tips to the nock, which follows
-    /// the right hand's palm (the string hand's) by the draw's weight, and while it is drawn the nocked arrow from that nock across the bow
-    /// hand. <paramref name="sprite"/> is the bow's drawn matrix; the pose arguments are the ones it was drawn with.
+    /// the right hand's palm (the string hand's) by the draw's weight, and while it is drawn the nocked arrow (each of a
+    /// volley's, side by side) from that nock across the bow hand. <paramref name="sprite"/> is the bow's drawn matrix; the pose arguments are the ones it was drawn with.
     /// Leaves the white texture (or the arrow's) on unit 0.
     /// </summary>
     private void DrawBowString(PlayerModel player, BowProfile bow, in Matrix4x4 sprite, Vector3 eye, float yaw,
@@ -454,8 +454,12 @@ internal sealed class PlayerPasses : IDisposable
 
         var ammoId = player.NockedAmmoId != 0 ? player.NockedAmmoId : bow.AmmoId;
         if (!player.BowCharge.HasValue || ItemRegistry.TryGet(ammoId) is not { } ammo) return;
-        var arrow = BowString.NockedArrow(nock, arrowRest, aim, ammo.Id, seated: bow.Fork);
-        DrawItemSprite(ammo, 0, arrow, viewProj, light);
+        for (var i = 0; i < bow.Arrows; i++)
+        {
+            var beside = BowString.NockedOffset(bow, i, aim);
+            DrawItemSprite(ammo, 0, BowString.NockedArrow(nock + beside, arrowRest + beside, aim, ammo.Id, seated: bow.Fork),
+                viewProj, light);
+        }
     }
 
     /// <summary>

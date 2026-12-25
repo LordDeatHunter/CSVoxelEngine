@@ -119,7 +119,9 @@ public sealed class ItemDefinition
     /// second at a full draw, required), <c>damage</c> (at a full draw, required), <c>gravity</c> (the share of the usual
     /// pull on the arrow, default 1), <c>alsoShoots</c> (more items it shoots and spends when it has no <c>ammo</c>,
     /// in order of preference), <c>fork</c> (a slingshot: held upright with its fork facing the shooter, its band
-    /// stretching instead of its frame bending) and <c>string</c>.</summary>
+    /// stretching instead of its frame bending), <c>arrows</c> (how many one draw shoots side by side for one ammo, 1..5,
+    /// default 1), <c>spread</c> (blocks between two of them, above 0 up to 1, required with more than one),
+    /// <c>pin</c> and <c>string</c>.</summary>
     public sealed class BowDefinition
     {
         public string? Ammo { get; set; }
@@ -128,8 +130,19 @@ public sealed class ItemDefinition
         public float? Speed { get; set; }
         public float? Damage { get; set; }
         public float? Gravity { get; set; }
+        public int? Arrows { get; set; }
+        public float? Spread { get; set; }
+        public BowPinDefinition? Pin { get; set; }
         public BowStringDefinition? String { get; set; }
         public BowWebsDefinition? Webs { get; set; }
+    }
+
+    /// <summary>A volley bow's <c>pin</c>: the status <c>effect</c> two arrows of one full draw put on the mob they both
+    /// strike, for <c>seconds</c> (0.1..5). Both required, and only legal with more than one of <c>arrows</c>.</summary>
+    public sealed class BowPinDefinition
+    {
+        public string? Effect { get; set; }
+        public float? Seconds { get; set; }
     }
 
     /// <summary>A webshot bow's <c>webs</c>: <c>min</c>..<c>max</c> temporary webs (1..8) within <c>radius</c> blocks
