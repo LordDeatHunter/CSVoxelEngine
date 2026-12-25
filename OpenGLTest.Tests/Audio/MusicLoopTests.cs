@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using VoxelEngine.Audio;
+using VoxelEngine.Entities;
 using Xunit;
 
 namespace VoxelEngine.Tests.Audio;
@@ -59,6 +60,21 @@ public sealed class MusicLoopTests
         LargestStep(loop, AudioConfig.MusicFadeOutSeconds + 0.2);
         Assert.True(loop.IsSilent);
         Assert.Equal(0f, LargestStep(loop, 0.1));
+    }
+
+    [Fact]
+    public void EveryShippedTrackIsSomeBosssAndRunsOnPastItsLoop()
+    {
+        TestContent.EnsureLoaded();
+        var tracks = MusicLibrary.Scan(Path.Combine(TestContent.FindAssetsRoot(), "sfx"));
+        Assert.NotEmpty(tracks);
+        Assert.All(tracks, track =>
+        {
+            Assert.Contains(EntityRegistry.ByName.Values, type => type.Music == track.Key);
+            // Shorter, it would go round whole, with the encoder's silence in the middle of the music
+            var seconds = AmbienceManager.Decode(track.Value.Path).Length / (double)(SfxMixer.SampleRate * SfxMixer.Channels);
+            Assert.True(seconds > track.Value.LoopSeconds + AudioConfig.MusicLoopLeadSeconds, track.Key);
+        });
     }
 
     [Fact]

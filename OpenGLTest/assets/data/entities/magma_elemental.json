@@ -2,6 +2,7 @@
   "name": "Magma Elemental",
   "hitSfx": "fire_mob_hit",
   "deathSfx": "fire_mob_death",
+  "music": "magma_elemental",
   // The volcano dungeon's living-magma boss (MagmaElemental), summoned by an ember heart thrown into the arena's lava
   // opening (VolcanoBoss): it rises out of the chamber's lava, attacks, dives back under and surfaces elsewhere. Its pool
   // is never scaled.

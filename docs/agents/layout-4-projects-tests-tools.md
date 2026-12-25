@@ -524,6 +524,11 @@ tools/                                # asset generators: models, animation clip
   sfx-patches/                        # the synthesized sound effects' sources: one sfxer patch JSON per clip in
                                       #   assets/sfx, make_patches.py (authors the patches), render.py (renders them to
                                       #   16-bit stereo 44100 Hz wavs; --check compares) and a README with the loudness targets
+    make_music.py                     # writes the bosses' tracks (music/<track>.json) from their scores; --proof lists notes out of range and
+                                      #   semitones that sound together
+    scores/orchestra.py               # the score language: a piece's meter, tempo and chords, where each player sits, phrases as text, timing
+                                      #   and loudness as players have them, one hall
+    scores/<track>.py                 # one boss's music each: old_bloom, antlered_one, skeleton_king, pharaoh, magma_elemental, sandworm
   profiling/                          # analyzers for VOXEL_TRACE timelines and dotnet-trace speedscope captures (dev-tools.md, "Deep profiling")
   generate-hell-mob-models.py         # deterministic hellbrute/cinderwitch .bbmodel (rig + clips) and skins, and the
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check

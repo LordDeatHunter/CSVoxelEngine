@@ -1,0 +1,20 @@
+{
+  "antlered_one": {
+    "loopMs": 126795.8503
+  },
+  "magma_elemental": {
+    "loopMs": 123865.8277
+  },
+  "old_bloom": {
+    "loopMs": 125610.6122
+  },
+  "pharaoh": {
+    "loopMs": 144995.0113
+  },
+  "sandworm": {
+    "loopMs": 129339.7279
+  },
+  "skeleton_king": {
+    "loopMs": 127788.9116
+  }
+}
