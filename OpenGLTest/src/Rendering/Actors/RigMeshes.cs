@@ -26,10 +26,14 @@ internal sealed class RigMeshes : IDisposable
     // The skin's emissive mask, 0 for a kind that does not glow
     private readonly uint _mask;
 
-    private RigMeshes(GL gl, RigSkeleton skeleton, Mesh[] meshes, uint texture, uint mask)
+    // The same skin with nothing glowing on it, for a mob whose eyes are dark; the skin itself for a kind that never glows
+    private readonly uint _dark;
+
+    private RigMeshes(GL gl, RigSkeleton skeleton, Mesh[] meshes, uint texture, uint mask, uint dark)
     {
         _gl = gl;
         _mask = mask;
+        _dark = dark;
         Skeleton = skeleton;
         Meshes = meshes;
         Texture = texture;
@@ -56,14 +60,19 @@ internal sealed class RigMeshes : IDisposable
         var meshes = Array.ConvertAll(skeleton.Names, name => byName[name]);
         var texture = TextureLoader.Upload(gl, rig.TexturePixels, rig.TextureWidth, rig.TextureHeight, srgb: true);
         var mask = 0u;
+        var dark = texture;
         if (type.EmissiveMaskPath is { } maskPath)
         {
             // A glowing kind's skin is registered, so every world draw that binds it glows through its mask
             mask = TextureLoader.LoadFromFile(gl, maskPath, srgb: false);
             EmissiveTextures.Register(texture, mask, type.Emissive);
+            dark = TextureLoader.Upload(gl, rig.TexturePixels, rig.TextureWidth, rig.TextureHeight, srgb: true);
         }
-        return new RigMeshes(gl, skeleton, meshes, texture, mask);
+        return new RigMeshes(gl, skeleton, meshes, texture, mask, dark);
     }
+
+    /// <summary>The skin <paramref name="mob"/> wears now: the glowing one, or the dark one (<see cref="Mob.SkinGlows"/>).</summary>
+    public uint SkinOf(Mob mob) => mob.SkinGlows ? Texture : _dark;
 
     /// <summary>The world matrix of part <paramref name="index"/> of <paramref name="mob"/>, before its body effect: where
     /// its pose (<paramref name="parts"/>, <see cref="RiggedMob.PoseFor"/>) puts it, or where it fell.</summary>
@@ -98,6 +107,7 @@ internal sealed class RigMeshes : IDisposable
             mesh.Dispose();
         EmissiveTextures.Forget(Texture);
         _gl.DeleteTexture(Texture);
+        if (_dark != Texture) _gl.DeleteTexture(_dark);
         if (_mask != 0) _gl.DeleteTexture(_mask);
     }
 }

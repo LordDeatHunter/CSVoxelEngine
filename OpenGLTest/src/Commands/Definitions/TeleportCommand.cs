@@ -26,7 +26,7 @@ public static class TeleportCommand
 
     private static void Move(CommandContext context, ICommandPlayer player, Vector3 feet)
     {
-        player.Teleport(feet);
+        if (!player.TryTeleport(feet, out var refusal)) throw new CommandException(refusal);
         context.Reply(string.Create(CultureInfo.InvariantCulture,
             $"Teleported {player.Name} to {feet.X:0.#} {feet.Y:0.#} {feet.Z:0.#}"));
     }

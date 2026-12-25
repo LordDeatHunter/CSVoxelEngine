@@ -554,20 +554,21 @@ before that player falls and takes about 5-6 of theirs; the pharaoh about 60-120
   side judges it; a client mirrors the sinking bit. Drops `mummy_wrap` and, outside a pyramid, rarely a `pyramid_map`
   (`loot/mummy.json`).
 - **Pharaoh** (`Pharaoh`, a miniboss, boss bar within `PharaohBossBarRangeBlocks` once risen): raised on its throne by
-  `PyramidManager` and seated (`throne_idle`) until a player comes within `PharaohWakeBlocks` of the throne or strikes it,
-  then `stand`s with its pool scaled by the players in the chamber (`PharaohHealthPerExtraPlayer`, up to
+  `PyramidManager` and seated (`throne_idle`), its eyes dark (`SkinGlows`), until the fight for its chamber begins (see "The
+  fight for the burial chamber" in `layers-and-structures.md`): its eyes light (`Stir`), and it `stand`s with its pool scaled by the players in the chamber (`PharaohHealthPerExtraPlayer`, up to
   `PharaohMaxScaledPlayers`, lost health kept). Its moves (`PharaohMove`, replayed by a mirror from the attack count):
   a three-cut `combo` with a slowed wind-up as the tell; the crook (`summon`), which wakes the chamber's sleeping
   sarcophagi (`PyramidManager.SummonGuards`) or, with none left, raises a sandstorm (damage and slowness within
   `SandstormRadius`); a cursed bolt (`curse`, released at locator `cast`; `CaveMobManager.Curses`, the `pharaohs_curse`
   status effect: a short wither and slowness, warded off by `pharaohs_mask`); a `stagger` after a blow of
   `PharaohStaggerHit` or more; and at half health the mask cracks (`phase`, the `MaskShard` group hidden from then on) and
-  it rages (faster, harder, shorter cooldowns). Its death conquers the pyramid. It is not saved: set aside after
+  it rages (faster, harder, shorter cooldowns). While its rise is watched it is held (`IsHeld`: no move, no turn, no damage).
+  Its death conquers the pyramid. It is not saved: set aside when its fight is lost, or after
   `PharaohAbandonSeconds` with nobody near, it is raised fresh on the next visit. Drops `pharaohs_mask`, mummy wraps and gold
   (`loot/pharaoh.json`); the khopesh and the retort wait in the treasury it unseals.
 - Tests: `MummyTests`, `PharaohTests`, `NetworkEntitySyncTests.A_mummy_mirrors_its_entrance_and_its_sinking_and_a_pharaoh_its_scaled_pool_and_its_rising`;
   film `visual-examples/pyramid-fight.json` (`VOXEL_TIME=147`).
-- Known gaps: no sounds of their own yet (existing ones stand in); the sandstorm has no particles; the numbers are first
+- Known gaps: only the pharaoh's stirring and rise have sounds of their own (existing ones stand in for the rest); the sandstorm has no particles; the numbers are first
   guesses.
 
 ### Lost Garden mobs

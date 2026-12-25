@@ -644,6 +644,10 @@ public abstract class Mob
     /// weight in w; zero (none) by default. A boss shows its state with it (a wind-up's glow, a spent crust).</summary>
     public virtual Vector4 BodyTint => Vector4.Zero;
 
+    /// <summary>Whether the glowing parts of its skin (its kind's emissive mask) glow now: always, but for one whose eyes are
+    /// still dark (<see cref="PyramidMobs.Pharaoh"/> on its throne).</summary>
+    public virtual bool SkinGlows => true;
+
     /// <summary>Whether the floating healthbar is drawn over this mob: always, except a boss hidden under the
     /// ground (the sandworm), whose bar would hang in the sand.</summary>
     public virtual bool ShowsHealthbar => true;
@@ -669,6 +673,14 @@ public abstract class Mob
     /// <summary>Sound group played when a hit kills this mob; null for silence: its kind's
     /// <c>deathSfx</c>.</summary>
     public string? DeathSoundGroup => Type.DeathSfx;
+
+    /// <summary>Puts the body down with its feet at <paramref name="feet"/>, at rest: out of the way of blocks about to
+    /// stand where it does.</summary>
+    internal void StandAt(Vector3 feet)
+    {
+        Position = feet + new Vector3(0f, BodyHalfHeight + 0.01f, 0f);
+        SetVelocity(Vector3.Zero);
+    }
 
     /// <summary>Applies a hit; the owner drops the loot and removes the mob once dead.</summary>
     public virtual void TakeDamage(int amount)

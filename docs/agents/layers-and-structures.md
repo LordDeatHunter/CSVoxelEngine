@@ -614,7 +614,28 @@ before it; both search in the background and refuse outside Dynamic worlds.
 worlds) keeps a `PyramidRecord` per visited pyramid: raises the pharaoh on its throne, wakes sarcophagi as players come
 near, runs the traps (`PyramidTraps`: dart, spike, crumble, sand, boulder; each with a tell, set off by a player's step,
 hurting mobs caught in them too; writes through a `TowerBlockWriter`) and their darts, and on the pharaoh's death marks
-the pyramid conquered and clears the seal. **Worlds from before the two-cell coffin** hold two head halves back to back
+the pyramid conquered and clears the seal.
+
+**The fight for the burial chamber** (`PharaohFight`, one per record while it runs, tuning `PharaohFightConfig`). It begins
+when a living player not in flight stands in the chamber clear of its doorway, or strikes the seated pharaoh from
+elsewhere indoors. Everybody else living inside the pyramid (`BurialChamber.IsIndoors`: a room or a passage, not the steps)
+is a fighter too. All of them watch one scene (`PharaohSceneShots` on `World.Stage`, see "Scenes" in `player-systems.md`):
+the slab coming down, the push along the hall to the dark throne, the rise from low before the dais. In its first black
+moment they are brought beside the one who entered (`PlayerCarrier`) and the slab shuts the doorway; then its eyes light
+(`Pharaoh.Stir`) and it rises (`Pharaoh.Wake`). Until nobody watches any more it is held (`Pharaoh.IsHeld`); once
+everybody skipped, what is left happens at once. While the slab is down `KeepApart` puts a fighter who got out (a waystone,
+a respawn elsewhere) back in and anybody else who got in (a late joiner) out into the antechamber, and `/tp` over it is
+refused (`PyramidManager.RefusesTeleport`). A player in flight passes through walls and is neither taken in nor held. The
+fight ends with the pharaoh's death, or `EmptySeconds` after the last fighter died or left: the pharaoh is then set aside and raised
+whole on its throne, and the next step in starts it all over; sarcophagi its crook woke stay risen.
+*The slab* (`ChamberSeal`): nine `pyramid_slab_*` cells in the middle of the three-deep doorway, written at once and kept
+standing, opened row by row as the slab is seen to rise. It never reaches a save: `Chunk.TakeSnapshot` writes a `fightSeal`
+block as air (`FightSealFilter`), and the fight is not saved either, so a player who loads inside starts it again. Its
+slide, sand, dust and jolt (`Effects/Pyramid/ChamberSealEffects`, drawn by `SealSlabPass`) follow from the cell changes alone,
+on a client from the journal; its cells are in `SwingingCells` meanwhile. Tests: `PharaohFightTests`,
+`PharaohSceneShotsTests`, `PharaohFightServerTests`; film `visual-examples/pyramid-pharaoh-rise.json` (`VOXEL_TIME=147`).
+
+**Worlds from before the two-cell coffin** hold two head halves back to back
 in chunks generated then: `PyramidManager.JoinLooseHalves` turns the second into the foot the first time a player comes
 near the pyramid (through the `TowerBlockWriter`, so it is journaled and reaches clients; only a cell pair still exactly
 as generated is touched, so a coffin a player placed there is never mistaken), after which it breaks and drops as one.
@@ -630,7 +651,7 @@ pyramid (`MobCaps.AllowsNaturalSpawnAt`); only its own mummies live there (ambie
 are in "Desert pyramid mobs" in `realm-mobs.md`; the map mark in "Dungeon marks" in `player-systems.md`. Scenarios
 (`VOXEL_TIME=147`, seed 1337): `visual-examples/pyramid-rooms.json` (the pyramid from afar, each room kind, each trap going
 off), `visual-examples/pyramid-plug.json` (a cracked-brick plug beside the wall, mined open while the pharaoh lives, and
-the wall beside it holding) and `visual-examples/pyramid-fight.json` (the floor refusing a pickaxe, the pharaoh's rise,
+the wall beside it holding) and `visual-examples/pyramid-fight.json` (the floor refusing a pickaxe, the pharaoh risen after its scene, its
 combo, cracking mask and death, then the floor mined), `visual-examples/sarcophagus-tomb.json` (a tomb's coffins, one from
 above, the false burial's, mummies rising) and `visual-examples/sarcophagus.json` (one set down by hand on a test floor:
 its pop, every side, in hand and in the inventory, the cracks from either half, the one drop). `visual-examples/pyramid-entrance.json` films the

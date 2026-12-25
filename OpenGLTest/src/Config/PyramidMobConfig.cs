@@ -71,8 +71,7 @@ public static class PyramidMobConfig
     public const float PharaohHealthPerExtraPlayer = 0.6f;
     /// <summary>The most players the scaling counts.</summary>
     public const int PharaohMaxScaledPlayers = 6;
-    /// <summary>How near (blocks) a player must come to the throne to wake the pharaoh, and the bar's range.</summary>
-    public const float PharaohWakeBlocks = 13f;
+    /// <summary>How near (blocks) a player must be for the bar to show.</summary>
     public const float PharaohBossBarRangeBlocks = 40f;
     /// <summary>The three cuts of the combo: reach, hits (raw; the last is the heavy one), cooldown after the combo,
     /// and how much slower than authored its wind-up plays before the rage (the tell).</summary>

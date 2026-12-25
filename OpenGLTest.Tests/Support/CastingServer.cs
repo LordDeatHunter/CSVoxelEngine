@@ -52,6 +52,9 @@ internal sealed class CastingServer : IDisposable
         /// <summary>What the client was told to show of a Lost Garden, and the starts (true) and ends of its own scenes.</summary>
         public readonly List<GardenShow> GardenShows = [];
         public readonly List<bool> Scenes = [];
+
+        /// <summary>Where the client was put, and the way it was turned (NaN for none), oldest first.</summary>
+        public readonly List<(Vector3 Eye, float Yaw)> Corrections = [];
         public readonly List<SpellFx> SpellFx = [];
         public readonly List<BlockDamageCodec.Cell> BlockDamage = [];
         public List<NetEntity> Entities = [];
@@ -161,6 +164,10 @@ internal sealed class CastingServer : IDisposable
                         break;
                     case NetMessage.Scene:
                         inbox.Scenes.Add(SceneNetCodec.Read(reader).Length > 0);
+                        break;
+                    case NetMessage.PlayerCorrection:
+                        reader.ReadInt();
+                        inbox.Corrections.Add((reader.ReadVector3(), reader.ReadFloat()));
                         break;
                     case NetMessage.EntityList:
                         inbox.Entities = Enumerable.Range(0, reader.ReadInt()).Select(_ => NetEntityCodec.Read(reader)).ToList();

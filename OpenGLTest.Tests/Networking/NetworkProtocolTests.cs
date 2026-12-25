@@ -299,14 +299,15 @@ public sealed class NetworkProtocolTests
             Assert.Equal(biome, RoundTrip(hurt with { SurfaceBiome = biome }).SurfaceBiome);
         Assert.True(Enum.IsDefined(RoundTrip(hurt with { SurfaceBiome = (VoxelEngine.WorldGen.Biome)250 }).SurfaceBiome));
 
-        // A correction: the sequence id the client acks, then the eye it snaps to
+        // A correction: the sequence id the client acks, the eye it snaps to, then the way it turns (none here)
         var eye = new Vector3(12.5f, 70.62f, -8.5f);
         using var writer = new PacketWriter(NetMessage.PlayerCorrection);
-        writer.Write(7).Write(eye);
+        writer.Write(7).Write(eye).Write(float.NaN);
         using var reader = new PacketReader(writer.ToArray());
         Assert.Equal(NetMessage.PlayerCorrection, reader.Message);
         Assert.Equal(7, reader.ReadInt());
         Assert.Equal(eye, reader.ReadVector3());
+        Assert.False(float.IsFinite(reader.ReadFloat()));
     }
 
     [Fact]

@@ -214,7 +214,10 @@ nobody watches. A viewer is `IMobTarget.InScene`: no damage, hit, shove or notic
 viewer's `SceneCamera` shows the shots (`Camera.Scene.Show`): it cuts through black to the first, on to the next at once and
 back, a shot's eye moving `From` to `To` and its look `LookAt` to `LookTo`. The body stays where it is. On a server the shots go
 to the viewer alone (`NetMessage.Scene`, see `multiplayer.md`). Nothing is saved: the starter decides what an unfinished one
-comes to. The Lost Garden's floors use it (`GardenScenes`). `SceneStageTests`, `SceneCameraTests`.
+comes to. The Lost Garden's floors use it (`GardenScenes`) and so does the pharaoh's rise (`PharaohFight`, which also reads
+`Scene.Viewers` to wait for the last one). `World.Carrier` (`Simulation/PlayerCarrier`) puts a player somewhere else for the
+game's own reasons: out of the cart, off the mount, the hook and the glider first, no fall to pay for, turned to a point; a
+connected one's client is told by a `PlayerCorrection` with a yaw. `SceneStageTests`, `SceneCameraTests`.
 
 **Lost Garden strip.** While the player is inside an unconquered Lost Garden a small strip slides in at the top left (`UI/Garden/GardenStrip` over a `GardenReadout`, drawn by `GardenStripRenderer`): the floor, its small keys and a leaf per room that fills as rooms are finished. A key the player took flies to it. It hides under a panel and under the `X` profiler. A scene (`SceneCamera`) hides the whole HUD, and `App/SceneInput` takes every key: Escape or half a second of jump leaves it.
 

@@ -24,8 +24,9 @@ public interface ICommandPlayer
 
     bool IsFlying { get; }
 
-    /// <summary>Moves the player so its feet stand at <paramref name="feet"/>.</summary>
-    void Teleport(Vector3 feet);
+    /// <summary>Moves the player so its feet stand at <paramref name="feet"/>, or refuses with the reason when it stands in
+    /// a chamber shut for a fight or would land in one.</summary>
+    bool TryTeleport(Vector3 feet, out string refusal);
 
     /// <summary>Puts up to <paramref name="count"/> of the block or item <paramref name="id"/> into the player's inventory
     /// and returns how many were accepted.</summary>

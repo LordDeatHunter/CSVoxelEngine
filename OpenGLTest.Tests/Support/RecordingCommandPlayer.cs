@@ -30,7 +30,18 @@ public sealed class RecordingCommandPlayer(string name, Vector3 feet) : ICommand
     /// <summary>Every grant, in order.</summary>
     public List<(ushort Id, int Count)> Given { get; } = [];
 
+    /// <summary>Why it may not be teleported now; empty when it may.</summary>
+    public string TeleportRefusal { get; set; } = "";
+
     public void Teleport(Vector3 feet) => Feet = feet;
+
+    public bool TryTeleport(Vector3 feet, out string refusal)
+    {
+        refusal = TeleportRefusal;
+        if (refusal.Length > 0) return false;
+        Teleport(feet);
+        return true;
+    }
 
     public int Give(ushort id, int count)
     {

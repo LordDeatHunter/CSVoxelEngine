@@ -1,0 +1,45 @@
+{
+  // The pharaoh's rise (seed 1337, Dynamic, the pyramid at cell (-1, -7)): a survival player steps into the burial chamber,
+  // the slab comes down in the doorway, the push along the hall to the dark throne, its eyes, its rise, the fight, and the
+  // doorway open again after its death. Run with VOXEL_TIME=147.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-964.5, 72.5, -7700.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "give", "block": "bronze_cap", "count": 1 },
+    { "op": "give", "block": "bronze_tunic", "count": 1 },
+    { "op": "give", "block": "bronze_gloves", "count": 1 },
+    { "op": "give", "block": "bronze_boots", "count": 1 },
+    { "op": "give", "block": "bronze_sword", "count": 1 },
+    { "op": "teleport", "pos": [-963.5, 32.5, -7875.5], "yaw": 90, "pitch": -4 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "doorway-open" },
+    // Out into the passage before the flight ends: on foot in the chamber the fight would begin
+    { "op": "teleport", "pos": [-963.5, 31.7, -7865.5], "yaw": -90, "pitch": -4 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "fly", "on": false },
+    { "op": "creative", "on": false },
+    { "op": "teleport", "pos": [-963.5, 31.7, -7872.5], "yaw": -90, "pitch": -4 },
+    { "op": "wait", "seconds": 0.75 },
+    { "op": "screenshot", "name": "slab-coming" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "slab-landing" },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "dark-throne" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "eyes-lit" },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "rising" },
+    { "op": "wait", "seconds": 0.9 },
+    { "op": "screenshot", "name": "risen" },
+    { "op": "wait", "seconds": 2.2 },
+    { "op": "look", "yaw": 90, "pitch": -4 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "sealed" },
+    { "op": "damage", "amount": 5000 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "slab-lifting" },
+    { "op": "wait", "seconds": 2.6 },
+    { "op": "screenshot", "name": "open-again" }
+  ]
+}

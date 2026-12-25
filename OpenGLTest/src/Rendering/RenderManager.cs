@@ -398,6 +398,9 @@ public class RenderManager : IDisposable
     /// <summary>The Lost Gardens' draws: gates and vines that move, and the small keys.</summary>
     internal GardenPass Garden { get; private set; }
 
+    /// <summary>The slab that seals a burial chamber, while it slides.</summary>
+    internal SealSlabPass SealSlab { get; private set; }
+
     /// <summary>The depth-only sun shadow passes: the near and far cascades' casters; owns the
     /// CHUNK_DRAW shadow program's uniform locations.</summary>
     internal ShadowPass Shadows { get; private set; }
@@ -699,6 +702,7 @@ public class RenderManager : IDisposable
         Statues = new StatuePasses(gl, this);
         Doors = new DoorPasses(gl, this);
         Garden = new GardenPass(gl, this);
+        SealSlab = new SealSlabPass(gl, this);
         ui = new UIRenderer(gl, textureAtlas, blockCubes, itemMeshes, atlasIsSrgb: true);
         // The damage numbers and names are laid out from the HUD's font; without one there is nothing to draw
         if (ui.DisplayFont is { } font)
@@ -1341,6 +1345,7 @@ public class RenderManager : IDisposable
         Statues.Dispose();
         Doors.Dispose();
         Garden.Dispose();
+        SealSlab.Dispose();
         Mobs.Dispose();
         worldShader.Dispose();
         _opaqueChunks.Shader.Dispose();

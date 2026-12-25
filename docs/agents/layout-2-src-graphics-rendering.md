@@ -906,6 +906,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   idle corner and the learned burst
         GrapplePass.cs         # every player's grappling hook: the textured rope segments and the hook model its item names
         GardenPass.cs          # a Lost Garden's moving gates and vines from their blocks' models, their hearts' pieces, the floating keys
+        SealSlabPass.cs        # a burial chamber's slab while it slides, each cell from its own block's model
         GliderPass.cs          # every player's open glider, and the local one's shadow
         ModelMeshes.cs         # the meshes and skins of the models items name for the hooks and gliders, loaded on first sight
         SpriteQuadBatch.cs     # a batch of textured world-space quads (shared with ArcanaWorksPass, GardenPanelPass)

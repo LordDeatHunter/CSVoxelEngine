@@ -229,6 +229,9 @@ public class World
 
     internal FloorConqueredEffects? ConqueredEffects { get; }
 
+    /// <summary>The slab of a burial chamber sliding shut and open (never built on a headless server).</summary>
+    internal Effects.Pyramid.ChamberSealEffects? ChamberSeals { get; }
+
     /// <summary>The Lost Gardens' puzzles' stars, dust and scratching (never on a server).</summary>
     private readonly GardenPuzzleEffects? _puzzleEffects;
 
@@ -343,6 +346,9 @@ public class World
 
     /// <summary>The scenes players are taken to watch (the authoritative side runs them).</summary>
     public SceneStage Stage { get; } = new();
+
+    /// <summary>Moves a player somewhere else for the game's own reasons (the authoritative side only).</summary>
+    internal PlayerCarrier Carrier { get; }
 
     /// <summary>The Lost Gardens' statues: what they hold, where they look and how they crumble; a client's mirrors its
     /// server's.</summary>
@@ -769,8 +775,13 @@ public class World
                 spillChest: (x, y, z, profile, state) => _chests.NotifyBlockRemoved(x, y, z, profile, state, _dropManager),
                 replaced: (x, y, z, before, after) => CollapseEffects?.OnCellChanged(x, y, z, before, after)));
             // The pyramids' own writer (its own frame budget); the conquests are the site lock on every world
+            Carrier = new PlayerCarrier(this);
             Pyramids = new PyramidManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
-                _falling, Edits.PopUnsupportedAt), _caveMobs);
+                _falling, Edits.PopUnsupportedAt,
+                replaced: (x, y, z, before, after) => ChamberSeals?.OnCellChanged(x, y, z, before, after)), _caveMobs)
+            {
+                FightHooks = new PharaohFightHooks(Stage, Carrier.Carry, (group, at) => Sounds.PlayAt(group, at)),
+            };
             Gardens = new GardenManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
                 _falling, Edits.PopUnsupportedAt), Stage);
             Statues = new GardenStatues(Gardens, _chunkManager, clientMode ? null : new TowerBlockWriter(_chunkManager,
@@ -797,6 +808,7 @@ public class World
             if (!serverMode)
             {
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
+                ChamberSeals = new Effects.Pyramid.ChamberSealEffects(Camera, _debris, _chunkManager);
                 _puzzleEffects = new GardenPuzzleEffects(this, _chunkManager, _fire, _debris);
                 GardenEffects = new Effects.Garden.GardenEffects(Camera, _chunkManager, Gardens, Sounds, _fire, _leaves,
                     () => LocalAnglerId);
@@ -1633,6 +1645,7 @@ public class World
         CollapseEffects?.Update((float)deltaTime);
         StatueCrumbles?.Update((float)deltaTime);
         ConqueredEffects?.Update((float)deltaTime);
+        ChamberSeals?.Update((float)deltaTime);
         _puzzleEffects?.Update((float)deltaTime);
         GardenEffects?.Update((float)deltaTime);
         Camera.Scene.Update((float)deltaTime);
@@ -1877,6 +1890,7 @@ public class World
             CollapseEffects?.Update((float)deltaTime);
             StatueCrumbles?.Update((float)deltaTime);
             ConqueredEffects?.Update((float)deltaTime);
+            ChamberSeals?.Update((float)deltaTime);
             _puzzleEffects?.Update((float)deltaTime);
             GardenEffects?.Update((float)deltaTime);
             Camera.Scene.Update((float)deltaTime);

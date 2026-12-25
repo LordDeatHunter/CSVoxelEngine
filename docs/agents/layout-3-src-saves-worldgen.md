@@ -271,6 +271,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         HeatField.cs           # the heat reaching a cell from warms blocks and lit fires: falloff, palette skip, wall line test
         WeatheringInputs.cs    # this frame's weather, daylight and lit fire cells, handed by World to the random tick
       Support/                 # SupportPop: pops what a changed cell no longer holds up (leaf decay, random tick)
+      PlayerCarrier.cs         # puts a player somewhere else for the game's reasons, off cart, mount and hook first
       MobDirector.cs           # World component: the per-frame mob job (the targets, the slime and goblin updates and
                                #   their damage, the blast shove, the mob list and its scenario spawn/damage seams,
                                #   the drain of status-effect block actions into the StatusEffectBlockWriter)
@@ -355,6 +356,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   pyramids" in layers-and-structures.md)
         PyramidManager.cs      # a record per visited pyramid; raises the pharaoh, wakes sarcophagi, runs the traps,
                                #   conquers on the pharaoh's death; the site lock (IsLocked); saves and the client's boxes
+        PharaohFight.cs        # one fight for the burial chamber: gathers, seals, times the rise, keeps in and out, ends
+        PharaohFightHooks.cs, PharaohFightState.cs  # what it asks of the world; how it stands after a frame
+        PharaohSceneShots.cs   # the three camera shots of the pharaoh's rise
+        BurialChamber.cs       # the chamber as its fight sees it: who is in it, the doorway, free places to stand
+        ChamberSeal.cs, SlabCell.cs  # the doorway's slab: shut, kept standing, opened row by row
         PyramidRecord.cs       # what a world remembers of a pyramid: conquered, risen sarcophagi, sprung traps
         PyramidTraps.cs        # one pyramid's traps on the authoritative side: dart, spike, crumble, sand, boulder, each
                                #   with a tell, set off by a player's step, hurting mobs too; the darts in flight

@@ -490,10 +490,12 @@ internal sealed class ClientSession
                 // ack it, at once, so the server takes positions again from the next state
                 var seq = reader.ReadInt();
                 var eye = reader.ReadVector3();
+                var yaw = reader.ReadFloat();
                 if (!float.IsFinite(eye.X) || !float.IsFinite(eye.Y) || !float.IsFinite(eye.Z))
                     throw new System.IO.InvalidDataException("player correction eye is not finite");
                 // A rider's correction moves its mount under it (Rides); anything else is a teleport
-                w.Rides.ApplyCorrection(eye);
+                if (float.IsFinite(yaw)) w.Camera.TestTeleport(eye, yaw, 0f);
+                else w.Rides.ApplyCorrection(eye);
                 netCorrectionAck = seq;
                 netStateTimer = NetworkConfig.NetPlayerStateSeconds;
                 // A waystone trip's landing: held there, facing away from the waystone, until this side's chunks are in

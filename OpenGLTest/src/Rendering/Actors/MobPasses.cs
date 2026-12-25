@@ -379,7 +379,7 @@ internal sealed class MobPasses : IDisposable
             if (ArmorOn(mob, rig.PartNames[i]) is { } armor && frustum.MayDraw(model, armor.Mesh.BoundsMin, armor.Mesh.BoundsMax))
                 Add(armor.Mesh, armor.Texture, model, light, look);
             if (frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax))
-                Add(mesh, rig.Texture, model, light, look);
+                Add(mesh, rig.SkinOf(mob), model, light, look);
         }
         GatherHeldItems(mob, rig, parts, frustum, light, effect, look);
     }
