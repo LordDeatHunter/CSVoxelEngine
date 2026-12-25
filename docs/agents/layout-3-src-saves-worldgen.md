@@ -399,6 +399,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           LivePuzzle.cs        # a puzzle's living half: Use, Step, Tick, Looks, FaceOf, its state
           LiveFlowerSequence.cs, LiveHiddenWall.cs, LiveCountingDials.cs, LiveStatueGifts.cs, LiveWatchedButton.cs,
                                #   LiveRootChannels.cs, LiveSafePath.cs, LiveTallClimb.cs, LiveWaterfall.cs: the kinds
+          ChannelFlow.cs, ChannelTileFlow.cs  # the root channels' water on its way: filling, draining, turning tiles, leaks
           IPuzzleStage.cs      # the world as a puzzle sees it: a sound, a drop, a cell, a body, a statue's hands
           IGardenRooms.cs, FinishedRooms.cs  # where a solved room is reported; the plain stand-in
         Restoration/           # restoring water at work, namespace VoxelEngine.Simulation.Garden.Restoration

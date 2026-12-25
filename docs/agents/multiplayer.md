@@ -298,7 +298,8 @@ touched, as garden, room, kind and a few bytes, `GardenPuzzleNetCodec`; sent who
 the reported body, and all looks are ordinary cell changes; `GardenPuzzleServerTests`. Version 196 adds the waterfall rooms and
 no frame: the petrified key is an ordinary drop thrown by an ordinary intent, and a client shows a thing soaking off its
 mirrored drops; `GardenWaterfallServerTests`. Version 197 adds five kinds, which changes the layout every client builds for
-itself). The intent protocol came with version 3: a client
+itself, as does version 201, the planter and basin of the root channels, whose water runs on each side from the turns alone,
+`GardenPuzzles.UpdateMirror`). The intent protocol came with version 3: a client
 never writes a cell (the old raw `BlockEdit` is retired and refused), every intent carries a
 per-player sequence id, and `InventoryState` carries the id of the newest intent it reflects.
 Version 4 added the status payload of `PlayerStatus`, the
