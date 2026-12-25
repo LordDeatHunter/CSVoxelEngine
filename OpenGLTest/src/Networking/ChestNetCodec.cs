@@ -10,8 +10,8 @@ namespace VoxelEngine.Networking;
 /// <summary>
 /// The wire forms of the chest messages (GL-free). A <see cref="NetMessage.ChestOpen"/> carries a <see cref="ChestTarget"/>
 /// (a cart id, 0 for a chest block, then the cell); a
-/// <see cref="NetMessage.ChestMove"/> a <see cref="ChestMove"/> (the reader refuses an unknown kind, and clamps a count
-/// to the range a slot can hold); a <see cref="NetMessage.ChestContents"/> answer is either "closed" or the open chest's
+/// <see cref="NetMessage.ChestMove"/> a <see cref="ChestMove"/> (the reader refuses an unknown kind, and reads a negative
+/// count as 0, everything); a <see cref="NetMessage.ChestContents"/> answer is either "closed" or the open chest's
 /// target and contents, the contents as the same JSON shape a saved chest uses (<see cref="StationSaveData.ChestData"/>), so item names and
 /// every tool or gear component survive the trip.
 /// </summary>
@@ -59,7 +59,9 @@ public static class ChestNetCodec
         var slot = reader.ReadInt();
         var id = kind == ChestMoveKind.DepositStack ? reader.ReadId() : reader.ReadInt();
         var count = reader.ReadInt();
-        return new ChestMove(kind, slot, id, System.Math.Clamp(count, 0, ChestConfig.MaxStack));
+        // A count is only ever cut down by what is there (a slot, the player's pool, the room on the other side), which
+        // the move's own rules judge; a deposit from a pool may ask for more than one chest stack
+        return new ChestMove(kind, slot, id, System.Math.Max(0, count));
     }
 
     /// <summary>Writes a <see cref="NetMessage.ChestFilterMatches"/> body: how many cells, then each.</summary>

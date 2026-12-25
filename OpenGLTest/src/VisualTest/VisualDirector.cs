@@ -624,6 +624,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
             }
 
+            case "amount":
+                RunUi("amount", u => u.Amount(step.Action!, step.Action == "wheel" ? step.Row : step.Row - 1, step.Text));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} amount {step.Action} {step.Text}");
+                Advance();
+                break;
+
             case "chestrow":
                 RunUi("chestrow", u => u.PickChestRow(step.Row - 1, step.On));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} chest row {step.Row}");

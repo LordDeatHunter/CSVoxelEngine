@@ -59,6 +59,13 @@ public interface IScenarioUi
     /// <paramref name="all"/>) into the inventory.</summary>
     void PickChestRow(int row, bool all);
 
+    /// <summary>Drives the "how many?" popup as a player's shift-click or Shift+Q does: <c>take</c> a chest row,
+    /// <c>deposit</c> or <c>throw</c> an inventory list row (0-based <paramref name="row"/>, opened at the scripted
+    /// pointer), <c>type</c> the digits of <paramref name="text"/>, <c>press</c> one of its buttons (<c>one</c>,
+    /// <c>half</c>, <c>all</c>, <c>cancel</c>, <c>confirm</c>) or <c>wheel</c> it <paramref name="row"/> notches up
+    /// (down when negative).</summary>
+    void Amount(string action, int row, string? text);
+
     /// <summary>
     /// Drives the waystone screen: <c>open</c> right-clicks the waystone at <paramref name="cell"/> (discovering it),
     /// <c>confirm</c> and <c>rename</c> press the popup's buttons, <c>type</c> types <paramref name="text"/> into the

@@ -38,6 +38,8 @@ public sealed class InventoryIntentTests
         Assert.Equal(InventoryIntent.Drop(true), RoundTrip(InventoryIntent.Drop(true)));
         Assert.Equal(InventoryIntent.DropItem(200, 0, true), RoundTrip(InventoryIntent.DropItem(200, 0, true)));
         Assert.Equal(InventoryIntent.DropItem(200, 70001, false), RoundTrip(InventoryIntent.DropItem(200, 70001, false)));
+        // A chosen count crosses whole, past any one chest stack
+        Assert.Equal(InventoryIntent.DropItem(200, 0, 1234), RoundTrip(InventoryIntent.DropItem(200, 0, 1234)));
         Assert.Equal(InventoryIntent.EquipStackable(4, 200), RoundTrip(InventoryIntent.EquipStackable(4, 200)));
         Assert.Equal(InventoryIntent.EquipTool(9, 31), RoundTrip(InventoryIntent.EquipTool(9, 31)));
         Assert.Equal(InventoryIntent.MoveSlot(2, 7), RoundTrip(InventoryIntent.MoveSlot(2, 7)));

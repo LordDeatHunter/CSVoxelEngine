@@ -3,6 +3,7 @@ using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Rendering;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.UI.AmountMenu;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -66,21 +67,50 @@ internal sealed class RowDragInput(
 
     /// <summary>
     /// The Q key over the open panel: throws one unit of what the pointer is on (a listed row, a hotbar slot or a worn
-    /// piece) onto the ground, or all of it when <paramref name="wholeStack"/>. A creative catalog row the player owns
-    /// none of is granted one first, as a drag of it is. A chest's rows and a lifted drag throw nothing.
+    /// piece) onto the ground, all of it when <paramref name="wholeStack"/> (Ctrl), or with <paramref name="ask"/> (Shift)
+    /// opens the amount popup on a stack of more than one. A creative catalog row the player owns none of is granted one
+    /// first, as a drag of it is. A chest's rows and a lifted drag throw nothing.
     /// </summary>
-    internal void ThrowHovered(bool wholeStack)
+    internal void ThrowHovered(bool wholeStack, bool ask)
     {
         if (inventoryView.Drag is { Lifted: true } || Program.ActiveWorld is not { } world) return;
         if (panel.PointerWindow() is not { } window || HeldAt(world, window) is not { } item) return;
+        ThrowItem(world, item, wholeStack ? int.MaxValue : 1, ask ? renderManager.Ui.ToCanvas(window) : null);
+    }
+
+    /// <summary>
+    /// Throws <paramref name="count"/> units of the player's <paramref name="item"/> (a tool or piece of gear goes whole),
+    /// or, given an <paramref name="askAt"/> canvas point, opens the amount popup there on a stack of more than one.
+    /// </summary>
+    internal void ThrowItem(World world, InventoryPanelInput.RowEntry item, int count, Vector2? askAt)
+    {
         var inventory = world.Inventory;
         EnsureOwned(world, item.Id, item.ToolInstance);
         var instance = item.ToolInstance != 0 ? item.ToolInstance : RowEquip.FirstInstanceOf(inventory, item.Id);
-        if (instance == 0 && inventory.CountFor(item.Id) <= 0) return;
+        var held = inventory.CountFor(item.Id);
+        if (instance == 0 && held <= 0) return;
         inventoryView.Drag = null;
-        if (inventoryView.SelectedToolInstance == instance) inventoryView.SelectedToolInstance = 0;
-        if (!session.SendInventoryIntent(InventoryIntent.DropItem(item.Id, instance, wholeStack)))
-            world.Throws.ThrowItem(item.Id, instance, wholeStack);
+        if (instance == 0 && askAt is { } anchor && held > 1)
+        {
+            panel.Amount.Open(AmountPurpose.Throw, item.Id, -1, held, anchor);
+            return;
+        }
+        if (instance != 0)
+        {
+            if (inventoryView.SelectedToolInstance == instance) inventoryView.SelectedToolInstance = 0;
+            Send(world, item.Id, instance, 1);
+        }
+        else Throw(world, item.Id, count);
+    }
+
+    /// <summary>Throws <paramref name="count"/> units of the stackable <paramref name="id"/>: applied here in singleplayer,
+    /// sent as the intent the server clamps to what the player holds when connected (the amount popup's THROW).</summary>
+    internal void Throw(World world, ushort id, int count) => Send(world, id, 0, count);
+
+    private void Send(World world, ushort id, int instance, int count)
+    {
+        if (!session.SendInventoryIntent(InventoryIntent.DropItem(id, instance, count)))
+            world.Throws.ThrowItem(id, instance, count);
     }
 
     // The player's own item under the pointer: a hotbar slot's, a worn piece or a listed row's; null off them all
@@ -161,7 +191,7 @@ internal sealed class RowDragInput(
             if (DepositRefused(world)) return;
             var instance = inventory.ToolInstanceAt(from);
             if (instance != 0) panel.Chest.DepositInstance(instance);
-            else panel.Chest.DepositStack(inventory.IdAt(from), wholeStack: true);
+            else panel.Chest.DepositStack(inventory.IdAt(from), 0);
             return;
         }
 
@@ -196,7 +226,7 @@ internal sealed class RowDragInput(
         if (renderManager.Ui.Hud.HotbarSlotAt(window) is { } hotbarSlot and >= 0)
             panel.Chest.WithdrawToHotbar(world, slot, hotbarSlot);
         else if (InventoryPanelLayout.IsOverInventory(canvas, screen))
-            panel.Chest.Withdraw(world, slot, all: true);
+            panel.Chest.Withdraw(world, slot, 0);
     }
 
     // A creative player's chest deposit is refused (it owns everything); a lantern still takes the fuel it is given
@@ -209,7 +239,7 @@ internal sealed class RowDragInput(
         if (DepositRefused(world)) return;
         if (drag.ToolInstance != 0) panel.Chest.DepositInstance(drag.ToolInstance);
         else if (world.Inventory.CountFor(drag.Id) > 0 && !Inventory.IsInstanceKind(drag.Id))
-            panel.Chest.DepositStack(drag.Id, wholeStack: true);
+            panel.Chest.DepositStack(drag.Id, 0);
     }
 
     // The open chest's slot under the pointer and its contents, or null when no chest row is there

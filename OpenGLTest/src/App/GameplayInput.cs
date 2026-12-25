@@ -274,6 +274,9 @@ internal sealed class GameplayInput
     private bool CtrlHeld => inputManager.Keyboard?.IsKeyPressed(Key.ControlLeft) == true
                              || inputManager.Keyboard?.IsKeyPressed(Key.ControlRight) == true;
 
+    private bool ShiftHeld => inputManager.Keyboard?.IsKeyPressed(Key.ShiftLeft) == true
+                              || inputManager.Keyboard?.IsKeyPressed(Key.ShiftRight) == true;
+
     /// <summary>The playing frame's input after the network pump: from the input shell through the pause-gated world update. <paramref name="w"/> is the playing world.</summary>
     internal void Update(World w, double deltaTime)
     {
@@ -344,6 +347,9 @@ internal sealed class GameplayInput
         {
             if (chatView.IsOpen)
                 chatView.Close();
+            // The amount popup closes before the panel under it
+            else if (panelInput.Amount.IsOpen)
+                panelInput.Amount.Close();
             else if (inventoryView.IsOpen)
                 panelInput.SetInventoryOpen(false);
             else if (arcanaInput.IsOpen)
@@ -463,10 +469,11 @@ internal sealed class GameplayInput
             // F swaps the selected slot with the offhand, once per press
             if (fPressed && !fWasPressed) RequestSwapHands();
         }
-        // With the panel open, Q throws the item under the pointer instead, and Ctrl (crouch) + Q all of it
+        // With the panel open, Q throws the item under the pointer instead, Ctrl (crouch) + Q all of it and Shift + Q
+        // asks how many (the amount popup, which then owns the keyboard so Q rests)
         else if (qPressed && !qWasPressed && inventoryView.IsOpen && inventoryView.Focus == InventoryFocus.None
                  && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed)
-            panelInput.RowDrag.ThrowHovered(CtrlHeld);
+            panelInput.RowDrag.ThrowHovered(CtrlHeld, ask: !CtrlHeld && ShiftHeld);
         // The latch tracks the key every frame, gated or not: a Q typed into the chat or the search
         // field must not read as a fresh press the moment the field lets the keyboard go.
         qWasPressed = qPressed;
@@ -640,6 +647,7 @@ internal sealed class GameplayInput
         ChestFilter.Update(w);
         Fishing.Update(w);
         panelInput.Chest.Update(w);
+        panelInput.Amount.Update(w);
         if (!rightHeld && (PanelOpen || pauseMenuView.IsOpen || chatView.IsOpen || downed))
         {
             if (w.Throws.IsThrowCharging) w.Throws.CancelThrowCharge();

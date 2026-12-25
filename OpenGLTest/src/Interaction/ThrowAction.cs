@@ -197,19 +197,20 @@ internal sealed class ThrowAction
     /// inventory, not from the server's camera. Returns whether anything was thrown.
     /// </summary>
     internal bool ThrowSelected(bool wholeStack, Vector3 eye, Vector3 forward, Inventory inventory) =>
-        ThrowItem(inventory.SelectedBlockId, inventory.SelectedToolInstance, wholeStack, eye, forward, inventory);
+        ThrowItem(inventory.SelectedBlockId, inventory.SelectedToolInstance, wholeStack ? int.MaxValue : 1, eye, forward,
+            inventory);
 
     /// <summary>Throws an item of the local player's inventory, in hand or not (the Q key over the open [E] panel).</summary>
-    internal void ThrowItem(ushort id, int instance, bool wholeStack) =>
-        ThrowItem(id, instance, wholeStack, Camera.Position, Camera.ViewDirection, Inventory);
+    internal void ThrowItem(ushort id, int instance, int count) =>
+        ThrowItem(id, instance, count, Camera.Position, Camera.ViewDirection, Inventory);
 
     /// <summary>
-    /// Throws the tool or gear <paramref name="instance"/>, or for 0 one unit (all of them when
-    /// <paramref name="wholeStack"/>) of the stackable <paramref name="id"/>, out of <paramref name="inventory"/>. A worn
-    /// piece comes off. Returns whether anything was thrown: false for what the inventory does not hold, so a server
-    /// may pass a client's word straight in.
+    /// Throws the tool or gear <paramref name="instance"/>, or for 0 up to <paramref name="count"/> units of the
+    /// stackable <paramref name="id"/>, out of <paramref name="inventory"/>. A worn piece comes off. Returns whether
+    /// anything was thrown: false for what the inventory does not hold or a count under one, so a server may pass a
+    /// client's word straight in (it never throws more than is held).
     /// </summary>
-    internal bool ThrowItem(ushort id, int instance, bool wholeStack, Vector3 eye, Vector3 forward, Inventory inventory)
+    internal bool ThrowItem(ushort id, int instance, int count, Vector3 eye, Vector3 forward, Inventory inventory)
     {
         if (!IsPlaying) return false;
 
@@ -225,7 +226,7 @@ internal sealed class ThrowAction
         }
 
         // Spent first, so only what really left the pool drops
-        var units = inventory.Remove(id, wholeStack ? int.MaxValue : 1);
+        var units = inventory.Remove(id, count);
         for (var i = 0; i < units; i++)
             _dropManager.SpawnAt(id, eye + forward * 0.6f, forward * 4f + Vector3.UnitY * 1.5f,
                 PlayerConfig.ThrownPickupDelaySeconds);

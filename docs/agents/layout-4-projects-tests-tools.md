@@ -319,6 +319,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Status/                      # the status effect set, the Apply API, the speed factors and the block rule and writer
   UI/                          # the canvas, settings, scroll lists, text wrap, the rarity style table and the
                                #   rarity chrome twin (RarityStyleTests, RarityChromeTests)
+    AmountMenu/                # the "how many?" popup's count clamps, typing and slider, and its place on the canvas (AmountMenuViewTests)
     Riding/                    # the mount's HUD card stays on screen, in the hotbar's band and clear of every slot (MountCardLayoutTests)
     Hud/                       # chat (its log layout and link hit-test: ChatLogLayoutTests), clock, compass, hit marker,
                                #   hotbar feedback, toasts, tooltips, the look label, screenshot paths, the liquid bars (LiquidBarTests)

@@ -5,6 +5,8 @@ using VoxelEngine.Platform;
 using VoxelEngine.Railway;
 using VoxelEngine.Rendering;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Lanterns;
+using VoxelEngine.UI.AmountMenu;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -145,8 +147,8 @@ internal sealed class ChestInput
     }
 
     /// <summary>
-    /// A left click while the chest panel is up: the search field takes focus, a row of the chest moves its stack into the
-    /// inventory (one unit, or the whole slot with shift held). True when the click was on the card and is spent.
+    /// A left click while the chest panel is up: the search field takes focus, a row of the chest moves one unit into the
+    /// inventory, or with shift held asks how many (<see cref="AskTake"/>). True when the click was on the card and is spent.
     /// </summary>
     internal bool HandleClick(Vector2 windowPosition)
     {
@@ -174,8 +176,9 @@ internal sealed class ChestInput
 
         var rows = view.Rows();
         var offset = ChestCardLayout.ClampedOffset(view.ScrollOffset, rows.Count, screen);
-        if (ChestCardLayout.RowAt(point, screen, offset, rows.Count) is { } row)
-            Send(world, ChestMove.Withdraw(rows[row], ShiftHeld ? 0 : 1));
+        if (ChestCardLayout.RowAt(point, screen, offset, rows.Count) is not { } row) return true;
+        if (ShiftHeld) AskTake(world, rows[row], point);
+        else Send(world, ChestMove.Withdraw(rows[row], 1));
         return true;
     }
 
@@ -192,20 +195,54 @@ internal sealed class ChestInput
         return true;
     }
 
-    /// <summary>Moves one unit (the whole slot when <paramref name="all"/>) out of a chest slot into the inventory;
-    /// the scenario runner's click on a chest row.</summary>
-    internal void Withdraw(World world, int slot, bool all) => Send(world, ChestMove.Withdraw(slot, all ? 0 : 1));
+    /// <summary>Moves <paramref name="count"/> units (0 = the whole slot) out of a chest slot into the inventory: a
+    /// click on a chest row, the amount popup's TAKE and the scenario runner's chest row.</summary>
+    internal void Withdraw(World world, int slot, int count) => Send(world, ChestMove.Withdraw(slot, count));
+
+    /// <summary>
+    /// The shift-click on a chest row: a stack of more than one opens the amount popup beside the canvas point
+    /// <paramref name="anchor"/>; a single unit, or a tool or piece of gear, moves at once.
+    /// </summary>
+    internal void AskTake(World world, int slot, Vector2 anchor)
+    {
+        if (world.ChestPanel.Contents is not { } chest || slot < 0 || slot >= chest.SlotCount || chest[slot].IsEmpty) return;
+        var item = chest[slot];
+        if (item.Instance != null || item.Count <= 1) Withdraw(world, slot, 0);
+        else panel.Amount.Open(AmountPurpose.Take, item.Id, slot, item.Count, anchor);
+    }
 
     /// <summary>Moves a whole chest slot into the inventory and shows it in the hotbar slot it was dropped on.</summary>
     internal void WithdrawToHotbar(World world, int slot, int hotbarSlot) =>
         Send(world, ChestMove.WithdrawToHotbar(slot, hotbarSlot));
 
-    /// <summary>Moves a stackable from the inventory into the open chest: one unit, or all of it with shift or when
-    /// <paramref name="wholeStack"/> asks (a hotbar drag).</summary>
-    internal void DepositStack(ushort id, bool wholeStack = false)
+    /// <summary>Moves <paramref name="count"/> units (0 = all of them) of a stackable from the inventory into the open
+    /// chest: a hotbar or row drag moves all, the amount popup's DEPOSIT its count.</summary>
+    internal void DepositStack(ushort id, int count)
     {
         if (ActiveWorld is not { } world || !world.ChestPanel.IsOpen) return;
-        Send(world, ChestMove.DepositStack(id, wholeStack || ShiftHeld ? 0 : 1));
+        Send(world, ChestMove.DepositStack(id, count));
+    }
+
+    /// <summary>
+    /// A click on an inventory row of a stackable while the chest is open: one unit goes in, or with shift held the
+    /// amount popup asks how many (<see cref="AskDeposit"/>).
+    /// </summary>
+    internal void ClickDeposit(ushort id, Vector2 anchor)
+    {
+        if (ShiftHeld) AskDeposit(id, anchor);
+        else DepositStack(id, 1);
+    }
+
+    /// <summary>The shift-click on an inventory row of a stackable: more than one held opens the amount popup beside the
+    /// canvas point <paramref name="anchor"/>, a single unit goes in at once.</summary>
+    internal void AskDeposit(ushort id, Vector2 anchor)
+    {
+        if (ActiveWorld is not { } world || !world.ChestPanel.IsOpen) return;
+        // A lantern takes fuel only: nothing to ask about the rest
+        if (world.ChestPanel.LanternInstance != null && !LanternState.Accepts(id)) return;
+        var held = world.Inventory.CountFor(id);
+        if (held <= 1) DepositStack(id, 0);
+        else panel.Amount.Open(AmountPurpose.Deposit, id, -1, held, anchor);
     }
 
     /// <summary>Moves a tool or piece of gear from the inventory into the open chest.</summary>

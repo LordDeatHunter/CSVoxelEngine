@@ -1,0 +1,50 @@
+{
+  // The "how many?" popup: run with VOXEL_SCRIPT=visual-examples/amount-menu.json VOXEL_TIME=147 from OpenGLTest/. Shots
+  // land in visual/amount-menu/. On a flat test world, opens a wooden chest, deposits a typed count of flint (the
+  // shift-click on an inventory row), takes half of it back (the shift-click on a chest row) and throws a wheeled count
+  // with Shift+Q, filming each popup and what it moved.
+  "testWorld": { "floor": { "top": 20 } },
+  "steps": [
+    { "op": "teleport", "pos": [0.5, 22.7, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "give", "block": "item/flint", "count": 64 },
+    { "op": "setblock", "pos": [0, 21, -3], "block": "wooden_chest", "state": 1 },
+    { "op": "wait", "seconds": 1 },
+
+    { "op": "chest", "pos": [0, 21, -3] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "search", "text": "flint", "clear": true },
+    { "op": "hover", "pos": [520, 330] },
+    { "op": "amount", "action": "deposit", "row": 1 },
+    { "op": "amount", "action": "type", "text": "25" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "deposit-popup" },
+    { "op": "amount", "action": "press", "text": "confirm" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "deposit-done" },
+
+    { "op": "hover", "pos": [1250, 400] },
+    { "op": "amount", "action": "take", "row": 1 },
+    { "op": "amount", "action": "press", "text": "half" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "take-popup" },
+    { "op": "amount", "action": "press", "text": "confirm" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "take-done" },
+
+    { "op": "chest", "open": false },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "hover", "pos": [520, 330] },
+    { "op": "amount", "action": "throw", "row": 1 },
+    { "op": "amount", "action": "press", "text": "one" },
+    { "op": "amount", "action": "wheel", "row": 9 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "throw-popup" },
+    { "op": "amount", "action": "press", "text": "confirm" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "throw-done" },
+    { "op": "panel", "open": false },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "throw-drops" }
+  ]
+}

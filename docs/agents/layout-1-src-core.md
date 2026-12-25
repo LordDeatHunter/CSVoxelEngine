@@ -31,6 +31,8 @@ OpenGLTest/
                                #   and the HUD's frame counter (CountFrame, ShownFps)
       SignInput.cs             # the sign's edit screen input (built by GameplayInput): opens on an empty hand's right-click, types,
                                #   DONE or Escape writes the sign (sent as SignWrite when connected)
+      AmountMenuInput.cs       # the "how many?" popup's input (built by InventoryPanelInput): opened by a shift-click on a chest or
+                               #   inventory row or Shift+Q, its slider, wheel, keys and buttons, the confirmed chest move or throw
       ChestFilterInput.cs      # the magnifying glass's chest search input (built by GameplayInput): CONFIRM, CLEAR, Enter
       SideConfigInput.cs       # the wrench's side configuration input (built by GameplayInput): open on a wrench's right-click,
                                #   role and LINKED/CUT clicks applied (and sent as a SideConfig intent when connected), closes

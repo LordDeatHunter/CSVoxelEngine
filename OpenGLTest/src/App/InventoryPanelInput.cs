@@ -37,6 +37,7 @@ internal sealed class InventoryPanelInput
         textKeys = new TextFieldKeys(inputManager);
         Chest = new ChestInput(inputManager, renderManager, inventoryView, session, this);
         RowDrag = new RowDragInput(renderManager, inventoryView, session, this);
+        Amount = new AmountMenuInput(renderManager, inventoryView, this);
         Crafting = new CraftingPanelInput(renderManager, inventoryView, session, textKeys);
     }
 
@@ -56,6 +57,9 @@ internal sealed class InventoryPanelInput
 
     /// <summary>Dragging a listed row onto a hotbar or equipment slot.</summary>
     internal RowDragInput RowDrag { get; }
+
+    /// <summary>The "how many?" popup a shift-click or Shift+Q opens over the panel.</summary>
+    internal AmountMenuInput Amount { get; }
 
     private World? ActiveWorld => Program.ActiveWorld;
 
@@ -103,8 +107,8 @@ internal sealed class InventoryPanelInput
     internal HoverTooltip? HoveredTooltip()
     {
         if (!inventoryView.IsOpen || pauseMenuView.IsOpen || PointerWindow() is not { } position) return null;
-        // A dragged row rides the pointer; a tooltip would cover the slot it is aimed at
-        if (inventoryView.Drag is { Lifted: true }) return null;
+        // A dragged row rides the pointer; a tooltip would cover the slot it is aimed at (and the amount popup's controls)
+        if (inventoryView.Drag is { Lifted: true } || Amount.IsOpen) return null;
         var world = ActiveWorld;
         if (world == null || renderManager == null) return null;
         var inventory = world.Inventory;
@@ -233,6 +237,7 @@ internal sealed class InventoryPanelInput
         inventoryView.IsOpen = open;
         if (!open)
         {
+            Amount.Close();
             Chest.Close();
             inventoryView.ClearSelection();
             // The search text stays for the next opening; only the keyboard focus drops
@@ -294,6 +299,11 @@ internal sealed class InventoryPanelInput
     /// <summary>Types one printable character into the focused inventory field.</summary>
     internal void HandleInventoryType(char c)
     {
+        if (inventoryView.Focus == InventoryFocus.AmountMenu)
+        {
+            Amount.Type(c);
+            return;
+        }
         if (inventoryView.Focus == InventoryFocus.ChestSearch)
         {
             Chest.Type(c);
@@ -314,6 +324,12 @@ internal sealed class InventoryPanelInput
     /// polled panel toggle, so one press never does two things.</summary>
     internal void HandleInventoryKey(Key key)
     {
+        // The amount popup owns every key while it is up, Tab included
+        if (inventoryView.Focus == InventoryFocus.AmountMenu)
+        {
+            Amount.HandleKey(key);
+            return;
+        }
         if (key == Key.Tab)
         {
             inventoryView.CycleFocus(Chest.IsOpen, back: textKeys.ShiftHeld);
@@ -560,12 +576,26 @@ internal sealed class InventoryPanelInput
         ApplyRowClick(row, list, world.Inventory, creative, Vector2.Zero);
     }
 
+    /// <summary>What the survival inventory list's row <paramref name="row"/> (0-based, a search result while searching)
+    /// names; the scenario runner's amount steps.</summary>
+    internal RowEntry ListedRow(int row)
+    {
+        var inventory = (ActiveWorld ?? throw new InvalidOperationException("No world to read a row of.")).Inventory;
+        var list = CurrentList(inventory, creative: false);
+        if (list.Hits != null)
+            return row >= 0 && row < list.Hits.Count ? new RowEntry(list.Hits[row].Id, list.Hits[row].ToolInstance)
+                : throw new InvalidOperationException($"Row {row + 1} is not listed ({list.Hits.Count} results).");
+        var rows = InventoryTabs.Entries(inventory, inventoryView.ListedCategories());
+        return row >= 0 && row < rows.Count ? new RowEntry(rows[row].Id, rows[row].InstanceId)
+            : throw new InvalidOperationException($"Row {row + 1} is not listed ({rows.Count} rows).");
+    }
+
     // What a click on a listed row does, by what the list holds: a search hit acts (in creative an item hit is a
     // catalog row, like the list's), a creative row is a button at the click, and a plain row picks its item or tool
     // instance. A left click never equips a row; that is the right-click's (HandleInventoryRightClick).
     private void ApplyRowClick(int row, ListState list, Inventory inventory, bool creative, Vector2 position)
     {
-        if (TryDepositRow(row, list, inventory, creative)) return;
+        if (TryDepositRow(row, list, inventory, creative, renderManager.Ui.ToCanvas(position))) return;
         if (list.Hits != null)
         {
             if (row >= list.Hits.Count) return;
@@ -602,9 +632,9 @@ internal sealed class InventoryPanelInput
     }
 
     // With a chest open, a click on the inventory list moves what the row holds into the chest instead of picking it:
-    // one unit of a stackable (all of it with shift), or the whole tool or piece of gear. The creative catalog keeps its
-    // own clicks.
-    private bool TryDepositRow(int row, ListState list, Inventory inventory, bool creative)
+    // one unit of a stackable (with shift, the amount popup beside the canvas point anchor asks how many), or the whole
+    // tool or piece of gear. The creative catalog keeps its own clicks.
+    private bool TryDepositRow(int row, ListState list, Inventory inventory, bool creative, Vector2 anchor)
     {
         if (!Chest.IsOpen || creative) return false;
         if (list.Hits != null)
@@ -612,13 +642,13 @@ internal sealed class InventoryPanelInput
             if (row >= list.Hits.Count) return false;
             var hit = list.Hits[row];
             if (hit.ToolInstance > 0) Chest.DepositInstance(hit.ToolInstance);
-            else if (inventory.CountFor(hit.Id) > 0 && !Inventory.IsInstanceKind(hit.Id)) Chest.DepositStack(hit.Id);
+            else if (inventory.CountFor(hit.Id) > 0 && !Inventory.IsInstanceKind(hit.Id)) Chest.ClickDeposit(hit.Id, anchor);
             return true;
         }
         var listed = InventoryTabs.Entries(inventory, inventoryView.ListedCategories());
         if (row >= listed.Count) return true;
         if (listed[row].InstanceId != 0) Chest.DepositInstance(listed[row].InstanceId);
-        else Chest.DepositStack(listed[row].Id);
+        else Chest.ClickDeposit(listed[row].Id, anchor);
         return true;
     }
 
@@ -667,7 +697,7 @@ internal sealed class InventoryPanelInput
     /// NEARBY CHESTS, a filter tab, a side page tab or a craft card control): what the button click sounds answer to. Rows
     /// and slots are not buttons; picking and equipping have their own sounds.</summary>
     internal bool OverButton(Vector2 position) =>
-        OverStackButton(position) || renderManager.Ui.Panel.FilterAt(position) != null
+        Amount.IsOpen ? Amount.OverButton(position) : OverStackButton(position) || renderManager.Ui.Panel.FilterAt(position) != null
         || !Chest.IsOpen && Crafting.OverButton(position);
 
     private bool OverStackButton(Vector2 position) =>

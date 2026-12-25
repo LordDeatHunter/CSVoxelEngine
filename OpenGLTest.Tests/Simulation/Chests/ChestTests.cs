@@ -402,7 +402,7 @@ public sealed class ChestTests
     }
 
     [Fact]
-    public void TheWireRefusesAnUnknownMoveKindAndClampsAnAbsurdCount()
+    public void TheWireRefusesAnUnknownMoveKindAndReadsANegativeCountAsEverything()
     {
         using var writer = new PacketWriter(NetMessage.ChestMove);
         writer.Write((byte)9);
@@ -413,11 +413,11 @@ public sealed class ChestTests
         Assert.Equal(NetMessage.ChestMove, bad.Message);
         Assert.Throws<System.IO.InvalidDataException>(() => ChestNetCodec.ReadMove(bad));
 
-        using var big = new PacketWriter(NetMessage.ChestMove);
-        ChestNetCodec.WriteMove(big, ChestMove.Withdraw(1, int.MaxValue));
-        using var read = new PacketReader(big.ToArray());
+        using var negative = new PacketWriter(NetMessage.ChestMove);
+        ChestNetCodec.WriteMove(negative, ChestMove.Withdraw(1, int.MinValue));
+        using var read = new PacketReader(negative.ToArray());
         Assert.Equal(NetMessage.ChestMove, read.Message);
-        Assert.Equal(ChestConfig.MaxStack, ChestNetCodec.ReadMove(read).Count);
+        Assert.Equal(ChestMove.Withdraw(1, 0), ChestNetCodec.ReadMove(read));
     }
 
     [Fact]

@@ -116,7 +116,7 @@ internal sealed class InputEvents
                 // A right-click on an [E] panel row equips it; the world's use and place stand aside while it is open.
                 // A press that began in the world (a chest it just opened) never equips on its release.
                 if (inventoryView.IsOpen && _rightPressedOnPanel && !chatView.IsOpen && !waystoneInput.IsOpen && !arcanaInput.IsOpen
-                    && inputManager.Mouse != null)
+                    && !panelInput.Amount.IsOpen && inputManager.Mouse != null)
                     panelInput.HandleInventoryRightClick(inputManager.Mouse.Position);
                 break;
             // Only a drawn link is clickable, and the click never reaches the world: mining, use and the middle
@@ -157,6 +157,10 @@ internal sealed class InputEvents
                 break;
             case MouseButton.Left when arcanaInput.IsOpen && inputManager.Mouse != null:
                 arcanaInput.HandleRelease(inputManager.Mouse.Position);
+                break;
+            // The amount popup over the panel takes every left release while it is up
+            case MouseButton.Left when inventoryView.IsOpen && panelInput.Amount.IsOpen && inputManager.Mouse != null:
+                panelInput.Amount.HandleRelease(inputManager.Mouse.Position);
                 break;
             case MouseButton.Left when inventoryView.IsOpen && inputManager.Mouse != null:
             {
@@ -217,6 +221,10 @@ internal sealed class InputEvents
         if (button == MouseButton.Right) _rightPressedOnPanel = inventoryView.IsOpen;
         switch (Screen)
         {
+            case AppScreen.Playing when inventoryView.IsOpen && panelInput.Amount.IsOpen && !pauseMenuView.IsOpen
+                                        && button == MouseButton.Left && inputManager.Mouse != null:
+                panelInput.Amount.HandlePress(inputManager.Mouse.Position);
+                return;
             case AppScreen.Playing when inventoryView.IsOpen && !pauseMenuView.IsOpen
                                                              && button == MouseButton.Left && inputManager.Mouse != null:
                 panelInput.HandleInventoryScrollbarPress(inputManager.Mouse.Position);
@@ -327,6 +335,13 @@ internal sealed class InputEvents
                 break;
             case true when !pauseMenuView.IsOpen && inputManager.Mouse != null:
             {
+                // The amount popup takes the wheel while it is up: up for more, ten at a time with shift
+                if (panelInput.Amount.IsOpen)
+                {
+                    panelInput.Amount.HandleScroll(_wheelSteps.Add(wheel.Y), inputManager.Keyboard?.IsKeyPressed(Key.ShiftLeft) == true
+                                                             || inputManager.Keyboard?.IsKeyPressed(Key.ShiftRight) == true);
+                    break;
+                }
                 // The wheel scrolls the list only while hovering it; wheel.Y > 0 is toward the top.
                 if (panelInput.Chest.HandleScroll(inputManager.Mouse.Position, wheel.Y)) break;
                 var canvas = renderManager.Ui.ScreenSize;

@@ -44,6 +44,12 @@ ahead of it, while the player keeps aiming along its own look, so a cast is film
 (`ChestLids.Wobble`; ignored while its lid is open or moving), which nothing in play triggers yet;
 `visual-examples/chests.json` films it with the lid's open and close.
 
+`amount` (`{ "op": "amount", "action": "take", "row": 1 }`) drives the "how many?" popup (`AmountMenuInput`) as a player
+does: `take` a 1-based chest row, `deposit` or `throw` a 1-based inventory list row (each opens the popup at the `hover`
+pointer, and a step that does not open it stops the run), `type` the digits of `"text"`, `press` a button named by `"text"`
+(`one`, `half`, `all`, `cancel`, `confirm`) or `wheel` it `"row"` notches; `visual-examples/amount-menu.json` films a take, a
+deposit and a Shift+Q throw.
+
 `book` (`{ "op": "book", "action": "hold" }`) drives the held Codex Arcana (it must be in hand: give it last, into the
 selected slot): `hold` and `release` press and let go of right-click as `BookHold` reads it (the hold runs from
 `LocalPlayer.UpdatePlayerModel`, so the scan fills in a scenario); `menu` opens the menu on `"page"` `aspects`, `study`
