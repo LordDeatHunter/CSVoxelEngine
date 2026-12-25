@@ -966,8 +966,8 @@ public sealed class GameServerTests : IDisposable
     [Fact]
     public void ALocateCommandAnswersItsSenderWithATeleportLink()
     {
-        // Not an operator: the default server allows creative to nobody, and /locate needs no rights
         using var client = Connect("Seeker");
+        _server.Operators.Add(client.PlayerName);
         SendLine(client, "/locate tower");
 
         var answer = AwaitSystemLine(client, m => m.Link != null);

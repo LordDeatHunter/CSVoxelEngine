@@ -18,7 +18,7 @@ namespace VoxelEngine.Commands.Definitions;
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Describe("Find the nearest battle tower, volcano, spider den, igloo, oil pool or basalt ruin")
+        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, spider den, igloo, oil pool or basalt ruin")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
