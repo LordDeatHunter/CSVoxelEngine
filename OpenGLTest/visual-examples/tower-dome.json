@@ -12,7 +12,7 @@
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [6635.5, 35.5, 7047.5], "yaw": -9, "pitch": 2 },
-    { "op": "wait", "seconds": 15 },
+    { "op": "wait", "seconds": 24 },
 
     { "op": "teleport", "pos": [6627.5, 61.5, 7038.5], "yaw": 0, "pitch": -8 },
     { "op": "wait", "seconds": 1.5 },
