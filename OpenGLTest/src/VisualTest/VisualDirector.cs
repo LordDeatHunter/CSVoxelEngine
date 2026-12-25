@@ -180,11 +180,14 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "drop":
-                // Count loose drops of the id popped out at one point, as a broken block's loot pops
+                // Count loose drops of the id popped out at one point (they bunch up into a pile as they land), or with
+                // "pile" one pile carrying the count, as a spill drops it
                 var dropId = ContentRegistry.Require(step.Block!);
-                for (var i = 0; i < step.Count; i++)
-                    world.DropSpawner.SpawnAt(dropId, step.Pos!.Value);
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} drop {step.Count} {step.Block} at {step.Pos}");
+                if (step.Whole) world.DropSpawner.SpawnAt(dropId, step.Pos!.Value, count: step.Count);
+                else
+                    for (var i = 0; i < step.Count; i++)
+                        world.DropSpawner.SpawnAt(dropId, step.Pos!.Value);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} drop {step.Count} {step.Block} at {step.Pos}{(step.Whole ? " as one pile" : "")}");
                 Advance();
                 break;
 
@@ -290,9 +293,10 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "throw":
-                // What the Q key does: one of the selected slot's items is thrown from the eye along the view
-                world.Throws.ThrowSelected();
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} throw");
+                // What the Q key does: one of the selected slot's items is thrown from the eye along the view (with
+                // "all", Ctrl+Q: the whole stack, as one pile)
+                world.Throws.ThrowSelected(step.Whole);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} throw{(step.Whole ? " all" : "")}");
                 Advance();
                 break;
 
