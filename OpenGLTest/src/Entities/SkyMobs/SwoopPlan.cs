@@ -17,9 +17,7 @@ namespace VoxelEngine.Entities.SkyMobs;
 /// <param name="End">The body center the swoop ends at.</param>
 /// <param name="Forward">The unit ground-plane heading of the whole line.</param>
 /// <param name="Lands">Whether <see cref="End"/> rests on ground (else it ends in the air, with none under the line).</param>
-/// <param name="GroundY">The height of the ground the target stood on, where the line is marked.</param>
-public readonly record struct SwoopPlan(Vector3 Start, Vector3 Strike, Vector3 End, Vector3 Forward, bool Lands,
-    float GroundY)
+public readonly record struct SwoopPlan(Vector3 Start, Vector3 Strike, Vector3 End, Vector3 Forward, bool Lands)
 {
     /// <summary>The length of the stoop, from <see cref="Start"/> to <see cref="Strike"/>.</summary>
     public float StoopLength => Vector3.Distance(Start, Strike);
@@ -33,15 +31,6 @@ public readonly record struct SwoopPlan(Vector3 Start, Vector3 Strike, Vector3 E
         var (from, to) = traveled < StoopLength ? (Start, Strike) : (Strike, End);
         var along = to - from;
         return along.LengthSquared() > 1e-6f ? Vector3.Normalize(along) : Forward;
-    }
-
-    /// <summary>The ground mark of the line: the strip from under <see cref="Start"/> to under <see cref="End"/>, filling
-    /// in over <paramref name="seconds"/>.</summary>
-    public RaptorMark Mark(float seconds)
-    {
-        var from = new Vector3(Start.X, GroundY, Start.Z);
-        var across = new Vector3(End.X - Start.X, 0f, End.Z - Start.Z).Length();
-        return RaptorMark.Swoop(from, Forward, across, seconds);
     }
 
     /// <summary>
@@ -66,10 +55,10 @@ public readonly record struct SwoopPlan(Vector3 Start, Vector3 Strike, Vector3 E
             if (GroundTop(chunks, spot + forward * GaleraptorConfig.SwoopEdgeMarginBlocks, feetY) == null) continue;
             var end = new Vector3(spot.X, top + halfExtents.Y + 0.02f, spot.Z);
             if (BoxSweep.IsColliding(end, halfExtents, chunks)) continue;
-            return new SwoopPlan(start, strike, end, forward, true, feetY);
+            return new SwoopPlan(start, strike, end, forward, true);
         }
 
-        return new SwoopPlan(start, strike, strike + forward * GaleraptorConfig.SwoopTailMinBlocks, forward, false, feetY);
+        return new SwoopPlan(start, strike, strike + forward * GaleraptorConfig.SwoopTailMinBlocks, forward, false);
     }
 
     // The top of the ground in a column near the height a target stands at: within a step above its feet down to the

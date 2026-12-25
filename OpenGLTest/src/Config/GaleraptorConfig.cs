@@ -50,10 +50,9 @@ public static class GaleraptorConfig
     public const float CalmTellStretch = 1.4f;
 
     // The raking swoop. After its tell (the dive clip up to its "lock" event) the line is fixed for
-    // SwoopLockSeconds (SwoopLockEnragedSeconds enraged), marked on the ground, and then flown at SwoopSpeed whatever
+    // SwoopLockSeconds (SwoopLockEnragedSeconds enraged), its wings folded, and then flown at SwoopSpeed whatever
     // the target does: down to where the chest was, then SwoopTailMin..MaxBlocks further along to the ground. A chest
-    // within RakeReach of its body on the way is raked once for RakeDamage (RakeDamagePerTier more per zone tier). The
-    // strip marked is SwoopMarkHalfWidth to either side of the line.
+    // within RakeReach of its body on the way is raked once for RakeDamage (RakeDamagePerTier more per zone tier).
     public const float SwoopLockSeconds = 0.45f;
     public const float SwoopLockEnragedSeconds = 0.34f;
     public const float SwoopSpeed = 15f;
@@ -64,7 +63,6 @@ public static class GaleraptorConfig
     // SwoopEdgeMarginBlocks further along, so the skid ends on the island
     public const float SwoopLandingReachBlocks = 2.5f;
     public const float SwoopEdgeMarginBlocks = 0.8f;
-    public const float SwoopMarkHalfWidth = 1.1f;
     public const float RakeReach = 1.45f;
     public const int RakeDamage = 76;
     public const int RakeDamagePerTier = 3;
@@ -98,7 +96,7 @@ public static class GaleraptorConfig
 
     // The wing gust, against a target within GustTriggerBlocks across, at most every GustCooldownSeconds (and with
     // GustChance when one is still close as it takes off): it drops to GustHoverBlocks over the target's feet and at
-    // the gust clip's "blow" event pushes everyone in the marked cone (GustRangeBlocks long, GustHalfAngleDegrees to
+    // the gust clip's "blow" event pushes everyone in the cone it aimed (GustRangeBlocks long, GustHalfAngleDegrees to
     // either side, feet within GustHeightBlocks of its own) up to GustPushBlocks along the ground, never further than
     // GustPush finds safe ground for, and not at all a target another gust pushed within GustStackSeconds.
     public const float GustTriggerBlocks = 3.6f;
@@ -119,9 +117,11 @@ public static class GaleraptorConfig
 
     // The boulder drop, at most every BoulderCooldownSeconds with BoulderChance: it fetches a rock from the ground
     // within BoulderFetchRadiusBlocks (giving up after BoulderFetchMaxSeconds), carries it at BoulderCarrySpeedFactor
-    // of its flight to BoulderDropHeightBlocks over its target (giving up after BoulderCarryMaxSeconds), marks the
-    // ground under the target for BoulderAimSeconds and lets go. Where the rock comes down everyone within
-    // BoulderRadius (feet within BoulderHeightBlocks) takes BoulderDamage and a short shove.
+    // of its flight to BoulderDropHeightBlocks over its target (giving up after BoulderCarryMaxSeconds), fixes the
+    // spot under the target for BoulderAimSeconds and lets go. Where the rock comes down everyone within
+    // BoulderRadius (feet within BoulderHeightBlocks) takes BoulderDamage and a short shove. While it aims, the rock
+    // sheds BoulderCrumbCount crumbs every BoulderCrumbSeconds onto that spot (RaptorEffects), its tell on the ground,
+    // seen within BoulderCrumbRangeBlocks.
     public const float BoulderCooldownSeconds = 22f;
     public const float BoulderChance = 0.3f;
     public const float BoulderFetchRadiusBlocks = 7f;
@@ -137,6 +137,11 @@ public static class GaleraptorConfig
     public const int BoulderDamage = 96;
     public const float BoulderKnockbackSpeed = 4f;
     public const float BoulderHalfExtent = 0.5f;
+    public const float BoulderCrumbSeconds = 0.07f;
+    public const int BoulderCrumbCount = 3;
+    public const float BoulderCrumbSpeed = 0.9f;
+    public const float BoulderCrumbSize = 0.13f;
+    public const float BoulderCrumbRangeBlocks = 48f;
     // How far under its center the rock hangs in the talons, and how long one may fall before it is dropped unlanded
     public const float BoulderHangBlocks = 1.05f;
     public const float BoulderFallMaxSeconds = 4f;

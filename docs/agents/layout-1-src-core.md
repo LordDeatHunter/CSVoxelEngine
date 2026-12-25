@@ -1052,8 +1052,8 @@ OpenGLTest/
         RaptorAttack.cs        # its four attacks: swoop, volley, gust, boulder
         SwoopPlan.cs           # GL-free: a committed swoop's fixed line and the landing spot past its target
         GustPush.cs            # GL-free: how far a push may slide a target before a ledge (SafeBlocks, CapSpeed)
-        RaptorMark.cs          # its live ground mark (strip, cone or disc) with the wind-up fill
-        RaptorMarkKind.cs      # the three mark shapes
+        RaptorMark.cs          # the ground its gust or boulder will strike, fixed as it aims; never drawn
+        RaptorMarkKind.cs      # which of the two: a cone or a disc
         Cloudgolem.cs          # the ground bruiser: walk with ledge caution, the slam clip's impact event, the shockwave
         SkyDifficulty.cs       # GL-free: the zone tier's multiplier (health, damage), pack size, the bruiser's big-zone gate
       CaveMobs/                # the cave sub-biomes' mobs (see "Cave mobs"): the shared base, the three kinds, the depth tier

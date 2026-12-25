@@ -421,7 +421,6 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   torches or a skeleton's role and outfit) and NetCellChange
       NetMagmaMark.cs          # a Magma Elemental's ground mark as an EntityList entry sharing its boss's id
       NetGardenMark.cs         # a garden boss's ground mark, likewise
-      NetRaptorMark.cs         # a galeraptor's ground mark as an EntityList entry sharing its raptor's id
       NetEntityCodec.cs        # one EntityList entry on the wire (the server writes, the client reads)
       NetPlayerAction.cs       # the swing a player just made, as the server rebroadcasts it in each
                                #   player list entry (with a counter that moves on every new one)
@@ -558,6 +557,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)
       FrostMobEffects.cs       # the yeti's cosmetics off its mirrored attacks: slam chips and shake, roar breath, boulder burst
+      RaptorEffects.cs         # the crumbs a galeraptor's rock sheds onto the spot it is aimed at, off its mirrored phase
       GardenMobEffects.cs      # the Lost Garden mobs' chips, shakes and sounds, off the cues of their clips (GardenCue)
       FurnaceEffects.cs        # flue smoke and embers of lit kilns and bloomeries, and the spark burst out of a
                                #   bloomery's throat when its heat jumps (BlastSparks); run by AmbientEffects
@@ -572,14 +572,14 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         FootprintSystem.cs     # the live prints (one per Footsteps footfall, capped, aged, dropped with their block)
         FootprintRenderer.cs   # draws them as flat dark quads on the ground (footprint-*.glsl, footprint.png)
       Telegraphs/              # a boss's ground marks: where a winding-up attack will land
+        BossGroundMarks.cs     # GL-free: whose attacks are marked at all: a boss's (Mob.IsBoss), by its own collector below
         GroundMark.cs          # GL-free: one cone, disc, ring or strip of ground with its wind-up fill and tint (and Covers)
         GroundMarkMesh.cs      # GL-free: tessellates marks into flat quads (along/across uv, fill in the vertex alpha)
         GroundMarkRenderer.cs  # draws them as translucent decals over the ground (ground-mark-*.glsl)
         KingGroundMarks.cs     # GL-free: a Skeleton King's marks from its Windup and its live eruptions, cages and rains
         MagmaGroundMarks.cs    # GL-free: a Magma Elemental's marks and the ring where it will surface
         GardenGroundMarks.cs   # GL-free: a garden boss's marks, standing thorns in their own color
-        YetiGroundMarks.cs     # GL-free: a yeti's slam ring while it winds up and the frost ring that runs out after
-        RaptorGroundMarks.cs   # GL-free: a galeraptor's swoop strip, gust cone or boulder disc
+        YetiShockRing.cs       # GL-free: the frost ring that runs out from a yeti's slam, the look of its impact
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with

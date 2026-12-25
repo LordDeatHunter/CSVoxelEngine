@@ -636,7 +636,7 @@ public static class NetFraming
     /// join the animals; an older peer would not know their kinds.
     /// 159: the galeraptor's duel. A <see cref="NetEntityKind.Galeraptor"/> entry's item field is its phase
     /// (<c>RaptorPhase</c>) instead of the id of a carried player (it carries nobody now), and its live ground mark
-    /// follows it as a <see cref="NetEntityKind.RaptorMark"/> entry (<see cref="NetRaptorMark"/>); an older peer would
+    /// follows it as an entry of its own (kind 83, gone since 201); an older peer would
     /// misplay its clips and take the mark for an unknown entity.
     /// 160: casting spell circles. The <see cref="NetInventoryAction.BindCircle"/> inventory action, the
     /// <see cref="NetMessage.SpellDiscovered"/> and <see cref="NetMessage.SpellBodies"/> messages, a spell effect's
@@ -739,7 +739,8 @@ public static class NetFraming
     /// 200: each battle tower of the station snapshot ends with the clock of its end, the forcefield's and the trembling's (a float,
     /// negative before it begins); an older peer would misread the snapshot.
     /// 201: the station snapshot no longer lists the placed lanterns (a burning one is a block of its own), so an older peer
-    /// would misread it.</summary>
+    /// would misread it; and a <see cref="NetEntityKind.Galeraptor"/> entry is no longer followed by its ground mark (kind
+    /// 83), since only a boss's attacks are marked on the ground.</summary>
     public const int ProtocolVersion = 201;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>

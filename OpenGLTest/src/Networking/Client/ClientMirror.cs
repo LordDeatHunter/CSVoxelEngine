@@ -330,7 +330,6 @@ internal sealed class ClientMirror
 
         ApplySandwormTargets(entities);
         ApplyMagmaMarks(entities);
-        ApplyRaptorMarks(entities);
         ApplyGardenMarks(entities);
 
         ApplyNetworkDrops(entities);
@@ -628,20 +627,6 @@ internal sealed class ClientMirror
                 worm.Chain.Set(entry.Ammo, entry.Position);
             else
                 worm.MirrorTarget(entry.Position, Math.Clamp(entry.Health / 1000f, 0f, 1f));
-        }
-    }
-
-    // The live ground mark of each galeraptor, the entry sharing its id: a mirror holds the one this snapshot lists
-    // (none when it lists none)
-    private void ApplyRaptorMarks(IReadOnlyList<NetEntity> entities)
-    {
-        foreach (var (id, mob) in _netMobs)
-        {
-            if (mob is not Galeraptor raptor) continue;
-            RaptorMark? mark = null;
-            foreach (var entry in entities)
-                if (entry.Kind == NetEntityKind.RaptorMark && entry.Id == id) mark = NetRaptorMark.Unpack(entry);
-            raptor.MirrorMark(mark);
         }
     }
 

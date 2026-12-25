@@ -111,7 +111,6 @@ internal sealed class ServerBroadcasts
         {
             if (mobs[i] is MagmaElemental marked) wormExtras += marked.Marks.Count;
             if (mobs[i] is GardenBoss rooted) wormExtras += rooted.Marks.Count;
-            if (mobs[i] is Galeraptor { Mark: not null }) wormExtras++;
             if (mobs[i] is not Sandworm worm) continue;
             wormExtras += worm.Chain.Count - 1;
             if (worm.SendsSurfacePoint) wormExtras++;
@@ -199,8 +198,6 @@ internal sealed class ServerBroadcasts
             if (mob is GardenBoss striking)
                 foreach (var mark in striking.Marks)
                     NetEntityCodec.Write(writer, NetGardenMark.Pack(IdFor(mob), mark));
-            if (mob is Galeraptor { Mark: { } swept })
-                NetEntityCodec.Write(writer, NetRaptorMark.Pack(IdFor(mob), swept));
             if (mob is not Sandworm sandworm) continue;
             for (var s = 1; s < sandworm.Chain.Count; s++)
                 NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormSegment, IdFor(mob), sandworm.Chain[s], 0f,

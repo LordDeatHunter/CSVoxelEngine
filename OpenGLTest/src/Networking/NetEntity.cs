@@ -126,9 +126,7 @@ public enum NetEntityKind : byte
     Mummy = 81,
     Pharaoh = 82,
 
-    // The ground mark of a galeraptor's attack, sharing its raptor's id (NetRaptorMark)
-    RaptorMark = 83,
-
+    // 83 was the ground mark of a galeraptor's attack, up to protocol 200
     TrainingDummy = 84,
 
     // The Lost Garden's room mobs
@@ -158,8 +156,7 @@ public enum NetEntityKind : byte
 /// count; the Magma Elemental puts its fight state there instead, <c>MagmaElemental.PackNet</c>, and each of its live
 /// ground marks follows it as a <see cref="NetEntityKind.MagmaMark"/> entry with its id, <see cref="NetMagmaMark"/>; a spider or scorpion packs the face it clings to above the tier, <c>CrawlerMob.PackStance</c>, and its <see cref="Yaw"/> is its
 /// heading's angle on that face) or a wild animal's posture (<c>Animal.Posture</c>: whether a flyer sits on the ground,
-/// which a mirror cannot tell from its velocity) or a galeraptor's phase (<c>Galeraptor.PackNet</c>; its live ground mark
-/// follows it as a <see cref="NetEntityKind.RaptorMark"/> entry with its id, <see cref="NetRaptorMark"/>) or a Lost Garden
+/// which a mirror cannot tell from its velocity) or a galeraptor's phase (<c>Galeraptor.PackNet</c>) or a Lost Garden
 /// mob's hiding and pose (<c>GardenMob.PackNet</c>: a bloom's face, shut petals and pitch, a boar's stance); a drop uses
 /// <see cref="ItemId"/> and puts its merged stack size (<c>ItemDrop.Count</c>) in <see cref="Health"/>, and a stuck one (a landed javelin) puts what it is stuck in (<c>DropStick</c>) in
 /// <see cref="Ammo"/> and the heading of its tip in <see cref="Velocity"/>.

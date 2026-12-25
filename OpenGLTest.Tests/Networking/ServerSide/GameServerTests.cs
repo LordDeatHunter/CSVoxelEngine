@@ -3805,10 +3805,9 @@ public sealed class GameServerTests : IDisposable
             mirror.GetChunkManager().Headless = true;
 
             // Runs one attack to its end, standing still: what the client was sent on the way, and how often it was hurt
-            (HashSet<RaptorPhase> Phases, HashSet<RaptorMarkKind> Marks, HashSet<ushort> Flying, int Hurts) Run(RaptorAttack attack)
+            (HashSet<RaptorPhase> Phases, HashSet<ushort> Flying, int Hurts) Run(RaptorAttack attack)
             {
                 var phases = new HashSet<RaptorPhase>();
-                var marks = new HashSet<RaptorMarkKind>();
                 var flying = new HashSet<ushort>();
                 var hurts = 0;
                 TickUntil(() => !raptor.IsEngaged, "the raptor never came free");
@@ -3825,25 +3824,23 @@ public sealed class GameServerTests : IDisposable
                     mirror.ClientMirror.ApplyNetworkEntities(entities, player.Id);
                     foreach (var entry in entities)
                     {
-                        if (entry.Kind == NetEntityKind.RaptorMark) marks.Add(NetRaptorMark.Unpack(entry).Kind);
                         if (entry.Kind == NetEntityKind.Projectile) flying.Add(entry.ItemId);
                         if (entry.Kind != NetEntityKind.Galeraptor) continue;
                         phases.Add((RaptorPhase)entry.ItemId);
-                        // The client's own raptor shows the phase it was sent, and the mark sent with it
+                        // The client's own raptor shows the phase it was sent
                         var bird = (Galeraptor)Assert.Single(mirror.SkyMobs, m => m is Galeraptor);
                         Assert.Equal((RaptorPhase)entry.ItemId, bird.Phase);
-                        Assert.Equal(entities.Exists(e => e.Kind == NetEntityKind.RaptorMark && e.Id == entry.Id), bird.Mark != null);
                     }
                 }
                 Assert.False(raptor.IsEngaged, $"the {attack} never ended");
                 Assert.False(player.IsDead);
-                return (phases, marks, flying, hurts);
+                return (phases, flying, hurts);
             }
 
             var swoop = Run(RaptorAttack.Swoop);
             Assert.Contains(RaptorPhase.SwoopTell, swoop.Phases);
             Assert.Contains(RaptorPhase.Rake, swoop.Phases);
-            Assert.Contains(RaptorMarkKind.Swoop, swoop.Marks);
+            Assert.Contains(RaptorPhase.SwoopLock, swoop.Phases);
             Assert.Equal(1, swoop.Hurts);
 
             var volley = Run(RaptorAttack.Volley);
@@ -3853,7 +3850,8 @@ public sealed class GameServerTests : IDisposable
 
             var drop = Run(RaptorAttack.Boulder);
             Assert.Contains(RaptorPhase.BoulderCarry, drop.Phases);
-            Assert.Contains(RaptorMarkKind.Boulder, drop.Marks);
+            // What the client's crumbling rock is read from (RaptorEffects)
+            Assert.Contains(RaptorPhase.BoulderAim, drop.Phases);
             Assert.Contains(boulder, drop.Flying);
             Assert.Equal(1, drop.Hurts);
         }

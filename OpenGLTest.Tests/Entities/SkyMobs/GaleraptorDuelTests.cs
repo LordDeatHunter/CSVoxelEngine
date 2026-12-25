@@ -4,7 +4,6 @@ using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Interaction;
-using VoxelEngine.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.VisualTest;
@@ -18,7 +17,8 @@ namespace VoxelEngine.Tests.Entities.SkyMobs;
 /// on the ground within a blade's reach of where its target stood, and a turned one in a longer one; a hit that landed
 /// gives none; an enraged raptor's tells are shorter but still there; the volley is stopped by cover and dodged by
 /// stepping aside; the gust pushes along the ground only as far as the ground goes and never twice in a row; the
-/// boulder hits only inside the disc it marked; two raptors on one target take turns; and a mark survives the wire.
+/// boulder hits only inside the disc it aimed at; two raptors on one target take turns; and a mirror shows the phase it is
+/// told.
 /// </summary>
 public sealed class GaleraptorDuelTests
 {
@@ -103,9 +103,8 @@ public sealed class GaleraptorDuelTests
         Assert.True(duel.StepUntil(() => raptor.Phase == RaptorPhase.SwoopLock, 5f), "the swoop never locked");
         var line = raptor.Swoop;
         Assert.True(Vector3.Distance(line.Strike, RealmMob.ChestOf(target.Eye)) < 1e-3f, "the line was not fixed on the target");
-        Assert.True(raptor.Mark is { Kind: RaptorMarkKind.Swoop }, "a committed swoop marks no ground");
 
-        // From the lock on the target may run wherever it likes: the line, the mark's ground and the flight stay put
+        // From the lock on the target may run wherever it likes: the line and the flight stay put
         target.Eye += new Vector3(-1f, 0f, 5f);
         var side = new Vector3(-line.Forward.Z, 0f, line.Forward.X);
         var flew = false;
@@ -270,8 +269,8 @@ public sealed class GaleraptorDuelTests
         var (duel, first, target) = Facing(new Vector3(2.5f, 3f, 0f));
         var second = duel.Spawn(Middle + new Vector3(-2.5f, 3f, 0f));
         Assert.True(first.Begin(RaptorAttack.Gust, target, duel.Chunks));
-        Assert.True(first.Mark is { Kind: RaptorMarkKind.Gust }, "the gust marks no cone");
-        Assert.True(first.Mark!.Value.Covers(FeetOf(target)), "the cone it marked misses the target it was blown at");
+        Assert.True(first.Mark is { Kind: RaptorMarkKind.Gust }, "the gust aims no cone");
+        Assert.True(first.Mark!.Value.Covers(FeetOf(target)), "the cone it aimed misses the target it was blown at");
 
         Assert.True(duel.StepUntil(() => target.HitsTaken > 0, 4f), "the gust never blew");
         Assert.Equal(0, target.DamageTaken);
@@ -372,9 +371,9 @@ public sealed class GaleraptorDuelTests
     }
 
     [Fact]
-    public void TheBoulderHitsOnlyInsideTheDiscItMarked()
+    public void TheBoulderHitsOnlyInsideTheDiscItAimedAt()
     {
-        // Standing still under it: hit once, by the rock, after the disc was shown
+        // Standing still under it: hit once, by the rock, a while after it aimed
         var (duel, raptor, target) = Facing(new Vector3(5f, 4f, 0f));
         Assert.True(raptor.Begin(RaptorAttack.Boulder, target, duel.Chunks));
         Assert.True(duel.StepUntil(() => raptor.HoldsBoulder, 8f), "it never picked a rock up");
@@ -390,7 +389,7 @@ public sealed class GaleraptorDuelTests
         Assert.True(target.DamageTaken > 0);
         Assert.Empty(duel.Manager.Boulders);
 
-        // Walking out of the disc once it shows: the rock breaks on the ground and hurts nobody
+        // Walking out of the disc once it has aimed: the rock breaks on the ground and hurts nobody
         var (second, dropper, walker) = Facing(new Vector3(5f, 4f, 0f));
         Assert.True(dropper.Begin(RaptorAttack.Boulder, walker, second.Chunks));
         Assert.True(second.StepUntil(() => dropper.Phase == RaptorPhase.BoulderAim, 18f));
@@ -469,26 +468,8 @@ public sealed class GaleraptorDuelTests
     }
 
     [Fact]
-    public void AMarkSurvivesTheWireAndAMirrorShowsTheServersPhaseAndMark()
+    public void AMirrorFollowsThePhaseItIsToldAndPlaysItsClip()
     {
-        foreach (var mark in new[]
-                 {
-                     RaptorMark.Swoop(new Vector3(3f, 310f, -4f), Vector3.Normalize(new Vector3(1f, 0f, -2f)), 9.5f, 1.25f).After(0.5f),
-                     RaptorMark.Gust(new Vector3(-30f, 322f, 8f), -Vector3.UnitZ, 0.8f),
-                     RaptorMark.Boulder(new Vector3(100f, 305f, 100f), 1.9f).After(0.25f),
-                 })
-        {
-            var back = NetRaptorMark.Unpack(NetRaptorMark.Pack(77, mark));
-            Assert.Equal(mark.Kind, back.Kind);
-            Assert.Equal(mark.Origin, back.Origin);
-            Assert.True(Vector3.Distance(mark.Forward, back.Forward) < 1e-4f);
-            Assert.Equal(mark.Length, back.Length, 3);
-            Assert.Equal(mark.Total, back.Total, 2);
-            Assert.Equal(mark.Left, back.Left, 2);
-        }
-
-        // A mirror follows the phase it is told and plays that phase's clip; it never decides one itself
-        var chunks = MobTestWorld.WideFloor(Stone);
         var mirror = new Galeraptor(Raptor, Middle + new Vector3(0f, 4f, 0f), spawnIn: false);
         foreach (RaptorPhase phase in Enum.GetValues<RaptorPhase>())
         {
@@ -500,12 +481,5 @@ public sealed class GaleraptorDuelTests
         Assert.Equal(RaptorPhase.Hover, mirror.Phase);
         mirror.MirrorPhase((ushort)RaptorPhase.SwoopTell);
         Assert.True(mirror.Animation.IsPlaying(Galeraptor.DiveClip));
-        var disc = RaptorMark.Boulder(Middle, 2f);
-        mirror.MirrorMark(disc);
-        mirror.AnimateMirror(0.5f);
-        Assert.True(mirror.Mark!.Value.Left < disc.Left, "a mirrored mark does not fill between snapshots");
-        mirror.MirrorMark(null);
-        Assert.Null(mirror.Mark);
-        _ = chunks;
     }
 }

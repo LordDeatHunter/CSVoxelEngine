@@ -46,7 +46,7 @@ public static class YetiConfig
     public const float SwipeKnockbackLift = 3f;
 
     // --- Slam: both fists driven into the ground SlamForwardBlocks in front of it (the melee clip's wind-up, played
-    // SlamWindupFactor times as long, is the telegraph; the ground mark shows the ring). At the impact every player
+    // SlamWindupFactor times as long, is the telegraph). At the impact every player
     // on the ground within SlamRadiusBlocks of that point, their feet within SlamHeightBlocks of it, takes SlamDamage
     // and is thrown back; a jump at the impact or a step out of the ring clears it. Tried with a player within
     // SlamTriggerReach, at most every SlamCooldownSeconds ---
@@ -90,11 +90,11 @@ public static class YetiConfig
     public const float RoarChill = 0.2f;
     public const float RoarCooldownSeconds = 16f;
 
-    // --- Looks (FrostMobEffects, YetiGroundMarks; cosmetic, never on a headless server). The slam's wind-up marks
-    // the edge of its ring, SlamMarkBandBlocks wide, in the blow color; the impact sends a ring of ShockRingColor out
-    // over the ground, heaves it, throws SlamChipCount chips of snow and jolts a camera within SlamShakeRangeBlocks.
+    // --- Looks (FrostMobEffects, YetiShockRing; cosmetic, never on a headless server). The slam's impact sends a ring
+    // of ShockRingColor, ShockRingBandBlocks wide, out over the ground, heaves it, throws SlamChipCount chips of snow
+    // and jolts a camera within SlamShakeRangeBlocks.
     // A roar breathes RoarChipCount chips of frost; a boulder bursts into BoulderChipCount chips where it ends ---
-    public const float SlamMarkBandBlocks = 0.5f;
+    public const float ShockRingBandBlocks = 1f;
     public static readonly System.Numerics.Vector3 ShockRingColor = new(0.62f, 0.82f, 1f);
     public static readonly System.Numerics.Vector3 SnowChipColor = new(0.78f, 0.87f, 0.96f);
     public const float EffectRangeBlocks = 48f;

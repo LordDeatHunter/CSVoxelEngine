@@ -411,6 +411,10 @@ cave mobs) came after it.
   decals of the exact ground the blow hits (the bludgeon's cone and its shockwave ring's edge, the charge's lane, the
   whirlwind's disc, a rise's lines; grave green discs on a summon's spots), plus the live hazards (each eruption line's
   unburst rest, every cage and rain spot), each filling in from its origin as its blow nears (`GroundMark.Fill01`).
+  Ground marks are a boss's: `BossGroundMarks.Collect` asks `Mob.IsBoss` (the mobs with a boss bar) before it hands a mob
+  to its collector (`KingGroundMarks`, `MagmaGroundMarks`, `GardenGroundMarks`), so an ordinary mob, however large its
+  attack, is read from its wind-up pose alone (`BossGroundMarksTests`). The one other use of the decal is the look of an
+  impact, a yeti's frost ring (`YetiShockRing`).
   `GroundMarkMesh` tessellates them and `GroundMarkRenderer` (`ground-mark-*.glsl`, `JuiceConfig.GroundMark*`) draws them
   alpha-blended over the ground before the water pass (`WorldRenderer`). The continuous border stays on the hit
   boundary while a bright front advances with the wind-up. Chevrons show the direction of a lane. Circular marks
