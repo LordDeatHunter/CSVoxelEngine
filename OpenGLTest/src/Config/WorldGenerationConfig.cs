@@ -1589,8 +1589,13 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     /// <summary>The side of a tower cell: each cell rolls at most one tower, wholly inside it.</summary>
     public const int TowerCellBlocks = 1536;
 
-    /// <summary>The chance a tower cell rolls a tower, before the site rules (level, dry land) refuse it.</summary>
+    /// <summary>The chance a tower cell rolls a tower, before the site rules (level, dry land) refuse its spots.</summary>
     public const float TowerChance = 0.6f;
+
+    /// <summary>How many hashed spots of its cell a rolled tower tries, in order, before the cell stays empty. Most land is
+    /// too steep for a footprint, so this sets how far apart towers stand (some 3-5 thousand blocks); a cell whose earlier
+    /// spot suits keeps it whatever this is, so raising it only adds towers.</summary>
+    public const int TowerSiteTries = 8;
 
     /// <summary>No tower footprint reaches this close to the origin.</summary>
     public const float TowerSpawnClearRadius = ReliefSpawnClearStart;

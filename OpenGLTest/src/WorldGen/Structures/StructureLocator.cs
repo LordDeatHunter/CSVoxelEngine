@@ -18,8 +18,8 @@ public static class StructureLocator
     /// <summary>
     /// The battle tower nearest column (<paramref name="x"/>, <paramref name="z"/>) among the tower cells within
     /// <paramref name="maxRings"/> Chebyshev rings of that column's own cell, or false when none of them holds one. Rolling
-    /// every cell of the window is only a hash; the rolled candidates are then judged nearest first, so only those nearer
-    /// than the answer pay their cached site verdict. A site <paramref name="skip"/> reports true for (its center column) is
+    /// every spot of every cell of the window is only a hash; the rolled spots are then judged nearest first, so only the
+    /// cells with one nearer than the answer pay their cached site verdict. A site <paramref name="skip"/> reports true for (its center column) is
     /// passed over: a tower whose king fell is a ruin, no longer a tower to find, and one already on a map is not found again.
     /// </summary>
     public static bool TryFindTower(int x, int z, int maxRings, out StructureLocation location,
@@ -30,23 +30,25 @@ public static class StructureLocator
 
         var homeX = TowerPlacement.CellOf(x);
         var homeZ = TowerPlacement.CellOf(z);
-        var candidates = new List<(double DistanceSquared, int CellX, int CellZ)>();
+        var candidates = new List<(double DistanceSquared, int CellX, int CellZ, int CenterX, int CenterZ)>();
         for (var cellX = homeX - maxRings; cellX <= homeX + maxRings; cellX++)
         for (var cellZ = homeZ - maxRings; cellZ <= homeZ + maxRings; cellZ++)
+        for (var attempt = 0; attempt < WorldGenerationConfig.TowerSiteTries; attempt++)
         {
-            if (!TowerPlacement.TryRoll(cellX, cellZ, out _, out var cx, out var cz, out _)) continue;
+            if (!TowerPlacement.TryRoll(cellX, cellZ, attempt, out _, out var cx, out var cz, out _)) continue;
             var dx = (double)cx - x;
             var dz = (double)cz - z;
-            candidates.Add((dx * dx + dz * dz, cellX, cellZ));
+            candidates.Add((dx * dx + dz * dz, cellX, cellZ, cx, cz));
         }
 
-        // Exact, not a heuristic: a site's center is its roll's center (TowerPlacement.Build uses TryRoll's center), so
-        // ascending roll distance is ascending site distance and the first accepted site is the nearest. The tuple order
-        // is lexicographic, so ties break by cell and the answer is deterministic.
+        // Exact, not a heuristic: a site's center is the center of the spot that suited, so ascending spot distance is
+        // ascending site distance once a cell's other spots are passed over, and the first accepted site is the nearest.
+        // The tuple order is lexicographic, so ties break by cell and the answer is deterministic.
         candidates.Sort();
-        foreach (var (_, cellX, cellZ) in candidates)
+        foreach (var (_, cellX, cellZ, cx, cz) in candidates)
         {
             if (!TowerPlacement.TryGetSite(cellX, cellZ, out var site)) continue;
+            if (site.CenterX != cx || site.CenterZ != cz) continue;
             if (skip != null && skip(site.CenterX, site.CenterZ)) continue;
             // An imported map that covers any of the footprint holds its own terrain there, not the generated tower
             if (Covers(source, site.MinX, site.MinZ, site.MaxX, site.MaxZ)) continue;

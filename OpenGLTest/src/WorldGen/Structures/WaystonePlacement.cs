@@ -172,15 +172,28 @@ public static class WaystonePlacement
     {
         tower = null!;
         waystone = default;
-        // A constant && keeps the compiler from flagging the rest as unreachable while towers are switched off
-        if (!(WorldGenerationConfig.TowersEnabled && TowerPlacement.TryRoll(cellX, cellZ, out var hash, out var cx, out var cz, out _)))
-            return false;
-        var sat = SatelliteHash(hash);
-        if (SplitMix64.Unit(sat, 0) >= WorldFeatureConfig.WaystoneTowerChance
-            || chunk is { } c && !TowerMayReach(cx, cz, c.X0, c.Z0)
-            || !TowerPlacement.TryGetSite(cellX, cellZ, out tower)
-            || !StructureRegistry.TryPick(StructureKind.Surface, TerrainGenerator.BiomeAt(cx, cz), SplitMix64.Unit(sat, 4),
-                out var template, satellite: true))
+        if (!WorldGenerationConfig.TowersEnabled) return false;
+        for (var attempt = 0; attempt < WorldGenerationConfig.TowerSiteTries; attempt++)
+        {
+            if (!TowerPlacement.TryRoll(cellX, cellZ, attempt, out var hash, out var cx, out var cz, out _)) continue;
+            var sat = SatelliteHash(hash);
+            if (SplitMix64.Unit(sat, 0) >= WorldFeatureConfig.WaystoneTowerChance
+                || chunk is { } c && !TowerMayReach(cx, cz, c.X0, c.Z0))
+                continue;
+            if (!TowerPlacement.TryGetSite(cellX, cellZ, out tower)) return false;
+            // The cell's tower stands on another of its spots, whose own hash rolls its waystone
+            if (tower.CenterX != cx || tower.CenterZ != cz) continue;
+            return TryStandAtTower(tower, sat, out waystone);
+        }
+        return false;
+    }
+
+    // The waystone of a tower whose satellite hash is sat: the first tried spot out of its entrance on level, dry land
+    private static bool TryStandAtTower(TowerSite tower, ulong sat, out PlacedStructure waystone)
+    {
+        waystone = default;
+        if (!StructureRegistry.TryPick(StructureKind.Surface, TerrainGenerator.BiomeAt(tower.CenterX, tower.CenterZ),
+                SplitMix64.Unit(sat, 4), out var template, satellite: true))
             return false;
         var entrance = EntranceAngle(tower);
         var clearance = tower.OuterRadius + template.Half + WorldFeatureConfig.WaystoneRuinGap;

@@ -12,8 +12,9 @@ using VoxelEngine.WorldGen.Features;
 namespace VoxelEngine.WorldGen.Structures;
 
 /// <summary>
-/// Where the battle towers stand: one hashed candidate per <see cref="WorldGenerationConfig.TowerCellBlocks"/> cell, a pure
-/// function of (cell, seed) like the ruins (<see cref="RuinPlacement"/>). The hash rolls the chance, the center (jittered so the
+/// Where the battle towers stand: at most one per <see cref="WorldGenerationConfig.TowerCellBlocks"/> cell, a pure
+/// function of (cell, seed) like the ruins (<see cref="RuinPlacement"/>). The cell's hash rolls the chance and then up to
+/// <see cref="WorldGenerationConfig.TowerSiteTries"/> spots, the first that suits holding the tower. A spot rolls its center (jittered so the
 /// footprint and its site ring stay inside the cell, so two towers never meet), the radius, floor count, stair turn and the
 /// dressing templates; the site rules (outside the spawn clear, a dry land center, level dry ground over the disc and a ring
 /// round it, the top under the cloud slab) are judged once and cached (<see cref="GenerationalCache{TKey, TValue}"/>, the
@@ -24,6 +25,9 @@ public static class TowerPlacement
 {
     // The next structure salt after the waystone satellites' 0x5E7E (plans/BIOMEGEN.md)
     private const int TowerSalt = 0x5E7F;
+
+    // Turns a cell's hash into those of its later spots; the first spot keeps the cell's own
+    private const ulong SpotSalt = 0x9D3C5E7F1B24A683UL;
 
     /// <summary>The farthest a tower writes from its center column: the largest wall plus the entrance apron.</summary>
     internal const int Reach = WorldGenerationConfig.TowerMaxRadius + WorldGenerationConfig.TowerApronDepth;
@@ -54,16 +58,17 @@ public static class TowerPlacement
     /// <summary>The tower cell world column coordinate <paramref name="v"/> lies in.</summary>
     internal static int CellOf(int v) => (int)Math.Floor((double)v / Cell);
 
-    /// <summary>The cell's roll: its hash and, when the chance passes, its center and radius. The footprint box
-    /// (center ± radius + apron) follows from these alone, so a box reject needs no cache lookup.</summary>
-    internal static bool TryRoll(int cellX, int cellZ, out ulong hash, out int centerX, out int centerZ, out int radius)
+    /// <summary>The cell's spot number <paramref name="attempt"/> (from 0): its hash and, when the cell's chance passes, its
+    /// center and radius. The footprint box (center ± radius + apron) follows from these alone, so a box reject needs no
+    /// cache lookup.</summary>
+    internal static bool TryRoll(int cellX, int cellZ, int attempt, out ulong hash, out int centerX, out int centerZ,
+        out int radius)
     {
-        hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ TowerSalt);
         centerX = 0;
         centerZ = 0;
         radius = 0;
-        var roll = SplitMix64.Unit(hash, 0);
-        if (roll >= WorldGenerationConfig.TowerChance) return false;
+        if (!RollsTower(cellX, cellZ, out hash)) return false;
+        if (attempt > 0) hash = SplitMix64.Mix(hash ^ ((ulong)attempt * SpotSalt));
         var span = (ulong)(Cell - 2 * Margin);
         centerX = cellX * Cell + Margin + (int)(SplitMix64.Mix(hash + 1) % span);
         centerZ = cellZ * Cell + Margin + (int)(SplitMix64.Mix(hash + 2) % span);
@@ -84,9 +89,39 @@ public static class TowerPlacement
         return centerX + outer >= minX && centerX - outer <= maxX && centerZ + outer >= minZ && centerZ - outer <= maxZ;
     }
 
+    // The chance of a cell, before any of its spots
+    private static bool RollsTower(int cellX, int cellZ, out ulong hash)
+    {
+        hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ TowerSalt);
+        return SplitMix64.Unit(hash, 0) < WorldGenerationConfig.TowerChance;
+    }
+
+    // The cell's tower when it stands within the box, or false. Only a cell one of whose spots meets the box asks for the
+    // cached verdict on which of them suits
+    private static bool TryGetReaching(int cellX, int cellZ, int minX, int minZ, int maxX, int maxZ, out TowerSite site)
+    {
+        site = null!;
+        for (var attempt = 0; attempt < WorldGenerationConfig.TowerSiteTries; attempt++)
+        {
+            if (!TryRoll(cellX, cellZ, attempt, out _, out var cx, out var cz, out var radius)) continue;
+            if (!BoxMeets(cx, cz, radius, minX, minZ, maxX, maxZ)) continue;
+            return TryGetSite(cellX, cellZ, out site)
+                   && BoxMeets(site.CenterX, site.CenterZ, site.Radius, minX, minZ, maxX, maxZ);
+        }
+        return false;
+    }
+
     private static TowerSite? Build(int cellX, int cellZ)
     {
-        if (!TryRoll(cellX, cellZ, out var hash, out var cx, out var cz, out var radius)) return null;
+        for (var attempt = 0; attempt < WorldGenerationConfig.TowerSiteTries; attempt++)
+            if (BuildAt(cellX, cellZ, attempt) is { } site)
+                return site;
+        return null;
+    }
+
+    private static TowerSite? BuildAt(int cellX, int cellZ, int attempt)
+    {
+        if (!TryRoll(cellX, cellZ, attempt, out var hash, out var cx, out var cz, out var radius)) return null;
         var floorPool = StructureRegistry.Of(StructureKind.TowerFloor);
         if (floorPool.Count == 0 || StructureRegistry.Of(StructureKind.TowerAltar).Count == 0) return null;
 
@@ -146,7 +181,7 @@ public static class TowerPlacement
     public static bool TryGetSite(int cellX, int cellZ, out TowerSite site)
     {
         site = null!;
-        if (!TryRoll(cellX, cellZ, out _, out _, out _, out _)) return false;
+        if (!RollsTower(cellX, cellZ, out _)) return false;
         var built = Cache.GetOrAdd((cellX, cellZ), BuildFor);
         if (built == null) return false;
         site = built;
@@ -159,11 +194,8 @@ public static class TowerPlacement
         site = null!;
         for (var cellX = CellOf(x - Reach); cellX <= CellOf(x + Reach); cellX++)
         for (var cellZ = CellOf(z - Reach); cellZ <= CellOf(z + Reach); cellZ++)
-        {
-            if (!TryRoll(cellX, cellZ, out _, out var cx, out var cz, out var radius)) continue;
-            if (!BoxMeets(cx, cz, radius, x, z, x, z)) continue;
-            if (TryGetSite(cellX, cellZ, out site)) return true;
-        }
+            if (TryGetReaching(cellX, cellZ, x, z, x, z, out site))
+                return true;
         return false;
     }
 
@@ -200,11 +232,8 @@ public static class TowerPlacement
     {
         for (var cellX = CellOf(minX - Reach); cellX <= CellOf(maxX + Reach); cellX++)
         for (var cellZ = CellOf(minZ - Reach); cellZ <= CellOf(maxZ + Reach); cellZ++)
-        {
-            if (!TryRoll(cellX, cellZ, out _, out var cx, out var cz, out var radius)) continue;
-            if (!BoxMeets(cx, cz, radius, minX, minZ, maxX, maxZ)) continue;
-            if (TryGetSite(cellX, cellZ, out _)) return true;
-        }
+            if (TryGetReaching(cellX, cellZ, minX, minZ, maxX, maxZ, out _))
+                return true;
         return false;
     }
 
@@ -217,11 +246,8 @@ public static class TowerPlacement
         var maxZ = worldZ0 + Chunk.Size - 1;
         for (var cellX = CellOf(worldX0 - Reach); cellX <= CellOf(maxX + Reach); cellX++)
         for (var cellZ = CellOf(worldZ0 - Reach); cellZ <= CellOf(maxZ + Reach); cellZ++)
-        {
-            if (!TryRoll(cellX, cellZ, out _, out var cx, out var cz, out var radius)) continue;
-            if (!BoxMeets(cx, cz, radius, worldX0, worldZ0, maxX, maxZ)) continue;
-            if (TryGetSite(cellX, cellZ, out var site)) top = Math.Max(top, site.TopY);
-        }
+            if (TryGetReaching(cellX, cellZ, worldX0, worldZ0, maxX, maxZ, out var site))
+                top = Math.Max(top, site.TopY);
         return top;
     }
 
@@ -238,9 +264,7 @@ public static class TowerPlacement
         for (var cellX = CellOf(worldX0 - Reach); cellX <= CellOf(maxX + Reach); cellX++)
         for (var cellZ = CellOf(worldZ0 - Reach); cellZ <= CellOf(maxZ + Reach); cellZ++)
         {
-            if (!TryRoll(cellX, cellZ, out _, out var cx, out var cz, out var radius)) continue;
-            if (!BoxMeets(cx, cz, radius, worldX0, worldZ0, maxX, maxZ)) continue;
-            if (!TryGetSite(cellX, cellZ, out var site)) continue;
+            if (!TryGetReaching(cellX, cellZ, worldX0, worldZ0, maxX, maxZ, out var site)) continue;
             if (site.TopY < worldY0 || site.BottomY > worldY0 + Chunk.Size - 1) continue;
             TowerGenerator.StampSite(blocks, ref state, worldX0, worldY0, worldZ0, site);
         }

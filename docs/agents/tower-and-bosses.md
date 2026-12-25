@@ -122,9 +122,11 @@ cave mobs) came after it.
   the start.
 - **Generator (BT-2)** (`WorldGen/Structures/`: `TowerPlacement`, `TowerSite`, `TowerShell`, `TowerGenerator`,
   `TowerPalette`, `TowerRing`; templates `structures/tower_floor_{hall,library,barracks}.json` and `tower_altar.json`;
-  tuning in `WorldGenerationConfig`'s "Battle tower" block). One candidate per 1536-block cell, rolled by
-  `SplitMix64.Hash(cell, Seed ^ 0x5E7F)` (no noise, so nothing re-lays): the chance, a jittered center whose footprint stays
-  in its cell, radius, floor count, turn, the altar template and a floor template and turn per floor. The site verdict is a
+  tuning in `WorldGenerationConfig`'s "Battle tower" block). At most one tower per 1536-block cell, rolled by
+  `SplitMix64.Hash(cell, Seed ^ 0x5E7F)` (no noise, so nothing re-lays): the chance, then up to `TowerSiteTries` spots in
+  order (`TryRoll`'s attempt, each its own hash off the cell's; the first keeps the cell's own, so raising the tries only
+  adds towers), the first one the site verdict accepts holding the tower. Most land is too steep, so one spot a cell left
+  towers some 10,000 blocks apart. A spot rolls a jittered center whose footprint stays in its cell, radius, floor count, turn, the altar template and a floor template and turn per floor. The site verdict is a
   `GenerationalCache` site (`TowerSiteCache*`, cleared by `WorldSeed.Apply`): outside the spawn clear, center not Ocean and
   dry, top under the cloud slab, and a sparse grid over the disc plus a ring all dry and within `TowerMaxStep` of the center
   ground. The shell (`TowerShell`, rings by integer `d2 <= r*r + r`) is the apron with its entrance walkway, the outer wall
