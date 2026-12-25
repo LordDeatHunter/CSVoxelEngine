@@ -863,9 +863,10 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Lost Garden waterfall** - `garden_petrified_crack` (stone cracking, also the pedestal's), `garden_petrified_restored`
   (the stone falls off, a bright chord) and `garden_falls_murmur` (a murmur played over itself every three seconds), sfxer
   patches. Wanted: a recorded waterfall.
-- [ ] **Battle tower's end** - `altar_charge` (the altar gathering light), `altar_beam` (the beam's strike and hum) and
-  `dome_fade` (the forcefield's shimmer dying away), sfxer patches never listened to. Wanted: a layered energy charge and a
-  deep, recorded-sounding discharge.
+- [ ] **Battle tower's end** - `altar_charge` (the altar gathering light), `altar_beam` (the beam's strike and hum),
+  `dome_fade` (the forcefield's shimmer dying away) and `tower_rumble_1..3` (the tower trembling before it falls), sfxer
+  patches never listened to, only judged by sfxer. Wanted: a layered energy charge, a deep, recorded-sounding discharge and
+  recorded stone groaning under weight.
 - [ ] **Codex Arcana** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
   the quest-complete sound for a learned aspect. Wanted: a quill scratch loop while the ink draws, a paper page turn, a
   soft chime for a learned aspect and a leathery thump for opening and closing the book.

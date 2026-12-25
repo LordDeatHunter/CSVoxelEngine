@@ -9,7 +9,7 @@
         "type": "noise",
         "color": "white"
       },
-      "gain_db": 1,
+      "gain_db": 4,
       "fx": [
         {
           "type": "filter",
@@ -492,25 +492,9 @@
         },
         "hz": 587.32
       },
-      "gain_db": -6,
+      "gain_db": -13,
       "fx": [],
-      "start_ms": 150,
-      "notes": [
-        {
-          "at_ms": 0,
-          "semitones": 0
-        },
-        {
-          "at_ms": 360,
-          "semitones": 7,
-          "gain_db": -4
-        },
-        {
-          "at_ms": 730,
-          "semitones": 12,
-          "gain_db": -7
-        }
-      ]
+      "start_ms": 150
     }
   ],
   "master": {

@@ -2024,7 +2024,7 @@ def _(i, k):
     # An altar of old stone filling with light for three seconds: a low chord that swells and climbs a fifth, air drawn in
     # past the listener, and the motes ringing ever closer together. It stops dead where the beam breaks loose
     full = 3250
-    swell = env([(0, 0), (500, 0.08), (1800, 0.32), (full - 40, 1), (full, 0)], "linear")
+    swell = env([(0, 0), (120, 0.1), (600, 0.14), (1800, 0.34), (full - 40, 1), (full, 0)], "linear")
     climb = env([(0, 0), (1600, 1.5), (full, 7)], "linear")
     tone = lambda st, gain, shape="saw": L(f"tone{st}", {"type": "osc", "shape": shape, "hz": round(D3 * 2 ** (st / 12), 2), "unison": 7,
                                                          "detune_cents": 18, "pitch_semitones": climb},
@@ -2047,10 +2047,10 @@ def _(i, k):
                                           "pitch_semitones": env([(0, 9), (170, 0), (3600, 0), (5000, -2)], "linear")},
                              burn, gain, [lp(env([(0, 9000), (420, 2600), (3600, 1800), (5000, 500)])), flutter(17, 2.5),
                                           {"type": "chorus", "rate_hz": 1.1, "depth_ms": 4, "delay_ms": 15, "mix": 0.45}])
-    film = L("film", modal("glass", 0.7, 0.5, 0.25, hz=D3 * 4, modes=16), gain=-6, start=150)
-    film["notes"] = [{"at_ms": 0, "semitones": 0}, {"at_ms": 360, "semitones": 7, "gain_db": -4}, {"at_ms": 730, "semitones": 12, "gain_db": -7}]
+    # One strike, no tune: several notes made it a power-up
+    film = L("film", modal("glass", 0.7, 0.5, 0.25, hz=D3 * 4, modes=16), gain=-13, start=150)
     return patch("", [
-        L("crack", noise(), env([(0, 0), (2, 1), (60, 0.35), (420, 0)]), 1, [bp(env([(0, 5200), (420, 700)]), 0.6)]),
+        L("crack", noise(), env([(0, 0), (2, 1), (60, 0.35), (420, 0)]), 4, [bp(env([(0, 5200), (420, 700)]), 0.6)]),
         ray(-12, -3), ray(0, -6), ray(7, -9),
         L("hiss", noise("pink"), burn, -12, [hp(2400), flutter(23, 3)]),
         L("sizzle", parts("ping", env([(0, 160), (400, 40), (5000, 10)]), (3200, 9800), (8, 40), chirp=-2, jitter=12), burn, -14),
@@ -2071,6 +2071,20 @@ def _(i, k):
         L("dust", noise("pink"), thin, -16, [bp(env([(0, 2600), (4300, 7600)]), 0.9), flutter(9, 4)]),
         held(12, 2200, -10), held(19, 3100, -11), held(24, 4200, -13),
     ], seed=1305, master=[hp(180), rev(0.6, 0.3, 1900)])
+
+
+@group("tower_rumble", 3, -20)
+def _(i, k):
+    # A tower of brick about to go: its weight shifting deep in the walls, joints grinding on each other and grit running
+    # down. No blow in it anywhere, nothing has fallen yet. Swells in and out, so one laid over the next is one long rumble
+    full = 3000
+    roll = env([(0, 0), (900, 1), (1900, 0.9), (full, 0)], "linear")
+    return patch("", [
+        L("weight", noise("brown"), roll, 0, [lp(150 + 15 * k), flutter(7 + k, 6)]),
+        L("walls", noise("pink"), roll, -9, [bp(env([(0, 210), (1500, 330 + 30 * k), (full, 230)]), 1.1), flutter(11 + k, 7)]),
+        L("joints", parts("burst", env([(0, 6), (1400, 26 + 4 * k), (full, 5)]), (160, 620), (18, 70), jitter=6), roll, -8),
+        L("grit", parts("burst", env([(0, 14), (1500, 90), (full, 20)]), (900, 3600), (3, 16), jitter=8), roll, -19),
+    ], seed=1307 + i, master=[hp(38), rev(0.45, 0.14, 700)])
 
 
 only = set(sys.argv[1:])
