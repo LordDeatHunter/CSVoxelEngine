@@ -76,7 +76,9 @@ public sealed class GardenPuzzleServerTests : IDisposable
                 Turn(tile, turn);
             }
         _server.TickUntil(() => Told(alice, bob, room, solved: true), "the solved channels were not told to everybody");
-        _server.TickUntil(() => CellOf(site, room.Pieces[^1][0]).State == 1, "the root never greened");
+        _server.TickUntil(() => CellOf(site, room.Pieces[^1][^1]) == (GardenPuzzleBlocks.WitheredRoot, 1), "the root never greened");
+        // The water that got there stands in the cells everybody is sent
+        Assert.True(CellOf(site, room.Pieces[ChannelGrid.Of(room).LastTile][0]).State >= ChannelGrid.Sides);
 
         void Turn(int tile, int to)
         {

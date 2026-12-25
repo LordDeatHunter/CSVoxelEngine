@@ -73,6 +73,48 @@ public sealed class FloorPuzzleTests
     });
 
     [Fact]
+    public void The_springs_one_outlet_leads_to_the_tiles_and_the_basins_inlet_from_them() => ForAll<RootChannels>((site, room) =>
+    {
+        var grid = ChannelGrid.Of(room);
+        var spring = grid.SpringCellOf(room);
+        Assert.Equal(room.Pieces[grid.SpringColumn][0], Beside(spring, Laid(spring, GardenPuzzleBlocks.Spring)));
+        var basin = room.Pieces[^1][0] with { Y = room.Room.FloorY };
+        Assert.Equal(room.Pieces[grid.LastTile][0], Beside(basin, Laid(basin, GardenPuzzleBlocks.RootBasin) + 2));
+
+        byte Laid(GardenCell cell, ushort block)
+        {
+            Assert.True(site.Furniture.TryGetCell(cell.U, cell.Y, cell.V, out var laid));
+            Assert.Equal(block, StructureCell.BlockOf(laid));
+            return StructureCell.StateOf(laid);
+        }
+
+        GardenCell Beside(GardenCell cell, int side)
+        {
+            var (x, z) = site.ToWorld(cell.U, cell.V);
+            var (dx, dz) = (side % ChannelGrid.Sides) switch { 0 => (1, 0), 1 => (0, 1), 2 => (-1, 0), _ => (0, -1) };
+            var (u, v) = site.ToLocal(x + dx, z + dz);
+            return new GardenCell(u, cell.Y, v);
+        }
+    });
+
+    [Fact]
+    public void Nothing_grows_beside_the_root_that_could_be_taken_for_it() => ForAll<RootChannels>((site, room) =>
+    {
+        var root = room.Pieces[^1][^1];
+        Assert.Equal(GardenPuzzleBlocks.WitheredRoot, BlockAt(site, root));
+        foreach (var foot in new[] { room.Pieces[^1][0], ChannelGrid.Of(room).SpringCellOf(room) with { Y = room.Room.FloorY + 1 } })
+            for (var du = -1; du <= 1; du++)
+            for (var dv = -1; dv <= 1; dv++)
+            for (var dy = 0; dy <= 1; dy++)
+            {
+                var cell = new GardenCell(foot.U + du, foot.Y + dy, foot.V + dv);
+                var block = BlockAt(site, cell);
+                Assert.True(cell == root || block == BlockType.Air || BlockType.IsSolid(block),
+                    $"{BlockType.ById[block]?.Name} grows beside the root of {site.Key}");
+            }
+    });
+
+    [Fact]
     public void Water_crosses_only_where_two_tiles_open_to_each_other() => ForAll<RootChannels>((site, room) =>
     {
         // The rule again from the world's side: which way a tile lies, and which sides its picture opens to

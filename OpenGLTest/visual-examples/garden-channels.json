@@ -1,0 +1,52 @@
+{
+  // The Lost Garden's root channels: run with VOXEL_SCRIPT=visual-examples/garden-channels.json VOXEL_TIME=147 from
+  // OpenGLTest/, and again with VOXEL_RENDERER=vulkan. Shots land in visual/garden-channels/. Goes to the garden nearest the
+  // camera that has such a room, on any seed (Dynamic); the long wait is for a garden not loaded yet. Filmed are the room as
+  // it is laid, the withered root in its planter over a dry basin, a tile under the crosshair with its arrows, the same tile
+  // in the middle of its turn and at rest, then the water let through: running from tile to tile, reaching the root, the root
+  // coming to life, and the room afterward. A tile fills in a third of a second, so the shots after "solve" lie close.
+  "output": "visual/garden-channels",
+  "steps": [
+    { "op": "wait", "seconds": 8 },
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+
+    { "op": "garden", "at": "puzzle", "kind": "channels" },
+    { "op": "wait", "seconds": 30 },
+    { "op": "screenshot", "name": "dry-room" },
+    { "op": "garden", "at": "piece", "kind": "channels", "index": -1 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "dry-root" },
+
+    { "op": "garden", "at": "piece", "kind": "channels", "index": 0 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "tile-aimed-at" },
+    { "op": "player", "action": "use" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "tile-mid-turn" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "tile-turned" },
+
+    { "op": "garden", "at": "puzzle", "kind": "channels" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "gardenplay", "do": "solve", "kind": "channels" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "water-starting" },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "water-half-way" },
+    { "op": "garden", "at": "piece", "kind": "channels", "index": -1 },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "root-a" },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "root-b" },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "root-c" },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "root-d" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "root-green" },
+    { "op": "garden", "at": "puzzle", "kind": "channels" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "solved-room" }
+  ]
+}

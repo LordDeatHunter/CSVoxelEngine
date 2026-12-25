@@ -61,7 +61,7 @@
     { "op": "screenshot", "name": "channel-turned" },
     { "op": "gardenplay", "do": "solve", "kind": "channels" },
     { "op": "garden", "at": "puzzle", "kind": "channels" },
-    { "op": "wait", "seconds": 0.6 },
+    { "op": "wait", "seconds": 12 },
     { "op": "screenshot", "name": "channels-solved" },
 
     { "op": "garden", "at": "hint", "kind": "path", "floor": 1 },
