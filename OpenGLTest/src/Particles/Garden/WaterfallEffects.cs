@@ -14,7 +14,7 @@ namespace VoxelEngine.Particles.Garden;
 internal sealed class WaterfallEffects(World world, ChunkManager chunks, FireParticleSystem particles)
 {
     private const float StarsPerSecond = 3.2f;
-    private const float MistPerSecond = 5f;
+    private const float MistPerSecond = 2f;
     private const float KeyGlimmersPerSecond = 0.7f;
     // The murmur's clip fades in and out, and the next begins before it has gone
     private const float MurmurSeconds = 3f;
@@ -48,7 +48,7 @@ internal sealed class WaterfallEffects(World world, ChunkManager chunks, FirePar
         if (Random.Shared.NextSingle() >= MistPerSecond * deltaTime) return;
         // Where the fall meets the pool: a cell of its lowest row
         var landing = water[Random.Shared.Next(water.Length)];
-        if (landing.Y == middle.Y) particles.Puff(MiddleOf(site, landing) + new Vector3(0f, 0.45f, 0f), 1, 0.7f, FireParticleKind.Steam);
+        if (landing.Y == middle.Y) particles.Puff(MiddleOf(site, landing) + new Vector3(0f, 0.45f, 0f), 1, 0.35f, FireParticleKind.Steam);
     }
 
     private void Glimmer(GardenSite site, GardenCell pedestal, float deltaTime)

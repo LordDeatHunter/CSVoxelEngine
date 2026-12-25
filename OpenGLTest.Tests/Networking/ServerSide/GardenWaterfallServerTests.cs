@@ -65,7 +65,9 @@ public sealed class GardenWaterfallServerTests : IDisposable
         player.Pitch = -89f;
         WaitFor(site, pool);
         foreach (var cell in room.Pieces[Waterfall.WaterPiece]) Lay(site, cell);
-        player.Inventory.EquipStackable(player.Inventory.SelectedIndex, WaterfallBlocks.KeyItem);
+        // Picked up, it may be in hand already, and equipping it again would put it away
+        if (player.Inventory.SelectedBlockId != WaterfallBlocks.KeyItem)
+            player.Inventory.EquipStackable(player.Inventory.SelectedIndex, WaterfallBlocks.KeyItem);
         _server.Send(alice, InventoryIntent.Drop(wholeStack: false));
         _server.TickUntil(() => player.Inventory.CountFor(WaterfallBlocks.KeyItem) == 0, "the key was never thrown");
         _server.TickUntil(() => new[] { alice, bob }.All(client => _server.InboxOf(client).Puzzles.Exists(p =>

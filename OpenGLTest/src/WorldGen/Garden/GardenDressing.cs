@@ -50,7 +50,7 @@ internal static class GardenDressing
         if (h > 1 && TryWallVine(site, space, u, y, v, out var vine)) return vine;
         if (HangsHere(site, space, u, y, v, out var hanging)) return hanging;
         var onTurf = h == 1 || (h == 2 && StructureCell.BlockOf(GardenRelief.CellAt(site, space, u, y - 1, v)) == GardenPalette.Turf);
-        return onTurf ? PlantAt(site, space, u, v) : BlockType.Air;
+        return onTurf && !IsBesideFurniture(site, u, y, v) ? PlantAt(site, space, u, v) : BlockType.Air;
     }
 
     /// <summary>Whether the column lies in the lane of one of the space's doorways: its width and
@@ -162,6 +162,14 @@ internal static class GardenDressing
         if (down > (int)(hash >> 8 & 3)) return false;
         hanging = (hash >> 12 & 1) == 0 ? GardenPalette.HangingMoss : GardenPalette.HangingVine;
         return true;
+    }
+
+    // Whether furniture stands beside the cell: no plant hides it or takes the click meant for it
+    private static bool IsBesideFurniture(GardenSite site, int u, int y, int v)
+    {
+        foreach (var (du, dv) in Around)
+            if (site.Furniture.TryGetCell(u + du, y, v + dv, out _)) return true;
+        return false;
     }
 
     private static int PlantAt(GardenSite site, GardenSpace space, int u, int v)
