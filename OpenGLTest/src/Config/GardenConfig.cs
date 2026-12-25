@@ -10,9 +10,9 @@ public static class GardenConfig
     public static readonly bool GardensEnabled = WorldgenSwitches.IsOn("Gardens");
 
     // --- Placement (GardenPlacement) ---
-    /// <summary>The share of great landmasses that roll a garden; some of those have no meadow to put it on, which leaves
-    /// about every second one.</summary>
-    public const float Chance = 0.85f;
+    /// <summary>The share of great landmasses that roll a garden; about one in nine of those has no meadow to put it on,
+    /// which leaves every second one.</summary>
+    public const float Chance = 0.57f;
     /// <summary>How many hashed spots of its landmass a garden tries, the first good one winning.</summary>
     public const int SpotTries = 24;
     /// <summary>The farthest a spot lies from the landmass's center, as a share of the way to where the garden's plate

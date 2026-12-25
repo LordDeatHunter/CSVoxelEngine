@@ -79,8 +79,6 @@
     { "op": "screenshot", "name": "fight-starts" },
     { "op": "wait", "seconds": 2 },
     { "op": "screenshot", "name": "fight-first-wave" },
-    { "op": "wait", "seconds": 1.5 },
-    { "op": "screenshot", "name": "fight-runs" },
     { "op": "creative", "on": true },
 
     { "op": "garden", "at": "fightgate", "floor": 0 },
