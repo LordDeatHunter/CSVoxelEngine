@@ -173,7 +173,7 @@ public sealed class PipeManager(StationPorts? stations = null)
             foreach (var group in _pulled.GroupBy(id => id))
             {
                 var left = group.Count() - Hand(takers, group.Key, group.Count(), world);
-                for (var n = 0; n < left; n++) drops.Spawn(group.Key, top);
+                drops.Spawn(group.Key, top, left);
             }
             return;
         }

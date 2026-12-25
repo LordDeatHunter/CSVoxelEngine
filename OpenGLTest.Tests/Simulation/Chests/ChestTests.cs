@@ -251,7 +251,7 @@ public sealed class ChestTests
 
         var broken = World(RuinSurface);
         broken.Chests.NotifyBlockRemoved(4, 4, 4, Profile(RuinSurface), ChestProfile.SealedBit, broken.Drops);
-        var spilled = broken.Drops.Drops.Select(d => d.BlockId).OrderBy(i => i).ToList();
+        var spilled = broken.Drops.Drops.ItemIds().OrderBy(i => i).ToList();
 
         Assert.Equal(shown, spilled);
     }
@@ -338,7 +338,7 @@ public sealed class ChestTests
 
         world.Chests.NotifyBlockRemoved(4, 4, 4, Profile(Wooden), 0, world.Drops);
 
-        Assert.Equal(5, world.Drops.Drops.Count(d => d.BlockId == Flint));
+        Assert.Equal(5, world.Drops.Drops.CountOf(Flint));
         Assert.Null(world.Chests.Peek(4, 4, 4));
     }
 
@@ -352,7 +352,7 @@ public sealed class ChestTests
 
         world.Chests.Update(world.Manager, world.Drops);
 
-        Assert.Equal(3, world.Drops.Drops.Count(d => d.BlockId == Coal));
+        Assert.Equal(3, world.Drops.Drops.CountOf(Coal));
         Assert.Equal(0, world.Chests.Count);
     }
 

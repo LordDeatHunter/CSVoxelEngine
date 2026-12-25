@@ -149,7 +149,7 @@ public sealed class TowerChestTests
         var broken = new ChestManager();
         var drops = new DropManager();
         broken.NotifyBlockRemoved(4, 4, 4, Profile, state, drops);
-        var spilled = drops.Drops.Select(d => d.BlockId).OrderBy(i => i).ToList();
+        var spilled = drops.Drops.ItemIds().OrderBy(i => i).ToList();
 
         Assert.Equal(shown, spilled);
     }

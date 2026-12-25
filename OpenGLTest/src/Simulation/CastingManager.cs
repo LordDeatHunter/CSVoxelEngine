@@ -545,7 +545,6 @@ public sealed class CastingManager
 
     private static void SpawnResult(CastState state, Vector3 cell, DropManager drops)
     {
-        for (var n = 0; n < state.Recipe.ResultCount; n++)
-            drops.Spawn(state.Recipe.ResultId, cell);
+        drops.Spawn(state.Recipe.ResultId, cell, state.Recipe.ResultCount);
     }
 }

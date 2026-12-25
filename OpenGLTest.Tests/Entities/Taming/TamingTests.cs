@@ -267,7 +267,7 @@ public sealed class TamingTests
         camel.TakeDamage(camel.MaxHealth * 10);
         for (var t = 0f; t < 5f; t += Dt) manager.Update(Dt, chunks, drops, []);
         var saddle = Item(MountItems.SaddleItem);
-        Assert.Equal(camel.Type.Mount.SeatCount, drops.Drops.Where(d => d.BlockId == saddle).Sum(d => d.Count));
+        Assert.Equal(camel.Type.Mount.SeatCount, drops.Drops.CountOf(saddle));
     }
 
     [Fact]

@@ -345,7 +345,6 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
         mob.Type.LootTable.Roll(context, _loot);
         MobLoot.ChampionExtra(mob, mob.Type.LootTable, context, _loot);
         var at = LootPointOf(mob);
-        foreach (var id in _loot)
-            drops.SpawnAt(id, at, MobLoot.RandomToss());
+        drops.SpawnAllAt(_loot, at, MobLoot.RandomToss);
     }
 }

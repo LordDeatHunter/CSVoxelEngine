@@ -199,7 +199,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     {
         if (mob.Bond is not { Saddles: > 0 and var saddles }) return;
         if (_saddleItem == 0) _saddleItem = ContentRegistry.RequireItem(MountItems.SaddleItem).Id;
-        for (var i = 0; i < saddles; i++) drops.SpawnAt(_saddleItem, mob.Position);
+        drops.SpawnAt(_saddleItem, mob.Position, count: saddles);
     }
 
     /// <inheritdoc />
@@ -357,13 +357,13 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
 
     private ushort _acornItem;
 
-    // A thief that reached its prize flies off with it
+    // A thief that reached its prize flies off with one of it, leaving the rest of a pile
     private void TakeLoot(DropManager drops)
     {
         foreach (var mob in Mobs)
         {
             if (mob is not IItemThief { PrizeInReach: true } thief) continue;
-            drops.Remove(thief.Prize!);
+            drops.TakeOne(thief.Prize!);
             thief.FinishErrand();
         }
     }

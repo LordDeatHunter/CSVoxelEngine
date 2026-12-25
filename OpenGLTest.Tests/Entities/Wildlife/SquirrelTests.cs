@@ -146,7 +146,7 @@ public sealed class SquirrelTests
         for (var t = 0f; t < 0.2f; t += Dt) manager.Update(Dt, chunks, drops, [player]);
 
         var acorn = ContentRegistry.RequireItem(Squirrel.AcornItem).Id;
-        var shaken = drops.Drops.Count;
+        var shaken = drops.Drops.CountOf(acorn);
         Assert.InRange(shaken, 1, count - 1);
         Assert.All(drops.Drops, drop => Assert.Equal(acorn, drop.BlockId));
 
@@ -155,6 +155,6 @@ public sealed class SquirrelTests
         var first = squirrels.First(squirrel => manager.Mobs.Contains(squirrel));
         player.Eye = StubTarget.EyeAt(first.Position + new Vector3(1f, 0f, 0f));
         for (var t = 0f; t < 0.2f; t += Dt) manager.Update(Dt, chunks, drops, [player]);
-        Assert.Equal(shaken, drops.Drops.Count(drop => drop.BlockId == acorn));
+        Assert.Equal(shaken, drops.Drops.CountOf(acorn));
     }
 }

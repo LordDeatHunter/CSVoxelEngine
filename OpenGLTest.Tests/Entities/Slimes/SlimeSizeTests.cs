@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Entities;
@@ -250,7 +251,7 @@ public sealed class SlimeSizeTests
                 slime.TakeDamage(slime.MaxHealth);
                 manager.Update(Dt, chunks, drops, camera);
             }
-            return drops.Drops.Count;
+            return drops.Drops.ItemIds().Count();
         }
 
         Assert.True(TotalDrops(SlimeSize.Max) > TotalDrops(SlimeSize.Min));

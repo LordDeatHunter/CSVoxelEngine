@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
@@ -114,10 +115,11 @@ internal sealed class ObjectPasses
                 continue;
             }
 
-            // The shape is centered on its own origin, so it spins in place; a merged stack draws a second and a third
-            // copy offset and turned within the same spin, so it reads as several
+            // The shape is centered on its own origin, so it spins in place; a pile draws more copies the more it holds
+            // (ItemDrop.PileCopies), each at a fixed offset and turn within the same spin, so it reads as a heap and
+            // never jitters
             var light = _owner.LightAt(drop.Position);
-            var copies = drop.Count < StackCopyOffsets.Length ? drop.Count : StackCopyOffsets.Length;
+            var copies = Math.Min(ItemDrop.PileCopies(drop.Count), StackCopyOffsets.Length);
             for (var k = 0; k < copies; k++)
             {
                 var (offset, turn) = StackCopyOffsets[k];
@@ -132,13 +134,16 @@ internal sealed class ObjectPasses
         }
     }
 
-    // Where a merged stack's copies sit in its spin frame, in units of the drop's size, and how far each is turned
-    // about the vertical: the first is the drop itself, a stack of two adds the second, three or more the third
+    // Where a pile's copies sit in its spin frame, in units of the drop's size, and how far each is turned about the
+    // vertical: the first is the drop itself, each further copy joins as the pile grows (ItemDrop.PileCopies), the
+    // first ones around the base and the last on top
     private static readonly (Vector3 Offset, float Turn)[] StackCopyOffsets =
     [
         (Vector3.Zero, 0f),
-        (new Vector3(0.45f, 0.35f, 0.3f), 0.5f),
-        (new Vector3(-0.35f, 0.7f, -0.35f), -0.4f),
+        (new Vector3(0.55f, 0.1f, 0.3f), 0.5f),
+        (new Vector3(-0.4f, 0.15f, -0.45f), -0.4f),
+        (new Vector3(-0.3f, 0.2f, 0.55f), 1.1f),
+        (new Vector3(0.1f, 0.75f, -0.05f), -0.9f),
     ];
 
     internal void RenderThrown(Camera camera, IReadOnlyList<ThrownProjectile> thrown)

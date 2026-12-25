@@ -95,11 +95,11 @@ public sealed class WorkbenchTests : IDisposable
         {
             var (x, y, z) = PlaceLooking(sideFirst ? 2 : 6, 6, 0, out var placed);
             Assert.True(placed);
-            var drops = _world.World.Drops.Count(d => d.BlockId == Bench.Id);
+            var drops = _world.World.Drops.CountOf(Bench.Id);
             var all = _world.World.Drops.Count;
             Assert.True(_world.Break(sideFirst ? x + 1 : x, y, z));
             Assert.Equal((BlockType.Air, BlockType.Air), (_world.IdAt(x, y, z), _world.IdAt(x + 1, y, z)));
-            Assert.Equal(drops + 1, _world.World.Drops.Count(d => d.BlockId == Bench.Id));
+            Assert.Equal(drops + 1, _world.World.Drops.CountOf(Bench.Id));
             Assert.Equal(all + 1, _world.World.Drops.Count);
         }
     }

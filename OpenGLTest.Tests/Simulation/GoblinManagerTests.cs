@@ -34,7 +34,7 @@ public sealed class GoblinManagerTests
     private static int CountFlint(DropManager drops)
     {
         var flint = ContentRegistry.RequireItem("flint").Id;
-        return drops.Drops.Count(d => d.BlockId == flint);
+        return drops.Drops.CountOf(flint);
     }
 
     [Fact]

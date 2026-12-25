@@ -114,11 +114,7 @@ internal sealed class BlockInteractions
 
         var finished = _campfires.CollectFinished(hx, hy, hz);
         if (finished.Count == 0) return selected != 0 && ContentRegistry.CookRecipeForInput(selected) != null;
-        foreach (var output in finished)
-        {
-            if (!inventory.Add(output))
-                _dropManager.Spawn(output, new Vector3(hx, hy, hz));
-        }
+        GiveAll(inventory, finished, new Vector3(hx, hy, hz));
         return true;
     }
 
@@ -262,9 +258,8 @@ internal sealed class BlockInteractions
         }
         if (!_world.Machines.TryTake(cell, out var held)) return true;
         foreach (var (inputId, count) in held)
-            for (var i = 0; i < count; i++)
-                if (!inventory.Add(inputId))
-                    _dropManager.Spawn(inputId, new Vector3(cell.Item1, cell.Item2 + 1, cell.Item3));
+            _dropManager.Spawn(inputId, new Vector3(cell.Item1, cell.Item2 + 1, cell.Item3),
+                count - inventory.AddUpTo(inputId, count));
         return true;
     }
 
@@ -383,9 +378,7 @@ internal sealed class BlockInteractions
                 var baked = new List<ushort>();
                 if (_kilns.TryCollectBake(anchor, baked) || _kilns.TryCollectCarburized(anchor, baked))
                 {
-                    foreach (var id in baked)
-                        if (!inventory.Add(id))
-                            _dropManager.Spawn(id, anchor);
+                    GiveAll(inventory, baked, anchor);
                     return true;
                 }
                 // A smeltery holds no crucible: its empty-hand click opens the metal list instead
@@ -400,8 +393,7 @@ internal sealed class BlockInteractions
                     return true;
                 }
                 if (!_world.IsClientMode)
-                    foreach (var piece in unmelted)
-                        _dropManager.Spawn(piece, anchor);
+                    _dropManager.SpawnAll(unmelted, anchor);
                 return true;
             }
             // A crucible in hand stands in the hearth, carrying whatever that instance held
@@ -522,9 +514,7 @@ internal sealed class BlockInteractions
             {
                 var output = new List<ushort>();
                 if (!bloomeries.TryCollect(anchor, output)) return true;
-                foreach (var id in output)
-                    if (!inventory.Add(id))
-                        _dropManager.Spawn(id, anchor);
+                GiveAll(inventory, output, anchor);
                 return true;
             }
         }
@@ -641,9 +631,15 @@ internal sealed class BlockInteractions
     // Puts count of an item into the inventory, dropping what does not fit at the cell (an authoritative world only)
     private void Give(Inventory inventory, ushort item, int count, Vector3 cell)
     {
-        for (var i = 0; i < count; i++)
-            if (!inventory.Add(item) && !_world.IsClientMode)
-                _dropManager.Spawn(item, cell);
+        var left = count - inventory.AddUpTo(item, count);
+        if (!_world.IsClientMode) _dropManager.Spawn(item, cell, left);
+    }
+
+    // Puts every id of a station's output into the inventory, dropping what does not fit at the cell as one pile per kind
+    private void GiveAll(Inventory inventory, IReadOnlyList<ushort> ids, Vector3 cell)
+    {
+        foreach (var (id, count) in DropManager.Piles(ids))
+            _dropManager.Spawn(id, cell, count - inventory.AddUpTo(id, count));
     }
 
     /// <summary>
@@ -729,8 +725,8 @@ internal sealed class BlockInteractions
         // The finishing blow sounds for everyone near, the striker included: only this side knows it finished
         _world.Sounds.PlayAt(profile.DoneSfx, top + new Vector3(0.5f, 0f, 0.5f));
         var at = ((int)cell.X, (int)cell.Y, (int)cell.Z);
-        _world.StationOutput.ThrowOut(at, hit.ResultId, hit.ResultCount, id => _dropManager.Spawn(id, top));
-        _world.StationOutput.ThrowOut(at, hit.ByproductId, hit.ByproductCount, id => _dropManager.Spawn(id, top));
+        _world.StationOutput.ThrowOut(at, hit.ResultId, hit.ResultCount, (id, n) => _dropManager.Spawn(id, top, n));
+        _world.StationOutput.ThrowOut(at, hit.ByproductId, hit.ByproductCount, (id, n) => _dropManager.Spawn(id, top, n));
         return hit;
     }
 
@@ -756,9 +752,7 @@ internal sealed class BlockInteractions
         var finished = _casting.Collect(cell);
         if (finished.Count > 0)
         {
-            foreach (var id in finished)
-                if (!inventory.Add(id))
-                    _dropManager.Spawn(id, cell);
+            GiveAll(inventory, finished, cell);
             return true;
         }
 

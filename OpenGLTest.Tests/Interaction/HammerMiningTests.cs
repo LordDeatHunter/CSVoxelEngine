@@ -114,7 +114,7 @@ public sealed class HammerMiningTests : IDisposable
         _world.Set(x, y, z, stone);
         Assert.True(_world.Break(x, y, z));
 
-        var drops = _world.World.Drops.Select(d => d.BlockId).ToArray();
+        var drops = _world.World.Drops.ItemIds().ToArray();
         if (hammer)
             Assert.Equal(Enumerable.Repeat(crush.ResultId, crush.ResultCount), drops);
         else
@@ -139,6 +139,6 @@ public sealed class HammerMiningTests : IDisposable
         var expected = Enumerable.Repeat(recipe.ResultId, recipe.ResultCount)
             .Concat(recipe.Byproducts.SelectMany(b => Enumerable.Repeat(b.Id, b.Count)))
             .Order();
-        Assert.Equal(expected, _world.World.Drops.Select(d => d.BlockId).Order());
+        Assert.Equal(expected, _world.World.Drops.ItemIds().Order());
     }
 }

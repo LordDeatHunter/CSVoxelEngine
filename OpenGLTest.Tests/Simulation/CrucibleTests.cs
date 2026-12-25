@@ -449,8 +449,8 @@ public sealed class CrucibleTests
         var mined = anchor + new Vector3(1, 0, 1);
         kilns.NotifyBlockRemoved(anchor, mined, drops);
 
-        Assert.Equal(1, drops.Drops.Count(d => d.BlockId == Crucible.Id));
-        Assert.Equal(2, drops.Drops.Count(d => d.BlockId == Coal.Id));
+        Assert.Equal(1, drops.Drops.CountOf(Crucible.Id));
+        Assert.Equal(2, drops.Drops.CountOf(Coal.Id));
         // The unmelted charge falls out as its pieces; the molten metal is lost
         var copperMl = drops.Drops.Sum(d =>
             ContentRegistry.MeltRecipeForInput(d.BlockId) is { } melt && melt.MaterialId == Copper ? melt.AmountMl : 0);

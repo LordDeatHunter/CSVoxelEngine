@@ -36,7 +36,7 @@ public sealed class AlloyFurnaceTests : IDisposable
         foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
             if (_world!.IdAt((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz) == bricks)
                 cells++;
-        return cells + _world!.World.Drops.Count(drop => drop.BlockId == bricks);
+        return cells + _world!.World.Drops.CountOf(bricks);
     }
 
     [Theory]
@@ -75,7 +75,7 @@ public sealed class AlloyFurnaceTests : IDisposable
         }
         // The furnace stands for its shell; a brick built into the center came back as a drop
         var shell = Multiblock.Offsets(size).ToArray().Count(o => !Multiblock.IsInterior(o.X, o.Y, o.Z, size));
-        Assert.Equal(built - shell, _world.World.Drops.Count(drop => drop.BlockId == bricks));
+        Assert.Equal(built - shell, _world.World.Drops.CountOf(bricks));
 
         // Mining a shell cell takes the furnace down: the shell is bricks again, the center empty
         var mined = anchor + new Vector3(size - 1, 0, size - 1);

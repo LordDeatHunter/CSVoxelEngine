@@ -1,15 +1,18 @@
+using System;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Config;
+using VoxelEngine.Entities;
 using VoxelEngine.Simulation;
+using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation;
 
 /// <summary>
 /// The authoritative drop housekeeping (<see cref="DropManager.MergeAndExpire"/>): loose drops of one id lying close
-/// together become one stack that collects as their sum, a stack never passes its cap, and a loose drop nobody takes
-/// expires while a stuck one stays.
+/// together become one pile that collects as their sum, a pile of any size stays one, a drop with its own instance data
+/// never merges, and a loose drop nobody takes expires while a stuck one stays.
 /// </summary>
 public sealed class DropMergeTests
 {
@@ -21,7 +24,7 @@ public sealed class DropMergeTests
     // A step long enough that every call runs a housekeeping pass
     private const float Pass = SimulationConfig.DropMergeIntervalSeconds;
 
-    private static int TotalOf(DropManager drops, ushort id) => drops.Drops.Where(d => d.BlockId == id).Sum(d => d.Count);
+    private static int TotalOf(DropManager drops, ushort id) => drops.Drops.CountOf(id);
 
     [Fact]
     public void NearbyDropsOfOneIdMergeIntoAStackThatCollectsAsTheirSum()
@@ -45,7 +48,7 @@ public sealed class DropMergeTests
         Assert.Equal(1, Assert.Single(drops.Drops, d => d.BlockId == Dirt).Count);
         Assert.Equal(1, Assert.Single(drops.Drops, d => d.Position == far).Count);
 
-        // Collecting the stack reports one entry per item it carries
+        // Collecting the pile reports it once, carrying every item
         drops.Remove(drops.Drops.First(d => d.BlockId == Dirt));
         drops.Remove(drops.Drops.First(d => d.Position == far));
         var chunks = new ChunkManager(null!);
@@ -55,25 +58,116 @@ public sealed class DropMergeTests
         for (var frame = 0; frame < 300 && drops.Drops.Count > 0; frame++)
             drops.Update(1f / 60, [new DropCollector(eye, null)], chunks);
         Assert.Empty(drops.Drops);
-        Assert.Equal(3, drops.Collected.Length);
-        Assert.All(drops.Collected.ToArray(), id => Assert.Equal(Stone, id));
-        Assert.Equal(3, drops.CollectedBy.Length);
+        Assert.Equal(Stone, Assert.Single(drops.Collected.ToArray()));
+        Assert.Equal(3, Assert.Single(drops.CollectedCounts.ToArray()));
+        Assert.Single(drops.CollectedBy.ToArray());
     }
 
     [Fact]
-    public void AStackNeverPassesItsCapAndNoItemIsLost()
+    public void AnyNumberOfOneItemLyingTogetherBecomesOnePileAndNoItemIsLost()
     {
         var drops = new DropManager();
         var spot = new Vector3(8.5f, 8.5f, 8.5f);
-        var spawned = SimulationConfig.DropMaxMergedCount + 5;
-        for (var i = 0; i < spawned; i++)
-            drops.SpawnRestored(Stone, spot, Vector3.Zero, age: 5f);
+        // Several hundred, some as piles already, spread within the merge radius
+        var spawned = 0;
+        for (var i = 0; i < 300; i++)
+        {
+            var count = 1 + i % 4;
+            var offset = new Vector3(MathF.Cos(i), 0f, MathF.Sin(i)) * (SimulationConfig.DropMergeRadius * 0.45f);
+            drops.SpawnRestored(Stone, spot + offset, Vector3.Zero, age: 5f, count: count);
+            spawned += count;
+        }
+
+        for (var pass = 0; pass < 4; pass++) drops.MergeAndExpire(Pass);
+
+        Assert.Equal(spawned, Assert.Single(drops.Drops).Count);
+    }
+
+    [Fact]
+    public void ADropWithItsOwnInstanceNeverMergesAndKeepsItsData()
+    {
+        var drops = new DropManager();
+        var spot = new Vector3(8.5f, 8.5f, 8.5f);
+        var pick = ContentRegistry.RequireItem("primitive_pickaxe").Id;
+        var first = new ItemStack(7, pick);
+        var second = new ItemStack(8, pick);
+        drops.SpawnRestored(pick, spot, Vector3.Zero, age: 5f, instance: first);
+        drops.SpawnRestored(pick, spot, Vector3.Zero, age: 5f, instance: second, count: 5);
 
         drops.MergeAndExpire(Pass);
 
-        Assert.True(drops.Drops.Count > 1, "drops past the cap must stay a second stack");
-        Assert.All(drops.Drops, d => Assert.True(d.Count <= SimulationConfig.DropMaxMergedCount));
-        Assert.Equal(spawned, TotalOf(drops, Stone));
+        Assert.Equal(2, drops.Drops.Count);
+        Assert.All(drops.Drops, d => Assert.Equal(1, d.Count));
+        Assert.Contains(drops.Drops, d => ReferenceEquals(d.Instance, first));
+        Assert.Contains(drops.Drops, d => ReferenceEquals(d.Instance, second));
+    }
+
+    [Fact]
+    public void AStackThrownOntoAPileKeepsThePickupWaitItHadLeft()
+    {
+        var drops = new DropManager();
+        var spot = new Vector3(8.5f, 8.5f, 8.5f);
+        drops.SpawnRestored(Stone, spot, Vector3.Zero, age: 60f, count: 9);
+        drops.SpawnRestored(Stone, spot, Vector3.Zero, age: 0.5f, pickupDelaySeconds: 2f);
+
+        drops.MergeAndExpire(Pass);
+
+        var pile = Assert.Single(drops.Drops);
+        Assert.Equal(1.5f, pile.PickupDelay - pile.Age, 3);
+    }
+
+    [Fact]
+    public void TakingOneOffAPileLeavesTheRestAndTheLastOneTakesTheDrop()
+    {
+        var drops = new DropManager();
+        drops.SpawnAt(Stone, new Vector3(8.5f), count: 2);
+        var pile = drops.Drops[0];
+
+        Assert.True(drops.TakeOne(pile));
+        Assert.Equal(1, Assert.Single(drops.Drops).Count);
+        Assert.True(drops.TakeOne(pile));
+        Assert.Empty(drops.Drops);
+        Assert.False(drops.TakeOne(pile));
+    }
+
+    [Fact]
+    public void AWideSpillPilesEachKindByReachAndLosesNothing()
+    {
+        // Twelve stones in a row and a dirt among them, gathered within five blocks
+        var items = Enumerable.Range(0, 12).Select(x => (Stone, new Vector3(x, 0f, 0f))).Append((Dirt, Vector3.Zero)).ToList();
+
+        var piles = DropManager.PilesWithin(items, 5f);
+
+        Assert.Equal(12, piles.Where(p => p.Id == Stone).Sum(p => p.Count));
+        Assert.Equal(1, Assert.Single(piles, p => p.Id == Dirt).Count);
+        Assert.True(piles.Count(p => p.Id == Stone) is > 1 and < 12);
+    }
+
+    [Fact]
+    public void ASpillOfSeveralKindsLeavesOnePilePerKindHoldingEveryItem()
+    {
+        var drops = new DropManager();
+        drops.SpawnAll([Stone, Dirt, Stone, Stone, Dirt], new Vector3(4f, 4f, 4f));
+
+        Assert.Equal(2, drops.Drops.Count);
+        Assert.Equal(3, TotalOf(drops, Stone));
+        Assert.Equal(2, TotalOf(drops, Dirt));
+    }
+
+    [Fact]
+    public void APileDrawsMoreCopiesTheMoreItHoldsButOnlyAHandful()
+    {
+        Assert.Equal(1, ItemDrop.PileCopies(1));
+        var last = 1;
+        for (var count = 2; count <= 10_000; count++)
+        {
+            var copies = ItemDrop.PileCopies(count);
+            Assert.True(copies >= last, $"a pile of {count} draws fewer copies than a smaller one");
+            last = copies;
+        }
+        Assert.True(ItemDrop.PileCopies(2) > 1, "a pair must look like more than one");
+        Assert.True(last > ItemDrop.PileCopies(3), "a heap must look bigger than a few");
+        Assert.InRange(last, 2, 6);
     }
 
     [Fact]

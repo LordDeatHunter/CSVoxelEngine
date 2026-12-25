@@ -288,9 +288,8 @@ public sealed class SlimeManager : IMobPopulation
             _type.LootTable.Roll(context, _loot);
         MobLoot.ChampionExtra(slime, _type.LootTable, context, _loot);
 
-        // Each item arcs out of the body (MobLoot) rather than appearing at its feet
-        foreach (var id in _loot)
-            drops.SpawnAt(id, slime.Position, MobLoot.RandomToss());
+        // Each kind arcs out of the body as one pile (MobLoot) rather than appearing at its feet
+        drops.SpawnAllAt(_loot, slime.Position, MobLoot.RandomToss);
     }
 
     // One shared timer, under the natural cap every mob kind shares; each expiry tries the ring

@@ -272,7 +272,7 @@ internal sealed class RailwaySystem
     // --- Breaking ---
 
     // Cuts a section out of a span and gives its rails to the player who mined it (none to a creative one), or drops them
-    // along it (a broken bed, track that lost its ground); a cart on it derails, one on what stays rolls on
+    // as one pile at its middle (a broken bed, track that lost its ground); a cart on it derails, one on what stays rolls on
     private void BreakSection(int spanId, TrackSection section, PlayerContext? giveTo)
     {
         if (Graph.Span(spanId) is not { } span) return;
@@ -283,12 +283,8 @@ internal sealed class RailwaySystem
         _world.Sounds.PlayAt(BreakSfx, span.Curve.PointAt(section.Middle));
         var railId = RailItems.Of(RailRole.Track);
         if (railId == 0 || giveTo is { IsCreative: true }) return;
-        var left = cut.Rails;
-        if (giveTo != null)
-            while (left > 0 && giveTo.Inventory.Add(railId)) left--;
-        for (var i = 0; i < left; i++)
-            _world.DropSpawner.SpawnAt(railId,
-                span.Curve.PointAt(section.From + section.Length * (i + 0.5f) / left) + Vector3.UnitY * 0.3f);
+        var left = cut.Rails - (giveTo?.Inventory.AddUpTo(railId, cut.Rails) ?? 0);
+        _world.DropSpawner.SpawnAt(railId, span.Curve.PointAt(section.Middle) + Vector3.UnitY * 0.3f, count: left);
     }
 
     // A cart whose span went: it falls off as its item, and its load spills

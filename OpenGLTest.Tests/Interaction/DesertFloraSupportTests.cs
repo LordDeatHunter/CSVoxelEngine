@@ -65,10 +65,10 @@ public sealed class DesertFloraSupportTests : IDisposable
         Assert.True(_world.Place(blossom, new Vector3(x, ground + 1, z), Vector3.UnitY));
         Assert.Equal(blossom, _world.IdAt(x, ground + 2, z));
 
-        var dropsBefore = _world.World.Drops.Count(d => d.BlockId == blossom);
+        var dropsBefore = _world.World.Drops.CountOf(blossom);
         Assert.True(_world.Break(x, ground + 1, z));
         Assert.Equal(BlockType.Air, _world.IdAt(x, ground + 2, z));
-        Assert.Equal(dropsBefore + 1, _world.World.Drops.Count(d => d.BlockId == blossom));
+        Assert.Equal(dropsBefore + 1, _world.World.Drops.CountOf(blossom));
     }
 
     [Fact]

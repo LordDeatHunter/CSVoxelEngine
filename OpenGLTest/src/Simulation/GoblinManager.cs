@@ -169,15 +169,16 @@ public sealed class GoblinManager : IMobPopulation
         }
     }
 
-    /// <summary>Credits one flint drop scavenged by the collector at <paramref name="index"/> of this
-    /// frame's <see cref="AppendCollectors"/> order. False means the caller must return the drop.</summary>
-    public bool AwardScavenged(int index, ushort id)
+    /// <summary>Credits a flint pile of <paramref name="count"/> scavenged by the collector at <paramref name="index"/>
+    /// of this frame's <see cref="AppendCollectors"/> order, as much as its ammo pouch holds, and returns how many it
+    /// took; the caller must return the rest.</summary>
+    public int AwardScavenged(int index, ushort id, int count = 1)
     {
-        if (index < 0 || index >= _collectorGoblins.Count || id != _flintId) return false;
+        if (index < 0 || index >= _collectorGoblins.Count || id != _flintId) return 0;
         var goblin = _collectorGoblins[index];
-        if (goblin.Ammo >= MobConfig.GoblinStoneMax) return false;
-        goblin.AddAmmo(1);
-        return true;
+        var take = Math.Clamp(MobConfig.GoblinStoneMax - goblin.Ammo, 0, count);
+        if (take > 0) goblin.AddAmmo(take);
+        return take;
     }
 
     /// <summary>Health the goblins took off every target together during the most recent
@@ -481,25 +482,19 @@ public sealed class GoblinManager : IMobPopulation
     private void DropLoot(Goblin goblin, DropManager drops)
     {
         // Its own kind's table: a chieftain drops its own loot
+        _loot.Clear();
         if (goblin.Type.LootTable is { } table)
         {
-            _loot.Clear();
             var (lootX, lootY, lootZ) = goblin.Position.BlockCell();
             var context = new LootContext(lootX, lootY, lootZ, 0);
             table.Roll(context, _loot);
             MobLoot.ChampionExtra(goblin, table, context, _loot);
-
-            foreach (var id in _loot)
-                drops.SpawnAt(id, goblin.Position, MobLoot.RandomToss());
         }
 
-        // The stones it never threw.
-        for (var i = 0; i < goblin.Ammo; i++)
-            drops.SpawnAt(_flintId, goblin.Position, MobLoot.RandomToss());
-
-        // The torches it still carried.
-        for (var i = 0; i < goblin.Torches; i++)
-            drops.SpawnAt(_torchId, goblin.Position, MobLoot.RandomToss());
+        // The stones it never threw and the torches it still carried, each kind one pile with its loot's
+        for (var i = 0; i < goblin.Ammo; i++) _loot.Add(_flintId);
+        for (var i = 0; i < goblin.Torches; i++) _loot.Add(_torchId);
+        drops.SpawnAllAt(_loot, goblin.Position, MobLoot.RandomToss);
     }
 
     // One shared timer, under the natural cap every mob kind shares; each expiry tries the ring

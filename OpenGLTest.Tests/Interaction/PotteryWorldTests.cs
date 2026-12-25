@@ -125,7 +125,7 @@ public sealed class PotteryWorldTests : IDisposable
             world.LeftClick.UpdateBlockBreaking(1f / 60f, true);
         }
 
-        Assert.Equal(recipe.ResultCount, world.Drops.Count(d => d.BlockId == recipe.ResultId));
+        Assert.Equal(recipe.ResultCount, world.Drops.CountOf(recipe.ResultId));
         Assert.Equal(Table.Id, _world.IdAt((int)_cell.X, (int)_cell.Y, (int)_cell.Z));
         Assert.Equal(0, Pool.InputCount);
         // The pick stays picked, but an empty pool works nothing more

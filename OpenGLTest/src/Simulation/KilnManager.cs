@@ -573,8 +573,7 @@ public sealed class KilnManager
     private static void SpawnFuel(KilnState state, Vector3 cell, DropManager? drops)
     {
         if (drops == null || state.Fuel <= 0 || state.FuelItemId == 0) return;
-        for (var i = 0; i < state.Fuel; i++)
-            drops.Spawn(state.FuelItemId, cell);
+        drops.Spawn(state.FuelItemId, cell, state.Fuel);
         state.Fuel = 0;
     }
 
@@ -590,8 +589,7 @@ public sealed class KilnManager
             drops?.Spawn(state.CrucibleItemId, cell);
         var unmelted = new List<ushort>();
         CrucibleCharge.TakeUnmelted(state.Contents, unmelted);
-        foreach (var piece in unmelted)
-            drops?.Spawn(piece, cell);
+        drops?.SpawnAll(unmelted, cell);
         state.HasCrucible = false;
         state.CrucibleItemId = 0;
         state.Contents = default;
@@ -606,8 +604,7 @@ public sealed class KilnManager
         state.Bake.Spill(spilled);
         if (state.Profile.Carburize is { } carburize)
             state.Carburizer.Spill(spilled, carburize);
-        foreach (var id in spilled)
-            drops.Spawn(id, cell);
+        drops.SpawnAll(spilled, cell);
     }
 
     private void RefreshCells()

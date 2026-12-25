@@ -217,7 +217,7 @@ public sealed class BlockFireServerTests : IDisposable
         Assert.True(MirrorSettles(client));
 
         Assert.Equal(BlockType.Air, _world.GetChunkManager().GetBlockGlobal(cell.X, cell.Y, cell.Z));
-        Assert.Equal(9, _world.Drops.Where(d => d.BlockId == flint).Sum(d => d.Count)
+        Assert.Equal(9, _world.Drops.CountOf(flint)
                         + _world.ServerPlayers.Sum(p => p.Inventory.CountFor(flint)));
         Assert.Contains(FireEnd.Burnt, _mirrorEnds);
     }

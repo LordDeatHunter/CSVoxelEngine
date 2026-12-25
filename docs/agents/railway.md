@@ -60,7 +60,7 @@ by a switch that was set to the span; the rails are shared by length, none made 
 (`TrackMark`), hops at each blow and shows the blocks' break sprite (`RailPasses.RenderCracks`, `uPlanar` in
 `break-vertex.glsl`). Track also breaks when the world changes under it: `TrackWatch` hears every cell write
 (`CellWriteHook.Track`, reported from `Chunk`'s writers) and judges the spans in and over that cell at the next update,
-cutting out the blocked section or the stretch that hangs too long (`TrackRules.Supported`'s gap) and dropping its rails;
+cutting out the blocked section or the stretch that hangs too long (`TrackRules.Supported`'s gap) and dropping its rails in one pile at its middle;
 the stubs are judged again. A player's solid block is refused in a cell track keeps free (`BlockPlacer`,
 `RailwaySystem.KeepsFree`).
 

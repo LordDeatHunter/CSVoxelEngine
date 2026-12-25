@@ -63,30 +63,51 @@ public class ItemDrop
     public ushort BlockId { get; }
 
     /// <summary>
-    /// How many of <see cref="BlockId"/> this one drop carries: nearby drops of the same id merge into one
-    /// (<see cref="Simulation.DropManager.MergeAndExpire"/>), which collects as that many. Always 1 for a drop with
-    /// an <see cref="Instance"/>.
+    /// How many of <see cref="BlockId"/> this one drop carries: a pile. A throw or a spill of several of one item spawns
+    /// one pile, nearby drops of the same id merge into one (<see cref="Simulation.DropManager.MergeAndExpire"/>), and it
+    /// collects as that many. Always 1 for a drop with an <see cref="Instance"/>.
     /// </summary>
     public int Count { get; internal set; } = 1;
+
+    // The pile sizes at which a drop shows one more copy: a single, a pair, a few, a handful, a heap (never more)
+    private static readonly int[] PileCopySteps = [1, 2, 3, 8, 32];
+
+    /// <summary>How many copies a pile of <paramref name="count"/> draws: more the more it holds, at most a handful,
+    /// and the same every frame for one count.</summary>
+    public static int PileCopies(int count)
+    {
+        var copies = 1;
+        while (copies < PileCopySteps.Length && count >= PileCopySteps[copies]) copies++;
+        return copies;
+    }
 
     /// <summary>Whether this drop may take part in a merge: a plain stackable lying loose, not one with its own
     /// instance data, stuck in something or already flying to a collector.</summary>
     internal bool CanMerge => Instance == null && !IsStuck && Host == null && !_attracted;
 
-    /// <summary>Takes <paramref name="other"/>'s items into this drop. The stack keeps the age of its youngest member,
-    /// so merging never brings a fresh drop's expiry forward.</summary>
+    /// <summary>Whether this drop and <paramref name="other"/> may become one pile: both <see cref="CanMerge"/>, of one
+    /// id, and both lying or both in the air, so a pile flying past never snatches up one at rest.</summary>
+    internal bool MergesWith(ItemDrop other) =>
+        CanMerge && other.CanMerge && BlockId == other.BlockId && IsGrounded == other.IsGrounded;
+
+    /// <summary>Takes <paramref name="other"/>'s items into this drop. The pile keeps the age of its youngest member, so
+    /// merging never brings a fresh drop's expiry forward, and the longer of the two pickup waits still ahead, so a stack
+    /// just thrown onto a pile is not pulled straight back.</summary>
     internal void Absorb(ItemDrop other)
     {
+        var wait = MathF.Max(_pickupDelay - _age, other._pickupDelay - other._age);
         Count += other.Count;
         _age = MathF.Min(_age, other._age);
+        _pickupDelay = _age + MathF.Max(0f, wait);
     }
+
     /// <summary>Owned instance payload; never simulated while dropped.</summary>
     public UI.InventoryPanel.ItemStack? Instance { get; internal set; }
     public Vector3 Position { get; private set; }
 
     private Vector3 _velocity;
     private float _age;
-    private readonly float _pickupDelay;
+    private float _pickupDelay;
     private float _attractElapsed;
     private bool _attracted;
 

@@ -118,7 +118,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         TapDrips.cs            # the latex drops and the soft drip sound under every running tap, the local player's and the others'
       CastingManager.cs        # one cast per mold cell: pour from a held crucible (the metal PourRecipe picks), cool, collect
       DropCollector.cs         # one player a drop may fly to on a multiplayer server
-      DropManager.cs           # owns the live item drops: spawns them where blocks break, pulls nearby ones toward the player
+      DropManager.cs           # owns the live item drops: spawns them where blocks break (one pile per kind), bunches them up, pulls nearby ones toward the player
       DropPickup.cs            # World component: the per-frame drop collection (the local player, or every
                                #   connected player on a server, plus goblin scavenging), its sound and sparkle, and a
                                #   server's queued PickupFx for the broadcast; ShowOwn puts a pickup on the player's HUD

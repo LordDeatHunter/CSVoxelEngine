@@ -398,7 +398,7 @@ public sealed class CastingTests
         casting.Update(pourTime, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         casting.NotifyBlockRemoved(Cell, drops);
-        Assert.Equal(recipe.ResultCount, drops.Drops.Count);
+        Assert.Equal(recipe.ResultCount, drops.Drops.CountOf(recipe.ResultId));
         Assert.All(drops.Drops, drop => Assert.Equal(recipe.ResultId, drop.BlockId));
         Assert.Null(casting.StateAt(0, 0, 0));
 
@@ -420,7 +420,7 @@ public sealed class CastingTests
         casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         SetCell(chunks, ContentRegistry.RequireBlock("stone").Id);
         casting.Update(0.1f, chunks, blasted, Pourer(inventory, stack.InstanceId, Standing), Reach);
-        Assert.Equal(recipe.ResultCount, blasted.Drops.Count);
+        Assert.Equal(recipe.ResultCount, blasted.Drops.CountOf(recipe.ResultId));
         Assert.All(blasted.Drops, drop => Assert.Equal(recipe.ResultId, drop.BlockId));
         Assert.Null(casting.StateAt(0, 0, 0));
         Assert.False(casting.HasAny);

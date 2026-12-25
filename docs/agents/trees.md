@@ -274,7 +274,7 @@ within Chebyshev 2 of the falling wood come along. The search is capped at `Tree
 `TreeFellTotalCap` (leaves past it are left standing and decay). The falling tree is meshed by the
 real chunk mesher through `CellBatchMesher.Build` (`TopplingTree.BuildMeshData`: one mesh per chunk
 the felled cells span, so a crown of any size is drawn whole) and drops through
-`TopplingTree.TakeDrops`. The mesh is built on a worker (`TopplingTree.StartMesh`, `Task.Run`; a mahogany's
+`TopplingTree.TakeDrops`, one pile per item kind in each stretch of the fell (`DropManager.PilesWithin`). The mesh is built on a worker (`TopplingTree.StartMesh`, `Task.Run`; a mahogany's
 crown took ~17 ms of the fell frame on the main thread) and taken in by `TopplingTree.PollMeshes` at the top of
 `BlockEditor.UpdateToppling`, all parts at once, so a frame sees one state. Until then the chunks the fell cleared
 are held on their old meshes (`Interaction/FellRemesh` through `ChunkManager.HoldRemesh`: the scheduler parks their

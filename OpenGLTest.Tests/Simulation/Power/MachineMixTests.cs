@@ -89,7 +89,7 @@ public sealed class MachineMixTests
         // The last part, one unit's worth: one unit is stamped, every part spent by its count
         Assert.Equal(lastCount, machines.TryInsert(Mill, MachineKind.Crush, lastId, lastCount));
         Run(manager, power, machines, drops, new ChestManager(), 20f);
-        Assert.Equal(mix.ResultCount, drops.Drops.Count(d => d.BlockId == mix.ResultId));
+        Assert.Equal(mix.ResultCount, drops.Drops.CountOf(mix.ResultId));
         var state = machines.StateAt(Mill)!;
         foreach (var (id, count) in parts.Take(parts.Count - 1))
             Assert.Equal(count, state.CountOf(id));

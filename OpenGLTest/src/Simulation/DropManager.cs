@@ -29,6 +29,8 @@ public class DropManager
 
     private readonly List<ItemDrop> _drops = [];
     private readonly List<ushort> _collected = [];
+    // Parallel to _collected: how many items each collected drop carried (a pile's whole count)
+    private readonly List<int> _collectedCounts = [];
     // Parallel to _collected after a multi-collector Update: the index of the collector each went to
     private readonly List<int> _collectedBy = [];
     // Parallel to _collected: where each collected drop was when it was taken
@@ -41,8 +43,18 @@ public class DropManager
     /// <summary>An instance-owning block entity claims its loot before ordinary id-only rolls (blasts/support pops).</summary>
     internal Func<ushort, Vector3, bool>? InstanceLoot { get; set; }
 
-    /// <summary>Takes <paramref name="drop"/> out of the world uncollected (a thief's grab); false if it is gone.</summary>
+    /// <summary>Takes <paramref name="drop"/> out of the world uncollected, a pile whole; false if it is gone.</summary>
     public bool Remove(ItemDrop drop) => _drops.Remove(drop);
+
+    /// <summary>Takes one item off <paramref name="drop"/> uncollected (a crow's grab, a heart an altar swallows): the
+    /// rest of a pile stays where it lies, and the last one takes the drop with it. False if it is gone.</summary>
+    public bool TakeOne(ItemDrop drop)
+    {
+        if (drop.Count <= 1) return Remove(drop);
+        if (!_drops.Contains(drop)) return false;
+        drop.Count--;
+        return true;
+    }
 
     /// <summary>Drops every tracked drop (a client rebuilds its list from a server snapshot).</summary>
     public void Clear() => _drops.Clear();
@@ -57,13 +69,20 @@ public class DropManager
             _drops[i].Push(BlastImpulse.At(center, _drops[i].Position, radius));
     }
 
-    /// <summary>
-    /// Block ids collected during the most recent <c>Update</c>. Valid until the next one.
-    /// </summary>
     private readonly List<UI.InventoryPanel.ItemStack?> _collectedInstances = [];
+
+    /// <summary>Parallel to <see cref="Collected"/>: the instance each collected drop carried (null for a stackable).</summary>
     public IReadOnlyList<UI.InventoryPanel.ItemStack?> CollectedInstances => _collectedInstances;
 
+    /// <summary>
+    /// Block ids collected during the most recent <c>Update</c>, one entry per drop taken (a pile is one entry, its size
+    /// in <see cref="CollectedCounts"/>). Valid until the next one.
+    /// </summary>
     public ReadOnlySpan<ushort> Collected => CollectionsMarshal.AsSpan(_collected);
+
+    /// <summary>Parallel to <see cref="Collected"/>: how many items each collected drop carried
+    /// (<see cref="ItemDrop.Count"/>). Valid until the next update.</summary>
+    public ReadOnlySpan<int> CollectedCounts => CollectionsMarshal.AsSpan(_collectedCounts);
 
     /// <summary>
     /// After the multi-collector <see cref="Update(float, IReadOnlyList{DropCollector}, ChunkManager)"/>:
@@ -88,27 +107,70 @@ public class DropManager
     {
         _loot.Clear();
         table.Roll(new LootContext((int)blockPosition.X, (int)blockPosition.Y, (int)blockPosition.Z, State: state), _loot);
-        foreach (var id in _loot)
-            Spawn(id, blockPosition);
+        SpawnAll(_loot, blockPosition);
     }
 
-    public void Spawn(ushort blockId, Vector3 blockPosition)
-    {
-        if (BlockType.ById[blockId] == null && !ItemRegistry.IsItem(blockId)) return;
-
-        _drops.Add(new ItemDrop(blockId, blockPosition + new Vector3(0.5f)));
-    }
+    /// <summary>Drops <paramref name="count"/> of <paramref name="blockId"/> at the center of the cell at
+    /// <paramref name="blockPosition"/> as one pile (<see cref="ItemDrop.Count"/>). Air, unknown ids and a count below 1
+    /// drop nothing.</summary>
+    public void Spawn(ushort blockId, Vector3 blockPosition, int count = 1) =>
+        SpawnAt(blockId, blockPosition + new Vector3(0.5f), count: count);
 
     /// <summary>
-    /// Drops a block or item at an exact world position (no cell-center snap), for throws.
-    /// <paramref name="pickupDelaySeconds"/> is how long it waits before it can be collected (null
-    /// keeps the short default). Air and unknown ids drop nothing.
+    /// Drops <paramref name="count"/> of a block or item at an exact world position (no cell-center snap) as one pile
+    /// that flies and lands as one thing, for throws. <paramref name="pickupDelaySeconds"/> is how long it waits before
+    /// it can be collected (null keeps the short default). Air, unknown ids and a count below 1 drop nothing.
     /// </summary>
-    public void SpawnAt(ushort blockId, Vector3 position, Vector3? toss = null, float? pickupDelaySeconds = null)
+    public void SpawnAt(ushort blockId, Vector3 position, Vector3? toss = null, float? pickupDelaySeconds = null,
+        int count = 1)
     {
-        if (BlockType.ById[blockId] == null && !ItemRegistry.IsItem(blockId)) return;
+        if (count < 1 || BlockType.ById[blockId] == null && !ItemRegistry.IsItem(blockId)) return;
 
-        _drops.Add(new ItemDrop(blockId, position, toss, pickupDelaySeconds));
+        _drops.Add(new ItemDrop(blockId, position, toss, pickupDelaySeconds) { Count = count });
+    }
+
+    /// <summary>Drops every id of <paramref name="ids"/> at the center of the cell at <paramref name="blockPosition"/>,
+    /// one pile per kind carrying as many as the list names (<see cref="ItemDrop.Count"/>), so a roll of several never
+    /// scatters as loose copies.</summary>
+    public void SpawnAll(IReadOnlyList<ushort> ids, Vector3 blockPosition) =>
+        SpawnAllAt(ids, blockPosition + new Vector3(0.5f), null);
+
+    /// <summary><see cref="SpawnAll"/> at an exact world position, each pile tossed by its own call of
+    /// <paramref name="toss"/> when one is given (a mob's death spill: kinds spread, copies stay together).</summary>
+    public void SpawnAllAt(IReadOnlyList<ushort> ids, Vector3 position, Func<Vector3>? toss)
+    {
+        foreach (var (id, count) in Piles(ids))
+            SpawnAt(id, position, toss?.Invoke(), count: count);
+    }
+
+    /// <summary>The kinds of <paramref name="ids"/> in first-seen order, each with how many times the list names it:
+    /// the one rule every multi-item spill groups by.</summary>
+    public static List<(ushort Id, int Count)> Piles(IReadOnlyList<ushort> ids)
+    {
+        var piles = new List<(ushort Id, int Count)>();
+        for (var i = 0; i < ids.Count; i++)
+        {
+            var at = piles.FindIndex(p => p.Id == ids[i]);
+            if (at >= 0) piles[at] = (ids[i], piles[at].Count + 1);
+            else piles.Add((ids[i], 1));
+        }
+        return piles;
+    }
+
+    /// <summary>The piles a wide spill (a felled tree's blocks, each with the cell it came to rest in) leaves: every
+    /// item joins the first pile of its kind within <paramref name="reach"/> blocks, which lies where that pile's first
+    /// item does, so a tree leaves one pile per kind and only a giant's far end gets its own.</summary>
+    public static List<(ushort Id, Vector3 Cell, int Count)> PilesWithin(IReadOnlyList<(ushort Id, Vector3 Cell)> items,
+        float reach)
+    {
+        var piles = new List<(ushort Id, Vector3 Cell, int Count)>();
+        foreach (var (id, cell) in items)
+        {
+            var at = piles.FindIndex(p => p.Id == id && Vector3.DistanceSquared(p.Cell, cell) <= reach * reach);
+            if (at >= 0) piles[at] = piles[at] with { Count = piles[at].Count + 1 };
+            else piles.Add((id, cell, 1));
+        }
+        return piles;
     }
 
     /// <summary>
@@ -244,11 +306,12 @@ public class DropManager
         bool crush = false)
     {
         if (InstanceLoot?.Invoke(blockId, blockPosition) == true) return;
-        foreach (var upgrade in BlockType.ById[blockId]?.Upgrades ?? [])
-            if (upgrade.IsSet(state)) Spawn(upgrade.ItemId, blockPosition);
         _loot.Clear();
+        foreach (var upgrade in BlockType.ById[blockId]?.Upgrades ?? [])
+            if (upgrade.IsSet(state)) _loot.Add(upgrade.ItemId);
         if (crush && ContentRegistry.CrushRecipeForInput(blockId) is { } whole)
         {
+            SpawnAll(_loot, blockPosition);
             SpawnCrushed(whole, blockPosition);
             return;
         }
@@ -257,8 +320,7 @@ public class DropManager
             _loot);
         if (crush) Crush(_loot);
 
-        foreach (var id in _loot)
-            Spawn(id, blockPosition);
+        SpawnAll(_loot, blockPosition);
     }
 
     /// <summary>What one crush of <paramref name="recipe"/> throws out at <paramref name="position"/>: its
@@ -267,8 +329,7 @@ public class DropManager
     public void SpawnCrushed(CrushRecipe recipe, Vector3 position)
     {
         foreach (var (id, count) in recipe.Outputs)
-            for (var i = 0; i < count; i++)
-                Spawn(id, position);
+            Spawn(id, position, count);
     }
 
     /// <summary>
@@ -339,11 +400,7 @@ public class DropManager
     public void Update(float deltaTime, Vector3 playerPosition, ChunkManager chunks,
         Func<ushort, bool>? canCollect = null, float range = PickupRange)
     {
-        _collected.Clear();
-        _collectedInstances.Clear();
-        _collectedBy.Clear();
-        _collectedAt.Clear();
-        _blockedCollectors.Clear();
+        ClearCollected();
         if (_drops.Count == 0) return;
 
         var target = playerPosition - Vector3.UnitY * CollectHeightOffset;
@@ -369,17 +426,36 @@ public class DropManager
         }
     }
 
-    // Reports a taken drop: one Collected entry per item it carries (a merged stack credits its whole count through
-    // the same per-item path as single drops); collector -1 is the single-player overload, which fills no CollectedBy
+    // Reports a taken drop as one Collected entry carrying its whole count; collector -1 is the single-player overload,
+    // which fills no CollectedBy
     private void Collect(ItemDrop drop, int collector)
     {
-        for (var n = 0; n < drop.Count; n++)
-        {
-            _collected.Add(drop.BlockId);
-            _collectedInstances.Add(drop.Instance);
-            _collectedAt.Add(drop.Position);
-            if (collector >= 0) _collectedBy.Add(collector);
-        }
+        _collected.Add(drop.BlockId);
+        _collectedCounts.Add(drop.Count);
+        _collectedInstances.Add(drop.Instance);
+        _collectedAt.Add(drop.Position);
+        if (collector >= 0) _collectedBy.Add(collector);
+    }
+
+    private void ClearCollected()
+    {
+        _collected.Clear();
+        _collectedCounts.Clear();
+        _collectedInstances.Clear();
+        _collectedBy.Clear();
+        _collectedAt.Clear();
+        _blockedCollectors.Clear();
+    }
+
+    /// <summary>
+    /// Puts back the part of a collected pile its collector had no room for: <paramref name="count"/> of
+    /// <paramref name="blockId"/> (or the <paramref name="instance"/>) as one pile at <paramref name="position"/>, with no
+    /// pop, so what is left lies where it was taken from and still counts every item.
+    /// </summary>
+    public void ReturnUntaken(ushort blockId, int count, UI.InventoryPanel.ItemStack? instance, Vector3 position)
+    {
+        if (count < 1) return;
+        SpawnRestored(blockId, position, Vector3.Zero, 0f, instance, count: count);
     }
 
     private float _mergeClock;
@@ -392,11 +468,12 @@ public class DropManager
     /// The authoritative housekeeping of the loose drops (singleplayer and the server, never a client, whose drops
     /// mirror the server's): every <see cref="SimulationConfig.DropMergeIntervalSeconds"/> it removes the drops older
     /// than <see cref="SimulationConfig.DropDespawnSeconds"/> and merges the loose drops of one id lying within
-    /// <see cref="SimulationConfig.DropMergeRadius"/> of each other into one carrying their summed
-    /// <see cref="ItemDrop.Count"/> (at most <see cref="SimulationConfig.DropMaxMergedCount"/>), so fluids washing out a
-    /// field of plants or a blast leave a few stacks rather than hundreds of entities to simulate and draw. The older
-    /// drop (the lower index) keeps its place and takes the others in. Drops with their own instance data, stuck ones
-    /// and ones flying to a collector take part in neither.
+    /// <see cref="SimulationConfig.DropMergeRadius"/> of each other into one pile carrying their summed
+    /// <see cref="ItemDrop.Count"/> (with no cap, so any number of one item lies as one pile), so fluids washing out a
+    /// field of plants, a blast or a felled tree leave a few piles rather than hundreds of entities to simulate and
+    /// draw. The bigger pile (the older on a tie) keeps its place and takes the others in; one in the air and one at rest
+    /// wait until both lie (<see cref="ItemDrop.MergesWith"/>). Drops with their own instance data, stuck ones and ones
+    /// flying to a collector take part in neither.
     /// </summary>
     public void MergeAndExpire(float deltaTime)
     {
@@ -428,14 +505,15 @@ public class DropManager
         {
             var keeper = _drops[i];
             if (!keeper.CanMerge || _absorbed.Contains(keeper)) continue;
-            MergeAround(keeper, i, cell);
+            MergeAround(keeper, cell);
         }
         if (_absorbed.Count > 0) _drops.RemoveAll(_absorbed.Contains);
         _absorbed.Clear();
     }
 
-    // Takes into keeper (index i) every later mergeable drop of its id within the radius, while its count has room
-    private void MergeAround(ItemDrop keeper, int i, float cell)
+    // Takes into keeper every other mergeable drop of its id within the radius that is no bigger (a bigger one takes the
+    // keeper in when its own turn comes), so a pile grows where most of its items already lie
+    private void MergeAround(ItemDrop keeper, float cell)
     {
         var cx = (int)MathF.Floor(keeper.Position.X / cell);
         var cy = (int)MathF.Floor(keeper.Position.Y / cell);
@@ -447,10 +525,9 @@ public class DropManager
             if (!_mergeGrid.TryGetValue((keeper.BlockId, cx + dx, cy + dy, cz + dz), out var bucket)) continue;
             foreach (var j in bucket)
             {
-                if (j <= i) continue;
                 var other = _drops[j];
-                if (_absorbed.Contains(other)) continue;
-                if (keeper.Count + other.Count > SimulationConfig.DropMaxMergedCount) continue;
+                if (ReferenceEquals(other, keeper) || _absorbed.Contains(other)) continue;
+                if (other.Count > keeper.Count || !keeper.MergesWith(other)) continue;
                 if (Vector3.DistanceSquared(keeper.Position, other.Position)
                     > SimulationConfig.DropMergeRadius * SimulationConfig.DropMergeRadius) continue;
                 keeper.Absorb(other);
@@ -472,11 +549,7 @@ public class DropManager
     /// </summary>
     public void Update(float deltaTime, IReadOnlyList<DropCollector> collectors, ChunkManager chunks)
     {
-        _collected.Clear();
-        _collectedInstances.Clear();
-        _collectedBy.Clear();
-        _collectedAt.Clear();
-        _blockedCollectors.Clear();
+        ClearCollected();
         if (_drops.Count == 0) return;
 
         var lift = Vector3.UnitY * CollectHeightOffset;

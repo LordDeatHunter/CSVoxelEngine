@@ -26,7 +26,7 @@ public sealed class VolcanoBoss(CaveMobManager caveMobs, DropManager drops)
         {
             var drop = lying[i];
             if (drop.BlockId != Summoner || !TryOpeningOf(drop.Position, out var site) || LivesIn(site)) continue;
-            drops.Remove(drop);
+            drops.TakeOne(drop);
             var (x, y, z) = VolcanoArena.OpeningCell(site);
             caveMobs.Spawn(MagmaElemental.EntityName,
                 new Vector3(x + 0.5f, y + 1 + MagmaElementalConfig.SubmergedHeight * 0.5f, z + 0.5f), tier: 0);

@@ -697,7 +697,7 @@ public sealed class ChestServerTests : IDisposable
         chunk.SetBlockRaw(lx, ly, lz, 0, 0);
         TickUntil(() => _inboxes[a].Contents == null, "the viewer was never told the chest is gone");
 
-        Assert.Equal(6, _world.Drops.Count(d => d.BlockId == Flint));
+        Assert.Equal(6, _world.Drops.CountOf(Flint));
         Assert.Null(PlayerOf(a).OpenChest);
     }
 

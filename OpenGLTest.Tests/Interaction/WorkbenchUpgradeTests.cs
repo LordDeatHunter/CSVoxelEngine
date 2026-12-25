@@ -168,7 +168,7 @@ public sealed class WorkbenchUpgradeTests : IDisposable
             var side = SideOf(x, 6);
             var before = _world.World.Drops.Count;
             Assert.True(sideFirst ? _world.Break((int)side.X, _y, (int)side.Z) : _world.Break(x, _y, 6));
-            var dropped = _world.World.Drops.Skip(before).Select(d => d.BlockId).ToList();
+            var dropped = _world.World.Drops.Skip(before).ItemIds().ToList();
             Assert.Contains(Bench.Id, dropped);
             Assert.Contains(First.ItemId, dropped);
             Assert.Contains(Last.ItemId, dropped);
@@ -204,7 +204,7 @@ public sealed class WorkbenchUpgradeTests : IDisposable
             // Whatever is left there afterwards, a break cannot add a second bench or a second set of upgrades
             var before = _world.World.Drops.Count;
             _world.Break((int)other.X, _y, (int)other.Z);
-            var ids = drops.Drops.Select(d => d.BlockId).Concat(_world.World.Drops.Skip(before).Select(d => d.BlockId))
+            var ids = drops.Drops.ItemIds().Concat(_world.World.Drops.Skip(before).ItemIds())
                 .ToList();
             Assert.Equal(1, ids.Count(id => id == Bench.Id));
             Assert.Equal(1, ids.Count(id => id == First.ItemId));
@@ -226,7 +226,7 @@ public sealed class WorkbenchUpgradeTests : IDisposable
         _world.Set(12, _y, 6, Bench.Id, state);
         before = _world.World.Drops.Count;
         Assert.True(_world.Break(12, _y, 6));
-        var ids = _world.World.Drops.Skip(before).Select(d => d.BlockId).ToList();
+        var ids = _world.World.Drops.Skip(before).ItemIds().ToList();
         Assert.Contains(Bench.Id, ids);
         Assert.Contains(First.ItemId, ids);
     }
@@ -237,7 +237,7 @@ public sealed class WorkbenchUpgradeTests : IDisposable
         // A blast, a support pop and a hand break all hand the station's loot its state byte
         var drops = new VoxelEngine.Simulation.DropManager();
         drops.SpawnLoot(Bench.Id, Vector3.Zero, state: First.StateBit);
-        var ids = drops.Drops.Select(d => d.BlockId).ToList();
+        var ids = drops.Drops.ItemIds().ToList();
         Assert.Contains(First.ItemId, ids);
         Assert.DoesNotContain(Last.ItemId, ids);
 

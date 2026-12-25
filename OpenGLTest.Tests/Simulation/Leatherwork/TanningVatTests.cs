@@ -164,9 +164,9 @@ public sealed class TanningVatTests
         var (manager, _) = MeshTestWorld.WalledArea();
         var drops = new DropManager();
         vats.Update(0.1f, manager, drops);
-        Assert.Equal(2, drops.Drops.Count(d => d.BlockId == Profile.First.InputId));
-        Assert.Equal(2, drops.Drops.Count(d => d.BlockId == Profile.TanninId));
-        Assert.Equal(3, drops.Drops.Count(d => d.BlockId == Profile.First.ResultId));
+        Assert.Equal(2, drops.Drops.CountOf(Profile.First.InputId));
+        Assert.Equal(2, drops.Drops.CountOf(Profile.TanninId));
+        Assert.Equal(3, drops.Drops.CountOf(Profile.First.ResultId));
         Assert.Null(vats.StateAt(4, 2, 4));
     }
 

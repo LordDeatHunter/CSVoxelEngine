@@ -47,7 +47,7 @@ public sealed class SarcophagusTests : IDisposable
         return (x, _world.Top + 1, z);
     }
 
-    private int CoffinDrops => _world!.World.Drops.Count(d => d.BlockId == Coffin.Id);
+    private int CoffinDrops => _world!.World.Drops.CountOf(Coffin.Id);
 
     [Fact]
     public void ItLiesLengthwiseAwayFromThePlacerWhateverWayTheyLook()

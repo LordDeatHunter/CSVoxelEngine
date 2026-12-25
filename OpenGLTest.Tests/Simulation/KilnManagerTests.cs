@@ -182,10 +182,10 @@ public sealed class KilnManagerTests
         Assert.Null(kilns.StateAt(2, 2, 2));
         // The found part a structure was built around comes back with what it held
         var part = kiln.MultiblockFitting?.ItemId ?? 0;
-        Assert.Equal(part == 0 ? 0 : 1, drops.Drops.Count(d => d.BlockId == part));
-        var held = drops.Drops.Where(d => d.BlockId != part).ToList();
+        Assert.Equal(part == 0 ? 0 : 1, drops.Drops.CountOf(part));
+        var held = drops.Drops.ItemIds().Where(id => id != part).ToList();
         Assert.Equal(2, held.Count);
-        Assert.All(held, d => Assert.Equal(Coal.Id, d.BlockId));
+        Assert.All(held, id => Assert.Equal(Coal.Id, id));
     }
 
     [Fact]
@@ -212,7 +212,7 @@ public sealed class KilnManagerTests
 
         Assert.Null(kilns.StateAt(2, 2, 2));
         Assert.Empty(kilns.LitCells);
-        Assert.Equal(2, drops.Drops.Count);
+        Assert.Equal(2, drops.Drops.CountOf(Coal.Id));
         Assert.All(drops.Drops, d => Assert.Equal(Coal.Id, d.BlockId));
     }
 
@@ -228,7 +228,7 @@ public sealed class KilnManagerTests
         var mined = anchor + new Vector3(1, 0, 1);
         kilns.NotifyBlockRemoved(anchor, mined, drops);
 
-        Assert.Equal(3, drops.Drops.Count);
+        Assert.Equal(3, drops.Drops.ItemIds().Count());
         Assert.All(drops.Drops, drop =>
         {
             Assert.Equal(Coal.Id, drop.BlockId);

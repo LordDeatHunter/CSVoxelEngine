@@ -102,7 +102,7 @@ public sealed class StationOutputTests : IDisposable
         GrindOnce();
 
         Assert.Equal(0, chest.CountOf(Crush.ResultId));
-        Assert.Equal(Crush.ResultCount, World.Drops.Count(d => d.BlockId == Crush.ResultId));
+        Assert.Equal(Crush.ResultCount, World.Drops.CountOf(Crush.ResultId));
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class StationOutputTests : IDisposable
         GrindOnce();
 
         Assert.Equal(0, ChestAt(4, 2).CountOf(Crush.ResultId));
-        Assert.Equal(Crush.ResultCount, World.Drops.Count(d => d.BlockId == Crush.ResultId));
+        Assert.Equal(Crush.ResultCount, World.Drops.CountOf(Crush.ResultId));
     }
 
     [Theory]
@@ -131,7 +131,7 @@ public sealed class StationOutputTests : IDisposable
         GrindOnce();
 
         Assert.Equal(0, ChestAt(4, 2).CountOf(Crush.ResultId));
-        Assert.Equal(Crush.ResultCount, World.Drops.Count(d => d.BlockId == Crush.ResultId));
+        Assert.Equal(Crush.ResultCount, World.Drops.CountOf(Crush.ResultId));
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public sealed class StationOutputTests : IDisposable
         var product = StationPortCatalog.PortsOf(quern).ToList().IndexOf(StationPort.Product);
         World.Pipes.Ports.Set((4, _y, 2), West, SideRole.Input, product);
 
-        World.StationOutput.ThrowOut((3, _y, 2), Crush.ResultId, 3, id => World.DropSpawner.Spawn(id, Vector3.Zero));
+        World.StationOutput.ThrowOut((3, _y, 2), Crush.ResultId, 3, (id, n) => World.DropSpawner.Spawn(id, Vector3.Zero, n));
 
         Assert.Equal(3, ChestAt(5, 2).CountOf(Crush.ResultId));
         Assert.Equal(0, ChestAt(1, 2).CountOf(Crush.ResultId));
@@ -160,7 +160,7 @@ public sealed class StationOutputTests : IDisposable
         StationPipeChest("anvil");
         // Anything held as its own instance (a tool with wear, a gear piece), which a chest's plain stacks cannot keep
         var tool = ItemRegistry.All.First(i => Inventory.IsInstanceKind(i.Id)).Id;
-        World.StationOutput.ThrowOut((2, _y, 2), tool, 1, id => World.DropSpawner.Spawn(id, new Vector3(2, _y + 1, 2)));
+        World.StationOutput.ThrowOut((2, _y, 2), tool, 1, (id, n) => World.DropSpawner.Spawn(id, new Vector3(2, _y + 1, 2), n));
 
         Assert.Equal(0, ChestAt(4, 2).CountOf(tool));
         Assert.Single(World.Drops, d => d.BlockId == tool);

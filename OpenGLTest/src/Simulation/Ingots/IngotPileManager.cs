@@ -96,9 +96,7 @@ public sealed class IngotPileManager
 
     private static void Spill(List<ushort> pile, int x, int y, int z, DropManager drops)
     {
-        var cell = new Vector3(x, y, z);
-        foreach (var id in pile)
-            drops.Spawn(id, cell);
+        drops.SpawnAll(pile, new Vector3(x, y, z));
     }
 
     private static bool IsPileAt(ChunkManager chunks, int x, int y, int z) =>

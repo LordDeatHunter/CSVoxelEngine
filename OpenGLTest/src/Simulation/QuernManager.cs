@@ -316,7 +316,7 @@ public sealed class QuernManager
         }
         if (Random.Shared.NextSingle() >= SuccessChance) return;
         var at = new Vector3(key.X, key.Y, key.Z);
-        if (Output != null) Output.ThrowOut(key, recipe.Outputs, id => drops.Spawn(id, at));
+        if (Output != null) Output.ThrowOut(key, recipe.Outputs, (id, n) => drops.Spawn(id, at, n));
         else drops.SpawnCrushed(recipe, at);
         state.InputId = 0;
         SoundAt(SfxLibrary.QuernDoneGroup, key);
