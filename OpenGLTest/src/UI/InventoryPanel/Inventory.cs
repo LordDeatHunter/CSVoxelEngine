@@ -78,8 +78,17 @@ public class Inventory
     /// <summary>The volcanoes this player has marked with a volcano map; saved and synced like <see cref="Waystones"/>.</summary>
     public PlaceMarks VolcanoMarks { get; } = new();
 
-    /// <summary>This player's marks of one kind of place (<see cref="TowerMarks"/>, <see cref="VolcanoMarks"/>).</summary>
-    public PlaceMarks MarksOf(MapPlace place) => place == MapPlace.Tower ? TowerMarks : VolcanoMarks;
+    /// <summary>The desert pyramids this player has marked with pyramid maps, at their entrance tunnels' mouths.</summary>
+    public PlaceMarks PyramidMarks { get; } = new();
+
+    /// <summary>This player's marks of one kind of place (<see cref="TowerMarks"/>, <see cref="VolcanoMarks"/>,
+    /// <see cref="PyramidMarks"/>).</summary>
+    public PlaceMarks MarksOf(MapPlace place) => place switch
+    {
+        MapPlace.Tower => TowerMarks,
+        MapPlace.Pyramid => PyramidMarks,
+        _ => VolcanoMarks,
+    };
 
     /// <summary>The dungeons this player has come near and marked on their map; saved and synced like
     /// <see cref="Waystones"/>.</summary>

@@ -811,7 +811,7 @@ towers and the discovered dungeons), and its members ride each other's **tamed m
 build, kill) of a member also advances the other members online (`QuestLog.SetPartners`), so counts add up; whenever a
 member changed or who is online changed, every member's progress merges into the group's share and back
 (`QuestLog.MergeFrom`: completions and the higher count, never lowering), which also hands an offline member the
-group's progress when they return; and every member's tower and volcano marks join the group's, kind by kind, and go
+group's progress when they return; and every member's tower, volcano and pyramid marks join the group's, kind by kind, and go
 back to each member (`SyncPlaces`; a fallen king's tower leaves the share through `PlaceMarking.ForgetConquered`), and so
 do the discovered dungeons
 (`SyncDungeons`), so a member's discovery reaches the others and joining merges what each knew. Both shares are saved in
@@ -1212,8 +1212,8 @@ and a long synchronous start (a lazy per-column load is the follow-up); and the 
 which `SpawnOverrides.SpawnPosition` still places on the generated origin surface, can start inside or
 under the map's terrain until the spawn settle lifts it. From the status effects (MG-4b): the server's attack pacing checks a minimum gap only, so a slowed client
 stays legal but an unslowed one is not caught. From
-`/locate`: it skips a tower or volcano whose footprint an imported map covers (`StructureLocator.Covers` over the host's
+`/locate`: it skips a tower, volcano or pyramid whose footprint an imported map covers (`StructureLocator.Covers` over the host's
 `ICommandHost.WorldSource`; a map's read, `PlaceMarking.TryFindNearest`, does the same); its teleport lands on the generated heightmap ground beside the tower,
 where a tree, a boulder or a ruin wall may stand; and a cold `/locate tower` builds the site verdicts of the candidates
 nearer than the answer synchronously on the server's main thread, which can take a noticeable moment where no tower is
-near (`/locate volcano` and the maps' reads search in the background, `ICommandHost.Searches`, `World.Searches`).
+near (`/locate volcano`, `/locate pyramid` and the maps' reads search in the background, `ICommandHost.Searches`, `World.Searches`).

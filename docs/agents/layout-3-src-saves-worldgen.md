@@ -337,7 +337,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   and sting, loot, despawn, the ring spawn by cave biome, roll and tier, the rare night
                                #   spider on the surface and the desert's scorpions; the volcano dungeon's kinds and bolts
         CaveSurfaceSpawns.cs   # the cave mobs that come up to the surface, each on its own timer under the natural cap:
-                               #   the night spider, the desert's scorpions and the desert's night mummies
+                               #   the night spider, the desert's scorpions and its mummies, which it also sinks by day
         VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InComplex, a hall's guards by post and tier, the hall a
                                #   target rouses
         VolcanoGarrisons.cs    # which halls have been roused and how long each stays quiet
@@ -353,7 +353,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         PyramidRecord.cs       # what a world remembers of a pyramid: conquered, risen sarcophagi, sprung traps
         PyramidTraps.cs        # one pyramid's traps on the authoritative side: dart, spike, crumble, sand, boulder, each
                                #   with a tell, set off by a player's step, hurting mobs too; the darts in flight
-        PyramidMobRules.cs     # GL-free: when the desert's surface mummies spawn (night) and sink (day, outside a pyramid)
+        PyramidMobRules.cs     # GL-free: when the desert's surface mummies spawn (night, rarely day) and sink (day, outside a
+                               #   pyramid, their leave spent)
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
         SkeletonManager.cs     # the skeletons: forced spawn only (Spawn(position), under the hard cap), the rake at
                                #   its impact, the arrows (MobMissiles), loot, despawn, client mirrors; no ring spawn; reports a
@@ -404,9 +405,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   any of its wood cells, or down a column; or plant a sapling), GrowFurther in a
                                #   WorldTreeSpace, write the difference back (wood, shells, leaves, the climbing spiral);
                                #   TreeGrowthResult.cs / TreeGrowthStatus.cs are its result
-      Maps/                    # the map items' places, namespace VoxelEngine.Simulation.Maps (see "Tower maps and volcano maps")
-        MapPlace.cs            # Tower / Volcano: the kinds of place a map marks
-        MapPlaces.cs           # each kind's content name (and map icon), label, locate range and toast texts
+      Maps/                    # the map items' places, namespace VoxelEngine.Simulation.Maps (see "Tower, volcano and pyramid maps")
+        MapPlace.cs            # Tower / Volcano / Pyramid: the kinds of place a map marks
+        MapPlaces.cs           # each kind's content name (and map icon), label, locate range, worlds and toast texts
         PlaceMarks.cs          # the places of one kind a player marked (columns, marking order; a VersionedSet), saved as [x, z] pairs
         PlaceMarking.cs        # the rules: find the nearest unmarked place (thread-safe), the skip snapshot, forget conquered towers
         MapReadings.cs         # a map's read on the authoritative side: background search, mark and spend, toasts, a tower's fall
@@ -1146,7 +1147,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         RuinPlacement.cs       # the ruins of the four realms on hashed cells, and the realm site rules satellites share
         StructureLocation.cs   # where StructureLocator found a structure: its center and ground floor, the landing beside it,
                                #   the distance
-        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), den, outpost, railway station, grove or oil pool from worldgen,
+        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), pyramid, den, outpost, railway station, grove or oil pool from worldgen,
                                #   exact by roll distance, and the landing beside it; pure, never on a client
         StructureSearches.cs   # runs structure searches on the thread pool, completed on the main thread (World.Searches)
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window; WriteCell,

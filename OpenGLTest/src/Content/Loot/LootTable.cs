@@ -2,13 +2,15 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Items;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Pyramids;
 
 namespace VoxelEngine.Content.Loot;
 
 /// <summary>
 /// A compiled loot table: pools of weighted entries whose item names are already resolved to
 /// ids. An entry is an item (with a count range, and for gear a rarity range), a weighted nothing, or a nested
-/// table rolled in its place; a pool may be limited to a world-Y band. Rolling is allocation-free apart from the
+/// table rolled in its place; a pool may be limited to a world-Y band, a broken cell's state byte or the ground outside
+/// the desert pyramids. Rolling is allocation-free apart from the
 /// caller's list. The plain overloads use <see cref="Random.Shared"/>; the ones taking a <see cref="Random"/> are
 /// deterministic for a seeded one, which is how a ruin chest rolls the same contents whenever it is first opened or
 /// broken. Safe from any thread that owns the output list.
@@ -68,6 +70,7 @@ public sealed class LootTable
         {
             if (context.Y < pool.MinY || context.Y > pool.MaxY) continue;
             if (pool.State != Pool.AnyState && pool.State != context.State) continue;
+            if (pool.OutsidePyramid && PyramidPlacement.TryFindHolding(context.X, context.Y, context.Z, out _)) continue;
             if (pool.Chance < 1f && random.NextSingle() >= pool.Chance) continue;
 
             var rolls = pool.Rolls(context, random);
@@ -137,6 +140,9 @@ public sealed class LootTable
         /// <summary>The state byte of the broken cell the pool applies to (a staged block's stage: a heaped ore
         /// crate and one filled to the rim drop different handfuls); <see cref="AnyState"/> by default.</summary>
         public int State = AnyState;
+
+        /// <summary>Whether the pool only rolls where no desert pyramid holds the loot's cell.</summary>
+        public bool OutsidePyramid;
 
         public int Rolls(LootContext context, Random random) => Provider switch
         {

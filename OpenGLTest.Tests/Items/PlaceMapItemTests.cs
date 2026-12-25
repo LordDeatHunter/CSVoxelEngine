@@ -18,6 +18,7 @@ public sealed class PlaceMapItemTests
     [Theory]
     [InlineData("tower_map", MapPlace.Tower)]
     [InlineData("volcano_map", MapPlace.Volcano)]
+    [InlineData("pyramid_map", MapPlace.Pyramid)]
     public void AUseReadsTheMapForItsOwnKindOfPlace(string name, MapPlace place)
     {
         var map = ContentRegistry.RequireItem(name);

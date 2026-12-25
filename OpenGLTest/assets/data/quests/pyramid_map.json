@@ -1,0 +1,10 @@
+{
+  "title": "Tomb Charts",
+  "description": "Mummies that climb out of the desert's sand sometimes carry a pyramid map. Right-click it to mark the nearest desert pyramid on your map.",
+  "icon": "item/pyramid_map",
+  "pos": [11.5, -2],
+  "parents": ["tower_map"],
+  "requirements": [
+    { "type": "obtain", "item": "item/pyramid_map" }
+  ]
+}

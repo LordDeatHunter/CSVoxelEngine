@@ -93,7 +93,7 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   `MapColumnScannerTests`, `MapTrackerTests`.
 - **Pins.** `MapPins` collects the local player, every `RemotePlayer`, every live mob (hostile or neutral by its kind's
   `attitude`, see "Entities" in `entities.md`; a tamed animal has an icon, `MapPinKind.Tamed`, and none while ridden), every discovered waystone (`Inventory.Waystones`), every place
-  marked with a map (`Inventory.TowerMarks` and `VolcanoMarks`, below; `MapPinKind.Marked`, its kind's icon and label)
+  marked with a map (`Inventory.MarksOf`, below; `MapPinKind.Marked`, its kind's icon and label)
   and every dungeon discovered (`Inventory.DungeonMarks`, below),
   the places rebuilt only when one of their lists' `Version` moves (each a `Core/VersionedSet`); on a cave slice only the
   mobs in its height band (`MapPins.ShowsMobAt`). On the minimap a far player, place or own tamed animal is held to the rim
@@ -115,35 +115,38 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   in the inventory snapshot (protocol 135). A group on a server shares them like the tower marks (`PlayerGroups.SyncDungeons`,
   see "Groups" in `multiplayer.md`); they are never forgotten. `DungeonDiscoveryTests`;
   `visual-examples/goblin-hideout.json` films the hideout's pin on the [M] map.
-- **Tower maps and volcano maps.** Both are `use.action: "mark_place"` items (`PlaceMapItem`) whose `use.place` names
+- **Tower, volcano and pyramid maps.** All are `use.action: "mark_place"` items (`PlaceMapItem`) whose `use.place` names
   the kind of place they mark (`Simulation/Maps/MapPlace`, its names, labels, icons and texts in `MapPlaces`):
-  `tower_map` (`"tower"`, found in surface ruin chests, `loot/ruin_surface.json`) and `volcano_map` (`"volcano"`, found
-  only in underground chests, see below). A right-click reads the map: the nearest place of its kind the player has not
-  marked (for a tower, nor conquered) is searched the way `/locate` searches (`PlaceMarking.TryFindNearest` over
-  `StructureLocator.TryFindTower` / `TryFindVolcano` within their locate rings, the skip filter a main-thread snapshot
+  `tower_map` (`"tower"`, found in surface ruin chests, `loot/ruin_surface.json`) `volcano_map` (`"volcano"`, found
+  only in underground chests, see below) and `pyramid_map` (`"pyramid"`, dropped now and then by a mummy killed outside
+  every pyramid: `loot/mummy.json`'s `outsidePyramid` pool). A right-click reads the map: the nearest place of its kind the player has not
+  marked (for a tower, nor conquered; for a pyramid, nor come near, since a `DungeonMarks` pin already shows it) is searched the way `/locate` searches (`PlaceMarking.TryFindNearest` over
+  `StructureLocator.TryFindTower` / `TryFindVolcano` / `TryFindPyramid` within their locate rings, the skip filter a main-thread snapshot
   of the player's marks and the conquered towers, `PlaceMarking.SkipFor`), so each map reveals the next one out. A cold
   volcano search builds site verdicts for 20 to 200 ms (measured on six seeds from three spots), so every read runs in the
   background (`World.Searches`, a `WorldGen/Structures/StructureSearches` polled once a frame and waited for at teardown):
   `Simulation/Maps/MapReadings` toasts "Reading the map...", and when the search is done marks the place and spends one
   map from the pools (creative none; a map dropped meanwhile marks nothing), or toasts the refusal and keeps it (none in
-  range; for a volcano in a world that raises none, which is every non-Dynamic world, "This world has no volcanoes to
-  find"). One read per player at a time, and one per press (`Item.UseEndsHold`). A tower's mark is its center, a
-  volcano's is its axis, the way down into its dungeon (the `/locate volcano` location's column). The marks are the
-  player's `TowerMarks` and `VolcanoMarks` (`PlaceMarks`, `Inventory.MarksOf`, marking order), saved in `player.json`
-  (`InventoryData.TowerMarks`, `VolcanoMarks`, [x, z] pairs; a save from before volcano maps has none) and carried in the
-  inventory snapshot (protocol 56, 149). Only a world with the seed reads: a server reads for the sending player,
+  range; for a volcano or a pyramid in a world that raises none, which is every non-Dynamic world
+  (`MapPlaces.ExistsInWorld`), "This world has no volcanoes to find"). One read per player at a time, and one per press (`Item.UseEndsHold`). A tower's mark is its center, a
+  volcano's is its axis, the way down into its dungeon (the `/locate volcano` location's column), and a
+  pyramid's the mouth of its entrance tunnel (`PyramidSite.EntranceMouth`), with the discovered pyramid's icon and label.
+  The marks are the player's `TowerMarks`, `VolcanoMarks` and `PyramidMarks` (`PlaceMarks`, `Inventory.MarksOf`, marking order), saved in `player.json`
+  (`InventoryData`, a list of [x, z] pairs each; a save from before a kind of map has none) and carried in the
+  inventory snapshot (protocol 56, 149, 186). Only a world with the seed reads: a server reads for the sending player,
   resends its inventory and sends the toasts as `NetMessage.Toast` (`ServerPlayer.Toasts`, `PlayerSessions.SendToasts`);
   a client claims the click, spends nothing itself and shows what the server sends. A tower's fall
   (`TowerManager.BossDefeated`) takes its mark off every player's map (`MapReadings`: the local inventory and each
   connected `ServerPlayer`), and a joining server player drops the marks of towers conquered while away
   (`PlaceMarking.ForgetConquered`); a volcano's mark stays, since its boss can be summoned again with another ember
-  heart. The volcano map's chests, with the chance a chest holds at least one: cave outposts and collapsed mineshafts
+  heart, and so does a pyramid's. The volcano map's chests, with the chance a chest holds at least one: cave outposts and collapsed mineshafts
   (`outpost`, 12%), buried vaults and sealed stashes of every cave tier (`ruin_underground` and its six variants, 15%),
   goblin hideout chests (`ruin_hideout`, 20%; the surface table it nests holds none), spider den hearts
   (`spider_den`, 25%), catacomb crypts (`ruin_catacomb`, about 24%), deep forge hall chests (`ruin_forge_hall`, about
   28%) and the vaults over them (hideout stash about 36%, reliquary about 24%, forge vault about 48%); never a surface,
-  sky, hell or tower chest. `PlaceMarkingTests`, `PlaceMapItemTests`, `VolcanoMapLootTests`, `MapServerTests`;
-  `visual-examples/tower-map.json` (`VOXEL_TIME=147`), `visual-examples/volcano-map.json`.
+  sky, hell or tower chest. `PlaceMarkingTests`, `PlaceMapItemTests`, `VolcanoMapLootTests`, `PyramidMapLootTests`,
+  `MapServerTests`;
+  `visual-examples/tower-map.json` (`VOXEL_TIME=147`), `visual-examples/volcano-map.json`, `visual-examples/pyramid-map.json`.
 The GL side is `MapRenderer` (built by `UIRenderer`, drawn from `UiPasses.RenderUI`: the minimap after the top strip,
 the map screen over the panels and under the pause menu) and its `MapRegionTextures`: one single-slice RGBA8 array
 texture per 8x8 chunk-column region of the current layer (a view of a slice of a 64-slice block made at load, since creating

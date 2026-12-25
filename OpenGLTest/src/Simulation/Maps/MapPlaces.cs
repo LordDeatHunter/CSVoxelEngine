@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Simulation.Maps;
@@ -17,6 +18,7 @@ public static class MapPlaces
     {
         MapPlace.Tower => "tower",
         MapPlace.Volcano => "volcano",
+        MapPlace.Pyramid => DungeonDiscovery.PyramidIcon,
         _ => throw new ArgumentOutOfRangeException(nameof(place), place, null),
     };
 
@@ -37,13 +39,22 @@ public static class MapPlaces
     public static string LabelOf(MapPlace place) => place switch
     {
         MapPlace.Tower => "Battle tower",
+        MapPlace.Pyramid => DungeonDiscovery.PyramidLabel,
         _ => "Volcano",
+    };
+
+    private static string PluralOf(MapPlace place) => place switch
+    {
+        MapPlace.Tower => "battle towers",
+        MapPlace.Pyramid => "desert pyramids",
+        _ => "volcanoes",
     };
 
     /// <summary>How far a map searches for the kind, in blocks from where it is read (its locate rings times its cell).</summary>
     public static int RangeBlocks(MapPlace place) => place switch
     {
         MapPlace.Tower => WorldGenerationConfig.TowerLocateRings * WorldGenerationConfig.TowerCellBlocks,
+        MapPlace.Pyramid => PyramidConfig.LocateRings * PyramidConfig.CellBlocks,
         _ => WorldGenerationConfig.VolcanoLocateRings * WorldGenerationConfig.VolcanoCellBlocks,
     };
 
@@ -54,14 +65,16 @@ public static class MapPlaces
     public static string MarkedText(MapPlace place, double distance) =>
         string.Create(CultureInfo.InvariantCulture, $"{LabelOf(place)} marked on your map, {distance:0} blocks away");
 
-    /// <summary>The toast of a map that found nothing to mark: none in range, or, for a volcano in a world that raises
-    /// none (only the Dynamic profile has volcanoes), that it never will.</summary>
+    /// <summary>Whether a world of the current profile raises the kind at all: volcanoes and pyramids stand in Dynamic
+    /// worlds only.</summary>
+    public static bool ExistsInWorld(MapPlace place) => place == MapPlace.Tower || WorldSeed.Profile == WorldGenProfile.Dynamic;
+
+    /// <summary>The toast of a map that found nothing to mark: none in range, or, for a kind the world never raises
+    /// (<see cref="ExistsInWorld"/>), that it never will.</summary>
     public static string RefusalText(MapPlace place)
     {
-        if (place == MapPlace.Volcano && WorldSeed.Profile != WorldGenProfile.Dynamic)
-            return "This world has no volcanoes to find";
-        var label = LabelOf(place).ToLowerInvariant();
+        if (!ExistsInWorld(place)) return $"This world has no {PluralOf(place)} to find";
         return string.Create(CultureInfo.InvariantCulture,
-            $"No unmarked {label} within {RangeBlocks(place)} blocks");
+            $"No unmarked {LabelOf(place).ToLowerInvariant()} within {RangeBlocks(place)} blocks");
     }
 }

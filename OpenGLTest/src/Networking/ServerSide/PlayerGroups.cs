@@ -61,8 +61,17 @@ public sealed class PlayerGroups(Func<int>? random = null)
         /// <summary>Every volcano a member marked, kept for members offline.</summary>
         public PlaceMarks Volcanoes { get; } = new();
 
-        /// <summary>The group's share of one kind of place (<see cref="Towers"/>, <see cref="Volcanoes"/>).</summary>
-        public PlaceMarks MarksOf(MapPlace place) => place == MapPlace.Tower ? Towers : Volcanoes;
+        /// <summary>Every pyramid a member marked, kept for members offline.</summary>
+        public PlaceMarks Pyramids { get; } = new();
+
+        /// <summary>The group's share of one kind of place (<see cref="Towers"/>, <see cref="Volcanoes"/>,
+        /// <see cref="Pyramids"/>).</summary>
+        public PlaceMarks MarksOf(MapPlace place) => place switch
+        {
+            MapPlace.Tower => Towers,
+            MapPlace.Pyramid => Pyramids,
+            _ => Volcanoes,
+        };
 
         /// <summary>Every dungeon a member discovered, kept for members offline.</summary>
         public DungeonMarks Dungeons { get; } = new();
@@ -247,6 +256,7 @@ public sealed class PlayerGroups(Func<int>? random = null)
         public QuestSaveData? Quests { get; set; }
         public List<int[]>? Towers { get; set; }
         public List<int[]>? Volcanoes { get; set; }
+        public List<int[]>? Pyramids { get; set; }
         public List<PlayerSaveData.DungeonMarkData>? Dungeons { get; set; }
     }
 
@@ -262,6 +272,7 @@ public sealed class PlayerGroups(Func<int>? random = null)
                 Quests = g.Quests.Export(),
                 Towers = g.Towers.ToColumns(),
                 Volcanoes = g.Volcanoes.ToColumns(),
+                Pyramids = g.Pyramids.ToColumns(),
                 Dungeons = InventorySaveCodec.ExportDungeonMarks(g.Dungeons),
             }).ToList(),
         };
@@ -301,6 +312,7 @@ public sealed class PlayerGroups(Func<int>? random = null)
             group.Quests.Changed = false;
             group.Towers.ReplaceColumns(entry.Towers);
             group.Volcanoes.ReplaceColumns(entry.Volcanoes);
+            group.Pyramids.ReplaceColumns(entry.Pyramids);
             group.Dungeons.Replace(InventorySaveCodec.ImportDungeonMarks(entry.Dungeons));
             groups._byCode[code] = group;
         }

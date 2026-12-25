@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
+using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Structures;
@@ -130,6 +131,32 @@ public static class StructureLocator
         var dz = (double)site.CenterZ - z;
         location = new StructureLocation(site.CenterX, site.Ground + 1, site.CenterZ, doorX, doorY, doorZ,
             Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
+    /// The desert pyramid nearest column (<paramref name="x"/>, <paramref name="z"/>) within <paramref name="maxRings"/>
+    /// pyramid cells (<see cref="PyramidPlacement.TryFindNearest"/>), or false when there is none (every world but a
+    /// Dynamic one): the mouth of its entrance tunnel on its base row (the column a pyramid map marks, and the one
+    /// <paramref name="skip"/> is asked about), and a landing a few blocks out down its approach. A
+    /// pyramid an imported map in <paramref name="source"/> covers is skipped. Pure and thread-safe.
+    /// </summary>
+    public static bool TryFindPyramid(int x, int z, int maxRings, out StructureLocation location,
+        IWorldSource? source = null, Func<int, int, bool>? skip = null)
+    {
+        location = default;
+        if (!PyramidPlacement.TryFindNearest(x, z, maxRings, out var site,
+                source == null && skip == null ? null : s =>
+                    skip?.Invoke(s.EntranceMouth.X, s.EntranceMouth.Z) == true
+                    || Covers(source, s.MinX, s.MinZ, s.MaxX, s.MaxZ)))
+            return false;
+        var (mouthX, mouthZ) = site.EntranceMouth;
+        var (landX, landZ) = site.ToWorld(-site.HalfWidth - PyramidShape.PorchDepth - PyramidConfig.LocateLandingGapBlocks, 0);
+        var column = ColumnCache.Get(landX >> Chunk.SizeShift, landZ >> Chunk.SizeShift);
+        var ground = column.Heights[((landX & Chunk.SizeMask) << Chunk.SizeShift) | (landZ & Chunk.SizeMask)];
+        var dx = (double)mouthX - x;
+        var dz = (double)mouthZ - z;
+        location = new StructureLocation(mouthX, site.BaseY, mouthZ, landX, ground + 1, landZ, Math.Sqrt(dx * dx + dz * dz));
         return true;
     }
 

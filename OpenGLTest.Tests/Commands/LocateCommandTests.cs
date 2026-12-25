@@ -6,8 +6,11 @@ using System.Text.RegularExpressions;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Commands;
 using VoxelEngine.Commands.Definitions;
+using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.UI.Hud;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
@@ -16,7 +19,8 @@ namespace VoxelEngine.Tests.Commands;
 /// <summary>
 /// The <c>/locate tower</c> answer (<see cref="LocateCommand.Tower"/>): the coordinates it shows are the linked span
 /// and name the tower the locator finds, the link is a <c>/tp</c> that, run, stands the player on the landing beside
-/// it, a conquered tower is skipped, and a suggested teleport runs back to its feet under any culture.
+/// it, a conquered tower is skipped, <c>/locate pyramid</c> names the nearest pyramid's entrance (none in a world that
+/// raises no pyramids), and a suggested teleport runs back to its feet under any culture.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -92,6 +96,60 @@ public sealed class LocateCommandTests
         var (text, _) = LocateCommand.Tower(new Vector3(0.5f, 80f, 0.5f), towers);
 
         Assert.DoesNotContain($"[{nearest.X}, {nearest.Y}, {nearest.Z}]", text);
+    }
+
+    // The numbers a locate reply shows in its linked span
+    private static int[] Shown(string text, ChatLink? link)
+    {
+        Assert.NotNull(link);
+        Assert.True(link!.Value.FitsIn(text));
+        var shown = text.Substring(link.Value.Start, link.Value.Length);
+        return Regex.Matches(shown, @"-?\d+").Select(m => int.Parse(m.Value)).ToArray();
+    }
+
+    [Fact]
+    public void ALocatePyramidNamesTheNearestPyramidsEntranceAndSkipsOneAnImportedMapCovers()
+    {
+        WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+        try
+        {
+            // Every pyramid in range, judged cell by cell: the nearest center wins
+            var home = PyramidPlacement.CellOf(0);
+            PyramidSite? nearest = null;
+            for (var cx = home - PyramidConfig.LocateRings; cx <= home + PyramidConfig.LocateRings; cx++)
+            for (var cz = home - PyramidConfig.LocateRings; cz <= home + PyramidConfig.LocateRings; cz++)
+            {
+                if (!PyramidPlacement.TryGetSite(cx, cz, out var site)) continue;
+                if (nearest == null || Far(site) < Far(nearest)) nearest = site;
+            }
+            Assert.NotNull(nearest);
+
+            var feet = new Vector3(0.5f, 80f, 0.5f);
+            var numbers = Shown(LocateCommand.Pyramid(feet).Text, LocateCommand.Pyramid(feet).Link);
+            Assert.Equal([nearest!.EntranceMouth.X, nearest.BaseY, nearest.EntranceMouth.Z], numbers);
+
+            // A map over a corner of its reach: the answer is another pyramid
+            var map = new MapCovering((cx, cz) => cx == nearest.MinX >> Chunk.SizeShift && cz == nearest.MinZ >> Chunk.SizeShift);
+            var (text, link) = LocateCommand.Pyramid(feet, map);
+            if (link == null) return;
+            var other = Shown(text, link);
+            Assert.False(other[0] == nearest.EntranceMouth.X && other[2] == nearest.EntranceMouth.Z,
+                "the covered pyramid was still located");
+        }
+        finally
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
+
+        static double Far(PyramidSite s) => (double)s.CenterX * s.CenterX + (double)s.CenterZ * s.CenterZ;
+    }
+
+    [Fact]
+    public void AWorldWithoutPyramidsSaysSoInsteadOfLocatingOne()
+    {
+        var (text, link) = LocateCommand.Pyramid(new Vector3(0.5f, 80f, 0.5f));
+        Assert.Null(link);
+        Assert.Equal(MapPlaces.RefusalText(MapPlace.Pyramid), text);
     }
 
     [Fact]

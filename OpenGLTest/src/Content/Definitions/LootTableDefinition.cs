@@ -33,6 +33,10 @@ public sealed class LootTableDefinition
         /// <summary>The pool only rolls for a broken cell whose state byte is this (a <c>stages</c> block's stage);
         /// default any.</summary>
         public int? State { get; set; }
+
+        /// <summary>When true the pool only rolls outside every desert pyramid (a mummy out on the sand drops what one
+        /// in the halls never does); default anywhere.</summary>
+        public bool? OutsidePyramid { get; set; }
     }
 
     /// <summary>One weighted outcome of a pool.</summary>

@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Numerics;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.WorldGen.Hell;
@@ -10,15 +11,16 @@ using VoxelEngine.WorldGen.Structures;
 namespace VoxelEngine.Commands.Definitions;
 
 /// <summary>
-/// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate den</c>, <c>/locate igloo</c>, <c>/locate oil</c> and
-/// <c>/locate basalt_ruin</c>: the nearest battle tower, volcano, spider den, igloo, desert oil pool or basalt ruin, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
-/// it (<see cref="Tower"/>, <see cref="Volcano"/>, <see cref="Den"/>, <see cref="BasaltRuin"/>). Reads worldgen, so
+/// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c>, <c>/locate igloo</c>,
+/// <c>/locate oil</c> and <c>/locate basalt_ruin</c>: the nearest battle tower, volcano, desert pyramid, spider den, igloo,
+/// desert oil pool or basalt ruin, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
+/// it (<see cref="Tower"/>, <see cref="Volcano"/>, <see cref="Pyramid"/>, <see cref="Den"/>, <see cref="BasaltRuin"/>). Reads worldgen, so
 /// it runs where the seed is: singleplayer, or the server for a connected player, searched from that player's eye.
 /// </summary>
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, spider den, igloo, oil pool or basalt ruin")
+        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, oil pool or basalt ruin")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -28,16 +30,13 @@ public static class LocateCommand
             {
                 var feet = c.Self.Feet;
                 var source = c.Source.Host.WorldSource;
-                // A cold volcano search builds many site verdicts: it runs in the background where the host can, and
-                // answers when done
-                if (c.Source.Host.Searches is not { } searches)
-                {
-                    var (text, link) = Volcano(feet, source);
-                    c.Reply(text, link);
-                    return;
-                }
-                c.Reply(SearchingVolcano);
-                searches.Run(() => Volcano(feet, source), answer => c.Reply(answer.Text, answer.Link));
+                InBackground(c, SearchingVolcano, () => Volcano(feet, source));
+            }))
+            .Then(Cmd.Literal("pyramid").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                var source = c.Source.Host.WorldSource;
+                InBackground(c, SearchingPyramid, () => Pyramid(feet, source));
             }))
             .Then(Cmd.Literal("den").Executes(c =>
             {
@@ -108,6 +107,40 @@ public static class LocateCommand
             return (string.Create(CultureInfo.InvariantCulture,
                 $"No volcano within {WorldGenerationConfig.VolcanoLocateRings * WorldGenerationConfig.VolcanoCellBlocks} blocks"), null);
         return Found("Nearest volcano at ", found);
+    }
+
+    /// <summary>The line a background <c>/locate pyramid</c> answers at once, before its search is done.</summary>
+    public const string SearchingPyramid = "Searching for the nearest desert pyramid...";
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest desert pyramid within
+    /// <see cref="PyramidConfig.LocateRings"/> pyramid cells (<see cref="StructureLocator.TryFindPyramid"/>), the mouth of
+    /// its entrance tunnel linked to a teleport down its approach, or a line with no link when none is found; one an
+    /// imported map in <paramref name="source"/> covers is skipped. A world that raises no pyramids (every one but a
+    /// Dynamic one) says so instead.
+    /// </summary>
+    public static (string Text, ChatLink? Link) Pyramid(Vector3 feet, IWorldSource? source = null)
+    {
+        if (!MapPlaces.ExistsInWorld(MapPlace.Pyramid)) return (MapPlaces.RefusalText(MapPlace.Pyramid), null);
+        if (!StructureLocator.TryFindPyramid((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), PyramidConfig.LocateRings,
+                out var found, source))
+            return (string.Create(CultureInfo.InvariantCulture,
+                $"No desert pyramid within {MapPlaces.RangeBlocks(MapPlace.Pyramid)} blocks"), null);
+        return Found("Nearest desert pyramid at ", found);
+    }
+
+    // A cold search that builds many site verdicts (a volcano's, a pyramid's) runs in the background where the host can,
+    // answering at once that it searches and again when done; elsewhere it answers in place
+    private static void InBackground(CommandContext c, string searching, Func<(string Text, ChatLink? Link)> search)
+    {
+        if (c.Source.Host.Searches is not { } searches)
+        {
+            var (text, link) = search();
+            c.Reply(text, link);
+            return;
+        }
+        c.Reply(searching);
+        searches.Run(search, answer => c.Reply(answer.Text, answer.Link));
     }
 
     /// <summary>

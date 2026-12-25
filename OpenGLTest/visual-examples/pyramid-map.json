@@ -1,0 +1,48 @@
+{
+  // Pyramid maps and a mummy out by day: run with VOXEL_SCRIPT=visual-examples/pyramid-map.json VOXEL_TIME=147 from
+  // OpenGLTest/. Shots land in visual/pyramid-map/. On seed 1337 (Dynamic), standing (survival, so each read spends a map)
+  // on the open sand east of the pyramid of cell (-1, -7) (center (-964, -7860), its entrance tunnel's mouth at (-964, -7817) on its
+  // south face, see pyramid-entrance.json): two pyramid maps in hand (the item icon), a read starting (the toast), the
+  // pyramid marked (the toast with its distance, one map left, its pin on the minimap's rim), the [M] map with the pin
+  // on the tunnel's mouth, a second map marking the next pyramid out (none left); then a summoned mummy, given
+  // the leave a mummy that rose by day has, on the sand in the morning sun instead of sinking, and still there twenty
+  // seconds on.
+  "output": "visual/pyramid-map",
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    // Hovering until the ground has loaded, then down onto it as a creative player, who takes no fall damage
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-838.5, 140, -7850.5], "yaw": 180, "pitch": -4 },
+    { "op": "map", "action": "square" },
+    { "op": "wait", "seconds": 25 },
+    { "op": "fly", "on": false },
+    { "op": "creative", "on": true },
+    { "op": "wait", "seconds": 6 },
+    { "op": "creative", "on": false },
+    { "op": "give", "block": "item/pyramid_map", "count": 2 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "map-in-hand" },
+
+    { "op": "place" },
+    { "op": "screenshot", "name": "reading" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "first-mark" },
+
+    { "op": "map", "action": "open" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "map-screen" },
+    { "op": "map", "action": "close" },
+
+    { "op": "place" },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "second-mark" },
+
+    { "op": "creative", "on": true },
+    { "op": "look", "yaw": 180, "pitch": -8 },
+    { "op": "spawn", "entity": "mummy", "pos": [-846.5, -7851.5] },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "mummy-by-day" },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "mummy-still-out" }
+  ]
+}
