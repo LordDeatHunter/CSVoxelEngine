@@ -7,8 +7,8 @@ namespace VoxelEngine.Audio;
 /// A clip is due a random gap after the previous one ends (<see cref="AudioConfig"/>'s per-pool gap
 /// ranges, negative to overlap their fades). A due clip starts only while the eye is out in the open
 /// (<see cref="AudioConfig.AmbienceMinOutdoorShare"/>); otherwise it waits
-/// <see cref="AudioConfig.AmbienceRetrySeconds"/> and asks again, and it waits the same way while music plays. Day or night is rolled against the
-/// dayness, so dawn and dusk mix both.
+/// <see cref="AudioConfig.AmbienceRetrySeconds"/> and asks again, and it waits the same way while music plays.
+/// Day or night is rolled against the dayness, so dawn and dusk mix both.
 /// </summary>
 internal sealed class AmbienceScheduler(Random random)
 {

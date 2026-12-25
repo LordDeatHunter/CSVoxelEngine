@@ -1,0 +1,45 @@
+{
+  // The bows' damage lines: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/bow-tooltips.json
+  // Shots land in visual/bow-tooltips/. The inventory list is searched for one bow at a time and its row hovered: a bow
+  // reads "Damage" and its full draw's number, the antler bow the number for each of its two arrows, the slingshot the
+  // range over what it shoots. The magmasteel sword last, to compare the wording. The pointer's place is amount-menu.json's.
+  "testWorld": { "floor": { "top": 20 } },
+  "steps": [
+    { "op": "teleport", "pos": [0.5, 22.7, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "give", "block": "item/bow", "count": 1 },
+    { "op": "give", "block": "item/webshot_bow", "count": 1 },
+    { "op": "give", "block": "item/antler_bow", "count": 1 },
+    { "op": "give", "block": "item/slingshot", "count": 1 },
+    { "op": "give", "block": "item/magmasteel_sword", "count": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "panel", "open": true },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "search", "text": "bow", "clear": true },
+    { "op": "row", "row": 1 },
+    { "op": "hover", "pos": [520, 330] },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "bow" },
+    { "op": "search", "text": "webshot", "clear": true },
+    { "op": "row", "row": 1 },
+    { "op": "hover", "pos": [520, 330] },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "webshot_bow" },
+    { "op": "search", "text": "antler", "clear": true },
+    { "op": "row", "row": 1 },
+    { "op": "hover", "pos": [520, 330] },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "antler_bow" },
+    { "op": "search", "text": "slingshot", "clear": true },
+    { "op": "row", "row": 1 },
+    { "op": "hover", "pos": [520, 330] },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "slingshot" },
+    { "op": "search", "text": "magmasteel sword", "clear": true },
+    { "op": "row", "row": 1 },
+    { "op": "hover", "pos": [520, 330] },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "magmasteel_sword" }
+  ]
+}

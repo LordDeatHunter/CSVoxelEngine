@@ -9,9 +9,9 @@ namespace VoxelEngine.App;
 /// The surface ambience, the rain bed, the wind past the player's glider and the bosses' music, driven once a frame: from the
 /// frame's lighting and the world's bosses while a world plays, silenced
 /// on the menu, loading and saving screens. While music plays the ambience and the rain give way to it
-/// (<see cref="MusicDuck"/>); the wind is the player's own movement and stays. The ambience clips are decoded once, after the first world shown has its
-/// near chunks meshed (the <see cref="WorldLoadGate"/> rule), so the decode stays off the mesh pool's busiest seconds.
-/// Owned by Program; main thread only.
+/// (<see cref="MusicDuck"/>); the wind is the player's own movement and stays. The ambience clips are decoded
+/// once, after the first world shown has its near chunks meshed (the <see cref="WorldLoadGate"/> rule),
+/// so the decode stays off the mesh pool's busiest seconds. Owned by Program; main thread only.
 /// </summary>
 internal sealed class WorldAmbience : IDisposable
 {

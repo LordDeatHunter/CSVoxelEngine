@@ -15,9 +15,9 @@ namespace VoxelEngine.Audio;
 /// around a world's player have meshed, so the decode never competes with them) and mixed through one
 /// <see cref="SfxMixer"/> and its <see cref="AudioOutput"/>, whose volume is the ambience setting times
 /// the eye's outdoor share times what music leaves of it (<see cref="MusicDuck"/>), so a clip already playing fades out as
-/// the player walks into a cave, dives or meets a boss, runs on unheard, and is heard again as that ends. Purely each client's own presentation, read from the
-/// lighting it already draws. Never throws out of the constructor: missing clips or a missing audio
-/// device log one line and leave the ambience silent.
+/// the player walks into a cave, dives or meets a boss, runs on unheard, and is heard again as that ends.
+/// Purely each client's own presentation, read from the lighting it already draws. Never throws out of the
+/// constructor: missing clips or a missing audio device log one line and leave the ambience silent.
 /// </summary>
 public sealed class AmbienceManager : IDisposable
 {
