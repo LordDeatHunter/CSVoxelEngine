@@ -125,6 +125,18 @@ public static class SfxLibrary
     /// <summary>Group played when the player collects an item drop.</summary>
     public const string PickupGroup = "item_pickup";
 
+    /// <summary>A battle tower's altar gathering light for its beam, up to the moment it fires.</summary>
+    public const string AltarChargeGroup = "altar_charge";
+
+    /// <summary>The altar's beam breaking loose and striking the forcefield.</summary>
+    public const string AltarBeamGroup = "altar_beam";
+
+    /// <summary>The forcefield's shimmer dying away as it dissolves.</summary>
+    public const string DomeFadeGroup = "dome_fade";
+
+    /// <summary>A defeated tower trembling before it collapses, played over itself again and again.</summary>
+    public const string TowerRumbleGroup = "tower_rumble";
+
     /// <summary>The small key turning in a Lost Garden gate and its plate coming loose.</summary>
     public const string GardenUnlockGroup = "garden_unlock";
 

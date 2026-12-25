@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
+using VoxelEngine.Effects.Tower;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Dummies;
 using VoxelEngine.Entities.Goblins;
@@ -209,5 +210,14 @@ internal sealed class BillboardPasses
         if (camera == null || _owner.SpellBeams == null) return;
         _owner.SpellBeams.Render(flashed, held, flares, camera.GetViewProjection(), camera.RenderEye, (float)now,
             Lighting.FogNear, Lighting.FogFar);
+    }
+
+    /// <summary>Draws the light of the towers whose altar dissolves its forcefield (<see cref="TowerBeamRenderer"/>), faded
+    /// out with the fog; it binds no texture unit either.</summary>
+    internal void RenderTowerBeams(Camera camera, IReadOnlyList<TowerShow>? showing, double now)
+    {
+        if (camera == null || showing == null || _owner.TowerBeams == null) return;
+        _owner.TowerBeams.Render(showing, camera.GetViewProjection(), camera.RenderEye, (float)now, Lighting.FogNear,
+            Lighting.FogFar);
     }
 }

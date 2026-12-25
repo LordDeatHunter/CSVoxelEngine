@@ -706,7 +706,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Scenes/                  # the temporary camera of a scene, namespace VoxelEngine.Player.Scenes
         SceneCamera.cs         # GL-free: cuts through black to a row of shots, cuts back by its own clock; Camera answers with it
         SceneShot.cs           # one shot: from, to, look-at (and where to), field of view, seconds
-        CameraSight.cs         # how far a camera may stand off before a block is in the way (the F5 rig and the scenes)
+        CameraSight.cs         # how far a camera may stand off before a block is in the way (the F5 rig and the scenes), and whether it sees a point (Sees)
       Ledge/                   # the grippy gloves' ledge climb, namespace VoxelEngine.Player.Ledge
         LedgeClimb.cs          # GL-free hold state: grab, hang, climb, slide back, let go, stamina drain, the wire byte
         LedgeGrip.cs           # a caught edge: wall normal and yaw, top, hang eye, and the one climb path (EyeAt(progress))
@@ -860,6 +860,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   upscale stretches, all recreated with the render size; BindSceneTarget (every mid-frame restore);
                                #   CopyScene snapshots the frame's color/depth to units 3/4
                                #   for the water pass's refraction (see Water rendering above)
+      ForcefieldUniforms.cs    # uploads the forcefield film's look and the hit that dissolves it to a world program's uForcefield* uniforms
       LavaStirUniforms.cs      # uploads the lava stirs (LavaStirField) and their look to a world program's uLavaStir* uniforms
       RippleUniforms.cs        # uploads the splash ripples (RippleField) and their wave packet to a world program's uRipple* uniforms
       ShadowCascade.cs         # one sun shadow cascade: radius, map size, depth FBO/texture, texel-stepped center (StepCenter) and light view-proj;

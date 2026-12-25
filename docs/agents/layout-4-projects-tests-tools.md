@@ -125,6 +125,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   OpenSimplex2BatchTests: the AVX2 noise twin equals the scalar noise bit for bit;
                                #   pending saved-entity admission and teardown (WorldLifecycleTests.NullEntityAdmission)
   Effects/                     # mirrors src/Effects: one folder per sub-domain of shader twins
+    Tower/                     # the trembling tower: when it begins, grows and stops, dust off its own stone (TowerTremorTests)
     Fire/                      # BlockFireGeometryTests: char on every face, flames on sides and top only, sized by the face,
                                #   the spark on its face, the box for an undrawn block, the ember budget
     Climate/                   # the biome tint field and its chunk, LOD, pop and texture consumers
@@ -132,7 +133,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Post/                      # bloom, biome grade, contact AO, eye adaptation, godrays, sun dazzle, lens flare, underwater wobble
     Sky/                       # aurora, silver lining, moon, moonlight, sky palette, stars, glare, wind, the cave
                                #   biome atmosphere (CaveClimateTests)
-    Surfaces/                  # emissive, forcefield, glass, grass, ice, lava, leaf and ore twins, the snow sparkle shader term
+    Surfaces/                  # emissive, forcefield (at rest and struck), glass, grass, ice, lava, leaf and ore twins, the snow sparkle shader term
     Water/                     # deep-water fog, the waterline fresnel, sun glitter, the shore foam shader term
   Entities/                    # the Mob base and the shared mob rules (caps, targets, notice, interest, fall,
                                #   lava, ledge, loot, body separation, only hostiles as champions), clips and the animator, drops, projectiles,
@@ -231,6 +232,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
                                #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
                                #   a garden's key, gate and scene for those inside, near and skipping: GardenGateServerTests;
+                               #   a tower's last scene for two viewers and a late joiner, its shots' clear view: TowerSceneServerTests;
                                #   a garden's boss raised for a client and its death conquering the garden for it: GardenBossServerTests;
                                #   the fight for a burial chamber with several players: PharaohFightServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
@@ -344,6 +346,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   despawn reports; the floor locks (TowerRulesTests, SkeletonPileManagerTests,
                                #   TowerBlockWriterTests, TowerManagerTests, TowerManagerSaveTests: stations.json); the
                                #   altar and the king (TowerAltarTests, TowerAltarWorldTests, SkeletonKingManagerTests);
+                               #   the end of the forcefield before the collapse (TowerDomeFallTests);
                                #   the collapse (TowerCollapseTests) and its cost probe (TowerCollapseCostProbe)
     Maps/                      # the tower, volcano, pyramid and lost garden maps' marks (PlaceMarkingTests: the next place out, conquered towers
                                #   skipped and forgotten, a read in a world spends on success, refused and kept, the save)

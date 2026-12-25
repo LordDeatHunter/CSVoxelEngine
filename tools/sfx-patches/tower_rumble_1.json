@@ -1,0 +1,261 @@
+{
+  "name": "tower_rumble_1",
+  "seed": 1307,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "weight",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 150.0,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 7.0,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            900,
+            1
+          ],
+          [
+            1900,
+            0.9
+          ],
+          [
+            3000,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "walls",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                210
+              ],
+              [
+                1500,
+                330.0
+              ],
+              [
+                3000,
+                230
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.1,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 11.0,
+              "depth": 7
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            900,
+            1
+          ],
+          [
+            1900,
+            0.9
+          ],
+          [
+            3000,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "joints",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              6
+            ],
+            [
+              1400,
+              26.0
+            ],
+            [
+              3000,
+              5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          160,
+          620
+        ],
+        "decay_ms": [
+          18,
+          70
+        ],
+        "q": 3,
+        "gain_jitter_db": 6,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -8,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            900,
+            1
+          ],
+          [
+            1900,
+            0.9
+          ],
+          [
+            3000,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "grit",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              14
+            ],
+            [
+              1500,
+              90
+            ],
+            [
+              3000,
+              20
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          900,
+          3600
+        ],
+        "decay_ms": [
+          3,
+          16
+        ],
+        "q": 3,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -19,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            900,
+            1
+          ],
+          [
+            1900,
+            0.9
+          ],
+          [
+            3000,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 38,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.45,
+        "decay_ms": 700,
+        "mix": 0.14,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

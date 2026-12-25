@@ -179,7 +179,7 @@ public sealed class TowerManagerSaveTests
         record.AltarState = TowerAltarState.Defeated;
         var waiting = new[] { VoxelCoords.WorldToChunk(site.CenterX), VoxelCoords.WorldToChunk(site.GroundY),
             VoxelCoords.WorldToChunk(site.CenterZ) };
-        record.Collapse = TowerCollapse.ForSite(site, 0f);
+        record.Collapse = TowerCollapse.ForSite(site);
         record.Collapse.Apply(new StationSaveData.TowerCollapseData
         {
             NextY = site.GroundY + 3,
@@ -195,8 +195,8 @@ public sealed class TowerManagerSaveTests
         Assert.Equal(record.Collapse.NextY, back.NextY);
         Assert.Equal(record.Collapse.Waiting.OrderBy(c => c), back.Waiting.OrderBy(c => c));
         Assert.Equal(done, back.Waiting.Count == 0);
-        // A restored collapse starts at once
-        Assert.Equal(0f, back.DelayLeft);
+        // A restored collapse goes on at once: its tower does not tremble again
+        Assert.True(restored.RecordAt(site.CenterX, site.CenterZ)!.IsDueToFall);
     }
 
     [Fact]

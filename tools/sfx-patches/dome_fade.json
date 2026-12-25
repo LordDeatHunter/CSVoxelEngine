@@ -1,0 +1,321 @@
+{
+  "name": "dome_fade",
+  "seed": 1305,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "flecks",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              30
+            ],
+            [
+              500,
+              130
+            ],
+            [
+              2400,
+              75
+            ],
+            [
+              4200,
+              3
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1900,
+          7400
+        ],
+        "decay_ms": [
+          50,
+          260
+        ],
+        "q": 3,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 4,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -3,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            260,
+            1
+          ],
+          [
+            2200,
+            0.7
+          ],
+          [
+            4300,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "dust",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -16,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                2600
+              ],
+              [
+                4300,
+                7600
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.9,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 9,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            260,
+            1
+          ],
+          [
+            2200,
+            0.7
+          ],
+          [
+            4300,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "held12",
+      "source": {
+        "type": "osc",
+        "shape": "triangle",
+        "hz": 293.66,
+        "unison": 5,
+        "detune_cents": 14
+      },
+      "gain_db": -10,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                2600
+              ],
+              [
+                2200,
+                900
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "chorus",
+          "rate_hz": 0.6,
+          "depth_ms": 4,
+          "delay_ms": 16,
+          "mix": 0.5
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            400,
+            1
+          ],
+          [
+            2200,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "held19",
+      "source": {
+        "type": "osc",
+        "shape": "triangle",
+        "hz": 439.99,
+        "unison": 5,
+        "detune_cents": 14
+      },
+      "gain_db": -11,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                2600
+              ],
+              [
+                3100,
+                900
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "chorus",
+          "rate_hz": 0.6,
+          "depth_ms": 4,
+          "delay_ms": 16,
+          "mix": 0.5
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            400,
+            1
+          ],
+          [
+            3100,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "held24",
+      "source": {
+        "type": "osc",
+        "shape": "triangle",
+        "hz": 587.32,
+        "unison": 5,
+        "detune_cents": 14
+      },
+      "gain_db": -13,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                2600
+              ],
+              [
+                4200,
+                900
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "chorus",
+          "rate_hz": 0.6,
+          "depth_ms": 4,
+          "delay_ms": 16,
+          "mix": 0.5
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            400,
+            1
+          ],
+          [
+            4200,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 180,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.6,
+        "decay_ms": 1900,
+        "mix": 0.3,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

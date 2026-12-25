@@ -128,10 +128,28 @@ public sealed class FireParticle
 
     /// <summary>
     /// A pickup sparkle's star at <paramref name="position"/> in <paramref name="tint"/> (sRGB), which shows after
-    /// <paramref name="delay"/> seconds (see <see cref="FireParticleKind.Glint"/>).
+    /// <paramref name="delay"/> seconds, <paramref name="scale"/> times its size, life and climb (see
+    /// <see cref="FireParticleKind.Glint"/>).
     /// </summary>
-    public static FireParticle Glint(Vector3 position, (byte R, byte G, byte B) tint, float delay, Random random) =>
-        new(position, FireParticleKind.Glint, random) { _tint = tint, _age = -MathF.Max(0f, delay) };
+    public static FireParticle Glint(Vector3 position, (byte R, byte G, byte B) tint, float delay, Random random, float scale = 1f) =>
+        new(position, FireParticleKind.Glint, random, scale) { _tint = tint, _age = -MathF.Max(0f, delay) };
+
+    /// <summary>An ember of another light than fire's, in <paramref name="tint"/> (sRGB): it rises and rides the wind like
+    /// one, <paramref name="scale"/> times its size, life and climb.</summary>
+    public static FireParticle Fleck(Vector3 position, (byte R, byte G, byte B) tint, float scale, Random random) =>
+        new(position, FireParticleKind.Ember, random, scale) { _tint = tint };
+
+    /// <summary>A puff of stone dust in <paramref name="tint"/> (sRGB) that leaves <paramref name="position"/> at
+    /// <paramref name="velocity"/> and spreads as it sinks: smoke that falls.</summary>
+    public static FireParticle StoneDust(Vector3 position, Vector3 velocity, (byte R, byte G, byte B) tint, Random random) =>
+        new(position, FireParticleKind.Smoke, random)
+        {
+            _tint = tint,
+            _velocity = velocity,
+            _lifetime = TowerSceneConfig.DustLifetime * (0.7f + 0.6f * random.NextSingle()),
+            _grow = TowerSceneConfig.DustGrow,
+            Size = TowerSceneConfig.DustSize * (0.7f + 0.6f * random.NextSingle()),
+        };
 
     /// <summary>A heal aura's plus at <paramref name="position"/>, which shows after <paramref name="delay"/> seconds
     /// (see <see cref="FireParticleKind.Heal"/>).</summary>

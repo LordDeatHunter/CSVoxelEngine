@@ -232,6 +232,10 @@ public class World
     /// <summary>The slab of a burial chamber sliding shut and open (never built on a headless server).</summary>
     internal Effects.Pyramid.ChamberSealEffects? ChamberSeals { get; }
 
+    /// <summary>The show of a defeated tower's altar dissolving the forcefield and of the tower trembling after it (never
+    /// built on a headless server).</summary>
+    internal Effects.Tower.TowerDomeEffects? DomeEffects { get; }
+
     /// <summary>The Lost Gardens' puzzles' stars, dust and scratching (never on a server).</summary>
     private readonly GardenPuzzleEffects? _puzzleEffects;
 
@@ -773,7 +777,7 @@ public class World
             _towers = new TowerManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
                 _falling, Edits.PopUnsupportedAt,
                 spillChest: (x, y, z, profile, state) => _chests.NotifyBlockRemoved(x, y, z, profile, state, _dropManager),
-                replaced: (x, y, z, before, after) => CollapseEffects?.OnCellChanged(x, y, z, before, after)));
+                replaced: (x, y, z, before, after) => CollapseEffects?.OnCellChanged(x, y, z, before, after)), stage: Stage);
             // The pyramids' own writer (its own frame budget); the conquests are the site lock on every world
             Carrier = new PlayerCarrier(this);
             Pyramids = new PyramidManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
@@ -809,6 +813,8 @@ public class World
             {
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
                 ChamberSeals = new Effects.Pyramid.ChamberSealEffects(Camera, _debris, _chunkManager);
+                DomeEffects = new Effects.Tower.TowerDomeEffects(Camera, _towers, Sounds, _fire,
+                    new Effects.Tower.TowerTremorEffects(Camera, _towers, _chunkManager, Sounds, _fire, _debris));
                 _puzzleEffects = new GardenPuzzleEffects(this, _chunkManager, _fire, _debris);
                 GardenEffects = new Effects.Garden.GardenEffects(Camera, _chunkManager, Gardens, Sounds, _fire, _leaves,
                     () => LocalAnglerId);
@@ -1646,6 +1652,8 @@ public class World
         StatueCrumbles?.Update((float)deltaTime);
         ConqueredEffects?.Update((float)deltaTime);
         ChamberSeals?.Update((float)deltaTime);
+        _towers.AnimateMirrors((float)deltaTime);
+        DomeEffects?.Update((float)deltaTime);
         _puzzleEffects?.Update((float)deltaTime);
         GardenEffects?.Update((float)deltaTime);
         Camera.Scene.Update((float)deltaTime);
@@ -1891,6 +1899,7 @@ public class World
             StatueCrumbles?.Update((float)deltaTime);
             ConqueredEffects?.Update((float)deltaTime);
             ChamberSeals?.Update((float)deltaTime);
+            DomeEffects?.Update((float)deltaTime);
             _puzzleEffects?.Update((float)deltaTime);
             GardenEffects?.Update((float)deltaTime);
             Camera.Scene.Update((float)deltaTime);

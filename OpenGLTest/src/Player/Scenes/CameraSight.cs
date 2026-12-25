@@ -10,6 +10,9 @@ internal static class CameraSight
 {
     private const float ProbeStep = 0.175f;
 
+    // A view is tested over tens of blocks, so in longer steps
+    private const float SightStep = 0.4f;
+
     /// <summary>Whether a camera at <paramref name="point"/> would sit in a block; grass, water and whatever a body walks
     /// through do not count.</summary>
     internal static bool IsBlocked(Vector3 point, ChunkManager chunks)
@@ -29,5 +32,19 @@ internal static class CameraSight
             if (IsBlocked(origin + offset * (i / (float)steps), chunks))
                 return Math.Max(0f, (i - 1) / (float)steps - margin / length);
         return 1f;
+    }
+
+    /// <summary>Whether a camera at <paramref name="eye"/> has a clear view of <paramref name="point"/>. Unlike a body, it is
+    /// stopped by leaves too, and by a chunk that is not loaded; <paramref name="glass"/> is a block it sees through.</summary>
+    internal static bool Sees(Vector3 eye, Vector3 point, ChunkManager chunks, ushort glass = BlockType.Air)
+    {
+        var offset = point - eye;
+        var steps = Math.Max(1, (int)MathF.Ceiling(offset.Length() / SightStep));
+        for (var i = 0; i <= steps; i++)
+        {
+            var (x, y, z) = (eye + offset * (i / (float)steps)).BlockCell();
+            if (!chunks.TryGetCell(x, y, z, out var id, out _) || BlockType.IsSolid(id) && id != glass) return false;
+        }
+        return true;
     }
 }

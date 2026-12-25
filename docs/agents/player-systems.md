@@ -214,8 +214,9 @@ nobody watches. A viewer is `IMobTarget.InScene`: no damage, hit, shove or notic
 viewer's `SceneCamera` shows the shots (`Camera.Scene.Show`): it cuts through black to the first, on to the next at once and
 back, a shot's eye moving `From` to `To` and its look `LookAt` to `LookTo`. The body stays where it is. On a server the shots go
 to the viewer alone (`NetMessage.Scene`, see `multiplayer.md`). Nothing is saved: the starter decides what an unfinished one
-comes to. The Lost Garden's floors use it (`GardenScenes`) and so does the pharaoh's rise (`PharaohFight`, which also reads
-`Scene.Viewers` to wait for the last one). `World.Carrier` (`Simulation/PlayerCarrier`) puts a player somewhere else for the
+comes to. A camera spot is tested with `CameraSight.Sees` (open loaded air and a clear line to a point, one kind of glass
+seen through). The Lost Garden's floors (`GardenScenes`), the battle tower's end (`TowerDomeFalls`) and the pharaoh's rise
+(`PharaohFight`, which also reads `Scene.Viewers` to wait for the last one) use it. `World.Carrier` (`Simulation/PlayerCarrier`) puts a player somewhere else for the
 game's own reasons: out of the cart, off the mount, the hook and the glider first, no fall to pay for, turned to a point; a
 connected one's client is told by a `PlayerCorrection` with a yaw. `SceneStageTests`, `SceneCameraTests`.
 
