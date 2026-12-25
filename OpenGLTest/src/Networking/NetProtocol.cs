@@ -33,9 +33,9 @@ public enum NetMessage : byte
     /// health pool, whether the player is dead, a mob hit's shove for the client's own physics
     /// to apply (zero when none), the air in whole steps and the mana pool in whole units. Sent when the status changed and when a mode request was refused.</summary>
     PlayerStatus = 24,
-    /// <summary>Server to one client: <c>(int seq, Vector3 eye)</c>, an illegal move (or a respawn)
-    /// put the player back at <c>eye</c>. The client snaps there and acks <c>seq</c> in every
-    /// following <see cref="PlayerState"/>.</summary>
+    /// <summary>Server to one client: <c>(int seq, Vector3 eye, float yaw)</c>, an illegal move (or a respawn, or a fight
+    /// that gathers its players) put the player at <c>eye</c>, turned to <c>yaw</c> or, when that is NaN, looking as it did.
+    /// The client snaps there and acks <c>seq</c> in every following <see cref="PlayerState"/>.</summary>
     PlayerCorrection = 25,
     /// <summary>Retired in protocol 3: a raw client-authored cell write. A server refuses it and
     /// answers with the cell's authoritative state; clients send <see cref="WorldIntent"/>s.</summary>
@@ -733,8 +733,10 @@ public static class NetFraming
     /// 197: five more kinds of those puzzles (holding, watching, channels, path, climb) and another deal of the kinds, so an
     /// older peer would lay out other rooms, pits and statues.
     /// 198: <see cref="NetMessage.Scene"/> carries its camera shots instead of a garden's floor, so any part of the game can
-    /// play one; an older peer would misread it.</summary>
-    public const int ProtocolVersion = 198;
+    /// play one; an older peer would misread it.
+    /// 199: a <see cref="NetMessage.PlayerCorrection"/> may turn the player too, and a pharaoh's item field says whether its
+    /// eyes are lit; an older peer would misread both.</summary>
+    public const int ProtocolVersion = 199;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

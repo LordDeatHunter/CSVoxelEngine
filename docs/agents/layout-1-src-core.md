@@ -160,6 +160,7 @@ OpenGLTest/
                                #   owns the world's CellWrites hook
       ChunkMap.cs              # the loaded-chunk table (ChunkManager.Chunks): a ConcurrentDictionary keyed on a packed ChunkKey long
       ChunkRenderLists.cs      # Renderable / TranslucentRenderable / ChestChunks / EmitterChunks swap-remove bookkeeping, the fade-in list, MeshVersion and VisibilityVersion (behind ChunkManager's forwarders)
+      FightSealFilter.cs       # leaves a fight's slab (fightSeal blocks) out of a chunk's save copy
       ChunkRestore.cs          # rebuilds a chunk from a ChunkSnapshot (a save, a world source's map, a streamed chunk):
                                #   shares a Uniform storage, clones a compact one or recompacts an edited one, copies
                                #   state, recounts, surface floor, fluid frontier, publishes (behind Chunk.RestoreFrom)
@@ -399,6 +400,7 @@ OpenGLTest/
                                #   rooms, the traps' timing and harm, the manager's scan
       PyramidMobConfig.cs      # the mummies (inside and on the desert's surface) and the pharaoh: health, blows, lunge,
                                #   rise, the curse bolt, summons, sandstorm, stagger, the mask's phase, the boss bar
+      PharaohFightConfig.cs    # the fight for the burial chamber: its scene's shots and timing, the slab's slide, its end
       SaveConfig.cs            # autosave, save writer retries and shutdown, teardown joins and drain, entity restore
       ScorpionConfig.cs        # the giant scorpion: body, pinch and sting, desert cave and surface spawn chances
       GardenMobConfig.cs       # the Lost Garden's room mobs: cap and despawn, then per kind body, wake radius, blows, shots,
@@ -806,6 +808,9 @@ OpenGLTest/
         BiomeTintPalette.cs    # Grass / Foliage: which palette a biomeTint block reads
         EyeClimate.cs          # GL-free climate at a world column from an IColumnSource's stored corner climate (no worldgen)
         EyeSurfaceBiomeProbe.cs # the surface biome under one player's eye, memoized per column (authoritative side only)
+      Pyramid/                 # the slab of a burial chamber, GL-free, namespace VoxelEngine.Effects.Pyramid (SealSlabPass draws it)
+        ChamberSealEffects.cs  # hears of the slab's cells and plays its slide: sand, dust, the jolt
+        ChamberSealShow.cs     # one slab while it slides: its cells out of the chunk mesh, how far it hangs over its place
       Garden/                  # what is seen and heard of the Lost Gardens' gates and keys, GL-free (GardenPass draws it)
         GardenEffects.cs       # plays each GardenShow: the moving gates, leaves, glints, warm lights, sounds, floating keys, the
                                #   HUD strip's readout, the scene's start
@@ -1072,7 +1077,7 @@ OpenGLTest/
                                #   sinks by day once its leave is spent; undead, weak to fire
         MummyEntrance.cs       # how a mummy enters the world, the clip it opens with (none, out of the sand, from its
                                #   sarcophagus)
-        Pharaoh.cs             # the throne's miniboss: seated until woken, then a combo, the crook's summons or a
+        Pharaoh.cs             # the throne's miniboss: seated, eyes dark, until its fight, held while watched, then a combo, the crook's summons or a
                                #   sandstorm, the cursed bolt, stagger, the cracking mask at half health; scaled to players
         PharaohMove.cs         # its clips in attack-count order, which a client's mirror replays
       TowerMobs/               # the battle tower's mobs (see "Skeleton" and "Battle tower"): the skeleton, the Skeleton

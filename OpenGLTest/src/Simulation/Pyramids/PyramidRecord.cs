@@ -7,14 +7,15 @@ namespace VoxelEngine.Simulation.Pyramids;
 /// <summary>
 /// What a world remembers of one desert pyramid (<see cref="PyramidManager"/>): whether its pharaoh has died (the pyramid
 /// is then conquered and mineable), which sarcophagi's mummies have risen and which rooms' one-shot traps went off, all
-/// saved; and its living side, never saved: the pharaoh standing in it, the treasury seal's cells still to clear, the
-/// sarcophagi still to join and the traps at work. Main thread only.
+/// saved; and its living side, never saved: the pharaoh standing in it, the fight for its chamber and that doorway's slab,
+/// the treasury seal's cells still to clear, the sarcophagi still to join and the traps at work. Main thread only.
 /// </summary>
 public sealed class PyramidRecord
 {
     internal PyramidRecord(PyramidSite site)
     {
         Site = site;
+        Chamber = new BurialChamber(site);
     }
 
     public PyramidSite Site { get; }
@@ -33,6 +34,15 @@ public sealed class PyramidRecord
 
     /// <summary>The pharaoh standing in it now, or null (none raised yet, conquered, or set aside while nobody came).</summary>
     internal Pharaoh? Pharaoh { get; set; }
+
+    /// <summary>The burial chamber as its fight sees it.</summary>
+    internal BurialChamber Chamber { get; }
+
+    /// <summary>The slab of the chamber's doorway (authoritative side only).</summary>
+    internal ChamberSeal? Seal { get; set; }
+
+    /// <summary>The fight running in the chamber, or null.</summary>
+    internal PharaohFight? Fight { get; set; }
 
     /// <summary>Seconds no player has been near the pyramid while its pharaoh stands.</summary>
     internal float Unvisited { get; set; }

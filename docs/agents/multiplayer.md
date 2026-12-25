@@ -276,8 +276,8 @@ player's server-owned status, `PlayerStatusCodec`: the creative/flight flags the
 granted, health, a dead flag, the knockback impulse and lift of the mob hits since the last
 one, the air, the mana, the effect mask and the cave biome at the eye; sent at join, whenever it changed,
 and once when a mode request was refused),
-`PlayerCorrection` (a numbered eye the client must snap to: an illegal move undone, or a
-respawn), `PlayerList` (id, name, eye, yaw, pitch, flags, ...; each entry ends with the ledge byte and then, since protocol 151, what its staff shows, a `StaffLook`: the ready spell's color, the held channel and, since protocol 164, the charge it holds (`ChargeLook`), `StaffLookCodec`, see "A held channel and its beam" in `spells-and-effects.md`) and, since protocol 170, the tap hole the player drains (a flag, then the cell and the side, from `TapManager.FlowingHoleOf`, which `RemotePlayer.SetTap` turns into the reaching arm and `TapDrips` into the drops; `StationState` ends with the drained holes' latex, `TapManager.WriteNet`; see "Rubber trees and tapping" in `trees.md`), `WorldIntent` (a client's world action, `WorldIntentCodec`), `IntentResult` (sequence id,
+`PlayerCorrection` (a numbered eye the client must snap to, and a yaw to turn to or NaN: an illegal move undone, a
+respawn, or a fight gathering its players), `PlayerList` (id, name, eye, yaw, pitch, flags, ...; each entry ends with the ledge byte and then, since protocol 151, what its staff shows, a `StaffLook`: the ready spell's color, the held channel and, since protocol 164, the charge it holds (`ChargeLook`), `StaffLookCodec`, see "A held channel and its beam" in `spells-and-effects.md`) and, since protocol 170, the tap hole the player drains (a flag, then the cell and the side, from `TapManager.FlowingHoleOf`, which `RemotePlayer.SetTap` turns into the reaching arm and `TapDrips` into the drops; `StationState` ends with the drained holes' latex, `TapManager.WriteNet`; see "Rubber trees and tapping" in `trees.md`), `WorldIntent` (a client's world action, `WorldIntentCodec`), `IntentResult` (sequence id,
 accepted), `BlockCorrection` (sequence id, then the authoritative cells around the intent's target),
 `ChunkRequest`/`ChunkData` and `ColumnRequest`/`ColumnTerrain` (the streamed world,
 `ChunkNetCodec`; a column answer is the whole `ColumnTerrain`, `EncodeColumn`), `LodRegionRequest`/`LodRegionBegin`/`LodRegionPage`/`LodRegionComplete`/`LodRegionAck` (one bounded streamed far region, `LodNetCodec` and `LodTransfer`),
@@ -784,7 +784,7 @@ waiting for a reader thread stretches a legal rising path into a hover and makes
 Accepted gaps of the air budget: a
 non-wearer may hop once after walking off a ledge (the budget is height-based), a hop within one sample step of the ground counts
 as a landing, an air jump sent before the server applied the equip intent is corrected once. A rejection keeps the player where it stood,
-resets its fall tracking and sends a numbered `PlayerCorrection(seq, eye)`
+resets its fall tracking and sends a numbered `PlayerCorrection(seq, eye, yaw)` (yaw NaN: the look stays; protocol 199)
 (`ServerPlayer.IssueCorrection`); the client snaps there (`Camera.TestTeleport`, motion reset),
 echoes the number in every following `PlayerState`, and the server ignores state positions until
 one acks the newest correction (`AcceptsStatePosition`), so the states the client sent before it
@@ -793,7 +793,7 @@ snapped can never trip a second correction. A respawn uses the same correction.
 **Desert pyramids and wider effect masks (version 157).** Every status-effect mask on the wire (`PlayerStatus`, the
 `PlayerList` entries, the `EntityList` mob entries; `ReadEffectMask`) is two bytes now, for up to 16 kinds (the
 pharaoh's curse is the ninth). `NetEntityKind.Mummy` (81) and `Pharaoh` (82) carry their state in the item field
-(`Mummy.PackNet`: its entrance and whether it sinks; `Pharaoh.PackNet`: the players its pool is scaled for), and the attack
+(`Mummy.PackNet`: its entrance and whether it sinks; `Pharaoh.PackNet`: the players its pool is scaled for and, since protocol 199, whether its eyes are lit), and the attack
 count names the pharaoh's clip (`PharaohMove`), so a mirror rises, sinks, stands and cracks its mask with the server.
 `NetEntityKind.TrainingDummy` (84, protocol 186) carries the number on its sign, its total damage and its newest push (see
 "Training dummy" in `entities.md`); placing and taking one back are ordinary `Use` intents.
@@ -807,6 +807,10 @@ its progress (three 64-bit masks: finished rooms, taken keys, open gates; a bit 
 same `GardenSite` from those and predicts the lock and the placing rule with it (see "Lost Gardens" in
 `layers-and-structures.md`; `GameServerTests.AConqueredGardenOpensForEveryClientIncludingOneThatJoinsLater`). The
 server decides either way, so a click before the first snapshot of a garden is refused there.
+
+**The fight for a burial chamber (version 199).** Decided on the server (`PharaohFight`): the shots go to its fighters as any
+scene's, those brought in get a `PlayerCorrection` that also turns them, and the slab is ordinary cell changes, from which
+each client plays its slide (`ChamberSealEffects`). `PharaohFightServerTests`.
 
 **Lost Garden gates (version 193) and scenes (version 198).** `GardenShow` (114, `GardenNetCodec`: the garden's key, a kind, the doorway's or
 space's index, the player who took a key) goes at once to every player within `GardenPlayConfig.ShowRadiusBlocks`

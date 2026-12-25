@@ -25,7 +25,12 @@ internal sealed class LocalCommandPlayer(World world, Func<string> name) : IComm
     public bool IsFlying => world.Camera.IsFlying;
 
     // Held until the cells there are in and lifted out of any solid, so a teleport never buries the player
-    public void Teleport(Vector3 feet) => world.LocalPlayer.Arrival.BeginAt(feet);
+    public bool TryTeleport(Vector3 feet, out string refusal)
+    {
+        if (world.Pyramids.RefusesTeleport(Name, Eye, feet, out refusal)) return false;
+        world.LocalPlayer.Arrival.BeginAt(feet);
+        return true;
+    }
 
     public int Give(ushort id, int count) => world.CreditItem(id, count);
 

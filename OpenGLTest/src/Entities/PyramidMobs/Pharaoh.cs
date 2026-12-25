@@ -8,10 +8,11 @@ using VoxelEngine.Entities.Posing;
 namespace VoxelEngine.Entities.PyramidMobs;
 
 /// <summary>
-/// The pharaoh: the undead miniboss on the throne of a desert pyramid's burial chamber. It sits (<c>throne_idle</c>) until
-/// a player comes near the throne or strikes it, then rises (<c>stand</c>) with its health scaled to the players in the
-/// chamber (<see cref="Wake"/>). In reach it cuts three times (<see cref="PharaohMove.Combo"/>, its wind-up slowed as the
-/// tell); now and then it raises its crook (<see cref="PharaohMove.Summon"/>), which wakes the chamber's sarcophagi or,
+/// The pharaoh: the undead miniboss on the throne of a desert pyramid's burial chamber. It sits (<c>throne_idle</c>), its
+/// eyes dark, until its chamber's fight begins (<see cref="Simulation.Pyramids.PharaohFight"/>): its eyes light
+/// (<see cref="Stir"/>) and it rises (<c>stand</c>) with its health scaled to the players in the chamber
+/// (<see cref="Wake"/>), and while they still watch that it neither acts nor is hurt (<see cref="IsHeld"/>). In reach it
+/// cuts three times (<see cref="PharaohMove.Combo"/>, its wind-up slowed as the tell); now and then it raises its crook (<see cref="PharaohMove.Summon"/>), which wakes the chamber's sarcophagi or,
 /// with none left, raises a sandstorm; at range it throws a cursed bolt (<see cref="PharaohMove.Curse"/>, glowing as it
 /// winds up). A heavy blow staggers it. At half health its mask cracks (<see cref="PharaohMove.Phase"/>; the
 /// <c>MaskShard</c> group is hidden from then on) and it fights faster and harder. Every clip a mirror needs rides the
@@ -48,6 +49,8 @@ public sealed class Pharaoh : CaveMob
     private bool _staggerDue;
     private bool _phased;
     private int _cut;
+    // Seconds since its eyes lit, on the side that draws them
+    private float _lit;
 
     /// <param name="type">The kind, with its model and clips.</param>
     /// <param name="position">The body center, standing at the throne.</param>
@@ -67,6 +70,17 @@ public sealed class Pharaoh : CaveMob
 
     /// <summary>Whether it still sits on its throne: it has not risen yet (no clip started).</summary>
     public bool IsSeated => AttackCount == 0;
+
+    /// <summary>Whether its eyes are lit: once it stirs, and from then on.</summary>
+    public bool EyesLit { get; private set; }
+
+    /// <summary>Whether it is held as it is while its rise is watched: it does nothing and nothing hurts it. The
+    /// authoritative side's.</summary>
+    public bool IsHeld { get; internal set; }
+
+    // They catch like a wick: two short flickers, then they burn
+    /// <inheritdoc />
+    public override bool SkinGlows => !IsSeated || (EyesLit && _lit is < 0.09f or > 0.2f and < 0.34f or > 0.46f);
 
     /// <summary>Whether it rages: risen, and at or under half health.</summary>
     public bool Enraged => !IsSeated && Health * 2 <= MaxHealth;
@@ -111,7 +125,7 @@ public sealed class Pharaoh : CaveMob
     protected override float GroundSpeedFactor => Enraged ? PyramidMobConfig.PharaohRageSpeedFactor : 1f;
 
     /// <inheritdoc />
-    protected override bool FacesTarget => !IsSeated;
+    protected override bool FacesTarget => !IsSeated && !IsHeld;
 
     /// <inheritdoc />
     public override string AttackClip => ComboClip;
@@ -139,11 +153,15 @@ public sealed class Pharaoh : CaveMob
     private int Rage(int damage) =>
         Enraged ? (int)MathF.Round(damage * PyramidMobConfig.PharaohRageDamageFactor) : damage;
 
+    /// <summary>Its eyes light, still seated.</summary>
+    public void Stir() => EyesLit = true;
+
     /// <summary>Rises from the throne for <paramref name="players"/> players: the pool is scaled to them, keeping
     /// whatever it lost while it sat. Does nothing once risen.</summary>
     public void Wake(int players)
     {
         if (!IsSeated || IsDying) return;
+        Stir();
         var lost = MaxHealth - Health;
         Players = ClampPlayers(players);
         Health = Math.Max(1, MaxHealth - lost);
@@ -161,6 +179,7 @@ public sealed class Pharaoh : CaveMob
     /// <inheritdoc />
     public override void TakeDamage(int amount)
     {
+        if (IsHeld) return;
         base.TakeDamage(amount);
         if (IsSeated || IsDying || amount < PyramidMobConfig.PharaohStaggerHit || _staggerCooldown > 0f) return;
         if (Animation.IsPlaying(PhaseClip) || Animation.IsPlaying(StandClip)) return;
@@ -183,7 +202,7 @@ public sealed class Pharaoh : CaveMob
     protected override void React(IMobTarget? target, float dist, float deltaTime)
     {
         base.React(target, dist, deltaTime);
-        if (IsSeated || IsDying) return;
+        if (IsSeated || IsHeld || IsDying) return;
         if (Enraged && !_phased)
         {
             _phased = true;
@@ -199,7 +218,7 @@ public sealed class Pharaoh : CaveMob
     /// <inheritdoc />
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
-        if (IsSeated) return Vector3.Zero;
+        if (IsSeated || IsHeld) return Vector3.Zero;
         if (MobTargets.InMeleeReach(Position, target.Eye, PyramidMobConfig.PharaohComboReach))
         {
             if (_comboCooldown > 0f) return Vector3.Zero;
@@ -249,11 +268,25 @@ public sealed class Pharaoh : CaveMob
     /// <summary>Whether the reach of a cut lands on a player whose eye is at <paramref name="eye"/>.</summary>
     public bool CutReaches(Vector3 eye) => MobTargets.InMeleeReach(Position, eye, PyramidMobConfig.PharaohComboReach);
 
-    /// <summary>The item field a server sends: the players its pool is scaled for.</summary>
-    public ushort PackNet() => (ushort)Players;
+    /// <summary>The item field a server sends: the players its pool is scaled for, and whether its eyes are lit over them
+    /// (<see cref="NetEyesBit"/>).</summary>
+    public ushort PackNet() => (ushort)(Players | (EyesLit ? NetEyesBit : 0));
 
-    /// <summary>A client's mirror takes the players count the server packed (<see cref="PackNet"/>).</summary>
-    public void MirrorNet(ushort packed) => Players = ClampPlayers(packed);
+    /// <summary>A client's mirror takes what the server packed (<see cref="PackNet"/>).</summary>
+    public void MirrorNet(ushort packed)
+    {
+        Players = ClampPlayers(packed & ~NetEyesBit);
+        EyesLit = (packed & NetEyesBit) != 0;
+    }
+
+    private const int NetEyesBit = 1 << 8;
+
+    /// <inheritdoc />
+    public override void AnimateCosmetics(float deltaTime, ChunkManager? chunks)
+    {
+        base.AnimateCosmetics(deltaTime, chunks);
+        if (EyesLit) _lit += deltaTime;
+    }
 
     // The crook's glow while a curse winds up, the gold of a raised crook: the tells
     /// <inheritdoc />

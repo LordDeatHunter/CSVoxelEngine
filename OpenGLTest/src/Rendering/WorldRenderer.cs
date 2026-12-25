@@ -330,6 +330,7 @@ internal sealed class WorldRenderer
         renderManager.Statues.Render(Camera);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
         renderManager.Garden.Render(Camera, _world.GardenEffects);
+        renderManager.SealSlab.Render(Camera, _world.ChamberSeals);
         renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);
         renderManager.Objects.RenderFallingBlocks(Camera, _falling.Falling);
         renderManager.Mobs.RenderMobs(Camera, Slimes, Goblins, RiggedKinds(), _world.Sandworms);

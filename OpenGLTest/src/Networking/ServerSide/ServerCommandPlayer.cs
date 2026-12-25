@@ -22,12 +22,14 @@ internal sealed class ServerCommandPlayer(ClientConnection client, ServerPlayer 
 
     public bool IsFlying => player.Flying;
 
-    public void Teleport(Vector3 feet)
+    public bool TryTeleport(Vector3 feet, out string refusal)
     {
+        if (state.World.Pyramids.RefusesTeleport(Name, Eye, feet, out refusal)) return false;
         // A teleport ends a waystone trip still waiting for its destination
         player.WaystoneTrip = null;
         player.Teleport(feet + new Vector3(0f, Camera.EyeHeight, 0f));
         PlayerSessions.SendPlayerCorrection(client, player.IssueCorrection(), player.Position);
+        return true;
     }
 
     public int Give(ushort id, int count)

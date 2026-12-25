@@ -406,6 +406,9 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   `tools/generate-pyramid-trap-tiles.py` over the committed brick and tile art. Keep each a readable tell next to the
   plain tile it sits among (a plate with a carved eye, cracks, a hatch, the seal's gold on blue, the spike tips risen),
   except the false wall, which only a close look gives away. Delete the generator when they land.
+- [ ] **Burial chamber slab** — `blocks/pyramid_slab_middle{_low,,_high}.png` and `pyramid_slab_edge{_low,,_high}.png`, one
+  winged scarab in relief over three by three blocks, from `tools/generate-pyramid-slab-tiles.py`. The edge tiles are the right
+  column as one looks at it and are mirrored for the left, so the picture must be symmetric. Delete the generator when they land.
 - [ ] **Cracked pyramid bricks** — `blocks/pyramid_bricks_cracked.png`, the mineable plug in front of a sealed tomb,
   from `tools/generate-pyramid-cracked-bricks.py`: `pyramid_bricks.png` with two hairline cracks in its dusk shade and
   one brick's highlights a step darker. Keep it subtle (it must pass for the wall unless looked at closely), the same
@@ -852,6 +855,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   `antlered_one_death`, `antlered_roar` and `root_burst` are synthesized. The voices are the weak part: sfxer's judge still
   hears a whir or a zap in the cry and the roar. Wanted: a real stag's roar pitched down, and a creaking, breathy moan.
   Their blows (`garden_slam`, `garden_fall`, `vine_lash`, `antler_sweep`, `antler_ram`, `heart_burst`) are patches too.
+- [ ] **The pharaoh's rise** - `pyramid_slab` (the slab grinding), `pyramid_slab_land`, `pharaoh_stir` (its eyes catching) and
+  `pharaoh_rise`, sfxer patches. The judge hears an explosion in the slab's two and a magic spell in the pharaoh's.
+  Wanted: a recorded heavy stone drag and thud, and a dry, breathy groan.
 - [ ] **Lost Garden room mobs** - `statue_swing`, `statue_hit`, `statue_death`, `thornling_swipe`, `thornling_hit`,
   `thornling_death`, `spitter_hit`, `spitter_death`, `boar_gore`, `boar_crash`, `moss_boar_hit`, `moss_boar_death` and
   `spore_hit`, sfxer patches (the boar's voice is the dire boar's recording, slowed). The judge hears a drum or a shot in the

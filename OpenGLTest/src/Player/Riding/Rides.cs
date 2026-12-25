@@ -100,6 +100,12 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         if (!End(ride, place: true, force: false)) world.Toast.Show("No room to get off here");
     }
 
+    /// <summary>Takes the local player off its mount where it sits, for a move somewhere else; nothing on foot.</summary>
+    internal void LeaveLocal()
+    {
+        if (Camera.Ride is { } ride) End(ride, place: false, force: true);
+    }
+
     /// <summary>A client's correction from the server: on the mount (near the seat) it moves the mount; anywhere else it
     /// is a teleport, which ends the ride at the next frame.</summary>
     public void ApplyCorrection(Vector3 eye)

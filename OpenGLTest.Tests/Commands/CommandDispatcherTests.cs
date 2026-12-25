@@ -113,6 +113,18 @@ public sealed class CommandDispatcherTests
     }
 
     [Fact]
+    public void ARefusedTeleportMovesNobodyAndSaysWhy()
+    {
+        var home = _self.Feet;
+        _self.TeleportRefusal = "sealed in";
+
+        Run("/tp 1 2 3");
+
+        Assert.Equal(home, _self.Feet);
+        Assert.Contains(_self.TeleportRefusal, _host.LastReply);
+    }
+
+    [Fact]
     public void AnAliasRunsLikeItsCommand()
     {
         Run("/teleport 0 5 0");

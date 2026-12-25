@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Networking;
+using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Tower;
@@ -18,8 +20,9 @@ namespace VoxelEngine.Simulation.Pyramids;
 /// <see cref="PyramidConfig.ScanSeconds"/>), and on an authoritative world, round every pyramid with a player near:
 /// <list type="bullet">
 /// <item>raises its pharaoh on the throne (<see cref="CaveMobManager.SpawnPharaoh"/>) once the chamber's chunk is loaded,
-/// wakes it when a player comes near the throne or strikes it (scaled to the players in the chamber), and sets it aside
-/// after <see cref="PyramidMobConfig.PharaohAbandonSeconds"/> with nobody near (it is raised fresh on the next visit);</item>
+/// runs the fight for its chamber (<see cref="PharaohFight"/>: a player's step into it gathers everybody inside the
+/// pyramid, seals it and wakes the pharaoh), and sets the pharaoh aside once nobody living is left in the chamber, or after
+/// <see cref="PyramidMobConfig.PharaohAbandonSeconds"/> with nobody near (it is raised fresh, on its throne);</item>
 /// <item>raises the mummy of every sarcophagus a player comes within <see cref="PyramidConfig.SarcophagusWakeBlocks"/> of,
 /// once (the burial chamber's answer only the pharaoh's crook, <see cref="SummonGuards"/>; a sand room's its trap);</item>
 /// <item>runs its traps (<see cref="PyramidTraps"/>) and their darts;</item>
@@ -49,6 +52,9 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
     /// <summary>The damage the traps dealt to players this frame (billed to the local player by the director).</summary>
     public int DamageDealtThisFrame { get; private set; }
 
+    /// <summary>What a chamber's fight asks of the world: its scene, the moving of players, its sounds.</summary>
+    internal PharaohFightHooks FightHooks { get; init; } = new();
+
     /// <summary>Raised with the record when a pyramid's pharaoh dies (the authoritative side only).</summary>
     public event Action<PyramidRecord>? Conquered;
 
@@ -57,7 +63,11 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
     {
         if (_records.TryGetValue(site.Key, out var record)) return record;
         record = new PyramidRecord(site);
-        if (writer != null) record.Traps = new PyramidTraps(record, writer);
+        if (writer != null)
+        {
+            record.Traps = new PyramidTraps(record, writer);
+            record.Seal = new ChamberSeal(record.Chamber, writer);
+        }
         _records[site.Key] = record;
         return record;
     }
@@ -96,7 +106,8 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
         foreach (var record in _records.Values)
         {
             var near = AnyNear(record.Site, targets);
-            UpkeepPharaoh(record, near, deltaTime, chunks, targets);
+            UpkeepPharaoh(record, near, deltaTime, chunks, targets, mobs);
+            record.Seal!.Update(deltaTime);
             SweepSeal(record);
             if (!near) continue;
             CollectMobs(record.Site, mobs);
@@ -123,9 +134,28 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
         return false;
     }
 
-    // Raises, wakes, sets aside or buries the pyramid's pharaoh
+    /// <summary>Whether <paramref name="eye"/> is in a burial chamber shut for its fight: nobody comes in or goes out by any
+    /// way of their own.</summary>
+    public bool IsSealedIn(Vector3 eye)
+    {
+        foreach (var record in _records.Values)
+            if (record.Fight is { IsSealed: true } && record.Chamber.Holds(eye)) return true;
+        return false;
+    }
+
+    /// <summary>Whether a player at <paramref name="eye"/> may not teleport to <paramref name="feet"/>, with what to tell
+    /// them: a chamber shut for its fight (<see cref="IsSealedIn"/>) lies at one end of the way.</summary>
+    internal bool RefusesTeleport(string name, Vector3 eye, Vector3 feet, out string refusal)
+    {
+        refusal = IsSealedIn(eye) ? $"{name} is sealed in the burial chamber until the fight is over"
+            : IsSealedIn(feet + new Vector3(0f, Camera.EyeHeight, 0f)) ? "The burial chamber is sealed until the fight is over"
+            : "";
+        return refusal.Length > 0;
+    }
+
+    // Raises the pyramid's pharaoh, runs its fight, sets it aside or buries it
     private void UpkeepPharaoh(PyramidRecord record, bool near, float deltaTime, ChunkManager chunks,
-        IReadOnlyList<IMobTarget> targets)
+        IReadOnlyList<IMobTarget> targets, IReadOnlyList<Mob> mobs)
     {
         if (record.Conquered || caveMobs == null) return;
         var features = record.Site.Features;
@@ -151,15 +181,29 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
         if (near) record.Unvisited = 0f;
         else if ((record.Unvisited += deltaTime) > PyramidMobConfig.PharaohAbandonSeconds)
         {
-            record.Pharaoh = null;
-            caveMobs.Remove(pharaoh);
+            SetAside(record, pharaoh);
             return;
         }
 
-        if (!pharaoh.IsSeated) return;
-        var players = PlayersNear(features.ThroneFeet, PyramidMobConfig.PharaohWakeBlocks, targets);
-        if (players > 0 || pharaoh.HitsTaken > 0)
-            pharaoh.Wake(Math.Max(1, PlayersNear(features.ThroneFeet, PyramidMobConfig.PharaohBossBarRangeBlocks, targets)));
+        record.Fight ??= PharaohFight.TryStart(record, targets, FightHooks);
+        if (record.Fight?.Update(deltaTime, chunks, targets, mobs) == PharaohFightState.Lost) SetAside(record, pharaoh);
+    }
+
+    // Back to the throne whole: the next frame with somebody near raises a fresh one
+    private void SetAside(PyramidRecord record, Pharaoh pharaoh)
+    {
+        EndFight(record);
+        record.Pharaoh = null;
+        caveMobs!.Remove(pharaoh);
+    }
+
+    private void EndFight(PyramidRecord record)
+    {
+        if (record.Fight is not { } fight) return;
+        record.Fight = null;
+        if (!fight.IsSealed) return;
+        record.Seal!.Open();
+        FightHooks.PlaySound?.Invoke(SfxLibrary.PyramidSlabGroup, record.Chamber.Doorway);
     }
 
     /// <summary>Marks the pyramid conquered (its pharaoh died): the lock lifts and the seal is cleared.</summary>
@@ -168,6 +212,7 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
         if (record.Conquered) return;
         record.Conquered = true;
         record.Pharaoh = null;
+        EndFight(record);
         record.SealLeft.AddRange(record.Site.Features.SealCells);
         Conquered?.Invoke(record);
     }
@@ -287,18 +332,6 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
             if (eye.X >= site.MinX && eye.X <= site.MaxX + 1 && eye.Z >= site.MinZ && eye.Z <= site.MaxZ + 1) return true;
         }
         return false;
-    }
-
-    private static int PlayersNear(Vector3 at, float radius, IReadOnlyList<IMobTarget> targets)
-    {
-        var n = 0;
-        foreach (var target in targets)
-        {
-            if (target.IsImmune || target.IsDead) continue;
-            var d = target.Eye - at;
-            if (MathF.Abs(d.Y) < 8f && d.X * d.X + d.Z * d.Z <= radius * radius) n++;
-        }
-        return n;
     }
 
     /// <summary>The saved memory of every tracked pyramid (<c>stations.json</c>), or null when there is none.</summary>

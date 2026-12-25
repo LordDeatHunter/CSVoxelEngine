@@ -1,0 +1,14 @@
+{
+  // The middle row of the east or south edge of the slab that seals a pyramid's burial chamber (pyramid_slab_middle): seen from
+  // either side of the doorway it shows that side's end of the relief, the one picture mirrored where it has to be.
+  "name": "Burial Slab",
+  "model": {
+    "parent": "block/pyramid_slab_far",
+    "textures": { "edge": "pyramid_slab_edge", "side": "pyramid_bricks" }
+  },
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "fightSeal": true
+}

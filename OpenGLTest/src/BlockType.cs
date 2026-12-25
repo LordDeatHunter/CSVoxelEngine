@@ -72,6 +72,8 @@ public sealed record BlockType
 
     /// <summary>Per id, <see cref="Openable"/>: the loose-body sweep (<c>BoxSweep</c>) collides such a cell by its panel boxes.</summary>
     internal static bool[] OpenableById = new bool[256];
+    /// <summary>Every block that stands only while a fight lasts (<see cref="IsFightSeal"/>).</summary>
+    internal static ushort[] FightSealIds = [];
     internal static bool[] OccludesById = new bool[256];
     internal static bool[] CastsAoById = new bool[256];
 
@@ -605,6 +607,11 @@ public sealed record BlockType
     /// to open (<see cref="Simulation.Garden.GardenManager.UseGate"/>), and while it withers it is out of the chunk mesh
     /// (<see cref="ChunkManager.SwingingCells"/>) and drawn moving, so it never joins the greedy pass.</summary>
     public bool Withers { get; init; }
+
+    /// <summary>Whether this block shuts a doorway while a fight lasts (its <c>fightSeal</c> flag): while it moves it is out of
+    /// the chunk mesh (<see cref="ChunkManager.SwingingCells"/>), so it never joins the greedy pass, and no save holds one
+    /// (<see cref="Chunks.FightSealFilter"/>).</summary>
+    public bool IsFightSeal { get; init; }
 
     /// <summary>Whether this block is a fluid outlet (its <c>fluidOutlet</c> flag): a fluid pipe delivers a source into it
     /// and it pours that source into the cell under it (<see cref="Simulation.Logistics.FluidPipeManager"/>).</summary>

@@ -231,11 +231,12 @@ internal sealed class ClientMirror
             if (_clientMode && change.Id != 0 && BlockType.IsFluid(id) && BlockType.HardensToById[id] == change.Id)
                 _netHardened.Add(new Vector3(change.X, change.Y, change.Z));
             // A defeated tower's collapse falling in: the same chips, thrown blocks and rumble as singleplayer's;
-            // and a garden statue breaking
+            // a garden statue breaking, and the slab of a burial chamber sliding
             if (_clientMode)
             {
                 _world.CollapseEffects?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
                 _world.StatueCrumbles?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
+                _world.ChamberSeals?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
             }
             if (BlockType.ById[change.Id]?.Renderer == BlockRenderer.Quern)
                 _querns.Ensure(change.X, change.Y, change.Z);

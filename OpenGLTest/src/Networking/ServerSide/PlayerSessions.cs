@@ -263,13 +263,14 @@ internal sealed class PlayerSessions
     /// <summary>
     /// Tells <paramref name="client"/> to snap its camera to <paramref name="eye"/>, numbered
     /// <paramref name="seq"/> (<see cref="ServerPlayer.IssueCorrection"/>) so its later states can
-    /// ack it.
+    /// ack it, and to turn it to <paramref name="yaw"/> unless that is NaN.
     /// </summary>
-    internal static void SendPlayerCorrection(ClientConnection client, int seq, Vector3 eye)
+    internal static void SendPlayerCorrection(ClientConnection client, int seq, Vector3 eye, float yaw = float.NaN)
     {
         using var writer = new PacketWriter(NetMessage.PlayerCorrection);
         writer.Write(seq);
         writer.Write(eye);
+        writer.Write(yaw);
         client.Send(writer.ToArray());
     }
 

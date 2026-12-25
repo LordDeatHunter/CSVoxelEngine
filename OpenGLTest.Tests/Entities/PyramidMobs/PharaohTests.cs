@@ -49,6 +49,43 @@ public sealed class PharaohTests
     }
 
     [Fact]
+    public void Held_it_neither_acts_nor_is_hurt_even_risen()
+    {
+        var player = new StubTarget(StubTarget.EyeAt(Throne + new Vector3(2f, 0f, 0f)));
+        _pharaoh.IsHeld = true;
+        _pharaoh.Wake(1);
+        var stood = _pharaoh.AttackCount;
+        Run(6f, [player]);
+        _pharaoh.TakeDamage(_pharaoh.MaxHealth);
+        Assert.Equal(stood, _pharaoh.AttackCount);
+        Assert.Equal(0, player.HitsTaken);
+        Assert.Equal(_pharaoh.MaxHealth, _pharaoh.Health);
+
+        _pharaoh.IsHeld = false;
+        Run(6f, [player]);
+        Assert.True(player.HitsTaken > 0);
+    }
+
+    [Fact]
+    public void Its_eyes_are_dark_until_it_stirs_and_a_mirror_sees_them_light()
+    {
+        var mirror = new Pharaoh(EntityRegistry.Require(Pharaoh.EntityName), _pharaoh.Position);
+        void Mirror()
+        {
+            mirror.MirrorNet(_pharaoh.PackNet());
+            for (var t = 0f; t < 1f; t += Step) mirror.AnimateCosmetics(Step, null);
+        }
+
+        Mirror();
+        Assert.False(mirror.SkinGlows);
+        _pharaoh.Stir();
+        Mirror();
+        Assert.True(mirror.SkinGlows);
+        Assert.True(mirror.IsSeated);
+        Assert.Equal(_pharaoh.Players, mirror.Players);
+    }
+
+    [Fact]
     public void Its_boss_bar_shows_only_once_it_rises()
     {
         var near = Throne + new Vector3(4f, 0f, 0f);

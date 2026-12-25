@@ -2015,6 +2015,65 @@ def _(i, k):
     return p
 
 
+# ---------------------------------------------------------------- the pharaoh's rise
+@group("pyramid_slab", 1, -16)
+def _(i, k):
+    # A slab of three blocks square let down through its slot in the lintel: tons of sandstone dragging on sandstone in
+    # slow heaves, the wall round it shuddering, sand running out of the crack all the while
+    heave = {"type": "gain", "db": {"lfo": {"hz": 3.4, "depth": -7, "shape": "saw"}, "base": 0}}
+    long = env([(0, 0), (90, 1), (1150, 0.9), (1420, 0)], "linear")
+    return patch("", [
+        L("drag", {"type": "friction", "rate_hz": {"random": {"rate_hz": 7, "depth": 90}, "base": 420}, "roughness": 1,
+                   "grain_ms": [0.3, 1.6], "cascade": 0.6, "gain_jitter_db": 12}, long, 0, [hp(130), stone_body(0.62, 0.85), lp(1900), heave, flutter(13, 4)]),
+        rub("face", 0, 1400, 520, -3, 0.8, 2600, (0.1, 0.6)),
+        L("knock", {"type": "friction", "rate_hz": 34, "roughness": 1, "grain_ms": [4, 12], "cascade": 0.3, "gain_jitter_db": 10}, long, -4, [hp(55), lp(260, slope=24)]),
+        L("wall", noise("brown"), long, -5, [hp(50), lp(170, slope=24), flutter(8, 5)]),
+        L("sand", parts("burst", env([(0, 90), (400, 520), (1500, 0)]), (1600, 5200), (1, 6), q=1.6, jitter=14), env([(0, 0.3), (500, 1), (1650, 0)], "linear"), -17),
+    ], seed=1301, master=[shaper(5), rev(0.4, 0.16, 950)])
+
+
+@group("pyramid_slab_land", 1, -14)
+def _(i, k):
+    # It lands on the threshold: one blow of the whole weight, the stone answering dead and short, grit skipping away
+    return patch("", [
+        thud(105, 420, 3), L("ground", noise("brown"), env([(0, 0), (6, 1), (620, 0)]), 1, [hp(44), lp(210, slope=24)]),
+        L("face", modal("stone", 0.95, 0.7, 0.5, modes=34), gain=0), L("bounce", modal("stone", 0.85, 0.6, 0.55, modes=26), gain=-9, start=120),
+        L("smack", noise("pink"), env([(0, 1), (55, 0)]), -4, [bp(820, 0.7)]),
+        L("grit", parts("burst", env([(0, 700), (260, 260), (1000, 0)]), (900, 4600), (2, 14), q=2, jitter=14), env([(0, 1), (1050, 0)], "linear"), -8),
+    ], seed=1307, master=[shaper(8), rev(0.46, 0.2, 1300)])
+
+
+@group("pharaoh_stir", 1, -20)
+def _(i, k):
+    # Two wicks catching behind a gold mask: a breath drawn in through dry cloth, the flames taking, the mask humming
+    return patch("", [
+        L("breath", noise("pink"), env([(0, 0), (420, 1), (560, 0.2), (900, 0)], "linear"), -2, [bp(env([(0, 480), (420, 1500), (900, 620)]), 1.3), flutter(21, 5)]),
+        L("catch", noise(), env([(0, 0), (12, 1), (160, 0)]), -3, [bp(env([(0, 700), (150, 2600)]), 0.8)], start=430),
+        L("catch2", noise(), env([(0, 0), (14, 1), (300, 0)]), -5, [bp(env([(0, 600), (280, 1700)]), 0.8)], start=590),
+        L("flame", noise("pink"), env([(0, 0), (90, 1), (900, 0)], "linear"), -9, [bp(420, 0.8), flutter(26, 8)], start=600),
+        modes("mask", BRONZE, -13, 440, 0.5),
+    ], seed=1311, master=[shaper(3), rev(0.5, 0.24, 1500)])
+
+
+@group("pharaoh_rise", 1, -15)
+def _(i, k):
+    # A dead king's voice through gold: no throat left to buzz, so it is a rattle of slow dry pulses and the breath under
+    # it, both through the chest, climbing and opening as he throws his arms wide; his regalia rings against itself and the
+    # dust of his seat comes down
+    chest = lambda shift: {"type": "formant", "mix": 0.92, "bands": [{"hz": 260, "q": 4, "gain_db": 0}, {"hz": 610, "q": 5, "gain_db": -2},
+                                                                   {"hz": 1150, "q": 5, "gain_db": -8}, {"hz": 2500, "q": 6, "gain_db": -15}], "shift_semitones": shift}
+    swell = env([(0, 0), (140, 0.6), (900, 0.7), (1150, 1), (1500, 0.8), (1900, 0)], "linear")
+    return patch("", [
+        L("rattle", {"type": "friction", "rate_hz": env([(0, 26), (700, 38), (1150, 62), (1900, 22)], "linear"), "roughness": 0.75, "grain_ms": [3, 11], "cascade": 0.25, "gain_jitter_db": 7},
+          swell, 1, [hp(70), chest(-2), lp(2600), shaper(8)]),
+        L("breath", noise("pink"), swell, 0, [chest(1), flutter(19, 7), lp(3400)]),
+        L("low", noise("brown"), swell, -5, [bp(env([(0, 90), (1150, 170), (1900, 90)]), 1.6), flutter(27, 6)]),
+        L("cloth", noise("pink"), env([(0, 0), (520, 0.4), (760, 1), (1300, 0)], "linear"), -8, [bp(env([(0, 380), (760, 1100), (1300, 480)]), 0.8), flutter(14, 6)]),
+        modes("collar", BRONZE, -12, 620, 0.62), modes("crook", BRONZE, -15, 1130, 0.8),
+        L("dust", parts("burst", env([(0, 60), (700, 420), (1900, 0)]), (900, 4200), (2, 10), q=2, jitter=14), env([(0, 0.2), (700, 1), (1950, 0)], "linear"), -13),
+    ], seed=1319, master=[shaper(4), rev(0.52, 0.22, 1700)])
+
+
 only = set(sys.argv[1:])
 for name, builders in G.items():
     if only and name not in only:

@@ -67,7 +67,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   VoxelEngine.Tests.csproj            # the test project (references the game, the server and DevStudio)
   GlobalUsings.cs                     # VoxelEngine.Core, VoxelEngine.Chunks, VoxelEngine.Content and VoxelEngine.Tests.Support
   Support/                     # cross-area fixtures: CastingServer (a loopback server on a flat floor with mages, mobs
-                               #   and what each client was sent),
+                               #   and what each client was sent), BurialChambers (a pyramid whose chamber lies on a flat floor),
                                #   PlayerListRecord (a NetMessage.PlayerList read as the loopback tests need it),
                                #   TestContent (the headless content load, and
                                #   SwapIn/RestoreReal for the registry-swap tests), SyntheticContentRoot (a
@@ -232,6 +232,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
                                #   a garden's key, gate and scene for those inside, near and skipping: GardenGateServerTests;
                                #   a garden's boss raised for a client and its death conquering the garden for it: GardenBossServerTests;
+                               #   the fight for a burial chamber with several players: PharaohFightServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
                                #   a circle bound on the server, a refused bind, a held spray seen by a second client and
                                #   a first cast told to the caster alone: SpellCircleServerTests;
@@ -329,7 +330,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Garden/                    # what wakes a hidden garden mob and what does not, the pack's call, the garrison's cap
     Scenes/                    # who a scene takes and when each is given back (SceneStageTests)
     Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
-                               #   natural spawns refused inside (PyramidManagerTests)
+                               #   natural spawns refused inside (PyramidManagerTests); the fight for the burial chamber and its
+                               #   scene's clear views (PharaohFightTests, PharaohSceneShotsTests)
     Garden/                    # GardenManagerTests: the lock and the placing rule in a real world too, the save, a client's copy,
                                #   discovery, natural spawns refused inside; GardenStatuesTests: giving, sealing, turning,
                                #   one rubble a statue once, the save and the wire; Puzzles/: LivePuzzleTests (right and wrong
@@ -609,6 +611,7 @@ tools/                                # asset generators: models, animation clip
                                       #   to ochre sandstone, lapis and gold (placeholder, USER_TODO.md)
   generate-pyramid-cracked-bricks.py  # pyramid_bricks_cracked, the mineable plug: the bricks with two hairline cracks;
                                       #   USER_TODO.md
+  generate-pyramid-slab-tiles.py      # the burial chamber's slab: a winged scarab in relief cut into six tiles; USER_TODO.md
   generate-pyramid-map-icon.py        # the pyramid's map mark icon (ui/map/pyramid.png); USER_TODO.md
   generate-pharaohs-khopesh.py        # the Pharaoh's Khopesh item sprite after the model's blade; USER_TODO.md
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
