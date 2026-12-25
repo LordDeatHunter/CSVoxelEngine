@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
+using System.Text.Json;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.PyramidMobs;
+using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Pyramids;
@@ -11,8 +13,8 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Entities.PyramidMobs;
 
-/// <summary>The mummy's rules: fire hurts it more, it comes out of the sand only at night and sinks back by day (but
-/// never in its pyramid), and a sunk mummy is gone without loot.</summary>
+/// <summary>The mummy's rules: fire hurts it more, it sinks back by day (never in its pyramid, and one that rose by day only
+/// once its saved leave is spent), and a sunk mummy is gone without loot.</summary>
 public sealed class MummyTests
 {
     private const float Step = 0.05f;
@@ -38,18 +40,39 @@ public sealed class MummyTests
     }
 
     [Theory]
-    [InlineData(true, 0f, true)]
-    [InlineData(true, 0.999f, false)]
-    [InlineData(false, 0f, false)]
-    public void A_mummy_surfaces_only_at_night_by_its_roll(bool night, float roll, bool surfaces) =>
-        Assert.Equal(surfaces, PyramidMobRules.Surfaces(night, roll));
+    [InlineData(false, false, 0f, true)]
+    [InlineData(false, true, 0f, false)]
+    [InlineData(true, false, 0f, false)]
+    [InlineData(false, false, 5f, false)]
+    public void A_mummy_sinks_by_day_outside_every_pyramid_once_its_leave_is_spent(bool night, bool inPyramid, float leave,
+        bool sinks) =>
+        Assert.Equal(sinks, PyramidMobRules.Sinks(night, inPyramid, leave));
 
-    [Theory]
-    [InlineData(false, false, true)]
-    [InlineData(false, true, false)]
-    [InlineData(true, false, false)]
-    public void A_mummy_sinks_by_day_outside_every_pyramid(bool night, bool inPyramid, bool sinks) =>
-        Assert.Equal(sinks, PyramidMobRules.Sinks(night, inPyramid));
+    [Fact]
+    public void A_mummy_that_rose_by_day_keeps_its_leave_across_a_save_and_the_day_takes_it_once_spent()
+    {
+        TestContent.EnsureLoaded();
+        var type = EntityRegistry.Require(Mummy.EntityName);
+        var riser = new Mummy(type, Vector3.Zero, MummyEntrance.Sand);
+        riser.KeepOutFor(PyramidMobConfig.DayRiserStaySeconds);
+        var night = new Mummy(type, Vector3.Zero, MummyEntrance.Sand);
+
+        // Saved: the riser's leave goes with it, a night mummy carries none
+        var json = JsonSerializer.Serialize(MobSaveCodec.Capture(riser, null), PlayerSaveCodec.Options);
+        var saved = JsonSerializer.Deserialize<EntitySaveData.MobData>(json, PlayerSaveCodec.Options)!;
+        Assert.Equal(riser.DayLeave, saved.DayLeave);
+        Assert.Null(MobSaveCodec.Capture(night, null).DayLeave);
+
+        // Restored, it stays out under the sun until the leave runs down, then the day takes it
+        var restored = new Mummy(type, Vector3.Zero, MummyEntrance.None);
+        restored.KeepOutFor(saved.DayLeave!.Value);
+        Assert.False(PyramidMobRules.Sinks(night: false, inPyramid: false, restored.DayLeave));
+        restored.SpendLeave(PyramidMobConfig.DayRiserStaySeconds * 0.5f);
+        Assert.False(PyramidMobRules.Sinks(night: false, inPyramid: false, restored.DayLeave));
+        restored.SpendLeave(PyramidMobConfig.DayRiserStaySeconds);
+        Assert.True(PyramidMobRules.Sinks(night: false, inPyramid: false, restored.DayLeave));
+        Assert.True(PyramidMobRules.Sinks(night: false, inPyramid: false, night.DayLeave));
+    }
 
     [Fact]
     public void A_sinking_mummy_goes_under_and_leaves_without_loot()

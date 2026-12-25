@@ -103,6 +103,11 @@ public sealed class EntitySaveData
         /// <summary>A tamed animal's bond (<see cref="Entities.Taming.TameBond"/>): its owner, saddle and stay; absent for a
         /// wild mob. Its ride is not saved.</summary>
         public TameData? Tame { get; set; }
+
+        /// <summary>The seconds a mummy that rose from the sand by day may still stay out before it sinks
+        /// (<see cref="Entities.PyramidMobs.Mummy.DayLeave"/>); absent for every other mob, and for a mummy with none
+        /// left, which the day takes at once.</summary>
+        public float? DayLeave { get; set; }
     }
 
     /// <summary>What a tamed animal keeps across a save.</summary>

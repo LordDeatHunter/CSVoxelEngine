@@ -9,6 +9,7 @@ using VoxelEngine.Effects.Sky;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Goblins;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.TowerMobs;
@@ -556,7 +557,10 @@ internal sealed class MobDirector
         {
             // A scenario's tier overrides the depth tier
             var caveTier = tier > 0 ? tier : CaveDifficulty.TierAt(feet.Y);
-            return _caveMobs.Spawn(name, feet + new Vector3(0f, CaveMobManager.HeightOf(name) * 0.5f, 0f), caveTier);
+            var cave = _caveMobs.Spawn(name, feet + new Vector3(0f, CaveMobManager.HeightOf(name) * 0.5f, 0f), caveTier);
+            // A summoned mummy stays out by day as long as one that rose by day, instead of sinking at once
+            if (cave is Mummy mummy) mummy.KeepOutFor(PyramidMobConfig.DayRiserStaySeconds);
+            return cave;
         }
         if (_skeletons != null && SkeletonManager.HeightOf(name) > 0f)
         {

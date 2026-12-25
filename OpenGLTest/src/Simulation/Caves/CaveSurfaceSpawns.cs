@@ -14,9 +14,13 @@ namespace VoxelEngine.Simulation.Caves;
 
 /// <summary>
 /// The cave mobs that come up to the surface, each kind on its own timer under the shared natural cap
-/// (<see cref="MobCaps"/>), round the players in turn: the odd spider at night, the desert's scorpions (mostly by night)
-/// and its mummies climbing out of the sand at night (<see cref="PyramidMobRules"/>), which sink back by day unless they
-/// stand inside a pyramid. Spawns through <see cref="CaveMobManager"/>, which builds and ticks it. Main thread only.
+/// (<see cref="MobCaps"/>), round the players in turn: the odd spider at night, and the desert's scorpions and mummies,
+/// which share one kind of turn (<see cref="TryDesertTurn"/>: the same interval, tries and column checks, each kind's own
+/// roll and ring): scorpions mostly by night, and mummies climbing out of the sand at night as often as scorpions turn up
+/// by day, and now and then by day too. A mummy outside every pyramid sinks back by day
+/// (<see cref="PyramidMobRules.Sinks"/>): at once at dawn for a night one, after its leave for one that rose by day.
+/// Spawns through <see cref="CaveMobManager"/>, which builds and ticks it. Runs on the authoritative side; main thread
+/// only.
 /// </summary>
 internal sealed class CaveSurfaceSpawns(CaveMobManager caveMobs, MobCaps caps, bool spiders, bool scorpions, bool mummies)
 {
@@ -28,8 +32,11 @@ internal sealed class CaveSurfaceSpawns(CaveMobManager caveMobs, MobCaps caps, b
     /// <summary>One frame; <paramref name="night"/> is the lighting clock's 0..1.</summary>
     public void Update(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets, float night)
     {
-        if (targets.Count == 0 || !caps.AllowsNaturalSpawn) return;
+        if (targets.Count == 0) return;
         var isNight = night >= 0.5f;
+        // The day takes its mummies whether or not the cap leaves room for a spawn
+        if (mummies) SinkMummies(deltaTime, isNight);
+        if (!caps.AllowsNaturalSpawn) return;
         UpdateSpiders(deltaTime, chunks, targets, isNight);
         UpdateMummies(deltaTime, chunks, targets, isNight);
         UpdateScorpions(deltaTime, chunks, targets, isNight);
@@ -49,42 +56,55 @@ internal sealed class CaveSurfaceSpawns(CaveMobManager caveMobs, MobCaps caps, b
 
     private void UpdateScorpions(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets, bool isNight)
     {
-        if (!scorpions) return;
-        _desertTimer += deltaTime * caps.SpawnHaste;
-        if (_desertTimer < ScorpionConfig.SurfaceSpawnIntervalSeconds) return;
-        _desertTimer = 0f;
-        if (!CaveSpawnRules.ScorpionSurfaces(isNight, Random.Shared.NextSingle())) return;
-        if (TryFindDesert(chunks, targets, ScorpionConfig.SurfaceSpawnMinRadius, ScorpionConfig.SurfaceSpawnMaxRadius,
-                ScorpionConfig.SurfaceSpawnTries, out var x, out var y, out var z))
+        if (scorpions && TryDesertTurn(ref _desertTimer, deltaTime, chunks, targets, isNight,
+                CaveSpawnRules.ScorpionSurfaces, ScorpionConfig.SurfaceSpawnMinRadius, ScorpionConfig.SurfaceSpawnMaxRadius,
+                out var x, out var y, out var z))
             caveMobs.SpawnOnFloor(Scorpion.EntityName, x, y, z, tier: 0);
     }
 
-    // At night a mummy now and then climbs out of the desert's sand round the next player; by day every mummy outside a
-    // pyramid sinks back
+    // A mummy climbs out of the desert's sand round the next player on its own desert turn; one that rose by day is given
+    // its leave to stay out
     private void UpdateMummies(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets, bool isNight)
     {
-        if (!mummies) return;
-        if (!isNight)
-            foreach (var mob in caveMobs.Mobs)
-                if (mob is Mummy { IsSinking: false, IsDying: false } mummy
-                    && PyramidMobRules.Sinks(isNight, PyramidPlacement.TryFindHolding(mummy.Position, out _)))
-                    mummy.BeginSink();
-
-        _mummyTimer += deltaTime * caps.SpawnHaste;
-        if (_mummyTimer < PyramidMobConfig.SurfaceSpawnIntervalSeconds) return;
-        _mummyTimer = 0f;
-        if (!PyramidMobRules.Surfaces(isNight, Random.Shared.NextSingle())) return;
-        if (!TryFindDesert(chunks, targets, PyramidMobConfig.SurfaceSpawnMinRadius, PyramidMobConfig.SurfaceSpawnMaxRadius,
-                PyramidMobConfig.SurfaceSpawnTries, out var x, out var y, out var z))
+        if (!mummies || !TryDesertTurn(ref _mummyTimer, deltaTime, chunks, targets, isNight, PyramidMobRules.Surfaces,
+                PyramidMobConfig.SurfaceSpawnMinRadius, PyramidMobConfig.SurfaceSpawnMaxRadius, out var x, out var y, out var z))
             return;
         var at = new Vector3(x + 0.5f, y + 1 + PyramidMobConfig.MummyHeight * 0.5f, z + 0.5f);
-        if (caps.AllowsNaturalSpawnAt(at)) caveMobs.SpawnMummy(at, MummyEntrance.Sand)?.RollChampion(Random.Shared);
+        if (!caps.AllowsNaturalSpawnAt(at) || caveMobs.SpawnMummy(at, MummyEntrance.Sand) is not { } mummy) return;
+        mummy.RollChampion(Random.Shared);
+        if (!isNight) mummy.KeepOutFor(PyramidMobConfig.DayRiserStaySeconds);
+    }
+
+    // Every mummy spends its leave; one the day takes (PyramidMobRules.Sinks) starts sinking back into the sand
+    private void SinkMummies(float deltaTime, bool isNight)
+    {
+        foreach (var mob in caveMobs.Mobs)
+        {
+            if (mob is not Mummy { IsSinking: false, IsDying: false } mummy) continue;
+            mummy.SpendLeave(deltaTime);
+            if (PyramidMobRules.Sinks(isNight, PyramidPlacement.TryFindHolding(mummy.Position, out _), mummy.DayLeave))
+                mummy.BeginSink();
+        }
+    }
+
+    // One turn of the desert's surface spawn, the same for its scorpions and its mummies: every
+    // ScorpionConfig.SurfaceSpawnIntervalSeconds (hastened by the caps) the turn is taken by its kind's roll, and a desert
+    // column is searched in its kind's ring round the next player in turn
+    private bool TryDesertTurn(ref float timer, float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets,
+        bool isNight, Func<bool, float, bool> taken, float minRadius, float maxRadius, out int x, out int y, out int z)
+    {
+        x = y = z = 0;
+        timer += deltaTime * caps.SpawnHaste;
+        if (timer < ScorpionConfig.SurfaceSpawnIntervalSeconds) return false;
+        timer = 0f;
+        return taken(isNight, Random.Shared.NextSingle())
+               && TryFindDesert(chunks, targets, minRadius, maxRadius, out x, out y, out z);
     }
 
     // A surface column of the desert's own: any other biome spawns none, and neither does a mountain column above it
     private bool TryFindDesert(ChunkManager chunks, IReadOnlyList<IMobTarget> targets, float minRadius, float maxRadius,
-        int tries, out int x, out int groundY, out int z) =>
-        TryFindSurface(chunks, targets, minRadius, maxRadius, tries, out x, out groundY, out z)
+        out int x, out int groundY, out int z) =>
+        TryFindSurface(chunks, targets, minRadius, maxRadius, ScorpionConfig.SurfaceSpawnTries, out x, out groundY, out z)
         && CaveSpawnRules.ScorpionSurfaceBiome(MobSpawner.SurfaceBiomeAt(chunks, x, z))
         && !WildlifeSpawnRules.IsHighland(groundY);
 

@@ -44,7 +44,9 @@ public static class ScorpionConfig
     // --- Spawning (CaveMobManager) ---
     // Scorpions take CaveSpawnChance of the spawn floors found in the desert's echo caves (the rest are rolled as
     // in any plain cave). On the desert's surface one try runs every SurfaceSpawnIntervalSeconds around a target
-    // not underground, kept only on a desert column, always at night and with DaySpawnChance by day.
+    // not underground, kept only on a desert column, always at night and with DaySpawnChance by day. The mummies' own
+    // desert turn runs on the same interval and tries (CaveSurfaceSpawns.TryDesertTurn), and DaySpawnChance is also what
+    // sets how common they are by night (PyramidMobConfig.NightSpawnChance).
     public const float CaveSpawnChance = 0.6f;
     public const int CavePackMaxSize = 2;
     public const float SurfaceSpawnIntervalSeconds = 16f;

@@ -553,7 +553,12 @@ internal sealed class WorldPersistence
         }
         // Before the hell fall-through, which would otherwise take the cave mob
         if (CaveMobManager.HeightOf(name) > 0f)
-            return _caveMobs!.Spawn(name, center, mob.Tier ?? CaveDifficulty.TierAt(center.Y));
+        {
+            var cave = _caveMobs!.Spawn(name, center, mob.Tier ?? CaveDifficulty.TierAt(center.Y));
+            // A mummy that rose by day keeps what was left of its leave in the sun
+            if (cave is Mummy mummy && mob.DayLeave is { } leave) mummy.KeepOutFor(leave);
+            return cave;
+        }
         return _hellMobs!.Spawn(name, center);
     }
 

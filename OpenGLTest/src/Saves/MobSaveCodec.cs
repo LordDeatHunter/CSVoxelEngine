@@ -1,4 +1,5 @@
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
 
@@ -7,7 +8,7 @@ namespace VoxelEngine.Saves;
 /// <summary>
 /// Serializes a live <see cref="Mob"/> into its <see cref="EntitySaveData"/> form. Extracted
 /// from <see cref="World"/> so the per-kind fields (a goblin's ammo, a slime's size, a skeleton's tower floor and
-/// outfit, a Skeleton King's tower) are a pure function of the mob, not a detail of the world's save loop.
+/// outfit, a Skeleton King's tower, a day mummy's leave) are a pure function of the mob, not a detail of the world's save loop.
 /// </summary>
 internal static class MobSaveCodec
 {
@@ -35,5 +36,6 @@ internal static class MobSaveCodec
                 Owner = bond.Owner, Saddled = bond.Saddled, Saddles = bond.Saddles, Stay = bond.Staying,
             }
             : null,
+        DayLeave = mob is Mummy { DayLeave: > 0f } mummy ? mummy.DayLeave : null,
     };
 }
