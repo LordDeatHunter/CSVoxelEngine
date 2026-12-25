@@ -9,6 +9,7 @@ using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Effects.Surfaces;
 using VoxelEngine.Graphics;
+using VoxelEngine.Graphics.Vulkan;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Footprints;
 using VoxelEngine.Particles.LavaStirs;
@@ -469,9 +470,29 @@ public class RenderManager : IDisposable
     /// <summary>The machine this context runs on (<see cref="HardwareProbe"/>), read once at construction.</summary>
     internal HardwareInfo Hardware { get; }
 
+    private readonly IWindow _window;
+    // The Vulkan renderer behind gl; null while the window's own OpenGL context is
+    private readonly VulkanBackend? _vulkan;
+
+    /// <summary>Whether frames wait for the screen's refresh.</summary>
+    internal bool VSync
+    {
+        get => _vulkan?.Window.VSync ?? _window.VSync;
+        set
+        {
+            if (_vulkan != null) _vulkan.Window.VSync = value;
+            else _window.VSync = value;
+        }
+    }
+
+    /// <summary>Shows the finished frame. An OpenGL window swaps its own buffers after the render event.</summary>
+    internal void Present() => _vulkan?.Present();
+
     public RenderManager(IWindow window)
     {
-        gl = window.CreateOpenGL();
+        _window = window;
+        _vulkan = window.API.API == ContextAPI.Vulkan ? new VulkanBackend(window) : null;
+        gl = _vulkan?.Gl ?? window.CreateOpenGL();
         Units = new TextureUnits(gl);
         gl.Enable(GLEnum.DepthTest);
         gl.DepthFunc(GLEnum.Lequal);
@@ -1331,5 +1352,6 @@ public class RenderManager : IDisposable
         TranslucentChunkGeometry.Dispose();
         LodGeometry.Dispose();
         gl.Dispose();
+        _vulkan?.Dispose();
     }
 }

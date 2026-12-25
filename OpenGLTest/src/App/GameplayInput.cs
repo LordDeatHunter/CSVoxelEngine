@@ -369,7 +369,7 @@ internal sealed class GameplayInput
                 QuestBook.Close();
             else if (Map.IsOpen)
                 Map.Close();
-            else switch (pauseMenuView.Page)
+            else if (!menuInput.DismissPrompt()) switch (pauseMenuView.Page)
             {
                 case PauseMenuPage.Closed:
                 case PauseMenuPage.Settings:

@@ -6,4 +6,6 @@ public sealed class SettingsMenuView
 {
     public int Tab { get; set; }
     public int? DragRow { get; set; }
+    /// <summary>The popup over the page, null while there is none.</summary>
+    public RestartPrompt? Prompt { get; set; }
 }

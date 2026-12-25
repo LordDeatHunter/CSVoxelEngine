@@ -1,6 +1,8 @@
 ﻿using System;
 using Silk.NET.Windowing;
 using Silk.NET.Maths;
+using VoxelEngine.Graphics.Vulkan;
+using VoxelEngine.Settings;
 using VoxelEngine.UI;
 
 namespace VoxelEngine.Platform;
@@ -15,6 +17,8 @@ public class WindowManager : IDisposable
             Math.Clamp(GameSettings.ResolutionIndex, 0, GameSettings.Resolutions.Length - 1)];
         var maxFps = GameSettings.MaxFpsOptions[
             Math.Clamp(GameSettings.MaxFpsIndex, 0, GameSettings.MaxFpsOptions.Length - 1)];
+        var renderer = RendererChoice.Start(GameSettings.Renderer, Environment.GetEnvironmentVariable(RendererChoice.Variable),
+            VulkanDevice.Unsupported);
         var windowOptions = WindowOptions.Default with
         {
             Title = "OpenGL Test",
@@ -22,7 +26,9 @@ public class WindowManager : IDisposable
             PreferredStencilBufferBits = 8,
             Size = new Vector2D<int>(w, h),
             // Debug contexts add driver-side validation overhead; switch back to ContextFlags.Debug when debugging GL issues
-            API = new GraphicsAPI(ContextAPI.OpenGL, ContextProfile.Core, ContextFlags.Default, new APIVersion(4, 6)),
+            API = renderer == RendererKind.Vulkan
+                ? GraphicsAPI.DefaultVulkan
+                : new GraphicsAPI(ContextAPI.OpenGL, ContextProfile.Core, ContextFlags.Default, new APIVersion(4, 6)),
             VSync = GameSettings.VSync,
             UpdatesPerSecond = maxFps,
             FramesPerSecond = maxFps,

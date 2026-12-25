@@ -21,6 +21,8 @@ namespace VoxelEngine.UI;
 public static class GameSettings
 {
     // Display
+    /// <summary>The renderer the next start uses; the one running is <see cref="RendererChoice.Running"/>.</summary>
+    public static RendererKind Renderer { get; set; }
     public static bool VSync { get; set; }
     public static int ResolutionIndex { get; set; }
     /// <summary>The GUI Scale row's pick: 0 = Auto, 1.. index <see cref="GuiScales"/> (1-based).</summary>
@@ -187,6 +189,7 @@ public static class GameSettings
 
     public static void ResetToDefaults()
     {
+        Renderer = RendererKind.OpenGl;
         VSync = false;
         ResolutionIndex = 2;
         GuiScaleIndex = 0;
@@ -229,6 +232,8 @@ public static class GameSettings
         }
         if (dto == null) return false;
 
+        // By name, so a renderer this build does not know leaves the default
+        if (Enum.TryParse<RendererKind>(dto.Renderer, out var renderer) && Enum.IsDefined(renderer)) Renderer = renderer;
         if (dto.VSync is { } vSync) VSync = vSync;
         if (dto.ResolutionIndex is { } resolution) ResolutionIndex = Math.Clamp(resolution, 0, Resolutions.Length - 1);
         // Length, not Length - 1: index 0 is Auto and the fixed entries are 1..Length.
@@ -290,6 +295,7 @@ public static class GameSettings
         path ??= FilePath;
         var dto = new SettingsDto
         {
+            Renderer = Renderer.ToString(),
             VSync = VSync,
             ResolutionIndex = ResolutionIndex,
             GuiScaleIndex = GuiScaleIndex,
@@ -346,6 +352,7 @@ public static class GameSettings
     // instead of clobbering it with 0/false (a missing SfxVolume must not mean "muted").
     private sealed class SettingsDto
     {
+        public string? Renderer { get; set; }
         public bool? VSync { get; set; }
         public int? ResolutionIndex { get; set; }
         public int? GuiScaleIndex { get; set; }

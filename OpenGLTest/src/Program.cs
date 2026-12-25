@@ -60,6 +60,8 @@ public static class Program
     // Set only by OnRender once the announcing frame of the pending work was drawn, so that
     // frame can never be skipped; the blocking call then runs on the next update.
     private static bool pendingFramePresented;
+    // Set by the settings page's RESTART: the game starts again once this process has closed its window
+    private static bool restartRequested;
     private static VisualDirector? visualDirector;
     // The scenario's menu op; null outside a scenario run
     private static ScenarioMenus? scenarioMenus;
@@ -131,10 +133,12 @@ public static class Program
         windowManager.Window.Load += OnLoad;
         windowManager.Window.Update += OnUpdate;
         windowManager.Window.Render += OnRender;
+        windowManager.Window.Render += _ => renderManager.Present();
         windowManager.Window.Closing += OnClosing;
         windowManager.Window.FramebufferResize += OnFramebufferResize;
 
         windowManager.Run();
+        if (restartRequested) Relaunch.Start();
     }
 
     private static void OnLoad()
@@ -337,6 +341,14 @@ public static class Program
             currentWorld?.Name ?? hosting.Server?.WorldName ?? "", "Saving...", currentWorld);
     }
 
+    /// <summary>RESTART: closes the game and starts it again, after a SAVE &amp; QUIT when a world is open.</summary>
+    internal static void RequestRestart()
+    {
+        restartRequested = true;
+        if (world != null) RequestSaveAndQuit();
+        else windowManager.Window.Close();
+    }
+
     /// <summary>Runs the blocking work a click recorded, once its announcing frame is on screen.</summary>
     private static void PerformPending()
     {
@@ -348,7 +360,9 @@ public static class Program
                 OpenPendingWorld();
                 break;
             case PendingWork.SaveAndQuit:
-                SaveAndQuit();
+                // A save that went wrong keeps the menu, and its notice, up instead of restarting over it
+                restartRequested &= SaveAndQuit();
+                if (restartRequested) windowManager.Window.Close();
                 break;
             case PendingWork.Connect:
                 session.BeginConnect(pendingConnect);
@@ -434,7 +448,8 @@ public static class Program
 
     private const string SeedLockedNotice = "Last world did not close cleanly - restart to play";
 
-    private static void SaveAndQuit()
+    // Whether the world closed cleanly
+    private static bool SaveAndQuit()
     {
         // A multiplayer client leaves the server and returns to the server list (a host also stops
         // its server, saving the world, and returns to the host page); a singleplayer world saves
@@ -459,7 +474,7 @@ public static class Program
         if (wasHosting || wasMultiplayer)
         {
             ShowSessionList(wasHosting);
-            return;
+            return true;
         }
         ShowMenu();
         menu.OpenWorlds();
@@ -469,6 +484,7 @@ public static class Program
             menu.LockWorlds(SeedLockedNotice);
         else if (!ok)
             menu.ShowNotice("The last save may be incomplete - see the console");
+        return ok && !WorldSeed.WorldIsLive;
     }
 
     /// <summary>
@@ -479,6 +495,7 @@ public static class Program
     {
         pauseMenuView.Page = PauseMenuPage.Closed;
         settingsMenuView.DragRow = null;
+        settingsMenuView.Prompt = null;
         inventoryView.ResetForNewWorld();
         circleScreenView.Reset();
         waystoneView.ResetForNewWorld();

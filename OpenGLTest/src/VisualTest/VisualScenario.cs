@@ -783,7 +783,7 @@ public sealed class VisualScenario
     public static readonly string[] MenuPages =
     [
         "main", "worlds", "create", "edit", "confirm-delete", "settings", "multiplayer", "add-server",
-        "direct-connect", "confirm-delete-server", "host", "pause", "pause-settings", "loading", "saving", "reveal", "close",
+        "direct-connect", "confirm-delete-server", "host", "pause", "pause-settings", "restart-prompt", "loading", "saving", "reveal", "close",
     ];
 
     // map drives the [M] map screen: "action" open, close, center, square, round (the minimap's shape), zoom (with

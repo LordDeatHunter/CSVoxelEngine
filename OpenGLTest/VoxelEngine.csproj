@@ -34,6 +34,11 @@
         <PackageReference Include="Silk.NET.Input" Version="2.22.0" />
         <PackageReference Include="Silk.NET.Windowing" Version="2.*" />
         <PackageReference Include="Silk.NET.OpenGL" Version="2.*" />
+        <!-- The Vulkan backend (src/Graphics/Vulkan) and the GLSL to SPIR-V compiler it feeds the shaders through -->
+        <PackageReference Include="Silk.NET.Vulkan" Version="2.*" />
+        <PackageReference Include="Silk.NET.Vulkan.Extensions.KHR" Version="2.*" />
+        <PackageReference Include="Silk.NET.Shaderc" Version="2.*" />
+        <PackageReference Include="Silk.NET.Shaderc.Native" Version="2.*" />
         <PackageReference Include="StbImageSharp" Version="2.30.15" />
         <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
         <PackageReference Include="StbTrueTypeSharp" Version="1.26.13" />

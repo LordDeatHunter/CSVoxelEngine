@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using VoxelEngine.Saves;
+using VoxelEngine.Settings;
 using VoxelEngine.UI.Menus;
 
 namespace VoxelEngine.App;
@@ -38,6 +39,10 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, Load
                 return;
             case "pause-settings":
                 menuInput.SetPauseMenu(PauseMenuPage.Settings);
+                return;
+            case "restart-prompt":
+                menuInput.SetPauseMenu(PauseMenuPage.Settings);
+                menuInput.ShowRestartPrompt(RendererChoice.Running == RendererKind.OpenGl ? RendererKind.Vulkan : RendererKind.OpenGl);
                 return;
             case "loading" or "saving":
                 loading.Begin(page == "loading" ? LoadingScreenKind.Loading : LoadingScreenKind.Saving,

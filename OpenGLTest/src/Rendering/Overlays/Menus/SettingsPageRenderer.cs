@@ -31,6 +31,23 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
 
         ui.Bevel.Button(new UiRect(SettingsLayout.BackCenter(screen), SettingsLayout.BackSize), "BACK", true,
             SlotBorderColor);
+        if (view.Prompt is { } prompt) DrawPrompt(prompt, screen);
+    }
+
+    // The restart popup, over the dimmed page
+    private void DrawPrompt(RestartPrompt prompt, Vector2 screen)
+    {
+        ui.DrawRect(screen * 0.5f, screen, Rgba.Gray(0f, 0.5f));
+        var box = RestartPromptLayout.Box(screen);
+        ui.Bevel.Dialog(box);
+        ui.Bevel.Heading(prompt.Title, box.Center.X, box.Top + 28f);
+        using (ui.UseFont(UiFont.Body))
+            ui.TextBlocks.Draw(prompt.Message, RestartPromptLayout.MessageRect(screen), ui.CountScale, Rgba.White,
+                TextAlign.Center, middle: true);
+        if (prompt.CanRestart)
+            ui.Bevel.Button(RestartPromptLayout.RestartButton(screen), RestartPrompt.RestartLabel, true, AccentAmber);
+        ui.Bevel.Button(RestartPromptLayout.DismissButton(screen, prompt.CanRestart),
+            prompt.CanRestart ? RestartPrompt.LaterLabel : RestartPrompt.OkLabel, true, SlotBorderColor);
     }
 
     // A section's card: its name in stencil paint over its rows

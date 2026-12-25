@@ -3,8 +3,10 @@ using System.Numerics;
 using Silk.NET.Input;
 using Silk.NET.Maths;
 using VoxelEngine.Chunks.Meshing;
+using VoxelEngine.Graphics.Vulkan;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
+using VoxelEngine.Settings;
 using VoxelEngine.UI;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
@@ -68,6 +70,7 @@ internal sealed class MenuInput
         if (page == PauseMenuPage.Settings)
         {
             settingsMenuView.DragRow = null;
+            settingsMenuView.Prompt = null;
         }
         var open = page != PauseMenuPage.Closed;
         ActiveWorld.Camera.SuppressLook = open;
@@ -84,14 +87,14 @@ internal sealed class MenuInput
         SyncLeafStyle();
         if (appliedResolution < 0)
         {
-            appliedVSync = windowManager.Window.VSync;
+            appliedVSync = renderManager.VSync;
             appliedResolution = GameSettings.ResolutionIndex;
             appliedMaxFps = GameSettings.MaxFpsIndex;
         }
         if (GameSettings.VSync != appliedVSync)
         {
             appliedVSync = GameSettings.VSync;
-            windowManager.Window.VSync = appliedVSync;
+            renderManager.VSync = appliedVSync;
         }
         if (GameSettings.ResolutionIndex != appliedResolution)
         {
@@ -149,7 +152,7 @@ internal sealed class MenuInput
     /// <summary>Whether a left-click at <paramref name="position"/> would land on a control of the settings page (a tab,
     /// a row's control, BACK): what the button click sounds answer to.</summary>
     internal bool OverSettingsButton(Vector2 position) =>
-        renderManager.Ui.Menu.SettingsHitAt(position, settingsMenuView.Tab).Kind != SettingsHitKind.None;
+        renderManager.Ui.Menu.SettingsHitAt(position, settingsMenuView).Kind != SettingsHitKind.None;
 
     /// <summary>Whether a left-click at <paramref name="position"/> would land on one of the pause menu's buttons.</summary>
     internal bool OverPauseButton(Vector2 position) =>
@@ -157,7 +160,7 @@ internal sealed class MenuInput
 
     internal void HandleSettingsClick(Vector2 position)
     {
-        var hit = renderManager.Ui.Menu.SettingsHitAt(position, settingsMenuView.Tab);
+        var hit = renderManager.Ui.Menu.SettingsHitAt(position, settingsMenuView);
         switch (hit.Kind)
         {
             case SettingsHitKind.Tab:
@@ -183,9 +186,42 @@ internal sealed class MenuInput
                 break;
             case SettingsHitKind.Options when SettingsRows.All[hit.Row] is OptionsRow options:
                 SettingsRows.Step(options, SettingsLayout.OptionStep(hit.Fraction, hit.Row, renderManager.Ui.ScreenSize));
+                if (ReferenceEquals(options, SettingsRows.RendererRow)) OnRendererPicked();
                 GameSettings.Save();
                 break;
+            case SettingsHitKind.Restart:
+                DismissPrompt();
+                Program.RequestRestart();
+                break;
+            case SettingsHitKind.DismissPrompt:
+                DismissPrompt();
+                break;
         }
+    }
+
+    // A new renderer needs a new window: asks for the restart, or takes Vulkan back where it cannot run
+    private void OnRendererPicked()
+    {
+        if (GameSettings.Renderer == RendererKind.Vulkan && RendererChoice.Running != RendererKind.Vulkan
+            && VulkanDevice.Unsupported() is { } reason)
+        {
+            GameSettings.Renderer = RendererKind.OpenGl;
+            settingsMenuView.Prompt = RestartPrompt.Unavailable(reason);
+            return;
+        }
+        ShowRestartPrompt(GameSettings.Renderer);
+    }
+
+    /// <summary>Puts up the question a pick of <paramref name="renderer"/> asks, if it asks one.</summary>
+    internal void ShowRestartPrompt(RendererKind renderer) =>
+        settingsMenuView.Prompt = RestartPrompt.For(renderer, RendererChoice.Running, ActiveWorld != null);
+
+    /// <summary>Closes the settings page's popup (LATER, OK, ESC); false when none is up.</summary>
+    internal bool DismissPrompt()
+    {
+        if (settingsMenuView.Prompt == null) return false;
+        settingsMenuView.Prompt = null;
+        return true;
     }
 
     internal void HandleMenuClick(Vector2 position)

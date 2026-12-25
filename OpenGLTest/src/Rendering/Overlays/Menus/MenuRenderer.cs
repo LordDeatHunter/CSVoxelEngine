@@ -97,8 +97,9 @@ internal sealed class MenuRenderer : IDisposable
     internal bool DeathScreenHitsRespawn(Vector2 point) =>
         DeathScreenLayout.HitsRespawn(_ui.ToCanvas(point), _ui.ScreenSize);
 
-    /// <summary>Settings widget under a window-pixel point (top-left origin) while tab <paramref name="tab"/> shows, if any.</summary>
-    internal SettingsHit SettingsHitAt(Vector2 point, int tab) => SettingsLayout.HitAt(_ui.ToCanvas(point), _ui.ScreenSize, tab);
+    /// <summary>Settings widget under a window-pixel point (top-left origin), if any.</summary>
+    internal SettingsHit SettingsHitAt(Vector2 point, SettingsMenuView view) =>
+        SettingsLayout.HitAt(_ui.ToCanvas(point), _ui.ScreenSize, view);
 
     /// <summary>Menu button under a window-pixel point (top-left origin), if any.</summary>
     internal PauseMenuHit PauseMenuHitAt(Vector2 point, PauseMenuView view) =>

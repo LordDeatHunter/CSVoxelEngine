@@ -249,7 +249,7 @@ internal sealed class InputEvents
 
         if (!menuInput.SettingsPageOpen || button != MouseButton.Left || inputManager.Mouse == null)
             return;
-        var hit = renderManager.Ui.Menu.SettingsHitAt(inputManager.Mouse.Position, settingsMenuView.Tab);
+        var hit = renderManager.Ui.Menu.SettingsHitAt(inputManager.Mouse.Position, settingsMenuView);
         if (hit.Kind != SettingsHitKind.Slider || SettingsRows.All[hit.Row] is not SliderRow slider) return;
         settingsMenuView.DragRow = hit.Row;
         slider.Set(SettingsLayout.SliderValue(slider, hit.Fraction));
@@ -438,6 +438,8 @@ internal sealed class InputEvents
         switch (menuKey)
         {
             case null:
+                return;
+            case MenuKey.Escape when menuInput.DismissPrompt():
                 return;
             // ESC leaves the settings page; a live slider drag is saved like a release would
             case MenuKey.Escape when menu.View.Page == MainMenuPage.Settings:

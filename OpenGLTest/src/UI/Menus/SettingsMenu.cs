@@ -17,6 +17,8 @@ public enum SettingsHitKind
     Slider,
     Options,
     Button,
+    Restart,
+    DismissPrompt,
 }
 
 public readonly record struct SettingsHit(SettingsHitKind Kind, int Row = -1, float Fraction = 0f);
@@ -93,8 +95,14 @@ public static class SettingsRows
     public static readonly OptionsRow GuiScaleRow = new("Display", "GUI Scale", GuiScaleOptions,
         () => GameSettings.GuiScaleIndex, v => GameSettings.GuiScaleIndex = v);
 
+    /// <summary>The renderer of the next start; a pick that is not the running one asks for a restart
+    /// (<see cref="RestartPrompt"/>).</summary>
+    public static readonly OptionsRow RendererRow = new("Display", "Renderer", RendererChoice.Names,
+        () => (int)GameSettings.Renderer, v => GameSettings.Renderer = (RendererKind)v);
+
     public static readonly SettingsRow[] All =
     [
+        RendererRow,
         new ToggleRow("Display", "VSync",
             () => GameSettings.VSync, v => GameSettings.VSync = v),
         new OptionsRow("Display", "Resolution",

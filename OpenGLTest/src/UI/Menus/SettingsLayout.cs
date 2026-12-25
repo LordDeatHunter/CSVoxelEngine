@@ -138,6 +138,11 @@ public static class SettingsLayout
 
     public static Vector2 BackSize => new(PauseMenuLayout.ButtonWidth, BackHeight);
 
+    /// <summary>What a click at <paramref name="point"/> lands on: the popup's buttons while one is up, else the shown tab.</summary>
+    public static SettingsHit HitAt(Vector2 point, Vector2 screenSize, SettingsMenuView view) => view.Prompt is { } prompt
+        ? RestartPromptLayout.HitAt(point, screenSize, prompt)
+        : HitAt(point, screenSize, view.Tab);
+
     /// <summary>What a click at <paramref name="point"/> lands on while tab <paramref name="tab"/> shows: BACK, a
     /// tab chip, or a row of that tab (a button row only on its button).</summary>
     public static SettingsHit HitAt(Vector2 point, Vector2 screenSize, int tab)
