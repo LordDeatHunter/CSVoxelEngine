@@ -1,0 +1,12 @@
+{
+  // Round pebbles in a warm glowing silt: the floor under the restoring water of a Lost Garden's waterfall room, and the
+  // light in it. Site-locked until the garden is conquered. Placeholder art (USER_TODO.md).
+  "name": "Glowing Pool Bed",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_pool_bed" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "emissive": { "strength": 1.4, "tiles": [ "garden_pool_bed" ] },
+  "light": { "emission": 12, "color": [255, 204, 136], "natural": true },
+  "siteLocked": true
+}

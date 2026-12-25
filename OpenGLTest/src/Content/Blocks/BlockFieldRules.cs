@@ -280,6 +280,11 @@ internal static class BlockFieldRules
         if (range is < 1 or > 7)
             throw new InvalidOperationException(
                 $"Block '{path}' has flow.range {range}; expected 1..7 (the state byte holds levels 1..7).");
+        if (flow?.Still == true && (flow.TickDivisor ?? flow.Range) != null)
+            throw new InvalidOperationException(
+                $"Block '{path}' has flow.still with a tickDivisor or a range; a still fluid never moves.");
+        if (flow?.Still == true && (flow.HardensTo ?? flow.HardensTouching) != null)
+            throw new InvalidOperationException($"Block '{path}' has flow.still with a hardening; a still fluid never changes.");
         var swimSpeed = flow?.SwimSpeed ?? 1f;
         if (!float.IsFinite(swimSpeed) || swimSpeed <= 0f || swimSpeed > 1f)
             throw new InvalidOperationException(

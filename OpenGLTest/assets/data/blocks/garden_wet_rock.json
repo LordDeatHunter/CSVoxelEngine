@@ -1,0 +1,10 @@
+{
+  // Dark dripping ledges: the cliff the restoring water falls down in a Lost Garden's waterfall room, and the rim of its
+  // pool. Site-locked until the garden is conquered. Placeholder art (USER_TODO.md).
+  "name": "Wet Garden Rock",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_wet_rock" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

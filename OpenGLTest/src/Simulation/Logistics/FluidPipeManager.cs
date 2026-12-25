@@ -57,7 +57,7 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
         {
             var (gx, gy, gz) = giver.Target;
             if (!chunks.TryGetCell(gx, gy, gz, out var fluid, out var state) || !BlockType.IsFluid(fluid)
-                || !FluidState.IsSource(state))
+                || BlockType.IsStillFluid(fluid) || !FluidState.IsSource(state))
                 continue;
             for (var i = 0; i < takers.Count; i++)
             {

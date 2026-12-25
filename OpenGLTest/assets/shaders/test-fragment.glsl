@@ -318,6 +318,12 @@ uniform float uOilSheen;
 uniform float uOilNormalScale;
 uniform float uOilCatchLight;
 uniform float uOilCatchPower;
+// Restoring water (blocks/restoring_water.json, SurfaceShadingConfig.Restoring*): its tile's layer, the colors of its veil
+// and of the light moving in it (linear), and how milky it is, how strong that light is and how much of it blooms
+uniform float uRestoringLayer;
+uniform vec3 uRestoringColor;
+uniform vec3 uRestoringLight;
+uniform vec3 uRestoringLook;
 // The lava spritesheet: uLavaFrames animation frames from uLavaLayer, cycled at uLavaFps. One frame is a pattern
 // uLavaSpan blocks wide and high, one layer per block (row by row), so a frame takes uLavaSpan * uLavaSpan
 // consecutive layers (TextureSheet.LayerOf); 0, the DevStudio's default, counts as 1.
@@ -1668,6 +1674,25 @@ void main() {
         // fog below. It covers the glitter it sits on. (foamFade ends well inside the fancy
         // band, so the cheap far path never needs it.)
         col = mix(col, uWaterFoamColor * light, foam);
+        }
+        // Restoring water: a milky veil over the water, and in it a light of its own, snapped to the texel grid. On a
+        // pool it drifts in slow swirls, down a fall it runs in bands with the streaks above.
+        if (isWater && abs(float(fLayer) - uRestoringLayer) < 0.5) {
+            vec3 q = (floor(fWorldPos * SnowTexels + 0.001) + 0.5) / SnowTexels;
+            float band;
+            if (abs(fNormal.y) > 0.5) {
+                vec2 p = q.xz * 1.3 + vec2(uTime * 0.13, -uTime * 0.09);
+                float swirl = ValueNoise(p + 1.6 * ValueNoise(q.xz * 1.9 - vec2(uTime * 0.07)));
+                band = smoothstep(0.52, 0.86, swirl);
+            } else {
+                float across = abs(fNormal.x) > 0.5 ? q.z : q.x;
+                float run = q.y + uTime * uWaterFallScroll * 0.6;
+                band = smoothstep(0.5, 0.9, ValueNoise(vec2(across * 6.0, run * 0.9)));
+            }
+            col = mix(col, uRestoringColor * light, uRestoringLook.x);
+            vec3 ownLight = mix(uRestoringColor * 0.3, uRestoringLight, band) * uRestoringLook.y;
+            col += ownLight;
+            emit += ownLight * uRestoringLook.z;
         }
     }
 

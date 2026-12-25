@@ -1268,6 +1268,15 @@ public sealed class BlockDefinition
         /// emits no light (lava never wets); oil sets false.</summary>
         public bool? Wets { get; set; }
 
+        /// <summary>Whether the fluid stays exactly as it was laid: the simulation never spreads, drains or hardens it, and
+        /// no bucket or pipe takes it. Its cells' states only shape its surface (a falling one is a fall). Default
+        /// false.</summary>
+        public bool? Still { get; set; }
+
+        /// <summary>Whether a petrified item lying in the fluid turns back into what it was
+        /// (<see cref="ItemDefinition.Petrified"/>). Default false.</summary>
+        public bool? Restores { get; set; }
+
         /// <summary>The fog an eye under this fluid sees, sRGB [r, g, b] in 0..255, for a fluid nothing shows through
         /// (lava, oil): it closes in to a few blocks and takes none of water's underwater look (no rays, no open water,
         /// no bubbles, no droplets); a glowing fluid's stays bright at night. Omitted: water's own fog.</summary>

@@ -875,6 +875,11 @@ public class RenderManager : IDisposable
         program.SetUniform("uOilNormalScale", SurfaceShadingConfig.OilNormalScale);
         program.SetUniform("uOilCatchLight", SurfaceShadingConfig.OilCatchLightStrength);
         program.SetUniform("uOilCatchPower", SurfaceShadingConfig.OilCatchLightPower);
+        program.SetUniform("uRestoringLayer", (float)ContentRegistry.RequireBlock("restoring_water").Top);
+        program.SetUniform("uRestoringColor", ColorSpace.SrgbToLinear(SurfaceShadingConfig.RestoringColor));
+        program.SetUniform("uRestoringLight", ColorSpace.SrgbToLinear(SurfaceShadingConfig.RestoringLight));
+        program.SetUniform("uRestoringLook", new Vector3(SurfaceShadingConfig.RestoringMilk,
+            SurfaceShadingConfig.RestoringGlow, SurfaceShadingConfig.RestoringBloom));
         program.SetUniform("uLodLeafColor", _lodLeafColor);
         // The plain path's per-draw biome tint (break debris) must read as white for every
         // other draw, GLSL's zero default would draw a flagged vertex black; the chunk program
