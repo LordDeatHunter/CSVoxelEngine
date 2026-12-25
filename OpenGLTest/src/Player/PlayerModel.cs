@@ -70,6 +70,7 @@ public class PlayerModel
 
     // How fast a held channel's pose eases in and out, per second
     private const float ChannelHoldRate = 9f;
+    private const float BlossomRate = 8f;
     // First-person framing: straight-hanging arms sit ~66 degrees below the view center,
     // invisible until you pitch well down, and hide behind the chest when you do. Resting
     // them slightly forward with bent elbows and a touch of inward yaw parks the hands in
@@ -226,6 +227,12 @@ public class PlayerModel
     /// <summary>The left arm reaching along a grappling hook's rope.</summary>
     internal ReachPose GrappleArm { get; } = new();
 
+    /// <summary>Both arms on a glider held open overhead, the body hanging under it.</summary>
+    internal GlidePose Glide { get; } = new();
+
+    /// <summary>Whether both hands are on a ledge or a glider, so nothing else is drawn in them.</summary>
+    internal bool HidesHeld => Ledge.HidesHeld || Glide.HidesHeld;
+
     /// <summary>The right arm holding a sap extractor against a tap hole.</summary>
     internal ReachPose TapArm { get; } = new();
 
@@ -312,6 +319,10 @@ public class PlayerModel
     /// <summary>Sets the grappling hook the left arm reaches along the rope toward (<see cref="ReachPose"/>): whether
     /// one is out, and where it is in the world.</summary>
     public void SetGrapple(bool active, Vector3 hook) => GrappleArm.Set(active, hook);
+
+    /// <summary>Sets the glide the pose follows (<see cref="GlidePose"/>): whether a glider is held open overhead, how far
+    /// it banks (-1 left .. 1 right) and how fast it flies (0..1).</summary>
+    public void SetGlide(bool open, float bank, float speedShare) => Glide.Set(open, bank, speedShare);
 
     /// <summary>Sets the tap the right arm reaches for (<see cref="ReachPose"/>): whether a sap extractor in the right
     /// hand drains a tap hole, and the point on the bark it is held against.</summary>
@@ -420,6 +431,14 @@ public class PlayerModel
     /// <summary>Whether the body holds a channel with its staff: the arm then settles out ahead with the staff
     /// leveled at what it is aimed at (<see cref="ChannelHold"/>, <see cref="CastMotion"/>) until it is let go.</summary>
     public bool Channeling { get; set; }
+
+    /// <summary>Whether the body charges a spell in its staff, which holds the staff's blossom open
+    /// (<see cref="BlossomOpen"/>).</summary>
+    public bool ChargingSpell { get; set; }
+
+    /// <summary>How far the blossom of a staff that has one (<see cref="Content.Models.HeldModel.Petals"/>) is open, 0..1:
+    /// it opens for a cast's gesture and stays open while a spell is charged or a channel held.</summary>
+    public float BlossomOpen { get; private set; }
 
     /// <summary>How far the held channel's pose has eased in, 0..1.</summary>
     public float ChannelHold => _channelHold;
@@ -721,6 +740,7 @@ public class PlayerModel
         _guardBlend = MathUtils.Damp(_guardBlend, _guardTarget, ArmOverlays.GuardBlendRate, deltaTime);
         Ledge.Step(deltaTime);
         GrappleArm.Update(deltaTime);
+        Glide.Step(deltaTime);
         TapArm.Update(deltaTime);
         Ride.Step(deltaTime);
         Book.Step(deltaTime);
@@ -748,6 +768,8 @@ public class PlayerModel
         if (_castT < 1f)
             _castT = Math.Min(1f, _castT + deltaTime / CastDuration);
         _channelHold = MathUtils.Damp(_channelHold, Channeling ? 1f : 0f, ChannelHoldRate, deltaTime);
+        BlossomOpen = MathUtils.Damp(BlossomOpen, Channeling || ChargingSpell ? 1f : CastMotion.Weight(_castT),
+            BlossomRate, deltaTime);
 
         if (_dodgeT < 1f)
             _dodgeT = Math.Min(1f, _dodgeT + deltaTime / CombatConfig.DodgeSeconds);
@@ -1056,6 +1078,15 @@ public class PlayerModel
     public Matrix4x4 GetOffhandAnchorMatrix(Vector3 eyePos, float yawDeg, float backOffset = 0f,
         float pitchDeg = 0f)
         => Matrices.GetOffhandAnchorMatrix(eyePos, yawDeg, backOffset, pitchDeg);
+
+    /// <summary>The matrix a glider's model is drawn with (<see cref="GlidePose.LeafFrame"/>), between the two fists as
+    /// they are posed.</summary>
+    public Matrix4x4 GetGliderMatrix(Vector3 eyePos, float yawDeg, float backOffset = 0f, float pitchDeg = 0f)
+    {
+        var right = GetHandAnchorMatrix(eyePos, yawDeg, backOffset, pitchDeg).Translation;
+        var left = GetOffhandAnchorMatrix(eyePos, yawDeg, backOffset, pitchDeg).Translation;
+        return Glide.LeafFrame((right + left) * 0.5f, -(DrawnBodyYaw(yawDeg) + 90f) * MathF.PI / 180f, pitchDeg);
+    }
 
     /// <summary>Mesh name per draw; arms/legs draw one mesh twice (left + right matrices).</summary>
     public static readonly string[] BodyParts =

@@ -594,7 +594,8 @@ internal static class ItemLoader
         var climate = new ClimateProtection(ParseShare(equip.Warmth, "warmth", path), cooling,
             equip.DeepCooling is null ? cooling : ParseShare(equip.DeepCooling, "deepCooling", path));
         return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities, climate,
-            GrappleParser.Parse(equip.Grapple, slot, path), FistsParser.Parse(equip.Fists, slot, path));
+            GrappleParser.Parse(equip.Grapple, slot, path), FistsParser.Parse(equip.Fists, slot, path),
+            GlideParser.Parse(equip.Glide, slot, path));
     }
 
     // One climate share of an equip object (warmth, cooling, deepCooling): omitted is 0, else 0..1
@@ -621,8 +622,8 @@ internal static class ItemLoader
     }
 
     /// <summary>
-    /// Matches every gear item's immunities and passive effects against the loaded status effects, so a typo
-    /// fails content load naming the item.
+    /// Matches every gear item's immunities, passive effects and hook strike, every blade's hits and every volley bow's
+    /// pin against the loaded status effects, so a typo fails content load naming the item.
     /// </summary>
     internal static void ValidateGear()
     {
@@ -632,7 +633,13 @@ internal static class ItemLoader
                 if (!StatusEffectRegistry.TryGet(onHit.Effect, out _))
                     throw new InvalidOperationException(
                         $"Item '{item.SourceName}' hits with unknown status effect '{onHit.Effect}'.");
+            if (item.Bow?.Pin is { } pin && !StatusEffectRegistry.TryGet(pin.Effect, out _))
+                throw new InvalidOperationException(
+                    $"Item '{item.SourceName}' pins with unknown status effect '{pin.Effect}'.");
             if (item is not GearItem gear) continue;
+            if (gear.Info.Grapple?.Strike is { } strike && !StatusEffectRegistry.TryGet(strike.Effect, out _))
+                throw new InvalidOperationException(
+                    $"Item '{item.SourceName}' strikes with unknown status effect '{strike.Effect}'.");
             foreach (var effect in gear.Info.Immune)
                 if (!StatusEffectRegistry.TryGet(effect, out _))
                     throw new InvalidOperationException(

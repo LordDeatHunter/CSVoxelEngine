@@ -85,6 +85,8 @@ internal sealed class ClientSession
     private bool netLedgeSent;
     // The hook's state as the last PlayerState told it (Camera.Grapple)
     private GrappleState netGrappleSent;
+    // Whether the last PlayerState told of an open glider (Camera.Glide)
+    private bool netGlideSent;
     // The local camera's air jump count the server has been told up to (PlayerPhysics.AirJumpCount)
     private int netAirJumpsSent;
     // The client's death screen: it asks the server to respawn only once the player chooses to
@@ -272,6 +274,9 @@ internal sealed class ClientSession
         // So is a hook thrown, biting or let go, so the others see it start where it did
         if (w.Camera.Grapple.State != netGrappleSent)
             netStateTimer = NetworkConfig.NetPlayerStateSeconds;
+        // And a glider opened or folded, which takes the hands and holds the fall
+        if (w.Camera.Glide.IsOpen != netGlideSent)
+            netStateTimer = NetworkConfig.NetPlayerStateSeconds;
         if (netStateTimer >= NetworkConfig.NetPlayerStateSeconds)
         {
             netStateTimer = 0;
@@ -306,6 +311,9 @@ internal sealed class ClientSession
             // The hook, which the server checks (GrappleRules.HoldAllowed) and the others draw
             netGrappleSent = camera.Grapple.State;
             GrappleNetCodec.Write(writer, GrappleLook.Of(camera.Grapple));
+            // The glider, which the server checks (GlideClaim) and the others draw
+            netGlideSent = camera.Glide.IsOpen;
+            writer.Write((byte)(netGlideSent ? 1 : 0));
             client.Send(writer.ToArray());
         }
 
@@ -396,6 +404,8 @@ internal sealed class ClientSession
                     var ledge = reader.ReadByte();
                     var staff = VoxelEngine.Magic.Channels.StaffLookCodec.Read(reader);
                     var grapple = GrappleNetCodec.Read(reader);
+                    var hookId = BlockTables.RequireAssigned(reader.ReadId());
+                    var gliderId = BlockTables.RequireAssigned(reader.ReadId());
                     (int X, int Y, int Z, int Face)? tapHole = null;
                     if (reader.ReadBool())
                     {
@@ -406,7 +416,7 @@ internal sealed class ClientSession
                     }
                     remoteScratch.Add(new RemotePlayerSnapshot(id, name, eye, yaw, pitch, flags, action, actionSeq,
                         VoxelEngine.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit, dead, effects,
-                        heldBait, heldMolten, heldFill, pourCell, ledge, staff, grapple, tapHole));
+                        heldBait, heldMolten, heldFill, pourCell, ledge, staff, grapple, tapHole, hookId, gliderId));
                 }
                 w.ClientMirror.SyncRemotePlayers(remoteScratch, netPlayerId);
                 break;
@@ -567,6 +577,10 @@ internal sealed class ClientSession
             case NetMessage.GrappleRefused:
                 // The server refused the hook this client reported: it winds back, and the body falls by its own physics
                 w.Camera.Grapple.LetGo();
+                break;
+            case NetMessage.GlideRefused:
+                // The server refused the open glider this client reported: it folds, and the body falls on
+                w.Camera.Glide.Fold();
                 break;
             case NetMessage.PickupFx:
                 // The drops collected near this player, its own included, each sparkling and heard where it was

@@ -432,7 +432,7 @@ storm, under a canopy, snow, a dust storm, above the cloud slab and at the sky i
 hell), fades it out over `RainFadeDepthBlocks` below the top of the eye's column (`FrameLighting.EyeDepthBelowGround`)
 and through the cloud slab, and muffles it with a low-pass that follows the sky light at the eye
 (`FrameLighting.EyeSkyLight`, faded under water; `RainMuffledCutoffHz..RainOpenCutoffHz`), so a roof or a cave mouth
-dulls it before depth silences it (`RainAmbienceTests`). Thunder is not in yet (`TODO.md`).
+dulls it before depth silences it (`RainAmbienceTests`). `Audio/GlideWind` reads the same loop once more through a much lower low-pass (`AudioConfig.Wind*`) as the wind past an open glider, swelling with its speed. Thunder is not in yet (`TODO.md`).
 
 **Biome color grade.** The post pass multiplies the finished, anti-aliased display image by
 `uGrade` (`PostEffects.Grade`, (1, 1, 1) by default): `BiomeGrade.Tint` of the eye's climate (the same

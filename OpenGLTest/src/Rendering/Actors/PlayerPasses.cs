@@ -87,12 +87,20 @@ internal sealed class PlayerPasses : IDisposable
     /// <summary>Every grappling hook that is out, with its rope.</summary>
     internal GrapplePass Grapples { get; }
 
+    /// <summary>Every glider held open.</summary>
+    internal GliderPass Gliders { get; }
+
+    // What the hooks, their ropes and the gliders are drawn with
+    private readonly ModelMeshes _gearModels;
+
     internal PlayerPasses(GL gl, RenderManager owner)
     {
         _gl = gl;
         _owner = owner;
         BookPages = new BookPagePass(gl, owner);
-        Grapples = new GrapplePass(gl, owner);
+        _gearModels = new ModelMeshes(gl, owner);
+        Grapples = new GrapplePass(_gearModels, owner);
+        Gliders = new GliderPass(_gearModels, owner);
         try
         {
             PlayerRig = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerModelPath));
@@ -179,8 +187,8 @@ internal sealed class PlayerPasses : IDisposable
         EntityLightSample light)
     {
         // An empty left hand shows nothing (an empty right hand still shows the assumed blade for the swing pose), and
-        // both hands on a ledge hold nothing (LedgePose)
-        if (offhand && heldId == 0 || remote.Model.Ledge.HidesHeld) return;
+        // both hands on a ledge or a glider hold nothing else
+        if (offhand && heldId == 0 || remote.Model.HidesHeld) return;
         if (heldId != 0 && BlockType.ById[heldId] is { } block)
         {
             var cube = _owner.BlockCubes.Get(heldId);
@@ -202,7 +210,8 @@ internal sealed class PlayerPasses : IDisposable
         var crucible = !offhand && item is CrucibleItem;
         var lip = Vector3.Zero;
         if (crucible) model = PourPose.Tipped(model, remote.Model.PourTarget, remote.Model.Pour.Tip(), out lip);
-        if (DrawItemSprite(item, 0, model, viewProj, light, inHand: true) && item.Bow is { } bow)
+        if (DrawItemSprite(item, 0, model, viewProj, light, inHand: true, remote.Model.BlossomOpen)
+            && item.Bow is { } bow)
             DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
         if (crucible)
             DrawCrucibleContents(remote.Model, item, model, lip, (remote.HeldMolten, remote.HeldFill), viewProj);
@@ -327,8 +336,8 @@ internal sealed class PlayerPasses : IDisposable
     internal void RenderHeldItem(Camera camera, PlayerModel player, ushort selectedId, bool hasHeld,
         float timeSeconds, float headingDegrees, bool offhand = false)
     {
-        // Both hands on a ledge hold nothing (LedgePose)
-        if (camera == null || player == null || selectedId == 0 || !hasHeld || player.Ledge.HidesHeld) return;
+        // Both hands on a ledge or a glider hold nothing else
+        if (camera == null || player == null || selectedId == 0 || !hasHeld || player.HidesHeld) return;
 
         var backOffset = player.FirstPersonBack * (1f - camera.ShoulderBlend);
         var viewProj = camera.GetViewProjection();
@@ -347,7 +356,7 @@ internal sealed class PlayerPasses : IDisposable
             var crucible = !offhand && type is CrucibleItem;
             var lip = Vector3.Zero;
             if (crucible) model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out lip);
-            if (!DrawItemSprite(type, frame, model, viewProj, light, inHand: true)) return;
+            if (!DrawItemSprite(type, frame, model, viewProj, light, inHand: true, player.BlossomOpen)) return;
             if (crucible) DrawCrucibleContents(player, type, model, lip, LocalCrucible, viewProj);
             // An offhand vessel stands upright, its pool rising as a tap fills it
             if (offhand && type is CrucibleItem && ShowsPool(type))
@@ -417,25 +426,46 @@ internal sealed class PlayerPasses : IDisposable
     /// world program: the world textures, the draw uniforms, the frame's texture on unit 0, the mesh.
     /// Leaves the item texture on unit 0; restoring the caller's textures is the caller's job. False
     /// when the item has no such frame, before anything is bound but the world textures. <paramref name="inHand"/> is
-    /// the copy carried in the hand, which some 3D items keep as their sprite.
+    /// the copy carried in the hand, which some 3D items keep as their sprite, and <paramref name="blossom"/> how far
+    /// (0..1) that copy's petals are open.
     /// </summary>
     private bool DrawItemSprite(Item type, int frame, Matrix4x4 model, Matrix4x4 viewProj, EntityLightSample light,
-        bool inHand = false)
+        bool inHand = false, float blossom = 0f)
     {
         _owner.BindWorldTextures();
         if (!_owner.ItemMeshes.TryGetShape(type.Id, out var mesh, out var texture, frame, inHand)) return false;
 
         // Bound first: SetDrawUniforms reads the unit-0 texture to decide whether the draw glows
         Units.BindUnit(0, TextureTarget.Texture2DArray, texture);
+        if (blossom > 0.01f && type.HeldModel is { Petals.Count: > 0 } flower)
+        {
+            DrawBlossom(type.Id, flower, blossom, model, viewProj, light);
+            return true;
+        }
         _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
         mesh.Render();
         return true;
     }
 
+    // A held model with its petals turned out about their hinges, its texture bound
+    private void DrawBlossom(ushort itemId, HeldModel flower, float open, in Matrix4x4 model, in Matrix4x4 viewProj,
+        EntityLightSample light)
+    {
+        var (stem, petals) = _owner.ItemMeshes.Blossom(itemId, flower);
+        _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
+        stem.Render();
+        for (var i = 0; i < petals.Length; i++)
+        {
+            var petal = flower.Petals[i].Opened(open) * model;
+            _owner.SetDrawUniforms(petal, petal * viewProj, 1f, light);
+            petals[i].Render();
+        }
+    }
+
     /// <summary>
     /// Draws a held bow's string (<see cref="BowString"/>) as two lit rods from the limb tips to the nock, which follows
-    /// the right hand's palm (the string hand's) by the draw's weight, and while it is drawn the nocked arrow from that nock across the bow
-    /// hand. <paramref name="sprite"/> is the bow's drawn matrix; the pose arguments are the ones it was drawn with.
+    /// the right hand's palm (the string hand's) by the draw's weight, and while it is drawn the nocked arrow (each of a
+    /// volley's, side by side) from that nock across the bow hand. <paramref name="sprite"/> is the bow's drawn matrix; the pose arguments are the ones it was drawn with.
     /// Leaves the white texture (or the arrow's) on unit 0.
     /// </summary>
     private void DrawBowString(PlayerModel player, BowProfile bow, in Matrix4x4 sprite, Vector3 eye, float yaw,
@@ -454,8 +484,12 @@ internal sealed class PlayerPasses : IDisposable
 
         var ammoId = player.NockedAmmoId != 0 ? player.NockedAmmoId : bow.AmmoId;
         if (!player.BowCharge.HasValue || ItemRegistry.TryGet(ammoId) is not { } ammo) return;
-        var arrow = BowString.NockedArrow(nock, arrowRest, aim, ammo.Id, seated: bow.Fork);
-        DrawItemSprite(ammo, 0, arrow, viewProj, light);
+        for (var i = 0; i < bow.Arrows; i++)
+        {
+            var beside = BowString.NockedOffset(bow, i, aim);
+            DrawItemSprite(ammo, 0, BowString.NockedArrow(nock + beside, arrowRest + beside, aim, ammo.Id, seated: bow.Fork),
+                viewProj, light);
+        }
     }
 
     /// <summary>
@@ -553,7 +587,7 @@ internal sealed class PlayerPasses : IDisposable
     public void Dispose()
     {
         BookPages.Dispose();
-        Grapples.Dispose();
+        _gearModels.Dispose();
         foreach (var rod in _stringRods.Values)
             rod.Dispose();
         _stringRods.Clear();

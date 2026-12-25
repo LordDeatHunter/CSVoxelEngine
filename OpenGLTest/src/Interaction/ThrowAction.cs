@@ -3,14 +3,18 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Posing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Status;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Interaction;
@@ -152,7 +156,8 @@ internal sealed class ThrowAction
     /// <summary>
     /// Shoots <paramref name="player"/>'s bow drawn to <paramref name="charge01"/> from the player's eye along its view:
     /// the bow in the main hand (the offhand when <paramref name="offhand"/>) spends one of its ammo, unless the player
-    /// is creative, and the arrow flies at the speed and damage the draw gives (<see cref="BowShot"/>). False, spending
+    /// is creative, and the arrow (or each of a volley bow's, <see cref="LooseArrows"/>) flies at the speed and damage
+    /// the draw gives (<see cref="BowShot"/>). False, spending
     /// nothing, when that hand holds no bow, the release drew too little to fire or there is no ammo. On a connected
     /// client the arrow is the cosmetic copy of the server's (<see cref="TagNewestThrow"/>).
     /// </summary>
@@ -168,16 +173,38 @@ internal sealed class ThrowAction
         var ammo = BowShot.AmmoIn(bow, inventory);
         if (ammo == 0 && player.IsCreative) ammo = bow.AmmoId;
         if (ammo == 0 || !player.IsCreative && inventory.Remove(ammo, 1) != 1) return false;
-        var forward = player.ViewDirection;
-        _thrown.Add(new ThrownProjectile(ammo, player.Eye + forward * 0.6f, BowShot.Velocity(bow, forward, charge01),
-            BowShot.Damage(bow, charge01, ammo), 1f, bow.GravityScale, PlayerConfig.BowArrowLifetimeSeconds)
-        {
-            ThrowerId = player.PlayerId,
-            Critical = BowShot.Critical(charge01),
-            Shot = true,
-            Webs = bow.Webs,
-        });
+        LooseArrows(bow, ammo, player, charge01);
         return true;
+    }
+
+    /// <summary>
+    /// Sets the arrows of one shot flying: <see cref="BowProfile.Arrows"/> of them, parallel and
+    /// <see cref="BowProfile.Spread"/> apart about the aim line. One unit of ammo was spent, so only the first can be
+    /// picked back up (<see cref="ThrownProjectile.Conjured"/>). An arrow whose place beside the aim line is inside a
+    /// wall the archer hugs starts on the line instead.
+    /// </summary>
+    private void LooseArrows(BowProfile bow, ushort ammo, PlayerContext player, float charge01)
+    {
+        var forward = player.ViewDirection;
+        var line = player.Eye + forward * 0.6f;
+        var (right, _) = BowString.ViewAxes(forward);
+        var critical = BowShot.Critical(charge01);
+        var volley = bow.Arrows > 1 ? new ArrowVolley(critical ? bow.Pin : null) : null;
+        for (var i = 0; i < bow.Arrows; i++)
+        {
+            var origin = line + right * BowProfile.OffsetOf(i, bow.Arrows, bow.Spread);
+            if (ThrownProjectile.TrySolidUnder(origin, _chunkManager, out _)) origin = line;
+            _thrown.Add(new ThrownProjectile(ammo, origin, BowShot.Velocity(bow, forward, charge01),
+                BowShot.Damage(bow, charge01, ammo), 1f, bow.GravityScale, PlayerConfig.BowArrowLifetimeSeconds)
+            {
+                ThrowerId = player.PlayerId,
+                Critical = critical,
+                Shot = true,
+                Volley = volley,
+                Conjured = i > 0,
+                Webs = bow.Webs,
+            });
+        }
     }
 
     /// <summary>
@@ -339,11 +366,17 @@ internal sealed class ThrowAction
     internal void Launch(ushort itemId, Vector3 origin, Vector3 velocity, float gravityScale) =>
         _thrown.Add(new ThrownProjectile(itemId, origin, velocity, 0f, 0f, gravityScale));
 
-    /// <summary>Tags the newest cosmetic throw with the sequence id of the <c>Throw</c> intent it predicted, so a refusal
-    /// can find it (<see cref="DropRefusedThrow"/>). A connected client only.</summary>
+    /// <summary>Tags the newest cosmetic throw, with every arrow of its volley, with the sequence id of the
+    /// <c>Throw</c> intent it predicted, so a refusal can find it (<see cref="DropRefusedThrow"/>). A connected client
+    /// only.</summary>
     internal void TagNewestThrow(int seq)
     {
-        if (_clientMode && _thrown.Count > 0) _thrown[^1].IntentSeq = seq;
+        if (!_clientMode || _thrown.Count == 0) return;
+        var newest = _thrown[^1];
+        newest.IntentSeq = seq;
+        if (newest.Volley == null) return;
+        foreach (var projectile in _thrown)
+            if (projectile.Volley == newest.Volley) projectile.IntentSeq = seq;
     }
 
     /// <summary>Takes the cosmetic throw that predicted intent <paramref name="seq"/> out of the air: the server refused
@@ -370,7 +403,7 @@ internal sealed class ThrowAction
             {
                 if (!_clientMode)
                 {
-                    Strikes.StrikeMob(hit, projectile.Damage, projectile.Origin);
+                    if (Strikes.StrikeMob(hit, projectile.Damage, projectile.Origin)) PinStruck(projectile, hit);
                     LeaveInMob(projectile, hit);
                     if (projectile.Webs is { } webs) _world.TempWebs.String(hit.Position, webs);
                 }
@@ -391,6 +424,16 @@ internal sealed class ThrowAction
             }
             _thrown.RemoveAt(i);
         }
+    }
+
+    // The second arrow of a full draw in the same mob pins it where it stands: the shove of the two hits is taken off it
+    private static void PinStruck(ThrownProjectile projectile, Mob hit)
+    {
+        if (projectile.Volley?.Pins(hit) is not { } pin || hit.IsDead) return;
+        if (!HoldResistance.TryHold(hit, pin.Seconds, out var held)) return;
+        var effect = StatusEffectRegistry.Require(pin.Effect);
+        if (StatusEffects.Apply(hit, pin.Effect, held / effect.DurationSeconds))
+            hit.Shove(projectile.Heading, 0f);
     }
 
     private static bool Sticks(ThrownProjectile projectile) => ItemRegistry.TryGet(projectile.ItemId)?.ThrowSticks == true;
@@ -419,6 +462,7 @@ internal sealed class ThrowAction
     // sticking one that ran out of life in the air) becomes a loose drop
     private void Land(ThrownProjectile projectile)
     {
+        if (projectile.Conjured) return;
         if (Sticks(projectile) && projectile.Landed)
             _dropManager.SpawnStuck(projectile.ItemId, projectile.Position, projectile.Heading,
                 pickupDelaySeconds: PlayerConfig.ThrownPickupDelaySeconds);

@@ -1,6 +1,8 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
+using VoxelEngine.Entities;
+using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Grapple;
@@ -192,6 +194,41 @@ public sealed class GrappleTests
         camera.GearGrapple = null;
         Tap(camera, chunks);
         Assert.Equal(GrappleState.Idle, camera.Grapple.State);
+    }
+
+    // Throws the hook straight up past a goblin a few blocks over the hand and runs until it is back or holds
+    private static Camera ThrowPastAGoblin(GrappleProfile hook)
+    {
+        var chunks = Sky();
+        var camera = Hanger(chunks, below: 10f);
+        camera.GearGrapple = hook;
+        var goblin = new Goblin(EntityRegistry.Require("goblin"),
+            GrappleRules.Hand(camera.Position) + new Vector3(0f, 4f, 0f), ammo: 0, spawnIn: false);
+        Mob[] mobs = [goblin];
+        var keys = new ScriptedKeyboard();
+        keys.Press([Key.R]);
+        camera.Update(Dt, keys, chunks, mobs);
+        keys.Press([]);
+        for (var t = 0f; t < 2f && camera.Grapple.State != GrappleState.Idle && !camera.Grapple.IsAttached; t += Dt)
+            camera.Update(Dt, keys, chunks, mobs);
+        return camera;
+    }
+
+    [Fact]
+    public void AStrikingHookHitsTheFirstMobOnceAndComesBackWithoutHoldingOn()
+    {
+        var camera = ThrowPastAGoblin(Hook with { Strike = new HookStrike(4, "poison", 3f) });
+        Assert.Equal(1, camera.Grapple.StrikeCount);
+        Assert.IsType<Goblin>(camera.Grapple.Struck);
+        Assert.Equal(GrappleState.Idle, camera.Grapple.State);
+    }
+
+    [Fact]
+    public void APlainHookFliesPastAMobToTheBlockBehindIt()
+    {
+        var camera = ThrowPastAGoblin(Hook);
+        Assert.Equal(0, camera.Grapple.StrikeCount);
+        Assert.True(camera.Grapple.IsAttached);
     }
 
     [Fact]

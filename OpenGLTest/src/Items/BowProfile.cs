@@ -32,6 +32,20 @@ public sealed record BowProfile(
     /// edge-on that bends (<see cref="Player.Posing.BowString.Held"/>).</summary>
     public bool Fork { get; init; }
 
+    /// <summary>How many arrows one draw shoots, side by side and parallel, for one unit of ammo; each deals the bow's
+    /// whole <see cref="Damage"/>.</summary>
+    public int Arrows { get; init; } = 1;
+
+    /// <summary>Blocks between two neighboring arrows of one draw, which are laid out evenly about the aim line.</summary>
+    public float Spread { get; init; }
+
+    /// <summary>What two arrows of one full draw in the same mob do to it, or null for nothing.</summary>
+    public VolleyPin? Pin { get; init; }
+
+    /// <summary>How far off the aim line, to the right in blocks, arrow <paramref name="index"/> of
+    /// <paramref name="arrows"/> flies when neighbors are <paramref name="spacing"/> apart.</summary>
+    public static float OffsetOf(int index, int arrows, float spacing) => (index - (arrows - 1) * 0.5f) * spacing;
+
     /// <summary>Whether it shoots <paramref name="id"/>.</summary>
     public bool Shoots(ushort id) => id != 0 && (id == AmmoId || Array.IndexOf(AlsoShoots, id) >= 0);
 
@@ -54,6 +68,11 @@ public sealed record BowProfile(
 
     private readonly Vector2? _grip;
 }
+
+/// <summary>The status effect a full draw's double hit puts on a mob, for <see cref="Seconds"/> (a big mob takes a share
+/// and a boss none, and a mob just held is not held again at once:
+/// <see cref="Magic.Arcana.Casting.HoldResistance"/>).</summary>
+public sealed record VolleyPin(string Effect, float Seconds);
 
 /// <summary>The temporary webs a webshot bow's arrow strings where it strikes (<see cref="Simulation.Dens.TempWebs"/>):
 /// <see cref="Min"/>..<see cref="Max"/> webs in the open cells within <see cref="Radius"/> blocks of the hit, each lasting

@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Content;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Data;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI.InventoryPanel;
@@ -86,7 +87,12 @@ public static class ItemTooltip
         if (item.CrucibleCapacityMl > 0)
             AddCrucibleLines(lines, item.CrucibleCapacityMl, stack?.Get<CrucibleComponent>() ?? default);
         if (item is StaffItem staff)
+        {
             lines.Add($"Staff tier {staff.Tier}   {stack?.Get<StaffComponent>().BoundCount ?? 0}/{staff.Slots} spells");
+            if (staff.Arcana is { Favorite: not null } arcana)
+                lines.Add($"Favors {SpellText.Favorite(arcana)}: {1f - ArcanaConfig.FavoriteCostFactor:P0} cheaper, "
+                          + $"{ArcanaConfig.FavoritePowerFactor - 1f:P0} stronger");
+        }
         if (item is RestoreManaItem draught)
             lines.Add($"Restores {draught.Restores:P0} mana");
         if (item is GearItem gear)
@@ -119,7 +125,8 @@ public static class ItemTooltip
 
     /// <summary>
     /// The rarity and slot (replacing the kind line), what the piece changes (fixed, then rolled in the rarity's
-    /// color), the effects it blocks, its climate protection, what gloves add to a bare hand, its passives and its set's progress with each bonus.
+    /// color), the effects it blocks, its climate protection, what gloves add to a bare hand, what a hook or a
+    /// glider does, its passives and its set's progress with each bonus.
     /// </summary>
     private static void AddGearLines(List<string> lines, Dictionary<int, Rgba> colors, GearItem gear, ItemStack? stack,
         Equipment? worn, Rarity rarity, RarityStyle style)
@@ -137,6 +144,8 @@ public static class ItemTooltip
             lines.Add("Immune: " + string.Join(", ", gear.Info.Immune));
         lines.AddRange(GearText.ClimateLines(gear.Info.Climate));
         lines.AddRange(GearText.FistLines(gear.Info.Fists));
+        lines.AddRange(GearText.GrappleLines(gear.Info.Grapple));
+        lines.AddRange(GearText.GlideLines(gear.Info.Glide));
         foreach (var passive in gear.Info.Passives)
             lines.Add(GearText.Passive(passive));
         foreach (var ability in GearAbilities.All)

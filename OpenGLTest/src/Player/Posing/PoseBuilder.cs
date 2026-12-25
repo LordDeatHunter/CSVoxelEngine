@@ -132,10 +132,10 @@ internal sealed class PoseBuilder
         : new Pose(pose.LeftHip, pose.RightHip, pose.LeftKnee, pose.RightKnee, pose.RightShoulder, pose.LeftShoulder,
             pose.RightElbow, pose.LeftElbow, pose.TorsoPitch, pose.Bob);
 
-    // A ledge's hang or climb, then flight, then swim, then a rider's seat, then the body mods and a pour's bow, the jab, the throw, the cast and the use over the base
+    // A ledge's hang or climb, then the hang under a glider, then flight, then swim, then a rider's seat, then the body mods and a pour's bow, the jab, the throw, the cast and the use over the base
     // pose, and a dodge's slide over them all
     private Pose Finish(in Pose basePose, float pitchDeg) =>
         DodgeMotion.Apply(_model.ThrowArm.WithUse(CastMotion.Apply(_model.ThrowArm.WithThrow(_model.Jab.WithPunch(
-            _model.Pour.ApplyBody(SecondaryMotion.ApplyMods(_model.Ride.Apply(_model.Swim.ApplySwim(_model.Flight.Apply(_model.Ledge.Apply(basePose)))),
+            _model.Pour.ApplyBody(SecondaryMotion.ApplyMods(_model.Ride.Apply(_model.Swim.ApplySwim(_model.Flight.Apply(_model.Glide.Apply(_model.Ledge.Apply(basePose))))),
                 _model.Secondary.ComputeMods())), pitchDeg)), _model.CastProgress, _model.ChannelHold, _model.CastOnSelf)), _model.DodgeProgress, _model.DodgeDirection);
 }

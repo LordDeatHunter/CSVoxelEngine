@@ -113,7 +113,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   from a metal plate; ChainArmorTests:
                                #   armor from chain with a second input, each set's blows), the volcano
                                #   map's underground-only chests (VolcanoMapLootTests), the pyramid map's drop outside pyramids only
-                               #   (PyramidMapLootTests) (flat);
+                               #   (PyramidMapLootTests) (flat); Models/ holds the held models' tips, glow masks and a
+                               #   blossom's petals (HeldPetalTests);
                                #   Blocks/ holds the per-id tables and WideIdRegistryTests (a registry past
                                #   the byte range, meshed, saved and streamed)
                                #   ColumnCacheGenerationTests compares material-query gating with the legacy column fill
@@ -182,7 +183,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   chunk volume), draw order, buffer pool, an incomplete region waiting for its last column;
                                #   LodMeshDensityProbe, a measurement harness printing real regions' vertex budget;
                                #   Cells/LodScanCostProbe, the scanner's ms per column and a hash of every recorded cell
-  Magic/                       # (Arcana/Casting/SpellFormsTests: the form and trait registries, the bodies' wire form;
+  Magic/                       # (Arcana/StaffFavoriteTests: which spells a staff's favorite aspect favors, and that a cast goes by it;
+                               #   Arcana/Casting/SpellFormsTests: the form and trait registries, the bodies' wire form;
                                #   FormRulesTests, TraitRulesTests: a rule per form and per trait on a CastingServer;
                                #   SpellChargeTests: the charge rule, its wire forms, every shape drawn; FieldFormsTests and FieldTraitsTests: the
                                #   field forms' and their traits' rules; SteeringTraitsTests: seek, phase and bounce change
@@ -219,6 +221,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
                                #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
+                               #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
                                #   a circle bound on the server, a refused bind, a held spray seen by a second client and
                                #   a first cast told to the caster alone: SpellCircleServerTests;
@@ -243,7 +246,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   array size both shader stages declare (LavaStirTests)
     Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write
   Player/                      # camera, physics, water phases and swimming, health and fall tracking, suffocation (SuffocationTests),
-                               #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the saved-player restore,
+                               #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the glider and the
+                               #   server's check of it (GlideTests), the saved-player restore,
                                #   the bow string's geometry (BowStringTests), pick grip and recovery (PickaxeMotionTests),
                                #   eating reach and once-per-bite crumbs (EatingPoseTests), the bandage wrap's rest-to-rest
                                #   motion, winding, strip growth, heal cue, unwind and re-press (WrapPoseTests)
@@ -696,6 +700,8 @@ tools/                                # asset generators: models, animation clip
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
   generate-farming-textures.py        # deterministic placeholder farming art: farmland dry/wet, wheat and barley stages, wild
                                       #   wheat/barley, picked cotton, seeds, wheat and barley; USER_TODO.md
+  generate-garden-reward-art.py       # placeholder art of the Lost Garden's four rewards: the antler bow, vine whip, leaf glider and
+                                      #   living staff icons, and the whip's, the glider's and the staff's models and skins; USER_TODO.md
   generate-grappling-hook-art.py      # placeholder grappling hook art: iron hook and grappling hook sprites, the hook and rope
                                       #   models and their skins; USER_TODO.md
 ```

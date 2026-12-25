@@ -43,6 +43,16 @@ public static class AudioConfig
     public const float RainOpenCutoffHz = 9000f;
     // Per-second ease of the volume and the cutoff, so stepping under a roof muffles over a moment
     public const float RainEaseRate = 3f;
+
+    // --- The wind past an open glider (GlideWind): the rain loop, low-passed until only its rush is left ---
+    // Loudness of the fastest glide relative to the ambience setting, and the slowest glide's share of it
+    public const float WindVolume = 0.9f;
+    public const float WindSlowVolume = 0.3f;
+    // The low-pass cutoff (Hz) of the slowest and the fastest glide
+    public const float WindSlowCutoffHz = 260f;
+    public const float WindFastCutoffHz = 1300f;
+    // Per-second ease of both, so the wind swells as the glider opens
+    public const float WindEaseRate = 4f;
     // Peak volume of one-shot gameplay sfx (block hits, pickups) mixed by SfxManager
     public const float SfxVolume = 0.7f;
 

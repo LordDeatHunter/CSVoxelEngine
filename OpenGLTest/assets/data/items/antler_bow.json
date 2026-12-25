@@ -1,0 +1,16 @@
+{
+  // Antler Bow: the Antlered One's own antlers strung as a bow, found only at the end of the Lost Garden. Each draw
+  // spends one arrow and shoots two side by side ("arrows", "spread" blocks apart); each deals the bow's damage, so it
+  // outshoots a plain bow only on a target both hit. A full draw that puts both in one mob roots it for a moment ("pin";
+  // bosses shrug it off, the rest cannot be held again at once). Only one of the two arrows can be picked back up.
+  "name": "Antler Bow",
+  "texture": "assets/textures/items/antler_bow.png",
+  "description": "Each draw shoots two arrows side by side for the price of one. A full draw that lands both on one enemy roots it for a moment.",
+  "rarity": "legendary",
+  "display": { "rotation": [0, -90, 125], "translation": [0, 0.1, -0.02], "scale": 1.6 },
+  "hands": 2,
+  "use": { "seconds": 1.0, "pose": "bow" },
+  "bow": { "ammo": "item/flint_arrow", "speed": 50, "damage": 9, "gravity": 0.6,
+           "arrows": 2, "spread": 0.44, "pin": { "effect": "rooted", "seconds": 1.0 },
+           "string": { "top": [29, 6], "bottom": [6, 29], "grip": [11, 11], "thickness": 0.6, "color": [140, 190, 74] } }
+}

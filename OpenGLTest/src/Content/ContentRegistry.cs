@@ -187,6 +187,7 @@ public static class ContentRegistry
         SpellPartLoader.LoadSpellParts(Path.Combine(assetsRoot, "data", "spell"));
         ArcanaLoader.Load(Path.Combine(assetsRoot, "data", "arcana"));
         ArcanaSourceLoader.Load(Path.Combine(assetsRoot, "data", "arcana"), ArcanaRegistry.Catalog);
+        StaffArcanaParser.ValidateFavorites();
         ItemLoader.ValidateItemUses(itemFiles);
         ItemLoader.ValidateGear();
         EntityLoader.ValidateImmunities();

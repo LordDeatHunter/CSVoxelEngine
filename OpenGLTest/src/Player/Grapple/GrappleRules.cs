@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities;
 
 namespace VoxelEngine.Player.Grapple;
 
@@ -85,6 +87,24 @@ public static class GrappleRules
             }
             var bite = outside + direction * GrappleConfig.BiteDepthBlocks;
             return BitesAt(bite, chunks) ? bite : inside;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The first mob a hook's tip, a box of <paramref name="halfExtent"/>, meets on its way from <paramref name="from"/>
+    /// <paramref name="distance"/> blocks along the unit <paramref name="direction"/>, and where the tip is then; null
+    /// when it meets none. A mob a player keeps (a pet, a mount) is flown past.
+    /// </summary>
+    public static (Mob Mob, Vector3 Point)? FirstMob(Vector3 from, Vector3 direction, float distance, float halfExtent,
+        IReadOnlyList<Mob>? mobs)
+    {
+        if (mobs == null || mobs.Count == 0) return null;
+        var samples = Math.Max(1, (int)MathF.Ceiling(distance / GrappleConfig.StrikeProbeBlocks));
+        for (var i = 1; i <= samples; i++)
+        {
+            var point = from + direction * (distance * i / samples);
+            if (ThrownProjectile.FindMobHit(point, halfExtent, mobs) is { IsKept: false } mob) return (mob, point);
         }
         return null;
     }

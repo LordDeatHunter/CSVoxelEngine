@@ -60,6 +60,7 @@ public sealed class WorldIntentRuleTests
             WorldIntent.UseCharge(Eye, direction, offhand: true),
             WorldIntent.HeavyCharge(Eye, direction, lowered: false),
             WorldIntent.HeavyCharge(Eye, direction, lowered: true),
+            WorldIntent.HookStrike(Eye, direction),
         };
 
         var seq = 40;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using StbImageSharp;
@@ -24,6 +25,16 @@ public sealed class HeldModel
 
     /// <summary>Every element of the project, in model space (blocks), as one pivotless part.</summary>
     public PlayerRig.RigPart Part { get; private init; } = new();
+
+    /// <summary>What the name of a group starts with whose elements are one petal of a blossom.</summary>
+    public const string PetalPrefix = "petal_";
+
+    /// <summary>The petals of the model's blossom, which open in the hand while the staff casts; empty for a model
+    /// without one. <see cref="Part"/> has them too, closed.</summary>
+    public IReadOnlyList<HeldPetal> Petals { get; private init; } = [];
+
+    /// <summary>What <see cref="Part"/> has besides the <see cref="Petals"/>.</summary>
+    public PlayerRig.RigPart Stem { get; private init; } = new();
 
     /// <summary>The name of the locator that marks a model's tip.</summary>
     public const string TipLocator = "tip";
@@ -57,7 +68,8 @@ public sealed class HeldModel
     /// <summary>
     /// Reads the project at <paramref name="path"/> (relative to the working directory, like an item's
     /// texture). It needs at least one element and an embedded or relative skin; groups only organize the
-    /// file, their elements are flattened into one rigid shape.
+    /// file, their elements are flattened into one rigid shape, but for a blossom's petals (<see cref="PetalPrefix"/>),
+    /// which are kept apart as well.
     /// </summary>
     public static HeldModel Load(string path)
     {
@@ -65,8 +77,24 @@ public sealed class HeldModel
         if (data.TexturePixels == null)
             throw new InvalidOperationException($"Model '{path}' has no texture: a held model needs its skin.");
 
+        var stem = new PlayerRig.RigPart();
+        var petals = new List<HeldPetal>();
+        foreach (var (name, group) in data.Parts)
+        {
+            if (!name.StartsWith(PetalPrefix, StringComparison.Ordinal))
+            {
+                stem.Append(group, group.Pivot);
+                continue;
+            }
+            var petal = new PlayerRig.RigPart();
+            petal.Append(group, group.Pivot);
+            petals.Add(new HeldPetal(petal, group.Pivot));
+        }
+
         var model = new HeldModel
         {
+            Stem = stem,
+            Petals = petals,
             TexturePixels = data.TexturePixels,
             TextureWidth = data.TextureWidth,
             TextureHeight = data.TextureHeight,

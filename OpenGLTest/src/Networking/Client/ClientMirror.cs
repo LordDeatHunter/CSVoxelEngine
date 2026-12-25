@@ -21,6 +21,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Climate;
+using VoxelEngine.Player.Glide;
 using VoxelEngine.Player.Grapple;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation;
@@ -820,11 +821,17 @@ internal sealed class ClientMirror
             remote.SetStaff(entry.Staff);
             remote.SetTap(entry.TapHole, _chunkManager);
             // A hook thrown whooshes from the thrower, and one biting thunks into its block
-            var hookBefore = remote.SetGrapple(entry.Grapple);
+            var hookBefore = remote.SetGrapple(entry.Grapple, entry.HookId);
             if (hookBefore == GrappleState.Idle && entry.Grapple.State == GrappleState.Flying)
                 _world.Sounds.PlayAt(SfxLibrary.ThrowGroup, entry.Eye);
             else if (hookBefore != GrappleState.Attached && entry.Grapple.State == GrappleState.Attached)
                 _world.Sounds.PlayAt(GrappleRules.BiteSfx(entry.Grapple.Point, _chunkManager), entry.Grapple.Point);
+            // A glider rustles open and shut over them
+            var wasGliding = remote.IsGliding;
+            remote.SetGlider(entry.GliderId);
+            if (remote.IsGliding != wasGliding)
+                _world.Sounds.PlayAt(wasGliding ? GlideRules.FoldSfx : GlideRules.OpenSfx, entry.Eye,
+                    volume: GlideConfig.RustleVolume);
             if (RemotePlayer.SoundOf(started) is { } sound)
                 _world.Sounds.PlayAt(sound, entry.Eye);
             if (remote.TakeLedgeCatch())

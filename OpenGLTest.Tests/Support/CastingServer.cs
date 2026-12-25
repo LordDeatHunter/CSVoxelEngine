@@ -40,6 +40,12 @@ internal sealed class CastingServer : IDisposable
         public uint EffectMask;
         public readonly Dictionary<string, uint> ListedEffects = new();
         public readonly Dictionary<string, NetPlayerAction> ListedActions = new();
+
+        /// <summary>The glider each listed player holds open in the newest player list (an item id, 0 for none), by name.</summary>
+        public readonly Dictionary<string, ushort> ListedGlider = new();
+
+        /// <summary>How many <see cref="NetMessage.GlideRefused"/> messages arrived.</summary>
+        public int GlideRefusals;
         public readonly List<SpellFx> SpellFx = [];
         public readonly List<BlockDamageCodec.Cell> BlockDamage = [];
         public List<NetEntity> Entities = [];
@@ -131,8 +137,12 @@ internal sealed class CastingServer : IDisposable
                         {
                             inbox.ListedStaff[listed.Name] = listed.Staff;
                             inbox.ListedEffects[listed.Name] = listed.Effects;
+                            inbox.ListedGlider[listed.Name] = listed.Glider;
                             if (listed.Action != NetPlayerAction.None) inbox.ListedActions[listed.Name] = listed.Action;
                         }
+                        break;
+                    case NetMessage.GlideRefused:
+                        inbox.GlideRefusals++;
                         break;
                     case NetMessage.EntityList:
                         inbox.Entities = Enumerable.Range(0, reader.ReadInt()).Select(_ => NetEntityCodec.Read(reader)).ToList();

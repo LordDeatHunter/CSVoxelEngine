@@ -35,6 +35,13 @@ public sealed class ThrownProjectile
     /// wound instead of staying in the body to be picked back up.</summary>
     public bool Shot { get; init; }
 
+    /// <summary>The arrows it was shot together with, or null for a projectile that flies alone.</summary>
+    internal ArrowVolley? Volley { get; init; }
+
+    /// <summary>Whether it stands for no item of its own (the further arrows of a volley that spent one unit of ammo): it
+    /// strikes like any other but is gone where it lands, and a save does not keep it.</summary>
+    public bool Conjured { get; init; }
+
     /// <summary>The temporary webs a webshot bow's arrow strings where it strikes, or null for any other projectile.
     /// Authoritative only: a client's copy never strings any (the server's webs reach it as cells).</summary>
     public WebShot? Webs { get; init; }
@@ -177,8 +184,8 @@ public sealed class ThrownProjectile
     // How far past where it stopped a throw's box is pushed to find what it touched
     private const float StruckNudge = 0.05f;
 
-    // The first solid cell a box of HalfExtent centered at center overlaps
-    private static bool TrySolidUnder(Vector3 center, ChunkManager chunks, out Vector3 cell)
+    /// <summary>The first solid cell the box of a projectile centered at <paramref name="center"/> overlaps, if any.</summary>
+    internal static bool TrySolidUnder(Vector3 center, ChunkManager chunks, out Vector3 cell)
     {
         var min = center - new Vector3(HalfExtent);
         var max = center + new Vector3(HalfExtent);

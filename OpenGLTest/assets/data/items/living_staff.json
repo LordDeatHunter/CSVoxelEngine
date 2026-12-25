@@ -1,0 +1,17 @@
+{
+  // Living Staff: a branch the Old Bloom grew, still in leaf, with an amber blossom for a head; found only at the end of
+  // the Lost Garden. The crystal staff's reach over the aspects with one more spell on it, and a favorite: spells of growth
+  // cost less and hit harder from it. The blossom's petals ("petal_*" groups of the held model) open while it casts.
+  // Placeholder art (USER_TODO.md).
+  "name": "Living Staff",
+  "description": "Grown, not carved. It holds one spell more than a crystal staff and casts spells of growth cheaper and stronger.",
+  "rarity": "legendary",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/living_staff.png",
+  "heldModel": "assets/models/item/living_staff.bbmodel",
+  "display": { "rotation": [5, -90, 52], "translation": [0, -0.12, -0.025], "scale": 1.3 },
+  "staff": {
+    "slots": 5, "tier": 2, "tags": ["basic", "advanced"], "stages": 3, "reagents": 3,
+    "arcana": { "spells": 5, "ring": 4, "groups": ["everyday", "force", "oddity", "worldly"], "tier": 2, "favorite": "growth" }
+  }
+}

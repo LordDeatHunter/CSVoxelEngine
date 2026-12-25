@@ -119,7 +119,9 @@ public sealed class ItemDefinition
     /// second at a full draw, required), <c>damage</c> (at a full draw, required), <c>gravity</c> (the share of the usual
     /// pull on the arrow, default 1), <c>alsoShoots</c> (more items it shoots and spends when it has no <c>ammo</c>,
     /// in order of preference), <c>fork</c> (a slingshot: held upright with its fork facing the shooter, its band
-    /// stretching instead of its frame bending) and <c>string</c>.</summary>
+    /// stretching instead of its frame bending), <c>arrows</c> (how many one draw shoots side by side for one ammo, 1..5,
+    /// default 1), <c>spread</c> (blocks between two of them, above 0 up to 1, required with more than one),
+    /// <c>pin</c> and <c>string</c>.</summary>
     public sealed class BowDefinition
     {
         public string? Ammo { get; set; }
@@ -128,8 +130,19 @@ public sealed class ItemDefinition
         public float? Speed { get; set; }
         public float? Damage { get; set; }
         public float? Gravity { get; set; }
+        public int? Arrows { get; set; }
+        public float? Spread { get; set; }
+        public BowPinDefinition? Pin { get; set; }
         public BowStringDefinition? String { get; set; }
         public BowWebsDefinition? Webs { get; set; }
+    }
+
+    /// <summary>A volley bow's <c>pin</c>: the status <c>effect</c> two arrows of one full draw put on the mob they both
+    /// strike, for <c>seconds</c> (0.1..5). Both required, and only legal with more than one of <c>arrows</c>.</summary>
+    public sealed class BowPinDefinition
+    {
+        public string? Effect { get; set; }
+        public float? Seconds { get; set; }
     }
 
     /// <summary>A webshot bow's <c>webs</c>: <c>min</c>..<c>max</c> temporary webs (1..8) within <c>radius</c> blocks
@@ -399,6 +412,9 @@ public sealed class ItemDefinition
 
         /// <summary>The highest orb tier it channels: 1 (normal only) or 2 (greater too).</summary>
         public int? Tier { get; set; }
+
+        /// <summary>The base aspect (its id) whose spells it casts cheaper and stronger; omitted for none.</summary>
+        public string? Favorite { get; set; }
     }
 
     /// <summary>Rarity name (<c>common</c> to <c>legendary</c>); omitted means common.</summary>
@@ -455,6 +471,22 @@ public sealed class ItemDefinition
         /// <summary>What gloves add to a bare hand (only legal in the <c>gloves</c> slot). See
         /// <see cref="Items.FistProfile"/>.</summary>
         public FistsDefinition? Fists { get; set; }
+
+        /// <summary>How a glider carries its wearer (only legal in the <c>accessory</c> slot). See
+        /// <see cref="Items.GlideProfile"/>.</summary>
+        public GlideDefinition? Glide { get; set; }
+    }
+
+    /// <summary>The <c>equip.glide</c> object's fields, all required, in blocks a second: <c>speed</c> (4..40) and
+    /// <c>sink</c> (0.5..10) of the level glide, <c>diveSpeed</c> (up to 60) and <c>diveSink</c> (up to 40) of the steepest
+    /// dive, neither under its level one, and <c>model</c>, the Blockbench project held overhead.</summary>
+    public sealed class GlideDefinition
+    {
+        public float? Speed { get; set; }
+        public float? Sink { get; set; }
+        public float? DiveSpeed { get; set; }
+        public float? DiveSink { get; set; }
+        public string? Model { get; set; }
     }
 
     /// <summary>The <c>equip.fists</c> object's fields: <c>damage</c> and <c>undeadDamage</c>, whole hit points 0..5 a punch
@@ -472,11 +504,25 @@ public sealed class ItemDefinition
     }
 
     /// <summary>The <c>equip.grapple</c> object's fields: <c>reach</c>, how far the hook flies and the rope lets out in
-    /// blocks (4..64), and <c>reelSpeed</c>, the top speed holding the key reels in at in blocks a second (2..40).</summary>
+    /// blocks (4..64), and <c>reelSpeed</c>, the top speed holding the key reels in at in blocks a second (2..40), both
+    /// required; <c>hookModel</c> and <c>ropeModel</c>, the Blockbench projects it is drawn with (default the iron hook on
+    /// hemp rope), and <c>strike</c>, what its tip does to a mob it meets (default: it flies past them).</summary>
     public sealed class GrappleDefinition
     {
         public float? Reach { get; set; }
         public float? ReelSpeed { get; set; }
+        public string? HookModel { get; set; }
+        public string? RopeModel { get; set; }
+        public HookStrikeDefinition? Strike { get; set; }
+    }
+
+    /// <summary>The <c>equip.grapple.strike</c> object's fields, all required: <c>damage</c> (1..20), and the status
+    /// <c>effect</c> the blow leaves for <c>seconds</c> (0.5..20). See <see cref="Items.HookStrike"/>.</summary>
+    public sealed class HookStrikeDefinition
+    {
+        public int? Damage { get; set; }
+        public string? Effect { get; set; }
+        public float? Seconds { get; set; }
     }
 
     /// <summary>One passive trigger of a piece of gear: when it fires and what it does.</summary>

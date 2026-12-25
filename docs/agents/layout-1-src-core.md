@@ -71,7 +71,7 @@ OpenGLTest/
       ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the circle screen, pick a tab or row,
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components
-      WorldAmbience.cs         # the surface ambience and rain bed, driven from the frame's lighting while a world plays, silenced on the menus;
+      WorldAmbience.cs         # the surface ambience, the rain bed and the glider's wind, driven from the frame's lighting while a world plays, silenced on the menus;
                                #   starts the ambience decode once the first world's ready sphere has meshed
       LoadingCover.cs          # the loading screen over a playing world: advances its mosaic reveal, draws it, releases
                                #   what the reveal held
@@ -91,6 +91,7 @@ OpenGLTest/
       AmbienceManager.cs       # the surface ambience: random day/night clips, decoded once LoadClips asks, faded out underground and under water
       AmbienceScheduler.cs     # when the next ambience clip starts and from which pool (device-free, tested)
       RainAmbience.cs          # the rain loop: as loud as the eye's rain, faded by depth and through the clouds, muffled by sky light
+      GlideWind.cs             # the wind past an open glider: the rain loop low-passed, louder and brighter with the speed
       AudioDevice.cs           # the shared OpenAL Soft device and context (refcounted; natives for Windows, Linux, macOS);
                                #   asks for or forbids HRTF (SetHrtf, live through alcResetDeviceSOFT) and logs its status;
                                #   moves to the system's new default output (FollowDefaultOutput)
@@ -449,6 +450,7 @@ OpenGLTest/
       LedgeConfig.cs           # the ledge climb: grab reach and facing, hang height, climb and slide speeds, drains, server slack
       GrappleConfig.cs         # the grappling hook: flight and return speeds, tap time, cooldown, shortest rope, reel and
                                #   extend rates, swing push and drag, substep, release hop, line-cut time, server slack
+      GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, reopen rest, the server's slack
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap
       SwimConfig.cs            # swimming: stroke time, paddle and boost speeds, the speed cap, glide drag and paddle pickup,
                                #   backing share, the surface dive pitch and the dive heading share
@@ -490,10 +492,12 @@ OpenGLTest/
       EntityLoader.cs          # data/entities -> EntityRegistry (hp, loot table, the parsed .bbmodel, the held item)
       TamingParser.cs          # an entity file's "tame" and "mount" objects -> TameSpec and MountSpec
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
-      BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels)
+      BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels,
+                               #   a volley's arrows, spread and pin)
       BladeParser.cs           # an item's blade object -> BladeHold (the grip texel, the sharp side, a flipped hold)
       RodParser.cs             # an item's rod and bait objects -> RodProfile (cast speed, line, the held model's tip) and BaitProfile
-      GrappleParser.cs         # a grapple-slot item's equip.grapple object -> GrappleProfile (reach, reel speed), checked against the slot
+      GrappleParser.cs         # a grapple-slot item's equip.grapple object -> GrappleProfile (reach, reel speed, models, strike), checked against the slot
+      GlideParser.cs           # an accessory's equip.glide object -> GlideProfile (speeds, sinks, model), checked against the slot
       FistsParser.cs           # a gloves item's equip.fists object -> FistProfile (bare-fist damage, undead share, block share, onHit), checked against the slot
       PassiveParser.cs         # passive objects (equip.passives, a blade's onHit, equip.fists.onHit) -> GearPassive, with their refusals
       ThrowModelParser.cs      # an item's throwModel object -> ThrowModel (the flight-only shape and how it turns), with its refusals
@@ -579,6 +583,7 @@ OpenGLTest/
         PartPose.cs            # GL-free: a part's matrix from the cell's turn and the machine's work cycle, laid into any placed shape
         HeldModel.cs           # GL-free: a 3D item's shape (item JSON `heldModel`), its cubes flattened and turned into the sprite's space,
                                #   and its tip (a `tip` locator, else the highest point)
+        HeldPetal.cs           # GL-free: one petal of a held model's blossom (a `petal_*` group), its hinge and its opened matrix
         ThrowModel.cs          # GL-free: the shape an item flies as and nowhere else (item JSON `throwModel`), with its ThrowFlight
         ThrowFlight.cs         # how a flying projectile's drawn copy turns: spin, point or tumble
         BbmodelLoader.cs       # Blockbench projects, nested groups, skin and keyframe animations
@@ -648,7 +653,7 @@ OpenGLTest/
         FamilyRule.cs          # one family rule (by tag, sound group, name affix or kind) and its match
         AspectMaking.cs, RecipeMakings.cs # every recipe kind as one input/output making, materials in milliliters
         RecipeAspects.cs       # the derivation: per strongly connected recipe group, cheapest offer, loss, no loop gain
-        StaffArcanaParser.cs   # a staff's "arcana" object -> StaffArcanaLimits
+        StaffArcanaParser.cs   # a staff's "arcana" object -> StaffArcanaLimits, and the check of its favorite aspect
       Spells/                  # spell parts, recipes and designs (MG-2): kinds, the compiled part, its registry and
                                #   loader, the recipe and design compile
         SpellPartKind.cs, SpellPart.cs  # element/shape/modifier/trigger/reagent; one compiled part keyed <kind>/<name>
@@ -918,6 +923,7 @@ OpenGLTest/
                                #   its damage scaled by the charge, hits a mob or stops on a block
       VantageSeeker.cs         # GL-free vantage seeking: a ranged mob without a line walks around its target to a
                                #   standable, reachable spot with one (the skeleton archer)
+      ArrowVolley.cs           # what the arrows of one volley-bow draw share: the pin on a mob two of them strike
       Goblins/                 # the goblin: the mob, its stone aim and its torch roll
         Goblin.cs              # the goblin: body physics, throw-then-melee AI, clip/event contract
                                #   (ValidateContent), animation-driven release/impact events

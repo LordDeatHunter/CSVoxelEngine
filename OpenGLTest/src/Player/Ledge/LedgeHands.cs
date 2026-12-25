@@ -1,8 +1,8 @@
 namespace VoxelEngine.Player.Ledge;
 
 /// <summary>
-/// Whether a mouse button may act while the hands are on a ledge, or have just been (GL-free; <c>GameplayInput</c> owns
-/// one). Nothing acts while the body holds a ledge, whatever the button did before; a button down while the hands were on
+/// Whether a mouse button may act while the hands are on a ledge (or an open glider, which takes them alike,
+/// <see cref="Camera.HandsTaken"/>), or have just been (GL-free; <c>GameplayInput</c> owns one). Nothing acts while the body holds a ledge, whatever the button did before; a button down while the hands were on
 /// the ledge, or on the frame they let go of it, stays spent until it is let go, so it never fires by itself when the
 /// body drops or stands up on top, and a click is never sent before the server has heard the hold end.
 /// </summary>

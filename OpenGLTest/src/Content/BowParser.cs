@@ -51,12 +51,42 @@ internal static class BowParser
                 throw new InvalidOperationException($"Item '{path}' has a bow.string.color that is not three integers in 0..255.");
             color = new Rgba((byte)rgb[0], (byte)rgb[1], (byte)rgb[2]);
         }
+        var arrows = bow.Arrows ?? 1;
+        if (arrows is < 1 or > MaxArrows)
+            throw new InvalidOperationException($"Item '{path}' has bow.arrows {arrows}; expected 1..{MaxArrows}.");
         var profile = new BowProfile(ammo, speed, damage, gravity, top, bottom, thickness / width, color, ParseWebs(bow.Webs, path))
         {
             AlsoShoots = ParseAlsoShoots(bow.AlsoShoots, ammo, path),
             Fork = bow.Fork ?? false,
+            Arrows = arrows,
+            Spread = ParseSpread(bow.Spread, arrows, path),
+            Pin = ParsePin(bow.Pin, arrows, path),
         };
         return line.Grip == null ? profile : profile with { Grip = Texel(line.Grip, width, height, "bow.string.grip", path) };
+    }
+
+    // The most arrows one draw may shoot
+    private const int MaxArrows = 5;
+
+    private static float ParseSpread(float? spread, int arrows, string path)
+    {
+        if (arrows > 1) return Positive(spread, 1f, "bow.spread", path);
+        return spread == null
+            ? 0f
+            : throw new InvalidOperationException($"Item '{path}' has a bow.spread but shoots a single arrow.");
+    }
+
+    // The effect's name is checked with the other gear effects, once the effects are loaded (ItemLoader.ValidateGear)
+    private static VolleyPin? ParsePin(ItemDefinition.BowPinDefinition? pin, int arrows, string path)
+    {
+        if (pin == null) return null;
+        if (arrows < 2)
+            throw new InvalidOperationException($"Item '{path}' has a bow.pin but shoots a single arrow.");
+        if (string.IsNullOrWhiteSpace(pin.Effect))
+            throw new InvalidOperationException($"Item '{path}' has a bow.pin without an effect.");
+        if (pin.Seconds is not { } seconds || !(seconds >= 0.1f && seconds <= 5f))
+            throw new InvalidOperationException($"Item '{path}' has bow.pin.seconds {pin.Seconds}; expected 0.1..5.");
+        return new VolleyPin(pin.Effect, seconds);
     }
 
     // The further items a bow shoots: each a registered item, none twice and none its own ammo

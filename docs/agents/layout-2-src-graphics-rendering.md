@@ -140,10 +140,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BlockItem.cs             # the Item every placeable block also is, so hotbar,
                                #   drops and recipes resolve both through ItemRegistry
       SweepProfile.cs          # a scythe's sweep (radius and block tag), from an item's sweep object
-      BowProfile.cs            # a bow's ammo, speed, damage, arrow gravity and string, from an item's bow object
+      BowProfile.cs            # a bow's ammo, speed, damage, arrow gravity, string and volley, from an item's bow object
       BladeHold.cs             # how a blade sits in the fist (grip, sharp side, flipped) and its sprite-space matrix
       RodProfile.cs            # a fishing rod's cast speed and line (the tip in sprite space), from an item's rod object
-      GrappleProfile.cs        # a grappling hook's reach and reel speed, from an item's equip.grapple object
+      GrappleProfile.cs        # a grappling hook's reach, reel speed, models and strike on a mob, from an item's equip.grapple object
+      GlideProfile.cs          # a glider's level and dive speeds and its model, from an item's equip.glide object
       FistProfile.cs           # what gloves add to a bare hand (punch damage, undead share, block share, onHit), from equip.fists
       BaitProfile.cs           # what an item does on a rod's hook (range and bite factors), from an item's bait object
       BucketPickupItem.cs      # scoops a targeted fluid source into the item (empty bucket)
@@ -288,7 +289,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SpellText.cs           # the generated name, description, numbers line, hint and verdict text
         ArcanaStudy.cs         # the player's study: scanned things, progress, learned (events), discovered spells and names
         ScanVerdict.cs, ScanOutcome.cs, RenameVerdict.cs # what a scan or a rename did
-        StaffArcanaLimits.cs   # a staff's spells, ring places, groups and tier, and the check
+        StaffArcanaLimits.cs   # a staff's spells, ring places, groups and tier, and the check; its favorite aspect's bonus (Favor)
         StaffCirclesComponent.cs # the circles bound on a staff stack, beside its StaffComponent
         CircleBinding.cs       # the bind transaction: spend filled orbs, give empty ones back, all or nothing
         IOrbLedger.cs, InventoryOrbLedger.cs # what holds the orbs, and the inventory's ledger
@@ -497,7 +498,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   answered (BlockCorrection, InventoryState, IntentResult)
         LanternSessions.cs     # lantern open/close intents for each player's own lantern
         MovementRules.cs       # GL-free movement rubberband: speed clamp, then collision, rise and hover checks
-        GrappleClaim.cs        # the hook a player claims, judged (worn hook, cooldown, a biting anchor within reach), and the release's lift
+        GrappleClaim.cs        # the hook a player claims, judged (worn hook, cooldown, a biting anchor within reach), the release's lift
+                               #   and the pace of a striking hook's blows
+        GlideClaim.cs          # the open glider a player claims, judged (worn, dry, unhurt, never up, a drop it allows)
         MovementState.cs       # a player's per-connection movement memory (airborne-still time, the airtime rise budget's
                                #   climb, takeoff and bounce, the lift credit)
         MoveVerdict.cs         # Accepted / Clamped / Rejected
@@ -669,10 +672,14 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         PlayerDodge.cs         # GL-free dodge clock: start (paid), active (no blow lands), rest before the next
         DodgeDirection.cs      # left, right, back, back-left, back-right
         DodgeRules.cs          # which held keys make a jump a dodge, its heading and speed curve, the view's lean and dip
+      Glide/                   # the glider, namespace VoxelEngine.Player.Glide
+        GlideWing.cs           # GL-free glide state: open, fold, speed, sink, heading and bank, the counters sounds read
+        GlideRules.cs          # the speeds a look settles at, the turn, the bank and the speed's share
       Grapple/                 # the grappling hook, namespace VoxelEngine.Player.Grapple
+        HookStrikes.cs         # the blow of a hook that strikes a mob: dealt in singleplayer and on the server, asked for by a client
         GrappleHook.cs         # GL-free hook state: throw, flight, bite, tap/hold, reel and extend, let go, the counters sounds read
         GrappleState.cs        # idle, flying, attached, returning
-        GrappleRules.cs        # what a hook bites, the first bite along a ray, the hand and eye pivot, the line cut, the held check
+        GrappleRules.cs        # what a hook bites, the first bite and the first mob along a ray, the hand and eye pivot, the line cut, the held check
         GrappleSwing.cs        # the rope pendulum in fixed substeps (gravity, push, drag, collision, the rope's limit and winch),
                                #   the tether for walking frames and the coast after letting go
         GrappleMotion.cs       # PlayerPhysics's hook: the frame's input and the jump that lets go, the swing that takes the
@@ -714,6 +721,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   or a sword swing): the one struct the body code reads of either
         BodyPartMatrices.cs    # the world matrices of the body parts and the held item's hand anchor (GetPartMatrix/GetHandAnchorMatrix bodies)
         LedgePose.cs           # the ledge hang and climb: the hands on the edge, the legs and lean by the climb's progress
+        GlidePose.cs           # the hang under an open glider: both fists overhead, trailing legs, the bank, the leaf's own frame
         ReachPose.cs           # an arm reaching toward a point, eased in and out: the grappling hook's rope, a sap extractor's tap hole
         FlightPose.cs          # the creative-flight pose: legs sway and trail bent back, the torso leans, scaling with flight speed to the PlayerConfig.Flight* caps
         LimbFrames.cs          # the arm-frame builders (FrameOf, UpperFrame, ForeFrame, Blend) and the shoulder socket
@@ -875,7 +883,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         BookHolder.cs          # one drawn book: its pose, mesh matrix and light
         BookPagePass.cs        # the ink over a held Codex Arcana: the sketch, rising aspect icons, the turning page, the
                                #   idle corner and the learned burst
-        GrapplePass.cs         # every player's grappling hook: the textured rope segments and the hook model
+        GrapplePass.cs         # every player's grappling hook: the textured rope segments and the hook model its item names
+        GliderPass.cs          # every player's open glider, and the local one's shadow
+        ModelMeshes.cs         # the meshes and skins of the models items name for the hooks and gliders, loaded on first sight
         SpriteQuadBatch.cs     # a batch of textured world-space quads (shared with ArcanaWorksPass)
         ArcanaWorksPass.cs     # the alembics' gas layers (gas/gas_top strips, aspect colors, the stir's swirl) and the orb
                                #   on each orb table with its fill, drawn before the blended glass

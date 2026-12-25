@@ -1,0 +1,17 @@
+{
+  // Vine Whip: a living vine with a thorned seed pod at its end, found only at the end of the Lost Garden. It is worn and
+  // used like the grappling hook (items/grappling_hook.json), reaches farther, and its tip strikes the first mob it meets:
+  // a little damage and poison, and it comes back (it never holds on to a mob).
+  "name": "Vine Whip",
+  "description": "[R] throws it like a grappling hook. Its thorns poison an enemy they strike and come back instead of holding on.",
+  "texture": "assets/textures/items/vine_whip.png",
+  "rarity": "epic",
+  "equip": {
+    "slot": "grapple",
+    "grapple": {
+      "reach": 30, "reelSpeed": 17,
+      "hookModel": "assets/models/item/vine_whip.bbmodel", "ropeModel": "assets/models/item/vine_whip_rope.bbmodel",
+      "strike": { "damage": 5, "effect": "poison", "seconds": 3 }
+    }
+  }
+}

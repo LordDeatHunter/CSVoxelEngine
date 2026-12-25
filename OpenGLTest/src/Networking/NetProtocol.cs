@@ -187,6 +187,9 @@ public enum NetMessage : byte
     /// <summary>Server to one client: the cells of the chests around it that hold a match for its term
     /// (<see cref="ChestNetCodec"/>), after a new term and whenever they changed while it holds the glass.</summary>
     ChestFilterMatches = 112,
+    /// <summary>Server to one client: no payload. The server refused the open glider its last <see cref="PlayerState"/>
+    /// reported (none worn, a climb, a drop it does not allow, <c>GlideClaim</c>): the client folds it.</summary>
+    GlideRefused = 113,
 }
 
 /// <summary>
@@ -692,8 +695,13 @@ public static class NetFraming
     /// 187: the training dummy, <see cref="NetEntityKind.TrainingDummy"/>, in the entity list; an older client would
     /// ignore it.
     /// 188: pyramid maps. The inventory snapshot carries the pyramids the player marked (<c>InventoryData.PyramidMarks</c>);
-    /// an older client would never show a pyramid mark.</summary>
-    public const int ProtocolVersion = 188;
+    /// an older client would never show a pyramid mark.
+    /// 192: the Lost Garden's rewards. The intent <see cref="NetIntentKind.HookStrike"/>;
+    /// <see cref="NetMessage.PlayerState"/> ends with whether the player's glider is open (a byte), refused by
+    /// <see cref="NetMessage.GlideRefused"/>; and each <see cref="NetMessage.PlayerList"/> entry carries, after the hook's
+    /// look, which hook the player threw and which glider it holds open (two item ids, 0 for none). An older peer would
+    /// misread both frames.</summary>
+    public const int ProtocolVersion = 192;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

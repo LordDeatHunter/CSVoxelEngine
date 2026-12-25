@@ -28,7 +28,7 @@ internal sealed class TipGlows(World world)
     internal void AppendFlares(List<SpellFlare> flares)
     {
         var body = world.Player;
-        if (!world.LocalPlayer.LocalContext().Channel.IsHeld && !body.Ledge.HidesHeld
+        if (!world.LocalPlayer.LocalContext().Channel.IsHeld && !body.HidesHeld
             && LocalColor() is { } color && world.StaffTips.Local() is { } tip)
             flares.Add(Glow(tip, color, body));
         foreach (var remote in world.RemotePlayers)

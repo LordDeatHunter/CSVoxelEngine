@@ -91,6 +91,23 @@ public static class GearText
         return lines;
     }
 
+    /// <summary>What a grappling hook does, as lines: its reach ("Reach 24 blocks") and, for one that strikes, its blow
+    /// ("Tip: 4 damage, poison (3 s)"); none without a profile.</summary>
+    public static List<string> GrappleLines(GrappleProfile? hook)
+    {
+        var lines = new List<string>();
+        if (hook == null) return lines;
+        lines.Add($"Reach {hook.Reach.ToString("0", CultureInfo.InvariantCulture)} blocks");
+        if (hook.Strike is { } strike)
+            lines.Add($"Tip: {strike.Damage} damage, {strike.Effect} ({strike.Seconds.ToString("0.#", CultureInfo.InvariantCulture)} s)");
+        return lines;
+    }
+
+    /// <summary>How a glider flies, as one line ("Glides 14 blocks/s, falling 2.4"); none without a profile.</summary>
+    public static List<string> GlideLines(GlideProfile? wing) => wing == null
+        ? []
+        : [string.Create(CultureInfo.InvariantCulture, $"Glides {wing.Speed:0.#} blocks/s, falling {wing.Sink:0.#}")];
+
     private static string Percent(float share) => $"{(share * 100f).ToString("0", CultureInfo.InvariantCulture)}%";
 
     /// <summary>The non-zero stats of a sum as lines, armor first.</summary>

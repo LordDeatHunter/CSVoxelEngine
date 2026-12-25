@@ -30,14 +30,17 @@ public static class CircleNotes
             if (circle.RingCount > 0)
                 lines.Add(new CircleNoteLine("A ring without a heart does nothing.", CircleNoteStyle.Warning));
         }
-        else if (study.KnowsSpell(reading.Key))
-        {
-            Known(lines, reading, study);
-        }
         else
         {
-            Hint(lines, reading);
-            untried = true;
+            // The numbers and the cost are the ones this staff casts it at
+            var favored = limits?.Favors(reading) == true;
+            if (favored) reading = limits!.Favor(reading);
+            untried = !study.KnowsSpell(reading.Key);
+            if (untried) Hint(lines, reading);
+            else Known(lines, reading, study);
+            if (favored)
+                lines.Add(new CircleNoteLine("The staff favors " + SpellText.Favorite(limits!) + ": it costs less and hits harder.",
+                    CircleNoteStyle.Body));
         }
         foreach (var missing in Missing(circle, study, limits, slot, orbs, creative))
             lines.Add(new CircleNoteLine(missing, CircleNoteStyle.Missing));

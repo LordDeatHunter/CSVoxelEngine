@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Models;
+using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
@@ -15,7 +16,9 @@ namespace VoxelEngine.Tests.Interaction;
 /// <summary>
 /// The bow's shot (<see cref="BowShot"/>, <see cref="ThrowAction.ShootFor"/>): a release that drew too little shoots
 /// nothing, a stronger draw shoots faster and harder and only a full one is critical, a shot spends one arrow (none for
-/// a creative player), a bow with no arrows shoots nothing, and the arrow stays stuck in what it hits.
+/// a creative player), a bow with no arrows shoots nothing, and the arrow stays stuck in what it hits. A volley bow
+/// (<see cref="BowProfile.Arrows"/>) shoots its arrows side by side for that same one arrow, only one of which can be
+/// picked back up, and both of a full draw in one mob root it: not of a weaker one, not again at once, never a boss.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -71,7 +74,7 @@ public sealed class BowShotTests : IDisposable
     }
 
     // A plateau with a stone wall a few blocks east of the player, who holds a bow facing it
-    private (int WallX, ushort Arrow) Range(int arrows)
+    private (int WallX, ushort Arrow) Range(int arrows, string bowName = "bow")
     {
         _world = new SupportTestWorld();
         var top = _world.Top;
@@ -82,7 +85,7 @@ public sealed class BowShotTests : IDisposable
         for (var z = 6; z <= 10; z++)
             _world.Set(wallX, y, z, _world.Stone);
         var inventory = _world.Player.Inventory;
-        var bow = ContentRegistry.RequireItem("bow").Id;
+        var bow = ContentRegistry.RequireItem(bowName).Id;
         Assert.True(inventory.Add(bow));
         for (var slot = 0; slot < VoxelEngine.UI.InventoryPanel.Inventory.SlotCount && inventory.SelectedBlockId != bow; slot++)
             inventory.Select(slot);
@@ -119,6 +122,104 @@ public sealed class BowShotTests : IDisposable
         var stuck = _world.World.Drops.Single(d => d.BlockId == arrow);
         Assert.True(stuck.IsStuck);
         Assert.InRange(stuck.Position.X, wallX - 1.5f, wallX + 0.5f);
+    }
+
+    private static BowProfile Volley => ContentRegistry.RequireItem("antler_bow").Bow!;
+
+    // A mob broad enough for both arrows and sturdy enough for a few volleys, a few blocks out on the aim line
+    private Mob Target(string entity = "yeti")
+    {
+        var eye = _world!.Player.Context.Eye;
+        Assert.True(_world.World.SpawnEntity(entity, new Vector3(eye.X + 3f, _world.Top + 1f, eye.Z)));
+        return _world.World.Mobs.Single();
+    }
+
+    // Shoots and waits until every arrow of the shot is spent
+    private void Shoot(float charge)
+    {
+        Assert.True(_world!.World.Throws.ShootFor(_world.Player.Context, charge, offhand: false));
+        FlyAll();
+    }
+
+    private static StatusEffect Pin => StatusEffectRegistry.Require(Volley.Pin!.Effect);
+
+    [Fact]
+    public void AVolleySpendsOneArrowFliesSideBySideAndLeavesOneToPickUp()
+    {
+        var (_, arrow) = Range(3, "antler_bow");
+        var context = _world!.Player.Context;
+        Assert.True(_world.World.Throws.ShootFor(context, 1f, offhand: false));
+        Assert.Equal(2, context.Inventory.CountFor(arrow));
+
+        _world.World.Throws.RefreshProjectiles();
+        var flying = _world.World.Projectiles;
+        Assert.Equal(Volley.Arrows, flying.Count);
+        Assert.All(flying, p => Assert.Equal(flying[0].Velocity, p.Velocity));
+        // Apart across the aim and centered on it
+        var line = context.Eye;
+        Assert.Equal(Volley.Spread, Vector3.Distance(flying[0].Position, flying[^1].Position), 3);
+        var middle = flying.Aggregate(Vector3.Zero, (sum, p) => sum + p.Position) / flying.Count - line;
+        Assert.True(Vector3.Cross(middle, Vector3.UnitX).Length() < 1e-3f, $"{middle}");
+
+        FlyAll();
+        Assert.Equal(1, _world.World.Drops.Where(d => d.BlockId == arrow).Sum(d => d.Count));
+    }
+
+    [Fact]
+    public void BothArrowsOfAFullDrawHurtTheSameMobAndRootIt()
+    {
+        Range(5, "antler_bow");
+        var target = Target();
+        var hits = target.HitsTaken;
+        Shoot(1f);
+        Assert.Equal(Volley.Arrows, target.HitsTaken - hits);
+        Assert.True(target.Effects.IsActive(Pin));
+        Assert.InRange(target.Effects.RemainingSeconds(Pin), 0.01f, Volley.Pin!.Seconds + 0.01f);
+    }
+
+    [Fact]
+    public void AWeakerDrawOrAMobThatWasJustHeldIsNotRooted()
+    {
+        Range(5, "antler_bow");
+        var weak = Target();
+        Shoot(0.8f);
+        Assert.False(weak.Effects.IsActive(Pin));
+
+        Shoot(1f);
+        Assert.True(weak.Effects.IsActive(Pin));
+        weak.Effects.Clear();
+        Shoot(1f);
+        Assert.False(weak.Effects.IsActive(Pin));
+    }
+
+    [Fact]
+    public void ABossIsHurtByBothArrowsAndNeverRooted()
+    {
+        Range(5, "antler_bow");
+        var king = Target("skeleton_king");
+        Assert.True(king.IsBoss);
+        var hits = king.HitsTaken;
+        Shoot(1f);
+        Assert.Equal(Volley.Arrows, king.HitsTaken - hits);
+        Assert.False(king.Effects.IsActive(Pin));
+    }
+
+    [Fact]
+    public void AVolleyNeedsASpreadAndOnlyAVolleyMayPin()
+    {
+        var texture = ContentRegistry.RequireItem("bow").TexturePath;
+        ItemDefinition.BowDefinition Definition(int? arrows, float? spread, bool pins) => new()
+        {
+            Ammo = "item/flint_arrow", Speed = 30, Damage = 5, Arrows = arrows, Spread = spread,
+            Pin = pins ? new ItemDefinition.BowPinDefinition { Effect = "rooted", Seconds = 1f } : null,
+            String = new ItemDefinition.BowStringDefinition { Top = [28, 2], Bottom = [2, 28] },
+        };
+
+        Assert.NotNull(BowParser.Parse(Definition(2, 0.4f, pins: true), UsePose.Bow, texture, "test")!.Pin);
+        Assert.Throws<InvalidOperationException>(() => BowParser.Parse(Definition(2, null, pins: false), UsePose.Bow, texture, "test"));
+        Assert.Throws<InvalidOperationException>(() => BowParser.Parse(Definition(null, 0.4f, pins: false), UsePose.Bow, texture, "test"));
+        Assert.Throws<InvalidOperationException>(() => BowParser.Parse(Definition(null, null, pins: true), UsePose.Bow, texture, "test"));
+        Assert.Throws<InvalidOperationException>(() => BowParser.Parse(Definition(0, null, pins: false), UsePose.Bow, texture, "test"));
     }
 
     [Fact]

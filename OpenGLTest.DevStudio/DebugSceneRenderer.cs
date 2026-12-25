@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.Maths;
@@ -57,6 +58,8 @@ public sealed class DebugSceneRenderer : IDisposable
     private Mesh? _stringRod;
     private Mesh? _lineRod;
     private Mesh? _hookRod;
+    // The glide mode's glider, loaded when it is first drawn
+    private (Mesh Mesh, uint Texture)? _glider;
     // A wound bandage's plates: one unit cube per shade
     private readonly Dictionary<Rgba, Mesh> _wrapPlates = new();
 
@@ -192,6 +195,25 @@ public sealed class DebugSceneRenderer : IDisposable
 
         DrawWrapStrip(viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset);
         DrawHeldItem(viewProj, eyePos, bodyYaw, bodyPitch, player, editor, time, backOffset);
+        DrawGlider(viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset);
+    }
+
+    // The first registered glider over a body that holds one open (the glide mode), as the game's glider pass draws it
+    private void DrawGlider(Matrix4x4 viewProj, Vector3 eyePos, float bodyYaw, float bodyPitch, PlayerModel player,
+        float backOffset)
+    {
+        if (!player.Glide.IsShown) return;
+        if (_glider is not { } glider)
+        {
+            var wing = ItemRegistry.All.OfType<GearItem>().Select(item => item.Info.Glide).FirstOrDefault(glide => glide != null);
+            if (wing == null) return;
+            var model = HeldModel.Load(wing.Model);
+            // Plain (not sRGB) upload: this renderer is not linear-lit, like its atlas.
+            _glider = glider = (PlayerRig.BuildTransformedMesh(_gl, model.Part, Matrix4x4.Identity),
+                TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight));
+        }
+        BindArray(0, glider.Texture);
+        Draw(glider.Mesh, player.GetGliderMatrix(eyePos, bodyYaw, backOffset, bodyPitch), viewProj);
     }
 
     /// <summary>
@@ -401,8 +423,8 @@ public sealed class DebugSceneRenderer : IDisposable
     private void DrawHeldItem(Matrix4x4 viewProj, Vector3 eyePos, float bodyYaw, float bodyPitch,
         PlayerModel player, ItemDisplayEditor editor, float time, float backOffset)
     {
-        // Both hands on a ledge hold nothing, as in the game (PlayerPasses)
-        if (!editor.HasSelection || player.Ledge.HidesHeld) return;
+        // Both hands on a ledge or a glider hold nothing else, as in the game (PlayerPasses)
+        if (!editor.HasSelection || player.HidesHeld) return;
 
         player.HoldingLantern = BlockType.ById[editor.SelectedId]?.Lantern == true;
         player.HoldingBow = editor.IsPureItem && ItemRegistry.TryGet(editor.SelectedId)?.Bow is not null;
@@ -445,7 +467,18 @@ public sealed class DebugSceneRenderer : IDisposable
             // The open book lies on the hand before the reader, as the game draws it (its page ink needs a world)
             if (HeldBook.Is(type))
                 model = BookPose.MeshMatrix(player.Book.Frame(eyePos, bodyYaw, bodyPitch));
-            Draw(mesh, model, viewProj);
+            if (player.BlossomOpen > 0f && type.HeldModel is { Petals.Count: > 0 } flower)
+            {
+                // A staff's blossom opens in the cast and channel modes, as in the game
+                var (stem, petals) = _itemMeshes.Blossom(type.Id, flower);
+                Draw(stem, model, viewProj);
+                for (var i = 0; i < petals.Length; i++)
+                    Draw(petals[i], flower.Petals[i].Opened(player.BlossomOpen) * model, viewProj);
+            }
+            else
+            {
+                Draw(mesh, model, viewProj);
+            }
             if (type.Bow is { } strung)
                 DrawBowString(viewProj, eyePos, bodyYaw, bodyPitch, player, strung, model, backOffset);
             if (type.Rod is { } rod)
@@ -496,8 +529,13 @@ public sealed class DebugSceneRenderer : IDisposable
         if (!player.BowCharge.HasValue || ItemRegistry.TryGet(bow.AmmoId) is not { } ammo
             || !_itemMeshes.TryGetShape(ammo.Id, out var mesh, out var texture, 0)) return;
         BindArray(0, texture);
-        Draw(mesh, BowString.NockedArrow(nock, BowString.ArrowRest(bow, sprite),
-            Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), ammo.Id, seated: bow.Fork), viewProj);
+        var aim = Vector3Utils.FromYawPitch(bodyYaw, bodyPitch);
+        var rest = BowString.ArrowRest(bow, sprite);
+        for (var i = 0; i < bow.Arrows; i++)
+        {
+            var beside = BowString.NockedOffset(bow, i, aim);
+            Draw(mesh, BowString.NockedArrow(nock + beside, rest + beside, aim, ammo.Id, seated: bow.Fork), viewProj);
+        }
     }
 
     // The held rod's line dangling from its tip with the hook and RodBait on it, as the game's player pass draws it
@@ -643,6 +681,11 @@ public sealed class DebugSceneRenderer : IDisposable
         _stringRod?.Dispose();
         _lineRod?.Dispose();
         _hookRod?.Dispose();
+        if (_glider is var (gliderMesh, gliderTexture))
+        {
+            gliderMesh.Dispose();
+            _gl.DeleteTexture(gliderTexture);
+        }
         foreach (var plate in _wrapPlates.Values) plate.Dispose();
         if (_whiteTex != 0) _gl.DeleteTexture(_whiteTex);
         foreach (var mesh in _playerMeshes.Values) mesh.Dispose();

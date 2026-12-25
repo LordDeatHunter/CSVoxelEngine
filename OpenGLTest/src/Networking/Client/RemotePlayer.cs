@@ -8,6 +8,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Magic.Channels;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Player.Glide;
 using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Ledge;
 using VoxelEngine.UI.Menus;
@@ -22,13 +23,15 @@ namespace VoxelEngine.Networking.Client;
 /// and how full it is (<paramref name="HeldMolten"/>, <paramref name="HeldFill"/> 0..1) and the mold it is pouring into
 /// (<paramref name="PourCell"/>, null when it pours into none) and its ledge hold (<paramref name="Ledge"/>,
 /// <c>LedgeClimb.ToWire</c>: 0 for none, else the wall's axis and the climb's progress) and its grappling hook
-/// (<paramref name="Grapple"/>).</summary>
+/// (<paramref name="Grapple"/>) and the item it is (<paramref name="HookId"/>, 0 while none is out) and the glider it holds
+/// open (<paramref name="GliderId"/>, 0 for none).</summary>
 public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 Eye, float Yaw, float Pitch,
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
     bool Dead = false, uint Effects = 0, ushort HeldBait = 0, byte HeldMolten = 0, float HeldFill = 0f,
     (int X, int Y, int Z)? PourCell = null, byte Ledge = 0, StaffLook Staff = default,
-    GrappleLook Grapple = default, (int X, int Y, int Z, int Face)? TapHole = null);
+    GrappleLook Grapple = default, (int X, int Y, int Z, int Face)? TapHole = null, ushort HookId = 0,
+    ushort GliderId = 0);
 
 /// <summary>
 /// A player connected to the same server, as the client sees them: a target pose from the last
@@ -95,20 +98,27 @@ public sealed class RemotePlayer
     /// <summary>What their staff shows, as the server last listed it: the spell it has ready and the channel it holds.</summary>
     public StaffLook Staff { get; private set; }
 
-    /// <summary>Takes the listed staff look; a held channel also holds their staff out (<see cref="PlayerModel.Channeling"/>).</summary>
+    /// <summary>Takes the listed staff look; a held channel also holds their staff out (<see cref="PlayerModel.Channeling"/>)
+    /// and a charge keeps its blossom open.</summary>
     public void SetStaff(StaffLook staff)
     {
         Staff = staff;
         Model.Channeling = staff.Channel.IsHeld;
+        Model.ChargingSpell = staff.Charge.IsHeld;
     }
 
     /// <summary>Their grappling hook as the server last listed it, a flying one flown on between broadcasts.</summary>
     public GrappleLook Grapple { get; private set; }
 
-    /// <summary>Takes the listed hook, returning the state it had before (a throw or a bite since is heard).</summary>
-    public GrappleState SetGrapple(GrappleLook look)
+    /// <summary>What the hook they threw is, null while none is out: how it and its rope are drawn.</summary>
+    public GrappleProfile? Hook { get; private set; }
+
+    /// <summary>Takes the listed hook and the item it is, returning the state it had before (a throw or a bite since is
+    /// heard).</summary>
+    public GrappleState SetGrapple(GrappleLook look, ushort hookId)
     {
         var before = Grapple.State;
+        Hook = (ItemRegistry.TryGet(hookId) as GearItem)?.Info.Grapple;
         // A hook still flying keeps the place it was flown on to, so a late report never pulls it back
         Grapple = look.State == GrappleState.Flying && before == GrappleState.Flying
                   && Vector3.DistanceSquared(look.Point, Eye) < Vector3.DistanceSquared(Grapple.Point, Eye)
@@ -129,6 +139,35 @@ public sealed class RemotePlayer
         else if (look.State == GrappleState.Returning && distance > 0.3f)
             Grapple = look with { Point = look.Point - fromHand / distance * MathF.Min(distance, GrappleConfig.ReturnSpeed * dt) };
         Model.SetGrapple(Grapple.IsOut, Grapple.Point);
+    }
+
+    /// <summary>Whether they hold a glider open, as the server last listed it.</summary>
+    public bool IsGliding { get; private set; }
+
+    /// <summary>The glider they opened last, kept while it folds away; null before the first.</summary>
+    public GlideProfile? Glider { get; private set; }
+
+    // The yaw their glide flies toward, turning after the look as their own does (GlideWing.Heading)
+    private float _glideHeading;
+
+    /// <summary>Takes the listed glider (an item id, 0 for none open).</summary>
+    public void SetGlider(ushort gliderId)
+    {
+        var glider = (ItemRegistry.TryGet(gliderId) as GearItem)?.Info.Glide;
+        if (glider != null)
+        {
+            Glider = glider;
+            if (!IsGliding) _glideHeading = _targetYaw;
+        }
+        IsGliding = glider != null;
+    }
+
+    // Poses the glide from the look and the way the body goes
+    private void AdvanceGlide(float speed, float dt)
+    {
+        _glideHeading = GlideRules.Turn(_glideHeading, Yaw, dt);
+        Model.SetGlide(IsGliding, GlideRules.BankOf(_glideHeading, Yaw),
+            Glider is { } wing ? GlideRules.SpeedShare(wing, speed) : 0f);
     }
 
     /// <summary>The bait on the hook of the fishing rod they hold, 0 for none (or no rod).</summary>
@@ -453,6 +492,7 @@ public sealed class RemotePlayer
         var airborne = _flags.HasFlag(NetPlayerFlags.Airborne) && !climbing && _ledge == null;
         AdvanceUseCharge(dt);
         AdvanceMining(dt);
+        AdvanceGlide(speed, dt);
         Model.SetLook(Yaw, Pitch);
         Model.SetLedge(_ledge?.Progress, _ledge?.WallYaw ?? 0f, Yaw);
         Model.SetRide(_ride?.Kind, _ride?.Yaw ?? 0f, _ride?.Sway ?? Vector3.Zero);

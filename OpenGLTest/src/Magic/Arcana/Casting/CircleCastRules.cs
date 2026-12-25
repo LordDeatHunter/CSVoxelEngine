@@ -25,16 +25,18 @@ internal static class CircleCastRules
     public static SpellReading? Ready(Inventory inventory) =>
         Prepare(inventory, HeldStaff.SelectedSlot(inventory), out _, out var reading) == CastVerdict.Cast ? reading : null;
 
-    /// <summary>Everything but the pace and the price: the held staff, the slot (the selected one) and its compiled circle.</summary>
+    /// <summary>Everything but the pace and the price: the held staff, the slot (the selected one) and its compiled circle,
+    /// read as that staff casts it (<see cref="StaffArcanaLimits.Favor"/>).</summary>
     public static CastVerdict Prepare(Inventory inventory, int slot, out StaffItem? staff, out SpellReading? reading)
     {
         reading = null;
         if (!HeldStaff.TryGet(inventory, out staff, out var stack)) return CastVerdict.NoStaff;
         if (slot < 0 || slot >= staff.Slots || slot != stack.Get<StaffComponent>().Selected) return CastVerdict.WrongSlot;
         if (stack.Get<StaffCirclesComponent>().CircleAt(slot) is not { } circle) return CastVerdict.Unbound;
-        return CircleCompiler.TryCompile(circle, out reading, out _) && float.IsFinite(reading.Cost)
-            ? CastVerdict.Cast
-            : CastVerdict.InvalidRecipe;
+        if (!CircleCompiler.TryCompile(circle, out reading, out _) || !float.IsFinite(reading.Cost))
+            return CastVerdict.InvalidRecipe;
+        reading = staff.Arcana?.Favor(reading) ?? reading;
+        return CastVerdict.Cast;
     }
 
     /// <summary>The least time between two deliveries of <paramref name="reading"/>; a self cast

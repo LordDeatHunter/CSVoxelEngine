@@ -69,7 +69,7 @@ internal sealed class InFlightSaves(TntManager tnt, FallingBlockManager falling,
 
         into.Drops ??= [];
         foreach (var projectile in thrown)
-            if (SaveNames.NameOf(projectile.ItemId) is { } name)
+            if (!projectile.Conjured && SaveNames.NameOf(projectile.ItemId) is { } name)
                 into.Drops.Add(new EntitySaveData.DropData
                     { Item = name, Position = Of(projectile.Position), Velocity = Of(projectile.Velocity) });
         foreach (var tree in toppling)

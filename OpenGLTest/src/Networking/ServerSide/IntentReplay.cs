@@ -8,6 +8,7 @@ using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Magic.Arcana.Casting.Charging;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Player.Grapple;
 using VoxelEngine.Railway;
 using VoxelEngine.Railway.Carts;
 using VoxelEngine.Simulation.Fishing;
@@ -136,9 +137,9 @@ internal sealed class IntentReplay
             return false;
         if (intent.IsRateLimited && !player.EditLimiter.TryTake(_state.Elapsed))
             return false;
-        // Both hands are on a ledge: nothing that needs one goes through. The client tells a grab and a let-go at once
-        // (ClientSession), ahead of any click, so a click from before the grab or after the climb is judged as it was made
-        if (player.LedgeClaimed && NeedsAHand(intent))
+        // Both hands are on a ledge or an open glider: nothing that needs one goes through. The client tells a grab and a
+        // let-go at once (ClientSession), ahead of any click, so a click from before or after is judged as it was made
+        if (player.HandsTaken && NeedsAHand(intent))
             return false;
 
         player.Aim(intent.Eye, intent.Direction);
@@ -272,6 +273,9 @@ internal sealed class IntentReplay
             case NetIntentKind.RailTurn:
                 _state.World.Railway.Clicks.Turn(context, intent.Slot);
                 return true;
+            case NetIntentKind.HookStrike:
+                return player.WornGrapple is { Strike: not null } hook && player.Grapple.TryStrike(_state.Elapsed)
+                       && HookStrikes.ForPlayer(_state.World, context, hook);
             case NetIntentKind.RailSteer:
                 _state.World.Railway.Steer(player.Id, CartInput.Unpack(intent.Material), intent.Direction);
                 return true;

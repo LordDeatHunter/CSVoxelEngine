@@ -173,6 +173,11 @@ public enum NetIntentKind : byte
     /// <summary>The wheel turned the end of track the player places next (Railway.RailClicks.Turn): the steps past the
     /// heading its aim gives (<see cref="Slot"/>, 0..15). Protocol 173. Edits no cell.</summary>
     RailTurn = 36,
+
+    /// <summary>A striking grappling hook met a mob on the client's screen (protocol 192): the server deals the blow to
+    /// the first mob on the line from the hand along the aim (<c>Player.Grapple.HookStrikes</c>), at its own pace.
+    /// Carries nothing beyond the eye and aim. Edits no cell.</summary>
+    HookStrike = 37,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -237,6 +242,7 @@ public enum NetAttackKind : byte
 /// (<see cref="Material"/>) and the blow's distance along the span (<see cref="Charge"/>).</item>
 /// <item><see cref="NetIntentKind.RailSteer"/>: the packed cart input (<see cref="Material"/>).</item>
 /// <item><see cref="NetIntentKind.RailTurn"/>: the steps the next end of track is turned by (<see cref="Slot"/>).</item>
+/// <item><see cref="NetIntentKind.HookStrike"/>: nothing beyond the eye and aim.</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -341,6 +347,9 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent RailTurn(Vector3 eye, Vector3 direction, int turn) =>
         new(NetIntentKind.RailTurn, eye, direction, Slot: turn);
+
+    public static WorldIntent HookStrike(Vector3 eye, Vector3 direction) =>
+        new(NetIntentKind.HookStrike, eye, direction);
 
     public static WorldIntent RailSteer(Vector3 eye, Vector3 direction, byte input) =>
         new(NetIntentKind.RailSteer, eye, direction, Material: input);

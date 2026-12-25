@@ -48,6 +48,10 @@ public sealed class RainAmbience : IDisposable
         }
     }
 
+    /// <summary>Another reader over the loop's samples with a volume and a filter of its own, null when the bed is
+    /// silent: what the wind past a glider is made of (<see cref="GlideWind"/>).</summary>
+    internal MuffledLoop? AnotherLoop() => _loop?.Another();
+
     /// <summary>
     /// The loudness the rain heads for, 0..1 before the setting: the <paramref name="rain"/> strength at the eye,
     /// faded by <paramref name="depthBelowGround"/> and by the eye's height <paramref name="eyeY"/>.
@@ -132,6 +136,9 @@ public sealed class RainAmbience : IDisposable
         private volatile float _cutoffHz = AudioConfig.RainOpenCutoffHz;
 
         public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(source.SampleRate, source.Channels);
+
+        /// <summary>A new loop over the same samples, silent and at its start.</summary>
+        public MuffledLoop Another() => new(samples, WaveFormat);
 
         public float Volume { get => _volume; set => _volume = value; }
         public float CutoffHz { get => _cutoffHz; set => _cutoffHz = value; }
