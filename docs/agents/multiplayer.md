@@ -363,8 +363,14 @@ accept thread. Each `Handle` call in `Pump` runs inside a try/catch: a short or 
 queues the frame: each connection's `OutboundQueue` writes its frames in order on a thread of its own, with a
 `NetSendTimeoutMs` write timeout, and a failed or timed-out write ends the queue and queues the connection's
 removal. A chunk or column is captured on the main thread and packed (`ChunkNetCodec`, a Deflate) on that writer
-thread, which may read only what it was handed, never the live world. While `NetMaxQueuedFrames` wait
-(`ClientConnection.IsBehind`) chunk and column requests go unanswered, and the client's resend asks again.
+thread, which may read only what it was handed, never the live world. A frame goes out in slices with the timeout each
+(`NetFraming.WriteFrame`), so a slow link that still moves is never taken for a dead one, and a failed send is logged
+with its reason. **The streamed world is paced:** since the queue is in order, a chat line waits behind everything
+queued before it, so chunks, columns and far-region pages are only added while fewer than `NetBulkQueueBytes` wait
+(`StreamRequests.HasRoom`, `ClientConnection.WaitingBytes`), over a socket send buffer held to `NetSendBufferBytes`.
+Until then a chunk or column request waits in the client's `TerrainRequests` (`StreamRequests.ServeTerrain`), where one
+asked again is not queued twice (nor sent twice while the first answer is still in the line, `IsOnItsWay`), and the chunk is captured only as it is queued, so later cell changes follow it. A
+client's far regions are not built while its chunks wait, and it keeps at most `NetChunkRequestsInFlight` chunks asked for.
 `Close` lets what is queued go out first, so a kick's message arrives; `Stop` waits `NetLastFramesMs` for it. The accept thread queues each new connection on `ServerTransport.Accepted` before its reader starts; `Pump`
 moves the ones that have not said hello into `ServerState.Pending`, and once a second sweeps (`PlayerSessions.SweepIdleConnections`) every
 connection, hello'd or pending, whose reader saw no frame for `NetIdleTimeoutSeconds`
@@ -394,7 +400,7 @@ position goes through the movement rubberband (both below) — syncs the day clo
 (`ChunkManager.TryCaptureChunk`; a column through `WorldgenColumnSource`, exactly what its own
 mesher reads, encoded by `ChunkNetCodec.EncodeColumn`), queues `LodRegionRequest`s (`StreamRequests`, deduped
 per connection, `ClientConnection.LodLedger`) and holds only one serialized far region
-server-wide, emitting at most eight pages per `Pump`. The region is built, encoded and hashed on a pool thread, one at a
+server-wide, emitting at most eight pages per `Pump`, fewer on a connection that does not keep up. The region is built, encoded and hashed on a pool thread, one at a
 time (`StreamRequests.Build`, `LodRegion.BuildMeshData`), skipping any whose client has gone; a column changed
 meanwhile has it built again. `LodTransferCredit` keeps a peer's one logical-region credit blocked
 until its matching ACK, cancellation or disconnect; a stalled send can release the raw server
@@ -633,9 +639,12 @@ client is read, logged and refused, answered with the named cell's state when it
 `PlayerState` whose creative or flight request the server does not grant is answered once per
 request with a `PlayerStatus` (`ServerPlayer.ShouldReportModes`), and the client takes those modes
 (`Camera.SetModes`). The server also broadcasts every station block entity it runs as a
-`StationState` on the entity cadence (and one empty snapshot after the last one goes). It **journals every raw cell
+`StationState` on the entity cadence, to each client only when it is due one (`ServerSide/StationFeed`: the snapshot
+changed, at most `NetStationBytesPerSecond` of them; an intent of its own was answered; or `NetStationRefreshSeconds`
+passed) and only while its connection keeps up, since the snapshot holds every station of the world. It **journals every raw cell
 write** (the server world's own `ChunkManager.CellWrites` hook, shared by every chunk it makes as `Chunk.WriteHook`, -> `ServerBroadcasts.OnCellWritten`, set in `Start`, cleared in `Stop`; per world, so a client world in the same process is never journaled) and broadcasts the coalesced
-batch as `BlockChanges` each `Pump`, so its own simulation — explosions, fluid flow, leaf decay,
+batch as `BlockChanges` each `Pump`, to each client only for the chunks it was sent (`ServerSide/HeldChunks`; a chunk it
+still waits for arrives with them, and a world just loading settles tens of thousands of cells), so its own simulation — explosions, fluid flow, leaf decay,
 felling, tree growth — reaches clients too. It broadcasts the live mobs, drops, primed TNT and
 falling blocks every `NetEntitySyncSeconds` (`EntityList`, with stable ids by object identity). Client input is
 validated by `NetValidation`: a `PlayerState` farther than `NetMaxMoveBlocksPerSecond` allows is

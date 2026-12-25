@@ -583,6 +583,8 @@ internal sealed class IntentReplay
 
     private static void SendIntentResult(ClientConnection client, int seq, bool accepted)
     {
+        // The client predicted the intent, on its stations too
+        client.Stations.Expect();
         using var writer = new PacketWriter(NetMessage.IntentResult);
         writer.Write(seq);
         writer.Write(accepted);

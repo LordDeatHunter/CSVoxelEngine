@@ -117,12 +117,31 @@ public static class NetworkConfig
     // A dead client sends a Respawn intent as soon as the server's status says it died, then again
     // this often while the status still reads dead (an earlier one refused, or lost to a race).
     public const double NetRespawnRetrySeconds = 1.0;
-    // How long one blocking write may take before the connection is treated as dead (NetworkStream.WriteTimeout), in
-    // milliseconds. The server writes on a thread per connection, a client on its main thread.
+    // How long one blocking write (a slice of a frame, NetFraming.WriteFrame) may take before the connection is treated
+    // as dead (NetworkStream.WriteTimeout), in milliseconds. The server writes on a thread per connection, a client on
+    // its main thread.
     public const int NetSendTimeoutMs = 5000;
-    // Frames waiting on a connection's writer from which the server leaves its chunk and column requests unanswered; the
-    // client asks again a second later.
-    public const int NetMaxQueuedFrames = 1024;
+    // The streamed world (chunks, columns, far regions) is only queued for a client while fewer bytes than this wait to be
+    // written to it, so anything else sent waits behind this much at most, plus the socket's own send buffer. A chunk or
+    // column packed later on the writer thread counts as NetPackedFrameBytes.
+    public const int NetBulkQueueBytes = 64 * 1024;
+    public const int NetSendBufferBytes = 64 * 1024;
+    public const int NetPackedFrameBytes = 2048;
+    // Chunk and column requests the server holds for one client; one past it is dropped and asked again a second later.
+    public const int NetMaxTerrainRequests = 2048;
+    // How long a chunk or column sent to a client with a backlog is not sent again, however often it is asked for: the
+    // first answer is still in the line.
+    public const double NetTerrainRepeatSeconds = 5.0;
+    // Chunks a client asks for ahead of their answers.
+    public const int NetChunkRequestsInFlight = 256;
+    // Station snapshots (every station of the world in one frame, checked every NetEntitySyncSeconds): an unchanged one is
+    // repeated this often, and changing ones take at most this many bytes a second of a client's connection.
+    public const double NetStationRefreshSeconds = 1.0;
+    public const double NetStationBytesPerSecond = 64 * 1024;
+    // How many sent chunks the server remembers for a client before it forgets the far ones, and how far (in chunks, from
+    // the newest one sent) counts as far: three load radii, where a client can hold nothing past two.
+    public const int NetHeldChunksTrim = 32_768;
+    public const int NetHeldChunksReach = StreamingConfig.ChunkRadius * 3;
     // The shortest step a world hosted from the game simulates at (HostTickPacer), however fast the game draws...
     public const double HostTickSeconds = 1.0 / 60.0;
     // ...and how much shorter than it a frame still counts as a full step, so vsync or limiter jitter around 60 fps

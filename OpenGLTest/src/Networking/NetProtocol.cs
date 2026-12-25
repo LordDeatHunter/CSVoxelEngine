@@ -691,11 +691,20 @@ public static class NetFraming
 
     public static void WriteFrame(Stream stream, ReadOnlySpan<byte> payload)
     {
-        Span<byte> length = stackalloc byte[4];
-        BinaryPrimitives.WriteInt32LittleEndian(length, payload.Length);
-        stream.Write(length);
-        stream.Write(payload);
+        // The length and the frame's start in one write: with no send delay each write is a packet of its own
+        Span<byte> head = stackalloc byte[FrameHeadBytes];
+        BinaryPrimitives.WriteInt32LittleEndian(head, payload.Length);
+        var first = Math.Min(payload.Length, FrameHeadBytes - sizeof(int));
+        payload[..first].CopyTo(head[sizeof(int)..]);
+        stream.Write(head[..(sizeof(int) + first)]);
+
+        // The rest in slices, each with the stream's whole write timeout: a slow link that still moves is not a dead one
+        for (var at = first; at < payload.Length; at += FrameSliceBytes)
+            stream.Write(payload.Slice(at, Math.Min(FrameSliceBytes, payload.Length - at)));
     }
+
+    private const int FrameHeadBytes = 1024;
+    private const int FrameSliceBytes = 16 * 1024;
 
     /// <summary>Reads one frame, or null at end of stream, on a bad length or on a short read.</summary>
     public static byte[]? ReadFrame(Stream stream)

@@ -228,6 +228,8 @@ public sealed class GameServer : IDisposable
             }
         }
 
+        // The track through a column comes with it
+        _streaming.ServeTerrain(_rails.SendColumn);
         _streaming.ServeLodRequests();
         _broadcasts.DrainCellJournal();
         _broadcasts.BroadcastFells();
@@ -344,9 +346,7 @@ public sealed class GameServer : IDisposable
                 break;
 
             case NetMessage.ColumnRequest:
-                // The track through a column comes with it
-                if (_streaming.OnColumnRequest(client, reader, out var columnX, out var columnZ))
-                    _rails.SendColumn(client, columnX, columnZ);
+                _streaming.OnColumnRequest(client, reader);
                 break;
 
             case NetMessage.LodRegionRequest:

@@ -6,7 +6,9 @@ using VoxelEngine.Saves;
 
 namespace VoxelEngine.Networking.ServerSide;
 
-/// <summary>Answers a client's streaming requests from the loaded world: chunks, column terrain and far-LOD regions, the regions queued, built one at a time on a pool thread and sent a bounded number of pages per Pump. Main thread only but for that build.</summary>
+/// <summary>Answers a client's streaming requests from the loaded world: chunks, column terrain and far-LOD regions, the
+/// regions queued, built one at a time on a pool thread and sent a bounded number of pages per Pump. All of it is paced by
+/// what the client's connection takes (<see cref="HasRoom"/>). Main thread only but for that build.</summary>
 internal sealed class StreamRequests
 {
     private readonly ServerState _state;
@@ -22,6 +24,9 @@ internal sealed class StreamRequests
     private Build? _build;
     private const int MaxQueueScanPerPump = 64;
     private const int MaxPagesPerPump = 8;
+
+    /// <summary>The waiting bytes from which a client is sent no more of the world for now.</summary>
+    internal long BulkQueueBytes { get; init; } = NetworkConfig.NetBulkQueueBytes;
 
     private sealed class Outbound(ClientConnection client, LodTransfer.Begin begin, byte[] bytes)
     {
@@ -68,36 +73,70 @@ internal sealed class StreamRequests
 
     internal void OnChunkRequest(ClientConnection client, PacketReader reader)
     {
-            var cx = reader.ReadInt();
-            var cy = reader.ReadInt();
-            var cz = reader.ReadInt();
-            if (client.IsBehind) return;
-            // Only loaded chunks are sent: a request never forces generation, so it cannot
-            // make the server build chunks it would not already have loaded around the players.
-            if (_state.World.GetChunkManager().TryCaptureChunk(cx, cy, cz, out var snapshot))
-                SendChunk(client, cx, cy, cz, snapshot);
+        client.Chunks.StartStreaming();
+        Ask(client, new TerrainRequests.Request(reader.ReadInt(), reader.ReadInt(), reader.ReadInt()));
     }
 
-    /// <summary>Serves column (cx, cz)'s terrain to a client; false when the client is too far behind to be sent it.</summary>
-    internal bool OnColumnRequest(ClientConnection client, PacketReader reader, out int cx, out int cz)
+    internal void OnColumnRequest(ClientConnection client, PacketReader reader)
     {
-            cx = reader.ReadInt();
-            cz = reader.ReadInt();
-            if (client.IsBehind) return false;
-            var (x, z) = (cx, cz);
-            // Exactly what this server's own mesher reads for the column (heights, water
-            // levels, corner climate) from the world's source - worldgen, or an imported map
-            // where it supplies the column - so a client derives nothing from worldgen.
-            _state.World.GetChunkManager().ColumnSource.TryGet(x, z, out var terrain);
-            client.Send(() =>
+        Ask(client, new TerrainRequests.Request(reader.ReadInt(), null, reader.ReadInt()));
+    }
+
+    private void Ask(ClientConnection client, TerrainRequests.Request request)
+    {
+        // Only on a connection that had a backlog of late: a fast one asks again because it unloaded the chunk
+        if (_state.Elapsed - client.BehindAt < NetworkConfig.NetTerrainRepeatSeconds
+            && client.Terrain.IsOnItsWay(request, _state.Elapsed)) return;
+        client.Terrain.Add(request);
+    }
+
+    /// <summary>
+    /// Answers the waiting chunk and column requests of every client whose connection keeps up. A chunk is captured only
+    /// as it is queued, so every later cell change goes out after it. <paramref name="columnServed"/> sends what else
+    /// belongs to a column.
+    /// </summary>
+    internal void ServeTerrain(Action<ClientConnection, int, int> columnServed)
+    {
+        foreach (var client in _state.Clients.Values)
+            while (HasRoom(client) && client.Terrain.TryTake(out var request))
             {
-                using var writer = new PacketWriter(NetMessage.ColumnTerrain);
-                writer.Write(x);
-                writer.Write(z);
-                writer.WriteBytes(ChunkNetCodec.EncodeColumn(terrain));
-                return writer.ToArray();
-            });
-            return true;
+                if (request.Y is { } y)
+                {
+                    // Only loaded chunks are sent: a request never forces generation, so it cannot
+                    // make the server build chunks it would not already have loaded around the players.
+                    if (!_state.World.GetChunkManager().TryCaptureChunk(request.X, y, request.Z, out var snapshot)) continue;
+                    SendChunk(client, request.X, y, request.Z, snapshot);
+                    client.Terrain.NoteSent(request, _state.Elapsed);
+                    continue;
+                }
+
+                SendColumn(client, request.X, request.Z);
+                client.Terrain.NoteSent(request, _state.Elapsed);
+                columnServed(client, request.X, request.Z);
+            }
+    }
+
+    private bool HasRoom(ClientConnection client)
+    {
+        if (client.WaitingBytes < BulkQueueBytes) return true;
+        client.BehindAt = _state.Elapsed;
+        return false;
+    }
+
+    private void SendColumn(ClientConnection client, int cx, int cz)
+    {
+        // Exactly what this server's own mesher reads for the column (heights, water
+        // levels, corner climate) from the world's source - worldgen, or an imported map
+        // where it supplies the column - so a client derives nothing from worldgen.
+        _state.World.GetChunkManager().ColumnSource.TryGet(cx, cz, out var terrain);
+        client.Send(() =>
+        {
+            using var writer = new PacketWriter(NetMessage.ColumnTerrain);
+            writer.Write(cx);
+            writer.Write(cz);
+            writer.WriteBytes(ChunkNetCodec.EncodeColumn(terrain));
+            return writer.ToArray();
+        });
     }
 
     internal void OnLodRegionRequest(ClientConnection client, PacketReader reader)
@@ -227,7 +266,7 @@ internal sealed class StreamRequests
             transfer.Client.LodLedger.Progress(_state.Elapsed);
         }
         var budget = MaxPagesPerPump;
-        while (budget-- > 0 && transfer.NextPage < transfer.Header.Pages)
+        while (budget-- > 0 && transfer.NextPage < transfer.Header.Pages && HasRoom(transfer.Client))
         {
             using var page = new PacketWriter(NetMessage.LodRegionPage);
             LodTransfer.WritePage(page, transfer.Header.Nonce, transfer.NextPage,
@@ -252,7 +291,8 @@ internal sealed class StreamRequests
             _lodQueue.RemoveFirst();
             _queuedNodes.Remove((client, level, rx, rz));
             if (!IsWanted(client, (level, rx, rz), nonce)) continue;
-            if (!client.LodLedger.Available)
+            // The chunks a client still waits for come before anything far away
+            if (!client.LodLedger.Available || client.Terrain.Count > 0)
             {
                 Enqueue(client, level, rx, rz, nonce);
                 continue;
@@ -342,6 +382,7 @@ internal sealed class StreamRequests
         // An untouched pebble pile goes out as the explicit pile it is (the client cannot compute it). Resolved here, as
         // it reads the world's seed; the packing reads only the snapshot
         var resolved = WireCellState.ResolveChunk(snapshot, cx, cy, cz);
+        client.Chunks.Add(cx, cy, cz);
         client.Send(() =>
         {
             using var writer = new PacketWriter(NetMessage.ChunkData);

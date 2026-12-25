@@ -122,6 +122,27 @@ public sealed class ClientChunkStreamerTests
         Assert.Equal(asked.Count, asked.Distinct().Count());
     }
 
+    /// <summary>A server that answers slowly is not asked for the whole sphere: only so many chunks are ever on their way,
+    /// and each one that arrives makes room for the next.</summary>
+    [Fact]
+    public void ASlowServerIsAskedForNoMoreThanItsShareAhead()
+    {
+        var manager = new ChunkManager(null!);
+        var asked = new List<Vector3>();
+        var streamer = new ClientChunkStreamer(manager, (x, y, z) => asked.Add(new Vector3(x, y, z)), (_, _) => { });
+
+        for (var count = -1; count != asked.Count;)
+        {
+            count = asked.Count;
+            streamer.Update(Vector3.Zero, 0);
+        }
+        Assert.Equal(NetworkConfig.NetChunkRequestsInFlight, asked.Count);
+
+        manager.Chunks[asked[0]] = new Chunk(null!, asked[0], generateBlockData: false);
+        streamer.Update(Vector3.Zero, 0);
+        Assert.Equal(NetworkConfig.NetChunkRequestsInFlight + 1, asked.Count);
+    }
+
     /// <summary>Once every chunk is loaded or asked for the streamer goes quiet, and what reopens a gap makes it ask again:
     /// an unanswered request after the resend delay, and an unloaded chunk at once.</summary>
     [Fact]

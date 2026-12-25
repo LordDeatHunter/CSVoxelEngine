@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
+using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
@@ -29,6 +30,8 @@ internal sealed class ServerBroadcasts
     // flow, decay, felling), drained and broadcast in batches.
     private readonly ConcurrentQueue<NetCellChange> _cellJournal = new();
     private readonly Dictionary<(int X, int Y, int Z), (ushort Id, byte State)> _cellCoalesce = new();
+    private readonly List<NetCellChange> _cellResolved = [];
+    private readonly List<NetCellChange> _cellsFor = [];
     private const int MaxCellChangesPerBroadcast = 8192;
 
     // Stable network ids for the live mobs and drops, keyed by object identity (reference equality).
@@ -369,19 +372,28 @@ internal sealed class ServerBroadcasts
         _cellJournal.Enqueue(new NetCellChange(x, y, z, id, state));
 
     /// <summary>
-    /// Broadcasts every campfire, quern, kiln and cast mold the server runs, which the clients draw
-    /// in place of their own. It goes out even with none (a few dozen bytes), since it is also what undoes a
-    /// client's station prediction the server refused.
+    /// Sends every campfire, quern, kiln and cast mold the server runs, which the clients draw
+    /// in place of their own, to each client that is due it (<see cref="StationFeed"/>) and whose connection keeps up.
+    /// It goes out even with none (a few dozen bytes), since it is also what undoes a client's station prediction the
+    /// server refused.
     /// </summary>
     internal void BroadcastStations()
     {
         using var writer = new PacketWriter(NetMessage.StationState);
         _state.World.WriteStations(writer);
-        _state.Broadcast(writer.ToArray());
+        var snapshot = writer.ToArray();
+        foreach (var client in _state.Clients.Values)
+        {
+            // One left out here gets the newest snapshot once its connection caught up
+            if (client.WaitingBytes >= NetworkConfig.NetBulkQueueBytes || !client.Stations.IsDue(snapshot, _state.Elapsed))
+                continue;
+            client.Send(snapshot);
+            client.Stations.Sent(snapshot, _state.Elapsed);
+        }
     }
 
-    // Coalesces this frame's journaled writes by cell (the last write wins) and sends one
-    // BlockChanges batch; a burst past the cap leaves the rest for the next frame.
+    // Coalesces this frame's journaled writes by cell (the last write wins) and sends each client one
+    // BlockChanges batch of those in chunks it holds; a burst past the cap leaves the rest for the next frame.
     internal void DrainCellJournal()
     {
         if (_cellJournal.IsEmpty)
@@ -398,13 +410,28 @@ internal sealed class ServerBroadcasts
         if (_cellCoalesce.Count == 0)
             return;
 
-        using var writer = new PacketWriter(NetMessage.BlockChanges);
-        writer.Write(_cellCoalesce.Count);
+        _cellResolved.Clear();
         foreach (var (cell, value) in _cellCoalesce)
-            NetCellChangeCodec.Write(writer, new NetCellChange(cell.X, cell.Y, cell.Z, value.Id,
+            _cellResolved.Add(new NetCellChange(cell.X, cell.Y, cell.Z, value.Id,
                 WireCellState.Resolve(cell.X, cell.Y, cell.Z, value.Id, value.State)));
-
-        _state.Broadcast(writer.ToArray());
         _cellCoalesce.Clear();
+
+        foreach (var client in _state.Clients.Values)
+            SendCellChanges(client);
+    }
+
+    private void SendCellChanges(ClientConnection client)
+    {
+        _cellsFor.Clear();
+        foreach (var change in _cellResolved)
+            if (client.Chunks.MayHold(change.X >> Chunk.SizeShift, change.Y >> Chunk.SizeShift, change.Z >> Chunk.SizeShift))
+                _cellsFor.Add(change);
+        if (_cellsFor.Count == 0) return;
+
+        using var writer = new PacketWriter(NetMessage.BlockChanges);
+        writer.Write(_cellsFor.Count);
+        foreach (var change in _cellsFor)
+            NetCellChangeCodec.Write(writer, change);
+        client.Send(writer.ToArray());
     }
 }

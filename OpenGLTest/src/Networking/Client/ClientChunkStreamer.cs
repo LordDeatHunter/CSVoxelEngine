@@ -11,7 +11,7 @@ namespace VoxelEngine.Networking.Client;
 /// <summary>
 /// Drives a multiplayer client's chunk loading from the server instead of worldgen: each update it
 /// asks the server for the chunks around the camera that are not loaded yet (distance-ordered, a
-/// bounded number per update, re-asked until they arrive) and, with every chunk it asks for, for
+/// bounded number per update and ahead of their answers, re-asked until they arrive) and, with every chunk it asks for, for
 /// the 3x3 chunk columns around it. A column carries the terrain the mesher reads beyond the blocks
 /// (<see cref="ColumnTerrain"/>: heights, water levels and corner climate), and column requests are
 /// re-sent like chunk requests until they are answered. Incoming <c>ChunkData</c>/<c>ColumnTerrain</c>
@@ -95,10 +95,12 @@ public sealed class ClientChunkStreamer : IColumnSource
         PruneStale();
     }
 
-    // Asks for the missing chunks around the center until the budget runs out or the sphere is covered
+    // Asks for the missing chunks around the center until the budget runs out, enough are on their way or the sphere is
+    // covered. Without the second bound a slow connection is asked for the whole sphere over and over
     private void RequestMissing(int camX, int camY, int camZ)
     {
         var budget = MaxChunkRequestsPerUpdate;
+        var inFlight = 0;
         var firstDue = double.PositiveInfinity;
         for (var i = _loadedPrefix; i < Offsets.Length; i++)
         {
@@ -112,8 +114,9 @@ public sealed class ClientChunkStreamer : IColumnSource
                 continue;
             }
 
-            if (budget <= 0)
+            if (budget <= 0 || inFlight >= NetworkConfig.NetChunkRequestsInFlight)
                 return;
+            inFlight++;
 
             if (_chunkAsked.TryGetValue((cx, cy, cz), out var asked) && _time - asked < ResendSeconds)
             {

@@ -37,7 +37,7 @@ public sealed class LodPagedEditLoopbackTests
             var data = Fixture(level, x, z, ++builds);
             originals.Add(data);
             return data;
-        });
+        }) { BulkQueueBytes = long.MaxValue };
         using var first = await Peer.Connect(state, server, 1, (0, 0, 0));
         using var second = await Peer.Connect(state, server, 2, (0, 0, 0));
 
@@ -116,7 +116,7 @@ public sealed class LodPagedEditLoopbackTests
             var data = Fixture(level, x, z, ++builds);
             originals.Add(data);
             return data;
-        });
+        }) { BulkQueueBytes = long.MaxValue };
         var serverLod = new LodManager();
         var serverChunks = new ChunkManager(null!);
         serverLod.ColumnRecordChanged += server.OnColumnRecordChanged;

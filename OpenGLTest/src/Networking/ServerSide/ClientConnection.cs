@@ -15,6 +15,7 @@ internal sealed class ClientConnection
 {
     private readonly OutboundQueue _outbound;
     private Thread? _reader;
+    private volatile bool _closing;
     private long _lastInboundAt = Environment.TickCount64;
 
     internal ClientConnection(TcpClient tcp, int id, ConcurrentQueue<Inbound> inbound)
@@ -24,7 +25,11 @@ internal sealed class ClientConnection
         Stream = tcp.GetStream();
         Remote = tcp.Client.RemoteEndPoint?.ToString() ?? "?";
         // A failed write queues this connection's removal: safe from any thread, and while Pump walks the client table
-        _outbound = new OutboundQueue(tcp, $"net-write-{id}", () => inbound.Enqueue(new Inbound(this, null)));
+        _outbound = new OutboundQueue(tcp, $"net-write-{id}", failure =>
+        {
+            if (!_closing) Log.Warn($"net: sending to {Name} (#{id}) failed: {failure.Message}");
+            inbound.Enqueue(new Inbound(this, null));
+        });
     }
 
     public int Id { get; }
@@ -36,6 +41,18 @@ internal sealed class ClientConnection
 
     /// <summary>Set by <see cref="PlayerSessions.RemoveClient"/>; main thread only.</summary>
     public bool Removed { get; set; }
+
+    /// <summary>The chunks and columns this client waits for (main thread only).</summary>
+    internal TerrainRequests Terrain { get; } = new();
+
+    /// <summary>The server clock when this connection last had no room for more of the world (main thread only).</summary>
+    internal double BehindAt { get; set; } = double.NegativeInfinity;
+
+    /// <summary>The chunks this client was sent (main thread only).</summary>
+    internal HeldChunks Chunks { get; } = new();
+
+    /// <summary>When this client is due a station snapshot (main thread only).</summary>
+    internal StationFeed Stations { get; } = new();
 
     /// <summary>Far-LOD regions queued for this connection (main thread only).</summary>
     internal LodTransferCredit LodLedger { get; } = new();
@@ -61,12 +78,16 @@ internal sealed class ClientConnection
     /// read only what it was handed: nothing of the live world.</summary>
     public void Send(Func<byte[]> pack) => _outbound.Add(null, pack);
 
-    /// <summary>Whether so many frames wait to be written that the client's stream requests are better left to its
-    /// resend.</summary>
-    internal bool IsBehind => _outbound.Count >= NetworkConfig.NetMaxQueuedFrames;
+    /// <summary>Bytes queued and not written yet. The streamed world is only added while few wait
+    /// (<see cref="StreamRequests"/>), so chat and the players' moves never stand behind a long line of chunks.</summary>
+    internal long WaitingBytes => _outbound.WaitingBytes;
 
     /// <summary>Stops sending; the socket closes once the frames already queued went out.</summary>
-    public void Close() => _outbound.Complete();
+    public void Close()
+    {
+        _closing = true;
+        _outbound.Complete();
+    }
 
     /// <summary>Waits for a closed connection's last frames, at most <paramref name="milliseconds"/>.</summary>
     internal void WaitForLastFrames(int milliseconds) => _outbound.Join(milliseconds);

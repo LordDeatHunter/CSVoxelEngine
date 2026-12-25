@@ -82,6 +82,8 @@ internal sealed class ServerTransport
                 // A stalled peer must not freeze the main thread inside a blocking write: past the
                 // timeout the send throws and the connection is faulted and removed.
                 tcp.SendTimeout = NetworkConfig.NetSendTimeoutMs;
+                // The system would grow this to megabytes on a slow link, and everything in it goes out before a chat line
+                tcp.SendBufferSize = NetworkConfig.NetSendBufferBytes;
                 client = new ClientConnection(tcp, Interlocked.Increment(ref _nextId), _inbound);
                 client.Stream.WriteTimeout = NetworkConfig.NetSendTimeoutMs;
             }

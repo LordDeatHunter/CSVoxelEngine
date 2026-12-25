@@ -10,16 +10,18 @@ namespace VoxelEngine.Networking.ServerSide;
 /// chunk ever holds the server's frame. The thread starts with the first frame and closes the socket once the queue is
 /// completed and written out, so a message sent just before a kick still arrives.
 /// </summary>
-internal sealed class OutboundQueue(TcpClient tcp, string name, Action fault)
+internal sealed class OutboundQueue(TcpClient tcp, string name, Action<Exception> fault)
 {
     private readonly BlockingCollection<(byte[]? Payload, Func<byte[]>? Pack)> _frames = new(new ConcurrentQueue<(byte[]?, Func<byte[]>?)>());
     private readonly NetworkStream _stream = tcp.GetStream();
     private readonly object _gate = new();
     private Thread? _writer;
     private bool _completed;
+    private long _waitingBytes;
 
-    /// <summary>Frames not written yet.</summary>
-    internal int Count => _frames.Count;
+    /// <summary>Bytes not written yet, a frame still to be packed counting as
+    /// <see cref="NetworkConfig.NetPackedFrameBytes"/>.</summary>
+    internal long WaitingBytes => Interlocked.Read(ref _waitingBytes);
 
     /// <summary>Queues a frame, given as its bytes or as the work that packs them on the writer thread (which must read
     /// nothing the main thread writes). Dropped once the queue is completed.</summary>
@@ -28,6 +30,7 @@ internal sealed class OutboundQueue(TcpClient tcp, string name, Action fault)
         lock (_gate)
         {
             if (_completed) return;
+            Interlocked.Add(ref _waitingBytes, SizeOf(payload));
             _frames.Add((payload, pack));
             if (_writer != null) return;
             _writer = new Thread(WriteLoop) { IsBackground = true, Name = name };
@@ -55,16 +58,21 @@ internal sealed class OutboundQueue(TcpClient tcp, string name, Action fault)
         try
         {
             foreach (var (payload, pack) in _frames.GetConsumingEnumerable())
+            {
                 NetFraming.WriteFrame(_stream, payload ?? pack!());
+                Interlocked.Add(ref _waitingBytes, -SizeOf(payload));
+            }
         }
         catch (Exception e) when (e is System.IO.IOException or SocketException or ObjectDisposedException or InvalidOperationException)
         {
             // A failed or timed-out write leaves the stream in an unknown state: nothing more goes out
-            fault();
+            fault(e);
         }
 
         CloseSocket();
     }
+
+    private static long SizeOf(byte[]? payload) => payload?.Length ?? NetworkConfig.NetPackedFrameBytes;
 
     private void CloseSocket()
     {
