@@ -21,13 +21,25 @@ public sealed class ChatLogLayout
     /// <summary>The lines of the last <see cref="Build"/>: [0] is the newest and sits at the bottom.</summary>
     public IReadOnlyList<ChatLogLine> Lines => _lines;
 
-    /// <summary>The text a message shows: "Sender: Text" for a player's line, the text alone otherwise.</summary>
-    public static string DisplayText(in ChatMessage message) =>
-        message.Kind == ChatKind.Player ? $"{message.Sender}: {message.Text}" : message.Text;
+    /// <summary>What stands before the server's own words.</summary>
+    public const string ServerPrefix = "[Server] ";
+
+    /// <summary>The text a message shows: "Sender: Text" for a player's line, "[Server] Text" for the server's own, the
+    /// text alone otherwise.</summary>
+    public static string DisplayText(in ChatMessage message) => message.Kind switch
+    {
+        ChatKind.Player => $"{message.Sender}: {message.Text}",
+        ChatKind.Server => ServerPrefix + message.Text,
+        _ => message.Text,
+    };
 
     /// <summary>Where the message's <see cref="ChatMessage.Text"/> starts inside its <see cref="DisplayText"/>.</summary>
-    public static int TextOffset(in ChatMessage message) =>
-        message.Kind == ChatKind.Player ? message.Sender.Length + 2 : 0;
+    public static int TextOffset(in ChatMessage message) => message.Kind switch
+    {
+        ChatKind.Player => message.Sender.Length + 2,
+        ChatKind.Server => ServerPrefix.Length,
+        _ => 0,
+    };
 
     /// <summary>
     /// Lays the log out for <paramref name="view"/> on a <paramref name="screen"/>-sized canvas: walks the messages newest

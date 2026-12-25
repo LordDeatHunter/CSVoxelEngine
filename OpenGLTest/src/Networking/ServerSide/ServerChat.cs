@@ -1,3 +1,4 @@
+using System;
 using VoxelEngine.Commands;
 using VoxelEngine.UI.Hud;
 
@@ -13,9 +14,12 @@ internal sealed class ServerChat
     internal ServerChat(ServerState state, ServerBroadcasts broadcasts)
     {
         _state = state;
-        _host = new ServerCommandHost(state, broadcasts, BroadcastSystem,
+        _host = new ServerCommandHost(state, broadcasts, Announce, Say, Stop,
             new ServerOperators(state, (client, text) => SendSystem(client, text, null)));
     }
+
+    /// <summary>What <c>/stop</c> does; null (a world hosted from the game) refuses it.</summary>
+    internal Action? StopRequested { get; set; }
 
     internal void OnChatSend(ClientConnection client, PacketReader reader)
     {
@@ -50,6 +54,33 @@ internal sealed class ServerChat
             (text, link) => SendSystem(client, text, link)));
         Log.WriteLine($"command: <{client.Name}> {line}");
     }
+
+    /// <summary>
+    /// Runs one line typed in the dedicated server's terminal, with or without its leading <c>/</c>: it has every right,
+    /// but is no player and stands nowhere, so what needs either is refused. Answers go to <paramref name="reply"/> and
+    /// the reason a line did not run to <paramref name="warn"/>.
+    /// </summary>
+    internal void RunConsoleLine(string line, Action<string> reply, Action<string> warn)
+    {
+        if (string.IsNullOrWhiteSpace(line)) return;
+        _commands.Execute(line, new CommandSource("Server", CommandPermission.Console, null, null, _host,
+            (text, _) => reply(text)) { Warn = warn });
+    }
+
+    // What a command tells everyone is in the terminal too
+    private void Announce(string text)
+    {
+        BroadcastSystem(text);
+        Log.WriteLine($"chat: {text}");
+    }
+
+    private void Say(string text)
+    {
+        BroadcastChat(ChatKind.Server, "", text);
+        Log.WriteLine($"chat: {ChatLogLayout.ServerPrefix}{text}");
+    }
+
+    private void Stop() => (StopRequested ?? throw new CommandException("This server is closed from the host's game"))();
 
     private static void SendSystem(ClientConnection client, string text, ChatLink? link)
     {

@@ -73,6 +73,12 @@ public interface ICommandHost
     /// <summary>A system line every player sees.</summary>
     void Announce(string text);
 
+    /// <summary>A line every player sees as the server's own (<c>/say</c>). A host that is no server refuses.</summary>
+    void Say(string text) => throw new CommandException(CommandDispatcher.MultiplayerOnlyReply);
+
+    /// <summary>Asks the dedicated server to save and shut down (<c>/stop</c>). Any other host refuses.</summary>
+    void StopServer() => throw new CommandException("There is no server to stop here");
+
     /// <summary>The server's operator list for <c>/op</c> and <c>/deop</c>; null in singleplayer, which has none (so
     /// those commands do not exist there).</summary>
     IOperatorAdmin? Operators { get; }

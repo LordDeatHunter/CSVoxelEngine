@@ -16,6 +16,9 @@ public sealed class CommandDispatcher
     /// <summary>The answer to a node the source may not use.</summary>
     public const string OperatorsOnly = "That command is for operators only";
 
+    /// <summary>The answer to a player who runs a command of the server's terminal.</summary>
+    public const string ConsoleOnly = "That command only works in the server's own terminal";
+
     /// <summary>The answer to a multiplayer-only command run in singleplayer.</summary>
     public const string MultiplayerOnlyReply = "That command is only available in multiplayer";
 
@@ -65,23 +68,23 @@ public sealed class CommandDispatcher
         var tokens = Tokenize(line.AsSpan().Trim().TrimStart('/'));
         if (tokens.Count == 0)
         {
-            source.Reply("Type /help for the list of commands", null);
+            source.Refuse("Type /help for the list of commands");
             return;
         }
         var root = FindRoot(tokens[0]);
         if (root == null)
         {
-            source.Reply($"Unknown command /{tokens[0]}. Type /help for the list", null);
+            source.Refuse($"Unknown command /{tokens[0]}. Type /help for the list");
             return;
         }
         if (!source.Has(root))
         {
-            source.Reply(MultiplayerOnlyReply, null);
+            source.Refuse(MultiplayerOnlyReply);
             return;
         }
         if (!source.Allows(root.Permission))
         {
-            source.Reply(OperatorsOnly, null);
+            source.Refuse(root.Permission == CommandPermission.Console ? ConsoleOnly : OperatorsOnly);
             return;
         }
 
@@ -94,14 +97,14 @@ public sealed class CommandDispatcher
             var next = Step(node, tokens, ref index, source, ref permission, context, out var error);
             if (next == null)
             {
-                source.Reply(error ?? "Usage: " + Usage(root, source), null);
+                source.Refuse(error ?? "Usage: " + Usage(root, source));
                 return;
             }
             node = next;
         }
         if (node.Handler == null)
         {
-            source.Reply("Usage: " + Usage(root, source), null);
+            source.Refuse("Usage: " + Usage(root, source));
             return;
         }
         try
@@ -110,7 +113,7 @@ public sealed class CommandDispatcher
         }
         catch (CommandException e)
         {
-            source.Reply(e.Message, null);
+            source.Refuse(e.Message);
         }
     }
 
@@ -188,7 +191,7 @@ public sealed class CommandDispatcher
                 return child;
             }
             if (child is not ArgumentNode argument) continue;
-            var count = argument.Type.TokenCount;
+            var count = argument.Type.TakesRest ? tokens.Count - index : argument.Type.TokenCount;
             if (index + count > tokens.Count)
             {
                 cutShort |= argument.Type.CouldStart(CollectionsMarshal.AsSpan(tokens)[index..]);

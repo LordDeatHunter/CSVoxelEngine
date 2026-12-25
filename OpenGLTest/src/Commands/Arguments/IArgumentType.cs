@@ -14,10 +14,14 @@ public interface IArgumentType
     /// <summary>How many space-separated tokens the argument reads (coordinates read three).</summary>
     int TokenCount => 1;
 
+    /// <summary>Whether the argument reads every token left on the line (at least one) instead: free text.</summary>
+    bool TakesRest => false;
+
     /// <summary>How the argument shows in a usage line.</summary>
     string Syntax(string name) => $"<{name}>";
 
-    /// <summary>Resolves exactly <see cref="TokenCount"/> tokens, or says why they do not fit.</summary>
+    /// <summary>Resolves exactly <see cref="TokenCount"/> tokens (every one left when it <see cref="TakesRest"/>), or says
+    /// why they do not fit.</summary>
     bool TryParse(ReadOnlySpan<string> tokens, CommandSource source, out object value, out string error);
 
     /// <summary>Whether <paramref name="tokens"/> (fewer than <see cref="TokenCount"/>) can begin this argument, so

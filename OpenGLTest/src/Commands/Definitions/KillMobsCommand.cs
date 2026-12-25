@@ -9,11 +9,11 @@ public static class KillMobsCommand
         Cmd.Literal("killmobs").Alias("butcher").Requires(CommandPermission.Operator)
             .Describe("Kill every creature, those near you, or every one of a kind")
             .Then(Cmd.Literal("all").Executes(c => Kill(c, MobSelector.All)))
-            .Then(Radius().Executes(c => Kill(c, new MobSelector(null, c.Source.Feet, c.Get<int>("radius")))))
+            .Then(Radius().Executes(c => Kill(c, new MobSelector(null, c.Feet, c.Get<int>("radius")))))
             .Then(Arg.Entity("entity")
                 .Executes(c => Kill(c, MobSelector.All with { Kind = c.Get<string>("entity") }))
                 .Then(Radius().Executes(c =>
-                    Kill(c, new MobSelector(c.Get<string>("entity"), c.Source.Feet, c.Get<int>("radius")))))));
+                    Kill(c, new MobSelector(c.Get<string>("entity"), c.Feet, c.Get<int>("radius")))))));
 
     private static ArgumentNode Radius() => Arg.Int("radius", 1, CommandConfig.KillMobsMaxRadius);
 

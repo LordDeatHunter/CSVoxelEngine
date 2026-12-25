@@ -132,6 +132,12 @@ public sealed class GameServer : IDisposable
     /// </summary>
     public OperatorList Operators { get => _state.Operators; set => _state.Operators = value; }
 
+    /// <summary>What <c>/stop</c> does: the dedicated server's shutdown. Null (a world hosted from the game) refuses it.</summary>
+    public Action? StopRequested { get => _chat.StopRequested; set => _chat.StopRequested = value; }
+
+    /// <summary>Main thread: runs one line typed in the dedicated server's terminal (<see cref="ServerChat.RunConsoleLine"/>).</summary>
+    public void RunConsoleLine(string line, Action<string> reply, Action<string> warn) => _chat.RunConsoleLine(line, reply, warn);
+
     /// <summary>
     /// Whether the player joining as <paramref name="name"/> is an operator, and so may be creative. A
     /// player's creative flag (requested through the flags of its <see cref="NetMessage.PlayerState"/>,

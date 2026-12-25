@@ -984,6 +984,59 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ALocateCommandIsRefusedToAPlayerWhoIsNoOperator()
+    {
+        using var guest = Connect("Guest");
+        SendLine(guest, "/locate tower");
+
+        AwaitSystemLine(guest, m => m.Text == CommandDispatcher.OperatorsOnly && m.Link == null);
+    }
+
+    [Fact]
+    public void TheTerminalSpeaksToEveryoneAsTheServerAndAnswersOnlyItselfWhenALineNeedsAPlayer()
+    {
+        using var client = Connect("Listener");
+        var replies = new List<string>();
+        var warnings = new List<string>();
+        void Type(string line) => _server.RunConsoleLine(line, replies.Add, warnings.Add);
+
+        Type("locate tower");
+        Type("tp Listener ~ ~5 ~");
+        Assert.Equal([CommandContext.NeedsPlayer, CommandContext.NeedsPlayer], warnings);
+
+        // With and without the slash, and the whole rest of the line
+        Type("say back in five minutes");
+        Type("/say bye");
+        var inbox = InboxOf(client);
+        var sw = Stopwatch.StartNew();
+        while (inbox.Chat.Count(m => m.Kind == ChatKind.Server) < 2 && sw.Elapsed.TotalSeconds < 15)
+        {
+            PumpFor(0.02);
+            inbox.Drain(client);
+        }
+        Assert.Equal(["back in five minutes", "bye"], inbox.Chat.Where(m => m.Kind == ChatKind.Server).Select(m => m.Text));
+        Assert.DoesNotContain(inbox.Chat, m => m.Text == CommandContext.NeedsPlayer);
+        Assert.Equal(2, warnings.Count);
+    }
+
+    [Fact]
+    public void OnlyTheTerminalStopsTheServer()
+    {
+        var stops = 0;
+        _server.StopRequested = () => stops++;
+        _server.Operators.Add("Admin");
+        using var admin = Connect("Admin");
+
+        SendLine(admin, "/quit");
+        AwaitSystemLine(admin, m => m.Text == CommandDispatcher.ConsoleOnly);
+        Assert.Equal(0, stops);
+
+        _server.RunConsoleLine("stop", _ => { }, _ => { });
+        _server.RunConsoleLine("quit", _ => { }, _ => { });
+        Assert.Equal(2, stops);
+    }
+
+    [Fact]
     public void ASeedCommandAnswersAClientWithTheServersSeed()
     {
         using var client = Connect("Curious");

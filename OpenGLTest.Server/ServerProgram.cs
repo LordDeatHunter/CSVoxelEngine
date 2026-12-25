@@ -17,7 +17,8 @@ namespace VoxelEngine.Server;
 /// <summary>
 /// The dedicated server's entry point: loads content headlessly, asks which saved world to host (or
 /// creates a new one), asks for a port, then runs a headless <see cref="World"/> with a
-/// <see cref="GameServer"/> until Ctrl+C or a typed <c>stop</c>. The world is saved on shutdown
+/// <see cref="GameServer"/> until Ctrl+C or a typed <c>stop</c>, running every other line typed in its terminal as a
+/// command (<see cref="ServerConsole"/>). The world is saved on shutdown
 /// exactly like a game world, so a server session persists its edits. Only the operators may turn
 /// creative on (<see cref="GameServer.Operators"/>): the players named by each <c>--op &lt;name&gt;</c>
 /// argument (repeatable), by the hosted world folder's <see cref="OperatorList.FileName"/>, a JSON
@@ -79,7 +80,11 @@ public static class ServerProgram
         Console.WriteLine($"Serving '{world.Name}' (seed {world.Seed}) on port {server.BoundPort} (IPv4 and IPv6).");
         Console.WriteLine(SourceLine(source));
         Console.WriteLine(CreativeLine(operators));
-        Console.WriteLine("Type 'stop' or press Ctrl+C to shut down.");
+#if DEBUG
+        Console.WriteLine("This is a Debug build: the world loads several times slower for every player. Build and run the "
+                          + "server with -c Release.");
+#endif
+        Console.WriteLine("Type commands here while it runs: 'help' lists them, 'say <text>' writes in the chat, 'stop' shuts down.");
 
         var stop = new ManualResetEventSlim(false);
         // Set by the main loop's finally once the world is saved, so a shutdown signal can wait
@@ -116,8 +121,9 @@ public static class ServerProgram
             }
         }
 
-        var input = new Thread(() => ReadStop(stop)) { IsBackground = true, Name = "server-stdin" };
-        input.Start();
+        server.StopRequested = stop.Set;
+        var console = new ServerConsole(Console.In);
+        console.Start();
 
         try
         {
@@ -129,6 +135,7 @@ public static class ServerProgram
                 last = now;
                 delta = Math.Clamp(delta, 0.0, 0.25);
 
+                console.Drain(line => server.RunConsoleLine(line, Log.WriteLine, Log.Warn));
                 server.UpdateWorld(delta);
                 server.Pump(delta);
                 Thread.Sleep(1);
@@ -146,26 +153,6 @@ public static class ServerProgram
             stopped.Set();
             foreach (var registration in signals)
                 registration.Dispose();
-        }
-    }
-
-    private static void ReadStop(ManualResetEventSlim stop)
-    {
-        try
-        {
-            string? line;
-            while (!stop.IsSet && (line = Console.ReadLine()) != null)
-            {
-                if (line.Trim().Equals("stop", StringComparison.OrdinalIgnoreCase)
-                    || line.Trim().Equals("quit", StringComparison.OrdinalIgnoreCase))
-                {
-                    stop.Set();
-                    return;
-                }
-            }
-        }
-        catch (IOException)
-        {
         }
     }
 

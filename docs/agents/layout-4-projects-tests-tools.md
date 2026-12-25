@@ -47,6 +47,7 @@ OpenGLTest.Server/                    # the dedicated CLI server (see "Multiple 
   VoxelEngine.Server.csproj           # the project file (references the game project)
   GlobalUsings.cs                     # VoxelEngine.Core and VoxelEngine.Config
   ServerProgram.cs                    # content load, world/port prompts, ServerLaunch, the tick loop and the signals
+  ServerConsole.cs                    # the lines typed in the terminal: read on a thread, run as commands by the loop
 OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): grows every tree species step by step
                                       #   over flat ground (DevStudio's TREES setup) and writes per-step cell
                                       #   diffs; CI runs it before the wiki build (`dotnet run --project

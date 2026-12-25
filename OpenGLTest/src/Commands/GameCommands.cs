@@ -25,6 +25,8 @@ public static class GameCommands
         LocateCommand.Register(dispatcher);
         SeedCommand.Register(dispatcher);
         OperatorCommands.Register(dispatcher);
+        SayCommand.Register(dispatcher);
+        StopCommand.Register(dispatcher);
         return dispatcher;
     }
 }

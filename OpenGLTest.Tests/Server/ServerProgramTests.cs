@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using VoxelEngine.Saves;
 using VoxelEngine.Server;
@@ -13,6 +14,18 @@ public sealed class ServerProgramTests : System.IDisposable
     {
         if (Directory.Exists(_root))
             Directory.Delete(_root, recursive: true);
+    }
+
+    [Fact]
+    public void TheTerminalsLinesAreHandedOutOnceInTheOrderTheyWereTyped()
+    {
+        var console = new ServerConsole(new StringReader("say hi\nstop\n"));
+        console.Read();
+        var run = new List<string>();
+        console.Drain(run.Add);
+        console.Drain(run.Add);
+
+        Assert.Equal(["say hi", "stop"], run);
     }
 
     [Fact]

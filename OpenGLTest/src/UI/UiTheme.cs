@@ -60,6 +60,8 @@ public static class UiTheme
     public static readonly Rgba DangerRed = new(230, 110, 110);
     /// <summary>A clickable chat link (the <c>/locate</c> coordinates), drawn underlined.</summary>
     public static readonly Rgba LinkBlue = new(110, 180, 255);
+    /// <summary>The server's own words in the chat (<c>/say</c>).</summary>
+    public static readonly Rgba ServerViolet = new(206, 150, 255);
     public static readonly Rgba TextDim = Rgba.Gray(0.55f, 1f);
     /// <summary>A block's or item's description on its hover tooltip: a pale parchment, quieter than the stats.</summary>
     public static readonly Rgba DescriptionTint = new(196, 186, 150);

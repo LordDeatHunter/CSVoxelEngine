@@ -265,12 +265,12 @@ OpenGLTest/
                                #   IntArgument, NumberArgument, CoordinatesArgument (x y z with ~), PlayerArgument (exact or
                                #   unique prefix), PlayerNameArgument (any name, online or not), EntityArgument (EntityRegistry),
                                #   ItemArgument (block/ and item/ pinned names, TryResolve; ContentItem), CommandNameArgument
-                               #   (/help's)
+                               #   (/help's), TextArgument (the rest of the line)
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, MistCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   KillMobsCommand (/killmobs, alias /butcher), TamedCommand (/tamed summon),
                                #   LocateCommand (Tower, Volcano, Den, Grove, Outpost, Railway, BasaltRuin, OilPool: the linked /locate answers), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
-                               #   multiplayer-only)
+                               #   multiplayer-only), SayCommand (/say, the server's own chat line), StopCommand (/stop, /quit: the server's terminal only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
       CoastConfig.cs           # the Dynamic coasts: shore band and noise, low cliffs, offshore feature sites and shapes

@@ -13,6 +13,8 @@ public enum ChatKind
 {
     Player,
     System,
+    /// <summary>The server's own words (<c>/say</c>).</summary>
+    Server,
 }
 
 /// <summary>One line in the chat log: who sent it, its text and, optionally, a clickable span of that text whose click

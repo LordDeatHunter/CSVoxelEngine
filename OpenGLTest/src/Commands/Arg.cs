@@ -25,6 +25,9 @@ public static class Arg
     /// <summary>A player's name, online or not; the value is the <see cref="string"/> as typed.</summary>
     public static ArgumentNode PlayerName(string name) => new(name, new PlayerNameArgument());
 
+    /// <summary>The rest of the line as free text; the value is a <see cref="string"/>. Nothing can follow it.</summary>
+    public static ArgumentNode Text(string name) => new(name, new TextArgument());
+
     /// <summary>A registered entity kind; the value is its <see cref="string"/> name.</summary>
     public static ArgumentNode Entity(string name) => new(name, new EntityArgument());
 

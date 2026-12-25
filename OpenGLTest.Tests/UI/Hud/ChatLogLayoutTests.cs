@@ -31,6 +31,13 @@ public sealed class ChatLogLayoutTests
     }
 
     [Fact]
+    public void TheServersOwnWordsShowWithItsPrefixAndASystemLineWithout()
+    {
+        Assert.Equal(ChatLogLayout.ServerPrefix + "hello", ChatLogLayout.DisplayText(new ChatMessage(ChatKind.Server, "", "hello")));
+        Assert.Equal("hello", ChatLogLayout.DisplayText(new ChatMessage(ChatKind.System, "", "hello")));
+    }
+
+    [Fact]
     public void AClickOnALinksCharactersYieldsItsCommand()
     {
         const string text = "Nearest at [1, 2, 3] far";

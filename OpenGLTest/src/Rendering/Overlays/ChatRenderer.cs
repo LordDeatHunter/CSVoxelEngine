@@ -132,7 +132,13 @@ internal sealed class ChatRenderer
 
     private void DrawLine(in ChatLogLine line, ChatKind kind)
     {
-        var color = (kind == ChatKind.Player ? Rgba.White : AccentAmber).WithAlpha(line.Alpha);
+        var tint = kind switch
+        {
+            ChatKind.Player => Rgba.White,
+            ChatKind.Server => ServerViolet,
+            _ => AccentAmber,
+        };
+        var color = tint.WithAlpha(line.Alpha);
         var scale = _ui.CountScale;
         if (!line.HasLink)
         {

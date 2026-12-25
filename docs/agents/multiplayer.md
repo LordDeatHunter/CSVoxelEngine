@@ -27,7 +27,12 @@ acquisition. New server worlds persist Dynamic; old worlds with no terrain field
 Generated fallback chunks of an imported world use its saved profile, while the source's supplied
 chunks are unchanged. Clients stream chunks, columns and LOD without applying the server's
 profile locally; the wire protocol is unchanged.
-Ctrl+C, a typed `stop`, `AppDomain.ProcessExit` and the `SIGTERM`/`SIGHUP` `PosixSignalRegistration`s
+**The terminal takes commands while the server runs** (`ServerConsole`: a background thread reads the lines, the loop
+runs them on the main thread through `GameServer.RunConsoleLine` -> `ServerChat.RunConsoleLine`, with or without the
+leading `/`). Its source has the `CommandPermission.Console` rights but no `Self` and no `Feet`, so a line that needs a
+player's place (`/locate`, a `~` coordinate, `/give` with no target) is refused with `CommandContext.NeedsPlayer`,
+printed in yellow in the terminal only (`CommandSource.Warn`).
+Ctrl+C, a typed `stop` or `quit`, `AppDomain.ProcessExit` and the `SIGTERM`/`SIGHUP` `PosixSignalRegistration`s
 (each in a try/catch for `PlatformNotSupportedException`) all set the stop event; the loop's
 `finally` runs `GameServer.Stop`, `SaveAndDispose` and `Log.Shutdown` on a clean stop and on an
 unexpected exception alike, and the signal handlers wait for it (bounded by
@@ -1104,8 +1109,9 @@ clear | auto` (holds the mist weather at that strength for everyone until `auto`
 the same way),
 `/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/firespread [on|off]` (whether block fires spread, for the world and saved; without a word it answers which), `/kill [target]`, `/killmobs all | <radius> | <entity> [radius]` (alias `/butcher`; kills the
 living mobs `MobSelector` picks, around the source's feet, through `ICommandHost.KillMobs` -> `MobDirector.KillMobs`,
-which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/locate tower|volcano|den|igloo|grove|outpost|railway|oil|basalt_ruin` and `/op <name>`
-/ `/deop <name>` (any name, online or not, `Arg.PlayerName`), all but `/help` and `/locate` operator-only. A root marked
+which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/tamed summon` (brings the player's tamed animals to it, `TamedSummon`), `/locate tower|volcano|den|igloo|grove|outpost|railway|oil|basalt_ruin` and `/op <name>`
+/ `/deop <name>` (any name, online or not, `Arg.PlayerName`), `/say <text>` (the rest of the line, `Arg.Text`, to everyone as `ChatKind.Server`: violet
+with a `[Server]` prefix; multiplayer only) and `/stop` (alias `/quit`; the dedicated server's terminal only, `CommandPermission.Console`), all but `/help` and `/seed` operator-only. A root marked
 `.MultiplayerOnly()` (`/op`, `/deop`) exists only where the host has an operator list (`ICommandHost.Operators`,
 null on `LocalCommandHost`): singleplayer answers it with `CommandDispatcher.MultiplayerOnlyReply` and never offers or
 helps it (`CommandSource.Has`/`MayRun`), while `ServerCommandHost` runs it on `ServerOperators` and

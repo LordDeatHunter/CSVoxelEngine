@@ -11,9 +11,10 @@ using VoxelEngine.WorldGen.Structures;
 namespace VoxelEngine.Networking.ServerSide;
 
 /// <summary>The server's world as commands see it: the connected players, the world's clock (a change goes out to
-/// every client at once), mobs and towers, and announcements broadcast as system lines. Main thread only.</summary>
+/// every client at once), mobs and towers, announcements broadcast as system lines and <c>/say</c> as the server's own.
+/// Main thread only.</summary>
 internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broadcasts, Action<string> announce,
-    IOperatorAdmin operators) : ICommandHost
+    Action<string> say, Action stop, IOperatorAdmin operators) : ICommandHost
 {
     public IReadOnlyList<string> PlayerNames
     {
@@ -79,6 +80,10 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
     public StructureSearches Searches => state.World.Searches;
 
     public void Announce(string text) => announce(text);
+
+    public void Say(string text) => say(text);
+
+    public void StopServer() => stop();
 
     public IOperatorAdmin Operators => operators;
 }
