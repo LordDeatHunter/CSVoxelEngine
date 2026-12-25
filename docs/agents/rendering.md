@@ -966,7 +966,9 @@ fire particles, inside the glow pass so its light blooms) from the cell's **own 
 quads the chunk draws for that cell (a stair's steps, a fence's post and rails, a trunk's taper, only the faces a
 neighbor leaves bare), and the GL-free `BlockFireGeometry` turns them into `FireVertex` quads: a **char quad** on
 every face (the face's own UV and atlas layer, lifted a hair, skipped on swaying leaves and plants), a **flame sheet**
-standing off every side face over its whole width, and two crossed, tapered sheets on every top face, their height by
+standing off every side face over its whole width (a slanted quad, such as a cross plant's diagonal, keeps its own
+plane: one sheet through its middle, as wide and tall as the quad, for both of its sides; the leaf fringe's fins, which
+name the face they grow from, count as that face), and two crossed, tapered sheets on every top face, their height by
 the face's width (`TopHeight`), so a fence post carries a small flame and a plank block a tall one. A spark (a strike on
 a block that does not burn) is one small crossed flame on the struck face (`AppendSpark`), and a burning block the
 chunk does not draw (a chest) gets sheets round a box (`AppendBox`). All cells share one dynamic vertex buffer and

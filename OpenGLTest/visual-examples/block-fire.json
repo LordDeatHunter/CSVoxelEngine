@@ -2,7 +2,8 @@
 // VOXEL_TIME=1494 (night) from OpenGLTest/. On a flat floor stand two logs, a plank wall with stairs and a slab in
 // front, a fence, a stone block and a chest; each is struck once (prime). Look for flames following the real shapes
 // (steps, post and rails), the char creeping over the faces with a glowing front, the small flame on the stone that
-// dies by itself, the fire climbing the wall, and the ash drops left at the end. Shots land in visual/block-fire/.
+// dies by itself, the fire climbing the wall, and the ash drops left at the end. A tall grass tuft and a rose stand in
+// front: in "plants" their flames cross along the plants' own diagonals. Shots land in visual/block-fire/.
 {
   "testWorld": {"floor": {}},
   "steps": [
@@ -35,6 +36,8 @@
     {"op": "setblock", "pos": [12, 1, -5], "block": "oak_fence"},
     {"op": "setblock", "pos": [3, 1, -4], "block": "stone"},
     {"op": "setblock", "pos": [9, 1, -3], "block": "wooden_chest"},
+    {"op": "setblock", "pos": [5, 1, -2], "block": "tall_grass"},
+    {"op": "setblock", "pos": [7, 1, -2], "block": "rose"},
     {"op": "wait", "seconds": 1},
     {"op": "screenshot", "name": "before", "hideHud": true},
     {"op": "prime", "pos": [1, 1, -5]},
@@ -43,6 +46,8 @@
     {"op": "prime", "pos": [11, 1, -5]},
     {"op": "prime", "pos": [3, 1, -4]},
     {"op": "prime", "pos": [9, 1, -3]},
+    {"op": "prime", "pos": [5, 1, -2]},
+    {"op": "prime", "pos": [7, 1, -2]},
     {"op": "wait", "seconds": 1.2},
     {"op": "screenshot", "name": "lit", "hideHud": true},
     {"op": "wait", "seconds": 0.25},
@@ -53,6 +58,10 @@
     {"op": "screenshot", "name": "strip3", "hideHud": true},
     {"op": "wait", "seconds": 0.25},
     {"op": "screenshot", "name": "strip4", "hideHud": true},
+    {"op": "teleport", "pos": [6.5, 1.6, 0.3], "yaw": -90, "pitch": -28},
+    {"op": "wait", "seconds": 0.3},
+    {"op": "screenshot", "name": "plants", "hideHud": true},
+    {"op": "teleport", "pos": [6.5, 3.4, 0.5], "yaw": -90, "pitch": -12},
     {"op": "wait", "seconds": 4},
     {"op": "screenshot", "name": "burning", "hideHud": true},
     {"op": "wait", "seconds": 8},
