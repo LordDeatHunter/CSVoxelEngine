@@ -93,7 +93,7 @@ public sealed class GardenCellsTests
         var open = new Dictionary<(int, int, int), bool>();
         while (queue.TryDequeue(out var at))
         {
-            foreach (var (du, dv) in ((int, int)[])[(1, 0), (-1, 0), (0, 1), (0, -1)])
+            foreach (var (du, dv) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
             {
                 int u = at.U + du, v = at.V + dv;
                 // A step up needs the room to rise in, a step down one row as well
@@ -151,7 +151,7 @@ public sealed class GardenCellsTests
                 while (byLevel[level].TryDequeue(out var at))
                 {
                     if (light[at] != level) continue;
-                    foreach (var (du, dy, dv) in ((int, int, int)[])[(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)])
+                    foreach (var (du, dy, dv) in new[] { (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1) })
                     {
                         var next = (at.U + du, at.Y + dy, at.V + dv);
                         if (!light.TryGetValue(next, out var had) || had >= level - 1) continue;
