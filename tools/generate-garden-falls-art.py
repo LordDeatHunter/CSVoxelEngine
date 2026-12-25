@@ -34,7 +34,7 @@ def ramp(hexes, alpha=255):
 # Every ramp runs dark to light
 WATER = ramp("3f9c8f 52b3a0 6cc9b2 97e0c8", 224)
 ROCK = ramp("141d22 233036 35464c 4b6065 68807f a3bdb6")
-MOSS = ramp("21401c 37652a 57902f 86b944")
+MOSS = ramp("263f32 426939 57803d 91ae54")  # the bush of garden_greens.py
 PEBBLE = ramp("2f3c3c 4a5b58 6a7e77 8fa397 b6c6b4")
 SILT = ramp("a8651c e09a34 ffc75c ffeaa6")
 STONE = ramp("1a2325 384646 596a68 80928c aebcb2 dde6da")

@@ -973,13 +973,14 @@ def spore_clips():
 SPRITE = 32
 
 
-def outlined(texels, ink):
-    """Rings a drawing: every empty texel beside a filled one takes the outline color."""
+def outlined(texels):
+    """Rings a drawing: every empty texel beside a filled one takes a darker variant of the darkest color it touches."""
     ringed = dict(texels)
-    for x, y in texels:
-        for at in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
-            if at not in texels and 0 <= at[0] < SPRITE and 0 <= at[1] < SPRITE:
-                ringed[at] = ink
+    for x in range(SPRITE):
+        for y in range(SPRITE):
+            near = [texels[at][:3] for at in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)) if at in texels]
+            if near and (x, y) not in texels:
+                ringed[x, y] = tuple(int(c * 0.5) for c in min(near, key=sum)) + (255,)
     return ringed
 
 
@@ -1017,7 +1018,7 @@ def bloom_seed():
                     back = along - (dx + dy) * math.sqrt(0.5)
                     if 0 <= out < 6 and 0.75 * out <= back + 0.6 and back <= 3 + 0.3 * out:
                         texels[x, y] = THORN[min(4, 1 + int(out / 2))]
-    return outlined(texels, INK)
+    return outlined(texels)
 
 
 def drift_seed():
@@ -1036,7 +1037,7 @@ def drift_seed():
             deep, along, across = seed_shape(x - 2, y + 2, 8.5, 6.0)
             if deep > 0:
                 texels[x, y] = GLOW[(deep > 0.22) + (deep > 0.5 and along < 0.55)]
-    return outlined(texels, HUSK[0])
+    return outlined(texels)
 
 
 def save_sprite(name, texels, lit=()):

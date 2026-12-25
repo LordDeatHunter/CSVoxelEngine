@@ -13,7 +13,7 @@ kit, ramp, hash2, grid, pick = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick
 rock = mob.load("garden_stone")
 
 STONE, MOSS = rock.STONE, rock.MOSS
-LEAF = ramp("0f3029 17502f 26753a 48a041 7bc84c b4e66a")
+LEAF = ramp("263f32 31553a 57803d 719844 91ae54 b1c568")  # the bush of garden_greens.py
 BARK = ramp("1c1114 341d1c 55321f 7d4d2c a87440 cf9f5f")
 HUSK = ramp("4a2c17 75461f a8752c d3a443 f0cf72 fdeeb0")
 POD = ramp("271630 432750 6a4068 96597c c28394 e3b3ac")

@@ -554,6 +554,7 @@ tools/                                # asset generators: models, animation clip
   generate-lost-garden-map-art.py     # placeholder Lost Garden map pin (a hill with a leafed doorway) and map item; --check
   generate-garden-blocks-art.py       # placeholder tiles and glow masks of the Lost Garden's blocks; USER_TODO.md; --check
   generate-garden-statue-art.py       # placeholder tiles of the garden statues' plinths, the hidden button and its tuft; USER_TODO.md; --check
+  garden_greens.py                    # the bush's ramp and the bush, sunflower and buttercup leaves every plant generator draws with (a library)
   garden_icon_art.py                  # painter of the puzzle icons and the blossoms the puzzle plants wear (a library of generate-garden-puzzle-art.py)
   generate-garden-puzzle-art.py       # placeholder tiles, glow masks and icon sheet of the Lost Garden's puzzles; USER_TODO.md; --check
   generate-garden-falls-art.py        # placeholder restoring water, wet rock, pool bed, petrified key and item sprites; USER_TODO.md; --check

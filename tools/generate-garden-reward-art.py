@@ -16,6 +16,7 @@ import json
 import math
 import os
 
+import numpy as np
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -24,11 +25,14 @@ ICONS = os.path.join(ASSETS, "textures", "items")
 MASKS = os.path.join(ASSETS, "textures", "items_emissive")
 MODELS = os.path.join(ASSETS, "models", "item")
 
-BARK_LINE = (34, 22, 20)
+BARK_LINE = (45, 30, 22)
 BARK = [(58, 38, 28), (92, 62, 38), (132, 92, 54), (172, 128, 78)]
-LEAF_LINE = (16, 34, 28)
-LEAF = [(28, 62, 38), (48, 98, 44), (86, 146, 54), (140, 190, 74), (200, 226, 118)]
-ANTLER_LINE = (44, 28, 26)
+# The glider's leaf: the whole ramp of the bush, and its sun-dried rim
+BLADE = [(30, 51, 42), (38, 63, 50), (49, 85, 58), (66, 105, 57), (87, 128, 61), (113, 152, 68), (145, 174, 84), (177, 197, 104), (212, 222, 146)]
+DRIED = [(92, 54, 30), (138, 84, 38), (184, 124, 50), (222, 170, 82)]
+LEAF_LINE = (30, 49, 39)
+LEAF = [(38, 63, 50), (66, 105, 57), (87, 128, 61), (113, 152, 68), (177, 197, 104)]  # the bush of garden_greens.py
+ANTLER_LINE = (67, 46, 34)
 ANTLER = [(104, 72, 52), (152, 114, 78), (198, 164, 116), (230, 206, 160), (250, 238, 208)]
 AMBER = [(150, 62, 22), (214, 112, 30), (246, 164, 52), (255, 204, 136), (255, 240, 196)]
 THORN = [(96, 40, 44), (158, 66, 52), (222, 140, 96)]
@@ -159,41 +163,101 @@ def vine_whip():
 
 def leaf_glider():
     i = Icon()
-    # A broad leaf on the diagonal, its tip to the top right, over a stem bent into a handle
-    i.tube(curve([(9, 21), (6, 24.5), (4, 27.5), (6.5, 30), (9.5, 28), (11.5, 24)]), 1.25, 1.0, BARK, BARK_LINE)
-    root, tip = (6.5, 23.5), (30.5, 1.5)
+    # A great leaf spread on its side over a trapeze: two vines down from its ribs to a wrapped wooden bar
+    root, tip = (4.5, 17.5), (31.0, 4.5)
+    for points in ([(10, 17), (9.5, 22), (10.5, 28)], [(20.5, 14), (22, 20), (21.5, 26)]):
+        i.tube(curve(points), 0.75, 0.75, LEAF[1:], LEAF_LINE)
+    i.tube([(7.5, 29.3), (24.5, 26.2)], 1.3, 1.3, BARK, BARK_LINE)
+    for x, y in ((10, 27), (21, 25)):
+        i.stamp(x - 1, y, ["43", "32", "32", "21"], GREEN)
+    i.tube(curve([(6, 16.8), (3.4, 18), (1.8, 20.6), (3, 23), (5.2, 22)]), 1.15, 0.8, BARK, BARK_LINE)
     ax, ay = tip[0] - root[0], tip[1] - root[1]
     length = math.hypot(ax, ay)
     ax, ay = ax / length, ay / length
+    y, x = np.mgrid[0:32, 0:32] + 0.5
+    along, side = (x - root[0]) * ax + (y - root[1]) * ay, -(x - root[0]) * ay + (y - root[1]) * ax
     inside = {}
-    for y in range(32):
-        for x in range(32):
-            dx, dy = x + 0.5 - root[0], y + 0.5 - root[1]
-            t, side = (dx * ax + dy * ay) / length, dx * -ay + dy * ax
-            if 0 <= t <= 1 and abs(side) <= leaf_width(t) * 10.4:
-                inside[(x, y)] = (t * length, side)
+    for py, px in zip(*np.nonzero((along >= 0) & (along <= length))):
+        a, d = float(along[py, px]), float(side[py, px])
+        edge = leaf_edge(a, 1 if d > 0 else -1, length, 9.6, 6.4)
+        if abs(d) <= edge:
+            inside[(int(px), int(py))] = (a, d, edge)
     i.ring(inside, LEAF_LINE)
-    for (x, y), (along, side) in inside.items():
-        width = leaf_width(along / length) * 10.4
-        i.put(x, y, LEAF[leaf_shade(along, side, width, 5.5)])
+    for (px, py), (a, d, edge) in inside.items():
+        # Each lobe a cushion: lit where it turns to the upper left, dark in the fold behind the vein before it
+        _, across = lobe(a, d, 6.4)
+        rise = 1 - across if d < 0 else across
+        shade = (6.4 if d < 0 else 4.6) - 3.6 * abs(rise - 0.42) - 0.9 * (abs(d) > edge - 1)
+        color = BLADE[8 if a > length * 0.3 else 7] if abs(d) < 0.62 else BLADE[max(1, min(7, int(shade)))]
+        if abs(d) > edge - 1.1 and 0.3 < across < 0.75 and int(a / 6.4) % 2 == (d > 0):
+            color = DRIED[2 if d < 0 else 1]
+        i.put(px, py, color)
     return i.image()
 
 
 def leaf_width(t):
-    """The leaf's half width at t (root 0, tip 1) as a share of its widest."""
-    return min(1.0, (math.sin(math.pi * min(1.0, t ** 0.72)) ** 0.8) * 1.04)
+    """The leaf's half width at t (root 0, tip 1) as a share of its widest, before its lobes."""
+    return min(1.0, (math.sin(math.pi * min(1.0, max(0.0, t) ** 0.72)) ** 0.7) * 1.02)
 
 
-def leaf_shade(along, side, width, spacing):
-    """One leaf texel's ramp index: a pale midrib, side veins running forward, a lit left half and a dark rim."""
-    if abs(side) < 0.75:
-        return 4
-    vein = (along - abs(side) * 0.8) % spacing
-    if vein < 1.0 and abs(side) < width - 1.2:
-        return 3
-    if abs(side) > width - 1.1:
-        return 1 if side < 0 else 0
-    return 2 if side < 0 else 1
+def lobe(along, side, spacing):
+    """Which lobe a point lies in, counted along the side veins that sweep toward the tip, and how far across it (0 to 1).
+    The two halves alternate, as a leaf's do."""
+    at = along / spacing - abs(side) * 0.62 / spacing + (0.45 if side > 0 else 0.0)
+    return math.floor(at), at - math.floor(at)
+
+
+def leaf_edge(along, sign, length, half, spacing):
+    """The half width at a point along the leaf: rounded lobes with a cut at every side vein's end, a few torn deep."""
+    base = leaf_width(along / length) * half
+    number, across = lobe(along, sign * base, spacing)
+    torn = (number * 7 + (3 if sign > 0 else 0)) % 5 == 1
+    cut = max(0.0, 1 - min(across, 1 - across) / 0.24) ** 1.2
+    middle = max(0.0, math.sin(math.pi * min(1.0, max(0.0, along / length)))) ** 0.5
+    return base * (1 - (0.52 if torn else 0.3) * cut * middle)
+
+
+def great_leaf(along, side, length, half, spacing):
+    """The glider's leaf over a grid of texels, each at along (0 the root, length the tip) and side of the midrib: whether it
+    is leaf, its shade, whether it is the dried rim (a shade of DRIED) and whether it is a vein. The skin bulges between the side veins and is lit
+    from the grid's upper left like every sprite; the veins stand out of it pale and branch toward the rim."""
+    rows, columns = along.shape
+    inside, height = np.zeros((rows, columns), bool), np.zeros((rows, columns))
+    extra, dried, vein = np.zeros((rows, columns)), np.zeros((rows, columns), bool), np.zeros((rows, columns), bool)
+    texel = spacing / 13  # how fine the drawing is, 1 for the model's skin
+    for r in range(rows):
+        for c in range(columns):
+            a, d = float(along[r, c]), float(side[r, c])
+            if not 0 <= a <= length:
+                continue
+            s, edge = abs(d), leaf_edge(a, 1 if d > 0 else -1, length, half, spacing)
+            if s > edge:
+                continue
+            inside[r, c] = True
+            number, across = lobe(a, d, spacing)
+            near = min(across, 1 - across) * spacing
+            out = s / max(edge, 0.1)
+            bulge = math.sin(math.pi * across) ** 0.75
+            height[r, c] = spacing * 0.2 * bulge * min(1.0, s / (spacing * 0.45)) - spacing * 0.16 * out ** 5
+            patch = (int(a / (2.2 * max(texel, 0.45))) * 7 + int(d / (2.2 * max(texel, 0.45))) * 13 + number * 5) % 11
+            extra[r, c] = (0.35 if patch < 2 else -0.35 if patch > 8 else 0) + 0.5 * out - 0.5 * (near < spacing * 0.16) - 0.6 * (s < spacing * 0.2)
+            # Fine veins leave each side vein in turn, half way across to the next
+            if texel > 0.8 and (s + across * spacing * 0.5) % 6.5 < 1 and 0.1 < across < 0.62 and s > 5:
+                extra[r, c] += 1.0
+            thick = 1.5 * (1 - 0.65 * a / length) if texel > 0.8 else 0.8
+            if s < thick or (near < (0.85 if texel > 0.8 else 0.5) * (1.15 - 0.6 * out) and out < 0.93):
+                vein[r, c] = True
+                extra[r, c] = 7.6 - 1.6 * out if s < thick else 6.4 - 1.8 * out
+            rim = edge - s
+            if (number * 11 + (5 if d > 0 else 0)) % 4 != 2 and 0.2 < across < 0.86 and rim < (2.6 if texel > 0.8 else 1.1) * math.sin(math.pi * across):
+                dried[r, c] = True
+    gy, gx = np.gradient(height)
+    lit = (gx * 0.5 + gy * 0.62 + 0.62) / np.sqrt(gx ** 2 + gy ** 2 + 1)
+    # The raised side turns to the light where the skin climbs away from it
+    shades = np.where(vein, extra, 3.4 + (0.62 - lit) * -5.2 * -1 + extra)
+    shades = np.where(dried, 1.2 + (0.62 - lit) * 3 + extra, shades)
+    shades = np.clip(np.floor(shades), 0, np.where(dried, len(DRIED) - 1, len(BLADE) - 1)).astype(int)
+    return inside, shades, dried, vein
 
 
 BLOSSOM = [
@@ -256,8 +320,9 @@ def glow_of(icon):
 class Model:
     """A Blockbench project whose faces each own a patch of the skin, painted as they are added."""
 
-    def __init__(self, name, width, height):
-        self.name = name
+    def __init__(self, name, width, height, density=1):
+        """density is how many texels a model unit takes on the boxes' faces."""
+        self.name, self.density = name, density
         self.skin = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         self.elements, self.groups = [], []
         self.ids = 0
@@ -295,9 +360,16 @@ class Model:
         sx, sy, sz = (high[k] - low[k] for k in range(3))
         faces = {}
         for key, w, h in (("north", sx, sy), ("east", sz, sy), ("south", sx, sy), ("west", sz, sy), ("up", sx, sz), ("down", sx, sz)):
-            faces[key] = {"uv": self.patch(w, h, lambda x, y, pw, ph, key=key: paint(key, x, y, pw, ph)), "texture": 0}
+            faces[key] = {"uv": self.patch(w * self.density, h * self.density, lambda x, y, pw, ph, key=key: paint(key, x, y, pw, ph)), "texture": 0}
         self.add({"name": name, "box_uv": False, "rescale": False, "locked": False, "from": list(low), "to": list(high),
                   "autouv": 0, "color": 0, "origin": list(origin), "rotation": list(rotation), "type": "cube", "faces": faces})
+
+    def beam(self, name, start, end, r, paint):
+        """A box of half width r from one point to another."""
+        d = [end[k] - start[k] for k in range(3)]
+        long = math.sqrt(sum(c * c for c in d))
+        self.cube(name, [start[0] - r, start[1], start[2] - r], [start[0] + r, start[1] + long, start[2] + r], paint, start,
+                  euler(math.degrees(math.atan2(d[0], d[2])), math.degrees(math.acos(d[1] / long))))
 
     def mesh(self, name, vertices, faces):
         """A free mesh: vertices by key, faces as lists of (key, u, v)."""
@@ -436,50 +508,67 @@ def euler(yaw, pitch):
     return [round(pitch, 4), round(yaw, 4), 0]
 
 
-def leaf_glider_model():
-    m = Model("leaf_glider", 128, 128)
-    length, half = 54, 19
+def berry(face, x, y, w, h):
+    """A glowfruit: amber, pale where the light falls."""
+    level = 2 if face in ("up", "west", "north") else 1
+    return AMBER[min(4, level + (x + y < w * 0.7) - (x + y > w * 1.4))]
 
-    def shade(under):
-        def paint(x, y, w, h):
-            along, side = y + 0.5, x + 0.5 - half
-            t = along / length
-            index = leaf_shade(along, side, leaf_width(t) * half, 7)
-            # The underside is a step darker but for its ribs, which stand out as the light comes through
-            return LEAF[index if not under else max(0, index - 1) if index < 3 else 3]
+
+def leaf_glider_model():
+    m = Model("leaf_glider", 256, 256, density=2)
+    length, half, spacing = 54, 20, 6.5
+
+    def skin(under):
+        y, x = np.mgrid[0:length * 2, 0:half * 4] + 0.5
+        inside, shades, dried, vein = great_leaf(y, x - half * 2, length * 2, half * 2, spacing * 2)
+
+        def paint(px, py, w, h):
+            shade = shades[py, px]
+            if not inside[py, px]:
+                return DRIED[1]
+            if dried[py, px]:
+                return DRIED[max(0, shade - under)]
+            # Light comes through the underside: paler skin, its veins the dark lines
+            if under:
+                return BLADE[2 if vein[py, px] else 4 if shade < 3 else 5 if shade < 5 else 6]
+            return BLADE[shade]
         return paint
 
-    top = m.patch(half * 2, length, shade(False))
-    bottom = m.patch(half * 2, length, shade(True))
-    rim = m.patch(4, 4, lambda x, y, w, h: LEAF[1 if (x + y) % 2 else 2])
+    top, bottom = m.patch(half * 4, length * 2, skin(0)), m.patch(half * 4, length * 2, skin(1))
+    rim = m.patch(4, 4, lambda x, y, w, h: DRIED[1 if (x + y) % 2 else 2])
 
-    # The blade: a grid from the root (+Z, behind) to the tip (-Z, ahead), arched across and along, a texel to the unit
-    rows, columns = 12, (-1.0, -0.72, -0.38, 0.0, 0.38, 0.72, 1.0)
+    def surface(along, x):
+        """How high the leaf stands: arched across and along, every lobe a cushion that hangs at its end, the tip turned up."""
+        t = along / length
+        _, across = lobe(along, x, spacing)
+        edge = max(0.1, leaf_edge(along, 1 if x > 0 else -1, length, half, spacing))
+        out = min(1.0, abs(x) / edge)
+        return (7.8 - 6.0 * abs(x / half) ** 1.7 - 9 * (t - 0.42) ** 2 * (2.0 if t > 0.42 else 1.2) + 60 * max(0, t - 0.86) ** 1.5
+                + 1.1 * math.sin(math.pi * across) * min(1, abs(x) / 4) - 1.5 * out ** 4 * leaf_width(t))
+
+    # The blade: a fine grid from the root (+Z, behind) to the tip (-Z, ahead), its outline that of the lobes
+    rows, shares = 54, (-1.0, -0.8, -0.55, -0.28, 0.0, 0.28, 0.55, 0.8, 1.0)
     vertices, uv = {}, {}
     for r in range(rows + 1):
-        t = 0.015 + 0.97 * r / rows
-        for c, share in enumerate(columns):
-            x = share * leaf_width(t) * half
-            y = 7.5 - 6.5 * abs(x / half) ** 1.7 - 9 * (t - 0.42) ** 2 * (2.2 if t > 0.42 else 1.2) + (0.9 if share == 0 else 0)
-            z = length * (0.46 - t)
-            vertices[f"t{r}_{c}"] = (x, y + 0.35, z)
-            vertices[f"b{r}_{c}"] = (x, y - 0.35, z)
-            uv[(r, c)] = (min(max(x + half, 0.05), 2 * half - 0.05), t * length)
+        along = length * (0.012 + 0.976 * r / rows)
+        for c, share in enumerate(shares):
+            x = share * leaf_edge(along, 1 if share > 0 else -1, length, half, spacing)
+            y, z = surface(along, x), length * 0.46 - along
+            vertices[f"t{r}_{c}"], vertices[f"b{r}_{c}"] = (x, y + 0.2, z), (x, y - 0.2, z)
+            inner = x - math.copysign(min(0.4, abs(x)), x)
+            uv[(r, c)] = ((inner + half) * 2, along * 2)
     faces = []
 
     def quad(keys, rect=None):
         corners = [(0, 0), (0, 3), (3, 3), (3, 0)]
         face = []
         for n, (layer, r, c) in enumerate(keys):
-            if rect:
-                u, v = rect[0] + corners[n][0], rect[1] + corners[n][1]
-            else:
-                patch = top if layer == "t" else bottom
-                u, v = patch[0] + uv[(r, c)][0], patch[1] + uv[(r, c)][1]
+            patch = top if layer == "t" else bottom
+            u, v = (rect[0] + corners[n][0], rect[1] + corners[n][1]) if rect else (patch[0] + uv[(r, c)][0], patch[1] + uv[(r, c)][1])
             face.append((f"{layer}{r}_{c}", round(u, 3), round(v, 3)))
         faces.append(face)
 
-    last = len(columns) - 1
+    last = len(shares) - 1
     for r in range(rows):
         for c in range(last):
             quad([("t", r, c), ("t", r, c + 1), ("t", r + 1, c + 1), ("t", r + 1, c)])
@@ -488,16 +577,42 @@ def leaf_glider_model():
         quad([("t", r, last), ("b", r, last), ("b", r + 1, last), ("t", r + 1, last)], rim)
     m.group("leaf")
     m.mesh("blade", vertices, faces)
-    # The midrib under the blade, the stem behind it, and a vine loop down to each fist (the model's origin lies between
-    # the fists, so the loops end at height 0)
-    m.cube("rib_front", [-0.7, 5.2, -17], [0.7, 6.6, 0], bark, (0, 6, 0), (-5, 0, 0))
-    m.cube("rib_back", [-0.8, 5.4, 0], [0.8, 7, 20], bark, (0, 6, 0), (5, 0, 0))
-    m.cube("stem", [-0.7, 3.8, 19], [0.7, 5.2, 29], bark, (0, 4.6, 19), (26, 0, 0))
-    for side, name in ((-1, "left"), (1, "right")):
-        x = side * 5.2
-        m.cube(f"grip_{name}", [x - 0.55, -0.55, -2.6], [x + 0.55, 0.55, 2.6], vine)
-        for z, end in ((-2.3, "front"), (2.3, "back")):
-            m.cube(f"loop_{name}_{end}", [x - 0.45, -0.3, z - 0.45], [x + 0.45, 7.2, z + 0.45], vine, (x, 0, z), (0, 0, side * 14))
+
+    # The frame under it: a grown branch down its middle, thinner toward the tip, and a rib out along every other vein
+    def under(along, x, drop):
+        return x, surface(along, x) - drop, length * 0.46 - along
+    m.group("frame")
+    stops = (-1, 7, 15, 23, 31, 39, 46)
+    middle = [under(max(1, a), 0.35 * (-1) ** n, 1.0) for n, a in enumerate(stops)]
+    for n, (a, b) in enumerate(zip(middle, middle[1:])):
+        m.beam(f"branch_{n}", a, b, 1.15 - 0.13 * n, bark)
+    for n, along in enumerate((9, 19, 29)):
+        x, y, z = under(along, 0, 1.0)
+        m.cube(f"lashing_{n}", [x - 1.45 + n * 0.12, y - 1.4 + n * 0.12, z - 1], [x + 1.45 - n * 0.12, y + 0.9, z + 1], vine, (x, y, z), (0, 0, 8 - 9 * n))
+        for sign, name in ((-1, "left"), (1, "right")):
+            reach = 0.78 * leaf_edge(along + 6, sign, length, half, spacing)
+            bend = under(along + reach * 0.31, sign * reach * 0.5, 0.75)
+            m.beam(f"rib_{name}_{n}", under(along, 0, 0.9), bend, 0.55, bark)
+            m.beam(f"rib_{name}_{n}_end", bend, under(along + reach * 0.62, sign * reach, 0.6), 0.38, bark)
+    # The stalk behind, a short one curled up like a fern's
+    stalk = [middle[0], (0.3, 6.6, 28.4), (0.1, 8.2, 30.4), (-0.2, 10.2, 30.2), (-0.1, 10.8, 28.6), (0.1, 9.7, 27.8)]
+    for n, (a, b) in enumerate(zip(stalk, stalk[1:])):
+        m.beam(f"stalk_{n}", a, b, 0.95 - 0.13 * n, bark)
+    # Two wrapped wooden grips on vines (the model's origin lies between the fists, so the grips lie at height 0)
+    for sign, name in ((-1, "left"), (1, "right")):
+        x = sign * 5.2
+        m.cube(f"grip_{name}", [x - 0.6, -0.6, -3.4], [x + 0.6, 0.6, 3.4], bark)
+        for z, end in ((-2.6, "front"), (2.6, "back")):
+            m.cube(f"wrap_{name}_{end}", [x - 0.85, -0.85, z - 0.55], [x + 0.85, 0.85, z + 0.55], vine)
+            high = under(length * 0.46 - z * 2.1, sign * 6.6, 0.7)
+            knee = (x + sign * 1.1, high[1] * 0.5, z * 1.35)
+            m.beam(f"rope_{name}_{end}_low", (x, 0, z), knee, 0.42, vine)
+            m.beam(f"rope_{name}_{end}_high", knee, high, 0.42, vine)
+        # A sprig of glowfruit left growing where the ropes are tied
+        fx, fy, fz = under(length * 0.46 - 5.4, sign * 6.6, 0.7)
+        for k, (dx, dy, dz) in enumerate(((0.9, -1.9, 0.6), (-0.5, -2.7, 1.4), (0.3, -1.6, 2.2))):
+            m.cube(f"fruit_{name}_{k}", [fx + dx * sign - 0.7, fy + dy - 0.7, fz + dz - 0.7], [fx + dx * sign + 0.7, fy + dy + 0.7, fz + dz + 0.7], berry)
+        m.cube(f"leaflet_{name}", [fx - 1.4, fy - 0.7, fz - 3.4], [fx + 1.4, fy - 0.4, fz], leaflet, (fx, fy, fz), (22, sign * 30, 0))
     m.save()
 
 

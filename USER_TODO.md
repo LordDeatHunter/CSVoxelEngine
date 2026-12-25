@@ -345,7 +345,7 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   `garden_cobble.png`, `garden_turf_top.png`, `garden_turf_side.png`, `garden_leaves.png` (cutout) with
   `garden_leaves_fringe.png`, `garden_root_side.png` and `garden_root_end.png`, all from
   `tools/generate-garden-blocks-art.py`. Keep them seamless, the four earth and stone tiles on one shared earth and close in
-  brightness so they mix cell by cell, the greens warm (nothing tints them), and the loose earth the plain one with a tell.
+  brightness so they mix cell by cell, the greens those of `tools/garden_greens.py` (the bush's and the grass top's; nothing tints them), and the loose earth the plain one with a tell.
 - [ ] **Lost Garden gates and emblems** — `blocks/garden_gate_leaves.png` (a cutout, eroded by alpha when a gate opens),
   `garden_gate_lock.png`, `_bud.png`, `_thorn.png`, `_symbol.png`, `garden_emblem_bloom.png`, `garden_emblem_antler.png` and
   `garden_carved_stone.png` (same generator). A center must say at a glance what opens its gate, an emblem read from ten
@@ -439,9 +439,10 @@ it when the last of them is hand-drawn, and never run it over a hand-edited file
 - [ ] **Vine whip** — `items/vine_whip.png`, and what it throws: `models/item/vine_whip.bbmodel` (a seed pod with four
   hooked thorns, the vine's end toward +Y) and `models/item/vine_whip_rope.bbmodel` (one block of vine along +Y), each
   with its `.png` skin.
-- [ ] **Leaf glider** — `items/leaf_glider.png` and the open leaf `models/item/leaf_glider.bbmodel` + `.png` (a cambered
-  mesh, its tip toward -Z, 16 units to the block). The origin is the point between the two fists and the vine loops end
-  there, 5.2 units to each side.
+- [ ] **Leaf glider** — `items/leaf_glider.png` (a lobed leaf over a trapeze) and the open leaf
+  `models/item/leaf_glider.bbmodel` + `.png` (a cambered mesh of torn, dried-rimmed lobes, two texels to the unit, its tip
+  toward -Z, 16 units to the block, over a frame of branches). The origin is the point between the two fists: the wrapped
+  grips lie at height 0, 5.2 units to each side.
 - The living staff is listed with the staffs above.
 
 ### Rubber

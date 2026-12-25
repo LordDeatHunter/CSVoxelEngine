@@ -22,7 +22,7 @@ def ramp(hexes):
 
 
 BRONZE = ramp("3b2613 6b4520 98682c c5933f ebc46c")
-LEAF = ramp("14281a 2a4c1b 3c6a22 54892c 8dbb45")
+LEAF = ramp("263f32 31553a 57803d 719844 91ae54")  # the bush of garden_greens.py
 DRY = ramp("171411 2c271f 443c2e 5c5240 726650")
 
 # d dark outline, 1-4 the bronze ramp upward, k leaf outline, a-d the leaf ramp upward (letters a b c e)

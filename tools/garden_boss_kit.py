@@ -14,7 +14,7 @@ _spec.loader.exec_module(mob)
 kit, ramp, hash2, grid, pick, frame = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick, mob.frame
 
 BARK = ramp("2e1d1a 523425 855a35 b98a50")
-LEAF = ramp("1c3a28 2f6634 5b9a3b a3cf55")
+LEAF = ramp("263f32 426939 719844 b1c568")  # the bush of garden_greens.py
 STONE = ramp("3c4048 666c70 98a096")
 GLOW = ramp("ff6a2a ffae3c ffe98c")
 

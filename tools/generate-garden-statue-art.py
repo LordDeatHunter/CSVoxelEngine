@@ -16,9 +16,15 @@ from pathlib import Path
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location("garden_greens", HERE / "garden_greens.py")
+greens = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(greens)
 _spec = importlib.util.spec_from_file_location("garden_stone", HERE / "garden_stone.py")
 rock = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rock)
+_spec = importlib.util.spec_from_file_location("garden_icon_art", HERE / "garden_icon_art.py")
+icons = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(icons)
 N, STONE, ramp, rnd = rock.N, rock.STONE, rock.ramp, rock.rnd
 
 BLOCKS = HERE.parent / "OpenGLTest" / "assets" / "textures" / "blocks"
@@ -28,7 +34,7 @@ FIRST = 22
 
 
 # Every ramp runs dark to light
-GRASS = ramp("24491c 36691f 4f9128 7bb53a b4dc5a")
+GRASS = greens.SWARD
 AMBER = ramp("7a3208 b9560d ffb83a ffe07e")
 
 
@@ -72,37 +78,38 @@ def plinth_side():
     return plinth_relief().crack([(26, 21), (24, 25), (25, 28)]).moss(5, 31, 3.4).moss(27, 31, 2.8).texels()
 
 
-# The signs, ten by eight texels let into the middle of a side: '#' inlay, '+' its lit edge, '.' the sunk field
+# The signs, ten by eight texels let into the middle of a side: '0' to '5' a shade of the sign's ramp in garden_icon_art, so
+# that a plinth shows the mural's sign, '.' the sunk field
 SIGNS = {
-    "moon": ("...+##....",
-             "..+##.....",
-             ".+##......",
-             ".+##......",
-             ".+##......",
-             ".+###...#.",
-             "..+#####..",
-             "...+###..."),
-    "sun": ("....+#....",
-            ".#......#.",
-            "...+##....",
-            "#.+####..#",
-            "#.+####..#",
-            "...+##....",
-            ".#......#.",
-            "....+#...."),
-    "star": ("....++....",
-             "....+#....",
-             "...+##....",
-             "+++######.",
-             ".+######..",
-             "..+####...",
-             "..+#.##...",
-             ".+#...##.."),
+    "moon": ("STEEL", ("...455....",
+                       "..453.....",
+                       ".454......",
+                       ".453......",
+                       ".443......",
+                       ".4433...2.",
+                       "..433333..",
+                       "...2221...")),
+    "sun": ("GOLD", ("....52....",
+                     ".3......2.",
+                     "...5543...",
+                     "4.555433.2",
+                     "3.554332.1",
+                     "...4332...",
+                     ".2......1.",
+                     "....21....")),
+    "star": ("STEEL", ("....53....",
+                       "....53....",
+                       "...5542...",
+                       "5555432221",
+                       ".34444321.",
+                       "..344321..",
+                       "..32.221..",
+                       ".32....21.")),
 }
 
 
-def plinth_sign(rows):
-    """The side with a sign's panel let into its middle: a raised rim round a dark field, the sign in amber."""
+def plinth_sign(colors, rows):
+    """The side with a sign's panel let into its middle: a raised rim round a dark field, the sign lit from the upper left."""
     left, top = (N - 12) // 2, FIRST
     px = plinth_side()
     for y in range(10):
@@ -114,7 +121,7 @@ def plinth_sign(rows):
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c != ".":
-                put(px, left + 1 + x, top + 1 + y, AMBER[3] if c == "+" else AMBER[2])
+                put(px, left + 1 + x, top + 1 + y, getattr(icons, colors)[int(c)])
     return px
 
 
@@ -135,28 +142,27 @@ def button():
 
 
 def tuft():
-    """A thick tuft of garden grass: blades fanned from one root, dark at the foot and lit at the tips."""
+    """A thick tuft of the garden's grass: broad blades in overlapping bunches, dark at the root, bending out at the rim."""
     px = canvas()
-    blades = 15
-    for i in range(blades):
-        lean = (i - (blades - 1) / 2) / ((blades - 1) / 2)
-        height = int(19 - 8 * abs(lean) + 5 * rnd(20, i))
-        foot = 16 + lean * 7
-        for h in range(height):
-            t = h / height
-            x = int(round(foot + lean * 7 * t * t))
-            shade = min(4, int(t * 4.4 + (rnd(21, i) - 0.5)))
-            put(px, x, N - 1 - h, GRASS[max(0, shade)])
-            if t < 0.6:
-                put(px, x + (1 if i % 2 else -1), N - 1 - h, GRASS[max(0, shade - 1)])
+    for back in (1, 0):
+        for i in range(11 if back else 10):
+            lean = (i - 4.5 - back * 0.5) / 5
+            height = int((21 if back else 14) - 6 * abs(lean) + 5 * rnd(20 + back, i) - 3 * (i % 2))
+            for h in range(height):
+                t = h / height
+                x = int(round(15.5 + lean * 9 + lean * 5 * t * t))
+                tone = int(t * 3.4 + (0 if back else 0.8))
+                put(px, x, N - 1 - h, GRASS[min(4, tone)])
+                if t < 0.72:
+                    put(px, x + 1, N - 1 - h, GRASS[max(0, min(4, tone) - 1)])
     return px
 
 
 def outputs():
     drawn = {"garden_plinth_top": plinth_top(), "garden_plinth_side": plinth_side(), "garden_button": button(),
              "garden_tuft": tuft()}
-    for name, rows in SIGNS.items():
-        drawn[f"garden_plinth_{name}"] = plinth_sign(rows)
+    for name, (colors, rows) in SIGNS.items():
+        drawn[f"garden_plinth_{name}"] = plinth_sign(colors, rows)
     files = {}
     for name, px in drawn.items():
         image = Image.new("RGBA", (N, N))

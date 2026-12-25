@@ -13,7 +13,7 @@ def ramp(hexes):
 
 
 STONE = ramp("1d252b 303d42 48585b 64777a 84968f a6b5a4 c6cfb6")
-MOSS = ramp("16301c 28501f 437a26 6da030 a2c842")
+MOSS = ramp("263f32 31553a 57803d 719844 91ae54")  # the bush of garden_greens.py
 
 
 def rnd(*key):

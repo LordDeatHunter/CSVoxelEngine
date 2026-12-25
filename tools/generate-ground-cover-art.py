@@ -8,6 +8,8 @@ import math
 import random
 from PIL import Image, ImageColor
 
+import garden_greens
+
 OUT = "OpenGLTest/assets/textures/blocks/"
 SIZE = 32
 
@@ -23,14 +25,12 @@ def put(im, x, y, c):
 def sunflower(top):
     """A continuous stalk across the two tiles and a scalloped ring of ray florets."""
     im = new()
-    green = [bytes.fromhex(h) for h in "29462e 396037 55803e 789e46 a7bd5d".split()]
+    green = [bytes.fromhex(h) for h in garden_greens.STALK_HEX.split()]
     for y in range(17 if top else 0, SIZE):
         for x, shade in [(15, 1), (16, 3)]:
             put(im, x, y, tuple(green[shade]))
-    blade = [".....44433...", "...34333223..", "..3322221113.", ".223334432112",
-             "1223222232111", "112211112221.", "...11001112..", ".......001..."]
     for y, direction in ([(26, 1)] if top else [(2, -1), (11, 1), (21, -1)]):
-        for j, row in enumerate(blade):
+        for j, row in enumerate(garden_greens.BLADE):
             for i, c in enumerate(row):
                 if c != ".":
                     put(im, (16 if direction > 0 else 15) + direction * (1 + i), y + j - 2,
@@ -141,7 +141,7 @@ def meadow_flower(kind):
         paint(13, 12, ["13221", "..21."])
     else:
         # Five scalloped lobes on the open flower, a half-open cup and a smaller side bloom.
-        leaf_rows = ["..45....", "45443...", "34332...", ".223234.", "...1233.", "....1211", "......10"]
+        leaf_rows = garden_greens.SPRIG
         paint(10, 4, [
             "....5665....",
             "....5444....",

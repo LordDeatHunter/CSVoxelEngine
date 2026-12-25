@@ -82,7 +82,7 @@ FROST = ramp("495867 586d7d 718696 8ca1ad a5b9c0 c3d1d2")
 TEAL = ramp("33484d 435d60 527572 678e87 82a79b a6c8b5")
 # The Lost Garden's: damp old boards, the vine that binds them, and the treasury's red heartwood under amber
 DAMP = ramp("33261a 463421 5c462b 735a37 8b7046 a88b5a")
-VINE = ramp("223a19 30521f 436c28 588734 74a344 97c25e")
+VINE = ramp("263f32 31553a 426939 57803d 719844 91ae54")  # the bush of garden_greens.py
 HEARTWOOD = ramp("3c1f18 52291d 6b3825 844a2d 9f6138 bf8149")
 AMBER = ramp("6e3a10 945213 bd7018 dc9128 f2b445 ffdb85")
 

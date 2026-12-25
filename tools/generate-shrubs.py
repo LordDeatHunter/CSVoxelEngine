@@ -3,8 +3,10 @@ from pathlib import Path
 
 from PIL import Image, ImageColor, ImageDraw
 
+import garden_greens as greens
+
 OUT = Path(__file__).resolve().parents[1] / "OpenGLTest/assets/textures/blocks"
-GREEN = ["#263f32", "#31553a", "#426939", "#57803d", "#719844", "#91ae54", "#b1c568"]
+GREEN = greens.BUSH_HEX
 OLIVE = ["#3f462a", "#52592f", "#68703b", "#808644", "#989e53", "#adb566", "#c8c97f"]
 BARK = ["#50372a", "#715037", "#906a47", "#af8759", "#cfa976", "#e7c696"]
 GOLD = ["#a16332", "#ce8b37", "#ecb947", "#ffdf82"]
@@ -31,10 +33,7 @@ def tinted(img, name, palette):
 
 def leaves():
     # Broad leaves overlap in fans, with one light edge and a shadow under each tip.
-    fan = ["...45....", "..453..34", "..343.453", "43.22343.", "3542222..",
-           ".3431143.", "..214543.", "...1332..", "....1...."]
-    curl = ["..4554.", ".45332.", "3432.34", "22.3543", ".23232.", "..121..", "...1..."]
-    tip = ["...45", ".4543", "3432.", "232..", ".1..."]
+    fan, curl, tip = greens.FAN, greens.CURL, greens.TIP
     img = Image.new("RGBA", (32, 32))
     d = ImageDraw.Draw(img)
     d.polygon([(2,15),(5,10),(10,9),(12,5),(21,5),(23,10),(28,12),(29,20),

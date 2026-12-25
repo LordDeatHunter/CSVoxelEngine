@@ -26,7 +26,7 @@ LEAF, STONE, EARTH, AMBER, STEM = art.LEAF, art.STONE, art.EARTH, art.AMBER, art
 WATER = art.ramp("0d3a4c 17637a 2a93a6 5fc6cb c4f3ee")
 BARK = art.ramp("2b211c 4a3a30 6f5a49 94806a")
 DEAD = art.ramp("3a2f12 6b5518 9c7d22 c9a63c")
-MOSS = art.ramp("24401a 38611f 53832a 76a838 a2cb52")
+MOSS = art.greens.bush(0, 1, 3, 4, 5)
 
 # The openings of a channel at turn 0, by side: 0 +x, 1 +z, 2 -x, 3 -z; and how many of its turns look different
 SHAPES = {"straight": ((0, 2), 2), "bend": ((0, 1), 4), "tee": ((0, 1, 2), 4)}
@@ -61,7 +61,7 @@ def cut(tile, inside, wet):
             if inside(x, y):
                 shaded = (not inside(x, y - 1) and y > 0) or (not inside(x - 1, y) and x > 0)
                 deep = (not inside(x, y - 2) and y > 1) or (not inside(x - 2, y) and x > 1)
-                tile.px[y][x] = (WATER[0] if wet else art.INK) if shaded else (WATER[1] if wet else EARTH[0]) if deep else bed(x, y, wet)
+                tile.px[y][x] = (WATER[0] if wet else BARK[0]) if shaded else (WATER[1] if wet else EARTH[0]) if deep else bed(x, y, wet)
             elif (inside(x, y - 1) and y > 0) or (inside(x - 1, y) and x > 0):
                 tile.px[y][x] = STONE[4]
             elif (inside(x, y + 1) and y < N - 1) or (inside(x + 1, y) and x < N - 1):
@@ -148,7 +148,7 @@ def leaf_tile(colors, rim, gaps):
         for y in range(N):
             for x in range(N):
                 if math.hypot(x - gx, (y - gy) * 1.4) < 2.6:
-                    tile.set(x, y, art.INK)
+                    tile.set(x, y, BARK[0])
     for i in range(N):
         for depth in range(2):
             knot = i % 8 in (0, 1)
@@ -190,15 +190,13 @@ def moss_tile():
 
 
 def crown_flower(is_open):
-    tile = Tile()
-    art.stem(tile, 18)
-    art.blade(tile, 16, 30, -0.7, 13, 2.8, STEM)
-    art.blade(tile, 15, 30, math.pi + 0.7, 13, 2.8, STEM)
     if is_open:
-        art.sunflower(tile, 16, 13, 12.8, AMBER[1:])
-        art.heart(tile, 16, 13, 4.6, [AMBER[2], AMBER[4], art.GLOW])
-        return tile
-    art.flame(tile, 16, 15, 6.5, [STEM[0], STEM[1], STEM[2], AMBER[2]])
+        tile = Tile()
+        art.stem(tile, 18)
+        tile.under(lambda p: art.icons.bloom_yellow(p, 16, 13, 12.8, art.icons.ORANGE, art.icons.CREAM))
+    else:
+        tile = art.flower_closed("orange", [STEM[1], STEM[2], AMBER[2]])
+    art.sprigs(tile, (5, 24, False), (19, 24, True), (8, 25, False), (16, 26, True))
     return tile
 
 
@@ -211,7 +209,7 @@ def outputs():
         "garden_leaf_tile_lit": leaf_tile([LEAF[2], LEAF[4], AMBER[3], AMBER[4]], AMBER, 0),
         "garden_start_stone": start_stone(), "garden_moss": moss_tile(),
         "garden_crown_flower_closed": crown_flower(False), "garden_crown_flower_open": crown_flower(True)}
-    lit = {"garden_leaf_tile_lit": AMBER[3:], "garden_crown_flower_open": AMBER[2:] + [art.GLOW]}
+    lit = {"garden_leaf_tile_lit": AMBER[3:], "garden_crown_flower_open": art.icons.ORANGE[4:] + art.icons.CREAM[4:]}
     files = {art.BLOCKS / f"{name}.png": tile.image() for name, tile in drawn.items()}
     for name, colors in lit.items():
         files[art.MASKS / f"{name}.png"] = art.glow(drawn[name], set(colors)).image()

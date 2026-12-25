@@ -22,6 +22,9 @@ from pathlib import Path
 
 from PIL import Image
 
+_spec = importlib.util.spec_from_file_location("garden_greens", Path(__file__).resolve().parent / "garden_greens.py")
+greens = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(greens)
 _spec = importlib.util.spec_from_file_location("garden_stone", Path(__file__).resolve().parent / "garden_stone.py")
 rock = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rock)
@@ -42,10 +45,10 @@ def ramp(hexes):
 EARTH = ramp("3a3022 4e412d 665539 7f6b48 978159")
 ROOT_PALE = ramp("5d432b 94734a b8975f")
 STONE = ramp("3a3b33 55574b 707363 8e917c acae95")
-MOSS = ramp("2c4418 41651f 5a852a 7ba739")
-GRASS = ramp("447526 58952d 6fae38 8fc64a b4da62")
-LEAF = ramp("213d19 335a21 487c2a 639a36 88bb48")
-GATE_LEAF = ramp("14281a 1f3d22 2f5a2b 477a34 6b9c42")
+MOSS = greens.bush(1, 3, 4, 5)
+GRASS = greens.SWARD
+LEAF = greens.bush(0, 1, 3, 4, 5)
+GATE_LEAF = [greens.DEEP[i] for i in (0, 1, 2, 3, 4)]
 BARK = ramp("2f2418 48382a 63503a 7f6a4d 9c8663")
 BRONZE = ramp("3b2613 6b4520 98682c c5933f ebc46c")
 AMBER = ramp("7a3208 b9560d e88a1b ffb83a ffe07e")
@@ -214,30 +217,39 @@ def garden_cobble():
     return tile
 
 
-def garden_turf_top():
-    """A dense sward seen from above: clumps of shorter and taller grass, each a step above the next with a dark rim on its
-    lower right, and slanted blades standing out of them; no shape big enough to repeat."""
-    knots = [(i * 0.7548777 % 1 * N, i * 0.5698403 % 1 * N, rnd(94, i)) for i in range(88)]
+# The mounds of the sward: middle, half length, half width, lean and height, wrapping round the tile
+MOUNDS = ((7, 7, 6.5, 4.6, 1.25, 1.0), (13, 15, 6.5, 3.8, 0.45, 0.98), (27, 5, 5, 5.5, 0.0, 0.8), (24, 22, 5.5, 5.5, 0.0, 0.86),
+          (4, 26, 5, 3.4, -0.5, 0.72), (20, 31, 3, 4.5, 0.2, 0.6))
 
-    def patch(x, y):
-        return min(knots, key=lambda k: math.hypot((x - k[0] + N / 2) % N - N / 2, 0.75 * ((y - k[1] + N / 2) % N - N / 2))
-                   + 0.7 * rnd(96, x, y))[2]
+
+def garden_turf_top():
+    """The grass top's sward: broad soft mounds in four close shades, their edges crumbling into the hollows, a few small
+    rosettes standing in the dark; no single bright blade."""
+    def height(x, y):
+        rise = 0.0
+        for cx, cy, long, wide, lean, top in MOUNDS:
+            dx, dy = (x - cx + N / 2) % N - N / 2, (y - cy + N / 2) % N - N / 2
+            along, across = dx * math.cos(lean) + dy * math.sin(lean), -dx * math.sin(lean) + dy * math.cos(lean)
+            rise = max(rise, top * math.exp(-((along / long) ** 2 + (across / wide) ** 2) * 0.9))
+        return rise
     tile = Tile()
     for y in range(N):
         for x in range(N):
-            tall = patch(x, y)
-            under = max(patch((x - 1) % N, y), patch(x, (y - 1) % N)) > tall + 0.3
-            tile.px[y][x] = GRASS[0 if under and rnd(95, x, y) < 0.6 else 1 if tall < 0.32 or under else 2 if tall < 0.86 else 3]
-    for i in range(22):
-        x, y = int((i * 0.5698403 + 0.3) % 1 * N), int((i * 0.7548777 + 0.6) % 1 * N)
-        lean, tall = (-1 if rnd(90, i) < 0.5 else 1), 3 + int(rnd(91, i) * 3)
-        for h in range(tall + 1):
-            tile.set(x + lean * (h // 2), y - h, GRASS[0 if h == 0 else 4 if h >= tall - (i % 3 == 0) else 3 if h > 1 else 2])
+            level = height(x, y) * 3.7 + (rnd(94, x, y) - 0.5) * 0.7 + (rnd(95, x // 2, y // 2) - 0.5) * 0.6 + (rnd(96, x // 5, y // 4) - 0.5) * 0.7
+            tile.px[y][x] = GRASS[max(0, min(3, int(level)))]
+    for i, (x, y) in enumerate(((21, 13), (2, 18), (12, 2), (30, 15), (11, 24), (22, 27), (1, 1), (17, 9))):
+        low = min(2, max(0, int(height(x, y) * 3.5)))
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            tile.set(x + dx, y + dy, GRASS[low + 1])
+        tile.set(x, y, GRASS[low])
+        if i % 2:
+            tile.set(x + 1, y + 1, GRASS[max(0, low - 1)])
     return tile
 
 
 def garden_turf_side():
-    """The turf hanging over its edge: blades of uneven length down to about the middle of the cell and beyond."""
+    """The turf hanging over its edge: blades in soft vertical strokes, a step darker toward their ragged ends, down to about
+    the middle of the cell."""
     tile = garden_earth()
     for x in range(N):
         strand = x // 2
@@ -246,14 +258,10 @@ def garden_turf_side():
             if y >= reach:
                 tile.set(x, y, EARTH[0])
                 continue
-            tone = 2 + (rnd(102, strand, y // 3) > 0.45) - (rnd(103, x, y // 4) > 0.62)
-            tone -= y > reach * 0.62
-            tone += x % 2 == 0 and y < reach * 0.3
-            if y < 2:
-                tone = 3 + (rnd(104, x) > 0.55)
-            if y == reach - 1:
-                tone = max(tone, 2) if x % 2 == 0 else 1
-            tile.set(x, y, GRASS[max(0, min(4, tone))])
+            tone = 3.3 - 2.6 * y / reach + (rnd(102, x, y // 5) - 0.5) * 1.5
+            if y == 0:
+                tone = 3 + (rnd(104, strand) > 0.6)
+            tile.set(x, y, GRASS[max(0, min(4, int(tone)))])
     return tile
 
 
@@ -267,28 +275,20 @@ LEAF_SHAPES = {
 
 
 def leaf_wall(colors, count, seed, holes, small=0.35):
-    """Leaves laid over each other back to front, the deep ones dark: a hedge face with a few gaps in it."""
-    tile = Tile()
-    for y in range(N):
-        for x in range(N):
-            tile.px[y][x] = colors[0]
+    """The bush's leaf fans laid over each other back to front, the deep ones dark: a hedge face with a few gaps in it.
+    colors is the bush's ramp or the deeper one."""
+    tile = Tile(colors[1])
+    for i in range(count):
+        depth = i / count
+        shade = -2 if depth < 0.35 else -1 if depth < 0.7 else 0 if depth < 0.92 else 1
+        rows = (greens.CURL if rnd(seed + 4, i) < 0.6 else greens.TIP) if rnd(seed + 3, i) < small else greens.FAN
+        greens.lay(tile.set, rows, int(rnd(seed + 1, i) * N), int(rnd(seed + 2, i) * N), colors, rnd(seed + 5, i) < 0.5, shade)
     for cx, cy, r in holes:
         for y in range(N):
             for x in range(N):
                 dx, dy = min((x - cx) % N, (cx - x) % N), min((y - cy) % N, (cy - y) % N)
                 if math.hypot(dx, dy) < r + rnd(seed, x, y) * 1.2 - 0.6:
                     tile.px[y][x] = CLEAR
-    names = ("down", "left", "right")
-    for i in range(count):
-        depth = i / count
-        x, y = int(rnd(seed + 1, i) * N), int(rnd(seed + 2, i) * N)
-        if any(math.hypot(min((x + 3 - cx) % N, (cx - x - 3) % N), min((y + 3 - cy) % N, (cy - y - 3) % N)) < r + 2.2
-               for cx, cy, r in holes):
-            continue
-        shape = "small" if rnd(seed + 3, i) < small else names[int(rnd(seed + 4, i) * 3)]
-        k = 0 if depth < 0.35 else 1
-        shades = {"d": colors[k], "m": colors[k + 1], "l": colors[k + 2], "h": colors[min(4, k + 3)]}
-        tile.stamp(LEAF_SHAPES[shape], x, y, shades)
     return tile
 
 
@@ -296,18 +296,19 @@ GARDEN_HOLES = ((6, 9, 2.0), (21, 4, 1.7), (15, 19, 2.2), (28, 24, 1.9), (4, 27,
 
 
 def garden_leaves():
-    return leaf_wall(LEAF, 74, 200, GARDEN_HOLES)
+    return leaf_wall(greens.BUSH, 74, 200, GARDEN_HOLES)
 
 
 def garden_leaves_fringe():
     """The fins that break the hedge's outline: loose sprigs of the same leaves on clear ground."""
     tile = Tile()
-    for i, (x, y) in enumerate(((2, 2), (9, 6), (18, 1), (25, 7), (5, 14), (14, 12), (22, 16), (1, 23), (10, 21), (18, 25),
-                                (27, 22), (28, 14))):
-        shape = ("down", "small", "left", "small", "right")[i % 5]
-        k = i % 2
-        tile.stamp(LEAF_SHAPES[shape], x, y,
-                   {"d": LEAF[k], "m": LEAF[k + 1], "l": LEAF[k + 2], "h": LEAF[min(4, k + 3)]}, wrap=False)
+
+    def put(x, y, color):
+        if 0 <= x < N and 0 <= y < N:
+            tile.set(x, y, color)
+    for i, (x, y) in enumerate(((1, 1), (9, 5), (18, 0), (24, 6), (4, 13), (13, 12), (22, 15), (0, 22), (10, 20), (17, 23),
+                                (25, 23))):
+        greens.lay(put, (greens.FAN, greens.CURL, greens.TIP)[i % 3], x, y, greens.BUSH, i % 2 == 0, -(i % 2))
     return tile
 
 
@@ -367,7 +368,7 @@ def garden_root_end():
 # ---- gate cells -------------------------------------------------------------------------------------------------------
 
 def garden_gate_leaves():
-    tile = leaf_wall(GATE_LEAF, 66, 400, ((3, 5, 1.6), (26, 13, 1.5), (12, 28, 1.7)), small=0.2)
+    tile = leaf_wall(greens.DEEP, 66, 400, ((3, 5, 1.6), (26, 13, 1.5), (12, 28, 1.7)), small=0.2)
     # Small amber buds, so the gate's leaves never pass for the walls'
     for x, y in ((8, 11), (21, 22), (28, 3), (16, 2), (4, 21)):
         tile.stamp((".a.", "aba", ".c."), x, y, {"a": AMBER[2], "b": AMBER[4], "c": AMBER[1]})
@@ -376,13 +377,13 @@ def garden_gate_leaves():
 
 def leaf_frame(seed, inner):
     """A gate cell's rim: the gate's leaves crowding in from the edges round a dark hollow of half width inner."""
-    tile = leaf_wall(GATE_LEAF, 66, seed, (), small=0.2)
+    tile = leaf_wall(greens.DEEP, 66, seed, (), small=0.2)
     for y in range(N):
         for x in range(N):
             dx, dy = x - 15.5, y - 15.5
             d = math.hypot(dx, dy) + (rnd(seed, x // 2, y // 2) - 0.5) * 2.4
             if d < inner:
-                tile.px[y][x] = (12, 20, 14, 255) if d < inner - 1.6 else GATE_LEAF[0]
+                tile.px[y][x] = greens.ramp("14251f")[0] if d < inner - 1.6 else GATE_LEAF[0]
     return tile
 
 
