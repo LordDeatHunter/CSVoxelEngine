@@ -548,6 +548,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)
       FrostMobEffects.cs       # the yeti's cosmetics off its mirrored attacks: slam chips and shake, roar breath, boulder burst
+      GardenMobEffects.cs      # the Lost Garden mobs' chips, shakes and sounds, off the cues of their clips (GardenCue)
       FurnaceEffects.cs        # flue smoke and embers of lit kilns and bloomeries, and the spark burst out of a
                                #   bloomery's throat when its heat jumps (BlastSparks); run by AmbientEffects
       BlockDebris.cs           # one chunk of mining debris: a small cube textured as the block it broke off from

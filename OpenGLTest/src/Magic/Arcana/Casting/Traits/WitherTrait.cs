@@ -14,6 +14,8 @@ internal sealed class WitherTrait : ISpellTrait
 
     public string Id => "wither";
 
+    public string? MobEffect => Effect;
+
     /// <summary>On yourself: burns away the harmful effects on you at a small cost of health.</summary>
     public void OnSelf(SelfCast cast, int strength) => SelfEffects.Cleanse(cast);
 

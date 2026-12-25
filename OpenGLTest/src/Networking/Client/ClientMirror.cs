@@ -7,8 +7,8 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.Dummies;
 using VoxelEngine.Entities.GardenMobs;
+using VoxelEngine.Entities.Dummies;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.PyramidMobs;
@@ -294,6 +294,7 @@ internal sealed class ClientMirror
                 if (existing is SkeletonKing king) king.MirrorNet(entry.ItemId);
                 if (existing is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
                 if (existing is Mummy mummy) mummy.MirrorNet(entry.ItemId);
+                if (existing is GardenMob garden) garden.MirrorNet(entry.ItemId);
                 if (existing is TrainingDummy dummy) MirrorDummy(dummy, entry);
                 if (!_serverMode && existing.Health < before)
                     Strikes.ShowDamageNumber(existing, before - existing.Health);
@@ -701,6 +702,11 @@ internal sealed class ClientMirror
         NetEntityKind.Mummy => mob is Mummy,
         NetEntityKind.Pharaoh => mob is Pharaoh,
         NetEntityKind.TrainingDummy => mob is TrainingDummy,
+        NetEntityKind.WokenStatue => mob is WokenStatue,
+        NetEntityKind.Thornling => mob is Thornling,
+        NetEntityKind.SpitterBloom => mob is SpitterBloom bloom && bloom.Face == SpitterBloom.FaceIn(entry.ItemId),
+        NetEntityKind.MossBoar => mob is MossBoar,
+        NetEntityKind.DriftSpore => mob is DriftSpore,
         NetEntityKind.OldBloom => mob is OldBloom,
         NetEntityKind.AntleredOne => mob is AntleredOne,
         _ => NetEntity.TryGetWildlife(entry.Kind, out var species) && mob is Animal animal && animal.Kind == species,
@@ -750,6 +756,11 @@ internal sealed class ClientMirror
             NetEntityKind.Mummy => _caveMobs?.SpawnMummy(entry.Position, Mummy.EntranceOf(entry.ItemId)),
             NetEntityKind.Pharaoh => _caveMobs?.SpawnPharaoh(entry.Position, entry.Yaw),
             NetEntityKind.TrainingDummy => _world.Dummies.Spawn(entry.Position, entry.Yaw),
+            NetEntityKind.WokenStatue => SpawnGardenMirror(WokenStatue.EntityName, entry),
+            NetEntityKind.Thornling => SpawnGardenMirror(Thornling.EntityName, entry),
+            NetEntityKind.SpitterBloom => SpawnGardenMirror(SpitterBloom.EntityName, entry),
+            NetEntityKind.MossBoar => SpawnGardenMirror(MossBoar.EntityName, entry),
+            NetEntityKind.DriftSpore => SpawnGardenMirror(DriftSpore.EntityName, entry),
             NetEntityKind.OldBloom => _gardenBosses?.Spawn(OldBloom.EntityName, entry.Position),
             NetEntityKind.AntleredOne => _gardenBosses?.Spawn(AntleredOne.EntityName, entry.Position),
             // A wild animal's kind names its species
@@ -782,6 +793,7 @@ internal sealed class ClientMirror
         if (mob is SkeletonKing king) king.MirrorNet(entry.ItemId);
         if (mob is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
         if (mob is Mummy mummy) mummy.MirrorNet(entry.ItemId);
+        if (mob is GardenMob garden) garden.MirrorNet(entry.ItemId);
         if (mob is TrainingDummy dummy) MirrorDummy(dummy, entry);
         return mob;
     }
@@ -795,6 +807,12 @@ internal sealed class ClientMirror
 
     private static void MirrorDummy(TrainingDummy dummy, NetEntity entry) =>
         dummy.MirrorNet(entry.Health / NetEntity.DpsSteps, entry.Ammo, entry.ItemId);
+
+    // A garden mob that hides stands hidden from the first frame, and a bloom grows from the face the item field names
+    private GardenMob? SpawnGardenMirror(string name, NetEntity entry) => _world.GardenMobs.Place(name, entry.Position,
+        new GardenMobState(GardenMob.IsHiddenIn(entry.ItemId),
+            entry.Kind == NetEntityKind.SpitterBloom ? SpitterBloom.FaceIn(entry.ItemId) : GardenFace.Floor),
+        spawnIn: true);
 
     private Skeleton? SpawnSkeletonMirror(NetEntity entry)
     {
@@ -814,6 +832,7 @@ internal sealed class ClientMirror
             case SkyMob skyMob: _skyMobs?.Remove(skyMob); break;
             case Animal animal: _wildlife?.Remove(animal); break;
             case CaveMob caveMob: _caveMobs?.Remove(caveMob); break;
+            case GardenMob gardenMob: _world.GardenMobs.Remove(gardenMob); break;
             case Skeleton skeleton: _skeletons?.Remove(skeleton); break;
             case SkeletonKing king: _kings?.Remove(king); break;
             case Sandworm sandworm: _sandworms?.Remove(sandworm); break;

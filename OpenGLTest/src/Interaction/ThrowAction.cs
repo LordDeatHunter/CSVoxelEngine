@@ -89,7 +89,7 @@ internal sealed class ThrowAction
     /// <summary>Rebuilds the projectile list (<c>_projectiles</c>) from the player's throws, the
     /// goblins' stones, the hell casters' fire bolts, the shardlings' crystal shards, the spiders' webs, the scorpions'
     /// spat venom, the ashcallers' and the Magma Elemental's magma bolts and its smash's boulders, the skeletons' arrows, the Skeleton Kings'
-    /// bones, the sandworm's spat sand, the venom spitters' globs, the fire wisps' firebolts and the galeraptors' feathers
+    /// bones, the Lost Garden's seeds, the sandworm's spat sand, the venom spitters' globs, the fire wisps' firebolts and the galeraptors' feathers
     /// and boulders, with indexed loops so a frame allocates no enumerator. A client's managers fly none of those: it draws its
     /// own throws and the server's projectiles instead (<see cref="Networking.Client.ClientMirror.Projectiles"/>).</summary>
     internal void RefreshProjectiles()
@@ -113,6 +113,8 @@ internal sealed class ThrowAction
             AddProjectiles(_caveMobs.Boulders);
             AddProjectiles(_caveMobs.Curses);
         }
+        AddProjectiles(_world.GardenMobs.Seeds);
+        AddProjectiles(_world.GardenMobs.Bolts);
         AddProjectiles(_world.Pyramids.Darts);
         if (_skeletons != null) AddProjectiles(_skeletons.Arrows);
         if (_kings != null) AddProjectiles(_kings.Bones);
@@ -401,15 +403,21 @@ internal sealed class ThrowAction
             var alive = projectile.Update(deltaTime, _chunkManager, _mobs, out var hit);
             if (hit != null)
             {
-                if (!_clientMode)
+                if (_clientMode)
+                {
+                    // The cosmetic copy's connect sparks where it stops on the mirrored mob
+                    Strikes.SpawnHitSparks(hit, projectile.Origin);
+                }
+                else if (GlancesOff(projectile, hit))
+                {
+                    Glance(projectile, hit);
+                }
+                else
                 {
                     if (Strikes.StrikeMob(hit, projectile.Damage, projectile.Origin)) PinStruck(projectile, hit);
                     LeaveInMob(projectile, hit);
                     if (projectile.Webs is { } webs) _world.TempWebs.String(hit.Position, webs);
                 }
-                else
-                    // The cosmetic copy's connect sparks where it stops on the mirrored mob
-                    Strikes.SpawnHitSparks(hit, projectile.Origin);
                 _thrown.RemoveAt(i);
                 continue;
             }
@@ -434,6 +442,18 @@ internal sealed class ThrowAction
         var effect = StatusEffectRegistry.Require(pin.Effect);
         if (StatusEffects.Apply(hit, pin.Effect, held / effect.DurationSeconds))
             hit.Shove(projectile.Heading, 0f);
+    }
+
+    /// <summary>Whether <paramref name="projectile"/> does <paramref name="mob"/> nothing: a plain arrow on a body that
+    /// is proof against them (<see cref="EntityType.ArrowProof"/>).</summary>
+    internal static bool GlancesOff(ThrownProjectile projectile, Mob mob) => mob.Type.ArrowProof && projectile.IsPlainArrow;
+
+    // The arrow springs back off the stone with a spark and a tick, and lies there to be picked up again
+    private void Glance(ThrownProjectile projectile, Mob mob)
+    {
+        Strikes.Glance(mob, projectile.Origin);
+        var back = -projectile.Heading * PlayerConfig.ArrowGlanceSpeed + new Vector3(0f, PlayerConfig.ArrowGlanceLift, 0f);
+        _dropManager.SpawnAt(projectile.ItemId, projectile.Position, back, PlayerConfig.ThrownPickupDelaySeconds);
     }
 
     private static bool Sticks(ThrownProjectile projectile) => ItemRegistry.TryGet(projectile.ItemId)?.ThrowSticks == true;

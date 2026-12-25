@@ -1,3 +1,5 @@
+using VoxelEngine.Entities;
+
 namespace VoxelEngine.Magic.Arcana.Casting;
 
 /// <summary>
@@ -11,6 +13,10 @@ internal interface ISpellTrait
 {
     /// <summary>The trait id in <c>traits.json</c>.</summary>
     string Id { get; }
+
+    /// <summary>The status effect the trait leaves on a mob it hits, or null for a trait that leaves none: a body proof
+    /// against it (<see cref="Mob.ShrugsOff"/>) takes no damage from the spell it leads.</summary>
+    string? MobEffect => null;
 
     /// <summary>Shapes how the cast's form flies and hits, once per cast, at <paramref name="strength"/>.</summary>
     void Tune(ref FormTuning tuning, int strength) { }

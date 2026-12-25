@@ -98,6 +98,8 @@ internal static class EntityLoader
                 Scale = PositiveOrOne(definition.Scale, "scale", path),
                 DamageFactor = PositiveOrOne(definition.Damage, "damage", path),
                 HomeTier = ParseHomeTier(definition.HomeTier, path),
+                ArrowProof = definition.ArrowProof,
+                EffectProof = definition.EffectProof,
                 Guard = guard,
                 Tame = TamingParser.ParseTame(definition.Tame, path),
                 Mount = TamingParser.ParseMount(definition.Mount, path),
@@ -270,6 +272,8 @@ internal static class EntityLoader
             Scale = PositiveOrOne(definition.Scale, "scale", path),
             DamageFactor = PositiveOrOne(definition.Damage, "damage", path),
             HomeTier = ParseHomeTier(definition.HomeTier, path),
+            ArrowProof = definition.ArrowProof,
+            EffectProof = definition.EffectProof,
             Tame = TamingParser.ParseTame(definition.Tame, path),
             Mount = TamingParser.ParseMount(definition.Mount, path),
         };

@@ -30,6 +30,18 @@ internal sealed class SpellTraits
     /// <summary>How the traits shaped the form's flight and hit.</summary>
     public FormTuning Tuning { get; }
 
+    /// <summary>The status effect of the spell's strongest trait that leaves one, or null when none does: what decides
+    /// whether a body proof against an effect shrugs the whole spell off (<see cref="Mob.ShrugsOff"/>).</summary>
+    public string? LeadingEffect
+    {
+        get
+        {
+            foreach (var (trait, _) in _bound)
+                if (trait.MobEffect is { } effect) return effect;
+            return null;
+        }
+    }
+
     /// <summary>The traits of <paramref name="reading"/>, strongest first as the reading lists them.</summary>
     public static SpellTraits Of(SpellReading reading)
     {

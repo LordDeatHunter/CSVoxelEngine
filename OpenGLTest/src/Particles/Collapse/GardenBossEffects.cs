@@ -13,7 +13,7 @@ namespace VoxelEngine.Particles.Collapse;
 /// a client's mirror show the same with no wire of its own: dust trickles from the ceiling over every disc a boulder will
 /// fall on, chips fly along a running wave's crest, every mark that struck bursts by its kind (torn floor where a root
 /// comes up, splinters of stone where a boulder shatters) with a jolt by the camera's distance and a sound, and the moments
-/// of its clips and its state (<see cref="GardenCue"/>) do likewise. The roots, boulders and thorns themselves are parts of
+/// of its clips and its state (<see cref="GardenBossCue"/>) do likewise. The roots, boulders and thorns themselves are parts of
 /// the body's rig (<see cref="GardenProps"/>). Never built on a headless server. Main thread only.
 /// </summary>
 internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, ChunkManager chunks)
@@ -110,49 +110,49 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
     }
 
     // A moment of its clips or its state
-    private void Play(GardenCue cue, GardenBoss boss, Vector3 eye)
+    private void Play(GardenBossCue cue, GardenBoss boss, Vector3 eye)
     {
         var chest = boss.Position + new Vector3(0f, boss.BodyHalfHeight * 0.4f, 0f);
         switch (cue)
         {
-            case GardenCue.Roar:
+            case GardenBossCue.Roar:
                 debris.Spark(chest, JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 22, 7f, 0.15f);
                 Shake(JuiceConfig.GardenRoarShake, chest, eye);
                 world.Sounds.PlayAt(boss is AntleredOne ? SfxLibrary.AntleredRoarGroup : SfxLibrary.BloomCryGroup, chest);
                 return;
-            case GardenCue.Peel:
+            case GardenBossCue.Peel:
                 world.Sounds.PlayAt(SfxLibrary.BloomPeelGroup, chest);
                 return;
-            case GardenCue.Lash:
+            case GardenBossCue.Lash:
                 world.Sounds.PlayAt(SfxLibrary.SwooshGroup, chest);
                 return;
-            case GardenCue.HeartLost:
+            case GardenBossCue.HeartLost:
                 debris.Spark(chest, JuiceConfig.GardenHeartColor, boss.BodyHalfExtent, 30, 8f, 0.17f);
                 Shake(JuiceConfig.GardenRoarShake, chest, eye);
                 world.Sounds.PlayAt(SfxLibrary.QuenchGroup, chest);
                 return;
-            case GardenCue.BackHit:
+            case GardenBossCue.BackHit:
                 var rump = boss.Position - boss.Heading * boss.BodyHalfExtent * 1.3f;
                 debris.Spark(rump, JuiceConfig.GardenHeartColor, 0.4f, 10, 6f, 0.14f);
                 debris.Spark(rump, JuiceConfig.GardenLeafColor, 0.6f, 8, 5f, 0.13f);
                 world.Sounds.PlayAt(SfxLibrary.WoodGroup, rump);
                 return;
-            case GardenCue.Hoof:
+            case GardenBossCue.Hoof:
                 Floor(boss.Feet + boss.Heading * boss.BodyHalfExtent, 6, 2.6f);
                 Shake(JuiceConfig.GardenRootShake, boss.Feet, eye);
                 world.Sounds.PlayAt(SfxLibrary.StoneGroup, boss.Feet);
                 return;
-            case GardenCue.Ram:
+            case GardenBossCue.Ram:
                 var brow = boss.Position + boss.Heading * GardenBossConfig.AntleredClearance;
                 debris.Puff(brow, brow, _stoneId, 26, 6f, JuiceConfig.GardenChipSize, Random.Shared, chunks.ColumnSource);
                 Shake(JuiceConfig.GardenSlamShake, brow, eye);
                 world.Sounds.PlayAt(SfxLibrary.ExplosionGroup, brow);
                 return;
-            case GardenCue.Wilt:
+            case GardenBossCue.Wilt:
                 debris.Splat(boss.Feet + new Vector3(0f, 1f, 0f), JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 14, 3f, 0.16f);
                 world.Sounds.PlayAt(SfxLibrary.PlantGroup, boss.Feet);
                 return;
-            case GardenCue.Fall:
+            case GardenBossCue.Fall:
                 Floor(boss.Feet, 24, 4f);
                 debris.Splat(boss.Feet + new Vector3(0f, 0.6f, 0f), JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 26, 4.5f, 0.18f);
                 Shake(JuiceConfig.GardenSlamShake, boss.Feet, eye);

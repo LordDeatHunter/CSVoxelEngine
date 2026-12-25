@@ -20,6 +20,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Railway.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Structures;
@@ -504,6 +505,7 @@ internal sealed class WorldPersistence
         || (_skyMobs != null && SkyMobManager.HeightOf(name) > 0f)
         || (_wildlife != null && WildlifeSpecies.HeightOf(name) > 0f)
         || (_caveMobs != null && CaveMobManager.HeightOf(name) > 0f)
+        || GardenMobManager.HeightOf(name) > 0f
         || (_skeletons != null && SkeletonManager.HeightOf(name) > 0f)
         || (_kings != null && SkeletonKingManager.HeightOf(name) > 0f)
         || (_sandworms != null && string.Equals(name, Sandworm.EntityName, StringComparison.OrdinalIgnoreCase))
@@ -565,12 +567,15 @@ internal sealed class WorldPersistence
             if (cave is Mummy mummy && mob.DayLeave is { } leave) mummy.KeepOutFor(leave);
             return cave;
         }
+        // Likewise a Lost Garden mob, hidden, rooted and at the height it was
+        if (GardenMobManager.HeightOf(name) > 0f)
+            return _world.GardenMobs.Place(name, center, MobSaveCodec.GardenStateOf(mob.Garden), spawnIn: false);
         return _hellMobs!.Spawn(name, center);
     }
 
     /// <summary>
     /// The live mobs and drops as <see cref="EntitySaveCodec"/> writes them: every living slime,
-    /// goblin, hell, sky and cave mob, skeleton, Skeleton King (not one fading out) and sandworm (kind by <see cref="EntityType.Name"/>, body center, health,
+    /// goblin, hell, sky, cave and garden mob, skeleton, Skeleton King (not one fading out) and sandworm (kind by <see cref="EntityType.Name"/>, body center, health,
     /// facing, velocity, a goblin's ammo and torches, a slime's size, a cave or sky mob's tier, a king's tower) and the item drops nearest the player first, capped at
     /// <see cref="SaveConfig.MaxSavedDrops"/>, by <see cref="SaveNames"/> name (an id
     /// with no name is skipped with one warning). Entries still pending a restore are appended, so a
@@ -591,6 +596,7 @@ internal sealed class WorldPersistence
         // A pharaoh is not saved: its pyramid raises it fresh on its throne when a player comes back
         mobs.AddRange(from t in CaveMobs where !t.IsDead && t is not Pharaoh
             select MobSaveCodec.Capture(t, null, tier: t.Tier));
+        mobs.AddRange(from t in _world.GardenMobs.Mobs where !t.IsDead select MobSaveCodec.Capture(t, null));
         mobs.AddRange(from t in Skeletons where !t.IsDead
             select MobSaveCodec.Capture(t, null, floor: t.Floor, outfit: t.Outfit.Code));
         // A fading king is not saved: a reload never brings back a king its tower already let go

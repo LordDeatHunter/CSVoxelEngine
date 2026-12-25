@@ -1,33 +1,46 @@
+using System;
+
 namespace VoxelEngine.Entities.GardenMobs;
 
-/// <summary>A moment of a <see cref="GardenBoss"/> the show answers (<see cref="GardenBoss.TryTakeCue"/>), raised from its
-/// clips' own events and its mirrored state, so the authoritative world and a client's mirror play it alike.</summary>
-public enum GardenCue : byte
+/// <summary>
+/// What a garden mob's body just did that is worth a sound, a few chips or a jolt (<see cref="GardenMob.TakeCues"/>). The
+/// simulating world and a client's mirror raise the same ones from the clips they both play, so none rides the wire.
+/// </summary>
+[Flags]
+public enum GardenCue : ushort
 {
-    /// <summary>It cries out: its entrance, a dead heart's shriek, the rage.</summary>
-    Roar,
+    None = 0,
 
-    /// <summary>The Old Bloom's petals start to peel off its hearts.</summary>
-    Peel,
+    /// <summary>Stone cracks loose: a statue wakes, or breaks.</summary>
+    Crack = 1,
 
-    /// <summary>The Old Bloom's vine starts round.</summary>
-    Lash,
+    /// <summary>The first heavy step off its spot.</summary>
+    Step = 2,
 
-    /// <summary>One of the Old Bloom's hearts died.</summary>
-    HeartLost,
+    /// <summary>A blow swung through (a fist, a claw, a gore).</summary>
+    Swing = 4,
 
-    /// <summary>A blow landed whole, on the Antlered One's back.</summary>
-    BackHit,
+    /// <summary>Both fists hit the ground.</summary>
+    Slam = 8,
 
-    /// <summary>A hoof strikes the floor: the paw before a charge.</summary>
-    Hoof,
+    /// <summary>A bush bursts out of the ground.</summary>
+    Burst = 16,
 
-    /// <summary>The Antlered One's antlers ram into stone.</summary>
-    Ram,
+    /// <summary>A leap leaves the ground.</summary>
+    Leap = 32,
 
-    /// <summary>Dying, a petal drops or a leg gives way.</summary>
-    Wilt,
+    /// <summary>A seed or a fan of them leaves.</summary>
+    Shoot = 64,
 
-    /// <summary>Dying, the whole body comes down.</summary>
-    Fall,
+    /// <summary>A bloom's petals shut.</summary>
+    Shut = 128,
+
+    /// <summary>A hoof scrapes the ground.</summary>
+    Paw = 256,
+
+    /// <summary>A charge sets off.</summary>
+    Charge = 512,
+
+    /// <summary>A charge ran into a wall.</summary>
+    Stun = 1024,
 }

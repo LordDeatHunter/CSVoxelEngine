@@ -58,6 +58,10 @@ public abstract class RiggedMob : Mob
     private bool _facingKnown;
     private bool _deathPlayed;
     private bool _hitWall;
+
+    /// <summary>Whether a block stopped the last frame's move sideways.</summary>
+    protected bool HitWall => _hitWall;
+
     private float _flightClock;
     private readonly float _bobPhase;
 

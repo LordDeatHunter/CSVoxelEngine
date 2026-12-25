@@ -145,6 +145,11 @@ internal sealed class ServerBroadcasts
                 Animal animal => NetEntity.KindOf(animal.Kind),
                 Goblin { IsChieftain: true } => NetEntityKind.GoblinChieftain,
                 TrainingDummy => NetEntityKind.TrainingDummy,
+                WokenStatue => NetEntityKind.WokenStatue,
+                Thornling => NetEntityKind.Thornling,
+                SpitterBloom => NetEntityKind.SpitterBloom,
+                MossBoar => NetEntityKind.MossBoar,
+                DriftSpore => NetEntityKind.DriftSpore,
                 OldBloom => NetEntityKind.OldBloom,
                 AntleredOne => NetEntityKind.AntleredOne,
                 _ => NetEntityKind.Goblin,
@@ -160,8 +165,8 @@ internal sealed class ServerBroadcasts
                 _ => 0,
             };
             // The item field is a goblin's torch count (and its dormant bit), a skeleton's role and outfit, a cave mob's tier (a crawler's
-            // with the face it clings to above it), a wild animal's posture, the Skeleton King's phase or a galeraptor's
-            // phase (0 for the rest); every entry ends with a status-effect mask (NetEntity.Effects), a mob's own
+            // with the face it clings to above it), a wild animal's posture, the Skeleton King's phase, a galeraptor's
+            // phase or a garden mob's hiding and pose (0 for the rest); every entry ends with a status-effect mask (NetEntity.Effects), a mob's own
             ushort itemField = mob switch
             {
                 Goblin goblin => goblin.NetItemField,
@@ -175,6 +180,7 @@ internal sealed class ServerBroadcasts
                 Animal animal => animal.NetPosture,
                 Galeraptor raptor => raptor.PackNet(),
                 TrainingDummy dummy => dummy.NetSway,
+                GardenMob garden => garden.PackNet(),
                 GardenBoss garden => garden.PackNet(),
                 _ => 0,
             };

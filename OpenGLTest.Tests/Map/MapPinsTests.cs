@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Map;
@@ -89,6 +90,26 @@ public sealed class MapPinsTests
         Assert.Equal(mapped.MapIcon, pin.Icon);
         Assert.Equal(mapped.MapLabel, pin.Label);
         Assert.True(pin.IsIcon);
+    }
+
+    [Fact]
+    public void AStatueNobodyWokeHasNoPinUntilItWakes()
+    {
+        TestContent.EnsureLoaded();
+        var statue = new WokenStatue(EntityRegistry.Require(WokenStatue.EntityName), new Vector3(4f, 10f, -8f),
+            spawnIn: false);
+        statue.Hide();
+        var pins = new MapPins();
+        int MobPins()
+        {
+            pins.Collect(MapLayer.Surface, Vector3.Zero, 0f, Array.Empty<RemotePlayer>(), new Mob[] { statue },
+                new DiscoveredWaystones(), NoMarks, new DungeonMarks());
+            return pins.Pins.Count(p => p.Kind != MapPinKind.Self);
+        }
+
+        Assert.Equal(0, MobPins());
+        statue.Wake();
+        Assert.Equal(1, MobPins());
     }
 
     [Fact]

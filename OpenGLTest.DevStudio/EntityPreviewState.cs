@@ -20,6 +20,7 @@ using VoxelEngine.Networking;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Garden;
 
 namespace VoxelEngine.DevStudio;
 
@@ -41,7 +42,8 @@ namespace VoxelEngine.DevStudio;
 /// <see cref="Skeleton"/>, the <see cref="SkeletonKing"/> unbound, its modes reading IDLE WALK SLAM VOLLEY
 /// SUMMON INVOKE RISE CHARGE WHIRL HURT DEATH SPAWN, the cave mobs <see cref="Shardling"/>, <see cref="Sporeling"/>, <see cref="Magmaborn"/>
 /// and the volcano dungeon's <see cref="CinderKnight"/> and <see cref="Ashcaller"/> at tier 0, reading IDLE WALK THROW
-/// (or MELEE) HURT DEATH SPAWN, and its boss <see cref="MagmaElemental"/>, reading its own clips) or
+/// (or MELEE) HURT DEATH SPAWN, and its boss <see cref="MagmaElemental"/>, reading its own clips, and the Lost Garden's
+/// room mobs (<see cref="GardenMobManager.Build"/>), awake and on a floor, reading theirs) or
 /// <see cref="Slime"/> object, driven
 /// the way a client drives a mob it does not simulate (<see cref="Mob.AnimateMirror"/>), so everything the
 /// game layers on top of the clips shows up here too: the spawn pop, the hit recoil and flash (and the
@@ -637,7 +639,8 @@ public sealed class EntityPreviewState : IPreviewDriver
             return new Scorpion(type, Vector3.Zero, tier: 0, spawnIn);
         if (string.Equals(type.Name, TrainingDummy.EntityName, StringComparison.OrdinalIgnoreCase))
             return new TrainingDummy(type, Vector3.Zero, yaw: 0f, spawnIn);
-        return WildlifeSpecies.Create(type, Vector3.Zero, spawnIn);
+        return GardenMobManager.Build(type, Vector3.Zero, default, spawnIn)
+               ?? (RiggedMob?)WildlifeSpecies.Create(type, Vector3.Zero, spawnIn);
     }
 
     // As a mirror that has seen the boss once: the next count it is told plays its move

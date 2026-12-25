@@ -55,7 +55,7 @@ public sealed class AntlerFightTests
         Assert.False(stag.TryTakeCue(out _));
         rig.Strike(50, stag.Position - stag.Heading * 3f);
         Assert.True(stag.TryTakeCue(out var cue));
-        Assert.Equal(GardenCue.BackHit, cue);
+        Assert.Equal(GardenBossCue.BackHit, cue);
     }
 
     [Fact]

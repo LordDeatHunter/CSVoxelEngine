@@ -570,6 +570,53 @@ before that player falls and takes about 5-6 of theirs; the pharaoh about 60-120
 - Known gaps: no sounds of their own yet (existing ones stand in); the sandstorm has no particles; the numbers are first
   guesses.
 
+### Lost Garden mobs
+
+The five mobs of the Lost Garden's rooms (`Entities/GardenMobs/`, tuning `Config/GardenMobConfig`), made for zone 8 (the
+magmasteel kit): the statue and the boar are worth a cloud golem each, the fragile three are weighed as the group they come
+in (`ZoneLadderTests`). All are `thornProof` and extend `GardenMob` (a `RealmMob`), run by `GardenMobManager`
+(`Simulation/Garden/`, `World.GardenMobs`).
+
+**Raising a room.** Nothing spawns on its own. `TrySpawn(name, feet)` is the plain call (also the `spawn` scenario op and
+`World.SpawnEntity`): a statue or thornling hidden, a bloom on the first face of that cell with a block behind it (false in
+open air), a random quarter turn. The overload with a `GardenMobState` says it all: `Dormant`, a bloom's `Face`, a boar's
+`Harry`, a spore's `HomeHeight`, and an optional yaw. `WakeWithin(center, radius)` is a room's call. The manager has its own
+cap (`MaxAlive`); its mobs are `IsBoosted`, so they never take the natural spawns' room. They are let go, without loot,
+past `DespawnRadiusBlocks` of every player and never for idling, so a room not won must raise its mobs again.
+
+**Hiding** (`GardenMob.Hide`, `Mob.IsConcealed`): the dormant state of the sleepers with the `sleep` clip as the disguise: no
+name label, map pin or healthbar, no shove, no target. It ends (`Wake`, the `wake` clip) when a living player who is not
+immune comes within the kind's `WakeRadius` with a clear line (a sneaking one gets closer), at a blow (which bites no
+harder, unlike a sleeper's), or at the room's call.
+
+- **Woken statue** (`WokenStatue`, model `garden_statue.bbmodel`, the dungeon's shared statue figure): slow, heavy, commits
+  to its blows. A fist in front (`melee`, `HitKind.Heavy`) or, on its own cooldown, both on the ground (`slam`,
+  `HitKind.Area`, jumped or walked out of). `arrowProof`: a plain arrow glances off and lies there
+  (`ThrowAction.GlancesOff`, `ThrownProjectile.IsPlainArrow`; a webshot's arrow and thrown weapons work). `effectProof`
+  over `immune` burning, poison and venom: a spell led by one of them does no damage (`Mob.ShrugsOff`); it still wakes it.
+- **Thornling** (`Thornling`): sunk in the ground with its tuft showing; the plant in its cell cut away wakes it too, and one
+  that wakes calls every thornling within `ThornlingPackWakeRadius`. Claws (`melee`) and small leaps (`leap`, one hit by touch
+  while airborne).
+- **Spitter bloom** (`SpitterBloom`, `GardenFace`, `GardenFaces`): rooted on a floor, wall or ceiling, dies with that block.
+  The rig stands along the face's normal and only the `Head` group turns to the aim. It spits a fan of `BloomSeedCount`
+  seeds in an arc, then shuts for `BloomShutSeconds` (a blow does `BloomShutDamageShare`). Up close only a weak `snap`.
+- **Moss boar** (`MossBoar`, `BoarStance`): paws (the tell), fixes its line at stroke `BoarLockStroke` and charges straight past where its
+  target stood; each player is run down once a charge. A wall stuns it (`BoarStunSeconds`, blows times
+  `BoarStunDamageFactor`), a one-block step is jumped. `Harry` picks the farthest player with a bow or staff in hand, else
+  the farthest (`PickHarried`), for an add in a boss's hall.
+- **Drift spore** (`DriftSpore`, a flyer): drifts on a ring round its target, fast sideways and slow up and down, within
+  `SporeHeightBandBlocks` of the height it was raised at. It fills with light (`BodyTint`) and shoots one seed, without
+  gravity, at where its target stands.
+
+**Both sides.** The attack count replays the clips; the item field carries `GardenMob.PackNet` (hidden bit, then the kind's
+pose: a bloom's face, shut petals and pitch, a boar's stance). `GardenCue`s raised from the clips and stances drive
+`Particles/GardenMobEffects` (chips, shakes, sounds), so nothing cosmetic is sent. Saved with their state
+(`EntitySaveData.GardenData`). Models, skins and seeds come from `tools/generate-garden-mob-models.py`.
+
+Tests: `Entities/GardenMobs/*Tests`, `GardenMobManagerTests`, `GardenMobServerTests`,
+`WorldLifecycleTests.ALostGardenRoomComesBackHiddenRootedAndHarryingAsItWasLeft`; film `visual-examples/garden-mobs.json`
+(`VOXEL_TIME=147`). Existing sounds stand in for their own.
+
 ### Lost Garden bosses
 
 One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or the **Antlered One**. Tuning for both:
@@ -587,7 +634,7 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
 - **Three classes share the job**, as for the Magma Elemental. `GardenBoss` is the body, the same on both sides: clips
   counted with the attacks, its state packed for the wire, its live marks. `GardenFight` (`BloomFight`, `AntlerFight`) is
   the authoritative side: who is in the hall, what each mark strikes, what the body does next. `GardenBossEffects` is the
-  show, played from struck marks and clip cues (`GardenCue`), so a client needs no wire of its own for it.
+  show, played from struck marks and clip cues (`GardenBossCue`), so a client needs no wire of its own for it.
 - **Ground marks** (`GardenMark`): every blow is one, laid when it is announced, at least `MinAnnounceSeconds` ahead, never
   moved. A mark strikes at its end, or does its work through its `Run` (a wave, the vine, a charge, standing thorns). What
   comes out of the floor or off the ceiling is posed from the marks too: roots, thorns, boulders, seeds and the vine are
@@ -606,7 +653,8 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   `StuckSeconds`, its back open, while the boulder fall runs. Close by it sweeps its antlers or stomps up a line of roots;
   whoever stays behind it past `KickPatienceSeconds` is kicked, except while it is stuck. Under half its health it rages:
   faster, its stomp fans into three lines. It keeps `AddsKept` `moss_boar`s through `SpawnAdd`, with a pause after each
-  death (`GardenAdds`); they are sent away without loot on its death or reset. Unset, it calls none.
+  death (`GardenAdds`); they are sent away without loot on its death or reset. `MobDirector` wires it to
+  `GardenMobManager.TrySpawn` with `Harry` set. Unset, it calls none.
 - **Models**: `tools/generate-garden-boss-models.py [old_bloom] [antlered_one]` over `tools/garden_boss_kit.py`; both
   deterministic, with their glow masks. Sounds: `old_bloom_*`, `bloom_*`, `antlered_*` and `root_burst`.
 - **Plumbing**: `World.GardenBosses`, `World.GardenBossManager`, the `spawn` op, DevStudio's ENTITIES tab, the entity kinds

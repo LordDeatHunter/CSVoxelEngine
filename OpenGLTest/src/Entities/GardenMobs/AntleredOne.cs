@@ -7,7 +7,7 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// <summary>
 /// The Antlered One: a huge mossy stag with trees for antlers, the garden dungeon's other boss. What a blow does depends
 /// on where it comes from (<see cref="ShareFrom"/>): next to nothing on its armored front, half on its flanks, all of it
-/// on its back, which shows and sounds (<see cref="GardenCue.BackHit"/>, carried to a mirror as a small counter). It turns
+/// on its back, which shows and sounds (<see cref="GardenBossCue.BackHit"/>, carried to a mirror as a small counter). It turns
 /// slowly enough to run round, and after ramming a pillar or a wall it is <see cref="Stuck"/> for some seconds. Its fight
 /// is <see cref="AntlerFight"/>'s.
 /// </summary>
@@ -34,10 +34,10 @@ public sealed class AntleredOne : GardenBoss
     private static readonly string[] Clips =
         ["roar", "paw", "crash", "free", "skid", "antlers", "stomp", "kick", "enrage"];
 
-    private static readonly (string, GardenCue)[] Cues =
+    private static readonly (string, GardenBossCue)[] Cues =
     [
-        ("roar", GardenCue.Roar), ("hoof", GardenCue.Hoof), ("ram", GardenCue.Ram),
-        ("wilt", GardenCue.Wilt), ("fall", GardenCue.Fall),
+        ("roar", GardenBossCue.Roar), ("hoof", GardenBossCue.Hoof), ("ram", GardenBossCue.Ram),
+        ("wilt", GardenBossCue.Wilt), ("fall", GardenBossCue.Fall),
     ];
 
     private static readonly float FrontCos = MathF.Cos(MathUtils.ToRadians(GardenBossConfig.FrontHalfAngleDegrees));
@@ -156,7 +156,7 @@ public sealed class AntleredOne : GardenBoss
         if (share >= 1f)
         {
             _backHits = _backHits + 1 & BackHitMask;
-            Cue(GardenCue.BackHit);
+            Cue(GardenBossCue.BackHit);
         }
         return Math.Max(1, (int)MathF.Round(base.ScaleDamage(amount, from) * share));
     }
@@ -180,7 +180,7 @@ public sealed class AntleredOne : GardenBoss
         Charging = (stance & ChargingBit) != 0;
         Raging = (stance & RagingBit) != 0;
         var hits = stance >> BackHitShift & BackHitMask;
-        if (_backHitsKnown && hits != _backHits) Cue(GardenCue.BackHit);
+        if (_backHitsKnown && hits != _backHits) Cue(GardenBossCue.BackHit);
         _backHits = hits;
         _backHitsKnown = true;
     }
@@ -192,7 +192,7 @@ public sealed class AntleredOne : GardenBoss
     // --- Looks ---
 
     /// <inheritdoc />
-    protected override IReadOnlyList<(string Event, GardenCue Cue)> CueEvents => Cues;
+    protected override IReadOnlyList<(string Event, GardenBossCue Cue)> CueEvents => Cues;
 
     /// <inheritdoc />
     protected override void SetGait()

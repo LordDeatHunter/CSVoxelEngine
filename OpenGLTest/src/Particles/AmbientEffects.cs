@@ -57,7 +57,9 @@ internal sealed class AmbientEffects
     // The yeti's slam, roar and boulders; null on a headless server
     private readonly FrostMobEffects? _frost;
     // The garden bosses' roots, waves and falling boulders; null on a headless server
-    private readonly GardenBossEffects? _garden;
+    private readonly GardenBossEffects? _gardenBosses;
+    // The Lost Garden mobs' cracks, blows and shots; null on a headless server
+    private readonly GardenMobEffects? _gardenMobs;
 
     private Camera Camera => _world.Camera;
 
@@ -86,7 +88,8 @@ internal sealed class AmbientEffects
         _trails = new ProjectileTrails(fire);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
-        if (!serverMode) _garden = new GardenBossEffects(world, debris, chunkManager);
+        if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager);
+        if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
     }
 
     /// <summary>Burning stations feed both hearth particles and warm point lights.</summary>
@@ -458,7 +461,8 @@ internal sealed class AmbientEffects
         LavaStirs.Begin();
         _volcano?.Update(eye, deltaTime);
         _frost?.Update(eye);
-        _garden?.Update(eye, deltaTime);
+        _gardenBosses?.Update(eye, deltaTime);
+        _gardenMobs?.Update(eye);
         LavaStirs.Update(deltaTime);
         var kings = _world.SkeletonKings;
         for (var i = 0; i < kings.Count; i++)

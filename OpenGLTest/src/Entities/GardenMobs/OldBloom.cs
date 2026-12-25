@@ -36,10 +36,10 @@ public sealed class OldBloom : GardenBoss
     private static readonly string[] Clips =
         ["rise", "whip", "sweep", "quake", "seeds", "spokes", "peel", "close", "shriek"];
 
-    private static readonly (string, GardenCue)[] Cues =
+    private static readonly (string, GardenBossCue)[] Cues =
     [
-        ("roar", GardenCue.Roar), ("peel", GardenCue.Peel), ("lash", GardenCue.Lash),
-        ("wilt", GardenCue.Wilt), ("fall", GardenCue.Fall),
+        ("roar", GardenBossCue.Roar), ("peel", GardenBossCue.Peel), ("lash", GardenBossCue.Lash),
+        ("wilt", GardenBossCue.Wilt), ("fall", GardenBossCue.Fall),
     ];
 
     private readonly int[] _hearts = new int[GardenBossConfig.Hearts];
@@ -196,7 +196,7 @@ public sealed class OldBloom : GardenBoss
         base.TakeDamage(amount);
         _hearts[heart] -= amount;
         if (_hearts[heart] > 0) return;
-        Cue(GardenCue.HeartLost);
+        Cue(GardenBossCue.HeartLost);
         if (IsDead) return;
         Open = false;
         HeartDue = true;
@@ -238,7 +238,7 @@ public sealed class OldBloom : GardenBoss
         for (var i = 0; i < _hearts.Length; i++)
         {
             var left = Math.Clamp((int)MathF.Round(vector[i]), 0, FullHeart(i));
-            if (_heartsKnown && left == 0 && _hearts[i] > 0) Cue(GardenCue.HeartLost);
+            if (_heartsKnown && left == 0 && _hearts[i] > 0) Cue(GardenBossCue.HeartLost);
             _hearts[i] = left;
         }
         _heartsKnown = true;
@@ -251,7 +251,7 @@ public sealed class OldBloom : GardenBoss
     // --- Looks ---
 
     /// <inheritdoc />
-    protected override IReadOnlyList<(string Event, GardenCue Cue)> CueEvents => Cues;
+    protected override IReadOnlyList<(string Event, GardenBossCue Cue)> CueEvents => Cues;
 
     /// <inheritdoc />
     protected override void SetGait()

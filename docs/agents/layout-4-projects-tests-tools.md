@@ -136,6 +136,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Entities/                    # the Mob base and the shared mob rules (caps, targets, notice, interest, fall,
                                #   lava, ledge, loot, body separation, only hostiles as champions), clips and the animator, drops, projectiles,
                                #   damage numbers
+    GardenMobs/                # the Lost Garden mobs: a bloom's faces, shutting and rooting, hiding, the packed pose and the save,
+                               #   the boar's charge, dodge, stun and harrying, the spore's height band and bolt
     Goblins/                   # goblin AI, aim and stones, flee, dodge, pack alert,
                                #   torches, cave spawns, the chieftain, the content contract (mirrors src/Entities/Goblins)
     Dummies/                   # the training dummy: DamageMeterTests (the bout rule), TrainingDummyTests (never dies, moves or
@@ -317,6 +319,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Chests/                    # chests, tower chests, the underground ruin chests' cave biome tables (CaveChestTests) and
                                #   the lid: open while viewed, the wobble, the model's facing, no chunk quads (ChestLidTests),
                                #   the magnifying glass's gold and dimmed chests (ChestFilterTests)
+    Garden/                    # what wakes a hidden garden mob and what does not, the pack's call, the garrison's cap
     Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
                                #   natural spawns refused inside (PyramidManagerTests)
     Garden/                    # GardenManagerTests: the lock and the placing rule in a real world too, the save, a client's copy,
@@ -668,6 +671,11 @@ tools/                                # asset generators: models, animation clip
                                       #   emissive mask; USER_TODO.md
   generate-pharaoh-model.py           # deterministic pharaoh .bbmodel (khopesh, crook, a mask shard that breaks off, eleven clips with
                                       #   the throne pair) and its emissive mask; USER_TODO.md
+  garden_mob_art.py                   # palettes, painters and shapes (leaf blades, thorns, tubes) of the Lost Garden's mobs; writes nothing
+  generate-garden-mob-models.py       # deterministic garden_statue, thornling, spitter_bloom, moss_boar and drift_spore .bbmodels with
+                                      #   their emissive masks, and the bloom_seed and drift_seed sprites; USER_TODO.md
+  render-model-preview.py             # a preview sheet of a .bbmodel (front, side, three-quarter; any clip at any times) drawn in
+                                      #   Python, to look at a generated model without the game
   generate-frost-centipede-armor.py   # the ten worn rimesteel_* and centipede_* models under models/armor, pivoted like the player's parts;
                                       #   --preview also writes a dressed body to look at in DevStudio (never commit it); USER_TODO.md
   generate-projectile-models.py       # the placeholder flight models (an item's `throwModel`): models/item/ember_shard.bbmodel and

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Content.StatusEffects;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Magic;
 using VoxelEngine.Tests.Interaction;
@@ -89,6 +90,23 @@ public sealed class SpellStagesTests : IDisposable
 
         Assert.Empty(_world.World.Spells!.Projectiles);
         Assert.Equal(Direct(design), before - goblin.Health);
+    }
+
+    [Fact]
+    public void AFireSpellDoesAStatueNothingButWakesItAndAnotherElementHurtsIt()
+    {
+        _world.Load(9, (int)_ground, 4);
+        Assert.True(_world.World.SpawnEntity(WokenStatue.EntityName, new Vector3(9.5f, _ground, 4.5f)));
+        _world.World.RefreshMobs();
+        var statue = Assert.Single(_world.World.GardenMobs.Mobs);
+
+        CastAt(statue.Position, Design(["element/fire", "shape/beam"]));
+        Assert.Equal(statue.MaxHealth, statue.Health);
+        Assert.Equal(0u, statue.Effects.Mask);
+        Assert.False(statue.IsDormant);
+
+        CastAt(statue.Position, Design(["element/frost", "shape/beam"]));
+        Assert.True(statue.Health < statue.MaxHealth);
     }
 
     [Fact]

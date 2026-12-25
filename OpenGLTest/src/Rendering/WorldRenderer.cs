@@ -164,6 +164,7 @@ internal sealed class WorldRenderer
         _riggedKinds.Add(_world.SkeletonKings);
         _riggedKinds.Add(_world.CaveMobs);
         _riggedKinds.Add(_world.GardenBosses);
+        _riggedKinds.Add(_world.GardenMobs.Mobs);
         _riggedKinds.Add(_world.Dummies.All);
         return _riggedKinds;
     }
@@ -245,7 +246,8 @@ internal sealed class WorldRenderer
             renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _tntManager.Primed, _falling.Falling, _toppling, Player, Slimes,
                 _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
                 skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,
-                skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, gardenBosses: _world.GardenBosses, wildlife: _world.Wildlife, dummies: _world.Dummies.All,
+                skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, gardenBosses: _world.GardenBosses,
+                gardenMobs: _world.GardenMobs.Mobs, wildlife: _world.Wildlife, dummies: _world.Dummies.All,
                 chestChunks: _chunkManager.ChestChunks, chestLids: _world.ChestLids,
                 doorSwings: _world.DoorSwings.Active, parts: PartScene);
 

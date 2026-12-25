@@ -15,6 +15,8 @@ internal sealed class ChillTrait : ISpellTrait
 
     public string Id => "chill";
 
+    public string? MobEffect => Effect;
+
     /// <summary>On yourself: puts out the fire on you and around you, and the lava you stand in sets to a crust of
     /// stone (its own <c>freezesTo</c>, the status effects' writer).</summary>
     public void OnSelf(SelfCast cast, int strength)

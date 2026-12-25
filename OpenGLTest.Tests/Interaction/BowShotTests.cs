@@ -6,6 +6,7 @@ using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player.Posing;
@@ -220,6 +221,37 @@ public sealed class BowShotTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => BowParser.Parse(Definition(null, 0.4f, pins: false), UsePose.Bow, texture, "test"));
         Assert.Throws<InvalidOperationException>(() => BowParser.Parse(Definition(null, null, pins: true), UsePose.Bow, texture, "test"));
         Assert.Throws<InvalidOperationException>(() => BowParser.Parse(Definition(0, null, pins: false), UsePose.Bow, texture, "test"));
+    }
+
+    [Fact]
+    public void APlainArrowGlancesOffAStatueUnhurtWakesItAndLiesThereToBePickedUp()
+    {
+        var (_, arrow) = Range(3);
+        Assert.True(_world!.World.SpawnEntity(WokenStatue.EntityName, new Vector3(11.5f, _world.Top + 1, 8.5f)));
+        _world.World.RefreshMobs();
+        var statue = Assert.Single(_world.World.GardenMobs.Mobs);
+        Assert.True(statue.IsDormant);
+
+        Assert.True(_world.World.Throws.ShootFor(_world.Player.Context, 1f, offhand: false));
+        FlyAll();
+        Assert.Equal(statue.MaxHealth, statue.Health);
+        Assert.False(statue.IsDormant);
+        Assert.False(_world.World.Drops.Single(d => d.BlockId == arrow).IsStuck);
+    }
+
+    [Fact]
+    public void OnlyAPlainArrowGlancesOffAndOnlyOffABodyProofAgainstIt()
+    {
+        TestContent.EnsureLoaded();
+        ThrownProjectile Missile(bool shot, WebShot? webs = null) =>
+            new(Bow.AmmoId, Vector3.Zero, Vector3.UnitX, 5f, 1f) { Shot = shot, Webs = webs };
+        var statue = new WokenStatue(EntityRegistry.Require(WokenStatue.EntityName), Vector3.Zero, spawnIn: false);
+        var boar = new MossBoar(EntityRegistry.Require(MossBoar.EntityName), Vector3.Zero, spawnIn: false);
+
+        Assert.True(ThrowAction.GlancesOff(Missile(shot: true), statue));
+        Assert.False(ThrowAction.GlancesOff(Missile(shot: false), statue));
+        Assert.False(ThrowAction.GlancesOff(Missile(shot: true, new WebShot(1, 2, 1f, 1f)), statue));
+        Assert.False(ThrowAction.GlancesOff(Missile(shot: true), boar));
     }
 
     [Fact]

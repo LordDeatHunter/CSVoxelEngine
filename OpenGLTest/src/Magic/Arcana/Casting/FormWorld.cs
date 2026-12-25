@@ -84,6 +84,15 @@ internal sealed class FormWorld
     public bool Hit(FormCast cast, Mob mob, float damage, Vector3 from, Vector3 direction)
     {
         if (mob.IsDead || mob.IsDying || mob.IsAmbient) return false;
+        // A spell led by an effect the body is proof against does it nothing; a held one, which hits every tick, only
+        // wakes a dormant body and rings off nothing
+        if (mob.ShrugsOff(cast.Traits.LeadingEffect))
+        {
+            if (!cast.Reading.Held) _world.Strikes.Glance(mob, from);
+            else if (mob is RiggedMob rigged) rigged.Rouse();
+            cast.Traits.HitMob(cast, mob, from, direction, 0f);
+            return true;
+        }
         damage *= DamageFactor(cast, mob);
         var whole = cast.Reading.Held ? Carried(cast.Caster, damage) : Math.Max(1, (int)MathF.Round(damage, MidpointRounding.AwayFromZero));
         if (whole > 0)

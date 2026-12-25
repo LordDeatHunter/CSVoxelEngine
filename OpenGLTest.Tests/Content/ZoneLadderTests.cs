@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
@@ -91,8 +92,27 @@ public sealed class ZoneLadderTests
             Foe.Of("cloudgolem", MobConfig.CloudgolemSlamDamage, MobConfig.CloudgolemSlamCooldownSeconds,
                 SkyDifficulty.Multiplier(SkyZone.BigTier)),
             BigZoneRaptor(),
+            // The Lost Garden's rooms: the two that stand alone, and the fragile ones as the group they come in
+            Foe.Of(WokenStatue.EntityName, GardenMobConfig.StatueMeleeDamage, GardenMobConfig.StatueMeleeCooldownSeconds),
+            Foe.Of(MossBoar.EntityName, GardenMobConfig.BoarGoreDamage, GardenMobConfig.BoarGoreCooldownSeconds),
+            Group(Thornling.EntityName, 4, GardenMobConfig.ThornlingHitDamage, GardenMobConfig.ThornlingMeleeCooldownSeconds),
+            Group(DriftSpore.EntityName, 4, GardenMobConfig.SporeShotDamage, GardenMobConfig.SporeShotCooldownSeconds),
+            Group(SpitterBloom.EntityName, 2, GardenMobConfig.BloomSeedDamage, GardenMobConfig.BloomSpitCooldownSeconds,
+                BloomExposure),
         ],
     };
+
+    // The share of a blow a bloom takes, averaged over a spit's cycle: whole while open, little while shut
+    private const float BloomExposure = 1f - GardenMobConfig.BloomShutSeconds / GardenMobConfig.BloomSpitCooldownSeconds
+        * (1f - GardenMobConfig.BloomShutDamageShare);
+
+    // A group of a fragile kind as one trade: all its pools (stretched by the share of a blow each takes), and a blow as
+    // often as the group lands one, averaged over its members falling one by one
+    private static Foe Group(string entity, int count, int hit, float cooldown, float exposure = 1f)
+    {
+        var pool = (int)MathF.Round(EntityRegistry.Require(entity).MaxHealth * count / exposure);
+        return new Foe($"{entity} x{count}", pool, hit, cooldown * 2f / (count + 1));
+    }
 
     // The galeraptor of a big zone as it is spawned there: its pool, and its rake every swoop it lands (the rest after
     // a hit, the tell at a calm raptor's pace, the folded hold and the rush from the ring it circles at)

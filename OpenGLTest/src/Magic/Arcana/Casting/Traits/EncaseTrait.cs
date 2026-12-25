@@ -19,6 +19,8 @@ internal sealed class EncaseTrait : ISpellTrait
 
     public string Id => "encase";
 
+    public string? MobEffect => Effect;
+
     /// <summary>On yourself: encases you in ice (<c>ice_shell</c>): no damage, no movement, for a moment.</summary>
     public void OnSelf(SelfCast cast, int strength) => cast.Apply(SelfEffects.IceShell, strength);
 

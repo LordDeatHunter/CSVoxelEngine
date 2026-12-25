@@ -110,6 +110,9 @@ internal sealed class MobDirector
         _gardenBosses = gardenBosses;
         // Which of the room mobs a garden boss called still live is read off every manager's list
         _gardenBosses?.Roster = () => _mobs;
+        // The boars in the Antlered One's hall go for whoever keeps away from it
+        _gardenBosses?.SpawnAdd = (name, feet) =>
+            _world.GardenMobs.TrySpawn(name, feet, new GardenMobState(Harry: true), out _);
         _embers = embers;
         _statusBlocks = statusBlocks;
         _world = world;
@@ -268,6 +271,10 @@ internal sealed class MobDirector
                 (cell, target) => _world.Edits.RemoveBlock(cell, ContextOf(target), predicted: false));
         }
 
+        // The Lost Garden's mobs, raised by the dungeon alone, wait hidden, charge, spit and shoot
+        _world.GardenMobs.Update((float)deltaTime, _dropManager, _mobTargets, _serverMode ? null : _debris);
+        BillLocalPlayer(_world.GardenMobs.DamageDealtThisFrame);
+
         // The tower's skeletons rake up close and shoot arrows at range; they never spawn on their own
         if (_skeletons != null)
         {
@@ -327,6 +334,7 @@ internal sealed class MobDirector
         IgniteInCampfires(_skyMobs?.Mobs);
         IgniteInCampfires(_wildlife?.Mobs);
         IgniteInCampfires(_caveMobs?.Mobs);
+        IgniteInCampfires(_world.GardenMobs.Mobs);
         IgniteInCampfires(_skeletons?.Mobs);
         IgniteInCampfires(_kings?.Mobs);
         IgniteInCampfires(_sandworms?.Worms);
@@ -397,6 +405,7 @@ internal sealed class MobDirector
             ApplyMobBlockActions(_wildlife.Mobs);
         if (_caveMobs != null)
             ApplyMobBlockActions(_caveMobs.Mobs);
+        ApplyMobBlockActions(_world.GardenMobs.Mobs);
         if (_skeletons != null)
             ApplyMobBlockActions(_skeletons.Mobs);
         if (_kings != null)
@@ -496,6 +505,8 @@ internal sealed class MobDirector
         if (_caveMobs != null)
             AddLiving(_caveMobs.Mobs);
 
+        AddLiving(_world.GardenMobs.Mobs);
+
         if (_skeletons != null)
             AddLiving(_skeletons.Mobs);
 
@@ -587,6 +598,8 @@ internal sealed class MobDirector
             if (cave is Mummy mummy) mummy.KeepOutFor(PyramidMobConfig.DayRiserStaySeconds);
             return cave;
         }
+        if (GardenMobManager.HeightOf(name) > 0f)
+            return _world.GardenMobs.TrySpawn(name, feet, out var garden) ? garden : null;
         if (_skeletons != null && SkeletonManager.HeightOf(name) > 0f)
         {
             // The named kind's role, in an outfit rolled like a pile's

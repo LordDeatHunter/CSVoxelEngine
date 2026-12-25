@@ -34,7 +34,7 @@ public abstract class GardenBoss : RealmMob
     private readonly List<GardenMark> _marks = [];
     private readonly List<GardenMark> _struck = [];
     private readonly List<(GardenMark Mark, float Age)> _bursts = [];
-    private readonly List<GardenCue> _cues = [];
+    private readonly List<GardenBossCue> _cues = [];
     private GardenProps? _props;
     private int _nextMarkId = 1;
 
@@ -250,8 +250,8 @@ public abstract class GardenBoss : RealmMob
     /// client's mirror alike.</summary>
     public bool TryTakeStruck(out GardenMark mark) => TryTakeLast(_struck, out mark);
 
-    /// <summary>True once per moment the show answers (<see cref="GardenCue"/>), on both sides.</summary>
-    public bool TryTakeCue(out GardenCue cue) => TryTakeLast(_cues, out cue);
+    /// <summary>True once per moment the show answers (<see cref="GardenBossCue"/>), on both sides.</summary>
+    public bool TryTakeCue(out GardenBossCue cue) => TryTakeLast(_cues, out cue);
 
     private static bool TryTakeLast<T>(List<T> pending, out T taken) where T : struct
     {
@@ -263,7 +263,7 @@ public abstract class GardenBoss : RealmMob
     }
 
     /// <summary>Raises <paramref name="cue"/> for the show.</summary>
-    protected void Cue(GardenCue cue)
+    protected void Cue(GardenBossCue cue)
     {
         if (_cues.Count >= MaxPending) _cues.Clear();
         _cues.Add(cue);
@@ -272,7 +272,7 @@ public abstract class GardenBoss : RealmMob
     // --- Looks ---
 
     /// <summary>The timeline events of its clips the show answers, each with its cue.</summary>
-    protected abstract IReadOnlyList<(string Event, GardenCue Cue)> CueEvents { get; }
+    protected abstract IReadOnlyList<(string Event, GardenBossCue Cue)> CueEvents { get; }
 
     /// <summary>Picks the loops it rests and moves in from its stance.</summary>
     protected abstract void SetGait();

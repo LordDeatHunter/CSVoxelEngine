@@ -1,0 +1,74 @@
+{
+  // The Lost Garden's room mobs: run with VOXEL_SCRIPT=visual-examples/garden-mobs.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/garden-mobs/. On a flat test floor under a hovering (creative, immune) camera, whom no hidden mob
+  // comes out for:
+  //   hidden    the statue and three thornlings hiding, the boar, two blooms (floor and wall) and the spore awake
+  //   waking    a light hit wakes the statue and the thornlings; every body flashes
+  //   awake     all five kinds side by side, awake
+  //   attacks1..4  the fight against a survival player standing on the floor: the pawing and the charge, the bloom's fan
+  //             and shut petals, the spore's glow and bolt, the statue's fist
+  //   death     every kind falling apart
+  //   pawing    a boar alone pawing the ground, its charge about to come
+  //   stun      the same boar reeling at the wall it ran into, the player having left its line
+  "testWorld": {
+    "floor": { "top": 0 },
+    "shapes": [
+      { "shape": "box", "block": "mossy_cobblestone", "min": [7, 1, -12], "max": [7, 5, -4] },
+      { "shape": "box", "block": "mossy_cobblestone", "min": [28, 1, -8], "max": [28, 4, 8] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 4, 2.5], "yaw": -90, "pitch": -14 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "spawn", "entity": "woken_statue", "pos": [-5.5, 1, -7.5] },
+    { "op": "spawn", "entity": "thornling", "pos": [-3.5, 1, -6.5], "grid": [3, 1], "spacing": 1.2 },
+    { "op": "spawn", "entity": "moss_boar", "pos": [1.5, 1, -7.5] },
+    { "op": "spawn", "entity": "spitter_bloom", "pos": [4.5, 1, -7.5] },
+    { "op": "spawn", "entity": "spitter_bloom", "pos": [6.5, 3, -8.5] },
+    { "op": "spawn", "entity": "drift_spore", "pos": [3.5, 3, -9.5] },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "hidden" },
+    { "op": "damage", "amount": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "waking" },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "screenshot", "name": "awake" },
+
+    // The fight, on foot and mortal: healed by nothing, so the shots come quickly
+    { "op": "fly", "on": false },
+    { "op": "creative", "on": false },
+    { "op": "teleport", "pos": [0.5, 2.62, 3.5], "yaw": -90, "pitch": -2 },
+    { "op": "wait", "seconds": 0.9 },
+    { "op": "screenshot", "name": "attacks1" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "attacks2" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "attacks3" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "attacks4" },
+
+    // Everything falls apart, seen from the air
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 5, 5.5], "yaw": -90, "pitch": -20 },
+    { "op": "damage", "amount": 5000 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "death" },
+    { "op": "wait", "seconds": 3 },
+
+    // A boar alone charges at a mortal player before a wall, who flies up out of its line as it comes
+    { "op": "teleport", "pos": [25.5, 2.62, 0.5], "yaw": 180, "pitch": -5 },
+    { "op": "spawn", "entity": "moss_boar", "pos": [14.5, 1, 0.5] },
+    { "op": "fly", "on": false },
+    { "op": "creative", "on": false },
+    { "op": "wait", "seconds": 2.4 },
+    { "op": "screenshot", "name": "pawing" },
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [22.5, 4.5, 6.5], "yaw": -45, "pitch": -25 },
+    { "op": "wait", "seconds": 1.9 },
+    { "op": "screenshot", "name": "stun" }
+  ]
+}

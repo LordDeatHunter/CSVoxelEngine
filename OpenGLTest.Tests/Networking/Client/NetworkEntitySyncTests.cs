@@ -1013,7 +1013,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Equal(source.Health, boss.Health);
         Assert.False(boss.Open);
         Assert.True(boss.TryTakeCue(out var cue));
-        Assert.Equal(GardenCue.HeartLost, cue);
+        Assert.Equal(GardenBossCue.HeartLost, cue);
         Assert.Equal(at, boss.Position);
 
         // The mark runs down by itself between snapshots, and leaving the list then is its strike
@@ -1055,7 +1055,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Equal(source.Health, boss.Health);
         Assert.True(boss.Animation.IsPlaying(AntleredOne.ClipOf(AntlerMove.Crash)));
         Assert.True(boss.TryTakeCue(out var cue));
-        Assert.Equal(GardenCue.BackHit, cue);
+        Assert.Equal(GardenBossCue.BackHit, cue);
 
         _world.ClientMirror.ApplyNetworkEntities([]);
         Assert.Empty(_world.GardenBosses);

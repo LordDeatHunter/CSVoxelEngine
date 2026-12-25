@@ -18,6 +18,8 @@ internal sealed class RootTrait : ISpellTrait
 
     public string Id => "root";
 
+    public string? MobEffect => Effect;
+
     /// <summary>On yourself: plants your feet (<c>anchored</c>): no knockback while it lasts.</summary>
     public void OnSelf(SelfCast cast, int strength) => cast.Apply(SelfEffects.Anchored, strength);
 

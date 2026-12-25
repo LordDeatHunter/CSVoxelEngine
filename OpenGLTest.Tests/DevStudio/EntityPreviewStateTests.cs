@@ -291,6 +291,11 @@ public sealed class EntityPreviewStateTests
     [InlineData(Dragonfly.EntityName)]
     [InlineData(OldBloom.EntityName)]
     [InlineData(AntleredOne.EntityName)]
+    [InlineData(WokenStatue.EntityName)]
+    [InlineData(Thornling.EntityName)]
+    [InlineData(SpitterBloom.EntityName)]
+    [InlineData(MossBoar.EntityName)]
+    [InlineData(DriftSpore.EntityName)]
     public void EveryRealmEntityHasAPreviewMob(string name)
     {
         var state = new EntityPreviewState();

@@ -1,10 +1,12 @@
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.Simulation.Garden;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities;
@@ -33,7 +35,8 @@ public sealed class RealmMobMirrorTests
             Sporeling.EntityName => new Sporeling(type, position, tier: 0, spawnIn: false),
             Magmaborn.EntityName => new Magmaborn(type, position, tier: 0, spawnIn: false),
             Cloudgolem.EntityName => new Cloudgolem(type, position, spawnIn: false),
-            _ => WildlifeSpecies.Create(type, position, spawnIn: false)!,
+            _ => GardenMobManager.Build(type, position, default, spawnIn: false)
+                 ?? (RealmMob)WildlifeSpecies.Create(type, position, spawnIn: false)!,
         };
     }
 
@@ -57,6 +60,11 @@ public sealed class RealmMobMirrorTests
     [InlineData(Boar.DireEntityName)]
     [InlineData(Crow.EntityName)]
     [InlineData(Dragonfly.EntityName)]
+    [InlineData(WokenStatue.EntityName)]
+    [InlineData(Thornling.EntityName)]
+    [InlineData(SpitterBloom.EntityName)]
+    [InlineData(MossBoar.EntityName)]
+    [InlineData(DriftSpore.EntityName)]
     public void AMirrorPlaysItsAttackClipWhenTheServersCountMovesThenReturnsToLocomotion(string kind)
     {
         var mirror = Create(kind, new Vector3(0f, 80f, 0f));

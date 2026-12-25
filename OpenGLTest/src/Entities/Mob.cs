@@ -632,6 +632,14 @@ public abstract class Mob
     public virtual int ScaleDamage(int amount, Vector3 from) =>
         Trait == ChampionTrait.Armored ? Math.Max(1, (int)MathF.Round(amount * MobConfig.ChampionArmoredShare)) : amount;
 
+    /// <summary>Whether a spell that carries the status effect <paramref name="effect"/> does this mob no damage at all: its
+    /// kind is proof against the effects it is immune to (<see cref="EntityType.EffectProof"/>; fire on a stone statue).</summary>
+    public bool ShrugsOff(string? effect) => effect != null && Type.EffectProof && Type.Immune.Contains(effect);
+
+    /// <summary>Whether the mob passes for something else right now (a statue nobody woke, a bush): no name label, no map
+    /// pin and no healthbar gives it away, though a blow still finds it. False by default.</summary>
+    public virtual bool IsConcealed => false;
+
     /// <summary>A tint the whole body is drawn mixed toward, on top of any status effect's: a linear color and its mix
     /// weight in w; zero (none) by default. A boss shows its state with it (a wind-up's glow, a spent crust).</summary>
     public virtual Vector4 BodyTint => Vector4.Zero;
