@@ -247,6 +247,9 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   cell's parent direction: horizontal across a trunk or root, vertical across a horizontal limb; as wide as the cell,
   deeper with the damage but scaled to the node's width so a twig is never severed, always a core left), subtracts it from every box of the cell and draws the pieces
   whole with the walls in end grain; `RecordChop` remeshes for it exactly as for a full cube.
+  A **wide trunk** is chopped a row at a time (`ChopRow`, see "Chopping a wide trunk" in `trees.md`): the slits of
+  neighbors cut in the same face run on as one, since `EmitEaten` walls a cut off at the cell's side only as far as the
+  neighbor's is shallower (`VoxelEmitter.CutDepthBeside`), so `KeepDamage` remeshes every chunk the row touches.
   DevStudio's `AXE` mode and `visual-examples/animations-axe.json` (`VOXEL_TIME=147`) show it.
 - **Slice** (`SliceMotion.SlicePhase`): a whole-body motion in uneven phases of the same 0.7 s: a slow
   wind-up that coils the body (to 0.26), a strike about twice as fast as before centered on the impact

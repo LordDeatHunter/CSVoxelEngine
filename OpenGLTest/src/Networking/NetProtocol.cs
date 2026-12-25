@@ -683,8 +683,10 @@ public static class NetFraming
     /// 183: the magnifying glass's <see cref="NetMessage.ChestFilterTerm"/> and
     /// <see cref="NetMessage.ChestFilterMatches"/>; an older peer would ignore both.
     /// 184: a tamed animal's <see cref="NetBond"/> ends with its owner's name; an older peer would misread the
-    /// entity list.</summary>
-    public const int ProtocolVersion = 184;
+    /// entity list.
+    /// 185: a chop on a wide trunk is shared out over its row (<see cref="Interaction.ChopRow"/>); no frame changed, but an
+    /// older client would count its blocks down faster than the server lets them break.</summary>
+    public const int ProtocolVersion = 185;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

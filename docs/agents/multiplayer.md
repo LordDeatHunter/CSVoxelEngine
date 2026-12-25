@@ -547,7 +547,10 @@ empty. Then, by kind:
   `WorldRenderer.RenderWornBlocks` draws the cracks. A break that ends short (released, retargeted, held item
   changed) sends `BreakAbort` (protocol 96) with the damage the client dealt: `BreakProgress.Abort` ends it and
   keeps the claim clamped between the damage it started with and what the hits that fit the server's clock could
-  deal (always short of the hardness), which the block keeps and everyone is sent. `SharedBreakServerTests`. **Block fires on the wire** (protocol 168): the burning cells are no block ids, so they travel as
+  deal (always short of the hardness), which the block keeps and everyone is sent. A wide trunk's row (`ChopRow`, protocol 185) shares every hit: the server
+  finds the row at the start, deals each block what the mined one gained, tells of the whole row in one frame, counts it
+  toward anyone else mining one of its blocks, and takes the row down on completion (`SharedBreaks.TakeRowDown`).
+  `SharedBreakServerTests`. **Block fires on the wire** (protocol 168): the burning cells are no block ids, so they travel as
   their own `BlockFire` frames (`BlockFireCodec`: per change the cell and either a set, with the elapsed and total
   burn seconds and a spark's face, or the reason it ended, `FireEnd` burnt, doused or gone; at most
   `BlockFireCodec.MaxChanges` a frame, a longer list is split). `ServerBroadcasts.BroadcastFires` drains

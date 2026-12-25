@@ -157,6 +157,8 @@ internal sealed class LeftClickAction
     private bool _breakNatural;
     private byte _breakState;
     private int _breakFace;
+    // The rest of a wide trunk's row, which shares every hit (ChopRow)
+    private IReadOnlyList<(int X, int Y, int Z)> _breakRow = [];
     private float _popElapsed = BlockPopSeconds;
 
     // Swing cadence: seconds since the last swing or block hit, the left-click attack running on the held item's
@@ -600,7 +602,10 @@ internal sealed class LeftClickAction
             _breakAllowed = Mining.CanMine(_breakingBlockId, held, _breakState)
                             && !_chunkManager.IsUnbreakableAt(_breakingBlockId, (int)_breakingBlockPosition.X,
                                 (int)_breakingBlockPosition.Y, (int)_breakingBlockPosition.Z);
-            _breakPower = Mining.BlockDamage(held, _breakingBlockId, Inventory.Equipment.HandBlockBonus);
+            _breakRow = ChopRow.Beside(_chunkManager, (int)_selectedBlockPosition.X, (int)_selectedBlockPosition.Y,
+                (int)_selectedBlockPosition.Z, _breakingBlockId, _breakState,
+                ChopRow.FaceOf(_selectedFaceNormal, _selectedAimDirection));
+            _breakPower = Mining.BlockDamage(held, _breakingBlockId, Inventory.Equipment.HandBlockBonus) / (_breakRow.Count + 1);
             _breakHitSeconds = Mining.BlockHitGapSeconds(held, _breakingBlockId,
                 (Camera.Effects?.AttackFactor ?? 1f) * Inventory.Equipment.Stats.MiningFactor);
             // The block still carries what it took lately (a natural tree's wood, whatever it ever took), from anyone; a
@@ -900,7 +905,11 @@ internal sealed class LeftClickAction
     {
         // Mining a block discovers it (the look label's "Unknown"), whether or not its drop is picked up
         var mined = Edits.BlockIdAt(cell);
+        using var remeshBatch = _chunkManager.BatchRemesh();
+        // The rest of a trunk's row comes down with it; a client's comes from the server, which judges it
+        if (!_clientMode) ChopRow.TakeDown(_world, player, _breakRow, cell, BiteFace);
         Edits.RemoveBlock(cell, player);
+        RemeshRow();
         // A felled trunk's root stays behind as its stump, so the cell need not end as air, only as something else
         if (Edits.BlockIdAt(cell) != mined)
         {
@@ -933,15 +942,28 @@ internal sealed class LeftClickAction
     /// <summary>
     /// Keeps the damage so far on the block being mined (<see cref="MinedDamage"/>), so letting go does not undo it, and
     /// remeshes its chunk when the slit in a natural trunk's face got deeper. The bite is on the side face the first hit
-    /// landed on; a hit on a top or bottom face shows none.
+    /// landed on; a hit on a top or bottom face shows none. The rest of a wide trunk's row takes the same hit.
     /// </summary>
     private void KeepDamage()
     {
         var cell = _breakingBlockPosition;
-        if (MinedDamage.Keep(_chunkManager, (int)cell.X, (int)cell.Y, (int)cell.Z, _breakingBlockId, _breakState, _breakDamage,
-                _breakFace < 0 ? WoodDamage.NoFace : _breakFace))
-            _chunkManager.ImmediateRemesh(VoxelCoords.ChunkPosOf(cell));
+        var deeper = MinedDamage.Keep(_chunkManager, (int)cell.X, (int)cell.Y, (int)cell.Z, _breakingBlockId, _breakState,
+            _breakDamage, BiteFace);
+        deeper |= ChopRow.Deal(_chunkManager, _breakRow, _breakingBlockId, _breakPower, BiteFace);
+        if (!deeper) return;
+        using var batch = _chunkManager.BatchRemesh();
+        _chunkManager.ImmediateRemesh(VoxelCoords.ChunkPosOf(cell));
+        RemeshRow();
     }
+
+    // Every chunk of the row: a cut is walled off where the one beside it, maybe a chunk over, is shallower
+    private void RemeshRow()
+    {
+        foreach (var (x, y, z) in _breakRow)
+            _chunkManager.ImmediateRemesh(VoxelCoords.ChunkPosOf(new Vector3(x, y, z)));
+    }
+
+    private int BiteFace => _breakFace < 0 ? WoodDamage.NoFace : _breakFace;
 
     /// <summary>Adds another player's hit of <paramref name="damage"/> on <paramref name="cell"/> to the break in progress,
     /// handing back what the block has taken in all; false when the local player is not mining that cell. The block still
@@ -965,6 +987,7 @@ internal sealed class LeftClickAction
         Rails.Stop();
         _isBreaking = false;
         _breakNatural = false;
+        _breakRow = [];
         _chopStarted = false;
         _breakDamage = 0f;
         _breakHardness = 0f;

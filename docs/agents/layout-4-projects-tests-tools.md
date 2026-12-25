@@ -154,7 +154,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials; Vulkan/: every
                                #   shader file compiles for Vulkan, every GL call has its counterpart, uniform writes,
                                #   the pipelines remembered between runs
-  Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), what a held
+  Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), a wide trunk's row (ChopRowTests), what a held
                                #   button works on with mobs about (MiningHoldTests), combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
@@ -227,7 +227,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a body in the way of a placed block, a head stuck in a block and sand landing on a
                                #   player and a mob: EntityBlockServerTests;
                                #   Q over the open panel throwing a listed item: ListedThrowServerTests;
-                               #   two players' hits adding up on one block, its damage kept, told and forgotten, and an
+                               #   two players' hits adding up on one block, its damage kept, told and forgotten, a wide trunk's row, and an
                                #   empty server standing still: SharedBreakServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers

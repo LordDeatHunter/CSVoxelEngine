@@ -365,10 +365,13 @@ internal sealed class IntentReplay
             return false;
         var inventory = player.Inventory;
         // The break counts on from the damage the block already took, as the client's does
-        var prior = MinedDamage.Of(_state.World.GetChunkManager(), intent.X, intent.Y, intent.Z, id, state);
+        var chunks = _state.World.GetChunkManager();
+        var prior = MinedDamage.Of(chunks, intent.X, intent.Y, intent.Z, id, state);
+        // The row of a wide trunk shares the hits, found the way the client found it
+        var row = ChopRow.Beside(chunks, intent.X, intent.Y, intent.Z, id, state, ChopRow.FaceOf(normal, intent.Direction));
         player.Breaking.Start(intent.X, intent.Y, intent.Z, id, state, inventory.HeldItem,
             inventory.SelectedBlockId, inventory.SelectedToolInstance, _state.Elapsed,
-            inventory.Equipment.Stats.MiningFactor, prior, LeftClickAction.SideFaceOf(normal), inventory.Equipment.HandBlockBonus);
+            inventory.Equipment.Stats.MiningFactor, prior, LeftClickAction.SideFaceOf(normal), inventory.Equipment.HandBlockBonus, row);
         // The first hit lands with the start; the rest as the server's clock reaches them (PlayerSessions.TickPlayers)
         _breaks.Landed(player);
         SoundHit(player, intent, id);
@@ -381,12 +384,11 @@ internal sealed class IntentReplay
     /// </summary>
     private bool AbortBreak(ServerPlayer player, in WorldIntent intent)
     {
-        var face = player.Breaking.Face;
         if (!player.Breaking.Abort(intent.X, intent.Y, intent.Z, intent.Charge, _state.Elapsed,
                 NetworkConfig.NetBreakSlackSeconds, out var kept))
             return false;
         if (TryMineable(intent, out _, out _))
-            _breaks.Ended(intent.X, intent.Y, intent.Z, kept, face);
+            _breaks.Ended(intent.X, intent.Y, intent.Z, kept, player.Breaking);
         return true;
     }
 
@@ -401,8 +403,10 @@ internal sealed class IntentReplay
         var inventory = player.Inventory;
         var verdict = player.Breaking.Complete(intent.X, intent.Y, intent.Z, id, inventory.SelectedBlockId,
             inventory.SelectedToolInstance, player.Creative, _state.Elapsed, NetworkConfig.NetBreakSlackSeconds);
-        if (verdict != BreakVerdict.Break || !_state.World.BreakBlockFor(player.Context, intent.Cell))
-            return false;
+        if (verdict != BreakVerdict.Break) return false;
+        // A creative break takes the one block, whatever break was in progress before
+        if (!player.Creative) _breaks.TakeRowDown(player, intent.Cell);
+        if (!_state.World.BreakBlockFor(player.Context, intent.Cell)) return false;
         SoundHit(player, intent, id);
         return true;
     }

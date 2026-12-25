@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 
@@ -67,6 +68,10 @@ public sealed class BreakProgress
     /// trunk shows its bite in.</summary>
     public int Face => _face;
 
+    /// <summary>The rest of a wide trunk's row, which shares every hit of the break (<see cref="ChopRow"/>); empty for
+    /// anything else.</summary>
+    public IReadOnlyList<(int X, int Y, int Z)> Row { get; private set; } = [];
+
     /// <summary>Whether a break is in progress.</summary>
     public bool IsActive => _active;
 
@@ -76,7 +81,7 @@ public sealed class BreakProgress
     /// <summary>The block being mined.</summary>
     public ushort BlockId => _blockId;
 
-    /// <summary>What one hit of the break takes off the block; 0 when the tool is refused or nothing is mined.</summary>
+    /// <summary>What one hit of the break takes off the block (its share, with a <see cref="Row"/>); 0 when the tool is refused or nothing is mined.</summary>
     public float HitDamage => _active && _allowed ? _hitDamage : 0f;
 
     /// <summary>What the block has taken in all by the hits shown so far (<see cref="TakeSwing"/>), always short of its
@@ -102,11 +107,14 @@ public sealed class BreakProgress
     /// with <paramref name="held"/> in hand (identified by <paramref name="heldId"/> and, for a tool,
     /// its <paramref name="heldInstance"/>), at server time <paramref name="now"/>; <paramref name="handBonus"/> is the
     /// worn gloves' share of a hand-like hit (<see cref="UI.InventoryPanel.Equipment.HandBlockBonus"/>).
+    /// <paramref name="row"/> is the rest of the trunk's row the hits are shared out over.
     /// </summary>
     public void Start(int x, int y, int z, ushort blockId, byte state, Item? held, ushort heldId, int heldInstance,
-        double now, float speedFactor = 1f, float priorDamage = 0f, int face = -1, float handBonus = 0f)
+        double now, float speedFactor = 1f, float priorDamage = 0f, int face = -1, float handBonus = 0f,
+        IReadOnlyList<(int X, int Y, int Z)>? row = null)
     {
         _face = face;
+        Row = row ?? [];
         _swingsShown = 0;
         _active = true;
         (_x, _y, _z) = (x, y, z);
@@ -117,7 +125,7 @@ public sealed class BreakProgress
         _startedAt = now;
         _hardness = Mining.HardnessOf(blockId, state);
         _priorDamage = Math.Max(0f, priorDamage);
-        _hitDamage = Mining.BlockDamage(held, blockId, handBonus);
+        _hitDamage = Mining.BlockDamage(held, blockId, handBonus) / (Row.Count + 1);
         _hitGapSeconds = Mining.BlockHitGapSeconds(held, blockId, speedFactor);
         _requiredSeconds = RequiredSeconds(_hardness, _hitDamage, _hitGapSeconds, _priorDamage);
     }

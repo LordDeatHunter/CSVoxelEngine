@@ -356,11 +356,15 @@ internal static class TreeWoodEmitter
     /// kept whole except where the box reaches it (the face is then drawn as the bars around the hole, so a
     /// cut that runs to a side edge also opens the neighboring face), the box's inner walls in the cut wood's
     /// own tile (the log's end grain), and a cap where the box meets a face a neighbor hides, so the bite is
-    /// never see-through. The hitboxes stay the whole cube; the bite is cosmetic.
+    /// never see-through. Beside a trunk block cut in the same face (<see cref="Interaction.ChopRow"/>; <paramref name="depthBelowPx"/>
+    /// and <paramref name="depthAbovePx"/>, how deep the neighbors down and up the face's horizontal axis are cut there, 0 for
+    /// none) that cap covers only what the neighbor's cut does not reach, so a row's cuts run on as one slit. The hitboxes
+    /// stay the whole cube; the bite is cosmetic.
     /// </summary>
     internal static void EmitEaten(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
-        int x, int y, int z, BlockType type, Vector3 basePos, int biteFace, int depthPx)
+        int x, int y, int z, BlockType type, Vector3 basePos, int biteFace, int depthPx,
+        int depthBelowPx, int depthAbovePx)
     {
         var id = type.Id;
         Span<FaceLight> lights = stackalloc FaceLight[6];
@@ -393,8 +397,12 @@ internal static class TreeWoodEmitter
             if (hidden)
             {
                 // The neighbor hides this face: where the bite reaches it, cap the bite so it is not see-through
-                if (touches)
-                    EmitCap(vertices, indices, ref indexOffset, basePos, bmin, bmax, face, type.Top, biteLight);
+                var open = face == LowSideOf(biteFace) ? depthBelowPx : face == LowSideOf(biteFace) + 1 ? depthAbovePx : 0;
+                if (touches && open * Px < depth)
+                {
+                    var (capMin, capMax) = PastDepth(bmin, bmax, biteFace, open * Px);
+                    EmitCap(vertices, indices, ref indexOffset, basePos, capMin, capMax, face, type.Top, biteLight);
+                }
                 continue;
             }
 
@@ -412,6 +420,22 @@ internal static class TreeWoodEmitter
         if (bmax.Z < 1f) EmitWall(vertices, indices, ref indexOffset, basePos, bmin, bmax, 0, type.Top, biteLight);
         if (bmin.Y > 0f) EmitWall(vertices, indices, ref indexOffset, basePos, bmin, bmax, 4, type.Top, biteLight);
         if (bmax.Y < 1f) EmitWall(vertices, indices, ref indexOffset, basePos, bmin, bmax, 5, type.Top, biteLight);
+    }
+
+    // The lower of the two side faces a cut in biteFace runs between: -X for a face looking down Z, -Z for one down X
+    private static int LowSideOf(int biteFace) => biteFace < 2 ? 2 : 0;
+
+    // The part of the bite deeper into the cell than skip
+    private static (Vector3 Min, Vector3 Max) PastDepth(Vector3 bmin, Vector3 bmax, int biteFace, float skip)
+    {
+        switch (biteFace)
+        {
+            case 0: bmin.Z = skip; break;
+            case 1: bmax.Z = 1f - skip; break;
+            case 2: bmin.X = skip; break;
+            default: bmax.X = 1f - skip; break;
+        }
+        return (bmin, bmax);
     }
 
     // Whether the box reaches the plane of the cell's face (a box that stops short leaves it whole)

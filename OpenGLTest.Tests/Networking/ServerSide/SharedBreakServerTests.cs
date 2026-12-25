@@ -7,6 +7,7 @@ using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
@@ -115,6 +116,62 @@ public sealed class SharedBreakServerTests : IDisposable
 
         _server.TickFor(PlayerConfig.BlockWearSeconds + NetworkConfig.NetBlockWearGraceSeconds + 0.5);
         Assert.Equal(0f, DamageAt(cell));
+    }
+
+    [Fact]
+    public void AWideTrunksRowIsChoppedTogetherForEveryone()
+    {
+        var chunks = _server.World.GetChunkManager();
+        var (client, chopper) = Miner("Ana");
+        var (watcherClient, _) = Miner("Bo");
+        using var _1 = client;
+        using var _2 = watcherClient;
+        var axe = ContentRegistry.RequireItem("primitive_axe");
+        Assert.True(chopper.Inventory.Add(axe.Id));
+        Assert.True(chopper.Inventory.PickBlock(axe.Id));
+
+        // The near side of a three-wide trunk standing on the floor two blocks ahead, facing the player down X
+        var log = ContentRegistry.RequireBlock("oak_log").Id;
+        var hit = StoneAhead(chopper);
+        for (var dx = 0; dx <= 1; dx++)
+        for (var dz = -1; dz <= 1; dz++)
+        {
+            var core = dx == 1 && dz == 0;
+            StampedTree.WriteCell(chunks, ((int)hit.X + dx, (int)hit.Y, (int)hit.Z + dz), log, WoodState.Encode(
+                WoodState.FullCube, core ? WoodState.ParentRoot : dx == 0 ? 3 : dz > 0 ? 0 : 1, !core));
+        }
+        var row = Enumerable.Range(-1, 3).Select(dz => hit + new Vector3(0, 0, dz)).ToList();
+        float ChopAt(Vector3 c) => chunks.ChopDamage.TryGet((int)c.X, (int)c.Y, (int)c.Z, out var e) ? e.Damage : 0f;
+
+        // Let go after a hit or two: the row has shared them evenly and everyone is told of each block
+        Assert.True(Start(client, chopper, hit));
+        _server.TickFor(Mining.BlockHitGapSeconds(axe, log, 1f) * 1.5);
+        Assert.True(Send(client, aim => WorldIntent.BreakAbort(chopper.Position, aim, hit, float.MaxValue), chopper, hit));
+        var kept = ChopAt(hit);
+        Assert.True(kept > 0f);
+        Assert.All(row, c => Assert.Equal(kept, ChopAt(c), 3));
+        foreach (var inbox in new[] { _server.InboxOf(client), _server.InboxOf(watcherClient) })
+            _server.TickUntil(() => row.All(c => inbox.BlockDamage.Any(d =>
+                d.X == (int)c.X && d.Z == (int)c.Z && MathF.Abs(d.Damage - ChopAt(c)) < 1e-3f)), "a client never heard of the row");
+
+        // One block's time is not enough for a row of three; its own is, and it takes the whole row but nothing behind it
+        var hardness = Mining.HardnessOf(log, WoodState.Encode(WoodState.FullCube, 3, true));
+        var share = Mining.BlockDamage(axe, log) / 3f;
+        var gap = Mining.BlockHitGapSeconds(axe, log, 1f);
+        var alone = BreakProgress.RequiredSeconds(hardness, share * 3f, gap, kept);
+        var shared = BreakProgress.RequiredSeconds(hardness, share, gap, kept);
+        Assert.True(shared > alone + 2 * gap);
+        Assert.True(Start(client, chopper, hit));
+        _server.TickFor(alone);
+        Assert.False(Send(client, aim => WorldIntent.BreakComplete(chopper.Position, aim, hit), chopper, hit));
+        Assert.All(row, c => Assert.Equal(log, IdAt(c)));
+
+        var rest = BreakProgress.RequiredSeconds(hardness, share, gap, ChopAt(hit));
+        Assert.True(Start(client, chopper, hit));
+        _server.TickFor(rest + 0.1);
+        Assert.True(Send(client, aim => WorldIntent.BreakComplete(chopper.Position, aim, hit), chopper, hit));
+        Assert.All(row, c => Assert.NotEqual(log, IdAt(c)));
+        Assert.Equal(log, IdAt(hit + Vector3.UnitX));
     }
 
     [Fact]

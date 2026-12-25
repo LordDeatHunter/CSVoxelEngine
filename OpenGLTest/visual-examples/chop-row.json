@@ -1,0 +1,39 @@
+{
+  // A chop on a wide trunk is shared over the row across the side faced (ChopRow): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/chop-row.json
+  // Default seed (1337). Shots land in visual/chop-row/. The baobab at (358, 11, -130) above its buttresses: standing on a
+  // stone ledge in survival, an iron axe cuts its -X side. One slit runs along the whole row, deeper in every block with each
+  // hit; then the row is gone at once and the rows behind it follow.
+  "steps": [
+    {"op": "fly"},
+    {"op": "teleport", "pos": [352.5, 16.7, -129.5], "yaw": 0, "pitch": 0},
+    {"op": "wait", "seconds": 14},
+    {"op": "setblock", "pos": [352, 14, -131], "block": "stone"},
+    {"op": "setblock", "pos": [352, 14, -130], "block": "stone"},
+    {"op": "setblock", "pos": [352, 14, -129], "block": "stone"},
+    {"op": "setblock", "pos": [353, 14, -131], "block": "stone"},
+    {"op": "setblock", "pos": [353, 14, -130], "block": "stone"},
+    {"op": "setblock", "pos": [353, 14, -129], "block": "stone"},
+    {"op": "give", "block": "item/iron_axe", "count": 1},
+    {"op": "creative", "on": false},
+    {"op": "teleport", "pos": [353.0, 16.7, -129.5], "yaw": 0, "pitch": 0},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "mine", "seconds": 0.6},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "slit", "hideHud": true},
+    {"op": "fly"},
+    {"op": "teleport", "pos": [353.0, 17.2, -132.5], "yaw": 40, "pitch": -12},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "slit_side", "hideHud": true},
+    {"op": "creative", "on": false},
+    {"op": "teleport", "pos": [353.0, 16.7, -129.5], "yaw": 0, "pitch": 0},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "mine", "seconds": 3.0},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "after", "hideHud": true},
+    {"op": "fly"},
+    {"op": "teleport", "pos": [353.0, 17.2, -132.5], "yaw": 40, "pitch": -12},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "after_side", "hideHud": true}
+  ]
+}

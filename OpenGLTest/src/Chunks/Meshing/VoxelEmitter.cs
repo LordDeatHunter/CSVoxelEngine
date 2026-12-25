@@ -103,6 +103,20 @@ internal ref struct VoxelEmitter
     /// <summary>The padded snapshot index of chunk-local cell (x, y, z).</summary>
     internal static int PaddedIndex(int x, int y, int z) => (x + 1) * PaddedSq + (y + 1) * Padded + (z + 1);
 
+    // How deep the trunk block one step (-1 or 1) along the horizontal axis of side face `face` is cut in that same face, 0
+    // when it is no such block or not cut there
+    private int CutDepthBeside(int x, int y, int z, ushort id, int face, int step)
+    {
+        if (face < 2) x += step;
+        else z += step;
+        var index = PaddedIndex(x, y, z);
+        var state = PaddedStates[index];
+        if (PaddedIds[index] != id || !WoodState.IsFullCube(state) || WoodState.IsDetached(state)
+            || !ChopDamage.TryGet(WorldX0 + x, WorldY0 + y, WorldZ0 + z, out var cut) || cut.Face != face)
+            return 0;
+        return WoodDamage.BiteDepthPx(cut.Damage, Mining.HardnessOf(id, state));
+    }
+
     /// <summary>Emits chunk-local cell (x, y, z) at its chunk-local position. Air, unknown ids and cells drawn by
     /// another pass (a chest, a swinging door, an ingot pile, a multiblock part) emit nothing.</summary>
     internal void Emit(int x, int y, int z)
@@ -166,7 +180,8 @@ internal ref struct VoxelEmitter
             {
                 var biteDepth = WoodDamage.BiteDepthPx(chop.Damage, Mining.HardnessOf(blockId, paddedState[pIdx]));
                 TreeWoodEmitter.EmitEaten(Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight,
-                    blockLight, x, y, z, type, basePos, chop.Face, biteDepth);
+                    blockLight, x, y, z, type, basePos, chop.Face, biteDepth,
+                    CutDepthBeside(x, y, z, blockId, chop.Face, -1), CutDepthBeside(x, y, z, blockId, chop.Face, 1));
                 return;
             }
 
