@@ -222,21 +222,19 @@ internal sealed class BodyPartMatrices
             LimbFrames.Blend(ref fore, solvedFore, ledge.Blend);
         }
 
-        // The open book's hold: each fist is put under its cover (BookPose.HandPoint), worked out in the world from the
-        // book's place before the eye and brought into the torso's space like the bow's
+        // The open book's hold: the right hand is put under its spine (BookPose.PalmPoint), worked out in the world from
+        // the book's place before the eye and brought into the torso's space like the bow's. The right arm is the left
+        // slot while the slots are mirrored; the other arm is free
         void BookArm(Vector3 pivot, float side, ref Quaternion upper, ref Quaternion fore)
         {
             var book = _model.Book;
-            if (book.Held <= 0.001f || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
             var mirrored = _model.ArmsSwapped;
+            if (side > 0f == mirrored || book.Held <= 0.001f || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
             var mirror = new Vector3(mirrored ? -1f : 1f, 1f, 1f);
-            var world = Vector3.Transform(BookPose.HandPoint(mirrored ? -side : side), book.Frame(eyePos, yawDeg, pitchDeg));
-            var shoulder = pivot - Pivot("Torso") + _model.ShoulderPull(side > 0f);
-            var (solvedUpper, solvedFore) = ArmSolver.Reach(Vector3.Transform(world, toTorso) * mirror - shoulder,
-                new Vector3(side * 0.6f, -1f, 0.35f), -_model.HandDepth());
-            var weight = MathUtils.SmoothStep(book.Held);
-            LimbFrames.Blend(ref upper, solvedUpper, weight);
-            LimbFrames.Blend(ref fore, solvedFore, weight);
+            var world = Vector3.Transform(BookPose.PalmPoint, book.Frame(eyePos, yawDeg, pitchDeg));
+            ArmSolver.BlendReach(pivot - Pivot("Torso") + _model.ShoulderPull(side > 0f), new Vector3(-side, 0f, 0f),
+                Vector3.Transform(world, toTorso) * mirror, new Vector3(side * 0.6f, -1f, 0.35f), _model.HandDepth(),
+                MathUtils.SmoothStep(book.Held), ref upper, ref fore);
         }
 
         // A shoulder sits where it rests on the torso, slid in toward the body as the arm lifts (the socket), plus its

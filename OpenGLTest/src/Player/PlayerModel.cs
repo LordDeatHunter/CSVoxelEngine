@@ -229,7 +229,7 @@ public class PlayerModel
     /// <summary>The right arm holding a sap extractor against a tap hole.</summary>
     internal ReachPose TapArm { get; } = new();
 
-    /// <summary>The Codex Arcana held open in both hands.</summary>
+    /// <summary>The Codex Arcana held open on the right hand.</summary>
     internal BookPose Book { get; } = new();
 
     /// <summary>A rider's seat on a mount.</summary>
@@ -284,7 +284,11 @@ public class PlayerModel
 
     /// <summary>Raises the carrying arm for a hanging lantern.</summary>
     public bool HoldingLantern { get; set; }
-    internal float FirstPersonBack => HoldingLantern || HoldingOffhandLantern ? 0f : FirstPersonBodyBack;
+
+    /// <summary>How far behind the eye the first-person body is drawn: not at all behind a carried lantern or the open
+    /// book, which one arm has to reach.</summary>
+    internal float FirstPersonBack => HoldingLantern || HoldingOffhandLantern ? 0f
+        : FirstPersonBodyBack * (1f - MathUtils.SmoothStep(Book.Held));
     internal float CarryShoulder => HoldingLantern ? LanternConfig.CarryShoulder : HoldShoulder;
     internal float CarryElbow => HoldingLantern ? LanternConfig.CarryElbow : HoldElbow;
 

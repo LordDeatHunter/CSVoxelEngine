@@ -67,7 +67,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>A sap extractor held to a rubber tree's tap hole while latex runs, then taken away (select the sap
     /// extractor).</summary>
     public const string Tap = "tap";
-    /// <summary>The open Codex Arcana held on both hands, raised for a scan and lowered again (select the Codex Arcana).</summary>
+    /// <summary>The open Codex Arcana held on one hand, raised for a scan and lowered again (select the Codex Arcana).</summary>
     public const string Book = "book";
     public const string Hurt = "hurt";
     public const string Equip = "equip";
@@ -320,7 +320,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>How long the bandage modes' use takes: the selected item's own <c>use.seconds</c>.</summary>
     public float WrapSeconds { get; set; } = DefaultWrapSeconds;
 
-    /// <summary>Whether the selected item is the Codex Arcana, which every mode then carries open on both hands.</summary>
+    /// <summary>Whether the selected item is the Codex Arcana, which every mode then carries open on one hand.</summary>
     public bool HoldsBook { get; set; }
 
     /// <summary>Where the pour mode's crucible pours (the mold's surface in the scene), set by the studio.</summary>

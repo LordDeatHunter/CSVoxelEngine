@@ -666,7 +666,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, the joints that reach an offset,
                                #   and the arm frames that put the fist on a point with the elbow toward a pole (Reach)
-        BookPose.cs            # the held Codex Arcana: its frame in front of the chest, the hand grips, held/raise/turn/burst
+        BookPose.cs            # the held Codex Arcana: its frame in front of the chest, the palm under its spine, held/raise/turn/burst
                                #   and its page
         BowPose.cs             # a bow's two-handed draw: side-on body, both fists solved onto the arrow's line (bow hand out, string
                                #   hand back to the jaw), the release's snap, follow-through and kick (UsePose.Bow)

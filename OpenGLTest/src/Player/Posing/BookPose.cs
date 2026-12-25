@@ -6,9 +6,9 @@ using VoxelEngine.Magic.Book;
 namespace VoxelEngine.Player.Posing;
 
 /// <summary>
-/// The Codex Arcana held open, as the body shows it, GL-free: the book floats in front of the chest, its pages turned up
-/// to the reader's eyes and following the look, both hands under its covers (<see cref="HandPoint"/>, a two-bone solve
-/// per arm); a scan raises it a little toward the thing studied. It also keeps the book's own small motions: the
+/// The Codex Arcana held open, as the body shows it, GL-free: the book lies open in front of the chest, its pages turned
+/// up to the reader's eyes and following the look, its spine resting on the right hand (<see cref="PalmPoint"/>, a
+/// two-bone solve); a scan raises it a little toward the thing studied. It also keeps the book's own small motions: the
 /// page that turns when something new was written (<see cref="TurnPage"/>), the burst when an aspect was learned
 /// (<see cref="Flourish"/>) and the corner that lifts now and then while it is idle (<see cref="CornerLift"/>). The
 /// book's space is its model's: texels, the spine at the origin, +X to the right page, +Y up the page and +Z out of
@@ -18,11 +18,17 @@ namespace VoxelEngine.Player.Posing;
 internal sealed class BookPose
 {
     /// <summary>Blocks per texel of the book in the hands.</summary>
-    internal const float TexelSize = 1f / 180f;
+    internal const float TexelSize = 1f / 210f;
 
     // The book's place from the eye: how far along the look, and how far under it (degrees), at rest and raised
-    private const float Distance = 0.56f;
-    private const float RaisedDistance = 0.52f;
+    private const float Distance = 0.48f;
+    private const float RaisedDistance = 0.45f;
+    // How far it is held toward the hand that carries it, and how much closer once it is lifted overhead, where the arm
+    // reaches less far: by degrees of the book's own pitch
+    private const float SideShift = 0.06f;
+    private const float OverheadPull = 0.1f;
+    private const float OverheadFromDegrees = -10f;
+    private const float HighestDegrees = 40f;
     private const float DropDegrees = 22f;
     private const float RaisedDropDegrees = 19f;
     // How far the page leans back from facing the eye squarely
@@ -105,14 +111,16 @@ internal sealed class BookPose
     {
         var raise = MathUtils.SmoothStep(Raise);
         var drop = MathUtils.Lerp(DropDegrees, RaisedDropDegrees, raise);
-        var forward = Vector3Utils.FromYawPitch(yawDeg, Math.Clamp(pitchDeg - drop, -72f, 40f));
+        var bookPitch = Math.Clamp(pitchDeg - drop, -72f, HighestDegrees);
+        var forward = Vector3Utils.FromYawPitch(yawDeg, bookPitch);
         var right = Vector3.Normalize(Vector3.Cross(Vector3Utils.FromYawPitch(yawDeg, 0f), Vector3.UnitY));
         var up = Vector3.Cross(right, forward);
         var tilt = MathUtils.ToRadians(MathUtils.Lerp(TiltDegrees, RaisedTiltDegrees, raise));
         var pageUp = up * MathF.Cos(tilt) + forward * MathF.Sin(tilt);
         var normal = Vector3.Cross(right, pageUp);
-        var center = eye + forward * MathUtils.Lerp(Distance, RaisedDistance, raise)
-                     - Vector3.UnitY * (DrawDrop * (1f - MathUtils.SmoothStep(Held)));
+        var overhead = MathUtils.Clamp01((bookPitch - OverheadFromDegrees) / (HighestDegrees - OverheadFromDegrees));
+        var center = eye + forward * (MathUtils.Lerp(Distance, RaisedDistance, raise) - OverheadPull * overhead)
+                     + right * SideShift - Vector3.UnitY * (DrawDrop * (1f - MathUtils.SmoothStep(Held)));
         return new Matrix4x4(
             right.X * TexelSize, right.Y * TexelSize, right.Z * TexelSize, 0f,
             pageUp.X * TexelSize, pageUp.Y * TexelSize, pageUp.Z * TexelSize, 0f,
@@ -128,7 +136,7 @@ internal sealed class BookPose
     private static readonly Matrix4x4 FromSprite =
         (Matrix4x4.Invert(HeldModel.ToSpriteSpace, out var back) ? back : Matrix4x4.Identity) * Matrix4x4.CreateScale(16f);
 
-    /// <summary>Where the fist of the arm on <paramref name="side"/> (+1 right, -1 left) holds the book, in its
-    /// space: under the lower outer corner of that cover, so the forearms stay clear of the pages.</summary>
-    internal static Vector3 HandPoint(float side) => new(side * 38f, -24f, -5f);
+    /// <summary>Where the right hand carries the book, in its space: under the middle of the spine, far enough behind it
+    /// that the hand lies against the cover and never comes through the pages.</summary>
+    internal static readonly Vector3 PalmPoint = new(0f, 0f, -22f);
 }
