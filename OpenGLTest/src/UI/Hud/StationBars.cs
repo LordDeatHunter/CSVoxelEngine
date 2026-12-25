@@ -239,17 +239,18 @@ public static class StationBars
         state is { HasInput: true } ? Inventory.DisplayName(state.InputId) : null;
 
     /// <summary>The bars of a cast mold: its pour, its cooling or its finished cast, each labeled with the metal and the
-    /// milliliters it holds of the milliliters it needs. An empty mold shows every metal it casts at zero, one bar per
-    /// recipe. Null for anything that is not a mold.</summary>
+    /// milliliters it holds of the milliliters it needs. An empty mold shows one nameless bar at zero, since any metal it
+    /// casts may still go in. Null for anything that is not a mold.</summary>
     public static List<StationBar>? Mold(ushort moldId, CastingManager.CastState? cast)
     {
         if (cast != null) return [MoldBar(cast)];
         if (!ContentRegistry.IsCastMold(moldId)) return null;
-        var bars = new List<StationBar>();
+        // A casting basin takes 100 ml of one liquid and 400 ml of another
+        var amounts = new SortedSet<int>();
         foreach (var recipe in ContentRegistry.CastRecipesList)
             if (recipe.MoldId == moldId)
-                bars.Add(new StationBar($"{MetalName(recipe.MaterialId)} 0/{recipe.AmountMl}ml", 0f, StationBarKind.Progress));
-        return bars;
+                amounts.Add(recipe.AmountMl);
+        return [new StationBar($"0/{string.Join(" or ", amounts)}ml", 0f, StationBarKind.Progress)];
     }
 
     // One cast cell's bar: filling, then cooling, then done

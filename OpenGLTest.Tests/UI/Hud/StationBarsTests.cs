@@ -68,16 +68,14 @@ public sealed class StationBarsTests
     }
 
     [Fact]
-    public void AnEmptyMoldShowsEachMetalItCastsAtZeroOfWhatItNeeds()
+    public void AnEmptyMoldShowsWhatItNeedsAndNamesNoMetal()
     {
         var moldId = ContentRegistry.RequireBlock("fired_mold_pickaxe").Id;
-        var recipes = ContentRegistry.CastRecipesList.Where(recipe => recipe.MoldId == moldId).ToList();
-        var bars = StationBars.Mold(moldId, null)!;
+        var recipe = ContentRegistry.CastRecipesList.First(recipe => recipe.MoldId == moldId);
 
-        Assert.Equal(recipes.Count, bars.Count);
-        foreach (var recipe in recipes)
-            Assert.Contains(bars, bar => bar.Label.EndsWith($"0/{recipe.AmountMl}ml", StringComparison.Ordinal));
-        Assert.All(bars, bar => Assert.Equal(0f, bar.Fraction));
+        var bar = Assert.Single(StationBars.Mold(moldId, null)!);
+        Assert.Equal($"0/{recipe.AmountMl}ml", bar.Label);
+        Assert.Equal(0f, bar.Fraction);
     }
 
     [Fact]
