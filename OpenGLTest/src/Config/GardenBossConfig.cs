@@ -58,6 +58,17 @@ public static class GardenBossConfig
     /// <summary>The least room between two boulders' centers, in blocks.</summary>
     public const float BoulderSpacing = 3f;
     /// <summary>The most boulders one fall drops: the rig has a part for each.</summary>
+    // --- The rocks a dead heart shakes loose (BoulderFall.Shed), wave after wave while the Old Bloom recovers ---
+
+    /// <summary>How long new rocks keep coming loose, and the seconds from one wave to the next.</summary>
+    public const float RockFallSeconds = 3f;
+    public const float RockWaveSeconds = 0.5f;
+    /// <summary>The rocks of one wave, half of them at the most under fighters. Those of the waves still in the air
+    /// together stay under <see cref="BoulderMax"/>.</summary>
+    public const int RocksPerWave = 4;
+    /// <summary>Seconds from a rock's disc to its strike: the fall from the ceiling and a trickle of dust before it.</summary>
+    public const float RockLeadSeconds = 1.15f;
+
     public const int BoulderMax = 14;
 
     // --- The Old Bloom ---

@@ -6,7 +6,8 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// <summary>
 /// The Old Bloom's fight: covered by its petals it plays every attack its phase knows, the hall-shaking quake last, then
 /// slowly peels itself open and rests with its hearts bare before it snaps shut and starts over. A heart's death ends the
-/// rest at once with a shriek, and from then on it knows one more attack and waits less between them. Every attack is
+/// rest at once with a shriek that shakes rocks off the ceiling for some seconds (<see cref="BoulderFall.Shed"/>), while it
+/// cowers and does nothing else; from then on it knows one more attack and waits less between them. Every attack is
 /// marked on the floor before it strikes, for a shorter time the more hearts are dead, and reaches far fighters as well as
 /// near ones: roots whip out under everybody, vines go once round the hall (jump them), an arm for every dead heart and
 /// one more, each longer than before, thorn seeds come down on the farthest and leave thorns standing, lines of roots run
@@ -18,7 +19,7 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// </summary>
 internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFight(bloom, arena)
 {
-    private enum Stage { Entering, Attacking, Recovering, Peeling, Resting, Closing }
+    private enum Stage { Entering, Attacking, Recovering, Peeling, Resting, Closing, Shaken }
 
     // Each phase's attacks in order; the quake always ends the turn
     private static readonly BloomMove[][] Turns =
@@ -46,6 +47,8 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
     private int _waves;
     private float _wave;
     private float _release;
+    private float _rocks;
+    private int _rockWave;
 
     // The phase as an index into the per-phase tuning
     private int Pace => _bloom.Phase - 1;
@@ -72,7 +75,11 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
         {
             _bloom.HeartDue = false;
             _bloom.Begin(BloomMove.Shriek);
-            _stage = Stage.Entering;
+            _bloom.Recovering = true;
+            _stage = Stage.Shaken;
+            _timer = GardenBossConfig.RockFallSeconds;
+            _rocks = 0f;
+            _rockWave = 0;
             return;
         }
 
@@ -81,9 +88,14 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
         {
             case Stage.Entering or Stage.Closing:
                 if (!_bloom.IsResting) return;
-                _turn++;
-                _step = 0;
-                NextAttack();
+                NextTurn();
+                return;
+
+            case Stage.Shaken:
+                ShedRocks(deltaTime);
+                if (_timer > 0f || !_bloom.IsResting || AnyBlowPending()) return;
+                _bloom.Recovering = false;
+                NextTurn();
                 return;
 
             case Stage.Attacking:
@@ -113,6 +125,22 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
                 _stage = Stage.Closing;
                 return;
         }
+    }
+
+    // Its heart's shriek shook the ceiling loose: rocks come down wave after wave, and it does nothing else
+    private void ShedRocks(float deltaTime)
+    {
+        _rocks -= deltaTime;
+        if (_timer <= 0f || _rocks > 0f || Fighters.Count == 0) return;
+        _rocks = GardenBossConfig.RockWaveSeconds;
+        BoulderFall.Shed(_bloom, Arena, Fighters, _rockWave++, Random);
+    }
+
+    private void NextTurn()
+    {
+        _turn++;
+        _step = 0;
+        NextAttack();
     }
 
     private void NextAttack()

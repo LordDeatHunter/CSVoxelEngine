@@ -1028,6 +1028,15 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.True(boss.TryTakeStruck(out var struck));
         Assert.Equal(mark.Id, struck.Id);
         Assert.Same(boss, Assert.Single(_world.GardenBosses));
+
+        // It cowers here for as long as it does there
+        source.Recovering = true;
+        _world.ClientMirror.ApplyNetworkEntities([Boss(BloomMove.Shriek)]);
+        Assert.True(boss.Recovering);
+        Assert.False(boss.Open);
+        source.Recovering = false;
+        _world.ClientMirror.ApplyNetworkEntities([Boss(BloomMove.Shriek)]);
+        Assert.False(boss.Recovering);
     }
 
     [Fact]

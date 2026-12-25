@@ -128,9 +128,58 @@ public sealed class BloomFightTests
 
     private static int BouldersOfTheNextQuake(GardenFightRig rig)
     {
-        int Falling() => rig.Boss.Marks.Count(mark => mark.Kind == GardenMarkKind.Boulder);
-        Assert.True(rig.RunUntil(() => Falling() > 0, 90f), "it never shook the hall");
-        return Falling();
+        // A quake's boulders come with its wave; a dead heart's rocks come without one
+        Assert.True(rig.RunUntil(() => rig.Boss.Marks.Any(mark => mark.Kind == GardenMarkKind.Shockwave), 90f), "it never shook the hall");
+        return rig.Boss.Marks.Count(mark => mark.Kind == GardenMarkKind.Boulder);
+    }
+
+    [Fact]
+    public void ADeadHeartBringsRocksDownWaveAfterWaveWhileItRecoversAndAttacksNobody()
+    {
+        var (rig, bloom) = Fight(31);
+        UntilOpen(rig, bloom);
+        rig.Strike(bloom.MaxHealth, SideOf(bloom, 0));
+
+        var landings = new Dictionary<int, float>();
+        var underFighter = 0;
+        var clock = 0f;
+        int? attacks = null;
+        Assert.True(rig.RunUntil(() => attacks != null && !bloom.Recovering, 20f, () =>
+        {
+            clock += GardenFightRig.Step;
+            if (!bloom.Recovering) return;
+            attacks ??= bloom.AttackCount;
+            Assert.Equal(attacks, bloom.AttackCount);
+            Assert.False(bloom.Open);
+            var rocks = bloom.Marks;
+            Assert.All(rocks, mark => Assert.Equal(GardenMarkKind.Boulder, mark.Kind));
+            Assert.True(rocks.Count <= GardenBossConfig.BoulderMax, "more rocks in the air than the rig has parts for");
+            for (var i = 0; i < rocks.Count; i++)
+            {
+                for (var j = 0; j < i; j++)
+                    Assert.True(Vector3.Distance(rocks[i].Origin, rocks[j].Origin) >= GardenBossConfig.BoulderSpacing);
+                if (landings.TryAdd(rocks[i].Id, clock + rocks[i].Left) && rocks[i].Covers(rig.Fighters[0].Eye)) underFighter++;
+            }
+        }), "it never recovered");
+
+        var falls = landings.Values.Order().ToArray();
+        Assert.True(falls[^1] >= GardenBossConfig.RockFallSeconds, $"the last rock came down after {falls[^1]} s");
+        for (var i = 1; i < falls.Length; i++) Assert.True(falls[i] - falls[i - 1] < 1f, "the rocks paused");
+        Assert.InRange(underFighter, 1, falls.Length - 1);
+        Assert.True(rig.RunUntil(() => bloom.AttackCount != attacks, 5f), "it never attacked again");
+    }
+
+    [Fact]
+    public void AHallThatEmptiesWhileTheRocksFallPutsItToSleepWithNoneLeft()
+    {
+        var (rig, bloom) = Fight(32);
+        UntilOpen(rig, bloom);
+        rig.Strike(bloom.MaxHealth, SideOf(bloom, 0));
+        Assert.True(rig.RunUntil(() => bloom.Marks.Count > 0, 5f));
+        rig.Fighters.Clear();
+        Assert.True(rig.RunUntil(() => bloom.Dormant, GardenBossConfig.ResetSeconds + 1f));
+        Assert.False(bloom.Recovering);
+        Assert.Empty(bloom.Marks);
     }
 
     [Fact]

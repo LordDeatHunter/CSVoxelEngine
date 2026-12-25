@@ -709,7 +709,8 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
   `entities_emissive/`, by `tools/generate-garden-boss-models.py` over `tools/garden_boss_kit.py` (never re-run it over a
   hand-edited model: it replaces all of it). A replacement keeps: every clip and its events (an `impact`, `release`, `go`
   or `bare` is the moment its ground mark lands), the parts `Heart_1..3` and `HeartDead_1..3`, and the props `Root_n`,
-  `Boulder_n`, `Thorn_n`, `Seed_n` and `Vine_n`, each modeled standing on the origin.
+  `Boulder_n`, `Thorn_n`, `Seed_n` and `Vine_n` (24 links: three arms of eight), each modeled standing on the origin. The Old
+  Bloom's `recover` loop (cowering after a dead heart) is a placeholder nobody has seen in motion yet.
 
 ### Minerals (sulfur, saltpeter, magnetite, charcoal, black powder)
 

@@ -8,9 +8,9 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// <summary>
 /// The things a garden boss's attacks bring up from the floor and down from the ceiling (roots, thorn patches, boulders,
 /// flying seeds, the arms of the sweeping vine), as parts of its own rig: groups named <c>Root_1</c>, <c>Root_2</c> and so
-/// on, all of one kind alike, each modeled standing on its pivot. Every frame the live marks take them in turn and pose them where
-/// the mark lies, and the rest are scaled away; so what is seen is a function of the marks alone, the same on the
-/// authoritative side and on a client's mirror, and a boulder can come down nowhere but in its disc. GL-free.
+/// on, all of one kind alike, each modeled standing on its pivot. Every frame the live marks take them in turn and pose
+/// them where the mark lies, and the rest are scaled away; so what is seen is a function of the marks alone, the same on
+/// the authoritative side and on a client's mirror, and a boulder can come down nowhere but in its disc. GL-free.
 /// </summary>
 internal sealed class GardenProps
 {

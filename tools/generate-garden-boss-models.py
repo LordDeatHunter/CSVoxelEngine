@@ -307,6 +307,14 @@ def bloom_clips():
             keys += [(start + 0.12, 1.13, 1.1, 1.13), (start + 0.24, 0.98, 1, 0.98), (start + 0.34, 1.07, 1.05, 1.07), (start + 0.5, *beat)]
         bare.scale("Heart_%d" % (n + 1), *keys, (2.4, *beat))
 
+    # Getting over a dead heart: wrapped tight, the flower hung low over its hearts, shuddering between slow breaths
+    cower = clips["recover"] = Clip(1.6, loop=True)
+    flower(cower, (0, dict(SHUT, guard=-7, tip=-9, sepal=-9, petal=-46, cup=-20, tendril=-26, tendril_tip=30)), breathe=3)
+    bowed = {"Neck": (-24, 0, 5), "Crown": (-40, 0, 7), "Stalk": ((0, 0, 0), (0, -3, 0))}
+    act(cower, bowed, (0, {}), *((0.1 * k, {"Neck": (-26, 0, 5 + 3 * (-1) ** k), "Crown": (-43, 4 * (-1) ** k, 7), "Stalk": ((0, 0, 1.2 * (-1) ** k), (0, -4, 0))})
+                                for k in range(1, 8)),
+        (1.15, {"Neck": (-19, 0, 5), "Crown": (-33, 0, 7), "Stalk": ((0, 0, 0), (0, -1, 0))}), (1.6, {}))
+
     rise = clips["rise"] = Clip(2.6).event(1.35, "roar")
     wide = dict(SHUT, guard=9, sepal=10, petal=26, cup=34, tendril=22)
     flower(rise, (0, SLEEP), (0.5, SLEEP), (1.35, wide), (1.9, wide), (2.6, SHUT))
