@@ -41,6 +41,7 @@ public static class RailPlans
     /// <paramref name="worldY0"/>, <paramref name="worldZ0"/>) lies in, before its fill starts.</summary>
     internal static void Prepare(int worldX0, int worldY0, int worldZ0)
     {
+        RailNodes.Warm(worldX0, worldZ0);
         foreach (var link in RailLinks.Near(worldX0, worldZ0, worldY0, worldY0 + Chunks.Chunk.Size - 1))
             if (Band(link).Reaches(worldY0))
                 Of(link);

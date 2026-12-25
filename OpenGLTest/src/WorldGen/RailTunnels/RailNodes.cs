@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
@@ -256,6 +257,33 @@ public static class RailNodes
         for (var cx = cellX - ChunkRings; cx <= cellX + ChunkRings; cx++)
         for (var cz = cellZ - ChunkRings; cz <= cellZ + ChunkRings; cz++)
             yield return (cx, cz);
+    }
+
+    // The cell this thread last judged the stations round (Warm)
+    [ThreadStatic] private static (int X, int Z)? t_warmed;
+
+    private static int s_warmTurn;
+
+    /// <summary>
+    /// Judges the stations of <see cref="CellsNear"/> into the cache when a generation thread first works in a cell. The
+    /// first chunk of a world needs every one of them, seconds of terrain reads, and threads that walk the cells in one
+    /// order all wait for the same station (<see cref="SharedCacheBuilds"/>); here each starts at another cell, so they
+    /// share the work. Changes only when an answer is computed, never what it is.
+    /// </summary>
+    internal static void Warm(int worldX0, int worldZ0)
+    {
+        if (!SharedCacheBuilds.OnThisThread) return;
+        var home = (X: CellOf(worldX0), Z: CellOf(worldZ0));
+        if (t_warmed == home) return;
+        t_warmed = home;
+        const int side = 2 * ChunkRings + 1;
+        // Seven cells on from the last thread's start: no divisor of the 25, so the starts spread over all of them
+        var start = (int)((uint)Interlocked.Increment(ref s_warmTurn) * 7 % (side * side));
+        for (var n = 0; n < side * side; n++)
+        {
+            var i = (start + n) % (side * side);
+            TryGetStation(home.X - ChunkRings + i / side, home.Z - ChunkRings + i % side, out _, out _);
+        }
     }
 
     /// <summary>Whether a chunk at (<paramref name="worldX0"/>, <paramref name="worldZ0"/>) lies inside the box.</summary>
