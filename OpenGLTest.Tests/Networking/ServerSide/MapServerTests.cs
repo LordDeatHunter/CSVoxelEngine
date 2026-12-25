@@ -104,6 +104,7 @@ public sealed class MapServerTests : IDisposable
     [Theory]
     [InlineData("volcano_map", MapPlace.Volcano)]
     [InlineData("pyramid_map", MapPlace.Pyramid)]
+    [InlineData("lost_garden_map", MapPlace.LostGarden)]
     public void AClientsReadMarksTheNearestPlaceAndSpendsTheMapOnTheServer(string mapName, MapPlace place)
     {
         var ana = Connect("Ana");

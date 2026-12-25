@@ -5,7 +5,8 @@ namespace VoxelEngine.WorldGen.Garden;
 /// <summary>
 /// Where a garden's lights hang, so that no floor cell is dark: lamps (amber bellflowers, some on glowfruit vines) on a lattice
 /// under the ceilings, let down to <see cref="LampRows"/> rows over the floor, and torches along the walls. A puzzle room's
-/// lamps stay up against its ceiling, so its middle is clear for the puzzle. The boss hall has torches on its walls and
+/// lamps stay two rows higher, over the puzzle, and the climb room's against its ceiling, where nobody can climb them past
+/// the puzzle; a second row of torches lights its walls instead. The boss hall has torches on its walls and
 /// pillars and one cluster of lamps in the middle, leaving the rest of its ceiling open.
 /// </summary>
 internal static class GardenLights
@@ -13,7 +14,9 @@ internal static class GardenLights
     /// <summary>The highest a lamp hangs over the floor.</summary>
     internal const int LampRows = 5;
 
+    private const int PuzzleLampRows = 7;
     private const int TorchRow = 3;
+    private const int TallTorchRow = 8;
     private const int HallTorchRow = 4;
     private const int HallLampRows = 7;
     private const int HallLampSpread = 3;
@@ -23,7 +26,8 @@ internal static class GardenLights
     internal static int LampY(GardenSpace space) => space.FloorY + Math.Min(space.Height, space switch
     {
         { Kind: GardenSpaceKind.BossHall } => HallLampRows,
-        { Purpose: GardenRoomPurpose.Puzzle } => space.Height,
+        { IsTall: true } => space.Height,
+        { Purpose: GardenRoomPurpose.Puzzle } => PuzzleLampRows,
         _ => LampRows,
     });
 
@@ -56,6 +60,8 @@ internal static class GardenLights
             case GardenSpaceKind.BossHall when y == space.FloorY + HallTorchRow:
                 return TryPillarTorch(layout, u, v, out du, out dv) || TryWallTorch(layout, space, u, v, out du, out dv);
             case GardenSpaceKind.Room or GardenSpaceKind.Hub or GardenSpaceKind.Treasury when y == space.FloorY + TorchRow:
+                return TryWallTorch(layout, space, u, v, out du, out dv);
+            case GardenSpaceKind.Room when space.IsTall && y == space.FloorY + TallTorchRow:
                 return TryWallTorch(layout, space, u, v, out du, out dv);
             default:
                 return false;
