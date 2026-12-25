@@ -12,6 +12,7 @@ namespace VoxelEngine.WorldGen.Garden.Puzzles;
 /// sure to be reached first, and its key grows back (<see cref="LiveWaterfall"/>), so nothing a player does with the item
 /// can lock the room. The water is a still fluid in a basin of site-locked rock: the pool stands on the floor behind a rim
 /// one block high, over a glowing bed that takes the turf's place, so the shell under it stays whole.
+/// Its hint is the room itself, petrified but round the water (<see cref="PetrifiedRoom"/>), so it hangs no mural.
 /// </summary>
 public sealed class Waterfall : IGardenPuzzle
 {
@@ -52,7 +53,6 @@ public sealed class Waterfall : IGardenPuzzle
         var key = basin.CellAt(room, CliffRows + basin.PoolRows, 0, 1);
         room.KeyOver = key;
         for (var h = 1; h <= 2; h++) room.Clear(key with { Y = key.Y + h });
-        room.WantHint(new GardenGlyph(GardenIcon.PetrifiedKey), new GardenGlyph(GardenIcon.ArrowRight), new GardenGlyph(GardenIcon.Waterfall));
     }
 
     public LivePuzzle Wake(GardenPuzzleRoom room) => new LiveWaterfall(room);

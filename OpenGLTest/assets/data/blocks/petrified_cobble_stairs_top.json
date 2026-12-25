@@ -1,0 +1,23 @@
+{
+  // The Lost Garden's mossy cobble, a step upside down turned to stone moss and all: a waterfall room beyond the reach of its restoring
+  // water (WorldGen/Garden/Puzzles/PetrifiedRoom). Generated only, with no item. Site-locked until the garden is conquered,
+  // then it breaks into garden cobble. Placeholder art (USER_TODO.md).
+  "name": "Petrified Cobble Upper Stairs",
+  "hasItem": false,
+  "loot": "garden_cobble",
+  "model": {
+    "parent": "block/stairs_top",
+    "textures": { "bottom": "petrified_cobble", "top": "petrified_cobble", "side": "petrified_cobble" }
+  },
+  "facing": "horizontal",
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0, 0.5, 0], "max": [1, 1, 1] },
+    { "min": [0, 0, 0], "max": [1, 0.5, 0.5] }
+  ],
+  "siteLocked": true
+}

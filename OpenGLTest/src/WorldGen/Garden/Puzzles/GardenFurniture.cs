@@ -18,6 +18,7 @@ public sealed class GardenFurniture
         _cells = cells;
         Puzzles = puzzles;
         Hints = hints;
+        Petrified = [.. puzzles.Where(p => p.Kind is Waterfall).Select(p => new PetrifiedRoom(p))];
         foreach (var room in puzzles)
             for (var i = 0; i < room.Pieces.Count; i++)
                 foreach (var cell in room.Pieces[i]) _pieces[cell] = (room, i);
@@ -29,6 +30,9 @@ public sealed class GardenFurniture
 
     /// <summary>The murals.</summary>
     public IReadOnlyList<GardenHint> Hints { get; }
+
+    /// <summary>The rooms turned to stone but round their water.</summary>
+    internal PetrifiedRoom[] Petrified { get; }
 
     /// <summary>The furnished cells, each with its packed block and state.</summary>
     internal IReadOnlyDictionary<GardenCell, int> Cells => _cells;

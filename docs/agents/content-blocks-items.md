@@ -791,7 +791,9 @@ climate tint would turn cold up on the islands.
   block players place must never be site-locked. Never locked: `garden_curtain` (a wall vine over a mural) and `garden_crumbs`.
 - *The waterfall*, generated only, with no item (`tools/generate-garden-falls-art.py`): `restoring_water` (a fluid without a
   light, since a glowing fluid burns like lava), and `siteLocked` `garden_pool_bed` (the pool's light), `garden_wet_rock` and
-  `garden_petrified_key` (the key pedestal; `stages` with the key, bare).
+  `garden_petrified_key` (the key pedestal; `stages` with the key, bare). `petrified_*` are the stone twins of the garden's
+  turf, earth, stony earth, cobble (with their part blocks), leaves and root (`siteLocked`, breaking into garden cobble), of its
+  loose earth (never locked) and of its grass, fern, bush, flowers, mushrooms and wall vine (dropping nothing).
 
 **Crates** are worldgen-only blocks that are mined open for their loot (`hasItem: false`, `sfx: hit_wood`, planks'
 hardness, no `cutBySwings`, so a punch or a blade's swing does not shatter them the way it does a pot; an axe is the

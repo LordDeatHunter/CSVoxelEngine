@@ -379,6 +379,9 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Lost Garden waterfall** — `blocks/restoring_water.png` (tiles in every direction; the shader adds the milk and the
   moving light), `garden_wet_rock.png`, `garden_pool_bed.png` (glowing pebbles, with a glow mask) and `petrified_key.png` (the
   key's stone skin on `models/block/garden_petrified_key.json`), all from `tools/generate-garden-falls-art.py`.
+- [ ] **Petrified garden blocks** — `blocks/petrified_{turf_top,turf_side,earth,stony_earth,loose_earth,cobble,leaves,leaves_fringe,root_side,root_end,vine,grass,fern,bush,bush_spray,flower,mushroom}.png`
+  (32x32, `tools/generate-garden-falls-art.py`): the garden's own tiles in a cold slate ramp, cracked; the waterfall room beyond
+  the water's reach.
 - [ ] **Petrified things** — `items/petrified_key.png`, `petrified_apple.png`, `petrified_flask.png`, `petrified_orb.png`,
   `petrified_hummingbird.png` and `petrified_bulb.png` (32x32, same generator): one cold gray stone ramp for all, cracked,
   each told by its outline alone.

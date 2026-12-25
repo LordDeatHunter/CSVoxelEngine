@@ -314,6 +314,8 @@ def plain_stone():
 
 
 def mural(left, right):
+    """A mural's stone, framed at the tile's left and right edge or running on. A block's side shows its tile mirrored
+    (ChunkFaceTables.TiledUv), so the block at a mural's left end takes the tile framed on the right."""
     tile = Tile.of("garden_carved_stone")
     plain = plain_stone()
     for y in range(N):
@@ -729,8 +731,8 @@ def glow(tile, lit):
 
 def outputs():
     drawn = {
-        "garden_flower_stem": flower_stem(), "garden_mural": mural(True, True), "garden_mural_left": mural(True, False),
-        "garden_mural_middle": mural(False, False), "garden_mural_right": mural(False, True), "garden_dial": dial(),
+        "garden_flower_stem": flower_stem(), "garden_mural": mural(True, True), "garden_mural_left": mural(False, True),
+        "garden_mural_middle": mural(False, False), "garden_mural_right": mural(True, False), "garden_dial": dial(),
         "garden_dial_top": dial_top(), "garden_pull_knob": pull_knob(), "garden_great_clover": great_clover(),
         "garden_great_lily": great_lily(), "garden_crumbs": crumbs(), "garden_curtain": curtain()}
     lit = {"garden_curtain": AMBER}

@@ -2,7 +2,7 @@
   // The Lost Garden's waterfall room and what its water restores: run with VOXEL_SCRIPT=visual-examples/garden-falls.json
   // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/garden-falls/. The garden steps find the waterfall of the garden
   // nearest the camera on the run's seed (Dynamic); a garden without one stops the run with a message naming it, and another
-  // VOXEL_SEED will do. The mural, the pedestal and the key off it, the room, then each petrified thing thrown into the
+  // VOXEL_SEED will do. The pedestal and the key off it, the room (stone but round the water), then each petrified thing thrown into the
   // pool: three items, a pile of three (one at a time), the bird, the key frame by frame until the small key is up, and last
   // the thornling, which comes out awake.
   "output": "visual/garden-falls",
@@ -11,12 +11,8 @@
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
 
-    { "op": "garden", "at": "hint", "kind": "waterfall" },
-    { "op": "wait", "seconds": 30 },
-    { "op": "screenshot", "name": "mural" },
-
     { "op": "garden", "at": "piece", "kind": "waterfall", "index": 0 },
-    { "op": "wait", "seconds": 6 },
+    { "op": "wait", "seconds": 30 },
     { "op": "screenshot", "name": "pedestal" },
     { "op": "player", "action": "use" },
     { "op": "wait", "seconds": 0.15 },

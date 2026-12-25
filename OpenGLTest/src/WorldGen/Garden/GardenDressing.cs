@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.WorldGen.Garden.Puzzles;
 using VoxelEngine.WorldGen.Pyramids;
 
 namespace VoxelEngine.WorldGen.Garden;
@@ -9,7 +10,7 @@ namespace VoxelEngine.WorldGen.Garden;
 /// walls, ceilings and ground (<see cref="GardenRelief"/>), vines and moss hanging on them, the pieces of key and rest rooms
 /// (<see cref="GardenRoomPieces"/>), and grass, ferns, flowers, bushes and mushrooms on the turf. A room stays the rectangle
 /// it was laid as and <see cref="GardenSpace.FreeArea"/> stays walkable; a doorway's lane is always clear, and the middle of
-/// a puzzle room is bare, level turf.
+/// a puzzle room is bare, level turf, but for a waterfall's (<see cref="PetrifiedRoom"/>).
 /// </summary>
 internal static class GardenDressing
 {
@@ -168,14 +169,17 @@ internal static class GardenDressing
     private static bool IsBesideFurniture(GardenSite site, int u, int y, int v)
     {
         foreach (var (du, dv) in Around)
-            if (site.Furniture.TryGetCell(u + du, y, v + dv, out _)) return true;
+            if (site.Furniture.TryGetCell(u + du, y, v + dv, out var piece) && !WaterfallBlocks.IsRim(StructureCell.BlockOf(piece)))
+                return true;
         return false;
     }
 
     private static int PlantAt(GardenSite site, GardenSpace space, int u, int v)
     {
+        var petrified = Array.Find(site.Furniture.Petrified, room => room.Index == space.Index);
+        if (petrified?.IsRestored(site, u, space.FloorY + 1, v) == true) return LushPlantAt(site, u, v);
         var edge = Math.Min(Math.Min(u - space.Box.U0, space.Box.U1 - u), Math.Min(v - space.Box.V0, space.Box.V1 - v));
-        if (edge >= 2 && (space.Purpose == GardenRoomPurpose.Puzzle || space.Kind == GardenSpaceKind.BossHall)) return BlockType.Air;
+        if (edge >= 2 && petrified == null && (space.Purpose == GardenRoomPurpose.Puzzle || space.Kind == GardenSpaceKind.BossHall)) return BlockType.Air;
         var hash = Hash(site, u, 1, v, PlantSalt);
         var roll = (int)(hash % 1000);
         // Lush along the walls, thin where bodies walk
@@ -186,5 +190,18 @@ internal static class GardenDressing
         if ((roll -= 55 / scale) < 0) return GardenPalette.Flowers[(int)(hash >> 20) & 3];
         if ((roll -= 130 / scale) < 0) return GardenPalette.Fern;
         return roll < 300 / scale ? GardenPalette.TallGrass : BlockType.Air;
+    }
+
+    // Round restoring water hardly a cell is bare
+    private static int LushPlantAt(GardenSite site, int u, int v)
+    {
+        var hash = Hash(site, u, 1, v, PlantSalt);
+        return (hash % 100) switch
+        {
+            < 34 => GardenPalette.Flowers[(int)(hash >> 20) & 3],
+            < 54 => GardenPalette.Fern,
+            < 80 => GardenPalette.TallGrass,
+            _ => BlockType.Air,
+        };
     }
 }

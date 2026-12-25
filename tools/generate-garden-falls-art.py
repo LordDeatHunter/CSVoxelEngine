@@ -9,6 +9,8 @@ Writes to OpenGLTest/assets/textures/:
   blocks/petrified_key.png       32x32, the skin of the key on models/block/garden_petrified_key.json
   items/petrified_*.png          32x32: the garden's key, an apple, a flask and an orb turned to stone (their own sprites,
                                  read and never written, in the stone ramp), a stone hummingbird and a thorny stone bulb
+  blocks/petrified_{turf_top,turf_side,earth,stony_earth,loose_earth,cobble,leaves,leaves_fringe,root_side,root_end,vine,
+                    grass,fern,bush,bush_spray,flower,mushroom}.png     32x32: the garden's own tiles in the stone ramp, cracked
 Small fixed palettes, separated ramps, hard pixels; every texel comes from a fixed rule, so re-running reproduces every file.
 Run from anywhere:
     python tools/generate-garden-falls-art.py [--check]     (--check only compares; exit 1 when a file differs)
@@ -36,6 +38,10 @@ MOSS = ramp("21401c 37652a 57902f 86b944")
 PEBBLE = ramp("2f3c3c 4a5b58 6a7e77 8fa397 b6c6b4")
 SILT = ramp("a8651c e09a34 ffc75c ffeaa6")
 STONE = ramp("232b2c 4a5857 6b7b78 8c9b96 b3c0b9 d4ddd5")
+
+
+# Colder than stone looks: the garden's amber light would turn a plain gray into earth
+SLATE = ramp("26354a 48607f 6b88ab 90adcf b5cde8 dcebfa")
 
 
 def rnd(*key):
@@ -169,6 +175,36 @@ def petrify(source, cracks, tuft):
     return moss(out, *tuft)
 
 
+def petrify_tile(source, cracks=()):
+    """A block's tile in stone: its own colors, ranked from dark to light, spread evenly over the slate ramp."""
+    with Image.open(TEXTURES / "blocks" / f"{source}.png") as opened:
+        img = opened.convert("RGBA")
+    shades = sorted({c for _, c in img.getcolors(4096) if c[3]}, key=luminance)
+    level = {c: SLATE[round(i * 4 / max(1, len(shades) - 1)) + 1] for i, c in enumerate(shades)}
+    out = picture(lambda x, y: level[img.getpixel((x, y))] if img.getpixel((x, y))[3] else CLEAR)
+    for line in cracks:
+        for (x0, y0), (x1, y1) in zip(line, line[1:]):
+            steps = max(abs(x1 - x0), abs(y1 - y0))
+            for s in range(steps + 1):
+                x, y = round(x0 + (x1 - x0) * s / steps), round(y0 + (y1 - y0) * s / steps)
+                if out.getpixel((x, y))[3]:
+                    out.putpixel((x, y), SLATE[0])
+    return out
+
+
+# What of the garden's blocks turns to stone: the new tile, the one it is made from and its cracks
+CRACKED = [[(3, 0), (6, 7), (4, 13), (10, 19)], [(24, 31), (21, 25), (26, 18)]]
+PETRIFIED = [
+    ("turf_top", "garden_turf_top", CRACKED), ("turf_side", "garden_turf_side", ()), ("earth", "garden_earth", CRACKED),
+    ("stony_earth", "garden_stony_earth", ()), ("loose_earth", "garden_loose_earth", ()),
+    ("cobble", "garden_cobble", ()), ("leaves", "garden_leaves", CRACKED[1:]),
+    ("leaves_fringe", "garden_leaves_fringe", ()), ("root_side", "garden_root_side", ()), ("root_end", "garden_root_end", ()),
+    ("vine", "cliff_vine", ()), ("grass", "tall_grass_textureless", ()), ("fern", "fern_textureless", ()),
+    ("bush", "bush_textureless", ()), ("bush_spray", "bush_spray_textureless", ()), ("flower", "cornflower", ()),
+    ("mushroom", "honey_mushroom", ()),
+]
+
+
 # 0-5 the stone ramp upward: a hummingbird at rest, wings folded, its bill to the right
 BIRD = """
 ................................
@@ -265,6 +301,7 @@ def outputs():
         "items/petrified_flask": petrify("items/mana_draught.png", [[(17, 3), (16, 10), (19, 17), (15, 22), (17, 28)]], (12, 23, 3.0)),
         "items/petrified_orb": petrify("items/orb_growth.png", [[(8, 9), (13, 14), (12, 19), (17, 25)], [(13, 14), (21, 11)]], (21, 20, 3.0)),
         "items/petrified_hummingbird": bird(), "items/petrified_bulb": bulb(),
+        **{f"blocks/petrified_{name}": petrify_tile(source, cracks) for name, source, cracks in PETRIFIED},
     }
 
 

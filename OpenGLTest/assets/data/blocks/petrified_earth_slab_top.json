@@ -1,0 +1,19 @@
+{
+  // The Lost Garden's earth, a high half block turned to stone: a waterfall room beyond the reach of its restoring water
+  // (WorldGen/Garden/Puzzles/PetrifiedRoom). Generated only, with no item. Site-locked until the garden is conquered, then
+  // it breaks into garden cobble. Placeholder art (USER_TODO.md).
+  "name": "Petrified Earth Upper Slab",
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "loot": "garden_cobble",
+  "model": {
+    "parent": "block/slab_top",
+    "textures": { "bottom": "petrified_earth", "top": "petrified_earth", "side": "petrified_earth" }
+  },
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0.5, 0], "max": [1, 1, 1] },
+  "siteLocked": true
+}

@@ -1,0 +1,11 @@
+{
+  // The Lost Garden's hidden way through where the wall round it is turned to stone (WorldGen/Garden/Puzzles/PetrifiedRoom):
+  // garden_loose_earth in petrified_earth's colors. Never locked, dug by hand and quickly. Generated only. Placeholder art
+  // (USER_TODO.md).
+  "name": "Loose Petrified Earth",
+  "model": { "parent": "block/cube_all", "textures": { "all": "petrified_loose_earth" } },
+  "sfx": "hit_rock",
+  "hardness": 1,
+  "hasItem": false,
+  "loot": "garden_loose_earth"
+}

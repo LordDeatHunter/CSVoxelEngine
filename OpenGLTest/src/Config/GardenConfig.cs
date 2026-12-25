@@ -93,6 +93,9 @@ public static class GardenConfig
     public const int NooksPerFloor = 2;
 
     // --- The puzzles (WorldGen/Garden/Puzzles, Simulation/Garden/Puzzles) ---
+
+    /// <summary>How far from a waterfall's pool its room is alive; everything beyond is petrified (<c>PetrifiedRoom</c>).</summary>
+    public const float RestoredBlocks = 2.6f;
     /// <summary>The share of the murals that hang behind a curtain of vines.</summary>
     public const float CoveredHintShare = 0.5f;
     /// <summary>The fewest and the most of a thing a counting puzzle asks for.</summary>

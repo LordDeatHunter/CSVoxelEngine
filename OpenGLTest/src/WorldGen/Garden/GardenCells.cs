@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.WorldGen.Garden.Puzzles;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.WorldGen.Garden;
@@ -58,10 +59,10 @@ internal static class GardenCells
             if (space.Holds(u, y, v))
                 return site.Statues.TryCell(u, y, v, out var statue) ? StructureCell.Pack(statue, 0)
                     : site.Furniture.TryGetCell(u, y, v, out var piece) ? piece
-                    : GardenDressing.CellAt(site, space, u, y, v);
+                    : PetrifiedRoom.Turned(site, u, y, v, GardenDressing.CellAt(site, space, u, y, v));
         foreach (var nook in nooks)
         {
-            if (nook.IsPatch(u, y, v)) return GardenPalette.LooseEarth;
+            if (nook.IsPatch(u, y, v)) return PetrifiedRoom.Turned(site, u, y, v, GardenPalette.LooseEarth);
             if (nook.Holds(u, y, v)) return site.Furniture.TryGetCell(u, y, v, out var inside) ? inside : BlockType.Air;
         }
         foreach (var space in spaces)
@@ -70,8 +71,8 @@ internal static class GardenCells
             if (!space.ShellHolds(u, y, v) || u < GardenMouth.FaceU) continue;
             // A panel in the wall, or the bed of a pool in place of the turf
             if (site.Furniture.TryGetCell(u, y, v, out var panel)) return panel;
-            if (y == space.FloorY && space.Box.Holds(u, v)) return GardenPalette.Turf;
-            return GardenDressing.WallAt(site, space, u, y, v);
+            var onFloor = y == space.FloorY && space.Box.Holds(u, v);
+            return PetrifiedRoom.Turned(site, u, y, v, onFloor ? GardenPalette.Turf : GardenDressing.WallAt(site, space, u, y, v));
         }
         foreach (var nook in nooks)
         {

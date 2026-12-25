@@ -871,6 +871,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           IGardenPuzzle.cs, GardenPuzzleKinds.cs  # a kind of puzzle, and the pool of them
           FlowerSequence.cs, HiddenWall.cs, CountingDials.cs, Waterfall.cs  # the four kinds
           WaterfallBlocks.cs   # the waterfall's water, bed, rock and pedestal, and the petrified key item
+          PetrifiedRoom.cs     # the waterfall's room turned to stone but for a ring round the pool: which block becomes which
           GardenFurnisher.cs   # deals the kinds, furnishes room by room, fills the nooks
           GardenFurniture.cs   # the result: cells, puzzle rooms, hints, the piece in a cell
           GardenSketch.cs, GardenRoomSketch.cs  # the furniture while it is laid out; what a kind is handed

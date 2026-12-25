@@ -1,0 +1,16 @@
+{
+  // The Lost Garden's bush turned to stone: a waterfall room beyond the reach of its restoring water
+  // (WorldGen/Garden/Puzzles/PetrifiedRoom). Generated only, with no item. Placeholder art (USER_TODO.md).
+  "name": "Petrified Bush",
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "hardness": 0,
+  "loot": "none",
+  "model": { "parent": "block/bush", "textures": { "leaves": "petrified_bush", "spray": "petrified_bush_spray" } },
+  "solid": false,
+  "cutout": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "needsSupport": true
+}

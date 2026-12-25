@@ -13,7 +13,7 @@ namespace VoxelEngine.Tests.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// The waterfall rooms of many made-up gardens, read off the cells the world gets: the pool is held in by rock nobody can
-/// break while the garden stands, the water keeps to its room, the pedestal shows the key, and the restored key floats where
+/// break while the garden stands, the room is stone but round the water, which keeps to its room, the pedestal shows the key, and the restored key floats where
 /// somebody on the rim can take it.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -21,6 +21,7 @@ namespace VoxelEngine.Tests.WorldGen.Garden.Puzzles;
 public sealed class WaterfallTests
 {
     private const int Sites = 60;
+    private static ushort Petrified => ContentRegistry.RequireBlock("petrified_turf").Id;
 
     private static void ForRooms(Action<GardenSite, GardenPuzzleRoom> test) => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
     {
@@ -41,6 +42,36 @@ public sealed class WaterfallTests
     }
 
     private static ushort BlockAt(GardenSite site, int u, int y, int v) => StructureCell.BlockOf(CellAt(site, u, y, v));
+
+    [Fact]
+    public void The_room_is_alive_round_the_water_and_stone_beyond_it() => ForRooms((site, room) =>
+    {
+        var water = room.Pieces[Waterfall.WaterPiece];
+        var (space, box) = (room.Room, room.Room.Box);
+        var stone = 0;
+        for (var u = box.U0; u <= box.U1; u++)
+        for (var v = box.V0; v <= box.V1; v++)
+        {
+            if (site.Furniture.TryGetCell(u, space.FloorY, v, out _)) continue;
+            var floor = BlockAt(site, u, space.FloorY, v);
+            var off = water.Min(c => Math.Max(Math.Abs(c.U - u), Math.Abs(c.V - v)));
+            // Right before the rim it is always alive, whatever the edge of the ring does
+            if (off <= 2) Assert.Equal(GardenPalette.Turf, floor);
+            if (floor != GardenPalette.Turf) stone++;
+            Assert.True(BlockType.IsSiteLocked(floor));
+        }
+        Assert.True(stone > 0, "nothing in the room is petrified");
+        Assert.DoesNotContain(site.Furniture.Hints, h => h.For == space.Index);
+    });
+
+    [Fact]
+    public void Nothing_is_petrified_outside_the_waterfalls_room() => ForRooms((site, room) =>
+    {
+        foreach (var space in site.Layout.Spaces.Where(s => site.Furniture.PuzzleOf(s.Index)?.Kind is not Waterfall))
+        for (var u = space.Box.U0; u <= space.Box.U1; u++)
+        for (var v = space.Box.V0; v <= space.Box.V1; v++)
+            Assert.False(BlockAt(site, u, space.FloorY, v) == Petrified, $"{space.Kind} {space.Index} has a stone floor");
+    });
 
     [Fact]
     public void The_pool_is_held_in_by_locked_rock() => ForRooms((site, room) =>

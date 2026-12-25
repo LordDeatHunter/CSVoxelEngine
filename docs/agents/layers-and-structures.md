@@ -816,8 +816,12 @@ puzzle room is dealt a kind from `GardenPuzzleKinds.All`, none twice on a floor 
   and the singing flowers) are all `siteLocked`, the count is a census of the furniture's own cells, and they stand only
   where they are reached first. Statues join by a row in `Things` once they are furniture (their icon exists).
 - **Waterfall** (`Waterfall`, once a floor, not in the climb room): restoring water falls down a cliff of `garden_wet_rock`
-  three wide into a pool behind a rim one block high, its bed (`garden_pool_bed`, the light of it) in place of the turf. A
-  mural shows the petrified key, an arrow and the fall. The key lies on a pedestal (`garden_petrified_key`) by a wall of a
+  three wide into a pool behind a rim one block high, its bed (`garden_pool_bed`, the light of it) in place of the turf. It
+  hangs no mural: **the room is the hint** (`PetrifiedRoom`). Within `GardenConfig.RestoredBlocks` of the basin (a ragged edge)
+  it is green and thick with flowers; beyond, turf, walls, vines and plants are their `petrified_*` twins, and no torch burns,
+  since its orange light would make the stone look like earth. `GardenCells` passes the dressing's and the shell's cells
+  through `PetrifiedRoom.Turned`, which swaps the block and keeps shape and state; only the wall layer the room shows turns.
+  The key lies on a pedestal (`garden_petrified_key`) by a wall of a
   place sure to be reached first (`SpotsAlongWalls`); a right-click drops it as the item `petrified_key`. Thrown into the
   water it solves the room. **It cannot lock**: the pedestal's key grows back after `PetrifiedKeySeconds` whatever became of
   the item, any garden's petrified key will do, and a spare one is only a stone. Where the room gives no key, the restored

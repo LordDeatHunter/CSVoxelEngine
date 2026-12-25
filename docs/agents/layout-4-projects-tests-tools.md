@@ -490,7 +490,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   chunk stamp equal to the point query, one waystone, no ruin or citadel on a garden;
                                #   Statues/: StatueBodyTests (gaze and drawn head agree), StatuePuzzleTests (both puzzles in
                                #   every room, the quiet statues); Puzzles/GardenFurnitureTests: every room furnished, hints
-                               #   reached first, answers right; Puzzles/WaterfallTests: the pool held in, the key in reach
+                               #   reached first, answers right; Puzzles/WaterfallTests: the pool held in, stone beyond the ring, the key in reach
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
                                #   real cave-lake fluid rejection/cache lifecycle

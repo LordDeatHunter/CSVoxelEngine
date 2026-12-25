@@ -13,6 +13,9 @@ internal static class WaterfallBlocks
     /// <summary>The cliff the water falls down and the pool's rim, broken up with the garden's own cobble.</summary>
     internal static ushort Rock { get; } = ContentRegistry.RequireBlock("garden_wet_rock").Id;
 
+    /// <summary>Whether a piece of furniture is the cliff's or the rim's rock, which plants may hide.</summary>
+    internal static bool IsRim(ushort block) => block == Rock || block == GardenPalette.Cobble;
+
     /// <summary>The pedestal the petrified key lies on: state <see cref="KeyThere"/> with it, <see cref="KeyGone"/>
     /// bare.</summary>
     internal static ushort Pedestal { get; } = ContentRegistry.RequireBlock("garden_petrified_key").Id;

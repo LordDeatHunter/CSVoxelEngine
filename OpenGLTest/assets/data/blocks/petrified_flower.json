@@ -1,0 +1,22 @@
+{
+  // The Lost Garden's flower turned to stone: a waterfall room beyond the reach of its restoring water
+  // (WorldGen/Garden/Puzzles/PetrifiedRoom). Generated only, with no item. Placeholder art (USER_TODO.md).
+  "name": "Petrified Flower",
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "hardness": 0,
+  "loot": "none",
+  "model": {
+    "parent": "block/cross",
+    "textures": { "cross": "petrified_flower" }
+  },
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "blocksSight": false,
+  "replaceableByPlacement": true,
+  "hitbox": { "min": [0.25, 0, 0.25], "max": [0.75, 1, 0.75] }
+}
