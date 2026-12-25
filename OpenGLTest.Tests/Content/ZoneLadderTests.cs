@@ -6,6 +6,7 @@ using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Items;
+using VoxelEngine.Player;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Sky;
 using Xunit;
@@ -287,6 +288,21 @@ public sealed class ZoneLadderTests
             Assert.True(CombatModel.HitsToDie(kit, foe) < int.MaxValue, Read(kit, foe));
             Assert.True(kit.HealthRegen <= 0.25f * CombatModel.DamagePerSecond(kit, foe),
                 $"{kit.Name}: {kit.HealthRegen:0.00}/s against {foe.Name}'s {CombatModel.DamagePerSecond(kit, foe):0.00}/s");
+        }
+    }
+
+    [Fact]
+    public void EveryBlowOfTheGardenBossesHurtsThroughTheirZonesKitAndNoneTakesHalfItsPool()
+    {
+        var kit = Kits()[8];
+        float Share(GardenMarkKind kind) =>
+            ArmorRules.Reduce(GardenBlows.Of(kind).Damage, kit.Armor, DamageSource.Mob) / kit.Health;
+        foreach (var kind in Enum.GetValues<GardenMarkKind>())
+        {
+            // Standing thorns prick again and again, so one prick may be less
+            var least = kind == GardenMarkKind.ThornPatch ? 0.05f : 0.1f;
+            Assert.True(Share(kind) >= least, $"{kind} takes {Share(kind):P0} of {kit.Name}'s pool");
+            Assert.True(Share(kind) < 0.5f, $"{kind} takes {Share(kind):P0} of {kit.Name}'s pool");
         }
     }
 
