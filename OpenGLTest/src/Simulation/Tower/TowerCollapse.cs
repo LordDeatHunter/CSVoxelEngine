@@ -27,14 +27,18 @@ public sealed class TowerCollapse
     private readonly int _width;
     private readonly int _layerSize;
     private readonly CellRule _rule;
+    private readonly (ushort Block, ushort Before)? _newer;
 
     private int _index;
     private (int X, int Y, int Z)? _active;
     private int _activeIndex;
 
     /// <summary>A collapse of the box <paramref name="minX"/>..<paramref name="maxX"/>, <paramref name="bottomY"/>..<paramref name="topY"/>,
-    /// <paramref name="minZ"/>..<paramref name="maxZ"/> by <paramref name="rule"/>.</summary>
-    public TowerCollapse(int minX, int maxX, int bottomY, int topY, int minZ, int maxZ, CellRule rule)
+    /// <paramref name="minZ"/>..<paramref name="maxZ"/> by <paramref name="rule"/>. A cell expected to hold
+    /// <paramref name="newer"/>'s block is rewritten too when it holds the block that stood there before: chunks saved by an
+    /// older version of the generator still do.</summary>
+    public TowerCollapse(int minX, int maxX, int bottomY, int topY, int minZ, int maxZ, CellRule rule,
+        (ushort Block, ushort Before)? newer = null)
     {
         _minX = minX;
         _maxX = maxX;
@@ -45,10 +49,12 @@ public sealed class TowerCollapse
         _width = maxX - minX + 1;
         _layerSize = _width * (maxZ - minZ + 1);
         _rule = rule;
+        _newer = newer;
         NextY = topY;
     }
 
-    /// <summary>The collapse of <paramref name="site"/> into its <see cref="TowerRuin"/>.</summary>
+    /// <summary>The collapse of <paramref name="site"/> into its <see cref="TowerRuin"/>. A tower saved before it had lights in
+    /// its walls holds plain bricks there, which crumble like the rest.</summary>
     public static TowerCollapse ForSite(TowerSite site) =>
         new(site.MinX, site.MaxX, site.BottomY, site.TopY, site.MinZ, site.MaxZ,
             (int x, int y, int z, out ushort expected) =>
@@ -56,7 +62,7 @@ public sealed class TowerCollapse
                 var ruin = TowerRuin.RuinAt(site, x, y, z, out var original);
                 expected = original < 0 ? BlockType.Air : StructureCell.BlockOf(original);
                 return ruin;
-            });
+            }, (site.Palette.Light, site.Palette.Brick));
 
     /// <summary>The main pass's next layer (world y); below the box's bottom once the main pass is finished.</summary>
     public int NextY { get; private set; }
@@ -109,7 +115,11 @@ public sealed class TowerCollapse
         var block = StructureCell.BlockOf(target);
         if (BlockType.IsSolid(block) && !BlockType.IsSolid(expected) && occupied?.Invoke(x, y, z) == true)
             return TowerWriteResult.Written;
-        return writer.TryReplace(x, y, z, expected, block, StructureCell.StateOf(target));
+        var state = StructureCell.StateOf(target);
+        var result = writer.TryReplace(x, y, z, expected, block, state);
+        return result == TowerWriteResult.Gone && _newer is { } newer && expected == newer.Block
+            ? writer.TryReplace(x, y, z, newer.Before, block, state)
+            : result;
     }
 
     private void AdvanceMain()

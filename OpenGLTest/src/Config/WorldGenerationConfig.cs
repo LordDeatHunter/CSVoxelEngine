@@ -1648,6 +1648,15 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     /// <see cref="TowerDoorwayHalfSteps"/> + 2 so the door stands clear of the doorway.</summary>
     public const int TowerDoorStepOffset = 6;
 
+    /// <summary>How many of the tower's own lights are set round each room's wall (<c>TowerLights</c>); a divisor of
+    /// <see cref="TowerStairStepsPerTurn"/>.</summary>
+    public const int TowerRoomLights = 6;
+
+    /// <summary>Half-steps past a landing at which the stair's first light of that floor is set; the second follows
+    /// <see cref="TowerFloorHeight"/> half-steps later, so with this below <see cref="TowerDoorStepOffset"/> the closed door
+    /// stands between the two.</summary>
+    public const int TowerStairLightOffset = 3;
+
     /// <summary>How far the entrance apron reaches outside the outer wall.</summary>
     public const int TowerApronDepth = 3;
 

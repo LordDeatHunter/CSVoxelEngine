@@ -1305,8 +1305,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         TowerGenerator.cs      # merges the shell with the floor and altar templates and the dome's forcefield; the point
                                #   query CellAt, StampSite and PileCells (a floor template's skeleton piles),
                                #   ChestCells/AltarChestCells (the tower chests, each carrying its floor's tier in its state)
+        TowerLights.cs         # GL-free, pure: which wall cells of a tower's rooms and stair hold its palette's light block
         TowerPalette.cs        # the biome palette swap: tower_bricks / _sandstone (desert) / _frost (frozen, taiga), the step
-                               #   slab, the door, pile, chest, altar and forcefield blocks
+                               #   slab, the light, the door, pile, chest, altar and forcefield blocks
         TowerRing.cs           # Outside / Apron / OuterWall / Corridor / InnerWall / Room
         TowerRuin.cs           # GL-free, pure: what BT-8's collapse leaves of a tower cell (RuinAt: hashed wall stumps, brick
                                #   rubble, floor 0's dressing kept, gravel and cobblestone piles on the ground slab; salt 0x5E80)

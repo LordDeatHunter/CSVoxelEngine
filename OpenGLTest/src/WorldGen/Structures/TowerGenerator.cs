@@ -7,7 +7,8 @@ using VoxelEngine.Content.Structures;
 namespace VoxelEngine.WorldGen.Structures;
 
 /// <summary>
-/// The battle tower's cells: the procedural shell (<see cref="TowerShell"/>) dressed by each floor's and the roof's template.
+/// The battle tower's cells: the procedural shell (<see cref="TowerShell"/>), its walls set with the tower's own lights
+/// (<see cref="TowerSite.Lights"/>), dressed by each floor's and the roof's template.
 /// One cell function (<see cref="Merge"/>) feeds both the chunk stamp (<see cref="StampSite"/>) and the point query
 /// (<see cref="CellAt(int, int, int)"/>), so the two agree across every chunk seam by construction. A template cell naming the
 /// plain tower brick is swapped for the site's palette brick, and a tower chest cell carries its floor's tier in its state
@@ -51,6 +52,8 @@ public static class TowerGenerator
     {
         var shell = TowerShell.CellAt(s, ring, step, y);
         if (shell < 0) return shell;
+        if (ring is TowerRing.InnerWall or TowerRing.OuterWall && shell == s.Palette.Brick && s.Lights.Contains((x, y, z)))
+            return s.Palette.Light;
 
         // A room cell between two slabs (a slab itself is always shell)
         if (ring == TowerRing.Room && y > s.GroundY && y < s.RoofY && (y - s.GroundY) % WorldGenerationConfig.TowerFloorHeight != 0)

@@ -634,6 +634,11 @@ The gate and altar top are made by `tools/generate-tower-lock-textures.py`: re-r
   is off (the DevStudio). Keep it faint and seamless; it needs no detail.
 
 - [ ] **Skeleton pile** — `skeleton_pile.png`.
+- [ ] **Tower lamps** — `tower_lamp.png`, `tower_lamp_sandstone.png`, `tower_lamp_frost.png`, each with a glow mask of the
+  same name in `blocks_emissive/`, made by `tools/generate-tower-lamp-textures.py` (its own script). 32x32, fully opaque: a
+  barred, arched window with a fire behind it (a cold blue one in the frosted brick), set in the matching `tower_bricks`
+  tile so its courses run on into the bricks round it. A `cube_all`, so it is seen from the room and from the stair; the
+  mask must cover the glass alone.
 
 ### Battle tower chest
 

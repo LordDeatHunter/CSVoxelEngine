@@ -6,11 +6,13 @@ namespace VoxelEngine.WorldGen.Structures;
 /// <summary>
 /// What a battle tower is built of, by the biome it stands in: the unbreakable tower brick of its palette (sandstone in the
 /// desert, frost in the taiga and the frozen plains, plain elsewhere) and the breakable half-step the stair alternates with
-/// it. A palette swap only: the shell's shape never depends on it. Resolved once, after content is loaded.
+/// it, with the light set into the walls. A palette swap only: the shell's shape never depends on it. Resolved once, after
+/// content is loaded.
 /// </summary>
 /// <param name="Brick">The unbreakable tower brick every wall, slab and the foundation is made of.</param>
 /// <param name="Step">The breakable slab every even stair half-step is made of.</param>
-public sealed record TowerPalette(ushort Brick, ushort Step)
+/// <param name="Light">The unbreakable, glowing brick at each of the tower's <see cref="TowerLights"/>.</param>
+public sealed record TowerPalette(ushort Brick, ushort Step, ushort Light)
 {
     private static readonly TowerPalette Plain;
     private static readonly TowerPalette Sandstone;
@@ -27,9 +29,11 @@ public sealed record TowerPalette(ushort Brick, ushort Step)
         LanternBlock = BlockType.LitId(ContentRegistry.RequireBlock("lantern").Id);
         AltarBlock = ContentRegistry.RequireBlock("tower_altar").Id;
         ForcefieldBlock = ContentRegistry.RequireBlock("tower_forcefield").Id;
-        Plain = new TowerPalette(DefaultBrick, step);
-        Sandstone = new TowerPalette(ContentRegistry.RequireBlock("tower_bricks_sandstone").Id, step);
-        Frost = new TowerPalette(ContentRegistry.RequireBlock("tower_bricks_frost").Id, step);
+        Plain = new TowerPalette(DefaultBrick, step, ContentRegistry.RequireBlock("tower_lamp").Id);
+        Sandstone = new TowerPalette(ContentRegistry.RequireBlock("tower_bricks_sandstone").Id, step,
+            ContentRegistry.RequireBlock("tower_lamp_sandstone").Id);
+        Frost = new TowerPalette(ContentRegistry.RequireBlock("tower_bricks_frost").Id, step,
+            ContentRegistry.RequireBlock("tower_lamp_frost").Id);
         All = [Plain, Sandstone, Frost];
     }
 

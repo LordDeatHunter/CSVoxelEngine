@@ -478,7 +478,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Structures/                # templates, the ruins and their waystone satellites, the battle towers (TowerShellTests:
                                #   stair, landings, the door and roof seal flood fills (the parapet and the forcefield
                                #   dome), the closed doors; TowerPlacementTests: rarity,
-                               #   point query equals stamp, generated chunks, every floor's piles), the /locate search
+                               #   point query equals stamp, generated chunks, every floor's piles; TowerLightsTests: the
+                               #   lights in the walls), the /locate search
                                #   (StructureLocatorTests: exactly the nearest, the ring cap, the landing), the loot chest seal
                                #   (LootChestSealTests: a generated tower's chests are sealed), the buried dungeons
                                #   (Dungeons/DungeonTests: bad files refused, heart first, floors, cover, the way in never into
@@ -550,6 +551,8 @@ tools/                                # asset generators: models, animation clip
   generate-chest-textures.py          # chest skins, embedded wooden skin and six matching block tiles per variant; --check
   generate-tower-lock-textures.py     # deterministic placeholder tower_door (portcullis cutout) and
                                       #   tower_altar_top tiles, stdlib PNG writer, small palettes; listed in USER_TODO.md; --check
+  generate-tower-lamp-textures.py     # the tower's wall lights (tower_lamp and its two palettes) with their glow masks, a
+                                      #   barred window in each tower brick's own tile; listed in USER_TODO.md; --check
   generate-furnace-textures.py        # native 32px kiln masonry, iron and copper fittings, tuyere, dial and stamp mill tiles, --check
   generate-bellows-textures.py        # 32px machine fittings, bellows, steel, sailcloth and washer bath, --check
   generate-small-critter-models.py    # deterministic firefly, butterfly, beetle and frog .bbmodels (authored 4x, drawn at the

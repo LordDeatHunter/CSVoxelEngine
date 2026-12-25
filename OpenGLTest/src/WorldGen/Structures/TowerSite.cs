@@ -36,6 +36,7 @@ public sealed class TowerSite
         AltarTurns = altarTurns & 3;
         FloorTemplates = floorTemplates;
         FloorTurns = floorTurns;
+        Lights = TowerLights.Of(this);
     }
 
     /// <summary>The tower cell (in <see cref="WorldGenerationConfig.TowerCellBlocks"/> blocks) on the X axis.</summary>
@@ -76,6 +77,9 @@ public sealed class TowerSite
 
     /// <summary>Each floor template's quarter turns.</summary>
     internal int[] FloorTurns { get; }
+
+    /// <summary>The wall cells that hold the palette's light in place of its brick (<see cref="TowerLights"/>).</summary>
+    internal IReadOnlySet<(int X, int Y, int Z)> Lights { get; }
 
     /// <summary>The slab floor <paramref name="k"/> stands on (0 = the ground slab, <see cref="Floors"/> = the roof).</summary>
     public int FloorY(int k) => GroundY + k * WorldGenerationConfig.TowerFloorHeight;
