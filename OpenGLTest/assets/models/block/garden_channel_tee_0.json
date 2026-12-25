@@ -1,0 +1,18 @@
+{
+    // Written by tools/generate-garden-channel-art.py
+    "textures": {
+        "particle": "#slab",
+        "slab": "garden_channel_slab",
+        "wall": "garden_channel_wall",
+        "bed": "garden_channel_bed"
+    },
+    "elements": [
+        {"from": [0, 0, 0], "to": [16, 10, 16], "faces": {"north": {"texture": "#slab", "cullface": "north"}, "south": {"texture": "#slab", "cullface": "south"}, "west": {"texture": "#slab", "cullface": "west"}, "east": {"texture": "#slab", "cullface": "east"}, "up": {"texture": "#bed"}, "down": {"texture": "#slab", "cullface": "down"}}},
+        {"from": [0, 10, 0], "to": [16, 15, 5], "faces": {"north": {"texture": "#wall", "cullface": "north"}, "south": {"texture": "#wall"}, "west": {"texture": "#wall", "cullface": "west"}, "east": {"texture": "#wall", "cullface": "east"}, "up": {"texture": "#wall"}}},
+        {"from": [0, 10, 11], "to": [5, 15, 16], "faces": {"north": {"texture": "#wall"}, "south": {"texture": "#wall", "cullface": "south"}, "west": {"texture": "#wall", "cullface": "west"}, "east": {"texture": "#wall"}, "up": {"texture": "#wall"}}},
+        {"from": [11, 10, 11], "to": [16, 15, 16], "faces": {"north": {"texture": "#wall"}, "south": {"texture": "#wall", "cullface": "south"}, "west": {"texture": "#wall"}, "east": {"texture": "#wall", "cullface": "east"}, "up": {"texture": "#wall"}}},
+        {"from": [0, 15, 0], "to": [16, 16, 4], "faces": {"north": {"texture": "#wall", "cullface": "north"}, "south": {"texture": "#wall"}, "west": {"texture": "#wall", "cullface": "west"}, "east": {"texture": "#wall", "cullface": "east"}, "up": {"texture": "#slab", "cullface": "up"}}},
+        {"from": [0, 15, 12], "to": [4, 16, 16], "faces": {"north": {"texture": "#wall"}, "south": {"texture": "#wall", "cullface": "south"}, "west": {"texture": "#wall", "cullface": "west"}, "east": {"texture": "#wall"}, "up": {"texture": "#slab", "cullface": "up"}}},
+        {"from": [12, 15, 12], "to": [16, 16, 16], "faces": {"north": {"texture": "#wall"}, "south": {"texture": "#wall", "cullface": "south"}, "west": {"texture": "#wall"}, "east": {"texture": "#wall", "cullface": "east"}, "up": {"texture": "#slab", "cullface": "up"}}}
+    ]
+}

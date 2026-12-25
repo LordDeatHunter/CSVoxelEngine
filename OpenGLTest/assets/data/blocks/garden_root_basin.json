@@ -1,0 +1,28 @@
+{
+  // The moat in the floor round the foot of the withered root's planter, rimmed in the spring's gold. The state byte is its
+  // stage: the side of the world the channels run to, its inlet facing back along them (0 +x, 1 +z, 2 -x, 3 -z), and 4 more
+  // while water stands in it (Simulation/Garden/Puzzles/LiveRootChannels). Site-locked, generated only. Placeholder art
+  // (USER_TODO.md).
+  "name": "Root Basin",
+  "model": "block/garden_root_basin_0",
+  "stages": [
+    "block/garden_root_basin_0",
+    "block/garden_root_basin_1",
+    "block/garden_root_basin_2",
+    "block/garden_root_basin_3",
+    { "parent": "block/garden_root_basin_0", "textures": { "bed": "garden_channel_bed_wet" } },
+    { "parent": "block/garden_root_basin_1", "textures": { "bed": "garden_channel_bed_wet" } },
+    { "parent": "block/garden_root_basin_2", "textures": { "bed": "garden_channel_bed_wet" } },
+    { "parent": "block/garden_root_basin_3", "textures": { "bed": "garden_channel_bed_wet" } }
+  ],
+  "sfx": "hit_rock",
+  "hardness": 3,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true
+}

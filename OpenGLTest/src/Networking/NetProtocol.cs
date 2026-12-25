@@ -747,8 +747,10 @@ public static class NetFraming
     /// arm; an older peer would show it idle and lay one vine only.
     /// 204: the station snapshot no longer lists the placed lanterns (a burning one is a block of its own), so an older peer
     /// would misread it; and a <see cref="NetEntityKind.Galeraptor"/> entry is no longer followed by its ground mark (kind
-    /// 83), since only a boss's attacks are marked on the ground.</summary>
-    public const int ProtocolVersion = 204;
+    /// 83), since only a boss's attacks are marked on the ground.
+    /// 205: the root of the Lost Garden's channels stands in a planter over a basin and the spring has one outlet. No frame
+    /// changed, but a client lays the rooms out itself, so an older one would aim at another piece than its server.</summary>
+    public const int ProtocolVersion = 205;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -78,6 +78,19 @@ public sealed class GardenRoomSketch
     /// <summary>Writes a block with its state byte as given (a fluid's level).</summary>
     public void PutState(GardenCell cell, ushort block, byte state) => _garden.PutState(cell, block, state);
 
+    /// <summary>Writes a block after everything else of the garden (<see cref="GardenSketch.PutLast"/>).</summary>
+    public void PutLast(GardenCell cell, ushort block, byte state) => _garden.PutLast(cell, block, state);
+
+    /// <summary>Keeps plants out of the two rows over the floor within <paramref name="reach"/> columns of the cell's; the
+    /// ground and the walls stay as uneven as they are.</summary>
+    public void KeepBare(GardenCell cell, int reach)
+    {
+        for (var du = -reach; du <= reach; du++)
+        for (var dv = -reach; dv <= reach; dv++)
+        for (var y = StandY; y <= StandY + 1; y++)
+            _garden.Bare.Add(new GardenCell(cell.U + du, y, cell.V + dv));
+    }
+
     /// <summary>Stands a statue in the room.</summary>
     public void Stand(GardenStatueSpot spot) => _garden.Stand(spot);
 
@@ -235,7 +248,7 @@ public sealed class GardenRoomSketch
 
     internal GardenPuzzleRoom Finish(IGardenPuzzle kind) => new()
     {
-        Kind = kind, Room = Room, Pieces = _pieces, PieceBlocks = _pieces.ConvertAll(cells => _garden.BlockAt(cells[^1])),
+        Kind = kind, Room = Room, Pieces = _pieces, PieceBlocks = _pieces.ConvertAll(cells => _garden.LaidAt(cells[^1])),
         Answer = Answer, Panels = _panels, Nook = Nook, KeyOver = KeyOver,
     };
 }

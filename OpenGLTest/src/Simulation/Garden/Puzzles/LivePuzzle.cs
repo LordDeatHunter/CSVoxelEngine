@@ -44,6 +44,10 @@ public abstract class LivePuzzle(GardenPuzzleRoom room)
     /// <summary>Time passes with a player near.</summary>
     public virtual void Tick(float deltaTime, IPuzzleStage stage) { }
 
+    /// <summary>Time passes near a client's player, whose copy only plays on what it was told. Never changes what
+    /// <see cref="Capture"/> gives.</summary>
+    public virtual void Mirror(float deltaTime) { }
+
     /// <summary>Adds what its cells should show: each is written wherever the cell holds something else that
     /// <see cref="MayReplace"/> allows, the block with another state for one.</summary>
     public virtual void Looks(List<(GardenCell Cell, ushort Block, byte State)> looks) { }

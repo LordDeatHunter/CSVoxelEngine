@@ -822,6 +822,9 @@ OpenGLTest/
         GardenHeartShapes.cs   # a gate's center tile cut into the pieces that move: the lock's plate, petals, knot, sigil lines
         GardenHeartMotion.cs   # the pose (GardenPose) of each piece and of the turning key over the opening
         GardenKeyView.cs       # one floating small key as drawn this frame
+        ChannelEffects.cs      # the root channels near the camera: a view a room, dust, drops, spurts, the root's leaves, the tile aimed at
+        ChannelView.cs         # one room of them: the tiles that turn and the blooming root, out of the chunk mesh, their poses
+        ChannelWater.cs        # the water in the grooves as quads: how far each tile has filled, the spring's pool, the basin
       Lighting/                # the block-light palette, its two-slot tint code and the campfire flicker
         BlockLightPalette.cs   # GL-free 8-slot block-light color palette (slot 0 = the default warm torch color)
         LightFlicker.cs        # GL-free per-cell flicker phase + curve for the campfire point lights

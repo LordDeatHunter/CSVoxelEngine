@@ -399,6 +399,9 @@ public class RenderManager : IDisposable
     /// <summary>The Lost Gardens' draws: gates and vines that move, and the small keys.</summary>
     internal GardenPass Garden { get; private set; }
 
+    /// <summary>The root channels of the Lost Gardens: their turning tiles, their root and their water.</summary>
+    internal ChannelPass Channels { get; private set; }
+
     /// <summary>The slab that seals a burial chamber, while it slides.</summary>
     internal SealSlabPass SealSlab { get; private set; }
 
@@ -711,6 +714,7 @@ public class RenderManager : IDisposable
         Statues = new StatuePasses(gl, this);
         Doors = new DoorPasses(gl, this);
         Garden = new GardenPass(gl, this);
+        Channels = new ChannelPass(gl, this);
         SealSlab = new SealSlabPass(gl, this);
         ui = new UIRenderer(gl, textureAtlas, blockCubes, itemMeshes, atlasIsSrgb: true);
         // The damage numbers and names are laid out from the HUD's font; without one there is nothing to draw
@@ -1347,6 +1351,7 @@ public class RenderManager : IDisposable
         Statues.Dispose();
         Doors.Dispose();
         Garden.Dispose();
+        Channels.Dispose();
         SealSlab.Dispose();
         Mobs.Dispose();
         worldShader.Dispose();

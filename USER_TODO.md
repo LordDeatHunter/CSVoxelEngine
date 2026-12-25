@@ -386,9 +386,11 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Petrified things** — `items/petrified_key.png`, `petrified_apple.png`, `petrified_flask.png`, `petrified_orb.png`,
   `petrified_hummingbird.png` and `petrified_bulb.png` (32x32, same generator): one cold gray stone ramp for all, cracked,
   each told by its outline alone.
-- [ ] **Lost Garden root channels** — `blocks/garden_channel_{straight,bend,tee}_<turn>_{dry,wet}.png` (seen from above, the
-  picture's right the world's +x and its top +z; the trough must meet at the middle of every edge it opens to),
-  `garden_spring.png`, `garden_root_withered.png` and `garden_root_green.png`, all from `tools/generate-garden-floor-art.py`.
+- [ ] **Lost Garden root channels** — `blocks/garden_channel_slab.png`, `_wall.png`, `_bed.png`, `_bed_wet.png`, `_gold.png`,
+  `_arrows.png` (lies flat over a tile, clear but for the arrows) and `garden_root_bark.png`, with the block models
+  `garden_channel_*`, `garden_spring_*`, `garden_root_basin_*`, `garden_root_planter`, `garden_root_bare` and
+  `garden_root_alive`, all from `tools/generate-garden-channel-art.py` (the water follows the heights of its grooves); the
+  root's crowns `garden_root_withered.png` and `garden_root_green.png` from `tools/generate-garden-floor-art.py`.
 - [ ] **Lost Garden leaf floor and climb** — `blocks/garden_leaf_tile.png`, `_withering.png`, `_lit.png` (with a glow mask; whole
   tiles must all look alike, so none gives the way away), `garden_start_stone.png` (two footprints), `garden_moss.png`
   (seamless) and `garden_crown_flower_closed.png`, `_open.png` (with a glow mask), from the same script.

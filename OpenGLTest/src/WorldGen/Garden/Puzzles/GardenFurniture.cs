@@ -12,11 +12,14 @@ namespace VoxelEngine.WorldGen.Garden.Puzzles;
 public sealed class GardenFurniture
 {
     private readonly Dictionary<GardenCell, int> _cells;
+    private readonly HashSet<GardenCell> _bare;
     private readonly Dictionary<GardenCell, (GardenPuzzleRoom Room, int Piece)> _pieces = [];
 
     internal GardenFurniture(GardenSketch sketch, GardenPuzzleRoom[] puzzles, GardenHint[] hints)
     {
         _cells = sketch.Cells;
+        foreach (var (cell, written) in sketch.Last) _cells[cell] = written;
+        _bare = sketch.Bare;
         Statues = [.. sketch.Statues];
         PitArray = [.. sketch.Pits];
         Puzzles = puzzles;
@@ -49,6 +52,9 @@ public sealed class GardenFurniture
 
     /// <summary>The furniture's cell, which may be open air it keeps clear; false where it has no say.</summary>
     internal bool TryGetCell(int u, int y, int v, out int cell) => _cells.TryGetValue(new GardenCell(u, y, v), out cell);
+
+    /// <summary>Whether no plant may grow in the cell.</summary>
+    internal bool IsBare(int u, int y, int v) => _bare.Contains(new GardenCell(u, y, v));
 
     /// <summary>The puzzle of room <paramref name="room"/>, or null.</summary>
     public GardenPuzzleRoom? PuzzleOf(int room) => Puzzles.FirstOrDefault(p => p.Room.Index == room);

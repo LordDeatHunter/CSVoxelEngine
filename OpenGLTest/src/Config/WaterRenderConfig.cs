@@ -112,6 +112,11 @@ public static class WaterRenderConfig
     /// open water over a block floor never foams; only a wall, a bank or a thin flow does.
     /// </summary>
     public const float WaterFoamWidthBlocks = 0.5f;
+
+    /// <summary>How many times deeper than it is the water in the grooves of a Lost Garden's root channels colors
+    /// (<c>ChannelPass</c>), a quarter of a block at most, and its foam band, which must stay under that.</summary>
+    public const float ChannelDepthScale = 18f;
+    public const float ChannelFoamWidthBlocks = 0.09f;
     /// <summary>Opacity of the foam at the contact line, 0..1 (the band breaks up away from it).</summary>
     public const float WaterFoamStrength = 0.7f;
     /// <summary>Albedo of the foam film, authored in sRGB (pale, slightly blue-white).</summary>

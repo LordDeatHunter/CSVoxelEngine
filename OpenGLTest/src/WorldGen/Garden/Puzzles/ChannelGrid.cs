@@ -23,11 +23,14 @@ internal sealed record ChannelGrid(int Rows, int Columns, int Along, int SpringC
     private const int Header = 5;
 
     // Sides as the grid sees them, clockwise
-    private const int Ahead = 0;
+    internal const int Ahead = 0;
     private const int Right = 1;
-    private const int Back = 2;
+    internal const int Back = 2;
 
     internal int Count => Rows * Columns;
+
+    /// <summary>The tile the root drinks from.</summary>
+    internal int LastTile => Count - Columns + RootColumn;
 
     /// <summary>The grid of a furnished room.</summary>
     internal static ChannelGrid Of(GardenPuzzleRoom room)
@@ -44,6 +47,13 @@ internal sealed record ChannelGrid(int Rows, int Columns, int Along, int SpringC
 
     /// <summary>Turns of a furnished room's tiles that solve it.</summary>
     internal static byte[] SolvingTurnsOf(GardenPuzzleRoom room) => TurnsAt(room, Header + room.Answer[0] * room.Answer[1]);
+
+    /// <summary>The cell of a furnished room's spring: a step before the first tile of its column.</summary>
+    internal GardenCell SpringCellOf(GardenPuzzleRoom room)
+    {
+        var (first, second) = (room.Pieces[SpringColumn][0], room.Pieces[SpringColumn + Columns][0]);
+        return first with { U = 2 * first.U - second.U, V = 2 * first.V - second.V };
+    }
 
     private static byte[] TurnsAt(GardenPuzzleRoom room, int from) =>
         Array.ConvertAll(room.Answer[from..(from + room.Answer[0] * room.Answer[1])], turn => (byte)turn);
@@ -68,7 +78,7 @@ internal sealed record ChannelGrid(int Rows, int Columns, int Along, int SpringC
             for (var side = 0; side < Sides; side++)
             {
                 if (!Opens(tile, turns[tile], side)) continue;
-                reaches |= side == Ahead && tile == Count - Columns + RootColumn;
+                reaches |= side == Ahead && tile == LastTile;
                 if (!TryNeighbor(tile, side, out var next) || wet[next] || !Opens(next, turns[next], side + Back)) continue;
                 wet[next] = true;
                 open.Push(next);
@@ -79,9 +89,16 @@ internal sealed record ChannelGrid(int Rows, int Columns, int Along, int SpringC
     /// <summary>The state byte of a tile's block: its turn, and whether water stands in it.</summary>
     internal static byte StateOf(byte turn, bool isWet) => (byte)(turn + (isWet ? Sides : 0));
 
-    // Whether a tile opens to a side of the grid. Each shape's openings are the first ones clockwise from its turn, but for
-    // a straight one's
-    private bool Opens(int tile, int turn, int side)
+    /// <summary>The state byte of the basin's block, its inlet toward the last row: the side the rows run to, and whether
+    /// water stands in it.</summary>
+    internal byte BasinStateOf(bool isWet) => (byte)(Along + (isWet ? Sides : 0));
+
+    /// <summary>The side of the world a side of the grid is, any number of whole rounds more or less.</summary>
+    internal int WorldSideOf(int side) => (side + Along) & (Sides - 1);
+
+    /// <summary>Whether a tile opens to a side of the grid. Each shape's openings are the first ones clockwise from its turn,
+    /// but for a straight one's.</summary>
+    internal bool Opens(int tile, int turn, int side)
     {
         var from = (side + Along - turn + 2 * Sides) % Sides;
         return Shapes[tile] switch
@@ -92,7 +109,8 @@ internal sealed record ChannelGrid(int Rows, int Columns, int Along, int SpringC
         };
     }
 
-    private bool TryNeighbor(int tile, int side, out int next)
+    /// <summary>The tile on a side (0..3) of another; false past the grid's edge.</summary>
+    internal bool TryNeighbor(int tile, int side, out int next)
     {
         var (row, column) = Math.DivRem(tile, Columns);
         switch (side)
@@ -154,7 +172,7 @@ internal sealed record ChannelGrid(int Rows, int Columns, int Along, int SpringC
     // Goes on at random without ever crossing itself, and back out of a dead end
     private bool Wander(List<int> way, SplitMix64 rng)
     {
-        if (way[^1] == Count - Columns + RootColumn) return true;
+        if (way[^1] == LastTile) return true;
         int[] sides = [0, 1, 2, 3];
         GardenRoomSketch.Shuffle(sides, rng);
         foreach (var side in sides)

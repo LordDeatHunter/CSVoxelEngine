@@ -125,7 +125,7 @@ internal static class ScenarioGarden
         }
     }
 
-    // Clicks every tile round to the turn that solves the puzzle, from however it lies now
+    // Clicks every tile round to the turn that solves the puzzle, from however it lies now. The water then takes its time
     private static void RunWater(GardenPuzzles puzzles, GardenRecord record, GardenPuzzleRoom room)
     {
         var solving = ChannelGrid.SolvingTurnsOf(room);
@@ -240,12 +240,13 @@ internal static class ScenarioGarden
         ?? throw new InvalidOperationException($"The garden step found no puzzle {kind} on floor {floor}.");
 
     // The flowers and a safe path's tiles go in the order of their mural. How long a path is only its garden knows, so an
-    // index past its end is its last tile, and one below 0 a tile that does not hold
+    // index past its end is its last tile, and one below 0 a tile that does not hold; of the channels one below 0 is the root
     private static int PieceAt(GardenPuzzleRoom puzzle, int index) => puzzle.Kind switch
     {
         FlowerSequence => puzzle.Answer[index],
         SafePath when index < 0 => Enumerable.Range(0, puzzle.Pieces.Count).Except(puzzle.Answer).First(),
         SafePath => puzzle.Answer[Math.Min(index, puzzle.Answer.Length - 1)],
+        RootChannels when index < 0 => puzzle.Pieces.Count - 1,
         _ => index,
     };
 

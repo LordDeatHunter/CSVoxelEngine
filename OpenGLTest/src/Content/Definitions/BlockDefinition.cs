@@ -734,6 +734,10 @@ public sealed class BlockDefinition
     /// out of the chunk mesh while the gate withers and is drawn moving. Default false.</summary>
     public bool? Withers { get; set; }
 
+    /// <summary>Marks the block as one that can be left out of the chunk mesh while it is drawn moving in its cell. Default
+    /// false.</summary>
+    public bool? MovesInPlace { get; set; }
+
     /// <summary>Marks the block as one that shuts a doorway only while a fight lasts (a burial chamber's slab): it can be left
     /// out of the chunk mesh and drawn moving, and a chunk is always saved with air in its place. Default false.</summary>
     public bool? FightSeal { get; set; }

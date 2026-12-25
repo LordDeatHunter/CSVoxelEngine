@@ -102,6 +102,8 @@ public sealed class GardenPuzzlesTests
                 for (var i = 0; i < first.Length; i++)
                     for (int turn = first[i]; turn != solving[i] && !puzzle.IsSolved; turn = (turn + 1) % ChannelGrid.Sides)
                         puzzle.Use(i, false, stage);
+                // The water takes its time
+                puzzle.Tick(60f, stage);
                 break;
         }
         Assert.True(puzzle.IsSolved, $"the answer of {room.Kind.Name} does not solve it");
@@ -205,6 +207,41 @@ public sealed class GardenPuzzlesTests
             var (loadedGardens, loaded, _) = Side(authoritative: true);
             Assert.Equal(0, loaded.Restore(server.Save()));
             Assert.Equal(live.Capture(), loaded.Of(loadedGardens.Track(site), room).Capture());
+        }
+    });
+
+    [Fact]
+    public void A_clients_water_runs_with_its_servers() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
+    {
+        var site = TestGardens.MadeUp(200).First(s => s.Furniture.Puzzles.Any(p => p.Kind is RootChannels));
+        var room = site.Furniture.Puzzles.First(p => p.Kind is RootChannels);
+        var (gardens, server, _) = Side(authoritative: true);
+        var (clientGardens, client, _) = Side(authoritative: false);
+        var record = gardens.Track(site);
+        var live = (LiveRootChannels)server.Of(record, room);
+        var shown = (LiveRootChannels)client.Of(clientGardens.Track(site), room);
+        Step();
+
+        var (first, solving) = (ChannelGrid.FirstTurnsOf(room), ChannelGrid.SolvingTurnsOf(room));
+        for (var i = 0; i < first.Length; i++)
+            for (int turn = first[i]; turn != solving[i]; turn = (turn + 1) % ChannelGrid.Sides) server.Click(record, room, i);
+        // Nothing but the turns is sent
+        client.Replace(Sent(server));
+        for (var waited = 0f; !live.IsSolved && waited < 60f; waited += Frame)
+        {
+            Step();
+            for (var i = 0; i < live.Grid.Count; i++) Assert.Equal(live.StateOf(i), shown.StateOf(i));
+        }
+        Assert.True(live.IsSolved && shown.Flow.HasArrived);
+        // Solving is the server's to say
+        Assert.False(shown.IsSolved);
+        client.Replace(Sent(server));
+        Assert.True(shown.IsSolved);
+
+        void Step()
+        {
+            server.Update(Frame, [At(site)]);
+            client.UpdateMirror(Frame, At(site).Eye);
         }
     });
 

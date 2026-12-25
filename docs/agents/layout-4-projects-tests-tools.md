@@ -339,7 +339,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Garden/                    # GardenManagerTests: the lock and the placing rule in a real world too, the save, a client's copy,
                                #   discovery; GardenNatureTests: no animal placed or drifting in; GardenStatuesTests: giving, sealing, turning,
                                #   one rubble a statue once, the save and the wire; Puzzles/: LivePuzzleTests (right and wrong
-                               #   answers, state round trips), GardenPuzzlesTests (finished rooms, save, wire, conquest);
+                               #   answers, state round trips), GardenPuzzlesTests (finished rooms, save, wire, conquest, a
+                               #   client's water beside its server's), ChannelFlowTests (the channels' water on its way);
                                #   Restoration/PetrifiedRestorerTests: each thing back to what it was, one at a time, still water;
                                #   GardenProgressTests: any order of rooms and keys; GardenPlayTests: key gates, fights, scenes,
                                #   the save, the scene's camera; GardenLifeTests: who is posted in which room, a hall's boss raised,
@@ -574,7 +575,8 @@ tools/                                # asset generators: models, animation clip
   garden_icon_art.py                  # painter of the puzzle icons and the blossoms the puzzle plants wear (a library of generate-garden-puzzle-art.py)
   generate-garden-puzzle-art.py       # placeholder tiles, glow masks and icon sheet of the Lost Garden's puzzles; USER_TODO.md; --check
   generate-garden-falls-art.py        # placeholder restoring water, wet rock, pool bed, petrified key and item sprites; USER_TODO.md; --check
-  generate-garden-floor-art.py        # placeholder tiles of the root channels, the leaf floor and the climb room; USER_TODO.md; --check
+  generate-garden-floor-art.py        # placeholder tiles of the leaf floor, the climb room and the channels' root; USER_TODO.md; --check
+  generate-garden-channel-art.py      # placeholder tiles and the block models of the root channels, spring, basin and planter; USER_TODO.md; --check
   generate-garden-key-art.py          # placeholder small key skin and HUD strip icons of the Lost Garden; USER_TODO.md
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png

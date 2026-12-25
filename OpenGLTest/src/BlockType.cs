@@ -608,6 +608,11 @@ public sealed record BlockType
     /// (<see cref="ChunkManager.SwingingCells"/>) and drawn moving, so it never joins the greedy pass.</summary>
     public bool Withers { get; init; }
 
+    /// <summary>Whether this block moves in its cell (its <c>movesInPlace</c> flag: a turning tile of the root channels, the
+    /// root as it comes to life): while it does it is out of the chunk mesh (<see cref="ChunkManager.SwingingCells"/>) and
+    /// drawn by the pass that moves it, so it never joins the greedy pass.</summary>
+    public bool MovesInPlace { get; init; }
+
     /// <summary>Whether this block shuts a doorway while a fight lasts (its <c>fightSeal</c> flag): while it moves it is out of
     /// the chunk mesh (<see cref="ChunkManager.SwingingCells"/>), so it never joins the greedy pass, and no save holds one
     /// (<see cref="Chunks.FightSealFilter"/>).</summary>

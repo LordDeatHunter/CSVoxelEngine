@@ -142,6 +142,18 @@ public sealed class GardenPuzzles
         foreach (var target in targets) StepOn(target);
     }
 
+    /// <summary>Plays on a client's copies of the puzzles near its <paramref name="eye"/> (<see cref="LivePuzzle.Mirror"/>);
+    /// nothing on the side that runs them.</summary>
+    internal void UpdateMirror(float deltaTime, Vector3 eye)
+    {
+        if (_writer != null) return;
+        foreach (var record in _gardens.Records)
+        {
+            if (record.Conquered || !IsNear(record, eye)) continue;
+            foreach (var room in record.Site.Furniture.Puzzles) Of(record, room).Mirror(deltaTime);
+        }
+    }
+
     private void NoteBodies(IReadOnlyList<IMobTarget> targets)
     {
         _bodies.Clear();
@@ -158,13 +170,16 @@ public sealed class GardenPuzzles
 
     private static bool IsAnyoneNear(GardenRecord record, IReadOnlyList<IMobTarget> targets)
     {
-        const float reach = GardenConfig.PuzzleRadiusBlocks;
         foreach (var target in targets)
-        {
-            var (dx, dz) = (target.Eye.X - record.Site.CenterX, target.Eye.Z - record.Site.CenterZ);
-            if (dx * dx + dz * dz <= reach * reach) return true;
-        }
+            if (IsNear(record, target.Eye)) return true;
         return false;
+    }
+
+    private static bool IsNear(GardenRecord record, Vector3 eye)
+    {
+        const float reach = GardenConfig.PuzzleRadiusBlocks;
+        var (dx, dz) = (eye.X - record.Site.CenterX, eye.Z - record.Site.CenterZ);
+        return dx * dx + dz * dz <= reach * reach;
     }
 
     // A solved puzzle's room is finished. Asked every frame, so it does not matter which of the two was loaded first
@@ -189,7 +204,7 @@ public sealed class GardenPuzzles
             if (!_chunks.TryGetCell(x, cell.Y, z, out var id, out var shown) || (id == block && shown == state)
                 || !live.MayReplace(id, block)) continue;
             // Nothing solid closes round a body that is in its place
-            if (id == BlockType.Air && BlockType.IsSolid(block) && stage.IsBodyIn(cell)) continue;
+            if (!BlockType.IsSolid(id) && BlockType.IsSolid(block) && stage.IsBodyIn(cell)) continue;
             _writer!.TryReplace(x, cell.Y, z, id, block, state);
         }
     }

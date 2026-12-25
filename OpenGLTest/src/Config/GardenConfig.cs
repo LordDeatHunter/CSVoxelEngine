@@ -116,6 +116,15 @@ public static class GardenConfig
     public const float TileRegrowSeconds = 3.5f;
     /// <summary>Seconds the trodden tiles of a leaf floor stay lit with nobody on them.</summary>
     public const float PathLapseSeconds = 1.5f;
+    /// <summary>Seconds a tile of the root channels takes to turn a quarter, the water to run through one, to rise in it to
+    /// its full height and to drain from one that is cut off, and to fill the basin round the root.</summary>
+    public const float ChannelTurnSeconds = 0.45f;
+    public const float ChannelFillSeconds = 0.34f;
+    public const float ChannelRiseSeconds = 0.9f;
+    public const float ChannelDrainSeconds = 1.1f;
+    public const float BasinFillSeconds = 0.9f;
+    /// <summary>The least seconds between two sounds of water running on through the channels.</summary>
+    public const float ChannelSoundSeconds = 1.1f;
     /// <summary>How near a player must be, over the ground, for a garden's puzzles to run, and the eye for their dust,
     /// glimmers and pictures to show.</summary>
     public const int PuzzleRadiusBlocks = 96;

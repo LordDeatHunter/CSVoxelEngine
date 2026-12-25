@@ -258,16 +258,37 @@ public sealed class LivePuzzleTests
     [Fact]
     public void The_root_greens_when_the_water_reaches_it_and_no_sooner() => With<RootChannels>((room, stage) =>
     {
-        var puzzle = room.Kind.Wake(room);
+        var puzzle = Assert.IsType<LiveRootChannels>(room.Kind.Wake(room));
         var (first, solving) = (ChannelGrid.FirstTurnsOf(room), ChannelGrid.SolvingTurnsOf(room));
         for (var i = 0; i < first.Length; i++)
-            for (int turn = first[i]; turn != solving[i] && !puzzle.IsSolved; turn = (turn + 1) % ChannelGrid.Sides)
-            {
-                Assert.Equal(0, LooksOf(puzzle)[^1]);
-                puzzle.Use(i, false, stage);
-            }
-        Assert.True(puzzle.IsSolved);
+            for (int turn = first[i]; turn != solving[i]; turn = (turn + 1) % ChannelGrid.Sides) puzzle.Use(i, false, stage);
+        Assert.False(puzzle.IsSolved);
+        for (var waited = 0f; !puzzle.IsSolved && waited < 60f; waited += 0.05f)
+        {
+            Assert.False(puzzle.Flow.HasArrived);
+            Assert.Equal(0, LooksOf(puzzle)[^1]);
+            puzzle.Tick(0.05f, stage);
+        }
+        Assert.True(puzzle.IsSolved && puzzle.Flow.HasArrived);
         Assert.NotEqual(0, LooksOf(puzzle)[^1]);
+    });
+
+    [Fact]
+    public void A_root_from_before_it_had_a_planter_is_raised_where_it_stands() => With<RootChannels>((room, _) =>
+    {
+        var puzzle = Assert.IsType<LiveRootChannels>(room.Kind.Wake(room));
+        // What such a world holds: the root in the planter's cell, turf under it and nothing over it
+        var world = new Dictionary<GardenCell, ushort>
+        {
+            [puzzle.Basin] = GardenPalette.Turf, [puzzle.Planter] = GardenPuzzleBlocks.WitheredRoot, [puzzle.Root] = BlockType.Air,
+        };
+        foreach (var (cell, block, _) in CellsOf(puzzle))
+            if (world.TryGetValue(cell, out var standing) && puzzle.MayReplace(standing, block)) world[cell] = block;
+        Assert.Equal(GardenPuzzleBlocks.RootBasin, world[puzzle.Basin]);
+        Assert.Equal(GardenPuzzleBlocks.RootPlanter, world[puzzle.Planter]);
+        Assert.Equal(GardenPuzzleBlocks.WitheredRoot, world[puzzle.Root]);
+        // And a tile somebody took is never put back
+        Assert.False(puzzle.MayReplace(BlockType.Air, room.PieceBlocks[0]));
     });
 
     [Fact]
@@ -358,7 +379,12 @@ public sealed class LivePuzzleTests
         With<FlowerSequence>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Use(room.Answer[0], false, stage)));
         With<CountingDials>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Use(1, false, stage)));
         With<HiddenWall>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Step(0, stage)));
-        With<RootChannels>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Use(0, false, stage)));
+        With<RootChannels>((room, stage) => ComesBack(room, stage, puzzle =>
+        {
+            puzzle.Use(0, false, stage);
+            // Woken, the water is where it ends up
+            puzzle.Tick(60f, stage);
+        }));
         With<WatchedButton>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Use(room.Answer[0], false, stage)));
         With<TallClimb>((room, stage) => ComesBack(room, stage, puzzle => puzzle.Step(0, stage)));
         With<SafePath>((room, stage) => ComesBack(room, stage, puzzle =>

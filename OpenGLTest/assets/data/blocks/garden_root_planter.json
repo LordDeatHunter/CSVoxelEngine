@@ -1,0 +1,24 @@
+{
+  // The planter the withered root of a Lost Garden's root channels stands in: a stone foot and a bowl of earth rimmed in the
+  // spring's gold, over garden_root_basin. The hitbox boxes are the model's. Site-locked, generated only. Placeholder art
+  // (USER_TODO.md).
+  "name": "Root Planter",
+  "model": "block/garden_root_planter",
+  "sfx": "hit_rock",
+  "hardness": 3,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.25, 0, 0.25], "max": [0.75, 0.125, 0.75] },
+    { "min": [0.3125, 0.125, 0.3125], "max": [0.6875, 0.625, 0.6875] },
+    { "min": [0.25, 0.625, 0.25], "max": [0.75, 0.8125, 0.75] },
+    { "min": [0.125, 0.8125, 0.125], "max": [0.875, 1, 0.875] }
+  ]
+}

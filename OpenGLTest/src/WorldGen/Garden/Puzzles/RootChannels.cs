@@ -5,14 +5,17 @@ using VoxelEngine.Simulation.Garden.Puzzles;
 namespace VoxelEngine.WorldGen.Garden.Puzzles;
 
 /// <summary>
-/// The root channels: stone tiles let into the floor, each with a piece of a channel, between a spring and a withered root.
-/// A click turns a tile a quarter; when the water runs from the spring to the root, the root greens
-/// (<see cref="ChannelGrid"/>). What it wants is to be seen in the room itself, so it asks for no mural and may come twice on
-/// a floor. The pieces are the tiles, row after row, and the root at the end.
+/// The root channels: stone tiles let into the floor, each with a piece of a channel, between a spring and a withered root in
+/// a planter over a dry basin. A click turns a tile a quarter; when the water has run from the spring to the root, the root
+/// greens (<see cref="ChannelGrid"/>, <see cref="ChannelFlow"/>). What it wants is to be seen in the room itself, so it asks
+/// for no mural and may come twice on a floor. The pieces are the tiles, row after row, and at the end the planter with the
+/// root.
 /// </summary>
 internal sealed class RootChannels : IGardenPuzzle
 {
     private const ulong LaySalt = 0x4743484EUL;
+    // The columns round the grid, the spring and the root in which nothing grows that could be taken for the root
+    private const int BareReach = 2;
 
     public string Name => "channels";
 
@@ -33,13 +36,20 @@ internal sealed class RootChannels : IGardenPuzzle
             room.PutState(tile, GardenPuzzleBlocks.Channels[(int)grid.Shapes[i]], ChannelGrid.StateOf(turns[i], wet[i]));
             room.Clear(tile with { Y = room.StandY });
             room.AddPiece(tile);
+            room.KeepBare(tile, BareReach);
         }
         var spring = place.CellAt(-1, springColumn, room.Room.FloorY);
-        room.Put(spring, GardenPuzzleBlocks.Spring);
+        room.PutState(spring, GardenPuzzleBlocks.Spring, (byte)grid.Along);
         room.Clear(spring with { Y = room.StandY });
+        room.KeepBare(spring, BareReach);
+        // The root itself is what the rest of the garden is laid out round; it is raised into its planter afterward
         var root = place.CellAt(rows, rootColumn, room.StandY);
         room.PutState(root, GardenPuzzleBlocks.WitheredRoot, 0);
-        room.AddPiece(root);
+        room.PutLast(root with { Y = room.Room.FloorY }, GardenPuzzleBlocks.RootBasin, grid.BasinStateOf(isWet: false));
+        room.PutLast(root, GardenPuzzleBlocks.RootPlanter, 0);
+        room.PutLast(root with { Y = root.Y + 1 }, GardenPuzzleBlocks.WitheredRoot, 0);
+        room.AddPiece(root, root with { Y = root.Y + 1 });
+        room.KeepBare(root, BareReach);
         room.Answer = grid.ToAnswer(turns, solving);
     }
 

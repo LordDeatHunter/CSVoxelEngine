@@ -872,8 +872,21 @@ always the kind that `TakesTallRoom`.
   plant grow along the walls of places reached before the room. A wrong gift can be taken back; three right ones seal the
   hands. **Watching statues** (`WatchedButton`): press the tuft all of them stare at; the others only rustle.
 - **Root channels** (`RootChannels`, rule in `ChannelGrid`): a grid of tiles, three by three on floor 1 and up to five by four
-  on floor 2, between a spring and a withered root. A click turns one a quarter, a crouched one back, and wet tiles show how
-  far the water runs. Laid from a random way, so it can always be solved, and never solved at first; no mural.
+  on floor 2, between a spring and a withered root. A click turns one a quarter, a crouched one back. Laid from a random way,
+  so it can always be solved, and never solved at first; no mural. The spring's one outlet looks at the first row; the root
+  stands in a planter of the same stone and gold over a dry basin, whose inlet looks at the last. Nothing grows in the two
+  columns round them and the tiles (`GardenRoomSketch.KeepBare`). Basin, planter and raised root are written after the rest of
+  the garden (`PutLast`), which stays laid out round the root's old place, so gardens in saved worlds keep every other cell;
+  there `LiveRootChannels.MayReplace` raises the root the first time somebody is near.
+  - *The water runs* (`ChannelFlow`): a tile fills from the side the water comes in by (`ChannelFillSeconds`) and only then
+    feeds the next, one that is cut off drains, one that turns lets nothing through. **The room is solved when the root's
+    basin is full**, not at the last click. It steps at a fixed rate from the turns alone, so nothing of it is saved or sent:
+    a puzzle that wakes has its water where `ChannelGrid.Flood` ends, a client's copy runs its own (`LivePuzzle.Mirror`,
+    `GardenPuzzles.UpdateMirror`). A wet tile's block only darkens its bed; the water itself is drawn.
+  - *What is seen* (`Effects/Garden/ChannelEffects`, a `ChannelView` a room, on every side with a screen): a turning tile
+    leaves the chunk mesh (`movesInPlace`, `SwingingCells`) and is drawn rising and turning, with dust; water that runs
+    against stone spurts; arrows lie on the tile under the crosshair, the other way round for a crouched player; the root
+    shivers, then springs up green among leaves, stars and a warm light. `ChannelPass` draws it (water: `rendering.md`).
 - **Safe path** (`SafePath`): leaf tiles over a pit of thorns, with a strip of steps back up beside them. Only the next tile of
   the mural's way holds when stepped on; any other gives way after `TileHoldSeconds` and grows back after `TileRegrowSeconds`,
   so jumping, gliding or walking round to the last tile does nothing. The lit way goes out `PathLapseSeconds` after
@@ -915,12 +928,12 @@ dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing 
 `StatuePuzzleTests` (gazes meet, no statue hides anything), `GardenStatuesTests` (giving, sealing, crumbling once, save and
 wire), `StatueServerTests`, `GardenFurnitureTests` (every
 room furnished, no kind twice without need, hints reached first, the mural's order and the census right), `FloorPuzzleTests`
-(channels, path, climb and gifts can be done, nobody stuck in a pit), `WaterfallTests` (the pool held in, stone beyond the ring, the key
+(channels, path, climb and gifts can be done, one outlet to the spring, nothing growing by the root, nobody stuck in a pit), `ChannelFlowTests` (the water's order, draining, any frame length), `ChannelWaterTests` (drawn in its groove), `WaterfallTests` (the pool held in, stone beyond the ring, the key
 in reach), `LivePuzzleTests`, `GardenPuzzlesTests`, `PetrifiedRestorerTests` (one at a time, only in this water),
 `GardenPuzzleServerTests` (clients solving flowers, channels and the path), `GardenWaterfallServerTests` (a client throwing the key in), `GardenManagerTests`,
 `GardenProgressTests` (any order of rooms and keys), `GardenPlayTests` (gates, fights, scenes, the save),
 `GardenGateServerTests` (loopback) and `GameServerTests.AConqueredGarden...` / `AGardensProgress...`.
 `visual-examples/lost-garden.json` films the place, `lost-garden-puzzles.json` and `lost-garden-puzzles-b.json` the
-puzzles, `garden-falls.json` the waterfall and everything petrified, `lost-garden-gates.json` every gate, a key, a fight and the scene.
+puzzles, `garden-channels.json` the root channels dry, turning, filling and solved, `garden-falls.json` the waterfall and everything petrified, `lost-garden-gates.json` every gate, a key, a fight and the scene.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.
