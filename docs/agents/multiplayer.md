@@ -1037,8 +1037,9 @@ feeds `ChatView`, `TimeSync` calls `World.SetLightingTime` and mirrors the weath
 and knockback (and starts the death screen's clock, see "Player status"), `PlayerCorrection` snaps
 the camera and makes the next state go out at once with its ack, and `InventoryState` is
 imported as the truth when it is current.
-Inventory edits are predicted then sent (`ClientSession.SendInventoryIntent`): the hotbar keys and `Q`
-are intents only, while the wheel (`GameplayInput.MirrorSelection`), a middle-click pick
+Inventory edits are predicted then sent (`ClientSession.SendInventoryIntent`): `Q` is an intent only, while the
+hotbar keys and the wheel (`GameplayInput.MirrorSelection`, one intent per change: an intent every frame of a held key
+kept dropping the snapshots answering the older ones), a middle-click pick
 (`BlockPlacer.TryPickTargetedBlock(inventory, out id)` -> `PickBlock`), an [E]-panel hotbar equip, a
 craft (the fed members read before `CraftingSession.Craft` spends the reservation) and a creative
 catalog grant or clear apply locally at once and send their intent, so the server's answer keeps

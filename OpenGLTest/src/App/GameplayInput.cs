@@ -226,16 +226,19 @@ internal sealed class GameplayInput
     /// <summary>A right-button release: the next press uses or places at once.</summary>
     internal void ResetPlaceTimer() => placeTimer = MAX_PLACE_TIMER;
 
-    /// <summary>Selects a hotbar slot: a server intent while connected, a local select otherwise.</summary>
+    /// <summary>Selects a hotbar slot at once, as the wheel does, and tells the server once: a held key asks every frame,
+    /// and a client drops the snapshots answering any intent but its newest, so an intent a frame would hold the switch
+    /// back until the key is let go and the last answer is in.</summary>
     private void RequestSelectHotbar(int index)
     {
-        if (ActiveWorld!.LeftClick.IsBlowInFlight) return;
-        if (!session.SendInventoryIntent(InventoryIntent.Select(index)))
-            ActiveWorld!.Inventory.Select(index);
+        var w = ActiveWorld!;
+        if (w.LeftClick.IsBlowInFlight || w.Inventory.SelectedIndex == index) return;
+        w.Inventory.Select(index);
+        MirrorSelection(index);
     }
 
     /// <summary>
-    /// After a local selection change (the wheel), tells the server about it while connected,
+    /// After a local selection change (the wheel, a number key), tells the server about it while connected,
     /// since the server owns the selection and its next inventory sync would otherwise revert the
     /// slot. Nothing to do in singleplayer.
     /// </summary>
