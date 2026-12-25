@@ -1,0 +1,12 @@
+{
+  // The Lost Garden's hidden way through: garden earth with a hairline crack and crumbs working loose. Never locked, so it
+  // can be dug at any time, by hand and quickly, and it falls apart into plain dirt (loot/garden_loose_earth.json).
+  // Generated only. Placeholder art (USER_TODO.md).
+  "name": "Loose Garden Earth",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_loose_earth" } },
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "hardness": 1,
+  "hasItem": false,
+  "loot": "garden_loose_earth"
+}

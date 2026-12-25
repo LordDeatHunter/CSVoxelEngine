@@ -1,0 +1,11 @@
+{
+  // The Lost Garden's commonest wall: dark earth shot through with pale roots. Site-locked until the garden is conquered,
+  // then mined and placed like any other block. garden_loose_earth is its look-alike. Placeholder art (USER_TODO.md).
+  "name": "Garden Earth",
+  "model": { "parent": "block/cube_all", "textures": { "all": "garden_earth" } },
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "hardness": 2.5,
+  "tools": { "pickaxe": 0 },
+  "siteLocked": true
+}

@@ -1,0 +1,14 @@
+{
+  // A great root of the Lost Garden's tree. The state byte holds the axis a placement picks from the face it goes on
+  // (axisFromFace): 0 and 1 lie along Z, 2 and 3 along X, and bit 2 (4) stands upright. A facing block rather than tree
+  // wood, which site locking refuses. Site-locked until the garden is conquered. Placeholder art (USER_TODO.md).
+  "name": "Garden Root",
+  "model": { "parent": "block/solid_log", "textures": { "side": "garden_root_side", "end": "garden_root_end" } },
+  "facing": "horizontal",
+  "axisFromFace": true,
+  "sfx": "hit_wood",
+  "hardness": 24,
+  "requiresTool": true,
+  "tools": { "axe": 1 },
+  "siteLocked": true
+}

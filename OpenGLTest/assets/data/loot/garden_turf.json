@@ -1,0 +1,6 @@
+{
+  // Mining garden turf leaves the garden earth under it
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/garden_earth" } ] }
+  ]
+}
