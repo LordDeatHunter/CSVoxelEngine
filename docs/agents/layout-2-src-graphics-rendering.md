@@ -633,7 +633,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GardenBossEffects.cs   # the garden bosses' show: ceiling dust, wave chips, a burst, jolt and sound per struck mark and cue
       Heave/                   # the Skeleton King's slam heaving the ground (never on a server)
         GroundHeave.cs         # GL-free: ground round a strike pops up in a ripple, a rise burst spikes, a wind-up trembles; no write
-        HeavedBlock.cs         # one heaving block: its cell center, block, biome tint, start, height, seconds, tremble flag
+        GroundWave.cs          # GL-free: a garden boss's shockwave as a ring of raised blocks, its crest at the strike radius
+        HeavedBlock.cs         # one heaving block: its cell center, block, biome tint, start, height, seconds, tremble flag, wave
     Platform/                  # Silk.NET window and input setup
       InputManager.cs          # keyboard/mouse context
       Relaunch.cs              # starts the game again after a renderer change

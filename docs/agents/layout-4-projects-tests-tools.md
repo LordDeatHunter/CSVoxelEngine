@@ -153,7 +153,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the scorpion's sting, pinch, venom spit and desert-only spawns; a stuck crawler's
                                #   leap and path, every path step a crawler move, the leap's arc (CrawlerNavigationTests)
     GardenMobs/                # the garden bosses headless (GardenFightRig): hearts and petals, damage by side, a charge into a
-                               #   pillar, the marks' warnings and what they cover, room mobs, wake, reset, defeat
+                               #   pillar, the marks' warnings and what they cover, called mobs, the sweep's arms, a dead heart's
+                               #   rocks, wake, reset, defeat
     PyramidMobs/               # the mummy's rise, lunge, fire weakness, day leave and sinking; the pharaoh's seat, rise, combo,
                                #   summons, curse, stagger, mask phase, scaling and boss bar
     TowerMobs/                 # the skeleton's contract, bow band and line of sight, melee, undead, the ambient rattle's timer and range gate; the
