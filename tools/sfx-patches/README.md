@@ -32,6 +32,27 @@ sharp and the last bar rings over it). `render.py music/<track>` writes `assets/
 first second once more, and the loop's exact length into `tracks.json`; the game jumps back by that length, so nothing is
 heard of it. An entity file names its track (`"music": "<track>"`). ffmpeg has to be on the PATH.
 
+## Writing music
+
+The tracks play recorded instruments: sfxer's `instrument` source, whose samples (CC0, from VSCO 2 Community Edition and the
+Versilian Community Sample Library) are in its `instruments/` folder with their origin and license. None of them is in
+this repository, only the rendered tracks.
+
+A track is a score, `scores/<track>.py`, in the small language of `scores/orchestra.py`: chords by bar
+(`p.harmony(8, "Dm | Gm A7")`), phrases as text (`p.horns.line(8, "D4:2 F4:1 [D4 A4]:3 r:1", (.6, .8), slur=True)`: key,
+length in beats, chords in brackets, a comma to breathe; the velocities are spread over the phrase), drums as patterns, and
+patterns that follow the chords in plain Python. The module adds what players do (small differences in time and loudness, slurs,
+swells), their seats and the hall. Never edit `music/<track>.json`: it is written from the score.
+
+1. `python -I tools/sfx-patches/make_music.py <track> --proof --sfxer <path>` writes it and lists the notes an
+   instrument does not have and the semitones that sound together. A rub in the tune may be meant; one in the accompaniment is a mistake.
+2. `python -I tools/sfx-patches/render.py music/<track> --sfxer <path>` (one to two minutes a track).
+3. Judge windows of ten seconds, since sfxer's `judge` hears no more of a file, against `--alt "8-bit chiptune music"`,
+   `"a synthesizer"` and `"a cheap keyboard playing midi music"`, and look at the loudness over time: it has to rise and fall.
+
+A track is 1:20 to 2:30 long at -18 LUFS, with at least two tunes, a passage where most players rest, and an end that leads into
+its beginning.
+
 ## Loudness
 
 Clips are leveled against the hand-made ones (integrated LUFS, as sfxer's render report measures it), so a
@@ -98,5 +119,5 @@ jellyfish's bounce, the four landings, the leather finish, the salt and the quer
 comment in `make_patches.py` names the freesound ids it was measured against and the numbers it took from them.
 `judge` is a poor witness for short dry impacts and for synthesized water (it calls the recordings of a landing
 "footstep" and both this splash and its run-off "magic spell"), so those were matched on spectrum, envelope and
-tonality, with `judge` only as a check against the tones to avoid ("drum hit", "bell chime", "video game beep"). No recording is used as patch material and none is in this
-repository: every clip here is synthesized from its patch.
+tonality, with `judge` only as a check against the tones to avoid ("drum hit", "bell chime", "video game beep"). No recording is used as patch material for a sound effect and none is in this
+repository: every clip here is synthesized from its patch. The music is the exception (see "Writing music").
