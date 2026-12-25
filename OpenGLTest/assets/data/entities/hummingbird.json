@@ -3,12 +3,12 @@
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The hummingbird of the jungle days: it hovers at a flower, darts to the next and hovers again (Hummingbird,
-  // NectarVisit, WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored four
-  // times too big
+  // NectarVisit, WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored larger than it
+  // is drawn: half a block from bill to tail, big enough to follow by eye and no smaller than its petrified item
   "attitude": "neutral",
   "hp": 1,
   "ambient": true,
-  "scale": 0.25,
+  "scale": 0.625,
   "blood": { "color": [150, 40, 44] },
   "model": "assets/models/entity/hummingbird.bbmodel"
 }

@@ -105,9 +105,7 @@ internal sealed class MobDirector
         if (caveMobs != null && !clientMode) _volcanoBoss = new VolcanoBoss(caveMobs, dropManager);
         // What was petrified turns back in restoring water, a mob of the Lost Garden wide awake
         if (!clientMode)
-            _restorer = new PetrifiedRestorer(chunkManager, dropManager, (name, feet) => GardenMobManager.HeightOf(name) > 0f
-                ? _world.GardenMobs.TrySpawnAwake(name, feet)
-                : SpawnMob(name, feet) != null);
+            _restorer = new PetrifiedRestorer(chunkManager, dropManager, Release);
         // Its heavy blows break pieces of the arena's deck, and they grow back, through the full edit path
         if (caveMobs != null && !clientMode) _volcanoDeck = new VolcanoDeck(caveMobs, world.RandomTicks.Cells, dropManager);
         _skeletons = skeletons;
@@ -589,6 +587,15 @@ internal sealed class MobDirector
         var mob = SpawnUnlisted(name, feet, size, tier);
         if (mob != null) RefreshMobs();
         return mob;
+    }
+
+    // A mob let out of its stone by restoring water, its feet at a point; false when there is no room for it
+    private bool Release(string name, Vector3 feet)
+    {
+        if (GardenMobManager.HeightOf(name) > 0f) return _world.GardenMobs.TrySpawnAwake(name, feet);
+        if (SpawnMob(name, feet) is not { } mob) return false;
+        (mob as Hummingbird)?.RiseFromStone();
+        return true;
     }
 
     private Mob? SpawnUnlisted(string name, Vector3 feet, int size, int tier)

@@ -194,7 +194,8 @@ internal sealed class ClientMirror
     /// front relights the edge and corner chunks too, while settling water or a growing crop rebuilds
     /// only the chunks it is in or borders). A cell that already holds the value is skipped, so a
     /// correction confirming a prediction costs nothing. A quern that arrives registers its block
-    /// entity so it draws, and a defeated tower's falling cells play its collapse show
+    /// entity so it draws, whether a player placed a site-locked block is noted for its lock
+    /// (<see cref="NetCellChange.Placed"/>), and a defeated tower's falling cells play its collapse show
     /// (<see cref="World.CollapseEffects"/>). Never raises <see cref="World.BlockEdited"/>, so it
     /// cannot loop.
     /// </summary>
@@ -207,8 +208,12 @@ internal sealed class ClientMirror
             var chunk = _chunkManager.ChunkAt(change.X, change.Y, change.Z);
             if (chunk == null)
                 continue;
-            if (_chunkManager.TryGetCell(change.X, change.Y, change.Z, out var id, out var state)
-                && id == change.Id && state == change.State)
+            var loaded = _chunkManager.TryGetCell(change.X, change.Y, change.Z, out var id, out var state);
+            // Before the skip: a cell that already holds the block may still be told whose it is
+            if (change.Placed) _chunkManager.MarkPlayerPlaced(change.X, change.Y, change.Z);
+            else if (id != change.Id || BlockType.IsSiteLocked(change.Id))
+                _chunkManager.UnmarkPlayerPlaced(change.X, change.Y, change.Z);
+            if (loaded && id == change.Id && state == change.State)
                 continue;
             // A door someone else opened or shut swings here too (before the write, like the local toggle)
             if (id == change.Id && DoorState.IsOpen(state) != DoorState.IsOpen(change.State))

@@ -294,6 +294,10 @@ public class ItemDrop
     /// <summary>The per-drop wait before a nearby collector can attract it.</summary>
     internal float PickupDelay => _pickupDelay;
 
+    /// <summary>Whether a collector in reach could take the drop now: its pickup wait is over and it is not stuck in a
+    /// body.</summary>
+    internal bool IsTakeable => _age >= _pickupDelay && Stick != DropStick.Body;
+
     /// <summary>The drop's water-splash memory, stepped by the world from its bottom each frame
     /// (<see cref="WaterSplash.Track"/>).</summary>
     internal WaterSplashTracker Splash { get; } = new();

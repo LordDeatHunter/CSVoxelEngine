@@ -585,7 +585,7 @@ public abstract class RiggedMob : Mob
             // Gliding with no wall to climb, it falls under its own weight until it sinks at the glide speed
             if (glide is { } fall && desired.Y <= -fall.Sink && _velocity.Y > -fall.Sink)
                 steered.Y = MathF.Max(_velocity.Y - fall.Gravity * deltaTime, -fall.Sink);
-            _velocity = steered;
+            _velocity = StaysOutdoors(chasing) ? FlightSteering.KeepOutdoors(Position, steered) : steered;
 
             var toGoal = new Vector3(aim.X - Position.X, 0f, aim.Z - Position.Z);
             if (faceGoal && toGoal.LengthSquared() > MobConfig.MobFlightArriveBlocks * MobConfig.MobFlightArriveBlocks)
@@ -636,6 +636,11 @@ public abstract class RiggedMob : Mob
     /// <summary>The water depth a swimmer (<see cref="Mob.Swims"/>) needs: <see cref="Fly"/> treats shallower water as
     /// a wall. 0, none, by default.</summary>
     protected virtual float MinSwimDepth => 0f;
+
+    /// <summary>Whether <see cref="Fly"/> keeps this flyer from entering a Lost Garden's dungeon
+    /// (<see cref="FlightSteering.KeepOutdoors"/>): any that only drifts about, by default; one that is
+    /// <paramref name="chasing"/> follows its target in.</summary>
+    protected virtual bool StaysOutdoors(bool chasing) => !chasing;
 
     /// <summary>Whether a flyer of this kind pitches into its climb and banks into its turn
     /// (<see cref="BodyEffect"/>). True by default; a body that stays level (a sky jellyfish, whose bell is stood

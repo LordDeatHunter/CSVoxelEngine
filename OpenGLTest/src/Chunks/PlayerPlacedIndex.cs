@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace VoxelEngine.Chunks;
 
-/// <summary>The world cells the player built, bucketed by chunk, and the queue of restored chunks whose saved placements still have to be adopted into it. Owned by <see cref="ChunkManager"/>; main thread only except <see cref="EnqueueRestored"/>, which the generation workers call.</summary>
+/// <summary>The world cells the player built, bucketed by chunk, and the queue of restored chunks whose saved placements still have to be adopted into it. Owned by <see cref="ChunkManager"/>; main thread only except <see cref="EnqueueRestored"/>, which the generation workers call. A client's holds what it placed itself and the site-locked cells its server names (<see cref="ChunkManager.IsPlacedSiteLocked"/>).</summary>
 internal sealed class PlayerPlacedIndex(ChunkMap chunks)
 {
     // Chunks restored from the save store whose player-placed cells still have to be adopted

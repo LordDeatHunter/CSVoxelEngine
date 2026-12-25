@@ -548,7 +548,10 @@ public class Chunk : IDisposable
     /// <see cref="TakeSnapshot"/>'s save-dirty side effect: a server hands chunks to clients
     /// without pretending it just saved them. Main thread, like every read of the arrays.
     /// </summary>
-    public ChunkSnapshot CaptureForNetwork() => new(_blocks.Clone(), (byte[]?)_state?.Clone(), playerPlaced: null);
+    /// <param name="playerPlaced">The player-placed cells a client is told of, as local <see cref="Idx"/> indices
+    /// (<see cref="ChunkManager.TryCaptureChunk"/> picks them), or null.</param>
+    public ChunkSnapshot CaptureForNetwork(ushort[]? playerPlaced = null) =>
+        new(_blocks.Clone(), (byte[]?)_state?.Clone(), playerPlaced is { Length: > 0 } ? playerPlaced : null);
 
     /// <inheritdoc cref="ChunkRestore.RestoreFrom(Chunk, ChunkSnapshot)"/>
     internal void RestoreFrom(ChunkSnapshot snapshot) => ChunkRestore.RestoreFrom(this, snapshot);
@@ -607,8 +610,9 @@ public class Chunk : IDisposable
 
     /// <summary>
     /// Rewrites one cell's state byte with no id change — a rock pile growing by one — and
-    /// remeshes like a placement so the new stone shows at once. Returns false outside this
-    /// chunk or on air.
+    /// remeshes like a placement so the new stone shows at once. The cell counts as player-placed from
+    /// then on, except a site-locked block's: working one (a pulled stone) must not free it of its lock.
+    /// Returns false outside this chunk or on air.
     /// </summary>
     public bool SetStateAt(Vector3 worldPos, byte state, ChunkManager chunkManager)
     {
@@ -617,7 +621,8 @@ public class Chunk : IDisposable
         if (id == 0) return false;
         SetBlockRaw(localX, localY, localZ, id, state);
 
-        chunkManager.MarkPlayerPlaced((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z);
+        if (!BlockType.IsSiteLocked(id))
+            chunkManager.MarkPlayerPlaced((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z);
         chunkManager.ImmediateRemeshWithBorders(Position, worldPos);
         chunkManager.MarkEditDirty(worldPos, id, id, Position);
         return true;

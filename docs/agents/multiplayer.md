@@ -229,9 +229,10 @@ length prefixed, `Vector3` as three floats). Every block or item id field is two
 through `PacketWriter.WriteId`/`PacketReader.ReadId`, the one place that fixes an id's wire width; a chunk payload
 is the palette form (`ChunkNetCodec`, inside Deflate): a mode byte (0 Uniform, 1 Indexed, 2 Direct), then one
 little-endian id, or a byte holding the palette count minus one, that many little-endian ids and 4096 index bytes, or
-4096 little-endian ids, then the state flag (0 none, 1 followed by 4096 state bytes). The palette goes out as the chunk
+4096 little-endian ids, then the state flag (0 none, 1 followed by 4096 state bytes), then the site-locked blocks players
+placed in it (a ushort count and cell indices, version 202). The palette goes out as the chunk
 holds it (stale entries cost a few bytes); the decoder refuses every malformed payload (an unknown mode, an index at or
-past the palette count, a state flag other than 0 or 1, truncation anywhere) as `InvalidDataException` and compacts the
+past the palette count, a state flag other than 0 or 1, a placed cell past the chunk, truncation anywhere) as `InvalidDataException` and compacts the
 cells with `ChunkBlocks.FromDense`, so a decoded snapshot never carries a duplicate or unused id.
 
 **Lanterns (protocol 46).** `LanternOpen` names a positive selected instance in the acting player's own inventory
@@ -824,6 +825,12 @@ space's index, the player who took a key) goes at once to every player within `G
 sees the open doorway. `Scene` (115, `SceneNetCodec`: the camera's shots, none for the end) goes to the one player who is taken
 to a scene, whatever part of the game plays it, or let go (`ServerSide/SceneSessions`). While `ServerPlayer.InScene` the server refuses every intent but a letting go and `SceneSkip` (38), which it refuses from
 anybody else. `GardenGateServerTests`, `GardenNetCodecTests`, `SceneNetCodecTests`.
+
+**Blocks players placed in a locked site (version 202).** A site's lock does not hold what a player placed
+(`ChunkManager.IsUnbreakableAt`), so a client has to know which site-locked blocks those are: every `NetCellChange` ends
+with that (a bool, `ChunkManager.IsPlacedSiteLocked`) and a streamed chunk lists them. `ClientMirror.ApplyNetworkBlockChanges`
+and `ChunkManager.ApplyStreamedChunk` keep them in the client's own `PlayerPlacedIndex`. Other player-placed cells are not
+sent. `PlacedSiteBlockServerTests`, `ChunkNetworkCaptureTests`.
 
 **The battle tower's last scene (version 200).** Each tower in `StationState` carries the clock of its end (a float in
 `TowerSceneConfig.ClockStepSeconds` steps, negative for none), so a client that joins in the middle shows the beam, the dissolving

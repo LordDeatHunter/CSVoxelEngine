@@ -69,7 +69,8 @@ cap of its own: it registers with the world's `MobCaps`. A **local crowd cap** s
 hostile ring spawn (slime, goblin, cave, spider, scorpion, hell and sky, each member of a pack too) asks
 `MobCaps.AllowsNaturalSpawnAt(spot)`, which refuses once `MobLocalCap` living hostile mobs of any kind stand within
 `MobLocalCapRadiusBlocks` (3D) of it (`IMobPopulation.LivingWithin` over `MobCaps.CountLivingWithin`; of the wildlife
-only the hostile kinds count, `WildlifeSpecies.FillsHostileCap`), so one cave or island never soaks up the whole cap (`MobCapTests`). `MobCaps.NaturalSpawns` (on by default; `World.NaturalMobSpawns`) shuts every natural spawner off while
+only the hostile kinds count, `WildlifeSpecies.FillsHostileCap`), so one cave or island never soaks up the whole cap (`MobCapTests`). No natural spawn of
+any kind, animals and critters included, lands in a Lost Garden (`MobCaps.IsClosedToNature`; a new spawner must ask it for each body). `MobCaps.NaturalSpawns` (on by default; `World.NaturalMobSpawns`) shuts every natural spawner off while
 forced spawns still land: a perf-lab test world turns it off so its scenario's crowd is exact.
 **Spawn boosts** (`Simulation/SpawnBoosts/`, `SpawnBoostConfig`) make some kinds far more common where a player
 stands: `SpawnBoostTable.Rules` is one row per boost (the places it holds in, its kinds, its interval, headroom, ring
@@ -903,7 +904,8 @@ straight up for a ceiling whose air is dark (`Bat.IsDark`, block light under `Ba
 ceiling by position (a flyer keeps clear of one). Whoever a hit could hurt within `BatWakeRangeBlocks` (a hanging
 bat is the only one that heeds anybody), a light or a blow bursts it into flight (`Wake`). Hanging is bit 2 of its
 posture, so a mirror hangs with it. The surface bat does not come out of cave mouths: it just spawns by night. The
-**hummingbird** (`Hummingbird`, jungle days) has a ruby throat and forked tail. It flies the round of a `NectarVisit`: it holds a point for
+**hummingbird** (`Hummingbird`, jungle days) has a ruby throat and forked tail, and is drawn about half a block long, far over
+life size, so it can be seen (`scale` and `Hummingbird*` in `WildlifeConfig` go together). It flies the round of a `NectarVisit`: it holds a point for
 `NectarDwell*`, then darts over the next flower in bloom, a block whose file says `nectar` (`BlockType.Nectar`:
 flower, desert flower, cactus flower, ember bloom), never the one it just left when there is another, or with none
 about to some point near it. The **wind seed** (`WindSeed`, the sky's Meadow islands, groups) only drifts. Its four tuft groups carry radiating filaments and down.

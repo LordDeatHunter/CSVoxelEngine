@@ -1,5 +1,6 @@
 {
-  // Meat, the moss off its back, a hide half the time and a tusk now and then.
+  // Meat, a strand or two of the greenery off its back (vines: the moss itself has no item form), a hide half the time and
+  // a tusk now and then.
   "pools": [
     {
       "rolls": 1,
@@ -10,8 +11,7 @@
     {
       "rolls": 1,
       "entries": [
-        { "item": "block/hanging_moss", "weight": 2, "count": { "min": 1, "max": 2 } },
-        { "item": "item/vine", "weight": 1, "count": { "min": 1, "max": 2 } },
+        { "item": "item/vine", "weight": 3, "count": { "min": 1, "max": 2 } },
         { "empty": true, "weight": 1 }
       ]
     },

@@ -435,9 +435,11 @@ internal sealed class ServerBroadcasts
             return;
 
         _cellResolved.Clear();
+        var chunks = _state.World.GetChunkManager();
         foreach (var (cell, value) in _cellCoalesce)
             _cellResolved.Add(new NetCellChange(cell.X, cell.Y, cell.Z, value.Id,
-                WireCellState.Resolve(cell.X, cell.Y, cell.Z, value.Id, value.State)));
+                WireCellState.Resolve(cell.X, cell.Y, cell.Z, value.Id, value.State),
+                chunks.IsPlacedSiteLocked(value.Id, cell.X, cell.Y, cell.Z)));
         _cellCoalesce.Clear();
 
         foreach (var client in _state.Clients.Values)

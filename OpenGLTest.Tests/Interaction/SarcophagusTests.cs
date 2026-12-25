@@ -123,6 +123,12 @@ public sealed class SarcophagusTests : IDisposable
         Assert.True(placed);
         var locked = (X: x, Z: z);
         _world.Manager.SiteLock = (cx, _, cz) => (cx, cz) == locked;
+        // What a player set down is theirs to take, on whichever side of the lock it lies
+        foreach (var half in new[] { z, z + 1 })
+            Assert.False(_world.Manager.IsUnbreakableAt(_world.IdAt(x, y, half), x, y, half));
+        // From here on it stands for one the pyramid was built with
+        _world.Manager.UnmarkPlayerPlaced(x, y, z);
+        _world.Manager.UnmarkPlayerPlaced(x, y, z + 1);
 
         // The lock holds one cell at a time: whichever it is, neither half comes loose
         foreach (var lockedZ in new[] { z, z + 1 })

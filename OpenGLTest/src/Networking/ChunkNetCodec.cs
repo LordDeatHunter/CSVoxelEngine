@@ -13,8 +13,9 @@ namespace VoxelEngine.Networking;
 /// Compact wire form of one chunk's block data: its ids in the palette form of
 /// <see cref="ChunkBlocks"/> and, when any cell carries one, the <see cref="Chunk.BlockCount"/> state
 /// bytes, Deflate-compressed. The multiplayer client restores streamed chunks from this instead of
-/// generating them; player-placed bookkeeping is not sent, since a client never fells, decays or
-/// saves. It also carries one chunk column's terrain (<see cref="ColumnTerrain"/>: heights, water
+/// generating them. Of the player-placed cells a capture names only the site-locked ones
+/// (<see cref="ChunkManager.TryCaptureChunk"/>), since a client never fells, decays or saves but does
+/// ask a site's lock. It also carries one chunk column's terrain (<see cref="ColumnTerrain"/>: heights, water
 /// levels and corner climate), which is all a client needs from the terrain beyond the blocks.
 /// GL-free and content-free: the ids are not checked against the loaded content here, the client
 /// checks them before it applies a chunk.
@@ -25,13 +26,14 @@ namespace VoxelEngine.Networking;
 /// <b>Indexed</b> (1), one byte holding the palette count minus one (1 to
 /// <see cref="ChunkBlocks.PaletteCapacity"/> entries), the palette as little-endian ushorts, then
 /// one index byte per cell; <b>Direct</b> (2), one little-endian ushort per cell. Then a state flag
-/// byte: 0 for none, 1 followed by one state byte per cell. The sender's palette goes out as held,
+/// byte: 0 for none, 1 followed by one state byte per cell. Last the player-placed cells: their count
+/// and their cell indices, little-endian ushorts. The sender's palette goes out as held,
 /// stale entries included; the decoder rebuilds the storage with <see cref="ChunkBlocks.FromDense"/>,
 /// so a decoded snapshot is always compact and duplicate-free whatever the peer sent.</para>
 /// <para>Palettes and Direct cells are the arrays' own bytes
 /// (<see cref="MemoryMarshal.AsBytes{T}(Span{T})"/>), which assumes a little-endian host, as
 /// <see cref="LodNetCodec"/> does; every supported target is. Every malformed payload (an unknown
-/// mode, an index past the palette, a bad state flag, a truncation anywhere) throws
+/// mode, an index past the palette, a bad state flag, a placed cell past the chunk, a truncation anywhere) throws
 /// <see cref="InvalidDataException"/>, the one malformed-frame type the client's message loop
 /// handles.</para>
 /// </remarks>
@@ -41,7 +43,7 @@ public static class ChunkNetCodec
     private const byte ModeIndexed = 1;
     private const byte ModeDirect = 2;
 
-    /// <summary>Encodes a snapshot's blocks and state (its player-placed cells are dropped).</summary>
+    /// <summary>Encodes a snapshot's blocks, state and player-placed cells.</summary>
     public static byte[] Encode(ChunkSnapshot snapshot)
     {
         var storage = snapshot.Storage;
@@ -79,6 +81,12 @@ public static class ChunkNetCodec
             {
                 deflate.WriteByte(0);
             }
+
+            var placed = snapshot.PlayerPlaced ?? [];
+            Span<byte> placedCount = stackalloc byte[sizeof(ushort)];
+            BinaryPrimitives.WriteUInt16LittleEndian(placedCount, (ushort)placed.Length);
+            deflate.Write(placedCount);
+            deflate.Write(MemoryMarshal.AsBytes(placed.AsSpan()));
         }
 
         return output.ToArray();
@@ -140,12 +148,28 @@ public static class ChunkNetCodec
                     throw new InvalidDataException($"Chunk payload has state flag {flag}, not 0 or 1.");
             }
 
-            return new ChunkSnapshot(storage, state, playerPlaced: null);
+            return new ChunkSnapshot(storage, state, ReadPlaced(deflate));
         }
         catch (EndOfStreamException e)
         {
             throw new InvalidDataException("Chunk payload ended early.", e);
         }
+    }
+
+    // The player-placed cells, or null for none
+    private static ushort[]? ReadPlaced(Stream stream)
+    {
+        Span<byte> countBytes = stackalloc byte[sizeof(ushort)];
+        ReadFully(stream, countBytes);
+        var count = BinaryPrimitives.ReadUInt16LittleEndian(countBytes);
+        if (count == 0) return null;
+        if (count > Chunk.BlockCount) throw new InvalidDataException($"Chunk payload has {count} placed cells.");
+
+        var placed = new ushort[count];
+        ReadFully(stream, MemoryMarshal.AsBytes(placed.AsSpan()));
+        if (placed.AsSpan().IndexOfAnyExceptInRange((ushort)0, (ushort)(Chunk.BlockCount - 1)) >= 0)
+            throw new InvalidDataException("Chunk payload has a placed cell past the chunk.");
+        return placed;
     }
 
     // An Indexed body: the palette count, the palette and one index byte per cell, gathered into

@@ -233,6 +233,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
                                #   a garden's key, gate and scene for those inside, near and skipping: GardenGateServerTests;
                                #   a tower's last scene for two viewers and a late joiner, its shots' clear view: TowerSceneServerTests;
+                               #   what a player placed in a locked dungeon broken by another, its own blocks kept: PlacedSiteBlockServerTests;
                                #   a garden's boss raised for a client and its death conquering the garden for it: GardenBossServerTests;
                                #   the fight for a burial chamber with several players: PharaohFightServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
@@ -335,7 +336,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   natural spawns refused inside (PyramidManagerTests); the fight for the burial chamber and its
                                #   scene's clear views (PharaohFightTests, PharaohSceneShotsTests)
     Garden/                    # GardenManagerTests: the lock and the placing rule in a real world too, the save, a client's copy,
-                               #   discovery, natural spawns refused inside; GardenStatuesTests: giving, sealing, turning,
+                               #   discovery; GardenNatureTests: no animal placed or drifting in; GardenStatuesTests: giving, sealing, turning,
                                #   one rubble a statue once, the save and the wire; Puzzles/: LivePuzzleTests (right and wrong
                                #   answers, state round trips), GardenPuzzlesTests (finished rooms, save, wire, conquest);
                                #   Restoration/PetrifiedRestorerTests: each thing back to what it was, one at a time, still water;

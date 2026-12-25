@@ -30,6 +30,10 @@ internal static class DryGround
         return best < float.MaxValue;
     }
 
+    /// <summary>Whether the two cells over the <paramref name="water"/> cell are open air: a flyer can come up there.</summary>
+    internal static bool IsClearOver(ChunkManager chunks, (int X, int Y, int Z) water) =>
+        IsOpen(chunks, water.X, water.Y + 1, water.Z) && IsOpen(chunks, water.X, water.Y + 2, water.Z);
+
     private static bool IsStandable(ChunkManager chunks, int x, int y, int z) =>
         chunks.TryGetCell(x, y - 1, z, out var ground, out _) && BlockType.IsSolid(ground)
         && IsOpen(chunks, x, y, z) && IsOpen(chunks, x, y + 1, z);

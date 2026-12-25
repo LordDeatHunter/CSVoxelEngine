@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Garden;
 
 namespace VoxelEngine.Entities;
 
@@ -104,6 +105,28 @@ public static class FlightSteering
         if (!BlockType.HoldsFluid(chunks.GetBlockGlobal(x, y, z))) return true;
         return minDepth > 0f && SwimDepth.WaterDepth(chunks, x, y, z) < minDepth;
     }
+
+    /// <summary>
+    /// A flyer's <paramref name="velocity"/> with every component dropped that would carry it from outside into a Lost
+    /// Garden's dungeon (<see cref="GardenPlacement.IsIndoors"/>) within <see cref="MobConfig.MobFlightProbeBlocks"/>, so
+    /// the open mouth stops it like a wall. One already inside flies as it likes, out again included.
+    /// </summary>
+    public static Vector3 KeepOutdoors(Vector3 position, Vector3 velocity)
+    {
+        if (velocity.LengthSquared() < 1e-6f || GardenPlacement.IsIndoors(position)) return velocity;
+        if (LeadsIndoors(position, 0, velocity.X)) velocity.X = 0f;
+        if (LeadsIndoors(position, 1, velocity.Y)) velocity.Y = 0f;
+        if (LeadsIndoors(position, 2, velocity.Z)) velocity.Z = 0f;
+        if (velocity.LengthSquared() < 1e-6f) return Vector3.Zero;
+        // Past a corner neither axis alone meets
+        return GardenPlacement.IsIndoors(position + Vector3.Normalize(velocity) * MobConfig.MobFlightProbeBlocks)
+            ? Vector3.Zero
+            : velocity;
+    }
+
+    private static bool LeadsIndoors(Vector3 position, int axis, float component) =>
+        MathF.Abs(component) > 1e-4f
+        && GardenPlacement.IsIndoors(BoxSweep.OffsetAxis(position, axis, MathF.Sign(component) * MobConfig.MobFlightProbeBlocks));
 
     /// <summary>The gentle hover bob added to the goal height at <paramref name="time"/> seconds, offset by
     /// a mob's own <paramref name="phase"/> (radians) so a flock does not bob in step.</summary>

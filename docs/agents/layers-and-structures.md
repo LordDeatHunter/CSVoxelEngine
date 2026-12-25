@@ -643,7 +643,8 @@ A lone head half a player placed by hand before the change stays a short coffin 
 (`SarcophagusTests`). **The lock:** every `siteLocked` block (the pyramid's bricks, tiles,
 pillars, sarcophagi, seal, hatches and trap blocks) is unbreakable while its pharaoh lives
 (`ChunkManager.SiteLock` = `PyramidManager.IsLocked`, read by `ChunkManager.IsUnbreakableAt` and the look label, which
-reads red), decided by the record, never by rewriting blocks. Records are saved (`StationSaveData.Pyramids`: conquered,
+reads red), except one a player placed there (see "The rules until it is conquered" under "Lost Gardens"), decided by the
+record, never by rewriting blocks. Records are saved (`StationSaveData.Pyramids`: conquered,
 sprung traps, risen sarcophagi) and the conquered pyramids' boxes ride the station snapshot, so a client (which has no
 seed) is locked everywhere outside a mirrored conquered box (`PyramidManagerTests`,
 `GameServerTests.AConqueredPyramidOpensForEveryClientIncludingOneThatJoinsLater`). Natural spawns are refused inside a
@@ -760,11 +761,21 @@ keeps a `GardenRecord` per garden a player came near.
 - The lock: `siteLocked` cells inside `GardenSite.Holds` are unbreakable. `ChunkManager.SiteLock` is now `SiteLocks.Of`,
   which asks the pyramids and the gardens (either locks on the authoritative side; a client counts a cell as open only where
   one of the two told it so). `garden_loose_earth` is not locked: it closes the nooks (below).
+- What a player placed is never locked, whatever its id: `ChunkManager.IsUnbreakableAt` lets go of a cell the player-placed
+  index names (`PlayerPlacedIndex`, saved with the chunk), so garden turf set down in a hub comes out again, for any player
+  and before the conquest, here and in a pyramid. The mark goes when the cell changes, and a state change of a site-locked
+  block (`Chunk.SetStateAt`) never sets it. Clients are told of it for site-locked blocks only (protocol 202,
+  `PlacedSiteBlockServerTests`). Unbreakable blocks (the towers') have no such rule: no player can place one in survival.
 - The placing rule: `RefusesPlacing` refuses every block in a room, a nook, the boss hall, the treasury and a gate's cells, but for
   one with the `sitePlaceable` flag (torches). Hubs, halls and stairs allow building. Every path that places for a player
   asks it: `BlockPlacer.RefusedByGarden` (hands, both halves of a pair), `WorldItemUse.PourFluidCell` and `PlantTree`,
   `RailwaySystem.IsRefused` (the ghost too) and `TempWebs.Refused`. A new way of placing must ask it as well.
-- Hostile mobs never spawn naturally inside (`MobCaps.AllowsNaturalSpawnAt`), conquered or not.
+- Nothing spawns naturally in its volume, the hill included, conquered or not: `MobCaps.IsClosedToNature`, asked at the spot
+  of every body (hostile ring spawns through `AllowsNaturalSpawnAt`, animals, critters and boosts through
+  `WildlifeManager.SpawnNaturally`, a pack's mates each). Forced spawns (garrisons, bosses, adds, restored things, a player's)
+  land there. A flyer that only drifts, and any wild flying animal, is stopped at the threshold of the dungeon from outside
+  (`RiggedMob.StaysOutdoors`, `FlightSteering.KeepOutdoors`); a kept one follows its owner in, a chasing sky mob its prey
+  (`GardenNatureTests`).
 - `Conquer(record)` lifts lock and rule, finishes every room, ends the fights, sends the boss and the garrisons away, raises
   `Conquered` and opens every gate still standing. The boss's death calls it (`BossDefeated`), and `/conquer lost_garden`,
   for the garden the player stands by.
@@ -886,9 +897,12 @@ spreads, drains or mixes, no bucket or pipe takes it, and a pool dug open after 
 `PetrifiedRestorer` (authoritative, owned by `MobDirector`) finds the drops with a `petrified` form lying in it
 (`PetrifiedSoak`), keeps them from being collected, and after `RestoreSeconds` uses up **one** of the pile: an item leaps to
 dry ground (`DryGround`), a mob stands on it (a garden mob through `GardenMobManager.TrySpawnAwake`; with no room for one the
-stone keeps soaking), a key goes to its room (`GardenPuzzles.TakeKey`). Nothing of the show is sent: a client reads the same
-`PetrifiedSoak` off its mirrored drops (`PetrifiedEffects`: the shaking, the chips, the burst). `garden_room` chests hold a
-petrified thing now and then.
+stone keeps soaking), a flyer comes up over the water where its stone broke, a key goes to its room (`GardenPuzzles.TakeKey`).
+The bird climbs slowly, hangs a moment and only then flies off (`Hummingbird.RiseFromStone`, `GardenPlayConfig.Restored*`), and
+keeps no hours. Nothing of the show is sent: a client reads the same `PetrifiedSoak` off its mirrored drops
+(`PetrifiedEffects`: the shaking, the chips, the burst, and the lights off a flyer of that kind near the break). `garden_room` chests hold a
+petrified thing now and then. Their descriptions only hint ("far too lifelike for a carving"): no text says what to do with
+them, and a new one keeps to that.
 
 Saved in `StationSaveData.GardenPuzzles`, sent as `NetMessage.GardenPuzzles` (see `multiplayer.md`).
 `GardenPuzzleEffects` reads its stars, dust and scratching off the cells and the mirrored state, so none of it is sent.

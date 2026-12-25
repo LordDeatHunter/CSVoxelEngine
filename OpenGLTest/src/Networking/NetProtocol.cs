@@ -739,8 +739,11 @@ public static class NetFraming
     /// 200: each battle tower of the station snapshot ends with the clock of its end, the forcefield's and the trembling's (a float,
     /// negative before it begins); an older peer would misread the snapshot.
     /// 201: the intent <see cref="NetIntentKind.MapTeleport"/>, a creative player's right-click on its map. An older server
-    /// would refuse it as an unknown intent.</summary>
-    public const int ProtocolVersion = 201;
+    /// would refuse it as an unknown intent.
+    /// 202: the site-locked blocks players placed, which their site's lock does not hold: each <see cref="NetCellChange"/> ends
+    /// with whether it is one (a bool) and a chunk's payload with the cells that are (<see cref="ChunkNetCodec"/>). An older
+    /// peer would misread both.</summary>
+    public const int ProtocolVersion = 202;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

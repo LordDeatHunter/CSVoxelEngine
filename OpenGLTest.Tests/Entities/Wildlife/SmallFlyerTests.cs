@@ -123,6 +123,37 @@ public sealed class SmallFlyerTests
     }
 
     [Fact]
+    public void AHummingbirdOutOfItsStoneClimbsAndHangsThereAtAnyHourBeforeItFliesOff()
+    {
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        var manager = NewManager();
+        var drops = new DropManager();
+        var from = new Vector3(8.5f, 2.5f, 8.5f);
+        var bird = Assert.IsType<Hummingbird>(manager.Spawn(Hummingbird.EntityName, from));
+        bird.RiseFromStone();
+        // Something to fly off to
+        chunks.Chunks[Vector3.Zero].SetBlockRaw(12, 1, 8, ContentRegistry.RequireBlock("rose").Id, 0);
+        var far = new StubTarget(StubTarget.EyeAt(new Vector3(-30.5f, 1f, -30.5f)));
+        float Aside() => Vector2.Distance(new Vector2(bird.Position.X, bird.Position.Z), new Vector2(from.X, from.Z));
+
+        for (var t = 0f; t < GardenPlayConfig.RestoredRiseSeconds + GardenPlayConfig.RestoredHoverSeconds - Dt; t += Dt)
+        {
+            manager.Update(Dt, chunks, drops, [far], night: 1f);
+            Assert.True(Aside() < 0.1f, "it left before it had woken");
+        }
+        Assert.True(bird.Position.Y > from.Y + 0.5f, $"it only climbed to {bird.Position.Y}");
+
+        var farthest = 0f;
+        for (var t = 0f; t < 5f; t += Dt)
+        {
+            manager.Update(Dt, chunks, drops, [far], night: 1f);
+            farthest = MathF.Max(farthest, Aside());
+        }
+        Assert.False(bird.IsDying);
+        Assert.True(farthest > 1f, "it never flew off");
+    }
+
+    [Fact]
     public void TheWindSeedIsTheSkyMeadowsOwn()
     {
         Assert.Equal(WildlifeKind.WindSeed, CritterSpawnRules.Pick(CritterSpawnRules.Sky, SkyBiome.Meadow, 0f, 0.5f, _ => true));

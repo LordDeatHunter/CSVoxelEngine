@@ -59,6 +59,11 @@ public static class GardenPlayConfig
     /// <summary>How fast a restored item leaps out, upward and at most sideways, in blocks a second.</summary>
     public const float RestoredLeap = 4.5f;
     public const float RestoredToss = 5f;
+    /// <summary>How high a bird climbs out of the stone it was, how long that takes it, and how long it then hangs there
+    /// before it flies off.</summary>
+    public const float RestoredRiseBlocks = 1.5f;
+    public const float RestoredRiseSeconds = 1.4f;
+    public const float RestoredHoverSeconds = 0.9f;
     /// <summary>How far away the restoring water still shows its lights and mist.</summary>
     public const float WaterfallEffectBlocks = 32f;
 

@@ -71,14 +71,13 @@ public sealed class MobCaps
     /// <summary>Whether a ring spawner may add a hostile mob at <paramref name="at"/>: the natural cap has room
     /// (<see cref="AllowsNaturalSpawn"/>) and fewer than <see cref="MobConfig.MobLocalCap"/> living hostile mobs stand
     /// within <see cref="MobConfig.MobLocalCapRadiusBlocks"/> of it, so one cave or island never fills with the
-    /// whole world's share. A pack asks at its leader, so it stops growing once the spot is crowded. Nothing spawns
-    /// naturally inside a desert pyramid or a Lost Garden: their halls read as cave floor, but each raises only its
-    /// own.</summary>
+    /// whole world's share. A pack asks at its leader, so it stops growing once the spot is crowded. Nothing hostile spawns
+    /// naturally inside a desert pyramid, nor anything at all in a Lost Garden (<see cref="IsClosedToNature"/>): their
+    /// halls read as cave floor, but each raises only its own.</summary>
     public bool AllowsNaturalSpawnAt(Vector3 at)
     {
         if (!AllowsNaturalSpawn || PyramidPlacement.TryFindHolding(at, out _)) return false;
-        var (x, y, z) = at.BlockCell();
-        if (GardenPlacement.TryFindHolding(x, y, z, out _)) return false;
+        if (IsClosedToNature(at)) return false;
         var crowd = 0;
         for (var i = 0; i < _populations.Count; i++)
         {
@@ -86,6 +85,15 @@ public sealed class MobCaps
             if (crowd >= MobConfig.MobLocalCap) return false;
         }
         return true;
+    }
+
+    /// <summary>Whether <paramref name="at"/> lies in a Lost Garden (its hill and all of its dungeon), where no spawner
+    /// places anything, hostile or not: every natural spawn asks this at the spot of each body, a pack's every member
+    /// included. A forced spawn (the garden's own garrisons, bosses and what its water brings back) never does.</summary>
+    public static bool IsClosedToNature(Vector3 at)
+    {
+        var (x, y, z) = at.BlockCell();
+        return GardenPlacement.TryFindHolding(x, y, z, out _);
     }
 
     /// <summary>Whether the wildlife spawner may add an animal: fewer than the wildlife cap are alive, the
