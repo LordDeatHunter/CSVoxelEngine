@@ -1,6 +1,6 @@
-"""Placeholder art for the frost lands (USER_TODO.md "Frost lands"): the fur pelt block tile, drawn here, and the
-yeti gear's item sprites, each a recolor of an existing sprite that maps every opaque pixel's luminance rank onto a
-small fixed ramp (separated steps, no blends), plus the hearth stone, drawn here.
+"""Placeholder art for the frost lands (USER_TODO.md "Frost lands"): the fur pelt block tile and the hearth
+stone, drawn here, and the frost bolt, a recolor of an existing sprite that maps every opaque pixel's luminance rank onto
+a small fixed ramp (separated steps, no blends). The yeti fur gear has its own script (generate-fur-gear-art.py).
 The yeti claw dagger was one of them, off the fang dagger's old sprite; that one is drawn anew, so the claw keeps its PNG.
 
 Run from the repository root: python tools/generate-frost-lands-art.py
@@ -157,9 +157,6 @@ def hearth_stone_sprite():
 
 def main():
     fur_pelt_tile()
-    recolor("leather_cap", FUR, "yeti_fur_hood")
-    recolor("leather_tunic", FUR, "yeti_fur_cloak")
-    recolor("leather_boots", FUR, "snow_boots")
     hearth_stone_sprite()
     recolor("firebolt", COLD[1:], "frost_bolt")
     frost_stalker_model()

@@ -15,6 +15,8 @@ import math
 import sys
 from pathlib import Path
 
+from PIL import Image
+
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("mob_rig_kit", HERE / "mob_rig_kit.py")
 mob = importlib.util.module_from_spec(_spec)
@@ -23,6 +25,7 @@ kit, ramp, hash2, pick = mob.kit, mob.ramp, mob.hash2, mob.pick
 cross, dot, unit = kit.cross, kit.dot, kit.unit
 
 MODELS = mob.ASSETS / "models" / "armor"
+SPRITES = mob.ASSETS / "textures" / "items"
 DENSITY = 4  # four texels to a model unit, as the player's own body and clothes
 SKIN = 256
 
@@ -145,7 +148,7 @@ def both(bone):
 
 def yeti_fur_hood(rig):
     # The lining encloses the head; its front face is the dark rim round the player's own
-    rig.loft("lining", "Head", [mob.quad((0, 22.25, 0.55), 4.12, 3.85), mob.quad((0, 27.6, 0.6), 4.3, 3.9),
+    rig.loft("lining", "Head", [mob.quad((0, 21.93, 0.55), 4.12, 3.85), mob.quad((0, 27.6, 0.6), 4.3, 3.9),
                                 mob.quad((0, 29.7, 0.75), 3.7, 3.65), mob.quad((0, 30.5, 1.2), 2.3, 2.4)],
              lambda t: leather(1, 1)(t) if t.nz < -0.7 else under_fur(1)(t))
     for s in (1, -1):
@@ -186,7 +189,7 @@ def ruff(rig):
 
 def yeti_fur_cloak(rig):
     # A leather jerkin shows down the front, between the cloak's two edges
-    rig.box("jerkin", "Torso", (-4.27, 12.04, -2.29), (4.27, 21.86, 2.29), leather(2))
+    rig.box("jerkin", "Torso", (-4.27, 11.94, -2.29), (4.27, 21.86, 2.29), leather(2))
     # The hanging back: leather inside, flaring off the hips
     rig.loft("back", "Torso", [mob.quad((0, 21.4, 2.45), 4.4, 0.45), mob.quad((0, 14.2, 2.75), 4.45, 0.4),
                                mob.quad((0, 11.5, 3.5), 4.5, 0.35)],
@@ -218,6 +221,8 @@ def yeti_fur_cloak(rig):
 def collar(rig):
     """A thick roll of fur on the shoulders, under the chin and round the nape."""
     rig.loft("collar", "Torso", [mob.quad((0, 20.7, 0.25), 4.5, 3.1), mob.quad((0, 22.2, 0.3), 3.7, 3.2)], under_fur(8))
+    # The nape stands up inside the hood, so no neck shows between the two when the head bows
+    rig.box("nape", "Torso", (-3.5, 21.6, 3.46), (3.5, 24.1, 4.17), under_fur(9), top=0.9)
     row(rig, "Torso", (3.9, 22.15, 3.35), (-3.9, 22.15, 3.35), 4, (0, -1, 0.35), (0, 0.35, 1), 2.7, 2.2, 1.0, 80, 0.2)
     for s in (1, -1):
         row(rig, "Torso", (s * 3.75, 22.2, -2.6), (s * 3.75, 22.2, 3.2), 3, (s * 0.75, -1, 0), (s, 0.75, 0), 2.2, 2.2, 0.8,
@@ -268,6 +273,156 @@ def snow_boots(rig):
             row(rig, leg, (s * -0.05, y, -1.9), (s * -0.05, y, 1.9), 2, (0, -1, 0), (-s, 0, 0), length, 2.0, 0.42, seed + 9 + s)
 
 
+# ---- the icons -----------------------------------------------------------------------------------
+
+class Icon:
+    """A 32x32 sprite in the two ramps. Shapes are painted back to front; the outline comes last, in the darkest shade of
+    whatever it borders."""
+
+    def __init__(self):
+        self.cells = {}
+
+    def shape(self, inside, shade, swatches=LEATHER):
+        for y in range(1, 31):
+            for x in range(1, 31):
+                if inside(x + 0.5, y + 0.5):
+                    self.cells[x, y] = swatches, max(1, min(len(swatches) - 1, shade(x, y)))
+
+    def lock(self, x, y, angle, length, width, seed, lift=0):
+        """A lock from its root at an angle (0 hangs down, 90 points right), shaded like the model's."""
+        ax, ay = math.sin(math.radians(angle)), math.cos(math.radians(angle))
+
+        def place(px, py):
+            dx, dy = px - x, py - y
+            return (dx * ax + dy * ay) / length, dx * ay - dy * ax
+
+        def inside(px, py):
+            down, across = place(px, py)
+            half = width / 2 * (1 if down < 0.5 else 1 - (down - 0.5) * 1.5)
+            return -0.08 <= down <= 1 and abs(across) <= half
+
+        def shade(cx, cy):
+            down, across = place(cx + 0.5, cy + 0.5)
+            lit = across / width * 2 * (0.7 * ax - 0.7 * ay)  # toward the upper left
+            tone = 1 + step(down, 0.06, 0.24)
+            if down > 0.24:
+                tone += (lit > -0.1) - (lit < -0.42) + (lit > 0.32 and 0.5 < down < 0.85)
+            return tone + lift
+        # Its shadow on the fur it hangs over parts it from its neighbors
+        for x_, y_ in list(self.cells):
+            swatches, tone = self.cells[x_, y_]
+            if swatches is FUR and inside(x_ - 0.5, y_ - 0.5):
+                self.cells[x_, y_] = FUR, min(tone, 2)
+        self.shape(inside, shade, FUR)
+
+    def lay(self, part, tone):
+        """Lays another drawing over this one, with a dark line where it passes in front."""
+        for x, y in part.cells:
+            for c in ((x, y - 1), (x - 1, y), (x + 1, y), (x, y + 1)):
+                if c in self.cells and c not in part.cells:
+                    self.cells[c] = self.cells[c][0], tone
+        self.cells.update(part.cells)
+
+    def png(self):
+        image = Image.new("RGBA", (32, 32), kit.CLEAR)
+        for (x, y), (swatches, tone) in self.cells.items():
+            image.putpixel((x, y), swatches[tone])
+        for y in range(32):
+            for x in range(32):
+                near = [self.cells[c] for c in ((x, y - 1), (x - 1, y), (x + 1, y), (x, y + 1)) if c in self.cells]
+                if (x, y) not in self.cells and near:
+                    image.putpixel((x, y), near[0][0][0])
+        out = io.BytesIO()
+        image.save(out, "PNG", optimize=False)
+        return out.getvalue()
+
+
+def hem(icon, x0, x1, y, count, length, width, seed, fan=0.0, lift=0, bow=0.0):
+    """A row of hanging locks; fan spreads its ends outward, bow drops them."""
+    for n in range(count):
+        k = (n + 0.5) / count * 2 - 1
+        icon.lock((x0 + x1) / 2 + k * (x1 - x0) / 2, y + bow * k * k, k * fan, length * (0.88 + hash2(n, seed, 3) % 4 * 0.08),
+                  width, seed * 17 + n, lift)
+
+
+def hood_icon():
+    icon = Icon()
+    # The sides of the hood and its crown, then the lining and the ruff round it
+    hem(icon, 5.5, 26.5, 16, 4, 13, 7, 3, fan=5)
+    icon.shape(lambda x, y: ((x - 16) / 12) ** 2 + ((y - 14.5) / 12) ** 2 < 1, lambda x, y: 2, FUR)
+    for n, angle in enumerate((250, 110, 226, 134, 204, 156, 180)):
+        a = math.radians(angle)
+        icon.lock(16 + math.sin(a) * 5.5, 15.5 + math.cos(a) * 6, angle, 8, 7, 50 + n)
+    icon.shape(lambda x, y: abs(x - 16) < 6 and 14 < y < 26, lambda x, y: 1 + (y > 22) + (y > 22 and x < 14))
+    ruff_part = Icon()
+    for n, angle in enumerate((60, 300, 84, 276, 108, 252, 132, 228, 156, 204, 180)):
+        a = math.radians(angle)
+        ruff_part.lock(16 + math.sin(a) * 4.6, 17.6 + math.cos(a) * 6, angle, 4.6, 4.6, 80 + n, lift=1)
+    icon.lay(ruff_part, 1)
+    # The thong that closes it under the chin
+    for s in (-1, 1):
+        icon.shape(lambda x, y: abs(x - 16 - s * (1.0 + (y - 25) * 0.35)) < 1.0 and 25 < y < 30, lambda x, y: 3 if s < 0 else 2)
+    icon.shape(lambda x, y: abs(x - 16) < 2 and 24 < y < 27, lambda x, y: 4 if y < 25 or x < 15 else 3)
+    return icon
+
+
+def cloak_icon():
+    icon = Icon()
+    icon.shape(lambda x, y: abs(x - 16) < 8 and 7 < y < 27, lambda x, y: 1 if y > 24 or x > 16 else 2)
+    for s in (-1, 1):
+        # The sleeve's leather edge under its fur
+        icon.shape(lambda x, y: abs(x - 16 - s * 10.6) < 3.2 and 13 < y < 20, lambda x, y: 3 if y < 18 and x < 16 + s * 10.6 else 2)
+    for y, length in ((18, 11), (11.5, 10.5)):
+        for s in (-1, 1):
+            for n, x in enumerate((7.6, 4.2)):
+                icon.lock(16 + s * x, y - n, s * (4 - n * 4), length, 4.8, 5 + n)
+    for s in (-1, 1):
+        for n, (x, y, angle, length) in enumerate(((8.6, 7.5, 6, 10.5), (12, 7.5, 12, 10), (9.6, 4.5, 26, 8.5))):
+            icon.lock(16 + s * x, y, s * angle, length, 5.6, 30 + n)
+    for y in (14, 19):
+        icon.shape(lambda x, cy: abs(x - 16) < 3 and y < cy < y + 2, lambda x, cy: 3)
+        icon.shape(lambda x, cy: abs(x - 16) < 1.1 and y - 0.6 < cy < y + 3, lambda x, cy: 4 if x < 16 or cy < y + 1 else 3)
+    # The collar, over the dark of the neck
+    icon.shape(lambda x, y: ((x - 16) / 6) ** 2 + ((y - 4.5) / 3) ** 2 < 1, lambda x, y: 1)
+    for n, (x, y, angle) in enumerate(((7, 2.6, 24), (4.6, 4.4, 12), (1.8, 6, 2))):
+        for s in (-1, 1):
+            icon.lock(16 + s * x, y, s * angle, 7.4, 5.4, 60 + n, lift=1)
+    return icon
+
+
+def boots_icon():
+    whole = Icon()
+    for ox, oy, dim in ((12, -4, -1), (0, 2, 0)):
+        icon = Icon()
+
+        def height(x):  # the top of the foot, falling to a round toe
+            return 20.5 + max(0.0, 9 - x) ** 1.3 * 0.42
+
+        def leather(x, y):
+            x, y = x + 0.5 - ox, y + 0.5 - oy
+            deep = y - height(x)
+            tone = 2 + (x < 12) - (x > 14.5)
+            if x < 10 and 0 <= deep < 1.6:
+                tone = 4
+            elif y > 24 or x > 8 and hash2(int(y) // 2, 1) % 3 == 0 and x > 10:
+                tone -= 1
+            return tone + dim
+        icon.shape(lambda x, y: 7 < x - ox < 16 and 11 < y - oy < 26, leather)
+        icon.shape(lambda x, y: 1.5 < x - ox < 16 and height(x - ox) < y - oy < 26, leather)
+        icon.shape(lambda x, y: 1.5 < x - ox < 16.4 and 26 <= y - oy < 28 and not (9 < x - ox < 11 and y - oy > 27), lambda x, y: 1)
+        # The thong round the ankle, tied in front
+        icon.shape(lambda x, y: 6.6 < x - ox < 16.4 and 18 < y - oy < 20, lambda x, y: (4 if x - ox < 9 else 3) + dim)
+        icon.shape(lambda x, y: 6 < x - ox < 17 and 3 < y - oy < 8, lambda x, y: 2 + dim, FUR)
+        for y, length, reach in ((8, 8.5, 0), (3.2, 8.2, 0.8)):
+            for n, x in enumerate((14.8 + reach, 8 - reach, 11.4)):
+                icon.lock(ox + x, oy + y, (x - 11.4) * 2.2, length - (n == 1) * 0.8, 5, 40 + n, lift=dim)
+        whole.lay(icon, 0)
+    return whole
+
+
+ICONS = {"yeti_fur_hood": hood_icon, "yeti_fur_cloak": cloak_icon, "snow_boots": boots_icon}
+
+
 # ---- output ---------------------------------------------------------------------------------------
 
 PIECES = {yeti_fur_hood: ("Head",), yeti_fur_cloak: ("Torso", "UpperArm*"), snow_boots: ("Shin*",)}
@@ -290,6 +445,8 @@ def model(build, parts):
 def outputs():
     for build, parts in PIECES.items():
         yield MODELS / (build.__name__ + ".bbmodel"), model(build, parts)
+    for name, draw in ICONS.items():
+        yield SPRITES / (name + ".png"), draw().png()
 
 
 def main():
