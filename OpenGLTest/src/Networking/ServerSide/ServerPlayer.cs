@@ -110,6 +110,9 @@ public sealed class ServerPlayer : IMobTarget
     /// </summary>
     public CastPacing Casting { get; } = new();
 
+    /// <summary>The server's clock of the blade this player holds raised for a heavy blow.</summary>
+    public BladeCharge BladeCharge { get; } = new();
+
     private double _lastAttackAt = double.NegativeInfinity;
     // The last attack that landed, which paces the next (a sword swing waits for the one before it)
     private NetAttackKind _lastAttackKind;
@@ -141,6 +144,8 @@ public sealed class ServerPlayer : IMobTarget
             return false;
         _lastAttackAt = now;
         _lastAttackKind = kind;
+        // Whatever struck, no blade is held up any more
+        BladeCharge.Lower();
         // A scythe's sweep owes its harvest, cut as it lands (TryReap)
         _reapOwed = kind == NetAttackKind.ScytheReap;
         return true;

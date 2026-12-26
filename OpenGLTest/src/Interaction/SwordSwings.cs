@@ -46,21 +46,23 @@ public static class SwordSwings
     public static bool IsCone(SwordSwing swing) => swing is SwordSwing.Chop or SwordSwing.Heavy;
 
     /// <summary>What the swing's knockback is, as a multiple of a punch's shove: the chop throws its
-    /// target back hardest.</summary>
-    public static float ShoveFactor(SwordSwing swing) => swing switch
+    /// target back hardest, and a heavy blow grows from the cut's to its own with <paramref name="charge"/>, the share
+    /// of a full charge it was let go with.</summary>
+    public static float ShoveFactor(SwordSwing swing, float charge = 1f) => swing switch
     {
         SwordSwing.Chop => 2f,
-        SwordSwing.Heavy => 2.6f,
+        SwordSwing.Heavy => MathUtils.Lerp(ShoveFactor(SwordSwing.Cut), 2.6f, charge),
         SwordSwing.ScytheReap => ScytheConfig.ReapShoveFactor,
         _ => 1f,
     };
 
     /// <summary>The weight of the hit-stop a connecting swing asks for (0 a light swing, 1 the
-    /// heaviest; see <see cref="Juice.SwingHitStop.SecondsFor"/>): the chop lands like the slowest tool.</summary>
-    public static float HitStopWeight(SwordSwing swing) => swing switch
+    /// heaviest; see <see cref="Juice.SwingHitStop.SecondsFor"/>): the chop lands like the slowest tool,
+    /// and a heavy blow grows from the cut's to its own with <paramref name="charge"/>.</summary>
+    public static float HitStopWeight(SwordSwing swing, float charge = 1f) => swing switch
     {
         SwordSwing.Chop => 1f,
-        SwordSwing.Heavy => 1.4f,
+        SwordSwing.Heavy => MathUtils.Lerp(HitStopWeight(SwordSwing.Cut), 1.4f, charge),
         SwordSwing.ScytheReap => ScytheConfig.ReapHitStopWeight,
         _ => 0.4f,
     };

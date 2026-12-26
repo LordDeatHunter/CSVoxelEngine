@@ -1,3 +1,4 @@
+using System;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
@@ -23,6 +24,8 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
     private readonly ReapSwing _reap = new();
     // The per-swing latch that lands a combo swing's damage once, at its impact frame
     private bool _landed;
+    // The share of a full charge the heavy blow in flight was let go with
+    private float _heavyShare;
     // The blade the state above belongs to: another one in hand starts over
     private ushort _bladeId;
 
@@ -85,7 +88,7 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
             justPressed = false;
         }
         var step = _press.Update(deltaTime, justPressed, isHolding, heavy: null, canCharge: false);
-        if (step == HeavyChargeStep.Tap ? _slice.Click() : step == HeavyChargeStep.Early && _slice.Press())
+        if (step == HeavyChargeStep.Tap ? _slice.Click() : step == HeavyChargeStep.Late && _slice.Press())
             StartSlice(blade);
 
         if (!_slice.Active)
@@ -129,7 +132,7 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
         if (!_landed && Player.SwordProgress >= PlayerModel.SwordImpactProgress(swing))
         {
             _landed = true;
-            LandSword(blade, swing, player);
+            LandSword(blade, swing, player, swing == SwordSwing.Heavy ? _heavyShare : 0f);
         }
 
         if (!Player.IsSwordSwinging && _sword.Advance())
@@ -138,9 +141,9 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
 
     /// <summary>
     /// Tells the sword's clicks from its holds (<see cref="HeavyCharge"/>): a click goes to the chain; a hold raises the
-    /// blade (slowing the walk) once no swing is playing and while the player can pay the blow, and a release once it has
-    /// charged brings the heavy blow down, paid from stamina. A hold let go before that lowers the blade and starts the
-    /// chain over, or does nothing while a swing still plays, so it never adds a combo swing.
+    /// blade (slowing the walk) once no swing is playing and while the player can pay the full blow, and a release then
+    /// always brings the heavy blow down (<see cref="BringDown"/>). A hold let go before the blade went up starts the chain
+    /// over, or does nothing while a swing still plays, so it never adds a combo swing.
     /// </summary>
     private void UpdatePress(HeavyProfile? heavy, bool justPressed, bool isHolding, float deltaTime)
     {
@@ -156,20 +159,36 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
                 Player.StartSwordCharge();
                 RaiseHeavyCharge(lowered: false);
                 break;
-            case HeavyChargeStep.Heavy when stamina?.TrySpend(heavy!.StaminaCost, free) != false && _sword.BeginHeavy():
-                Player.ReleaseSwordCharge();
-                PlaySwoosh();
-                _landed = false;
+            case HeavyChargeStep.Heavy:
+                BringDown(heavy!, free ? null : stamina);
                 break;
             case HeavyChargeStep.Tap:
                 if (_sword.Click()) StartSword();
                 break;
-            case HeavyChargeStep.Heavy:
-            case HeavyChargeStep.Early:
-                LowerBlade();
+            case HeavyChargeStep.Late:
                 if (_sword.Restart()) StartSword();
                 break;
         }
+    }
+
+    /// <summary>
+    /// Lets the raised blade go: the heavy blow comes down as strong as the share of its charge
+    /// (<see cref="HeavyProfile.DamageFactorAt"/>), which costs <paramref name="stamina"/> (null for a player who pays
+    /// nothing) the same share of the full blow. A pool that ran low while charging (a jump) weakens the blow to what it
+    /// can still pay instead of refusing it. The animation plays on from wherever the rising blade is.
+    /// </summary>
+    private void BringDown(HeavyProfile heavy, PlayerStamina? stamina)
+    {
+        _heavyShare = _press.Share;
+        if (stamina != null)
+        {
+            _heavyShare = MathF.Min(_heavyShare, heavy.AffordableShare(stamina.Current));
+            stamina.Drain(heavy.StaminaCostAt(_heavyShare));
+        }
+        _sword.BeginHeavy();
+        Player.ReleaseSwordCharge();
+        PlaySwoosh();
+        _landed = false;
     }
 
     /// <summary>
@@ -212,10 +231,12 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
         _landed = false;
     }
 
-    private void LandSword(Item blade, SwordSwing swing, PlayerContext player) =>
-        leftClick.LandSwing(player, NetAttacks.OfSword(swing), Combat.SwordDamage(blade, swing, DamageFactor(player)),
-            SwordSwings.MaxTargets(swing), SwordSwings.IsCone(swing),
-            MobConfig.SlimePunchShoveSpeed * SwordSwings.ShoveFactor(swing), SwordSwings.HitStopWeight(swing));
+    // The charge share is a heavy blow's; every other swing has none
+    private void LandSword(Item blade, SwordSwing swing, PlayerContext player, float charge = 0f) =>
+        leftClick.LandSwing(player, NetAttacks.OfSword(swing),
+            Combat.SwordDamage(blade, swing, DamageFactor(player), charge), SwordSwings.MaxTargets(swing),
+            SwordSwings.IsCone(swing), MobConfig.SlimePunchShoveSpeed * SwordSwings.ShoveFactor(swing, charge),
+            SwordSwings.HitStopWeight(swing, charge), charge);
 
     private void PlaySwoosh() => world.Sounds.Play(SfxLibrary.SwooshGroup);
 
@@ -237,7 +258,8 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
         Player.CancelSwordCharge();
     }
 
-    // A connected client tells the server the blade went up or came down unstruck, so the others see it (cosmetic)
+    // A connected client tells the server the blade went up or came down unstruck: the others see it, and the server
+    // times the charge from it
     private void RaiseHeavyCharge(bool lowered)
     {
         if (clientMode)

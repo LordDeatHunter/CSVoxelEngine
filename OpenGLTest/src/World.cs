@@ -1296,7 +1296,7 @@ public class World
 
     /// <summary>Lands one of <paramref name="player"/>'s sword swings (see
     /// <see cref="LeftClickAction.SwordFor"/>); public for the dedicated server.</summary>
-    public int SwordFor(PlayerContext player, SwordSwing swing) => LeftClick.SwordFor(player, swing);
+    public int SwordFor(PlayerContext player, SwordSwing swing, float charge) => LeftClick.SwordFor(player, swing, charge);
 
     /// <summary>Releases a throw of <paramref name="player"/>'s selected throwable (see
     /// <see cref="ThrowAction.ThrowFor"/>); public for the dedicated server.</summary>

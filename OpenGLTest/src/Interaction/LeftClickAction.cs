@@ -368,13 +368,15 @@ internal sealed class LeftClickAction
     /// <summary>
     /// Lands one of <paramref name="player"/>'s sword swings (<see cref="SwordSwings"/>: the cut and
     /// back cut on the nearest few mobs in the forward hemisphere, the chop on the one under the
-    /// aim), each with a clear line of sight. Returns how many were struck.
+    /// aim), each with a clear line of sight. A heavy blow is as strong as <paramref name="charge"/>, the share of a
+    /// full charge it had. Returns how many were struck.
     /// </summary>
-    internal int SwordFor(PlayerContext player, SwordSwing swing)
+    internal int SwordFor(PlayerContext player, SwordSwing swing, float charge)
     {
         if (!IsPlaying) return 0;
         CutSwingBlocks(player, player.ViewDirection, SwordSwings.IsCone(swing));
-        return ApplySwordDamage(player.Eye, player.ViewDirection, HeldItem(player.Inventory), swing, player.Health, GearDamage(player.Inventory));
+        return ApplySwordDamage(player.Eye, player.ViewDirection, HeldItem(player.Inventory), swing, charge, player.Health,
+            GearDamage(player.Inventory));
     }
 
     /// <summary>
@@ -1069,15 +1071,16 @@ internal sealed class LeftClickAction
     /// since the server's verdict comes back far too late for a freeze that has to start with the
     /// swing) with its hit sparks. A connecting swing holds at the impact for the hit-stop of
     /// <paramref name="hitStopWeight"/> and flashes the hit marker; it still ends on time, so the combo's
-    /// next swing is never delayed.
+    /// next swing is never delayed. <paramref name="charge"/> is the share of a full charge a heavy blow had, 0 for any
+    /// other swing.
     /// </summary>
     internal void LandSwing(PlayerContext player, NetAttackKind kind, int damage, int maxTargets, bool cone,
-        float shoveSpeed, float hitStopWeight)
+        float shoveSpeed, float hitStopWeight, float charge = 0f)
     {
         bool connected;
         if (_clientMode)
         {
-            _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, kind));
+            _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, kind, charge));
             connected = HasBladeTarget(player.Eye, _selectedAimDirection, cone, HeldItem(), out var predicted);
             if (connected) Strikes.SpawnHitSparks(predicted.Mob, player.Eye, HeldItem(), predicted.At);
         }
@@ -1085,7 +1088,7 @@ internal sealed class LeftClickAction
         {
             CutSwingBlocks(player, _selectedAimDirection, cone);
             connected = StrikeNearest(player.Eye, _selectedAimDirection, damage, maxTargets, cone, shoveSpeed, player.Health,
-                ShrapnelFor(HeldItem(), player.Health), HeldItem(), BlowOf(kind)) > 0;
+                ShrapnelFor(HeldItem(), player.Health), HeldItem(), BlowOf(kind, charge)) > 0;
         }
 
         if (!connected) return;
@@ -1109,11 +1112,12 @@ internal sealed class LeftClickAction
     /// <paramref name="held"/>: the nearest mobs the swing reaches (<see cref="SwordSwings"/>) with an
     /// unobstructed line of sight each take its damage and its shove. Returns how many were struck.
     /// </summary>
-    private int ApplySwordDamage(Vector3 origin, Vector3 direction, Item? held, SwordSwing swing, PlayerHealth? striker,
-        float damageFactor = 1f) =>
-        StrikeNearest(origin, direction, Combat.SwordDamage(held, swing, damageFactor), SwordSwings.MaxTargets(swing),
-            SwordSwings.IsCone(swing), MobConfig.SlimePunchShoveSpeed * SwordSwings.ShoveFactor(swing), striker,
-            ShrapnelFor(held, striker), held, swing == SwordSwing.Heavy ? MobBlow.Heavy : MobBlow.Melee);
+    private int ApplySwordDamage(Vector3 origin, Vector3 direction, Item? held, SwordSwing swing, float charge,
+        PlayerHealth? striker, float damageFactor) =>
+        StrikeNearest(origin, direction, Combat.SwordDamage(held, swing, damageFactor, charge),
+            SwordSwings.MaxTargets(swing), SwordSwings.IsCone(swing),
+            MobConfig.SlimePunchShoveSpeed * SwordSwings.ShoveFactor(swing, charge), striker,
+            ShrapnelFor(held, striker), held, BlowOf(NetAttacks.OfSword(swing), charge));
 
     /// <summary>
     /// Strikes the nearest <paramref name="maxTargets"/> mobs a swing from <paramref name="origin"/> along
@@ -1150,8 +1154,10 @@ internal sealed class LeftClickAction
         }
     }
 
-    // What a swing is to a mob's guard: the heavy blow breaks it, every other swing is an ordinary melee blow
-    private static MobBlow BlowOf(NetAttackKind kind) => kind == NetAttackKind.SwordHeavy ? MobBlow.Heavy : MobBlow.Melee;
+    // What a swing is to a mob's guard: the fully charged heavy blow breaks it, one let go early and every other swing
+    // is an ordinary melee blow
+    private static MobBlow BlowOf(NetAttackKind kind, float charge) =>
+        kind == NetAttackKind.SwordHeavy && charge >= 1f ? MobBlow.Heavy : MobBlow.Melee;
 
     /// <summary>Whether a blade swing from <paramref name="origin"/> along <paramref name="direction"/> would
     /// strike anything: some mob it goes to (<see cref="Combat.GatherTargets"/>; the punch cone when <paramref name="cone"/>,

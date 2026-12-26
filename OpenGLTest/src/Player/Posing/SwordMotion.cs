@@ -155,7 +155,7 @@ internal static class SwordMotion
 
     // The heavy blow: the chop's straight overhead line, with a deeper drop and lean. Its wind-up is the charge: the
     // blade rises over it and holds at the top (ChargeHoldProgress) for as long as the charge lasts, then the release
-    // brings it down in one short, hard strike and the body stays folded over the blow for a long beat.
+    // (which, made before the top, lets it finish rising) brings it down in one short, hard strike and the body stays folded over the blow for a long beat.
     private static readonly Shape Heavy = Chop with
     {
         Duration = 1.0f, WindupEnd = 0.35f, WindupReach = 0.9f, Impact = 0.45f, StrikeEnd = 0.51f, HoldEnd = 0.75f,

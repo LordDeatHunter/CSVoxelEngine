@@ -76,8 +76,9 @@ public enum NetIntentKind : byte
     UseCharge = 16,
 
     /// <summary>The player raised a blade for a heavy blow (<see cref="WorldIntent.Slot"/> 0) or lowered it without
-    /// bringing it down (1): purely cosmetic, the server only shows the others the raised blade; the blow itself comes
-    /// as its own <see cref="Attack"/>. Edits no cell (protocol 104).</summary>
+    /// bringing it down (1): the server shows the others the raised blade and times the charge from it
+    /// (<see cref="ServerSide.BladeCharge"/>); the blow itself comes as its own <see cref="Attack"/>. Edits no cell
+    /// (protocol 104).</summary>
     HeavyCharge = 17,
 
     /// <summary>A bow's draw was let go in the hand <see cref="WorldIntent.Slot"/> names (1 the offhand) at
@@ -211,7 +212,8 @@ public enum NetAttackKind : byte
     /// <summary>The sword chain's overhead chop (<see cref="Interaction.SwordSwing.Chop"/>).</summary>
     SwordChop = 5,
     /// <summary>A sword's charged heavy blow (<see cref="Interaction.SwordSwing.Heavy"/>); only a sword with a heavy
-    /// attack makes it.</summary>
+    /// attack makes it. The intent carries the share of a full charge it was let go with
+    /// (<see cref="WorldIntent.Charge"/>), which the server caps by its own clock.</summary>
     SwordHeavy = 6,
     /// <summary>A scythe's one sweep (<see cref="Interaction.SwordSwing.ScytheReap"/>); only a scythe makes it.</summary>
     ScytheReap = 7,
@@ -230,7 +232,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.Use"/>: the cell the client aimed at, when it aimed at one
 /// (<see cref="HasCell"/>); only used to scope the correction the server sends back.</item>
 /// <item><see cref="NetIntentKind.Throw"/>: the charge, 0..1.</item>
-/// <item><see cref="NetIntentKind.Attack"/>: the attack kind.</item>
+/// <item><see cref="NetIntentKind.Attack"/>: the attack kind, and for a heavy blow its charge, 0..1.</item>
 /// <item><see cref="NetIntentKind.Respawn"/>: nothing beyond the eye and aim.</item>
 /// <item><see cref="NetIntentKind.Cast"/>: the staff's spell slot (<see cref="Slot"/>) and whether it is cast on the
 /// caster (<see cref="Material"/> 1, <see cref="OnSelf"/>).</item>
@@ -401,8 +403,10 @@ public readonly record struct WorldIntent(
     public static WorldIntent FishBait(Vector3 eye, Vector3 direction, ushort baitId) =>
         new(NetIntentKind.FishBait, eye, direction, Recipe: baitId);
 
-    public static WorldIntent AttackWith(Vector3 eye, Vector3 direction, NetAttackKind attack) =>
-        new(NetIntentKind.Attack, eye, direction, Attack: attack);
+    /// <summary><paramref name="charge"/> is the share of a full charge a <see cref="NetAttackKind.SwordHeavy"/> was let
+    /// go with; no other attack carries one.</summary>
+    public static WorldIntent AttackWith(Vector3 eye, Vector3 direction, NetAttackKind attack, float charge = 0f) =>
+        new(NetIntentKind.Attack, eye, direction, Attack: attack, Charge: charge);
 
     public static WorldIntent Respawn(Vector3 eye, Vector3 direction) =>
         new(NetIntentKind.Respawn, eye, direction);

@@ -10,7 +10,8 @@ namespace VoxelEngine.Tests.Interaction;
 
 /// <summary>
 /// The blades' left click as the attack loop runs it, seen through the attacks a client sends as its swings land: a click
-/// let go in time goes on with the combo, a press held charges the sword's heavy blow and never adds a combo swing, and a
+/// let go in time goes on with the combo, a press held charges the sword's heavy blow, which any release then brings down as
+/// strong as its charge, and never adds a combo swing, and a
 /// blade without a heavy blow never chains while the button is held.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -23,6 +24,8 @@ public sealed class BladeAttackTests : IDisposable
 
     private readonly World _world;
     private readonly List<NetAttackKind> _landed = [];
+    // The charge each heavy blow landed with
+    private readonly List<float> _charges = [];
 
     public BladeAttackTests()
     {
@@ -33,7 +36,9 @@ public sealed class BladeAttackTests : IDisposable
         _world.Camera.TestTeleport(new Vector3(0.5f, 300f, 0.5f), yaw: -90f, pitch: 0f);
         _world.IntentRaised += intent =>
         {
-            if (intent.Kind == NetIntentKind.Attack) _landed.Add(intent.Attack);
+            if (intent.Kind != NetIntentKind.Attack) return;
+            _landed.Add(intent.Attack);
+            if (intent.Attack == NetAttackKind.SwordHeavy) _charges.Add(intent.Charge);
         };
     }
 
@@ -99,6 +104,7 @@ public sealed class BladeAttackTests : IDisposable
         Assert.Equal([NetAttackKind.SwordCut], _landed);
         Run(4f, holding: false);
         Assert.Equal([NetAttackKind.SwordCut, NetAttackKind.SwordHeavy], _landed);
+        Assert.Equal([1f], _charges);
     }
 
     [Fact]
@@ -113,7 +119,7 @@ public sealed class BladeAttackTests : IDisposable
     }
 
     [Fact]
-    public void AChargeLetGoTooEarlyStartsTheChainOverRatherThanGoingOnWithIt()
+    public void AChargeLetGoEarlyStrikesTheHeavyBlowRatherThanGoingOnWithTheChain()
     {
         Hold("iron_sword");
         Click();
@@ -122,7 +128,40 @@ public sealed class BladeAttackTests : IDisposable
         Run(CombatConfig.HeavyTapSeconds + 0.05f, holding: true);
         Assert.True(_world.Player.IsChargingSword);
         Run(4f, holding: false);
-        Assert.Equal([NetAttackKind.SwordCut, NetAttackKind.SwordCut], _landed);
+        Assert.Equal([NetAttackKind.SwordCut, NetAttackKind.SwordHeavy], _landed);
+        Assert.InRange(Assert.Single(_charges), 0f, 0.99f);
+    }
+
+    [Fact]
+    public void ALongerHoldLandsAMoreChargedBlowThatCostsMoreStamina()
+    {
+        Hold("iron_sword");
+        var stamina = _world.Camera.Stamina!;
+        var spent = new List<float>();
+        foreach (var share in new[] { 0.1f, 0.5f, 1.2f })
+        {
+            stamina.Refill();
+            Run(CombatConfig.HeavyTapSeconds + share * ContentRegistry.RequireItem("iron_sword").Heavy!.ChargeSeconds, holding: true);
+            Run(4f, holding: false);
+            spent.Add(stamina.Max - stamina.Current);
+        }
+        Assert.Equal(3, _charges.Count);
+        Assert.True(_charges[0] < _charges[1] && _charges[1] < _charges[2], string.Join(", ", _charges));
+        Assert.True(spent[0] < spent[1] && spent[1] < spent[2], string.Join(", ", spent));
+    }
+
+    [Fact]
+    public void ABlowThePoolCanNoLongerPayInFullComesDownWeakerInsteadOfNotAtAll()
+    {
+        Hold("iron_sword");
+        var stamina = _world.Camera.Stamina!;
+        Run(ChargeSeconds("iron_sword") + 0.1f, holding: true);
+        Assert.True(_world.Player.IsChargingSword);
+        stamina.Drain(stamina.Current - ContentRegistry.RequireItem("iron_sword").Heavy!.StaminaCost * 0.5f);
+        Run(4f, holding: false);
+        Assert.Equal([NetAttackKind.SwordHeavy], _landed);
+        Assert.InRange(Assert.Single(_charges), 0.01f, 0.99f);
+        Assert.Equal(0f, stamina.Current, 3);
     }
 
     [Fact]

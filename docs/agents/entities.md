@@ -344,11 +344,18 @@ charges on such a hold, at once when idle and as soon as the swing still playing
 from there): the blade goes up overhead
 (`PlayerModel.StartSwordCharge`, which holds the `SwordSwing.Heavy` swing at the top of its wind-up,
 `SwordMotion.ChargeHoldProgress`) while the stamina could pay the blow, slowing the walk to
-`HeavyChargeMoveFactor` (`Camera.ChargingHeavy`), and a release once `chargeSeconds` have charged brings it down
-(`SwordCombo.BeginHeavy`, `ReleaseSwordCharge`, stamina paid) on up to `SwordSwings.HeavyTargets` mobs in the punch
-cone at the blade's damage factor (`Combat.SwordDamage`) with the biggest shove and hit-stop; an early release lowers it
-and starts the chain over at the cut, and a hold let go while a swing still plays does nothing. The chain starts over at
-the cut after a heavy blow too (`BladeAttackTests`). A slice blade's `swingSeconds` sets its own swing
+`HeavyChargeMoveFactor` (`Camera.ChargingHeavy`), and a release while it is up always brings it down
+(`BladeAttack.BringDown`, `SwordCombo.BeginHeavy`, `ReleaseSwordCharge`) on up to `SwordSwings.HeavyTargets` mobs in the
+punch cone. *The blow is as strong as its charge*: the share of `chargeSeconds` it was held (`HeavyCharge.Share`, 0..1)
+raises its damage evenly from `CombatConfig.HeavyUnchargedDamageFactor` (an ordinary cut's worth) to the blade's
+`damageFactor` (`HeavyProfile.DamageFactorAt`, through `Combat.SwordDamage`), its shove and hit-stop from a cut's to the
+biggest of all (`SwordSwings`), and its stamina from nothing to `staminaCost`; a pool that ran low while charging weakens
+the blow to the share it can still pay. Only a full charge breaks a mob's guard (`LeftClickAction.BlowOf`). A blade let go
+before it reached the top finishes rising first, so nothing pops and the blow lands no sooner than its wind-up allows. A
+switched item or a raised guard lowers it unstruck. A hold let go before the blade went up starts the chain over at the
+cut, or does nothing while a swing still plays. The chain starts over at the cut after a heavy blow too
+(`BladeAttackTests`; `visual-examples/sword-early-release.json`). On the server `BladeCharge` caps the share a client
+claims (see "Attack" in `multiplayer.md`). A slice blade's `swingSeconds` sets its own swing
 length (`Combat.SliceSeconds`; the daggers swing quicker than the shared `PlayerModel.SliceDuration`), which the
 animation, the server's pacing and `WeaponPace` all read (`HeavyAttackTests`; DevStudio's `heavy` mode). A mob mid-attack (`Mob.IsMidAttack`: a rigged mob's attack or throw clip is playing) takes the damage but no shove, so a hit never knocks it out of reach of its own swing.
 

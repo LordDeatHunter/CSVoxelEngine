@@ -91,6 +91,11 @@ public static class CombatConfig
     /// click made as a swing ends still counts.</summary>
     public const float HeavyTapSeconds = 0.2f;
 
+    /// <summary>What a heavy blow let go the moment the blade went up deals, as a multiple of the blade's
+    /// <c>entityDamage</c>: an ordinary cut's worth, so with its slow swing it never beats simply clicking. The charge
+    /// raises it evenly from here to the blade's own <see cref="Items.HeavyProfile.DamageFactor"/>.</summary>
+    public const float HeavyUnchargedDamageFactor = 1f;
+
     /// <summary>The walk speed factor while a heavy blow is charging (no sprint).</summary>
     public const float HeavyChargeMoveFactor = 0.5f;
 
