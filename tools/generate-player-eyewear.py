@@ -295,7 +295,7 @@ def cat_eye(e):
 
 def sunglasses(e):
     frame = plastic()
-    dark = glass(218, 24.7, 26.6, tone=3.6, fade=-1.6, shine=235)
+    dark = glass(243, 24.7, 26.6, tone=3.6, fade=-1.6, shine=243)
     pair(e, [(0.85, 24.75), (2.1, 24.75), (2.6, 25.2), (2.75, 26.4), (2.5, 26.6), (0.75, 26.6), (0.52, 26.35), (0.6, 25.05)], 0.3, frame, dark)
     bridge(e, 26.2, frame, 0.32, 0.08, high=0.46)
     e.temples((2.95, 26.35, -4.2), frame, 0.5)
@@ -303,7 +303,7 @@ def sunglasses(e):
 
 def aviators(e):
     frame = metal()
-    tint = glass(190, 24.4, 26.6, tone=4.2, fade=-2.4, shine=220)
+    tint = glass(226, 24.4, 26.6, tone=4.0, fade=-2.4, shine=232)
     pair(e, [(1.2, 24.6), (2.1, 24.4), (2.75, 24.85), (2.9, 25.7), (2.65, 26.45), (0.7, 26.5), (0.5, 26.15), (0.62, 25.4)], 0.17, frame, tint)
     bridge(e, 25.75, frame, 0.45, 0.06, high=0.2)
     e.bar([[-0.72, 26.68, -4.42], [0.72, 26.68, -4.42]], (0.2, 0.2), frame, "brow_bar")
@@ -392,7 +392,7 @@ def eyepatch(e):
 
 
 def chain(e, path, count, paint):
-    """Links along a path, every other one turned."""
+    """Links along a path, every other one turned. One element, so that a cap hides all of it."""
     lengths = [math.dist(a, b) for a, b in zip(path, path[1:])]
 
     def at(share):
@@ -401,9 +401,15 @@ def chain(e, path, count, paint):
             if s <= length or b is path[-1]:
                 return [a[k] + (b[k] - a[k]) * s / length for k in range(3)]
             s -= length
+    first = len(e.parts)
     for n in range(count):
         a, b = at(n / count), at((n + 1.12) / count if n + 1 < count else 1)
-        e.bar([a, b], (0.1, 0.26) if n % 2 else (0.24, 0.12), paint, "link")
+        e.bar([a, b], (0.1, 0.26) if n % 2 else (0.24, 0.12), paint)
+    points, faces = [], []
+    for _, _, corners, sides, _ in e.parts[first:]:
+        faces += [(label, [i + len(points) for i in ids], along) for label, ids, along in sides]
+        points += corners
+    e.parts[first:] = [("chain", "Head", points, faces, paint)]
 
 
 def monocle(e):
@@ -414,9 +420,8 @@ def monocle(e):
     # The gallery, a small ledge the brow holds, and the eye the chain hangs from
     e.bar([[1.2, 26.92, -4.02], [2.0, 26.92, -3.98]], (0.42, 0.24), frame, "gallery")
     e.bar([[2.45, 24.82, -4.0], [2.72, 24.62, -3.94]], (0.2, 0.3), frame, "eye")
-    before = [[2.66, 24.6, -3.98], [2.86, 23.9, -4.0], [3.3, 23.35, -3.92], [3.75, 23.15, -3.55], [4.0, 23.15, SPLIT]]
-    chain(e, before, 8, metal(accent))
-    chain(e, [[4.0, 23.14, SPLIT + 0.02], [4.05, 23.4, -2.3], [4.0, 23.9, -1.5], [3.85, 24.6, -0.95]], 7, metal(accent))
+    chain(e, [[2.66, 24.6, -3.98], [2.86, 23.9, -4.0], [3.3, 23.35, -3.92], [3.75, 23.15, -3.55], [4.0, 23.15, -3.16], [4.05, 23.4, -2.3],
+              [4.0, 23.9, -1.5], [3.85, 24.6, -0.95]], 15, metal(accent))
 
 
 def scouter(e):
