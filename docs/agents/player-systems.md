@@ -13,7 +13,7 @@ its `LookLabelTop` over `BlockCubeCache`; a staged block shows the model, and wi
 cell is in), the name in red while the held item cannot mine
 it, and "Unknown" with a flat dark silhouette until its item has been obtained or the block was studied with the Codex
 Arcana (`LookLabel.Recognizes`); creative mode and a
-block with no item at all always know, and `X` adds id, state, sun/block light and cell debug lines
+block with no item at all or one its structure locks (`siteLocked`: nobody could take it yet) always know, and `X` adds id, state, sun/block light and cell debug lines
 (`LookLabel`, `LeftClickAction.LookAt`, `LookLabelTests`, `look-label.json`). With the Codex Arcana in hand the label of a
 block or mob gains one line (`LookLabelState.Aspects`, `LookAspects.For`): its aspects as icons with amounts once it
 is studied, a faint "Not studied yet" before; see "The Codex Arcana" in `arcana.md`. A station's status line may lead with an

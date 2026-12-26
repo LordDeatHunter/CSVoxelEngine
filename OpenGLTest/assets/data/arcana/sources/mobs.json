@@ -163,6 +163,12 @@
       "light": 12,
       "air": 4
     },
+    "mob/forest_ent": {
+      "growth": 24,
+      "earth": 12,
+      "time": 8,
+      "growth+": 8
+    },
     "mob/frog": {
       "water": 8,
       "growth": 8

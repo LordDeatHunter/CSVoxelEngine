@@ -76,10 +76,10 @@ public sealed class GardenWaterfallServerTests : IDisposable
             p.Room == room.Room.Index && p.State[0] == 1)), "the solved room was not told to everybody");
         Assert.DoesNotContain(_server.World.Drops, d => d.BlockId == WaterfallBlocks.KeyItem);
         Assert.Equal(0, player.Inventory.CountFor(WaterfallBlocks.KeyItem));
-        // The small key floats over the pool; at its edge the thrower takes it, and nothing opened by itself
+        // The small key floats over the pool; at its edge the thrower takes it, and no key gate opened by itself
         player.Position = GardenKeys.SpotOf(site, room.Room);
         _server.TickUntil(() => progress.KeysOn(room.Room.Floor) == 1, "the restored key never reached the floor's ring");
-        Assert.DoesNotContain(site.Layout.Links, l => progress.HasOpened(l.Index));
+        Assert.DoesNotContain(site.Layout.Links, l => l.Kind == GardenGateKind.Key && progress.HasOpened(l.Index));
 
         var carol = _server.Connect("Carol");
         _server.TickUntil(() => _server.InboxOf(carol).Puzzles.Exists(p => p.Room == room.Room.Index && p.State[0] == 1),

@@ -109,7 +109,8 @@ public sealed class FloorPuzzleTests
             {
                 var cell = new GardenCell(foot.U + du, foot.Y + dy, foot.V + dv);
                 var block = BlockAt(site, cell);
-                Assert.True(cell == root || block == BlockType.Air || BlockType.IsSolid(block),
+                // Crumbs lie flat on the ground before a hidden hole and pass for no plant
+                Assert.True(cell == root || block == BlockType.Air || block == GardenPuzzleBlocks.Crumbs || BlockType.IsSolid(block),
                     $"{BlockType.ById[block]?.Name} grows beside the root of {site.Key}");
             }
     });

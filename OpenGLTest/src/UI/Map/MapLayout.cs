@@ -17,7 +17,7 @@ internal static class MapLayout
     private const float ButtonGap = 12f;
     private static readonly Vector2 CenterButtonSize = new(130f, ButtonHeight);
     private static readonly Vector2 ShapeButtonSize = new(300f, ButtonHeight);
-    private static readonly Vector2 WaypointsButtonSize = new(190f, ButtonHeight);
+    private static readonly Vector2 WaypointsButtonSize = new(220f, ButtonHeight);
 
     /// <summary>The canvas point world XZ <paramref name="world"/> is drawn at.</summary>
     public static Vector2 ToCanvas(Vector2 world, Vector2 center, float zoom, Vector2 viewCenter) =>
