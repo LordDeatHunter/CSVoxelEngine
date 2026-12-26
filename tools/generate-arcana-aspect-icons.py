@@ -19,8 +19,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arcana_art_common as art  # noqa: E402
-from arcana_emblem_brush import (Emblem, color, curve, depth, ellipse, grain, grown, hexes, moved, outline, polygon,  # noqa: E402
-                                 rect, stroke, trimmed, where)
+from arcana_emblem_brush import (Emblem, color, curve, ellipse, grain, grown, hexes, moved, outline, polygon, rect,  # noqa: E402
+                                 stroke, trimmed, where)
 
 OUT_DIR = os.path.join(art.TEXTURES, "arcana", "aspects")
 DRAWN = {}
@@ -120,30 +120,20 @@ def earth(e):
 
 @aspect
 def air(e):
-    """Three gusts rolling over into curls, a leaf carried on one."""
-    ramp = hexes("4C7F80 79AAA2 A9CFC0 D5EADB F6FBEF")
-    dark, lit = color("1F4548"), color("3B6E70")
-    for path, width, end in (([(12.6, 23.4), (16, 23.4), (20.8, 23.4), (23.6, 25.6), (21.4, 28.4), (18, 27.8)], 2.6, 2.0),
-                             ([(4, 12.4), (10, 12.4), (16.4, 12), (20.4, 9), (19.4, 4.8), (15.6, 4.2), (14.6, 7.4)], 2.6, 2.0),
-                             ([(2.6, 18), (12, 18), (21, 17.8), (27.4, 15.2), (27.8, 11), (24.4, 9.4), (23.2, 12.4)], 3.4, 2.0)):
-        gust = stroke(path, width, end)
-        for x, y in gust:
-            up, down = (x, y - 1) not in gust, (x, y + 1) not in gust
-            along = (x - 3) / 26
-            pick = 4 if up and not down else (1 if down and not up else 3)
-            if along < 0.16:
-                pick -= 1
-            if x > 24 or (y < 8 and x > 18):
-                pick -= 1
-            e.fill({(x, y)}, ramp[max(0, pick)])
-        e.contour(dark, lit, gust)
-    leaf = hexes("33602B 4F8A35 78B24A A9D270")
-    blade = outline((2.4, 29, 1), (2.8, 24), (6, 21), (11.4, 20.6, 1), (11.2, 25), (8, 28.4))
-    e.fill(blade, leaf[1])
-    e.fill(blade & where(lambda x, y: x + y < 31), leaf[2])
-    e.fill(blade & where(lambda x, y: x + y < 31 and y < 23.4), leaf[3])
-    e.fill(blade & where(lambda x, y: abs(x * 0.94 + y - 31.4) < 0.6), leaf[0])
-    e.contour(color("1D3B22"), color("33602B"), blade)
+    """Three gusts rolling over into curls, in the pale colors of dawn."""
+    ramp = hexes("5A5670 8C86A0 C2B8C0 E8DCCB FFFFFF")
+    e.stamp(0, 0, ("................bb..............", "..............bbeeabb...........", ".............beeeeeeca..........",
+                   "............bcdddddeeca.........", "............bedbbbddeda.........", "............beaaaabdeeca.bbb....",
+                   "............bdea..aceecabeecab..", ".............adda.bceecaeeeeeca.", "..............aba.bcedceddddeeca",
+                   "...............abbceedbedbbdeeda", "..............bbceeedcaeaaacdedc", "..b.......bbbbceeedddbadeabcdedc",
+                   ".bcabbbbbbeeeeeddddbba.adbaceedc", ".bbddddddddddddddbbaa...aabceedb", "..aaaaaaabbbbbbbaaa......bceedda",
+                   ".........aaaaaaa.......bbceeedba", "....................bbbceeeedda.", "................bbbbceeeeedddba.",
+                   ".bbbbbb...bbbbbbceeeeeeddddbba..", "bddddbcabbcceeeeeddddddddbbaa...", ".aaaaabdddddddddddddddbbbaa.....",
+                   "......aaaaaabbbbbbbbaaaaa.......", "............aaaaaaaabbbb........", "...............bbceeeeeca.......",
+                   ".....bbbbbbbbbbeeeddddeeca......", "....bbdddbcccddddddddddeeca.....", ".....aaaaabddddbbbbbbbcdeca.....",
+                   "..........aaaaaaaaaaaacdeca.....", "..................beabeedba.....", "..................bdddddda......",
+                   "...................abdbba.......", "....................aaaa........"),
+            dict(zip("abcde", ramp)))
 
 
 @aspect
@@ -176,18 +166,20 @@ def growth(e):
 
 @aspect
 def storm(e):
-    """A bolt folded along its middle, its left faces bright."""
-    amber, gold, main, pale, white = hexes("E39A24 F4BE36 FBDB55 FFF0A0 FFFCE4")
-    bolt = polygon((13.4, 2), (25, 2), (20, 11.4), (27, 11.4), (9, 30), (13.6, 18.4), (6, 18.4))
-    e.fill(bolt, main)
-    e.fill(bolt & polygon((20, 2), (25, 2), (20, 11.4), (15.6, 11.4)), gold)
-    e.fill(bolt & polygon((22.6, 11.4), (27, 11.4), (9, 30), (12, 23)), gold)
-    e.fill(bolt - moved(bolt, -1, 0), amber)
-    e.fill((bolt - moved(bolt, 0, -1)) & where(lambda x, y: y < 20), gold)
-    e.fill(bolt & polygon((13.4, 2), (17, 2), (10.6, 16), (6.6, 16.6)), pale)
-    e.fill(bolt & polygon((14.4, 3), (15.8, 3), (10, 14.4), (8.6, 15)), white)
-    e.fill(bolt & polygon((17, 12.4), (20.4, 12.4), (14, 21.4), (15.4, 17)), pale)
-    e.contour(color("94591A"), color("BE7F22"))
+    """A lightning bolt, white-hot along its middle."""
+    ramp = hexes("5C2E10 9A5A14 D98E1C F6BE34 FFE468 FFF6B4 FFFFFF")
+    # the shimmer is ridge noise from Pixel Composer, brought down to these texels
+    e.stamp(5, 1, ("........bbbbbbbbbbbb...", ".......bfdddegeddddca..", ".......bfeefggedddca...",
+                   "......bfeeffgfeeddca...", "......bfeffgggeedca....", ".....bfeeffggfedcca....",
+                   ".....bfeefgggfedca.....", "....bfeeefgggedcca.....", "....bfffeggggedca......",
+                   "...bfeeefgggfedcabbbbb.", "...bffffgfggfeddddddcca", "...bffefgfggfeeddeedca.",
+                   "..bffffggggggeeeeeeca..", "..bffffgggggggfeedca...", ".bffffffffffggdddca....",
+                   ".bfffffeefgfgddcca.....", "bffffeeeeffgedcca......", "bffffedddefgecca.......",
+                   ".aaaaaaafegecca........", ".......bfegeca.........", "......bfegeca..........",
+                   "......bfgeca...........", ".....bfegca............", ".....bfgca.............",
+                   ".....bfca..............", "....bfca...............", "....bfa................",
+                   "...bfa.................", "....a.................."),
+            dict(zip("abcdefg", ramp)))
 
 
 @aspect
@@ -482,33 +474,20 @@ def steam(e):
 
 @aspect
 def magma(e):
-    """A cone of dark rock, its crater full and two streams of lava down its flanks."""
-    rock = hexes("28222A 3B343B 544B50 716567 91827E")
-    lava = hexes("9A1F1E D23A1E F4701A FBA82C FFE27A")
-    cone = outline((10.6, 9, 1), (21.4, 9, 1), (23, 15), (26, 22), (30.4, 29.6, 1), (1.6, 29.6, 1), (6, 22), (9, 15))
-    e.shade(cone, rock, lambda x, y: 0.90 - (x - (11 - (y - 9) * 0.45)) / (11 + (y - 9) * 0.88) * 0.80 + 0.13 * grain(x, y, 1.2))
-    main, branch = [(16, 9), (15, 14), (17.4, 19), (16.4, 24), (18, 30)], [(15.6, 17), (11.4, 22.6), (10.4, 27)]
-    for path, width, end in ((main, 5.2, 5.6), ([(12.6, 9), (11.6, 13), (11.8, 16)], 2.8, 2.2), (branch, 3.2, 2.6),
-                             ([(20, 9), (21.2, 14)], 2.6, 2.0)):
-        flow = stroke(path, width, end) & cone
-        e.fill(flow, lava[0])
-        e.fill(flow & moved(flow, -1, -1), lava[1])
-    for path, width in ((main, 3), (branch, 1.5)):
-        e.fill(stroke(path, width) & cone, lava[2])
-        e.fill(stroke(path, width * 0.45) & cone, lava[3])
-    e.contour(color("171218"), color("3B343B"))
-    pool = ellipse(16, 9.4, 6, 2.0)
-    burst = outline((11.4, 9.6), (10.6, 6.4), (12, 3.6, 1), (14, 6), (16.4, 1.6, 1), (18.2, 5.4), (21, 4, 1),
-                    (20.6, 9.6)) | pool
-    deep = depth(burst)
-    e.shade(burst, lava, lambda x, y: 0.12 + deep[int(x), int(y)] * 0.17 + max(0, y - 5) * 0.045)
-    e.contour(color("5A1218"), color("8A1C1C"), burst)
-    for left, top in ((5, 7), (25, 5)):
-        clot = rect(left, top, left + 2, top + 2)
-        e.fill(clot, lava[2])
-        e.dots(lava[1], (left + 1, top + 1))
-        e.dots(lava[3], (left, top))
-        e.contour(color("5A1218"), color("8A1C1C"), clot)
+    """A volcano going off: a white-hot crater and streams of lava branching down dark rock."""
+    ramp = hexes("17121A 3A0E18 28222C 7E1720 3D3640 5A5058 C9301C 7E7274 F2681C A09490 FDA62E FFDE66 FFF8D2")
+    # the rock's grain and the heat of the eruption are ridge noise from Pixel Composer, brought down to these texels
+    e.stamp(0, 1, ("...............dd...............", "..............dddb..............", ".............ddddb..............",
+                   "............dgggdb...dd....dd...", ".........d..diigddb.dgdb..dlib..", "....dd..dgbdiiiiiddbiigb..diib..",
+                   "...dlib.dggbikkkiidkikgb...bb...", "...diibdkkiilllllikkkkkb........", "....bb.dkkkkllmmmlkkkkkb..dd....",
+                   ".......dkkkllmmmmmmkkkkb.dlib...", "........bkkkmmmmmmmmkkkb.diib...", "........dkiillmmmmlkiiib..bb....",
+                   "........edkkillllliiikia........", "........egkggilkigddgkka........", "........ekkdgklkgdeedika........",
+                   ".......ejkkhgilkideeegkga.......", ".......ejkdhdiklkgeeegkda.......", "......ejjkkfdiklligeckkeca......",
+                   "......ejjkkdikkkllidckkeea......", "......ejjhdikkigilidcckeea......", ".....ehjjhgkkidfglkdcckeeea.....",
+                   ".....ehhhdkkidffilicccekeea.....", "....ehhhhgkidefdlldcccekeeca....", "....effhhdkgeffglgecceefkeea....",
+                   "...ehfffhhkdfffglfecceffkeeca...", "..ehffffhdkffffdlfeceeffeeecca..", "..ehffffhkhhhffflfeeefffeeeeca..",
+                   ".ehffffffkhhhfffflfeefffffeecca.", "ejhfffffkffhhffffleefffffeeeccca", ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."),
+            dict(zip("abcdefghijklm", ramp)))
 
 
 @aspect
@@ -591,26 +570,21 @@ def plasma(e):
 
 @aspect
 def tempest(e):
-    """A twister under its own black shelf of cloud, lightning breaking out of it."""
-    ramp = hexes("28466E 41709A 6FA6C9 A4D0E4 E8F8FD")
-    bolt = hexes("E09A1A FFE04A FFFBD0")
-    for i in range(10, -1, -1):
-        t = i / 10
-        cx, cy, half = 14.8 + 3.2 * math.sin(t * 4.6) + t * 1.0, 5.4 + t * 22.6, 11 * (1 - t) ** 1.1 + 2.2
-        disc = ellipse(cx, cy, half, 2.6 - t * 0.7)
-        e.shade(disc, ramp, lambda x, y: 1.02 - (x - cx + half) / (2.3 * half) - (0.28 if y > cy + 0.5 else 0))
-    e.fill(ellipse(14.6, 4.6, 9.6, 1.5), ramp[0])
-    e.fill(ellipse(15, 5, 8.6, 1.1), ramp[1])
-    e.contour(color("142444"), color("35608A"))
-    for x, y in ((3, 17), (6, 24), (24, 27)):
-        chip = {(x, y), (x + 1, y), (x + 1, y + 1)}
-        e.fill(chip, ramp[3])
-        e.contour(color("142444"), color("35608A"), chip)
-    flash = polygon((24, 9), (28.4, 9), (25.6, 15), (29.4, 15), (20.4, 27), (23, 18.4), (19.6, 18.4))
-    e.fill(flash, bolt[1])
-    e.fill(flash - moved(flash, -1, 0), bolt[0])
-    e.fill(polygon((24.6, 10), (26.4, 10), (22.6, 17), (21, 17)), bolt[2])
-    e.contour(color("5A300C"), color("9A5F1C"), flash)
+    """A twister wound out of bands of wind, open at the top, lightning breaking out of it."""
+    ramp = hexes("101C3C 1F3A68 5C2E10 34629A 9A5A14 5E96C4 D98E1C 9CCBE4 FFE468 D6EEF8 FFF6B4 FFFFFF")
+    # the bands are streaked with ridge noise from Pixel Composer, brought down to these texels
+    e.stamp(0, 0, ("..........ddddddddddd.........", "....ddddddhhhhfffffffadddd....", "..ddjjjjjhaaaaaaaaaaffddddad..",
+                   ".djjjaaaaaaaaaaaaaaaaaaaaddda.", "dhjjjaaaabbbbbbbbbbbbbbbaaddda", ".ajjjjjaaaabbbbbbbbbbbaffffdda",
+                   "..ajjjjjjjjjjjjjhhhhhhhffddbba", "...ajjjjjjjjjjjjjjhfffddbbddda", "....ahhjjjjjhhhhddddbbbddfffda",
+                   ".....ajhhffffdddddddffhkiiigda", "......ajjjhhhhhhhhhhhhkillgdda", ".......ahjjhhhhhhhhffdklligfa.",
+                   "........affddddddddddkillghfa.", "..d.....djhhhhhhhhhhhklligbba.", ".dhadd...ajjhhhhhfffkillgddae.",
+                   "..ahhhadddjfffddddddkllliiiigc", "...ahhhhhdjjhhhhhhhkillllligc.", "....aahhhaahhhhffffkllllligc..",
+                   "......aaa.dhffffffkiiilllgc...", "..........djjjjjjjdddklligc...", "..........dfffddddddfkligc....",
+                   "..........djhhhhhhddbkigc.....", "..........djjhhhddddkigc......", "..........djhhhhhffdkgc.......",
+                   ".....dd...djjjhfddfakgc.......", "....dhhad.dhhhhffdakgc........", ".....aahhadjjhfddaekc.........",
+                   ".......ahhdhffffba.c..........", "........aadhfffha.............", "...........ahffa..............",
+                   "............aaa..............."),
+            dict(zip("abcdefghijkl", ramp)))
 
 
 @aspect

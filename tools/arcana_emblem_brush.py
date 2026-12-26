@@ -108,12 +108,6 @@ def trimmed(shape):
     return {(x, y) for x, y in shape if sum((x + dx, y + dy) in shape for dx, dy in AROUND) > 1}
 
 
-def depth(shape):
-    """How far each texel lies inside the shape, by texel."""
-    outside = [(x, y) for x in range(-1, SIZE + 1) for y in range(-1, SIZE + 1) if (x, y) not in shape]
-    return {(x, y): min(math.hypot(x - ox, y - oy) for ox, oy in outside) for x, y in shape}
-
-
 def grain(x, y, size=1.0):
     """Broad uneven patches from -1 to 1, for a shade value: the hand-worked surface of the item sprites."""
     x, y = x / size, y / size
