@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using VoxelEngine.Networking;
 using VoxelEngine.Rendering.Overlays.Menus;
 using VoxelEngine.Saves;
+using VoxelEngine.UI.Menus.Character;
 
 namespace VoxelEngine.UI.Menus;
 
@@ -19,6 +20,7 @@ public enum MainMenuPage
     DirectConnect,
     ConfirmDeleteServer,
     Host,
+    Character,
 }
 
 /// <summary>What a click on the main menu landed on.</summary>
@@ -27,6 +29,7 @@ public enum MainMenuHitKind
     None,
     Start,
     Multiplayer,
+    Character,
     Settings,
     Exit,
     Back,
@@ -177,8 +180,12 @@ public sealed class MainMenuView
 
     public MenuField Focus { get; set; }
 
+    /// <summary>The character page.</summary>
+    public CharacterView Character { get; } = new();
+
     public TextFieldState? FocusedField => Focus switch
     {
+        _ when Page == MainMenuPage.Character => Character.HexFocused ? Character.Picker.Hex : null,
         MenuField.Name => Name,
         MenuField.Seed => Seed,
         MenuField.ServerName => ServerName,

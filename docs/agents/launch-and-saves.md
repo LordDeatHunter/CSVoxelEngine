@@ -28,13 +28,34 @@ successful world listing and report a saves-folder error if it fails. A missing 
 empty listing. The form also has a seed field (empty =
 random, an integer is used verbatim, any other text is FNV-1a-hashed by `WorldSeedParser`).
 Enter confirms the create and edit pages (never the delete popup), Tab switches field, and ESC
-steps back one page and does nothing on the main page. SETTINGS and EXIT are the pause menu's
+steps back one page and does nothing on the main page. CHARACTER opens the character page (below). SETTINGS and EXIT are the pause menu's
 (the settings page is shared: the one `MenuInput.SettingsPageOpen` predicate drives the slider drag
 and its save on both menus). The settings page has two tabs, General and Graphics (`SettingsRows.Tabs`, a chip strip
 under the title; `SettingsMenuView.Tab`, `MenuInput.ShowSettingsTab`), each showing its settings at once in two columns
 of section cards (`SettingsLayout`, whose `HitAt` only hits the open tab's rows): a toggle is a sliding switch, a slider
 a track with a knob, an options row steps back on its left arrow and forward on its right arrow, its value or its label
 (`SettingsLayout.OptionStep`), and a button row has one button (`ButtonRow`, saved after the press).
+
+**The character page** (CHARACTER on the main page; the look is edited nowhere else, not in the pause menu) edits
+`GameSettings.Look` (see "Character looks" in `player-systems.md`). Its rules are `CharacterController`'s
+(`MainMenuController.Character`), its state `CharacterView`'s, its geometry and hit test `CharacterLayout`'s, all GL-free in
+`UI/Menus/Character/`; `CharacterPageRenderer` draws it and `CharacterInput` (built by `MenuInput`) carries the mouse to it. A
+tab per `CharacterCategory` lists its options as tiles, each drawn on the character: every style of the tab's slot
+(`LookStyles.In`, so a new style file appears by itself), or for skin and eyes, which have no styles, their `ColorPresets`. The
+picker beside them sets the tab's color; a beard in the hair's color follows the hair until it is given its own. Edits change
+only the draft the preview wears: SAVE writes the look and the settings file, RESET is `PlayerLook.Default`, RANDOMIZE is
+`RandomLook`, and BACK or Escape leaves, asking first (DISCARD / CANCEL) when something is unsaved. The preview
+(`Turntable`) turns by itself until it is dragged or zoomed.
+
+- **Color picker** (`ColorPickerState`, `ColorPickerLayout`, `ColorPickerRenderer`; reusable): a saturation and brightness
+  square, a hue strip (both held at their edges when a drag leaves them), a before and after swatch (a click on the first brings
+  the old color back), a hex field and preset swatches. It keeps the place of its handles (`Hsv`), so a color dragged through
+  black or gray keeps its hue. The hex text is read every frame (`ReadHex`): a color applies as it is typed, anything else is
+  ringed in red and changes nothing.
+- **Drawing**: `CharacterFigureRenderer` draws a `PlayerFigure` in the UI pass, with depth and the ui program's `uLight` (0 on
+  every other draw), in a frame described by a `FigureShot`. The preview is wearer `PlayerFigures.Preview`, the tiles the keys
+  below it (`CharacterTiles`): a changed color would repaint every tile, so at most two are rebuilt a frame. Leaving the page
+  frees them all.
 
 **Renderer** (Display card, `GameSettings.Renderer`, OpenGL by default, saved by name): OpenGL or Vulkan (see "The Vulkan
 renderer" in `rendering.md`). The window is made for one of them, so a change only applies on the next start: picking the one

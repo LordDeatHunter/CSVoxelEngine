@@ -3,6 +3,8 @@ using System.IO;
 using VoxelEngine.Saves;
 using VoxelEngine.Settings;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Menus.Character;
+using VoxelEngine.VisualTest;
 
 namespace VoxelEngine.App;
 
@@ -12,8 +14,10 @@ namespace VoxelEngine.App;
 /// holds the loading screen's reveal over it, or opens the pause menu over it, and can first fill the menu with long made-up entries so a shot shows how each page copes
 /// with long text. Nothing here is saved. Built by Program for a scenario run; main thread only.
 /// </summary>
-internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, LoadingScreenView loading)
+internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuController controller, LoadingScreenView loading)
 {
+    private readonly MainMenuView menu = controller.View;
+
     /// <summary>The screen Program draws instead of the world (<see cref="AppScreen.Menu"/> or
     /// <see cref="AppScreen.Loading"/>), null while the world shows.</summary>
     internal AppScreen? ShownScreen { get; private set; }
@@ -21,11 +25,11 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, Load
     /// <summary>Where the run's pause menu keeps its backdrop snapshot: the scripted world has no save folder.</summary>
     internal static string SnapshotPath { get; } = Path.Combine(Path.GetTempPath(), "voxel-scenario-backdrop.png");
 
-    internal void Show(string page, bool sample, string? backdrop, string? tab, float? progress)
+    internal void Show(string page, bool sample, string? backdrop, string? tab, float? progress, CharacterPageStep? character)
     {
         if (sample)
             FillSample();
-        if (tab != null)
+        if (tab != null && page != "character")
             menuInput.ShowSettingsTab(Array.FindIndex(SettingsRows.Tabs, t => t.Name.Equals(tab, StringComparison.OrdinalIgnoreCase)));
         if (backdrop != null)
             menu.BackdropPath = backdrop == "snapshot" && File.Exists(SnapshotPath) ? SnapshotPath : null;
@@ -59,6 +63,12 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, Load
                 return;
         }
 
+        if (page == "character")
+        {
+            ShowCharacter(tab, character);
+            return;
+        }
+
         menu.Page = page switch
         {
             "main" => MainMenuPage.Main,
@@ -77,6 +87,26 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, Load
         if (menu.SelectedRow < 0 && menu.Worlds.Count > 0) menu.SelectedRow = 0;
         if (menu.SelectedServerRow < 0 && menu.Servers.Count > 0) menu.SelectedServerRow = 0;
         ShownScreen = AppScreen.Menu;
+    }
+
+    // The character page over the scenario's own look, on a tab and posed as asked
+    private void ShowCharacter(string? tab, CharacterPageStep? step)
+    {
+        controller.OpenCharacter();
+        ShownScreen = AppScreen.Menu;
+        if (Enum.TryParse<CharacterCategory>(tab, ignoreCase: true, out var category)) controller.Character.Show(category);
+        if (step == null) return;
+        var page = menu.Character;
+        if (step.Yaw != null || step.Zoom != null) page.Turntable.Hold(step.Yaw ?? page.Turntable.Yaw, step.Zoom ?? 1f);
+        if (step.Rows != 0f) menuInput.Character.Scroll(step.Rows);
+        if (step.Hex != null)
+        {
+            page.HexFocused = true;
+            page.Picker.Hex.Set(step.Hex);
+            controller.Character.ReadHex();
+        }
+        if (step.Randomize) controller.Character.Click(new CharacterHit(CharacterHitKind.Randomize));
+        if (step.Leave) controller.Character.Click(new CharacterHit(CharacterHitKind.Back));
     }
 
     private string SampleWorldName => menu.Worlds.Count > 0 ? menu.Worlds[0].Name : "New World";

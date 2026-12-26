@@ -731,6 +731,7 @@ public class RenderManager : IDisposable
         Channels = new ChannelPass(gl, this);
         SealSlab = new SealSlabPass(gl, this);
         ui = new UIRenderer(gl, textureAtlas, blockCubes, itemMeshes, atlasIsSrgb: true);
+        (ui.Menu.Character.Figures, ui.Menu.Character.Rig) = (Players.Figures, Players.PlayerRig);
         // The damage numbers and names are laid out from the HUD's font; without one there is nothing to draw
         if (ui.DisplayFont is { } font)
         {

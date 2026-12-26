@@ -10,6 +10,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Map.Waypoints;
 using VoxelEngine.Player.Look;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.UI.Menus.Character;
 using VoxelEngine.WorldGen.Garden.Statues;
 
 namespace VoxelEngine.VisualTest;
@@ -27,6 +28,9 @@ public sealed class VisualStep
 
     /// <summary>How far the loading screen's reveal is held for a <c>menu</c> step's <c>reveal</c> page, 0..1; null plays it.</summary>
     public float? Progress { get; init; }
+
+    /// <summary>What a <c>menu</c> step does to the character page.</summary>
+    public CharacterPageStep? Character { get; init; }
     public float Seconds { get; init; }
     public Key[] Keys { get; init; } = [];
     public string ShotName { get; init; } = "shot";
@@ -701,9 +705,12 @@ public sealed class VisualScenario
                     ? ReadChoice(element, index, "menu", "backdrop", ["snapshot", "none"])
                     : null,
                 Tab = element.TryGetProperty("tab", out _)
-                    ? ReadChoice(element, index, "menu", "tab", ["general", "graphics"])
+                    ? ReadChoice(element, index, "menu", "tab", MenuTabs)
                     : null,
                 Progress = ReadOptionalFloat(element, "progress"),
+                Character = element.TryGetProperty("character", out var character)
+                    ? character.Deserialize<CharacterPageStep>(CharacterPageStep.Json)
+                    : null,
             },
             // The GUI scale (0 = Auto, else one of the settings' scales) for this run only, never saved
             "guiscale" => new VisualStep
@@ -877,8 +884,12 @@ public sealed class VisualScenario
     public static readonly string[] MenuPages =
     [
         "main", "worlds", "create", "edit", "confirm-delete", "settings", "multiplayer", "add-server",
-        "direct-connect", "confirm-delete-server", "host", "pause", "pause-settings", "restart-prompt", "loading", "saving", "reveal", "close",
+        "direct-connect", "confirm-delete-server", "host", "character", "pause", "pause-settings", "restart-prompt", "loading", "saving", "reveal", "close",
     ];
+
+    /// <summary>The tabs the menu op opens: the settings page's two and the character page's categories.</summary>
+    public static readonly string[] MenuTabs =
+        ["general", "graphics", .. CharacterCategories.All.Select(category => category.ToString().ToLowerInvariant())];
 
     // map drives the [M] map screen: "action" open, close, center, square, round (the minimap's shape), zoom (with
     // "factor", above 0, and an optional "at" [x, y] canvas point), pan (with "by" [x, y], a drag's canvas travel) or

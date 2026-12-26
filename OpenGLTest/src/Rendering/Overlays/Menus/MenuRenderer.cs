@@ -30,13 +30,21 @@ internal sealed class MenuRenderer : IDisposable
         _gl = gl;
         _ui = ui;
         _settings = new SettingsPageRenderer(ui);
+        Character = new CharacterPageRenderer(gl, ui);
         Backdrop = new MenuBackdropRenderer(gl, ui);
     }
 
     /// <summary>The snapshot (or black) behind the main menu and behind the loading screen.</summary>
     internal MenuBackdropRenderer Backdrop { get; }
 
-    public void Dispose() => Backdrop.Dispose();
+    /// <summary>The main menu's character page.</summary>
+    internal CharacterPageRenderer Character { get; }
+
+    public void Dispose()
+    {
+        Backdrop.Dispose();
+        Character.Dispose();
+    }
 
     /// <summary>
     /// The ESC pause menu over the still-rendered game: a fullscreen dim standing in for a blur, then a card with the
@@ -116,6 +124,7 @@ internal sealed class MenuRenderer : IDisposable
     {
         var screen = _ui.ScreenSize;
         Backdrop.DrawMenu(view.BackdropPath, time);
+        if (view.Page != MainMenuPage.Character) Character.Close();
 
         switch (view.Page)
         {
@@ -182,10 +191,14 @@ internal sealed class MenuRenderer : IDisposable
             case MainMenuPage.Settings:
                 _settings.Draw(settings);
                 break;
+
+            case MainMenuPage.Character:
+                Character.Draw(view.Character, time);
+                break;
         }
     }
 
-    // The big title, stamped into a steel nameplate, over a card of the four main buttons
+    // The big title, stamped into a steel nameplate, over a card of the main buttons
     private void DrawMainPage(Vector2 screen)
     {
         const string name = "CSVOXELENGINE";

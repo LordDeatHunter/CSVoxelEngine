@@ -2,7 +2,9 @@ using System;
 using System.IO;
 using System.Numerics;
 using VoxelEngine.Networking;
+using VoxelEngine.Player.Look;
 using VoxelEngine.Saves;
+using VoxelEngine.UI.Menus.Character;
 
 namespace VoxelEngine.UI.Menus;
 
@@ -17,12 +19,13 @@ namespace VoxelEngine.UI.Menus;
 /// <para>
 /// It never touches GL, the cursor or Silk. The settings page is only opened and closed here;
 /// MenuInput owns that page's own clicks and slider drags through <see cref="SettingsLayout"/>,
-/// shared with the pause menu. Store errors never escape: they are logged in full and shown as
+/// shared with the pause menu. The character page's rules are <see cref="Character"/>'s. Store errors never escape: they are logged in full and shown as
 /// the one-line <see cref="StoreErrorNotice"/> on the world/server page. Main thread only.
 /// </para>
 /// </summary>
 public sealed class MainMenuController(WorldStore store, ServerStore serverStore, Func<int> randomSeed,
-    Func<string>? playerName = null, Action<string>? savePlayerName = null)
+    Func<string>? playerName = null, Action<string>? savePlayerName = null,
+    Func<PlayerLook>? look = null, Action<PlayerLook>? saveLook = null)
 {
     /// <summary>The notice shown once the multiplayer page's name was saved.</summary>
     public const string NameSavedNotice = "Name saved";
@@ -38,6 +41,10 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
         $"Enter a port from {ServerAddress.MinPort} to {ServerAddress.MaxPort} (empty for {ServerAddress.DefaultPort})";
 
     public MainMenuView View { get; } = new();
+
+    /// <summary>The character page's rules, over <see cref="MainMenuView.Character"/>.</summary>
+    public CharacterController Character => field ??=
+        new CharacterController(View.Character, look ?? (() => PlayerLook.Default), saveLook ?? (_ => { }), Random.Shared);
 
     /// <summary>The world PLAY or CREATE asked Program to open, until <see cref="TakePlayRequest"/>.</summary>
     public WorldInfo? PlayRequest { get; private set; }
@@ -160,6 +167,18 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
 
     public void OpenSettings() => View.Page = MainMenuPage.Settings;
 
+    public void OpenCharacter()
+    {
+        Character.Open();
+        View.Page = MainMenuPage.Character;
+    }
+
+    /// <summary>A click on the character page, which its BACK leaves for the main page.</summary>
+    public void ClickCharacter(CharacterHit hit)
+    {
+        if (Character.Click(hit)) OpenMain();
+    }
+
     /// <summary>Back from the settings page to the main page; InputEvents clears the slider drag itself.</summary>
     public void CloseSettings() => View.Page = MainMenuPage.Main;
 
@@ -183,6 +202,7 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
                 {
                     case MainMenuHitKind.Start: OpenWorlds(); break;
                     case MainMenuHitKind.Multiplayer: OpenMultiplayer(); break;
+                    case MainMenuHitKind.Character: OpenCharacter(); break;
                     case MainMenuHitKind.Settings: OpenSettings(); break;
                     case MainMenuHitKind.Exit: return MainMenuAction.Exit;
                 }
@@ -258,6 +278,10 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
                     View.Focus = View.Focus == MenuField.ServerName ? MenuField.Address : MenuField.ServerName;
                 return MainMenuAction.None;
 
+            case MenuKey.Enter when View.Page == MainMenuPage.Character:
+                Character.BlurHex();
+                return MainMenuAction.None;
+
             case MenuKey.Enter:
                 // Enter never confirms a delete: that popup needs its own click.
                 return View.Page switch
@@ -283,6 +307,7 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
                     case MainMenuPage.Multiplayer: OpenMain(); break;
                     case MainMenuPage.Worlds:
                     case MainMenuPage.Settings: OpenMain(); break;
+                    case MainMenuPage.Character when Character.Escape(): OpenMain(); break;
                     // Main: ESC never exits the game.
                 }
                 return MainMenuAction.None;

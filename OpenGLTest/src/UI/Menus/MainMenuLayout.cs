@@ -16,7 +16,8 @@ namespace VoxelEngine.UI.Menus;
 /// The list pages (worlds, multiplayer, host) share one tall frame: the title, a toolbar row under it (the
 /// multiplayer page's player name), the scrolled list, a notice line and a row of buttons. The form pages (create,
 /// edit, add server, direct connect) share one compact card with the title, one or two fields, the notice and the
-/// confirm / BACK pair. The main page is a card of four stacked buttons under the big title.
+/// confirm / BACK pair. The main page is a card of stacked buttons under the big title.
+/// The settings and the character page have layouts of their own (<see cref="SettingsLayout"/>, <c>CharacterLayout</c>).
 /// </para>
 /// </summary>
 public static class MainMenuLayout
@@ -24,7 +25,7 @@ public static class MainMenuLayout
     /// <summary>The fixed button labels, each group drawn on buttons of the size beside its use.</summary>
     public static class Labels
     {
-        public static readonly string[] Main = ["START", "MULTIPLAYER", "SETTINGS", "EXIT"];
+        public static readonly string[] Main = ["START", "MULTIPLAYER", "CHARACTER", "SETTINGS", "EXIT"];
         public static readonly string[] WorldRow = ["PLAY", "EDIT", "DELETE"];
         public static readonly string[] ServerRow = ["CONNECT", "DELETE"];
         public const string HostRow = "HOST";
@@ -85,11 +86,10 @@ public static class MainMenuLayout
             new Vector2(UiConfig.ScrollbarWidth, list.Size.Y));
     }
 
-    // --- Main page: a four-button stack (START, MULTIPLAYER, SETTINGS, EXIT). The pause menu keeps
-    // PauseMenuLayout's three-button stack, so the two pages no longer share a layout. ---
+    // --- Main page: a stack of the Labels.Main buttons, in the pause menu's button size ---
     public static Vector2 MainButtonCenter(Vector2 screenSize, int index)
     {
-        const int count = 4;
+        var count = Labels.Main.Length;
         var total = count * PauseMenuLayout.ButtonHeight + (count - 1) * PauseMenuLayout.ButtonGap;
         var top = screenSize.Y * 0.5f - total * 0.5f + PauseMenuLayout.ButtonHeight * 0.5f;
         return new Vector2(screenSize.X * 0.5f,
@@ -281,6 +281,11 @@ public static class MainMenuLayout
 
     private static float ConfirmButtonY(Vector2 screenSize) =>
         ConfirmBoxCenter(screenSize).Y + ConfirmBoxSize.Y * 0.5f - 28f - ConfirmButtonSize.Y * 0.5f;
+
+    /// <summary>The popup's two buttons as rectangles.</summary>
+    public static UiRect ConfirmYes(Vector2 screenSize) => new(ConfirmYesCenter(screenSize), ConfirmButtonSize);
+
+    public static UiRect ConfirmNo(Vector2 screenSize) => new(ConfirmNoCenter(screenSize), ConfirmButtonSize);
 
     public static Vector2 ConfirmYesCenter(Vector2 screenSize) =>
         new(screenSize.X * 0.5f - 24f - ConfirmButtonSize.X * 0.5f, ConfirmButtonY(screenSize));

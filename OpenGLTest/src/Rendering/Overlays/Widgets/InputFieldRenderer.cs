@@ -16,11 +16,13 @@ namespace VoxelEngine.Rendering.Overlays.Widgets;
 /// </summary>
 internal sealed class InputFieldRenderer(UIRenderer ui)
 {
-    /// <summary>Draws <paramref name="field"/> in the box at <paramref name="center"/>/<paramref name="size"/>.</summary>
-    public void Draw(Vector2 center, Vector2 size, TextFieldState field, bool focused, string placeholder, float time)
+    /// <summary>Draws <paramref name="field"/> in the box at <paramref name="center"/>/<paramref name="size"/>, in red while its
+    /// text is <paramref name="invalid"/>.</summary>
+    public void Draw(Vector2 center, Vector2 size, TextFieldState field, bool focused, string placeholder, float time,
+        bool invalid = false)
     {
         var box = new TextBoxLayout(new UiRect(center, size));
-        ui.Bevel.Field(new UiRect(center, size), focused);
+        ui.Bevel.Field(new UiRect(center, size), focused, invalid);
         using var _ = ui.UseFont(UiFont.Body);
         var scale = ui.CountScale;
         var caretOn = focused && ((int)(time * 2f)) % 2 == 0;
@@ -56,7 +58,7 @@ internal sealed class InputFieldRenderer(UIRenderer ui)
                     UIRenderer.Faded(AccentAmber, 0.45f));
             }
         }
-        ui.DrawTextCenteredY(shown, box.TextLeft, box.CenterY, scale, Rgba.White);
+        ui.DrawTextCenteredY(shown, box.TextLeft, box.CenterY, scale, invalid ? DangerRed : Rgba.White);
 
         if (!caretOn) return;
         var caretEnd = Math.Clamp(field.Caret, start, end);

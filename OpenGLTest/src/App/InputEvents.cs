@@ -73,6 +73,8 @@ internal sealed class InputEvents
                 var pos = inputManager.Mouse.Position;
                 if (menu.View.Page == MainMenuPage.Settings)
                     menuInput.HandleSettingsClick(pos);
+                else if (menuInput.Character.IsOpen)
+                    menuInput.Character.HandleRelease(pos);
                 else
                     Program.HandleMenuAction(menu.Click(renderManager.Ui.Menu.MainMenuHitAt(pos, menu.View)));
             }
@@ -200,6 +202,8 @@ internal sealed class InputEvents
         if (Screen == AppScreen.Menu)
             return menu.View.Page == MainMenuPage.Settings
                 ? menuInput.OverSettingsButton(at)
+                : menuInput.Character.IsOpen
+                ? menuInput.Character.OverButton(at)
                 : renderManager.Ui.Menu.MainMenuHitAt(at, menu.View).Kind != MainMenuHitKind.None;
         if (Screen != AppScreen.Playing) return false;
         if (gameplay.DeathScreenUp(ActiveWorld!)) return renderManager.Ui.Menu.DeathScreenHitsRespawn(at);
@@ -237,6 +241,9 @@ internal sealed class InputEvents
         if (button == MouseButton.Right) _rightPressedOnPanel = inventoryView.IsOpen;
         switch (Screen)
         {
+            case AppScreen.Menu when menuInput.Character.IsOpen && button == MouseButton.Left && inputManager.Mouse != null:
+                menuInput.Character.HandlePress(inputManager.Mouse.Position);
+                return;
             case AppScreen.Playing when inventoryView.IsOpen && panelInput.Amount.IsOpen && !pauseMenuView.IsOpen
                                         && button == MouseButton.Left && inputManager.Mouse != null:
                 panelInput.Amount.HandlePress(inputManager.Mouse.Position);
@@ -287,13 +294,15 @@ internal sealed class InputEvents
         slider.Set(SettingsLayout.SliderValue(slider, hit.Fraction));
     }
 
-    /// <summary>The wheel: the main menu lists, the hotbar (or, with Left Ctrl held, a held staff's spell slot or the end of track being placed) and the [E] panel list or craft card; nothing while the spell builder is open.</summary>
+    /// <summary>The wheel: the main menu lists and the character page, the hotbar (or, with Left Ctrl held, a held staff's spell slot or the end of track being placed) and the [E] panel list or craft card; nothing while the spell builder is open.</summary>
     internal void OnScroll(ScrollWheel wheel)
     {
         if (Screen == AppScreen.Menu)
         {
             // wheel.Y > 0 is toward the top, i.e. a smaller offset
-            if (inputManager.Mouse != null && menu.View.Page is MainMenuPage.Worlds or MainMenuPage.Host
+            if (inputManager.Mouse != null && menuInput.Character.IsOpen)
+                menuInput.Character.HandleScroll(inputManager.Mouse.Position, wheel.Y);
+            else if (inputManager.Mouse != null && menu.View.Page is MainMenuPage.Worlds or MainMenuPage.Host
                 && renderManager.Ui.Menu.IsOverWorldList(inputManager.Mouse.Position))
                 menu.Scroll(-wheel.Y * MainMenuLayout.WheelStepRows, renderManager.Ui.ScreenSize);
             else if (inputManager.Mouse != null && menu.View.Page == MainMenuPage.Multiplayer

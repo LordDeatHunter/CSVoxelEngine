@@ -555,7 +555,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   past them), HoverTweens (a button's eased hover, keyed by its rect), SmoothScroll (a list's eased
                                #   scroll: a target and the shown offset), WheelSteps (wheel deltas, a touchpad's fractions
                                #   included, to whole steps for the hotbar, the staff slot and the Codex Arcana's lists) and SelectionFade
-                               #   (a list pick's cross-fade); SearchListLayout and SearchListState (a searched, scrolled list panel:
+                               #   (a list pick's cross-fade); ColorPickerState, ColorPickerLayout and ColorPickerPart (a color picker, see "The character
+                               #   page" in launch-and-saves.md); SearchListLayout and SearchListState (a searched, scrolled list panel:
                                #   the waystones and the waypoints), ButtonIcon (the glyph of a small icon button) and DoubleClick (two
                                #   clicks close in time and place)
       AmountMenu/              # the "how many?" popup, GL-free: AmountMenuView (the count rules), AmountMenuLayout,
@@ -671,6 +672,16 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         MenuBackdrop.cs        # GL-free backdrop motion: the snapshot's drifting cover
         BackdropImage.cs       # GL-free snapshot work: shrink (box average) for saving, the menu's shrink and blur, the
                                #   loading screen's lighter blur; an older pre-blurred snapshot passes through
+        Character/             # the main menu's character page, GL-free (namespace VoxelEngine.UI.Menus.Character)
+          CharacterCategory.cs, CharacterCategories.cs # the tabs, and each one's name, slot, color and options
+          CharacterOption.cs   # one tile: a style of a slot, or a color
+          CharacterView.cs     # the page's state: tab, saved look and draft, picker, scroll, turntable, popup
+          CharacterController.cs # its rules: edits, drags, SAVE / RESET / RANDOMIZE / BACK
+          CharacterLayout.cs   # its geometry + HitAt; CharacterHit.cs and CharacterHitKind.cs are what it answers
+          ColorPreset.cs, ColorPresets.cs # the ready-made colors: skin tones, eyes, hair, cloth
+          FigureShot.cs        # how a character is framed: what is in the middle, how much shows, how it is turned
+          RandomLook.cs        # RANDOMIZE's character
+          Turntable.cs         # the preview's turn and zoom
         MainMenu.cs            # main-menu pages, hit kinds, fields, keys, actions (ConnectTarget, HostTarget) and MainMenuView
         MainMenuController.cs  # every main-menu page transition, key rule and WorldStore call, the HOST page's port check
                                #   (TryParsePort) and new-world-then-host (tested)
@@ -759,6 +770,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       ScriptedKeyboard.cs      # an IKeyboard whose pressed keys are set by code instead of the OS
       VisualCapture.cs         # reads the finished frame back from the GPU and writes it as a PNG
       IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, circle screen, waystone, forge, chat, menu)
+      CharacterPageStep.cs     # what a menu step does to the character page
       VisualDirector.cs        # runs a VisualScenario inside the live game
       ScenarioAim.cs           # GL-free: the look that faces the nearest live mob (the aim op)
       ScenarioGarden.cs        # GL-free: the garden op's stand in a space, before a gate, a puzzle or its mural, of the nearest

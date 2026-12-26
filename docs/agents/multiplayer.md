@@ -148,9 +148,9 @@ worldgen, an absent or damaged chunk is air, a corrupt column file or a missing 
 client `ChunkManager` receives its chunk, column and far LOD without generating anything; an
 edited imported chunk is saved and wins on reload while unsaved chunks still come from the map).
 
-**The main menu** grew a fourth button, MULTIPLAYER (the main page no longer shares
+**The main menu** has a MULTIPLAYER button (the main page no longer shares
 `PauseMenuLayout`'s three-button stack; `MainMenuLayout.MainButtonCenter`/`MainTitleTop` own the
-four-button page). It opens the multiplayer page, which is shaped exactly like the worlds page
+main page). It opens the multiplayer page, which is shaped exactly like the worlds page
 (`MainMenuPage.Multiplayer`): a scrolled list of `ServerStore.List()` (name over address) with
 CONNECT / DELETE per row, ADD SERVER / DIRECT CONNECT / BACK across the bottom, and an empty
 state. Between its title and the list sits the player's **name** (`MainMenuView.PlayerName`, `MainMenuLayout.PlayerNameFieldCenter`)

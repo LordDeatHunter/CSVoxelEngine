@@ -1,0 +1,245 @@
+using System;
+using System.Numerics;
+using VoxelEngine.Data;
+using VoxelEngine.Player.Look;
+using VoxelEngine.UI.Widgets;
+
+namespace VoxelEngine.UI.Menus.Character;
+
+/// <summary>
+/// The rules of the main menu's character page, GL-free: the tabs, picking a style or a color, the drags over the preview,
+/// the picker and the scrollbar, and what the four buttons do. An edit changes only the draft; SAVE hands it to
+/// <paramref name="save"/>, and leaving with changes asks first. Main thread only.
+/// </summary>
+/// <param name="saved">The look in the settings.</param>
+/// <param name="save">Keeps a new look.</param>
+/// <param name="random">What RANDOMIZE draws from.</param>
+public sealed class CharacterController(CharacterView view, Func<PlayerLook> saved, Action<PlayerLook> save, Random random)
+{
+    private Vector2 _dragFrom;
+
+    public CharacterView View => view;
+
+    /// <summary>Opens the page on its first tab with the saved look.</summary>
+    public void Open()
+    {
+        view.Saved = view.Draft = saved();
+        view.IsConfirming = false;
+        view.Drag = CharacterHitKind.None;
+        Show(CharacterCategory.Hair);
+        view.Turntable.Rest(FigureShot.Tile(view.Category).Focus);
+    }
+
+    /// <summary>Opens a tab, its tiles from the top.</summary>
+    public void Show(CharacterCategory category)
+    {
+        view.Category = category;
+        view.Options = CharacterCategories.OptionsOf(category);
+        view.Scroll.JumpTo(0f);
+        view.HexFocused = false;
+        ShowColor();
+    }
+
+    /// <summary>A released click. True when it leaves the page.</summary>
+    public bool Click(CharacterHit hit)
+    {
+        ReadHex();
+        if (hit is not { Kind: CharacterHitKind.Picker, Part: ColorPickerPart.Hex }) BlurHex();
+        switch (hit.Kind)
+        {
+            case CharacterHitKind.Category:
+                Show((CharacterCategory)hit.Index);
+                return false;
+            case CharacterHitKind.Tile when hit.Index >= 0 && hit.Index < view.Options.Count:
+                Pick(view.Options[hit.Index]);
+                return false;
+            case CharacterHitKind.Picker:
+                ClickPicker(hit);
+                return false;
+            case CharacterHitKind.Randomize:
+                view.Draft = RandomLook.Pick(random, view.Draft);
+                ShowColor();
+                return false;
+            case CharacterHitKind.Reset:
+                view.Draft = PlayerLook.Default;
+                ShowColor();
+                return false;
+            case CharacterHitKind.Save:
+                Save();
+                return false;
+            case CharacterHitKind.Back:
+                return Leave();
+            case CharacterHitKind.Discard:
+                view.IsConfirming = false;
+                view.Draft = view.Saved;
+                return true;
+            case CharacterHitKind.KeepEditing:
+                view.IsConfirming = false;
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Escape: it closes the popup, else it is BACK. True when it leaves the page.</summary>
+    public bool Escape()
+    {
+        if (view.IsConfirming)
+        {
+            view.IsConfirming = false;
+            return false;
+        }
+        ReadHex();
+        BlurHex();
+        return Leave();
+    }
+
+    /// <summary>A pressed button on <paramref name="hit"/>: starts turning the preview, dragging the picker or the
+    /// scrollbar.</summary>
+    public void Press(CharacterHit hit, Vector2 point, Vector2 screen)
+    {
+        if (hit is { Kind: CharacterHitKind.Picker, Part: ColorPickerPart.Hex })
+        {
+            view.HexFocused = true;
+            return;
+        }
+        ReadHex();
+        BlurHex();
+        _dragFrom = point;
+        view.Drag = hit.Kind switch
+        {
+            CharacterHitKind.Preview or CharacterHitKind.Scrollbar => hit.Kind,
+            CharacterHitKind.Picker when hit.Part is ColorPickerPart.Square or ColorPickerPart.Hue => hit.Kind,
+            _ => CharacterHitKind.None,
+        };
+        // Held still, it stops turning already
+        if (view.Drag == CharacterHitKind.Preview) view.Turntable.Turn(Vector2.Zero);
+        if (view.Drag == CharacterHitKind.Picker) view.Picker.Press(hit.Part, Picker(screen), point);
+        if (view.Drag == CharacterHitKind.Scrollbar) GrabThumb(point, screen);
+        DragTo(point, screen);
+    }
+
+    /// <summary>The pointer of a drag is now at <paramref name="point"/>, wherever that is.</summary>
+    public void DragTo(Vector2 point, Vector2 screen)
+    {
+        switch (view.Drag)
+        {
+            case CharacterHitKind.Preview when point != _dragFrom:
+                view.Turntable.Turn(point - _dragFrom);
+                _dragFrom = point;
+                break;
+            case CharacterHitKind.Picker:
+                view.Picker.DragTo(Picker(screen), point);
+                Paint(view.Picker.Color);
+                break;
+            case CharacterHitKind.Scrollbar:
+                var list = CharacterLayout.List(view.Options.Count, screen);
+                var track = CharacterLayout.ScrollTrack(screen);
+                view.Scroll.JumpTo(ScrollList.OffsetForThumbStart(point.Y - _dragFrom.Y - track.Top, track.Size.Y,
+                    list.ContentHeight, list.View.Size.Y, UiConfig.ScrollThumbMinLength));
+                break;
+        }
+    }
+
+    /// <summary>The button came up; whether it ended a drag, which is no click.</summary>
+    public bool Release()
+    {
+        var dragged = view.Drag != CharacterHitKind.None;
+        view.Drag = CharacterHitKind.None;
+        view.Picker.EndDrag();
+        return dragged;
+    }
+
+    /// <summary>The wheel at <paramref name="point"/>: zooms over the preview, scrolls over the tiles.</summary>
+    public void Wheel(float notches, Vector2 point, Vector2 screen)
+    {
+        if (view.IsConfirming) return;
+        if (CharacterLayout.Preview(screen).Contains(point)) view.Turntable.ZoomBy(notches);
+        else if (CharacterLayout.IsOverList(point, screen)) Scroll(-notches * CharacterLayout.WheelStepRows, screen);
+    }
+
+    /// <summary>Scrolls the tiles by <paramref name="rows"/>, held at the list's ends.</summary>
+    public void Scroll(float rows, Vector2 screen)
+    {
+        var list = CharacterLayout.List(view.Options.Count, screen);
+        view.Scroll.EaseTo(list.Clamp(view.Scroll.Target + rows * list.RowHeight));
+    }
+
+    /// <summary>Takes what was typed in the hex field once it is a color; asked every frame.</summary>
+    public void ReadHex()
+    {
+        if (view.Picker.ReadHex()) Paint(view.Picker.Color);
+    }
+
+    /// <summary>Takes the keyboard from the hex field, which then shows the picked color again.</summary>
+    public void BlurHex()
+    {
+        if (!view.HexFocused) return;
+        view.HexFocused = false;
+        view.Picker.ShowHex();
+    }
+
+    private ColorPickerLayout Picker(Vector2 screen) =>
+        CharacterLayout.Picker(CharacterCategories.ColorOf(view.Category), screen);
+
+    private void ClickPicker(CharacterHit hit)
+    {
+        var part = CharacterCategories.ColorOf(view.Category);
+        switch (hit.Part)
+        {
+            case ColorPickerPart.Before:
+                Paint(view.Saved.Color(part));
+                break;
+            case ColorPickerPart.Preset:
+                Paint(ColorPresets.Of(part)[hit.Index].Color);
+                break;
+            default:
+                return;
+        }
+        ShowColor();
+    }
+
+    private void Pick(CharacterOption option)
+    {
+        if (option.Slot == null)
+        {
+            Paint(option.Color);
+            ShowColor();
+            return;
+        }
+        view.Draft = option.On(view.Draft);
+    }
+
+    // The open tab's part in a new color. A beard in the hair's color follows it, until it is given one of its own
+    private void Paint(Rgba color)
+    {
+        var part = CharacterCategories.ColorOf(view.Category);
+        var beardFollows = part == LookColor.Hair && view.Draft.Color(LookColor.Beard) == view.Draft.Color(LookColor.Hair);
+        view.Draft = view.Draft.With(part, color);
+        if (beardFollows) view.Draft = view.Draft.With(LookColor.Beard, color);
+    }
+
+    private void ShowColor() => view.Picker.Set(view.Draft.Color(CharacterCategories.ColorOf(view.Category)));
+
+    private void Save()
+    {
+        if (!view.IsChanged) return;
+        save(view.Draft);
+        view.Saved = view.Draft;
+    }
+
+    private bool Leave()
+    {
+        view.IsConfirming = view.IsChanged;
+        return !view.IsConfirming;
+    }
+
+    // A press on the thumb holds it where it was grabbed; one beside it brings the thumb's middle under the pointer
+    private void GrabThumb(Vector2 point, Vector2 screen)
+    {
+        var list = CharacterLayout.List(view.Options.Count, screen);
+        if (ScrollbarLayout.Thumb(CharacterLayout.ScrollTrack(screen), list.ContentHeight, list.View.Size.Y,
+                list.Clamp(view.Scroll.Shown)) is not { } thumb) return;
+        _dragFrom = new Vector2(0f, thumb.Contains(point) ? point.Y - thumb.Top : thumb.Size.Y * 0.5f);
+    }
+}

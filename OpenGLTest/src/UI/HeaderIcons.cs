@@ -16,6 +16,7 @@ public static class HeaderIcons
     public const string NewWorld = "grass";
     public const string EditWorld = "item/primitive_pickaxe";
     public const string Server = "item/compass";
+    public const string Character = "item/leather_tunic";
     public const string Settings = "item/wrench";
     public const string Paused = "item/clock";
     public const string Inventory = "bronze_chest";
