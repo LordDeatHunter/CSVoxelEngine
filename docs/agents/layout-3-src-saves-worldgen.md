@@ -1553,7 +1553,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
   assets/models/item/<name>.bbmodel   # 3D items (an item's `heldModel`), skin embedded: javelin, arrow (a sprite in the hand, `spriteInHand`),
                                       #   wooden_staff and crystal_staff (each with a `tip` locator);
                                       #   and the flight-only models (an item's `throwModel`): ember_shard, bone
-  assets/models/player/               # the player rig (player.bbmodel) and its skin
+  assets/models/player/               # the player rig (player.bbmodel) and its skin (tools/generate-player-body.py)
   visual-examples/                    # the VOXEL_SCRIPT scenario JSONs (see `VOXEL_SCRIPT`)
 ```
 

@@ -769,6 +769,11 @@ Paths are under `OpenGLTest/assets/models/entity/`. Every model is a Blockbench 
 skin PNG beside it; the `tools/` generator writes both, so replace them by editing that generator
 (or remove it in the same change), or a re-run puts the placeholder back (`--check` compares).
 
+- [ ] **Player body** — `../player/player.bbmodel` and `../player/skin.png` (224x176), both from
+  `tools/generate-player-body.py`. Repaint the face, hands, feet and the tank top and shorts at will. Keep: grays for the skin
+  (160 is the skin color itself, 5 to 9 clear shades), pure greens for the irises, everything else slightly off gray; every
+  face's rectangle, since the clothes are painted in the same layout; the part pivots, the forearm's lowest point and the
+  joint heads that keep elbows, knees, hips and neck closed.
 - [ ] **Training dummy** — `training_dummy.bbmodel` (built in Blockbench over MCP, no generator: 16 meshes, an embedded 192x192
   skin at two texels a unit) and its item sprite `textures/items/training_dummy.png` (32x32). Keep the bone names (`Torso`,
   `Head`, `ArmL`, `ArmR`, `Sign`), the `idle` and `hurt` clips, the front at -Z and a flat, light, empty board on the front of
