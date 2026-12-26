@@ -1205,6 +1205,12 @@ build does not have is kept but shown as the slot's default.
 - **Drawing**: `PlayerFigures` (one in `PlayerPasses`, one in DevStudio) keeps a `PlayerFigure` per wearer, the body texture painted by
   `LookSkin.Paint` plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
   part's body, layers and armor with one matrix in every pass, shadows and the mirror included. Worn armor hides the hair and
-  clothes models of the parts it covers (`PlayerFigure.Shows`), never a beard.
+  clothes models of the parts it covers (`PlayerFigure.Shown`), never a beard.
+- **Hair under a cap**: an element of a hair model on the Head that lies wholly below `LookStyle.CapEdge` (24.5 units) stays
+  visible under a cap (`LookStyle.UnderCap`), the rest is hidden. So a style keeps what sticks out below a cap (tips on the neck, a
+  hanging length) in elements of their own that stay within the cap's neck plate (z 3.35 to 3.85, down to y 22.55) until they come out under it.
+- **Short and medium hair** (13 styles, order 10 to 130) is written by `tools/generate-player-hair.py`: a shell on the skull (`dome`,
+  `band`) under tapered locks (`lock`, `crown`, `nape`) or tufts (`puff`), the skin embedded. It refuses a model with two faces in one
+  plane, which would flicker. `visual-examples/player-hair.json` films them all, with a cap and looking up and down.
 - `visual-examples/player-look.json` films several looks side by side: its `standin` steps take an `index` and a `look`, and
   `character` sets the local player's look for the run. `PlayerLookTests` checks every style against the body.
