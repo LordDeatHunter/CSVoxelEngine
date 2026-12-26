@@ -483,10 +483,6 @@ public static class JuiceConfig
     public const float PickupGlintOwnLead = 0.6f;
     // sRGB color of the stars when the item has no readable sprite or tile
     public static readonly Vector3 PickupGlintFallbackColor = new(1f, 0.93f, 0.67f);
-    public const float SparkLifetime = 0.45f;
-    // Blocks per second a spark rises at, and its size
-    public const float SparkRise = 1.6f;
-    public const float SparkSize = 0.12f;
 
     // --- Conquered battle-tower floor (FloorConqueredEffects): when a floor's last skeleton falls and its door
     // opens, PulseCount shockwave shells, one every PulseIntervalSeconds, sweep out from the floor's axis across

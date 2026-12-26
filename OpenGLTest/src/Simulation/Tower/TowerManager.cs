@@ -317,18 +317,6 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
         }
     }
 
-    /// <summary>Adds the top of every altar whose ritual is under way (where its sparks rise) to <paramref name="into"/>.
-    /// Reads mirrors too.</summary>
-    public void RitualAltars(List<Vector3> into)
-    {
-        foreach (var record in _records.Values)
-        {
-            if (record.AltarState != TowerAltarState.Ritual) continue;
-            var (x, y, z) = record.AltarCell;
-            into.Add(new Vector3(x + 0.5f, y + 1f, z + 0.5f));
-        }
-    }
-
     /// <summary>
     /// The look-at status line of the door or altar block <paramref name="blockId"/> at (<paramref name="x"/>,
     /// <paramref name="y"/>, <paramref name="z"/>), or null for any other block or a cell outside every tracked tower.

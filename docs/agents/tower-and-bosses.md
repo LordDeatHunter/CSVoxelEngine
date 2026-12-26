@@ -299,8 +299,17 @@ cave mobs) came after it.
 - **The ritual and the rise** (`TowerManager.UpdateAltars`, called by `MobDirector.Update` right after the king manager on
   authoritative worlds): a Ritual record counts `MobConfig.SkeletonKingRitualSeconds` down, then spawns one king through
   `SkeletonKingManager.Spawn` at `TowerRecord.KingHome` (feet on top of the altar, leash `OuterRadius`) with its rise clip, and turns Awake; a full hard cap retries next frame.
-  While a record is in Ritual, `AmbientEffects.UpdateBossEffects` (its ritual half) puffs sparks over the altar and pulses
-  a small camera shake by distance (singleplayer and a client, from the mirrored state; never a server).
+- **The altar's show** (`Effects/Tower/AltarRitualEffects`, run by `AmbientEffects.UpdateBossEffects`; stages in the GL-free
+  `AltarRitual`, tuning in `AltarRitualConfig`) reads the record alone, so singleplayer and a client's mirror look the same and
+  nothing is sent for it; never on a server. All of it is sprite particles (see "Sprite particles" in `rendering.md`) in the
+  tower's cold blue and bone. *Dormant*: pale motes, and once every door is open eight stone tablets hover round the altar,
+  their signs glowing in turn. *Ritual*, by the share of `SkeletonKingRitualSeconds`: the signs light one by one while the tablets
+  rise and turn faster, a circle joins them and a seal draws itself on the altar; bone dust and souls wind in from the roof's
+  edge; a column rises and a point light grows; the camera rumbles, harder toward the end. *Awake* after a Ritual this side
+  saw: a flash, a ring and a wave over the roof, souls let go and the tablets broken, once; a king already up when the tower comes
+  into view is not greeted. The clock is `RitualLeft` where it counts and the side's own on a mirror (which hears only the state),
+  so a client who arrives mid-ritual sees it from its start and the burst still falls on the King. At most about 110 sprites at
+  once. `AltarRitualTests`; `visual-examples/altar-ritual.json`.
 - **Settling** (`TowerManager.SettleAltars(kings, pendingKing)`, after every `UpdateAltars` and right before the stations
   capture): over Ritual and Awake records, the tower's `SkeletonKingManager.StatusFor(key)` (a `KingStatus`) decides. A
   king at `Health <= 0` (Killed, dead or dying) marks the tower **Defeated the same frame**, before its death has played,

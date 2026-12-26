@@ -7,6 +7,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
+using VoxelEngine.Effects.Tower;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
@@ -55,6 +56,8 @@ internal sealed class AmbientEffects
     private readonly ProjectileTrails _trails;
     private readonly ChargedShotTrails _shots;
     private readonly ParticleEmitter _emitter;
+    // The roof altars' wait, ritual and arrival; null on a headless server
+    private readonly AltarRitualEffects? _ritual;
     private readonly GoblinManager? _goblins;
     // The Magma Elemental's smash and its boulders; null on a headless server
     private readonly VolcanoBossEffects? _volcano;
@@ -99,6 +102,7 @@ internal sealed class AmbientEffects
         _emitter = new ParticleEmitter(fire, Sprites);
         _trails = new ProjectileTrails(_emitter);
         _shots = new ChargedShotTrails(Sprites);
+        if (!serverMode) _ritual = new AltarRitualEffects(world, Sprites);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
         if (!serverMode) _raptors = new RaptorEffects(debris);
@@ -155,6 +159,7 @@ internal sealed class AmbientEffects
             _blockFires.AppendLights(_lightCells);
             _world.GardenEffects?.AppendLights(_lightCells);
             _world.DomeEffects?.AppendLights(_lightCells);
+            _ritual?.AppendLights(_lightCells);
             foreach (var point in _goblinTorches) _lightCells.Add(FireLight.Warm(point - FireParticleSystem.SpawnOffset));
             // A glowing spell's motes light the cells around them while they last, on every side that draws them
             foreach (var body in _world.Circles.Board.Views)
@@ -467,18 +472,13 @@ internal sealed class AmbientEffects
         return y > column.Heights[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)];
     }
 
-    // The altar tops of the towers whose ritual runs this frame (UpdateRitualEffects), and its two clocks
-    private readonly List<Vector3> _ritualAltars = [];
-    private float _ritualSparkDebt;
-    private float _ritualShakeClock;
-
     /// <summary>The ground the bosses' blows heave (<see cref="UpdateBossEffects"/>), drawn by the entity pass.</summary>
     internal GroundHeave Heave { get; } = new();
 
     /// <summary>
     /// The bosses' shows: the Magma Elemental's fight (<see cref="VolcanoBossEffects"/>), the garden bosses'
     /// (<see cref="GardenBossEffects"/>), the forest ents' (<see cref="EntEffects"/>) and the Skeleton
-    /// King's, the altar ritual's (<see cref="UpdateRitualEffects"/>) and each slam's, whose club,
+    /// King's, the altar ritual's (<see cref="AltarRitualEffects"/>) and each slam's, whose club,
     /// landed within <see cref="JuiceConfig.SlamHeaveEffectRangeBlocks"/> of the eye on the authoritative world or a
     /// client's mirror (<see cref="SkeletonKing.TryTakeSlamLanded"/>), heaves the ground round the strike
     /// (<see cref="GroundHeave"/>) and jolts the camera by its distance. Cosmetic: singleplayer and a client, never a
@@ -488,7 +488,7 @@ internal sealed class AmbientEffects
     {
         if (_serverMode || deltaTime <= 0f)
             return;
-        UpdateRitualEffects(deltaTime);
+        _ritual?.Update(deltaTime);
 
         var eye = Camera.RenderEye;
         LavaStirs.Begin();
@@ -538,49 +538,6 @@ internal sealed class AmbientEffects
     }
 
     private float _kingChipDebt;
-
-    /// <summary>
-    /// The altar ritual's show: every tower altar whose ritual runs (<see cref="Simulation.Tower.TowerManager.RitualAltars"/>,
-    /// on the authoritative world or a client's mirrored records) within
-    /// <see cref="MobConfig.SkeletonKingRitualEffectRangeBlocks"/> of the eye throws sparks off its top at
-    /// <see cref="MobConfig.SkeletonKingRitualSparksPerSecond"/> on the campfire particle instance, and the nearest one
-    /// rumbles the camera every <see cref="MobConfig.SkeletonKingRitualShakePulseSeconds"/>, by its distance
-    /// (<see cref="ShakeFalloff"/>).
-    /// </summary>
-    private void UpdateRitualEffects(float deltaTime)
-    {
-        _ritualAltars.Clear();
-        _world.Towers.RitualAltars(_ritualAltars);
-        if (_ritualAltars.Count == 0)
-        {
-            _ritualSparkDebt = 0f;
-            _ritualShakeClock = 0f;
-            return;
-        }
-
-        var eye = Camera.RenderEye;
-        const float reach = MobConfig.SkeletonKingRitualEffectRangeBlocks * MobConfig.SkeletonKingRitualEffectRangeBlocks;
-        _ritualSparkDebt += MobConfig.SkeletonKingRitualSparksPerSecond * deltaTime;
-        var sparks = (int)_ritualSparkDebt;
-        _ritualSparkDebt -= sparks;
-        var nearest = float.MaxValue;
-        for (var i = 0; i < _ritualAltars.Count; i++)
-        {
-            var top = _ritualAltars[i];
-            var d2 = Vector3.DistanceSquared(top, eye);
-            if (d2 > reach) continue;
-            nearest = Math.Min(nearest, d2);
-            if (sparks > 0)
-                _fire.Puff(top, sparks, 0.8f, FireParticleKind.Spark);
-        }
-
-        _ritualShakeClock += deltaTime;
-        if (_ritualShakeClock < MobConfig.SkeletonKingRitualShakePulseSeconds || nearest == float.MaxValue) return;
-        _ritualShakeClock = 0f;
-        Camera.AddShake(ShakeFalloff.Trauma(MobConfig.SkeletonKingRitualShakeStrength,
-            MobConfig.SkeletonKingRitualShakeNearBlocks, MobConfig.SkeletonKingRitualEffectRangeBlocks,
-            MathF.Sqrt(nearest)));
-    }
 
     /// <summary>Shakes the local camera for a TNT blast at <paramref name="center"/>, by its distance
     /// (<see cref="ShakeFalloff"/>). Cosmetic: singleplayer and a client.</summary>

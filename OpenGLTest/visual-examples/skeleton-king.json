@@ -7,7 +7,7 @@
   // it, as the goblins do in goblins.json). The five towerclear steps open every floor's door, which the ritual
   // needs; the altar step is the right-click on the altar (World.UseAltar plus its toast). The camera waits for the
   // ritual well outside the volley band, so the first volley is still to come when it moves in.
-  // Shots: the altar; the ritual's sparks and toast; the rise; the king standing with its boss bar; a slam close up
+  // Shots: the altar; the ritual's signs and toast; the rise; the king standing with its boss bar; a slam close up
   // from the shoulder view (wind-up, impact, follow-through); a bone volley flying at the player from the volley
   // band; then a damage step past the phase-2 share, the owed summon and the skeletons it raised.
   // The fight shots ride the king's cooldowns (SkeletonKingBrain), so retuning them may need new waits here.

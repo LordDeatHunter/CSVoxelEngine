@@ -313,6 +313,7 @@ OpenGLTest/
                                #   land spread
       ScorchConfig.cs          # the shattered scorchlands: strength ramp and fades, districts, fissures, plateaus,
                                #   craters, ridges, sinkholes, dunes, scars, the forms (shards, slabs, rocks), open air
+      AltarRitualConfig.cs     # the tower altar's show: tablets, signs, idle motes, gathering, column, light, the arrival's burst
       AnomalyConfig.cs         # the worldgen anomalies: cells, chance, spot tries, spawn clearing, coast, open air,
                                #   and each kind's sizes (islands, ledges, pillars, needles, sinkholes, slots and
                                #   bridges, mushroom rocks, hollow hills)
@@ -908,6 +909,8 @@ OpenGLTest/
         ForcefieldDissolve.cs  # GL-free twin of the struck film: rings from the hit, the charge, the patchy way it goes, when a cell is gone
         ForcefieldHit.cs       # where and how long ago an altar's beam struck a dome, as the world shader is told
       Tower/                   # what is seen and heard of a tower's forcefield ending (TowerRecord.DomeSeconds is its clock)
+        AltarRitual.cs         # GL-free: how far each part of the altar ritual's show is at a share of its time
+        AltarRitualEffects.cs  # the roof altar's wait, ritual and the king's arrival, from the tower record alone
         TowerBeam.cs           # GL-free quads of the gathering motes, the altar's flare, the beam and the light at the hit
         TowerBeamRenderer.cs   # draws them (tower-beam-fragment.glsl), into the scene target before the translucent pass
         TowerShow.cs           # one dome's end as drawn this frame: its shape and its clock
