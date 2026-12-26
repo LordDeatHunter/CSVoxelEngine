@@ -797,6 +797,10 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   and hides them with the saddle), stays clear of the legs, wings, tail and both riders in every clip, and keeps the
   seats near (0, 34.9, 2.4) and (0, 29.6, 9.6) on the camel and (0, 15.3, 0) on the dragonfly, in model units (the
   entity files' `seats`). Then delete the script.
+- [ ] **Player shirts** - `OpenGLTest/assets/models/player/shirt/` (`<id>.png` the cloth painted on the body, `<id>.bbmodel` what
+  stands off it, texture embedded): T-shirt, long sleeve, tank top, button shirt, hoodie, sweater, turtleneck, scarf, vest, jacket,
+  overalls, tunic and poncho, all from `tools/generate-player-shirts.py`. Gray texels take the shirt color (160 is the color
+  itself), anything meant to keep its own color is off gray. Keep the group names and pivots of the body's parts.
 - [ ] **Earthworm drop** — `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
 - [ ] **Plague effect** — The plague effect has no HUD icon yet.
 - [ ] **Sky Jellyfish** — Add sounds for the sky jellyfish.

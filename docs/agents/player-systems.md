@@ -1210,5 +1210,11 @@ build does not have is kept but shown as the slot's default.
   `LookSkin.Paint` plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
   part's body, layers and armor with one matrix in every pass, shadows and the mirror included. Worn armor hides the hair and
   clothes models of the parts it covers (`PlayerFigure.Shows`), never a beard.
+- **Shirts** all come from `tools/generate-player-shirts.py` (shapes, cloth and checks in `tools/player_shirt_kit.py`), one function
+  per shirt: edit that, never the files. Cloth that hugs the body is paint; what stands off it (hems, cuffs, collars, a hood, a cape)
+  is the model, whose texture is embedded in the `.bbmodel` because `<id>.png` is the paint. A shirt that reaches below the torso
+  (the tunic) hangs its skirt on the thighs, so it follows the legs. Hems stand up to 0.8 units off the torso between y 11 and 14:
+  a pants waistband stays inside that. The script refuses a model whose faces would flicker against each other or the body.
+  `visual-examples/player-shirts.json` films every one.
 - `visual-examples/player-look.json` films several looks side by side: its `standin` steps take an `index` and a `look`, and
   `character` sets the local player's look for the run. `PlayerLookTests` checks every style against the body.
