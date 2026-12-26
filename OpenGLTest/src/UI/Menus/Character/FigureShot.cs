@@ -28,12 +28,13 @@ public readonly record struct FigureShot(float Focus, float Span, float Yaw, flo
         _ => new(0.14f, 0.56f, -36f, 16f),
     };
 
-    /// <summary>The preview's frame as <paramref name="turntable"/> stands.</summary>
+    /// <summary>The preview's frame as <paramref name="turntable"/> stands: as near to its focus as it gets without showing more
+    /// above or below than the whole body's frame does.</summary>
     public static FigureShot Preview(Turntable turntable)
     {
-        var closeness = MathUtils.SmoothStep((turntable.Zoom - 1f) / (Turntable.MaxZoom - 1f));
-        return new FigureShot(MathUtils.Lerp(BodyFocus, turntable.Focus, closeness), BodySpan / turntable.Zoom,
-            turntable.Yaw, turntable.Pitch);
+        var span = BodySpan / turntable.Zoom;
+        var room = (BodySpan - span) * 0.5f;
+        return new FigureShot(Math.Clamp(turntable.Focus, BodyFocus - room, BodyFocus + room), span, turntable.Yaw, turntable.Pitch);
     }
 
     /// <summary>Takes a character standing at the origin and facing -Z (in blocks, y up) to the canvas, seen in a frame of

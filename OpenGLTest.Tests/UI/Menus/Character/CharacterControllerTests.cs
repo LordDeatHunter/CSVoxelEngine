@@ -201,6 +201,22 @@ public sealed class CharacterControllerTests
     }
 
     [Fact]
+    public void ZoomingInShowsLessButNeverMoreAboveOrBelowTheCharacter()
+    {
+        _page.Show(CharacterCategory.Shoes);
+        View.Turntable.Rest(FigureShot.Tile(CharacterCategory.Shoes).Focus);
+        var whole = FigureShot.Preview(View.Turntable);
+        for (var zoom = 1.2f; zoom <= Turntable.MaxZoom; zoom += 0.2f)
+        {
+            View.Turntable.Hold(0f, zoom);
+            var shot = FigureShot.Preview(View.Turntable);
+            Assert.True(shot.Span < whole.Span);
+            Assert.True(shot.Focus - shot.Span * 0.5f >= whole.Focus - whole.Span * 0.5f - 0.001f);
+            Assert.True(shot.Focus <= whole.Focus);
+        }
+    }
+
+    [Fact]
     public void TheWheelZoomsNoFurtherThanItsLimits()
     {
         var at = CharacterLayout.Preview(Screen).Center;

@@ -50,7 +50,8 @@ public static class CharacterLayout
     // The left column holds the longest label
     private const float WideButton = 208f;
     private const float WellPad = 10f;
-    private const float RowHeight = 206f;
+    // Four whole rows fit the smallest canvas
+    private const float RowHeight = 204f;
     private const float TileGap = 10f;
     private const float TileLabelHeight = 30f;
 

@@ -33,7 +33,7 @@ public sealed class Turntable
 
     public float Zoom { get; private set; } = 1f;
 
-    /// <summary>The height, in blocks above the feet, in the middle of the view when it is zoomed all the way in.</summary>
+    /// <summary>The height, in blocks above the feet, the view closes in on (<see cref="FigureShot.Preview"/>).</summary>
     public float Focus { get; private set; }
 
     /// <summary>Whether the player has turned or zoomed it.</summary>
