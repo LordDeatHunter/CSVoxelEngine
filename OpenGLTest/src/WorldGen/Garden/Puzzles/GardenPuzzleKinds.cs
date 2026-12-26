@@ -6,7 +6,11 @@ public static class GardenPuzzleKinds
 {
     public static readonly IGardenPuzzle[] All =
     [
-        new FlowerSequence(), new HiddenWall(), new CountingDials(), new Waterfall(),
+        new FlowerSequence(), new HiddenWall(), new CountingDials(),
         new StatueGifts(), new WatchedButton(), new RootChannels(), new SafePath(), new TallClimb(),
     ];
+
+    /// <summary>What furnishes a <see cref="GardenRoomPurpose.Falls"/> room. It hides a key and opens no gate, so no puzzle
+    /// room is ever dealt it.</summary>
+    public static readonly IGardenPuzzle Falls = new Waterfall();
 }

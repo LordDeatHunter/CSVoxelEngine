@@ -6,7 +6,8 @@ namespace VoxelEngine.Simulation.Garden.Puzzles;
 
 /// <summary>
 /// The waterfall room at play. A right-click on the pedestal hands out the petrified key as an item, and a petrified key in
-/// the water, this one or any other, solves the room (<see cref="GardenPuzzles.TakeKey"/>). Whatever became of the item, the
+/// the water, this one or any other, finishes the room (<see cref="GardenPuzzles.TakeKey"/>), whose small key then floats
+/// over the pool. Whatever became of the item, the
 /// pedestal's key grows back after a while, so it can be burned, lost or carried off without locking anything; one too many
 /// is only a stone. The state is one byte while the pedestal is bare.
 /// </summary>

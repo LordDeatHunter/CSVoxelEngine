@@ -167,7 +167,7 @@ public sealed class GardenRoomSketch
     }
 
     /// <summary>The columns a step in from the walls, where something may stand without being in anybody's way, of every
-    /// place sure to be reached before this room is solved but the puzzle rooms: off the doorways' lanes, the murals and
+    /// place sure to be reached before this room is solved but the rooms a puzzle furnishes: off the doorways' lanes, the murals and
     /// whatever else is furnished.</summary>
     public List<GardenCell> SpotsAlongWalls()
     {
@@ -175,7 +175,7 @@ public sealed class GardenRoomSketch
         foreach (var space in Layout.SpaceArray)
         {
             if (space.Kind is not (GardenSpaceKind.Hub or GardenSpaceKind.Hall or GardenSpaceKind.Room)
-                || space.Purpose == GardenRoomPurpose.Puzzle || !IsReachedBefore(space))
+                || space.HoldsPuzzle || !IsReachedBefore(space))
                 continue;
             var ring = space.Box.Grown(-1);
             for (var u = ring.U0; u <= ring.U1; u++)

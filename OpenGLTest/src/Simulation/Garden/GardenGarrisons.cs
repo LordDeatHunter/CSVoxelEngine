@@ -50,7 +50,7 @@ public sealed class GardenGarrisons
         if (SpawnMob == null) return;
         foreach (var room in record.Site.Layout.Spaces)
         {
-            if (room.Purpose is not (GardenRoomPurpose.Key or GardenRoomPurpose.Puzzle)) continue;
+            if (room.Purpose != GardenRoomPurpose.Key && !room.HoldsPuzzle) continue;
             if (_posts.TryGetValue((record, room.Index), out var known)) Muster(known);
             if (!record.Progress.IsFinished(room.Index) && IsAnyoneNear(record.Site, room, targets))
                 Fill(record.Site, room, PostsOf(record, room), targets);

@@ -1464,7 +1464,8 @@ public sealed class GameServerTests : IDisposable
     public void AGardensProgressReachesEveryClientIncludingOneThatJoinsLater()
     {
         using var early = Connect("Early");
-        var site = new GardenSite(9, 9, 0, 9000, 9000, WorldGenerationConfig.SkyIslandBottomY + 80, 1, 0x9A9Aul);
+        var site = new GardenSite(9, 9, 0, 9000, 9000, WorldGenerationConfig.SkyIslandBottomY + 80, 1,
+            TestGardens.HashWithKeysInTheOpen(0x9A9Aul));
         var progress = _world.Gardens.Track(site).Progress;
         var keyRoom = site.Layout.RoomsOf(1).First(r => r.Purpose == GardenRoomPurpose.Key).Index;
         Assert.True(progress.TryTakeKey(keyRoom));

@@ -33,7 +33,7 @@ internal static class GardenLights
     {
         { Kind: GardenSpaceKind.BossHall } => HallLampRows,
         { IsTall: true } => space.Height,
-        { Purpose: GardenRoomPurpose.Puzzle } => PuzzleLampRows,
+        { HoldsPuzzle: true } => PuzzleLampRows,
         _ => LampRows,
     });
 

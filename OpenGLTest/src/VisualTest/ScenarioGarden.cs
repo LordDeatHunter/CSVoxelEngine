@@ -28,8 +28,9 @@ internal static class ScenarioGarden
         "statue", "puzzle", "piece", "onpiece", "hint", "bloomhall", "staghall",
     ];
 
-    /// <summary>What the step's <c>kind</c> may name: a kind of puzzle.</summary>
-    internal static readonly string[] Puzzles = Array.ConvertAll(GardenPuzzleKinds.All, k => k.Name);
+    /// <summary>What the step's <c>kind</c> may name: a kind of puzzle, or the waterfall that hides a key.</summary>
+    internal static readonly string[] Puzzles =
+        [.. GardenPuzzleKinds.All.Select(k => k.Name), GardenPuzzleKinds.Falls.Name];
 
     /// <summary>What a <c>gardenplay</c> step may do: finish the room at a place (or the rooms that open the gate there),
     /// put a waiting key on the floor's ring, click a gate, or solve a puzzle whose answer a scenario cannot know: turn the

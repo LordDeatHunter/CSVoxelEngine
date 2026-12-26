@@ -7,7 +7,7 @@ namespace VoxelEngine.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// Furnishes a garden's upper floors from its hash and layout alone: deals every puzzle room a kind
-/// (<see cref="GardenPuzzleDeal"/>), stands the quiet rooms' statues, lets each puzzle furnish its room in an order in which
+/// (<see cref="GardenPuzzleDeal"/>), lays the waterfalls that hide a key, stands the quiet rooms' statues, lets each puzzle furnish its room in an order in which
 /// they can be solved, hangs the hints they ask for (<see cref="GardenHintPlacer"/>) and fills the nooks that are left with a
 /// small chest.
 /// </summary>
@@ -24,6 +24,8 @@ internal static class GardenFurnisher
         var nothing = new HashSet<int>();
         var dealt = GardenPuzzleDeal.Deal(site.Layout.Spaces.Where(s => s.Purpose == GardenRoomPurpose.Puzzle)
             .Select(room => SketchOf(sketch, room, nothing)).ToList(), site.Hash);
+        foreach (var room in site.Layout.SpaceArray)
+            if (room.Purpose == GardenRoomPurpose.Falls) dealt.Add((GardenPuzzleKinds.Falls, room));
         for (var floor = 1; floor <= 2; floor++)
             FurnishFloor(sketch, floor, dealt.FindAll(d => d.Room.Floor == floor), puzzles, placer);
         return new GardenFurniture(sketch, [.. puzzles], [.. placer.Hints]);

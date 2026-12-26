@@ -34,30 +34,23 @@ public sealed class GardenFurnitureTests
     public void Every_puzzle_room_holds_a_puzzle_and_none_repeats_while_another_kind_fits() => ForSites(site =>
     {
         var puzzles = site.Furniture.Puzzles;
-        Assert.Equal(site.Layout.Spaces.Where(r => r.Purpose == GardenRoomPurpose.Puzzle).Select(r => r.Index).Order(),
+        Assert.Equal(site.Layout.Spaces.Where(r => r.HoldsPuzzle).Select(r => r.Index).Order(),
             puzzles.Select(p => p.Room.Index).Order());
+        // The waterfall hides a key and is never what a puzzle's gate waits for
+        Assert.All(puzzles, p => Assert.Equal(p.Room.Purpose == GardenRoomPurpose.Falls, p.Kind == GardenPuzzleKinds.Falls));
         Assert.All(puzzles.GroupBy(p => (p.Kind, p.Room.Floor)).Where(g => g.Count() > 1),
             twice => Assert.False(twice.Key.Kind.IsOncePerFloor, $"{twice.Key} of {site.Key} is there twice"));
 
         // Whatever is left out had no place in any of the rooms whose kind is there twice
         var sketch = GardenFurnisher.Prepare(site);
         var unused = GardenPuzzleKinds.All.Except(puzzles.Select(p => p.Kind)).ToList();
-        foreach (var room in puzzles.GroupBy(p => p.Kind).Where(g => g.Count() > 1).SelectMany(g => g))
+        foreach (var room in puzzles.Where(p => p.Kind != GardenPuzzleKinds.Falls).GroupBy(p => p.Kind).Where(g => g.Count() > 1).SelectMany(g => g))
         {
             var empty = GardenFurnisher.SketchOf(sketch, room.Room, new HashSet<int>());
             Assert.All(unused, kind => Assert.False(kind.Fits(empty),
                 $"{kind.Name} would have fitted a second {room.Kind.Name} room of {site.Key}"));
         }
     });
-
-    // The room as the kinds are asked about it: nothing in it but the crumbs before its nook
-    private static GardenRoomSketch Bare(GardenSite site, GardenSpace room)
-    {
-        var garden = new GardenSketch(site);
-        foreach (var (cell, written) in site.Furniture.Cells)
-            if (StructureCell.BlockOf(written) == GardenPuzzleBlocks.Crumbs) garden.Put(cell, GardenPuzzleBlocks.Crumbs);
-        return new GardenRoomSketch(garden, room, site.Hash, new HashSet<int>());
-    }
 
     [Fact]
     public void The_tall_room_always_holds_the_climb() => ForSites(site =>

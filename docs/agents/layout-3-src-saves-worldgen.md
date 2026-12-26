@@ -878,7 +878,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenShape.cs         # the garden's own plate, keel and hill over the landmass's columns; the least hill the layout trusts
         GardenLayout.cs        # the dungeon: spaces, links, pillars, the boss, the boss hall's open ceiling
         GardenLayoutBuilder.cs # the dungeon from the site's hash: hubs, stairs, halls, rooms, the cover rule, the boss's floor
-        GardenKeyDeal.cs       # purposes, gates and keys of a floor, solvable in every order of spending (IsSolvable)
+        GardenKeyDeal.cs       # purposes, gates and keys of a floor: a key for every key gate, solvable in every order (IsSolvable)
+        GardenFallsDeal.cs     # turns a key room of some floors into the waterfall room that hides the key
         GardenSpace.cs, GardenSpaceKind.cs, GardenRoomPurpose.cs  # one space: kind, box, rows, purpose, free floor, key
         GardenLink.cs, GardenGateKind.cs  # one doorway: its two spaces, facing, gate cells, what closes it
         GardenNook.cs, GardenNookBuilder.cs  # a hidden space behind a patch of loose earth, and where they fit

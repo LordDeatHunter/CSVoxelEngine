@@ -193,7 +193,7 @@ public sealed class GardenPuzzlesTests
     [Fact]
     public void Every_kind_is_solved_by_its_answer_and_told_to_a_client_and_a_save_as_it_is() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
     {
-        foreach (var kind in GardenPuzzleKinds.All)
+        foreach (var kind in GardenPuzzleKinds.All.Append(GardenPuzzleKinds.Falls))
         {
             var site = TestGardens.MadeUp(200).First(s => s.Furniture.Puzzles.Any(p => p.Kind == kind));
             var room = site.Furniture.Puzzles.First(p => p.Kind == kind);

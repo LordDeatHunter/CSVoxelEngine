@@ -1,10 +1,10 @@
 {
   // The Lost Garden's waterfall room and what its water restores: run with VOXEL_SCRIPT=visual-examples/garden-falls.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/garden-falls/. The garden steps find the waterfall of the garden
-  // nearest the camera on the run's seed (Dynamic); a garden without one stops the run with a message naming it, and another
-  // VOXEL_SEED will do. The pedestal and the key off it, the room (stone but round the water), then each petrified thing thrown into the
+  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/garden-falls/. The garden steps find the nearest
+  // garden on the run's seed (Dynamic) that hides its ground floor's key in a waterfall. The pedestal and the key off it, the room (stone but round the water), then each petrified thing thrown into the
   // pool: three items, a pile of three (one at a time), the bird (soaking, breaking open, climbing in its lights, hanging there,
-  // off), the key frame by frame until the small key is up, and last
+  // off), the key frame by frame until the small key is up and stays there;
+  // it goes to the floor's ring (the strip shows it), no gate has opened by itself, and a click on a key gate spends it. Last
   // the thornling, which comes out awake.
   "output": "visual/garden-falls",
   "steps": [
@@ -12,7 +12,7 @@
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
 
-    { "op": "garden", "at": "piece", "kind": "waterfall", "index": 0 },
+    { "op": "garden", "at": "piece", "kind": "waterfall", "floor": 1, "index": 0 },
     { "op": "wait", "seconds": 30 },
     { "op": "screenshot", "name": "pedestal" },
     { "op": "player", "action": "use" },
@@ -21,12 +21,12 @@
     { "op": "wait", "seconds": 1.5 },
     { "op": "screenshot", "name": "bare-pedestal" },
 
-    { "op": "garden", "at": "puzzle", "kind": "waterfall" },
+    { "op": "garden", "at": "puzzle", "kind": "waterfall", "floor": 1 },
     { "op": "wait", "seconds": 8 },
     { "op": "screenshot", "name": "room" },
     { "op": "wait", "seconds": 1.0 },
     { "op": "screenshot", "name": "room-a-second-later" },
-    { "op": "garden", "at": "piece", "kind": "waterfall", "index": 1 },
+    { "op": "garden", "at": "piece", "kind": "waterfall", "floor": 1, "index": 1 },
     { "op": "wait", "seconds": 4 },
     { "op": "screenshot", "name": "pool" },
 
@@ -115,10 +115,22 @@
     { "op": "wait", "seconds": 1.0 },
     { "op": "screenshot", "name": "key-10" },
 
-    { "op": "garden", "at": "puzzle", "kind": "waterfall" },
+    { "op": "gardenplay", "do": "key", "floor": 1 },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "screenshot", "name": "key-on-the-ring" },
+    { "op": "garden", "at": "keygate", "floor": 1 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "key-gate-still-shut" },
+    { "op": "gardenplay", "do": "click", "at": "keygate", "floor": 1 },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "key-gate-opens" },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "key-gate-open" },
+
+    { "op": "garden", "at": "puzzle", "kind": "waterfall", "floor": 1 },
     { "op": "wait", "seconds": 4 },
     { "op": "screenshot", "name": "room-solved" },
-    { "op": "garden", "at": "piece", "kind": "waterfall", "index": 1 },
+    { "op": "garden", "at": "piece", "kind": "waterfall", "floor": 1, "index": 1 },
     { "op": "wait", "seconds": 4 },
     { "op": "give", "block": "item/petrified_bulb" },
     { "op": "wait", "seconds": 0.4 },

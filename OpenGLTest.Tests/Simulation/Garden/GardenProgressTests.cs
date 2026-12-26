@@ -82,12 +82,34 @@ public sealed class GardenProgressTests
     });
 
     [Fact]
+    public void A_hidden_key_waits_once_its_room_is_done_and_opens_only_what_it_is_spent_on() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
+    {
+        var seen = 0;
+        foreach (var site in TestGardens.MadeUp(60))
+        foreach (var room in site.Layout.Spaces.Where(s => s.Purpose == GardenRoomPurpose.Falls))
+        {
+            var progress = new GardenProgress(site.Layout);
+            Assert.False(progress.TryTakeKey(room.Index));
+            progress.FinishRoom(room.Index);
+            Assert.DoesNotContain(site.Layout.Links, l => progress.HasOpened(l.Index));
+            Assert.True(progress.TryTakeKey(room.Index));
+            Assert.True(progress.TryUnlock(site.Layout.Links.First(l =>
+                l.Kind == GardenGateKind.Key && site.Layout.Spaces[l.A].Floor == room.Floor).Index));
+            Assert.Equal(0, progress.KeysOn(room.Floor));
+            seen++;
+        }
+        Assert.True(seen > 0, "no garden hides a key");
+    });
+
+    [Fact]
     public void A_key_belongs_to_its_floor_and_is_spent_on_one_gate() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
     {
         foreach (var site in TestGardens.MadeUp(20))
         {
             var progress = new GardenProgress(site.Layout);
-            var giver = site.Layout.RoomsOf(1).First(r => r.Purpose == GardenRoomPurpose.Key);
+            var giver = site.Layout.RoomsOf(1).First(r => r.GivesKey);
+            // One in the open waits from the start
+            if (!progress.IsKeyWaiting(giver.Index)) progress.FinishRoom(giver.Index);
             Assert.True(progress.TryTakeKey(giver.Index));
             Assert.False(progress.TryTakeKey(giver.Index));
             Assert.Equal((1, 0), (progress.KeysOn(1), progress.KeysOn(2)));

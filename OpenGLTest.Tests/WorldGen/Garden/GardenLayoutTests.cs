@@ -101,7 +101,7 @@ public sealed class GardenLayoutTests
     });
 
     [Fact]
-    public void Every_upper_floor_has_a_puzzle_a_fight_and_a_key_room_and_one_symbol_gate() => ForManySites(site =>
+    public void Every_upper_floor_has_a_puzzle_a_fight_and_a_key_and_one_symbol_gate() => ForManySites(site =>
     {
         for (var floor = 1; floor <= 2; floor++)
         {
@@ -109,11 +109,35 @@ public sealed class GardenLayoutTests
             Assert.DoesNotContain(GardenRoomPurpose.None, purposes);
             Assert.Contains(GardenRoomPurpose.Puzzle, purposes);
             Assert.Contains(GardenRoomPurpose.Fight, purposes);
-            Assert.Contains(GardenRoomPurpose.Key, purposes);
+            Assert.Contains(purposes, HidesOrShowsAKey);
             Assert.Single(site.Layout.Links, l => l.Kind == GardenGateKind.Symbol && site.Layout.Spaces[l.A].Floor == floor);
-            Assert.All(site.Layout.RoomsOf(floor).Where(r => r.Purpose == GardenRoomPurpose.Key), r => Assert.True(r.GivesKey));
+            Assert.All(site.Layout.RoomsOf(floor).Where(r => HidesOrShowsAKey(r.Purpose)), r => Assert.True(r.GivesKey));
         }
         Assert.Single(site.Layout.Links, l => l.Kind == GardenGateKind.Boss && l.B == site.Layout.Treasury.Index);
+    });
+
+    private static bool HidesOrShowsAKey(GardenRoomPurpose purpose) => purpose is GardenRoomPurpose.Key or GardenRoomPurpose.Falls;
+
+    [Fact]
+    public void A_floor_hands_out_a_key_for_each_of_its_key_gates_and_none_to_spare() => ForManySites(site =>
+    {
+        for (var floor = 1; floor <= 2; floor++)
+        {
+            var gates = site.Layout.Links.Count(l => l.Kind == GardenGateKind.Key && site.Layout.Spaces[l.A].Floor == floor);
+            Assert.True(gates > 0, $"floor {floor} of {site.Key} has nothing to unlock");
+            Assert.Equal(gates, site.Layout.Spaces.Count(s => s.Floor == floor && s.GivesKey));
+        }
+    });
+
+    [Fact]
+    public void A_gate_opens_for_what_the_room_before_it_asks() => ForManySites(site =>
+    {
+        foreach (var link in site.Layout.Links.Where(l => site.Layout.Spaces[l.B].Kind == GardenSpaceKind.Room))
+        {
+            var before = site.Layout.Spaces[link.A].Purpose;
+            Assert.Equal(before == GardenRoomPurpose.Puzzle, link.Kind == GardenGateKind.Puzzle);
+            Assert.Equal(before == GardenRoomPurpose.Fight, link.Kind == GardenGateKind.Fight);
+        }
     });
 
     [Fact]

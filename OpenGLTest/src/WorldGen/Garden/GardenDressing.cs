@@ -154,7 +154,7 @@ internal static class GardenDressing
     private static bool HangsHere(GardenSite site, GardenSpace space, int u, int y, int v, out int hanging)
     {
         hanging = StructureCell.None;
-        if (space.Kind == GardenSpaceKind.BossHall || space.Purpose == GardenRoomPurpose.Puzzle
+        if (space.Kind == GardenSpaceKind.BossHall || space.HoldsPuzzle
             || !space.Box.Grown(-1).Holds(u, v) || space.CeilingY - y > HangRows + 1 || y < space.FloorY + 4)
             return false;
         var hash = Hash(site, u, 0, v, HangSalt);
@@ -185,7 +185,7 @@ internal static class GardenDressing
         var edge = Math.Min(Math.Min(u - space.Box.U0, space.Box.U1 - u), Math.Min(v - space.Box.V0, space.Box.V1 - v));
         if (edge >= 2 && space.Kind == GardenSpaceKind.BossHall)
             return IsHallMushroom(site, space, u, v) ? GardenPalette.HoneyMushroom : BlockType.Air;
-        if (edge >= 2 && petrified == null && space.Purpose == GardenRoomPurpose.Puzzle) return BlockType.Air;
+        if (edge >= 2 && petrified == null && space.HoldsPuzzle) return BlockType.Air;
         var hash = Hash(site, u, 1, v, PlantSalt);
         var roll = (int)(hash % 1000);
         // Lush along the walls, thin where bodies walk

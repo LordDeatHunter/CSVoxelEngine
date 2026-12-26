@@ -63,7 +63,7 @@ public sealed class GardenLifeTests
     private static Vector3 FarFrom(GardenSite site) => new(site.CenterX + 150f, site.BaseY + 40f, site.CenterZ);
 
     [Fact]
-    public void A_rooms_mobs_come_back_until_they_are_beaten_and_a_finished_room_gets_none() => TestGardens.WithFirst(site =>
+    public void A_rooms_mobs_come_back_until_they_are_beaten_and_a_finished_room_gets_none() => TestGardens.WithKeysInTheOpen(site =>
     {
         var gardens = Gardens();
         var record = gardens.Track(site);
@@ -95,7 +95,7 @@ public sealed class GardenLifeTests
     });
 
     [Fact]
-    public void A_save_keeps_the_beaten_guards_beaten_and_a_wounded_bosss_wounds() => TestGardens.WithFirst(site =>
+    public void A_save_keeps_the_beaten_guards_beaten_and_a_wounded_bosss_wounds() => TestGardens.WithKeysInTheOpen(site =>
     {
         var gardens = Gardens();
         gardens.Track(site);
@@ -160,7 +160,7 @@ public sealed class GardenLifeTests
         {
             var mobs = GardenGarrison.MobsOf(site, room);
             if (room.Purpose == GardenRoomPurpose.Key) Assert.NotEmpty(mobs);
-            else if (room.Purpose != GardenRoomPurpose.Puzzle) Assert.Empty(mobs);
+            else if (!room.HoldsPuzzle) Assert.Empty(mobs);
             else
             {
                 Assert.DoesNotContain(GardenWaves.WokenStatue, mobs);

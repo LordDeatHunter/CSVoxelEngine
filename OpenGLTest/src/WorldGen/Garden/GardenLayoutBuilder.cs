@@ -10,9 +10,9 @@ namespace VoxelEngine.WorldGen.Garden;
 /// Halls and rooms are then set against the spaces already there, at hashed places and sizes: each keeps two cells of wall
 /// from every other, and each is refused unless the hill's least height (<see cref="GardenShape.LeastHillRows"/>), or under
 /// the ground the plate's flat keel, covers its shell with <see cref="GardenConfig.CoverBlocks"/> more on every side. So no
-/// room can peek out of the hill whatever its noise does. A floor that came out too small is laid again from the next hash;
-/// <see cref="GardenKeyDeal"/> then deals the rooms' purposes and gates, and last <see cref="GardenNookBuilder"/> hides
-/// the nooks behind the rooms' walls.
+/// room can peek out of the hill whatever its noise does. <see cref="GardenKeyDeal"/> then deals the rooms' purposes and
+/// gates; a floor that came out too small, or that no deal suits, is laid again from the next hash. Last
+/// <see cref="GardenNookBuilder"/> hides the nooks behind the rooms' walls.
 /// </summary>
 internal static class GardenLayoutBuilder
 {
@@ -59,11 +59,7 @@ internal static class GardenLayoutBuilder
         {
             var rng = new SplitMix64(SplitMix64.Mix(hash + (ulong)(floor * 1000 + attempt)));
             var plan = new FloorPlan(spaces, links, floor, floorY, rng);
-            if (plan.TryLay())
-            {
-                GardenKeyDeal.Deal(spaces, links, spaceCount, linkCount, rng);
-                return;
-            }
+            if (plan.TryLay() && GardenKeyDeal.TryDeal(spaces, links, spaceCount, linkCount, rng)) return;
             spaces.RemoveRange(spaceCount, spaces.Count - spaceCount);
             links.RemoveRange(linkCount, links.Count - linkCount);
         }

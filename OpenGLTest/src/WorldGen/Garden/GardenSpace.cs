@@ -29,8 +29,9 @@ public sealed class GardenSpace
     /// <summary>What the room is for; <see cref="GardenRoomPurpose.None"/> for anything but a room.</summary>
     public GardenRoomPurpose Purpose { get; internal set; }
 
-    /// <summary>Whether finishing the room hands out a small key. A <see cref="GardenRoomPurpose.Key"/> room always does, a
-    /// puzzle or a fight where the floor needs one more.</summary>
+    /// <summary>Whether finishing the room hands out a small key. A <see cref="GardenRoomPurpose.Key"/> or
+    /// <see cref="GardenRoomPurpose.Falls"/> room always does, a puzzle or a fight now and then. A floor has as many of
+    /// these rooms as key gates.</summary>
     public bool GivesKey { get; internal set; }
 
     /// <summary>The highest open row.</summary>
@@ -38,6 +39,10 @@ public sealed class GardenSpace
 
     /// <summary>The climb room: far taller than the others, always a puzzle.</summary>
     public bool IsTall => Kind == GardenSpaceKind.Room && Height >= GardenLayoutBuilder.TallRows;
+
+    /// <summary>Whether a <see cref="Puzzles.IGardenPuzzle"/> furnishes the room: a puzzle's, or the waterfall that hides a
+    /// key. Its floor stays clear of mounds, rocks and plants.</summary>
+    public bool HoldsPuzzle => Purpose is GardenRoomPurpose.Puzzle or GardenRoomPurpose.Falls;
 
     /// <summary>The floor a room's furniture may stand on: the inside less the columns along the walls, where the wall
     /// bulges, the torches and the plants are.</summary>

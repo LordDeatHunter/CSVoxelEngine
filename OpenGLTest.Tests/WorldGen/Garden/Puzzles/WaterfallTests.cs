@@ -65,6 +65,20 @@ public sealed class WaterfallTests
     });
 
     [Fact]
+    public void The_petrified_key_lies_before_every_gate_a_key_or_a_puzzle_opens() => ForRooms((site, room) =>
+    {
+        Assert.True(room.Room.GivesKey);
+        var (u, y, v) = Assert.Single(room.Pieces[Waterfall.PedestalPiece]);
+        var at = Assert.Single(site.Layout.Spaces, s => s.Holds(u, y, v)).Index;
+        while (at != site.Layout.HubOf(room.Room.Floor).Index)
+        {
+            var way = Assert.Single(site.Layout.Links, l => l.B == at);
+            Assert.True(way.Kind is GardenGateKind.Open or GardenGateKind.Fight, $"the petrified key of {site.Key} lies behind a {way.Kind} gate");
+            at = way.A;
+        }
+    });
+
+    [Fact]
     public void Nothing_is_petrified_outside_the_waterfalls_room() => ForRooms((site, room) =>
     {
         foreach (var space in site.Layout.Spaces.Where(s => site.Furniture.PuzzleOf(s.Index)?.Kind is not Waterfall))
