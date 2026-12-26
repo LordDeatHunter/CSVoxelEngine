@@ -11,7 +11,8 @@ back and the -X side, each row going down. So a cut runs over an edge of the bod
 exists on both sides is drawn for the right one (+X) and mirrored; the left one is cut a texel higher and its cross marks lie
 elsewhere, so that a pair does not look stamped.
 Rows of a shin and a forearm next to the joint are drawn once more on the joint's round head: keep scars from row 8 down there. An
-eye's cuts stay off the nose's and above row 19, over what may lie under the eye; only the long one goes on to the cheek.
+eye's cuts stay off the nose's and above row 20, over what may lie under the eye; only the long one goes on to the cheek. They
+cross the middle of the eye: the game lays them over the brow, the lids and the lashes, never over the eyeball.
 """
 import io
 import json
@@ -61,7 +62,8 @@ class Surface:
 
 # ---- strokes ----
 
-NOTCH, SHADE, CORE, RIDGE = 92, 120, 208, 232
+# LID: beside a cut through the brow, which it must part, so far lighter than the brow (92) is
+NOTCH, SHADE, LID, CORE, RIDGE = 92, 120, 136, 208, 232
 
 
 def ease(t):
@@ -76,15 +78,16 @@ class Scar:
         if over or (column, row) not in self.texels:
             self.texels[column, row] = gray
 
-    def cut(self, points, thick=2, marks=(), reach=2):
+    def cut(self, points, thick=2, marks=(), reach=2, notch=None):
         """A cut through the points (column, row). thick: texels across its middle; marks: where along it (0..1) the short cross
-        marks of old stitches lie, reach: how far they stick out."""
+        marks of old stitches lie, reach: how far they stick out; notch: the shade beside it."""
         steep = abs(points[-1][1] - points[0][1]) >= abs(points[-1][0] - points[0][0])
         along, across = (1, 0) if steep else (0, 1)
         if points[0][along] > points[-1][along]:
             points = points[::-1]
         first, last = round(points[0][along]), round(points[-1][along])
-        core, notch = [], []
+        deep = notch or (NOTCH if thick > 1 else SHADE)
+        core, edge = [], []
         for step in range(first, last + 1):
             t = (step - first) / max(1, last - first)
             for a, b in zip(points, points[1:]):
@@ -102,9 +105,9 @@ class Scar:
             # The light comes from the viewer's upper left: high columns, low rows
             dark = low - 1 if steep else low + width
             if 0 < t < 1 or last - first < 4:
-                notch.append((step, dark, NOTCH if thick > 1 and 0.18 < t < 0.82 else SHADE))
+                edge.append((step, dark, deep if 0.18 < t < 0.82 else max(deep, SHADE)))
         put = (lambda s, c, g, o: self.put(c, s, g, o)) if steep else (lambda s, c, g, o: self.put(s, c, g, o))
-        for step, column, gray in notch:
+        for step, column, gray in edge:
             put(step, column, gray, False)
         for step, column, width, i in core:
             lit = i == width - 1 if steep else i == 0
@@ -129,27 +132,27 @@ def cut(*points, **how):
 
 
 # ---- the scars: per place, id: (name, strokes) ----
-# The face: the right eye lies in columns 19 to 25 and rows 9 to 17, the nose in 13 to 18, the mouth in 9 to 22 from row 21
+# The face: the right eye lies in columns 19 to 24 and rows 9 to 17, the nose in 13 to 18, the mouth in 9 to 22 from row 21
 
 EYE = {
-    "small": ("Small Cut", [cut((22, 8), (25, 18), thick=1)]),
-    "long": ("Long Deep Cut", [cut((21, 3), (23, 10), (25, 17), (27, 21), thick=2)]),
-    "two": ("Two Cuts", [cut((21, 8), (24, 18), thick=1), cut((25, 6), (28, 17), thick=1)]),
-    "three": ("Three Cuts", [cut((20, 9), (22, 15), thick=1), cut((23, 6), (26, 18), thick=1),
-                             cut((27, 8), (30, 17), thick=1)]),
+    "small": ("Small Cut", [cut((20, 8), (23, 19), thick=1, notch=LID)]),
+    "long": ("Long Deep Cut", [cut((21.4, 3), (21.4, 9), (22.4, 16), (23, 23), thick=2, notch=SHADE)]),
+    "two": ("Two Cuts", [cut((20, 8), (22, 19), thick=1, notch=LID), cut((23, 7), (25, 19), thick=1, notch=LID)]),
+    "three": ("Three Cuts", [cut((19, 9), (21, 15), thick=1, notch=LID), cut((21, 7), (23, 19), thick=1, notch=LID),
+                             cut((24, 8), (26, 18), thick=1, notch=LID)]),
 }
 UNDER_EYE = {
-    "cut": ("Cut", [cut((23, 21), (26, 21), (30, 20), thick=1)]),
-    "notches": ("Notches", [cut((23, 20), (24, 22), thick=1), cut((26, 20), (27, 22), thick=1)]),
+    "cut": ("Cut", [cut((23, 22), (26, 22), (30, 21), thick=1)]),
+    "notches": ("Notches", [cut((23, 21), (24, 23), thick=1), cut((26, 21), (27, 23), thick=1)]),
 }
 CHEEK = {
     "cut": ("Cut", [cut((24, 29), (28, 27), (34, 24), thick=2)]),
-    "crossed": ("Crossed Cuts", [cut((24, 30), (28, 27), (33, 24), thick=2), cut((26, 24), (29, 27), (31, 30), thick=1)]),
+    "crossed": ("Crossed Cuts", [cut((24, 30), (28, 27), (33, 24), thick=2), cut((26, 25), (29, 27), (31, 30), thick=1)]),
     "two": ("Two Cuts", [cut((24, 27), (28, 25), (32, 24), thick=1), cut((25, 30), (29, 28), (34, 27), thick=2)]),
 }
 NOSE = {
-    "cut": ("Cut", [cut((10, 17), (15, 17), (16, 18), (21, 18), thick=1)]),
-    "stitched": ("Stitched Cut", [cut((11, 17), (20, 17), thick=1, marks=(0.22, 0.5, 0.78), reach=1)]),
+    "cut": ("Cut", [cut((12, 17), (15, 17), (16, 18), (19, 18), thick=1)]),
+    "stitched": ("Stitched Cut", [cut((13, 17), (18, 17), thick=1, marks=(0.22, 0.5, 0.78), reach=1)]),
 }
 FOREHEAD = {
     "cut": ("Cut", [cut((13, 5), (15, 4), (18, 3), thick=2)]),
