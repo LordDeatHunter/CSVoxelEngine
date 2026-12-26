@@ -788,6 +788,9 @@ tools/                                # asset generators: models, animation clip
                                       #   emissive mask; USER_TODO.md
   generate-pharaoh-model.py           # deterministic pharaoh .bbmodel (khopesh, crook, a mask shard that breaks off, eleven clips with
                                       #   the throne pair) and its emissive mask; USER_TODO.md
+  player_hair_kit.py                  # on top of lowpoly_kit for the player's hair: locks and tubes along a path, the shell on the skull,
+                                      #   the strand paint, the check for coplanar faces; writes nothing
+  generate-player-long-hair.py        # deterministic long hairstyles (models/player/hair/ and data/look/hair/); USER_TODO.md
   garden_stone.py                     # the Lost Garden's one carved stone: its ramps and a relief shaded from a height map, for
                                       #   the statue's skin, the block tiles and the puzzles; writes nothing
   garden_mob_art.py                   # palettes, painters and shapes (leaf blades, thorns, tubes) of the Lost Garden's mobs; writes nothing

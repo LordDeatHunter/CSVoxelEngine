@@ -794,6 +794,13 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 - [ ] **Plague effect** — The plague effect has no HUD icon yet.
 - [ ] **Sky Jellyfish** — Add sounds for the sky jellyfish.
 
+### Player hair
+
+- [ ] **Long hairstyles** - `OpenGLTest/assets/models/player/hair/` `bob`, `long_straight`, `long_wavy`, `half_up`, `ponytail`,
+  `high_ponytail`, `bun`, `pigtails`, `braid`, `twin_braids` and `dreadlocks` `.bbmodel` (skins embedded), from
+  `tools/generate-player-long-hair.py`. Keep the groups and their origins (`Head`, and `HairBack`, `HairL`, `HairR` with their
+  `End` links), pure grays for whatever takes the hair color (160 is the color itself) and four texels a unit.
+
 ## UI
 
 - [ ] **Codex Arcana in the hand and its menu** - `models/item/codex_arcana.bbmodel` with its skin `models/item/codex_arcana.png`
