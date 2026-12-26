@@ -164,7 +164,8 @@ public enum NetEntityKind : byte
 /// <see cref="ItemId"/> and puts its merged stack size (<c>ItemDrop.Count</c>) in <see cref="Health"/>, and a stuck one (a landed javelin) puts what it is stuck in (<c>DropStick</c>) in
 /// <see cref="Ammo"/> and the heading of its tip in <see cref="Velocity"/>.
 /// A sandworm is a mob entry for its head (<see cref="Position"/>, <see cref="Yaw"/> its heading, <see cref="Velocity"/> the
-/// head velocity a client dead-reckons along) whose <see cref="Ammo"/> is its phase (<c>SandwormPhase</c>); each body
+/// head velocity a client dead-reckons along) whose <see cref="Ammo"/> is its phase (<c>SandwormPhase</c>) and
+/// <see cref="ItemId"/> its last blow (<c>Sandworm.PackBlow</c>: the segment struck and a count); each body
 /// segment follows as a <see cref="NetEntityKind.SandwormSegment"/> entry with the worm's id, <see cref="Position"/> its
 /// center and <see cref="Ammo"/> its chain index (from 1), so every client draws the server's body and drags it on after
 /// the head between snapshots. While it digs toward a surfacing point, and through every set piece, a

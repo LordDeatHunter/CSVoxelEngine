@@ -50,24 +50,7 @@ public sealed class SandwormManagerTests
 
     private static ushort Sand => ContentRegistry.RequireBlock("sand").Id;
 
-    // A flat sand plateau whose top cell is Top, over 5x5 chunk columns around the origin
-    private static ChunkManager Build(IWorldSource source)
-    {
-        var chunks = new ChunkManager(null!) { WorldSource = source };
-        for (var cx = -2; cx <= 2; cx++)
-        for (var cz = -2; cz <= 2; cz++)
-        for (var cy = Top / Chunk.Size - 1; cy <= Top / Chunk.Size; cy++)
-        {
-            var pos = new Vector3(cx, cy, cz);
-            var chunk = new Chunk(null!, pos, generateBlockData: false) { IsBlockDataReady = true };
-            for (var x = 0; x < Chunk.Size; x++)
-            for (var y = 0; y < Chunk.Size; y++)
-            for (var z = 0; z < Chunk.Size; z++)
-                chunk.SetBlockRaw(x, y, z, cy * Chunk.Size + y <= Top ? Sand : BlockType.Air, 0);
-            chunks.Chunks[pos] = chunk;
-        }
-        return chunks;
-    }
+    private static ChunkManager Build(IWorldSource source) => FlatMap.Build(source, Top, Sand);
 
     private static SandwormManager NewManager(MobCaps? caps = null) =>
         new(EntityRegistry.Require(Sandworm.EntityName), caps);

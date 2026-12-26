@@ -406,7 +406,7 @@ internal sealed class ThrowAction
                 if (_clientMode)
                 {
                     // The cosmetic copy's connect sparks where it stops on the mirrored mob
-                    Strikes.SpawnHitSparks(hit, projectile.Origin);
+                    Strikes.SpawnHitSparks(hit, projectile.Origin, projectile.Position);
                 }
                 else if (GlancesOff(projectile, hit))
                 {
@@ -414,7 +414,7 @@ internal sealed class ThrowAction
                 }
                 else
                 {
-                    if (Strikes.StrikeMob(hit, projectile.Damage, projectile.Origin)) PinStruck(projectile, hit);
+                    if (Strikes.StrikeMob(hit, projectile.Damage, projectile.Origin, at: projectile.Position)) PinStruck(projectile, hit);
                     LeaveInMob(projectile, hit);
                     if (projectile.Webs is { } webs) _world.TempWebs.String(hit.Position, webs);
                 }

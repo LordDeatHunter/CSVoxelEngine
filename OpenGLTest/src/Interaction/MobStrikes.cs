@@ -46,11 +46,12 @@ internal sealed class MobStrikes
     /// gear; it stays empty for a thrown item, a spell and a fragment's own hit, so shrapnel never cascades.
     /// The blade it was struck with (<paramref name="weapon"/>) puts its <c>onHit</c> effect on the mob, and so do the
     /// worn gloves of an empty-handed punch (<paramref name="fists"/>, <see cref="UI.InventoryPanel.Equipment.BareFists"/>),
-    /// whose undead share also raises a blow against an undead mob.
+    /// whose undead share also raises a blow against an undead mob. <paramref name="at"/> is the point of the body it
+    /// lands on, when the caller knows it (a swing's aim point, where a missile struck): a long body takes it on that part.
     /// Returns whether the mob's pool accepted the blow.</summary>
     internal bool StrikeMob(Mob mob, int damage, Vector3 from, PlayerHealth? striker = null,
         float shoveSpeed = MobConfig.SlimePunchShoveSpeed, in ShrapnelProfile shrapnel = default, Item? weapon = null,
-        MobBlow blow = MobBlow.Ranged, FistProfile? fists = null)
+        MobBlow blow = MobBlow.Ranged, FistProfile? fists = null, Vector3? at = null)
     {
         if (mob.IsAmbient) return false;
         // A player's pet shrugs off every player's blow (a misclick from the saddle, a stranger's spite): it only flinches
@@ -74,7 +75,7 @@ internal sealed class MobStrikes
         var wasAlive = !mob.IsDead;
         if (mob.IsUndead && fists != null) damage += fists.UndeadDamage;
         damage = Combat.VersusUndead(damage, mob.IsUndead, striker?.Gear?.Stats.UndeadDamage ?? 0f);
-        mob.TakeDamage(mob.ScaleDamage(damage, from));
+        mob.TakeDamage(at is { } point ? mob.ScaleBlow(damage, from, point) : mob.ScaleDamage(damage, from));
         var landed = mob.HitsTaken != hits;
         if (landed)
         {
@@ -99,7 +100,7 @@ internal sealed class MobStrikes
                 StatusEffects.Apply(striker, immune: false, touch, WildlifeConfig.DartFrogVenomScale);
         }
         ShowLandedHit(mob, hits);
-        SpawnHitSparks(mob, from);
+        SpawnHitSparks(mob, from, at);
         // A mob mid-attack is not knocked back, so a hit never cancels its swing or throw
         if (mob.IsMidAttack) return landed;
         // A flyer is knocked away in 3D (up off a blow from below), a ground mob sideways
@@ -148,13 +149,14 @@ internal sealed class MobStrikes
 
     // A connecting hit throws a few pale chips off the mob's body where the striker faces it
     // (cosmetic: a server draws nothing, and a client sparks its own predicted connect instead)
-    internal void SpawnHitSparks(Mob mob, Vector3 from)
+    internal void SpawnHitSparks(Mob mob, Vector3 from, Vector3? at = null)
     {
         if (_serverMode) return;
-        var toward = from - mob.Position;
+        var part = mob.PartAt(at ?? from);
+        var toward = from - part;
         toward.Y = 0f;
         var direction = toward.LengthSquared() > 1e-6f ? Vector3.Normalize(toward) : Vector3.UnitZ;
-        var contact = mob.Position + direction * (mob.BodyHalfExtent * 0.6f);
+        var contact = part + direction * (mob.BodyHalfExtent * 0.6f);
         _debris.Spark(contact, JuiceConfig.HitSparkColor, mob.BodyHalfExtent * 0.5f,
             JuiceConfig.HitSparkCount, JuiceConfig.HitSparkSpeed,
             JuiceConfig.HitSparkSize);
@@ -180,11 +182,14 @@ internal sealed class MobStrikes
     {
         if (mob.HitsTaken == hitsBefore) return;
         var sound = mob.IsDead ? mob.DeathSoundGroup : mob.HitSoundGroup;
-        if (sound != null) _sounds.PlayAt(sound, mob.Position);
+        if (sound != null) _sounds.PlayAt(sound, mob.StruckPart);
         if (!_serverMode && !mob.IsFixture) ShowDamageNumber(mob, mob.LastHitDamage);
     }
 
-    internal void ShowDamageNumber(Mob mob, int amount) =>
-        DamageNumbers.Spawn(mob.Position with { Y = EntityHealthbarRenderer.BarCenterY(mob.Position.Y, mob.HeadAboveCenter)
-                                                    + MobConfig.DamageNumberLiftBlocks }, amount);
+    internal void ShowDamageNumber(Mob mob, int amount)
+    {
+        var part = mob.StruckPart;
+        DamageNumbers.Spawn(part with { Y = EntityHealthbarRenderer.BarCenterY(part.Y, mob.HeadAboveCenter)
+                                            + MobConfig.DamageNumberLiftBlocks }, amount);
+    }
 }

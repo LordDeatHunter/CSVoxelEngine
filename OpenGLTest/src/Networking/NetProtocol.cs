@@ -764,8 +764,8 @@ public static class NetFraming
     /// <see cref="NetGardenMark"/> entries; an older client would not know the kind and show nothing where one
     /// stands.
     /// 210: a <see cref="NetEntityKind.SandwormTarget"/> entry carries the yaw its worm's set piece is laid out by (a ridge's
-    /// line, a ring's gap) and comes with a ridge too; an older client would lay both out by the head's own
-    /// heading.</summary>
+    /// line, a ring's gap) and comes with a ridge too, and the worm's item field the segment its last blow
+    /// struck; an older client would lay the pieces out by the head's own heading.</summary>
     public const int ProtocolVersion = 210;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>

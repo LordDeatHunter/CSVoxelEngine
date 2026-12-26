@@ -301,7 +301,11 @@ internal sealed class ClientMirror
                 }
                 if (existing is Goblin goblin) goblin.MirrorDormant((entry.ItemId & Goblin.DormantNetBit) != 0);
                 if (existing is CrawlerMob crawling) crawling.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
-                if (existing is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
+                if (existing is Sandworm worm)
+                {
+                    worm.MirrorPhase(PhaseOf(entry.Ammo));
+                    worm.MirrorBlow(entry.ItemId);
+                }
                 if (existing is SkeletonKing king) king.MirrorNet(entry.ItemId);
                 if (existing is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
                 if (existing is Mummy mummy) mummy.MirrorNet(entry.ItemId);
@@ -787,7 +791,11 @@ internal sealed class ClientMirror
             sleeper.MirrorDormant((entry.ItemId & Goblin.DormantNetBit) != 0);
         }
         if (mob is CrawlerMob crawler) crawler.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
-        if (mob is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
+        if (mob is Sandworm worm)
+        {
+            worm.MirrorPhase(PhaseOf(entry.Ammo));
+            worm.MirrorBlow(entry.ItemId, fresh: true);
+        }
         if (mob is SkeletonKing king) king.MirrorNet(entry.ItemId);
         if (mob is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
         if (mob is Mummy mummy) mummy.MirrorNet(entry.ItemId);

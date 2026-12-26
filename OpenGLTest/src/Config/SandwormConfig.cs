@@ -212,11 +212,30 @@ public static class SandwormConfig
 
     // --- Body, damage and reach ---
 
-    /// <summary>Half extent of the head's hit box in blocks; a body segment's is this times its draw scale.</summary>
+    /// <summary>Radius of the head in blocks, for what it touches and how deep it lies; a body segment's is this times its
+    /// draw scale.</summary>
     public const float HeadRadiusBlocks = 1.5f;
 
-    /// <summary>The share of a blow's damage that lands when it hits the body or tail instead of the head.</summary>
-    public const float BodyDamageShare = 0.15f;
+    /// <summary>What a blow finds of a segment (SandwormBody), all at a draw scale of 1: a capsule of HitRadiusBlocks that
+    /// reaches HeadReachBlocks ahead of the head's center to its lips, BodyReachBlocks to either end of a body segment and
+    /// TailReachBlocks back to the tail's tip.</summary>
+    public const float HitRadiusBlocks = 1.7f;
+    public const float HeadReachBlocks = 2.4f;
+    public const float BodyReachBlocks = 2.1f;
+    public const float TailReachBlocks = 2.6f;
+
+    /// <summary>The least height over the sand a blow at a half-buried segment is aimed at.</summary>
+    public const float AimOverSandBlocks = 0.3f;
+
+    /// <summary>On a server a swing also lands on the body as it was up to this long ago (SandwormTrail), kept as this many
+    /// poses: about what a player sees behind the server.</summary>
+    public const float TrailSeconds = 0.3f;
+    public const int TrailPoses = 3;
+
+    /// <summary>The share of a blow's damage that lands on a plated body segment instead of the head or the tail, calm and
+    /// enraged (the plates have cracked).</summary>
+    public const float BodyDamageShare = 0.25f;
+    public const float BodyDamageShareEnraged = 0.45f;
 
     // --- PR-10: the worm past the tower. First guesses. ---
     /// <summary>The sand spit: from a dig at a target at least SpitMinRange off, with its cooldown over, the head

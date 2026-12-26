@@ -754,7 +754,7 @@ public class World
             if (EntityRegistry.TryGet(SkeletonKing.EntityName) is { } kingType)
                 _kings = new SkeletonKingManager(kingType, _mobCaps);
             if (EntityRegistry.TryGet(Sandworm.EntityName) is { } wormType)
-                _sandworms = new SandwormManager(wormType, _mobCaps);
+                _sandworms = new SandwormManager(wormType, _mobCaps) { ServesClients = serverMode };
             var bloomType = EntityRegistry.TryGet(OldBloom.EntityName);
             var stagType = EntityRegistry.TryGet(AntleredOne.EntityName);
             if (bloomType != null || stagType != null)

@@ -587,6 +587,34 @@ public abstract class Mob
     /// </summary>
     public virtual Vector3? AimPointFrom(Vector3 from) => IsAmbient ? null : Position;
 
+    /// <summary>The most points <see cref="AimPoints"/> gives.</summary>
+    public const int MaxAimPoints = 64;
+
+    /// <summary>
+    /// Every point a swing from <paramref name="from"/> along the crosshair's unit <paramref name="direction"/> may land
+    /// on, the one the player most likely means first, written to <paramref name="into"/> (<see cref="MaxAimPoints"/>
+    /// long); returns how many. <see cref="AimPointFrom"/> alone by default; a long body gives each part of it, so a swing
+    /// that cannot reach one part still lands on another.
+    /// </summary>
+    public virtual int AimPoints(Vector3 from, Vector3 direction, Span<Vector3> into)
+    {
+        if (AimPointFrom(from) is not { } point) return 0;
+        into[0] = point;
+        return 1;
+    }
+
+    /// <summary>The height the part of the body at <paramref name="point"/> stands on, whose floor a swing forgives
+    /// (<see cref="SwingAim"/>): the feet by default.</summary>
+    public virtual float FootingAt(Vector3 point) => Position.Y - BodyHalfHeight;
+
+    /// <summary>The center of the part of the body a blow at <paramref name="point"/> lands on, which its sparks fly off:
+    /// the body center by default.</summary>
+    public virtual Vector3 PartAt(Vector3 point) => Position;
+
+    /// <summary>The center of the part the last blow landed on, where it sounds and its damage floats: the body center by
+    /// default.</summary>
+    public virtual Vector3 StruckPart => Position;
+
     /// <summary>Whether this is an ambient critter (<see cref="EntityType.Ambient"/>): it takes no damage, no
     /// swing, throw or spell finds it, and it shows no healthbar. Derived from the kind's data, so a client
     /// mirror agrees with the server without anything on the wire.</summary>
@@ -601,6 +629,11 @@ public abstract class Mob
     /// default; a multi-part body scales it by the part the blow lands on.</summary>
     public virtual int ScaleDamage(int amount, Vector3 from) =>
         Trait == ChampionTrait.Armored ? Math.Max(1, (int)MathF.Round(amount * MobConfig.ChampionArmoredShare)) : amount;
+
+    /// <summary>The damage a blow of <paramref name="amount"/> from <paramref name="from"/> that lands at
+    /// <paramref name="at"/> deals: <see cref="ScaleDamage"/> by default; a body whose parts take a blow differently judges
+    /// it by the part struck.</summary>
+    public virtual int ScaleBlow(int amount, Vector3 from, Vector3 at) => ScaleDamage(amount, from);
 
     /// <summary>Whether a spell or a missile that carries the status effect <paramref name="effect"/> does this mob no damage
     /// at all, and only glances off it: fire on a mob that stands fire (<see cref="IsFireProof"/>), or an effect its kind is
@@ -645,7 +678,7 @@ public abstract class Mob
 
     /// <summary>Sound group (see <c>SfxLibrary</c>) played when a hit lands on this mob without killing it; null for
     /// silence: its kind's <c>hitSfx</c>.</summary>
-    public string? HitSoundGroup => Type.HitSfx;
+    public virtual string? HitSoundGroup => Type.HitSfx;
 
     /// <summary>Sound group played when a hit kills this mob; null for silence: its kind's
     /// <c>deathSfx</c>.</summary>

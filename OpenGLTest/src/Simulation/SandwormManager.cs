@@ -47,6 +47,9 @@ public sealed class SandwormManager : IMobPopulation
         _caps.Register(this);
     }
 
+    /// <summary>Whether the players who strike its worms see them late, as a server's do (<see cref="SandwormTrail"/>).</summary>
+    public bool ServesClients { get; init; }
+
     /// <summary>Every worm still drawn: the living one plus any playing its death.</summary>
     public IReadOnlyList<Sandworm> Worms => _worms;
 
@@ -75,6 +78,7 @@ public sealed class SandwormManager : IMobPopulation
     {
         if (_type == null || LivingCount > 0 || _caps.ForcedRoom <= 0) return null;
         var worm = new Sandworm(_type, head, heading);
+        if (ServesClients) worm.KeepTrail();
         _worms.Add(worm);
         return worm;
     }
@@ -289,7 +293,7 @@ public sealed class SandwormManager : IMobPopulation
             && ((seen == null && TargetsAllFar(worm, targets))
                 || !SandwormGround.IsNearDesert(chunks, worm.Position.X, worm.Position.Z, SandwormConfig.DesertLeaveBlocks)))
             worm.Brain.BeginRetreat();
-        worm.Brain.Enraged = worm.Health <= worm.MaxHealth * SandwormConfig.EnrageShare;
+        worm.Brain.Enraged = worm.IsEnraged;
         // The fury climbs as its health falls, smoothly, so the fight grows harder all the way down
         worm.Brain.Aggression = MathUtils.SmoothStep(0f, 1f, 1f - worm.Health / (float)Math.Max(1, worm.MaxHealth));
         var velocity = seen != null && PickBody(worm, targets) is { } body ? body.Velocity : Vector3.Zero;

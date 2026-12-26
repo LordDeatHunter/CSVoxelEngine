@@ -167,7 +167,7 @@ internal sealed class ServerBroadcasts
             };
             // The item field is a goblin's torch count (and its dormant bit), a skeleton's role and outfit, a cave mob's tier (a crawler's
             // with the face it clings to above it), a wild animal's posture, the Skeleton King's phase, a galeraptor's
-            // phase or a garden mob's hiding and pose (0 for the rest); every entry ends with a status-effect mask (NetEntity.Effects), a mob's own
+            // phase, a garden mob's hiding and pose or a sandworm's last blow (0 for the rest); every entry ends with a status-effect mask (NetEntity.Effects), a mob's own
             ushort itemField = mob switch
             {
                 Goblin goblin => goblin.NetItemField,
@@ -183,6 +183,7 @@ internal sealed class ServerBroadcasts
                 TrainingDummy dummy => dummy.NetSway,
                 GardenMob garden => garden.PackNet(),
                 GardenBoss garden => garden.PackNet(),
+                Sandworm worm => worm.PackBlow(),
                 _ => 0,
             };
             // A dummy is always whole, so its health field carries the number on its sign

@@ -51,7 +51,7 @@ public sealed class SwingAimTests
 
     private List<Mob> Struck(Vector3 lookAt, bool cone, IReadOnlyList<Mob> mobs)
     {
-        var targets = new List<(float Distance, Mob Mob)>();
+        var targets = new List<SwingTarget>();
         Combat.GatherTargets(mobs, Eye, Vector3.Normalize(lookAt - Eye), cone, Combat.PunchReach, _chunks, targets);
         return targets.Select(t => t.Mob).ToList();
     }

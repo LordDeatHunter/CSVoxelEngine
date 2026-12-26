@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Entities.Posing;
 
 namespace VoxelEngine.Entities.Sandworms;
 
@@ -9,8 +10,9 @@ namespace VoxelEngine.Entities.Sandworms;
 /// <see cref="SandwormChain"/> of rigid segments sharing the one health pool, steered by a
 /// <see cref="SandwormBrain"/>. It burrows virtually (no block is ever edited): a segment under the sand surface
 /// is simply not exposed, so it can neither be hit nor hit anyone, except that a breaching head bites from under
-/// its target. The body hit tests (<see cref="OverlapsBox"/>, <see cref="AimPointFrom"/>) and the damage
-/// split (head full, body <see cref="SandwormConfig.BodyDamageShare"/>) read the segment boxes. Main thread only.
+/// its target. The body hit tests (<see cref="OverlapsBox"/>, <see cref="RayMeetsBody"/>, <see cref="AimPoints"/>) read
+/// every segment that is drawn, as it is drawn (<see cref="SandwormBody"/>), and the damage split (head and tail full,
+/// body <see cref="PlateShare"/>) the one struck. Main thread only.
 /// </summary>
 public sealed class Sandworm : Mob
 {
@@ -21,6 +23,10 @@ public sealed class Sandworm : Mob
     private readonly float[] _ground = new float[SandwormConfig.SegmentCount];
     private readonly bool[] _visible = new bool[SandwormConfig.SegmentCount];
     private float _contactCooldown;
+    private int _struck;
+    private byte _blows;
+    // Where a server's body was a moment ago; null everywhere else (KeepTrail)
+    private SandwormTrail? _trail;
 
     // A client's copy never runs the brain: it replays what the server sends; null in the authoritative world
     private SandwormMirror? _mirror;
@@ -44,6 +50,35 @@ public sealed class Sandworm : Mob
 
     /// <summary>Where the last blow a plated body segment deflected landed, until the looks take it (cosmetic).</summary>
     public Vector3? LastDeflect { get; set; }
+
+    /// <summary>Whether its health is under <see cref="SandwormConfig.EnrageShare"/>: its second phase.</summary>
+    public bool IsEnraged => Health <= MaxHealth * SandwormConfig.EnrageShare;
+
+    /// <summary>The share of a blow a plated body segment lets through.</summary>
+    public float PlateShare => IsEnraged ? SandwormConfig.BodyDamageShareEnraged : SandwormConfig.BodyDamageShare;
+
+    /// <summary>The segment the last blow landed on (0 before any).</summary>
+    public int StruckSegment => _struck;
+
+    /// <summary>Seconds since the last blow landed; long ago before any.</summary>
+    public float SinceStruck { get; private set; } = 100f;
+
+    /// <summary>Makes the worm remember where its body just was, for a server whose players see it late.</summary>
+    internal void KeepTrail() => _trail = new SandwormTrail();
+
+    /// <summary>What a client is sent of the last blow, so it flinches and sparks where the server's worm was struck: the
+    /// segment in the low four bits, a count of the blows in the high byte.</summary>
+    internal ushort PackBlow() => (ushort)(_blows << 8 | _struck);
+
+    /// <summary>A mirror takes <see cref="PackBlow"/>; a count that moved is a new blow. <paramref name="fresh"/> is a worm
+    /// just met, whose blows were struck before.</summary>
+    internal void MirrorBlow(ushort packed, bool fresh = false)
+    {
+        var blows = (byte)(packed >> 8);
+        if (blows == _blows) return;
+        _blows = blows;
+        if (!fresh) NoteBlow(Math.Min(packed & 0xF, Chain.Count - 1));
+    }
 
     /// <summary>The current phase (the server's, on a client mirror).</summary>
     public SandwormPhase Phase => _mirror?.Phase ?? Brain.Phase;
@@ -119,14 +154,15 @@ public sealed class Sandworm : Mob
     {
     }
 
-    /// <summary>The half extent of segment <paramref name="index"/>'s hit box.</summary>
+    /// <summary>The radius of segment <paramref name="index"/>, for what it touches.</summary>
     public static float SegmentHalfExtent(int index) => SandwormConfig.HeadRadiusBlocks * SandwormChain.ScaleOf(index);
 
-    /// <summary>Whether segment <paramref name="index"/> stood above the sand last update, and so can be hit and drawn.</summary>
+    /// <summary>Whether a good part of segment <paramref name="index"/> stood above the sand last update, so its touch
+    /// hurts.</summary>
     public bool IsExposed(int index) => _exposed[index];
 
-    /// <summary>Whether any part of segment <paramref name="index"/> stood above the sand last update, so it is drawn
-    /// (looser than <see cref="IsExposed"/>, which needs a quarter of it clear to be hit).</summary>
+    /// <summary>Whether any part of segment <paramref name="index"/> stood above the sand last update, so it is drawn, and
+    /// can be hit.</summary>
     public bool IsVisible(int index) => _visible[index];
 
     /// <summary>Radial scale of the inner tooth ring, fully dilated while breaching, flying or sliding.</summary>
@@ -149,6 +185,7 @@ public sealed class Sandworm : Mob
     public override void AnimateMirror(float deltaTime)
     {
         base.AnimateMirror(deltaTime);
+        SinceStruck += deltaTime;
         var open = IsDying || Phase is SandwormPhase.Breach or SandwormPhase.Air or SandwormPhase.Dash;
         MouthScale = MathUtils.Damp(MouthScale, open ? 1f : SandwormConfig.MouthRestScale,
             SandwormConfig.MouthEaseRate, deltaTime);
@@ -181,6 +218,7 @@ public sealed class Sandworm : Mob
         }
 
         RefreshExposure();
+        _trail?.Note(Chain, _ground, _visible, deltaTime);
     }
 
     /// <summary>
@@ -239,10 +277,7 @@ public sealed class Sandworm : Mob
     {
         for (var i = 0; i < Chain.Count; i++)
         {
-            if (!_exposed[i]) continue;
-            var d = center - Chain[i];
-            var reach = halfExtent + SegmentHalfExtent(i) + 0.05f;
-            if (MathF.Abs(d.X) <= reach && MathF.Abs(d.Y) <= reach && MathF.Abs(d.Z) <= reach) return true;
+            if (_visible[i] && SandwormBody.Distance(Chain, i, center) <= halfExtent + 0.05f) return true;
         }
         return false;
     }
@@ -254,9 +289,7 @@ public sealed class Sandworm : Mob
         var met = false;
         for (var i = 0; i < Chain.Count; i++)
         {
-            if (!_exposed[i]) continue;
-            var half = new Vector3(SegmentHalfExtent(i) + margin);
-            if (!RayMeetsBox(Chain[i], half, origin, direction, t, out var at)) continue;
+            if (!_visible[i] || !SandwormBody.RayMeets(Chain, i, origin, direction, t, margin, out var at)) continue;
             t = at;
             met = true;
         }
@@ -266,32 +299,86 @@ public sealed class Sandworm : Mob
     /// <inheritdoc />
     public override Vector3? AimPointFrom(Vector3 from)
     {
-        var index = NearestExposed(from);
-        if (index < 0) return null;
-        // A segment half under the sand is aimed at over its top, so the line of sight clears the sand
-        var center = Chain[index];
-        var lift = MathF.Max(center.Y + SegmentHalfExtent(index) * 0.4f, _ground[index] + 0.3f);
-        return new Vector3(center.X, lift, center.Z);
+        var index = NearestDrawn(from);
+        return index < 0 ? null : SandwormBody.AimAt(Chain, index, from, _ground[index]);
     }
 
     /// <inheritdoc />
-    public override int ScaleDamage(int amount, Vector3 from)
+    /// <remarks>Where the crosshair rests on it, then every segment drawn, the nearest to the crosshair first, then (on a
+    /// server) where they just were.</remarks>
+    public override int AimPoints(Vector3 from, Vector3 direction, Span<Vector3> into)
     {
-        // The head and the tail take the blow whole; every plated body segment between them deflects most of it
-        var index = NearestExposed(from);
-        if (index <= 0 || index == Chain.Count - 1) return amount;
-        LastDeflect = Chain[index];
-        return Math.Max(1, (int)MathF.Round(amount * SandwormConfig.BodyDamageShare));
+        var count = 0;
+        if (RayMeetsBody(from, direction, World.InteractionReach, 0f, out var t)) into[count++] = from + direction * t;
+        var first = count;
+        for (var i = 0; i < Chain.Count; i++)
+            if (_visible[i]) into[count++] = SandwormBody.AimAt(Chain, i, from, _ground[i]);
+        SortByAim(into[first..count], from, direction);
+        if (_trail == null) return count;
+        first = count;
+        count = _trail.Collect(into, count);
+        SortByAim(into[first..count], from, direction);
+        return count;
     }
 
-    private int NearestExposed(Vector3 from)
+    private static void SortByAim(Span<Vector3> points, Vector3 from, Vector3 direction)
+    {
+        float Dot(Vector3 point) => Vector3.Dot(ChainFollow.Direction(point - from, direction), direction);
+        points.Sort((a, b) => Dot(b).CompareTo(Dot(a)));
+    }
+
+    /// <inheritdoc />
+    /// <remarks>A half-buried segment stands on the sand it comes out of.</remarks>
+    public override float FootingAt(Vector3 point)
+    {
+        var index = SegmentAt(point);
+        return MathF.Max(Chain[index].Y - SandwormBody.Radius(index), _ground[index]);
+    }
+
+    /// <inheritdoc />
+    public override Vector3 PartAt(Vector3 point) => Chain[SegmentAt(point)];
+
+    /// <inheritdoc />
+    public override Vector3 StruckPart => Chain[_struck];
+
+    /// <inheritdoc />
+    public override int ScaleDamage(int amount, Vector3 from) => Blow(amount, NearestDrawn(from));
+
+    /// <inheritdoc />
+    public override int ScaleBlow(int amount, Vector3 from, Vector3 at) => Blow(amount, SegmentAt(at));
+
+    // The head and the tail take the blow whole; every plated body segment between them deflects most of it
+    private int Blow(int amount, int index)
+    {
+        _blows++;
+        NoteBlow(Math.Max(0, index));
+        return IsPlated(index) ? Math.Max(1, (int)MathF.Round(amount * PlateShare)) : amount;
+    }
+
+    private void NoteBlow(int index)
+    {
+        _struck = index;
+        SinceStruck = 0f;
+        if (IsPlated(index)) LastDeflect = Chain[index];
+    }
+
+    private bool IsPlated(int index) => index > 0 && index < Chain.Count - 1;
+
+    // The segment a point belongs to: the one a moment ago it was a point of, else the nearest drawn (the head with none)
+    private int SegmentAt(Vector3 point)
+    {
+        var trailed = _trail?.SegmentAt(point) ?? -1;
+        return trailed >= 0 ? trailed : Math.Max(0, NearestDrawn(point));
+    }
+
+    private int NearestDrawn(Vector3 from)
     {
         var best = -1;
         var bestDistance = float.MaxValue;
         for (var i = 0; i < Chain.Count; i++)
         {
-            if (!_exposed[i]) continue;
-            var distance = Vector3.DistanceSquared(from, Chain[i]);
+            if (!_visible[i]) continue;
+            var distance = Vector3.DistanceSquared(from, SandwormBody.NearestCore(Chain, i, from));
             if (distance >= bestDistance) continue;
             bestDistance = distance;
             best = i;
@@ -307,7 +394,7 @@ public sealed class Sandworm : Mob
             var surface = _ground[i];
             // At least a quarter of the segment above the sand
             _exposed[i] = center.Y >= surface - SegmentHalfExtent(i) * 0.5f;
-            _visible[i] = center.Y + SegmentHalfExtent(i) > surface;
+            _visible[i] = SandwormBody.Top(Chain, i) > surface;
         }
     }
 }
