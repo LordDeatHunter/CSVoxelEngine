@@ -103,6 +103,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   ChunkColumnRings (chunk columns nearest ring first, for the worldgen site searches),
                                #   SyntheticGear (gear items with made-up abilities and modifiers), TowerSiteFixture
                                #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld,
+                               #   CoplanarFaces (the faces of posed parts that would z-fight),
                                #   UiFonts (the two UI fonts baked headlessly, for label-fit tests)
                                #   (a carved, evenly lit cave for the cave spawn searches), StorageCells (cells with
                                #   N distinct ids and the smallest-storage rule, for the save and net codec tests),
@@ -296,7 +297,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     LavaStirs/                 # a lava stir's weight, the store that ages the ones left behind, the packing and the
                                #   array size both shader stages declare (LavaStirTests)
     Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write; a running mound
-  Player/                      # camera, physics, water phases and swimming, health and fall tracking, suffocation (SuffocationTests),
+  Player/                      # the authored body's joints in every pose (PlayerBodyTests), camera, physics, water phases and
+                               #   swimming, health and fall tracking, suffocation (SuffocationTests),
                                #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the glider and the
                                #   server's check of it (GlideTests), the saved-player restore,
                                #   the bow string's geometry (BowStringTests), pick grip and recovery (PickaxeMotionTests),
@@ -808,6 +810,8 @@ tools/                                # asset generators: models, animation clip
                                       #   assets/data/look/beard entries; refuses faces that lie on each other; USER_TODO.md
   render-model-preview.py             # a preview sheet of a .bbmodel (front, side, three-quarter; any clip at any times) drawn in
                                       #   Python, to look at a generated model without the game
+  generate-player-body.py             # the player's body: player.bbmodel (closed joints, neck, ears, nose, hands, feet) and its
+                                      #   gray skin.png with the face and the underclothes; USER_TODO.md; --check
   generate-frost-centipede-armor.py   # the ten worn rimesteel_* and centipede_* models under models/armor, pivoted like the player's parts;
                                       #   --preview also writes a dressed body to look at in DevStudio (never commit it); USER_TODO.md
   player_shirt_kit.py                 # what the shirts are made of: cloth painted from folds, ribs and trims, hems, sleeves and plates,

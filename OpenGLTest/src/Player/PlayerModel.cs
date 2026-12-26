@@ -1059,12 +1059,16 @@ public class PlayerModel
         return depth;
     }
 
-    /// <summary>How far the forearm's faces are from its bone: the widest its cuboids reach to either side, in blocks.</summary>
+    /// <summary>How far the forearm's faces are from its bone: the widest its cuboids at the elbow reach to either side, in
+    /// blocks. The hand's own (the fist, the thumb) end below it and do not count.</summary>
     public float ForearmHalfWidth()
     {
         var half = 0f;
         foreach (var cube in Rig.Parts["ForearmR"].Cubes)
+        {
+            if (cube.Max.Y < 0f) continue;
             half = Math.Max(half, Math.Max(Math.Max(-cube.Min.X, cube.Max.X), Math.Max(-cube.Min.Z, cube.Max.Z)));
+        }
         return half;
     }
 

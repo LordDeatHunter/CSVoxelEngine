@@ -795,6 +795,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `tools/generate-player-pants.py`. Repaint or reshape freely; keep gray (R = G = B) for whatever takes the player's color, 160
   being the color itself, and off-gray for the rest; keep the groups at the body's pivots and a skirt's cloth in the group `Skirt`
   with its rows, its column at x = 0 and its distance off the legs (`SkirtTests`). Delete the script when a file is hand-made.
+- [ ] **Player body** — `../player/player.bbmodel` and `../player/skin.png` (224x176), both from
+  `tools/generate-player-body.py`. Repaint the face, hands, feet and the tank top and shorts at will. Keep: grays for the skin
+  (160 is the skin color itself, 5 to 9 clear shades), pure greens for the irises, everything else slightly off gray; every
+  face's rectangle, since the clothes are painted in the same layout; the part pivots, the forearm's lowest point and the
+  joint heads that keep elbows, knees, hips and neck closed.
 - [ ] **Training dummy** — `training_dummy.bbmodel` (built in Blockbench over MCP, no generator: 16 meshes, an embedded 192x192
   skin at two texels a unit) and its item sprite `textures/items/training_dummy.png` (32x32). Keep the bone names (`Torso`,
   `Head`, `ArmL`, `ArmR`, `Sign`), the `idle` and `hurt` clips, the front at -Z and a flat, light, empty board on the front of
