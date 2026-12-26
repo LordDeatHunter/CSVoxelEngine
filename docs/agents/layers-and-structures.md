@@ -467,7 +467,9 @@ into, see below) or, given an `adit` object, an **adit** (`AditAccess`: `maxLeng
 optional half-block `step` that makes the tunnel climb a row every two cells, a two-cell `door`, and an optional odd `width`
 (1..7, default 1) and `height` (3..8, default 3) of its passage), and optionally a `mapIcon` (`assets/textures/ui/map/<icon>.png`, refused
 when missing) with its `mapLabel`: a place to be conquered, marked on a player's map once they come near (see "Dungeon
-marks" in `player-systems.md`). `DungeonPlacement` (`WorldGen/Structures/Dungeons/`,
+marks" in `player-systems.md`), and optionally a `banner` (`title`, `icon`: `assets/textures/ui/dungeons/<icon>.png`, refused
+when missing, `color` [r, g, b]): how the HUD's strip shows it to a player inside; without one it has none (see "Dungeon
+strip" in `player-systems.md`). `DungeonPlacement` (`WorldGen/Structures/Dungeons/`,
 tuning `WorldFeatureConfig.Dungeon*`, stage `Dungeons` after the underground ruins and their waystones, before the snow)
 hashes one cell per kind (salt: a stable hash of the file name), rolls the floors and grows the layout
 (`RoomLayoutBuilder`, the heart first, refusing a layout under its minimum floors); the way in leads into the **entry room**,

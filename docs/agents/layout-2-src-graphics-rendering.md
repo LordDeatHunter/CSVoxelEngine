@@ -445,6 +445,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   queued pickups one player is sent (near)
       PickupNoteCodec.cs       # the OwnPickups frame (what the player itself picked up or was given), bounds-checked
       GardenNetCodec.cs        # the GardenShow frame: what a Lost Garden's gates and keys do
+      DungeonReadoutCodec.cs   # the DungeonReadout frame: what the dungeon strip tells one player, bounds-checked
       SceneNetCodec.cs         # the Scene frame: the camera shots a player is taken to watch
       BlockFireCodec.cs        # the BlockFire frame (burning cells set with their clocks, or ended with the reason), bounds-checked
       BlockDamageCodec.cs      # the BlockDamage frame (mined cells: damage, bite face, the hit's share, natural wood), bounds-checked
@@ -554,6 +555,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the rows kept current, the rename, the trip judged, held and landed
         ChestFilterSessions.cs # the magnifying glass for each player: its term kept, the matching chests around it sent
         GardenPuzzleSessions.cs # the Lost Gardens' puzzles sent to each player at join and on every change
+        DungeonSessions.cs     # the dungeon strip for each player: read a few times a second, sent when it changed
         SignSessions.cs        # signs for each player: a writing judged, the texts sent at join and on every change
         StatueSessions.cs      # garden statues for each player: what changed about them, sent at join and on every change
         WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
@@ -1035,7 +1037,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   cell's own mesh, re-meshed a few cells a frame; two draws however many burn
         BillboardPasses.cs     # the world-space billboard draws: healthbars, damage numbers, notice pips and the
                                #   leaf, fire and bubble particles and the slice trails (RenderSliceTrails)
-        Garden/GardenStripRenderer.cs # the Lost Garden strip: the floor, its keys, a leaf per room, a key flying to it
+        Dungeons/DungeonStripRenderer.cs # the strip of the dungeon the player is in: panel, emblem, pieces that crack, keys
+                               #   flying to it
         ChatRenderer.cs        # the chat HUD: draws the log from ChatLogLayout (link runs colored and underlined) and the
                                #   input line; LinkCommandAt, the click hit-test over the same layout
         CraftCardRenderer.cs   # the crafting page's card (bevel card, sunken ingredient boxes, steppers, CRAFT) and its

@@ -589,6 +589,7 @@ OpenGLTest/
         SpellPartDefinition.cs # JSON shape of assets/data/spell/<kind>/<name>.json
         StatusEffectDefinition.cs # JSON shape of assets/data/effects/<name>.json
         DungeonDefinition.cs   # JSON shape of assets/data/dungeons/<name>.json, one buried dungeon kind
+        DungeonBannerDefinition.cs # JSON shape of a dungeon's "banner" object: title, icon, color
         AditDefinition.cs      # JSON shape of a dungeon's "adit" object: tunnel length, lining, beam, step, door, width, height
         IFileNamedDefinition.cs # a definition whose id is its file name (a quest, a quest book label)
         QuestDefinition.cs     # JSON shape of assets/data/quests/<id>.json, one quest (its id is the file name)
@@ -602,6 +603,7 @@ OpenGLTest/
         DungeonSpec.cs         # one compiled kind: room set, heart, cell, chance, salt, biomes, floors, room caps, extent,
                                #   cover and its access; Reach, Allows
         DungeonAccess.cs       # how a dungeon is reached (its Reach past the layout): ShaftAccess or AditAccess
+        DungeonBanner.cs       # its name, emblem and color on the HUD's dungeon strip
         ShaftAccess.cs         # the rope shaft: entrance template, its anchor row, lining and rope blocks
         AditAccess.cs          # the tunnel: max length, lining, beam, step (Climbs), door and its upper half, passage half width and height
         DungeonLoader.cs       # data/dungeons/*.json -> specs, after the structures; Compile is pure, errors name the file
@@ -831,9 +833,10 @@ OpenGLTest/
       Pyramid/                 # the slab of a burial chamber, GL-free, namespace VoxelEngine.Effects.Pyramid (SealSlabPass draws it)
         ChamberSealEffects.cs  # hears of the slab's cells and plays its slide: sand, dust, the jolt
         ChamberSealShow.cs     # one slab while it slides: its cells out of the chunk mesh, how far it hangs over its place
+      Dungeons/DungeonHud.cs   # the local player's dungeon strip and what feeds it: the world's readers or the server
       Garden/                  # what is seen and heard of the Lost Gardens' gates and keys, GL-free (GardenPass draws it)
-        GardenEffects.cs       # plays each GardenShow: the moving gates, leaves, glints, warm lights, sounds, floating keys, the
-                               #   HUD strip's readout, the scene's start
+        GardenEffects.cs       # plays each GardenShow: the moving gates, leaves, glints, warm lights, sounds, floating keys, a
+                               #   taken key's flight to the dungeon strip
         GardenGateShow.cs      # one gate or doorway of vines while it moves (GardenShowMode, GardenShowCell): out of the chunk mesh,
                                #   its clock, when each ring withers
         GardenWither.cs        # how a cell of leaves browns, curls and shrinks, ring by ring

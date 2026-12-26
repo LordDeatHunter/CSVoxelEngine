@@ -302,7 +302,9 @@ no frame: the petrified key is an ordinary drop thrown by an ordinary intent, an
 mirrored drops; `GardenWaterfallServerTests`. Version 197 adds five kinds, which changes the layout every client builds for
 itself, as does version 205, the planter and basin of the root channels, whose water runs on each side from the turns alone,
 `GardenPuzzles.UpdateMirror`), and version 208, the deal of keys and gates and the
-nooks that all solve the hidden wall). Version 206 adds no frame either: it changes how much each inventory tab holds, by which both
+nooks that all solve the hidden wall), and `DungeonReadout` (version 211: what the HUD's dungeon strip tells one player of
+the dungeon they are in, or that they are in none, `DungeonReadoutCodec`; `DungeonSessions` works it out per player a few times
+a second, since a client has no seed to find dungeons by, and sends it when it changed; `DungeonReadoutServerTests`). Version 206 adds no frame either: it changes how much each inventory tab holds, by which both
 sides judge a pickup and a craft (see "Pools, tabs and room" in `player-systems.md`). The intent protocol came with version 3: a client
 never writes a cell (the old raw `BlockEdit` is retired and refused), every intent carries a
 per-player sequence id, and `InventoryState` carries the id of the newest intent it reflects.

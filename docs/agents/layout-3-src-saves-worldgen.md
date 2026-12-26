@@ -159,6 +159,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SleeperBed.cs          # a sleeper bed's state: VacatedBit, IsOccupied
         DungeonDiscovery.cs    # marks the mapped dungeons a player comes near, at their way in
         DungeonMarks.cs        # one player's discovered dungeons (DungeonMark: kind, column), saved and synced
+        Readouts/              # what the dungeon strip tells a player, namespace VoxelEngine.Simulation.Dungeons.Readouts
+          DungeonReadout.cs    # one player's: theme (DungeonThemeKeys), place, two DungeonRows of a DungeonPiece,
+                               #   DungeonDoor, DungeonBoss, keys
+          DungeonReadouts.cs   # every dungeon's IDungeonReader asked in turn: TowerReader, PyramidReader, GardenReader,
+                               #   VolcanoReader, RoomDungeonReader (the buried ones), DenReader, IglooReader
+          DungeonCells.cs      # the chests, egg sacs and sleeper beds of worldgen that are still as they were
         GoblinCamps.cs         # one camp a dark night by chance, far from a player: a lit fire and torch-bearing goblins
                                #   milling round it (MobDirector owns it, pitching the fire through BlockPlacer)
       Fishing/                 # fishing (see "Fishing" in player-systems.md): RodBait (the bait on a rod's stack),
@@ -559,7 +565,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ForgeView.cs           # open flag, the kind, the station (pool, bare-handed), its name, its stack and the recipes offered for it (or the
                                #   molten metals and the pick), hover, transition
         ForgeLayout.cs         # canvas geometry of the panel, the card grid and CLOSE, and HitAt; ForgeHitKind.cs
-      Garden/                  # the Lost Garden strip, GL-free: GardenStrip (slide, filling leaves, flying key), GardenReadout
+      Dungeons/                # the strip of the dungeon the player is in, GL-free (see "Dungeon strip" in player-systems.md)
+        DungeonStrip.cs        # it over time: the slide, pieces cracking in turn (DungeonTally), jumps, keys flying in
+        DungeonStripLayout.cs  # where everything goes (DungeonStripPlan, DungeonRowPlan), clear of the boss bar
+        DungeonThemes.cs       # each dungeon's DungeonTheme: name, emblem, color, its boss's DungeonBossFace
       Hud/                     # HUD widgets: chat, clock, compass, crosshair state,
                                #   toasts, hotbar feedback, look label, tooltips, screenshots
         LookAspects.cs         # the look label's aspect line for the Codex Arcana's holder: amounts when studied, else unstudied

@@ -357,6 +357,11 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   leafy bow that floats in its room and turns in the gate's lock), `ui/garden_key.png` (32x32, the key of the HUD strip), both
   from `tools/generate-garden-key-art.py`; then delete the generator. The pedestal
   (`models/block/garden_key_pedestal.json`) reuses the garden's cobble, statue stone and carved stone.
+- [ ] **Dungeon strip icons** — `ui/dungeons/`: ten 32x32 emblems (one a dungeon, shown in a dark well at their own size),
+  `pieces.png` (16x16 cells: whole, cracked and broken; rows skeleton bone, mummy, sleeper, egg sac, volcano guard, garden
+  leaf, yeti, chest), `bosses.png` (24x24 cells: asleep, stirring, awake, slain; rows Skeleton King, pharaoh, Magma Elemental,
+  broodmother, garden boss) and `doors.png` (a lock shut and open), all from `tools/generate-dungeon-strip-art.py`. Keep the
+  cell order and make whole and broken differ in outline, not only in color. Then delete the script.
 - [ ] **Lost Garden lights** — `blocks/amber_bellflower.png`, `glowfruit_vine.png` (meets itself top to bottom),
   `honey_mushroom.png` (cutouts) and `honey_mushroom_cap.png`, `_rim.png` (the pad shows its top 8 rows), `_gills.png`,
   `_stem.png` (same generator), with glow masks for all but the gills and the stem.
