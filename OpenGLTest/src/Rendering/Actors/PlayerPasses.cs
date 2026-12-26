@@ -114,7 +114,7 @@ internal sealed class PlayerPasses : IDisposable
         if (Figures.Body.TryGetValue(part, out var body)) body.Render();
         foreach (var layer in figure.Layers)
         {
-            if (!layer.Parts.TryGetValue(part, out var mesh) || !PlayerFigure.Shows(layer, part, armor)) continue;
+            if (PlayerFigure.Shown(layer, part, armor) is not { } mesh) continue;
             Units.BindUnit(0, TextureTarget.Texture2DArray, layer.Texture);
             mesh.Render();
             Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
@@ -62,6 +63,15 @@ public sealed class PlayerRig
         public string? Parent;
         internal Matrix4x4 RestAxes = Matrix4x4.Identity;
         public readonly List<RigCube> Cubes = new();
+
+        /// <summary>This part with only the elements that lie wholly below <paramref name="y"/> (blocks, model space), or null
+        /// if none does.</summary>
+        internal RigPart? Below(float y)
+        {
+            var low = new RigPart { Pivot = Pivot, Parent = Parent, RestAxes = RestAxes };
+            low.Cubes.AddRange(Cubes.Where(cube => Pivot.Y + cube.Max.Y <= y));
+            return low.Cubes.Count > 0 ? low : null;
+        }
 
         internal void Append(BbmodelPart part, Vector3 offset)
         {
@@ -217,6 +227,9 @@ public sealed class PlayerRig
             meshes[name] = BuildPartMesh(gl, part);
         return meshes;
     }
+
+    /// <summary>The mesh of one part.</summary>
+    internal static Mesh BuildMesh(GL gl, RigPart part) => BuildPartMesh(gl, part);
 
     /// <summary>One part's textured mesh with every vertex and normal carried through <paramref name="transform"/>
     /// (a rotation): a rigid shape baked into another space, like an item's <c>HeldModel</c> into its sprite's.</summary>

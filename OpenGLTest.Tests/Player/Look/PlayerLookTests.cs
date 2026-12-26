@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Data;
 using VoxelEngine.Player;
@@ -87,6 +88,25 @@ public sealed class PlayerLookTests
         Assert.Equal([skin.R, skin.G, skin.B, 255], tinted[..4]);
         Assert.Equal([eyes.R, eyes.G, eyes.B, 255], tinted[4..8]);
         Assert.Equal(art[8..], tinted[8..]);
+    }
+
+    [Theory]
+    [InlineData(LookSlot.Hair, true)]
+    [InlineData(LookSlot.Beard, false)]
+    public void OnlyHairThatHangsBelowACapShowsUnderIt(LookSlot slot, bool shows)
+    {
+        var head = new PlayerRig.RigPart { Pivot = new Vector3(0f, LookStyle.CapEdge - 0.1f, 0f) };
+        var hanging = new PlayerRig.RigCube { Min = new Vector3(-0.1f, -0.2f, 0.2f), Max = new Vector3(0.1f, 0.05f, 0.3f) };
+        var crossing = new PlayerRig.RigCube { Min = new Vector3(-0.1f, -0.2f, 0.2f), Max = new Vector3(0.1f, 0.15f, 0.3f) };
+        head.Cubes.AddRange([hanging, crossing]);
+        var rig = new PlayerRig();
+        rig.Parts["Head"] = head;
+
+        var under = new LookStyle(slot, "some_style", "Some style", 0, null, rig).UnderCap;
+
+        if (shows) Assert.Equal([hanging], under!.Cubes);
+        else Assert.Null(under);
+        Assert.Equal(2, head.Cubes.Count);
     }
 
     [Fact]

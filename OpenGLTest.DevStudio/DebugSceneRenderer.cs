@@ -525,7 +525,7 @@ public sealed class DebugSceneRenderer : IDisposable
         if (_figures.Body.TryGetValue(part, out var body)) Draw(body, model, viewProj);
         foreach (var layer in Figure.Layers)
         {
-            if (!layer.Parts.TryGetValue(part, out var mesh)) continue;
+            if (!layer.Meshes.Parts.TryGetValue(part, out var mesh)) continue;
             BindArray(0, layer.Texture);
             Draw(mesh, model, viewProj);
             BindArray(0, Figure.Skin);

@@ -22,7 +22,7 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
     internal const int Preview = -1;
 
     private readonly Dictionary<int, PlayerFigure> _figures = [];
-    private readonly Dictionary<LookStyle, Dictionary<string, Mesh>> _styles = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<LookStyle, PlayerFigure.StyleMeshes> _styles = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Raised after a figure was made or freed, which binds and unbinds textures on whatever unit is live (see
     /// <see cref="TextureUnits.InvalidateTextureUnits"/>).</summary>
@@ -64,17 +64,19 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
         return false;
     }
 
-    private Dictionary<string, Mesh> MeshesOf(LookStyle style)
+    private PlayerFigure.StyleMeshes MeshesOf(LookStyle style)
     {
         if (!_styles.TryGetValue(style, out var meshes))
-            _styles[style] = meshes = PlayerRig.BuildMeshes(gl, style.Model!);
+            _styles[style] = meshes = new PlayerFigure.StyleMeshes(PlayerRig.BuildMeshes(gl, style.Model!),
+                style.UnderCap is { } low ? PlayerRig.BuildMesh(gl, low) : null);
         return meshes;
     }
 
     public void Dispose()
     {
         foreach (var figure in _figures.Values) figure.Dispose();
-        foreach (var mesh in _styles.Values.Append(Body).SelectMany(parts => parts.Values)) mesh.Dispose();
+        foreach (var mesh in _styles.Values.Select(style => style.Parts).Append(Body).SelectMany(parts => parts.Values)) mesh.Dispose();
+        foreach (var style in _styles.Values) style.UnderCap?.Dispose();
         _figures.Clear();
         _styles.Clear();
         Body.Clear();
