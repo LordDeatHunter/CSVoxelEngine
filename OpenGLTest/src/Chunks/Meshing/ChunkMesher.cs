@@ -101,7 +101,7 @@ internal static class ChunkMesher
         var planeRows = scratch.PlaneRows;
         // The build's resolved 3x3 column terrain, for a submerged face's water surface
         var columns = scratch.Columns;
-        // The corner values of a face something grows on, decoded from its key parts (see LeafFringe, CrystalCluster)
+        // The corner values of a face something grows on, decoded from its key parts (see LeafFringe, FaceCluster)
         Span<byte> fShade = stackalloc byte[4];
         Span<float> fSun = stackalloc float[4];
         Span<float> fBlock = stackalloc float[4];
@@ -188,9 +188,9 @@ internal static class ChunkMesher
                         tint |= (ulong)(code >> 12) << (10 * j);
                     }
 
-                    // What grows on a face never merges: each face hashes its own fringe or crystals
+                    // What grows on a face never merges: each face hashes its own fringe or cluster
                     var fringed = LeafFringe.Grows(faceType, neighbor);
-                    if (fringed || CrystalCluster.Grows(faceType, neighbor))
+                    if (fringed || FaceCluster.Grows(faceType, neighbor))
                     {
                         for (var j = 0; j < 4; j++)
                         {
@@ -203,7 +203,7 @@ internal static class ChunkMesher
                             LeafFringe.Emit(vertices, indices, ref indexOffset, faceType, f, x, y, z,
                                 fShade, fSun, fBlock, fTint, in fields);
                         else
-                            CrystalCluster.Emit(vertices, indices, ref indexOffset, faceType, f, new Vector3(x, y, z),
+                            FaceCluster.Emit(vertices, indices, ref indexOffset, faceType, f, new Vector3(x, y, z),
                                 chunkBaseX + x, chunkBaseY + y, chunkBaseZ + z, fShade, fSun, fBlock, fTint,
                                 BlockType.HoldsFluid(neighbor)
                                     ? WaterSurfaceCodes.BakedWaterSurface(padded, paddedState, pIdx + faceDelta, chunkBaseY, columns)

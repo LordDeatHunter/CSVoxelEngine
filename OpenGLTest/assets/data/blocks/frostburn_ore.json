@@ -4,6 +4,7 @@
   // Gated like the iron tier: only the iron pickaxe and up dig it. Tile from tools/generate-progression-block-tiles.py.
   "name": "Frostburn Ore",
   "model": { "parent": "block/cube_all", "textures": { "all": "frostburn_ore" } },
+  "rocks": "frostburn_ore_rocks",
   "material": { "metallic": 0.2, "roughness": 0.3, "normalStrength": 1.0 },
   // A faint icy glow in the crystals alone (blocks_emissive/frostburn_ore.png), so the ore reads as ice-blue in any
   // light: a warm torch would otherwise turn it green

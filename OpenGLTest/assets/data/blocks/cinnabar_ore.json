@@ -3,6 +3,7 @@
   // drop their chunks.
   "name": "Cinnabar Ore",
   "model": { "parent": "block/cube_all", "textures": { "all": "cinnabar_ore" } },
+  "rocks": "cinnabar_ore_rocks",
   "material": { "metallic": 0.45, "roughness": 0.3, "normalStrength": 1.0 },
   "sfx": "hit_rock",
   "hardness": 44,

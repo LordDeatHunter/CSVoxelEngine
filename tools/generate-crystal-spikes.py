@@ -1,4 +1,4 @@
-"""The faces of the crystals that grow out of a crystal block (CrystalCluster): one tile and glow mask per gem.
+"""The faces of the crystals that grow out of a crystal block (FaceCluster, ClusterShape.Spikes): one tile and glow mask per gem.
 
 Writes, for every gem in GEMS, under OpenGLTest/assets/textures:
   blocks/<gem>_crystal_spikes.png           32x32, opaque, seven shades

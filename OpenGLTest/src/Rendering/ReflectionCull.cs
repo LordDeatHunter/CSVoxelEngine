@@ -15,7 +15,7 @@ namespace VoxelEngine.Rendering;
 /// (<c>ReflectionCullTests</c>); the procedural emitters (tree wood, rims, pebbles, branch piles,
 /// snow layers, panes, fluids) are not, and must keep emitting inside their own cell; the two exceptions
 /// stay under <see cref="MeshOverhangBlocks"/>: the leaf fringe within <c>LeafFringe.ReachBlocks</c>
-/// (<c>LeafFringeTests</c>) and a crystal cluster within the cell in front of its face (<c>CrystalClusterTests</c>).
+/// (<c>LeafFringeTests</c>) and a cluster of crystals or rocks within the cell in front of its face (<c>FaceClusterTests</c>).
 /// </summary>
 internal static class ReflectionCull
 {

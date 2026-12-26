@@ -1,0 +1,34 @@
+{
+  // The rocks on ore in natural cave walls (FaceCluster, ClusterShape.Rocks), on the default seed. Run from OpenGLTest/
+  // with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ore-rocks-cave.json. First the frostburn vein of
+  // frostburn-vein.json by the light of the torch in hand, then the crystal cave of cave-biomes.json, whose walls are the
+  // richest in ore, by a lamp. Shots land in visual/ore-rocks-cave/.
+  "steps": [
+    {"op": "creative", "on": true},
+    {"op": "fly", "on": true},
+    {"op": "give", "block": "torch", "count": 4},
+    {"op": "teleport", "pos": [-1131.5, -13.4, 655.5], "yaw": 0, "pitch": -10},
+    {"op": "wait", "seconds": 14},
+    {"op": "teleport", "pos": [-1131.5, -13.4, 655.5], "yaw": 0, "pitch": -10},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "frostburn_close", "hideHud": true},
+    {"op": "teleport", "pos": [-1133.5, -13.2, 655.5], "yaw": 0, "pitch": -8},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "frostburn_wall", "hideHud": true},
+    {"op": "teleport", "pos": [-12.5, -263.38, -8.5], "yaw": 90, "pitch": -20},
+    {"op": "wait", "seconds": 20},
+    {"op": "give", "block": "lamp", "count": 4},
+    {"op": "look", "yaw": -90, "pitch": -89},
+    {"op": "place"},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "look", "yaw": 90, "pitch": -5},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "cave", "hideHud": true},
+    {"op": "look", "yaw": 180, "pitch": -5},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "cave_left", "hideHud": true},
+    {"op": "look", "yaw": 0, "pitch": -5},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "cave_right", "hideHud": true}
+  ]
+}

@@ -85,8 +85,8 @@ public class BlockCubeCache : IDisposable
     /// center that fit it to the one-cell footprint every plain block's cube has. A multiblock anchor's model spans
     /// its whole volume, centered on the volume. The lower half of a two-cell block (a door, a waystone) is both
     /// halves stacked, centered where they meet and, sideways, on the middle of what is drawn, so a thin door spins
-    /// about its own panel. Every other block is its model about its cell's vertical center, a crystal block with
-    /// short crystals on all six sides (<see cref="CrystalCluster.ItemQuads"/>);
+    /// about its own panel. Every other block is its model about its cell's vertical center, a crystal or ore block
+    /// with its crystals or rocks on all six sides (<see cref="FaceCluster.ItemQuads"/>);
     /// <paramref name="visualCenter"/> also centers it sideways on what is drawn (the look-at label, whose shape
     /// spins in place). GL-free.
     /// </summary>
@@ -111,7 +111,7 @@ public class BlockCubeCache : IDisposable
             return (quads, 0.5f, SidewaysMiddle(quads) with { Y = 0.5f });
         }
 
-        IReadOnlyList<BakedQuad> own = type.HasCrystals ? [.. model.Quads, .. CrystalCluster.ItemQuads(type)] : model.Quads;
+        IReadOnlyList<BakedQuad> own = type.HasCluster ? [.. model.Quads, .. FaceCluster.ItemQuads(type)] : model.Quads;
         return (own, 1f, visualCenter ? SidewaysMiddle(own) with { Y = 0.5f } : new Vector3(0.5f));
     }
 
@@ -203,15 +203,15 @@ public class BlockCubeCache : IDisposable
     /// The cube a standalone world copy of the block draws (the break debris): the same as
     /// <see cref="Get"/> for an untinted block, and for a biome-tinted one the cube built by
     /// <see cref="BuildTintedCube"/>, whose tinted quads take their color from the plain
-    /// path's per-draw <c>uBiomeTint</c>, so one cached mesh serves every cell. A crystal block's is the bare
-    /// cube too: a chip of it carries no crystals of its own. A
+    /// path's per-draw <c>uBiomeTint</c>, so one cached mesh serves every cell. A crystal or ore block's is the
+    /// bare cube too: a chip of it carries no crystals or rocks of its own. A
     /// <c>modelTint</c> plant is its model with every quad tinted (<see cref="BuildTintedModel"/>).
     /// </summary>
     public Mesh? GetTinted(ushort blockId)
     {
         var type = BlockType.ById[blockId];
         var modelTinted = type is { ModelBiomeTint: not null, BakedModel: not null };
-        if (type is not ({ BiomeTint: not null } or { HasCrystals: true }) && !modelTinted) return Get(blockId);
+        if (type is not ({ BiomeTint: not null } or { HasCluster: true }) && !modelTinted) return Get(blockId);
 
         if (_tintedMeshes.TryGetValue(blockId, out var mesh))
             return mesh;

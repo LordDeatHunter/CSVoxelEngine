@@ -3,15 +3,15 @@ using System.Numerics;
 namespace VoxelEngine.Chunks.Meshing;
 
 /// <summary>
-/// One side of a cell as the space its crystals grow in (<see cref="CrystalSpike"/>): X along the edge from the face's
+/// One side of a cell as the space its cluster grows in (<see cref="ClusterPiece"/>): X along the edge from the face's
 /// corner 0 to its corner 1, Y from corner 0 to corner 3, Z out of the face. Right-handed on all six sides, so the
 /// windings carry over.
 /// </summary>
-internal readonly struct CrystalFrame
+internal readonly struct ClusterFrame
 {
     private readonly Vector3 _center, _x, _y, _z;
 
-    public CrystalFrame(int face)
+    public ClusterFrame(int face)
     {
         var (normal, corners) = Chunk.CubeFaces[face];
         _center = (corners[0] + corners[2]) * 0.5f;
