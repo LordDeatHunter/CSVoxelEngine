@@ -64,9 +64,10 @@ public sealed class PlayerRig
         internal Matrix4x4 RestAxes = Matrix4x4.Identity;
         public readonly List<RigCube> Cubes = new();
 
-        /// <summary>This part with only the elements that lie wholly below <paramref name="y"/> (blocks, model space), or null
-        /// if none does.</summary>
-        internal RigPart? Below(float y) => Only(cube => Pivot.Y + cube.Max.Y <= y);
+        /// <summary>This part with only the elements that lie wholly below <paramref name="y"/> and before
+        /// <paramref name="z"/> (blocks, model space), or null if none does.</summary>
+        internal RigPart? Below(float y, float z = float.PositiveInfinity) =>
+            Only(cube => Pivot.Y + cube.Max.Y <= y && Pivot.Z + cube.Max.Z <= z);
 
         /// <summary>This part with only the elements that lie wholly above <paramref name="y"/> (blocks, model space), or null
         /// if none does.</summary>

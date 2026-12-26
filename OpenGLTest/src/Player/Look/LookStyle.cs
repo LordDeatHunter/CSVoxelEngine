@@ -38,7 +38,15 @@ public sealed record LookStyle(LookSlot Slot, string Id, string Name, int Order,
     /// start up to two units higher, hidden in them.</summary>
     public const float CapEdge = 24.5f / 16f;
 
-    /// <summary>What of the style's hair still shows on the head under a cap, or null for nothing.</summary>
-    public PlayerRig.RigPart? UnderCap =>
-        Slot == LookSlot.Hair && Model != null && Model.Parts.TryGetValue("Head", out var head) ? head.Below(CapEdge) : null;
+    /// <summary>Where a cap ends for eyewear (blocks, model space): what lies wholly under its brow and before its cheek
+    /// plates, which begin at z -3.15 units, shows; an element that reaches back past them is the part that goes inside.</summary>
+    public const float CapBrow = 27.05f / 16f, CapCheeks = -3f / 16f;
+
+    /// <summary>What of the style's hair or eyewear still shows on the head under a cap, or null for nothing.</summary>
+    public PlayerRig.RigPart? UnderCap => Model == null || !Model.Parts.TryGetValue("Head", out var head) ? null : Slot switch
+    {
+        LookSlot.Hair => head.Below(CapEdge),
+        LookSlot.Eyewear => head.Below(CapBrow, CapCheeks),
+        _ => null,
+    };
 }

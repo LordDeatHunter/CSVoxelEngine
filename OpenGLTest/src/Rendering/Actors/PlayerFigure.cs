@@ -12,7 +12,11 @@ namespace VoxelEngine.Rendering.Actors;
 /// style that has a model. The meshes are shared by every figure (<see cref="PlayerFigures"/>). Render thread only.</summary>
 internal sealed class PlayerFigure : IDisposable
 {
-    /// <summary>The meshes of a style's model by body part, and the hair that shows under a cap.</summary>
+    /// <summary>The alpha under which a texel of a character is a hole. Above it, it is blended: a lens is clearer than the world's
+    /// cutout textures may be.</summary>
+    internal const float HoleAlpha = 0.1f;
+
+    /// <summary>The meshes of a style's model by body part, and the hair or eyewear that shows under a cap.</summary>
     internal sealed record StyleMeshes(Dictionary<string, Mesh> Parts, Mesh? UnderCap);
 
     /// <summary>A style's model in the look's color.</summary>
@@ -74,22 +78,24 @@ internal sealed class PlayerFigure : IDisposable
     }
 
     /// <summary>What <paramref name="layer"/> shows on <paramref name="part"/> under <paramref name="armor"/>, null for nothing:
-    /// what <see cref="Shows"/>, and of the hair under a cap what hangs out below it, unless the cap is a hood.</summary>
+    /// what <see cref="Shows"/>, and under a cap what of the hair hangs out below it, unless it is a hood, and what of the
+    /// eyewear lies before the face, unless it hides that.</summary>
     internal static Mesh? Shown(in Layer layer, string part, ArmorLook armor)
     {
         if (!layer.Meshes.Parts.TryGetValue(part, out var mesh)) return null;
         if (Shows(layer.Slot, part, armor)) return mesh;
-        return part == "Head" && !armor.HidesHair ? layer.Meshes.UnderCap : null;
+        var hidden = layer.Slot == LookSlot.Eyewear ? armor.HidesFace : armor.HidesHair;
+        return part == "Head" && !hidden ? layer.Meshes.UnderCap : null;
     }
 
     /// <summary>Whether a style of <paramref name="slot"/> shows whole on <paramref name="part"/> under <paramref name="armor"/>: a
-    /// worn piece hides the clothes and the hair of the parts it covers, never the features of the face or the
-    /// eyewear, unless it hides the face (<see cref="ArmorLook.HidesFace"/>), and never a beard. Armor on the legs hides a skirt, the
+    /// worn piece hides the clothes, the hair and the eyewear of the parts it covers, never the features of the face, unless
+    /// it hides the face (<see cref="ArmorLook.HidesFace"/>), and never a beard. Armor on the legs hides a skirt, the
     /// waistband that goes with the pants and what is worn round the waist. A hood (<see cref="ArmorLook.HidesHair"/>) hides hanging hair too.</summary>
     internal static bool Shows(LookSlot slot, string part, ArmorLook armor)
     {
         if (slot == LookSlot.Beard) return true;
-        if (slot is LookSlot.Eyes or LookSlot.Nose or LookSlot.Mouth or LookSlot.Eyewear) return !armor.HidesFace;
+        if (slot is LookSlot.Eyes or LookSlot.Nose or LookSlot.Mouth) return !armor.HidesFace;
         if (slot == LookSlot.Hair && armor.HidesHair) return false;
         var ofTheLegs = part == SkirtDrape.Part || slot is LookSlot.Pants or LookSlot.Waist && part == "Torso";
         return !armor.Covers(part) && !(ofTheLegs && armor.Covers("ThighL"));

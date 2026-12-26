@@ -10,6 +10,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Look;
 using VoxelEngine.Player.Posing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fishing;
@@ -29,6 +30,7 @@ internal sealed class PlayerPasses : IDisposable
 {
     private readonly GL _gl;
     private readonly RenderManager _owner;
+    private readonly int _locAlphaCutoff;
 
     private uint _whiteTex;
 
@@ -99,6 +101,7 @@ internal sealed class PlayerPasses : IDisposable
     {
         _gl = gl;
         _owner = owner;
+        _locAlphaCutoff = owner.WorldShader.GetUniformLocation("uAlphaCutoff");
         BookPages = new BookPagePass(gl, owner);
         _gearModels = new ModelMeshes(gl, owner);
         Grapples = new GrapplePass(_gearModels, owner);
@@ -108,20 +111,33 @@ internal sealed class PlayerPasses : IDisposable
         _whiteTex = TextureLoader.Upload(gl, [255, 255, 255, 255], 1, 1, srgb: true);
     }
 
-    /// <summary>Draws <paramref name="part"/> of a character: the body, its hair and clothes, and the armor over them, all with
-    /// the part's current matrix. The figure's skin must be bound, and is bound again on the way out.</summary>
+    // Whether the world program blends all of a character's texels but the holes (a lens), or cuts out as everywhere else
+    private void BlendCharacters(bool on) =>
+        _owner.WorldShader.SetUniform(_locAlphaCutoff, on ? PlayerFigure.HoleAlpha : LightingConfig.AlphaCutoff);
+
+    /// <summary>Draws <paramref name="part"/> of a character: the body, its hair and clothes, the armor over them and last the
+    /// eyewear, which may be see-through, all with the part's current matrix. The figure's skin must be bound, and is bound
+    /// again on the way out.</summary>
     internal void DrawPart(string part, ArmorLook armor, PlayerFigure figure)
     {
         if (Figures.Body.TryGetValue(part, out var body)) body.Render();
         foreach (var layer in figure.Layers)
-        {
-            if (PlayerFigure.Shown(layer, part, armor) is not { } mesh) continue;
-            Units.BindUnit(0, TextureTarget.Texture2DArray, layer.Texture);
-            mesh.Render();
-            Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
-        }
-        if (armor.IsNone) return;
+            if (layer.Slot != LookSlot.Eyewear) DrawLayer(layer, part, armor, figure);
+        if (!armor.IsNone) DrawArmor(part, armor, figure);
+        foreach (var layer in figure.Layers)
+            if (layer.Slot == LookSlot.Eyewear) DrawLayer(layer, part, armor, figure);
+    }
 
+    private void DrawLayer(in PlayerFigure.Layer layer, string part, ArmorLook armor, PlayerFigure figure)
+    {
+        if (PlayerFigure.Shown(layer, part, armor) is not { } mesh) return;
+        Units.BindUnit(0, TextureTarget.Texture2DArray, layer.Texture);
+        mesh.Render();
+        Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
+    }
+
+    private void DrawArmor(string part, ArmorLook armor, PlayerFigure figure)
+    {
         for (var slot = 0; slot < GearConfig.ArmorSlotCount; slot++)
         {
             var piece = armor.PieceAt(slot);
@@ -155,6 +171,7 @@ internal sealed class PlayerPasses : IDisposable
 
         _owner.WorldShader.Use();
         _owner.BindEntityTextures(false);
+        BlendCharacters(true);
         var viewProj = camera.GetViewProjection();
         foreach (var remote in players)
         {
@@ -184,6 +201,7 @@ internal sealed class PlayerPasses : IDisposable
             DrawRemoteHeldItem(remote, remote.OffhandId, offhand: true, viewProj, light);
         }
 
+        BlendCharacters(false);
         _owner.SetDrawLook(0f, Vector4.Zero, Vector4.Zero);
         _owner.BindEntityTextures(false);
     }
@@ -257,6 +275,7 @@ internal sealed class PlayerPasses : IDisposable
     {
         _owner.WorldShader.Use();
         _owner.BindEntityTextures(mirror);
+        BlendCharacters(true);
 
         var figure = LocalFigure;
         figure.Drape(player, camera.Pitch);
@@ -311,6 +330,7 @@ internal sealed class PlayerPasses : IDisposable
             _gl.DepthMask(true);
         }
 
+        BlendCharacters(false);
         _owner.SetDrawLook(0f, Vector4.Zero, Vector4.Zero);
         DrawWrapStrip(player, armor, camera.Position, bodyYaw, camera.Pitch,
             player.FirstPersonBack * (1f - MathUtils.Clamp01(blend)), viewProj, light);

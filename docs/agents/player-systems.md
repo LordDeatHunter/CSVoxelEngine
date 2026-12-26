@@ -1214,6 +1214,14 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
 - **Two bodies**: a style may carry a `female` object (its own `name`, `paint`, `model`, `color`...; art in `<id>_female.*`), which
   `LookStyles.Of` returns for a female character under the same id, so a look never holds a pair that does not go together.
 - **One-eyed eyewear** (`oneEye`) is modeled on the right eye and mirrored for the left (`PlayerFigures.MeshesOf`).
+- **Eyewear** (`tools/generate-player-eyewear.py`, all models on `Head`): glasses, sunglasses, goggles, a visor, a blindfold and the
+  one-eyed eyepatch, monocle and scouter, the frame or cloth in the main color, the lenses, strap or chain in the accent. What is before the
+  eyes lies between z -4.25 and -4.6, past every nose's bridge and the caps' nose guards. A lens is a single sheet drawn with its
+  texture's alpha: a character's texels are blended down to `PlayerFigure.HoleAlpha`, and the eyewear is drawn last, over the
+  armor (`PlayerPasses.DrawPart`); it writes depth, so nothing drawn later shows through it. Straps run over the ears outside the
+  shell of short hair, the temples of glasses under it. Under head armor only the elements that lie wholly before the cheek plates and
+  under the brow show (`LookStyle.UnderCap`), so a frame or strap is split at z -3.16; the rest is inside the cap, and all of it
+  is gone under `equip.hidesFace`. `EyewearTests`; `visual-examples/player-eyewear.json` films every piece, with hair, noses, ears and every cap.
 - **Styles are data**: `assets/data/look/<slot>/<id>.json` (`name`, `order` in the list, `paint`, `model`, `color`, `accent`,
   `accentName`, `oneEye`, `coversLegs` on pants that hide the socks, `female`), loaded by
   `Content/Look/LookLoader` into `LookStyles`. With `"paint": true` the style lays `assets/models/player/<slot>/<id>.png` over the
@@ -1254,8 +1262,8 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
 - **Drawing**: `PlayerFigures` (one in `PlayerPasses`, one in DevStudio) keeps a `PlayerFigure` per wearer, the body texture painted by
   `LookSkin.Paint` plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
   part's body, layers and armor with one matrix in every pass, shadows and the mirror included. Worn armor hides the hair and
-  clothes models of the parts it covers (`PlayerFigure.Shown`), never a beard, nor the nose or the eyewear unless the piece has
-  `equip.hidesFace` (the pharaoh's mask); armor on the legs hides a skirt and the belt or
+  clothes models of the parts it covers (`PlayerFigure.Shown`), never a beard, nor the nose unless the piece has
+  `equip.hidesFace` (the pharaoh's mask), and leaves the front of the eyewear; armor on the legs hides a skirt and the belt or
   waistband of the pants too.
 - **Pants and skirts** (`tools/generate-player-pants.py` draws them all): cloth that hugs the legs is paint, loose legs, pockets and
   belts are models on `Torso`, `Thigh*` and `Shin*`. A skirt's cloth is in a group of its own, `Skirt` (`SkirtDrape.Part`, pivot in
@@ -1287,7 +1295,7 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   group must have the joint `HairSwing.PivotOf` gives. `PlayerModel.HeadParts` lists the head with these parts, and every pass
   draws `PlayerFigure.HeadParts`, the ones the character has: a view that draws the head must go through it. A cap covers
   only `Head`, so hanging hair still shows below it, except under a piece with `equip.hidesHair` (`ArmorLook.HidesHair`: the fur
-  hood, the pharaoh's mask), which wraps the head and hides all hair. `HairSwingTests` keeps every style out of the torso in every pose;
+  hood, the pharaoh's mask), which wraps the head and hides all hair. The ties are the styles' accent ("Hair Tie"). `HairSwingTests` keeps every style out of the torso in every pose;
   `visual-examples/player-long-hair.json` films them all standing, `player-long-hair-motion.json` three of them moving.
 - **The body** (`player.bbmodel` and `skin.png`, both written by `tools/generate-player-body.py`; change the script, never the
   files): the forearm, the shin and the thigh end in an eight-sided head about their own pivot that turns inside the part above,

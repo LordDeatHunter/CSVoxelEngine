@@ -26,9 +26,6 @@ internal sealed class CharacterFigureRenderer(GL gl, UIRenderer ui)
 
     private static readonly Vector3 Eye = new(0f, Camera.EyeHeight, 0f);
 
-    // Alpha under which a style's texel is a hole
-    private const float Cutoff = 0.5f;
-
     private readonly int _light = ui.UiShader.GetUniformLocation("uLight");
     private readonly int _cutoff = ui.UiShader.GetUniformLocation("uAlphaCutoff");
 
@@ -53,7 +50,7 @@ internal sealed class CharacterFigureRenderer(GL gl, UIRenderer ui)
         gl.Enable(EnableCap.DepthTest);
         shader.Use();
         shader.SetUniform(_light, Light);
-        shader.SetUniform(_cutoff, Cutoff);
+        shader.SetUniform(_cutoff, PlayerFigure.HoleAlpha);
         try
         {
             DrawParts(figures, figure, model, shot.ToCanvas(frame.Center, frame.Size.Y));

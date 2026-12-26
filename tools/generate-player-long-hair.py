@@ -16,14 +16,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lowpoly_kit import ramp  # noqa: E402
 from player_hair_kit import Hair, around, coplanar  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
 
-RED = ramp("5a1f2a 7d2b35 a03c42 bf5a57")
-LINEN = ramp("8d7a5c b09c78 cfbd98 e6d9ba")
-LEATHER = ramp("3f2a20 5c3d2a 7b5338 98704e")
+# A tie is the accent: pure blues, 160 the color itself (LookTint)
+TIE = ((0, 0, 92, 255), (0, 0, 125, 255), (0, 0, 160, 255), (0, 0, 194, 255))
+RED, LINEN, LEATHER = "#A03C42", "#CFBD98", "#7B5338"
 
 # Where the shell on the skull ends, by angle: over the ears and down the neck, or drawn back behind the ear
 LONG = [(50, 25.2), (70, 24.0), (90, 23.4), (115, 23.0), (135, 22.7), (180, 22.4)]
@@ -32,18 +31,16 @@ DRAWN = [(55, 25.4), (72, 25.6), (80, 26.75), (104, 26.7), (116, 24.5), (135, 23
 BROW = (27.45, 28.0, 27.6, 28.05, 27.5)
 
 
-def cloth(colors):
+def cloth(t):
     """The paint of a tie: wound threads, lit from above."""
-    def paint(t):
-        tone = 1.4 + 1.2 * t.ny + 0.6 * t.nx + (0.7 if t.x % 3 == 0 else 0)
-        return colors[max(0, min(3, int(tone)))]
-    return paint
+    tone = 1.4 + 1.2 * t.ny + 0.6 * t.nx + (0.7 if t.x % 3 == 0 else 0)
+    return TIE[max(0, min(3, int(tone)))]
 
 
-def tie(h, at, ahead, radius, colors, bone="Head", squash=1.0, half=0.35):
+def tie(h, at, ahead, radius, bone="Head", squash=1.0, half=0.35):
     """A band wound round hair that runs through a point."""
     h.tube([[at[k] - ahead[k] * half for k in range(3)], [at[k] + ahead[k] * half for k in range(3)]],
-           (radius, radius), bone, cloth(colors), sides=8, squash=squash)
+           (radius, radius), bone, cloth, sides=8, squash=squash)
 
 
 def curtain(h, low=22.5, reach=0.0, spots=(-2.65, -0.95, 0.75, 2.4), part=0.15, ends=0.7):
@@ -221,7 +218,7 @@ def half_up(h):
         up = 0.12 * (n % 2)
         h.lock([[x * 0.9, 27.6, 3.6], [x, 25.8, 4.35 + up], [x, 23.2, 4.3 + up]], 2.1, 0.75, (0.7, 1, 0.9))
     mane(h, 12.9)
-    tie(h, (0, 27.55, 4.8), (0, 0.55, -0.83), 0.75, LINEN)
+    tie(h, (0, 27.55, 4.8), (0, 0.55, -0.83), 0.75)
     for n, x in enumerate((-0.6, 0.62, 0.0)):
         h.lock([[x * 0.5, 27.9, 4.75], [x, 27.9, 5.65 + 0.12 * n], [x * 1.4, 26.0, 5.85 + 0.1 * n],
                 [x * 1.6, 23.7 - 0.5 * (n == 2), 5.3 + 0.12 * n]], 1.25, 0.8, (0.7, 1, 1, 0.3), tone=0.2)
@@ -232,7 +229,7 @@ def ponytail(h):
     h.band(DRAWN)
     drawn_back(h, (0, 24.6, 4.15))
     h.both(lambda s: strand(h, s))
-    tie(h, (0, 24.0, 4.75), (0, 0.8, -0.6), 0.85, RED)
+    tie(h, (0, 24.0, 4.75), (0, 0.8, -0.6), 0.85)
     for n, (x, out) in enumerate(((-0.75, 0.0), (0.75, 0.12), (0.0, 0.62))):
         h.lock([[x * 0.4, 24.2, 4.7 + out * 0.4], [x, 23.0, 5.3 + out], [x * 1.35, 21.2, 5.2 + out],
                 [x * 1.2, 18.6 + 0.4 * n, 4.7 + out]], 1.7, 1.1, (0.6, 1, 1.1, 0.75), "HairBack")
@@ -249,7 +246,7 @@ def high_ponytail(h):
         h.lock([[x, 23.0, 3.8], [x * 1.05, 25.4, 4.05 + 0.12 * (n % 2)], [x * 0.8, 28.2, 4.1 + 0.12 * (n % 2)], [x * 0.25, 29.7, 2.9]],
                1.8, 0.65, (0.7, 1, 1, 0.5))
     h.both(lambda s: strand(h, s, 24.0, 0.7))
-    tie(h, (0, 30.3, 2.7), (0, 0.9, 0.44), 0.95, RED, half=0.45)
+    tie(h, (0, 30.3, 2.7), (0, 0.9, 0.44), 0.95, half=0.45)
     for n, (x, out) in enumerate(((-0.85, 0.0), (0.85, 0.12), (0.0, 0.65))):
         h.lock([[x * 0.5, 30.4, 2.8], [x, 31.5 + out * 0.8, 4.3], [x * 1.2, 30.1 + out * 0.7, 6.1 + out], [x * 1.3, 27.2, 6.7 + out],
                 [x * 1.2, 23.9 + 0.3 * n, 6.1 + out]], 1.9, 1.2, (0.55, 1, 1.1, 1.1, 0.9))
@@ -303,7 +300,7 @@ def pigtails(h):
             h.lock([[0.22 * s, y, 3.88 + 0.05 * (n % 2)], [2.0 * s, y + (27.4 - y) * 0.2, 4.02 + 0.09 * (n % 2)],
                     [3.55 * s, y + (27.4 - y) * 0.55, 3.55 + 0.09 * (n % 2)], [4.0 * s, y + (27.4 - y) * 0.85, 2.0]], 1.65, 0.55,
                    (0.85, 1, 0.9, 0.5), tone=0.15 * (n % 2))
-        tie(h, (4.55 * s, 27.5, 0.8), (0.9 * s, 0.43, 0), 0.9, RED)
+        tie(h, (4.55 * s, 27.5, 0.8), (0.9 * s, 0.43, 0), 0.9)
         for n, (z, out) in enumerate(((0.0, 0.0), (1.6, 0.12), (0.8, 0.55))):
             low = (23.0, 22.8, 22.5)[n]
             h.lock([[4.7 * s, 27.6, 0.8 + (z - 0.8) * 0.4], [(5.7 + out) * s, 28.0 + out * 0.6, z], [(6.5 + out) * s, 26.4, z + (z - 0.8) * 0.3],
@@ -327,7 +324,7 @@ def braid(h):
     plait(h, "Head", [[0, 28.7, 4.4], [0, 26.3, 4.9], [0, 23.7, 4.92]], 2.9, 1.13, 5, shrink=1.0)
     plait(h, "HairBack", [[0, 24.2, 4.9], [0, 21.8, 4.97], [0, 18.9, 4.66]], 2.8, 1.25, 5, first=1, shrink=0.95)
     plait(h, "HairBackEnd", [[0, 20.0, 4.65], [0, 17.0, 4.4], [0, 14.4, 4.0]], 2.6, 1.2, 5, shrink=0.75)
-    tie(h, (0, 14.0, 3.95), (0, 1, 0.12), 0.72, LEATHER, "HairBackEnd")
+    tie(h, (0, 14.0, 3.95), (0, 1, 0.12), 0.72, "HairBackEnd")
     for n, x in enumerate((-0.35, 0.4)):
         h.lock([[x * 0.6, 14.1, 3.95], [x * 1.6, 13.0, 3.95 + 0.12 * n], [x, 11.7 + 0.4 * n, 3.7 + 0.12 * n]], 0.95, 0.8, (0.7, 1, 0.25),
                "HairBackEnd")
@@ -351,7 +348,7 @@ def twin_braids(h):
         plait(h, "Head", [[4.35 * s, 25.6, -1.5], [4.0 * s, 24.6, -2.9], [3.2 * s, 23.6, -3.75]], 1.9, 1.05, 3, shrink=1.0)
         plait(h, part, [[3.0 * s, 24.3, -3.75], [2.9 * s, 22.2, -3.85], [2.8 * s, 19.9, -3.75]], 2.0, 1.05, 4, first=1, shrink=1.0)
         plait(h, part + "End", [[2.8 * s, 20.9, -3.66], [2.7 * s, 18.4, -3.58], [2.6 * s, 16.0, -3.45]], 1.85, 0.98, 5, shrink=0.8)
-        tie(h, (2.6 * s, 15.7, -3.45), (0, 1, 0), 0.6, LINEN, part + "End")
+        tie(h, (2.6 * s, 15.7, -3.45), (0, 1, 0), 0.6, part + "End")
         h.lock([[2.6 * s, 15.8, -3.45], [2.6 * s, 14.9, -3.55], [2.5 * s, 13.8, -3.35]], 1.1, 0.8, (0.7, 1, 0.25), part + "End")
         h.lock([[0.2 * s, 29.45, -3.0], [1.5 * s, 29.6, -3.95], [2.6 * s, 28.1, -4.25], [3.4 * s, 26.4, -4.05]], 1.5, 0.65, (0.6, 1, 1, 0.45))
     h.both(side)
@@ -401,18 +398,18 @@ def dreadlocks(h):
     h.both(side)
 
 
-# id: name, order, builder
+# id: name, order, builder, and the color its ties come in
 STYLES = {
     "bob": ("Bob", 200, bob),
     "long_straight": ("Long Straight", 210, long_straight),
     "long_wavy": ("Long Wavy", 220, long_wavy),
-    "half_up": ("Half-Up", 230, half_up),
-    "ponytail": ("Ponytail", 240, ponytail),
-    "high_ponytail": ("High Ponytail", 250, high_ponytail),
+    "half_up": ("Half-Up", 230, half_up, LINEN),
+    "ponytail": ("Ponytail", 240, ponytail, RED),
+    "high_ponytail": ("High Ponytail", 250, high_ponytail, RED),
     "bun": ("Bun", 260, bun),
-    "pigtails": ("Pigtails", 270, pigtails),
-    "braid": ("Braid", 280, braid),
-    "twin_braids": ("Twin Braids", 290, twin_braids),
+    "pigtails": ("Pigtails", 270, pigtails, RED),
+    "braid": ("Braid", 280, braid, LEATHER),
+    "twin_braids": ("Twin Braids", 290, twin_braids, LINEN),
     "dreadlocks": ("Dreadlocks", 300, dreadlocks),
 }
 
@@ -433,7 +430,7 @@ def main(arguments):
     wanted = [a for a in arguments if not a.startswith("--")] or list(STYLES)
     fine = True
     for name in wanted:
-        title, order, make = STYLES[name]
+        title, order, make, *ties = STYLES[name]
         h = Hair(name)
         make(h)
         h.skin = h.needed()
@@ -442,7 +439,8 @@ def main(arguments):
             print("%s: %s and %s share %s at %s" % ((name,) + pair))
         fine &= not flicker
         fine &= put(ASSETS / "models/player/hair" / (name + ".bbmodel"), h.build({}).encode("utf-8"), check)
-        entry = json.dumps({"name": title, "order": order, "model": True}, indent=2) + "\n"
+        accent = {"accent": ties[0], "accentName": "Hair Tie"} if ties else {}
+        entry = json.dumps({"name": title, "order": order, "model": True, **accent}, indent=2) + "\n"
         fine &= put(ASSETS / "data/look/hair" / (name + ".json"), entry.replace("\n", "\r\n").encode("utf-8"), check)
         print("%s: %d parts, %d faces, %d%% of its %d px skin" % (
             name, len(h.parts), sum(len(p[3]) for p in h.parts), h.used * 100, h.skin))

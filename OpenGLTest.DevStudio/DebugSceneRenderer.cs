@@ -525,6 +525,7 @@ public sealed class DebugSceneRenderer : IDisposable
     {
         var model = NeckClearance.Apply(part, player.GetPartMatrix(part, eyePos, yaw, pitch, backOffset), clearance);
         if (_figures.Body.TryGetValue(part, out var body)) Draw(body, model, viewProj);
+        _world.SetUniform(_locAlphaCutoff, PlayerFigure.HoleAlpha);
         foreach (var layer in Figure.Layers)
         {
             if (!layer.Meshes.Parts.TryGetValue(part, out var mesh)) continue;
@@ -532,6 +533,7 @@ public sealed class DebugSceneRenderer : IDisposable
             Draw(mesh, model, viewProj);
             BindArray(0, Figure.Skin);
         }
+        _world.SetUniform(_locAlphaCutoff, AlphaCutoff);
     }
 
     // The default character: the studio loads no settings, so its captures look the same on every machine

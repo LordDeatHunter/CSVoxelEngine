@@ -1,0 +1,9 @@
+{
+  "name": "Monocle",
+  "order": 120,
+  "model": true,
+  "color": "#C79F52",
+  "accent": "#C79F52",
+  "accentName": "Chain",
+  "oneEye": true
+}

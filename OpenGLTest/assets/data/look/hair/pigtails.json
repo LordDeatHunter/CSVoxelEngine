@@ -1,5 +1,7 @@
 {
   "name": "Pigtails",
   "order": 270,
-  "model": true
+  "model": true,
+  "accent": "#A03C42",
+  "accentName": "Hair Tie"
 }

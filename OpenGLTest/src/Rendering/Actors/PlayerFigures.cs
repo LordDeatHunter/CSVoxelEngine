@@ -22,6 +22,9 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
     /// <summary>The wearer key of the customization page's preview; its tiles use the keys below it.</summary>
     internal const int Preview = -1;
 
+    /// <summary>Puts one-eyed eyewear on the left eye.</summary>
+    internal static readonly Matrix4x4 Mirror = Matrix4x4.CreateScale(-1f, 1f, 1f);
+
     private readonly Dictionary<int, PlayerFigure> _figures = [];
     private readonly Dictionary<(LookStyle Style, bool Mirrored, float FreeFrom), PlayerFigure.StyleMeshes> _styles = [];
 
@@ -79,16 +82,15 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
             FreeFrom: style.Slot == LookSlot.Socks ? SockFit.FreeFrom(look) : 0f);
         if (!_styles.TryGetValue(key, out var meshes))
             _styles[key] = meshes = new PlayerFigure.StyleMeshes(
-                key.Mirrored ? MirroredMeshes(style.Model!)
+                key.Mirrored ? style.Model!.Parts.ToDictionary(part => part.Key, part => MirroredMesh(part.Value))
                 : style.Slot == LookSlot.Socks ? SockMeshes(style.Model!, key.FreeFrom)
                 : PlayerRig.BuildMeshes(gl, style.Model!),
-                style.UnderCap is { } low ? PlayerRig.BuildMesh(gl, low) : null);
+                style.UnderCap is not { } shown ? null : key.Mirrored ? MirroredMesh(shown) : PlayerRig.BuildMesh(gl, shown));
         return meshes;
     }
 
     // One-eyed eyewear hangs on the head, whose joint lies in the body's middle, so it mirrors about its own
-    private Dictionary<string, Mesh> MirroredMeshes(PlayerRig model) =>
-        model.Parts.ToDictionary(part => part.Key, part => PlayerRig.BuildTransformedMesh(gl, part.Value, Matrix4x4.CreateScale(-1f, 1f, 1f)));
+    private Mesh MirroredMesh(PlayerRig.RigPart part) => PlayerRig.BuildTransformedMesh(gl, part, Mirror);
 
     // Without what the shoes and the pants of the look cover, so a pair has its own meshes with each height of shoe
     private Dictionary<string, Mesh> SockMeshes(PlayerRig socks, float freeFrom) =>

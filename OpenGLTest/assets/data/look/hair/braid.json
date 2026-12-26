@@ -1,5 +1,7 @@
 {
   "name": "Braid",
   "order": 280,
-  "model": true
+  "model": true,
+  "accent": "#7B5338",
+  "accentName": "Hair Tie"
 }
