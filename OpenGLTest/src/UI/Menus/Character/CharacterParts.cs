@@ -23,10 +23,8 @@ public readonly record struct CharacterParts(LookColor? Main, LookColor? Accent,
         if (style == null) return new CharacterParts(LookColor.Skin, null, "");
         var main = LookColors.MainOf(style.Slot);
         var takesMain = LookColors.ArePieces(style.Slot) ? style.TakesColor : main != LookColor.Skin;
-        // Eyes without art of their own are the ones drawn on the body
-        var bodysEyes = style is { Slot: LookSlot.Eyes, Paint: null, Model: null };
         return new CharacterParts(takesMain ? main : null,
-            style.Accent != null || bodysEyes ? LookColors.AccentOf(style.Slot) : null,
+            style.Accent != null ? LookColors.AccentOf(style.Slot) : null,
             style.AccentName?.ToUpperInvariant() ?? UnnamedAccent);
     }
 
