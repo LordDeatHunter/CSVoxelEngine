@@ -86,7 +86,7 @@ internal sealed class RowDragInput(
     internal void ThrowItem(World world, InventoryPanelInput.RowEntry item, int count, Vector2? askAt)
     {
         var inventory = world.Inventory;
-        EnsureOwned(world, item.Id, item.ToolInstance);
+        panel.GrantIfNone(item.Id, item.ToolInstance);
         var instance = item.ToolInstance != 0 ? item.ToolInstance : RowEquip.FirstInstanceOf(inventory, item.Id);
         var held = inventory.CountFor(item.Id);
         if (instance == 0 && held <= 0) return;
@@ -155,7 +155,7 @@ internal sealed class RowDragInput(
         var inventory = world.Inventory;
         if (renderManager.Ui.Hud.HotbarSlotAt(window) is { } slot and >= 0)
         {
-            EnsureOwned(world, drag.Id, drag.ToolInstance);
+            panel.GrantIfNone(drag.Id, drag.ToolInstance);
             Send(RowEquip.DropOnHotbar(inventory, drag.Id, drag.ToolInstance, slot));
         }
         else if (panel.Chest.IsOpen && ChestCardLayout.Contains(renderManager.Ui.ToCanvas(window), renderManager.Ui.ScreenSize))
@@ -166,7 +166,7 @@ internal sealed class RowDragInput(
         else if (inventoryView.Page == SidePage.Equipment && !panel.Chest.IsOpen
                  && EquipmentCardLayout.SlotAt(renderManager.Ui.ToCanvas(window), renderManager.Ui.ScreenSize) is { } gearSlot)
         {
-            EnsureOwned(world, drag.Id, drag.ToolInstance);
+            panel.GrantIfNone(drag.Id, drag.ToolInstance);
             Send(RowEquip.DropOnEquipment(inventory, drag.Id, drag.ToolInstance, gearSlot));
         }
         return true;
@@ -257,13 +257,6 @@ internal sealed class RowDragInput(
         var slot = rows[row];
         var item = chest[slot];
         return item.IsEmpty ? null : (slot, item);
-    }
-
-    // A creative catalog row names a kind the player may own none of: the drop grants one, as a click on the row would
-    private void EnsureOwned(World world, ushort id, int toolInstance)
-    {
-        if (world.Camera.IsCreative && toolInstance == 0 && world.Inventory.CountFor(id) <= 0)
-            panel.GrantFromCreative(id, 1);
     }
 
     private void Send(InventoryIntent? intent)

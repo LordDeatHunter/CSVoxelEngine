@@ -432,6 +432,15 @@ internal sealed class InventoryPanelInput
         inventoryView.SelectedId = instance != 0 ? (ushort)0 : id;
     }
 
+    /// <summary>Grants one of the kind a creative row names when the player owns none of it, so that whatever is done with
+    /// the row has something to act on. Returns whether it did.</summary>
+    internal bool GrantIfNone(ushort id, int toolInstance)
+    {
+        if (!BrowseCreative || !RowEquip.NeedsGrant(ActiveWorld!.Inventory, id, toolInstance)) return false;
+        GrantFromCreative(id, 1);
+        return true;
+    }
+
     private void PickCreativeInstance(int instance)
     {
         inventoryView.SelectedToolInstance = instance;
@@ -670,8 +679,9 @@ internal sealed class InventoryPanelInput
     /// <summary>
     /// Routes one right-click inside the open panel: the listed row under it is equipped in one click
     /// (<see cref="RowEquip"/>: gear is worn or taken off, a tool or a stackable goes into the selected hotbar
-    /// slot), where a left click only picks it; the side panel takes its own (<see cref="CraftingPanelInput"/>).
-    /// Applied here at once and, while connected, sent as the intent the server replays against its own copy.
+    /// slot), where a left click only picks it; the side panel takes its own (<see cref="CraftingPanelInput"/>). A
+    /// creative row of something the player owns none of grants one first. Applied here at once and, while connected, sent
+    /// as the intents the server replays against its own copy.
     /// </summary>
     internal void HandleInventoryRightClick(Vector2 position)
     {
@@ -684,7 +694,10 @@ internal sealed class InventoryPanelInput
         }
         if (!Chest.IsOpen && Crafting.HandleRightClick(position, inventory, BrowseCreative)) return;
         if (EntryAt(position, inventory, BrowseCreative) is not { } entry) return;
-        if (RowEquip.Apply(inventory, entry.Id, entry.ToolInstance) is { } intent)
+        var equipped = GrantIfNone(entry.Id, entry.ToolInstance)
+            ? RowEquip.ApplyGranted(inventory, entry.Id)
+            : RowEquip.Apply(inventory, entry.Id, entry.ToolInstance);
+        if (equipped is { } intent)
             session.SendInventoryIntent(intent);
     }
 

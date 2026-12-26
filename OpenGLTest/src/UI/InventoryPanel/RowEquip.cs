@@ -10,7 +10,8 @@ namespace VoxelEngine.UI.InventoryPanel;
 /// slot, or leaves it when the slot already shows it (the same toggle a click on the slot is). A row dragged onto a
 /// hotbar or equipment slot goes into that slot (<see cref="DropOnHotbar"/>, <see cref="DropOnEquipment"/>). A row
 /// that names an item kind rather than an instance (a creative catalog row, a catalog search hit) equips the first
-/// owned instance of it. GL-free: the change is applied here and the intent that mirrors it to a server is returned,
+/// owned instance of it; one the player owns none of is granted first (<see cref="NeedsGrant"/>) and then put on
+/// (<see cref="ApplyGranted"/>). GL-free: the change is applied here and the intent that mirrors it to a server is returned,
 /// the same intents the panel's slot clicks send.
 /// </summary>
 public static class RowEquip
@@ -38,6 +39,21 @@ public static class RowEquip
         inventory.EquipStackable(slot, id);
         return InventoryIntent.EquipStackable(slot, id);
     }
+
+    /// <summary>Whether a creative catalog row names a kind the player owns none of, so using it (a right-click, a drag, a
+    /// throw) grants one first.</summary>
+    public static bool NeedsGrant(Inventory inventory, ushort id, int toolInstance) =>
+        toolInstance == 0 && inventory.CountFor(id) <= 0;
+
+    /// <summary>
+    /// Equips the item <paramref name="id"/> a creative row just granted, where <see cref="Apply"/> equips an owned one but
+    /// never as a toggle: a slot still showing the block it had run out of keeps it. Returns the intent to mirror, or null
+    /// when nothing changed (nothing was granted, or the item fits nowhere and just stays owned).
+    /// </summary>
+    public static InventoryIntent? ApplyGranted(Inventory inventory, ushort id) =>
+        Inventory.CategoryOf(id) == InventoryCategory.Gear
+            ? Apply(inventory, id, 0)
+            : DropOnHotbar(inventory, id, 0, inventory.SelectedIndex);
 
     /// <summary>
     /// Puts the row naming item <paramref name="id"/> into hotbar slot <paramref name="slot"/> (a drop): a tool, a piece
