@@ -370,6 +370,10 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   `garden_button.png` and `garden_tuft.png` (a cutout), all from `tools/generate-garden-statue-art.py`. The figure itself is
   `models/entity/garden_statue.bbmodel`; keep plinth, figure and rubble in one weathered cool gray stone
   (`tools/garden_stone.py`).
+- [ ] **Lost Garden statue as a block** — `models/block/garden_statue_figure.json`, `garden_statue_figure_upper.json` and
+  `blocks/garden_statue_figure.png` (chest, face and skirt), from `tools/generate-garden-figure-model.py`: the figure of boxes
+  a player's `garden_statue_figure*` wears over two cells. Should look like `models/entity/garden_statue.bbmodel`; the hitboxes
+  of the eight block files are its elements (`--boxes`).
 - [ ] **Lost Garden singing flowers** — `blocks/garden_flower_stem.png` and `garden_flower_{red,yellow,blue,white,violet,orange}_closed.png`
   and `_open.png` (32x32 cutouts, the blossom's stalk meeting the stem at x 14 to 17), with glow masks for the open ones, all from
   `tools/generate-garden-puzzle-art.py`. Each needs a color and a shape no other has, told apart from six blocks and still when closed.

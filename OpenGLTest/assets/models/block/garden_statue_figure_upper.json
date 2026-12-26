@@ -1,0 +1,144 @@
+{
+    // The upper cell of the garden statue a player places: body, arms and head. From
+    // tools/generate-garden-figure-model.py; the boxes of data/blocks/garden_statue_figure*_upper.json are these elements.
+    "textures": {
+        "particle": "#stone",
+        "figure": "garden_statue_figure",
+        "stone": "garden_statue_stone"
+    },
+    "elements": [
+        {
+            "from": [4, 0, 5.5],
+            "to": [12, 9.5, 10.5],
+            "faces": {
+                "north": { "texture": "#figure", "uv": [0, 0, 8, 9.5] },
+                "south": { "texture": "#figure", "uv": [8, 6.5, 16, 16] },
+                "west": { "texture": "#figure", "uv": [9, 6.5, 14, 16] },
+                "east": { "texture": "#figure", "uv": [9, 6.5, 14, 16] },
+                "up": { "texture": "#stone" }
+            }
+        },
+        {
+            "from": [3.5, 0, 5],
+            "to": [12.5, 1.5, 11],
+            "faces": {
+                "north": { "texture": "#stone" },
+                "south": { "texture": "#stone" },
+                "west": { "texture": "#stone" },
+                "east": { "texture": "#stone" },
+                "up": { "texture": "#stone" },
+                "down": { "texture": "#stone" }
+            }
+        },
+        {
+            "from": [1.5, 0, 6.5],
+            "to": [4, 6, 9.5],
+            "faces": {
+                "north": { "texture": "#figure", "uv": [13, 8.5, 15.5, 14.5] },
+                "south": { "texture": "#figure", "uv": [13, 8.5, 15.5, 14.5] },
+                "west": { "texture": "#figure", "uv": [11.5, 6.5, 14.5, 12.5] }
+            }
+        },
+        {
+            "from": [12, 0, 6.5],
+            "to": [14.5, 6, 9.5],
+            "faces": {
+                "north": { "texture": "#figure", "uv": [11.5, 9.5, 14, 15.5] },
+                "south": { "texture": "#figure", "uv": [11.5, 9.5, 14, 15.5] },
+                "east": { "texture": "#figure", "uv": [11.5, 6.5, 14.5, 12.5] }
+            }
+        },
+        {
+            "from": [1, 0.5, 6],
+            "to": [4, 2.5, 10],
+            "faces": {
+                "north": { "texture": "#stone" },
+                "south": { "texture": "#stone" },
+                "west": { "texture": "#stone" },
+                "up": { "texture": "#stone" },
+                "down": { "texture": "#stone" }
+            }
+        },
+        {
+            "from": [12, 0.5, 6],
+            "to": [15, 2.5, 10],
+            "faces": {
+                "north": { "texture": "#stone" },
+                "south": { "texture": "#stone" },
+                "east": { "texture": "#stone" },
+                "up": { "texture": "#stone" },
+                "down": { "texture": "#stone" }
+            }
+        },
+        {
+            "from": [0.5, 6, 5],
+            "to": [4, 9, 11],
+            "faces": {
+                "north": { "texture": "#stone" },
+                "south": { "texture": "#stone" },
+                "west": { "texture": "#stone" },
+                "east": { "texture": "#stone" },
+                "up": { "texture": "#stone" },
+                "down": { "texture": "#stone" }
+            }
+        },
+        {
+            "from": [12, 6, 5],
+            "to": [15.5, 9, 11],
+            "faces": {
+                "north": { "texture": "#stone" },
+                "south": { "texture": "#stone" },
+                "west": { "texture": "#stone" },
+                "east": { "texture": "#stone" },
+                "up": { "texture": "#stone" },
+                "down": { "texture": "#stone" }
+            }
+        },
+        {
+            "from": [5, 9.5, 5.5],
+            "to": [11, 16, 11],
+            "faces": {
+                "north": { "texture": "#figure", "uv": [8.5, 0, 14.5, 6.5] },
+                "south": { "texture": "#figure", "uv": [9.5, 7, 15.5, 13.5] },
+                "west": { "texture": "#figure", "uv": [9, 7, 14.5, 13.5] },
+                "east": { "texture": "#figure", "uv": [9, 7, 14.5, 13.5] },
+                "up": { "texture": "#stone" },
+                "down": { "texture": "#stone" }
+            }
+        },
+        {
+            "from": [4.5, 14, 5],
+            "to": [11.5, 15, 11.5],
+            "faces": {
+                "north": { "texture": "#stone" },
+                "south": { "texture": "#stone" },
+                "west": { "texture": "#stone" },
+                "east": { "texture": "#stone" },
+                "up": { "texture": "#stone" },
+                "down": { "texture": "#stone" }
+            }
+        },
+        {
+            "from": [7.5, 11.5, 5],
+            "to": [8.5, 13.5, 5.5],
+            "faces": {
+                "north": { "texture": "#stone" },
+                "west": { "texture": "#stone" },
+                "east": { "texture": "#stone" },
+                "up": { "texture": "#stone" },
+                "down": { "texture": "#stone" }
+            }
+        },
+        {
+            "from": [6, 9.5, 4.5],
+            "to": [10, 11, 5.5],
+            "faces": {
+                "north": { "texture": "#stone" },
+                "west": { "texture": "#stone" },
+                "east": { "texture": "#stone" },
+                "up": { "texture": "#stone" },
+                "down": { "texture": "#stone" }
+            }
+        }
+    ]
+}
