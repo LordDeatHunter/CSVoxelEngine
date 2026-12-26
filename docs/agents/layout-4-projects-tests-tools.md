@@ -409,7 +409,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   port check, refusals and new-world-then-host
     Guide/                     # the Field Guide: GuideCatalogTests (what is listed and counted), DiscoveryTests (each source, saves,
                                #   notices), GuideLoreTests, GuidePageTests (hit test, scrolling, bars, unknown things unnamed);
-                               #   Magic/Book/HeldBookTests, Interaction/MultiblockGhostTests, the loopback FieldGuideServerTests
+                               #   Magic/Book/HeldBookTests, Interaction/MultiblockGhostTests,
+                               #   Rendering/Geometry/GhostBlockGeometryTests, the loopback FieldGuideServerTests
     BookMenuTests.cs           # the Codex Arcana's menu: every control hit at its middle, scroll clamps, what an aspect's page
                                #   may tell at each stage
     Circle/                    # the circle screen: the draft's rules and the bind question, layout hit-tests on every

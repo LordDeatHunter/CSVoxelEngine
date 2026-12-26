@@ -466,7 +466,7 @@ internal sealed class WorldRenderer
         // The altar's light goes under the forcefield it strikes, which writes depth
         renderManager.Billboards.RenderTowerBeams(Camera, _world.DomeEffects?.Showing, Now);
         var channelsWait = renderManager.Channels.GatherWater(Camera, _world.ChannelEffects);
-        // A held book's outlined structure draws with the selection outline, after the translucent pass
+        // The outlined cells of a held book's structure draw with the selection outline, after the translucent pass
         var showGhost = _world.Ghost.Corner != null && Magic.Book.HeldBook.IsAnyInHands(_world.Inventory);
         var outlinesWait = showGhost || renderManager.Selection.HasQueuedOutlines;
         renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait);
@@ -484,13 +484,25 @@ internal sealed class WorldRenderer
             FrameProfiler.Begin(ProfileSection.SelectPass);
             renderManager.GpuTimer.BeginGpuPass(ProfileSection.SelectPass);
             renderManager.Selection.RenderQueuedOutlines(Camera, renderManager.Terrain.CopiedSceneDepth);
-            if (showGhost) renderManager.Ghost.Render(_world.Ghost, Camera, renderManager.Terrain.CopiedSceneDepth, BlockAt);
+            if (showGhost)
+                renderManager.Ghost.Render(_world.Ghost, Camera, renderManager.Terrain.CopiedSceneDepth, BlockAt,
+                    _chunkManager.ColumnSource);
             renderManager.GpuTimer.EndGpuPass(ProfileSection.SelectPass);
             FrameProfiler.End(ProfileSection.SelectPass);
         }
 
         // Clouds blend too, so they go after water has written its depth
         RenderClouds(renderManager, beforeWater: false);
+
+        // The structure's missing blocks write their depth, so the clouds behind them go first and show through
+        if (showGhost)
+        {
+            FrameProfiler.Begin(ProfileSection.SelectPass);
+            renderManager.GpuTimer.BeginGpuPass(ProfileSection.SelectPass);
+            renderManager.Ghost.RenderBlocks(Camera);
+            renderManager.GpuTimer.EndGpuPass(ProfileSection.SelectPass);
+            FrameProfiler.End(ProfileSection.SelectPass);
+        }
 
         // The depthless blended particles draw last, after the clouds, because none of them writes
         // depth: a cloud painted after them would cover every leaf and ember in front of it, since

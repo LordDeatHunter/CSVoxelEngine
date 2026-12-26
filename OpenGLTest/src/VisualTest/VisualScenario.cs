@@ -952,7 +952,7 @@ public sealed class VisualScenario
     private static VisualStep ReadBook(JsonElement element, int index)
     {
         var action = ReadChoice(element, index, "book", "action",
-            ["hold", "release", "menu", "close", "aspect", "study", "rename", "discover", "guide", "search", "layer", "notes", "show", "fix", "meet"]);
+            ["hold", "release", "menu", "close", "aspect", "study", "rename", "discover", "guide", "search", "layer", "turn", "notes", "show", "fix", "meet"]);
         string Need(string field) =>
             element.TryGetProperty(field, out var value) && value.GetString() is { Length: > 0 } text
                 ? text
@@ -969,7 +969,7 @@ public sealed class VisualScenario
                 Tab = ReadChoice(element, index, "book guide", "page", ["blocks", "items", "creatures", "multiblocks"]),
                 Text = element.TryGetProperty("item", out var thing) ? thing.GetString() : null,
             },
-            "layer" => new VisualStep { Op = "book", Action = action, Row = ReadInt(element, "row") },
+            "layer" or "turn" => new VisualStep { Op = "book", Action = action, Row = ReadInt(element, "row") },
             "rename" => new VisualStep
             {
                 Op = "book",

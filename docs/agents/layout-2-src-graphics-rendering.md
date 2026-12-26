@@ -132,7 +132,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   half's partner cell and block, and the lower (main) half every half drops and picks as
       CraftingStations.cs      # GL-free: the crafting stations (a workbench) within reach of an eye and the upgrades each
                                #   carries, for Inventory.NearStations; the card's "at a Workbench with a saw" (Where)
-      Ghosts/                  # GhostCell (missing, done, wrong), MultiblockGhost: the structure a held book outlines in the world, GL-free
+      Ghosts/                  # GhostCell (missing, done, wrong), GhostLook (none, outline, block), GhostSpot, MultiblockGhost: the
+                               #   structure a held book shows in the world, GL-free
       Upgrades/                # a crafting station's upgrades (a saw, the King's Jaw on a workbench)
         StationUpgrades.cs     # GL-free: which upgrade an item sets, the last one set, the state with one set or taken off
         StationUpgradeInteraction.cs # BlockInteractions component: a right-click sets an upgrade on both halves, refuses
@@ -1024,6 +1025,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the eye (precipitation-*.glsl), kept from under cover by a RoofMap texture
       Geometry/                # CPU-side geometry for draws: the chunk geometry pools and their allocator, the indirect draw
                                #   batch, the entity instance ring and batch, the mesh list pool, the block pop
+        GhostBlockGeometry.cs  # GL-free mesh of the blocks a shown structure still wants, by the chunk mesher (CellBatchMesher)
         BlockPopGeometry.cs    # GL-free mining and placement pop: the cell's own chunk geometry (CellMesher) grown about its
                                #   bounds and hitboxes (a two-cell block's other half with it), rebuilt each frame; CanPop (not a quern, multiblock, fluid, or a stack being placed)
         ChunkDrawBatch.cs      # persistent-mapped 3-slot ring of DrawElementsIndirectCommands +
@@ -1060,8 +1062,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           BookPageKit.cs       # ink, headings, wrapped text and buttons, shared by every page
           GuidePageRenderer.cs # the guide's section tabs, list and counts, and which right page to draw
           GuideEntryRenderer.cs # a block's, item's or creature's page: picture, lines, stat bars, aspects
-          GuidePlanRenderer.cs # a multiblock's plan: materials, one layer, the slider
-          GhostPass.cs         # the outlined structure's cells in the world, after the translucent pass
+          GuidePlanRenderer.cs # a multiblock's plan: materials, its blocks in 3D up to a layer, the slider
+          GhostPass.cs         # the shown structure's outlined cells, after the translucent pass
+          GhostBlocks.cs       # its missing blocks as one translucent mesh, built on a worker, after the clouds
         BookMenuRenderer.cs    # draws the open book (BookMenuView at BookMenuLayout): aspects, study, spells, the guide's pages
         IconCapture.cs         # renders one item, block or mob icon into pixels inside a UI pass (32x32, or DevStudio's portraits)
         BlockFireRenderer.cs   # draws every burning block as one batch (char on its faces, flame sheets off them) from each

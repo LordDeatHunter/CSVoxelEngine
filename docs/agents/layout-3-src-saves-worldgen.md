@@ -708,7 +708,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GuideStats.cs, GuideStat.cs # equipment's numbers against the best known of its kind
         GuideSources.cs        # how a thing is made and who leaves it, unknown things only counted
         GuideLore.cs           # the codex's deeper text: written, open, and what opens it
-        GuideView.cs           # section, search, list row, chosen entry, plan layer, scroll
+        GuideView.cs           # section, search, list row, chosen entry, the plan's top layer and pose, scroll
+        PlanPose.cs            # how a structure's 3D plan is turned and fitted to its room, its front mark
         GuideLayout.cs, GuideHit.cs, GuideHitKind.cs # the pages' rects in the book's texels and their hit test
         DiscoveryNotices.cs    # the one-line toast of what became known
       Circle/                  # the circle screen, GL-free (CircleScreenRenderer draws it, ArcanaInput drives it)

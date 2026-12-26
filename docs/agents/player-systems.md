@@ -1108,18 +1108,27 @@ shows the same pages.
   leave it (`GuideSources`, unknown ingredients and creatures counted, not named), and in the codex the aspects of a studied
   thing and its deeper text (`GuideLore`, the `lore` field of block, item and entity files): it opens once the thing was
   scanned, and at once for a thing that carries no aspects.
-- **A multiblock's page**: its use, its blocks' counts, the fitting it needs, and one layer at a time from above with the
-  front at the foot, on a slider (`GuidePlanRenderer`), all from `MultiblockPattern`, which reads the same JSON the converter builds by.
+- **A multiblock's page**: its use, its blocks' counts, the fitting it needs, and its blocks in 3D
+  (`GuidePlanRenderer`, the block icons' own meshes from `BlockCubeCache`), all from `MultiblockPattern`, which reads the same
+  JSON the converter builds by. It opens whole, the front turned a little aside and marked on the ground; the slider or the
+  wheel sets the top layer shown, those under it stay, and a drag turns it (`PlanPose`: one scale for every pose, so it never
+  leaves its room). A cell that may stay empty, the inside of a shell, holds its block at half size.
 - **Show in world** (`Interaction/Ghosts/MultiblockGhost`, `World.Ghost`, `App/Book/GhostInput`, drawn by `GhostPass`): the
   book closes and the outline follows the block looked at; a right-click fixes that block as the front bottom left corner, the
-  front toward the player. A missing cell is pale, a right one green, one with another block in the way red. It stays until
+  front toward the player. While it follows, every cell is an outline: pale for a missing block, green for a right one, red
+  for another block in the way. Once fixed (`MultiblockGhost.LookOf`) a missing block shows as itself, translucent, a right
+  one not at all, and only a wrong one, or a cell under a fluid, keeps its outline; a cell that may stay empty asks for
+  nothing. `GhostBlocks` meshes the missing blocks with the chunk mesher (`GhostBlockGeometry`, `CellBatchMesher`) on a
+  worker, again only when the set of them changes, outlined until the mesh is in. It draws them after the clouds in two
+  sweeps, depth then color, so no inner or hidden ghost face shows, with a block-light floor and a share of a pale color no
+  light touches (`HudConfig.GhostBlock*`), so they read at night and in caves. The structure stays until
   the book is opened again, which turns to the structure's page with STOP SHOWING on it. It is this client's alone, never
   sent or saved, and only drawn while either hand holds either book.
 - **State, layout, input, drawing**: `GuideView`, `GuideLayout`, `GuideInput` (through `BookInput`, which gives the search field the
   keyboard), `GuidePageRenderer`, `GuideEntryRenderer`, all inside the codex's menu (`BookMenuView.IsCodex`, tab `Guide`).
 
 Tests: `GuideCatalogTests`, `DiscoveryTests`, `GuideLoreTests`, `GuidePageTests`, `HeldBookTests`, `MultiblockGhostTests`,
-`FieldGuideServerTests`; film with `visual-examples/field-guide.json`.
+`GhostBlockGeometryTests`, `FieldGuideServerTests`; film with `visual-examples/field-guide.json`.
 **Fishing (F-9).** The fishing rod (`items/fishing_rod.json`, a `rod` object: `RodProfile`, see the item schema in
 `content-blocks-items.md`; crafted at a workbench from branches, spider silk and a bone) is a 3D item (`heldModel`
 `models/item/fishing_rod.bbmodel`) with durability. Its line is drawn by code like a bow string (`PlayerPasses.DrawRodLine`, the

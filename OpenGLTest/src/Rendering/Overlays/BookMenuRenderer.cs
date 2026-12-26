@@ -60,7 +60,7 @@ internal sealed class BookMenuRenderer : IDisposable
         _art = TextureLoader.LoadFromFile(gl, ArtPath);
         _guideArt = TextureLoader.LoadFromFile(gl, GuideArtPath);
         _kit = new BookPageKit(ui);
-        _guide = new GuidePageRenderer(ui, _kit);
+        _guide = new GuidePageRenderer(gl, ui, _kit);
     }
 
     /// <summary>Draws the open book and its page; <paramref name="ghost"/> is the structure outlined in the world, if any.</summary>

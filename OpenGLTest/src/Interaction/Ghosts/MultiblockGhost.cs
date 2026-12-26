@@ -6,9 +6,10 @@ using VoxelEngine.Content.Shapes;
 namespace VoxelEngine.Interaction.Ghosts;
 
 /// <summary>
-/// The outline of a multiblock a player asked their book to show in the world, GL-free. It follows the block they look at
+/// The multiblock a player asked their book to show in the world, GL-free. It follows the block they look at
 /// until they fix it: that block is then the structure's front bottom left corner, the front turned toward where they
-/// stood. It stays there until it is cancelled. Local to one client and one visit of a world: never saved, never sent,
+/// stood. It stays there until it is cancelled. Until it is fixed every cell is an outline, then the blocks still missing
+/// show as themselves (<see cref="LookOf"/>). Local to one client and one visit of a world: never saved, never sent,
 /// and it changes no block.
 /// </summary>
 public sealed class MultiblockGhost
@@ -60,9 +61,9 @@ public sealed class MultiblockGhost
         return true;
     }
 
-    /// <summary>Every cell of the build and how it stands, reading the world through <paramref name="blockAt"/>; none
-    /// while there is no corner.</summary>
-    public IEnumerable<((int X, int Y, int Z) Cell, GhostCell State)> Cells(Func<int, int, int, (ushort Id, byte State)> blockAt)
+    /// <summary>Every cell of the build, how it stands and how it is drawn, reading the world through
+    /// <paramref name="blockAt"/>; none while there is no corner.</summary>
+    public IEnumerable<GhostSpot> Cells(Func<int, int, int, (ushort Id, byte State)> blockAt)
     {
         if (Pattern is not { } pattern || Corner is not { } corner) yield break;
         foreach (var (right, up, back) in pattern.Offsets())
@@ -72,8 +73,20 @@ public sealed class MultiblockGhost
             var z = corner.Z + _back.X * right + _back.Z * back;
             var y = corner.Y + up;
             var (id, state) = blockAt(x, y, z);
-            yield return ((x, y, z), Judge(pattern, pattern.CellAt(right, up, back), id, state));
+            var wanted = pattern.CellAt(right, up, back);
+            var stands = Judge(pattern, wanted, id, state);
+            yield return new GhostSpot((x, y, z), wanted.Id, stands, LookOf(stands, id));
         }
+    }
+
+    /// <summary>How a cell that stands so and holds block <paramref name="id"/> is drawn. A fixed build shows a missing block
+    /// as itself, and one that is there not at all. A wrong block keeps its outline, since a block drawn inside it could not
+    /// be seen, and so does a cell under a fluid, whose surface would hide the block.</summary>
+    public GhostLook LookOf(GhostCell state, ushort id)
+    {
+        if (!IsFixed) return GhostLook.Outline;
+        if (state == GhostCell.Done) return GhostLook.None;
+        return state == GhostCell.Missing && !BlockType.IsFluid(id) ? GhostLook.Block : GhostLook.Outline;
     }
 
     /// <summary>How a cell that holds block <paramref name="id"/> stands against what the build wants there. The finished
