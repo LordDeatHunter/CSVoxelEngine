@@ -1,6 +1,7 @@
 """Placeholder art for the frost lands (USER_TODO.md "Frost lands"): the fur pelt block tile, drawn here, and the
 yeti gear's item sprites, each a recolor of an existing sprite that maps every opaque pixel's luminance rank onto a
 small fixed ramp (separated steps, no blends), plus the hearth stone, drawn here.
+The yeti claw dagger was one of them, off the fang dagger's old sprite; that one is drawn anew, so the claw keeps its PNG.
 
 Run from the repository root: python tools/generate-frost-lands-art.py
 """
@@ -16,7 +17,6 @@ MODELS = os.path.join(ROOT, "..", "models", "entity")
 
 # Dark to light. The yeti's coat (tools/generate-yeti-model.py), with a darker first step for outlines
 FUR = [(26, 34, 52), (47, 63, 90), (70, 92, 124), (98, 124, 156), (130, 155, 184), (165, 186, 208), (201, 215, 228)]
-CLAW = [(38, 30, 40), (86, 70, 74), (138, 120, 112), (184, 170, 150), (221, 211, 191), (244, 238, 222)]
 STONE = [(30, 30, 40), (52, 54, 68), (78, 82, 98), (108, 114, 130)]
 EMBER = [(150, 52, 22), (226, 110, 30), (255, 190, 80)]
 # The frostburn ramp (tools/generate-frostburn-sprites.py): violet-black to a cold white
@@ -160,7 +160,6 @@ def main():
     recolor("leather_cap", FUR, "yeti_fur_hood")
     recolor("leather_tunic", FUR, "yeti_fur_cloak")
     recolor("leather_boots", FUR, "snow_boots")
-    recolor("fang_dagger", CLAW, "yeti_claw_dagger")
     hearth_stone_sprite()
     recolor("firebolt", COLD[1:], "frost_bolt")
     frost_stalker_model()

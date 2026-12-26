@@ -31,7 +31,6 @@ RAMPS = {
     "electrum": ((120, 96, 40), (170, 146, 70), (212, 190, 110), (236, 220, 150), (252, 242, 196)),
     "steel": ((40, 46, 56), (68, 78, 92), (104, 116, 132), (146, 158, 174), (196, 206, 220)),
     "hot_steel": ((120, 20, 10), (190, 50, 15), (235, 110, 30), (250, 175, 60), (255, 235, 150)),
-    "fang": ((95, 85, 70), (150, 140, 115), (200, 190, 160), (230, 222, 195), (250, 246, 230)),
 }
 
 # (output dir, output name, source dir, source name, predicate, ramp)
@@ -63,11 +62,6 @@ for _part in ("pickaxe_head", "axe_head", "sword_head"):
     )
 for _tool in ("pickaxe", "axe", "sword"):
     SPRITES += ((ITEMS, "steel_" + _tool, ITEMS, "iron_" + _tool, "cool", "steel"),)
-
-# The sandworm's dagger
-SPRITES += (
-    (ITEMS, "fang_dagger", ITEMS, "copper_dagger", "all", "fang"),
-)
 
 
 def _paeth(a, b, c):
