@@ -210,8 +210,10 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
     {
         var world = RequirePlaying("chest");
         panelInput.Chest.Open(world, new Vector3(x, y, z));
-        // A locked chest refusing a keyless player is an answer too (its toast and rattle show it), not a bad step
-        if (!panelInput.Chest.IsOpen && !ChestAccess.IsLocked(world.Chests, world.GetChunkManager(), x, y, z, out _))
+        // A locked chest refusing a keyless player is an answer too (its toast and rattle show it), as a barred one's is,
+        // not a bad step
+        if (!panelInput.Chest.IsOpen && !world.GetChunkManager().IsChestBarred(x, y, z)
+            && !ChestAccess.IsLocked(world.Chests, world.GetChunkManager(), x, y, z, out _))
             throw new InvalidOperationException($"({x}, {y}, {z}) is not a chest in reach.");
     }
 

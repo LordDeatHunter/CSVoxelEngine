@@ -45,7 +45,7 @@ and `glassfilter` (`{ "op": "glassfilter", "text": "flint" }`, `""` clears) sets
 screen's CONFIRM does; the glass has to be in a hand for it to show (`visual-examples/magnifying-glass.json`).
 
 `chestwobble` (`{ "op": "chestwobble", "pos": [x, y, z] }`) plays the locked-chest rattle on the chest at that cell
-(`ChestLids.Wobble`; ignored while its lid is open or moving), which nothing in play triggers yet;
+(`ChestLids.Wobble`; ignored while its lid is open or moving), what a locked or barred chest answers a hand with;
 `visual-examples/chests.json` films it with the lid's open and close.
 
 `amount` (`{ "op": "amount", "action": "take", "row": 1 }`) drives the "how many?" popup (`AmountMenuInput`) as a player

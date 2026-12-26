@@ -288,6 +288,9 @@ public static class SfxLibrary
     /// <summary>Group played when a chest lid starts to swing shut.</summary>
     public const string ChestCloseGroup = "chest_close";
 
+    /// <summary>Group played when a chest that stays shut (locked, or not to be reached yet) rattles under a hand.</summary>
+    public const string ChestLockedGroup = "chest_locked";
+
     /// <summary>Group played when a battle tower's floor is cleared and its door opens.</summary>
     public const string FloorClearGroup = "floor_clear";
 

@@ -499,7 +499,7 @@ mining and attack pace and `Combat.*Damage` read the mining, attack-speed and da
 [E] panel's inventory list shows the pieces (the GEAR filter chip alone narrows it to them) beside the side panel's
 EQUIPMENT page, `EquipmentCardLayout`/`EquipmentCardRenderer`: pick a row, then
 click a lit slot to wear it, drag the row onto a slot, or right-click the row (or a gear search hit) to wear it or take it
-off in one click (`RowEquip`; a second left click only picks again). Turning the side panel to it (`InventoryView.ShowPage`, from the page button or a scenario's `gear` tab) also narrows the list to the Gear category. Hovering a chest row shows the same tooltip as a list row (`InventoryPanelInput.ChestRowAt`), and hovering a worn piece's row shows its tooltip (`InventoryPanelInput.HoveredTooltip`, the `EquipmentCardLayout.SlotAt` hit), and a worn name too wide for its row is never cut with an ellipsis: it scrolls back and forth inside the row (`UIRenderer.DrawTextMarqueeY`, the timing in `TextMarquee` and `HudConfig.Marquee*`). Every list of the panel (the filtered rows, the search
+off in one click (`RowEquip`; a second left click only picks again). On a creative catalog row of something the player owns none of, the right-click grants one and equips it (`InventoryPanelInput.GrantIfNone`, which a drag and Q share, then `RowEquip.ApplyGranted`, never a toggle), sent as the `CreativeGrant` and the equip intent, so a server lets only a creative player. Turning the side panel to it (`InventoryView.ShowPage`, from the page button or a scenario's `gear` tab) also narrows the list to the Gear category. Hovering a chest row shows the same tooltip as a list row (`InventoryPanelInput.ChestRowAt`), and hovering a worn piece's row shows its tooltip (`InventoryPanelInput.HoveredTooltip`, the `EquipmentCardLayout.SlotAt` hit), and a worn name too wide for its row is never cut with an ellipsis: it scrolls back and forth inside the row (`UIRenderer.DrawTextMarqueeY`, the timing in `TextMarquee` and `HudConfig.Marquee*`). Every list of the panel (the filtered rows, the search
 results and the creative catalog) marks an equipped row the same way (`EquippedMark`): a green accent bar, "worn" in
 place of the count for a worn piece, and the hotbar key on a chip over the icon for an item on the hotbar. A left click
 never puts a row on the hotbar: a pick goes there by a click on a slot, a drag onto it (`RowDragInput`, `RowDrag`: a press
@@ -654,6 +654,17 @@ so no wire change. The volcanic chest's last three tiers are its depth tiers' `*
 `ember_heart` (one chest per volcano, see "Charred" under "Biomes"; `LockedChestTests` holds that a heart tier always
 holds one and a plain tier only sometimes). Every locked chest is `unbreakable`, since breaking spills a chest (`LockedChestTests`,
 `ChestServerTests.ALockedChestRefusesAKeylessPlayerAndTakesOneKeyFromItsFirstOpener`).
+**Barred chests.** A loot chest in a part of its structure nobody is meant to reach yet (a creative player's noclip gets
+there) neither opens nor breaks. One question answers both, `ChunkManager.IsChestBarred(x, y, z)`: a sealed chest
+(`ChestProfile.IsSealed`, so never one a player placed) where the world's `ChunkManager.ChestLock` holds.
+`ChunkManager.IsUnbreakableAt` asks it, and with it mining, creative breaks, TNT, fire and the red look label;
+`ChestAccess.TryOpen` and `ChestManager.Open` ask it too, so no hand, pipe or machine gets in. The lock is
+`SiteLocks.ChestsOf`, set by `World`: a battle tower's chest until its floor is open (`TowerRules.ChestBarred`), a Lost
+Garden's until every gate on the way to it has opened (`GardenManager.IsChestBarred`), a pyramid's treasury chest until its
+pharaoh falls. The volcano's are `unbreakable` and locked anyway. Clients ask the same rules of what the station snapshot
+told them, so nothing new is on the wire: `ChestInput.Open` rattles the chest and toasts `ChestAccess.BarredMessage` at once,
+connected or not (`ChestTargets.Refuse`, which a locked chest's refusal uses as well). `TowerManagerTests`,
+`GardenManagerTests`, `PyramidManagerTests`, `ChestServerTests.AChestOnATowerFloorThatIsNotOpenIsRefusedByTheServerUntilItIs`.
 `ChestLoot.Materialize(profile, state, cell, seed)` and `ChestManager.NotifyBlockRemoved(..., removedState, ...)` take the
 cell's state (`BlockEditor` passes `brokenState`, `Open` reads it), so opening and breaking unopened agree. A slot is a
 stackable or one component-preserving instance (`ChestSlot`, `ItemStack.CloneAs`); accepted restored misc instances use
@@ -758,13 +769,13 @@ and break particles). The static model simplifies the animated chest's raised fe
 from each skin at two texels per model unit.
 **A chest is open while it has at least one viewer** (`ChestLids`, GL-free, owned by `World`): its lid plays `open` the
 moment its viewers go above zero and holds the last frame, and plays `close` the moment they drop back to zero; a lid
-turned around mid-swing picks the other clip up at the matching point instead of its first frame. Each swing that starts raises `ChestLids.LidStarted` (true for open), which `World` wires to `World.Sounds` as the `chest_open` / `chest_close` sfx groups (`SfxLibrary`) played at the chest; the wobble and the server world stay silent (each client sounds the lids it sees swing). The viewers are the
+turned around mid-swing picks the other clip up at the matching point instead of its first frame. Each swing that starts raises `ChestLids.LidStarted` (true for open), which `World` wires to `World.Sounds` as the `chest_open` / `chest_close` sfx groups (`SfxLibrary`) played at the chest; the rattle (`ChestLids.Rattled`) plays `chest_locked` the same way, and the server world stays silent (each client sounds the lids it sees move). The viewers are the
 local player's own panel (`ChestView.OpenCell`, handed to `ChestLids.Update`, so singleplayer and a client's own chest
 answer at once) and, in multiplayer, every chest some player has open: `ChestSessions.Tick` hands those cells to the
 server world's `ChestLids.SetViewed`, they ride the end of every `StationState` frame (protocol 38, which also keeps the
 frames coming while a chest is open) and a client reads them back in `ClientMirror.ApplyNetworkStations`. Nothing is
 saved: every lid is shut after a load. `ChestLids.Wobble(x, y, z)` plays the `wobble` clip, a locked chest's rattle (the
-body rocks, the lid jumps against its latch), on a shut and resting chest only: a locked chest refusing a keyless opener
+body rocks, the lid jumps against its latch), on a shut and resting chest only: a barred chest and a locked one refusing a keyless opener
 plays it (see the lock above), and the `chestwobble` scenario op and DevStudio's Chest entry show it on demand. A lid is posed by `ClipPose`
 (one clip at one time, no blending) through `RigPose` (see "Entity animation"). `ChestLidTests`,
 `ChestServerTests.AChestStandsOpenForEveryoneWhileAnyPlayerLooksIntoItAndShutsWhenTheLastLeaves`; the `lid-` shots of

@@ -868,19 +868,20 @@ internal sealed class ClientSession
 
     // The server's answer for the open chest: the contents the panel shows, or the closed answer, which takes the
     // chest part of the panel down (a snapshot of a chest the panel is no longer on is stale and ignored). A closed
-    // answer for a locked chest the player holds no key for says why (the client keeps no chest state, so it cannot
+    // answer for a chest that turned out barred, or for a locked chest the player holds no key for says why (the client keeps no chest state, so it cannot
     // tell an unlocked chest from a locked one before asking).
     private static void ApplyChestContents(World w, PacketReader reader)
     {
         var answer = ChestNetCodec.ReadContents(reader);
         if (answer is not { } open)
         {
-            if (w.ChestPanel.OpenCell is { } cell
-                && ChestAccess.IsLocked(w.Chests, w.GetChunkManager(), cell.X, cell.Y, cell.Z, out var key)
-                && w.Inventory.CountFor(key) == 0)
+            if (w.ChestPanel.OpenCell is { } cell)
             {
-                w.Toast.Show(ChestAccess.LockedMessage(key));
-                w.ChestLids.Wobble(cell.X, cell.Y, cell.Z);
+                if (w.GetChunkManager().IsChestBarred(cell.X, cell.Y, cell.Z))
+                    ChestTargets.Refuse(w, cell, ChestAccess.BarredMessage);
+                else if (ChestAccess.IsLocked(w.Chests, w.GetChunkManager(), cell.X, cell.Y, cell.Z, out var key)
+                         && w.Inventory.CountFor(key) == 0)
+                    ChestTargets.Refuse(w, cell, ChestAccess.LockedMessage(key));
             }
             w.ChestPanel.Close();
             return;

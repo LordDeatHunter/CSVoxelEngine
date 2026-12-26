@@ -45,10 +45,13 @@ public sealed class ChestManager
 
     /// <summary>
     /// The state of the chest at a loaded cell, created (and, for a ruin or tower chest, rolled from its seed and, for a
-    /// tiered chest, the tier in its cell state) when it was never used. Null when the cell is not a loaded chest block.
+    /// tiered chest, the tier in its cell state) when it was never used. Null when the cell is not a loaded chest block, and
+    /// for one that is barred (<see cref="ChunkManager.IsChestBarred"/>), so no pipe or machine empties it either.
     /// </summary>
     public ChestState? Open(ChunkManager chunks, int x, int y, int z) =>
-        TryChestAt(chunks, x, y, z, out var profile, out var cellState) ? GetOrCreate(x, y, z, profile, cellState) : null;
+        TryChestAt(chunks, x, y, z, out var profile, out var cellState) && !chunks.IsChestBarred(x, y, z)
+            ? GetOrCreate(x, y, z, profile, cellState)
+            : null;
 
     private ChestState GetOrCreate(int x, int y, int z, ChestProfile profile, byte cellState)
     {

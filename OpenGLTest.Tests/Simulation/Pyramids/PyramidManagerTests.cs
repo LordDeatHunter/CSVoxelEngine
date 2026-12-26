@@ -1,8 +1,10 @@
 using System;
+using System.Numerics;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Pyramids;
 using VoxelEngine.Simulation.Tower;
@@ -14,7 +16,7 @@ namespace VoxelEngine.Tests.Simulation.Pyramids;
 
 /// <summary>
 /// A pyramid's conquest, the way the world keeps it: its site-locked bricks are unbreakable until its pharaoh falls and
-/// mineable after (both halves of a sarcophagus with them), the conquest and what it woke survive a save, and a client mirrors the conquest from the wire.
+/// mineable after (both halves of a sarcophagus with them), its treasury's chest is out of bounds as long, the conquest and what it woke survive a save, and a client mirrors the conquest from the wire.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -54,6 +56,7 @@ public sealed class PyramidManagerTests
             null);
         var pyramids = new PyramidManager(writer, null);
         chunks.SiteLock = pyramids.IsLocked;
+        chunks.ChestLock = SiteLocks.ChestsOf(new TowerManager(null), pyramids, new GardenManager(null));
         return pyramids;
     }
 
@@ -94,6 +97,29 @@ public sealed class PyramidManagerTests
             Assert.False(chunks.IsUnbreakableAt(head.Id, coffin.Head.X, coffin.Head.Y, coffin.Head.Z));
             Assert.False(chunks.IsUnbreakableAt(head.SideHalfId, coffin.Foot.X, coffin.Foot.Y, coffin.Foot.Z));
         });
+    });
+
+    [Fact]
+    public void Only_the_treasurys_chest_is_barred_until_its_pharaoh_falls() => InDynamicWorld(site =>
+    {
+        var pyramids = Authoritative(out var chunks);
+        var record = pyramids.Track(site);
+        var (x, y, z) = (site.CenterX, site.BaseY + 1, site.CenterZ);
+        chunks.ApplyStreamedChunk(VoxelCoords.ChunkPosOf(new Vector3(x, y, z)),
+            new ChunkSnapshot(new ushort[Chunk.BlockCount], null, playerPlaced: null));
+
+        Assert.True(IsBarred(PyramidPalette.TreasuryTier));
+        Assert.False(IsBarred(PyramidPalette.TombTier) || IsBarred(PyramidPalette.RewardTier));
+        pyramids.Conquer(record);
+        Assert.False(IsBarred(PyramidPalette.TreasuryTier));
+
+        bool IsBarred(int tier)
+        {
+            var (lx, ly, lz) = VoxelCoords.LocalOf(x, y, z);
+            chunks.ChunkAt(x, y, z)!.SetBlockRaw(lx, ly, lz, PyramidPalette.Chest, ChestStates.Generated(tier));
+            Assert.Equal(chunks.IsChestBarred(x, y, z), chunks.IsUnbreakableAt(PyramidPalette.Chest, x, y, z));
+            return chunks.IsChestBarred(x, y, z);
+        }
     });
 
     [Fact]

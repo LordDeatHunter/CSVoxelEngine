@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content.Arcana;
@@ -10,7 +11,7 @@ namespace VoxelEngine.Tests.UI.OrbTable;
 /// <summary>
 /// The orb table screen's layout (<see cref="OrbTableLayout"/>) on every canvas the game can have and however many gases
 /// the pipes deliver: the table stays on the screen, everything that can be clicked answers to its own center, no two of
-/// them overlap, and the gases and orbs stay inside their tray and shelf.
+/// them overlap, the gases and orbs stay inside their tray and shelf, and a gas answers in its round well alone.
 /// </summary>
 public sealed class OrbTableLayoutTests
 {
@@ -44,6 +45,29 @@ public sealed class OrbTableLayoutTests
 
     private static bool Holds(UiRect outer, UiRect inner) => inner.Left >= outer.Left - 0.01f && inner.Right <= outer.Right + 0.01f
         && inner.Top >= outer.Top - 0.01f && inner.Bottom <= outer.Bottom + 0.01f;
+
+    [Theory]
+    [MemberData(nameof(Canvases))]
+    public void AGasAnswersAllRoundItsWellAndNotInTheCornersBetween(float width, float height)
+    {
+        var canvas = new Vector2(width, height);
+        var piped = Aspects / 2;
+        for (var i = 0; i < Aspects; i++)
+        {
+            var rect = OrbTableLayout.Pick(canvas, i, piped);
+            var reach = OrbTableLayout.PickRadius * OrbTableLayout.Scale(canvas);
+            for (var turn = 0; turn < 16; turn++)
+            {
+                var way = new Vector2(MathF.Cos(turn * MathF.Tau / 16f), MathF.Sin(turn * MathF.Tau / 16f));
+                Assert.Equal(new OrbTableHit(OrbTableHitKind.Pick, i), HitAt(rect.Center + way * reach * 0.98f));
+            }
+            foreach (var (x, y) in new[] { (-1f, -1f), (1f, -1f), (-1f, 1f), (1f, 1f) })
+                Assert.Equal(OrbTableHitKind.Table, HitAt(rect.Center + new Vector2(x, y) * rect.Size * 0.48f).Kind);
+        }
+
+        OrbTableHit HitAt(Vector2 point) =>
+            OrbTableLayout.HitAt(point, canvas, Aspects, piped, OrbTableLayout.FilledWells, OrbTableLayout.ShelfWells);
+    }
 
     [Theory]
     [MemberData(nameof(Canvases))]

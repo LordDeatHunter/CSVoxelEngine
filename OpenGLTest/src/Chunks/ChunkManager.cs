@@ -9,6 +9,7 @@ using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities.Hazards;
 using VoxelEngine.Interaction;
 using VoxelEngine.Networking.Client;
@@ -531,13 +532,28 @@ public class ChunkManager
     /// </summary>
     public Func<int, int, int, bool>? SiteLock { get; set; }
 
+    /// <summary>
+    /// The world's chest lock: whether the structure a loot chest (id, state, x, y, z) was built into has not been opened up
+    /// as far as the chest yet. Asked only of a sealed chest, through <see cref="IsChestBarred"/>. Null in a world without
+    /// one (no chest is then barred). Read on the main thread.
+    /// </summary>
+    public Func<ushort, byte, int, int, int, bool>? ChestLock { get; set; }
+
+    /// <summary>Whether (x, y, z) is a chest nobody is meant to reach yet: a loaded chest that generation made
+    /// (<see cref="ChestProfile.IsSealed"/>) where the <see cref="ChestLock"/> holds. It neither opens nor breaks
+    /// (<see cref="IsUnbreakableAt"/>), for a creative player too.</summary>
+    public bool IsChestBarred(int x, int y, int z) =>
+        ChestLock is { } barred && TryGetCell(x, y, z, out var id, out var state)
+        && BlockType.ById[id]?.Chest != null && ChestProfile.IsSealed(state) && barred(id, state, x, y, z);
+
     /// <summary>Whether no gameplay path may remove block <paramref name="id"/> at (x, y, z): an unbreakable block
-    /// anywhere, a site-locked one where the <see cref="SiteLock"/> holds its cell or, for a half of a two-cell block
+    /// anywhere, a chest that is barred (<see cref="IsChestBarred"/>), a site-locked one where the <see cref="SiteLock"/> holds its cell or, for a half of a two-cell block
     /// (<see cref="TallBlock"/>), the cell of the other half standing beside it: the pair is locked as one. The lock is on
     /// what the site was built of, so it never holds a cell a player placed (<see cref="IsPlayerPlaced"/>).</summary>
     public bool IsUnbreakableAt(ushort id, int x, int y, int z)
     {
         if (BlockType.IsUnbreakable(id)) return true;
+        if (BlockType.ById[id]?.Chest != null && IsChestBarred(x, y, z)) return true;
         if (!BlockType.IsSiteLocked(id) || SiteLock == null) return false;
         if (IsBuiltInLockedSite(x, y, z)) return true;
         if (!TallBlock.TryGetPartner(id, GetStateGlobal(x, y, z), new Vector3(x, y, z), out var partner, out var partnerId))

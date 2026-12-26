@@ -15,16 +15,18 @@ using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Lanterns;
+using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Outposts;
+using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
 /// <summary>
 /// Chests over a loopback server: two players share one chest and each sees every move, a player who never opened a chest
-/// or walked out of reach moves nothing, a broken chest closes for its viewers and spills its contents, and a chest's lid
+/// or walked out of reach moves nothing, a chest on a tower floor that is not open yet is refused, a broken chest closes for its viewers and spills its contents, and a chest's lid
 /// stands open for everyone while any player looks into it.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -782,6 +784,33 @@ public sealed class ChestServerTests : IDisposable
 
         Assert.Equal(6, _world.Drops.CountOf(Flint));
         Assert.Null(PlayerOf(a).OpenChest);
+    }
+
+    [Fact]
+    public void AChestOnATowerFloorThatIsNotOpenIsRefusedByTheServerUntilItIs()
+    {
+        var a = Connect("Alice");
+        var cell = PlaceChest(a);
+        var (lx, ly, lz) = VoxelCoords.LocalOf(cell.X, cell.Y, cell.Z);
+        var chunk = _world.GetChunkManager().ChunkAt(cell.X, cell.Y, cell.Z)!;
+        chunk.SetBlockRaw(lx, ly, lz, TowerPalette.ChestBlock, ChestStates.Generated(1));
+        // A tower round the chest whose ground floor lies below it; no pile near the players
+        var record = _world.Towers.Track(TowerRecord.Build((902, 902), cell.X, cell.Z, 8,
+        [
+            (cell.Y - 12, cell.Y - 2, (IReadOnlyList<(int X, int Y, int Z)>)[(cell.X, cell.Y - 11, cell.Z)], []),
+            (cell.Y - 2, cell.Y + 6, [], []),
+        ], hasSite: false));
+
+        Open(a, cell);
+        Assert.Null(_inboxes[a].Contents);
+        PlayerOf(a).Creative = true;
+        Assert.False(_world.BreakBlockFor(PlayerOf(a).Context, new Vector3(cell.X, cell.Y, cell.Z)));
+        Assert.Equal(TowerPalette.ChestBlock, _world.GetChunkManager().GetBlockGlobal(cell.X, cell.Y, cell.Z));
+
+        record.Floors[0].DoorOpen = true;
+        Open(a, cell);
+        Assert.NotNull(_inboxes[a].Contents);
+        Assert.True(_world.BreakBlockFor(PlayerOf(a).Context, new Vector3(cell.X, cell.Y, cell.Z)));
     }
 
     [Fact]

@@ -24,7 +24,7 @@ namespace VoxelEngine.Tests.Simulation.Garden;
 /// <summary>
 /// A Lost Garden's rules the way the world keeps them: its site-locked blocks are unbreakable and its rooms refuse every
 /// block but a torch until it is conquered, the hub and the halls never do, and whatever a player did place can be broken
-/// again; the conquest survives a save; a client told of
+/// again; a chest behind a gate that is still shut neither opens nor breaks; the conquest survives a save; a client told of
 /// the garden answers the same as its server; and nothing spawns naturally in it.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -38,7 +38,9 @@ public sealed class GardenManagerTests
     {
         chunks = new ChunkManager(null!);
         var gardens = new GardenManager(Writer(chunks));
-        chunks.SiteLock = SiteLocks.Of(new PyramidManager(Writer(chunks), null), gardens, mirrored: false);
+        var pyramids = new PyramidManager(Writer(chunks), null);
+        chunks.SiteLock = SiteLocks.Of(pyramids, gardens, mirrored: false);
+        chunks.ChestLock = SiteLocks.ChestsOf(new TowerManager(null), pyramids, gardens);
         return gardens;
     }
 
@@ -159,6 +161,77 @@ public sealed class GardenManagerTests
             }
         }
     });
+
+    [Fact]
+    public void A_chest_behind_a_shut_gate_is_barred_until_every_gate_on_the_way_has_opened() => TestGardens.WithFirst(site =>
+    {
+        var server = Authoritative(out var chunks);
+        var client = new GardenManager(null);
+        var chest = Id("garden_chest");
+        var treasury = MiddleOf(site, site.Layout.Treasury);
+        StandChest(chunks, treasury, Id("garden_treasury_chest"));
+        Assert.True(chunks.IsUnbreakableAt(Id("garden_treasury_chest"), treasury.X, treasury.Y, treasury.Z));
+
+        var record = server.Track(site);
+        var gate = site.Layout.SymbolGateOf(1);
+        var (before, behind) = (MiddleOf(site, site.Layout.Spaces[gate.A]), MiddleOf(site, site.Layout.Spaces[gate.B]));
+        Send(server, client);
+        AssertSame();
+        Assert.False(server.IsChestBarred(before.X, before.Y, before.Z));
+        Assert.True(server.IsChestBarred(behind.X, behind.Y, behind.Z));
+        StandChest(chunks, behind, chest);
+        Assert.False(chunks.ChunkAt(behind.X, behind.Y, behind.Z)!
+            .RemoveBlockAt(new Vector3(behind.X, behind.Y, behind.Z), chunks));
+
+        foreach (var room in site.Layout.RoomsOf(1)) record.Progress.FinishRoom(room.Index);
+        Assert.True(server.IsChestBarred(behind.X, behind.Y, behind.Z));
+        Assert.True(record.Progress.TryOpenSymbolGate(1));
+        Assert.False(server.IsChestBarred(behind.X, behind.Y, behind.Z));
+        // The gates further down are still shut
+        Assert.True(server.IsChestBarred(treasury.X, treasury.Y, treasury.Z));
+        Send(server, client);
+        AssertSame();
+
+        server.Conquer(record);
+        Assert.False(chunks.IsChestBarred(behind.X, behind.Y, behind.Z) || chunks.IsChestBarred(treasury.X, treasury.Y, treasury.Z));
+        Assert.True(chunks.ChunkAt(behind.X, behind.Y, behind.Z)!
+            .RemoveBlockAt(new Vector3(behind.X, behind.Y, behind.Z), chunks));
+
+        void AssertSame()
+        {
+            foreach (var space in site.Layout.Spaces)
+            {
+                var (x, y, z) = MiddleOf(site, space);
+                Assert.Equal(server.IsChestBarred(x, y, z), client.IsChestBarred(x, y, z));
+            }
+        }
+    });
+
+    [Fact]
+    public void A_nooks_chest_is_barred_with_its_room() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
+    {
+        foreach (var site in TestGardens.MadeUp(12))
+        {
+            // Told of the garden as a client is, so no worldgen is asked for a made-up one
+            var client = new GardenManager(null);
+            client.Track(site);
+            foreach (var nook in site.Layout.Nooks)
+            {
+                var (nookX, nookZ) = site.ToWorld(nook.Box.CenterU, nook.Box.CenterV);
+                var (x, y, z) = MiddleOf(site, site.Layout.Spaces[nook.Room]);
+                Assert.Equal(client.IsChestBarred(x, y, z), client.IsChestBarred(nookX, nook.FloorY + 1, nookZ));
+            }
+        }
+    });
+
+    // A chest as generation leaves it, alone in its chunk
+    private static void StandChest(ChunkManager chunks, (int X, int Y, int Z) at, ushort chest)
+    {
+        chunks.ApplyStreamedChunk(VoxelCoords.ChunkPosOf(new Vector3(at.X, at.Y, at.Z)),
+            new ChunkSnapshot(new ushort[Chunk.BlockCount], null, playerPlaced: null));
+        var (x, y, z) = VoxelCoords.LocalOf(at.X, at.Y, at.Z);
+        chunks.ChunkAt(at.X, at.Y, at.Z)!.SetBlockRaw(x, y, z, chest, ChestStates.Generated(0));
+    }
 
     private static void Send(GardenManager server, GardenManager client)
     {

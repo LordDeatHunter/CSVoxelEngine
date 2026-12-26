@@ -701,6 +701,21 @@ def _(i, k):
     ], seed=431 + i, master=[hp(100), shaper(6), rev(0.3, 0.14, 340)])
 
 
+@group("chest_locked", 2, -20)
+def _(i, k):
+    # A hand on a chest that stays shut: the lid jumps against its latch four times in the rattle's half second, each a
+    # wooden knock with the small iron hasp ticking after it, and settles. Dry and close, with nothing under 100 Hz
+    knocks = [(0, 0), (92 + 8 * i, -3), (186 - 6 * i, -2), (300 + 10 * i, -8)]
+    layers = []
+    for at, gain in knocks:
+        layers += [
+            L(f"lid{at}", modal("wood", 0.46 + 0.04 * k, 0.75, 0.4, modes=14), gain=gain, start=at, fx=[lp(2600)]),
+            thud(240 + 20 * k, 60, gain - 4, f"box{at}", start=at),
+            L(f"hasp{at}", modal("metal", 0.12 + 0.01 * k, 0.7, 0.7, modes=12), gain=gain - 11, start=at + 14, fx=[lp(5200)]),
+        ]
+    return patch("", layers, seed=441 + i, master=[hp(100), shaper(5), rev(0.2, 0.08, 220)])
+
+
 @group("quench", 2, -20)
 def _(i, k):
     return patch("", [

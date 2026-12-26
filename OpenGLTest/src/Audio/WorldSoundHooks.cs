@@ -8,7 +8,7 @@ namespace VoxelEngine.Audio;
 
 /// <summary>
 /// Wires the simulation's events to the world's sounds, once, when a <see cref="World"/> is built. Two kinds of event:
-/// the ones each side sees for itself (a chest lid or a door starting to swing follows the cells and viewers every
+/// the ones each side sees for itself (a chest lid or a door starting to swing, or a shut chest rattling, follows the cells and viewers every
 /// side has, a bellows swelling back follows the bodies every side sees), which a server never sends, and the ones
 /// only the authoritative side raises (a lit fuse, a slime's hop, a tumbleweed breaking on a body, a quern's grind), which a server queues for the
 /// players in earshot and a client never raises.
@@ -21,6 +21,8 @@ internal static class WorldSoundHooks
         if (!serverMode)
         {
             lids.LidStarted += (c, open) => sounds.PlayAt(open ? SfxLibrary.ChestOpenGroup : SfxLibrary.ChestCloseGroup,
+                new Vector3(c.X + 0.5f, c.Y + 0.5f, c.Z + 0.5f));
+            lids.Rattled += c => sounds.PlayAt(SfxLibrary.ChestLockedGroup,
                 new Vector3(c.X + 0.5f, c.Y + 0.5f, c.Z + 0.5f));
             doors.SwingStarted += (center, open) =>
                 sounds.PlayAt(open ? SfxLibrary.DoorOpenGroup : SfxLibrary.DoorCloseGroup, center);

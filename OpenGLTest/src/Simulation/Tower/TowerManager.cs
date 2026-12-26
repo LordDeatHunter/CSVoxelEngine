@@ -87,14 +87,18 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
     }
 
     /// <summary>
-    /// Whether the chest at <paramref name="chest"/> stands on a floor of a tracked tower that is still sealed (the
-    /// door below it is shut), so it cannot be opened yet. False outside a tracked tower and on a client's mirror.
+    /// Whether the chest at <paramref name="chest"/> stands on a floor (or the roof) of a tower that is not open yet
+    /// (<see cref="TowerRules.ChestBarred"/>), so it can be neither opened nor broken. The authoritative side tracks a tower
+    /// it is first asked of; a client answers from the towers it was told of. False outside every tower.
     /// </summary>
-    public bool IsChestSealed((int X, int Y, int Z) chest)
+    public bool IsChestBarred((int X, int Y, int Z) chest) =>
+        FindOrTrack(chest.X, chest.Z) is { } record && TowerRules.ChestBarred(record, chest.Y);
+
+    // The tower over a column; the authoritative side finds and tracks one nobody came near yet
+    private TowerRecord? FindOrTrack(int x, int z)
     {
-        if (writer == null || RecordAt(chest.X, chest.Z) is not { } record) return false;
-        var k = record.FloorOf(chest.Y);
-        return !TowerRules.FloorAwake(k, k == 0 || record.Floors[k - 1].DoorOpen);
+        if (RecordAt(x, z) is { } record) return record;
+        return writer != null && _findSite(x, z) is { } site ? Track(site) : null;
     }
 
     /// <summary>
@@ -165,9 +169,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
         if (writer == null) return false;
         var x = (int)MathF.Floor(near.X);
         var z = (int)MathF.Floor(near.Z);
-        var record = RecordAt(x, z);
-        if (record == null && _findSite(x, z) is { } site) record = Track(site);
-        if (record == null || floor < 0 || floor >= record.Floors.Length) return false;
+        if (FindOrTrack(x, z) is not { } record || floor < 0 || floor >= record.Floors.Length) return false;
 
         var state = record.Floors[floor];
         foreach (var pile in state.Piles) pile.Raised = true;
@@ -211,9 +213,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
     /// </summary>
     public AltarVerdict JudgeAltar(int x, int y, int z)
     {
-        var record = RecordAt(x, z);
-        if (record == null && writer != null && _findSite(x, z) is { } site) record = Track(site);
-        if (record == null || record.AltarCell != (x, y, z)) return AltarVerdict.NoTower;
+        if (FindOrTrack(x, z) is not { } record || record.AltarCell != (x, y, z)) return AltarVerdict.NoTower;
         return TowerRules.AltarVerdictOf(record);
     }
 

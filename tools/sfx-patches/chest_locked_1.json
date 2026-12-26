@@ -1,0 +1,372 @@
+{
+  "name": "chest_locked_1",
+  "seed": 441,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "lid0",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.46,
+        "damping": 0.4,
+        "mode_count": 14,
+        "strike": {
+          "hardness": 0.75,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2600,
+          "q": 0.707,
+          "slope": 12
+        }
+      ]
+    },
+    {
+      "id": "box0",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 240.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "hasp0",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.12,
+        "damping": 0.7,
+        "mode_count": 12,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        }
+      },
+      "gain_db": -11,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 5200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 14
+    },
+    {
+      "id": "lid92",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.46,
+        "damping": 0.4,
+        "mode_count": 14,
+        "strike": {
+          "hardness": 0.75,
+          "position": 0.28
+        }
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2600,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 92
+    },
+    {
+      "id": "box92",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 240.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 92
+    },
+    {
+      "id": "hasp92",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.12,
+        "damping": 0.7,
+        "mode_count": 12,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        }
+      },
+      "gain_db": -14,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 5200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 106
+    },
+    {
+      "id": "lid186",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.46,
+        "damping": 0.4,
+        "mode_count": 14,
+        "strike": {
+          "hardness": 0.75,
+          "position": 0.28
+        }
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2600,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 186
+    },
+    {
+      "id": "box186",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 240.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 186
+    },
+    {
+      "id": "hasp186",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.12,
+        "damping": 0.7,
+        "mode_count": 12,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        }
+      },
+      "gain_db": -13,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 5200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 200
+    },
+    {
+      "id": "lid300",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.46,
+        "damping": 0.4,
+        "mode_count": 14,
+        "strike": {
+          "hardness": 0.75,
+          "position": 0.28
+        }
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2600,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 300
+    },
+    {
+      "id": "box300",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -12,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 240.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 300
+    },
+    {
+      "id": "hasp300",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.12,
+        "damping": 0.7,
+        "mode_count": 12,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        }
+      },
+      "gain_db": -19,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 5200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 314
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 100,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "shaper",
+        "drive_db": 5,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.2,
+        "decay_ms": 220,
+        "mix": 0.08,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

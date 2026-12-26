@@ -376,7 +376,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   pyramid, their leave spent)
       Scenes/                  # cutscenes, namespace VoxelEngine.Simulation.Scenes (see "Scenes" in player-systems.md)
         SceneStage.cs, Scene.cs  # takes players to watch camera shots, spares them, gives each back once; one scene's clock
-      SiteLocks.cs             # the world's one site lock over the pyramids and the Lost Gardens (ChunkManager.SiteLock)
+      SiteLocks.cs             # the world's one site lock over the pyramids and the Lost Gardens (ChunkManager.SiteLock) and
+                               #   its chest lock over the towers too (ChunkManager.ChestLock)
       Garden/                  # the Lost Gardens' rules, namespace VoxelEngine.Simulation.Garden (see "Lost Gardens" in
                                #   layers-and-structures.md)
         GardenManager.cs       # a record per garden players came near: the lock, the placing rule, a hand on a gate, Conquer, saves,

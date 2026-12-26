@@ -12,7 +12,7 @@ namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// What the arcane tables' screens (<see cref="CircleScreenRenderer"/>, <see cref="OrbTableScreenRenderer"/>) draw with:
-/// the spell table's palette, the table art under its CLOSE tab, paper buttons, orbs, dotted rings, the line under the
+/// the spell table's palette, the table art under its CLOSE tab, paper buttons, orbs, rings, the line under the
 /// pointer and wrapped text, everything in whole art texels. Each screen owns one. Render thread only.
 /// </summary>
 internal sealed class ArcaneScreenKit(UIRenderer ui)
@@ -114,6 +114,37 @@ internal sealed class ArcaneScreenKit(UIRenderer ui)
     {
         var angle = index * MathF.Tau / dots;
         Dot(center + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * (radiusTexels * _scale), texels, color);
+    }
+
+    /// <summary>A round band of whole texels, <paramref name="radius"/> out from <paramref name="center"/> and
+    /// <paramref name="thickness"/> wide (as wide as the radius, a disc). It is laid out from the center itself, a corner
+    /// between texels as a round well's is, so it follows the well's own pixels.</summary>
+    internal void Circle(Vector2 center, int radius, int thickness, Rgba color)
+    {
+        for (var row = 0; row < radius; row++)
+        {
+            var outer = HalfWidth(radius, row);
+            var inner = HalfWidth(radius - thickness, row);
+            foreach (var y in (ReadOnlySpan<float>)[row + 0.5f, -row - 0.5f])
+            {
+                if (inner == 0)
+                {
+                    _ui.DrawRect(center + new Vector2(0f, y) * _scale, new Vector2(outer * 2f, 1f) * _scale, color);
+                    continue;
+                }
+                var middle = (outer + inner) * 0.5f;
+                var size = new Vector2(outer - inner, 1f) * _scale;
+                _ui.DrawRect(center + new Vector2(-middle, y) * _scale, size, color);
+                _ui.DrawRect(center + new Vector2(middle, y) * _scale, size, color);
+            }
+        }
+    }
+
+    // How many texels a circle reaches to either side in a row of texels off its middle; 0 past its edge
+    private static int HalfWidth(int radius, int row)
+    {
+        var off = row + 0.5f;
+        return off < radius ? (int)MathF.Round(MathF.Sqrt(radius * radius - off * off)) : 0;
     }
 
     internal Vector2 Snap(Vector2 point) => new(MathF.Round(point.X / _scale) * _scale, MathF.Round(point.Y / _scale) * _scale);

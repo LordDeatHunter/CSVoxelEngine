@@ -46,7 +46,8 @@ internal sealed class ChestInput
     /// <summary>
     /// Opens the chest at <paramref name="cell"/> for the local player: the [E] list opens beside it and, in
     /// singleplayer, the contents appear at once (a ruin chest rolling its loot); connected, the panel waits for the
-    /// server's answer.
+    /// server's answer. A chest that is barred (<c>ChunkManager.IsChestBarred</c>, what a server refuses it by) or
+    /// locked only rattles and says why.
     /// </summary>
     internal void Open(World world, Vector3 cell)
     {
@@ -54,18 +55,21 @@ internal sealed class ChestInput
         var chunks = world.GetChunkManager();
         if (!chunks.TryGetCell(x, y, z, out var id, out _) || BlockType.ById[id] is not { Chest: not null } type) return;
 
+        if (chunks.IsChestBarred(x, y, z))
+        {
+            ChestTargets.Refuse(world, (x, y, z), ChestAccess.BarredMessage);
+            return;
+        }
+
         ChestState? contents = null;
         if (!Connected)
         {
-            if (world.Towers.IsChestSealed((x, y, z))) return;
             var locked = ChestAccess.IsLocked(world.Chests, chunks, x, y, z, out var key);
             contents = ChestAccess.TryOpen(world.Chests, chunks, world.Camera.Position, x, y, z, World.InteractionReach,
                 world.Inventory);
             if (contents == null)
             {
-                if (!locked) return;
-                world.Toast.Show(ChestAccess.LockedMessage(key));
-                world.ChestLids.Wobble(x, y, z);
+                if (locked) ChestTargets.Refuse(world, (x, y, z), ChestAccess.LockedMessage(key));
                 return;
             }
             world.OnChestOpened((x, y, z));
