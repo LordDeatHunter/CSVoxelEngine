@@ -172,6 +172,9 @@ public class Chunk : IDisposable
 
     public const float MAX_LIFETIME = 0.5f;
 
+    /// <summary>Whether the fade-in is over, so the chunk draws with an alpha of 1.</summary>
+    internal bool IsFadedIn => lifetime >= MAX_LIFETIME;
+
     public Vector3 Position { get; }
 
     /// <summary>World-space corners of this chunk's cell, computed once (PERF_TODO R11).
@@ -821,7 +824,7 @@ public class Chunk : IDisposable
 
     /// <summary>Whether the chunk draws all of itself: meshed, and done fading in if it has anything to draw (an empty
     /// chunk's fade never runs). The LOD steps aside for it then.</summary>
-    internal bool IsShownInFull => IsMeshed && (!(HasMesh || HasTranslucentMesh) || lifetime >= MAX_LIFETIME);
+    internal bool IsShownInFull => IsMeshed && (!(HasMesh || HasTranslucentMesh) || IsFadedIn);
 
     /// <summary>The fade-in reached its end: the chunk's map hears that it shows in full.</summary>
     internal void EndFade() => _meshedIndex?.Set(this);

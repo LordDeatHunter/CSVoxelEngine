@@ -62,7 +62,7 @@ internal sealed unsafe class GraphicsPipelines : IDisposable
         | (uint)PipelineStates.BlendOf(state.BlendSrcAlpha) << 10 | (uint)PipelineStates.BlendOf(state.BlendDstAlpha) << 15;
 
     /// <summary>Starts building, on worker threads, what a program just linked will be drawn with: the pipelines of earlier
-    /// runs, or for a program never seen the two setups the slow world shaders are used in.</summary>
+    /// runs, or for a program never seen the setups the slow world shaders are used in.</summary>
     internal void Warm(GlProgram program)
     {
         var known = _archive.For(program, Layouts).ToArray();
@@ -79,8 +79,9 @@ internal sealed unsafe class GraphicsPipelines : IDisposable
         const Format scene = Format.R16G16B16A16Sfloat;
         var frame = new PipelineKey(program.Id, layout.Id, PackBlend(AlphaBlending), PipelineStates.AllColors, PipelineStates.AllColors,
             scene, Format.B10G11R11UfloatPack32, _device.DepthFormat, 0);
-        var mirror = frame with { Blend = 0, Mask1 = 0, Color1 = Format.Undefined };
-        return [(frame, layout), (mirror, layout)];
+        var solid = frame with { Blend = 0 }; // faded-in terrain (TerrainPasses.DrawFaded)
+        var mirror = solid with { Mask1 = 0, Color1 = Format.Undefined };
+        return [(frame, layout), (solid, layout), (mirror, layout)];
     }
 
     internal Pipeline PipelineFor(in PipelineKey key, GlProgram program, VertexLayout layout)

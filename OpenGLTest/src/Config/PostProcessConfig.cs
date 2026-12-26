@@ -156,7 +156,7 @@ public static class PostProcessConfig
     /// for those frames inside its half-second fade.</summary>
     public const int CaveCullMeshRewalkFrames = 4;
 
-    /// <summary>Where the front-to-back opaque run is split, as shares of its chunk count, ascending:
+    /// <summary>Where the front-to-back opaque run is split, as shares of its faded-in commands, ascending:
     /// after each split the pyramid is rebuilt from the depth drawn so far and every later chunk is
     /// tested against it (<see cref="Rendering.HizOcclusion.SegmentStarts"/>). Each split costs one
     /// pyramid build and one cull dispatch (~0.17 ms on a Quadro T1000 at 720p). Measured on perf-fly (PERF_TODO F9):
