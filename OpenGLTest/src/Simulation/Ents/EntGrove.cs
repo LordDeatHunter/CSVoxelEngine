@@ -66,8 +66,10 @@ public sealed class EntGrove
         foreach (var ent in _ents.Mobs)
             if (ent.Cell == (site.CellX, site.CellZ)) return;
         // Its ground must be loaded, and still be ground: an imported map or a digger may have taken it away
-        if (!chunks.TryGetCell(site.X, site.Ground, site.Z, out var ground, out _) || !BlockType.IsSolid(ground)
-            || chunks.ChunkAt(site.X, site.Ground + 1, site.Z) == null) return;
+        if (!chunks.TryGetCell(site.X, site.Ground, site.Z, out var ground, out _) || !BlockType.IsSolid(ground)) return;
+        // ... with room for the trunk: none grows through what somebody built there
+        for (var above = 1; above <= ForestEntConfig.Height; above++)
+            if (!chunks.TryGetCell(site.X, site.Ground + above, site.Z, out var id, out _) || BlockType.IsSolid(id)) return;
         if (_ents.Raise(site.Feet, site.Yaw) is { } raised) raised.Cell = (site.CellX, site.CellZ);
     }
 

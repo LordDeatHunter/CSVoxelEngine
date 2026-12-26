@@ -93,6 +93,15 @@ public sealed class EntGroveTests
     }
 
     [Fact]
+    public void NoneGrowsThroughWhatSomebodyBuiltOnItsPlace()
+    {
+        var fixture = new Fixture();
+        fixture.Chunks.Chunks[Vector3.Zero].SetBlockRaw(Site.X, 2, Site.Z, ContentRegistry.RequireBlock("stone").Id, 0);
+        fixture.Update(At(20f));
+        Assert.Empty(fixture.Ents.Mobs);
+    }
+
+    [Fact]
     public void ASlainOneNeverComesBackAcrossASave()
     {
         var fixture = new Fixture();

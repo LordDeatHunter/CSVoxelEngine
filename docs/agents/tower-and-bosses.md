@@ -572,7 +572,7 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
   the spawn, every surface structure, waystone, waterfall and rock. It writes no block; `IsNear` keeps worldgen's trees,
   fallen logs and boulders `TreeClearRadius` off, so none of its rules may read a tree. `EntGrove` (`src/Simulation/Ents/`,
   `World.EntGrove`, authoritative worlds) stands one asleep on each site within `RaiseBlocks` of a player, once its ground is
-  loaded; one asleep with nobody within `SetAsideBlocks` is set aside (`ForestEntManager.Park`). A slain one's cell is kept in
+  loaded and nothing stands where its trunk goes; one asleep with nobody within `SetAsideBlocks` is set aside (`ForestEntManager.Park`). A slain one's cell is kept in
   `stations.json` (`StationSaveData.Ents`) and its site stays empty for good. An awake one is not saved: it is a whole tree after
   a reload. `/locate ent` (`StructureLocator.TryFindEnt`) lands before its face and passes over slain ones.
 - **Reward**: always the **Heartwood Cudgel** (a bronze sword's damage; a hit may root its target, `onHit` with a `chance`),
