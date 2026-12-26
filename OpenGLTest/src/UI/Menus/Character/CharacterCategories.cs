@@ -14,7 +14,7 @@ public static class CharacterCategories
     [
         [
             CharacterCategory.Body, CharacterCategory.Hair, CharacterCategory.FacialHair, CharacterCategory.Eyes,
-            CharacterCategory.Nose, CharacterCategory.Mouth, CharacterCategory.Ears,
+            CharacterCategory.Nose, CharacterCategory.Mouth, CharacterCategory.Ears, CharacterCategory.Scars,
         ],
         [
             CharacterCategory.Eyewear, CharacterCategory.Shirt, CharacterCategory.Waist, CharacterCategory.Pants,
@@ -36,6 +36,7 @@ public static class CharacterCategories
         CharacterCategory.Nose => "NOSE",
         CharacterCategory.Mouth => "MOUTH",
         CharacterCategory.Ears => "EARS",
+        CharacterCategory.Scars => "SCARS",
         CharacterCategory.Eyewear => "EYEWEAR",
         CharacterCategory.Shirt => "SHIRT",
         CharacterCategory.Waist => "WAIST",
@@ -44,7 +45,8 @@ public static class CharacterCategories
         _ => "SHOES",
     };
 
-    /// <summary>The slot whose styles the category picks from; null for the body, whose tiles are skin tones.</summary>
+    /// <summary>The slot whose styles the category picks from; null for the body, whose tiles are skin tones, and for the
+    /// scars.</summary>
     public static LookSlot? SlotOf(CharacterCategory category) => category switch
     {
         CharacterCategory.Hair => LookSlot.Hair,
@@ -69,6 +71,10 @@ public static class CharacterCategories
         : [.. ColorPresets.Of(LookColor.Skin).Select(preset =>
             new CharacterOption(preset.Name, null, null, LookColor.Skin, preset.Color))];
 
+    /// <summary>A tile for every scar of <paramref name="region"/>.</summary>
+    public static IReadOnlyList<CharacterOption> OptionsOf(ScarRegion region) =>
+        [.. Scars.All.Where(scar => scar.Region == region).Select(CharacterOption.Of)];
+
     private static string NameOn(LookStyle style, BodyType body) =>
         body == BodyType.Female && style.Female is { } female ? female.Name : style.Name;
 
@@ -82,6 +88,16 @@ public static class CharacterCategories
         CharacterCategory.Socks => look.With(LookSlot.Pants, FirstLoaded(LookSlot.Pants, BareLegs)).With(LookSlot.Shoes, "none"),
         _ => look,
     };
+
+    /// <summary><paramref name="look"/> with <paramref name="scar"/> alone and without what would hide it, as its tile shows it: no long
+    /// hair, beard or eyewear, below the head no shirt and pants, and on the legs no socks or shoes.</summary>
+    public static PlayerLook ForTile(Scar scar, PlayerLook look)
+    {
+        look = look.WithoutScars().WithScar(scar.Id).With(LookSlot.Hair, "buzz_cut").With(LookSlot.Beard, "none").With(LookSlot.Eyewear, "none");
+        if (scar.Region == ScarRegion.Face) return look;
+        look = look.With(LookSlot.Shirt, "none").With(LookSlot.Waist, "none").With(LookSlot.Pants, FirstLoaded(LookSlot.Pants, BareLegs));
+        return scar.Region == ScarRegion.Legs ? look.With(LookSlot.Socks, "none").With(LookSlot.Shoes, "none") : look;
+    }
 
     private static string FirstLoaded(LookSlot slot, string[] ids) =>
         ids.First(id => LookStyles.In(slot).Any(style => style.Id == id));

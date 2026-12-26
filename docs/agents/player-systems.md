@@ -1282,6 +1282,17 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   knows the place of every texel, since faces that meet on the body may be far apart in the sheet and the other way round. The two arms
   and the two legs have rectangles of their own in the sheet, so a scar shows on one side only. The art leaves all places room
   beside each other but for the long eye cut, which runs through what may lie under the same eye. `ScarTests`.
+  - *Worn*: `PlayerLook.ScarIds`, saved as `"scars": "abs_claws,nose_cut"` and sorted, so the order they were picked in does not
+    count. `WithScar` refuses one that a worn one excludes, and one over `MaxScars`; the settings file and the wire go through it.
+    The settings are read before the content is, when nothing can be measured yet, so `ScarIds` leaves out what turns out excluded.
+    An unknown id is kept and not shown. `Scars.Toggle` is the page's click, `Scars.InTheWay` the scar that refuses one.
+  - *Painted* (`ScarPaint`): `LookSkin` lays them on the bare skin, under the underwear, the socks and everything over those, then
+    again over the paints of the eyes, the nose and the mouth where their texel is skin (gray: brow, lid, shadow; darker than 64:
+    a lash; the lips), so a cut parts the brow, stops at an open eyeball and runs on across a shut lid. Beards and hair go over it.
+  - *On the nose*, which is a model before the face: `ScarPaint.CarryOnto` gives each texel of its texture the shade of the scar
+    straight behind it on the front of the head (`BodySheet.OnFace`), in the texel's own color. A new nose needs nothing for it.
+  - *Hidden* (`ScarCover`): the slot whose piece covers more than three quarters of a scar, told from the paints; for the page's line.
+  - `WornScarsTests`; `visual-examples/player-scars.json`.
 - **Coloring** (`LookTint`): a gray texel (R = G = B) is a shade of the slot's color, gray 160 the color itself, darker its
   shadows (turned a little toward blue), lighter its highlights; a pure blue texel (R = G = 0) is the same in the slot's accent. Any other texel keeps its own color, so the white of an eye, a button or a sole is drawn slightly off gray.
   In a style's paint a pure green texel (R = B = 0) is bare (`LookSkin`): the skin, or the sock on it, shows there through whatever an earlier paint laid

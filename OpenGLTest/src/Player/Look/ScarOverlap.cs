@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 
 namespace VoxelEngine.Player.Look;
 
@@ -18,6 +19,13 @@ internal static class ScarOverlap
             .Select(texel => BodySheet.At(texel % paint.Width, texel / paint.Width)
                 ?? throw new InvalidOperationException($"The texel {texel % paint.Width}, {texel / paint.Width} is on no part of the body."))
             .GroupBy(spot => spot.Part).ToDictionary(part => part.Key, part => part.ToArray());
+
+    /// <summary>The middle of what <paramref name="paint"/> paints, on the body (blocks, model space).</summary>
+    internal static Vector3 MiddleOf(LookImage paint)
+    {
+        var points = SpotsOf(paint).Values.SelectMany(spots => spots).Select(spot => spot.Point).ToArray();
+        return points.Aggregate(Vector3.Zero, (sum, point) => sum + point) / points.Length;
+    }
 
     internal static bool Touch(Dictionary<string, BodySheet.Spot[]> a, Dictionary<string, BodySheet.Spot[]> b)
     {

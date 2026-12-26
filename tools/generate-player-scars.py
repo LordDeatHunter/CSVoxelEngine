@@ -78,9 +78,10 @@ class Scar:
         if over or (column, row) not in self.texels:
             self.texels[column, row] = gray
 
-    def cut(self, points, thick=2, marks=(), reach=2, notch=None):
+    def cut(self, points, thick=2, marks=(), reach=2, notch=None, pits=False):
         """A cut through the points (column, row). thick: texels across its middle; marks: where along it (0..1) the short cross
-        marks of old stitches lie, reach: how far they stick out; notch: the shade beside it."""
+        marks of old stitches lie, reach: how far they stick out; notch: the shade beside it;
+        pits: the marks are only the dark pits on both sides that the thread left."""
         steep = abs(points[-1][1] - points[0][1]) >= abs(points[-1][0] - points[0][0])
         along, across = (1, 0) if steep else (0, 1)
         if points[0][along] > points[-1][along]:
@@ -107,6 +108,8 @@ class Scar:
             if 0 < t < 1 or last - first < 4:
                 edge.append((step, dark, deep if 0.18 < t < 0.82 else max(deep, SHADE)))
         put = (lambda s, c, g, o: self.put(c, s, g, o)) if steep else (lambda s, c, g, o: self.put(s, c, g, o))
+        if pits:
+            edge = []
         for step, column, gray in edge:
             put(step, column, gray, False)
         for step, column, width, i in core:
@@ -116,6 +119,10 @@ class Scar:
             step = round(first + (last - first) * t)
             row = [column for at, column, _, _ in core if at == step]
             low, high = min(row), max(row)
+            if pits:
+                put(step, low - 1, NOTCH, False)
+                put(step, high + 1, NOTCH, False)
+                continue
             for i in range(1, reach + 1):
                 for column in (low - i, high + i):
                     put(step, column, CORE, True)
@@ -151,8 +158,8 @@ CHEEK = {
     "two": ("Two Cuts", [cut((24, 27), (28, 25), (32, 24), thick=1), cut((25, 30), (29, 28), (34, 27), thick=2)]),
 }
 NOSE = {
-    "cut": ("Cut", [cut((12, 17), (15, 17), (16, 18), (19, 18), thick=1)]),
-    "stitched": ("Stitched Cut", [cut((13, 17), (18, 17), thick=1, marks=(0.22, 0.5, 0.78), reach=1)]),
+    "cut": ("Cut", [cut((12, 16), (18, 16), thick=1, notch=NOTCH)]),
+    "stitched": ("Stitched Cut", [cut((12, 16), (18, 16), thick=1, marks=(0.17, 0.83), pits=True)]),
 }
 FOREHEAD = {
     "cut": ("Cut", [cut((13, 5), (15, 4), (18, 3), thick=2)]),

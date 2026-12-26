@@ -795,8 +795,9 @@ public static class NetFraming
     /// <see cref="NetMessage.PlayerLooks"/> tells the others (<see cref="PlayerLookCodec"/>); an older client's hello has
     /// none.
     /// 219: a look has a color for the left eye and an eye that is closed for good; an older client would misread every
-    /// look.</summary>
-    public const int ProtocolVersion = 219;
+    /// look.
+    /// 220: a look has scars; an older client would misread every look.</summary>
+    public const int ProtocolVersion = 220;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -9,7 +9,7 @@ namespace VoxelEngine.Player.Look;
 /// What a player's character looks like: its build, a style per <see cref="LookSlot"/> and the colors picked for it. Chosen on
 /// the main menu, saved with the settings and sent to a server on joining. Immutable and GL-free. It keeps style ids as they
 /// were given, so a look survives a style this build does not have; <see cref="LookStyles.Of"/> shows the slot's default for one.
-/// A color nobody picked is the worn piece's own (<see cref="LookStyles.ColorOf"/>).
+/// A color nobody picked is the worn piece's own (<see cref="LookStyles.ColorOf"/>). It never has two scars that run into each other.
 /// </summary>
 public sealed class PlayerLook : IEquatable<PlayerLook>
 {
@@ -19,6 +19,9 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
     /// <summary>The largest <see cref="Bust"/>; 0 is flat.</summary>
     public const int MaxBust = 3;
 
+    /// <summary>The most scars a look holds: more than there are places for one.</summary>
+    public const int MaxScars = 32;
+
     public static readonly LookSlot[] Slots = Enum.GetValues<LookSlot>();
     public static readonly LookColor[] Colors = Enum.GetValues<LookColor>();
 
@@ -27,12 +30,17 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
     private const string BustKey = "bust";
     private const string EyewearSideKey = "eyewearSide";
     private const string ClosedEyeKey = "closedEye";
+    private const string ScarsKey = "scars";
+    private const char ScarSeparator = ',';
 
     private readonly string[] _styles;
     private readonly Rgba?[] _colors;
     private readonly int _bust;
+    // By id, so that the order they were picked in makes no difference
+    private readonly string[] _scars;
 
-    private PlayerLook(string[] styles, Rgba?[] colors, BodyType body, int bust, LookSide eyewearSide, LookSide? closedEye)
+    private PlayerLook(string[] styles, Rgba?[] colors, BodyType body, int bust, LookSide eyewearSide, LookSide? closedEye,
+        string[] scars)
     {
         _styles = styles;
         _colors = colors;
@@ -40,6 +48,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         Body = body;
         EyewearSide = eyewearSide;
         ClosedEye = closedEye;
+        _scars = scars;
     }
 
     /// <summary>The character of a fresh install.</summary>
@@ -53,7 +62,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         colors[(int)LookColor.Hair] = colors[(int)LookColor.Beard] = new Rgba(0x5A, 0x3A, 0x22);
         return new PlayerLook(
             ["short", "none", "normal", "small", "smile", "round", "none", "tshirt", "none", "jeans", "none", "sneakers"], colors,
-            BodyType.Male, 1, LookSide.Right, null);
+            BodyType.Male, 1, LookSide.Right, null, []);
     }
 
     public BodyType Body { get; }
@@ -70,6 +79,10 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
 
     /// <summary>The eye picked to be closed for good, null for none (<see cref="LookStyles.ClosedEye"/> is the one shown).</summary>
     public LookSide? ClosedEye { get; }
+
+    /// <summary>The ids of its scars (<see cref="Scars"/>), at most <see cref="MaxScars"/>. No two exclude each other: of those a
+    /// file held against that rule the first stays. One this build does not have is kept and not shown.</summary>
+    public IReadOnlyList<string> ScarIds => Scars.Together(_scars);
 
     public string Style(LookSlot slot) => _styles[(int)slot];
 
@@ -92,7 +105,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         if (!IsStyleId(style) || style == Style(slot)) return this;
         var styles = (string[])_styles.Clone();
         styles[(int)slot] = style;
-        return new PlayerLook(styles, _colors, Body, _bust, EyewearSide, ClosedEye);
+        return new PlayerLook(styles, _colors, Body, _bust, EyewearSide, ClosedEye, _scars);
     }
 
     /// <summary>This look with another color, always opaque, or with null the worn piece's own.</summary>
@@ -102,28 +115,49 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         if (value == Picked(color)) return this;
         var colors = (Rgba?[])_colors.Clone();
         colors[(int)color] = value;
-        return new PlayerLook(_styles, colors, Body, _bust, EyewearSide, ClosedEye);
+        return new PlayerLook(_styles, colors, Body, _bust, EyewearSide, ClosedEye, _scars);
     }
 
-    public PlayerLook With(BodyType body) => body == Body ? this : new PlayerLook(_styles, _colors, body, _bust, EyewearSide, ClosedEye);
+    public PlayerLook With(BodyType body) => body == Body ? this : new PlayerLook(_styles, _colors, body, _bust, EyewearSide, ClosedEye, _scars);
 
     /// <summary>This look with a bust of <paramref name="size"/>, held to 0 to <see cref="MaxBust"/>; it shows on a female
     /// body.</summary>
     public PlayerLook WithBust(int size)
     {
         size = Math.Clamp(size, 0, MaxBust);
-        return size == _bust ? this : new PlayerLook(_styles, _colors, Body, size, EyewearSide, ClosedEye);
+        return size == _bust ? this : new PlayerLook(_styles, _colors, Body, size, EyewearSide, ClosedEye, _scars);
     }
 
     public PlayerLook With(LookSide eyewearSide) =>
-        eyewearSide == EyewearSide ? this : new PlayerLook(_styles, _colors, Body, _bust, eyewearSide, ClosedEye);
+        eyewearSide == EyewearSide ? this : new PlayerLook(_styles, _colors, Body, _bust, eyewearSide, ClosedEye, _scars);
 
     /// <summary>This look with <paramref name="side"/>'s eye closed for good, or null for none.</summary>
     public PlayerLook WithClosedEye(LookSide? side) =>
-        side == ClosedEye ? this : new PlayerLook(_styles, _colors, Body, _bust, EyewearSide, side);
+        side == ClosedEye ? this : new PlayerLook(_styles, _colors, Body, _bust, EyewearSide, side, _scars);
+
+    /// <summary>This look with one more scar; one that is no id, that a scar it has excludes, or that is one too many changes
+    /// nothing.</summary>
+    public PlayerLook WithScar(string id)
+    {
+        var scars = Scars.Together(_scars);
+        if (!IsStyleId(id) || scars.Length >= MaxScars) return this;
+        foreach (var other in scars)
+            if (other == id || Scars.Exclude(other, id)) return this;
+        string[] more = [.. scars, id];
+        Array.Sort(more, StringComparer.Ordinal);
+        return WithScars(more);
+    }
+
+    public PlayerLook WithoutScar(string id) =>
+        Array.IndexOf(_scars, id) < 0 ? this : WithScars(Array.FindAll(_scars, other => other != id));
+
+    public PlayerLook WithoutScars() => _scars.Length == 0 ? this : WithScars([]);
+
+    private PlayerLook WithScars(string[] scars) => new(_styles, _colors, Body, _bust, EyewearSide, ClosedEye, scars);
 
     /// <summary>The look as the settings file holds it: <c>"hair": "short"</c>, <c>"hairColor": "#5A3A22"</c>,
-    /// <c>"body": "female"</c>. A color nobody picked and an eye not closed are left out.</summary>
+    /// <c>"body": "female"</c>, <c>"scars": "abs_claws,nose_cut"</c>. A color nobody picked, an eye not closed and no scars are left
+    /// out.</summary>
     public Dictionary<string, string> Save()
     {
         var saved = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -133,6 +167,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
             [EyewearSideKey] = KeyOf(EyewearSide),
         };
         if (ClosedEye is { } closed) saved[ClosedEyeKey] = KeyOf(closed);
+        if (ScarIds is { Count: > 0 } scars) saved[ScarsKey] = string.Join(ScarSeparator, scars);
         foreach (var slot in Slots) saved[KeyOf(slot)] = Style(slot);
         foreach (var color in Colors)
             if (Picked(color) is { } picked) saved[KeyOf(color) + ColorSuffix] = HexColor.Format(picked);
@@ -158,6 +193,8 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         foreach (var color in Colors)
             if (saved.TryGetValue(KeyOf(color) + ColorSuffix, out var hex) && HexColor.TryParse(hex, out var value))
                 look = look.With(color, value);
+        foreach (var scar in saved.GetValueOrDefault(ScarsKey)?.Split(ScarSeparator, StringSplitOptions.TrimEntries) ?? [])
+            look = look.WithScar(scar);
         return look;
     }
 
@@ -171,7 +208,8 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
     /// <inheritdoc />
     public bool Equals(PlayerLook? other) => ReferenceEquals(this, other) ||
         other != null && Body == other.Body && _bust == other._bust && EyewearSide == other.EyewearSide && ClosedEye == other.ClosedEye &&
-        _styles.AsSpan().SequenceEqual(other._styles) && _colors.AsSpan().SequenceEqual(other._colors);
+        _scars.AsSpan().SequenceEqual(other._scars) && _styles.AsSpan().SequenceEqual(other._styles) &&
+        _colors.AsSpan().SequenceEqual(other._colors);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => Equals(obj as PlayerLook);
@@ -184,6 +222,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         hash.Add(_bust);
         hash.Add(EyewearSide);
         hash.Add(ClosedEye);
+        foreach (var scar in _scars) hash.Add(scar);
         foreach (var style in _styles) hash.Add(style);
         foreach (var color in _colors) hash.Add(color);
         return hash.ToHashCode();

@@ -6,7 +6,8 @@ namespace VoxelEngine.Player.Look;
 /// <summary>Paints the texture of a character's body: the skin in its color, the underwear, which is always worn
 /// (<see cref="LookStyles.Underwear"/>), then the face and the clothes that lie on it. A pure green texel (R = B = 0) of a paint is
 /// bare: the skin shows there, or the sock or the underwear on it, whatever an earlier paint laid on it (a foot without a shoe
-/// under a long trouser leg). The eyes are laid one by one, each with its own lids and iris. GL-free.</summary>
+/// under a long trouser leg). The eyes are laid one by one, each with its own lids and iris. The scars
+/// (<see cref="ScarPaint"/>) are part of the skin. GL-free.</summary>
 public static class LookSkin
 {
     // Over the socks: the shoes lie over the trouser legs, the shirt over the waistband
@@ -24,12 +25,14 @@ public static class LookSkin
     public static byte[] Paint(PlayerRig body, PlayerLook look, EyeLids lids = EyeLids.Open)
     {
         var bare = LookTint.Apply(body.TexturePixels, LookStyles.ColorOf(look, LookColor.Skin));
+        var scars = ScarPaint.Of(look);
+        scars?.LayOn(bare);
         foreach (var slot in PlayerLook.Slots) LayUnderwear(body, look, slot, bare);
-        LayStyle(body, look, LookSlot.Socks, (byte[])bare.Clone(), bare);
+        LayStyle(body, look, LookSlot.Socks, null, (byte[])bare.Clone(), bare);
         var skin = (byte[])bare.Clone();
         foreach (var slot in PaintOrder)
-            if (slot == LookSlot.Eyes) LayEyes(body, look, lids, bare, skin);
-            else if (LookStyles.Of(look, slot) != LookStyles.Underwear(look, slot)) LayStyle(body, look, slot, bare, skin);
+            if (slot == LookSlot.Eyes) LayEyes(body, look, lids, scars, bare, skin);
+            else if (LookStyles.Of(look, slot) != LookStyles.Underwear(look, slot)) LayStyle(body, look, slot, scars, bare, skin);
         return skin;
     }
 
@@ -43,13 +46,13 @@ public static class LookSkin
         return lids switch { EyeLids.Half => down.Half, EyeLids.Shut => down.Shut, _ => style.Paint };
     }
 
-    private static void LayEyes(PlayerRig body, PlayerLook look, EyeLids lids, ReadOnlySpan<byte> bare, Span<byte> skin)
+    private static void LayEyes(PlayerRig body, PlayerLook look, EyeLids lids, ScarPaint? scars, ReadOnlySpan<byte> bare, Span<byte> skin)
     {
         var style = LookStyles.Of(look, LookSlot.Eyes);
         var skinColor = LookStyles.ColorOf(look, LookColor.Skin);
-        Lay(body, style, EyePaint(look, LookSide.Left, lids), (skinColor, LookStyles.ColorOf(look, LookColor.LeftEye)), bare, skin,
+        Lay(body, style, EyePaint(look, LookSide.Left, lids), (skinColor, LookStyles.ColorOf(look, LookColor.LeftEye)), scars, bare, skin,
             0, BetweenTheEyes);
-        Lay(body, style, EyePaint(look, LookSide.Right, lids), (skinColor, LookStyles.ColorOf(look, LookColor.Eyes)), bare, skin,
+        Lay(body, style, EyePaint(look, LookSide.Right, lids), (skinColor, LookStyles.ColorOf(look, LookColor.Eyes)), scars, bare, skin,
             BetweenTheEyes, body.TextureWidth);
     }
 
@@ -58,18 +61,18 @@ public static class LookSkin
     {
         if (LookStyles.Underwear(look, slot) is not { } style) return;
         var colors = LookStyles.Of(look, slot) == style ? LookStyles.ColorsOf(look, slot) : LookStyles.OwnColors(style);
-        Lay(body, style, style.Paint, colors, skin.ToArray(), skin, 0, body.TextureWidth);
+        Lay(body, style, style.Paint, colors, null, skin.ToArray(), skin, 0, body.TextureWidth);
     }
 
-    private static void LayStyle(PlayerRig body, PlayerLook look, LookSlot slot, ReadOnlySpan<byte> bare, Span<byte> skin)
+    private static void LayStyle(PlayerRig body, PlayerLook look, LookSlot slot, ScarPaint? scars, ReadOnlySpan<byte> bare, Span<byte> skin)
     {
         var style = LookStyles.Of(look, slot);
-        Lay(body, style, style.Paint, LookStyles.ColorsOf(look, slot), bare, skin, 0, body.TextureWidth);
+        Lay(body, style, style.Paint, LookStyles.ColorsOf(look, slot), scars, bare, skin, 0, body.TextureWidth);
     }
 
-    // Lays the texture columns from one to before another of a style's paint
-    private static void Lay(PlayerRig body, LookStyle style, LookImage? laid, (Rgba Main, Rgba? Accent) colors, ReadOnlySpan<byte> bare,
-        Span<byte> skin, int from, int to)
+    // Lays the texture columns from one to before another of a style's paint, and the scars on over a feature of the face
+    private static void Lay(PlayerRig body, LookStyle style, LookImage? laid, (Rgba Main, Rgba? Accent) colors, ScarPaint? scars,
+        ReadOnlySpan<byte> bare, Span<byte> skin, int from, int to)
     {
         if (laid is not { } paint) return;
         if (paint.Width != body.TextureWidth || paint.Height != body.TextureHeight)
@@ -80,6 +83,7 @@ public static class LookSkin
         {
             var texels = (row + 4 * from)..(row + 4 * to);
             Lay(paint.Pixels.AsSpan(texels), tinted.AsSpan(texels), bare[texels], skin[texels]);
+            scars?.LayOver(style.Slot, paint.Pixels, texels, skin);
         }
     }
 

@@ -820,7 +820,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   color), LookSkin (paints the body texture), SockFit (which cuffs and folds the shoes leave free), LookImage,
                                #   LookLids and EyeLids (the eyes' paints with the lids down), EyeBlink (when a character blinks),
                                #   TorsoShape (the waist and bust, laid on torso and clothes), Scar with ScarPlace and ScarRegion, Scars (the loaded
-                               #   ones and which exclude each other), ScarOverlap (measures that), BodySheet (where the skin's texels lie on the body)
+                               #   ones and which exclude each other), ScarOverlap (measures that), ScarPaint (a look's scars on its skin and nose), ScarCover (what worn hides one), BodySheet (where the skin's texels lie on the body)
       PlayerRig.cs             # the posed shape: pivots, cuboids, skin palette, mesh building (Blockbench or Steve)
       ArmorLook.cs             # what armor a body wears (an item id per slot), the parts each slot covers
       ArmorModels.cs           # loads textured Blockbench rigs per wearable item or skeleton outfit

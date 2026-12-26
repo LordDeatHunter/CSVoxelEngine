@@ -8,7 +8,7 @@ namespace VoxelEngine.UI.Menus.Character;
 
 /// <summary>A dressed character thrown together at random, GL-free: either body, any face, half of the men and few of the women
 /// with a beard, which is in the hair's color, eyewear and something round the waist on some, two eye colors or a
-/// closed eye on very few, socks where the legs show, and every
+/// closed eye on very few, socks where the legs show, a scar or two on few, and every
 /// piece in its own or a preset color, the pants never in the shirt's.</summary>
 public static class RandomLook
 {
@@ -28,6 +28,8 @@ public static class RandomLook
     private const float SocksUnderPants = 0.1f;
     private const float TwoEyeColors = 0.04f;
     private const float ClosedEyes = 0.03f;
+    private const float Scarred = 0.12f;
+    private const float ScarredTwice = 0.35f;
     private const float OwnColors = 0.5f;
     private const float OwnAccents = 0.75f;
 
@@ -51,7 +53,7 @@ public static class RandomLook
         look = Some(random, look, LookSlot.Waist, Waists);
         look = Some(random, look, LookSlot.Socks, LookStyles.Of(look, LookSlot.Pants).CoversLegs ? SocksUnderPants : SocksOnBareLegs);
         look = look.WithClosedEye(random.NextSingle() < ClosedEyes ? AnyOf(random, Enum.GetValues<LookSide>()) : null);
-        return Color(random, look);
+        return Color(random, Scar(random, look.WithoutScars()));
     }
 
     private static LookStyle[] Choices(LookSlot slot) => slot is LookSlot.Shirt or LookSlot.Pants
@@ -63,6 +65,13 @@ public static class RandomLook
     {
         var worn = LookStyles.In(slot).Where(style => style.Id != None).ToArray();
         return look.With(slot, worn.Length > 0 && random.NextSingle() < share ? AnyOf(random, worn).Id : None);
+    }
+
+    private static PlayerLook Scar(Random random, PlayerLook look)
+    {
+        if (Scars.All.Count == 0 || random.NextSingle() >= Scarred) return look;
+        look = look.WithScar(AnyOf(random, Scars.All).Id);
+        return random.NextSingle() < ScarredTwice ? look.WithScar(AnyOf(random, Scars.All).Id) : look;
     }
 
     private static PlayerLook Color(Random random, PlayerLook look)

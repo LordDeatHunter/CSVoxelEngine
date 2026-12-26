@@ -12,6 +12,28 @@ public sealed class CharacterView
 {
     public CharacterCategory Category { get; internal set; }
 
+    /// <summary>The part of the body whose scars the scars' tab lists.</summary>
+    public ScarRegion Region { get; internal set; }
+
+    /// <summary>The rows of buttons over the open tab's tiles.</summary>
+    public IReadOnlyList<CharacterChoice> Choices =>
+        Category == CharacterCategory.Scars ? [CharacterChoices.OfScars(Region)] : CharacterChoices.Of(Category, Draft);
+
+    // The scars' line, which takes a look at every paint worn, and what it was made for
+    private (PlayerLook Look, ScarRegion Region, string Text)? _scarNote;
+
+    /// <summary>The quiet line over the open tab's tiles, or null.</summary>
+    public string? Note
+    {
+        get
+        {
+            if (Category != CharacterCategory.Scars) return CharacterChoices.Note(Category, Draft);
+            if (_scarNote is not { } note || !ReferenceEquals(note.Look, Draft) || note.Region != Region)
+                _scarNote = note = (Draft, Region, CharacterChoices.ScarNote(Region, Draft));
+            return note.Text;
+        }
+    }
+
     /// <summary>The open tab's tiles.</summary>
     public IReadOnlyList<CharacterOption> Options { get; internal set; } = [];
 
@@ -33,7 +55,7 @@ public sealed class CharacterView
     private LookSlot? Slot => CharacterCategories.SlotOf(Category);
 
     /// <summary>The colors the open tab edits.</summary>
-    public CharacterParts Parts => CharacterParts.Of(Slot is { } slot ? LookStyles.Of(Draft, slot) : null,
+    public CharacterParts Parts => Category == CharacterCategory.Scars ? default : CharacterParts.Of(Slot is { } slot ? LookStyles.Of(Draft, slot) : null,
         CharacterCategories.Label(Category), Draft.Picked(LookColor.LeftEye) != null);
 
     /// <summary>Whether the accent's tab was picked over the picker, which counts while there is one.</summary>
@@ -66,7 +88,14 @@ public sealed class CharacterView
         : option.On(Draft);
 
     /// <summary>What the tile of <paramref name="option"/> shows.</summary>
-    public PlayerLook OnTile(in CharacterOption option) => CharacterCategories.ForTiles(Category, With(option));
+    public PlayerLook OnTile(in CharacterOption option) => option.Scar is { } scar
+        ? CharacterCategories.ForTile(scar, Draft) : CharacterCategories.ForTiles(Category, With(option));
+
+    /// <summary>What the open tab is about, which a zoomed preview stays on.</summary>
+    public FigureShot Shot => Category == CharacterCategory.Scars ? FigureShot.Region(Region) : FigureShot.Tile(Category, Draft);
+
+    /// <summary>How the tile of <paramref name="option"/> is framed.</summary>
+    public FigureShot ShotOf(in CharacterOption option) => option.Scar is { } scar ? FigureShot.Tile(scar) : Shot;
 
     /// <summary>What was picked for <paramref name="part"/> before the edit: as saved, or nothing (the piece's own color) when the
     /// saved look wears another piece. A left eye that had none was in the color of the right one.</summary>
@@ -94,6 +123,6 @@ public sealed class CharacterView
     public void Step(float timeSeconds)
     {
         Scroll.Step(timeSeconds);
-        Turntable.Step(timeSeconds, FigureShot.Tile(Category, Draft).Focus);
+        Turntable.Step(timeSeconds, Shot.Focus);
     }
 }

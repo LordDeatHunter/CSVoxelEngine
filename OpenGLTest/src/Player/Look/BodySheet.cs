@@ -18,6 +18,9 @@ internal static class BodySheet
 
     private const float Unit = 1f / 16f;
     private const float HeadHalf = 3.4f, LimbHalf = 1.6f;
+    private const float HeadTop = 28.8f;
+    // The front of the head: its side in texels and its first column; its first row is the sheet's
+    private const int FaceTexels = 32, FaceLeft = 32;
     private const int LimbColumns = 12, LimbRows = 24;
 
     private static readonly Spot?[] Spots = Lay();
@@ -27,11 +30,20 @@ internal static class BodySheet
     internal static Spot? At(int column, int row) =>
         column is < 0 or >= Width || row is < 0 or >= Height ? null : Spots[row * Width + column];
 
+    /// <summary>The texel of the front of the head that lies behind <paramref name="point"/> (blocks, model space), null beside
+    /// the head.</summary>
+    internal static (int Column, int Row)? OnFace(Vector3 point)
+    {
+        var column = (int)MathF.Floor((point.X / Unit + HeadHalf) / (2f * HeadHalf) * FaceTexels);
+        var row = (int)MathF.Floor((HeadTop - point.Y / Unit) / (2f * HeadHalf) * FaceTexels);
+        return column is < 0 or >= FaceTexels || row is < 0 or >= FaceTexels ? null : (FaceLeft + column, row);
+    }
+
     private static Spot?[] Lay()
     {
         var spots = new Spot?[Width * Height];
-        LayBox(spots, "Head", new Vector3(-HeadHalf, 22f, -HeadHalf), new Vector3(HeadHalf, 28.8f, HeadHalf), 32, 32,
-            north: (32, 0), south: (96, 0), west: (64, 0), east: (0, 0), top: (0, 32), bottom: (32, 32), sidesReversed: true);
+        LayBox(spots, "Head", new Vector3(-HeadHalf, HeadTop - 2f * HeadHalf, -HeadHalf), new Vector3(HeadHalf, HeadTop, HeadHalf), FaceTexels, FaceTexels,
+            north: (FaceLeft, 0), south: (96, 0), west: (64, 0), east: (0, 0), top: (0, 32), bottom: (32, 32), sidesReversed: true);
         LayBox(spots, "Torso", new Vector3(-4f, 12f, -2f), new Vector3(4f, 22f, 2f), 16, 40,
             north: (16, 64), south: (64, 64), west: (48, 64), east: (0, 64), top: (64, 48), bottom: (96, 48));
         foreach (var (side, sign, arm, leg) in new[] { ("R", 1f, 48, 176), ("L", -1f, 0, 128) })

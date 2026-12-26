@@ -33,4 +33,35 @@ public static class Scars
     /// <summary>Whether no character has both: they share a place, or their texels meet or touch (<see cref="ScarOverlap"/>). A scar
     /// this build does not have excludes none.</summary>
     public static bool Exclude(string a, string b) => _index.TryGetValue(a, out var i) && _index.TryGetValue(b, out var j) && _exclude[i, j];
+
+    /// <summary><paramref name="look"/> with <paramref name="scar"/> put on in place of another kind on the same place, or taken off if it
+    /// has it already. One that a scar of another place is in the way of changes nothing.</summary>
+    public static PlayerLook Toggle(PlayerLook look, Scar scar)
+    {
+        var ids = look.ScarIds;
+        if (ids.Contains(scar.Id)) return look.WithoutScar(scar.Id);
+        if (InTheWay(look, scar) != null) return look;
+        foreach (var id in ids)
+            if (Find(id) is { } other && other.SharesPlaceWith(scar)) look = look.WithoutScar(id);
+        return look.WithScar(scar.Id);
+    }
+
+    /// <summary>The scar <paramref name="look"/> has on another place that runs into <paramref name="scar"/>, or null.</summary>
+    public static Scar? InTheWay(PlayerLook look, Scar scar)
+    {
+        foreach (var id in look.ScarIds)
+            if (Find(id) is { } other && !other.SharesPlaceWith(scar) && Exclude(id, scar.Id)) return other;
+        return null;
+    }
+
+    /// <summary>Those of <paramref name="ids"/> that go together: each that no earlier one kept excludes. A look read before the scars
+    /// were loaded (the settings file is) could not be judged then.</summary>
+    internal static string[] Together(string[] ids)
+    {
+        if (!Array.Exists(ids, id => Array.Exists(ids, other => Exclude(id, other)))) return ids;
+        var kept = new List<string>();
+        foreach (var id in ids)
+            if (!kept.Exists(other => Exclude(other, id))) kept.Add(id);
+        return [.. kept];
+    }
 }

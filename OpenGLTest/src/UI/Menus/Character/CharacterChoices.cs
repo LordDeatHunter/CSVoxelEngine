@@ -5,10 +5,13 @@ using VoxelEngine.Player.Look;
 namespace VoxelEngine.UI.Menus.Character;
 
 /// <summary>What a tab of the character page offers besides its tiles: the body type, a female body's bust, the eye a one-eyed
-/// piece of eyewear is worn on, an iris of its own for each eye and the eye kept closed, and the line that says why socks do not show. GL-free.</summary>
+/// piece of eyewear is worn on, an iris of its own for each eye and the eye kept closed, the region whose scars are listed, and the line that
+/// says why socks or a scar do not show. GL-free.</summary>
 public static class CharacterChoices
 {
     private const string HiddenSocks = "Hidden under the pants you wear";
+
+    private const string ScarHint = "Several at once, as long as none touch";
 
     // The order of BodyType, of the bust's sizes and of LookSide from the wearer's left
     private static readonly string[] BodyLabels = ["MALE", "FEMALE"];
@@ -18,6 +21,7 @@ public static class CharacterChoices
     private static readonly string[] EyeColorLabels = ["OFF", "ON"];
     private static readonly string[] ClosedLabels = ["NONE", "LEFT", "RIGHT"];
     private static readonly string[] WinkLabels = ["LEFT", "RIGHT"];
+    private static readonly string[] RegionLabels = ["FACE", "TORSO", "ARMS", "LEGS"];
 
     /// <summary>The rows of buttons <paramref name="category"/> has for <paramref name="look"/>, from the top.</summary>
     public static IReadOnlyList<CharacterChoice> Of(CharacterCategory category, PlayerLook look)
@@ -31,6 +35,9 @@ public static class CharacterChoices
             ? [body, new CharacterChoice(CharacterHitKind.Bust, "BUST", BustLabels, look.Bust)]
             : [body];
     }
+
+    /// <summary>The row that picks whose scars are listed.</summary>
+    public static CharacterChoice OfScars(ScarRegion region) => new(CharacterHitKind.ScarRegion, null, RegionLabels, (int)region);
 
     // Closed for eyes that are drawn shut: the rows stay, so that the tiles do not jump while one looks through them. Eyes that
     // wink always have one closed
@@ -75,4 +82,21 @@ public static class CharacterChoices
     /// <summary>A quiet line over the tiles, or null.</summary>
     public static string? Note(CharacterCategory category, PlayerLook look) =>
         category == CharacterCategory.Socks && LookStyles.Of(look, LookSlot.Pants).CoversLegs ? HiddenSocks : null;
+
+    /// <summary>The line over the scars of <paramref name="region"/>: what hides one of them that <paramref name="look"/> has, else how
+    /// they are picked.</summary>
+    public static string ScarNote(ScarRegion region, PlayerLook look)
+    {
+        foreach (var id in look.ScarIds)
+            if (Scars.Find(id) is { } scar && scar.Region == region && ScarCover.Of(look, scar) is { } slot)
+                return $"{ScarPlaces.NameOf(scar)}: hidden under the {PieceName(slot)} you wear";
+        return ScarHint;
+    }
+
+    private static string PieceName(LookSlot slot) => slot switch
+    {
+        LookSlot.Beard => "facial hair",
+        LookSlot.Waist => "belt",
+        _ => slot.ToString().ToLowerInvariant(),
+    };
 }

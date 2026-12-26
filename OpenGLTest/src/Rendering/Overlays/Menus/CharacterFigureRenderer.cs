@@ -34,8 +34,9 @@ internal sealed class CharacterFigureRenderer(GL gl, UIRenderer ui)
 
     /// <summary>Draws <paramref name="figure"/> posed by <paramref name="model"/> in <paramref name="frame"/>, no further out
     /// than <paramref name="clip"/>, standing on <paramref name="ground"/> when it is a block.</summary>
+    /// <param name="tint">What its colors are dimmed by; white for not at all.</param>
     internal void Draw(PlayerFigures figures, PlayerFigure figure, PlayerModel model, in FigureShot shot, UiRect frame, UiRect clip,
-        ushort ground = 0)
+        Rgba tint, ushort ground = 0)
     {
         var left = MathF.Max(frame.Left, clip.Left);
         var top = MathF.Max(frame.Top, clip.Top);
@@ -53,7 +54,7 @@ internal sealed class CharacterFigureRenderer(GL gl, UIRenderer ui)
         shader.SetUniform(_cutoff, PlayerFigure.HoleAlpha);
         try
         {
-            DrawParts(figures, figure, model, shot.ToCanvas(frame.Center, frame.Size.Y));
+            DrawParts(figures, figure, model, tint, shot.ToCanvas(frame.Center, frame.Size.Y));
             if (ground != 0) DrawGround(ground, shot.ToCanvas(frame.Center, frame.Size.Y));
         }
         finally
@@ -66,15 +67,15 @@ internal sealed class CharacterFigureRenderer(GL gl, UIRenderer ui)
         }
     }
 
-    private void DrawParts(PlayerFigures figures, PlayerFigure figure, PlayerModel model, in Matrix4x4 toCanvas)
+    private void DrawParts(PlayerFigures figures, PlayerFigure figure, PlayerModel model, Rgba tint, in Matrix4x4 toCanvas)
     {
         figure.Drape(model, 0f, ArmorLook.None);
         foreach (var part in PlayerModel.AllParts)
         {
             var matrix = model.GetPartMatrix(part, Eye, FacingYaw, 0f) * toCanvas;
-            if (figures.BodyOf(figure, part, ArmorLook.None) is { } body) ui.DrawMesh(body, matrix, Rgba.White, figure.Skin, srgb: true);
+            if (figures.BodyOf(figure, part, ArmorLook.None) is { } body) ui.DrawMesh(body, matrix, tint, figure.Skin, srgb: true);
             foreach (var layer in figure.Layers)
-                if (layer.Meshes.Parts.TryGetValue(part, out var mesh)) ui.DrawMesh(mesh, matrix, Rgba.White, layer.Texture, srgb: true);
+                if (layer.Meshes.Parts.TryGetValue(part, out var mesh)) ui.DrawMesh(mesh, matrix, tint, layer.Texture, srgb: true);
         }
     }
 

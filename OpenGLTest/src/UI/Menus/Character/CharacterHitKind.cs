@@ -14,6 +14,8 @@ public enum CharacterHitKind
     EyewearSide,
     EyeColors,
     ClosedEye,
+    /// <summary>The part of the body whose scars are listed.</summary>
+    ScarRegion,
     Scrollbar,
     /// <summary>A part of the color picker (<see cref="CharacterHit.Part"/>).</summary>
     Picker,
@@ -21,6 +23,8 @@ public enum CharacterHitKind
     Part,
     /// <summary>The button that gives a piece its own colors back.</summary>
     DefaultColor,
+    /// <summary>The button that takes every scar off.</summary>
+    ClearScars,
     Randomize,
     Reset,
     Save,

@@ -65,6 +65,7 @@ internal sealed class PlayerFigure : IDisposable
         _glStateChanged = glStateChanged;
         _skins[(int)EyeLids.Open] = PaintSkin(EyeLids.Open);
         var layers = new List<Layer>();
+        var scars = ScarPaint.Of(look);
         foreach (var slot in PlayerLook.Slots)
         {
             var style = LookStyles.Of(look, slot);
@@ -72,8 +73,10 @@ internal sealed class PlayerFigure : IDisposable
             var meshes = meshesOf(style, look);
             if (meshes.Parts.Count == 0) continue;
             var (color, accent) = LookStyles.ColorsOf(look, slot);
-            layers.Add(new Layer(slot, WithOwnSkirt(model, meshes), TextureLoader.Upload(gl,
-                LookTint.Apply(model.TexturePixels, color, accent), model.TextureWidth, model.TextureHeight, srgb)));
+            var texture = LookTint.Apply(model.TexturePixels, color, accent);
+            if (slot == LookSlot.Nose) texture = scars?.CarryOnto(model, texture) ?? texture;
+            layers.Add(new Layer(slot, WithOwnSkirt(model, meshes),
+                TextureLoader.Upload(gl, texture, model.TextureWidth, model.TextureHeight, srgb)));
         }
         Layers = [.. layers];
         HeadParts = Array.FindAll(PlayerModel.HeadParts, part => part == "Head" || layers.Exists(layer => layer.Meshes.Parts.ContainsKey(part)));

@@ -52,6 +52,12 @@ only the draft the preview wears: SAVE writes the look and the settings file, RE
   for each iris; ON starts from the present one, or from the left eye's last one of this visit) and CLOSED EYE (NONE / LEFT /
   RIGHT; without NONE for eyes that wink, where it is the eye that winks). For eyes that are drawn shut both rows are disabled
   (`CharacterChoice.IsOpen`) and the color card says why. The tiles' well starts under them. The same class has the quiet line that says socks are hidden under pants that cover the legs.
+- **SCARS** lists the scars of one region at a time (`ScarRegion`: the row FACE / TORSO / ARMS / LEGS, `CharacterView.Region`). Its tiles
+  are switches: a click puts a scar on, in place of another kind on the same place, or takes it off (`Scars.Toggle`). Each is a
+  close-up of its place (`FigureShot.Tile(Scar)`, the scar in the middle) with that scar alone and nothing over it
+  (`CharacterCategories.ForTile`), under the place's name (`ScarPlaces`). One that a scar of another place is in the way of is
+  dimmed, says which and takes no click (`CharacterOption.InTheWay`). The line over the tiles names a worn scar of the region that the
+  clothes hide (`ScarCover`). The card at the right has CLEAR SCARS; RANDOMIZE gives few characters one or two.
 - **What the picker colors** (`CharacterParts`, from the worn style): the piece, its accent, or both, in which case two small tabs
   replace the card's heading (SHOES | `accentName`). Eyes and mouths are colored by their accent only (the iris, the lips);
   with two eye colors the tabs are LEFT EYE | RIGHT EYE, the wearer's. A nose,

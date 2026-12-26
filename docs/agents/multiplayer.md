@@ -235,16 +235,17 @@ holds it (stale entries cost a few bytes); the decoder refuses every malformed p
 past the palette count, a state flag other than 0 or 1, a placed cell past the chunk, truncation anywhere) as `InvalidDataException` and compacts the
 cells with `ChunkBlocks.FromDense`, so a decoded snapshot never carries a duplicate or unused id.
 
-**Character looks (version 219).** `ClientHello` ends with the player's `PlayerLook` (`GameSettings.Look`,
-`PlayerLookCodec`: a style id of at most `PlayerLook.MaxStyleLength` bytes per slot, a byte per color and three more for a picked one, then the body, the bust, the eyewear's side and the closed eye). The server
+**Character looks (version 220).** `ClientHello` ends with the player's `PlayerLook` (`GameSettings.Look`,
+`PlayerLookCodec`: a style id of at most `PlayerLook.MaxStyleLength` bytes per slot, a byte per color and three more for a picked one, a count of at most `PlayerLook.MaxScars` scars and their ids, then the body, the bust, the eyewear's side and the closed eye). The server
 keeps it on `ServerPlayer.Look` for the whole session, since only the main menu edits a look, and tells it once:
 `PlayerSessions.ShareLooks` sends `PlayerLooks` (122, server to clients: a count, then a player id and look each) with
 everyone present to the joiner and with the joiner to everyone else, before the first `PlayerList` that names them, so
 nobody is ever drawn in the default look first. The client keeps them by id in `PlayerLookMirror` (`ClientMirror.Looks`),
 from which `SyncRemotePlayers` dresses each `RemotePlayer` it makes, and forgets whoever a player list no longer names
 (the list names everybody online, near or far). A style id the reader lacks is kept and shown as its slot's default; text
-that is no id (`PlayerLook.IsStyleId`), a length out of bounds or a truncated look is a malformed frame, read before the
-player exists, so its sender is dropped without having joined. A client's own `PlayerLooks` or second hello is ignored.
+that is no id (`PlayerLook.IsStyleId`), a length or a count of scars out of bounds or a truncated look is a malformed frame, read before the
+player exists, so its sender is dropped without having joined. Of scars that
+exclude each other the look itself takes only the first. A client's own `PlayerLooks` or second hello is ignored.
 Tests: `PlayerLookCodecTests`, `PlayerLookServerTests`, `NetworkEntitySyncTests`.
 
 **Lanterns (protocol 46).** `LanternOpen` names a positive selected instance in the acting player's own inventory
