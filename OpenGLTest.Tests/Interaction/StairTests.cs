@@ -100,8 +100,9 @@ public sealed class StairTests : IDisposable
     [Fact]
     public void AViewerFacingBlockFacesBackAtItsPlacer()
     {
-        var chests = BlockType.Types.Values.Where(t => t.FacesViewer).ToArray();
+        var chests = BlockType.Types.Values.Where(t => t is { FacesViewer: true, WallBlockId: 0 }).ToArray();
         Assert.NotEmpty(chests);
+        // One with a wall variant (a sign) hangs along the wall it is put on instead
         for (var facing = 0; facing < 4; facing++)
         {
             // The player looks along the facing's axis, so the block's front points back along the opposite one

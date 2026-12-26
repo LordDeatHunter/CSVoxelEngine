@@ -52,9 +52,9 @@ public sealed class RawOreCost
 
     /// <summary>The quern recipes that grind a raw ore: an item input (an ore chunk). A block input (stone into its
     /// pebbles, cobblestone into gravel) is building stone, not ore, and neither is an input ground into something
-    /// water wets (grain into flour, which becomes dough).</summary>
+    /// water wets (grain into flour, which becomes dough) or a mix only a machine stamps (black powder).</summary>
     internal static IEnumerable<CrushRecipe> OreCrushes =>
-        ContentRegistry.CrushRecipes.Where(r => ItemRegistry.IsItem(r.InputId)
+        ContentRegistry.CrushRecipes.Where(r => ItemRegistry.IsItem(r.InputId) && !r.MachineOnly
                                                 && ContentRegistry.QuenchRecipeForInput(r.ResultId) == null);
 
     private Cost Walk(ushort id)

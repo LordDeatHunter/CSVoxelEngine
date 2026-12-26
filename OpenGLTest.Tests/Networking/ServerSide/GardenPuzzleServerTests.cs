@@ -120,6 +120,11 @@ public sealed class GardenPuzzleServerTests : IDisposable
     public void ABodyOnTheServerFallsThroughAWrongTileAndLightsTheSafePathForEverybody()
     {
         var (alice, bob, player, site, room) = Round<SafePath>(static _ => true);
+        // The garden's own garrison comes for a body that only stands there
+        player.Creative = true;
+        // Out of the room: where he joined he would fall through a tile and hold it open
+        Assert.True(_server.Server.TryGetPlayer(bob.Server!.Value.PlayerId, out var friend));
+        friend.Position += new Vector3(0f, 0f, 30f);
         var wrong = Enumerable.Range(0, room.Pieces.Count).First(i => !room.Answer.Contains(i));
         StandOn(wrong);
         _server.TickUntil(() => CellOf(site, room.Pieces[wrong][0]).Block == BlockType.Air, "a wrong tile held");

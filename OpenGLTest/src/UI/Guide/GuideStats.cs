@@ -53,7 +53,10 @@ public static class GuideStats
         if (item.Bow != null) return "bow";
         if (Mines(item)) return "tool " + Mining.ToolKindsOf(item)[0];
         if (Mining.IsWeapon(item)) return "weapon";
-        return item.IsThrowable ? "thrown" : null;
+        if (item.Guard != null) return "shield";
+        if (item.IsThrowable) return "thrown";
+        // What is left of the things that wear out is compared by what it does: hoes with hoes
+        return item.MaxDurability > 0 ? "used " + item.GetType().Name : null;
     }
 
     private static bool Mines(Item item) => item.IsTool && Mining.ToolKindsOf(item).Count > 0;
