@@ -344,8 +344,10 @@ public sealed class ZoneLadderTests
                 ? Combat.VersusTool(Combat.PunchDamage(item), ent.ToolFactor(item)) / Mining.PunchGapSeconds(item, 1f)
                 : WeaponPace.DamagePerSecond(item) * ent.ToolFactor(item));
         }
-        foreach (var weapon in new[] { "copper_sword", "copper_axe" })
-            Assert.True(Seconds(weapon) is >= 25f and <= 100f, $"{weapon}: {Seconds(weapon):0} s");
+        // Hitting without a pause; the axe is the answer to a tree, yet still no matter of a few blows
+        Assert.True(Seconds("copper_sword") is >= 25f and <= 100f, $"copper sword: {Seconds("copper_sword"):0} s");
+        Assert.True(Seconds("copper_axe") >= 15f, $"copper axe: {Seconds("copper_axe"):0} s");
+        Assert.True(Seconds("copper_axe") < Seconds("copper_sword"), $"copper axe: {Seconds("copper_axe"):0} s");
 
         var drop = WeaponPace.DamagePerSecond(ContentRegistry.RequireItem("heartwood_cudgel"));
         Assert.True(drop < WeaponPace.DamagePerSecond(ContentRegistry.RequireItem("bronze_sword")));

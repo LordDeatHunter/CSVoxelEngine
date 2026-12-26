@@ -135,7 +135,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   from a metal plate; ChainArmorTests:
                                #   armor from chain with a second input, each set's blows), the volcano
                                #   map's underground-only chests (VolcanoMapLootTests), the pyramid map's drop outside pyramids only
-                               #   (PyramidMapLootTests) (flat); Models/ holds the held models' tips, glow masks and a
+                               #   (PyramidMapLootTests), the forest ent's drops being an oak's (ForestEntLootTests) (flat); Models/ holds the held models' tips, glow masks and a
                                #   blossom's petals (HeldPetalTests);
                                #   Blocks/ holds the per-id tables and WideIdRegistryTests (a registry past
                                #   the byte range, meshed, saved and streamed)
@@ -697,6 +697,7 @@ tools/                                # asset generators: models, animation clip
                                       #   USER_TODO.md
   generate-forest-ent-model.py        # deterministic forest_ent .bbmodel, clips, skin and glow mask; USER_TODO.md
   generate-heartwood-cudgel.py        # the Heartwood Cudgel item sprite; USER_TODO.md
+  generate-fang-dagger-sprite.py      # the Fang Dagger item sprite, drawn row by row; USER_TODO.md
   garden_boss_kit.py                  # the garden bosses' palettes, painters, shapes and shared props (roots, boulders); not run by itself
   generate-breaking-basalt-art.py     # placeholder tiles of the arena deck's two warning stages
   generate-volcano-mob-models.py      # deterministic cinder_knight and ashcaller .bbmodels and skins on the cave
@@ -755,7 +756,7 @@ tools/                                # asset generators: models, animation clip
   generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots
-  generate-frost-lands-art.py         # the frost lands' placeholder art: the fur pelt tile, the fur gear, claw dagger and hearth stone sprites
+  generate-frost-lands-art.py         # the frost lands' placeholder art: the fur pelt tile, the fur gear and hearth stone sprites
   generate-emissive-masks.py          # the placeholder emissive masks (blocks_emissive/, items_emissive/), each picked from
                                       #   its texture's own texels by a rule (warm, bright, vivid, bluish); USER_TODO.md; --check
   generate-volcano-waystone-textures.py # stone, carved glyphs and crystal tiles for all five realms; --check

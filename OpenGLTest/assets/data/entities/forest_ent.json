@@ -6,12 +6,13 @@
   "deathSfx": "ent_death",
   // The forest's hidden boss (ForestEnt): it sleeps as one of the oaks until somebody strikes it. Fought before the
   // battle tower's roof, so its pool lies under the Skeleton King's; a second and later player near it as it wakes add to it
-  // (GardenBossConfig). Dry wood: fire burns it harder, and an axe bites twice as deep, knocking chips off it.
+  // (GardenBossConfig). Dry wood: fire burns it harder, and an axe, the tool
+  // for a tree, bites three and a half times as deep, knocking chips off it.
   "blood": { "color": [150, 104, 58] },
   "hp": 560,
   "boss": true,
   "weakTo": ["burning"],
-  "toolDamage": { "axe": 2 },
+  "toolDamage": { "axe": 3.5 },
   "toolSfx": "hit_wood",
   "thornProof": true,
   "loot": "forest_ent",

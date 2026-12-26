@@ -6,7 +6,7 @@ The skeleton, the battle tower with its king, the forest ent and the sandworm bo
 
 Ambiently, `SkeletonRattle` (`src/Entities/TowerMobs/`, ticked by `World`, its timer an `AmbientCallTimer`) plays a random `skeleton_rattle_N` clip every
 12-35 s (`AudioConfig`) from the nearest live skeleton within 24 blocks of the camera, positionally. A landed hit plays a `skeleton_hit` clip and a killing one a `skeleton_death` clip, via
-`Mob.HitSoundGroup`/`DeathSoundGroup` (the entity file's `hitSfx`/`deathSfx`, see "Mob sounds" in `entities.md`) read by `MobStrikes.ShowLandedHit`.
+`Mob.HitSoundGroup`/`DeathSoundGroup` (the entity file's `hitSfx`/`deathSfx`, see "Mob sounds" in `entities.md`) read by `MobStrikes.ShowLandedHit`; the king's hits play the heavier `skeleton_king_hit`.
 
 The battle tower's undead (`BT-3`): one `Skeleton` class (`src/Entities/TowerMobs/`), a
 `RealmMob` like the hell and sky mobs but with no realm base, run by `SkeletonManager` (`src/Simulation/Tower/`) on the
@@ -561,7 +561,7 @@ cave mobs) came after it.
 ### Forest ent
 
 A hidden surface boss, fought before the tower's roof: an oak of the ordinary forest that is no oak. `ForestEnt`
-(`src/Entities/Ents/`, `forest_ent.json`, hp 560, `weakTo` burning, `toolDamage` axe x2, tuning `ForestEntConfig`) is a `GardenBoss` without a hall:
+(`src/Entities/Ents/`, `forest_ent.json`, hp 560, `weakTo` burning, `toolDamage` axe x3.5, tuning `ForestEntConfig`) is a `GardenBoss` without a hall:
 the ground marks, their wire, the roots and boulders posed from them and the cues are that body's (see "Lost Garden bosses" in
 `realm-mobs.md`), while its fight (`EntFight`) is its own, since `GardenFight` needs walls.
 
@@ -606,9 +606,10 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
   thrown), applied in `MobStrikes.StrikeMob` (`EntityType.ToolFactor`), so singleplayer and a server agree. A factor above 1
   also plays the file's `toolSfx` and knocks chips of the mob's `blood` color off it (`JuiceConfig.ToolChip*`; the striker's
   own view, like the hit sparks).
-- **Balance**: its pool and blows are a fair hard fight in copper-tier gear (leather armor, a copper sword or axe).
+- **Balance**: its pool and blows are a fair hard fight in copper-tier gear (leather armor, a copper sword or axe). Hit without
+  a pause it falls to a copper sword in about 40 s and to a copper axe in about 19 s, the tool for the job.
 - **Reward**: always the **Heartwood Cudgel** (a copper-tier blade; a hit may root its target, `onHit` with a `chance`),
-  oak logs and acorns; the quest `forest_ent` on "Starting out".
+  oak logs, planks, bark and acorns, nothing past what an oak gives (`ForestEntLootTests`); the quest `forest_ent` on "Starting out".
 - **Show**: `EntEffects` (`Particles/Collapse/`), from struck marks and cues, on singleplayer and a client. Sounds `ent_creak`,
   `ent_split`, `ent_roar`, `ent_rustle`, `ent_hit`, `ent_death` (`tools/sfx-patches/`). It has no music of its own.
 - **Model**: `tools/generate-forest-ent-model.py`: the clips `dormant`, `rise`, `settle`, `idle`, `walk`, the attacks, `rage`,

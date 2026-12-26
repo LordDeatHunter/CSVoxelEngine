@@ -2,7 +2,7 @@
   "name": "Skeleton King",
   "description": "The lord of a battle tower's roof, raised by the ritual at its altar.",
   "lore": "He guards what he was buried with, and among it his own jaw, which grips finer work than any vise. His ground marks warn of every heavy blow: watch the floor, not the crown.",
-  "hitSfx": "skeleton_hit",
+  "hitSfx": "skeleton_king_hit",
   "deathSfx": "skeleton_death",
   "music": "skeleton_king",
   // The battle tower's roof boss, raised once per tower by the altar ritual (BT-6).

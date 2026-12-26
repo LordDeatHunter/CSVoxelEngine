@@ -240,7 +240,8 @@ and takes about eight to ten of its own to kill the player; one kit below loses 
 more blows to kill), two below falls in a few blows; a kit above is comfortable; a boss takes 60-120 s of hitting with
 its zone's kit. The armor sets total (pieces and set bonus) leather 12, lead 16, bronze 22, silver 27, iron 34, steel 44
 and magmasteel 58; the swords run tin 9, copper 11, lead 12, bronze 15, silver 18, iron 22, steel 27, vulcanite
-(`bleeding_edge`) 32, magmasteel 38, with the primitive daggers at 7-8, the bows bow 10, webshot 12 and the antler bow (magmasteel tier) 22 for each of its two
+(`bleeding_edge`) 32, magmasteel 38, with the daggers flint 6, obsidian 7, crab claw 7.5 and copper 10 (a small step, a very
+small one, then metal's larger one, both a hit and a second: `ProgressionLadderTests`), the bows bow 10, webshot 12 and the antler bow (magmasteel tier) 22 for each of its two
 arrows, so a draw of it is worth an average magmasteel swing (`BowShotTests`), and every tier's pickaxe and axe clearing hardness
 at least 15% faster than the one below (an ore breaks in 1-3 s with the weakest pickaxe that mines it). Mobs scale on
 top of their base by depth (`CaveDifficulty`), hell layer (`LayerDifficulty`), sky zone (`SkyDifficulty`) and the
