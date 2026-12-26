@@ -32,6 +32,7 @@ internal struct EntityInstance
     /// <summary>The champion aura: rgb its linear color, a its strength.</summary>
     internal Vector4 ChampionAura;
 
-    /// <summary>x the hit flash; yzw unused.</summary>
+    /// <summary>x the hit flash; yzw the biome tint less white (what <c>uBiomeTint</c> is to a plain draw), so 0 is
+    /// untinted.</summary>
     internal Vector4 Look;
 }

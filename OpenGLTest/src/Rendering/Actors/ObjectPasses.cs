@@ -36,8 +36,8 @@ internal sealed class ObjectPasses
     // The drops the camera pass draws this frame (reused; cleared after the draw so it holds no drop between frames)
     private readonly List<ItemDrop> _visibleDrops = new(256);
 
-    // The falling cubes of the pass being drawn, one instanced draw per block
-    private readonly EntityInstanceBatch _fallingCubes = new();
+    // The falling cubes or debris chips being drawn, one instanced draw per mesh
+    private readonly EntityInstanceBatch _cubes = new();
 
     // A drop's draw stays inside this box about its position, with room for a stuck thrown weapon's model and its
     // offset tip
@@ -275,23 +275,12 @@ internal sealed class ObjectPasses
             // The cube is centered on its own origin, like the primed TNT above
             var model = Matrix4x4.CreateTranslation(block.Position);
             var light = _owner.LightAt(block.Position);
-            _fallingCubes.Add(mesh, _owner.AtlasTexture, light.Glows, new EntityInstance
+            _cubes.Add(mesh, _owner.AtlasTexture, light.Glows, new EntityInstance
             {
                 Model = model, Mvp = model * viewProj, LightAlpha = new Vector4(light.Sun, light.Block, light.Tint, 1f),
             });
         }
-        if (_fallingCubes.GroupCount == 0) return;
-
-        _owner.WorldShader.Use();
-        _owner.BindEntityTextures(mirror);
-        _owner.SetInstanced(true);
-        for (var i = 0; i < _fallingCubes.GroupCount; i++)
-        {
-            _owner.SetDrawEmissive(_fallingCubes.StateOf(i).Glows);
-            _fallingCubes.DrawGroup(i, _owner.EntityInstances);
-        }
-        _owner.SetInstanced(false);
-        _fallingCubes.Clear();
+        DrawCubes(mirror);
     }
 
     /// <summary>
@@ -303,11 +292,7 @@ internal sealed class ObjectPasses
     {
         if (camera == null || debris.Count == 0) return;
 
-        _owner.WorldShader.Use();
-        _owner.BindWorldTextures();
-
         var viewProj = camera.GetViewProjection();
-
         foreach (var cube in debris)
         {
             var mesh = cube.Look switch
@@ -320,18 +305,33 @@ internal sealed class ObjectPasses
             if (mesh == null) continue;
 
             var model = cube.ModelMatrix;
-
-            _owner.SetDrawUniforms(model, model * viewProj, MathUtils.Clamp01(cube.Alpha), _owner.LightAt(cube.Position));
+            var light = _owner.LightAt(cube.Position);
             // One cached cube per block id serves every cell, so a tinted chip's color rides
-            // the per-draw uniform (white for an untinted block, whose mesh sets no bit 4)
-            _owner.WorldShader.SetUniform(_owner.LocBiomeTint, cube.DrawTint);
-            mesh.Render();
+            // its record (white for an untinted block, whose mesh sets no bit 4)
+            _cubes.Add(mesh, _owner.AtlasTexture, light.Glows, new EntityInstance
+            {
+                Model = model, Mvp = model * viewProj,
+                LightAlpha = new Vector4(light.Sun, light.Block, light.Tint, MathUtils.Clamp01(cube.Alpha)),
+                Look = new Vector4(0f, cube.DrawTint.X - 1f, cube.DrawTint.Y - 1f, cube.DrawTint.Z - 1f),
+            });
         }
+        DrawCubes(mirror: false);
+    }
 
-        // Shader.SetUniform writes to the bound program, so this reset is only valid here,
-        // with worldShader still bound; it keeps uBiomeTint white unless a tinted draw is in
-        // flight, for the plain draws that follow (toppling tree, drops, entities)
-        _owner.WorldShader.SetUniform(_owner.LocBiomeTint, Vector3.One);
+    // Draws the cubes gathered in the batch, one instanced draw per mesh, and empties it
+    private void DrawCubes(bool mirror)
+    {
+        if (_cubes.GroupCount == 0) return;
+        _owner.WorldShader.Use();
+        _owner.BindEntityTextures(mirror);
+        _owner.SetInstanced(true);
+        for (var i = 0; i < _cubes.GroupCount; i++)
+        {
+            _owner.SetDrawEmissive(_cubes.StateOf(i).Glows);
+            _cubes.DrawGroup(i, _owner.EntityInstances);
+        }
+        _owner.SetInstanced(false);
+        _cubes.Clear();
     }
 
     /// <summary>
