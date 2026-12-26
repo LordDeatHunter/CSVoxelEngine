@@ -24,6 +24,9 @@ internal sealed class ArcaneScreenKit(UIRenderer ui)
     /// <summary>The side of an orb as drawn, in texels: an orb item's own sprite size.</summary>
     internal const float OrbTexels = 32f;
 
+    /// <summary>The room an aspect's icon has in a small well or beside a line of text, in texels.</summary>
+    internal const float IconTexels = 16f;
+
     // The spell table's slate and brass and the Codex Arcana's paper and ink (tools/generate-circle-screen-art.py)
     internal static readonly Rgba SlateDark = new(34, 36, 49);
     internal static readonly Rgba SlateLight = new(115, 122, 146);
@@ -99,8 +102,8 @@ internal sealed class ArcaneScreenKit(UIRenderer ui)
         var size = OrbTexels * _scale;
         if (InventoryOrbLedger.IdOf(OrbItem.Filled(orb)) is { } id)
             _ui.DrawIdIcon(Snap(center), size, id, 0f, time, tint);
-        else if (_ui.AspectIcons.Of(orb.Aspect) is var glyph and not 0)
-            _ui.DrawTexture(Snap(center), new Vector2(16f * _scale), glyph, tint);
+        else
+            _ui.AspectIcons.Draw(orb.Aspect, Snap(center), IconTexels * _scale, tint);
     }
 
     internal void Dot(Vector2 at, float texels, Rgba color) => _ui.DrawRect(Snap(at), new Vector2(texels * _scale), color);

@@ -302,13 +302,16 @@ fused ones (`steam`, `magma`, `mud`, `blizzard`, `plasma`, `tempest`, `crystal`,
 color of each is the table in `tools/arcana_art_common.py` (`ASPECTS`, `FUSED`, sRGB hex), the same table the code
 uses, and every sprite's ramp is five fixed swatches around it (`ramp`).
 
-**Aspect glyphs.** `assets/textures/arcana/aspects/<name>.png`, 16x16 RGBA with hard alpha, one per name, written by
-`tools/generate-arcana-aspect-icons.py` from hand-placed pixel maps. One family: a body of at most 14x14 texels lit
-from the top left, inside a one-texel contour of one shared ink (`arcana_art_common.INK`), so a glyph reads on a dark
-panel, on parchment and over the world; each has its own silhouette and they stay apart in gray. Draw them like
-the status effect icons (the ui program, `Nearest`), at a whole multiple of 16 where the layout allows: 32 px is
-the intended HUD and circle size, 16 px still reads, and a fractional size (the effect icons' 28 px) drops texel
-columns unevenly. They are not tinted: the color is in the file.
+**Aspect icons.** `assets/textures/arcana/aspects/<name>.png`, 32x32 RGBA with hard alpha, one per name, written by
+`tools/generate-arcana-aspect-icons.py` with the brush of `tools/arcana_emblem_brush.py`. Each is a small object or scene
+(a kettle under its steam, a boot stuck in mud, a weight that split the ground), a body of about 28x28 texels with a
+fixed palette of its own around the aspect's main color, lit from the top left. The contour is a dark tone of that color
+and a lighter one where the light meets it, never black, so an icon reads on the book's paper and on the dark panels
+alike, and each has its own silhouette. They are not tinted: the color is in the file.
+Every page draws them with `AspectIconTextures.Draw(aspect, center, room)`, never by a size of its own: `AspectIconLayout`
+takes the largest whole number of window pixels per texel the room holds, on whole pixels, or the half-size picture
+(filtered on load, 16 px) where not one fits, so no texel is dropped or doubled at any GUI scale
+(`AspectIconLayoutTests`). The held book draws them in the world at three icon texels to a page texel (`BookPagePass`).
 
 **Orb sprites.** `assets/textures/items/orb_empty.png`, `orb_<name>.png` for all 27 names, `greater_orb_empty.png` and
 `greater_orb_<name>.png` for the 17 aspects, 32x32 each, written by `tools/generate-arcana-orbs.py`. Every orb is the

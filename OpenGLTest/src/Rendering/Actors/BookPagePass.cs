@@ -11,6 +11,7 @@ using VoxelEngine.Magic.Book;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Posing;
 using VoxelEngine.Rendering.Overlays;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.Rendering.Actors;
 
@@ -32,7 +33,7 @@ internal sealed class BookPagePass : IDisposable
     private const int BurstBase = 2;
     private const int BurstFrames = 4;
     private const int AspectBase = BurstBase + BurstFrames;
-    private const int AspectTexels = 16;
+    private const int BurstTexels = 16;
 
     // The page block's top face, and how far over it each thing is drawn so nothing fights its depth
     private const float PageTop = 4f;
@@ -45,6 +46,8 @@ internal sealed class BookPagePass : IDisposable
     private const float PictureLeft = -36f;
     private const float PictureTop = 21f;
     private const float Corner = 9f;
+    // A risen aspect icon's side: three of its texels to one of the page's
+    private const float AspectSize = AspectIconLayout.Texels / 3f;
 
     private readonly GL _gl;
     private readonly RenderManager _owner;
@@ -96,8 +99,8 @@ internal sealed class BookPagePass : IDisposable
     private static byte[] BurstFrame(int frame)
     {
         var layer = new byte[Layer * Layer * 4];
-        for (var y = 0; y < AspectTexels; y++)
-        for (var x = 0; x < AspectTexels; x++)
+        for (var y = 0; y < BurstTexels; y++)
+        for (var x = 0; x < BurstTexels; x++)
         {
             float dx = x - 7.5f, dy = y - 7.5f;
             var distance = MathF.Sqrt(dx * dx + dy * dy);
@@ -163,11 +166,11 @@ internal sealed class BookPagePass : IDisposable
         {
             if (!_aspectLayers.TryGetValue(aspects[i].Aspect.Id, out var layer)) continue;
             // Each icon leaves the foot of the picture and comes to rest over the lines under it, drifting a little
-            var size = MathUtils.Lerp(4f, 9f, eased);
+            var size = MathUtils.Lerp(4f, AspectSize, eased);
             var x = PictureLeft + 16f + (i - (aspects.Count - 1) * 0.5f) * 11f;
             var y = MathUtils.Lerp(-12f, -17f, eased) + MathF.Sin(time * 2.1f + i * 1.7f) * 0.5f * eased;
             var height = z + MathUtils.Lerp(0.2f, 6f, eased);
-            const float uv = (float)AspectTexels / Layer;
+            const float uv = (float)AspectIconLayout.Texels / Layer;
             _batch.Quad(frame, new Vector3(x - size * 0.5f, y - size * 0.5f, height), new Vector3(x - size * 0.5f, y + size * 0.5f, height),
                 new Vector3(x + size * 0.5f, y + size * 0.5f, height), new Vector3(x + size * 0.5f, y - size * 0.5f, height),
                 new Vector2(0f, uv), Vector2.Zero, new Vector2(uv, 0f), new Vector2(uv, uv), Rgba.White, (ushort)layer);
@@ -241,7 +244,7 @@ internal sealed class BookPagePass : IDisposable
         var color = Rgba.FromFloat(MathF.Min(1f, linear.X), MathF.Min(1f, linear.Y), MathF.Min(1f, linear.Z), 1f);
         var center = new Vector3(PictureLeft + 16f, PictureTop - 16f, PageTop + Lift * 2f + burst * 5f);
         var half = MathUtils.Lerp(8f, 14f, burst);
-        const float uv = (float)AspectTexels / Layer;
+        const float uv = (float)BurstTexels / Layer;
         _batch.Quad(frame, center + new Vector3(-half, -half, 0f), center + new Vector3(-half, half, 0f),
             center + new Vector3(half, half, 0f), center + new Vector3(half, -half, 0f),
             new Vector2(0f, uv), Vector2.Zero, new Vector2(uv, 0f), new Vector2(uv, uv), color, (ushort)(BurstBase + index));

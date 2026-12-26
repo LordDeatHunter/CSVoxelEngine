@@ -14,7 +14,7 @@ file: no randomness and no image library, so re-running reproduces every file by
 
 The book lies open in the model's XY plane, its pages facing +Z, the spine along Y, at twice the texel density of the
 other held models (one model unit is one texel, 128 to the block in the hand: Magic/Book/BookPose.cs holds the same
-numbers), so the ink the game draws on a page (a 32x32 icon, the 16x16 aspect glyphs) lands texel on texel:
+numbers), so the ink the game draws on a page (the 32x32 picture) lands texel on texel:
   pages   x 2..38 (left: -38..-2), y -24..24, top at z 4
   covers  x 2..42, y -26..26, z -2..0; the spine between them
 The left page keeps its upper 32x32 square (PICTURE) free of ink: the scanned thing's picture is drawn there.

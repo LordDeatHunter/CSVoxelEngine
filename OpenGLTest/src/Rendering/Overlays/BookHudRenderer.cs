@@ -28,7 +28,8 @@ internal sealed class BookHudRenderer(UIRenderer ui)
     private const float CardTextLeft = 78f;
     private const float CardPadding = 16f;
     private const string LearnedTitle = "ASPECT LEARNED";
-    private const float AspectIcon = 22f;
+    private const float AspectIcon = 32f;
+    private const float LearnedIcon = 54f;
     private const float AspectGap = 12f;
 
     private static readonly Rgba FillTrack = new(20, 16, 14, 200);
@@ -88,8 +89,7 @@ internal sealed class BookHudRenderer(UIRenderer ui)
         ui.Bevel.Raised(card, Bevels.PanelOpaque);
         ui.DrawRect(new Vector2(card.Left + 8f, card.Center.Y), new Vector2(4f, card.Size.Y - 16f), color);
         var iconCenter = new Vector2(card.Left + 16f + 26f, card.Center.Y);
-        if (ui.AspectIcons.Of(orb.Aspect) is var icon and not 0)
-            ui.DrawTexture(iconCenter, new Vector2(48f), icon);
+        ui.AspectIcons.Draw(orb.Aspect, iconCenter, LearnedIcon);
         var textLeft = card.Left + CardTextLeft;
         ui.DrawTextCenteredY(LearnedTitle, textLeft, card.Center.Y - 14f, ui.CountScale, color);
         using (ui.UseFont(UiFont.Body))
@@ -116,8 +116,7 @@ internal sealed class BookHudRenderer(UIRenderer ui)
         var rowY = top + AspectIcon * 0.5f;
         foreach (var amount in aspects.Amounts)
         {
-            if (ui.AspectIcons.Of(amount.Aspect) is var icon and not 0)
-                ui.DrawTexture(new Vector2(x + AspectIcon * 0.5f, rowY), new Vector2(AspectIcon), icon);
+            ui.AspectIcons.Draw(amount.Aspect, new Vector2(x + AspectIcon * 0.5f, rowY), AspectIcon);
             var text = Amount(amount.Amount);
             ui.DrawTextCenteredY(text, x + AspectIcon + 3f, rowY, scale, amount.Tier == 2 ? ColorOf(amount.Aspect) : Rgba.White);
             x += AspectIcon + 3f + ui.MeasureTextWidth(text, scale) + AspectGap;

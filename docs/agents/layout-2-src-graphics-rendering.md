@@ -1052,7 +1052,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   moved half a stack at a time; a class's idle lists capped on all threads together
       Overlays/                # drawn over the scene: the UI pass (UiPasses, UIRenderer and its page renderers, the text cache), the damage vignette, the
                                #   selection outline and mining pop, and the world-space healthbars, damage numbers, notice pips and particles
-        AspectIconTextures.cs  # the aspect icons as UI textures, by aspect id
+        AspectIconTextures.cs  # the aspect icons as UI textures with their half-size pictures, and the one Draw every page uses
         BookHudRenderer.cs     # the Codex Arcana's HUD: prompt and fill bar, moment hint, learned card, the look label's
                                #   aspects line
         Book/                  # the books' pages (namespace VoxelEngine.Rendering.Overlays.Book)

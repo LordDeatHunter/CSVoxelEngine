@@ -802,10 +802,12 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `models/item/field_guide.png` and the menu's book `textures/arcana/book/guide.png`, all from
   `tools/generate-field-guide-art.py`: the Codex Arcana's shapes in olive bark with vine cords and a green leaf. Redraw any
   of them by hand and take it out of the generator. Keep the sizes, and the menu sheet's page places (the text is laid on them).
-- [ ] **Aspect glyphs** — `arcana/aspects/<name>.png` (27 files, 16x16, hard alpha), drawn as pixel maps inside
-  `tools/generate-arcana-aspect-icons.py` (ramps in `tools/arcana_art_common.py`). Redraw any of them by hand and
-  delete its map from the generator. Keep: 16x16, a body within the inner 14x14, the one-texel ink contour
-  (`#18121E`), light from the top left, the aspect's main color as the dominant one, a silhouette of its own.
+- [ ] **Aspect icons** — `arcana/aspects/<name>.png` (27 files, 32x32, hard alpha), drawn in
+  `tools/generate-arcana-aspect-icons.py` (brush: `tools/arcana_emblem_brush.py`). Redraw any of them by hand and
+  delete its function from the generator. Keep: 32x32 at real 32x32 detail, a body of about 28x28 that may touch the
+  outermost texels only with a tip, light from the top left, the aspect's main color dominant, a silhouette of its own,
+  and a contour in a dark tone of the icon's own color (lighter on the lit side, never black) that reads on both the
+  book's paper (`#DECDAC`) and the dark panels (`#26222C`).
 - [ ] **Orbs** — `items/orb_empty.png`, `items/orb_<name>.png` (27), `items/greater_orb_empty.png`,
   `items/greater_orb_<name>.png` (17), their masks under `items_emissive/` and `arcana/orb_fill.png` (5 frames of
   32x32), all from `tools/generate-arcana-orbs.py` (interiors are pixel maps in the script). Redraw by hand and
