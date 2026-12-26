@@ -22,8 +22,8 @@ internal static class GuideLayout
     private const float ListTop = 40f;
     private const float CellHeight = 16f;
     private const float RowHeight = 19f;
-    private const float PlanTop = 62f;
-    private const float PlanSide = 40f;
+    private const float PlanTop = 58f;
+    private const float PlanHeight = 49f;
     private const float SliderY = 112f;
     private const float SliderX = Right + 16f;
     private const float SliderWidth = 60f;
@@ -58,18 +58,8 @@ internal static class GuideLayout
         return Math.Clamp(row, 0, Math.Max(0, (count + columns - 1) / columns - SlotsOf(section) / columns));
     }
 
-    /// <summary>One cell of the plan of a <paramref name="size"/>-block structure, seen from above with its front at the
-    /// foot of the page.</summary>
-    public static UiRect PlanCell(Vector2 canvas, int right, int back, int size)
-    {
-        var side = MathF.Floor(MathF.Min(13f, PlanSide / size));
-        var left = Right + (PageWidth - side * size) * 0.5f;
-        var top = PlanTop + (PlanSide - side * size) * 0.5f;
-        return BookMenuLayout.Texels(canvas, left + right * side, top + (size - 1 - back) * side, side, side);
-    }
-
-    /// <summary>The foot of the plan, under its front row.</summary>
-    public static Vector2 PlanFoot(Vector2 canvas) => BookMenuLayout.Point(canvas, Right + PageWidth * 0.5f, PlanTop + PlanSide + 1f);
+    /// <summary>The room a structure's plan is drawn in (<see cref="PlanPose.Fit"/>), and dragged in to turn it.</summary>
+    public static UiRect Plan(Vector2 canvas) => BookMenuLayout.Texels(canvas, Right, PlanTop, PageWidth, PlanHeight);
 
     public static UiRect Slider(Vector2 canvas) => BookMenuLayout.Texels(canvas, SliderX, SliderY, SliderWidth, 4f);
 
@@ -89,7 +79,7 @@ internal static class GuideLayout
     public static UiRect NotesButton(Vector2 canvas) => BookMenuLayout.Texels(canvas, Right + 64f, ButtonY, 28f, 13f);
 
     /// <summary>What <paramref name="point"/> lands on; the plan's controls only answer while <paramref name="planOpen"/>,
-    /// the slider also only while the plan itself is shown.</summary>
+    /// the slider and the plan also only while the plan itself is shown.</summary>
     public static GuideHit HitAt(Vector2 point, Vector2 canvas, GuideView view, bool planOpen)
     {
         for (var i = 0; i < GuideCatalog.Sections.Count; i++)
@@ -104,6 +94,7 @@ internal static class GuideLayout
         if (view.ShowsNotes) return default;
         var track = Slider(canvas);
         var reach = new UiRect(track.Center, track.Size + new Vector2(8f, 9f) * BookMenuLayout.Scale(canvas));
-        return reach.Contains(point) ? new GuideHit(GuideHitKind.Slider, LayerAt(canvas, point.X, pattern.Size)) : default;
+        if (reach.Contains(point)) return new GuideHit(GuideHitKind.Slider, LayerAt(canvas, point.X, pattern.Size));
+        return Plan(canvas).Contains(point) ? new GuideHit(GuideHitKind.Plan) : default;
     }
 }

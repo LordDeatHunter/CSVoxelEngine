@@ -593,6 +593,9 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
             case "layer":
                 book.Menu.Guide.ShowLayer(row - 1);
                 break;
+            case "turn":
+                book.Menu.Guide.DragPlan(new Vector2(row, 0f));
+                break;
             case "notes":
                 book.Menu.Guide.ShowsNotes = !book.Menu.Guide.ShowsNotes;
                 break;

@@ -10,7 +10,8 @@ namespace VoxelEngine.UI.Guide;
 
 /// <summary>
 /// The guide pages' state, GL-free and the same in both books: the open section, its search, the list it gives and what is
-/// chosen in it, and the plan's chosen layer. <c>GuideInput</c> writes it and <c>GuidePageRenderer</c> draws it.
+/// chosen in it, and how far up and from where the plan is shown. <c>GuideInput</c> writes it and <c>GuidePageRenderer</c>
+/// draws it.
 /// </summary>
 internal sealed class GuideView
 {
@@ -36,8 +37,11 @@ internal sealed class GuideView
     /// <summary>The entry on the right page, or null for none yet.</summary>
     public GuideEntry? Chosen => _chosen[(int)Section];
 
-    /// <summary>The layer of the chosen structure's plan, 0 on the ground.</summary>
+    /// <summary>The top layer of the chosen structure's plan that is shown, 0 on the ground; those under it are too.</summary>
     public int Layer { get; private set; }
+
+    /// <summary>How the plan is turned.</summary>
+    public PlanPose Pose { get; private set; } = PlanPose.Start;
 
     /// <summary>Whether a structure's page shows its notes instead of its plan.</summary>
     public bool ShowsNotes { get; set; }
@@ -91,11 +95,16 @@ internal sealed class GuideView
         if (GuideCatalog.Of(GuideSection.Multiblocks).FirstOrDefault(e => e.Id == pattern.Anchor.Id) is { } entry) Choose(entry);
     }
 
-    /// <summary>Shows a layer of the chosen structure's plan, held to the ones it has.</summary>
-    public void ShowLayer(int layer) => Layer = Math.Clamp(layer, 0, Math.Max(0, (Chosen?.Pattern?.Size ?? 1) - 1));
+    /// <summary>Shows the chosen structure's plan up to <paramref name="layer"/>, held to the ones it has.</summary>
+    public void ShowLayer(int layer) => Layer = Math.Clamp(layer, 0, LastLayer);
+
+    /// <summary>Turns the plan by a drag of <paramref name="texels"/> of the book.</summary>
+    public void DragPlan(Vector2 texels) => Pose = Pose.Dragged(texels);
+
+    private int LastLayer => (Chosen?.Pattern?.Size ?? 1) - 1;
 
     /// <summary>The wheel over the open book at <paramref name="pointer"/>: the list on the left page, the text or the plan's
-    /// layer on the right.</summary>
+    /// top layer on the right.</summary>
     public void Scroll(Vector2 pointer, Vector2 canvas, int steps)
     {
         if (pointer.X < canvas.X * 0.5f) Row = GuideLayout.ClampRow(Section, Row - steps, Listed.Count);
@@ -110,7 +119,8 @@ internal sealed class GuideView
     private void TopOfPage()
     {
         Line = 0;
-        Layer = 0;
+        Layer = LastLayer;
+        Pose = PlanPose.Start;
         HasMoreLines = false;
         ShowsNotes = false;
     }

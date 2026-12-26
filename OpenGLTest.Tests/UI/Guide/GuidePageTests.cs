@@ -11,7 +11,8 @@ using Xunit;
 namespace VoxelEngine.Tests.UI.Guide;
 
 /// <summary>
-/// The guide's pages: every control is hit where it is drawn, a list and a plan never scroll past their ends, and a page
+/// The guide's pages: every control is hit where it is drawn, a list and a plan never scroll past their ends, a plan opens
+/// whole and stays in its room however it is turned, and a page
 /// tells what the player knows and nothing else: bars measure against known things alone, makers and leavings that are
 /// not known are never named, and only the Codex Arcana adds aspects and deeper texts.
 /// </summary>
@@ -67,6 +68,7 @@ public sealed class GuidePageTests
             }
             Assert.Equal(GuideHitKind.ShowInWorld, Hit(GuideLayout.ShowButton(canvas).Center).Kind);
             Assert.Equal(GuideHitKind.Notes, Hit(GuideLayout.NotesButton(canvas).Center).Kind);
+            Assert.Equal(GuideHitKind.Plan, Hit(GuideLayout.Plan(canvas).Center).Kind);
             for (var layer = 0; layer < pattern.Size; layer++)
                 Assert.Equal(new GuideHit(GuideHitKind.Slider, layer), Hit(GuideLayout.Knob(canvas, layer, pattern.Size).Center));
         }
@@ -83,6 +85,7 @@ public sealed class GuidePageTests
         Assert.False(GuideView.IsPlanOpen(view.Chosen, Inventory.Empty()));
         Assert.Equal(GuideHitKind.None, GuideLayout.HitAt(GuideLayout.ShowButton(Canvases[0]).Center, Canvases[0], view, planOpen: false).Kind);
         Assert.Equal(GuideHitKind.None, GuideLayout.HitAt(GuideLayout.Slider(Canvases[0]).Center, Canvases[0], view, planOpen: false).Kind);
+        Assert.Equal(GuideHitKind.None, GuideLayout.HitAt(GuideLayout.Plan(Canvases[0]).Center, Canvases[0], view, planOpen: false).Kind);
     }
 
     [Fact]
@@ -104,10 +107,53 @@ public sealed class GuidePageTests
         view.Refresh(KnowingAll());
         Assert.Equal(0, view.Row);
         view.Choose(view.Listed[0]);
-        view.Scroll(right, canvas, 100);
+        // It opens with every layer shown
         Assert.Equal(view.Chosen!.Pattern!.Size - 1, view.Layer);
         view.Scroll(right, canvas, -100);
         Assert.Equal(0, view.Layer);
+        view.Scroll(right, canvas, 100);
+        Assert.Equal(view.Chosen!.Pattern!.Size - 1, view.Layer);
+    }
+
+    [Fact]
+    public void ADraggedPlanStaysInItsRoomAndIsNeverSeenFromBelow()
+    {
+        var room = GuideLayout.Plan(Canvases[0]).Size;
+        var tops = GuideCatalog.Of(GuideSection.Multiblocks).Select(e => e.Pattern!.Size).Distinct().ToList();
+        Assert.NotEmpty(tops);
+        var pose = PlanPose.Start;
+        for (var i = 0; i < 200; i++)
+        {
+            pose = pose.Dragged(new Vector2(7f, i % 50 < 25 ? 9f : -9f));
+            foreach (var size in tops)
+            {
+                var toRoom = pose.Fit(room, size);
+                foreach (var x in (int[])[0, size - 1])
+                foreach (var y in (int[])[0, size - 1])
+                foreach (var z in (int[])[0, size - 1])
+                {
+                    // The build's own corner beyond the middle of its corner cell
+                    var center = PlanPose.CellCenter(x, y, z, size);
+                    var corner = Vector3.Transform(center * (size / (size - 1f)), toRoom);
+                    Assert.True(MathF.Abs(corner.X) <= room.X * 0.5f + 0.01f && MathF.Abs(corner.Y) <= room.Y * 0.5f + 0.01f, $"{pose}: {corner}");
+                }
+                Assert.True(Vector3.TransformNormal(Vector3.UnitY, toRoom).Z > 0f);
+            }
+        }
+    }
+
+    [Fact]
+    public void APlanOpensWithItsFrontToTheReaderAndADragCarriesItAlong()
+    {
+        var room = new Vector2(100f);
+        // Toward the reader is +z, and the first row of a structure is its front
+        float Depth(PlanPose pose, int back) => Vector3.Transform(PlanPose.CellCenter(0, 0, back, 2), pose.Fit(room, 2)).Z;
+        Assert.True(PlanPose.Start.ShowsFront);
+        Assert.True(Depth(PlanPose.Start, 0) > Depth(PlanPose.Start, 1));
+
+        float FrontX(PlanPose pose) => Vector3.Transform(PlanPose.FrontFoot(2), pose.Fit(room, 2)).X;
+        Assert.True(FrontX(PlanPose.Start.Dragged(new Vector2(4f, 0f))) > FrontX(PlanPose.Start));
+        Assert.True(FrontX(PlanPose.Start.Dragged(new Vector2(-4f, 0f))) < FrontX(PlanPose.Start));
     }
 
     [Fact]

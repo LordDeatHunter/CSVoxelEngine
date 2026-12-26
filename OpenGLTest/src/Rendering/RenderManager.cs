@@ -368,7 +368,7 @@ public class RenderManager : IDisposable
     /// with its face highlight and the crack overlay.</summary>
     internal SelectionPasses Selection { get; private set; }
 
-    /// <summary>The outline of the structure a held book shows in the world.</summary>
+    /// <summary>The structure a held book shows in the world: its outlines and its ghost blocks.</summary>
     internal GhostPass Ghost { get; private set; }
 
     /// <summary>The station draws of the entity pass: the food on a campfire, the quern tops,

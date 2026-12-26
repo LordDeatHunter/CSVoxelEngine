@@ -3,9 +3,11 @@
   // visual/field-guide/. On a flat test world: "held" and "behind", the bark book open in the hand; "blocks_empty" and
   // "creatures_empty", a section with nothing in it yet; "multiblocks_gray" and "multiblock_locked", the structures before
   // their blocks were obtained; "notice", the line that tells of a find; "block", "weapon", "tool" and "creature", a page of
-  // each kind with its bars; "search"; "plan_layer_1" and "plan_layer_2", an unlocked plan through its slider; "ghost_*", the
-  // outline following the look, fixed on the brick at 0 21 -3, half built with one wrong block, gone without the book in
-  // hand, and the page that stops it; "codex_*", the same pages in the Codex Arcana: a studied item's aspects and deeper
+  // each kind with its bars; "search"; "plan_whole", "plan_turned" and "plan_layer_1", an unlocked plan in 3D as it opens,
+  // dragged round, and down to its ground layer; "plan_shell_*", the alloy furnace's, whole and up to its small optional
+  // middle; "ghost_*", the outline following the look, fixed on the brick at 0 21 -3 with the missing blocks as ghost
+  // blocks, half built with one wrong block outlined red, gone without the book in hand, and the page that stops it (run it
+  // once more with a night VOXEL_TIME: the ghost blocks must not go black); "codex_*", the same pages in the Codex Arcana: a studied item's aspects and deeper
   // text, one still to be studied, a structure's notes and the four tabs.
   "testWorld": { "floor": { "top": 20 } },
   "steps": [
@@ -86,10 +88,26 @@
     { "op": "screenshot", "name": "structure_notice" },
     { "op": "book", "action": "guide", "page": "multiblocks", "item": "mud_brick_kiln" },
     { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "plan_whole" },
+    { "op": "book", "action": "turn", "row": -40 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "plan_turned" },
+    { "op": "book", "action": "turn", "row": 40 },
+    { "op": "book", "action": "layer", "row": 1 },
+    { "op": "wait", "seconds": 0.4 },
     { "op": "screenshot", "name": "plan_layer_1" },
+    { "op": "book", "action": "close" },
+    { "op": "select", "slot": 2 },
+    { "op": "give", "block": "alloy_bricks", "count": 1 },
+    { "op": "select", "slot": 1 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "book", "action": "guide", "page": "multiblocks", "item": "alloy_furnace" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "plan_shell_whole" },
     { "op": "book", "action": "layer", "row": 2 },
     { "op": "wait", "seconds": 0.4 },
-    { "op": "screenshot", "name": "plan_layer_2" },
+    { "op": "screenshot", "name": "plan_shell_layer_2" },
+    { "op": "book", "action": "guide", "page": "multiblocks", "item": "mud_brick_kiln" },
     { "op": "setblock", "pos": [0, 21, -3], "block": "mud_bricks" },
     { "op": "look", "yaw": -90, "pitch": -25 },
     { "op": "book", "action": "show" },

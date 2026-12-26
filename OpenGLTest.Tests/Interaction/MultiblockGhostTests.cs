@@ -9,9 +9,9 @@ using Xunit;
 namespace VoxelEngine.Tests.Interaction;
 
 /// <summary>
-/// The outline a book shows of a multiblock: it follows the look until it is fixed, grows right, up and away from the
-/// player, judges every cell against the world, and a build that fills it is one the structure really forms from. Also
-/// the pattern behind it: what the book counts is what the layers hold.
+/// The multiblock a book shows in the world: it follows the look until it is fixed, grows right, up and away from the
+/// player, judges every cell against the world, shows what is missing as blocks once it is fixed, and a build that fills
+/// it is one the structure really forms from. Also the pattern behind it: what the book counts is what the layers hold.
 /// </summary>
 public sealed class MultiblockGhostTests
 {
@@ -81,8 +81,8 @@ public sealed class MultiblockGhostTests
             _world.Clear();
             var ghost = Fixed(pattern, forward);
             Assert.Contains(ghost.Cells(Read), c => c.State == GhostCell.Missing);
-            foreach (var (cell, state) in ghost.Cells(Read).ToList())
-                if (state == GhostCell.Missing) _world[cell] = pattern.Anchor.MultiblockSourceId;
+            foreach (var spot in ghost.Cells(Read).ToList())
+                if (spot.State == GhostCell.Missing) _world[spot.Cell] = spot.Wanted;
             Assert.All(ghost.Cells(Read), c => Assert.Equal(GhostCell.Done, c.State));
 
             // The picked corner is on the front, at the left: a click on it from where the player stood finds the volume
@@ -103,8 +103,34 @@ public sealed class MultiblockGhostTests
         _world[(10, 5, 10)] = ContentRegistry.RequireBlock("water").Id;
         Assert.Equal(GhostCell.Missing, ghost.Cells(Read).Single(c => c.Cell == (10, 5, 10)).State);
         // The finished structure fills it too
-        foreach (var (cell, _) in ghost.Cells(Read).ToList()) _world[cell] = pattern.Anchor.MultiblockPartId;
+        foreach (var spot in ghost.Cells(Read).ToList()) _world[spot.Cell] = pattern.Anchor.MultiblockPartId;
         Assert.All(ghost.Cells(Read), c => Assert.Equal(GhostCell.Done, c.State));
+    }
+
+    [Fact]
+    public void OnlyAFixedBuildShowsItsMissingBlocksAsBlocks()
+    {
+        var pattern = Patterns.First(p => p.Materials.Any(m => m.Optional > 0));
+        _world[(10, 5, 10)] = pattern.CellAt(0, 0, 0).Id;
+        _world[(10, 6, 10)] = ContentRegistry.RequireBlock("dirt").Id;
+        _world[(10, 7, 10)] = ContentRegistry.RequireBlock("water").Id;
+
+        var ghost = new MultiblockGhost();
+        ghost.Show(pattern);
+        ghost.Follow((10, 5, 10), Vector3.UnitX);
+        Assert.All(ghost.Cells(Read), spot => Assert.Equal(GhostLook.Outline, spot.Look));
+
+        Assert.True(ghost.Fix());
+        var spots = ghost.Cells(Read).ToDictionary(spot => spot.Cell);
+        Assert.Equal(GhostLook.None, spots[(10, 5, 10)].Look);
+        // Neither inside another block nor under water could a ghost block be seen
+        Assert.Equal(GhostLook.Outline, spots[(10, 6, 10)].Look);
+        Assert.Equal(GhostLook.Outline, spots[(10, 7, 10)].Look);
+        var others = spots.Values.Where(spot => spot.Cell is not (10, _, 10)).ToList();
+        Assert.All(others, spot => Assert.Equal(spot.State == GhostCell.Missing ? GhostLook.Block : GhostLook.None, spot.Look));
+        // The inside, which may stay empty, asks for nothing
+        var shown = others.Count(spot => spot.Look == GhostLook.Block);
+        Assert.Equal(pattern.Materials.Sum(m => m.Required) - 3, shown);
     }
 
     [Fact]

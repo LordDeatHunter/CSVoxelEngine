@@ -1,5 +1,8 @@
+using System;
 using System.Numerics;
+using Silk.NET.OpenGL;
 using VoxelEngine.Content.Shapes;
+using VoxelEngine.Data;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Guide;
@@ -9,13 +12,14 @@ using static VoxelEngine.Rendering.Overlays.Book.BookPageKit;
 namespace VoxelEngine.Rendering.Overlays.Book;
 
 /// <summary>
-/// A structure's page as a plan: what it does, the blocks it takes, one layer of it seen from above with its front at the
-/// foot of the page, and the slider that goes through the layers from the ground up, as the wiki shows it. A structure
-/// whose blocks were not all obtained shows only its name and what is asked. Render thread only.
+/// A structure's page as a plan: what it does, the blocks it takes, and the blocks themselves in 3D, which a drag turns
+/// (<see cref="PlanPose"/>), with a slider for the top layer shown, as on the wiki. A structure whose blocks were not all
+/// obtained shows only its name and what is asked. Render thread only.
 /// </summary>
-internal sealed class GuidePlanRenderer(UIRenderer ui, BookPageKit kit)
+internal sealed class GuidePlanRenderer(GL gl, UIRenderer ui, BookPageKit kit)
 {
     private const float MaterialsTop = 38f;
+    private const float OptionalScale = 0.5f;
 
     internal void Draw(GuideView view, GuideEntry entry, bool planOpen, Vector2 canvas, float texel, float time)
     {
@@ -31,7 +35,7 @@ internal sealed class GuidePlanRenderer(UIRenderer ui, BookPageKit kit)
         }
         if (pattern.Anchor.Description is { } use) kit.Wrapped(use, page.Left, top, page.Size.X, SmallPx, Ink);
         DrawMaterials(pattern, page.Left, page.Right, canvas, texel, time);
-        DrawLayer(pattern, view.Layer, canvas, texel, time);
+        DrawStructure(pattern, view, canvas, texel);
         DrawSlider(pattern, view.Layer, canvas, texel);
     }
 
@@ -57,21 +61,35 @@ internal sealed class GuidePlanRenderer(UIRenderer ui, BookPageKit kit)
         }
     }
 
-    private void DrawLayer(MultiblockPattern pattern, int layer, Vector2 canvas, float texel, float time)
+    // The blocks up to the chosen layer in 3D, as their icons draw them, and the mark before the front
+    private void DrawStructure(MultiblockPattern pattern, GuideView view, Vector2 canvas, float texel)
     {
-        for (var back = 0; back < pattern.Size; back++)
-        for (var right = 0; right < pattern.Size; right++)
+        var plan = GuideLayout.Plan(canvas);
+        var size = pattern.Size;
+        var toScreen = view.Pose.Fit(plan.Size, size) * UIRenderer.FlipToScreen(plan.Center);
+        gl.Enable(EnableCap.DepthTest);
+        ui.EnsureDepthCleared();
+        ui.DrawMesh(ui.UnitSquare, PlanPose.FrontMark(size) * toScreen, Mark);
+        ui.UiShader.SetUniform(ui.AlphaCutoffLocation, 0.5f);
+        foreach (var (right, up, back) in pattern.Offsets())
         {
-            var cell = pattern.CellAt(right, layer, back);
-            var rect = GuideLayout.PlanCell(canvas, right, back, pattern.Size);
-            ui.DrawRect(rect.Center, rect.Size, Faded);
-            ui.DrawRect(rect.Center, rect.Size - new Vector2(texel), cell.Optional ? Paper : PaperShade);
-            // The inside of a shell may stay empty: its block is drawn small
-            ui.DrawIdIcon(rect.Center, rect.Size.X * (cell.Optional ? 0.4f : 0.78f), cell.Id, 0f, time);
+            if (up > view.Layer) break;
+            var cell = pattern.CellAt(right, up, back);
+            if (ui.BlockCubes.Get(cell.Id) is not { } mesh) continue;
+            var center = PlanPose.CellCenter(right, up, back, size);
+            // The inside of a shell may stay empty: its block is drawn small, on the floor of its cell
+            var scale = cell.Optional ? OptionalScale : 1f;
+            center.Y -= (1f - scale) * 0.5f;
+            ui.DrawMesh(mesh, Matrix4x4.CreateScale(scale) * Matrix4x4.CreateTranslation(center) * toScreen, Rgba.White,
+                ui.AtlasTexture, ui.AtlasIsSrgb);
         }
+        ui.UiShader.SetUniform(ui.AlphaCutoffLocation, 0f);
+        gl.Disable(EnableCap.DepthTest);
+
+        if (!view.Pose.ShowsFront) return;
         using var _ = ui.UseFont(UiFont.Body);
-        var foot = GuideLayout.PlanFoot(canvas);
-        ui.DrawTextCentered("front", foot.X, foot.Y, kit.Px(SmallPx), Faded);
+        var foot = Vector3.Transform(PlanPose.FrontFoot(size), toScreen);
+        ui.DrawTextCentered("front", foot.X, MathF.Min(foot.Y + texel, plan.Bottom - SmallPx), kit.Px(SmallPx), Mark);
     }
 
     private void DrawSlider(MultiblockPattern pattern, int layer, Vector2 canvas, float texel)
@@ -84,7 +102,8 @@ internal sealed class GuidePlanRenderer(UIRenderer ui, BookPageKit kit)
         ui.DrawRect(knob.Center, knob.Size, Ink);
         ui.DrawRect(knob.Center, knob.Size - new Vector2(2f * texel), ui.IsHovered(knob.Center, knob.Size) ? Mark : Paper);
         using var _ = ui.UseFont(UiFont.Body);
-        var name = layer == 0 ? ", on the ground" : layer == pattern.Size - 1 ? ", the top" : "";
-        ui.DrawTextCentered($"Layer {layer + 1} of {pattern.Size}{name}", track.Center.X, track.Bottom + 4f * texel, kit.Px(SmallPx), Ink);
+        var plan = GuideLayout.Plan(canvas);
+        var text = ui.IsHovered(plan.Center, plan.Size) ? "Drag to turn it" : $"Top layer: {layer + 1} of {pattern.Size}";
+        ui.DrawTextCentered(text, track.Center.X, track.Bottom + 4f * texel, kit.Px(SmallPx), Ink);
     }
 }

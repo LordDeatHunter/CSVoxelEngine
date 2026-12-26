@@ -1,8 +1,10 @@
+using System.Numerics;
+
 namespace VoxelEngine.Config;
 
 /// <summary>
-/// HUD and overlay tuning: the selection outline and its pulse, the loading screen, and the
-/// hotbar's name fade, pickup pop and flash.
+/// HUD and overlay tuning: the selection outline and its pulse, a shown structure's ghost blocks, the
+/// loading screen, and the hotbar's name fade, pickup pop and flash.
 /// </summary>
 public static class HudConfig
 {
@@ -28,6 +30,18 @@ public static class HudConfig
 
     /// <summary>Seconds per breath of the selection outline (uPulsePeriod).</summary>
     public const float SelectionPulsePeriodSeconds = 1.6f;
+
+    /// <summary>Opacity of the blocks a structure shown in the world still wants (GhostBlocks).</summary>
+    public const float GhostBlockOpacity = 0.55f;
+
+    /// <summary>The least block light those are drawn with, 0..1, so their own colors show in a cave and at night.</summary>
+    public const float GhostBlockLightFloor = 0.4f;
+
+    /// <summary>The share of their look that is <see cref="GhostBlockColor"/>, which no light touches.</summary>
+    public const float GhostBlockOwnLight = 0.35f;
+
+    /// <summary>The pale color mixed over them, sRGB.</summary>
+    public static readonly Vector3 GhostBlockColor = new(0.72f, 0.86f, 1f);
 
     // Per-second rate the loading screen's shown bar eases toward the real load progress (MathUtils.Damp).
     public const float LoadingProgressDampRate = 6f;

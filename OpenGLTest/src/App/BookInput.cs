@@ -99,6 +99,8 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
     {
         if (!Menu.IsOpen) return;
         Menu.Close();
+        // No release reaches a closed book
+        Guide.EndDrag();
         Program.PlayUi(SfxLibrary.UiCloseGroup);
         if (recapture && Program.ActiveWorld is { } w) Capture(w, false);
     }
@@ -108,9 +110,9 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
         Menu.IsOpen && Program.ActiveWorld is { } w
                     && (HitAt(w, windowPos).Kind is not (BookMenuHitKind.None or BookMenuHitKind.Book or BookMenuHitKind.StudyPlate)
                         || ShowsGuide && Guide.HitAt(w, renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize).Kind
-                            is not (GuideHitKind.None or GuideHitKind.Search));
+                            is not (GuideHitKind.None or GuideHitKind.Search or GuideHitKind.Plan));
 
-    /// <summary>A left press: an item on the study page is picked up, the plan's slider taken.</summary>
+    /// <summary>A left press: an item on the study page is picked up, the plan or its slider taken.</summary>
     internal void HandlePress(Vector2 windowPos)
     {
         if (Program.ActiveWorld is not { IsPlaying: true } w || !Menu.IsOpen) return;
@@ -123,6 +125,7 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
     internal void HandleRelease(Vector2 windowPos)
     {
         if (Program.ActiveWorld is not { IsPlaying: true } w || !Menu.IsOpen) return;
+        if (ShowsGuide && Guide.EndDrag()) return;
         var hit = HitAt(w, windowPos);
         var dragged = Menu.Dragged;
         Menu.Dragged = 0;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using Silk.NET.OpenGL;
 using VoxelEngine.Data;
 using VoxelEngine.Interaction.Ghosts;
 using VoxelEngine.UI;
@@ -17,7 +18,7 @@ namespace VoxelEngine.Rendering.Overlays.Book;
 /// the list, and on the right page the chosen thing (<see cref="GuideEntryRenderer"/>, <see cref="GuidePlanRenderer"/>).
 /// Render thread only.
 /// </summary>
-internal sealed class GuidePageRenderer(UIRenderer ui, BookPageKit kit)
+internal sealed class GuidePageRenderer(GL gl, UIRenderer ui, BookPageKit kit)
 {
     // A structure whose blocks were not all obtained yet: its picture under paper, almost gone
     private static readonly Rgba Veil = Paper.WithAlpha(0.72f);
@@ -26,7 +27,7 @@ internal sealed class GuidePageRenderer(UIRenderer ui, BookPageKit kit)
     private static readonly string[] TabThings = ["block/grass", "item/primitive_pickaxe", "slime", "block/bloomery"];
 
     private readonly GuideEntryRenderer _entry = new(ui, kit);
-    private readonly GuidePlanRenderer _plan = new(ui, kit);
+    private readonly GuidePlanRenderer _plan = new(gl, ui, kit);
     private readonly Dictionary<(int, int), string> _counts = new();
     private ushort[]? _tabIds;
 

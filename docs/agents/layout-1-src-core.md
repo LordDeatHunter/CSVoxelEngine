@@ -49,7 +49,7 @@ OpenGLTest/
                                #   stacked station (anvil, leather table), cursor and look capture, card clicks pick, the close
                                #   rules; connected, predicts and sends the Forge intent
       Book/GhostInput.cs       # the right-click that fixes the structure a held book outlines in the world
-      Book/GuideInput.cs       # the guide pages' input: sections, search, entries, the plan's slider, SHOW IN WORLD
+      Book/GuideInput.cs       # the guide pages' input: sections, search, entries, the plan's slider and turning, SHOW IN WORLD
       BookInput.cs             # both books' menu input: opens it when the hold asks (the Field Guide on any press), tabs, aspect
                                #   and spell picks, the study page's click and drag, the rename field, scrolling, the scan sounds
       GameplayInput.cs         # a playing world's per-frame polled input: key edges, hotbar, right-click chain, pause-gated world update, mining, middle pick;
