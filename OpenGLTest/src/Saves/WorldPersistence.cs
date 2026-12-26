@@ -592,7 +592,9 @@ internal sealed class WorldPersistence
             select MobSaveCodec.Capture(t, t.Ammo, torches: t.Torches));
         mobs.AddRange(from t in HellMobs where !t.IsDead select MobSaveCodec.Capture(t, null));
         mobs.AddRange(from t in SkyMobs where !t.IsDead select MobSaveCodec.Capture(t, null, tier: t.Tier));
-        mobs.AddRange(from t in _world.Wildlife where !t.IsDead select MobSaveCodec.Capture(t, null));
+        // The scarabs a sandworm called are its brood of the moment: the restored worm calls new ones
+        mobs.AddRange(from t in _world.Wildlife where !t.IsDead && t is not GiantScarab { IsSummoned: true }
+            select MobSaveCodec.Capture(t, null));
         // A pharaoh is not saved: its pyramid raises it fresh on its throne when a player comes back
         mobs.AddRange(from t in CaveMobs where !t.IsDead && t is not Pharaoh
             select MobSaveCodec.Capture(t, null, tier: t.Tier));

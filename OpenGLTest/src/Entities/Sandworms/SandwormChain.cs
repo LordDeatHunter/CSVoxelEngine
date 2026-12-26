@@ -95,15 +95,67 @@ public sealed class SandwormChain
         if (index >= 1 && index < _points.Length) _points[index] = center;
     }
 
-    /// <summary>Lets the segments from 1 to <paramref name="last"/> that hang over the sand fall by up to
+    /// <summary>Lets the segments from <paramref name="first"/> to <paramref name="last"/> that hang over the sand fall by up to
     /// <paramref name="drop"/> blocks toward it (<see cref="SandwormPosture.RestOn"/>, <paramref name="ground"/> the sand's
     /// height under each), every link kept at its length. One under the sand stays there.</summary>
-    public void Settle(ReadOnlySpan<float> ground, float drop, int last)
+    public void Settle(ReadOnlySpan<float> ground, float drop, int first, int last)
     {
-        for (var i = 1; i <= last; i++)
+        for (var i = first; i <= last; i++)
         {
             var rest = SandwormPosture.RestOn(ground[i], i);
             if (_points[i].Y > rest) _points[i].Y = MathF.Max(rest, _points[i].Y - drop);
+        }
+        Follow(_points[0]);
+    }
+
+    /// <summary>Bends the segments up to <paramref name="end"/> into the neck of a reared snake under a head that faces
+    /// <paramref name="yaw"/>, as far as <paramref name="weight"/> (0..1) says: back from the head, then steeper and steeper
+    /// down to the sand.</summary>
+    public void Rear(float yaw, int end, float weight)
+    {
+        var back = new Vector3(-MathF.Sin(yaw), 0f, -MathF.Cos(yaw));
+        for (var i = 1; i < end; i++)
+        {
+            var pitch = (SandwormConfig.RearPitchDegrees + (i - 1) * SandwormConfig.RearBendDegrees) * MathF.PI / 180f;
+            var goal = _points[i - 1] + (back * MathF.Cos(pitch) - Vector3.UnitY * MathF.Sin(pitch)) * Links[i];
+            _points[i] = Vector3.Lerp(_points[i], goal, weight);
+        }
+        Follow(_points[0]);
+    }
+
+    /// <summary>Swings the end of the body from segment <paramref name="root"/> on so the last segment comes as near
+    /// <paramref name="goal"/> as it reaches, the root and everything ahead of it left where they are.</summary>
+    public void ReachTail(int root, Vector3 goal)
+    {
+        var last = _points.Length - 1;
+        for (var pass = 0; pass < 4; pass++)
+        {
+            _points[last] = goal;
+            for (var i = last - 1; i > root; i--)
+                _points[i] = _points[i + 1] + ChainFollow.Direction(_points[i] - _points[i + 1], Vector3.UnitY) * Links[i + 1];
+            for (var i = root + 1; i <= last; i++)
+                _points[i] = _points[i - 1] + ChainFollow.Direction(_points[i] - _points[i - 1], Vector3.UnitY) * Links[i];
+        }
+    }
+
+    /// <summary>Lays the body behind the head on the circle round <paramref name="center"/> the head runs (yaw growing), as
+    /// much of it as the head has drawn on by <paramref name="traveled"/> blocks of its way; the rest trails after.</summary>
+    public void Wrap(Vector3 center, float traveled, ReadOnlySpan<float> ground)
+    {
+        var away = new Vector3(_points[0].X - center.X, 0f, _points[0].Z - center.Z);
+        var radius = away.Length();
+        if (radius < Links[1]) return;
+        var yaw = MathF.Atan2(away.X, away.Z);
+        var arc = 0f;
+        for (var i = 1; i < _points.Length; i++)
+        {
+            arc += Links[i];
+            var weight = MathUtils.Clamp01((traveled - arc) / Links[1]);
+            if (weight <= 0f) break;
+            yaw -= 2f * MathF.Asin(MathF.Min(1f, Links[i] / (2f * radius)));
+            var goal = new Vector3(center.X + MathF.Sin(yaw) * radius, SandwormPosture.RestOn(ground[i], i),
+                center.Z + MathF.Cos(yaw) * radius);
+            _points[i] = Vector3.Lerp(_points[i], goal, weight);
         }
         Follow(_points[0]);
     }

@@ -12,6 +12,9 @@ internal sealed class RidgeMove() : SandwormMove(0f)
     public SandRidge? Ridge { get; private set; }
 
     /// <inheritdoc />
+    public override SandwormPhase Phase => SandwormPhase.Ridge;
+
+    /// <inheritdoc />
     public override bool Wants(SandwormBrain brain, in SandwormSenses senses, Vector3 target, float distance) =>
         distance >= SandwormConfig.RidgeMinRange && distance <= SandwormConfig.RidgeMaxRange
         && TakeChance(brain, SandwormConfig.RidgeChance);

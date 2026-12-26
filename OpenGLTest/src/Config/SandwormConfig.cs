@@ -283,6 +283,11 @@ public static class SandwormConfig
     /// TailSlamKnockback back. The worm digs on TailSlamRecoverSeconds later.</summary>
     public const float TailSlamReachBlocks = 7f;
     public const float TailSlamPrimeSeconds = 0.25f;
+    /// <summary>The tail itself: it rises TailRiseBlocks over the marked point, falls on it in the last TailFallSeconds of the
+    /// windup and lies there TailLieSeconds.</summary>
+    public const float TailRiseBlocks = 8f;
+    public const float TailFallSeconds = 0.14f;
+    public const float TailLieSeconds = 0.3f;
     public const float TailSlamWindupSeconds = 0.9f;
     public const float TailSlamRecoverSeconds = 0.5f;
     public const float TailSlamRadius = 2.4f;
@@ -315,6 +320,89 @@ public static class SandwormConfig
     public const float RingLift = 9f;
     public const float RingCooldownSeconds = 14f;
     public const float RingCooldownMinSeconds = 9f;
+
+    /// <summary>The call: from a dig at a target within CallMaxRange, first after CallFirstSeconds of the hunt, the head rears
+    /// CallHeadHeight over the sand (easing at CallRiseRate), drums until CallRoarSeconds, roars, and at CallEmergeSeconds
+    /// CallScarabs giant scarabs dig themselves out of the mounds marked CallMinRadius and CallMaxRadius round its target
+    /// (CallMoundRadius wide, on the sand up to CallMoundSearch blocks over or under the worm's own surface). It
+    /// digs on at CallSeconds. None while more than CallLeftOver of its last brood live; its cooldown falls from
+    /// CallCooldownSeconds to CallCooldownMinSeconds with the worm's fury. The neck rises over RearSeconds, bent
+    /// RearPitchDegrees down behind the head and RearBendDegrees more each segment.</summary>
+    public const float CallMaxRange = 26f;
+    public const float CallFirstSeconds = 13f;
+    public const float CallHeadHeight = 5.5f;
+    public const float CallRiseRate = 5f;
+    public const float CallRoarSeconds = 1.1f;
+    public const float CallEmergeSeconds = 1.7f;
+    public const float CallSeconds = 2.6f;
+    public const int CallScarabs = 3;
+    public const int CallLeftOver = 1;
+    public const float CallMinRadius = 6f;
+    public const float CallMaxRadius = 8.5f;
+    public const float CallMoundRadius = 1.1f;
+    public const int CallMoundSearch = 4;
+    public const float CallCooldownSeconds = 28f;
+    public const float CallCooldownMinSeconds = 20f;
+    public const float RearSeconds = 0.6f;
+    public const float RearPitchDegrees = 15f;
+    public const float RearBendDegrees = 32f;
+
+    /// <summary>The leap: from a dig at a target LeapMinRange..LeapMaxRange off, once a dig at LeapChance and first after
+    /// LeapFirstSeconds, the head draws up to LeapHeadHeight for LeapWindupSeconds, then the body flies LeapFlightSeconds
+    /// through one arc to where the target will be (led by LeapLeadShare of the flight), chomping with its head, and goes under
+    /// there with the dive shockwave.</summary>
+    public const float LeapMinRange = 9f;
+    public const float LeapMaxRange = 22f;
+    public const float LeapChance = 0.5f;
+    public const float LeapFirstSeconds = 8f;
+    public const float LeapHeadHeight = 1.6f;
+    public const float LeapWindupSeconds = 0.8f;
+    public const float LeapFlightSeconds = 1.6f;
+    public const float LeapLeadShare = 0.6f;
+    public const float LeapCooldownSeconds = 13f;
+    public const float LeapCooldownMinSeconds = 8f;
+
+    /// <summary>The quicksand: from a dig at a target QuicksandMinRange..QuicksandMaxRange off, first after
+    /// QuicksandFirstSeconds, the head comes up to QuicksandHeadHeight, swells for QuicksandWindupSeconds and heaves a glob
+    /// at the marked spot, covering QuicksandGlobSpeed blocks a second but in the air QuicksandMinFlightSeconds at least (two enraged, QuicksandSpreadBlocks apart), digging on
+    /// QuicksandRecoverSeconds later. The sand it lands on is soft QuicksandRadius round for QuicksandSeconds: whoever stands
+    /// in it is slowed, again every QuicksandTickSeconds for QuicksandSlowScale of the effect's time. At most QuicksandPools
+    /// are there at once.</summary>
+    public const float QuicksandMinRange = 7f;
+    public const float QuicksandMaxRange = 26f;
+    public const float QuicksandFirstSeconds = 12f;
+    public const float QuicksandHeadHeight = 2.4f;
+    public const float QuicksandWindupSeconds = 1f;
+    public const float QuicksandRecoverSeconds = 0.5f;
+    public const float QuicksandGlobSpeed = 17f;
+    public const float QuicksandMinFlightSeconds = 0.8f;
+    public const float QuicksandSpreadBlocks = 5.5f;
+    public const float QuicksandRadius = 3.2f;
+    public const float QuicksandHeight = 1f;
+    public const float QuicksandSeconds = 9f;
+    public const float QuicksandTickSeconds = 0.3f;
+    public const float QuicksandSlowScale = 0.25f;
+    public const int QuicksandPools = 4;
+    public const float QuicksandCooldownSeconds = 17f;
+    public const float QuicksandCooldownMinSeconds = 11f;
+
+    /// <summary>The coil (enraged only): from a dig at a target CoilMinRange..CoilMaxRange off, first after CoilFirstSeconds,
+    /// the worm runs round its target on the sand at CoilSpeed for CoilSeconds, CoilRadiusBlocks out and drawing in to
+    /// CoilEndRadiusBlocks (easing at CoilRadiusRate), its body the wall: its touch hurts from CoilGraceSeconds on. The ring
+    /// drifts after its target at CoilDriftSpeed and is broken off once that is CoilEscapeBlocks from its center.</summary>
+    public const float CoilMinRange = 3f;
+    public const float CoilMaxRange = 13f;
+    public const float CoilFirstSeconds = 9f;
+    public const float CoilSpeed = 13f;
+    public const float CoilSeconds = 5f;
+    public const float CoilRadiusBlocks = 8f;
+    public const float CoilEndRadiusBlocks = 6.8f;
+    public const float CoilRadiusRate = 2f;
+    public const float CoilGraceSeconds = 0.6f;
+    public const float CoilDriftSpeed = 1.5f;
+    public const float CoilEscapeBlocks = 11f;
+    public const float CoilCooldownSeconds = 22f;
+    public const float CoilCooldownMinSeconds = 14f;
 
     /// <summary>The dive shockwave: where the diving head goes back under, every target on the ground within
     /// DiveShockRadius (and DiveShockHeight over the sand) takes DiveShockDamage and is thrown out; a jump dodges it.</summary>

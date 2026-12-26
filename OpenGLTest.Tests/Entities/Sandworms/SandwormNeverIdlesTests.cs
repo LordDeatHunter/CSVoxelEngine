@@ -67,6 +67,7 @@ public sealed class SandwormNeverIdlesTests
             var worm = new Sandworm(EntityRegistry.Require(Sandworm.EntityName), new Vector3(0f, 59f, 0f), 0f, random.NextSingle);
             worm.Brain.SkipThump();
             worm.Brain.Aggression = 1f - health;
+            worm.Brain.CanCall = true;
             worm.Brain.Enraged = health <= SandwormConfig.EnrageShare;
             var anchor = worm.Position;
             var still = 0f;
@@ -110,7 +111,8 @@ public sealed class SandwormNeverIdlesTests
         for (var i = 1; i < chain.Count; i++) chain.Set(i, new Vector3(0f, ground + 6f, -2.5f * i));
         var heights = new float[chain.Count];
         Array.Fill(heights, ground);
-        for (var time = 0f; time < 2f; time += Dt) SandwormPosture.Shape(chain, SandwormPhase.Dig, heights, Dt);
+        for (var time = 0f; time < 2f; time += Dt) SandwormPosture.Shape(chain,
+            new SandwormStance(SandwormPhase.Dig, time, 0f, Vector3.Zero), heights, Dt);
         for (var i = 1; i < chain.Count; i++)
             Assert.True(chain[i].Y <= SandwormPosture.RestOn(ground, i) + 1f, $"segment {i} hangs at {chain[i].Y}");
     }

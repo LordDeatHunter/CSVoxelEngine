@@ -118,7 +118,11 @@ internal sealed class ThrowAction
         AddProjectiles(_world.Pyramids.Darts);
         if (_skeletons != null) AddProjectiles(_skeletons.Arrows);
         if (_kings != null) AddProjectiles(_kings.Bones);
-        if (_sandworms != null) AddProjectiles(_sandworms.Spits);
+        if (_sandworms != null)
+        {
+            AddProjectiles(_sandworms.Spits);
+            AddProjectiles(_sandworms.Globs);
+        }
         if (_wildlife != null)
         {
             AddProjectiles(_wildlife.Globs);

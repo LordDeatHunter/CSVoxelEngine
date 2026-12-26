@@ -4091,6 +4091,55 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ASandwormsCallReachesTheClientWhoseMirrorBreaksTheSameMoundsOpen()
+    {
+        using var client = Connect("Prey");
+        var feet = client.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
+        Assert.True(_world.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
+        var worm = Assert.Single(_world.Sandworms);
+        // Driven by hand: the test world has no desert to hunt in
+        worm.Brain.SkipThump();
+        worm.Brain.CanCall = true;
+        worm.Brain.Order(SandwormPhase.Call);
+        for (var i = 0; i < 10; i++) worm.Update(0.02f, feet, (_, _) => (feet.Y, true));
+        Assert.Equal(SandwormPhase.Call, worm.Phase);
+        var mounds = new List<Vector3>();
+        ScarabMounds.Collect(worm.SurfacePoint, worm.SurfaceYaw, mounds);
+
+        var inbox = InboxOf(client);
+        var sw = Stopwatch.StartNew();
+        bool Heard() => inbox.Entities?.Exists(e => e.Kind == NetEntityKind.Sandworm && e.Ammo == (int)SandwormPhase.Call) == true;
+        while (sw.Elapsed.TotalSeconds < 5 && !Heard())
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            DrainAll();
+        }
+        Assert.True(Heard(), "the client never heard the call");
+
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
+            var copy = Assert.Single(mirror.Sandworms);
+            Assert.Equal(SandwormPhase.Call, copy.Phase);
+            var seen = new List<Vector3>();
+            for (var t = 0f; t < SandwormConfig.CallSeconds; t += 0.02f)
+            {
+                copy.AnimateMirrorFrame(0.02f, (_, _) => (feet.Y, true));
+                seen.AddRange(copy.SandBursts);
+            }
+            Assert.Equal(mounds.Count, seen.Count);
+            for (var i = 0; i < mounds.Count; i++) Assert.True(Vector3.Distance(mounds[i], seen[i]) < 0.01f);
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+    }
+
+    [Fact]
     public void AClientSeesATowerDoorOpenOnceItsFloorIsCleared()
     {
         using var client = Connect("Climber");

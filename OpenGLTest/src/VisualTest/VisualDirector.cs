@@ -9,6 +9,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
@@ -343,6 +344,14 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 var attack = Enum.Parse<RaptorAttack>(step.Text!, ignoreCase: true);
                 var started = world.BeginRaptorAttack(attack);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} raptor {attack}: {(started ? "started" : "no free galeraptor")}");
+                Advance();
+                break;
+
+            case "sandworm":
+                // Every sandworm starts the named move as soon as it digs
+                var move = Enum.Parse<SandwormPhase>(step.Text!, ignoreCase: true);
+                foreach (var worm in world.Sandworms) worm.Brain.Order(move);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} sandworm {move}");
                 Advance();
                 break;
 

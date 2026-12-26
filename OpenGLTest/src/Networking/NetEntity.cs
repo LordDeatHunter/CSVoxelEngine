@@ -144,6 +144,10 @@ public enum NetEntityKind : byte
 
     // The forest ent (the item field its state, GardenBoss.PackNet); its ground marks go as GardenMark entries too
     ForestEnt = 93,
+
+    // A pool of quicksand a sandworm left (not a mob): its center, and the seconds it has left in thousandths in the
+    // health field
+    Quicksand = 94,
 }
 
 /// <summary>

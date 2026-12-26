@@ -102,6 +102,7 @@ internal sealed class ServerBroadcasts
         var falling = _state.World.Falling;
         var projectiles = _state.World.Projectiles;
         var lures = _state.World.Fishing.Lures;
+        var quicksand = _state.World.Quicksand;
         _entitySeen.Clear();
 
         using var writer = new PacketWriter(NetMessage.EntityList);
@@ -116,7 +117,8 @@ internal sealed class ServerBroadcasts
             wormExtras += worm.Chain.Count - 1;
             if (worm.SendsSurfacePoint) wormExtras++;
         }
-        writer.Write(mobs.Count + wormExtras + drops.Count + primed.Count + falling.Count + projectiles.Count + lures.Count);
+        writer.Write(mobs.Count + wormExtras + drops.Count + primed.Count + falling.Count + projectiles.Count + lures.Count
+                     + quicksand.Count);
         for (var i = 0; i < mobs.Count; i++)
         {
             var mob = mobs[i];
@@ -255,6 +257,11 @@ internal sealed class ServerBroadcasts
             NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Lure, IdFor(lure), lure.Position, 0f, flags,
                 lure.OwnerId, lure.BaitId, lure.Velocity));
         }
+
+        // The sandworm's quicksand has no body of its own to be told apart by: a client takes the whole list each time
+        for (var i = 0; i < quicksand.Count; i++)
+            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Quicksand, i, quicksand[i].Center, 0f,
+                (int)MathF.Round(quicksand[i].Left * 1000f), 0, 0, Vector3.Zero));
 
         _state.Broadcast(writer.ToArray());
         PruneEntityIds();

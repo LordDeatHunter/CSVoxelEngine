@@ -14,6 +14,11 @@ internal static class BodyMotion
 {
     /// <summary>Downward acceleration of every loose body, in blocks/s^2.</summary>
     internal const float Gravity = 28f;
+    /// <summary>The velocity that lobs a body to a point <paramref name="offset"/> away in <paramref name="seconds"/>, under
+    /// <see cref="Gravity"/> alone.</summary>
+    internal static Vector3 Lob(Vector3 offset, float seconds) =>
+        new(offset.X / seconds, offset.Y / seconds + 0.5f * Gravity * seconds, offset.Z / seconds);
+
     /// <summary>The fastest a loose body falls, in blocks/s (negative: down).</summary>
     internal const float TerminalVelocity = -30f;
     /// <summary>How fast friction scrubs the horizontal speed of a body resting on the ground, per second.</summary>

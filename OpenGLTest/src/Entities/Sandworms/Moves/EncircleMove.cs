@@ -15,6 +15,9 @@ internal sealed class EncircleMove() : SandwormMove(0f)
     public SandRing? Ring { get; private set; }
 
     /// <inheritdoc />
+    public override SandwormPhase Phase => SandwormPhase.Circle;
+
+    /// <inheritdoc />
     public override bool Wants(SandwormBrain brain, in SandwormSenses senses, Vector3 target, float distance) =>
         brain.Enraged && distance >= SandwormConfig.RingMinRange && distance <= SandwormConfig.RingMaxRange;
 

@@ -35,6 +35,9 @@ internal sealed class TailSlamMove() : SandwormMove(0f)
     }
 
     /// <inheritdoc />
+    public override SandwormPhase Phase => SandwormPhase.TailSlam;
+
+    /// <inheritdoc />
     public override bool Wants(SandwormBrain brain, in SandwormSenses senses, Vector3 target, float distance)
     {
         if (!_primed) return false;

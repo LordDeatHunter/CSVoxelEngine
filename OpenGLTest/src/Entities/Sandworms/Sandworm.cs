@@ -104,10 +104,11 @@ public sealed class Sandworm : Mob
     public IReadOnlyList<Vector3> SandBursts => _mirror?.Bursts ?? Brain.SandBursts;
 
     /// <summary>Whether the server sends this worm's surfacing point (<see cref="SurfacePoint"/>) to its clients: while
-    /// it digs toward one, and through every set piece laid out from one (a ridge's start, where a tail slam comes down, the
-    /// center of a circle and a ring).</summary>
+    /// it digs toward one, and through every set piece laid out from one (a ridge's start, where a tail slam, a leap or a
+    /// glob comes down, the center of a circle, a ring, a coil and a call's mounds).</summary>
     public bool SendsSurfacePoint =>
         Phase is SandwormPhase.Ridge or SandwormPhase.TailSlam or SandwormPhase.Circle or SandwormPhase.Ring
+            or SandwormPhase.Call or SandwormPhase.Leap or SandwormPhase.Quicksand or SandwormPhase.Coil
         || (Phase == SandwormPhase.Dig && Telegraph > 0f);
 
     /// <summary>Whether this worm is a client's display-only copy of the server's.</summary>
@@ -244,7 +245,7 @@ public sealed class Sandworm : Mob
     {
         Chain.Follow(Position);
         for (var i = 0; i < Chain.Count; i++) _ground[i] = groundAt(Chain[i].X, Chain[i].Z).SurfaceY;
-        SandwormPosture.Shape(Chain, Phase, _ground, deltaTime);
+        SandwormPosture.Shape(Chain, new SandwormStance(Phase, PhaseSeconds, Facing, SurfacePoint), _ground, deltaTime);
     }
 
     /// <summary>

@@ -7,7 +7,7 @@ namespace VoxelEngine.Entities.Sandworms;
 /// <summary>
 /// What a client's copy of the worm knows instead of running the brain: the phase, the head velocity it dead-reckons
 /// along and the point and yaw of the set piece the server sent, and the sand points it works out from them. A ridge, a
-/// ring and a tail slam are laid out from that point and yaw alone, so the copy marks and erupts the very points the
+/// ring, a tail slam and a call's mounds are laid out from that point and yaw alone, so the copy marks and erupts the very points the
 /// server bills. GL-free.
 /// </summary>
 internal sealed class SandwormMirror
@@ -18,6 +18,8 @@ internal sealed class SandwormMirror
     private SandRing? _ring;
     private bool _entered;
     private bool _slamLanded;
+    // A call's mounds have yet to break open; only a call that is telegraphed has any
+    private bool _mounds;
 
     /// <summary>The server's phase.</summary>
     public SandwormPhase Phase { get; private set; } = SandwormPhase.Thump;
@@ -76,9 +78,23 @@ internal sealed class SandwormMirror
         if (_ridge is { Done: true }) _ridge = null;
         _ring?.Tick(deltaTime, _marks, _bursts);
         if (_ring is { Done: true }) _ring = null;
+        BreakMounds();
         if (Phase != SandwormPhase.TailSlam || _slamLanded || PhaseSeconds < SandwormConfig.TailSlamWindupSeconds) return;
         _slamLanded = true;
         _bursts.Add(SurfacePoint);
+    }
+
+    private void BreakMounds()
+    {
+        if (Phase != SandwormPhase.Call)
+        {
+            _mounds = false;
+            return;
+        }
+        _mounds |= Telegraph > 0f && PhaseSeconds < SandwormConfig.CallEmergeSeconds;
+        if (!_mounds || PhaseSeconds < SandwormConfig.CallEmergeSeconds) return;
+        _mounds = false;
+        ScarabMounds.Collect(SurfacePoint, SurfaceYaw, _bursts);
     }
 
     private void Start()

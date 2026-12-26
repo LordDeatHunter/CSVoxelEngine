@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.GardenMobs;
+using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.TowerMobs;
 
 namespace VoxelEngine.Particles.Telegraphs;
@@ -22,6 +23,7 @@ public static class BossGroundMarks
             {
                 case SkeletonKing king: KingGroundMarks.Collect(king, into); break;
                 case MagmaElemental elemental: MagmaGroundMarks.Collect(elemental, into); break;
+                case Sandworm worm: SandwormGroundMarks.Collect(worm, into); break;
                 case GardenBoss boss: GardenGroundMarks.Collect(boss, into); break;
             }
         }

@@ -18,6 +18,9 @@ internal abstract class SandwormMove(float firstCooldown)
     /// <summary>Whether the head stays about where it is while the move runs.</summary>
     public virtual bool Stands => false;
 
+    /// <summary>The phase it begins in, which names it.</summary>
+    public abstract SandwormPhase Phase { get; }
+
     /// <summary>Whether its cooldown is over.</summary>
     public bool IsReady => _cooldown <= 0f;
 
@@ -37,12 +40,12 @@ internal abstract class SandwormMove(float firstCooldown)
     /// <summary>One step of it; true once it is over, and the dig goes on.</summary>
     public abstract bool Step(SandwormBrain brain, float dt, in SandwormSenses senses);
 
+    /// <summary>Called once it is over and the worm digs again.</summary>
+    public virtual void After(SandwormBrain brain, in SandwormSenses senses) { }
+
     /// <summary>Starts its cooldown over, somewhere from <paramref name="calm"/> to <paramref name="furious"/> seconds by
     /// the worm's fury.</summary>
     protected void Rest(SandwormBrain brain, float calm, float furious) => _cooldown = brain.Furious(calm, furious);
-
-    /// <summary>Makes it ready at once.</summary>
-    protected void SkipCooldown() => _cooldown = 0f;
 
     /// <summary>One roll at <paramref name="chance"/> a dig: false for the rest of the dig once it was taken.</summary>
     protected bool TakeChance(SandwormBrain brain, float chance)

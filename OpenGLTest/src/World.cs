@@ -571,6 +571,9 @@ public class World
     /// <summary>The live sandworm boss, if any (plus one playing its death), feeding the entity and shadow passes.</summary>
     public IReadOnlyList<Sandworm> Sandworms => _sandworms?.Worms ?? [];
 
+    /// <summary>The pools of quicksand the sandworm left.</summary>
+    internal IReadOnlyList<QuicksandPool> Quicksand => _sandworms?.Quicksand ?? [];
+
     // Every live mob of every kind, rebuilt once a frame after the mob managers ran
     // (MobDirector.RefreshMobs), so punch, slice, thrown items and healthbars target them all.
     private readonly List<Mob> _mobs = [];
@@ -754,7 +757,10 @@ public class World
             if (EntityRegistry.TryGet(SkeletonKing.EntityName) is { } kingType)
                 _kings = new SkeletonKingManager(kingType, _mobCaps);
             if (EntityRegistry.TryGet(Sandworm.EntityName) is { } wormType)
-                _sandworms = new SandwormManager(wormType, _mobCaps) { ServesClients = serverMode };
+                _sandworms = new SandwormManager(wormType, _mobCaps)
+                {
+                    ServesClients = serverMode, SummonScarab = at => _wildlife?.SummonScarab(at),
+                };
             var bloomType = EntityRegistry.TryGet(OldBloom.EntityName);
             var stagType = EntityRegistry.TryGet(AntleredOne.EntityName);
             if (bloomType != null || stagType != null)

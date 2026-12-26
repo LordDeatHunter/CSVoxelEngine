@@ -339,6 +339,7 @@ internal sealed class ClientMirror
         }
 
         ApplySandwormTargets(entities);
+        ApplyQuicksand(entities);
         ApplyMagmaMarks(entities);
         ApplyGardenMarks(entities);
 
@@ -638,6 +639,18 @@ internal sealed class ClientMirror
             else
                 worm.MirrorTarget(entry.Position, entry.Yaw, Math.Clamp(entry.Health / 1000f, 0f, 1f));
         }
+    }
+
+    private readonly List<QuicksandPool> _quicksand = [];
+
+    // The pools of quicksand a sandworm left, the whole list each snapshot
+    private void ApplyQuicksand(IReadOnlyList<NetEntity> entities)
+    {
+        if (_sandworms == null) return;
+        _quicksand.Clear();
+        foreach (var entry in entities)
+            if (entry.Kind == NetEntityKind.Quicksand) _quicksand.Add(new QuicksandPool(entry.Position, entry.Health / 1000f));
+        _sandworms.MirrorQuicksand(_quicksand);
     }
 
     private readonly List<MagmaMark> _magmaMarks = [];

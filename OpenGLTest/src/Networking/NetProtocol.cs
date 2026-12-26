@@ -765,7 +765,9 @@ public static class NetFraming
     /// stands.
     /// 210: a <see cref="NetEntityKind.SandwormTarget"/> entry carries the yaw its worm's set piece is laid out by (a ridge's
     /// line, a ring's gap) and comes with a ridge too, and the worm's item field the segment its last blow
-    /// struck; an older client would lay the pieces out by the head's own heading.</summary>
+    /// struck; an older client would lay the pieces out by the head's own heading. The worm's call, leap, quicksand and coil phases, and
+    /// <see cref="NetEntityKind.Quicksand"/>, a pool one of its globs left; an older client would show a worm at rest and
+    /// be slowed by nothing it sees.</summary>
     public const int ProtocolVersion = 210;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>

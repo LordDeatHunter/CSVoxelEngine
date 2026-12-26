@@ -22,6 +22,9 @@ internal sealed class SpitMove() : SandwormMove(SandwormConfig.SpitCooldownSecon
     }
 
     /// <inheritdoc />
+    public override SandwormPhase Phase => SandwormPhase.Spit;
+
+    /// <inheritdoc />
     public override bool Wants(SandwormBrain brain, in SandwormSenses senses, Vector3 target, float distance) =>
         distance >= SandwormConfig.SpitMinRange;
 
