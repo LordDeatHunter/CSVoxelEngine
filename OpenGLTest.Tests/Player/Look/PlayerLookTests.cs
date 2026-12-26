@@ -137,7 +137,7 @@ public sealed class PlayerLookTests
         var body = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerPasses.PlayerModelPath));
         var barefoot = PlayerLook.Default.With(LookSlot.Shoes, "none").With(LookColor.Shoes, new Rgba(0, 255, 0));
         var paint = LookStyles.Of(barefoot, LookSlot.Shoes).Paint!.Pixels;
-        var skin = LookTint.Apply(body.TexturePixels, LookStyles.ColorOf(barefoot, LookColor.Skin), LookStyles.ColorOf(barefoot, LookColor.Eyes));
+        var skin = LookTint.Apply(body.TexturePixels, LookStyles.ColorOf(barefoot, LookColor.Skin));
 
         var painted = LookSkin.Paint(body, barefoot);
 
@@ -160,6 +160,36 @@ public sealed class PlayerLookTests
             foreach (var (name, part) in model.Parts)
                 if (body.Parts.TryGetValue(name, out var bone))
                     Assert.True((bone.Pivot - part.Pivot).Length() < 0.001f, $"{slot} {style.Id}: {name} hangs on another joint");
+        }
+    }
+
+    [Fact]
+    public void AnAccentIsDeclaredExactlyWhereTheArtTakesOne()
+    {
+        foreach (var slot in PlayerLook.Slots)
+        foreach (var style in LookStyles.In(slot).SelectMany(style => style.Female is { } female ? new[] { style, female } : [style]))
+        {
+            var takesOne = HasAccentTexels(style.Paint?.Pixels) || HasAccentTexels(style.Model?.TexturePixels);
+            Assert.True(takesOne == style.Accent.HasValue, $"{slot} {style.Name}: accent texels {takesOne}, declared {style.Accent}");
+            Assert.Equal(style.Accent.HasValue, style.AccentName != null);
+        }
+    }
+
+    private static bool HasAccentTexels(byte[]? pixels) => pixels != null && Enumerable.Range(0, pixels.Length / 4)
+        .Any(i => pixels[i * 4] == 0 && pixels[i * 4 + 1] == 0 && pixels[i * 4 + 2] != 0 && pixels[i * 4 + 3] != 0);
+
+    [Theory]
+    [InlineData(LookSlot.Nose)]
+    [InlineData(LookSlot.Ears)]
+    public void AFeatureOfTheFaceNeverSharesAPlaneWithTheHead(LookSlot slot)
+    {
+        var head = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerPasses.PlayerModelPath)).Parts["Head"];
+        foreach (var style in LookStyles.In(slot).Where(style => style.Model != null))
+        {
+            var faces = CoplanarFaces.Of("the head", head, Matrix4x4.Identity)
+                .Concat(CoplanarFaces.Of(style.Name, style.Model!.Parts["Head"], Matrix4x4.Identity)).ToArray();
+            if (CoplanarFaces.Find(faces, touching: true) is var (first, second))
+                Assert.Fail($"{slot} {style.Id}: a face of {first.Part} lies in the plane of one of {second.Part}");
         }
     }
 }

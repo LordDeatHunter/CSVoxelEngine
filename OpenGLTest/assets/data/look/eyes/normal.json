@@ -1,4 +1,7 @@
 {
   "name": "Normal",
-  "order": 0
+  "order": 0,
+  "paint": true,
+  "accent": "#3A5A8C",
+  "accentName": "Iris"
 }

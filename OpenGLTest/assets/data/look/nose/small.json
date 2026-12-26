@@ -1,4 +1,6 @@
 {
   "name": "Small",
-  "order": 0
+  "order": 10,
+  "paint": true,
+  "model": true
 }
