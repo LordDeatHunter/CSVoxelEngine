@@ -12,7 +12,7 @@ namespace VoxelEngine.Tests.WorldGen.Structures;
 /// The ruin rule of a conquered battle tower (<see cref="TowerRuin"/>, BT-8) over the whole box of a few tower shapes: it is a
 /// pure function of the cell, nothing unbreakable survives, nothing outside the tower or on its apron is touched, the ruin is
 /// far lower than the tower and empties every room above the ground floor's dressing, the ground floor's chests stay while every
-/// higher chest goes, and rubble that falls always rests on solid ground.
+/// higher chest goes, rubble that falls always rests on solid ground, and the ruin is made of its biome's stone.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -153,10 +153,38 @@ public sealed class TowerRuinTests
     }
 
     [Theory]
+    [InlineData(Biome.Desert)]
+    [InlineData(Biome.Taiga)]
+    [InlineData(Biome.Frozen)]
+    [InlineData(Biome.Charred)]
+    public void NoPlainStoneIsLeftOfATowerInABiomeWithRockOfItsOwn(Biome biome)
+    {
+        var plain = TowerRubble.For(Biome.Forest);
+        ushort[] gray = [plain.Dressed, plain.Cobble, plain.Loose, plain.Slab, plain.Wall];
+        var floors = StructureRegistry.Of(StructureKind.TowerFloor).Count;
+        // Every floor template takes its turn on the ground floor, whose dressing stays
+        for (var first = 0; first < floors; first++)
+        {
+            var site = TowerSiteFixture.SyntheticSite(StructureRegistry.Of(StructureKind.TowerFloor)[first],
+                StructureRegistry.Of(StructureKind.TowerAltar)[0], first, biome);
+            var ruin = Evaluate(site);
+            var left = new HashSet<ushort>();
+            foreach (var (x, y, z) in ruin.Cells())
+                if (ruin.After(x, y, z) is { } after) left.Add(after);
+            Assert.DoesNotContain(left, id => gray.Contains(id));
+            Assert.Contains(site.Rubble.Dressed, left);
+            Assert.Contains(site.Rubble.Cobble, left);
+            Assert.Contains(site.Rubble.Loose, left);
+            Assert.Contains(site.Rubble.Slab, left);
+        }
+    }
+
+    [Theory]
     [MemberData(nameof(Shapes))]
     public void RubbleOnlyRestsOnSolidGround(int radius, int floors, int turns)
     {
-        var site = TowerSiteFixture.SiteOf(radius, floors, turns);
+        // The desert's, whose loose rubble falls like the plain one's
+        var site = TowerSiteFixture.SiteOf(radius, floors, turns, Biome.Desert);
         var ruin = Evaluate(site);
         var piles = 0;
         foreach (var (x, y, z) in ruin.Cells())

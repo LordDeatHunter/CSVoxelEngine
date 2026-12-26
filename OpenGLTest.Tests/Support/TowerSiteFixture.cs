@@ -18,10 +18,12 @@ public static class TowerSiteFixture
     /// <summary>A tower of <paramref name="radius"/> and <paramref name="floors"/> at <paramref name="turns"/>, off the origin
     /// with a negative coordinate (so floor division and the world offsets are exercised), its floors cycling through the floor
     /// templates at turns 0, 1, 2, 3, ...</summary>
-    public static TowerSite SiteOf(int radius, int floors, int turns) => SiteAt(4611, -2987, 72, radius, floors, turns);
+    public static TowerSite SiteOf(int radius, int floors, int turns, Biome biome = Biome.Forest) =>
+        SiteAt(4611, -2987, 72, radius, floors, turns, biome);
 
     /// <summary><see cref="SiteOf"/>'s tower with its center column and its ground elsewhere.</summary>
-    public static TowerSite SiteAt(int centerX, int centerZ, int groundY, int radius, int floors, int turns)
+    public static TowerSite SiteAt(int centerX, int centerZ, int groundY, int radius, int floors, int turns,
+        Biome biome = Biome.Forest)
     {
         var floorTemplates = StructureRegistry.Of(StructureKind.TowerFloor);
         var altar = StructureRegistry.Of(StructureKind.TowerAltar)[0];
@@ -33,16 +35,17 @@ public static class TowerSiteFixture
             picks[k] = floorTemplates[k % floorTemplates.Count];
             floorTurns[k] = k & 3;
         }
-        return new TowerSite(3, -2, centerX, centerZ, groundY, radius, floors, turns, TowerPalette.For(Biome.Forest), altar, 1, picks, floorTurns);
+        return new TowerSite(3, -2, centerX, centerZ, groundY, radius, floors, turns, biome, altar, 1, picks, floorTurns);
     }
 
     /// <summary>A tower of the smallest radius at a fixed spot, every floor wearing <paramref name="floor"/> and the roof
     /// <paramref name="altar"/>, both at <paramref name="turns"/>.</summary>
-    public static TowerSite SyntheticSite(StructureTemplate floor, StructureTemplate altar, int turns)
+    public static TowerSite SyntheticSite(StructureTemplate floor, StructureTemplate altar, int turns,
+        Biome biome = Biome.Forest)
     {
         var floors = WorldGenerationConfig.TowerMinFloors;
         return new TowerSite(5, 7, 5 * 1536 + 700, 7 * 1536 + 600, 70, WorldGenerationConfig.TowerMinRadius, floors, 0,
-            TowerPalette.For(Biome.Forest), altar, turns, Enumerable.Repeat(floor, floors).ToArray(),
+            biome, altar, turns, Enumerable.Repeat(floor, floors).ToArray(),
             Enumerable.Repeat(turns, floors).ToArray());
     }
 

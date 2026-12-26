@@ -1684,10 +1684,10 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     /// <summary>The share of a ruined tower's ground-floor air columns that get a rubble pile on the ground slab (BT-8).</summary>
     public const float TowerRuinRubbleChance = 0.15f;
 
-    /// <summary>The share of the rubble piles that are gravel rather than cobblestone (BT-8).</summary>
-    public const float TowerRuinGravelShare = 0.4f;
+    /// <summary>The share of the rubble piles that are loose ground (gravel, sand) rather than cobble (BT-8, <c>TowerRubble</c>).</summary>
+    public const float TowerRuinLooseShare = 0.4f;
 
-    /// <summary>The share of a ruined tower's brick cells that crumble to cobblestone rather than stone bricks (BT-8).</summary>
+    /// <summary>The share of a ruined tower's brick cells that crumble to cobble rather than dressed stone (BT-8).</summary>
     public const float TowerRuinCobbleShare = 0.35f;
 
     /// <summary>The largest ground height step from the center a tower site accepts across its disc.</summary>

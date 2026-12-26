@@ -502,11 +502,14 @@ cave mobs) came after it.
   (`WorldGen/Structures/TowerRuin.RuinAt`, GL-free and pure in cell, seed and site, salt `0x5E80`, no cache; it returns a
   packed `StructureCell` or `StructureCell.None` to keep the cell, like `TowerGenerator.CellAt`): each wall column
   keeps a hashed stump (`TowerRuinStumpMinBlocks..MaxBlocks` over the ground slab), every unbreakable cell at or below its
-  stump (the palette bricks, ground slab and foundation included) becomes `stone_bricks` or `cobblestone`
-  (`TowerRuinCobbleShare`), doors, piles and the altar become air, everything above the stump becomes air except floor 0's
+  stump (the palette bricks, ground slab and foundation included) becomes the dressed stone or the cobble
+  (`TowerRuinCobbleShare`) of the site's `TowerRubble`, picked by its biome (sandstone and sand in the desert, frost stone and
+  permafrost in the taiga and the frozen plains, charred bricks and ash in Charred, mossy cobblestone and mud in the jungle, swamp
+  and mangrove, stone bricks, cobblestone and gravel elsewhere), doors, piles and the altar become air, everything above the stump becomes air except floor 0's
   breakable dressing on the ground slab (its chests included), and a `TowerRuinRubbleChance` share of the room's air columns
-  gets a gravel or cobblestone pile at `GroundY + 1`, always on the solid ground slab so no gravel falls; the apron and
-  breakable cells below a stump are kept; no new content id. **The staging** (`Simulation/Tower/TowerCollapse`, built over a box
+  gets a loose (`TowerRuinLooseShare`) or cobble pile at `GroundY + 1`, always on the solid ground slab so no sand or gravel falls; the apron and
+  breakable cells below a stump are kept, their plain stone (the stair's slabs, the walkway, the dressing's cobblestone, slabs and
+  walls) turned to the biome's by `TowerRubble.Weather`. **The staging** (`Simulation/Tower/TowerCollapse`, built over a box
   and a rule delegate, the test seam): a main pass walks layers from the site's `TopY` down to `BottomY` under
   `TowerCollapseScanCellsPerFrame` (shared by every collapsing tower; every cell costs one, a waiting chunk's too, so a pass
   over an unloaded tower never hitches) and the writer's `TowerMaxBlockWritesPerFrame` (shared with the door/pile sweep), so a
@@ -545,7 +548,7 @@ cave mobs) came after it.
   `trauma * dt / 0.7` a frame never builds up). Singleplayer feeds it from the
   writer's `replaced` hook, a client from the cells its journal brings (`ClientMirror.ApplyNetworkBlockChanges`, against
   its mirrored tower records), so the same rule plays the same show with no wire of its own;
-  `visual-examples/tower-collapse.json` (`VOXEL_TIME=147`) films it. Tests: `TowerRuinTests`, `TowerCollapseTests` (top-down,
+  `visual-examples/tower-collapse.json` (`VOXEL_TIME=147`) films it, `tower-ruin-biomes.json` the ruins of a desert and a taiga tower. Tests: `TowerRuinTests`, `TowerCollapseTests` (top-down,
   the per-frame cap, unloaded cells waiting, the save round trip, done is permanent, no body entombed), the
   `TryReplace` and spill cases of `TowerBlockWriterTests`, `TowerRulesTests.ACollapseIsDueOnlyForADefeatedTowerThatHasTrembledOutAndHasNotFinished`,
   the collapse cases of `TowerManagerSaveTests`, `TowerAltarTests.ADefeatedTowerStartsCollapsingAndAnUndefeatedOneNever` and

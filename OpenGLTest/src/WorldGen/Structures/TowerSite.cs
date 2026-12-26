@@ -19,7 +19,7 @@ namespace VoxelEngine.WorldGen.Structures;
 public sealed class TowerSite
 {
     internal TowerSite(int cellX, int cellZ, int centerX, int centerZ, int groundY, int radius, int floors, int turns,
-        TowerPalette palette, StructureTemplate altar, int altarTurns, StructureTemplate[] floorTemplates, int[] floorTurns)
+        Biome biome, StructureTemplate altar, int altarTurns, StructureTemplate[] floorTemplates, int[] floorTurns)
     {
         if (floorTemplates.Length != floors || floorTurns.Length != floors)
             throw new ArgumentException("A tower needs one floor template and one turn per floor.");
@@ -31,7 +31,8 @@ public sealed class TowerSite
         Radius = radius;
         Floors = floors;
         Turns = turns & 3;
-        Palette = palette;
+        Palette = TowerPalette.For(biome);
+        Rubble = TowerRubble.For(biome);
         Altar = altar;
         AltarTurns = altarTurns & 3;
         FloorTemplates = floorTemplates;
@@ -65,6 +66,9 @@ public sealed class TowerSite
 
     /// <summary>The blocks it is built of.</summary>
     public TowerPalette Palette { get; }
+
+    /// <summary>The blocks its ruin is made of once it collapses.</summary>
+    public TowerRubble Rubble { get; }
 
     /// <summary>The dressing template of the roof around the altar.</summary>
     internal StructureTemplate Altar { get; }

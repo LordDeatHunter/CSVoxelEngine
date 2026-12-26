@@ -156,7 +156,7 @@ public static class TowerPlacement
             StructureRegistry.TryPick(StructureKind.TowerFloor, null, SplitMix64.Unit(hash, 8 + k), out floorTemplates[k]);
             floorTurns[k] = (int)(SplitMix64.Mix(hash + 16 + (ulong)k) & 3);
         }
-        return new TowerSite(cellX, cellZ, cx, cz, ground, radius, floors, turns, TowerPalette.For(biome), altar, altarTurns,
+        return new TowerSite(cellX, cellZ, cx, cz, ground, radius, floors, turns, biome, altar, altarTurns,
             floorTemplates, floorTurns);
     }
 

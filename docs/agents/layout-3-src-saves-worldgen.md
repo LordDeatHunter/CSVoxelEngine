@@ -1393,6 +1393,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         TowerPalette.cs        # the biome palette swap: tower_bricks / _sandstone (desert) / _frost (frozen, taiga), the step
                                #   slab, the light, the door, pile, chest, altar and forcefield blocks
         TowerRing.cs           # Outside / Apron / OuterWall / Corridor / InnerWall / Room
+        TowerRubble.cs         # what a tower crumbles into by its biome (dressed stone, cobble, loose ground, slab, wall)
         TowerRuin.cs           # GL-free, pure: what BT-8's collapse leaves of a tower cell (RuinAt: hashed wall stumps, brick
                                #   rubble, floor 0's dressing kept, gravel and cobblestone piles on the ground slab; salt 0x5E80)
       Features/                # every surface feature generator (see "Biomes"); the underground ones below
