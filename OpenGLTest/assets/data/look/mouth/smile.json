@@ -1,4 +1,5 @@
 {
   "name": "Smile",
-  "order": 0
+  "order": 0,
+  "paint": true
 }

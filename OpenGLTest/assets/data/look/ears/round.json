@@ -1,4 +1,5 @@
 {
   "name": "Round",
-  "order": 0
+  "order": 0,
+  "model": true
 }

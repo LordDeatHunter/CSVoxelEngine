@@ -4,9 +4,9 @@ The joints close at every bend because each lower segment (forearm, shin) and ea
 pivot that turns inside the wider segment above it, so no two parts ever share a plane and no wedge opens between them. The
 head's neck is a faceted ball about its pivot for the same reason.
 Every face of the original boxes keeps its rectangle in the 224x176 skin (RECTS), because the clothes are painted in the same
-layout: a rounded joint folds back over the rows next to it, and only the nose and the ears have texels of their own.
-The skin is drawn in grays, which take the character's skin color (160 is the color itself), and pure greens, which take the
-eye color; everything else (the underclothes, the whites of the eyes, the lips) is kept slightly off gray.
+layout: a rounded joint folds back over the rows next to it.
+The skin is drawn in grays, which take the character's skin color (160 is the color itself); the underclothes are kept slightly
+off gray. The head has no features: the eyes, the nose, the mouth and the ears are styles (generate-player-faces.py).
 
     python -I tools/generate-player-body.py [--check]
 --check writes nothing and fails when a committed file differs.
@@ -52,9 +52,6 @@ for side, sign, arm, leg in (("R", 1, 48, 176), ("L", -1, 0, 128)):
     limb("Shin" + side, sign * 1.6, 6, leg, 36)
 
 PARTS = ["Torso", "Head", "UpperArmR", "ForearmR", "ThighR", "ShinR", "UpperArmL", "ForearmL", "ThighL", "ShinL"]
-# The faces that have no box to belong to, in the free part of the skin
-NOSE = {"front": (100, 76, 106, 82), "side": (108, 76, 112, 82), "under": (100, 84, 106, 88)}
-EAR = {"out": (116, 76, 124, 86), "rim": (126, 76, 136, 80)}
 
 TEXELS = 4          # rows per unit along a limb
 EDGE = 0.06         # texels
@@ -165,38 +162,6 @@ def head(body):
             faces.append([(p, uv("Head", "down", p)) for p in (upper[i], upper[(i + 1) % 8], lower[(i + 1) % 8], lower[i])])
     body.solid("Head", "Neck", (0, 21.5, 0), faces)
 
-    def inset(rect):
-        return rect[0] + EDGE, rect[1] + EDGE, rect[2] - EDGE, rect[3] - EDGE
-
-    def flat(rect, corners):
-        u0, v0, u1, v1 = inset(rect)
-        return list(zip(corners, ((u0, v1), (u0, v0), (u1, v0), (u1, v1))))
-
-    # The nose: a wedge that comes out toward its tip
-    a, b, c, d = (-0.42, 25.6, -3.52), (0.42, 25.6, -3.52), (0.55, 24.75, -3.95), (-0.55, 24.75, -3.95)
-    e, f = (0.55, 24.6, -3.38), (-0.55, 24.6, -3.38)
-    g, h = (-0.42, 25.6, -3.38), (0.42, 25.6, -3.38)
-    u0, v0, u1, v1 = inset(NOSE["side"])
-    body.solid("Head", "Nose", (0, 25, -3.4), [
-        flat(NOSE["front"], (d, a, b, c)), flat(NOSE["under"], (f, d, c, e)),
-        list(zip((d, f, g, a), ((u1, v1 - 1), (u0, v1), (u0, v0), (u0 + 1, v0)))),
-        list(zip((c, e, h, b), ((u1, v1 - 1), (u0, v1), (u0, v0), (u0 + 1, v0)))),
-        list(zip((a, g, h, b), ((u0, v0 + 1), (u0, v0), (u1, v0), (u1, v0 + 1))))])
-
-    for sign in (-1, 1):
-        root, out = sign * 3.3, sign * 3.84
-        # Back edge upright, front edge leaning in toward the lobe, seen from the side
-        edge = [(-0.6, 26.2), (-0.15, 26.4), (1.0, 26.4), (1.0, 25.3), (0.35, 24.4), (-0.3, 24.4)]
-        u0, v0, u1, v1 = inset(EAR["out"])
-        outer = [((out, y, z), (u0 + (z + 0.6) / 1.6 * (u1 - u0), v0 + (26.4 - y) / 2 * (v1 - v0))) for z, y in edge]
-        faces = [outer[:4], [outer[0], outer[3], outer[4], outer[5]]]
-        u0, v0, u1, v1 = inset(EAR["rim"])
-        for i, (z, y) in enumerate(edge):
-            Z, Y = edge[(i + 1) % len(edge)]
-            faces.append(list(zip(((root, y, z), (out, y, z), (out, Y, Z), (root, Y, Z)),
-                                  ((u0 + 2, v1), (u0 + 2, v0), (u1 - 2, v0), (u1 - 2, v1)))))
-        body.solid("Head", "Ear", (sign * 3.5, 25.5, 0.3), faces)
-
 
 def arm(body, side, sign):
     part = "UpperArm" + side
@@ -305,9 +270,6 @@ SKIN = (70, 92, 112, 130, 146, 160, 176, 194, 214)
 BASE = SKIN.index(160)
 TANK = ((112, 108, 104), (146, 141, 134), (172, 167, 158), (194, 189, 179), (212, 208, 198), (228, 225, 216))
 SHORTS = ((62, 66, 76), (80, 85, 97), (97, 103, 116), (114, 120, 133), (132, 138, 150))
-WHITE, WHITE_SHADE, GLINT = (232, 236, 240), (186, 194, 206), (250, 252, 255)
-LASH = (52, 40, 40)
-IRIS_DARK, IRIS, IRIS_LIGHT = (0, 0, 74), (0, 0, 150), (0, 0, 206)
 
 NORMALS = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0)}
 
@@ -479,19 +441,6 @@ def toes(skin, part, sign):
             skin.put(u0 + column, v0 + row, SKIN[BASE + value])
 
 
-# One eye, its outer corner to the left: l lash, w white, s shaded white, d i g the iris dark, middle and light, - the
-# shadow of the lids
-EYE = ("-llll-",
-       "lsdddl",
-       "wwidiw",
-       "wwigiw",
-       "-wgggs",
-       ".----.")
-BROW = ("-bbbb.",
-        "b----b")
-LETTERS = {"l": LASH, "w": WHITE, "s": WHITE_SHADE, "d": IRIS_DARK, "i": IRIS, "g": IRIS_LIGHT}
-
-
 def head_ink(side):
     def ink(p, column, row, columns, rows):
         x, y, z = abs(p[0]), p[1], p[2]
@@ -513,78 +462,11 @@ def head_ink(side):
     return ink
 
 
-def features(skin):
-    """The face: brows, eyes, the mouth, the shadow the nose throws."""
-    u0, v0, _, _ = RECTS["Head"]["north"]
-
-    def both(column, row, color):
-        skin.put(u0 + column, v0 + row, color)
-        skin.put(u0 + 31 - column, v0 + row, color)
-
-    for row, line in enumerate(EYE):
-        for column, letter in enumerate(line):
-            if letter in LETTERS:
-                both(7 + column, 12 + row, LETTERS[letter])
-            elif letter == "-":
-                both(7 + column, 12 + row, SKIN[BASE - (2 if row == 0 else 1)])
-    # The same light in both eyes, so they are not mirrored: from the viewer's left, which is the larger column
-    for column in (11, 22):
-        skin.put(u0 + column, v0 + 13, GLINT)
-    for row, line in enumerate(BROW):
-        for column, letter in enumerate(line):
-            if letter != ".":
-                both(7 + column, 9 + row, SKIN[1 if letter == "b" else 2])
-    # Under the nose, then the mouth: a quiet smile in the skin's own shadows, so it suits every color
-    for column in range(13, 16):
-        both(column, 20, SKIN[BASE - 2 if column > 13 else BASE - 1])
-    for column in range(12, 16):
-        both(column, 24, SKIN[1])
-        both(column, 25, SKIN[BASE - (2 if column > 12 else 1)])
-    both(14, 26, SKIN[BASE - 1])
-    both(15, 26, SKIN[BASE - 1])
-    both(11, 23, SKIN[2])
-
-
-def extras(skin):
-    """The nose and the ears, on texels of their own."""
-    u0, v0, u1, v1 = NOSE["front"]
-    for v in range(v0, v1):
-        for u in range(u0, u1):
-            edge = u in (u0, u1 - 1)
-            skin.put(u, v, SKIN[BASE + (1 if v >= v1 - 4 and not edge and u < u1 - 2 else 0)])
-    for rect, value in ((NOSE["side"], -1), (NOSE["under"], -2)):
-        u0, v0, u1, v1 = rect
-        for v in range(v0, v1):
-            for u in range(u0, u1):
-                skin.put(u, v, SKIN[BASE + value])
-    u0, v0, _, _ = EAR["out"]
-    shape = ("11111110",
-             "10000000",
-             "0-------",
-             "0-==--0-",
-             "0-==-00-",
-             "00=--00-",
-             "00--00--",
-             ".00000-.",
-             ".1100-..",
-             "..00-...")
-    values = {"1": 1, "0": 0, "-": -1, "=": -3, ".": -1}
-    for row, line in enumerate(shape):
-        for column, letter in enumerate(line):
-            skin.put(u0 + column, v0 + row, SKIN[BASE + values[letter]])
-    u0, v0, u1, v1 = EAR["rim"]
-    for v in range(v0, v1):
-        for u in range(u0, u1):
-            skin.put(u, v, SKIN[BASE - (1 if v > v0 + 1 else 0)])
-
-
 def paint():
     skin = Skin()
     for seed, part in enumerate(PARTS):
         for side in RECTS[part]:
             skin.face(part, side, head_ink(side) if part == "Head" else body_ink(part, side, seed * 7 + len(side)))
-    features(skin)
-    extras(skin)
     for side, sign in (("R", 1), ("L", -1)):
         for face in ("north", "south", "east", "west"):
             hand(skin, "Forearm" + side, face, sign)
