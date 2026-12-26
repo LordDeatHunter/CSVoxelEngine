@@ -7,7 +7,7 @@
   "deathSfx": "fire_mob_death",
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 3,
-  "hp": 105,
+  "hp": 126,
   "immune": ["frostburn"],
   "blood": { "color": [150, 205, 255] },
   "loot": "frost_wisp",
