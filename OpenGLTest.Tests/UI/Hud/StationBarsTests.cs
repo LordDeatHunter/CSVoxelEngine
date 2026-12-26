@@ -41,7 +41,7 @@ public sealed class StationBarsTests
     {
         var quern = new QuernManager.QuernState();
         Assert.Null(StationBars.Quern(quern));
-        quern.Spinning = true;
+        quern.Speed = 1f;
         quern.Angle = MathF.PI;
         Assert.Equal(0.5f, Assert.Single(StationBars.Quern(quern)!).Fraction, 3);
     }

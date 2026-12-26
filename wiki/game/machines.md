@@ -54,7 +54,7 @@ slow end. Gearboxes that bring a loop back round at a different speed **jam** th
 to engage. A [power hub](/game/blocks/power_hub) takes the turn on any side and gives it out of every other at the same
 speed, so it turns corners and splits a line.
 
-A [quern](/game/blocks/quern) with the end of a spinning block (a shaft, a wheel, a crank) against it, from above or any side, grinds on its own while the network turns, one rotation at the hand's pace.
+A [quern](/game/blocks/quern) with the end of a spinning block (a shaft, a wheel, a crank) against it, from above or any side, grinds on its own while the network turns, as fast as that block spins. Turning it by hand is as fast as a shaft at speed 1.
 
 <RecipeCard kind="craft" id="wooden_gear" />
 <RecipeCard kind="craft" id="hand_crank" />

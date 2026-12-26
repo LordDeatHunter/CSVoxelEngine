@@ -67,21 +67,22 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
     public float SpeedAt((int X, int Y, int Z) cell) =>
         _networkOf.TryGetValue(cell, out var network) ? network.SpeedOf(cell) : 0f;
 
-    /// <summary>Whether a power block that spins (a shaft, a crank, a wheel or a clutch) points its end at the quern in
-    /// <paramref name="quern"/> (it lies along the axis the quern is on, in the next cell) and its network turns: what
-    /// drives the quern (<see cref="QuernManager"/>).</summary>
-    public bool TurnsQuern((int X, int Y, int Z) quern)
+    /// <summary>The speed the quern in <paramref name="quern"/> is driven at (<see cref="QuernManager"/>): the fastest of
+    /// the power blocks that spin (a shaft, a crank, a wheel or a clutch) and point their end at it (they lie along the
+    /// axis the quern is on, in the next cell), 0 when none turns.</summary>
+    public float QuernSpeed((int X, int Y, int Z) quern)
     {
+        var speed = 0f;
         for (var axis = 0; axis < 3; axis++)
         {
             var (sx, sy, sz) = PowerNetworks.Step(axis);
             foreach (var sign in new[] { 1, -1 })
             {
                 var next = (quern.X + sx * sign, quern.Y + sy * sign, quern.Z + sz * sign);
-                if (_cells.TryGetValue(next, out var power) && DrivesQuern(power, axis) && SpeedAt(next) > 0f) return true;
+                if (_cells.TryGetValue(next, out var power) && DrivesQuern(power, axis)) speed = MathF.Max(speed, SpeedAt(next));
             }
         }
-        return false;
+        return speed;
     }
 
     private static bool DrivesQuern(PowerCell power, int axisToQuern) => power.Axis == axisToQuern && power.Profile.Spins;
@@ -126,7 +127,13 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
                 yield return (cell.Cell, cell.Profile, network.SpeedOf(cell.Cell));
     }
 
-    /// <summary>Writes each network's key, speed (in 255ths of <see cref="PowerProfile.MaxOutput"/>), capacity and
+    /// <summary>A speed as it goes over the wire: in 255ths of <see cref="PowerProfile.MaxOutput"/>.</summary>
+    internal static byte PackSpeed(float speed) => (byte)Math.Clamp((int)MathF.Round(speed / PowerProfile.MaxOutput * 255f), 0, 255);
+
+    /// <summary>The speed <see cref="PackSpeed"/> wrote.</summary>
+    internal static float UnpackSpeed(byte packed) => packed / 255f * PowerProfile.MaxOutput;
+
+    /// <summary>Writes each network's key, speed (<see cref="PackSpeed"/>), capacity and
     /// stall.</summary>
     public void WriteNet(PacketWriter writer)
     {
@@ -136,7 +143,7 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
             writer.Write(network.Key.X);
             writer.Write(network.Key.Y);
             writer.Write(network.Key.Z);
-            writer.Write((byte)Math.Clamp((int)MathF.Round(network.Speed / PowerProfile.MaxOutput * 255f), 0, 255));
+            writer.Write(PackSpeed(network.Speed));
             writer.Write(network.Capacity);
             writer.Write(network.Stalled);
         }
@@ -150,7 +157,7 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
         for (var i = 0; i < count; i++)
         {
             var key = (reader.ReadInt(), reader.ReadInt(), reader.ReadInt());
-            var speed = reader.ReadByte() / 255f * PowerProfile.MaxOutput;
+            var speed = UnpackSpeed(reader.ReadByte());
             var capacity = Math.Clamp(StationNetCodec.ReadFinite(reader), 0f, PowerProfile.MaxLoad * PowerConfig.MaxNetworkCells);
             _mirrored[key] = new MirroredNetwork(speed, capacity, reader.ReadBool());
         }

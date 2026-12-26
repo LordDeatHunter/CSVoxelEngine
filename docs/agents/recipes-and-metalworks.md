@@ -736,10 +736,12 @@ on without a jump. The `shaft` (four from two oak planks), the
 `hand_crank` and the `water_wheel` (a shaft, planks, one or two `wooden_gear`, four planks sawn into a cog, and one or two
 copper plates; the shaft and the gear at a workbench with a saw) are the first blocks, so power needs the bronze handsaw and is useless until a machine
 stands on it; machines come with P-21 (below). A **quern** with the end of a power block that spins (not a machine) against it, from above, below or any side
-(the block lies along the axis toward the quern), turns by itself while that block's network turns
-(`PowerManager.TurnsQuern`, `QuernManager.Update`): each rotation starts as the
-last one ends, at the hand's `FullRotationSeconds` and `SuccessChance` whatever the network's speed, and rides the quern's
-own snapshot as before (`QuernTests`). `PowerTests`, the crank, quern and clutch cases in `GameServerTests`;
+(the block lies along the axis toward the quern), turns by itself at that block's speed (`PowerManager.QuernSpeed`,
+`QuernManager.Update`: `RevolutionsPerSecond` at speed 1, so a faster network grinds faster), rolls `SuccessChance` as each
+rotation ends, and stands still where it is when the block does. A turn by hand runs at speed 1, a shaft's own pace
+(`FullRotationSeconds`), to the end of the rotation. A top a shaft keeps turning sounds its grind again only once the last
+is over. The quern's own snapshot carries its turn by hand and its speed (version 221), and a client's driven top eases
+toward the server's angle (`QuernTests`, `StationNetCodecTests`). `PowerTests`, the crank, quern and clutch cases in `GameServerTests`;
 `visual-examples/power.json` (`VOXEL_TIME=147`, with the gearbox, stall and clutch labels).
 
 **Powered machines** (`Simulation/Power/MachineManager`, `World.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are

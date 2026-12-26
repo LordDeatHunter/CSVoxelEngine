@@ -15,10 +15,11 @@ using VoxelEngine.Simulation.Power;
 namespace VoxelEngine.Simulation;
 
 /// <summary>
-/// Block-entity registry for querns: one crushable unit per cell plus a one-rotation spin
-/// timer. Right-clicking a quern with a crushable in hand inserts one unit; right-clicking
-/// otherwise spins the plate and handle through exactly one full rotation
-/// (<see cref="FullRotationSeconds"/>), ignoring further clicks while it turns. Each
+/// Block-entity registry for querns: one crushable unit per cell plus how fast its top turns.
+/// Right-clicking a quern with a crushable in hand inserts one unit; right-clicking
+/// otherwise turns the plate and handle on to the end of their rotation at the pace of a shaft at speed 1
+/// (<see cref="FullRotationSeconds"/>), ignoring further clicks while it turns. A shaft's end against it turns it at
+/// that shaft's own speed (<see cref="PowerManager.QuernSpeed"/>). Each
 /// completed rotation rolls <see cref="SuccessChance"/>: on success the input is consumed
 /// and its crush recipe's result is thrown out (into the pipes against it first, <see cref="Output"/>, else as
 /// drops), on failure the input stays for
@@ -26,8 +27,17 @@ namespace VoxelEngine.Simulation;
 /// </summary>
 public sealed class QuernManager
 {
-    /// <summary>Seconds of one full plate rotation, started by right-clicking the quern.</summary>
-    public const float FullRotationSeconds = 2f;
+    /// <summary>The speed a hand turns the quern at, in the power networks' measure: a shaft's at speed 1.</summary>
+    private const float HandSpeed = 1f;
+
+    /// <summary>Seconds of one full plate rotation at speed 1: a hand's turn, or a shaft's at that speed.</summary>
+    public const float FullRotationSeconds = 1f / PowerConfig.RevolutionsPerSecond;
+
+    // How long the grind sounds: a top that goes on turning grinds again only once the last grind is over
+    private const float GrindSeconds = 2f;
+
+    // The share of its distance to the server's angle a client's driven top makes up a snapshot
+    private const float MirrorCatchUp = 0.1f;
 
     /// <summary>Chance each completed rotation throws out the output and consumes the input.</summary>
     public const float SuccessChance = 0.6f;
@@ -40,18 +50,28 @@ public sealed class QuernManager
         /// <summary>Waiting crushable id, or 0 when the quern is empty.</summary>
         public ushort InputId;
 
-        /// <summary>Top angle in radians; advances while spinning, back at rest modulo 2pi.</summary>
+        /// <summary>Top angle in radians, 0..2pi: how far through its rotation it is. A top whose shaft stops stays
+        /// where it is, and the next turn goes on from there.</summary>
         public float Angle;
 
-        /// <summary>Whether a triggered rotation is still turning.</summary>
-        public bool Spinning;
+        /// <summary>How fast the top turns, in the power networks' measure (0 at rest).</summary>
+        public float Speed;
+
+        /// <summary>Whether a turn by hand is still under way: it ends with the rotation.</summary>
+        public bool HandTurn;
+
+        /// <summary>Seconds until the grind may sound again.</summary>
+        internal float GrindLeft;
+
+        /// <summary>Whether the top turns.</summary>
+        public bool Spinning => Speed > 0f;
 
         /// <summary>Whether a crushable is waiting for the next rotation.</summary>
         public bool HasInput => InputId != 0;
     }
 
-    /// <summary>Where the simulation plays a quern's sounds (a group at a position): the grind of each rotation as
-    /// it starts and the crumble of a crush that came out. Set only where the querns are simulated, so a client's
+    /// <summary>Where the simulation plays a quern's sounds (a group at a position): the grind as a hand's turn
+    /// starts and over and over while a shaft turns it, and the crumble of a crush that came out. Set only where the querns are simulated, so a client's
     /// mirrors, which turn by <see cref="Animate"/>, never sound twice.</summary>
     public Action<string, Vector3>? PlaySound { get; set; }
 
@@ -102,7 +122,7 @@ public sealed class QuernManager
     }
 
     /// <summary>
-    /// Starts one full rotation, unless the top is already turning (that click is lost).
+    /// Starts a turn by hand to the end of the rotation, unless the top is already turning (that click is lost).
     /// Spinning an empty quern is allowed and simply rolls nothing on completion.
     /// </summary>
     public void StartSpin(int x, int y, int z)
@@ -114,7 +134,14 @@ public sealed class QuernManager
             _querns[key] = state;
         }
         if (state.Spinning) return;
-        state.Spinning = true;
+        state.HandTurn = true;
+        state.Speed = HandSpeed;
+        Grind(key, state);
+    }
+
+    private void Grind((int X, int Y, int Z) key, QuernState state)
+    {
+        state.GrindLeft = GrindSeconds;
         SoundAt(SfxLibrary.QuernGrindGroup, key);
     }
 
@@ -143,9 +170,9 @@ public sealed class QuernManager
     /// <summary>
     /// Turns spinning tops and resolves each completed rotation: a 0.6 roll that consumes
     /// the waiting input and throws out its crush result, or keeps the input for the next
-    /// rotation. A quern at the end of a power block that turns (<see cref="PowerManager.TurnsQuern"/>)
-    /// starts the next rotation by itself as soon as one ends, at the hand's pace and roll whatever the
-    /// network's speed. A quern keeps its state while its block stands — the top entity only draws
+    /// rotation. A quern at the end of a power block that turns (<see cref="PowerManager.QuernSpeed"/>)
+    /// turns on by itself at that block's speed, by the hand's roll a rotation, and stands still where it is when the
+    /// block does. A quern keeps its state while its block stands — the top entity only draws
     /// for tracked cells, so dropping an idle one would blink it out of the world. Cells
     /// that stopped being querns (blasts, replacements) drop their input and are forgotten;
     /// unloaded cells freeze until their chunk is back.
@@ -163,16 +190,14 @@ public sealed class QuernManager
                 _stale.Add(key);
                 continue;
             }
-            if (!state.Spinning && power.TurnsQuern(key))
-            {
-                state.Spinning = true;
-                SoundAt(SfxLibrary.QuernGrindGroup, key);
-            }
+            state.GrindLeft = MathF.Max(0f, state.GrindLeft - deltaTime);
+            var driven = power.QuernSpeed(key);
+            state.Speed = state.HandTurn ? MathF.Max(HandSpeed, driven) : driven;
             if (!state.Spinning) continue;
-            state.Angle += TwoPi * deltaTime / FullRotationSeconds;
-            if (state.Angle < TwoPi) continue;
-            state.Angle %= TwoPi;
-            state.Spinning = false;
+            if (!state.HandTurn && state.GrindLeft <= 0f) Grind(key, state);
+            if (!Turn(state, deltaTime)) continue;
+            state.HandTurn = false;
+            state.Speed = driven;
             if (state.HasInput)
                 TryCrush(key, state, drops);
         }
@@ -185,9 +210,18 @@ public sealed class QuernManager
         }
     }
 
+    // Turns the top on by its speed; true when that ended a rotation
+    private static bool Turn(QuernState state, float deltaTime)
+    {
+        state.Angle += TwoPi * (state.Speed * deltaTime / FullRotationSeconds);
+        if (state.Angle < TwoPi) return false;
+        state.Angle %= TwoPi;
+        return true;
+    }
+
     /// <summary>
-    /// A multiplayer client's quern frame: spinning tops keep turning between the server's
-    /// snapshots and come to rest after one rotation, but nothing is crushed or dropped - that is
+    /// A multiplayer client's quern frame: spinning tops keep turning at the server's speed between its
+    /// snapshots, one turned by hand comes to rest with its rotation, but nothing is crushed or dropped - that is
     /// the server's, and its next snapshot says what the quern holds.
     /// </summary>
     public void Animate(float deltaTime)
@@ -195,11 +229,9 @@ public sealed class QuernManager
         if (deltaTime <= 0f || _querns.Count == 0) return;
         foreach (var state in _querns.Values)
         {
-            if (!state.Spinning) continue;
-            state.Angle += TwoPi * deltaTime / FullRotationSeconds;
-            if (state.Angle < TwoPi) continue;
-            state.Angle %= TwoPi;
-            state.Spinning = false;
+            if (!state.Spinning || !Turn(state, deltaTime) || !state.HandTurn) continue;
+            state.HandTurn = false;
+            state.Speed = 0f;
         }
     }
 
@@ -216,7 +248,7 @@ public sealed class QuernManager
                 Cell = [x, y, z],
                 Input = SaveNames.NameOf(state.InputId),
                 Angle = state.Angle,
-                Spinning = state.Spinning,
+                Spinning = state.HandTurn,
             });
         }
         return result;
@@ -239,7 +271,8 @@ public sealed class QuernManager
             var state = new QuernState
             {
                 Angle = float.IsFinite(data.Angle) ? Math.Clamp(data.Angle, 0f, TwoPi) : 0f,
-                Spinning = data.Spinning,
+                HandTurn = data.Spinning,
+                Speed = data.Spinning ? HandSpeed : 0f,
             };
             if (data.Input != null)
             {
@@ -253,7 +286,7 @@ public sealed class QuernManager
         return skipped;
     }
 
-    /// <summary>Writes every tracked quern (its input, top angle and spin), for the station
+    /// <summary>Writes every tracked quern (its input, top angle, turn by hand and speed), for the station
     /// broadcast (<see cref="StationNetCodec"/>).</summary>
     internal void WriteNet(PacketWriter writer)
     {
@@ -266,14 +299,16 @@ public sealed class QuernManager
             StationNetCodec.WriteCell(writer, x, y, z);
             writer.WriteId(state.InputId);
             writer.Write(state.Angle);
-            writer.Write(state.Spinning);
+            writer.Write(state.HandTurn);
+            writer.Write(PowerManager.PackSpeed(state.Speed));
         }
     }
 
     /// <summary>
     /// Replaces the tracked querns with a snapshot written by <see cref="WriteNet"/>: a client's
     /// display-only mirror. A top this client is already turning keeps its own angle while the
-    /// server's turns too, so the 10 Hz snapshots never yank a spin backwards by the latency.
+    /// server's turns too, so the 10 Hz snapshots never yank a spin backwards by the latency; one a shaft turns, which may
+    /// go on for hours, eases toward the server's so the two never drift apart.
     /// </summary>
     internal void ReadNet(PacketReader reader)
     {
@@ -285,21 +320,25 @@ public sealed class QuernManager
             var key = StationNetCodec.ReadCell(reader);
             var inputId = BlockTables.RequireAssigned(reader.ReadId());
             var angle = StationNetCodec.ReadFinite(reader);
-            var spinning = reader.ReadBool();
+            var handTurn = reader.ReadBool();
+            var speed = PowerManager.UnpackSpeed(reader.ReadByte());
             _stale.Remove(key);
             if (!_querns.TryGetValue(key, out var state))
             {
                 state = new QuernState();
                 _querns[key] = state;
             }
-            else if (state.Spinning && spinning)
+            else if (state.Spinning && speed > 0f)
             {
-                state.InputId = inputId;
-                continue;
+                if (!handTurn)
+                    angle = state.Angle + MathF.IEEERemainder(angle - state.Angle, TwoPi) * MirrorCatchUp;
+                else
+                    angle = state.Angle;
             }
             state.InputId = inputId;
-            state.Angle = angle;
-            state.Spinning = spinning;
+            state.Angle = (angle + TwoPi) % TwoPi;
+            state.HandTurn = handTurn;
+            state.Speed = speed;
         }
         foreach (var key in _stale)
             _querns.Remove(key);

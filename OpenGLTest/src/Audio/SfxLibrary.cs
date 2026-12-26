@@ -63,7 +63,7 @@ public static class SfxLibrary
     /// furnace).</summary>
     public const string MultiblockFormGroup = "multiblock_form";
 
-    /// <summary>Group played by a quern's stone as one rotation starts: two seconds of stone on stone.</summary>
+    /// <summary>Group played by a quern's stone as it starts to turn, and again while a shaft turns it on: two seconds of stone on stone.</summary>
     public const string QuernGrindGroup = "quern_grind";
 
     /// <summary>Group played where a quern's rotation crushed its input and threw the result out.</summary>

@@ -72,15 +72,16 @@ public sealed class QuernTests
     }
 
     [Fact]
-    public void SpinCompletesOneRotationInTwoSeconds()
+    public void AHandsTurnMakesOneRotationAtTheSpeedOfAShaftAtSpeedOne()
     {
         var (manager, querns, drops) = QuernSetup();
         querns.StartSpin(0, 0, 0);
         Assert.True(querns.IsSpinning(0, 0, 0));
-        querns.Update(1f, manager, drops, NoPower);
+        const float half = 0.5f / PowerConfig.RevolutionsPerSecond;
+        querns.Update(half, manager, drops, NoPower);
         Assert.True(querns.IsSpinning(0, 0, 0));
         Assert.Equal(MathF.PI, querns.StateAt(0, 0, 0)!.Angle, precision: 4);
-        querns.Update(1f, manager, drops, NoPower);
+        querns.Update(half, manager, drops, NoPower);
         Assert.False(querns.IsSpinning(0, 0, 0));
     }
 
@@ -151,7 +152,7 @@ public sealed class QuernTests
     }
 
     [Fact]
-    public void AQuernUnderAnUprightTurningBlockTurnsByItselfAtTheHandsPace()
+    public void AQuernUnderAnUprightTurningBlockTurnsByItselfAtTheBlocksSpeed()
     {
         var (manager, querns, drops) = QuernSetup();
         var crank = ContentRegistry.RequireBlock("hand_crank");
@@ -172,12 +173,30 @@ public sealed class QuernTests
         querns.Update(0.05f, manager, drops, power);
         Assert.False(querns.IsSpinning(0, 0, 0));
 
-        // Upright and turning: the quern turns, one rotation in the hand's time whatever the network's speed
+        // Upright and turning: the quern turns as fast as the crank does, slower as the crank runs down
         power.Crank(manager, (0, 1, 0));
+        float TurnedIn(float seconds)
+        {
+            var before = querns.StateAt(0, 0, 0)!.Angle;
+            querns.Update(seconds, manager, drops, power);
+            return querns.StateAt(0, 0, 0)!.Angle - before;
+        }
         power.Update(0.05f, manager, authoritative: true);
-        querns.Update(QuernManager.FullRotationSeconds / 2f, manager, drops, power);
-        Assert.True(querns.IsSpinning(0, 0, 0));
-        Assert.Equal(MathF.PI, querns.StateAt(0, 0, 0)!.Angle, precision: 4);
+        var fast = TurnedIn(0.1f);
+        Assert.Equal(power.SpeedAt((0, 1, 0)) * PowerConfig.RevolutionsPerSecond * MathF.Tau * 0.1f, fast, precision: 4);
+        power.Update(PowerConfig.CrankSpinSeconds * 0.7f, manager, authoritative: true);
+        var slow = TurnedIn(0.1f);
+        Assert.InRange(slow, 0.001f, fast * 0.5f);
+        Assert.Equal(power.SpeedAt((0, 1, 0)) * PowerConfig.RevolutionsPerSecond * MathF.Tau * 0.1f, slow, precision: 4);
+
+        // It stops with the crank, where it is, and a hand's turn takes it on to the end of that rotation only
+        power.Update(PowerConfig.CrankSpinSeconds, manager, authoritative: true);
+        Assert.Equal(0f, TurnedIn(0.1f));
+        Assert.False(querns.IsSpinning(0, 0, 0));
+        Assert.True(querns.StateAt(0, 0, 0)!.Angle > 0f);
+        querns.StartSpin(0, 0, 0);
+        querns.Update(QuernManager.FullRotationSeconds, manager, drops, power);
+        Assert.False(querns.IsSpinning(0, 0, 0));
 
         // And it keeps crushing what it is given by itself, by the hand's roll, until the crank runs down
         Assert.True(querns.TryInsert(0, 0, 0, MalachiteChunk));
@@ -204,7 +223,7 @@ public sealed class QuernTests
             power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
             power.Crank(manager, (1, 0, 0));
             power.Update(0.05f, manager, authoritative: true);
-            return power.TurnsQuern((0, 0, 0));
+            return power.QuernSpeed((0, 0, 0)) > 0f;
         }
 
         Assert.True(TurnsWith(alongX), "a crank pointing its end at the quern did not drive it");

@@ -141,6 +141,32 @@ public sealed class StationNetCodecTests
         Assert.Equal(MalachiteChunk, client.Querns.QuernView().Single().InputId);
     }
 
+    [Fact]
+    public void AMirroredQuernAShaftTurnsKeepsTheServersSpeedPastItsRotationAndNeverDriftsFromIt()
+    {
+        var server = Stations.Empty();
+        server.Querns.Ensure(5, 2, 3);
+        var driven = server.Querns.StateAt(5, 2, 3)!;
+        driven.Speed = 2f;
+        var client = RoundTrip(server, Stations.Empty());
+        var mirror = client.Querns.StateAt(5, 2, 3)!;
+        Assert.Equal(2f, mirror.Speed, 0.02f);
+        client.Querns.Animate(QuernManager.FullRotationSeconds);
+        Assert.True(mirror.Spinning, "a driven top came to rest with its rotation");
+
+        // Half a turn apart: the snapshots bring the two together, never in one jump
+        driven.Angle = 0.2f;
+        mirror.Angle = 3f;
+        RoundTrip(server, client);
+        Assert.InRange(mirror.Angle, 1.5f, 2.99f);
+        for (var i = 0; i < 60; i++) RoundTrip(server, client);
+        Assert.Equal(driven.Angle, mirror.Angle, 0.05f);
+
+        driven.Speed = 0f;
+        RoundTrip(server, client);
+        Assert.False(mirror.Spinning);
+    }
+
     [Theory]
     [InlineData(CrucibleComponent.MaxMetals + 1, 1, 1, 0)] // too many metals
     [InlineData(1, 0, 1, 0)]                               // a metal without a material
