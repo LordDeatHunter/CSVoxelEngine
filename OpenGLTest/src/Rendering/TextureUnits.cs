@@ -89,9 +89,10 @@ internal sealed class TextureUnits
     /// through unit 5);
     /// <see cref="Overlays.UiPasses.RenderUI"/> (the font and the item icons take unit 0, and this
     /// pass spans the frame boundary);
-    /// and <c>ItemMeshCache.BuildTexture</c> through its <c>GlStateChanged</c> callback - item
-    /// textures are built lazily <em>inside</em> the entity pass and <c>TextureLoader.Upload</c>
-    /// binds on whatever unit is live. Every <c>glDeleteTextures</c> is in this list too, because
+    /// and <c>ItemMeshCache.BuildTexture</c> and <see cref="Actors.PlayerFigures"/> through their
+    /// <c>GlStateChanged</c> callbacks, <see cref="Actors.PlayerPasses.DrawPart"/> on loading an armor and
+    /// <see cref="Actors.ModelMeshes"/> on loading a model - their textures are built lazily <em>inside</em> the entity
+    /// pass and <c>TextureLoader.Upload</c> binds on whatever unit is live. Every <c>glDeleteTextures</c> is in this list too, because
     /// deleting a texture reverts its bindings to 0 in the current context; the only ones that are
     /// not are <see cref="RenderManager.Dispose"/>'s and the other classes' Dispose-time deletes,
     /// which run after the last frame.

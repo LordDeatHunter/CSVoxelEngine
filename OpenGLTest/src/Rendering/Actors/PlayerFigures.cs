@@ -24,6 +24,10 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
     private readonly Dictionary<int, PlayerFigure> _figures = [];
     private readonly Dictionary<LookStyle, Dictionary<string, Mesh>> _styles = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>Raised after a figure was made or freed, which binds and unbinds textures on whatever unit is live (see
+    /// <see cref="TextureUnits.InvalidateTextureUnits"/>).</summary>
+    internal Action? GlStateChanged { get; init; }
+
     /// <summary>The body's own meshes, by part.</summary>
     internal Dictionary<string, Mesh> Body { get; } = PlayerRig.BuildMeshes(gl, body);
 
@@ -35,7 +39,9 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
             if (figure.Look.Equals(look)) return figure;
             figure.Dispose();
         }
-        return _figures[wearer] = new PlayerFigure(gl, body, look, MeshesOf, srgb);
+        _figures[wearer] = figure = new PlayerFigure(gl, body, look, MeshesOf, srgb);
+        GlStateChanged?.Invoke();
+        return figure;
     }
 
     /// <summary>Frees the figure of a remote player who is no longer among <paramref name="players"/>, one a call.</summary>
@@ -46,6 +52,7 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
             if (wearer <= Local || IsAmong(players, wearer)) continue;
             figure.Dispose();
             _figures.Remove(wearer);
+            GlStateChanged?.Invoke();
             return;
         }
     }
