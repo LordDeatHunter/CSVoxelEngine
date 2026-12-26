@@ -808,7 +808,8 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 - [ ] **Aspect icons** — `arcana/aspects/<name>.png` (27 files, 32x32, hard alpha), drawn in
   `tools/generate-arcana-aspect-icons.py` (brush: `tools/arcana_emblem_brush.py`). Redraw any of them by hand and
   delete its function from the generator. Keep: 32x32 at real 32x32 detail, a body of about 28x28 that may touch the
-  outermost texels only with a tip, light from the top left, the aspect's main color dominant, a silhouette of its own,
+  outermost texels only with a tip, one plain idea shaded like the item sprites (ingots, copper tools, coal, plank; matte,
+  hardly any white), light from the top left, the aspect's main color dominant, a silhouette of its own,
   and a contour in a dark tone of the icon's own color (lighter on the lit side, never black) that reads on both the
   book's paper (`#DECDAC`) and the dark panels (`#26222C`).
 - [ ] **Orbs** — `items/orb_empty.png`, `items/orb_<name>.png` (27), `items/greater_orb_empty.png`,

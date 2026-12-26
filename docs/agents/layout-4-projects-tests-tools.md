@@ -733,7 +733,7 @@ tools/                                # asset generators: models, animation clip
                                       #   ramps, the ASCII pixel-map reader and the PNG writer
   arcana_emblem_brush.py              # the 32x32 brush the aspect icons are drawn with: shapes as texel sets, relief shading into
                                       #   a fixed ramp, the contour lit on one side
-  generate-arcana-aspect-icons.py     # the 27 aspect icons (textures/arcana/aspects/), one small drawn object each, 32x32
+  generate-arcana-aspect-icons.py     # the 27 aspect icons (textures/arcana/aspects/) and a spare, one small drawn object each, 32x32
   generate-arcana-orbs.py             # the orb item sprites (orb_*, greater_orb_*), their items_emissive masks and
                                       #   arcana/orb_fill.png: one glass shell, a hand-placed interior per aspect
   generate-arcana-works-tiles.py      # placeholder tiles of the alembic (bronze, band, cap, rim, glass), the orb table, their pipe port and the gas pipe

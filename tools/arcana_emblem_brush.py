@@ -52,7 +52,7 @@ def polygon(*points):
     return where(inside)
 
 
-def _spline(points, steps=10):
+def curve(points, steps=10):
     """A Catmull-Rom curve through the points, ends included."""
     path = []
     for i in range(len(points) - 1):
@@ -72,20 +72,20 @@ def outline(*points):
     corners = [i for i, point in enumerate(points) if len(point) == 3]
     flat = [point[:2] for point in points]
     if not corners:
-        ring = _spline(flat[-2:] + flat + flat[:2])
+        ring = curve(flat[-2:] + flat + flat[:2])
         return polygon(*ring[20:-20])
     path = []
     for n, start in enumerate(corners):
         end = corners[(n + 1) % len(corners)]
         span = (end - start) % len(flat) or len(flat)
-        path += _spline([flat[(start + i) % len(flat)] for i in range(span + 1)])[:-1]
+        path += curve([flat[(start + i) % len(flat)] for i in range(span + 1)])[:-1]
     return polygon(*path)
 
 
 def stroke(points, width, end=None, curved=True):
     """A line through the points, width wide and tapering to end."""
     end = width if end is None else end
-    path = _spline(points) if curved else [
+    path = curve(points) if curved else [
         tuple(a[k] + (b[k] - a[k]) * t / 12 for k in (0, 1)) for a, b in zip(points, points[1:]) for t in range(13)]
     last = max(1, len(path) - 1)
 
@@ -110,6 +110,18 @@ def shrunk(shape):
 def trimmed(shape):
     """The shape without the lone texels that stick out of its sides."""
     return {(x, y) for x, y in shape if sum((x + dx, y + dy) in shape for dx, dy in AROUND) > 1}
+
+
+def depth(shape):
+    """How far each texel lies inside the shape, by texel."""
+    outside = [(x, y) for x in range(-1, SIZE + 1) for y in range(-1, SIZE + 1) if (x, y) not in shape]
+    return {(x, y): min(math.hypot(x - ox, y - oy) for ox, oy in outside) for x, y in shape}
+
+
+def grain(x, y, size=1.0):
+    """Broad uneven patches from -1 to 1, for a shade value: the hand-worked surface of the item sprites."""
+    x, y = x / size, y / size
+    return (math.sin(x * 1.31 + y * 0.63 + 0.4) + math.sin(y * 1.57 - x * 0.83 + 1.9)) * 0.5
 
 
 # ---- the picture -----------------------------------------------------------------------------------------------

@@ -304,10 +304,12 @@ uses, and every sprite's ramp is five fixed swatches around it (`ramp`).
 
 **Aspect icons.** `assets/textures/arcana/aspects/<name>.png`, 32x32 RGBA with hard alpha, one per name, written by
 `tools/generate-arcana-aspect-icons.py` with the brush of `tools/arcana_emblem_brush.py`. Each is a small object or scene
-(a kettle under its steam, a boot stuck in mud, a weight that split the ground), a body of about 28x28 texels with a
+(a water drop, a rotten apple, a weight that split the ground) kept to one plain idea and shaded like the item sprites
+(ingots, copper tools, coal, plank: a few muted swatches in broad matte patches), a body of about 28x28 texels with a
 fixed palette of its own around the aspect's main color, lit from the top left. The contour is a dark tone of that color
 and a lighter one where the light meets it, never black, so an icon reads on the book's paper and on the dark panels
 alike, and each has its own silhouette. They are not tinted: the color is in the file.
+`mud_alternate.png` is a spare drawing no aspect uses.
 Every page draws them with `AspectIconTextures.Draw(aspect, center, room)`, never by a size of its own: `AspectIconLayout`
 takes the largest whole number of window pixels per texel the room holds, on whole pixels, or the half-size picture
 (filtered on load, 16 px) where not one fits, so no texel is dropped or doubled at any GUI scale
