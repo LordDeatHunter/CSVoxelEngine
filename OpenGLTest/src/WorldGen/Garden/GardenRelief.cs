@@ -86,12 +86,12 @@ internal static class GardenRelief
 
     // The columns along a wall that rock may fill from the floor up
     private static int ReachOf(GardenSpace space) =>
-        space.Purpose != GardenRoomPurpose.Puzzle && Math.Min(space.Box.Width, space.Box.Depth) >= WideSpace ? 2 : 1;
+        !space.HoldsPuzzle && Math.Min(space.Box.Width, space.Box.Depth) >= WideSpace ? 2 : 1;
 
     // The rows under the ceiling that rock may fill
     private static int CeilingReachOf(GardenSpace space) => space switch
     {
-        { Purpose: GardenRoomPurpose.Puzzle } => 1,
+        { HoldsPuzzle: true } => 1,
         { Height: >= 8 } => 2,
         _ => 1,
     };
@@ -102,13 +102,13 @@ internal static class GardenRelief
         // Nothing sticks out halfway up the climb room's walls, where it would be a step past the climb
         if (space.IsTall && h > TallFootRows && down > 0) return false;
         if (edge < ReachOf(space)) return true;
-        if (space.Purpose == GardenRoomPurpose.Puzzle) return down == 0 && h > ClearRows;
+        if (space.HoldsPuzzle) return down == 0 && h > ClearRows;
         return h > ClearRows && (down < CeilingReachOf(space) || (edge <= MostReach && down <= MostReach));
     }
 
     private static bool HasMounds(GardenSpace space) =>
         space.Kind is GardenSpaceKind.Hub or GardenSpaceKind.Hall or GardenSpaceKind.Treasury
-        || (space.Kind == GardenSpaceKind.Room && space.Purpose != GardenRoomPurpose.Puzzle);
+        || space is { Kind: GardenSpaceKind.Room, HoldsPuzzle: false };
 
     private static bool MustStayOpen(GardenSite site, GardenSpace space, int u, int y, int v)
     {
@@ -285,7 +285,7 @@ internal static class GardenRelief
     // Whether a great root runs across under the ceiling here, the short way: at most one to a hub or a room, clear of its lamps
     private static bool IsBeam(GardenSite site, GardenSpace space, int u, int y, int v)
     {
-        if (y != space.CeilingY || space.Purpose == GardenRoomPurpose.Puzzle
+        if (y != space.CeilingY || space.HoldsPuzzle
             || space.Kind is not (GardenSpaceKind.Hub or GardenSpaceKind.Room or GardenSpaceKind.Treasury))
             return false;
         var box = space.Box;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Garden.Puzzles;
@@ -31,6 +32,24 @@ internal static class TestGardens
 
     /// <summary>Runs <paramref name="test"/> on the garden nearest the origin of the default seed's Dynamic world.</summary>
     internal static void WithFirst(Action<GardenSite> test) => InDynamicWorld(WorldSeed.Default, () => test(First()));
+
+    /// <summary><see cref="WithFirst"/> on the nearest garden whose keys all lie in the open, none hidden by a
+    /// waterfall.</summary>
+    internal static void WithKeysInTheOpen(Action<GardenSite> test) => InDynamicWorld(WorldSeed.Default, () =>
+    {
+        Assert.True(GardenPlacement.TryFindNearest(0, 0, GardenConfig.LocateRings, out var site, HidesAKey),
+            "no garden with its keys in the open near the origin");
+        test(site);
+    });
+
+    /// <summary>The first hash from <paramref name="hash"/> on whose garden has all its keys in the open.</summary>
+    internal static ulong HashWithKeysInTheOpen(ulong hash)
+    {
+        while (HidesAKey(new GardenSite(0, 0, SkyStoreys.FirstLandmasses, 0, 0, 0, 1, hash))) hash++;
+        return hash;
+    }
+
+    private static bool HidesAKey(GardenSite site) => site.Layout.Spaces.Any(s => s.Purpose == GardenRoomPurpose.Falls);
 
     /// <summary>The garden nearest the origin of the applied seed.</summary>
     internal static GardenSite First()

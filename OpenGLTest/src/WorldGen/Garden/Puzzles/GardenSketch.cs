@@ -17,6 +17,9 @@ internal sealed class GardenSketch(GardenSite site)
     internal List<GardenStatueSpot> Statues { get; } = [];
     internal List<GardenPit> Pits { get; } = [];
 
+    /// <summary>The nooks that are made easier to see (<see cref="GardenNookFurnisher"/>).</summary>
+    internal HashSet<GardenNook> Marked { get; } = [];
+
     /// <summary>The cells written last (<see cref="PutLast"/>), and those no plant grows in.</summary>
     internal Dictionary<GardenCell, int> Last { get; } = [];
     internal HashSet<GardenCell> Bare { get; } = [];

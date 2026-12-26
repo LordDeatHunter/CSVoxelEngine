@@ -3,8 +3,11 @@
   // OpenGLTest/. Shots land in visual/lost-garden-puzzles/. The garden steps go to the garden nearest the camera that has a
   // puzzle of their kind, on any seed (Dynamic), so no coordinate is written here, and each kind may be in another garden:
   // hence the long waits before its first shot. First the flowers: their mural (the cut takes
-  // one block of its curtain, if it has one), one right touch, a wrong one that closes them, the whole order. Then the
-  // hidden wall, dug through, and the dials: one turned to three, the stone pulled on a wrong answer, the dial back at zero
+  // one block of its curtain, if it has one), one right touch, a wrong one that closes them and brings a thornling out from under each (the camera is creative, so they
+  // hurt nobody), a second wrong one that brings no more, the whole order. Then the
+  // hidden walls: the easily seen one at the end of its trodden clearing, then another of the floor (the same one again where
+  // the floor has only one), dug through, which solves the room and adds it to the strip's count. Then the dials: one turned
+  // to three, the stone pulled on a wrong answer, the dial back at zero
   // (on floor 2, where there are three dials, the third piece is a dial instead of the stone).
   "output": "visual/lost-garden-puzzles",
   "steps": [
@@ -33,8 +36,17 @@
     { "op": "player", "action": "use" },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "wrong-flower" },
-    { "op": "wait", "seconds": 1.2 },
-    { "op": "screenshot", "name": "all-closed" },
+    { "op": "garden", "at": "puzzle", "kind": "flowers" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "thornlings-rise" },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "all-closed-thornlings-out" },
+    { "op": "garden", "at": "piece", "kind": "flowers", "index": 2 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "player", "action": "use" },
+    { "op": "garden", "at": "puzzle", "kind": "flowers" },
+    { "op": "wait", "seconds": 1.6 },
+    { "op": "screenshot", "name": "failed-again-no-more-of-them" },
     { "op": "garden", "at": "piece", "kind": "flowers", "index": 0 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "player", "action": "use" },
@@ -63,10 +75,16 @@
     { "op": "screenshot", "name": "empty-room" },
     { "op": "garden", "at": "piece", "kind": "hidden_wall", "index": 0 },
     { "op": "wait", "seconds": 3 },
-    { "op": "screenshot", "name": "cracked-wall" },
+    { "op": "screenshot", "name": "cracked-wall-set-back" },
+    { "op": "garden", "at": "piece", "kind": "hidden_wall", "index": 1 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "plain-cracked-wall" },
     { "op": "mine", "seconds": 1.5 },
     { "op": "wait", "seconds": 0.6 },
-    { "op": "screenshot", "name": "hole-dug" },
+    { "op": "screenshot", "name": "hole-dug-in-another-wall" },
+    { "op": "garden", "at": "puzzle", "kind": "hidden_wall" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "empty-room-solved" },
 
     { "op": "garden", "at": "puzzle", "kind": "counting" },
     { "op": "wait", "seconds": 30 },

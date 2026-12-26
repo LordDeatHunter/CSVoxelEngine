@@ -703,9 +703,12 @@ covers its two shell cells with `CoverBlocks` more on every side; the mouth is t
   three by three `garden_gate_leaves` with its kind's heart in the middle (`GardenPalette.GateBlock`). `Puzzle` and `Fight`
   gates open when the room before them (`A`) is done, `Key` takes any small key, `Symbol` every room of the floor, `Boss`
   the boss's death (see "Playing one" below).
-- **Keys.** The small keys are one shared ring, any key opens any lock, so `GardenKeyDeal` accepts a deal only when no order
-  of spending can strand the players (`IsSolvable`, every order); it adds a key to a puzzle or fight, or takes a lock off,
-  until that holds. A room hands out its key when `GivesKey`.
+- **Keys.** A floor hands out **exactly as many small keys as it has key gates**, at least one. The keys are one shared ring,
+  any key opens any lock, so `GardenKeyDeal` locks only a set of doorways that no order of spending can strand the players
+  before (`IsSolvable`, every order); purposes that leave none are dealt again. A room hands out its key when `GivesKey`:
+  every key room, now and then a puzzle or a fight. `GardenFallsDeal` then hides the key of some floors: it turns a key room
+  into a `Falls` room, whose key is petrified until the room's waterfall restores it. Its doorways stay what they were, open
+  or locked, so it opens no gate of its own. `GardenSpace.HoldsPuzzle` asks for both kinds of furnished room.
 
 **Cells.** `GardenCells.CellAt` is the one cell function of the chunk stamp and every point query. Walls are earth with
 patches of stony earth and cobble and stretches of leaves (`GardenWalls`), two locked cells thick; floors are full turf;
@@ -803,11 +806,11 @@ keeps a `GardenRecord` per garden a player came near.
   (`TrySpawnAwake`) through two hooks, `SpawnMob` and `LivingMobs`. A mob that got out of the room fades, and no save keeps one
   `Owns(mob)` answers for.
 - *Who lives there.* `GardenLife.Connect` hands the garden the world's mobs and bosses. `GardenGarrisons` posts a few room mobs
-  in every unfinished key and puzzle room somebody comes near (`GardenGarrison`, a pure rule of site and room: two or
-  three of any kind for a key, one or two small ones for a puzzle, only spores where things are counted, none on the safe path
+  in every unfinished key, puzzle and waterfall room somebody comes near (`GardenGarrison`, a pure rule of site and room: two or
+  three of any kind for a key, one or two small ones for a puzzle or a waterfall, only spores where things are counted, none on the safe path
   or the climb), on free ground (`GardenSpots`). One that was beaten
   stays gone, one let go because everybody left comes back, a finished room gets none; rest and fight rooms,
-  hubs and halls have none. `GardenHalls` raises the hall's boss (`BossOf`) once somebody is within `BossRaiseBlocks` and lets it
+  hubs and halls have none. The thornlings of a failed flower puzzle are its own as well. `GardenHalls` raises the hall's boss (`BossOf`) once somebody is within `BossRaiseBlocks` and lets it
   go beyond `BossLetGoBlocks`; its death conquers the garden, which opens the treasury. Neither body is ever saved: both are raised
   again after a load, but the beaten posts of unfinished rooms and a fighting boss's wounds are (`GardenData.Beaten`,
   `BossWounds`). All of it is asked on the authoritative side and needs loaded chunks.
@@ -824,19 +827,28 @@ keeps a `GardenRecord` per garden a player came near.
 What was done is saved with the conquests (`StationSaveData.Gardens`; a running fight or opening is not: opened gates are
 swept and vines cleared on load). The station snapshot carries every tracked garden as the few numbers its site is built from
 and its progress (`WriteNet`), so a client lays the same rooms out and predicts the rules, the ring and the gates.
+The layout itself is never saved. **When the deal of rooms, gates or keys changes for gardens already in a world, raise
+`GardenDealUpgrade.Version`** (`StationSaveData.GardenDeal`): a save of an older deal has every floor of an unconquered garden
+that was begun, or that has a saved chunk on its rooms, finished and opened as it is loaded, since its old gates and the new keys
+need not suit each other; other floors are as new. `GardenGates.ClearFloor` sweeps old gates out of an opened floor's doorways
+on every load, whatever kind the layout names there now.
 
 **Nooks.** `GardenNookBuilder` hides up to `NooksPerFloor` tiny spaces behind the rooms' walls of each upper floor
 (`GardenLayout.Nooks`, `NookOf(room)`; at most one a room, puzzle rooms first), under the same cover and apart rules as a
 room, drawn from their own stream so the layout is what it was. A nook is no `GardenSpace` and no `GardenLink`: a patch of
-`garden_loose_earth`, one or two columns wide, two rows high and both shell cells deep, is its only way in. Every nook has
-crumbs before its patch and a honey mushroom inside, and holds a small chest or a mural.
+`garden_loose_earth`, one or two columns wide, two rows high and both shell cells deep, is its only way in. Every nook is
+furnished alike (`GardenNookFurnisher`): crumbs before its patch, a honey mushroom and a small chest inside. On a floor whose
+puzzle asks for a hidden wall, one of them is easier to see: its patch is set a block back (only the inner shell cell is loose
+earth) at the end of a small ragged clearing of `garden_earth` (none on the climb room's moss). `NooksOf(floor)` lists a
+floor's.
 
 **Puzzles.** `WorldGen/Garden/Puzzles/` lays them out, `Simulation/Garden/Puzzles/` plays them. What a garden holds is
 `GardenSite.Furniture` (`GardenFurnisher`, lazy, once a site): a pure function of the layout and the hash, never of the
 world's noise, so a client builds the same one. Its cells win over dressing, walls and nook insides in `GardenCells`.
 `GardenPuzzleDeal` deals every puzzle room of both floors a kind from `GardenPuzzleKinds.All` at once, as a matching: as many
 different kinds as there are rooms wherever they fit, none twice while an unused one would fit that room, and the tall room
-always the kind that `TakesTallRoom`.
+always the kind that `TakesTallRoom`. The waterfall is not in that pool: it furnishes the `Falls` rooms
+(`GardenPuzzleKinds.Falls`) and is otherwise one of `Furniture.Puzzles`, with a living part, saves and mirrors like any.
 
 - **A new kind** is an `IGardenPuzzle` (stateless: `Name`, `Fits`, `Furnish`, `Wake`) with its `LivePuzzle` and a line in
   `GardenPuzzleKinds.All`. `Furnish` gets a `GardenRoomSketch`: `PickColumns` and `IsFree` (the open floor off the door lanes
@@ -846,7 +858,7 @@ always the kind that `TakesTallRoom`.
   statue, `HashOf(salt)` is for a layout `Fits` and `Furnish` must agree on, and `Dig(box)` (ask `CanDig` first) opens a
   `GardenPit` under the floor: two open rows, their own two locked cells of wall and bottom, never where a space or another
   pit lies too close. What covers it is the kind's to set. `LaysFirst` furnishes it before the others (it needs a wall to
-  itself), `LaysLast` after them, `IsOncePerFloor` caps it, `FillsNook` takes the room's nook. `KeyOver` moves the room's small
+  itself), `LaysLast` after them, `IsOncePerFloor` caps it. `KeyOver` moves the room's small
   key over a cell of its own (a pool), out of which it rises; `PutState` writes a block with its state byte (a fluid).
 - **The living part** takes `Use(piece, sneaking, stage)`, `Step`, `Tick` and `TakeKey` (a petrified key restored on a piece
   that `WantsKey`), may `stage.Drop` an item, calls `Solve()`, and says what its cells show
@@ -854,19 +866,24 @@ always the kind that `TakesTallRoom`.
   bytes, the same in a save and on the wire; empty means as laid out, and a moment's state (a flower's sulk) stays out. A wrong
   try only ever sets it back to its start. A look only changes a block's state unless `MayReplace` allows another block, and a
   solid one never closes round a body. A piece that is a statue is used whenever `GardenStatues.Used` is raised for it;
-  `IPuzzleStage` tells what one holds and seals its hands.
+  `IPuzzleStage` tells what one holds and seals its hands, and hides and wakes thornlings.
 - **`GardenPuzzles`** (`World.Puzzles`, ticked after the gardens) wakes them lazily, runs those within `PuzzleRadiusBlocks` of a
   player, and reports a solved room to `RoomsOf(record)`, an `IGardenRooms` (`FinishRoom`, `IsFinished`), as often as that
   forgets it: the garden's `GardenProgress`, which opens the gates behind it.
   A conquered garden's puzzles rest. Right-clicks come through `RightClickAction` before the crouched placement, once a press.
-- **Hints.** `GardenHintPlacer` hangs each mural in a room, a hall, the hub or a nook of the same floor that is sure to be
+- **Hints.** `GardenHintPlacer` hangs each mural in a room, a hall or the hub of the same floor that is sure to be
   reached first (`GardenReach`: behind open doorways, fights and puzzles furnished earlier, never behind a key's lock), about
   every second one behind `garden_curtain`, which cuts like a vine and glimmers. A mural is one to three `garden_mural*` blocks;
   its icons (`GardenGlyph`: a `GardenIcon` and its dots), in a row or a grid (`GardenPicture.Columns`), are drawn by
   `GardenPanelPass`, not in the blocks.
 - **Flowers** (`FlowerSequence`): four singing flowers on floor 1, five or six on floor 2, touched in the mural's order.
-  A wrong one closes them all. **Hidden wall** (`HiddenWall`): an empty room with a nook; digging a hole through or standing in
-  the nook finishes it. **Counting dials** (`CountingDials`): two dials on floor 1, three on floor 2, each under a picture; the
+  A wrong one closes them all, and a thornling jumps out from under every flower: `GardenGarrisons.HideThornling` sets it in
+  the ground, held, as the flowers begin to sulk, `WakeThornling` calls it out when they close, so a client has seen it hidden
+  before it plays its `wake` clip. A flower whose last one still lives hides no other; no save keeps them.
+  **Hidden wall** (`HiddenWall`): an empty room; digging a hole through to **any nook of the floor**, or standing in one,
+  finishes it, before anybody came to the room too (`GardenPuzzleRoom.Nooks`; the living part reads the patches' cells, so
+  nothing is saved for it). It fits where a nook is sure to be reached first, and that one, the room's own if it has one, is the
+  one made easier to see. **Counting dials** (`CountingDials`): two dials on floor 1, three on floor 2, each under a picture; the
   answer is how many of that thing stand on the floor, and the pull stone checks it. Its things (`GardenPuzzleBlocks.Things`,
   and the singing flowers) are all `siteLocked`, the count is a census of the furniture's own cells, and they stand only
   where they are reached first. Statues are counted too, but never set out for it (`GardenThing.IsSetOut`): only where the
@@ -896,7 +913,7 @@ always the kind that `TakesTallRoom`.
   everybody left it. Flying players step on nothing.
 - **Climb** (`TallClimb`): the tall room's kind, once round its walls by two vines, ledges of moss and a bouncing mushroom pad
   to the ledge that solves it. The floor is all moss (`softLanding`), and nothing else in the room can be climbed.
-- **Waterfall** (`Waterfall`, once a floor, not in the climb room): restoring water falls down a cliff of `garden_wet_rock`
+- **Waterfall** (`Waterfall`, in a `Falls` room, at most one a floor; no puzzle of a gate but a hidden key): restoring water falls down a cliff of `garden_wet_rock`
   three wide into a pool behind a rim one block high, its bed (`garden_pool_bed`, the light of it) in place of the turf. It
   hangs no mural: **the room is the hint** (`PetrifiedRoom`). Within `GardenConfig.RestoredBlocks` of the basin (a ragged edge)
   it is green and thick with flowers; beyond, turf, walls, vines and plants are their `petrified_*` twins, and no torch burns,
@@ -904,9 +921,9 @@ always the kind that `TakesTallRoom`.
   through `PetrifiedRoom.Turned`, which swaps the block and keeps shape and state; only the wall layer the room shows turns.
   The key lies on a pedestal (`garden_petrified_key`) by a wall of a
   place sure to be reached first (`SpotsAlongWalls`); a right-click drops it as the item `petrified_key`. Thrown into the
-  water it solves the room. **It cannot lock**: the pedestal's key grows back after `PetrifiedKeySeconds` whatever became of
-  the item, any garden's petrified key will do, and a spare one is only a stone. Where the room gives no key, the restored
-  one rises, hangs a moment and dissolves (`GardenEffects.ShowRisen`), so there are never two.
+  water it finishes the room, and the floor's small key rises over the pool to be taken and spent like any other. **It cannot
+  lock**: the pedestal's key grows back after `PetrifiedKeySeconds` whatever became of the item, any garden's petrified key
+  will do, and a spare one is only a stone.
 
 **Restoring water.** A still fluid (`flow.still`, `flow.restores`; see the block schema in `content-blocks-items.md`): it never
 spreads, drains or mixes, no bucket or pipe takes it, and a pool dug open after the conquest stays where it is.
@@ -926,16 +943,16 @@ Saved in `StationSaveData.GardenPuzzles`, sent as `NetMessage.GardenPuzzles` (se
 **Finding one.** `/locate lost_garden`, the discovered mark and the lost garden map (see `player-systems.md`) all name the
 column before the mouth (`GardenSite.Mouth`).
 
-Tests: `GardenLayoutTests` (cover, one tree, key orders), `GardenCellsTests` (whole locked walls, a walk to every room, no
+Tests: `GardenLayoutTests` (cover, one tree, a key for every key gate and none to spare, key orders), `GardenCellsTests` (whole locked walls, a walk to every room, no
 dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `StatueBodyTests`,
 `StatuePoseTests` (the wrists' turn, the palms under a gift),
 `StatuePuzzleTests` (gazes meet, no statue hides anything), `GardenStatuesTests` (giving, sealing, crumbling once, save and
 wire), `StatueServerTests`, `GardenFurnitureTests` (every
-room furnished, no kind twice without need, hints reached first, the mural's order and the census right), `FloorPuzzleTests`
-(channels, path, climb and gifts can be done, one outlet to the spring, nothing growing by the root, nobody stuck in a pit), `ChannelFlowTests` (the water's order, draining, any frame length), `ChannelWaterTests` (drawn in its groove), `WaterfallTests` (the pool held in, stone beyond the ring, the key
-in reach), `LivePuzzleTests`, `GardenPuzzlesTests`, `PetrifiedRestorerTests` (one at a time, only in this water),
-`GardenPuzzleServerTests` (clients solving flowers, channels and the path), `GardenWaterfallServerTests` (a client throwing the key in), `GardenManagerTests`,
-`GardenProgressTests` (any order of rooms and keys), `GardenPlayTests` (gates, fights, scenes, the save),
+room furnished, no kind twice without need, hints reached first, the mural's order and the census right, nooks all alike, one easy to see where a puzzle asks), `FloorPuzzleTests`
+(channels, path, climb and gifts can be done, one outlet to the spring, nothing growing by the root, nobody stuck in a pit), `ChannelFlowTests` (the water's order, draining, any frame length), `ChannelWaterTests` (drawn in its groove), `WaterfallTests` (the pool held in, stone beyond the ring, the petrified key before every gate a key or a puzzle opens, the
+restored one in reach), `LivePuzzleTests`, `GardenPuzzlesTests`, `PetrifiedRestorerTests` (one at a time, only in this water),
+`GardenPuzzleServerTests` (clients solving flowers, channels and the path, a wall opened in another room), `GardenWaterfallServerTests` (a client throwing the key in gives the floor its key), `GardenManagerTests`,
+`GardenProgressTests` (any order of rooms and keys), `GardenDealUpgradeTests` (an older save never locks a floor), `GardenPlayTests` (gates, fights, scenes, the save),
 `GardenGateServerTests` (loopback) and `GameServerTests.AConqueredGarden...` / `AGardensProgress...`.
 `visual-examples/lost-garden.json` films the place, `lost-garden-puzzles.json` and `lost-garden-puzzles-b.json` the
 puzzles, `garden-channels.json` the root channels dry, turning, filling and solved, `garden-falls.json` the waterfall and everything petrified, `lost-garden-gates.json` every gate, a key, a fight and the scene.

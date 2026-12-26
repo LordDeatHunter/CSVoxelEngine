@@ -22,7 +22,8 @@ public static class LookLabel
 
     /// <summary>
     /// The label for a targeted cell's block: an empty text with no target (air or an unknown id).
-    /// <paramref name="knows"/> is what the player knows (<see cref="Recognizes"/>).
+    /// <paramref name="knows"/> is what the player knows (<see cref="Recognizes"/>). The name is the one of the cell's own
+    /// <paramref name="state"/> (<see cref="BlockType.DisplayNameFor"/>), so whoever sees the cell reads what became of it.
     /// </summary>
     public static State For(ushort blockId, bool creative, Func<ushort, bool> knows, Item? held,
         byte state = Mining.FullCubeState)
@@ -31,7 +32,7 @@ public static class LookLabel
         var known = creative || !block.HasItem || knows(blockId);
         // An unbreakable block reads red even in creative, where nothing else is gated
         var mineable = !block.Unbreakable && (creative || Mining.CanMine(blockId, held, state));
-        return new State(known ? block.DisplayName : "Unknown", known, mineable);
+        return new State(known ? block.DisplayNameFor(state) : "Unknown", known, mineable);
     }
 
     /// <summary>Whether the owner of <paramref name="inventory"/> knows a block by sight: its item was obtained, the block

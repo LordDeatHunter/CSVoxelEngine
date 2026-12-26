@@ -5,6 +5,7 @@ using VoxelEngine.Content.Structures;
 using VoxelEngine.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Garden.Puzzles;
@@ -15,7 +16,8 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 
 /// <summary>
 /// A Lost Garden's waterfall over a loopback server: a client's right-click takes the petrified key off its pedestal, the
-/// key lands in that client's own inventory, and thrown into the water it is used up and solves the room for everybody.
+/// key lands in that client's own inventory, and thrown into the water it is used up, finishes the room for everybody and
+/// gives the floor its small key, opening no gate.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -26,7 +28,7 @@ public sealed class GardenWaterfallServerTests : IDisposable
     public void Dispose() => _server.Dispose();
 
     [Fact]
-    public void AClientsKeyThrownIntoTheWaterSolvesTheRoomForEverybody()
+    public void AClientsKeyThrownIntoTheWaterGivesTheFloorItsKeyForEverybody()
     {
         var alice = _server.Connect("Alice");
         var bob = _server.Connect("Bob");
@@ -38,7 +40,7 @@ public sealed class GardenWaterfallServerTests : IDisposable
 
         // The pedestal stands two blocks from the player
         var (site, room) = GardenWithPedestalAt(px + 2, pz);
-        _server.World.Gardens.Track(site);
+        var progress = _server.World.Gardens.Track(site).Progress;
         var pedestal = room.Pieces[Waterfall.PedestalPiece][0];
         WaitFor(site, pedestal);
         Lay(site, pedestal);
@@ -74,6 +76,10 @@ public sealed class GardenWaterfallServerTests : IDisposable
             p.Room == room.Room.Index && p.State[0] == 1)), "the solved room was not told to everybody");
         Assert.DoesNotContain(_server.World.Drops, d => d.BlockId == WaterfallBlocks.KeyItem);
         Assert.Equal(0, player.Inventory.CountFor(WaterfallBlocks.KeyItem));
+        // The small key floats over the pool; at its edge the thrower takes it, and nothing opened by itself
+        player.Position = GardenKeys.SpotOf(site, room.Room);
+        _server.TickUntil(() => progress.KeysOn(room.Room.Floor) == 1, "the restored key never reached the floor's ring");
+        Assert.DoesNotContain(site.Layout.Links, l => progress.HasOpened(l.Index));
 
         var carol = _server.Connect("Carol");
         _server.TickUntil(() => _server.InboxOf(carol).Puzzles.Exists(p => p.Room == room.Room.Index && p.State[0] == 1),

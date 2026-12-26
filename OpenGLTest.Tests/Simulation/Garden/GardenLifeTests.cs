@@ -63,7 +63,7 @@ public sealed class GardenLifeTests
     private static Vector3 FarFrom(GardenSite site) => new(site.CenterX + 150f, site.BaseY + 40f, site.CenterZ);
 
     [Fact]
-    public void A_rooms_mobs_come_back_until_they_are_beaten_and_a_finished_room_gets_none() => TestGardens.WithFirst(site =>
+    public void A_rooms_mobs_come_back_until_they_are_beaten_and_a_finished_room_gets_none() => TestGardens.WithKeysInTheOpen(site =>
     {
         var gardens = Gardens();
         var record = gardens.Track(site);
@@ -95,7 +95,7 @@ public sealed class GardenLifeTests
     });
 
     [Fact]
-    public void A_save_keeps_the_beaten_guards_beaten_and_a_wounded_bosss_wounds() => TestGardens.WithFirst(site =>
+    public void A_save_keeps_the_beaten_guards_beaten_and_a_wounded_bosss_wounds() => TestGardens.WithKeysInTheOpen(site =>
     {
         var gardens = Gardens();
         gardens.Track(site);
@@ -124,6 +124,35 @@ public sealed class GardenLifeTests
     });
 
     [Fact]
+    public void Failing_at_the_flowers_again_only_replaces_the_thornlings_that_fell() => TestGardens.WithFirst(site =>
+    {
+        var garrisons = Gardens().Garrisons!;
+        var record = new GardenRecord(site);
+        var (hall, floor) = (site.Layout.HubOf(1).Box, site.Layout.HubOf(1).FloorY + 1);
+        GardenCell[] flowers = [new(hall.U0, floor, hall.V0), new(hall.U1, floor, hall.V0), new(hall.U0, floor, hall.V1)];
+        void Fail()
+        {
+            foreach (var flower in flowers) garrisons.HideThornling(record, flower);
+            foreach (var flower in flowers) garrisons.WakeThornling(record, flower);
+        }
+
+        Fail();
+        Assert.Equal(flowers.Length, _mobs.Count);
+        Assert.All(_mobs, mob => Assert.True(garrisons.Owns(mob), "a save would keep it"));
+        Fail();
+        Assert.Equal(flowers.Length, _mobs.Count);
+
+        _mobs[1].TakeDamage(1_000_000);
+        var fallenAt = _mobs[1].Position;
+        Fail();
+        Assert.Equal(flowers.Length + 1, _mobs.Count);
+        Assert.Equal(fallenAt, _mobs[^1].Position);
+
+        garrisons.Abandon(record);
+        Assert.All(_mobs, mob => Assert.True(mob.IsDead || mob.IsDying, "one outlived the garden's conquest"));
+    });
+
+    [Fact]
     public void Quiet_and_fight_rooms_are_left_alone_and_no_guard_spoils_a_puzzle() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
     {
         foreach (var site in TestGardens.MadeUp(40))
@@ -131,7 +160,7 @@ public sealed class GardenLifeTests
         {
             var mobs = GardenGarrison.MobsOf(site, room);
             if (room.Purpose == GardenRoomPurpose.Key) Assert.NotEmpty(mobs);
-            else if (room.Purpose != GardenRoomPurpose.Puzzle) Assert.Empty(mobs);
+            else if (!room.HoldsPuzzle) Assert.Empty(mobs);
             else
             {
                 Assert.DoesNotContain(GardenWaves.WokenStatue, mobs);

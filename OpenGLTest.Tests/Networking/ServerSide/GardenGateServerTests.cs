@@ -27,7 +27,7 @@ public sealed class GardenGateServerTests : IDisposable
     // A garden whose upper hub's middle is where the player stands
     private GardenRecord GardenAround(ServerPlayer player)
     {
-        const ulong hash = 0x9A9Aul;
+        var hash = TestGardens.HashWithKeysInTheOpen(0x9A9Aul);
         var probe = new GardenSite(9, 9, 0, 0, 0, 0, 1, hash);
         var hub = probe.Layout.HubOf(1);
         var (x, z) = probe.ToWorld(hub.Box.CenterU, hub.Box.CenterV);

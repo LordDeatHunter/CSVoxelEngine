@@ -176,7 +176,7 @@ public sealed class GardenMobManager : RealmMobManager<GardenMob>
         var woken = 0;
         foreach (var mob in Mobs)
         {
-            if (!mob.IsDormant || (thornlingsOnly && mob is not Thornling)) continue;
+            if (!mob.IsDormant || mob.IsHeld || (thornlingsOnly && mob is not Thornling)) continue;
             if (Vector3.DistanceSquared(mob.Position, center) > radius * radius) continue;
             mob.Wake();
             woken++;
@@ -218,7 +218,7 @@ public sealed class GardenMobManager : RealmMobManager<GardenMob>
     // closer
     private static bool SomebodyNear(GardenMob mob, IReadOnlyList<IMobTarget> targets, ChunkManager chunks)
     {
-        if (mob.IsDying) return false;
+        if (mob.IsDying || mob.IsHeld) return false;
         for (var i = 0; i < targets.Count; i++)
         {
             var target = targets[i];

@@ -135,8 +135,12 @@ public sealed class StationSaveData
     /// <summary>The desert pyramids' memory (a pyramid nobody entered has none: locked, every sarcophagus asleep).</summary>
     public List<PyramidData>? Pyramids { get; set; }
 
-    /// <summary>The Lost Gardens whose boss has died (any other has none: locked).</summary>
+    /// <summary>The Lost Gardens whose boss has died or where anything was done (any other has none: locked).</summary>
     public List<GardenData>? Gardens { get; set; }
+
+    /// <summary>The deal of rooms, gates and keys the gardens above were played with
+    /// (<see cref="Simulation.Garden.GardenDealUpgrade"/>); 0 in a save from before it was kept.</summary>
+    public int GardenDeal { get; set; }
 
     /// <summary>The Lost Gardens' statues that differ from how they were carved (any other has none).</summary>
     public List<GardenStatueData>? GardenStatues { get; set; }

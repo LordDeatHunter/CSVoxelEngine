@@ -63,7 +63,10 @@ internal static class GardenCells
                     : PetrifiedRoom.Turned(site, u, y, v, GardenDressing.CellAt(site, space, u, y, v));
         foreach (var nook in nooks)
         {
-            if (nook.IsPatch(u, y, v)) return PetrifiedRoom.Turned(site, u, y, v, GardenPalette.LooseEarth);
+            if (nook.IsPatch(u, y, v))
+                return site.Furniture.TryGetCell(u, y, v, out var hollow)
+                    ? hollow
+                    : PetrifiedRoom.Turned(site, u, y, v, GardenPalette.LooseEarth);
             if (nook.Holds(u, y, v)) return site.Furniture.TryGetCell(u, y, v, out var inside) ? inside : BlockType.Air;
         }
         foreach (var pit in pits)
@@ -150,6 +153,19 @@ internal static class GardenCells
                 if (cell >= 0) StructureStamper.WriteCell(blocks, ref state, Chunk.Idx(lx, y - worldY0, lz), cell);
             }
         }
+    }
+
+    /// <summary>The floors with a room, its doorways or its nook in the chunk whose minimum corner is
+    /// (<paramref name="worldX0"/>, <paramref name="worldY0"/>, <paramref name="worldZ0"/>).</summary>
+    internal static HashSet<int> RoomFloorsIn(GardenSite site, int worldX0, int worldY0, int worldZ0)
+    {
+        var chunk = LocalBounds(site, worldX0, worldZ0);
+        var yHi = worldY0 + Chunk.Size - 1;
+        var floors = new HashSet<int>();
+        foreach (var space in NearSpaces(site, chunk, worldY0, yHi))
+            if (space.Kind == GardenSpaceKind.Room) floors.Add(space.Floor);
+        foreach (var nook in NearNooks(site, chunk, worldY0, yHi)) floors.Add(site.Layout.SpaceArray[nook.Room].Floor);
+        return floors;
     }
 
     // The chunk's columns in the site's frame: the box of two opposite corners

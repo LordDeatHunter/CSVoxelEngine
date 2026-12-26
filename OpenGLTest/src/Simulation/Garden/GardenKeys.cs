@@ -25,7 +25,7 @@ public static class GardenKeys
 
     /// <summary>The cell of water the key of <paramref name="space"/> rises from, or null for one that just appears.</summary>
     internal static GardenCell? RisesFrom(GardenSite site, GardenSpace space) =>
-        space.Purpose == GardenRoomPurpose.Puzzle ? site.Furniture.PuzzleOf(space.Index)?.KeyOver : null;
+        space.Purpose == GardenRoomPurpose.Falls ? site.Furniture.PuzzleOf(space.Index)?.KeyOver : null;
 
     /// <summary>Whether a player whose eye is at <paramref name="eye"/> is near enough to take a key at
     /// <paramref name="spot"/>.</summary>

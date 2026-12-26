@@ -70,7 +70,7 @@ internal static class GardenPalette
     internal static ushort KeyPedestal { get; }
     /// <summary>The packed cell of a great root standing upright.</summary>
     internal static int UprightRoot { get; }
-    private static ushort GateLeaves { get; }
+    internal static ushort GateLeaves { get; }
     private static ushort GateLock { get; }
     private static ushort GateBud { get; }
     private static ushort GateThorn { get; }
@@ -115,6 +115,9 @@ internal static class GardenPalette
     /// <summary>The block thorn vines over a doorway hold in their row (from 1) and column (-1 to 1): a knot of thorns in
     /// the middle, leaves round it.</summary>
     internal static ushort VineBlock(int row, int across) => row == 2 && across == 0 ? GateThorn : GateLeaves;
+
+    /// <summary>What the middle of a gate may hold, one block a kind of gate.</summary>
+    internal static ushort[] GateHearts => [GateLock, GateBud, GateThorn, GateSymbol];
 
     private static ushort HeartOf(GardenGateKind kind) => kind switch
     {

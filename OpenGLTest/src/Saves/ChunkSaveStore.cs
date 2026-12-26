@@ -147,6 +147,9 @@ public sealed class ChunkSaveStore
     /// <summary>Whether a chunk file for <paramref name="key"/> is known to be on disk.</summary>
     internal bool IsIndexed(long key) => _index.ContainsKey(key);
 
+    /// <summary>The keys of every chunk known to be on disk.</summary>
+    internal ICollection<long> IndexedChunks => _index.Keys;
+
     /// <summary>
     /// Queues <paramref name="snapshot"/> to be written as the chunk at <paramref name="key"/>
     /// (<see cref="ChunkKey.Pack(int, int, int)"/>). Never blocks. The snapshot is readable through

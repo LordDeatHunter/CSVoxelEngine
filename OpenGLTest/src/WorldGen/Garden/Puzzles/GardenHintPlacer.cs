@@ -7,12 +7,11 @@ namespace VoxelEngine.WorldGen.Garden.Puzzles;
 /// <summary>
 /// Hangs the murals a puzzle asked for (<see cref="GardenRoomSketch.WantHint"/>) in the rooms, halls and the hub of its
 /// floor that are sure to be reached before it is solved (<see cref="GardenReach"/>), the places with the fewest so far
-/// first, now and then on the back wall of a hidden nook. A mural replaces the wall's first layer at eye height and keeps
+/// first. A mural replaces the wall's first layer at eye height and keeps
 /// the cells before it open; about every second one hangs behind a curtain of vines instead, which can be cut.
 /// </summary>
 internal sealed class GardenHintPlacer(GardenSketch sketch, SplitMix64 rng)
 {
-    private const float NookShare = 0.4f;
     // The panel's row over the floor, and the rows before it that stay clear or hang full of vines
     private const int PanelRow = 2;
     private const int ClearRows = 3;
@@ -25,22 +24,11 @@ internal sealed class GardenHintPlacer(GardenSketch sketch, SplitMix64 rng)
     internal List<GardenHint> Hints { get; } = [];
 
     /// <summary>Hangs a mural of <paramref name="picture"/> for the puzzle of <paramref name="room"/>, solved after those of
-    /// <paramref name="earlier"/>. <paramref name="nooks"/> are the empty nooks it may take one of.</summary>
-    internal void Place(GardenSpace room, GardenPicture picture, IReadOnlySet<int> earlier, List<GardenNook> nooks)
+    /// <paramref name="earlier"/>.</summary>
+    internal void Place(GardenSpace room, GardenPicture picture, IReadOnlySet<int> earlier)
     {
         var width = picture.Width;
         var layout = sketch.Layout;
-        var nook = nooks.Find(n => n.Box.Span(n.Wall.Side) is var (from, to) && to - from + 1 >= width
-                                   && GardenReach.IsBefore(layout, n.Room, room.Index, earlier));
-        if (nook != null && rng.NextFloat() < NookShare)
-        {
-            nooks.Remove(nook);
-            var (from, to) = nook.Back.Span;
-            Hang(room, nook.Room, nook.Index, nook.Back, (from + to + 1 - width) / 2, nook.FloorY, width, picture,
-                covered: false);
-            return;
-        }
-
         var spaces = layout.Spaces
             .Where(s => s.Kind is GardenSpaceKind.Hub or GardenSpaceKind.Hall or GardenSpaceKind.Room
                         && GardenReach.IsBefore(layout, s.Index, room.Index, earlier))
@@ -51,16 +39,15 @@ internal sealed class GardenHintPlacer(GardenSketch sketch, SplitMix64 rng)
             var spots = SpotsIn(space, width);
             if (spots.Count == 0) continue;
             var (wall, across) = spots[rng.NextInt(spots.Count)];
-            Hang(room, space.Index, -1, wall, across, space.FloorY, width, picture, rng.NextFloat() < GardenConfig.CoveredHintShare);
+            Hang(room, space, wall, across, width, picture, rng.NextFloat() < GardenConfig.CoveredHintShare);
             return;
         }
         throw new InvalidOperationException($"No wall for a hint of room {room.Index} in garden {sketch.Site.Key}.");
     }
 
-    private void Hang(GardenSpace room, int space, int nook, GardenFace wall, int across, int floorY, int width,
-        GardenPicture picture, bool covered)
+    private void Hang(GardenSpace room, GardenSpace space, GardenFace wall, int across, int width, GardenPicture picture, bool covered)
     {
-        var y = floorY + PanelRow;
+        var y = space.FloorY + PanelRow;
         var left = wall.Rightward > 0 ? across : across + width - 1;
         var (u, v) = wall.ColumnAt(0, left);
         var panel = new GardenPanel
@@ -70,21 +57,17 @@ internal sealed class GardenHintPlacer(GardenSketch sketch, SplitMix64 rng)
         var at = 0;
         foreach (var cell in panel.Cells) sketch.Put(cell, GardenPuzzleBlocks.MuralAt(at++, width));
 
-        // In a nook only the panel: what stands before it is the nook's own
-        if (nook < 0)
+        var (du, dv) = wall.Inward;
+        for (var k = 0; k < width; k++)
+        for (var h = 1; h <= ClearRows; h++)
         {
-            var (du, dv) = wall.Inward;
-            for (var k = 0; k < width; k++)
-            for (var h = 1; h <= ClearRows; h++)
-            {
-                var (eu, ev) = wall.ColumnAt(-1, across + k);
-                var before = new GardenCell(eu, floorY + h, ev);
-                if (covered) sketch.Put(before, GardenPuzzleBlocks.Curtain, du, dv);
-                else sketch.Clear(before);
-            }
+            var (eu, ev) = wall.ColumnAt(-1, across + k);
+            var before = new GardenCell(eu, space.FloorY + h, ev);
+            if (covered) sketch.Put(before, GardenPuzzleBlocks.Curtain, du, dv);
+            else sketch.Clear(before);
         }
-        _perSpace[space] = _perSpace.GetValueOrDefault(space) + 1;
-        Hints.Add(new GardenHint(room.Index, space, nook, panel, covered));
+        _perSpace[space.Index] = _perSpace.GetValueOrDefault(space.Index) + 1;
+        Hints.Add(new GardenHint(room.Index, space.Index, panel, covered));
     }
 
     // Every place along the walls of the space that holds a panel of the width: off the corners, the doorways, the

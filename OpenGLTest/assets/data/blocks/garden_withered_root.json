@@ -4,6 +4,7 @@
   "name": "Withered Root",
   "model": "block/garden_root_bare",
   "stages": [ "block/garden_root_bare", "block/garden_root_alive" ],
+  "stageNames": [ "Withered Root", "Revived Root" ],
   "sfx": "hit_wood",
   "hardness": 1,
   "solid": false,

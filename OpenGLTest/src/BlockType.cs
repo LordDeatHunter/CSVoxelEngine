@@ -220,6 +220,11 @@ public sealed record BlockType
     /// <summary>Display name for inventory rows and preview headings.</summary>
     public required string DisplayName { get; init; }
 
+    /// <summary>What a cell of the block with state byte <paramref name="state"/> is called: its stage's name
+    /// (<see cref="StageNames"/>, a stage past the last taking the last), else <see cref="DisplayName"/>.</summary>
+    public string DisplayNameFor(byte state) =>
+        StageNames is { } names ? names[Math.Min(state, names.Length - 1)] : DisplayName;
+
     /// <summary>What the block does, from its JSON <c>description</c>, shown on its item's tooltip; null for most blocks.</summary>
     public string? Description { get; init; }
 
@@ -1014,6 +1019,10 @@ public sealed record BlockType
     /// <summary>The model of each growth stage (<c>stages</c>), picked by the state byte (<see cref="ModelForState"/>,
     /// a stage past the last draws the last); null for a block with one look.</summary>
     public BakedModel[]? StageModels { get; internal set; }
+
+    /// <summary>What the block is called in each of its stages (<c>stageNames</c>), or null when one name fits them all
+    /// (<see cref="DisplayNameFor"/>).</summary>
+    public string[]? StageNames { get; init; }
 
     /// <summary>How many <c>stages</c> the block has (0 without), so the loaders can check a stage before the bake.</summary>
     public byte StageCount { get; init; }

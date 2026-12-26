@@ -11,4 +11,7 @@ public enum GardenRoomPurpose : byte
     Key,
     /// <summary>Quiet: nothing to do but breathe.</summary>
     Rest,
+    /// <summary>A key room whose key is hidden: petrified, until it is thrown into the room's waterfall
+    /// (<see cref="Puzzles.Waterfall"/>). It opens no gate of its own.</summary>
+    Falls,
 }

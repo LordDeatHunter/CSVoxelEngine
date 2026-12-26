@@ -28,6 +28,7 @@ public sealed class GardenSite
         Hash = hash;
         (InX, InZ) = Facing switch { 0 => (0, 1), 1 => (-1, 0), 2 => (0, -1), _ => (1, 0) };
         Layout = GardenLayoutBuilder.Build(hash, baseY);
+        GardenFallsDeal.Deal(this);
         Outcrops = GardenShape.OutcropsOf(hash);
         Knolls = GardenShape.KnollsOf(hash);
         _furniture = new Lazy<GardenFurniture>(() => GardenFurnisher.Furnish(this));

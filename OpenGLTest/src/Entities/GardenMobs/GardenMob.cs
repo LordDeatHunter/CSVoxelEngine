@@ -73,8 +73,16 @@ public abstract class GardenMob : RealmMob
         FaceYaw(yaw, 0f);
     }
 
+    /// <summary>Whether it hides until it is called, whoever stands beside it or jumps up near it; a blow still wakes
+    /// it.</summary>
+    internal bool IsHeld { get; set; }
+
     /// <summary>Calls it out of hiding (its room, a player near): it plays its <c>wake</c> clip and then hunts.</summary>
-    public void Wake() => Rouse();
+    public void Wake()
+    {
+        IsHeld = false;
+        Rouse();
+    }
 
     /// <summary>What its body did since the last take; a world that shows nothing (a headless server) never takes.</summary>
     public GardenCue TakeCues()

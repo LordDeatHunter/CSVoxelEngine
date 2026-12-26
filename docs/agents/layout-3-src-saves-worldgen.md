@@ -383,6 +383,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   the wire; ticks the rest of this folder
         GardenRecord.cs        # what a world remembers of a garden: conquered, its progress, the gate cells still to clear
         GardenProgress.cs      # GL-free rules: finished rooms, the key ring per floor, opened gates; saved and mirrored
+        GardenDealUpgrade.cs   # opens the begun floors of a save whose gardens were dealt otherwise
         GardenGates.cs         # opens, rattles and sweeps gates, grows and drops a fight's vines (GardenGateAnswer, GardenGateToast:
                                #   what a shut gate tells the hand on it)
         GardenRooms.cs, GardenKeys.cs  # a rest room finished by walking in, a floating key taken; where a key floats
@@ -881,7 +882,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenShape.cs         # the garden's own plate, keel and hill over the landmass's columns; the least hill the layout trusts
         GardenLayout.cs        # the dungeon: spaces, links, pillars, the boss, the boss hall's open ceiling
         GardenLayoutBuilder.cs # the dungeon from the site's hash: hubs, stairs, halls, rooms, the cover rule, the boss's floor
-        GardenKeyDeal.cs       # purposes, gates and keys of a floor, solvable in every order of spending (IsSolvable)
+        GardenKeyDeal.cs       # purposes, gates and keys of a floor: a key for every key gate, solvable in every order (IsSolvable)
+        GardenFallsDeal.cs     # turns a key room of some floors into the waterfall room that hides the key
         GardenSpace.cs, GardenSpaceKind.cs, GardenRoomPurpose.cs  # one space: kind, box, rows, purpose, free floor, key
         GardenLink.cs, GardenGateKind.cs  # one doorway: its two spaces, facing, gate cells, what closes it
         GardenNook.cs, GardenNookBuilder.cs  # a hidden space behind a patch of loose earth, and where they fit
@@ -915,11 +917,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           PetrifiedRoom.cs     # the waterfall's room turned to stone but for a ring round the pool: which block becomes which
           ChannelGrid.cs, ChannelShape.cs  # the root channels' rule: tiles, turns, where the water runs, a solvable grid
           GardenPuzzleDeal.cs  # which room gets which kind, over the whole garden
-          GardenFurnisher.cs   # furnishes room by room, fills the nooks
+          GardenFurnisher.cs   # furnishes room by room
+          GardenNookFurnisher.cs  # what every hidden nook has in and before it, and the one made easier to see
           GardenPit.cs, GardenGrid.cs  # a shallow pit under a floor with its shell; rows and columns of floor cells
           GardenFurniture.cs   # the result: cells, puzzle rooms, hints, the piece in a cell
           GardenSketch.cs, GardenRoomSketch.cs  # the furniture while it is laid out; what a kind is handed
-          GardenPuzzleRoom.cs  # a puzzle laid out: pieces, answer, panels, nook
+          GardenPuzzleRoom.cs  # a puzzle laid out: pieces, answer, panels, nooks
           GardenHintPlacer.cs, GardenHint.cs  # where the murals hang; one of them
           GardenReach.cs       # which places are sure to be reached before a puzzle is solved
           GardenPanel.cs, GardenPicture.cs, GardenGlyph.cs, GardenIcon.cs  # a picture on a stone: its cells, its layout

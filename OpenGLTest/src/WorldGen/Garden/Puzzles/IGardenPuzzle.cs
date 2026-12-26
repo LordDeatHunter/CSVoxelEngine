@@ -3,7 +3,8 @@ using VoxelEngine.Simulation.Garden.Puzzles;
 namespace VoxelEngine.WorldGen.Garden.Puzzles;
 
 /// <summary>
-/// A kind of puzzle a garden's puzzle rooms can hold. One stateless object per kind, listed in
+/// A kind of puzzle a garden's puzzle rooms can hold, or what hides a floor's key
+/// (<see cref="GardenPuzzleKinds.Falls"/>). One stateless object per kind, listed in
 /// <see cref="GardenPuzzleKinds.All"/>; adding a kind is this class, its living part and one line there. It has two halves:
 /// <list type="bullet">
 /// <item><see cref="Fits"/> and <see cref="Furnish"/> are worldgen: pure functions of the room sketch they are handed (the
@@ -31,9 +32,6 @@ public interface IGardenPuzzle
 
     /// <summary>Whether a floor may hold it only once, even when no other kind fits.</summary>
     bool IsOncePerFloor => false;
-
-    /// <summary>Whether it fills the nook behind its room's wall itself; any other nook gets a chest or a mural.</summary>
-    bool FillsNook => false;
 
     /// <summary>Whether the climb room (<see cref="GardenSpace.IsTall"/>) is always given it, where it fits.</summary>
     bool TakesTallRoom => false;

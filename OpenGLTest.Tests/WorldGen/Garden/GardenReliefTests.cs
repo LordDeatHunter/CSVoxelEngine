@@ -29,7 +29,7 @@ public sealed class GardenReliefTests
     [Fact]
     public void Puzzle_rooms_and_the_boss_hall_keep_a_level_open_floor() => ForSpaces((site, space) =>
     {
-        if (space.Purpose != GardenRoomPurpose.Puzzle && space.Kind != GardenSpaceKind.BossHall) return;
+        if (!space.HoldsPuzzle && space.Kind != GardenSpaceKind.BossHall) return;
         var area = space.FreeArea;
         for (var u = area.U0; u <= area.U1; u++)
         for (var v = area.V0; v <= area.V1; v++)

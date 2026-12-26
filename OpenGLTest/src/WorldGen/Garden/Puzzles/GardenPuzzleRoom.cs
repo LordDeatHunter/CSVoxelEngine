@@ -26,8 +26,9 @@ public sealed class GardenPuzzleRoom
     /// <summary>The pictures on its own stones.</summary>
     public required IReadOnlyList<GardenPanel> Panels { get; init; }
 
-    /// <summary>The nook behind its wall, or null.</summary>
-    public required GardenNook? Nook { get; init; }
+    /// <summary>The nooks any of which solves it, the one that is easier to see first; none for a kind that asks for
+    /// none.</summary>
+    public required IReadOnlyList<GardenNook> Nooks { get; init; }
 
     /// <summary>The cell its small key rises from and floats over, or null for the middle of the room.</summary>
     public GardenCell? KeyOver { get; init; }

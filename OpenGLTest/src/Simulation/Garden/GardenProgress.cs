@@ -141,6 +141,30 @@ public sealed class GardenProgress : IGardenRooms
                 Open(link.Index);
     }
 
+    /// <summary>Finishes every room of the upper floor <paramref name="floor"/>, takes its keys and opens its gates, the way
+    /// down included, raising nothing: for a save whose floor was dealt otherwise (<see cref="GardenDealUpgrade"/>).</summary>
+    internal void FinishFloor(int floor)
+    {
+        foreach (var space in _layout.SpaceArray)
+        {
+            if (space.Kind != GardenSpaceKind.Room || space.Floor != floor) continue;
+            _finished |= 1UL << space.Index;
+            if (space.GivesKey) _taken |= 1UL << space.Index;
+        }
+        foreach (var link in _layout.LinkArray)
+            if (link.Kind != GardenGateKind.Open && FloorOf(link) == floor) _opened |= 1UL << link.Index;
+    }
+
+    /// <summary>Whether <paramref name="floor"/> has a finished room, a taken key or an opened gate.</summary>
+    internal bool IsStartedOn(int floor)
+    {
+        foreach (var space in _layout.SpaceArray)
+            if (space.Floor == floor && (IsFinished(space.Index) || Has(_taken, space.Index))) return true;
+        foreach (var link in _layout.LinkArray)
+            if (FloorOf(link) == floor && HasOpened(link.Index)) return true;
+        return false;
+    }
+
     /// <summary>Whether anything happened here yet: an untouched garden needs no save.</summary>
     internal bool IsStarted => (_finished | _taken | _opened) != 0;
 

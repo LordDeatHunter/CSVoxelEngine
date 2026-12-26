@@ -4,8 +4,8 @@ using VoxelEngine.Content.Definitions;
 namespace VoxelEngine.Content.Blocks;
 
 /// <summary>
-/// The load-time rules of a block's growth stages (<c>stages</c>: one model per state byte value) and of its
-/// <c>harvest</c>, which names two of those stages. A stage lives in the state byte, so a staged block may not also
+/// The load-time rules of a block's growth stages (<c>stages</c>: one model per state byte value), of their names
+/// (<c>stageNames</c>) and of its <c>harvest</c>, which names two of those stages. A stage lives in the state byte, so a staged block may not also
 /// keep a facing, an open bit, a stack count or tree wood there.
 /// </summary>
 internal static class StageFieldRules
@@ -26,6 +26,16 @@ internal static class StageFieldRules
                 $"Block '{path}' sets stages, but its state byte already holds a facing, an open bit, a stack or a fluid level, "
                 + "or it is not drawn by the model renderer.");
         return (byte)stages.Length;
+    }
+
+    /// <summary>The block's <c>stageNames</c>, or null: a name for every one of its stages.</summary>
+    internal static string[]? ParseStageNames(BlockDefinition definition, int stageCount, string path)
+    {
+        if (definition.StageNames is not { } names) return null;
+        if (stageCount == 0 || names.Length != stageCount || Array.Exists(names, string.IsNullOrWhiteSpace))
+            throw new InvalidOperationException(
+                $"Block '{path}' has {names.Length} stageNames for {stageCount} stages; expected one name per stage.");
+        return names;
     }
 
     /// <summary>The block's <c>harvest</c>, or null: a loot table that exists and two different stages of the block.</summary>

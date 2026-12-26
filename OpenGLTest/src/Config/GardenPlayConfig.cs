@@ -45,10 +45,6 @@ public static class GardenPlayConfig
     public const float KeyOverPool = 2.1f;
     public const float KeyRiseBlocks = 1.7f;
     public const float KeyRiseSeconds = 1.6f;
-    /// <summary>Seconds a restored key that no gate waits for hangs over the pool before it dissolves, and how long that
-    /// takes.</summary>
-    public const float KeyLingerSeconds = 1.2f;
-    public const float KeyDissolveSeconds = 0.6f;
     /// <summary>Seconds until a petrified key lies on its pedestal again after somebody took it.</summary>
     public const float PetrifiedKeySeconds = 60f;
     /// <summary>Seconds a petrified thing soaks in restoring water before it turns back.</summary>

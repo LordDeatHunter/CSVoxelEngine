@@ -1,25 +1,29 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
+using VoxelEngine.WorldGen.Garden.Puzzles;
 
 namespace VoxelEngine.WorldGen.Garden;
 
 /// <summary>
 /// Deals an upper floor's rooms their purposes, gates and keys. A room behind a puzzle or a fight opens when that is done;
-/// any other may stand open or take a small key. The keys are one shared ring and any of them opens any lock, so the deal
-/// is only accepted when no order of spending them can strand the players (<see cref="IsSolvable"/>): while some order can,
-/// one more puzzle or fight that no lock hides hands out a key, and when none is left the last lock comes off.
+/// any other may stand open or take a small key. A floor hands out exactly as many keys as it has key gates: its key rooms'
+/// and now and then one of a puzzle or a fight. The keys are one shared ring and any of them opens any lock, so a set of
+/// doorways is only locked when no order of spending the keys can strand the players (<see cref="IsSolvable"/>); purposes
+/// that leave no such set are dealt again.
 /// </summary>
 internal static class GardenKeyDeal
 {
-    private const float LockChance = 0.45f;
+    // The share of the floors where a puzzle or a fight hands out a key too, for one more gate
+    private const float ExtraKeyChance = 0.35f;
+    private const int DealTries = 32;
 
     /// <summary>Deals the floor whose spaces and links start at <paramref name="firstSpace"/> and
-    /// <paramref name="firstLink"/>.</summary>
-    internal static void Deal(List<GardenSpace> spaces, List<GardenLink> links, int firstSpace, int firstLink, SplitMix64 rng)
+    /// <paramref name="firstLink"/>; false when its doorways suit no deal.</summary>
+    internal static bool TryDeal(List<GardenSpace> spaces, List<GardenLink> links, int firstSpace, int firstLink, SplitMix64 rng)
     {
         var rooms = spaces.FindAll(s => s.Index >= firstSpace && s.Kind == GardenSpaceKind.Room);
-        DealPurposes(rooms, rng);
 
         // Per room: the room before it (-1 for a hall or the hub) and its doorway
         var parents = new int[rooms.Count];
@@ -30,38 +34,59 @@ internal static class GardenKeyDeal
             parents[i] = rooms.FindIndex(r => r.Index == links[doors[i]].A);
         }
 
-        var locked = new bool[rooms.Count];
-        var gives = new bool[rooms.Count];
-        for (var i = 0; i < rooms.Count; i++)
+        for (var attempt = 0; attempt < DealTries; attempt++)
         {
-            gives[i] = rooms[i].Purpose == GardenRoomPurpose.Key;
-            var kind = GateBehind(parents[i] < 0 ? GardenRoomPurpose.None : rooms[parents[i]].Purpose);
-            locked[i] = kind == GardenGateKind.Open && rng.NextFloat() < LockChance;
-            links[doors[i]] = links[doors[i]] with { Kind = locked[i] ? GardenGateKind.Key : kind };
+            DealPurposes(rooms, rng);
+            var gates = Array.ConvertAll(parents, p => p < 0 ? GardenGateKind.Open : GateBehind(rooms[p].Purpose));
+            if (!TryLock(rooms, parents, gates, rng, out var locked, out var gives)) continue;
+            for (var i = 0; i < rooms.Count; i++)
+            {
+                rooms[i].GivesKey = gives[i];
+                links[doors[i]] = links[doors[i]] with { Kind = locked[i] ? GardenGateKind.Key : gates[i] };
+            }
+            return true;
         }
-        // At least one lock a floor: the last room that is not behind a puzzle or a fight
-        if (Array.IndexOf(locked, true) < 0)
-        {
-            var last = Array.FindLastIndex(doors, d => links[d].Kind == GardenGateKind.Open);
-            if (last >= 0) locked[last] = true;
-        }
+        return false;
+    }
 
-        while (!IsSolvable(parents, locked, gives))
+    // The rooms that give a key and as many doorways to lock, one more of both where the floor is to have it and can
+    private static bool TryLock(List<GardenSpace> rooms, int[] parents, GardenGateKind[] gates, SplitMix64 rng,
+        out bool[] locked, out bool[] gives)
+    {
+        gives = [.. rooms.Select(r => r.Purpose == GardenRoomPurpose.Key)];
+        if (rng.NextFloat() < ExtraKeyChance)
         {
-            var giver = -1;
-            for (var i = 0; i < rooms.Count && giver < 0; i++)
-                if (!gives[i] && rooms[i].Purpose != GardenRoomPurpose.Rest && !IsBehindLock(i, parents, locked)) giver = i;
-            if (giver >= 0) gives[giver] = true;
-            else locked[Array.LastIndexOf(locked, true)] = false;
+            var others = Enumerable.Range(0, rooms.Count)
+                .Where(i => rooms[i].Purpose is GardenRoomPurpose.Puzzle or GardenRoomPurpose.Fight).ToList();
+            GardenRoomSketch.Shuffle(others, rng);
+            foreach (var giver in others)
+            {
+                gives[giver] = true;
+                if (TryLock(parents, gates, gives, rng, out locked)) return true;
+                gives[giver] = false;
+            }
         }
+        return TryLock(parents, gates, gives, rng, out locked);
+    }
 
-        for (var i = 0; i < rooms.Count; i++)
+    // Any set of the doorways no puzzle or fight opens, as many as there are keys, that can strand nobody
+    private static bool TryLock(int[] parents, GardenGateKind[] gates, bool[] gives, SplitMix64 rng, out bool[] locked)
+    {
+        var keys = gives.Count(g => g);
+        var lockable = 0u;
+        for (var i = 0; i < gates.Length; i++)
+            if (gates[i] == GardenGateKind.Open) lockable |= 1u << i;
+        var sets = new List<uint>();
+        for (var set = 1u; set < 1u << gates.Length; set++)
+            if ((set & ~lockable) == 0 && BitOperations.PopCount(set) == keys) sets.Add(set);
+        GardenRoomSketch.Shuffle(sets, rng);
+        foreach (var set in sets)
         {
-            rooms[i].GivesKey = gives[i];
-            var door = links[doors[i]];
-            if (door.Kind is GardenGateKind.Key or GardenGateKind.Open)
-                links[doors[i]] = door with { Kind = locked[i] ? GardenGateKind.Key : GardenGateKind.Open };
+            locked = [.. gates.Select((_, i) => (set >> i & 1) != 0)];
+            if (IsSolvable(parents, locked, gives)) return true;
         }
+        locked = [];
+        return false;
     }
 
     // Every floor has a puzzle, a fight and a key room, the rest a mix with at most one quiet room; the climb room is
@@ -97,13 +122,6 @@ internal static class GardenKeyDeal
         GardenRoomPurpose.Fight => GardenGateKind.Fight,
         _ => GardenGateKind.Open,
     };
-
-    private static bool IsBehindLock(int room, int[] parents, bool[] locked)
-    {
-        for (var i = room; i >= 0; i = parents[i])
-            if (locked[i]) return true;
-        return false;
-    }
 
     /// <summary>Whether every room can be finished in whatever order the keys are spent: from any set of opened locks the
     /// players hold a key as long as a lock they can reach is still shut. Rooms are named by index;

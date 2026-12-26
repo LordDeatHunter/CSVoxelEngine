@@ -9,7 +9,8 @@ with no target), and the hit marker flashes an X at the connecting-hit sites the
 landed punch, slice or sword swing) and on every swing of a tool that cannot mine the aimed block, fading over `HitMarker.Seconds` (`HitMarkerTests`). At the top of the
 screen the **look-at label** shows the targeted block: its name and a small spinning 3D render of
 it, pushed below the compass or clock strip while one is equipped (`TopStripRenderer.DrawLookLabel` and
-its `LookLabelTop` over `BlockCubeCache`), the name in red while the held item cannot mine
+its `LookLabelTop` over `BlockCubeCache`; a staged block shows the model, and with `stageNames` the name, of the stage its
+cell is in), the name in red while the held item cannot mine
 it, and "Unknown" with a flat dark silhouette until its item has been obtained or the block was studied with the Codex
 Arcana (`LookLabel.Recognizes`); creative mode and a
 block with no item at all always know, and `X` adds id, state, sun/block light and cell debug lines

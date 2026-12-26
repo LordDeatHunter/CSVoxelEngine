@@ -84,7 +84,7 @@ public sealed class GardenPlayTests
     }
 
     [Fact]
-    public void A_hand_on_a_key_gate_spends_a_key_and_without_one_leaves_it_shut() => TestGardens.WithFirst(site =>
+    public void A_hand_on_a_key_gate_spends_a_key_and_without_one_leaves_it_shut() => TestGardens.WithKeysInTheOpen(site =>
     {
         var gardens = Gardens();
         var record = gardens.Track(site);
@@ -105,7 +105,7 @@ public sealed class GardenPlayTests
     });
 
     [Fact]
-    public void A_floating_key_goes_to_whoever_comes_up_to_it_and_a_quiet_room_is_finished_by_walking_in() => TestGardens.WithFirst(site =>
+    public void A_floating_key_goes_to_whoever_comes_up_to_it_and_a_quiet_room_is_finished_by_walking_in() => TestGardens.WithKeysInTheOpen(site =>
     {
         var gardens = Gardens();
         var record = gardens.Track(site);
@@ -217,7 +217,7 @@ public sealed class GardenPlayTests
     });
 
     [Fact]
-    public void A_save_and_a_client_keep_what_was_done() => TestGardens.WithFirst(site =>
+    public void A_save_and_a_client_keep_what_was_done() => TestGardens.WithKeysInTheOpen(site =>
     {
         var gardens = Gardens();
         var record = gardens.Track(site);

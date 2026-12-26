@@ -143,11 +143,11 @@ public sealed class GardenPuzzlesTests
     });
 
     [Fact]
-    public void A_body_in_the_nook_solves_a_hidden_wall_unless_the_garden_is_conquered() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
+    public void A_body_in_any_nook_solves_a_hidden_wall_unless_the_garden_is_conquered() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
     {
         var site = TestGardens.MadeUp(200).First(s => s.Furniture.Puzzles.Any(p => p.Kind is HiddenWall));
         var room = site.Furniture.Puzzles.First(p => p.Kind is HiddenWall);
-        var (u, y, v) = room.Pieces[0][0];
+        var (u, y, v) = room.Pieces[^1][0];
         var (x, z) = site.ToWorld(u, v);
         var finder = new StubTarget(StubTarget.EyeAt(new Vector3(x + 0.5f, y, z + 0.5f)));
 
@@ -193,7 +193,7 @@ public sealed class GardenPuzzlesTests
     [Fact]
     public void Every_kind_is_solved_by_its_answer_and_told_to_a_client_and_a_save_as_it_is() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
     {
-        foreach (var kind in GardenPuzzleKinds.All)
+        foreach (var kind in GardenPuzzleKinds.All.Append(GardenPuzzleKinds.Falls))
         {
             var site = TestGardens.MadeUp(200).First(s => s.Furniture.Puzzles.Any(p => p.Kind == kind));
             var room = site.Furniture.Puzzles.First(p => p.Kind == kind);

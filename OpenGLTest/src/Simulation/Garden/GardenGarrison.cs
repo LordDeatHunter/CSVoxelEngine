@@ -7,7 +7,7 @@ namespace VoxelEngine.Simulation.Garden;
 
 /// <summary>
 /// Which mobs wait in a garden's rooms before anybody comes, a pure function of the site's hash and the room. A key room is
-/// guarded by any of the five kinds, a puzzle room by one or two of the small ones, which leave the puzzle readable: no
+/// guarded by any of the five kinds, a puzzle or waterfall room by one or two of the small ones, which leave the puzzle readable: no
 /// statue that might be one of its pieces, and only spores where things are counted. Quiet rooms, fight rooms, which send
 /// their own (<see cref="GardenWaves"/>), and the two puzzles that are walked over a drop have none.
 /// </summary>
@@ -27,7 +27,7 @@ internal static class GardenGarrison
         {
             case GardenRoomPurpose.Key:
                 return Draw(ref rng, KeyGuards, GardenPlayConfig.KeyGarrisonMin, GardenPlayConfig.KeyGarrisonMax);
-            case GardenRoomPurpose.Puzzle:
+            case GardenRoomPurpose.Puzzle or GardenRoomPurpose.Falls:
                 var guards = site.Furniture.PuzzleOf(room.Index)?.Kind switch
                 {
                     SafePath or TallClimb => [],

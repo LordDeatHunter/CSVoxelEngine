@@ -5,8 +5,9 @@ namespace VoxelEngine.WorldGen.Garden;
 /// <summary>
 /// A tiny hidden space behind a room's wall (<see cref="GardenNookBuilder"/>). A patch of loose earth, one or two columns
 /// wide and two rows high, closes it: the one part of a garden's walls that gives way to digging. It is no
-/// <see cref="GardenSpace"/>, has no doorway and is not needed to finish the floor unless its room's puzzle says so
-/// (<see cref="Puzzles.HiddenWall"/>); what lies in it is the furniture's (<see cref="Puzzles.GardenFurniture"/>).
+/// <see cref="GardenSpace"/> and has no doorway. A floor's nooks are all alike, and where its puzzle asks for one
+/// (<see cref="Puzzles.HiddenWall"/>) any of them will do; what lies in and before it is the furniture's
+/// (<see cref="Puzzles.GardenNookFurnisher"/>).
 /// </summary>
 /// <param name="Index">Its place in <see cref="GardenLayout.Nooks"/>.</param>
 /// <param name="Room">The room whose wall hides it.</param>
@@ -30,7 +31,8 @@ public sealed record GardenNook(int Index, int Room, GardenFace Wall, int PatchA
     /// <summary>The wall opposite the patch, seen from inside.</summary>
     public GardenFace Back => new(Box, Wall.Side);
 
-    /// <summary>The patch's cells, the room's side of each hole first, bottom up.</summary>
+    /// <summary>The patch's cells, the room's side of each hole first, bottom up. That side is open in a nook that is easier
+    /// to see.</summary>
     public IEnumerable<(int U, int Y, int V)> PatchCells
     {
         get

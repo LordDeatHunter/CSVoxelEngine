@@ -7,9 +7,10 @@ using VoxelEngine.Simulation.Garden.Puzzles;
 namespace VoxelEngine.WorldGen.Garden.Puzzles;
 
 /// <summary>
-/// A fall of restoring water down a small cliff into a raised pool, and somewhere on the floor, in plain sight on a
-/// pedestal, a petrified key: thrown into the water it turns back into the room's small key. The pedestal stands in a place
-/// sure to be reached first, and its key grows back (<see cref="LiveWaterfall"/>), so nothing a player does with the item
+/// How a floor's key is hidden (<see cref="GardenRoomPurpose.Falls"/>): a fall of restoring water down a small cliff into a
+/// raised pool, and somewhere on the floor, in plain sight on a pedestal, a petrified key. Thrown into the water it turns
+/// back into the room's small key, which opens a key gate like any other; the room itself opens nothing. The pedestal
+/// stands in a place sure to be reached first, and its key grows back (<see cref="LiveWaterfall"/>), so nothing a player does with the item
 /// can lock the room. The water is a still fluid in a basin of site-locked rock: the pool stands on the floor behind a rim
 /// one block high, over a glowing bed that takes the turf's place, so the shell under it stays whole.
 /// Its hint is the room itself, petrified but round the water (<see cref="PetrifiedRoom"/>), so it hangs no mural.
@@ -31,7 +32,6 @@ public sealed class Waterfall : IGardenPuzzle
 
     public string Name => "waterfall";
     public bool LaysFirst => true;
-    public bool IsOncePerFloor => true;
 
     public bool Fits(GardenRoomSketch room) => TryPlace(room, out _) && KeySpots(room).Count > 0;
 

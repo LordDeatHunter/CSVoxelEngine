@@ -36,6 +36,25 @@ internal sealed class GardenGates(TowerBlockWriter writer, Action<GardenShow> sh
         }
     }
 
+    /// <summary>Clears whatever gate stands in any doorway off <paramref name="floor"/>, of a kind the layout does not name
+    /// there too: a chunk saved before the gates were dealt anew still holds the old one.</summary>
+    internal static void ClearFloor(GardenRecord record, int floor)
+    {
+        var site = record.Site;
+        foreach (var link in site.Layout.Links)
+        {
+            if (site.Layout.Spaces[link.A].Floor != floor) continue;
+            var (heartU, heartV) = link.ColumnAt(0, 0);
+            foreach (var (u, y, v) in link.FrontCells)
+            {
+                var (x, z) = site.ToWorld(u, v);
+                if ((u, y, v) != (heartU, link.FloorY + 2, heartV)) record.GatesLeft.Add((x, y, z, GardenPalette.GateLeaves));
+                else
+                    foreach (var heart in GardenPalette.GateHearts) record.GatesLeft.Add((x, y, z, heart));
+            }
+        }
+    }
+
     /// <summary>Shakes a gate that stays shut, unless one of the garden's was shaken a moment ago.</summary>
     internal void Rattle(GardenRecord record, GardenLink link)
     {
