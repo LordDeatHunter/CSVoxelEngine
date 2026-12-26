@@ -84,12 +84,10 @@ internal sealed class FormWorld
     public bool Hit(FormCast cast, Mob mob, float damage, Vector3 from, Vector3 direction)
     {
         if (mob.IsDead || mob.IsDying || mob.IsAmbient) return false;
-        // A spell led by an effect the body is proof against does it nothing; a held one, which hits every tick, only
-        // wakes a dormant body and rings off nothing
+        // A spell led by an effect the body is proof against does it nothing
         if (mob.ShrugsOff(cast.Traits.LeadingEffect))
         {
-            if (!cast.Reading.Held) _world.Strikes.Glance(mob, from);
-            else if (mob is RiggedMob rigged) rigged.Rouse();
+            _world.Strikes.Glance(mob, from, held: cast.Reading.Held);
             cast.Traits.HitMob(cast, mob, from, direction, 0f);
             return true;
         }
@@ -103,8 +101,11 @@ internal sealed class FormWorld
     }
 
     /// <summary>What a hit of <paramref name="cast"/> on <paramref name="mob"/> is multiplied by: an undead one takes
-    /// what the tuning says (glow), and every meal the cast has eaten adds its share (devour).</summary>
-    public static float DamageFactor(FormCast cast, Mob mob) => DamageFactor(cast.Traits.Tuning, cast.Meals, mob.IsUndead);
+    /// what the tuning says (glow), every meal the cast has eaten adds its share (devour), and a spell of water hits a mob
+    /// water hurts <see cref="MobConfig.WeaknessDamageFactor"/> times as hard.</summary>
+    public static float DamageFactor(FormCast cast, Mob mob) =>
+        DamageFactor(cast.Traits.Tuning, cast.Meals, mob.IsUndead)
+        * (cast.Traits.Wets && mob.Harm.Water ? MobConfig.WeaknessDamageFactor : 1f);
 
     /// <summary>What a hit is multiplied by under <paramref name="tuning"/> after <paramref name="meals"/> meals, on an
     /// <paramref name="undead"/> mob or not.</summary>

@@ -42,6 +42,17 @@ internal sealed class SpellTraits
         }
     }
 
+    /// <summary>Whether a trait of the spell drenches what it hits (<see cref="ISpellTrait.Wets"/>).</summary>
+    public bool Wets
+    {
+        get
+        {
+            foreach (var (trait, _) in _bound)
+                if (trait.Wets) return true;
+            return false;
+        }
+    }
+
     /// <summary>The traits of <paramref name="reading"/>, strongest first as the reading lists them.</summary>
     public static SpellTraits Of(SpellReading reading)
     {

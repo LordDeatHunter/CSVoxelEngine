@@ -8,6 +8,7 @@
   "attitude": "neutral",
   "hp": 1,
   "ambient": true,
+  "fireProof": true,
   "scale": 0.25,
   "emissive": 2.5,
   "blood": { "color": [240, 120, 40] },

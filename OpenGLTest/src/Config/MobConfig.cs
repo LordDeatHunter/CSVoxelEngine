@@ -78,6 +78,15 @@ public static class MobConfig
     // health (at least 1), with the hit flash. Leaving the lava clears the partial tick, as for the
     // player, so a brush never eats an instant hit.
     public const float MobLavaTickSeconds = 0.5f;
+    public const float MobLavaDamageShare = 0.15f;
+
+    // --- Mobs water hurts (MobWater: a kind whose weakTo names soaked, the magmaborn) ---
+    // Water, standing or flowing, costs such a mob as much per tick as lava costs any other. Out of it but still soaked (a
+    // water spell, a splash) it loses MobSoakedDamageShare every MobSoakedTickSeconds until it dries.
+    public const float MobWaterTickSeconds = 0.5f;
+    public const float MobWaterDamageShare = 0.15f;
+    public const float MobSoakedTickSeconds = 1f;
+    public const float MobSoakedDamageShare = 0.02f;
 
     // --- Mob suffocation (Mob.UpdateHazards) ---
     // A mob whose head is stuck in a block loses this share of its own full health (at least 1) every tick; the first
@@ -86,9 +95,8 @@ public static class MobConfig
     public const float MobSuffocationDamageShare = 0.05f;
 
     /// <summary>How many times as hard a status effect a mob kind is weak to (its entity file's <c>weakTo</c>: the
-    /// mummies' and the pharaoh's <c>burning</c>) bites.</summary>
+    /// mummies' and the pharaoh's <c>burning</c>) bites, and a water spell hits a kind water hurts.</summary>
     public const float WeaknessDamageFactor = 2f;
-    public const float MobLavaDamageShare = 0.15f;
 
     // --- Mob loot toss (MobLoot) ---
     // A killed mob's every dropped item leaves its body with this toss on top of a drop's own small

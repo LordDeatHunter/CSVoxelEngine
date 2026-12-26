@@ -47,6 +47,8 @@ public static class JuiceConfig
     public const float HitSparkSpeed = 2.8f;
     public const float HitSparkSize = 0.07f;
     public static readonly Vector3 HitSparkColor = new(1f, 0.96f, 0.8f);
+    // A held spell a mob shrugs off (fire on a hell mob) hits many times a second: it rings off it once in this long
+    public const double HeldGlanceGapSeconds = 0.4;
 
     // --- Gore (BlockDebrisSystem.Gore): a connecting hit spurts droplets of the mob's blood color
     // (EntityType.BloodColor, its entity file's `blood`) out the far side of the blow; a killing blow sprays more ---
@@ -148,6 +150,9 @@ public static class JuiceConfig
     public const int SteamPuffSmoke = 8;
     public const float SteamPuffSpread = 0.9f;
     public const int SteamPuffMaxCellsPerFrame = 12;
+    // A mob water hurts (a magmaborn in a stream, WaterScaldEffects) sheds this much steam a second and hisses this often
+    public const float ScaldSteamPerSecond = 14f;
+    public const float ScaldHissSeconds = 0.9f;
     public const float SteamLifetime = 2.2f;
     public const float SteamRise = 1.1f;
     public const float SteamSize = 0.3f;

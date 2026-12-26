@@ -959,6 +959,10 @@ OpenGLTest/
       RegionDanger.cs          # GL-free regional danger ladder: tier from distance, biome and depth, the health and
                                #   damage multiplier, the champion roll, OnHit (venom, burning, slow), Pack/Unpack for saves and the wire
       ChampionTrait.cs         # None / Armored / Swift / Venomous / Fireproof / Searing / Chilling: a champion's extra
+      Hazards/                 # what of the world hurts a mob, and how it keeps out of it, namespace VoxelEngine.Entities.Hazards
+        MobHarm.cs             # GL-free: what hurts one mob (lava, fire, water, thorns), the one answer billing and avoiding share
+        MobHazards.cs          # one mob's hazard clocks: lava, water, soaked, suffocation, thorns (Mob.UpdateHazards)
+        MobWater.cs            # GL-free: the rule of a mob water hurts (weakTo soaked): body in water, soaked, scalded
       Guarding/                # a mob's guard (CB-7), namespace VoxelEngine.Entities.Guarding
         MobGuard.cs            # GL-free guard: threat, reaction delay, hold, cooldown, frontal block, heavy break, counter
         GuardTuning.cs         # one guarding kind's reach, chances and timings

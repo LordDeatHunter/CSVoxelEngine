@@ -615,6 +615,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ProjectileTrails.cs      # the fire particles a flying projectile sheds and bursts into (an item's flightTrail: the fire wisp's firebolt)
       SliceTrailSystem.cs      # World component: feeds the local and remote players' slice trails; AssumedBlade
       TreeShudder.cs           # GL-free: the leaf cells above and around a chopped trunk cell, thinned to a few, that an axe hit shakes loose
+      WaterScaldEffects.cs     # the steam and hiss of a mob water hurts (MobWater.Scalds: the magmaborn)
       WaterSplash.cs           # GL-free splash rule (droplets by crossing speed) + Track: a body's droplets off the water top
       WaterRipple.cs           # GL-free: one splash ripple (edge radius, slope and phase by age; wider, longer and steeper for a harder crossing)
       RippleWave.cs            # GL-free twin of test-fragment.glsl's RippleEnvelope/RippleSlopeAt: the wave packet trailing a ripple's edge

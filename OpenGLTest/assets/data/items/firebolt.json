@@ -4,6 +4,8 @@
   // Placeholder sprite (tools/generate-fire-wisp-sprites.py, USER_TODO.md).
   "name": "Firebolt",
   "emissive": 2,
+  // As a mob's bolt it is fire: sent back at a mob that stands fire it glances off
+  "missileEffect": "burning",
   "texture": "assets/textures/items/firebolt.png",
   "flightTrail": ["flame", "ember"]
 }

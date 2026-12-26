@@ -292,6 +292,7 @@ internal static class ItemLoader
                 Emissive: emissive,
                 EmissiveMaskPath: emissiveMask,
                 FlightTrail: ParseFlightTrail(definition.FlightTrail, path),
+                MissileEffect: definition.MissileEffect?.Trim(),
                 TwoHanded: twoHanded,
                 Guard: guard,
                 Heavy: heavy,
@@ -637,6 +638,9 @@ internal static class ItemLoader
                 if (!StatusEffectRegistry.TryGet(onHit.Effect, out _))
                     throw new InvalidOperationException(
                         $"Item '{item.SourceName}' hits with unknown status effect '{onHit.Effect}'.");
+            if (item.MissileEffect is { } carried && !StatusEffectRegistry.TryGet(carried, out _))
+                throw new InvalidOperationException(
+                    $"Item '{item.SourceName}' carries unknown missile effect '{carried}'.");
             if (item.Bow?.Pin is { } pin && !StatusEffectRegistry.TryGet(pin.Effect, out _))
                 throw new InvalidOperationException(
                     $"Item '{item.SourceName}' pins with unknown status effect '{pin.Effect}'.");

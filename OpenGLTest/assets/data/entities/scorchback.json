@@ -6,8 +6,7 @@
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 3,
   "hp": 240,
-  "immune": ["burning"],
-  "lavaProof": true,
+  "fireProof": true,
   "blood": { "color": [240, 138, 28] },
   "loot": "scorchback",
   "emissive": 1.5,

@@ -8,8 +8,7 @@
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 3,
   "hp": 150,
-  "immune": ["burning"],
-  "lavaProof": true,
+  "fireProof": true,
   "blood": { "color": [240, 118, 26] },
   "loot": "fire_salamander",
   "emissive": 1.5,

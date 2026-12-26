@@ -1,6 +1,6 @@
-using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Hazards;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Entities;
@@ -27,5 +27,5 @@ public static class MobLava
 
     /// <summary>Health one lava tick takes off a mob whose full health is <paramref name="maxHealth"/>.</summary>
     public static int DamagePerTick(int maxHealth) =>
-        Math.Max(1, (int)MathF.Ceiling(maxHealth * MobConfig.MobLavaDamageShare));
+        MobHazards.DamagePerTick(maxHealth, MobConfig.MobLavaDamageShare);
 }

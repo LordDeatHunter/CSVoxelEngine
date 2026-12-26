@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Entities;
+using VoxelEngine.Items;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Forces;
@@ -110,8 +111,10 @@ internal sealed class MissileGrip(World world)
             _returned[i] = (missile, returner, left);
             if (ThrownProjectile.FindMobHit(missile.Position, ThrownProjectile.HalfExtent * 2f, world.Mobs) is not { } mob)
                 continue;
-            world.Strikes.StrikeMob(mob, Math.Max(1, missile.Damage), missile.Position - missile.Velocity * 0.05f,
-                returner.Health);
+            var from = missile.Position - missile.Velocity * 0.05f;
+            // A bolt of fire sent back at what stands fire rings off it, as its returner's fire spell would
+            if (mob.ShrugsOff(ItemRegistry.TryGet(missile.ItemId)?.MissileEffect)) world.Strikes.Glance(mob, from);
+            else world.Strikes.StrikeMob(mob, Math.Max(1, missile.Damage), from, returner.Health);
             missile.Spend();
             _returned.RemoveAt(i);
         }

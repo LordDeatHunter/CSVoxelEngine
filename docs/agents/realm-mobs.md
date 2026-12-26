@@ -4,7 +4,7 @@ The hell mobs, the flight rules, the sky mobs and the cave mobs.
 
 ### Hell mobs
 
-Every hell mob and the magmaborn are immune to `burning`: an entity file's `immune` list (`EntityDefinition.Immune`, `EntityType.Immune`, checked against the effects by `EntityLoader.ValidateImmunities`) makes `Mob.Effects` refuse those effects.
+Every hell mob, the magmaborn and the volcano's mobs are `fireProof`: lava, fires, `burning` and spells and bolts of fire do nothing to them (`Mob.IsFireProof`, see "Fire and water" among the shared mob rules in `entities.md`). An entity file's `immune` list (`EntityDefinition.Immune`, `EntityType.Immune`, checked against the effects by `EntityLoader.ValidateImmunities`) makes `Mob.Effects` refuse any other effect.
 
 Hell's cavern pockets hold two harder kinds (`L-10`), both `HellMob`s
 (`src/Entities/HellMobs/`), which are `RealmMob`s (the chase frame they share with the sky mobs: facing,
@@ -216,6 +216,9 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
 - **The magmaborn** (`magmaborn.json`, hp 130, loot cinnabar, ember shards and sometimes coal; the magma deep) is a slow
   brute: in `CaveMagmabornMeleeReach` and off its cooldown it plays `melee`, and at its `impact` every non-immune target still
   in reach takes `MeleeDamage`, a heavy knockback and `burning` (`CaveMagmabornBurnScale`). A player barely shoves it.
+  It stands in lava unhurt and water is what hurts it (`weakTo: ["soaked"]`, `MobWater`): it steams and hisses in a pool or
+  a stream and dies of it in a few seconds, and a water spell hits it double and leaves it dripping. The cinder knight and
+  the Magma Elemental have no such weakness.
 - **The depth tier** (`CaveDifficulty`, GL-free): 0 at or above `WorldGenerationConfig.CaveEchoBottomY`, one more per
   `MobConfig.CaveDifficultyBandBlocks` below it, clamped to `CaveMaxTier`; `1 + tier * CaveDifficultyPerTier`, capped at
   `CaveDifficultyMaxMultiplier`, scales the pool and damage through `LayerDifficulty.ScaleBy`. It is fixed at spawn
@@ -263,9 +266,9 @@ blow at the melee clip's `impact` on a target still in reach, billed with the ki
 from its `MobConfig` block. Both models and skins come from `tools/generate-volcano-mob-models.py` (on the cave script's
 clip helpers). The knight uses the magmaborn's clips. The ashcaller wears a split, ember-lit stole and uses the
 shardling's cast with a wider wind-up to clear its hood.
-- **The cinder knight** (`cinder_knight.json`, hp 280, immune to `burning`): an obsidian-armored brute, tougher and harder
+- **The cinder knight** (`cinder_knight.json`, hp 280, `fireProof`): an obsidian-armored brute, tougher and harder
   hitting than the magmaborn, whose blow sets its target burning.
-- **The ashcaller** (`ashcaller.json`, hp 150, immune to `burning`): a robed caster that lobs magma bolts (`ember_shard`
+- **The ashcaller** (`ashcaller.json`, hp 150, `fireProof`): a robed caster that lobs magma bolts (`ember_shard`
   missiles, `CaveMobManager.Bolts`, drawn by `ThrowAction`) that deal `AshcallerBoltDamage` and set the target burning.
 - **Keys**: both loot tables carry a small chance at the `volcanic_key` the dungeon's locked chests take (see "Chests
   (I-4)"), so the dungeon pays its own way.
@@ -286,7 +289,7 @@ shardling's cast with a wider wind-up to clear its hood.
   in the item byte and `ClientMirror`'s reconcile, saves by kind name with the tier, DevStudio's ENTITIES tab (tier 0).
   Tests: `VolcanoDungeonMobTests`, `VolcanoGarrisonsTests`, `CaveMobTests` (the shared bases).
   `visual-examples/volcano-shaft.json` films the guards in their halls.
-- **The Magma Elemental** (`magma_elemental.json`, hp 5000, immune to `burning` and `lavaProof`; never scaled:
+- **The Magma Elemental** (`magma_elemental.json`, hp 5000, `fireProof`; never scaled:
   `CaveMobManager` builds it at tier 0) is the dungeon's boss, a `CaveMob` that lives in the chamber's lava and never
   walks. Its tuning is `Config/MagmaElementalConfig`. Three classes share the job:
   - **The body** (`MagmaElemental`, the same on both sides): its seventeen clips are all counted with the attacks

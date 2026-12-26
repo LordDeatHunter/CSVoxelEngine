@@ -8,6 +8,7 @@
   "attitude": "neutral",
   "hp": 1,
   "ambient": true,
+  "fireProof": true,
   "scale": 0.25,
   "blood": { "color": [98, 78, 76] },
   "model": "assets/models/entity/skull_crab.bbmodel"
