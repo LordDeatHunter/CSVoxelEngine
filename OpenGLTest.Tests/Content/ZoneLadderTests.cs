@@ -292,7 +292,7 @@ public sealed class ZoneLadderTests
     }
 
     [Fact]
-    public void EveryBlowOfTheGardenBossesHurtsThroughTheirZonesKitAndNoneTakesHalfItsPool()
+    public void EveryBlowOfTheGardenBossesHurtsThroughTheirZonesKitAndOnlyTheWhipTakesHalfItsPool()
     {
         var kit = Kits()[8];
         float Share(GardenMarkKind kind) =>
@@ -301,8 +301,10 @@ public sealed class ZoneLadderTests
         {
             // Standing thorns prick again and again, so one prick may be less
             var least = kind == GardenMarkKind.ThornPatch ? 0.05f : 0.1f;
+            // The Old Bloom's whip is quick and small and meant to be feared: one may take more than half, never two thirds
+            var most = kind == GardenMarkKind.RootWhip ? 2f / 3f : 0.5f;
             Assert.True(Share(kind) >= least, $"{kind} takes {Share(kind):P0} of {kit.Name}'s pool");
-            Assert.True(Share(kind) < 0.5f, $"{kind} takes {Share(kind):P0} of {kit.Name}'s pool");
+            Assert.True(Share(kind) < most, $"{kind} takes {Share(kind):P0} of {kit.Name}'s pool");
         }
     }
 

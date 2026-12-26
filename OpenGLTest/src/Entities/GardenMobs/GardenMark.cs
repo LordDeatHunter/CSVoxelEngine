@@ -18,7 +18,7 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// <param name="Origin">A sector's center or a strip's start, on the floor.</param>
 /// <param name="Yaw">The ground-plane angle (atan2 of z over x) a sector is centered on or a strip runs along; the
 /// angle a sweeping vine starts from.</param>
-/// <param name="Inner">A sector's inner radius; a strip's half width; a boulder's drop height.</param>
+/// <param name="Inner">A sector's inner radius; a strip's half width; a boulder's drop height; a leap's height.</param>
 /// <param name="Outer">A sector's outer radius; a strip's length.</param>
 /// <param name="HalfAngle">A sector's half angle in radians (pi for a whole disc or ring).</param>
 /// <param name="Total">The seconds from when it was laid to its end.</param>
@@ -57,6 +57,20 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
     /// <summary>How far from <see cref="Origin"/> a wave's crest is.</summary>
     public float WaveRadius => Outer * Run01;
 
+    /// <summary>How far from <see cref="Origin"/> the ring that warns of a wave is: it grows from there to the wave's whole
+    /// reach in the last <see cref="GardenBossConfig.ShockwaveWarnSeconds"/> before the wave starts, and arrives as it does.
+    /// Null before that and once the wave runs.</summary>
+    public float? WarningRadius
+    {
+        get
+        {
+            var ahead = Left - Run;
+            return ahead is <= 0f or > GardenBossConfig.ShockwaveWarnSeconds
+                ? null
+                : Outer * (1f - ahead / GardenBossConfig.ShockwaveWarnSeconds);
+        }
+    }
+
     /// <summary>The ground-plane angle at which a sweeping vine lies <paramref name="radius"/> from its root: a whole turn
     /// over the run, the tip trailing a little.</summary>
     public float VineAngle(float radius) =>
@@ -76,21 +90,30 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
         }
     }
 
+    /// <summary>Where the hooves of a leaping body that flies at <paramref name="velocity"/> over the ground are now: on an
+    /// arc that comes down on <see cref="Origin"/> exactly when the clock runs out. A mirror reads the same place out of
+    /// the same mark.</summary>
+    public Vector3 LeapPoint(Vector3 velocity) =>
+        Origin - velocity with { Y = 0f } * Left + new Vector3(0f, 4f * Inner * Lead01 * (1f - Lead01), 0f);
+
     // The whole outline, filled as far as its warning has run
     private GroundMark Outline(Vector3 colorSrgb) => IsStrip
         ? GroundMark.Strip(Origin, Forward, Outer, Inner, Lead01, colorSrgb)
-        : Kind == GardenMarkKind.Boulder
+        : Kind is GardenMarkKind.Boulder or GardenMarkKind.Leap
             ? GroundMark.Disc(Origin, Outer, Lead01, colorSrgb)
             : GroundMark.Cone(Origin, Forward, Inner, Outer, HalfAngle, Lead01, colorSrgb);
 
     /// <summary>Appends its decal: the exact ground it strikes, and for a vine the wedge of floor it comes over next. A wave
-    /// has none: it is shown by the floor's own blocks, trembling where it will start and rising at its crest
-    /// (<see cref="Particles.Heave.GroundWave"/>).</summary>
+    /// has one only right before it starts, the ring of its <see cref="WarningRadius"/>; running, it is shown by the floor's
+    /// own blocks, rising at its crest (<see cref="Particles.Heave.GroundWave"/>).</summary>
     public void AddGround(List<GroundMark> into, Vector3 blowColor, Vector3 thornColor)
     {
         switch (Kind)
         {
             case GardenMarkKind.Shockwave:
+                if (WarningRadius is { } ring)
+                    into.Add(GroundMark.Ring(Origin, MathF.Max(0f, ring - GardenBossConfig.ShockwaveHalfWidth),
+                        MathF.Min(Outer, ring + GardenBossConfig.ShockwaveHalfWidth), 1f, blowColor));
                 return;
             case GardenMarkKind.VineSweep:
                 var half = GardenBossConfig.SweepWarnRadians * 0.5f;
@@ -144,6 +167,10 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
     /// <summary>A patch of thorns that stands for <paramref name="seconds"/>.</summary>
     public static GardenMark Thorns(Vector3 center, float radius, float seconds) =>
         new(0, GardenMarkKind.ThornPatch, center, 0f, 0f, radius, MathF.PI, seconds, seconds, seconds);
+
+    /// <summary>The landing of a leap <paramref name="height"/> blocks high that takes <paramref name="seconds"/>.</summary>
+    public static GardenMark Landing(Vector3 center, float height, float radius, float seconds) =>
+        new(0, GardenMarkKind.Leap, center, 0f, height, radius, MathF.PI, seconds, seconds, 0f);
 
     /// <summary>A boulder that comes down from <paramref name="drop"/> blocks up in <paramref name="seconds"/>.</summary>
     public static GardenMark Boulder(Vector3 center, float drop, float seconds) =>

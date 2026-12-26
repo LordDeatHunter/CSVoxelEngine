@@ -9,6 +9,8 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// and whoever keeps away gets a charge down a marked lane it never turns out of. A charge that reaches a pillar or a wall
 /// rams its antlers into it: it is stuck there for some seconds, the opening at its back, while the crash's wave and
 /// boulders (<see cref="BoulderFall"/>) cross the hall. Whoever stands behind it too long outside that opening is kicked.
+/// Every few attacks it leaps at a fighter picked at random, near or far: it crouches facing them, and as it springs the
+/// disc it will land on is marked where they stand then; its landing shakes the hall like a crash.
 /// Under half its health it rages: faster, and its stomp fans out. All through the fight it bellows for batches of moss
 /// boars and drift spores (<see cref="BatchOf"/>), on a clock that runs on whether the last ones live or not, up to a cap;
 /// the first comes soon after its entrance and one with its rage. No attack starts while a mark of another still waits to
@@ -16,7 +18,7 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// </summary>
 internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenFight(stag, arena)
 {
-    private enum Stage { Stalking, Squaring, Winding, Charging, Stuck, Acting }
+    private enum Stage { Stalking, Squaring, Winding, Charging, Stuck, Acting, Crouching, Leaping }
 
     // A charge with less room than this ahead is a stomp instead
     private const float LeastRun = 4f;
@@ -32,6 +34,8 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
     private int _focusTurn;
     private int _nearTurn;
     private int _farTurn;
+    private int _sinceLeap;
+    private Vector3 _flight;
     private float _timer;
     private float _behind;
     private int _lane;
@@ -55,6 +59,7 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
         _behind = 0f;
         _batch = GardenBossConfig.FirstBatchSeconds;
         _bellow = 0f;
+        _sinceLeap = 0;
         _stag.Begin(AntlerMove.Roar);
         _stage = Stage.Acting;
     }
@@ -103,6 +108,15 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
 
             case Stage.Charging:
                 Charge(deltaTime);
+                return;
+
+            case Stage.Crouching:
+                if (_focus != null) _stag.TurnTo(Flat(_focus), Rate, deltaTime);
+                if (_timer <= 0f) Spring();
+                return;
+
+            case Stage.Leaping:
+                Fly();
                 return;
 
             case Stage.Stuck:
@@ -220,7 +234,12 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
     // What it does next: by how far its fighter stands and on which side
     private void Plan(float distance, Vector2 to)
     {
-        if (distance <= GardenBossConfig.AntlerReach)
+        if (++_sinceLeap >= GardenBossConfig.At(GardenBossConfig.LeapEvery, Pace) && PickLeap() is { } prey)
+        {
+            _focus = prey;
+            _planned = AntlerMove.Leap;
+        }
+        else if (distance <= GardenBossConfig.AntlerReach)
         {
             var before = distance < 0.1f || Vector2.Dot(to / distance, Heading)
                 >= MathF.Cos(MathUtils.ToRadians(GardenBossConfig.AntlerAimHalfAngleDegrees));
@@ -255,6 +274,11 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
 
     private void LaunchPlanned()
     {
+        if (_planned == AntlerMove.Leap)
+        {
+            Crouch();
+            return;
+        }
         if (_planned == AntlerMove.Paw && TryWindCharge()) return;
         Strike(_planned == AntlerMove.Antlers ? AntlerMove.Antlers : AntlerMove.Stomp);
     }
@@ -300,6 +324,70 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
                 GardenBossConfig.SpokeHalfWidth,
                 impact + GardenBossConfig.StompRootSeconds + segment * GardenBossConfig.SpokeStepSeconds));
         }
+    }
+
+    // --- The leap ---
+
+    // How high it can go under this ceiling
+    private float LeapHeight => MathF.Min(GardenBossConfig.LeapHeight, Arena.Height - GardenBossConfig.LeapHeadroom);
+
+    // Somebody at random among those it can come down on; null when a pillar stands before each, or the ceiling is too low
+    private IMobTarget? PickLeap()
+    {
+        if (LeapHeight < GardenBossConfig.LeapLeastHeight) return null;
+        var first = Random.Next(Fighters.Count);
+        for (var i = 0; i < Fighters.Count; i++)
+        {
+            var fighter = Fighters[(first + i) % Fighters.Count];
+            if (Vector2.Distance(LandingFor(Flat(fighter)), Flat(fighter)) < GardenBossConfig.LeapRadius) return fighter;
+        }
+        return null;
+    }
+
+    // Where a leap at a spot ends: as near it as open floor, its reach and the pillars on the way let it
+    private Vector2 LandingFor(Vector2 spot)
+    {
+        var offset = Arena.Clamp(spot, GardenBossConfig.LeapRoom) - _stag.Ground;
+        var distance = offset.Length();
+        if (distance < 0.01f) return _stag.Ground;
+        return _stag.Ground + offset / distance * Arena.Run(_stag.Ground, offset / distance,
+            MathF.Min(distance, GardenBossConfig.LeapMaxBlocks), GardenBossConfig.LeapRoom, out _);
+    }
+
+    private void Crouch()
+    {
+        _sinceLeap = 0;
+        Stand();
+        _stag.Begin(AntlerMove.Leap);
+        _timer = _stag.SecondsTo(AntlerMove.Leap, AntleredOne.LeaveEvent);
+        _stage = Stage.Crouching;
+    }
+
+    // It leaves the floor: where it lands is settled and marked now, and with it the wave and the boulders its landing
+    // brings. Whoever it crouched for may be gone; then it comes down where it stands
+    private void Spring()
+    {
+        var landing = Arena.OnFloor(LandingFor(_focus != null && Holds(_focus) ? Flat(_focus) : _stag.Ground));
+        var seconds = _stag.LeapSeconds;
+        _flight = (landing - Arena.OnFloor(_stag.Ground)) / seconds;
+        _stag.Lay(GardenMark.Landing(landing, LeapHeight, GardenBossConfig.LeapRadius, seconds));
+        BoulderFall.Lay(_stag, Arena, Fighters, landing, seconds, GardenBossConfig.At(GardenBossConfig.LeapBoulders, Pace), Random);
+        _stage = Stage.Leaping;
+        Fly();
+    }
+
+    // Along the arc of its mark until that struck; then it stands there while its clip gets up
+    private void Fly()
+    {
+        if (_stag.Landing is { } landing)
+        {
+            _stag.Carry(landing.LeapPoint(_flight), _flight);
+            _from = new Vector2(landing.Origin.X, landing.Origin.Z);
+            return;
+        }
+        _stag.Place(_from, Vector2.Zero);
+        if (Fighters.Count > 0) TakeNextFocus();
+        _stage = Stage.Acting;
     }
 
     // --- The charge ---

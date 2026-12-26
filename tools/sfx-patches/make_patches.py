@@ -1406,6 +1406,20 @@ def _(i, k):
     ] + moan(1300, 130, 900, [(0, 0), (300, 1), (900, -4)], -9, id="sigh"), seed=731, master=[hp(60), rev(0.26, 0.12, 520)])
 
 
+@group("bloom_shrug", 3, -20)
+def _(i, k):
+    # A blow a guard leaf shrugs off: a dull slap on something thick and wet that gives, then the leaf swinging back
+    # and forth, each swing a shorter, softer brush against its neighbors. No sap, no crack: nothing was hurt
+    swings = [rustle(f"swing{n}", at, 170 - 14 * n, -3 - 4 * n, 1500 + 130 * k - 120 * n)
+              for n, at in enumerate((45, 185, 330, 480))]
+    return patch("", [
+        L("slap", noise("pink"), env([(0, 0), (3, 1), (70, 0)]), 0, [bp(430 + 40 * k, 0.9), lp(1300, slope=24)]),
+        thud(165 + 12 * k, 90, -3),
+        L("give", noise("brown"), env([(0, 0), (30, 1), (190, 0)]), -4, [bp(300 + 25 * k, 1.1)], start=20),
+        creak("stem", 60, 330, -7, 22, 48),
+    ] + swings, seed=736 + i, master=[hp(70), lp(4200), rev(0.2, 0.08, 320)])
+
+
 @group("root_burst", 3, -18)
 def _(i, k):
     # A root through the floor: soil thrown up, the heave under it, wood cracking as it stops
@@ -2002,6 +2016,18 @@ def _(i, k):
     # Two trees swung sideways: a deep rush, boughs creaking, twigs rattling on each other
     return patch("", [swing("boughs", 0, 560, 200, 840 + 70 * k, 1), swing("twigs", 40, 460, 900, 2400, -8), creak("bend", 0, 380, -4, 40, 70, (300, 1300)), splinter("rattle", 160, 330, 90, -5, (900, 4200)), rustle("crowns", 120, 520, -8, 3000)],
                  seed=1185 + i, master=[hp(60), rev(0.24, 0.1, 460)])
+
+
+@group("antlered_leap", 2, -16)
+def _(i, k):
+    # Tons of stag leaving the floor: a grunt of breath, both hind hooves tearing out the soil, then the rush of it all
+    return patch("", [
+        L("grunt", noise("pink"), env([(0, 0), (30, 1), (120, 0.7), (300, 0)]), -4, [bp(420 + 40 * k, 1.1), flutter(34, 6)]),
+        thud(150 + 12 * k, 200, 2, "shove", 40),
+        L("soil", noise("brown"), env([(0, 0), (6, 1), (260, 0)]), 0, [hp(80), lp(900, slope=24)], start=40),
+        L("clods", parts("burst", env([(0, 380), (380, 0)]), (420, 3000), (4, 26), q=2.5), env([(0, 1), (420, 0)]), -4, start=45),
+        swing("rush", 90, 620, 160, 700 + 60 * k, 0), rustle("crowns", 120, 620, -6, 2800), creak("boughs", 80, 420, -7, 40, 18, (260, 1100)),
+    ], seed=1187 + i, master=[shaper(5), hp(55), rev(0.3, 0.12, 640)])
 
 
 @group("antler_ram", 2, -14)

@@ -65,7 +65,7 @@ internal sealed class GardenProps
         var (roots, thorns, boulders, seeds, vines) = (0, 0, 0, 0, 0);
         foreach (var (mark, age) in bursts)
         {
-            if (mark.Kind is not (GardenMarkKind.RootWhip or GardenMarkKind.RootSpoke) || roots >= _roots.Length) continue;
+            if (!IsRoot(mark.Kind) || roots >= _roots.Length) continue;
             parts[_roots[roots++]] = Standing(mark.Center, TurnOf(mark), RootGrowth(age), Lean(mark, age));
         }
         for (var i = 0; i < marks.Count; i++)
@@ -73,7 +73,7 @@ internal sealed class GardenProps
             var mark = marks[i];
             switch (mark.Kind)
             {
-                case GardenMarkKind.RootWhip or GardenMarkKind.RootSpoke when roots < _roots.Length && mark.Lead01 > TipFrom:
+                case var kind when IsRoot(kind) && roots < _roots.Length && mark.Lead01 > TipFrom:
                     var tip = TipScale * MathUtils.InverseLerp(TipFrom, 1f, mark.Lead01);
                     parts[_roots[roots++]] = Standing(mark.Center, TurnOf(mark), new Vector3(TipScale * 2f, tip, TipScale * 2f), 0f);
                     break;
@@ -99,6 +99,9 @@ internal sealed class GardenProps
         Hide(_seeds, seeds, parts);
         Hide(_vines, vines, parts);
     }
+
+    private static bool IsRoot(GardenMarkKind kind) =>
+        kind is GardenMarkKind.RootWhip or GardenMarkKind.RootSpoke or GardenMarkKind.RootBarrage;
 
     private static void Hide(int[] kind, int used, Span<Matrix4x4> parts)
     {

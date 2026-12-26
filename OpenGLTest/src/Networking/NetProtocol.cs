@@ -755,8 +755,12 @@ public static class NetFraming
     /// 207: the orb table's screen: the intent <see cref="NetIntentKind.OrbTable"/>, and on the station snapshot whether each
     /// table is infusing (a bool before its filled orbs) and how near steam each alembic is
     /// (<see cref="Simulation.Power.SteamReach"/>, two bits of its flags byte, its full flag now the third). An older peer would
-    /// misread the snapshot.</summary>
-    public const int ProtocolVersion = 207;
+    /// misread the snapshot.
+    /// 208: an Old Bloom's item field holds a bit for each leaf of its cover, flipped by every blow the leaf shrugs off, and
+    /// its barrage's roots are ground marks of a new kind. The Antlered One has a tenth move, its leap, so its attack count
+    /// names other clips, and a ground mark that carries it through the air. An older peer would play the wrong clips and
+    /// leave it on the floor.</summary>
+    public const int ProtocolVersion = 208;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

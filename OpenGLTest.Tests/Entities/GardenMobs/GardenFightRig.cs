@@ -64,10 +64,13 @@ internal sealed class GardenFightRig
     };
 
     /// <summary>Kills every called mob that still lives.</summary>
-    public void KillCalled()
+    public void KillCalled() => KillCalledDownTo(0);
+
+    /// <summary>Kills called mobs, the oldest first, until only <paramref name="left"/> live.</summary>
+    public void KillCalledDownTo(int left)
     {
-        foreach (var mob in Called)
-            if (!mob.IsDead) mob.TakeDamage(mob.MaxHealth);
+        var alive = Called.FindAll(static mob => !mob.IsDead && !mob.IsDying);
+        for (var i = 0; i < alive.Count - left; i++) alive[i].TakeDamage(alive[i].MaxHealth);
     }
 
     public void Tick() => Manager.Update(Step, _chunks, Drops, Fighters);

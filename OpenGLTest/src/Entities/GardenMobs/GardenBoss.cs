@@ -171,6 +171,23 @@ public abstract class GardenBoss : RealmMob
         SetVelocity(new Vector3(velocity.X, 0f, velocity.Y));
     }
 
+    /// <summary>Moves it through the air, its hooves at <paramref name="feet"/>, flying at <paramref name="velocity"/> over
+    /// the ground.</summary>
+    internal void Carry(Vector3 feet, Vector3 velocity)
+    {
+        Position = feet + new Vector3(0f, BodyHeight * 0.5f, 0f);
+        SetVelocity(velocity);
+    }
+
+    // One that dies in the middle of a leap still comes down
+    private void ComeDown(float deltaTime)
+    {
+        SetVelocity(Vector3.Zero);
+        if (Arena is not { } arena) return;
+        var stands = arena.Floor.Y + BodyHeight * 0.5f;
+        Position = Position with { Y = MathF.Max(stands, Position.Y - GardenBossConfig.DeadFallSpeed * deltaTime) };
+    }
+
     // --- Damage ---
 
     /// <summary>Whether a blow from <paramref name="from"/> can count at all: it is awake, and the blow comes from inside
@@ -329,10 +346,14 @@ public abstract class GardenBoss : RealmMob
     /// <inheritdoc />
     protected override Matrix4x4 ShapeEffect(Vector3 feet) => Matrix4x4.Identity;
 
+    /// <summary>Runs on, each frame on both sides, what moves on it besides its clips; nothing by default.</summary>
+    private protected virtual void TickParts(float deltaTime) { }
+
     // What both sides run each frame: the loops, the cues of its clips, the struck roots sinking back
     private void TickLooks(float deltaTime)
     {
         SetGait();
+        TickParts(deltaTime);
         foreach (var (name, cue) in CueEvents)
             if (Animation.ConsumeEvent(name)) Cue(cue);
         for (var i = _bursts.Count - 1; i >= 0; i--)
@@ -413,7 +434,7 @@ public abstract class GardenBoss : RealmMob
     protected override void Locomote(Vector3 move, IMobTarget? target, Vector3? wander, float deltaTime, ChunkManager chunks)
     {
         if (Arena == null) Enter(GardenArenaSurvey.At(chunks, Feet));
-        if (IsDying) SetVelocity(Vector3.Zero);
+        if (IsDying) ComeDown(deltaTime);
         Animation.Update(deltaTime, Velocity.Length());
     }
 

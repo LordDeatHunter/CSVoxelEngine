@@ -10,7 +10,8 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// health is three hearts of a third each, set round its stalk a third of a turn apart; nothing else of it can be hurt.
 /// Covered by its petals (<see cref="Open"/> false) they cannot either; while it rests with its petals peeled back, a blow
 /// lands on the nearest living heart that looks to where the blow came from, and never on more than that one. A heart that
-/// dies stays dark, makes it cover itself at once (<see cref="HeartDue"/>) and starts the next <see cref="Phase"/>. The
+/// dies stays dark, makes it cover itself at once (<see cref="HeartDue"/>) and starts the next <see cref="Phase"/>. A blow
+/// on its cover only sets the leaf it fell on swaying (<see cref="Leaves"/>). The
 /// hearts' health rides its entry's velocity field, since it has no velocity. Its fight is <see cref="BloomFight"/>'s.
 /// </summary>
 public sealed class OldBloom : GardenBoss
@@ -35,6 +36,7 @@ public sealed class OldBloom : GardenBoss
 
     private const int OpenBit = 1;
     private const int RecoveringBit = 2;
+    private const int LeafShift = 2;
 
     // The clip of each move, in BloomMove's order
     private static readonly string[] Clips =
@@ -50,7 +52,7 @@ public sealed class OldBloom : GardenBoss
     private readonly float[] _shares = new float[GardenBossConfig.Hearts];
     private int _struckHeart = -1;
     private bool _heartsKnown;
-    private bool _openKnown;
+    private bool _stanceKnown;
 
     /// <param name="position">The body center, over the floor it is rooted in.</param>
     public OldBloom(EntityType type, Vector3 position) : base(type, position, 1f) => FillHearts();
@@ -63,6 +65,9 @@ public sealed class OldBloom : GardenBoss
 
     /// <summary>Whether a heart just died and its shriek is still to play.</summary>
     internal bool HeartDue { get; set; }
+
+    /// <summary>The leaves that cover it, and which of them a blow just set swaying.</summary>
+    internal BloomLeaves Leaves { get; } = new();
 
     /// <summary>What is left of heart <paramref name="heart"/> (0..2), in health points.</summary>
     public int HeartHealth(int heart) => _hearts[heart];
@@ -206,10 +211,11 @@ public sealed class OldBloom : GardenBoss
     }
 
     /// <summary>All of a blow at the bare heart it finds (<see cref="HeartFacing"/>); nothing while its petals cover it,
-    /// while it sleeps, or on a side with no living heart.</summary>
+    /// while it sleeps, or on a side with no living heart. A blow its petals stop sets the one it fell on swaying.</summary>
     public override int ScaleDamage(int amount, Vector3 from)
     {
         _struckHeart = -1;
+        if (amount > 0 && !Open && !IsDying) Leaves.Strike(from - Position);
         if (!Counts(amount, from) || !Open) return 0;
         _struckHeart = HeartFacing(from);
         return _struckHeart < 0 ? 0 : base.ScaleDamage(amount, from);
@@ -236,6 +242,9 @@ public sealed class OldBloom : GardenBoss
         HeartDue = true;
     }
 
+    /// <summary>Only its hearts bleed, not the leaves over them.</summary>
+    public override bool Bleeds => Open || IsDead;
+
     /// <summary>Its whole body stops a missile while it is covered; bare, only a living heart does, so one that misses
     /// them flies on.</summary>
     public override bool OverlapsBox(Vector3 center, float halfExtent)
@@ -258,16 +267,18 @@ public sealed class OldBloom : GardenBoss
     // --- The wire ---
 
     /// <inheritdoc />
-    protected override int PackStance() => (Open ? OpenBit : 0) | (Recovering ? RecoveringBit : 0);
+    protected override int PackStance() =>
+        (Open ? OpenBit : 0) | (Recovering ? RecoveringBit : 0) | Leaves.Packed << LeafShift;
 
     /// <inheritdoc />
     protected override void MirrorStance(int stance)
     {
         var open = (stance & OpenBit) != 0;
-        if (_openKnown && open && !Open) Cue(GardenBossCue.Burst);
+        if (_stanceKnown && open && !Open) Cue(GardenBossCue.Burst);
         Open = open;
         Recovering = (stance & RecoveringBit) != 0;
-        _openKnown = true;
+        Leaves.Mirror(stance >> LeafShift, first: !_stanceKnown);
+        _stanceKnown = true;
     }
 
     /// <summary>The health of its three hearts: it never has a velocity to send.</summary>
@@ -306,10 +317,14 @@ public sealed class OldBloom : GardenBoss
         Animation.SetGait(clip, clip, 1f);
     }
 
-    /// <summary>A heart glows while it lives; dead, the dark one takes its place.</summary>
+    /// <inheritdoc />
+    private protected override void TickParts(float deltaTime) => Leaves.Tick(deltaTime);
+
+    /// <summary>A heart glows while it lives; dead, the dark one takes its place. A struck leaf sways over its clip.</summary>
     public override void PosePartsAt(RigSkeleton skeleton, in Matrix4x4 root, Span<Matrix4x4> parts)
     {
         base.PosePartsAt(skeleton, root, parts);
+        Leaves.Pose(skeleton, root, parts);
         for (var i = 0; i < _hearts.Length; i++)
             Hide(skeleton, (_hearts[i] > 0 && !IsDying ? DeadHeartParts : HeartParts)[i], parts);
     }
@@ -320,7 +335,8 @@ public sealed class OldBloom : GardenBoss
     {
         const string kind = "Old Bloom";
         EntityContract.RequireParts(type, kind,
-            [.. HeartParts, .. DeadHeartParts, $"{GardenProps.Root}_1", $"{GardenProps.Thorn}_1",
+            [.. HeartParts, .. DeadHeartParts, .. Array.ConvertAll(BloomLeaves.Parts, static part => part.Leaf),
+                $"{GardenProps.Root}_1", $"{GardenProps.Thorn}_1",
                 $"{GardenProps.Boulder}_1", $"{GardenProps.Seed}_1",
                 $"{GardenProps.Vine}_{GardenBossConfig.Hearts * GardenBossConfig.SweepLinks[^1]}"]);
         foreach (var clip in (string[])[EntityAnimator.IdleClip, DormantClip, OpenClip, RecoverClip, DeathClip, .. Clips])

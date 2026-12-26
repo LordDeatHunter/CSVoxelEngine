@@ -647,16 +647,20 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   counted with the attacks, its state packed for the wire, its live marks. `GardenFight` (`BloomFight`, `AntlerFight`) is
   the authoritative side: who is in the hall, what each mark strikes, what the body does next. `GardenBossEffects` is the
   show, played from struck marks and clip cues (`GardenBossCue`), so a client needs no wire of its own for it.
-- **Ground marks** (`GardenMark`): every blow is one, laid when it is announced, at least `MinAnnounceSeconds` ahead, never
-  moved. A mark strikes at its end, or does its work through its `Run` (a wave, a vine's arm, a charge, standing thorns).
+- **Ground marks** (`GardenMark`): every blow is one, laid when it is announced, at least `MinAnnounceSeconds` ahead (the
+  Old Bloom's whip `WhipMinAnnounceSeconds`), never moved. A mark strikes at its end, or does its work through its `Run` (a
+  wave, a vine's arm, a charge, standing thorns).
   What comes out of the floor or off the ceiling is posed from the marks too: roots, thorns, boulders, seeds and the vines'
   links are parts of the boss's own rig (`GardenProps`, groups `Root_1`, `Root_2`...), so a boulder can only land in its disc.
 - **Damage** (`GardenBlows`): armor takes its points off each blow flat, so a blow must stand well over the magmasteel set's
   58 to be felt; `ZoneLadderTests` holds every blow between a tenth and a half of that kit's pool (one prick of standing
-  thorns may be less). Of several marks that catch a fighter in one frame only the hardest lands (`GardenFight.Land`).
+  thorns may be less; the Old Bloom's whip, quick and small, takes 58%, so two in a row kill). Of several marks that catch a
+  fighter in one frame only the hardest lands (`GardenFight.Land`).
 - **The boulder fall** (`BoulderFall`), shared: a shockwave runs out over the floor (jump it), dust trickles over marked discs
   and boulders drop on them, under the fighters first; they shatter and leave nothing. `BoulderFall.Shed` drops rocks alone.
-- **The shockwave has no decal**: the ground trembles where it will start (`GroundHeave.Tremble`), then the floor's own blocks
+- **The shockwave**: the ground trembles where it will start (`GroundHeave.Tremble`), and in the last `ShockwaveWarnSeconds` a
+  red ring runs over the floor from the wave's middle out to its whole reach (`GardenMark.WarningRadius`), only a warning, it
+  strikes nobody. The wave itself has no decal: the floor's own blocks
   rise in a ring whose crest is the mark's `WaveRadius`, the radius it strikes at (`GroundWave`, driven each frame by
   `GardenBossEffects` from the mark, so a client's is the server's). It spreads from block to block, round pillars but not
   through walls. Copies are drawn; no cell changes.
@@ -665,11 +669,18 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   mobs it called. One that has been outside the hall for `AddStraySeconds`, or lived `AddLifeSeconds`, withers without loot,
   so none can hold a fight up; all of them do when the boss dies or sleeps. They are not saved.
 - **Old Bloom** (`old_bloom.json`, hp 3600): rooted in the middle, never turns. Its health is three hearts of a third each,
-  a third of a turn apart. Covered, nothing hurts it. A turn is every attack its phase knows, the quake last, then its
+  a third of a turn apart. Covered, nothing hurts it: of its six covering leaves (`BloomLeaves`, `Guard_n` and `Sepal_n`) the
+  one the blow fell on sways, with its own dull sound (`bloom_shrug`), and it does not bleed (`Mob.Bleeds`). A turn is every
+  attack its phase knows, the quake last, then its
   petals peel slowly open (`Open`) and it rests `BloomRestSeconds`; a blow then lands on the living heart that looks toward
   the striker and never spills past it. As they open, drift spores burst out to every side (`DriftSpore.Throw`) and a
-  smaller number of spitter blooms come up round the stalk. **It never opens while any of those lives**: at the turn's end
-  it plays another turn instead (`BloomFight.NextAttack`).
+  smaller number of spitter blooms come up round the stalk. **It never opens while more than a few of those live**
+  (`BloomFight.AddsToOpenWith`: `OpenWithAdds`, a little more with more players): at the turn's end it plays another turn
+  instead (`BloomFight.NextAttack`).
+- **The barrage** (`BloomBarrage`) answers whoever wears it down from afar: while it stands covered or attacks, every
+  `BarrageSeconds`, roots come up at up to `BarrageFighters` fighters more than `BarrageFar` blocks from the stalk, the first
+  where one stands as it is announced, then three or four round that spot one after another (kind `RootBarrage`). It runs
+  beside the ordinary attacks and holds none up, except the lines of roots, which need every root of the rig.
 - **A dead heart** covers the others at once. While the Bloom cowers (`Recovering`, the `recover` loop) rocks come loose for
   `RockFallSeconds`, a wave every `RockWaveSeconds`, and it does nothing else; then the next phase starts. Thorn seeds
   join from the second phase, lines of roots from the third, and warnings, wind-ups and pauses all get shorter, no
@@ -681,17 +692,23 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   back), for arrows and spells by where they come from. It stalks one fighter after another round the pillars and charges
   the farthest down a marked lane it never turns out of; one that ends at a pillar or a wall sticks it there for
   `StuckSeconds`, its back open, while the boulder fall runs. Close by it sweeps its antlers or stomps up a line of roots;
-  whoever stays behind it past `KickPatienceSeconds` is kicked, except while it is stuck. Under half its health it rages:
+  whoever stays behind it past `KickPatienceSeconds` is kicked, except while it is stuck. One attack in `LeapEvery` is **a
+  leap** at a fighter picked at random: it crouches facing them, and as it springs its landing disc (kind `Leap`) is marked
+  where they stand then, with the wave and boulders that start as it lands. It leaps only where no pillar stands in the way
+  and the ceiling leaves its antlers room (`LeapHeadroom`). Its place in the air is read out of the mark
+  (`GardenMark.LeapPoint`), so a mirror lands where and when the server does. Under half its health it rages:
   faster, its stomp fans into three lines. All through the fight it rears and bellows for a batch of moss boars (which harry)
   and drift spores (`AntlerFight.BatchOf`), every `BatchSeconds` whether the last ones live or not, up to `BatchCap`; a due
   batch waits for room rather than being dropped. One comes with its rage.
 - **Models**: `tools/generate-garden-boss-models.py [old_bloom] [antlered_one]` over `tools/garden_boss_kit.py`; both
-  deterministic, with their glow masks. Sounds: `old_bloom_*`, `bloom_*`, `antlered_*` and `root_burst`.
+  deterministic, with their glow masks. Sounds: `old_bloom_*`, `bloom_*`, `antlered_*` and `root_burst`. The leap's clip moves
+  only the limbs: the fight carries the body.
 - **Plumbing**: `World.GardenBosses`, `World.GardenBossManager`, the `spawn` op, DevStudio's ENTITIES tab, the entity kinds
   `OldBloom`, `AntleredOne` and `GardenMark` (see "The garden bosses' fights" in `multiplayer.md`).
 - Tests: `BloomFightTests`, `AntlerFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in
   `NetworkEntitySyncTests`, `GameServerTests` and `BossSelectionTests`. `visual-examples/garden-bosses.json`
-  (`VOXEL_TIME=147`) films both in halls of plain blocks. The wave's own rules are in `GroundHeaveTests`.
+  (`VOXEL_TIME=147`) films both in halls of plain blocks, `garden-boss-moves.json` the leaf sway, the barrage, the wave's
+  warning ring and the leap. The wave's own rules are in `GroundHeaveTests`.
 
 ### Mob guards
 

@@ -727,8 +727,9 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 
 - [ ] **Lost Garden bosses** — `old_bloom.bbmodel` and `antlered_one.bbmodel` (models, embedded skins, clips) and their masks in
   `entities_emissive/`, by `tools/generate-garden-boss-models.py` over `tools/garden_boss_kit.py` (never re-run it over a
-  hand-edited model: it replaces all of it). A replacement keeps: every clip and its events (an `impact`, `release`, `go`
-  or `bare` is the moment its ground mark lands), the parts `Heart_1..3` and `HeartDead_1..3`, and the props `Root_n`,
+  hand-edited model: it replaces all of it). A replacement keeps: every clip and its events (an `impact`, `release`, `go`,
+  `leave` or `bare` is the moment its ground mark lands or is laid), the parts `Heart_1..3` and `HeartDead_1..3`, the leaves
+  `Guard_1..3`, `GuardTip_1..3` and `Sepal_1..3`, and the props `Root_n`,
   `Boulder_n`, `Thorn_n`, `Seed_n` and `Vine_n` (24 links: three arms of eight), each modeled standing on the origin. The Old
   Bloom's `recover` loop (cowering after a dead heart) is a placeholder nobody has seen in motion yet.
 
@@ -878,10 +879,11 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.
 - [ ] **Leaf glider** - `glider_open`, `glider_fold` and the wind past it (`ambience/glide_wind.wav`, a seamless loop) are
   sfxer patches. Wanted: a recorded rush of wind.
-- [ ] **Garden bosses** - `old_bloom_hit`, `old_bloom_death`, `bloom_cry`, `bloom_peel`, `antlered_one_hit`,
+- [ ] **Garden bosses** - `old_bloom_hit`, `old_bloom_death`, `bloom_cry`, `bloom_peel`, `bloom_shrug`, `antlered_one_hit`,
   `antlered_one_death`, `antlered_roar` and `root_burst` are synthesized. The voices are the weak part: sfxer's judge still
   hears a whir or a zap in the cry and the roar. Wanted: a real stag's roar pitched down, and a creaking, breathy moan.
-  Their blows (`garden_slam`, `garden_fall`, `vine_lash`, `antler_sweep`, `antler_ram`, `heart_burst`) are patches too.
+  Their blows (`garden_slam`, `garden_fall`, `vine_lash`, `antler_sweep`, `antler_ram`, `antlered_leap`, `heart_burst`) are
+  patches too.
 - [ ] **The pharaoh's rise** - `pyramid_slab` (the slab grinding), `pyramid_slab_land`, `pharaoh_stir` (its eyes catching) and
   `pharaoh_rise`, sfxer patches. The judge hears an explosion in the slab's two and a magic spell in the pharaoh's.
   Wanted: a recorded heavy stone drag and thud, and a dry, breathy groan.

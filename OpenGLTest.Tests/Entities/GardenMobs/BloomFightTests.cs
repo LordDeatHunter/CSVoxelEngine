@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities.GardenMobs;
+using VoxelEngine.Entities.Posing;
+using VoxelEngine.Player;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities.GardenMobs;
@@ -11,7 +13,8 @@ namespace VoxelEngine.Tests.Entities.GardenMobs;
 /// The Old Bloom's rules, fought headless (<see cref="GardenFightRig"/>): nothing hurts it while its petals are closed; open,
 /// a blow lands on the one living heart that looks its way and never spills into another; a heart's death covers the rest
 /// and starts the next phase, with quicker attacks and one more, longer arm to its sweep; the less health it has left, the
-/// more boulders its quake brings down; and it never opens while anything it let out lives, nor waits for it for good.
+/// more boulders its quake brings down; and it never opens while more than a few of what it let out live, nor waits for
+/// them for good.
 /// </summary>
 public sealed class BloomFightTests
 {
@@ -56,6 +59,53 @@ public sealed class BloomFightTests
             for (var other = 0; other < GardenBossConfig.Hearts; other++)
                 Assert.Equal(other == heart, after[other] < before[other]);
         }
+    }
+
+    [Fact]
+    public void ABlowOnItsCoverSwaysOnlyTheLeafItFellOnAndLeavesItStillAgain()
+    {
+        var (rig, bloom) = Fight(3);
+        Assert.True(rig.RunUntil(() => !bloom.Dormant && bloom.IsResting, 20f));
+        var skeleton = new RigSkeleton(PlayerRig.FromBbmodel(bloom.Type.Model));
+        for (var leaf = 0; leaf < BloomLeaves.Count; leaf++)
+        {
+            var before = Pose(bloom, skeleton);
+            Assert.Equal(0, rig.Strike(500, bloom.Feet + BloomLeaves.SideOf(leaf) * 4f));
+            Assert.True(bloom.Leaves.TryTakeStruck(out var struck));
+            Assert.Equal(leaf, struck);
+            Assert.False(bloom.Leaves.TryTakeStruck(out _));
+
+            // Only the leaf's own clock runs, so whatever differs is the sway
+            bloom.Leaves.Tick(0.07f);
+            var swaying = Pose(bloom, skeleton);
+            for (var other = 0; other < BloomLeaves.Count; other++)
+            {
+                var part = skeleton.IndexOf(BloomLeaves.Parts[other].Leaf);
+                Assert.Equal(other == leaf, before[part] != swaying[part]);
+                Assert.Equal(other == leaf, bloom.Leaves.Sways(other));
+            }
+            bloom.Leaves.Tick(JuiceConfig.GardenLeafWobbleSeconds);
+            Assert.Equal(before, Pose(bloom, skeleton));
+        }
+    }
+
+    [Fact]
+    public void OnlyABlowItsCoverStopsSwaysALeaf()
+    {
+        var (rig, bloom) = Fight(3);
+        // One in its sleep does, too
+        rig.Strike(10, SideOf(bloom, 0));
+        Assert.True(bloom.Leaves.TryTakeStruck(out _));
+        UntilOpen(rig, bloom);
+        for (var heart = 0; heart < GardenBossConfig.Hearts; heart++) rig.Strike(10, SideOf(bloom, heart));
+        Assert.False(bloom.Leaves.TryTakeStruck(out _));
+    }
+
+    private static Matrix4x4[] Pose(OldBloom bloom, RigSkeleton skeleton)
+    {
+        var parts = new Matrix4x4[skeleton.Names.Length];
+        bloom.PosePartsAt(skeleton, Matrix4x4.Identity, parts);
+        return parts;
     }
 
     [Fact]
@@ -223,7 +273,7 @@ public sealed class BloomFightTests
     }
 
     [Fact]
-    public void ItAttacksOnInsteadOfOpeningWhileAnythingItLetOutLives()
+    public void ItAttacksOnInsteadOfOpeningWhileMoreThanAFewOfWhatItLetOutLive()
     {
         var (rig, bloom) = Fight(8);
         rig.AnswerCalls();
@@ -232,7 +282,7 @@ public sealed class BloomFightTests
         var quakes = 0;
         Assert.True(rig.RunUntil(() => bloom.Adds.Living == 0, GardenBossConfig.AddLifeSeconds + 1f, () =>
         {
-            Assert.False(bloom.Open && bloom.Adds.Living > 0, "it opened with its mobs about");
+            Assert.False(bloom.Open, "it opened with its mobs about");
             quakes += bloom.Marks.Count(mark => mark.Kind == GardenMarkKind.Slam && mark.Total - mark.Left < GardenFightRig.Step * 0.5f);
         }), "nobody killed them, and they never went");
         Assert.True(quakes > 1, $"{quakes} turns played while they lived");
@@ -255,6 +305,123 @@ public sealed class BloomFightTests
                 if (mark.Kind == GardenMarkKind.Slam) quakes.Add(mark.Id);
         }));
         Assert.Single(quakes);
+    }
+
+    [Fact]
+    public void ItOpensWithExactlyAsManyLeftAsItPutsUpWithAndNotWithOneMore()
+    {
+        foreach (var extra in new[] { 0, 1 })
+        {
+            var (rig, bloom) = Fight(33);
+            rig.AnswerCalls();
+            UntilOpen(rig, bloom);
+            var left = BloomFight.AddsToOpenWith(bloom.Players) + extra;
+            Assert.InRange(left, 1, bloom.Adds.Living);
+            rig.KillCalledDownTo(left);
+            Assert.True(rig.RunUntil(() => !bloom.Open, 20f));
+            Assert.Equal(left, bloom.Adds.Living);
+
+            var quakes = new HashSet<int>();
+            Assert.True(rig.RunUntil(() => bloom.Open || quakes.Count > 1, 90f, () =>
+            {
+                foreach (var mark in bloom.Marks)
+                    if (mark.Kind == GardenMarkKind.Slam) quakes.Add(mark.Id);
+            }));
+            Assert.Equal(extra == 0, bloom.Open);
+        }
+    }
+
+    [Fact]
+    public void ItPutsUpWithSomeOfItsMobsAndWithNoFewerTheMorePlayersThereAre()
+    {
+        Assert.True(BloomFight.AddsToOpenWith(1) > 0);
+        for (var players = 1; players < GardenBossConfig.MaxScaledPlayers; players++)
+            Assert.InRange(BloomFight.AddsToOpenWith(players + 1) - BloomFight.AddsToOpenWith(players), 0, 1);
+        Assert.True(BloomFight.AddsToOpenWith(GardenBossConfig.MaxScaledPlayers) > BloomFight.AddsToOpenWith(1));
+    }
+
+    [Fact]
+    public void WhoeverKeepsAwayDrawsRootsUnderTheirFeetThenRoundThatSpotEvenWhileAnotherFightsCloseBy()
+    {
+        var near = GardenFightRig.FighterAt(3f, 0f);
+        var far = GardenFightRig.FighterAt(-14f, 6f);
+        var rig = new GardenFightRig(OldBloom.EntityName, 34, [], near, far);
+        var bloom = (OldBloom)rig.Boss;
+        var laid = new Dictionary<int, (GardenMark Mark, float At)>();
+        var clock = 0f;
+        rig.Run(90f, () =>
+        {
+            clock += GardenFightRig.Step;
+            foreach (var mark in bloom.Marks)
+                if (mark.Kind == GardenMarkKind.RootBarrage) laid.TryAdd(mark.Id, (mark, clock));
+        });
+
+        Assert.All(laid.Values, root => Assert.False(root.Mark.Covers(near.Eye), "it came up under the one who fights"));
+        var volleys = Volleys(laid.Values);
+        Assert.True(volleys.Count > 1, "it let them stand there");
+        foreach (var volley in volleys)
+        {
+            // The first under the feet, a few more round it one by one, none of them there again
+            Assert.True(volley[0].Mark.Covers(far.Eye));
+            Assert.Equal(new Vector2(far.Eye.X, far.Eye.Z), Ground(volley[0].Mark));
+            Assert.InRange(volley.Count - 1, GardenBossConfig.BarrageRoundLeast, GardenBossConfig.BarrageRoundMost);
+            for (var i = 1; i < volley.Count; i++)
+            {
+                Assert.True(volley[i].At > volley[i - 1].At, "two at once");
+                Assert.False(volley[i].Mark.Covers(far.Eye));
+                Assert.True(Vector2.Distance(Ground(volley[i].Mark), Ground(volley[0].Mark)) < GardenBossConfig.WhipRadius * 2f,
+                    "there is room to stand between it and the first");
+            }
+        }
+    }
+
+    [Fact]
+    public void ABarrageGoesForTheSpotItWasCalledAtSoWalkingOffEscapesIt()
+    {
+        var far = GardenFightRig.FighterAt(-14f, 0f);
+        var rig = new GardenFightRig(OldBloom.EntityName, 35, [], far);
+        bool Laid() => rig.Boss.Marks.Any(mark => mark.Kind == GardenMarkKind.RootBarrage);
+        Assert.True(rig.RunUntil(Laid, 60f));
+        // Away over the open floor, a little after the first mark shows
+        rig.Run(0.25f);
+        rig.Run(GardenBossConfig.BarrageAnnounceSeconds[0] + GardenBossConfig.BarrageGapSeconds * GardenBossConfig.BarrageRoundMost, () =>
+        {
+            far.Eye += new Vector3(0f, 0f, PlayerPhysics.BaseSpeed * GardenFightRig.Step) * (far.Eye.Z < rig.Arena.Floor.Z + 12f ? 1f : 0f);
+            Assert.DoesNotContain(rig.Boss.Fight!.Blows, blow => blow.Damage == GardenBlows.Of(GardenMarkKind.RootBarrage).Damage);
+        });
+    }
+
+    [Fact]
+    public void NobodyWithinItsReachDrawsABarrageAndNoneIsCalledWhileItRestsOrCowers()
+    {
+        var (rig, bloom) = Fight(36);
+        rig.RunUntil(() => bloom.Open, 90f, () => Assert.Equal(0, Barrage(bloom)));
+        Assert.True(bloom.Open);
+
+        rig.Fighters[0] = GardenFightRig.FighterAt(15f, 0f);
+        Assert.True(rig.RunUntil(() => !bloom.Open, 20f, () => Assert.Equal(0, Barrage(bloom))));
+        UntilOpen(rig, bloom);
+        // What was still coming as it opened strikes; then the hall is quiet until it attacks again
+        rig.Run(GardenBossConfig.BarrageAnnounceSeconds[0]);
+        rig.Strike(bloom.MaxHealth, SideOf(bloom, 0));
+        Assert.True(rig.RunUntil(() => bloom.Recovering, 1f));
+        rig.RunUntil(() => !bloom.Recovering, 20f, () => Assert.True(!bloom.Recovering || Barrage(bloom) == 0));
+    }
+
+    private static int Barrage(OldBloom bloom) => bloom.Marks.Count(mark => mark.Kind == GardenMarkKind.RootBarrage);
+
+    private static Vector2 Ground(GardenMark mark) => new(mark.Origin.X, mark.Origin.Z);
+
+    // The roots of a barrage, one volley after another: each follows the last within a gap or two
+    private static List<List<(GardenMark Mark, float At)>> Volleys(IEnumerable<(GardenMark Mark, float At)> laid)
+    {
+        var volleys = new List<List<(GardenMark Mark, float At)>>();
+        foreach (var root in laid.OrderBy(root => root.At))
+        {
+            if (volleys.Count == 0 || root.At - volleys[^1][^1].At > GardenBossConfig.BarrageGapSeconds * 2f) volleys.Add([]);
+            volleys[^1].Add(root);
+        }
+        return volleys;
     }
 
     [Fact]

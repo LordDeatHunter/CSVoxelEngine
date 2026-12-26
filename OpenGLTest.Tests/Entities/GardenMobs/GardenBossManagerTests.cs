@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.GardenMobs;
@@ -186,9 +187,10 @@ public sealed class GardenBossManagerTests
     {
         var fighter = GardenFightRig.FighterAt(GardenFightRig.Half - 1f, 0f);
         var rig = Raise(OldBloom.EntityName, fighter);
-        foreach (var kind in new[] { GardenMarkKind.ThornSeed, GardenMarkKind.Slam, GardenMarkKind.RootWhip })
+        var kinds = new[] { GardenMarkKind.ThornSeed, GardenMarkKind.RootWhip, GardenMarkKind.Slam };
+        foreach (var kind in kinds)
             rig.Boss.Lay(GardenMark.Disc(kind, fighter.Eye with { Y = rig.Arena.Floor.Y }, 2f, 0.5f));
         Assert.True(rig.RunUntil(() => rig.Boss.Fight!.Blows.Count > 0, 2f));
-        Assert.Equal(GardenBlows.Of(GardenMarkKind.Slam).Damage, Assert.Single(rig.Boss.Fight!.Blows).Damage);
+        Assert.Equal(kinds.Max(kind => GardenBlows.Of(kind).Damage), Assert.Single(rig.Boss.Fight!.Blows).Damage);
     }
 }

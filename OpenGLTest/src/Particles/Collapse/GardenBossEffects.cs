@@ -42,7 +42,11 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
             var boss = bosses[i];
             while (boss.TryTakeStruck(out var mark)) Burst(mark, eye);
             while (boss.TryTakeCue(out var cue)) Play(cue, boss, eye);
-            if (boss is OldBloom { Recovering: true, IsDying: false }) Rumble(boss.Position, eye, deltaTime);
+            if (boss is OldBloom bloom)
+            {
+                while (bloom.Leaves.TryTakeStruck(out var leaf)) Rustle(bloom, leaf);
+                if (bloom is { Recovering: true, IsDying: false }) Rumble(bloom.Position, eye, deltaTime);
+            }
             for (var m = 0; m < boss.Marks.Count; m++)
             {
                 var mark = boss.Marks[m];
@@ -126,6 +130,14 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
         return false;
     }
 
+    // A leaf of the Old Bloom's cover shrugged off a blow: no jolt, a few shreds of it and its own dull sound
+    private void Rustle(OldBloom bloom, int leaf)
+    {
+        var at = bloom.Feet + BloomLeaves.SideOf(leaf) * JuiceConfig.GardenLeafOut + new Vector3(0f, JuiceConfig.GardenLeafUp, 0f);
+        debris.Spark(at, JuiceConfig.GardenLeafColor, 0.5f, 6, 2.6f, 0.12f);
+        world.Sounds.PlayAt(SfxLibrary.BloomShrugGroup, at);
+    }
+
     // The hall keeps shaking while its ceiling comes down
     private void Rumble(Vector3 at, Vector3 eye, float deltaTime)
     {
@@ -162,7 +174,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
         var at = mark.Center;
         switch (mark.Kind)
         {
-            case GardenMarkKind.RootWhip or GardenMarkKind.RootSpoke:
+            case GardenMarkKind.RootWhip or GardenMarkKind.RootSpoke or GardenMarkKind.RootBarrage:
                 Floor(at, 9, 3.2f);
                 Shake(JuiceConfig.GardenRootShake, at, eye);
                 world.Sounds.PlayAt(SfxLibrary.RootBurstGroup, at);
@@ -174,6 +186,11 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
             case GardenMarkKind.Slam:
                 Floor(at, 34, 5.5f);
                 Shake(JuiceConfig.GardenSlamShake, at, eye);
+                world.Sounds.PlayAt(SfxLibrary.GardenSlamGroup, at);
+                return;
+            case GardenMarkKind.Leap:
+                Floor(at, 46, 6.5f);
+                Shake(JuiceConfig.GardenLandShake, at, eye);
                 world.Sounds.PlayAt(SfxLibrary.GardenSlamGroup, at);
                 return;
             case GardenMarkKind.Boulder:
@@ -239,6 +256,11 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 debris.Puff(brow, brow, _stoneId, 26, 6f, JuiceConfig.GardenChipSize, Random.Shared, chunks.ColumnSource);
                 Shake(JuiceConfig.GardenSlamShake, brow, eye);
                 world.Sounds.PlayAt(SfxLibrary.AntlerRamGroup, brow);
+                return;
+            case GardenBossCue.Spring:
+                Floor(boss.Feet - boss.Heading * boss.BodyHalfExtent, 16, 3.6f);
+                Shake(JuiceConfig.GardenSwingShake, boss.Feet, eye);
+                world.Sounds.PlayAt(SfxLibrary.AntleredLeapGroup, chest);
                 return;
             case GardenBossCue.Wilt:
                 debris.Splat(boss.Feet + new Vector3(0f, 1f, 0f), JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 14, 3f, 0.16f);

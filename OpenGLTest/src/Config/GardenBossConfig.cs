@@ -24,7 +24,8 @@ public static class GardenBossConfig
     /// <summary>Seconds the hall must stand empty before a boss heals and sleeps again.</summary>
     public const float ResetSeconds = 9f;
 
-    /// <summary>No mark strikes sooner than this after it was laid.</summary>
+    /// <summary>No mark strikes sooner than this after it was laid; the Old Bloom's whip alone has a lower floor
+    /// (<see cref="WhipMinAnnounceSeconds"/>).</summary>
     public const float MinAnnounceSeconds = 0.8f;
 
     /// <summary>A fighter whose feet are this far under or over the floor is in a floor blow's band.</summary>
@@ -44,8 +45,11 @@ public static class GardenBossConfig
     /// <summary>Blocks per second the ring runs out at, and how far.</summary>
     public const float ShockwaveSpeed = 9.5f;
     public const float ShockwaveReach = 24f;
-    /// <summary>The half width of the band struck, in blocks, its middle where the raised floor's crest is.</summary>
+    /// <summary>The half width of the band struck, in blocks, its middle where the raised floor's crest is; the ring that
+    /// warns of a wave is as wide.</summary>
     public const float ShockwaveHalfWidth = 0.45f;
+    /// <summary>The last seconds before a wave starts, in which that ring runs from its origin out to its reach.</summary>
+    public const float ShockwaveWarnSeconds = 0.8f;
 
     public const float BoulderRadius = 1.7f;
     /// <summary>Seconds from the shock to the first boulder's strike, and from each boulder to the next.</summary>
@@ -85,15 +89,33 @@ public static class GardenBossConfig
     public const int BloomBouldersDying = 12;
 
     public static readonly float[] BloomRestSeconds = [8f, 7.5f, 7f];
-    // Every time below drops with each dead heart, and no warning goes under MinAnnounceSeconds
+    // Every time below drops with each dead heart, and no warning goes under MinAnnounceSeconds (the whip's under its own)
     public static readonly float[] BloomRecoverSeconds = [0.45f, 0.3f, 0.15f];
     /// <summary>How much of its authored length the wind-up of an attack's clip plays for.</summary>
     public static readonly float[] BloomWindupFactor = [0.9f, 0.78f, 0.66f];
 
     public static readonly int[] WhipWaves = [3, 4, 5];
-    public static readonly float[] WhipGapSeconds = [0.8f, 0.65f, 0.5f];
-    public static readonly float[] WhipAnnounceSeconds = [0.95f, 0.87f, 0.8f];
+    public static readonly float[] WhipGapSeconds = [0.55f, 0.45f, 0.35f];
+    public static readonly float[] WhipAnnounceSeconds = [0.7f, 0.6f, 0.5f];
+    /// <summary>The floor of the whip's warnings: time to see one and walk out of its disc, none to stand and think.</summary>
+    public const float WhipMinAnnounceSeconds = 0.5f;
     public const float WhipRadius = 1.6f;
+
+    // The barrage at whoever keeps away (BloomBarrage), beside the attacks of its turn: a root under them, then a few more
+    // round that spot
+    /// <summary>How far from the stalk a fighter draws it: past the sweep of its first phase, far past a blade.</summary>
+    public const float BarrageFar = 10.5f;
+    public const float BarrageFirstSeconds = 4f;
+    public static readonly float[] BarrageSeconds = [9f, 7.5f, 6f];
+    public static readonly float[] BarrageAnnounceSeconds = [1f, 0.9f, 0.8f];
+    /// <summary>The seconds from one root of a volley to the next.</summary>
+    public const float BarrageGapSeconds = 0.3f;
+    /// <summary>The roots that follow the first, and how far from it they come up: their discs all but touch.</summary>
+    public const int BarrageRoundLeast = 3;
+    public const int BarrageRoundMost = 4;
+    public const float BarrageRing = 2.6f;
+    /// <summary>The most fighters one barrage goes for; the others are first the next time.</summary>
+    public const int BarrageFighters = 2;
 
     public static readonly float[] SweepLeadSeconds = [1.15f, 1f, 0.85f];
     /// <summary>Seconds from one arm coming over a spot to the next: a jump and time to land and jump again, however many
@@ -145,6 +167,13 @@ public static class GardenBossConfig
     /// <summary>How far from the stalk's middle a bloom comes up: past whoever stands at a heart.</summary>
     public const float BurstBloomNear = 4.5f;
     public const float BurstBloomFar = 6.5f;
+    /// <summary>A leaf of its cover that was struck sways again only after this long: longer than two snapshots, since a
+    /// client sees each sway as one flipped bit.</summary>
+    public const float LeafRestrikeSeconds = 0.25f;
+    /// <summary>It opens again with up to this many of the mobs it let out still alive, and one more for every so many
+    /// players past the first.</summary>
+    public const int OpenWithAdds = 2;
+    public const int OpenWithAddsPlayers = 2;
 
     // --- The Antlered One ---
 
@@ -203,6 +232,24 @@ public static class GardenBossConfig
     public const float StompFanDegrees = 24f;
     /// <summary>Seconds after the hooves come down that the first roots break the floor.</summary>
     public const float StompRootSeconds = 0.25f;
+
+    /// <summary>One attack in this many is a leap onto somebody, calm and enraged, so never two in a row.</summary>
+    public static readonly int[] LeapEvery = [4, 3];
+    /// <summary>How high its hooves rise in the middle of a leap, and the room it keeps from them up to the ceiling: its
+    /// antlers at their highest. Under a ceiling that leaves less than the least height it does not leap.</summary>
+    public const float LeapHeight = 6f;
+    public const float LeapHeadroom = 9.8f;
+    public const float LeapLeastHeight = 1.5f;
+    public const float LeapMaxBlocks = 26f;
+    /// <summary>How far round its middle it needs open floor, along its way and where it lands.</summary>
+    public const float LeapRoom = 1.7f;
+    public const float LeapRadius = 4f;
+    /// <summary>Boulders its landing shakes loose, calm and enraged.</summary>
+    public static readonly int[] LeapBoulders = [4, 7];
+    /// <summary>How fast a mirror that first hears of a leap closes the gap to it, per second.</summary>
+    public const float LeapCatchUpRate = 10f;
+    /// <summary>How fast a body that dies in the air comes down, in blocks per second.</summary>
+    public const float DeadFallSpeed = 16f;
 
     public const float KickReach = 5.6f;
     public const float KickHalfAngleDegrees = 48f;

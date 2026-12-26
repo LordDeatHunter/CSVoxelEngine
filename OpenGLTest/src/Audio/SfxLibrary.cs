@@ -224,6 +224,9 @@ public static class SfxLibrary
     /// <summary>The Antlered One's antlers swung sideways.</summary>
     public const string AntlerSweepGroup = "antler_sweep";
 
+    /// <summary>The Antlered One springing off the floor into a leap.</summary>
+    public const string AntleredLeapGroup = "antlered_leap";
+
     /// <summary>The Antlered One's antlers ramming into stone.</summary>
     public const string AntlerRamGroup = "antler_ram";
 
@@ -338,6 +341,9 @@ public static class SfxLibrary
 
     /// <summary>Group played while the Old Bloom's petals peel off its hearts: a slow, wet creak.</summary>
     public const string BloomPeelGroup = "bloom_peel";
+
+    /// <summary>Group played when a leaf of the covered Old Bloom shrugs off a blow: a dull, springy, leafy thwack.</summary>
+    public const string BloomShrugGroup = "bloom_shrug";
 
     /// <summary>Group played when the Antlered One bellows, waking or starting to rage.</summary>
     public const string AntleredRoarGroup = "antlered_roar";

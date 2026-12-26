@@ -165,7 +165,7 @@ internal sealed class MobStrikes
     // (GoreAmount); a kill sprays more, and that blood stays on the ground past the corpse
     private void SpawnGore(Mob mob, Vector3 contact, Vector3 away)
     {
-        if (mob.Type.BloodColor is not { } color) return;
+        if (mob.Type.BloodColor is not { } color || !mob.Bleeds) return;
         var height = mob.BodyHalfHeight * 2f;
         var count = GoreAmount.Count(mob.IsDead ? JuiceConfig.GoreKillCount : JuiceConfig.GoreHitCount, height);
         _debris.Gore(contact + new Vector3(0f, mob.BodyHalfHeight * 0.2f, 0f), away, color, count,

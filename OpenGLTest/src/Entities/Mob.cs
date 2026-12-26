@@ -639,6 +639,10 @@ public abstract class Mob
     /// <summary>Whether this mob is undead (the tower's skeletons): gear with undead damage hits it harder.</summary>
     public virtual bool IsUndead => false;
 
+    /// <summary>Whether a blow draws the kind's blood (its entity file's <c>blood</c>) right now; false while a cover
+    /// takes them.</summary>
+    public virtual bool Bleeds => true;
+
     /// <summary>Sound group (see <c>SfxLibrary</c>) played when a hit lands on this mob without killing it; null for
     /// silence: its kind's <c>hitSfx</c>.</summary>
     public string? HitSoundGroup => Type.HitSfx;

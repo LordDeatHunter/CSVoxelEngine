@@ -29,4 +29,7 @@ public enum AntlerMove : byte
 
     /// <summary>It rears and bellows: for a batch of room mobs, and at half health, raging from then on.</summary>
     Bellow,
+
+    /// <summary>It crouches, springs and comes down on somebody with its whole weight.</summary>
+    Leap,
 }

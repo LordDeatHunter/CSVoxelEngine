@@ -117,12 +117,12 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
     }
 
     /// <summary>Whether a mark of another attack is still to strike, which the next attack waits for: every live one but
-    /// standing thorns.</summary>
+    /// standing thorns and a barrage's roots, which come up beside whatever else goes on.</summary>
     protected bool AnyBlowPending()
     {
         var marks = body.Marks;
         for (var i = 0; i < marks.Count; i++)
-            if (marks[i].Kind != GardenMarkKind.ThornPatch) return true;
+            if (marks[i].Kind is not (GardenMarkKind.ThornPatch or GardenMarkKind.RootBarrage)) return true;
         return false;
     }
 
