@@ -78,7 +78,7 @@ def jeans():
             level += fold(y, across, 22, 0.18, 1.0) if 2 < across < 11 else 0
         if side == 3:
             level += sum(fold(y, across, at, 0.12, 1.4, 1.0, "knee") for at in (22, 25.5))
-        level += sum(fold(y, x, at, 0, 1.2, 2.2, "ankle") for at in (35, 38.5))
+        level += fold(y, x, 34, 0, 1.3, 1.6, "ankle") if y < 36 else 0
         if side == 0 and across in (5, 6):
             level += -1.7 if across == 5 else 0.7
         if side == 0 and across == 7 and y % 3:
@@ -91,11 +91,10 @@ def jeans():
                 return STITCH if (across + y) % 4 else STITCH_DARK
             if y < low:
                 level += 0.7 - (1.2 if y == 3 + abs(across - 5.5) // 2 else 0)
-        if y == 45 and x % 3:
-            return STITCH
-        if y == 47:
-            level -= 1.4
-        return level
+        # Turned up once at the ankle: the paler inside of the denim over its own shadow
+        if y in (36, 37, 38, 39, 40):
+            return 5.6 + 0.5 * leg_form(x, y, m) - (1.6 if y == 40 else 0) + (0.8 if y == 36 else 0)
+        return level - (1.5 if y in (35, 41) else 0)
     leg_paint(image, leg)
 
     def hips(x, y):
