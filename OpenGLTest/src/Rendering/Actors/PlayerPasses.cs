@@ -224,7 +224,8 @@ internal sealed class PlayerPasses : IDisposable
     /// <summary>
     /// Draws the player body at the camera's feet, facing with the camera yaw. First person
     /// draws everything but the head (or only the arms, <see cref="GameSettings.HideBodyInFirstPerson"/>), shifted
-    /// slightly back so the eye sits forward of the chest; shoulder-surf draws the full body (head included) unshifted at the true feet.
+    /// slightly back so the eye sits forward of the chest, the torso and the legs as far as it takes to keep the neck out
+    /// of the frame (<see cref="NeckClearance"/>); shoulder-surf draws the full body (head included) unshifted at the true feet.
     /// The F5 glide uses one opaque shell sliding between those offsets while the head fades
     /// in on top, so no two shells ever coexist to z-fight. The shadow pass always draws the
     /// same body unshifted, head included.
@@ -258,10 +259,11 @@ internal sealed class PlayerPasses : IDisposable
         var light = _owner.LightAt(camera.Position);
         if (blend <= 0f)
         {
+            var clearance = NeckClearance.Shift(player, viewProj, camera.Position, bodyYaw, camera.Pitch, player.FirstPersonBack);
             foreach (var part in PlayerModel.FirstPersonPartsShown(GameSettings.HideBodyInFirstPerson))
             {
-                var model = player.GetPartMatrix(part, camera.Position, bodyYaw, camera.Pitch,
-                    player.FirstPersonBack);
+                var model = NeckClearance.Apply(part, player.GetPartMatrix(part, camera.Position, bodyYaw, camera.Pitch,
+                    player.FirstPersonBack), clearance);
                 _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
                 DrawPart(part, armor);
             }
@@ -281,9 +283,11 @@ internal sealed class PlayerPasses : IDisposable
         else
         {
             var back = player.FirstPersonBack * (1f - blend);
+            var clearance = NeckClearance.Shift(player, viewProj, camera.Position, bodyYaw, camera.Pitch, back) * (1f - blend);
             foreach (var part in PlayerModel.BodyParts)
             {
-                var model = player.GetPartMatrix(part, camera.Position, bodyYaw, camera.Pitch, back);
+                var model = NeckClearance.Apply(part,
+                    player.GetPartMatrix(part, camera.Position, bodyYaw, camera.Pitch, back), clearance);
                 _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
                 DrawPart(part, armor);
             }

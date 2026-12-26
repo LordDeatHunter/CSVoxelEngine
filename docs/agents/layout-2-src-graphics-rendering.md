@@ -775,6 +775,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         DodgeMotion.cs         # the dodge's slide (whole-body lean, legs, arms) as pure functions of the dodge clock
       BladeSwingFrame.cs     # what the right arm, the body and the held blade do on one frame of a blade swing (a slice
                                #   or a sword swing): the one struct the body code reads of either
+        NeckClearance.cs       # GL-free: how far the first-person torso and legs stand back to keep the open neck out of the frame
         BodyPartMatrices.cs    # the world matrices of the body parts and the held item's hand anchor (GetPartMatrix/GetHandAnchorMatrix bodies)
         LedgePose.cs           # the ledge hang and climb: the hands on the edge, the legs and lean by the climb's progress
         GlidePose.cs           # the hang under an open glider: both fists overhead, trailing legs, the bank, the leaf's own frame

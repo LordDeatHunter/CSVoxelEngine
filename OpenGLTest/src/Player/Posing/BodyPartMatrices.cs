@@ -47,7 +47,9 @@ internal sealed class BodyPartMatrices
             // body back by how far the head moves forward, so looking down never lands on the neck from behind.
             var hipY = rig.Parts.TryGetValue("ThighL", out var hipPart) ? hipPart.Pivot.Y : PelvisFallback;
             var forwardLean = MathF.Max(0f, MathF.Sin(-pose.TorsoPitch)) + MathF.Max(0f, MathF.Sin(-mods.SwimPitch));
-            backOffset += forwardLean * MathF.Max(0f, Camera.EyeHeight - hipY);
+            // By the share of the first-person shift there is, so the body does not jump as a book or a lantern takes it away
+            backOffset += forwardLean * MathF.Max(0f, Camera.EyeHeight - hipY)
+                                      * MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack);
             var yawBase = yawDeg * MathF.PI / 180f;
             feet -= new Vector3(MathF.Cos(yawBase) * backOffset, 0f, MathF.Sin(yawBase) * backOffset);
         }

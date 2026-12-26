@@ -190,8 +190,11 @@ public sealed class DebugSceneRenderer : IDisposable
         var backOffset = firstPerson ? player.FirstPersonBack : 0f;
         BindWorldTextures();
         BindArray(0, _paletteTex);
+        var clearance = firstPerson
+            ? NeckClearance.Shift(player, viewProj, eyePos, bodyYaw, bodyPitch, backOffset)
+            : Vector3.Zero;
         foreach (var part in PlayerModel.BodyParts)
-            DrawPart(part, viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset);
+            DrawPart(part, viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset, clearance);
         if (!firstPerson)
             DrawPart("Head", viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset);
 
@@ -525,9 +528,9 @@ public sealed class DebugSceneRenderer : IDisposable
     }
 
     private void DrawPart(string part, in Matrix4x4 viewProj, Vector3 eyePos, float yaw, float pitch,
-        PlayerModel player, float backOffset)
+        PlayerModel player, float backOffset, Vector3 clearance = default)
     {
-        var model = player.GetPartMatrix(part, eyePos, yaw, pitch, backOffset);
+        var model = NeckClearance.Apply(part, player.GetPartMatrix(part, eyePos, yaw, pitch, backOffset), clearance);
         Draw(_playerMeshes[part], model, viewProj);
     }
 

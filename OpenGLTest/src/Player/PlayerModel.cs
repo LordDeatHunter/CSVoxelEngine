@@ -292,8 +292,9 @@ public class PlayerModel
     /// <summary>Raises the carrying arm for a hanging lantern.</summary>
     public bool HoldingLantern { get; set; }
 
-    /// <summary>How far behind the eye the first-person body is drawn: not at all behind a carried lantern or the open
-    /// book, which one arm has to reach.</summary>
+    /// <summary>How far behind the eye the first-person body is posed: not at all behind a carried lantern or the open
+    /// book, which one arm has to reach. The torso and the legs are drawn farther back where the neck would show
+    /// (<see cref="NeckClearance"/>).</summary>
     internal float FirstPersonBack => HoldingLantern || HoldingOffhandLantern ? 0f
         : FirstPersonBodyBack * (1f - MathUtils.SmoothStep(Book.Held));
     internal float CarryShoulder => HoldingLantern ? LanternConfig.CarryShoulder : HoldShoulder;
@@ -1095,8 +1096,8 @@ public class PlayerModel
     // First-person draws everything but the head. The torso only reads when the eye sits
     // forward of the chest plane (like real eyes forward of the sternum), so the whole
     // body shifts back a touch in the main pass: looking down then shows the shirt front
-    // cascading into legs and feet instead of the neck. The shift must clear half the
-    // torso depth (0.125) or the straight-down ray still lands on the collar. Shadows
+    // cascading into legs and feet instead of the neck. This is where it stands at the
+    // least; NeckClearance moves the torso and the legs on back as far as the view needs. Shadows
     // stay rooted at the true feet so they never detach from the ground.
     public const float FirstPersonBodyBack = 0.2f;
 
