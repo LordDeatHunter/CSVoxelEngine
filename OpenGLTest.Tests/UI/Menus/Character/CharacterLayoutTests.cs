@@ -1,0 +1,153 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using VoxelEngine.Data;
+using VoxelEngine.Player.Look;
+using VoxelEngine.UI;
+using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Menus.Character;
+using VoxelEngine.UI.Widgets;
+using Xunit;
+
+namespace VoxelEngine.Tests.UI.Menus.Character;
+
+/// <summary>The character page's geometry: a click lands on what is drawn there, nothing overlaps and every label fits, on the
+/// smallest canvas and on a tall one.</summary>
+public sealed class CharacterLayoutTests
+{
+    public static TheoryData<float, float> Canvases => new() { { 1920f, 1080f }, { 3840f, 2160f }, { 2560f, 1080f } };
+
+    // A list much longer than the page holds
+    private static CharacterView LongView(CharacterCategory category = CharacterCategory.Hair) => new()
+    {
+        Category = category,
+        Options = [.. Enumerable.Range(0, 90).Select(i => new CharacterOption($"Style {i}", LookSlot.Hair, $"s{i}", default, default))],
+    };
+
+    private static IEnumerable<(UiRect Rect, CharacterHit Hit)> Parts(CharacterView view, Vector2 screen)
+    {
+        yield return (CharacterLayout.Preview(screen), new(CharacterHitKind.Preview));
+        foreach (var category in CharacterCategories.All)
+            yield return (CharacterLayout.Tab(category, screen), new(CharacterHitKind.Category, (int)category));
+        yield return (CharacterLayout.ScrollTrack(screen), new(CharacterHitKind.Scrollbar));
+        var part = CharacterCategories.ColorOf(view.Category);
+        var picker = CharacterLayout.Picker(part, screen);
+        yield return (picker.Square, new(CharacterHitKind.Picker, -1, ColorPickerPart.Square));
+        yield return (picker.Hue, new(CharacterHitKind.Picker, -1, ColorPickerPart.Hue));
+        yield return (picker.Before, new(CharacterHitKind.Picker, -1, ColorPickerPart.Before));
+        yield return (picker.Hex, new(CharacterHitKind.Picker, -1, ColorPickerPart.Hex));
+        for (var i = 0; i < ColorPresets.Of(part).Count; i++)
+            yield return (picker.Preset(i), new(CharacterHitKind.Picker, i, ColorPickerPart.Preset));
+        CharacterHitKind[] buttons = [CharacterHitKind.Randomize, CharacterHitKind.Reset, CharacterHitKind.Save, CharacterHitKind.Back];
+        for (var i = 0; i < buttons.Length; i++) yield return (CharacterLayout.Button(i, screen), new(buttons[i]));
+    }
+
+    [Theory]
+    [MemberData(nameof(Canvases))]
+    public void AClickHitsWhatIsDrawnThereAndNothingOverlaps(float width, float height)
+    {
+        var screen = new Vector2(width, height);
+        foreach (var category in CharacterCategories.All)
+        {
+            var view = LongView(category);
+            var parts = Parts(view, screen).ToList();
+            var panel = CharacterLayout.Panel(screen);
+            foreach (var (rect, hit) in parts)
+            {
+                Assert.Equal(hit, CharacterLayout.HitAt(rect.Center, screen, view));
+                Assert.True(rect.Left >= panel.Left && rect.Right <= panel.Right && rect.Top >= panel.Top && rect.Bottom <= panel.Bottom,
+                    $"{hit} leaves the panel");
+                Assert.DoesNotContain(parts, other => other.Hit != hit && Overlap(rect, other.Rect));
+                Assert.False(hit.Kind != CharacterHitKind.Scrollbar && Overlap(rect, CharacterLayout.Well(screen)), $"{hit} covers the tiles");
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Canvases))]
+    public void AScrolledListIsClickedWhereItIsDrawnAndOnlyInsideItsView(float width, float height)
+    {
+        var screen = new Vector2(width, height);
+        var view = LongView();
+        var list = CharacterLayout.List(view.Options.Count, screen);
+        var offset = list.RowHeight * 2.5f;
+        view.Scroll.JumpTo(offset);
+
+        for (var i = 0; i < view.Options.Count; i++)
+        {
+            var center = CharacterLayout.Tile(i, list, offset).Center;
+            var hit = CharacterLayout.HitAt(center, screen, view);
+            if (list.View.Contains(center)) Assert.Equal(new CharacterHit(CharacterHitKind.Tile, i), hit);
+            else Assert.NotEqual(CharacterHitKind.Tile, hit.Kind);
+        }
+        view.Scroll.JumpTo(float.MaxValue);
+        Assert.True(CharacterLayout.Tile(view.Options.Count - 1, list, list.Clamp(view.Scroll.Shown)).Bottom <= list.View.Bottom);
+    }
+
+    [Fact]
+    public void AGrabbedScrollbarThumbFollowsThePointerToBothEnds()
+    {
+        TestContent.EnsureLoaded();
+        var screen = UiCanvas.ReferenceSize;
+        var page = new CharacterController(new CharacterView(), () => PlayerLook.Default, _ => { }, new System.Random(1));
+        page.Open();
+        page.View.Options = LongView().Options;
+        var list = CharacterLayout.List(page.View.Options.Count, screen);
+        var track = CharacterLayout.ScrollTrack(screen);
+        var grab = ScrollbarLayout.Thumb(track, list.ContentHeight, list.View.Size.Y, 0f)!.Value.Center;
+
+        page.Press(CharacterLayout.HitAt(grab, screen, page.View), grab, screen);
+        Assert.Equal(0f, page.View.Scroll.Shown, 1);
+        page.DragTo(grab with { Y = track.Bottom + 500f }, screen);
+        Assert.Equal(list.ContentHeight - list.View.Size.Y, page.View.Scroll.Shown, 1);
+        page.DragTo(grab with { Y = track.Top - 500f }, screen);
+        Assert.Equal(0f, page.View.Scroll.Shown, 1);
+    }
+
+    [Fact]
+    public void TheQuestionTakesEveryClickBeneathIt()
+    {
+        var screen = UiCanvas.ReferenceSize;
+        var view = LongView();
+        view.IsConfirming = true;
+
+        Assert.Equal(CharacterHitKind.Discard, CharacterLayout.HitAt(MainMenuLayout.ConfirmYes(screen).Center, screen, view).Kind);
+        Assert.Equal(CharacterHitKind.KeepEditing, CharacterLayout.HitAt(MainMenuLayout.ConfirmNo(screen).Center, screen, view).Kind);
+        foreach (var (rect, _) in Parts(view, screen).Where(part => !Overlap(part.Rect, new UiRect(MainMenuLayout.ConfirmBoxCenter(screen),
+                     MainMenuLayout.ConfirmBoxSize))))
+            Assert.Equal(CharacterHitKind.None, CharacterLayout.HitAt(rect.Center, screen, view).Kind);
+    }
+
+    [Fact]
+    public void EveryLabelFitsItsButton()
+    {
+        var screen = UiCanvas.ReferenceSize;
+        var labels = CharacterCategories.All.Select(c => (CharacterCategories.Label(c), CharacterLayout.Tab(c, screen).Size.X))
+            .Concat(CharacterLayout.ButtonLabels.Select((label, i) => (label, CharacterLayout.Button(i, screen).Size.X)))
+            .Concat(CharacterLayout.ConfirmLabels.Select(label => (label, MainMenuLayout.ConfirmButtonSize.X)));
+        foreach (var (label, width) in labels)
+            Assert.True(Support.UiFonts.DisplayWidth(label, Support.UiFonts.CountScale) <= Support.UiFonts.ButtonLabelRoom(width),
+                $"'{label}' does not fit a {width}-wide button");
+
+        Assert.True(Support.UiFonts.DisplayWidth(CharacterLayout.ConfirmQuestion, Support.UiFonts.HeadScale)
+                    <= MainMenuLayout.ConfirmBoxSize.X - 64f);
+        foreach (var category in CharacterCategories.All)
+            Assert.True(Support.UiFonts.DisplayWidth(CharacterLayout.PickerHeading(category), Support.UiFonts.CountScale)
+                        <= CharacterLayout.PickerCard(screen).Size.X - 2f * UiTheme.Space.Lg, category.ToString());
+    }
+
+    [Fact]
+    public void EveryPresetOfAPartIsAColorOfItsOwn()
+    {
+        foreach (var part in PlayerLook.Colors)
+        {
+            var presets = ColorPresets.Of(part);
+            Assert.Equal(presets.Count, presets.Select(preset => preset.Color).Distinct().Count());
+            Assert.Equal(presets.Count, presets.Select(preset => preset.Name).Distinct().Count());
+            Assert.Contains(presets, preset => preset.Color == PlayerLook.Default.Color(part));
+        }
+    }
+
+    private static bool Overlap(UiRect a, UiRect b) =>
+        a.Left < b.Right - 0.01f && b.Left < a.Right - 0.01f && a.Top < b.Bottom - 0.01f && b.Top < a.Bottom - 0.01f;
+}

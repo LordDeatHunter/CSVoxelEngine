@@ -2,10 +2,13 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Data;
 using VoxelEngine.Networking;
+using VoxelEngine.Player.Look;
 using VoxelEngine.Saves;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Menus.Character;
 using Xunit;
 
 namespace VoxelEngine.Tests.UI.Menus;
@@ -45,6 +48,37 @@ public sealed class MainMenuControllerTests : IDisposable
     }
 
     private static MainMenuHit Hit(MainMenuHitKind kind, int row = -1) => new(kind, row);
+
+    [Fact]
+    public void TheCharacterPageOpensOnTheSavedLookAndIsLeftForTheMainPage()
+    {
+        TestContent.EnsureLoaded();
+        var saved = PlayerLook.Default.With(LookColor.Hair, new Rgba(1, 2, 3));
+        var controller = new MainMenuController(_store, _servers, () => 0, look: () => saved, saveLook: look => saved = look);
+        controller.Click(Hit(MainMenuHitKind.Character));
+        Assert.Equal(MainMenuPage.Character, controller.View.Page);
+        Assert.Equal(saved, controller.View.Character.Draft);
+
+        // Typing reaches the hex field only while it has the keyboard, and Enter gives it back
+        controller.Type('F');
+        Assert.True(controller.View.Character.Picker.HexIsValid);
+        controller.View.Character.HexFocused = true;
+        controller.View.Character.Picker.Hex.Clear();
+        TypeText(controller, "a0b0c0");
+        controller.Character.ReadHex();
+        Assert.Equal(new Rgba(0xA0, 0xB0, 0xC0), controller.View.Character.Draft.Color(LookColor.Hair));
+        controller.Key(MenuKey.Enter);
+        Assert.False(controller.View.Character.HexFocused);
+
+        // Escape asks about the change, then leaves once it is saved
+        controller.Key(MenuKey.Escape);
+        Assert.Equal(MainMenuPage.Character, controller.View.Page);
+        controller.Key(MenuKey.Escape);
+        controller.ClickCharacter(new CharacterHit(CharacterHitKind.Save));
+        controller.Key(MenuKey.Escape);
+        Assert.Equal(MainMenuPage.Main, controller.View.Page);
+        Assert.Equal(new Rgba(0xA0, 0xB0, 0xC0), saved.Color(LookColor.Hair));
+    }
 
     [Fact]
     public void TheMultiplayerPageSavesOnlyALegalPlayerName()

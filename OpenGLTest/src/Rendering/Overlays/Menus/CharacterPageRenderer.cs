@@ -1,0 +1,188 @@
+using System;
+using System.Linq;
+using System.Numerics;
+using Silk.NET.OpenGL;
+using VoxelEngine.Data;
+using VoxelEngine.Player;
+using VoxelEngine.Player.Look;
+using VoxelEngine.Rendering.Actors;
+using VoxelEngine.Rendering.Overlays.Widgets;
+using VoxelEngine.UI;
+using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Menus.Character;
+using VoxelEngine.UI.Widgets;
+using static VoxelEngine.UI.UiTheme;
+
+namespace VoxelEngine.Rendering.Overlays.Menus;
+
+/// <summary>
+/// The main menu's character page (<see cref="CharacterView"/>), laid out by <see cref="CharacterLayout"/>: the character on
+/// a block of grass, breathing as the player does in the world, and beside it the tabs, the open tab's tiles, each with its
+/// option on the character, the color picker and the buttons. Render thread only.
+/// </summary>
+internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
+{
+    private const string UnsavedText = "Unsaved changes";
+    private const string SavedText = "Saved";
+    private const float HintMargin = 26f;
+
+    private readonly CharacterFigureRenderer _figure = new(gl, ui);
+    private readonly ColorPickerRenderer _picker = new(gl, ui);
+    private readonly CharacterTiles _tiles = new();
+    private readonly PlayerModel _breathing = new();
+    private readonly PlayerModel _still = new();
+    private float _lastTime = float.NaN;
+    private bool _open;
+
+    /// <summary>The figures to draw with, which the world's players share; without them the page has no characters.</summary>
+    internal PlayerFigures? Figures { get; set; }
+
+    /// <summary>The body the poses are for.</summary>
+    internal PlayerRig Rig
+    {
+        set => _breathing.Rig = _still.Rig = value;
+    }
+
+    internal void Draw(CharacterView view, float time)
+    {
+        view.Step(time);
+        _breathing.Update(float.IsNaN(_lastTime) ? 0f : Math.Clamp(time - _lastTime, 0f, 0.1f), 0f);
+        _lastTime = time;
+        _open = true;
+
+        var screen = ui.ScreenSize;
+        // The popup owns the pointer while it is up
+        var pointer = ui.Pointer;
+        if (view.IsConfirming) ui.Pointer = null;
+        ui.Bevel.Panel(CharacterLayout.Panel(screen));
+        ui.Bevel.Heading(CharacterLayout.Title, screen.X * 0.5f, CharacterLayout.TitleTop(screen), HeaderIcons.Character);
+        _figure.Begin();
+        DrawPreview(view, screen);
+        foreach (var category in CharacterCategories.All)
+            ui.Bevel.Chip(CharacterLayout.Tab(category, screen), CharacterCategories.Label(category), category == view.Category);
+        DrawTiles(view, screen);
+        DrawPicker(view, screen, time);
+        DrawButtons(view, screen);
+        ui.Pointer = pointer;
+        if (view.IsConfirming) DrawConfirm(screen);
+    }
+
+    /// <summary>Frees the page's figures once it is no longer shown.</summary>
+    internal void Close()
+    {
+        if (!_open || Figures == null) return;
+        _open = false;
+        _tiles.Clear(Figures);
+        Figures.Drop(PlayerFigures.Preview);
+    }
+
+    private void DrawPreview(CharacterView view, Vector2 screen)
+    {
+        var well = CharacterLayout.Preview(screen);
+        ui.Bevel.Draw(well, Bevels.Inset with { FillTop = WellTop, FillBottom = WellBottom });
+        var frame = well.Inset(2f * Bevel.PixelSize);
+        if (Figures != null)
+            _figure.Draw(Figures, Figures.Of(PlayerFigures.Preview, view.Draft), _breathing, FigureShot.Preview(view.Turntable),
+                frame, frame, HeaderIcons.IdOf(GroundBlock));
+        if (view.Turntable.Touched) return;
+        using var _ = ui.UseFont(UiFont.Body);
+        ui.DrawTextMiddle(CharacterLayout.PreviewHint, new Vector2(well.Center.X, well.Top + HintMargin), ui.CountScale, TextDim);
+    }
+
+    private const string GroundBlock = "grass";
+    private static readonly Rgba WellTop = new(38, 46, 54);
+    private static readonly Rgba WellBottom = new(18, 21, 24);
+
+    private void DrawTiles(CharacterView view, Vector2 screen)
+    {
+        ui.Bevel.Inset(CharacterLayout.Well(screen));
+        var list = CharacterLayout.List(view.Options.Count, screen);
+        var offset = list.Clamp(view.Scroll.Shown);
+        var (firstRow, endRow) = list.VisibleRows(offset);
+        var first = firstRow * CharacterLayout.Columns;
+        var end = Math.Min(endRow * CharacterLayout.Columns, view.Options.Count);
+        if (Figures != null) _tiles.Update(Figures, view, first, end);
+
+        var (x, y, width, height) = UiCanvas.ScissorRect(new Vector2(list.View.Left, list.View.Top) + ui.OverlayOffset,
+            list.View.Size, ui.Scale, ui.WindowSize, ui.FramebufferSize);
+        gl.Enable(EnableCap.ScissorTest);
+        gl.Scissor(x, y, (uint)width, (uint)height);
+        try
+        {
+            for (var i = first; i < end; i++) DrawTileBox(view, CharacterLayout.Tile(i, list, offset), view.Options[i], list.View);
+        }
+        finally
+        {
+            gl.Disable(EnableCap.ScissorTest);
+        }
+
+        if (Figures != null)
+        {
+            var shot = FigureShot.Tile(view.Category);
+            for (var i = first; i < end; i++)
+                if (_tiles.Of(Figures, i) is { } figure)
+                    _figure.Draw(Figures, figure, _still, shot, CharacterLayout.TileFigure(CharacterLayout.Tile(i, list, offset)), list.View);
+        }
+        ui.Bevel.Scroll(list.View, CharacterLayout.ScrollTrack(screen), list.ContentHeight, list.View.Size.Y, offset, Bevels.Inset.FillBottom);
+    }
+
+    // A tile without its figure: lit under the pointer, ringed when the character wears it, its name along the bottom
+    private void DrawTileBox(CharacterView view, UiRect tile, in CharacterOption option, UiRect visible)
+    {
+        var worn = option.IsOn(view.Draft);
+        var hovered = ui.IsHovered(tile.Center, tile.Size) && ui.IsHovered(visible.Center, visible.Size);
+        var lit = ui.Bevel.HoverEase(tile, hovered);
+        ui.Bevel.Draw(tile, Bevels.Chip with
+        {
+            FillTop = Rgba.Lerp(TileTop, TileTopLit, lit),
+            FillBottom = Rgba.Lerp(TileBottom, TileBottomLit, lit),
+            Outline = worn ? AccentAmber : Bevels.Chip.Outline,
+            OutlinePixels = worn ? 2 : 1,
+        });
+        using var _ = ui.UseFont(UiFont.Body);
+        var name = ui.FitLine(option.Name, ui.CountScale, tile.Size.X - 2f * Space.Sm);
+        ui.DrawTextMiddle(name.Text, CharacterLayout.TileLabel(tile), name.Scale, worn ? AccentAmber : Paint);
+    }
+
+    private static readonly Rgba TileTop = new(58, 66, 74);
+    private static readonly Rgba TileBottom = new(36, 41, 46);
+    private static readonly Rgba TileTopLit = new(82, 92, 102);
+    private static readonly Rgba TileBottomLit = new(52, 59, 66);
+
+    private void DrawPicker(CharacterView view, Vector2 screen, float time)
+    {
+        var card = CharacterLayout.PickerCard(screen);
+        ui.Bevel.Card(card);
+        ui.Bevel.SectionHeader(CharacterLayout.PickerHeading(view.Category), card.Left + Space.Lg,
+            CharacterLayout.PickerHeadingY(screen), null);
+        var part = CharacterCategories.ColorOf(view.Category);
+        _picker.Draw(CharacterLayout.Picker(part, screen), view.Picker, view.Saved.Color(part),
+            [.. ColorPresets.Of(part).Select(preset => preset.Color)], view.HexFocused, time);
+    }
+
+    private void DrawButtons(CharacterView view, Vector2 screen)
+    {
+        using (ui.UseFont(UiFont.Body))
+            ui.DrawTextMiddle(view.IsChanged ? UnsavedText : SavedText, CharacterLayout.Status(screen), ui.CountScale,
+                view.IsChanged ? AccentAmber : TextDim);
+        var labels = CharacterLayout.ButtonLabels;
+        ui.Bevel.Button(CharacterLayout.Button(0, screen), labels[0], true, SlotBorderColor);
+        ui.Bevel.Button(CharacterLayout.Button(1, screen), labels[1], !view.Draft.Equals(PlayerLook.Default), SlotBorderColor);
+        ui.Bevel.Button(CharacterLayout.Button(2, screen), labels[2], view.IsChanged, ReadyGreen);
+        ui.Bevel.Button(CharacterLayout.Button(3, screen), labels[3], true, SlotBorderColor);
+    }
+
+    private void DrawConfirm(Vector2 screen)
+    {
+        var box = new UiRect(MainMenuLayout.ConfirmBoxCenter(screen), MainMenuLayout.ConfirmBoxSize);
+        ui.Bevel.Dialog(box);
+        ui.Bevel.Heading(CharacterLayout.ConfirmQuestion, box.Center.X, box.Top + 28f);
+        using (ui.UseFont(UiFont.Body))
+            ui.TextBlocks.Draw(CharacterLayout.ConfirmDetail, MainMenuLayout.ConfirmNameRect(screen), ui.CountScale, Rgba.White,
+                TextAlign.Center, middle: true);
+        ui.Bevel.Button(MainMenuLayout.ConfirmYes(screen), CharacterLayout.ConfirmLabels[0], true, DangerRed);
+        ui.Bevel.Button(MainMenuLayout.ConfirmNo(screen), CharacterLayout.ConfirmLabels[1], true, SlotBorderColor);
+    }
+
+    public void Dispose() => _picker.Dispose();
+}

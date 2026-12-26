@@ -42,7 +42,11 @@ internal sealed class MenuInput
         this.inventoryView = inventoryView;
         this.arcanaInput = arcanaInput;
         this.waystoneInput = waystoneInput;
+        Character = new CharacterInput(inputManager, renderManager, menu);
     }
+
+    /// <summary>The main menu's character page.</summary>
+    internal CharacterInput Character { get; }
 
     private AppScreen Screen => Program.Screen;
     private World? ActiveWorld => Program.ActiveWorld;

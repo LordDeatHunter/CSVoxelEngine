@@ -160,6 +160,10 @@ public static class Program
             GameSettings.PlayerName = name;
             GameSettings.Save();
             chatView.LocalName = name;
+        }, () => GameSettings.Look, look =>
+        {
+            GameSettings.Look = look;
+            GameSettings.Save();
         });
         HostSession.RestoreChoices(menu.View);
         hosting = new HostSession(pauseMenuView);
@@ -241,7 +245,7 @@ public static class Program
 
     private static void StartScenario(VisualScenario scenario)
     {
-        scenarioMenus = new ScenarioMenus(menuInput, menu.View, loadingView);
+        scenarioMenus = new ScenarioMenus(menuInput, menu, loadingView);
         visualDirector = new VisualDirector(scenario, world!, new ScenarioUi(panelInput, arcanaInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map,
             gameplay.SideConfig, gameplay.OrbTable, gameplay.Fishing, gameplay.Book, gameplay.CompassPanel, scenarioMenus));
     }
@@ -552,6 +556,7 @@ public static class Program
                 FrameProfiler.Begin(ProfileSection.ProgramUpdate);
                 menuInput.SyncWindowSettings();
                 menuInput.TrackSettingsDrag();
+                menuInput.Character.Update();
                 FrameProfiler.End(ProfileSection.ProgramUpdate);
                 return;
             case AppScreen.Loading:

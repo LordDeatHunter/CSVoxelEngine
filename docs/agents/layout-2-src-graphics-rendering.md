@@ -1125,6 +1125,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           QuestPageListRenderer.cs # the quest book's page list: a tile per page with its icon, name, tally and lamp (also DevStudio's)
           LiquidBarRenderer.cs # a HUD liquid bar: one uLiquid quad of the ui program (LiquidBar.For's uniforms), reset
                                #   to 0 right after; Ui.LiquidBars
+          ColorPickerRenderer.cs # the color picker: gradients from one fading quad, handles, swatches, the hex field
           InputFieldRenderer.cs # the one-line text field (sunken bevel, body font, placeholder, selection, blinking caret,
                                 #   scrolled to the caret) and its caret hit-test; Ui.InputFields
           IconButtonRenderer.cs # small square buttons with a flat glyph (ButtonIcon) and a tooltip; Ui.IconButtons
@@ -1143,6 +1144,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           FishingBarRenderer.cs # draws the reel minigame bar (FishingBarState): label by outcome, zone, pull side,
                                #   marker, the catch's progress and the outside timer
         Menus/                 # the menu renderers (namespace VoxelEngine.Rendering.Overlays.Menus)
+          CharacterPageRenderer.cs # the main menu's character page: preview, tabs, tiles, picker, buttons, the discard popup
+          CharacterFigureRenderer.cs # a character in a frame of the UI pass: lit (uLight), depth-tested, cut off at the frame
+          CharacterTiles.cs    # the figures on the page's tiles, a few rebuilt a frame
           LoadingScreenRenderer.cs # the loading/saving card (wrapped world name, spinner, caption, sunken bar) over its
                                    #   picture, and the picture covering, then vanishing tile by tile over, the first playing frames
           LoadingMosaicRenderer.cs # the reveal's draw: copies the loading picture off the frame, then every tile MosaicPattern

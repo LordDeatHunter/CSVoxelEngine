@@ -779,6 +779,20 @@ public sealed class VisualScenarioTests
     }
 
     [Fact]
+    public void AMenuStepOpensTheCharacterPageOnATabAndPosesIt()
+    {
+        var scenario = VisualScenario.Parse("""
+            { "steps": [
+              { "op": "menu", "page": "character", "tab": "FacialHair", "character": { "rows": 2, "hex": "#12g", "yaw": 90 } },
+              { "op": "menu", "page": "character" },
+            ] }
+            """, "character");
+        Assert.Equal("facialhair", scenario.Steps[0].Tab);
+        Assert.Equal(new CharacterPageStep(Rows: 2f, Hex: "#12g", Yaw: 90f), scenario.Steps[0].Character);
+        Assert.Null(scenario.Steps[1].Character);
+    }
+
+    [Fact]
     public void AMenuStepsRevealPageIsHeldAtItsProgressOrPlayed()
     {
         var scenario = VisualScenario.Parse("""

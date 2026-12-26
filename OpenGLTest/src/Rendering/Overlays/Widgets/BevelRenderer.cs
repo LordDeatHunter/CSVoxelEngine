@@ -123,8 +123,10 @@ internal sealed class BevelRenderer
     private static readonly Rgba TileHover = new(36, 33, 42, 235);
     private static readonly Rgba Ink = new(10, 8, 12);
 
-    /// <summary>A text field's sunken box, ringed in amber while it has the keyboard.</summary>
-    internal void Field(UiRect rect, bool focused) => Draw(rect, focused ? Bevels.InsetFocused : Bevels.Inset);
+    /// <summary>A text field's sunken box, ringed in red while its text is <paramref name="invalid"/>, else in amber while it
+    /// has the keyboard.</summary>
+    internal void Field(UiRect rect, bool focused, bool invalid = false) =>
+        Draw(rect, invalid ? Bevels.InsetInvalid : focused ? Bevels.InsetFocused : Bevels.Inset);
 
     /// <summary>
     /// A labeled button: eased toward its hover look under the pointer, sunk while held, chalky and dim when

@@ -28,8 +28,9 @@ public sealed class MainMenuLayoutTests
         var view = new MainMenuView();
         Assert.Equal(MainMenuHitKind.Start, KindAt(MainMenuLayout.MainButtonCenter(Screen, 0), view));
         Assert.Equal(MainMenuHitKind.Multiplayer, KindAt(MainMenuLayout.MainButtonCenter(Screen, 1), view));
-        Assert.Equal(MainMenuHitKind.Settings, KindAt(MainMenuLayout.MainButtonCenter(Screen, 2), view));
-        Assert.Equal(MainMenuHitKind.Exit, KindAt(MainMenuLayout.MainButtonCenter(Screen, 3), view));
+        Assert.Equal(MainMenuHitKind.Character, KindAt(MainMenuLayout.MainButtonCenter(Screen, 2), view));
+        Assert.Equal(MainMenuHitKind.Settings, KindAt(MainMenuLayout.MainButtonCenter(Screen, 3), view));
+        Assert.Equal(MainMenuHitKind.Exit, KindAt(MainMenuLayout.MainButtonCenter(Screen, 4), view));
 
         var gap = (MainMenuLayout.MainButtonCenter(Screen, 0) + MainMenuLayout.MainButtonCenter(Screen, 1)) * 0.5f;
         Assert.Equal(MainMenuHitKind.None, KindAt(gap, view));

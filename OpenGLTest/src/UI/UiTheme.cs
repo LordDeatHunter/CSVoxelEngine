@@ -134,6 +134,9 @@ public static class UiTheme
         /// <summary>A focused text field: the sunken box ringed in amber.</summary>
         public static readonly BevelStyle InsetFocused = Inset with { Outline = AccentAmber };
 
+        /// <summary>A text field whose text means nothing: the sunken box ringed in red.</summary>
+        public static readonly BevelStyle InsetInvalid = Inset with { Outline = DangerRed };
+
         public static readonly BevelStyle ScrollThumb = Button with { Chamfer = 1 };
 
         public static readonly BevelStyle Shadow = BevelStyle.Gradient(new Rgba(0, 0, 0, 96), new Rgba(0, 0, 0, 120))

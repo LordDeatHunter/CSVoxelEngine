@@ -11,6 +11,7 @@ using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Menus.Character;
 using VoxelEngine.UI.Sign;
 using VoxelEngine.UI.Waypoints;
 using VoxelEngine.UI.Waystone;
@@ -20,7 +21,7 @@ namespace VoxelEngine.App;
 /// <summary>
 /// The mouse's side of text fields: a left press on a field focuses it and puts the caret under
 /// the pointer (Shift extends the selection), and holding the button drags the selection; a right press empties the field. Covers
-/// the main-menu fields, the chat line (the cursor is free while the chat is open), the [E] search field, the chest search,
+/// the main-menu fields (the character page's hex color among them), the chat line (the cursor is free while the chat is open), the [E] search field, the chest search,
 /// the waystone screen's rename and search fields, a sign's lines, the magnifying glass's search, the guide's, and a waypoint's name and the waypoint search over the map. The click-up focus rules stay where they were.
 /// Owned by Program; main thread only.
 /// </summary>
@@ -46,6 +47,13 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
         var ui = renderManager.Ui;
         switch (Program.Screen)
         {
+            case AppScreen.Menu when menu.View.Page == MainMenuPage.Character:
+            {
+                if (CharacterLayout.HexAt(ui.ToCanvas(position), ui.ScreenSize, menu.View.Character) is not { } box) return;
+                menu.View.Character.HexFocused = true;
+                Begin(menu.View.Character.Picker.Hex, box.Center, box.Size, position);
+                return;
+            }
             case AppScreen.Menu:
             {
                 var hit = ui.Menu.MainMenuHitAt(position, menu.View);

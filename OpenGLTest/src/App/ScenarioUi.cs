@@ -38,8 +38,8 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
     OrbTableInput orbTable, FishingInput fishing, BookInput book, CompassPanelInput compassPanel, ScenarioMenus menus)
     : IScenarioUi
 {
-    public void Menu(string page, bool sample, string? backdrop, string? tab, float? progress) =>
-        menus.Show(page, sample, backdrop, tab, progress);
+    public void Menu(string page, bool sample, string? backdrop, string? tab, float? progress, CharacterPageStep? character) =>
+        menus.Show(page, sample, backdrop, tab, progress, character);
 
     public void Map(string action, float factor, Vector2? point)
     {

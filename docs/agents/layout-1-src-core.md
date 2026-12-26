@@ -59,6 +59,7 @@ OpenGLTest/
                                #   GameSettings), the per-frame Tick, the chat's join line once, the pause menu's HostLines, Stop
       InputEvents.cs           # the window's mouse and keyboard events, routed to whatever owns them on the current screen, with the button press/release sounds (PointerOnButton); (a click on a chat link
                                #   suggests its command)
+      CharacterInput.cs        # the mouse on the main menu's character page: presses, drags, releases, the wheel (built by MenuInput)
       FieldPointer.cs          # the mouse's side of text fields: a press places the caret, Shift extends, holding drags a selection (menu fields, the chat line,
                                #   [E] and chest search, the waystone screen's rename and search fields)
       TextFieldKeys.cs         # maps key events (and the Ctrl/Shift state and clipboard) onto TextFieldEditing for the focused field
@@ -829,6 +830,7 @@ OpenGLTest/
                                #   MayDrawBox: the exact cull of a model-transformed mesh box, near plane
                                #   skipped since GL clips past it (FrustumDrawCullTests)
       Plane.cs                 # one plane (normal + distance): Normalize and the signed distance to a point
+      Hsv.cs                   # a color as hue, saturation and brightness, to and from Rgba; a gray keeps the hue it had
       HexColor.cs              # colors as #RRGGBB text, read in the long or short form with or without the #
       Rgba.cs                  # straight (non-premultiplied) 8-bit RGBA color, matching the packing Vertex expects
       UvRect.cs                # an axis-aligned region of one slice of an array texture, in 0..1 UV space

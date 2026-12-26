@@ -18,7 +18,7 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
     /// <summary>The wearer key of the player at this machine (remote players use their ids, which start above it).</summary>
     internal const int Local = 0;
 
-    /// <summary>The wearer key of the customization page's preview.</summary>
+    /// <summary>The wearer key of the customization page's preview; its tiles use the keys below it.</summary>
     internal const int Preview = -1;
 
     private readonly Dictionary<int, PlayerFigure> _figures = [];
@@ -55,6 +55,14 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
             GlStateChanged?.Invoke();
             return;
         }
+    }
+
+    /// <summary>Frees the figure of <paramref name="wearer"/>, if it has one.</summary>
+    internal void Drop(int wearer)
+    {
+        if (!_figures.Remove(wearer, out var figure)) return;
+        figure.Dispose();
+        GlStateChanged?.Invoke();
     }
 
     private static bool IsAmong(IReadOnlyList<RemotePlayer> players, int id)
