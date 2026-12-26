@@ -1,0 +1,112 @@
+{
+  // The HUD's dungeon strip in every dungeon: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/dungeon-strips.json
+  // (default seed 1337, Dynamic), once per renderer. Shots land in visual/dungeon-strips/, all with the HUD: look at the
+  // top-left corner. Every stop is the one of the dungeon's own scenario (battle-tower, pyramid-rooms, volcano-shaft,
+  // lost-garden, catacombs, forge-hall, goblin-hideout, mineshafts, spider-den, igloo). In the tower a towerclear cracks
+  // the ground floor's bones one after another (two shots on the way) and opens its door; outside it the strip is gone.
+  // Run it once more at the smallest and at the largest GUI Scale of the settings for the strip against the compass, the
+  // minimap and the boss bar.
+  "output": "visual/dungeon-strips",
+  "steps": [
+    { "op": "wait", "seconds": 10 },
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+
+    { "op": "teleport", "pos": [2887.5, 13.5, -1405.5], "yaw": -9, "pitch": -2 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "tower-outside" },
+    { "op": "teleport", "pos": [2910.5, 12.6, -1410.5], "yaw": 0, "pitch": -10 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "tower-ground-floor" },
+    { "op": "towerclear", "floor": 0 },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "tower-bones-cracking" },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "screenshot", "name": "tower-bones-cracking-on" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "tower-floor-cleared" },
+    { "op": "teleport", "pos": [2910.5, 26.6, -1410.5], "yaw": 0, "pitch": -10 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "tower-third-floor" },
+    { "op": "teleport", "pos": [2909.5, 48.5, -1410.5], "yaw": 0, "pitch": -15 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "tower-roof" },
+
+    { "op": "teleport", "pos": [-964.5, 80.5, -7790.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "teleport", "pos": [-963.5, 44.0, -7842.5], "yaw": -90, "pitch": -8 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "pyramid-entry" },
+    { "op": "teleport", "pos": [-963.5, 33.0, -7866.5], "yaw": -90, "pitch": -8 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "pyramid-crypt" },
+
+    { "op": "garden", "at": "air" },
+    { "op": "wait", "seconds": 25 },
+    { "op": "garden", "at": "hub", "floor": 1 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "garden-floor-1" },
+    { "op": "garden", "at": "hub", "floor": 2 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "garden-floor-2" },
+    { "op": "garden", "at": "bosshall", "floor": 3 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "garden-boss" },
+
+    { "op": "teleport", "pos": [-15056.5, 146, -7781.5], "yaw": -90, "pitch": -22 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [-15056.5, 110.7, -7830.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "volcano-gate-hall" },
+    { "op": "teleport", "pos": [-15056.5, 54.2, -7848.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "volcano-vault" },
+    { "op": "teleport", "pos": [-15056.5, 19.7, -7822.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "volcano-magma-chamber" },
+
+    { "op": "teleport", "pos": [-654.5, 30, 405.5], "yaw": -90, "pitch": -62 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "teleport", "pos": [-652.5, 5.0, 400.5], "yaw": -135, "pitch": 5 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "catacombs-top" },
+    { "op": "teleport", "pos": [-655.5, -8.5, 410.0], "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "catacombs-bottom" },
+
+    { "op": "teleport", "pos": [-853.5, 28, -1253.5], "yaw": -90, "pitch": -35 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "teleport", "pos": [-835.5, -28.5, -1271.5], "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "forge-hall-vault" },
+
+    { "op": "teleport", "pos": [-142.5, 18, -307.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "teleport", "pos": [-126.5, 11, -336.5], "yaw": 0, "pitch": -22 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "goblin-hideout" },
+
+    { "op": "teleport", "pos": [197.5, 27, -76.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "teleport", "pos": [197.5, 9.2, -82.5], "yaw": -90, "pitch": 10 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "mineshaft" },
+
+    { "op": "teleport", "pos": [125.5, -160.0, 121.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 24 },
+    { "op": "screenshot", "name": "spider-den" },
+
+    { "op": "teleport", "pos": [-1654.5, 26.5, -288.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "fly", "on": false },
+    { "op": "creative", "on": false },
+    { "op": "teleport", "pos": [-1653.5, 11.8, -299.5], "yaw": -90, "pitch": 0 },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-1653.5, 11.8, -308.9], "yaw": -90, "pitch": -4 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "igloo" }
+  ]
+}

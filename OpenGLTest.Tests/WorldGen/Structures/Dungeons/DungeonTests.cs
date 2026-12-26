@@ -75,6 +75,9 @@ public sealed class DungeonTests
                 d.MapIcon = "hideout";
                 d.MapLabel = null;
             },
+            d => d.Banner = new DungeonBannerDefinition { Icon = "catacombs", Color = [1, 2, 3] },
+            d => d.Banner = new DungeonBannerDefinition { Title = "Test", Icon = "no_such_emblem", Color = [1, 2, 3] },
+            d => d.Banner = new DungeonBannerDefinition { Title = "Test", Icon = "catacombs", Color = [1, 2, 256] },
         };
         foreach (var breakIt in cases)
         {

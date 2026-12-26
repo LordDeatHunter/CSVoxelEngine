@@ -67,6 +67,26 @@ public sealed class IglooDwellersTests
     }
 
     [Fact]
+    public void AHallHasItsDwellerUntilItIsSlainAndIsThenEmptyForTheCooldown()
+    {
+        var site = Hall(livedIn: true);
+        var fixture = new Fixture(site);
+        var player = At(site, IglooConfig.DwellerWakeBlocks * 0.5f);
+        Assert.False(fixture.Dwellers.HasDweller(site));
+
+        fixture.Check(player, 0);
+        Assert.True(fixture.Dwellers.HasDweller(site));
+        Assert.False(fixture.Dwellers.IsDwellerSlain(site, 0));
+
+        var yeti = fixture.Wildlife.Mobs[0];
+        yeti.TakeDamage(yeti.Health);
+        fixture.Check(player, 1);
+        Assert.False(fixture.Dwellers.HasDweller(site));
+        Assert.True(fixture.Dwellers.IsDwellerSlain(site, 1));
+        Assert.False(fixture.Dwellers.IsDwellerSlain(site, 1 + IglooConfig.DwellerRespawnSeconds));
+    }
+
+    [Fact]
     public void AnAbandonedHallAFarPlayerAndAFlyingOneWakeNothing()
     {
         var abandoned = new Fixture(Hall(livedIn: false));

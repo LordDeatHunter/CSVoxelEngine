@@ -9,6 +9,9 @@ namespace VoxelEngine.Simulation.Dungeons.Readouts;
 /// alive, with the door to the next floor; on the roof the Skeleton King. Silent once the tower comes down.</summary>
 internal sealed class TowerReader(TowerManager towers) : IDungeonReader
 {
+    // Feet on a slab may round to just under its top, which is the floor below
+    private const float StandingSlack = 0.05f;
+
     public DungeonReadout? Read(Vector3 eye, DungeonReadout? last)
     {
         var (x, _, z) = eye.BlockCell();
@@ -19,7 +22,7 @@ internal sealed class TowerReader(TowerManager towers) : IDungeonReader
     internal static DungeonReadout? Of(TowerRecord record, Vector3 eye, DungeonReadout? last)
     {
         if (record.Collapse != null || (record.BossDefeated && last?.Theme != DungeonThemeKeys.Tower)) return null;
-        var feet = MathUtils.FloorToInt(eye.Y - Camera.EyeHeight);
+        var feet = MathUtils.FloorToInt(eye.Y - Camera.EyeHeight + StandingSlack);
         if (!Holds(record, eye, feet)) return null;
 
         if (feet > record.Floors[^1].TopY)
