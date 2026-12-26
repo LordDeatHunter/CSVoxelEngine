@@ -2,5 +2,8 @@
   "name": "Overalls",
   "order": 110,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#3F639C",
+  "accent": "#6E747E",
+  "accentName": "Stripes"
 }

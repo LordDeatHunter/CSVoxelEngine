@@ -1,6 +1,9 @@
 {
   "name": "Trousers",
-  "order": 1,
+  "order": 10,
   "paint": true,
-  "model": true
+  "color": "#5B5461",
+  "accent": "#2C2A33",
+  "accentName": "Side Stripe",
+  "coversLegs": true
 }

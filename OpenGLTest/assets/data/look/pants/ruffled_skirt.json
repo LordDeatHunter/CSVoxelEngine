@@ -1,6 +1,10 @@
 {
   "name": "Ruffled Skirt",
-  "order": 8,
+  "order": 90,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#C66A98",
+  "accent": "#5A3558",
+  "accentName": "Leggings",
+  "coversLegs": true
 }

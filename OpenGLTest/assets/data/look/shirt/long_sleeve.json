@@ -2,5 +2,8 @@
   "name": "Long Sleeve",
   "order": 20,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#CBC2AE",
+  "accent": "#3E5F8E",
+  "accentName": "Sleeves"
 }

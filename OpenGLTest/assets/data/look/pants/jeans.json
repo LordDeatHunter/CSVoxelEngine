@@ -1,5 +1,9 @@
 {
   "name": "Jeans",
   "order": 0,
-  "paint": true
+  "paint": true,
+  "color": "#2B62AE",
+  "accent": "#C6A06A",
+  "accentName": "Stitching",
+  "coversLegs": true
 }

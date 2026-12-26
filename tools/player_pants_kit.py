@@ -1,4 +1,4 @@
-"""Drawing kit of generate-player-pants.py: shaded gray cloth in a fixed ramp, the unrolled faces of the player's
+"""Drawing kit of generate-player-pants.py: shaded cloth in a fixed ramp, the unrolled faces of the player's
 body, and .bbmodel files whose faces are painted at four texels a unit. Deterministic: the same call always draws the same
 pixels."""
 
@@ -14,7 +14,6 @@ from PIL import Image
 
 # Shades of the color a player picks: gray 160 is the color itself (LookTint)
 RAMP = (70, 92, 114, 137, 160, 182, 206, 230)
-PLAIN = 4
 TEXELS = 4
 
 # The body's texture and where its strips lie: each is east, north, west, south, read left to right as seen from outside
@@ -63,6 +62,11 @@ def tone(level):
     return gray, gray, gray
 
 
+def accent(level):
+    """The same brightness in the piece's second color: a pure blue texel."""
+    return 0, 0, tone(level)[2]
+
+
 def paint(image, left, top, width, height, texel):
     for y in range(height):
         for x in range(width):
@@ -85,6 +89,7 @@ def paint_leg(image, side, texel, rows=LEG_H):
     if rows > THIGH_H:
         paint(image, left, 36, LEG_W, rows - THIGH_H, lambda x, y: texel(x, y + THIGH_H))
         paint(image, left, 60, FACE, FACE, lambda x, y: texel(x, THIGH_H))
+    if rows == LEG_H:
         paint(image, left + FACE, 60, FACE, FACE, lambda x, y: texel(x, rows - 1))
 
 

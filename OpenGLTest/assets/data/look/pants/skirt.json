@@ -1,6 +1,9 @@
 {
   "name": "Button Skirt",
-  "order": 5,
+  "order": 60,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#9A6638",
+  "accent": "#E0C9A2",
+  "accentName": "Buttons"
 }

@@ -2,5 +2,8 @@
   "name": "Hoodie",
   "order": 50,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#6F7886",
+  "accent": "#B4BAC4",
+  "accentName": "Pocket"
 }

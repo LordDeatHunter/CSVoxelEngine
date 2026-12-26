@@ -1,6 +1,9 @@
 {
   "name": "Poncho",
-  "order": 130,
+  "order": 140,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#BE5A2C",
+  "accent": "#EBD6A4",
+  "accentName": "Pattern"
 }

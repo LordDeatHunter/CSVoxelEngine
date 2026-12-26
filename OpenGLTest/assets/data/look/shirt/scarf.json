@@ -2,5 +2,8 @@
   "name": "Scarf",
   "order": 80,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#56607A",
+  "accent": "#B83E38",
+  "accentName": "Scarf"
 }

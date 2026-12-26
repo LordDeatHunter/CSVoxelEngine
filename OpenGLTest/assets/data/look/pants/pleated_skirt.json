@@ -1,6 +1,9 @@
 {
   "name": "Pleated Skirt",
-  "order": 6,
+  "order": 70,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#2B3C5E",
+  "accent": "#E9E4D6",
+  "accentName": "Stripes"
 }

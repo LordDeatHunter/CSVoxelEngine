@@ -1,34 +1,36 @@
-"""Draws the pants, shorts and skirts a player's character can wear (assets/data/look/pants names them): the paint laid over
-the body's skin (<id>.png) and, where the cloth stands off the legs, the model (<id>.bbmodel).
+"""Draws the pants, shorts and skirts a player's character can wear: the paint laid over the body's skin (<id>.png), where the
+cloth stands off the legs the model (<id>.bbmodel), and the style's file (assets/data/look/pants/<id>.json).
 
-    python tools/generate-player-pants.py            writes assets/models/player/pants/
+    python tools/generate-player-pants.py            writes assets/models/player/pants/ and assets/data/look/pants/
     python tools/generate-player-pants.py --check    compares them with what is there
     python tools/generate-player-pants.py kilt ...   only these styles
 
-Gray is cloth in the color the player picks, anything else keeps its own color. A skirt's cloth is in the group "Skirt", which
+Gray is cloth in the color the player picks, pure blue (accent) the same in the piece's second color, anything else keeps its own
+color. STYLES names the colors each one comes in. Belts are styles of the waist: here are only slim bands, inside every shirt
+that is worn over the pants and outside every one tucked into a skirt. A skirt's cloth is in the group "Skirt", which
 the game lays over the legs (SkirtDrape); its rows and columns are where it can bend."""
 
 import io
+import json
 import math
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-from player_pants_kit import (FACE, LEG_H, Model, body_sheet, bump, noise, paint_hips, paint_leg, png, rand, smooth)
+from player_pants_kit import (FACE, LEG_H, Model, accent, body_sheet, bump, noise, paint_hips, paint_leg, png, rand, smooth)
 
-OUT = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "models" / "player" / "pants"
+ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ART, DATA = ASSETS / "models" / "player" / "pants", ASSETS / "data" / "look" / "pants"
 
 HIPS = (0, 12, 0)
 JOINTS = {"ThighR": (1.6, 12, 0), "ThighL": (-1.6, 12, 0), "ShinR": (1.6, 6, 0), "ShinL": (-1.6, 6, 0)}
 
-# Colors of their own: stitching, leather, brass, horn buttons, cord
-STITCH, STITCH_DARK = (198, 160, 106), (158, 120, 76)
+STITCH, STITCH_DARK = accent(4), accent(3)
+
+# Colors of their own: leather, brass
 LEATHER = ((52, 34, 28), (78, 52, 38), (106, 72, 48), (136, 96, 62))
 BRASS = ((112, 80, 40), (168, 128, 62), (214, 178, 98), (244, 220, 154))
-HORN = ((70, 56, 48), (126, 106, 86), (184, 162, 130))
-CORD = ((170, 164, 150), (226, 222, 208))
-TARTAN = (222, 200, 128)
 
 
 # ---- paint over the legs and hips -------------------------------------------------------------------------------------------
@@ -57,6 +59,18 @@ def fold(y, x, at, slope, depth, wave=0.0, seed=0):
     if -2.2 < off <= -0.55:
         return depth * 0.55
     return 0.0
+
+
+def belted_hips(image, name, seam):
+    """The hips of plain long trousers: a sewn waistband with belt loops, over cloth of the named weave."""
+    def texel(x, y):
+        level = 3.8 + 0.6 * noise(x, y, 5, 4, name, 96) - (seam if x in (31, 32) and y > 4 else 0)
+        if y > 4:
+            return level
+        if x % 16 in (5, 6):
+            return 5.4 - 1.4 * (y == 4)
+        return level + (0.9 if y == 0 else -1.4 if y == 4 else 0.3)
+    paint_hips(image, texel, 12)
 
 
 def under_shorts(image):
@@ -129,8 +143,11 @@ def trousers():
             level += 1.3 if crease == -0.5 else -1.1 if crease == 0.5 else 0
         level += fold(y, across, 3 + 2 * side, 0.7, 0.8) if side == 1 and across > 6 else 0
         level += sum(fold(y, x, at, 0, 0.9, 2.0, "break") for at in (36, 39)) if side != 1 or abs(across - 5.5) > 1 else 0
-        if side == 0 and across == 6:
-            level -= 1.3
+        # The satin stripe down the outer seam
+        if side == 0 and across in (5, 6):
+            return accent(4.3 + 0.7 * leg_form(x, y, m) + (0.6 if across == 5 else -0.4))
+        if side == 0 and across in (4, 7):
+            level -= 0.8
         if side == 1 and y < 7 and across == y // 3:
             level -= 2.2
         if side == 1 and y < 7 and across == y // 3 + 1:
@@ -142,32 +159,8 @@ def trousers():
             level += 0.9
         return level
     leg_paint(image, leg)
-    paint_hips(image, lambda x, y: 3.8 + 0.5 * noise(x, y, 5, 6, "wool", 96) - (1.6 if x in (31, 32) and y > 4 else 0), 12)
-    model = Model("trousers", 96, 32)
-    belt(model, LEATHER, BRASS)
-    return image, model
-
-
-def belt(model, leather, metal, low=11.95, high=13.05):
-    """A belt round the hips over the shirt, with a buckle in front."""
-    model.part("Torso", HIPS)
-
-    def strap(x, y, w, h):
-        shade = 2 if y == 0 else 1
-        if y in (h - 1,):
-            shade = 0
-        elif rand("strap", x // 3, y) > 0.72:
-            shade += 1 if shade == 1 else -1
-        return leather[shade]
-    model.box("Torso", (-4.32, low, -2.32), (4.32, high, 2.32),
-              {"side": strap, "up": lambda x, y, w, h: leather[2], "down": lambda x, y, w, h: leather[0]})
-
-    def buckle(x, y, w, h):
-        if 1 <= x < w - 1 and 1 <= y < h - 1:
-            return metal[3] if y == h // 2 and x >= w // 2 else leather[0]
-        return metal[3] if x + y < 3 else metal[1] if x == w - 1 or y == h - 1 else metal[2]
-    model.box("Torso", (-0.85, low - 0.12, -2.62), (0.85, high + 0.12, -2.25),
-              {"north": buckle, "all": lambda x, y, w, h: metal[1]}, skip=("south",))
+    belted_hips(image, "wool", 1.6)
+    return image, None
 
 
 def tube(model, part, levels, sheet, texel):
@@ -176,7 +169,8 @@ def tube(model, part, levels, sheet, texel):
     model.part(part, JOINTS[part])
 
     def ring(y, off):
-        inner, outer = 0.05, 3.2 + off
+        # The shin's inner side leans out, so it shares no plane with the thigh's, the other leg's or a shoe's
+        inner, outer = 0.05 if part.startswith("Thigh") else 0.02 + (7 - y) * 0.024, 3.2 + off
         xs = (outer, inner) if side > 0 else (-inner, -outer)
         return [(xs[0], y, 1.6 + off), (xs[0], y, -1.6 - off), (xs[1], y, -1.6 - off), (xs[1], y, 1.6 + off)]
     top, bottom = levels[0][0], levels[-1][0]
@@ -208,7 +202,7 @@ def shorts():
             level = 4.2 + leg_form(int(x * 48 / 60), y, m) + 0.6 * noise(x, y, 4, 7, ("jersey", side))
             level += sum(fold(y, across, at, slope, 1.2, 1.0, at) for at, slope in ((5, 0.7), (11, 0.5))) if face in (1, 3) else 0
             if face == 0 and 4 <= across <= 7:
-                return 6.6 - (0.9 if m % 12 == 7 else 0) - (1 if y > 20 else 0)
+                return accent(4.6 - (0.9 if m % 12 == 7 else 0) - (1 if y > 20 else 0))
             if face == 0 and across in (3, 8):
                 level -= 1.3
             if y == 20:
@@ -221,19 +215,19 @@ def shorts():
     return image, model
 
 
-def waistband(model, cord=False, low=11.85, high=13.05):
-    """A gathered elastic waist over the hips."""
+def waistband(model, cord=False, low=11.96, high=12.95):
+    """A gathered elastic waist close round the hips, under every shirt. Its cord hangs out below their hems."""
     model.part("Torso", HIPS)
 
     def gathers(x, y, w, h):
         return 4.2 + (0.9 if x % 3 == 0 else -0.9 if x % 3 == 2 else 0) + (0.7 if y == 0 else -1.0 if y == h - 1 else 0)
-    model.box("Torso", (-4.3, low, -2.3), (4.3, high, 2.3),
+    model.box("Torso", (-4.08, low, -2.1), (4.08, high, 2.1),
               {"side": gathers, "up": lambda x, y, w, h: 5, "down": lambda x, y, w, h: 0.6})
     if not cord:
         return
-    for x, length in ((-0.75, 2.5), (0.35, 2.0)):
-        model.box("Torso", (x, high - 0.35 - length, -2.62), (x + 0.4, high - 0.35, -2.25),
-                  {"all": lambda i, j, w, h: CORD[0] if j >= h - 2 or i else CORD[1]}, skip=("south",))
+    for x, bottom in ((-0.75, 10.0), (0.35, 10.5)):
+        model.box("Torso", (x, bottom, -2.15), (x + 0.4, 11.7, -1.85),
+                  {"all": lambda i, j, w, h: accent(3 if j >= h - 2 or i else 5)}, skip=("south",))
 
 
 def cargo():
@@ -248,9 +242,9 @@ def cargo():
             if y in (19, 30) or across in (1, 10):
                 level -= 1.6
             elif y in (20, 29) and across % 2:
-                level += 1.4
+                return accent(level + 1.6)
             else:
-                level += 0.8
+                return accent(level + 0.6)
         elif side != 1:
             level += sum(fold(y, across, at, 0.15, 1.3, 1.5, "canvas") for at in (21, 25))
         level += sum(fold(y, x, at, 0, 1.3, 2.4, "stack") for at in (34, 37.5))
@@ -262,7 +256,7 @@ def cargo():
             level += -1.8 if y == 41 else 0.8
         return level
     leg_paint(image, leg)
-    paint_hips(image, lambda x, y: 3.8 + 0.6 * noise(x, y, 5, 4, "canvas", 96), 12)
+    belted_hips(image, "canvas", 1.2)
     model = Model("cargo", 96, 96)
     for side, s in (("R", 1), ("L", -1)):
         part = "Thigh" + side
@@ -273,8 +267,8 @@ def cargo():
                 edge = x in (0, w - 1) or y in (0, h - 1)
                 if flap:
                     if y == h - 2 and abs(x - (w - 1) / 2) <= 1:
-                        return HORN[2 if x < w / 2 - 0.5 else 1]
-                    return level + (1.0 if y == 0 else -1.3 if y == h - 1 else 0.6)
+                        return accent(7 if x < w / 2 - 0.5 else 2)
+                    return accent(level + (0.8 if y == 0 else -1.3 if y == h - 1 else 0.2))
                 if abs(x - (w - 1) / 2) < 0.6:
                     level -= 1.2
                 return level - (1.2 if edge else 0)
@@ -287,8 +281,7 @@ def cargo():
                       skip=("west" if s > 0 else "east",))
         block("thigh", 3.0, 3.72, 6.9, 9.8, 1.25)
         block("flap", 3.0, 3.98, 9.3, 10.4, 1.45, flap=True)
-        block("shin", 3.0, 3.55, 3.4, 5.0, 0.95)
-    belt(model, ((58, 56, 44), (84, 82, 62), (108, 106, 80), (134, 130, 102)), ((58, 62, 70), (92, 98, 108), (134, 142, 152), (190, 198, 204)))
+        block("shin", 3.0, 3.6, 3.3, 5.0, 0.95)
     return image, model
 
 
@@ -306,7 +299,7 @@ def baggy():
             if face == 0 and across == 6:
                 level -= 1.2
             return level
-        tube(model, "Thigh" + side, ((12.3, 0.3), (10.2, 0.75), (8, 0.92), (5.6, 0.82)), (68, 27),
+        tube(model, "Thigh" + side, ((12.3, 0.3), (10.2, 0.46), (8, 0.85), (5.6, 0.82)), (68, 27),
              lambda x, y: cloth(x, y, 68, 27, ((9, 0.09), (19, 0.06))))
 
         def low(x, y):
@@ -314,6 +307,32 @@ def baggy():
             return level + (0.9 if x % 3 == 0 else -0.9 if x % 3 == 2 else 0) - 0.4 if y >= 21 else level
         tube(model, "Shin" + side, ((7, 0.3), (5.6, 0.62), (4, 0.92), (2.5, 1.1), (1.7, 0.6), (0.7, 0.6)), (68, 26), low)
     waistband(model, cord=True)
+    return image, model
+
+
+def gi_pants():
+    """The loose cotton trousers of a gi, wide and straight, ending above the ankle."""
+    image = body_sheet()
+    leg_paint(image, lambda x, y, m: 2.0, 36)
+    paint_hips(image, lambda x, y: 4 + 0.5 * noise(x, y, 5, 4, "cotton", 96), 12)
+    model = Model("gi_pants", 160, 112)
+    for side in "RL":
+        def cloth(x, y, rows, folds, side=side):
+            m = turned(side, x, 68)
+            face, across = m // FACE, m % FACE
+            level = 4.4 + leg_form(int(x * 48 / 68), y, m) + 0.35 * noise(x, y, 8, 7, ("cotton", side, rows), 68)
+            level += sum(fold(y, across, at, slope, 1.0) for at, slope in folds) if face in (1, 3) and 2 < across < 11 else 0
+            # Long hanging folds beside the crease of the leg
+            level += 0.9 * bump(m, 15.5, 1.8) + 0.8 * bump(m, 44, 1.8) + (0.5 if 24 <= m < 36 else 0)
+            return level - (0.9 if face == 0 and across == 6 else 0)
+        tube(model, "Thigh" + side, ((12.3, 0.3), (10.2, 0.5), (8, 0.74), (5.6, 0.8)), (68, 27),
+             lambda x, y: cloth(x, y, 27, ((9, 0.35),)))
+
+        def low(x, y):
+            # Rows of stitches round the wide hem
+            return cloth(x, y, 19, ((6, 0.12),)) - (1.0 if y in (14, 16) else -0.4 if y > 16 else 0)
+        tube(model, "Shin" + side, ((7, 0.3), (5.6, 0.62), (4, 0.84), (2.39, 0.96)), (68, 19), low)
+    waistband(model)
     return image, model
 
 
@@ -386,7 +405,7 @@ class Skirt:
 def skirt_band(model, texel, up=5.0):
     """The waistband of a skirt, over the shirt: its cloth comes out from under it."""
     model.part("Torso", HIPS)
-    model.box("Torso", (-4.4, 11.75, -2.42), (4.4, 13.25, 2.42),
+    model.box("Torso", (-4.4, 11.65, -2.42), (4.4, 13.25, 2.42),
               {"side": texel, "up": lambda x, y, w, h: up, "down": lambda x, y, w, h: 0.6})
 
 
@@ -412,7 +431,7 @@ def short_skirt():
         if abs(off) < 2.6 and abs(off) > 1.6:
             level -= 1.3
         if abs(off) < 1 and y % 5 in (2, 3):
-            return HORN[2] if y % 5 == 2 and off < 0 else HORN[1] if off < 0 or y % 5 == 2 else HORN[0]
+            return accent(5 if y % 5 == 2 and off < 0 else 2.6 if off < 0 or y % 5 == 2 else 0.6)
         if 5 <= abs(off) <= 12 and 5 <= y <= 13:
             if y == 13 or abs(off) in (5.5, 11.5):
                 return level - 1.5
@@ -443,7 +462,7 @@ def pleated_skirt():
             level -= 1.6
         # Two woven stripes above the hem
         if y in (16, 17, 19):
-            return 6.7 if pleat <= 0.72 else 4.6
+            return accent(4.4 if pleat <= 0.72 else 2)
         return level
     cloth.cloth(((12.8, 4.15, 2.15, 0.05), (11.2, 4.25, 2.35, 0.25), (9.4, 4.45, 2.75, 0.42), (7.8, 4.65, 3.1, 0.55), (6.9, 4.8, 3.3, 0.62)),
                 132, texel)
@@ -469,7 +488,7 @@ def kilt():
         apron = 8 <= column < 20
         level = 4.4 + band(x + 3) + band(y + 2) + 0.35 * noise(x, y, 4, 4, "wool", 132)
         if (x + 3) % 18 == 9 or (y + 2) % 18 == 9:
-            return TARTAN if apron or (column / 2) % 1 < 0.7 else level - 2
+            return accent(4) if apron or (column / 2) % 1 < 0.7 else level - 2
         if not apron:
             pleat = (column / 2) % 1
             level += 0.4 - 0.7 * pleat if pleat < 0.7 else -2.0
@@ -481,11 +500,7 @@ def kilt():
         return level - (1.4 if y == 25 else 0)
     cloth.cloth(((12.8, 4.2, 2.2, 0.05), (11.2, 4.28, 2.38, 0.2), (9.4, 4.42, 2.6, 0.34), (7.4, 4.58, 2.85, 0.46), (6.2, 4.7, 3.0, 0.5)),
                 132, texel)
-    skirt_band(model, lambda x, y, w, h: LEATHER[0 if y == h - 1 else 2 if y == 0 or rand("kilt", x // 3, y) > 0.8 else 1], LEATHER[2])
-
-    def buckle(x, y, w, h):
-        return BRASS[3 if x + y < 3 else 1 if x == w - 1 or y == h - 1 else 0 if 1 < x < w - 2 and 1 < y < h - 2 else 2]
-    model.box("Torso", (-1.0, 11.65, -2.72), (1.0, 13.35, -2.35), {"north": buckle, "all": lambda x, y, w, h: BRASS[1]}, skip=("south",))
+    skirt_band(model, lambda x, y, w, h: sewn_band(x, y, w, h) - 1.2)
 
     def pouch(x, y, w, h):
         fur = ((92, 80, 70), (134, 118, 102), (176, 160, 140), (214, 202, 184))
@@ -516,10 +531,10 @@ def long_skirt():
             level -= 1.6 - 0.8 * y
         # A broad woven border over the hem
         if y in (33, 40):
-            return 6.7 if cloth.slope(column) > -0.2 else 5.0
+            return accent(4.4 if cloth.slope(column) > -0.2 else 3)
         if 33 < y < 40:
             diamond = abs((x % 6) - 2.5) + abs(y - 36.5)
-            return 1.8 + 0.8 * cloth.slope(column) + (3.6 if diamond < 2.1 else 0)
+            return accent(4 + 0.8 * cloth.slope(column)) if diamond < 2.1 else 1.8 + 0.8 * cloth.slope(column)
         return level - (1.4 if y == 43 else 0)
     cloth.cloth(((12.8, 4.2, 2.2, 0), (11, 4.3, 2.45, 0.2), (9, 4.45, 2.75, 0.4), (7.2, 4.6, 3.0, 0.5), (6, 4.72, 3.15, 0.55),
                  (4.4, 4.9, 3.35, 0.65), (3, 5.05, 3.5, 0.72), (1.8, 5.2, 3.65, 0.8)), 132, texel)
@@ -528,19 +543,19 @@ def long_skirt():
 
 
 def ruffled_skirt():
-    """Two short tiers over leggings of the same cloth, several shades darker."""
+    """Two short tiers over leggings in the accent."""
     image = body_sheet()
 
     def leggings(x, y, m):
         side, across = m // FACE, m % FACE
-        level = 1.3 + leg_form(x, y, m) + 0.35 * noise(x, y, 4, 9, "knit")
+        level = 3.2 + leg_form(x, y, m) + 0.35 * noise(x, y, 4, 9, "knit")
         level += 1.6 * bump(across, 4, 3) * (0.6 + 0.4 * bump(y, 14, 16)) if side in (0, 1) else 0.7 * bump(across, 4, 3)
         level += 0.9 * bump(m, 17.5, 5) * bump(y, 25, 4)
         if side == 3:
             level += sum(fold(y, across, at, 0.1, 0.9) for at in (23, 26))
-        return min(3.4, level)
+        return accent(level)
     leg_paint(image, leggings)
-    paint_hips(image, lambda x, y: 1.4 + 0.6 * noise(x, y, 6, 4, "knit", 96), 10)
+    paint_hips(image, lambda x, y: accent(3.2 + 0.6 * noise(x, y, 6, 4, "knit", 96)), 10)
     model = Model("ruffled_skirt", 144, 128)
 
     def tier(name, rows):
@@ -552,28 +567,46 @@ def ruffled_skirt():
             last = round((rows[0][0] - rows[-1][0]) * 4) - 1
             return 6.6 if y == last and cloth.slope(column) > -0.5 else level - (1.2 if y == last - 1 else 0)
         cloth.cloth(rows, 132, texel)
-    tier("upper", ((12.8, 4.2, 2.2, 0), (11.4, 4.35, 2.5, 0.3), (9.9, 4.6, 2.95, 0.6), (9, 4.8, 3.25, 0.8)))
+    tier("upper", ((12.8, 4.2, 2.2, 0), (11.4, 4.3, 2.42, 0.14), (9.9, 4.6, 2.95, 0.6), (9, 4.8, 3.25, 0.8)))
     tier("lower", ((10.9, 4.2, 2.3, 0.05), (9.4, 4.4, 2.6, 0.2), (8, 4.7, 3.05, 0.6), (6.9, 4.95, 3.4, 0.85)))
     skirt_band(model, lambda x, y, w, h: sewn_band(x, y, w, h) - 1.4)
     return image, model
 
 
-STYLES = {"jeans": jeans, "trousers": trousers, "cargo": cargo, "baggy": baggy, "shorts": shorts, "skirt": short_skirt,
-          "pleated_skirt": pleated_skirt, "kilt": kilt, "ruffled_skirt": ruffled_skirt, "long_skirt": long_skirt}
+# id: name, what draws it, whether it hides the legs down to the shoes, the color it comes in, its accent's color and what that
+# colors
+STYLES = {
+    "jeans": ("Jeans", jeans, True, "#2B62AE", "#C6A06A", "Stitching"),
+    "trousers": ("Trousers", trousers, True, "#5B5461", "#2C2A33", "Side Stripe"),
+    "cargo": ("Cargo Pants", cargo, True, "#74734A", "#4E4B38", "Patches"),
+    "baggy": ("Baggy Pants", baggy, True, "#59407F", "#E2DED0", "Drawstring"),
+    "gi_pants": ("Gi Pants", gi_pants, False, "#D9D3C5"),
+    "shorts": ("Shorts", shorts, False, "#C0453C", "#E2DED0", "Stripe"),
+    "skirt": ("Button Skirt", short_skirt, False, "#9A6638", "#E0C9A2", "Buttons"),
+    "pleated_skirt": ("Pleated Skirt", pleated_skirt, False, "#2B3C5E", "#E9E4D6", "Stripes"),
+    "kilt": ("Kilt", kilt, False, "#97323A", "#DEC880", "Lines"),
+    "ruffled_skirt": ("Ruffled Skirt", ruffled_skirt, True, "#C66A98", "#5A3558", "Leggings"),
+    "long_skirt": ("Long Skirt", long_skirt, True, "#3E7A5A", "#E6D9B0", "Border"),
+}
 
 
 def files(names):
     for name in names:
-        image, model = STYLES[name]()
-        yield OUT / f"{name}.png", png(image)
+        title, draw, covers, color, *second = STYLES[name]
+        image, model = draw()
+        yield ART / f"{name}.png", png(image)
         if model:
-            yield OUT / f"{name}.bbmodel", model.build().encode().replace(b"\n", b"\r\n")
+            yield ART / f"{name}.bbmodel", model.build().encode().replace(b"\n", b"\r\n")
+        style = {"name": title, "order": 10 * list(STYLES).index(name), "paint": True, "model": model is not None, "color": color,
+                 **dict(zip(("accent", "accentName"), second)), "coversLegs": covers}
+        style = {key: value for key, value in style.items() if value is not False}
+        yield DATA / f"{name}.json", (json.dumps(style, indent=2) + "\n").encode().replace(b"\n", b"\r\n")
 
 
 def same(path, data):
     if not path.exists():
         return False
-    if path.suffix == ".bbmodel":
+    if path.suffix != ".png":
         return path.read_bytes().replace(b"\r\n", b"\n") == data.replace(b"\r\n", b"\n")
     ours, theirs = Image.open(io.BytesIO(data)).convert("RGBA"), Image.open(path).convert("RGBA")
     return ours.size == theirs.size and ours.tobytes() == theirs.tobytes()

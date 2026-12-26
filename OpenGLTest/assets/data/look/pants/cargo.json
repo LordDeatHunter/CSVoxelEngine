@@ -1,6 +1,10 @@
 {
   "name": "Cargo Pants",
-  "order": 2,
+  "order": 20,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#74734A",
+  "accent": "#4E4B38",
+  "accentName": "Patches",
+  "coversLegs": true
 }

@@ -2,5 +2,6 @@
   "name": "Turtleneck",
   "order": 70,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#34353F"
 }

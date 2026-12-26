@@ -1,6 +1,10 @@
 {
   "name": "Baggy Pants",
-  "order": 3,
+  "order": 30,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#59407F",
+  "accent": "#E2DED0",
+  "accentName": "Drawstring",
+  "coversLegs": true
 }

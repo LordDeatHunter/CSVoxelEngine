@@ -2,5 +2,6 @@
   "name": "T-Shirt",
   "order": 10,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#5EA03C"
 }

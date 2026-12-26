@@ -791,9 +791,9 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   hair color, gray 160 = the color itself) and the tips on the neck as elements of their own below 24.5 units, which show under
   a cap. Take a hand-made style out of the script.
 - [ ] **Pants and skirts of the character** — `models/player/pants/<id>.png` (paint over the body, 224x176 in the UV layout of
-  `player.bbmodel`) and `<id>.bbmodel` (belts, pockets, loose legs, skirts; skin embedded, 4 texels a unit), all from
+  `player.bbmodel`) and `<id>.bbmodel` (waistbands, pockets, loose legs, skirts; skin embedded, 4 texels a unit), all from
   `tools/generate-player-pants.py`. Repaint or reshape freely; keep gray (R = G = B) for whatever takes the player's color, 160
-  being the color itself, and off-gray for the rest; keep the groups at the body's pivots and a skirt's cloth in the group `Skirt`
+  being the color itself, pure blue (R = G = 0) on the same scale for the accent, and off-gray for the rest; keep the groups at the body's pivots and a skirt's cloth in the group `Skirt`
   with its rows, its column at x = 0 and its distance off the legs (`SkirtTests`). Delete the script when a file is hand-made.
 - [ ] **Player body** — `../player/player.bbmodel` and `../player/skin.png` (224x176), both from
   `tools/generate-player-body.py`. Repaint the face, hands, feet and the tank top and shorts at will. Keep: grays for the skin
@@ -823,8 +823,8 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   entity files' `seats`). Then delete the script.
 - [ ] **Player shirts** - `OpenGLTest/assets/models/player/shirt/` (`<id>.png` the cloth painted on the body, `<id>.bbmodel` what
   stands off it, texture embedded): T-shirt, long sleeve, tank top, button shirt, hoodie, sweater, turtleneck, scarf, vest, jacket,
-  overalls, tunic and poncho, all from `tools/generate-player-shirts.py`. Gray texels take the shirt color (160 is the color
-  itself), anything meant to keep its own color is off gray. Keep the group names and pivots of the body's parts.
+  overalls, tunic, gi and poncho, all from `tools/generate-player-shirts.py`. Gray texels take the shirt color (160 is the color
+  itself), pure blue ones the accent on the same scale, anything meant to keep its own color is off gray. Keep the group names and pivots of the body's parts.
 - [ ] **Earthworm drop** — `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
 - [ ] **Plague effect** — The plague effect has no HUD icon yet.
 - [ ] **Sky Jellyfish** — Add sounds for the sky jellyfish.

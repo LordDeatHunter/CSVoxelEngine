@@ -1233,7 +1233,8 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   `equip.hidesFace` (the pharaoh's mask); armor on the legs hides a skirt and the belt or
   waistband of the pants too.
 - **Pants and skirts** (`tools/generate-player-pants.py` draws them all): cloth that hugs the legs is paint, loose legs, pockets and
-  belts are models on `Torso`, `Thigh*` and `Shin*`. A skirt's cloth is in a group of its own, `Skirt` (`SkirtDrape.Part`, pivot in
+  slim waistbands are models on `Torso`, `Thigh*` and `Shin*` (a belt is a style of the waist slot). `coversLegs` is set on what leaves no
+  lower leg to see; all others leave the feet's texels clear, so socks show. A skirt's cloth is in a group of its own, `Skirt` (`SkirtDrape.Part`, pivot in
   the middle of the hips), modeled over straight legs. It is no rigid part: `Player/Posing/SkirtDrape` (GL-free, from the frame's
   pose) moves every point of it, the front over the leg that is forward, the back over the one behind, the sides stretched between
   them, below the knees the same over the shins, spread out astride a mount and lifted by a fall. A figure owns its skirt's mesh
@@ -1253,7 +1254,15 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   is the model, whose texture is embedded in the `.bbmodel` because `<id>.png` is the paint. A shirt that reaches below the torso
   (the tunic) hangs its skirt on the thighs, so it follows the legs. Hems stand up to 0.8 units off the torso between y 11 and 14:
   a pants waistband stays inside that. The script refuses a model whose faces would flicker against each other or the body.
+  Faces on the front of the torso are cut at x -2, 0, 2 and y 15, 17, 19, 21 (`BENDS`), where the cloth can bend over a bust.
   `visual-examples/player-shirts.json` films every one.
+- **Shirts with pants**: every shirt goes with every pants style. The band of shorts and loose trousers is slimmer than any shirt, which
+  is worn over it. A skirt's band (4.4 by 2.42 units) is wider than a plain shirt's hem, which is tucked into it (keep such a hem
+  within 4.3 by 2.36, and ending above the band's lower edge at y 11.65: the cloth below it swings), and slimmer than what is worn
+  over a skirt (vest, sweater, tunic, gi: at least 4.5 by 2.6 down to y 11.4). `ClothesTests` puts every shirt and every pair of
+  shoes with every pants style and allows no two faces in one plane, back to back included, since nothing is culled;
+  `visual-examples/player-clothes.json` films them together, in their own colors and with picked accents, and
+  `player-clothes-motion.json` running.
 - `visual-examples/player-shoes.json` films every shoe style close, from all sides and walking.
 - **Long hair** (`tools/generate-player-long-hair.py`, orders from 200) sits on `Head` and hangs in parts of its own, which
   `Player/Posing/HairSwing` swings: `HairBack` and its end link `HairBackEnd` down the back, `HairL`/`HairR` and theirs before the

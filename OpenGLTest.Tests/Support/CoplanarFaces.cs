@@ -44,6 +44,16 @@ internal static class CoplanarFaces
         return null;
     }
 
+    /// <summary>The first pair of a face of <paramref name="one"/> and a face of <paramref name="other"/> that shares a plane, or
+    /// null.</summary>
+    internal static (Face First, Face Second)? FindBetween(IReadOnlyList<Face> one, IReadOnlyList<Face> other, bool touching = false)
+    {
+        foreach (var first in one)
+            foreach (var second in other)
+                if (Fight(first, second, touching)) return (first, second);
+        return null;
+    }
+
     private static bool Fight(in Face first, in Face second, bool touching)
     {
         var turn = Vector3.Dot(first.Normal, second.Normal);
