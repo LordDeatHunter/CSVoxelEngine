@@ -111,7 +111,7 @@ class Hair(Rig):
         """A bar along a path, wide across the head and thick away from it, its outer side beveled. taper: its size at each
         point of the path."""
         # No two neighbors are equally thick, so their faces never lie in one plane
-        thick += 0.07 * (self.count % 4)
+        thick += self.uneven()
         rings, last = [], len(path) - 1
         for i, p in enumerate(path):
             ahead = unit(sub(path[min(i + 1, last)], path[max(i - 1, 0)]))
@@ -124,6 +124,10 @@ class Hair(Rig):
                           for a, b in ((-w, -d), (-w * bevel, d), (w * bevel, d), (w, -d))])
         seed = self.seed()
         self.loft("lock", "Head", rings, paint(seed, tone + (-0.35, 0, 0.35)[seed % 3]))
+
+    def uneven(self):
+        """What the next lock is thicker than asked for."""
+        return 0.07 * (self.count % 4)
 
     def both(self, make):
         """Runs a builder for the right side and mirrored for the left: make(side) with side 1 or -1."""
@@ -187,18 +191,20 @@ class Hair(Rig):
             rings.append(ring)
         self.loft("puff", "Head", rings, paint(self.seed(), tone))
 
-    def nape(self, low=22.2, wide=2.7, reach=0.0, sides=False):
+    def nape(self, low=21.8, wide=2.7, reach=0.0, sides=False):
         """The tips on the neck: they start inside a cap's shell and come out below its edge. sides:
         also behind the ears."""
         for n in range(5):
             x = (n - 2) * wide / 2
             tip, out = low + (0.4, 0, 0.3, -0.15, 0.45)[n], 0.14 * (n % 2) + reach
-            self.lock([[x * 0.95, 24.3, 3.25], [x, 23.0, 3.5 + out * 0.6], [x * 1.05, tip, 3.85 + out]], 1.75, 0.55,
-                      (1, 1, 0.45))
+            # Between the skull and the outside of a cap's neck plate, all equally thick, no two neighbors in one plane
+            z = 3.4 - 0.07 * (n % 2)
+            self.lock([[x * 0.95, 24.3, z - 0.04], [x, 22.25, z], [x * 1.05, tip, 3.8 + out]], 1.75, 0.55 - self.uneven(), (1, 1, 0.5),
+                      facing=(0, 0, 1))
         if sides:
             self.both(lambda side: [self.lock(
-                [[side * 3.25, 24.3, z], [side * 3.55, 23.2, z], [side * (3.95 + 0.1 * n), low + 0.5 - 0.2 * n, z + 0.1]],
-                1.8, 0.55, (1, 1, 0.45)) for n, z in enumerate((0.7, 2.3))])
+                [[side * 3.2, 24.3, z], [side * 3.4, 22.45, z], [side * (3.8 + 0.1 * n), low + 0.45 - 0.2 * n, z + 0.1]],
+                1.8, 0.55, (1, 1, 0.5), facing=(side, 0, 0)) for n, z in enumerate((0.7, 2.3))])
 
 
 def coplanar(rig, near=0.03, turned=0.9995, overlap=0.03):
@@ -223,6 +229,21 @@ def coplanar(rig, near=0.03, turned=0.9995, overlap=0.03):
         area = shared([(dot(c, right), dot(c, up)) for c in corners], [(dot(c, right), dot(c, up)) for c in facing])
         if area > overlap:
             found.append((name, label, area, [round(c, 2) for c in center(corners)]))
+    return found
+
+
+def piercing(rig):
+    """The locks under a cap that come out through its neck or cheek plates instead of below them."""
+    found = []
+    for name, _, points, faces, _ in rig.parts:
+        if name != "lock" or max(p[1] for p in points) > CAP_EDGE:
+            continue
+        for _, ids, _ in faces:
+            for a, b in zip(ids, ids[1:] + ids[:1]):
+                for k in range(9):
+                    x, y, z = (points[a][i] + (points[b][i] - points[a][i]) * k / 8 for i in range(3))
+                    if y > 22.55 and (z > 3.85 or abs(x) > 3.88):
+                        found.append((round(x, 2), round(y, 2), round(z, 2)))
     return found
 
 
@@ -291,7 +312,7 @@ def short(h):
     h.crown([(-41, 26.9, 0.3), (-24, 27.25, 0.55), (-5, 26.95, 0.35), (14, 27.35, 0.6), (33, 27.0, 0.35)], width=2.0, swirl=12)
     h.crown([(60, 26.4, 0.35), (88, 26.9, 0.5), (114, 25.6, 0.35), (139, 24.8, 0.4), (163, 24.3, 0.5), (185, 24.0, 0.35),
              (208, 24.4, 0.5), (233, 25.0, 0.4), (257, 26.3, 0.5), (281, 26.95, 0.35), (302, 26.5, 0.5)], width=2.4, swirl=10)
-    h.nape(22.6)
+    h.nape()
 
 
 def messy(h):
@@ -306,7 +327,7 @@ def messy(h):
     for angle, out, up in ((20, 2.6, 31.3), (95, 2.9, 31.0), (165, 2.8, 31.5), (235, 2.6, 30.9), (310, 2.9, 31.2)):
         s, c = math.sin(math.radians(angle)), -math.cos(math.radians(angle))
         spike(h, [s * 0.6, 29.3, 0.6 + c * 0.6], [s * out, up, 0.6 + c * out], 1.9, 0.9)
-    h.nape(21.9, reach=0.15)
+    h.nape(21.35, reach=0.15)
 
 
 def side_part(h):
@@ -324,7 +345,7 @@ def side_part(h):
         up = 0.15 * (n % 2)
         h.lock([[1.95, 29.2, z], [3.15, 29.35 + up, z], [4.0 + up, 27.1 - 0.5 * (n == 3), z + 0.2]], 2.0, 0.75, (0.8, 1, 0.6))
     h.crown([(150, 24.7, 0.6), (180, 24.2, 0.95), (210, 24.6, 0.6)], width=2.6, top=(0, 2.0))
-    h.nape(22.6)
+    h.nape()
 
 
 def slicked_back(h):
@@ -341,7 +362,7 @@ def slicked_back(h):
             h.lock([[side * 3.55, 27.6 - low, -2.7 + low], [side * (3.95 + up), 27.5 - low, -0.2 + low * 0.3],
                     [side * (3.85 + up), 26.6 - low, 2.6], [side * 2.6, 25.2 - low, 4.15 + up]], 1.7, 0.6, (0.5, 1, 1, 0.4))
     h.both(temple)
-    h.nape(22.1, reach=0.1)
+    h.nape(21.6, reach=0.1)
 
 
 def spiky(h):
@@ -357,7 +378,7 @@ def spiky(h):
             s, c = math.sin(math.radians(angle)), -math.cos(math.radians(angle))
             up = top + 0.5 * (n % 2)
             spike(h, [s * foot, 28.6 - 0.3 * row + 0.07 * (n % 3), 0.3 + c * foot], [s * out, up, 0.4 + c * out], width, 1.8, 0.2 * (n % 2))
-    h.nape(22.0, reach=0.25)
+    h.nape(21.45, reach=0.25)
 
 
 def mop(h):
@@ -368,7 +389,7 @@ def mop(h):
     h.crown([(66, 24.4, 1.15), (90, 23.9, 0.9), (113, 23.6, 1.2), (136, 23.2, 0.9), (159, 23.0, 1.2), (181, 22.8, 0.9),
              (203, 23.1, 1.2), (226, 23.2, 0.9), (248, 23.7, 1.2), (271, 23.9, 0.9), (294, 24.3, 1.15)], width=2.3, thick=1.0,
             rise=30.34, taper=(0.7, 1, 1, 0.6))
-    h.nape(21.9, wide=3.0, reach=0.3, sides=True)
+    h.nape(21.4, wide=3.0, reach=0.25, sides=True)
 
 
 def crew_cut(h):
@@ -446,7 +467,7 @@ def curly(h):
                     around(angle + lean * 1.6, reach + 0.75 * s, low - 0.1 * s), around(angle + lean, reach + 0.3 * s, low - 0.75 * s),
                     around(angle - lean * 0.2, reach - 0.15 * s, low - 0.45 * s)],
                    1.6 * s, 0.75 * s, (0.7, 1, 1, 0.9, 0.5), tone=0.25 * (n % 3 - 1), bevel=0.55)
-    h.nape(22.0, reach=0.2, sides=True)
+    h.nape(21.5, reach=0.2, sides=True)
 
 
 def afro(h):
@@ -467,6 +488,9 @@ def afro(h):
         p = [middle[0] + math.cos(a) * flat * out, middle[1] + up * out, middle[2] + math.sin(a) * flat * out]
         if p[1] < 28.9 and p[2] < -0.6:
             continue
+        # Inside the head it would only come out under the chin
+        if p[1] < 24.6 and abs(p[0]) < 3.4 and p[2] < 3.4:
+            continue
         h.puff(p, 1.9 + 0.2 * (n * 5 % 3 - 1), tone=0.15 * (n % 3 - 1))
     h.both(lambda side: h.puff([side * 3.6, 26.4, -1.7], 1.0))
     # The hairline, rising into the round without a ledge
@@ -475,8 +499,9 @@ def afro(h):
                           (3.3, 29.9, -2.6, 1.85)):
         h.puff([x, y, z], size)
     for n, x in enumerate((-2.9, -1.1, 0.7, 2.6)):
-        h.puff([x, 22.75 + 0.13 * n, 3.9], 1.1)
-    h.both(lambda side: h.puff([side * 3.7, 23.2, 1.5], 1.0))
+        h.puff([x, 21.75 + 0.12 * (n * 3 % 4), 3.55], 0.95 + 0.08 * (n % 3))
+        h.puff([x * 0.93 + 0.2, 23.65 + 0.1 * (n % 2), 3.6], 1.25 + 0.07 * (n % 3))
+    h.both(lambda side: h.puff([side * 3.5, 22.25, 1.5], 0.85))
 
 
 STYLES = [
@@ -525,6 +550,7 @@ def main():
             continue
         hair, text = styled(name, make)
         flickers += ["%s: %s and %s share %.2f of a plane at %s" % (name, *found) for found in coplanar(hair)]
+        flickers += ["%s: a lock comes through a cap at %s" % (name, found) for found in piercing(hair)[:3]]
         entry = json.dumps({"name": title, "order": order, "model": True}, indent=2) + "\n"
         for path, content in ((ASSETS / "models" / "player" / "hair" / (name + ".bbmodel"), text),
                               (ASSETS / "data" / "look" / "hair" / (name + ".json"), entry)):
