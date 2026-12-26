@@ -206,7 +206,7 @@ transparency around the shape.
 - [ ] **Rimesteel and centipede worn armor** — `models/armor/rimesteel_{cap,tunic,pants,boots,gloves}.bbmodel` and `models/armor/centipede_{cap,tunic,pants,boots,gloves}.bbmodel` (embedded 128 px skins), from `tools/generate-frost-centipede-armor.py`. A replacement keeps each slot's groups and the player's pivots (`ArmorModelTests`). Then delete the script.
 - [ ] **Pharaoh's Mask** — the worn model `models/armor/pharaohs_mask.bbmodel` (embedded 192 px skin, four texels a unit) and the
   icon `items/pharaohs_mask.png` (32x32), both from `tools/generate-pharaohs-mask.py`. A replacement keeps the one group `Head` at
-  the player's pivot, the hood closed round the head, and everything but the lappets, the beard and the queue above y 21.7
+  the player's pivot, the hood closed round the head, and everything but the lappets, the beard and the queue above y 21.6
   (`ArmorModelTests`). Then delete the script.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png`, `blocks/rock_salt.png`.
 - [ ] **Bone** — `bone.png`.

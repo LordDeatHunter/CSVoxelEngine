@@ -7,9 +7,9 @@ The trophy of the pharaoh (generate-pharaoh-model.py) on the player's head: a go
 nemes of gold and lapis pleats that flares over the shoulders, two lappets, a tied queue, a cobra on the brow and a
 plaited beard. One group, Head, pivoted like the player's own, with its skin embedded, four texels to a model unit.
 
-The hood is closed round the whole head, so no hair, ear or face of any character shows through it. Only the lappets,
-the beard and the queue hang below the neck, and they hang clear of the chest and the back: the rest ends above the
-shoulders, so a turning head sweeps over them.
+The hood is closed round the whole head and the face stands well before it, so no hair, ear, mustache or whisker shows
+through; a long beard hangs out below the chin. Only the lappets, the beard and the queue reach below the neck: the rest
+ends above the shoulders, so a turning head sweeps over them.
 
 Run from the repo root: python -I tools/generate-pharaohs-mask.py
     --check   exit 1 if either differs from the file
@@ -237,36 +237,39 @@ def wing_ring(y, outer, front, back, slope):
 
 
 def face_ring(y, outer, outer_z, inner, inner_z):
-    return [[-outer, y, -3.2], [-outer, y, outer_z], [-inner, y, inner_z], [inner, y, inner_z], [outer, y, outer_z],
-            [outer, y, -3.2]]
+    return [[-outer, y, -4.3], [-outer, y, outer_z], [-inner, y, inner_z], [inner, y, inner_z], [outer, y, outer_z],
+            [outer, y, -4.3]]
 
 
 def mask(rig):
     rig.box("cowl", "Head", (-3.72, 21.76, -3.7), (3.72, 27.6, 3.7), nemes(1, shade=-1))
-    skin(rig, "crown", [cut_box(27.4, 3.95, -3.95, 3.95, 0.55), cut_box(28.75, 3.95, -3.95, 3.95, 0.55),
-                        cut_box(30.0, 3.12, -3.12, 3.12, 0.85), cut_box(30.5, 1.9, -1.9, 1.9, 0.6)], nemes(2))
-    skin(rig, "brow_band", [cut_box(27.0, 4.12, -4.4, 0.5, 0.6), cut_box(28.0, 4.12, -4.4, 0.5, 0.6)], band)
-    skin_pair(rig, "wing", [wing_ring(22.3, 6.4, -2.5, 2.7, 1.1), wing_ring(24.2, 6.1, -2.8, 2.9, 1.1),
-                            wing_ring(26.4, 5.2, -3.1, 3.1, 0.9), wing_ring(28.7, 3.85, -3.0, 3.0, 0.5)],
+    # Behind the face, wide and deep enough to hold a mustache or whiskers
+    rig.box("frame", "Head", (-4.32, 21.6, -4.6), (4.32, 27.5, -2.2), nemes(1, shade=-1))
+    skin(rig, "crown", [cut_box(27.4, 3.95, -4.5, 3.95, 0.55), cut_box(28.75, 3.95, -4.5, 3.95, 0.55),
+                        cut_box(30.0, 3.12, -3.67, 3.12, 0.85), cut_box(30.5, 1.9, -2.45, 1.9, 0.6)], nemes(2))
+    skin(rig, "brow_band", [cut_box(27.0, 4.5, -5.05, -2.0, 0.6), cut_box(28.0, 4.5, -5.05, -2.0, 0.6)], band)
+    skin_pair(rig, "wing", [wing_ring(22.3, 6.5, -2.7, 2.7, 1.1), wing_ring(24.2, 6.2, -3.0, 2.9, 1.1),
+                            wing_ring(26.4, 5.4, -3.4, 3.1, 0.9), wing_ring(28.1, 4.65, -3.2, 3.0, 0.7),
+                            wing_ring(29.0, 3.7, -3.0, 2.9, 0.5)],
               nemes(3, hem=22.3))
     skin(rig, "back", [cut_box(22.15, 5.1, 2.0, 4.7, 0.6), cut_box(25.6, 4.7, 2.0, 4.8, 0.6),
                        cut_box(28.6, 3.7, 2.0, 3.85, 0.5)], nemes(4, hem=22.15))
     skin(rig, "queue", [quad((0, 20.3, 4.55), 0.75, 0.4), quad((0, 22.0, 4.5), 1.15, 0.6),
                         quad((0, 23.6, 4.6), 0.8, 0.5)], nemes(5))
     rig.box("queue_tie", "Head", (-1.3, 21.55, 4.2), (1.3, 22.05, 5.25), gold(3, 6))
-    skin_pair(rig, "lappet", [quad((3.25, 20.6, -4.0), 0.95, 0.38), quad((3.4, 22.6, -3.75), 1.0, 0.5),
-                              quad((3.9, 24.6, -3.1), 0.8, 0.45)], nemes(6, hem=20.6))
-    skin(rig, "face", [face_ring(21.88, 1.9, -3.95, 1.25, -4.35), face_ring(23.25, 2.8, -3.95, 1.75, -4.35),
-                       face_ring(24.75, 3.2, -3.9, 2.25, -4.42), face_ring(25.5, 3.2, -3.85, 2.25, -4.2),
-                       face_ring(26.25, 3.2, -3.9, 2.25, -4.42), face_ring(27.25, 3.1, -3.85, 2.25, -4.25)], face)
-    rig.loft("nose", "Head", [quad((0, 23.9, -4.5), 0.5, 0.4), quad((0, 24.35, -4.6), 0.5, 0.45),
-                              quad((0, 26.25, -4.35), 0.25, 0.2)], nose)
-    mob.box_pair(rig, "ear", "Head", (3.1, 24.5, -4.0), (3.9, 26.25, -3.3), ear)
-    rig.loft("beard", "Head", [quad((0, 20.0, -5.35), 0.42, 0.35), quad((0, 20.7, -5.0), 0.62, 0.5),
-                               quad((0, 22.4, -4.35), 0.5, 0.45)], beard)
-    rig.loft("cobra", "Head", [quad((0, 27.6, -4.45), 0.4, 0.3), quad((0, 28.5, -4.7), 0.5, 0.3),
-                               quad((0, 29.3, -4.85), 1.05, 0.3), quad((0, 30.1, -4.7), 0.6, 0.3)], cobra)
-    rig.box("cobra_head", "Head", (-0.45, 29.85, -5.7), (0.45, 30.5, -4.45), cobra_head)
+    skin_pair(rig, "lappet", [quad((3.5, 21.15, -4.55), 0.95, 0.38), quad((3.7, 22.8, -4.4), 1.0, 0.5),
+                              quad((4.3, 24.6, -3.9), 0.8, 0.45)], nemes(6, hem=21.15))
+    skin(rig, "face", [face_ring(21.74, 2.1, -4.72, 1.25, -4.98), face_ring(23.25, 3.0, -4.75, 1.75, -4.98),
+                       face_ring(24.75, 3.4, -4.72, 2.25, -5.05), face_ring(25.5, 3.4, -4.7, 2.25, -4.85),
+                       face_ring(26.25, 3.4, -4.72, 2.25, -5.05), face_ring(27.25, 3.3, -4.7, 2.25, -4.9)], face)
+    rig.loft("nose", "Head", [quad((0, 23.9, -4.93), 0.5, 0.6), quad((0, 24.35, -5.03), 0.5, 0.65),
+                              quad((0, 26.25, -4.98), 0.25, 0.2)], nose)
+    mob.box_pair(rig, "ear", "Head", (3.3, 24.5, -4.85), (4.1, 26.25, -4.2), ear)
+    rig.loft("beard", "Head", [quad((0, 20.0, -5.95), 0.42, 0.35), quad((0, 20.7, -5.6), 0.62, 0.5),
+                               quad((0, 22.4, -4.95), 0.5, 0.45)], beard)
+    rig.loft("cobra", "Head", [quad((0, 27.6, -4.85), 0.4, 0.5), quad((0, 28.5, -5.3), 0.5, 0.3),
+                               quad((0, 29.3, -5.4), 1.05, 0.3), quad((0, 30.1, -5.25), 0.6, 0.3)], cobra)
+    rig.box("cobra_head", "Head", (-0.45, 29.85, -6.0), (0.45, 30.5, -4.4), cobra_head)
 
 
 # ---- icon -----------------------------------------------------------------------------------------
@@ -347,7 +350,7 @@ def main(check):
     rig.bone("Head", (0, 22, 0))
     mask(rig)
     if check:
-        return OUT.exists() and OUT.read_bytes() == rig.build({}).encode("utf-8") and same(ICON, icon())
+        return OUT.exists() and OUT.read_text("utf-8") == rig.build({}) and same(ICON, icon())
     rig.save(OUT, {})
     icon().save(ICON, optimize=True)
     return True
