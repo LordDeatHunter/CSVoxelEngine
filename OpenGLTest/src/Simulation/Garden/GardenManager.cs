@@ -312,14 +312,19 @@ public sealed class GardenManager
             Halls?.Restore(record, data.BossWounds);
             foreach (var link in record.Site.Layout.Links)
                 if (record.Progress.HasOpened(link.Index)) GardenGates.Clear(record, link);
-            return;
         }
-        _restoring = true;
-        Conquer(record);
-        _restoring = false;
+        else
+        {
+            _restoring = true;
+            Conquer(record);
+            _restoring = false;
+        }
+        for (var floor = 1; floor <= GardenLayout.UpperFloors; floor++)
+            if (record.Progress.HasOpened(record.Site.Layout.SymbolGateOf(floor).Index)) GardenGates.ClearFloor(record, floor);
     }
 
-    private static bool IsSet(int set) => set is SkyStoreys.FirstLandmasses or SkyStoreys.HighLandmasses;
+    /// <summary>Whether gardens can lie on landmasses of the set.</summary>
+    internal static bool IsSet(int set) => set is SkyStoreys.FirstLandmasses or SkyStoreys.HighLandmasses;
 
     /// <summary>Writes every tracked garden to the station frame: the numbers it is built from, whether it is conquered and
     /// its progress.</summary>

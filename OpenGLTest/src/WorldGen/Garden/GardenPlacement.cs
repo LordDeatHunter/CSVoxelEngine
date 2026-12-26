@@ -223,9 +223,16 @@ public static class GardenPlacement
     /// <paramref name="worldY0"/>, <paramref name="worldZ0"/>).</summary>
     public static void Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
     {
+        foreach (var site in SitesInChunk(worldX0, worldY0, worldZ0))
+            GardenCells.StampSite(blocks, ref state, worldX0, worldY0, worldZ0, site);
+    }
+
+    /// <summary>Every garden that may write in the chunk whose minimum corner is (<paramref name="worldX0"/>,
+    /// <paramref name="worldY0"/>, <paramref name="worldZ0"/>).</summary>
+    internal static IEnumerable<GardenSite> SitesInChunk(int worldX0, int worldY0, int worldZ0)
+    {
         foreach (var site in SitesMeeting(worldX0, worldZ0, worldX0 + Chunk.Size - 1, worldZ0 + Chunk.Size - 1))
-            if (site.TopY >= worldY0 && site.BottomY <= worldY0 + Chunk.Size - 1)
-                GardenCells.StampSite(blocks, ref state, worldX0, worldY0, worldZ0, site);
+            if (site.TopY >= worldY0 && site.BottomY <= worldY0 + Chunk.Size - 1) yield return site;
     }
 
     /// <summary>Every garden whose middle lies within <paramref name="radius"/> of (<paramref name="x"/>,

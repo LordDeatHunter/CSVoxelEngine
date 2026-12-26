@@ -82,7 +82,7 @@ internal sealed class WorldPersistence
         _querns = querns;
         _kilns = kilns;
         _casting = casting;
-        RestoreStations(savedStations);
+        RestoreStations(savedStations, saveStore);
         _saveStore = saveStore;
         _chunkManager = chunkManager;
         _dropManager = dropManager;
@@ -664,10 +664,11 @@ internal sealed class WorldPersistence
     /// sweeps an entry whose block is gone (dropping what it held), so a stale entry never lives on.
     /// One warning covers every invalid entry or name that no longer resolves.
     /// </summary>
-    private void RestoreStations(StationSaveData? saved)
+    private void RestoreStations(StationSaveData? saved, ChunkSaveStore? saveStore)
     {
         if (saved == null)
             return;
+        GardenDealUpgrade.Apply(saved, saveStore?.IndexedChunks ?? []);
         var skipped = _world.Lanterns.Restore(saved.Lanterns) + _campfires.Restore(saved.Campfires) + _querns.Restore(saved.Querns)
             + _world.Machines.Restore(saved.Machines) + _world.Machines.RestorePicks(saved.MachinePicks)
             + _world.Machines.Ports.Restore(saved.SideRoles)
@@ -724,6 +725,7 @@ internal sealed class WorldPersistence
             ArcanaWorks = _world.Works.Capture(),
             Pyramids = _world.Pyramids.Capture(),
             Gardens = _world.Gardens.Capture(),
+            GardenDeal = GardenDealUpgrade.Version,
             GardenStatues = _world.Statues.Capture(),
             GardenPuzzles = _world.Puzzles.Save(),
             CharcoalPiles = _world.CharcoalPiles.Capture(),

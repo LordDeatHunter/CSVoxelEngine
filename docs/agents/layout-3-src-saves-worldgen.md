@@ -380,6 +380,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   the wire; ticks the rest of this folder
         GardenRecord.cs        # what a world remembers of a garden: conquered, its progress, the gate cells still to clear
         GardenProgress.cs      # GL-free rules: finished rooms, the key ring per floor, opened gates; saved and mirrored
+        GardenDealUpgrade.cs   # opens the begun floors of a save whose gardens were dealt otherwise
         GardenGates.cs         # opens, rattles and sweeps gates, grows and drops a fight's vines (GardenGateAnswer, GardenGateToast:
                                #   what a shut gate tells the hand on it)
         GardenRooms.cs, GardenKeys.cs  # a rest room finished by walking in, a floating key taken; where a key floats

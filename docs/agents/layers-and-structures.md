@@ -827,6 +827,11 @@ keeps a `GardenRecord` per garden a player came near.
 What was done is saved with the conquests (`StationSaveData.Gardens`; a running fight or opening is not: opened gates are
 swept and vines cleared on load). The station snapshot carries every tracked garden as the few numbers its site is built from
 and its progress (`WriteNet`), so a client lays the same rooms out and predicts the rules, the ring and the gates.
+The layout itself is never saved. **When the deal of rooms, gates or keys changes for gardens already in a world, raise
+`GardenDealUpgrade.Version`** (`StationSaveData.GardenDeal`): a save of an older deal has every floor of an unconquered garden
+that was begun, or that has a saved chunk on its rooms, finished and opened as it is loaded, since its old gates and the new keys
+need not suit each other; other floors are as new. `GardenGates.ClearFloor` sweeps old gates out of an opened floor's doorways
+on every load, whatever kind the layout names there now.
 
 **Nooks.** `GardenNookBuilder` hides up to `NooksPerFloor` tiny spaces behind the rooms' walls of each upper floor
 (`GardenLayout.Nooks`, `NookOf(room)`; at most one a room, puzzle rooms first), under the same cover and apart rules as a
@@ -947,7 +952,7 @@ room furnished, no kind twice without need, hints reached first, the mural's ord
 (channels, path, climb and gifts can be done, one outlet to the spring, nothing growing by the root, nobody stuck in a pit), `ChannelFlowTests` (the water's order, draining, any frame length), `ChannelWaterTests` (drawn in its groove), `WaterfallTests` (the pool held in, stone beyond the ring, the petrified key before every gate a key or a puzzle opens, the
 restored one in reach), `LivePuzzleTests`, `GardenPuzzlesTests`, `PetrifiedRestorerTests` (one at a time, only in this water),
 `GardenPuzzleServerTests` (clients solving flowers, channels and the path, a wall opened in another room), `GardenWaterfallServerTests` (a client throwing the key in gives the floor its key), `GardenManagerTests`,
-`GardenProgressTests` (any order of rooms and keys), `GardenPlayTests` (gates, fights, scenes, the save),
+`GardenProgressTests` (any order of rooms and keys), `GardenDealUpgradeTests` (an older save never locks a floor), `GardenPlayTests` (gates, fights, scenes, the save),
 `GardenGateServerTests` (loopback) and `GameServerTests.AConqueredGarden...` / `AGardensProgress...`.
 `visual-examples/lost-garden.json` films the place, `lost-garden-puzzles.json` and `lost-garden-puzzles-b.json` the
 puzzles, `garden-channels.json` the root channels dry, turning, filling and solved, `garden-falls.json` the waterfall and everything petrified, `lost-garden-gates.json` every gate, a key, a fight and the scene.

@@ -116,6 +116,9 @@ internal static class GardenPalette
     /// the middle, leaves round it.</summary>
     internal static ushort VineBlock(int row, int across) => row == 2 && across == 0 ? GateThorn : GateLeaves;
 
+    /// <summary>What the middle of a gate may hold, one block a kind of gate.</summary>
+    internal static ushort[] GateHearts => [GateLock, GateBud, GateThorn, GateSymbol];
+
     private static ushort HeartOf(GardenGateKind kind) => kind switch
     {
         GardenGateKind.Key => GateLock,

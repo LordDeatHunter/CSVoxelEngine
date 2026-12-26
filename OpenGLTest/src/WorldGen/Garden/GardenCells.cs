@@ -155,6 +155,19 @@ internal static class GardenCells
         }
     }
 
+    /// <summary>The floors with a room, its doorways or its nook in the chunk whose minimum corner is
+    /// (<paramref name="worldX0"/>, <paramref name="worldY0"/>, <paramref name="worldZ0"/>).</summary>
+    internal static HashSet<int> RoomFloorsIn(GardenSite site, int worldX0, int worldY0, int worldZ0)
+    {
+        var chunk = LocalBounds(site, worldX0, worldZ0);
+        var yHi = worldY0 + Chunk.Size - 1;
+        var floors = new HashSet<int>();
+        foreach (var space in NearSpaces(site, chunk, worldY0, yHi))
+            if (space.Kind == GardenSpaceKind.Room) floors.Add(space.Floor);
+        foreach (var nook in NearNooks(site, chunk, worldY0, yHi)) floors.Add(site.Layout.SpaceArray[nook.Room].Floor);
+        return floors;
+    }
+
     // The chunk's columns in the site's frame: the box of two opposite corners
     private static GardenBox LocalBounds(GardenSite site, int worldX0, int worldZ0)
     {

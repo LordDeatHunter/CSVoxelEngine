@@ -32,11 +32,13 @@ public sealed record GardenLink(int Index, int A, int B, GardenGateKind Kind, in
     }
 
     /// <summary>The nine cells a gate fills, in the garden's frame, bottom up; none for an open doorway.</summary>
-    public IEnumerable<(int U, int Y, int V)> GateCells
+    public IEnumerable<(int U, int Y, int V)> GateCells => Kind == GardenGateKind.Open ? [] : FrontCells;
+
+    /// <summary>The nine cells a gate would fill, whatever closes the doorway.</summary>
+    internal IEnumerable<(int U, int Y, int V)> FrontCells
     {
         get
         {
-            if (Kind == GardenGateKind.Open) yield break;
             for (var h = 1; h <= GardenConfig.GateRows; h++)
             for (var across = -1; across <= 1; across++)
             {
