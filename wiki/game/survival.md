@@ -55,7 +55,7 @@ Gear found in chests has a **rarity** and rolled bonuses, so two of the same rin
 | [Cloud boots](/game/items/cloud_boots) | one more jump in the air |
 | [Spring boots](/game/items/spring_boots) | every jump a block higher, for no stamina |
 | [Goggles](/game/items/goggles) | clear sight under water |
-| [Grappling hook](/game/items/grappling_hook) | `R` throws it; swing on the rope or pull yourself up |
+| [Grappling hook](/game/items/grappling_hook) | Hold `R` to throw it; swing on the rope or pull yourself up, release to let go |
 | [Leaf glider](/game/items/leaf_glider), [vine whip](/game/items/vine_whip) | rewards of the [Lost Garden](/game/places#lost-garden) |
 
 Most of the crafted ones need a workbench with a [King's Jaw](/game/items/kings_jaw).

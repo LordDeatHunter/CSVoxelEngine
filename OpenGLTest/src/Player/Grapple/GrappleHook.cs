@@ -8,11 +8,12 @@ using VoxelEngine.Items;
 namespace VoxelEngine.Player.Grapple;
 
 /// <summary>
-/// The local player's grappling hook, GL-free: the hook key, the hook's flight, its bite and its rope. A press of [R]
-/// throws the hook from the hand along the look; it flies out at <see cref="GrappleConfig.FlightSpeed"/> up to
+/// The local player's grappling hook, GL-free: the hook key, the hook's flight, its bite and its rope. The hook is
+/// out only while [R] is held: a press throws the hook from the hand along the look; it flies out at <see cref="GrappleConfig.FlightSpeed"/> up to
 /// its reach and bites the first cell <see cref="GrappleRules.Bites"/>, or winds back; a hook that strikes
-/// (<see cref="GrappleProfile.Strike"/>) also winds back from the first mob it meets, which it never holds. A press
-/// while it flies calls it back, and one while it holds lets go. While it holds, Space reels the rope in, speeding up toward the hook's
+/// (<see cref="GrappleProfile.Strike"/>) also winds back from the first mob it meets, which it never holds.
+/// Letting the key go calls a flying hook back and lets go of a holding one; a hook that came back on its own waits for
+/// the next press. While it holds, Space reels the rope in, speeding up toward the hook's
 /// reel speed and stopping <see cref="GrappleConfig.MinRopeBlocks"/> short of it, and crouch lets rope out up to the
 /// reach; both at once keep the rope as it is. The hook pulls loose when its block is gone or when terrain
 /// cuts the rope's straight line for <see cref="GrappleConfig.BlockedReleaseSeconds"/>. The body's swing on the rope is
@@ -73,7 +74,7 @@ public sealed class GrappleHook
     /// <paramref name="letOut"/> the keys that wind the rope in and let it out while the hook holds,
     /// <paramref name="eye"/> and <paramref name="look"/> the body's eye and unit look, <paramref name="hook"/> the worn
     /// hook (null for none, which lets go of a held or flying hook and throws nothing), <paramref name="mobs"/> the living
-    /// mobs a striking hook may meet. Returns whether a press of the hook key let go of a holding hook this frame.
+    /// mobs a striking hook may meet. Returns whether releasing the hook key let go of a holding hook this frame.
     /// </summary>
     public bool Update(float deltaTime, bool keyDown, bool reelIn, bool letOut, Vector3 eye, Vector3 look,
         GrappleProfile? hook, ChunkManager chunks, IReadOnlyList<Mob>? mobs = null)
@@ -83,12 +84,9 @@ public sealed class GrappleHook
         var hand = GrappleRules.Hand(eye);
         var pressed = keyDown && !_wasDown;
         _wasDown = keyDown;
-        var letGo = pressed && IsAttached;
-        if (pressed)
-        {
-            if (State != GrappleState.Idle) LetGo();
-            else if (hook != null && _cooldown <= 0f) Throw(hand, look, hook);
-        }
+        var letGo = !keyDown && IsAttached;
+        if (!keyDown) LetGo();
+        else if (pressed && State == GrappleState.Idle && hook != null && _cooldown <= 0f) Throw(hand, look, hook);
 
         switch (State)
         {

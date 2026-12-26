@@ -26,7 +26,7 @@ Sprinting, jumping, dodging, guarding and climbing ledges spend stamina: see [Su
 | Hotbar | `1`–`0`, or the mouse wheel |
 | Swap the held item with the offhand | `F` |
 | Drop the held item | `Q` (`Ctrl` + `Q` drops the whole stack) |
-| Grappling hook | `R` throws it, calls it back while it flies, or lets go |
+| Grappling hook | Hold `R` to throw it and hang on, release to let go |
 
 Hold right click to draw a [bow](/game/items/bow) or [slingshot](/game/items/slingshot), or to wind up a throw, and let go
 to shoot. You walk slowly and cannot sprint while drawn, and a shot let go on the move strays more the faster you go.

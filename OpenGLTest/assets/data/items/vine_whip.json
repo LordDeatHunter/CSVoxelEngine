@@ -3,7 +3,7 @@
   // used like the grappling hook (items/grappling_hook.json), reaches farther, and its tip strikes the first mob it meets:
   // a little damage and poison, and it comes back (it never holds on to a mob).
   "name": "Vine Whip",
-  "description": "[R] throws it like a grappling hook; Space pulls you up, crouch lets you down. Its thorns poison an enemy they strike and come back instead of holding on.",
+  "description": "Hold [R] to throw it like a grappling hook, release to let go; Space pulls you up, crouch lets you down. Its thorns poison an enemy they strike and come back instead of holding on.",
   "texture": "assets/textures/items/vine_whip.png",
   "rarity": "epic",
   "equip": {

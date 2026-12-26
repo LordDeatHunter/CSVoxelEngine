@@ -1,6 +1,6 @@
 {
   "title": "Swing Low",
-  "description": "Forge an iron hook from chain and a bloom, then tie it to rope at a workbench holding the King's Jaw. Wear the grappling hook in the grapple slot: [R] throws it, calls it back while it flies and lets go once it holds, with all the swing's speed. While it holds, Space pulls you up and crouch lets you down.",
+  "description": "Forge an iron hook from chain and a bloom, then tie it to rope at a workbench holding the King's Jaw. Wear the grappling hook in the grapple slot: hold [R] to throw it and hang on, and release [R] to let go with all the swing's speed. While it holds, Space pulls you up and crouch lets you down.",
   "icon": "item/grappling_hook",
   "page": "metalworks",
   "pos": [28.5, 5],

@@ -8,7 +8,7 @@ namespace VoxelEngine.Player.Grapple;
 
 /// <summary>
 /// The grappling hook's hold on the body's motion, for <see cref="PlayerPhysics"/>: the frame's input to the hook
-/// ([R] while it holds lets go, keeping the whole swing), the swing that takes the frame of a body
+/// (releasing [R] lets go, keeping the whole swing), the swing that takes the frame of a body
 /// the hook hangs or reels, the tether for frames other rules moved, and the coast after letting go in the air.
 /// Velocities are the body's whole velocity in blocks/s, read and written.
 /// </summary>
@@ -19,8 +19,8 @@ internal sealed class GrappleMotion
     public bool Coasting { get; private set; }
 
     /// <summary>
-    /// The hook's frame of input (<see cref="GrappleHook"/>): [R] throws, calls back and lets go, and while the hook holds
-    /// Space reels in and crouch lets rope out; flight lets go of it. A body in the air that lets go while the reel winds
+    /// The hook's frame of input (<see cref="GrappleHook"/>): holding [R] throws and keeps it out, releasing it calls
+    /// it back or lets go, and while the hook holds Space reels in and crouch lets rope out; flight lets go of it. A body in the air that lets go while the reel winds
     /// keeps the pull and gets a small hop on top (<see cref="GrappleConfig.ReleaseHopSpeed"/>).
     /// <paramref name="mobs"/> are the living ones a striking hook may meet.
     /// </summary>

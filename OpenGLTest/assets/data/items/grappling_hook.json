@@ -1,10 +1,10 @@
 {
-  // Grappling Hook: worn in the grapple slot of the [E] panel's Equipment page. [R] throws it along the look; it bites
-  // the first solid block within its reach and the wearer swings on the rope. [R] again calls a flying hook back, or lets
-  // go of a holding one keeping the swing's momentum; while it holds, Space reels in and crouch lets rope out
+  // Grappling Hook: worn in the grapple slot of the [E] panel's Equipment page. Holding [R] throws it along the look; it bites
+  // the first solid block within its reach and the wearer swings on the rope. Releasing [R] calls a flying hook back, or
+  // lets go of a holding one keeping the swing's momentum; while it holds, Space reels in and crouch lets rope out
   // (Player/Grapple). Better hooks only need a longer reach or a faster reel. The flying and anchored hook is models/item/grappling_hook.bbmodel.
   "name": "Grappling Hook",
-  "description": "[R] throws it, and [R] again calls it back or lets go. While it holds, Space pulls you up and crouch lets you down.",
+  "description": "Hold [R] to throw it and hang on; release [R] to let go. While it holds, Space pulls you up and crouch lets you down.",
   "texture": "assets/textures/items/grappling_hook.png",
   "rarity": "uncommon",
   "equip": { "slot": "grapple", "grapple": { "reach": 24, "reelSpeed": 15 } }
