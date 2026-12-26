@@ -2,5 +2,8 @@
   "name": "Vest",
   "order": 90,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#5E4A74",
+  "accent": "#D3C9B4",
+  "accentName": "Shirt"
 }

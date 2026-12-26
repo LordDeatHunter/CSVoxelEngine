@@ -2,5 +2,8 @@
   "name": "Sweater",
   "order": 60,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#2F6350",
+  "accent": "#E6DCC4",
+  "accentName": "Pattern"
 }

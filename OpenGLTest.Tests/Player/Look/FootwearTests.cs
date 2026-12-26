@@ -35,7 +35,7 @@ public sealed class FootwearTests
         {
             if (socks.Model is not { } model) continue;
             var shown = FacesOf(SockFit.Shown(model, SockFit.FreeFrom(look)));
-            if (CoplanarFaces.FindBetween(shown, others) is var (one, other))
+            if (CoplanarFaces.FindBetween(shown, others, touching: true) is var (one, other))
                 Assert.Fail($"{socks.Id} in {shoes}: {one} lies in the plane of {other}");
             if (CoplanarFaces.Find(shown) is var (first, second))
                 Assert.Fail($"{socks.Id}: {first} lies in the plane of {second}");

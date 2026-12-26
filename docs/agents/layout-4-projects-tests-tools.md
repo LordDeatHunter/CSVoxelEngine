@@ -824,9 +824,9 @@ tools/                                # asset generators: models, animation clip
                                       #   --preview also writes a dressed body to look at in DevStudio (never commit it); USER_TODO.md
   player_shirt_kit.py                 # what the shirts are made of: cloth painted from folds, ribs and trims, hems, sleeves and plates,
                                       #   the .bbmodel writer and the check for flickering faces; writes nothing
-  generate-player-shirts.py           # every shirt of the character look (look/shirt/<id>.json, models/player/shirt/<id>.png and
+  generate-player-shirts.py           # every shirt of the character look (look/shirt/<id>.json with its colors, models/player/shirt/<id>.png and
                                       #   .bbmodel), or only the ids named; USER_TODO.md; --check
-  generate-player-pants.py            # the character's pants and skirts (assets/models/player/pants), with player_pants_kit.py; --check
+  generate-player-pants.py            # the character's pants and skirts (models/player/pants, look/pants/<id>.json), with player_pants_kit.py; --check
   generate-player-underwear.py        # what the character wears under everything: the shirt style none (a top on a female) and the pants
                                       #   style underwear, with player_pants_kit.py; USER_TODO.md; --check
   generate-projectile-models.py       # the placeholder flight models (an item's `throwModel`): models/item/ember_shard.bbmodel and

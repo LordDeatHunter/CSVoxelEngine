@@ -1,6 +1,6 @@
 {
   // Every pants and skirt style of the character (assets/data/look/pants): a lineup of stand-ins in front of the sky, front
-  // and back, in colors, near-black and near-white, and in bronze leg armor (no skirt nor belt may show), then the skirts on
+  // and back, in colors, near-black and near-white, and in bronze leg armor (no skirt nor waistband may show), then the skirts on
   // the local player in the open desert at (384, 0) (see camel.json): walking, running, crouching, jumping, falling, in first
   // person, on a rope and riding a camel; player-skirt-swim.json has them swimming. Shots land in visual/player-pants/. Run
   // from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/player-pants.json.

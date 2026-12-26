@@ -2,5 +2,8 @@
   "name": "Button Shirt",
   "order": 40,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#8FB4D8",
+  "accent": "#C8B498",
+  "accentName": "Buttons"
 }

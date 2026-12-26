@@ -45,12 +45,12 @@ internal static class CoplanarFaces
     }
 
     /// <summary>The first of <paramref name="ones"/> that shares a plane with one of <paramref name="others"/>, whichever way the
-    /// two look, or null.</summary>
-    internal static (Face One, Face Other)? FindBetween(IReadOnlyList<Face> ones, IReadOnlyList<Face> others)
+    /// two look if <paramref name="touching"/>, or null.</summary>
+    internal static (Face One, Face Other)? FindBetween(IReadOnlyList<Face> ones, IReadOnlyList<Face> others, bool touching = false)
     {
         foreach (var one in ones)
             foreach (var other in others)
-                if (Fight(one, other, touching: true)) return (one, other);
+                if (Fight(one, other, touching)) return (one, other);
         return null;
     }
 

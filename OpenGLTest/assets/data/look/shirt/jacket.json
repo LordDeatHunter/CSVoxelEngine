@@ -2,5 +2,8 @@
   "name": "Jacket",
   "order": 100,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#7C4E30",
+  "accent": "#515762",
+  "accentName": "Shirt"
 }

@@ -1,6 +1,9 @@
 {
   "name": "Kilt",
-  "order": 7,
+  "order": 80,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#97323A",
+  "accent": "#DEC880",
+  "accentName": "Lines"
 }

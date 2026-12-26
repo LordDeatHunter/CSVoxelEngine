@@ -1,6 +1,9 @@
 {
   "name": "Shorts",
-  "order": 4,
+  "order": 50,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#C0453C",
+  "accent": "#E2DED0",
+  "accentName": "Stripe"
 }

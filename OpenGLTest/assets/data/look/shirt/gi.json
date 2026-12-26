@@ -1,0 +1,9 @@
+{
+  "name": "Gi",
+  "order": 130,
+  "paint": true,
+  "model": true,
+  "color": "#D9D3C5",
+  "accent": "#C9BDA5",
+  "accentName": "Collar"
+}

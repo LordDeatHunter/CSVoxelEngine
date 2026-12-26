@@ -26,6 +26,8 @@ BODY = {
     "ForearmL": ((-7.2, 9.2, -1.6), (-4, 15.2, 1.6)), "ForearmR": ((4, 9.2, -1.6), (7.2, 15.2, 1.6)),
 }
 SKIN_SIZE = (224, 176)
+# Where the front of the torso can bend: the axis and the places on it
+BENDS = ((1, (15, 17, 19, 21)), (0, (-2, 0, 2)))
 
 
 def _limb(u, v):
@@ -47,8 +49,9 @@ def ramp(text):
 
 
 TINT = np.array([[g, g, g] for g in (72, 94, 116, 138, 160, 182, 204, 228)], dtype=np.uint8)
+# The player's second color: pure blue, on the same scale
+ACCENT = np.array([[0, 0, g] for g in (72, 94, 116, 138, 160, 182, 204, 228)], dtype=np.uint8)
 LINEN = ramp("6f665e 8b8175 a69b8b bfb4a0 d3c9b4 e2d9c6 ede6d6 f6f1e6")
-SLATE = ramp("24262e 2d3039 383c46 444954 515762 5f6570 6e747e 7e848d")
 LEATHER = ramp("2c1c16 3f291d 553826 6e4a30 87603d a0774d b78f62 cba97c")
 BRASS = ramp("4a3518 664a20 86652c a5823a c09c4c d6b766 e8d088 f5e6b0")
 HORN = ramp("5a4a3e 786453 97816b b39c82 c8b498 d9c8ae e6d9c3 f1e8d6")
@@ -113,6 +116,26 @@ def sleeve(out, y0, y1, paint, flare=0.0, skip=""):
     top = (4 - out, -1.6 - out, 7.2 + out, 1.6 + out)
     bottom = (4 - out - flare * 0.5, -1.6 - out - flare, 7.2 + out + flare, 1.6 + out + flare)
     return block(top, bottom, y0, y1, paint, skip)
+
+
+def flap(top, bottom, y0, y1, paint):
+    """Cloth over the right thigh, top and bottom its (inner x, outer x, half depth, corner x, corner z): the two outer
+    corners are cut off, as a skirt's are."""
+    def ring(inner, outer, z, cx, cz, y):
+        return [np.array(p, dtype=float) for p in ((inner, y, -z), (outer - cx, y, -z), (outer, y, cz - z), (outer, y, z - cz),
+                                                   (outer - cx, y, z), (inner, y, z))]
+    high, low = ring(*top, y1), ring(*bottom, y0)
+    faces = [Face([high[(i + 1) % 6], high[i], low[i], low[(i + 1) % 6]], paint) for i in range(6)]
+    inner, outer, z = bottom[:3]
+    faces.append(Face([(outer, y0, -z), (inner, y0, -z), (inner, y0, z), (outer, y0, z)], paint, low))
+    return faces
+
+
+def slanted(outline, degrees, z0, z1, paint):
+    """A plate whose cloth, and so its texture, runs at an angle to the upright."""
+    angle = math.radians(degrees)
+    c, s = math.cos(angle), math.sin(angle)
+    return turned(plate([(x * c + y * s, y * c - x * s) for x, y in outline], z0, z1, paint), degrees, "z", (0, 0, 0))
 
 
 def plate(outline, z0, z1, paint, skip=""):
@@ -345,7 +368,8 @@ def _triangles(points, normal):
                 break
             if bend < 0:
                 continue
-            inside = any(all(cross(flat[p], flat[q], flat[o]) * turn > 1e-9 for p, q in ((i, j), (j, m), (m, i)))
+            # A point on the rim of the ear counts too: the outline comes back to it from the other side
+            inside = any(all(cross(flat[p], flat[q], flat[o]) * turn > -1e-9 for p, q in ((i, j), (j, m), (m, i)))
                          for o in left if o not in (i, j, m))
             if not inside:
                 found.append((i, j, m))
@@ -354,6 +378,36 @@ def _triangles(points, normal):
         else:
             raise ValueError("an outline crosses itself")
     return found + [tuple(left)]
+
+
+def _cut(polygon, axis, at):
+    """The parts of a polygon of (place, uv) to either side of the plane where an axis is at."""
+    low, high = [], []
+    for (p, puv), (q, quv) in zip(polygon, polygon[1:] + polygon[:1]):
+        a, b = p[axis] - at, q[axis] - at
+        if a <= 1e-6:
+            low.append((p, puv))
+        if a >= -1e-6:
+            high.append((p, puv))
+        if min(a, b) < -1e-6 and max(a, b) > 1e-6:
+            share = a / (a - b)
+            middle = (p + (q - p) * share, tuple(s + (e - s) * share for s, e in zip(puv, quv)))
+            low.append(middle)
+            high.append(middle)
+    return [part for part in (low, high) if len(part) > 2 and any(abs(p[axis] - at) > 1e-6 for p, _ in part)]
+
+
+def bendable(polygon):
+    """A polygon of the torso's front cut along the rows and columns where the cloth bends over a bust (BENDS), so that every
+    face beside it has the same points on their shared edge. Rows first: a flared face's texture runs level."""
+    if min(p[2] for p, _ in polygon) >= 0:
+        return [polygon]
+    pieces = [polygon]
+    for axis, places in BENDS:
+        for at in places:
+            pieces = [part for piece in pieces for part in _cut(piece, axis, at)]
+    fans = [[[piece[0], piece[i - 1], piece[i]] for i in range(2, len(piece))] if len(piece) > 4 else [piece] for piece in pieces]
+    return [face for fan in fans for face in fan]
 
 
 def _pack(sizes):
@@ -403,6 +457,8 @@ def model(name, parts):
                 points = [(p, (u + wide * np.dot(p - tl, across) / np.dot(across, across),
                                v + tall * np.dot(p - tl, down) / np.dot(down, down))) for p in face.outline]
                 pieces = [[points[i] for i in three] for three in _triangles(face.outline, face.normal)]
+            if part == "Torso":
+                pieces = [bent for piece in pieces for bent in bendable(piece)]
             for k, piece in enumerate(pieces):
                 ids = []
                 for at, uv in piece:
