@@ -23,12 +23,13 @@ internal static class BeardPose
     private const float LiftShare = 0.5f;
 
     /// <summary>The turn (radians, about the head's side axis, positive forward) of the beard against a head pitched by
-    /// <paramref name="headPitch"/> (positive up) and turned by <paramref name="headYaw"/> off the body.</summary>
-    internal static float Swing(float headPitch, float headYaw)
+    /// <paramref name="headPitch"/> (positive up) and turned by <paramref name="headYaw"/> off the body, whose chest stands out by
+    /// <paramref name="chestDepth"/> (blocks).</summary>
+    internal static float Swing(float headPitch, float headYaw, float chestDepth)
     {
         // How far before the neck the hinge is, along the way the head is turned
         var reach = -Hinge.Z * MathF.Cos(headPitch) - (Hinge.Y - NeckY) * MathF.Sin(headPitch);
-        var chest = (ChestReach + HalfWidth * MathF.Abs(MathF.Sin(headYaw))) / MathF.Max(0.5f, MathF.Cos(headYaw));
+        var chest = (ChestReach + chestDepth + HalfWidth * MathF.Abs(MathF.Sin(headYaw))) / MathF.Max(0.5f, MathF.Cos(headYaw));
         var clear = MathF.Asin(Math.Clamp((chest - reach) / Length, 0f, 1f));
         return MathF.Max(clear, headPitch * LiftShare) - headPitch;
     }

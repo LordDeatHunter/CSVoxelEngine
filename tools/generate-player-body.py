@@ -5,8 +5,8 @@ pivot that turns inside the wider segment above it, so no two parts ever share a
 head's neck is a faceted ball about its pivot for the same reason.
 Every face of the original boxes keeps its rectangle in the 224x176 skin (RECTS), because the clothes are painted in the same
 layout: a rounded joint folds back over the rows next to it.
-The skin is drawn in grays, which take the character's skin color (160 is the color itself); the underclothes are kept slightly
-off gray. The head has no features: the eyes, the nose, the mouth and the ears are styles (generate-player-faces.py).
+The skin is drawn in grays, which take the character's skin color (160 is the color itself). It is bare: the underwear is a
+style, and so are the features of the head (generate-player-faces.py).
 
     python -I tools/generate-player-body.py [--check]
 --check writes nothing and fails when a committed file differs.
@@ -268,8 +268,6 @@ def project(body):
 
 SKIN = (70, 92, 112, 130, 146, 160, 176, 194, 214)
 BASE = SKIN.index(160)
-TANK = ((112, 108, 104), (146, 141, 134), (172, 167, 158), (194, 189, 179), (212, 208, 198), (228, 225, 216))
-SHORTS = ((62, 66, 76), (80, 85, 97), (97, 103, 116), (114, 120, 133), (132, 138, 150))
 
 NORMALS = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0)}
 
@@ -365,29 +363,11 @@ def step(ramp, middle, value, spread=2):
 
 
 def body_ink(part, side, seed):
-    """Skin, with the tank top and the shorts over it."""
+    """Plain skin: the underwear is a style of its own (generate-player-underwear.py)."""
     def ink(p, column, row, columns, rows):
-        x, y = abs(p[0]), p[1]
         value = shade(part, side, p, column, row, seed)
-        if part == "Torso":
-            if side == "down" or y < 12.75:
-                return SHORTS[1] if side == "down" else step(SHORTS, 3 if y > 12.5 else 2, value, 1)
-            # The tank: straps over the shoulders, a round neck, deep arm holes
-            neck = 19.6 + 1.3 * min(1, x / 1.7) ** 3 if side == "north" else 20.6 + 0.6 * min(1, x / 1.7) ** 3
-            cut = {"north": x > 3.1 and y > 18.6, "south": x > 3.1 and y > 18.8, "up": not 1.6 < x < 3.1}.get(side, y > 18.4)
-            inside = not cut and (side == "up" or side in ("east", "west") or x > 1.7 or y < neck)
-            if inside:
-                hem = side in ("north", "south") and (abs(x - 1.7) < 0.25 and y > 20.9 or x < 1.7 and neck - y < 0.3) \
-                    or side in ("east", "west") and y > 18.1 or side in ("north", "south") and x > 2.85 and y > 18.6
-                fold = 0.65 * patches(column + row * 0.3, row * 0.35, seed + 9, 3.6) - (0.8 if y < 13.0 else 0)
-                return step(TANK, 2 if hem else 4, value * 0.8 + fold, 2)
-        if part.startswith("Thigh") and y > 8.4:
-            fold = 0.7 * patches(column + row * 0.4, row * 0.5, seed + 5, 3.4)
-            return step(SHORTS, 1 if y < 8.7 else 3, value * 0.8 + fold, 1 if y < 8.7 else 2)
-        if part.startswith("Thigh") and y > 8.0:
-            value -= 1
-        if part.startswith(("UpperArm", "Thigh")) and side == "down":
-            # Its rim is all that shows, at a bent joint: in the shade of the limb around it
+        if part.startswith(("Torso", "UpperArm", "Thigh")) and side == "down":
+            # Its rim is all that shows, between the legs or at a bent joint: in the shade of what is around it
             return SKIN[BASE]
         return step(SKIN, BASE, value, 3)
     return ink

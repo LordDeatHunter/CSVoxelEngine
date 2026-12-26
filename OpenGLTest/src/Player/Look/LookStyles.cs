@@ -11,6 +11,10 @@ public static class LookStyles
     // Shown for a piece whose file names no color
     private static readonly Rgba Undyed = new(LookTint.NeutralGray, LookTint.NeutralGray, LookTint.NeutralGray);
 
+    // What is worn under everything else, by its slot
+    private const string BareChest = "none";
+    private const string Underpants = "underwear";
+
     private static LookStyle[][] _bySlot = [];
 
     internal static void Publish(LookStyle[][] bySlot) => _bySlot = bySlot;
@@ -24,6 +28,16 @@ public static class LookStyles
     {
         var style = Find(slot, look.Style(slot)) ?? Find(slot, PlayerLook.Default.Style(slot))
             ?? throw new InvalidOperationException($"No default {slot} style is loaded.");
+        return look.Body == BodyType.Female && style.Female is { } female ? female : style;
+    }
+
+    /// <summary>What <paramref name="look"/> wears in <paramref name="slot"/> under its clothes, whatever those are: the shorts
+    /// everyone has on, and a female character's top. Null for a slot with nothing under it.</summary>
+    public static LookStyle? Underwear(PlayerLook look, LookSlot slot)
+    {
+        var id = slot switch { LookSlot.Shirt => BareChest, LookSlot.Pants => Underpants, _ => null };
+        if (id == null) return null;
+        var style = Find(slot, id) ?? throw new InvalidOperationException($"The {slot} style '{id}' is not loaded.");
         return look.Body == BodyType.Female && style.Female is { } female ? female : style;
     }
 
@@ -44,6 +58,9 @@ public static class LookStyles
     /// accent.</summary>
     public static (Rgba Main, Rgba? Accent) ColorsOf(PlayerLook look, LookSlot slot) =>
         (ColorOf(look, LookColors.MainOf(slot)), LookColors.AccentOf(slot) is { } accent ? ColorOf(look, accent) : null);
+
+    /// <summary>The colors <paramref name="style"/> comes in.</summary>
+    internal static (Rgba Main, Rgba? Accent) OwnColors(LookStyle style) => (style.Color ?? Undyed, style.Accent);
 
     private static LookStyle? Find(LookSlot slot, string id) => Array.Find(_bySlot[(int)slot], style => style.Id == id);
 }

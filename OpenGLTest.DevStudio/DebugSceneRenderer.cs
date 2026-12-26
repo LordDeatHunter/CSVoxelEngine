@@ -181,7 +181,7 @@ public sealed class DebugSceneRenderer : IDisposable
         var backOffset = firstPerson ? player.FirstPersonBack : 0f;
         BindWorldTextures();
         BindArray(0, Figure.Skin);
-        Figure.Drape(player, bodyPitch);
+        Figure.Drape(player, bodyPitch, ArmorLook.None);
         var clearance = firstPerson
             ? NeckClearance.Shift(player, viewProj, eyePos, bodyYaw, bodyPitch, backOffset)
             : Vector3.Zero;
@@ -524,7 +524,7 @@ public sealed class DebugSceneRenderer : IDisposable
         PlayerModel player, float backOffset, Vector3 clearance = default)
     {
         var model = NeckClearance.Apply(part, player.GetPartMatrix(part, eyePos, yaw, pitch, backOffset), clearance);
-        if (_figures.Body.TryGetValue(part, out var body)) Draw(body, model, viewProj);
+        if (_figures.BodyOf(Figure, part, ArmorLook.None) is { } body) Draw(body, model, viewProj);
         _world.SetUniform(_locAlphaCutoff, PlayerFigure.HoleAlpha);
         foreach (var layer in Figure.Layers)
         {

@@ -100,6 +100,19 @@ public sealed class PlayerRig
         internal Vector3 Offset;
         public Vector3 Min, Max;
         public UvRect?[] Faces = new UvRect?[6];
+
+        /// <summary>Its faces as polygons about the part's pivot, whether it is a box or a mesh.</summary>
+        internal IEnumerable<BbmodelGeometry.Face> Outline()
+        {
+            if (Polygons != null)
+                return Polygons.Select(face => face with { Positions = Array.ConvertAll(face.Positions, point => point + Offset) });
+            return Enumerable.Range(0, Faces.Length).Where(side => Faces[side] != null).Select(side =>
+            {
+                var uvs = new Vector2[4];
+                Faces[side]!.Value.CornersTo(uvs);
+                return new BbmodelGeometry.Face(Array.ConvertAll(Chunk.CubeFaces[side].face, corner => Min + corner * (Max - Min)), uvs, side);
+            });
+        }
     }
 
     /// <summary>Steve with two-segment limbs, matching the historical hardcoded model.</summary>

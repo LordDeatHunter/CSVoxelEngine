@@ -120,7 +120,7 @@ internal sealed class PlayerPasses : IDisposable
     /// again on the way out.</summary>
     internal void DrawPart(string part, ArmorLook armor, PlayerFigure figure)
     {
-        if (Figures.Body.TryGetValue(part, out var body)) body.Render();
+        Figures.BodyOf(figure, part, armor)?.Render();
         foreach (var layer in figure.Layers)
             if (layer.Slot != LookSlot.Eyewear) DrawLayer(layer, part, armor, figure);
         if (!armor.IsNone) DrawArmor(part, armor, figure);
@@ -177,7 +177,7 @@ internal sealed class PlayerPasses : IDisposable
         {
             // Bound per remote: the previous held item left its texture on unit 0
             var figure = Figures.Of(remote.Id, remote.Look);
-            figure.Drape(remote.Model, remote.Pitch);
+            figure.Drape(remote.Model, remote.Pitch, remote.Armor);
             Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
             var light = _owner.LightAt(remote.Eye);
             // An affected player is tinted like an affected mob
@@ -278,7 +278,7 @@ internal sealed class PlayerPasses : IDisposable
         BlendCharacters(true);
 
         var figure = LocalFigure;
-        figure.Drape(player, camera.Pitch);
+        figure.Drape(player, camera.Pitch, LocalArmor);
         Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
 
         var armor = LocalArmor;

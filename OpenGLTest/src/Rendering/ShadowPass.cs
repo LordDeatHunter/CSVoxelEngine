@@ -279,7 +279,7 @@ internal sealed class ShadowPass
         if (player != null && camera != null)
         {
             Units.BindUnit(0, TextureTarget.Texture2DArray, Players.LocalFigure.Skin);
-            Players.LocalFigure.Drape(player, camera.Pitch);
+            Players.LocalFigure.Drape(player, camera.Pitch, Players.LocalArmor);
             foreach (var part in PlayerModel.AllParts)
                 DrawPlayerPartShadow(player, part, camera);
             Players.Gliders.RenderShadow(camera, player);

@@ -31,6 +31,17 @@ public sealed class HairSwingTests
 
     public static TheoryData<string> MotionNames => [.. Motions.Keys];
 
+    public static TheoryData<string, int> MotionsAndBusts
+    {
+        get
+        {
+            var data = new TheoryData<string, int>();
+            foreach (var motion in Motions.Keys)
+                for (var bust = 0; bust <= PlayerLook.MaxBust; bust++) data.Add(motion, bust);
+            return data;
+        }
+    }
+
     private static IEnumerable<(string Style, string Part, PlayerRig.RigPart Shape)> HangingHair() =>
         from style in LookStyles.In(LookSlot.Hair)
         where style.Model != null
@@ -39,12 +50,12 @@ public sealed class HairSwingTests
         select (style.Id, part.Key, part.Value);
 
     // The motion under way with the head turned off the body and looking up or down
-    private static IEnumerable<(PlayerModel Model, float Yaw, float Pitch)> Looks(string motion)
+    private static IEnumerable<(PlayerModel Model, float Yaw, float Pitch)> Looks(string motion, TorsoShape torso = default)
     {
         foreach (var turn in new[] { -40f, 0f, 40f })
         for (var pitch = MathUtils.PitchMinDegrees; pitch <= MathUtils.PitchMaxDegrees; pitch += 11f)
         {
-            var model = new PlayerModel { BodyYawLags = true };
+            var model = new PlayerModel { BodyYawLags = true, TorsoShape = torso };
             model.SetLook(-90f, pitch);
             for (var i = 0; i < 40; i++) Motions[motion](model);
             model.SetLook(-90f + turn, pitch);
@@ -54,12 +65,13 @@ public sealed class HairSwingTests
     }
 
     [Theory]
-    [MemberData(nameof(MotionNames))]
-    public void HangingHairStaysOutOfTheTorso(string motion)
+    [MemberData(nameof(MotionsAndBusts))]
+    public void HangingHairStaysOutOfTheTorso(string motion, int bust)
     {
+        var torso = new TorsoShape(BodyType.Female, bust);
         var hair = HangingHair().ToArray();
         Assert.NotEmpty(hair);
-        foreach (var (model, yaw, pitch) in Looks(motion))
+        foreach (var (model, yaw, pitch) in Looks(motion, torso))
         {
             Matrix4x4.Invert(model.GetPartMatrix("Torso", Eye, yaw, pitch), out var toTorso);
             foreach (var (style, part, shape) in hair)
@@ -69,7 +81,8 @@ public sealed class HairSwingTests
                 {
                     var at = Vector3.Transform(point, place);
                     var isInside = MathF.Abs(at.X) < PlayerRig.TorsoWidth / 2f && at.Y < PlayerRig.TorsoHeight
-                                   && MathF.Abs(at.Z) < PlayerRig.TorsoDepth / 2f;
+                                   && at.Z < PlayerRig.TorsoDepth / 2f
+                                   && at.Z > -PlayerRig.TorsoDepth / 2f - torso.SwellAt(at.X, at.Y + PlayerRig.HipY);
                     Assert.False(isInside, $"{style}: {part} is in the torso at {at}, looking {pitch} up and {yaw + 90f} aside");
                 }
             }

@@ -108,7 +108,7 @@ internal sealed class BodyPartMatrices
         var headNod = 0.06f * _model.Eating.Bite + WrapNod * _model.Wrap.Weight;
         Matrix4x4 Head() => HeadFrame(headNod);
         Matrix4x4 Beard() =>
-            Matrix4x4.CreateFromAxisAngle(swingAxis, BeardPose.Swing(headPitch + mods.HeadPitch - headNod, mods.HeadYaw))
+            Matrix4x4.CreateFromAxisAngle(swingAxis, BeardPose.Swing(headPitch + mods.HeadPitch - headNod, mods.HeadYaw, _model.TorsoShape.ChestDepth))
             * Matrix4x4.CreateTranslation(BeardPose.Hinge - Pivot("Head")) * Head();
 
         // The arm's two frames: the base flexion and yaw, then the pose-specific overlays.
@@ -149,6 +149,10 @@ internal sealed class BodyPartMatrices
             var slotTwist = _model.ArmsSwapped ? -mods.TorsoYaw : mods.TorsoYaw;
             if (authored > 0f && slotTwist != 0f)
                 upper = LimbFrames.FrameOf(Matrix4x4.CreateFromQuaternion(upper) * Matrix4x4.CreateRotationY(-slotTwist * authored));
+            // The bow's hands stay on the arrow's line: that hold keeps clear by its elbow (BowPose.ApplyArm)
+            ChestClearance.Apply(_model.TorsoShape, pivot - Pivot("Torso") + _model.ShoulderPull(side > 0f),
+                Pivot(side > 0f ? "ForearmR" : "ForearmL") - pivot, fore, _model.HandDepth(), _model.ForearmHalfWidth(),
+                1f - bow.BodyWeight(), ref upper);
         }
 
         // A bow's hold: the slot's fist is put on its place on the arrow's line, worked out in the world and brought

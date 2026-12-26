@@ -24,6 +24,8 @@ internal sealed class PlayerFigure : IDisposable
 
     private readonly GL _gl;
     private readonly PlayerRig _body;
+    private readonly TorsoShape _shape;
+    private readonly Mesh _torso;
     private readonly List<SkirtMesh> _skirts = [];
 
     /// <summary>What the figure was built from.</summary>
@@ -38,10 +40,13 @@ internal sealed class PlayerFigure : IDisposable
     /// <summary>The head and the hanging parts (<see cref="PlayerModel.HeadParts"/>) this character's styles have.</summary>
     internal string[] HeadParts { get; }
 
-    internal PlayerFigure(GL gl, PlayerRig body, PlayerLook look, Func<LookStyle, PlayerLook, StyleMeshes> meshesOf, bool srgb)
+    internal PlayerFigure(GL gl, PlayerRig body, PlayerLook look, Func<TorsoShape, Mesh> torsoOf,
+        Func<LookStyle, PlayerLook, StyleMeshes> meshesOf, bool srgb)
     {
         _gl = gl;
         _body = body;
+        _shape = TorsoShape.Of(look);
+        _torso = torsoOf(_shape);
         Look = look;
         Skin = TextureLoader.Upload(gl, LookSkin.Paint(body, look), body.TextureWidth, body.TextureHeight, srgb);
         var layers = new List<Layer>();
@@ -68,14 +73,20 @@ internal sealed class PlayerFigure : IDisposable
         return shared with { Parts = new Dictionary<string, Mesh>(shared.Parts) { [SkirtDrape.Part] = skirt.Mesh } };
     }
 
-    /// <summary>Lays a skirt over the legs of <paramref name="model"/>, looking at <paramref name="pitchDeg"/>. Every pass calls it
+    /// <summary>Lays what hangs loose on <paramref name="model"/>, looking at <paramref name="pitchDeg"/> in
+    /// <paramref name="armor"/>, over the body: a skirt over the legs, hair and a beard before the chest. Every pass calls it
     /// before it draws the parts; one that does not shows the cloth as it was last laid, at first over straight legs.</summary>
-    internal void Drape(PlayerModel model, float pitchDeg)
+    internal void Drape(PlayerModel model, float pitchDeg, ArmorLook armor)
     {
+        model.TorsoShape = armor.Covers("Torso") ? default : _shape;
         if (_skirts.Count == 0) return;
         var drape = model.GetSkirtDrape(pitchDeg);
         foreach (var skirt in _skirts) skirt.Lay(_body, drape);
     }
+
+    /// <summary>The torso under <paramref name="armor"/>: this character's own, or under a chest piece the one every piece is made
+    /// to fit.</summary>
+    internal Mesh Torso(ArmorLook armor, Mesh modeled) => armor.Covers("Torso") ? modeled : _torso;
 
     /// <summary>What <paramref name="layer"/> shows on <paramref name="part"/> under <paramref name="armor"/>, null for nothing:
     /// what <see cref="Shows"/>, and under a cap what of the hair hangs out below it, unless it is a hood, and what of the

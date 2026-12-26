@@ -68,11 +68,11 @@ internal sealed class CharacterFigureRenderer(GL gl, UIRenderer ui)
 
     private void DrawParts(PlayerFigures figures, PlayerFigure figure, PlayerModel model, in Matrix4x4 toCanvas)
     {
-        figure.Drape(model, 0f);
+        figure.Drape(model, 0f, ArmorLook.None);
         foreach (var part in PlayerModel.AllParts)
         {
             var matrix = model.GetPartMatrix(part, Eye, FacingYaw, 0f) * toCanvas;
-            if (figures.Body.TryGetValue(part, out var body)) ui.DrawMesh(body, matrix, Rgba.White, figure.Skin, srgb: true);
+            if (figures.BodyOf(figure, part, ArmorLook.None) is { } body) ui.DrawMesh(body, matrix, Rgba.White, figure.Skin, srgb: true);
             foreach (var layer in figure.Layers)
                 if (layer.Meshes.Parts.TryGetValue(part, out var mesh)) ui.DrawMesh(mesh, matrix, Rgba.White, layer.Texture, srgb: true);
         }
