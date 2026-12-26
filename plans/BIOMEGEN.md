@@ -25,6 +25,7 @@ Also done: the temperate uplands (double hills and earth pillars, `WorldGen/Upla
 invariant 20).
 Also done: irregular rivers (width, pools, meanders, braids) and the winding lakes (`WorldGen/Water/`,
 §6 Water, invariant 21).
+Also done: river mouths, every river that reaches a coast cut through the beach into the sea (§6 Water, invariant 25).
 Also done: the rock-sided land: lifted land (§6 step 2b) and the karst islets (§6 step 5, invariant 22).
 Also done: the desert rock formations (buttes, slender and great arches, wave rock, cave rocks; `WorldGen/DesertRocks/`,
 documented under "Desert rock formations" in `docs/agents/biomes.md`, §11).
@@ -35,7 +36,7 @@ Also done: the lifted land's battered walls, a 0-4 block sloped rock face varyin
 Also done: the mega arches' per-site variety (any heading, wandering legs of uneven thickness and spacing, a stepped
 and sloping deck, per-span rise and soffit, five top profiles, a spire leg at either end) and their vines on mild, moist
 sites (documented under "Mega arches" in `docs/agents/biomes.md`, §11).
-Last updated 2026-12-20.
+Last updated 2026-12-26.
 
 ## In progress
 
@@ -706,6 +707,9 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
   (chance 0.9) past 1100 blocks from the origin, half length 280..700, half width 26..62 (x0.45..1.5 along, bays
   x(1 +- 0.35)), depth 14..30, up to two arms, laid 12 ways for the highest flanks; water at `SeaLevel`, a flank of
   `0.6 + 0.011 d` per block out to 110 blocks. See `docs/agents/biomes.md` "Big water".
+  River mouths (`RiverMouth`): over ocean weight 0.2..0.35 the river's mask noise is raised by up to 0.3 and its carve
+  strength x3; its width grows to x1.6 by 0.42; the carve runs on in ocean columns and fades out over 0.5..0.62. A raised
+  river's reference eases to the sea level over 0.1..0.32.
   Pond islands: ponds of size >= 0.35, chance 0.7, radius 0.18..0.3 of the pond's, cresting 2..5 over it. Waterfalls:
   one 64-block cell, 3 candidate points, reach 30, drop 8..48, width 2..3 (narrowed to fit), slot <= 14 + overshoot 2,
   no cold (> 0.3), desert, Charred or province >= `WaterfallMaxProvince 0.4`; about 16 per 7680^2 blocks at the default seed, most off coastal bluffs and river
@@ -1227,6 +1231,11 @@ Grep `Biome\.` to confirm; at time of writing:
    the range profile, the rock tower verdicts and `WildFreeLandHeight` (which leaves out this term and the lifted land),
    so it never recurses; every feature that must keep off a massif asks `IsNear`, one way. No massif column has ocean
    weight; every tarn water column is below its surface and each dry 4-neighbor stands at or above it (`WildMassifsTests`).
+25. **A river at the coast line reaches the sea.** `RiverMouth`'s width, mask and strength are the exact identity at an
+   ocean weight up to `MouthStart` and in a Legacy world (its climb at an ocean weight of 0), and grow seaward up to
+   `MouthSeaStart`, so a channel that is wet where the ocean
+   biome begins stays wet through the beach; past the line the carve only lowers ground and no lake is sampled. Anything
+   new that raises an ocean column near land must refuse `WaterBodies.InRiverMouth` (`RiverMouthTests`).
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1454,6 +1463,10 @@ unchanged); 23 of 300 random chunk columns changed.
   walls that the range terrain makes bare rock stay bare, so a gorge through an extreme range has striped rock walls
   rather than forest.
 
+* **River mouths re-lay the coasts where a river arrives** (`RiverMouth`): a Dynamic save made before them regenerates its
+  unmodified chunks with the channel cut through the beach, while a chunk saved with an edit keeps its old strip of beach
+  and can still dam the mouth or show a seam. About 7 % of the dry beach columns became channel in a numeric model of the coasts.
+  Legacy is untouched, so its rivers still stop at the beach.
 * **Charred lava rivers re-lay the volcanic province** (`WaterBodies.IsLavaRiver`): rivers used to dry out before the
   Charred line (the retired `CharredRiverGate`), so a Dynamic save made before them regenerates its unmodified
   Charred and fringe chunks with the river channels, valleys and lava, and its snow line thins out across the

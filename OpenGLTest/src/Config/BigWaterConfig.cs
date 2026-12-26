@@ -2,9 +2,9 @@ namespace VoxelEngine.Config;
 
 /// <summary>
 /// Tuning of the Dynamic world's larger water: the big river stretches (<c>WorldGen/Water/BigRivers</c>), the irregular
-/// width, depth, meanders and braids of every river (<c>RiverShape</c>), the winding lakes (<c>WindingLakes</c>), the islands
-/// of the larger ponds (<c>LakeIslands</c>) and the waterfalls that pour off a cliff into a lake, a river or the sea
-/// (<c>WaterfallSites</c>, <c>WaterfallStamp</c>). A Legacy world reads none of it.
+/// width, depth, meanders and braids of every river (<c>RiverShape</c>), its mouth (<c>RiverMouth</c>), the winding
+/// lakes (<c>WindingLakes</c>), the islands of the larger ponds (<c>LakeIslands</c>) and the waterfalls that pour off a
+/// cliff into a lake, a river or the sea (<c>WaterfallSites</c>, <c>WaterfallStamp</c>). A Legacy world reads none of it.
 /// </summary>
 public static class BigWaterConfig
 {
@@ -45,6 +45,22 @@ public static class BigWaterConfig
     public const float BraidThreshold = 0.38f;
     public const float BraidFull = 0.58f;
     public const float BraidCrest = 2f;
+
+    // --- River mouths (RiverMouth) ---
+    // Across the coast belt (folded ocean weight MouthStart..MouthEnd, full just at the coast line OceanShoreWeight) a river
+    // gathers for the sea: its rarity noise is raised by up to MouthMaskOpening, its carve cut MouthStrength times as
+    // strongly (never past its bed) and its channel widened to MouthWidthScale times by MouthWidthEnd, where the beach goes
+    // under the water. Each grows seaward, so a channel that is wet at the coast line stays wet through the beach. The carve
+    // then fades out on the sea floor over MouthSeaStart..MouthSeaEnd, below the last weight a beach can stand dry at.
+    // More opening or strength reaches further inland and cuts more coves into the beaches.
+    public const float MouthStart = 0.2f;
+    public const float MouthEnd = 0.35f;
+    public const float MouthMaskOpening = 0.3f;
+    public const float MouthStrength = 3f;
+    public const float MouthWidthScale = 1.6f;
+    public const float MouthWidthEnd = 0.42f;
+    public const float MouthSeaStart = 0.5f;
+    public const float MouthSeaEnd = 0.62f;
 
     // --- Winding lakes (WindingLakes) ---
     // One candidate per WindingLakeCellBlocks cell (WindingLakeChance), kept off the spawn (WindingLakeSpawnClear),

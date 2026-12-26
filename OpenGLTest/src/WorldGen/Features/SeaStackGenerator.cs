@@ -44,6 +44,8 @@ public static class SeaStackGenerator
             // The archipelago shelf lays a whole chain in the shallow band; it grows no land, so no stack
             // stands on it. Decided at the site's center, so a stack is whole or absent.
             if (dynamic && ArchipelagoShelf.Weight(centerX, centerZ) > 0f) continue;
+            // Nor in a river's mouth, which it would dam
+            if (dynamic && WaterBodies.InRiverMouth(centerX, centerZ)) continue;
             var tapered = dynamic
                 ? top - IrregularDrop(cellX, cellZ, dx, dz)
                 : top - (int)MathF.Sqrt(distanceSquared);

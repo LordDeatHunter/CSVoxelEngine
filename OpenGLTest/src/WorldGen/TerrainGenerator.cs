@@ -457,7 +457,7 @@ public static class TerrainGenerator
         // (their factories never reach a great lake through it), and so do the great lakes, which it yields to
         if (valley)
             forestHeight = WaterBodies.WithRiverValley(worldX, worldZ, forestHeight, desertWeight,
-                out riverClimb);
+                oceanWeight, out riverClimb);
         // Wild massifs (Ranges) lift both profiles toward one surface after the valley, so a river reaching one dries
         // into a wash (its lowland reads this forest height) and no valley presses into a tarn's lip; the identity off
         // every massif. Their verdicts measure the land without them (wild: false)
@@ -703,6 +703,9 @@ public static class TerrainGenerator
                     WaterBodies.SampleSurfaceWater(worldX, worldZ, oceanWeight, out lakeWeight, out lakeSurface,
                         out lakeFloor, out riverWeight, out riverLevel, out riverBank, out ravineGuard, out lavaLake,
                         out riverReach);
+                else if (biome == Biome.Ocean)
+                    // A river runs on through the beach into the sea; a lake by the shore keeps its banks
+                    riverWeight = WaterBodies.SeaChannel(worldX, worldZ, oceanWeight);
 
                 if (lakeWeight > 0f)
                 {
@@ -716,13 +719,15 @@ public static class TerrainGenerator
                 if (riverWeight > 0f)
                 {
                     var lowland = WaterBodies.RiverLowland(forestHeight, riverLevel);
-                    var river = riverWeight * gate * lowland * riverClimb;
+                    var river = RiverMouth.Strength(riverWeight * gate * lowland * riverClimb, oceanWeight);
                     // A river through a wetland stays a marsh channel, never deeper than the marsh's own pools
-                    var riverBed = riverLevel - BigRivers.BedDepth(worldX, worldZ);
+                    var riverBed = riverLevel - BigRivers.BedDepth(worldX, worldZ, RiverMouth.Share(oceanWeight));
                     if (wetland > 0f)
                         riverBed = MathF.Max(riverBed, WorldGenerationConfig.SeaLevel - WetlandConfig.MaxPoolDepth);
+                    var carved = MathUtils.Lerp(heightF, riverBed, river);
+                    // The sea's floor may lie deeper than the river's bed: past the coast line the channel only digs
                     if (river > 0f)
-                        heightF = MathUtils.Lerp(heightF, riverBed, river);
+                        heightF = biome == Biome.Ocean ? MathF.Min(heightF, carved) : carved;
                 }
 
                 waterLevel[i] = WaterBodies.WaterLevelFor(biome, gate, riverWeight, riverLevel, lakeWeight,

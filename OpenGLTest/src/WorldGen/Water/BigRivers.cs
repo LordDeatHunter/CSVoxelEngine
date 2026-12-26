@@ -56,15 +56,16 @@ internal static class BigRivers
 
     /// <summary>How deep under its level the river's bed is cut at (x, z): the grade's depth scaled by the pools along
     /// the course (<see cref="RiverShape.DepthScale"/>), and lifted over the level where a braid island rises out of a
-    /// wide channel (<see cref="RiverShape.BraidRise"/>; negative there, so the island's top stands dry). Exactly
+    /// wide channel (<see cref="RiverShape.BraidRise"/>; negative there, so the island's top stands dry), sinking again by
+    /// <paramref name="mouth"/> (<see cref="RiverMouth.Share"/>) so none stands in a river's mouth. Exactly
     /// <see cref="WorldGenerationConfig.RiverBedDepth"/> in a Legacy world.</summary>
-    internal static float BedDepth(float x, float z)
+    internal static float BedDepth(float x, float z, float mouth = 0f)
     {
         var grade = Grade(x, z);
         var depth = MathUtils.Lerp(WorldGenerationConfig.RiverBedDepth, BigWaterConfig.BigRiverBedDepth, grade)
                     * RiverShape.DepthScale(x, z);
         var share = ChannelWidthAt(x, z, grade) / WorldGenerationConfig.RiverWidth;
-        var braid = RiverShape.BraidRise(x, z, share);
+        var braid = RiverShape.BraidRise(x, z, share) * (1f - mouth);
         return braid > 0f ? MathUtils.Lerp(depth, -BigWaterConfig.BraidCrest, braid) : depth;
     }
 }

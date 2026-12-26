@@ -73,6 +73,7 @@ internal static class CoastFeatures
         if (BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _) > CoastConfig.FeatureMaxOceanWeight) return null;
         // The archipelago shelf is a wadeable chain of its own; keep it open like the sea stacks do
         if (ArchipelagoShelf.Weight(x, z) > 0f) return null;
+        if (MeetsRiverMouth(x, z)) return null;
         var margin = CoastConfig.FeatureMargin;
         if (FeatureExclusion.Intersects(x - margin, z - margin, x + margin, z + margin)) return null;
         // A mega arch stands here already
@@ -80,6 +81,16 @@ internal static class CoastFeatures
 
         var land = CoastShores.LandBiomeAt(x, z);
         return new CoastFeatureSite(x, z, KindFor(land, SplitMix64.Unit(h, 3)), land, h);
+    }
+
+    // Whether a feature round (x, z) would stand in a river's mouth and dam it: its middle and its four sides, an islet's
+    // radius out
+    private static bool MeetsRiverMouth(int x, int z)
+    {
+        const float reach = CoastConfig.IsletMaxRadius;
+        return WaterBodies.InRiverMouth(x, z)
+               || WaterBodies.InRiverMouth(x + reach, z) || WaterBodies.InRiverMouth(x - reach, z)
+               || WaterBodies.InRiverMouth(x, z + reach) || WaterBodies.InRiverMouth(x, z - reach);
     }
 
     /// <summary>The feature a coast of this land biome raises for a 0..1 roll: rock stacks and arches on the

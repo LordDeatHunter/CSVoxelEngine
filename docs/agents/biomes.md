@@ -369,7 +369,7 @@ seagulls still want sand or gravel (`MobSpawner.IsBeach`), so a rock, grass or m
 site per 32-block cell at most (`FeatureCellShift`), kept by a hash (salt 0xC0A5) against `FeatureChance` times a
 regional noise (offset 274, 1/700), so whole stretches of coast have none and others a cluster; a site stands only
 where its column is Ocean, sea-level water `FeatureMinDepth..FeatureMaxDepth` deep, with a folded ocean weight at
-most `FeatureMaxOceanWeight` (the shallow band beside land, never the open sea), off the archipelago shelf, out of
+most `FeatureMaxOceanWeight` (the shallow band beside land, never the open sea), off the archipelago shelf and every river's mouth, out of
 the spawn clearing and clear of the `FeatureExclusion` footprints (verdicts cached in a `GenerationalCache`). The
 coast's land biome picks the kind (`KindFor`): skerries (low rock mounds around the waterline), a sea stack (a
 tapering pillar under a soil cap whose rim hangs stone drips), a small arch (two legs and a 2..3 cell span over a
@@ -1363,8 +1363,23 @@ larger shapes on top of the ordinary rivers and ponds:
   and every river reader move together. Where the channel is at least `BraidStartScale` times the ordinary width, braid
   islands rise out of it where the braid noise passes `BraidThreshold`: `BigRivers.BedDepth` turns negative there (up
   to `BraidCrest` over the level), so the carve lifts the column dry while its level stays the river's. The level
-  itself is untouched (`HighRivers`), so seals, falls and the sea meeting are unchanged. Legacy: every scale 1, the
+  itself is untouched (`HighRivers`), so seals and falls are unchanged. Legacy: every scale 1, the
   meander the identity, no braid (`WindingLakeTests.ALegacyWorldAndTheSpawnKeepTheirLand`).
+- **River mouths** (`RiverMouth`, the `Mouth*` constants): a river that reaches a coast runs on through the beach into
+  the sea. The ocean biome begins at `OceanShoreWeight`, while its ground stands dry for some blocks more, so the channel
+  is carved in ocean columns too (`WaterBodies.SeaChannel`, called in `TerrainGenerator.Compute`; it only ever lowers
+  the ground there and fades out on the sea floor over `MouthSeaStart..MouthSeaEnd`). Across the coast belt
+  `MouthStart..MouthEnd` of the folded ocean weight the river gathers: its rarity mask eases open (`MouthMaskOpening`),
+  its carve strengthens (`MouthStrength`), its channel and floodplain widen (`MouthWidthScale`) and its braid islands
+  sink, all growing seaward, so a channel wet at the coast line stays wet to the sea and its banks open out. Its climb is
+  measured on the land the coast has already lowered, and a raised river is down at the sea level before the coast line
+  (see "High water"). Low cliffs fade out at the channel, and sea stacks and offshore features ask
+  `WaterBodies.InRiverMouth` and keep out. Lakes are not carried past the coast line: one by the shore keeps its banks. A
+  river whose mask closes inland still ends there, and a lava river still ends in its obsidian plug at the sea. Readers
+  of the terrain pass the ocean weight to `RiverWeight`; the overloads without it are the inland field. The channel
+  is exactly the inland one up to `MouthStart`, the climb and the raised levels change only where the ocean has weight, and
+  a Legacy world has no mouths. `RiverMouthTests`; `visual-examples/river-mouths.json`
+  (`VOXEL_SEED=639535579`, `VOXEL_TIME=147`).
 - **Winding lakes** (`WindingLakes`, `WindingLakeSite`, `WindingLakeReach`; noises 576-578, salt `WIND`): long, narrow,
   meandering sea-level lakes in mountain valleys, after the Diablo Lake reference. One candidate per
   `WindingLakeCellBlocks` cell (`WindingLakeChance`) past `WindingLakeSpawnClear`; a main reach
@@ -1420,7 +1435,8 @@ cascade, all in the state the fluid simulation settles into, so it stays static 
 - **River levels** (`HighRivers.LevelAt`): a coarse grid (`RiverGridBlocks`) of nodes, each the lowest valley-free land
   (`TerrainGenerator.ValleyFreeLandHeight`, which reads no river, so no recursion) over a 3x3 sample patch, is
   interpolated bilinearly into a reference height; the level is that height less `RiverLevelMargin`, floored to a
-  multiple of `RiverStepBlocks` over the sea, never under `SeaLevel`. It is monotone in the land, so a river only steps
+  multiple of `RiverStepBlocks` over the sea, never under `SeaLevel`. Toward a coast the reference eases down to the sea
+  level over `RiverCoastStart..RiverCoastEnd` of the ocean weight, so the last steps fall inland of the beach. It is monotone in the land, so a river only steps
   down as its valley falls toward the sea, in steps of whole `RiverStepBlocks`; inside `RiverSpawnClear` and inside a
   great lake's guard (whose own ramp sets the level) the old `SeaLevel` rule stands. `WaterBodies.SampleSurfaceWater`
   reads it for every river column, and `WithRiverValley` lifts the carved floor and banks by the same amount, so the
