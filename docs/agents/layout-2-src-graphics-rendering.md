@@ -131,6 +131,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   half's partner cell and block, and the lower (main) half every half drops and picks as
       CraftingStations.cs      # GL-free: the crafting stations (a workbench) within reach of an eye and the upgrades each
                                #   carries, for Inventory.NearStations; the card's "at a Workbench with a saw" (Where)
+      Ghosts/                  # GhostCell (missing, done, wrong), MultiblockGhost: the structure a held book outlines in the world, GL-free
       Upgrades/                # a crafting station's upgrades (a saw, the King's Jaw on a workbench)
         StationUpgrades.cs     # GL-free: which upgrade an item sets, the last one set, the state with one set or taken off
         StationUpgradeInteraction.cs # BlockInteractions component: a right-click sets an upgrade on both halves, refuses
@@ -258,7 +259,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         BookScans.cs           # a world's scans (World.Scans): Begin/Complete over the rules, the local hold, item
                                #   studies, the offered moment, the learned cards
         BookSketches.cs        # the ink sketches by thing, built from captured icons
-        HeldBook.cs            # which items are the book and whether one is in the hand
+        HeldBook.cs            # which items are the codex, or either book, and whether one is in the hand
         InkSketch.cs           # an icon turned into ink tones and the order they are laid down (Reveal)
         LearnedToasts.cs       # the queue of learned-aspect cards, one at a time
         MomentProbe.cs         # what a moment's rule reads at an eye: sky, weather, depth, layer, place
@@ -1029,7 +1030,14 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         AspectIconTextures.cs  # the aspect icons as UI textures, by aspect id
         BookHudRenderer.cs     # the Codex Arcana's HUD: prompt and fill bar, moment hint, learned card, the look label's
                                #   aspects line
-        BookMenuRenderer.cs    # draws the Codex Arcana's menu (BookMenuView at BookMenuLayout): aspects, study, spells
+        Book/                  # the books' pages (namespace VoxelEngine.Rendering.Overlays.Book)
+          BookCovers.cs        # a book's cover colors and the tabs cut from them
+          BookPageKit.cs       # ink, headings, wrapped text and buttons, shared by every page
+          GuidePageRenderer.cs # the guide's section tabs, list and counts, and which right page to draw
+          GuideEntryRenderer.cs # a block's, item's or creature's page: picture, lines, stat bars, aspects
+          GuidePlanRenderer.cs # a multiblock's plan: materials, one layer, the slider
+          GhostPass.cs         # the outlined structure's cells in the world, after the translucent pass
+        BookMenuRenderer.cs    # draws the open book (BookMenuView at BookMenuLayout): aspects, study, spells, the guide's pages
         IconCapture.cs         # renders one item, block or mob icon into pixels inside a UI pass (32x32, or DevStudio's portraits)
         BlockFireRenderer.cs   # draws every burning block as one batch (char on its faces, flame sheets off them) from each
                                #   cell's own mesh, re-meshed a few cells a frame; two draws however many burn

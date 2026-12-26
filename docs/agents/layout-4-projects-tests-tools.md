@@ -397,6 +397,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   and its scope, the tab counts, the right-click equip
     Menus/                     # main and pause menus, the loading screen and its mosaic reveal (LoadingMosaicTests), text fields (digits-only), the HOST page's
                                #   port check, refusals and new-world-then-host
+    Guide/                     # the Field Guide: GuideCatalogTests (what is listed and counted), DiscoveryTests (each source, saves,
+                               #   notices), GuideLoreTests, GuidePageTests (hit test, scrolling, bars, unknown things unnamed);
+                               #   Magic/Book/HeldBookTests, Interaction/MultiblockGhostTests, the loopback FieldGuideServerTests
     BookMenuTests.cs           # the Codex Arcana's menu: every control hit at its middle, scroll clamps, what an aspect's page
                                #   may tell at each stage
     Circle/                    # the circle screen: the draft's rules and the bind question, layout hit-tests on every
@@ -559,6 +562,8 @@ tools/                                # asset generators: models, animation clip
                                       #   palette; USER_TODO.md; --check
   generate-codex-arcana-art.py        # the held Codex Arcana's model and skin, its page texture and the menu's book art, in the
                                       #   hand-drawn sprite's palette (never the sprite itself)
+  generate-field-guide-art.py         # the Field Guide's sprite, held model and skin and its menu book, from the codex
+                                      #   generator's shapes in bark colors; USER_TODO.md; --check
   generate-goblin-clips.py            # generates both goblin rigs, pixel skins and animation clips
   generate-app-icon.py                # the application icon assets/icon/app.ico (16-256 px, nearest-neighbor from the
                                       #   player-made iron pickaxe sprite); the .exe's ApplicationIcon; --check compares

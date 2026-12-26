@@ -153,6 +153,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   sounds, item pipe sides), GasPipeManager (the gas pipes' transfer)
       Camps/                   # goblin camps, namespace VoxelEngine.Simulation.Camps (see "Goblin camps")
       Dummies/                 # TrainingDummies: the training dummies standing, placing, taking down, their damage numbers
+      Discovery/CreatureDiscovery.cs # a creature enters its striker's Field Guide on the first hit; which kinds count
       Dungeons/                # a dungeon's sleepers, namespace VoxelEngine.Simulation.Dungeons (see "Sleepers")
         DungeonSleepers.cs     # lays sleepers dormant on occupied beds near players, wakes them (near, struck, alarms,
                                #   a chest opened), vacates their beds through the edit path
@@ -678,8 +679,18 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         BookMenuHitKind.cs     # None, Tab, Close, Aspect, Item, StudyPlate, Spell, Rename, RenameField, Book
         BookMenuLayout.cs      # the book's rects on a canvas (whole art scale), HitAt, scroll clamps
         BookMenuLists.cs       # the lists the pages show: aspects, carried items, discovered spells
-        BookMenuTab.cs         # Aspects, Study, Spells
+        BookMenuTab.cs         # Aspects, Study, Spells, Guide
         BookMenuView.cs        # open flag, tab, chosen aspect and spell, scroll rows, the dragged item, the rename field
+      Guide/                   # the Field Guide's pages, in both books, GL-free (GuidePageRenderer draws them, GuideInput drives them)
+        GuideSection.cs, GuideEntry.cs # Blocks, Items, Creatures, Multiblocks; one listed thing and whether it is known
+        GuideCatalog.cs        # everything the guide can list, by section, the counts, the search
+        GuideNotes.cs, GuideLine.cs, GuideLineKind.cs # what an entry's page writes, and the sections' words
+        GuideStats.cs, GuideStat.cs # equipment's numbers against the best known of its kind
+        GuideSources.cs        # how a thing is made and who leaves it, unknown things only counted
+        GuideLore.cs           # the codex's deeper text: written, open, and what opens it
+        GuideView.cs           # section, search, list row, chosen entry, plan layer, scroll
+        GuideLayout.cs, GuideHit.cs, GuideHitKind.cs # the pages' rects in the book's texels and their hit test
+        DiscoveryNotices.cs    # the one-line toast of what became known
       Circle/                  # the circle screen, GL-free (CircleScreenRenderer draws it, ArcanaInput drives it)
         CircleScreenView.cs    # open flag, transition, chosen slot, the draft circle, the notice, the bind question (asked once)
         CircleScreenLayout.cs  # the 608x344 texel table at a whole scale: pack cells, heart and ring places, slots, note, buttons, HitAt
