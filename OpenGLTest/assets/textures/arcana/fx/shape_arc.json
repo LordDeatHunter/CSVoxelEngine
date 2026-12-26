@@ -3,5 +3,5 @@
   "frames": 4,
   "secondsPerFrame": 0.05,
   "loop": true,
-  "blend": "additive"
+  "blend": "glow"
 }

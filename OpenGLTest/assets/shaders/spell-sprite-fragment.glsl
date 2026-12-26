@@ -2,12 +2,14 @@
 // A spell sprite (SpellSpriteRenderer, through bubble-particle-vertex.glsl): one frame of an arcana effect strip on a
 // camera-facing quad. The strips have hard alpha, so a texel is drawn or not; fTint is an sRGB multiplier with the
 // sprite's opacity in alpha.
-//   uAdditive 0: a solid thing (a boulder, smoke): alpha blended and fogged.
-//   uAdditive 1: light (flame, a beam's flare): added, faded out with the fog, and written to the glow buffer.
+//   uAdditive 0: a solid thing (a boulder, a flame): alpha blended and fogged; one that glows (fGlow 1) lights the
+//                glow buffer with its color too, faded out with the fog.
+//   uAdditive 1: light (a particle's glint): added, faded out with the fog, and written to the glow buffer.
 in vec2 fUv;
 flat in uint fLayer;
 in vec4 fTint;
 in float fDist;
+in float fGlow;
 
 uniform sampler2DArray uSprite;
 uniform vec3 uFogColor;
@@ -40,6 +42,6 @@ void main() {
         FragGlow = vec4(col * uGlow, alpha);
     } else {
         FragColor = vec4(mix(col, uFogColor, f), fTint.a);
-        FragGlow = vec4(0.0, 0.0, 0.0, fTint.a);
+        FragGlow = vec4(col * uGlow * fGlow * (1.0 - f), fTint.a);
     }
 }

@@ -738,10 +738,13 @@ tools/                                # asset generators: models, animation clip
                                       #   arcana/orb_fill.png: one glass shell, a hand-placed interior per aspect
   generate-arcana-works-tiles.py      # placeholder tiles of the alembic (bronze, band, cap, rim, glass), the orb table, their pipe port and the gas pipe
                                       #   (generate-pipe-sprites.py's drawing in copper and violet); USER_TODO.md
-  generate-spell-shapes.py            # the gray shape strips of the spell bodies (textures/arcana/fx/shape_*.png and .json)
+  generate-spell-shapes.py            # the gray shape strips of the spell bodies (textures/arcana/fx/shape_*.png and .json); --check
   generate-arcana-fx.py               # the effect strips and their JSON (textures/arcana/fx/): palettes, gas, gas_top,
-                                      #   scan, tip glow, the tiling check; no randomness
-  arcana_fx_kit.py                    # its drawing kit: grid, hashes, periodic noise, shape masks, cleanup, the fields
+                                      #   scan, tip glow; no randomness; --check
+  arcana_fx_strips.py                 # the strip writer of both: frames to a strip, its JSON, the tiling check, --check
+  arcana_fx_forms.py                  # the shaded forms bodies, impacts and shapes share: solids, crystals, leaves, liquid, bolts
+  arcana_fx_debris.py                 # what the impacts throw off: sparks, dust, slabs, splinters, shards, crumbs
+  arcana_fx_kit.py                    # their drawing kit: grid, hashes, periodic noise, shape masks, cleanup, the fields
   arcana_fx_bodies.py                 # the 17 body loops (32 px), one draw function per aspect
   arcana_fx_impacts.py                # the 17 impact one-shots (64 px), one draw function per aspect
   arcana-fx-src/                      # Pixel Composer source of the strips' noise: build-fields.py (builds fields.pxc

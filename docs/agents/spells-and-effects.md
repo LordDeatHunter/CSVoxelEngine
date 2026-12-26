@@ -331,32 +331,32 @@ still shines through. It does not register on the greater orb, whose glass sits 
 that much there.
 
 **Effect strips.** `assets/textures/arcana/fx/<name>.png` with `<name>.json` beside it, written by
-`tools/generate-arcana-fx.py` (the bodies in `arcana_fx_bodies.py`, the impacts in `arcana_fx_impacts.py`, the
-shared drawing kit in `arcana_fx_kit.py`): shapes on the texel grid in the aspect's five swatches, ink and at most
-two extras (smoke, dust, bone), with whole turns and periodic noise for motion and an integer hash for variation.
-The rolling detail of flame, smoke, foam, dust and vapor is cut from two gray noise fields made in Pixel Composer
-and committed under `tools/arcana-fx-src/` (`vapor.png`, `flame.png`, 32 frames of 64x64 each; `build-fields.py`
-builds `fields.pxc` and exports, `pack-fields.py` packs the strips), so a re-run needs no Pixel Composer and is
-byte-identical. A strip is equal square frames side by side, frame 0 on the left, hard alpha (0 or 255), at most
-eight colors. The JSON is `{"frameSize", "frames", "secondsPerFrame", "loop", "blend"}`: `loop` true wraps (frame
-`frames` would equal frame 0), false plays once and its last frame is empty; `blend` is `additive` (light: the
-fire, storm, light, echo and time bodies, the storm, light, echo and time impacts, the tip glow) or
-`alpha` (solid things, and every hit that has smoke, dust or a dark dent in it). The files:
+`tools/generate-arcana-fx.py` (the bodies in `arcana_fx_bodies.py`, the impacts in `arcana_fx_impacts.py` with what they
+throw off in `arcana_fx_debris.py`, the shaded forms both use in `arcana_fx_forms.py`, the grid, noise and cleanup in
+`arcana_fx_kit.py`, the strip writer in `arcana_fx_strips.py`); `--check` compares without writing. They are drawn on
+the texel grid in the aspect icon's colors (`PALETTES`, at most twelve a strip), lit from the upper left, with a dark
+edge of the aspect's own hue round every shape so it holds against a bright sky and grass alike. Motion is whole turns
+and periodic noise, variation an integer hash. The rolling detail of flame, smoke, foam, dust and vapor is cut from two
+gray noise fields made in Pixel Composer and committed under `tools/arcana-fx-src/` (`vapor.png`, `flame.png`, 32 frames
+of 64x64 each; `build-fields.py` builds `fields.pxc` and exports, `pack-fields.py` packs the strips), so a re-run needs
+no Pixel Composer and is byte-identical. A strip is equal square frames side by side, frame 0 on the left, hard alpha
+(0 or 255). The JSON is `{"frameSize", "frames", "secondsPerFrame", "loop", "blend"}`: `loop` true wraps (frame `frames`
+would equal frame 0), false plays once and its last frame is empty. `blend` is `alpha` (a solid thing), `glow` (solid,
+and it lights the glow buffer with its own color: the fire, storm, light, echo and time strips and `shape_arc`) or
+`additive` (light only, which washes out to white against a bright sky; only `tip_glow`). The files:
 
-- `<aspect>_body` for the 17 aspects, 32x32 frames, a loop: the flying or held body of the aspect's form (flame
-  tongues that break off, ice spikes with a passing glint, a jet segment with foam, a rolling boulder, gust bands
-  that curl over, a vine, a forked bolt segment, a singularity, a beam with a core, streaks and an edge, a barbed
-  lance trailing threads, a dial bubble, falling chevrons over a ring, a pane, a ragged maw from the front that
-  gapes and snaps, rings, a spinning shard, a wisp). The blood lance, the metal shard and the gravity chevrons are
-  rimmed in ink (`outline` in `arcana_fx_kit.py`) so they hold their shape against a bright sky, and the mirror's
-  pane is a thin rim round mostly open glass, so a pane cast close never walls off the view. `water_body`, `light_body`, `air_body`, `growth_body` and
-  `storm_body` run left to right and tile along x, so a jet, beam or chain is the frame repeated along its length;
-  the generator refuses to write one that does not (it draws each frame again half a frame over and compares).
-- `<aspect>_impact` for the 17, 64x64 frames, 12 to 16 frames, a one-shot, each its own event: flame balls that
-  smoke out, a rime star and splinters, a crown splash, chunks over a dust skirt, an unwinding vortex, tendrils
-  that curl and wither, branching forks, an implosion, a flare, a splatter that drips, a dial strike, a slam with
-  a dent and lifted pebbles, spinning panes, a bite, struck rings, a fan of shards that rings, a spirit coming
-  apart. `water`, `earth` and `gravity` stand on a ground line near the bottom of the frame; the rest are centered.
+- `<aspect>_body` for the 17 aspects, 32x32 frames, a loop: a ball of fire, a snowflake, a ball of water, a rough rock, a
+  whirlwind, a sprout, ball lightning, a singularity, a ray, a dripping arrow, an hourglass that turns over, falling
+  chevrons over a ring, the icon's mirror, a toothed mouth, a ringing bell, a steel dart, a little spirit. A body is
+  only ever drawn as an upright billboard, large in flight and small in a cloud, patch, bubble or self cast, so each is
+  a whole object inside its frame and nothing tiles (what runs along an axis is a shape strip). The mirror's glass stays
+  open, so a pane cast close never walls off the view.
+- `<aspect>_impact` for the 17, 64x64 frames, 14 to 18 frames of 0.05 s, a one-shot, each its own event: a ring of
+  flames, a burst of crystals, a crown splash, slabs out of the ground, a tornado, vines round a flower, branching
+  lightning, an implosion, a pillar of light, a splat that runs, a clock that shatters, the icon's weight slamming
+  down, a mirror that cracks and falls apart, a bite, a bell's toll, sparks and splinters, a spirit coming apart.
+  `water`, `earth` and `gravity` stand on a ground line near the bottom of the frame; the rest are centered. A jet
+  replays the water impact on `ChannelJets.CrownSeconds`, so that strip keeps its length.
 - `gas`: 64x64, 16 frames, four close grays, opaque, seamless in x and y and in time: the alembic's gas in lying
   layers, multiplied by the aspect color.
 - `gas_top`: the same tile with alpha, cut to a rolling surface with a lit rim and wisps above it; seamless in x,
@@ -369,15 +369,8 @@ fire, storm, light, echo and time bodies, the storm, light, echo and time impact
 A fused aspect has no strips of its own: it uses its first parent's form, so draw the parent's strip (recolor it
 through the fused aspect's ramp if it should differ; the swatch order of both ramps is the same).
 
-**What a reader of the strips needs (not built).** Nothing loads `arcana/fx/` yet. A loader reads the JSON, crops
-the PNG into `frames` cells with `TextureLoader.CropFrame(rgba, width, height, cols: frames, rows: 1, frame)` and
-uploads them with `TextureLoader.UploadArray(..., sampleMips: false, srgb: true)` (one array layer per frame,
-`Nearest` both ways, like the bubble sprite), `srgb: false` only if it is drawn by the ui program. The frame at
-age `a` seconds is `floor(a / secondsPerFrame)`, wrapped by `frames` when `loop`, and the effect is over at
-`frames * secondsPerFrame` when not. The bubble billboard path (`BubbleParticleRenderer`,
-`bubble-particle-fragment.glsl`: a `sampler2DArray`, a per-vertex layer and tint, alpha discard) already draws
-exactly this with alpha blending; `additive` strips need the same quad drawn with `BlendFunc(One, One)` and depth
-writes off, as the fire particles' additive pass does, and the tint multiplied in before the add. World size: the
-art is drawn at the block density, 32 texels a block, so a 32x32 frame is one block across and a 48x48 one a block
-and a half. The wire needs nothing new for the strips themselves: which strip and when follow from the spell's
-aspect and the cast and hit events the server already sends.
+**Drawing them.** `SpellStripSet` reads the aspects' pairs and the shape strips with their JSON into the layers of one
+texture array, and `SpellSpriteRenderer` draws the frame's sprites from it in two calls: the `alpha` and `glow` strips
+back to front with alpha blending (a glowing one writes `SpellStrip.Glows` into its vertices' sun value, by which
+`spell-sprite-fragment.glsl` writes its color to the glow buffer), then the `additive` ones. The art is drawn at the block
+density, 32 texels a block. `tip_glow` and `scan` are not loaded by anything yet.

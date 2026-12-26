@@ -560,14 +560,14 @@ brightness threshold would bloom sunlit snow and sand, which sit past the tonema
 It is off the HDR FBO's draw buffers except between `RenderTargets.SetGlowWrites(true)` and `(false)`,
 which `WorldRenderer.SetGlow` switches around exactly the passes whose shaders all declare
 `layout(location = 1) out vec4 FragGlow`: the LOD, world and entity passes (the world program), the
-water pass, the fire particles and the slice trails; never the selection overlay, the clouds or the
+water pass, the fire particles, the spell sprites and the slice trails; never the selection overlay, the clouds or the
 screen-space passes, whose shaders have no glow output (an enabled draw buffer a shader does not write
 is undefined). A glow writer outputs `(emitted, the color's alpha)`, so whatever the blend mode the glow
 behaves like the color: an opaque fragment replaces the glow behind it, alpha blending fades it and the
 additive particles add to it; the world fragment takes the fog's share (`fogged`, its `f * f`) off its
 glow. Lava's molten texels write `uLavaBloom` (`PostProcessConfig.LavaBloomShare`) of their glow, the
-fire particles their flames and embers (smoke writes black, fading what is behind it), the slice trail
-all of itself. The mirror, shadow and DevStudio targets have no attachment 1 and drop the output.
+fire particles their flames and embers (smoke writes black, fading what is behind it), a spell sprite its color
+where its strip glows (`SpellStrip.Glows`) and black where not, the slice trail all of itself. The mirror, shadow and DevStudio targets have no attachment 1 and drop the output.
 `ScreenPasses.RenderBloom` (`BloomRenderer`, its own `bloomPass` profiler row, just before the post
 pass) runs a dual-filter chain over it: a 13-tap downsample (`bloom-down-fragment.glsl`, Karis-weighted
 on the first step so a one-pixel flame does not flicker its halo) into mips from half resolution down

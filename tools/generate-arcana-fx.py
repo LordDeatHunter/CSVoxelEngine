@@ -8,11 +8,10 @@ Writes OpenGLTest/assets/textures/arcana/fx/<name>.png and <name>.json:
   scan.png             the research scan: ink lines with a light edge that draw themselves in and fade, a one-shot
   tip_glow.png         the staff tip glow, a loop in grays (the game tints it)
 
-A strip is equal square frames side by side. The JSON beside it is what a reader needs:
-  {"frameSize": 32, "frames": 8, "secondsPerFrame": 0.08, "loop": true, "blend": "additive"}
+A strip is equal square frames side by side, with a JSON beside it that says how to play it (arcana_fx_strips.py).
 
-A frame is drawn on the texel grid in the aspect's five swatches, ink and at most two extras (smoke, dust, bone):
-hard alpha, no blending, no lone texels, at most eight colors a strip. The rolling detail of flame, smoke, foam,
+A frame is drawn on the texel grid in the aspect's own swatches, at most twelve a strip: hard alpha, no blending, a
+dark edge of the aspect's hue round every shape so it holds against a bright sky and grass alike. The rolling detail of flame, smoke, foam,
 dust and vapor is cut from two gray noise fields made in Pixel Composer (tools/arcana-fx-src: build-fields.py
 builds the graph and exports, pack-fields.py packs the committed vapor.png and flame.png); everything else is
 shapes, hashes and periodic noise, so no run is random. A strip that claims to tile is checked at its seam.
@@ -21,54 +20,67 @@ Run from the repo root:
     python -I tools/generate-arcana-fx.py           (writes every strip and JSON)
     python -I tools/generate-arcana-fx.py --check   (exit 1 if any file differs)
 """
-import json
 import math
 import os
 import sys
 
 import numpy as np
-from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import arcana_art_common as art  # noqa: E402
 import arcana_fx_bodies as bodies  # noqa: E402
 import arcana_fx_impacts as impacts  # noqa: E402
+import arcana_fx_strips as strips  # noqa: E402
 from arcana_fx_kit import (TAU, blank, clean, dashes, disc, grid, hash01, looped, pnoise, ring, seg, settle,  # noqa: E402
                            soften, tiled, wrapped)
 
-OUT_DIR = os.path.join(art.TEXTURES, "arcana", "fx")
-
-# The strips' own ramps where the icon ramp is too close in value to step clearly in motion (deep shade -> glint).
-FX_RAMPS = {
-    "fire": ("8A1E08", "D2410E", "FF7A1F", "FFC23A", "FFF6C2"),
-    "light": ("9A6A20", "D9A93E", "FFD86A", "FFF3B8", "FFFFFF"),
-    "air": ("4E7F78", "86BCA6", "BFE3CF", "E4F6EA", "FFFFFF"),
-    "blood": ("4A0A16", "8C1428", "C8283C", "EE5A64", "FFC4C0"),
+# Each aspect's swatches, from the dark edge to the glint, then the ones its other matter needs (smoke, a flower, glass,
+# bone). They are the aspect icons' colors, so a spell looks like its icon.
+PALETTES = {
+    "void": ("12062A", "2A1154", "4A1C8C", "7A2CC8", "B04CEE", "DC8CFF",
+        "FBE4FF"),
+    "water": ("0E1B4A", "17357E", "2060B0", "3390D0", "62C2E4", "A8E6F0",
+        "F2FFFB"),
+    "earth": ("33190F", "5A331F", "7E4E2B", "A8743F", "C9985E", "E6C08A",
+        "3F6E28", "6BA136", "6E625C", "A89C8E"),
+    "metal": ("1C2130", "353E50", "566275", "7E8CA0", "AAB7C6", "D6DFE6",
+        "FFFFFF"),
+    "fire": ("4A0D16", "8C1A1A", "C9311C", "F0641E", "FB9A2C", "FFCF52",
+        "FFF4C0", "3A2E34", "5E4E54", "8A7A7C"),
+    "frost": ("1D3F8A", "2C6FC2", "58AEEA", "8FD8FF", "C9F0FF", "FFFFFF"),
+    "air": ("5A5670", "8C86A0", "C2B8C0", "E8DCCB", "FFFFFF"),
+    "growth": ("17351F", "24592B", "3A7D33", "5AA43C", "86C84F", "B9E07A",
+        "7A2450", "D85A9A", "FF9AD0", "FFE36A"),
+    "storm": ("5C2E10", "9A5A14", "D98E1C", "F6BE34", "FFE468", "FFF6B4",
+        "FFFFFF"),
+    "light": ("7A3410", "B85E18", "E88E22", "FBBB3C", "FFDC70", "FFF2AE",
+        "FFFEEE"),
+    "blood": ("2E0614", "560A1E", "86132A", "B3182E", "D93A3C", "F07A62",
+        "FFC9B0"),
+    "time": ("2A160E", "4A2A14", "7A4C24", "AE7834", "DCA850", "F8DC96",
+        "FFF6CC", "2E444E", "48646E", "7EA2A6", "B2D2CC"),
+    "gravity": ("150B3E", "2F2190", "4334B4", "5242CC", "7A6CFF", "ADA4FF",
+        "EAE6FF", "3A363E", "6E6870", "A8A0A0"),
+    "mirror": ("26334E", "4B5B78", "7E90AC", "B4C3D3", "DEE7EF", "FFFFFF",
+        "4F92D0", "86C4EA", "C6EEFC"),
+    "hunger": ("171B0C", "2E3812", "4E5E1C", "7A8C28", "A8B640", "D4D878",
+        "12060C", "5A1424", "92283A", "8F7A4E", "C4AE78", "EADFB2"),
+    "echo": ("0A3038", "12605C", "1F978A", "3FD0B8", "8FEBD8", "E2FFF6",
+        "5A300C", "D99632", "F6C85A"),
+    "soul": ("2A0E42", "5A2478", "9244A8", "C573C8", "EAA8E4", "FCDCF6"),
 }
-# Two more swatches a strip may use beside its ramp and ink (X1, X2).
-FX_EXTRAS = {
-    "fire": ("6A565A", "3A2E34"),      # smoke
-    "earth": ("CDBB98", "8E7B62"),     # dust
-    "growth": ("FF9AD0", "FFE36A"),    # a bud
-    "gravity": ("9A948A", "5E5A54"),   # pebbles
-    "mirror": ("8FC4EA", "4A5A72"),    # sky in the glass
-    "hunger": ("F2EED0", "6A1428"),    # bone, gullet
-    "metal": ("FFD36A", "E8862A"),     # sparks
+# Hits that need other matter than their body: dust for moss and gravel, and sparks
+IMPACT_PALETTES = {
+    "earth": ("33190F", "5A331F", "7E4E2B", "A8743F", "C9985E", "E6C08A",
+        "8E7B62", "BFA984", "E4D5B2"),
+    "metal": ("1C2130", "353E50", "566275", "7E8CA0", "AAB7C6", "D6DFE6",
+        "FFFFFF", "FFD36A", "E8862A", "A8401A"),
 }
-# Light that adds to the scene; the rest are solid things and cover it. Ink and smoke never show in these.
-ADDITIVE_BODIES = {"fire", "storm", "light", "echo", "time"}
-ADDITIVE_IMPACTS = {"storm", "light", "echo", "time"}
+# Solid things that also light the glow buffer
+GLOWING = {"fire", "storm", "light", "echo", "time"}
 
 GRAYS = [(0, 0, 0, 0), (96, 96, 96, 255), (150, 150, 150, 255), (205, 205, 205, 255), (255, 255, 255, 255)]
 VAPOR = [(0, 0, 0, 0), (138, 138, 138, 255), (172, 172, 172, 255), (206, 206, 206, 255), (240, 240, 240, 255)]
 SCAN = [(0, 0, 0, 0), (42, 26, 16, 255), (122, 92, 60, 255), (255, 236, 176, 255), (126, 232, 208, 255)]
-
-
-def sheet_palette(name):
-    swatches = art.ramp(name)
-    ramp = [art.rgb(value) + (255,) for value in FX_RAMPS[name]] if name in FX_RAMPS else [swatches[k] for k in "kdmlw"]
-    extras = [art.rgb(value) + (255,) for value in FX_EXTRAS.get(name, ())]
-    return [(0, 0, 0, 0)] + ramp + [art.INK] + extras
 
 
 # ---- the tinted grays and the scan ------------------------------------------------------------------------------
@@ -170,83 +182,26 @@ def scan(t, X, Y):
 
 # ---- sheets -----------------------------------------------------------------------------------------------------
 
-def tiles_along(draw, img, t, X, Y, axis, extra):
-    """Whether a frame repeats along an axis (0 = y, 1 = x): drawn again on a grid moved half a frame along
-    it, it must come out as the same frame rolled by half. Anything cut off at the frame's edge fails this."""
-    half = img.shape[axis] // 2
-    moved = draw(t, X - half, Y, *extra) if axis == 1 else draw(t, X, Y - half, *extra)
-    return np.array_equal(moved, np.roll(img, half, axis=axis))
-
-
-def render(name, draw, size, frames, palette, loop, per_frame=False, tiles=()):
-    X, Y = grid(size)
-    strip = Image.new("RGBA", (size * frames, size), (0, 0, 0, 0))
-    lut = np.array(palette, np.uint8)
-    for frame in range(frames):
-        t = frame / frames if loop else frame / (frames - 1)
-        extra = (frame,) if per_frame else ()
-        img = draw(t, X, Y, *extra)
-        if img.max() >= len(palette):
-            raise ValueError("%s uses a swatch its palette does not have" % name)
-        if not loop and frame == frames - 1 and img.any():
-            raise ValueError("%s: a one-shot must end on an empty frame" % name)
-        for axis in tiles:
-            if not tiles_along(draw, img, t, X, Y, axis, extra):
-                raise ValueError("%s frame %d does not tile along axis %d" % (name, frame, axis))
-        strip.paste(Image.fromarray(lut[img], "RGBA"), (frame * size, 0))
-    return strip
-
-
-def jobs(only=None):
-    """Yields (name, strip, meta) for every strip, or for the one named."""
-    for aspect, draw in bodies.BODIES.items():
+def jobs():
+    """Yields (name, strip, meta) for every strip."""
+    for aspect, (draw, frames, seconds, *by_frame) in bodies.BODIES.items():
         name = aspect + "_body"
-        if only not in (None, name):
-            continue
-        frames = bodies.FRAMES.get(aspect, 8)
-        yield (name, render(name, draw, bodies.SIZE, frames, sheet_palette(aspect), True, draw in bodies.PER_FRAME,
-                            (1,) if aspect in bodies.TILES_X else ()),
-               {"frameSize": bodies.SIZE, "frames": frames, "secondsPerFrame": bodies.SECONDS.get(aspect, 0.08),
-                "loop": True, "blend": "additive" if aspect in ADDITIVE_BODIES else "alpha"})
-    for aspect, draw in impacts.IMPACTS.items():
+        swatches = strips.palette(PALETTES[aspect])
+        yield (name, strips.render(name, draw, bodies.SIZE, frames, swatches, True, any(by_frame)),
+               strips.meta(bodies.SIZE, frames, seconds, True, "glow" if aspect in GLOWING else "alpha"))
+    for aspect, (draw, frames, *by_frame) in impacts.IMPACTS.items():
         name = aspect + "_impact"
-        if only not in (None, name):
-            continue
-        frames = impacts.FRAMES.get(aspect, 12)
-        yield (name, render(name, draw, impacts.SIZE, frames, sheet_palette(aspect), False, draw in impacts.PER_FRAME),
-               {"frameSize": impacts.SIZE, "frames": frames, "secondsPerFrame": 0.05, "loop": False,
-                "blend": "additive" if aspect in ADDITIVE_IMPACTS else "alpha"})
+        swatches = strips.palette(IMPACT_PALETTES.get(aspect, PALETTES[aspect]))
+        yield (name, strips.render(name, draw, impacts.SIZE, frames, swatches, False, any(by_frame)),
+               strips.meta(impacts.SIZE, frames, 0.05, False, "glow" if aspect in GLOWING else "alpha"))
     tinted = (("gas", gas, 64, 16, VAPOR, True, 0.25, "alpha", (0, 1)),
               ("gas_top", gas_top, 64, 16, VAPOR, True, 0.25, "alpha", (1,)),
               ("tip_glow", tip_glow, 32, 8, GRAYS, True, 0.1, "additive", ()),
               ("scan", scan, 48, 14, SCAN, False, 0.07, "alpha", ()))
-    for name, draw, size, frames, palette, loop, seconds, blend, tiles in tinted:
-        if only not in (None, name):
-            continue
-        yield (name, render(name, draw, size, frames, palette, loop, tiles=tiles),
-               {"frameSize": size, "frames": frames, "secondsPerFrame": seconds, "loop": loop, "blend": blend})
-
-
-def main():
-    check = "--check" in sys.argv
-    stale, count = [], 0
-    for name, strip, meta in jobs():
-        count += 1
-        if not art.save(strip, os.path.join(OUT_DIR, name + ".png"), check):
-            stale.append(name + ".png")
-        text = json.dumps(meta, indent=2) + "\n"
-        path = os.path.join(OUT_DIR, name + ".json")
-        if check:
-            if not os.path.exists(path) or json.load(open(path, encoding="utf-8")) != meta:
-                stale.append(name + ".json")
-        else:
-            with open(path, "w", encoding="utf-8", newline="\r\n") as handle:
-                handle.write(text)
-    if stale:
-        print("differs: " + ", ".join(stale))
-        sys.exit(1)
-    print(("checked" if check else "wrote") + " %d strips in %s" % (count, OUT_DIR))
+    for name, draw, size, frames, swatches, loop, seconds, blend, tiles in tinted:
+        yield (name, strips.render(name, draw, size, frames, swatches, loop, tiles=tiles),
+               strips.meta(size, frames, seconds, loop, blend))
 
 
 if __name__ == "__main__":
-    main()
+    strips.write(jobs(), "--check" in sys.argv)

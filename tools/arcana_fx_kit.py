@@ -1,9 +1,10 @@
 """Drawing kit of the spell effect strips: the texel grid, hashes and periodic noise, shape masks, the Pixel
-Composer noise fields and the cleanup passes. Used by arcana_fx_bodies.py, arcana_fx_impacts.py and
-generate-arcana-fx.py; nothing here writes a file.
+Composer noise fields and the cleanup passes. Used by the other arcana_fx_*.py, their two
+generators and generate-particle-sprites.py; nothing here writes a file.
 
 A frame is a square array of palette indices: 0 empty, K D M L W the aspect's ramp from deep shade to glint,
-INK the shared outline color, X1 and X2 two extra swatches a strip may name (smoke, dust, bone).
+INK the shared outline color, X1 and X2 two extra swatches a strip may name (smoke, dust, bone). The spell effect
+strips number theirs from 1, the dark edge, up to the glint instead (arcana_fx_forms.py).
 """
 import math
 import os
@@ -121,19 +122,8 @@ def spiral(cx, cy, r0, r1, a0, turns, steps=14):
              cy + math.sin(a0 + turns * TAU * u) * (r0 + (r1 - r0) * u)) for u in (i / steps for i in range(steps + 1))]
 
 
-def fade(age, steps=(W, L, M, D)):
-    """A swatch that steps down as age goes 0 -> 1."""
-    return steps[max(0, min(len(steps) - 1, int(age * len(steps))))]
-
-
 def ease_out(u, power=2.0):
     return 1 - (1 - min(1.0, max(0.0, u))) ** power
-
-
-def shade(img, mask, value, levels):
-    """Paints mask in steps: levels is ((threshold, swatch), ...) rising; the highest threshold under value wins."""
-    for level, color in levels:
-        img[mask & (value > level)] = color
 
 
 def outline(img, color=INK):

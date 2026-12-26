@@ -70,7 +70,8 @@ public sealed class SpellStripSet : ISpriteStrips
         var info = JsonSerializer.Deserialize<StripInfo>(File.ReadAllText(json), Json) ?? new StripInfo();
         var first = _layers.Add(png, info.FrameSize, info.Frames, json);
         return new SpellStrip(first, info.Frames, info.SecondsPerFrame, info.Loop,
-            string.Equals(info.Blend, "additive", StringComparison.OrdinalIgnoreCase), info.FrameSize / TexelsPerBlock);
+            string.Equals(info.Blend, "additive", StringComparison.OrdinalIgnoreCase),
+            string.Equals(info.Blend, "glow", StringComparison.OrdinalIgnoreCase), info.FrameSize / TexelsPerBlock);
     }
 
     private sealed class StripInfo

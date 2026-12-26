@@ -11,8 +11,9 @@ namespace VoxelEngine.Magic.Sprites;
 /// Draws sprites (<see cref="SpellSprite"/>: a spell's flying body, a stream's puffs, a landing, a shape's quads, a
 /// sprite particle) as quads of a family of animated strips (<see cref="ISpriteStrips"/>: the arcana effect strips or the
 /// sprite particles'), camera-facing unless the sprite gives its own edges, all frames of which are the layers of one
-/// texture array. Two calls a frame: the solid strips with alpha blending, back to front, and the
-/// light ones additively into the color and glow buffers. Main thread only.
+/// texture array. Two calls a frame: the solid strips with alpha blending, back to front (those that glow,
+/// <see cref="SpellStrip.Glows"/>, light the glow buffer as well), and the light ones additively into the color and
+/// glow buffers. Main thread only.
 /// </summary>
 public sealed class SpellSpriteRenderer : IDisposable
 {
@@ -31,7 +32,8 @@ public sealed class SpellSpriteRenderer : IDisposable
     private readonly Vertex[] _verts = new Vertex[MaxSprites * 4];
     private readonly float[] _depths = new float[MaxSprites];
     private readonly int[] _order = new int[MaxSprites];
-    private readonly (SpellSprite Sprite, int Layer, float Size)[] _picked = new (SpellSprite, int, float)[MaxSprites];
+    private readonly (SpellSprite Sprite, int Layer, float Size, bool Glows)[] _picked =
+        new (SpellSprite, int, float, bool)[MaxSprites];
     private bool _disposed;
 
     public SpellSpriteRenderer(GL gl, ISpriteStrips strips)
@@ -91,7 +93,7 @@ public sealed class SpellSpriteRenderer : IDisposable
             if (strip.Additive != additive || strip.LayerAt(sprite.Age) is var layer && layer < 0) continue;
             // An end right at the camera (the staff in the first-person hand) never fills the view
             var distance = Vector3.Distance(sprite.Position, cameraPos);
-            _picked[count] = (sprite, layer, MathF.Min(sprite.Size, MathF.Max(distance * 0.6f, 0.02f)));
+            _picked[count] = (sprite, layer, MathF.Min(sprite.Size, MathF.Max(distance * 0.6f, 0.02f)), strip.Glows);
             _depths[count] = distance;
             _order[count] = count;
             count++;
@@ -102,7 +104,7 @@ public sealed class SpellSpriteRenderer : IDisposable
         forward.BillboardBasis(out var right, out var up);
         for (var slot = 0; slot < count; slot++)
         {
-            var (sprite, layer, size) = _picked[_order[count - 1 - slot]];
+            var (sprite, layer, size, glows) = _picked[_order[count - 1 - slot]];
             var half = size * 0.5f;
             var tint = sprite.TintSrgb;
             var (across, along) = Edges(sprite, half, right, up, cameraPos);
@@ -111,7 +113,7 @@ public sealed class SpellSpriteRenderer : IDisposable
                 var (sx, sy) = CornerSigns[c];
                 _verts[slot * 4 + c] = new Vertex(sprite.Position + across * sx + along * sy,
                     ToByte(tint.X), ToByte(tint.Y), ToByte(tint.Z), ToByte(sprite.Alpha),
-                    new Vector2(sx * 0.5f + 0.5f, 0.5f - sy * 0.5f), (ushort)layer);
+                    new Vector2(sx * 0.5f + 0.5f, 0.5f - sy * 0.5f), (ushort)layer, sun: glows ? 1f : 0f);
             }
         }
 

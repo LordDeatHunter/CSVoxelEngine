@@ -1,7 +1,7 @@
 {
   "frameSize": 32,
-  "frames": 12,
-  "secondsPerFrame": 0.1,
+  "frames": 16,
+  "secondsPerFrame": 0.09,
   "loop": true,
-  "blend": "additive"
+  "blend": "glow"
 }

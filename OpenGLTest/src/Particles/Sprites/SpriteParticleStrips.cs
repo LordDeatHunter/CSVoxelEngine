@@ -19,7 +19,8 @@ internal sealed class SpriteParticleStrips : ISpriteStrips
         {
             var kind = kinds[i];
             _strips[i] = new SpellStrip(_layers.Add(kind.TexturePath, kind.FrameTexels, kind.Frames, kind.TexturePath), kind.Frames,
-                kind.Loops ? kind.LoopSecondsPerFrame : 1f / kind.Frames, kind.Loops, kind.Additive, kind.Blocks);
+                kind.Loops ? kind.LoopSecondsPerFrame : 1f / kind.Frames, kind.Loops, kind.Additive,
+                Glows: false, kind.Blocks);
         }
     }
 

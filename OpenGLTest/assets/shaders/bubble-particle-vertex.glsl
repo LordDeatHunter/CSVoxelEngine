@@ -12,6 +12,8 @@ out vec2 fUv;
 flat out uint fLayer;
 out vec4 fTint;
 out float fDist;
+// A spell sprite's: how much of its color it lights the glow buffer with (SpellStrip.Glows). The bubbles ignore it
+out float fGlow;
 
 void main() {
     gl_Position = uVP * vec4(vPosition, 1.0);
@@ -19,4 +21,5 @@ void main() {
     fLayer = vLayer;
     fTint = vColor;
     fDist = distance(vPosition, uCameraPos);
+    fGlow = vSun;
 }

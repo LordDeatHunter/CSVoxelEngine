@@ -11,9 +11,10 @@ namespace VoxelEngine.Magic.Sprites;
 /// <param name="SecondsPerFrame">How long each frame shows.</param>
 /// <param name="Loop">Whether it wraps (a flying body) or plays once (an impact).</param>
 /// <param name="Additive">Whether it is light (drawn additively) or a solid thing (alpha).</param>
+/// <param name="Glows">Whether a solid one lights the glow buffer too: a flame that keeps its colors against a bright sky.</param>
 /// <param name="Blocks">How many blocks across one frame is at the art's density (32 texels a block).</param>
 public readonly record struct SpellStrip(int FirstLayer, int Frames, float SecondsPerFrame, bool Loop, bool Additive,
-    float Blocks)
+    bool Glows, float Blocks)
 {
     /// <summary>How long a one-shot strip plays; infinite for a loop.</summary>
     public float Seconds => Loop ? float.PositiveInfinity : Frames * SecondsPerFrame;
