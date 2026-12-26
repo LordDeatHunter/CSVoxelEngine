@@ -2,7 +2,8 @@
   "title": "Goblin Trouble",
   "description": "Goblins camp in the woods at night. Drive them off.",
   "icon": "item/javelin",
-  "pos": [5, -6.5],
+  "page": "starting_out",
+  "pos": [14, -4],
   "requirements": [
     { "type": "kill", "entity": "goblin", "count": 3 }
   ]

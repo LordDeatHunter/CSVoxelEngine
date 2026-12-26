@@ -2,7 +2,8 @@
   "title": "Hearth",
   "description": "Lay branches on the ground into a pile and light it with the firestarter. Food cooks on it, and mudballs and raw clay pieces bake hard in its heat.",
   "icon": "item/branch",
-  "pos": [-6, -8],
+  "page": "starting_out",
+  "pos": [4, -2],
   "parents": ["quest_1"],
   "requirements": [
     { "type": "place", "block": "branch_pile" }

@@ -2,7 +2,8 @@
   "title": "Carbon and Iron",
   "description": "Fit the Sealed Retort into the alloy furnace, pack iron blooms and coke into it once lit, set a bellows at one of its tuyeres and keep the heat up: each pair becomes a steel bloom.",
   "icon": "item/steel_bloom",
-  "pos": [-7, 10.5],
+  "page": "metalworks",
+  "pos": [22, 7],
   "parents": ["iron", "sealed_retort"],
   "requirements": [
     { "type": "obtain", "item": "item/steel_bloom" }

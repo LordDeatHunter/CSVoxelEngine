@@ -43,8 +43,14 @@ OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, E
   QuestIconPicker.cs                  # GL-free icon grid filter: every item, block and entity, the search query and kind toggles
   QuestEditHistory.cs                 # the quest editor's undo and redo stacks: records a step when the quests' text changes,
                                       #   one gesture (a typed field, a drag) as one step, a new edit clears redo
-  QuestEditSnapshot.cs                # one history step: every graph copied, each quest's on-disk id, the selection
-  QuestEditorPage.cs                  # the QUESTS tab: the graph canvas (QuestBookRenderer.DrawGraph), top bar,
+  QuestEditSnapshot.cs                # one history step: every graph copied, each quest's on-disk id, the selection and open page
+  QuestEditorCanvas.cs                # the QUESTS tab's canvas: the open page (QuestBookRenderer.DrawGraph), a camera per page, drags, links
+  QuestPagePanel.cs                   # the canvas's page list with its MOVE and GATE buttons
+  QuestPlacement.cs                   # GL-free: where quests stand, moving them between pages, gateways and their free spots
+  QuestPreview.cs                     # the lenient book the editor draws from quests that need not compile
+  QuestRequirementFields.cs           # a requirement's types, which target each takes, reading and setting it
+  QuestSelectionList.cs               # the right panel's list of several selected quests
+  QuestEditorPage.cs                  # the QUESTS tab: the canvas (QuestEditorCanvas), top bar,
                                       #   quest fields and requirement rows, and their mouse and keyboard handling
   QuestEditorState.cs                 # GL-free quest editing rules: add, delete, move, link (cycle-safe), rename,
                                       #   fields, requirements, the lenient preview book, compile errors, dirty
@@ -391,6 +397,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     OrbTable/                  # the orb table's screen: layout hit-tests on every canvas, pick order, INFUSE's reasons, the shelf
     Waystone/                  # the waystone screen's page rules, rows and layout hit-tests
     QuestBookLayoutTests.cs    # the quest book's zoom about the pointer, drag-to-pan and visible-only hit test
+    QuestBookPagesTests.cs     # the pages: gateways lead both ways, a view per page, tallies that add up, the new lamp
     QuestTrackerTests.cs       # equipping replaces, locked quests refuse, completion unequips
     MapLayoutTests.cs          # the map's world <-> canvas round trip and north-up axes, the minimap's rim clamp (both shapes),
                                #   the screen's buttons, zoom about the pointer, pan-stops-following and CENTER

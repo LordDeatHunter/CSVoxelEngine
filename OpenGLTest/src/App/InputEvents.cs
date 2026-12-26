@@ -211,7 +211,8 @@ internal sealed class InputEvents
         if (gameplay.ChestFilter.IsOpen) return gameplay.ChestFilter.OverButton(at);
         if (gameplay.Fishing.MenuOpen) return gameplay.Fishing.OverButton(at);
         if (gameplay.Book.MenuOpen) return gameplay.Book.OverButton(at);
-        if (gameplay.QuestBook.IsOpen || gameplay.Map.IsOpen || arcanaInput.IsOpen) return false;
+        if (gameplay.QuestBook.IsOpen) return gameplay.QuestBook.OverButton(at, ActiveWorld!);
+        if (gameplay.Map.IsOpen || arcanaInput.IsOpen) return false;
         return inventoryView.IsOpen && panelInput.OverButton(at);
     }
 
@@ -243,7 +244,7 @@ internal sealed class InputEvents
                 return;
             case AppScreen.Playing when gameplay.QuestBook.IsOpen && !pauseMenuView.IsOpen
                                                                   && button == MouseButton.Left && inputManager.Mouse != null:
-                gameplay.QuestBook.HandlePress(inputManager.Mouse.Position);
+                gameplay.QuestBook.HandlePress(inputManager.Mouse.Position, ActiveWorld!);
                 return;
             case AppScreen.Playing when gameplay.Book.MenuOpen && !pauseMenuView.IsOpen
                                                                && button == MouseButton.Left && inputManager.Mouse != null:

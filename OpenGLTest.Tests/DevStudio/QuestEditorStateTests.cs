@@ -12,7 +12,8 @@ namespace VoxelEngine.Tests.DevStudio;
 
 /// <summary>The QUESTS tab's edit rules: links stay consistent through deletes and renames, a link that could never
 /// unlock is refused, a broken quest is reported, not thrown, and never saved, a quest file follows its id only on save,
-/// a quest saves or reverts on its own while every other edit stays pending, and undo steps back through the edits.</summary>
+/// a quest saves or reverts on its own while every other edit stays pending, undo steps back through the edits, and a quest
+/// moved between pages keeps every line on one page.</summary>
 public sealed class QuestEditorStateTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("dev-studio-quests").FullName;
@@ -217,21 +218,21 @@ public sealed class QuestEditorStateTests : IDisposable
         var editor = Editor(Quest("root", null, Obtain("stone")));
         var requirement = editor.Find("root")!.Quest.Requirements![0];
 
-        foreach (var type in QuestEditorState.RequirementTypes)
+        foreach (var type in QuestRequirementFields.Types)
         {
             editor.SetRequirementType("root", 0, type);
             Assert.Equal(type, requirement.Type);
             var set = new object?[] { requirement.Item, requirement.Tag, requirement.Block, requirement.Entity }
                 .Count(f => f != null);
             // The spell circles' types name nothing at all
-            Assert.Equal(QuestEditorState.TakesNothing(requirement) ? 0 : 1, set);
+            Assert.Equal(QuestRequirementFields.TakesNothing(requirement) ? 0 : 1, set);
             Assert.Equal(requirement.Type == "kill", requirement.Entity != null);
             Assert.Equal(requirement.Type is "break" or "place" or "build", requirement.Block != null);
         }
 
         editor.SetRequirementType("root", 0, "obtain");
-        editor.SetRequirementTarget("root", 0, QuestEditorState.TagPrefix + "logs");
-        Assert.Equal(QuestEditorState.TakesItem(requirement), requirement.Tag != null);
+        editor.SetRequirementTarget("root", 0, QuestRequirementFields.TagPrefix + "logs");
+        Assert.Equal(QuestRequirementFields.TakesItem(requirement), requirement.Tag != null);
     }
 
     [Fact]
@@ -626,7 +627,7 @@ public sealed class QuestEditorStateTests : IDisposable
     [InlineData("kill", IconKind.Entity, true)]
     [InlineData("kill", IconKind.Block, false)]
     public void ARequirementTakesOnlyTheKindsItsTypeCanName(string type, IconKind kind, bool accepts) =>
-        Assert.Equal(accepts, QuestEditorState.Accepts(type, kind));
+        Assert.Equal(accepts, QuestRequirementFields.Accepts(type, kind));
 
     [Fact]
     public void ADroppedEntryAddsARequirementItsOwnTypeAcceptsAsOneStep()
@@ -635,10 +636,10 @@ public sealed class QuestEditorStateTests : IDisposable
 
         foreach (var (kind, target) in new[] { (IconKind.Item, "item/flint"), (IconKind.Block, "dirt"), (IconKind.Entity, "slime") })
         {
-            var type = QuestEditorState.RequirementTypeFor(kind);
-            Assert.True(QuestEditorState.Accepts(type, kind));
+            var type = QuestRequirementFields.TypeFor(kind);
+            Assert.True(QuestRequirementFields.Accepts(type, kind));
             editor.AddRequirement("root", type, target);
-            Assert.Equal(target, QuestEditorState.TargetOf(editor.Find("root")!.Quest.Requirements![^1]));
+            Assert.Equal(target, QuestRequirementFields.TargetOf(editor.Find("root")!.Quest.Requirements![^1]));
         }
 
         Assert.Equal(4, editor.Find("root")!.Quest.Requirements!.Count);
@@ -653,7 +654,7 @@ public sealed class QuestEditorStateTests : IDisposable
         var editor = Editor(Quest("root", null, Break("stone")));
         var slime = new IconEntry(IconKind.Entity, 0, "Slime", "slime");
 
-        var added = editor.AddQuest(Vector2.One, slime.Icon, slime.Name, requirement: QuestEditorState.MakeRequirement("kill", slime.Key));
+        var added = editor.AddQuest(Vector2.One, slime.Icon, slime.Name, requirement: QuestRequirementFields.Make("kill", slime.Key));
 
         var requirement = Assert.Single(editor.Find(added)!.Quest.Requirements!);
         Assert.Equal(("kill", "slime"), (requirement.Type, requirement.Entity));
@@ -707,6 +708,154 @@ public sealed class QuestEditorStateTests : IDisposable
         Assert.True(editor.Undo());
         Assert.Equal("always", editor.Find("child")!.Quest.Unlock);
         Assert.False(editor.CanUndo);
+    }
+
+    // The editor over the test folder with two pages, "one" (open) and "two", after writing the given quests into it
+    private QuestEditorState PagedEditor(params QuestDefinition[] quests)
+    {
+        var pages = Directory.CreateDirectory(Path.Combine(_folder, "pages")).FullName;
+        File.WriteAllText(Path.Combine(pages, "one.json"), """{ "name": "One", "order": 1, "icon": "stone" }""");
+        File.WriteAllText(Path.Combine(pages, "two.json"), """{ "name": "Two", "order": 2, "icon": "stone" }""");
+        return Editor(quests);
+    }
+
+    private static Vector2? PlaceOf(QuestEditorState editor, string quest, string page) =>
+        editor.Preview.Of(quest).PlaceOn(editor.Preview.PageIndex(page)!.Value);
+
+    private static string HomeOf(QuestEditorState editor, string quest) => editor.Preview.Pages[editor.Preview.Of(quest).Page].Id;
+
+    [Fact]
+    public void NewQuestsAndLabelsLandOnTheOpenPage()
+    {
+        var editor = PagedEditor(Quest("root", null, Break("stone")).On("one", 0, 0));
+        editor.OpenPage("two");
+
+        var quest = editor.AddQuest(new Vector2(3f, 1f));
+        var label = editor.AddLabel(new Vector2(3f, -1f));
+
+        Assert.Equal("two", HomeOf(editor, quest));
+        Assert.Equal("two", editor.FindLabel(label)!.Label.Page);
+        Assert.Null(editor.Error);
+    }
+
+    [Fact]
+    public void OpeningAPageKeepsOnlyTheSelectedQuestsThatStandOnIt()
+    {
+        var editor = PagedEditor(Quest("gate", null, Break("stone")).On("one", 0, 0).On("two", 0, 0),
+            Quest("stays", null, Break("stone")).On("one", 2, 0));
+        editor.SelectMany(["gate", "stays"]);
+
+        editor.OpenPage("two");
+        Assert.Equal(["gate"], editor.SelectedQuestIds);
+
+        editor.Select("stays");
+        Assert.Equal("one", editor.OpenPageId);
+    }
+
+    [Fact]
+    public void AQuestMovedToAnotherPageKeepsEveryLineOnOnePageAndUndoesWhole()
+    {
+        var editor = PagedEditor(Quest("root", null, Break("stone")).On("one", 0, 0),
+            Quest("mid", ["root"], Break("stone")).On("one", 2, 0), Quest("leaf", ["mid"], Break("stone")).On("one", 4, 0),
+            Quest("other", null, Break("stone")).On("two", 2, 0));
+        editor.Select("mid");
+
+        editor.MoveSelectionTo("two");
+
+        Assert.Equal("two", HomeOf(editor, "mid"));
+        // The leaf still hangs off it on the old page, and its parent came along
+        Assert.Equal(new Vector2(2f, 0f), PlaceOf(editor, "mid", "one"));
+        Assert.NotNull(PlaceOf(editor, "root", "two"));
+        Assert.Null(editor.Error);
+        Assert.Equal("two", editor.OpenPageId);
+        Assert.Equal(["mid"], editor.SelectedQuestIds);
+        var places = editor.Preview.Quests.Select(q => PlaceOf(editor, q.Id, "two")).OfType<Vector2>().ToList();
+        Assert.Equal(places.Count, places.Distinct().Count());
+
+        Assert.True(editor.Undo());
+        Assert.Equal("one", editor.OpenPageId);
+        Assert.False(editor.Dirty);
+        Assert.False(editor.CanUndo);
+    }
+
+    [Fact]
+    public void QuestsMovedTogetherKeepTheirLayoutAndLeaveNothingBehind()
+    {
+        var editor = PagedEditor(Quest("root", null, Break("stone")).On("one", 0, 0),
+            Quest("leaf", ["root"], Break("stone")).On("one", 2, 1), Quest("other", null, Break("stone")).On("two", 0, 0));
+        editor.SelectMany(["root", "leaf"]);
+
+        editor.MoveSelectionTo("two");
+
+        Assert.Null(PlaceOf(editor, "root", "one"));
+        Assert.Null(PlaceOf(editor, "leaf", "one"));
+        Assert.Equal(new Vector2(2f, 1f), PlaceOf(editor, "leaf", "two") - PlaceOf(editor, "root", "two"));
+        Assert.Null(editor.Error);
+    }
+
+    [Fact]
+    public void AGatewayMovesOnEachPageOnItsOwn()
+    {
+        var editor = PagedEditor(Quest("gate", null, Break("stone")).On("one", 0, 0));
+        editor.Select("gate");
+        editor.ToggleGateway("two");
+        Assert.True(editor.Preview.Of("gate").IsGateway);
+
+        editor.OpenPage("two");
+        editor.MoveQuest("gate", new Vector2(5f, 3f), snap: true);
+
+        Assert.Equal(new Vector2(5f, 3f), PlaceOf(editor, "gate", "two"));
+        Assert.Equal(Vector2.Zero, PlaceOf(editor, "gate", "one"));
+
+        editor.Save();
+        var reloaded = QuestEditorState.Load(_folder);
+        Assert.Equal(new Vector2(5f, 3f), PlaceOf(reloaded, "gate", "two"));
+
+        editor.ToggleGateway("two");
+        Assert.False(editor.Preview.Of("gate").IsGateway);
+        editor.RevertQuest("gate");
+        Assert.True(editor.Preview.Of("gate").IsGateway);
+        Assert.False(editor.Dirty);
+    }
+
+    [Fact]
+    public void AGatewayALineNeedsCannotBeTakenOffItsPage()
+    {
+        var editor = PagedEditor(Quest("gate", null, Break("stone")).On("one", 0, 0).On("two", 0, 0),
+            Quest("child", ["gate"], Break("stone")).On("two", 2, 0));
+        editor.Select("gate");
+
+        editor.ToggleGateway("two");
+        Assert.True(editor.Preview.Of("gate").IsGateway);
+        Assert.False(editor.Dirty);
+
+        Assert.Null(editor.RemoveLink("child", "gate"));
+        editor.ToggleGateway("two");
+        Assert.False(editor.Preview.Of("gate").IsGateway);
+        Assert.Null(editor.Error);
+    }
+
+    [Fact]
+    public void ALinkAcrossPagesMakesTheParentAGateway()
+    {
+        var editor = PagedEditor(Quest("a", null, Break("stone")).On("one", 0, 0), Quest("b", null, Break("stone")).On("two", 4, 0));
+
+        Assert.Null(editor.AddParent("b", "a"));
+
+        Assert.NotNull(PlaceOf(editor, "a", "two"));
+        Assert.Equal("one", HomeOf(editor, "a"));
+        Assert.Null(editor.Error);
+    }
+
+    [Fact]
+    public void AComponentStaysOnTheOpenPage()
+    {
+        var editor = PagedEditor(Quest("root", null, Break("stone")).On("one", 0, 0),
+            Quest("gate", ["root"], Break("stone")).On("one", 2, 0).On("two", 0, 0), Quest("far", ["gate"], Break("stone")).On("two", 2, 0));
+
+        Assert.Equal(new[] { "gate", "root" }, editor.ComponentOf("gate").Order());
+        editor.OpenPage("two");
+        Assert.Equal(new[] { "far", "gate" }, editor.ComponentOf("gate").Order());
     }
 
     [Fact]

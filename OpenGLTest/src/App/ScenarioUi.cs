@@ -86,7 +86,19 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
                 var selected = Named();
                 if (!log.IsVisible(selected))
                     throw new InvalidOperationException($"quest '{quest}' is still locked, so the book does not show it.");
-                questBook.View.Selected = selected;
+                questBook.Open(world);
+                questBook.GoTo(selected);
+                break;
+            case "click":
+                var node = Named();
+                if (!questBook.IsOpen || !log.IsVisible(node) || node.PlaceOn(questBook.View.Page) == null)
+                    throw new InvalidOperationException($"quest '{quest}' has no node on the open page.");
+                questBook.Click(node);
+                break;
+            case "page":
+                questBook.Open(world);
+                questBook.ShowPage(log.Book.PageIndex(quest)
+                                   ?? throw new InvalidOperationException($"no quest page named '{quest}'."));
                 break;
             case "complete":
                 if (!log.ForceComplete(Named()))
@@ -101,8 +113,8 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
                 var equipped = Named();
                 if (!QuestTracker.CanEquip(log, equipped))
                     throw new InvalidOperationException($"quest '{quest}' cannot be equipped (locked or complete).");
-                if (!QuestTracker.IsEquipped(questBook.View.Camera, equipped))
-                    QuestTracker.Toggle(log, questBook.View.Camera, equipped);
+                if (!QuestTracker.IsEquipped(world.LocalPlayer.QuestView, equipped))
+                    QuestTracker.Toggle(log, world.LocalPlayer.QuestView, equipped);
                 break;
             case "zoom":
                 questBook.ZoomAt(point, factor);

@@ -15,7 +15,10 @@ public sealed class QuestLabelDefinition : IFileNamedDefinition
     /// <summary>The text; a line break starts a new line. Required, not blank.</summary>
     public string? Text { get; set; }
 
-    /// <summary>The text's center in the book, in grid steps (two numbers). Required.</summary>
+    /// <summary>The id of the page the text is on. Required once the book has more than one page.</summary>
+    public string? Page { get; set; }
+
+    /// <summary>The text's center on its page, in grid steps (two numbers). Required.</summary>
     public float[]? Pos { get; set; }
 
     /// <summary><c>small</c>, <c>medium</c> or <c>large</c>; default <c>medium</c>.</summary>

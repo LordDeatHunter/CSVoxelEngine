@@ -15,6 +15,6 @@ public sealed class QuestSaveData
     /// <summary>Per unfinished quest id, the count each requirement has reached, in requirement order.</summary>
     public Dictionary<string, int[]>? Progress { get; set; }
 
-    /// <summary>The quest book's pan and zoom (singleplayer only; a client keeps its own for the session).</summary>
+    /// <summary>The quest book's open page, pans and zooms (singleplayer only; a client keeps its own for the session).</summary>
     public QuestViewData? View { get; set; }
 }

@@ -804,24 +804,26 @@ public sealed class VisualScenario
         };
     }
 
-    // quests drives the quest book: "action" open, close, select, complete or earn (with "quest", a quest id; earn also
+    // quests drives the quest book: "action" open, close, page (with "page", a page id), select, click, complete, earn or
+    // equip (with "quest", a quest id; click clicks the quest's node, which on a gateway opens its other page; earn also
     // completes every quest it depends on, as the creative Shift+click does), zoom (with "factor",
-    // above 0, and an optional "at" [x, y] canvas point) or pan (with "by" [x, y], a drag's canvas travel). The quest id is
+    // above 0, and an optional "at" [x, y] canvas point) or pan (with "by" [x, y], a drag's canvas travel). The page and quest ids are
     // checked only when the step runs, so parsing stays content-free.
     private static VisualStep ReadQuests(JsonElement element, int index)
     {
         var action = ReadChoice(element, index, "quests", "action",
-            ["open", "close", "select", "complete", "earn", "equip", "zoom", "pan"]);
+            ["open", "close", "page", "select", "click", "complete", "earn", "equip", "zoom", "pan"]);
         switch (action)
         {
-            case "select" or "complete" or "earn" or "equip":
+            case "page" or "select" or "click" or "complete" or "earn" or "equip":
+                var named = action == "page" ? "page" : "quest";
                 return new VisualStep
                 {
                     Op = "quests",
                     Action = action,
-                    Text = element.TryGetProperty("quest", out var quest) && quest.ValueKind == JsonValueKind.String
-                        ? quest.GetString()!
-                        : throw new InvalidOperationException($"Step {index} (quests {action}) needs a 'quest' id."),
+                    Text = element.TryGetProperty(named, out var id) && id.ValueKind == JsonValueKind.String
+                        ? id.GetString()!
+                        : throw new InvalidOperationException($"Step {index} (quests {action}) needs a '{named}' id."),
                 };
             case "zoom":
                 return new VisualStep

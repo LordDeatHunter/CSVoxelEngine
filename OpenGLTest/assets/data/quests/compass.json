@@ -2,7 +2,8 @@
   "title": "True North",
   "description": "Make a compass at the workbench: a magnetite pebble from the deep caves for the needle, a copper plate and a glass pane. Old campsites and earth pillar stashes still hide a few. While one is in your hotbar, a compass bar runs along the top of the screen.",
   "icon": "item/compass",
-  "pos": [8, -7.5],
+  "page": "starting_out",
+  "pos": [12, -4],
   "requirements": [
     { "type": "obtain", "item": "item/compass" }
   ]

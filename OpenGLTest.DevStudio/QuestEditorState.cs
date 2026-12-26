@@ -15,21 +15,18 @@ namespace VoxelEngine.DevStudio;
 /// <summary>
 /// The QUESTS tab's rules, GL-free: one document per quest file (<see cref="QuestDocument"/>) and per book label file
 /// (<see cref="QuestLabelDocument"/>), the selection, every edit (add, delete, move, link, rename, the fields and the
-/// requirements; a label's text, size and color), saving and reverting everything or one quest or label, and undo. Every edit recompiles, which also works out what differs from disk (<see cref="QuestDocument.Dirty"/>,
+/// requirements; a label's text, size and color), saving and reverting everything or one quest or label, and undo. Every edit
+/// recompiles, which also works out what differs from disk (<see cref="QuestDocument.Dirty"/>,
 /// <see cref="IsQuestDirty"/>): <see cref="Preview"/> is a lenient book that always draws (unknown icons and parents
 /// are skipped), and <see cref="Error"/> is what the real <see cref="QuestLoader.Compile"/> refuses, which blocks
-/// <see cref="Save"/>. A deleted quest's file, and a renamed quest's old file, stay on disk until the save deletes them.
+/// <see cref="Save"/>. Quests and labels are edited on one open page at a time (<see cref="OpenPageId"/>); a quest moves to
+/// another page or stands on several as a gateway (<see cref="QuestPlacement"/>). The page files themselves are only read.
+/// A deleted quest's file, and a renamed quest's old file, stay on disk until the save deletes them.
 /// </summary>
 public sealed class QuestEditorState
 {
     /// <summary>The grid step a dragged quest snaps to.</summary>
     public const float SnapStep = 0.5f;
-
-    /// <summary>The requirement types, in the order the type dropdown lists them.</summary>
-    public static readonly string[] RequirementTypes = ["obtain", "craft", "break", "place", "build", "kill", "learn", "bind", "discover"];
-
-    /// <summary>The prefix that makes an obtain or craft target a tag instead of an item.</summary>
-    public const string TagPrefix = "#";
 
     private const string DefaultIcon = "stone";
 
@@ -44,17 +41,26 @@ public sealed class QuestEditorState
     private (string Child, string Parent)? _selectedLink;
     private string? _selectedLabel;
 
-    public QuestEditorState(string folder, IEnumerable<QuestDocument> documents, IEnumerable<QuestLabelDocument>? labels = null)
+    // The page files, which the editor reads but never writes, as the loader takes them and as they draw
+    private readonly IReadOnlyList<(QuestPageDefinition Page, string Path)> _pageFiles;
+    private readonly IReadOnlyList<QuestPage> _pages;
+    private readonly QuestPlacement _placement;
+
+    private QuestEditorState(string folder)
     {
         Folder = folder;
-        Documents = [.. documents];
-        Labels = [.. labels ?? []];
+        Documents = [.. ReadFolder(folder)];
+        Labels = [.. ReadLabels(folder)];
+        _pageFiles = QuestPageCompiler.Read(folder);
+        _pages = QuestPreview.PagesOf(_pageFiles);
+        _placement = new QuestPlacement(_pageFiles.Count > 0 ? [.. _pages.Select(p => p.Id)] : [], () => Live.Select(d => d.Quest));
+        OpenPageId = _placement.Known(null);
         Recompile();
     }
 
-    /// <summary>Every quest file in <paramref name="folder"/>, in the loader's (file name) order, and every label file
-    /// in its <c>labels</c> subfolder.</summary>
-    public static QuestEditorState Load(string folder) => new(folder, ReadFolder(folder), ReadLabels(folder));
+    /// <summary>Every quest file in <paramref name="folder"/>, in the loader's (file name) order, every label file
+    /// in its <c>labels</c> subfolder and the pages in its <c>pages</c> subfolder, with the first page open.</summary>
+    public static QuestEditorState Load(string folder) => new(folder);
 
     private static IEnumerable<QuestDocument> ReadFolder(string folder) => Directory.Exists(folder)
         ? ContentFiles.JsonFilesIn(folder).Select(file => QuestDocument.Load(file.Path))
@@ -84,6 +90,13 @@ public sealed class QuestEditorState
 
     /// <summary>Whether the label differs from its file, or has none.</summary>
     public bool IsLabelDirty(string name) => FindLabel(name)?.Dirty == true;
+
+    /// <summary>The id of the page being edited, which new quests and labels land on and node drags move quests on; null
+    /// in a book without page files.</summary>
+    public string? OpenPageId { get; private set; }
+
+    /// <summary>The open page's index in <see cref="Preview"/>'s pages.</summary>
+    public int OpenPageIndex => Preview.PageIndex(OpenPageId) ?? 0;
 
     /// <summary>The key of the gesture in progress (one typed field, one drag), whose changes undo as one step; the
     /// page sets it when the gesture starts and clears it when it ends.</summary>
@@ -130,10 +143,13 @@ public sealed class QuestEditorState
 
     // ---- selection
 
+    /// <summary>Selects one quest alone (or nothing), opening its page when the open one does not hold it.</summary>
     public void Select(string? id)
     {
         _selection.Clear();
         if (id != null) _selection.Add(id);
+        if (id != null && Find(id) is { } found && _placement.On(found.Quest, OpenPageId) == null)
+            OpenPageId = _placement.HomeOf(found.Quest);
         _selectedLink = null;
         _selectedLabel = null;
         PickRequirement = -1;
@@ -178,7 +194,28 @@ public sealed class QuestEditorState
         _selectedLabel = name;
     }
 
-    private void Touch() => _history.Touch([.. _selection], _selectedLink);
+    /// <summary>Opens a page for editing; whatever is selected and does not stand on it is let go.</summary>
+    public void OpenPage(string id)
+    {
+        if (PageNamed(id) == null) return;
+        OpenPageId = id;
+        _selection.RemoveAll(q => !StandsOn(q, id));
+        if (_selectedLink is { } link && !(StandsOn(link.Child, id) && StandsOn(link.Parent, id))) _selectedLink = null;
+        if (SelectedLabel is { } label && _placement.Known(FindLabel(label)!.Label.Page) != id) _selectedLabel = null;
+        PickRequirement = -1;
+        Touch();
+    }
+
+    // The page file's page with that id; the one page of a book without page files has no id to name
+    private QuestPage? PageNamed(string id) => _placement.Known(id) == id ? _pages.First(p => p.Id == id) : null;
+
+    /// <summary>Whether the quest stands on the page, at home or as a gateway.</summary>
+    public bool StandsOn(string quest, string page) => Find(quest) is { } found && _placement.On(found.Quest, page) != null;
+
+    /// <summary>Whether the page is the quest's own.</summary>
+    public bool IsHome(string quest, string page) => Find(quest) is { } found && _placement.HomeOf(found.Quest) == page;
+
+    private void Touch() => _history.Touch([.. _selection], _selectedLink, OpenPageId);
 
     // ---- undo
 
@@ -189,8 +226,6 @@ public sealed class QuestEditorState
     /// <summary>Re-applies the last undone change. False when there is nothing to redo.</summary>
     public bool Redo() => Restore(_history.Redo());
 
-    // The disk does not undo: each restored quest takes the file it recorded while that file is still there, else the
-    // file of its own id, else none; a file no restored quest takes is a deletion for the next save
     private bool Restore(QuestEditSnapshot? snapshot)
     {
         if (snapshot == null) return false;
@@ -201,6 +236,7 @@ public sealed class QuestEditorState
         Labels.Clear();
         Labels.AddRange(labels);
 
+        OpenPageId = snapshot.OpenPage;
         SelectMany(snapshot.SelectedQuests);
         if (snapshot.SelectedLink is { } link) _selectedLink = link;
         _restoring = true;
@@ -238,7 +274,8 @@ public sealed class QuestEditorState
         string? Claim(string? id) => id != null && disk.ContainsKey(id) && claimed.Add(id) ? id : null;
     }
 
-    private QuestEditSnapshot Capture(string text) => new(text, Entries(Documents), Entries(Labels), [.. _selection], _selectedLink);
+    private QuestEditSnapshot Capture(string text) => new(text, Entries(Documents), Entries(Labels), [.. _selection], _selectedLink,
+        OpenPageId);
 
     private static List<QuestEditSnapshot.Entry<T>> Entries<T>(IEnumerable<EditorDocument<T>> documents)
         where T : class, IFileNamedDefinition =>
@@ -246,24 +283,27 @@ public sealed class QuestEditorState
 
     // ---- edits
 
-    /// <summary>Adds a quest at the absolute grid point and selects it. Its icon and its one obtain requirement name
+    /// <summary>Adds a quest at the grid point of the open page and selects it. Its icon and its one obtain requirement name
     /// <paramref name="icon"/> (default stone), so it compiles as it is; its title is <paramref name="title"/>, default
-    /// "New Quest". With a <paramref name="parent"/>, it already depends on that quest.</summary>
+    /// "New Quest". With a <paramref name="parent"/>, it already depends on that quest, which stands on the open page.</summary>
     public string AddQuest(Vector2 grid, string? icon = null, string? title = null, string? parent = null,
         QuestRequirementDefinition? requirement = null)
     {
         var id = UniqueId("quest");
         icon ??= DefaultIcon;
-        var position = Snap(grid, true);
-        Documents.Add(new QuestDocument(new QuestDefinition
+        var position = Snap(grid);
+        var quest = new QuestDefinition
         {
             Id = id,
             Title = title ?? "New Quest",
             Icon = icon,
+            Page = OpenPageId,
             Pos = [position.X, position.Y],
             Parents = parent != null && Find(parent) != null ? [parent] : null,
             Requirements = [requirement ?? new QuestRequirementDefinition { Type = "obtain", Item = icon }],
-        }, null, null));
+        };
+        Documents.Add(new QuestDocument(quest, null, null));
+        _placement.BringParents(quest);
         // Recorded before the selection moves to the new quest, so an undo restores the selection it was added under
         Recompile();
         Select(id);
@@ -296,28 +336,72 @@ public sealed class QuestEditorState
         return doomed.Count;
     }
 
-    /// <summary>Moves the quest so its node sits at the absolute grid point.</summary>
+    /// <summary>Moves the quest so its node on the open page sits at the grid point.</summary>
     public void MoveQuest(string id, Vector2 grid, bool snap) =>
         MoveQuests(id, grid, new Dictionary<string, Vector2> { [id] = grid }, snap);
 
-    /// <summary>Moves a group of quests as one change: the <paramref name="lead"/> (the dragged one) lands at
-    /// <paramref name="leadTarget"/>, snapped like a single move, and every quest in <paramref name="grabbed"/> moves by
-    /// the same amount from the position it was grabbed at, so the group keeps its layout exactly.</summary>
+    /// <summary>Moves a group of quests on the open page (a gateway keeps its other places) as one change: the
+    /// <paramref name="lead"/> (the dragged one) lands at <paramref name="leadTarget"/>, snapped like a single
+    /// move, and every quest in <paramref name="grabbed"/> moves by the same amount from the position it was grabbed at, so the
+    /// group keeps its layout exactly.</summary>
     public void MoveQuests(string lead, Vector2 leadTarget, IReadOnlyDictionary<string, Vector2> grabbed, bool snap)
     {
         if (Find(lead) == null || !grabbed.TryGetValue(lead, out var leadFrom)) return;
-        var delta = Snap(leadTarget, snap) - leadFrom;
+        var delta = (snap ? Snap(leadTarget) : leadTarget) - leadFrom;
         foreach (var (id, from) in grabbed)
         {
-            if (Find(id) is not { } document) continue;
-            var position = from + delta;
-            document.Quest.Pos = [position.X, position.Y];
+            if (Find(id) is { } document && _placement.On(document.Quest, OpenPageId) != null)
+                _placement.Put(document.Quest, OpenPageId, from + delta);
         }
         Recompile();
     }
 
-    /// <summary>Every quest linked to <paramref name="id"/> through parent links followed either way, the quest itself
-    /// included: the quests a shift-drag moves together. A quest with no link to it is not part of it.</summary>
+    /// <summary>Moves the selected quests to <paramref name="page"/> (see <see cref="QuestPlacement.Move"/>), or the selected
+    /// label at its position, and opens it with them selected. Returns the status line.</summary>
+    public string MoveSelectionTo(string page)
+    {
+        if (PageNamed(page) is not { Name: var name }) return $"No page '{page}'.";
+        if (SelectedLabel is { } label)
+        {
+            FindLabel(label)!.Label.Page = page;
+            Recompile();
+            OpenPage(page);
+            return $"Moved {label} to {name}";
+        }
+        var moving = _selection.Where(id => Find(id) != null && !IsHome(id, page)).ToList();
+        if (moving.Count == 0) return "Nothing selected to move there";
+        _placement.Move([.. moving.Select(id => Find(id)!.Quest)], page);
+        // Recorded under the page they left, so an undo goes back there
+        Recompile();
+        OpenPage(page);
+        return $"Moved {(moving.Count == 1 ? moving[0] : $"{moving.Count} quests")} to {name}";
+    }
+
+    /// <summary>Makes every selected quest a gateway to <paramref name="page"/>, or, when all of them are, takes them off it
+    /// again, which is refused while a quest of that page depends on one. Returns the status line.</summary>
+    public string ToggleGateway(string page)
+    {
+        if (PageNamed(page) is not { Name: var name }) return $"No page '{page}'.";
+        var visitors = _selection.Select(Find).OfType<QuestDocument>().Where(d => !IsHome(d.Id, page)).ToList();
+        if (visitors.Count == 0) return $"{name} is the selection's own page";
+        var who = visitors.Count == 1 ? visitors[0].Id : $"{visitors.Count} quests";
+        if (!visitors.All(d => StandsOn(d.Id, page)))
+        {
+            foreach (var document in visitors) _placement.Visit(document.Quest, page);
+            Recompile();
+            return $"{who} now also on {name}: open it to place the node";
+        }
+        foreach (var document in visitors)
+            if (_placement.DependentOn(document.Quest, page) is { } dependent)
+                return $"{document.Id} stays on {name}: {dependent} there depends on it";
+        foreach (var document in visitors) QuestPlacement.Leave(document.Quest, page);
+        Recompile();
+        if (OpenPageId == page) OpenPage(page);
+        return $"{who} no longer on {name}";
+    }
+
+    /// <summary>Every quest linked to <paramref name="id"/> on the open page through parent links followed either way, the
+    /// quest itself included: the quests a shift-drag moves together. A quest with no link to it is not part of it.</summary>
     public IReadOnlyList<string> ComponentOf(string id)
     {
         if (!Preview.TryGet(id, out var start)) return [];
@@ -327,7 +411,8 @@ public sealed class QuestEditorState
         {
             var quest = Preview.Quests[index];
             foreach (var next in quest.Parents.Concat(quest.Children))
-                if (seen.Add(next)) queue.Enqueue(next);
+                if (Preview.Quests[next].PlaceOn(OpenPageIndex) != null && seen.Add(next))
+                    queue.Enqueue(next);
         }
         return [.. seen.Select(i => Preview.Quests[i].Id)];
     }
@@ -357,13 +442,15 @@ public sealed class QuestEditorState
             return $"'{child}' also depends on '{parent}' through other quests: swapping would make a cycle.";
         }
         prerequisite.Quest.Parents = [.. prerequisite.Quest.Parents ?? [], child];
+        _placement.BringParents(prerequisite.Quest);
         SelectLink(parent, child);
         Recompile();
         return null;
     }
 
-    /// <summary>Makes <paramref name="child"/> depend on <paramref name="parent"/>. Returns why the link is refused
-    /// (itself, an unknown quest, a link that already exists, or a cycle), else null.</summary>
+    /// <summary>Makes <paramref name="child"/> depend on <paramref name="parent"/>, which becomes a gateway to the child's
+    /// page when it does not stand there. Returns why the link is refused (itself, an unknown quest, a link that already exists,
+    /// or a cycle), else null.</summary>
     public string? AddParent(string child, string parent)
     {
         if (child == parent) return "A quest cannot be its own parent.";
@@ -372,6 +459,7 @@ public sealed class QuestEditorState
         if (parents.Contains(parent)) return $"'{child}' already depends on '{parent}'.";
         if (IsAncestor(child, parent)) return $"'{parent}' already depends on '{child}': linking would make a cycle.";
         found.Quest.Parents = [.. parents, parent];
+        _placement.BringParents(found.Quest);
         Recompile();
         return null;
     }
@@ -448,33 +536,7 @@ public sealed class QuestEditorState
 
     /// <summary>Adds a requirement of <paramref name="type"/> naming <paramref name="target"/>, as one change.</summary>
     public void AddRequirement(string id, string type, string target) =>
-        Edit(id, q => (q.Requirements ??= []).Add(MakeRequirement(type, target)));
-
-    /// <summary>A requirement of <paramref name="type"/> naming <paramref name="target"/> in the field that type reads.</summary>
-    public static QuestRequirementDefinition MakeRequirement(string type, string target)
-    {
-        var requirement = new QuestRequirementDefinition { Type = type };
-        ApplyTarget(requirement, target);
-        return requirement;
-    }
-
-    /// <summary>Whether a requirement of <paramref name="type"/> can name an icon grid entry of <paramref name="kind"/>:
-    /// obtain and craft take an item or a block (its block item), break, place and build a block, kill an entity.</summary>
-    public static bool Accepts(string? type, IconKind kind) => type?.ToLowerInvariant() switch
-    {
-        "obtain" or "craft" => kind is IconKind.Item or IconKind.Block,
-        "break" or "place" or "build" => kind == IconKind.Block,
-        "kill" => kind == IconKind.Entity,
-        _ => false,
-    };
-
-    /// <summary>The requirement a dropped entry of <paramref name="kind"/> adds: obtain an item, break a block, kill an entity.</summary>
-    public static string RequirementTypeFor(IconKind kind) => kind switch
-    {
-        IconKind.Block => "break",
-        IconKind.Entity => "kill",
-        _ => "obtain",
-    };
+        Edit(id, q => (q.Requirements ??= []).Add(QuestRequirementFields.Make(type, target)));
 
     public void RemoveRequirement(string id, int index) => EditRequirement(id, index, (q, _) =>
     {
@@ -482,19 +544,19 @@ public sealed class QuestEditorState
         PickRequirement = -1;
     });
 
-    /// <summary>Sets the requirement's type (one of <see cref="RequirementTypes"/>), carrying its target over to the
+    /// <summary>Sets the requirement's type (one of <see cref="QuestRequirementFields.Types"/>), carrying its target over to the
     /// field that type reads.</summary>
     public void SetRequirementType(string id, int index, string type) => EditRequirement(id, index, (_, r) =>
     {
-        var target = TargetOf(r);
+        var target = QuestRequirementFields.TargetOf(r);
         r.Type = type;
-        ApplyTarget(r, target);
+        QuestRequirementFields.ApplyTarget(r, target);
     });
 
     /// <summary>Sets what the requirement names: an item (or <c>#tag</c>) for obtain and craft, a block for break
     /// and place, an entity for kill.</summary>
     public void SetRequirementTarget(string id, int index, string target) =>
-        EditRequirement(id, index, (_, r) => ApplyTarget(r, target));
+        EditRequirement(id, index, (_, r) => QuestRequirementFields.ApplyTarget(r, target));
 
     public void SetRequirementLabel(string id, int index, string label) =>
         EditRequirement(id, index, (_, r) => r.Label = label.Length == 0 ? null : label);
@@ -508,24 +570,29 @@ public sealed class QuestEditorState
 
     // ---- labels
 
-    /// <summary>Adds a label at the absolute grid point and selects it.</summary>
+    /// <summary>Adds a label at the grid point of the open page and selects it.</summary>
     public string AddLabel(Vector2 grid, string text = "Label")
     {
         var n = 1;
         while (Labels.Any(d => d.Id == $"label_{n}" || d.SavedId == $"label_{n}")) n++;
         var name = $"label_{n}";
-        var position = Snap(grid, true);
-        Labels.Add(new QuestLabelDocument(new QuestLabelDefinition { Id = name, Text = text, Pos = [position.X, position.Y] },
-            null, null));
+        var position = Snap(grid);
+        Labels.Add(new QuestLabelDocument(new QuestLabelDefinition
+        {
+            Id = name,
+            Text = text,
+            Page = OpenPageId,
+            Pos = [position.X, position.Y],
+        }, null, null));
         Recompile();
         SelectLabel(name);
         return name;
     }
 
-    /// <summary>Moves the label so its text is centered on the absolute grid point.</summary>
+    /// <summary>Moves the label so its text is centered on the grid point of its page.</summary>
     public void MoveLabel(string name, Vector2 grid, bool snap) => EditLabel(name, l =>
     {
-        var position = Snap(grid, snap);
+        var position = snap ? Snap(grid) : grid;
         l.Pos = [position.X, position.Y];
     });
 
@@ -569,7 +636,7 @@ public sealed class QuestEditorState
         var path = QuestLabelDocument.PathOf(Folder, name);
         try
         {
-            QuestLoader.CompileLabel(document.Label, path);
+            QuestLoader.CompileLabel(document.Label, path, QuestPageCompiler.Compile(_pageFiles));
         }
         catch (InvalidOperationException e)
         {
@@ -601,19 +668,6 @@ public sealed class QuestEditorState
         edit(document.Label);
         Recompile();
     }
-
-    /// <summary>The text a requirement's target field shows: its item, <c>#tag</c>, block or entity.</summary>
-    public static string TargetOf(QuestRequirementDefinition requirement) =>
-        requirement.Tag is { } tag ? TagPrefix + tag
-            : requirement.Item ?? requirement.Block ?? requirement.Entity ?? "";
-
-    /// <summary>Whether the requirement's type names a tag-capable item (obtain or craft).</summary>
-    public static bool TakesItem(QuestRequirementDefinition requirement) =>
-        requirement.Type?.ToLowerInvariant() is "obtain" or "craft";
-
-    /// <summary>Whether the requirement's type names nothing (the spell circles' learn, bind and discover).</summary>
-    public static bool TakesNothing(QuestRequirementDefinition requirement) =>
-        requirement.Type?.ToLowerInvariant() is "learn" or "bind" or "discover";
 
     // ---- saving and reverting
 
@@ -671,7 +725,7 @@ public sealed class QuestEditorState
         onDisk.Add((QuestDocument.Clone(document.Quest), QuestDocument.PathOf(Folder, id)));
         try
         {
-            QuestLoader.Compile(onDisk);
+            QuestLoader.Compile(onDisk, pages: _pageFiles);
         }
         catch (InvalidOperationException e)
         {
@@ -739,7 +793,7 @@ public sealed class QuestEditorState
             if (IsRoot(document.Quest))
                 document.Quest.Reveal = document.Quest.Unlock = null;
         var liveLabels = Labels.Where(d => !d.Deleted).ToList();
-        Preview = BuildPreview(live, liveLabels);
+        Preview = QuestPreview.Build(live, liveLabels, _pages);
         var text = new StringBuilder();
         MarkDirty(Documents, QuestWriter.Format, text);
         text.Append("labels\0");
@@ -747,7 +801,7 @@ public sealed class QuestEditorState
         try
         {
             QuestLoader.Compile([.. live.Select(d => (d.Quest, QuestDocument.PathOf(Folder, d.Id)))],
-                [.. liveLabels.Select(d => (d.Label, QuestLabelDocument.PathOf(Folder, d.Id)))]);
+                [.. liveLabels.Select(d => (d.Label, QuestLabelDocument.PathOf(Folder, d.Id)))], _pageFiles);
             Error = null;
             ErrorQuestId = null;
         }
@@ -758,7 +812,7 @@ public sealed class QuestEditorState
         }
         if (_restoring) return;
         var all = text.ToString();
-        _history.Observe(all, () => Capture(all), Gesture, [.. _selection], _selectedLink);
+        _history.Observe(all, () => Capture(all), Gesture, [.. _selection], _selectedLink, OpenPageId);
     }
 
     // Works out each document's dirty flag (deleted with a file, never saved, renamed, or differing from its file) and
@@ -790,37 +844,6 @@ public sealed class QuestEditorState
             edit(q, requirements[index]);
         });
 
-    private static void ApplyTarget(QuestRequirementDefinition requirement, string target)
-    {
-        target = target.Trim();
-        requirement.Item = requirement.Tag = requirement.Block = requirement.Entity = null;
-        switch (requirement.Type?.ToLowerInvariant())
-        {
-            case "kill":
-                requirement.Entity = target;
-                requirement.Label = null;
-                break;
-            case "learn" or "bind" or "discover":
-                requirement.Label = null;
-                break;
-            case "break" or "place" or "build":
-                requirement.Block = StripTag(target);
-                requirement.Label = null;
-                break;
-            default:
-                if (target.StartsWith(TagPrefix, StringComparison.Ordinal)) requirement.Tag = target[TagPrefix.Length..];
-                else
-                {
-                    requirement.Item = target;
-                    requirement.Label = null;
-                }
-                break;
-        }
-    }
-
-    private static string StripTag(string target) =>
-        target.StartsWith(TagPrefix, StringComparison.Ordinal) ? target[TagPrefix.Length..] : target;
-
     // Whether ancestor is reachable from quest by walking up the parent links
     private bool IsAncestor(string ancestor, string quest)
     {
@@ -845,61 +868,7 @@ public sealed class QuestEditorState
 
     private static string[]? Shrink(IEnumerable<string> parents) => parents.ToArray() is { Length: > 0 } left ? left : null;
 
-    private static Vector2 Snap(Vector2 value, bool snap) => snap
-        ? new Vector2(MathF.Round(value.X / SnapStep) * SnapStep, MathF.Round(value.Y / SnapStep) * SnapStep)
-        : value;
-
-    // Every quest as it would draw, however broken: duplicate ids after the first, unknown parents and unresolved icons
-    // are skipped rather than refused, so the canvas never goes blank mid-edit
-    private static QuestBook BuildPreview(IReadOnlyList<QuestDocument> live, IReadOnlyList<QuestLabelDocument> labels)
-    {
-        var entries = new List<QuestDefinition>();
-        var indexById = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var document in live)
-            if (indexById.TryAdd(document.Id, entries.Count))
-                entries.Add(document.Quest);
-
-        var parents = entries.Select(e => (e.Parents ?? [])
-            .Select(p => indexById.GetValueOrDefault(p, -1)).Where(p => p >= 0).Distinct().ToArray()).ToArray();
-        var children = entries.Select(_ => new List<int>()).ToArray();
-        for (var i = 0; i < entries.Count; i++)
-        foreach (var p in parents[i])
-            children[p].Add(i);
-
-        var quests = new QuestType[entries.Count];
-        for (var i = 0; i < entries.Count; i++)
-        {
-            var quest = entries[i];
-            quests[i] = new QuestType
-            {
-                Index = i,
-                Id = quest.Id!,
-                Title = string.IsNullOrWhiteSpace(quest.Title) ? quest.Id! : quest.Title,
-                Description = quest.Description ?? "",
-                IconId = QuestLoader.TryResolveIcon(quest.Icon, out var icon, out var iconEntity) ? icon : (ushort)0,
-                IconEntity = iconEntity,
-                Position = quest.Pos is { Length: 2 } p ? new Vector2(p[0], p[1]) : Vector2.Zero,
-                Shape = quest.Shape?.ToLowerInvariant() switch
-                {
-                    "hex" => QuestShape.Hex,
-                    "circle" => QuestShape.Circle,
-                    _ => parents[i].Length == 0 ? QuestShape.Hex : QuestShape.Circle,
-                },
-                Reveal = (QuestReveal)RevealOf(quest),
-                Unlock = (QuestUnlock)UnlockOf(quest),
-                Readable = quest.Readable ?? true,
-                AnyOf = quest.AnyOf ?? false,
-                Mystery = quest.Mystery ?? false,
-                Parents = parents[i],
-                Children = children[i],
-                Requirements = [],
-            };
-        }
-        // Labels draw leniently too: a blank text shows its name, a missing position the origin, an unknown size or color the default
-        var previewLabels = labels.Select(d => new QuestLabel(d.Id,
-            string.IsNullOrWhiteSpace(d.Label.Text) ? d.Id : d.Label.Text,
-            d.Label.Pos is { Length: 2 } at ? new Vector2(at[0], at[1]) : Vector2.Zero,
-            (QuestLabelSize)SizeOf(d.Label), (QuestLabelColor)ColorOf(d.Label)));
-        return new QuestBook(quests, [.. previewLabels]);
-    }
+    /// <summary>The grid point on the editor's snap grid nearest to <paramref name="value"/>.</summary>
+    internal static Vector2 Snap(Vector2 value) =>
+        new(MathF.Round(value.X / SnapStep) * SnapStep, MathF.Round(value.Y / SnapStep) * SnapStep);
 }

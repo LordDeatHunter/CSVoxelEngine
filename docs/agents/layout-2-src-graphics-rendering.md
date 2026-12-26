@@ -1072,6 +1072,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the widgets made of them: shadowed panels, dialogs, buttons, chips and accent toggles with
                                #   eased hover and a held press, sunken fields, wells and tiles, a list's scrollbar and edge
                                #   fades, a heading over a scribed groove, labels lit amber under the pointer; Ui.Bevel
+          QuestPageListRenderer.cs # the quest book's page list: a tile per page with its icon, name, tally and lamp (also DevStudio's)
           LiquidBarRenderer.cs # a HUD liquid bar: one uLiquid quad of the ui program (LiquidBar.For's uniforms), reset
                                #   to 0 right after; Ui.LiquidBars
           InputFieldRenderer.cs # the one-line text field (sunken bevel, body font, placeholder, selection, blinking caret,
@@ -1116,7 +1117,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         MapRenderer.cs         # the top-right minimap (square scissored or round via uClipCircle, pins held to the rim) and
                                #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons); owns the pin sprites
         MapRegionTextures.cs   # one single-slice RGBA8 array texture (a view into blocks of 64 made ahead) per 8x8 chunk-column region of a layer's picture (the current one's patched per rescanned tile)
-        QuestBookRenderer.cs   # the [P] quest book (grid, edges, node frames and icons, the details panel) and the quest toast card;
+        QuestBookRenderer.cs   # the [P] quest book (grid, edges, node frames, icons and gateway signs, the page list, the details panel) and the quest toast card;
                                #   owns the node textures; DrawGraph (backdrop, grid, edges, nodes) is shared with
                                #   DevStudio's quest editor
         WaystoneRenderer.cs    # the waystone screen: the discovery popup, the rename dialog and the teleport list (rows with realm

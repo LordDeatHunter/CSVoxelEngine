@@ -2,7 +2,9 @@
   "title": "The King's Jaw",
   "description": "The Skeleton King drops his lower jaw. Right-click a workbench with it to clamp it on as a vise: rings, charms, goggles, grippy gloves and cloud boots are only made at a workbench holding it.",
   "icon": "item/kings_jaw",
-  "pos": [10, -2],
+  "page": "starting_out",
+  "pos": [18, 0],
+  "gateways": { "metalworks": [28.5, 7] },
   "parents": ["skeleton_king"],
   "requirements": [
     { "type": "obtain", "item": "item/kings_jaw" }

@@ -24,8 +24,16 @@ public sealed class QuestDefinition : IFileNamedDefinition
     /// the node. Required.</summary>
     public string? Icon { get; set; }
 
-    /// <summary>The node's position in the book, in grid steps (two numbers). Required.</summary>
+    /// <summary>The id of the page the quest belongs to, where it is counted. Required once the book has more than one
+    /// page; every parent must stand on it too, at home there or as a gateway.</summary>
+    public string? Page { get; set; }
+
+    /// <summary>The node's position on its page, in grid steps (two numbers). Required.</summary>
     public float[]? Pos { get; set; }
+
+    /// <summary>The other pages the quest also stands on, by page id, with its position there. A quest with any is a
+    /// gateway: one quest, drawn larger, whose node leads from one of its pages to the next. Default none.</summary>
+    public Dictionary<string, float[]>? Gateways { get; set; }
 
     /// <summary><c>hex</c> or <c>circle</c>; default <c>hex</c> for a quest with no parents, else <c>circle</c>.</summary>
     public string? Shape { get; set; }

@@ -2,7 +2,9 @@
   "title": "Grind Stone",
   "description": "Build a quern. It grinds ore chunks for the kiln and grain into flour.",
   "icon": "quern",
-  "pos": [-6, -1],
+  "page": "starting_out",
+  "pos": [6, 2],
+  "gateways": { "metalworks": [0, 2] },
   "parents": ["stone_age"],
   "requirements": [
     { "type": "craft", "item": "quern" }

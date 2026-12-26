@@ -6,11 +6,9 @@ using Silk.NET.Input;
 using VoxelEngine.App;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Quests;
-using VoxelEngine.Data;
 using VoxelEngine.DevStudio.Widgets;
 using VoxelEngine.Entities;
 using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.Saves;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Quests;
@@ -20,22 +18,19 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.DevStudio;
 
 /// <summary>
-/// DevStudio's QUESTS tab over a <see cref="QuestEditorState"/>: the quests drawn exactly as the in-game book draws them
-/// (<see cref="QuestBookRenderer.DrawGraph"/>) on the canvas between the side panels, a top bar (ADD QUEST, UNDO, REDO,
-/// SAVE ALL, REVERT ALL), and the selected quest's fields and requirements in the right
-/// panel. UNDO / REDO (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) step through <see cref="QuestEditorState"/>'s history, where
-/// one typed field or one drag is one step (the page names the gesture in <see cref="QuestEditorState.Gesture"/>).
-/// SAVE ALL / REVERT ALL (a second click within <see cref="ConfirmSeconds"/> confirms) act on every quest file,
-/// SAVE QUEST / REVERT QUEST on the selected quest alone; a quest with unsaved edits carries a gold corner mark.
-/// Clicking a node selects it, Ctrl+click adds it to the selection (or takes it out), dragging moves it (shift-drag
-/// moves every quest linked to it, Alt turns snapping off; dragging any quest of a multi-selection moves them all), shift-drag on empty canvas draws a box that selects every quest in it,
-/// clicking a line selects that link (its panel turns it around or deletes it), a right-drag from one node to another makes the second depend on the first (dropped on empty canvas, it adds a
-/// quest there that depends on the first), a double-click on empty canvas adds a quest
-/// there, dragging empty canvas pans and the wheel zooms. A grid click picks the quest's icon, or the target of a
-/// requirement whose PICK is armed; dragging a grid slot onto the canvas adds a quest there with that icon, named
-/// after it. Free text labels (ADD LABEL, or a shift-double-click on empty canvas) are clicked to select, dragged to
-/// move and edited in the right panel (text with \n for a line break, SIZE, COLOR). With several quests selected, the right panel lists them instead (icon and title, scrolled by the wheel
-/// when too long; a click on a row opens that quest alone) over a DELETE button. A requirement's type and the quest's reveal mode (SHOW) are <see cref="DropdownState"/>s. Geometry is rebuilt each draw and hit-tested on the next mouse-down.
+/// DevStudio's QUESTS tab over a <see cref="QuestEditorState"/>: the open page of the book on the canvas between the side
+/// panels, which owns everything the mouse does there (<see cref="QuestEditorCanvas"/>, with the page list of
+/// <see cref="QuestPagePanel"/>), a top bar (ADD QUEST, UNDO, REDO, SAVE ALL, REVERT ALL), and the selected quest's fields
+/// and requirements in the right panel. UNDO / REDO (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) step through
+/// <see cref="QuestEditorState"/>'s history, where one typed field or one drag is one step (named in
+/// <see cref="QuestEditorState.Gesture"/>). SAVE ALL / REVERT ALL (a second click within <see cref="ConfirmSeconds"/>
+/// confirms) act on every quest file, SAVE QUEST / REVERT QUEST on the selected quest alone.
+/// A grid click picks the quest's icon, or the target of a requirement whose PICK is armed; dragging a grid slot onto the
+/// canvas adds a quest there with that icon, named after it. A selected label is edited in the right panel (text with \n for
+/// a line break, SIZE, COLOR), a selected link turned around or deleted there, and several selected quests listed
+/// (<see cref="QuestSelectionList"/>; a click on a row opens that quest alone) over a DELETE button. A requirement's type and
+/// the quest's modes are <see cref="DropdownState"/>s. The number keys, PageUp and PageDown change the page. Geometry is
+/// rebuilt each draw and hit-tested on the next mouse-down.
 /// </summary>
 internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys, QuestIconPicker icons)
 {
@@ -59,14 +54,11 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     private const float FieldH = 28f;
     private const float LabelH = 18f;
     // The top bar's panel, its buttons centered in it
-    private const float TopBarH = ButtonH + Space.Sm * 2f;
+    internal const float TopBarH = ButtonH + Space.Sm * 2f;
     // Where the right panel's content starts, under its title
     private const float DetailsTop = DevStudioUi.TitleY + TextSize.Head * 0.5f + Space.Sm;
     // The caption column beside a dropdown or a one-button row
     private const float CaptionWidth = 86f;
-    private const double DoubleClickSeconds = 0.35;
-    // How near a line a click has to land to select that link, in canvas units
-    private const float LinkTolerance = 6f;
 
     private readonly TextFieldState _field = new(400);
     private readonly Dictionary<(Field, int), TextFieldState> _shown = new();
@@ -74,7 +66,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     private readonly List<(UiRect Rect, Field Field, int Arg, string Placeholder)> _fields = [];
     private (Field Field, int Arg)? _focus;
     // One type dropdown per requirement row of the selected quest, rebuilt (closed) when the selection changes
-    private static readonly string[] TypeLabels = [.. QuestEditorState.RequirementTypes.Select(t => t.ToUpperInvariant())];
+    private static readonly string[] TypeLabels = [.. QuestRequirementFields.Types.Select(t => t.ToUpperInvariant())];
     private readonly List<DropdownState> _typeDropdowns = [];
     private string? _dropdownQuest;
     // When the selected quest shows as a locked preview, in QuestLoader.RevealNames order
@@ -93,33 +85,15 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     private string? _focusQuest;
     private string? _focusLabel;
 
-    private enum Drag { None, Pan, Node, Link, Marquee, Label }
-    // The label being dragged
-    private string? _dragLabel;
-    private Drag _drag;
-    // A middle-button pan, which never clears the selection the way an unmoved left click on empty canvas does
-    private bool _panOnly;
-    // The far corner of the selection box being shift-dragged from _pressAt
-    private Vector2 _marqueeTo;
-    // The multi-selection list: its rows as the last layout placed them, and how far it is scrolled
-    private const float ListRowHeight = 34f;
-    private ScrollViewLayout? _list;
-    private float _listOffset;
+    private readonly QuestSelectionList _list = new();
+    private readonly QuestEditorCanvas _canvas = new(state);
     private Vector2? _pointer;
-    private Vector2 _pressAt;
-    private Vector2 _pressPan;
-    private Vector2 _grabbed;
-    // Where every selected quest sat when a node drag began, so the whole selection moves with the dragged one
-    private readonly Dictionary<string, Vector2> _grabbedMany = new(StringComparer.Ordinal);
-    private string? _dragQuest;
-    private double _lastClickTime = double.NegativeInfinity;
     // REVERT ALL drops every unsaved edit, so it asks for a second click within this many seconds
     private const double ConfirmSeconds = 3.0;
     private double _revertArmedUntil = double.NegativeInfinity;
     private double _now;
-    // Numbers each typing or drag gesture, so a later gesture on the same field or node is a step of its own
+    // Numbers each typing gesture, so a later one on the same field is a step of its own
     private int _gestureSerial;
-    private Vector2 _lastClickAt;
     private Vector2 _screen = new(1600f, 900f);
     // A grid slot pressed in the left panel: a click picks it, a drag onto the canvas adds a quest with it, onto a
     // requirement row names it there, onto the requirements area adds a requirement for it, onto the icon row sets the icon
@@ -137,8 +111,6 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     /// <summary>The icon grid's entries, search and filters; the studio's left panel draws the visible ones.</summary>
     public QuestIconPicker Icons { get; } = icons;
 
-    public QuestViewData Camera { get; } = new();
-
     /// <summary>The last action's outcome, under the canvas.</summary>
     public string Status { get; private set; } = "";
 
@@ -148,88 +120,20 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     /// <summary>The quest whose icon the left grid highlights: the selected one.</summary>
     public QuestType? HighlightedIcon => State.SelectedQuestId is { } id && State.Preview.TryGet(id, out var quest) ? quest : null;
 
-    /// <summary>Frames every quest (or the one with <paramref name="id"/>) in the canvas between the side panels.</summary>
+    /// <summary>Frames the open page, or opens the page of the quest with <paramref name="id"/> and centers on it.</summary>
     public void Frame(Vector2 screen, string? id = null)
     {
         _screen = screen;
-        var quests = State.Preview.Quests.Where(q => id == null || q.Id == id).ToList();
-        if (quests.Count == 0) return;
-        var min = quests.Aggregate(new Vector2(float.MaxValue), (m, q) => Vector2.Min(m, q.Position));
-        var max = quests.Aggregate(new Vector2(float.MinValue), (m, q) => Vector2.Max(m, q.Position));
-        var center = (min + max) * 0.5f;
-        Camera.PanX = center.X;
-        Camera.PanY = center.Y;
-        var span = (max - min + new Vector2(2f)) * QuestConfig.GridSpacing;
-        var room = new Vector2(CanvasRight - CanvasLeft, screen.Y - CanvasTop - Pad * 6f);
-        Camera.Zoom = Math.Clamp(MathF.Min(room.X / span.X, room.Y / span.Y), QuestConfig.MinZoom, 1.4f);
+        _canvas.Frame(screen, id);
     }
 
-    // The canvas strip between the two side panels, under the top bar
-    private float CanvasLeft => Pad * 2f + PanelWidth;
-    private float CanvasRight => _screen.X - Pad * 2f - PanelWidth;
-    private static float CanvasTop => Pad + TopBarH + Gap;
     private float PanelLeft => _screen.X - Pad - PanelWidth + DevStudioUi.Inner;
     private float PanelRight => _screen.X - Pad - DevStudioUi.Inner;
 
-    private bool OverCanvas(Vector2 point) => point.X > CanvasLeft && point.X < CanvasRight && point.Y > CanvasTop;
-
     // ---- drawing
 
-    /// <summary>Draws the quests over the whole window; the studio's panels go over it.</summary>
-    public void DrawCanvas(UIRenderer ui, Vector2? pointer, float time)
-    {
-        _screen = ui.ScreenSize;
-        var book = State.Preview;
-        var hovered = pointer is { } p && _drag is Drag.None or Drag.Link && OverCanvas(p)
-            ? QuestBookLayout.NodeAt(book.Quests, _ => true, Camera, _screen, p)
-            : null;
-        ui.Quests.DrawGraph(book, Camera, _ => true, _ => false, q => State.IsSelected(q.Id), hovered, time);
-
-        if (_drag == Drag.Marquee)
-        {
-            var box = MarqueeBox();
-            ui.DrawRect(box.Center, box.Size, AccentAmber.WithAlpha((byte)40));
-            ui.DrawBorder(box.Center, box.Size, 1.5f, AccentAmber);
-        }
-
-        // The link being right-dragged: a gold line from its parent to the pointer
-        if (_drag == Drag.Link && _dragQuest != null && book.TryGet(_dragQuest, out var from) && pointer is { } tip)
-            ui.Quests.DrawLine(QuestBookLayout.ToCanvas(from.Position, Camera, _screen), tip,
-                QuestConfig.EdgeThickness * Camera.Zoom, AccentAmber);
-
-        // A gold corner mark on every quest with unsaved edits
-        var mark = QuestBookLayout.NodeSize(Camera) * 0.16f;
-        foreach (var quest in book.Quests)
-        {
-            if (!State.IsQuestDirty(quest.Id)) continue;
-            var corner = QuestBookLayout.ToCanvas(quest.Position, Camera, _screen)
-                         - new Vector2(QuestBookLayout.NodeSize(Camera) * 0.36f);
-            ui.DrawRect(corner, new Vector2(mark), AccentAmber);
-        }
-
-        // The selected link, drawn again in gold over the graph, between the node rims so it never covers an icon
-        if (State.SelectedLink is { } link && book.TryGet(link.Child, out var child) && book.TryGet(link.Parent, out var parent))
-        {
-            var start = QuestBookLayout.ToCanvas(parent.Position, Camera, _screen);
-            var end = QuestBookLayout.ToCanvas(child.Position, Camera, _screen);
-            var rim = Vector2.Normalize(end - start) * QuestBookLayout.NodeSize(Camera) * 0.5f;
-            if (Vector2.Distance(start, end) > rim.Length() * 2f)
-                ui.Quests.DrawLine(start + rim, end - rim, QuestConfig.EdgeThickness * Camera.Zoom * 1.5f, AccentAmber);
-        }
-
-        // The selected label, outlined in gold
-        if (State.SelectedLabel is { } name && book.Labels.FirstOrDefault(l => l.Id == name) is { } selectedLabel)
-        {
-            var bounds = ui.Quests.LabelBounds(selectedLabel, Camera, _screen);
-            ui.DrawBorder(bounds.Center, bounds.Size, 1.5f, AccentAmber);
-        }
-
-        if (State.ErrorQuestId is { } bad && book.TryGet(bad, out var broken))
-        {
-            var size = QuestBookLayout.NodeSize(Camera) * 1.3f;
-            ui.DrawBorder(QuestBookLayout.ToCanvas(broken.Position, Camera, _screen), new Vector2(size), 3f, DangerRed);
-        }
-    }
+    /// <summary>Draws the open page over the whole window; the studio's panels go over it.</summary>
+    public void DrawCanvas(UIRenderer ui, Vector2? pointer, float time) => _canvas.Draw(ui, pointer, time);
 
     /// <summary>Whether a dragged icon or an open list lies over the icons, so none shows its tooltip.</summary>
     internal bool CoversIcons => _iconDrag != null || _dropdowns.Any(d => d.Dropdown.IsOpen);
@@ -249,7 +153,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         BuildDetails();
 
         // An opaque panel under the top bar, so nodes panned under it do not show through its buttons
-        ui.DrawPanelFrame(Rect(CanvasLeft, Pad, CanvasRight - CanvasLeft, TopBarH), opaque: true);
+        ui.DrawPanelFrame(Rect(QuestEditorCanvas.Left, Pad, _canvas.Right - QuestEditorCanvas.Left, TopBarH), opaque: true);
         foreach (var (rect, field, arg, placeholder) in _fields)
         {
             var focused = _focus == (field, arg);
@@ -284,7 +188,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         if (State.SelectedQuest is not { } quest) return null;
         foreach (var (rect, index) in _requirementRows)
             if (rect.Contains(point) && Requirement(quest, index) is { } requirement)
-                return (rect, QuestEditorState.Accepts(requirement.Type, entry.Kind), index, false);
+                return (rect, QuestRequirementFields.Accepts(requirement.Type, entry.Kind), index, false);
         if (_requirementsArea is { } area && area.Contains(point)) return (area, true, -1, false);
         if (_iconRow is { } icon && icon.Contains(point)) return (icon, true, -1, true);
         return null;
@@ -316,7 +220,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     private void BuildTopBar()
     {
         var y = Pad + TopBarH * 0.5f;
-        var x = CanvasLeft + Space.Md;
+        var x = QuestEditorCanvas.Left + Space.Md;
         const float wide = 132f;
         const float narrow = 76f;
         x = AddButtonAt(x, y, wide, Action.AddQuest, "ADD QUEST", true);
@@ -348,7 +252,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             _unlockDropdown.Close();
             _dropdownQuest = State.SelectedQuestId;
         }
-        _list = null;
+        _list.Hide();
         _requirementRows.Clear();
         _requirementsArea = null;
         _iconRow = null;
@@ -418,14 +322,14 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             var rowTop = y;
             _typeDropdowns[i].Box = Rect(left, y, typeWidth, FieldH);
             var row = i;
-            AddDropdown(_typeDropdowns[i], Array.IndexOf(QuestEditorState.RequirementTypes, requirement.Type?.ToLowerInvariant()),
-                type => State.SetRequirementType(questId, row, QuestEditorState.RequirementTypes[type]));
+            AddDropdown(_typeDropdowns[i], Array.IndexOf(QuestRequirementFields.Types, requirement.Type?.ToLowerInvariant()),
+                type => State.SetRequirementType(questId, row, QuestRequirementFields.Types[type]));
             // A row near the bottom opens its list upward, so it stays on screen
             _typeDropdowns[i].OpensUp = y + FieldH * (TypeLabels.Length + 1) > _screen.Y - Pad;
             _fields.Add((Rect(left + typeWidth + Gap, y, width - typeWidth - Gap, FieldH), Field.Target, i,
                 requirement.Type == "kill" ? "entity"
-                    : QuestEditorState.TakesNothing(requirement) ? "no target"
-                    : QuestEditorState.TakesItem(requirement) ? "item or #tag" : "block"));
+                    : QuestRequirementFields.TakesNothing(requirement) ? "no target"
+                    : QuestRequirementFields.TakesItem(requirement) ? "item or #tag" : "block"));
             y += FieldH + Gap;
 
             var count = requirement.Count ?? 1;
@@ -459,38 +363,10 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     {
         var width = PanelRight - PanelLeft;
         var bottom = _screen.Y - Pad - DevStudioUi.Inner - ButtonH;
-        var view = UiRect.FromTopLeft(new Vector2(PanelLeft, DetailsTop), new Vector2(width, bottom - Gap - DetailsTop));
-        var list = new ScrollViewLayout(view, ListRowHeight, State.SelectedQuestIds.Count);
-        _listOffset = list.Clamp(_listOffset);
-        _list = list;
+        _list.Place(UiRect.FromTopLeft(new Vector2(PanelLeft, DetailsTop), new Vector2(width, bottom - Gap - DetailsTop)),
+            State.SelectedQuestIds.Count);
         AddButton(Rect(PanelLeft, bottom, width, ButtonH), Action.DeleteSelected,
             $"DELETE {State.SelectedQuestIds.Count} QUESTS  [DEL]", true, false);
-    }
-
-    // Every row that sits whole inside the viewport: its icon, its title and, under the pointer, a lit background;
-    // a scrollbar along the right edge when the list is longer than the view
-    private void DrawSelectionList(UIRenderer ui)
-    {
-        if (_list is not { } list) return;
-        var ids = State.SelectedQuestIds;
-        StudioWidgets.Title(ui, $"{ids.Count} quests selected", PanelLeft, DevStudioUi.TitleY, list.View.Size.X);
-        ui.ClearDepthForOverlay();
-        var scrollbar = list.Overflows ? 6f : 0f;
-        var (first, end) = list.VisibleRows(_listOffset);
-        for (var row = first; row < end && row < ids.Count; row++)
-        {
-            var rect = list.RowRect(row, _listOffset);
-            if (rect.Top < list.View.Top - 0.5f || rect.Bottom > list.View.Bottom + 0.5f) continue;
-            var inner = rect with { Size = rect.Size - new Vector2(scrollbar + 4f, 4f) };
-            inner = inner with { Center = new Vector2(rect.Left + inner.Size.X * 0.5f, rect.Center.Y) };
-            ui.Bevel.Tile(inner, hovered: _pointer is { } p && inner.Contains(p));
-            if (!State.Preview.TryGet(ids[row], out var quest)) continue;
-            ui.DrawQuestIcon(new Vector2(inner.Left + 18f, inner.Center.Y), 24f, quest, 0f);
-            var title = quest.Title == quest.Id ? quest.Id : $"{quest.Title} ({quest.Id})";
-            StudioWidgets.Body(ui, title, inner.Left + 36f, inner.Center.Y, inner.Size.X - 44f, Paint);
-        }
-        var track = UiRect.FromTopLeft(new Vector2(list.View.Right - scrollbar, list.View.Top), new Vector2(scrollbar, list.View.Size.Y));
-        ui.Bevel.Scrollbar(track, list.ContentHeight, list.View.Size.Y, _listOffset);
     }
 
     private void AddDropdown(DropdownState dropdown, int selected, Action<int> choose, bool enabled = true)
@@ -587,7 +463,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         }
         if (State.SelectedQuestIds.Count > 1)
         {
-            DrawSelectionList(ui);
+            _list.Draw(ui, State.SelectedQuestIds, State.Preview, _pointer);
             return;
         }
         if (State.SelectedQuest is not { } quest)
@@ -629,7 +505,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         {
             if (action != Action.CountDown) continue;
             var requirement = quest.Requirements![arg];
-            if (Icons.Named(requirement.Type, QuestEditorState.TargetOf(requirement)) is { } named)
+            if (Icons.Named(requirement.Type, QuestRequirementFields.TargetOf(requirement)) is { } named)
                 DrawNamedIcon(ui, named, new UiRect(new Vector2(left + 256f, rect.Center.Y), new Vector2(26f)), tooltip);
             var count = (requirement.Count ?? 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
             StudioWidgets.BodyMiddle(ui, count, new UiRect(new Vector2(rect.Right + 30f, rect.Center.Y), new Vector2(52f, rect.Size.Y)), Paint);
@@ -655,6 +531,8 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         "Drag a node to move it (Alt: no snap); shift-drag moves every quest linked to it.",
         "Right-drag from a quest to another to make the second depend on the first; drop on empty canvas to add a quest that depends on it.",
         "Ctrl+click a node to add it to the selection; shift-drag on empty canvas selects every quest in the box.",
+        "Click a page in the list to open it (1-9, PageUp, PageDown). With a selection, MOVE takes it to that page and GATE makes its quests gateways there, or no longer.",
+        "Double-click a gateway (a larger node) to follow it to its other page; it has a place of its own on each.",
         "Click a line to select that link: swap its direction or delete it.",
         "Double-click empty canvas, or drag an icon from the grid onto it, to add a quest.",
         "Drag empty canvas or middle-drag anywhere to pan; the wheel zooms.",
@@ -667,12 +545,12 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         var error = State.Error is { } message ? "Does not compile: " + message : "";
         if (error.Length == 0 && Status.Length == 0) return;
 
-        var width = CanvasRight - CanvasLeft - DevStudioUi.Inner * 2f;
+        var width = _canvas.Right - QuestEditorCanvas.Left - DevStudioUi.Inner * 2f;
         var height = StudioWidgets.ParagraphHeight(ui, error, width) + StudioWidgets.ParagraphHeight(ui, Status, width)
                      + Space.Sm * 2f;
         var top = _screen.Y - Pad - height;
-        ui.DrawPanelFrame(Rect(CanvasLeft, top, CanvasRight - CanvasLeft, height), opaque: true);
-        var at = new Vector2(CanvasLeft + DevStudioUi.Inner, top + Space.Sm);
+        ui.DrawPanelFrame(Rect(QuestEditorCanvas.Left, top, _canvas.Right - QuestEditorCanvas.Left, height), opaque: true);
+        var at = new Vector2(QuestEditorCanvas.Left + DevStudioUi.Inner, top + Space.Sm);
         at.Y += StudioWidgets.Paragraph(ui, error, at, width, DangerRed);
         StudioWidgets.Paragraph(ui, Status, at, width, AccentAmber);
     }
@@ -702,7 +580,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             Field.Id => quest.Id ?? "",
             Field.Title => quest.Title ?? "",
             Field.Description => quest.Description ?? "",
-            Field.Target => Requirement(quest, arg) is { } r ? QuestEditorState.TargetOf(r) : "",
+            Field.Target => Requirement(quest, arg) is { } r ? QuestRequirementFields.TargetOf(r) : "",
             Field.Label => Requirement(quest, arg)?.Label ?? "",
             _ => "",
         };
@@ -737,7 +615,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             Run(action, arg);
             return true;
         }
-        if (_list is { } list && list.RowAt(point, _listOffset) is { } row && row < State.SelectedQuestIds.Count)
+        if (_list.RowAt(point) is { } row && row < State.SelectedQuestIds.Count)
         {
             Blur();
             State.Select(State.SelectedQuestIds[row]);
@@ -751,73 +629,8 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             return true;
         }
         Blur();
-        if (!OverCanvas(point)) return false;
-
-        _pressAt = point;
-        var node = QuestBookLayout.NodeAt(State.Preview.Quests, _ => true, Camera, _screen, point);
-        if (node == null && shift)
-        {
-            // A shift-double-click adds a label; a shift-press starts the selection box
-            if (time - _lastClickTime < DoubleClickSeconds && Vector2.Distance(point, _lastClickAt) < 8f)
-            {
-                _lastClickTime = double.NegativeInfinity;
-                Status = $"Added {State.AddLabel(QuestBookLayout.ToGrid(point, Camera, _screen))}";
-                return true;
-            }
-            _lastClickTime = time;
-            _lastClickAt = point;
-            _drag = Drag.Marquee;
-            _marqueeTo = point;
-            State.Select(null);
-            return true;
-        }
-        if (node == null && LabelAt(point) is { } label)
-        {
-            State.SelectLabel(label.Id);
-            State.Gesture = $"drag {++_gestureSerial}";
-            _drag = Drag.Label;
-            _dragLabel = label.Id;
-            _grabbed = label.Position;
-            return true;
-        }
-        if (node == null
-            && QuestBookLayout.LinkAt(State.Preview.Quests, _ => true, Camera, _screen, point, LinkTolerance) is { } hit)
-        {
-            State.SelectLink(hit.Child.Id, hit.Parent.Id);
-            return true;
-        }
-        if (node == null)
-        {
-            var doubleClick = time - _lastClickTime < DoubleClickSeconds && Vector2.Distance(point, _lastClickAt) < 8f;
-            _lastClickTime = time;
-            _lastClickAt = point;
-            if (doubleClick)
-            {
-                State.AddQuest(QuestBookLayout.ToGrid(point, Camera, _screen), Selected()?.Icon);
-                Status = $"Added {State.SelectedQuestId}";
-                return true;
-            }
-            StartPan(point, panOnly: false);
-            return true;
-        }
-
-        if (ctrl)
-        {
-            State.ToggleSelected(node.Id);
-            return true;
-        }
-
-        // A press on a quest of a multi-selection keeps the selection, so dragging it moves them all
-        if (shift || !State.IsSelected(node.Id)) State.Select(node.Id);
-        State.Gesture = $"drag {++_gestureSerial}";
-        _drag = Drag.Node;
-        _dragQuest = node.Id;
-        _grabbed = node.Position;
-        _grabbedMany.Clear();
-        // A shift-drag takes every quest linked to this one; a plain drag takes the selection
-        foreach (var id in shift ? State.ComponentOf(node.Id) : State.SelectedQuestIds)
-            if (State.Preview.TryGet(id, out var quest))
-                _grabbedMany[id] = quest.Position;
+        if (!_canvas.MouseDown(point, time, ctrl, shift, out var said)) return false;
+        Status = said ?? Status;
         return true;
     }
 
@@ -843,121 +656,31 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     public void RightDown(Vector2 point)
     {
         Blur();
-        if (!OverCanvas(point)) return;
-        if (QuestBookLayout.NodeAt(State.Preview.Quests, _ => true, Camera, _screen, point) is not { } node) return;
-        _pressAt = point;
-        _drag = Drag.Link;
-        _dragQuest = node.Id;
+        _canvas.RightDown(point);
     }
 
-    /// <summary>Ends a right-drag link: on another node it makes that node depend on the start, on empty canvas it adds a
-    /// quest there depending on the start, anywhere else (or with no travel) it does nothing.</summary>
-    public void RightUp(Vector2 point)
-    {
-        var parent = _drag == Drag.Link ? _dragQuest : null;
-        _drag = Drag.None;
-        _dragQuest = null;
-        if (parent == null || !OverCanvas(point) || Vector2.Distance(point, _pressAt) < QuestConfig.DragThreshold) return;
-
-        if (QuestBookLayout.NodeAt(State.Preview.Quests, _ => true, Camera, _screen, point) is { } target)
-        {
-            Status = State.AddParent(target.Id, parent) ?? $"{target.Id} now depends on {parent}";
-            return;
-        }
-        var icon = State.Find(parent)?.Quest.Icon;
-        if (State.AddQuest(QuestBookLayout.ToGrid(point, Camera, _screen), icon, parent: parent) is { } added)
-            Status = $"Added {added}, which depends on {parent}";
-    }
-
-    // The topmost label whose text is under the point (labels draw in order, so the last drawn wins)
-    private QuestLabel? LabelAt(Vector2 point)
-    {
-        if (_ui == null) return null;
-        for (var i = State.Preview.Labels.Count - 1; i >= 0; i--)
-        {
-            var label = State.Preview.Labels[i];
-            if (_ui.Quests.LabelBounds(label, Camera, _screen).Contains(point)) return label;
-        }
-        return null;
-    }
-
-    // The selection box: the rectangle between the shift-press and the pointer, whichever way it was dragged
-    private UiRect MarqueeBox()
-    {
-        var min = Vector2.Min(_pressAt, _marqueeTo);
-        return UiRect.FromTopLeft(min, Vector2.Max(_pressAt, _marqueeTo) - min);
-    }
+    /// <summary>Ends a right-drag link (<see cref="QuestEditorCanvas.RightUp"/>).</summary>
+    public void RightUp(Vector2 point) => Status = _canvas.RightUp(point) ?? Status;
 
     /// <summary>A middle press: pans from anywhere over the canvas, nodes included.</summary>
-    public void PanDown(Vector2 point)
-    {
-        if (OverCanvas(point)) StartPan(point, panOnly: true);
-    }
+    public void PanDown(Vector2 point) => _canvas.PanDown(point);
 
-    private void StartPan(Vector2 point, bool panOnly)
-    {
-        _pressAt = point;
-        _drag = Drag.Pan;
-        _panOnly = panOnly;
-        _pressPan = new Vector2(Camera.PanX, Camera.PanY);
-    }
+    /// <summary>Follows a held press on the canvas.</summary>
+    public void MouseMove(Vector2 point, bool alt) => _canvas.MouseMove(point, alt);
 
-    /// <summary>Follows a held press: pans, draws the selection box, or moves the grabbed quests once past the drag
-    /// threshold.</summary>
-    public void MouseMove(Vector2 point, bool alt)
-    {
-        var travel = point - _pressAt;
-        switch (_drag)
-        {
-            case Drag.Marquee:
-                _marqueeTo = point;
-                var box = MarqueeBox();
-                State.SelectMany(State.Preview.Quests
-                    .Where(q => box.Contains(QuestBookLayout.ToCanvas(q.Position, Camera, _screen)))
-                    .Select(q => q.Id));
-                break;
-            case Drag.Pan:
-                var pan = QuestBookLayout.PannedBy(_pressPan, travel, Camera.Zoom);
-                Camera.PanX = pan.X;
-                Camera.PanY = pan.Y;
-                break;
-            case Drag.Label when travel.Length() >= QuestConfig.DragThreshold && _dragLabel != null:
-                State.MoveLabel(_dragLabel, _grabbed + GridTravel(travel), !alt);
-                break;
-            case Drag.Node when travel.Length() >= QuestConfig.DragThreshold && _dragQuest != null:
-                State.MoveQuests(_dragQuest, _grabbed + GridTravel(travel), _grabbedMany, !alt);
-                break;
-        }
-    }
-
-    /// <summary>Ends a press. A press on empty canvas that never traveled far enough to pan clears the selection.</summary>
+    /// <summary>Ends a press: drops a dragged grid entry, or ends what the canvas was doing.</summary>
     public void MouseUp(Vector2 point)
     {
         if (_iconDrag is { } icon) DropIcon(icon, point);
         _iconDrag = null;
-        var clicked = Vector2.Distance(point, _pressAt) < QuestConfig.DragThreshold;
-        if (_drag == Drag.Pan && !_panOnly && clicked)
-            State.Select(null);
-        // A click (no drag) on one quest of a multi-selection narrows the selection to it
-        if (_drag == Drag.Node && clicked && _dragQuest != null && State.SelectedQuestIds.Count > 1)
-            State.Select(_dragQuest);
-        _drag = Drag.None;
-        _dragQuest = null;
-        _dragLabel = null;
+        _canvas.MouseUp(point);
         if (_focus == null) State.Gesture = null;
     }
 
-    /// <summary>The wheel over the canvas zooms about the pointer; elsewhere it is not the page's.</summary>
-    public bool Scroll(Vector2 point, float wheel)
+    /// <summary>The wheel: scrolls the selection list under the pointer, else zooms the canvas.</summary>
+    public void Scroll(Vector2 point, float wheel)
     {
-        if (_list is { } list && list.View.Contains(point))
-        {
-            _listOffset = list.Clamp(_listOffset - MathF.Sign(wheel) * ListRowHeight);
-            return true;
-        }
-        if (!OverCanvas(point)) return false;
-        QuestBookLayout.ZoomAbout(Camera, point, _screen, wheel > 0 ? QuestConfig.ZoomStep : 1f / QuestConfig.ZoomStep);
-        return true;
+        if (!_list.Scroll(point, wheel)) _canvas.Scroll(point, wheel);
     }
 
     /// <summary>A pressed key. True when the page used it (typing in a field, or one of its commands).</summary>
@@ -1003,6 +726,13 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
                 var deleted = State.DeleteQuests(deleting);
                 Status = deleted == 1 ? $"Deleted {deleting[0]}" : $"Deleted {deleted} quests";
                 return true;
+            case >= Key.Number1 and <= Key.Number9 when key - Key.Number1 < State.Preview.Pages.Count:
+                State.OpenPage(State.Preview.Pages[key - Key.Number1].Id);
+                return true;
+            case Key.PageUp or Key.PageDown:
+                var pages = State.Preview.Pages;
+                State.OpenPage(pages[QuestPageList.Stepped(State.OpenPageIndex, key == Key.PageUp ? -1 : 1, pages.Count)].Id);
+                return true;
             case Key.Escape:
                 if (State.PickRequirement >= 0) State.PickRequirement = -1;
                 else State.Select(null);
@@ -1041,11 +771,11 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             DropOnPanel(entry, target.Fits, target.Row, target.Icon);
             return;
         }
-        if (!OverCanvas(point)) return;
-        var grid = QuestBookLayout.ToGrid(point, Camera, _screen);
+        if (!_canvas.Over(point)) return;
+        var grid = _canvas.ToGrid(point);
         // An entity's quest shows the entity and asks to kill it
         var added = entry.Kind == IconKind.Entity
-            ? State.AddQuest(grid, entry.Icon, entry.Name, requirement: QuestEditorState.MakeRequirement("kill", entry.Key))
+            ? State.AddQuest(grid, entry.Icon, entry.Name, requirement: QuestRequirementFields.Make("kill", entry.Key))
             : State.AddQuest(grid, entry.Key, entry.Name);
         Status = $"Added {added} ({entry.Key})";
     }
@@ -1070,7 +800,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         }
         else
         {
-            var type = QuestEditorState.RequirementTypeFor(entry.Kind);
+            var type = QuestRequirementFields.TypeFor(entry.Kind);
             State.AddRequirement(quest, type, entry.Key);
             Status = $"Added: {type} {entry.Key}";
         }
@@ -1092,10 +822,6 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         Status = $"Icon: {entry.Icon}";
     }
 
-    private Vector2 GridTravel(Vector2 travel) => travel / (QuestConfig.GridSpacing * Camera.Zoom);
-
-    private QuestDefinition? Selected() => State.SelectedQuest;
-
     private void Run(Action action, int arg)
     {
         var id = State.SelectedQuestId;
@@ -1105,7 +831,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
                 Icons.Toggle((IconKind)arg);
                 break;
             case Action.AddLabel:
-                Status = $"Added {State.AddLabel(new Vector2(Camera.PanX, Camera.PanY))}";
+                Status = $"Added {State.AddLabel(_canvas.Middle)}";
                 break;
             case Action.SaveLabel when State.SelectedLabel is { } label:
                 Status = State.SaveLabel(label);
@@ -1118,7 +844,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
                 Status = $"Deleted {label}";
                 break;
             case Action.AddQuest:
-                State.AddQuest(new Vector2(Camera.PanX, Camera.PanY), Selected()?.Icon);
+                State.AddQuest(_canvas.Middle, State.SelectedQuest?.Icon);
                 Status = $"Added {State.SelectedQuestId}";
                 break;
             case Action.Save:
@@ -1195,7 +921,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     private void PickFor(string id, int index)
     {
         if (State.SelectedQuest is not { } quest || Requirement(quest, index) is not { } requirement) return;
-        if (QuestEditorState.TakesNothing(requirement)) return;
+        if (QuestRequirementFields.TakesNothing(requirement)) return;
         if (requirement.Type != "kill")
         {
             State.PickRequirement = State.PickRequirement == index ? -1 : index;

@@ -2,7 +2,8 @@
   "title": "Sticky Situation",
   "description": "Defeat a slime.",
   "icon": "item/slimeball",
-  "pos": [4, -3],
+  "page": "starting_out",
+  "pos": [8, 4],
   "requirements": [
     { "type": "kill", "entity": "slime" }
   ]

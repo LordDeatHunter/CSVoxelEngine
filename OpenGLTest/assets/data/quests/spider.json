@@ -2,7 +2,8 @@
   "title": "Arachnophobia",
   "description": "Kill a giant spider in the caves.",
   "icon": "item/spider_silk",
-  "pos": [5, -4.5],
+  "page": "starting_out",
+  "pos": [18.5, 3],
   "requirements": [
     { "type": "kill", "entity": "spider" }
   ]

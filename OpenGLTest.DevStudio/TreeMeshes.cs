@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks.Meshing;
+using VoxelEngine.Data;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Graphics;
 using VoxelEngine.WorldGen.Trees.Shape;

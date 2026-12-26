@@ -5,7 +5,7 @@ the mud for a kiln, the kiln bakes the fire bricks for the smeltery and the bloo
 bloomery's iron into steel. This page walks the chain in order. [Metals and progression](/game/progression) has the
 numbers for each metal, and [Recipes](/game/reference/crafting) every recipe.
 
-The quest book ([P]) follows the same road in its **Metalworks** branch; each step below names its quest.
+The quest book ([P]) follows the same road on its **Metal and leather** page; each step below names its quest.
 
 ## 1. The campfire
 

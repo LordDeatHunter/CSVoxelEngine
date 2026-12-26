@@ -2,7 +2,8 @@
   "title": "Masonry",
   "description": "Dress stone into bricks.",
   "icon": "stone_bricks",
-  "pos": [-6, -6.5],
+  "page": "starting_out",
+  "pos": [6, -2],
   "parents": ["stone_age", "campfire"],
   "requirements": [
     { "type": "craft", "item": "stone_bricks", "count": 8 }

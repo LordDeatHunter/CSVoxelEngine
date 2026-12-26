@@ -145,6 +145,43 @@ public class QuestLoaderTests
         }
     }
 
+    private static readonly string[] TwoPages = ["one", "two"];
+
+    [Fact]
+    public void AGatewayIsOneQuestWithAPlaceOnEveryPageItNames()
+    {
+        var book = PagedBook(TwoPages, Quest("gate", null, Break("stone")).On("two", 1, 2).On("one", 3, 4),
+            Quest("near", ["gate"], Break("stone")).On("one", 5, 4), Quest("plain", ["gate"], Break("stone")).On("two", 3, 2));
+
+        var gate = book.Of("gate");
+        Assert.Equal(3, book.Quests.Count);
+        Assert.Equal("two", book.Pages[gate.Page].Id);
+        Assert.Equal(new System.Numerics.Vector2(3, 4), gate.PlaceOn(0));
+        Assert.Equal(new System.Numerics.Vector2(1, 2), gate.PlaceOn(1));
+        Assert.Equal((1, 0), (gate.LeadsTo(0), gate.LeadsTo(1)));
+        Assert.True(gate.IsGateway);
+        Assert.False(book.Of("plain").IsGateway);
+        Assert.Null(book.Of("plain").PlaceOn(0));
+    }
+
+    public static TheoryData<string, QuestDefinition[]> QuestsOffThePages => new()
+    {
+        { "no page", [Quest("bad", null, Break("stone"))] },
+        { "an unknown page", [Quest("bad", null, Break("stone")).On("three", 0, 0)] },
+        { "a gateway to an unknown page", [Quest("bad", null, Break("stone")).On("one", 0, 0).On("three", 0, 0)] },
+        { "a gateway to its own page", [Quest("bad", null, Break("stone")).On("one", 0, 0).On("one", 2, 0)] },
+        { "a gateway nowhere", [Quest("bad", null, Break("stone")).On("one", 0, 0).On("two", float.NaN, 0)] },
+        { "a parent on another page only", [Quest("root", null, Break("stone")).On("one", 0, 0), Quest("bad", ["root"], Break("stone")).On("two", 0, 0)] },
+    };
+
+    [Theory]
+    [MemberData(nameof(QuestsOffThePages))]
+    public void AQuestThatIsNotProperlyOnItsPagesIsRefusedNamingItsFile(string why, QuestDefinition[] quests)
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PagedBook(TwoPages, quests));
+        Assert.True(error.Message.IndexOf("bad.json", StringComparison.Ordinal) >= 0, $"{why}: {error.Message}");
+    }
+
     [Fact]
     public void AQuestFileIsNamedByItsIdWhateverItsJsonSays()
     {

@@ -1,3 +1,4 @@
+using System.Linq;
 using VoxelEngine.Content.Quests;
 
 namespace VoxelEngine.UI.Quests;
@@ -6,7 +7,7 @@ namespace VoxelEngine.UI.Quests;
 internal static class QuestText
 {
     public const string Title = "QUESTS";
-    public const string Hint = "Drag to pan  -  Wheel to zoom  -  Click a quest for details  -  [P] to close";
+    public const string Hint = "Drag to pan  -  Wheel to zoom  -  Click a quest for details, a large one for its other page  -  [1-9] pages  -  [P] to close";
     public const string ToastHeading = "Quest Complete!";
     public const string Complete = "Complete";
     public const string InProgress = "In progress";
@@ -18,9 +19,18 @@ internal static class QuestText
     public const string Locked = "Locked";
     public const string FinishFirst = "Finish first";
     public const string Unknown = "???";
+    public const string Tracking = "Tracking";
+    public const string EmptyPage = "Nothing here yet";
 
     /// <summary>"12 / 30 complete" for the header.</summary>
     public static string Tally(int complete, int total) => $"{complete} / {total} complete";
+
+    /// <summary>"12 / 30" for a page's row.</summary>
+    public static string PageTally(int complete, int total) => $"{complete} / {total}";
+
+    /// <summary>"Also on Primitive machines": the other pages a gateway seen on page <paramref name="page"/> stands on.</summary>
+    public static string AlsoOn(QuestBook book, QuestType quest, int page) =>
+        "Also on " + string.Join(", ", quest.Places.Where(p => p.Page != page).Select(p => book.Pages[p.Page].Name));
 
     /// <summary>The requirement's line, "Obtain 4 Oak Log", "Kill a Slime", "Bind a spell circle to a
     /// staff".</summary>

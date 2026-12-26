@@ -81,7 +81,7 @@ internal sealed class LocalPlayer
     /// <summary>The quest-complete cards waiting for the HUD (<see cref="UpdateQuestToasts"/>).</summary>
     internal QuestToastQueue QuestToasts { get; } = new();
 
-    /// <summary>The quest book's pan and zoom; kept while the world is open and saved in singleplayer.</summary>
+    /// <summary>The quest book's open page, pans and zooms; kept while the world is open and saved in singleplayer.</summary>
     internal QuestViewData QuestView { get; private set; } = new();
 
     /// <summary>Starts listening to the inventory's gains; the world calls it once the saved player and any
@@ -260,8 +260,9 @@ internal sealed class LocalPlayer
         SavedPlayerPools.Apply(saved, Inventory, _health);
         if (saved.Quests == null) return;
         Quests.Import(saved.Quests);
-        if (saved.Quests.View is { } view && float.IsFinite(view.PanX) && float.IsFinite(view.PanY) && float.IsFinite(view.Zoom))
-            QuestView = view;
+        if (saved.Quests.View is not { } view) return;
+        view.DropBrokenPages();
+        QuestView = view;
     }
 
     // The eye the last health update saw: the lily pad rule needs the move's direction (LilyPads.CellsToBreak)

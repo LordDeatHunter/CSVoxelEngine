@@ -46,6 +46,34 @@ internal static class QuestFixtures
         return QuestLoader.Compile([.. quests.Select(q => (q, q.Id + ".json"))]);
     }
 
+    /// <summary><paramref name="quest"/> on page <paramref name="page"/> at (<paramref name="x"/>, <paramref name="y"/>): at
+    /// home there the first time, as a gateway to every page after that.</summary>
+    internal static QuestDefinition On(this QuestDefinition quest, string page, float x, float y)
+    {
+        if (quest.Page == null)
+        {
+            quest.Page = page;
+            quest.Pos = [x, y];
+        }
+        else (quest.Gateways ??= [])[page] = [x, y];
+        return quest;
+    }
+
+    /// <summary>A book of <paramref name="pages"/> in that order, compiled.</summary>
+    internal static QuestBook PagedBook(string[] pages, params QuestDefinition[] quests)
+    {
+        TestContent.EnsureLoaded();
+        return QuestLoader.Compile([.. quests.Select(q => (q, q.Id + ".json"))], pages:
+            [.. pages.Select((id, i) => (new QuestPageDefinition { Id = id, Name = id, Order = i, Icon = "stone" }, id + ".json"))]);
+    }
+
+    /// <summary>The shipped quest book.</summary>
+    internal static QuestBook Shipped()
+    {
+        TestContent.EnsureLoaded();
+        return QuestRegistry.Book;
+    }
+
     internal static QuestType Of(this QuestBook book, string id) => book.Quests.Single(q => q.Id == id);
 
     internal static ushort Id(string name) =>

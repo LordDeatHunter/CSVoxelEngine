@@ -2,7 +2,8 @@
   "title": "Forged in Fire",
   "description": "Forge an iron sword head on the anvil.",
   "icon": "item/iron_sword_head",
-  "pos": [-3, 9],
+  "page": "metalworks",
+  "pos": [27, 3],
   "parents": ["anvil", "iron"],
   "requirements": [
     { "type": "craft", "item": "item/iron_sword_head" }

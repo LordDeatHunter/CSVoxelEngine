@@ -9,7 +9,7 @@ namespace VoxelEngine.DevStudio;
 /// cleared, so a new edit after an undo drops everything that was undone. A change with the same gesture key as the
 /// last recorded one (one typed field, one drag) replaces the current entry instead, so a whole gesture is one step.
 /// A change that leaves the text alone (a refused edit, a save, a selection) records nothing, but keeps the current
-/// entry's selection up to date, so an undo restores the selection the change was made under.
+/// entry's selection and open page up to date, so an undo restores those the change was made under.
 /// </summary>
 public sealed class QuestEditHistory
 {
@@ -30,11 +30,11 @@ public sealed class QuestEditHistory
     /// <summary>Records the editor's state after a change. <paramref name="capture"/> builds the full snapshot and is
     /// called only when the text changed; <paramref name="gesture"/> is the key of the gesture in progress, or null.</summary>
     public void Observe(string text, Func<QuestEditSnapshot> capture, string? gesture,
-        IReadOnlyList<string> selectedQuests, (string Child, string Parent)? selectedLink)
+        IReadOnlyList<string> selectedQuests, (string Child, string Parent)? selectedLink, string? openPage)
     {
         if (Current != null && Current.Text == text)
         {
-            Touch(selectedQuests, selectedLink);
+            Touch(selectedQuests, selectedLink, openPage);
             return;
         }
         var now = capture();
@@ -48,11 +48,11 @@ public sealed class QuestEditHistory
         _gesture = gesture;
     }
 
-    /// <summary>Keeps the current entry's selection up to date without recording a step.</summary>
-    public void Touch(IReadOnlyList<string> selectedQuests, (string Child, string Parent)? selectedLink)
+    /// <summary>Keeps the current entry's selection and open page up to date without recording a step.</summary>
+    public void Touch(IReadOnlyList<string> selectedQuests, (string Child, string Parent)? selectedLink, string? openPage)
     {
         if (Current != null)
-            Current = Current with { SelectedQuests = selectedQuests, SelectedLink = selectedLink };
+            Current = Current with { SelectedQuests = selectedQuests, SelectedLink = selectedLink, OpenPage = openPage };
     }
 
     /// <summary>Steps back one entry and returns the state to restore, or null when there is none.</summary>

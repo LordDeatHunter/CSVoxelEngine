@@ -2,7 +2,8 @@
   "title": "Breaking Ground",
   "description": "Lash flint to two branches with a vine for a primitive hoe. Right-click dirt or grass with it to till farmland.",
   "icon": "item/primitive_hoe",
-  "pos": [-4, -5],
+  "page": "starting_out",
+  "pos": [6, 0],
   "parents": ["stone_age"],
   "requirements": [
     { "type": "craft", "item": "item/primitive_hoe" }

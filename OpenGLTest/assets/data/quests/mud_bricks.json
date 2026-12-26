@@ -2,7 +2,8 @@
   "title": "Mud and Fire",
   "description": "Dig mud for mudballs and bake them on a lit campfire into mud bricks: the start of every furnace.",
   "icon": "item/mud_brick",
-  "pos": [-12, 2],
+  "page": "metalworks",
+  "pos": [0, 6],
   "requirements": [
     { "type": "obtain", "item": "item/mud_brick", "count": 8 }
   ]

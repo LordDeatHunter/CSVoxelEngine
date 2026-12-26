@@ -56,7 +56,7 @@ public sealed class QuestIconPicker
     public IconEntry? Named(string? type, string target)
     {
         foreach (var entry in All)
-            if (entry.Key == target && QuestEditorState.Accepts(type, entry.Kind))
+            if (entry.Key == target && QuestRequirementFields.Accepts(type, entry.Kind))
                 return entry;
         return null;
     }

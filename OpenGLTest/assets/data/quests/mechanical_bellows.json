@@ -2,7 +2,8 @@
   "title": "Second Wind",
   "description": "A mechanical bellows at a tuyere blows the fire on every stroke while its network turns, so nobody has to jump on it.",
   "icon": "mechanical_bellows",
-  "pos": [4, 11],
+  "page": "machines",
+  "pos": [11, 5.5],
   "parents": ["steel_parts"],
   "requirements": [
     { "type": "craft", "item": "mechanical_bellows" }

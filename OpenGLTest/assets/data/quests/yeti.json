@@ -2,7 +2,8 @@
   "title": "The Thing in the Snow",
   "description": "It roars the warmth out of you, shakes the ground and throws boulders. Step out of the ring, keep moving, and bring it down.",
   "icon": "item/yeti_claw",
-  "pos": [16, -7.5],
+  "page": "starting_out",
+  "pos": [22, 6],
   "parents": ["igloo"],
   "requirements": [
     { "type": "kill", "entity": "yeti" }
