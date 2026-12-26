@@ -523,7 +523,8 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // VolcanoArenaRadius, where the gallery begins. The deck hangs VolcanoArenaDeckRise blocks over the lava's top
     // (which puts it at the gate's level). The four walks from the core to the gallery are a span
     // VolcanoArenaSpanHalfWidth cells either side of their line with a breakable wing VolcanoArenaWingWidth wide along
-    // each side. The boss rises in the well or in a bay of the lake VolcanoArenaBayRadius out.
+    // each side. The boss rises in the well or in a bay of the lake beside a walk, VolcanoArenaBayAlong out along it and
+    // VolcanoArenaBayAcross off its line.
     public const int VolcanoArenaRadius = 34;
     public const int VolcanoArenaPoolRadius = 30;
     public const int VolcanoArenaWellRadius = 4;
@@ -532,7 +533,8 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int VolcanoArenaDeckRise = 3;
     public const int VolcanoArenaSpanHalfWidth = 1;
     public const int VolcanoArenaWingWidth = 2;
-    public const double VolcanoArenaBayRadius = 22;
+    public const double VolcanoArenaBayAlong = 18.5;
+    public const double VolcanoArenaBayAcross = 8;
     public const int VolcanoChamberCenterY = 19;
     public const int VolcanoChamberRadius = 48;
     public const int VolcanoChamberHalfHeight = 24;

@@ -322,7 +322,8 @@ that is mined by hand. Its tile is hand-authored and is what the wooden pieces b
 `visual-examples/planks.json` (`VOXEL_TIME=147`) builds and shoots them.
 
 **Slabs** (`cobblestone_slab`, `oak_planks_slab`, six from three of their block, and `charred_stone_slab`, two from
-one charred stone, the volcano ramp's half-steps; walls likewise have `charred_stone_wall`, its railing;
+one charred stone, the volcano ramp's half-steps and the arena's ribs, with the itemless `cracking_basalt_slab` and
+`breaking_basalt_slab` a rib turns into as its piece breaks; walls likewise have `charred_stone_wall`, its railing;
 `cobbled_sandstone` has a slab, a wall and stairs and `cobbled_frost_stone` a slab and a wall, from the desert waystone shrine and
 the towers' ruins) are bottom half
 blocks: the `block/slab` parent (one 16x8x16 box, `#bottom`/`#top`/`#side`, default UVs so each

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Interaction;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -452,18 +453,18 @@ public sealed class VolcanoDeepShapeTests(ITestOutputHelper output)
             Assert.NotEmpty(own);
             foreach (var (x, y, z) in own)
             {
-                Assert.Equal(VolcanoCell.Cracked, At(site, x, y, z));
+                Assert.Equal(IsRib(site, x, z) ? VolcanoCell.Slab : VolcanoCell.Cracked, At(site, x, y, z));
                 Assert.Equal(piece, VolcanoArena.PieceAt(site, x, y, z));
                 Assert.True(cells.Add((x, y, z)), "two pieces share a cell");
             }
         }
-        // Every cracked block is some piece's, and nothing else is
+        // Every cracked block and every rib is some piece's, and nothing else is
         foreach (var (dx, dz) in ArenaColumns())
         for (var y = VolcanoArena.LavaTop; y <= VolcanoArena.DeckLevel + 3; y++)
         {
             var x = site.Deep.AxisX + dx;
             var z = site.Deep.AxisZ + dz;
-            var cracked = At(site, x, y, z) == VolcanoCell.Cracked;
+            var cracked = At(site, x, y, z) == VolcanoCell.Cracked || (y == VolcanoArena.DeckLevel - 1 && IsRib(site, x, z));
             Assert.Equal(cracked, cells.Contains((x, y, z)));
             if (!cracked) Assert.Equal(-1, VolcanoArena.PieceAt(site, x, y, z));
         }
@@ -483,6 +484,102 @@ public sealed class VolcanoDeepShapeTests(ITestOutputHelper output)
             if (zone == VolcanoArenaZone.Shore) Assert.Contains((x, z, 2 * VolcanoArena.LavaTop), bare);
         }
         Assert.Contains(bare, p => VolcanoArena.ZoneAt(site, p.X - site.Deep.AxisX, p.Z - site.Deep.AxisZ) == VolcanoArenaZone.Core);
+    }
+
+    private static bool IsRib(VolcanoSite site, int x, int z) =>
+        VolcanoArena.ZoneAt(site, x - site.Deep.AxisX, z - site.Deep.AxisZ) == VolcanoArenaZone.Rib;
+
+    private static readonly (int X, int Z)[] Sides = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+
+    [Theory]
+    [MemberData(nameof(SiteIndexes))]
+    public void TheRibsAreSingleStubsOfHalfSlabsWithOpenLavaRoundEachNeverARimAndNoneInTheWell(int which)
+    {
+        var site = Sites[which];
+        var whole = ArenaWalk(site, true);
+        var ribs = ArenaColumns().Where(c => VolcanoArena.ZoneAt(site, c.Dx, c.Dz) == VolcanoArenaZone.Rib).ToHashSet();
+        Assert.NotEmpty(ribs);
+        int PieceOf((int Dx, int Dz) c) =>
+            VolcanoArena.PieceAt(site, site.Deep.AxisX + c.Dx, VolcanoArena.DeckLevel - 1, site.Deep.AxisZ + c.Dz);
+
+        var ribsOf = new Dictionary<int, int>();
+        var left = ribs.ToHashSet();
+        while (left.Count > 0)
+        {
+            // One rib: every rib cell that touches another, by a corner too, so two that touch would read as one
+            var rib = new List<(int Dx, int Dz)> { left.First() };
+            left.Remove(rib[0]);
+            for (var i = 0; i < rib.Count; i++)
+                for (var dx = -1; dx <= 1; dx++)
+                for (var dz = -1; dz <= 1; dz++)
+                    if (left.Remove((rib[i].Dx + dx, rib[i].Dz + dz))) rib.Add((rib[i].Dx + dx, rib[i].Dz + dz));
+            Assert.True(rib.All(c => c.Dx == rib[0].Dx) || rib.All(c => c.Dz == rib[0].Dz), "a rib is wider than a block");
+            var piece = Assert.Single(rib.Select(PieceOf).Distinct());
+            Assert.NotEqual(-1, piece);
+            ribsOf[piece] = ribsOf.GetValueOrDefault(piece) + 1;
+
+            // It hangs on one block of its own piece, and all its other sides are open lava
+            var round = rib.SelectMany(c => Sides.Select(s => (Dx: c.Dx + s.X, Dz: c.Dz + s.Z))).Where(c => !ribs.Contains(c)).ToList();
+            var root = Assert.Single(round, c => IsDeck(VolcanoArena.ZoneAt(site, c.Dx, c.Dz)));
+            Assert.Equal(piece, PieceOf(root));
+            Assert.All(round.Where(c => c != root), c => Assert.Equal(VolcanoArenaZone.Lava, VolcanoArena.ZoneAt(site, c.Dx, c.Dz)));
+            foreach (var (dx, dz) in rib)
+            {
+                var (x, z) = (site.Deep.AxisX + dx, site.Deep.AxisZ + dz);
+                Assert.False(VolcanoArena.InOpening(site, x, VolcanoArena.LavaTop, z), "a rib over the well");
+                // A half block under the deck, over clear air: walked out onto without a jump
+                Assert.Equal(VolcanoCell.Slab, At(site, x, VolcanoArena.DeckLevel - 1, z));
+                for (var y = VolcanoArena.LavaTop; y < VolcanoArena.DeckLevel - 1; y++) Assert.Equal(VolcanoCell.Air, At(site, x, y, z));
+                Assert.Contains((x, z, 2 * VolcanoArena.DeckLevel - 1), whole);
+            }
+        }
+
+        // Most of every piece's edge over the lake stays bare
+        foreach (var (piece, count) in ribsOf)
+        {
+            var edge = ArenaColumns().Count(c => PieceOf(c) == piece && !ribs.Contains(c)
+                && Sides.Any(s => VolcanoArena.ZoneAt(site, c.Dx + s.X, c.Dz + s.Z) is VolcanoArenaZone.Lava or VolcanoArenaZone.Rib));
+            Assert.True(3 * count <= edge, $"{count} ribs on the {edge} edge blocks of {VolcanoArena.PieceName(piece)}");
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(SiteIndexes))]
+    public void AtEveryStationASwordReachesTheBossFromTheDecksEdgeAndInABayFromARibAndFromTwoPieces(int which)
+    {
+        var site = Sites[which];
+        const float middle = VolcanoArena.LavaTop + MagmaElementalConfig.Height * 0.5f;
+        var spots = VolcanoArena.RisingSpots(site);
+        var whole = ArenaWalk(site, true);
+        for (var i = 0; i < spots.Count; i++)
+        {
+            var (sx, sz) = spots[i];
+            var struck = whole.Where(p =>
+            {
+                double dx = p.X - site.Deep.AxisX - sx, dz = p.Z - site.Deep.AxisZ - sz, dy = p.S * 0.5 + Camera.EyeHeight - middle;
+                return Math.Sqrt(dx * dx + dy * dy + dz * dz) <= Combat.PunchReach;
+            }).Select(p => (p.X, p.Z)).ToList();
+            Assert.NotEmpty(struck);
+            output.WriteLine($"site {which} station {i}: a sword reaches it from {struck.Count} blocks, {VolcanoArena.FootingDistance(site, sx, sz):F1} to the nearest footing");
+            if (i == 0) continue;
+            Assert.Contains(struck, p => IsRib(site, p.X, p.Z));
+            // From the deck itself too, on more than one piece: one that falls does not put it out of reach
+            Assert.True(struck.Where(p => !IsRib(site, p.X, p.Z))
+                .Select(p => VolcanoArena.PieceAt(site, p.X, VolcanoArena.DeckLevel - 1, p.Z)).Distinct().Count() > 1);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(SiteIndexes))]
+    public void TheBossesBoxMeetsNoBlockAndNoChainAtAnyStation(int which)
+    {
+        var site = Sites[which];
+        const float half = MagmaElementalConfig.HalfExtent;
+        foreach (var (sx, sz) in VolcanoArena.RisingSpots(site))
+            for (var dx = (int)Math.Round(sx - half); dx <= (int)Math.Round(sx + half); dx++)
+            for (var dz = (int)Math.Round(sz - half); dz <= (int)Math.Round(sz + half); dz++)
+            for (var y = VolcanoArena.LavaTop; y < VolcanoArena.LavaTop + MagmaElementalConfig.Height; y++)
+                Assert.Equal(VolcanoCell.Air, At(site, site.Deep.AxisX + dx, y, site.Deep.AxisZ + dz));
     }
 
     [Theory]

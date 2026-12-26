@@ -13,7 +13,8 @@ namespace VoxelEngine.Entities.CaveMobs;
 /// level and a gallery at the deck's. Anywhere else (<see cref="Flat"/>: a scenario spawn, a test) it is the same plan
 /// laid flat at the body's own lava level. Walks are numbered from the entrance's (0) round the axis, a quarter turn
 /// apart; the deck's round part is cut into <see cref="MagmaElementalConfig.EruptSectors"/> sectors from walk 0's
-/// bearing, the outer ring's eighths; the breakable pieces (<see cref="PieceAt"/>) are those eighths and the wings.
+/// bearing, the outer ring's eighths; the breakable pieces (<see cref="PieceAt"/>) are those eighths and the wings, each
+/// with the ribs that stick out from it over the lake (<see cref="Ribs"/>).
 /// Authoritative side only (a client runs no worldgen). GL-free.
 /// </summary>
 internal sealed class MagmaArena
@@ -70,10 +71,10 @@ internal sealed class MagmaArena
             return;
         }
         _stations.Add(center);
-        for (var bay = 0; bay < MagmaElementalConfig.EruptSectors; bay++)
+        for (var bay = 0; bay < VolcanoArena.Bays; bay++)
         {
-            var (sin, cos) = MathF.SinCos(armAngle + (bay + 0.5f) * SectorSpan);
-            _stations.Add(center + new Vector2(cos, sin) * (float)WorldGenerationConfig.VolcanoArenaBayRadius);
+            var (a, b) = VolcanoArena.Bay(bay);
+            _stations.Add(PointAt((float)a, (float)b));
         }
     }
 
@@ -143,6 +144,35 @@ internal sealed class MagmaArena
         return false;
     }
 
+    /// <summary>The ribs that stick out from the deck's breakable pieces, in the arena's own frame (<see cref="PointAt"/>).</summary>
+    public static IReadOnlyList<VolcanoRib> Ribs => VolcanoArena.Ribs;
+
+    /// <summary>The point <paramref name="a"/> out along walk 0 and <paramref name="b"/> to its side, the arena's own frame.</summary>
+    public Vector2 PointAt(float a, float b)
+    {
+        var (sin, cos) = MathF.SinCos(ArmAngle);
+        return Center + new Vector2(a * cos - b * sin, a * sin + b * cos);
+    }
+
+    private bool TryRib(Vector2 point, out VolcanoRib rib)
+    {
+        var offset = point - Center;
+        var (sin, cos) = MathF.SinCos(ArmAngle);
+        return VolcanoArena.TryRib(offset.X * cos + offset.Y * sin, offset.Y * cos - offset.X * sin, out rib);
+    }
+
+    /// <summary>The walk breakable piece <paramref name="piece"/> is a wing of, or -1 for one of the outer ring's.</summary>
+    public static int WalkOfPiece(int piece) =>
+        piece < VolcanoArena.RingPieces ? -1 : (piece - VolcanoArena.RingPieces) / 2;
+
+    /// <summary>The walk a point is on past the deck's rim: over it within <paramref name="margin"/> of its edge, or on a
+    /// rib of one of its wings; -1 for none.</summary>
+    public int WalkUnder(Vector2 point, float margin)
+    {
+        if (TryArm(point, margin, out var arm, out _)) return arm;
+        return TryRib(point, out var rib) ? WalkOfPiece(rib.Piece) : -1;
+    }
+
     /// <summary>The walk whose line a point lies nearest to, wherever it stands.</summary>
     public int NearestArm(Vector2 point)
     {
@@ -177,7 +207,7 @@ internal sealed class MagmaArena
 
     /// <summary>
     /// The breakable piece of the deck over a point (0 to <see cref="PieceCount"/> - 1), or -1 where the deck never
-    /// breaks or there is none: an eighth of the outer ring, or a wing of a walk over the lake.
+    /// breaks or there is none: an eighth of the outer ring, or a wing of a walk over the lake, with their ribs.
     /// </summary>
     public int PieceAt(Vector2 point)
     {
@@ -185,9 +215,9 @@ internal sealed class MagmaArena
             return VolcanoArena.PieceAt(_site, (int)MathF.Floor(point.X), VolcanoArena.DeckLevel - 1, (int)MathF.Floor(point.Y));
         var radius = (point - Center).Length();
         if (radius > CoreRadius && radius <= RimRadius) return SectorOf(point);
-        if (!TryWalk(point, 0f, out var arm, out var along, out var across)) return -1;
+        if (!TryWalk(point, 0f, out var arm, out var along, out var across)) return TryRib(point, out var rib) ? rib.Piece : -1;
         if (along > PoolRadius || MathF.Abs(across) <= SpanHalfWidth) return -1;
-        return MagmaElementalConfig.EruptSectors + arm * 2 + (across > 0f ? 1 : 0);
+        return VolcanoArena.RingPieces + arm * 2 + (across < 0f ? 1 : 0);
     }
 
     /// <summary>The cells of breakable piece <paramref name="piece"/> in a volcano; none laid flat.</summary>
@@ -199,10 +229,12 @@ internal sealed class MagmaArena
         var offset = point - Center;
         if (_real) return VolcanoArena.FootingDistance(_site, offset.X, offset.Y) <= 0;
         var radius = offset.Length();
-        return radius > PoolRadius || (radius > WellRadius && radius <= RimRadius) || TryArm(point, 0f, out _, out _);
+        return radius > PoolRadius || (radius > WellRadius && radius <= RimRadius) || TryArm(point, 0f, out _, out _)
+               || TryRib(point, out _);
     }
 
-    /// <summary>The height a body stands at over a point: the deck's or the gallery's, a stair's step, the shore's, or
+    /// <summary>The height a body stands at over a point: the deck's or the gallery's, a rib's half a block lower, a
+    /// stair's step, the shore's, or
     /// the lava's surface over open lava.</summary>
     public float HeightAt(Vector2 point) =>
         _real ? (float)VolcanoArena.GroundHeight(_site, point.X - Center.X, point.Y - Center.Y) : LavaTop;

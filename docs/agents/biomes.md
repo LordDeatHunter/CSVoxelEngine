@@ -172,11 +172,14 @@ item is thrown), a breakable outer ring of `cobbled_basalt`, and four walks on t
 gallery, each an unbreakable 3-wide span with a breakable wing along either side; the first walk runs to the gate, the
 locked deepest-tier chest stands on the gallery opposite (`ChestCellOf`). The 16 breakable pieces are data for the
 boss fight (`PieceAt`, `PieceCells`, `PieceName`; `VolcanoStamp.OriginalAt` gives a cell's generated block and state
-back), and what never breaks still joins gate, core, chest and shore by plain walking. `chain` blocks (climbable, like
+back), and what never breaks still joins gate, core, chest and shore by plain walking. **Ribs** (`VolcanoRib`, zone `Rib`)
+jut out from the breakable pieces round the bays, over the open lava: `charred_stone_slab` stubs one block wide and one
+or two long in the deck's own layer, so half a step down from it, at uneven gaps and never a rim (the table `RibLines`, the same on
+every quarter; three to a bay). A rib belongs to the piece it hangs on (`TryRibRoot`; last in its `PieceCells`). `chain` blocks (climbable, like
 rope) hang from the roof through hatches in the spans down to the lava, and eight basalt gallows on the core (which lies
-under the shaft's void, so no roof is over it) drop theirs the same way: the ways back up out of the lake. Eight more
-chains hang one cell off the outer ring's rim, two to a quarter, over the open lake: a way up beside the ring while it
-stands. The deck shades its own top from the lava, so its light comes from above and from its rims: every chain carries
+under the shaft's void, so no roof is over it) drop theirs the same way: the ways back up out of the lake. Sixteen more
+(`LakeChains`) hang one cell off the breakable pieces, over the open lake: two to a quarter off the outer ring's rim and one
+off each wing's far part, a way up while the piece stands, kept out of the space between a bay and the deck beside it. The deck shades its own top from the lava, so its light comes from above and from its rims: every chain carries
 a brazier three cells over the deck, the gallows' arms and the gallery's pylon tops are braziers, braziers are set into
 the spans and the core (embers into the gallery), and clumps of magma in the chamber's shell
 (`VolcanoChamberVeinShare`) hint at its wall and roof. `RisingSpots` (the well, then eight bays of the lake), `FootingDistance`,

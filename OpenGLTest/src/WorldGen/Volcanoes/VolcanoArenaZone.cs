@@ -2,7 +2,7 @@ namespace VoxelEngine.WorldGen.Volcanoes;
 
 /// <summary>What a column of a volcano's boss arena is (<see cref="VolcanoArena.ZoneAt"/>): open lava, a part of the
 /// hanging deck that never breaks (<see cref="Core"/>, <see cref="Span"/>), a part of it an attack may break
-/// (<see cref="Ring"/>, <see cref="Wing"/>: the cells of one <see cref="VolcanoArena.PieceAt"/> piece), or the
+/// (<see cref="Ring"/>, <see cref="Wing"/>, <see cref="Rib"/>: the cells of one <see cref="VolcanoArena.PieceAt"/> piece), or the
 /// chamber's own rock round the lake (<see cref="Shore"/>, <see cref="Ramp"/>, <see cref="Gallery"/>).</summary>
 internal enum VolcanoArenaZone : byte
 {
@@ -21,6 +21,10 @@ internal enum VolcanoArenaZone : byte
 
     /// <summary>A breakable wing along one side of a span, over the lake.</summary>
     Wing,
+
+    /// <summary>A half slab sticking out over the lake from the edge of a ring eighth or a wing (<see cref="VolcanoRib"/>),
+    /// part of that piece.</summary>
+    Rib,
 
     /// <summary>The low rock shore at the lava's own level, all round the lake: the way out of the lava.</summary>
     Shore,

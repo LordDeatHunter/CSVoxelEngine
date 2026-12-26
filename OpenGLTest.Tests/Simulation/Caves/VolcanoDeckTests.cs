@@ -32,6 +32,8 @@ public sealed class VolcanoDeckTests
 
     private static ushort Cracking => ContentRegistry.RequireBlock("cracking_basalt").Id;
     private static ushort Breaking => ContentRegistry.RequireBlock("breaking_basalt").Id;
+    private static ushort CrackingRib => ContentRegistry.RequireBlock("cracking_basalt_slab").Id;
+    private static ushort BreakingRib => ContentRegistry.RequireBlock("breaking_basalt_slab").Id;
     private static ushort Cobblestone => ContentRegistry.RequireBlock("cobblestone").Id;
 
     /// <summary>The seed-1337 chamber's deck in generated chunks, with the cave mobs, the summoner and the deck's
@@ -94,6 +96,8 @@ public sealed class VolcanoDeckTests
             Load(cell.X, cell.Y, cell.Z).SetBlockRaw(cell.X & Chunk.SizeMask, cell.Y & Chunk.SizeMask, cell.Z & Chunk.SizeMask, id, 0);
 
         public ushort Original((int X, int Y, int Z) cell) => VolcanoStamp.OriginalAt(Site, cell.X, cell.Y, cell.Z).Block;
+
+        public bool IsRib((int X, int Y, int Z) cell) => VolcanoArena.TryRibRoot(Site, cell.X, cell.Z, out _);
 
         public bool IsWhole(int piece) => Pieces[piece].All(c => At(c) == Original(c));
 
@@ -193,12 +197,62 @@ public sealed class VolcanoDeckTests
         foreach (var (x, y, z) in chamber.Pieces[fallen])
         {
             Assert.Contains((x, y, z, (ushort)0), chamber.Journal);
-            Assert.Contains((x, y, z, Cracking), chamber.Journal);
+            Assert.Contains((x, y, z, chamber.IsRib((x, y, z)) ? CrackingRib : Cracking), chamber.Journal);
             var key = new Vector3(x >> Chunk.SizeShift, y >> Chunk.SizeShift, z >> Chunk.SizeShift);
             Assert.True(chamber.Chunks.Chunks[key].ModifiedSinceSave);
         }
         // Only breakable pieces ever change: the core and the spans stand
         Assert.All(chamber.Journal, w => Assert.NotEqual(-1, VolcanoArena.PieceAt(chamber.Site, w.X, w.Y, w.Z)));
+    });
+
+    [Fact]
+    public void ARibCracksGlowsFallsAndGrowsBackWithThePieceItHangsOnAsAHalfBlockAndNeverAlone() => InChamber(chamber =>
+    {
+        void RibsFollowTheirPieces()
+        {
+            foreach (var cells in chamber.Pieces)
+            foreach (var cell in cells)
+            {
+                if (!VolcanoArena.TryRibRoot(chamber.Site, cell.X, cell.Z, out var root)) continue;
+                var (rib, on) = (chamber.At(cell), chamber.At((root.X, cell.Y, root.Z)));
+                if (on == 0) Assert.Equal(0, rib);
+                // Whoever stands on it is never lifted: it stays a half block until it goes
+                if (rib != 0) Assert.False(BlockType.FullCubeById[rib], "a rib turned into a full block");
+                // While the fight breaks a piece its ribs show the same stage
+                if (!chamber.Boss.Dormant && on == Cracking) Assert.Equal(CrackingRib, rib);
+                if (!chamber.Boss.Dormant && on == Breaking) Assert.Equal(BreakingRib, rib);
+            }
+        }
+
+        Assert.All(chamber.Pieces, cells => Assert.Contains(cells, chamber.IsRib));
+        var fallen = chamber.FightUntilAPieceFalls(RibsFollowTheirPieces);
+        RibsFollowTheirPieces();
+
+        chamber.Fighter.IsDead = true;
+        for (var frame = 0; frame < (int)(60f / Step) && !chamber.IsWhole(fallen); frame++)
+        {
+            chamber.Tick(chamber.Fighter);
+            RibsFollowTheirPieces();
+        }
+        Assert.True(chamber.IsWhole(fallen));
+    });
+
+    [Fact]
+    public void AChamberSavedBeforeItHadRibsIsFoughtInOnItsOldDeckAndGrowsThemWhenNoFightIsOn() => InChamber(chamber =>
+    {
+        var ribs = chamber.Pieces.SelectMany(p => p).Where(chamber.IsRib).ToList();
+        foreach (var cell in ribs) chamber.Set(cell, 0);
+        chamber.Tick(chamber.Fighter);
+        for (var frame = 0; frame < (int)(30f / Step) && chamber.Boss.Dormant; frame++) chamber.Tick(chamber.Fighter);
+        chamber.Tick(chamber.Fighter);
+        // A deck that lacks only its ribs is a whole deck to the fight
+        for (var piece = 0; piece < chamber.Pieces.Length; piece++)
+            Assert.NotEqual(MagmaBreakStage.Gone, chamber.Boss.Fight!.Breaks.StageOf(piece));
+
+        chamber.Fighter.IsDead = true;
+        for (var frame = 0; frame < (int)(60f / Step); frame++) chamber.Tick(chamber.Fighter);
+        Assert.True(chamber.Boss.Dormant);
+        Assert.All(ribs, cell => Assert.Equal(chamber.Original(cell), chamber.At(cell)));
     });
 
     [Fact]

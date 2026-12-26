@@ -85,6 +85,9 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
         return new Vector3(at.X, arena.HeightAt(at) + 1f, at.Y);
     }
 
+    // The ground of whoever the attack is squared up to: a mark lies at its height, or a deck would hide it from them
+    private float AimedGround => _aimed != null ? MagmaRanged.GroundUnder(arena, _aimed).Y : arena.LavaTop;
+
     private const float RingMiddle = (MagmaArena.WellRadius + MagmaArena.RimRadius) * 0.5f;
 
     /// <summary>Which breakable pieces of the deck its heavy blows have cracked or brought down.</summary>
@@ -400,7 +403,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
                 var (sin, cos) = MathF.SinCos(MathUtils.ToRadians(MagmaElementalConfig.SweepTurnDegrees));
                 var line = boss.Heading * cos + boss.Side * (arm * sin);
                 var seconds = boss.EventSeconds(sweep, MagmaElemental.ImpactEvent);
-                boss.Lay(MagmaMark.Sector(MagmaMarkKind.Sweep, Feet, MathF.Atan2(line.Z, line.X), MagmaElementalConfig.SweepInner,
+                boss.Lay(MagmaMark.Sector(MagmaMarkKind.Sweep, AimedFeet, MathF.Atan2(line.Z, line.X), MagmaElementalConfig.SweepInner,
                     MagmaElementalConfig.SweepOuter, MathUtils.ToRadians(MagmaElementalConfig.SweepHalfAngleDegrees), seconds, seconds));
                 return;
 
@@ -427,7 +430,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
 
             case MagmaAttack.Lance:
                 boss.Begin(MagmaMove.Lance);
-                MagmaRanged.LayLance(boss, Feet, Flat(_aim), boss.EventSeconds(MagmaMove.Lance, MagmaElemental.ImpactEvent));
+                MagmaRanged.LayLance(boss, AimedFeet, Flat(_aim), boss.EventSeconds(MagmaMove.Lance, MagmaElemental.ImpactEvent));
                 return;
 
             case MagmaAttack.Barrage:
@@ -445,17 +448,20 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
         }
     }
 
-    // The body's feet on the lava
-    private Vector3 Feet => new(boss.Position.X, arena.LavaTop, boss.Position.Z);
+    // Where the body stands, at the height of the ground its attack is aimed at
+    private Vector3 AimedFeet => new(boss.Position.X, AimedGround, boss.Position.Z);
 
     // A disc where the fists come down: ahead of the body by how far its target stands (within the arms' swing), off to
-    // the striking arm's side
+    // the striking arm's side. On a fighter in reach it lies at that fighter's height, though its middle is over the lava
+    // between the two (from a bay to the deck's edge or a rib)
     private void LayFist(MagmaMarkKind kind, MagmaMove move, float ahead, float side, float radius)
     {
         var distance = Vector2.Distance(Flat(_aim), Flat(boss.Position));
         var reach = Math.Clamp(distance, ahead - 1f, ahead + 1.4f);
         var center = Flat(boss.Position) + Flat(boss.Heading) * reach + Flat(boss.Side) * side;
-        boss.Lay(MagmaMark.Disc(kind, arena.OnGround(center), radius, boss.EventSeconds(move, MagmaElemental.ImpactEvent)));
+        var ground = arena.OnGround(center);
+        if (_aimed != null && InReach(_aimed)) ground.Y = MathF.Max(ground.Y, AimedGround);
+        boss.Lay(MagmaMark.Disc(kind, ground, radius, boss.EventSeconds(move, MagmaElemental.ImpactEvent)));
     }
 
     // Each release of the spit clip lobs one bomb at where a far fighter stands right now, the far ones in turn
@@ -514,7 +520,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
         for (var i = 0; i < _fighters.Count + spare; i++)
         {
             var landing = i < _fighters.Count
-                ? arena.OnGround(Flat(FeetOf(_fighters[i])))
+                ? MagmaRanged.GroundUnder(arena, _fighters[i])
                 : SpareLanding(_fighters[Random.Next(_fighters.Count)]);
             var seconds = MagmaElementalConfig.BoulderFirstSeconds + i * MagmaElementalConfig.BoulderGapSeconds;
             var id = boss.Lay(MagmaMark.Disc(MagmaMarkKind.Boulder, landing, MagmaElementalConfig.BoulderRadius, seconds));
@@ -561,7 +567,8 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
                 return;
             case MagmaMarkKind.Sweep:
                 Bill(mark, MagmaElementalConfig.SweepDamage, HitKind.Heavy, from, MagmaElementalConfig.SweepKnockbackSpeed,
-                    MagmaElementalConfig.SweepKnockbackLift, 0f, groundedOnly: true);
+                    MagmaElementalConfig.SweepKnockbackLift, 0f, groundedOnly: true,
+                    below: BandBelow + MagmaElementalConfig.StandRise);
                 return;
             case MagmaMarkKind.Boulder:
                 LandedFalls.Add(mark.Id);
@@ -609,15 +616,16 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
     private const float BandAbove = 3.5f;
 
     // Every mortal fighter whose feet stand inside the struck mark, near its height (at any height for a tall one); a low
-    // strike only when grounded, a running one (a surge's segments, the ring's sectors) once per attack
+    // strike only when grounded, a running one (a surge's segments, the ring's sectors) once per attack. The sweep's arm
+    // comes down past the deck's edge to the lava, so its mark on the deck reaches down there too
     private void Bill(MagmaMark mark, int damage, HitKind kind, Vector3 from, float speed, float lift, float burn,
-        bool groundedOnly = false, bool once = false, bool tall = false)
+        bool groundedOnly = false, bool once = false, bool tall = false, float below = BandBelow)
     {
         foreach (var fighter in _fighters)
         {
             if (fighter.IsImmune || (groundedOnly && !fighter.IsGrounded)) continue;
             var feet = FeetOf(fighter);
-            var level = tall || (feet.Y >= mark.Origin.Y - BandBelow && feet.Y <= mark.Origin.Y + BandAbove);
+            var level = tall || (feet.Y >= mark.Origin.Y - below && feet.Y <= mark.Origin.Y + BandAbove);
             if (!level || !mark.Covers(feet)) continue;
             if (once)
             {

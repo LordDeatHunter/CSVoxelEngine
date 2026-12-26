@@ -32,8 +32,9 @@ internal static class MagmaRanged
     }
 
     /// <summary>
-    /// Lays the lance of <paramref name="boss"/>: a strip from its <paramref name="feet"/> toward
-    /// <paramref name="aim"/>, and in the later phases one to either side of it (the fan), all struck
+    /// Lays the lance of <paramref name="boss"/>: a strip from where it stands, <paramref name="feet"/> (at the height of
+    /// the ground it is aimed at, so its mark is seen there), toward <paramref name="aim"/>, and in the later phases
+    /// one to either side of it (the fan), all struck
     /// <paramref name="seconds"/> from now.
     /// </summary>
     public static void LayLance(MagmaElemental boss, Vector3 feet, Vector2 aim, float seconds)

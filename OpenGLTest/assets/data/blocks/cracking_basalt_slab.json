@@ -1,0 +1,18 @@
+{
+  // Cracking Basalt Slab: a rib of the volcano arena's deck (WorldGen/Volcanoes/VolcanoRib) while the piece it grows
+  // from is cracking_basalt: a half block, so whoever stands on the rib is not lifted. Never generated, never dropped.
+  "name": "Cracking Basalt Slab",
+  "hasItem": false,
+  "pickAs": "block/charred_stone_slab",
+  "loot": "none",
+  "model": {
+    "parent": "block/slab",
+    "textures": { "bottom": "cracking_basalt", "top": "cracking_basalt", "side": "cracking_basalt" }
+  },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0, 0], "max": [1, 0.5, 1] }
+}
