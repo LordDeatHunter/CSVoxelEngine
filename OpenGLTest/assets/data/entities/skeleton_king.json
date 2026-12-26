@@ -1,5 +1,7 @@
 {
   "name": "Skeleton King",
+  "description": "The lord of a battle tower's roof, raised by the ritual at its altar.",
+  "lore": "He guards what he was buried with, and among it his own jaw, which grips finer work than any vise. His ground marks warn of every heavy blow: watch the floor, not the crown.",
   "hitSfx": "skeleton_hit",
   "deathSfx": "skeleton_death",
   "music": "skeleton_king",

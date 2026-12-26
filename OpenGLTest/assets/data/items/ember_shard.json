@@ -1,6 +1,7 @@
 {
   "name": "Ember Shard",
   "description": "Hold right-click on a branch pile, a fueled kiln, TNT, wood or leaves to light it: it always catches, and burns up one shard. Crouch and right-click to load it into a kiln as fuel.",
+  "lore": "The fire in it never went out, it only got small. It lights anything that burns at the first try, and a kiln takes it as fuel.",
   "emissive": 1.5,
   // As a mob's bolt it is fire: sent back at a mob that stands fire it glances off
   "missileEffect": "burning",

@@ -6,6 +6,8 @@
   // left empty: conversion hands an interior brick back, and a revert leaves the center empty.
   // Mining any cell drops one alloy_bricks and reverts the other shell cells.
   "name": "Alloy Furnace",
+  "description": "A smeltery that holds molten metal itself, mixes alloys and pours them out through faucets.",
+  "lore": "It is its own crucible. Put in any metal and it melts; put in the right two and they join: three parts copper to one of tin is bronze, gold and silver in equal parts are electrum, tin with a little lead is pewter, silver with a touch of copper is sterling. Tear the furnace down and the melt is lost.",
   "model": "block/alloy_furnace",
   "renderer": "multiblock",
   "multiblock": {

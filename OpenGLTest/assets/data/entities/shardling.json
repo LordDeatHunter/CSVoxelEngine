@@ -1,5 +1,6 @@
 {
   "name": "Shardling",
+  "description": "A caster of the crystal caves that throws shards.",
   "hitSfx": "rock_mob_hit",
   "deathSfx": "rock_mob_death",
   // The crystal caves' shard caster (CB-4). The base pool at depth tier 0;

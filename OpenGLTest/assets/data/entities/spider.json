@@ -1,5 +1,6 @@
 {
   "name": "Giant Spider",
+  "description": "A cave crawler as wide as a player is tall. It walks walls and ceilings as easily as the floor.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The cave crawler: it walks floors, walls and ceilings and its legs are posed against the blocks around it

@@ -2,6 +2,7 @@
   "name": "Cloud",
   "sfx": "hit_snow",
   "description": "Soft underfoot: you sink in a little, and a fall onto it does no harm.",
+  "lore": "A cloud that forgot to be weather. It gives under a foot and takes the harm out of any fall, which makes it the best floor there is below a long drop.",
   "model": { "parent": "block/cube_all", "textures": { "all": "cloud_block" } },
   "hardness": 1,
   "translucent": true,

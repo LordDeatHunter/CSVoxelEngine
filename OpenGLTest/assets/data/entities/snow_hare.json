@@ -1,5 +1,6 @@
 {
   "name": "Snow Hare",
+  "description": "The white hare of taiga and tundra. It bolts from anyone who comes close.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The white hare of the taiga and the tundra: the deer's habits at a hare's size (Deer,

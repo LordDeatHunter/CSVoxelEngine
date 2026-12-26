@@ -5,6 +5,8 @@
   // without ever melting it (BloomeryManager): load ore and fuel, light it, and keep it hot by landing on a
   // bellows set against one of its tuyeres. Mining any cell drops one bloomery_bricks and reverts the rest.
   "name": "Bloomery",
+  "description": "Smelts crushed iron into blooms for the anvil, as long as its fire is kept hot.",
+  "lore": "Iron never melts here. It sinters into a bloom, and only while the fire is hot. Jump onto a bellows that stands against a tuyere to drive the heat up. A fire that cools gives back the work already done, but never eats the ore, and a fire can not be too hot.",
   "model": "block/bloomery",
   "renderer": "multiblock",
   "multiblock": {

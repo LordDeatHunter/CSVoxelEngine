@@ -1,5 +1,6 @@
 {
   "name": "Bat",
+  "description": "An erratic little flyer of the surface's nights. It harms nobody and is gone by day.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The bat of the surface nights: an erratic flyer, gone by day (Bat, WildlifeConfig.Bat*). A critter: one hit

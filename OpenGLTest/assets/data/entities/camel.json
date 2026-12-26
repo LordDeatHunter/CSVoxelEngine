@@ -1,5 +1,6 @@
 {
   "name": "Camel",
+  "description": "The desert's calm grazer. Dates win it over, and with a saddle it carries its owner.",
   "hitSfx": "camel_hit",
   "deathSfx": "camel_death",
   // The desert's one-humped grazer, deer kin: calm, it lets a player come near before it watches or bolts, flees when

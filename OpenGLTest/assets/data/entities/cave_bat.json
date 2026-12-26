@@ -1,5 +1,6 @@
 {
   "name": "Cave Bat",
+  "description": "Hangs in clusters under dark ceilings and bursts into flight when somebody or a light comes near. Harmless.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The bat of the caves: it comes in clusters, hangs under dark ceilings and bursts into flight when somebody or a

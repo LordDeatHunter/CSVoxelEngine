@@ -2,6 +2,7 @@
   "name": "TNT",
   "sfx": "hit_grass",
   "description": "Breaking it lights the fuse: it explodes a moment later.",
+  "lore": "The fuse is lit by breaking it, by fire and by any other blast. A row of charges goes up as one, so leave a gap if you want to walk away between them.",
   "model": {
     "parent": "block/cube_column",
     "textures": { "end": "tnt_top", "side": "tnt_side" }

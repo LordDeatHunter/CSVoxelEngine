@@ -1,5 +1,6 @@
 {
   "name": "Jellyfish",
+  "description": "A drifting bell with stinging tentacles. Harmless until touched.",
   "hitSfx": "fish_hit",
   "deathSfx": "fish_hit",
   // A drifting bell with stinging tentacles: harmless until touched.

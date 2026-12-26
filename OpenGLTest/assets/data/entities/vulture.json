@@ -1,5 +1,6 @@
 {
   "name": "Vulture",
+  "description": "Circles over a kill or a weakened player. It only stoops at one who is badly hurt, or who hit it.",
   "hitSfx": "crow_hit",
   "deathSfx": "crow_death",
   // The desert's scavenger: it soars high by day, circles over a kill or a weakened player, comes down to feed and

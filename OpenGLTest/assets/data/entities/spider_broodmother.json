@@ -1,5 +1,7 @@
 {
   "name": "Broodmother",
+  "description": "The mother of a spider den. She never leaves it.",
+  "lore": "A den's egg sacs hatch when they are disturbed. Clear them from a distance before you face the mother, or face all of her children at once.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The spider den's miniboss (the same Spider class with broodmother set, SpiderConfig). It never spawns in

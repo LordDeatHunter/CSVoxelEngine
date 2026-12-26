@@ -1,5 +1,6 @@
 {
   "name": "Boar",
+  "description": "Keeps to itself until it is hurt or crowded. Then it paws the ground and charges.",
   "hitSfx": "boar_hit",
   "deathSfx": "boar_death",
   // Neutral until hurt or crowded, then it paws the ground and charges (Boar, WildlifeConfig)

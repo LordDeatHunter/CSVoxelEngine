@@ -5,6 +5,7 @@
   // by the power pass.
   "name": "Windmill",
   "description": "A power source while the disc its sails sweep is open air. The higher it stands, the faster it turns.",
+  "lore": "Low down the air is lazy and a mill gives a quarter of what it could. High on a mountain it gives all of it. Every cell its sails sweep has to be open, or it stands still.",
   "model": "block/windmill",
   "facing": "horizontal",
   // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about

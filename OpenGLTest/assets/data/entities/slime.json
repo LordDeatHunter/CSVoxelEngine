@@ -1,5 +1,6 @@
 {
   "name": "Slime",
+  "description": "A bouncing blob that comes in many sizes and leaves slimeballs behind.",
   "hitSfx": "slime_hit",
   "deathSfx": "slime_death",
   "hp": 8,

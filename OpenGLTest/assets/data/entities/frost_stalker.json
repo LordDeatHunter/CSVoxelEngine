@@ -1,5 +1,6 @@
 {
   "name": "Frost Stalker",
+  "description": "The frost lands' pale cat. It hunts in a pack, and its bite leaves frostburn.",
   // The frost lands' pale cat: hunts in a pack in the open, crouches, pounces, and its bite leaves frostburn
   // (JungleStalker on StalkerTuning.Frost, FrostMobConfig). The jungle stalker's rig with a skin of its own from
   // tools/generate-frost-lands-art.py (USER_TODO.md).

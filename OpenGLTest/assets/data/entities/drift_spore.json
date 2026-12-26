@@ -1,5 +1,6 @@
 {
   "name": "Drift Spore",
+  "description": "A floating seedling of the Lost Garden. It glows, then shoots a lit seed.",
   "hitSfx": "spore_hit",
   "deathSfx": "spore_pop",
   // The Lost Garden's floating seedling (DriftSpore, GardenMobConfig): drifts sideways under its parachute at one height

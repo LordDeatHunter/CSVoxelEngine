@@ -1,5 +1,6 @@
 {
   "name": "Trout",
+  "description": "A quick, speckled fish of cold rivers and lakes.",
   "hitSfx": "fish_hit",
   "deathSfx": "fish_hit",
   // A quick, speckled fish of the cold and temperate land's rivers and lakes that schools; shares the fish rig and

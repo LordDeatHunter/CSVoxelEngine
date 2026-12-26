@@ -1,5 +1,6 @@
 {
   "name": "Fire Salamander",
+  "description": "A black lizard with molten blotches, from the Charred lands. Hurt, it runs its attacker down, and its bite burns.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The Charred province's sprawling lizard, black with molten blotches: neutral until hurt, then it hisses, runs its

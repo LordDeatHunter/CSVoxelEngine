@@ -5,6 +5,7 @@
   // boxes.
   "name": "Anvil",
   "description": "Stack blooms on it, pick a recipe with a smithing hammer's right-click, then hammer them into parts and armor.",
+  "lore": "Blooms are stacked on it like coins, and the recipe decides how many go under the hammer. Metal is worked with a hammer of its own; a trip hammer on top does the striking for you while it is powered.",
   "model": "block/anvil",
   "hardness": 5,
   "sfx": "hit_anvil",

@@ -1,5 +1,6 @@
 {
   "name": "Skeleton Warrior",
+  "description": "A stocky fighter of the battle towers with a copper dagger.",
   "hitSfx": "skeleton_hit",
   "deathSfx": "skeleton_death",
   // The melee half of the tower's skeletons: shorter and bulkier than the archer, a copper dagger in hand. The base
