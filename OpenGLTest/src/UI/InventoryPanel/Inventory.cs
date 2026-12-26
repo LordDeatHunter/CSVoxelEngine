@@ -100,7 +100,7 @@ public class Inventory
     /// <see cref="Waystones"/>.</summary>
     public DungeonMarks DungeonMarks { get; } = new();
 
-    /// <summary>The creature kinds (entity file names) this player has hit, which the Field Guide lists
+    /// <summary>The creature kinds (entity file names) this player has hit or studied, which the Field Guide lists
     /// (<c>CreatureDiscovery</c>); saved and synced like <see cref="Waystones"/>.</summary>
     public VersionedSet<string> Creatures { get; } = new();
 
@@ -850,7 +850,7 @@ public class Inventory
 
     /// <summary>
     /// Marks an id discovered without crediting it: the player mined that block (a break by TNT or any other
-    /// non-player cause never calls this). False when it was already known.
+    /// non-player cause never calls this) or studied the thing with the Codex Arcana. False when it was already known.
     /// </summary>
     public bool MarkKnown(ushort id) => _known.Add(id);
 

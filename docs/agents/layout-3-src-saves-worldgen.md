@@ -158,6 +158,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Camps/                   # goblin camps, namespace VoxelEngine.Simulation.Camps (see "Goblin camps")
       Dummies/                 # TrainingDummies: the training dummies standing, placing, taking down, their damage numbers
       Discovery/CreatureDiscovery.cs # a creature enters its striker's Field Guide on the first hit; which kinds count
+      Discovery/ScanDiscovery.cs # what the codex scans enters the Field Guide, and the page a block without one opens
       Dungeons/                # a dungeon's sleepers, namespace VoxelEngine.Simulation.Dungeons (see "Sleepers")
         DungeonSleepers.cs     # lays sleepers dormant on occupied beds near players, wakes them (near, struck, alarms,
                                #   a chest opened), vacates their beds through the edit path

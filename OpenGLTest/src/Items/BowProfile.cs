@@ -42,7 +42,7 @@ public sealed record BowProfile(
     /// <summary>What two arrows of one full draw in the same mob do to it, or null for nothing.</summary>
     public VolleyPin? Pin { get; init; }
 
-    /// <summary>What its full-draw shot leaves in the air.</summary>
+    /// <summary>What its shot leaves in the air at a full draw, and less of at a weaker one.</summary>
     public ShotLook FullDraw { get; init; } = ShotLook.Air;
 
     /// <summary>How far off the aim line, to the right in blocks, arrow <paramref name="index"/> of

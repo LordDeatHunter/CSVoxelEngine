@@ -186,7 +186,8 @@ public enum NetEntityKind : byte
 /// remaining, in milliseconds) and <see cref="Ammo"/> (the whole fuse, in milliseconds); a falling
 /// block uses <see cref="ItemId"/> (the block that toppled). A projectile (a mob's missile, a player's throw, the Skeleton
 /// King's shrapnel) uses <see cref="ItemId"/> (the item it is drawn as), <see cref="Velocity"/> (which a client flies it on
-/// along between snapshots) and <see cref="Ammo"/> (its thrower's player id, 0 for a mob's, so the thrower's own client,
+/// along between snapshots), <see cref="Health"/> (<see cref="PackShot"/>) and <see cref="Ammo"/> (its thrower's
+/// player id, 0 for a mob's, so the thrower's own client,
 /// which draws its own copy, skips it).
 /// A fishing lure uses <see cref="Ammo"/> (its angler's player id), <see cref="ItemId"/> (the bait on its hook, 0 for
 /// none), <see cref="Health"/> (<see cref="NetLureFloating"/> and <see cref="NetLureBitten"/>) and <see cref="Velocity"/>.
@@ -203,6 +204,26 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
     /// <summary>The flag a <see cref="NetEntityKind.Projectile"/> entry's health field carries for a critical bow shot
     /// (<see cref="Entities.ThrownProjectile.Critical"/>); its yaw field carries the projectile's gravity share (protocol 107).</summary>
     public const int NetProjectileCritical = 1;
+
+    // The byte of a projectile entry's health field, above its flags, that carries the draw it was shot at
+    private const int NetDrawShift = 8;
+
+    /// <summary>A <see cref="NetEntityKind.Projectile"/> entry's health field: the critical flag and, in the byte above, the
+    /// draw (0..1) of the bow that shot it (protocol 216). A shot that was drawn at all never rounds to an undrawn one, nor
+    /// one short of the full draw to a full one.</summary>
+    public static int PackShot(bool critical, float draw)
+    {
+        var steps = draw switch
+        {
+            <= 0f => 0,
+            >= 1f => byte.MaxValue,
+            _ => Math.Clamp((int)MathF.Round(draw * byte.MaxValue), 1, byte.MaxValue - 1),
+        };
+        return (critical ? NetProjectileCritical : 0) | steps << NetDrawShift;
+    }
+
+    /// <summary>The draw a projectile entry's <paramref name="health"/> field carries (<see cref="PackShot"/>), 0..1.</summary>
+    public static float DrawOf(int health) => (health >> NetDrawShift & byte.MaxValue) / (float)byte.MaxValue;
 
     /// <summary>The flag a <see cref="NetEntityKind.Lure"/> entry's health field carries while it floats on water.</summary>
     public const int NetLureFloating = 1;

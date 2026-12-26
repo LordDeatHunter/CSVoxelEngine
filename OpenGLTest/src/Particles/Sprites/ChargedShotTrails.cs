@@ -8,10 +8,10 @@ using VoxelEngine.Juice;
 namespace VoxelEngine.Particles.Sprites;
 
 /// <summary>
-/// What a bow's full-draw shot (<see cref="ThrownProjectile.Critical"/>) leaves in the air, in its bow's own look
-/// (<see cref="ShotLook"/>): a ring thrown open at the release, streaks laid along the path with curls wound in a helix
-/// round it, and a burst with chips where the shot ends. The trail goes by the distance flown, not by time, so it is as dense
-/// at any frame rate. It reads only the world's projectile list, so a client's mirrored arrows look like the local ones.
+/// What a bow's shot leaves in the air, in its bow's own look (<see cref="ShotLook"/>): a ring thrown open at the release,
+/// streaks laid along the path with curls wound in a helix round it, and a burst with chips where the shot ends, all of it
+/// growing with the draw it was let go at (<see cref="ThrownProjectile.Draw"/>, <see cref="ShotIntensity"/>). The trail
+/// goes by the distance flown, not by time, so it is as dense at any frame rate. It reads only the world's projectile list, so a client's mirrored arrows look like the local ones.
 /// Cosmetic: never on a headless server. Main thread only.
 /// </summary>
 internal sealed class ChargedShotTrails(SpriteParticleSystem sprites)
@@ -20,7 +20,7 @@ internal sealed class ChargedShotTrails(SpriteParticleSystem sprites)
     // The rings opened this update: arrows of one volley share one
     private readonly List<Vector3> _rings = [];
 
-    /// <summary>Trails every full-draw shot of <paramref name="projectiles"/> within
+    /// <summary>Trails every bow shot of <paramref name="projectiles"/> within
     /// <see cref="ParticleConfig.ShotTrailRadius"/> of <paramref name="eye"/> and bursts the ones that ended.</summary>
     public void Update(IReadOnlyList<ThrownProjectile> projectiles, Vector3 eye)
     {
@@ -28,7 +28,7 @@ internal sealed class ChargedShotTrails(SpriteParticleSystem sprites)
         foreach (var flight in _flights) flight.Seen = false;
         for (var i = 0; i < projectiles.Count; i++)
         {
-            if (!projectiles[i].Critical) continue;
+            if (projectiles[i].Draw <= 0f) continue;
             var flight = Find(projectiles[i]);
             if (flight == null)
             {
@@ -61,12 +61,14 @@ internal sealed class ChargedShotTrails(SpriteParticleSystem sprites)
     // The ring stands square to the shot, far enough ahead that it never fills the archer's own view
     private void Release(Flight flight)
     {
+        var intensity = flight.Intensity;
+        if (intensity.Ring <= 0f) return;
         var at = flight.Last + flight.Heading * ParticleConfig.ShotRingAhead;
         foreach (var ring in _rings)
             if (Vector3.DistanceSquared(ring, at) < 1f) return;
         _rings.Add(at);
         flight.Heading.BillboardBasis(out var right, out var up);
-        sprites.Lay(flight.Look.Flash, at, up, right);
+        sprites.Lay(flight.Look.Flash, at, up, right, size: intensity.Size, opacity: intensity.Ring);
     }
 
     // Lays the stretch flown since the last update: a streak and a curl at every step of their own spacing
@@ -78,18 +80,19 @@ internal sealed class ChargedShotTrails(SpriteParticleSystem sprites)
         if (projectile.Velocity.LengthSquared() > 1e-4f) flight.Heading = Vector3.Normalize(projectile.Velocity);
         if (length > 1e-4f && !flight.Ended && InReach(projectile.Position, eye))
         {
+            var intensity = flight.Intensity;
             var before = flight.Flown;
-            foreach (var at in Steps(before, before + length, ParticleConfig.ShotStreakEvery))
+            foreach (var at in Steps(before, before + length, intensity.StreakEvery))
                 sprites.Throw(flight.Look.Streak, flight.Last + step * ((at - before) / length),
-                    flight.Heading * ParticleConfig.ShotStreakDrift);
+                    flight.Heading * ParticleConfig.ShotStreakDrift, size: intensity.Size, opacity: intensity.Opacity);
             flight.Heading.BillboardBasis(out var right, out var up);
-            foreach (var at in Steps(before, before + length, ParticleConfig.ShotCurlEvery))
+            foreach (var at in Steps(before, before + length, intensity.CurlEvery))
             {
-                var (sin, cos) = MathF.SinCos(at / ParticleConfig.ShotCurlTurnBlocks * MathF.Tau);
+                var (sin, cos) = MathF.SinCos(at / intensity.CurlTurnBlocks * MathF.Tau);
                 var outward = right * cos + up * sin;
                 sprites.Throw(flight.Look.Curl,
-                    flight.Last + step * ((at - before) / length) + outward * ParticleConfig.ShotCurlRadius,
-                    outward * ParticleConfig.ShotCurlSpread);
+                    flight.Last + step * ((at - before) / length) + outward * (ParticleConfig.ShotCurlRadius * intensity.Helix),
+                    outward * (ParticleConfig.ShotCurlSpread * intensity.Helix), size: intensity.Size, opacity: intensity.Opacity);
             }
         }
         flight.Flown += length;
@@ -118,12 +121,14 @@ internal sealed class ChargedShotTrails(SpriteParticleSystem sprites)
         }
         // Back out of what it struck, or the face would hide half of it
         var at = flight.Last - flight.Heading * ParticleConfig.ShotBurstBack;
-        sprites.Puff(flight.Look.Burst, at, 1, 0f, tint);
-        for (var i = 0; i < ParticleConfig.ShotBurstChips; i++)
+        var intensity = flight.Intensity;
+        sprites.Puff(flight.Look.Burst, at, 1, 0f, tint, size: intensity.Size, opacity: intensity.Opacity);
+        for (var i = 0; i < intensity.Chips; i++)
         {
             var scatter = new Vector3(Random.Shared.NextSingle() - 0.5f, Random.Shared.NextSingle() * 0.7f,
                 Random.Shared.NextSingle() - 0.5f) * (2f * ParticleConfig.ShotChipSpeed);
-            sprites.Throw(flight.Look.Chips, at, scatter - flight.Heading * (ParticleConfig.ShotChipSpeed * 0.5f), tint);
+            sprites.Throw(flight.Look.Chips, at, scatter - flight.Heading * (ParticleConfig.ShotChipSpeed * 0.5f), tint,
+                size: intensity.Size, opacity: intensity.Opacity);
         }
     }
 
@@ -132,6 +137,7 @@ internal sealed class ChargedShotTrails(SpriteParticleSystem sprites)
     {
         internal ThrownProjectile Projectile { get; } = projectile;
         internal ShotLook Look { get; } = ItemRegistry.TryGet(projectile.BowId)?.Bow?.FullDraw ?? ShotLook.Air;
+        internal ShotIntensity Intensity { get; } = ShotIntensity.Of(projectile.Draw);
         internal Vector3 Last { get; set; } = projectile.Position;
         internal Vector3 Heading { get; set; } = projectile.Velocity.NormalizeSafeOr(Vector3.UnitZ);
         internal float Flown { get; set; }

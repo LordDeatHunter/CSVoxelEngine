@@ -124,7 +124,8 @@ public sealed class VisualStep
     /// <summary>Seconds into a <c>channel</c> step its first screenshot is taken.</summary>
     public float ShotAt { get; init; }
 
-    /// <summary>Seconds a <c>channel</c> step holds a spell that charges before it lets it go; 0 for a tap.</summary>
+    /// <summary>Seconds a <c>channel</c> step holds a spell that charges before it lets it go; 0 for a tap. For a
+    /// <c>player</c> step's <c>shoot</c>, the draw (0..1) the bow is let go at, a full one by default.</summary>
     public float Charge { get; init; }
 
     /// <summary>The [E] panel tab a <c>tab</c> step opens (<c>blocks</c>, <c>tools</c>, <c>misc</c> or
@@ -431,6 +432,7 @@ public sealed class VisualScenario
             {
                 Op = "player",
                 Action = ReadChoice(element, index, "player", "action", ["use", "letgo", "hurt", "punch", "slice", "slicereturn", "cut", "backcut", "chop", "axechop", "axesplit", "hammerstrike", "equip", "charge", "release", "throw", "draw", "nock", "halfdraw", "loose", "shoot", "cast", "slideleft", "slideright", "slideback", "die", "revive", "respawn"]),
+                Charge = ReadOptionalFloat(element, "charge") ?? 1f,
             },
             "select" => new VisualStep
             {

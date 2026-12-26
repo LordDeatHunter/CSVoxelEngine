@@ -10,7 +10,7 @@ namespace VoxelEngine.Tests.UI.Guide;
 
 /// <summary>
 /// What the Field Guide lists and counts: only what a player can come to hold, hit or build, nothing named before it is
-/// known but a multiblock, and a multiblock known exactly when every block it is made of is.
+/// known but a multiblock, and a multiblock known once every block it is made of is.
 /// </summary>
 public sealed class GuideCatalogTests
 {

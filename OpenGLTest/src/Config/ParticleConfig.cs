@@ -123,7 +123,7 @@ public static class ParticleConfig
     public const float SpriteDarkBrightness = 0.35f;
     public const float SpriteNightSky = 0.25f;
 
-    // --- A bow's full-draw shot (ChargedShotTrails), by the distance flown ---
+    // --- A bow's shot (ChargedShotTrails), by the distance flown: these are a full draw's ---
     /// <summary>How far off a shot is still trailed.</summary>
     public const float ShotTrailRadius = 80f;
     /// <summary>The first blocks of the path stay clear, so nothing hangs in the archer's face.</summary>
@@ -139,6 +139,17 @@ public static class ParticleConfig
     public const float ShotBurstBack = 0.35f;
     public const int ShotBurstChips = 7;
     public const float ShotChipSpeed = 3f;
+    // The same shot let go early (ShotIntensity). Its strength climbs smoothly with the draw to this just under the full
+    // one, so the last bit of the draw is still a step up
+    public const float ShotPartialMost = 0.8f;
+    // What is left at no strength at all, as shares of the full draw's: how closely streaks and curls follow each other,
+    // their opacity and size, and how wide the helix is wound
+    public const float ShotLeastDensity = 0.1f;
+    public const float ShotLeastOpacity = 0.2f;
+    public const float ShotLeastSize = 0.6f;
+    public const float ShotLeastHelix = 0.4f;
+    /// <summary>The strength over which the release's ring and the end's chips come in.</summary>
+    public const float ShotRingFrom = 0.3f;
 
     // --- Standing flames ---
     // A source holds one animated flame. Free flames still rise and shrink in projectile trails.

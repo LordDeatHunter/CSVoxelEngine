@@ -354,8 +354,10 @@ file. `SpriteParticleSystem` (`Particles/Sprites/`, owned by `AmbientEffects.Spr
 over their own strips (`ISpriteStrips`: `SpriteParticleStrips` beside the spells' `SpellStripSet`), two draw calls a frame, so
 there is no shader or Vulkan entry of their own; all strips are one array of about 210 64x64 layers (3.5 MB). Content names a
 fire particle kind or a sprite particle alike (`ParticleLook`, `ParticleEmitter`): a status effect's `particle`, an item's
-`flightTrail`, a cave biome's motes. The art is `tools/generate-particle-sprites.py`. Users: a bow's full-draw shot
-(`ChargedShotTrails`, look per bow in `bow.fullDraw`, about 50 sprites alive a shot), the tower altar (`AltarRitualEffects`,
+`flightTrail`, a cave biome's motes. The art is `tools/generate-particle-sprites.py`. Users: a bow's shot
+(`ChargedShotTrails`, look per bow in `bow.fullDraw`, about 50 sprites alive a full-draw shot; `ShotIntensity` thins, fades,
+shrinks and tightens it by `ThrownProjectile.Draw` along a smooth curve that stops at `ParticleConfig.ShotPartialMost` just
+under the full draw, the ring and the chips coming in only over `ShotRingFrom`), the tower altar (`AltarRitualEffects`,
 see `tower-and-bosses.md`), cave motes, `iron_skin`, `static_charge` and the drift seed. `SpriteParticleTests`,
 `ChargedShotTrailsTests`; `visual-examples/charged-shots.json`.
 

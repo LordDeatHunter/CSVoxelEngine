@@ -35,35 +35,43 @@ public sealed class SpriteParticleSystem
     }
 
     /// <summary><paramref name="count"/> particles of <paramref name="kind"/> scattered <paramref name="spread"/> blocks
-    /// across round <paramref name="origin"/>, each leaving at up to the kind's own speed.</summary>
-    public void Puff(string kind, Vector3 origin, int count, float spread, Vector3? tint = null, Random? random = null)
+    /// across round <paramref name="origin"/>, each leaving at up to the kind's own speed; <paramref name="size"/> and
+    /// <paramref name="opacity"/> are shares of the kind's.</summary>
+    public void Puff(string kind, Vector3 origin, int count, float spread, Vector3? tint = null, Random? random = null,
+        float size = 1f, float opacity = 1f)
     {
         random ??= Random.Shared;
         var look = SpriteParticleRegistry.Require(kind);
         for (var i = 0; i < count; i++)
             Add(new SpriteParticle(look, origin + InBall(random) * (spread * 0.5f), InBall(random) * look.Speed,
-                TintOf(look, origin, tint, random), random));
+                TintOf(look, origin, tint, random), random) { Size = size, Opacity = opacity });
     }
 
-    /// <summary>One particle of <paramref name="kind"/> leaving <paramref name="position"/> at <paramref name="velocity"/>.</summary>
-    public void Throw(string kind, Vector3 position, Vector3 velocity, Vector3? tint = null, Random? random = null)
+    /// <summary>One particle of <paramref name="kind"/> leaving <paramref name="position"/> at <paramref name="velocity"/>;
+    /// <paramref name="size"/> and <paramref name="opacity"/> are shares of the kind's.</summary>
+    public void Throw(string kind, Vector3 position, Vector3 velocity, Vector3? tint = null, Random? random = null,
+        float size = 1f, float opacity = 1f)
     {
         random ??= Random.Shared;
         var look = SpriteParticleRegistry.Require(kind);
-        Add(new SpriteParticle(look, position, velocity, TintOf(look, position, tint, random), random));
+        Add(new SpriteParticle(look, position, velocity, TintOf(look, position, tint, random), random)
+        {
+            Size = size, Opacity = opacity,
+        });
     }
 
     /// <summary>One particle of <paramref name="kind"/> lying in the plane of <paramref name="up"/> (its frame's top) and
-    /// <paramref name="right"/>, unit vectors at right angles, moving at <paramref name="velocity"/>.</summary>
+    /// <paramref name="right"/>, unit vectors at right angles, moving at <paramref name="velocity"/>; <paramref name="size"/>
+    /// and <paramref name="opacity"/> are shares of the kind's.</summary>
     public void Lay(string kind, Vector3 center, Vector3 up, Vector3 right, Vector3 velocity = default, Vector3? tint = null,
-        Random? random = null)
+        Random? random = null, float size = 1f, float opacity = 1f)
     {
         random ??= Random.Shared;
         var look = SpriteParticleRegistry.Require(kind);
-        var half = look.Blocks * 0.5f;
+        var half = look.Blocks * size * 0.5f;
         Add(new SpriteParticle(look, center, velocity, TintOf(look, center, tint, random), random)
         {
-            Plane = (up * half, right * half),
+            Plane = (up * half, right * half), Size = size, Opacity = opacity,
         });
     }
 

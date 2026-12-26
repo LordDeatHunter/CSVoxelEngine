@@ -1,4 +1,5 @@
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Discovery;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Player;
@@ -12,7 +13,8 @@ namespace VoxelEngine.Player;
 internal static class SavedPlayerPools
 {
     /// <summary>
-    /// Imports the inventory and the arcana study, sizes the mana pool for its learned aspects, then restores health and
+    /// Imports the inventory and the arcana study, opens the Field Guide's pages of everything studied, sizes
+    /// the mana pool for its learned aspects, then restores health and
     /// mana. The learned count must size the pool before the saved mana is clamped into it, or a pool that
     /// had grown past the starting max would come back clamped down.
     /// </summary>
@@ -21,6 +23,7 @@ internal static class SavedPlayerPools
         if (saved.Inventory is { } data)
             inventory.Import(data);
         inventory.Arcana.Import(saved.Arcana);
+        ScanDiscovery.NoteStudied(inventory);
         health.Mana.SetLearnedAspects(inventory.Arcana.LearnedCount);
         // Worn gear sizes the pools too, before the saved health and mana are clamped into them
         health.ApplyGear(inventory.Equipment, simulatesMana: true);

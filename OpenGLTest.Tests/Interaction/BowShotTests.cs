@@ -358,6 +358,7 @@ public sealed class BowShotTests : IDisposable
         Assert.True(_world.World.Throws.ShootFor(context, 0.5f, offhand: false));
         _world.World.Throws.RefreshProjectiles();
         Assert.False(_world.World.Projectiles.Single().Critical);
+        Assert.Equal(0.5f, _world.World.Projectiles.Single().Draw);
     }
 
     [Fact]

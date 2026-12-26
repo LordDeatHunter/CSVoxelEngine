@@ -23,7 +23,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// every scan (a block held long enough counts once; one out of reach, out of sight, let go too soon, without the
 /// book in hand or of a moment that is not there is refused), an item's study keeps the item, a learned aspect grows
 /// the scanner's mana pool, only the scanner gets
-/// the changed study, and the others are shown the gesture.
+/// the changed study and the guide page the scan opened, and the others are shown the gesture.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -33,6 +33,8 @@ public sealed class BookScanServerTests : IDisposable
     private readonly GameServer _server;
     private readonly int _floorY;
     private readonly Dictionary<NetworkClient, List<ArcanaSaveData>> _studies = new(ReferenceEqualityComparer.Instance);
+    // The inventory snapshots each client was sent, which carry what its player discovered
+    private readonly Dictionary<NetworkClient, List<PlayerSaveData.InventoryData>> _inventories = new(ReferenceEqualityComparer.Instance);
     // The mana max each client was last told
     private readonly Dictionary<NetworkClient, int> _maxMana = new(ReferenceEqualityComparer.Instance);
     private int _seq;
@@ -78,6 +80,7 @@ public sealed class BookScanServerTests : IDisposable
         }
         Assert.Equal(NetworkStatus.Handshaken, client.Status);
         _studies[client] = [];
+        _inventories[client] = [];
         return client;
     }
 
@@ -93,6 +96,11 @@ public sealed class BookScanServerTests : IDisposable
                 // Read once: the property takes the id off the payload
                 var message = reader.Message;
                 if (message == NetMessage.ArcanaStudy) studies.Add(ArcanaStudyCodec.Decode(reader.ReadBytes()));
+                else if (message == NetMessage.InventoryState)
+                {
+                    reader.ReadInt();
+                    _inventories[client].Add(InventoryNetCodec.Decode(reader.ReadBytes()));
+                }
                 else if (message == NetMessage.PlayerStatus) _maxMana[client] = PlayerStatusCodec.Read(reader).MaxMana;
             }
     }
@@ -235,6 +243,42 @@ public sealed class BookScanServerTests : IDisposable
         player.Inventory.Select(bookSlot);
         Scan(reader, player, near, aim, FullHold);
         Assert.Contains(near.Thing, study.Scanned);
+    }
+
+    // Whether the newest snapshot a client was sent holds the thing as discovered
+    private bool IsKnownOn(NetworkClient client, ushort id)
+    {
+        if (_inventories[client].Count == 0) return false;
+        var mirror = Inventory.Empty();
+        mirror.Import(_inventories[client][^1]);
+        return mirror.Knows(id);
+    }
+
+    [Fact]
+    public void AScanOpensTheGuidePageForTheScannerAloneEvenOfAThingStudiedBefore()
+    {
+        var (reader, player) = Reader("Reader");
+        using var _ = reader;
+        var (watcher, other) = Reader("Watcher");
+        using var __ = watcher;
+        var (target, aim) = FloorAhead(player, 1);
+        Assert.False(player.Inventory.Knows(Stone));
+
+        // A refused scan opens nothing, and the client that opened the page too soon is told so
+        var snapshots = _inventories[reader].Count;
+        Scan(reader, player, target, aim, 0.1);
+        Assert.False(player.Inventory.Knows(Stone));
+        TickUntil(() => _inventories[reader].Count > snapshots, "the refused scanner was sent its inventory");
+        Assert.False(IsKnownOn(reader, Stone));
+
+        // Studied, but never discovered: the scan is no news to the study and still opens the page
+        player.Inventory.Arcana.Scan(target.Thing);
+        Assert.False(player.Inventory.Knows(Stone));
+        Scan(reader, player, target, aim, FullHold);
+        Assert.True(player.Inventory.Knows(Stone));
+        TickUntil(() => IsKnownOn(reader, Stone), "the scanner's client was told of the page");
+        Assert.False(other.Inventory.Knows(Stone));
+        Assert.False(IsKnownOn(watcher, Stone));
     }
 
     [Fact]
