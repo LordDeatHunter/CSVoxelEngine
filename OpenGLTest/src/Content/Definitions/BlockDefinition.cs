@@ -318,7 +318,7 @@ public sealed class BlockDefinition
 
     /// <summary>
     /// Atlas tile of the crystals that grow out of the block's open faces (<c>FaceCluster</c>): four strips of
-    /// facet shades, drawn by <c>tools/generate-crystal-spikes.py</c>. Only legal on an opaque block that bakes as a
+    /// facet shades, drawn by <c>tools/generate-crystals.py</c>. Only legal on an opaque block that bakes as a
     /// plain greedy cube. The tile shares the block's <see cref="Material"/> and <see cref="Emissive"/>.
     /// </summary>
     public string? Crystals { get; set; }

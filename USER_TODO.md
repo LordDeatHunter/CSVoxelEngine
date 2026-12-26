@@ -681,18 +681,17 @@ The gate and altar top are made by `tools/generate-tower-lock-textures.py`: re-r
 
 ### Cave biome ores
 
-The gem crystals share one pattern, colored per gem: `tools/generate-gem-crystals.py` draws them in Pixel Composer and
-keeps the graph in `tools/pixel-composer/gem-crystals.pxc`, so a change of form or palette there reaches every gem. Each
+The crystal blocks and the crystals growing out of them come from `tools/generate-crystals.py` (plain Python), approved
+by the user on 2026-12-26: the gems share one tile of crystal points, colored per gem, ember has its own split mass. Each
 must stay 32x32, fully opaque and tileable (a `cube_all` block), and its own tile: the block's reflective `material` is
-keyed per tile, so a shared tile would share it.
+keyed per tile, so a shared tile would share it. Every tile has a glow mask of the same name under `blocks_emissive/`,
+brightest on the lit edges.
 
-- [ ] **Gem crystals** — `sapphire_crystal.png`, `amethyst_crystal.png`, `jade_crystal.png` and their glow masks of the
-  same names under `blocks_emissive/` (a glimmer, brightest at the lit tips).
+- [ ] **Crystal blocks** — `sapphire_crystal.png`, `amethyst_crystal.png`, `jade_crystal.png`, `ember_crystal.png`.
 - [ ] **Crystal spikes** — `sapphire_crystal_spikes.png`, `amethyst_crystal_spikes.png`, `jade_crystal_spikes.png` and
-  `ember_crystal_spikes.png`, with glow masks of the same names for the first three (ember glows all over, like its block),
-  from `tools/generate-crystal-spikes.py`: the faces of the crystals growing out of those blocks. Keep them 32x32 and fully
+  `ember_crystal_spikes.png`: the faces of the crystals growing out of those blocks. Keep them 32x32 and fully
   opaque, in four strips of 8 texels (lit, half lit, half dark, in shadow) with the tip at the top; only the middle four to
-  six texels of a strip show. Delete the generator in the same change.
+  six texels of a strip show. When all of these are redrawn by hand, delete the generator in the same change.
 - [ ] **Ore rocks** — `blocks/<ore>_ore_rocks.png` for argentite, cassiterite, cinnabar, coal, frostburn, galena, gold,
   hematite, malachite and vulcanite, and frostburn's glow mask of the same name, from `tools/generate-ore-rocks.py`: the faces
   of the flat-topped rocks sitting in those ores. Keep them 32x32 and fully opaque: the upper half is two 16x16 patches of a
@@ -711,8 +710,8 @@ tile (32x32): white where the texel glows, black where it does not (the engine r
 so grays dim a texel's glow). All picked from the tile's own texels by a rule in
 `tools/generate-emissive-masks.py` (bright and warm for flames and cracks, a hue for gems and glyphs):
 re-running puts them back (`--check` compares), so remove a hand-painted mask's entry from that
-generator's `MASKS`. A tile that glows whole needs no mask (glow fern, fungal glow, ember crystal,
-crystal leaves); how strongly each glows is the block's `emissive` JSON.
+generator's `MASKS`. A tile that glows whole needs no mask (glow fern, fungal glow, crystal
+leaves); how strongly each glows is the block's `emissive` JSON.
 
 - [ ] **Glow mushroom cap** — `glow_mushroom.png`.
 - [ ] **Glow moss and fungal cap specks** — `glow_moss.png`, `fungal_cap.png`.
