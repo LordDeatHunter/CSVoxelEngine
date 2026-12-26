@@ -191,6 +191,22 @@ public sealed class Centipede : Animal
     }
 
     /// <inheritdoc />
+    public override bool RayMeetsBody(Vector3 origin, Vector3 direction, float range, float margin, out float t)
+    {
+        if (!Spine.IsLaid) return base.RayMeetsBody(origin, direction, range, margin, out t);
+        t = range;
+        var met = false;
+        var half = new Vector3(BodyHalfWidth + margin);
+        for (var i = 0; i < Spine.Count; i++)
+        {
+            if (!RayMeetsBox(Spine[i], half, origin, direction, t, out var at)) continue;
+            t = at;
+            met = true;
+        }
+        return met;
+    }
+
+    /// <inheritdoc />
     /// <remarks>The joint of the chain nearest <paramref name="from"/>.</remarks>
     public override Vector3? AimPointFrom(Vector3 from)
     {

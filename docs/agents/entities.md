@@ -285,10 +285,23 @@ room for). The parent lives on, so a killing blow, a second hit below half and t
 split. Only the authoritative simulation deals damage, so a client's mirror never splits.
 `visual-examples/slime-split.json` (`VOXEL_TIME=147`) hits a large slime across its half line and films
 the children and their own split. The player fights back with
-the left-click punch (`LeftClickAction.UpdatePunch` + `Combat`): a mob inside the forward 3-block, 30°-half-angle
-cone with line of sight takes the held item's `entityDamage` and a knockback shove, and while one is in
-the cone mining stands down (attack-first), unless the held button is already mining: a hold belongs to what it met first
+the left-click punch (`LeftClickAction.UpdatePunch` + `Combat`): a mob inside the forward 6-block (`Combat.PunchReach`),
+30°-half-angle cone with line of sight takes the held item's `entityDamage` and a knockback shove, and while the click
+goes to one mining stands down (attack-first), unless the held button is already mining: a hold belongs to what it met first
 (`LeftClickAction._holdFights`), so a mob running past the aim never stops a break and takes a fresh press to hit.
+**The crosshair decides whom a click goes to**: `Combat.GatherTargets` is the one rule for the punch (any tool in hand),
+the slices, the sword's chain and heavy blow and the scythe, in singleplayer, in a client's prediction (hit-stop, sparks)
+and on the server, which casts the ray the `Attack` intent carries (the selection's own head ray,
+`Camera.LastAimDirection`, so the third-person crosshair counts too). `SwingAim` casts that ray: a block it meets nearer
+(along the ray) than the mob's aim point takes the click, however much of the mob shows past the block's edge, and a tool
+mines it. The forgiving cone or hemisphere stands when the ray rests on any mob (its body grown by the label's
+`HudConfig.LookLabelMobMargin`), meets no block within `World.InteractionReach`, or meets one behind the mob (the floor
+or wall behind it); and for a mob whose feet the ray only just misses: it came down on the top of the floor the mob
+stands on (at most `CombatConfig.AimFloorStep` over its feet, anything higher is cover) within
+`CombatConfig.AimFloorMargin` of its body. A mob right under the crosshair is struck even when its aim point is hidden
+or outside the cone (`Mob.RayMeetsBody`). A sweep that goes to one mob takes every other one it reaches along; a cone
+takes only those the crosshair leaves it. Blocks that do not block sight (plants) and fluids never shield a mob
+(`SwingAimTests`, `CrosshairClickTests`, `CrosshairClickServerTests`; `visual-examples/aim-behind-rock.json`).
 `Mining.EntityDamage` is the bare-hand baseline (1) an item
 overrides with its `entityDamage` (primitive tools 2, copper tools 5, obsidian dagger 6). The obsidian
 blade (`attack: "slice"`) instead swings a two-phase sweep (`BladeAttack.UpdateSlice` + `SliceCombo`): each
@@ -305,7 +318,7 @@ sweep the forward hemisphere for the nearest `SweepTargets` mobs (the back cut a
 chop takes only the one mob in the punch cone at the highest power (`Combat.SwordDamage`) with a
 double shove and the heaviest hit-stop, and each has its own length and impact frame
 (`PlayerModel.SwordDuration`/`SwordImpactProgress`), so the chain paces itself. All three blade
-paths land through one `LeftClickAction.StrikeNearest` (nearest first, line of sight required) and
+paths land through one `LeftClickAction.StrikeNearest` (nearest first, `Combat.GatherTargets`) and
 `MobStrikes.StrikeMob`, whose shove speed a chop doubles. A sword with a `heavy` block (`Item.Heavy`, a `HeavyProfile`:
 charge seconds, damage factor, stamina cost; every sword has one, the two-handed cinder sword the slowest and biggest)
 charges on such a hold, at once when idle and as soon as the swing still playing is over otherwise (the charge counts
@@ -551,7 +564,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   and a straight body is exactly the rigid pose. The chain follows on the simulation (`Locomote`) and on a client's
   mirror (`AnimateMirror`) alike, each from its own head, so nothing about it is saved; a head that jumps farther
   than the body is long lays it out straight again. The segments do not collide with blocks, but **a blow lands on
-  any of them** (`OverlapsBox`, `AimPointFrom` test every joint), on the one health pool. On the wire its posture
+  any of them** (`OverlapsBox`, `RayMeetsBody`, `AimPointFrom` test every joint), on the one health pool. On the wire its posture
   byte is the face the head holds (`CrawlDrive.SurfaceIndex`) and its yaw the heading's angle on that face
   (protocol 67). DevStudio shows the clips on the straight body. Legs are clip-driven; solved legs are `P-63`.
   Tests: `CentipedeSpineTests`, `JungleWildlifeTests`. `visual-examples/centipede-turn.json` films the body through

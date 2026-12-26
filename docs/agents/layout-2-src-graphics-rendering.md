@@ -80,7 +80,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   down at its edge places against (outline, placement and the server's Place replay)
       WeaponPace.cs            # GL-free: a melee weapon's damage per second and average hit from its swing pattern
       ChopRow.cs               # the row of a wide trunk one chop shares its damage over: which blocks, dealing, taking it down
-      Combat.cs                # GL-free punch rules: the forward cone (30° half-angle), the punch's target pick (NearestPunchTarget)
+      Combat.cs                # GL-free punch rules: the forward cone (30° half-angle), whom a left click strikes (GatherTargets)
                                #   and entity damage, shared by the punch loop and the tests
       DoorState.cs             # GL-free state byte of an openable block: facing in bits 0-1, the
                                #   open bit 2, a side-hinged block's hinge bit 3, the shape counts
@@ -122,6 +122,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ReapSwing.cs             # GL-free: a scythe's one swing as the left click drives it (start, the strike and the harvest at its
                                #   impact, no second swing until it has played out)
       ReapStep.cs              # what a ReapSwing asks for on one update: none, start, land
+      SwingAim.cs              # GL-free: what the crosshair ray of a click rests on, and which mobs it leaves the click to
+                               #   (a nearer block takes it; read by Combat.GatherTargets)
       SwordSwings.cs           # GL-free per-swing rules: the chain's successor, power, targets, cone vs
                                #   hemisphere, shove and hit-stop weight
       WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair; a half's present other half and the whole object's boxes (BoxesAt) for the outline, cracks and pop

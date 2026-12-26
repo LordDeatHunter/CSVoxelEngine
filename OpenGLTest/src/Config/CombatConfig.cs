@@ -8,6 +8,15 @@ namespace VoxelEngine.Config;
 /// </summary>
 public static class CombatConfig
 {
+    /// <summary>How close to a mob's body the crosshair may come down on the floor before it and still strike it, in
+    /// blocks (<see cref="VoxelEngine.Interaction.SwingAim"/>): enough for a small one at the player's feet, too little
+    /// to take the click from a block looked at for itself.</summary>
+    public const float AimFloorMargin = 0.35f;
+
+    /// <summary>How far above a mob's feet a surface still counts as the floor it stands on, in blocks (a layer of snow,
+    /// a path's edge); anything higher is cover, and the click on it is the block's.</summary>
+    public const float AimFloorStep = 0.2f;
+
     /// <summary>The size of the stamina pool.</summary>
     public const float StaminaMax = 100f;
 

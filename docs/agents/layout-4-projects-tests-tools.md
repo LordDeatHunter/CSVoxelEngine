@@ -167,7 +167,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   shader file compiles for Vulkan, every GL call has its counterpart, uniform writes,
                                #   the pipelines remembered between runs
   Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), a wide trunk's row (ChopRowTests), what a held
-                               #   button works on with mobs about (MiningHoldTests), combat and the slice combo,
+                               #   button works on with mobs about (MiningHoldTests), whom a click goes to
+                               #   (SwingAimTests; through the real click path, CrosshairClickTests), combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
                                #   (CobwebTests), the rope's climb, chain and flags (RopeTests), signs (SignTests), the potter's table

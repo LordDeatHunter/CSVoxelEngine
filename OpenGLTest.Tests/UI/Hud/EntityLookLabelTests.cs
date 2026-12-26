@@ -81,7 +81,9 @@ public sealed class EntityLookLabelTests
         var aside = 1.6f;
         var goblin = GoblinAt(Eye.X + 4f, Eye.Z + aside);
         Assert.True(aside > goblin.BodyHalfExtent + HudConfig.LookLabelMobMargin);
-        Assert.Same(goblin, Combat.NearestPunchTarget([goblin], Eye, Vector3.UnitX, manager));
+        var struck = new List<(float Distance, Mob Mob)>();
+        Combat.GatherTargets([goblin], Eye, Vector3.UnitX, cone: true, Combat.PunchReach, manager, struck);
+        Assert.Same(goblin, Assert.Single(struck).Mob);
 
         Assert.Null(EntityLookLabel.Pick([goblin], Eye, Vector3.UnitX, Range, manager));
     }

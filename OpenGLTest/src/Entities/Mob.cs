@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Guarding;
+using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Quests;
@@ -597,6 +598,21 @@ public abstract class Mob
         var reachY = halfExtent + BodyHalfHeight + 0.05f;
         return MathF.Abs(d.X) <= reachXz && MathF.Abs(d.Z) <= reachXz && MathF.Abs(d.Y) <= reachY;
     }
+
+    /// <summary>
+    /// Whether the ray from <paramref name="origin"/> along the unit <paramref name="direction"/> enters this mob's body,
+    /// grown by <paramref name="margin"/> on every side, within <paramref name="range"/>, at the distance
+    /// <paramref name="t"/>: the body box by default; a multi-part body tests every exposed part. What the crosshair
+    /// rests on, for the look-at label and a left click alike.
+    /// </summary>
+    public virtual bool RayMeetsBody(Vector3 origin, Vector3 direction, float range, float margin, out float t) =>
+        RayMeetsBox(Position, new Vector3(BodyHalfExtent, BodyHalfHeight, BodyHalfExtent) + new Vector3(margin),
+            origin, direction, range, out t);
+
+    /// <summary>The ray test of one part of a body, a box of half extents <paramref name="half"/> about
+    /// <paramref name="center"/>.</summary>
+    protected static bool RayMeetsBox(Vector3 center, Vector3 half, Vector3 origin, Vector3 direction, float range, out float t) =>
+        BlockRaycaster.RayIntersectsBox(origin, direction, center - half, center + half, range, out t, out _);
 
     /// <summary>
     /// Slides the body horizontally by <paramref name="delta"/> through the shared block sweep, so a

@@ -338,8 +338,8 @@ internal sealed class LeftClickAction
         BlockPopGrow * MathUtils.Pulse(_popElapsed / BlockPopSeconds);
 
     /// <summary>
-    /// Lands <paramref name="player"/>'s punch: the nearest mob inside the forward cone from the
-    /// player's eye with a clear line of sight takes the held item's <c>entityDamage</c> and a
+    /// Lands <paramref name="player"/>'s punch: the nearest mob the click goes to
+    /// (<see cref="Combat.GatherTargets"/>) takes the held item's <c>entityDamage</c> and a
     /// shove. Returns whether a mob was struck.
     /// </summary>
     internal bool PunchFor(PlayerContext player)
@@ -361,7 +361,7 @@ internal sealed class LeftClickAction
     internal int SliceFor(PlayerContext player, bool returnSwing)
     {
         if (!IsPlaying) return 0;
-        CutSwingBlocks(player, cone: false);
+        CutSwingBlocks(player, player.ViewDirection, cone: false);
         return ApplySliceDamage(player.Eye, player.ViewDirection, HeldItem(player.Inventory), returnSwing, player.Health, GearDamage(player.Inventory));
     }
 
@@ -373,14 +373,15 @@ internal sealed class LeftClickAction
     internal int SwordFor(PlayerContext player, SwordSwing swing)
     {
         if (!IsPlaying) return 0;
-        CutSwingBlocks(player, SwordSwings.IsCone(swing));
+        CutSwingBlocks(player, player.ViewDirection, SwordSwings.IsCone(swing));
         return ApplySwordDamage(player.Eye, player.ViewDirection, HeldItem(player.Inventory), swing, player.Health, GearDamage(player.Inventory));
     }
 
     /// <summary>
-    /// Drives the left-click action, attack-first. A mob inside the forward punch cone
-    /// (see <see cref="Combat"/>) takes the swing - <c>entityDamage</c> plus a shove - and the
-    /// block under the crosshair is left alone for as long as one is there; with the cone clear
+    /// Drives the left-click action, attack-first. A mob the click goes to
+    /// (<see cref="Combat.GatherTargets"/>: in the forward punch cone, and not behind the block under
+    /// the crosshair) takes the swing - <c>entityDamage</c> plus a shove - and the
+    /// block under the crosshair is left alone for as long as one is there; with none
     /// the block is mined. Mining itself is hit-based: the first hit on a block lands the instant
     /// it is targeted, so a quick tap counts as one hit, then one hit per the held item's pace
     /// while it is held (<see cref="Mining"/>; a bare hand uses the baseline). Each hit removes
@@ -499,7 +500,7 @@ internal sealed class LeftClickAction
         // Orbit mode turns the body toward the aim while the action fires at once.
         Camera.NotifyPlayerAction();
 
-        // Attack-first: while a mob is in the punch cone it owns the swing, so no block is
+        // Attack-first: while the click goes to a mob it owns the swing, so no block is
         // mined through it (including while the punch itself is on cooldown), unless this hold mines already.
         if (UpdatePunch(player))
         {
@@ -990,11 +991,11 @@ internal sealed class LeftClickAction
     private static Item? HeldItem(Inventory inventory) => inventory.HeldItem;
 
     /// <summary>
-    /// The punch half of the left-click action. While a mob sits in the forward cone the
-    /// swing belongs to it: once the held item's pace has elapsed the nearest one takes
+    /// The punch half of the left-click action. While the click goes to a mob
+    /// (<see cref="Combat.GatherTargets"/>) the swing belongs to it: once the held item's pace has elapsed the nearest one takes
     /// <c>entityDamage</c> and a knockback shove. Returns true when a mob owns the swing (the
     /// caller must not mine). A hold that began on a block passes every mob by (<see cref="_holdFights"/>): a fresh press
-    /// strikes them. With the cone clear the timer keeps running, so the first mob to
+    /// strikes them. With no mob to strike the timer keeps running, so the first mob to
     /// enter is punched at once; and when there is no block targeted either, the fist still
     /// swings on the same pace, so left-clicking the sky plays the animation. A connected client
     /// never damages a mob itself: it sends the punch, and the server lands it on its own mobs.
@@ -1005,7 +1006,7 @@ internal sealed class LeftClickAction
         _punchGap = Mining.PunchGapSeconds(held, Camera.Effects?.AttackFactor ?? 1f,
             player.Inventory.Equipment.Stats.AttackSpeedFactor);
 
-        if (_holdFights != false && TryFindPunchTarget(player.Eye, player.ViewDirection, out var target))
+        if (_holdFights != false && TryFindPunchTarget(player.Eye, _selectedAimDirection, out var target))
         {
             _holdFights = true;
             if (_punchTimer < _punchGap)
@@ -1015,7 +1016,7 @@ internal sealed class LeftClickAction
             var weight = LocalPlayer.PunchSwing();
             if (_clientMode)
             {
-                _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, player.ViewDirection, NetAttackKind.Punch));
+                _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, NetAttackKind.Punch));
                 // The predicted connect sparks too, like the hit-stop's freeze below
                 Strikes.SpawnHitSparks(target, player.Eye);
             }
@@ -1052,17 +1053,18 @@ internal sealed class LeftClickAction
         return true;
     }
 
-    // The punch's target from the head along the aim (Combat.NearestPunchTarget), or false when none is in reach
+    // The mob a punch from the head along the crosshair's ray lands on, or false when the click goes to none
     private bool TryFindPunchTarget(Vector3 origin, Vector3 direction, out Mob target)
     {
-        target = Combat.NearestPunchTarget(_mobs, origin, direction, _chunkManager)!;
+        Combat.GatherTargets(_mobs, origin, direction, cone: true, Combat.PunchReach, _chunkManager, _strikeScratch);
+        target = _strikeScratch.Count > 0 ? _strikeScratch[0].Mob : null!;
         return target != null;
     }
 
     /// <summary>
     /// A blade swing reached its impact frame: lands it on the mobs it reaches, or, on a connected
-    /// client, sends it as <paramref name="kind"/> and predicts the connect (a mob in reach with a clear
-    /// line, since the server's verdict comes back far too late for a freeze that has to start with the
+    /// client, sends it as <paramref name="kind"/> and predicts the connect (a mob the swing goes to,
+    /// since the server's verdict comes back far too late for a freeze that has to start with the
     /// swing) with its hit sparks. A connecting swing holds at the impact for the hit-stop of
     /// <paramref name="hitStopWeight"/> and flashes the hit marker; it still ends on time, so the combo's
     /// next swing is never delayed.
@@ -1073,14 +1075,14 @@ internal sealed class LeftClickAction
         bool connected;
         if (_clientMode)
         {
-            _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, player.ViewDirection, kind));
-            connected = HasBladeTarget(player.Eye, player.ViewDirection, cone, HeldItem(), out var predicted);
+            _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, kind));
+            connected = HasBladeTarget(player.Eye, _selectedAimDirection, cone, HeldItem(), out var predicted);
             if (predicted != null) Strikes.SpawnHitSparks(predicted, player.Eye);
         }
         else
         {
-            CutSwingBlocks(player, cone);
-            connected = StrikeNearest(player.Eye, player.ViewDirection, damage, maxTargets, cone, shoveSpeed, player.Health,
+            CutSwingBlocks(player, _selectedAimDirection, cone);
+            connected = StrikeNearest(player.Eye, _selectedAimDirection, damage, maxTargets, cone, shoveSpeed, player.Health,
                 ShrapnelFor(HeldItem(), player.Health), HeldItem(), BlowOf(kind)) > 0;
         }
 
@@ -1113,15 +1115,15 @@ internal sealed class LeftClickAction
 
     /// <summary>
     /// Strikes the nearest <paramref name="maxTargets"/> mobs a swing from <paramref name="origin"/> along
-    /// <paramref name="direction"/> reaches (the punch cone when <paramref name="cone"/>, else the forward
-    /// hemisphere; see <see cref="Combat"/>) with an unobstructed line of sight: each takes
+    /// <paramref name="direction"/> goes to (<see cref="Combat.GatherTargets"/>; the punch cone when
+    /// <paramref name="cone"/>, else the forward hemisphere): each takes
     /// <paramref name="damage"/> and a shove at <paramref name="shoveSpeed"/>, and a landed one sprays
     /// <paramref name="shrapnel"/> and takes <paramref name="weapon"/>'s on-hit effect. Returns how many were struck.
     /// </summary>
     private int StrikeNearest(Vector3 origin, Vector3 direction, int damage, int maxTargets, bool cone,
         float shoveSpeed, PlayerHealth? striker, ShrapnelProfile shrapnel, Item? weapon, MobBlow blow)
     {
-        GatherReached(origin, direction, cone, Combat.ReachOf(weapon));
+        Combat.GatherTargets(_mobs, origin, direction, cone, Combat.ReachOf(weapon), _chunkManager, _strikeScratch);
         var struck = Math.Min(maxTargets, _strikeScratch.Count);
         for (var i = 0; i < struck; i++)
             Strikes.StrikeMob(_strikeScratch[i].Mob, damage, origin, striker, shoveSpeed, shrapnel, weapon, blow);
@@ -1132,12 +1134,12 @@ internal sealed class LeftClickAction
     /// as far as the held weapon reaches) with a clear line from the eye (the cell itself never in the way), through the
     /// full break path (an egg sac hatches, a cobweb drops its silk, a pot spills its loot). The authoritative world
     /// only: a client's cells come from the server.</summary>
-    private void CutSwingBlocks(PlayerContext player, bool cone)
+    private void CutSwingBlocks(PlayerContext player, Vector3 direction, bool cone)
     {
         if (_clientMode) return;
         // Every cell the blade cuts meshes its chunk once at the end, like a scythe's harvest
         using var remeshBatch = _chunkManager.BatchRemesh();
-        foreach (var cell in Combat.SwingCells(player.Eye, player.ViewDirection, cone, Combat.ReachOf(HeldItem(player.Inventory))))
+        foreach (var cell in Combat.SwingCells(player.Eye, direction, cone, Combat.ReachOf(HeldItem(player.Inventory))))
         {
             if (BlockType.ById[Edits.BlockIdAt(cell)] is not { CutBySwings: true }) continue;
             if (!BlockRaycaster.ClearLineToCell(player.Eye, cell, _chunkManager)) continue;
@@ -1149,32 +1151,14 @@ internal sealed class LeftClickAction
     private static MobBlow BlowOf(NetAttackKind kind) => kind == NetAttackKind.SwordHeavy ? MobBlow.Heavy : MobBlow.Melee;
 
     /// <summary>Whether a blade swing from <paramref name="origin"/> along <paramref name="direction"/> would
-    /// strike anything: some mob it reaches (the punch cone when <paramref name="cone"/>, else the forward
-    /// hemisphere, as far as <paramref name="weapon"/> reaches) with a clear line of sight. <paramref name="nearest"/> is the nearest such mob (null when
+    /// strike anything: some mob it goes to (<see cref="Combat.GatherTargets"/>; the punch cone when <paramref name="cone"/>,
+    /// else the forward hemisphere, as far as <paramref name="weapon"/> reaches). <paramref name="nearest"/> is the nearest such mob (null when
     /// nothing would be struck), which a client's predicted hit-sparks land on.</summary>
     private bool HasBladeTarget(Vector3 origin, Vector3 direction, bool cone, Item? weapon, out Mob? nearest)
     {
-        GatherReached(origin, direction, cone, Combat.ReachOf(weapon));
+        Combat.GatherTargets(_mobs, origin, direction, cone, Combat.ReachOf(weapon), _chunkManager, _strikeScratch);
         nearest = _strikeScratch.Count > 0 ? _strikeScratch[0].Mob : null;
         return nearest != null;
-    }
-
-    // Fills the scratch list with every mob the swing reaches (within reach) with a clear line of sight, nearest first.
-    private void GatherReached(Vector3 origin, Vector3 direction, bool cone, float reach)
-    {
-        _strikeScratch.Clear();
-        foreach (var mob in _mobs)
-        {
-            if (mob.AimPointFrom(origin) is not { } aim) continue;
-            var reached = cone
-                ? Combat.InPunchCone(origin, direction, aim, out var distance, reach)
-                : Combat.InFrontHemisphere(origin, direction, aim, out distance, reach);
-            if (!reached) continue;
-            if (BlockRaycaster.SegmentHitsBlock(origin, aim, _chunkManager))
-                continue;
-            _strikeScratch.Add((distance, mob));
-        }
-        _strikeScratch.Sort(static (a, b) => a.Distance.CompareTo(b.Distance));
     }
 
     // One hit, one sound, from the block's cell (SfxLibrary.HitGroupOf)
