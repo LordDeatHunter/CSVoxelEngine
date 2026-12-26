@@ -180,6 +180,7 @@ void main() {
     mat4 entityModel = uModel;
     mat4 entityMvp = uMVP;
     vec4 entityLight = vec4(uEntitySun, uEntityBlock, float(uEntityTint), uAlpha);
+    vec3 paint = vec3(1.0);
     fHitFlash = uHitFlash;
     fStatusTint = uStatusTint;
     fChampionAura = uChampionAura;
@@ -189,6 +190,7 @@ void main() {
         entityMvp = inst.mvp;
         entityLight = inst.lightAlpha;
         fHitFlash = inst.look.x;
+        paint += inst.look.yzw; // a mob's leaves in the local foliage tint (FoliagePaint)
         fStatusTint = inst.statusTint;
         fChampionAura = inst.championAura;
     }
@@ -256,6 +258,7 @@ void main() {
     fSwayFlag = swaying ? 1.0 : 0.0;
 #ifndef CHUNK_DRAW
     if (biomeTinted) fColor.rgb *= uBiomeTint;
+    fColor.rgb *= paint;
 #endif
     fTexCoord = vTexCoord;
     fLayer = vLayer;

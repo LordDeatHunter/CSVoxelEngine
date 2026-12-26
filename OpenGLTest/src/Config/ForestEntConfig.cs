@@ -32,8 +32,8 @@ public static class ForestEntConfig
     /// <summary>No worldgen tree, fallen log or boulder stands nearer one than this: its crown closes the gap.</summary>
     public const int TreeClearRadius = 5;
 
-    /// <summary>How high its crown reaches over its ground.</summary>
-    public const int CrownTop = 12;
+    /// <summary>How high the crown of the oak it passes for may reach over its ground.</summary>
+    public const int CrownTop = 15;
 
     public const int SiteCacheCapacity = 96;
     public const int SiteCacheGenerations = 4;
@@ -56,6 +56,15 @@ public static class ForestEntConfig
     /// <summary>The body it walks and is struck by: its trunk, low enough to pass under an oak's branches.</summary>
     public const float Height = 4.4f;
     public const float HalfExtent = 0.6f;
+
+    /// <summary>How many of the lowest blocks of the oak it passes for are a bare full log: what gives it away lies on
+    /// them (<c>TELL_TOP</c> in <c>tools/generate-forest-ent-model.py</c>).</summary>
+    public const int TellBlocks = 3;
+
+    /// <summary>The oak's crown shrinks into its own between these shares of its waking, and grows out of it again over the
+    /// same stretch of its settling, played backward.</summary>
+    public const float CrownFallFrom = 0.24f;
+    public const float CrownFallTo = 0.6f;
 
     /// <summary>Half the edge of the trunk nobody walks through while it sleeps.</summary>
     public const float TrunkHalfExtent = 0.5f;

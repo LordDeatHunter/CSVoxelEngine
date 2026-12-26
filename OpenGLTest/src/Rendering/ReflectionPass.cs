@@ -469,6 +469,8 @@ internal sealed class ReflectionPass
         if (_mirrorFalling.Count > 0) Objects.DrawFallingBlocks(_mirrorFalling, _reflViewProj, mirror: true);
         Mobs.DrawMirrorMobs(_mirrorSlimes, _mirrorGoblins, _mirrorRigged, _reflViewProj);
         foreach (var tree in _mirrorToppling) Objects.DrawTopplingTree(tree, _reflViewProj, mirror: true);
+        // Whatever its distance: the forest round it is mirrored with the chunks
+        _owner.EntOaks.DrawMirror(_reflViewProj, camera.RenderEye);
         if (player != null) Players.DrawPlayer(camera, player, _reflViewProj, fullBody: true, mirror: true);
     }
 

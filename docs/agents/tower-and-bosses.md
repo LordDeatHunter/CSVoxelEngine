@@ -567,11 +567,24 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
 
 - **Asleep** it stands on the block grid as a tree and is `IsConcealed` (no label, map pin or boss bar), does not move or
   fall, and nothing hurts it. The local player is kept out of its trunk (`ForestEntManager.KeepOut`; other mobs walk through).
-  Its tells: two knots over a crooked split on its front, one surface root too many, and a creak every
+  Its tells: two knots over a crooked split low on its front, one surface root too many, and a creak every
   `JuiceConfig.EntCreakMinSeconds`..`EntCreakMaxSeconds` within `EntCreakRangeBlocks`. Any blow, or a fire's tick, wakes it
   (`GardenBoss.Counts`); walking past does not.
+- **The oak it passes for** (`EntOak`, GL-free) is a real mature one: the growth engine grows it on the ent's foot cell from a
+  fixed seed, so its shape is a function of the cell and a client draws the same tree with nothing on the wire. Its lowest
+  `TellBlocks` cells are forced to full logs, where the tells lie. `EntOakMesh` meshes it through `CellBatchMesher` with the
+  world's `ColumnSource` (so bark, leaf style, fringe and biome tint are the blocks' own; a client waits for the columns),
+  split into wood, leaves and fringe fins. `EntOakPasses` (`src/Rendering/Actors/`) keeps one per ent, builds it on a worker,
+  looks again every second (a leaf gives way to whatever stands in its cell; a changed leaf style remeshes) and draws it for
+  the camera (back faces culled like the chunks), the near shadow map and the mirror. Of the rig only `TellFace` and
+  `TellRoot` are drawn meanwhile (`RiggedMob.ShowsPart`). No cell of it is in the world, so it casts no far-cascade shadow and
+  shows no selection box.
+- **Leaf color awake**: the skin's leaves are painted in one green; `forest_ent.json`'s `foliage` (`paint`, `parts`) names it
+  and the groups that are all leaves, and `MobPasses` draws those multiplied into the foliage tint of the column the ent
+  stands in (`FoliagePaint`, `EntityInstance.Look.yzw`).
 - **Waking** (`EntMove.Rise`) and **settling** (`EntMove.Settle`) are clips like its attacks. `IsChanging` through both: no damage
-  counts and there is no boss bar yet. Several fighters near it as it wakes raise its pool (`GardenBossConfig.HealthPerExtraPlayer`).
+  counts and there is no boss bar yet. The rig's trunk takes the oak's place at once, and the oak's leaves shrink into the
+  rig's crown between `CrownFallFrom` and `CrownFallTo` of the clip (`ForestEnt.CrownShare`; settling plays it backward). Several fighters near it as it wakes raise its pool (`GardenBossConfig.HealthPerExtraPlayer`).
 - **The fight**, authoritative only, round its place (`Home`): everybody within `FightRadius` is in it, it follows them no
   farther than `LeashRadius` (`RiggedMob.Walk`, stepping up one block, going round anything higher for `DetourSeconds`). Near
   (`ArmReach`) it takes turns with an arm **slam**, an arm **sweep** (the one blow a shield stops) and a **stomp** with root lines
@@ -599,10 +612,12 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
 - **Show**: `EntEffects` (`Particles/Collapse/`), from struck marks and cues, on singleplayer and a client. Sounds `ent_creak`,
   `ent_split`, `ent_roar`, `ent_rustle`, `ent_hit`, `ent_death` (`tools/sfx-patches/`). It has no music of its own.
 - **Model**: `tools/generate-forest-ent-model.py`: the clips `dormant`, `rise`, `settle`, `idle`, `walk`, the attacks, `rage`,
-  `hurt` and `death`, with `Root_1..16` and `Boulder_1..12` (its acorns), which cap how many marks it can show.
+  `hurt` and `death`, with `Root_1..16` and `Boulder_1..12` (its acorns), which cap how many marks it can show. Its rest
+  pose is the bare trunk with the tells: DevStudio's `dormant` shows that, not the oak the game draws over it.
 - **Wire** (protocol 208): `NetEntityKind.ForestEnt`, state in the item field (`GardenBoss.PackNet`), marks as `GardenMark` entries.
-- `EntFightTests`, `EntGroveTests`, `EntSitesTests`, `ForestEntServerTests`, cases in `NetworkEntitySyncTests` and
-  `ZoneLadderTests`; `visual-examples/forest-ent.json` (`VOXEL_TIME=147`).
+- `EntFightTests`, `EntOakTests`, `EntityFoliageTests`, `EntGroveTests`, `EntSitesTests`, `ForestEntServerTests`, cases in `NetworkEntitySyncTests` and
+  `ZoneLadderTests`; `visual-examples/forest-ent.json`, `forest-ent-disguise.json` (asleep among grown oaks from 8, 20 and 50
+  blocks, day and dusk) and `forest-ent-disguise-cold.json` (two other climates), all with `VOXEL_TIME=147`.
 
 ### Sandworm
 

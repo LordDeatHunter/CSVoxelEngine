@@ -27,7 +27,10 @@ public static class CellBatchMesher
     /// full daylight baked in (the scratch has no real sky). Translucent lists are kept as the
     /// mesher produced them. Chunks whose build came out empty are skipped.
     /// </summary>
-    public static List<ChunkMeshData> Build(IReadOnlyList<TreeCell> cells)
+    /// <param name="cells">The cells, in world coordinates.</param>
+    /// <param name="columns">Whose climate tints the foliage: null for worldgen's, a client's streamed columns for a tree
+    /// in its world. A chunk whose columns it does not have is skipped too.</param>
+    public static List<ChunkMeshData> Build(IReadOnlyList<TreeCell> cells, IColumnSource? columns = null)
     {
         var result = new List<ChunkMeshData>();
         if (cells.Count == 0) return result;
@@ -47,6 +50,7 @@ public static class CellBatchMesher
         }
 
         var manager = new ChunkManager(null!);
+        if (columns != null) manager.ColumnSource = columns;
         var chunks = new Dictionary<(int, int, int), Chunk>();
         for (var cx = minCx - 1; cx <= maxCx + 1; cx++)
         for (var cy = minCy - 1; cy <= maxCy + 1; cy++)

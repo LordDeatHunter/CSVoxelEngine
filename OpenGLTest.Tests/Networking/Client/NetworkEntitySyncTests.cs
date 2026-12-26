@@ -1145,6 +1145,9 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([Ent(EntMove.Rise)]);
         var tree = Assert.Single(_world.ForestEnts);
         Assert.True(tree.IsConcealed);
+        Assert.True(tree.StandsAsOak);
+        Assert.Equal(source.CrownShare, tree.CrownShare);
+        Assert.Equal(source.Feet, tree.Feet);
         _world.ClientMirror.ApplyNetworkEntities([]);
         tree.AnimateMirror(0.05f);
         Assert.True(tree.IsRemovable);
@@ -1158,12 +1161,16 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.False(ent.Dormant);
         Assert.True(ent.IsChanging);
         Assert.False(ent.IsBoss);
+        // Its own trunk stands in the oak's place, still under the oak's leaves
+        Assert.False(ent.StandsAsOak);
+        Assert.Equal(1f, ent.CrownShare);
 
         source.Raging = true;
         _world.ClientMirror.ApplyNetworkEntities([Ent(EntMove.Rise) with { Id = 8, Ammo = moves + (int)EntMove.Slam }]);
         Assert.Equal(EntMove.Slam, ent.Move);
         Assert.True(ent.Raging);
         Assert.True(ent.IsBoss);
+        Assert.Equal(0f, ent.CrownShare);
 
         // Slain it falls: the client plays its death out
         _world.ClientMirror.ApplyNetworkEntities([]);

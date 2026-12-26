@@ -14,5 +14,11 @@
   "thornProof": true,
   "loot": "forest_ent",
   "emissive": 1.4,
+  // The groups of its model that are all leaves or moss, and the green they are painted in (FOLIAGE in
+  // tools/generate-forest-ent-model.py): the game turns it into the forest's own
+  "foliage": {
+    "paint": [84, 138, 66],
+    "parts": ["Crown", "LeavesArmR", "LeavesArmL", "LeavesHandR", "LeavesHandL", "Beard"]
+  },
   "model": "assets/models/entity/forest_ent.bbmodel"
 }

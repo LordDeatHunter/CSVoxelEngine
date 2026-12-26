@@ -284,6 +284,7 @@ public class RenderManager : IDisposable
         Terrain.ForgetWorld();
         Reflection.ForgetWorld();
         Lighting.ForgetWorld();
+        EntOaks.ForgetWorld();
 
         Log.WriteLine($"World released: geometry in use opaque {OpaqueChunkGeometry.UsedUnits}, " +
                       $"translucent {TranslucentChunkGeometry.UsedUnits}, lod {LodGeometry.UsedUnits} units");
@@ -395,6 +396,9 @@ public class RenderManager : IDisposable
 
     /// <summary>The figures of the garden's statues, standing and falling to pieces (<see cref="StatuePasses"/>).</summary>
     internal StatuePasses Statues { get; private set; }
+
+    /// <summary>The oaks the sleeping forest ents pass for (<see cref="EntOakPasses"/>).</summary>
+    internal EntOakPasses EntOaks { get; private set; }
 
     /// <summary>The swinging doors' draws: each door that is mid-swing as one turning panel.</summary>
     internal DoorPasses Doors { get; private set; }
@@ -717,6 +721,7 @@ public class RenderManager : IDisposable
         Chests = new ChestPasses(gl, this);
         Rails = new RailPasses(gl, this);
         Statues = new StatuePasses(gl, this);
+        EntOaks = new EntOakPasses(gl, this);
         Doors = new DoorPasses(gl, this);
         Garden = new GardenPass(gl, this);
         Channels = new ChannelPass(gl, this);
@@ -1354,6 +1359,7 @@ public class RenderManager : IDisposable
         Chests.Dispose();
         Rails.Dispose();
         Statues.Dispose();
+        EntOaks.Dispose();
         Doors.Dispose();
         Garden.Dispose();
         Channels.Dispose();

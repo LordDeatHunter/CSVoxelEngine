@@ -343,6 +343,10 @@ public abstract class RiggedMob : Mob
     private Matrix4x4[] _posed = [];
     private long _posedFrame = -1;
 
+    /// <summary>Whether the rig part named <paramref name="part"/> is drawn now; every one is, but for a kind that passes
+    /// for something else.</summary>
+    public virtual bool ShowsPart(string part) => true;
+
     /// <summary>
     /// The radius of a ball about <see cref="Mob.Position"/> that holds everything drawn of the mob, with its body effect
     /// or without (the shadow pass), whatever it plays. <paramref name="rigReach"/> is its rig's

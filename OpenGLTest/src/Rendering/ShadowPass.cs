@@ -276,6 +276,14 @@ internal sealed class ShadowPass
             }
         }
 
+        // The oaks the sleeping ents pass for, whose leaves sway like the trees'
+        foreach (var piece in _owner.EntOaks.Gather(frustum, camera.RenderEye))
+        {
+            _owner.ShadowShader.SetUniform("uModel", piece.Model);
+            _owner.ShadowShader.SetUniform("uLightMVP", piece.Model * _owner.NearShadow.ViewProj);
+            piece.Mesh.Render();
+        }
+
         if (player != null && camera != null)
         {
             Units.BindUnit(0, TextureTarget.Texture2DArray, Players.PlayerPaletteTex);
@@ -386,6 +394,7 @@ internal sealed class ShadowPass
         var parts = mob.PoseFor(rig.Skeleton, Mobs.Frame);
         for (var i = 0; i < rig.Meshes.Length; i++)
         {
+            if (!mob.ShowsPart(rig.PartNames[i])) continue;
             var model = rig.PartMatrix(mob, parts, i, _owner.LightSource);
             AddCaster(rig.Meshes[i], rig.Texture, model, frustum);
             if (Mobs.ArmorOn(mob, rig.PartNames[i]) is { } armor)

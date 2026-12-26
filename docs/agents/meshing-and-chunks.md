@@ -392,7 +392,8 @@ lattice bilinearly across the region from the region's own origin (`rx * regionC
 prefetch origin `baseChunkX`); chunks, LOD and the felled tree
 all bake the tint into their rgb. The felled tree is meshed by the real chunk mesher through
 `CellBatchMesher.Build` (one scratch chunk per chunk its cells span, each at its real position), so
-every chunk uses its own `BiomeTint.FieldsFor` and a falling canopy keeps the climate it stood in.
+every chunk uses its own `BiomeTint.FieldsFor` and a falling canopy keeps the climate it stood in. Its optional `columns`
+argument tints from another `IColumnSource` than worldgen: the forest ent's oak passes the world's (`EntOakMesh`).
 The mining pop is the cell's own chunk geometry (`BlockPopGeometry` over `CellMesher`), so its tint
 is baked into its rgb exactly like the chunk's. The break debris is a standalone copy drawn at many
 cells from cached geometry, so it wears the `BiomeTint` tiles (`BlockCubeEmitter.EmitCube`'s
@@ -453,7 +454,8 @@ and the mirror's `DrawMirrorMobs`) and their near shadow casters skip the per-dr
 every visible part, armor piece and held item into an `EntityInstanceBatch` keyed by (mesh, unit-0 texture, self-lit)
 and draws each group with one `glDrawElementsInstancedBaseInstance` (`Mesh.RenderInstanced`) whose `EntityInstance`
 records (the model and MVP matrices computed on the CPU exactly as the uniform path did, the light, alpha and the
-look: hit flash, status tint, champion aura) sit in `EntityInstanceRing`'s SSBO at binding 3. The plain programs'
+look: hit flash, status tint, champion aura, and in `Look.yzw` the local foliage color of a mob's painted leaves as an
+offset from 1, `FoliagePaint`, which the vertex stage multiplies into `fColor`) sit in `EntityInstanceRing`'s SSBO at binding 3. The plain programs'
 `uInstanced` switch makes the vertex stage read the record at `gl_BaseInstance + gl_InstanceID` instead of the
 uniforms (the world program hands the look to the fragment stage as flat varyings; the shadow program reads only the
 record's MVP, since no entity vertex sways), so an instanced draw transforms and shades exactly like the uniform one.

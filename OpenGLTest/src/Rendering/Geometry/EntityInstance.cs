@@ -32,6 +32,7 @@ internal struct EntityInstance
     /// <summary>The champion aura: rgb its linear color, a its strength.</summary>
     internal Vector4 ChampionAura;
 
-    /// <summary>x the hit flash; yzw unused.</summary>
+    /// <summary>x the hit flash; yzw what is added to 1 for the linear color the skin is multiplied by, zero (as it is
+    /// painted) but for a mob's leaves (<see cref="VoxelEngine.Entities.FoliagePaint"/>).</summary>
     internal Vector4 Look;
 }

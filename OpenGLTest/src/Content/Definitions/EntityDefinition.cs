@@ -33,6 +33,10 @@ public sealed class EntityDefinition
     /// </summary>
     public JsonElement? Blood { get; set; }
 
+    /// <summary>The leaves painted on the entity's skin, which are drawn in the foliage color of the place it stands in.
+    /// Omitted, the whole skin shows as painted.</summary>
+    public FoliageDefinition? Foliage { get; set; }
+
     /// <summary>
     /// Status effect file names (<c>assets/data/effects</c>) this entity can never be given: an effect applied to it is
     /// refused (a frost wisp's <c>frostburn</c>). Omitted is immune to nothing; every name is

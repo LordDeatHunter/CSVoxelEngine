@@ -582,6 +582,7 @@ OpenGLTest/
         CookRecipeDefinition.cs # JSON shape of assets/data/recipes/cook/<name>.json
         CrushRecipeDefinition.cs # JSON shape of assets/data/recipes/crush/<name>.json (and quench, with its sfx)
         EntityDefinition.cs    # JSON shape of assets/data/entities/<name>.json
+        FoliageDefinition.cs   # its foliage: the green a skin's leaves are painted in and the groups they are
         WorkRecipeDefinition.cs # JSON shape of assets/data/recipes/<station>/<result>.json (forge, scrape, cut, shape): input +
                                #   inputCount -> result + count in hits, optional byproduct and collectWith
         MeltRecipeDefinition.cs # block/item -> (material, ml)
@@ -949,6 +950,7 @@ OpenGLTest/
                                #   velocity, the wall probe that slides or lifts a flyer (RiggedMob.Fly)
       SwimDepth.cs             # GL-free swimmer depth rules: column water depth, depth a body needs, in-water test,
                                #   nearest deep column (out of the shallows), nearest water (a beached flop)
+      FoliagePaint.cs          # the leaves painted on a mob's skin, and the factor to the foliage tint of where it stands
       FlightTuning.cs          # one flying kind's speeds, acceleration, hover band, clearance and bob (Validate)
       MobCaps.cs, IMobPopulation.cs  # the natural and hard mob caps every kind shares, over the
                                      #   living count each registered manager reports
@@ -1038,6 +1040,8 @@ OpenGLTest/
         AntlerMove.cs          # its clips in attack-count order
       Ents/                    # the forest ent (see "Forest ent" in tower-and-bosses.md)
         ForestEnt.cs           # the body: a tree asleep, its place, walking, its clips and gait, what hurts it, the wire's stance
+        EntOak.cs              # GL-free: the grown oak it passes for asleep, a function of its foot cell; which leaves have room
+        EntOakMesh.cs          # GL-free: that oak through the chunk mesher, split into wood, leaves and fringe fins
         EntFight.cs            # its fight in the open (authoritative): who is near, stalking, each attack's marks, rage, the way home
         EntMove.cs             # its clips in attack-count order
         EntBlows.cs            # each mark kind's damage, block kind and throw

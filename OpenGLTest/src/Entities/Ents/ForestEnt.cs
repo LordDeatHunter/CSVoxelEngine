@@ -8,11 +8,12 @@ namespace VoxelEngine.Entities.Ents;
 
 /// <summary>
 /// The forest ent: a surface boss that passes for one of the forest's oaks until somebody strikes it. Asleep it is a tree
-/// (<see cref="IsConcealed"/>): it stands on the block grid, nothing names it or shows it on a map, and it neither moves nor
-/// is hurt. A blow wakes it: it tears itself out of the ground (<see cref="EntMove.Rise"/>), and from then on it has a boss
-/// bar, walks on its roots and fights (<see cref="EntFight"/>) round the place it grew at (<see cref="Home"/>), where it
-/// roots itself again, whole, once everybody left. A <see cref="GardenBoss"/> without a hall: the ground marks, their wire
-/// and their roots and boulders are that body's. Main thread only.
+/// (<see cref="IsConcealed"/>), drawn as a real one (<see cref="EntOak"/>) with only its tells added: it stands on the
+/// block grid, nothing names it or shows it on a map, and it neither moves nor is hurt. A blow wakes it: it tears itself
+/// out of the ground (<see cref="EntMove.Rise"/>), and from then on it has a boss bar, walks on its roots and fights
+/// (<see cref="EntFight"/>) round the place it grew at (<see cref="Home"/>), where it roots itself again, whole, once
+/// everybody left. A <see cref="GardenBoss"/> without a hall: the ground marks, their wire and their roots and boulders are
+/// that body's. Main thread only.
 /// </summary>
 public sealed class ForestEnt : GardenBoss
 {
@@ -23,6 +24,10 @@ public sealed class ForestEnt : GardenBoss
     public const string ImpactEvent = "impact";
     public const string RustleEvent = "rustle";
     public const string RoarEvent = "roar";
+
+    // The groups of its rig that lie on the oak it passes for: the knots and the split, and the root too many
+    private const string TellFacePart = "TellFace";
+    private const string TellRootPart = "TellRoot";
 
     // The loop under a waking or settling clip changes this long into it, while the clip hides all of it
     private const float GaitSwitchSeconds = 0.5f;
@@ -77,6 +82,31 @@ public sealed class ForestEnt : GardenBoss
     /// <summary>Whether it is on its way out of the ground, or back into it for good: nothing hurts it, and it has no boss
     /// bar.</summary>
     public bool IsChanging => Animation.IsPlaying(ClipOf(EntMove.Rise)) || Move == EntMove.Settle;
+
+    /// <summary>Whether it is drawn as the oak it passes for rather than as itself.</summary>
+    public bool StandsAsOak => Dormant;
+
+    /// <summary>How much of that oak's crown there is: all of it (1) while it sleeps, none (0) while it is up. In between
+    /// the leaves shrink into its own crown as it wakes, and grow out of it as it settles.</summary>
+    public float CrownShare
+    {
+        get
+        {
+            if (Dormant) return 1f;
+            if (IsDying) return 0f;
+            if (Animation.IsPlaying(ClipOf(EntMove.Rise))) return CrownLeft(Animation.ActionProgress);
+            if (Move != EntMove.Settle) return 0f;
+            // Settled but not asleep yet: a client has the clip's end before the server's word
+            return Animation.IsPlaying(ClipOf(EntMove.Settle)) ? CrownLeft(1f - Animation.ActionProgress) : 1f;
+        }
+    }
+
+    // What is left of the oak's crown this far through its waking
+    private static float CrownLeft(float risen) =>
+        1f - MathUtils.SmoothStep(ForestEntConfig.CrownFallFrom, ForestEntConfig.CrownFallTo, risen);
+
+    /// <summary>As an oak it shows only what gives it away; the tree itself is drawn from blocks.</summary>
+    public override bool ShowsPart(string part) => !StandsAsOak || part is TellFacePart or TellRootPart;
 
     /// <summary>The clip of <paramref name="move"/>.</summary>
     public static string ClipOf(EntMove move) => Clips[(int)move];
@@ -278,7 +308,8 @@ public sealed class ForestEnt : GardenBoss
     public static void ValidateContent(EntityType type)
     {
         const string kind = "Forest Ent";
-        EntityContract.RequireParts(type, kind, ["Body", "Crown", $"{GardenProps.Root}_1", $"{GardenProps.Boulder}_1"]);
+        EntityContract.RequireParts(type, kind,
+            ["Body", "Crown", TellFacePart, TellRootPart, $"{GardenProps.Root}_1", $"{GardenProps.Boulder}_1"]);
         foreach (var clip in (string[]) [EntityAnimator.IdleClip, EntityAnimator.WalkClip, DormantClip, DeathClip, .. Clips])
             EntityContract.RequireClip(type, kind, clip);
         RequireMoveEvent(EntMove.Slam, ImpactEvent);
