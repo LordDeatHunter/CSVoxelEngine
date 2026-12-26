@@ -1136,7 +1136,8 @@
     },
     {
       "op": "search",
-      "text": "Coal"
+      "text": "Coal",
+      "clear": true
     },
     {
       "op": "row",
@@ -1180,11 +1181,12 @@
     },
     {
       "op": "tab",
-      "tab": "tools"
+      "tab": "blocks"
     },
     {
       "op": "search",
-      "text": "Lantern"
+      "text": "Lantern",
+      "clear": true
     },
     {
       "op": "wait",
@@ -1267,7 +1269,8 @@
     },
     {
       "op": "search",
-      "text": "Everfuel"
+      "text": "Everfuel",
+      "clear": true
     },
     {
       "op": "row",
