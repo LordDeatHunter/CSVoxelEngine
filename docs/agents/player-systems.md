@@ -1177,10 +1177,10 @@ rod's line runs to it (`AnglerLook.Of`).
 
 *Attraction and the bite.* `FishingManager` (the authoritative side: `World.Fishing`, ticked in `World.Update`) runs one
 `FishingSession` per angler. A lure that has floated `LureSettleSeconds` draws one fish at a time: every
-`AttractIntervalSeconds` the nearest calm fish (`Fish.TakesLure`) within `LureRangeBlocks` times the bait's range swims to
-it (`Fish.DrawTo`); within `BiteReachBlocks` it bites at `BiteChancePerSecond` times the bait's bite. A bitten lure is that
-fish's alone (`FishingLure.TryBite` refuses every other). A drawn fish that noses about `LureLoseInterestSeconds` without
-biting swims off and shuns lures `LureShunSeconds`; a threat scares it off (see "Fish" in `entities.md`).
+`AttractIntervalSeconds` the nearest calm fish (`Fish.TakesLure`) within `LureRangeBlocks` times the bait's range across the
+water, and `LureDepthBlocks` under it, swims to it (`Fish.DrawTo`), up out of its cruising height over the bed; within `BiteReachBlocks` it bites at `BiteChancePerSecond` times the bait's bite. A bitten lure is that
+fish's alone (`FishingLure.TryBite` refuses every other). A drawn fish that noses about the lure `LureLoseInterestSeconds` without
+biting (its clock starts over when it gets there) swims off and shuns lures `LureShunSeconds`; a threat scares it off (see "Fish" in `entities.md`).
 
 *The reel minigame.* A bite starts a `FishingMinigame`: a bar from -1 to 1 with a zone of ±`ZoneHalfWidth`; the marker
 starts at 0 and the fish pulls it toward a random end, turning now and then, at `PullOf(body height)`. Left-click pushes

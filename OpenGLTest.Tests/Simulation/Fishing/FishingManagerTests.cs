@@ -190,6 +190,37 @@ public sealed class FishingManagerTests
         Assert.True(Draws(baited: true), "the bait drew no fish within its wider reach");
     }
 
+    // Every kind, the bottom-hugging catfish too: a drawn fish leaves its cruising height over the bed
+    [Theory]
+    [InlineData(Fish.CodName)]
+    [InlineData(Fish.TroutName)]
+    [InlineData(Fish.CatfishName)]
+    public void ALureDrawsAFishUpFromTheBedOfDeepWaterUntilItBites(string kind)
+    {
+        const int deep = 13;
+        var chunks = MobTestWorld.Pool(deep);
+        var wildlife = new WildlifeManager([EntityRegistry.Require(kind)]);
+        var manager = NewManager();
+        var angler = new PlayerContext(FishingFixture.HoldingRod())
+        {
+            PlayerId = 4,
+            Eye = new Vector3(2f, deep + 3.5f, 8.5f),
+            ViewDirection = DownAndOut,
+        };
+        Assert.True(manager.Cast(angler, 0.3f, chunks));
+        var fish = (Fish)wildlife.Spawn(kind, new Vector3(9f, 1.6f, 8.5f))!;
+        var bank = new StubTarget(new Vector3(-30f, deep + 3.5f, 8.5f));
+
+        for (var t = 0f; t < 90f && !manager.IsPlaying(angler.PlayerId); t += Dt)
+        {
+            wildlife.Update(Dt, chunks, _drops, [bank]);
+            manager.Update(Dt, chunks, wildlife.Mobs, _drops);
+        }
+
+        Assert.True(manager.IsPlaying(angler.PlayerId), $"the {kind} never bit (at {fish.Position})");
+        Assert.True(fish.IsHooked);
+    }
+
     [Fact]
     public void PuttingTheRodAwayReelsTheLineIn()
     {

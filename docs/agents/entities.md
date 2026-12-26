@@ -1229,7 +1229,7 @@ chain with a phase lag per joint.
   `FishDartRangeBlocks` (`FishAlarmFactor` times that for `FishAlarmSeconds` after a blow) sends it fleeing straight away on its
   `dart` clip at `FishDartSpeedFactor` of its cruise; a player in the water (`IMobTarget.IsInWater`) splashes, alarming it
   from `FishSwimmerAlertFactor` times as far; calm, it wanders, or swims to its place beside its school leader. A floating
-  fishing lure draws it (`Fish.DrawTo`, it noses up `LureNoseDepthBlocks` under it); a threat scares it off the lure (it
+  fishing lure draws it (`Fish.DrawTo`, it leaves its hover band over the bed and noses up `LureNoseDepthBlocks` under it); a threat scares it off the lure (it
   shuns lures `FishScaredOffLureSeconds`); hooked (`Hook`), it ignores threats and thrashes in a loop about the lure; a lost
   fight spooks it (`Spook`: it flees the angler and shuns lures), a catch removes it at once (`Land`). See "Fishing" in
   `player-systems.md`.

@@ -44,16 +44,17 @@ public static class FishingConfig
 
     // --- Attraction and the bite (FishingLure, FishingManager) ---
     // A lure that has floated LureSettleSeconds draws fish: every AttractIntervalSeconds the nearest calm fish within
-    // LureRangeBlocks (times the bait's range) that no lure draws yet turns toward it, swimming at
-    // LureApproachSpeedFactor of its cruise. Within BiteReachBlocks of the lure (across; BiteReachUpDownBlocks up or
+    // LureRangeBlocks across (times the bait's range) and LureDepthBlocks up or down that no lure draws yet turns toward
+    // it, swimming at LureApproachSpeedFactor of its cruise, up from the bed as well. Within BiteReachBlocks of the lure (across; BiteReachUpDownBlocks up or
     // down) a drawn fish bites with
     // BiteChancePerSecond (times the bait's bite) each second; a bitten lure is the one fish's alone. A fish that has
-    // nosed about for LureLoseInterestSeconds without biting swims off, shunning lures for LureShunSeconds. A drawn fish
+    // nosed about there for LureLoseInterestSeconds without biting (or taken as long to get there) swims off, shunning lures for LureShunSeconds. A drawn fish
     // noses LureNoseDepthBlocks under the lure; a hooked one thrashes in a loop HookedThrashBlocks wide about it at
     // HookedThrashHz.
     public const float LureSettleSeconds = 1.2f;
     public const float AttractIntervalSeconds = 1f;
     public const float LureRangeBlocks = 9f;
+    public const float LureDepthBlocks = 24f;
     public const float LureApproachSpeedFactor = 0.8f;
     public const float BiteReachBlocks = 1.1f;
     public const float BiteChancePerSecond = 0.3f;

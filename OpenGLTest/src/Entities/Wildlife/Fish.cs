@@ -281,7 +281,7 @@ public sealed class Fish : AquaticAnimal
             deltaTime, chunks);
     }
 
-    // Drawn, it noses up under the lure; hooked, it thrashes in a loop about it, tugging the line
+    // Drawn, it leaves its cruising height over the bed (chasing) and noses up under the lure; hooked, it thrashes in a loop about it, tugging the line
     private void SwimToLure(Vector3 lure, float deltaTime, ChunkManager chunks)
     {
         Darting = _hooked;
@@ -291,6 +291,6 @@ public sealed class Fish : AquaticAnimal
             var t = AgeSeconds * FishingConfig.HookedThrashHz * MathF.Tau;
             goal += new Vector3(MathF.Sin(t), 0f, MathF.Cos(t * 0.7f)) * FishingConfig.HookedThrashBlocks;
         }
-        Swim(goal, chasing: _hooked, _hooked ? 1f : FishingConfig.LureApproachSpeedFactor, deltaTime, chunks);
+        Swim(goal, chasing: true, _hooked ? 1f : FishingConfig.LureApproachSpeedFactor, deltaTime, chunks);
     }
 }

@@ -19,8 +19,12 @@ internal sealed class FishingSession(PlayerContext angler)
     /// <summary>The fish the lure draws, or has hooked while <see cref="Game"/> runs.</summary>
     public Fish? Drawn { get; set; }
 
-    /// <summary>Seconds <see cref="Drawn"/> has nosed about the lure without biting.</summary>
+    /// <summary>Seconds <see cref="Drawn"/> has been on its way to the lure or, once there (<see cref="DrawnClose"/>),
+    /// nosed about it without biting.</summary>
     public float DrawnSeconds { get; set; }
+
+    /// <summary>Whether <see cref="Drawn"/> has reached the lure.</summary>
+    public bool DrawnClose { get; set; }
 
     /// <summary>Seconds until the lure next looks for a fish to draw.</summary>
     public float AttractIn { get; set; }

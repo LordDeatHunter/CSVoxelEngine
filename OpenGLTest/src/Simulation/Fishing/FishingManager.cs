@@ -167,12 +167,19 @@ public sealed class FishingManager(Action<PlayerContext>? inventoryChanged = nul
             }
             fish.DrawTo(lure.Position);
             session.DrawnSeconds += deltaTime;
+            var close = InBiteReach(fish.Position, lure.Position);
+            // Its patience starts at the lure, however long the way up was
+            if (close && !session.DrawnClose)
+            {
+                session.DrawnClose = true;
+                session.DrawnSeconds = 0f;
+            }
             if (session.DrawnSeconds > FishingConfig.LureLoseInterestSeconds)
             {
                 LetGo(session);
                 return;
             }
-            if (InBiteReach(fish.Position, lure.Position)
+            if (close
                 && _random.NextDouble() < FishingConfig.BiteChancePerSecond * (bait?.Bite ?? 1f) * deltaTime)
                 Bite(session, lure, fish);
             return;
@@ -186,6 +193,7 @@ public sealed class FishingManager(Action<PlayerContext>? inventoryChanged = nul
         nearest.DrawTo(lure.Position);
         session.Drawn = nearest;
         session.DrawnSeconds = 0f;
+        session.DrawnClose = false;
     }
 
     /// <summary>Whether a fish at <paramref name="fish"/> is close enough to bite the lure at <paramref name="lure"/>.</summary>
@@ -196,6 +204,7 @@ public sealed class FishingManager(Action<PlayerContext>? inventoryChanged = nul
                && MathF.Abs(fish.Y - lure.Y) <= FishingConfig.BiteReachUpDownBlocks;
     }
 
+    // The nearest within range across the water, however deep it swims under the lure (to LureDepthBlocks)
     private static Fish? NearestCalmFish(IReadOnlyList<Animal> wildlife, Vector3 at, float range)
     {
         Fish? best = null;
@@ -203,7 +212,8 @@ public sealed class FishingManager(Action<PlayerContext>? inventoryChanged = nul
         foreach (var animal in wildlife)
         {
             if (animal is not Fish { TakesLure: true } fish) continue;
-            var squared = Vector3.DistanceSquared(fish.Position, at);
+            if (MathF.Abs(fish.Position.Y - at.Y) > FishingConfig.LureDepthBlocks) continue;
+            var squared = new Vector2(fish.Position.X - at.X, fish.Position.Z - at.Z).LengthSquared();
             if (squared > bestSquared) continue;
             best = fish;
             bestSquared = squared;
