@@ -192,6 +192,7 @@ public static class ContentRegistry
         RailModels.Load(assetsRoot);
         StatueModel.Load(assetsRoot);
         LookLoader.Load(assetsRoot);
+        ScarLoader.Load(assetsRoot);
         TreeSpeciesLoader.LoadTreeSpecies(Path.Combine(assetsRoot, "data", "trees"));
         StatusEffectLoader.LoadEffects(Path.Combine(assetsRoot, "data", "effects"));
         SpellPartLoader.LoadSpellParts(Path.Combine(assetsRoot, "data", "spell"));

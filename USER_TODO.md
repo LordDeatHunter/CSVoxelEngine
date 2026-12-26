@@ -810,6 +810,10 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   layout), `../player/nose/<id>.bbmodel` with `<id>.png` (the shadow under it) and `../player/ears/<id>.bbmodel` (skins embedded,
   5 texels a unit), all from `tools/generate-player-faces.py`. Keep: grays for the skin color, pure blues for the iris and the
   lips, everything else off gray; the group `Head` at 0, 22, 0; a nose's bridge within z -4.2 and its underside near y 24.5.
+- [ ] **Player scars** — `../player/scars/<id>.png` (paints in the body skin's layout, 224x176), from
+  `tools/generate-player-scars.py`. Keep: opaque grays only (160 is the skin color itself); a scar of one side on that side; a
+  texel of plain skin between scars of different places (`ScarTests`); nothing in the top seven rows of a forearm or shin, which
+  are drawn again on the joint.
 - [ ] **Player eyewear** â€” `../player/eyewear/<id>.bbmodel` (skins embedded, 5 texels a unit), from
   `tools/generate-player-eyewear.py`. Keep: grays for the frame or cloth, pure blues for the accent (lenses, strap, chain),
   everything else off gray; lenses as single sheets with their see-through alpha (above 0.1); the group `Head` at 0, 22, 0;
