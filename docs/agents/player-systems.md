@@ -1215,6 +1215,7 @@ build does not have is kept but shown as the slot's default.
   (`SkirtMesh`), and every pass that draws a body calls `PlayerFigure.Drape(model, pitch)` first; it uploads only when the pose
   changed. The cloth bends at its vertices, so give it rows about every 2 units (one at the knee, y 6) and a column at x = 0, keep
   its front and back flat out to |x| 3.4, and at least 0.4 off the legs. `SkirtTests` moves every skirt through every kind of
-  movement and checks that no leg crosses the cloth; `visual-examples/player-pants.json` films them.
+  movement and checks that no leg crosses the cloth; `visual-examples/player-pants.json`
+  and `player-skirt-swim.json` film them.
 - `visual-examples/player-look.json` films several looks side by side: its `standin` steps take an `index` and a `look`, and
   `character` sets the local player's look for the run. `PlayerLookTests` checks every style against the body.

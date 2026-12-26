@@ -1,8 +1,9 @@
 {
   // Every pants and skirt style of the character (assets/data/look/pants): a lineup of stand-ins in front of the sky, front
-  // and back, in colors, near-black and near-white, then the skirts on the local player in the open desert at (384, 0) (see
-  // camel.json): walking, running, crouching, jumping, falling, on a rope, in first person and riding a camel. Shots land in
-  // visual/player-pants/. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/player-pants.json.
+  // and back, in colors, near-black and near-white, and in bronze leg armor (no skirt nor belt may show), then the skirts on
+  // the local player in the open desert at (384, 0) (see camel.json): walking, running, crouching, jumping, falling, in first
+  // person, on a rope and riding a camel; player-skirt-swim.json has them swimming. Shots land in visual/player-pants/. Run
+  // from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/player-pants.json.
   "steps": [
     {"op": "creative", "on": true},
     {"op": "fly", "on": true},
@@ -112,6 +113,23 @@
     {"op": "teleport", "pos": [389.0, 41.2, 3.3], "yaw": -90, "pitch": -7},
     {"op": "wait", "seconds": 0.3},
     {"op": "screenshot", "name": "light_back_b", "hideHud": true},
+    {"op": "standin", "index": 0, "pos": [382.0, 41.7, 0.5], "yaw": 60, "look": {"pants": "skirt", "pantsColor": "#FF30C0", "shirtColor": "#D8D0C0"}, "wear": ["item/bronze_pants"]},
+    {"op": "standin", "index": 1, "pos": [383.0, 41.7, 0.5], "yaw": 60, "look": {"pants": "pleated_skirt", "pantsColor": "#FF30C0", "shirtColor": "#D8D0C0"}, "wear": ["item/bronze_pants"]},
+    {"op": "standin", "index": 2, "pos": [384.0, 41.7, 0.5], "yaw": 60, "look": {"pants": "kilt", "pantsColor": "#FF30C0", "shirtColor": "#D8D0C0"}, "wear": ["item/bronze_pants"]},
+    {"op": "standin", "index": 3, "pos": [385.0, 41.7, 0.5], "yaw": 60, "look": {"pants": "ruffled_skirt", "pantsColor": "#FF30C0", "shirtColor": "#D8D0C0"}, "wear": ["item/bronze_pants"]},
+    {"op": "standin", "index": 4, "pos": [386.0, 41.7, 0.5], "yaw": 60, "look": {"pants": "long_skirt", "pantsColor": "#FF30C0", "shirtColor": "#D8D0C0"}, "wear": ["item/bronze_pants"]},
+    {"op": "standin", "index": 5, "pos": [387.0, 41.7, 0.5], "yaw": 60, "look": {"pants": "jeans", "pantsColor": "#FF30C0", "shirtColor": "#D8D0C0"}, "wear": ["item/bronze_pants"]},
+    {"op": "standin", "index": 6, "pos": [388.0, 41.7, 0.5], "yaw": 60, "look": {"pants": "trousers", "pantsColor": "#FF30C0", "shirtColor": "#D8D0C0"}, "wear": ["item/bronze_pants"]},
+    {"op": "standin", "index": 7, "pos": [389.0, 41.7, 0.5], "yaw": 60, "look": {"pants": "cargo", "pantsColor": "#FF30C0", "shirtColor": "#D8D0C0"}, "wear": ["item/bronze_pants"]},
+    {"op": "standin", "index": 8, "pos": [390.0, 41.7, 0.5], "yaw": 60, "look": {"pants": "baggy", "pantsColor": "#FF30C0", "shirtColor": "#D8D0C0"}, "wear": ["item/bronze_pants"]},
+    {"op": "standin", "index": 9, "pos": [391.0, 41.7, 0.5], "yaw": 60, "look": {"pants": "shorts", "pantsColor": "#FF30C0", "shirtColor": "#D8D0C0"}, "wear": ["item/bronze_pants"]},
+    {"op": "wait", "seconds": 1.0},
+    {"op": "teleport", "pos": [384.0, 41.2, 3.3], "yaw": -90, "pitch": -7},
+    {"op": "wait", "seconds": 0.3},
+    {"op": "screenshot", "name": "armor_a", "hideHud": true},
+    {"op": "teleport", "pos": [389.0, 41.2, 3.3], "yaw": -90, "pitch": -7},
+    {"op": "wait", "seconds": 0.3},
+    {"op": "screenshot", "name": "armor_b", "hideHud": true},
     {"op": "fly", "on": false},
     {"op": "teleport", "pos": [386.5, 12.5, 1.5], "yaw": -90, "pitch": -14},
     {"op": "wait", "seconds": 1.5},
