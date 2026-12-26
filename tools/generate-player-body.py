@@ -112,8 +112,9 @@ class Body:
         low, high = rings[0], rings[-1]
         self.solid(part, name, [(low[1] + low[2]) / 2, (low[0] + high[0]) / 2, (low[3] + low[4]) / 2], faces)
 
-    def rounded(self, part, name, x0, x1, half, foot, bottom=None):
-        """A segment whose top is an eight-sided joint head about the pivot; foot: (y, x0, x1, half) of its lower end."""
+    def rounded(self, part, name, x0, x1, half, foot, bottom=None, crown=0.0):
+        """A segment whose top is an eight-sided joint head about the pivot; foot: (y, x0, x1, half) of its lower end, crown:
+        how much lower the head's top lies than a true circle's."""
         y, a0, a1, tip = foot
         pivot = PIVOTS[part][1]
         k = half * math.tan(math.pi / 8)
@@ -122,7 +123,8 @@ class Body:
             faces.append([(p, uv(part, side, p)) for p in ((a0, y, s * tip), (x0, pivot, s * half), (x1, pivot, s * half),
                                                            (a1, y, s * tip))])
             # Round the head the rows run back down from the joint, so what is painted there closes over it
-            arc, run = [(pivot, half), (pivot + k, half), (pivot + half, k), (pivot + half, 0)], 0
+            top = half - crown
+            arc, run = [(pivot, half), (pivot + k, half), (pivot + top, k), (pivot + top, 0)], 0
             for (h0, z0), (h1, z1) in zip(arc, arc[1:]):
                 length = math.hypot(h1 - h0, z1 - z0)
                 strip = [((x0, h0, s * z0), run), ((x0, h1, s * z1), run + length), ((x1, h1, s * z1), run + length),
@@ -131,7 +133,7 @@ class Body:
                 run += length
         for side, x, a in (("west", x0, a0), ("east", x1, a1)):
             faces.append([(p, uv(part, side, p)) for p in ((a, y, -tip), (x, pivot, -half), (x, pivot, half), (a, y, tip))])
-            for h0, z0, h1, z1 in ((0, half, k, half), (k, half, half, k)):
+            for h0, z0, h1, z1 in ((0, half, k, half), (k, half, half - crown, k)):
                 strip = ((x, pivot + h0, -z0), (x, pivot + h1, -z1), (x, pivot + h1, z1), (x, pivot + h0, z0))
                 faces.append([(p, uv(part, side, p, (p[1] - pivot) * TEXELS)) for p in strip])
         if bottom:
@@ -146,13 +148,13 @@ def facing(sign, near, far):
 
 def torso(body):
     body.rings("Torso", "Torso", [
-        (12, -3.9, 3.9, -1.92, 1.92), (15.5, -3.85, 3.85, -1.88, 1.88), (19, -3.92, 3.92, -2, 2), (21.9, -3.92, 3.92, -1.95, 1.95),
+        (12.1, -3.9, 3.9, -1.92, 1.92), (15.5, -3.85, 3.85, -1.88, 1.88), (19, -3.92, 3.92, -2, 2), (21.9, -3.92, 3.92, -1.95, 1.95),
     ], top="up", bottom="down")
 
 
 def head(body):
     body.rings("Head", "Head", [
-        (22, -3.25, 3.25, -3.3, 3.25), (23.6, -3.4, 3.4, -3.4, 3.4), (28.8, -3.4, 3.4, -3.4, 3.4),
+        (22, -3.25, 3.25, -3.3, 3.25), (23.6, -3.4, 3.4, -3.4, 3.31), (28.8, -3.4, 3.4, -3.4, 3.31),
     ], top="up", bottom="down")
     # The neck: half a ball about the head's pivot, seen only while the head is tilted
     faces, levels = [], [(22, 1.84), (21.1, 1.7), (20.4, 1.05)]
@@ -200,33 +202,37 @@ def arm(body, side, sign):
     part = "UpperArm" + side
     x0, x1 = facing(sign, 4.0, 7.2)
     s0, s1 = facing(sign, 4.0, 6.75)
-    body.rings(part, "Upper arm", [(15.2, x0, x1, -1.6, 1.6), (20.75, x0, x1, -1.6, 1.6), (21.2, s0, s1, -1.5, 1.5)],
+    body.rings(part, "Upper arm", [(15.2, x0, x1, -1.6, 1.6), (20.75, x0, x1, -1.6, 1.6), (21.15, s0, s1, -1.5, 1.5)],
                top="up", bottom="down")
     part = "Forearm" + side
     body.rounded(part, "Forearm", *facing(sign, 4.06, 7.14), 1.54, (11.1, *facing(sign, 4.14, 7.06), 1.46))
     x0, x1 = facing(sign, 4.06, 7.14)
     n0, n1 = facing(sign, 4.2, 7.0)
-    body.rings(part, "Hand", [(9.2, n0, n1, -1.45, 1.5), (9.7, x0, x1, -1.5, 1.6), (11.0, x0, x1, -1.5, 1.6),
+    body.rings(part, "Hand", [(9.2, n0, n1, -1.45, 1.5), (9.7, x0, x1, -1.46, 1.56), (11.0, x0, x1, -1.46, 1.56),
                               (11.3, n0, n1, -1.45, 1.46)], top="up", bottom="down")
     # The thumb lies along the front of the fist, on the body's side
     x0, x1 = facing(sign, 4.3, 5.35)
     t0, t1 = facing(sign, 4.4, 5.15)
-    body.rings(part, "Thumb", [(9.85, t0, t1, -1.66, -1.4), (10.15, x0, x1, -1.73, -1.4), (11.2, x0, x1, -1.73, -1.4)],
+    body.rings(part, "Thumb", [(9.85, t0, t1, -1.62, -1.4), (10.15, x0, x1, -1.69, -1.4), (11.2, x0, x1, -1.69, -1.4)],
                top="north", bottom="north")
 
 
 def leg(body, side, sign):
     part = "Thigh" + side
-    body.rounded(part, "Thigh", *facing(sign, 0.05, 3.2), 1.6, (6, *facing(sign, 0.05, 3.2), 1.6), bottom="down")
+    # Turned toward each other the legs overlap: the two thighs begin and end at different heights
+    low = 0.06 if sign < 0 else 0
+    body.rounded(part, "Thigh", *facing(sign, 0.1, 3.14), 1.6, (6.05 + low, *facing(sign, 0.1, 3.14), 1.6), bottom="down",
+                 crown=low)
     part = "Shin" + side
-    body.rounded(part, "Shin", *facing(sign, 0.11, 3.14), 1.54, (1.0, *facing(sign, 0.14, 3.08), 1.46))
+    body.rounded(part, "Shin", *facing(sign, 0.15, 3.08), 1.54, (1.0, *facing(sign, 0.15, 3.08), 1.46))
     foot(body, part, sign)
 
 
 def foot(body, part, sign):
     x0, x1 = facing(sign, 0.08, 3.16)
     t0, t1 = facing(sign, 0.2, 3.04)
-    heel, toe, top, tip = 1.58, -2.1, 1.55, 0.95
+    # The sole is a hair off the ground: every boot's lies there
+    sole, heel, toe, top, tip = 0.06, 1.58, -2.1, 1.55, 0.95
     lo, hi = BOXES[part]
 
     def side_uv(face, p):
@@ -234,19 +240,20 @@ def foot(body, part, sign):
         squeezed = lo[2] + (p[2] - toe) / (heel - toe) * (hi[2] - lo[2])
         return uv(part, face, (p[0], p[1], squeezed))
 
-    faces = [[(p, uv(part, "north", p)) for p in ((t0, 0, toe), (t0, tip, toe), (t1, tip, toe), (t1, 0, toe))],
+    faces = [[(p, uv(part, "north", p)) for p in ((t0, sole, toe), (t0, tip, toe), (t1, tip, toe), (t1, sole, toe))],
              [(p, uv(part, "north", p)) for p in ((t0, tip, toe), (x0, top, -1.35), (x1, top, -1.35), (t1, tip, toe))],
-             [(p, uv(part, "south", p)) for p in ((x0, 0, heel), (x0, top, heel), (x1, top, heel), (x1, 0, heel))],
+             [(p, uv(part, "south", p)) for p in ((x0, sole, heel), (x0, top, heel), (x1, top, heel), (x1, sole, heel))],
              [(p, uv(part, "north", (p[0], top + 0.2, 0))) for p in ((x0, top, -1.35), (x0, top, heel), (x1, top, heel),
                                                                      (x1, top, -1.35))]]
     down = []
     for x, z in ((t0, toe), (x0, -1.35), (x0, heel), (x1, heel), (x1, -1.35), (t1, toe)):
         squeezed = lo[2] + (z - toe) / (heel - toe) * (hi[2] - lo[2])
-        down.append(((x, 0, z), uv(part, "down", (x, 0, squeezed))))
+        down.append(((x, sole, z), uv(part, "down", (x, 0, squeezed))))
     faces += [[down[0], down[1], down[4], down[5]], [down[1], down[2], down[3], down[4]]]
     for face, x, t in (("west", x0, t0), ("east", x1, t1)):
-        faces.append([(p, side_uv(face, p)) for p in ((x, 0, -1.35), (x, top, -1.35), (x, top, heel), (x, 0, heel))])
-        faces.append([(p, side_uv(face, p)) for p in ((t, 0, toe), (t, tip, toe), (x, top, -1.35), (x, 0, -1.35))])
+        faces.append([(p, side_uv(face, p)) for p in ((x, sole, -1.35), (x, top, -1.35), (x, top, heel),
+                                                     (x, sole, heel))])
+        faces.append([(p, side_uv(face, p)) for p in ((t, sole, toe), (t, tip, toe), (x, top, -1.35), (x, sole, -1.35))])
     body.solid(part, "Foot", ((x0 + x1) / 2, 0.6, 0), faces)
 
 
@@ -417,8 +424,9 @@ def body_ink(part, side, seed):
             return step(SHORTS, 1 if y < 8.7 else 3, value * 0.8 + fold, 1 if y < 8.7 else 2)
         if part.startswith("Thigh") and y > 8.0:
             value -= 1
-        if part.startswith("UpperArm") and side == "down" or part.startswith("Thigh") and side == "down":
-            value -= 1
+        if part.startswith(("UpperArm", "Thigh")) and side == "down":
+            # Its rim is all that shows, at a bent joint: in the shade of the limb around it
+            return SKIN[BASE]
         return step(SKIN, BASE, value, 3)
     return ink
 

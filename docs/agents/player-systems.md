@@ -1206,5 +1206,16 @@ build does not have is kept but shown as the slot's default.
   `LookSkin.Paint` plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
   part's body, layers and armor with one matrix in every pass, shadows and the mirror included. Worn armor hides the hair and
   clothes models of the parts it covers (`PlayerFigure.Shows`), never a beard.
+- **The body** (`player.bbmodel` and `skin.png`, both written by `tools/generate-player-body.py`; change the script, never the
+  files): the forearm, the shin and the thigh end in an eight-sided head about their own pivot that turns inside the part above,
+  and every lower segment is a hair (0.06 units) narrower than the upper one, so a joint stays closed at any bend and no two
+  parts share a plane (`PlayerBodyTests` samples the poses for it; an elbow of two equal boxes flickers). The neck is a half
+  ball under the head for the same reason, seen while the head tilts. Each original box face keeps its rectangle in the skin,
+  since the clothes are painted in that layout: a joint head folds back over the rows next to the joint, a foot squeezes its
+  sides into the shin's, and only the nose and the ears have texels of their own (x 100..136, y 76..88). A texture edge stays a
+  hair inside its rectangle. The skin wears a painted tank top and shorts, off gray so that they are never tinted, under every
+  shirt and pants. The pivots and the forearm's lowest point (`PlayerModel.HandDepth`) are fixed: poses, held items and armor
+  hang on them; the thumb stays within 1.7 units of the bone, under the gloves.
+- `visual-examples/player-body.json` films the body: its sides, bent elbows, armor, the moves and the first-person view.
 - `visual-examples/player-look.json` films several looks side by side: its `standin` steps take an `index` and a `look`, and
   `character` sets the local player's look for the run. `PlayerLookTests` checks every style against the body.
