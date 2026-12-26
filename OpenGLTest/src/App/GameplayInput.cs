@@ -615,6 +615,12 @@ internal sealed class GameplayInput
                     if (rightPressed) CompassPanel.Open(w);
                     break;
                 }
+                // And a clock the same way, for its other face
+                if ((w.Camera.IsSneaking || CtrlHeld) && ClockInput.HoldsClock(w) && !saddleClick)
+                {
+                    if (rightPressed) ClockInput.SwitchFace();
+                    break;
+                }
                 FrameProfiler.Begin(ProfileSection.UsePlace);
                 // A timed use (use.seconds) charges instead of firing on the click, and runs only
                 // when the hold completes, but only once no block under the crosshair claimed the click

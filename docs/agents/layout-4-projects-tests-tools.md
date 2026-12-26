@@ -639,6 +639,8 @@ tools/                                # asset generators: models, animation clip
   generate-garden-channel-art.py      # placeholder tiles and the block models of the root channels, spring, basin and planter; USER_TODO.md; --check
   generate-garden-key-art.py          # placeholder small key skin and HUD icon of the Lost Garden; USER_TODO.md
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
+  generate-dial-sprites.py            # the clock (hands, sun and moon disc) and compass sheets; the cases' brushed grain is
+                                      #   dial-src/grain.png, noise from Pixel Composer (dial-src/build-grain.py)
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue
                                       #   ramp with partial alpha (frost streaks more opaque); listed in USER_TODO.md
@@ -810,8 +812,10 @@ tools/                                # asset generators: models, animation clip
                                       #   assets/data/look/beard entries; refuses faces that lie on each other; USER_TODO.md
   render-model-preview.py             # a preview sheet of a .bbmodel (front, side, three-quarter; any clip at any times) drawn in
                                       #   Python, to look at a generated model without the game
-  generate-player-body.py             # the player's body: player.bbmodel (closed joints, neck, ears, nose, hands, feet) and its
-                                      #   gray skin.png with the face and the underclothes; USER_TODO.md; --check
+  generate-player-body.py             # the player's body: player.bbmodel (closed joints, neck, hands, feet) and its
+                                      #   gray skin.png with the underclothes; USER_TODO.md; --check
+  generate-player-faces.py            # the player's eyes, mouths, noses and ears: paints, models and the data/look entries; refuses faces
+                                      #   that would flicker; USER_TODO.md; --check
   generate-frost-centipede-armor.py   # the ten worn rimesteel_* and centipede_* models under models/armor, pivoted like the player's parts;
                                       #   --preview also writes a dressed body to look at in DevStudio (never commit it); USER_TODO.md
   player_shirt_kit.py                 # what the shirts are made of: cloth painted from folds, ribs and trims, hems, sleeves and plates,

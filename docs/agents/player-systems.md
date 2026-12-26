@@ -8,7 +8,7 @@ is charged, a smooth ring (96 line segments, like the loading spinner; the only 
 with no target), and the hit marker flashes an X at the connecting-hit sites the hit-stop uses (a
 landed punch, slice or sword swing) and on every swing of a tool that cannot mine the aimed block, fading over `HitMarker.Seconds` (`HitMarkerTests`). At the top of the
 screen the **look-at label** shows the targeted block: its name and a small spinning 3D render of
-it, pushed below the compass or clock strip while one is equipped (`TopStripRenderer.DrawLookLabel` and
+it, pushed below the compass bar and the clock's card (which hangs under the bar with both equipped) (`TopStripRenderer.DrawLookLabel` and
 its `LookLabelTop` over `BlockCubeCache`; a staged block shows the model, and with `stageNames` the name, of the stage its
 cell is in), the name in red while the held item cannot mine
 it, and "Unknown" with a flat dark silhouette until its item has been obtained or the block was studied with the Codex
@@ -148,6 +148,12 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   own: `GameSettings.HiddenCompassKinds`, by key, saved with the settings, never sent to a server; the map keeps showing
   what the compass hides. A new dungeon with a `mapIcon` gets its row by itself. `CompassMarkersTests`, `CompassPanelTests`;
   `visual-examples/waypoints.json`.
+- **The clock's faces.** The item's sheet follows the world's time (`ItemAnimationMode.Clock`, `UI/Hud/ClockFace`): an hour
+  and a minute hand in quarter hours, or a sun and moon disc that turns with the sun's own orbit, so its horizon passes the
+  pointer at sunrise and sunset. A right-click with it in the main hand while crouching (Ctrl) switches them
+  (`App/Navigation/ClockInput`). Like the compass's icons the choice is the player's own (`GameSettings.ClockShowsDisc`),
+  never sent to a server: a clock in another player's hand shows the right time on the face the viewer picked. Drops show
+  the sheet's first frame. `ClockTests`; the sheets come from `tools/generate-dial-sprites.py`.
 - **A shared waypoint** is a chat line that carries it (`ChatMessage.Waypoint`; see "Chat" in `multiplayer.md`), drawn as a
   card under "NAME shared a waypoint": its color, name and coordinates and "Click to add". With the chat open, a click on
   the card adds it to the player's own (`WaypointInput.Take`), and a chat line says it was added, was known already (one of
@@ -1218,6 +1224,17 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   y 23.3..24) and the ears left free. What hangs far below the chin (`long`, `braided`) is in a group `Beard`, drawn with the head
   (`PlayerModel.HeadParts`) but turned back against its pitch by `BeardPose`, so it hangs before the chest instead of going
   through it; its pivot is `BeardPose.Hinge`. `stubble` is a see-through paint: a paint covers the skin by its alpha.
+- **The features of the face** (`tools/generate-player-faces.py` writes all four slots; the body's own head is blank). Eyes (shapes
+  and expressions, brows included) and mouths are paints on the head's north face, drawn in the script as texel art: eyes above
+  row 20, mouths from row 21, so a fringe and a beard leave them readable. The iris and the lips are accents; closed eyes and
+  mouths without lips have none. A glint is on the viewer's left in both eyes, all else mirrors unless a style draws its two eyes
+  apart (`wink`, `smug`). A nose is a model on `Head` over a small paint of its shadow: above y 25.4 it stays within z -4.2, where
+  glasses sit, and it ends near y 24.5, over a mustache; only `pointed`, `hooked`, `long` and `clown` come out through a
+  cap's nose guard. Ears are models on `Head`, hidden under head armor: `round` and `small` lie on the head, the others are leaves
+  along a path (`Feature.ear`) that comes out through the hair (the elf and goblin ears through every style, the pointed ones not
+  through an afro). The script refuses faces that lie on each other or on the head, `PlayerLookTests` checks the finished noses and
+  ears again.
+  `visual-examples/player-faces.json` films every style.
 - **Coloring** (`LookTint`): a gray texel (R = G = B) is a shade of the slot's color, gray 160 the color itself, darker its
   shadows (turned a little toward blue), lighter its highlights; a pure blue texel (R = G = 0) is the same in the slot's accent. Any other texel keeps its own color, so the white of an eye, a button or a sole is drawn slightly off gray.
   In a style's paint a pure green texel (R = B = 0) is bare (`LookSkin`): the skin, or the sock on it, shows there through whatever an earlier paint laid
@@ -1270,8 +1287,7 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   parts share a plane (`PlayerBodyTests` samples the poses for it; an elbow of two equal boxes flickers). The neck is a half
   ball under the head for the same reason, seen while the head tilts. Each original box face keeps its rectangle in the skin,
   since the clothes are painted in that layout: a joint head folds back over the rows next to the joint, a foot squeezes its
-  sides into the shin's, and only the nose and the ears have texels of their own (x 100..136, y 76..88). A texture edge stays a
-  hair inside its rectangle. The skin wears a painted tank top and shorts, off gray so that they are never tinted, under every
+  sides into the shin's. A texture edge stays a hair inside its rectangle. The skin wears a painted tank top and shorts, off gray so that they are never tinted, under every
   shirt and pants. The pivots and the forearm's lowest point (`PlayerModel.HandDepth`) are fixed: poses, held items and armor
   hang on them; the thumb stays within 1.7 units of the bone, under the gloves.
 - `visual-examples/player-body.json` films the body: its sides, bent elbows, armor, the moves and the first-person view.

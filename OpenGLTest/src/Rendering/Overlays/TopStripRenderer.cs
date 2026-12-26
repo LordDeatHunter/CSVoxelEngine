@@ -15,7 +15,7 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
-/// The top-center HUD strip: the compass bar, or the held clock's readout in the same panel, and
+/// The top-center HUD strip: the compass bar, the clock's card (under the bar when both are carried), and
 /// the look-at label below it, whose start <see cref="LookLabelTop"/> places under the strip.
 /// Draws through the <see cref="UIRenderer"/> primitives. Render thread only.
 /// </summary>
@@ -25,7 +25,6 @@ internal sealed class TopStripRenderer
     // of the horizon with cardinals every 45 degrees and minor ticks every 15
     private const float CompassTop = 10f;
     private const float CompassWidth = 440f;
-    private const float CompassHeight = 42f;
     private const float CompassSidePad = 14f;
     private const float CompassHalfSpan = 60f;
     private const float CompassTickStep = 15f;
@@ -33,12 +32,17 @@ internal sealed class TopStripRenderer
     private const float CompassReadoutTop = 2f;
     private const float CompassTickTop = 20f;
     private const float CompassCoordsGap = 4f;
-    // The compass's own strip is taller than the clock's by the row of icons under the cardinals
+    // Room for the readout, the cardinals and the row of icons under them
     private const float CompassStripHeight = 68f;
     private const float CompassIconSize = 24f;
     private const float CompassIconCenter = 52f;
     // Degrees from the window's ends over which an icon fades out
     private const float CompassIconFade = 5f;
+    // The clock's card: its line of text with the same air above and below, and its gap to the compass over it
+    private const float ClockPadX = 16f;
+    private const float ClockPadY = 9f;
+    private const float ClockHeight = TextSize.Body + ClockPadY * 2f;
+    private const float ClockGap = 6f;
     private static readonly Rgba CompassNorth = new(255, 92, 92);
     private static readonly Rgba CompassTick = Rgba.Gray(0.75f, 0.9f);
 
@@ -184,19 +188,23 @@ internal sealed class TopStripRenderer
     }
 
     /// <summary>
-    /// The y the look-at label's layout starts at: below the compass or the clock while either
-    /// occupies the top-center strip, the compass as low as its coordinates line when one is
-    /// shown, and the strip's own top margin with neither — so equipping the compass pushes the
-    /// label down instead of overlapping it. The compass wins when both are equipped, like the
-    /// draw itself, and a clock has no coordinates line.
+    /// The y the look-at label's layout starts at: below everything the top-center strip shows (the compass, its
+    /// coordinates line, the clock's card), and the strip's own top margin with none of it, so equipping either pushes
+    /// the label down instead of overlapping it. A clock alone has no coordinates line.
     /// </summary>
     internal static float LookLabelTop(bool compass, bool clock, bool coordinates)
     {
-        if (compass)
-            return CompassTop + CompassStripHeight
-                + (coordinates ? CompassCoordsGap + TextSize.Body : 0f) + LookLabelTopGap;
-        return clock ? CompassTop + CompassHeight + LookLabelTopGap : CompassTop;
+        if (clock) return ClockTop(compass, coordinates) + ClockHeight + LookLabelTopGap;
+        return compass ? CompassBottom(coordinates) + LookLabelTopGap : CompassTop;
     }
+
+    /// <summary>The y of the clock's card: the strip's own top, or under the compass and its coordinates line.</summary>
+    internal static float ClockTop(bool compass, bool coordinates) =>
+        compass ? CompassBottom(coordinates) + ClockGap : CompassTop;
+
+    // Where the compass ends, its coordinates line included when one is shown
+    private static float CompassBottom(bool coordinates) =>
+        CompassTop + CompassStripHeight + (coordinates ? CompassCoordsGap + TextSize.Body : 0f);
 
     // The look-at label: its cube's size and tilt, the spinning cube's largest screen half-height
     // (its layout anchor), the gap below the top HUD strip and the gap from the cube to the name
@@ -226,24 +234,22 @@ internal sealed class TopStripRenderer
     private readonly List<string> _wrapScratch = [];
 
     /// <summary>
-    /// The held clock's readout: the same top-center panel the compass uses, showing the day
-    /// number and the time of day (see <see cref="Clock"/>). Drawn only while the clock is in
-    /// the hotbar, like the compass.
+    /// The clock's readout: a card as wide as its text, showing the day number and the time of day (see
+    /// <see cref="Clock"/>), its top edge at <paramref name="top"/> (<see cref="ClockTop"/>). Drawn only while the clock
+    /// is in the hotbar, like the compass.
     /// </summary>
-    internal void DrawClock(int day, string timeOfDay)
+    internal void DrawClock(int day, string timeOfDay, float top)
     {
-        var cx = _ui.ScreenSize.X * 0.5f;
-        DrawStripPanel(cx, CompassHeight);
-        _ui.DrawTextCentered($"Day {day}   {timeOfDay}", cx, CompassTop + CompassReadoutTop,
-            _ui.CountScale, Rgba.White);
+        var center = new Vector2(_ui.ScreenSize.X * 0.5f, top + ClockHeight * 0.5f);
+        // Sized by a fixed time, so the card does not breathe as the digits change
+        var width = _ui.TextWidth($"Day {day}   00:00", _ui.CountScale) + ClockPadX * 2f;
+        DrawCard(center, new Vector2(MathF.Round(width), ClockHeight));
+        _ui.DrawTextMiddle($"Day {day}   {timeOfDay}", center, _ui.CountScale, Rgba.White);
     }
 
-    // The top-center strip's bevel card, shared by the compass and the clock
-    private void DrawStripPanel(float centerX, float height)
-    {
-        _ui.Bevel.Draw(new UiRect(new Vector2(centerX, CompassTop + height * 0.5f),
-            new Vector2(CompassWidth, height)), Bevels.Panel with { Chamfer = 1 });
-    }
+    // The strip's bevel card, shared by the compass and the clock
+    private void DrawCard(Vector2 center, Vector2 size) =>
+        _ui.Bevel.Draw(new UiRect(center, size), Bevels.Panel with { Chamfer = 1 });
 
     /// <summary>
     /// RPG-style compass: a translucent bar across the top center showing a 120-degree
@@ -262,7 +268,7 @@ internal sealed class TopStripRenderer
         var cx = _ui.ScreenSize.X * 0.5f;
         var halfInner = CompassWidth * 0.5f - CompassSidePad;
 
-        DrawStripPanel(cx, CompassStripHeight);
+        DrawCard(new Vector2(cx, CompassTop + CompassStripHeight * 0.5f), new Vector2(CompassWidth, CompassStripHeight));
 
         var readout = _ui.TextCache.CompassReadout(heading);
         _ui.DrawTextCentered(readout, cx, CompassTop + CompassReadoutTop, _ui.CountScale, Rgba.White);

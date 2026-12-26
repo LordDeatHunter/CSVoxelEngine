@@ -14,6 +14,7 @@ using VoxelEngine.Player.Posing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.UI;
+using VoxelEngine.UI.Hud;
 
 namespace VoxelEngine.Rendering.Actors;
 
@@ -218,7 +219,9 @@ internal sealed class PlayerPasses : IDisposable
         var crucible = !offhand && item is CrucibleItem;
         var lip = Vector3.Zero;
         if (crucible) model = PourPose.Tipped(model, remote.Model.PourTarget, remote.Model.Pour.Tip(), out lip);
-        if (DrawItemSprite(item, 0, model, viewProj, light, inHand: true, remote.Model.BlossomOpen)
+        // A clock or compass in another player's hand shows its own moment too
+        var frame = item.FrameAt(0f, Compass.HeadingFromYaw(remote.Yaw));
+        if (DrawItemSprite(item, frame, model, viewProj, light, inHand: true, remote.Model.BlossomOpen)
             && item.Bow is { } bow)
             DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
         if (crucible)

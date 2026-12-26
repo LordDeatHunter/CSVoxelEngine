@@ -108,6 +108,29 @@ public sealed class GameSettingsTests
     }
 
     [Fact]
+    public void TheClocksFaceRoundTrips()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".json");
+        try
+        {
+            GameSettings.ResetToDefaults();
+            GameSettings.ClockShowsDisc = !GameSettings.ClockShowsDisc;
+            var picked = GameSettings.ClockShowsDisc;
+            GameSettings.Save(path);
+
+            GameSettings.ResetToDefaults();
+            Assert.NotEqual(picked, GameSettings.ClockShowsDisc);
+            GameSettings.Load(path);
+            Assert.Equal(picked, GameSettings.ClockShowsDisc);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            GameSettings.ResetToDefaults();
+        }
+    }
+
+    [Fact]
     public void TheHiddenCompassKindsRoundTripAndAFileWithoutThemHidesNoMore()
     {
         var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".json");

@@ -21,6 +21,8 @@ public enum ItemAnimationMode
     Heading,
     /// <summary>Frames slide by at <see cref="Item.AnimationFps"/>.</summary>
     Loop,
+    /// <summary>Frame follows the world's time of day on the face the player picked (<see cref="ClockFace"/>).</summary>
+    Clock,
 }
 
 /// <summary>
@@ -440,6 +442,7 @@ public abstract class Item
     {
         ItemAnimationMode.Heading => Compass.HeadingFrame(headingDegrees, FrameCount),
         ItemAnimationMode.Loop => LoopFrame(timeSeconds, AnimationFps, FrameCount),
+        ItemAnimationMode.Clock => ClockFace.CurrentFrame(),
         _ => 0,
     };
 

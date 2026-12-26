@@ -18,7 +18,7 @@ public static class LookSkin
     /// <summary>The body texture of <paramref name="look"/>, the size of the <paramref name="body"/>'s own skin.</summary>
     public static byte[] Paint(PlayerRig body, PlayerLook look)
     {
-        var bare = LookTint.Apply(body.TexturePixels, LookStyles.ColorOf(look, LookColor.Skin), LookStyles.ColorOf(look, LookColor.Eyes));
+        var bare = LookTint.Apply(body.TexturePixels, LookStyles.ColorOf(look, LookColor.Skin));
         LayStyle(body, look, LookSlot.Socks, (byte[])bare.Clone(), bare);
         var skin = (byte[])bare.Clone();
         foreach (var slot in PaintOrder) LayStyle(body, look, slot, bare, skin);

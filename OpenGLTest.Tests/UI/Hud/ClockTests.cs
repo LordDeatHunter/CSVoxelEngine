@@ -1,3 +1,4 @@
+using System;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.UI.Hud;
 using Xunit;
@@ -50,6 +51,32 @@ public sealed class ClockTests
         Assert.InRange(up, Day * SkyConfig.DaylightShare - 2.0, Day * SkyConfig.DaylightShare + 2.0);
         Assert.InRange(DayCycle.SunDirection(DayCycle.NoonTime - DayCycle.DaylightSeconds * 0.5).Y, -0.01f, 0.01f);
         Assert.InRange(DayCycle.SunDirection(DayCycle.NoonTime + DayCycle.DaylightSeconds * 0.5).Y, -0.01f, 0.01f);
+    }
+
+    [Fact]
+    public void TheHandsPointAtTheReadoutTwiceADay()
+    {
+        for (var t = 1.0; t < Day; t += 13.0)
+        {
+            var parts = Clock.Readout(t).Split(':');
+            var quarters = int.Parse(parts[0]) % 12 * 4 + int.Parse(parts[1]) / 15;
+            Assert.Equal(quarters, ClockFace.HandFrame(t));
+            Assert.Equal(ClockFace.HandFrame(t), ClockFace.HandFrame(t + Day * 0.5));
+        }
+    }
+
+    [Fact]
+    public void TheDiscHasTheSunAtThePointerWhileItIsUp()
+    {
+        Assert.Equal(ClockFace.HandFrames, ClockFace.DiscFrame(DayCycle.NoonTime));
+        for (var t = 0.0; t < Day; t += 13.0)
+        {
+            var frame = ClockFace.DiscFrame(t);
+            Assert.InRange(frame, ClockFace.HandFrames, ClockFace.HandFrames + ClockFace.DiscFrames - 1);
+            // How high the drawn sun stands agrees with the real one, up to the half frame it is rounded by
+            var turn = (frame - ClockFace.HandFrames) * Math.Tau / ClockFace.DiscFrames;
+            Assert.Equal(Math.Sin(DayCycle.OrbitAngle(t)), Math.Cos(turn), Math.PI / ClockFace.DiscFrames + 0.001);
+        }
     }
 
     [Fact]

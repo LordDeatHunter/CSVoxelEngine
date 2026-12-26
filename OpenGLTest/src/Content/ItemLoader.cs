@@ -16,6 +16,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Player.Climate;
 using VoxelEngine.Simulation.Maps;
+using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Content;
@@ -723,9 +724,14 @@ internal static class ItemLoader
         {
             "heading" => ItemAnimationMode.Heading,
             "loop" => ItemAnimationMode.Loop,
+            "clock" => ItemAnimationMode.Clock,
             _ => throw new InvalidOperationException(
-                $"Item '{path}' has spritesheet.mode '{sheet.Mode}'; expected heading or loop."),
+                $"Item '{path}' has spritesheet.mode '{sheet.Mode}'; expected heading, loop or clock."),
         };
+        const int clockFrames = ClockFace.HandFrames + ClockFace.DiscFrames;
+        if (mode == ItemAnimationMode.Clock && frames != clockFrames)
+            throw new InvalidOperationException(
+                $"Item '{path}' has {frames} spritesheet frames; a clock needs {clockFrames}.");
         var fps = sheet.Fps ?? 8f;
         if (!float.IsFinite(fps) || fps <= 0f)
             throw new InvalidOperationException(
