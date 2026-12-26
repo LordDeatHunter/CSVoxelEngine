@@ -304,7 +304,7 @@ uses, and every sprite's ramp is five fixed swatches around it (`ramp`).
 
 **Aspect icons.** `assets/textures/arcana/aspects/<name>.png`, 32x32 RGBA with hard alpha, one per name, written by
 `tools/generate-arcana-aspect-icons.py` with the brush of `tools/arcana_emblem_brush.py`. Each is a small object or scene
-(a water drop, a rotten apple, a weight that split the ground) kept to one plain idea and shaded like the item sprites
+(a breaking wave, a rotten apple, a weight that split the ground) kept to one plain idea and shaded like the item sprites
 (ingots, copper tools, coal, plank: a few muted swatches in broad matte patches), a body of about 28x28 texels with a
 fixed palette of its own around the aspect's main color, lit from the top left. The contour is a dark tone of that color
 and a lighter one where the light meets it, never black, so an icon reads on the book's paper and on the dark panels

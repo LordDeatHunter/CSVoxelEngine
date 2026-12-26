@@ -103,10 +103,6 @@ def grown(shape):
     return shape | {(x + dx, y + dy) for x, y in shape for dx, dy in AROUND}
 
 
-def shrunk(shape):
-    return {(x, y) for x, y in shape if all((x + dx, y + dy) in shape for dx, dy in AROUND)}
-
-
 def trimmed(shape):
     """The shape without the lone texels that stick out of its sides."""
     return {(x, y) for x, y in shape if sum((x + dx, y + dy) in shape for dx, dy in AROUND) > 1}

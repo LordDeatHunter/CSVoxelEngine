@@ -19,7 +19,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arcana_art_common as art  # noqa: E402
 from arcana_emblem_brush import (Emblem, color, curve, depth, ellipse, grain, grown, hexes, moved, outline, polygon,  # noqa: E402
-                                 rect, shrunk, stroke, trimmed, where)
+                                 rect, stroke, trimmed, where)
 
 OUT_DIR = os.path.join(art.TEXTURES, "arcana", "aspects")
 DRAWN = {}
@@ -34,23 +34,20 @@ def aspect(draw):
 
 @aspect
 def fire(e):
-    """One flame of three tongues, each layer licking up its own way inside the one before."""
-    wine, red, orange, amber, yellow, pale = hexes("8E1C1E C5301F E9581A F68B1E FBBF3A FFE88A")
-    body = outline((18.4, 1.4, 1), (18.2, 5), (21, 9), (23, 13), (24.6, 11), (25, 7.6, 1), (27.4, 13), (27.8, 20),
-                   (24.6, 26.6), (16, 29.8),
-                   (7.6, 26.8), (4.2, 20.4), (4.8, 14.6), (7.2, 9.4, 1), (8, 12.6), (9.6, 14), (12.2, 11), (14, 6))
-    e.fill(body, red)
-    e.fill(body - moved(body, -2, 0), wine)
-    e.fill(outline((16.4, 6.4, 1), (17, 10), (20, 14), (22.4, 17), (25, 14.4, 1), (25.6, 20), (23, 26), (16, 28.8),
-                   (8.6, 26), (6, 20.4),
-                   (6.8, 14.8, 1), (8.6, 17), (11, 16.6), (13.6, 12.6)) & body, orange)
-    e.fill(outline((15, 12.4, 1), (16.4, 16), (19.4, 18.6), (21, 21), (23.2, 19.4, 1), (22.6, 24), (20, 27), (15.6, 28),
-                   (10.4, 26.4), (8.4, 22.6),
-                   (8.6, 19.4, 1), (10.8, 20.6), (13.4, 17.4)) & body, amber)
-    e.fill(outline((14.6, 17.6, 1), (16, 20.4), (18.4, 22), (19.6, 24.4), (17.6, 27), (14.4, 27.2), (11.4, 25.4),
-                   (11.4, 23), (13.4, 21.4)), yellow)
-    e.fill(outline((14.4, 21.8, 1), (16.6, 24), (16.2, 26.2), (14, 26.4), (13, 24.8)), pale)
-    e.contour(color("4A0F18"), color("7A1A1C"))
+    """A flickering flame: uneven licks with dark gaps between them, white-hot low in the middle."""
+    ramp = hexes("4A0D16 8C1A1A C9311C F0641E FB9A2C FFCF52 FFF4C0")
+    # the licks are ridge-noise streaks from Pixel Composer, bent and brought down to these texels
+    e.stamp(3, 2, (".............bb...........", "............bcda..........", "...........bbcda..........",
+                   "..........bbbcda..........", "..........bbbccca.........", ".........bcbbbbcca........",
+                   ".........bccbbbbbca.......", ".........bcddbbbcca...b...", "...bb...bcddddcbbbca.bba..",
+                   "..bdda..bcddddcbbbcabbbba.", "..bdda.bccdedddbbbcdabbba.", ".bcddeaccdeeeedbbbdddbbbca",
+                   ".bcdeeedddefeeecbcdedcccca", ".bcdeeedddffeeecbcdeddccca", "bbcddeeeddffffedccdeedccca",
+                   "bbddffeeefffffedddfeecccca", "bbdeffeeefgggfedddffedccca", "bbdeffeeefgggfeddeffedcbba",
+                   "bcdeeedefggggfedeefeedbbda", "bcdeeeddfgggggfddeeeedbba.", ".adeeedcffggggfdceeeeddba.",
+                   ".bcdefeccffggggdcccdeedca.", "..adefecccggggggcccdeeda..", "..bdeeeccgggggggcccdefea..",
+                   "...adeecccggggggcccdefa...", "....aadcccceggfdcbcdaa....", "......aacccefffdbbaa......",
+                   "........aadeeffaaa........", "..........aaaaa..........."),
+            dict(zip("abcdefg", ramp)))
 
 
 @aspect
@@ -88,19 +85,19 @@ def frost(e):
 
 @aspect
 def water(e):
-    """A single heavy drop, lit through from the far side."""
-    ramp = hexes("1F3A80 2558A0 3079BA 4A9CCB 82C8DC CDEDEA")
-    drop = outline((16, 1.6, 1), (19, 7.6), (24, 14), (26.2, 20.4), (23.4, 27), (16, 30), (8.6, 27), (5.8, 20.4),
-                   (8, 14), (13, 7.6))
-    e.shade(drop, ramp[:4], lambda x, y: 1.10 - math.hypot((x - 10) * 1.05, (y - 16) * 0.72) * 0.058)
-    inner = shrunk(drop)
-    glow = (ellipse(16, 20.4, 9, 8.8) - ellipse(14.2, 18.4, 8.6, 8.6)) & inner
-    e.fill(glow, ramp[2])
-    e.fill(glow & (ellipse(16, 20.4, 8.2, 8) - ellipse(14.9, 19.2, 8, 7.9)), ramp[3])
-    e.fill(stroke([(14.6, 9.4), (11.4, 14), (9.6, 18.6)], 1.3, 2.4) & inner, ramp[4])
-    e.fill(stroke([(11.2, 15), (10, 18)], 1.0, 1.4), ramp[5])
-    e.dots(ramp[4], (9, 21), (9, 22))
-    e.contour(color("121D4C"), color("214A8E"))
+    """A breaking wave, streaked with light, its crest going over into foam."""
+    ramp = hexes("0E1B4A 17357E 2060B0 3390D0 62C2E4 A8E6F0 F2FFFB")
+    e.stamp(1, 1, ("................cc.............", "...............cgga.ccc........", "...........ccccggggbggga.......",
+                   "..........cggfbggggggggfa......", ".........cggggdggffgggfgacc....", ".........cgggffdffddffgdggga...",
+                   ".......cccbfffddddeddccggggfa..", "......cggfddddefffffffdgggffa..", "....cccggfddeffeddcccdfdfggac..",
+                   "...cgfcfffdefedccccccccfccggfa.", "...cffabcdefedcdffffffdcfgggfa.", "....aabcdefeddefecccccccdgggfa.",
+                   ".....bccefedcefdccaaaaaccdfffa.", ".....bcdeedcefdcca.....accgca..", "....bcdeedcdfecca.......aggfa..",
+                   "....bcdfecceedcca.......bgffa..", "...bcceedcdfdccca......ccafa...", "...bcdfdcceeccfca.....cgfaa.cc.",
+                   "...bceeccdfdcceca.....cffa.cgfa", "..bcdfdcceedcedcca.....aa..cffa", "..bcdecccedccfcfbba.........aa.",
+                   ".bccfccccfcbdfdfbbba...........", ".bccfccbdfbbdfbdebbbab.........", ".bcbebbbdebbdfddfbbbbbabb......",
+                   ".bbdbbbbdbbbbfdbeebbbbggbabbb..", "bggfbbbbebbbbedbbfebbggggbggba.", "bgggbbbbfbbbbdebbbfebbggbgggga.",
+                   "bbgebbbbfbbbbbfbbbbfdbbbbbggba.", "bbbbbbbbdbbbbbdbbbbbbbbbbbbbba.", ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.."),
+            dict(zip("abcdefg", ramp)))
 
 
 @aspect
@@ -445,41 +442,19 @@ def echo(e):
 
 @aspect
 def metal(e):
-    """An anvil with a polished face, a bar still glowing on it."""
-    ramp = hexes("333C4E 566174 7F8A96 A9B5C1 DCE5EC FFFFFF")
-    heat = hexes("C43A12 FF7A22 FFC24A FFF2B4")
-    dark, lit = color("1A2030"), color("4A566A")
-    foot = polygon((9, 23), (22, 23), (25.6, 27), (25.6, 30), (5.4, 30), (5.4, 27))
-    waist = polygon((10.4, 16), (21.4, 16), (19.4, 20), (22, 24), (9, 24), (12, 20))
-    body = polygon((2, 11.4), (8, 11), (29, 11), (29, 15.4), (24, 17), (10, 17), (5, 14.6))
-    e.fill(foot | waist, ramp[2])
-    e.fill((foot | waist) & where(lambda x, y: x > 17.6 + max(0, y - 23) * 0.5), ramp[1])
-    e.fill(waist & where(lambda x, y: x < 13.4), ramp[3])
-    e.fill(waist & rect(0, 16, 32, 18), ramp[0])
-    e.fill(foot & rect(0, 23, 32, 27) & where(lambda x, y: y > 25 or x < 12), ramp[3])
-    e.fill(foot & rect(0, 26, 19, 27), ramp[4])
-    e.fill(foot & rect(0, 28, 32, 30), ramp[1])
-    e.fill(foot & rect(18, 27, 32, 30), ramp[0])
-    e.contour(dark, lit)
-    e.fill(body, ramp[2])
-    e.fill(body & where(lambda x, y: x > 21), ramp[1])
-    e.fill(body & where(lambda x, y: x < 10), ramp[3])
-    e.fill(body & where(lambda x, y: y > 15), ramp[1])
-    e.fill(body & where(lambda x, y: y > 15 and x > 20), ramp[0])
-    face = polygon((2, 11.6), (8, 9), (11, 8), (29.4, 8), (28.6, 11.6))
-    e.fill(face, ramp[4])
-    e.fill(polygon((9, 8.6), (22, 8.6), (18, 10.4), (6, 10.4)), ramp[5])
-    e.fill(face & rect(0, 11, 32, 12), ramp[3])
-    e.dots(ramp[0], (26, 9), (27, 9))
-    e.dots(ramp[0], (10, 12), (10, 13), (10, 14), (10, 15))
-    e.contour(dark, lit, body | face)
-    bar = polygon((11, 7.6), (14, 4), (25, 4), (22, 7.6), (22, 9.6), (11, 9.6))
-    e.fill(bar, heat[1])
-    e.fill(polygon((11.4, 7), (14, 4), (25, 4), (22.4, 7)), heat[2])
-    e.fill(rect(13, 5, 20, 6), heat[3])
-    e.fill(bar & where(lambda x, y: x > 22 and y > 6), heat[0])
-    e.fill(bar & rect(0, 9, 32, 10), heat[0])
-    e.contour(color("6E1A0A"), color("A8300F"), bar)
+    """One steel ingot with brushed faces and a glint on its corner."""
+    ramp = hexes("1C2130 353E50 566275 7E8CA0 AAB7C6 D6DFE6 FFFFFF")
+    # the brushing is stretched ridge noise from Pixel Composer, brought down to these texels
+    e.stamp(1, 2, (".......f.......................", ".......f.......................", ".......g..........bbbbbb.......",
+                   ".......g........bbeeeeeea......", "......fgf.....bbeeeeeeeeea.....", ".....fgggf..bbeeeeffeeeeeea....",
+                   ".ffgggggggggffeefffeeeeeedda...", ".....fgggfbfefffffeeeeddddda...", "......fgfeefffffeeeedddddddda..",
+                   ".....bbgfffffeeeeeedddeeddddda.", "....bgegfffeeeeeeeddddeeeffdda.", "..bbffgffeeeeeeeddedeeeefdddda.",
+                   ".bggffffeeeeeeddeeeeefddddddda.", "bffffgggggeeeeeeeefefdccddddda.", "bgfeefggfggeeeeeffccccccccccca.",
+                   "bgffffffffggefffcccccccccccccda", "bffffffeeffggfcccccccccccccddda", "beeefffefffegccccccccccccddcaa.",
+                   "beeefeefffeegcccccccccccccaa...", "befffeeeffeegcccccbbccccaa.....", ".afffeeeeeeegcccbbccccaa.......",
+                   "..aeeeefeeeegbbbccccaa.........", "...aaeefeeeegcccccaa...........", ".....aeeeeeegcccaa.............",
+                   "......adddeeccaa...............", ".......aadeeba.................", ".........aaaa.................."),
+            dict(zip("abcdefg", ramp)))
 
 
 @aspect
@@ -503,20 +478,21 @@ def soul(e):
 
 @aspect
 def steam(e):
-    """Three wisps rising side by side, each thinning out into a curl."""
-    ramp = hexes("7D8CA3 AAB7C5 D2DADD F4F5EF")
-    for path in ([(6, 28.6), (8.6, 25), (7.8, 21.4), (4.6, 18), (4.4, 14), (7.4, 11), (8.6, 8), (7, 5.6)],
-                 [(25, 28.6), (27.6, 25), (26.8, 21.4), (23.6, 18), (23.4, 14), (26.4, 11), (27.6, 8), (26, 5.6)],
-                 [(15.4, 30.4), (18, 26.6), (17.2, 22), (13.6, 17.8), (13.6, 13), (17, 9.4), (18, 5.6), (16, 2.6)]):
-        line = curve(path)
-        wisp = set()
-        for step, (x, y) in enumerate(line):
-            wisp |= ellipse(x, y, 0.75 + 1.25 * math.sin(math.pi * step / (len(line) - 1)) ** 0.8)
-        for x, y in wisp:
-            left, right = (x - 1, y) in wisp, (x + 1, y) in wisp
-            pick = 0 if left and not right else (1 if (x + 2, y) not in wisp and left else 3)
-            e.fill({(x, y)}, ramp[min(pick, 2) if y < 8 or y > 26 else pick])
-        e.contour(color("333E58"), color("5E6C88"), wisp)
+    """One plume of steam rolling up into curls."""
+    ramp = hexes("36405C 5E6C8A 8C9BB4 B9C6D4 DCE5EA F6FAF6 FFFFFF")
+    # the soft shading is ridge noise from Pixel Composer, wound round each puff and brought down to these texels
+    e.stamp(1, 0, (".............bb...............", "..........bbbffabb............", ".........bfffeeeefa...........",
+                   "........bffeeeeeeeea..........", ".......bffeggfggfeefa.........", "......bfffgdcccfgfffabbb......",
+                   "......bffgecddddggcfffffab....", ".....bbfffcdggdcfgcffffffea...", "....bffffffdgccdggcdfffffeda..",
+                   "...bffffffffgcdfggcggfggfedda.", "..bfffggggffgggggccfccccggdda.", ".bfffgfccfggefgfccfcceefegcdca",
+                   ".bffgfcffffgfecccgfcgggeddccca", "bfeffcfggffggcddfgfcfcgfddgcba", "beeffcgfcceggcddfgfceeggcdgcba",
+                   "beegcfgfcefgfcddeggffggfccgcba", ".aegcefgggggccdeeegggggccbbca.", ".bddceeggggfcdeeeeefffccbbbba.",
+                   "..acddddcccccffeeeedccccbbba..", "..bcccccccccefffgggedcccbba...", "...abbbccccceffgccgfdcccba....",
+                   "....aaabcccaffdggddgcaaaa.....", ".......aaaabfeddccdgca........", "..........bffedddcgcca........",
+                   ".........bffeedcggcca.........", ".........befeddcbcca..........", "..........aeeddbbaa...........",
+                   "..........bddddbba............", "...........aaddbba............", "............bdbbba............",
+                   ".............abba.............", "..............aa.............."),
+            dict(zip("abcdefg", ramp)))
 
 
 @aspect
