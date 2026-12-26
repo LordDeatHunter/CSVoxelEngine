@@ -130,6 +130,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       FallingBlockManager.cs   # owns gravity-affected blocks: topples a falls block
                                #   into a FallingBlock entity when its support goes away
       FallingCascade.cs        # the falls blocks woken by a neighbor's edit or fall: ring by ring, the free-hanging topple too
+      FallingCubeShow.cs       # which cubes are drawn while their chunk's mesh is on the workers: none twice, none missing
       FallingBlockStrikes.cs   # a falling cube's blow on the players and mobs under it, by how far it fell
       Fluids/                  # the fluid simulation, namespace VoxelEngine.Simulation.Fluids
         FluidCells.cs          # the tick's cell access: its own ChunkCellCache and the Write hooks

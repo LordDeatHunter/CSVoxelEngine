@@ -231,9 +231,12 @@ internal sealed class ClientMirror
             // the mirror never told how far (a client in a server world only; never on a server)
             if (_clientMode && id != change.Id && BlockType.IsFalling(change.Id)
                 && NearMirroredFallingCube(change.X, change.Y, change.Z, change.Id))
+            {
+                _falling.ShowLanded(chunk, new Vector3(change.X, change.Y, change.Z), change.Id);
                 GroundDust.LandBlock(new Vector3(change.X, change.Y, change.Z), change.Id,
                     JuiceConfig.FallingBlockDustClientFallBlocks, submerged: BlockType.IsFluid(id), _debris,
                     _chunkManager.ColumnSource);
+            }
             // The server's lava hardening into its rock: steam, like a local hardening
             if (_clientMode && change.Id != 0 && BlockType.IsFluid(id) && BlockType.HardensToById[id] == change.Id)
                 _netHardened.Add(new Vector3(change.X, change.Y, change.Z));

@@ -463,6 +463,12 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     /// </summary>
     public void MarkEditDirty(Vector3 cell, ushort previous, ushort id, Vector3 own)
     {
+        if (_deferDepth > 0)
+        {
+            _deferred.Add((int)cell.X, (int)cell.Y, (int)cell.Z, previous, id);
+            return;
+        }
+
         _touchedScratch.Clear();
         ChunkCellCache.AddHeatedChunks((int)cell.X, (int)cell.Y, (int)cell.Z, previous, id, _touchedScratch);
         if (ChunkCellCache.ChangesLightOrShadow(previous, id))
@@ -506,12 +512,37 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         RemeshQueued();
     }
 
+    // While edits are deferred (BeginDefer .. EndDefer) what they would remesh. Main thread only
+    private int _deferDepth;
+    private readonly EditedCells _deferred = new();
+
+    /// <summary>Opens a deferred batch: until the matching <see cref="EndDefer"/> no edit meshes anything on this
+    /// thread; an <see cref="ImmediateRemesh"/> and a <see cref="MarkEditDirty"/> only note what they touch. Nests, in
+    /// itself and in a <see cref="BeginBatch"/>.</summary>
+    public void BeginDefer() => _deferDepth++;
+
+    /// <summary>Closes a deferred batch: the outermost close queues every chunk it touched for the mesh workers, once
+    /// each, with the light reach of the batch.</summary>
+    public void EndDefer()
+    {
+        if (--_deferDepth > 0) return;
+        _deferDepth = 0;
+        _deferred.Flush(manager);
+    }
+
     /// <summary>
     /// Immediately regenerates the mesh for a chunk (used for block breaking). Inside a batch
-    /// (<see cref="BeginBatch"/>) the chunk is only noted, and meshed once when the batch closes.
+    /// (<see cref="BeginBatch"/>) the chunk is only noted, and meshed once when the batch closes; inside a deferred one
+    /// (<see cref="BeginDefer"/>) it is left to the mesh workers.
     /// </summary>
     public void ImmediateRemesh(Vector3 pos)
     {
+        if (_deferDepth > 0)
+        {
+            _deferred.AddChunk(ChunkKey.Pack(pos));
+            return;
+        }
+
         if (_batchDepth > 0)
         {
             if (!_batched.Contains(pos)) _batched.Add(pos);

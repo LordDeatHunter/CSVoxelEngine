@@ -708,6 +708,31 @@ public class ChunkManager
         public void Dispose() => _scheduler.EndBatch();
     }
 
+    /// <summary>
+    /// Opens a batch of block edits none of which may cost this frame a mesh: until the returned scope is disposed every
+    /// remesh they ask for, immediate ones included, is noted, and then each touched chunk goes to the mesh workers once
+    /// (<see cref="ChunkMeshScheduler.BeginDefer"/>). For a simulation that writes many cells through the ordinary edit
+    /// path (a gravel collapse): the picture follows a few frames later, so what moves has to cover for the cells until
+    /// <see cref="Chunk.ShownEdits"/> says the mesh holds them.
+    /// </summary>
+    public RemeshDeferral DeferRemesh()
+    {
+        _meshScheduler.BeginDefer();
+        return new RemeshDeferral(_meshScheduler);
+    }
+
+    /// <summary>An open deferred batch of block edits (<see cref="DeferRemesh"/>); disposing it queues what they
+    /// touched.</summary>
+    public readonly struct RemeshDeferral : IDisposable
+    {
+        private readonly ChunkMeshScheduler _scheduler;
+
+        internal RemeshDeferral(ChunkMeshScheduler scheduler) => _scheduler = scheduler;
+
+        /// <inheritdoc />
+        public void Dispose() => _scheduler.EndDefer();
+    }
+
     /// <inheritdoc cref="ChunkMeshScheduler.HoldRemesh"/>
     public void HoldRemesh(Vector3 pos) => _meshScheduler.HoldRemesh(pos);
 

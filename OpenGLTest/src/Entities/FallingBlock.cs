@@ -128,6 +128,14 @@ public class FallingBlock
         _velocity = velocity;
     }
 
+    /// <summary>Puts the cube exactly where its block now is, the cell with the min corner <paramref name="cell"/>, to stand
+    /// in for it until the chunk's mesh shows it.</summary>
+    internal void RestIn(Vector3 cell)
+    {
+        Position = cell + new Vector3(0.5f);
+        _velocity = Vector3.Zero;
+    }
+
     /// <summary>
     /// Adds <paramref name="impulse"/> (blocks per second) to the velocity: a blast's shove
     /// (<see cref="BlastImpulse"/>). The cube counts as airborne again, so it neither settles mid-flight

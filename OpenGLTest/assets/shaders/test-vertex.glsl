@@ -183,12 +183,14 @@ void main() {
     fHitFlash = uHitFlash;
     fStatusTint = uStatusTint;
     fChampionAura = uChampionAura;
+    vec3 biomeTint = uBiomeTint;
     if (uInstanced != 0) {
         EntityInstance inst = instances[gl_BaseInstance + gl_InstanceID];
         entityModel = inst.model;
         entityMvp = inst.mvp;
         entityLight = inst.lightAlpha;
         fHitFlash = inst.look.x;
+        biomeTint = inst.look.yzw + 1.0;
         fStatusTint = inst.statusTint;
         fChampionAura = inst.championAura;
     }
@@ -255,7 +257,7 @@ void main() {
     fTintGain = biomeTinted ? 4.0 : 1.0;
     fSwayFlag = swaying ? 1.0 : 0.0;
 #ifndef CHUNK_DRAW
-    if (biomeTinted) fColor.rgb *= uBiomeTint;
+    if (biomeTinted) fColor.rgb *= biomeTint;
 #endif
     fTexCoord = vTexCoord;
     fLayer = vLayer;

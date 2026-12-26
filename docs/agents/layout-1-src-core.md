@@ -165,6 +165,7 @@ OpenGLTest/
                                #   the single-writer lock-free rules, the thread-static DenseScratch
       ChunkCellCache.cs        # a simulation's per-frame cell access: the 16-slot chunk cache, TryGetCell, the raw Write
                                #   that queues the touched chunks, the MarkDirty batch; one instance per owner
+      EditedCells.cs           # what a batch of cell writes leaves to remesh: the touched chunks and each one's light box, flushed once
       ChunkFluidQueries.cs     # the fluid surface, column-top and flow queries over the loaded cells (behind ChunkManager.GetFluid*)
       ChunkKey.cs              # packs a chunk position into one long, so the chunk
                                #   dictionaries hash one integer instead of three floats; the one 21-bit bit math, which CellKey shares at block scale

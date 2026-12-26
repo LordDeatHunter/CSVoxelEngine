@@ -97,6 +97,13 @@ public static class SimulationConfig
     /// <summary>The most falling cubes in the air for a collapse to go on spreading; past it the next ring waits for some to
     /// land. Each cube is a draw and a network entity.</summary>
     public const int FallCascadeMaxCubes = 128;
+    /// <summary>Milliseconds a frame may spend toppling the blocks of one ring; the rest of the ring goes on the next
+    /// frame. A hundred blocks topple in about half of it.</summary>
+    public const double FallCascadeBudgetMs = 1.0;
+
+    /// <summary>The longest a falling cube waits for its chunk's mesh to let go of its block, or to take it in again
+    /// (<c>FallingCubeShow</c>); a loaded chunk near the player takes a few frames.</summary>
+    public const float FallingCubeMeshWaitSeconds = 0.5f;
 
     /// <summary>How far a falling block (sand, gravel) comes down on a body unfelt, in blocks; past it every whole block
     /// hurts more (<c>FallingBlockStrikes</c>).</summary>
