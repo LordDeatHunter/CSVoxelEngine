@@ -115,12 +115,24 @@ public static class ChestTransfer
     }
 
     /// <summary>
-    /// Puts up to <paramref name="count"/> units of a stackable into the chest (merging, then empty slots) and returns
-    /// how many fit. Also what the loot materializer fills a ruin chest with.
+    /// Puts up to <paramref name="count"/> units of an id into the chest and returns how many fit: a stackable merges,
+    /// then takes empty slots; a tool or piece of gear, fresh from whatever made it, takes an empty slot apiece as an
+    /// instance of its own, as picking it up off the ground would make it. Also what the loot materializer fills a ruin
+    /// chest's stackables with.
     /// </summary>
     public static int Place(ChestState chest, ushort id, int count)
     {
         var left = count;
+        if (Inventory.IsInstanceKind(id))
+        {
+            for (var i = 0; i < chest.SlotCount && left > 0; i++)
+            {
+                if (!chest[i].IsEmpty) continue;
+                chest.Set(i, new ChestSlot(id, 1, new ItemStack(0, id)));
+                left--;
+            }
+            return count - left;
+        }
         for (var i = 0; i < chest.SlotCount && left > 0; i++)
         {
             var slot = chest[i];

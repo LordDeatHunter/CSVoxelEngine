@@ -67,12 +67,12 @@ public sealed class PipeManager(StationPorts? stations = null)
     /// <paramref name="id"/> to the item pipes against any of its cells (<paramref name="cell"/> is one of them): first the
     /// sides that pull from it on auto or its <see cref="StationPort.Product"/>, then every other linked side that is not
     /// disabled, each to the delivering ends of its network that are not the station itself, as many as they take. Returns
-    /// how many went. A tool or a gear piece (held as its own instance, which a pipe cannot carry) never goes.
+    /// how many went. A tool or a gear piece is new here, so it goes like anything else (<see cref="ChestTransfer.Place"/>).
     /// </summary>
     public int DeliverFromStation((int X, int Y, int Z) cell, ushort id, int count, ChunkManager chunks,
         ChestManager chests, MachineManager machines)
     {
-        if (count <= 0 || Inventory.IsInstanceKind(id)) return 0;
+        if (count <= 0) return 0;
         var station = StationCells(chunks, cell);
         var exits = new List<(int X, int Y, int Z)>();
         var others = new List<(int X, int Y, int Z)>();

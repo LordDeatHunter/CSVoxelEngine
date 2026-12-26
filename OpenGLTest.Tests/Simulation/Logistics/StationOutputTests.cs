@@ -19,8 +19,7 @@ namespace VoxelEngine.Tests.Simulation.Logistics;
 /// <summary>
 /// Stations that throw their product out as they finish (plans/TODO.md P-20): a quern's crush and an anvil's finished
 /// work, by hand or under a trip hammer, go into an item pipe against the station and on into a chest, with nothing left
-/// on the ground; what no pipe takes (a full chest, a pipe that only feeds the station, a cut or disabled side, a tool a
-/// pipe cannot carry) drops as before; and a side that pulls from the station is served before any other.
+/// on the ground; what no pipe takes (a full chest, a pipe that only feeds the station, a cut or disabled side) drops as before; and a side that pulls from the station is served before any other.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -155,45 +154,55 @@ public sealed class StationOutputTests : IDisposable
     }
 
     [Fact]
-    public void AToolAPipeCannotCarryDropsInsteadOfLosingItsInstance()
+    public void AFreshToolOrGearPieceTakesAChestSlotOfItsOwnAsAnInstanceAndTheRestDrops()
     {
         StationPipeChest("anvil");
-        // Anything held as its own instance (a tool with wear, a gear piece), which a chest's plain stacks cannot keep
+        var chest = ChestAt(4, 2);
         var tool = ItemRegistry.All.First(i => Inventory.IsInstanceKind(i.Id)).Id;
-        World.StationOutput.ThrowOut((2, _y, 2), tool, 1, (id, n) => World.DropSpawner.Spawn(id, new Vector3(2, _y + 1, 2), n));
+        World.StationOutput.ThrowOut((2, _y, 2), tool, chest.SlotCount + 1,
+            (id, n) => World.DropSpawner.Spawn(id, new Vector3(2, _y + 1, 2), n));
 
-        Assert.Equal(0, ChestAt(4, 2).CountOf(tool));
-        Assert.Single(World.Drops, d => d.BlockId == tool);
+        // A slot without an instance would hold a stack of tools, which a save refuses
+        for (var i = 0; i < chest.SlotCount; i++)
+        {
+            Assert.Equal((tool, 1), (chest[i].Id, chest[i].Count));
+            Assert.NotNull(chest[i].Instance);
+        }
+        Assert.Equal(1, World.Drops.CountOf(tool));
     }
 
-    // A forge recipe with a byproduct that drops when done (no collect item), its blooms stacked on the anvil at x 2
-    // and picked
-    private WorkRecipe StackAnvil()
+    // A forge recipe with a byproduct that drops when done (no collect item), for a piece of gear or something that
+    // stacks, its input stacked on the anvil at x 2 and picked
+    private WorkRecipe StackAnvil(bool gear = false)
     {
         var anvil = ContentRegistry.RequireBlock("anvil");
         var cell = new Vector3(2, _y, 2);
         Assert.True(World.Interactions.TryTrackWorkStationAt(cell, out _));
         var recipe = ContentRegistry.WorkRecipes.First(r => r.Station == anvil.WorkStation!.Recipes && r.ByproductId != 0
-                                                            && r.CollectWithId == 0
-                                                            && !Inventory.IsInstanceKind(r.ResultId));
+                                                            && r.CollectWithId == 0 && r.ExtraId == 0
+                                                            && Inventory.IsInstanceKind(r.ResultId) == gear);
         for (var i = 0; i < recipe.InputCount; i++)
             Assert.True(World.Smithing.WorkStations.TryStack(cell, recipe.InputId));
         Assert.True(World.Smithing.Select(cell, recipe.ResultId));
         return recipe;
     }
 
-    [Fact]
-    public void AnAnvilsFinishedWorkByHandGoesThroughAPipeIntoTheChestAndNothingDrops()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnAnvilsFinishedWorkByHandGoesThroughAPipeIntoTheChestAndNothingDrops(bool gear)
     {
         StationPipeChest("anvil");
-        var recipe = StackAnvil();
+        var recipe = StackAnvil(gear);
         var cell = new Vector3(2, _y, 2);
         for (var hit = 1; hit < recipe.Hits; hit++)
             Assert.Equal(WorkHitKind.Struck, World.WorkStationHitFor(cell, 0f, 0f).Kind);
         Assert.Equal(WorkHitKind.Finished, World.WorkStationHitFor(cell, 0f, 0f).Kind);
 
         var chest = ChestAt(4, 2);
-        Assert.Equal(recipe.ResultCount, chest.CountOf(recipe.ResultId));
+        // A piece of gear lies there as an instance, which CountOf (stackables only) passes over
+        Assert.Equal(recipe.ResultCount, Enumerable.Range(0, chest.SlotCount).Where(s => chest[s].Id == recipe.ResultId)
+            .Sum(s => chest[s].Count));
         Assert.Equal(recipe.ByproductCount, chest.CountOf(recipe.ByproductId));
         Assert.Empty(World.Drops);
     }

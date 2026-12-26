@@ -860,7 +860,8 @@ the result, then each byproduct, to the item pipes against any cell of the stati
 its network that are not the station itself; what none takes drops where it always did, as one pile per kind. So an
 unconfigured pipe from an anvil to a chest carries its work, while a pipe that only feeds the station (its chest side
 PULL) has no other delivering end and leaves the output to drop, never back into the feeding chest. A tool or gear
-piece (`Inventory.IsInstanceKind`) never goes into a pipe. Nothing waits at Output, so a pulling transfer finds it empty
+piece (an anvil's iron ring) goes too: it is new, so `ChestTransfer.Place` gives it a chest slot and an instance of its own; one
+already lying in a chest as an instance is never pulled back out. Nothing waits at Output, so a pulling transfer finds it empty
 (`StationOutputTests`, the forge case in `GameServerTests`; `visual-examples/station-outputs.json`). The port rides with the side's role on the station snapshot and in the
 save (`SideRoles.WriteNet`, a byte after each role; `StationSaveData.SideRoleData.Ports`; protocol 132)
 (`StationPortTests`, the port case in `GameServerTests`; `visual-examples/station-pipes.json`). The `wrench` (`use.action: "configure_sides"`, `ItemUseAction.
