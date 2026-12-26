@@ -569,10 +569,10 @@ def blizzard(e):
 
 @aspect
 def plasma(e):
-    """A white-hot core throwing crooked arcs."""
-    ramp = hexes("A3126E DB2C8A FF4FA0 FF8CC6 FFD0EA FFFFFF")
-    dark, lit = color("560A4C"), color("A3126E")
+    """A white-hot core throwing crooked arcs that cool from pink to violet toward their tips."""
+    ramp = hexes("8A2CA6 C234A8 F04A9E FF86BC FFC2DA FFF4F6")
     c = 16.0
+    away = lambda x, y: math.hypot(x - c, y - c)  # noqa: E731
     arcs = []
     for i in range(8):
         turn = i * math.pi / 4 + 0.12
@@ -581,15 +581,12 @@ def plasma(e):
         at = lambda along, side: (c + ax * along - ay * side, c + ay * along + ax * side)  # noqa: E731
         arcs.append((at(5, -1.6), at(length * 0.70, 1.5), at(length * 0.62, -1.3), at(length, 0.8)))
     for path in arcs:
-        e.fill(stroke(path, 2.8, 0.9, curved=False), ramp[2])
-    e.contour(dark, lit)
+        e.shade(stroke(path, 3.0, 1.1, curved=False), ramp[:4], lambda x, y: 0.98 - (away(x, y) - 6) * 0.098)
+    e.contour(color("3E1258"), color("6E2288"))
     for path in arcs:
-        e.fill(stroke(path, 1.5, 0.8, curved=False), ramp[4])
-    core = ellipse(c, c, 7)
-    e.shade(core, ramp, lambda x, y: 1.14 - math.hypot(x - c + 0.8, y - c + 0.9) / 8)
-    e.contour(dark, lit, core)
-    for path in arcs:
-        e.dots(ramp[4], (int(path[0][0]), int(path[0][1])))
+        e.shade(stroke(path, 1.5, 0.7, curved=False), ramp[1:5], lambda x, y: 1.02 - (away(x, y) - 7) * 0.105)
+    e.fill(ellipse(c, c, 7.6), ramp[2])
+    e.shade(ellipse(c, c, 6.9), ramp[2:], lambda x, y: 1.20 - away(x + 0.3, y + 0.3) * 0.142)
 
 
 @aspect
