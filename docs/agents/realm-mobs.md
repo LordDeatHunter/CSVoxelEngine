@@ -658,7 +658,9 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   fighter in one frame only the hardest lands (`GardenFight.Land`).
 - **The boulder fall** (`BoulderFall`), shared: a shockwave runs out over the floor (jump it), dust trickles over marked discs
   and boulders drop on them, under the fighters first; they shatter and leave nothing. `BoulderFall.Shed` drops rocks alone.
-- **The shockwave has no decal**: the ground trembles where it will start (`GroundHeave.Tremble`), then the floor's own blocks
+- **The shockwave**: the ground trembles where it will start (`GroundHeave.Tremble`), and in the last `ShockwaveWarnSeconds` a
+  red ring runs over the floor from the wave's middle out to its whole reach (`GardenMark.WarningRadius`), only a warning, it
+  strikes nobody. The wave itself has no decal: the floor's own blocks
   rise in a ring whose crest is the mark's `WaveRadius`, the radius it strikes at (`GroundWave`, driven each frame by
   `GardenBossEffects` from the mark, so a client's is the server's). It spreads from block to block, round pillars but not
   through walls. Copies are drawn; no cell changes.

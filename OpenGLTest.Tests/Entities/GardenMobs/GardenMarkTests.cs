@@ -129,7 +129,7 @@ public sealed class GardenMarkTests
     }
 
     [Fact]
-    public void AWaveStrikesExactlyWhereItsRaisedFloorStandsAndLeavesNoDecal()
+    public void AWaveStrikesExactlyWhereItsRaisedFloorStandsAndLeavesNoDecalWhileItRuns()
     {
         const float step = 1f / 60f;
         var fighters = new[] { 3f, 7f, 12f, 17f }.Select(at => GardenFightRig.FighterAt(at, 0f)).ToArray();
@@ -143,7 +143,7 @@ public sealed class GardenMarkTests
         var ran = 0f;
         while (body.Marks.Count > 0)
         {
-            body.Marks[0].AddGround(decals, default, default);
+            if (body.Marks[0].IsRunning) body.Marks[0].AddGround(decals, default, default);
             fight.Update(step, fighters);
             if (body.Marks.Count == 0) break;
             var crest = body.Marks[0].WaveRadius;
@@ -159,6 +159,29 @@ public sealed class GardenMarkTests
         // Each once, the nearest first
         Assert.Equal<IMobTarget>(fighters, struck);
         Assert.Empty(decals);
+    }
+
+    [Fact]
+    public void RightBeforeAWaveStartsARingRunsFromItsMiddleOutToExactlyItsReach()
+    {
+        const float step = 1f / 60f;
+        const float lead = GardenBossConfig.ShockwaveWarnSeconds + 0.5f;
+        var wave = GardenMark.Wave(GardenFightRig.Center, 15f, lead);
+        var rings = new List<GroundMark>();
+        for (var clock = 0f; clock < lead - step * 0.5f; clock += step)
+        {
+            var before = rings.Count;
+            wave.After(clock).AddGround(rings, default, default);
+            // Nothing long before it, then one ring all the way to its start
+            var due = clock > lead - GardenBossConfig.ShockwaveWarnSeconds + step;
+            if (due) Assert.Equal(before + 1, rings.Count);
+            else if (clock < lead - GardenBossConfig.ShockwaveWarnSeconds - step) Assert.Empty(rings);
+        }
+        Assert.All(rings, ring => Assert.Equal(wave.Origin, ring.Origin));
+        for (var i = 1; i < rings.Count; i++) Assert.True(rings[i].Outer >= rings[i - 1].Outer, "it shrank");
+        Assert.True(rings[0].Inner == 0f && rings[0].Outer < 2f, "it does not start in the middle");
+        Assert.Equal(wave.Outer, rings[^1].Outer, 0.01f);
+        Assert.True(rings[^1].Inner > wave.Outer * 0.8f, "the last one is a disc, not a ring");
     }
 
     // A fight that lays nothing by itself: the test lays its marks

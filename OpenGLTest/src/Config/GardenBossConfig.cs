@@ -45,8 +45,11 @@ public static class GardenBossConfig
     /// <summary>Blocks per second the ring runs out at, and how far.</summary>
     public const float ShockwaveSpeed = 9.5f;
     public const float ShockwaveReach = 24f;
-    /// <summary>The half width of the band struck, in blocks, its middle where the raised floor's crest is.</summary>
+    /// <summary>The half width of the band struck, in blocks, its middle where the raised floor's crest is; the ring that
+    /// warns of a wave is as wide.</summary>
     public const float ShockwaveHalfWidth = 0.45f;
+    /// <summary>The last seconds before a wave starts, in which that ring runs from its origin out to its reach.</summary>
+    public const float ShockwaveWarnSeconds = 0.8f;
 
     public const float BoulderRadius = 1.7f;
     /// <summary>Seconds from the shock to the first boulder's strike, and from each boulder to the next.</summary>
