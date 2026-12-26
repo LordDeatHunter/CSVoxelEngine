@@ -17,6 +17,7 @@ using VoxelEngine.Simulation.Weathering;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Crawlers;
+using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Hazards;
@@ -51,6 +52,7 @@ using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Dens;
 using VoxelEngine.Simulation.Dummies;
+using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Igloos;
 using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fishing;
@@ -344,6 +346,9 @@ public class World
     /// <summary>The igloos' yetis (authoritative worlds with wildlife only).</summary>
     internal IglooDwellers? Igloos { get; }
 
+    /// <summary>The sleeping forest ents' sites, and which were slain (authoritative worlds only).</summary>
+    public EntGrove? EntGrove { get; }
+
     /// <summary>The desert pyramids: their pharaohs, sarcophagi, traps and conquests (the world's site lock); a client's
     /// only mirrors the conquests.</summary>
     public PyramidManager Pyramids { get; }
@@ -557,6 +562,12 @@ public class World
     /// <summary>The garden bosses' manager, or null without their content (the garden's and the tests' seam).</summary>
     internal GardenBossManager? GardenBossManager => _gardenBosses;
 
+    /// <summary>The forest ents near anybody, asleep as trees or fighting, feeding the entity and shadow passes.</summary>
+    public IReadOnlyList<ForestEnt> ForestEnts => ForestEntManager?.Mobs ?? [];
+
+    /// <summary>The forest ents' manager, or null without their content.</summary>
+    internal ForestEntManager? ForestEntManager { get; }
+
     /// <summary>The live sandworm boss, if any (plus one playing its death), feeding the entity and shadow passes.</summary>
     public IReadOnlyList<Sandworm> Sandworms => _sandworms?.Worms ?? [];
 
@@ -748,6 +759,8 @@ public class World
             var stagType = EntityRegistry.TryGet(AntleredOne.EntityName);
             if (bloomType != null || stagType != null)
                 _gardenBosses = new GardenBossManager(bloomType, stagType, _mobCaps);
+            if (EntityRegistry.TryGet(ForestEnt.EntityName) is { } entType)
+                ForestEntManager = new ForestEntManager(entType, _mobCaps);
             // The per-job components: each only stores its references here and reads this world lazily
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
             FluidPipes = new FluidPipeManager(_kilns, _casting);
@@ -840,6 +853,7 @@ public class World
             }
             if (_wildlife is { } wildlife && !clientMode)
                 Igloos = new IglooDwellers(at => wildlife.Spawn(Yeti.EntityName, at), () => wildlife.Mobs);
+            if (ForestEntManager is { } ents && !clientMode) EntGrove = new EntGrove(ents);
             Dummies = new TrainingDummies(this, _chunkManager, serverMode);
             LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay, _debris,
@@ -1641,6 +1655,7 @@ public class World
         _skeletons?.AnimateMirrors((float)deltaTime, _debris);
         _kings?.AnimateMirrors((float)deltaTime, _debris);
         _gardenBosses?.AnimateMirrors((float)deltaTime, _debris);
+        ForestEntManager?.AnimateMirrors((float)deltaTime, _debris);
         _sandworms?.AnimateMirrors((float)deltaTime, _chunkManager);
         Dummies.AnimateMirrors((float)deltaTime);
         // The server's primed TNT and falling cubes glide on between its snapshots, and a falling cube shoves this
@@ -1649,6 +1664,7 @@ public class World
         _falling.AnimateMirrors((float)deltaTime, _chunkManager);
         foreach (var block in _falling.Falling)
             Camera.PushOutOf(block.Position, FallingBlock.HalfExtent, _chunkManager);
+        ForestEntManager?.KeepOut(Camera, _chunkManager);
         // A tree the server felled falls here as a cosmetic copy (BlockEditor.MirrorFell): no drops, no strikes
         Edits.UpdateToppling((float)deltaTime);
         Ambient.UpdateStatusParticles((float)deltaTime);
@@ -1876,6 +1892,7 @@ public class World
         // one-way, the player never deflects a cube
         foreach (var block in _falling.Falling)
             Camera.PushOutOf(block.Position, FallingBlock.HalfExtent, _chunkManager);
+        if (!_serverMode) ForestEntManager?.KeepOut(Camera, _chunkManager);
 
         // The mobs: their targets, the slime and goblin updates and the damage they deal (MobDirector)
         Director.Update(deltaTime);

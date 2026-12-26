@@ -759,8 +759,11 @@ public static class NetFraming
     /// 208: an Old Bloom's item field holds a bit for each leaf of its cover, flipped by every blow the leaf shrugs off, and
     /// its barrage's roots are ground marks of a new kind. The Antlered One has a tenth move, its leap, so its attack count
     /// names other clips, and a ground mark that carries it through the air. An older peer would play the wrong clips and
-    /// leave it on the floor.</summary>
-    public const int ProtocolVersion = 208;
+    /// leave it on the floor.
+    /// 209: the forest ent, <see cref="NetEntityKind.ForestEnt"/>, in the entity list, its ground marks as
+    /// <see cref="NetGardenMark"/> entries; an older client would not know the kind and show nothing where one
+    /// stands.</summary>
+    public const int ProtocolVersion = 209;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

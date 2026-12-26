@@ -109,10 +109,12 @@ public static class FallenLogGenerator
         if (!TryGetLog(cellX, cellZ, out startX, out startZ, out length, out alongX)) return false;
         if (FeatureExclusion.Intersects(startX, startZ, startX + (alongX ? length - 1 : 0),
                 startZ + (alongX ? 0 : length - 1))) return false;
-        // A log never lies against a hill outcrop's or a big boulder's rock (Dynamic): both its ends keep clear of one
+        // A log never lies against a hill outcrop's or a big boulder's rock, or a sleeping forest ent (Dynamic): both its
+        // ends keep clear of one
         int endX = alongX ? startX + length - 1 : startX, endZ = alongX ? startZ : startZ + length - 1;
         if (HillOutcrops.IsNear(startX, startZ) || HillOutcrops.IsNear(endX, endZ)
-            || BigBoulders.IsNear(startX, startZ) || BigBoulders.IsNear(endX, endZ))
+            || BigBoulders.IsNear(startX, startZ) || BigBoulders.IsNear(endX, endZ)
+            || Ents.EntSites.IsNear(startX, startZ) || Ents.EntSites.IsNear(endX, endZ))
             return false;
 
         var biome = TerrainGenerator.FloraBiomeAt(startX, startZ);

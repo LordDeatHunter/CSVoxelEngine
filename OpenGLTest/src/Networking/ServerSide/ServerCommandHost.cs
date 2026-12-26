@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Commands;
 using VoxelEngine.Interaction;
+using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Weather;
 using VoxelEngine.WorldGen.Structures;
@@ -76,6 +77,8 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
             out _, out _, includeFluids: false);
 
     public TowerManager? Towers => state.World.Towers;
+
+    public EntGrove? Ents => state.World.EntGrove;
 
     public IWorldSource? WorldSource => state.World.GetChunkManager().WorldSource;
 

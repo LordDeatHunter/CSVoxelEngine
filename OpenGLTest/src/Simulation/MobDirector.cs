@@ -24,6 +24,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Simulation.Camps;
 using VoxelEngine.Simulation.Dummies;
 using VoxelEngine.Simulation.Dungeons;
+using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Garden.Restoration;
@@ -327,6 +328,14 @@ internal sealed class MobDirector
             BillLocalPlayer(_gardenBosses.DamageDealtThisFrame);
         }
 
+        // The forest ents stand asleep as trees near the players, and fight whoever struck one
+        if (_world.ForestEntManager is { } ents && !_clientMode)
+        {
+            _world.EntGrove?.Update((float)deltaTime, _chunkManager, _mobTargets);
+            ents.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris);
+            BillLocalPlayer(ents.DamageDealtThisFrame);
+        }
+
         _world.Dummies.Update((float)deltaTime);
         FireWearerPassives((float)deltaTime);
         IgniteMobsInCampfires();
@@ -351,6 +360,7 @@ internal sealed class MobDirector
         IgniteInCampfires(_kings?.Mobs);
         IgniteInCampfires(_sandworms?.Worms);
         IgniteInCampfires(_gardenBosses?.Mobs);
+        IgniteInCampfires(_world.ForestEnts);
     }
 
     private void IgniteInCampfires<T>(IReadOnlyList<T>? mobs) where T : Mob
@@ -426,6 +436,7 @@ internal sealed class MobDirector
             ApplyMobBlockActions(_sandworms.Worms);
         if (_gardenBosses != null)
             ApplyMobBlockActions(_gardenBosses.Mobs);
+        ApplyMobBlockActions(_world.ForestEnts);
         for (var i = 0; i < _mobTargets.Count; i++)
         {
             var target = _mobTargets[i];
@@ -530,6 +541,8 @@ internal sealed class MobDirector
 
         if (_gardenBosses != null)
             AddLiving(_gardenBosses.Mobs);
+
+        AddLiving(_world.ForestEnts);
 
         AddLiving(_world.Dummies.All);
     }
@@ -639,6 +652,8 @@ internal sealed class MobDirector
         // A garden boss placed by hand finds the hall round it by itself
         if (_gardenBosses != null && GardenBossManager.HeightOf(name) > 0f)
             return _gardenBosses.Spawn(name, feet + new Vector3(0f, GardenBossManager.HeightOf(name) * 0.5f, 0f));
+        if (ForestEntManager.HeightOf(name) > 0f)
+            return _world.ForestEntManager?.Raise(feet, yaw: 0f);
         if (_world.Dummies.Knows(name))
             return _world.Dummies.Spawn(TrainingDummies.CenterAt(feet), yaw: 0f);
         return null;

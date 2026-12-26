@@ -71,7 +71,7 @@ purpose). When you change code, edit the doc section that owns it (and nothing e
 | Mob base and shared rules, spawn pacing, slime, goblin, wildlife (deer, boar, crow, dragonfly) | `entities.md` | |
 | Hell, sky, cave mobs, flying rules, the volcano dungeon's mobs and Magma Elemental, the desert pyramid's mummies and pharaoh, the Lost Garden's bosses, crawlers (spiders, scorpion) | `realm-mobs.md` | |
 | Railway: track laying, the graph, carts, riding, drives, saves, the wire, worldgen's entry point | `railway.md` | |
-| Skeleton, battle tower, Skeleton King, sandworm | `tower-and-bosses.md` | |
+| Skeleton, battle tower, Skeleton King, forest ent, sandworm | `tower-and-bosses.md` | |
 | Clips, `EntityAnimator`, player and camera juice | `animation.md` | `dev-studio` |
 | File tree (every source file, one line each) | `layout-1-src-core.md` (src root, App, Audio, Chunks, Config, Content, Core, Data, Effects, Entities, Farming), `layout-2-src-graphics-rendering.md` (Graphics ... Rendering), `layout-3-src-saves-worldgen.md` (Railway ... WorldGen), `layout-4-projects-tests-tools.md` (other projects, tests, tools) | `code-cleanup` |
 

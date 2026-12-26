@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Numerics;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.Hud;
@@ -12,15 +13,15 @@ namespace VoxelEngine.Commands.Definitions;
 
 /// <summary>
 /// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c>, <c>/locate igloo</c>,
-/// <c>/locate oil</c>, <c>/locate basalt_ruin</c> and <c>/locate lost_garden</c>: the nearest battle tower, volcano, desert
-/// pyramid, spider den, igloo, desert oil pool, basalt ruin or Lost Garden, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
+/// <c>/locate ent</c>, <c>/locate oil</c>, <c>/locate basalt_ruin</c> and <c>/locate lost_garden</c>: the nearest battle tower, volcano, desert
+/// pyramid, spider den, igloo, sleeping forest ent, desert oil pool, basalt ruin or Lost Garden, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
 /// it (<see cref="Tower"/>, <see cref="Volcano"/>, <see cref="Pyramid"/>, <see cref="Den"/>, <see cref="BasaltRuin"/>). Reads worldgen, so
 /// it runs where the seed is: singleplayer, or the server for a connected player, searched from that player's eye.
 /// </summary>
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, oil pool, basalt ruin or Lost Garden")
+        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, sleeping forest ent, oil pool, basalt ruin or Lost Garden")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -52,6 +53,11 @@ public static class LocateCommand
             .Then(Cmd.Literal("igloo").Executes(c =>
             {
                 var (text, link) = Igloo(c.Self.Feet);
+                c.Reply(text, link);
+            }))
+            .Then(Cmd.Literal("ent").Executes(c =>
+            {
+                var (text, link) = Ent(c.Self.Feet, c.Source.Host.Ents, c.Source.Host.WorldSource);
                 c.Reply(text, link);
             }))
             .Then(Cmd.Literal("grove").Executes(c =>
@@ -180,6 +186,21 @@ public static class LocateCommand
             return (string.Create(CultureInfo.InvariantCulture,
                 $"No igloo within {IglooConfig.LocateRings * IglooConfig.CellBlocks} blocks"), null);
         return Found("Nearest igloo at ", found);
+    }
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest forest ent within
+    /// <see cref="ForestEntConfig.LocateRings"/> ent cells (<see cref="StructureLocator.TryFindEnt"/>) that
+    /// <paramref name="ents"/> does not remember as slain and an imported map in <paramref name="source"/> does not cover,
+    /// its trunk linked to a teleport before its face, or a line with no link when none is found.
+    /// </summary>
+    public static (string Text, ChatLink? Link) Ent(Vector3 feet, EntGrove? ents, IWorldSource? source = null)
+    {
+        if (!StructureLocator.TryFindEnt((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), ForestEntConfig.LocateRings,
+                out var found, (x, z) => ents?.IsSlain(x, z) == true, source))
+            return (string.Create(CultureInfo.InvariantCulture,
+                $"No forest ent within {ForestEntConfig.LocateRings * ForestEntConfig.CellBlocks} blocks"), null);
+        return Found("Nearest forest ent at ", found);
     }
 
     /// <summary>

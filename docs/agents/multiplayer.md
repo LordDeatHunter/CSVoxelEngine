@@ -859,6 +859,10 @@ ground mark follows it as a `MagmaMark` entry sharing its id (`NetMagmaMark`: or
 the whole run). `ClientMirror.ApplyMagmaMarks` hands each mirror exactly the marks its snapshot lists, so the telegraphs,
 the wake and the bursts a client sees are the server's (see "Volcano dungeon mobs" in `realm-mobs.md`).
 
+**The forest ent (version 208).** A `ForestEnt` entry is a garden boss's: the same item field (its one stance bit: raging),
+attack count and `GardenMark` entries. Asleep it is sent too, as the tree it is; one that leaves the list asleep vanishes at once
+on a client instead of dying.
+
 **The garden bosses' fights (version 191).** An `OldBloom` or `AntleredOne` entry carries its state in the item field
 (`GardenBoss.PackNet`: the players its pool is scaled to, asleep, then its stance: petals open, getting over a dead heart
 (version 203), a bit per covering leaf that flips with every blow it shrugs off (version 208); stuck, charging, raging and a
@@ -1203,7 +1207,7 @@ clear | auto` (holds the mist weather at that strength for everyone until `auto`
 the same way),
 `/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/firespread [on|off]` (whether block fires spread, for the world and saved; without a word it answers which), `/kill [target]`, `/killmobs all | <radius> | <entity> [radius]` (alias `/butcher`; kills the
 living mobs `MobSelector` picks, around the source's feet, through `ICommandHost.KillMobs` -> `MobDirector.KillMobs`,
-which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/tamed summon` (brings the player's tamed animals to it, `TamedSummon`), `/locate tower|volcano|den|igloo|grove|outpost|railway|oil|basalt_ruin|lost_garden`, `/conquer lost_garden` (conquers the garden
+which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/tamed summon` (brings the player's tamed animals to it, `TamedSummon`), `/locate tower|volcano|den|igloo|ent|grove|outpost|railway|oil|basalt_ruin|lost_garden`, `/conquer lost_garden` (conquers the garden
 the player stands by, `ICommandHost.ConquerGarden`) and `/op <name>`
 / `/deop <name>` (any name, online or not, `Arg.PlayerName`), `/say <text>` (the rest of the line, `Arg.Text`, to everyone as `ChatKind.Server`: violet
 with a `[Server]` prefix; multiplayer only) and `/stop` (alias `/quit`; the dedicated server's terminal only, `CommandPermission.Console`), all but `/help` and `/seed` operator-only. A root marked

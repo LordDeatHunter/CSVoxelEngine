@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Items;
@@ -309,10 +310,25 @@ public sealed class ZoneLadderTests
     }
 
     [Fact]
+    public void TheForestEntComesBeforeTheSkeletonKing()
+    {
+        // Fought with the tower's own kit: a shorter fight than the roof's, and no blow as hard as the king's slam
+        var kit = Kits()[2];
+        Assert.True(EntityRegistry.Require("forest_ent").MaxHealth < EntityRegistry.Require("skeleton_king").MaxHealth);
+        foreach (var kind in EntBlows.Kinds)
+        {
+            var damage = EntBlows.Of(kind).Damage;
+            var share = ArmorRules.Reduce(damage, kit.Armor, DamageSource.Mob) / kit.Health;
+            Assert.True(share is >= 0.1f and < 0.5f, $"{kind} takes {share:P0} of {kit.Name}'s pool");
+            Assert.True(damage < MobConfig.SkeletonKingSlamDamage, $"{kind} hits as hard as the king");
+        }
+    }
+
+    [Fact]
     public void BossesTakeAMinuteOrTwoOfHittingWithTheirZonesKit()
     {
         var kits = Kits();
-        var bosses = new (string Entity, int Zone)[] { ("skeleton_king", 2), ("sandworm", 4), ("magma_elemental", 7), ("old_bloom", 8), ("antlered_one", 8) };
+        var bosses = new (string Entity, int Zone)[] { ("forest_ent", 2), ("skeleton_king", 2), ("sandworm", 4), ("magma_elemental", 7), ("old_bloom", 8), ("antlered_one", 8) };
         foreach (var (entity, zone) in bosses)
         {
             var seconds = EntityRegistry.Require(entity).MaxHealth / kits[zone].DamagePerSecond;

@@ -173,6 +173,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   footholds, the wire stance, the cave spawn share, the venom bite, the slowing web;
                                #   the scorpion's sting, pinch, venom spit and desert-only spawns; a stuck crawler's
                                #   leap and path, every path step a crawler move, the leap's arc (CrawlerNavigationTests)
+    Ents/                      # the forest ent headless (EntFightRig): asleep until struck, announced blows, near and far attacks,
+                               #   its shieldable arm, rage, leash and the way back to a tree: EntFightTests
     GardenMobs/                # the garden bosses headless (GardenFightRig): hearts and petals, damage by side, a charge into a
                                #   pillar, the marks' warnings and what they cover, called mobs, the sweep's arms, a dead heart's
                                #   rocks, wake, reset, defeat
@@ -261,6 +263,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a tower's last scene for two viewers and a late joiner, its shots' clear view: TowerSceneServerTests;
                                #   what a player placed in a locked dungeon broken by another, its own blocks kept: PlacedSiteBlockServerTests;
                                #   a garden's boss raised for a client and its death conquering the garden for it: GardenBossServerTests;
+                               #   a forest ent asleep, struck and slain as a client is told of it: ForestEntServerTests;
                                #   the fight for a burial chamber with several players: PharaohFightServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
                                #   a circle bound on the server, a refused bind, a held spray seen by a second client and
@@ -345,6 +348,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     SpawnBoosts/               # the spawn boosts: the rows and the clock (SpawnBoostClockTests: only in place, per player,
                                #   none for the immune, headroom), the wildlife's on a shore (ShoreBoostTests: the place
                                #   judge, crab beach, own headroom past a full budget, the hard cap, lake and sea fish)
+    Ents/                      # the forest ents' sites: one tree asleep near a player, set aside, a slain one gone for good
     Dens/                      # the living den: hatching, trampled and nearby sac bursts, the broodmother's rise,
                                #   cooldown and its save, the den's spider spawns, the webshot bow's temporary webs
     Arcana/                    # the arcana works: the glass's layers, its stir (fuse, cancel, torn: GasColumnTests), an alembic
@@ -507,6 +511,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     RailTunnels/               # the underground railways: links agree from either end, outposts connect or hold their
                                #   waystone, generated spans join inside the limits, every span has room and ground, the
                                #   stage's cost, network numbers over seeds (RailNetworkTests, RailTunnelStampTests)
+    Ents/                      # where the forest ents stand: pure, in the forest, clear of trees and structures; /locate ent
     Dens/                      # the spider dens: a pure site, the cavern's dressing and heart chest, the cracks open
                                #   past the shell, the point lookup (mirrors src/WorldGen/Dens)
     Structures/                # templates, the ruins and their waystone satellites, the battle towers (TowerShellTests:
@@ -672,7 +677,9 @@ tools/                                # asset generators: models, animation clip
   build-magma-elemental-foot.py       # builds the tiers of melt under its skirt and the waist's core, from the skirt's own plates (re-runnable)
   generate-garden-boss-models.py      # deterministic old_bloom and antlered_one .bbmodels, clips, skins and glow masks;
                                       #   USER_TODO.md
-  garden_boss_kit.py                  # its palettes, painters, shapes and shared props (roots, boulders); not run by itself
+  generate-forest-ent-model.py        # deterministic forest_ent .bbmodel, clips, skin and glow mask; USER_TODO.md
+  generate-heartwood-cudgel.py        # the Heartwood Cudgel item sprite; USER_TODO.md
+  garden_boss_kit.py                  # the garden bosses' palettes, painters, shapes and shared props (roots, boulders); not run by itself
   generate-breaking-basalt-art.py     # placeholder tiles of the arena deck's two warning stages
   generate-volcano-mob-models.py      # deterministic cinder_knight and ashcaller .bbmodels and skins on the cave
                                       #   script's painters and clips (never runs it: some of its skins are hand-edited);

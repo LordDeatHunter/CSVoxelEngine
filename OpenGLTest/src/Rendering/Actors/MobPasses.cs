@@ -8,6 +8,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Dummies;
+using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
@@ -76,7 +77,7 @@ internal sealed class MobPasses : IDisposable
             Magmaborn.EntityName, Spider.EntityName, Spider.BroodmotherEntityName, Spider.SpiderlingEntityName,
             Scorpion.EntityName,
             CinderKnight.EntityName, Ashcaller.EntityName, MagmaElemental.EntityName, Mummy.EntityName, Pharaoh.EntityName,
-            TrainingDummy.EntityName, OldBloom.EntityName, AntleredOne.EntityName,
+            TrainingDummy.EntityName, OldBloom.EntityName, AntleredOne.EntityName, ForestEnt.EntityName,
             .. GardenMobManager.Names, .. WildlifeSpecies.Names];
 
     internal MobPasses(GL gl, RenderManager owner)

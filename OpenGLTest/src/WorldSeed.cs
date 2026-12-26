@@ -200,6 +200,7 @@ public static class WorldSeed
         SkyTrees.ResetCache();
         TowerPlacement.ResetCache();
         WorldGen.Igloos.IglooSites.ResetCache();
+        WorldGen.Ents.EntSites.ResetCache();
         PyramidPlacement.ResetCache();
         WaystonePlacement.ResetCache();
         TerrainPeaks.ResetCaches();

@@ -348,6 +348,18 @@ public static class SfxLibrary
     /// <summary>Group played when the Antlered One bellows, waking or starting to rage.</summary>
     public const string AntleredRoarGroup = "antlered_roar";
 
+    /// <summary>Group played now and then by a forest ent asleep: a tree that creaks with no wind in it.</summary>
+    public const string EntCreakGroup = "ent_creak";
+
+    /// <summary>Group played as a waking forest ent's bark splits over its face.</summary>
+    public const string EntSplitGroup = "ent_split";
+
+    /// <summary>Group played when a forest ent roars, out of the ground or starting to rage.</summary>
+    public const string EntRoarGroup = "ent_roar";
+
+    /// <summary>Group played when a forest ent's crown is shaken or loses its leaves.</summary>
+    public const string EntRustleGroup = "ent_rustle";
+
     /// <summary>The group a hit on (or the mining of) a block plays: its authored <c>sfx</c>, the default for an
     /// unknown or air id, which is also what a block with no authored sfx plays.</summary>
     public static string HitGroupOf(ushort blockId) => BlockType.ById[blockId]?.Sfx ?? DefaultGroup;

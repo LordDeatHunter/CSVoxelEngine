@@ -1,0 +1,31 @@
+// The Forest Ent's table: its heartwood as a cudgel, always (one ent a site, and a slain one never comes back), then the
+// tree it was: a good load of oak, acorns to plant, and what lived in its bark.
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/heartwood_cudgel", "weight": 1 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "block/oak_log", "weight": 1, "count": { "min": 12, "max": 20 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/acorn", "weight": 1, "count": { "min": 4, "max": 8 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.6,
+      "entries": [
+        { "item": "item/bloom", "weight": 1, "count": { "min": 1, "max": 3 } }
+      ]
+    }
+  ]
+}

@@ -63,8 +63,9 @@ public static class BoulderGenerator
         blockId = (SplitMix64.Mix(h + MaterialStream) & 1) == 0 ? StoneBlock : CobblestoneBlock;
         if (FeatureExclusion.Intersects(centerX - HorizontalReach, centerZ - HorizontalReach,
                 centerX + HorizontalReach, centerZ + HorizontalReach)) return false;
-        // A boulder never sits against a hill outcrop's rock (Dynamic)
-        return !HillOutcrops.IsNear(centerX, centerZ) && !BigBoulders.IsNear(centerX, centerZ);
+        // A boulder never sits against a hill outcrop's rock or a sleeping forest ent (Dynamic)
+        return !HillOutcrops.IsNear(centerX, centerZ) && !BigBoulders.IsNear(centerX, centerZ)
+               && !Ents.EntSites.IsNear(centerX, centerZ);
     }
 
     /// <summary>

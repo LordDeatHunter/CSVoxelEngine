@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Commands;
 using VoxelEngine.Interaction;
+using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.Weather;
@@ -53,6 +54,8 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
             out _, out _, includeFluids: false);
 
     public TowerManager? Towers => world.Towers;
+
+    public EntGrove? Ents => world.EntGrove;
 
     public IWorldSource? WorldSource => world.GetChunkManager().WorldSource;
 

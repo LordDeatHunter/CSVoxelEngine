@@ -332,6 +332,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   with her saved respawn cooldown
       Garden/                  # the Lost Garden's living side, namespace VoxelEngine.Simulation.Garden
         GardenMobManager.cs    # its room mobs: raising them (TrySpawn, Place), the wake rules, blows, seeds and bolts
+      Ents/                    # the living forest ents (see "Forest ent" in tower-and-bosses.md)
+        ForestEntManager.cs    # raises one, runs and bills its fight, keeps the player out of a sleeper's trunk, reports its death
+        EntGrove.cs            # stands one asleep on each site near a player; the slain ones, saved with the stations
       Igloos/                  # the living igloos (see "Igloos")
         IglooDwellers.cs       # stands a lived-in hall's yeti behind its fire when a player nears, with its saved
                                #   respawn cooldown
@@ -1259,6 +1262,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         Wetland.cs             # the wetland weights (province 411, wet, not cold, lowland; mangrove also warm and coastal),
                                #   the sea-level hummock profile (412) and the surface mud (413)
         WetlandFlora.cs        # the wetlands' flora stage: pool lily pads and reeds, bank ferns and grass, mangrove root tangles
+      Ents/                    # where the forest ents stand (see "Forest ent" in tower-and-bosses.md; Dynamic only)
+        EntSite.cs             # one site: its cell, trunk column, ground and quarter turn
+        EntSites.cs            # the hashed cell and the fit rules; TryGetSite (cached), IsNear, TryFindNearest
       Igloos/                  # the igloos of the frost lands (see "Igloos")
         IglooSite.cs           # one igloo: its cell, center, floor, radius, tunnel way and length, side domes, cellar,
                                #   lived-in flag and hash; Doorstep, its lazily built Blueprint
