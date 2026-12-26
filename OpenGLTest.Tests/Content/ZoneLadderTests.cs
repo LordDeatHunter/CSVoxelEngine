@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.SkyMobs;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.UI.InventoryPanel;
@@ -322,6 +324,32 @@ public sealed class ZoneLadderTests
             Assert.True(share is >= 0.1f and < 0.5f, $"{kind} takes {share:P0} of {kit.Name}'s pool");
             Assert.True(damage < MobConfig.SkeletonKingSlamDamage, $"{kind} hits as hard as the king");
         }
+    }
+
+    [Fact]
+    public void TheForestEntIsAFairFightInCopperGearAndItsDropIsOfThatTier()
+    {
+        // Copper has no armor of its own: its tier wears the leather under it
+        var copper = Kit.Of("copper: leather, copper sword", "copper_sword", Set("leather"));
+        var ent = EntityRegistry.Require("forest_ent");
+        foreach (var kind in EntBlows.Kinds)
+        {
+            var hits = CombatModel.HitsToDie(copper, Foe.Of("forest_ent", EntBlows.Of(kind).Damage, 1f));
+            Assert.True(hits >= 3, $"{kind} kills {copper.Name} in {hits}");
+        }
+        float Seconds(string weapon)
+        {
+            var item = ContentRegistry.RequireItem(weapon);
+            return ent.MaxHealth / (item.Attack == AttackPattern.Punch
+                ? Combat.VersusTool(Combat.PunchDamage(item), ent.ToolFactor(item)) / Mining.PunchGapSeconds(item, 1f)
+                : WeaponPace.DamagePerSecond(item) * ent.ToolFactor(item));
+        }
+        foreach (var weapon in new[] { "copper_sword", "copper_axe" })
+            Assert.True(Seconds(weapon) is >= 25f and <= 100f, $"{weapon}: {Seconds(weapon):0} s");
+
+        var drop = WeaponPace.DamagePerSecond(ContentRegistry.RequireItem("heartwood_cudgel"));
+        Assert.True(drop < WeaponPace.DamagePerSecond(ContentRegistry.RequireItem("bronze_sword")));
+        Assert.InRange(drop / WeaponPace.DamagePerSecond(ContentRegistry.RequireItem("copper_sword")), 0.75f, 1.1f);
     }
 
     [Fact]

@@ -255,6 +255,11 @@ public sealed class NetworkProtocolTests
         var dead = new PlayerStatusData(NetPlayerFlags.None, 0, Dead: true, Vector3.Zero, 0f);
         Assert.Equal(dead, RoundTrip(dead));
 
+        // A dead player's death line rides along; a living one sends none
+        var slain = dead with { DeathLine = "Player was slain by Goblin" };
+        Assert.Equal(slain, RoundTrip(slain));
+        Assert.Equal("", RoundTrip(hurt with { DeathLine = "unsent" }).DeathLine);
+
         var op = new PlayerStatusData(NetPlayerFlags.None, PlayerHealth.MaxHealth, false, Vector3.Zero, 0f, Operator: true);
         Assert.Equal(op, RoundTrip(op));
 

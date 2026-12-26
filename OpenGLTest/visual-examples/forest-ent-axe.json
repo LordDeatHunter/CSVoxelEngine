@@ -1,0 +1,29 @@
+{
+  // Axe blows on the forest ent (its toolDamage): a copper axe's punches on the woken ent, shot just after each lands so
+  // the wood chips are in the air (axe-*), then the same with a copper sword to compare (sword-*). The damage numbers over
+  // it should read double for the axe. Run with VOXEL_TIME=147 from OpenGLTest/; shots land in visual/forest-ent-axe/.
+  "output": "visual/forest-ent-axe",
+  "testWorld": {
+    "floor": { "top": 20 },
+    "shapes": [
+      {"shape": "box", "block": "grass", "min": [-30, 20, -30], "max": [30, 20, 30]}
+    ]
+  },
+  "steps": [
+    {"op": "creative", "on": true},
+    {"op": "fly", "on": true},
+    {"op": "teleport", "pos": [0.5, 22.6, -3.2], "yaw": 90, "pitch": 0},
+    {"op": "wait", "seconds": 6},
+    {"op": "spawn", "pos": [0.5, 21, 0.5], "entity": "forest_ent"},
+    {"op": "wait", "seconds": 1},
+    {"op": "damage", "target": "mobs", "amount": 1},
+    {"op": "wait", "seconds": 7},
+    {"op": "give", "block": "item/copper_axe"},
+    {"op": "wait", "seconds": 0.5},
+    {"op": "swing", "seconds": 0.12},
+    {"op": "screenshot", "name": "axe-00"},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "swing", "seconds": 0.2},
+    {"op": "screenshot", "name": "axe-01"}
+  ]
+}

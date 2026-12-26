@@ -737,10 +737,10 @@ public static class Program
         if (!hideHud && !pauseMenuView.IsOpen)
             renderManager.UiPasses.RenderTooltip(windowManager.Window, panelInput.HoveredTooltip(), (float)windowManager.Window.Time);
         // The death screen covers the HUD and the world until the player asks to respawn; a
-        // client has no death line (the server's chat carries it)
+        // client's line comes with the server's status
         if (!hideHud && gameplay.DeathScreenUp(world))
             renderManager.UiPasses.RenderDeathScreen(windowManager.Window,
-                session.Client == null ? world.LocalPlayer.DeathLine : null);
+                session.Client == null ? world.LocalPlayer.DeathLine : session.DeathLine);
         renderManager.UiPasses.RenderSceneBars(windowManager.Window, world.Camera.Scene);
         // The loading screen covers the world's first playing frames, then breaks apart over them
         loadingCover.Draw(windowManager.Window);

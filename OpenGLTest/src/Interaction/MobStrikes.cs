@@ -46,11 +46,12 @@ internal sealed class MobStrikes
     /// gear; it stays empty for a thrown item, a spell and a fragment's own hit, so shrapnel never cascades.
     /// The blade it was struck with (<paramref name="weapon"/>) puts its <c>onHit</c> effect on the mob, and so do the
     /// worn gloves of an empty-handed punch (<paramref name="fists"/>, <see cref="UI.InventoryPanel.Equipment.BareFists"/>),
-    /// whose undead share also raises a blow against an undead mob.
+    /// whose undead share also raises a blow against an undead mob. The item that dealt the blow (<paramref name="tool"/>:
+    /// held or thrown) is measured against what bites this kind harder (<see cref="EntityType.ToolFactor"/>).
     /// Returns whether the mob's pool accepted the blow.</summary>
     internal bool StrikeMob(Mob mob, int damage, Vector3 from, PlayerHealth? striker = null,
         float shoveSpeed = MobConfig.SlimePunchShoveSpeed, in ShrapnelProfile shrapnel = default, Item? weapon = null,
-        MobBlow blow = MobBlow.Ranged, FistProfile? fists = null)
+        MobBlow blow = MobBlow.Ranged, FistProfile? fists = null, Item? tool = null)
     {
         if (mob.IsAmbient) return false;
         // A player's pet shrugs off every player's blow (a misclick from the saddle, a stranger's spite): it only flinches
@@ -72,6 +73,8 @@ internal sealed class MobStrikes
         if (guard == GuardOutcome.Broken) _sounds.PlayAt(MobConfig.GuardBlockSound, mob.Position);
         var hits = mob.HitsTaken;
         var wasAlive = !mob.IsDead;
+        var toolFactor = mob.Type.ToolFactor(tool);
+        damage = Combat.VersusTool(damage, toolFactor);
         if (mob.IsUndead && fists != null) damage += fists.UndeadDamage;
         damage = Combat.VersusUndead(damage, mob.IsUndead, striker?.Gear?.Stats.UndeadDamage ?? 0f);
         mob.TakeDamage(mob.ScaleDamage(damage, from));
@@ -99,7 +102,8 @@ internal sealed class MobStrikes
                 StatusEffects.Apply(striker, immune: false, touch, WildlifeConfig.DartFrogVenomScale);
         }
         ShowLandedHit(mob, hits);
-        SpawnHitSparks(mob, from);
+        if (landed && toolFactor > 1f && mob.Type.ToolSfx is { } bite) _sounds.PlayAt(bite, mob.Position);
+        SpawnHitSparks(mob, from, tool);
         // A mob mid-attack is not knocked back, so a hit never cancels its swing or throw
         if (mob.IsMidAttack) return landed;
         // A flyer is knocked away in 3D (up off a blow from below), a ground mob sideways
@@ -148,7 +152,7 @@ internal sealed class MobStrikes
 
     // A connecting hit throws a few pale chips off the mob's body where the striker faces it
     // (cosmetic: a server draws nothing, and a client sparks its own predicted connect instead)
-    internal void SpawnHitSparks(Mob mob, Vector3 from)
+    internal void SpawnHitSparks(Mob mob, Vector3 from, Item? tool = null)
     {
         if (_serverMode) return;
         var toward = from - mob.Position;
@@ -158,6 +162,10 @@ internal sealed class MobStrikes
         _debris.Spark(contact, JuiceConfig.HitSparkColor, mob.BodyHalfExtent * 0.5f,
             JuiceConfig.HitSparkCount, JuiceConfig.HitSparkSpeed,
             JuiceConfig.HitSparkSize);
+        // A tool that bites this kind harder also knocks chips of it loose, back toward the striker
+        if (mob.Type.ToolFactor(tool) > 1f)
+            _debris.Spark(contact + direction * (mob.BodyHalfExtent * 0.4f), mob.Type.BloodColor ?? JuiceConfig.HitSparkColor,
+                mob.BodyHalfExtent * 0.6f, JuiceConfig.ToolChipCount, JuiceConfig.ToolChipSpeed, JuiceConfig.ToolChipSize);
         SpawnGore(mob, contact, -direction);
     }
 

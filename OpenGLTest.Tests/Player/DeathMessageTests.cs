@@ -62,13 +62,65 @@ public sealed class DeathMessageTests
         Assert.Equal(DamageSource.Mob, health.LastSource);
         Assert.Equal("Goblin", health.LastKiller);
 
-        // A later source-less hit leaves the record standing
+        // A later source-less hit replaces the record: its death is nobody's
         health.TakeDamage(5);
-        Assert.Equal(DamageSource.Mob, health.LastSource);
+        Assert.Equal(DamageSource.None, health.LastSource);
+        Assert.Null(health.LastKiller);
+        health.TakeDamage(5, DamageSource.Mob, "Goblin");
 
         // Lava names itself
         health.UpdateLava(PlayerHealth.LavaTickSeconds, inLava: true, immune: false);
         Assert.Equal(DamageSource.Lava, health.LastSource);
+        Assert.Null(health.LastKiller);
+    }
+
+    [Fact]
+    public void AKillCommandHasItsOwnLineThroughArmorAndNeverNamesTheLastAttacker()
+    {
+        var health = new PlayerHealth();
+        health.TakeDamage(5, DamageSource.Mob, "Goblin");
+
+        health.Kill();
+
+        Assert.True(health.IsDead);
+        Assert.Equal(DamageSource.Command, health.LastSource);
+        var line = DeathMessages.For("Player", health.LastSource, health.LastKiller);
+        Assert.Contains(DeathMessages.CommandPhrases, phrase => line == $"Player {phrase}");
+
+        // The corpse records nothing more, so the death keeps its line
+        health.TakeDamage(5, DamageSource.Mob, "Slime");
+        Assert.Equal(line, DeathMessages.For("Player", health.LastSource, health.LastKiller));
+    }
+
+    [Theory]
+    [InlineData(DamageSource.Fall)]
+    [InlineData(DamageSource.Lava)]
+    [InlineData(DamageSource.Drowning)]
+    [InlineData(DamageSource.Heat)]
+    [InlineData(DamageSource.Cold)]
+    [InlineData(DamageSource.Suffocation)]
+    [InlineData(DamageSource.Cactus)]
+    [InlineData(DamageSource.FallingBlock)]
+    public void ADeathLongAfterAFightNeverNamesTheAttacker(DamageSource source)
+    {
+        var health = new PlayerHealth();
+        health.TakeDamage(5, DamageSource.Mob, "Goblin");
+
+        health.TakeDamage(health.Max, source);
+
+        Assert.True(health.IsDead);
+        Assert.DoesNotContain("Goblin", DeathMessages.For("Player", health.LastSource, health.LastKiller));
+    }
+
+    [Fact]
+    public void AFreshLifeForgetsWhatHurtTheOneBefore()
+    {
+        var health = new PlayerHealth();
+        health.TakeDamage(health.Max, DamageSource.Mob, "Goblin");
+
+        health.Respawn();
+
+        Assert.Equal(DamageSource.None, health.LastSource);
         Assert.Null(health.LastKiller);
     }
 }

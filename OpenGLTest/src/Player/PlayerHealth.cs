@@ -140,6 +140,7 @@ public sealed class PlayerHealth
     public void Restore(int health)
     {
         Health = Math.Clamp(health, 0, Max);
+        ForgetLastBlow();
         DamageFlash = 0f;
         _lavaTimer = 0f;
         Breath.Refill();
@@ -147,7 +148,12 @@ public sealed class PlayerHealth
         Exposure.Clear();
     }
 
-    public void TakeDamage(int amount) => Hurt(amount, flash: true);
+    /// <summary>A blow with no named source: raw (no armor, no ward), and a death by it names no one.</summary>
+    public void TakeDamage(int amount) => TakeDamage(amount, DamageSource.None);
+
+    /// <summary><c>/kill</c>: the whole pool, past armor, under a cause and a line of its own.</summary>
+    public void Kill() => TakeDamage(Health, DamageSource.Command,
+        DeathMessages.CommandPhrases[Random.Shared.Next(DeathMessages.CommandPhrases.Length)]);
 
     /// <summary>Asked before anything takes health: true while nothing may (the player watches a scene). Null for never.</summary>
     internal Func<bool>? Spared { get; set; }
@@ -215,20 +221,21 @@ public sealed class PlayerHealth
     public bool HealFromItem(int amount) =>
         Heal((int)MathF.Round(amount * (Gear?.Stats.HealingFactor ?? 1f), MidpointRounding.AwayFromZero));
 
-    /// <summary>The source of the last recorded blow, for the death message (see
-    /// <see cref="DeathMessages"/>); <see cref="DamageSource.None"/> until something names itself.
-    /// A later source-less hit leaves it standing.</summary>
+    /// <summary>The source of the last blow that landed, for the death message (see
+    /// <see cref="DeathMessages"/>); <see cref="DamageSource.None"/> before any, after a respawn and after a source-less
+    /// one. A dead pool records nothing further, so the death keeps its cause.</summary>
     public DamageSource LastSource { get; private set; }
 
-    /// <summary>The killer's display name when the last recorded blow was a mob's, else null.</summary>
+    /// <summary>What the last blow's <see cref="DeathMessages.For"/> line names: a mob's display name, or a phrase;
+    /// null for none.</summary>
     public string? LastKiller { get; private set; }
 
-    /// <summary>Like <see cref="TakeDamage(int)"/>, but names what dealt the blow so the death
+    /// <summary>A blow that names what dealt it, so the death
     /// message can say it, and worn armor reduces it (<see cref="ArmorRules"/>; the source-less overload is raw). The
     /// cold's hits leave <see cref="DamageFlash"/> alone: the frost crystals flash for them.</summary>
     public void TakeDamage(int amount, DamageSource source, string? killer = null)
     {
-        if ((source == DamageSource.Fall && NegatesFallDamage) || Spared?.Invoke() == true)
+        if (IsDead || (source == DamageSource.Fall && NegatesFallDamage) || Spared?.Invoke() == true)
             return;
         // Worn armor takes points off the blow, down to its source's minimum (see ArmorRules)
         amount = ArmorRules.Reduce(amount, Armor, source);
@@ -239,11 +246,8 @@ public sealed class PlayerHealth
             return;
         if (source == DamageSource.Mob)
             MobBlows++;
-        if (source != DamageSource.None)
-        {
-            LastSource = source;
-            LastKiller = killer;
-        }
+        LastSource = source;
+        LastKiller = killer;
         Hurt(amount, flash: source != DamageSource.Cold);
     }
 
@@ -410,5 +414,13 @@ public sealed class PlayerHealth
         Guard.Lower();
         Effects.Clear();
         Exposure.Clear();
+        ForgetLastBlow();
+    }
+
+    // A fresh pool died of nothing yet: a later death never names what hurt the life before
+    private void ForgetLastBlow()
+    {
+        LastSource = DamageSource.None;
+        LastKiller = null;
     }
 }

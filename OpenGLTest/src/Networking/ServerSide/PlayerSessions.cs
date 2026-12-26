@@ -255,7 +255,10 @@ internal sealed class PlayerSessions
             new PlayerStatusData(player.GrantedModes, player.Status.Health, player.IsDead, knockback, lift, player.Status.Breath.NetStep,
                 player.Status.Mana.NetMana, player.Status.Mana.Max, player.Status.Effects.Mask, player.EyeCaveBiome,
                 player.IsOperator, player.TakePendingGuardBlocks(), player.EyeSurfaceBiome, player.Status.Exposure.NetHeat,
-                player.Status.Exposure.NetCold, player.Status.Exposure.ColdHits));
+                player.Status.Exposure.NetCold, player.Status.Exposure.ColdHits,
+                player.IsDead
+                    ? DeathMessages.For(player.Name, player.Status.LastSource, player.Status.LastKiller)
+                    : ""));
         client.Send(writer.ToArray());
         player.StatusDirty = false;
     }

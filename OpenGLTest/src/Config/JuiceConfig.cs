@@ -46,6 +46,12 @@ public static class JuiceConfig
     // Blocks per second the sparks fly out at
     public const float HitSparkSpeed = 2.8f;
     public const float HitSparkSize = 0.07f;
+
+    // --- The chips a tool that bites a mob harder (its entity file's toolDamage) knocks off it, in the mob's blood color:
+    // more, faster and bigger than the sparks ---
+    public const int ToolChipCount = 16;
+    public const float ToolChipSpeed = 3.8f;
+    public const float ToolChipSize = 0.13f;
     public static readonly Vector3 HitSparkColor = new(1f, 0.96f, 0.8f);
     // A held spell a mob shrugs off (fire on a hell mob) hits many times a second: it rings off it once in this long
     public const double HeldGlanceGapSeconds = 0.4;

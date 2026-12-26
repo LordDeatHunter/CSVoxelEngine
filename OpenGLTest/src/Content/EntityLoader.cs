@@ -83,6 +83,8 @@ internal static class EntityLoader
                 BloodSizeScale = bloodSize,
                 Immune = immune,
                 WeakTo = weakTo,
+                ToolDamage = ParseToolDamage(definition.ToolDamage, path),
+                ToolSfx = ResolveOptionalSfx(path, "toolSfx", definition.ToolSfx),
                 FireProof = definition.FireProof,
                 LavaProof = definition.LavaProof || definition.FireProof,
                 ThornProof = definition.ThornProof,
@@ -149,8 +151,21 @@ internal static class EntityLoader
         return (strength, mask);
     }
 
-    /// <summary>Matches every entity's <c>immune</c> and <c>weakTo</c> names against the loaded status effects, so a typo
-    /// fails content load naming the entity.</summary>
+    // An entity's toolDamage, every factor a finite number above 0; the tags are checked with the effects
+    private static Dictionary<string, float> ParseToolDamage(Dictionary<string, float>? authored, string path)
+    {
+        var factors = new Dictionary<string, float>(StringComparer.Ordinal);
+        foreach (var (tag, factor) in authored ?? [])
+        {
+            if (!float.IsFinite(factor) || factor <= 0f)
+                throw new InvalidOperationException($"Entity '{path}' has toolDamage {factor} for '{tag}'; expected above 0.");
+            factors[tag] = factor;
+        }
+        return factors;
+    }
+
+    /// <summary>Matches every entity's <c>immune</c> and <c>weakTo</c> names against the loaded status effects and its
+    /// <c>toolDamage</c> tags against the loaded tags, so a typo fails content load naming the entity.</summary>
     internal static void ValidateImmunities()
     {
         foreach (var type in EntityRegistry.ByName.Values)
@@ -163,6 +178,9 @@ internal static class EntityLoader
                 if (!StatusEffectRegistry.TryGet(effect, out _))
                     throw new InvalidOperationException(
                         $"Entity '{type.Name}' is weak to unknown status effect '{effect}'.");
+            foreach (var tag in type.ToolDamage.Keys)
+                if (!ContentRegistry.Tags.ContainsKey(tag))
+                    throw new InvalidOperationException($"Entity '{type.Name}' has toolDamage for unknown item tag '{tag}'.");
         }
     }
 
@@ -259,6 +277,8 @@ internal static class EntityLoader
             BloodSizeScale = bloodSize,
             Immune = immune,
             WeakTo = weakTo,
+            ToolDamage = ParseToolDamage(definition.ToolDamage, path),
+            ToolSfx = ResolveOptionalSfx(path, "toolSfx", definition.ToolSfx),
             FireProof = definition.FireProof,
             LavaProof = definition.LavaProof || definition.FireProof,
             ThornProof = definition.ThornProof,

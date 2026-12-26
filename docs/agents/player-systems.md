@@ -39,6 +39,9 @@ within `BasaltRuinLocateRings` ruin cells, landing inside its first room, `Basal
 with a line whose coordinates are a link (`ChatLink`), whose click puts a `/tp` to the ground beside the structure into the
 chat input without sending it (`ChatView.Suggest`; the `/tp` itself still needs rights); the death line is
 `DeathMessages.For` over the blow `PlayerHealth` recorded, drained into the chat (`LocalPlayer.TakeDeathMessage`).
+Every landed blow replaces the record (a source-less one with "died"), a dead pool records nothing more, and a respawn or
+restore forgets it, so no death names an earlier attacker. `/kill` (`PlayerHealth.Kill`, `DamageSource.Command`) goes past
+armor and draws one of `DeathMessages.CommandPhrases` as it lands, which the death screen and the chat then share.
 
 **Interface sounds.** Every button sounds on both edges of the click: `ui_press` when the left mouse button goes down on one
 and `ui_release` when it comes up (`Audio/ButtonClickSounds`, driven by `InputEvents.OnMouseDown`/`OnMouseUp` through

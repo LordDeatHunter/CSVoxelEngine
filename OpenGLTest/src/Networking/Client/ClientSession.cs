@@ -79,6 +79,9 @@ internal sealed class ClientSession
     // intent sent while it does
     private bool netDead;
     private float netRespawnTimer;
+
+    /// <summary>The death line the server's status carries while this player is dead, for the death screen.</summary>
+    internal string? DeathLine { get; private set; }
     // The local camera's dodge count the server has been told up to (PlayerDodge.Count)
     private int netDodgesSent;
     // The ledge hold as the last PlayerState told it (Camera.Ledge): a change is told at once
@@ -482,6 +485,7 @@ internal sealed class ClientSession
                 if (status.Health < healthBefore)
                     w.Camera.AddDamageDirection(knockback);
                 netDead = status.Dead;
+                DeathLine = status.Dead ? status.DeathLine : null;
                 break;
             }
             case NetMessage.PlayerCorrection:
@@ -989,6 +993,7 @@ internal sealed class ClientSession
         netKeepAliveTimer = 0;
         netCorrectionAck = 0;
         netDead = false;
+        DeathLine = null;
         IsOperator = false;
         netRespawnTimer = 0f;
         respawnPrompt.Reset();
