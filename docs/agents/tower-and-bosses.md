@@ -552,7 +552,7 @@ cave mobs) came after it.
 ### Forest ent
 
 A hidden surface boss, fought before the tower's roof: an oak of the ordinary forest that is no oak. `ForestEnt`
-(`src/Entities/Ents/`, `forest_ent.json`, hp 560, `weakTo` burning, tuning `ForestEntConfig`) is a `GardenBoss` without a hall:
+(`src/Entities/Ents/`, `forest_ent.json`, hp 560, `weakTo` burning, `toolDamage` axe x2, tuning `ForestEntConfig`) is a `GardenBoss` without a hall:
 the ground marks, their wire, the roots and boulders posed from them and the cues are that body's (see "Lost Garden bosses" in
 `realm-mobs.md`), while its fight (`EntFight`) is its own, since `GardenFight` needs walls.
 
@@ -580,7 +580,12 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
   loaded and nothing stands where its trunk goes; one asleep with nobody within `SetAsideBlocks` is set aside (`ForestEntManager.Park`). A slain one's cell is kept in
   `stations.json` (`StationSaveData.Ents`) and its site stays empty for good. An awake one is not saved: it is a whole tree after
   a reload. `/locate ent` (`StructureLocator.TryFindEnt`) lands before its face and passes over slain ones.
-- **Reward**: always the **Heartwood Cudgel** (a bronze sword's damage; a hit may root its target, `onHit` with a `chance`),
+- **Axes**: an entity file's `toolDamage` maps an item tag to a factor on every blow dealt with such an item (punch, blade,
+  thrown), applied in `MobStrikes.StrikeMob` (`EntityType.ToolFactor`), so singleplayer and a server agree. A factor above 1
+  also plays the file's `toolSfx` and knocks chips of the mob's `blood` color off it (`JuiceConfig.ToolChip*`; the striker's
+  own view, like the hit sparks).
+- **Balance**: its pool and blows are a fair hard fight in copper-tier gear (leather armor, a copper sword or axe).
+- **Reward**: always the **Heartwood Cudgel** (a copper-tier blade; a hit may root its target, `onHit` with a `chance`),
   oak logs and acorns; the quest `forest_ent` on "Starting out".
 - **Show**: `EntEffects` (`Particles/Collapse/`), from struck marks and cues, on singleplayer and a client. Sounds `ent_creak`,
   `ent_split`, `ent_roar`, `ent_rustle`, `ent_hit`, `ent_death` (`tools/sfx-patches/`). It has no music of its own.

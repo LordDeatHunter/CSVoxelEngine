@@ -85,6 +85,11 @@ public static class Combat
         (int)MathF.Round((Mining.EntityDamage(held) + (bareFists?.Damage ?? 0)) * damageFactor,
             MidpointRounding.AwayFromZero);
 
+    /// <summary>A blow of <paramref name="damage"/> under a target's tool factor
+    /// (<see cref="Entities.EntityType.ToolFactor"/>), rounded to whole hit points.</summary>
+    public static int VersusTool(int damage, float factor) =>
+        (int)MathF.Round(damage * factor, MidpointRounding.AwayFromZero);
+
     /// <summary>
     /// Whether a body at <paramref name="target"/> sits inside the forward hemisphere from
     /// <paramref name="origin"/> facing <paramref name="direction"/>: within the punch reach

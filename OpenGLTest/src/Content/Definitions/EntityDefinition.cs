@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text.Json;
 
 namespace VoxelEngine.Content.Definitions;
@@ -46,6 +47,15 @@ public sealed class EntityDefinition
     /// against the loaded effects.
     /// </summary>
     public string[]? WeakTo { get; set; }
+
+    /// <summary>Item tag (<c>assets/data/tags</c>: <c>axe</c>, <c>pickaxe</c>) to the factor on a blow struck or thrown with an
+    /// item of it (the forest ent's wood takes <c>{"axe": 2}</c>). Omitted is no tool bites harder; every tag is checked
+    /// against the loaded tags and every factor is above 0.</summary>
+    public Dictionary<string, float>? ToolDamage { get; set; }
+
+    /// <summary>Sound group of a landed blow from a tool <see cref="ToolDamage"/> favors, over the hit sound; omitted is
+    /// none.</summary>
+    public string? ToolSfx { get; set; }
 
     /// <summary>Whether fire does nothing at all to this entity (a creature of hell, or one made of fire): not lava, a
     /// burning block or a campfire, not the <c>burning</c> effect, and a spell or a bolt of fire glances off it. It stands

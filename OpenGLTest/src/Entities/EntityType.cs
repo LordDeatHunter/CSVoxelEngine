@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Models;
+using VoxelEngine.Items;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Entities;
@@ -50,6 +51,25 @@ public sealed class EntityType
     /// <see cref="MobConfig.WeaknessDamageFactor"/> times as hard, and a kind weak to <c>soaked</c> is hurt by water itself
     /// (<see cref="Hazards.MobWater"/>). Empty by default.</summary>
     public IReadOnlySet<string> WeakTo { get; init; } = new HashSet<string>();
+
+    /// <summary>Item tag to the factor on a blow with an item of it (the entity file's <c>toolDamage</c>); empty by
+    /// default.</summary>
+    public IReadOnlyDictionary<string, float> ToolDamage { get; init; } = new Dictionary<string, float>();
+
+    /// <summary>Sound group of a blow from a favored tool (the entity file's <c>toolSfx</c>), null for none.</summary>
+    public string? ToolSfx { get; init; }
+
+    /// <summary>The factor on a blow struck with <paramref name="held"/>: the largest of <see cref="ToolDamage"/>'s whose
+    /// tag holds it, 1 when none does (or nothing is held).</summary>
+    public float ToolFactor(Item? held)
+    {
+        if (held == null) return 1f;
+        float? best = null;
+        foreach (var (tag, factor) in ToolDamage)
+            if (ContentRegistry.IsInTag(tag, held.Id))
+                best = MathF.Max(best ?? factor, factor);
+        return best ?? 1f;
+    }
 
     /// <summary>Whether fire does nothing at all to this kind (the entity file's <c>fireProof</c>, <see cref="Mob.IsFireProof"/>);
     /// it is then immune to <c>burning</c> and <see cref="LavaProof"/> too. False by default.</summary>

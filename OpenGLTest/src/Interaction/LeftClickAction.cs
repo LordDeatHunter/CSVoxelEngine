@@ -349,7 +349,7 @@ internal sealed class LeftClickAction
         var held = HeldItem(player.Inventory);
         var fists = player.Inventory.Equipment.BareFists;
         Strikes.StrikeMob(target, Combat.PunchDamage(held, GearDamage(player.Inventory), fists), player.Eye, player.Health,
-            shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee, fists: fists);
+            shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee, fists: fists, tool: held);
         return true;
     }
 
@@ -1018,13 +1018,13 @@ internal sealed class LeftClickAction
             {
                 _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, NetAttackKind.Punch));
                 // The predicted connect sparks too, like the hit-stop's freeze below
-                Strikes.SpawnHitSparks(target, player.Eye);
+                Strikes.SpawnHitSparks(target, player.Eye, held);
             }
             else
             {
                 var fists = player.Inventory.Equipment.BareFists;
                 Strikes.StrikeMob(target, Combat.PunchDamage(held, GearDamage(player.Inventory), fists), player.Eye,
-                    player.Health, shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee, fists: fists);
+                    player.Health, shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee, fists: fists, tool: held);
             }
             // The punch connected, so the swing holds at full extension for a beat (cosmetic: the
             // punch timer above keeps the pace). A client only predicts the connect - a mob was in
@@ -1077,7 +1077,7 @@ internal sealed class LeftClickAction
         {
             _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, kind));
             connected = HasBladeTarget(player.Eye, _selectedAimDirection, cone, HeldItem(), out var predicted);
-            if (predicted != null) Strikes.SpawnHitSparks(predicted, player.Eye);
+            if (predicted != null) Strikes.SpawnHitSparks(predicted, player.Eye, HeldItem());
         }
         else
         {
@@ -1126,7 +1126,7 @@ internal sealed class LeftClickAction
         Combat.GatherTargets(_mobs, origin, direction, cone, Combat.ReachOf(weapon), _chunkManager, _strikeScratch);
         var struck = Math.Min(maxTargets, _strikeScratch.Count);
         for (var i = 0; i < struck; i++)
-            Strikes.StrikeMob(_strikeScratch[i].Mob, damage, origin, striker, shoveSpeed, shrapnel, weapon, blow);
+            Strikes.StrikeMob(_strikeScratch[i].Mob, damage, origin, striker, shoveSpeed, shrapnel, weapon, blow, tool: weapon);
         return struck;
     }
 
