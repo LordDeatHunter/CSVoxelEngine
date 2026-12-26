@@ -306,7 +306,8 @@ a few blocks (waystone, `/tp`, respawn) or disconnects; a save writes the rider 
 (`Rides.StandingEye`), never the ride. The pose is `RidePose` (see "Entity animation" in animation.md). While riding,
 either seat, a card in the hotbar's band left of the offhand slot shows the mount's icon, name, health and stamina
 (`UI/Riding/MountCardLayout`, `MountVitals`, `Rendering/Overlays/Riding/MountCardRenderer`, the player's liquid bars;
-dimmed while exhausted), so nothing above the hotbar moves (`MountCardLayoutTests`,
+dimmed while exhausted), so nothing above the hotbar moves, and the hearts over that mount are hidden for its own
+riders only (`BillboardPasses.RenderEntityHealthbars`) (`MountCardLayoutTests`,
 `visual-examples/mounts-two-seats.json`, `VOXEL_TIME=147`).
 
 **Drowning.** With the eye under water (`PlayerBodyProbe.EyeInFluid`, the one eye rule the physics, the
