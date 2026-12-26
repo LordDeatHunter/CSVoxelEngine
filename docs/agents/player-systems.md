@@ -583,7 +583,9 @@ and pivot to the player so it follows the same pose. `PlayerPasses.DrawPart` dra
 groups. `ArmorMeshes` uploads the meshes and texture on first use per item id. A failed load logs once and skips the
 piece. Inventory art is independent. `Equipment.Version` refreshes `PlayerPasses.LocalArmor` before shadows, reflections
 and the main draw. Remote players use the worn ids in `PlayerList` (`RemotePlayer.Armor`).
-`ArmorLookTests`, `ArmorModelTests`; `visual-examples/gear-worn.json` (`VOXEL_TIME=147`).
+The Pharaoh's Mask (`tools/generate-pharaohs-mask.py`) covers the whole head: its hood is closed, its eyes are painted, and only
+its lappets, beard and queue hang below the neck, clear of the chest and back, so the head turns over the shoulders.
+`ArmorLookTests`, `ArmorModelTests`; `visual-examples/gear-worn.json` (`VOXEL_TIME=147`), `pharaohs-mask.json` (260, 1494).
 
 **Armor, modifiers and sets (I-2).** `PlayerHealth.TakeDamage(amount, source, ...)` runs the blow through
 `ArmorRules.Reduce`: a mob's blow loses armor's points flat (`max(min(hit, minDamage(source)), hit - armor)`), a blow from
