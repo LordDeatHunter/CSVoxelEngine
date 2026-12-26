@@ -24,13 +24,20 @@ public sealed class ArmorLook : IEquatable<ArmorLook>
 
     private readonly ushort[] _pieces;
 
-    private ArmorLook(ushort[] pieces) => _pieces = pieces;
+    private ArmorLook(ushort[] pieces)
+    {
+        _pieces = pieces;
+        HidesHair = Array.Exists(pieces, id => id != 0 && ItemRegistry.TryGet(id) is GearItem { Info.HidesHair: true });
+    }
 
     /// <summary>Wearing nothing visible.</summary>
     public static readonly ArmorLook None = new(new ushort[GearConfig.ArmorSlotCount]);
 
     /// <summary>Whether no piece shows.</summary>
     public bool IsNone => Array.TrueForAll(_pieces, p => p == 0);
+
+    /// <summary>Whether a piece wraps the head so far that no hair shows (a hood), not even what hangs out below a cap.</summary>
+    public bool HidesHair { get; }
 
     /// <summary>The item id drawn in armor slot <paramref name="slot"/> or 0 for none.</summary>
     public ushort PieceAt(int slot) => (uint)slot < _pieces.Length ? _pieces[slot] : (ushort)0;

@@ -71,20 +71,21 @@ internal sealed class PlayerFigure : IDisposable
     }
 
     /// <summary>What <paramref name="layer"/> shows on <paramref name="part"/> under <paramref name="armor"/>, null for nothing:
-    /// what <see cref="Shows"/>, and of the hair under a cap what hangs out below it.</summary>
+    /// what <see cref="Shows"/>, and of the hair under a cap what hangs out below it, unless the cap is a hood.</summary>
     internal static Mesh? Shown(in Layer layer, string part, ArmorLook armor)
     {
         if (!layer.Meshes.Parts.TryGetValue(part, out var mesh)) return null;
         if (Shows(layer.Slot, part, armor)) return mesh;
-        return part == "Head" ? layer.Meshes.UnderCap : null;
+        return part == "Head" && !armor.HidesHair ? layer.Meshes.UnderCap : null;
     }
 
     /// <summary>Whether a style of <paramref name="slot"/> shows whole on <paramref name="part"/> under <paramref name="armor"/>: a
     /// worn piece hides the clothes and the hair of the parts it covers, never a beard. Armor on the legs hides a skirt, and the
-    /// belt or the waistband that goes with the pants.</summary>
+    /// belt or the waistband that goes with the pants. A hood (<see cref="ArmorLook.HidesHair"/>) hides hanging hair too.</summary>
     internal static bool Shows(LookSlot slot, string part, ArmorLook armor)
     {
         if (slot == LookSlot.Beard) return true;
+        if (slot == LookSlot.Hair && armor.HidesHair) return false;
         var ofTheLegs = part == SkirtDrape.Part || slot == LookSlot.Pants && part == "Torso";
         return !armor.Covers(part) && !(ofTheLegs && armor.Covers("ThighL"));
     }

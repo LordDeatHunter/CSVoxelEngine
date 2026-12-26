@@ -22,6 +22,7 @@ namespace VoxelEngine.Items;
 /// null.</param>
 /// <param name="Glide">How it carries its wearer as a glider (a <see cref="GearSlot.Accessory"/> piece with
 /// <c>equip.glide</c>), else null.</param>
+/// <param name="HidesHair">Whether it wraps the head so far that no hair shows (a <see cref="GearSlot.Head"/> piece).</param>
 public sealed record GearInfo(
     GearSlot Slot,
     IReadOnlyList<GearModifier> Modifiers,
@@ -33,7 +34,8 @@ public sealed record GearInfo(
     ClimateProtection Climate = default,
     GrappleProfile? Grapple = null,
     FistProfile? Fists = null,
-    GlideProfile? Glide = null)
+    GlideProfile? Glide = null,
+    bool HidesHair = false)
 {
     /// <summary>Whether its fixed bonuses do not stack with another unique piece's: of each stat and climate share the
     /// unique pieces worn give, only the strongest counts (<see cref="GearStatsCalculator"/>), so a second copy of a

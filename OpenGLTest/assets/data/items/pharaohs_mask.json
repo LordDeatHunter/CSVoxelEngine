@@ -5,5 +5,5 @@
   "name": "Pharaoh's Mask",
   "texture": "assets/textures/items/pharaohs_mask.png",
   "rarity": "epic",
-  "equip": { "slot": "head", "armor": 3, "modifiers": { "undeadDamage": 0.1 }, "immune": ["pharaohs_curse"], "visible": true }
+  "equip": { "slot": "head", "armor": 3, "modifiers": { "undeadDamage": 0.1 }, "immune": ["pharaohs_curse"], "visible": true, "hidesHair": true }
 }

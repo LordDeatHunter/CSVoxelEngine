@@ -470,6 +470,9 @@ public sealed class ItemDefinition
         /// <summary>Whether the piece is drawn on the player's body.</summary>
         public bool? Visible { get; set; }
 
+        /// <summary>Whether a worn head piece wraps the head so far that no hair shows, not even what hangs out below a cap.</summary>
+        public bool? HidesHair { get; set; }
+
         /// <summary>Status effect names this piece makes the wearer immune to.</summary>
         public string[]? Immune { get; set; }
 

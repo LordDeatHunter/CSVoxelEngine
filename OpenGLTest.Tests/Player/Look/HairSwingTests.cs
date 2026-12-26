@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Look;
 using VoxelEngine.Player.Posing;
+using VoxelEngine.Rendering.Actors;
+using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Player.Look;
@@ -105,5 +108,19 @@ public sealed class HairSwingTests
         // The body looks to -Z, so behind it is +Z
         float Tip(PlayerModel model) => Vector3.Transform(-Vector3.UnitY, model.GetPartMatrix("HairBackEnd", Eye, -90f, 0f)).Z;
         Assert.True(Tip(falling) > Tip(standing));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void HangingHairShowsBelowACapButNotUnderAHood(bool hood)
+    {
+        var piece = ItemRegistry.All.OfType<GearItem>()
+            .First(g => g.Info is { Visible: true, Slot: GearSlot.Head } && g.Info.HidesHair == hood).Id;
+        var armor = ArmorLook.FromWire([piece, 0, 0, 0, 0]);
+
+        Assert.All(HairSwing.Parts, part => Assert.Equal(!hood, PlayerFigure.Shows(LookSlot.Hair, part, armor)));
+        Assert.False(PlayerFigure.Shows(LookSlot.Hair, "Head", armor));
+        Assert.True(PlayerFigure.Shows(LookSlot.Beard, "Beard", armor));
     }
 }

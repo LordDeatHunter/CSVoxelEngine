@@ -601,9 +601,11 @@ internal static class ItemLoader
         var cooling = ParseShare(equip.Cooling, "cooling", path);
         var climate = new ClimateProtection(ParseShare(equip.Warmth, "warmth", path), cooling,
             equip.DeepCooling is null ? cooling : ParseShare(equip.DeepCooling, "deepCooling", path));
+        if (equip.HidesHair == true && slot != GearSlot.Head)
+            throw new InvalidOperationException($"Item '{path}' has equip.hidesHair but is no head piece.");
         return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities, climate,
             GrappleParser.Parse(equip.Grapple, slot, path), FistsParser.Parse(equip.Fists, slot, path),
-            GlideParser.Parse(equip.Glide, slot, path));
+            GlideParser.Parse(equip.Glide, slot, path), equip.HidesHair ?? false);
     }
 
     // One climate share of an equip object (warmth, cooling, deepCooling): omitted is 0, else 0..1

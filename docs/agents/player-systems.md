@@ -506,7 +506,7 @@ ending just left of the hearts, hidden while dead. `StatusEffectSetTests`, `Stat
 **Gear and equipment (I-1).** A player wears up to `GearConfig.EquipmentSlotCount` pieces (`Inventory.Equipment`, an
 `Equipment`: one instance id per slot, 5 armor slots in head/chest/legs/feet/gloves order, then 4 accessory slots, then the grapple slot (see "Grappling
 hook"; a save written before it restores every slot in place); a slot takes a `GearItem` of its own `GearSlot`, `GearSlots.Fits`). Gear is an item with an `equip` object in its JSON
-(`slot`, `armor`, `modifiers` by `GearStat` name, `set`, `visible`, `immune`, `passives`, `abilities`, the climate shares
+(`slot`, `armor`, `modifiers` by `GearStat` name, `set`, `visible`, `hidesHair` on a head piece (see "Character looks"), `immune`, `passives`, `abilities`, the climate shares
 `warmth`, `cooling` and `deepCooling` (see "Climate protection"), `fists` on gloves (see "Bare fists"), `grapple` on a hook (see "Grappling hook"), `glide` on a glider (see "Glider"); `rarity` beside it),
 compiled by `ItemLoader.ParseEquip` into a `GearInfo`. `equip.abilities` (`air_jump`, `no_fall_damage`, `extra_air`,
 `magnet`, `bone_shrapnel`, `clear_water_sight`, `wisp_friend`, `ledge_climb`, `spring_jump`; an unknown name refuses the item) compiles into `GearInfo.Abilities` (`GearAbility` flags), and
@@ -1252,7 +1252,8 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   it; running, falling and turning swing it (all from the pose's own smoothed state, so every client sees the same). A style's
   group must have the joint `HairSwing.PivotOf` gives. `PlayerModel.HeadParts` lists the head with these parts, and every pass
   draws `PlayerFigure.HeadParts`, the ones the character has: a view that draws the head must go through it. A cap covers
-  only `Head`, so hanging hair still shows below it. `HairSwingTests` keeps every style out of the torso in every pose;
+  only `Head`, so hanging hair still shows below it, except under a piece with `equip.hidesHair` (`ArmorLook.HidesHair`: the fur
+  hood, the pharaoh's mask), which wraps the head and hides all hair. `HairSwingTests` keeps every style out of the torso in every pose;
   `visual-examples/player-long-hair.json` films them all standing, `player-long-hair-motion.json` three of them moving.
 - **The body** (`player.bbmodel` and `skin.png`, both written by `tools/generate-player-body.py`; change the script, never the
   files): the forearm, the shin and the thigh end in an eight-sided head about their own pivot that turns inside the part above,
