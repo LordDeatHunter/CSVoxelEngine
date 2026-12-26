@@ -210,32 +210,38 @@ def storm(e):
 
 @aspect
 def void(e):
-    """A hole in the world and what it is swallowing: light wound round a black disc."""
-    ramp = hexes("24145C 45288F 6C38B8 9A58DE C78DF4 EFD0FF")
-    black, faint = hexes("0B0416 1F0C3C")
-    cx, cy = 16, 16
+    """A spiral of light winding through dark space toward a small bright core."""
+    ramp = hexes("170A30 2A1154 4A1C8C 7A2CC8 B04CEE DC8CFF FBE4FF")
 
-    def polar(x, y):
-        dx, dy = x - cx, (y - cy) / 0.92
-        return math.hypot(dx, dy), math.atan2(dy, dx)
+    def arm(path, width, least, floor=0.25):
+        """A stroke that swells to width a little before its middle and thins out at both ends."""
+        line, shape = curve(path), set()
+        for i, (x, y) in enumerate(line):
+            t = i / (len(line) - 1)
+            swell = min(1.0, (t / 0.45 if t < 0.45 else (1 - t) / 0.55) * 1.5)
+            shape |= ellipse(x, y, max(least, width * 0.5 * (floor + (1 - floor) * swell)))
+        return shape
 
-    def wind(x, y):
-        r, a = polar(x, y)
-        return ((a / math.tau) * 3 + math.log(max(r, 1)) * 1.55) % 1.0
-
-    swirl = where(lambda x, y: polar(x, y)[0] < 9.6 or (polar(x, y)[0] < 14.8 - wind(x, y) * 7.5))
-
-    def value(x, y):
-        r, across = polar(x, y)[0], wind(x, y)
-        crest = 1.0 - min(1.0, abs(across - 0.20) / (0.30 if across < 0.20 else 0.62))
-        return 0.12 + crest * 0.62 + max(0.0, 9.5 - r) * 0.075 - max(0.0, r - 10.5) * 0.065
-    e.shade(swirl, ramp, value)
-    e.fill(ellipse(cx, cy, 6.4, 6.0), ramp[3])
-    e.fill(ellipse(cx, cy, 6.4, 6.0) & where(lambda x, y: x + y < 31), ramp[5])
-    e.fill(ellipse(cx, cy, 6.4, 6.0) & where(lambda x, y: 31 <= x + y < 36), ramp[4])
-    e.fill(ellipse(cx, cy, 5.4, 5.0), black)
-    e.fill(ellipse(cx, cy, 5.4, 5.0) - ellipse(cx - 0.9, cy - 0.9, 5.4, 5.0), faint)
-    e.contour(color("180A40"), color("4A2790"))
+    arms = [([(at_x * 1.17 - 2.252, at_y * 1.17 - 1.901) for at_x, at_y in path], width) for path, width in (
+        ([(9.4, 27), (6.2, 22.6), (5.2, 17), (6.6, 12)], 2.6),
+        ([(27.2, 22.8), (23, 25.6), (17.6, 26.2)], 2.4),
+        ([(3, 13.8), (5.6, 9.6), (10.4, 7.2), (16, 7), (21, 9.4), (23.4, 14), (22.4, 18.6), (19.8, 21)], 3.6),
+        ([(19.4, 2.9), (24, 5.4), (26.7, 10.4), (27, 16), (24.6, 20.8), (20, 23.6), (14.4, 23.4), (10.2, 20), (8.9, 15),
+          (11, 11), (13.6, 9.5)], 4.2))]
+    e.shade(ellipse(16, 16, 12.6), ramp[:3],
+            lambda x, y: 0.10 + abs(math.hypot(x - 16, y - 16) - 3) * 0.06 + 0.10 * grain(x, y, 1.7))
+    for path, width in arms:
+        e.fill(arm(path, width, 0.5), ramp[3])
+    e.contour(color("12062A"), color("3A1670"))
+    for share, least, floor, paint in ((0.68, 0.45, 0.25, ramp[4]), (0.36, 0.36, 0.05, ramp[5])):
+        for path, width in arms:
+            e.fill(arm(path, width * share, least, floor), paint)
+    for path, width in arms[2:]:
+        e.fill(arm(path[2:-2], 0.9, 0.3), ramp[6], arm(path, width * 0.3, 0.3, 0.0))
+    e.fill(ellipse(16, 16, 5.2), ramp[0])
+    e.stamp(12, 12, ("..ddee..", ".d....e.", "d..ee..e", "d.ewwe.d", "e.ewwe.d", "e..ee..d", ".e....d.", "..eedd.."),
+            {"d": ramp[3], "e": ramp[4], "w": ramp[6]})
+    e.dots(ramp[4], *(at for at in ((21, 16), (12, 21), (8, 23), (24, 24), (10, 10), (24, 10)) if e.texels[at] in ramp[:3]))
 
 
 @aspect
