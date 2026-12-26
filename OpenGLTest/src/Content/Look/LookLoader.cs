@@ -29,6 +29,11 @@ internal static class LookLoader
         public string? AccentName { get; set; }
         /// <summary>Whether the eyewear is worn on one eye.</summary>
         public bool OneEye { get; set; }
+        /// <summary>Whether the eyes are drawn open and have <c>&lt;id&gt;_half.png</c> and <c>&lt;id&gt;_shut.png</c>, their
+        /// lids down.</summary>
+        public bool Lids { get; set; }
+        /// <summary>Whether one of the eyes is always closed, as <c>&lt;id&gt;_wink.png</c> draws it.</summary>
+        public bool Winks { get; set; }
         /// <summary>Whether the pants cover the legs down to the shoes.</summary>
         public bool CoversLegs { get; set; }
         /// <summary>The style as a female character wears it, its art in <c>&lt;id&gt;_female.*</c>.</summary>
@@ -70,6 +75,9 @@ internal static class LookLoader
             throw new InvalidOperationException($"'{path}': {slot} art has no accent.");
         if (definition.OneEye && slot != LookSlot.Eyewear)
             throw new InvalidOperationException($"'{path}': only eyewear is worn on one eye.");
+        if (definition.Lids && (slot != LookSlot.Eyes || !definition.Paint))
+            throw new InvalidOperationException($"'{path}': only painted eyes have lids.");
+        if (definition.Winks && !definition.Lids) throw new InvalidOperationException($"'{path}': eyes that wink need lids.");
         var paint = definition.Paint ? ReadImage(art + ".png") : null;
         var model = definition.Model ? ReadModel(art + ".bbmodel") : null;
         return new LookStyle(slot, id, definition.Name, definition.Order, paint, model)
@@ -79,6 +87,9 @@ internal static class LookLoader
             Accent = ReadColor(definition.Accent, path),
             AccentName = definition.AccentName,
             OneEye = definition.OneEye,
+            Lids = definition.Lids
+                ? new LookLids(ReadImage(art + "_half.png"), ReadImage(art + "_shut.png"), definition.Winks ? ReadImage(art + "_wink.png") : null)
+                : null,
             CoversLegs = definition.CoversLegs,
         };
     }

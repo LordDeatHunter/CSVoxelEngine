@@ -102,6 +102,8 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuController cont
         if (step.Body != null) ClickCharacter(CharacterHitKind.BodyType, (int)Enum.Parse<BodyType>(step.Body, ignoreCase: true));
         if (step.Bust is { } bust) ClickCharacter(CharacterHitKind.Bust, bust);
         if (step.Side != null) ClickCharacter(CharacterHitKind.EyewearSide, step.Side == "left" ? 0 : 1);
+        if (step.TwoColors) ClickCharacter(CharacterHitKind.EyeColors, 1);
+        if (step.ClosedEye is { } closed) ClickCharacter(CharacterHitKind.ClosedEye, closed);
         if (step.Accent) ClickCharacter(CharacterHitKind.Part, 1);
         if (step.Yaw != null || step.Zoom != null) page.Turntable.Hold(step.Yaw ?? page.Turntable.Yaw, step.Zoom ?? 1f);
         if (step.Rows != 0f) menuInput.Character.Scroll(step.Rows);

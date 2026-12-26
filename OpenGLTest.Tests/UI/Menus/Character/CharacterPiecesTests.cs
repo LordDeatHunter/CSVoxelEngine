@@ -218,7 +218,7 @@ public sealed class CharacterPiecesTests
             var look = style.With(body);
             var choices = CharacterChoices.Of(category, look);
             for (var row = 0; row < choices.Count; row++)
-                for (var i = 0; i < choices[row].Labels.Length; i++)
+                for (var i = 0; i < choices[row].Labels.Length && choices[row].IsOpen; i++)
                     Assert.Equal(i, CharacterChoices.Of(category, CharacterChoices.On(look, choices[row].Kind, i))[row].Picked);
         }
         Assert.Equal(LookSide.Left, CharacterChoices.On(PlayerLook.Default, CharacterHitKind.EyewearSide, 0).EyewearSide);
@@ -230,6 +230,66 @@ public sealed class CharacterPiecesTests
         foreach (var style in LookStyles.In(LookSlot.Eyewear))
             Assert.Equal(style.OneEye,
                 CharacterChoices.Of(CharacterCategory.Eyewear, PlayerLook.Default.With(LookSlot.Eyewear, style.Id)).Count > 0);
+    }
+
+    [Fact]
+    public void TwoEyeColorsBeginAlikeAndTheSecondComesBackAfterAChangeOfMind()
+    {
+        _page.Show(CharacterCategory.Eyes);
+        Paint(Odd);
+        Click(CharacterHitKind.EyeColors, 1);
+        Assert.True(View.Parts.AreTwo);
+        Assert.Equal(LookColor.LeftEye, View.Part);
+        Assert.Equal(Odd, View.Draft.Picked(LookColor.LeftEye));
+
+        Paint(Other);
+        Assert.Equal((Odd, Other), (LookStyles.ColorOf(View.Draft, LookColor.Eyes), LookStyles.ColorOf(View.Draft, LookColor.LeftEye)));
+        Click(CharacterHitKind.EyeColors, 0);
+        Assert.Equal(Odd, LookStyles.ColorOf(View.Draft, LookColor.LeftEye));
+        Assert.Equal(LookColor.Eyes, View.Part);
+        Click(CharacterHitKind.EyeColors, 1);
+        Assert.Equal(Other, View.Draft.Picked(LookColor.LeftEye));
+
+        // Picking the right eye's color by hand is still two colors, and so is what it was before the edit
+        Paint(Odd);
+        Assert.Equal(Odd, View.Draft.Picked(LookColor.LeftEye));
+        _page.Click(new CharacterHit(CharacterHitKind.Picker, -1, ColorPickerPart.Before));
+        Assert.Equal(LookStyles.ColorOf(_saved, LookColor.LeftEye), View.Draft.Picked(LookColor.LeftEye));
+
+        Click(CharacterHitKind.Reset);
+        Assert.Equal(PlayerLook.Default, View.Draft);
+        Click(CharacterHitKind.EyeColors, 1);
+        Assert.Equal(LookStyles.ColorOf(PlayerLook.Default, LookColor.Eyes), View.Draft.Picked(LookColor.LeftEye));
+    }
+
+    [Fact]
+    public void AnEyeIsClosedOnlyOnEyesThatAreOpenAndTheTilesShowIt()
+    {
+        _page.Show(CharacterCategory.Eyes);
+        foreach (var style in LookStyles.In(LookSlot.Eyes))
+        {
+            PutOn(style.Id);
+            Assert.All(CharacterChoices.Of(View.Category, View.Draft), choice => Assert.Equal(style.Lids != null, choice.IsOpen));
+        }
+
+        PutOn(LookStyles.In(LookSlot.Eyes).First(style => style.Lids is { Wink: null }).Id);
+        Click(CharacterHitKind.ClosedEye, 1);
+        Assert.Equal(LookSide.Left, View.Draft.ClosedEye);
+        Assert.All(View.Options, option => Assert.Equal(LookSide.Left, View.OnTile(option).ClosedEye));
+        Click(CharacterHitKind.ClosedEye, 0);
+        Assert.Null(View.Draft.ClosedEye);
+    }
+
+    [Fact]
+    public void AWinkClosesTheEyePickedAndByItselfPicksNone()
+    {
+        _page.Show(CharacterCategory.Eyes);
+        PutOn(LookStyles.In(LookSlot.Eyes).First(style => style.Lids?.Wink != null).Id);
+        var worn = View.Draft;
+        Click(CharacterHitKind.ClosedEye, 0);
+        Assert.Equal(worn, View.Draft);
+        Click(CharacterHitKind.ClosedEye, 1);
+        Assert.Equal(LookSide.Right, LookStyles.ClosedEye(View.Draft));
     }
 
     [Fact]
@@ -264,7 +324,7 @@ public sealed class CharacterPiecesTests
     {
         var random = new Random(3);
         var look = PlayerLook.Default;
-        int women = 0, beardedWomen = 0, beardedMen = 0, eyewear = 0;
+        int women = 0, beardedWomen = 0, beardedMen = 0, eyewear = 0, twoColors = 0, closedEyes = 0;
         const int count = 600;
         for (var i = 0; i < count; i++)
         {
@@ -273,6 +333,8 @@ public sealed class CharacterPiecesTests
             if (look.Body == BodyType.Female) (women, beardedWomen) = (women + 1, beardedWomen + (bearded ? 1 : 0));
             else if (bearded) beardedMen++;
             if (look.Style(LookSlot.Eyewear) != "none") eyewear++;
+            if (look.Picked(LookColor.LeftEye) != null) twoColors++;
+            if (look.ClosedEye != null) closedEyes++;
             Assert.DoesNotContain(look.Style(LookSlot.Pants), new[] { "none", "underwear" });
             Assert.NotEqual("none", look.Style(LookSlot.Shirt));
             Assert.Equal(look.Picked(LookColor.Hair), look.Picked(LookColor.Beard));
@@ -281,5 +343,7 @@ public sealed class CharacterPiecesTests
         Assert.InRange(women, count / 3, count * 2 / 3);
         Assert.True(beardedWomen * 4 < beardedMen);
         Assert.True(eyewear < count / 3);
+        Assert.InRange(twoColors, 1, count / 10);
+        Assert.InRange(closedEyes, 1, count / 10);
     }
 }

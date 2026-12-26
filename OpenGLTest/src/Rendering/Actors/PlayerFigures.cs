@@ -29,7 +29,7 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
     private readonly Dictionary<(LookStyle Style, bool Mirrored, float FreeFrom, TorsoShape Shape), PlayerFigure.StyleMeshes> _styles = [];
     private readonly Dictionary<TorsoShape, Mesh> _torsos = [];
 
-    /// <summary>Raised after a figure was made or freed, which binds and unbinds textures on whatever unit is live (see
+    /// <summary>Raised after a figure was made or freed or first blinked, which binds and unbinds textures on whatever unit is live (see
     /// <see cref="TextureUnits.InvalidateTextureUnits"/>).</summary>
     internal Action? GlStateChanged { get; init; }
 
@@ -52,7 +52,7 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
             if (figure.Look.Equals(look)) return figure;
             figure.Dispose();
         }
-        _figures[wearer] = figure = new PlayerFigure(gl, body, look, TorsoOf, MeshesOf, srgb);
+        _figures[wearer] = figure = new PlayerFigure(gl, body, wearer, look, TorsoOf, MeshesOf, srgb, GlStateChanged);
         GlStateChanged?.Invoke();
         return figure;
     }

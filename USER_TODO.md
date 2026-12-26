@@ -810,6 +810,8 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   layout), `../player/nose/<id>.bbmodel` with `<id>.png` (the shadow under it) and `../player/ears/<id>.bbmodel` (skins embedded,
   5 texels a unit), all from `tools/generate-player-faces.py`. Keep: grays for the skin color, pure blues for the iris and the
   lips, everything else off gray; the group `Head` at 0, 22, 0; a nose's bridge within z -4.2 and its underside near y 24.5.
+  Eyes drawn open also have `<id>_half.png` and `<id>_shut.png` (`tools/player_eye_lids.py`), the same eyes blinking, and the wink
+  `wink_wink.png`: no white or blue texel may be left in a shut one.
 - [ ] **Player eyewear** — `../player/eyewear/<id>.bbmodel` (skins embedded, 5 texels a unit), from
   `tools/generate-player-eyewear.py`. Keep: grays for the frame or cloth, pure blues for the accent (lenses, strap, chain),
   everything else off gray; lenses as single sheets with their see-through alpha (above 0.1); the group `Head` at 0, 22, 0;

@@ -26,6 +26,9 @@ public sealed record LookStyle(LookSlot Slot, string Id, string Name, int Order,
     /// <summary>Whether it is worn on one eye, which the player picks (<see cref="PlayerLook.EyewearSide"/>).</summary>
     public bool OneEye { get; init; }
 
+    /// <summary>The eyes with their lids down; null for eyes drawn shut, which neither blink nor close.</summary>
+    public LookLids? Lids { get; init; }
+
     /// <summary>Whether the pants cover the legs down to the shoes, so that no sock shows.</summary>
     public bool CoversLegs { get; init; }
 

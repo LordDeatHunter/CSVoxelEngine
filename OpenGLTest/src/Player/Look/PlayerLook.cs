@@ -26,18 +26,20 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
     private const string BodyKey = "body";
     private const string BustKey = "bust";
     private const string EyewearSideKey = "eyewearSide";
+    private const string ClosedEyeKey = "closedEye";
 
     private readonly string[] _styles;
     private readonly Rgba?[] _colors;
     private readonly int _bust;
 
-    private PlayerLook(string[] styles, Rgba?[] colors, BodyType body, int bust, LookSide eyewearSide)
+    private PlayerLook(string[] styles, Rgba?[] colors, BodyType body, int bust, LookSide eyewearSide, LookSide? closedEye)
     {
         _styles = styles;
         _colors = colors;
         _bust = bust;
         Body = body;
         EyewearSide = eyewearSide;
+        ClosedEye = closedEye;
     }
 
     /// <summary>The character of a fresh install.</summary>
@@ -51,7 +53,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         colors[(int)LookColor.Hair] = colors[(int)LookColor.Beard] = new Rgba(0x5A, 0x3A, 0x22);
         return new PlayerLook(
             ["short", "none", "normal", "small", "smile", "round", "none", "tshirt", "none", "jeans", "none", "sneakers"], colors,
-            BodyType.Male, 1, LookSide.Right);
+            BodyType.Male, 1, LookSide.Right, null);
     }
 
     public BodyType Body { get; }
@@ -65,6 +67,9 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
 
     /// <summary>The eye a one-eyed piece of eyewear is worn on.</summary>
     public LookSide EyewearSide { get; }
+
+    /// <summary>The eye picked to be closed for good, null for none (<see cref="LookStyles.ClosedEye"/> is the one shown).</summary>
+    public LookSide? ClosedEye { get; }
 
     public string Style(LookSlot slot) => _styles[(int)slot];
 
@@ -87,7 +92,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         if (!IsStyleId(style) || style == Style(slot)) return this;
         var styles = (string[])_styles.Clone();
         styles[(int)slot] = style;
-        return new PlayerLook(styles, _colors, Body, _bust, EyewearSide);
+        return new PlayerLook(styles, _colors, Body, _bust, EyewearSide, ClosedEye);
     }
 
     /// <summary>This look with another color, always opaque, or with null the worn piece's own.</summary>
@@ -97,24 +102,28 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         if (value == Picked(color)) return this;
         var colors = (Rgba?[])_colors.Clone();
         colors[(int)color] = value;
-        return new PlayerLook(_styles, colors, Body, _bust, EyewearSide);
+        return new PlayerLook(_styles, colors, Body, _bust, EyewearSide, ClosedEye);
     }
 
-    public PlayerLook With(BodyType body) => body == Body ? this : new PlayerLook(_styles, _colors, body, _bust, EyewearSide);
+    public PlayerLook With(BodyType body) => body == Body ? this : new PlayerLook(_styles, _colors, body, _bust, EyewearSide, ClosedEye);
 
     /// <summary>This look with a bust of <paramref name="size"/>, held to 0 to <see cref="MaxBust"/>; it shows on a female
     /// body.</summary>
     public PlayerLook WithBust(int size)
     {
         size = Math.Clamp(size, 0, MaxBust);
-        return size == _bust ? this : new PlayerLook(_styles, _colors, Body, size, EyewearSide);
+        return size == _bust ? this : new PlayerLook(_styles, _colors, Body, size, EyewearSide, ClosedEye);
     }
 
     public PlayerLook With(LookSide eyewearSide) =>
-        eyewearSide == EyewearSide ? this : new PlayerLook(_styles, _colors, Body, _bust, eyewearSide);
+        eyewearSide == EyewearSide ? this : new PlayerLook(_styles, _colors, Body, _bust, eyewearSide, ClosedEye);
+
+    /// <summary>This look with <paramref name="side"/>'s eye closed for good, or null for none.</summary>
+    public PlayerLook WithClosedEye(LookSide? side) =>
+        side == ClosedEye ? this : new PlayerLook(_styles, _colors, Body, _bust, EyewearSide, side);
 
     /// <summary>The look as the settings file holds it: <c>"hair": "short"</c>, <c>"hairColor": "#5A3A22"</c>,
-    /// <c>"body": "female"</c>. A color nobody picked is left out.</summary>
+    /// <c>"body": "female"</c>. A color nobody picked and an eye not closed are left out.</summary>
     public Dictionary<string, string> Save()
     {
         var saved = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -123,6 +132,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
             [BustKey] = _bust.ToString(CultureInfo.InvariantCulture),
             [EyewearSideKey] = KeyOf(EyewearSide),
         };
+        if (ClosedEye is { } closed) saved[ClosedEyeKey] = KeyOf(closed);
         foreach (var slot in Slots) saved[KeyOf(slot)] = Style(slot);
         foreach (var color in Colors)
             if (Picked(color) is { } picked) saved[KeyOf(color) + ColorSuffix] = HexColor.Format(picked);
@@ -137,7 +147,10 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         foreach (var body in Enum.GetValues<BodyType>())
             if (saved.GetValueOrDefault(BodyKey) == KeyOf(body)) look = look.With(body);
         foreach (var side in Enum.GetValues<LookSide>())
+        {
             if (saved.GetValueOrDefault(EyewearSideKey) == KeyOf(side)) look = look.With(side);
+            if (saved.GetValueOrDefault(ClosedEyeKey) == KeyOf(side)) look = look.WithClosedEye(side);
+        }
         if (int.TryParse(saved.GetValueOrDefault(BustKey), NumberStyles.None, CultureInfo.InvariantCulture, out var bust))
             look = look.WithBust(bust);
         foreach (var slot in Slots)
@@ -157,7 +170,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
 
     /// <inheritdoc />
     public bool Equals(PlayerLook? other) => ReferenceEquals(this, other) ||
-        other != null && Body == other.Body && _bust == other._bust && EyewearSide == other.EyewearSide &&
+        other != null && Body == other.Body && _bust == other._bust && EyewearSide == other.EyewearSide && ClosedEye == other.ClosedEye &&
         _styles.AsSpan().SequenceEqual(other._styles) && _colors.AsSpan().SequenceEqual(other._colors);
 
     /// <inheritdoc />
@@ -170,6 +183,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         hash.Add(Body);
         hash.Add(_bust);
         hash.Add(EyewearSide);
+        hash.Add(ClosedEye);
         foreach (var style in _styles) hash.Add(style);
         foreach (var color in _colors) hash.Add(color);
         return hash.ToHashCode();

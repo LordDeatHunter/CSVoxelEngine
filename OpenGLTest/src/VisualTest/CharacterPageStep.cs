@@ -7,6 +7,8 @@ namespace VoxelEngine.VisualTest;
 /// <param name="Body"><c>male</c> or <c>female</c>.</param>
 /// <param name="Bust">The size of a female body's bust, from 0.</param>
 /// <param name="Side">The eye one-eyed eyewear goes on, <c>left</c> or <c>right</c>.</param>
+/// <param name="TwoColors">Whether each eye gets its own color; the picker is then on the left one's.</param>
+/// <param name="ClosedEye">The number of the button of the closed-eye row that is clicked, from 0.</param>
 /// <param name="Accent">Whether the picker is put on the piece's accent.</param>
 /// <param name="Default">Whether the piece's own colors are brought back.</param>
 /// <param name="Rows">Tile rows to scroll down.</param>
@@ -17,7 +19,7 @@ namespace VoxelEngine.VisualTest;
 /// <param name="Leave">Whether BACK is clicked, which asks first when something changed.</param>
 public sealed record CharacterPageStep(float Rows = 0f, string? Hex = null, float? Yaw = null, float? Zoom = null,
     bool Randomize = false, bool Leave = false, string? Style = null, string? Body = null, int? Bust = null, string? Side = null,
-    bool Accent = false, bool Default = false)
+    bool Accent = false, bool Default = false, bool TwoColors = false, int? ClosedEye = null)
 {
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 }

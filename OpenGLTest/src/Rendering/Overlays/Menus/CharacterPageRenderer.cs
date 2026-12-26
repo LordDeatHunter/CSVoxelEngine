@@ -106,7 +106,11 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
                 ui.Bevel.SectionHeader(heading, at.X, at.Y, null);
             }
             for (var i = 0; i < choice.Labels.Length; i++)
-                ui.Bevel.Chip(CharacterLayout.Choice(choice, row, i, screen), choice.Labels[i], i == choice.Picked);
+            {
+                var button = CharacterLayout.Choice(choice, row, i, screen);
+                if (choice.IsOpen) ui.Bevel.Chip(button, choice.Labels[i], i == choice.Picked);
+                else ui.Bevel.Button(button, choice.Labels[i], false, SlotBorderColor);
+            }
         }
         if (CharacterChoices.Note(view.Category, view.Draft) is not { } note) return;
         using var _ = ui.UseFont(UiFont.Body);
@@ -181,7 +185,7 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
         var parts = view.Parts;
         if (parts.AreTwo)
         {
-            ui.Bevel.Chip(CharacterLayout.PartTab(0, screen), CharacterCategories.Label(view.Category), part == parts.Main);
+            ui.Bevel.Chip(CharacterLayout.PartTab(0, screen), parts.MainLabel, part == parts.Main);
             ui.Bevel.Chip(CharacterLayout.PartTab(1, screen), parts.AccentLabel, part == parts.Accent);
         }
         else

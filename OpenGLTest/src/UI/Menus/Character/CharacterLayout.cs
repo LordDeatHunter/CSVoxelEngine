@@ -53,7 +53,9 @@ public static class CharacterLayout
     private const float DefaultHeight = 38f;
     private const float ChoiceHeight = 46f;
     private const float ChoiceGap = 12f;
-    private const float ChoiceHeadingWidth = 84f;
+    // The room of a row's heading: per letter, and between it and the buttons
+    private const float ChoiceHeadingLetter = 19f;
+    private const float ChoiceHeadingGap = 16f;
     private const float NoteHeight = 24f;
     private const float ButtonHeight = 56f;
     private const float ButtonGap = 12f;
@@ -129,7 +131,7 @@ public static class CharacterLayout
     public static string NoColorNote(CharacterCategory category) => category switch
     {
         CharacterCategory.Nose or CharacterCategory.Mouth or CharacterCategory.Ears => "Takes the color of the skin, which is picked under BODY.",
-        CharacterCategory.Eyes => "These eyes show no iris to color.",
+        CharacterCategory.Eyes => "These eyes are shut: there is no iris to color and no lid to close.",
         _ => "Nothing to color here.",
     };
 
@@ -179,11 +181,15 @@ public static class CharacterLayout
 
     private static float WellWidth(Vector2 screen) => PickerCard(screen).Left - Gap - TabsLeft(screen);
 
+    /// <summary>The room before <paramref name="choice"/>'s buttons, for its heading.</summary>
+    public static float ChoiceHeadingWidth(in CharacterChoice choice) =>
+        choice.Heading is { } heading ? heading.Length * ChoiceHeadingLetter + ChoiceHeadingGap : 0f;
+
     /// <summary>Button <paramref name="index"/> of <paramref name="choice"/>, the open tab's row number <paramref name="row"/>: the
     /// row spans the tiles under it.</summary>
     public static UiRect Choice(in CharacterChoice choice, int row, int index, Vector2 screen)
     {
-        var heading = choice.Heading == null ? 0f : ChoiceHeadingWidth;
+        var heading = ChoiceHeadingWidth(choice);
         var width = (WellWidth(screen) - heading - (choice.Labels.Length - 1) * TabGap) / choice.Labels.Length;
         return UiRect.FromTopLeft(new Vector2(TabsLeft(screen) + heading + index * (width + TabGap),
             ContentTop(screen) + row * (ChoiceHeight + ChoiceGap)), new Vector2(width, ChoiceHeight));
@@ -272,7 +278,7 @@ public static class CharacterLayout
         var choices = CharacterChoices.Of(view.Category, view.Draft);
         for (var row = 0; row < choices.Count; row++)
         for (var i = 0; i < choices[row].Labels.Length; i++)
-            if (Choice(choices[row], row, i, screen).Contains(point)) return new(choices[row].Kind, i);
+            if (choices[row].IsOpen && Choice(choices[row], row, i, screen).Contains(point)) return new(choices[row].Kind, i);
 
         var list = List(view, screen);
         if (list.Overflows && ScrollTrack(view, screen).Contains(point)) return new(CharacterHitKind.Scrollbar);

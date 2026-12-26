@@ -1,10 +1,11 @@
+using System;
 using System.Collections.Generic;
 using VoxelEngine.Player.Look;
 
 namespace VoxelEngine.UI.Menus.Character;
 
-/// <summary>What a tab of the character page offers besides its tiles: the body type, a female body's bust and the eye a one-eyed
-/// piece of eyewear is worn on, and the line that says why socks do not show. GL-free.</summary>
+/// <summary>What a tab of the character page offers besides its tiles: the body type, a female body's bust, the eye a one-eyed
+/// piece of eyewear is worn on, an iris of its own for each eye and the eye kept closed, and the line that says why socks do not show. GL-free.</summary>
 public static class CharacterChoices
 {
     private const string HiddenSocks = "Hidden under the pants you wear";
@@ -14,17 +15,50 @@ public static class CharacterChoices
     private static readonly string[] BustLabels = ["FLAT", "SMALL", "MEDIUM", "LARGE"];
     private static readonly string[] SideLabels = ["LEFT EYE", "RIGHT EYE"];
     private static readonly LookSide[] Sides = [LookSide.Left, LookSide.Right];
+    private static readonly string[] EyeColorLabels = ["OFF", "ON"];
+    private static readonly string[] ClosedLabels = ["NONE", "LEFT", "RIGHT"];
+    private static readonly string[] WinkLabels = ["LEFT", "RIGHT"];
 
     /// <summary>The rows of buttons <paramref name="category"/> has for <paramref name="look"/>, from the top.</summary>
     public static IReadOnlyList<CharacterChoice> Of(CharacterCategory category, PlayerLook look)
     {
         if (category == CharacterCategory.Eyewear && LookStyles.Of(look, LookSlot.Eyewear).OneEye)
             return [new CharacterChoice(CharacterHitKind.EyewearSide, null, SideLabels, look.EyewearSide == Sides[0] ? 0 : 1)];
+        if (category == CharacterCategory.Eyes) return OfEyes(look);
         if (category != CharacterCategory.Body) return [];
         var body = new CharacterChoice(CharacterHitKind.BodyType, null, BodyLabels, (int)look.Body);
         return look.Body == BodyType.Female
             ? [body, new CharacterChoice(CharacterHitKind.Bust, "BUST", BustLabels, look.Bust)]
             : [body];
+    }
+
+    // Closed for eyes that are drawn shut: the rows stay, so that the tiles do not jump while one looks through them. Eyes that
+    // wink always have one closed
+    private static CharacterChoice[] OfEyes(PlayerLook look)
+    {
+        var open = LookStyles.Of(look, LookSlot.Eyes).Lids != null;
+        var closed = LookStyles.ClosedEye(look) is { } side ? Array.IndexOf(Sides, side) : -1;
+        return
+        [
+            new CharacterChoice(CharacterHitKind.EyeColors, "TWO COLORS", EyeColorLabels, look.Picked(LookColor.LeftEye) == null ? 0 : 1, open),
+            Winks(look)
+                ? new CharacterChoice(CharacterHitKind.ClosedEye, "CLOSED EYE", WinkLabels, closed)
+                : new CharacterChoice(CharacterHitKind.ClosedEye, "CLOSED EYE", ClosedLabels, closed + 1, open),
+        ];
+    }
+
+    private static bool Winks(PlayerLook look) => LookStyles.Of(look, LookSlot.Eyes).Lids?.Wink != null;
+
+    // The left iris begins in the color of the right one
+    private static PlayerLook WithTwoColors(PlayerLook look, bool two) =>
+        two == (look.Picked(LookColor.LeftEye) != null) ? look
+        : look.With(LookColor.LeftEye, two ? LookStyles.ColorOf(look, LookColor.Eyes) : null);
+
+    // The eye a wink closes by itself is no pick
+    private static PlayerLook WithClosed(PlayerLook look, int index)
+    {
+        LookSide? side = Winks(look) ? Sides[index] : index == 0 ? null : Sides[index - 1];
+        return side == LookStyles.ClosedEye(look) ? look : look.WithClosedEye(side);
     }
 
     /// <summary><paramref name="look"/> with button <paramref name="index"/> of the row <paramref name="kind"/> on.</summary>
@@ -33,6 +67,8 @@ public static class CharacterChoices
         CharacterHitKind.BodyType => look.With((BodyType)index),
         CharacterHitKind.Bust => look.WithBust(index),
         CharacterHitKind.EyewearSide => look.With(Sides[index]),
+        CharacterHitKind.EyeColors => WithTwoColors(look, index == 1),
+        CharacterHitKind.ClosedEye => WithClosed(look, index),
         _ => look,
     };
 

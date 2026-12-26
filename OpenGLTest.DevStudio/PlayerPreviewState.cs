@@ -26,6 +26,8 @@ namespace VoxelEngine.DevStudio;
 public sealed class PlayerPreviewState : IPreviewDriver
 {
     public const string Idle = "idle";
+    /// <summary>Standing until the first blink is over (<see cref="Player.Look.EyeBlink"/>).</summary>
+    public const string Blink = "blink";
     public const string Walk = "walk";
     public const string Run = "run";
     public const string Sneak = "sneak";
@@ -85,7 +87,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>Every mode, in the order the debugger lists them.</summary>
     public static readonly IReadOnlyList<string> AllModes =
     [
-        Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Glide, Ride, FlyRide,
+        Idle, Blink, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Glide, Ride, FlyRide,
         Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bandage, BandageAbort, Bow, Cast, SelfCast, Channel, Pour, Tap, Book, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
@@ -209,12 +211,13 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public SliceTrailSampler? TrailSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
-    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Glide or Ride or FlyRide or Guard or ShieldGuard or Pour or Tap or Book or Channel;
+    public bool IsContinuous => Mode is Idle or Blink or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Glide or Ride or FlyRide or Guard or ShieldGuard or Pour or Tap or Book or Channel;
 
     /// <summary>Seconds one play of the active mode lasts (a cycle for a continuous pose).</summary>
     public float Duration => Mode switch
     {
         Walk or Run or Sneak or Idle or SwimIdle or Ride or FlyRide => 2f,
+        Blink => BlinkConfig.MaxGapSeconds + 0.5f,
         // One hand-over-hand cycle up a rope at the climb speed
         Climb => MathF.Tau / (PlayerConfig.ClimbReachPerBlock * PlayerConfig.ClimbSpeed),
         Ledge => LedgeCycleSeconds,

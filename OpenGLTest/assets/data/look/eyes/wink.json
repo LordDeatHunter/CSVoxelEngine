@@ -3,5 +3,7 @@
   "order": 100,
   "paint": true,
   "accent": "#3A5A8C",
-  "accentName": "Iris"
+  "accentName": "Iris",
+  "winks": true,
+  "lids": true
 }
