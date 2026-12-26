@@ -23,7 +23,7 @@ internal static class GardenFallsDeal
         for (var floor = 1; floor <= GardenLayout.UpperFloors; floor++)
         {
             if (rng.NextFloat() >= FallsChance) continue;
-            var rooms = site.Layout.SpaceArray.Where(s => s.Floor == floor && s.Purpose == GardenRoomPurpose.Key).ToList();
+            var rooms = site.Layout.Spaces.Where(s => s.Floor == floor && s.Purpose == GardenRoomPurpose.Key).ToList();
             GardenRoomSketch.Shuffle(rooms, rng);
             var room = rooms.Find(r => GardenPuzzleKinds.Falls.Fits(GardenFurnisher.SketchOf(sketch, r, nothing)));
             room?.Purpose = GardenRoomPurpose.Falls;

@@ -756,9 +756,9 @@ public static class NetFraming
     /// table is infusing (a bool before its filled orbs) and how near steam each alembic is
     /// (<see cref="Simulation.Power.SteamReach"/>, two bits of its flags byte, its full flag now the third). An older peer would
     /// misread the snapshot.
-    /// 208: a Lost Garden's floor has as many keys as key gates, and its waterfall hides a key instead of opening a gate. No
-    /// frame changed, but a client lays the rooms, keys and gates out itself, so an older one would show others than its
-    /// server's.</summary>
+    /// 208: a Lost Garden's floor has as many keys as key gates, its waterfall hides a key instead of opening a gate, and
+    /// any of its hidden walls solves the puzzle that asks for one. No frame changed, but a client lays the rooms, keys, gates
+    /// and nooks out itself, so an older one would show others than its server's.</summary>
     public const int ProtocolVersion = 208;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>

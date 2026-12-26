@@ -63,7 +63,10 @@ internal static class GardenCells
                     : PetrifiedRoom.Turned(site, u, y, v, GardenDressing.CellAt(site, space, u, y, v));
         foreach (var nook in nooks)
         {
-            if (nook.IsPatch(u, y, v)) return PetrifiedRoom.Turned(site, u, y, v, GardenPalette.LooseEarth);
+            if (nook.IsPatch(u, y, v))
+                return site.Furniture.TryGetCell(u, y, v, out var hollow)
+                    ? hollow
+                    : PetrifiedRoom.Turned(site, u, y, v, GardenPalette.LooseEarth);
             if (nook.Holds(u, y, v)) return site.Furniture.TryGetCell(u, y, v, out var inside) ? inside : BlockType.Air;
         }
         foreach (var pit in pits)

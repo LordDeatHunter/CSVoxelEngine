@@ -913,11 +913,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           PetrifiedRoom.cs     # the waterfall's room turned to stone but for a ring round the pool: which block becomes which
           ChannelGrid.cs, ChannelShape.cs  # the root channels' rule: tiles, turns, where the water runs, a solvable grid
           GardenPuzzleDeal.cs  # which room gets which kind, over the whole garden
-          GardenFurnisher.cs   # furnishes room by room, fills the nooks
+          GardenFurnisher.cs   # furnishes room by room
+          GardenNookFurnisher.cs  # what every hidden nook has in and before it, and the one made easier to see
           GardenPit.cs, GardenGrid.cs  # a shallow pit under a floor with its shell; rows and columns of floor cells
           GardenFurniture.cs   # the result: cells, puzzle rooms, hints, the piece in a cell
           GardenSketch.cs, GardenRoomSketch.cs  # the furniture while it is laid out; what a kind is handed
-          GardenPuzzleRoom.cs  # a puzzle laid out: pieces, answer, panels, nook
+          GardenPuzzleRoom.cs  # a puzzle laid out: pieces, answer, panels, nooks
           GardenHintPlacer.cs, GardenHint.cs  # where the murals hang; one of them
           GardenReach.cs       # which places are sure to be reached before a puzzle is solved
           GardenPanel.cs, GardenPicture.cs, GardenGlyph.cs, GardenIcon.cs  # a picture on a stone: its cells, its layout

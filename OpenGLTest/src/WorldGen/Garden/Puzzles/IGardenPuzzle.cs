@@ -33,9 +33,6 @@ public interface IGardenPuzzle
     /// <summary>Whether a floor may hold it only once, even when no other kind fits.</summary>
     bool IsOncePerFloor => false;
 
-    /// <summary>Whether it fills the nook behind its room's wall itself; any other nook gets a chest or a mural.</summary>
-    bool FillsNook => false;
-
     /// <summary>Whether the climb room (<see cref="GardenSpace.IsTall"/>) is always given it, where it fits.</summary>
     bool TakesTallRoom => false;
 

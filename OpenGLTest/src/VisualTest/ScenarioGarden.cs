@@ -259,14 +259,15 @@ internal static class ScenarioGarden
     }
 
     // Two blocks before the piece, one for a tile of the floor, on the side of the middle of the place it is in, looking at
-    // its top cell. A hidden wall's one piece is seen from before its patch and a waterfall's water from before the pool's rim
+    // its top cell. A hidden wall's pieces are the nooks of its floor, the easily seen one first, each seen from before its
+    // patch (an index past them is the last), and a waterfall's water from before the pool's rim
     private static (Vector3 Eye, float Yaw, float Pitch) BeforePiece(GardenSite site, GardenPuzzleRoom puzzle, int index)
     {
         if (puzzle.Kind is Waterfall && index == Waterfall.WaterPiece) return BeforePool(site, puzzle);
         var room = puzzle.Room;
-        if (puzzle.Kind.FillsNook)
+        if (puzzle.Kind is HiddenWall)
         {
-            var nook = puzzle.Nook!;
+            var nook = puzzle.Nooks[Math.Min(index, puzzle.Nooks.Count - 1)];
             return Look(site, nook.Wall.ColumnAt(-2, nook.PatchAt), nook.FloorY + 1, nook.Wall.ColumnAt(0, nook.PatchAt),
                 nook.FloorY + GardenNook.PatchRows);
         }
@@ -288,7 +289,7 @@ internal static class ScenarioGarden
         return Look(site, (at.U + 2 * du, at.V + 2 * dv), puzzle.Room.FloorY + 1, (at.U, at.V), at.Y);
     }
 
-    // Before the middle of the mural: in its nook, or four blocks back in the space
+    // Four blocks before the middle of the mural
     private static (Vector3 Eye, float Yaw, float Pitch) BeforeHint(GardenSite site, GardenPuzzleRoom puzzle)
     {
         var hint = site.Furniture.Hints.FirstOrDefault(h => h.For == puzzle.Room.Index)
@@ -296,8 +297,7 @@ internal static class ScenarioGarden
         var wall = hint.Panel.Wall!.Value;
         var middle = hint.Panel.Cells.ElementAt(hint.Panel.Width / 2);
         var (_, across) = wall.Locate(middle.U, middle.V);
-        var back = hint.Nook >= 0 ? 2 : 4;
-        return Look(site, wall.ColumnAt(-back, across), middle.Y - 1, (middle.U, middle.V), middle.Y);
+        return Look(site, wall.ColumnAt(-4, across), middle.Y - 1, (middle.U, middle.V), middle.Y);
     }
 
     // Four blocks before the closed gate, on the side the players come from

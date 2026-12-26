@@ -144,7 +144,7 @@ public sealed class StatuePuzzleTests
         {
             Assert.False(GardenRoomPieces.TryCell(site, room, spot.U, spot.V, out var _), "a statue stands in the sitting place");
             Assert.True(site.Layout.NookOf(room.Index)?.IsBeforePatch(spot.U, spot.V) != true, "a statue stands before a hidden hole");
-            foreach (var hint in site.Furniture.Hints.Where(h => h.Space == room.Index && h.Nook < 0))
+            foreach (var hint in site.Furniture.Hints.Where(h => h.Space == room.Index))
             {
                 var wall = hint.Panel.Wall!.Value;
                 var (depth, across) = wall.Locate(spot.U, spot.V);

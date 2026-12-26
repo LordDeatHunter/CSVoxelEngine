@@ -168,9 +168,17 @@ public sealed class GardenFurnitureTests
             {
                 if (nook.Holds(u, y, v) || site.Layout.Spaces.Any(s => s.Holds(u, y, v))) continue;
                 var block = BlockAt(site, u, y, v);
-                Assert.True(BlockType.IsSolid(block));
-                Assert.Equal(nook.IsPatch(u, y, v), !BlockType.IsSiteLocked(block));
+                if (nook.IsPatch(u, y, v)) Assert.False(BlockType.IsSiteLocked(block));
+                else Assert.True(BlockType.IsSolid(block) && BlockType.IsSiteLocked(block));
             }
+            // No hole of the patch stands open before somebody digs
+            for (var k = 0; k < nook.PatchWidth; k++)
+            for (var h = 1; h <= GardenNook.PatchRows; h++)
+                Assert.Contains(Enumerable.Range(0, GardenConfig.ShellBlocks), depth =>
+                {
+                    var (u, v) = nook.Wall.ColumnAt(depth, nook.PatchAt + k);
+                    return BlockType.IsSolid(BlockAt(site, u, nook.FloorY + h, v));
+                });
             // Behind the patch and before it a body has room to stand
             for (var k = 0; k < nook.PatchWidth; k++)
             foreach (var depth in new[] { -1, GardenConfig.ShellBlocks })
@@ -181,6 +189,89 @@ public sealed class GardenFurnitureTests
             }
         }
     });
+
+    [Fact]
+    public void Every_nook_has_the_same_in_and_before_it_whether_or_not_a_puzzle_asks_for_one() => ForSites(site =>
+    {
+        foreach (var nook in site.Layout.Nooks)
+        {
+            var inside = new List<ushort>();
+            for (var u = nook.Box.U0; u <= nook.Box.U1; u++)
+            for (var v = nook.Box.V0; v <= nook.Box.V1; v++)
+                inside.Add(BlockAt(site, u, nook.FloorY + 1, v));
+            Assert.Single(inside, b => b == GardenPalette.Chest);
+            for (var k = 0; k < nook.PatchWidth; k++)
+            {
+                var (u, v) = nook.Wall.ColumnAt(-1, nook.PatchAt + k);
+                Assert.Equal(GardenPuzzleBlocks.Crumbs, BlockAt(site, u, nook.FloorY + 1, v));
+            }
+        }
+    });
+
+    [Fact]
+    public void Nothing_before_a_nook_takes_the_place_of_what_the_room_itself_holds() => ForSites(site =>
+    {
+        foreach (var nook in site.Layout.Nooks)
+        {
+            var room = site.Layout.Spaces[nook.Room];
+            for (var u = room.Box.U0; u <= room.Box.U1; u++)
+            for (var v = room.Box.V0; v <= room.Box.V1; v++)
+            {
+                if (!GardenRoomPieces.TryCell(site, room, u, v, out var piece)) continue;
+                var stands = BlockAt(site, u, room.FloorY + 1, v);
+                Assert.False(stands != StructureCell.BlockOf(piece) && (stands == BlockType.Air || stands == GardenPuzzleBlocks.Crumbs),
+                    $"room {room.Index} of {site.Key} lost a piece at ({u}, {v})");
+            }
+        }
+    });
+
+    [Fact]
+    public void A_floor_that_asks_for_a_hidden_wall_shows_one_that_is_reached_first_and_takes_them_all()
+    {
+        var seen = 0;
+        ForSites(site =>
+        {
+            for (var floor = 1; floor <= GardenLayout.UpperFloors; floor++)
+            {
+                var nooks = site.Layout.NooksOf(floor);
+                var hollow = nooks.Where(n => IsHollow(site, n)).ToList();
+                if (site.Furniture.Puzzles.SingleOrDefault(p => p.Kind is HiddenWall && p.Room.Floor == floor) is not { } puzzle)
+                {
+                    Assert.Empty(hollow);
+                    continue;
+                }
+                seen++;
+                Assert.Equal(nooks.OrderBy(n => n.Index), puzzle.Nooks.OrderBy(n => n.Index));
+                var shown = Assert.Single(hollow);
+                Assert.Equal(puzzle.Nooks[0], shown);
+                // The climb room's floor is all moss to land on, and stays so
+                Assert.True(IsTrodden(site, shown) || site.Layout.Spaces[shown.Room].IsTall, $"no clearing before the hidden wall of {site.Key}");
+
+                // Whoever stands before the puzzle's own gate could have been there
+                for (var at = shown.Room; at != puzzle.Room.Index && at != site.Layout.HubOf(floor).Index;)
+                {
+                    var way = Assert.Single(site.Layout.Links, l => l.B == at);
+                    Assert.True(way.Kind is GardenGateKind.Open or GardenGateKind.Fight || way.Kind == GardenGateKind.Puzzle && way.A != puzzle.Room.Index,
+                        $"the hidden wall shown in {site.Key} lies behind a {way.Kind} gate");
+                    at = way.A;
+                }
+            }
+        });
+        Assert.True(seen > 0, "no garden asks for a hidden wall");
+    }
+
+    // Whether the patch lies a block back in the wall
+    private static bool IsHollow(GardenSite site, GardenNook nook)
+    {
+        var (u, v) = nook.Wall.ColumnAt(0, nook.PatchAt);
+        return !BlockType.IsSolid(BlockAt(site, u, nook.FloorY + 1, v));
+    }
+
+    private static bool IsTrodden(GardenSite site, GardenNook nook)
+    {
+        var (u, v) = nook.Wall.ColumnAt(-1, nook.PatchAt);
+        return BlockAt(site, u, nook.FloorY, v) == GardenPalette.Earth;
+    }
 
     [Fact]
     public void The_same_numbers_always_furnish_the_same_garden() => ForSites(site =>

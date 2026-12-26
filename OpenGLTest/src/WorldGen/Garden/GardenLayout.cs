@@ -72,6 +72,9 @@ public sealed class GardenLayout
     /// <summary>The nook behind the walls of room <paramref name="room"/>, or null.</summary>
     public GardenNook? NookOf(int room) => Array.Find(_nooks, n => n.Room == room);
 
+    /// <summary>The nooks of <paramref name="floor"/>, by index.</summary>
+    public GardenNook[] NooksOf(int floor) => Array.FindAll(_nooks, n => _spaces[n.Room].Floor == floor);
+
     /// <summary>Whether nothing hangs from the boss hall's ceiling over local (<paramref name="u"/>, <paramref name="v"/>):
     /// the band boulders can fall from, all of it but the pillars and the lamps in the middle.</summary>
     public bool IsCeilingOpen(int u, int v)

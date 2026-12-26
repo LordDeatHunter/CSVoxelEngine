@@ -121,20 +121,30 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
         particles.Glints(new Vector3(x + 0.5f, room.Room.FloorY + 2.5f, z + 0.5f), Amber, 28, 5f, 0.04f);
     }
 
-    // Dust from the cracks into the room, for as long as the patch is whole, and a scratching behind it
+    // Dust from the cracks into the room, for as long as any of the patch stands, and a scratching behind it
     private void Draft(GardenSite site, GardenNook nook, float deltaTime, bool scratch)
     {
-        var (u, v) = nook.Wall.ColumnAt(-1, nook.PatchAt + Random.Shared.Next(nook.PatchWidth));
+        if (!TryFindFace(site, nook, out var face)) return;
+        var (u, v) = nook.Wall.ColumnAt(face - 1, nook.PatchAt + Random.Shared.Next(nook.PatchWidth));
         var (x, z) = site.ToWorld(u, v);
         var before = new Vector3(x + 0.5f, nook.FloorY + 1f + Random.Shared.NextSingle() * GardenNook.PatchRows, z + 0.5f);
         if (!IsNear(before)) return;
-        var (wallU, wallV) = nook.Wall.ColumnAt(0, nook.PatchAt);
-        var (wallX, wallZ) = site.ToWorld(wallU, wallV);
-        if (!chunks.TryGetCell(wallX, nook.FloorY + 1, wallZ, out var id, out _) || !BlockType.IsSolid(id)) return;
         var (dx, dz) = site.DirectionToWorld(nook.Wall.Outward.DU, nook.Wall.Outward.DV);
         var crack = before + new Vector3(dx, 0f, dz) * 0.42f;
         if (Random.Shared.NextSingle() < DustPerSecond * deltaTime) particles.Puff(crack, 1, 0.3f, FireParticleKind.Dust);
         if (scratch) world.Sounds.PlayAt("garden_scratching", crack, volume: ScratchVolume);
+    }
+
+    // How far into the wall the patch's first standing layer lies: a block, where the nook is made easier to see
+    private bool TryFindFace(GardenSite site, GardenNook nook, out int depth)
+    {
+        for (depth = 0; depth < GardenConfig.ShellBlocks; depth++)
+        {
+            var (u, v) = nook.Wall.ColumnAt(depth, nook.PatchAt);
+            var (x, z) = site.ToWorld(u, v);
+            if (chunks.TryGetCell(x, nook.FloorY + 1, z, out var id, out _) && BlockType.IsSolid(id)) return true;
+        }
+        return false;
     }
 
     // A warm star winking between the leaves of a curtain, gone once they are cut

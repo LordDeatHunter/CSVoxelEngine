@@ -831,8 +831,11 @@ and its progress (`WriteNet`), so a client lays the same rooms out and predicts 
 **Nooks.** `GardenNookBuilder` hides up to `NooksPerFloor` tiny spaces behind the rooms' walls of each upper floor
 (`GardenLayout.Nooks`, `NookOf(room)`; at most one a room, puzzle rooms first), under the same cover and apart rules as a
 room, drawn from their own stream so the layout is what it was. A nook is no `GardenSpace` and no `GardenLink`: a patch of
-`garden_loose_earth`, one or two columns wide, two rows high and both shell cells deep, is its only way in. Every nook has
-crumbs before its patch and a honey mushroom inside, and holds a small chest or a mural.
+`garden_loose_earth`, one or two columns wide, two rows high and both shell cells deep, is its only way in. Every nook is
+furnished alike (`GardenNookFurnisher`): crumbs before its patch, a honey mushroom and a small chest inside. On a floor whose
+puzzle asks for a hidden wall, one of them is easier to see: its patch is set a block back (only the inner shell cell is loose
+earth) at the end of a small ragged clearing of `garden_earth` (none on the climb room's moss). `NooksOf(floor)` lists a
+floor's.
 
 **Puzzles.** `WorldGen/Garden/Puzzles/` lays them out, `Simulation/Garden/Puzzles/` plays them. What a garden holds is
 `GardenSite.Furniture` (`GardenFurnisher`, lazy, once a site): a pure function of the layout and the hash, never of the
@@ -850,7 +853,7 @@ always the kind that `TakesTallRoom`. The waterfall is not in that pool: it furn
   statue, `HashOf(salt)` is for a layout `Fits` and `Furnish` must agree on, and `Dig(box)` (ask `CanDig` first) opens a
   `GardenPit` under the floor: two open rows, their own two locked cells of wall and bottom, never where a space or another
   pit lies too close. What covers it is the kind's to set. `LaysFirst` furnishes it before the others (it needs a wall to
-  itself), `LaysLast` after them, `IsOncePerFloor` caps it, `FillsNook` takes the room's nook. `KeyOver` moves the room's small
+  itself), `LaysLast` after them, `IsOncePerFloor` caps it. `KeyOver` moves the room's small
   key over a cell of its own (a pool), out of which it rises; `PutState` writes a block with its state byte (a fluid).
 - **The living part** takes `Use(piece, sneaking, stage)`, `Step`, `Tick` and `TakeKey` (a petrified key restored on a piece
   that `WantsKey`), may `stage.Drop` an item, calls `Solve()`, and says what its cells show
@@ -863,7 +866,7 @@ always the kind that `TakesTallRoom`. The waterfall is not in that pool: it furn
   player, and reports a solved room to `RoomsOf(record)`, an `IGardenRooms` (`FinishRoom`, `IsFinished`), as often as that
   forgets it: the garden's `GardenProgress`, which opens the gates behind it.
   A conquered garden's puzzles rest. Right-clicks come through `RightClickAction` before the crouched placement, once a press.
-- **Hints.** `GardenHintPlacer` hangs each mural in a room, a hall, the hub or a nook of the same floor that is sure to be
+- **Hints.** `GardenHintPlacer` hangs each mural in a room, a hall or the hub of the same floor that is sure to be
   reached first (`GardenReach`: behind open doorways, fights and puzzles furnished earlier, never behind a key's lock), about
   every second one behind `garden_curtain`, which cuts like a vine and glimmers. A mural is one to three `garden_mural*` blocks;
   its icons (`GardenGlyph`: a `GardenIcon` and its dots), in a row or a grid (`GardenPicture.Columns`), are drawn by
@@ -871,8 +874,11 @@ always the kind that `TakesTallRoom`. The waterfall is not in that pool: it furn
 - **Flowers** (`FlowerSequence`): four singing flowers on floor 1, five or six on floor 2, touched in the mural's order.
   A wrong one closes them all, and a thornling jumps out from under every flower: `GardenGarrisons.HideThornling` sets it in
   the ground, held, as the flowers begin to sulk, `WakeThornling` calls it out when they close, so a client has seen it hidden
-  before it plays its `wake` clip. A flower whose last one still lives hides no other; no save keeps them. **Hidden wall** (`HiddenWall`): an empty room with a nook; digging a hole through or standing in
-  the nook finishes it. **Counting dials** (`CountingDials`): two dials on floor 1, three on floor 2, each under a picture; the
+  before it plays its `wake` clip. A flower whose last one still lives hides no other; no save keeps them.
+  **Hidden wall** (`HiddenWall`): an empty room; digging a hole through to **any nook of the floor**, or standing in one,
+  finishes it, before anybody came to the room too (`GardenPuzzleRoom.Nooks`; the living part reads the patches' cells, so
+  nothing is saved for it). It fits where a nook is sure to be reached first, and that one, the room's own if it has one, is the
+  one made easier to see. **Counting dials** (`CountingDials`): two dials on floor 1, three on floor 2, each under a picture; the
   answer is how many of that thing stand on the floor, and the pull stone checks it. Its things (`GardenPuzzleBlocks.Things`,
   and the singing flowers) are all `siteLocked`, the count is a census of the furniture's own cells, and they stand only
   where they are reached first. Statues are counted too, but never set out for it (`GardenThing.IsSetOut`): only where the
@@ -937,10 +943,10 @@ dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing 
 `StatuePoseTests` (the wrists' turn, the palms under a gift),
 `StatuePuzzleTests` (gazes meet, no statue hides anything), `GardenStatuesTests` (giving, sealing, crumbling once, save and
 wire), `StatueServerTests`, `GardenFurnitureTests` (every
-room furnished, no kind twice without need, hints reached first, the mural's order and the census right), `FloorPuzzleTests`
+room furnished, no kind twice without need, hints reached first, the mural's order and the census right, nooks all alike, one easy to see where a puzzle asks), `FloorPuzzleTests`
 (channels, path, climb and gifts can be done, one outlet to the spring, nothing growing by the root, nobody stuck in a pit), `ChannelFlowTests` (the water's order, draining, any frame length), `ChannelWaterTests` (drawn in its groove), `WaterfallTests` (the pool held in, stone beyond the ring, the petrified key before every gate a key or a puzzle opens, the
 restored one in reach), `LivePuzzleTests`, `GardenPuzzlesTests`, `PetrifiedRestorerTests` (one at a time, only in this water),
-`GardenPuzzleServerTests` (clients solving flowers, channels and the path), `GardenWaterfallServerTests` (a client throwing the key in gives the floor its key), `GardenManagerTests`,
+`GardenPuzzleServerTests` (clients solving flowers, channels and the path, a wall opened in another room), `GardenWaterfallServerTests` (a client throwing the key in gives the floor its key), `GardenManagerTests`,
 `GardenProgressTests` (any order of rooms and keys), `GardenPlayTests` (gates, fights, scenes, the save),
 `GardenGateServerTests` (loopback) and `GameServerTests.AConqueredGarden...` / `AGardensProgress...`.
 `visual-examples/lost-garden.json` films the place, `lost-garden-puzzles.json` and `lost-garden-puzzles-b.json` the

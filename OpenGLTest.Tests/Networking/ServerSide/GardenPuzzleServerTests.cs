@@ -20,7 +20,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// <summary>
 /// A Lost Garden's puzzles over a loopback server: a garden is laid round the joined player so that one room of it stands on
 /// the flat world's floor. Right-clicks alone open the flowers, close them after a wrong one, which calls the thornlings out, and turn the channels until the
-/// root greens, a body alone lights the safe path or falls through it, and everybody is told of a solved room, whoever joins
+/// root greens, a body alone lights the safe path or falls through it, a hidden wall dug open in another room counts, and everybody is told of a solved room, whoever joins
 /// later included.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -143,6 +143,60 @@ public sealed class GardenPuzzleServerTests : IDisposable
             // As the state a real client sends from there does: the body stands
             player.ObserveAcceptedState(_server.World.GetChunkManager(), stateGapSeconds: 1);
         }
+    }
+
+    [Fact]
+    public void AHiddenWallOpenedInAnotherRoomSolvesThePuzzleForEverybody()
+    {
+        var alice = _server.Connect("Alice");
+        var bob = _server.Connect("Bob");
+        Assert.True(_server.Server.TryGetPlayer(alice.Server!.Value.PlayerId, out var player));
+        var (px, _, pz) = player.Position.BlockCell();
+        var (site, room) = GardenWithNooksNear(px, pz);
+        var chunks = _server.World.GetChunkManager();
+        foreach (var nook in room.Nooks)
+        foreach (var (u, y, v) in nook.PatchCells)
+        {
+            var (x, z) = site.ToWorld(u, v);
+            _server.TickUntil(() => chunks.TryGetCell(x, y, z, out _, out _), "the walls round the player never loaded");
+            _server.SetCell(x, y, z, GardenPalette.LooseEarth);
+        }
+        var record = _server.World.Gardens.Track(site);
+        _server.TickFor(4f * GardenConfig.PatchLookSeconds);
+        Assert.False(record.Progress.IsFinished(room.Room.Index));
+
+        var other = room.Nooks.First(n => n.Room != room.Room.Index);
+        foreach (var (u, y, v) in other.PatchCells.Take(GardenConfig.ShellBlocks))
+        {
+            var (x, z) = site.ToWorld(u, v);
+            _server.SetCell(x, y, z, BlockType.Air);
+        }
+        _server.TickUntil(() => Told(alice, bob, room, solved: true), "the found wall was not told to everybody");
+        _server.TickUntil(() => record.Progress.IsFinished(room.Room.Index), "the found wall never finished the room");
+    }
+
+    // A garden whose ground floor asks for a hidden wall, one of them behind another room's wall right by the column and
+    // all of them near it
+    private (GardenSite Site, GardenPuzzleRoom Room) GardenWithNooksNear(int x, int z)
+    {
+        const int near = 24;
+        for (var i = 0; i < 2000; i++)
+        {
+            var hash = SplitMix64.Hash(i, 7, 0x9A3);
+            var draft = At(0, 0);
+            if (draft.Furniture.Puzzles.FirstOrDefault(p => p.Kind is HiddenWall && p.Room.Floor == 1) is not { } room
+                || room.Nooks.FirstOrDefault(n => n.Room != room.Room.Index) is not { } other
+                || room.Nooks.Any(n => Math.Abs(n.Box.CenterU - other.Box.CenterU) > near || Math.Abs(n.Box.CenterV - other.Box.CenterV) > near))
+                continue;
+            var (u, v) = other.Wall.ColumnAt(-4, other.PatchAt);
+            var (offX, offZ) = draft.ToWorld(u, v);
+            var site = At(x - offX, z - offZ);
+            return (site, site.Furniture.PuzzleOf(room.Room.Index)!);
+
+            GardenSite At(int centerX, int centerZ) =>
+                new(90, 90, SkyStoreys.FirstLandmasses, centerX, centerZ, _server.FloorY, i & 3, hash);
+        }
+        throw new InvalidOperationException("no made-up garden has two hidden walls near each other");
     }
 
     // Two joined players and a garden laid so that a room of the kind is round the first of them, its pieces in the world

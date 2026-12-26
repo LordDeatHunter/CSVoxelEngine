@@ -162,26 +162,49 @@ public sealed class LivePuzzleTests
     });
 
     [Fact]
-    public void A_hidden_wall_is_found_once_a_hole_goes_all_the_way_through() => With<HiddenWall>((room, stage) =>
+    public void Any_hidden_wall_of_the_floor_is_found_once_a_hole_goes_all_the_way_through() => WithHiddenWalls((room, stage) =>
     {
-        var puzzle = room.Kind.Wake(room);
-        // The room's side of every hole is dug first, and that is not enough
-        var cells = room.Nook!.PatchCells.Select(c => new GardenCell(c.U, c.Y, c.V)).ToList();
-        for (var i = 0; i < cells.Count; i += GardenConfig.ShellBlocks) stage.Dug.Add(cells[i]);
-        puzzle.Tick(GardenConfig.PatchLookSeconds + 0.1f, stage);
-        Assert.False(puzzle.IsSolved);
+        foreach (var nook in room.Nooks)
+        {
+            stage.Dug.Clear();
+            var puzzle = room.Kind.Wake(room);
+            // The room's side of every hole is dug first, and that is not enough
+            var cells = nook.PatchCells.Select(c => new GardenCell(c.U, c.Y, c.V)).ToList();
+            for (var i = 0; i < cells.Count; i += GardenConfig.ShellBlocks) stage.Dug.Add(cells[i]);
+            puzzle.Tick(GardenConfig.PatchLookSeconds + 0.1f, stage);
+            Assert.False(puzzle.IsSolved);
 
-        for (var i = 1; i < GardenConfig.ShellBlocks; i++) stage.Dug.Add(cells[i]);
-        puzzle.Tick(GardenConfig.PatchLookSeconds + 0.1f, stage);
-        Assert.True(puzzle.IsSolved);
+            for (var i = 1; i < GardenConfig.ShellBlocks; i++) stage.Dug.Add(cells[i]);
+            puzzle.Tick(GardenConfig.PatchLookSeconds + 0.1f, stage);
+            Assert.True(puzzle.IsSolved);
+
+            // Dug before anybody looked at the puzzle, it counts all the same
+            var later = room.Kind.Wake(room);
+            later.Tick(GardenConfig.PatchLookSeconds + 0.1f, stage);
+            Assert.True(later.IsSolved);
+        }
     });
 
     [Fact]
-    public void Standing_in_the_nook_finds_it_too() => With<HiddenWall>((room, stage) =>
+    public void Standing_in_any_nook_of_the_floor_finds_it_too() => WithHiddenWalls((room, stage) =>
     {
-        var puzzle = room.Kind.Wake(room);
-        puzzle.Step(0, stage);
-        Assert.True(puzzle.IsSolved);
+        Assert.Equal(room.Nooks.Count, room.Pieces.Count);
+        for (var piece = 0; piece < room.Pieces.Count; piece++)
+        {
+            Assert.All(room.Pieces[piece], cell => Assert.True(room.Nooks[piece].Holds(cell.U, cell.Y, cell.V)));
+            var puzzle = room.Kind.Wake(room);
+            puzzle.Step(piece, stage);
+            Assert.True(puzzle.IsSolved);
+        }
+    });
+
+    // A hidden wall puzzle whose floor has a nook behind another room's wall too
+    private static void WithHiddenWalls(Action<GardenPuzzleRoom, Stage> test) => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
+    {
+        var site = TestGardens.MadeUp(200).First(s => s.Furniture.Puzzles.Any(HasMore));
+        test(site.Furniture.Puzzles.First(HasMore), new Stage(site));
+
+        static bool HasMore(GardenPuzzleRoom room) => room.Kind is HiddenWall && room.Nooks.Count > 1;
     });
 
     [Fact]

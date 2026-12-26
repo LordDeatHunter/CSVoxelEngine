@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Garden.Statues;
 
@@ -39,6 +40,9 @@ public sealed class GardenRoomSketch
 
     /// <summary>What solves the room, in the kind's own terms (<see cref="GardenPuzzleRoom.Answer"/>).</summary>
     public int[] Answer { get; set; } = [];
+
+    /// <summary>The nooks any of which solves the room (<see cref="GardenPuzzleRoom.Nooks"/>).</summary>
+    internal GardenNook[] Nooks { get; private set; } = [];
 
     /// <summary>The cell the room's small key floats over (<see cref="GardenPuzzleRoom.KeyOver"/>), or null.</summary>
     public GardenCell? KeyOver { get; set; }
@@ -89,6 +93,30 @@ public sealed class GardenRoomSketch
         for (var dv = -reach; dv <= reach; dv++)
         for (var y = StandY; y <= StandY + 1; y++)
             _garden.Bare.Add(new GardenCell(cell.U + du, y, cell.V + dv));
+    }
+
+    /// <summary>The nooks of the room's floor, those sure to be reached before it is solved first, and how many of them those
+    /// are. Its own comes before any, one in the climb room's moss or a petrified room's stone, which would hide a trodden
+    /// clearing or belie the stone, after the others in reach.</summary>
+    public (GardenNook[] Nooks, int Reached) NooksOfFloor()
+    {
+        const int outOfReach = 3;
+        var nooks = Layout.NooksOf(Room.Floor).OrderBy(RankOf).ToArray();
+        return (nooks, nooks.Count(n => RankOf(n) < outOfReach));
+
+        int RankOf(GardenNook nook)
+        {
+            if (nook.Room == Room.Index) return 0;
+            var room = Layout.Spaces[nook.Room];
+            return !IsReachedBefore(room) ? outOfReach : room.IsTall || room.Purpose == GardenRoomPurpose.Falls ? 2 : 1;
+        }
+    }
+
+    /// <summary>Has any of <paramref name="nooks"/> solve the room, and makes the first easier to see.</summary>
+    internal void AskForNook(GardenNook[] nooks)
+    {
+        Nooks = nooks;
+        _garden.Marked.Add(nooks[0]);
     }
 
     /// <summary>Stands a statue in the room.</summary>
@@ -249,6 +277,6 @@ public sealed class GardenRoomSketch
     internal GardenPuzzleRoom Finish(IGardenPuzzle kind) => new()
     {
         Kind = kind, Room = Room, Pieces = _pieces, PieceBlocks = _pieces.ConvertAll(cells => _garden.LaidAt(cells[^1])),
-        Answer = Answer, Panels = _panels, Nook = Nook, KeyOver = KeyOver,
+        Answer = Answer, Panels = _panels, Nooks = Nooks, KeyOver = KeyOver,
     };
 }
