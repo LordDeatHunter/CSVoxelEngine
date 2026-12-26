@@ -170,9 +170,12 @@ internal sealed class PlayerPasses : IDisposable
                 DrawPart(part, remote.Armor, figure);
             }
 
-            var head = remote.Model.GetPartMatrix("Head", remote.Eye, remote.Yaw, remote.Pitch);
-            _owner.SetDrawUniforms(head, head * viewProj, 1f, light);
-            DrawPart("Head", remote.Armor, figure);
+            foreach (var part in PlayerModel.HeadParts)
+            {
+                var model = remote.Model.GetPartMatrix(part, remote.Eye, remote.Yaw, remote.Pitch);
+                _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
+                DrawPart(part, remote.Armor, figure);
+            }
 
             DrawWrapStrip(remote.Model, remote.Armor, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
             DrawRemoteHeldItem(remote, remote.HeldId, offhand: false, viewProj, light);
@@ -275,15 +278,12 @@ internal sealed class PlayerPasses : IDisposable
         }
         else if (blend >= 1f)
         {
-            foreach (var part in PlayerModel.BodyParts)
+            foreach (var part in PlayerModel.AllParts)
             {
                 var model = player.GetPartMatrix(part, camera.Position, bodyYaw, camera.Pitch);
                 _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
                 DrawPart(part, armor, figure);
             }
-            var head = player.GetPartMatrix("Head", camera.Position, bodyYaw, camera.Pitch);
-            _owner.SetDrawUniforms(head, head * viewProj, 1f, light);
-            DrawPart("Head", armor, figure);
         }
         else
         {
@@ -297,9 +297,12 @@ internal sealed class PlayerPasses : IDisposable
                 DrawPart(part, armor, figure);
             }
             _gl.DepthMask(false);
-            var head = player.GetPartMatrix("Head", camera.Position, bodyYaw, camera.Pitch);
-            _owner.SetDrawUniforms(head, head * viewProj, blend, light);
-            DrawPart("Head", armor, figure);
+            foreach (var part in PlayerModel.HeadParts)
+            {
+                var model = player.GetPartMatrix(part, camera.Position, bodyYaw, camera.Pitch);
+                _owner.SetDrawUniforms(model, model * viewProj, blend, light);
+                DrawPart(part, armor, figure);
+            }
             _gl.DepthMask(true);
         }
 

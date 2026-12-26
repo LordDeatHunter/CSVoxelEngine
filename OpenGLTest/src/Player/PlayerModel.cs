@@ -1093,8 +1093,12 @@ public class PlayerModel
     public static readonly string[] BodyParts =
         ["Torso", "UpperArmL", "UpperArmR", "ForearmL", "ForearmR", "ThighL", "ThighR", "ShinL", "ShinR"];
 
-    /// <summary>Every part of the body, the head included.</summary>
-    public static readonly string[] AllParts = [.. BodyParts, "Head"];
+    /// <summary>What is drawn where the head is: the head, and the end of a long beard, which hangs from its chin
+    /// (<see cref="BeardPose"/>) and is empty in every other look.</summary>
+    public static readonly string[] HeadParts = ["Head", "Beard"];
+
+    /// <summary>Every part of the body, the head's included.</summary>
+    public static readonly string[] AllParts = [.. BodyParts, .. HeadParts];
 
     // First-person draws everything but the head. The torso only reads when the eye sits
     // forward of the chest plane (like real eyes forward of the sternum), so the whole

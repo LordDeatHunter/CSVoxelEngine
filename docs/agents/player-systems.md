@@ -1204,6 +1204,10 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   body's skin, in the body's own UV layout and size (`skin.png`): cloth that hugs the body and so fits under every armor. With
   `"model": true` it has `<id>.bbmodel` beside it: geometry of its own (hair, a hood), in groups named after the body parts it moves
   with (`PlayerModel.AllParts`), each pivoting where the body's part does. A style may have both, or neither ("none").
+- **Facial hair** (`tools/generate-player-beards.py`): a shell along the jaw with tapered locks over it, the mouth (x -1.15..1.15,
+  y 23.3..24) and the ears left free. What hangs far below the chin (`long`, `braided`) is in a group `Beard`, drawn with the head
+  (`PlayerModel.HeadParts`) but turned back against its pitch by `BeardPose`, so it hangs before the chest instead of going
+  through it; its pivot is `BeardPose.Hinge`. `stubble` is a see-through paint: a paint covers the skin by its alpha.
 - **Coloring** (`LookTint`): a gray texel (R = G = B) is a shade of the slot's color, gray 160 the color itself, darker its
   shadows (turned a little toward blue), lighter its highlights; a pure green texel (R = B = 0) is the same in the eye color, on
   the body's skin only. Any other texel keeps its own color, so the white of an eye, a button or a sole is drawn slightly off gray.
@@ -1231,4 +1235,6 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   `visual-examples/player-shirts.json` films every one.
 - `visual-examples/player-shoes.json` films every shoe style close, from all sides and walking.
 - `visual-examples/player-look.json` films several looks side by side: its `standin` steps take an `index` and a `look`, and
-  `character` sets the local player's look for the run. `PlayerLookTests` checks every style against the body.
+  `character` sets the local player's look for the run. `PlayerLookTests` checks every style against the body,
+  `BeardTests` the hanging ones against the chest. `visual-examples/player-beards.json` films every beard, looking down and
+  under caps too.

@@ -801,6 +801,8 @@ tools/                                # asset generators: models, animation clip
   garden_mob_art.py                   # palettes, painters and shapes (leaf blades, thorns, tubes) of the Lost Garden's mobs; writes nothing
   generate-garden-mob-models.py       # deterministic garden_statue, thornling, spitter_bloom, moss_boar and drift_spore .bbmodels with
                                       #   their emissive masks, and the bloom_seed and drift_seed sprites; USER_TODO.md
+  generate-player-beards.py           # deterministic facial hair of the player: a .bbmodel per style, the stubble paint and the
+                                      #   assets/data/look/beard entries; refuses faces that lie on each other; USER_TODO.md
   render-model-preview.py             # a preview sheet of a .bbmodel (front, side, three-quarter; any clip at any times) drawn in
                                       #   Python, to look at a generated model without the game
   generate-frost-centipede-armor.py   # the ten worn rimesteel_* and centipede_* models under models/armor, pivoted like the player's parts;

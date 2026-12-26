@@ -27,14 +27,19 @@ public static class LookSkin
         return skin;
     }
 
-    // What is bare is read from the paint as it was drawn: a slot may be colored pure green itself
+    // What is bare is read from the paint as it was drawn: a slot may be colored pure green itself. A see-through texel
+    // (stubble) lets that much of what is under it show
     private static void Lay(ReadOnlySpan<byte> paint, ReadOnlySpan<byte> tinted, ReadOnlySpan<byte> bare, Span<byte> skin)
     {
-        for (var i = 0; i + 3 < skin.Length; i += 4)
+        for (var i = 0; i < paint.Length; i += 4)
         {
-            if (paint[i + 3] == 0) continue;
+            var cover = paint[i + 3];
+            if (cover == 0) continue;
             var isBare = paint[i] == 0 && paint[i + 1] != 0 && paint[i + 2] == 0;
-            (isBare ? bare : tinted).Slice(i, 4).CopyTo(skin[i..]);
+            var over = isBare ? bare : tinted;
+            for (var channel = i; channel < i + 3; channel++)
+                skin[channel] = (byte)((over[channel] * cover + skin[channel] * (byte.MaxValue - cover)) / byte.MaxValue);
+            skin[i + 3] = Math.Max(skin[i + 3], cover);
         }
     }
 }
