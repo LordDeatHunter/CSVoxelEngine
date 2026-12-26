@@ -131,10 +131,6 @@ class Emblem:
         for at in shape if inside is None else shape & inside:
             self.texels[at] = paint
 
-    def erase(self, shape):
-        for at in shape:
-            self.texels.pop(at, None)
-
     def shade(self, shape, ramp, value, inside=None):
         """Each texel the ramp's swatch at value(x, y), 0 dark to 1 light; lone texels join their neighbors."""
         picks = {(x, y): max(0, min(len(ramp) - 1, int(value(x + 0.5, y + 0.5) * len(ramp)))) for x, y in shape}

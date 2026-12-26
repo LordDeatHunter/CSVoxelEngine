@@ -6,7 +6,8 @@ one light from the top left, a fixed palette of its own around the aspect's main
 contour in a dark tone of that color which is lit where the light meets it, so it reads on the book's paper and on
 the dark panels alike. The look is that of the item sprites (ingots, copper and primitive tools, coal, plank): one plain
 idea per icon, five or six muted swatches whose darks shift in hue, broad matte patches and next to no white shine.
-No scaling, no blends.
+No scaling, no blends. The icons with a texture inside (a comment names it) are kept as finished texel rows, so writing them needs
+no Pixel Composer.
 
 Run from the repo root:
     python -I tools/generate-arcana-aspect-icons.py           (writes the 27 icons)
@@ -61,9 +62,8 @@ def frost(e):
         px, py = -ay, ax
         at = lambda along, side: (c + ax * along + px * side, c + ay * along + py * side)  # noqa: E731
         whole = polygon(at(0, -1.3), at(9.5, -1.1), at(10.4, -2), at(14, 0), at(10.4, 2), at(9.5, 1.1), at(0, 1.3))
-        for along, reach in ((5.4, 3.4), (8.6, 2.7)):
-            for side in (-1, 1):
-                whole |= stroke([at(along - 0.4, 0), at(along + reach * 0.72, side * reach)], 1.5, curved=False)
+        for side in (-1, 1):
+            whole |= stroke([at(5.0, 0), at(7.56, side * 3.0)], 1.5, curved=False)
         toward = px * -0.55 + py * -0.7
         for x, y in whole:
             side = (x + 0.5 - c) * px + (y + 0.5 - c) * py
@@ -102,35 +102,20 @@ def water(e):
 
 @aspect
 def earth(e):
-    """A clod torn out of the ground: a lit top with moss creeping over it, strata and stones in its broken sides."""
-    ramp = hexes("5A331F 7E4E2B A8743F C9985E E6C08A")
-    moss = hexes("3F6E28 6BA136 A6CC55")
-    stone = hexes("6E625C A89C8E E2D8C4")
-    left = polygon((3, 9), (13, 13), (13.4, 27), (11, 27), (10, 25), (8, 25), (7.4, 22), (5, 21), (4, 17), (3, 15))
-    right = polygon((13, 13), (29, 9), (29, 14), (27.6, 18), (26, 20), (25.4, 23.6), (23, 23.6), (22, 26), (19.6, 26), (18.6, 30),
-                    (15, 30), (14.4, 27.4), (13, 27))
-    top = polygon((2.6, 9.4), (6, 5.8), (12, 4), (20, 3.6), (26, 5.2), (29.4, 8.6), (24, 12), (13.4, 14.4), (7, 12.4))
-    e.fill(left, ramp[2])
-    e.fill(right, ramp[1])
-    for start, end, on_left, on_right in ((16.4, 18.4, ramp[3], ramp[2]), (22, 40, ramp[1], ramp[0])):
-        e.fill(left & where(lambda x, y: start <= y + (13 - x) * 0.3 < end), on_left)
-        e.fill(right & where(lambda x, y: start <= y + (x - 13) * 0.22 < end), on_right)
-    e.fill(top, ramp[3])
-    e.fill(polygon((5, 9), (8, 6), (13, 4.4), (20, 4), (15, 7.4), (9, 10.6)), ramp[4])
-    e.fill(polygon((16, 13.8), (13.4, 14.4), (7, 12.4), (8, 11.4), (13.4, 13.2)), ramp[4])
-    e.fill(outline((16, 3.4), (21, 3.2), (26, 4.8), (29.4, 8.4), (28.4, 12), (26.4, 10.4), (24.4, 14.6), (22.4, 11), (20, 12.6),
-                   (18.4, 8.6), (17.6, 5.4)), moss[1])
-    e.fill(polygon((18, 3.4), (24, 4), (27, 6.4), (23, 6.8), (20, 5.6)), moss[2])
-    e.dots(moss[0], (28, 10), (27, 10), (28, 11), (25, 12), (24, 14), (23, 12), (25, 13), (22, 11), (20, 12), (19, 10))
-    for x, y, wide in ((6, 15, 3), (18, 17, 4), (15, 24, 3), (22, 21, 3)):
-        e.fill(rect(x, y, x + wide, y + 2) | rect(x + 1, y + 2, x + wide, y + 3), stone[1])
-        e.dots(stone[2], (x, y), (x + 1, y))
-        e.dots(stone[0], (x + wide - 1, y + 1), (x + wide - 1, y + 2), (x + 1, y + 2), (x + wide - 2, y + 2))
-    e.dots(ramp[2], (9, 11), (10, 11), (13, 7), (12, 7))
-    e.fill(rect(9, 27, 11, 29), ramp[1])
-    e.dots(ramp[2], (9, 27))
-    e.fill(rect(22, 28, 24, 29), ramp[1])
-    e.contour(color("33190F"), color("6E4124"))
+    """A clod torn out of the ground: a lit top with grass creeping over it, strata and stones in its broken sides."""
+    ramp = hexes("33190F 5A331F 6E4124 3F6E28 7E4E2B 6E625C A8743F 6BA136 A89C8E C9985E A6CC55 E6C08A E2D8C4 D6EA86")
+    # the dark patches in the soil are ridge noise from Pixel Composer, brought down to these texels
+    e.stamp(2, 2, ("..............ccccccc.......", "........cccccchhkhhhhac.....", ".....cccjjjlllbhhknkknkac...",
+                   "...ccjjjlllllllbhhkdnknkha..", "..cjjllllllllljjhkhhkkkdhha.", ".cjjllllllggljljhhkhhhkhhhha",
+                   "cjjllllgllljjjgjhhdhkhdhkkha", "cjjlllllljjjljjjbhhhdhhhdhha", "cgjggjjjjjjjgjjljdhhhkhhbdda",
+                   "ceegjjjggjjjjjjgjhhbdhhhebda", "ceeeglllljjjjjjjjbdjbdhdeeba", "cgeeggggglllljjeeebeebhdggga",
+                   "cjjjjggggggeeeeeeeeeggdbggga", "cjjjmmijgggeeeegggggggbgeea.", ".aggiifjjjjgggggeeggeeeeeea.",
+                   ".cgggffgjjjggggemmiieeeeeea.", ".cjggggbgggeeeeeiiifeeeeea..", "..aggjebbggeeeeeefbfggbga...",
+                   "..ceebjjeegeeeeegebbbbbba...", "...aebbbbjgegggbbbbbmmiba...", "....abeebbebbbbbbbbbiifba...",
+                   ".....aeeeeebbbbbbbbbbffa....", ".....ceeeeebbmmibbbbbaa.....", "......aaeeebbiifbbbba.......",
+                   ".......caeebbbffbaaa........", "......cgeaaabbbbba..cc......", "......ceea..abbbba.ceea.....",
+                   ".......aa...cbbbba..aa......", ".............aaaa..........."),
+            dict(zip("abcdefghijklmn", ramp)))
 
 
 @aspect
@@ -553,20 +538,21 @@ def mud(e):
 
 @aspect
 def blizzard(e):
-    """A heavy snow cloud with the snow blown out from under it."""
-    ramp = hexes("4A6488 6F90B0 9DBCD0 CADFE6 F2F8F4")
-    dark, lit = color("22324F"), color("46628A")
-    puffs = [(7, 11, 4.8, 4.2), (25, 11.4, 4.8, 4), (20.4, 8, 6, 5.6), (12.4, 6.8, 6.4, 5.6), (16, 11.6, 7, 4.2)]
-    whole = set().union(*[ellipse(*puff) for puff in puffs]) & rect(0, 0, 32, 15)
-    for cx, cy, rx, ry in puffs:
-        e.shade(ellipse(cx, cy, rx, ry) & whole, ramp, lambda x, y: 0.66 - (x - cx) / rx * 0.22 - (y - cy) / ry * 0.30
-                - (y - 7.4) * 0.036 + 0.07 * grain(x, y, 1.3))
-    e.contour(dark, lit, whole)
-    large, small = ("..w..", "..w..", "wwlww", "..w..", "..w.."), (".w.", "wlw", ".w.")
-    for left, top, rows in ((4, 19, large), (21, 20, large), (13, 26, small), (15, 19, small), (1, 27, small), (28, 28, small)):
-        flake = {(left + x, top + y) for y, row in enumerate(rows) for x, letter in enumerate(row) if letter != "."}
-        e.stamp(left, top, rows, {"w": ramp[4], "l": ramp[2]})
-        e.contour(dark, lit, flake)
+    """A heavy snow cloud curling over itself, with the snow blown out from under it."""
+    ramp = hexes("22324F 46628A 4A6488 6F90B0 9DBCD0 CADFE6 F2F8F4 FFFFFF")
+    # the belly's shading is ridge noise from Pixel Composer, brought down to these texels
+    e.stamp(0, 0, ("..........bbbb..................", "........bbggggab...bbb..........", ".......bggggggggabbgggab........",
+                   "......bggggggggggggggggga.......", "......bgggfffgffffghhhhgfa......", ".....bggfffffffffghgeeehffa.....",
+                   "....bbgffggfffffehheefffeea.....", "...bgggfffffeefgghhehhgfheab....", "..bgggfgggeggggfghhgfhgehegfa...",
+                   "..bgggfggffgfffffghhhhgegefffa..", ".bggggffffefffffggggggeefffeeea.", ".bffffffeeeffffgfffeeeeffeeedda.",
+                   "..aeeeeeeedeeeeffeeeeffeeedddca.", "..beeeeeddeeeeddeeeeeeeeeddcca..", "...addddccaddddccddddadddccca...",
+                   "....aaaaaa.aaaaaaaaaa.aaaaaa....", "................................", "................................",
+                   "......b.........b...............", ".....bga.......bga.....b........", "....bbgab.....bgega...bga.......",
+                   "...bggegga.....aga...bbgab......", "....aagaa.......a...bggegga.....", ".....bga.............aagaa......",
+                   "......a...............bga.......", "..............b........a........", "..b..........bga................",
+                   ".bga........bgega............b..", "bgega........aga............bga.", ".aga..........a............bgega",
+                   "..a.........................aga.", ".............................a.."),
+            dict(zip("abcdefgh", ramp)))
 
 
 @aspect
@@ -665,89 +651,57 @@ def crystal(e):
 
 @aspect
 def rot(e):
-    """An apple gone bad: bitten, furred with mold, and lived in."""
-    ramp = hexes("38261A 54391F 755427 967336 B7974C D3BC74")
-    mold = hexes("4F6E50 7E9E74 B4CBA0")
-    flesh = hexes("7A4E2A AC7E46 D6B478")
-    worm = hexes("8E3A48 C96A70 EDA79A")
-    dark, lit = color("20130F"), color("4A311C")
-    body = outline((16, 9.4), (20, 7), (25.4, 8.4), (28.4, 14), (27.4, 21), (23.6, 27.4), (18.6, 29.4), (15.4, 28.4), (11.4, 29.4),
-                   (6.4, 26.6), (3.4, 20), (3.4, 13), (7, 8), (12, 7))
-    e.shade(body, ramp, lambda x, y: 0.93 - math.hypot(x - 9, y - 12) * 0.043 + 0.10 * grain(x, y, 1.35))
-    e.fill(ellipse(16, 10.2, 3.4, 1.4), ramp[0])
-    bite = ellipse(29.4, 12.6, 4.6, 3.6) | ellipse(29, 18, 4.2, 3.4)
-    rim = (ellipse(29.4, 12.6, 6.4, 5.2) | ellipse(29, 18, 6, 5)) & body
-    e.shade(rim, flesh, lambda x, y: 1.0 - (y - 9) * 0.06 + 0.12 * grain(x, y))
-    e.erase(bite)
-    e.contour(dark, lit)
-    stem = stroke([(16, 11), (15.6, 6.4), (18, 2.6)], 2.2, 2.0)
-    e.shade(stem, ramp[:4], lambda x, y: 0.9 - (x - 14.6 - (6 - y) * 0.3) * 0.36)
-    e.contour(dark, lit, stem)
-    patch = ellipse(8.8, 21.6, 3.8, 3.2) | ellipse(11.8, 25, 3, 2.0)
-    e.shade(patch, mold, lambda x, y: 0.9 - (x - 6) * 0.07 - (y - 19) * 0.07 + 0.26 * grain(x, y, 0.8))
-    e.fill(ellipse(16.6, 21.6, 3.4, 2.4), ramp[0])
-    crawler = stroke([(16.6, 22), (17.6, 18.4), (14.6, 17), (13.8, 14)], 3.2, 3.2)
-    e.fill(crawler, worm[1])
-    e.fill(crawler - moved(crawler, -1, 0), worm[0])
-    e.fill(crawler - moved(crawler, 1, 0), worm[2])
-    e.dots(worm[0], (15, 17), (16, 18), (17, 20), (14, 16))
-    e.dots(color("2A0E16"), (13, 13))
-    e.contour(color("431722"), color("7A3040"), crawler)
-    e.fill(rect(14, 23, 19, 24), ramp[0])
+    """An apple gone bad: bitten, bruised, furred with mold, and lived in."""
+    ramp = hexes("20130F 2A0E16 38261A 4A311C 54391F 385240 8E3A48 7A4E2A 755427 4F6E50 967336 AC7E46 C96A70 7E9E74 "
+                 "B7974C D6B478 EDA79A D3BC74 B4CBA0 F0DCA8 FFD2C4 DCE8C8")
+    # the bruising and the mold are noise from Pixel Composer, brought down to these texels
+    e.stamp(2, 1, ("...............dd.........", "..............dcca........", ".............decca........",
+                   "............dieca.........", "............diea..........", "......ddddd.dica.ddddd....",
+                   "....ddoooooakecadieeiiad..", "...dooooookkaecdiiieeeepa.", "..dooorrrokcccccciiiiehha.",
+                   "..dkorrrrrreccccciikktppa.", ".dkkkrrrrorrocciiiekktpa..", ".dkkkrekoorqrokiieeikppa..",
+                   "dikkorkkooqbgokkiiiiihha..", "dkkkrrroooqugkkkkkiiilla..", "dkkoooooooqmmgkkiiiieella.",
+                   "dkkkkooooooqgmmgiiiiella..", "dkonokjkoooqmummgeeeehha..", "dknojknsikkkqmgmgeceella..",
+                   "dkkknnvnnnkiicgmgecsnlla..", ".aknvnnjjjiicgmggcennjlla.", ".dissssjvjjccqmmgcejjjchha",
+                   ".djssssjfjencqmgcceeeeccha", "..ajnnvjjjjjjccccieeeecca.", "..dejfjfjvjjjjieeieeiccca.",
+                   "...aejinjjjjjeeeeeeeicca..", "...dniiijjfjjccceeiiica...", "....aeeeeejeccccccicca....",
+                   ".....aacceeccacccceca.....", ".......aaaaaa.aaaaaa......"),
+            dict(zip("abcdefghijklmnopqrstuv", ramp)))
 
 
 @aspect
 def eclipse(e):
     """A black sun, its fire licking out all round it, one bead of light at the rim."""
-    glow = hexes("7A1636 B8284A EA5A50 FF9A5A FFD98E FFFBE4")
-    dark = hexes("0C0409 1C0B16 2A1220 4A2240")
-    c = 16.0
-    for i in range(12):
-        # tongues of fire, long and short, all leaning the same way round
-        turn = i * math.tau / 12 + 0.1
-        length, half = ((14.6, 3.6), (12.8, 3.0))[i % 2]
-        at = lambda along, a: (c + along * math.sin(turn + a), c - along * math.cos(turn + a))  # noqa: E731
-        tongue = polygon(at(8, -half / 8.5), at(11.4, -0.02), at(length, 0.24), at(11, 0.3), at(8, half / 8.5))
-        e.shade(tongue, glow[:4], lambda x, y: 1.05 - (math.hypot(x - c, y - c) - 9.6) / (length - 9.4))
-    e.fill(ellipse(c, c, 10.4), glow[3])
-    e.fill(ellipse(c, c, 9.7), glow[4])
-    e.fill(ellipse(c, c, 8.8), dark[0])
-    e.ball(c, c, 8.8, 8.8, dark, 0.05, 1.05, ellipse(c, c, 8.4))
-    for x, y, r in ((13, 12.4, 1.8), (18.6, 18.6, 2.2), (12, 19.4, 1.3)):
-        crater = ellipse(x, y, r)
-        e.fill(crater, dark[1])
-        e.fill(crater - moved(crater, -1, -1), dark[3])
-    e.stamp(18, 6, ("...a...", "...a...", "..aba..", "aabbbaa", "..aba..", "...a...", "...a..."), {"a": glow[4], "b": glow[5]})
-    e.contour(color("3E0A20"), color("8A1C38"))
+    ramp = hexes("0C0409 1C0B16 2A1220 3E0A20 4A2240 7A1636 8A1C38 6E3560 B8284A 9C4A72 EA5A50 FF9A5A FFD98E FFFBE4")
+    # the moon's face and the uneven heat of the flames are noise from Pixel Composer, brought down to these texels
+    e.stamp(1, 1, ("...................g..........", "..................gfd.........", "...........gg...ggmid.........",
+                   "..........gimd.gkmkkd.........", "......g..gmmkldlmlldg.........", ".....gidggmmmmmmmmndmdgg......",
+                   ".....gkklmmmhhhhhhnnmmmmd.....", ".....gmlmmhhheeejjjmnmlkd.....", ".....gmmmhheeeeeemmnnnmmd.....",
+                   ".....gmmhheeeeeeeecmnmnndg....", "...ggglhheaaheeeecccmjjnmkdg..", "..gmlllheeabheechhccmjjnnlmmd.",
+                   "..gmlmhheehhhecchccbbbjjmlkiid", "...dmmheeeeeeccccbbbbbjjmlddd.", "...gmlheeeeeccccbbbbbbbjmd....",
+                   "....dmheeeecccccbbbbbbbjmmd...", ".gggllheeeecccccaaahbaajmmd...", "giikllheeeaccccbabbhaaajmkmd..",
+                   ".dmmllleeaahcccbabhhaajmmkmd..", "..ddkmleechhcccbhhhbaajmddd...", "....ddmmacccbbhbbbbbaammd.....",
+                   ".....gkmlabbbbhbbbbbammmd.....", ".....gklllaabbbbbbaammlmd.....", ".....gmmmllmaaaaaallmlkld.....",
+                   "......dddddmmllllmmmdddid.....", "..........gllmldllmmd..d......", ".........gklmkd.dmid..........",
+                   ".........gimdd...dd...........", ".........gfd..................", "..........d..................."),
+            dict(zip("abcdefghijklmn", ramp)))
 
 
 @aspect
 def prism(e):
-    """A block of cut glass: a white ray goes in on the left and leaves on the right in its colors."""
-    ramp = hexes("70389C A766C8 D79BEA F2CDF9 FFF4FF")
-    dark, lit = color("3C1C58"), color("7A46A0")
-    ray = where(lambda x, y: x < 13 and abs(y - (19.6 - x * 0.36)) < 1.25)
-    e.fill(ray, color("FFFBE6"))
-    e.fill(ray - moved(ray, 0, -1), color("E9D79A"))
-    e.contour(color("8A6A3A"), color("A98648"), ray)
-    bands = hexes("D8434C F08A34 F7D04E 58B26A 4583CC")
-    fan = where(lambda x, y: x > 19 and 12.4 + (x - 20) * 0.10 < y < 15.6 + (x - 20) * 0.74)
-    for x, y in fan:
-        top, bottom = 12.4 + (x + 0.5 - 20) * 0.10, 15.6 + (x + 0.5 - 20) * 0.74
-        e.fill({(x, y)}, bands[max(0, min(4, int((y + 0.5 - top) / (bottom - top) * 5)))])
-    e.contour(dark, lit, fan)
-    glass = polygon((16, 3), (29, 28), (3, 28))
-    face = polygon((16, 10.4), (23.4, 24.6), (8.6, 24.6))
-    e.erase(grown(glass) - glass)
-    e.fill(glass & where(lambda x, y: x < 16), ramp[3])
-    e.fill(glass & where(lambda x, y: x >= 16), ramp[1])
-    e.fill(glass & where(lambda x, y: y > 24.6 and y - 24.6 > (8.6 - x) * 0.61 and y - 24.6 > (x - 23.4) * 0.61), ramp[0])
-    e.fill(glass - moved(glass, 1, 0) - moved(glass, 0, 1), ramp[4])
-    e.fill(face, ramp[2])
-    e.fill(face & where(lambda x, y: x + y * 0.5 > 28.6), ramp[1])
-    e.fill(face & where(lambda x, y: 26.6 < x + y < 29.2), ramp[4])
-    e.fill(face & where(lambda x, y: 31 < x + y < 32.2), ramp[3])
-    e.contour(dark, lit, glass)
+    """A block of cut glass: a white ray goes in on the left, through it, and leaves on the right in its colors."""
+    ramp = hexes("3C1C58 4E2478 70389C 7A46A0 8A6A3A D8434C 4583CC A766C8 A98648 58B26A F08A34 D79BEA F7D04E E9D79A "
+                 "F2CDF9 FFF4FF FFFBE6 FFFFFF")
+    # the glints in the glass are cell noise from Pixel Composer, brought down to these texels
+    e.stamp(0, 3, ("...............dd...............", "..............dppa..............", "..............dpha..............",
+                   ".............dpohha.............", ".............doohha.............", "............dpoohhha............",
+                   "............dooophha............", "...........dpooophhha...........", "...........dloooohhha...........",
+                   "..........dpolooohhhoaddddddddd.", "..........doroollooooafffffffffa", "........idpooooopoppohakkkffffff",
+                   ".....iiidpoppoppooooohammkkkkkkf", "..iiiqqqdpppooollhohhhhajmmmkkkk", "iiqqqqqdpooooolllhhohhhhajjmmmmk",
+                   "qqqqnnndolloolllllhohhhhagjjjmmm", "qnnneedpoooolllllllhohhhhagjjjjm", "neee..dooooolllllllhohhhhaaggjjj",
+                   "e....dpoooollllllllhhohhhhaagggj", ".....dooooollllllllhhohhhha.aggg", "....dpoooolllllllllhhhohhhha.aag",
+                   "....dorooolllllllllhhhohhhha...a", "...dprobboooohhhhhhhhhhcchhha...", "...docccccccccccbbbbbbbbbbbha...",
+                   "..dpbcchhhhcccccccccbbbbbbbbca..", "...aaaaaaaaaaaaaaaaaaaaaaaaaa..."),
+            dict(zip("abcdefghijklmnopqr", ramp)))
 
 
 def build(name):
