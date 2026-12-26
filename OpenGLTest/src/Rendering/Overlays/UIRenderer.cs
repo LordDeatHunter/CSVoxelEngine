@@ -361,7 +361,7 @@ public class UIRenderer : IDisposable
         CompassPanel = new CompassPanelRenderer(this);
         Groups = new GroupRenderer(this);
         EntityIcons = new EntityIconRenderer(gl, this);
-        AspectIcons = new AspectIconTextures(gl);
+        AspectIcons = new AspectIconTextures(gl, this);
         Icons = new IconCapture(gl, this);
         BookHud = new BookHudRenderer(this);
         BookMenu = new BookMenuRenderer(gl, this);
@@ -459,6 +459,9 @@ public class UIRenderer : IDisposable
 
     /// <summary>The canvas size of the current (or last) pass, in canvas units.</summary>
     public Vector2 ScreenSize => _screenSize;
+
+    /// <summary>Framebuffer pixels per canvas unit, for what has to land on whole pixels.</summary>
+    internal float PixelScale => _windowSize.X > 0f ? _scale * _framebufferSize.X / _windowSize.X : _scale;
 
     /// <summary>Window pixels per canvas unit of the current (or last) pass.</summary>
     public float Scale => _scale;

@@ -125,8 +125,7 @@ internal sealed class GuideEntryRenderer(UIRenderer ui, BookPageKit kit)
         var left = area.Left;
         foreach (var amount in carried)
         {
-            if (ui.AspectIcons.Of(amount.Aspect) is var icon and not 0)
-                ui.DrawTexture(new Vector2(left + 5.5f * texel, centerY), new Vector2(11f * texel), icon);
+            ui.AspectIcons.Draw(amount.Aspect, new Vector2(left + 5.5f * texel, centerY), 11f * texel);
             kit.Line($"x{amount.Amount}", left + 12f * texel, centerY, stride - 12f * texel, SmallPx, Ink);
             left += stride;
         }

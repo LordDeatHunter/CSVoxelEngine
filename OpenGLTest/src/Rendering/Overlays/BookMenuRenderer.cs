@@ -148,9 +148,9 @@ internal sealed class BookMenuRenderer : IDisposable
             _notes = BookAspectNotes.Describe(study, catalog, chosen);
         }
         var stage = BookAspectNotes.Stage(study, chosen);
-        var iconSize = 16f * scale * 0.75f;
-        if (stage != AspectStage.Unknown && _ui.AspectIcons.Of(chosen) is var icon and not 0)
-            _ui.DrawTexture(new Vector2(right.Right - iconSize * 0.5f, right.Top + iconSize * 0.5f), new Vector2(iconSize), icon,
+        var iconSize = 12f * scale;
+        if (stage != AspectStage.Unknown)
+            _ui.AspectIcons.Draw(chosen, new Vector2(right.Right - iconSize * 0.5f, right.Top + iconSize * 0.5f - 2f * scale), iconSize,
                 stage == AspectStage.Learned ? Rgba.White : Rgba.White.WithAlpha(0.5f));
         DrawLines(_notes, right, right.Size.X - iconSize - 4f);
     }
@@ -159,15 +159,13 @@ internal sealed class BookMenuRenderer : IDisposable
     {
         var stage = BookAspectNotes.Stage(study, aspect);
         var iconCenter = cell.Center - new Vector2(0f, 2f * scale);
-        var size = new Vector2(11f * scale);
-        var icon = _ui.AspectIcons.Of(aspect);
-        if (stage == AspectStage.Unknown || icon == 0)
+        if (stage == AspectStage.Unknown
+            || !_ui.AspectIcons.Draw(aspect, iconCenter, 13f * scale, stage == AspectStage.Learned ? Rgba.White : Rgba.White.WithAlpha(0.45f)))
         {
             using var _ = _ui.UseFont(UiFont.Display);
             _ui.DrawTextMiddle("?", iconCenter, Px(HeadPx), stage == AspectStage.Unknown ? Unknown : Faded);
             return;
         }
-        _ui.DrawTexture(iconCenter, size, icon, stage == AspectStage.Learned ? Rgba.White : Rgba.White.WithAlpha(0.45f));
         if (stage == AspectStage.Learned)
         {
             if (study.Knows(aspect, 2))
@@ -245,8 +243,7 @@ internal sealed class BookMenuRenderer : IDisposable
         var x = page.Center.X - (carried.Count - 1) * stride * 0.5f - 10f;
         foreach (var amount in carried)
         {
-            if (_ui.AspectIcons.Of(amount.Aspect) is var icon and not 0)
-                _ui.DrawTexture(new Vector2(x, top + size * 0.5f), new Vector2(size), icon);
+            _ui.AspectIcons.Draw(amount.Aspect, new Vector2(x, top + size * 0.5f), size);
             using (_ui.UseFont(UiFont.Body))
                 _ui.DrawTextCenteredY(Count(amount.Amount, 0), x + size * 0.5f + 3f, top + size * 0.5f, Px(BodyPx), Ink);
             x += stride;
@@ -362,8 +359,7 @@ internal sealed class BookMenuRenderer : IDisposable
     private void DrawOrb(ArcanaOrb orb, Vector2 center, float size, float scale)
     {
         _ui.DrawRect(center, new Vector2(size + 2f * scale), Paper);
-        if (_ui.AspectIcons.Of(orb.Aspect) is var icon and not 0)
-            _ui.DrawTexture(center, new Vector2(size), icon);
+        _ui.AspectIcons.Draw(orb.Aspect, center, size);
         // A greater orb is underlined in the emblem's violet
         if (orb.IsGreater)
             _ui.DrawRect(center + new Vector2(0f, size * 0.5f + scale), new Vector2(size * 0.7f, scale), Mark);

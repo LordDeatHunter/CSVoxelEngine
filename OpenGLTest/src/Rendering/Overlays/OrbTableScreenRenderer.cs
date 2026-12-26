@@ -92,9 +92,9 @@ internal sealed class OrbTableScreenRenderer : IDisposable
                 using var _ = _ui.UseFont(UiFont.Display);
                 _ui.DrawTextMiddle("?", well.Center - new Vector2(0f, Scale), _kit.Px(TitlePx), i < view.Piped ? Paper : SlateLight.WithAlpha(0.7f));
             }
-            else if (_ui.AspectIcons.Of(aspect) is var glyph and not 0)
+            else
             {
-                _ui.DrawTexture(_kit.Snap(well.Center), new Vector2(16f * Scale), glyph, i < view.Piped ? Rgba.White : Rgba.White.WithAlpha(0.6f));
+                _ui.AspectIcons.Draw(aspect, _kit.Snap(well.Center), IconTexels * Scale, i < view.Piped ? Rgba.White : Rgba.White.WithAlpha(0.6f));
             }
             // Marked round its rim, as round as the well
             if (ReferenceEquals(aspect, view.Aspect))
@@ -156,8 +156,8 @@ internal sealed class OrbTableScreenRenderer : IDisposable
         if (view.Aspect is { } aspect)
         {
             var known = view.StageOf(aspect) != AspectStage.Unknown;
-            if (known && _ui.AspectIcons.Of(aspect) is var glyph and not 0)
-                _ui.DrawTexture(new Vector2(plate.Left + 8f * Scale, top + 8f * Scale), new Vector2(16f * Scale), glyph);
+            if (known)
+                _ui.AspectIcons.Draw(aspect, new Vector2(plate.Left + 8f * Scale, top + 8f * Scale), IconTexels * Scale);
             using (_ui.UseFont(UiFont.Body))
             {
                 var name = _ui.FitLine(known ? aspect.Name : "unknown", _kit.Px(BodyPx), plate.Size.X - 20f * Scale);

@@ -31,6 +31,8 @@ internal sealed class CircleScreenRenderer : IDisposable
 {
     private const string Folder = "assets/textures/arcana/circle/";
     private const int ArcSteps = 44;
+    // The room a learned aspect's icon has in its empty well, which is 34 texels wide
+    private const float PackIconTexels = 28f;
     // How much of an arc's either end lies under a ring well
     private const float ArcInset = 0.2f;
 
@@ -119,8 +121,7 @@ internal sealed class CircleScreenRenderer : IDisposable
             if (count <= 0)
             {
                 // Learned, none carried: only the aspect's mark, faint
-                if (_ui.AspectIcons.Of(aspect) is var glyph and not 0)
-                    _ui.DrawTexture(cell.Center, new Vector2(16f * Scale), glyph, Rgba.White.WithAlpha(0.4f));
+                _ui.AspectIcons.Draw(aspect, cell.Center, PackIconTexels * Scale, Rgba.White.WithAlpha(0.4f));
                 continue;
             }
             _kit.DrawOrb(new ArcanaOrb(aspect), cell.Center, Rgba.White, 0f);
@@ -210,8 +211,7 @@ internal sealed class CircleScreenRenderer : IDisposable
                 var beat = (int)(time * 4f) % 2;
                 _ui.DrawRect(_kit.Snap(middle), new Vector2((22f + 2f * beat) * Scale), color);
                 _ui.DrawRect(_kit.Snap(middle), new Vector2(20f * Scale), SlateDark);
-                if (_ui.AspectIcons.Of(result) is var glyph and not 0)
-                    _ui.DrawTexture(_kit.Snap(middle), new Vector2(16f * Scale), glyph);
+                _ui.AspectIcons.Draw(result, _kit.Snap(middle), IconTexels * Scale);
                 continue;
             }
             for (var step = 0; step <= ArcSteps; step++)

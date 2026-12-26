@@ -24,7 +24,7 @@ FUSED = {
 }
 ALL = {**ASPECTS, **FUSED}
 
-# The ink every glyph and orb is outlined with: one near-black shared by the whole family.
+# The ink every orb and effect is outlined with: one near-black shared by the whole family.
 INK = (24, 18, 30, 255)
 
 
@@ -96,32 +96,6 @@ def parse(rows, width=None):
         if len(row) != width:
             raise ValueError("row %d is %d wide, expected %d: %r" % (i, len(row), width, row))
     return rows
-
-
-def paint(rows, swatches, outline=True, ink=INK):
-    """Paints an ASCII map with a swatch table; '.' is empty. With outline, every empty texel that touches a painted
-    one by an edge becomes ink, so the contour is exactly one texel thick with no doubled corners."""
-    height, width = len(rows), len(rows[0])
-    image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    px = image.load()
-    for y, row in enumerate(rows):
-        for x, key in enumerate(row):
-            if key == ".":
-                continue
-            px[x, y] = ink if key == "o" else swatches[key]
-    if not outline:
-        return image
-    filled = [[rows[y][x] != "." for x in range(width)] for y in range(height)]
-    for y in range(height):
-        for x in range(width):
-            if filled[y][x]:
-                continue
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < width and 0 <= ny < height and filled[ny][nx]:
-                    px[x, y] = ink
-                    break
-    return image
 
 
 def save(image, path, check):

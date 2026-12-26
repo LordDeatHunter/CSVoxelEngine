@@ -548,7 +548,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Widgets/                 # GL-free widget layouts the renderers only draw: UiRect, PanelFrameLayout, WidgetState and the
                                #   WidgetStates rule, TabStripLayout, ListRowLayout, SlotMarkers (the corner each slot text marker owns), TextBoxLayout, ScrollViewLayout, TooltipLayout,
                                #   TableArtLayout (a table drawn at a whole scale, its texels as rects, its CLOSE tab: the arcane
-                               #   screens), PointerDrag (one press-drag-release carrying a payload: a release in place is a click, elsewhere a
+                               #   screens), AspectIconLayout (an aspect icon at whole window pixels per texel, or its half), PointerDrag (one press-drag-release carrying a payload: a release in place is a click, elsewhere a
                                #   drop), DropdownState (a drop-down list's open flag, row geometry and click rule, drawn by
                                #   DropdownRenderer); the kit the [E] panel, craft card and chest card build on
                                #   (see "List-based UIs" in rendering.md); ScrollbarLayout (a list's thumb and which edges have more
@@ -1514,7 +1514,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
   assets/textures/particles/          # bubble, footprint and the sprite particles' strips (generate-particle-sprites.py)
   assets/textures/ui/                 # HUD icons (hearts); crosshair.png sits in textures/ itself
   assets/textures/ui/map/             # the map's pin arrow (tinted per kind), waystone, battle tower and tamed animal icons
-  assets/textures/arcana/aspects/     # the 27 aspect glyphs of the new magic system, 16x16 (see "Arcana art")
+  assets/textures/arcana/aspects/     # the 27 aspect icons of the new magic system, 32x32 (see "Arcana art")
   assets/textures/arcana/orb_fill.png # 5 gray fill levels of a partly filled orb, 32x32 frames (see "Arcana art")
   assets/textures/arcana/fx/          # spell effect strips (body loops, impacts, gas and its top, scan, tip glow) with a JSON each
   assets/fonts/                       # TTF for the UI text

@@ -64,8 +64,8 @@ internal sealed class SpellDiscoveryRenderer(UIRenderer ui)
         }
         if (InventoryOrbLedger.IdOf(OrbItem.Filled(reading.Heart)) is { } orb)
             ui.DrawIdIcon(center, Icon, orb, 0f, time);
-        else if (ui.AspectIcons.Of(aspect) is var glyph and not 0)
-            ui.DrawTexture(center, new Vector2(Icon * 0.5f), glyph);
+        else
+            ui.AspectIcons.Draw(aspect, center, Icon * 0.5f);
 
         var left = card.Left + TextLeft;
         var room = card.Right - left - 16f;
