@@ -12,7 +12,8 @@ namespace VoxelEngine.Simulation.Support;
 /// in turn (a vine below a vine). A cell emptied to air holds nothing, so a removal pops every
 /// dependent; a replacement pops only what the new block refuses (a crop off soil turned to
 /// something it cannot stand on). A popped block may emit light (a torch), so the light radius
-/// around it rebuilds, not just its own chunk. An unloaded neighbor is left alone.
+/// around it rebuilds, not just its own chunk. An unloaded neighbor is left alone, and so is a block its site still
+/// locks (<see cref="ChunkManager.IsUnbreakableAt"/>).
 /// </summary>
 internal static class SupportPop
 {
@@ -28,6 +29,7 @@ internal static class SupportPop
             if (!cells.TryGetCell(x, y, z, out var id, out var state) || id == 0) continue;
             if (!BlockSupport.IsHeldUpBy(id, state, cell, holder)) continue;
             if (BlockSupport.CanHold(id, holderId, holderState)) continue;
+            if (cells.Chunks.IsUnbreakableAt(id, x, y, z)) continue;
 
             // The write queues the light radius itself when the popped block changes light (a torch)
             cells.Write(x, y, z, 0, 0, remesh: true);

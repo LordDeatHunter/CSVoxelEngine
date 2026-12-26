@@ -127,7 +127,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Sources/                   # the generated and imported world sources
     Streaming/                 # the generation workers, the scan frontier, the streaming foci
   Content/                     # the registry and its baked tables (a spent fluid bucket's empty bucket: CraftRemainderTests): blocks, models, shapes (panes,
-                               #   tree wood, multiblocks), loot, recipes, kiln and molds, spell parts and
+                               #   tree wood, multiblocks), the Lost Garden's blocks as a player's (GardenBlockContentTests), loot, recipes, kiln and molds, spell parts and
                                #   recipes, status effects and the status block flags, the tower lock blocks, the
                                #   pacing relations (PacingTests: digging per kit, chain steps, boss margins; ZoneLadderTests: each
                                #   zone's mobs against its kit, the kit below and two below; ProgressionReachabilityTests:
@@ -194,7 +194,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), a wide trunk's row (ChopRowTests), what a held
                                #   button works on with mobs about (MiningHoldTests), whom a click goes to
                                #   (SwingAimTests; through the real click path, CrosshairClickTests), combat and the slice combo,
-                               #   placement, support, doors and stairs, multiblocks, the selection
+                               #   placement (a garden block's: GardenBlockPlacementTests), support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
                                #   (CobwebTests), the rope's climb, chain and flags (RopeTests), signs (SignTests), the potter's table
                                #   (PotteryWorldTests), a structure built around its found part (StationFittingWorldTests), a blade's on-hit
@@ -622,6 +622,7 @@ tools/                                # asset generators: models, animation clip
   generate-pyramid-map-art.py         # placeholder pyramid map item (the tower map's parchment, a stepped pyramid, a red X); --check
   generate-lost-garden-map-art.py     # placeholder Lost Garden map pin (a hill with a leafed doorway) and map item; --check
   generate-garden-blocks-art.py       # placeholder tiles and glow masks of the Lost Garden's blocks; USER_TODO.md; --check
+  generate-garden-figure-model.py     # placeholder block models and tile of the statue a player places; USER_TODO.md; --check, --boxes prints its hitboxes
   generate-garden-statue-art.py       # placeholder tiles of the garden statues' plinths, the hidden button and its tuft; USER_TODO.md; --check
   garden_greens.py                    # the bush's ramp and the bush, sunflower and buttercup leaves every plant generator draws with (a library)
   garden_icon_art.py                  # painter of the puzzle icons and the blossoms the puzzle plants wear (a library of generate-garden-puzzle-art.py)

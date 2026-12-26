@@ -1,0 +1,33 @@
+{
+  // The Lost Garden statue a player places, plinth and figure in one block of two cells. Never one of the garden's own
+  // (garden_statue.json, whose figure the statue pass draws and which wakes): it stands where it is put and looks at
+  // whoever put it there. The hitbox boxes are the elements of models/block/garden_statue_figure.json over 16, printed by
+  // tools/generate-garden-figure-model.py --boxes. Placeholder art (USER_TODO.md).
+  "name": "Garden Statue",
+  "model": "block/garden_statue_figure",
+  "upperHalf": "block/garden_statue_figure_upper",
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "sfx": "hit_rock",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.3125, 0.9375] },
+    { "min": [0.28125, 0.3125, 0.3125], "max": [0.46875, 0.4375, 0.625] },
+    { "min": [0.53125, 0.3125, 0.3125], "max": [0.71875, 0.4375, 0.625] },
+    { "min": [0.3125, 0.4375, 0.40625], "max": [0.46875, 0.75, 0.59375] },
+    { "min": [0.53125, 0.4375, 0.40625], "max": [0.6875, 0.75, 0.59375] },
+    { "min": [0.28125, 0.5625, 0.375], "max": [0.4375, 0.65625, 0.4375] },
+    { "min": [0.5625, 0.5625, 0.375], "max": [0.71875, 0.65625, 0.4375] },
+    { "min": [0.25, 0.75, 0.3125], "max": [0.75, 1, 0.6875] },
+    { "min": [0.40625, 0.6875, 0.28125], "max": [0.59375, 1, 0.3125] },
+    { "min": [0.09375, 0.78125, 0.375], "max": [0.25, 1, 0.59375] },
+    { "min": [0.75, 0.78125, 0.375], "max": [0.90625, 1, 0.59375] }
+  ]
+}

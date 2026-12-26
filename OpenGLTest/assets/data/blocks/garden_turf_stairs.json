@@ -1,14 +1,13 @@
 {
-  // The Lost Garden's uneven ground, a step (WorldGen/Garden/GardenRelief). Only a garden places it, so it has no item;
-  // once the garden is conquered it breaks into the whole block. Site-locked until then.
+  // The Lost Garden's uneven ground, a step (WorldGen/Garden/GardenRelief). Site-locked until the garden is conquered,
+  // then mined and placed like any other block (recipes/garden_turf_stairs.json).
   "name": "Garden Turf Stairs",
-  "hasItem": false,
-  "loot": "garden_turf",
   "model": {
     "parent": "block/turf_stairs",
     "textures": { "bottom": "garden_earth", "top": "garden_turf_top", "side": "garden_turf_side" }
   },
   "facing": "horizontal",
+  "facingFromLook": true,
   "sfx": "hit_grass",
   "stepSfx": "step_grass",
   "hardness": 2.5,

@@ -1,7 +1,7 @@
 {
   // The honey mushroom pad a Lost Garden's counting dials ask the number of (WorldGen/Garden/Puzzles/GardenPuzzleBlocks):
-  // honey_mushroom_pad.json but site-locked, so the number stays right. A block players place must never be site-locked, so
-  // the two are apart. Generated only; it gives the plain pad (loot/garden_mushroom_pad.json).
+  // honey_mushroom_pad.json but site-locked, so the number stays right. The two are apart, so that the pad that grows
+  // wild is never locked. Generated only; it gives the plain pad (loot/garden_mushroom_pad.json).
   "name": "Honey Mushroom Pad",
   "model": { "parent": "block/honey_mushroom_pad" },
   "sfx": "hit_plant",
@@ -10,6 +10,7 @@
   "hardness": 1,
   "bounce": true,
   "hasItem": false,
+  "pickAs": "block/honey_mushroom_pad",
   "siteLocked": true,
   "occludes": false,
   "castsAO": false,

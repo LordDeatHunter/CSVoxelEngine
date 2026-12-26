@@ -1,6 +1,6 @@
 {
-  // The slab with two footprints from which a Lost Garden's safe path starts. Site-locked, generated only. Placeholder art
-  // (USER_TODO.md).
+  // The slab with two footprints from which a Lost Garden's safe path starts. Site-locked until the garden is conquered,
+  // then mined and placed like any other block. Placeholder art (USER_TODO.md).
   "name": "Footprint Stone",
   "model": {
     "parent": "block/cube_bottom_top",
@@ -10,7 +10,5 @@
   "hardness": 3,
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
-  "hasItem": false,
-  "loot": "none",
   "siteLocked": true
 }

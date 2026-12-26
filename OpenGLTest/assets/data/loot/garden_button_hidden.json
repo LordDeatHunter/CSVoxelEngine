@@ -1,0 +1,6 @@
+{
+  // The tuft over a hidden button gives the tuft it looks like
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/garden_tuft" } ] }
+  ]
+}

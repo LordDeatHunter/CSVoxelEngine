@@ -1,13 +1,11 @@
 {
   // The Lost Garden's great root turned to stone: a waterfall room beyond the reach of its restoring water
-  // (WorldGen/Garden/Puzzles/PetrifiedRoom). Generated only, with no item. Site-locked until the garden is conquered, then
-  // it breaks into garden cobble. Placeholder art (USER_TODO.md).
+  // (WorldGen/Garden/Puzzles/PetrifiedRoom). Site-locked until the garden is conquered, then mined and placed like any
+  // other block. Placeholder art (USER_TODO.md).
   "name": "Petrified Root",
   "sfx": "hit_rock",
-  "hasItem": false,
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
-  "loot": "garden_cobble",
   "model": { "parent": "block/solid_log", "textures": { "side": "petrified_root_side", "end": "petrified_root_end" } },
   "facing": "horizontal",
   "axisFromFace": true,

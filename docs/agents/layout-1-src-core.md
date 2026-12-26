@@ -561,7 +561,7 @@ OpenGLTest/
                                #   pickAs, randomTick target/becomes), queued per file and resolved once all load
         RandomTickKind.cs      # a block's random tick behavior (randomTick.behavior): none, grassSpread, soak, growDown,
                                #   farmland, ripen
-        StageFieldRules.cs     # a block JSON's stages (2..MaxStages models) and harvest (loot, ripe, reset) rules
+        StageFieldRules.cs     # a block JSON's stages (2..MaxStages models), the one a placement starts in and harvest (loot, ripe, reset) rules
         HarvestProfile.cs      # a staged block's harvest: its loot, the ripe and reset stages, the next stage toward ripe
         BlockLoader.cs         # data/blocks -> BlockType and the per-id tables: LoadBlocks, BuildType and RegisterTables
         BlockFamilyExpander.cs # data/block_families -> a block definition per rock and part (template + part + the rock's

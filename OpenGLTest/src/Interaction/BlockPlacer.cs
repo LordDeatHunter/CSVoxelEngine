@@ -376,7 +376,7 @@ internal sealed class BlockPlacer
         _leafDecay.ScheduleAround(placePos);
         BlockEdited?.Invoke((int)placePos.X, (int)placePos.Y, (int)placePos.Z, blockId, state);
         if (upperId != 0)
-            PlacePartner(placePos + Vector3.UnitY, upperId, state);
+            PlacePartner(placePos + Vector3.UnitY, upperId, Placement.PlacedStageOf(upperId, state));
         if (sideId != 0)
             PlacePartner(sideCell, sideId, state);
 
@@ -411,7 +411,7 @@ internal sealed class BlockPlacer
     }
 
     /// <summary>Writes a two-cell block's other half (a door's top, a workbench's side) beside its just-placed half, with
-    /// the same state byte, and runs the placement hooks for it.</summary>
+    /// the state byte the two share (or the stage a staged half is planted in), and runs the placement hooks for it.</summary>
     private void PlacePartner(Vector3 cell, ushort upperId, byte state)
     {
         int x = (int)cell.X, y = (int)cell.Y, z = (int)cell.Z;
