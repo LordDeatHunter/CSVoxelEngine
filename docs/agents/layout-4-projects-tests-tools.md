@@ -347,7 +347,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   player close but not sneaking, the ambush and pack alarm, the chest alarm, a killed
                                #   one's bed spent while a despawned one's lays another, every bed's kind can lie down;
                                #   DungeonDiscoveryTests: marked once near a mapped kind, never an unmapped one, the marks
-                               #   through the save and the snapshot)
+                               #   through the save and the snapshot; Readouts/DungeonReadersTests: what the HUD strip is told
+                               #   of each dungeon, no hidden mummy, silent in a place that is done)
     Caves/                     # the cave spawn filter and rules, the cave mob manager (spawns by biome, tier, caps, attacks), the desert's
                                #   mummies by night against its scorpions by day (DesertSurfaceSpawnTests)
     SpawnBoosts/               # the spawn boosts: the rows and the clock (SpawnBoostClockTests: only in place, per player,
@@ -396,6 +397,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   rarity chrome twin (RarityStyleTests, RarityChromeTests)
     AmountMenu/                # the "how many?" popup's count clamps, typing and slider, and its place on the canvas (AmountMenuViewTests)
     Riding/                    # the mount's HUD card stays on screen, in the hotbar's band and clear of every slot (MountCardLayoutTests)
+    Dungeons/                  # the dungeon strip: pieces cracking in turn, its layout clear of the other HUD at every scale
     Hud/                       # chat (its log layout and link hit-test: ChatLogLayoutTests), clock, compass, hit marker,
                                #   hotbar feedback, toasts, tooltips, the look label, screenshot paths, the liquid bars (LiquidBarTests)
     InventoryPanel/            # the inventory and its save shape, the [E] panel layout, crafting cards, the creative catalog, search
@@ -622,7 +624,7 @@ tools/                                # asset generators: models, animation clip
   generate-garden-falls-art.py        # placeholder restoring water, wet rock, pool bed, petrified key and item sprites; USER_TODO.md; --check
   generate-garden-floor-art.py        # placeholder tiles of the leaf floor, the climb room and the channels' root; USER_TODO.md; --check
   generate-garden-channel-art.py      # placeholder tiles and the block models of the root channels, spring, basin and planter; USER_TODO.md; --check
-  generate-garden-key-art.py          # placeholder small key skin and HUD strip icons of the Lost Garden; USER_TODO.md
+  generate-garden-key-art.py          # placeholder small key skin and HUD icon of the Lost Garden; USER_TODO.md
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue
@@ -712,6 +714,8 @@ tools/                                # asset generators: models, animation clip
   generate-charred-bricks-tile.py     # placeholder charred bricks: the tower bricks' courses on the charred stone's ramp
   generate-poi-ruin-tiles.py          # deterministic placeholder porous bone_block (5 colors), goblin_bedroll
                                       #   (7) and chieftain_bedroll (6) tiles of the places of interest; USER_TODO.md
+  generate-dungeon-strip-art.py       # placeholder icons of the HUD's dungeon strip (ui/dungeons/): an emblem a dungeon, the
+                                      #   pieces whole, cracked and broken, the boss faces, the lock; USER_TODO.md
   generate-dungeon-map-icons.py       # deterministic placeholder map pin of the goblin hideout (ui/map/hideout.png, 9 colors);
                                       #   USER_TODO.md
   arcana_art_common.py                # shared by the generate-arcana-* scripts: the aspect color table, the five-swatch

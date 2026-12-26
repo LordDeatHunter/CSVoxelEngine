@@ -24,7 +24,7 @@ using VoxelEngine.Magic.Book;
 using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Fishing;
 using VoxelEngine.UI.Forge;
-using VoxelEngine.UI.Garden;
+using VoxelEngine.UI.Dungeons;
 using VoxelEngine.UI.OrbTable;
 using VoxelEngine.UI.SideConfig;
 using VoxelEngine.UI.ChestFilter;
@@ -89,7 +89,7 @@ internal sealed class UiPasses
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
         MapFrame? map = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
         FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null, SignView? sign = null,
-        ChestFilterView? chestFilter = null, GardenStrip? garden = null, OrbTableView? orbTable = null,
+        ChestFilterView? chestFilter = null, DungeonStrip? dungeon = null, OrbTableView? orbTable = null,
         CompassPanelView? compassPanel = null)
     {
         // Any panel (the [E] inventory, the circle screen, the waystone screen, the anvil's recipe list or the map
@@ -174,9 +174,9 @@ internal sealed class UiPasses
             if (debugInfo != null)
                 _owner.Ui.Hud.DrawDebugInfo(debugInfo, below);
         }
-        // The profiler's table takes the garden strip's corner
-        if (garden != null && camera != null && !showProfiler && !panelUp)
-            _owner.Ui.GardenStrip.Draw(garden, camera.GetViewMatrix() * camera.GetProjectionMatrix());
+        // The profiler's table takes the dungeon strip's corner
+        if (dungeon != null && camera != null && !showProfiler && !panelUp)
+            _owner.Ui.DungeonStrip.Draw(dungeon, camera.GetViewMatrix() * camera.GetProjectionMatrix());
         var heading = camera != null ? Compass.HeadingFromYaw(camera.Yaw) : 0f;
         _owner.Ui.Hud.DrawHotbar(inventory, heading, time, hotbarPops);
         if (hotbarPops != null && camera != null)

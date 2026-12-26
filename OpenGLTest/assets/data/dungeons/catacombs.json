@@ -12,5 +12,6 @@
   "maxExtent": 24,
   "cover": [5, 10],
   "shaftWall": "stone_bricks",
-  "shaftRope": "rope"
+  "shaftRope": "rope",
+  "banner": { "title": "Sunken Catacombs", "icon": "catacombs", "color": [190, 200, 176] }
 }

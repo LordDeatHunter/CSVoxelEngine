@@ -103,7 +103,7 @@ internal sealed class HudRenderer : IDisposable
 
     // The boss bar: a name line over a bar cut from the 48x32 boss_health sheet (16 px segments, 16 px rows),
     // drawn at two canvas units per texture pixel
-    private const float BossBarWidth = 640f;
+    private const float BossBarWidth = HudConfig.BossBarWidth;
     private const float BossBarHeight = 32f;
     private const float BossBarNameGap = 12f;
     // Between the short bars of a boss with several pools

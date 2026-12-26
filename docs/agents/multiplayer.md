@@ -302,7 +302,9 @@ no frame: the petrified key is an ordinary drop thrown by an ordinary intent, an
 mirrored drops; `GardenWaterfallServerTests`. Version 197 adds five kinds, which changes the layout every client builds for
 itself, as does version 205, the planter and basin of the root channels, whose water runs on each side from the turns alone,
 `GardenPuzzles.UpdateMirror`), and version 208, the deal of keys and gates and the
-nooks that all solve the hidden wall). Version 206 adds no frame either: it changes how much each inventory tab holds, by which both
+nooks that all solve the hidden wall), and `DungeonReadout` (version 213: what the HUD's dungeon strip tells one player of
+the dungeon they are in, or that they are in none, `DungeonReadoutCodec`; `DungeonSessions` works it out per player a few times
+a second, since a client has no seed to find dungeons by, and sends it when it changed; `DungeonReadoutServerTests`). Version 206 adds no frame either: it changes how much each inventory tab holds, by which both
 sides judge a pickup and a craft (see "Pools, tabs and room" in `player-systems.md`). The intent protocol came with version 3: a client
 never writes a cell (the old raw `BlockEdit` is retired and refused), every intent carries a
 per-player sequence id, and `InventoryState` carries the id of the newest intent it reflects.
@@ -1182,7 +1184,7 @@ the current view), so the two cannot drift. While the chat is open the cursor is
 pause menu owns the cursor), a press in the input places its caret (`FieldPointer`) and a click on a link puts
 its command into the input without sending it (`ChatView.Suggest`).
 
-**Sharing a waypoint** (protocol 211). A waypoint is client-only data (see "Waypoints" in `player-systems.md`), so its share
+**Sharing a waypoint** (protocol 212). A waypoint is client-only data (see "Waypoints" in `player-systems.md`), so its share
 button sends it: `ClientSession.ShareWaypoint` sends `NetMessage.WaypointShare` (name, color index, block;
 `WaypointNetCodec`), and in singleplayer echoes the line locally. The server trusts none of it (`ServerChat.OnWaypointShare`):
 `WaypointShare.TryClean` cleans the name to printable ASCII and cuts it to length, and one with no name left, a color outside

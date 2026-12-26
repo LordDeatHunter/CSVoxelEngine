@@ -188,6 +188,14 @@ internal sealed class SpiderDenManager
         return record;
     }
 
+    /// <summary>Whether <paramref name="den"/>'s own broodmother stands in it.</summary>
+    internal bool HasBroodmother(DenSite den) =>
+        _records.TryGetValue((den.CellX, den.CellZ), out var record) && record.Broodmother != null;
+
+    /// <summary>Whether <paramref name="den"/>'s broodmother was killed and has not had the time to return.</summary>
+    internal bool IsBroodmotherSlain(DenSite den, double now) =>
+        KilledAt(den.CellX, den.CellZ) is { } killed && now - killed < SpiderDenConfig.BroodmotherRespawnSeconds;
+
     /// <summary>When the broodmother of the den in cell (<paramref name="cellX"/>, <paramref name="cellZ"/>) last died on
     /// the lighting clock, or null when she never has (or the den was never visited).</summary>
     internal double? KilledAt(int cellX, int cellZ) =>

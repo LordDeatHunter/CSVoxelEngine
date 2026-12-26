@@ -205,6 +205,9 @@ public enum NetMessage : byte
     /// <summary>Client to server: a waypoint to share in the chat (<see cref="WaypointNetCodec"/>). Everyone gets it at the
     /// end of a <see cref="ChatMessage"/>.</summary>
     WaypointShare = 120,
+    /// <summary>Server to one client: what the HUD's dungeon strip tells its player about the dungeon they are in, or that
+    /// they are in none (<see cref="DungeonReadoutCodec"/>), whenever that changes.</summary>
+    DungeonReadout = 121,
 }
 
 /// <summary>
@@ -772,8 +775,9 @@ public static class NetFraming
     /// 211: a dead player's status ends with its death line, which its death screen shows.
     /// 212: waypoints shared in the chat, <see cref="NetMessage.WaypointShare"/>, and each
     /// <see cref="NetMessage.ChatMessage"/> ends with whether it carries one and the waypoint
-    /// (<see cref="WaypointNetCodec"/>); an older peer would misread every chat line.</summary>
-    public const int ProtocolVersion = 212;
+    /// (<see cref="WaypointNetCodec"/>); an older peer would misread every chat line.
+    /// 213: the dungeon a player is in, <see cref="NetMessage.DungeonReadout"/>, for the strip on their HUD.</summary>
+    public const int ProtocolVersion = 213;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

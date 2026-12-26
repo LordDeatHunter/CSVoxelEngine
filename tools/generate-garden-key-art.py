@@ -1,11 +1,9 @@
-"""Placeholder art of the Lost Garden's small key and its HUD strip (logged in USER_TODO.md; replace the PNGs, then
+"""Placeholder art of the Lost Garden's small key (logged in USER_TODO.md; replace the PNGs, then
 delete this script).
 
 Writes to OpenGLTest/assets/textures/:
   blocks/garden_key.png        32x32, the skin of models/block/garden_key.json: worn bronze, a leaf in its lower left
   ui/garden_key.png            32x32, the key of the HUD strip: bronze, its bow a wreath of leaves
-  ui/garden_pip.png            16x16, a finished room: a green leaf
-  ui/garden_pip_empty.png      16x16, a room still to do: the same leaf, dry and dark
 The ramps are the gate art's (tools/generate-garden-blocks-art.py). Hard pixels, no blends. Every texel comes from a fixed
 rule, so re-running reproduces every file. Run from the repo root:
     python tools/generate-garden-key-art.py
@@ -23,7 +21,6 @@ def ramp(hexes):
 
 BRONZE = ramp("3b2613 6b4520 98682c c5933f ebc46c")
 LEAF = ramp("263f32 31553a 57803d 719844 91ae54")  # the bush of garden_greens.py
-DRY = ramp("171411 2c271f 443c2e 5c5240 726650")
 
 # d dark outline, 1-4 the bronze ramp upward, k leaf outline, a-d the leaf ramp upward (letters a b c e)
 KEY = """
@@ -63,26 +60,6 @@ KEY = """
 KEY_COLORS = {"d": BRONZE[0], "1": BRONZE[1], "2": BRONZE[2], "3": BRONZE[3], "4": BRONZE[4],
               "k": LEAF[0], "a": LEAF[1], "b": LEAF[2], "c": LEAF[3], "e": LEAF[4]}
 
-PIP = """
-................
-...........kkk..
-.........kkcek..
-.......kkcceek..
-......kbccecek..
-.....kbbcecbek..
-....kabcecbcbk..
-....kabecbcbbk..
-...kabecbcbbk...
-...kaecbbbbak...
-...kecbbbaak....
-...kbaaaakk.....
-..kbkkkkk.......
-.kbk............
-.kk.............
-................
-"""
-
-
 def draw(rows, colors):
     lines = rows.strip().splitlines()
     size = len(lines)
@@ -116,7 +93,3 @@ def skin():
 if __name__ == "__main__":
     skin().save(TEXTURES / "blocks" / "garden_key.png")
     draw(KEY, KEY_COLORS).save(TEXTURES / "ui" / "garden_key.png")
-    leaf = dict(zip("kabce", LEAF))
-    dry = dict(zip("kabce", DRY))
-    draw(PIP, leaf).save(TEXTURES / "ui" / "garden_pip.png")
-    draw(PIP, dry).save(TEXTURES / "ui" / "garden_pip_empty.png")

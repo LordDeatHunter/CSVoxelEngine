@@ -8,7 +8,6 @@ using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering;
 using VoxelEngine.Simulation.Garden;
-using VoxelEngine.UI.Garden;
 using VoxelEngine.WorldGen.Garden;
 
 namespace VoxelEngine.Effects.Garden;
@@ -17,10 +16,11 @@ namespace VoxelEngine.Effects.Garden;
 /// What a side with a screen shows and sounds of the Lost Gardens: the gates and vines that move
 /// (<see cref="GardenGateShow"/>), the leaves, glints and warm light they give off, and the small keys floating in their
 /// rooms. Fed by the authoritative side's <see cref="GardenShow"/>s (singleplayer's own manager, or the server's message)
-/// and by the progress every side holds. Never built on a headless server. Main thread only.
+/// and by the progress every side holds; a key the player takes flies to the dungeon strip through
+/// <paramref name="flyKey"/>. Never built on a headless server. Main thread only.
 /// </summary>
 internal sealed class GardenEffects(Camera camera, ChunkManager chunks, GardenManager gardens, WorldSounds sounds,
-    FireParticleSystem fire, LeafParticleSystem leaves, Func<int> selfId)
+    FireParticleSystem fire, LeafParticleSystem leaves, Func<int> selfId, Action<Vector3> flyKey)
 {
     // Farther than this a gate just opens
     private const float SightBlocks = 72f;
@@ -49,9 +49,6 @@ internal sealed class GardenEffects(Camera camera, ChunkManager chunks, GardenMa
 
     /// <summary>The keys floating in sight.</summary>
     internal IReadOnlyList<GardenKeyView> Keys => _keys;
-
-    /// <summary>The HUD strip of a player inside a garden that is not conquered.</summary>
-    internal GardenStrip Strip { get; } = new();
 
     /// <summary>Plays <paramref name="show"/> from its start.</summary>
     internal void Play(GardenShow show)
@@ -101,17 +98,6 @@ internal sealed class GardenEffects(Camera camera, ChunkManager chunks, GardenMa
             else _glows[i] = glow;
         }
         FindKeys(deltaTime);
-        Strip.Update(deltaTime, Read());
-    }
-
-    private GardenReadout? Read()
-    {
-        var (x, y, z) = camera.Position.BlockCell();
-        if (gardens.FindIndoors(camera.Position) is not { Conquered: false } record) return null;
-        // In a doorway the floor stays what it was
-        var floor = record.Site.SpaceAt(x, y, z)?.Floor ?? Math.Max(1, Strip.Shown.Floor);
-        var (finished, total) = record.Progress.RoomsOn(floor);
-        return new GardenReadout(floor, record.Progress.KeysOn(floor), finished, total);
     }
 
     /// <summary>Adds the warm lights of opened gates and floating keys to the world's point lights.</summary>
@@ -198,7 +184,7 @@ internal sealed class GardenEffects(Camera camera, ChunkManager chunks, GardenMa
         if (Vector3.Distance(camera.RenderEye, at) > KeySightBlocks) return;
         sounds.PlayAt(SfxLibrary.GardenKeyGroup, at);
         fire.Glints(at, WarmGlint, 6, 0.7f, 0.05f);
-        if (own) Strip.FlyKey(at);
+        if (own) flyKey(at);
     }
 
     private void FinishRoom(GardenRecord record, GardenSpace room)
