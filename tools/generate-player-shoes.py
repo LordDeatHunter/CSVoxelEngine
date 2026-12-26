@@ -37,11 +37,12 @@ FLEECE = Ramp(((150, 134, 116), (184, 168, 146), (212, 198, 176), (234, 224, 204
 BEADS = {"T": (62, 142, 148), "W": (226, 216, 190), "R": (176, 66, 48)}
 BARE = (0, 160, 0)
 
-FACING = {"top": 1, "front": 0, "out": 0, "in": -0.5, "back": -0.6, "bottom": -2}
+FACING = {"top": 0, "front": 0, "out": 0, "in": -0.5, "back": -0.6, "bottom": -2}
 
 
 def matte(ramp=HIDE, base=4, seed=1, size=(1.7, 1.2, 2.3), rim=True, mark=None):
-    """Cloth or leather: broad patches a step lighter and darker, lit from above, darker where a wall meets what is below.
+    """Cloth or leather: broad patches a step lighter and darker, darker where a wall meets what is below. The game's own light
+    brightens what looks up, so level faces get no extra step, or a pale toe burns out.
     mark(texel, step) may move the step or return a color of its own."""
     def paint(t):
         patch = noise(t.point, size, seed)
@@ -99,9 +100,9 @@ def sneakers():
         return HIDE.at(3) if t.side != "top" and row(t.y, 0.25) and t.z > -2.4 else step
 
     rubber = matte(RUBBER, 3, 5, rim=False, mark=sole)
-    shoe.along("Sole", [(-3.0, 0.45, 2.95, 0.14, 0.55), (-2.45, -0.16, 3.6, 0, 0.62), (1.5, -0.16, 3.6, 0, 0.62),
-                        (2.05, 0.15, 3.3, 0.12, 0.78)], underside(RUBBER, rubber))
-    shoe.along("Bumper", [(-2.94, 0.55, 2.86, 0.5, 0.86), (-2.42, -0.1, 3.45, 0.5, 0.9), (-1.95, -0.1, 3.45, 0.5, 0.64)],
+    shoe.along("Sole", [(-3.0, 0.45, 2.95, 0.14, 0.75), (-2.45, -0.16, 3.6, 0, 0.75), (1.5, -0.16, 3.6, 0, 0.75),
+                        (2.05, 0.15, 3.3, 0.12, 0.75)], underside(RUBBER, rubber))
+    shoe.along("Bumper", [(-2.94, 0.55, 2.86, 0.5, 1.0), (-2.42, -0.1, 3.45, 0.5, 1.05), (-1.95, -0.1, 3.45, 0.5, 0.8)],
                matte(RUBBER, 3, 6, rim=False), skip=("bottom",))
 
     def upper(t, step):
@@ -126,13 +127,13 @@ def high_tops():
     shoe = Shoe()
 
     def sole(t, step):
-        return HIDE.at(2) if t.side != "top" and row(t.y, 0.5) else step
+        return HIDE.at(2) if t.side != "top" and row(t.y, 0.25) else step
 
     rubber = matte(RUBBER, 3, 7, rim=False, mark=sole)
-    shoe.along("Sole", [(-2.95, 0.4, 3.0, 0, 0.78), (-2.45, -0.16, 3.6, 0, 0.8), (1.6, -0.16, 3.6, 0, 0.8),
-                        (1.98, 0.1, 3.35, 0, 0.8)], underside(RUBBER, rubber))
+    shoe.along("Sole", [(-2.95, 0.4, 3.0, 0, 0.75), (-2.45, -0.16, 3.6, 0, 0.75), (1.6, -0.16, 3.6, 0, 0.75),
+                        (1.98, 0.1, 3.35, 0, 0.75)], underside(RUBBER, rubber))
     shoe.along("Toe cap", [(-2.8, 0.6, 2.8, 0.7, 1.15), (-2.35, 0, 3.32, 0.7, 1.45, 0.2), (-1.9, -0.1, 3.44, 0.7, 1.68, 0.25)],
-               matte(RUBBER, 4, 8, mark=lambda t, s: s - 2 if t.z > -2.12 else s), skip=("bottom",))
+               matte(RUBBER, 3, 8, mark=lambda t, s: s - 2 if t.z > -2.12 else s), skip=("bottom",))
 
     def canvas(t, step):
         if t.side in ("in", "out") and t.z < -1.25 and t.y > 1.7 and (t.y - 1.75) % 0.75 < 0.25:
