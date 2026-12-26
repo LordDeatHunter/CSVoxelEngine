@@ -40,9 +40,12 @@ public sealed class GardenMarkTests
                     Assert.Equal(laid[mark.Id].Origin, mark.Origin);
                     continue;
                 }
-                // Thorns are warned of by the seed that brings them
+                // Thorns are warned of by the seed that brings them; a whip has a shorter warning than anything else
+                var least = mark.Kind == GardenMarkKind.RootWhip
+                    ? GardenBossConfig.WhipMinAnnounceSeconds
+                    : GardenBossConfig.MinAnnounceSeconds;
                 if (mark.Kind != GardenMarkKind.ThornPatch)
-                    Assert.True(mark.Total - mark.Run >= GardenBossConfig.MinAnnounceSeconds - 0.001f, $"{mark.Kind} warns too briefly");
+                    Assert.True(mark.Total - mark.Run >= least - 0.001f, $"{mark.Kind} warns too briefly");
             }
             foreach (var blow in rig.Boss.Fight!.Blows)
             {
@@ -52,6 +55,17 @@ public sealed class GardenMarkTests
             }
         }
         Assert.True(blows > 0, "it never hit anybody who stood still");
+    }
+
+    [Fact]
+    public void EvenTheShortestWhipCanBeWalkedOutOfFromTheMiddleOfItsDisc()
+    {
+        const float reactionSeconds = 0.25f;
+        foreach (var warning in GardenBossConfig.WhipAnnounceSeconds)
+        {
+            Assert.True(warning >= GardenBossConfig.WhipMinAnnounceSeconds);
+            Assert.True((warning - reactionSeconds) * PlayerPhysics.BaseSpeed > GardenBossConfig.WhipRadius);
+        }
     }
 
     [Fact]

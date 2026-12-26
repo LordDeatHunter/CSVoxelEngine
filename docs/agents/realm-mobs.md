@@ -647,13 +647,15 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   counted with the attacks, its state packed for the wire, its live marks. `GardenFight` (`BloomFight`, `AntlerFight`) is
   the authoritative side: who is in the hall, what each mark strikes, what the body does next. `GardenBossEffects` is the
   show, played from struck marks and clip cues (`GardenBossCue`), so a client needs no wire of its own for it.
-- **Ground marks** (`GardenMark`): every blow is one, laid when it is announced, at least `MinAnnounceSeconds` ahead, never
-  moved. A mark strikes at its end, or does its work through its `Run` (a wave, a vine's arm, a charge, standing thorns).
+- **Ground marks** (`GardenMark`): every blow is one, laid when it is announced, at least `MinAnnounceSeconds` ahead (the
+  Old Bloom's whip `WhipMinAnnounceSeconds`), never moved. A mark strikes at its end, or does its work through its `Run` (a
+  wave, a vine's arm, a charge, standing thorns).
   What comes out of the floor or off the ceiling is posed from the marks too: roots, thorns, boulders, seeds and the vines'
   links are parts of the boss's own rig (`GardenProps`, groups `Root_1`, `Root_2`...), so a boulder can only land in its disc.
 - **Damage** (`GardenBlows`): armor takes its points off each blow flat, so a blow must stand well over the magmasteel set's
   58 to be felt; `ZoneLadderTests` holds every blow between a tenth and a half of that kit's pool (one prick of standing
-  thorns may be less). Of several marks that catch a fighter in one frame only the hardest lands (`GardenFight.Land`).
+  thorns may be less; the Old Bloom's whip, quick and small, takes 58%, so two in a row kill). Of several marks that catch a
+  fighter in one frame only the hardest lands (`GardenFight.Land`).
 - **The boulder fall** (`BoulderFall`), shared: a shockwave runs out over the floor (jump it), dust trickles over marked discs
   and boulders drop on them, under the fighters first; they shatter and leave nothing. `BoulderFall.Shed` drops rocks alone.
 - **The shockwave has no decal**: the ground trembles where it will start (`GroundHeave.Tremble`), then the floor's own blocks

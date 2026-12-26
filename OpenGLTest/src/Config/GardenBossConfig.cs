@@ -24,7 +24,8 @@ public static class GardenBossConfig
     /// <summary>Seconds the hall must stand empty before a boss heals and sleeps again.</summary>
     public const float ResetSeconds = 9f;
 
-    /// <summary>No mark strikes sooner than this after it was laid.</summary>
+    /// <summary>No mark strikes sooner than this after it was laid; the Old Bloom's whip alone has a lower floor
+    /// (<see cref="WhipMinAnnounceSeconds"/>).</summary>
     public const float MinAnnounceSeconds = 0.8f;
 
     /// <summary>A fighter whose feet are this far under or over the floor is in a floor blow's band.</summary>
@@ -85,14 +86,16 @@ public static class GardenBossConfig
     public const int BloomBouldersDying = 12;
 
     public static readonly float[] BloomRestSeconds = [8f, 7.5f, 7f];
-    // Every time below drops with each dead heart, and no warning goes under MinAnnounceSeconds
+    // Every time below drops with each dead heart, and no warning goes under MinAnnounceSeconds (the whip's under its own)
     public static readonly float[] BloomRecoverSeconds = [0.45f, 0.3f, 0.15f];
     /// <summary>How much of its authored length the wind-up of an attack's clip plays for.</summary>
     public static readonly float[] BloomWindupFactor = [0.9f, 0.78f, 0.66f];
 
     public static readonly int[] WhipWaves = [3, 4, 5];
-    public static readonly float[] WhipGapSeconds = [0.8f, 0.65f, 0.5f];
-    public static readonly float[] WhipAnnounceSeconds = [0.95f, 0.87f, 0.8f];
+    public static readonly float[] WhipGapSeconds = [0.55f, 0.45f, 0.35f];
+    public static readonly float[] WhipAnnounceSeconds = [0.7f, 0.6f, 0.5f];
+    /// <summary>The floor of the whip's warnings: time to see one and walk out of its disc, none to stand and think.</summary>
+    public const float WhipMinAnnounceSeconds = 0.5f;
     public const float WhipRadius = 1.6f;
 
     public static readonly float[] SweepLeadSeconds = [1.15f, 1f, 0.85f];
