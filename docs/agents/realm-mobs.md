@@ -677,6 +677,10 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   smaller number of spitter blooms come up round the stalk. **It never opens while more than a few of those live**
   (`BloomFight.AddsToOpenWith`: `OpenWithAdds`, a little more with more players): at the turn's end it plays another turn
   instead (`BloomFight.NextAttack`).
+- **The barrage** (`BloomBarrage`) answers whoever wears it down from afar: while it stands covered or attacks, every
+  `BarrageSeconds`, roots come up at up to `BarrageFighters` fighters more than `BarrageFar` blocks from the stalk, the first
+  where one stands as it is announced, then three or four round that spot one after another (kind `RootBarrage`). It runs
+  beside the ordinary attacks and holds none up, except the lines of roots, which need every root of the rig.
 - **A dead heart** covers the others at once. While the Bloom cowers (`Recovering`, the `recover` loop) rocks come loose for
   `RockFallSeconds`, a wave every `RockWaveSeconds`, and it does nothing else; then the next phase starts. Thorn seeds
   join from the second phase, lines of roots from the third, and warnings, wind-ups and pauses all get shorter, no

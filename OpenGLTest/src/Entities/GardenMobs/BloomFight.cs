@@ -12,7 +12,8 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// near ones: roots whip out under everybody, vines go once round the hall (jump them), an arm for every dead heart and
 /// one more, each longer than before, thorn seeds come down on the farthest and leave thorns standing, lines of roots run
 /// out between the pillars, and the quake's boulders fall on all (<see cref="BoulderFall"/>), the more the less health it
-/// has left. No attack starts while a mark of another still waits to strike.
+/// has left. No attack starts while a mark of another still waits to strike. Whoever keeps out of its reach draws a barrage
+/// of roots now and then besides, whatever it plays (<see cref="BloomBarrage"/>).
 /// As its petals open a burst of drift spores flies out of it and a few spitter blooms come up round its stalk; until no
 /// more than a few of them live (<see cref="AddsToOpenWith"/>) it stays covered and plays another turn instead of opening
 /// (<see cref="GardenAdds"/> sees to it that they always go).
@@ -40,6 +41,7 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
     private const int BloomTries = 12;
 
     private readonly OldBloom _bloom = bloom;
+    private BloomBarrage _barrage = new(bloom, arena);
     private Stage _stage;
     private float _timer;
     private int _turn;
@@ -68,6 +70,7 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
         _turn = 0;
         _waves = 0;
         _release = 0f;
+        _barrage = new BloomBarrage(_bloom, Arena);
         _bloom.Begin(BloomMove.Rise);
         _stage = Stage.Entering;
     }
@@ -86,6 +89,11 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
             _rockWave = 0;
             return;
         }
+
+        // One under way as it starts to peel still runs out; none is called then
+        if (_stage is Stage.Attacking or Stage.Recovering or Stage.Peeling)
+            _barrage.Tick(deltaTime, Pace, _stage == Stage.Peeling ? [] : Fighters, Random);
+        else _barrage.Stop();
 
         _timer -= deltaTime;
         switch (_stage)
@@ -171,7 +179,14 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
         }
         // Every turn starts one attack further on, the quake staying last
         var opening = turn.Length - 1;
-        Launch(_step < opening ? turn[(_step + _turn) % opening] : turn[_step]);
+        var move = _step < opening ? turn[(_step + _turn) % opening] : turn[_step];
+        // Its lines of roots take every root its rig has: they wait for a barrage's
+        if (move == BloomMove.Spokes && _barrage.IsRunning)
+        {
+            _stage = Stage.Recovering;
+            return;
+        }
+        Launch(move);
         _stage = Stage.Attacking;
     }
 

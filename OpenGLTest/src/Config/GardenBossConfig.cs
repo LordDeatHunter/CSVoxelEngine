@@ -101,6 +101,22 @@ public static class GardenBossConfig
     public const float WhipMinAnnounceSeconds = 0.5f;
     public const float WhipRadius = 1.6f;
 
+    // The barrage at whoever keeps away (BloomBarrage), beside the attacks of its turn: a root under them, then a few more
+    // round that spot
+    /// <summary>How far from the stalk a fighter draws it: past the sweep of its first phase, far past a blade.</summary>
+    public const float BarrageFar = 10.5f;
+    public const float BarrageFirstSeconds = 4f;
+    public static readonly float[] BarrageSeconds = [9f, 7.5f, 6f];
+    public static readonly float[] BarrageAnnounceSeconds = [1f, 0.9f, 0.8f];
+    /// <summary>The seconds from one root of a volley to the next.</summary>
+    public const float BarrageGapSeconds = 0.3f;
+    /// <summary>The roots that follow the first, and how far from it they come up: their discs all but touch.</summary>
+    public const int BarrageRoundLeast = 3;
+    public const int BarrageRoundMost = 4;
+    public const float BarrageRing = 2.6f;
+    /// <summary>The most fighters one barrage goes for; the others are first the next time.</summary>
+    public const int BarrageFighters = 2;
+
     public static readonly float[] SweepLeadSeconds = [1.15f, 1f, 0.85f];
     /// <summary>Seconds from one arm coming over a spot to the next: a jump and time to land and jump again, however many
     /// arms there are. A whole turn takes one of these for each arm.</summary>

@@ -36,4 +36,8 @@ public enum GardenMarkKind : byte
 
     /// <summary>The ground behind it its hind legs kick.</summary>
     HindKick,
+
+    /// <summary>A disc a root comes out of at somebody who keeps out of the Old Bloom's reach
+    /// (<see cref="BloomBarrage"/>).</summary>
+    RootBarrage,
 }

@@ -341,6 +341,90 @@ public sealed class BloomFightTests
     }
 
     [Fact]
+    public void WhoeverKeepsAwayDrawsRootsUnderTheirFeetThenRoundThatSpotEvenWhileAnotherFightsCloseBy()
+    {
+        var near = GardenFightRig.FighterAt(3f, 0f);
+        var far = GardenFightRig.FighterAt(-14f, 6f);
+        var rig = new GardenFightRig(OldBloom.EntityName, 34, [], near, far);
+        var bloom = (OldBloom)rig.Boss;
+        var laid = new Dictionary<int, (GardenMark Mark, float At)>();
+        var clock = 0f;
+        rig.Run(90f, () =>
+        {
+            clock += GardenFightRig.Step;
+            foreach (var mark in bloom.Marks)
+                if (mark.Kind == GardenMarkKind.RootBarrage) laid.TryAdd(mark.Id, (mark, clock));
+        });
+
+        Assert.All(laid.Values, root => Assert.False(root.Mark.Covers(near.Eye), "it came up under the one who fights"));
+        var volleys = Volleys(laid.Values);
+        Assert.True(volleys.Count > 1, "it let them stand there");
+        foreach (var volley in volleys)
+        {
+            // The first under the feet, a few more round it one by one, none of them there again
+            Assert.True(volley[0].Mark.Covers(far.Eye));
+            Assert.Equal(new Vector2(far.Eye.X, far.Eye.Z), Ground(volley[0].Mark));
+            Assert.InRange(volley.Count - 1, GardenBossConfig.BarrageRoundLeast, GardenBossConfig.BarrageRoundMost);
+            for (var i = 1; i < volley.Count; i++)
+            {
+                Assert.True(volley[i].At > volley[i - 1].At, "two at once");
+                Assert.False(volley[i].Mark.Covers(far.Eye));
+                Assert.True(Vector2.Distance(Ground(volley[i].Mark), Ground(volley[0].Mark)) < GardenBossConfig.WhipRadius * 2f,
+                    "there is room to stand between it and the first");
+            }
+        }
+    }
+
+    [Fact]
+    public void ABarrageGoesForTheSpotItWasCalledAtSoWalkingOffEscapesIt()
+    {
+        var far = GardenFightRig.FighterAt(-14f, 0f);
+        var rig = new GardenFightRig(OldBloom.EntityName, 35, [], far);
+        bool Laid() => rig.Boss.Marks.Any(mark => mark.Kind == GardenMarkKind.RootBarrage);
+        Assert.True(rig.RunUntil(Laid, 60f));
+        // Away over the open floor, a little after the first mark shows
+        rig.Run(0.25f);
+        rig.Run(GardenBossConfig.BarrageAnnounceSeconds[0] + GardenBossConfig.BarrageGapSeconds * GardenBossConfig.BarrageRoundMost, () =>
+        {
+            far.Eye += new Vector3(0f, 0f, PlayerPhysics.BaseSpeed * GardenFightRig.Step) * (far.Eye.Z < rig.Arena.Floor.Z + 12f ? 1f : 0f);
+            Assert.DoesNotContain(rig.Boss.Fight!.Blows, blow => blow.Damage == GardenBlows.Of(GardenMarkKind.RootBarrage).Damage);
+        });
+    }
+
+    [Fact]
+    public void NobodyWithinItsReachDrawsABarrageAndNoneIsCalledWhileItRestsOrCowers()
+    {
+        var (rig, bloom) = Fight(36);
+        rig.RunUntil(() => bloom.Open, 90f, () => Assert.Equal(0, Barrage(bloom)));
+        Assert.True(bloom.Open);
+
+        rig.Fighters[0] = GardenFightRig.FighterAt(15f, 0f);
+        Assert.True(rig.RunUntil(() => !bloom.Open, 20f, () => Assert.Equal(0, Barrage(bloom))));
+        UntilOpen(rig, bloom);
+        // What was still coming as it opened strikes; then the hall is quiet until it attacks again
+        rig.Run(GardenBossConfig.BarrageAnnounceSeconds[0]);
+        rig.Strike(bloom.MaxHealth, SideOf(bloom, 0));
+        Assert.True(rig.RunUntil(() => bloom.Recovering, 1f));
+        rig.RunUntil(() => !bloom.Recovering, 20f, () => Assert.True(!bloom.Recovering || Barrage(bloom) == 0));
+    }
+
+    private static int Barrage(OldBloom bloom) => bloom.Marks.Count(mark => mark.Kind == GardenMarkKind.RootBarrage);
+
+    private static Vector2 Ground(GardenMark mark) => new(mark.Origin.X, mark.Origin.Z);
+
+    // The roots of a barrage, one volley after another: each follows the last within a gap or two
+    private static List<List<(GardenMark Mark, float At)>> Volleys(IEnumerable<(GardenMark Mark, float At)> laid)
+    {
+        var volleys = new List<List<(GardenMark Mark, float At)>>();
+        foreach (var root in laid.OrderBy(root => root.At))
+        {
+            if (volleys.Count == 0 || root.At - volleys[^1][^1].At > GardenBossConfig.BarrageGapSeconds * 2f) volleys.Add([]);
+            volleys[^1].Add(root);
+        }
+        return volleys;
+    }
+
+    [Fact]
     public void ADeadHeartGivesItsSweepOneMoreArmEachLongerAllEvenlySpread()
     {
         var reach = 0f;

@@ -174,7 +174,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
         var at = mark.Center;
         switch (mark.Kind)
         {
-            case GardenMarkKind.RootWhip or GardenMarkKind.RootSpoke:
+            case GardenMarkKind.RootWhip or GardenMarkKind.RootSpoke or GardenMarkKind.RootBarrage:
                 Floor(at, 9, 3.2f);
                 Shake(JuiceConfig.GardenRootShake, at, eye);
                 world.Sounds.PlayAt(SfxLibrary.RootBurstGroup, at);

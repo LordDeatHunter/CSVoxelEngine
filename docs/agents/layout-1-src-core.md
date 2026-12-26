@@ -1027,6 +1027,7 @@ OpenGLTest/
         BloomLeaves.cs         # the Old Bloom's covering leaves: which one a blow falls on, its sway and its bit on the wire
         OldBloom.cs            # the rooted flower: three hearts, petals, whom a blow finds
         BloomFight.cs          # its turns of attacks, the sweep's arms, the peel, what it lets out, a heart's death
+        BloomBarrage.cs        # the roots it sends at whoever keeps out of its reach, beside its other attacks
         BloomMove.cs           # its clips in attack-count order
         AntleredOne.cs         # the stag: damage by the side of the blow, stuck, charging, raging
         AntlerFight.cs         # its stalking, charge, crash, sweep, stomp and kick, the batches it calls
