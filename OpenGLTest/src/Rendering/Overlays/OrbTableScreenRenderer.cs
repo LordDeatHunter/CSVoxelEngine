@@ -24,6 +24,8 @@ internal sealed class OrbTableScreenRenderer : IDisposable
     private const string Folder = "assets/textures/arcana/orb_table/";
     private const int GaugeDots = 60;
     private const float GaugeRadius = 34f;
+    // A delivered gas's disc in its well, inside the ring that breathes
+    private const int GasRadius = 12;
 
     private readonly GL _gl;
     private readonly UIRenderer _ui;
@@ -82,7 +84,7 @@ internal sealed class OrbTableScreenRenderer : IDisposable
             // A delivered gas stands in its well, and its rim breathes
             if (i < view.Piped)
             {
-                _ui.DrawRect(_kit.Snap(well.Center), new Vector2(18f * Scale), color.WithAlpha(0.35f));
+                _kit.Circle(well.Center, GasRadius, GasRadius, color.WithAlpha(0.35f));
                 _kit.Ring(well.Center, 13f, 24, color.WithAlpha(0.65f + 0.25f * MathF.Sin(time * 2f + i)), 2f);
             }
             if (view.StageOf(aspect) != AspectStage.Learned)
@@ -94,10 +96,11 @@ internal sealed class OrbTableScreenRenderer : IDisposable
             {
                 _ui.DrawTexture(_kit.Snap(well.Center), new Vector2(16f * Scale), glyph, i < view.Piped ? Rgba.White : Rgba.White.WithAlpha(0.6f));
             }
+            // Marked round its rim, as round as the well
             if (ReferenceEquals(aspect, view.Aspect))
-                _ui.DrawBorder(well.Center, well.Size - new Vector2(2f * Scale), 2f * Scale, TealLight);
-            else if (_ui.IsHovered(well.Center, well.Size))
-                _ui.DrawBorder(well.Center, well.Size - new Vector2(2f * Scale), Scale, BrassLight);
+                _kit.Circle(well.Center, OrbTableLayout.PickRadius, 2, TealLight);
+            else if (_ui.Pointer is { } pointer && OrbTableLayout.IsOnPick(pointer, Canvas, i, view.Piped))
+                _kit.Circle(well.Center, OrbTableLayout.PickRadius, 1, BrassLight);
         }
     }
 

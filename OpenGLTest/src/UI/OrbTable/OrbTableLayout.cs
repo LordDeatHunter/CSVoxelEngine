@@ -27,6 +27,9 @@ internal static class OrbTableLayout
     /// <summary>The side of a well, in texels.</summary>
     public const float Cell = 34f;
 
+    /// <summary>How far a gas's round well reaches with the ring that marks it, in texels: what answers to the pointer.</summary>
+    public const int PickRadius = 16;
+
     private const float PickLeft = 15f;
     private const float PipedTop = 26f;
     private const float HeaderHeight = 16f;
@@ -76,6 +79,10 @@ internal static class OrbTableLayout
         var top = index < piped ? PipedTop : RestTop(piped);
         return Art.Texels(canvas, PickLeft + local % PickColumns * Cell, top + local / PickColumns * Cell, Cell, Cell);
     }
+
+    /// <summary>Whether <paramref name="point"/> is on the round well of pick <paramref name="index"/>.</summary>
+    public static bool IsOnPick(Vector2 point, Vector2 canvas, int index, int piped) =>
+        Vector2.Distance(point, Pick(canvas, index, piped).Center) < PickRadius * Scale(canvas);
 
     /// <summary>The well of the cradle.</summary>
     public static UiRect Cradle(Vector2 canvas) => Art.Texels(canvas, 286f - WellSize * 0.5f, 60f - WellSize * 0.5f, WellSize, WellSize);
@@ -127,7 +134,7 @@ internal static class OrbTableLayout
         for (var i = 0; i < carried; i++)
             if (Carried(canvas, i).Contains(point)) return new OrbTableHit(OrbTableHitKind.Carried, i);
         for (var i = 0; i < picks; i++)
-            if (Pick(canvas, i, piped).Contains(point)) return new OrbTableHit(OrbTableHitKind.Pick, i);
+            if (IsOnPick(point, canvas, i, piped)) return new OrbTableHit(OrbTableHitKind.Pick, i);
         return new OrbTableHit(OrbTableHitKind.Table);
     }
 }

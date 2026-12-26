@@ -377,14 +377,15 @@ breaking the table drops every orb, a partial one keeping its gas. The look-at l
 
 **The orb table's screen** (`UI/OrbTable/`: `OrbTableView`, `OrbTableLayout`; `App/OrbTableInput`,
 `OrbTableScreenRenderer`) lists the gases on the left, the ones the pipes deliver now first (`ArcanaWorks.GasAt`), base
-before fused, a `?` for one not learned; a click picks, a click on the picked one or CLEAR clears. On the right are the
+before fused, a `?` for one not learned, each in a round well that is marked by a ring and answers in its circle
+(`ArcaneScreenKit.Circle`, `OrbTableLayout.IsOnPick`; every other slot is square); a click picks, a click on the picked one or CLEAR clears. On the right are the
 cradle with its gauge, INFUSE (while it runs it fills with the gas, and a press stops it), one line that says what is in the
 way, and the shelf with the table's orbs (filled ones only while some wait) over the ones carried: a click moves one, Shift
 all, Ctrl asks (the amount popup, `OrbTableAmountInput`). E and Escape close it, as do the pause menu, death, the table's
 end and leaving its reach. Every press is an `OrbTableMove`, applied by `OrbTableInteraction.Apply` or sent as an `OrbTable`
 intent; nothing is predicted, so every viewer shows the server's table. It draws with the circle screen's kit
 (`ArcaneScreenKit`, `UI/Widgets/TableArtLayout`); its art (`assets/textures/arcana/orb_table/`) is a placeholder from
-`tools/generate-orb-table-screen-art.py`. Filming: scenario op `orbtable`, `visual-examples/arcana-works.json`.
+`tools/generate-orb-table-screen-art.py`. Filming: scenario op `orbtable`, `visual-examples/arcana-works.json`, `orb-table-gases.json` (the gases' marks).
 `OrbTableLayoutTests`, `OrbTableViewTests`, `ArcanaWorksServerTests`.
 
 **The models** (`alembic.json`, `alembic_upper.json`, `orb_table.json`) are the spell table's furniture: oak foot and
