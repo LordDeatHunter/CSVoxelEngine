@@ -1,6 +1,7 @@
 {
   "name": "Hematite Ore",
   "model": { "parent": "block/cube_all", "textures": { "all": "hematite_ore" } },
+  "rocks": "hematite_ore_rocks",
   "sfx": "hit_rock",
   "hardness": 19,
   "requiresTool": true,

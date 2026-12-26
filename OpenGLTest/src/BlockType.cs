@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Loot;
@@ -462,12 +463,15 @@ public sealed record BlockType
     /// <summary>Atlas slice of the sparse fringe tile; meaningful only when <see cref="HasFringe"/>.</summary>
     public ushort FringeTile { get; internal set; }
 
-    /// <summary>Whether the block's open faces grow crystals (<see cref="CrystalTile"/>, <c>CrystalCluster</c>). Set in
-    /// <c>ModelBakeSteps.ResolveCrystals</c>.</summary>
-    public bool HasCrystals { get; internal set; }
+    /// <summary>What grows out of the block's open faces (<c>FaceCluster</c>): the spikes of a crystal, the rocks of an ore
+    /// or, for most blocks, nothing. Set in <c>ModelBakeSteps.ResolveClusters</c>.</summary>
+    public ClusterShape Cluster { get; internal set; }
 
-    /// <summary>Atlas slice of the crystals' facets; meaningful only when <see cref="HasCrystals"/>.</summary>
-    public ushort CrystalTile { get; internal set; }
+    /// <summary>Whether anything grows out of the block's open faces (<see cref="Cluster"/>).</summary>
+    public bool HasCluster => Cluster != ClusterShape.None;
+
+    /// <summary>Atlas slice of the cluster's facets; meaningful only when <see cref="HasCluster"/>.</summary>
+    public ushort ClusterTile { get; internal set; }
 
     /// <summary>
     /// Bit f set (<see cref="Chunks.Chunk.CubeFaces"/> order) when this greedy block's face f casts a solid
@@ -492,7 +496,7 @@ public sealed record BlockType
     /// <summary>
     /// How reflective the block's surface is, or null for the ordinary diffuse blocks (all but
     /// the ores). The renderer never reads this per block: <see cref="TileMaterials"/> spreads it
-    /// across the block's <see cref="FaceTiles"/> and <see cref="CrystalTile"/> at bake time and the shader looks it up by
+    /// across the block's <see cref="FaceTiles"/> and <see cref="ClusterTile"/> at bake time and the shader looks it up by
     /// atlas slice, which is what keeps the feature off the vertex entirely.
     /// </summary>
     public TileMaterial? Material { get; init; }
@@ -1085,13 +1089,13 @@ public sealed record BlockType
     }
 
     /// <summary>Every atlas tile the block is drawn with: its baked model's quads, its face tiles
-    /// (a model block's are not all among its <see cref="FaceTiles"/>) and its crystals. May repeat a tile.</summary>
+    /// (a model block's are not all among its <see cref="FaceTiles"/>) and its crystals or rocks. May repeat a tile.</summary>
     public IEnumerable<ushort> WornTiles()
     {
         if (BakedModel is { } model)
             foreach (var quad in model.Quads) yield return quad.Tile;
         foreach (var tile in FaceTiles) yield return tile;
-        if (HasCrystals) yield return CrystalTile;
+        if (HasCluster) yield return ClusterTile;
     }
 
     /// <summary>Tile of the +Y face; shorthand the procedural emitters read.</summary>

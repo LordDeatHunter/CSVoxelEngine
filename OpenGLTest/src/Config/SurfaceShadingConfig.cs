@@ -274,7 +274,16 @@ public static class SurfaceShadingConfig
     // neighboring faces along one diagonal line would otherwise share a plane and z-fight where they overlap
     public const float LeafFringeJitterDegrees = 10f;
 
-    // --- Crystal clusters (CrystalCluster, the spikes on a crystal block's open faces) ---
+    // --- Face clusters (FaceCluster, what grows out of a block's open faces) ---
+    // No part of a spike or a rock gets further from the face's center than this along either edge, so a cluster never
+    // pierces a wall beside its face. Under half a block, with room for the root that starts behind the face.
+    public const float ClusterHalfSpan = 0.46f;
+    // How deep a piece roots behind its face, enough to bury the raised side of a leaning one's base
+    public const float ClusterInset = 0.06f;
+    // Brightness of a piece's root against its tip, on top of the face's ambient occlusion
+    public const float ClusterRootShade = 0.7f;
+
+    // --- Crystals (ClusterShape.Spikes) ---
     // A cluster is one lead spike and 2-5 companions. How big the lead is decides how the whole cluster reads: this
     // share of the faces grows a tall one, the next share a medium one and the rest stay low, so a wall of crystal
     // has peaks and quiet spots. Lengths and radii are in blocks.
@@ -304,18 +313,38 @@ public static class SurfaceShadingConfig
     public const float CrystalCompanionOffsetMax = 0.34f;
     public const float CrystalCompanionLeanMin = 0.2f;
     public const float CrystalCompanionLeanMax = 0.5f;
-    // No part of a spike gets further from the face's center than this along either edge, so a cluster never pierces a
-    // wall beside its face. Under half a block, with room for the root that starts behind the face.
-    public const float CrystalHalfSpan = 0.46f;
-    // How deep a spike roots behind its face, enough to bury the raised side of a leaning spike's base
-    public const float CrystalInset = 0.06f;
     // A spike at least this long is a tapering shaft with a point, a shorter one a plain point; the point starts at this
     // share of the length, where the shaft has narrowed to this share of its radius
     public const float CrystalShaftLength = 0.26f;
     public const float CrystalShoulderShare = 0.68f;
     public const float CrystalShoulderRadius = 0.8f;
-    // Brightness of a spike's root against its tip, on top of the face's ambient occlusion
-    public const float CrystalRootShade = 0.7f;
     // Length of the item model's spikes (icon, drop, hand) against the world's
     public const float CrystalItemScale = 0.65f;
+
+    // --- Ore rocks (ClusterShape.Rocks) ---
+    // How many a face carries is what ores cost, since they are all over the cave walls: every face has a big rock and a
+    // second one, this share a third, and this share of all faces (counted within the third's) a fourth. To make a cave
+    // full of ore cheaper, lower the fourth's share first, then the third's.
+    public const float RockThirdShare = 0.6f;
+    public const float RockFourthShare = 0.15f;
+    // Radius of the big rock in blocks, and each further rock's as a share of the one before it, so no two are alike.
+    // The rock tile's side strips are 8 texels wide: at most a quarter block to a side at the base
+    public const float RockRadiusMin = 0.225f;
+    public const float RockRadiusMax = 0.25f;
+    public const float RockShrinkMin = 0.6f;
+    public const float RockShrinkMax = 0.7f;
+    // How far a rock stands out: a base and a share of its radius, of which a hash takes some off. The biggest stays
+    // under a fifth of a block, and every rock is wider than it is tall
+    public const float RockHeightBase = 0.035f;
+    public const float RockHeightPerRadius = 0.62f;
+    public const float RockHeightJitterMin = 0.8f;
+    // The flat top's radius against the base's, and how far in a corner may sit, as a share of the radius
+    public const float RockTopShareMin = 0.66f;
+    public const float RockTopShareMax = 0.8f;
+    public const float RockUneven = 0.3f;
+    // How far off the face's center the big rock sits along each edge, the sine a rock tilts by at most (its raised side
+    // must stay buried, see ClusterInset), and how many places a smaller one tries before it overlaps another
+    public const float RockBigOffsetMax = 0.16f;
+    public const float RockLeanMax = 0.13f;
+    public const int RockPlaceTries = 6;
 }

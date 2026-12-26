@@ -177,31 +177,33 @@ internal static class ModelBakeSteps
     }
 
     /// <summary>
-    /// Resolves each block's <c>crystals</c> tile (<see cref="BlockType.CrystalTile"/>). Both mesh paths emit the
-    /// crystals beside a plain cube face into the opaque pool, so the block must bake greedy and be opaque. Needs the
-    /// greedy flag settled by the bake loop.
+    /// Resolves what grows out of each block's open faces (<see cref="BlockType.Cluster"/>): its <c>crystals</c> or its
+    /// <c>rocks</c> tile. Both mesh paths emit the cluster beside a plain cube face into the opaque pool, so the block must
+    /// bake greedy and be opaque. Needs the greedy flag settled by the bake loop.
     /// </summary>
-    internal static void ResolveCrystals()
+    internal static void ResolveClusters()
     {
         foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
         {
-            if (definition.Crystals is not { } tile) continue;
+            if ((definition.Crystals ?? definition.Rocks) is not { } tile) continue;
             var type = BlockType.ById[id]!;
+            if (definition is { Crystals: not null, Rocks: not null })
+                throw new InvalidOperationException($"Block '{type.Name}' declares both crystals and rocks.");
             if (!BlockType.GreedyById[id] || type.Cutout || type.Translucent)
                 throw new InvalidOperationException(
-                    $"Block '{type.Name}' declares crystals but is not an opaque block that bakes as a plain cube.");
+                    $"Block '{type.Name}' declares crystals or rocks but is not an opaque block that bakes as a plain cube.");
 
             try
             {
-                type.CrystalTile = TextureAtlas.TileOf(tile);
+                type.ClusterTile = TextureAtlas.TileOf(tile);
             }
             catch (KeyNotFoundException e)
             {
                 throw new InvalidOperationException(
-                    $"Block '{type.Name}' crystals names texture '{tile}', which is not an atlas tile.", e);
+                    $"Block '{type.Name}' names texture '{tile}' for its crystals or rocks, which is not an atlas tile.", e);
             }
 
-            type.HasCrystals = true;
+            type.Cluster = definition.Crystals != null ? ClusterShape.Spikes : ClusterShape.Rocks;
         }
     }
 

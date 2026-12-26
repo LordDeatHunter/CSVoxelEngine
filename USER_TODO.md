@@ -675,6 +675,11 @@ keyed per tile, so a shared tile would share it.
   from `tools/generate-crystal-spikes.py`: the faces of the crystals growing out of those blocks. Keep them 32x32 and fully
   opaque, in four strips of 8 texels (lit, half lit, half dark, in shadow) with the tip at the top; only the middle four to
   six texels of a strip show. Delete the generator in the same change.
+- [ ] **Ore rocks** — `blocks/<ore>_ore_rocks.png` for argentite, cassiterite, cinnabar, coal, frostburn, galena, gold,
+  hematite, malachite and vulcanite, and frostburn's glow mask of the same name, from `tools/generate-ore-rocks.py`: the faces
+  of the flat-topped rocks sitting in those ores. Keep them 32x32 and fully opaque: the upper half is two 16x16 patches of a
+  rock's flat top (lit, and one shade darker), of which only the middle 13 texels show, the lower half four strips of 8 texels
+  (lit, half lit, half dark, in shadow) with the top's edge in their first row. Delete the generator in the same change.
 - [ ] **Cinnabar ore** — `cinnabar_ore.png`, the magma-touched deep's exclusive ore (red).
 - [ ] **Cinnabar** — `items/cinnabar.png` (32x32), the mineral the ore drops, from `tools/generate-cinnabar-sprite.py`: a
   cluster of five blocky crystals in the build of the ore chunks (`items/galena_ore.png`), one-texel outline in the

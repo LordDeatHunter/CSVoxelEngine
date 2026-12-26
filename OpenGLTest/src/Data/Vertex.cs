@@ -48,7 +48,7 @@ public struct Vertex
     public byte Normal;
 
     /// <summary>Gives the vertex a normal off the six axes: face code 6 stores it octahedrally in the water word, so
-    /// only a dry vertex can carry one (sloped entity models, the facets of a <c>CrystalCluster</c>). An axis-aligned
+    /// only a dry vertex can carry one (sloped entity models, the facets of a <c>FaceCluster</c>). An axis-aligned
     /// normal keeps its plain face code. test-vertex.glsl unfolds it. The flag and tint bits stay as they are.</summary>
     internal void SetModelNormal(Vector3 normal)
     {

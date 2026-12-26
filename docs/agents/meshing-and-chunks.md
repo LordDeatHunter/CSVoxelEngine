@@ -24,7 +24,7 @@ canopy leaf, which keeps `Vertex.OpaqueFoliageAlpha` (253), sways at full weight
 252, `Vertex.OneSidedAlpha`, flags a one-sided translucent face, see "Translucent solids"), the `ushort Layer` at 28 (attribute location 7, an integer attribute) and the `ushort
 WaterSurface` at 30 (attribute location 8, also integer): the baked water surface over a
 submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on dry terrain). On a dry vertex whose normal is off the
-axes (a sloped entity model's face, a facet of a crystal cluster), face code 6 repurposes
+axes (a sloped entity model's face, a facet of a crystal or an ore rock), face code 6 repurposes
 that word for the two bytes of an octahedral normal. `Vertex.SetModelNormal` packs the direction and
 `test-vertex.glsl` unfolds it, in the chunk programs too, with a tangent frame to match. Axis-aligned normals keep codes 0–5. The mesher
 gets it from `WaterSurfaceCodes.SubmergedSurfaceCode`, which walks the fluid column in the padded snapshot and
@@ -268,28 +268,39 @@ it from the face's keying step with the face's own decoded corner values, and th
 quad, so both paths agree (`LeafFringeTests`). It sways and takes the leaves' biome tint (sampled at the face's corners)
 and is an alpha-tested tile in `BlockType.CutoutTiles`. A felled crown (`CellBatchMesher`) carries it too.
 
-**Crystal clusters.** A block with a `crystals` tile (`BlockType.HasCrystals`/`CrystalTile`, resolved in
-`ModelBakeSteps.ResolveCrystals`; the four gem and ember crystal blocks) grows a cluster of 3 to 6 flat-sided spikes out of
-every open face (`CrystalCluster`, tuned in `SurfaceShadingConfig.Crystal*`): a lead spike near the middle, tall, medium or
-low by the hash, and a ring of smaller ones leaning outward.
-- **What covers a face** (`CrystalCluster.Grows`): anything but air or a fluid in the cell in front, so a slab, a torch or a
-  kelp stalk takes the crystals as a full cube does. A cluster keeps inside that one cell (its roots, lean and radius are
-  held within `CrystalHalfSpan` of the face's middle, and it is shorter than a block), so nothing else can be pierced and no
+**Face clusters: crystals and ore rocks.** A block with a `crystals` or a `rocks` tile (`BlockType.Cluster`, a `ClusterShape`,
+and `ClusterTile`, resolved in `ModelBakeSteps.ResolveClusters`) grows a cluster out of every open face (`FaceCluster`; its
+pieces are rolled by `ClusterGrowth`).
+- **Spikes** (`crystals`: the four gem and ember crystal blocks, `SurfaceShadingConfig.Crystal*`): 3 to 6 flat-sided spikes, a
+  lead one near the middle, tall, medium or low by the hash, and a ring of smaller ones leaning outward.
+- **Rocks** (`rocks`: every other block of the `ore` tag, `SurfaceShadingConfig.Rock*`): 2 to 4 squat frustums with flat tops,
+  half sunk into the face and barely tilted. A fat six-sided one half a face wide stands about 3 of 16 pixels out, and each
+  further one is four-sided and clearly smaller than the one before, in a spot clear of the others when a few tries find one.
+- **What covers a face** (`FaceCluster.Grows`): anything but air or a fluid in the cell in front, so a slab, a torch or a
+  kelp stalk takes the cluster as a full cube does. A cluster keeps inside that one cell (its roots, lean and radius are
+  held within `ClusterHalfSpan` of the face's middle, and it is shorter than a block), so nothing else can be pierced and no
   other neighbor matters. A change of the cell in front already remeshes the block's chunk, across borders too.
-- **Shape** (`CrystalSpike`, in the face's own space, `CrystalFrame`): a tapering shaft with a pyramid point, or just the
-  point when short. Every facet is a quad of four own vertices, a triangle one with its last two corners joined, which is
-  what the shadow caster range expects; the spikes cast shadows as part of its rest. The cluster is a pure hash of the
+- **Shape** (`ClusterPiece`, in the face's own space, `ClusterFrame`): a spike is a tapering shaft with a pyramid point, or
+  just the point when short; a rock is one ring of sides and a flat top, its corners unevenly far out. Neither has a bottom.
+  Every facet is a quad of four own vertices, a triangle one with its last two corners joined, which is what the shadow
+  caster range expects; the pieces cast shadows as part of its rest. The cluster is a pure hash of the
   **world** cell and the face, so it survives remeshes and the pop draws the very same one.
 - **Look**: a facet samples one of the tile's four strips by how it faces the painted light, at 32 texels a block from the
-  tip down. Its shade is the face brightness of its own normal, darkened at the root by the face's corner occlusion; its
-  light is the face's corner light at the vertex's place over the face. A dry facet carries its exact normal (face code 6);
+  tip down; a rock's strips are the tile's lower half, and its flat top reads one of two patches above them, lit or dark. Its
+  shade is the face brightness of its own normal, darkened at the root and by the face's corner occlusion, which a spike
+  leaves toward its tip and a rock, being low, does not; its light is the face's corner light at the vertex's place over the
+  face. A dry facet carries its exact normal (face code 6);
   one in a fluid snaps to the nearest axis, since the word holds the water surface.
 - Emitted from the same two hooks as the fringe, so both mesh paths and the pop agree. The far LOD, the hitbox, the cracks
   and the break chips stay the plain cube. The item (`BlockCubeCache.WholeModel`) adds shorter clusters on all six sides
-  (`CrystalCluster.ItemQuads`).
+  (`FaceCluster.ItemQuads`), rocks as they are in the world.
 
-About 30 quads an open face against a leaf fringe's four, which the crystals' rarity pays for: they are accents in cave
-walls, geodes and hell ceilings, never a whole terrain layer. `CrystalClusterTests`;
+Crystals take about 30 quads an open face against a leaf fringe's four, which their rarity pays for: they are accents in
+cave walls, geodes and hell ceilings, never a whole terrain layer. Ores are all over the cave walls, so rocks take 13, 18 or
+23 (the big rock 8, each other one 5), 16.75 on average: 40% of the faces carry two, 45% three and 15% four. To make them
+cheaper drop the smallest rock first (`RockFourthShare`, then `RockThirdShare`). The stone around an ore merges as before,
+and so do the ore's own cube faces. `FaceClusterTests`; `visual-examples/ore-rocks.json` (`VOXEL_TIME=147` and `1494`)
+films every ore in a wall, alone and up close, covered faces, the pop and the item, `ore-rocks-cave.json` two natural caves;
 `visual-examples/crystal-clusters.json` (`VOXEL_TIME=147` and `1494`) films single blocks, a vein, covered faces, a
 neighbor being broken, the pop, the item and a crystal cave.
 
