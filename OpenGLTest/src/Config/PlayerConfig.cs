@@ -175,7 +175,7 @@ public static class PlayerConfig
     // --- Bow shots (BowShot) ---
     // A released draw shoots the bow's ammo. Speed and damage climb from BowMinPower of the bow's own at the
     // least release to all of it at a full draw, along an ease-in so a half draw is still a weak shot; only a
-    // full draw is critical (a spark trail). An arrow flies longer than a throw, it travels further.
+    // full draw is critical. An arrow flies longer than a throw, it travels further.
     public const float BowMinPower = 0.2f;
     public const float BowArrowLifetimeSeconds = 8f;
 

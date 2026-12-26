@@ -1,11 +1,13 @@
 {
-  // The full-draw shots of four bows: run from OpenGLTest/ with
+  // The full-draw shots of four bows, and the plain bow let go early: run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/charged-shots.json
   // and again with a night VOXEL_TIME (see the visual-verify skill), each also with VOXEL_RENDERER=vulkan.
   // Shots land in visual/charged-shots/. Every bow is shot at a stone wall 14 blocks off, first along the shot (the ring
   // it opens at the release, the streaks and the helix of curls, the burst on the wall), then seen from the side of the
   // path. The bow parts plain air, the webshot bow leaves silk, the antler bow leaves (two arrows, one ring) and the
-  // slingshot air and grit in its stone's own color.
+  // slingshot air and grit in its stone's own color. "draw_*": the plain bow at a quarter, a half, nearly the whole and the
+  // whole draw, each along the shot and from the side: a few faint specks, then more of the helix, then all but the last
+  // of it, then the full one (a weaker shot flies slower and drops, so its waits are longer).
   "testWorld": { "floor": { "top": 20 } },
   "steps": [
     { "op": "creative", "on": true },
@@ -75,6 +77,55 @@
     { "op": "screenshot", "name": "bow_side", "hideHud": true },
     { "op": "wait", "seconds": 0.12 },
     { "op": "screenshot", "name": "bow_side_impact", "hideHud": true },
+    { "op": "wait", "seconds": 1.5 },
+
+    { "op": "teleport", "pos": [0.5, 24.5, 0.5], "yaw": -90, "pitch": 0 },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "player", "action": "shoot", "charge": 0.25 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "draw_quarter_flight", "hideHud": true },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "player", "action": "shoot", "charge": 0.25 },
+    { "op": "wait", "seconds": 0.55 },
+    { "op": "teleport", "pos": [6.5, 25.5, -7], "yaw": -180, "pitch": -8 },
+    { "op": "wait", "seconds": 0.06 },
+    { "op": "screenshot", "name": "draw_quarter_side", "hideHud": true },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "teleport", "pos": [0.5, 24.5, 0.5], "yaw": -90, "pitch": 0 },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "player", "action": "shoot", "charge": 0.5 },
+    { "op": "wait", "seconds": 0.25 },
+    { "op": "screenshot", "name": "draw_half_flight", "hideHud": true },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "player", "action": "shoot", "charge": 0.5 },
+    { "op": "wait", "seconds": 0.35 },
+    { "op": "teleport", "pos": [6.5, 25.5, -7], "yaw": -180, "pitch": -8 },
+    { "op": "wait", "seconds": 0.06 },
+    { "op": "screenshot", "name": "draw_half_side", "hideHud": true },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "teleport", "pos": [0.5, 24.5, 0.5], "yaw": -90, "pitch": 0 },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "player", "action": "shoot", "charge": 0.97 },
+    { "op": "wait", "seconds": 0.14 },
+    { "op": "screenshot", "name": "draw_nearly_full_flight", "hideHud": true },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "player", "action": "shoot", "charge": 0.97 },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "teleport", "pos": [6.5, 25.5, -7], "yaw": -180, "pitch": -8 },
+    { "op": "wait", "seconds": 0.06 },
+    { "op": "screenshot", "name": "draw_nearly_full_side", "hideHud": true },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "teleport", "pos": [0.5, 24.5, 0.5], "yaw": -90, "pitch": 0 },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "player", "action": "shoot", "charge": 1 },
+    { "op": "wait", "seconds": 0.14 },
+    { "op": "screenshot", "name": "draw_full_flight", "hideHud": true },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "player", "action": "shoot", "charge": 1 },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "teleport", "pos": [6.5, 25.5, -7], "yaw": -180, "pitch": -8 },
+    { "op": "wait", "seconds": 0.06 },
+    { "op": "screenshot", "name": "draw_full_side", "hideHud": true },
     { "op": "wait", "seconds": 1.5 },
 
     { "op": "give", "block": "item/webshot_bow", "count": 1 },

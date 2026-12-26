@@ -38,6 +38,12 @@ public sealed class SpriteParticle
     /// <summary>What its texels are multiplied by (sRGB).</summary>
     public Vector3 Tint { get; }
 
+    /// <summary>Its size as a share of its kind's: below 1 only for a toned-down piece of a weak bow shot.</summary>
+    internal float Size { get; init; } = 1f;
+
+    /// <summary>Its opacity as a share of its kind's.</summary>
+    internal float Opacity { get; init; } = 1f;
+
     /// <summary>The share of its life gone, 0..1.</summary>
     public float Progress => MathUtils.Clamp01(_age / _life);
 
@@ -68,9 +74,9 @@ public sealed class SpriteParticle
 
     /// <summary>The quad it is drawn as this frame.</summary>
     internal SpellSprite ToSprite() =>
-        new(Position, Kind.Blocks, Kind.Id, false, Kind.Loops ? _age : Progress, Tint, Kind.AlphaAt(Progress))
+        new(Position, Kind.Blocks * Size, Kind.Id, false, Kind.Loops ? _age : Progress, Tint, Kind.AlphaAt(Progress) * Opacity)
         {
-            Axis = Kind.Along ? _velocity.NormalizeSafeOr(Vector3.UnitY, 1e-10f) * (Kind.Blocks * 0.5f) : Plane.Axis,
+            Axis = Kind.Along ? _velocity.NormalizeSafeOr(Vector3.UnitY, 1e-10f) * (Kind.Blocks * Size * 0.5f) : Plane.Axis,
             Side = Kind.Along ? Vector3.Zero : Plane.Side,
         };
 }

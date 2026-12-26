@@ -50,6 +50,21 @@ public sealed class NetEntityCodecTests
     }
 
     [Fact]
+    public void AShotsDrawRidesBesideItsCriticalFlagAndNeverRoundsToNoneOrToTheFull()
+    {
+        foreach (var critical in new[] { false, true })
+        foreach (var draw in new[] { 0f, 0.0001f, 0.25f, 0.5f, 0.9999f, 1f })
+        {
+            var health = NetEntity.PackShot(critical, draw);
+            Assert.Equal(critical, (health & NetEntity.NetProjectileCritical) != 0);
+            var read = NetEntity.DrawOf(health);
+            Assert.InRange(read, draw - 0.005f, draw + 0.005f);
+            Assert.Equal(draw > 0f, read > 0f);
+            Assert.Equal(draw >= 1f, read >= 1f);
+        }
+    }
+
+    [Fact]
     public void AnEntryCutShortIsAShortFrame()
     {
         var full = Frame();

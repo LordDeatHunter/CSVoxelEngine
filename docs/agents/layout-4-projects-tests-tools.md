@@ -289,7 +289,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters, the heal aura (HealAuraTests);
-                               #   Sprites/: the sprite particles and a bow's full-draw shot
+                               #   Sprites/: the sprite particles and a bow's shot by its draw
     Collapse/                  # a defeated tower's collapse show: its rule, thrown blocks burst and never write a cell
                                #   (TowerCollapseEffectsTests)
     LavaStirs/                 # a lava stir's weight, the store that ages the ones left behind, the packing and the
@@ -407,7 +407,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   and its scope, the tab counts, the right-click equip
     Menus/                     # main and pause menus, the loading screen and its mosaic reveal (LoadingMosaicTests), text fields (digits-only), the HOST page's
                                #   port check, refusals and new-world-then-host
-    Guide/                     # the Field Guide: GuideCatalogTests (what is listed and counted), DiscoveryTests (each source, saves,
+    Guide/                     # the Field Guide: GuideCatalogTests (what is listed and counted), DiscoveryTests (each source, scans, saves,
                                #   notices), GuideLoreTests, GuidePageTests (hit test, scrolling, bars, unknown things unnamed);
                                #   Magic/Book/HeldBookTests, Interaction/MultiblockGhostTests, the loopback FieldGuideServerTests
     BookMenuTests.cs           # the Codex Arcana's menu: every control hit at its middle, scroll clamps, what an aspect's page

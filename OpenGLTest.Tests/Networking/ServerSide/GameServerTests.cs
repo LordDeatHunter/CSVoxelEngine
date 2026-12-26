@@ -5846,8 +5846,10 @@ public sealed class GameServerTests : IDisposable
         Assert.True(carried.Value.Velocity.Y > 0f || carried.Value.Position.Y > arena.Eye.Y);
     }
 
-    [Fact]
-    public void ABowShotReachesTheOtherClientsAsACriticalArrowWithItsGravityAndNeedsAnArrow()
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(0.5f)]
+    public void ABowShotReachesTheOtherClientsWithItsDrawAndItsGravityAndNeedsAnArrow(float draw)
     {
         using var archer = Connect("Archer");
         using var watcher = Connect("Watcher");
@@ -5856,13 +5858,13 @@ public sealed class GameServerTests : IDisposable
         GrantAsSurvival(archer, bow.Id, 1);
 
         // No arrow: the release is refused and nothing flies
-        var refused = SendWorld(archer, WorldIntent.Shoot(arena.Eye, Vector3.UnitY, 1f, offhand: false));
+        var refused = SendWorld(archer, WorldIntent.Shoot(arena.Eye, Vector3.UnitY, draw, offhand: false));
         Assert.False(AwaitResult(archer, refused), "a bow without arrows shot");
         Assert.Empty(_world.Projectiles);
 
-        // With one, a full draw straight up flies (critical) and the watcher's snapshot carries it
+        // With one, a shot straight up flies (critical at a full draw) and the watcher's snapshot carries it
         PlayerOf(archer).Inventory.Add(bow.Bow!.AmmoId, 1);
-        var seq = SendWorld(archer, WorldIntent.Shoot(arena.Eye, Vector3.UnitY, 1f, offhand: false));
+        var seq = SendWorld(archer, WorldIntent.Shoot(arena.Eye, Vector3.UnitY, draw, offhand: false));
         Assert.True(AwaitResult(archer, seq), "the shot was refused");
         Assert.Equal(0, PlayerOf(archer).Inventory.CountFor(bow.Bow.AmmoId));
         Tick(0.05);
@@ -5881,7 +5883,8 @@ public sealed class GameServerTests : IDisposable
 
         Assert.NotNull(carried);
         Assert.Equal(bow.Bow.AmmoId, carried!.Value.ItemId);
-        Assert.NotEqual(0, carried.Value.Health & NetEntity.NetProjectileCritical);
+        Assert.Equal(draw >= 1f, (carried.Value.Health & NetEntity.NetProjectileCritical) != 0);
+        Assert.Equal(draw, NetEntity.DrawOf(carried.Value.Health), 2);
         Assert.Equal(bow.Bow.GravityScale, carried.Value.Yaw, 3);
     }
 

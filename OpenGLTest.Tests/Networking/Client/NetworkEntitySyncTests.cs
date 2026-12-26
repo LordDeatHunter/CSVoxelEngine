@@ -1227,7 +1227,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     }
 
     [Fact]
-    public void AMirroredFullDrawShotIsKnownByTheBowItsArcherHolds()
+    public void AMirroredShotIsKnownByItsDrawAndTheBowItsArcherHolds()
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
@@ -1236,16 +1236,19 @@ public sealed class NetworkEntitySyncTests : IDisposable
         var eye = _world.Camera.Position;
         _world.ClientMirror.SyncRemotePlayers([new RemotePlayerSnapshot(7, "Archer", eye, 0f, 0f, HeldId: bow),
             new RemotePlayerSnapshot(8, "Lefty", eye, 0f, 0f, OffhandId: bow)], selfId: 1);
-        NetEntity Shot(int id, int archer) => new(NetEntityKind.Projectile, id, eye, 0f, NetEntity.NetProjectileCritical, archer,
-            arrow, new Vector3(10f, 0f, 0f));
+        NetEntity Shot(int id, int archer, float draw = 1f) => new(NetEntityKind.Projectile, id, eye, 0f,
+            NetEntity.PackShot(draw >= 1f, draw), archer, arrow, new Vector3(10f, 0f, 0f));
 
         _world.ClientMirror.ApplyNetworkEntities([Shot(21, 7), Shot(22, 8)], 1);
         Assert.All(_world.ClientMirror.Projectiles, p => Assert.Equal(bow, p.BowId));
-        Assert.All(_world.ClientMirror.Projectiles, p => Assert.True(p.Critical));
+        Assert.All(_world.ClientMirror.Projectiles, p => Assert.True(p.Critical && p.Draw >= 1f));
 
-        // An archer this client does not know leaves the bow unknown
-        _world.ClientMirror.ApplyNetworkEntities([Shot(23, 9)], 1);
-        Assert.Equal(0, Assert.Single(_world.ClientMirror.Projectiles).BowId);
+        // An archer this client does not know leaves the bow unknown, and a half-drawn shot is one here too
+        _world.ClientMirror.ApplyNetworkEntities([Shot(23, 9, draw: 0.5f)], 1);
+        var mirrored = Assert.Single(_world.ClientMirror.Projectiles);
+        Assert.Equal(0, mirrored.BowId);
+        Assert.False(mirrored.Critical);
+        Assert.Equal(0.5f, mirrored.Draw, 2);
     }
 
     [Fact]

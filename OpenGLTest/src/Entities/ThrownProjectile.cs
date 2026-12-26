@@ -27,9 +27,14 @@ public sealed class ThrownProjectile
     /// a refusal of that intent takes the copy out of the air.</summary>
     public int IntentSeq { get; set; }
 
-    /// <summary>Whether a bow shot it at a full draw (<see cref="Interaction.BowShot.Critical"/>): it flies in
-    /// its bow's full-draw look (<see cref="Particles.Sprites.ChargedShotTrails"/>). Sent to clients with the projectile.</summary>
+    /// <summary>Whether a bow shot it at a full draw (<see cref="Interaction.BowShot.Critical"/>). Sent to clients with the
+    /// projectile.</summary>
     public bool Critical { get; init; }
+
+    /// <summary>How far the bow that shot it was drawn, 0..1, which its trail grows with
+    /// (<see cref="Particles.Sprites.ChargedShotTrails"/>); 0 for a throw or a mob's missile, which leave none. Sent to
+    /// clients with the projectile.</summary>
+    public float Draw { get; init; }
 
     /// <summary>The bow item that shot it, or 0 when it is not known. Never sent: a client reads it off the hands of the
     /// player who shot as the arrow first appears (<see cref="Networking.Client.ClientMirror"/>).</summary>

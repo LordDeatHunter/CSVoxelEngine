@@ -6,7 +6,8 @@ namespace VoxelEngine.UI.Guide;
 
 /// <summary>
 /// The short line that tells a player something new entered their Field Guide, however it came: picked up, mined, crafted,
-/// taken, granted or, for a creature, hit. It watches the player's own sets, so it says the same in singleplayer and on a
+/// taken, granted, studied with the Codex Arcana or, for a creature, hit. It watches the player's own sets, so it says the
+/// same in singleplayer and on a
 /// client, whose sets the server's snapshots fill. What was known when the world opened (or the first snapshot arrived)
 /// is no news. GL-free.
 /// </summary>

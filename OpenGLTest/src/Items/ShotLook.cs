@@ -1,7 +1,8 @@
 namespace VoxelEngine.Items;
 
 /// <summary>
-/// What a bow's full-draw shot looks like (a bow item's <c>bow.fullDraw</c>), as sprite particle names: the streak laid
+/// What a bow's shot looks like at a full draw (a bow item's <c>bow.fullDraw</c>; a weaker draw leaves less of the same,
+/// <see cref="Particles.Sprites.ShotIntensity"/>), as sprite particle names: the streak laid
 /// along the arrow's path, the curls left in a helix about it, the ring its release opens, the burst where it ends and
 /// the chips that burst throws. Drawn by <see cref="Particles.Sprites.ChargedShotTrails"/>.
 /// </summary>

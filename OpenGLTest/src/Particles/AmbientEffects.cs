@@ -623,7 +623,7 @@ internal sealed class AmbientEffects
     }
 
     /// <summary>The trails and end bursts of the projectiles that leave any (<see cref="ProjectileTrails"/>: a fire
-    /// wisp's firebolt; <see cref="ChargedShotTrails"/>: a bow's full-draw shot), the local ones and a client's mirrored
+    /// wisp's firebolt; <see cref="ChargedShotTrails"/>: a bow's shot), the local ones and a client's mirrored
     /// ones alike. Cosmetic: never on a server.</summary>
     internal void UpdateProjectileTrails(float deltaTime)
     {

@@ -1,10 +1,15 @@
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Audio;
+using VoxelEngine.Content.Arcana;
 using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Book;
 using VoxelEngine.Networking.ServerSide;
+using VoxelEngine.Player;
+using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Discovery;
 using VoxelEngine.UI.Guide;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
@@ -13,8 +18,8 @@ namespace VoxelEngine.Tests.UI.Guide;
 
 /// <summary>
 /// How things enter a player's Field Guide: a block or item however it is obtained, a creature by the player's own hit
-/// (landed or not) and by nobody else's; what a save keeps, what an older save's holdings count for, and the one line
-/// that tells the player.
+/// (landed or not) and by nobody else's, and any of them by a scan of the Codex Arcana; what a save keeps, what an older
+/// save's holdings and studies count for, and the one line that tells the player.
 /// </summary>
 public sealed class DiscoveryTests
 {
@@ -76,6 +81,104 @@ public sealed class DiscoveryTests
         striker.Status.NoteStruck(Mob(fixture.Name));
 
         Assert.Empty(striker.Inventory.Creatures.Items);
+    }
+
+    [Fact]
+    public void AScanDiscoversTheThingOnceAndAMomentOrAKindTheGuideLeavesOutNothing()
+    {
+        var inventory = Inventory.Empty();
+
+        Assert.True(ScanDiscovery.Note(inventory, ArcanaThings.Of(Stone)!));
+        Assert.True(inventory.Knows(Stone));
+        Assert.False(ScanDiscovery.Note(inventory, ArcanaThings.Of(Stone)!));
+
+        Assert.True(ScanDiscovery.Note(inventory, ArcanaThings.Mob("deer")));
+        Assert.Equal(["deer"], inventory.Creatures.Items);
+        Assert.False(ScanDiscovery.Note(inventory, ArcanaThings.Mob("deer")));
+
+        var known = inventory.KnownCount;
+        foreach (var type in EntityRegistry.ByName.Values.Where(type => type.Fixture || type.Ambient))
+            Assert.False(ScanDiscovery.Note(inventory, ArcanaThings.Mob(type.Name)), type.Name);
+        Assert.False(ScanDiscovery.Note(inventory, ArcanaThings.Moment(Moments.Order[0])));
+        Assert.Equal(["deer"], inventory.Creatures.Items);
+        Assert.Equal(known, inventory.KnownCount);
+    }
+
+    [Theory]
+    // Picked as another block: a wall torch, a burning lantern, the side half of a workbench
+    [InlineData("wall_torch", "torch")]
+    [InlineData("burning_lantern", "lantern")]
+    [InlineData("workbench_side", "workbench")]
+    // An item set down: a vessel, a pile of pebbles (which may hold a second rock)
+    [InlineData("crucible_stand", "item/crucible")]
+    [InlineData("pebble", "item/flint")]
+    // A plant and a stump: what they give
+    [InlineData("kelp", "item/kelp")]
+    [InlineData("wheat_crop", "item/wheat_seeds")]
+    [InlineData("oak_stump", "oak_log")]
+    public void AScannedBlockWithoutAPageOfItsOwnOpensTheOneTheGuideLists(string block, string page)
+    {
+        var inventory = Inventory.Empty();
+        var things = new[] { GuideSection.Blocks, GuideSection.Items }.SelectMany(GuideCatalog.Of).ToList();
+        var scanned = ContentRegistry.RequireBlock(block).Id;
+        Assert.DoesNotContain(things, entry => entry.Id == scanned);
+
+        ScanDiscovery.Note(inventory, ArcanaThings.Of(scanned)!);
+
+        var opened = Assert.Single(things, entry => entry.IsKnownTo(inventory));
+        Assert.Equal(ContentRegistry.Require(page), opened.Id);
+    }
+
+    [Fact]
+    public void AMultiblocksPageOpensByAScanOfAnyPartOfItOrOfEveryBlockItIsBuiltOf()
+    {
+        foreach (var structure in GuideCatalog.Of(GuideSection.Multiblocks))
+        {
+            var cells = BlockType.ById.Where(block => block?.MultiblockAnchorId == structure.Id).Select(block => block!.Id)
+                .Append(structure.Id);
+            foreach (var cell in cells)
+            {
+                var inventory = Inventory.Empty();
+                ScanDiscovery.Note(inventory, ArcanaThings.Of(cell)!);
+                Assert.True(structure.IsKnownTo(inventory), structure.Name);
+            }
+
+            var builder = Inventory.Empty();
+            foreach (var material in structure.Pattern!.Materials) ScanDiscovery.Note(builder, ArcanaThings.Of(material.Id)!);
+            Assert.True(structure.IsKnownTo(builder), structure.Name);
+        }
+    }
+
+    [Fact]
+    public void AScanOfWhatTheGuideLeavesOutIsNoNews()
+    {
+        var hidden = ItemRegistry.All.First(item => !item.InGuide && ArcanaThings.Of(item.Id) != null);
+        var inventory = Inventory.Empty();
+        var notices = new DiscoveryNotices();
+        notices.Update(inventory);
+
+        ScanDiscovery.Note(inventory, ArcanaThings.Of(hidden.Id)!);
+        Assert.Null(notices.Update(inventory));
+
+        ScanDiscovery.Note(inventory, ArcanaThings.Of(Stone)!);
+        Assert.Contains(Inventory.DisplayName(Stone), notices.Update(inventory));
+    }
+
+    [Fact]
+    public void WhatASaveHasStudiedIsDiscoveredOnceItIsLoaded()
+    {
+        var before = Inventory.Empty();
+        before.Arcana.Scan(ArcanaThings.Of(Stone)!);
+        before.Arcana.Scan(ArcanaThings.Mob("deer"));
+        Assert.Equal(2, before.Arcana.Scanned.Count);
+        var saved = new PlayerSaveData { Inventory = before.Export(), Arcana = before.Arcana.Export() };
+
+        var after = Inventory.Empty();
+        Assert.False(after.Knows(Stone));
+        SavedPlayerPools.Apply(saved, after, new PlayerHealth());
+
+        Assert.True(after.Knows(Stone));
+        Assert.Equal(["deer"], after.Creatures.Items);
     }
 
     [Fact]

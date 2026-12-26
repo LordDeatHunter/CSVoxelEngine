@@ -1,5 +1,6 @@
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Discovery;
 
 namespace VoxelEngine.Magic.Book;
 
@@ -75,7 +76,8 @@ internal sealed class BookScans(World world)
     /// <paramref name="player"/>'s hold on <paramref name="target"/> ends as a scan at <paramref name="now"/>: it
     /// stands when the thing is still theirs to scan and the hold begun on it lasted long enough
     /// (<paramref name="slack"/> seconds forgiven), and then their study answers (<see cref="ArcanaStudy.Scan"/>:
-    /// new, already studied, or carrying nothing). An item of the inventory needs no hold. A refusal changes nothing.
+    /// new, already studied, or carrying nothing) and the thing is in their Field Guide (<see cref="ScanDiscovery"/>). An
+    /// item of the inventory needs no hold. A refusal changes nothing.
     /// </summary>
     internal BookScanVerdict Complete(PlayerContext player, ScanProgress progress, in ScanTarget target, double now,
         out ScanOutcome? outcome, float slack = 0f, float mobSlack = 0f)
@@ -87,6 +89,8 @@ internal sealed class BookScans(World world)
         if (!held) return BookScanVerdict.TooFast;
         outcome = player.Inventory.Arcana.Scan(target.Thing);
         if (outcome.Learned.Count > 0) SizeMana(player);
+        // Whatever the study says of it, studied before included: the guide has its page now
+        if (ScanDiscovery.Note(player.Inventory, target.Thing)) world.FlagInventoryChanged(player);
         return BookScanVerdict.Scanned;
     }
 

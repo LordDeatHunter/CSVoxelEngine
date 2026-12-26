@@ -206,6 +206,7 @@ internal sealed class ThrowAction
             {
                 ThrowerId = player.PlayerId,
                 Critical = critical,
+                Draw = MathUtils.Clamp01(charge01),
                 BowId = bowId,
                 Shot = true,
                 Volley = volley,

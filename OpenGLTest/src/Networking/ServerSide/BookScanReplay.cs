@@ -27,7 +27,8 @@ internal static class BookScanReplay
     }
 
     /// <summary>A hold completed (or an item studied): judged, the study changed when it stands, and the study sent
-    /// back either way. The others see the page turn for something new, the flourish for an aspect learned.</summary>
+    /// back either way (with the inventory when it is refused, for the guide page the client opened too soon). The others
+    /// see the page turn for something new, the flourish for an aspect learned.</summary>
     internal static bool Complete(World world, ServerPlayer player, in WorldIntent intent, double now)
     {
         player.StudyDirty = true;
@@ -35,6 +36,7 @@ internal static class BookScanReplay
         var scanned = TargetOf(world, player, intent) is { } target
                       && world.Scans.Complete(player.Context, player.Scanning, target, now, out outcome,
                           BookConfig.ServerSlackSeconds, BookConfig.ServerMobSlack) == BookScanVerdict.Scanned;
+        player.InventoryChanged |= !scanned;
         player.Scanning.Reset();
         player.NoteAction(outcome switch
         {

@@ -296,7 +296,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 if (step.Action == "use") world.RightClick.TryUseOrBeginCharge(World.InteractionReach, out _);
                 // The button let go on a held timed use (a bow shoots, anything else is given up)
                 else if (step.Action == "letgo") world.RightClick.ReleaseUseCharge();
-                else world.LocalPlayer.TestPlayerAction(step.Action!);
+                else world.LocalPlayer.TestPlayerAction(step.Action!, step.Charge);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} player {step.Action}");
                 Advance();
                 break;

@@ -295,7 +295,8 @@ it claims right-click: nothing else is used or placed.
   (`BookScanVerdict`: `Scanned`, `NoBook`, `NotAimedAt` for a thing out of reach, behind something or not on the
   holder's own ray, `NotCarried`, `NoMoment`, plus `TooFast` from `BookScans.Complete` when the hold begun with `Begin`
   on that same thing did not last, `ScanProgress`).
-  An item of the inventory needs no hold and is never used up. A stood scan calls `ArcanaStudy.Scan`.
+  An item of the inventory needs no hold and is never used up. A stood scan calls `ArcanaStudy.Scan` and opens the
+  thing's page in the guide (`ScanDiscovery`, see "The Field Guide" in `player-systems.md`).
 - `ScanTarget` names what is scanned (`ScanTargetKind` `Block` with its cell, `Mob`, `Moment`, `Item`), keyed by its
   `ArcanaThings` thing.
 

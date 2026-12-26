@@ -239,12 +239,12 @@ internal sealed class ServerBroadcasts
         }
 
         // Every projectile in flight, which a client flies on along its velocity between snapshots: the yaw field carries
-        // its gravity share, so the copy arcs alike, and the health field its flags (NetProjectileCritical)
+        // its gravity share, so the copy arcs alike, and the health field its flags and its draw (PackShot)
         for (var i = 0; i < projectiles.Count; i++)
         {
             var projectile = projectiles[i];
             NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Projectile, IdFor(projectile), projectile.Position,
-                projectile.GravityScale, projectile.Critical ? NetEntity.NetProjectileCritical : 0, projectile.ThrowerId,
+                projectile.GravityScale, NetEntity.PackShot(projectile.Critical, projectile.Draw), projectile.ThrowerId,
                 projectile.ItemId, projectile.Velocity));
         }
 

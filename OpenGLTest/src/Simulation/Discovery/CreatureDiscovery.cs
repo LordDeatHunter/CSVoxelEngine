@@ -6,8 +6,9 @@ namespace VoxelEngine.Simulation.Discovery;
 
 /// <summary>
 /// A creature enters a player's Field Guide the first time that player hits it, by hand, by a spell or by something they
-/// threw or shot, whether or not the blow hurt it (<see cref="PlayerHealth.Struck"/>). The authoritative side notes it in
-/// the player's own <see cref="Inventory.Creatures"/>, and a server resends the snapshot that carries it.
+/// threw or shot, whether or not the blow hurt it (<see cref="PlayerHealth.Struck"/>), or studies its kind with the Codex
+/// Arcana (<see cref="ScanDiscovery"/>). The authoritative side notes it in the player's own
+/// <see cref="Inventory.Creatures"/>, and a server resends the snapshot that carries it.
 /// </summary>
 internal static class CreatureDiscovery
 {
@@ -15,7 +16,10 @@ internal static class CreatureDiscovery
     internal static bool Counts(EntityType type) => !type.Ambient && !type.Fixture;
 
     /// <summary>Notes a mob its owner hit; whether that kind is new to them.</summary>
-    internal static bool Note(Inventory inventory, Mob mob) => Counts(mob.Type) && inventory.Creatures.Add(mob.Type.Name);
+    internal static bool Note(Inventory inventory, Mob mob) => Note(inventory, mob.Type);
+
+    /// <summary>Notes a kind its owner met; whether it is new to them.</summary>
+    internal static bool Note(Inventory inventory, EntityType type) => Counts(type) && inventory.Creatures.Add(type.Name);
 
     /// <summary>Notes a hit by something a player threw or shot, for whoever threw it; nothing on a client, whose throws
     /// are copies.</summary>

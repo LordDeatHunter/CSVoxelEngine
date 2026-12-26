@@ -501,6 +501,7 @@ internal sealed class ClientMirror
                     netEntity.Position, netEntity.Velocity, 0f, 1f, gravityScale: netEntity.Yaw)
                 {
                     Critical = (netEntity.Health & NetEntity.NetProjectileCritical) != 0,
+                    Draw = NetEntity.DrawOf(netEntity.Health),
                     BowId = BowInHandsOf(netEntity.Ammo),
                 };
         }

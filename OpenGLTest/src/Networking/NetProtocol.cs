@@ -783,8 +783,11 @@ public static class NetFraming
     /// line, a ring's gap) and comes with a ridge too, and the worm's item field the segment its last blow
     /// struck; an older client would lay the pieces out by the head's own heading. The worm's call, leap, quicksand and coil phases, and
     /// <see cref="NetEntityKind.Quicksand"/>, a pool one of its globs left; an older client would show a worm at rest and
-    /// be slowed by nothing it sees.</summary>
-    public const int ProtocolVersion = 215;
+    /// be slowed by nothing it sees.
+    /// 216: a projectile entry's health field carries, above its critical flag, how far the bow that shot it was drawn
+    /// (<see cref="NetEntity.PackShot"/>), which its trail grows with; an older client would trail no shot but a full
+    /// draw's.</summary>
+    public const int ProtocolVersion = 216;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

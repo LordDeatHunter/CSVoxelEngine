@@ -534,8 +534,9 @@ internal sealed class LocalPlayer
     /// and the low-health vignette all follow it), so a script can film the low-health HUD.</summary>
     internal void DamagePlayer(int amount) => _health.TakeDamage(amount);
 
-    /// <summary>Scenario seam: makes the player's model play one reaction or swing, so a script can film it.</summary>
-    internal void TestPlayerAction(string action)
+    /// <summary>Scenario seam: makes the player's model play one reaction or swing, so a script can film it;
+    /// <paramref name="draw"/> is how far the bow of a <c>shoot</c> was drawn.</summary>
+    internal void TestPlayerAction(string action, float draw)
     {
         switch (action)
         {
@@ -563,8 +564,8 @@ internal sealed class LocalPlayer
             case "nock": Player.StartUseCharge(UsePose.Bow); Player.UpdateUseCharge(0.3f); break;
             case "halfdraw": Player.StartUseCharge(UsePose.Bow); Player.UpdateUseCharge(0.6f); break;
             case "loose": Player.CancelUseCharge(); break;
-            // Looses the held bow's arrow at a full draw (ammo spent as a release would) and plays the release
-            case "shoot": _world.Throws.ShootFor(LocalContext(), 1f, offhand: false); Player.CancelUseCharge(); break;
+            // Looses the held bow's arrow at that draw (ammo spent as a release would) and plays the release
+            case "shoot": _world.Throws.ShootFor(LocalContext(), draw, offhand: false); Player.CancelUseCharge(); break;
             // The staff cast's gesture only (the scenario's cast op fires a real bolt)
             case "cast": CastSwing(); break;
             // Launches the selected throwable at full charge (the model plays its own release separately)

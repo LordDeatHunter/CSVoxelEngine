@@ -1097,7 +1097,15 @@ shows the same pages.
   creature from the first hit its player lands on it, by hand, spell or anything thrown or shot, blocked blows and pets
   included (`PlayerHealth.Struck`/`NoteStruck`, `Simulation/Discovery/CreatureDiscovery`, `Inventory.Creatures`, entity file names in
   `player.json`), and a multiblock once every block it is built of was obtained. All of it is decided on the authoritative
-  side and rides the inventory snapshot. A save from before the lists counts what it holds. `UI/Guide/DiscoveryNotices`
+  side and rides the inventory snapshot. A save from before the lists counts what it holds.
+- **A scan counts too** (`Simulation/Discovery/ScanDiscovery`, called by `BookScans.Complete` for every scan that stands, of
+  something already studied as well): a creature as if hit, a block or item as if obtained, so it also counts toward a
+  multiblock's blocks. A block without a page of its own opens the one the guide lists for it (`PageOf`): a multiblock's
+  part its structure (whose page is then open whatever blocks were obtained), a wall torch or a lit lantern the block it is
+  picked as, a standing vessel or a pebble pile its item, else the one thing its loot table can give (kelp, a crop's
+  seeds, a stump's log); one that gives several things, or none, opens nothing. Moments have no page, and what the guide
+  leaves out stays out. Everything studied in a save is noted as it loads (`SavedPlayerPools`).
+- **The notice.** `UI/Guide/DiscoveryNotices`
   watches the sets and toasts "New: Stone", "New creature: Deer" or "New structure to build: Bloomery".
 - **What is listed** (`GuideCatalog`, `GuideEntry`): the four `GuideSection`s, sorted by name. Blocks and items are what the
   creative catalog shows (`InventoryTabs.TabOf`) minus what its JSON keeps out (`"guide": false`, and loot chests); creatures
@@ -1119,7 +1127,8 @@ shows the same pages.
   keyboard), `GuidePageRenderer`, `GuideEntryRenderer`, all inside the codex's menu (`BookMenuView.IsCodex`, tab `Guide`).
 
 Tests: `GuideCatalogTests`, `DiscoveryTests`, `GuideLoreTests`, `GuidePageTests`, `HeldBookTests`, `MultiblockGhostTests`,
-`FieldGuideServerTests`; film with `visual-examples/field-guide.json`.
+`FieldGuideServerTests`, `BookScanServerTests`; film with `visual-examples/field-guide.json` and, for the scans,
+`visual-examples/scan-discovery.json` (both `VOXEL_TIME=147`).
 **Fishing (F-9).** The fishing rod (`items/fishing_rod.json`, a `rod` object: `RodProfile`, see the item schema in
 `content-blocks-items.md`; crafted at a workbench from branches, spider silk and a bone) is a 3D item (`heldModel`
 `models/item/fishing_rod.bbmodel`) with durability. Its line is drawn by code like a bow string (`PlayerPasses.DrawRodLine`, the

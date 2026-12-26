@@ -17,11 +17,11 @@ public sealed record GuideEntry(GuideSection Section, string Name, ushort Id, En
     public string? Thing => Creature != null ? ArcanaThings.Mob(Creature.Name) : ArcanaThings.Of(Id);
 
     /// <summary>Whether the player knows it: a block or item once obtained, a creature once hit, a multiblock once every
-    /// block it is built of was obtained.</summary>
+    /// block it is built of was obtained, and any of them once studied with the Codex Arcana (<c>ScanDiscovery</c>).</summary>
     public bool IsKnownTo(Inventory inventory) => Section switch
     {
         GuideSection.Creatures => inventory.Creatures.Contains(Creature!.Name),
-        GuideSection.Multiblocks => Pattern!.Materials.All(material => inventory.Knows(material.Id)),
+        GuideSection.Multiblocks => inventory.Knows(Id) || Pattern!.Materials.All(material => inventory.Knows(material.Id)),
         _ => inventory.Knows(Id),
     };
 }
