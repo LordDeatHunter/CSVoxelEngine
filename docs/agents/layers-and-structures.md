@@ -717,7 +717,7 @@ patches of stony earth and cobble and stretches of leaves (`GardenWalls`), two l
 `GardenRelief` breaks the flat faces up inside the open space: one surface rule asked at half blocks (swelling, leaning walls,
 corners and ceilings rounded into them, low turf mounds, rocks, a root in some corners and across some ceilings), and each
 cell takes the nearest of the whole block, slab, step or panel, either way up (`GardenReliefShapes`; the part blocks
-`garden_earth_*`, `garden_cobble_*`, `garden_turf_*` have no item). Rock takes the two columns along a wall (one in a puzzle
+`garden_earth_*`, `garden_cobble_*`, `garden_turf_*`). Rock takes the two columns along a wall (one in a puzzle
 room and in narrow spaces), so `FreeArea` stays walkable; a puzzle room's and the boss hall's floor stays level, and it keeps
 off doorway lanes, torches, a nook's patch, and furniture and statues with the cells beside them. Set a body down in a room
 through `GardenRelief.RiseAt`.
@@ -733,7 +733,7 @@ lists its `GardenStatueSpot`s (cell, body yaw, head yaw and pitch, `Holds` for a
 plinth), whose cells are furniture like any other. `QuietStatue` stands one in a `Rest` room, watching its doorway, off the
 bench and never before a nook's patch (a room without such a place goes without); **a puzzle adds its own with
 `GardenRoomSketch.Stand`**, or `AddStatue` for one that is a piece. No mural is hung behind a statue.
-- *Solid by blocks.* A statue is two `siteLocked` blocks, `garden_statue` (or `_moon`, `_sun`, `_star`: the plinth it
+- *Solid by blocks.* A statue is two `unbreakable` blocks, `garden_statue` (or `_moon`, `_sun`, `_star`: the plinth it
   draws) under the undrawn `garden_statue_upper`; the figure is drawn over them (`StatuePasses`, `StatueModel`,
   `StatueLook`). So players, mobs, arrows and clicks meet it, nothing can push it, and saves, the journal and the lock need
   nothing new. It stands exactly as long as its lower cell holds its block.
@@ -748,6 +748,7 @@ bench and never before a nook's patch (a room without such a place goes without)
   into empty hands that are held out, the next takes it back; tools and gear are never taken, a bare hand on any statue only
   raises `Used`, and every other click passes through to the held item. It is the ordinary `Use` intent; a client claims the
   click and predicts nothing.
+- *A player's statue* is another block, `garden_statue_figure` (`content-blocks-items.md`): it neither wakes, gives nor crumbles.
 - *The end.* Once the garden is conquered its statues tremble and crack (`TremorSeconds`) and break one after another, the
   nearest a player first, all within `BreakSpreadSeconds`: the pair becomes one `broken_statue` through its
   `TowerBlockWriter`, the gift drops, and `StatueCrumbleEffects` plays the falling pieces, chips and jolt (from the writer's
@@ -767,7 +768,11 @@ What changed is saved (`StationSaveData.GardenStatues`) and sent (see "Garden st
 keeps a `GardenRecord` per garden a player came near.
 - The lock: `siteLocked` cells inside `GardenSite.Holds` are unbreakable. `ChunkManager.SiteLock` is now `SiteLocks.Of`,
   which asks the pyramids and the gardens (either locks on the authoritative side; a client counts a cell as open only where
-  one of the two told it so). `garden_loose_earth` is not locked: it closes the nooks (below).
+  one of the two told it so). `garden_loose_earth` is not locked: it closes the nooks (below). A locked plant stands even
+  when the block under it goes (every support pop asks `IsUnbreakableAt`).
+- The conquest frees the blocks themselves: each is mined for itself and placed anywhere (see "Lost Garden blocks" in
+  `content-blocks-items.md`). A garden block a player puts down is no part of any puzzle, gate or fight, here or elsewhere:
+  those read their own cells, and the rooms refuse placing until the conquest, after which every puzzle rests.
 - The chests: one behind a gate that has not opened yet, wherever on the way in the gate stands, is barred
   (`GardenManager.IsChestBarred`, a nook's with its room; see "Barred chests" in `player-systems.md`).
 - What a player placed is never locked, whatever its id: `ChunkManager.IsUnbreakableAt` lets go of a cell the player-placed

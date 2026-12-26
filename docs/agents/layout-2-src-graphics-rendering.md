@@ -103,7 +103,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Placement.cs             # GL-free placement rules: which cell a right-click fills (a stack
                                #   flagged replaceableByPlacement, layered snow, is taken over in
                                #   place), what a placement may write over, and TryMount (a torch
-                               #   on a block's side becomes its wallBlock, facing the hit normal)
+                               #   on a block's side becomes its wallBlock, facing the hit normal; the look's facing or stage)
       RightClickAction.cs      # World component: the right-click chain (TryUseSelected: stations, the spell table,
                                #   a staff's cast, the item's use, placement; one overload hands back the outcome)
                                #   and the timed use charge
