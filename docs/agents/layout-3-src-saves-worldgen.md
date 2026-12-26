@@ -619,7 +619,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   hand the offhand vessel's fill
         StationBars.cs         # GL-free builders of the bars: campfire fuel + cook slots, kiln, bloomery, work station,
                                #   tanning vat, quern, mold
-        ArcanaWorksReadout.cs  # GL-free: the look-at label over an alembic (input, layers, why it stopped) or an orb table
+        ArcanaWorksReadout.cs  # GL-free: the look-at label over an alembic (input, gases, why it stopped) or an orb table
         ScreenshotPaths.cs     # where F2's capture lands and what it is called
         StaffSlotIndicator.cs  # GL-free, cached label of the held staff's selected spell slot (StaffSlotText), drawn by
                                #   HudRenderer.DrawStaffSlot right of the hotbar

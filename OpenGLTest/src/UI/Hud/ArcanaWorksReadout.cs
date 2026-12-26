@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Magic.Arcana;
@@ -12,8 +13,8 @@ namespace VoxelEngine.UI.Hud;
 /// <summary>
 /// What the look-at label shows over an arcana work, GL-free: on an alembic (either half) a status line when it is
 /// stopped (where its steam is missing, or its glass too full for what smelts next), the input
-/// smelting and one bar per gas layer, top first, against the glass's capacity; on an orb table the
-/// aspect it is set to and whether it infuses, the orb standing on it and the orbs waiting.
+/// smelting and one bar per gas with its units in every layer of it, the highest lying first, against the glass's
+/// capacity; on an orb table the aspect it is set to and whether it infuses, the orb standing on it and the orbs waiting.
 /// </summary>
 public static class ArcanaWorksReadout
 {
@@ -65,10 +66,13 @@ public static class ArcanaWorksReadout
         if (alembic.InputCount > 0)
             bars.Add(new StationBar($"{Inventory.DisplayName(alembic.InputId)} x{alembic.InputCount}",
                 Math.Clamp(alembic.Progress / ArcanaWorksConfig.SmeltSeconds, 0f, 1f), StationBarKind.Progress));
-        var layers = alembic.Gas.Layers;
-        for (var i = layers.Count - 1; i >= 0; i--)
-            bars.Add(new StationBar($"{layers[i].Gas.Aspect.Name} {layers[i].Amount}",
-                layers[i].Amount / (float)Math.Max(1, alembic.Gas.Capacity), StationBarKind.Fuel));
+        // Every smelted unit lays its gases on top again, so one gas often lies in many layers
+        foreach (var gas in alembic.Gas.Layers.Reverse().Select(l => l.Gas).Distinct())
+        {
+            var units = alembic.Gas.AmountOf(gas);
+            bars.Add(new StationBar($"{(gas.IsGreater ? "Greater " : "")}{gas.Aspect.Name} {units}",
+                units / (float)Math.Max(1, alembic.Gas.Capacity), StationBarKind.Fuel));
+        }
         return bars.Count > 0 ? bars : null;
     }
 

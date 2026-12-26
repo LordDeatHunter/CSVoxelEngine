@@ -377,7 +377,8 @@ A full orb waits in `Filled` (up to `TableFilledCap`) while an item pipe's side 
 port `Filled` or auto), also when that pipe is backed up (`StationPorts.PutBack`); with no such pipe every waiting orb pops
 out over the first open side (`OrbOutput.ExitOf`), an old save's included. An item pipe's side delivers by default, so the
 wrench has to set it to pull. A right-click with an empty or partly filled orb puts it on, any other opens the screen;
-breaking the table drops every orb, a partial one keeping its gas. The look-at label is `ArcanaWorksReadout`.
+breaking the table drops every orb, a partial one keeping its gas. The look-at label is `ArcanaWorksReadout` (an alembic's
+shows one bar per gas with its units summed over every layer, the highest lying first).
 `OrbTableWorldTests`.
 
 **The orb table's screen** (`UI/OrbTable/`: `OrbTableView`, `OrbTableLayout`; `App/OrbTableInput`,
