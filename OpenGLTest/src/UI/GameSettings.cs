@@ -314,7 +314,7 @@ public static class GameSettings
             PlayerName = dto.PlayerName!;
             _playerNameLoaded = true;
         }
-        Look = PlayerLook.Load(dto.Look);
+        if (dto.Look is { } look) Look = PlayerLook.Load(look);
         return dto.HasGraphics;
     }
 

@@ -99,7 +99,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
     private static string KeyOf(LookColor color) => color.ToString().ToLowerInvariant() + ColorSuffix;
 
     /// <inheritdoc />
-    public bool Equals(PlayerLook? other) =>
+    public bool Equals(PlayerLook? other) => ReferenceEquals(this, other) ||
         other != null && _styles.AsSpan().SequenceEqual(other._styles) && _colors.AsSpan().SequenceEqual(other._colors);
 
     /// <inheritdoc />
