@@ -56,6 +56,13 @@ Older scenario headers and docs quote times for the former 1200 s day (700 "nigh
 - Underground with no placed light, `give` a `torch`: a held torch lights the cave, and `place` often cannot reach a floor.
 - `spawn` entity names and `grow` species are checked only when the step runs.
 - Water spots (seed 1337): bay at `[228.5, 10.5, -138.5]` yaw 0 pitch -22; submerged at `[250.5, -3.5, -150.5]`.
+- **Comparing drafts of a texture:** copy `OpenGLTest/assets` into a scratch folder per draft, swap the PNGs there and start
+  the built exe with that folder as the working directory (absolute `output` paths). Nothing in the repo changes, and two or
+  three runs can go side by side when only pictures matter (never for FPS). Copy nothing over a build output you do not restore.
+- The window takes the mouse, so a nudge turns the camera: repeat the `teleport` (with yaw and pitch) right before each shot.
+- Shots are numbered by step, so an edited scenario leaves the old shots beside the new ones. Empty the output folder or
+  pick the newest file, or you will judge last round's picture.
+- A term that should show (a glow, a tint) is proven by filming it on and off side by side, not by one nice shot.
 - FPS: measure only after `chunks N/M` stops changing; see the `perf-capture` skill.
 - Temporary debug output: tag it `// TEMP-DIAG` and verify `grep -rn TEMP-DIAG OpenGLTest/src` is empty before finishing; back up and restore any shader you patch (`git diff` must end clean).
 

@@ -50,5 +50,7 @@ Several pieces of logic exist in more than one place on purpose. Change one and 
 - All chunk shaders are `#version 460 core`; the world/shadow vertex shaders compile twice (`CHUNK_DRAW` define). Both variants must still compile (`ShaderDefinesTests`).
 - Depth is D3D-style 0..1 (`System.Numerics` projection): never write a near/far linearization; reconstruct positions by inverting the matrix that wrote the depth (`uInvViewProj`).
 - Growing the leaf-sway or water/lava wave amplitude in `test-vertex.glsl` or `shadow-vertex.glsl` means rechecking `ReflectionCull.VertexLiftBlocks` (the mirror's below-plane cull margin, derived from those amplitudes).
+- Writing `FragGlow` is not enough to bloom: the glow buffer is only attached between `WorldRenderer.SetGlow(true)` and `(false)`,
+  so the draw call must sit inside, and every shader drawn there must declare the output. Film it on and off at night to prove it.
 - Shaders are loaded from `OpenGLTest/assets/shaders` source at runtime. A temporary debug patch goes there; restore it (`git diff` clean) and do not edit the bin copy.
 - Run the full test suite, then a scripted visual check (`visual-verify` skill; `linear-lighting.json` at VOXEL_TIME 147 (day), 1014 (sunset), 1494 (night) covers most lighting changes, `sky.json` the SkySample).

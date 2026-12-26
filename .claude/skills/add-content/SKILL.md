@@ -20,6 +20,7 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 | tags | `assets/data/tags/<tag>.json` |
 | spell part | `assets/data/spell/<kind>/<name>.json` (kind = `element`, `shape`, `modifier`, `trigger`) |
 | status effect | `assets/data/effects/<name>.json` (HUD icon in `assets/textures/ui/`) |
+| spell effect strip | `assets/textures/arcana/fx/<aspect>_body`, `_impact` or `shape_<name>` (`.png` + `.json`), written by `tools/generate-arcana-fx.py` and `tools/generate-spell-shapes.py`; see "Effect strips" in `docs/agents/spells-and-effects.md`. Something bright uses `"blend": "glow"`; `additive` turns white against the sky |
 | sprite particle | `assets/data/particles/<name>.json` + its strip `assets/textures/particles/<name>.png` (square frames, 32 texels a block; see "Sprite particles" in `docs/agents/rendering.md`). Soft fire particles are for fire, smoke and dust only |
 | block tile | `assets/textures/blocks/<name>.png` |
 | normal map / material tile | `assets/textures/blocks_material/<name>.png` (**never** in `blocks/`) |
@@ -61,6 +62,32 @@ and mixed pixel sizes in front and rear views.
 Compare against the sprites in `OpenGLTest/assets/textures/items/`. The plank (`plank.png`) uses seven
 browns. For multiple materials, see `iron_pickaxe.png` and `primitive_pickaxe.png`. Check the opaque
 pixels in the exported PNG for stray shades before judging the lit result in-game.
+
+### Drawing something good, not just correct
+Learned over the aspect icons, the spell effects and the crystal blocks (2026-12), from what the user picked and rejected:
+
+- **The existing idea done better usually wins.** Keep the subject and silhouette, and put the work into volume, color and
+  texture. Do not add props or scenes to rescue a flat sprite. Draft that version first (A), then one new take (B).
+- **Give it volume.** Shade from one light, upper left. For rocks, crystals, metal and shards, render a real convex solid
+  (`solid3`, `turn3` in `tools/arcana_fx_forms.py`): flat facets, a lighter ridge where two meet, a dark line only on the
+  shadow side where one part passes in front of another. Rim parts before overlaying them, but never outline the lumps of
+  one body (a cloud's puffs).
+- **Shift the hue along the ramp.** Shadows lean cool or toward the neighboring hue, lights lean warm or pale: sapphire runs
+  navy, blue, cyan. One hue in seven brightnesses looks flat. The outline is the ramp's darkest shade, never black.
+- **Texture follows the form**: threads along a crystal, growth bands parallel to its point, grain along steel. Per-texel
+  noise reads as grit; when a face looks dirty, lower the noise before changing the shape.
+- **Leave room for the glow.** Emissive and shiny blocks come out far paler in game than in the PNG. Keep the two lightest
+  shades under about a tenth of the tile, and give a glowing block a `blocks_emissive/` mask with dark gaps, or it burns
+  out to one white patch.
+- **It must read at its real size and place**: effects are drawn as small as a third of a block, a tile repeats on a wall.
+  Judge a tile as 2x2 and in the game, a sprite on dark, on grass and on sky.
+- **Pixel Composer** is good for texture inside a shape (flame, smoke, foam, dust). Shapes come out better from code. The user
+  wants to know plainly which part came from it. Its noise is committed under `tools/arcana-fx-src/` for reuse (`field`).
+
+**Showing drafts.** Put now, A and B side by side, enlarged by whole texels, on one page or picture you open for the user, with
+full paths. An animation is shown as a GIF at game speed, never as two frames. Say what each draft is and which one you
+would take, wait for the pick, then install all picks in one commit. Drop a draft that fails your own look. Draft in the
+scratchpad; once picked, move the drawing code into the `tools/` generator and compare its output with the approved pixels.
 
 ### Metal, glass and cylindrical parts
 Use the approved item and fluid pipes in `OpenGLTest/assets/textures/blocks/` as the reference
