@@ -1,0 +1,8 @@
+{
+  "name": "Sunglasses",
+  "order": 60,
+  "model": true,
+  "color": "#2E2B31",
+  "accent": "#3A4048",
+  "accentName": "Lenses"
+}

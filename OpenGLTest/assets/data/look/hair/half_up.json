@@ -1,5 +1,7 @@
 {
   "name": "Half-Up",
   "order": 230,
-  "model": true
+  "model": true,
+  "accent": "#CFBD98",
+  "accentName": "Hair Tie"
 }

@@ -64,13 +64,13 @@ public sealed class PlayerRig
         internal Matrix4x4 RestAxes = Matrix4x4.Identity;
         public readonly List<RigCube> Cubes = new();
 
-        /// <summary>This part with only the elements that lie wholly below <paramref name="y"/> (blocks, model space), or null
-        /// if none does.</summary>
-        internal RigPart? Below(float y)
+        /// <summary>This part with only the elements that lie wholly below <paramref name="y"/> and before
+        /// <paramref name="z"/> (blocks, model space), or null if none does.</summary>
+        internal RigPart? Below(float y, float z = float.PositiveInfinity)
         {
-            var low = new RigPart { Pivot = Pivot, Parent = Parent, RestAxes = RestAxes };
-            low.Cubes.AddRange(Cubes.Where(cube => Pivot.Y + cube.Max.Y <= y));
-            return low.Cubes.Count > 0 ? low : null;
+            var kept = new RigPart { Pivot = Pivot, Parent = Parent, RestAxes = RestAxes };
+            kept.Cubes.AddRange(Cubes.Where(cube => Pivot.Y + cube.Max.Y <= y && Pivot.Z + cube.Max.Z <= z));
+            return kept.Cubes.Count > 0 ? kept : null;
         }
 
         internal void Append(BbmodelPart part, Vector3 offset)

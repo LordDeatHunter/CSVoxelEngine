@@ -804,6 +804,10 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   layout), `../player/nose/<id>.bbmodel` with `<id>.png` (the shadow under it) and `../player/ears/<id>.bbmodel` (skins embedded,
   5 texels a unit), all from `tools/generate-player-faces.py`. Keep: grays for the skin color, pure blues for the iris and the
   lips, everything else off gray; the group `Head` at 0, 22, 0; a nose's bridge within z -4.2 and its underside near y 24.5.
+- [ ] **Player eyewear** — `../player/eyewear/<id>.bbmodel` (skins embedded, 5 texels a unit), from
+  `tools/generate-player-eyewear.py`. Keep: grays for the frame or cloth, pure blues for the accent (lenses, strap, chain),
+  everything else off gray; lenses as single sheets with their see-through alpha (above 0.1); the group `Head` at 0, 22, 0;
+  one-eyed pieces on the right eye (+X); what shows under a cap in elements that end before z -3 and under y 27.05.
 - [ ] **Training dummy** — `training_dummy.bbmodel` (built in Blockbench over MCP, no generator: 16 meshes, an embedded 192x192
   skin at two texels a unit) and its item sprite `textures/items/training_dummy.png` (32x32). Keep the bone names (`Torso`,
   `Head`, `ArmL`, `ArmR`, `Sign`), the `idle` and `hurt` clips, the front at -Z and a flat, light, empty board on the front of
@@ -838,7 +842,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 - [ ] **Long hairstyles** - `OpenGLTest/assets/models/player/hair/` `bob`, `long_straight`, `long_wavy`, `half_up`, `ponytail`,
   `high_ponytail`, `bun`, `pigtails`, `braid`, `twin_braids` and `dreadlocks` `.bbmodel` (skins embedded), from
   `tools/generate-player-long-hair.py`. Keep the groups and their origins (`Head`, and `HairBack`, `HairL`, `HairR` with their
-  `End` links), pure grays for whatever takes the hair color (160 is the color itself) and four texels a unit.
+  `End` links), pure grays for whatever takes the hair color (160 is the color itself), pure blues for the hair ties and four texels a unit.
 
 ## UI
 

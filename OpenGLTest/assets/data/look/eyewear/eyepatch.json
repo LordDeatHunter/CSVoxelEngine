@@ -1,0 +1,9 @@
+{
+  "name": "Eyepatch",
+  "order": 110,
+  "model": true,
+  "color": "#33292A",
+  "accent": "#5A4030",
+  "accentName": "Strap",
+  "oneEye": true
+}

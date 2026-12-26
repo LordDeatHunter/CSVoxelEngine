@@ -1,0 +1,9 @@
+{
+  "name": "Scouter",
+  "order": 130,
+  "model": true,
+  "color": "#D3D6DB",
+  "accent": "#4FB868",
+  "accentName": "Screen",
+  "oneEye": true
+}

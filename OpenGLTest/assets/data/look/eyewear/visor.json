@@ -1,0 +1,8 @@
+{
+  "name": "Visor",
+  "order": 90,
+  "model": true,
+  "color": "#B4BCC8",
+  "accent": "#2F9FD0",
+  "accentName": "Pane"
+}

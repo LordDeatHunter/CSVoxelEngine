@@ -816,6 +816,8 @@ tools/                                # asset generators: models, animation clip
                                       #   gray skin.png with the underclothes; USER_TODO.md; --check
   generate-player-faces.py            # the player's eyes, mouths, noses and ears: paints, models and the data/look entries; refuses faces
                                       #   that would flicker; USER_TODO.md; --check
+  generate-player-eyewear.py          # the player's glasses, goggles, visor, blindfold, eyepatch, monocle and scouter: models and the
+                                      #   data/look/eyewear entries; refuses faces that would flicker; USER_TODO.md; --check
   generate-frost-centipede-armor.py   # the ten worn rimesteel_* and centipede_* models under models/armor, pivoted like the player's parts;
                                       #   --preview also writes a dressed body to look at in DevStudio (never commit it); USER_TODO.md
   player_shirt_kit.py                 # what the shirts are made of: cloth painted from folds, ribs and trims, hems, sleeves and plates,
