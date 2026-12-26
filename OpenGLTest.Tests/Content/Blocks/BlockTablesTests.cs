@@ -30,7 +30,9 @@ public sealed class BlockTablesTests
         // The one table indexed by atlas slice, not by id: it is checked against the atlas instead
         var fringe = tables.Single(t => t.Name == nameof(BlockType.FringeLayers));
         Assert.Equal(TextureAtlas.TileNames.Count, fringe.Table.Length);
-        tables = tables.Where(t => t.Name != nameof(BlockType.FringeLayers) && t.Name != "<FringeLayers>k__BackingField").ToArray();
+        // FightSealIds is a list of ids, not a table indexed by one
+        tables = tables.Where(t => t.Name != nameof(BlockType.FringeLayers) && t.Name != "<FringeLayers>k__BackingField"
+                                   && t.Name != nameof(BlockType.FightSealIds)).ToArray();
 
         Assert.Contains(tables, t => t.Name == nameof(BlockType.ById));
         Assert.Equal(1 + ContentRegistry.BlockIds.Count + ContentRegistry.ItemIds.Count, BlockTables.IdCount);

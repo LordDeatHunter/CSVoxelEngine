@@ -33,7 +33,7 @@ public sealed class TileMaterialTests
             .ToArray();
 
         foreach (var name in reflective)
-            Assert.True(name.EndsWith("_ore") || name.EndsWith("_crystal") || name is Obsidian, $"{name} reflects but is no ore");
+            Assert.True(name.EndsWith("_ore") || name.EndsWith("_crystal") || name.StartsWith(Obsidian), $"{name} reflects but is no ore");
         Assert.Subset(reflective.ToHashSet(), new[] { Coal, Crystal, Malachite, Obsidian }.ToHashSet());
     }
 

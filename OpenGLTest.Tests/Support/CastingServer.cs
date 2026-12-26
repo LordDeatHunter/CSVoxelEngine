@@ -140,14 +140,15 @@ internal sealed class CastingServer : IDisposable
             while (client.Inbound.TryDequeue(out var payload))
             {
                 using var reader = new PacketReader(payload);
-                switch (reader.Message)
+                var message = reader.Message; // reads the byte, so once a packet
+                switch (message)
                 {
                     case NetMessage.IntentResult:
                         var seq = reader.ReadInt();
                         inbox.Results[seq] = reader.ReadBool();
                         break;
                     case NetMessage.BlockChanges or NetMessage.BlockCorrection:
-                        if (reader.Message == NetMessage.BlockCorrection) reader.ReadInt();
+                        if (message == NetMessage.BlockCorrection) reader.ReadInt();
                         for (var left = reader.ReadInt(); left > 0; left--) inbox.Cells.Add(NetCellChangeCodec.Read(reader));
                         break;
                     case NetMessage.PlayerList:

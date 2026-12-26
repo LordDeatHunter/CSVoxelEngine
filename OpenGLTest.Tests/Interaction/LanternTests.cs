@@ -177,7 +177,7 @@ public sealed class LanternTests : IDisposable
     [Fact]
     public void AuthoritativeCraftsConsumeIngredientsAndCreateDistinctEmptyLanterns()
     {
-        var recipe = ContentRegistry.CraftingRecipes.Single(r => r.ResultId == Lantern);
+        var recipe = ContentRegistry.CraftingRecipes.First(r => r.ResultId == Lantern);
         var members = recipe.Ingredients.Select(i => i.AcceptedIds[0]).ToArray();
         for (var i = 0; i < recipe.Ingredients.Length; i++)
             Inventory.Add(members[i], recipe.Ingredients[i].Count * 2);

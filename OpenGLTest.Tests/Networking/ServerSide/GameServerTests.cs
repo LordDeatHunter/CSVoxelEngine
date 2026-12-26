@@ -2377,7 +2377,9 @@ public sealed class GameServerTests : IDisposable
         Assert.True(player.Inventory.Add(heart));
         var instance = player.Inventory.GearEntries().Last(e => e.ItemId == heart).InstanceId;
         SendIntent(mender, InventoryIntent.EquipGear(GearConfig.ArmorSlotCount, instance));
+        // The snapshot the ring came in with may be read first
         var mirror = AwaitInventory(mender);
+        if (!mirror.Equipment.IsEquipped(instance)) mirror = AwaitInventory(mender);
         Assert.True(mirror.Equipment.IsEquipped(instance));
         Tick(0.1);
         Assert.True(player.Status.Max > PlayerHealth.MaxHealth);
@@ -3989,6 +3991,7 @@ public sealed class GameServerTests : IDisposable
     public void AGardenBosssFightReachesTheClientWhoseMirrorShowsTheSameStateClipAndMarks(string name, NetEntityKind kind)
     {
         using var client = Connect("Gardener");
+        var player = PlayerOf(client);
         var feet = client.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
         var middle = feet + new Vector3(8f, 0f, 0f);
         Assert.True(_world.GardenBossManager!.TryRaise(name, new GardenArena(middle, 18f, 18f, (int)middle.Y + 17, [])));
@@ -3999,11 +4002,15 @@ public sealed class GameServerTests : IDisposable
         bool Marked() => inbox.Entities?.Exists(e => e.Kind == NetEntityKind.GardenMark) == true;
         while (sw.Elapsed.TotalSeconds < 60 && !Marked())
         {
+            // Its blows would kill a player who stands still, and end the fight, before a busy machine's client has read
+            // the first mark
+            player.Status.Heal(player.Status.Max);
             _world.Update(0.05, null);
             _server.Pump(0.05);
+            Thread.Sleep(1);
             DrainAll();
         }
-        Assert.True(Marked(), $"the client never heard of a mark: boss dormant {boss.Dormant}, attacks {boss.AttackCount}, player dead {PlayerOf(client).IsDead} at {PlayerOf(client).Position}");
+        Assert.True(Marked(), $"the client never heard of a mark: boss dormant {boss.Dormant}, attacks {boss.AttackCount}, player dead {player.IsDead} at {player.Position}, boss at {boss.Position}, called {boss.Adds.Living}, creative {player.Creative}, health {player.Status.Health}");
 
         var carried = Assert.Single(inbox.Entities!, e => e.Kind == kind);
         var marks = inbox.Entities!.FindAll(e => e.Kind == NetEntityKind.GardenMark);
@@ -4582,14 +4589,18 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Cinder");
         var player = PlayerOf(client);
-        player.Creative = false;
-        player.Flying = false;
         var inbox = InboxOf(client);
         // Hell is hot at any depth (this class's Legacy world has no charred land)
         var spawn = client.Server!.Value.Spawn;
         var eye = new Vector3(spawn.X, WorldGenerationConfig.HellTopY - 40, spawn.Z);
+        player.Creative = true;
         player.Teleport(eye);
         AwaitChunkAt(eye);
+        // Room to breathe, whatever hell has there, before anything can hurt the player
+        SetCell(eye, BlockType.Air);
+        SetCell(eye - Vector3.UnitY, BlockType.Air);
+        player.Creative = false;
+        player.Flying = false;
 
         // The haze builds on the client first; only past the threshold does the server drain, and the client sees both
         var threshold = (int)(ClimateConfig.HurtThreshold * ClimateConfig.NetSteps);

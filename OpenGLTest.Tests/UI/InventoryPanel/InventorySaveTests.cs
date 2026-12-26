@@ -201,7 +201,10 @@ public sealed class InventorySaveTests
         b.Import(data);
 
         Assert.Equal(0, b.CountFor(Stone));
-        Assert.Equal(data.Blocks.Sum(s => s.Count ?? 0), b.UsedOf(InventoryCategory.Blocks));
+        // A lantern is saved with the instances and takes the blocks' room
+        var lanterns = data.Tools!.Count(t => SaveNames.TryResolve(t.Name, out var id)
+                                              && Inventory.RoomOf(id) == InventoryCategory.Blocks);
+        Assert.Equal(data.Blocks.Sum(s => s.Count ?? 0) + lanterns, b.UsedOf(InventoryCategory.Blocks));
     }
 
     [Fact]

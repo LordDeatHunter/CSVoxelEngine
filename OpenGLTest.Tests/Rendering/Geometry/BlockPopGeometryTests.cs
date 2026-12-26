@@ -40,8 +40,9 @@ public sealed class BlockPopGeometryTests
                 cells.Add((type.Id, state));
         }
 
-        // Each block alone with air on all six sides (every other cell), so nothing culls or connects
-        const int stride = 2;
+        // Each block alone with air on all six sides, so nothing culls or connects, and far enough apart that a crystal's
+        // spikes stay nearest to their own cell
+        const int stride = 4;
         const int perAxis = Chunk.Size / stride;
         var compared = 0;
         var failures = new List<string>();
