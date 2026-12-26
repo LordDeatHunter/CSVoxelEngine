@@ -16,6 +16,11 @@
     { "op": "mine", "seconds": 0.001 },
     { "op": "wait", "seconds": 7 },
     { "op": "mark", "name": "travel" },
-    { "op": "screenshot", "name": "after" }
+    { "op": "screenshot", "name": "after" },
+    { "op": "look", "yaw": -47, "pitch": -80 },
+    { "op": "mark", "name": "second-click" },
+    { "op": "mine", "seconds": 0.21 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "mark", "name": "travel" }
   ]
 }

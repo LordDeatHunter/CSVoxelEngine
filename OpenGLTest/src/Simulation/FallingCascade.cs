@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Simulation.Fluids;
 
@@ -17,6 +19,12 @@ internal sealed class FallingCascade(FallingBlockManager falling)
     private readonly HashSet<(int X, int Y, int Z)> _waiting = [];
     private float _clock;
 
+    // Woken cells of the ring under way still to look at: more than 0 between two frames only when the budget ran out
+    private int _ringLeft;
+
+    /// <summary>How long one frame may spend toppling; at least one woken cell is always taken. Tests lower it.</summary>
+    internal TimeSpan FrameBudget { get; set; } = TimeSpan.FromMilliseconds(SimulationConfig.FallCascadeBudgetMs);
+
     /// <summary>Wakes the falling blocks on the four sides of the cell (x, y, z) and right under it.</summary>
     internal void WakeAround(ChunkManager chunks, int x, int y, int z)
     {
@@ -28,7 +36,8 @@ internal sealed class FallingCascade(FallingBlockManager falling)
     }
 
     /// <summary>Topples one ring of woken blocks when its time has come. A ring waits while
-    /// <see cref="SimulationConfig.FallCascadeMaxCubes"/> cubes are in the air, so a whole ceiling falls in waves.</summary>
+    /// <see cref="SimulationConfig.FallCascadeMaxCubes"/> cubes are in the air, so a whole ceiling falls in waves, and one
+    /// that costs more than <see cref="FrameBudget"/> goes on the next frame.</summary>
     internal void Update(float deltaTime, ChunkManager chunks, FluidManager fluids)
     {
         if (_woken.Count == 0)
@@ -37,14 +46,26 @@ internal sealed class FallingCascade(FallingBlockManager falling)
             return;
         }
         _clock += deltaTime;
-        if (_clock < SimulationConfig.FallCascadeSeconds) return;
-        _clock = 0f;
-
-        for (var left = _woken.Count; left > 0 && falling.Falling.Count < SimulationConfig.FallCascadeMaxCubes; left--)
+        if (_ringLeft == 0)
         {
+            if (_clock < SimulationConfig.FallCascadeSeconds) return;
+            _clock = 0f;
+            _ringLeft = _woken.Count;
+        }
+
+        var started = Stopwatch.GetTimestamp();
+        while (_ringLeft > 0)
+        {
+            if (falling.Falling.Count >= SimulationConfig.FallCascadeMaxCubes)
+            {
+                _ringLeft = 0;
+                return;
+            }
+            _ringLeft--;
             var cell = _woken.Dequeue();
             _waiting.Remove(cell);
             falling.TryTopple(chunks, fluids, cell.X, BottomOf(chunks, cell), cell.Z);
+            if (Stopwatch.GetElapsedTime(started) >= FrameBudget) return;
         }
     }
 

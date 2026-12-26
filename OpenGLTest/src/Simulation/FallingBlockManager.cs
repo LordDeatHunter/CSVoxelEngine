@@ -23,6 +23,9 @@ public class FallingBlockManager
 
     public IReadOnlyList<FallingBlock> Falling => _falling;
 
+    /// <summary>The collapse under way, for tests.</summary>
+    internal FallingCascade Cascade => _cascade;
+
     /// <summary>The cubes to draw: the live ones the chunk meshes have let go of, and the landed ones they have not taken
     /// in yet (<see cref="FallingCubeShow"/>).</summary>
     public IReadOnlyList<FallingBlock> Drawn => _show.Drawn;

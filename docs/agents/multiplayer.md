@@ -1058,8 +1058,9 @@ and detonate): a primed TNT is reconciled by id (`PrimedTnt.Mirror` / `MirrorSet
 strobe clock survives snapshots, the fuse clamped so a bad pair cannot divide the flash by zero),
 falling cubes likewise (`FallingBlock.MirrorSetState`, `FallingBlockManager.ReplaceMirrors`), each taking the
 snapshot's velocity too (protocol 105), and `WorldRenderer.Render` draws both through the usual
-`_tntManager.Primed`/`_falling.Falling` lists. A client never calls `TntManager.Update` or
-`FallingBlockManager.Update`, so a mirror never lands or detonates (the cells it leaves arrive as `BlockChanges`);
+`_tntManager.Primed`/`_falling.Drawn` lists. A client never calls `TntManager.Update` or
+`FallingBlockManager.Update`, so a mirror never lands or detonates (the cells it leaves arrive as `BlockChanges`, and
+`FallingBlockManager.ShowLanded` keeps a cube in a landed one's cell until the client's mesh holds the block);
 `UpdateClient` burns the TNT fuse down locally and moves both on by their own physics between snapshots
 (`TntManager.AnimateMirrors`, `FallingBlockManager.AnimateMirrors`; over an unloaded chunk a mirror holds still), so
 the flash keeps its pace and a cube glides instead of stepping at 10 Hz; a mirrored falling cube shoves the client's

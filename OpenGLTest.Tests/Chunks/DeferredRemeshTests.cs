@@ -205,6 +205,27 @@ public sealed class DeferredRemeshTests
     }
 
     [Fact]
+    public void AClientStandsInForTheCubeTheServerLandedUntilItsMeshHoldsTheBlock()
+    {
+        var chunks = World();
+        var falling = new FallingBlockManager();
+        var cell = Cell(8, 3, 6);
+        var chunk = chunks.Chunks[Base];
+        // The server's cell update arrives, and its next snapshot no longer lists the cube
+        Write(chunks, cell, Id("gravel"));
+        chunks.MarkDirty(chunk.Position);
+        falling.ShowLanded(chunk, cell, Id("gravel"));
+
+        falling.AnimateMirrors(0.001f, chunks);
+        Assert.Empty(falling.Falling);
+        Assert.Equal(cell + new Vector3(0.5f), Assert.Single(falling.Drawn).Position);
+
+        Drain(chunks);
+        falling.AnimateMirrors(0.001f, chunks);
+        Assert.Empty(falling.Drawn);
+    }
+
+    [Fact]
     public void ACubeWhoseChunkCannotMeshIsShownAfterAWhile()
     {
         // A chunk without its neighbors never meshes again, so nothing would ever let the cube go

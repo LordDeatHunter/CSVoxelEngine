@@ -46,7 +46,7 @@ internal sealed class ShadowPass
     private int _locChunkShadowWind;
     private int _locChunkShadowWindOffset;
     private int _locChunkShadowOpaque;
-    // The plain shadow program's switch to the instanced mob casters, and the casters gathered for it
+    // The plain shadow program's switch to the instanced mob and falling cube casters, and the casters gathered for it
     private readonly int _locShadowInstanced;
     private readonly EntityInstanceBatch _mobCasters = new();
 
@@ -192,19 +192,11 @@ internal sealed class ShadowPass
             mesh.Render();
         }
 
-        foreach (var block in falling)
-        {
-            var mesh = _owner.BlockCubes.Get(block.BlockId);
-            if (mesh == null) continue;
-
-            var model = Matrix4x4.CreateTranslation(block.Position);
-            _owner.ShadowShader.SetUniform("uModel", model);
-            _owner.ShadowShader.SetUniform("uLightMVP", model * _owner.NearShadow.ViewProj);
-            mesh.Render();
-        }
-
-        // The mobs are gathered into one batch and drawn instanced, one draw per part mesh and texture
+        // The mobs and the falling cubes are gathered into one batch and drawn instanced, one draw per part mesh and texture
         var mobZone = TraceRecorder.Zone("shadow.mobs");
+        foreach (var block in falling)
+            if (_owner.BlockCubes.Get(block.BlockId) is { } cube)
+                AddCaster(cube, _owner.AtlasTexture, Matrix4x4.CreateTranslation(block.Position), frustum);
         if (slimes != null && Mobs.SlimeMesh is { } slimeMesh)
         {
             // Through the atlas, which the slime casters have always been alpha-tested against

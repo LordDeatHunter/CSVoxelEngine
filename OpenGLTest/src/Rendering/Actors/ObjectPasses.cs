@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
+using VoxelEngine.Data;
 using VoxelEngine.Entities;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
@@ -10,6 +11,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Player;
+using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Dens;
 using VoxelEngine.WorldGen.Dens;
@@ -33,6 +35,9 @@ internal sealed class ObjectPasses
 
     // The drops the camera pass draws this frame (reused; cleared after the draw so it holds no drop between frames)
     private readonly List<ItemDrop> _visibleDrops = new(256);
+
+    // The falling cubes of the pass being drawn, one instanced draw per block
+    private readonly EntityInstanceBatch _fallingCubes = new();
 
     // A drop's draw stays inside this box about its position, with room for a stuck thrown weapon's model and its
     // offset tip
@@ -247,8 +252,8 @@ internal sealed class ObjectPasses
     }
 
     /// <summary>
-    /// Draws falling sand/gravel cubes at full block size. Unlike primed TNT there is no
-    /// flash or swell, so every cube shares one textured draw.
+    /// Draws the falling sand/gravel cubes the camera can see at full block size. Unlike primed TNT there is no
+    /// flash or swell, so the cubes of one block are one instanced draw however many are in the air.
     /// </summary>
     internal void RenderFallingBlocks(Camera camera, IReadOnlyList<FallingBlock> falling)
     {
@@ -258,20 +263,35 @@ internal sealed class ObjectPasses
 
     internal void DrawFallingBlocks(IReadOnlyList<FallingBlock> falling, in Matrix4x4 viewProj, bool mirror)
     {
-        _owner.WorldShader.Use();
-        _owner.BindEntityTextures(mirror);
-
+        // The mirror's clipped projection makes no frustum to test against, and its list is short already
+        var frustum = new Frustum(viewProj);
+        var half = new Vector3(0.5f);
         foreach (var block in falling)
         {
+            if (!mirror && !frustum.IntersectsAABB(block.Position - half, block.Position + half)) continue;
             var mesh = _owner.BlockCubes.Get(block.BlockId);
             if (mesh == null) continue;
 
             // The cube is centered on its own origin, like the primed TNT above
             var model = Matrix4x4.CreateTranslation(block.Position);
-
-            _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(block.Position));
-            mesh.Render();
+            var light = _owner.LightAt(block.Position);
+            _fallingCubes.Add(mesh, _owner.AtlasTexture, light.Glows, new EntityInstance
+            {
+                Model = model, Mvp = model * viewProj, LightAlpha = new Vector4(light.Sun, light.Block, light.Tint, 1f),
+            });
         }
+        if (_fallingCubes.GroupCount == 0) return;
+
+        _owner.WorldShader.Use();
+        _owner.BindEntityTextures(mirror);
+        _owner.SetInstanced(true);
+        for (var i = 0; i < _fallingCubes.GroupCount; i++)
+        {
+            _owner.SetDrawEmissive(_fallingCubes.StateOf(i).Glows);
+            _fallingCubes.DrawGroup(i, _owner.EntityInstances);
+        }
+        _owner.SetInstanced(false);
+        _fallingCubes.Clear();
     }
 
     /// <summary>
