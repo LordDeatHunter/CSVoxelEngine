@@ -8,7 +8,7 @@ is charged, a smooth ring (96 line segments, like the loading spinner; the only 
 with no target), and the hit marker flashes an X at the connecting-hit sites the hit-stop uses (a
 landed punch, slice or sword swing) and on every swing of a tool that cannot mine the aimed block, fading over `HitMarker.Seconds` (`HitMarkerTests`). At the top of the
 screen the **look-at label** shows the targeted block: its name and a small spinning 3D render of
-it, pushed below the compass or clock strip while one is equipped (`TopStripRenderer.DrawLookLabel` and
+it, pushed below the compass bar and the clock's card (which hangs under the bar with both equipped) (`TopStripRenderer.DrawLookLabel` and
 its `LookLabelTop` over `BlockCubeCache`; a staged block shows the model, and with `stageNames` the name, of the stage its
 cell is in), the name in red while the held item cannot mine
 it, and "Unknown" with a flat dark silhouette until its item has been obtained or the block was studied with the Codex

@@ -100,15 +100,22 @@ public sealed class LookLabelTests
         var compass = TopStripRenderer.LookLabelTop(compass: true, clock: false, coordinates: false);
         var withCoords = TopStripRenderer.LookLabelTop(compass: true, clock: false, coordinates: true);
 
-        // Equipping the compass, or the clock, which shares the strip, pushes the label down;
+        // Equipping the compass or the clock pushes the label down;
         // the compass's coordinates line pushes it further; with neither it takes the free top
         Assert.True(clock > free);
         Assert.True(compass > free);
         Assert.True(withCoords > compass);
 
-        // The compass owns the strip when both are equipped, like the draw itself, and a clock
-        // has no coordinates line to clear
-        Assert.Equal(compass, TopStripRenderer.LookLabelTop(compass: true, clock: true, coordinates: false));
+        // With both equipped the clock's card hangs under the compass and its coordinates, and the label under the card;
+        // a clock alone has no coordinates line to clear
+        foreach (var coordinates in new[] { false, true })
+        {
+            var card = TopStripRenderer.ClockTop(compass: true, coordinates);
+            Assert.True(card > TopStripRenderer.ClockTop(compass: false, coordinates));
+            Assert.True(TopStripRenderer.LookLabelTop(compass: true, clock: true, coordinates) > card);
+            Assert.True(TopStripRenderer.LookLabelTop(compass: true, clock: true, coordinates)
+                > TopStripRenderer.LookLabelTop(compass: true, clock: false, coordinates));
+        }
         Assert.Equal(clock, TopStripRenderer.LookLabelTop(compass: false, clock: true, coordinates: true));
     }
 }

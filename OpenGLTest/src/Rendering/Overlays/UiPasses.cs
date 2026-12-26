@@ -134,7 +134,7 @@ internal sealed class UiPasses
             health > 0 && FrostVignette.IsFrostburned(effectMask));
         _owner.Ui.Frost.Render(window.Size, _frost);
 
-        // The compass and the clock share the top-center strip; the look-at label rides below it
+        // The compass and the clock stack at the top center; the look-at label rides below them
         var hasCompass = camera != null && HasCompassEquipped(inventory);
         var hasClock = camera != null && HasClockEquipped(inventory);
         if (!panelUp && (menu == null || !menu.IsOpen))
@@ -156,8 +156,9 @@ internal sealed class UiPasses
         }
         if (hasCompass)
             _owner.Ui.TopStrip.DrawCompass(camera!.Yaw, camera.Position, map?.Pins ?? [], showCoordinates);
-        else if (hasClock)
-            _owner.Ui.TopStrip.DrawClock(Clock.DayNumber(lightingTime), Clock.Readout(lightingTime));
+        if (hasClock)
+            _owner.Ui.TopStrip.DrawClock(Clock.DayNumber(lightingTime), Clock.Readout(lightingTime),
+                TopStripRenderer.ClockTop(hasCompass, showCoordinates));
         // The minimap stands down while the map screen covers it
         if (map is { } minimap)
         {
