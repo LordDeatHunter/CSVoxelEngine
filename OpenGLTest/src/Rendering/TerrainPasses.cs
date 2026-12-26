@@ -107,9 +107,9 @@ internal sealed class TerrainPasses : IDisposable
         }
 
         zone.Dispose();
-        // Sort by distance (front to back for better z-buffer performance)
+        // The faded-in chunks by distance (front to back for better z-buffer performance), then the ones still fading
         using (TraceRecorder.Zone("world.sort"))
-            _visibleChunks.Sort((a, b) => a.distSq.CompareTo(b.distSq));
+            _visibleChunks.Sort((a, b) => FadeOrder.Compare(a.chunk.IsFadedIn, a.distSq, b.chunk.IsFadedIn, b.distSq));
 
         LastVisibleChunkCount = _visibleChunks.Count;
 
@@ -120,6 +120,7 @@ internal sealed class TerrainPasses : IDisposable
         var eye = camera.RenderEye;
         Span<int> firsts = stackalloc int[ChunkIndexRanges.MaxFacingRuns];
         Span<int> counts = stackalloc int[ChunkIndexRanges.MaxFacingRuns];
+        var solid = 0;
         foreach (var (chunk, _) in _visibleChunks)
         {
             var slice = chunk.OpaqueSlice!.Value;
@@ -130,18 +131,20 @@ internal sealed class TerrainPasses : IDisposable
             for (var r = 0; r < runs; r++)
                 _owner.ChunkDraws.AddRange(slice, firsts[r], counts[r], chunk.WorldMin, alpha, chunk.Occupancy,
                     chunk.Occupancy.MaskOf(firsts[r], counts[r], ranges.SolidEnds));
+            if (chunk.IsFadedIn) solid = _owner.ChunkDraws.PassCount;
         }
 
         zone.Dispose();
         using (TraceRecorder.Zone("world.draw"))
-            DrawOpaqueRun(viewProj);
+            DrawOpaqueRun(viewProj, solid);
     }
 
     // The segment starts of the current opaque run (HizOcclusion.SegmentStarts), reused every frame.
     private readonly int[] _segmentStarts = new int[PostProcessConfig.ChunkOcclusionSplits.Length];
 
     /// <summary>
-    /// Draws the opaque run <see cref="RenderWorld"/> just added, front to back. With the occlusion
+    /// Draws the opaque run <see cref="RenderWorld"/> just added, front to back: its first <paramref name="solid"/>
+    /// commands without blending (<see cref="DrawFaded"/>), then the chunks still fading in. With the occlusion
     /// cull on it is drawn in segments (<see cref="PostProcessConfig.ChunkOcclusionSplits"/>): after
     /// each one <see cref="ChunkOcclusionCuller.Cull"/> builds a max-depth pyramid from the LOD and the
     /// segments drawn so far and zeroes, in place, every later command whose chunk lies strictly behind
@@ -149,14 +152,14 @@ internal sealed class TerrainPasses : IDisposable
     /// pixel-identical to the single multi-draw (see <see cref="HizOcclusion"/>); the culls only spare
     /// the GPU the vertices and the depth-rejected fragments of hidden chunks.
     /// </summary>
-    private void DrawOpaqueRun(in Matrix4x4 viewProj)
+    private void DrawOpaqueRun(in Matrix4x4 viewProj, int solid)
     {
         var program = _owner.OpaqueChunks;
         var draws = _owner.ChunkDraws;
         var vao = _owner.OpaqueChunkGeometry.Vao;
         var count = draws.PassCount;
         var splits = PostProcessConfig.ChunkOcclusionCullEnabled
-            ? HizOcclusion.SegmentStarts(count, PostProcessConfig.ChunkOcclusionSplits, _segmentStarts)
+            ? HizOcclusion.SegmentStarts(solid, PostProcessConfig.ChunkOcclusionSplits, _segmentStarts)
             : 0;
 
         // Back faces culled: every chunk face is wound to look out of its block (a flat model plane is
@@ -164,6 +167,7 @@ internal sealed class TerrainPasses : IDisposable
         // from behind. The camera pass only: the mirror flips the winding and the shadow depth keeps both.
         _gl.Enable(EnableCap.CullFace);
         _gl.CullFace(TriangleFace.Back);
+        _gl.Disable(EnableCap.Blend);
         var start = 0;
         for (var s = 0; s < splits; s++)
         {
@@ -177,8 +181,20 @@ internal sealed class TerrainPasses : IDisposable
             start = next;
         }
 
-        program.DrawRange(draws, vao, start, count - start);
+        DrawFaded(vao, start, solid);
         _gl.Disable(EnableCap.CullFace);
+    }
+
+    /// <summary>Draws the rest of an opaque pass from command <paramref name="start"/>: up to <paramref name="solid"/>
+    /// without blending, the fading ones after it with. A faded-in fragment has an alpha of exactly 1, so blending it
+    /// gives the same picture, but a tile-based GPU (Apple's) then shades every hidden fragment below it too.</summary>
+    private void DrawFaded(uint vao, int start, int solid)
+    {
+        var draws = _owner.ChunkDraws;
+        _gl.Disable(EnableCap.Blend);
+        _owner.OpaqueChunks.DrawRange(draws, vao, start, solid - start);
+        _gl.Enable(EnableCap.Blend);
+        _owner.OpaqueChunks.DrawRange(draws, vao, solid, draws.PassCount - solid);
     }
 
     // Reused across frames, like _visibleChunks / _visibleRegions
@@ -401,17 +417,21 @@ internal sealed class TerrainPasses : IDisposable
             runs += region.OpaqueRuns.Count;
         }
 
-        // Front to back (LodRegion.CompareOpaqueDraw); this is also the glMultiDrawElementsIndirect submission order
-        _visibleRegions.Sort((a, b) => LodRegion.CompareOpaqueDraw(a.distSq, b.distSq));
+        // Front to back, the fading ones last; this is also the glMultiDrawElementsIndirect submission order
+        _visibleRegions.Sort((a, b) => FadeOrder.Compare(a.region.IsFadedIn, a.distSq, b.region.IsFadedIn, b.distSq));
 
         _owner.ChunkDraws.BeginPass(runs);
+        var solid = 0;
         foreach (var (region, _) in _visibleRegions)
+        {
             region.AddOpaqueDraws(_owner.ChunkDraws, region.FadeAlpha);
+            if (region.IsFadedIn) solid = _owner.ChunkDraws.PassCount;
+        }
 
         // The opaque chunk program's uAlphaCutoff is LightingConfig.AlphaCutoff for good (RenderManager.InitChunkProgram)
         _gl.Enable(EnableCap.CullFace);
         _gl.CullFace(TriangleFace.Back);
-        _owner.OpaqueChunks.Draw(_owner.ChunkDraws, _owner.LodGeometry.Vao);
+        DrawFaded(_owner.LodGeometry.Vao, 0, solid);
         _gl.Disable(EnableCap.CullFace);
     }
 

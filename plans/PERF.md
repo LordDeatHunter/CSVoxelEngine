@@ -141,6 +141,27 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-26 OpenGL against Vulkan on macOS (laptop, branch macos-vulkan)
+
+Apple M3 Pro (36 GB, macOS 26.7), a 1920x1080 window, saved settings (Custom, Render Scale 50%), VSync off, `VOXEL_TIME=147`, 3 interleaved
+rounds, before the blending change below. OpenGL is Mesa's Zink over KosmicKrisp with a patched GLFW, since macOS has no 4.6 of its own.
+
+| phase | OpenGL (Zink) fps | KosmicKrisp 26.3.3 fps | MoltenVK 1.4.2 fps | MoltenVK, Retina 3840x2160 output, fps |
+|---|---|---|---|---|
+| settled above spawn | 85 | 58 | 124 | 92 |
+| sprint flight, streaming | 77 | 57 | 106 | 81 |
+| caves | 117 | 109 | 240 | 228 |
+
+- **Opaque terrain without blending** (`FadeOrder`), MoltenVK, Retina output, build against build, 3 interleaved rounds: settled 10.91 -> 10.04 ms
+  (-0.87 +-0.53, 92 -> 100 fps), flying 12.28 -> 11.32 ms (-0.96 +-0.68, 81 -> 88 fps), caves within noise. In-process arms agree (settled -0.87
+  +-0.12). The gain is `worldPass` standing (6.52 -> 5.66) and `lodPass` flying (3.82 -> 2.53). A tile-based GPU cannot skip the hidden fragments
+  under a blended draw. Not measured on a desktop card.
+- *Ruled out there* (arms, all within +-0.12 ms): not loading the window's old color and depth, readying the shadow map before the scene
+  pass, folding the frame's clears into the first scene pass. Splitting the scene pass is cheap on this GPU.
+- The Hi-Z occlusion cull pays there too: without it +1.09 ms a frame.
+- *Ceiling, not built*: the opaque chunk shader without any `discard` (wrong picture: filled leaf holes) takes another ~1.0 ms off `worldPass` (one run each).
+  Getting part of it needs the solid quads drawn by a program of their own.
+
 #### 2026-12-25 OpenGL against Vulkan (dev desktop, branch vulkan-backend)
 
 RTX 3070 (driver 621.47), i5-12600KF, 1920x1080, High, VSync off, `VOXEL_TIME=147`, Release on .NET 10, `tools/perf-bench.py`, 4 interleaved

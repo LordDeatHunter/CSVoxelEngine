@@ -72,7 +72,8 @@ public sealed class MenuTextFitTests
     {
         var scale = Support.UiFonts.HeadScale;
         var restart = RestartPrompt.For(RendererKind.Vulkan, RendererKind.OpenGl, false)!.Title;
-        foreach (var question in new[] { "Delete this world?", "Delete this server?", restart, RestartPrompt.Unavailable("").Title })
+        foreach (var question in new[] { "Delete this world?", "Delete this server?", restart,
+                     RestartPrompt.Unavailable(RendererKind.Vulkan, "").Title, RestartPrompt.Unavailable(RendererKind.OpenGl, "").Title })
             Assert.True(Support.UiFonts.DisplayWidth(question, scale) <= MainMenuLayout.ConfirmBoxSize.X - 64f, question);
     }
 

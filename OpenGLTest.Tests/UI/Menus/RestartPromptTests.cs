@@ -36,7 +36,7 @@ public sealed class RestartPromptTests
     [Fact]
     public void AMachineWithoutVulkanIsNotOfferedARestart()
     {
-        var view = new SettingsMenuView { Prompt = RestartPrompt.Unavailable("no driver") };
+        var view = new SettingsMenuView { Prompt = RestartPrompt.Unavailable(RendererKind.Vulkan, "no driver") };
 
         Assert.Equal(SettingsHitKind.DismissPrompt,
             SettingsLayout.HitAt(RestartPromptLayout.DismissButton(Screen, false).Center, Screen, view).Kind);

@@ -520,10 +520,13 @@ and the LOD cover still counts every meshed chunk. `PostProcessConfig.ChunkCaveC
 `LEQUAL` test: a grass side is a dirt quad with its overlay at the same depth, which a strict test drops. Only a stream-in fade
 blends with what lies behind it: with a chunk fading (`ChunkManager.AnyFading`) the order is sky, LOD, chunks, and with only a LOD
 region fading (`LodManager.AnyFading`) chunks, sky, LOD. A new blend in the opaque pass has to join those conditions.
+Within the chunk and the LOD pass, what has faded in is drawn first with blending off and the fading rest after it with blending on
+(`FadeOrder`, `TerrainPasses.DrawFaded`): an alpha of 1 blends to the same picture, but a tile-based GPU (Apple's) cannot skip the
+hidden fragments under a blended draw. So a fading chunk blends over the faded-in terrain behind it, not over the sky.
 
 **Opaque occlusion cull (PERF_TODO F9).** The camera's opaque pass (`TerrainPasses.RenderWorld`)
 adds its whole front-to-back run in one `BeginPass` but draws it as consecutive
-`ChunkDrawBatch.DrawRange` segments, split at the shares of the run in
+`ChunkDrawBatch.DrawRange` segments, split at the shares of the run's faded-in part in
 `PostProcessConfig.ChunkOcclusionSplits` (`HizOcclusion.SegmentStarts`). At each split
 `ChunkOcclusionCuller.Cull` builds a half-resolution max-depth pyramid (R32F, its storage padded to a power of
 two, only the texels covering the frame written, four levels a dispatch; `hiz-build-compute.glsl`, twin `HizPyramid`) from the HDR depth the LOD and the earlier segments

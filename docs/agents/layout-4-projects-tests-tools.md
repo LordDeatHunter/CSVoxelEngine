@@ -164,7 +164,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   scythe resets the stage and drops the yield, a crop pops with its farmland, cotton picking
   Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials; Vulkan/: every
                                #   shader file compiles for Vulkan, every GL call has its counterpart, uniform writes,
-                               #   the pipelines remembered between runs
+                               #   the pipelines remembered between runs, which GPU and driver is taken (VulkanDeviceTests)
   Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), a wide trunk's row (ChopRowTests), what a held
                                #   button works on with mobs about (MiningHoldTests), combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
@@ -277,7 +277,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue; the spell
                                #   circles' learn, bind, discover and selfcast requirements and the shipped path to a first cast (QuestCircleTests)
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
-                               #   the Hi-Z occlusion twins (HizOcclusionTests), the Auto render scale (AutoRenderScaleTests)
+                               #   the Hi-Z occlusion twins (HizOcclusionTests), the Auto render scale (AutoRenderScaleTests),
+                               #   fading terrain drawn last (FadeOrderTests)
     Atmosphere/                # cloud copies, cover, interior and shadow
     Geometry/                  # the geometry allocator and the LOD pool; every block meshes to quads in order (QuadIndicesTests); the mesh list pool's threading and cap (MeshBufferPoolTests); the geometry-layout probe; the block pop is its cell's chunk mesh
     Actors/                    # an alembic's drawn gas easing: snap on first sight, frame-rate independent, linear blend (GasLayerEaseTests)

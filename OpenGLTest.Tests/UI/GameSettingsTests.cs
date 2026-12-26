@@ -28,7 +28,8 @@ public sealed class GameSettingsTests
             GameSettings.ShadowQuality = ShadowQualities.Medium;
             GameSettings.RenderScale = RenderScales.Auto;
             GameSettings.HideBodyInFirstPerson = true;
-            GameSettings.Renderer = RendererKind.Vulkan;
+            var otherRenderer = RendererChoice.Default == RendererKind.Vulkan ? RendererKind.OpenGl : RendererKind.Vulkan;
+            GameSettings.Renderer = otherRenderer;
             GameSettings.Save(path);
 
             GameSettings.ResetToDefaults();
@@ -36,7 +37,7 @@ public sealed class GameSettingsTests
             GameSettings.Load(path);
 
             Assert.Equal(3.5f, GameSettings.WaterWaves);
-            Assert.Equal(RendererKind.Vulkan, GameSettings.Renderer);
+            Assert.Equal(otherRenderer, GameSettings.Renderer);
             Assert.Equal(!LightingConfig.ShadowsEnabled, GameSettings.Shadows);
             Assert.Equal(1.25f, GameSettings.SunGlow);
             Assert.Equal(0, GameSettings.ResolutionIndex);

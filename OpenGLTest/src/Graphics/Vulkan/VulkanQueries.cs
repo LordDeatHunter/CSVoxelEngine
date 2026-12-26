@@ -89,7 +89,9 @@ internal sealed unsafe class VulkanQueries : IDisposable
         _stream.Wait(query.Serial);
         var start = Read(query.Start);
         if (!query.Timer) return start != 0 ? 1ul : 0ul;
-        return (ulong)((Read(query.End) - start) * (double)_device.Properties.Limits.TimestampPeriod);
+        // Metal drivers can report a pair out of order, or a time that was never written
+        var end = Read(query.End);
+        return start == 0 || end <= start ? 0 : (ulong)((end - start) * (double)_device.Properties.Limits.TimestampPeriod);
     }
 
     private ulong Read((QueryPool Pool, uint Index) slot)

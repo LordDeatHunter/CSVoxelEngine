@@ -128,12 +128,6 @@ public class LodRegion : IDisposable
     /// <summary>Whether any fluid group of this region draws now.</summary>
     public bool DrawsWater => WaterSlice != null && WaterRuns.Count > 0;
 
-    /// <summary>
-    /// Draw order for the opaque LOD pass: front to back, so the depth test rejects the most. Levels never overlap
-    /// (each chunk volume draws from exactly one), so the level does not matter.
-    /// </summary>
-    public static int CompareOpaqueDraw(float distSqA, float distSqB) => distSqA.CompareTo(distSqB);
-
     /// <summary>Draw order for the LOD fluid sheets: back to front, as blending needs.</summary>
     public static int CompareWaterDraw(float distSqA, float distSqB) => distSqB.CompareTo(distSqA);
 
