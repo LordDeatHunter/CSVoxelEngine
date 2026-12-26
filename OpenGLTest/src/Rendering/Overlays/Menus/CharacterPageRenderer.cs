@@ -17,8 +17,8 @@ namespace VoxelEngine.Rendering.Overlays.Menus;
 
 /// <summary>
 /// The main menu's character page (<see cref="CharacterView"/>), laid out by <see cref="CharacterLayout"/>: the character on
-/// a block of grass, breathing as the player does in the world, and beside it the tabs, the open tab's tiles, each with its
-/// option on the character, the color picker and the buttons. Render thread only.
+/// a block of grass, breathing as the player does in the world, and beside it the tabs, the open tab's choices and tiles, each with
+/// its option on the character, the color picker and the buttons. Render thread only.
 /// </summary>
 internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
 {
@@ -60,6 +60,7 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
         DrawPreview(view, screen);
         foreach (var category in CharacterCategories.All)
             ui.Bevel.Chip(CharacterLayout.Tab(category, screen), CharacterCategories.Label(category), category == view.Category);
+        DrawChoices(view, screen);
         DrawTiles(view, screen);
         DrawPicker(view, screen, time);
         DrawButtons(view, screen);
@@ -93,10 +94,29 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
     private static readonly Rgba WellTop = new(38, 46, 54);
     private static readonly Rgba WellBottom = new(18, 21, 24);
 
+    private void DrawChoices(CharacterView view, Vector2 screen)
+    {
+        var choices = CharacterChoices.Of(view.Category, view.Draft);
+        for (var row = 0; row < choices.Count; row++)
+        {
+            var choice = choices[row];
+            if (choice.Heading is { } heading)
+            {
+                var at = CharacterLayout.ChoiceHeading(row, screen);
+                ui.Bevel.SectionHeader(heading, at.X, at.Y, null);
+            }
+            for (var i = 0; i < choice.Labels.Length; i++)
+                ui.Bevel.Chip(CharacterLayout.Choice(choice, row, i, screen), choice.Labels[i], i == choice.Picked);
+        }
+        if (CharacterChoices.Note(view.Category, view.Draft) is not { } note) return;
+        using var _ = ui.UseFont(UiFont.Body);
+        ui.DrawTextMiddle(note, CharacterLayout.Note(view, screen), ui.CountScale, TextDim);
+    }
+
     private void DrawTiles(CharacterView view, Vector2 screen)
     {
-        ui.Bevel.Inset(CharacterLayout.Well(screen));
-        var list = CharacterLayout.List(view.Options.Count, screen);
+        ui.Bevel.Inset(CharacterLayout.Well(view, screen));
+        var list = CharacterLayout.List(view, screen);
         var offset = list.Clamp(view.Scroll.Shown);
         var (firstRow, endRow) = list.VisibleRows(offset);
         var first = firstRow * CharacterLayout.Columns;
@@ -118,12 +138,12 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
 
         if (Figures != null)
         {
-            var shot = FigureShot.Tile(view.Category);
+            var shot = FigureShot.Tile(view.Category, view.Draft);
             for (var i = first; i < end; i++)
                 if (_tiles.Of(Figures, i) is { } figure)
                     _figure.Draw(Figures, figure, _still, shot, CharacterLayout.TileFigure(CharacterLayout.Tile(i, list, offset)), list.View);
         }
-        ui.Bevel.Scroll(list.View, CharacterLayout.ScrollTrack(screen), list.ContentHeight, list.View.Size.Y, offset, Bevels.Inset.FillBottom);
+        ui.Bevel.Scroll(list.View, CharacterLayout.ScrollTrack(view, screen), list.ContentHeight, list.View.Size.Y, offset, Bevels.Inset.FillBottom);
     }
 
     // A tile without its figure: lit under the pointer, ringed when the character wears it, its name along the bottom
@@ -152,12 +172,37 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
     private void DrawPicker(CharacterView view, Vector2 screen, float time)
     {
         var card = CharacterLayout.PickerCard(screen);
+        if (view.Part is not { } part || CharacterLayout.Picker(view, screen) is not { } picker)
+        {
+            DrawNoColor(view, screen);
+            return;
+        }
         ui.Bevel.Card(card);
-        ui.Bevel.SectionHeader(CharacterLayout.PickerHeading(view.Category), card.Left + Space.Lg,
-            CharacterLayout.PickerHeadingY(screen), null);
-        var part = CharacterCategories.ColorOf(view.Category);
-        _picker.Draw(CharacterLayout.Picker(part, screen), view.Picker, LookStyles.ColorOf(view.Saved, part),
+        var parts = view.Parts;
+        if (parts.AreTwo)
+        {
+            ui.Bevel.Chip(CharacterLayout.PartTab(0, screen), CharacterCategories.Label(view.Category), part == parts.Main);
+            ui.Bevel.Chip(CharacterLayout.PartTab(1, screen), parts.AccentLabel, part == parts.Accent);
+        }
+        else
+        {
+            ui.Bevel.SectionHeader(CharacterLayout.PickerHeading(view.Category), card.Left + Space.Lg,
+                CharacterLayout.PickerHeadingY(screen), null);
+        }
+        _picker.Draw(picker, view.Picker, view.ColorBefore(part),
             [.. ColorPresets.Of(part).Select(preset => preset.Color)], view.HexFocused, time);
+        if (view.OffersDefault)
+            ui.Bevel.Button(CharacterLayout.DefaultButton(screen), CharacterLayout.DefaultLabel, !view.InOwnColors().Equals(view.Draft),
+                SlotBorderColor);
+    }
+
+    private void DrawNoColor(CharacterView view, Vector2 screen)
+    {
+        ui.Bevel.Card(CharacterLayout.NoColorCard(screen));
+        ui.Bevel.SectionHeader(CharacterLayout.NoColorHeading, CharacterLayout.NoColorCard(screen).Left + Space.Lg,
+            CharacterLayout.PickerHeadingY(screen), null);
+        using var _ = ui.UseFont(UiFont.Body);
+        ui.TextBlocks.Draw(CharacterLayout.NoColorNote(view.Category), CharacterLayout.NoColorText(screen), ui.CountScale, TextDim);
     }
 
     private void DrawButtons(CharacterView view, Vector2 screen)

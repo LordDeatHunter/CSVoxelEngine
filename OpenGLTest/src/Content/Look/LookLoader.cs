@@ -70,9 +70,11 @@ internal static class LookLoader
             throw new InvalidOperationException($"'{path}': {slot} art has no accent.");
         if (definition.OneEye && slot != LookSlot.Eyewear)
             throw new InvalidOperationException($"'{path}': only eyewear is worn on one eye.");
-        return new LookStyle(slot, id, definition.Name, definition.Order,
-            definition.Paint ? ReadImage(art + ".png") : null, definition.Model ? ReadModel(art + ".bbmodel") : null)
+        var paint = definition.Paint ? ReadImage(art + ".png") : null;
+        var model = definition.Model ? ReadModel(art + ".bbmodel") : null;
+        return new LookStyle(slot, id, definition.Name, definition.Order, paint, model)
         {
+            TakesColor = LookTint.TakesColor(paint?.Pixels) || LookTint.TakesColor(model?.TexturePixels),
             Color = ReadColor(definition.Color, path),
             Accent = ReadColor(definition.Accent, path),
             AccentName = definition.AccentName,

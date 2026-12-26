@@ -674,12 +674,15 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         BackdropImage.cs       # GL-free snapshot work: shrink (box average) for saving, the menu's shrink and blur, the
                                #   loading screen's lighter blur; an older pre-blurred snapshot passes through
         Character/             # the main menu's character page, GL-free (namespace VoxelEngine.UI.Menus.Character)
-          CharacterCategory.cs, CharacterCategories.cs # the tabs, and each one's name, slot, color and options
+          CharacterCategory.cs, CharacterCategories.cs # the tabs in their two rows, and each one's name, slot, options and tiles' look
+          CharacterChoice.cs, CharacterChoices.cs # the rows of buttons over the tiles: body type, bust, which eye; the hidden-socks line
+          CharacterParts.cs    # which colors a tab edits with the style worn: the piece's, its accent's, both or none
+          PieceColors.cs       # the colors given to each piece during a visit, which come back with it
           CharacterOption.cs   # one tile: a style of a slot, or a color
           CharacterView.cs     # the page's state: tab, saved look and draft, picker, scroll, turntable, popup
           CharacterController.cs # its rules: edits, drags, SAVE / RESET / RANDOMIZE / BACK
           CharacterLayout.cs   # its geometry + HitAt; CharacterHit.cs and CharacterHitKind.cs are what it answers
-          ColorPreset.cs, ColorPresets.cs # the ready-made colors: skin tones, eyes, hair, cloth
+          ColorPreset.cs, ColorPresets.cs # the ready-made colors: skin tones, eyes, hair, lips, cloth
           FigureShot.cs        # how a character is framed: what is in the middle, how much shows, how it is turned
           RandomLook.cs        # RANDOMIZE's character
           Turntable.cs         # the preview's turn and zoom

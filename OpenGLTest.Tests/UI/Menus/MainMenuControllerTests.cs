@@ -58,6 +58,7 @@ public sealed class MainMenuControllerTests : IDisposable
         controller.Click(Hit(MainMenuHitKind.Character));
         Assert.Equal(MainMenuPage.Character, controller.View.Page);
         Assert.Equal(saved, controller.View.Character.Draft);
+        controller.Character.Show(CharacterCategory.Hair);
 
         // Typing reaches the hex field only while it has the keyboard, and Enter gives it back
         controller.Type('F');

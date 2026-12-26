@@ -5,17 +5,33 @@ using VoxelEngine.Player.Look;
 
 namespace VoxelEngine.UI.Menus.Character;
 
-/// <summary>What each tab of the character page edits: its name, its style slot (the skin has none), its color and
-/// what its tiles offer. GL-free.</summary>
+/// <summary>What each tab of the character page edits: its name, its style slot (the body has none) and what its tiles offer.
+/// GL-free.</summary>
 public static class CharacterCategories
 {
+    /// <summary>The tabs row by row: the body and the head over what is worn.</summary>
+    public static readonly CharacterCategory[][] Rows =
+    [
+        [
+            CharacterCategory.Body, CharacterCategory.Hair, CharacterCategory.FacialHair, CharacterCategory.Eyes,
+            CharacterCategory.Nose, CharacterCategory.Mouth, CharacterCategory.Ears,
+        ],
+        [
+            CharacterCategory.Eyewear, CharacterCategory.Shirt, CharacterCategory.Waist, CharacterCategory.Pants,
+            CharacterCategory.Socks, CharacterCategory.Shoes,
+        ],
+    ];
+
     public static readonly CharacterCategory[] All = Enum.GetValues<CharacterCategory>();
+
+    // What leaves the legs bare enough to judge a sock by, the barest first
+    private static readonly string[] BareLegs = ["underwear", "shorts"];
 
     public static string Label(CharacterCategory category) => category switch
     {
+        CharacterCategory.Body => "BODY",
         CharacterCategory.Hair => "HAIR",
         CharacterCategory.FacialHair => "FACIAL HAIR",
-        CharacterCategory.Skin => "SKIN",
         CharacterCategory.Eyes => "EYES",
         CharacterCategory.Nose => "NOSE",
         CharacterCategory.Mouth => "MOUTH",
@@ -28,7 +44,7 @@ public static class CharacterCategories
         _ => "SHOES",
     };
 
-    /// <summary>The slot whose styles the category picks from; null for one that is only a color.</summary>
+    /// <summary>The slot whose styles the category picks from; null for the body, whose tiles are skin tones.</summary>
     public static LookSlot? SlotOf(CharacterCategory category) => category switch
     {
         CharacterCategory.Hair => LookSlot.Hair,
@@ -46,16 +62,27 @@ public static class CharacterCategories
         _ => null,
     };
 
-    public static LookColor ColorOf(CharacterCategory category) => category switch
+    /// <summary>The category's tiles for a body of <paramref name="body"/>'s type: every style of its slot, under the name it has
+    /// on that body, or every skin tone.</summary>
+    public static IReadOnlyList<CharacterOption> OptionsOf(CharacterCategory category, BodyType body) => SlotOf(category) is { } slot
+        ? [.. LookStyles.In(slot).Select(style => new CharacterOption(NameOn(style, body), slot, style.Id, default, default))]
+        : [.. ColorPresets.Of(LookColor.Skin).Select(preset =>
+            new CharacterOption(preset.Name, null, null, LookColor.Skin, preset.Color))];
+
+    private static string NameOn(LookStyle style, BodyType body) =>
+        body == BodyType.Female && style.Female is { } female ? female.Name : style.Name;
+
+    /// <summary><paramref name="look"/> without what hides the category's part, as its tiles show it: eyes and noses without
+    /// eyewear, a mouth without a beard, ears under short hair, and socks on legs without long pants or shoes.</summary>
+    public static PlayerLook ForTiles(CharacterCategory category, PlayerLook look) => category switch
     {
-        CharacterCategory.Skin => LookColor.Skin,
-        CharacterCategory.Eyes => LookColor.Eyes,
-        _ => LookColors.MainOf(SlotOf(category)!.Value),
+        CharacterCategory.Eyes or CharacterCategory.Nose => look.With(LookSlot.Eyewear, "none"),
+        CharacterCategory.Mouth => look.With(LookSlot.Beard, "none").With(LookSlot.Eyewear, "none"),
+        CharacterCategory.Ears => look.With(LookSlot.Hair, "buzz_cut").With(LookSlot.Eyewear, "none"),
+        CharacterCategory.Socks => look.With(LookSlot.Pants, FirstLoaded(LookSlot.Pants, BareLegs)).With(LookSlot.Shoes, "none"),
+        _ => look,
     };
 
-    /// <summary>The category's tiles: every style of its slot, or every preset of a category that is only a color.</summary>
-    public static IReadOnlyList<CharacterOption> OptionsOf(CharacterCategory category) => SlotOf(category) is { } slot
-        ? [.. LookStyles.In(slot).Select(style => new CharacterOption(style.Name, slot, style.Id, default, default))]
-        : [.. ColorPresets.Of(ColorOf(category)).Select(preset =>
-            new CharacterOption(preset.Name, null, null, ColorOf(category), preset.Color))];
+    private static string FirstLoaded(LookSlot slot, string[] ids) =>
+        ids.First(id => LookStyles.In(slot).Any(style => style.Id == id));
 }
