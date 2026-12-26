@@ -5,7 +5,7 @@ using VoxelEngine.Player.Look;
 namespace VoxelEngine.UI.Menus.Character;
 
 /// <summary>The ready-made colors of each part of a character: skin tones from very light to very deep, eye colors, hair
-/// from black over the browns and blonds to white and a few dyes, and cloth. The default look is made of them.</summary>
+/// from black over the browns and blonds to white and a few dyes, lips, and cloth. The default look is made of them.</summary>
 public static class ColorPresets
 {
     private static readonly ColorPreset[] Skin =
@@ -34,6 +34,13 @@ public static class ColorPresets
         new("Pink", new(0xD8, 0x70, 0x9C)), new("Violet", new(0x7A, 0x4A, 0xB0)), new("Crimson", new(0xA8, 0x2A, 0x38)),
     ];
 
+    private static readonly ColorPreset[] Lips =
+    [
+        new("Nude", new(0xC8, 0x8A, 0x70)), new("Peach", new(0xE0, 0x8E, 0x78)), new("Rose", new(0xC8, 0x6A, 0x70)),
+        new("Pink", new(0xDC, 0x78, 0x98)), new("Coral", new(0xD8, 0x5C, 0x4C)), new("Red", new(0xB0, 0x2C, 0x34)),
+        new("Berry", new(0x8A, 0x2C, 0x4C)), new("Brown", new(0x84, 0x4C, 0x3C)), new("Plum", new(0x54, 0x2A, 0x48)),
+    ];
+
     private static readonly ColorPreset[] Cloth =
     [
         new("White", new(0xED, 0xEA, 0xE2)), new("Gray", new(0x8C, 0x8F, 0x96)), new("Slate", new(0x5A, 0x5E, 0x68)),
@@ -49,6 +56,7 @@ public static class ColorPresets
         LookColor.Skin => Skin,
         LookColor.Eyes => Eyes,
         LookColor.Hair or LookColor.Beard => Hair,
+        LookColor.Mouth => Lips,
         _ => Cloth,
     };
 }

@@ -7,7 +7,7 @@ using VoxelEngine.UI.Widgets;
 namespace VoxelEngine.UI.Menus.Character;
 
 /// <summary>
-/// The rules of the main menu's character page, GL-free: the tabs, picking a style or a color, the drags over the preview,
+/// The rules of the main menu's character page, GL-free: the tabs, picking a style, a color or a build, the drags over the preview,
 /// the picker and the scrollbar, and what the four buttons do. An edit changes only the draft; SAVE hands it to
 /// <paramref name="save"/>, and leaving with changes asks first. Main thread only.
 /// </summary>
@@ -24,17 +24,19 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
     public void Open()
     {
         view.Saved = view.Draft = saved();
+        view.Pieces.Clear();
         view.IsConfirming = false;
         view.Drag = CharacterHitKind.None;
-        Show(CharacterCategory.Hair);
-        view.Turntable.Rest(FigureShot.Tile(view.Category).Focus);
+        Show(CharacterCategories.All[0]);
+        view.Turntable.Rest(FigureShot.Tile(view.Category, view.Draft).Focus);
     }
 
     /// <summary>Opens a tab, its tiles from the top.</summary>
     public void Show(CharacterCategory category)
     {
         view.Category = category;
-        view.Options = CharacterCategories.OptionsOf(category);
+        view.Options = CharacterCategories.OptionsOf(category, view.Draft.Body);
+        view.WantsAccent = false;
         view.Scroll.JumpTo(0f);
         view.HexFocused = false;
         ShowColor();
@@ -51,18 +53,29 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
                 Show((CharacterCategory)hit.Index);
                 return false;
             case CharacterHitKind.Tile when hit.Index >= 0 && hit.Index < view.Options.Count:
-                Pick(view.Options[hit.Index]);
+                view.Pieces.Remember(view.Draft);
+                Change(view.With(view.Options[hit.Index]));
+                return false;
+            case CharacterHitKind.BodyType or CharacterHitKind.Bust or CharacterHitKind.EyewearSide:
+                Change(CharacterChoices.On(view.Draft, hit.Kind, hit.Index));
+                return false;
+            case CharacterHitKind.Part:
+                view.WantsAccent = hit.Index == 1;
+                ShowColor();
+                return false;
+            case CharacterHitKind.DefaultColor:
+                Change(view.InOwnColors());
                 return false;
             case CharacterHitKind.Picker:
                 ClickPicker(hit);
                 return false;
             case CharacterHitKind.Randomize:
-                view.Draft = RandomLook.Pick(random, view.Draft);
-                ShowColor();
+                view.Pieces.Remember(view.Draft);
+                Change(RandomLook.Pick(random, view.Draft));
                 return false;
             case CharacterHitKind.Reset:
-                view.Draft = PlayerLook.Default;
-                ShowColor();
+                view.Pieces.Clear();
+                Change(PlayerLook.Default);
                 return false;
             case CharacterHitKind.Save:
                 Save();
@@ -114,7 +127,8 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
         };
         // Held still, it stops turning already
         if (view.Drag == CharacterHitKind.Preview) view.Turntable.Turn(Vector2.Zero);
-        if (view.Drag == CharacterHitKind.Picker) view.Picker.Press(hit.Part, Picker(screen), point);
+        if (view.Drag == CharacterHitKind.Picker && CharacterLayout.Picker(view, screen) is { } picker)
+            view.Picker.Press(hit.Part, picker, point);
         if (view.Drag == CharacterHitKind.Scrollbar) GrabThumb(point, screen);
         DragTo(point, screen);
     }
@@ -128,13 +142,13 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
                 view.Turntable.Turn(point - _dragFrom);
                 _dragFrom = point;
                 break;
-            case CharacterHitKind.Picker:
-                view.Picker.DragTo(Picker(screen), point);
+            case CharacterHitKind.Picker when CharacterLayout.Picker(view, screen) is { } picker:
+                view.Picker.DragTo(picker, point);
                 Paint(view.Picker.Color);
                 break;
             case CharacterHitKind.Scrollbar:
-                var list = CharacterLayout.List(view.Options.Count, screen);
-                var track = CharacterLayout.ScrollTrack(screen);
+                var list = CharacterLayout.List(view, screen);
+                var track = CharacterLayout.ScrollTrack(view, screen);
                 view.Scroll.JumpTo(ScrollList.OffsetForThumbStart(point.Y - _dragFrom.Y - track.Top, track.Size.Y,
                     list.ContentHeight, list.View.Size.Y, UiConfig.ScrollThumbMinLength));
                 break;
@@ -155,13 +169,13 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
     {
         if (view.IsConfirming) return;
         if (CharacterLayout.Preview(screen).Contains(point)) view.Turntable.ZoomBy(notches);
-        else if (CharacterLayout.IsOverList(point, screen)) Scroll(-notches * CharacterLayout.WheelStepRows, screen);
+        else if (CharacterLayout.IsOverList(point, view, screen)) Scroll(-notches * CharacterLayout.WheelStepRows, screen);
     }
 
     /// <summary>Scrolls the tiles by <paramref name="rows"/>, held at the list's ends.</summary>
     public void Scroll(float rows, Vector2 screen)
     {
-        var list = CharacterLayout.List(view.Options.Count, screen);
+        var list = CharacterLayout.List(view, screen);
         view.Scroll.EaseTo(list.Clamp(view.Scroll.Target + rows * list.RowHeight));
     }
 
@@ -179,16 +193,13 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
         view.Picker.ShowHex();
     }
 
-    private ColorPickerLayout Picker(Vector2 screen) =>
-        CharacterLayout.Picker(CharacterCategories.ColorOf(view.Category), screen);
-
     private void ClickPicker(CharacterHit hit)
     {
-        var part = CharacterCategories.ColorOf(view.Category);
+        if (view.Part is not { } part) return;
         switch (hit.Part)
         {
             case ColorPickerPart.Before:
-                Paint(LookStyles.ColorOf(view.Saved, part));
+                Paint(view.PickedBefore(part));
                 break;
             case ColorPickerPart.Preset:
                 Paint(ColorPresets.Of(part)[hit.Index].Color);
@@ -199,27 +210,31 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
         ShowColor();
     }
 
-    private void Pick(CharacterOption option)
+    // Another look, with the picker on the color it gives the open tab's part. A style may have another name on another body
+    private void Change(PlayerLook look)
     {
-        if (option.Slot == null)
-        {
-            Paint(option.Color);
-            ShowColor();
-            return;
-        }
-        view.Draft = option.On(view.Draft);
+        var otherBody = look.Body != view.Draft.Body;
+        view.Draft = look;
+        if (otherBody && CharacterCategories.SlotOf(view.Category) != null)
+            view.Options = CharacterCategories.OptionsOf(view.Category, look.Body);
+        ShowColor();
     }
 
-    // The open tab's part in a new color. A beard in the hair's color follows it, until it is given one of its own
-    private void Paint(Rgba color)
+    // The edited part in a new color, or with null in the piece's own; picking exactly that one is the same. A beard in the
+    // hair's color follows it, until it is given one of its own
+    private void Paint(Rgba? color)
     {
-        var part = CharacterCategories.ColorOf(view.Category);
+        if (view.Part is not { } part) return;
+        if (CharacterParts.HasOwnColor(part) && color == LookStyles.ColorOf(view.Draft.With(part, null), part)) color = null;
         var beardFollows = part == LookColor.Hair && view.Draft.Picked(LookColor.Beard) == view.Draft.Picked(LookColor.Hair);
         view.Draft = view.Draft.With(part, color);
         if (beardFollows) view.Draft = view.Draft.With(LookColor.Beard, color);
     }
 
-    private void ShowColor() => view.Picker.Set(LookStyles.ColorOf(view.Draft, CharacterCategories.ColorOf(view.Category)));
+    private void ShowColor()
+    {
+        if (view.Part is { } part) view.Picker.Set(LookStyles.ColorOf(view.Draft, part));
+    }
 
     private void Save()
     {
@@ -237,8 +252,8 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
     // A press on the thumb holds it where it was grabbed; one beside it brings the thumb's middle under the pointer
     private void GrabThumb(Vector2 point, Vector2 screen)
     {
-        var list = CharacterLayout.List(view.Options.Count, screen);
-        if (ScrollbarLayout.Thumb(CharacterLayout.ScrollTrack(screen), list.ContentHeight, list.View.Size.Y,
+        var list = CharacterLayout.List(view, screen);
+        if (ScrollbarLayout.Thumb(CharacterLayout.ScrollTrack(view, screen), list.ContentHeight, list.View.Size.Y,
                 list.Clamp(view.Scroll.Shown)) is not { } thumb) return;
         _dragFrom = new Vector2(0f, thumb.Contains(point) ? point.Y - thumb.Top : thumb.Size.Y * 0.5f);
     }

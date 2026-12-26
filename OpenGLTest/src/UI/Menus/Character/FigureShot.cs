@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Player.Look;
 
 namespace VoxelEngine.UI.Menus.Character;
 
@@ -16,14 +17,21 @@ public readonly record struct FigureShot(float Focus, float Span, float Yaw, flo
     // Depth is squeezed, so a close-up stays inside the UI pass's depth range
     private const float DepthShare = 0.25f;
 
-    /// <summary>A tile's frame: close on what <paramref name="category"/> changes, from the side that shows it best.</summary>
-    public static FigureShot Tile(CharacterCategory category) => category switch
+    /// <summary>A tile's frame: close on what <paramref name="category"/> changes, from the side that shows it best on
+    /// <paramref name="look"/> (eyewear from the side of the eye it is worn on).</summary>
+    public static FigureShot Tile(CharacterCategory category, PlayerLook look) => category switch
     {
+        CharacterCategory.Body => new(1.44f, 0.86f, -26f, TilePitch),
         CharacterCategory.Hair => new(1.55f, 0.92f, -38f, TilePitch),
         CharacterCategory.FacialHair => new(1.5f, 0.66f, -26f, 0f),
-        CharacterCategory.Skin => new(1.44f, 0.86f, -26f, TilePitch),
         CharacterCategory.Eyes => new(1.57f, 0.5f, -14f, 0f),
+        CharacterCategory.Nose => new(1.54f, 0.42f, -35f, 0f),
+        CharacterCategory.Mouth => new(1.49f, 0.4f, -14f, 0f),
+        CharacterCategory.Ears => new(1.56f, 1f, -58f, 0f),
+        CharacterCategory.Eyewear => new(1.57f, 0.56f, look.EyewearSide == LookSide.Left ? -24f : 24f, 4f),
         CharacterCategory.Shirt => new(1.06f, 1.05f, -30f, TilePitch),
+        CharacterCategory.Waist => new(0.76f, 0.66f, -12f, TilePitch),
+        CharacterCategory.Socks => new(0.4f, 0.96f, -30f, TilePitch),
         CharacterCategory.Pants => new(0.44f, 1.12f, -30f, TilePitch),
         _ => new(0.14f, 0.56f, -36f, 16f),
     };

@@ -6,7 +6,7 @@ using VoxelEngine.UI.Menus.Character;
 namespace VoxelEngine.Rendering.Overlays.Menus;
 
 /// <summary>
-/// The figures on the character page's tiles, each the edited look with that tile's option on. A figure's textures are
+/// The figures on the character page's tiles, each what that tile shows (<see cref="CharacterView.OnTile"/>). A figure's textures are
 /// painted and uploaded when its look changes, and a dragged color changes every tile's at once, so only a few are rebuilt a
 /// frame, the ones with nothing to show first; the rest keep the look they had. Render thread only.
 /// </summary>
@@ -40,7 +40,7 @@ internal sealed class CharacterTiles
         for (var i = first; i < end && builds < BuildsPerFrame; i++)
         {
             if (_shown[i] != null) continue;
-            _shown[i] = _options[i].On(view.Draft);
+            _shown[i] = view.OnTile(_options[i]);
             builds++;
         }
 
@@ -48,7 +48,7 @@ internal sealed class CharacterTiles
         for (var step = 0; step < end - first && builds < BuildsPerFrame; step++)
         {
             var i = first + (_next + step) % (end - first);
-            var look = _options[i].On(view.Draft);
+            var look = view.OnTile(_options[i]);
             if (look.Equals(_shown[i])) continue;
             _shown[i] = look;
             _next = i - first + 1;

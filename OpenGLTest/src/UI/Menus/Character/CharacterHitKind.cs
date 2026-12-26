@@ -8,9 +8,17 @@ public enum CharacterHitKind
     Preview,
     Category,
     Tile,
+    /// <summary>A button of a row over the tiles (<see cref="CharacterChoice"/>).</summary>
+    BodyType,
+    Bust,
+    EyewearSide,
     Scrollbar,
     /// <summary>A part of the color picker (<see cref="CharacterHit.Part"/>).</summary>
     Picker,
+    /// <summary>One of the two tabs over the picker: the piece (0) or its accent (1).</summary>
+    Part,
+    /// <summary>The button that gives a piece its own colors back.</summary>
+    DefaultColor,
     Randomize,
     Reset,
     Save,

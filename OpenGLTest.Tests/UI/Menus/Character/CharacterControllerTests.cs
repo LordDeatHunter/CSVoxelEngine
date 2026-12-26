@@ -24,6 +24,7 @@ public sealed class CharacterControllerTests
         TestContent.EnsureLoaded();
         _page = new CharacterController(new CharacterView(), () => _saved, look => _saved = look, new Random(5));
         _page.Open();
+        _page.Show(CharacterCategory.Hair);
     }
 
     private CharacterView View => _page.View;
@@ -114,15 +115,15 @@ public sealed class CharacterControllerTests
             {
                 Click(CharacterHitKind.Tile, i);
                 Assert.True(View.Options[i].IsOn(View.Draft), $"{category} {View.Options[i].Name}");
-                Assert.Equal(LookStyles.ColorOf(View.Draft, CharacterCategories.ColorOf(category)), View.Picker.Color);
+                if (View.Part is { } part) Assert.Equal(LookStyles.ColorOf(View.Draft, part), View.Picker.Color);
             }
         }
     }
 
     [Fact]
-    public void TheTabsTogetherEditEveryPart()
+    public void TheTabsTogetherEditEveryPartEachInOneRow()
     {
-        Assert.All(PlayerLook.Slots, slot => Assert.Contains(LookColors.MainOf(slot), CharacterCategories.All.Select(CharacterCategories.ColorOf)));
+        Assert.Equal(CharacterCategories.All, CharacterCategories.Rows.SelectMany(row => row));
         Assert.Equal(PlayerLook.Slots.Order(),
             CharacterCategories.All.Select(CharacterCategories.SlotOf).OfType<LookSlot>().Order());
     }
@@ -160,6 +161,7 @@ public sealed class CharacterControllerTests
 
             Assert.NotEqual(before, View.Draft);
             Assert.All(PlayerLook.Slots, slot => Assert.Equal(View.Draft.Style(slot), LookStyles.Of(View.Draft, slot).Id));
+            Assert.NotEqual(LookStyles.ColorOf(View.Draft, LookColor.Shirt), LookStyles.ColorOf(View.Draft, LookColor.Pants));
             Assert.Equal(LookStyles.ColorOf(View.Draft, LookColor.Hair), View.Picker.Color);
         }
         Assert.Equal(PlayerLook.Default, _saved);
@@ -204,7 +206,7 @@ public sealed class CharacterControllerTests
     public void ZoomingInShowsLessButNeverMoreAboveOrBelowTheCharacter()
     {
         _page.Show(CharacterCategory.Shoes);
-        View.Turntable.Rest(FigureShot.Tile(CharacterCategory.Shoes).Focus);
+        View.Turntable.Rest(FigureShot.Tile(CharacterCategory.Shoes, View.Draft).Focus);
         var whole = FigureShot.Preview(View.Turntable);
         for (var zoom = 1.2f; zoom <= Turntable.MaxZoom; zoom += 0.2f)
         {

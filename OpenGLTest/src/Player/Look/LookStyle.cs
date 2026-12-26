@@ -14,6 +14,9 @@ public sealed record LookStyle(LookSlot Slot, string Id, string Name, int Order,
     /// <summary>The color the piece comes in until the player picks another; null where the color is the character's own.</summary>
     public Rgba? Color { get; init; }
 
+    /// <summary>Whether the art has texels in the main color: a piece that only lays skin bare (no shoes) has none.</summary>
+    public bool TakesColor { get; init; }
+
     /// <summary>The accent's color until the player picks another, null for a style without accent texels.</summary>
     public Rgba? Accent { get; init; }
 

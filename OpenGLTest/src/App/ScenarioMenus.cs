@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using VoxelEngine.Player.Look;
 using VoxelEngine.Saves;
 using VoxelEngine.Settings;
 using VoxelEngine.UI.Menus;
@@ -97,6 +98,11 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuController cont
         if (Enum.TryParse<CharacterCategory>(tab, ignoreCase: true, out var category)) controller.Character.Show(category);
         if (step == null) return;
         var page = menu.Character;
+        if (step.Style != null) ClickCharacter(CharacterHitKind.Tile, TileOf(page, step.Style));
+        if (step.Body != null) ClickCharacter(CharacterHitKind.BodyType, (int)Enum.Parse<BodyType>(step.Body, ignoreCase: true));
+        if (step.Bust is { } bust) ClickCharacter(CharacterHitKind.Bust, bust);
+        if (step.Side != null) ClickCharacter(CharacterHitKind.EyewearSide, step.Side == "left" ? 0 : 1);
+        if (step.Accent) ClickCharacter(CharacterHitKind.Part, 1);
         if (step.Yaw != null || step.Zoom != null) page.Turntable.Hold(step.Yaw ?? page.Turntable.Yaw, step.Zoom ?? 1f);
         if (step.Rows != 0f) menuInput.Character.Scroll(step.Rows);
         if (step.Hex != null)
@@ -105,8 +111,18 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuController cont
             page.Picker.Hex.Set(step.Hex);
             controller.Character.ReadHex();
         }
-        if (step.Randomize) controller.Character.Click(new CharacterHit(CharacterHitKind.Randomize));
-        if (step.Leave) controller.Character.Click(new CharacterHit(CharacterHitKind.Back));
+        if (step.Default) ClickCharacter(CharacterHitKind.DefaultColor);
+        if (step.Randomize) ClickCharacter(CharacterHitKind.Randomize);
+        if (step.Leave) ClickCharacter(CharacterHitKind.Back);
+    }
+
+    private void ClickCharacter(CharacterHitKind kind, int index = -1) => controller.Character.Click(new CharacterHit(kind, index));
+
+    private static int TileOf(CharacterView page, string style)
+    {
+        for (var i = 0; i < page.Options.Count; i++)
+            if (page.Options[i].Style == style) return i;
+        throw new InvalidOperationException($"the {page.Category} tab has no style '{style}'.");
     }
 
     private string SampleWorldName => menu.Worlds.Count > 0 ? menu.Worlds[0].Name : "New World";

@@ -39,6 +39,14 @@ public static class LookTint
         return tinted;
     }
 
+    /// <summary>Whether any texel of <paramref name="pixels"/> (RGBA) takes the main color; black is black in every color.</summary>
+    public static bool TakesColor(ReadOnlySpan<byte> pixels)
+    {
+        for (var i = 0; i + 3 < pixels.Length; i += 4)
+            if (pixels[i + 3] != 0 && pixels[i] != 0 && pixels[i] == pixels[i + 1] && pixels[i + 1] == pixels[i + 2]) return true;
+        return false;
+    }
+
     /// <summary>The shade of <paramref name="color"/> a texel of <paramref name="gray"/> shows.</summary>
     public static Rgba Shade(Rgba color, byte gray)
     {

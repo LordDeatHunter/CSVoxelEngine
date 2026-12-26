@@ -409,7 +409,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     InventoryPanel/            # the inventory and its save shape, the [E] panel layout, crafting cards, the creative catalog, search
                                #   and its scope, the tab counts, the right-click equip
     Menus/                     # main and pause menus, the loading screen and its mosaic reveal (LoadingMosaicTests), text fields (digits-only), the HOST page's
-                               #   port check, refusals and new-world-then-host; Character/ (the character page's rules and geometry)
+                               #   port check, refusals and new-world-then-host; Character/ (the character page's rules, its pieces' colors and its geometry)
     Guide/                     # the Field Guide: GuideCatalogTests (what is listed and counted), DiscoveryTests (each source, scans, saves,
                                #   notices), GuideLoreTests, GuidePageTests (hit test, scrolling, bars, unknown things unnamed);
                                #   Magic/Book/HeldBookTests, Interaction/MultiblockGhostTests,

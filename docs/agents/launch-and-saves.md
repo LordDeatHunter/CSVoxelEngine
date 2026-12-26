@@ -40,13 +40,28 @@ a track with a knob, an options row steps back on its left arrow and forward on 
 `GameSettings.Look` (see "Character looks" in `player-systems.md`). Its rules are `CharacterController`'s
 (`MainMenuController.Character`), its state `CharacterView`'s, its geometry and hit test `CharacterLayout`'s, all GL-free in
 `UI/Menus/Character/`; `CharacterPageRenderer` draws it and `CharacterInput` (built by `MenuInput`) carries the mouse to it. A
-tab per `CharacterCategory` lists its options as tiles, each drawn on the character: every style of the tab's slot
-(`LookStyles.In`, so a new style file appears by itself), or for skin and eyes, which have no styles, their `ColorPresets`. The
-picker beside them sets the tab's color; a beard in the hair's color follows the hair until it is given its own. Edits change
+tab per `CharacterCategory`, in two rows (`CharacterCategories.Rows`: the body and the head over what is worn), lists its
+options as tiles, each drawn on the character: every style of the tab's slot (`LookStyles.In`, so a new style file appears by
+itself, under the name the character's body gives it), or for BODY the skin tones. Edits change
 only the draft the preview wears: SAVE writes the look and the settings file, RESET is `PlayerLook.Default`, RANDOMIZE is
 `RandomLook`, and BACK or Escape leaves, asking first (DISCARD / CANCEL) when something is unsaved. The preview
 (`Turntable`) turns by itself until it is dragged or zoomed.
 
+- **Choices over the tiles** (`CharacterChoices`): rows of buttons a tab has besides its tiles, namely MALE / FEMALE and a female
+  body's bust on BODY, and the wearer's LEFT EYE / RIGHT EYE while the eyewear worn is `oneEye`. The tiles' well starts under
+  them. The same class has the quiet line that says socks are hidden under pants that cover the legs.
+- **What the picker colors** (`CharacterParts`, from the worn style): the piece, its accent, or both, in which case two small tabs
+  replace the card's heading (SHOES | `accentName`). Eyes and mouths are colored by their accent only (the iris, the lips). A nose,
+  ears, a mouth without lips and a piece whose art takes no color (`LookStyle.TakesColor`) have no picker, only a note.
+- **Whose color it is**: a piece of clothing or eyewear (`LookColors.ArePieces`) comes in its own colors; those the player gave it
+  come back with it for as long as the page stays open (`PieceColors`, which RESET empties), and its tile shows them. DEFAULT COLOR
+  sets a piece's color and accent back to its own (null in the look), as does picking exactly that color; the before swatch is
+  the saved color only while the saved piece is worn. Skin, hair and eye colors stay whatever the style, and a beard in the
+  hair's color follows the hair until it is given its own.
+- **Tiles** are framed per tab (`FigureShot.Tile`) and leave off what would hide the part (`CharacterCategories.ForTiles`): eyewear
+  over eyes, a beard round a mouth, hair over ears, long pants and shoes over socks.
+- **RANDOMIZE** (`RandomLook`) dresses either body: few beards on women, eyewear on one in five, socks mostly where the legs
+  show, pieces in their own or a preset color; the shirt `none` and the pants `none` and `underwear` are never drawn.
 - **Color picker** (`ColorPickerState`, `ColorPickerLayout`, `ColorPickerRenderer`; reusable): a saturation and brightness
   square, a hue strip (both held at their edges when a drag leaves them), a before and after swatch (a click on the first brings
   the old color back), a hex field and preset swatches. It keeps the place of its handles (`Hsv`), so a color dragged through

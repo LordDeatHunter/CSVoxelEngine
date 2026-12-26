@@ -1,14 +1,13 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player.Look;
 using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.Menus.Character;
 
 /// <summary>
 /// Pure geometry of the character page in canvas units (no GL), read by the draw and by <see cref="HitAt"/>: a framed panel
-/// with the live preview down its left side, the tabs over the rest, the open tab's tiles in a scrolled well under them, and
-/// at the right the color picker over the four buttons.
+/// with the live preview down its left side, two rows of tabs over the rest, under them the open tab's tiles in a scrolled well,
+/// below the rows of choices the tab may have, and at the right the color picker over the four buttons.
 /// </summary>
 public static class CharacterLayout
 {
@@ -21,6 +20,8 @@ public static class CharacterLayout
     public static readonly string[] ConfirmLabels = ["DISCARD", "CANCEL"];
 
     public const string Title = "CHARACTER";
+    public const string DefaultLabel = "DEFAULT COLOR";
+    public const string NoColorHeading = "COLOR";
     public const string PreviewHint = "Drag to turn, scroll to zoom";
 
     /// <summary>The tiles in a row.</summary>
@@ -43,15 +44,24 @@ public static class CharacterLayout
     private const int TabPadLetters = 3;
     private const float PickerWidth = 364f;
     private const float PickerPad = 16f;
-    private const float PickerHeader = 44f;
+    private const float PickerHeader = 54f;
     private const float PickerHeight = 612f;
+    // The card of a tab without a color: the heading and a few lines
+    private const float NoColorHeight = 132f;
+    private const float PartHeight = 34f;
+    private const float PartGap = 8f;
+    private const float DefaultHeight = 38f;
+    private const float ChoiceHeight = 46f;
+    private const float ChoiceGap = 12f;
+    private const float ChoiceHeadingWidth = 84f;
+    private const float NoteHeight = 24f;
     private const float ButtonHeight = 56f;
     private const float ButtonGap = 12f;
     // The left column holds the longest label
     private const float WideButton = 208f;
     private const float WellPad = 10f;
     // Four whole rows fit the smallest canvas
-    private const float RowHeight = 204f;
+    private const float RowHeight = 192f;
     private const float TileGap = 10f;
     private const float TileLabelHeight = 30f;
 
@@ -75,31 +85,59 @@ public static class CharacterLayout
 
     private static float TabsWidth(Vector2 screen) => Panel(screen).Right - Pad - TabsLeft(screen);
 
-    /// <summary>A category's tab, as wide as its name asks; together they span the page.</summary>
+    /// <summary>A category's tab, as wide as its name asks; each row of them spans the page.</summary>
     public static UiRect Tab(CharacterCategory category, Vector2 screen)
     {
+        var rowIndex = Array.FindIndex(CharacterCategories.Rows, tabs => Array.IndexOf(tabs, category) >= 0);
+        var row = CharacterCategories.Rows[rowIndex];
         var before = 0;
         var letters = 0;
-        foreach (var other in CharacterCategories.All)
+        foreach (var other in row)
         {
             var width = CharacterCategories.Label(other).Length + TabPadLetters;
             if (other < category) before += width;
             letters += width;
         }
-        var unit = (TabsWidth(screen) - (CharacterCategories.All.Length - 1) * TabGap) / letters;
-        return UiRect.FromTopLeft(new Vector2(TabsLeft(screen) + before * unit + (int)category * TabGap, BodyTop(screen)),
+        var unit = (TabsWidth(screen) - (row.Length - 1) * TabGap) / letters;
+        return UiRect.FromTopLeft(new Vector2(TabsLeft(screen) + before * unit + Array.IndexOf(row, category) * TabGap,
+                BodyTop(screen) + rowIndex * (TabHeight + TabGap)),
             new Vector2((CharacterCategories.Label(category).Length + TabPadLetters) * unit, TabHeight));
     }
 
-    private static float ContentTop(Vector2 screen) => BodyTop(screen) + TabHeight + Gap;
+    private static float ContentTop(Vector2 screen) => BodyTop(screen) + CharacterCategories.Rows.Length * (TabHeight + TabGap) - TabGap + Gap;
 
-    /// <summary>The picker's card.</summary>
+    /// <summary>The picker's card, whole.</summary>
     public static UiRect PickerCard(Vector2 screen) => UiRect.FromTopLeft(
         new Vector2(Panel(screen).Right - Pad - PickerWidth, ContentTop(screen)), new Vector2(PickerWidth, PickerHeight));
 
-    /// <summary>The heading over the picker for <paramref name="category"/>.</summary>
+    /// <summary>The card of a tab with nothing to color.</summary>
+    public static UiRect NoColorCard(Vector2 screen)
+    {
+        var card = PickerCard(screen);
+        return UiRect.FromTopLeft(new Vector2(card.Left, card.Top), card.Size with { Y = NoColorHeight });
+    }
+
+    /// <summary>Where <see cref="NoColorNote"/> stands on it.</summary>
+    public static UiRect NoColorText(Vector2 screen)
+    {
+        var card = NoColorCard(screen);
+        return UiRect.FromTopLeft(new Vector2(card.Left + PickerPad, card.Top + PickerHeader),
+            new Vector2(card.Size.X - 2f * PickerPad, card.Size.Y - PickerHeader - PickerPad));
+    }
+
+    /// <summary>Why <paramref name="category"/> has nothing to color.</summary>
+    public static string NoColorNote(CharacterCategory category) => category switch
+    {
+        CharacterCategory.Nose or CharacterCategory.Mouth or CharacterCategory.Ears => "Takes the color of the skin, which is picked under BODY.",
+        CharacterCategory.Eyes => "These eyes show no iris to color.",
+        _ => "Nothing to color here.",
+    };
+
+    /// <summary>The heading over the picker for <paramref name="category"/>, unless two parts share it.</summary>
     public static string PickerHeading(CharacterCategory category) => category switch
     {
+        CharacterCategory.Body => "SKIN COLOR",
+        CharacterCategory.Mouth => "LIP COLOR",
         CharacterCategory.Eyes => "EYE COLOR",
         CharacterCategory.Shoes => "SHOE COLOR",
         _ => $"{CharacterCategories.Label(category)} COLOR",
@@ -112,32 +150,74 @@ public static class CharacterLayout
     /// <summary>The vertical center of the card's heading.</summary>
     public static float PickerHeadingY(Vector2 screen) => PickerCard(screen).Top + PickerHeader * 0.5f;
 
-    /// <summary>The color picker for <paramref name="part"/>'s presets.</summary>
-    public static ColorPickerLayout Picker(LookColor part, Vector2 screen)
+    /// <summary>One of the two tabs in place of the heading, when the piece (0) has an accent (1).</summary>
+    public static UiRect PartTab(int index, Vector2 screen)
     {
         var card = PickerCard(screen);
-        return new ColorPickerLayout(UiRect.FromTopLeft(new Vector2(card.Left + PickerPad, card.Top + PickerHeader),
-                new Vector2(card.Size.X - 2f * PickerPad, card.Size.Y - PickerHeader - PickerPad)),
-            ColorPresets.Of(part).Count);
+        var width = (card.Size.X - 2f * PickerPad - PartGap) * 0.5f;
+        return UiRect.FromTopLeft(new Vector2(card.Left + PickerPad + index * (width + PartGap), PickerHeadingY(screen) - PartHeight * 0.5f),
+            new Vector2(width, PartHeight));
     }
 
-    /// <summary>The sunken well the tiles scroll in.</summary>
-    public static UiRect Well(Vector2 screen) => UiRect.FromTopLeft(new Vector2(TabsLeft(screen), ContentTop(screen)),
-        new Vector2(PickerCard(screen).Left - Gap - TabsLeft(screen), BodyBottom(screen) - ContentTop(screen)));
-
-    /// <summary>The scrolled rows of <paramref name="count"/> tiles.</summary>
-    public static ScrollViewLayout List(int count, Vector2 screen)
+    /// <summary>The button under the picker that gives a piece its own colors back.</summary>
+    public static UiRect DefaultButton(Vector2 screen)
     {
-        var well = Well(screen);
+        var card = PickerCard(screen);
+        return UiRect.FromTopLeft(new Vector2(card.Left + PickerPad, card.Bottom - PickerPad - DefaultHeight),
+            new Vector2(card.Size.X - 2f * PickerPad, DefaultHeight));
+    }
+
+    /// <summary>The color picker for what <paramref name="view"/> edits; null while that is nothing.</summary>
+    public static ColorPickerLayout? Picker(CharacterView view, Vector2 screen)
+    {
+        if (view.Part is not { } part) return null;
+        var card = PickerCard(screen);
+        var bottom = view.OffersDefault ? DefaultButton(screen).Top - ButtonGap : card.Bottom - PickerPad;
+        return new ColorPickerLayout(UiRect.FromTopLeft(new Vector2(card.Left + PickerPad, card.Top + PickerHeader),
+            new Vector2(card.Size.X - 2f * PickerPad, bottom - card.Top - PickerHeader)), ColorPresets.Of(part).Count);
+    }
+
+    private static float WellWidth(Vector2 screen) => PickerCard(screen).Left - Gap - TabsLeft(screen);
+
+    /// <summary>Button <paramref name="index"/> of <paramref name="choice"/>, the open tab's row number <paramref name="row"/>: the
+    /// row spans the tiles under it.</summary>
+    public static UiRect Choice(in CharacterChoice choice, int row, int index, Vector2 screen)
+    {
+        var heading = choice.Heading == null ? 0f : ChoiceHeadingWidth;
+        var width = (WellWidth(screen) - heading - (choice.Labels.Length - 1) * TabGap) / choice.Labels.Length;
+        return UiRect.FromTopLeft(new Vector2(TabsLeft(screen) + heading + index * (width + TabGap),
+            ContentTop(screen) + row * (ChoiceHeight + ChoiceGap)), new Vector2(width, ChoiceHeight));
+    }
+
+    /// <summary>The left end and the middle line of row <paramref name="row"/>'s heading.</summary>
+    public static Vector2 ChoiceHeading(int row, Vector2 screen) =>
+        new(TabsLeft(screen) + Bevel.PixelSize, ContentTop(screen) + row * (ChoiceHeight + ChoiceGap) + ChoiceHeight * 0.5f);
+
+    /// <summary>The middle of the quiet line over the tiles (<see cref="CharacterChoices.Note"/>).</summary>
+    public static Vector2 Note(CharacterView view, Vector2 screen) => new(Well(view, screen).Center.X,
+        Well(view, screen).Top - ChoiceGap - NoteHeight * 0.5f);
+
+    /// <summary>The sunken well the tiles scroll in, under the open tab's choices.</summary>
+    public static UiRect Well(CharacterView view, Vector2 screen)
+    {
+        var top = ContentTop(screen) + CharacterChoices.Of(view.Category, view.Draft).Count * (ChoiceHeight + ChoiceGap);
+        if (CharacterChoices.Note(view.Category, view.Draft) != null) top += NoteHeight + ChoiceGap;
+        return UiRect.FromTopLeft(new Vector2(TabsLeft(screen), top), new Vector2(WellWidth(screen), BodyBottom(screen) - top));
+    }
+
+    /// <summary>The scrolled rows of the open tab's tiles.</summary>
+    public static ScrollViewLayout List(CharacterView view, Vector2 screen)
+    {
+        var well = Well(view, screen);
         return new ScrollViewLayout(UiRect.FromTopLeft(new Vector2(well.Left + WellPad, well.Top + WellPad),
                 new Vector2(well.Size.X - 3f * WellPad - UiConfig.ScrollbarWidth, well.Size.Y - 2f * WellPad)), RowHeight,
-            (count + Columns - 1) / Columns);
+            (view.Options.Count + Columns - 1) / Columns);
     }
 
     /// <summary>The scrollbar's track, right of the tiles.</summary>
-    public static UiRect ScrollTrack(Vector2 screen)
+    public static UiRect ScrollTrack(CharacterView view, Vector2 screen)
     {
-        var well = Well(screen);
+        var well = Well(view, screen);
         return UiRect.FromTopLeft(new Vector2(well.Right - WellPad - UiConfig.ScrollbarWidth, well.Top + WellPad),
             new Vector2(UiConfig.ScrollbarWidth, well.Size.Y - 2f * WellPad));
     }
@@ -188,11 +268,14 @@ public static class CharacterLayout
         foreach (var category in CharacterCategories.All)
             if (Tab(category, screen).Contains(point)) return new(CharacterHitKind.Category, (int)category);
 
-        var (part, preset) = Picker(CharacterCategories.ColorOf(view.Category), screen).PartAt(point);
-        if (part != ColorPickerPart.None) return new(CharacterHitKind.Picker, preset, part);
+        if (PickerCard(screen).Contains(point)) return CardHitAt(point, screen, view);
+        var choices = CharacterChoices.Of(view.Category, view.Draft);
+        for (var row = 0; row < choices.Count; row++)
+        for (var i = 0; i < choices[row].Labels.Length; i++)
+            if (Choice(choices[row], row, i, screen).Contains(point)) return new(choices[row].Kind, i);
 
-        var list = List(view.Options.Count, screen);
-        if (list.Overflows && ScrollTrack(screen).Contains(point)) return new(CharacterHitKind.Scrollbar);
+        var list = List(view, screen);
+        if (list.Overflows && ScrollTrack(view, screen).Contains(point)) return new(CharacterHitKind.Scrollbar);
         if (!list.View.Contains(point)) return new(CharacterHitKind.None);
         var offset = list.Clamp(view.Scroll.Shown);
         for (var i = 0; i < view.Options.Count; i++)
@@ -200,12 +283,20 @@ public static class CharacterLayout
         return new(CharacterHitKind.None);
     }
 
+    private static CharacterHit CardHitAt(Vector2 point, Vector2 screen, CharacterView view)
+    {
+        if (Picker(view, screen) is not { } picker) return new(CharacterHitKind.None);
+        for (var i = 0; i < 2 && view.Parts.AreTwo; i++)
+            if (PartTab(i, screen).Contains(point)) return new(CharacterHitKind.Part, i);
+        if (view.OffersDefault && DefaultButton(screen).Contains(point)) return new(CharacterHitKind.DefaultColor);
+        var (part, preset) = picker.PartAt(point);
+        return part == ColorPickerPart.None ? new(CharacterHitKind.None) : new(CharacterHitKind.Picker, preset, part);
+    }
+
     /// <summary>The hex field, when <paramref name="point"/> is on it.</summary>
     public static UiRect? HexAt(Vector2 point, Vector2 screen, CharacterView view) =>
-        HitAt(point, screen, view).Part == ColorPickerPart.Hex
-            ? Picker(CharacterCategories.ColorOf(view.Category), screen).Hex
-            : null;
+        HitAt(point, screen, view).Part == ColorPickerPart.Hex ? Picker(view, screen)?.Hex : null;
 
     /// <summary>Whether the wheel at <paramref name="point"/> scrolls the tiles.</summary>
-    public static bool IsOverList(Vector2 point, Vector2 screen) => Well(screen).Contains(point);
+    public static bool IsOverList(Vector2 point, CharacterView view, Vector2 screen) => Well(view, screen).Contains(point);
 }

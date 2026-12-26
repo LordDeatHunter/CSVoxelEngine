@@ -1,11 +1,11 @@
 namespace VoxelEngine.UI.Menus.Character;
 
-/// <summary>The tabs of the character page, in their order.</summary>
+/// <summary>The tabs of the character page, in their order: the body and the head, then the clothes.</summary>
 public enum CharacterCategory
 {
+    Body,
     Hair,
     FacialHair,
-    Skin,
     Eyes,
     Nose,
     Mouth,

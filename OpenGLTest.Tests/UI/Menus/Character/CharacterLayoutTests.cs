@@ -15,31 +15,47 @@ namespace VoxelEngine.Tests.UI.Menus.Character;
 /// smallest canvas and on a tall one.</summary>
 public sealed class CharacterLayoutTests
 {
+    public CharacterLayoutTests() => TestContent.EnsureLoaded();
+
     public static TheoryData<float, float> Canvases => new() { { 1920f, 1080f }, { 3840f, 2160f }, { 2560f, 1080f } };
 
     // A list much longer than the page holds
-    private static CharacterView LongView(CharacterCategory category = CharacterCategory.Hair) => new()
+    private static CharacterView LongView(CharacterCategory category = CharacterCategory.Hair, PlayerLook? look = null) => new()
     {
         Category = category,
+        Draft = look ?? PlayerLook.Default,
         Options = [.. Enumerable.Range(0, 90).Select(i => new CharacterOption($"Style {i}", LookSlot.Hair, $"s{i}", default, default))],
     };
+
+    // Every tab as it is with each of its styles on, on both bodies: with and without an accent, choices or a color
+    private static IEnumerable<CharacterView> Views() =>
+        from category in CharacterCategories.All
+        from body in new[] { BodyType.Male, BodyType.Female }
+        let look = PlayerLook.Default.With(body)
+        from worn in CharacterCategories.SlotOf(category) is { } slot ? LookStyles.In(slot).Select(style => look.With(slot, style.Id)) : [look]
+        select LongView(category, worn);
 
     private static IEnumerable<(UiRect Rect, CharacterHit Hit)> Parts(CharacterView view, Vector2 screen)
     {
         yield return (CharacterLayout.Preview(screen), new(CharacterHitKind.Preview));
         foreach (var category in CharacterCategories.All)
             yield return (CharacterLayout.Tab(category, screen), new(CharacterHitKind.Category, (int)category));
-        yield return (CharacterLayout.ScrollTrack(screen), new(CharacterHitKind.Scrollbar));
-        var part = CharacterCategories.ColorOf(view.Category);
-        var picker = CharacterLayout.Picker(part, screen);
+        yield return (CharacterLayout.ScrollTrack(view, screen), new(CharacterHitKind.Scrollbar));
+        CharacterHitKind[] buttons = [CharacterHitKind.Randomize, CharacterHitKind.Reset, CharacterHitKind.Save, CharacterHitKind.Back];
+        for (var i = 0; i < buttons.Length; i++) yield return (CharacterLayout.Button(i, screen), new(buttons[i]));
+        var choices = CharacterChoices.Of(view.Category, view.Draft);
+        for (var row = 0; row < choices.Count; row++)
+            for (var i = 0; i < choices[row].Labels.Length; i++)
+                yield return (CharacterLayout.Choice(choices[row], row, i, screen), new(choices[row].Kind, i));
+        if (view.Part is not { } part || CharacterLayout.Picker(view, screen) is not { } picker) yield break;
+        for (var i = 0; i < 2 && view.Parts.AreTwo; i++) yield return (CharacterLayout.PartTab(i, screen), new(CharacterHitKind.Part, i));
+        if (view.OffersDefault) yield return (CharacterLayout.DefaultButton(screen), new(CharacterHitKind.DefaultColor));
         yield return (picker.Square, new(CharacterHitKind.Picker, -1, ColorPickerPart.Square));
         yield return (picker.Hue, new(CharacterHitKind.Picker, -1, ColorPickerPart.Hue));
         yield return (picker.Before, new(CharacterHitKind.Picker, -1, ColorPickerPart.Before));
         yield return (picker.Hex, new(CharacterHitKind.Picker, -1, ColorPickerPart.Hex));
         for (var i = 0; i < ColorPresets.Of(part).Count; i++)
             yield return (picker.Preset(i), new(CharacterHitKind.Picker, i, ColorPickerPart.Preset));
-        CharacterHitKind[] buttons = [CharacterHitKind.Randomize, CharacterHitKind.Reset, CharacterHitKind.Save, CharacterHitKind.Back];
-        for (var i = 0; i < buttons.Length; i++) yield return (CharacterLayout.Button(i, screen), new(buttons[i]));
     }
 
     [Theory]
@@ -47,9 +63,8 @@ public sealed class CharacterLayoutTests
     public void AClickHitsWhatIsDrawnThereAndNothingOverlaps(float width, float height)
     {
         var screen = new Vector2(width, height);
-        foreach (var category in CharacterCategories.All)
+        foreach (var view in Views())
         {
-            var view = LongView(category);
             var parts = Parts(view, screen).ToList();
             var panel = CharacterLayout.Panel(screen);
             foreach (var (rect, hit) in parts)
@@ -58,7 +73,7 @@ public sealed class CharacterLayoutTests
                 Assert.True(rect.Left >= panel.Left && rect.Right <= panel.Right && rect.Top >= panel.Top && rect.Bottom <= panel.Bottom,
                     $"{hit} leaves the panel");
                 Assert.DoesNotContain(parts, other => other.Hit != hit && Overlap(rect, other.Rect));
-                Assert.False(hit.Kind != CharacterHitKind.Scrollbar && Overlap(rect, CharacterLayout.Well(screen)), $"{hit} covers the tiles");
+                Assert.False(hit.Kind != CharacterHitKind.Scrollbar && Overlap(rect, CharacterLayout.Well(view, screen)), $"{hit} covers the tiles");
             }
         }
     }
@@ -69,7 +84,7 @@ public sealed class CharacterLayoutTests
     {
         var screen = new Vector2(width, height);
         var view = LongView();
-        var list = CharacterLayout.List(view.Options.Count, screen);
+        var list = CharacterLayout.List(view, screen);
         var offset = list.RowHeight * 2.5f;
         view.Scroll.JumpTo(offset);
 
@@ -87,13 +102,12 @@ public sealed class CharacterLayoutTests
     [Fact]
     public void AGrabbedScrollbarThumbFollowsThePointerToBothEnds()
     {
-        TestContent.EnsureLoaded();
         var screen = UiCanvas.ReferenceSize;
         var page = new CharacterController(new CharacterView(), () => PlayerLook.Default, _ => { }, new System.Random(1));
         page.Open();
         page.View.Options = LongView().Options;
-        var list = CharacterLayout.List(page.View.Options.Count, screen);
-        var track = CharacterLayout.ScrollTrack(screen);
+        var list = CharacterLayout.List(page.View, screen);
+        var track = CharacterLayout.ScrollTrack(page.View, screen);
         var grab = ScrollbarLayout.Thumb(track, list.ContentHeight, list.View.Size.Y, 0f)!.Value.Center;
 
         page.Press(CharacterLayout.HitAt(grab, screen, page.View), grab, screen);
@@ -124,6 +138,9 @@ public sealed class CharacterLayoutTests
         var screen = UiCanvas.ReferenceSize;
         var labels = CharacterCategories.All.Select(c => (CharacterCategories.Label(c), CharacterLayout.Tab(c, screen).Size.X))
             .Concat(CharacterLayout.ButtonLabels.Select((label, i) => (label, CharacterLayout.Button(i, screen).Size.X)))
+            .Append((CharacterLayout.DefaultLabel, CharacterLayout.DefaultButton(screen).Size.X))
+            .Concat(Views().SelectMany(view => CharacterChoices.Of(view.Category, view.Draft)).SelectMany(choice =>
+                choice.Labels.Select((label, i) => (label, CharacterLayout.Choice(choice, 0, i, screen).Size.X))))
             .Concat(CharacterLayout.ConfirmLabels.Select(label => (label, MainMenuLayout.ConfirmButtonSize.X)));
         foreach (var (label, width) in labels)
             Assert.True(Support.UiFonts.DisplayWidth(label, Support.UiFonts.CountScale) <= Support.UiFonts.ButtonLabelRoom(width),
@@ -131,6 +148,10 @@ public sealed class CharacterLayoutTests
 
         Assert.True(Support.UiFonts.DisplayWidth(CharacterLayout.ConfirmQuestion, Support.UiFonts.HeadScale)
                     <= MainMenuLayout.ConfirmBoxSize.X - 64f);
+        // An accent's name may fall back to the narrower letters
+        foreach (var view in Views().Where(view => view.Parts.AreTwo))
+            Assert.True(Support.UiFonts.BodyWidth(view.Parts.AccentLabel, Support.UiFonts.CountScale)
+                        <= Support.UiFonts.ButtonLabelRoom(CharacterLayout.PartTab(1, screen).Size.X), view.Parts.AccentLabel);
         foreach (var category in CharacterCategories.All)
             Assert.True(Support.UiFonts.DisplayWidth(CharacterLayout.PickerHeading(category), Support.UiFonts.CountScale)
                         <= CharacterLayout.PickerCard(screen).Size.X - 2f * UiTheme.Space.Lg, category.ToString());
