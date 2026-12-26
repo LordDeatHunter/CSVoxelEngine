@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
+using VoxelEngine.App.Navigation;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
@@ -12,7 +13,7 @@ namespace VoxelEngine.App;
 
 /// <summary>
 /// The waystone screen's input: a right-click on a waystone discovers it (<see cref="World.DiscoverWaystoneFor"/>) and opens
-/// the discovery popup when it is new to the player or else the teleport list, both with RENAME for its first discoverer,
+/// the discovery popup when it is new to the player or else the teleport list, both with a rename pencil for its first discoverer,
 /// which opens the rename dialog; a click on a list row travels there (<see cref="World.TeleportViaWaystone"/>). The
 /// cursor is free and the look frozen while it is up; it closes on E or Escape (Escape steps back out of the rename
 /// dialog), the pause menu, the death screen, leaving the waystone's reach or the waystone breaking. Connected to a
@@ -136,20 +137,20 @@ internal sealed class WaystoneInput
                 Back();
                 break;
             case WaystoneHitKind.Search:
-                view.SearchFocused = true;
+                view.Listing.SearchFocused = true;
                 break;
             case WaystoneHitKind.Row:
                 TeleportTo(w, hit.Row);
                 break;
             case WaystoneHitKind.Panel or WaystoneHitKind.None when view.Page == WaystonePage.List:
-                view.SearchFocused = false;
+                view.Listing.SearchFocused = false;
                 break;
         }
     }
 
     private WaystoneHit HitAt(Vector2 windowPos) =>
         WaystoneLayout.HitAt(view.Page, renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize,
-            view.CanRename, view.LastRows.Count, view.ScrollOffset);
+            view.CanRename, view.LastRows.Count, view.Listing.ScrollOffset);
 
     /// <summary>Whether a left-click at <paramref name="windowPos"/> would land on one of the screen's buttons or rows:
     /// what the button click sounds answer to.</summary>
@@ -162,11 +163,9 @@ internal sealed class WaystoneInput
     internal bool HandleScroll(Vector2 windowPos, float wheelY)
     {
         if (!view.IsOpen) return false;
-        var canvas = renderManager.Ui.ScreenSize;
-        if (view.Page == WaystonePage.List && WaystoneLayout.Panel(canvas).Contains(renderManager.Ui.ToCanvas(windowPos)))
-            view.ScrollOffset = WaystoneLayout.ClampedOffset(
-                view.ScrollOffset - wheelY * WaystoneLayout.RowHeight * WaystoneLayout.WheelStepRows, view.LastRows.Count,
-                canvas);
+        var layout = WaystoneLayout.ListLayout(renderManager.Ui.ScreenSize);
+        if (view.Page == WaystonePage.List && layout.Panel.Contains(renderManager.Ui.ToCanvas(windowPos)))
+            view.Listing.Wheel(layout, wheelY, view.LastRows.Count);
         return true;
     }
 
@@ -178,8 +177,7 @@ internal sealed class WaystoneInput
             view.RenameField.TryAppend(c);
             return;
         }
-        if (view.Page != WaystonePage.List || !view.SearchFocused || !view.Search.Text.TryAppend(c)) return;
-        view.ScrollOffset = 0f;
+        if (view.Page == WaystonePage.List) view.Listing.Type(c);
     }
 
     /// <summary>A pressed key: Enter confirms the popup or saves the rename; the editing keys edit the focused field.</summary>
@@ -199,9 +197,9 @@ internal sealed class WaystoneInput
         }
         if (view.Page == WaystonePage.Rename)
             textKeys.TryHandle(view.RenameField, key, upDownJump: false, out _);
-        else if (view.Page == WaystonePage.List && view.SearchFocused
-                 && textKeys.TryHandle(view.Search.Text, key, upDownJump: false, out var changed) && changed)
-            view.ScrollOffset = 0f;
+        else if (view.Page == WaystonePage.List && view.Listing.SearchFocused
+                 && textKeys.TryHandle(view.Listing.Search.Text, key, upDownJump: false, out var changed) && changed)
+            view.Listing.ScrollOffset = 0f;
     }
 
     // ---- Scenario seams: the same steps a player's clicks take ----
@@ -214,13 +212,13 @@ internal sealed class WaystoneInput
         Update(w);
     }
 
-    /// <summary>RENAME on the popup or the list; false when this player may not rename.</summary>
+    /// <summary>The pencil on the popup or the list; false when this player may not rename.</summary>
     internal bool BeginRename() => view.BeginRename();
 
     /// <summary>Types a whole string into the focused field (the rename field, or the list's search field, focused first).</summary>
     internal void TypeText(string text)
     {
-        if (view.Page == WaystonePage.List) view.SearchFocused = true;
+        if (view.Page == WaystonePage.List) view.Listing.SearchFocused = true;
         foreach (var c in text) Type(c);
     }
 
@@ -298,13 +296,5 @@ internal sealed class WaystoneInput
     private WaystoneRecord? RecordAt(int x, int y, int z) =>
         Connected ? session.Waystones.Peek(x, y, z) : _world?.Waystones.Peek(x, y, z);
 
-    // The realm by the cell's height and its column's surface, when the column source has it
-    private WaystoneRealm RealmAt(int x, int y, int z)
-    {
-        int? surface = null;
-        if (_world?.GetChunkManager().ColumnSource is { } columns
-            && columns.TryGet(VoxelCoords.WorldToChunk(x), VoxelCoords.WorldToChunk(z), out var terrain) && !terrain.IsEmpty)
-            surface = terrain.Heights[VoxelCoords.ColumnIndex(VoxelCoords.WorldToLocal(x), VoxelCoords.WorldToLocal(z))];
-        return WaystoneRealms.Classify(y, surface);
-    }
+    private WaystoneRealm RealmAt(int x, int y, int z) => RealmLookup.At(_world, x, y, z);
 }

@@ -1,6 +1,7 @@
 using System.Numerics;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Waystone;
+using VoxelEngine.UI.Widgets;
 using Xunit;
 
 namespace VoxelEngine.Tests.UI.Waystone;
@@ -44,15 +45,15 @@ public sealed class WaystoneLayoutTests
     public void AListClickPicksTheRowUnderItsScrollAndNothingPastTheLastRow()
     {
         const int rows = 40;
-        var offset = WaystoneLayout.RowHeight * 5f;
+        var offset = SearchListLayout.RowHeight * 5f;
 
-        var hit = WaystoneLayout.HitAt(WaystonePage.List, WaystoneLayout.RowRect(7, Canvas, offset).Center, Canvas, false, rows, offset);
+        var hit = WaystoneLayout.HitAt(WaystonePage.List, WaystoneLayout.ListLayout(Canvas).RowRect(7, offset).Center, Canvas, false, rows, offset);
         Assert.Equal(new WaystoneHit(WaystoneHitKind.Row, 7), hit);
 
-        var lastRow = WaystoneLayout.RowRect(1, Canvas, 0f).Center + new Vector2(0f, WaystoneLayout.RowHeight);
+        var lastRow = WaystoneLayout.ListLayout(Canvas).RowRect(1, 0f).Center + new Vector2(0f, SearchListLayout.RowHeight);
         Assert.Equal(WaystoneHitKind.Panel, WaystoneLayout.HitAt(WaystonePage.List, lastRow, Canvas, false, 2, 0f).Kind);
         Assert.Equal(WaystoneHitKind.Search,
-            WaystoneLayout.HitAt(WaystonePage.List, WaystoneLayout.SearchBox(Canvas).Center, Canvas, false, rows, 0f).Kind);
+            WaystoneLayout.HitAt(WaystonePage.List, WaystoneLayout.ListLayout(Canvas).SearchBox.Center, Canvas, false, rows, 0f).Kind);
         Assert.Equal(WaystoneHitKind.None, WaystoneLayout.HitAt(WaystonePage.List, Vector2.Zero, Canvas, false, rows, 0f).Kind);
     }
 
@@ -64,19 +65,19 @@ public sealed class WaystoneLayoutTests
         Assert.Equal(WaystoneHitKind.Rename, WaystoneLayout.HitAt(WaystonePage.List, button.Center, Canvas, true, 3, 0f).Kind);
         Assert.Equal(WaystoneHitKind.Panel, WaystoneLayout.HitAt(WaystonePage.List, button.Center, Canvas, false, 3, 0f).Kind);
         Assert.True(WaystoneLayout.Title(Canvas, true).Right <= button.Left);
-        Assert.True(button.Bottom <= WaystoneLayout.SearchBox(Canvas).Top);
+        Assert.True(button.Bottom <= WaystoneLayout.ListLayout(Canvas).SearchBox.Top);
     }
 
     [Fact]
     public void TheListSitsBetweenTheSearchFieldAndTheFooterInsideThePanel()
     {
-        var panel = WaystoneLayout.Panel(Canvas);
-        var search = WaystoneLayout.SearchBox(Canvas);
-        var list = WaystoneLayout.List(Canvas);
-        var footer = WaystoneLayout.Footer(Canvas);
+        var panel = WaystoneLayout.ListLayout(Canvas).Panel;
+        var search = WaystoneLayout.ListLayout(Canvas).SearchBox;
+        var list = WaystoneLayout.ListLayout(Canvas).List;
+        var footer = WaystoneLayout.ListLayout(Canvas).Footer;
 
         Assert.True(search.Bottom <= list.Top && list.Bottom <= footer.Top);
         Assert.True(panel.Contains(new Vector2(footer.Center.X, footer.Bottom - 1f)));
-        Assert.True(list.Size.Y > WaystoneLayout.RowHeight * 5f);
+        Assert.True(list.Size.Y > SearchListLayout.RowHeight * 5f);
     }
 }

@@ -4,6 +4,8 @@ using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
 using VoxelEngine.Data;
+using VoxelEngine.Map;
+using VoxelEngine.Map.Markers;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.Widgets;
@@ -31,14 +33,18 @@ internal sealed class TopStripRenderer
     private const float CompassReadoutTop = 2f;
     private const float CompassTickTop = 20f;
     private const float CompassCoordsGap = 4f;
-    private const float CompassSpawnDot = 8f;
-    private const float CompassHideSpawnWithin = 1f;
+    // The compass's own strip is taller than the clock's by the row of icons under the cardinals
+    private const float CompassStripHeight = 68f;
+    private const float CompassIconSize = 24f;
+    private const float CompassIconCenter = 52f;
+    // Degrees from the window's ends over which an icon fades out
+    private const float CompassIconFade = 5f;
     private static readonly Rgba CompassNorth = new(255, 92, 92);
-    private static readonly Rgba CompassSpawn = new(140, 210, 255);
     private static readonly Rgba CompassTick = Rgba.Gray(0.75f, 0.9f);
 
     private readonly GL _gl;
     private readonly UIRenderer _ui;
+    private readonly CompassMarkers _markers = new();
 
     internal TopStripRenderer(GL gl, UIRenderer ui)
     {
@@ -187,7 +193,7 @@ internal sealed class TopStripRenderer
     internal static float LookLabelTop(bool compass, bool clock, bool coordinates)
     {
         if (compass)
-            return CompassTop + CompassHeight
+            return CompassTop + CompassStripHeight
                 + (coordinates ? CompassCoordsGap + TextSize.Body : 0f) + LookLabelTopGap;
         return clock ? CompassTop + CompassHeight + LookLabelTopGap : CompassTop;
     }
@@ -227,35 +233,36 @@ internal sealed class TopStripRenderer
     internal void DrawClock(int day, string timeOfDay)
     {
         var cx = _ui.ScreenSize.X * 0.5f;
-        DrawStripPanel(cx);
+        DrawStripPanel(cx, CompassHeight);
         _ui.DrawTextCentered($"Day {day}   {timeOfDay}", cx, CompassTop + CompassReadoutTop,
             _ui.CountScale, Rgba.White);
     }
 
     // The top-center strip's bevel card, shared by the compass and the clock
-    private void DrawStripPanel(float centerX)
+    private void DrawStripPanel(float centerX, float height)
     {
-        _ui.Bevel.Draw(new UiRect(new Vector2(centerX, CompassTop + CompassHeight * 0.5f),
-            new Vector2(CompassWidth, CompassHeight)), Bevels.Panel with { Chamfer = 1 });
+        _ui.Bevel.Draw(new UiRect(new Vector2(centerX, CompassTop + height * 0.5f),
+            new Vector2(CompassWidth, height)), Bevels.Panel with { Chamfer = 1 });
     }
 
     /// <summary>
     /// RPG-style compass: a translucent bar across the top center showing a 120-degree
     /// window of the horizon around the camera heading, with cardinal labels every 45
     /// degrees (N in red), minor ticks every 15, a center caret, the numeric heading on
-    /// top and a light-blue dot at the bearing toward the world spawn. The font only
+    /// top and a row of icons at the bearings of what <see cref="CompassMarkers"/> picks from the
+    /// map's <paramref name="pins"/> (another player's arrow turns with the way they face). The font only
     /// covers printable ASCII, so the readout is "N 005" rather than using a degree sign.
     /// <paramref name="yaw"/> is the camera yaw in degrees (0 looks down +X);
     /// <paramref name="position"/> is the eye position, also feeding the optional
     /// coordinates line under the bar.
     /// </summary>
-    internal void DrawCompass(float yaw, Vector3 position, bool showCoordinates = true)
+    internal void DrawCompass(float yaw, Vector3 position, IReadOnlyList<MapPin> pins, bool showCoordinates)
     {
         var heading = Compass.HeadingFromYaw(yaw);
         var cx = _ui.ScreenSize.X * 0.5f;
         var halfInner = CompassWidth * 0.5f - CompassSidePad;
 
-        DrawStripPanel(cx);
+        DrawStripPanel(cx, CompassStripHeight);
 
         var readout = _ui.TextCache.CompassReadout(heading);
         _ui.DrawTextCentered(readout, cx, CompassTop + CompassReadoutTop, _ui.CountScale, Rgba.White);
@@ -280,23 +287,22 @@ internal sealed class TopStripRenderer
             }
         }
 
-        var spawnDx = Compass.SpawnX - position.X;
-        var spawnDz = Compass.SpawnZ - position.Z;
-        if (MathF.Sqrt(spawnDx * spawnDx + spawnDz * spawnDz) > CompassHideSpawnWithin)
-        {
-            var spawnRel = Compass.WrapDelta(
-                Compass.BearingTo(position.X, position.Z, Compass.SpawnX, Compass.SpawnZ) - heading);
-            if (MathF.Abs(spawnRel) <= CompassHalfSpan)
-                _ui.DrawSquare(new Vector2(cx + spawnRel / CompassHalfSpan * halfInner, tickTop + 16f),
-                    CompassSpawnDot, CompassSpawn);
-        }
-
         _ui.DrawRect(new Vector2(cx, tickTop + 8f), new Vector2(2f, 22f), Rgba.White);
+
+        foreach (var marker in _markers.Pick(pins, new Vector2(position.X, position.Z), GameSettings.HiddenCompassKinds))
+        {
+            var target = marker.Pin.Position;
+            var rel = Compass.WrapDelta(Compass.BearingTo(position.X, position.Z, target.X, target.Y) - heading);
+            var alpha = MathUtils.Clamp01((CompassHalfSpan - MathF.Abs(rel)) / CompassIconFade);
+            if (alpha <= 0f) continue;
+            _ui.MapIcons.DrawMarker(marker.Pin, new Vector2(cx + rel / CompassHalfSpan * halfInner, CompassTop + CompassIconCenter),
+                CompassIconSize, marker.Pin.Heading - heading, alpha);
+        }
 
         if (showCoordinates && _ui.Font != null)
         {
             var coords = _ui.TextCache.Coords(position);
-            _ui.DrawTextCentered(coords, cx, CompassTop + CompassHeight + CompassCoordsGap,
+            _ui.DrawTextCentered(coords, cx, CompassTop + CompassStripHeight + CompassCoordsGap,
                 _ui.CountScale, Rgba.White);
         }
     }

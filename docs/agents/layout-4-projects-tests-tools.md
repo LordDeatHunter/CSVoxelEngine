@@ -240,8 +240,11 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Map/                         # the map's layer rule and switch hold, the column scan (plants seen through, fluid depth, unexplored,
                                #   cave rock, relief), the tracker (rescans on a remesh, keeps an explored tile, drops a left cave
                                #   slice, the roof probe), the layer change (MapRevealTests: start, growth, a change midway, the cuts) and the pins
-                               #   (attitude, a mob's heading); FakeMapCells is their world
-  Networking/                  # protocol and codecs (the chat line's link: ChatMessageCodecTests), end-to-end chunk and
+                               #   (attitude, a mob's heading, waypoints); FakeMapCells is their world
+    Markers/                   # the compass's pick: the nearest of each kind, every player, hidden kinds, the panel's list
+    Waypoints/                 # the waypoint book (a shared one taken once, the one death waypoint, the cap, restore) and the
+                               #   bounds on a shared one
+  Networking/                  # protocol and codecs (the chat line's link and waypoint: ChatMessageCodecTests), end-to-end chunk and
                                #   imported-world streaming
     Client/                    # client streaming, the mesh gate, the join gate (loopback), predictions and intent flow, the entity
                                #   mirror, remote players, worldgen isolation
@@ -316,7 +319,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     ScreenSpace/               # the half-res target
   Saves/                       # codecs and stores of world, chunk, player, entity
                                #   and server saves, names, seed parsing, world sources; the explored map's save
-                               #   (MapSaveTests: round trip, damaged file, cave never saved, a world hands it to the next),
+                               #   (MapSaveTests: round trip, damaged file, cave never saved, a world hands it to the next), the waypoints'
+                               #   files (WaypointKeeperTests: per world, per server),
                                #   entity numeric-field admission (EntitySaveNumericAdmissionTests)
   Settings/                    # the recommended-preset rule (never higher on a weaker machine, the integrated cap,
                                #   software and unknown hardware, the GPU kind from real strings) and the presets
@@ -404,9 +408,11 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   canvas, the note (missing iff a bind is refused, a hint that gives nothing away)
     OrbTable/                  # the orb table's screen: layout hit-tests on every canvas, pick order, INFUSE's reasons, the shelf
     Waystone/                  # the waystone screen's page rules, rows and layout hit-tests
+    Waypoints/                 # the waypoint popup's and list's page rules, search, two-click delete and layout hit-tests
     QuestBookLayoutTests.cs    # the quest book's zoom about the pointer, drag-to-pan and visible-only hit test
     QuestBookPagesTests.cs     # the pages: gateways lead both ways, a view per page, tallies that add up, the new lamp
     QuestTrackerTests.cs       # equipping replaces, locked quests refuse, completion unequips
+    CompassPanelTests.cs       # the compass's panel: a row flips its kind alone, a click beside it closes, the rows fit
     MapLayoutTests.cs          # the map's world <-> canvas round trip and north-up axes, the minimap's rim clamp (both shapes),
                                #   the screen's buttons, zoom about the pointer, pan-stops-following and CENTER
   VisualTest/                  # scenario parsing and ops, PNG capture
@@ -731,6 +737,8 @@ tools/                                # asset generators: models, animation clip
   generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check
+  generate-waypoint-icons.py          # placeholder waypoint, death and spawn icons (ui/map/) and the flat pencil, X and share glyphs
+                                      #   (ui/icons/); USER_TODO.md; --check
   generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots

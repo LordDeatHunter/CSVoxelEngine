@@ -203,7 +203,7 @@ each other, so an entry may be mandatory for every player.
   Blood moons, raids, meteors, wandering bosses, seasonal changes; drives `F-5` and gives the
   base a reason to be defended (`P-54`).
 - [ ] **`P-58` · Landmarks & navigation** — P3, S–M.
-  Rare named landmarks, obelisks, map fragments; feeds `U-17` waypoints and exploration goals.
+  Rare named landmarks, obelisks, map fragments; feeds waypoints and exploration goals.
 
 ### 2. Fun
 
@@ -274,7 +274,6 @@ each other, so an entry may be mandatory for every player.
 - [ ] **`U-13` · Spell wheel / magic hotbar** — P3, M. For `P-14`; the selection options live in `MAGIC.md` `MG-15`.
 - [ ] **`U-14` · Tech / research tree UI** — P3, L. For `P-46`, Factorio-style.
 - [ ] **`U-16` · Bestiary / codex** — P3, M. Mobs, blocks, recipes, lore as discoverable entries.
-- [ ] **`U-17` · Waypoints & compass markers** — P3, S–M. Feeds `P-58`, `P-50`.
 - [ ] **`U-18` · Storage / logistics UI** — P3, M. Chests, sorting, filters; for `P-31`.
 - [ ] **`U-19` · Dedicated station UIs** — P3, M. Furnace, anvil, kiln, casting, enchanting.
 - [ ] **`U-20` · Accessibility options** — P2, M.

@@ -406,11 +406,20 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       MapTile.cs               # one chunk column of one layer: 16x16 packed sRGB texels (alpha 0 unexplored) and heights
       MapTracker.cs            # the tiles of a client world: rescans a column on its chunks' remesh or when it comes in
                                #   range, nearest first a few a frame; the roof probe
+      Markers/                 # what the HUD compass points at, GL-free, namespace VoxelEngine.Map.Markers
+        CompassKind.cs, CompassKinds.cs # one kind of icon (key, label, sample pin); a pin's kind, and every kind for the panel
+        CompassMarker.cs, CompassMarkers.cs # one icon of the bar; the pick: the nearest of each kind shown, every player
+      Waypoints/               # the player's waypoints, GL-free, namespace VoxelEngine.Map.Waypoints
+        Waypoint.cs, WaypointAdd.cs # one waypoint; what came of adding one (added, known, full)
+        WaypointBook.cs        # a world's waypoints: create, take a shared one once, edit, delete, the one death waypoint, restore
+        WaypointPalette.cs     # the eight colors
+        WaypointShare.cs       # a waypoint as a chat line carries it, and TryClean, the bounds on one from anywhere else
     Networking/                # the GL-free multiplayer protocol and codecs both sides share
                                #   (see "Multiple players and chat"); the client and the server side below
       ArcanaStudyCodec.cs      # a player's study snapshot (ArcanaSaveData) and a spell rename on the wire
-      ChatMessageCodec.cs      # one ChatMessage frame (kind, sender, text, optional link), its one writer and reader;
-                               #   a link that does not fit its text is a malformed frame
+      ChatMessageCodec.cs      # one ChatMessage frame (kind, sender, text, optional link, optional waypoint), its one writer and
+                               #   reader; a link that does not fit its text or an impossible waypoint is a malformed frame
+      WaypointNetCodec.cs      # a shared waypoint's bytes, in WaypointShare and at the end of a ChatMessage
       ChunkNetCodec.cs         # the chunk payload (mode byte, then one id | id palette + index bytes | ushort per
                                #   cell, then the state; malformed -> InvalidDataException) and column terrain
                                #   (heights, water levels, corner climate), Deflate-compressed
@@ -1087,6 +1096,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   to 0 right after; Ui.LiquidBars
           InputFieldRenderer.cs # the one-line text field (sunken bevel, body font, placeholder, selection, blinking caret,
                                 #   scrolled to the caret) and its caret hit-test; Ui.InputFields
+          IconButtonRenderer.cs # small square buttons with a flat glyph (ButtonIcon) and a tooltip; Ui.IconButtons
+          SearchListRenderer.cs # a searched, scrolled list (search field, well, clipped rows drawn by the page); Ui.SearchLists
           TextBlockRenderer.cs # wrapped text fitted to a box by TextBlock's rule (wrap, shrink, cut last), cached; Ui.TextBlocks
           FontScope.cs         # what UIRenderer.UseFont returns: disposing it puts the previous font back
         Climate/               # the climate's overlays (namespace VoxelEngine.Rendering.Overlays.Climate)
@@ -1125,7 +1136,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the rest pose through the UI shader, built per kind on first use (UIRenderer.EntityIcons)
         GroupRenderer.cs       # the GROUP button and the group card over the quest book and the map screen
         MapRenderer.cs         # the top-right minimap (square scissored or round via uClipCircle, pins held to the rim) and
-                               #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons); owns the pin sprites
+                               #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons)
+        Navigation/            # finding the way (namespace VoxelEngine.Rendering.Overlays.Navigation)
+          MapIconTextures.cs   # the map's icons (ui/map/<sprite>.png, loaded on first use) and how a pin draws with them
+          CompassPanelRenderer.cs # the compass's panel of icon switches (CompassPanelView at CompassPanelLayout)
+          WaypointRenderer.cs  # the waypoint popup and list over the map screen (WaypointView at WaypointLayout)
         MapRegionTextures.cs   # one single-slice RGBA8 array texture (a view into blocks of 64 made ahead) per 8x8 chunk-column region of a layer's picture (the current one's patched per rescanned tile)
         QuestBookRenderer.cs   # the [P] quest book (grid, edges, node frames, icons and gateway signs, the page list, the details panel) and the quest toast card;
                                #   owns the node textures; DrawGraph (backdrop, grid, edges, nodes) is shared with

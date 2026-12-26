@@ -7,6 +7,7 @@ using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Map;
+using VoxelEngine.Map.Waypoints;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Simulation.Dungeons;
@@ -90,6 +91,31 @@ public sealed class MapPinsTests
         Assert.Equal(mapped.MapIcon, pin.Icon);
         Assert.Equal(mapped.MapLabel, pin.Label);
         Assert.True(pin.IsIcon);
+    }
+
+    [Fact]
+    public void WaypointsArePinsInTheirColorAndTheDeathOneHasItsOwnKind()
+    {
+        var pins = new MapPins();
+        var book = new WaypointBook();
+        void Collect() => pins.Collect(MapLayer.Surface, Vector3.Zero, 0f, Array.Empty<RemotePlayer>(), Array.Empty<Mob>(),
+            new DiscoveredWaystones(), NoMarks, new DungeonMarks(), waypoints: book);
+
+        book.Create(new WaypointShare("Home", 3, -10, 64, 20));
+        book.MarkDeath(500, 12, -500, "day 1 12:00");
+        Collect();
+        var home = Assert.Single(pins.Pins, p => p.Kind == MapPinKind.Waypoint);
+        Assert.Equal(("Home", (byte)3, new Vector2(-9.5f, 20.5f)), (home.Label, home.Color, home.Position));
+        var death = Assert.Single(pins.Pins, p => p.Kind == MapPinKind.Death);
+        Assert.True(home is { IsIcon: true, HoldsToRim: true } && death is { IsIcon: true, HoldsToRim: true });
+        Assert.NotEqual(home.Sprite, death.Sprite);
+
+        // An edit and a delete show at once
+        book.Edit(book.Items[0].Id, "Base", 5);
+        book.Delete(book.Death!.Value.Id);
+        Collect();
+        Assert.Equal("Base", Assert.Single(pins.Pins, p => p.Kind == MapPinKind.Waypoint).Label);
+        Assert.DoesNotContain(pins.Pins, p => p.Kind == MapPinKind.Death);
     }
 
     [Fact]

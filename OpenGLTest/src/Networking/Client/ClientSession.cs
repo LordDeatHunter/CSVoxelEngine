@@ -9,6 +9,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Juice;
 using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana;
+using VoxelEngine.Map.Waypoints;
 using VoxelEngine.Platform;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Grapple;
@@ -219,8 +220,8 @@ internal sealed class ClientSession
             Group.Reset();
             Group.Connected = true;
             ActiveWorld.RightClick.Taming.InGroupOf = (owner, _) => Group.Current?.Includes(owner) == true;
-            // Its explored map is kept on this machine, per server address and world (ClientMapCache)
-            ActiveWorld.Persistence.ClientMapPath = ClientMapCache.PathFor(client.Address, server.WorldName, server.Seed);
+            // Its explored map and waypoints are kept on this machine, per server address and world (ClientMapCache)
+            ActiveWorld.Persistence.OpenClientCache(ClientMapCache.PathFor(client.Address, server.WorldName, server.Seed));
             renderManager.LightSource = ActiveWorld.GetChunkManager();
             var fb = windowManager.Window.FramebufferSize;
             if (fb.Y > 0)
@@ -367,7 +368,7 @@ internal sealed class ClientSession
             case NetMessage.ChatMessage:
             {
                 var message = ChatMessageCodec.Read(reader);
-                chatView.AddMessage(message.Kind, message.Sender, message.Text, message.Link);
+                chatView.AddMessage(message.Kind, message.Sender, message.Text, message.Link, message.Waypoint);
                 break;
             }
             case NetMessage.FishingState:
@@ -484,6 +485,7 @@ internal sealed class ClientSession
                 // A shove that came with lost health was a blow: the damage arc points back at it
                 if (status.Health < healthBefore)
                     w.Camera.AddDamageDirection(knockback);
+                if (status.Dead && !netDead) w.LocalPlayer.MarkDeath();
                 netDead = status.Dead;
                 DeathLine = status.Dead ? status.DeathLine : null;
                 break;
@@ -1032,5 +1034,20 @@ internal sealed class ClientSession
         }
 
         chatView.AddMessage(ChatKind.Player, chatView.LocalName, text);
+    }
+
+    /// <summary>Shares a waypoint in the chat, like <see cref="SendChat"/>: the server passes it to everyone, and alone it is
+    /// only echoed.</summary>
+    internal void ShareWaypoint(in WaypointShare waypoint)
+    {
+        if (netClient is { Status: NetworkStatus.Handshaken } client)
+        {
+            using var writer = new PacketWriter(NetMessage.WaypointShare, netClient?.Wire);
+            WaypointNetCodec.Write(writer, waypoint);
+            client.Send(writer.ToArray());
+            return;
+        }
+
+        chatView.AddMessage(ChatKind.Player, chatView.LocalName, waypoint.ChatText, waypoint: waypoint);
     }
 }

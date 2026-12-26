@@ -11,6 +11,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Rendering.Overlays.Climate;
 using VoxelEngine.Rendering.Overlays.Fishing;
 using VoxelEngine.Rendering.Overlays.Menus;
+using VoxelEngine.Rendering.Overlays.Navigation;
 using VoxelEngine.Rendering.Overlays.Widgets;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Widgets;
@@ -200,6 +201,12 @@ public class UIRenderer : IDisposable
     internal FrostVignetteRenderer Frost { get; }
     /// <summary>The top-right minimap and the [M] map screen.</summary>
     internal MapRenderer Map { get; }
+    /// <summary>The map's pin sprites, shared by everything that shows a place.</summary>
+    internal MapIconTextures MapIcons { get; }
+    /// <summary>The waypoint popup and list over the map screen.</summary>
+    internal WaypointRenderer Waypoints { get; }
+    /// <summary>The compass's icon switches.</summary>
+    internal CompassPanelRenderer CompassPanel { get; }
     /// <summary>The GROUP button and card over the quest book and the map screen.</summary>
     internal GroupRenderer Groups { get; }
     /// <summary>Entities drawn as icons (a quest whose icon is an entity).</summary>
@@ -222,6 +229,10 @@ public class UIRenderer : IDisposable
     internal InputFieldRenderer InputFields { get; }
     /// <summary>Wrapped blocks of text fitted to a box (the overflow rule, <see cref="TextBlock"/>).</summary>
     internal TextBlockRenderer TextBlocks { get; }
+    /// <summary>The searched lists (the waystones, the waypoints).</summary>
+    internal SearchListRenderer SearchLists { get; }
+    /// <summary>The small buttons with a glyph instead of a label.</summary>
+    internal IconButtonRenderer IconButtons { get; }
 
     /// <param name="gl">The GL context every UI resource is created on.</param>
     /// <param name="atlasTexture">The block atlas array texture the block icons sample.</param>
@@ -295,6 +306,8 @@ public class UIRenderer : IDisposable
         Bevel = new BevelRenderer(this);
         InputFields = new InputFieldRenderer(this);
         TextBlocks = new TextBlockRenderer(this);
+        SearchLists = new SearchListRenderer(gl, this);
+        IconButtons = new IconButtonRenderer(gl, this);
 
         Chrome = new RarityChromeRenderer(this);
         LiquidBars = new LiquidBarRenderer(this);
@@ -331,7 +344,7 @@ public class UIRenderer : IDisposable
         Side = new SidePanelRenderer(gl, this);
         CircleScreen = new CircleScreenRenderer(gl, this);
         Discovery = new SpellDiscoveryRenderer(this);
-        Waystone = new WaystoneRenderer(gl, this);
+        Waystone = new WaystoneRenderer(this);
         Forge = new ForgeRenderer(this);
         BaitMenu = new BaitMenuRenderer(this);
         FishingBar = new FishingBarRenderer(this);
@@ -342,7 +355,10 @@ public class UIRenderer : IDisposable
         AmountMenu = new AmountMenuRenderer(this);
         Quests = new QuestBookRenderer(gl, this);
         TopStrip = new TopStripRenderer(gl, this);
+        MapIcons = new MapIconTextures(gl, this);
         Map = new MapRenderer(gl, this);
+        Waypoints = new WaypointRenderer(this);
+        CompassPanel = new CompassPanelRenderer(this);
         Groups = new GroupRenderer(this);
         EntityIcons = new EntityIconRenderer(gl, this);
         AspectIcons = new AspectIconTextures(gl);
@@ -1051,6 +1067,8 @@ public class UIRenderer : IDisposable
         Menu.Dispose();
         LoadingScreen.Dispose();
         Map.Dispose();
+        MapIcons.Dispose();
+        IconButtons.Dispose();
         EntityIcons.Dispose();
         AspectIcons.Dispose();
         Icons.Dispose();

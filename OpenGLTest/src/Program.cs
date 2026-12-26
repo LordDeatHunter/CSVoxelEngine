@@ -174,7 +174,7 @@ public static class Program
         chatInput = new ChatInput(chatView, session, inputManager);
         menuInput = new MenuInput(windowManager, inputManager, renderManager, menu, pauseMenuView, settingsMenuView, panelInput, inventoryView, arcanaInput, waystoneInput);
         gameplay = new GameplayInput(inputManager, renderManager, inventoryView, chatView, pauseMenuView, panelInput, arcanaInput, waystoneInput, menuInput, session, diagnostics);
-        fieldPointer = new FieldPointer(inputManager, renderManager, menu, chatView, inventoryView, pauseMenuView, waystoneView, gameplay.Sign.View, gameplay.ChestFilter.View, new TextFieldKeys(inputManager));
+        fieldPointer = new FieldPointer(inputManager, renderManager, menu, chatView, inventoryView, pauseMenuView, waystoneView, gameplay.Sign.View, gameplay.ChestFilter.View, gameplay.Map.View, new TextFieldKeys(inputManager));
         inputEvents = new InputEvents(inputManager, renderManager, menu, inventoryView, chatView, pauseMenuView, settingsMenuView, panelInput, arcanaInput, waystoneInput, menuInput, chatInput, gameplay, fieldPointer);
 
         // A dev override (VOXEL_SCRIPT/SPAWN/LOOK) starts a storeless Dynamic world directly;
@@ -243,7 +243,7 @@ public static class Program
     {
         scenarioMenus = new ScenarioMenus(menuInput, menu.View, loadingView);
         visualDirector = new VisualDirector(scenario, world!, new ScenarioUi(panelInput, arcanaInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map,
-            gameplay.SideConfig, gameplay.OrbTable, gameplay.Fishing, gameplay.Book, scenarioMenus));
+            gameplay.SideConfig, gameplay.OrbTable, gameplay.Fishing, gameplay.Book, gameplay.CompassPanel, scenarioMenus));
     }
 
     /// <summary>Shows the main menu's first page with a free cursor.</summary>
@@ -581,8 +581,8 @@ public static class Program
                     if (waitingScenario is { } scenario)
                     {
                         waitingScenario = null;
-                        // A scripted visit leaves no explored map behind
-                        loading.Persistence.ClientMapPath = null;
+                        // A scripted visit leaves no explored map and no waypoints behind
+                        loading.Persistence.CloseClientCache();
                         loadingView.Finish();
                         StartScenario(scenario);
                     }
@@ -717,7 +717,8 @@ public static class Program
                 (float)windowManager.Window.Time, diagnostics.ShownFps, diagnostics.DebugEnabled,
                 showCoordinates: true, menu: pauseMenuView, settings: settingsMenuView, circle: circleScreenView, waystone: waystoneView, forge: gameplay.Forge.View,
                 mapScreen: gameplay.Map.View, sideConfig: gameplay.SideConfig.View,
-                baitMenu: gameplay.Fishing.Menu, sign: gameplay.Sign.View, chestFilter: gameplay.ChestFilter.View, orbTable: gameplay.OrbTable.View);
+                baitMenu: gameplay.Fishing.Menu, sign: gameplay.Sign.View, chestFilter: gameplay.ChestFilter.View, orbTable: gameplay.OrbTable.View,
+                compassPanel: gameplay.CompassPanel.View);
         renderManager.UiPasses.RenderBook(windowManager.Window, world.Scans, gameplay.Book.Menu, world.Inventory, !hideHud,
             !gameplay.PanelOpen && !pauseMenuView.IsOpen, windowManager.Window.Time, world.Circles.Flourish);
         // The quest book covers the world and the HUD; its toast card rides the HUD's corner

@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
+using VoxelEngine.App.Navigation;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
@@ -19,12 +20,13 @@ namespace VoxelEngine.App;
 /// <item>a left press that travels <see cref="MapConfig.DragThreshold"/> pans (and stops the view following the
 /// player);</item>
 /// <item>a release that never traveled presses the button under the pointer: CENTER back on the player at the
-/// default zoom, or the minimap's shape (square or round, saved with the settings);</item>
+/// default zoom, the minimap's shape (square or round, saved with the settings), or WAYPOINTS, the waypoint list;</item>
+/// <item>a double click on the map itself makes a waypoint there (<see cref="WaypointInput"/>);</item>
 /// <item>the wheel zooms about the pointer;</item>
 /// <item>in creative, a right-click teleports the player to the block column under the pointer at the height it is at
 /// (<see cref="MapTeleport"/>), through the <c>/tp</c> path, and closes the map; the server judges a client's.</item>
 /// </list>
-/// M, E and Escape close it. Owned by <see cref="GameplayInput"/>; main thread only.
+/// M, E and Escape close it (Escape first whatever waypoint page is up; no key while a field is typed in). Owned by <see cref="GameplayInput"/>; main thread only.
 /// </summary>
 internal sealed class MapInput
 {
@@ -45,7 +47,17 @@ internal sealed class MapInput
         this.inputManager = inputManager;
         this.renderManager = renderManager;
         this.group = group;
+        Waypoints = new WaypointInput(inputManager, renderManager, session, View, chatView);
     }
+
+    /// <summary>The waypoint popup and list over the map.</summary>
+    internal WaypointInput Waypoints { get; }
+
+    /// <summary>Whether a text field over the map has the keyboard, so no key means anything else.</summary>
+    internal bool HasFocusedField => View.IsOpen && View.Waypoints.HasFocusedField;
+
+    /// <summary>Escape: takes the waypoint UI a step back; false when only the map is up.</summary>
+    internal bool Back() => View.Waypoints.Back();
 
     /// <summary>The screen's state, which the UI pass draws.</summary>
     internal MapScreenView View { get; } = new();
@@ -86,30 +98,46 @@ internal sealed class MapInput
         View.Hover = pointer;
         if (inputManager.Mouse.IsButtonPressed(MouseButton.Left)) View.TrackPress(pointer);
         else View.EndPress();
+        Waypoints.Update(w);
     }
 
     /// <summary>A left press starts tracking: a click until it travels, then a pan. A press on a button never pans.</summary>
     internal void HandlePress(Vector2 windowPoint)
     {
         var point = renderManager.Ui.ToCanvas(windowPoint);
-        if (MapLayout.OnButton(point, renderManager.Ui.ScreenSize) || group.Claims(point)) return;
+        if (!OnMap(point)) return;
         View.BeginPress(point);
     }
 
-    /// <summary>A left release: a press that never panned presses the button under the pointer.</summary>
-    internal void HandleRelease(Vector2 windowPoint)
+    // Whether a press lands on the map itself: no button, card or waypoint page over it
+    private bool OnMap(Vector2 point) =>
+        !View.Waypoints.IsOpen && !MapLayout.OnButton(point, renderManager.Ui.ScreenSize) && !group.Claims(point);
+
+    /// <summary>Whether a left-click at <paramref name="windowPoint"/> would land on one of the screen's own buttons: what
+    /// the button click sounds answer to.</summary>
+    internal bool OverButton(Vector2 windowPoint)
     {
+        var point = renderManager.Ui.ToCanvas(windowPoint);
+        return Waypoints.OverButton(point)
+               || (!View.Waypoints.IsOpen && MapLayout.OnButton(point, renderManager.Ui.ScreenSize));
+    }
+
+    /// <summary>A left release: a press that never panned presses the button under the pointer, or clicks the map.</summary>
+    internal void HandleRelease(Vector2 windowPoint, World w)
+    {
+        var onMap = View.PressAt != null;
         var dragged = View.Dragging;
         View.EndPress();
-        if (dragged) return;
-        Click(renderManager.Ui.ToCanvas(windowPoint));
+        var point = renderManager.Ui.ToCanvas(windowPoint);
+        if (dragged || Click(w, point) || !onMap) Waypoints.BreakDoubleClick();
+        else Waypoints.ClickMap(w, point);
     }
 
     /// <summary>A right press on the map itself, which its release may answer with a teleport.</summary>
     internal void HandleRightPress(Vector2 windowPoint)
     {
         var point = renderManager.Ui.ToCanvas(windowPoint);
-        _rightPressed = !MapLayout.OnButton(point, renderManager.Ui.ScreenSize) && !group.Claims(point);
+        _rightPressed = OnMap(point);
     }
 
     /// <summary>A right release: a creative player goes to the block column under the pointer.</summary>
@@ -144,9 +172,13 @@ internal sealed class MapInput
     /// <summary>The wheel zooms about the pointer; <paramref name="wheelY"/> above 0 (toward the top) zooms in.</summary>
     internal void HandleScroll(Vector2 windowPoint, float wheelY)
     {
-        if (wheelY == 0f) return;
+        if (wheelY == 0f || Waypoints.HandleScroll(renderManager.Ui.ToCanvas(windowPoint), wheelY)) return;
+        Waypoints.BreakDoubleClick();
         View.ZoomAbout(renderManager.Ui.ToCanvas(windowPoint), renderManager.Ui.ScreenSize, MathF.Pow(MapConfig.ZoomStep, wheelY));
     }
+
+    /// <summary>Scenario seam: the middle of the map screen, in canvas units.</summary>
+    internal Vector2 CanvasCenter => renderManager.Ui.ScreenSize * 0.5f;
 
     /// <summary>Scenario seam: zooms by <paramref name="factor"/> about a canvas point (the canvas center when null).</summary>
     internal void ZoomAt(Vector2? canvasPoint, float factor)
@@ -172,12 +204,17 @@ internal sealed class MapInput
         GameSettings.Save();
     }
 
-    private void Click(Vector2 point)
+    // Presses what is under the pointer; false when that is only the map. The waypoint pages lie over the group's button,
+    // and an open group card over WAYPOINTS.
+    private bool Click(World w, Vector2 point)
     {
         var canvas = renderManager.Ui.ScreenSize;
-        if (group.Click(point)) return;
+        if (View.Waypoints.IsOpen) return Waypoints.Click(w, point);
+        if (group.Click(point) || Waypoints.Click(w, point)) return true;
         if (MapLayout.CenterButton(canvas).Contains(point)) Recenter();
         else if (MapLayout.ShapeButton(canvas).Contains(point)) SetMinimapRound(!GameSettings.MinimapRound);
+        else return false;
+        return true;
     }
 
     private void Capture(World w, bool open)

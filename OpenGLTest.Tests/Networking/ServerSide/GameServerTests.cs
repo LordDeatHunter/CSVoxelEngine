@@ -32,6 +32,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Juice;
 using VoxelEngine.Magic;
 using VoxelEngine.Magic.Channels;
+using VoxelEngine.Map.Waypoints;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
@@ -47,6 +48,7 @@ using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Status;
 using VoxelEngine.Tests.Magic;
 using VoxelEngine.UI.Hud;
@@ -757,6 +759,47 @@ public sealed class GameServerTests : IDisposable
         var line = inbox.Chat.FirstOrDefault(m => m.Kind == ChatKind.System && matches(m));
         Assert.True(line.Kind == ChatKind.System && matches(line), "the expected system line never arrived");
         return line;
+    }
+
+    [Fact]
+    public void ASharedWaypointReachesEveryClientCleanedAndAnImpossibleOneNobody()
+    {
+        using var sharer = Connect("Sharer");
+        using var other = Connect("Other");
+        void Share(string name, byte color, int x, int y, int z)
+        {
+            using var writer = new PacketWriter(NetMessage.WaypointShare);
+            WaypointNetCodec.Write(writer, new WaypointShare(name, color, x, y, z));
+            sharer.Send(writer.ToArray());
+        }
+
+        // Out of bounds, of no color, of no name: each dropped, without dropping the player for it
+        Share("Nowhere", 0, int.MaxValue, 0, 0);
+        Share("Colorless", byte.MaxValue, 0, 0, 0);
+        Share(" \n ", 0, 0, 0, 0);
+        Share("  Secret\n  base " + new string('x', 300), 2, 120, 71, -45);
+        SendLine(sharer, "that is all");
+
+        foreach (var client in new[] { sharer, other })
+        {
+            var inbox = InboxOf(client);
+            var sw = Stopwatch.StartNew();
+            while (!inbox.Chat.Any(m => m.Text == "that is all") && sw.Elapsed.TotalSeconds < 15)
+            {
+                _server.Pump(0.01);
+                Thread.Sleep(5);
+                inbox.Drain(client);
+            }
+            Assert.Contains(inbox.Chat, m => m.Text == "that is all");
+            var line = Assert.Single(inbox.Chat, m => m.Waypoint != null);
+            Assert.Equal((ChatKind.Player, sharer.PlayerName), (line.Kind, line.Sender));
+            var waypoint = line.Waypoint!.Value;
+            Assert.StartsWith("Secret base x", waypoint.Name);
+            Assert.True(waypoint.Name.Length <= WaystoneNames.MaxLength);
+            Assert.Equal(((byte)2, 120, 71, -45), (waypoint.Color, waypoint.X, waypoint.Y, waypoint.Z));
+            // The words carry it too
+            Assert.Contains(waypoint.Name, line.Text);
+        }
     }
 
     [Fact]

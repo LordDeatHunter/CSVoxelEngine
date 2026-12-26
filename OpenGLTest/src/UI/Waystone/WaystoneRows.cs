@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Simulation.Waystones;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.Waystone;
 
@@ -20,12 +21,11 @@ public static class WaystoneRows
         (int X, int Y, int Z) current, string query)
     {
         rows.Clear();
-        query = query.Trim();
         foreach (var entry in entries)
         {
             var found = record(entry.X, entry.Y, entry.Z);
             var name = found?.Name ?? entry.Name;
-            if (query.Length > 0 && name.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
+            if (!SearchListState.Matches(name, query)) continue;
             var isCurrent = (entry.X, entry.Y, entry.Z) == current;
             rows.Add(new WaystoneRow(entry.X, entry.Y, entry.Z, name, realm(entry.X, entry.Y, entry.Z),
                 Distance(current, (entry.X, entry.Y, entry.Z)), found?.Lost ?? false, isCurrent));

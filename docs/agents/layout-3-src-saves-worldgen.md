@@ -74,6 +74,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       WoodDamageSaveReader.cs  # reads wood damage and marks rejected sidecars for preservation before replacement
       MapSaveCodec.cs          # reads/writes map.bin: the explored map's surface and sky tiles (colors and heights)
       ClientMapCache.cs        # a connected client's explored map, one file per server address and world
+      Waypoints/               # the player's waypoints on disk, namespace VoxelEngine.Saves.Waypoints
+        WaypointSaveCodec.cs   # reads/writes waypoints.json
+        WaypointKeeper.cs      # a world's waypoints between sessions: in its save folder, or beside a server's map cache
       MapSaveReader.cs         # reads map.bin and marks parser-rejected bytes for preservation before replacement
       WorldNames.cs            # name normalizing, the "Unnamed World" default, unique numeric suffix, folder slug
       WorldPersistence.cs      # World component: autosave, FlushAll, the player and entity capture and the
@@ -541,9 +544,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   past them), HoverTweens (a button's eased hover, keyed by its rect), SmoothScroll (a list's eased
                                #   scroll: a target and the shown offset), WheelSteps (wheel deltas, a touchpad's fractions
                                #   included, to whole steps for the hotbar, the staff slot and the Codex Arcana's lists) and SelectionFade
-                               #   (a list pick's cross-fade)
+                               #   (a list pick's cross-fade); SearchListLayout and SearchListState (a searched, scrolled list panel:
+                               #   the waystones and the waypoints), ButtonIcon (the glyph of a small icon button) and DoubleClick (two
+                               #   clicks close in time and place)
       AmountMenu/              # the "how many?" popup, GL-free: AmountMenuView (the count rules), AmountMenuLayout,
                                #   StackShares (Shift all, Ctrl asks, else one: every container row and Q in the panel)
+      CompassPanel/            # the compass's panel, GL-free: CompassPanelView (a row per kind, the click), CompassPanelLayout
       ChestFilter/             # the magnifying glass's chest search screen, GL-free: ChestFilterView, ChestFilterLayout
       Sign/                    # the sign's edit screen, GL-free: SignView (fields, focused line, alignment), SignLayout
       SideConfig/              # the wrench's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
@@ -564,12 +570,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   toasts, hotbar feedback, look label, tooltips, screenshots
         LookAspects.cs         # the look label's aspect line for the Codex Arcana's holder: amounts when studied, else unstudied
         BossBarState.cs        # what one frame's boss bar draws: the boss's name, health share and pools (BossSelection)
-        Chat.cs                # ChatKind/ChatMessage (with its optional ChatLink), ChatView (log/input/history, Suggest, the
+        Chat.cs                # ChatKind/ChatMessage (with its optional ChatLink and waypoint), ChatView (log/input/history, Suggest, the
                                #   Completion) and ChatLayout (with the completion popup's geometry)
         ChatCompletion.cs      # GL-free command autocomplete of the chat input: Sync, Tab cycling (Cycle), the ghost text
         ChatLink.cs            # a clickable span of a chat line and the command a click suggests (FitsIn)
         ChatLogLayout.cs       # GL-free chat log layout shared by the draw and the click hit-test: the shown messages, their
-                               #   wrapped lines and where a link lies on every line it spans (LinkAt)
+                               #   wrapped lines, where a link lies on every line it spans (LinkAt) and a shared waypoint's card
+                               #   (WaypointAt)
+        ChatLogCard.cs         # one laid-out waypoint card: its message, waypoint, box and alpha
         ChatLogLine.cs         # one laid-out log line: its message, text, top, alpha and its part of the link
         Clock.cs               # pure clock math behind the HUD's held-clock readout (see TopStripRenderer.DrawClock)
         Compass.cs             # HUD compass heading math
@@ -714,6 +722,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WaystoneRow.cs, WaystoneRows.cs  # one list row (name, realm, distance, lost, current); Build: filter, order
         WaystoneLayout.cs      # canvas geometry of the popup, dialog and list panel, and HitAt; WaystoneHit.cs, WaystoneHitKind.cs
         WaystoneText.cs        # the labels, the mana footer rule and a toast per refused trip
+        RealmColors.cs         # the color of each realm's name in the waystone and waypoint lists
+      Waypoints/               # the waypoint popup and list over the map screen, GL-free (WaypointRenderer draws them, WaypointInput
+                               #   drives them)
+        WaypointPage.cs        # Closed / Edit (the popup) / List
+        WaypointView.cs        # the page, the popup's name, color and block, the list's search, rows and armed X
+        WaypointRow.cs         # one list row: the waypoint, its realm and distance
+        WaypointLayout.cs      # canvas geometry of the popup and the list's row buttons, and HitAt; WaypointHit.cs, WaypointHitKind.cs
+        WaypointText.cs        # the labels, and the chat line for a shared waypoint that was clicked
     VisualTest/                # the VOXEL_SCRIPT scenario runner: parsed scenario, director, scripted keyboard, PNG capture
       ScriptedKeyboard.cs      # an IKeyboard whose pressed keys are set by code instead of the OS
       VisualCapture.cs         # reads the finished frame back from the GPU and writes it as a PNG

@@ -28,6 +28,7 @@ using VoxelEngine.UI.Garden;
 using VoxelEngine.UI.OrbTable;
 using VoxelEngine.UI.SideConfig;
 using VoxelEngine.UI.ChestFilter;
+using VoxelEngine.UI.CompassPanel;
 using VoxelEngine.UI.Sign;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Quests;
@@ -88,14 +89,15 @@ internal sealed class UiPasses
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
         MapFrame? map = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
         FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null, SignView? sign = null,
-        ChestFilterView? chestFilter = null, GardenStrip? garden = null, OrbTableView? orbTable = null)
+        ChestFilterView? chestFilter = null, GardenStrip? garden = null, OrbTableView? orbTable = null,
+        CompassPanelView? compassPanel = null)
     {
         // Any panel (the [E] inventory, the circle screen, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
         var mapUp = map?.Screen.IsOpen == true;
         var panelUp = view.IsOpen || circle?.IsOpen == true || waystone?.IsOpen == true || forge?.IsOpen == true
                       || sideConfig?.IsOpen == true || baitMenu?.IsOpen == true || sign?.IsOpen == true
-                      || chestFilter?.IsOpen == true || orbTable?.IsOpen == true || mapUp;
+                      || chestFilter?.IsOpen == true || orbTable?.IsOpen == true || compassPanel?.IsOpen == true || mapUp;
         var windowSize = new Vector2(window.Size.X, window.Size.Y);
         _owner.Ui.Begin(window.Size, window.FramebufferSize, UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
 
@@ -152,7 +154,7 @@ internal sealed class UiPasses
                 _owner.Ui.FishingBar.Draw(reel);
         }
         if (hasCompass)
-            _owner.Ui.TopStrip.DrawCompass(camera!.Yaw, camera.Position, showCoordinates);
+            _owner.Ui.TopStrip.DrawCompass(camera!.Yaw, camera.Position, map?.Pins ?? [], showCoordinates);
         else if (hasClock)
             _owner.Ui.TopStrip.DrawClock(Clock.DayNumber(lightingTime), Clock.Readout(lightingTime));
         // The minimap stands down while the map screen covers it
@@ -314,6 +316,16 @@ internal sealed class UiPasses
             {
                 _owner.Ui.SetOverlay(new Vector2(0f, chestFilter.Transition.SlideY), chestFilter.Transition.Alpha);
                 _owner.Ui.ChestFilter.Draw(chestFilter, time);
+                _owner.Ui.ClearOverlay();
+            }
+        }
+        if (compassPanel != null)
+        {
+            compassPanel.Transition.Step(compassPanel.IsOpen, time);
+            if (compassPanel.IsOpen)
+            {
+                _owner.Ui.SetOverlay(new Vector2(0f, compassPanel.Transition.SlideY), compassPanel.Transition.Alpha);
+                _owner.Ui.CompassPanel.Draw(compassPanel);
                 _owner.Ui.ClearOverlay();
             }
         }

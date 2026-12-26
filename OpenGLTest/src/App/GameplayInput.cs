@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Silk.NET.Maths;
 using Silk.NET.Input;
+using VoxelEngine.App.Navigation;
 using VoxelEngine.Interaction;
 using VoxelEngine.Magic;
 using VoxelEngine.Networking;
@@ -79,6 +80,7 @@ internal sealed class GameplayInput
         OrbTable = new OrbTableInput(inputManager, renderManager, session, panelInput);
         Sign = new SignInput(inputManager, renderManager, session);
         ChestFilter = new ChestFilterInput(inputManager, renderManager, session);
+        CompassPanel = new CompassPanelInput(inputManager, renderManager);
         Fishing = new FishingInput(inputManager, renderManager, session);
         Book = new BookInput(inputManager, renderManager, session);
         Group = new GroupInput(renderManager, session);
@@ -106,6 +108,9 @@ internal sealed class GameplayInput
     /// <summary>The magnifying glass's chest search, opened by its right-click.</summary>
     internal ChestFilterInput ChestFilter { get; }
 
+    /// <summary>The compass's icon switches, opened by a crouched right-click with it.</summary>
+    internal CompassPanelInput CompassPanel { get; }
+
     // Whether a screen with a text field that always has the keyboard is up
     private bool TypingScreenUp => Sign.IsOpen || ChestFilter.IsOpen;
 
@@ -130,11 +135,15 @@ internal sealed class GameplayInput
     /// the rod's bait menu, the quest book or the map screen is open.</summary>
     /// <summary>Whether a screen that owns the mouse is up.</summary>
     internal bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
-                              || SideConfig.IsOpen || OrbTable.IsOpen || TypingScreenUp || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
+                              || SideConfig.IsOpen || OrbTable.IsOpen || CompassPanel.IsOpen || TypingScreenUp || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
 
     // Whether Enter or "/" may open the chat: from play, or over the map or the quest book, which only draw under it (not
-    // while their group card's code field is typing). Any other panel owns the keyboard.
-    private bool ChatMayOpen => !PanelOpen || (QuestBook.IsOpen || Map.IsOpen) && !Group.View.CodeFocused;
+    // while a field over them is typing). Any other panel owns the keyboard.
+    private bool ChatMayOpen => !PanelOpen || (QuestBook.IsOpen || Map.IsOpen) && !OverlayFieldFocused;
+
+    // Whether a text field over the map or the quest book has the keyboard: the group card's code, a waypoint's name or the
+    // waypoint search
+    private bool OverlayFieldFocused => Group.View.CodeFocused || Map.HasFocusedField;
 
     /// <summary>Whether the world holds still this frame (singleplayer only: a server keeps ticking, so a connected
     /// client's body keeps falling, swimming and being hit behind any menu): the pause menu is up, or (with
@@ -182,6 +191,7 @@ internal sealed class GameplayInput
         Scene.Reset();
         Sign.View.Close();
         ChestFilter.View.Close();
+        CompassPanel.View.Close();
         QuestBook.View.ResetForNewWorld();
         Map.View.ResetForNewWorld();
     }
@@ -216,6 +226,7 @@ internal sealed class GameplayInput
         OrbTable.Close();
         Sign.Close();
         ChestFilter.Close();
+        CompassPanel.Close();
         Fishing.CloseMenu();
         Book.CloseMenu();
         QuestBook.Close();
@@ -361,7 +372,7 @@ internal sealed class GameplayInput
 
         var xPressed = inputManager.Keyboard?.IsKeyPressed(Key.X) == true;
         if (xPressed && !xWasPressed && !chatView.IsOpen && inventoryView.Focus == InventoryFocus.None
-            && !waystoneInput.HasFocusedField && !Book.Renaming && !TypingScreenUp)
+            && !waystoneInput.HasFocusedField && !OverlayFieldFocused && !Book.Renaming && !TypingScreenUp)
         {
             diagnostics.DebugEnabled = !diagnostics.DebugEnabled;
             Log.WriteLine($"Debug {(diagnostics.DebugEnabled ? "ON" : "OFF")}");
@@ -404,6 +415,8 @@ internal sealed class GameplayInput
                 Sign.Finish();
             else if (ChestFilter.IsOpen)
                 ChestFilter.Close();
+            else if (CompassPanel.IsOpen)
+                CompassPanel.Close();
             else if (Forge.IsOpen)
                 Forge.Close();
             else if (SideConfig.IsOpen)
@@ -419,8 +432,11 @@ internal sealed class GameplayInput
                 Group.View.Close();
             else if (QuestBook.IsOpen)
                 QuestBook.Close();
+            // The waypoint popup and list step back before the map under them closes
             else if (Map.IsOpen)
-                Map.Close();
+            {
+                if (!Map.Back()) Map.Close();
+            }
             else if (!menuInput.DismissPrompt()) switch (pauseMenuView.Page)
             {
                 case PauseMenuPage.Closed:
@@ -462,7 +478,7 @@ internal sealed class GameplayInput
         // While a text field has focus, E is typing, not a close.
         var ePressed = inputManager.Keyboard?.IsKeyPressed(Key.E) == true;
         if (ePressed && !eWasPressed && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed
-            && inventoryView.Focus == InventoryFocus.None && !waystoneInput.HasFocusedField && !Group.View.CodeFocused
+            && inventoryView.Focus == InventoryFocus.None && !waystoneInput.HasFocusedField && !OverlayFieldFocused
             && !Book.Renaming && !TypingScreenUp)
         {
             // E closes an open spell builder, waystone screen or anvil recipe list rather than opening the [E] panel over it
@@ -470,6 +486,8 @@ internal sealed class GameplayInput
                 arcanaInput.SetOpen(false);
             else if (waystoneInput.IsOpen)
                 waystoneInput.Close();
+            else if (CompassPanel.IsOpen)
+                CompassPanel.Close();
             else if (Forge.IsOpen)
                 Forge.Close();
             else if (SideConfig.IsOpen)
@@ -490,11 +508,11 @@ internal sealed class GameplayInput
         eWasPressed = ePressed;
 
         // P toggles the quest book from a clean play state; with the book up, P closes it
-        // (neither while the group card's code field is typing)
-        QuestBook.Update(w, !chatView.IsOpen && !pauseMenuView.IsOpen && !deathUp && !Group.View.CodeFocused
+        // (neither while a field over them is typing)
+        QuestBook.Update(w, !chatView.IsOpen && !pauseMenuView.IsOpen && !deathUp && !OverlayFieldFocused
                             && (QuestBook.IsOpen || !PanelOpen));
         // M toggles the map screen the same way
-        Map.Update(w, !chatView.IsOpen && !pauseMenuView.IsOpen && !deathUp && !Group.View.CodeFocused
+        Map.Update(w, !chatView.IsOpen && !pauseMenuView.IsOpen && !deathUp && !OverlayFieldFocused
                       && (Map.IsOpen || !PanelOpen));
 
         var qPressed = inputManager.Keyboard?.IsKeyPressed(Key.Q) == true;
@@ -590,6 +608,13 @@ internal sealed class GameplayInput
                 }
                 // So does the open book: its hold scans, its click opens its menu (BookInput)
                 if (BookInput.HoldsBook(w) && !saddleClick) break;
+                // And a compass while crouching, for its panel. Ctrl counts in the air and the water too, where it does
+                // not crouch
+                if ((w.Camera.IsSneaking || CtrlHeld) && CompassPanelInput.HoldsCompass(w) && !saddleClick)
+                {
+                    if (rightPressed) CompassPanel.Open(w);
+                    break;
+                }
                 FrameProfiler.Begin(ProfileSection.UsePlace);
                 // A timed use (use.seconds) charges instead of firing on the click, and runs only
                 // when the hold completes, but only once no block under the crosshair claimed the click
@@ -694,6 +719,7 @@ internal sealed class GameplayInput
             OrbTable.Close(recapture: false);
             Sign.Close(recapture: false);
             ChestFilter.Close(recapture: false);
+            CompassPanel.Close(recapture: false);
             Fishing.CloseMenu(recapture: false);
             Book.CloseMenu(recapture: false);
         }
@@ -702,6 +728,7 @@ internal sealed class GameplayInput
         OrbTable.Update(w);
         Sign.Update(w);
         ChestFilter.Update(w);
+        CompassPanel.Update(w);
         Fishing.Update(w);
         panelInput.Chest.Update(w);
         panelInput.Amount.Update(w);
@@ -724,7 +751,7 @@ internal sealed class GameplayInput
             // on any key while the pause menu is up.
             var board = (inventoryView.IsOpen && inventoryView.Focus != InventoryFocus.None)
                 || waystoneInput.HasFocusedField || chatView.IsOpen || deathUp || pauseMenuView.IsOpen
-                || Group.View.CodeFocused || Book.Renaming || TypingScreenUp
+                || OverlayFieldFocused || Book.Renaming || TypingScreenUp
                 ? null
                 : inputManager.Keyboard;
             w.Update((float)deltaTime, board);

@@ -202,6 +202,9 @@ public enum NetMessage : byte
     /// <summary>Server to one client: its player watches these shots from now on, spared from all harm, or is back from them
     /// (<see cref="SceneNetCodec"/>).</summary>
     Scene = 115,
+    /// <summary>Client to server: a waypoint to share in the chat (<see cref="WaypointNetCodec"/>). Everyone gets it at the
+    /// end of a <see cref="ChatMessage"/>.</summary>
+    WaypointShare = 120,
 }
 
 /// <summary>
@@ -766,8 +769,11 @@ public static class NetFraming
     /// 210: a Lost Garden's floor has as many keys as key gates, its waterfall hides a key instead of opening a gate, and
     /// any of its hidden walls solves the puzzle that asks for one. No frame changed, but a client lays the rooms, keys, gates
     /// and nooks out itself, so an older one would show others than its server's.
-    /// 211: a dead player's status ends with its death line, which its death screen shows.</summary>
-    public const int ProtocolVersion = 211;
+    /// 211: a dead player's status ends with its death line, which its death screen shows.
+    /// 212: waypoints shared in the chat, <see cref="NetMessage.WaypointShare"/>, and each
+    /// <see cref="NetMessage.ChatMessage"/> ends with whether it carries one and the waypoint
+    /// (<see cref="WaypointNetCodec"/>); an older peer would misread every chat line.</summary>
+    public const int ProtocolVersion = 212;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -103,10 +103,10 @@ public sealed class WaystoneViewTests
         Assert.Equal("Kafuziro", view.Name);
 
         view.Confirm();
-        view.SearchFocused = true;
+        view.Listing.SearchFocused = true;
         view.Back();
         Assert.Equal(WaystonePage.List, view.Page);
-        Assert.False(view.SearchFocused);
+        Assert.False(view.Listing.SearchFocused);
 
         view.Back();
         Assert.False(view.IsOpen);
@@ -149,7 +149,7 @@ public sealed class WaystoneViewTests
         WaystoneRecord? NoRecord(int x, int y, int z) => null;
         WaystoneRealm Surface(int x, int y, int z) => WaystoneRealm.Surface;
 
-        foreach (var c in "FUZ") view.Search.Text.TryAppend(c);
+        foreach (var c in "FUZ") view.Listing.Search.Text.TryAppend(c);
         Assert.Equal(["Kafuziro"], view.Rows(known, 0, NoRecord, Surface).Select(r => r.Name));
 
         known.Add(40, 10, 0, "Fuzzy Hill");
