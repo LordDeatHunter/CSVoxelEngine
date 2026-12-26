@@ -22,6 +22,13 @@ public sealed class EntityType
     /// <summary>Display name for logs and future UI.</summary>
     public required string DisplayName { get; init; }
 
+    /// <summary>What the kind is and does, on its Field Guide page (the entity file's <c>description</c>); null for one the
+    /// guide never lists.</summary>
+    public string? Description { get; init; }
+
+    /// <summary>The Codex Arcana's deeper text about the kind (the entity file's <c>lore</c>); null for most.</summary>
+    public string? Lore { get; init; }
+
     /// <summary>Starting (and maximum) health of one spawn; 0 means the kind has no health pool
     /// (it cannot back a <see cref="Mob"/>).</summary>
     public required int MaxHealth { get; init; }

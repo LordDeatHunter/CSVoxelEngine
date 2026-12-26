@@ -473,6 +473,9 @@ public class World
     /// its alpha is above zero.</summary>
     public HudToast Toast { get; } = new();
 
+    /// <summary>Tells the player what is new in their Field Guide.</summary>
+    internal UI.Guide.DiscoveryNotices Discoveries { get; } = new();
+
     /// <summary>The bottom-right "+N (total)" rows of recent pickups.</summary>
     public PickupFeed PickupFeed { get; } = new();
 
@@ -2011,6 +2014,7 @@ public class World
         _hotbarPops.Update(Inventory, deltaTime);
         _hotbarName.Update(Inventory, deltaTime);
         DamageNumbers.Update(deltaTime);
+        if (Discoveries.Update(Inventory) is { } found) Toast.Show(found);
         Toast.Update(deltaTime);
         PickupFeed.Update(deltaTime);
         LocalPlayer.UpdateQuestToasts(deltaTime);

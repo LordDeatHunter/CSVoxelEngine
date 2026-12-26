@@ -100,6 +100,10 @@ public class Inventory
     /// <see cref="Waystones"/>.</summary>
     public DungeonMarks DungeonMarks { get; } = new();
 
+    /// <summary>The creature kinds (entity file names) this player has hit, which the Field Guide lists
+    /// (<c>CreatureDiscovery</c>); saved and synced like <see cref="Waystones"/>.</summary>
+    public VersionedSet<string> Creatures { get; } = new();
+
     // The same instances, handed to the static helpers that work on this inventory
     // (InventoryCrafting, InventorySaveCodec); state lives only here
     internal List<ItemStack> Tools => _tools;
@@ -418,6 +422,7 @@ public class Inventory
         var item = ItemRegistry.TryGet(toId);
         if (item == null) return false;
         stack.SetItem(item);
+        _known.Add(toId);
         // A bucket filled is a filled bucket gained: an obtain quest on it counts
         Gained?.Invoke(toId);
         return true;
@@ -838,6 +843,10 @@ public class Inventory
     /// player mined in <see cref="MarkKnown"/>, and a restored save's obtained names are marked on import.
     /// </summary>
     public bool Knows(ushort id) => _known.Contains(id);
+
+    /// <summary>How many ids this player has ever obtained. The set only grows, so an unchanged count is an unchanged
+    /// set, which a page listing them watches.</summary>
+    public int KnownCount => _known.Count;
 
     /// <summary>
     /// Marks an id discovered without crediting it: the player mined that block (a break by TNT or any other

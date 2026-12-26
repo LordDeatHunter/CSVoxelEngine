@@ -18,6 +18,7 @@ using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Discovery;
 using VoxelEngine.Status;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -50,6 +51,9 @@ internal sealed class LocalPlayer
     private HudToast Toast => _world.Toast;
     private double LightingTime => _world.LightingTime;
 
+    /// <summary>The local player hit <paramref name="mob"/> with something it threw or shot.</summary>
+    internal void NoteStruck(Mob mob) => _health.NoteStruck(mob);
+
     /// <summary>This player's climate gauges (a scenario's <c>climate</c> step sets them).</summary>
     internal ClimateExposure Climate => _health.Exposure;
 
@@ -68,8 +72,9 @@ internal sealed class LocalPlayer
         var authoritative = !serverMode && !clientMode;
         _localContext = new PlayerContext(Inventory) { Camera = Camera, Health = _health, Quests = authoritative ? Quests : null };
         Guard = new LocalGuard(world, health, debris, authoritative);
-        if (authoritative)
-            Quests.Completed += QuestToasts.Push;
+        if (!authoritative) return;
+        Quests.Completed += QuestToasts.Push;
+        _health.Struck = mob => CreatureDiscovery.Note(Inventory, mob);
     }
 
     /// <summary>The local player's guard: raised and lowered by the right-click input, played and worn here.</summary>

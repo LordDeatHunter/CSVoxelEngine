@@ -19,6 +19,8 @@ public sealed class BlockItem : Item
     {
         Block = block;
         Description = block.Description;
+        Lore = block.Lore;
+        InGuide = block.InGuide;
         InsertSfx = block.InsertSfx;
     }
 

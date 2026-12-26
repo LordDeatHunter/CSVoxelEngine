@@ -305,6 +305,8 @@ internal static class ItemLoader
                 Bait: RodParser.ParseBait(definition.Bait, path),
                 MineDelayMs: mineDelay,
                 Description: definition.Description,
+                Lore: definition.Lore,
+                InGuide: definition.Guide ?? true,
                 Place: ParsePlace(use, action, path),
                 BindsToId: ResolveUseTarget(definition.BindsTo, "bindsTo", path),
                 OnlyItsFluid: ParseOnlyFluid(use, action, path),

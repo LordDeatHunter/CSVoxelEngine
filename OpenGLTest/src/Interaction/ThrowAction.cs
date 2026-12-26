@@ -13,6 +13,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Player.Posing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
+using VoxelEngine.Simulation.Discovery;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
 using VoxelEngine.UI.InventoryPanel;
@@ -403,6 +404,7 @@ internal sealed class ThrowAction
             var alive = projectile.Update(deltaTime, _chunkManager, _mobs, out var hit);
             if (hit != null)
             {
+                CreatureDiscovery.NoteThrow(_world, projectile, hit);
                 if (_clientMode)
                 {
                     // The cosmetic copy's connect sparks where it stops on the mirrored mob

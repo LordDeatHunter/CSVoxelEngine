@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Config;
+using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Player.Climate;
 using VoxelEngine.Status;
@@ -169,6 +170,13 @@ public sealed class PlayerHealth
 
     /// <summary>The player just landed a blow: the combat clock restarts, like damage taken.</summary>
     public void NoteCombat() => _secondsSinceCombat = 0f;
+
+    /// <summary>Told of every mob this player hits, hurt by it or not: its owner writes the kind into the player's Field
+    /// Guide. Null where nothing is authoritative.</summary>
+    internal Action<Mob>? Struck { get; set; }
+
+    /// <summary>The player hit <paramref name="mob"/>, by hand, by a spell or by something they threw or shot.</summary>
+    internal void NoteStruck(Mob mob) => Struck?.Invoke(mob);
 
     /// <summary>
     /// Passive regeneration, call every frame: out of combat (no damage taken or dealt for

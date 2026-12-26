@@ -176,6 +176,8 @@ internal static class BlockLoader
             Name = name,
             DisplayName = definition.Name ?? name,
             Description = definition.Description,
+            Lore = definition.Lore,
+            InGuide = (definition.Guide ?? true) && definition.Chest is not { Loot: not null } and not { Tiers: not null },
             Id = id,
             Sfx = ResolveSfx(path, definition.Sfx),
             PlaceSfx = ResolveEditSfx(path, "placeSfx", definition.PlaceSfx,

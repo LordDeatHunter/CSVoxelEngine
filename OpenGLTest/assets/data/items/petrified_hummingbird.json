@@ -2,6 +2,8 @@
   // A hummingbird turned to stone, out of a Lost Garden's chests: restoring water lets it fly off. Placeholder art
   // (USER_TODO.md).
   "name": "Petrified Bird",
+  // A puzzle's piece: the Field Guide does not count it
+  "guide": false,
   "description": "Far too lifelike for a carving. Every feather is there.",
   "texture": "assets/textures/items/petrified_hummingbird.png",
   "petrified": { "entity": "hummingbird" }

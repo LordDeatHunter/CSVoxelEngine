@@ -2,6 +2,8 @@
   // An apple turned to stone, out of a Lost Garden's chests: restoring water makes it an apple again. Placeholder art
   // (USER_TODO.md).
   "name": "Petrified Apple",
+  // A puzzle's piece: the Field Guide does not count it
+  "guide": false,
   "description": "Far too lifelike for a carving, down to the stem.",
   "texture": "assets/textures/items/petrified_apple.png",
   "petrified": { "item": "item/apple" }

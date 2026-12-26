@@ -53,6 +53,7 @@ internal sealed class MobStrikes
         MobBlow blow = MobBlow.Ranged, FistProfile? fists = null)
     {
         if (mob.IsAmbient) return false;
+        striker?.NoteStruck(mob);
         // A player's pet shrugs off every player's blow (a misclick from the saddle, a stranger's spite): it only flinches
         if (mob is Entities.Wildlife.Animal { IsTamed: true } pet)
         {

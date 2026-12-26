@@ -57,6 +57,14 @@ public abstract class Item
     /// hover tooltip; null for most items.</summary>
     public string? Description { get; internal init; }
 
+    /// <summary>The Codex Arcana's deeper text about the item, from its JSON <c>lore</c> (a block item's is its block's);
+    /// null for most items.</summary>
+    public string? Lore { get; internal init; }
+
+    /// <summary>Whether the Field Guide lists and counts the item, from its JSON <c>guide</c> (a block item's is its
+    /// block's, <see cref="BlockType.InGuide"/>).</summary>
+    public bool InGuide { get; internal init; } = true;
+
     /// <summary>What right-clicking with this item does; <see cref="ItemUseAction.None"/> for a
     /// plain pickup.</summary>
     public ItemUseAction UseAction { get; internal init; }
@@ -459,6 +467,8 @@ public abstract class Item
         TexturePath = spec.TexturePath;
         SourceName = spec.SourceName;
         Description = spec.Description;
+        Lore = spec.Lore;
+        InGuide = spec.InGuide;
         UseAction = spec.Action;
         UseResultId = spec.ResultId;
         UseFluidId = spec.FluidId;
