@@ -1,0 +1,14 @@
+{
+  // A wall of cobbled frost stone: the cobblestone wall's pane shape, six from six (recipes/cobbled_frost_stone_wall.json),
+  // the dressing of a fallen tower in the cold lands.
+  "name": "Cobbled Frost Stone Wall",
+  "model": { "parent": "block/wall_inventory", "textures": { "texture": "cobbled_frost_stone" } },
+  "renderer": "pane",
+  "pane": { "post": 8, "arm": 6 },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  // Stacked walls fuse: no buried caps between a pillar and the pillar above it
+  "cullSelf": true,
+  "castsAO": false
+}

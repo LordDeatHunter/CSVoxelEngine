@@ -1,0 +1,7 @@
+{
+  "result": "block/cobbled_sandstone_wall",
+  "count": 6,
+  "ingredients": [
+    { "item": "block/cobbled_sandstone", "count": 6 }
+  ]
+}

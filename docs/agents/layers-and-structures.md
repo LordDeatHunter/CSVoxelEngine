@@ -400,9 +400,11 @@ standing floor). `BasaltRuinLocateTests`.
 **Waystone satellites (W-4).** A template with `"satellite": true` is a waystone site, never a ruin: `StructureLoader` refuses
 a satellite that does not hold exactly one waystone block (a lower half; every two-cell block in a template must stand whole, its
 upper half right above it) and a ruin that holds any, and `StructureRegistry.Of(kind)` lists ruins
-only while `SatellitesOf(kind)` lists satellites (`TryPick(..., satellite: true)`). Four ship, one per realm, each its own layout:
+only while `SatellitesOf(kind)` lists satellites (`TryPick(..., satellite: true)`). Five ship, one per realm and a second surface one for the desert, each its own layout:
 `waystone_pavilion` (surface, 5x5 and 10 layers: four wall-post pillars on a stone-brick platform under a stepped cobblestone
-roof, a lantern over the waystone), `waystone_crypt` (underground: a sealed stone-brick chamber with wall lamps, the waystone on a slab dais),
+roof, a lantern over the waystone; its `biomes` list every land biome but the desert, so a new biome has to join it), `waystone_desert_shrine`
+(surface, the desert only: a domed sandstone shrine on four banded pillars holding the Desert Waystone, `waystone_desert`; as wide
+and deep as the pavilion, so the two take the same sites), `waystone_crypt` (underground: a sealed stone-brick chamber with wall lamps, the waystone on a slab dais),
 `waystone_ember_ring` (hell: a basalt disc ringed by basalt pillars crowned with ember crystal, on a two-layer hellrock foundation)
 and `waystone_sky_arch` (sky: a frost-stone plaza under a crystal-keyed arch). `WaystonePlacement` (`WorldGen/Structures/`) places
 them beside ruins and, on the surface, out from a battle tower's entrance (`TryFindTower`: each tower rolls `WaystoneTowerChance` from its own hash, then up to `WaystoneSiteTries` spots straight out of the entrance strips, within `WaystoneTowerSpreadRadians` and `WaystoneTowerExtraDistance`, through the same `TrySurfaceGround`): every placed ruin's hash, mixed with salt `0x5E7E` (`SatelliteHash`), rolls `WaystoneSatelliteChance`, the
@@ -421,7 +423,7 @@ since a sky waystone stays inside its island's disc. Stages `WaystonesSurface`, 
 waystone's cells too. Measured over the default seed (3600 ruin cells a kind): a satellite beside 24% of surface ruins, 27% of
 underground rooms, about 35% of the (rare) hell ruins and 11% of sky ruins (islands are often too small or uneven), at a mean
 center distance of 20-22 blocks (10 on islands). `WaystonePlacementTests`; `visual-examples/waystones.json` (`VOXEL_TIME=147`)
-films the nearest satellite of each realm on the default seed. Every world also has one **spawn waystone**
+films the nearest satellite of each realm on the default seed, `visual-examples/desert-waystone.json` the nearest desert shrine. Every world also has one **spawn waystone**
 (`WaystonePlacement.TryFindSpawn`, stamped with the surface ones by `StampSurface` for chunks within its reach of the
 origin): a pure function of the seed (salt `0x5A57`) that tries `WaystoneSpawnSiteTries` hashed angles round the origin, the
 distance stepping out from `WaystoneSpawnMinDistance` to `WaystoneSpawnMaxDistance`, the first site passing `TrySurfaceGround`

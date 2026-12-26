@@ -1,0 +1,16 @@
+{
+  // A bottom half block of cobbled sandstone: two from one (recipes/cobbled_sandstone_slab.json),
+  // the desert waystone shrine's roof trim and the steps of a fallen desert tower. Collides with its half-height hitbox, so it is stepped onto.
+  "name": "Cobbled Sandstone Slab",
+  "model": {
+    "parent": "block/slab",
+    "textures": { "bottom": "cobbled_sandstone", "top": "cobbled_sandstone", "side": "cobbled_sandstone" }
+  },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  // A half block must not darken the floor around it the way a full cube would
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0, 0], "max": [1, 0.5, 1] }
+}

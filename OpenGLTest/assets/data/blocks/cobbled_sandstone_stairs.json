@@ -1,0 +1,21 @@
+{
+  // Stairs of cobbled sandstone: the cobblestone stairs' twin, four from three
+  // (recipes/cobbled_sandstone_stairs.json), the desert waystone shrine's dome.
+  "name": "Cobbled Sandstone Stairs",
+  "model": {
+    "parent": "block/stairs",
+    "textures": { "bottom": "cobbled_sandstone", "top": "cobbled_sandstone", "side": "cobbled_sandstone" }
+  },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  // A partial block must not darken the floor around it the way a full cube would
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0, 0, 0], "max": [1, 0.5, 1] },
+    { "min": [0, 0.5, 0], "max": [1, 1, 0.5] }
+  ]
+}

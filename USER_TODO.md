@@ -462,6 +462,12 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   waystone model's tile layout, the stone a step darker than `pyramid_bricks.png` so it reads against the hall's walls,
   and the runes bright enough for the emissive masks (`tools/generate-emissive-masks.py`, red >= 210); an Egyptian-feeling
   invented sign (no real hieroglyph) would suit it. Delete the generator when it lands.
+- [ ] **Desert Waystone** — `blocks/waystone_desert_stone.png`, `waystone_desert_runes.png` and
+  `waystone_desert_runes_upper.png` (the desert's surface waystone, `blocks/waystone_desert.json`), from
+  `tools/generate-desert-waystone-tiles.py`: the committed Mossy Waystone tiles recolored shade for shade to terracotta, a
+  lagoon-blue crystal chamber and turquoise runes, with a sign of its own (the sun over the dunes). Keep the shared
+  waystone model's tile layout, the stone darker and redder than the shrine's pale sandstone, and the runes bright enough
+  for the emissive masks (`tools/generate-emissive-masks.py`, green >= 180). Delete the generator when it lands.
 - [ ] **Pharaoh's Khopesh, redrawn** — `items/pharaohs_khopesh.png` is now written by
   `tools/generate-pharaohs-khopesh.py` (after the blade in the pharaoh model's hand), which replaces the khopesh of the
   loot-sprite generator above; delete it along with that entry.

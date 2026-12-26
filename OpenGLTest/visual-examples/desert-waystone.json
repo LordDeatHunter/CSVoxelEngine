@@ -1,0 +1,24 @@
+{
+  // The desert's waystone and its shrine: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/desert-waystone.json
+  // Shots land in visual/desert-waystone/. With the default seed the nearest desert shrine (WaystonePlacement.TryFindSurface)
+  // holds its waystone at (728, 14, 1474), beside the watch pillars at (734, 16, 1487).
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [717.5, 21.0, 1464.5], "yaw": 43, "pitch": -14 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "outside", "hideHud": true },
+    { "op": "teleport", "pos": [728.5, 17.0, 1463.0], "yaw": 90, "pitch": -5 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "front-z", "hideHud": true },
+    { "op": "teleport", "pos": [717.0, 17.0, 1474.5], "yaw": 0, "pitch": -5 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "front-x", "hideHud": true },
+    { "op": "teleport", "pos": [726.2, 15.9, 1474.5], "yaw": 0, "pitch": -12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "waystone", "hideHud": true },
+    { "op": "waystone", "action": "open", "pos": [728, 14, 1474] },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "discovered" }
+  ]
+}

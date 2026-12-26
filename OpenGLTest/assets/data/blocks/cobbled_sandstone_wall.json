@@ -1,0 +1,14 @@
+{
+  // A wall of cobbled sandstone: the cobblestone wall's pane shape, six from six (recipes/cobbled_sandstone_wall.json),
+  // the desert waystone shrine's railings and finials.
+  "name": "Cobbled Sandstone Wall",
+  "model": { "parent": "block/wall_inventory", "textures": { "texture": "cobbled_sandstone" } },
+  "renderer": "pane",
+  "pane": { "post": 8, "arm": 6 },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  // Stacked walls fuse: no buried caps between a pillar and the pillar above it
+  "cullSelf": true,
+  "castsAO": false
+}

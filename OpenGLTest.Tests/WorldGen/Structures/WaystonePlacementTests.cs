@@ -12,7 +12,7 @@ namespace VoxelEngine.Tests.WorldGen.Structures;
 
 /// <summary>
 /// The waystone satellites (<see cref="WaystonePlacement"/>): ruin picking never yields a satellite template and satellite
-/// picking only does; every satellite holds its realm's waystone exactly once; and in every realm a found satellite repeats
+/// picking only does; every satellite holds its realm's waystone exactly once (the desert's surface one its own); and in every realm a found satellite repeats
 /// exactly, keeps clear of its own ruin, stands on the ground its realm's rule asks for, and is stamped whole, its one waystone
 /// included, by the chunks it crosses.
 /// </summary>
@@ -33,8 +33,11 @@ public sealed class WaystonePlacementTests
         WorldSeed.Apply(WorldSeed.Default);
     }
 
-    private static ushort WaystoneOf(StructureKind kind) =>
-        ContentRegistry.RequireBlock($"waystone_{kind.ToString().ToLowerInvariant()}").Id;
+    // The desert's shrine holds the desert's own waystone, every other template its realm's
+    private static ushort WaystoneOf(StructureTemplate template) =>
+        ContentRegistry.RequireBlock(template.Biomes is [Biome.Desert]
+            ? "waystone_desert"
+            : $"waystone_{template.Kind.ToString().ToLowerInvariant()}").Id;
 
     [Fact]
     public void RuinPickingNeverYieldsASatelliteAndSatellitePickingOnlySatellites()
@@ -74,7 +77,23 @@ public sealed class WaystonePlacementTests
                     var cell = template.CellAt(0, x, y, z);
                     if (cell > 0 && BlockType.ById[StructureCell.BlockOf(cell)]!.Waystone) waystones.Add(StructureCell.BlockOf(cell));
                 }
-                Assert.Equal(new List<int> { WaystoneOf(kind) }, waystones);
+                Assert.Equal(new List<int> { WaystoneOf(template) }, waystones);
+            }
+        }
+    }
+
+    [Fact]
+    public void EveryLandBiomeHasASurfaceShrineAndTheDesertItsOwn()
+    {
+        var desert = ContentRegistry.RequireBlock("waystone_desert").Id;
+        foreach (var biome in Enum.GetValues<Biome>())
+        {
+            if (biome == Biome.Ocean) continue;
+            for (var i = 0; i < 20; i++)
+            {
+                Assert.True(StructureRegistry.TryPick(StructureKind.Surface, biome, i / 20f, out var shrine, satellite: true),
+                    $"no waystone shrine for {biome}");
+                Assert.Equal(biome == Biome.Desert, WaystoneOf(shrine) == desert);
             }
         }
     }
@@ -99,7 +118,7 @@ public sealed class WaystonePlacementTests
                 Assert.True(Math.Abs(h - ground) <= WorldFeatureConfig.RuinSurfaceMaxStep, $"step at {x},{z}");
                 Assert.False(TerrainGenerator.IsWaterColumn(x, z, h), $"water at {x},{z}");
             }
-            AssertStampedWhole(waystone, StructureKind.Surface, WaystonePlacement.StampSurface);
+            AssertStampedWhole(waystone, WaystonePlacement.StampSurface);
         }
     }
 
@@ -117,7 +136,7 @@ public sealed class WaystonePlacementTests
             Assert.True(waystone.OriginY > WorldGenerationConfig.BarrierTopY);
             Assert.True(waystone.OriginY + waystone.Template.Height - 1
                         <= RuinPlacement.HeightAt(waystone.X, waystone.Z) - WorldFeatureConfig.RuinUndergroundCover);
-            AssertStampedWhole(waystone, StructureKind.Underground, WaystonePlacement.StampUnderground);
+            AssertStampedWhole(waystone, WaystonePlacement.StampUnderground);
         }
     }
 
@@ -140,7 +159,7 @@ public sealed class WaystonePlacementTests
                 Assert.Equal(layer, HellGenerator.LayerIndex(waystone.GroundY));
                 Assert.False(HellGenerator.IsOpen(waystone.X, waystone.GroundY - 1, waystone.Z), "the waystone's floor is open");
                 Assert.True(HellGenerator.IsCavernAir(waystone.X, waystone.GroundY, waystone.Z, new Dictionary<long, float>()));
-                AssertStampedWhole(waystone, StructureKind.Hell, WaystonePlacement.StampHell, layer);
+                AssertStampedWhole(waystone, WaystonePlacement.StampHell, layer);
             }
         }
         Assert.True(found > 0, "no hell waystone found over a wide scan");
@@ -165,7 +184,7 @@ public sealed class WaystonePlacementTests
                 Assert.True(SkyIslandGenerator.TryGetColumn(island, x, z, out _, out _), $"{x},{z} is off the island");
             Assert.True(SkyIslandGenerator.TryGetColumn(island, waystone.X, waystone.Z, out _, out var top));
             Assert.Equal(top + 1, waystone.GroundY);
-            AssertStampedWhole(waystone, StructureKind.Sky, WaystonePlacement.StampSky);
+            AssertStampedWhole(waystone, WaystonePlacement.StampSky);
         }
         Assert.True(found > 0, "no sky waystone found over a wide scan");
     }
@@ -173,16 +192,12 @@ public sealed class WaystonePlacementTests
     [Fact]
     public void TheWorldGeneratesTheWaystoneOfASurfaceAndAnUndergroundRuin()
     {
-        foreach (var (kind, find) in new (StructureKind, CellFinder)[]
-                 {
-                     (StructureKind.Surface, WaystonePlacement.TryFindSurface),
-                     (StructureKind.Underground, WaystonePlacement.TryFindUnderground),
-                 })
+        foreach (var find in new CellFinder[] { WaystonePlacement.TryFindSurface, WaystonePlacement.TryFindUnderground })
         {
             var (_, waystone) = Assert.Single(FindByCell(find, 1));
             var (x, lowerY, z) = WaystoneCell(waystone);
             // Both halves stand, the upper one right over the waystone, whichever chunk holds each
-            foreach (var (y, id) in new[] { (lowerY, WaystoneOf(kind)), (lowerY + 1, BlockType.ById[WaystoneOf(kind)]!.UpperHalfId) })
+            foreach (var (y, id) in new[] { (lowerY, WaystoneOf(waystone.Template)), (lowerY + 1, BlockType.ById[WaystoneOf(waystone.Template)]!.UpperHalfId) })
             {
                 var chunk = new Chunk(null!, new Vector3(x >> Chunk.SizeShift, y >> Chunk.SizeShift, z >> Chunk.SizeShift),
                     generateBlockData: false);
@@ -215,7 +230,7 @@ public sealed class WaystonePlacementTests
                 var chunk = new Chunk(null!, new Vector3(x >> Chunk.SizeShift, y >> Chunk.SizeShift, z >> Chunk.SizeShift),
                     generateBlockData: false);
                 ChunkTerrainFill.GenerateBlockData(chunk);
-                Assert.Equal(WaystoneOf(StructureKind.Surface),
+                Assert.Equal(WaystoneOf(waystone.Template),
                     chunk.GetLocalBlock(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask));
             }
         }
@@ -293,8 +308,8 @@ public sealed class WaystonePlacementTests
     }
 
     /// <summary>Stamps every chunk the waystone's box crosses through the realm's own chunk stamp and checks that every
-    /// template cell lands where it belongs, and that the box holds exactly one waystone, the realm's.</summary>
-    private static void AssertStampedWhole(PlacedStructure waystone, StructureKind kind, ChunkStamp stamp, int layer = -1)
+    /// template cell lands where it belongs, and that the box holds exactly one waystone, the template's.</summary>
+    private static void AssertStampedWhole(PlacedStructure waystone, ChunkStamp stamp, int layer = -1)
     {
         var template = waystone.Template;
         var maxY = waystone.OriginY + template.Height - 1;
@@ -331,7 +346,7 @@ public sealed class WaystonePlacementTests
             if (written.TryGetValue(at, out var block) && BlockType.ById[StructureCell.BlockOf(block)]!.Waystone)
             {
                 waystones++;
-                Assert.Equal(WaystoneOf(kind), StructureCell.BlockOf(block));
+                Assert.Equal(WaystoneOf(template), StructureCell.BlockOf(block));
             }
         }
         Assert.Equal(1, waystones);

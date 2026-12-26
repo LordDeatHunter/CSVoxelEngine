@@ -1,9 +1,10 @@
 {
   // The surface waystone (plans/WAYSTONES.md): an open pavilion a short walk from a surface ruin (WaystonePlacement). Four
   // wall-post pillars on a stone-brick platform carry a stepped cobblestone roof high over the two-cell waystone, and a
-  // lantern hangs from the roof above it.
+  // lantern hangs from the roof above it. Everywhere but the desert, whose own is waystone_desert_shrine.
   "kind": "surface",
   "satellite": true,
+  "biomes": ["forest", "taiga", "frozen", "steppe", "savanna", "jungle", "charred", "swamp", "mangrove"],
   "groundLayer": 2,
   "palette": {
     "c": "cobblestone",

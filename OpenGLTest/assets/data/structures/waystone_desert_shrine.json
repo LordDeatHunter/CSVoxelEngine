@@ -1,0 +1,96 @@
+{
+  // The desert's surface waystone (plans/WAYSTONES.md): a domed sandstone shrine where every other biome has the pavilion
+  // (waystone_pavilion). Four solid sandstone pillars banded in red sandstone carry a flat roof with a post on each corner
+  // and a cream dome in the middle; a lantern hangs under it over the two-cell waystone and two sides are railed. As wide and as deep in the ground as the pavilion, so both take the same sites.
+  "kind": "surface",
+  "satellite": true,
+  "biomes": ["desert"],
+  "groundLayer": 2,
+  "palette": {
+    "c": "cobbled_sandstone",
+    "s": "sandstone",
+    "r": "red_sandstone",
+    "m": "cream_sandstone",
+    "h": "cobbled_sandstone_slab",
+    "p": "cobbled_sandstone_wall",
+    "W": "waystone_desert",
+    "U": "waystone_desert_upper",
+    "L": "lantern",
+    "N": { "block": "cobbled_sandstone_stairs", "facing": "south" },
+    "S": { "block": "cobbled_sandstone_stairs", "facing": "north" },
+    "E": { "block": "cobbled_sandstone_stairs", "facing": "east" },
+    "Q": { "block": "cobbled_sandstone_stairs", "facing": "west" }
+  },
+  "layers": [
+    [
+      "ccccc",
+      "ccccc",
+      "ccccc",
+      "ccccc",
+      "ccccc"
+    ],
+    [
+      "csssc",
+      "srrrs",
+      "srsrs",
+      "srrrs",
+      "csssc"
+    ],
+    [
+      "c...c",
+      "p...p",
+      "p.W.p",
+      "p...p",
+      "c...c"
+    ],
+    [
+      "s...s",
+      ".....",
+      "..U..",
+      ".....",
+      "s...s"
+    ],
+    [
+      "r...r",
+      ".....",
+      ".....",
+      ".....",
+      "r...r"
+    ],
+    [
+      "s...s",
+      ".....",
+      "..L..",
+      ".....",
+      "s...s"
+    ],
+    [
+      "csssc",
+      "sssss",
+      "sssss",
+      "sssss",
+      "csssc"
+    ],
+    [
+      "phhhp",
+      "hmmmh",
+      "hmmmh",
+      "hmmmh",
+      "phhhp"
+    ],
+    [
+      "     ",
+      " hNh ",
+      " EmQ ",
+      " hSh ",
+      "     "
+    ],
+    [
+      "     ",
+      "     ",
+      "  p  ",
+      "     ",
+      "     "
+    ]
+  ]
+}

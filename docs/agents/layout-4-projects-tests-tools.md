@@ -688,6 +688,8 @@ tools/                                # asset generators: models, animation clip
                                       #   hatch, seal, armed spikes) from its brick and tile art; USER_TODO.md
   generate-pyramid-waystone-tiles.py  # waystone_pyramid_stone/_runes/_runes_upper: the Mossy Waystone's tiles recolored
                                       #   to ochre sandstone, lapis and gold (placeholder, USER_TODO.md)
+  generate-desert-waystone-tiles.py   # waystone_desert_stone/_runes/_runes_upper: the Mossy Waystone's tiles in terracotta
+                                      #   and turquoise, with a sun-over-dunes sign (placeholder, USER_TODO.md)
   generate-pyramid-cracked-bricks.py  # pyramid_bricks_cracked, the mineable plug: the bricks with two hairline cracks;
                                       #   USER_TODO.md
   generate-pyramid-slab-tiles.py      # the burial chamber's slab: a winged scarab in relief cut into six tiles; USER_TODO.md

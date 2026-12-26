@@ -1,0 +1,9 @@
+{
+  "result": "block/cobbled_frost_stone_slab",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/cobbled_frost_stone", "count": 1 }
+  ]
+}
