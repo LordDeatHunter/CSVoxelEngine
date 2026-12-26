@@ -584,6 +584,15 @@ public sealed class BlockDefinition
     /// root that is green again). Omitted means <see cref="Name"/> in every stage.</summary>
     public string[]? StageNames { get; set; }
 
+    /// <summary>The stage a placement starts a block of <see cref="Stages"/> in (a singing flower is planted open, though
+    /// the garden's own start closed). Omitted means stage 0. Not with <see cref="StageFromLook"/>.</summary>
+    public int? PlacedStage { get; set; }
+
+    /// <summary>Whether the first four <see cref="Stages"/> are one shape in its four quarter turns, clockwise from above,
+    /// stage 0 pointing to the world's +x, and a placement picks the one pointing along the placing player's look (a root
+    /// channel). Needs at least four stages. Omitted means false.</summary>
+    public bool? StageFromLook { get; set; }
+
     /// <summary>What a right-click or a scythe takes from a ripe cell (<see cref="HarvestDefinition"/>); needs
     /// <see cref="Stages"/>.</summary>
     public HarvestDefinition? Harvest { get; set; }

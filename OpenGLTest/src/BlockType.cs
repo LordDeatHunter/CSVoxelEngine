@@ -1027,6 +1027,14 @@ public sealed record BlockType
     /// <summary>How many <c>stages</c> the block has (0 without), so the loaders can check a stage before the bake.</summary>
     public byte StageCount { get; init; }
 
+    /// <summary>The stage a placement starts the block in (<c>placedStage</c>), 0 unless the file says otherwise; see
+    /// <c>Placement.PlacedStageOf</c>.</summary>
+    public byte PlacedStage { get; init; }
+
+    /// <summary>Whether a placement picks one of the first four stages, the block's quarter turns, by the player's look
+    /// (<c>stageFromLook</c>, <c>Placement.LookStage</c>).</summary>
+    public bool StageFromLook { get; init; }
+
     /// <summary>What harvesting a ripe cell yields and leaves (<c>harvest</c>), or null.</summary>
     public HarvestProfile? Harvest { get; init; }
 

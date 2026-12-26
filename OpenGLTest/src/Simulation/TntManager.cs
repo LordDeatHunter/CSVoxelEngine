@@ -91,8 +91,8 @@ public class TntManager(Random? random = null)
     /// <summary>
     /// Pops the support-fragile block at (x, y, z) with its loot when the cell holding it up (see
     /// <see cref="BlockSupport"/>) is loaded and empty, then, the same way, every neighbor that block
-    /// held up in turn, so a hanging chain falls whole. Air, a block that needs no support and a
-    /// support in an unloaded chunk are left alone.
+    /// held up in turn, so a hanging chain falls whole. Air, a block that needs no support, one its site still
+    /// locks and a support in an unloaded chunk are left alone.
     /// </summary>
     private static void PopIfUnsupported(ChunkManager chunks, DropManager drops, HashSet<Vector3> touchedChunks,
         int x, int y, int z)
@@ -102,6 +102,7 @@ public class TntManager(Random? random = null)
         var standingState = chunks.GetStateGlobal(x, y, z);
         var cell = new Vector3(x, y, z);
         if (!BlockSupport.TryGetSupportCell(standing, standingState, cell, out var support)) return;
+        if (chunks.IsUnbreakableAt(standing, x, y, z)) return;
 
         // Support in an unloaded chunk reads as air: leave those alone.
         int sx = (int)support.X, sy = (int)support.Y, sz = (int)support.Z;

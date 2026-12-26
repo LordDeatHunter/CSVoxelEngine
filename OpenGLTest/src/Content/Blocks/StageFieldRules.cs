@@ -5,7 +5,8 @@ namespace VoxelEngine.Content.Blocks;
 
 /// <summary>
 /// The load-time rules of a block's growth stages (<c>stages</c>: one model per state byte value), of their names
-/// (<c>stageNames</c>) and of its <c>harvest</c>, which names two of those stages. A stage lives in the state byte, so a staged block may not also
+/// (<c>stageNames</c>), of the one a placement starts in (<c>placedStage</c>, <c>stageFromLook</c>) and of its
+/// <c>harvest</c>, which names two of those stages. A stage lives in the state byte, so a staged block may not also
 /// keep a facing, an open bit, a stack count or tree wood there.
 /// </summary>
 internal static class StageFieldRules
@@ -36,6 +37,29 @@ internal static class StageFieldRules
             throw new InvalidOperationException(
                 $"Block '{path}' has {names.Length} stageNames for {stageCount} stages; expected one name per stage.");
         return names;
+    }
+
+    /// <summary>The block's <c>placedStage</c>, 0 when it names none: one of its later stages, and never next to a
+    /// <c>stageFromLook</c>, which picks the stage itself.</summary>
+    internal static byte ParsePlacedStage(BlockDefinition definition, int stageCount, string path)
+    {
+        if (definition.PlacedStage is not { } stage) return 0;
+        if (stage < 1 || stage >= stageCount)
+            throw new InvalidOperationException(
+                $"Block '{path}' has placedStage {stage} of {stageCount} stages; expected 1..{stageCount - 1} (0 is the default).");
+        if (definition.StageFromLook ?? false)
+            throw new InvalidOperationException($"Block '{path}' sets both placedStage and stageFromLook; one of them picks the stage.");
+        return (byte)stage;
+    }
+
+    /// <summary>The block's <c>stageFromLook</c>: only with a stage for each of the four turns.</summary>
+    internal static bool ParseStageFromLook(BlockDefinition definition, int stageCount, string path)
+    {
+        if (!(definition.StageFromLook ?? false)) return false;
+        if (stageCount < 4)
+            throw new InvalidOperationException(
+                $"Block '{path}' sets stageFromLook with {stageCount} stages; its first four are the block's quarter turns.");
+        return true;
     }
 
     /// <summary>The block's <c>harvest</c>, or null: a loot table that exists and two different stages of the block.</summary>

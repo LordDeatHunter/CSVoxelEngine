@@ -281,6 +281,8 @@ internal static class BlockLoader
             RandomTick = BlockFieldRules.ParseRandomTick(definition, supportAbove, path),
             StageCount = stageCount,
             StageNames = StageFieldRules.ParseStageNames(definition, stageCount, path),
+            PlacedStage = StageFieldRules.ParsePlacedStage(definition, stageCount, path),
+            StageFromLook = StageFieldRules.ParseStageFromLook(definition, stageCount, path),
             Harvest = StageFieldRules.ParseHarvest(definition, stageCount, path),
             HasHorizontalFacing = horizontalFacing,
             FacingFromLook = facingFromLook,

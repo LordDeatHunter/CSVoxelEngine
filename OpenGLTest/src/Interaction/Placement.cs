@@ -50,7 +50,8 @@ public static class Placement
     /// is the normal's face index, which puts the wall behind its front, see
     /// <see cref="BlockSupport"/>), and is refused under a ceiling, where nothing could hold it. A
     /// placement that takes over the hit cell itself (<paramref name="fillsHitCell"/>, a partial
-    /// snow drift) stands on the floor whatever face was hit, since that face is no wall. Every
+    /// snow drift) stands on the floor whatever face was hit, since that face is no wall. A block that is its own wall
+    /// variant (<see cref="BlockType.SupportAttached"/>, a curtain of vines) only goes against a side. Every
     /// other block places as itself with <paramref name="state"/>. Returns false when refused.
     /// </summary>
     public static bool TryMount(ushort blockId, byte state, Vector3 normal, bool fillsHitCell,
@@ -58,8 +59,10 @@ public static class Placement
     {
         placedId = blockId;
         placedState = BlockType.ById[blockId]?.Lantern == true ? (byte)(normal.Y > .5f ? 1 : 0) : state;
-        var wall = BlockType.ById[blockId]?.WallBlockId ?? 0;
-        if (wall == 0 || fillsHitCell || normal.Y > 0.5f) return true;
+        var hangsOnWall = BlockType.ById[blockId]?.SupportAttached == true;
+        if (hangsOnWall && fillsHitCell) return false;
+        var wall = hangsOnWall ? blockId : BlockType.ById[blockId]?.WallBlockId ?? 0;
+        if (wall == 0 || fillsHitCell || (normal.Y > 0.5f && !hangsOnWall)) return true;
         if (normal.Y < -0.5f) return false;
 
         var facing = HorizontalFacing.FacingOf(normal);
@@ -74,7 +77,9 @@ public static class Placement
     /// looking along <paramref name="viewDirection"/>: a placed block that takes its facing from the
     /// look (<see cref="BlockType.FacingFromLook"/>, stairs) faces <see cref="LookFacing"/> of it (or back at the player
     /// with <see cref="BlockType.FacesViewer"/>, a chest),
-    /// whatever face was hit. Everything else mounts exactly as the overload without a look.
+    /// whatever face was hit; one whose stages are its quarter turns (<see cref="BlockType.StageFromLook"/>, a root
+    /// channel) starts in <see cref="LookStage"/> of it, and another staged one in its <see cref="PlacedStageOf"/>.
+    /// Everything else mounts exactly as the overload without a look.
     /// </summary>
     public static bool TryMount(ushort blockId, byte state, Vector3 normal, bool fillsHitCell, Vector3 viewDirection,
         out ushort placedId, out byte placedState)
@@ -86,6 +91,9 @@ public static class Placement
             return true;
         }
 
+        placedState = BlockType.ById[placedId] is { StageFromLook: true }
+            ? LookStage(viewDirection)
+            : PlacedStageOf(placedId, placedState);
         if (BlockType.ById[placedId] is { FacingFromLook: true } type)
         {
             var facing = LookFacing(viewDirection);
@@ -94,6 +102,21 @@ public static class Placement
         }
         return true;
     }
+
+    /// <summary>The state a placed <paramref name="blockId"/> starts with: the stage its file plants it in
+    /// (<see cref="BlockType.PlacedStage"/>, an open flower), else <paramref name="state"/>.</summary>
+    public static byte PlacedStageOf(ushort blockId, byte state) =>
+        BlockType.ById[blockId] is { PlacedStage: > 0 } type ? type.PlacedStage : state;
+
+    /// <summary>The quarter turn (0..3, clockwise from above, 0 the world's +x) that points along the player's look, as
+    /// <see cref="LookFacing"/> reads it.</summary>
+    public static byte LookStage(Vector3 viewDirection) => LookFacing(viewDirection) switch
+    {
+        3 => 0,
+        1 => 1,
+        2 => 2,
+        _ => 3,
+    };
 
     /// <summary>
     /// The state a log placed against a face with outward normal <paramref name="normal"/> starts with: a floor or ceiling
