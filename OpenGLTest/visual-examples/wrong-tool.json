@@ -5,7 +5,7 @@
   // tool digs faster than a hand, half a second of hits leaves it cracked (axe-sand-0.5s), and it breaks after the
   // hand's 1.2 s (axe-sand-1.5s); at oak planks, its right tool, it breaks within 0.3 s (axe-planks-0.3s). Then the
   // tooltips of a pickaxe (its kind and numbers), a hoe (a right tool for nothing, so no mining numbers) and oak planks
-  // (best tool: axe). A scenario give puts the newest tool in the selected slot, and the axe and pickaxe list under Misc.
+  // (best tool: axe). A scenario give puts the newest tool in the selected slot, and all three list under Tools.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -62,13 +62,6 @@
     { "op": "select", "slot": 4 },
     { "op": "panel", "open": true },
     { "op": "wait", "seconds": 0.4 },
-    { "op": "tab", "tab": "misc" },
-    { "op": "hover", "pos": [150, 257] },
-    { "op": "wait", "seconds": 0.3 },
-    { "op": "screenshot", "name": "tooltip-misc-row1" },
-    { "op": "hover", "pos": [150, 297] },
-    { "op": "wait", "seconds": 0.3 },
-    { "op": "screenshot", "name": "tooltip-misc-row2" },
     { "op": "tab", "tab": "tools" },
     { "op": "hover", "pos": [150, 257] },
     { "op": "wait", "seconds": 0.3 },
@@ -76,6 +69,9 @@
     { "op": "hover", "pos": [150, 297] },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "tooltip-tools-row2" },
+    { "op": "hover", "pos": [150, 343] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "tooltip-tools-row3" },
     { "op": "tab", "tab": "blocks" },
     { "op": "hover", "pos": [150, 257] },
     { "op": "wait", "seconds": 0.3 },
