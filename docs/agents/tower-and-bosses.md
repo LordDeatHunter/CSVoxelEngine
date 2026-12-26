@@ -581,7 +581,7 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
   shows no selection box.
 - **Leaf color awake**: the skin's leaves are painted in one green; `forest_ent.json`'s `foliage` (`paint`, `parts`) names it
   and the groups that are all leaves, and `MobPasses` draws those multiplied into the foliage tint of the column the ent
-  stands in (`FoliagePaint`, `EntityInstance.Look.yzw`).
+  stands in (`FoliagePaint`, `EntityInstance.Paint`).
 - **Waking** (`EntMove.Rise`) and **settling** (`EntMove.Settle`) are clips like its attacks. `IsChanging` through both: no damage
   counts and there is no boss bar yet. The rig's trunk takes the oak's place at once, and the oak's leaves shrink into the
   rig's crown between `CrownFallFrom` and `CrownFallTo` of the clip (`ForestEnt.CrownShare`; settling plays it backward). Several fighters near it as it wakes raise its pool (`GardenBossConfig.HealthPerExtraPlayer`).
