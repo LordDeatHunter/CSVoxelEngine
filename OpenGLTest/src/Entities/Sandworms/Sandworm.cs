@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Entities.Posing;
 
 namespace VoxelEngine.Entities.Sandworms;
@@ -166,8 +167,18 @@ public sealed class Sandworm : Mob
     /// can be hit.</summary>
     public bool IsVisible(int index) => _visible[index];
 
-    /// <summary>Radial scale of the inner tooth ring, fully dilated while breaching, flying or sliding.</summary>
-    public float MouthScale { get; private set; } = SandwormConfig.MouthRestScale;
+    /// <summary>The waves that run down its body and how far its mouth stands open.</summary>
+    internal SandwormPulse Pulse { get; } = new();
+
+    private static readonly Vector3 RageLinear = ColorSpace.SrgbToLinear(SandwormConfig.RageColor);
+
+    /// <summary>Raw and hot in its second phase.</summary>
+    public override Vector4 BodyTint =>
+        IsEnraged && !IsDying ? new Vector4(RageLinear, SandwormConfig.RageTint) : Vector4.Zero;
+
+    /// <inheritdoc />
+    /// <remarks>A plate rings; the head and the tail are flesh.</remarks>
+    public override string? HitSoundGroup => IsPlated(_struck) ? SfxLibrary.WormPlateGroup : base.HitSoundGroup;
 
     /// <inheritdoc />
     public override bool ShowsHealthbar => IsVisible(0);
@@ -187,9 +198,7 @@ public sealed class Sandworm : Mob
     {
         base.AnimateMirror(deltaTime);
         SinceStruck += deltaTime;
-        var open = IsDying || Phase is SandwormPhase.Breach or SandwormPhase.Air or SandwormPhase.Dash;
-        MouthScale = MathUtils.Damp(MouthScale, open ? 1f : SandwormConfig.MouthRestScale,
-            SandwormConfig.MouthEaseRate, deltaTime);
+        Pulse.Step(Stance, Velocity.Length(), DeathProgress, deltaTime);
     }
 
     /// <summary>True when the contact cooldown has run out, so the next touch may land.</summary>
@@ -202,7 +211,7 @@ public sealed class Sandworm : Mob
     /// Advances the worm: ticks its life clocks, lets the brain steer the head toward
     /// <paramref name="target"/> (null for none) over the sand <paramref name="groundAt"/> describes (surface
     /// height and whether it is sand under a world x and z), moves the head, drags the chain after it and
-    /// refreshes which segments are exposed. A dying worm only plays its death.
+    /// refreshes which segments are exposed. A dying worm only plays its death (<see cref="SandwormPosture.Die"/>).
     /// </summary>
     public void Update(float deltaTime, Vector3? target, Func<float, float, (float SurfaceY, bool OnSand)> groundAt,
         Vector3 targetVelocity = default)
@@ -215,9 +224,9 @@ public sealed class Sandworm : Mob
             Brain.Update(deltaTime, new SandwormSenses(Position, target, surface, onSand, targetVelocity, Chain[Chain.Count - 1]));
             Position += Brain.Velocity * deltaTime;
             Facing = Brain.Heading;
-            PoseBody(groundAt, deltaTime);
         }
 
+        PoseBody(groundAt, deltaTime);
         RefreshExposure();
         _trail?.Note(Chain, _ground, _visible, deltaTime);
     }
@@ -234,18 +243,26 @@ public sealed class Sandworm : Mob
         {
             Position += _mirror.Velocity * deltaTime;
             _mirror.Step(deltaTime);
-            PoseBody(groundAt, deltaTime);
         }
 
+        PoseBody(groundAt, deltaTime);
         RefreshExposure();
     }
 
-    // The chain dragged after the head, then whatever the phase makes of the body
+    private SandwormStance Stance => new(Phase, PhaseSeconds, Facing, SurfacePoint);
+
+    // The chain dragged after the head, then whatever the phase, or its death, makes of the body
     private void PoseBody(Func<float, float, (float SurfaceY, bool OnSand)> groundAt, float deltaTime)
     {
         Chain.Follow(Position);
         for (var i = 0; i < Chain.Count; i++) _ground[i] = groundAt(Chain[i].X, Chain[i].Z).SurfaceY;
-        SandwormPosture.Shape(Chain, new SandwormStance(Phase, PhaseSeconds, Facing, SurfacePoint), _ground, deltaTime);
+        if (!IsDying)
+        {
+            SandwormPosture.Shape(Chain, Stance, _ground, deltaTime);
+            return;
+        }
+        SandwormPosture.Die(Chain, Facing, DeathProgress, _ground, deltaTime);
+        Position = Chain.Head;
     }
 
     /// <summary>

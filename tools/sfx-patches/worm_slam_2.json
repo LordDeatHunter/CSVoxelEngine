@@ -1,0 +1,179 @@
+{
+  "name": "worm_slam_2",
+  "seed": 1442,
+  "duration": 1500,
+  "layers": [
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 68.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            360,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "slap",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 780.0,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            85,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "plates",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.98,
+        "damping": 0.7,
+        "mode_count": 18,
+        "strike": {
+          "hardness": 0.4,
+          "position": 0.28
+        }
+      },
+      "gain_db": -8,
+      "fx": []
+    },
+    {
+      "id": "jump",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              300
+            ],
+            [
+              900,
+              90.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1400,
+          6800
+        ],
+        "decay_ms": [
+          2,
+          11
+        ],
+        "q": 3,
+        "gain_jitter_db": 9,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 700,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            108.0,
+            1
+          ],
+          [
+            450.0,
+            0.55
+          ],
+          [
+            900,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 45
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 32,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "shaper",
+        "drive_db": 11,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.3,
+        "decay_ms": 620,
+        "mix": 0.1,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -15,
+      "peak_db": -1
+    }
+  }
+}

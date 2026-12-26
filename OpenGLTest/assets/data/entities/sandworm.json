@@ -5,6 +5,8 @@
   "hp": 1450,
   // The wiki lists a boss under its own Bosses heading on the mobs page (wiki/scripts/build-data.mjs); the game ignores this
   "boss": true,
+  "hitSfx": "worm_hit",
+  "deathSfx": "worm_death",
   "loot": "sandworm",
   "model": "assets/models/entity/sandworm.bbmodel"
 }

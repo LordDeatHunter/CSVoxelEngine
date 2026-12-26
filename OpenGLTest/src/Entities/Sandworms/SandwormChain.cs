@@ -123,6 +123,21 @@ public sealed class SandwormChain
         Follow(_points[0]);
     }
 
+    /// <summary>Moves every segment <paramref name="share"/> of the way to lying on the sand behind the one ahead, along the
+    /// way it lies already; one that hangs or stands straight under it goes back from <paramref name="yaw"/>.</summary>
+    public void LieDown(float yaw, ReadOnlySpan<float> ground, float share)
+    {
+        var back = new Vector3(-MathF.Sin(yaw), 0f, -MathF.Cos(yaw));
+        for (var i = 1; i < _points.Length; i++)
+        {
+            var away = new Vector3(_points[i].X - _points[i - 1].X, 0f, _points[i].Z - _points[i - 1].Z);
+            if (away.Length() > Links[i] * 0.3f) back = Vector3.Normalize(away);
+            var goal = _points[i - 1] + back * Links[i];
+            _points[i] = Vector3.Lerp(_points[i], goal with { Y = SandwormPosture.RestOn(ground[i], i) }, share);
+        }
+        Follow(_points[0]);
+    }
+
     /// <summary>Swings the end of the body from segment <paramref name="root"/> on so the last segment comes as near
     /// <paramref name="goal"/> as it reaches, the root and everything ahead of it left where they are.</summary>
     public void ReachTail(int root, Vector3 goal)

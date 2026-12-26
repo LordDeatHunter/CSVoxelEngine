@@ -54,6 +54,27 @@ internal static class SandwormPosture
         }
     }
 
+    /// <summary>One frame of a dying body, wherever it was struck down: it comes up onto the sand or falls to it and lies
+    /// there, while the head rears for a last roar, sways and drops.</summary>
+    public static void Die(SandwormChain chain, float facing, float progress, ReadOnlySpan<float> ground, float deltaTime)
+    {
+        var lift = DyingLift(progress);
+        var side = new Vector3(MathF.Cos(facing), 0f, -MathF.Sin(facing));
+        var sway = MathF.Cos(progress * MathF.Tau * SandwormConfig.DeathSways) * lift * SandwormConfig.DeathSwaySpeed * deltaTime;
+        var head = chain.Head + side * sway;
+        head.Y = MathUtils.Damp(head.Y, RestOn(ground[0], 0) + lift * SandwormConfig.DeathRiseBlocks, SandwormConfig.DeathRiseRate, deltaTime);
+        chain.Follow(head);
+        chain.LieDown(facing, ground, 1f - MathF.Exp(-SandwormConfig.DeathLieRate * deltaTime));
+        if (lift > 0f) chain.Rear(facing, NeckEnd, lift * 0.8f);
+    }
+
+    /// <summary>How far a dying worm's head is reared, 0..1: up at once, held for its roar, then down in a moment.</summary>
+    public static float DyingLift(float progress)
+    {
+        var fall = MathUtils.Clamp01((progress - SandwormConfig.DeathFallStart) / SandwormConfig.DeathFallShare);
+        return MathUtils.SmoothStep(0f, 0.14f, progress) * (1f - fall * fall);
+    }
+
     /// <summary>How high over the sand the tail is held <paramref name="seconds"/> into a slam: up over most of the windup,
     /// and down in its last moment.</summary>
     public static float TailHeight(float seconds)

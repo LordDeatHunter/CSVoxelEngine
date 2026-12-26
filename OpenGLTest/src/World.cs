@@ -40,6 +40,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Footprints;
 using VoxelEngine.Particles.Garden;
+using VoxelEngine.Particles.Sandworms;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Swimming;
 using VoxelEngine.Quests;
@@ -219,8 +220,7 @@ public class World
     /// <summary>The ambient cosmetic effects: steam, lava embers, torch flames, bubbles, splashes, blast shake.</summary>
     internal AmbientEffects Ambient { get; }
 
-    /// <summary>The sandworm's cosmetic show: thump rumble, surfacing sand, breach boom, dash dust and the
-    /// earthquake (never built on a headless server).</summary>
+    /// <summary>The sandworm's cosmetic show and its sounds (never built on a headless server).</summary>
     internal SandwormEffects? WormEffects { get; }
 
     /// <summary>A defeated tower's collapse show: rubble chips, thrown blocks and the rumble (never built on a headless
@@ -788,7 +788,7 @@ public class World
             Ambient = new AmbientEffects(this, _chunkManager, _fire, _torchFire, _bubbles, _debris, _dropManager,
                 _falling, _tntManager, _mobs, _projectiles, serverMode, _campfires, _kilns, _goblins);
             if (!serverMode)
-                WormEffects = new SandwormEffects(Camera, _debris, _chunkManager);
+                WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave);
             _dropManager.InstanceLoot = (id, cell) => Lanterns.DropRemoved(id, cell, _dropManager);
             Edits = new BlockEditor(this, _chunkManager, _debris, _dropManager, _campfires, _querns, _kilns, _casting,
                 _fluidManager, _leafDecay, _leaves, _falling, _toppling, clientMode, serverMode);

@@ -162,6 +162,36 @@ public static class SandwormConfig
     /// <summary>How fast the inner ring dilates as the worm changes phase.</summary>
     public const float MouthEaseRate = 7f;
 
+    /// <summary>The petals round the mouth: how far they fold back wide open, how much of that at rest, how fast they
+    /// move, and how fast they tremble in a roar.</summary>
+    public const float PetalDegrees = 86f;
+    public const float PetalRest = 0.1f;
+    public const float PetalEaseRate = 11f;
+    public const float RoarTrembleHertz = 11f;
+
+    /// <summary>The waves of muscle that run down the body (SandwormPulse): WaveSegments long, their depth a share of the
+    /// girth and their speed in segments a second, both from rest to WaveFullSpeed of the head, easing at
+    /// WaveEaseRate.</summary>
+    public const float WaveSegments = 4.5f;
+    public const float WaveRestDepth = 0.025f;
+    public const float WaveDepth = 0.1f;
+    public const float WaveRestSpeed = 1.6f;
+    public const float WaveSpeed = 8f;
+    public const float WaveFullSpeed = 12f;
+    public const float WaveEaseRate = 4f;
+
+    /// <summary>The lump of sand that climbs from segment ThroatFrom to the mouth before a spit, and the ripple that runs
+    /// out from a blow at FlinchSpeed segments a second for FlinchSeconds.</summary>
+    public const float ThroatDepth = 0.24f;
+    public const float ThroatFrom = 5f;
+    public const float FlinchDepth = 0.2f;
+    public const float FlinchSpeed = 13f;
+    public const float FlinchSeconds = 0.6f;
+
+    /// <summary>The flush of its second phase (sRGB) and how strongly it is mixed in.</summary>
+    public static readonly System.Numerics.Vector3 RageColor = new(0.78f, 0.2f, 0.12f);
+    public const float RageTint = 0.2f;
+
     /// <summary>Sand chips a second thrown around the surfacing point when the worm is far from it...</summary>
     public const float TelegraphChipsMin = 6f;
 
@@ -192,6 +222,23 @@ public static class SandwormConfig
     /// <summary>Chips a second kicked up along the surface by each exposed part of a dash.</summary>
     public const float DashChipsPerSecond = 26f;
 
+    /// <summary>The mound that runs over a swimming head: its radius, how high it stands with the head just under the sand and
+    /// at the depth it burrows at, how long a column takes to settle, and the chips a second it sheds.</summary>
+    public const float MoundRadius = 1.9f;
+    public const float MoundHeight = 0.8f;
+    public const float MoundHeightDeep = 0.4f;
+    public const float MoundSeconds = 0.6f;
+    public const float MoundChipsPerSecond = 24f;
+
+    /// <summary>How high the ground is thrown up by an eruption, and the chips a second each pool of quicksand
+    /// stirs.</summary>
+    public const float EruptHeaveHeight = 1.1f;
+    public const float QuicksandChipsPerSecond = 5f;
+
+    /// <summary>Seconds from one rumble of a tunneling worm to the next, and from one scrape of a sliding one.</summary>
+    public const float RumbleSeconds = 1.4f;
+    public const float SlideSoundSeconds = 1f;
+
     /// <summary>The camera trauma at full strength of the earthquake of a worm tunneling near it.</summary>
     public const float QuakeStrength = 0.6f;
 
@@ -203,6 +250,10 @@ public static class SandwormConfig
 
     /// <summary>Camera trauma of the breach boom at full strength.</summary>
     public const float BreachShake = 1f;
+
+    /// <summary>Camera trauma of the whole body coming down, and of its roar, at full strength.</summary>
+    public const float LandShake = 0.7f;
+    public const float RoarShake = 0.55f;
 
     /// <summary>Camera trauma of one thump pulse at full strength.</summary>
     public const float ThumpShake = 0.35f;
@@ -220,7 +271,7 @@ public static class SandwormConfig
     /// reaches HeadReachBlocks ahead of the head's center to its lips, BodyReachBlocks to either end of a body segment and
     /// TailReachBlocks back to the tail's tip.</summary>
     public const float HitRadiusBlocks = 1.7f;
-    public const float HeadReachBlocks = 2.4f;
+    public const float HeadReachBlocks = 2.9f;
     public const float BodyReachBlocks = 2.1f;
     public const float TailReachBlocks = 2.6f;
 
@@ -431,5 +482,20 @@ public static class SandwormConfig
     public const float DesertLeaveBlocks = 48f;
 
     /// <summary>Seconds the worm's death plays before it is removed.</summary>
-    public const float DeathSeconds = 2.5f;
+    public const float DeathSeconds = 4.5f;
+
+    /// <summary>The death, in shares of it: the head rears DeathRiseBlocks up (easing at DeathRiseRate) and sways DeathSways
+    /// times at up to DeathSwaySpeed until DeathFallStart, then drops within DeathFallShare, while the body comes to lie on the
+    /// sand (easing at DeathLieRate); from CollapseStart on the segments fall in one after another, tail first, each over
+    /// CollapseShare, CollapseSinkBlocks down.</summary>
+    public const float DeathRiseBlocks = 4.5f;
+    public const float DeathRiseRate = 9f;
+    public const float DeathSways = 2.5f;
+    public const float DeathSwaySpeed = 3.5f;
+    public const float DeathFallStart = 0.4f;
+    public const float DeathFallShare = 0.1f;
+    public const float DeathLieRate = 5f;
+    public const float CollapseStart = 0.48f;
+    public const float CollapseShare = 0.18f;
+    public const float CollapseSinkBlocks = 1.3f;
 }
