@@ -187,7 +187,8 @@ public sealed class DebugSceneRenderer : IDisposable
         foreach (var part in PlayerModel.BodyParts)
             DrawPart(part, viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset, clearance);
         if (!firstPerson)
-            DrawPart("Head", viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset);
+            foreach (var part in Figure.HeadParts)
+                DrawPart(part, viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset);
 
         DrawWrapStrip(viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset);
         DrawHeldItem(viewProj, eyePos, bodyYaw, bodyPitch, player, editor, time, backOffset);

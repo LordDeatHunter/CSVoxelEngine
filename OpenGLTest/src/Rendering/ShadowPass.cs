@@ -281,7 +281,8 @@ internal sealed class ShadowPass
             Units.BindUnit(0, TextureTarget.Texture2DArray, Players.LocalFigure.Skin);
             foreach (var part in PlayerModel.BodyParts)
                 DrawPlayerPartShadow(player, part, camera);
-            DrawPlayerPartShadow(player, "Head", camera);
+            foreach (var part in Players.LocalFigure.HeadParts)
+                DrawPlayerPartShadow(player, part, camera);
             Players.Gliders.RenderShadow(camera, player);
             Units.BindUnit(0, TextureTarget.Texture2DArray, _owner.AtlasTexture);
         }

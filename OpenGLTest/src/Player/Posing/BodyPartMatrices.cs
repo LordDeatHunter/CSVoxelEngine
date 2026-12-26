@@ -88,12 +88,14 @@ internal sealed class BodyPartMatrices
         var ledgeBlend = _model.Ledge.Blend;
         var headPitch = MathUtils.Lerp(MathUtils.ToRadians(pitchDeg) * 0.8f, LedgePose.HeadTiltPitch(pitchDeg), ledgeBlend);
         // nod: how far the head bows to what the hands do (a bite, the arm being wrapped)
-        Matrix4x4 HeadFrame(float nod) =>
+        Matrix4x4 HeadOnTorso(float nod) =>
             Matrix4x4.CreateFromAxisAngle(swingAxis, headPitch + mods.HeadPitch - nod)
             * Matrix4x4.CreateRotationY(mods.HeadYaw)
             * Matrix4x4.CreateFromAxisAngle(swingAxis, -pose.TorsoPitch * ledgeBlend)
-            * Matrix4x4.CreateTranslation(Pivot("Head") - Pivot("Torso")) * torsoFrame;
-        Matrix4x4 Head() => HeadFrame(0.06f * _model.Eating.Bite + WrapNod * _model.Wrap.Weight);
+            * Matrix4x4.CreateTranslation(Pivot("Head") - Pivot("Torso"));
+        Matrix4x4 HeadFrame(float nod) => HeadOnTorso(nod) * torsoFrame;
+        var headNod = 0.06f * _model.Eating.Bite + WrapNod * _model.Wrap.Weight;
+        Matrix4x4 Head() => HeadFrame(headNod);
 
         // The arm's two frames: the base flexion and yaw, then the pose-specific overlays.
         void ArmFrames(Vector3 pivot, float shoulder, float sweep, float elbow,
@@ -342,6 +344,7 @@ internal sealed class BodyPartMatrices
             "ShinR" => Matrix4x4.CreateFromAxisAngle(swingAxis, pose.RightKnee)
                 * Matrix4x4.CreateTranslation(Pivot("ShinR") - Pivot("ThighR"))
                 * Thigh(Pivot("ThighR"), pose.RightHip),
+            _ when HairSwing.Drives(part) => _model.Hair.PartMatrix(part, HeadOnTorso(headNod), Pivot("Head")) * torsoFrame,
             _ => Matrix4x4.Identity,
         };
     }
