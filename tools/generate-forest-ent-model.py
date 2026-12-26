@@ -3,10 +3,13 @@
     models/entity/forest_ent.bbmodel        + textures/entities_emissive/forest_ent.png
 
 the model with its embedded skin and clips, and the mask of what glows on it (its eyes). Contract:
-ForestEnt.ValidateContent. Its rest pose is the disguise: an upright oak on the block grid, its trunk and its leaves
-the texels of the shipped tiles (blocks/oak_log_side.png, oak_log_top.png, oak_leaves_textureless.png) at the tiles' own
-density, the leaves in the forest's middle foliage tint (SurfaceShadingConfig.FoliageColor*). Awake, every clip starts
-from AWAKE: the trunk's lower part comes apart into four legs whose roots were under the ground, two boughs swing down
+ForestEnt.ValidateContent. Asleep the game draws a real grown oak in its place (EntOak) and of this model only the
+groups TellFace and TellRoot, which lie on that oak's trunk: the lowest TELL_TOP pixels of it are a full log. The rest
+pose is the same oak without its leaves, for the moments it wakes and settles: an upright trunk on the block grid, its
+bark and its leaves the texels of the shipped tiles (blocks/oak_log_side.png, oak_log_top.png,
+oak_leaves_textureless.png) at the tiles' own density. The leaves are painted in FOLIAGE, which the entity file names
+(forest_ent.json, foliage.paint) for the game to turn into the tint of the forest it stands in; nothing but leaves and
+moss goes into the groups listed there. Awake, every clip starts from AWAKE: the trunk's lower part comes apart into four legs whose roots were under the ground, two boughs swing down
 into arms, and the bark over the face opens. Repainting one of those tiles means running this again. The groups Root_n
 and Boulder_n are the roots and the giant acorns of its attacks, placed by GardenProps. Run from the repo root:
     python -I tools/generate-forest-ent-model.py
@@ -27,7 +30,8 @@ Clip, octagon = mob.Clip, mob.octagon
 
 TILES = mob.ASSETS / "textures" / "blocks"
 WOOD = ramp("2f1e1a 3f281e 4f3322 5e3f2b 6d4c34")  # oak_log_side.png and oak_log_top.png
-FOLIAGE = (84, 138, 66)  # the foliage palette in the middle of the forest's climate
+FOLIAGE = (84, 138, 66)  # the foliage palette in the middle of the forest's climate: forest_ent.json's foliage.paint
+TELL_TOP = 48  # ForestEntConfig.TellBlocks: no leaf of the oak hangs lower
 GLOW = ramp("e8862a ffc24a fff0a8")
 NUT = ramp("5f3f1c 85602a ab8238 cda654")
 BLOCK = 16
@@ -100,21 +104,30 @@ def leaves(t):
 
 
 def shut_face(t):
-    """The bark over the face: the log's own, with the one thing that gives it away: two knots side by side and a crooked
-    split under them."""
+    """The bark over the face: the log's own, with two knots side by side and a crooked split under them."""
     if t.nz > -0.7:
         return log(t) if abs(t.nx) > 0.7 else wound(t)
-    ring = math.hypot((abs(t.px) - 4.2) / 2.0, (t.py - 67.5) / 1.5)
+    return knots(t, 67.5, 56) or log(t)
+
+
+def tell_face(t):
+    """The one thing that gives the sleeping oak away, laid over its trunk below the leaves: the same knots and split."""
+    return knots(t, 41, 31) if t.nz < -0.7 else None
+
+
+def knots(t, eyes, mouth):
+    """Two knots side by side at one height and a crooked split at another; None where there is only bark."""
+    ring = math.hypot((abs(t.px) - 4.2) / 2.0, (t.py - eyes) / 1.5)
     if ring < 0.45:
         return WOOD[0]
     if ring < 0.85:
         return WOOD[1]
     if ring < 1.25:
         return WOOD[3]
-    split = 56 + 0.8 * math.sin(t.px * 1.3) + (hash2(int(t.px + 20), 5) % 2) * 0.5
+    split = mouth + 0.8 * math.sin(t.px * 1.3) + (hash2(int(t.px + 20), 5) % 2) * 0.5
     if abs(t.px) < 5.5 and abs(t.py - split) < 0.5:
         return WOOD[0]
-    return log(t)
+    return None
 
 
 def face(t):
@@ -213,6 +226,9 @@ def build():
         rig.bone(bone, (8 * s, 63, -7), "Body")
         rig.box("face_bark" + side, bone, (min(0, 8 * s), 46, -8), (max(0, 8 * s), 80, -6), shut_face)
 
+    rig.bone("TellFace", (0, 38, -4), "Body")
+    rig.box("tell_face", "TellFace", (-8, 28, -8.3), (8, TELL_TOP - 2, -7.8), tell_face)
+
     rig.bone("Eyes", (0, 67, -4), "Body")
     mob.box_pair(rig, "eye", "Eyes", (2.6, 66.2, -7), (6.0, 68.8, -5), eye, turn=(0, 0, 22.5))
     rig.bone("Brow", (0, 72, 2), "Body")
@@ -224,8 +240,9 @@ def build():
     rig.box("jaw", "Jaw", (-6.8, 46.5, -11), (6.8, 53.2, -3), log, bottom=0.72)
     for n, (x, y) in enumerate(((-4.6, 55.2), (-1.4, 54.4), (2.0, 55.0), (4.8, 54.6))):
         rig.box("tooth%d" % n, "Jaw", (x - 0.9, 52, -10.4), (x + 0.9, y, -8.4), lambda t: WOOD[4], top=0.4)
+    rig.bone("Beard", (0, 48, -9), "Jaw")
     for n, (x, drop) in enumerate(((-4.5, 13), (-1.2, 19), (2.2, 16), (5, 10))):
-        limb(rig, "beard%d" % n, "Jaw", [(x, 48, -9, 1.7), (x * 1.1, 48 - drop * 0.5, -11, 1.3), (x * 0.9, 48 - drop, -9.5, 0.3)],
+        limb(rig, "beard%d" % n, "Beard", [(x, 48, -9, 1.7), (x * 1.1, 48 - drop * 0.5, -11, 1.3), (x * 0.9, 48 - drop, -9.5, 0.3)],
              garden.moss(30 + n), square=True)
 
     # A quarter of the trunk each, on a root that was under the ground
@@ -243,8 +260,9 @@ def build():
                                                      ((4.6 + ax * long) * sx, -28.6, (4.6 + az * long) * sz, 0.4)],
                  garden.bark(20 + n * 3 + toe), square=True)
     # The other thing that gives it away: an oak keeps its roots under the ground
-    limb(rig, "odd_root", "LegFL", [(-6, 5, -6.5, 2.4), (-10.5, 2.6, -10, 2.0), (-15, 0.8, -12, 1.4), (-18, -1.6, -12.5, 0.4)],
-         garden.bark(41, moss=0.3), square=True)
+    rig.bone("TellRoot", (-4, 27, -4), "LegFL")
+    limb(rig, "odd_root", "TellRoot", [(-6, 5, -6.5, 2.4), (-10.5, 2.6, -10, 2.0), (-15, 0.8, -12, 1.4), (-18, -1.6, -12.5, 0.4)],
+         garden.bark(41), square=True)
 
     # Two boughs up into the crown: awake they hang as arms
     for side, s in SIDES:
@@ -327,9 +345,11 @@ def hips(up=0.0, x=0.0, z=0.0, turn=(0, 0, 0)):
 AWAKE = {**hips(), **legs(), **arms(), "Body": (-3, 0, 0), "FaceR": (0, -118, 0), "FaceL": (0, 118, 0), "Crown": ((0, 0, 0), (0, -9, 3)),
          "Jaw": (0, 0, 0)}
 ASLEEP = {bone: STILL for bone in AWAKE}
-# What grows and what falls as it wakes: (asleep, awake)
-SIZES = {"Eyes": (0.02, 1), "Brow": (0.02, 1), "Jaw": (0.02, 1), "FaceR": (1, 0.86), "FaceL": (1, 0.86), "Crown": (1, 0.5),
-         "LeavesArmR": (1, 0.24), "LeavesArmL": (1, 0.28), "LeavesHandR": (1, 0.02), "LeavesHandL": (1, 0.02)}
+# What grows and what falls as it wakes: (asleep, awake). Asleep its leaves are the real oak's, which shrink into these as
+# they grow (ForestEnt.CrownShare)
+SIZES = {"Eyes": (0.02, 1), "Brow": (0.02, 1), "Jaw": (0.02, 1), "FaceR": (1, 0.86), "FaceL": (1, 0.86), "TellFace": (1, 0.02),
+         "Crown": (0.02, 0.5), "LeavesArmR": (0.02, 0.24), "LeavesArmL": (0.02, 0.28), "LeavesHandR": (0.02, 0.02),
+         "LeavesHandL": (0.02, 0.02)}
 
 
 def pose(clip, *stops, base=AWAKE):
@@ -352,9 +372,9 @@ def sizes(clip, *stops):
 
 
 def grown(clip, waking=True):
-    """The order in which it wakes, or the other way round falls asleep: the bark opens, the face grows, the leaves drop."""
-    spans = {"FaceR": (0.05, 0.16), "FaceL": (0.05, 0.16), "Eyes": (0.12, 0.2), "Brow": (0.12, 0.27), "Jaw": (0.14, 0.3),
-             "Crown": (0.3, 0.6), "LeavesArmR": (0.28, 0.5), "LeavesArmL": (0.3, 0.52), "LeavesHandR": (0.24, 0.44), "LeavesHandL": (0.26, 0.46)}
+    """The order in which it wakes, or the other way round falls asleep: the bark opens, the face grows, the crown shrinks."""
+    spans = {"TellFace": (0.02, 0.08), "FaceR": (0.05, 0.16), "FaceL": (0.05, 0.16), "Eyes": (0.12, 0.2), "Brow": (0.12, 0.27), "Jaw": (0.14, 0.3),
+             "Crown": (0.12, 0.3), "LeavesArmR": (0.12, 0.3), "LeavesArmL": (0.14, 0.32), "LeavesHandR": (0.24, 0.44), "LeavesHandL": (0.26, 0.46)}
     for bone, (asleep, awake) in SIZES.items():
         start, end = (s * clip.length for s in spans[bone])
         keys = [(0, asleep), (start, asleep), (end, awake), (clip.length, awake)]

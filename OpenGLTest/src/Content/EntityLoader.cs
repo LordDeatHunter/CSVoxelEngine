@@ -109,6 +109,7 @@ internal static class EntityLoader
                 ArrowProof = definition.ArrowProof,
                 EffectProof = definition.EffectProof,
                 Guard = guard,
+                Foliage = ParseFoliage(definition.Foliage, path, parsed),
                 Tame = TamingParser.ParseTame(definition.Tame, path),
                 Mount = TamingParser.ParseMount(definition.Mount, path),
             };
@@ -242,6 +243,21 @@ internal static class EntityLoader
         return new Vector3(channels[0], channels[1], channels[2]);
     }
 
+    /// <summary>An entity's <c>foliage</c>, or null when it names none. A paint that is not three integers in 1..255, or a
+    /// group the model does not have, refuses the entity.</summary>
+    internal static FoliagePaint? ParseFoliage(FoliageDefinition? foliage, string path, BbmodelData model)
+    {
+        if (foliage == null) return null;
+        if (foliage.Paint is not { Length: 3 } paint || paint.Any(channel => channel is < 1 or > 255))
+            throw new InvalidOperationException($"Entity '{path}' has a foliage.paint that is not three integers in 1..255.");
+        if (foliage.Parts is not { Length: > 0 } parts)
+            throw new InvalidOperationException($"Entity '{path}' has a foliage without parts.");
+        foreach (var part in parts)
+            if (!model.Parts.ContainsKey(part))
+                throw new InvalidOperationException($"Entity '{path}' has foliage on '{part}', which is no group of its model.");
+        return new FoliagePaint(new Vector3(paint[0], paint[1], paint[2]) / 255f, parts.ToHashSet(StringComparer.Ordinal));
+    }
+
     /// <summary>
     /// An entity authored as a list of <c>variants</c>: every project must exist and carry a skin,
     /// and the first one is the kind's <see cref="EntityType.Model"/>.
@@ -256,6 +272,8 @@ internal static class EntityLoader
             throw new InvalidOperationException($"Entity '{path}' sets both model and variants; use one.");
         if (definition.Emissive != null)
             throw new InvalidOperationException($"Entity '{path}' sets emissive on variants, whose skins have no masks.");
+        if (definition.Foliage != null)
+            throw new InvalidOperationException($"Entity '{path}' sets foliage on variants, which are painted apart.");
 
         var parsed = new BbmodelData[variants.Length];
         for (var i = 0; i < variants.Length; i++)

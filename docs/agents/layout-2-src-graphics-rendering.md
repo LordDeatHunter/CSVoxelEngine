@@ -961,6 +961,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   out and its cracks, and the carts; their shadow casters
         StatuePasses.cs        # the garden statues' figures over their plinth blocks, what they hold, the pieces of broken ones;
                                #   Gather serves the camera and the shadow pass
+        EntOakPasses.cs        # the oaks the sleeping forest ents pass for: built on a worker, kept in step with the world and the
+                               #   leaf style, drawn for the camera, the near shadow map and the mirror
         ChestPasses.cs         # the chest draws: the shared chest model's base and lid for every chest cell
                                #   (Chunk.ChestCells), posed by ChestLids, one texture per chest.skin, gold or dimmed under a
                                #   magnifying glass; the entity and near-shadow passes
@@ -1028,7 +1030,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the vec4(origin, alpha) ChunkInfo SSBO read via gl_DrawID; DrawRange
                                #   issues a pass as consecutive segments (the opaque occlusion cull)
         EntityInstance.cs      # one instanced entity draw's 192-byte record (model, MVP, light + alpha, status tint,
-                               #   champion aura, hit flash), the shaders' std430 EntityInstance byte for byte
+                               #   champion aura, hit flash, foliage color), the shaders' std430 EntityInstance byte for byte
         EntityInstanceBatch.cs # one pass's entity draws grouped by (mesh, unit-0 texture, self-lit): StateOf, DrawGroup
                                #   (Mesh.RenderInstanced), Clear; the mob draws and the mob shadow casters
         EntityInstanceRing.cs  # persistent-mapped 3-slot SSBO of EntityInstance at binding 3, rotating with

@@ -200,6 +200,42 @@ public sealed class EntFightTests
     }
 
     [Fact]
+    public void ItIsAnOakWithOnlyItsTellsShowingAsleepAndItsCrownGoesAsItWakesAndComesBackAsItSettles()
+    {
+        var rig = new EntFightRig(12, EntFightRig.FighterAt(5f, 0f));
+        var ent = rig.Ent;
+        string[] Shown() => ent.Type.Model.Parts.Keys.Where(ent.ShowsPart).ToArray();
+        rig.Run(1f);
+        Assert.True(ent.StandsAsOak);
+        Assert.Equal(1f, ent.CrownShare);
+        var tells = Shown();
+        Assert.NotEmpty(tells);
+        Assert.DoesNotContain("Body", tells);
+        Assert.DoesNotContain(tells, part => ent.Type.Foliage!.Parts.Contains(part));
+
+        rig.Strike(1, EntFightRig.Home + new Vector3(2f, 1f, 0f));
+        var last = 1f;
+        Assert.True(rig.RunUntil(() => ent.IsBoss, 10f, () =>
+        {
+            Assert.False(ent.StandsAsOak);
+            Assert.InRange(ent.CrownShare, 0f, last);
+            last = ent.CrownShare;
+        }));
+        Assert.Equal(0f, ent.CrownShare);
+        Assert.Equal(ent.Type.Model.Parts.Count, Shown().Length);
+
+        rig.Fighters.Clear();
+        last = 0f;
+        Assert.True(rig.RunUntil(() => ent.Dormant, ForestEntConfig.ResetSeconds + ForestEntConfig.ReturnSeconds + 20f, () =>
+        {
+            Assert.InRange(ent.CrownShare, last, 1f);
+            last = ent.CrownShare;
+        }));
+        Assert.Equal(1f, ent.CrownShare);
+        Assert.Equal(tells, Shown());
+    }
+
+    [Fact]
     public void ItNeverFollowsAnybodyPastItsLeash()
     {
         var runner = EntFightRig.FighterAt(ForestEntConfig.FightRadius - 1f, 0f);

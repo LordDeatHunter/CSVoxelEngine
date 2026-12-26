@@ -10,9 +10,10 @@ namespace VoxelEngine.UI.Hud;
 /// The look-at label's rule, GL-free: what the label under the crosshair reads and how it draws.
 /// A block the player has obtained, or studied with the Codex Arcana, shows its name; any other shows "Unknown" with a flat
 /// dark silhouette instead of its texture; creative mode always shows everything, and a block
-/// with no item at all (pebbles, piles, snow layers, kiln parts) is always known. The name is
-/// flagged red when the held item cannot mine the block, so a tool gate is visible before the
-/// player tries it.
+/// with no item at all (pebbles, piles, snow layers, kiln parts) is always known, and so is one its structure locks
+/// (<see cref="BlockType.SiteLocked"/>): nobody could take it to learn its name, and a puzzle's
+/// pieces have to be told apart. The name is flagged red when the held item cannot mine the block, so a tool gate is
+/// visible before the player tries it.
 /// </summary>
 public static class LookLabel
 {
@@ -29,7 +30,7 @@ public static class LookLabel
         byte state = Mining.FullCubeState)
     {
         if (BlockType.ById[blockId] is not { } block) return new State("", false, false);
-        var known = creative || !block.HasItem || knows(blockId);
+        var known = creative || !block.HasItem || block.SiteLocked || knows(blockId);
         // An unbreakable block reads red even in creative, where nothing else is gated
         var mineable = !block.Unbreakable && (creative || Mining.CanMine(blockId, held, state));
         return new State(known ? block.DisplayNameFor(state) : "Unknown", known, mineable);

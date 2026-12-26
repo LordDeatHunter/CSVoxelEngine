@@ -247,6 +247,7 @@ internal sealed class WorldRenderer
         // cave or the hell): the sun's shadows would fall on nothing in view
         renderManager.Rails.Scene = _world.Railway;
         renderManager.Statues.Scene = (_world.Statues, _world.StatueCrumbles);
+        renderManager.EntOaks.Update(_world.ForestEnts, _chunkManager);
         if (_chunkManager.CaveCull.SeesSky)
             renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _tntManager.Primed, _falling.Drawn, _toppling, Player, Slimes,
                 _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
@@ -339,6 +340,7 @@ internal sealed class WorldRenderer
         renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);
         renderManager.Objects.RenderFallingBlocks(Camera, _falling.Drawn);
         renderManager.Mobs.RenderMobs(Camera, Slimes, Goblins, RiggedKinds(), _world.Sandworms);
+        renderManager.EntOaks.Render(Camera);
         // A pour's stream takes the metal of the mold it runs into
         renderManager.Players.Casting = _world.Casting;
         renderManager.Players.RenderRemotePlayers(Camera, _remotePlayers);

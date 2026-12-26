@@ -4,6 +4,7 @@ using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Content;
 using VoxelEngine.Data;
+using VoxelEngine.Effects.Climate;
 using VoxelEngine.Entities;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.CaveMobs;
@@ -382,16 +383,31 @@ internal sealed class MobPasses : IDisposable
     private void GatherRigParts(RiggedMob mob, RigMeshes rig, ReadOnlySpan<Matrix4x4> parts, in Frustum frustum,
         EntityLightSample light, in Matrix4x4 effect, in EntityInstance look)
     {
+        var foliage = mob.Type.Foliage;
+        var leaves = foliage == null ? look : InLocalFoliage(mob, foliage, look);
         for (var i = 0; i < rig.Meshes.Length; i++)
         {
+            if (!mob.ShowsPart(rig.PartNames[i])) continue;
             var model = rig.PartMatrix(mob, parts, i, _owner.LightSource) * effect;
             var mesh = rig.Meshes[i];
             if (ArmorOn(mob, rig.PartNames[i]) is { } armor && frustum.MayDraw(model, armor.Mesh.BoundsMin, armor.Mesh.BoundsMax))
                 Add(armor.Mesh, armor.Texture, model, light, look);
             if (frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax))
-                Add(mesh, rig.SkinOf(mob), model, light, look);
+                Add(mesh, rig.SkinOf(mob), model, light, foliage?.Parts.Contains(rig.PartNames[i]) == true ? leaves : look);
         }
         GatherHeldItems(mob, rig, parts, frustum, light, effect, look);
+    }
+
+    // The mob's look on its leaves, which take the foliage tint of the column it stands in (as painted until a client
+    // has that column)
+    private EntityInstance InLocalFoliage(RiggedMob mob, FoliagePaint foliage, EntityInstance look)
+    {
+        var (x, _, z) = mob.Position.BlockCell();
+        if (_owner.LightSource is not { } chunks
+            || !BiomeTint.TryCellTint(chunks.ColumnSource, BiomeTintPalette.Foliage, x, z, out var tint)) return look;
+        var shift = foliage.FactorFor(tint) - Vector3.One;
+        look.Paint = new Vector4(shift, 0f);
+        return look;
     }
 
     // The items the kind holds (its entity file's held and offhand: the skeleton warrior's dagger, the chieftain's

@@ -98,6 +98,10 @@ public sealed class EntityType
     /// <see cref="Mob.IsFixture"/>. False by default.</summary>
     public bool Fixture { get; init; }
 
+    /// <summary>The leaves on its skin, drawn in the foliage tint of where it stands (the entity file's
+    /// <c>foliage</c>), or null for a kind without any.</summary>
+    public FoliagePaint? Foliage { get; init; }
+
     /// <summary>The guard tuning this kind raises (the entity file's <c>guard</c>), or null for a kind that never blocks.</summary>
     public Guarding.GuardTuning? Guard { get; init; }
 

@@ -174,7 +174,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the scorpion's sting, pinch, venom spit and desert-only spawns; a stuck crawler's
                                #   leap and path, every path step a crawler move, the leap's arc (CrawlerNavigationTests)
     Ents/                      # the forest ent headless (EntFightRig): asleep until struck, announced blows, near and far attacks,
-                               #   its shieldable arm, rage, leash and the way back to a tree: EntFightTests
+                               #   its shieldable arm, rage, leash and the way back to a tree: EntFightTests; the oak it passes
+                               #   for, its bare trunk, its room, its mesh parts and its tint: EntOakTests
     GardenMobs/                # the garden bosses headless (GardenFightRig): hearts and petals, damage by side, a charge into a
                                #   pillar, the marks' warnings and what they cover, called mobs, the sweep's arms, a dead heart's
                                #   rocks, wake, reset, defeat

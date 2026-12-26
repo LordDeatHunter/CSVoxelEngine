@@ -26,6 +26,7 @@ public sealed class DungeonReadoutCodecTests
             DungeonReadoutCodec.Write(writer, readout);
             writer.Write(42);
             using var reader = new PacketReader(writer.ToArray());
+            Assert.Equal(NetMessage.DungeonReadout, reader.Message);
             Assert.Equal(readout, DungeonReadoutCodec.Read(reader));
             Assert.Equal(42, reader.ReadInt());
         }
@@ -53,6 +54,7 @@ public sealed class DungeonReadoutCodecTests
         writer.Write((byte)boss);
         writer.Write((byte)0);
         using var reader = new PacketReader(writer.ToArray());
+        Assert.Equal(NetMessage.DungeonReadout, reader.Message);
         Assert.Throws<InvalidDataException>(() => DungeonReadoutCodec.Read(reader));
     }
 }
