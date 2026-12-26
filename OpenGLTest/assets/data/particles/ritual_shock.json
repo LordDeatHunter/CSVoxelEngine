@@ -1,0 +1,6 @@
+{
+  // A quarter of the ring the King's arrival drives out from the altar.
+  "blend": "additive",
+  "life": [0.5, 0.5],
+  "fadeOut": 0.3
+}

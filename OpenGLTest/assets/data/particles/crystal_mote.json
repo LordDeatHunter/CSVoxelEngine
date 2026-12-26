@@ -1,0 +1,12 @@
+{
+  // A facet of light adrift in a crystal cave.
+  "blend": "additive",
+  "life": [1.6, 2.8],
+  "speed": 0.08,
+  "rise": 0.06,
+  "sway": 0.08,
+  "alpha": 0.6,
+  "fadeIn": 0.2,
+  "fadeOut": 0.35,
+  "tints": ["#FFFFFF", "#C8B4FF", "#A8D8FF"]
+}

@@ -1,0 +1,8 @@
+{
+  // A full-draw arrow's hit: the air it drove ahead of it thrown out as streaks.
+  "blend": "solid",
+  "life": [0.3, 0.36],
+  "alpha": 0.8,
+  "fadeOut": 0.35,
+  "lit": true
+}

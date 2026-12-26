@@ -1,0 +1,8 @@
+{
+  // The ring a full draw's release leaves in the air ahead of the bow, square to the shot.
+  "blend": "solid",
+  "life": [0.28, 0.28],
+  "alpha": 0.7,
+  "fadeOut": 0.3,
+  "lit": true
+}

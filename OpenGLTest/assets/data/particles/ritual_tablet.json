@@ -1,0 +1,6 @@
+{
+  // A shard of the altar's stone that hovers round it with a sign on its face, eight of them.
+  "blend": "solid",
+  "life": [1, 1],
+  "lit": true
+}

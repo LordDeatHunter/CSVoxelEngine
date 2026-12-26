@@ -412,22 +412,22 @@ internal static class ItemLoader
         return new SweepProfile(radius, sweep.Tag);
     }
 
-    internal static IReadOnlyList<FireParticleKind>? ParseFlightTrail(string[]? names, string path)
+    internal static IReadOnlyList<ParticleLook>? ParseFlightTrail(string[]? names, string path)
     {
         if (names == null) return null;
-        var kinds = new List<FireParticleKind>();
+        var looks = new List<ParticleLook>();
         foreach (var name in names)
         {
-            if (!FireParticleKinds.TryParse(name, out var kind))
+            if (!ParticleLook.TryParse(name, out var look))
                 throw new InvalidOperationException(
-                    $"Item '{path}' has flightTrail '{name}'; expected one of {string.Join(", ", FireParticleKinds.Names)}.");
-            if (kinds.Contains(kind))
+                    $"Item '{path}' has flightTrail '{name}'; expected one of {ParticleLook.KnownNames}.");
+            if (looks.Contains(look))
                 throw new InvalidOperationException($"Item '{path}' names flightTrail '{name}' twice.");
-            kinds.Add(kind);
+            looks.Add(look);
         }
-        if (kinds.Count == 0)
+        if (looks.Count == 0)
             throw new InvalidOperationException($"Item '{path}' has an empty flightTrail.");
-        return kinds;
+        return looks;
     }
 
     /// <summary>

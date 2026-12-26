@@ -147,6 +147,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   drops and recipes resolve both through ItemRegistry
       SweepProfile.cs          # a scythe's sweep (radius and block tag), from an item's sweep object
       BowProfile.cs            # a bow's ammo, speed, damage, arrow gravity, string and volley, from an item's bow object
+      ShotLook.cs              # what a bow's full-draw shot leaves in the air, as sprite particle names (bow.fullDraw)
       BladeHold.cs             # how a blade sits in the fist (grip, sharp side, flipped) and its sprite-space matrix
       RodProfile.cs            # a fishing rod's cast speed and line (the tip in sprite space), from an item's rod object
       GrappleProfile.cs        # a grappling hook's reach, reel speed, models and strike on a mob, from an item's equip.grapple object
@@ -360,6 +361,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   ChannelStreams (a held stream's puffs from every caster's tip), ChannelJets (a held
                                #   jet's ribbon from every caster's tip)
       Sprites/                 # the spells' animated strips: SpellStrip and SpellStripSet (arcana/fx strips by aspect),
+                               #   ISpriteStrips (a family of strips the renderer draws from), SpriteStripLayers (its frames),
                                #   SpellSprite (one billboard), SpellImpacts (the impact bursts), SelfWraps (a self cast's
                                #   strip winding up a body), EchoPings (the viewer's ping marks, drawn through stone),
                                #   SpellSpriteRenderer
@@ -589,11 +591,13 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with
-      FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff, a floor-conquered pulse mote or an air jump cloud puff, or a pickup glint (tinted, delayed, dot -> plus -> hollow plus), or a heal aura's rising plus or its glow
+      FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff or an air jump cloud puff, or a pickup glint (tinted, delayed, dot -> plus -> hollow plus), or a heal aura's rising plus or its glow
       FloorConqueredEffects.cs # World component: the clear jingle and the shockwave shells pulsing out of a conquered battle-tower floor
       BlockFireEffects.cs      # what burning blocks throw: budgeted embers and smoke, the collapse or steam where a fire
                                #   ends, and the clustered point lights of the fires nearest the eye
-      FireParticleKinds.cs     # the JSON names of the FireParticleKinds (a status effect's particle, an item's flightTrail)
+      FireParticleKinds.cs     # the JSON names of the FireParticleKinds
+      ParticleLook.cs          # one name for a fire particle kind or a sprite particle (an effect's particle, an item's flightTrail)
+      ParticleEmitter.cs       # puffs a ParticleLook into the system that draws it
       FireParticleRenderer.cs  # batches flame anchors and free particle billboards
       FireParticleSystem.cs    # animated flame anchors and the ring of drifting particles
       HealAura.cs              # the named heal aura: green pluses rising in a ring round a healed body and a faint glow; the
@@ -614,13 +618,17 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SliceTrailGlow.cs        # GL-free twin of slice-trail-fragment.glsl: the soft body, the white core, the streak lanes
       SliceTrailRenderer.cs    # the additive ribbon draw of one SliceTrail (slice-trail-*.glsl)
       SliceTrailRibbon.cs      # GL-free builder of the tapered, age-faded Catmull-Rom ribbon quads of a SliceTrail
-      ProjectileTrails.cs      # the fire particles a flying projectile sheds and bursts into (an item's flightTrail: the fire wisp's firebolt)
+      ProjectileTrails.cs      # the particles a flying projectile sheds and bursts into (an item's flightTrail: the fire wisp's firebolt)
       SliceTrailSystem.cs      # World component: feeds the local and remote players' slice trails; AssumedBlade
       TreeShudder.cs           # GL-free: the leaf cells above and around a chopped trunk cell, thinned to a few, that an axe hit shakes loose
       WaterScaldEffects.cs     # the steam and hiss of a mob water hurts (MobWater.Scalds: the magmaborn)
       WaterSplash.cs           # GL-free splash rule (droplets by crossing speed) + Track: a body's droplets off the water top
       WaterRipple.cs           # GL-free: one splash ripple (edge radius, slope and phase by age; wider, longer and steeper for a harder crossing)
       RippleWave.cs            # GL-free twin of test-fragment.glsl's RippleEnvelope/RippleSlopeAt: the wave packet trailing a ripple's edge
+      Sprites/                 # particles drawn from animated strips (data/particles, textures/particles), GL-free:
+                               #   SpriteParticleDefinition, -Kind and -Registry (the data), SpriteParticle, SpiralPath and
+                               #   SpriteParticleSystem (the live and held ones), SpriteParticleStrips (their array layers),
+                               #   ChargedShotTrails (a bow's full-draw shot)
       Garden/                  # GardenPuzzleEffects: the Lost Gardens' puzzles' stars, dust, glimmers and scratching;
                                #   WaterfallEffects: a pool's stars, mist and murmur; PetrifiedEffects: a thing breaking out of its stone
       LavaStirs/               # what moves in the lava (the Magma Elemental) heaves, drags and tears its surface

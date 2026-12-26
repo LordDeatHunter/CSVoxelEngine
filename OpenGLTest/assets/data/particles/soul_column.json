@@ -1,0 +1,8 @@
+{
+  // One block of the column that rises from the altar.
+  "blend": "additive",
+  "loop": true,
+  "secondsPerFrame": 0.05,
+  "life": [1, 1],
+  "alpha": 0.7
+}

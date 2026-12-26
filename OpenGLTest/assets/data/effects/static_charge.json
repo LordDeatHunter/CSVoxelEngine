@@ -6,6 +6,6 @@
     "shocksAttacker": true
   },
   "tint": [176, 206, 255],
-  "particle": "spark",
+  "particle": "static_arc",
   "icon": "assets/textures/ui/effect_static_charge.png"
 }

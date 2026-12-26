@@ -797,7 +797,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
     `WispBoltBurnScale` of `burning`. The guard range reaches only a little past the leash, so a few steps back
     end it.
   - **The bolt's looks** are data: the item's `flightTrail` (`Item.FlightTrail`, see the item schema) names the
-    fire particle kinds `ProjectileTrails` (`Particles/`, ticked by `AmbientEffects.UpdateProjectileTrails`) sheds
+    particles `ProjectileTrails` (`Particles/`, ticked by `AmbientEffects.UpdateProjectileTrails`) sheds
     along its path and bursts into where it ends, from the world's projectile list, so a client's mirrored bolt
     trails too; the sprite glows (`emissive`).
   - **Friends.** `IMobTarget.IsWispFriend` (`Camera.IsWispFriend` from `LocalPlayer.ApplyGear`, a

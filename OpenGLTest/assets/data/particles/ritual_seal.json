@@ -1,0 +1,5 @@
+{
+  // The seal that draws itself on the altar's top.
+  "blend": "additive",
+  "life": [1, 1]
+}

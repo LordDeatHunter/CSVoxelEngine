@@ -1667,6 +1667,7 @@ public class World
         ForestEntManager?.KeepOut(Camera, _chunkManager);
         // A tree the server felled falls here as a cosmetic copy (BlockEditor.MirrorFell): no drops, no strikes
         Edits.UpdateToppling((float)deltaTime);
+        Ambient.UpdateSprites((float)deltaTime);
         Ambient.UpdateStatusParticles((float)deltaTime);
         Ambient.UpdateBloomClouds((float)deltaTime);
         Ambient.UpdateCaveMotes((float)deltaTime, EyeCaveBiome);
@@ -1916,6 +1917,7 @@ public class World
         if (!_serverMode)
         {
             _dust.TakeMobLandings(_mobs, _chunkManager, _debris);
+            Ambient.UpdateSprites((float)deltaTime);
             Ambient.UpdateStatusParticles((float)deltaTime);
             Ambient.UpdateBloomClouds((float)deltaTime);
             Ambient.UpdateCaveMotes((float)deltaTime, EyeCaveBiome);

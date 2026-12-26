@@ -37,7 +37,8 @@ public sealed class StatusEffectDefinition
     /// <summary>The sRGB tint, three integers in 0..255, an affected mob is drawn with.</summary>
     public int[]? Tint { get; set; }
 
-    /// <summary>The fire particle kind (<c>ember</c>, <c>smoke</c>, <c>steam</c>, <c>spark</c>) an affected mob gives off.</summary>
+    /// <summary>The particle an affected mob gives off: a fire particle kind (<c>ember</c>, <c>smoke</c>, <c>steam</c>) or a
+    /// sprite particle of <c>data/particles</c>.</summary>
     public string? Particle { get; set; }
 
     /// <summary>The HUD icon (a <c>.png</c> path) shown while the player has the effect.</summary>

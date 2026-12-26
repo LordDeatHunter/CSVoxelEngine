@@ -14,7 +14,7 @@ namespace VoxelEngine.Particles;
 /// only the world's projectile list, so a client's mirrored projectiles trail and burst like the local ones.
 /// Cosmetic: never on a headless server. Main thread only, allocation-free per frame.
 /// </summary>
-internal sealed class ProjectileTrails(FireParticleSystem fire)
+internal sealed class ProjectileTrails(ParticleEmitter emitter)
 {
     // The trailing projectiles seen last frame and where; one that is gone this frame bursts there
     private List<(ThrownProjectile Projectile, Vector3 Last)> _tracked = [];
@@ -37,17 +37,17 @@ internal sealed class ProjectileTrails(FireParticleSystem fire)
         foreach (var (projectile, last) in _tracked)
         {
             if (Flies(projectile) || Vector3.DistanceSquared(last, eye) > reach) continue;
-            foreach (var kind in TrailOf(projectile)!)
-                fire.Puff(last, ParticleConfig.ProjectileBurstCount, ParticleConfig.ProjectileBurstSpread, kind);
+            foreach (var look in TrailOf(projectile)!)
+                emitter.Puff(look, last, ParticleConfig.ProjectileBurstCount, ParticleConfig.ProjectileBurstSpread);
         }
 
         (_tracked, _seen) = (_seen, _tracked);
     }
 
     // A full-draw bow shot sparks whatever it is; anything else trails what its item names
-    private static readonly FireParticleKind[] CriticalTrail = [FireParticleKind.Spark];
+    private static readonly ParticleLook[] CriticalTrail = [FireParticleKind.Spark];
 
-    private static IReadOnlyList<FireParticleKind>? TrailOf(ThrownProjectile projectile) =>
+    private static IReadOnlyList<ParticleLook>? TrailOf(ThrownProjectile projectile) =>
         projectile.Critical ? CriticalTrail : ItemRegistry.TryGet(projectile.ItemId)?.FlightTrail;
 
     private bool Flies(ThrownProjectile projectile)
@@ -59,15 +59,15 @@ internal sealed class ProjectileTrails(FireParticleSystem fire)
 
     // A whole puff per whole count owed and the fraction as a chance, each somewhere along the stretch flown this
     // frame, so a fast bolt leaves a string of them rather than clumps
-    private void Shed(ThrownProjectile projectile, IReadOnlyList<FireParticleKind> trail, float deltaTime)
+    private void Shed(ThrownProjectile projectile, IReadOnlyList<ParticleLook> trail, float deltaTime)
     {
         var flown = projectile.Velocity * deltaTime;
         var owed = ParticleConfig.ProjectileTrailPerSecond * deltaTime;
-        foreach (var kind in trail)
+        foreach (var look in trail)
         {
             var count = (int)owed + (Random.Shared.NextSingle() < owed - (int)owed ? 1 : 0);
             for (var n = 0; n < count; n++)
-                fire.Puff(projectile.Position - flown * Random.Shared.NextSingle(), 1, ThrownProjectile.HalfExtent, kind);
+                emitter.Puff(look, projectile.Position - flown * Random.Shared.NextSingle(), 1, ThrownProjectile.HalfExtent);
         }
     }
 }

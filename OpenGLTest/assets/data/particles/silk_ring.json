@@ -1,0 +1,8 @@
+{
+  // A web flung open at a webshot bow's release.
+  "blend": "solid",
+  "life": [0.34, 0.34],
+  "alpha": 0.75,
+  "fadeOut": 0.3,
+  "lit": true
+}

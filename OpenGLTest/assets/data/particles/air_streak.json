@@ -1,0 +1,9 @@
+{
+  // The air a full-draw arrow parts: laid along its path, it draws thin and breaks up.
+  "blend": "solid",
+  "life": [0.2, 0.26],
+  "alpha": 0.6,
+  "fadeOut": 0.5,
+  "along": true,
+  "lit": true
+}

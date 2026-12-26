@@ -1,0 +1,8 @@
+{
+  // A pebble's hit: grit out of a crown of dust. Drawn in grays, tinted by the stone that was shot.
+  "blend": "solid",
+  "life": [0.34, 0.42],
+  "alpha": 0.85,
+  "fadeOut": 0.35,
+  "lit": true
+}

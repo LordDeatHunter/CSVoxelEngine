@@ -111,6 +111,19 @@ public static class ParticleConfig
     /// <summary>Particles of each kind a trailing projectile bursts into where its flight ends, scattered across <see cref="ProjectileBurstSpread"/> blocks.</summary>
     public const int ProjectileBurstCount = 7;
     public const float ProjectileBurstSpread = 0.6f;
+
+    // --- Sprite particles (Particles/Sprites): strips at the world's texel size, their motion in data/particles ---
+    public const float SpriteTexelsPerBlock = 32f;
+    /// <summary>Live sprite particles at once; the oldest gives way.</summary>
+    public const int SpriteParticleMax = 384;
+    /// <summary>Sprites the effects may hold up in one frame; with the live ones no more than the renderer draws
+    /// (<c>SpellSpriteRenderer</c>, 512).</summary>
+    public const int SpriteParticleHeldMax = 128;
+    /// <summary>How bright a lit one is in the dark, and the share of daylight the night sky gives.</summary>
+    public const float SpriteDarkBrightness = 0.35f;
+    public const float SpriteNightSky = 0.25f;
+
+    // --- Standing flames ---
     // A source holds one animated flame. Free flames still rise and shrink in projectile trails.
     public const float HearthWidth = 1.05f;
     public const float TorchWidth = 0.32f;

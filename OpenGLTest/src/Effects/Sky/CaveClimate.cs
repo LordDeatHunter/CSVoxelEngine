@@ -108,12 +108,12 @@ public static class CaveClimate
 
     /// <summary>Which particle drifts around an eye in <paramref name="biome"/> and how many a second;
     /// none in a plain cave.</summary>
-    public static (FireParticleKind? Kind, float PerSecond) Motes(CaveBiome biome) => biome switch
+    public static (ParticleLook? Kind, float PerSecond) Motes(CaveBiome biome) => biome switch
     {
         CaveBiome.FrozenEcho => (FireParticleKind.Steam, ParticleConfig.CaveMoteFrozenEchoPerSecond),
         CaveBiome.DesertEcho => (FireParticleKind.Smoke, ParticleConfig.CaveMoteDesertEchoPerSecond),
-        CaveBiome.Crystal => (FireParticleKind.Spark, ParticleConfig.CaveMoteCrystalPerSecond),
-        CaveBiome.Fungal => (FireParticleKind.Spark, ParticleConfig.CaveMoteFungalPerSecond),
+        CaveBiome.Crystal => (ParticleLook.OfSprite("crystal_mote"), ParticleConfig.CaveMoteCrystalPerSecond),
+        CaveBiome.Fungal => (ParticleLook.OfSprite("fungal_spore"), ParticleConfig.CaveMoteFungalPerSecond),
         CaveBiome.MagmaDeep => (FireParticleKind.Ember, ParticleConfig.CaveMoteMagmaDeepPerSecond),
         CaveBiome.JungleEcho => (FireParticleKind.Steam, ParticleConfig.CaveMoteJungleEchoPerSecond),
         _ => (null, 0f),

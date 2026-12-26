@@ -1466,7 +1466,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
   assets/textures/entities_emissive/  # emissive masks of glowing entity skins, by model file name; required
   assets/textures/items/              # item sprites
   assets/textures/environment/        # sun, moon and the break-progress frames
-  assets/textures/particles/          # particle sprites (bubble)
+  assets/textures/particles/          # bubble, footprint and the sprite particles' strips (generate-particle-sprites.py)
   assets/textures/ui/                 # HUD icons (hearts); crosshair.png sits in textures/ itself
   assets/textures/ui/map/             # the map's pin arrow (tinted per kind), waystone, battle tower and tamed animal icons
   assets/textures/arcana/aspects/     # the 27 aspect glyphs of the new magic system, 16x16 (see "Arcana art")
@@ -1498,6 +1498,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
   assets/data/recipes/cut/<out>.json   # a leather table recipe (the same schema): leather -> a piece of the leather set
   assets/data/spell/<kind>/<name>.json # spell parts by kind (element, shape, modifier, trigger, reagent): cost share,
                                       #   complexity, tags, modifier factors, an element's status `effect`
+  assets/data/particles/<name>.json   # sprite particles: blend, life, motion and fades of the strip of that name
   assets/data/effects/<name>.json     # status effects (burning, frostburn): duration, damage over time, speed
                                       #   factors, block actions, tint, particle, HUD icon, death phrase
   assets/models/block/<name>.json     # Minecraft Java block models, incl. the built-in parents

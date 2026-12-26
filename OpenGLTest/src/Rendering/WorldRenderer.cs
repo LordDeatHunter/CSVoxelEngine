@@ -506,6 +506,9 @@ internal sealed class WorldRenderer
         // The circles' spells: solid strips here (a boulder, smoke), the light ones below with the glow
         var spellSprites = _world.Feedback?.Sprites();
         if (spellSprites != null) renderManager.Billboards.RenderSpellSprites(Camera, spellSprites, additive: false);
+        // The sprite particles likewise: a shot's parted air and chips here, the altar's lights below
+        var spriteParticles = _world.Ambient.Sprites.Sprites();
+        renderManager.Billboards.RenderSpriteParticles(Camera, spriteParticles, additive: false);
         // Slice trails: additive and depthless like the embers, so they go here after the clouds;
         // never drawn in the mirror or the shadow pass
         SetGlow(renderManager, true);
@@ -513,6 +516,7 @@ internal sealed class WorldRenderer
         // Spell beams' lasers and the staffs' flares: additive like the trails, each blooming by its element's glow.
         // A held channel's beam is put on its staff's tip as that is posed for this very frame.
         if (spellSprites != null) renderManager.Billboards.RenderSpellSprites(Camera, spellSprites, additive: true);
+        renderManager.Billboards.RenderSpriteParticles(Camera, spriteParticles, additive: true);
         // An echo ping's marks, over the stone that hides them
         if (_world.Feedback?.ThroughWalls() is { Count: > 0 } marks)
         {

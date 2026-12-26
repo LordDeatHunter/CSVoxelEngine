@@ -235,9 +235,9 @@ public abstract class Item
     /// for a glowing item whose whole sprite glows.</summary>
     public string? EmissiveMaskPath { get; internal init; }
 
-    /// <summary>The fire particles a flying copy sheds along its path and bursts into where it ends
+    /// <summary>The particles a flying copy sheds along its path and bursts into where it ends
     /// (<see cref="ProjectileTrails"/>); empty for an item that leaves none.</summary>
-    public IReadOnlyList<FireParticleKind> FlightTrail { get; internal init; } = [];
+    public IReadOnlyList<ParticleLook> FlightTrail { get; internal init; } = [];
 
     /// <summary>The status effect a mob's missile of this item is made of (JSON <c>missileEffect</c>), which decides what
     /// shrugs it off (<see cref="Entities.Mob.ShrugsOff"/>), or null for a plain one.</summary>

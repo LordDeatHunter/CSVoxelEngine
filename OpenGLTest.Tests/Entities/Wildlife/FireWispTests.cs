@@ -154,7 +154,8 @@ public sealed class FireWispTests
     {
         Assert.NotEmpty(ContentRegistry.RequireItem(FireWisp.BoltItemName).FlightTrail);
         Assert.Null(ItemLoader.ParseFlightTrail(null, "items/x.json"));
-        Assert.Equal([FireParticleKind.Flame, FireParticleKind.Ember], ItemLoader.ParseFlightTrail(["flame", "Ember"], "items/x.json"));
+        Assert.Equal(new ParticleLook[] { FireParticleKind.Flame, FireParticleKind.Ember },
+            ItemLoader.ParseFlightTrail(["flame", "Ember"], "items/x.json"));
         foreach (var bad in new[] { Array.Empty<string>(), ["sparkle"], ["flame", "flame"], ["3"] })
         {
             var error = Assert.Throws<InvalidOperationException>(() => ItemLoader.ParseFlightTrail(bad, "items/x.json"));

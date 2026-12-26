@@ -14,6 +14,7 @@ using VoxelEngine.Juice;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Particles.LavaStirs;
+using VoxelEngine.Particles.Sprites;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Weather;
@@ -26,7 +27,8 @@ namespace VoxelEngine.Particles;
 /// <summary>
 /// The world's ambient effects: the burning cells the fire particles and the warm point lights
 /// share (<see cref="FireCells"/>), steam off hardening lava and hot springs, the embers over
-/// lava vents, the torch flames, the particles of the mobs' status effects, the corpse blooms' miasma, the cave biome motes, the local player's
+/// lava vents, the torch flames, the particles of the mobs' status effects, the corpse blooms' miasma, the cave biome motes, the full-draw
+/// shots and tower altars drawn with sprite particles (<see cref="Sprites"/>), the local player's
 /// bubbles, the water splashes of every body and the camera shake of a blast. Never gameplay: nothing here changes the simulation. The fire-cell
 /// and lava-vent gathers run on a headless server too, while the splashes, bubbles and torch flames
 /// skip it. Owned by <see cref="World"/>, which keeps the particle systems it feeds and draws them;
@@ -51,6 +53,7 @@ internal sealed class AmbientEffects
     private readonly KilnManager _kilns;
     private readonly FurnaceEffects _furnaces;
     private readonly ProjectileTrails _trails;
+    private readonly ParticleEmitter _emitter;
     private readonly GoblinManager? _goblins;
     // The Magma Elemental's smash and its boulders; null on a headless server
     private readonly VolcanoBossEffects? _volcano;
@@ -91,7 +94,9 @@ internal sealed class AmbientEffects
         _goblins = goblins;
         _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries, world.CharcoalPiles);
         _blockFires = new BlockFireEffects(fire, world.Fires);
-        _trails = new ProjectileTrails(fire);
+        Sprites = new SpriteParticleSystem { BrightnessAt = SpriteBrightness };
+        _emitter = new ParticleEmitter(fire, Sprites);
+        _trails = new ProjectileTrails(_emitter);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
         if (!serverMode) _raptors = new RaptorEffects(debris);
@@ -99,6 +104,20 @@ internal sealed class AmbientEffects
         if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
         if (!serverMode) _scalds = new WaterScaldEffects(world, chunkManager, fire);
+    }
+
+    /// <summary>The sprite particles of every effect here, drawn by <see cref="Rendering.WorldRenderer"/>.</summary>
+    internal SpriteParticleSystem Sprites { get; }
+
+    /// <summary>Moves the sprite particles on; run before the effects that put up this frame's. Never on a server.</summary>
+    internal void UpdateSprites(float deltaTime) => Sprites.Update(deltaTime, Wind.Direction(_world.LightingTime));
+
+    // The light a chip or a wisp of air shows by: the sky's by the hour, or the blocks'
+    private float SpriteBrightness(Vector3 at)
+    {
+        var light = EntityLight.Sample(_chunkManager, at);
+        var day = MathUtils.Lerp(ParticleConfig.SpriteNightSky, 1f, 1f - DayCycle.NightFactor(_world.LightingTime));
+        return MathUtils.Lerp(ParticleConfig.SpriteDarkBrightness, 1f, MathF.Max(light.Sun * day, light.Block));
     }
 
     /// <summary>Burning stations feed both hearth particles and warm point lights.</summary>
@@ -310,7 +329,7 @@ internal sealed class AmbientEffects
                 if ((mask & (1u << id)) == 0) continue;
                 if (StatusEffectRegistry.ById(id)?.Particle is not { } kind) continue;
                 if (Random.Shared.NextSingle() >= chance) continue;
-                _fire.Puff(at, 1, size, kind);
+                _emitter.Puff(kind, at, 1, size);
             }
         }
     }
@@ -369,7 +388,7 @@ internal sealed class AmbientEffects
 
     /// <summary>
     /// The drifting motes of the cave biome at the eye (CB-3, <see cref="CaveClimate.Motes"/>: embers in the
-    /// magma deep, sparks in crystal and fungal caves, steam glints in a frozen echo, dust in a desert one):
+    /// magma deep, drifting splinters of light in a crystal cave, spores in a fungal one, steam glints in a frozen echo, dust in a desert one):
     /// at the biome's rate, owed across frames so the rate is independent of the frame rate and capped at
     /// <see cref="ParticleConfig.CaveMoteMaxPerFrame"/>, each at a random open cell within
     /// <see cref="ParticleConfig.CaveMoteRadius"/> of the eye (a point inside a solid block is tried again up to
@@ -401,9 +420,9 @@ internal sealed class AmbientEffects
         EmitMotes(deltaTime, kind, rate, ref _surfaceMoteDebt, openAirOnly: true);
     }
 
-    // Puffs the motes owed at `rate` a second on the campfire particles, each at a random open cell within
+    // Puffs the motes owed at `rate` a second, each at a random open cell within
     // CaveMoteRadius of the eye (in the open air over its column when asked); the debt carries what is not yet owed
-    private void EmitMotes(float deltaTime, FireParticleKind? kind, float rate, ref float debt, bool openAirOnly)
+    private void EmitMotes(float deltaTime, ParticleLook? kind, float rate, ref float debt, bool openAirOnly)
     {
         if (kind is not { } moteKind)
         {
@@ -432,7 +451,7 @@ internal sealed class AmbientEffects
                 var block = _chunkManager.GetBlockGlobal(px, py, pz);
                 if (BlockType.IsSolid(block)) continue;
                 if (openAirOnly && !InOpenAir(px, py, pz)) continue;
-                _fire.Puff(point, 1, ParticleConfig.CaveMoteSpread, moteKind);
+                _emitter.Puff(moteKind, point, 1, ParticleConfig.CaveMoteSpread);
                 break;
             }
         }
@@ -645,10 +664,12 @@ internal sealed class AmbientEffects
     }
 
     /// <summary>The trails and end bursts of the projectiles that leave any (<see cref="ProjectileTrails"/>: a fire
-    /// wisp's firebolt), the local ones and a client's mirrored ones alike. Cosmetic: never on a server.</summary>
+    /// wisp's firebolt), the local ones and a client's mirrored
+    /// ones alike. Cosmetic: never on a server.</summary>
     internal void UpdateProjectileTrails(float deltaTime)
     {
-        if (!_serverMode) _trails.Update(deltaTime, _projectiles, Camera.RenderEye);
+        if (_serverMode) return;
+        _trails.Update(deltaTime, _projectiles, Camera.RenderEye);
     }
 
     /// <summary>

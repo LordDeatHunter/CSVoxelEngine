@@ -1,0 +1,5 @@
+{
+  // The sign on a tablet, lit: eight of them, a frame each.
+  "blend": "additive",
+  "life": [1, 1]
+}

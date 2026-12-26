@@ -1,0 +1,6 @@
+{
+  // The flash of the King's arrival.
+  "blend": "additive",
+  "life": [0.55, 0.55],
+  "fadeOut": 0.3
+}
