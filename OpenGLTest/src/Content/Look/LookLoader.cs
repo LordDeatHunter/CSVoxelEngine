@@ -41,7 +41,8 @@ internal static class LookLoader
     {
         var definition = ContentFiles.ReadJson<StyleDefinition>(path);
         if (string.IsNullOrWhiteSpace(definition.Name)) throw new InvalidOperationException($"'{path}' needs a name.");
-        if (id.Length > PlayerLook.MaxStyleLength) throw new InvalidOperationException($"'{path}': the id is too long.");
+        if (!PlayerLook.IsStyleId(id))
+            throw new InvalidOperationException($"'{path}': a style id is up to {PlayerLook.MaxStyleLength} of a-z, 0-9, _ and -.");
         return new LookStyle(slot, id, definition.Name, definition.Order,
             definition.Paint ? ReadImage(Path.Combine(art, id + ".png")) : null,
             definition.Model ? ReadModel(Path.Combine(art, id + ".bbmodel")) : null);

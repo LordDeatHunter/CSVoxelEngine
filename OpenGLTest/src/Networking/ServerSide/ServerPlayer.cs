@@ -13,6 +13,7 @@ using VoxelEngine.Player.Climate;
 using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Guard;
 using VoxelEngine.Player.Ledge;
+using VoxelEngine.Player.Look;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
@@ -60,6 +61,9 @@ public sealed class ServerPlayer : IMobTarget
         Status.Spared = () => InScene;
         Status.Struck = mob => InventoryChanged |= CreatureDiscovery.Note(Inventory, mob);
     }
+
+    /// <summary>What this player's character looks like, as its hello told; the same for the whole session.</summary>
+    public PlayerLook Look { get; init; } = PlayerLook.Default;
 
     /// <summary>This player's quest progress, advanced by its own intents and gains; bound to <see cref="Inventory"/>
     /// in <see cref="Restore"/>, after any starter kit. <see cref="QuestLog.Changed"/> tells the server to send it.</summary>

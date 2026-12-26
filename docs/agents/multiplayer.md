@@ -235,6 +235,18 @@ holds it (stale entries cost a few bytes); the decoder refuses every malformed p
 past the palette count, a state flag other than 0 or 1, a placed cell past the chunk, truncation anywhere) as `InvalidDataException` and compacts the
 cells with `ChunkBlocks.FromDense`, so a decoded snapshot never carries a duplicate or unused id.
 
+**Character looks (version 217).** `ClientHello` ends with the player's `PlayerLook` (`GameSettings.Look`,
+`PlayerLookCodec`: five style ids of at most `PlayerLook.MaxStyleLength` bytes, then three bytes per color). The server
+keeps it on `ServerPlayer.Look` for the whole session, since only the main menu edits a look, and tells it once:
+`PlayerSessions.ShareLooks` sends `PlayerLooks` (122, server to clients: a count, then a player id and look each) with
+everyone present to the joiner and with the joiner to everyone else, before the first `PlayerList` that names them, so
+nobody is ever drawn in the default look first. The client keeps them by id in `PlayerLookMirror` (`ClientMirror.Looks`),
+from which `SyncRemotePlayers` dresses each `RemotePlayer` it makes, and forgets whoever a player list no longer names
+(the list names everybody online, near or far). A style id the reader lacks is kept and shown as its slot's default; text
+that is no id (`PlayerLook.IsStyleId`), a length out of bounds or a truncated look is a malformed frame, read before the
+player exists, so its sender is dropped without having joined. A client's own `PlayerLooks` or second hello is ignored.
+Tests: `PlayerLookCodecTests`, `PlayerLookServerTests`, `NetworkEntitySyncTests`.
+
 **Lanterns (protocol 46).** `LanternOpen` names a positive selected instance in the acting player's own inventory
 or a placed cell (instance 0); `LanternMove` carries only a `ChestMove` intent. `LanternSessions` applies the same
 `LanternAccess` click precedence as gameplay, validates owned selection or loaded/reachable placement on every move,
@@ -271,7 +283,7 @@ lacks goes out as `WireIds.NotOnServer` (`ushort.MaxValue`, which the registry n
 `BlockTables.IsAssignedId` guards refuse the intent. The client still checks every translated id that indexes a block
 table (`BlockTables.RequireAssigned`, `AllInRange` over a decoded chunk's `Storage.IdSpan`), and an id outside its
 content throws `InvalidDataException`, which disconnects with "The server sent bad data" instead of crashing.
-`NetFraming.ProtocolVersion` must match in both hellos. Messages: `ClientHello` (version, name), `ServerHello`
+`NetFraming.ProtocolVersion` must match in both hellos. Messages: `ClientHello` (version, name, the player's look), `ServerHello`
 (version, player id, world name, seed, day clock, spawn, the id name tables), `KeepAlive`, `ChatSend`/`ChatMessage` (kind, sender, text, optional link, optional waypoint; `ChatMessageCodec`), `WaypointShare` (below),
 `PlayerState` (eye, yaw, pitch, flags, the newest correction it acks, the ledge byte), `PlayerStatus` (the
 player's server-owned status, `PlayerStatusCodec`: the creative/flight flags the server actually

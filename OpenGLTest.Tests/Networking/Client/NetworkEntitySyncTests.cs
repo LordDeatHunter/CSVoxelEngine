@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.StatusEffects;
+using VoxelEngine.Data;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Ents;
@@ -20,6 +21,7 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
+using VoxelEngine.Player.Look;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -96,6 +98,49 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.Throws.DropRefusedThrow(seq);
         _world.Throws.RefreshProjectiles();
         Assert.Empty(_world.Projectiles);
+    }
+
+    // A look message as the server sends it, taken by the client's mirror
+    private void TellLook(int id, PlayerLook look)
+    {
+        using var writer = new PacketWriter(NetMessage.PlayerLooks);
+        PlayerLookCodec.WriteAll(writer, new Dictionary<int, PlayerLook> { [id] = look });
+        using var reader = new PacketReader(writer.ToArray());
+        Assert.Equal(NetMessage.PlayerLooks, reader.Message);
+        _world!.ClientMirror.Looks.Read(reader);
+    }
+
+    [Fact]
+    public void ARemotePlayerWearsItsLookFromItsFirstListUntilItLeaves()
+    {
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        var look = PlayerLook.Default.With(LookSlot.Hair, "from_the_future").With(LookColor.Shirt, new Rgba(1, 2, 3));
+        var dressed = new RemotePlayerSnapshot(7, "Dressed", new Vector3(3f, 60f, 4f), 0f, 0f);
+        var untold = dressed with { Id = 8, Name = "Untold" };
+
+        TellLook(dressed.Id, look);
+        _world.ClientMirror.SyncRemotePlayers([dressed, untold], selfId: 1);
+        Assert.Equal(look, _world.RemotePlayers.Single(r => r.Id == dressed.Id).Look);
+        Assert.Equal(PlayerLook.Default, _world.RemotePlayers.Single(r => r.Id == untold.Id).Look);
+
+        // Further lists and somebody else leaving take nothing from it
+        _world.ClientMirror.SyncRemotePlayers([dressed], selfId: 1);
+        Assert.Equal(look, Assert.Single(_world.RemotePlayers).Look);
+
+        // Once it left, nothing of it is kept
+        _world.ClientMirror.SyncRemotePlayers([], selfId: 1);
+        Assert.Equal(PlayerLook.Default, _world.ClientMirror.Looks.Of(dressed.Id));
+    }
+
+    [Fact]
+    public void LeavingAServerForgetsItsPlayersLooks()
+    {
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        TellLook(7, PlayerLook.Default.With(LookColor.Hair, new Rgba(1, 2, 3)));
+
+        _world.ClientMirror.ClearRemotePlayers();
+
+        Assert.Equal(PlayerLook.Default, _world.ClientMirror.Looks.Of(7));
     }
 
     [Fact]

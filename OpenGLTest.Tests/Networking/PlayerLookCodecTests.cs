@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using VoxelEngine.Data;
+using VoxelEngine.Networking;
+using VoxelEngine.Player.Look;
+using Xunit;
+
+namespace VoxelEngine.Tests.Networking;
+
+/// <summary>Looks on the wire: every style id and color survives, one this build does not have included, and a frame that is
+/// cut short, too long or holds something that is no id is refused without being taken in.</summary>
+public sealed class PlayerLookCodecTests
+{
+    private static readonly PlayerLook Dressed = PlayerLook.Default
+        .With(LookSlot.Hair, "from_the_future").With(LookSlot.Beard, new string('x', PlayerLook.MaxStyleLength))
+        .With(LookColor.Skin, new Rgba(1, 2, 3)).With(LookColor.Shoes, new Rgba(255, 0, 128));
+
+    private static PacketReader ReaderOf(byte[] frame)
+    {
+        var reader = new PacketReader(frame);
+        Assert.Equal(NetMessage.PlayerLooks, reader.Message);
+        return reader;
+    }
+
+    private static byte[] Frame(Action<PacketWriter> body)
+    {
+        using var writer = new PacketWriter(NetMessage.PlayerLooks);
+        body(writer);
+        return writer.ToArray();
+    }
+
+    [Fact]
+    public void LooksRoundTripByPlayer()
+    {
+        var sent = new Dictionary<int, PlayerLook> { [3] = Dressed, [9] = PlayerLook.Default };
+        using var reader = ReaderOf(Frame(writer => PlayerLookCodec.WriteAll(writer, sent)));
+
+        var back = new Dictionary<int, PlayerLook> { [3] = PlayerLook.Default };
+        PlayerLookCodec.ReadAll(reader, back);
+
+        Assert.Equal(sent, back);
+    }
+
+    [Fact]
+    public void AFrameCutShortAnywhereIsRefused()
+    {
+        var whole = Frame(writer => PlayerLookCodec.Write(writer, Dressed));
+        for (var length = 1; length < whole.Length; length++)
+        {
+            using var reader = ReaderOf(whole[..length]);
+            Assert.ThrowsAny<IOException>(() => PlayerLookCodec.Read(reader));
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("../../skin")]
+    [InlineData("Short")]
+    [InlineData("a b")]
+    [InlineData("h\u00e4r")]
+    [InlineData("a\0")]
+    public void AStyleThatIsNoIdIsRefused(string style)
+    {
+        using var reader = ReaderOf(Frame(writer => writer.WriteBytes(Encoding.UTF8.GetBytes(style))));
+
+        Assert.Throws<InvalidDataException>(() => PlayerLookCodec.Read(reader));
+    }
+
+    [Theory]
+    [InlineData(PlayerLook.MaxStyleLength + 1)]
+    [InlineData(int.MaxValue)]
+    [InlineData(-1)]
+    public void AStyleLengthOutOfBoundsIsRefusedBeforeItIsRead(int length)
+    {
+        using var reader = ReaderOf(Frame(writer => writer.Write(length).Write((byte)'a')));
+
+        Assert.Throws<InvalidDataException>(() => PlayerLookCodec.Read(reader));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(int.MaxValue)]
+    public void ACountTheFrameDoesNotHoldIsRefused(int count)
+    {
+        using var reader = ReaderOf(Frame(writer =>
+        {
+            writer.Write(count).Write(1);
+            PlayerLookCodec.Write(writer, Dressed);
+        }));
+
+        var refusal = Record.Exception(() => PlayerLookCodec.ReadAll(reader, []));
+
+        // The two a server drops the sender for and a client leaves the server for
+        Assert.True(refusal is InvalidDataException or EndOfStreamException);
+    }
+}

@@ -111,6 +111,9 @@ internal sealed class ClientMirror
 
     private readonly HashSet<int> _remoteIdsSeen = [];
 
+    /// <summary>What the other players' characters look like.</summary>
+    internal PlayerLookMirror Looks { get; } = new();
+
     // Multiplayer client: server-authoritative mobs by network id, and the reconcile scratch.
     private readonly Dictionary<int, Mob> _netMobs = [];
     private readonly HashSet<int> _netMobsSeen = [];
@@ -897,7 +900,7 @@ internal sealed class ClientMirror
             RemotePlayer remote;
             if (index < 0)
             {
-                remote = new RemotePlayer(entry.Id, entry.Name, Player.Rig);
+                remote = new RemotePlayer(entry.Id, entry.Name, Player.Rig) { Look = Looks.Of(entry.Id) };
                 _remotePlayers.Add(remote);
             }
             else
@@ -933,9 +936,15 @@ internal sealed class ClientMirror
         for (var i = _remotePlayers.Count - 1; i >= 0; i--)
             if (!_remoteIdsSeen.Contains(_remotePlayers[i].Id))
                 _remotePlayers.RemoveAt(i);
+        // The list names everybody online, however far off, so whoever is missing from it has left
+        Looks.Keep(_remoteIdsSeen);
     }
 
-    internal void ClearRemotePlayers() => _remotePlayers.Clear();
+    internal void ClearRemotePlayers()
+    {
+        _remotePlayers.Clear();
+        Looks.Clear();
+    }
 
     private int IndexOfRemote(int id) => _remotePlayers.FindIndex(p => p.Id == id);
 

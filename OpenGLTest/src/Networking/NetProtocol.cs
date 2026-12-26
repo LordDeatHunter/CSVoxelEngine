@@ -208,6 +208,10 @@ public enum NetMessage : byte
     /// <summary>Server to one client: what the HUD's dungeon strip tells its player about the dungeon they are in, or that
     /// they are in none (<see cref="DungeonReadoutCodec"/>), whenever that changes.</summary>
     DungeonReadout = 121,
+    /// <summary>Server to clients: what players' characters look like, by player id (<see cref="PlayerLookCodec"/>). A
+    /// joining player gets everyone's and everyone else the new one's, each before the first <see cref="PlayerList"/>
+    /// that names them; a look never changes during a session.</summary>
+    PlayerLooks = 122,
 }
 
 /// <summary>
@@ -786,8 +790,11 @@ public static class NetFraming
     /// be slowed by nothing it sees.
     /// 216: a projectile entry's health field carries, above its critical flag, how far the bow that shot it was drawn
     /// (<see cref="NetEntity.PackShot"/>), which its trail grows with; an older client would trail no shot but a full
-    /// draw's.</summary>
-    public const int ProtocolVersion = 216;
+    /// draw's.
+    /// 217: character looks. The <see cref="NetMessage.ClientHello"/> ends with the player's look and
+    /// <see cref="NetMessage.PlayerLooks"/> tells the others (<see cref="PlayerLookCodec"/>); an older client's hello has
+    /// none.</summary>
+    public const int ProtocolVersion = 217;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
