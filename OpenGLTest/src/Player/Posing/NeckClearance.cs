@@ -55,7 +55,7 @@ internal static class NeckClearance
     /// <summary>A part's matrix with the <paramref name="shift"/> applied: the torso's and the legs', no arm's.</summary>
     internal static Matrix4x4 Apply(string part, Matrix4x4 model, Vector3 shift)
     {
-        if (part is "Torso" or "ThighL" or "ThighR" or "ShinL" or "ShinR") model.Translation += shift;
+        if (part is "Torso" or "ThighL" or "ThighR" or "ShinL" or "ShinR" or SkirtDrape.Part) model.Translation += shift;
         return model;
     }
 

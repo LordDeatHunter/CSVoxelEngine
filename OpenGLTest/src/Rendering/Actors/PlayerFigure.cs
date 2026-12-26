@@ -4,6 +4,7 @@ using Silk.NET.OpenGL;
 using VoxelEngine.Graphics;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Look;
+using VoxelEngine.Player.Posing;
 
 namespace VoxelEngine.Rendering.Actors;
 
@@ -18,6 +19,8 @@ internal sealed class PlayerFigure : IDisposable
     internal readonly record struct Layer(LookSlot Slot, StyleMeshes Meshes, uint Texture);
 
     private readonly GL _gl;
+    private readonly PlayerRig _body;
+    private readonly List<SkirtMesh> _skirts = [];
 
     /// <summary>What the figure was built from.</summary>
     internal PlayerLook Look { get; }
@@ -31,6 +34,7 @@ internal sealed class PlayerFigure : IDisposable
     internal PlayerFigure(GL gl, PlayerRig body, PlayerLook look, Func<LookStyle, StyleMeshes> meshesOf, bool srgb)
     {
         _gl = gl;
+        _body = body;
         Look = look;
         Skin = TextureLoader.Upload(gl, LookSkin.Paint(body, look), body.TextureWidth, body.TextureHeight, srgb);
         var layers = new List<Layer>();
@@ -38,23 +42,52 @@ internal sealed class PlayerFigure : IDisposable
         {
             var style = LookStyles.Of(look, slot);
             if (style.Model is not { } model) continue;
-            layers.Add(new Layer(slot, meshesOf(style), TextureLoader.Upload(gl,
+            layers.Add(new Layer(slot, WithOwnSkirt(model, meshesOf(style)), TextureLoader.Upload(gl,
                 LookTint.Apply(model.TexturePixels, look.ColorOf(slot)), model.TextureWidth, model.TextureHeight, srgb)));
         }
         Layers = [.. layers];
     }
 
-    /// <summary>What <paramref name="layer"/> shows on <paramref name="part"/> under <paramref name="armor"/>, null for nothing: a
-    /// worn piece hides the clothes of the parts it covers and the hair but for what hangs out under it, never a beard.</summary>
+    // A skirt's cloth follows its wearer's legs, so it is the one mesh a figure does not share
+    private StyleMeshes WithOwnSkirt(PlayerRig model, StyleMeshes shared)
+    {
+        if (!model.Parts.TryGetValue(SkirtDrape.Part, out var cloth)) return shared;
+        var skirt = new SkirtMesh(_gl, cloth);
+        _skirts.Add(skirt);
+        return shared with { Parts = new Dictionary<string, Mesh>(shared.Parts) { [SkirtDrape.Part] = skirt.Mesh } };
+    }
+
+    /// <summary>Lays a skirt over the legs of <paramref name="model"/>, looking at <paramref name="pitchDeg"/>. Every pass calls it
+    /// before it draws the parts; one that does not shows the cloth as it was last laid, at first over straight legs.</summary>
+    internal void Drape(PlayerModel model, float pitchDeg)
+    {
+        if (_skirts.Count == 0) return;
+        var drape = model.GetSkirtDrape(pitchDeg);
+        foreach (var skirt in _skirts) skirt.Lay(_body, drape);
+    }
+
+    /// <summary>What <paramref name="layer"/> shows on <paramref name="part"/> under <paramref name="armor"/>, null for nothing:
+    /// what <see cref="Shows"/>, and of the hair under a cap what hangs out below it.</summary>
     internal static Mesh? Shown(in Layer layer, string part, ArmorLook armor)
     {
         if (!layer.Meshes.Parts.TryGetValue(part, out var mesh)) return null;
-        if (layer.Slot == LookSlot.Beard || !armor.Covers(part)) return mesh;
+        if (Shows(layer.Slot, part, armor)) return mesh;
         return part == "Head" ? layer.Meshes.UnderCap : null;
+    }
+
+    /// <summary>Whether a style of <paramref name="slot"/> shows whole on <paramref name="part"/> under <paramref name="armor"/>: a
+    /// worn piece hides the clothes and the hair of the parts it covers, never a beard. Armor on the legs hides a skirt, and the
+    /// belt or the waistband that goes with the pants.</summary>
+    internal static bool Shows(LookSlot slot, string part, ArmorLook armor)
+    {
+        if (slot == LookSlot.Beard) return true;
+        var ofTheLegs = part == SkirtDrape.Part || slot == LookSlot.Pants && part == "Torso";
+        return !armor.Covers(part) && !(ofTheLegs && armor.Covers("ThighL"));
     }
 
     public void Dispose()
     {
+        foreach (var skirt in _skirts) skirt.Dispose();
         _gl.DeleteTexture(Skin);
         foreach (var layer in Layers) _gl.DeleteTexture(layer.Texture);
     }

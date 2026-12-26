@@ -798,6 +798,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         PickaxeMotion.cs       # view-space mining arc, wrist timing and the palm grip used in the game and DevStudio
         PunchPose.cs           # the jab: phase weights and the two-bone IK that drives the fist along the aim
         SecondaryMotion.cs     # the body-wide mods (landing dip, crouch, flinch, sway, twist, swim tilt, death fall) and ApplyMods
+        SkirtDrape.cs          # where each point of a skirt's cloth hangs over the legs (see "Character looks")
         ShoulderReach.cs       # where each shoulder is pulled toward its reaching arm (the target of the owner's pull springs)
         SliceMotion.cs         # the slice swing's phase shapes as pure functions of the slice clock, and its BladeSwingFrame
         SwordMotion.cs         # the sword's cut, back cut and chop as pure functions of their clocks (one Shape
@@ -988,6 +989,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   thrown blocks (RenderCollapseDebris) and toppling trees
                                #   (Render*/Draw* pairs; the mirror reuses the Draw* cores)
         PlayerFigure.cs        # one character's textures: the painted body and each style model's, for its PlayerLook
+        SkirtMesh.cs           # one wearer's skirt: its cloth laid anew over the legs when their pose changed
         PlayerFigures.cs       # the figures per wearer and the meshes they share; owned by PlayerPasses and DevStudio
         PlayerPasses.cs        # the player body, held item and remote players (RenderPlayer, RenderHeldItem, RenderRemotePlayers),
                                #   the player rig and its meshes; the held sprite through HeldItemPose and DrawItemSprite,

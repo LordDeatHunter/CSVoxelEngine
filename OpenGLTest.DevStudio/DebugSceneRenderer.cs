@@ -181,6 +181,7 @@ public sealed class DebugSceneRenderer : IDisposable
         var backOffset = firstPerson ? player.FirstPersonBack : 0f;
         BindWorldTextures();
         BindArray(0, Figure.Skin);
+        Figure.Drape(player, bodyPitch);
         var clearance = firstPerson
             ? NeckClearance.Shift(player, viewProj, eyePos, bodyYaw, bodyPitch, backOffset)
             : Vector3.Zero;

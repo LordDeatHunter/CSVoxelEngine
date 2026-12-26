@@ -14,6 +14,25 @@ internal sealed class BodyPartMatrices
     // How far the head bows (radians) to the arm being wrapped
     private const float WrapNod = 0.10f;
 
+    // The mods the body is drawn with. A bow's draw turns the body side-on, the left shoulder (the bow's) leading, while
+    // the head keeps looking down the arrow
+    private PoseMods BodyMods()
+    {
+        var mods = _model.Secondary.ComputeMods();
+        var bow = _model.Bow;
+        if (bow.BodyWeight() <= 0f) return mods;
+        var hips = -bow.RootTwist();
+        var waist = -bow.TorsoTwist();
+        return mods with { RootYaw = mods.RootYaw + hips, TorsoYaw = mods.TorsoYaw + waist, HeadYaw = mods.HeadYaw - hips - waist };
+    }
+
+    // The legs turn back against the body's twist so the feet stay planted
+    private static float LegYaw(in PoseMods mods) => -mods.RootYaw * SliceMotion.SliceLegCounter;
+
+    /// <summary>The body of <see cref="PlayerModel.GetSkirtDrape"/>.</summary>
+    internal SkirtDrape GetSkirtDrape(float pitchDeg) => SkirtDrape.Over(_model.GetPose(pitchDeg), _model.Ride.LegSpread,
+        LegYaw(BodyMods()), _model.Ride.Blend, -_model.AirVelocity * _model.AirBlend);
+
     /// <summary>The body of <see cref="PlayerModel.GetPartMatrix"/>.</summary>
     internal Matrix4x4 GetPartMatrix(string part, Vector3 eyePos, float yawDeg, float pitchDeg, float backOffset = 0f)
     {
@@ -26,16 +45,8 @@ internal sealed class BodyPartMatrices
         // Where the feet really are: the shift back below moves the drawn body, never a ledge's edge the hands hold
         var trueFeet = feet;
         // A body mod is applied on top of the torso lean: the swim tips the whole body forward about the hips.
-        var mods = _model.Secondary.ComputeMods();
-        // A bow's draw turns the body side-on, the left shoulder (the bow's) leading, while
-        // the head keeps looking down the arrow
+        var mods = BodyMods();
         var bow = _model.Bow;
-        if (bow.BodyWeight() > 0f)
-        {
-            var hips = -bow.RootTwist();
-            var waist = -bow.TorsoTwist();
-            mods = mods with { RootYaw = mods.RootYaw + hips, TorsoYaw = mods.TorsoYaw + waist, HeadYaw = mods.HeadYaw - hips - waist };
-        }
         // A drawn bow tips the first-person body about the eye with the look, all of it (no effect from outside)
         var bowTip = Matrix4x4.CreateTranslation(-eyePos)
             * Matrix4x4.CreateFromAxisAngle(BowString.ViewAxes(Vector3Utils.FromYawPitch(yawDeg, 0f)).Right,
@@ -274,11 +285,11 @@ internal sealed class BodyPartMatrices
             * Matrix4x4.CreateTranslation(pivot - Pivot("Torso") + _model.ShoulderPull(pivot.X > 0f)
                 + new Vector3(pivot.X > 0f ? -1f : 1f, 0f, 0f) * LimbFrames.ShoulderSocketInward * LimbFrames.SocketWeight(upper)) * torsoFrame;
 
-        // The legs turn back against the body's twist so the feet stay planted, and out to the sides astride a mount
+        // The legs turn out to the sides astride a mount
         Matrix4x4 Thigh(Vector3 pivot, float hip) =>
             Matrix4x4.CreateFromAxisAngle(swingAxis, hip)
             * Matrix4x4.CreateRotationZ(MathF.Sign(pivot.X) * _model.Ride.LegSpread)
-            * Matrix4x4.CreateRotationY(-mods.RootYaw * SliceMotion.SliceLegCounter)
+            * Matrix4x4.CreateRotationY(LegYaw(mods))
             * Matrix4x4.CreateTranslation(pivot) * root;
 
         // The jab swings the arm across to the aim's own side as it extends, and back out on the
@@ -347,6 +358,8 @@ internal sealed class BodyPartMatrices
             "ShinR" => Matrix4x4.CreateFromAxisAngle(swingAxis, pose.RightKnee)
                 * Matrix4x4.CreateTranslation(Pivot("ShinR") - Pivot("ThighR"))
                 * Thigh(Pivot("ThighR"), pose.RightHip),
+            // The cloth is laid over the legs in the hips' own space (SkirtDrape)
+            SkirtDrape.Part => Matrix4x4.CreateTranslation(Pivot("Torso")) * root,
             _ => Matrix4x4.Identity,
         };
     }

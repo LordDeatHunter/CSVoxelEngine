@@ -116,6 +116,14 @@ public class Mesh : IDisposable
         gl.EnableVertexAttribArray(8);
     }
 
+    /// <summary>Puts new <paramref name="vertices"/> in the place of the ones the mesh was built with, as many of them. The
+    /// bounds stay those of the shape it was built in.</summary>
+    internal void Update(ReadOnlySpan<Vertex> vertices)
+    {
+        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
+        _gl.BufferSubData(BufferTargetARB.ArrayBuffer, 0, vertices);
+    }
+
     public void Render()
     {
         // The VAO already captures the element buffer binding; no need to rebind the EBO

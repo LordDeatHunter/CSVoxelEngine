@@ -1041,6 +1041,9 @@ public class PlayerModel
     public Matrix4x4 GetPartMatrix(string part, Vector3 eyePos, float yawDeg, float pitchDeg, float backOffset = 0f)
         => Matrices.GetPartMatrix(part, eyePos, yawDeg, pitchDeg, backOffset);
 
+    /// <summary>How a skirt hangs over the legs, in the space of the <see cref="SkirtDrape.Part"/> matrix.</summary>
+    internal SkirtDrape GetSkirtDrape(float pitchDeg) => Matrices.GetSkirtDrape(pitchDeg);
+
     /// <summary>
     /// How far below the right forearm's pivot the hand sits: the lowest cuboid bottom, so
     /// reshaped forearms carry the grip with them. Negative, in blocks.
@@ -1091,7 +1094,7 @@ public class PlayerModel
 
     /// <summary>Mesh name per draw; arms/legs draw one mesh twice (left + right matrices).</summary>
     public static readonly string[] BodyParts =
-        ["Torso", "UpperArmL", "UpperArmR", "ForearmL", "ForearmR", "ThighL", "ThighR", "ShinL", "ShinR"];
+        ["Torso", "UpperArmL", "UpperArmR", "ForearmL", "ForearmR", "ThighL", "ThighR", "ShinL", "ShinR", SkirtDrape.Part];
 
     /// <summary>What is drawn where the head is: the head, and the end of a long beard, which hangs from its chin
     /// (<see cref="BeardPose"/>) and is empty in every other look.</summary>
@@ -1109,7 +1112,7 @@ public class PlayerModel
     public const float FirstPersonBodyBack = 0.2f;
 
     public static readonly string[] FirstPersonParts =
-        ["Torso", "UpperArmL", "UpperArmR", "ForearmL", "ForearmR", "ThighL", "ThighR", "ShinL", "ShinR"];
+        ["Torso", "UpperArmL", "UpperArmR", "ForearmL", "ForearmR", "ThighL", "ThighR", "ShinL", "ShinR", SkirtDrape.Part];
 
     /// <summary>What first person draws with <see cref="UI.GameSettings.HideBodyInFirstPerson"/> on: the arms alone.</summary>
     public static readonly string[] FirstPersonArms = ["UpperArmL", "UpperArmR", "ForearmL", "ForearmR"];

@@ -811,6 +811,7 @@ tools/                                # asset generators: models, animation clip
                                       #   the .bbmodel writer and the check for flickering faces; writes nothing
   generate-player-shirts.py           # every shirt of the character look (look/shirt/<id>.json, models/player/shirt/<id>.png and
                                       #   .bbmodel), or only the ids named; USER_TODO.md; --check
+  generate-player-pants.py            # the character's pants and skirts (assets/models/player/pants), with player_pants_kit.py; --check
   generate-projectile-models.py       # the placeholder flight models (an item's `throwModel`): models/item/ember_shard.bbmodel and
                                       #   bone.bbmodel, skins embedded, in the item sprites' own swatches; USER_TODO.md
   generate-saddle-art.py              # adds the placeholder saddle groups (the camel's second, saddle2, too) to camel.bbmodel and dragonfly.bbmodel and its texels
