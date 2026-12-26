@@ -1,0 +1,8 @@
+{
+  "name": "Leather Belt",
+  "order": 10,
+  "model": true,
+  "color": "#7A4A2C",
+  "accent": "#D0A24C",
+  "accentName": "Buckle"
+}

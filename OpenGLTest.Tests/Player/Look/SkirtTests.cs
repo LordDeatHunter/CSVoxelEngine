@@ -50,13 +50,17 @@ public sealed class SkirtTests
 
     private static (string Style, Vector3[] Cloth)[] Skirts() =>
     [
-        .. PlayerLook.Slots.SelectMany(LookStyles.In).Where(style => style.Model?.Parts.ContainsKey(SkirtDrape.Part) == true)
-            .Select(style =>
-            {
-                var (vertices, indices) = PlayerRig.Bake(style.Model!.Parts[SkirtDrape.Part], Matrix4x4.Identity);
-                return (style.Id, indices.Select(i => vertices[i].Position).ToArray());
-            }),
+        .. PlayerLook.Slots.SelectMany(LookStyles.In).Where(HasCloth)
+            .Select(style => (style.Id, Triangles(style.Model!.Parts[SkirtDrape.Part]))),
     ];
+
+    private static bool HasCloth(LookStyle style) => style.Model?.Parts.ContainsKey(SkirtDrape.Part) == true;
+
+    private static Vector3[] Triangles(PlayerRig.RigPart part)
+    {
+        var (vertices, indices) = PlayerRig.Bake(part, Matrix4x4.Identity);
+        return [.. indices.Select(i => vertices[i].Position)];
+    }
 
     private static Vector3 Lay(in SkirtDrape drape, Vector3 rest)
     {
@@ -85,6 +89,49 @@ public sealed class SkirtTests
                     for (var i = 0; i < laid.Length; i += 3)
                         Assert.False(Crosses(from, to, laid[i], laid[i + 1], laid[i + 2]),
                             $"{style}, frame {frame} of {move}: {leg} is through the cloth modeled at {cloth[i] * 16f}");
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(MoveNames))]
+    public void WhatHangsFromTheWaistStaysOutsideEverySkirt(string move)
+    {
+        // The band covers what is above this
+        const float free = 11.5f / 16f;
+        var hip = Body.Parts["ThighR"].Pivot.Y;
+        var outfits =
+            from skirt in LookStyles.In(LookSlot.Pants).Where(HasCloth)
+            from piece in LookStyles.In(LookSlot.Waist).Where(HasCloth)
+            let look = PlayerLook.Default.With(LookSlot.Pants, skirt.Id).With(LookSlot.Waist, piece.Id)
+            select (skirt, piece, Cloth: Triangles(skirt.Model!.Parts[SkirtDrape.Part]),
+                Ends: Triangles(WaistFit.Of(look).Worn(piece.Model!)[SkirtDrape.Part]).Chunk(3)
+                    .Where(face => face.All(point => point.Y + hip < free))
+                    .SelectMany(face => new[] { (face[0], face[1]), (face[1], face[2]), (face[2], face[0]) })
+                    .DistinctBy(edge => (edge.Item1 + edge.Item2, Vector3.Abs(edge.Item1 - edge.Item2))).ToArray());
+        var worn = outfits.ToArray();
+        Assert.NotEmpty(worn);
+        var model = new PlayerModel { Rig = Body };
+        for (var frame = 0; frame < Frames; frame++)
+        {
+            Moves[move](model, frame);
+            if (frame % 12 != 0) continue;
+            var drape = model.GetSkirtDrape(0f);
+            foreach (var (skirt, piece, cloth, ends) in worn)
+            {
+                var laid = Array.ConvertAll(cloth, point => Lay(drape, point));
+                foreach (var (start, end) in ends)
+                {
+                    var (from, to) = (Lay(drape, start), Lay(drape, end));
+                    var (left, right) = (MathF.Min(from.X, to.X), MathF.Max(from.X, to.X));
+                    for (var i = 0; i < laid.Length; i += 3)
+                    {
+                        var (a, b, c) = (laid[i], laid[i + 1], laid[i + 2]);
+                        if (MathF.Max(a.X, MathF.Max(b.X, c.X)) < left || MathF.Min(a.X, MathF.Min(b.X, c.X)) > right) continue;
+                        Assert.False(Crosses(from, to, a, b, c),
+                            $"{piece.Id} over {skirt.Id}, frame {frame} of {move}: an end modeled at {start * 16f} is in the skirt");
+                    }
+                }
             }
         }
     }

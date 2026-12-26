@@ -106,6 +106,7 @@ public sealed class ClothesTests
     [Theory]
     [InlineData(LookSlot.Shirt)]
     [InlineData(LookSlot.Pants)]
+    [InlineData(LookSlot.Waist)]
     public void APieceNamesAColorForEveryPartThatTakesOne(LookSlot slot)
     {
         foreach (var style in Styles(slot))

@@ -17,8 +17,9 @@ internal sealed class PlayerFigure : IDisposable
     /// cutout textures may be.</summary>
     internal const float HoleAlpha = 0.1f;
 
-    /// <summary>The meshes of a style's model by body part, and the hair or eyewear that shows under a cap.</summary>
-    internal sealed record StyleMeshes(Dictionary<string, Mesh> Parts, Mesh? UnderCap);
+    /// <summary>The meshes of a style's model by body part, the hair or eyewear that shows under a cap, and the cloth that hangs
+    /// over the legs as it is worn.</summary>
+    internal sealed record StyleMeshes(Dictionary<string, Mesh> Parts, Mesh? UnderCap, PlayerRig.RigPart? Cloth);
 
     /// <summary>A style's model in the look's color.</summary>
     internal readonly record struct Layer(LookSlot Slot, StyleMeshes Meshes, uint Texture);
@@ -75,7 +76,7 @@ internal sealed class PlayerFigure : IDisposable
             var (color, accent) = LookStyles.ColorsOf(look, slot);
             var texture = LookTint.Apply(model.TexturePixels, color, accent);
             if (slot == LookSlot.Nose) texture = scars?.CarryOnto(model, texture) ?? texture;
-            layers.Add(new Layer(slot, WithOwnSkirt(model, meshes),
+            layers.Add(new Layer(slot, WithOwnSkirt(meshes),
                 TextureLoader.Upload(gl, texture, model.TextureWidth, model.TextureHeight, srgb)));
         }
         Layers = [.. layers];
@@ -95,9 +96,9 @@ internal sealed class PlayerFigure : IDisposable
     }
 
     // A skirt's cloth follows its wearer's legs, so it is the one mesh a figure does not share
-    private StyleMeshes WithOwnSkirt(PlayerRig model, StyleMeshes shared)
+    private StyleMeshes WithOwnSkirt(StyleMeshes shared)
     {
-        if (!model.Parts.TryGetValue(SkirtDrape.Part, out var cloth)) return shared;
+        if (shared.Cloth is not { } cloth) return shared;
         var skirt = new SkirtMesh(_gl, cloth);
         _skirts.Add(skirt);
         return shared with { Parts = new Dictionary<string, Mesh>(shared.Parts) { [SkirtDrape.Part] = skirt.Mesh } };
@@ -133,14 +134,15 @@ internal sealed class PlayerFigure : IDisposable
 
     /// <summary>Whether a style of <paramref name="slot"/> shows whole on <paramref name="part"/> under <paramref name="armor"/>: a
     /// worn piece hides the clothes, the hair and the eyewear of the parts it covers, never the features of the face, unless
-    /// it hides the face (<see cref="ArmorLook.HidesFace"/>), and never a beard. Armor on the legs hides a skirt, the
-    /// waistband that goes with the pants and what is worn round the waist. A hood (<see cref="ArmorLook.HidesHair"/>) hides hanging hair too.</summary>
+    /// it hides the face (<see cref="ArmorLook.HidesFace"/>), and never a beard. Armor on the legs hides a skirt and the
+    /// waistband that goes with the pants, and armor on the chest or the legs all that is worn round the waist. A hood (<see cref="ArmorLook.HidesHair"/>) hides hanging hair too.</summary>
     internal static bool Shows(LookSlot slot, string part, ArmorLook armor)
     {
         if (slot == LookSlot.Beard) return true;
         if (slot is LookSlot.Eyes or LookSlot.Nose or LookSlot.Mouth) return !armor.HidesFace;
         if (slot == LookSlot.Hair && armor.HidesHair) return false;
-        var ofTheLegs = part == SkirtDrape.Part || slot is LookSlot.Pants or LookSlot.Waist && part == "Torso";
+        if (slot == LookSlot.Waist) return !armor.Covers("Torso") && !armor.Covers("ThighL");
+        var ofTheLegs = part == SkirtDrape.Part || slot == LookSlot.Pants && part == "Torso";
         return !armor.Covers(part) && !(ofTheLegs && armor.Covers("ThighL"));
     }
 
