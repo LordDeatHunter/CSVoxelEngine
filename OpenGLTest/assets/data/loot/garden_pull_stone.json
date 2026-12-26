@@ -1,0 +1,6 @@
+{
+  // A pull stone is garden cobble with a knob on it
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/garden_cobble" } ] }
+  ]
+}

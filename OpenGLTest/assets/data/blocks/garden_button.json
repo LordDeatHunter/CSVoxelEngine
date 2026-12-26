@@ -1,6 +1,6 @@
 {
   // The button of a Lost Garden puzzle, pressed and laid bare (WatchingStatues). Site-locked until the garden is
-  // conquered. Placeholder art (USER_TODO.md).
+  // conquered. Generated only: it gives the pebble it is (loot/garden_button.json). Placeholder art (USER_TODO.md).
   "name": "Stone Button",
   "model": { "parent": "block/garden_button" },
   "sfx": "hit_rock",
@@ -10,7 +10,7 @@
   "castsAO": false,
   "light": { "passes": true },
   "hasItem": false,
-  "loot": "none",
+  "loot": "garden_button",
   "siteLocked": true,
   "hitbox": { "min": [0.25, 0, 0.25], "max": [0.75, 0.0625, 0.75] }
 }

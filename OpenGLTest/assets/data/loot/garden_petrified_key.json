@@ -1,0 +1,6 @@
+{
+  // The pedestal a petrified key lies on gives the plain pedestal
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/garden_key_pedestal" } ] }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   // The same button under a tuft of grass that looks like the garden_tufts round it, until somebody tries to pull it out.
-  // Placeholder art (USER_TODO.md).
+  // Picked as the tuft it looks like, and gives it (loot/garden_button_hidden.json). Placeholder art (USER_TODO.md).
   "name": "Grass Tuft",
   "model": { "parent": "block/garden_button_hidden" },
   "sfx": "hit_plant",
@@ -12,7 +12,8 @@
   "cutout": true,
   "light": { "passes": true },
   "hasItem": false,
-  "loot": "none",
+  "pickAs": "block/garden_tuft",
+  "loot": "garden_button_hidden",
   "siteLocked": true,
   "blocksSight": false,
   "hitbox": { "min": [0.1875, 0, 0.1875], "max": [0.8125, 0.75, 0.8125] }

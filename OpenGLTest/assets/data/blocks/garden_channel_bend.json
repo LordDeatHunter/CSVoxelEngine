@@ -1,7 +1,9 @@
 {
-  // A tile of a Lost Garden's root channels, its groove open to two sides that meet (WorldGen/Garden/Puzzles/ChannelGrid).
-  // The state byte is its stage: its quarter turns, and 4 more while water stands in it. The water itself is drawn by
-  // Rendering/Actors/ChannelPass. Lies flush in the floor and is walked on as a full cube. Site-locked, generated only.
+  // A tile of a Lost Garden's root channels, its groove open to two sides that meet
+  // (WorldGen/Garden/Puzzles/ChannelGrid). The state byte is its stage: its quarter turns, and 4 more while water stands
+  // in it. The water itself is drawn by Rendering/Actors/ChannelPass. Lies flush in the floor and is walked on as a full
+  // cube. Site-locked until the garden is conquered, then a stone like any other: placed by a player it is turned along
+  // the look (stageFromLook) and stays dry.
   "name": "Bent Channel Stone",
   "model": "block/garden_channel_bend_0",
   "stages": [
@@ -18,11 +20,10 @@
   "hardness": 3,
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
+  "stageFromLook": true,
   "occludes": false,
   "castsAO": false,
   "light": { "passes": true },
-  "hasItem": false,
-  "loot": "none",
   "siteLocked": true,
   "movesInPlace": true
 }

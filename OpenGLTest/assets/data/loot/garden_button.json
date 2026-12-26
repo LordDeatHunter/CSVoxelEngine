@@ -1,0 +1,6 @@
+{
+  // A bared stone button comes off as a pebble
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/stone_pebble" } ] }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   // The flower at the top of a Lost Garden's climb: stage 0 closed, stage 1 open once somebody stands on its ledge
-  // (Simulation/Garden/Puzzles/LiveTallClimb). The model named here is the open one, whose tile glows. Site-locked, generated
-  // only. Placeholder art (USER_TODO.md).
+  // (Simulation/Garden/Puzzles/LiveTallClimb). The model named here is the open one, whose tile glows. Site-locked until
+  // the garden is conquered. A player plants it open (placedStage). Placeholder art (USER_TODO.md).
   "name": "Crown Flower",
   "model": { "parent": "block/cross", "textures": { "cross": "garden_crown_flower_open" } },
   "stages": [
@@ -9,16 +9,17 @@
     { "parent": "block/cross", "textures": { "cross": "garden_crown_flower_open" } }
   ],
   "emissive": { "strength": 1.6, "tiles": ["garden_crown_flower_open"] },
+  "placedStage": 1,
   "sfx": "hit_plant",
-  "hardness": 0.5,
+  "hardness": 0,
   "solid": false,
   "occludes": false,
   "castsAO": false,
   "cutout": true,
   "light": { "emission": 8, "color": [255, 204, 136], "passes": true, "natural": true },
-  "hasItem": false,
-  "loot": "none",
   "siteLocked": true,
+  "needsSupport": true,
+  "flowResistant": true,
   "blocksSight": false,
   "hitbox": { "min": [0.125, 0, 0.125], "max": [0.875, 0.9375, 0.875] }
 }

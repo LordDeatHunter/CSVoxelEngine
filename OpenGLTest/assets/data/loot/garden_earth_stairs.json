@@ -1,0 +1,6 @@
+{
+  // Both ways up give the one item a player holds
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/garden_earth_stairs" } ] }
+  ]
+}

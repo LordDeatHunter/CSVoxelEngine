@@ -1,0 +1,9 @@
+{
+  "result": "block/petrified_earth_slab",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/petrified_earth", "count": 1 }
+  ]
+}

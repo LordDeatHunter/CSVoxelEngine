@@ -1,9 +1,10 @@
 {
-  // The Lost Garden's uneven walls and rocks, a step upside down (WorldGen/Garden/GardenRelief). Only a garden places it, so it has no item;
-  // once the garden is conquered it breaks into the whole block. Site-locked until then.
+  // The Lost Garden's uneven walls and rocks, a step upside down (WorldGen/Garden/GardenRelief). Placed by a garden only:
+  // it gives and is picked as garden_cobble_stairs. Site-locked until the garden is conquered.
   "name": "Garden Cobble Upper Stairs",
   "hasItem": false,
-  "loot": "garden_cobble",
+  "pickAs": "block/garden_cobble_stairs",
+  "loot": "garden_cobble_stairs",
   "model": {
     "parent": "block/stairs_top",
     "textures": { "bottom": "garden_cobble", "top": "garden_cobble", "side": "garden_cobble" }

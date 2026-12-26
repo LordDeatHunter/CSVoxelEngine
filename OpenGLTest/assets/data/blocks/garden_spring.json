@@ -1,7 +1,9 @@
 {
-  // The spring that feeds a Lost Garden's root channels: a gold-rimmed pool let into the floor, its one outlet toward the first
-  // tile. The state byte is its stage: the side of the world the outlet opens to (0 +x, 1 +z, 2 -x, 3 -z). The water in it is
-  // drawn by Rendering/Actors/ChannelPass. Only to be looked at. Site-locked, generated only. Placeholder art (USER_TODO.md).
+  // The spring that feeds a Lost Garden's root channels: a gold-rimmed pool let into the floor, its one outlet toward the
+  // first tile. The state byte is its stage: the side of the world the outlet opens to (0 +x, 1 +z, 2 -x, 3 -z). The
+  // water in it is drawn by Rendering/Actors/ChannelPass. Only to be looked at. Site-locked until the garden is
+  // conquered, then a stone like any other: placed by a player it is turned along the look (stageFromLook) and stays dry.
+  // Placeholder art (USER_TODO.md).
   "name": "Garden Spring",
   "model": "block/garden_spring_0",
   "stages": [
@@ -14,10 +16,9 @@
   "hardness": 3,
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
+  "stageFromLook": true,
   "occludes": false,
   "castsAO": false,
   "light": { "passes": true },
-  "hasItem": false,
-  "loot": "none",
   "siteLocked": true
 }

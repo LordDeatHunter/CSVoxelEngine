@@ -1,11 +1,9 @@
 {
   // The Lost Garden's wall vine turned to stone: a waterfall room beyond the reach of its restoring water
-  // (WorldGen/Garden/Puzzles/PetrifiedRoom). Generated only, with no item. Placeholder art (USER_TODO.md).
+  // (WorldGen/Garden/Puzzles/PetrifiedRoom). A player hangs it on a full block face. Placeholder art (USER_TODO.md).
   "name": "Petrified Vine",
   "sfx": "hit_rock",
-  "hasItem": false,
   "hardness": 0,
-  "loot": "none",
   "model": { "parent": "block/wall_vine", "textures": { "vine": "petrified_vine" } },
   "solid": false,
   "occludes": false,

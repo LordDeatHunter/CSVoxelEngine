@@ -1,6 +1,7 @@
 {
   // The stone over a counting dial that shows what to count; the picture is drawn over its sunk field
-  // (Rendering/Actors/GardenPanelPass). Site-locked, generated only. Placeholder art (USER_TODO.md).
+  // (Rendering/Actors/GardenPanelPass). Site-locked until the garden is conquered, then mined and placed like any other
+  // block. Placeholder art (USER_TODO.md).
   "name": "Sign Stone",
   "model": {
     "parent": "block/cube_bottom_top",
@@ -9,7 +10,5 @@
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
-  "hasItem": false,
-  "loot": "none",
   "siteLocked": true
 }
