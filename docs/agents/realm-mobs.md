@@ -707,7 +707,8 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   `OldBloom`, `AntleredOne` and `GardenMark` (see "The garden bosses' fights" in `multiplayer.md`).
 - Tests: `BloomFightTests`, `AntlerFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in
   `NetworkEntitySyncTests`, `GameServerTests` and `BossSelectionTests`. `visual-examples/garden-bosses.json`
-  (`VOXEL_TIME=147`) films both in halls of plain blocks. The wave's own rules are in `GroundHeaveTests`.
+  (`VOXEL_TIME=147`) films both in halls of plain blocks, `garden-boss-moves.json` the leaf sway, the barrage, the wave's
+  warning ring and the leap. The wave's own rules are in `GroundHeaveTests`.
 
 ### Mob guards
 
