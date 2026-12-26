@@ -918,10 +918,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SealSlabPass.cs        # a burial chamber's slab while it slides, each cell from its own block's model
         GliderPass.cs          # every player's open glider, and the local one's shadow
         ModelMeshes.cs         # the meshes and skins of the models items name for the hooks and gliders, loaded on first sight
-        SpriteQuadBatch.cs     # a batch of textured world-space quads (shared with ArcanaWorksPass, GardenPanelPass)
+        SpriteQuadBatch.cs     # a batch of textured world-space quads (shared with ArcanaWorksPass, GardenPanelPass and DevStudio)
         GardenPanelPass.cs     # the pictures and numbers on the Lost Gardens' murals, dials and sign stones
-        ArcanaWorksPass.cs     # the alembics' gas layers (gas/gas_top strips, aspect colors, the stir's swirl) and the orb
-                               #   on each orb table with its fill, drawn before the blended glass
+        ArcanaWorksPass.cs     # every alembic's gas and the orb on each orb table, drawn before the blended glass
+        ArcanaGasQuads.cs      # the gas layers (gas/gas_top strips, aspect colors, the stir's swirl) and an orb's fill as
+                               #   quads, shared by ArcanaWorksPass and DevStudio's MACHINES section
         GasLayerEase.cs        # GL-free: an alembic's drawn layers easing to what its glass holds (linear color, heights)
         DoorPasses.cs          # the swinging doors' draws: both halves as one panel turned by DoorSwingShape.PanelMatrix,
                                #   one mesh per door block and hinge; the entity and near-shadow passes
@@ -1025,7 +1026,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         BookHudRenderer.cs     # the Codex Arcana's HUD: prompt and fill bar, moment hint, learned card, the look label's
                                #   aspects line
         BookMenuRenderer.cs    # draws the Codex Arcana's menu (BookMenuView at BookMenuLayout): aspects, study, spells
-        IconCapture.cs         # renders one item, block or mob icon into 32x32 pixels inside a UI pass
+        IconCapture.cs         # renders one item, block or mob icon into pixels inside a UI pass (32x32, or DevStudio's portraits)
         BlockFireRenderer.cs   # draws every burning block as one batch (char on its faces, flame sheets off them) from each
                                #   cell's own mesh, re-meshed a few cells a frame; two draws however many burn
         BillboardPasses.cs     # the world-space billboard draws: healthbars, damage numbers, notice pips and the

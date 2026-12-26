@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
 using VoxelEngine.Simulation;
@@ -68,8 +69,22 @@ public static class KilnRenderer
 
     /// <summary>How many ember tiles lie across and into a bed of <paramref name="size"/>: at least one each
     /// way, and as many as keep a tile nearest <see cref="EmberTileSize"/>.</summary>
-    public static (int Columns, int Rows) EmberGrid(System.Numerics.Vector2 size) =>
+    public static (int Columns, int Rows) EmberGrid(Vector2 size) =>
         (Math.Max(1, (int)MathF.Round(size.X / EmberTileSize)), Math.Max(1, (int)MathF.Round(size.Y / EmberTileSize)));
+
+    /// <summary>The matrix that lays a unit ember tile at (<paramref name="column"/>, <paramref name="row"/>) of the
+    /// <see cref="EmberGrid"/> of a bed of <paramref name="size"/> (across the opening, then into it), turned to the
+    /// structure's <paramref name="yaw"/> and centered on <paramref name="center"/>.</summary>
+    public static Matrix4x4 EmberTile(Vector3 center, Vector2 size,
+        float yaw, int column, int row)
+    {
+        var (columns, rows) = EmberGrid(size);
+        var (width, depth) = (size.X / columns, size.Y / rows);
+        return Matrix4x4.CreateScale(width, 1f, depth)
+               * Matrix4x4.CreateTranslation((column + 0.5f) * width - size.X * 0.5f, 0f,
+                   (row + 0.5f) * depth - size.Y * 0.5f)
+               * Matrix4x4.CreateRotationY(yaw) * Matrix4x4.CreateTranslation(center);
+    }
 
     /// <summary>Clearance between the bowl's rim and the underside of the lump waiting to
     /// melt.</summary>
