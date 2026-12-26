@@ -638,6 +638,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         StatueBreak.cs         # one statue's figure falling to pieces: how it stood, its age, its BoneFalls
         VolcanoBossEffects.cs  # the Magma Elemental's show: a burst, jolt and sound per struck mark and clip cue, its lava stirs, glide sparks, boulder chips
         GardenBossEffects.cs   # the garden bosses' show: ceiling dust, wave chips, a burst, jolt and sound per struck mark and cue
+        EntEffects.cs          # the forest ents' show: a sleeper's creak, waking in soil and leaves, a burst, jolt and sound per mark and cue
       Heave/                   # the Skeleton King's slam heaving the ground (never on a server)
         GroundHeave.cs         # GL-free: ground round a strike pops up in a ripple, a rise burst spikes, a wind-up trembles; no write
         GroundWave.cs          # GL-free: a garden boss's shockwave as a ring of raised blocks, its crest at the strike radius

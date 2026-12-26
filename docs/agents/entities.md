@@ -550,6 +550,8 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   (sideways toward +X; play it backwards to go the other way), `pinch` with `impact`, `threaten` (a loop: claws up,
   the body reared), `hurt` and `death`. Only `idle`, `walk`, `scuttle` and `death` key the legs. The game plays
   `idle`, `walk`, `threaten` (once, as an action), `pinch` and `death`; `scuttle` is unused (`plans/TODO.md` `P-61`).
+- **Forest Ent** (`ForestEnt`): the forest's hidden boss (see "Forest ent" in `tower-and-bosses.md`): an oak on the block grid
+  asleep, a face, two arms and four root legs awake.
 - **Old Bloom** and **Antlered One** (`OldBloom`, `AntleredOne`): the Lost Garden's bosses (see "Lost Garden bosses" in
   `realm-mobs.md`). The Bloom is about 5 blocks tall and 10 wide with its roots: a stalk with three hearts under guard
   petals (`Guard_n`), a crown of seven petals (`Petal_n`) and lantern tendrils; a dead heart's part gives way to its dark

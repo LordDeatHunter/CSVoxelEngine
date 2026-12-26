@@ -292,7 +292,7 @@ OpenGLTest/
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, MistCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   KillMobsCommand (/killmobs, alias /butcher), TamedCommand (/tamed summon),
-                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Grove, Outpost, Railway, BasaltRuin, OilPool, Garden: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
+                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, Grove, Outpost, Railway, BasaltRuin, OilPool, Garden: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
                                #   multiplayer-only), SayCommand (/say, the server's own chat line), StopCommand (/stop, /quit: the server's terminal only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
@@ -390,6 +390,7 @@ OpenGLTest/
       SpawnBoostConfig.cs      # the spawn boosts: the place judge's cadence and radii, each boost's interval, headroom, ring and group
       MagmaElementalConfig.cs  # the Magma Elemental's body, stations, phases, timings and every attack's reach and damage
       GardenBossConfig.cs      # the Lost Garden's bosses: bodies, hearts, damage by side, pace, every attack's tell and reach, the boulder fall
+      ForestEntConfig.cs       # the forest ent: where one stands, who raises it, its body, pace and every attack's reach
       GaleraptorConfig.cs      # the galeraptor's body, flight, turns, enrage and every attack's tell, reach and damage
       HazardConfig.cs          # mobs keeping out of harm: the look ahead, the search's reach and budget, following a way round
       FireConfig.cs            # block fires: the wood and kindling burn defaults, the fire tick, spread chance, tries and vigor,
@@ -1030,6 +1031,11 @@ OpenGLTest/
         AntleredOne.cs         # the stag: damage by the side of the blow, stuck, charging, raging
         AntlerFight.cs         # its stalking, charge, crash, sweep, stomp and kick, the batches it calls
         AntlerMove.cs          # its clips in attack-count order
+      Ents/                    # the forest ent (see "Forest ent" in tower-and-bosses.md)
+        ForestEnt.cs           # the body: a tree asleep, its place, walking, its clips and gait, what hurts it, the wire's stance
+        EntFight.cs            # its fight in the open (authoritative): who is near, stalking, each attack's marks, rage, the way home
+        EntMove.cs             # its clips in attack-count order
+        EntBlows.cs            # each mark kind's damage, block kind and throw
       Goblins/                 # the goblin: the mob, its stone aim and its torch roll
         Goblin.cs              # the goblin: body physics, throw-then-melee AI, clip/event contract
                                #   (ValidateContent), animation-driven release/impact events

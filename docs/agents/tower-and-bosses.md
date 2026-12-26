@@ -1,6 +1,6 @@
-# Skeleton, battle tower, sandworm
+# Skeleton, battle tower, forest ent, sandworm
 
-The skeleton, the battle tower with its king, and the sandworm boss.
+The skeleton, the battle tower with its king, the forest ent and the sandworm boss.
 
 ### Skeleton
 
@@ -543,6 +543,47 @@ cave mobs) came after it.
   unmodified chunk shows the intact tower until the waiting sweep reaches it; worldgen never builds the ruin itself; no
   collapse sound yet, and the thrown blocks cast no shadow and are not in the water mirror; mobs and drops standing in a
   rubble cell are not protected like players.
+
+### Forest ent
+
+A hidden surface boss, fought before the tower's roof: an oak of the ordinary forest that is no oak. `ForestEnt`
+(`src/Entities/Ents/`, `forest_ent.json`, hp 560, `weakTo` burning, tuning `ForestEntConfig`) is a `GardenBoss` without a hall:
+the ground marks, their wire, the roots and boulders posed from them and the cues are that body's (see "Lost Garden bosses" in
+`realm-mobs.md`), while its fight (`EntFight`) is its own, since `GardenFight` needs walls.
+
+- **Asleep** it stands on the block grid as a tree and is `IsConcealed` (no label, map pin or boss bar), does not move or
+  fall, and nothing hurts it. The local player is kept out of its trunk (`ForestEntManager.KeepOut`; other mobs walk through).
+  Its tells: two knots over a crooked split on its front, one surface root too many, and a creak every
+  `JuiceConfig.EntCreakMinSeconds`..`EntCreakMaxSeconds` within `EntCreakRangeBlocks`. Any blow, or a fire's tick, wakes it
+  (`GardenBoss.Counts`); walking past does not.
+- **Waking** (`EntMove.Rise`) and **settling** (`EntMove.Settle`) are clips like its attacks. `IsChanging` through both: no damage
+  counts and there is no boss bar yet. Several fighters near it as it wakes raise its pool (`GardenBossConfig.HealthPerExtraPlayer`).
+- **The fight**, authoritative only, round its place (`Home`): everybody within `FightRadius` is in it, it follows them no
+  farther than `LeashRadius` (`RiggedMob.Walk`, stepping up one block, going round anything higher for `DetourSeconds`). Near
+  (`ArmReach`) it takes turns with an arm **slam**, an arm **sweep** (the one blow a shield stops) and a **stomp** with root lines
+  running out, and stomps at whoever is behind it; every `NearCycle`th attack, and every one at somebody who keeps away, is
+  a **grasp** (its hands in the ground, roots under every fighter in waves) or a **shake** (acorns, at most half of them on
+  fighters). Each blow is a `GardenMark` announced for at least `GardenBossConfig.MinAnnounceSeconds`, and none starts while one
+  still waits. `EntBlows` holds the damages. Under `RageShare` of its health it **rages**: tinted, faster, unslowed
+  wind-ups, more roots and acorns.
+- **Reset**: `ResetSeconds` with no fighter and it walks home (put there after `ReturnSeconds`), roots itself and sleeps, whole.
+- **Where**: `EntSites` (`src/WorldGen/Ents/`, switch `ForestEnts`, Dynamic worlds only), one hashed candidate a
+  `CellBlocks` cell: forest, not a glade (`MaxOpenness`), dry ground level within `MaxStep` for `LevelRadius`, uncarved, away from
+  the spawn, every surface structure, waystone, waterfall and rock. It writes no block; `IsNear` keeps worldgen's trees,
+  fallen logs and boulders `TreeClearRadius` off, so none of its rules may read a tree. `EntGrove` (`src/Simulation/Ents/`,
+  `World.EntGrove`, authoritative worlds) stands one asleep on each site within `RaiseBlocks` of a player, once its ground is
+  loaded; one asleep with nobody within `SetAsideBlocks` is set aside (`ForestEntManager.Park`). A slain one's cell is kept in
+  `stations.json` (`StationSaveData.Ents`) and its site stays empty for good. An awake one is not saved: it is a whole tree after
+  a reload. `/locate ent` (`StructureLocator.TryFindEnt`) lands before its face and passes over slain ones.
+- **Reward**: always the **Heartwood Cudgel** (a bronze sword's damage; a hit may root its target, `onHit` with a `chance`),
+  oak logs and acorns; the quest `forest_ent` on "Starting out".
+- **Show**: `EntEffects` (`Particles/Collapse/`), from struck marks and cues, on singleplayer and a client. Sounds `ent_creak`,
+  `ent_split`, `ent_roar`, `ent_rustle`, `ent_hit`, `ent_death` (`tools/sfx-patches/`). It has no music of its own.
+- **Model**: `tools/generate-forest-ent-model.py`: the clips `dormant`, `rise`, `settle`, `idle`, `walk`, the attacks, `rage`,
+  `hurt` and `death`, with `Root_1..16` and `Boulder_1..12` (its acorns), which cap how many marks it can show.
+- **Wire** (protocol 208): `NetEntityKind.ForestEnt`, state in the item field (`GardenBoss.PackNet`), marks as `GardenMark` entries.
+- `EntFightTests`, `EntGroveTests`, `EntSitesTests`, `ForestEntServerTests`, cases in `NetworkEntitySyncTests` and
+  `ZoneLadderTests`; `visual-examples/forest-ent.json` (`VOXEL_TIME=147`).
 
 ### Sandworm
 
