@@ -7,6 +7,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
@@ -1072,6 +1073,48 @@ public sealed class NetworkEntitySyncTests : IDisposable
         // Gone from the list it falls: the client plays its death out
         _world.ClientMirror.ApplyNetworkEntities([]);
         Assert.True(boss.IsDying);
+    }
+
+    [Fact]
+    public void TheForestEntMirrorsItsSleepItsWakingAndItsRageFromTheWire()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var at = new Vector3(4f, 60f, 4f);
+        var source = new ForestEnt(EntityRegistry.Require(ForestEnt.EntityName), at);
+        NetEntity Ent(EntMove move) =>
+            new(NetEntityKind.ForestEnt, 7, at, source.Facing, source.Health, (int)move, source.PackNet(), Vector3.Zero);
+
+        // Asleep it is a tree here too, and one that leaves the list so is gone at once, not felled
+        _world.ClientMirror.ApplyNetworkEntities([Ent(EntMove.Rise)]);
+        var tree = Assert.Single(_world.ForestEnts);
+        Assert.True(tree.IsConcealed);
+        _world.ClientMirror.ApplyNetworkEntities([]);
+        tree.AnimateMirror(0.05f);
+        Assert.True(tree.IsRemovable);
+
+        _world.ClientMirror.ApplyNetworkEntities([Ent(EntMove.Rise) with { Id = 8 }]);
+        var ent = Assert.Single(_world.ForestEnts, e => !e.IsDying);
+        source.Wake(1);
+        // A move's attack count names it by its remainder, so the same clip again is a whole round on
+        var moves = Enum.GetValues<EntMove>().Length;
+        _world.ClientMirror.ApplyNetworkEntities([Ent(EntMove.Rise) with { Id = 8, Ammo = moves }]);
+        Assert.False(ent.Dormant);
+        Assert.True(ent.IsChanging);
+        Assert.False(ent.IsBoss);
+
+        source.Raging = true;
+        _world.ClientMirror.ApplyNetworkEntities([Ent(EntMove.Rise) with { Id = 8, Ammo = moves + (int)EntMove.Slam }]);
+        Assert.Equal(EntMove.Slam, ent.Move);
+        Assert.True(ent.Raging);
+        Assert.True(ent.IsBoss);
+
+        // Slain it falls: the client plays its death out
+        _world.ClientMirror.ApplyNetworkEntities([]);
+        Assert.True(ent.IsDying);
+        ent.AnimateMirror(0.05f);
+        Assert.False(ent.IsRemovable);
     }
 
     [Fact]

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.SkyMobs;
@@ -291,6 +292,7 @@ public sealed class EntityPreviewStateTests
     [InlineData(Dragonfly.EntityName)]
     [InlineData(OldBloom.EntityName)]
     [InlineData(AntleredOne.EntityName)]
+    [InlineData(ForestEnt.EntityName)]
     [InlineData(WokenStatue.EntityName)]
     [InlineData(Thornling.EntityName)]
     [InlineData(SpitterBloom.EntityName)]
