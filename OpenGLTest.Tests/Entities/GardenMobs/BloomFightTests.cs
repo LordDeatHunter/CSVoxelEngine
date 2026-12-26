@@ -11,7 +11,8 @@ namespace VoxelEngine.Tests.Entities.GardenMobs;
 /// The Old Bloom's rules, fought headless (<see cref="GardenFightRig"/>): nothing hurts it while its petals are closed; open,
 /// a blow lands on the one living heart that looks its way and never spills into another; a heart's death covers the rest
 /// and starts the next phase, with quicker attacks and one more, longer arm to its sweep; the less health it has left, the
-/// more boulders its quake brings down; and it never opens while anything it let out lives, nor waits for it for good.
+/// more boulders its quake brings down; and it never opens while more than a few of what it let out live, nor waits for
+/// them for good.
 /// </summary>
 public sealed class BloomFightTests
 {
@@ -223,7 +224,7 @@ public sealed class BloomFightTests
     }
 
     [Fact]
-    public void ItAttacksOnInsteadOfOpeningWhileAnythingItLetOutLives()
+    public void ItAttacksOnInsteadOfOpeningWhileMoreThanAFewOfWhatItLetOutLive()
     {
         var (rig, bloom) = Fight(8);
         rig.AnswerCalls();
@@ -232,7 +233,7 @@ public sealed class BloomFightTests
         var quakes = 0;
         Assert.True(rig.RunUntil(() => bloom.Adds.Living == 0, GardenBossConfig.AddLifeSeconds + 1f, () =>
         {
-            Assert.False(bloom.Open && bloom.Adds.Living > 0, "it opened with its mobs about");
+            Assert.False(bloom.Open, "it opened with its mobs about");
             quakes += bloom.Marks.Count(mark => mark.Kind == GardenMarkKind.Slam && mark.Total - mark.Left < GardenFightRig.Step * 0.5f);
         }), "nobody killed them, and they never went");
         Assert.True(quakes > 1, $"{quakes} turns played while they lived");
@@ -255,6 +256,39 @@ public sealed class BloomFightTests
                 if (mark.Kind == GardenMarkKind.Slam) quakes.Add(mark.Id);
         }));
         Assert.Single(quakes);
+    }
+
+    [Fact]
+    public void ItOpensWithExactlyAsManyLeftAsItPutsUpWithAndNotWithOneMore()
+    {
+        foreach (var extra in new[] { 0, 1 })
+        {
+            var (rig, bloom) = Fight(33);
+            rig.AnswerCalls();
+            UntilOpen(rig, bloom);
+            var left = BloomFight.AddsToOpenWith(bloom.Players) + extra;
+            Assert.InRange(left, 1, bloom.Adds.Living);
+            rig.KillCalledDownTo(left);
+            Assert.True(rig.RunUntil(() => !bloom.Open, 20f));
+            Assert.Equal(left, bloom.Adds.Living);
+
+            var quakes = new HashSet<int>();
+            Assert.True(rig.RunUntil(() => bloom.Open || quakes.Count > 1, 90f, () =>
+            {
+                foreach (var mark in bloom.Marks)
+                    if (mark.Kind == GardenMarkKind.Slam) quakes.Add(mark.Id);
+            }));
+            Assert.Equal(extra == 0, bloom.Open);
+        }
+    }
+
+    [Fact]
+    public void ItPutsUpWithSomeOfItsMobsAndWithNoFewerTheMorePlayersThereAre()
+    {
+        Assert.True(BloomFight.AddsToOpenWith(1) > 0);
+        for (var players = 1; players < GardenBossConfig.MaxScaledPlayers; players++)
+            Assert.InRange(BloomFight.AddsToOpenWith(players + 1) - BloomFight.AddsToOpenWith(players), 0, 1);
+        Assert.True(BloomFight.AddsToOpenWith(GardenBossConfig.MaxScaledPlayers) > BloomFight.AddsToOpenWith(1));
     }
 
     [Fact]

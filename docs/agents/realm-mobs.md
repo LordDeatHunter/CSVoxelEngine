@@ -668,8 +668,9 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   a third of a turn apart. Covered, nothing hurts it. A turn is every attack its phase knows, the quake last, then its
   petals peel slowly open (`Open`) and it rests `BloomRestSeconds`; a blow then lands on the living heart that looks toward
   the striker and never spills past it. As they open, drift spores burst out to every side (`DriftSpore.Throw`) and a
-  smaller number of spitter blooms come up round the stalk. **It never opens while any of those lives**: at the turn's end
-  it plays another turn instead (`BloomFight.NextAttack`).
+  smaller number of spitter blooms come up round the stalk. **It never opens while more than a few of those live**
+  (`BloomFight.AddsToOpenWith`: `OpenWithAdds`, a little more with more players): at the turn's end it plays another turn
+  instead (`BloomFight.NextAttack`).
 - **A dead heart** covers the others at once. While the Bloom cowers (`Recovering`, the `recover` loop) rocks come loose for
   `RockFallSeconds`, a wave every `RockWaveSeconds`, and it does nothing else; then the next phase starts. Thorn seeds
   join from the second phase, lines of roots from the third, and warnings, wind-ups and pauses all get shorter, no

@@ -13,9 +13,9 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// one more, each longer than before, thorn seeds come down on the farthest and leave thorns standing, lines of roots run
 /// out between the pillars, and the quake's boulders fall on all (<see cref="BoulderFall"/>), the more the less health it
 /// has left. No attack starts while a mark of another still waits to strike.
-/// As its petals open a burst of drift spores flies out of it and a few spitter blooms come up round its stalk; until the
-/// last of them is gone it stays covered and plays another turn instead of opening (<see cref="GardenAdds"/> sees to it
-/// that the last one always goes).
+/// As its petals open a burst of drift spores flies out of it and a few spitter blooms come up round its stalk; until no
+/// more than a few of them live (<see cref="AddsToOpenWith"/>) it stays covered and plays another turn instead of opening
+/// (<see cref="GardenAdds"/> sees to it that they always go).
 /// </summary>
 internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFight(bloom, arena)
 {
@@ -57,6 +57,10 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
     /// falls.</summary>
     internal static int BouldersAt(float healthShare) =>
         (int)MathF.Round(MathUtils.Lerp(GardenBossConfig.BloomBouldersDying, GardenBossConfig.BloomBouldersWhole, healthShare));
+
+    /// <summary>The most of its called mobs that may live as it opens, in a fight against <paramref name="players"/>.</summary>
+    internal static int AddsToOpenWith(int players) =>
+        GardenBossConfig.OpenWithAdds + (players - 1) / GardenBossConfig.OpenWithAddsPlayers;
 
     /// <inheritdoc />
     protected override void Begin()
@@ -152,8 +156,8 @@ internal sealed class BloomFight(OldBloom bloom, GardenArena arena) : GardenFigh
             return;
         }
         var turn = Turns[Pace];
-        // It never bares its hearts while anything it let out still lives: another turn instead
-        if (_step >= turn.Length && _bloom.Adds.Living > 0)
+        // It never bares its hearts while too much of what it let out still lives: another turn instead
+        if (_step >= turn.Length && _bloom.Adds.Living > AddsToOpenWith(_bloom.Players))
         {
             _turn++;
             _step = 0;
