@@ -9,9 +9,9 @@ namespace VoxelEngine.WorldGen.Water;
 /// valley-free land (<see cref="TerrainGenerator.ValleyFreeLandHeight"/>) of a 3x3 sample around it, and a column lerps
 /// its four nodes. The level sits <see cref="HighWaterConfig.RiverLevelMargin"/> under that, rounded down to whole
 /// <see cref="HighWaterConfig.RiverStepBlocks"/> steps over the sea level (<see cref="LevelFor"/>), so a river keeps one
-/// flat level for a stretch and drops a whole step where its land falls away, and is the sea level near any coast (whose
-/// low samples pull the reference down) and on every lowland. The level never rises as the reference falls, so walking
-/// downhill a river only ever steps down. The steps are banked by <see cref="WaterSeal"/> and pour as open
+/// flat level for a stretch and drops a whole step where its land falls away, and is the sea level on every lowland and at
+/// every coast (whose low samples pull the reference down, and whose ocean weight eases it to the sea level before the coast
+/// line). The level never rises as the reference falls, so walking downhill a river only ever steps down. The steps are banked by <see cref="WaterSeal"/> and pour as open
 /// cascades (<see cref="ElevatedWaterSeal"/>). A Legacy world, the spawn clearing and a world without rivers keep the sea level.
 /// </summary>
 internal static class HighRivers
@@ -29,14 +29,20 @@ internal static class HighRivers
     internal static void ResetCache() => NodeCache.Clear();
 
     /// <summary>The level a river channel at (x, z) floods to, outside every great lake's guard (which keeps its own
-    /// ramp levels): <see cref="LevelFor"/> of the reference there, the sea level when not <see cref="Active"/> or inside
-    /// the spawn clearing.</summary>
+    /// ramp levels): <see cref="LevelFor"/> of the reference there, eased down to the sea level toward the coast line
+    /// (<see cref="HighWaterConfig.RiverCoastStart"/>..<see cref="HighWaterConfig.RiverCoastEnd"/>), the sea level when not
+    /// <see cref="Active"/> or inside the spawn clearing.</summary>
     internal static int LevelAt(float x, float z)
     {
         if (!Active) return WorldGenerationConfig.SeaLevel;
         const float clear = HighWaterConfig.RiverSpawnClear;
         if (MathF.Abs(x) < clear && MathF.Abs(z) < clear) return WorldGenerationConfig.SeaLevel;
-        return LevelFor(ReferenceHeight(x, z));
+        var reference = ReferenceHeight(x, z);
+        // The coast is asked only of a river that would stand raised, which most do not
+        if (LevelFor(reference) <= WorldGenerationConfig.SeaLevel) return WorldGenerationConfig.SeaLevel;
+        var coast = MathUtils.SmoothStep(HighWaterConfig.RiverCoastStart, HighWaterConfig.RiverCoastEnd,
+            BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _));
+        return LevelFor(MathUtils.Lerp(reference, WorldGenerationConfig.SeaLevel, coast));
     }
 
     /// <summary>The river level over land whose reference height is <paramref name="reference"/>: the reference less the

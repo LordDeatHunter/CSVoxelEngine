@@ -811,6 +811,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   share and bed depth it scales; grade 0 is the ordinary river
         RiverShape.cs          # irregular rivers: width and pool depth along the course, the second meander warp,
                                #   braid islands; the identity in a Legacy world
+        RiverMouth.cs          # where a river meets the sea: how its width, mask and carve gather across the coast belt;
+                               #   the identity inland and in a Legacy world
         WindingLakes.cs        # winding lakes: the hashed, cached site verdict (laid several ways, the highest flanks
                                #   win), Carve (the land height term), Sample (water, floor, ravine guard), NearFootprint
         WindingLakeSite.cs     # an accepted winding lake: depth, islet threshold, reach, main reach and two arms

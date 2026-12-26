@@ -103,8 +103,8 @@ internal static class WaterBodies
     /// in Charred land (<see cref="IsCharredPool"/>, decided once per lake at its center so a lake never splits into water
     /// and lava), which floods with lava instead of water. Its rivers run on through it and carry lava past the Charred
     /// line (<see cref="IsLavaLevel"/>); only a volcano's cone turns them aside (<see cref="VolcanoRiverGate"/>, which
-    /// scales the river weight, the outflow included). <paramref name="oceanWeight"/> is the column's, as the province
-    /// reads it.
+    /// scales the river weight, the outflow included). <paramref name="oceanWeight"/> is the column's, as the province and
+    /// the river's mouth (<see cref="RiverMouth"/>) read it.
     /// </para>
     /// </summary>
     internal static void SampleSurfaceWater(float x, float z, float oceanWeight, out float lakeWeight,
@@ -137,7 +137,7 @@ internal static class WaterBodies
             return;
         }
         lakeWeight = LakeSample(x, z, out lakeSurface, out lakeFloor, out var pond);
-        riverWeight = RiverWeight(x, z, out riverReach);
+        riverWeight = RiverWeight(x, z, oceanWeight, out riverReach);
         var great = GreatLakes.Sample(x, z, out var greatSurface, out var greatFloor, out ravineGuard,
             out riverLevel, out riverBank, out var outflow, out var greatCell);
         if (outflow > riverWeight) riverWeight = outflow;
@@ -227,6 +227,31 @@ internal static class WaterBodies
         return level;
     }
 
+    /// <summary>
+    /// The river channel's weight in a column of the ocean biome (<paramref name="oceanWeight"/> at or past
+    /// <see cref="WorldGenerationConfig.OceanShoreWeight"/>): the same weight <see cref="SampleSurfaceWater(float, float, float, out float, out int, out int, out float, out int, out int, out float, out bool)"/>
+    /// gives the land beside it, so <see cref="TerrainGenerator.Compute(int, int)"/> carves one channel across the coast
+    /// line and through the beach into the sea. Lakes are left out: one by the shore keeps its own banks. 0 past the mouth
+    /// (<see cref="BigWaterConfig.MouthSeaEnd"/>) and in a Legacy world.
+    /// </summary>
+    internal static float SeaChannel(float x, float z, float oceanWeight)
+    {
+        if (!WorldGenerationConfig.LakesAndRiversEnabled || RiverMouth.Share(oceanWeight) <= 0f) return 0f;
+        // The channel alone first: few shore columns lie in one, and the lakes are dearer to ask
+        if (RiverWeight(x, z, oceanWeight, out _) <= 0f) return 0f;
+        SampleSurfaceWater(x, z, oceanWeight, out _, out _, out _, out var river, out _, out _, out _, out _);
+        return river;
+    }
+
+    /// <summary>Whether (x, z) lies in a river's channel where it meets the sea, on either side of the coast line: what a
+    /// feature standing in the shallows asks so it never dams the mouth. Never in a Legacy world.</summary>
+    internal static bool InRiverMouth(float x, float z)
+    {
+        var ocean = BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _);
+        return WorldGenerationConfig.LakesAndRiversEnabled && RiverMouth.Share(ocean) > 0f
+               && RiverWeight(x, z, ocean, out _) > 0f;
+    }
+
     /// <summary>Whether the column (x, z) at this height is wet: it sits below the level
     /// <see cref="WaterLevelAt"/> reports. A hot desert stays dry, and a cold lake or river freezes
     /// over instead (see the freezing pass), both because their level is <see cref="NoWater"/>.</summary>
@@ -241,7 +266,8 @@ internal static class WaterBodies
     /// </summary>
     internal static int PotentialLevel(float x, float z)
     {
-        SampleSurfaceWater(x, z, 0f, out var lake, out var lakeSurface, out _, out var river, out var riverLevel,
+        var ocean = BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _);
+        SampleSurfaceWater(x, z, ocean, out var lake, out var lakeSurface, out _, out var river, out var riverLevel,
             out _, out _, out _);
         var level = NoWater;
         if (river > WorldGenerationConfig.WaterBodyThreshold) level = riverLevel;
@@ -438,8 +464,10 @@ internal static class WaterBodies
     /// <summary>Blocks between river samples across a lake candidate's footprint, ring to ring and along a ring.</summary>
     internal const float RiverSampleSpacing = 6f;
 
-    /// <summary>Whether a river channel has any weight at (x, z), as a static delegate for the ring samplers.</summary>
-    private static readonly Func<float, float, bool> RiverAt = static (x, z) => RiverWeight(x, z) > 0f;
+    /// <summary>Whether a river channel, widened at its mouth, has any weight at (x, z), as a static delegate for the ring
+    /// samplers.</summary>
+    private static readonly Func<float, float, bool> RiverAt =
+        static (x, z) => RiverWeight(x, z) > 0f || InRiverMouth(x, z);
 
     /// <summary>
     /// Whether a river channel reaches a lake candidate's footprint. The disc is sampled with
@@ -450,7 +478,7 @@ internal static class WaterBodies
     /// </summary>
     private static bool RiverCrossesSite(float centerX, float centerZ, float radius)
     {
-        if (RiverWeight(centerX, centerZ) > 0f) return true;
+        if (RiverAt(centerX, centerZ)) return true;
         var rings = Math.Max(1, (int)MathF.Ceiling(radius / RiverSampleSpacing));
         for (var ring = 1; ring <= rings; ring++)
             if (TerrainSites.AnyOnRing(centerX, centerZ, radius * ring / rings, RiverSampleSpacing, RiverAt))
@@ -479,15 +507,21 @@ internal static class WaterBodies
     /// <summary><see cref="RiverWeight(float, float)"/>, plus <paramref name="reach"/>: the ridge over the channel's width
     /// (under 1 inside the channel), <see cref="float.MaxValue"/> past <see cref="HighWaterConfig.RiverNearShare"/> of the
     /// widest channel or where the mask is shut.</summary>
-    internal static float RiverWeight(float x, float z, out float reach)
+    internal static float RiverWeight(float x, float z, out float reach) => RiverWeight(x, z, 0f, out reach);
+
+    /// <summary><see cref="RiverWeight(float, float, out float)"/> in a column of this folded ocean weight, where the river
+    /// opens toward the sea (<see cref="RiverMouth"/>). What the terrain and the water level read; the overloads without an
+    /// ocean weight are the river's inland field.</summary>
+    internal static float RiverWeight(float x, float z, float oceanWeight, out float reach)
     {
         reach = float.MaxValue;
-        var ridge = RiverRidge(x, z, out var mask);
+        var widening = RiverMouth.WidthScale(oceanWeight);
+        var ridge = RiverRidge(x, z, RiverMouth.MaskOpening(oceanWeight), out var mask);
         if (ridge >= WorldGenerationConfig.RiverWidth * BigRivers.MaxWidthScale * RiverShape.MaxWidthScale
-            * HighWaterConfig.RiverNearShare)
+            * HighWaterConfig.RiverNearShare * widening)
             return 0f;
 
-        var width = BigRivers.ChannelWidthAt(x, z, BigRivers.Grade(x, z));
+        var width = BigRivers.ChannelWidthAt(x, z, BigRivers.Grade(x, z)) * widening;
         var t = ridge / width;
         reach = t;
         if (t >= 1f) return 0f;
@@ -497,12 +531,13 @@ internal static class WaterBodies
     /// <summary>
     /// The river field at (x, z): |warped ridge noise|, 0 on a river's center line, and the rarity
     /// <paramref name="mask"/> that gates it. Returns <see cref="float.MaxValue"/> where the mask is
-    /// closed, so every band test against it fails without sampling the ridge.
+    /// closed, so every band test against it fails without sampling the ridge. <paramref name="opening"/> raises the
+    /// mask's noise (<see cref="RiverMouth.MaskOpening"/>, 0 inland).
     /// </summary>
-    private static float RiverRidge(float x, float z, out float mask)
+    private static float RiverRidge(float x, float z, float opening, out float mask)
     {
         mask = MathUtils.SmoothStep(WorldGenerationConfig.RiverMaskStart,
-            WorldGenerationConfig.RiverMaskEnd, TerrainNoise.RiverMask.GetNoise(x, z));
+            WorldGenerationConfig.RiverMaskEnd, TerrainNoise.RiverMask.GetNoise(x, z) + opening);
         if (mask <= 0f) return float.MaxValue;
 
         var warpedX = x;
@@ -527,19 +562,21 @@ internal static class WaterBodies
     /// strong enough to hold water its valley is already fully cut, so the water never ends up at the
     /// bottom of a half-dug trench. It yields to an elevated great lake (<see cref="GreatLakes.RiverValleyShield"/>),
     /// whose rim and raised river ramp are measured on valley-free land. It only ever lowers land, and is
-    /// the exact identity outside the band.</para>
+    /// the exact identity outside the band. Toward the sea (<paramref name="oceanWeight"/>) the floodplain opens out with
+    /// the channel and the climb is measured on the land the coast has lowered (<see cref="RiverMouth"/>).</para>
     /// </summary>
-    internal static float WithRiverValley(float x, float z, float land, float desertWeight,
+    internal static float WithRiverValley(float x, float z, float land, float desertWeight, float oceanWeight,
         out float climb)
     {
+        var climbed = RiverMouth.ClimbHeight(land, oceanWeight);
         climb = 1f - MathUtils.SmoothStep(WorldGenerationConfig.RiverValleyLandStart,
-            WorldGenerationConfig.RiverValleyLandEnd, land);
+            WorldGenerationConfig.RiverValleyLandEnd, climbed);
         var floor = WorldGenerationConfig.SeaLevel + WorldGenerationConfig.RiverValleyFloorHeight;
         if (!WorldGenerationConfig.LakesAndRiversEnabled || land <= floor) return land;
         // A raised river (HighRivers) measures its climb from its own level, so only a sea-level world can stop here
         if (climb <= 0f && !HighRivers.Active) return land;
 
-        var ridge = RiverRidge(x, z, out var mask);
+        var ridge = RiverRidge(x, z, RiverMouth.MaskOpening(oceanWeight), out var mask);
         if (ridge >= WorldGenerationConfig.RiverValleyWidth * BigRivers.MaxValleyScale) return land;
         var grade = BigRivers.Grade(x, z);
         var valleyWidth = BigRivers.ValleyWidth(grade);
@@ -552,7 +589,7 @@ internal static class WaterBodies
         {
             floor += lift;
             climb = 1f - MathUtils.SmoothStep(WorldGenerationConfig.RiverValleyLandStart,
-                WorldGenerationConfig.RiverValleyLandEnd, land - lift);
+                WorldGenerationConfig.RiverValleyLandEnd, climbed - lift);
             if (land <= floor) return land;
         }
         if (climb <= 0f) return land;
@@ -572,7 +609,7 @@ internal static class WaterBodies
         // A big river's stretch widens the band, the channel and the floodplain together (BigRivers); at grade 0
         // every width below is the ordinary one exactly
         var t = ridge / valleyWidth;
-        var widthScale = RiverShape.WidthScale(x, z);
+        var widthScale = RiverShape.WidthScale(x, z) * RiverMouth.WidthScale(oceanWeight);
         var floodplain = BigRivers.FloodplainShare(grade, widthScale);
         var rise = MathUtils.SmoothStep(floodplain, 1f, t);
         var relief = WorldGenerationConfig.RiverFloodplainRelief * MathUtils.SmoothStep(

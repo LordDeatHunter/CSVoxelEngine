@@ -12,12 +12,16 @@ public static class HighWaterConfig
     // valley-free land of a 3x3 sample around it, RiverGridBlocks / 2 apart, and a column lerps its four nodes. The level
     // sits RiverLevelMargin under that reference, rounded down to a multiple of RiverStepBlocks over the sea level, so a
     // river keeps one flat level for a stretch and drops by whole steps where the land falls away; at or under one step it
-    // is the sea level, which is where every river meets the sea. Inside RiverSpawnClear of the origin it stays at the sea
+    // is the sea level, which is where every river meets the sea: the reference is eased down to the sea level across the
+    // folded ocean weights RiverCoastStart..RiverCoastEnd, short of the coast line, so the last steps fall inland and never
+    // at the beach, however high the coast. Inside RiverSpawnClear of the origin it stays at the sea
     // level, so the spawn stays as it was.
     public const int RiverGridBlocks = 32;
     public const float RiverLevelMargin = 4f;
     public const int RiverStepBlocks = 4;
     public const int RiverSpawnClear = 96;
+    public const float RiverCoastStart = 0.1f;
+    public const float RiverCoastEnd = 0.32f;
     public const int RiverNodeCacheCapacity = 4096;
     public const int RiverNodeCacheGenerations = 4;
 

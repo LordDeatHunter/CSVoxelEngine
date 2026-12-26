@@ -467,7 +467,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   WaterfallTests (sealed spring over a falling column, already settled under the fluid
                                #   simulation, streamed cell for cell, no tree roots in a fall, Legacy none, determinism),
                                #   WindingLakeTests (sea-level water behind its banks, no pond or great lake inside, the
-                               #   flank only lowers and stays continuous, islets and braid islands dry, Legacy/spawn kept)
+                               #   flank only lowers and stays continuous, islets and braid islands dry, Legacy/spawn kept),
+                               #   RiverMouthTests (a river at the coast line reaches the sea over several seeds, beaches
+                               #   stand elsewhere, raised rivers down before the coast, Legacy kept)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
                                #   flora, the sky's own ground (SkyGroundTests; mirrors src/WorldGen/Sky), the storeys
                                #   (SkyStoreyTests), the cloud batches (SkyCloudBatchTests) and the first band kept exactly (SkyBandIdentityTests against the
