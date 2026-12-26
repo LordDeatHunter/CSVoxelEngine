@@ -96,6 +96,7 @@ internal sealed class MobMissiles
         _flying.RemoveAt(index);
         _damage.RemoveAt(index);
         _groundOnly.RemoveAt(index);
+        _touch.RemoveAt(index);
     }
 
     /// <summary>One missile hit: who it touched, the damage it carried and the point it came from
