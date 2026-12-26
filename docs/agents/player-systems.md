@@ -1205,6 +1205,16 @@ build does not have is kept but shown as the slot's default.
 - **Drawing**: `PlayerFigures` (one in `PlayerPasses`, one in DevStudio) keeps a `PlayerFigure` per wearer, the body texture painted by
   `LookSkin.Paint` plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
   part's body, layers and armor with one matrix in every pass, shadows and the mirror included. Worn armor hides the hair and
-  clothes models of the parts it covers (`PlayerFigure.Shows`), never a beard.
+  clothes models of the parts it covers (`PlayerFigure.Shows`), never a beard; armor on the legs hides a skirt and the belt or
+  waistband of the pants too.
+- **Pants and skirts** (`tools/generate-player-pants.py` draws them all): cloth that hugs the legs is paint, loose legs, pockets and
+  belts are models on `Torso`, `Thigh*` and `Shin*`. A skirt's cloth is in a group of its own, `Skirt` (`SkirtDrape.Part`, pivot in
+  the middle of the hips), modeled over straight legs. It is no rigid part: `Player/Posing/SkirtDrape` (GL-free, from the frame's
+  pose) moves every point of it, the front over the leg that is forward, the back over the one behind, the sides stretched between
+  them, below the knees the same over the shins, spread out astride a mount and lifted by a fall. A figure owns its skirt's mesh
+  (`SkirtMesh`), and every pass that draws a body calls `PlayerFigure.Drape(model, pitch)` first; it uploads only when the pose
+  changed. The cloth bends at its vertices, so give it rows about every 2 units (one at the knee, y 6) and a column at x = 0, keep
+  its front and back flat out to |x| 3.4, and at least 0.4 off the legs. `SkirtTests` moves every skirt through every kind of
+  movement and checks that no leg crosses the cloth; `visual-examples/player-pants.json` films them.
 - `visual-examples/player-look.json` films several looks side by side: its `standin` steps take an `index` and a `look`, and
   `character` sets the local player's look for the run. `PlayerLookTests` checks every style against the body.

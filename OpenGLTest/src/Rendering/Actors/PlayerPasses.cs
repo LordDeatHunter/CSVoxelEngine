@@ -156,6 +156,7 @@ internal sealed class PlayerPasses : IDisposable
         {
             // Bound per remote: the previous held item left its texture on unit 0
             var figure = Figures.Of(remote.Id, remote.Look);
+            figure.Drape(remote.Model, remote.Pitch);
             Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
             var light = _owner.LightAt(remote.Eye);
             // An affected player is tinted like an affected mob
@@ -249,6 +250,7 @@ internal sealed class PlayerPasses : IDisposable
         _owner.BindEntityTextures(mirror);
 
         var figure = LocalFigure;
+        figure.Drape(player, camera.Pitch);
         Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
 
         var armor = LocalArmor;

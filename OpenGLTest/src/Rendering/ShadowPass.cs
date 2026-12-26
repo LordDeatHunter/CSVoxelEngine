@@ -279,6 +279,7 @@ internal sealed class ShadowPass
         if (player != null && camera != null)
         {
             Units.BindUnit(0, TextureTarget.Texture2DArray, Players.LocalFigure.Skin);
+            Players.LocalFigure.Drape(player, camera.Pitch);
             foreach (var part in PlayerModel.BodyParts)
                 DrawPlayerPartShadow(player, part, camera);
             DrawPlayerPartShadow(player, "Head", camera);

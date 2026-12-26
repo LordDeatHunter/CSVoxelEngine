@@ -797,6 +797,7 @@ tools/                                # asset generators: models, animation clip
                                       #   Python, to look at a generated model without the game
   generate-frost-centipede-armor.py   # the ten worn rimesteel_* and centipede_* models under models/armor, pivoted like the player's parts;
                                       #   --preview also writes a dressed body to look at in DevStudio (never commit it); USER_TODO.md
+  generate-player-pants.py            # the character's pants and skirts (assets/models/player/pants), with player_pants_kit.py; --check
   generate-projectile-models.py       # the placeholder flight models (an item's `throwModel`): models/item/ember_shard.bbmodel and
                                       #   bone.bbmodel, skins embedded, in the item sprites' own swatches; USER_TODO.md
   generate-saddle-art.py              # adds the placeholder saddle groups (the camel's second, saddle2, too) to camel.bbmodel and dragonfly.bbmodel and its texels
