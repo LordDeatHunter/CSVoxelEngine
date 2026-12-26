@@ -1,0 +1,83 @@
+{
+  // The sleeping forest ent among grown oaks (EntOak): which one is it? A flat test world of grass, the ent at the origin
+  // with its face to -Z, seven mature oaks round it. By day and close to sunset: from 8, 20 and 50 blocks (day-*, dusk-*),
+  // then by day its tells from close by, its back, the crowns from above, and the crown in the fast leaf style next to the
+  // oaks'. Last it wakes (wake-*, every 0.4 s): the oak's leaves shrink into its own crown, in the same green.
+  // The trunk, the leaves, their color and their light must match the oaks'; only two knots over a crooked split, a root too
+  // many and a creak may give it away. Run from OpenGLTest/ with VOXEL_TIME=147, once more with VOXEL_RENDERER=vulkan;
+  // shots land in visual/forest-ent-disguise/. Its color in another climate: forest-ent-disguise-cold.json.
+  "output": "visual/forest-ent-disguise",
+  "testWorld": {
+    "floor": { "top": 20 },
+    "shapes": [
+      {"shape": "box", "block": "grass", "min": [-70, 20, -70], "max": [70, 20, 70]}
+    ]
+  },
+  "steps": [
+    {"op": "creative", "on": true},
+    {"op": "fly", "on": true},
+    {"op": "teleport", "pos": [0.5, 22.6, -19.5], "yaw": 90, "pitch": 6},
+    {"op": "wait", "seconds": 6},
+    {"op": "chat", "action": "type", "text": "/weather clear 3000"},
+    {"op": "chat", "action": "send"},
+    {"op": "grow", "species": "oak", "pos": [-9, 1], "steps": 90},
+    {"op": "grow", "species": "oak", "pos": [9, -1], "steps": 90},
+    {"op": "grow", "species": "oak", "pos": [-5, 11], "steps": 90},
+    {"op": "grow", "species": "oak", "pos": [7, 12], "steps": 90},
+    {"op": "grow", "species": "oak", "pos": [-18, 6], "steps": 90},
+    {"op": "grow", "species": "oak", "pos": [18, 7], "steps": 90},
+    {"op": "grow", "species": "oak", "pos": [1, 22], "steps": 90},
+    {"op": "spawn", "pos": [0.5, 21, 0.5], "entity": "forest_ent"},
+    {"op": "wait", "seconds": 4},
+    {"op": "screenshot", "name": "day-20", "hideHud": true},
+    {"op": "teleport", "pos": [0.5, 22.6, -7.5], "yaw": 90, "pitch": 14},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "day-08", "hideHud": true},
+    {"op": "teleport", "pos": [0.5, 24.6, -49.5], "yaw": 90, "pitch": 2},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "day-50", "hideHud": true},
+    {"op": "teleport", "pos": [2.0, 22.6, -3.0], "yaw": 113, "pitch": 0},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "day-tells", "hideHud": true},
+    {"op": "teleport", "pos": [4.5, 22.6, 9.5], "yaw": 246, "pitch": 12},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "day-back", "hideHud": true},
+    {"op": "teleport", "pos": [0.5, 46, -18], "yaw": 90, "pitch": -48},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "day-above", "hideHud": true},
+    {"op": "teleport", "pos": [0.5, 22.6, -19.5], "yaw": 90, "pitch": 6},
+    {"op": "fancyleaves", "style": "fast"},
+    {"op": "wait", "seconds": 4},
+    {"op": "screenshot", "name": "day-20-fast", "hideHud": true},
+    {"op": "fancyleaves", "style": "fancy"},
+    {"op": "chat", "action": "type", "text": "/time set 930"},
+    {"op": "chat", "action": "send"},
+    {"op": "wait", "seconds": 4},
+    {"op": "screenshot", "name": "dusk-20", "hideHud": true},
+    {"op": "teleport", "pos": [0.5, 22.6, -7.5], "yaw": 90, "pitch": 14},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "dusk-08", "hideHud": true},
+    {"op": "teleport", "pos": [0.5, 24.6, -49.5], "yaw": 90, "pitch": 2},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "dusk-50", "hideHud": true},
+    {"op": "chat", "action": "type", "text": "/time noon"},
+    {"op": "chat", "action": "send"},
+    {"op": "teleport", "pos": [6.5, 24.6, -13.5], "yaw": 113, "pitch": 6},
+    {"op": "wait", "seconds": 2},
+    {"op": "damage", "target": "mobs", "amount": 1},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "wake-00", "hideHud": true},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "wake-01", "hideHud": true},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "wake-02", "hideHud": true},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "wake-03", "hideHud": true},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "wake-04", "hideHud": true},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "wake-05", "hideHud": true},
+    {"op": "wait", "seconds": 2.5},
+    {"op": "screenshot", "name": "wake-06", "hideHud": true}
+  ]
+}
