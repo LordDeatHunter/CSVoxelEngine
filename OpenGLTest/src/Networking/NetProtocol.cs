@@ -766,9 +766,9 @@ public static class NetFraming
     /// 210: a Lost Garden's floor has as many keys as key gates, its waterfall hides a key instead of opening a gate, and
     /// any of its hidden walls solves the puzzle that asks for one. No frame changed, but a client lays the rooms, keys, gates
     /// and nooks out itself, so an older one would show others than its server's.
-    /// 211: the Field Guide. The inventory snapshot carries the creature kinds the player has hit
+    /// 212: the Field Guide. The inventory snapshot carries the creature kinds the player has hit
     /// (<c>InventoryData.Creatures</c>), which the server judges; an older client would never list one.</summary>
-    public const int ProtocolVersion = 211;
+    public const int ProtocolVersion = 212;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
