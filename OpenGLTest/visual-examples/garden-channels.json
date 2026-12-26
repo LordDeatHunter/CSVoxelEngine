@@ -4,7 +4,8 @@
   // camera that has such a room, on any seed (Dynamic); the long wait is for a garden not loaded yet. Filmed are the room as
   // it is laid, the withered root in its planter over a dry basin, a tile under the crosshair with its arrows, the same tile
   // in the middle of its turn and at rest, then the water let through: running from tile to tile, reaching the root, the root
-  // coming to life, and the room afterward. A tile fills in a third of a second, so the shots after "solve" lie close.
+  // coming to life (the label over it reads "Withered Root" on dry-root and "Revived Root" on root-green, with the look of
+  // each), and the room afterward. A tile fills in a third of a second, so the shots after "solve" lie close.
   "output": "visual/garden-channels",
   "steps": [
     { "op": "wait", "seconds": 8 },

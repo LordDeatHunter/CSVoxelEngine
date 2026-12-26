@@ -580,6 +580,10 @@ public sealed class BlockDefinition
     /// stage's model (the block's icon and the shared defaults come from it).</summary>
     public JsonElement[]? Stages { get; set; }
 
+    /// <summary>What the look-at label calls the block in each of its <see cref="Stages"/>, one name per stage (a withered
+    /// root that is green again). Omitted means <see cref="Name"/> in every stage.</summary>
+    public string[]? StageNames { get; set; }
+
     /// <summary>What a right-click or a scythe takes from a ripe cell (<see cref="HarvestDefinition"/>); needs
     /// <see cref="Stages"/>.</summary>
     public HarvestDefinition? Harvest { get; set; }

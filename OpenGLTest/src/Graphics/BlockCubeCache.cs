@@ -35,6 +35,7 @@ public class BlockCubeCache : IDisposable
     private readonly Dictionary<ushort, Mesh> _surfaceMeshes = new();
     private readonly Dictionary<ushort, Mesh> _lookMeshes = new();
     private readonly Dictionary<(ushort, int), Mesh> _pileMeshes = new();
+    private readonly Dictionary<(ushort, int), Mesh> _stageMeshes = new();
     private Mesh? _colorChip;
     private Mesh? _bead;
     private readonly Mesh?[] _splats = new Mesh?[3];
@@ -132,11 +133,13 @@ public class BlockCubeCache : IDisposable
     /// <summary>
     /// The mesh the look-at label spins for a block in a given state: a branch pile is its
     /// <see cref="BuildBranchPile"/> sticks (one per state-byte count, so the label shows how many the cell
-    /// holds), anything else is <see cref="WholeModel"/> about its visual center, so a shape that does not fill
-    /// its cell (a wall torch, a door) still spins in place.
+    /// holds), a staged block the model of its stage (a root that is green again), anything else is
+    /// <see cref="WholeModel"/> about its visual center, so a shape that does not fill its cell (a wall torch, a door)
+    /// still spins in place.
     /// </summary>
     public Mesh? GetLookAt(ushort blockId, byte state)
     {
+        if (BlockType.ById[blockId] is { StageModels: { } stages }) return GetStage(blockId, stages, state);
         if (BlockType.ById[blockId] is not { Renderer: BlockRenderer.BranchPile } type)
             return GetCentered(blockId);
 
@@ -180,6 +183,16 @@ public class BlockCubeCache : IDisposable
             }
         }
         return (vertices.ToArray(), indices.ToArray());
+    }
+
+    private Mesh GetStage(ushort blockId, BakedModel[] stages, byte state)
+    {
+        var key = (blockId, Math.Min(state, stages.Length - 1));
+        if (_stageMeshes.TryGetValue(key, out var mesh)) return mesh;
+        var quads = stages[key.Item2].Quads;
+        mesh = Primitives.CreateBlockModel(_gl, quads, 1f, SidewaysMiddle(quads) with { Y = 0.5f });
+        _stageMeshes[key] = mesh;
+        return mesh;
     }
 
     // Get's mesh when the block already sits in the middle of its cell, else its own about the visual center
@@ -396,6 +409,9 @@ public class BlockCubeCache : IDisposable
         foreach (var mesh in _pileMeshes.Values)
             mesh.Dispose();
         _pileMeshes.Clear();
+        foreach (var mesh in _stageMeshes.Values)
+            mesh.Dispose();
+        _stageMeshes.Clear();
         foreach (var mesh in _surfaceMeshes.Values)
             mesh.Dispose();
         _surfaceMeshes.Clear();

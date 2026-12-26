@@ -5,6 +5,7 @@
   "name": "Petrified Key",
   "model": "block/garden_petrified_key",
   "stages": [ "block/garden_petrified_key", "block/garden_key_pedestal" ],
+  "stageNames": [ "Petrified Key", "Bare Key Pedestal" ],
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 },

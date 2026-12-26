@@ -280,6 +280,7 @@ internal static class BlockLoader
             SupportKin = BlockFieldRules.ParseSupportKin(definition, support.NeedsSupport, path),
             RandomTick = BlockFieldRules.ParseRandomTick(definition, supportAbove, path),
             StageCount = stageCount,
+            StageNames = StageFieldRules.ParseStageNames(definition, stageCount, path),
             Harvest = StageFieldRules.ParseHarvest(definition, stageCount, path),
             HasHorizontalFacing = horizontalFacing,
             FacingFromLook = facingFromLook,

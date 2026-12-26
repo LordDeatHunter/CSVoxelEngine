@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.UI.Hud;
 /// <summary>
 /// The look-at label's rules (<see cref="LookLabel"/>): a block reads as "Unknown" until its item
 /// has been obtained or the block studied, a block with no item is always known, creative mode always knows everything,
+/// a staged block is named for the stage its cell is in,
 /// the name is flagged red only when the held item cannot mine the block, and the label's
 /// top-of-screen placement (<see cref="TopStripRenderer.LookLabelTop"/>) sits below the compass or clock
 /// strip while one is equipped.
@@ -63,6 +64,17 @@ public sealed class LookLabelTests
         Assert.False(BlockType.ById[pebble]!.HasItem);
         var state = LookLabel.For(pebble, creative: false, _ => false, held: null);
         Assert.True(state.Known);
+    }
+
+    [Fact]
+    public void APuzzlePieceIsNamedForWhatBecameOfIt()
+    {
+        // The label reads the cell's own state, so a reload and a client that joins later say the same
+        string NameOf(string block, byte state) =>
+            LookLabel.For(Block(block), creative: false, _ => false, held: null, state).Text;
+
+        foreach (var piece in new[] { "garden_withered_root", "garden_petrified_key" })
+            Assert.NotEqual(NameOf(piece, 0), NameOf(piece, 1));
     }
 
     [Fact]
