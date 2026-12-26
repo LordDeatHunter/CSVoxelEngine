@@ -72,7 +72,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   TestContent (the headless content load, and
                                #   SwapIn/RestoreReal for the registry-swap tests), SyntheticContentRoot (a
                                #   temp asset root with N extra stone copies, so ids pass 255), TestInventory (a pre-stocked Inventory),
-                               #   DropListExtensions (a drop list read as the items in its piles),
+                               #   DropListExtensions (a drop list read as the items in its piles), RecordingArcanaOutlet (what the arcana works drop),
                                #   TestProcessQos (opts the test process out of Windows' background throttling, which starved chunk generation),
                                #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
                                #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, StillMob, TestGardens (real and made-up Lost Gardens), SkyZoneFinder (sky zones under the seed),
@@ -224,7 +224,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the frost mobs' attacks, missiles, cold and hits reaching a client (FrostLandsServerTests),
                                #   movement and intent rules, operators, the loopback GameServer and the server-mode World
                                #   (a client's volcano or pyramid map read, marked and spent on the server: MapServerTests;
-                               #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
+                               #   a remote player feeding and stirring an alembic, mirrored with the orb table, and presses on its screen judged: ArcanaWorksServerTests;
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
                                #   a gift in a garden statue's hands reaching the others and a late joiner: StatueServerTests;
                                #   clients solving a Lost Garden's flowers, channels and path, everybody told: GardenPuzzleServerTests;
@@ -322,8 +322,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Dens/                      # the living den: hatching, trampled and nearby sac bursts, the broodmother's rise,
                                #   cooldown and its save, the den's spider spawns, the webshot bow's temporary webs
     Arcana/                    # the arcana works: the glass's layers, its stir (fuse, cancel, torn: GasColumnTests), an alembic
-                               #   placed for real smelting only while steamed, its pause when full, a gas pipe carrying only the
-                               #   table's aspect with nothing made or lost, a partial orb out and back, the save (ArcanaWorksWorldTests)
+                               #   placed for real smelting only while steamed, its pause when full, the save (ArcanaWorksWorldTests); the orb table: one
+                               #   press one orb, run dry and gone on with, into a pipe or popped out, nothing made or lost
+                               #   (OrbTableWorldTests); ArcanaWorksRig (both standing in a live world)
     Leatherwork/               # the tanning vat: water, bark and batch rules, the pause, the finish, collect, sweep, save, wire
     WorkStations/              # the work station on the anvil and the fleshing beam: stack, offer, pick or auto-pick, hits,
                                #   a result waiting for its collect item, sweep, save, wire; the pool station (PoolStationTests)
@@ -368,6 +369,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   may tell at each stage
     Circle/                    # the circle screen: the draft's rules and the bind question, layout hit-tests on every
                                #   canvas, the note (missing iff a bind is refused, a hint that gives nothing away)
+    OrbTable/                  # the orb table's screen: layout hit-tests on every canvas, pick order, INFUSE's reasons, the shelf
     Waystone/                  # the waystone screen's page rules, rows and layout hit-tests
     QuestBookLayoutTests.cs    # the quest book's zoom about the pointer, drag-to-pan and visible-only hit test
     QuestTrackerTests.cs       # equipping replaces, locked quests refuse, completion unequips
@@ -516,6 +518,8 @@ tools/                                # asset generators: models, animation clip
                                       #   in USER_TODO.md)
   generate-circle-screen-art.py       # placeholder circle screen art (table, staff slot, closed place) in the spell
                                       #   dial's and the Codex Arcana's palettes; USER_TODO.md; --check
+  generate-orb-table-screen-art.py    # placeholder orb table screen art (table, gas and orb wells) in the circle screen's
+                                      #   palette; USER_TODO.md; --check
   generate-codex-arcana-art.py        # the held Codex Arcana's model and skin, its page texture and the menu's book art, in the
                                       #   hand-drawn sprite's palette (never the sprite itself)
   generate-goblin-clips.py            # generates both goblin rigs, pixel skins and animation clips

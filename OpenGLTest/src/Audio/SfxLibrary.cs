@@ -239,6 +239,18 @@ public static class SfxLibrary
     /// <summary>A partial orb's gas let out.</summary>
     public const string OrbVentGroup = "orb_vent";
 
+    /// <summary>An orb table starting to infuse an orb.</summary>
+    public const string OrbInfuseGroup = "orb_infuse";
+
+    /// <summary>Gas bubbling into an orb table's orb.</summary>
+    public const string OrbBubbleGroup = "orb_bubble";
+
+    /// <summary>An orb table's orb filled to the brim.</summary>
+    public const string OrbFullGroup = "orb_full";
+
+    /// <summary>A filled orb hopping off an orb table.</summary>
+    public const string OrbPopGroup = "orb_pop";
+
     /// <summary>Group played when the player equips an item on the hotbar or wears gear.</summary>
     public const string EquipGroup = "equip";
 

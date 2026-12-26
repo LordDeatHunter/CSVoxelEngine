@@ -14,7 +14,7 @@ using VoxelEngine.UI.Circle;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using static VoxelEngine.Rendering.Overlays.ArcaneScreenKit;
 
 namespace VoxelEngine.Rendering.Overlays;
 
@@ -30,51 +30,32 @@ namespace VoxelEngine.Rendering.Overlays;
 internal sealed class CircleScreenRenderer : IDisposable
 {
     private const string Folder = "assets/textures/arcana/circle/";
-    private const float TitlePx = 26f;
-    private const float BodyPx = 18f;
-    private const float SmallPx = 15f;
     private const int ArcSteps = 44;
     // How much of an arc's either end lies under a ring well
     private const float ArcInset = 0.2f;
 
-    // The spell table's slate and brass and the Codex Arcana's paper and ink (tools/generate-circle-screen-art.py)
-    private static readonly Rgba SlateDark = new(34, 36, 49);
-    private static readonly Rgba SlateLight = new(115, 122, 146);
-    private static readonly Rgba Brass = new(158, 120, 82);
-    private static readonly Rgba BrassLight = new(202, 168, 117);
-    private static readonly Rgba TealLight = new(141, 190, 180);
-    private static readonly Rgba Paper = new(0xE0, 0xD6, 0xBA);
-    private static readonly Rgba PaperShade = new(0xC2, 0xBC, 0xAB);
-    private static readonly Rgba Ink = new(0x44, 0x29, 0x23);
-    private static readonly Rgba Faded = new(0x8A, 0x4E, 0x3A);
-    private static readonly Rgba Mark = new(0x90, 0x39, 0xB2);
-    private static readonly Rgba Lack = new(0xA8, 0x2E, 0x2A);
-    private static readonly Rgba Dull = new(96, 98, 112);
-    private static readonly Rgba Broken = new(150, 154, 170);
-    private static readonly Rgba LackBright = new(0xE4, 0x4B, 0x3C);
-    private static readonly Rgba Dim = new(0, 0, 0, 130);
-
     private readonly GL _gl;
     private readonly UIRenderer _ui;
+    private readonly ArcaneScreenKit _kit;
     private readonly uint _table;
     // The slot plaques, widest first (CircleScreenLayout.SlotPlaque)
     private readonly uint[] _slots;
     private readonly uint _closed;
-    private readonly Dictionary<(string Text, int Width, int Px), string[]> _wrapped = new();
-    private readonly List<string> _wrapScratch = [];
-    private readonly Dictionary<int, string> _numbers = new();
     private List<CircleNoteLine> _notes = [];
     private (int View, int Study, int Counts, int Tool, bool Creative) _notesFor = (-1, -1, 0, -1, false);
     private bool _bindable;
     private (int Slot, int Study, StaffComponent Spells, StaffCirclesComponent Circles, string Text) _slotLabel = (-1, -1, default, default, "");
     private (object? Key, int Extra, string Text) _tip;
-    private float _scale = 1f;
-    private Vector2 _canvas;
+
+    private Vector2 Canvas => _ui.ScreenSize;
+
+    private float Scale => _kit.Scale;
 
     internal CircleScreenRenderer(GL gl, UIRenderer ui)
     {
         _gl = gl;
         _ui = ui;
+        _kit = new ArcaneScreenKit(ui);
         _table = TextureLoader.LoadFromFile(gl, Folder + "table.png");
         _slots =
         [
@@ -89,13 +70,8 @@ internal sealed class CircleScreenRenderer : IDisposable
     internal void Draw(CircleScreenView view, Inventory inventory, float time)
     {
         if (_ui.Font == null) return;
-        _canvas = _ui.ScreenSize;
-        _scale = CircleScreenLayout.Scale(_canvas);
-        var table = CircleScreenLayout.Table(_canvas);
-        _ui.DrawRect(_ui.ScreenCenter, _canvas, Dim);
-        _ui.ClearDepthForOverlay();
-        DrawCloseTab();
-        _ui.DrawTexture(table.Center, table.Size, _table);
+        _kit.Begin(CircleScreenLayout.Scale(_ui.ScreenSize), CircleScreenLayout.Table(_ui.ScreenSize), _table,
+            CircleScreenLayout.Close(_ui.ScreenSize));
         if (!HeldStaff.TryGet(inventory, out var staff, out var stack)) return;
 
         var limits = staff.Arcana;
@@ -115,7 +91,7 @@ internal sealed class CircleScreenRenderer : IDisposable
         DrawNote(view, bound);
         _ui.TextShadowed = true;
         if (lifting && _ui.Pointer is { } pointer)
-            DrawOrb(dragged.Orb, pointer, Rgba.White, time);
+            _kit.DrawOrb(dragged.Orb, pointer, Rgba.White, time);
         else
             DrawTip(view, inventory, study, limits, spending);
     }
@@ -125,18 +101,18 @@ internal sealed class CircleScreenRenderer : IDisposable
     private void DrawPack(CircleScreenView view, Inventory inventory, ArcanaStudy study, bool spending)
     {
         using (_ui.UseFont(UiFont.Display))
-            _ui.DrawText("ORBS", CircleScreenLayout.PackHeader(_canvas), Px(BodyPx), BrassLight);
+            _ui.DrawText("ORBS", CircleScreenLayout.PackHeader(Canvas), _kit.Px(BodyPx), BrassLight);
         var pack = view.Pack;
         var baseCount = ArcanaRegistry.Catalog.Base.Count;
         for (var i = 0; i < pack.Count; i++)
         {
             var aspect = pack[i];
-            var cell = CircleScreenLayout.PackCellAt(_canvas, i, baseCount);
-            if (_ui.IsHovered(cell.Center, cell.Size)) Ring(cell.Center, 17f, 20, BrassLight, 1f);
+            var cell = CircleScreenLayout.PackCellAt(Canvas, i, baseCount);
+            if (_ui.IsHovered(cell.Center, cell.Size)) _kit.Ring(cell.Center, 17f, 20, BrassLight, 1f);
             if (!view.Creative && BookAspectNotes.Stage(study, aspect) != AspectStage.Learned)
             {
                 using var _ = _ui.UseFont(UiFont.Display);
-                _ui.DrawTextMiddle("?", cell.Center - new Vector2(0f, _scale), Px(TitlePx), SlateLight.WithAlpha(0.7f));
+                _ui.DrawTextMiddle("?", cell.Center - new Vector2(0f, Scale), _kit.Px(TitlePx), SlateLight.WithAlpha(0.7f));
                 continue;
             }
             var count = view.Creative ? 1 : Carried(inventory, view, aspect, spending);
@@ -144,13 +120,13 @@ internal sealed class CircleScreenRenderer : IDisposable
             {
                 // Learned, none carried: only the aspect's mark, faint
                 if (_ui.AspectIcons.Of(aspect) is var glyph and not 0)
-                    _ui.DrawTexture(cell.Center, new Vector2(16f * _scale), glyph, Rgba.White.WithAlpha(0.4f));
+                    _ui.DrawTexture(cell.Center, new Vector2(16f * Scale), glyph, Rgba.White.WithAlpha(0.4f));
                 continue;
             }
-            DrawOrb(new ArcanaOrb(aspect), cell.Center, Rgba.White, 0f);
+            _kit.DrawOrb(new ArcanaOrb(aspect), cell.Center, Rgba.White, 0f);
             if (view.Creative) continue;
             using (_ui.UseFont(UiFont.Body))
-                _ui.DrawTextMiddle(Number(count), new Vector2(cell.Right - 7f * _scale, cell.Bottom - 7f * _scale), Px(BodyPx), Paper);
+                _ui.DrawTextMiddle(_kit.Number(count), new Vector2(cell.Right - 7f * Scale, cell.Bottom - 7f * Scale), _kit.Px(BodyPx), Paper);
         }
     }
 
@@ -168,8 +144,8 @@ internal sealed class CircleScreenRenderer : IDisposable
 
     private void DrawCircle(CircleScreenView view, StaffArcanaLimits? limits, float time, int liftedFrom, bool lifting)
     {
-        var center = CircleScreenLayout.CircleCenter(_canvas);
-        var radius = CircleScreenLayout.RingRadius(_canvas);
+        var center = CircleScreenLayout.CircleCenter(Canvas);
+        var radius = CircleScreenLayout.RingRadius(Canvas);
         var circle = view.Circle;
         var compiled = CircleCompiler.TryCompile(circle, out var reading, out _);
 
@@ -178,17 +154,17 @@ internal sealed class CircleScreenRenderer : IDisposable
             DrawReactions(reading, center, radius, time);
             DrawSpokes(reading, center, time);
             var heart = ColorOf(reading.Heart.Aspect);
-            Ring(center, 27f, 28, heart.WithAlpha(0.7f), 2f);
+            _kit.Ring(center, 27f, 28, heart.WithAlpha(0.7f), 2f);
             // A run of light turns round the heart
             var turn = (int)(time * 12f) % 28;
             for (var i = 0; i < 4; i++)
-                RingDot(center, 27f, 28, turn + i, Pale(heart), 2f);
+                _kit.RingDot(center, 27f, 28, turn + i, Pale(heart), 2f);
             if (_bindable) DrawReadyTicks(center, heart, time);
         }
 
         for (var place = 0; place < ArcanaConfig.RingPlaces; place++)
         {
-            var rect = CircleScreenLayout.Place(_canvas, place);
+            var rect = CircleScreenLayout.Place(Canvas, place);
             if (!CircleScreenView.IsOpenPlace(place, limits))
             {
                 _ui.DrawTexture(rect.Center, rect.Size, _closed);
@@ -198,14 +174,14 @@ internal sealed class CircleScreenRenderer : IDisposable
             if (circle.Ring[place] is not { } orb || (lifting && liftedFrom == place)) continue;
             var state = compiled ? reading.Places[place] : PlaceState.Empty;
             if (compiled && state != PlaceState.Cancelled && IsTwin(reading, orb.Aspect))
-                Ring(rect.Center, 20f, 16, ColorOf(orb.Aspect).WithAlpha((int)(time * 3f) % 2 == 0 ? 0.95f : 0.35f), 2f);
-            DrawOrb(orb, rect.Center, state == PlaceState.Cancelled || !compiled ? Dull : Rgba.White, time);
+                _kit.Ring(rect.Center, 20f, 16, ColorOf(orb.Aspect).WithAlpha((int)(time * 3f) % 2 == 0 ? 0.95f : 0.35f), 2f);
+            _kit.DrawOrb(orb, rect.Center, state == PlaceState.Cancelled || !compiled ? Dull : Rgba.White, time);
         }
 
-        var heartRect = CircleScreenLayout.Heart(_canvas);
+        var heartRect = CircleScreenLayout.Heart(Canvas);
         DrawWellHover(heartRect, 25f, lifting);
         if (circle.Heart is { } heartOrb && !(lifting && liftedFrom == CirclePlaces.Heart))
-            DrawOrb(heartOrb, heartRect.Center, Rgba.White, time);
+            _kit.DrawOrb(heartOrb, heartRect.Center, Rgba.White, time);
     }
 
     // The arcs between ring neighbors: a fusion glows in the fused color, a cancel is broken and gray
@@ -228,26 +204,26 @@ internal sealed class CircleScreenRenderer : IDisposable
                     // Light runs from both orbs toward the middle, where the new aspect forms
                     var toward = 1f - MathF.Abs(2f * along - 1f);
                     var lit = MathF.Abs(toward - wave) < 0.12f;
-                    Dot(at, 5f, color.WithAlpha(lit ? 0.55f : 0.25f));
-                    Dot(at, 3f, lit ? Pale(color) : color);
+                    _kit.Dot(at, 5f, color.WithAlpha(lit ? 0.55f : 0.25f));
+                    _kit.Dot(at, 3f, lit ? Pale(color) : color);
                 }
                 var beat = (int)(time * 4f) % 2;
-                _ui.DrawRect(Snap(middle), new Vector2((22f + 2f * beat) * _scale), color);
-                _ui.DrawRect(Snap(middle), new Vector2(20f * _scale), SlateDark);
+                _ui.DrawRect(_kit.Snap(middle), new Vector2((22f + 2f * beat) * Scale), color);
+                _ui.DrawRect(_kit.Snap(middle), new Vector2(20f * Scale), SlateDark);
                 if (_ui.AspectIcons.Of(result) is var glyph and not 0)
-                    _ui.DrawTexture(Snap(middle), new Vector2(16f * _scale), glyph);
+                    _ui.DrawTexture(_kit.Snap(middle), new Vector2(16f * Scale), glyph);
                 continue;
             }
             for (var step = 0; step <= ArcSteps; step++)
             {
                 if (!OnArc(step, out var along) || MathF.Abs(along - 0.5f) < 0.2f || step / 2 % 2 == 1) continue;
-                Dot(center + CircleScreenLayout.PlaceDirection(start + step / (float)ArcSteps) * radius, 3f, Broken);
+                _kit.Dot(center + CircleScreenLayout.PlaceDirection(start + step / (float)ArcSteps) * radius, 3f, Broken);
             }
             // The break: a cross where the two met
             for (var i = -2; i <= 2; i++)
             {
-                Dot(middle + new Vector2(i, i) * 3f * _scale, 3f, LackBright);
-                Dot(middle + new Vector2(i, -i) * 3f * _scale, 3f, LackBright);
+                _kit.Dot(middle + new Vector2(i, i) * 3f * Scale, 3f, LackBright);
+                _kit.Dot(middle + new Vector2(i, -i) * 3f * Scale, 3f, LackBright);
             }
         }
     }
@@ -273,15 +249,15 @@ internal sealed class CircleScreenRenderer : IDisposable
             var direction = CircleScreenLayout.PlaceDirection(place);
             for (var i = 0; i < dots; i++)
             {
-                var at = center + direction * ((28f + i * 4f) * _scale);
+                var at = center + direction * ((28f + i * 4f) * Scale);
                 if (i == running)
                 {
-                    Dot(at, 4f, color.WithAlpha(0.5f));
-                    Dot(at, 2f, Pale(color));
+                    _kit.Dot(at, 4f, color.WithAlpha(0.5f));
+                    _kit.Dot(at, 2f, Pale(color));
                 }
                 else
                 {
-                    Dot(at, 2f, color.WithAlpha(0.75f));
+                    _kit.Dot(at, 2f, color.WithAlpha(0.75f));
                 }
             }
         }
@@ -295,13 +271,13 @@ internal sealed class CircleScreenRenderer : IDisposable
         for (var i = turn; i < ticks; i += 4)
         {
             var angle = i * MathF.Tau / ticks;
-            Dot(center + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * (96f * _scale), 2f, color);
+            _kit.Dot(center + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * (96f * Scale), 2f, color);
         }
     }
 
     private void DrawWellHover(UiRect rect, float radius, bool lifting)
     {
-        if (_ui.IsHovered(rect.Center, rect.Size)) Ring(rect.Center, radius, 28, lifting ? TealLight : BrassLight, 2f);
+        if (_ui.IsHovered(rect.Center, rect.Size)) _kit.Ring(rect.Center, radius, 28, lifting ? TealLight : BrassLight, 2f);
     }
 
     private static ArcanaAspect? FusedInto(SpellReading reading, int place)
@@ -330,26 +306,26 @@ internal sealed class CircleScreenRenderer : IDisposable
         var plaque = _slots[CircleScreenLayout.SlotPlaque(staff.Slots)];
         for (var slot = 0; slot < staff.Slots; slot++)
         {
-            var rect = CircleScreenLayout.Slot(_canvas, slot, staff.Slots);
+            var rect = CircleScreenLayout.Slot(Canvas, slot, staff.Slots);
             var holdsCircles = staff.Arcana?.HasSlot(slot) == true;
             _ui.DrawTexture(rect.Center, rect.Size, plaque, holdsCircles || spells.IsBound(slot) ? Rgba.White : Rgba.Gray(0.55f));
-            var well = new Vector2(rect.Center.X, rect.Top + 24f * _scale);
+            var well = new Vector2(rect.Center.X, rect.Top + 24f * Scale);
             if (circles.CircleAt(slot) is { Heart: { } heart })
             {
-                DrawOrb(heart, well, Rgba.White, 0f);
+                _kit.DrawOrb(heart, well, Rgba.White, 0f);
             }
             else if (spells.IsBound(slot))
             {
                 using var _ = _ui.UseFont(UiFont.Body);
-                _ui.DrawTextMiddle("rune", well, Px(SmallPx), BrassLight);
+                _ui.DrawTextMiddle("rune", well, _kit.Px(SmallPx), BrassLight);
             }
             using (_ui.UseFont(UiFont.Display))
-                _ui.DrawTextMiddle(Number(slot + 1), new Vector2(rect.Center.X, rect.Bottom - 9f * _scale), Px(BodyPx),
+                _ui.DrawTextMiddle(_kit.Number(slot + 1), new Vector2(rect.Center.X, rect.Bottom - 9f * Scale), _kit.Px(BodyPx),
                     slot == view.Slot ? TealLight : BrassLight);
             if (slot == view.Slot)
-                _ui.DrawBorder(rect.Center, rect.Size + new Vector2(4f * _scale), 2f * _scale, TealLight);
+                _ui.DrawBorder(rect.Center, rect.Size + new Vector2(4f * Scale), 2f * Scale, TealLight);
             else if (_ui.IsHovered(rect.Center, rect.Size))
-                _ui.DrawBorder(rect.Center, rect.Size + new Vector2(2f * _scale), _scale, BrassLight);
+                _ui.DrawBorder(rect.Center, rect.Size + new Vector2(2f * Scale), Scale, BrassLight);
         }
 
         if (_slotLabel.Slot != view.Slot || _slotLabel.Study != study.Version || !_slotLabel.Spells.Equals(spells)
@@ -361,10 +337,10 @@ internal sealed class CircleScreenRenderer : IDisposable
                 : holds;
             _slotLabel = (view.Slot, study.Version, spells, circles, $"Slot {view.Slot + 1}: {text}");
         }
-        var label = CircleScreenLayout.SlotLabel(_canvas);
+        var label = CircleScreenLayout.SlotLabel(Canvas);
         using (_ui.UseFont(UiFont.Body))
         {
-            var line = _ui.FitLine(_slotLabel.Text, Px(BodyPx), label.Size.X);
+            var line = _ui.FitLine(_slotLabel.Text, _kit.Px(BodyPx), label.Size.X);
             _ui.DrawTextMiddle(line.Text, label.Center, line.Scale, Paper);
         }
     }
@@ -387,15 +363,15 @@ internal sealed class CircleScreenRenderer : IDisposable
 
     private void DrawNote(CircleScreenView view, SpellCircle? bound)
     {
-        var page = CircleScreenLayout.Note(_canvas);
-        var bind = CircleScreenLayout.Bind(_canvas);
+        var page = CircleScreenLayout.Note(Canvas);
+        var bind = CircleScreenLayout.Bind(Canvas);
         // The notice sits over the buttons; the note above it gives way when both would not fit
         var floor = page.Bottom;
         if (view.Notice is { } notice)
         {
-            var height = MeasureWrapped(notice, page.Size.X, SmallPx);
-            floor -= height + 4f * _scale;
-            Wrapped(notice, page.Left, floor + 2f * _scale, page.Size.X, SmallPx, view.Confirming ? Lack : Mark);
+            var height = _kit.MeasureWrapped(notice, page.Size.X, SmallPx);
+            floor -= height + 4f * Scale;
+            _kit.Wrapped(notice, page.Left, floor + 2f * Scale, page.Size.X, SmallPx, view.Confirming ? Lack : Mark);
         }
         // The lesser remarks go first when the page is too short for everything
         var dropFaint = NoteHeight() > floor - page.Top;
@@ -408,71 +384,51 @@ internal sealed class CircleScreenRenderer : IDisposable
         }
 
         var unchanged = view.Circle.Equals(bound);
-        DrawButton(bind, view.Confirming ? "REPLACE" : unchanged && bound != null ? "BOUND" : "BIND",
+        _kit.DrawButton(bind, view.Confirming ? "REPLACE" : unchanged && bound != null ? "BOUND" : "BIND",
             _bindable && !unchanged, view.Confirming);
-        DrawButton(CircleScreenLayout.Clear(_canvas), "CLEAR", true, false);
+        _kit.DrawButton(CircleScreenLayout.Clear(Canvas), "CLEAR", true, false);
     }
 
     private float DrawLine(CircleNoteLine line, UiRect page, float top)
     {
-        var k = _scale / 3f;
+        var k = Scale / 3f;
         switch (line.Style)
         {
             case CircleNoteStyle.Title:
                 // A long name takes a second line instead of losing its end
-                return Wrapped(line.Text, page.Left, top, page.Size.X, TitlePx, Ink) + 2f * k;
+                return _kit.Wrapped(line.Text, page.Left, top, page.Size.X, TitlePx, Ink) + 2f * k;
             case CircleNoteStyle.Missing:
-                return Wrapped("- " + line.Text, page.Left, top, page.Size.X, BodyPx, Lack) + 4f * k;
+                return _kit.Wrapped("- " + line.Text, page.Left, top, page.Size.X, BodyPx, Lack) + 4f * k;
             case CircleNoteStyle.Warning:
-                return Wrapped(line.Text, page.Left, top, page.Size.X, BodyPx, Mark) + 6f * k;
+                return _kit.Wrapped(line.Text, page.Left, top, page.Size.X, BodyPx, Mark) + 6f * k;
             case CircleNoteStyle.Faint:
-                return Wrapped(line.Text, page.Left, top, page.Size.X, SmallPx, Faded) + 5f * k;
+                return _kit.Wrapped(line.Text, page.Left, top, page.Size.X, SmallPx, Faded) + 5f * k;
             case CircleNoteStyle.Stat:
-                return Wrapped(line.Text, page.Left, top, page.Size.X, BodyPx, Ink) + 2f * k;
+                return _kit.Wrapped(line.Text, page.Left, top, page.Size.X, BodyPx, Ink) + 2f * k;
             default:
-                return Wrapped(line.Text, page.Left, top, page.Size.X, BodyPx, Ink) + 6f * k;
+                return _kit.Wrapped(line.Text, page.Left, top, page.Size.X, BodyPx, Ink) + 6f * k;
         }
     }
 
     // The note's height as DrawLine lays it out
     private float NoteHeight()
     {
-        var k = _scale / 3f;
-        var width = CircleScreenLayout.Note(_canvas).Size.X;
+        var k = Scale / 3f;
+        var width = CircleScreenLayout.Note(Canvas).Size.X;
         var height = 0f;
         foreach (var line in _notes)
         {
             height += line.Style switch
             {
-                CircleNoteStyle.Title => MeasureWrapped(line.Text, width, TitlePx) + 2f * k,
-                CircleNoteStyle.Missing => MeasureWrapped("- " + line.Text, width, BodyPx) + 4f * k,
-                CircleNoteStyle.Warning => MeasureWrapped(line.Text, width, BodyPx) + 6f * k,
-                CircleNoteStyle.Faint => MeasureWrapped(line.Text, width, SmallPx) + 5f * k,
-                CircleNoteStyle.Stat => MeasureWrapped(line.Text, width, BodyPx) + 2f * k,
-                _ => MeasureWrapped(line.Text, width, BodyPx) + 6f * k,
+                CircleNoteStyle.Title => _kit.MeasureWrapped(line.Text, width, TitlePx) + 2f * k,
+                CircleNoteStyle.Missing => _kit.MeasureWrapped("- " + line.Text, width, BodyPx) + 4f * k,
+                CircleNoteStyle.Warning => _kit.MeasureWrapped(line.Text, width, BodyPx) + 6f * k,
+                CircleNoteStyle.Faint => _kit.MeasureWrapped(line.Text, width, SmallPx) + 5f * k,
+                CircleNoteStyle.Stat => _kit.MeasureWrapped(line.Text, width, BodyPx) + 2f * k,
+                _ => _kit.MeasureWrapped(line.Text, width, BodyPx) + 6f * k,
             };
         }
         return height;
-    }
-
-    private void DrawButton(UiRect rect, string label, bool enabled, bool urgent)
-    {
-        var hovered = enabled && _ui.IsHovered(rect.Center, rect.Size);
-        _ui.DrawRect(rect.Center, rect.Size, urgent ? Lack : hovered ? Mark : enabled ? Ink : Faded);
-        _ui.DrawRect(rect.Center, rect.Size - new Vector2(4f * _scale), enabled ? Paper : PaperShade);
-        using var _ = _ui.UseFont(UiFont.Display);
-        var line = _ui.FitLine(label, Px(BodyPx), rect.Size.X - 8f * _scale);
-        _ui.DrawTextMiddle(line.Text, rect.Center - new Vector2(0f, _scale * 0.5f), line.Scale, enabled ? Ink : Faded);
-    }
-
-    private void DrawCloseTab()
-    {
-        var rect = CircleScreenLayout.Close(_canvas);
-        _ui.DrawRect(rect.Center, rect.Size, SlateDark);
-        _ui.DrawRect(rect.Center + new Vector2(0f, _scale), rect.Size - new Vector2(4f * _scale, 2f * _scale),
-            _ui.IsHovered(rect.Center, rect.Size) ? BrassLight : Brass);
-        using var _ = _ui.UseFont(UiFont.Display);
-        _ui.DrawTextMiddle("CLOSE", rect.Center, Px(BodyPx), SlateDark);
     }
 
     // ---- the line under the pointer
@@ -480,7 +436,7 @@ internal sealed class CircleScreenRenderer : IDisposable
     private void DrawTip(CircleScreenView view, Inventory inventory, ArcanaStudy study, StaffArcanaLimits? limits, bool spending)
     {
         if (_ui.Pointer is not { } pointer) return;
-        var hit = CircleScreenLayout.HitAt(pointer, _canvas, view.Pack.Count, ArcanaRegistry.Catalog.Base.Count, 0);
+        var hit = CircleScreenLayout.HitAt(pointer, Canvas, view.Pack.Count, ArcanaRegistry.Catalog.Base.Count, 0);
         string? text = null;
         if (hit.Kind == CircleScreenHitKind.Orb)
         {
@@ -507,91 +463,7 @@ internal sealed class CircleScreenRenderer : IDisposable
         }
         if (text == null) return;
 
-        using var _ = _ui.UseFont(UiFont.Body);
-        var scale = Px(BodyPx);
-        var size = new Vector2(_ui.MeasureTextWidth(text, scale) + 8f * _scale, 10f * _scale);
-        var center = pointer + new Vector2(size.X * 0.5f + 6f * _scale, -8f * _scale);
-        center.X = MathF.Min(center.X, _canvas.X - size.X * 0.5f - 2f * _scale);
-        _ui.DrawRect(center, size + new Vector2(2f * _scale), Brass);
-        _ui.DrawRect(center, size, SlateDark);
-        _ui.DrawTextMiddle(text, center, scale, Paper);
-    }
-
-    // ---- primitives
-
-    // An orb as its item's own sprite, one texel to an art texel
-    private void DrawOrb(ArcanaOrb orb, Vector2 center, Rgba tint, float time)
-    {
-        var size = CircleScreenLayout.Orb * _scale;
-        if (InventoryOrbLedger.IdOf(OrbItem.Filled(orb)) is { } id)
-            _ui.DrawIdIcon(Snap(center), size, id, 0f, time, tint);
-        else if (_ui.AspectIcons.Of(orb.Aspect) is var glyph and not 0)
-            _ui.DrawTexture(Snap(center), new Vector2(16f * _scale), glyph, tint);
-    }
-
-    private void Dot(Vector2 at, float texels, Rgba color) => _ui.DrawRect(Snap(at), new Vector2(texels * _scale), color);
-
-    private void Ring(Vector2 center, float radiusTexels, int dots, Rgba color, float texels)
-    {
-        for (var i = 0; i < dots; i++) RingDot(center, radiusTexels, dots, i, color, texels);
-    }
-
-    private void RingDot(Vector2 center, float radiusTexels, int dots, int index, Rgba color, float texels)
-    {
-        var angle = index * MathF.Tau / dots;
-        Dot(center + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * (radiusTexels * _scale), texels, color);
-    }
-
-    private Vector2 Snap(Vector2 point) => new(MathF.Round(point.X / _scale) * _scale, MathF.Round(point.Y / _scale) * _scale);
-
-    private static Rgba ColorOf(ArcanaAspect aspect) => Rgba.FromFloat(aspect.ColorSrgb.X, aspect.ColorSrgb.Y, aspect.ColorSrgb.Z);
-
-    // A color's light: halfway to white, never white itself
-    private static Rgba Pale(Rgba color) => Rgba.Lerp(color, Rgba.White, 0.55f);
-
-    // Text sizes are given for the reference three canvas units per texel and grow with the art
-    private float Px(float px) => _ui.CountScale * px / TextSize.Body * (_scale / 3f);
-
-    private string Number(int value)
-    {
-        if (!_numbers.TryGetValue(value, out var text)) _numbers[value] = text = value.ToString();
-        return text;
-    }
-
-    private string[] Lines(string text, float width, float px)
-    {
-        var key = (text, (int)width, (int)px);
-        if (_wrapped.TryGetValue(key, out var lines)) return lines;
-        if (_wrapped.Count > 256) _wrapped.Clear();
-        _wrapScratch.Clear();
-        using (_ui.UseFont(FontFor(px)))
-        {
-            var scale = Px(px);
-            TextWrap.Wrap(text, width, line => _ui.MeasureTextWidth(line.ToString(), scale), _wrapScratch);
-        }
-        return _wrapped[key] = [.. _wrapScratch];
-    }
-
-    private float MeasureWrapped(string text, float width, float px) => Lines(text, width, px).Length * LineHeight(px);
-
-    // One wrapped line's height; the display font's tall letters need more air between lines
-    private float LineHeight(float px) => (px + (px >= TitlePx ? 13f : 6f)) * (_scale / 3f);
-
-    // The title size is set in the display font, everything smaller in the body font
-    private static UiFont FontFor(float px) => px >= TitlePx ? UiFont.Display : UiFont.Body;
-
-    // Text wrapped to a width; returns the y below its last line
-    private float Wrapped(string text, float left, float top, float width, float px, Rgba color)
-    {
-        var lines = Lines(text, width, px);
-        using var _ = _ui.UseFont(FontFor(px));
-        var scale = Px(px);
-        foreach (var line in lines)
-        {
-            _ui.DrawText(line, new Vector2(left, top), scale, color);
-            top += LineHeight(px);
-        }
-        return top;
+        _kit.DrawTip(text, pointer);
     }
 
     public void Dispose()

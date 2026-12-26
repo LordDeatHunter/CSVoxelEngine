@@ -1816,7 +1816,7 @@ public class World
         Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines, _dropManager);
         FluidPipes.Update((float)deltaTime, _chunkManager, _smithing.Vats, ((IItemUseWorld)ItemUse).ScoopFluidCell,
             ((IItemUseWorld)ItemUse).PourFluidCell);
-        Works.Update((float)deltaTime, _chunkManager, SteamAtAlembic, _dropManager.Spawn, (stack, at) => _dropManager.SpawnInstance(stack, at));
+        Works.Update((float)deltaTime, _chunkManager, SteamAtAlembic, Interactions.Arcana.Outlet);
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);
         IngotPiles.Update(_chunkManager, _dropManager);
         Signs.Update(_chunkManager);

@@ -35,6 +35,10 @@ OpenGLTest/
                                #   DONE or Escape writes the sign (sent as SignWrite when connected)
       AmountMenuInput.cs       # the "how many?" popup's input (built by InventoryPanelInput): opened by a ctrl-click on a chest or
                                #   inventory row or Ctrl+Q, its slider, wheel, keys and buttons, the confirmed chest move or throw
+      AmountMenuControl.cs     # the mouse and keys every "how many?" popup shares: slider, wheel, buttons, digits, confirm
+      OrbTableInput.cs         # the orb table's screen input (built by GameplayInput): opens on its right-click, each press one
+                               #   OrbTableMove, applied or sent as an OrbTable intent; closes when the table is gone or far
+      OrbTableAmountInput.cs   # that screen's "how many?" popup: orbs put on or taken off
       ChestFilterInput.cs      # the magnifying glass's chest search input (built by GameplayInput): CONFIRM, CLEAR, Enter
       SideConfigInput.cs       # the wrench's side configuration input (built by GameplayInput): open on a wrench's right-click,
                                #   role and LINKED/CUT clicks applied (and sent as a SideConfig intent when connected), closes
@@ -436,7 +440,7 @@ OpenGLTest/
       BookConfig.cs            # the Codex Arcana: scan and short-click seconds, the undo pace, mob reach and server slack, the
                                #   moments' thresholds, the page's ink share, turn, burst and corner timings
       ArcanaWorksConfig.cs     # the arcana works: glass capacity, smelt time, input cap, gas transfer pace and units, the
-                               #   orb table's caps, the stir's swirl, the drawn gas's ease
+                               #   orb table's caps, its infusion's grace and bubbles, the stir's swirl, the drawn gas's ease
       MachineMotionConfig.cs   # the machines' moving parts: the hammer, stamp, bellows and press strokes' shares, the catch-up limits
       MachineConfig.cs         # the powered machines: a machine's input cap, a mechanical bellows' stroke pace and press
       OutpostConfig.cs         # the abandoned outposts: cell and chance, hall size and cover, props, huts, gallery

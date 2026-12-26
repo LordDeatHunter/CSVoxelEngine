@@ -1,0 +1,222 @@
+{
+  "name": "orb_bubble_3",
+  "seed": 1005,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "blip0",
+      "source": {
+        "type": "osc",
+        "shape": "sine",
+        "hz": {
+          "env": [
+            [
+              0,
+              470
+            ],
+            [
+              70,
+              800
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "gain_db": 0,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            85,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "blip1",
+      "source": {
+        "type": "osc",
+        "shape": "sine",
+        "hz": {
+          "env": [
+            [
+              0,
+              330
+            ],
+            [
+              70,
+              620
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "gain_db": -2,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            85,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 105
+    },
+    {
+      "id": "blip2",
+      "source": {
+        "type": "osc",
+        "shape": "sine",
+        "hz": {
+          "env": [
+            [
+              0,
+              470
+            ],
+            [
+              70,
+              710
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "gain_db": 0,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            85,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 235
+    },
+    {
+      "id": "blip3",
+      "source": {
+        "type": "osc",
+        "shape": "sine",
+        "hz": {
+          "env": [
+            [
+              0,
+              330
+            ],
+            [
+              70,
+              800
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "gain_db": -2,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            85,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 365
+    },
+    {
+      "id": "hiss",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -14,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2400.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            120,
+            1
+          ],
+          [
+            460,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "lowpass",
+        "hz": 3400,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.16,
+        "decay_ms": 260,
+        "mix": 0.08,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -26,
+      "peak_db": -1
+    }
+  }
+}

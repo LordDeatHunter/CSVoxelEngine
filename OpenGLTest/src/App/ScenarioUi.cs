@@ -29,7 +29,7 @@ namespace VoxelEngine.App;
 /// </summary>
 internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arcanaInput, WaystoneInput waystoneInput,
     ForgeInput forgeInput, ChatInput chatInput, QuestBookInput questBook, MapInput map, SideConfigInput sideConfig,
-    FishingInput fishing, BookInput book, ScenarioMenus menus)
+    OrbTableInput orbTable, FishingInput fishing, BookInput book, ScenarioMenus menus)
     : IScenarioUi
 {
     public void Menu(string page, bool sample, string? backdrop, string? tab, float? progress) =>
@@ -369,6 +369,49 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         }
         // The input's per-frame check (the wrench, the reach) runs in GameplayInput, which a scenario bypasses
         sideConfig.Update(world);
+    }
+
+    public void OrbTable(string action, Vector3? cell, string? name, int count)
+    {
+        var world = RequirePlaying("orbtable");
+        if (action == "open") orbTable.Open(world, cell!.Value);
+        if (!orbTable.IsOpen)
+            throw new InvalidOperationException(action == "open" ? $"{cell} is no orb table in reach." : "no orb table's screen is open.");
+        var view = orbTable.View;
+        switch (action)
+        {
+            case "pick":
+                var aspect = name == null ? null
+                    : ArcanaRegistry.TryGet(name) ?? throw new InvalidOperationException($"there is no aspect {name}.");
+                orbTable.Do(world, OrbTableMove.Pick(aspect));
+                break;
+            case "infuse":
+                if (!view.InfuseReady) throw new InvalidOperationException($"the table cannot infuse: {view.Status}");
+                orbTable.Do(world, OrbTableMove.Infuse(count != 0));
+                break;
+            case "put":
+                if (view.Carried.Count == 0) throw new InvalidOperationException("no orb the table fills is carried.");
+                var carried = view.Carried[0];
+                orbTable.Do(world, carried.InstanceId != 0
+                    ? OrbTableMove.PutPartial(carried.InstanceId)
+                    : OrbTableMove.PutEmpties(carried.Id, count));
+                break;
+            case "take":
+                orbTable.Do(world, name switch
+                {
+                    "partial" => OrbTableMove.TakePartial(),
+                    "filled" when view.Filled.Count > 0 => OrbTableMove.TakeFilled(view.Filled[0].Id, count),
+                    "empties" => OrbTableMove.TakeEmpties(count),
+                    _ => throw new InvalidOperationException("no filled orb waits on the table."),
+                });
+                break;
+            case "ask":
+                orbTable.Amount.Open(AmountPurpose.Take, view.Empties, panelInput.ScriptedPointer ?? Vector2.Zero);
+                break;
+            case "close":
+                orbTable.Close();
+                break;
+        }
     }
 
     public void Forge(string action, Vector3? cell, int card)

@@ -26,6 +26,7 @@ public sealed class PipedSteamWorldTests : IDisposable
     private readonly (int X, int Y, int Z) _firstPipe;
     private readonly (int X, int Y, int Z) _lastPipe;
     private readonly (int X, int Y, int Z) _alembic;
+    private readonly RecordingArcanaOutlet _outlet;
 
     // A lit boiler at (3, top + 1, 2) with water on its west side; three gas pipes from its upper east side to an
     // alembic's glass
@@ -34,6 +35,7 @@ public sealed class PipedSteamWorldTests : IDisposable
         TestContent.EnsureLoaded();
         WorldSeed.Apply(WorldSeed.Default);
         _world = new SupportTestWorld();
+        _outlet = new RecordingArcanaOutlet(_world.World.Pipes.Ports);
         _anchor = new Vector3(3, _world.Top + 1, 2);
         _world.Load(9, _world.Top + 3, 6);
         var boiler = ContentRegistry.RequireBlock("boiler");
@@ -70,7 +72,7 @@ public sealed class PipedSteamWorldTests : IDisposable
     // One tick of the works, and how near steam the alembic was in it
     private SteamReach Tick(float seconds = 0.05f)
     {
-        Works.Update(seconds, _world.Manager, _world.World.SteamAtAlembic, (_, _, _) => { }, (_, _) => { });
+        Works.Update(seconds, _world.Manager, _world.World.SteamAtAlembic, _outlet);
         return Works.Alembics.StateAt(_alembic)!.Steam;
     }
 

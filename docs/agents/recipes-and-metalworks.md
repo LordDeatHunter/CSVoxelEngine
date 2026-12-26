@@ -846,7 +846,7 @@ rules, after tracking a station nobody touched yet (`BlockInteractions.TrackStat
 **port** (`SideRoles.PortOf`, `AutoPort` by default): a delivering end puts an item into that in-port, or on auto into
 the first in-port that takes it (so fuel finds a kiln's hearth and ore a bloomery's charge); a pulling end takes
 everything waiting at that out-port, or on auto at each out-port in turn, hands it on, and what no end takes falls out
-on top of the station, like a machine's output. **Output** (`StationPort.Product`) is the port of the stations that
+on top of the station, like a machine's output (an orb table's Filled orbs stay on it, `StationPorts.PutBack`). **Output** (`StationPort.Product`) is the port of the stations that
 throw their product out the moment it is made instead of holding it: a quern's crush (hand turned or shaft driven), a
 work station's finished work (by hand, or a trip hammer's stroke through `BlockInteractions.WorkStationHit`; work whose
 recipe names a `collectWith` hand still waits on the station) and a stump's split. They all go through one helper,

@@ -113,12 +113,12 @@ public sealed class AlembicManager
     }
 
     /// <summary>
-    /// One authoritative frame: an alembic whose lower block is gone drops what waited to smelt (through
-    /// <paramref name="drop"/>, an id, where and how many; its gas escapes) and is forgotten, one in an unloaded chunk is left alone, and every other
+    /// One authoritative frame: an alembic whose lower block is gone drops what waited to smelt
+    /// (its gas escapes) and is forgotten, one in an unloaded chunk is left alone, and every other
     /// smelts while <paramref name="steam"/> says steam reaches it and its glass has room for the unit's gas.
     /// </summary>
     public void Update(float deltaTime, ChunkManager chunks, Func<(int X, int Y, int Z), SteamReach> steam,
-        Action<ushort, Vector3, int> drop)
+        IArcanaWorksOutlet outlet)
     {
         List<(int X, int Y, int Z)>? gone = null;
         foreach (var (cell, state) in _alembics)
@@ -127,7 +127,7 @@ public sealed class AlembicManager
             if (chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z) != state.BlockId)
             {
                 (gone ??= []).Add(cell);
-                drop(state.InputId, new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f), state.InputCount);
+                outlet.Drop(state.InputId, new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f), state.InputCount);
                 continue;
             }
             Smelt(state, deltaTime, steam(cell));

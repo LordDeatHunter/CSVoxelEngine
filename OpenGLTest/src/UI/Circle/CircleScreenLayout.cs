@@ -18,11 +18,6 @@ internal static class CircleScreenLayout
 
     public const int PackColumns = 4;
 
-    /// <summary>The side of an orb as drawn, in texels: an orb item's own sprite size.</summary>
-    public const float Orb = 32f;
-
-    private const float TabHeight = 18f;
-    private const float Margin = 8f;
     private const float PackLeft = 14f;
     private const float PackTop = 34f;
     private const float PackCell = 36f;
@@ -48,31 +43,20 @@ internal static class CircleScreenLayout
     // The slot plaques' widths (slot.png, slot_medium.png, slot_narrow.png), widest first
     private static readonly float[] SlotWidths = [58f, 40f, 30f];
 
-    /// <summary>Canvas units per art texel: the largest whole number at which the table and its tab fit.</summary>
-    public static float Scale(Vector2 canvas) => Math.Clamp(MathF.Floor(MathF.Min(
-        canvas.X / (ArtWidth + 2f * Margin), canvas.Y / (ArtHeight + TabHeight + 2f * Margin))), 1f, 8f);
+    private static readonly TableArtLayout Art = new(ArtWidth, ArtHeight);
 
-    /// <summary>The table, centered under its tab.</summary>
-    public static UiRect Table(Vector2 canvas)
-    {
-        var scale = Scale(canvas);
-        return new UiRect(canvas * 0.5f + new Vector2(0f, TabHeight * 0.5f * scale), new Vector2(ArtWidth, ArtHeight) * scale);
-    }
+    /// <inheritdoc cref="TableArtLayout.Scale"/>
+    public static float Scale(Vector2 canvas) => Art.Scale(canvas);
 
-    /// <summary>The rect of the art's texels <paramref name="x"/>, <paramref name="y"/> (top left) and size.</summary>
-    public static UiRect Texels(Vector2 canvas, float x, float y, float width, float height)
-    {
-        var scale = Scale(canvas);
-        var table = Table(canvas);
-        return UiRect.FromTopLeft(new Vector2(table.Left + x * scale, table.Top + y * scale), new Vector2(width, height) * scale);
-    }
+    /// <inheritdoc cref="TableArtLayout.Table"/>
+    public static UiRect Table(Vector2 canvas) => Art.Table(canvas);
 
-    /// <summary>The canvas point of an art texel.</summary>
-    public static Vector2 Point(Vector2 canvas, float x, float y)
-    {
-        var table = Table(canvas);
-        return new Vector2(table.Left, table.Top) + new Vector2(x, y) * Scale(canvas);
-    }
+    /// <inheritdoc cref="TableArtLayout.Texels"/>
+    public static UiRect Texels(Vector2 canvas, float x, float y, float width, float height) =>
+        Art.Texels(canvas, x, y, width, height);
+
+    /// <inheritdoc cref="TableArtLayout.Point"/>
+    public static Vector2 Point(Vector2 canvas, float x, float y) => Art.Point(canvas, x, y);
 
     /// <summary>The cell of the pack's aspect <paramref name="index"/>: the base aspects in rows, then the fused ones
     /// under a gap.</summary>
@@ -146,8 +130,8 @@ internal static class CircleScreenLayout
     public static UiRect Clear(Vector2 canvas) =>
         Texels(canvas, NoteLeft + NoteWidth - NotePadding - 56f, ButtonTop, 56f, ButtonHeight);
 
-    /// <summary>The CLOSE tab on the table's top edge.</summary>
-    public static UiRect Close(Vector2 canvas) => Texels(canvas, ArtWidth - 16f - 64f, -TabHeight + 3f, 64f, TabHeight);
+    /// <inheritdoc cref="TableArtLayout.Close"/>
+    public static UiRect Close(Vector2 canvas) => Art.Close(canvas);
 
     /// <summary>The header line over the pack.</summary>
     public static Vector2 PackHeader(Vector2 canvas) => Point(canvas, PackLeft + 2f, 12f);

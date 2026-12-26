@@ -76,6 +76,7 @@ internal sealed class GameplayInput
         Scene = new SceneInput(inputManager);
         Forge = new ForgeInput(inputManager, renderManager, session);
         SideConfig = new SideConfigInput(inputManager, renderManager, session);
+        OrbTable = new OrbTableInput(inputManager, renderManager, session, panelInput);
         Sign = new SignInput(inputManager, renderManager, session);
         ChestFilter = new ChestFilterInput(inputManager, renderManager, session);
         Fishing = new FishingInput(inputManager, renderManager, session);
@@ -95,6 +96,9 @@ internal sealed class GameplayInput
 
     /// <summary>The wrench's side configuration, opened by a wrench's right-click on a pipe, a stamp mill or a sawmill.</summary>
     internal SideConfigInput SideConfig { get; }
+
+    /// <summary>The orb table's screen, opened by a right-click on an orb table with no orb in hand that goes on it.</summary>
+    internal OrbTableInput OrbTable { get; }
 
     /// <summary>The sign's edit screen, opened by an empty hand's right-click on a sign.</summary>
     internal SignInput Sign { get; }
@@ -126,7 +130,7 @@ internal sealed class GameplayInput
     /// the rod's bait menu, the quest book or the map screen is open.</summary>
     /// <summary>Whether a screen that owns the mouse is up.</summary>
     internal bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
-                              || SideConfig.IsOpen || TypingScreenUp || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
+                              || SideConfig.IsOpen || OrbTable.IsOpen || TypingScreenUp || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
 
     // Whether Enter or "/" may open the chat: from play, or over the map or the quest book, which only draw under it (not
     // while their group card's code field is typing). Any other panel owns the keyboard.
@@ -209,6 +213,7 @@ internal sealed class GameplayInput
         waystoneInput.Close();
         Forge.Close();
         SideConfig.Close();
+        OrbTable.Close();
         Sign.Close();
         ChestFilter.Close();
         Fishing.CloseMenu();
@@ -403,6 +408,8 @@ internal sealed class GameplayInput
                 Forge.Close();
             else if (SideConfig.IsOpen)
                 SideConfig.Close();
+            else if (OrbTable.IsOpen)
+                OrbTable.Back();
             else if (Fishing.MenuOpen)
                 Fishing.CloseMenu();
             else if (Book.MenuOpen)
@@ -467,6 +474,8 @@ internal sealed class GameplayInput
                 Forge.Close();
             else if (SideConfig.IsOpen)
                 SideConfig.Close();
+            else if (OrbTable.IsOpen)
+                OrbTable.Back();
             else if (Fishing.MenuOpen)
                 Fishing.CloseMenu();
             else if (Book.MenuOpen)
@@ -613,6 +622,9 @@ internal sealed class GameplayInput
                 // A wrench on a pipe or a machine opens its side configuration the same way
                 if (outcome == RightClickOutcome.SideConfig && rightPressed)
                     SideConfig.Open(w, w.RightClick.LastSideConfigCell);
+                // An orb table opens its screen
+                if (outcome == RightClickOutcome.OrbTable && rightPressed)
+                    OrbTable.Open(w, w.RightClick.LastOrbTableCell);
                 // An empty hand on a sign opens it to write
                 if (outcome == RightClickOutcome.Sign && rightPressed)
                     Sign.Open(w, w.RightClick.LastSignCell);
@@ -679,6 +691,7 @@ internal sealed class GameplayInput
         {
             Forge.Close(recapture: false);
             SideConfig.Close(recapture: false);
+            OrbTable.Close(recapture: false);
             Sign.Close(recapture: false);
             ChestFilter.Close(recapture: false);
             Fishing.CloseMenu(recapture: false);
@@ -686,6 +699,7 @@ internal sealed class GameplayInput
         }
         Forge.Update(w);
         SideConfig.Update(w);
+        OrbTable.Update(w);
         Sign.Update(w);
         ChestFilter.Update(w);
         Fishing.Update(w);

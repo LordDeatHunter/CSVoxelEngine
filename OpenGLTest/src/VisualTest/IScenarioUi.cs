@@ -104,6 +104,15 @@ public interface IScenarioUi
     void SideConfig(string action, Vector3? cell, int face, string? role, bool linked, string? port);
 
     /// <summary>
+    /// Drives the orb table's screen: <c>open</c> opens it on the table at <paramref name="cell"/>, <c>pick</c> sets the
+    /// aspect with id <paramref name="name"/> (null clears it), <c>infuse</c> presses INFUSE (<paramref name="count"/> 0
+    /// stops), <c>put</c> puts <paramref name="count"/> (0 for all) of the first carried orb on, <c>take</c> takes them off
+    /// (<paramref name="name"/> empties, filled or partial), <c>ask</c> opens the "how many?" popup on the empties and
+    /// <c>close</c> closes it.
+    /// </summary>
+    void OrbTable(string action, Vector3? cell, string? name, int count);
+
+    /// <summary>
     /// Drives the chat input: <c>type</c> opens the chat if it is closed and types <paramref name="text"/>, <c>tab</c>
     /// and <c>backtab</c> press Tab and Shift+Tab (the command autocomplete), <c>send</c> presses Enter and
     /// <c>close</c> closes it.

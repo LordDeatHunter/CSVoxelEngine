@@ -25,6 +25,7 @@ using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Fishing;
 using VoxelEngine.UI.Forge;
 using VoxelEngine.UI.Garden;
+using VoxelEngine.UI.OrbTable;
 using VoxelEngine.UI.SideConfig;
 using VoxelEngine.UI.ChestFilter;
 using VoxelEngine.UI.Sign;
@@ -64,6 +65,19 @@ internal sealed class UiPasses
         _owner = owner;
     }
 
+    // The orb table's screen, with its "how many?" popup over it: nothing behind the popup lights up under the pointer
+    private void DrawOrbTable(OrbTableView view, float time)
+    {
+        var ui = _owner.Ui;
+        var pointer = ui.Pointer;
+        if (view.Amount.IsOpen) ui.Pointer = null;
+        ui.SetOverlay(new Vector2(0f, view.Transition.SlideY), view.Transition.Alpha);
+        ui.OrbTable.Draw(view, time);
+        ui.ClearOverlay();
+        ui.Pointer = pointer;
+        if (view.Amount.IsOpen) ui.AmountMenu.Draw(view.Amount, time, 0f);
+    }
+
     internal void RenderUI(IWindow window, Inventory inventory, InventoryView view, float time,
         int fps, bool showProfiler, Camera? camera = null, bool showCoordinates = true,
         PauseMenuView? menu = null, SettingsMenuView? settings = null,
@@ -74,14 +88,14 @@ internal sealed class UiPasses
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
         MapFrame? map = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
         FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null, SignView? sign = null,
-        ChestFilterView? chestFilter = null, GardenStrip? garden = null)
+        ChestFilterView? chestFilter = null, GardenStrip? garden = null, OrbTableView? orbTable = null)
     {
         // Any panel (the [E] inventory, the circle screen, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
         var mapUp = map?.Screen.IsOpen == true;
         var panelUp = view.IsOpen || circle?.IsOpen == true || waystone?.IsOpen == true || forge?.IsOpen == true
                       || sideConfig?.IsOpen == true || baitMenu?.IsOpen == true || sign?.IsOpen == true
-                      || chestFilter?.IsOpen == true || mapUp;
+                      || chestFilter?.IsOpen == true || orbTable?.IsOpen == true || mapUp;
         var windowSize = new Vector2(window.Size.X, window.Size.Y);
         _owner.Ui.Begin(window.Size, window.FramebufferSize, UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
 
@@ -277,6 +291,11 @@ internal sealed class UiPasses
                 _owner.Ui.SideConfig.Draw(sideConfig, time);
                 _owner.Ui.ClearOverlay();
             }
+        }
+        if (orbTable != null)
+        {
+            orbTable.Transition.Step(orbTable.IsOpen, time);
+            if (orbTable.IsOpen) DrawOrbTable(orbTable, time);
         }
         if (sign != null)
         {

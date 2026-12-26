@@ -243,7 +243,7 @@ public static class Program
     {
         scenarioMenus = new ScenarioMenus(menuInput, menu.View, loadingView);
         visualDirector = new VisualDirector(scenario, world!, new ScenarioUi(panelInput, arcanaInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map,
-            gameplay.SideConfig, gameplay.Fishing, gameplay.Book, scenarioMenus));
+            gameplay.SideConfig, gameplay.OrbTable, gameplay.Fishing, gameplay.Book, scenarioMenus));
     }
 
     /// <summary>Shows the main menu's first page with a free cursor.</summary>
@@ -717,7 +717,7 @@ public static class Program
                 (float)windowManager.Window.Time, diagnostics.ShownFps, diagnostics.DebugEnabled,
                 showCoordinates: true, menu: pauseMenuView, settings: settingsMenuView, circle: circleScreenView, waystone: waystoneView, forge: gameplay.Forge.View,
                 mapScreen: gameplay.Map.View, sideConfig: gameplay.SideConfig.View,
-                baitMenu: gameplay.Fishing.Menu, sign: gameplay.Sign.View, chestFilter: gameplay.ChestFilter.View);
+                baitMenu: gameplay.Fishing.Menu, sign: gameplay.Sign.View, chestFilter: gameplay.ChestFilter.View, orbTable: gameplay.OrbTable.View);
         renderManager.UiPasses.RenderBook(windowManager.Window, world.Scans, gameplay.Book.Menu, world.Inventory, !hideHud,
             !gameplay.PanelOpen && !pauseMenuView.IsOpen, windowManager.Window.Time, world.Circles.Flourish);
         // The quest book covers the world and the HUD; its toast card rides the HUD's corner

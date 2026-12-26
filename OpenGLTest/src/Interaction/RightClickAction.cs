@@ -358,6 +358,14 @@ internal sealed class RightClickAction
             return true;
         }
 
+        // An orb table opens its screen, except for an orb in hand that goes on it
+        if (Interactions.Arcana.OrbTable.TryOpen(maxDistance, player, out var tableCell))
+        {
+            LastOrbTableCell = tableCell;
+            outcome = RightClickOutcome.OrbTable;
+            return true;
+        }
+
         Interactions.LastPourCell = null;
         if (Interactions.Arcana.TryVent(player) || Interactions.Arcana.TryUse(maxDistance, player)
                                                   || Interactions.TryCookOrCollect(maxDistance, player) || Interactions.TryTurnCrank(maxDistance, player)
@@ -529,6 +537,9 @@ internal sealed class RightClickAction
 
     /// <summary>The cell of the waystone the newest <see cref="RightClickOutcome.Waystone"/> claim named.</summary>
     internal System.Numerics.Vector3 LastWaystoneCell { get; private set; }
+
+    /// <summary>The cell of the orb table the newest <see cref="RightClickOutcome.OrbTable"/> claim named.</summary>
+    internal System.Numerics.Vector3 LastOrbTableCell { get; private set; }
 
     /// <summary>The cell of the pipe or machine the newest <see cref="RightClickOutcome.SideConfig"/> claim named.</summary>
     internal System.Numerics.Vector3 LastSideConfigCell { get; private set; }

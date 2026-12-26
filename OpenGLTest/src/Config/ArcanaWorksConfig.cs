@@ -24,7 +24,14 @@ public static class ArcanaWorksConfig
     /// <summary>Most empty orbs an orb table holds waiting to be filled.</summary>
     public const int TableEmptyCap = 16;
 
-    /// <summary>Most filled orbs an orb table holds waiting to be taken; a full tray pauses the filling.</summary>
+    /// <summary>Seconds without gas after which an infusion stops: a few transfers, so one that found the pipes busy or the
+    /// alembic between two smelts does not end it.</summary>
+    public const float InfuseGraceSeconds = 1.6f;
+
+    /// <summary>Seconds between two bubbling sounds of an infusion.</summary>
+    public const float InfuseBubbleSeconds = 0.9f;
+
+    /// <summary>Most filled orbs an orb table holds waiting for an item pipe; at the cap it infuses no more.</summary>
     public const int TableFilledCap = 16;
 
     /// <summary>Seconds a stir's swirl spins the gas column.</summary>

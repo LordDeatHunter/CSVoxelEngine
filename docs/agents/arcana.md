@@ -357,17 +357,35 @@ layer between two reactions is torn and stays as it was. The stir count rides th
 **Gas pipes** (`gas_pipe.json`, `PipeKind.Gas`, `GasPipeManager`) share the item and fluid pipes' network walk, side
 roles, wrench and look; the shared sweep clock and gone-pipe cleanup is `PipeSweep`. A gas pipe reaches into either
 half of an alembic, into an orb table and into any cell of a boiler (`PipeShape.IsPort`; steam only, above); a side nobody set both draws and delivers. Every
-`GasTransferSeconds` each orb table at a delivering end asks for its aspect (`OrbTableManager.Wants`, up to
+`GasTransferSeconds` each infusing orb table at a delivering end asks for its aspect (`OrbTableManager.Wants`, up to
 `GasUnitsPerTransfer` and the orb's room) and takes it from the first alembic at a drawing end that holds it. Units
 only move: nothing is made or lost in a pipe.
 
-**The orb table** (`orb_table.json`, `OrbTableManager`) holds empty orbs (hand or item pipe, port `Orbs`), is set to
-one aspect and fills one orb after another with that gas only (`OrbFilling.Pour`); a full orb goes onto its tray of
-filled orbs (taken by hand or item pipe, port `Filled`), and a full tray pauses it. Picking the aspect: a crouched
-empty-hand click cycles through the aspects of the gas its pipes reach (`ArcanaWorks.OfferedAt`, every aspect when
-none), and the look-at label names it (`ArcanaWorksReadout`, which also lists the alembic's input, layers and why it
-stopped). An empty hand takes the filled orbs, else the orb being filled as a partial orb, else the empties; a held
-partial orb goes back on to fill on. Breaking it drops every orb, a partial one keeping its gas.
+**The orb table** (`orb_table.json`, `OrbTableManager`) holds empty orbs (hand or item pipe, port `Orbs`) and is set to
+one aspect. It takes gas only while it infuses: one press of INFUSE (`ArcanaWorks.TryInfuse`) fills one orb with that gas
+(`OrbFilling.Pour`), the one standing on the table first, else one of the empties, and stops when the orb is full, or once
+no gas came for `InfuseGraceSeconds`; the orb then stands there with what it has until the next press. There is no automatic
+mode: a fully piped table still needs a press per orb. `ArcanaWorks.BlockOf` names what keeps a press from starting
+(`InfuseBlock`), the same rule for the server and the screen; a press while it runs starts nothing more. Another aspect
+picked ends the infusion and the orb keeps its gas, so `OtherGas` holds until it is taken off or its gas is picked again.
+A full orb waits in `Filled` (up to `TableFilledCap`) while an item pipe's side draws from the table (`OrbOutput.HasPipe`,
+port `Filled` or auto), also when that pipe is backed up (`StationPorts.PutBack`); with no such pipe every waiting orb pops
+out over the first open side (`OrbOutput.ExitOf`), an old save's included. An item pipe's side delivers by default, so the
+wrench has to set it to pull. A right-click with an empty or partly filled orb puts it on, any other opens the screen;
+breaking the table drops every orb, a partial one keeping its gas. The look-at label is `ArcanaWorksReadout`.
+`OrbTableWorldTests`.
+
+**The orb table's screen** (`UI/OrbTable/`: `OrbTableView`, `OrbTableLayout`; `App/OrbTableInput`,
+`OrbTableScreenRenderer`) lists the gases on the left, the ones the pipes deliver now first (`ArcanaWorks.GasAt`), base
+before fused, a `?` for one not learned; a click picks, a click on the picked one or CLEAR clears. On the right are the
+cradle with its gauge, INFUSE (while it runs it fills with the gas, and a press stops it), one line that says what is in the
+way, and the shelf with the table's orbs (filled ones only while some wait) over the ones carried: a click moves one, Shift
+all, Ctrl asks (the amount popup, `OrbTableAmountInput`). E and Escape close it, as do the pause menu, death, the table's
+end and leaving its reach. Every press is an `OrbTableMove`, applied by `OrbTableInteraction.Apply` or sent as an `OrbTable`
+intent; nothing is predicted, so every viewer shows the server's table. It draws with the circle screen's kit
+(`ArcaneScreenKit`, `UI/Widgets/TableArtLayout`); its art (`assets/textures/arcana/orb_table/`) is a placeholder from
+`tools/generate-orb-table-screen-art.py`. Filming: scenario op `orbtable`, `visual-examples/arcana-works.json`.
+`OrbTableLayoutTests`, `OrbTableViewTests`, `ArcanaWorksServerTests`.
 
 **The models** (`alembic.json`, `alembic_upper.json`, `orb_table.json`) are the spell table's furniture: oak foot and
 posts, `station_brass` trim, slate friezes and dials with teal inlays (tiles: `tools/generate-arcana-works-tiles.py`). Each
@@ -385,8 +403,9 @@ simulation and the wire never ease. On a table the orb stands in its cradle turn
 both faces.
 
 **Saves and multiplayer:** `stations.json` holds `ArcanaWorks` (`ArcanaWorksSaveData`: alembics, tables, gas pipe
-side roles); the station snapshot carries the same through `ArcanaWorks.WriteNet`/`ReadNet` (protocol 152). The
-authoritative side ticks and judges every click (`ArcanaWorksInteraction`); a client claims the click and mirrors.
+side roles); the station snapshot carries the same through `ArcanaWorks.WriteNet`/`ReadNet` (protocol 152; each table's
+`Infusing` since 203). The authoritative side ticks and judges every click (`ArcanaWorksInteraction`) and every press on an
+orb table's screen (`OrbTableInteraction`); a client claims the click and mirrors.
 
 ## The circle screen
 

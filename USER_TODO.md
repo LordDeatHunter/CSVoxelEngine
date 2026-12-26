@@ -784,6 +784,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   wells with the fused rows under the divider, the circle centered at texel (304, 128) with the ring seats 78
   texels from it, the slot tray row, the note page and the two buttons' strip at its foot), hard alpha, and the
   seats, wells and note left plain: the orbs, arcs, glows, shutters and text are drawn over them by the game.
+- [ ] **Orb table screen** - `textures/arcana/orb_table/table.png` (448x320: the slate table with the gas tray on the left,
+  the brass cradle and its gauge ring at the top right, the INFUSE recess and the orb shelf under it), `gas.png` and
+  `orb.png` (34x34: one gas's and one orb's well), written by `tools/generate-orb-table-screen-art.py` in the circle
+  screen's slate, brass and teal. Redraw them by hand and delete the generator. Keep: the canvas sizes, every position
+  `UI/OrbTable/OrbTableLayout` reads and hard alpha; glyphs, orbs, bubbles, buttons and text are drawn over them by the game.
 - [ ] **Spell shape strips** — `arcana/fx/shape_spike|vine|arc|lance|shard|thread|patch|ice|gust|jet|orb.png`, each
   with its `.json`, from `tools/generate-spell-shapes.py`: what the bodies of the spikes, vines, chain, lance, volley,
   gust and jet forms, of the leech, linger, cloud and encase traits and of a charge's orbs are drawn with. Keep: grays
@@ -884,8 +889,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Codex Arcana** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
   the quest-complete sound for a learned aspect. Wanted: a quill scratch loop while the ink draws, a paper page turn, a
   soft chime for a learned aspect and a leathery thump for opening and closing the book.
-- [ ] **Arcana works** - the alembic borrows the item insert sounds, `swoosh` for a stir, and `ui_click` for the orb table's aspect. Wanted: a bubbling simmer loop while an alembic smelts, a glassy swirl
-  for the stir, a soft hiss as a gas pipe moves gas and a rising glass ring when an orb fills.
+- [ ] **Arcana works** - the alembic borrows the item insert sounds and `swoosh` for a stir. Wanted: a bubbling simmer loop while an alembic smelts, a glassy swirl
+  for the stir and a soft hiss as a gas pipe moves gas. The orb table's own (`orb_infuse`, `orb_bubble_*`, `orb_full`,
+  `orb_pop_*`) are synthesized placeholders from `tools/sfx-patches`, not listened to yet.
 - [ ] **Oil** - the oil bucket borrows every bucket's fill and pour sounds, and a body going into oil is silent
   (splashes are water's alone). Wanted: a thick glug for the scoop and pour, a heavy, muffled plunge in and out of
   oil, and a slow sticky bubble pop for surfacing out of it.

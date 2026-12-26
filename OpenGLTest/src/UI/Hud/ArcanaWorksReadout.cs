@@ -12,7 +12,8 @@ namespace VoxelEngine.UI.Hud;
 /// <summary>
 /// What the look-at label shows over an arcana work, GL-free: on an alembic (either half) a status line when it is
 /// stopped (where its steam is missing, or its glass too full for what smelts next), the input
-/// smelting and one bar per gas layer, top first, against the glass's capacity; on an orb table the aspect it takes, the orb filling and the orbs waiting.
+/// smelting and one bar per gas layer, top first, against the glass's capacity; on an orb table the
+/// aspect it is set to and whether it infuses, the orb standing on it and the orbs waiting.
 /// </summary>
 public static class ArcanaWorksReadout
 {
@@ -26,8 +27,8 @@ public static class ArcanaWorksReadout
                     || works.Alembics.StateAt(lower) is not { InputCount: > 0 } alembic) return null;
                 return alembic.Full ? "Glass full" : NoSteam(alembic.Steam);
             case ArcanaWorkKind.OrbTable:
-                var aspect = works.OrbTables.StateAt(cell)?.Aspect;
-                return aspect == null ? "Takes no aspect yet" : $"Takes {aspect.Name}";
+                if (works.OrbTables.StateAt(cell) is not { Aspect: { } aspect } table) return "No gas picked";
+                return table.Infusing ? $"Infusing {aspect.Name}" : $"Set to {aspect.Name}";
             default:
                 return null;
         }
@@ -77,7 +78,7 @@ public static class ArcanaWorksReadout
         if (table.FillingTier > 0)
         {
             var capacity = OrbItem.Capacity(table.FillingTier);
-            bars.Add(new StationBar($"Filling {table.Filling.Amount}/{capacity}", table.Filling.Amount / (float)capacity,
+            bars.Add(new StationBar($"Orb {table.Filling.Amount}/{capacity}", table.Filling.Amount / (float)capacity,
                 StationBarKind.Progress));
         }
         if (table.EmptyCount > 0)

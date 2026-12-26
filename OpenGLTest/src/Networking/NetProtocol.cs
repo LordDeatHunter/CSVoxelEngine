@@ -742,8 +742,12 @@ public static class NetFraming
     /// would refuse it as an unknown intent.
     /// 202: the site-locked blocks players placed, which their site's lock does not hold: each <see cref="NetCellChange"/> ends
     /// with whether it is one (a bool) and a chunk's payload with the cells that are (<see cref="ChunkNetCodec"/>). An older
-    /// peer would misread both.</summary>
-    public const int ProtocolVersion = 202;
+    /// peer would misread both.
+    /// 203: the orb table's screen: the intent <see cref="NetIntentKind.OrbTable"/>, and on the station snapshot whether each
+    /// table is infusing (a bool before its filled orbs) and how near steam each alembic is
+    /// (<see cref="Simulation.Power.SteamReach"/>, two bits of its flags byte, its full flag now the third). An older peer would
+    /// misread the snapshot.</summary>
+    public const int ProtocolVersion = 203;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

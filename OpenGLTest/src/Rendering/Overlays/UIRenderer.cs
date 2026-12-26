@@ -172,11 +172,13 @@ public class UIRenderer : IDisposable
     internal FishingBarRenderer FishingBar { get; }
     /// <summary>The wrench's side configuration panel.</summary>
     internal SideConfigRenderer SideConfig { get; }
+    /// <summary>The orb table's screen.</summary>
+    internal OrbTableScreenRenderer OrbTable { get; }
     /// <summary>The sign's edit screen.</summary>
     internal SignRenderer Sign { get; }
     /// <summary>The magnifying glass's search screen.</summary>
     internal ChestFilterRenderer ChestFilter { get; }
-    /// <summary>The "how many?" popup over the [E] panel.</summary>
+    /// <summary>The "how many?" popup over the [E] panel and the orb table's screen.</summary>
     internal AmountMenuRenderer AmountMenu { get; }
     internal QuestBookRenderer Quests { get; }
     internal TopStripRenderer TopStrip { get; }
@@ -334,6 +336,7 @@ public class UIRenderer : IDisposable
         BaitMenu = new BaitMenuRenderer(this);
         FishingBar = new FishingBarRenderer(this);
         SideConfig = new SideConfigRenderer(this);
+        OrbTable = new OrbTableScreenRenderer(gl, this);
         Sign = new SignRenderer(this);
         ChestFilter = new ChestFilterRenderer(this);
         AmountMenu = new AmountMenuRenderer(this);
@@ -1052,6 +1055,8 @@ public class UIRenderer : IDisposable
         AspectIcons.Dispose();
         Icons.Dispose();
         BookMenu.Dispose();
+        CircleScreen.Dispose();
+        OrbTable.Dispose();
         foreach (var icon in _itemIcons.Values)
             _gl.DeleteTexture(icon);
         foreach (var frames in _itemFrames.Values)
