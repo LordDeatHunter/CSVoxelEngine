@@ -197,6 +197,7 @@ transparency around the shape.
 - [ ] **Sandworm** — `models/entity/sandworm.bbmodel` with `sandworm.png` (768 px skin), from `tools/generate-sandworm-model.py`. A replacement keeps the groups `Head` (with its children `Jaw`, the inner teeth, and `Petal0..5`, each hinged at its pivot on the lip and pointing ahead when shut), `Body` and `Tail`, all facing -Z about the origin, and the clips `idle`, `bite` (`impact`), `hurt`, `roar`, `spit` and `slam` (`impact`). Then delete the script (it also draws `sandworm_fang.png`).
 - [ ] **Sandworm sounds** — `worm_roar_1..2`, `worm_rumble_1..3`, `worm_breach_1..2`, `worm_erupt_1..3`, `worm_slam_1..2`, `worm_dive_1..2`, `worm_slide_1..2`, `worm_heave_1..2`, `worm_plate_1..3`, `worm_hit_1..3` and `worm_death` in `assets/sfx/`, from `tools/sfx-patches/`. Never listened to.
 - [ ] **Forest ent sounds** — `ent_creak_1..2`, `ent_split`, `ent_roar_1..2`, `ent_rustle_1..2`, `ent_hit_1..3` and `ent_death` in `assets/sfx/`, from `tools/sfx-patches/`. Never listened to.
+- [ ] **Skeleton King hit sound** — `skeleton_king_hit_1..4` in `assets/sfx/`, from `tools/sfx-patches/`. Never listened to.
 - [ ] **Mummy** — `models/entity/mummy.bbmodel` (embedded 192 px skin) and `textures/entities_emissive/mummy.png` (the one eye), from `tools/generate-mummy-model.py` with `tools/desert_undead_art.py`. A replacement keeps the humanoid groups, the strip groups (`StripHead`, `StripBack`, `StripChest`, `StripArmR`, `StripArmL`), the locators `hand_r` and `hand_l` and the clips `idle`, `walk`, `melee` (`impact`), `lunge` (`leap`, `impact`), `spawn` (`burst`), `rise` (`sit`, `stand`), `hurt` and `death` (`dust`, `settle`). Then delete the script.
 - [ ] **Pharaoh** — `models/entity/pharaoh.bbmodel` (embedded 256 px skin) and `textures/entities_emissive/pharaoh.png` (the eyes behind the mask), from `tools/generate-pharaoh-model.py` with `tools/desert_undead_art.py`. A replacement keeps the humanoid groups plus `MaskShard`, `Apron`, `Cloak`, `Khopesh` and `Crook`, the locators `cast`, `blade_tip`, `hand_r` and `hand_l`, and the clips `idle`, `walk`, `throne_idle`, `stand` (`rise`), `combo` (three `impact`s), `summon` (`summon`), `curse` (`release`), `stagger`, `phase` (`crack`, `burst`), `hurt` and `death` (`collapse`, `settle`). Then delete the scripts (and `tools/mob_rig_kit.py` once the yeti's is gone too).
 - [ ] **Lost Garden statue figure (woken statue)** — `models/entity/garden_statue.bbmodel` (embedded 192 px skin) and `textures/entities_emissive/garden_statue.png` (the eyes), from `tools/generate-garden-mob-models.py` with `tools/garden_mob_art.py`. Any statue of the garden may use it, so a replacement keeps the player's proportions and joints (`Torso` > `Head` > `Eyes`, `Torso` > `ArmR/L` > `ForearmR/L`, `LegR/L` > `ShinR/L`), the locators `hand_r` and `hand_l` and the clips `sleep` (the statue's pose, the eyes shut), `idle`, `walk`, `wake` (`crack`, `step`), `melee` (`impact`), `slam` (`impact`), `hurt`, `death` (`crack`, `settle`) and `spawn`.
@@ -282,7 +283,9 @@ replaced entry from its `SPRITES` list with the replacement.
 - [ ] **Pyramid map** — `items/pyramid_map.png` from `tools/generate-pyramid-map-art.py`: the tower map's parchment
   (read from `tower_map.png`) with a stepped pyramid in the pyramid pin's colors and the tower map's red X at its door.
   Keep it the same sheet as the other two maps; then delete the generator. Its pin is the pyramid map icon below.
-- [ ] **Sandworm dagger** — `items/fang_dagger.png` (the copper dagger in bone ivory).
+- [ ] **Sandworm dagger** — `items/fang_dagger.png` (32x32), from `tools/generate-fang-dagger-sprite.py`: a hooked fang with
+  barbs and venom on it, two fangs for a guard, a leather grip. A replacement lies on the same diagonal, tip top right, or moves
+  `blade.grip` and `edge` in `fang_dagger.json` with it. Then delete the script.
 
 ### Progression overhaul (frostburn, centipede gear, chains, station parts, chest rings, frost and desert finds)
 
@@ -338,7 +341,7 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Frost lands finds** — `blocks/fur_pelt.png` (shaggy fur combed one way, in the yeti's gray-blue ramp; the
   floor pelt and the drying rack's hide both use it, and the rack's posts borrow `oak_planks`), and the item sprites
   `yeti_fur_hood.png`, `yeti_fur_cloak.png`, `snow_boots.png` (the leather cap, tunic and boots repainted in that
-  ramp), `yeti_claw_dagger.png` (the fang dagger repainted bone) and `hearth_stone.png` (a dark river stone with a
+  ramp), `yeti_claw_dagger.png` (the copper dagger's shape in claw colors, no longer made by the script) and `hearth_stone.png` (a dark river stone with a
   flame rune), all from `tools/generate-frost-lands-art.py`. The fur gear has no worn model yet (it draws as the
   generic worn piece). Then delete the script.
 - [ ] **Frost stalker and frost wisp** — `models/entity/frost_stalker.png` (the jungle stalker's skin with its ranks

@@ -55,6 +55,27 @@ public sealed class ProgressionLadderTests
     }
 
     [Fact]
+    public void TheEarlyDaggersClimbInSmallStepsAndCopperInALargerOne()
+    {
+        // Obsidian is a bit rarer than flint, the crab's claw comes at about obsidian's time, copper takes metalworking
+        var daggers = new[] { "flint_knife", "obsidian_dagger", "sharp_crab_claw", "copper_dagger" }.Select(ItemOf).ToArray();
+        foreach (var (measure, of) in new (string, System.Func<Item, float>)[]
+                 { ("a hit", WeaponPace.AverageHit), ("a second", WeaponPace.DamagePerSecond) })
+        {
+            float Step(int upper) => of(daggers[upper]) - of(daggers[upper - 1]);
+            Assert.True(Step(2) > 0f, $"the claw over obsidian, {measure}: {Step(2)}");
+            Assert.True(Step(1) > Step(2), $"obsidian over flint, {measure}: {Step(1)}, the claw's step {Step(2)}");
+            Assert.True(Step(3) > Step(1), $"copper over the claw, {measure}: {Step(3)}, obsidian's step {Step(1)}");
+        }
+
+        // None makes up for its place by reaching farther, and the copper one hits lighter than the sword and the brood dagger
+        for (var i = 1; i < daggers.Length; i++)
+            Assert.True(Combat.ReachOf(daggers[i]) >= Combat.ReachOf(daggers[i - 1]), $"{daggers[i].Name} is outreached");
+        foreach (var better in new[] { "copper_sword", "brood_dagger" })
+            Assert.True(WeaponPace.AverageHit(daggers[^1]) < WeaponPace.AverageHit(ItemOf(better)), better);
+    }
+
+    [Fact]
     public void EachArmorSetOutranksTheOneBelowIt()
     {
         for (var i = 1; i < ArmorLadder.Length; i++)
