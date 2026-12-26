@@ -532,7 +532,7 @@ public sealed class DebugSceneRenderer : IDisposable
         }
     }
 
-    // The character this install plays
+    // The default character: the studio loads no settings, so its captures look the same on every machine
     private PlayerFigure Figure => _figures.Of(PlayerFigures.Local, GameSettings.Look);
 
     /// <summary>Draws a mesh with the world program and whatever texture is bound.</summary>
