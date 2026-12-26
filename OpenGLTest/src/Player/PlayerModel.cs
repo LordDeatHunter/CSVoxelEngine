@@ -256,6 +256,8 @@ public class PlayerModel
     internal ShoulderReach Reach { get; }
     /// <summary>Assembles the joint pose.</summary>
     internal PoseBuilder Poses { get; }
+    /// <summary>The swing of long hair off the head.</summary>
+    internal HairSwing Hair { get; }
     /// <summary>The body-part and hand-anchor matrices.</summary>
     internal BodyPartMatrices Matrices { get; }
 
@@ -272,6 +274,7 @@ public class PlayerModel
         Overlays = new ArmOverlays(this);
         Reach = new ShoulderReach(this);
         Poses = new PoseBuilder(this);
+        Hair = new HairSwing(this);
         Matrices = new BodyPartMatrices(this);
     }
 
@@ -1096,11 +1099,12 @@ public class PlayerModel
     public static readonly string[] BodyParts =
         ["Torso", "UpperArmL", "UpperArmR", "ForearmL", "ForearmR", "ThighL", "ThighR", "ShinL", "ShinR", SkirtDrape.Part];
 
-    /// <summary>What is drawn where the head is: the head, and the end of a long beard, which hangs from its chin
-    /// (<see cref="BeardPose"/>) and is empty in every other look.</summary>
-    public static readonly string[] HeadParts = ["Head", "Beard"];
+    /// <summary>The head and what hangs off it, which only some characters have (<c>PlayerFigure.HeadParts</c>): the end of a
+    /// long beard (<see cref="BeardPose"/>) and long hair (<see cref="HairSwing"/>). They are drawn together: a view that leaves
+    /// out the head leaves them out too.</summary>
+    public static readonly string[] HeadParts = ["Head", "Beard", .. HairSwing.Parts];
 
-    /// <summary>Every part of the body, the head's included.</summary>
+    /// <summary>Every part a character may have, the head included.</summary>
     public static readonly string[] AllParts = [.. BodyParts, .. HeadParts];
 
     // First-person draws everything but the head. The torso only reads when the eye sits

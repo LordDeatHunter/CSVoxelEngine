@@ -31,6 +31,9 @@ internal sealed class PlayerFigure : IDisposable
     /// <summary>The styles with a model of their own.</summary>
     internal Layer[] Layers { get; }
 
+    /// <summary>The head and the hanging parts (<see cref="PlayerModel.HeadParts"/>) this character's styles have.</summary>
+    internal string[] HeadParts { get; }
+
     internal PlayerFigure(GL gl, PlayerRig body, PlayerLook look, Func<LookStyle, StyleMeshes> meshesOf, bool srgb)
     {
         _gl = gl;
@@ -46,6 +49,7 @@ internal sealed class PlayerFigure : IDisposable
                 LookTint.Apply(model.TexturePixels, look.ColorOf(slot)), model.TextureWidth, model.TextureHeight, srgb)));
         }
         Layers = [.. layers];
+        HeadParts = Array.FindAll(PlayerModel.HeadParts, part => part == "Head" || layers.Exists(layer => layer.Meshes.Parts.ContainsKey(part)));
     }
 
     // A skirt's cloth follows its wearer's legs, so it is the one mesh a figure does not share

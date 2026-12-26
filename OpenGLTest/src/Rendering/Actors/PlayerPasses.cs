@@ -171,7 +171,7 @@ internal sealed class PlayerPasses : IDisposable
                 DrawPart(part, remote.Armor, figure);
             }
 
-            foreach (var part in PlayerModel.HeadParts)
+            foreach (var part in figure.HeadParts)
             {
                 var model = remote.Model.GetPartMatrix(part, remote.Eye, remote.Yaw, remote.Pitch);
                 _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
@@ -299,7 +299,7 @@ internal sealed class PlayerPasses : IDisposable
                 DrawPart(part, armor, figure);
             }
             _gl.DepthMask(false);
-            foreach (var part in PlayerModel.HeadParts)
+            foreach (var part in figure.HeadParts)
             {
                 var model = player.GetPartMatrix(part, camera.Position, bodyYaw, camera.Pitch);
                 _owner.SetDrawUniforms(model, model * viewProj, blend, light);

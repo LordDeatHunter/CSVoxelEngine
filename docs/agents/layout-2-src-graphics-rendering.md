@@ -782,6 +782,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         NeckClearance.cs       # GL-free: how far the first-person torso and legs stand back to keep the open neck out of the frame
         BodyPartMatrices.cs    # the world matrices of the body parts and the held item's hand anchor (GetPartMatrix/GetHandAnchorMatrix bodies)
         LedgePose.cs           # the ledge hang and climb: the hands on the edge, the legs and lean by the climb's progress
+        HairSwing.cs           # the hanging parts of long hair: two-link chains off the head, held clear of the torso
         GlidePose.cs           # the hang under an open glider: both fists overhead, trailing legs, the bank, the leaf's own frame
         ReachPose.cs           # an arm reaching toward a point, eased in and out: the grappling hook's rope, a sap extractor's tap hole
         FlightPose.cs          # the creative-flight pose: legs sway and trail bent back, the torso leans, scaling with flight speed to the PlayerConfig.Flight* caps

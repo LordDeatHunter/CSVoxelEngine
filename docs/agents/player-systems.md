@@ -1246,6 +1246,14 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   a pants waistband stays inside that. The script refuses a model whose faces would flicker against each other or the body.
   `visual-examples/player-shirts.json` films every one.
 - `visual-examples/player-shoes.json` films every shoe style close, from all sides and walking.
+- **Long hair** (`tools/generate-player-long-hair.py`, orders from 200) sits on `Head` and hangs in parts of its own, which
+  `Player/Posing/HairSwing` swings: `HairBack` and its end link `HairBackEnd` down the back, `HairL`/`HairR` and theirs before the
+  shoulders. A chain follows the head where that carries it off the body, else hangs along the torso, and is always held clear of
+  it; running, falling and turning swing it (all from the pose's own smoothed state, so every client sees the same). A style's
+  group must have the joint `HairSwing.PivotOf` gives. `PlayerModel.HeadParts` lists the head with these parts, and every pass
+  draws `PlayerFigure.HeadParts`, the ones the character has: a view that draws the head must go through it. A cap covers
+  only `Head`, so hanging hair still shows below it. `HairSwingTests` keeps every style out of the torso in every pose;
+  `visual-examples/player-long-hair.json` films them all standing, `player-long-hair-motion.json` three of them moving.
 - `visual-examples/player-look.json` films several looks side by side: its `standin` steps take an `index` and a `look`, and
   `character` sets the local player's look for the run. `PlayerLookTests` checks every style against the body,
   `BeardTests` the hanging ones against the chest. `visual-examples/player-beards.json` films every beard, looking down and
