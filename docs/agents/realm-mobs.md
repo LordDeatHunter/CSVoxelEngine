@@ -573,7 +573,8 @@ before that player falls and takes about 5-6 of theirs; the pharaoh about 60-120
   `PharaohStaggerHit` or more; and at half health the mask cracks (`phase`, the `MaskShard` group hidden from then on) and
   it rages (faster, harder, shorter cooldowns). While its rise is watched it is held (`IsHeld`: no move, no turn, no damage).
   Its death conquers the pyramid. It is not saved: set aside when its fight is lost, or after
-  `PharaohAbandonSeconds` with nobody near, it is raised fresh on the next visit. Drops `pharaohs_mask`, mummy wraps and gold
+  `PharaohAbandonSeconds` with nobody near, it is raised fresh on the next visit. Drops `pharaohs_mask` (worn as its own
+  headdress, see "Worn armor" in `player-systems.md`), mummy wraps and gold
   (`loot/pharaoh.json`); the khopesh and the retort wait in the treasury it unseals.
 - Tests: `MummyTests`, `PharaohTests`, `NetworkEntitySyncTests.A_mummy_mirrors_its_entrance_and_its_sinking_and_a_pharaoh_its_scaled_pool_and_its_rising`;
   film `visual-examples/pyramid-fight.json` (`VOXEL_TIME=147`).

@@ -676,7 +676,7 @@ tools/                                # asset generators: models, animation clip
                                       #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)
   generate-metal-plate-sprites.py     # the hand-drawn plate repainted in each metal's seven swatches (hot steel too); --check
   generate-progression-loot-sprites.py # deterministic placeholder station part (master's
-                                      #   tuyere), yeti fur and claw, mummy wrap, pharaoh's khopesh and mask; USER_TODO.md; --check
+                                      #   tuyere), yeti fur and claw, mummy wrap, pharaoh's khopesh; USER_TODO.md; --check
   generate-progression-block-tiles.py # full-block frostburn crystals, igloo and pyramid tiles (bricks, carved
                                       #   signs, floor, pillar, sarcophagus faces, traps); USER_TODO.md; --check
   generate-pyramid-trap-tiles.py      # the pyramid's trap and door tiles (pressure plate, cracked tiles, false wall, sand
@@ -688,6 +688,8 @@ tools/                                # asset generators: models, animation clip
   generate-pyramid-slab-tiles.py      # the burial chamber's slab: a winged scarab in relief cut into six tiles; USER_TODO.md
   generate-pyramid-map-icon.py        # the pyramid's map mark icon (ui/map/pyramid.png); USER_TODO.md
   generate-pharaohs-khopesh.py        # the Pharaoh's Khopesh item sprite after the model's blade; USER_TODO.md
+  generate-pharaohs-mask.py           # the Pharaoh's Mask: the worn model (models/armor, gold face, striped nemes, cobra, beard; skin
+                                      #   embedded) and its icon from the same ramps; USER_TODO.md; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
   generate-magma-elemental-clips.py   # writes the Magma Elemental's fight clips into its .bbmodel (re-runnable)

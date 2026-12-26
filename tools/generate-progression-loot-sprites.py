@@ -8,7 +8,8 @@ Writes, under OpenGLTest/assets/textures/items:
   yeti_fur, yeti_claw                             the fur is the hide icon repainted pale, the claw the sandworm fang
                                                   mirrored and repainted slate with an icy tip;
   mummy_wrap                                      a coil of stained linen with a loose tail;
-  pharaohs_khopesh, pharaohs_mask                 gold and lapis; the khopesh's blade is bronze with a gold edge.
+  pharaohs_khopesh                                gold and lapis, its blade bronze with a gold edge (the mask is drawn by
+                                                  generate-pharaohs-mask.py).
 Shapes are capsules, discs and polygons shaded from fixed ramps by the surface direction; nothing is blended.
 
 Run from the repo root:
@@ -26,7 +27,6 @@ import progression_art_common as art  # noqa: E402
 
 RELIC = art.ramp("1c1410 3a2a18 5c4420 80622c a88638 d0ac50 f0d888")
 VERDIGRIS = art.ramp("1e5a50 3a9080 78c8ac")
-WAX = art.ramp("5a0c14 a01c20 d84434 f8846c")
 FUR = art.ramp("2c3650 5a6a8c 8a9cb8 b4c4d8 d8e4ee f4fafc")
 CLAW = art.ramp("10141e 242c3c 3c4860 5c6c88 8c9cb4 c4e4f4")
 LINEN = art.ramp("3a2c1c 7a6644 a8946a ccb88c e6d8b0 f6eed2")
@@ -34,7 +34,6 @@ STAIN = art.ramp("5c5a2c 8a8448")
 BRONZE = art.ramp("311309 5f3c15 906023 b37b2f cf9c49")
 GOLD = art.ramp("3c2408 6e460a 8e5e10 aa7814 dcaa28 f6d250 fff096")
 LAPIS = art.ramp("101a54 1c3aa0 2c6ee0 62b0f8")
-KOHL = art.rgba("1a1020")
 
 # The maker's mark: a spoked wheel, five texels across.
 MARK = (
@@ -188,48 +187,6 @@ def pharaohs_khopesh():
     return art.outline(image, GOLD[0])
 
 
-def pharaohs_mask():
-    image = blank()
-    px = image.load()
-    draw = ImageDraw.Draw(image)
-    half = [(16, 1), (10, 2), (6, 5), (4, 10), (3, 18), (1, 27), (9, 27), (10, 21), (16, 21)]
-    draw.polygon(half + [(31 - x, y) for x, y in reversed(half)], fill=GOLD[4])
-    for y in range(32):                                                          # the headcloth's stripes
-        for x in range(32):
-            if px[x, y][3] == 0:
-                continue
-            stripe = (y + int(abs(x - 15.5) * 0.5)) % 4
-            px[x, y] = (LAPIS[1], LAPIS[2], GOLD[5], GOLD[3])[stripe]
-    for y in range(32):                                                          # the face
-        for x in range(32):
-            dx, dy = (x - 15.5) / 6.6, (y - 13.0) / (8.4 if y < 13 else 9.6)
-            if dx * dx + dy * dy > 1:
-                continue
-            px[x, y] = GOLD[6] if dx < -0.15 and dy < -0.45 else GOLD[5] if dx + dy < 0.35 else GOLD[4] if dx + dy < 1.0 else GOLD[3]
-    draw.rectangle([14, 23, 17, 29], fill=LAPIS[1])                              # the beard
-    for y in (24, 26, 28):
-        draw.line([(14, y), (17, y)], fill=GOLD[4])
-    draw.rectangle([15, 30, 16, 30], fill=GOLD[3])
-    for side in (0, 1):                                                          # brows, eyes with kohl lines, cheeks
-        def mx(x):
-            return 31 - x if side else x
-        for x in (11, 12, 13, 14):
-            px[mx(x), 10] = GOLD[2]
-        for x in (11, 12, 13):
-            px[mx(x), 12] = KOHL
-        px[mx(12), 12] = LAPIS[3]
-        px[mx(10), 12] = LAPIS[1]
-        px[mx(9), 13] = LAPIS[1]
-        px[mx(15), 15] = GOLD[3 if side else 6]
-        px[mx(15), 16] = GOLD[3 if side else 6]
-        px[mx(14), 17] = GOLD[2]
-        px[mx(14), 19] = GOLD[2]
-        px[mx(15), 19] = GOLD[1]
-    draw.rectangle([15, 2, 16, 5], fill=GOLD[6])                                 # the brow serpent
-    px[15, 3] = px[16, 3] = WAX[2]
-    return art.outline(image, GOLD[0])
-
-
 def outputs():
     images = {
         "masters_tuyere": masters_tuyere(),
@@ -237,7 +194,6 @@ def outputs():
         "yeti_claw": yeti_claw(),
         "mummy_wrap": mummy_wrap(),
         "pharaohs_khopesh": pharaohs_khopesh(),
-        "pharaohs_mask": pharaohs_mask(),
     }
     return [(os.path.join(art.ITEMS, name + ".png"), image) for name, image in images.items()]
 

@@ -204,6 +204,10 @@ transparency around the shape.
 - [ ] **Lost Garden room mobs** — `models/entity/thornling.bbmodel`, `spitter_bloom.bbmodel`, `moss_boar.bbmodel` and `drift_spore.bbmodel` with their masks under `textures/entities_emissive/`, and the seeds they shoot, `items/bloom_seed.png` and `items/drift_seed.png` (mask `items_emissive/drift_seed.png`), from the same script. Replacements keep the thornling's `Torso` > `Crown`, `ArmR/L` and `LegR/L` with `sleep` (sunk to its tuft), `wake` (`burst`), `melee` (`impact`) and `leap` (`leap`); the bloom's `Stem` > `Neck` > `Head` > `Throat` and `Petal0`..`Petal5` rooted at y = 0, the head facing -Z, with `closed`, `spit` (`release`) and `snap` (`impact`); the boar's `Torso` > `Head` > `Jaw`, `EarR/L`, `Torso` > `Tail`, `ArmR/L` > `ArmLowerR/L`, `LegR/L` > `LegLowerR/L` with `run`, `paw` (three `paw`), `stun` and `gore` (`impact`); the spore's `Torso` > `LeafR/L`, `RootA/B` and `Crown` > `Stalk`, `Fluff0`..`Fluff8` with `fly` and `spit` (`release`); and every mob's `idle`, `hurt`, `death` and `spawn`. Then delete both scripts.
 - [ ] **Lost Garden mob sounds** — sfxer patches `statue_wake`, `statue_step`, `statue_slam`, `thornling_burst`, `thornling_leap`, `spitter_spit`, `spitter_shut`, `boar_paw`, `moss_boar_bellow` (built on the `dire_boar_ambient` clips), `spore_shoot` and `spore_pop`. Hits and most deaths still use the shared `rock_mob_*`, `brush_*`, `hit_plant`/`break_plant` and `dire_boar_*` groups; the statue's swing and the boar's crash play `swoosh` and `land_stone`. Wanted: a wetter spit and a small shriek for the thornling.
 - [ ] **Rimesteel and centipede worn armor** — `models/armor/rimesteel_{cap,tunic,pants,boots,gloves}.bbmodel` and `models/armor/centipede_{cap,tunic,pants,boots,gloves}.bbmodel` (embedded 128 px skins), from `tools/generate-frost-centipede-armor.py`. A replacement keeps each slot's groups and the player's pivots (`ArmorModelTests`). Then delete the script.
+- [ ] **Pharaoh's Mask** — the worn model `models/armor/pharaohs_mask.bbmodel` (embedded 192 px skin, four texels a unit) and the
+  icon `items/pharaohs_mask.png` (32x32), both from `tools/generate-pharaohs-mask.py`. A replacement keeps the one group `Head` at
+  the player's pivot, the hood closed round the head, and everything but the lappets, the beard and the queue above y 21.6
+  (`ArmorModelTests`). Then delete the script.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png`, `blocks/rock_salt.png`.
 - [ ] **Bone** — `bone.png`.
 - [ ] **Duck drops** — `raw_duck.png`, `cooked_duck.png`.
@@ -332,7 +336,7 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   verdigris in the low places and a maker's mark (a spoked wheel). The sealed retort beside it is chosen and final
   (`items/sealed_retort.png`, no generator writes it).
 - [ ] **Yeti, mummy and pharaoh finds** — `items/yeti_fur.png` (the hide icon repainted pale), `yeti_claw.png` (the
-  sandworm fang mirrored and repainted), `mummy_wrap.png`, `pharaohs_khopesh.png`, `pharaohs_mask.png` (same
+  sandworm fang mirrored and repainted), `mummy_wrap.png`, `pharaohs_khopesh.png` (same
   generator). The khopesh is drawn grip bottom-left, point up, like the swords: a straight shaft, then a broad bronze
   blade that bulges outward and hooks at the tip, gold on its outer cutting edge.
 - [ ] **Frost tiles** — `blocks/frostburn_ore.png` (the stone tile with crystal clusters), `igloo_bricks.png`,
