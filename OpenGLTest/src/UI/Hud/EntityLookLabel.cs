@@ -41,11 +41,24 @@ public static class EntityLookLabel
         return best;
     }
 
-    /// <summary>The label state for <paramref name="mob"/>; <paramref name="chunks"/> lights the debug lines.</summary>
-    public static LookLabelState For(Mob mob, ChunkManager? chunks) =>
-        new(mob.LabelName, Known: true, Mineable: true, mob.Position, BlockId: 0, BlockState: 0,
-            EntityLight.Sample(chunks, mob.Position), Detail(mob), mob.IsFixture ? null : [HealthBar(mob)],
-            EntityDebugLine: $"entity {mob.Type.Name}   tier {mob.DangerTier}", Effects: mob.Effects.Mask);
+    /// <summary>The label state for <paramref name="mob"/>; <paramref name="chunks"/> lights the debug lines.
+    /// <paramref name="barred"/> is the boss whose bar is up (<see cref="BossSelection.Shown"/>): its own label keeps
+    /// no name, attitude, health or effects, only what the bar cannot say (the debug line, the aspects the caller
+    /// adds). It is still a label, so nothing behind the boss takes its place.</summary>
+    public static LookLabelState For(Mob mob, ChunkManager? chunks, Mob? barred = null)
+    {
+        var label = new LookLabelState("", Known: true, Mineable: true, mob.Position, BlockId: 0, BlockState: 0,
+            EntityLight.Sample(chunks, mob.Position),
+            EntityDebugLine: $"entity {mob.Type.Name}   tier {mob.DangerTier}");
+        if (mob == barred) return label;
+        return label with
+        {
+            Text = mob.LabelName,
+            Detail = Detail(mob),
+            Bars = mob.IsFixture ? null : [HealthBar(mob)],
+            Effects = mob.Effects.Mask,
+        };
+    }
 
     /// <summary>How the mob treats a player, the line under its name: a boss reads "Boss", else its kind's attitude,
     /// followed by a champion's trait. A dummy says how to take it back instead, and shows no health.</summary>

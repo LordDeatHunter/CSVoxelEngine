@@ -68,7 +68,8 @@ internal sealed class TopStripRenderer
     /// </summary>
     internal void DrawLookLabel(LookLabelState label, float time, bool debug, float top)
     {
-        if (_ui.Font == null || string.IsNullOrEmpty(label.Text)) return;
+        // A boss under its bar has a label with no name, only the lines the bar lacks
+        if (_ui.Font == null || (string.IsNullOrEmpty(label.Text) && !label.IsEntity)) return;
 
         var center = _ui.ScreenCenter;
         // Anchored by the spinning cube's largest half-height, so no yaw ever rises above `top`
@@ -106,7 +107,8 @@ internal sealed class TopStripRenderer
         }
 
         var textTop = label.IsEntity ? top : cubeCenter.Y + LookLabelNameGap;
-        textTop = DrawWrappedCentered(label.Text, center.X, textTop, label.Mineable ? Rgba.White : DangerRed) + 2f;
+        if (label.Text.Length > 0)
+            textTop = DrawWrappedCentered(label.Text, center.X, textTop, label.Mineable ? Rgba.White : DangerRed) + 2f;
         // The name stays the display font; what it holds and its details read in the body font
         using var _ = _ui.UseFont(UiFont.Body);
         var detailTop = textTop;

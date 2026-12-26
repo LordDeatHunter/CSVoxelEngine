@@ -4515,6 +4515,8 @@ public sealed class GameServerTests : IDisposable
             Assert.Equal(carried.ItemId, mirrored.Phase);
             mirror.RefreshMobs();
             Assert.NotNull(BossSelection.Nearest(mirror.Mobs, mirrored.Position));
+            // ...so the client, too, shows the bar alone and no look-at label of its own
+            Assert.Empty(EntityLookLabel.For(mirrored, null, BossSelection.Shown(mirror.Mobs, mirrored.Position)).Text);
 
             using var reader = new PacketReader(inbox.Stations!);
             Assert.Equal(NetMessage.StationState, reader.Message);

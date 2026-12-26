@@ -229,7 +229,7 @@ internal sealed class LeftClickAction
                     Mineable: ghost.Ok, ghost.Curve.End, 0, 0, default);
             if (EntityLookLabel.Pick(_mobs, Camera.AimEye, _selectedAimDirection, World.InteractionReach, _chunkManager)
                 is { } mob)
-                return EntityLookLabel.For(mob, _chunkManager) with
+                return EntityLookLabel.For(mob, _chunkManager, BossSelection.Shown(_mobs, Camera.Position)) with
                 {
                     Aspects = LookAspects.For(Inventory, ArcanaThings.Mob(mob.Type.Name)),
                 };

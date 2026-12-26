@@ -3,6 +3,8 @@ using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
+using VoxelEngine.Entities.PyramidMobs;
+using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Interaction;
 using VoxelEngine.UI.Hud;
 using Xunit;
@@ -98,6 +100,44 @@ public sealed class EntityLookLabelTests
 
         var miss = Eye + new Vector3(0f, 0f, goblin.BodyHalfExtent + HudConfig.LookLabelMobMargin * 1.5f);
         Assert.Null(EntityLookLabel.Pick([goblin], miss, Vector3.UnitX, Range, manager));
+    }
+
+    [Fact]
+    public void TheBossUnderItsBarHasNoLabelOfItsOwnAndEveryOtherMobKeepsIts()
+    {
+        var near = new Sandworm(EntityRegistry.Require("sandworm"), Eye + new Vector3(5f, 0f, 0f));
+        var far = new Sandworm(EntityRegistry.Require("sandworm"), Eye + new Vector3(50f, 0f, 0f));
+        var goblin = GoblinAt(4.5f);
+        List<Mob> mobs = [goblin, far, near];
+        var barred = BossSelection.Shown(mobs, Eye);
+        Assert.Same(near, barred);
+
+        var label = EntityLookLabel.For(near, null, barred);
+        // Still a mob's label (so no block behind takes its place), with nothing the bar already says
+        Assert.True(label.IsEntity);
+        Assert.Empty(label.Text);
+        Assert.Null(label.Detail);
+        Assert.Null(label.Bars);
+
+        foreach (var other in new Mob[] { far, goblin })
+        {
+            label = EntityLookLabel.For(other, null, barred);
+            Assert.Equal(other.LabelName, label.Text);
+            Assert.Single(label.Bars!);
+        }
+    }
+
+    [Fact]
+    public void ABossWhoseBarIsNotUpKeepsItsLabel()
+    {
+        var pharaoh = new Pharaoh(EntityRegistry.Require(Pharaoh.EntityName), Eye + new Vector3(3f, 0f, 0f));
+        Assert.True(pharaoh.IsSeated);
+
+        var label = EntityLookLabel.For(pharaoh, null, BossSelection.Shown([pharaoh], Eye));
+
+        Assert.Equal(pharaoh.LabelName, label.Text);
+        Assert.Equal("Boss", label.Detail);
+        Assert.Single(label.Bars!);
     }
 
     [Fact]

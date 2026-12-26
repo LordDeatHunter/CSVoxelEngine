@@ -40,16 +40,20 @@ internal sealed class BillboardPasses
     /// Draws the five-heart healthbar above every live mob (see
     /// <see cref="EntityHealthbarRenderer"/>), right after the bodies so the row tracks them. The mount this player
     /// rides (either seat) has none: its health is on the HUD's mount card, and the row would hang in the rider's view.
+    /// Neither has the boss whose bar is up (<see cref="BossSelection.Shown"/>).
     /// </summary>
     internal void RenderEntityHealthbars(Camera camera, IReadOnlyList<Mob> mobs)
     {
         if (camera == null || mobs.Count == 0 || _owner.Healthbars == null) return;
 
-        // A boss hidden under the ground shows no bar (its bar would hang in the sand)
+        // A boss hidden under the ground shows no bar (its bar would hang in the sand), and one whose boss bar is up
+        // needs no hearts beside it
         _healthbarMobs.Clear();
         var ridden = camera.Ride?.Mount;
+        var barred = BossSelection.Shown(mobs, camera.Position);
         for (var i = 0; i < mobs.Count; i++)
-            if (mobs[i].ShowsHealthbar && !mobs[i].IsAmbient && mobs[i] != ridden) _healthbarMobs.Add(mobs[i]);
+            if (mobs[i].ShowsHealthbar && !mobs[i].IsAmbient && mobs[i] != ridden && mobs[i] != barred)
+                _healthbarMobs.Add(mobs[i]);
         if (_healthbarMobs.Count == 0) return;
 
         _owner.Healthbars.Render(_healthbarMobs, camera.GetViewProjection(), camera.RenderEye, camera.ViewDirection,
