@@ -14,7 +14,7 @@
     { "op": "teleport", "pos": [137.0, 6.5, -97.7], "yaw": 96, "pitch": -8 },
     { "op": "wait", "seconds": 5 },
     { "op": "screenshot", "name": "reported_from_sea", "hideHud": true },
-    { "op": "teleport", "pos": [1120.6, 34.5, -1427.2], "yaw": -42, "pitch": -40 },
+    { "op": "teleport", "pos": [1120.6, 95.5, -1427.2], "yaw": -42, "pitch": -60 },
     { "op": "wait", "seconds": 22 },
     { "op": "screenshot", "name": "frozen_above", "hideHud": true },
     { "op": "teleport", "pos": [2037.9, 44.5, 1855.6], "yaw": 49, "pitch": -40 },

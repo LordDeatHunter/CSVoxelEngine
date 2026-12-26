@@ -42,7 +42,7 @@
     { "op": "chest", "on": true, "pos": [6684, 20, 7046] },
     { "op": "wait", "seconds": 1 },
     { "op": "screenshot", "name": "open" },
-    { "op": "chest", "on": false },
+    { "op": "chest", "open": false },
     { "op": "wait", "seconds": 1 },
     { "op": "mine", "seconds": 0.3 },
     { "op": "screenshot", "name": "broken" }
