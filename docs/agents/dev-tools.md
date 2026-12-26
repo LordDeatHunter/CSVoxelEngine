@@ -54,13 +54,18 @@ pointer, and a step that does not open it stops the run), `type` the digits of `
 (`one`, `half`, `all`, `cancel`, `confirm`) or `wheel` it `"row"` notches; `visual-examples/amount-menu.json` films a take, a
 deposit and a Ctrl+Q throw.
 
-`book` (`{ "op": "book", "action": "hold" }`) drives the held Codex Arcana (it must be in hand: give it last, into the
+`book` (`{ "op": "book", "action": "hold" }`) drives the held Codex Arcana or Field Guide (it must be in hand: give it last, into the
 selected slot): `hold` and `release` press and let go of right-click as `BookHold` reads it (the hold runs from
 `LocalPlayer.UpdatePlayerModel`, so the scan fills in a scenario); `menu` opens the menu on `"page"` `aspects`, `study`
 or `spells`; `close` shuts it; `aspect` chooses the aspect `"item"` names; `study` studies the carried item `"item"`;
 `discover` records the spell circle in `"text"` (`heart:a,b,c,d`, `_` for an empty seat) as cast; `rename` names the
 spell in `"row"` with `"text"`. `visual-examples/arcana-book.json` (`VOXEL_TIME=147`) films the book in the hand, a
-block scan frame by frame, a learned aspect, a mob scan, every menu page and the Deep Cave moment.
+block scan frame by frame, a learned aspect, a mob scan, every menu page and the Deep Cave moment. The guide's pages, in
+either book: `guide` turns to `"page"` `blocks`, `items`, `creatures` or `multiblocks` and, with `"item"`, to that known thing's
+page (a creature by its file name); `search` types `"text"`; `layer` shows the plan's layer `"row"` (1 on the ground); `notes`
+turns a structure's page over; `show` presses SHOW IN WORLD or STOP SHOWING; `fix` right-clicks the block looked at as the
+outline's corner; `meet` notes creature `"item"` as hit. `visual-examples/field-guide.json` (`VOXEL_TIME=147`, a flat test
+world) films them all in both books.
 
 The railway's ops (`track`, `cart`, `ride`, `cartspeed`, `railturn`; `visual-examples/railway.json`, `railway-breaking.json`, `railway-night.json` and `railway-chest-cart.json`) are listed in railway.md. `passenger` (`{ "op": "passenger", "entity": "camel" }`) seats a stand-in rider, drawn as a remote player, in the first
 free seat behind the front of the nearest ridden mount of that kind (`World.AddStandIn`), for a two-rider shot in

@@ -4,7 +4,8 @@
   // cradle, until it is full or no gas comes. A full orb waits for an item pipe that draws from the table (Filled), else it
   // pops out; item pipes also feed it empty orbs (Orbs). See docs/agents/arcana.md "The orb table".
   "name": "Orb Table",
-  "description": "Pipe gas to it from an alembic and put empty orbs on it. Right-click it to pick a gas, then press INFUSE to fill one orb. Full orbs pop out, or go into an item pipe set to pull from it.",
+  "description": "Fills empty orbs with piped gas. Right-click it to pick a gas, then press INFUSE.",
+  "lore": "It takes gas only while it infuses, one press for one orb. Pick another gas and the orb on the table keeps what it has until you come back to it. A full orb pops out over the first open side, unless an item pipe set to pull is there to take it.",
   "model": "block/orb_table",
   "arcanaWork": { "kind": "orb_table", "tier": 1 },
   "hardness": 3,

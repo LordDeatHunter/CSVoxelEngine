@@ -19,6 +19,7 @@ using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Discovery;
 using VoxelEngine.Status;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -51,6 +52,9 @@ internal sealed class LocalPlayer
     private HudToast Toast => _world.Toast;
     private double LightingTime => _world.LightingTime;
 
+    /// <summary>The local player hit <paramref name="mob"/> with something it threw or shot.</summary>
+    internal void NoteStruck(Mob mob) => _health.NoteStruck(mob);
+
     /// <summary>This player's climate gauges (a scenario's <c>climate</c> step sets them).</summary>
     internal ClimateExposure Climate => _health.Exposure;
 
@@ -69,8 +73,9 @@ internal sealed class LocalPlayer
         var authoritative = !serverMode && !clientMode;
         _localContext = new PlayerContext(Inventory) { Camera = Camera, Health = _health, Quests = authoritative ? Quests : null };
         Guard = new LocalGuard(world, health, debris, authoritative);
-        if (authoritative)
-            Quests.Completed += QuestToasts.Push;
+        if (!authoritative) return;
+        Quests.Completed += QuestToasts.Push;
+        _health.Struck = mob => CreatureDiscovery.Note(Inventory, mob);
     }
 
     /// <summary>The local player's guard: raised and lowered by the right-click input, played and worn here.</summary>
@@ -414,8 +419,8 @@ internal sealed class LocalPlayer
         _offhandId = Inventory.OffhandUsable ? Inventory.OffhandId : (ushort)0;
         HasOffhand = _offhandId != 0 && Inventory.OffhandCount > 0;
         Player.HoldingOffhand = HasOffhand;
-        var bookInHand = _hasHeld && Magic.Book.HeldBook.Is(_heldId);
-        Player.Book.InLeftHand = !bookInHand && HasOffhand && Magic.Book.HeldBook.Is(_offhandId);
+        var bookInHand = _hasHeld && Magic.Book.HeldBook.IsAny(_heldId);
+        Player.Book.InLeftHand = !bookInHand && HasOffhand && Magic.Book.HeldBook.IsAny(_offhandId);
         Player.Book.Holding = Player.Book.InLeftHand || (bookInHand && !Inventory.OffhandActive);
         Player.HoldingOffhandLantern = HasOffhand && Simulation.Lanterns.LanternState.IsLantern(_offhandId);
         // The shoulder camera shows the body from outside, where it trails the look; first person

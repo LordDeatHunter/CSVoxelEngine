@@ -5,6 +5,7 @@
   // leather.
   "name": "Tanning Vat",
   "description": "Fill it with water, add bark and salted hides, and it tans them into leather. Collect the leather with an empty hand.",
+  "lore": "Bark is what turns a hide into leather: it gives the water its bite. A vat tans one kind of hide at a time. The way there is raw hide, scraped on a fleshing beam, salted, and only then into the bath.",
   "model": "block/tanning_vat",
   "hardness": 3,
   "sfx": "hit_wood",

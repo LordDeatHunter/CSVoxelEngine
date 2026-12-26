@@ -1,5 +1,6 @@
 {
   "name": "Hellbrute",
+  "description": "A hulking brute of hell. Fire does nothing to it.",
   // The base pool on hell's first layer; LayerDifficulty scales it with the layer it spawns in
   "hp": 240,
   "fireProof": true,

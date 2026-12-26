@@ -9,6 +9,14 @@ public sealed class EntityDefinition
     /// <summary>Display name; defaults to the file name when omitted.</summary>
     public string? Name { get; set; }
 
+    /// <summary>What the creature is and does, in a line or two on its Field Guide page. Every kind a player can hit has
+    /// one.</summary>
+    public string? Description { get; set; }
+
+    /// <summary>A deeper text, which the Codex Arcana shows on the creature's page once it is studied; omitted for a
+    /// creature with nothing more to say.</summary>
+    public string? Lore { get; set; }
+
     /// <summary>
     /// Maximum (and starting) hit points of one spawn. Optional, at least 1 when present. An
     /// entity with no hp has no health pool and cannot back a mob.

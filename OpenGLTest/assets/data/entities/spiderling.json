@@ -1,5 +1,6 @@
 {
   "name": "Spiderling",
+  "description": "Hatches from an egg sac, seldom alone. Frail, but quick.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // What a spider egg sac hatches (its block's hatch, SpiderDenManager.Hatch): the giant spider's own model at a

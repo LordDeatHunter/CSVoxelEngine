@@ -1,7 +1,9 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
+using VoxelEngine.App.Book;
 using VoxelEngine.Audio;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Magic.Book;
@@ -9,21 +11,26 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
 using VoxelEngine.UI.Book;
+using VoxelEngine.UI.Guide;
 
 namespace VoxelEngine.App;
 
 /// <summary>
-/// The Codex Arcana in hand. With the book in the main hand the right button is the book's alone, like a rod's: held on a
-/// thing it scans it (<see cref="BookHold"/>, which also predicts and sends the scan when connected), and a press on
-/// nothing or a short click opens the book's menu (<see cref="Menu"/>): its tabs, the aspect chosen, an inventory
-/// item studied by a click or a drag onto the right page (<see cref="BookScans.StudyItem"/>, the item kept), and a
-/// discovered spell renamed (predicted here, sent for the server to keep). Owned by <see cref="GameplayInput"/>; main
-/// thread only.
+/// The Codex Arcana or the Field Guide in hand. With the book in the main hand the right button is the book's alone, like a
+/// rod's: held on a thing the codex scans it (<see cref="BookHold"/>, which also predicts and sends the scan when
+/// connected), and a press on nothing or a short click opens the book's menu (<see cref="Menu"/>): its tabs, the aspect
+/// chosen, an inventory item studied by a click or a drag onto the right page (<see cref="BookScans.StudyItem"/>, the
+/// item kept), and a discovered spell renamed (predicted here, sent for the server to keep). The Field Guide scans
+/// nothing: any press opens it, on the guide's pages (<see cref="GuideInput"/>). A structure either book shows in the
+/// world takes the button first while it is placed (<see cref="GhostInput"/>). Owned by <see cref="GameplayInput"/>;
+/// main thread only.
 /// </summary>
 internal sealed class BookInput(InputManager inputManager, RenderManager renderManager, ClientSession session)
 {
     private readonly TextFieldKeys _textKeys = new(inputManager);
+    private readonly GhostInput _ghost = new();
     private World? _hooked;
+    private bool _rightWasDown;
     private int _listedVersion = -1;
 
     /// <summary>The menu's state, which the UI pass draws.</summary>
@@ -31,19 +38,36 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
 
     internal bool MenuOpen => Menu.IsOpen;
 
-    /// <summary>Whether a spell's name is being typed (the keyboard is the field's).</summary>
-    internal bool Renaming => Menu.IsOpen && Menu.Renaming;
+    /// <summary>Whether a spell's name or the guide's search is being typed (the keyboard is the field's).</summary>
+    internal bool Typing => Renaming || SearchesGuide;
 
-    /// <summary>Whether the main hand holds the book (it then claims every right-click).</summary>
-    internal static bool HoldsBook(World w) => HeldBook.IsHeld(w.Inventory);
+    private bool Renaming => Menu.IsOpen && Menu.Renaming;
+
+    private bool ShowsGuide => Menu.IsOpen && Menu.Tab == BookMenuTab.Guide;
+
+    private bool SearchesGuide => ShowsGuide && Menu.Guide.Searching;
+
+    private GuideInput Guide => field ??= new GuideInput(Menu.Guide, _textKeys);
+
+    /// <summary>Whether the main hand holds either book (it then claims every right-click).</summary>
+    internal static bool HoldsBook(World w) => HeldBook.IsAnyHeld(w.Inventory);
+
+    /// <summary>Whether the right button is a book's now: one in the main hand, or the press that fixed the structure one
+    /// in either hand shows.</summary>
+    internal bool ClaimsRight(World w) => HoldsBook(w) || _ghost.HoldsButton;
 
     /// <summary>Every playing frame: the hold's button (<paramref name="rightHeld"/>, the right button while no screen
     /// owns the mouse), the menu a click asked for, and the open menu's lists and hover.</summary>
     internal void Update(World w, bool rightHeld)
     {
         Attach(w);
-        w.Scans.Hold.ButtonDown = rightHeld && HoldsBook(w);
-        if (w.Scans.Hold.TakeMenuRequest() && !Menu.IsOpen) OpenMenu(w, Menu.Tab);
+        _ghost.Update(w, rightHeld);
+        var free = rightHeld && !_ghost.HoldsButton;
+        var pressed = free && !_rightWasDown;
+        _rightWasDown = free;
+        w.Scans.Hold.ButtonDown = free && HeldBook.IsHeld(w.Inventory);
+        var asked = w.Scans.Hold.TakeMenuRequest() || pressed && HoldsBook(w) && !HeldBook.IsHeld(w.Inventory);
+        if (asked && !Menu.IsOpen) OpenMenu(w, Menu.Tab);
         if (!Menu.IsOpen) return;
         if (!w.IsPlaying || !HoldsBook(w))
         {
@@ -52,15 +76,19 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
         }
         Refresh(w);
         Menu.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
+        if (ShowsGuide) Guide.Update(w, Menu.Hover, renderManager.Ui.ScreenSize);
     }
 
-    /// <summary>Opens the menu on <paramref name="tab"/> for the book in hand.</summary>
+    /// <summary>Opens the menu on <paramref name="tab"/> for the book in hand, or on the plan of the structure it shows in the
+    /// world, which is where that is stopped.</summary>
     internal void OpenMenu(World w, BookMenuTab tab)
     {
         if (!w.IsPlaying || !HoldsBook(w)) return;
         Attach(w);
         if (!Menu.IsOpen) Program.PlayUi(SfxLibrary.UiOpenGroup);
-        Menu.Open(tab);
+        Menu.Open(w.Ghost.Pattern != null ? BookMenuTab.Guide : tab, HeldBook.IsHeld(w.Inventory));
+        if (w.Ghost.Pattern is { } shown) Menu.Guide.TurnTo(shown);
+        Menu.Guide.Refresh(w.Inventory);
         _listedVersion = -1;
         Refresh(w);
         Capture(w, true);
@@ -78,14 +106,17 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
     /// <summary>Whether a left-click at <paramref name="windowPos"/> would land on something that answers it.</summary>
     internal bool OverButton(Vector2 windowPos) =>
         Menu.IsOpen && Program.ActiveWorld is { } w
-                    && HitAt(w, windowPos).Kind is not (BookMenuHitKind.None or BookMenuHitKind.Book or BookMenuHitKind.StudyPlate);
+                    && (HitAt(w, windowPos).Kind is not (BookMenuHitKind.None or BookMenuHitKind.Book or BookMenuHitKind.StudyPlate)
+                        || ShowsGuide && Guide.HitAt(w, renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize).Kind
+                            is not (GuideHitKind.None or GuideHitKind.Search));
 
-    /// <summary>A left press: an item on the study page is picked up.</summary>
+    /// <summary>A left press: an item on the study page is picked up, the plan's slider taken.</summary>
     internal void HandlePress(Vector2 windowPos)
     {
         if (Program.ActiveWorld is not { IsPlaying: true } w || !Menu.IsOpen) return;
         var hit = HitAt(w, windowPos);
         Menu.Dragged = hit.Kind == BookMenuHitKind.Item ? Menu.Items[hit.Index] : (ushort)0;
+        if (ShowsGuide) Guide.Press(w, renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize);
     }
 
     /// <summary>A left release: a click on what is under it, or the dragged item let go.</summary>
@@ -120,32 +151,61 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
                 if (Menu.Renaming) SubmitRename(w);
                 else BeginRename(w);
                 break;
+            case BookMenuHitKind.None or BookMenuHitKind.Book when ShowsGuide:
+                if (Guide.Release(w, renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize)) CloseMenu();
+                break;
         }
     }
 
-    /// <summary>The wheel over the menu: the study grid and the spell list scroll.</summary>
+    /// <summary>The wheel over the menu: the study grid, the spell list and the guide's pages scroll.</summary>
     internal void HandleScroll(int steps)
     {
         if (!Menu.IsOpen) return;
         if (Menu.Tab == BookMenuTab.Study) Menu.ItemRow = BookMenuLayout.ClampItemRow(Menu.ItemRow - steps, Menu.Items.Count);
+        if (ShowsGuide && Menu.Hover is { } pointer) Menu.Guide.Scroll(pointer, renderManager.Ui.ScreenSize, steps);
         if (Menu.Tab == BookMenuTab.Spells) Menu.SpellRow = BookMenuLayout.ClampSpellRow(Menu.SpellRow - steps, Menu.Spells.Count);
     }
 
-    /// <summary>A typed character, into the rename field.</summary>
+    /// <summary>A typed character, into the rename field or the guide's search.</summary>
     internal void Type(char c)
     {
         if (Renaming) Menu.RenameField.TryAppend(c);
+        else if (SearchesGuide) Menu.Guide.Search.TryAppend(c);
     }
 
-    /// <summary>A pressed key while a name is typed: Enter saves it, Escape is the menu's own, the rest edit.</summary>
+    /// <summary>A pressed key while a name or a search is typed: Enter ends it (and saves the name), Escape is the menu's own,
+    /// the rest edit.</summary>
     internal void HandleKey(Key key)
     {
+        if (SearchesGuide) Guide.HandleKey(key);
         if (!Renaming || Program.ActiveWorld is not { IsPlaying: true } w) return;
         if (key is Key.Enter or Key.KeypadEnter) SubmitRename(w);
         else _textKeys.TryHandle(Menu.RenameField, key, upDownJump: false, out _);
     }
 
     // ---- Scenario seams: the same steps a player's clicks take ----
+
+    /// <summary>Turns the guide to <paramref name="section"/>; with a <paramref name="name"/>, to that thing's page (its file
+    /// name, or a creature's). False for a thing the section does not list yet.</summary>
+    internal bool TurnGuide(World w, GuideSection section, string? name)
+    {
+        Menu.Guide.Turn(section);
+        Menu.Guide.Refresh(w.Inventory);
+        if (name == null) return true;
+        foreach (var entry in Menu.Guide.Listed)
+        {
+            if (section == GuideSection.Creatures ? entry.Creature!.Name != name : entry.Id != ContentRegistry.Require(name)) continue;
+            Menu.Guide.Choose(entry);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Presses the SHOW IN WORLD button of the structure's page now open, or the button that stops showing it.</summary>
+    internal void PressShow(World w)
+    {
+        if (Guide.ToggleGhost(w)) CloseMenu();
+    }
 
     /// <summary>Studies inventory item <paramref name="itemId"/> as a click on its cell does; false when refused.</summary>
     internal bool StudyItem(World w, ushort itemId)
@@ -223,9 +283,11 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
     private BookMenuHit HitAt(World w, Vector2 windowPos)
     {
         var catalog = ArcanaRegistry.Catalog;
-        return BookMenuLayout.HitAt(renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize, Menu.Tab,
+        var hit = BookMenuLayout.HitAt(renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize, Menu.Tab,
             catalog.Base.Count + catalog.Fused.Count, catalog.Base.Count, Menu.Items.Count, Menu.ItemRow, Menu.Spells.Count,
             Menu.SpellRow, Menu.Spell != null && w.Inventory.Arcana.KnowsSpell(Menu.Spell));
+        // The Field Guide has no page tabs
+        return hit.Kind == BookMenuHitKind.Tab && !Menu.IsCodex ? default : hit;
     }
 
     private void Capture(World w, bool open)

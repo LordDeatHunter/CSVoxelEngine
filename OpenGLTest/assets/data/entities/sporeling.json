@@ -1,5 +1,6 @@
 {
   "name": "Sporeling",
+  "description": "Walks the fungal caves in a cloud of its own spores.",
   "hitSfx": "hit_plant",
   "deathSfx": "break_plant",
   // The fungal caves' spore walker (CB-4). The base pool at depth tier 0;

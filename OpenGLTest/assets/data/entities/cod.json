@@ -1,5 +1,6 @@
 {
   "name": "Cod",
+  "description": "A small, speckled sea fish that schools in the shallows and darts away from swimmers.",
   "hitSfx": "fish_hit",
   "deathSfx": "fish_hit",
   // A small speckled sea fish that schools in the shallows and darts away from a swimmer.

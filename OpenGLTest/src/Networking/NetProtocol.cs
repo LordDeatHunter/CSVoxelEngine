@@ -776,8 +776,10 @@ public static class NetFraming
     /// 212: waypoints shared in the chat, <see cref="NetMessage.WaypointShare"/>, and each
     /// <see cref="NetMessage.ChatMessage"/> ends with whether it carries one and the waypoint
     /// (<see cref="WaypointNetCodec"/>); an older peer would misread every chat line.
-    /// 213: the dungeon a player is in, <see cref="NetMessage.DungeonReadout"/>, for the strip on their HUD.</summary>
-    public const int ProtocolVersion = 213;
+    /// 213: the dungeon a player is in, <see cref="NetMessage.DungeonReadout"/>, for the strip on their HUD.
+    /// 214: the Field Guide. The inventory snapshot carries the creature kinds the player has hit
+    /// (<c>InventoryData.Creatures</c>), which the server judges; an older client would never list one.</summary>
+    public const int ProtocolVersion = 214;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

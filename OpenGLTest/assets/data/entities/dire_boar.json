@@ -1,5 +1,6 @@
 {
   "name": "Dire Boar",
+  "description": "A rare, oversized boar that is angry at anyone it notices.",
   "hitSfx": "dire_boar_hit",
   "deathSfx": "dire_boar_death",
   // The rare, oversized boar (a miniboss), angry at anyone it notices (Boar with dire set, WildlifeConfig)

@@ -4,6 +4,7 @@
   // the pile's small cube. The sprite is placeholder art (USER_TODO.md).
   "name": "Magnetite Pebble",
   "description": "A heavy black lodestone pebble from the deep caves. It pulls at iron: compasses and a few machines need one.",
+  "lore": "It remembers where north is, however deep it was buried. Everything that finds its way, or has to feel iron, starts with one of these.",
   "texture": "assets/textures/items/magnetite_pebble.png",
   "throwBlock": "block/magnetite_pebble_pile",
   "throwDamage": 1,

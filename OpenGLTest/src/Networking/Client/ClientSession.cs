@@ -659,7 +659,10 @@ internal sealed class ClientSession
                 var seq = reader.ReadInt();
                 var data = reader.ReadBytes();
                 if (prediction.AcceptsInventory(seq))
+                {
                     w.Inventory.Import(InventoryNetCodec.Decode(data));
+                    w.Discoveries.SnapshotArrived(w.Inventory);
+                }
                 break;
             }
             case NetMessage.QuestState:

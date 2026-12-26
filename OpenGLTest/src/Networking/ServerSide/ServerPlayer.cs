@@ -16,6 +16,7 @@ using VoxelEngine.Player.Ledge;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Discovery;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Status;
 using VoxelEngine.UI.InventoryPanel;
@@ -57,6 +58,7 @@ public sealed class ServerPlayer : IMobTarget
         CanAcceptDrop = Inventory.CanAccept;
         Context = new PlayerContext(Inventory) { Name = name, PlayerId = id, Eye = position, Health = Status, Quests = Quests };
         Status.Spared = () => InScene;
+        Status.Struck = mob => InventoryChanged |= CreatureDiscovery.Note(Inventory, mob);
     }
 
     /// <summary>This player's quest progress, advanced by its own intents and gains; bound to <see cref="Inventory"/>

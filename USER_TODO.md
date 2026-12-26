@@ -792,6 +792,10 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   and `textures/arcana/book/menu.png` (the menu's open book), all written by `tools/generate-codex-arcana-art.py` in the
   sprite's palette. The inventory sprite is the hand-drawn `items/codex_arcana.png` and is final. Redraw the skin, the
   page or the menu sheet by hand and take it out of the generator.
+- [ ] **Field Guide** - the inventory sprite `items/field_guide.png`, the open book `models/item/field_guide.bbmodel` with its skin
+  `models/item/field_guide.png` and the menu's book `textures/arcana/book/guide.png`, all from
+  `tools/generate-field-guide-art.py`: the Codex Arcana's shapes in olive bark with vine cords and a green leaf. Redraw any
+  of them by hand and take it out of the generator. Keep the sizes, and the menu sheet's page places (the text is laid on them).
 - [ ] **Aspect glyphs** — `arcana/aspects/<name>.png` (27 files, 16x16, hard alpha), drawn as pixel maps inside
   `tools/generate-arcana-aspect-icons.py` (ramps in `tools/arcana_art_common.py`). Redraw any of them by hand and
   delete its map from the generator. Keep: 16x16, a body within the inner 14x14, the one-texel ink contour

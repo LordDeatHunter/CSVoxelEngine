@@ -1,5 +1,6 @@
 {
   "name": "Mountain Goat",
+  "description": "A climber of bare mountain tops that bolts from anyone who comes close.",
   // The deer's kin of the bare mountain tops of every land: it watches from afar, bolts from anyone who comes
   // close and jumps like a climber (Deer, WildlifeConfig.GoatTuning)
   "attitude": "neutral",

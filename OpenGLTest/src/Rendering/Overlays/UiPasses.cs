@@ -20,6 +20,7 @@ using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.UI.Circle;
+using VoxelEngine.Interaction.Ghosts;
 using VoxelEngine.Magic.Book;
 using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Fishing;
@@ -350,9 +351,10 @@ internal sealed class UiPasses
     /// <summary>
     /// The Codex Arcana's pass over the HUD: it makes the ink sketch the held book asked for (<see cref="IconCapture"/>),
     /// and with <paramref name="drawHud"/> draws the "aspect learned" card, the "spell discovered" flourish, the prompt under the crosshair
-    /// (<paramref name="showPrompt"/>: no screen is up) and the open menu.
+    /// (<paramref name="showPrompt"/>: no screen is up) and the open menu, which knows the structure outlined in the world
+    /// (<paramref name="ghost"/>).
     /// </summary>
-    internal void RenderBook(IWindow window, BookScans scans, BookMenuView menu, Inventory inventory, bool drawHud,
+    internal void RenderBook(IWindow window, BookScans scans, BookMenuView menu, Inventory inventory, MultiblockGhost ghost, bool drawHud,
         bool showPrompt, double time, SpellDiscoveries discoveries)
     {
         var sketches = _owner.Players.BookPages.Sketches;
@@ -370,7 +372,7 @@ internal sealed class UiPasses
         if (drawHud)
         {
             if (showPrompt && !menu.IsOpen) _owner.Ui.BookHud.DrawPrompt(scans.Hold);
-            if (menu.IsOpen) _owner.Ui.BookMenu.Draw(menu, inventory, (float)time);
+            if (menu.IsOpen) _owner.Ui.BookMenu.Draw(menu, inventory, ghost, (float)time);
             _owner.Ui.BookHud.DrawLearned(scans.Learned);
             _owner.Ui.Discovery.Draw(discoveries, inventory.Arcana, (float)time);
         }

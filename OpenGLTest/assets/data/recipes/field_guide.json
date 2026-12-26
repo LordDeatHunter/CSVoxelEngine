@@ -1,0 +1,11 @@
+{
+  // The Field Guide: bark for covers and leaves, vine to tie them, a branch down the spine. All of it can be had on the
+  // first day.
+  "result": "item/field_guide",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/bark", "count": 2 },
+    { "item": "item/vine", "count": 2 },
+    { "item": "item/branch", "count": 1 }
+  ]
+}

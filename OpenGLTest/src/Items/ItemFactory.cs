@@ -100,6 +100,8 @@ public static class ItemFactory
         BaitProfile? Bait = null,
         float? MineDelayMs = null,
         string? Description = null,
+        string? Lore = null,
+        bool InGuide = true,
         MapPlace? Place = null,
         ushort BindsToId = 0,
         bool OnlyItsFluid = false,

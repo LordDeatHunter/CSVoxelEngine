@@ -259,8 +259,8 @@ so a full misc pool still binds: the empties land in the room the filled orbs fr
 
 ## The Codex Arcana
 
-The book of the new magic (`items/codex_arcana.json`, `use.action: "codex"`, crafted by hand from 2 leather, 4 bark and a
-feather; quest `quests/codex_arcana.json`). Flat it is the hand-drawn Codex Arcana sprite (`textures/items/codex_arcana.png`,
+The book of the new magic (`items/codex_arcana.json`, `use.action: "codex"`, crafted by hand from a Field Guide, 2 leather, 2 bark
+and a feather; quest `quests/codex_arcana.json`). Flat it is the hand-drawn Codex Arcana sprite (`textures/items/codex_arcana.png`,
 final art), dropped included (`modelOnlyInHand`); in the hand it is the same book open in 3D (`heldModel`, painted in the
 sprite's colors by `tools/generate-codex-arcana-art.py`). Everything about it lives in `Magic/Book/` (GL-free rules),
 `UI/Book/` (the menu's state and layout), `Player/Posing/BookPose` and the renderers named below; tuning is `BookConfig`.
@@ -311,12 +311,16 @@ card (`LearnedToasts`, the aspect's icon and color, sound `QuestComplete`; a new
 book in hand the look-at label's extra line (`LookAspects.For`, `LookLabelState.Aspects`): the aspects' icons with
 amounts for a studied block or mob, a faint "Not studied yet" otherwise. Without the book the label is unchanged.
 
+**The guide's pages.** The codex grows out of the Field Guide and holds all of it as a fourth tab, GUIDE, where a studied
+thing's page also shows its aspects and its deeper text; see "The Field Guide" in `player-systems.md`.
+
 **The menu** (`BookMenuView`, `BookMenuLayout.HitAt`, `BookInput`, `BookMenuRenderer`, art
 `textures/arcana/book/menu.png` drawn at a whole scale): tabs Aspects (`BookMenuLists.Aspects`, `BookAspectNotes`:
 `AspectStage` `Unknown` shows a hint only, `InProgress` its name and x of y studied, `Learned` its text, its opposite
 and fusions once the other side is learned too, and the greater version's progress), Study (the carried items in a
 grid; a click or a drag onto the facing page studies one through the same scan, nothing is spent) and Spells (the
-study's discovered spells with their circle drawn and a rename field; empty until circles are cast).
+study's discovered spells with their circle drawn and a rename field; empty until circles are cast). What every page is
+written with (ink, headings, wrapped text, buttons) is `BookPageKit`; a book's cover colors are `BookCovers`.
 
 **Filming:** scenario op `book` (see `dev-tools.md`), `visual-examples/arcana-book.json`, DevStudio mode `BOOK`.
 

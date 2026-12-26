@@ -5,6 +5,7 @@
   // gears, a shaft and four oak planks.
   "name": "Gearbox",
   "description": "Carries power like a shaft, but its fast end turns twice as fast, and machines past it draw twice the load.",
+  "lore": "Its fast end turns twice as fast as the other, and everything behind it pulls twice as hard on the source. Two gearboxes that meet in a loop at different speeds jam, and then nothing turns at all.",
   "model": "block/gearbox",
   "facing": "horizontal",
   // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about

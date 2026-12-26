@@ -1,5 +1,7 @@
 {
   "name": "Magma Elemental",
+  "description": "Living magma from the heart of a volcano. It dives under the lava and surfaces somewhere else.",
+  "lore": "Throw an ember heart into the lava in the middle of the arena and it answers. It cannot be burned, and it is safe while it is under the surface. The marks it leaves on the ground show where it strikes next.",
   "hitSfx": "fire_mob_hit",
   "deathSfx": "fire_mob_death",
   "music": "magma_elemental",

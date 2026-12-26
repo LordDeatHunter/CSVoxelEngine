@@ -1,0 +1,153 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using Silk.NET.OpenGL;
+using VoxelEngine.Interaction;
+using VoxelEngine.Interaction.Ghosts;
+using VoxelEngine.Player;
+
+namespace VoxelEngine.Rendering.Overlays.Book;
+
+/// <summary>
+/// Draws the outline of the multiblock a held book shows in the world (<see cref="MultiblockGhost"/>): every cell as the
+/// twelve beams of its edges (<see cref="SelectionOutlineMesh"/>), pale where a block is still missing, green and quiet
+/// where the right one stands and red where another is in the way. It uses the selection outline's program and its place
+/// in the frame, after the translucent pass. Render thread only.
+/// </summary>
+internal sealed class GhostPass : IDisposable
+{
+    private const int MaxCells = Content.Shapes.MultiblockShape.MaxSize * Content.Shapes.MultiblockShape.MaxSize
+                                                                       * Content.Shapes.MultiblockShape.MaxSize;
+    // How far a cell's box stands off its block: out over a block that is there, in where neighbors would share an edge
+    private const float Outset = 0.012f;
+    private const float Inset = -0.04f;
+
+    // sRGB-authored, decoded once; in GhostCell's order
+    private static readonly Vector3[] Colors =
+    [
+        ColorSpace.SrgbToLinear(new Vector3(0.80f, 0.90f, 1.00f)),
+        ColorSpace.SrgbToLinear(new Vector3(0.36f, 0.78f, 0.36f)),
+        ColorSpace.SrgbToLinear(new Vector3(0.95f, 0.28f, 0.22f)),
+    ];
+    private static readonly float[] Opacities = [0.8f, 0.55f, 1f];
+    // The order they are drawn in: what is in the way last, over its neighbors' shared edges
+    private static readonly GhostCell[] DrawOrder = [GhostCell.Done, GhostCell.Missing, GhostCell.Wrong];
+
+    private readonly GL _gl;
+    private readonly RenderManager _owner;
+    private readonly uint _vao;
+    private readonly uint _vbo;
+    private readonly uint _ebo;
+    private readonly Vector3[] _vertices = new Vector3[MaxCells * SelectionOutlineMesh.VertexCount];
+    private readonly List<((int X, int Y, int Z) Cell, GhostCell State)> _cells = [];
+
+    internal GhostPass(GL gl, RenderManager owner)
+    {
+        _gl = gl;
+        _owner = owner;
+        var indices = new uint[MaxCells * SelectionOutlineMesh.IndexCount];
+        SelectionOutlineMesh.BuildIndices(indices);
+        _vao = gl.GenVertexArray();
+        _vbo = gl.GenBuffer();
+        _ebo = gl.GenBuffer();
+        gl.BindVertexArray(_vao);
+        gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
+        unsafe
+        {
+            gl.BufferData(BufferTargetARB.ArrayBuffer, (nuint)(_vertices.Length * 3 * sizeof(float)), null,
+                BufferUsageARB.DynamicDraw);
+        }
+        gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, _ebo);
+        gl.BufferData<uint>(BufferTargetARB.ElementArrayBuffer, indices, BufferUsageARB.StaticDraw);
+        unsafe
+        {
+            gl.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 3 * sizeof(float), (void*)0);
+        }
+        gl.EnableVertexAttribArray(0);
+        gl.BindVertexArray(0);
+    }
+
+    /// <summary>
+    /// Draws <paramref name="ghost"/> over the world <paramref name="blockAt"/> reads. With <paramref name="sceneDepthFresh"/>
+    /// it tests against the depth copied before the translucent pass, exactly as the selection outline does
+    /// (<see cref="SelectionPasses.RenderQueuedOutlines"/>).
+    /// </summary>
+    internal void Render(MultiblockGhost ghost, Camera camera, bool sceneDepthFresh,
+        Func<int, int, int, (ushort Id, byte State)> blockAt)
+    {
+        _cells.Clear();
+        _cells.AddRange(ghost.Cells(blockAt));
+        if (_cells.Count == 0) return;
+
+        var shader = _owner.SelectionShader;
+        shader.Use();
+        _gl.DepthMask(false);
+        _gl.Enable(EnableCap.Blend);
+        _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+        shader.SetUniform("uDisplayMix", 0);
+        shader.SetUniform("uTime", _owner.Lighting.Time);
+        shader.SetUniform("uPulsePeriod", HudConfig.SelectionPulsePeriodSeconds);
+        shader.SetUniform("uMVP", camera.GetViewProjection());
+        shader.SetUniform("uSceneDepthTest", sceneDepthFresh ? 1 : 0);
+        if (sceneDepthFresh)
+        {
+            shader.SetUniform("uSceneDepth", RenderManager.SceneReadUnit);
+            _owner.Units.BindUnit(RenderManager.SceneReadUnit, TextureTarget.Texture2D, _owner.Targets.SceneDepthTex);
+            _owner.Units.ActiveUnit(0);
+            _gl.Disable(EnableCap.DepthTest);
+        }
+        _gl.Enable(EnableCap.CullFace);
+        _gl.CullFace(TriangleFace.Back);
+        _gl.BindVertexArray(_vao);
+        var drawn = 0;
+        foreach (var state in DrawOrder) drawn += DrawCells(state, drawn, ghost.IsFixed, camera);
+        _gl.Disable(EnableCap.CullFace);
+        _gl.BindVertexArray(0);
+        if (sceneDepthFresh)
+        {
+            _gl.Enable(EnableCap.DepthTest);
+            shader.SetUniform("uSceneDepthTest", 0);
+            _owner.Units.BindUnit(RenderManager.SceneReadUnit, TextureTarget.Texture2D, 0);
+            _owner.Units.ActiveUnit(0);
+        }
+        _gl.DepthMask(true);
+    }
+
+    // The cells of one state as one draw, from box `first` of the buffer on; returns how many there were. An outline
+    // still following the look breathes, a fixed one holds still
+    private int DrawCells(GhostCell state, int first, bool isFixed, Camera camera)
+    {
+        var count = 0;
+        foreach (var (cell, cellState) in _cells)
+        {
+            if (cellState != state || first + count >= MaxCells) continue;
+            var pad = new Vector3(state == GhostCell.Missing ? Inset : Outset);
+            var low = new Vector3(cell.X, cell.Y, cell.Z);
+            var thickness = MathF.Max(HudConfig.SelectionOutlineMinThickness,
+                HudConfig.SelectionOutlinePixelScale * Vector3.Distance(camera.Position, low + new Vector3(0.5f)));
+            SelectionOutlineMesh.BuildVertices(low - pad, low + Vector3.One + pad, thickness,
+                _vertices.AsSpan((first + count) * SelectionOutlineMesh.VertexCount, SelectionOutlineMesh.VertexCount));
+            count++;
+        }
+        if (count == 0) return 0;
+        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
+        _gl.BufferSubData<Vector3>(BufferTargetARB.ArrayBuffer, first * SelectionOutlineMesh.VertexCount * 3 * sizeof(float),
+            _vertices.AsSpan(first * SelectionOutlineMesh.VertexCount, count * SelectionOutlineMesh.VertexCount));
+        _owner.SelectionShader.SetUniform("uColor", Colors[(int)state]);
+        _owner.SelectionShader.SetUniform("uOpacity", Opacities[(int)state]);
+        _owner.SelectionShader.SetUniform("uPulseDepth", isFixed ? 0f : SelectionPulse.Depth(mining: false));
+        unsafe
+        {
+            _gl.DrawElements(PrimitiveType.Triangles, (uint)(count * SelectionOutlineMesh.IndexCount),
+                DrawElementsType.UnsignedInt, (void*)(first * SelectionOutlineMesh.IndexCount * sizeof(uint)));
+        }
+        return count;
+    }
+
+    public void Dispose()
+    {
+        _gl.DeleteBuffer(_vbo);
+        _gl.DeleteBuffer(_ebo);
+        _gl.DeleteVertexArray(_vao);
+    }
+}

@@ -1,10 +1,10 @@
 {
   "title": "The Open Book",
-  "description": "Bind leather covers, bark leaves and a feather into a Codex Arcana. Hold it and keep right-click on blocks, plants and creatures: enough different things teach you your first aspect.",
+  "description": "Bind your Field Guide anew with leather covers, bark leaves and a feather: it becomes a Codex Arcana and keeps every page. Hold it and keep right-click on blocks, plants and creatures: enough different things teach you your first aspect.",
   "icon": "item/codex_arcana",
   "page": "arcana",
   "pos": [2.5, 0],
-  "parents": ["leather"],
+  "parents": ["leather", "field_guide"],
   "requirements": [
     { "type": "craft", "item": "item/codex_arcana" }
   ]

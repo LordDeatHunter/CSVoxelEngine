@@ -1,5 +1,6 @@
 {
   "name": "Frost Wisp",
+  "description": "A cold spirit of the frost lands that drains the warmth of whoever it floats after.",
   // A cold spirit of the frost lands that floats after a player, drains their warmth from close by and casts
   // chilling bolts (FrostWisp, FrostMobConfig). Cold itself: frostburn does nothing to it. The fire wisp's rig with
   // a skin and glow mask of its own from tools/generate-frost-lands-art.py (USER_TODO.md).

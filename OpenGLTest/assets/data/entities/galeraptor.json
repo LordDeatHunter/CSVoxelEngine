@@ -1,5 +1,6 @@
 {
   "name": "Galeraptor",
+  "description": "A flying hunter of the sky islands.",
   // The base pool in a small sky zone; SkyDifficulty scales it with the zone's tier
   "hp": 280,
   "loot": "galeraptor",

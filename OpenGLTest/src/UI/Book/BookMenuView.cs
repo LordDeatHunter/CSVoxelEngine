@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Magic.Book;
+using VoxelEngine.UI.Guide;
 using VoxelEngine.UI.Menus;
 
 namespace VoxelEngine.UI.Book;
 
 /// <summary>
-/// The Codex Arcana menu's state, GL-free: whether the open book is up, its page, what is chosen on each page (an aspect,
+/// The Codex Arcana's and the Field Guide's menu state, GL-free: whether the open book is up, its page, what is chosen on each page (an aspect,
 /// a spell and its rename field), the inventory items the study page lists with the last one studied, and the item
 /// being dragged. <c>BookInput</c> writes it and <c>BookMenuRenderer</c> draws it.
 /// </summary>
@@ -15,7 +16,13 @@ internal sealed class BookMenuView
 {
     public bool IsOpen { get; private set; }
 
+    /// <summary>Whether the open book is the Codex Arcana; the Field Guide has the guide's pages alone.</summary>
+    public bool IsCodex { get; private set; } = true;
+
     public BookMenuTab Tab { get; set; }
+
+    /// <summary>The guide's pages.</summary>
+    public GuideView Guide { get; } = new();
 
     /// <summary>The pointer in canvas units, or null.</summary>
     public Vector2? Hover { get; set; }
@@ -49,10 +56,12 @@ internal sealed class BookMenuView
 
     public TextFieldState RenameField { get; } = new(ArcanaConfig.MaxSpellNameLength);
 
-    public void Open(BookMenuTab tab)
+    public void Open(BookMenuTab tab, bool codex)
     {
         IsOpen = true;
-        Tab = tab;
+        IsCodex = codex;
+        Tab = codex ? tab : BookMenuTab.Guide;
+        Guide.Searching = false;
         Dragged = 0;
         Renaming = false;
     }
@@ -62,6 +71,7 @@ internal sealed class BookMenuView
         IsOpen = false;
         Dragged = 0;
         Renaming = false;
+        Guide.Searching = false;
         Hover = null;
     }
 }

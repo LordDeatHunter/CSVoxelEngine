@@ -6,7 +6,8 @@
   // pipes carry the gas to orb tables (Simulation/Arcana, docs/agents/arcana.md "The alembic"). A higher alembic for
   // greater gas is this file again with tier 2.
   "name": "Alembic",
-  "description": "Set it against a lit boiler with water, or run a gas pipe from one to it, and feed it things: they smelt into their aspects' gas in the glass. Right-click with an empty hand to stir the gases.",
+  "description": "Smelts things into the gas of their aspects. It needs steam: set it against a lit boiler with water, or pipe steam to it.",
+  "lore": "Everything carries aspects; the alembic boils them out. Each thing it smelts gives off its aspects as gas, and the gases lie in the glass in the order they came. Stir them with an empty hand: opposites destroy each other, two that belong together fuse into something new. When the glass is full the smelting waits, and nothing is lost. Any pipe that touches either half draws gas from it.",
   "model": "block/alembic",
   "upperHalf": "block/alembic_upper",
   "arcanaWork": { "kind": "alembic", "tier": 1 },

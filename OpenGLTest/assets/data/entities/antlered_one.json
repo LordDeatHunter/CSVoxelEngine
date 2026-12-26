@@ -1,5 +1,7 @@
 {
   "name": "Antlered One",
+  "description": "One of the Lost Garden's two bosses: a huge mossy stag with trees for antlers. Its front turns nearly every blow.",
+  "lore": "Do not meet it head on. Its antlers turn nearly everything, while its back takes every blow whole, and a charge that ends in a wall gives you that back.",
   "hitSfx": "antlered_one_hit",
   "deathSfx": "antlered_one_death",
   "music": "antlered_one",

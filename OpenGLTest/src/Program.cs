@@ -174,7 +174,7 @@ public static class Program
         chatInput = new ChatInput(chatView, session, inputManager);
         menuInput = new MenuInput(windowManager, inputManager, renderManager, menu, pauseMenuView, settingsMenuView, panelInput, inventoryView, arcanaInput, waystoneInput);
         gameplay = new GameplayInput(inputManager, renderManager, inventoryView, chatView, pauseMenuView, panelInput, arcanaInput, waystoneInput, menuInput, session, diagnostics);
-        fieldPointer = new FieldPointer(inputManager, renderManager, menu, chatView, inventoryView, pauseMenuView, waystoneView, gameplay.Sign.View, gameplay.ChestFilter.View, gameplay.Map.View, new TextFieldKeys(inputManager));
+        fieldPointer = new FieldPointer(inputManager, renderManager, menu, chatView, inventoryView, pauseMenuView, waystoneView, gameplay.Sign.View, gameplay.ChestFilter.View, gameplay.Map.View, gameplay.Book.Menu, new TextFieldKeys(inputManager));
         inputEvents = new InputEvents(inputManager, renderManager, menu, inventoryView, chatView, pauseMenuView, settingsMenuView, panelInput, arcanaInput, waystoneInput, menuInput, chatInput, gameplay, fieldPointer);
 
         // A dev override (VOXEL_SCRIPT/SPAWN/LOOK) starts a storeless Dynamic world directly;
@@ -719,7 +719,7 @@ public static class Program
                 mapScreen: gameplay.Map.View, sideConfig: gameplay.SideConfig.View,
                 baitMenu: gameplay.Fishing.Menu, sign: gameplay.Sign.View, chestFilter: gameplay.ChestFilter.View, orbTable: gameplay.OrbTable.View,
                 compassPanel: gameplay.CompassPanel.View);
-        renderManager.UiPasses.RenderBook(windowManager.Window, world.Scans, gameplay.Book.Menu, world.Inventory, !hideHud,
+        renderManager.UiPasses.RenderBook(windowManager.Window, world.Scans, gameplay.Book.Menu, world.Inventory, world.Ghost, !hideHud,
             !gameplay.PanelOpen && !pauseMenuView.IsOpen, windowManager.Window.Time, world.Circles.Flourish);
         // The quest book covers the world and the HUD; its toast card rides the HUD's corner
         if (!hideHud)

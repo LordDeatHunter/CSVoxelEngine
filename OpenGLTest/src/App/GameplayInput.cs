@@ -372,7 +372,7 @@ internal sealed class GameplayInput
 
         var xPressed = inputManager.Keyboard?.IsKeyPressed(Key.X) == true;
         if (xPressed && !xWasPressed && !chatView.IsOpen && inventoryView.Focus == InventoryFocus.None
-            && !waystoneInput.HasFocusedField && !OverlayFieldFocused && !Book.Renaming && !TypingScreenUp)
+            && !waystoneInput.HasFocusedField && !OverlayFieldFocused && !Book.Typing && !TypingScreenUp)
         {
             diagnostics.DebugEnabled = !diagnostics.DebugEnabled;
             Log.WriteLine($"Debug {(diagnostics.DebugEnabled ? "ON" : "OFF")}");
@@ -479,7 +479,7 @@ internal sealed class GameplayInput
         var ePressed = inputManager.Keyboard?.IsKeyPressed(Key.E) == true;
         if (ePressed && !eWasPressed && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed
             && inventoryView.Focus == InventoryFocus.None && !waystoneInput.HasFocusedField && !OverlayFieldFocused
-            && !Book.Renaming && !TypingScreenUp)
+            && !Book.Typing && !TypingScreenUp)
         {
             // E closes an open spell builder, waystone screen or anvil recipe list rather than opening the [E] panel over it
             if (arcanaInput.IsOpen)
@@ -606,8 +606,8 @@ internal sealed class GameplayInput
                     if (rightPressed) Fishing.Press(w);
                     break;
                 }
-                // So does the open book: its hold scans, its click opens its menu (BookInput)
-                if (BookInput.HoldsBook(w) && !saddleClick) break;
+                // So does the open book: its hold scans, its click opens its menu or fixes the outline it shows (BookInput)
+                if (Book.ClaimsRight(w) && !saddleClick) break;
                 // And a compass while crouching, for its panel. Ctrl counts in the air and the water too, where it does
                 // not crouch
                 if ((w.Camera.IsSneaking || CtrlHeld) && CompassPanelInput.HoldsCompass(w) && !saddleClick)
@@ -751,7 +751,7 @@ internal sealed class GameplayInput
             // on any key while the pause menu is up.
             var board = (inventoryView.IsOpen && inventoryView.Focus != InventoryFocus.None)
                 || waystoneInput.HasFocusedField || chatView.IsOpen || deathUp || pauseMenuView.IsOpen
-                || OverlayFieldFocused || Book.Renaming || TypingScreenUp
+                || OverlayFieldFocused || Book.Typing || TypingScreenUp
                 ? null
                 : inputManager.Keyboard;
             w.Update((float)deltaTime, board);

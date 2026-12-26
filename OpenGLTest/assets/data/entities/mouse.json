@@ -1,5 +1,6 @@
 {
   "name": "Mouse",
+  "description": "Lives in woods and grasslands and is gone the moment somebody comes near.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The mouse of the woods and grasslands: it strolls, and bolts from whoever comes near (SkittishCritter,

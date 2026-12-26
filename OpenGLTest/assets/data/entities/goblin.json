@@ -1,5 +1,6 @@
 {
   "name": "Goblin",
+  "description": "Small, quick to throw stones, and seldom alone.",
   "hitSfx": "goblin_hit",
   "deathSfx": "goblin_death",
   "hp": 18,

@@ -1,5 +1,6 @@
 {
   "name": "Crow",
+  "description": "A pest that flies in flocks and steals loose items. It only swoops at players once one of its own is hurt.",
   "hitSfx": "crow_hit",
   "deathSfx": "crow_death",
   // A pest that flies in flocks, lands to strut and caw and only swoops at players once one is hurt (Crow, WildlifeConfig)

@@ -15,6 +15,13 @@ public sealed class ItemDefinition
     /// items with a use of their own carry one).</summary>
     public string? Description { get; set; }
 
+    /// <summary>A deeper text about the item, which the Codex Arcana shows on its page once the item is studied; omitted
+    /// for an item with nothing more to say.</summary>
+    public string? Lore { get; set; }
+
+    /// <summary>False keeps the item out of the Field Guide's lists and totals (a dungeon puzzle's piece). Default true.</summary>
+    public bool? Guide { get; set; }
+
     /// <summary>Sprite path relative to the working directory, like every other asset.</summary>
     public string? Texture { get; set; }
 

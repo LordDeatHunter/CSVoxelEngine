@@ -1,5 +1,6 @@
 {
   "name": "Giant Scorpion",
+  "description": "Crawls over the desert's sand and through its caves. It pinches and stings.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The desert's crawler, on the sand and in the desert's caves: it walks every surface on solved legs like the

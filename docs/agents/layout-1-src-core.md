@@ -48,8 +48,10 @@ OpenGLTest/
       ForgeInput.cs            # a work station's recipe list input, and a smeltery's metal list (OpenMetals, PickMetal), (built by GameplayInput): open on its tool's right-click on a
                                #   stacked station (anvil, leather table), cursor and look capture, card clicks pick, the close
                                #   rules; connected, predicts and sends the Forge intent
-      BookInput.cs             # the Codex Arcana's menu input: opens it when the hold asks, tabs, aspect and spell picks, the
-                               #   study page's click and drag, the rename field, scrolling, and the scan sounds
+      Book/GhostInput.cs       # the right-click that fixes the structure a held book outlines in the world
+      Book/GuideInput.cs       # the guide pages' input: sections, search, entries, the plan's slider, SHOW IN WORLD
+      BookInput.cs             # both books' menu input: opens it when the hold asks (the Field Guide on any press), tabs, aspect
+                               #   and spell picks, the study page's click and drag, the rename field, scrolling, the scan sounds
       GameplayInput.cs         # a playing world's per-frame polled input: key edges, hotbar, right-click chain, pause-gated world update, mining, middle pick;
                                #   frees the cursor while the chat is open (SyncChatCursor); saves a due F2 or scripted screenshot
                                #   (CaptureScreenshotIfDue)
@@ -662,6 +664,7 @@ OpenGLTest/
                                #   (UVs cropped, not squashed) and closed with the hitboxes' section in the splitFace tile
         MultiblockBoxes.cs     # a shaped multiblock's `multiblock.boxes` turned to each facing and cut up per
                                #   cell (Build), and the piece a cell's state byte names (At)
+        MultiblockPattern.cs   # how a multiblock is built, read off its anchor: every cell's block by layer, the counts
         MultiblockShape.cs     # a multiblock volume's geometry at any size (2..4): rotating a point,
                                #   a direction or a whole baked model to a facing; the legal sizes
         PaneProfile.cs         # one pane block's dimensions (its "pane" JSON): post and

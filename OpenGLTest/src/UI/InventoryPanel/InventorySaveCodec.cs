@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using VoxelEngine.Content.Spells;
+using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Simulation.Fishing;
@@ -85,6 +86,7 @@ public static class InventorySaveCodec
             PyramidMarks = inventory.PyramidMarks.ToColumns(),
             GardenMarks = inventory.GardenMarks.ToColumns(),
             DungeonMarks = ExportDungeonMarks(inventory.DungeonMarks),
+            Creatures = inventory.Creatures.Items.ToList(),
         };
         if (unnamed.Count > 0)
             Log.Warn($"Player save: left out content with no save name: {string.Join(", ", unnamed)}");
@@ -209,6 +211,14 @@ public static class InventorySaveCodec
         return names;
     }
 
+    // Whatever the player holds was obtained, also in a save written before that was kept
+    private static void MarkOwned(Inventory inventory)
+    {
+        inventory.Known.UnionWith(inventory.Blocks.Keys);
+        inventory.Known.UnionWith(inventory.Misc.Keys);
+        inventory.Known.UnionWith(inventory.Tools.Select(tool => tool.DefinitionId));
+    }
+
     /// <inheritdoc cref="Inventory.Import"/>
     internal static void Import(Inventory inventory, PlayerSaveData.InventoryData data)
     {
@@ -246,12 +256,14 @@ public static class InventorySaveCodec
         inventory.PyramidMarks.ReplaceColumns(data.PyramidMarks);
         inventory.GardenMarks.ReplaceColumns(data.GardenMarks);
         inventory.DungeonMarks.Replace(ImportDungeonMarks(data.DungeonMarks));
+        inventory.Creatures.Replace((data.Creatures ?? []).Where(name => EntityRegistry.TryGet(name ?? "") != null));
 
         ImportStore(data.Blocks, InventoryCategory.Blocks, inventory.Blocks, dropped);
         ImportStore(data.Misc, InventoryCategory.Misc, inventory.Misc, dropped);
         ImportTools(inventory, data, dropped);
         MigrateLanterns(inventory, data.Blocks);
         inventory.Equipment.Restore(data.Equipped);
+        MarkOwned(inventory);
         ImportHotbar(inventory, data);
         inventory.Select(data.SelectedIndex ?? 0);
 

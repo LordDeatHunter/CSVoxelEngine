@@ -1,0 +1,12 @@
+{
+  "title": "Take Notes",
+  "description": "Tie bark, vine and a branch into a Field Guide. An axe splits bark off a log on a stump, and vine comes out of tall grass. Hold the guide and right-click to read it: everything you pick up, make or hit is written down.",
+  "icon": "item/field_guide",
+  "page": "starting_out",
+  "pos": [0, 4],
+  "gateways": { "arcana": [0, 2.5] },
+  "parents": ["timber"],
+  "requirements": [
+    { "type": "craft", "item": "item/field_guide" }
+  ]
+}

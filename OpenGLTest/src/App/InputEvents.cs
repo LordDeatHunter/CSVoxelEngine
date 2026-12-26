@@ -420,7 +420,7 @@ internal sealed class InputEvents
             case AppScreen.Playing when gameplay.OrbTable.Amount.IsOpen && !pauseMenuView.IsOpen:
                 gameplay.OrbTable.Amount.Type(c);
                 break;
-            case AppScreen.Playing when gameplay.Book.Renaming && !pauseMenuView.IsOpen:
+            case AppScreen.Playing when gameplay.Book.Typing && !pauseMenuView.IsOpen:
                 gameplay.Book.Type(c);
                 break;
             case AppScreen.Playing when gameplay.Group.View.CodeFocused && !pauseMenuView.IsOpen:
@@ -466,7 +466,7 @@ internal sealed class InputEvents
                 gameplay.ChestFilter.HandleKey(key);
             else if (gameplay.OrbTable.Amount.IsOpen && !pauseMenuView.IsOpen)
                 gameplay.OrbTable.Amount.HandleKey(key);
-            else if (gameplay.Book.Renaming && !pauseMenuView.IsOpen)
+            else if (gameplay.Book.Typing && !pauseMenuView.IsOpen)
                 gameplay.Book.HandleKey(key);
             else if (inventoryView.IsOpen && !pauseMenuView.IsOpen)
                 panelInput.HandleInventoryKey(key);

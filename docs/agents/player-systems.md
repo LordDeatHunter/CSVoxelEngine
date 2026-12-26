@@ -1001,8 +1001,8 @@ and may stand on others too: a **gateway** (`gateways`), one quest with one stat
 on each page (`QuestType.Places`, `PlaceOn(page)`), drawn `QuestConfig.GatewayScale` times larger, with a sign of the page it
 leads to (`LeadsTo`). A line is only ever drawn between two quests of the open page: every parent must stand on its child's own page,
 at home or as a gateway, which the loader enforces. The shipped gateways are `ore_chunk`, `quern`, `alloy_crucible` and
-`kings_jaw` (starting out -> metalworks), `metal_plate`, `anvil`, `saw_bench` and `steel_parts` (metalworks -> machines) and
-`leather` (metalworks -> arcana). `QuestPageLayoutTests` holds the shipped layout to its rules: on every page the nodes stand
+`kings_jaw` (starting out -> metalworks), `metal_plate`, `anvil`, `saw_bench` and `steel_parts` (metalworks -> machines),
+`leather` (metalworks -> arcana) and `field_guide` (starting out -> arcana). `QuestPageLayoutTests` holds the shipped layout to its rules: on every page the nodes stand
 apart, no line runs through a foreign node or across another line, and the labels are clear of both.
 
 A page's headings are
@@ -1087,6 +1087,39 @@ both `World.Update` and `UpdateClient`; as each card starts, `quest_complete.wav
 (`SfxLibrary.QuestCompleteGroup`). The card (accent bar, node frame with the icon, "Quest Complete!", the title) is drawn
 bottom-right by `QuestBookRenderer.DrawToast`, over the world or the book, hidden with the HUD.
 
+**The Field Guide.** The early book (`items/field_guide.json`, `use.action: "field_guide"`, by hand from 2 bark, 2 vine and a
+branch; quest `field_guide`) that lists what its reader came to know, and that the Codex Arcana is made from. It is held,
+posed and opened like the codex (`HeldBook.IsAny*`; `HeldBook.Is*` stays the codex alone, which is what scans), in bark covers.
+Nothing is kept in the book: what is known lives in the player's `Inventory`, so a second copy, a lost one or the codex
+shows the same pages.
+
+- **What counts.** A block or item is known from the first time it is obtained or mined (`Inventory.Knows`, above), a
+  creature from the first hit its player lands on it, by hand, spell or anything thrown or shot, blocked blows and pets
+  included (`PlayerHealth.Struck`/`NoteStruck`, `Simulation/Discovery/CreatureDiscovery`, `Inventory.Creatures`, entity file names in
+  `player.json`), and a multiblock once every block it is built of was obtained. All of it is decided on the authoritative
+  side and rides the inventory snapshot. A save from before the lists counts what it holds. `UI/Guide/DiscoveryNotices`
+  watches the sets and toasts "New: Stone", "New creature: Deer" or "New structure to build: Bloomery".
+- **What is listed** (`GuideCatalog`, `GuideEntry`): the four `GuideSection`s, sorted by name. Blocks and items are what the
+  creative catalog shows (`InventoryTabs.TabOf`) minus what its JSON keeps out (`"guide": false`, and loot chests); creatures
+  are every kind but `ambient` and `fixture` ones; multiblocks are every anchor block (`MultiblockPattern.Of`). The totals are
+  these lists' lengths. An unknown thing is counted and never named, except multiblocks, which are listed gray.
+- **An entry's page** (`GuideNotes.Describe`): the tooltip's text, equipment's numbers as bars (`GuideStats`, each against the
+  best known thing of the same kind, so a bar never hints at what is still to be found), how it is made and which creatures
+  leave it (`GuideSources`, unknown ingredients and creatures counted, not named), and in the codex the aspects of a studied
+  thing and its deeper text (`GuideLore`, the `lore` field of block, item and entity files): it opens once the thing was
+  scanned, and at once for a thing that carries no aspects.
+- **A multiblock's page**: its use, its blocks' counts, the fitting it needs, and one layer at a time from above with the
+  front at the foot, on a slider (`GuidePlanRenderer`), all from `MultiblockPattern`, which reads the same JSON the converter builds by.
+- **Show in world** (`Interaction/Ghosts/MultiblockGhost`, `World.Ghost`, `App/Book/GhostInput`, drawn by `GhostPass`): the
+  book closes and the outline follows the block looked at; a right-click fixes that block as the front bottom left corner, the
+  front toward the player. A missing cell is pale, a right one green, one with another block in the way red. It stays until
+  the book is opened again, which turns to the structure's page with STOP SHOWING on it. It is this client's alone, never
+  sent or saved, and only drawn while either hand holds either book.
+- **State, layout, input, drawing**: `GuideView`, `GuideLayout`, `GuideInput` (through `BookInput`, which gives the search field the
+  keyboard), `GuidePageRenderer`, `GuideEntryRenderer`, all inside the codex's menu (`BookMenuView.IsCodex`, tab `Guide`).
+
+Tests: `GuideCatalogTests`, `DiscoveryTests`, `GuideLoreTests`, `GuidePageTests`, `HeldBookTests`, `MultiblockGhostTests`,
+`FieldGuideServerTests`; film with `visual-examples/field-guide.json`.
 **Fishing (F-9).** The fishing rod (`items/fishing_rod.json`, a `rod` object: `RodProfile`, see the item schema in
 `content-blocks-items.md`; crafted at a workbench from branches, spider silk and a bone) is a 3D item (`heldModel`
 `models/item/fishing_rod.bbmodel`) with durability. Its line is drawn by code like a bow string (`PlayerPasses.DrawRodLine`, the

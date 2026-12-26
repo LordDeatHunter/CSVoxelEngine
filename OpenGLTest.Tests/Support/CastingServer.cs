@@ -62,6 +62,9 @@ internal sealed class CastingServer : IDisposable
         /// <summary>The cells the client was told of, by a broadcast or an intent's correction, oldest first.</summary>
         public readonly List<NetCellChange> Cells = [];
 
+        /// <summary>The newest <see cref="NetMessage.InventoryState"/> snapshot, or null before the first.</summary>
+        public PlayerSaveData.InventoryData? Inventory;
+
         /// <summary>The newest <see cref="NetMessage.GardenPuzzles"/> list.</summary>
         public List<GardenPuzzleState> Puzzles = [];
     }
@@ -150,6 +153,10 @@ internal sealed class CastingServer : IDisposable
                     case NetMessage.BlockChanges or NetMessage.BlockCorrection:
                         if (message == NetMessage.BlockCorrection) reader.ReadInt();
                         for (var left = reader.ReadInt(); left > 0; left--) inbox.Cells.Add(NetCellChangeCodec.Read(reader));
+                        break;
+                    case NetMessage.InventoryState:
+                        reader.ReadInt();
+                        inbox.Inventory = InventoryNetCodec.Decode(reader.ReadBytes());
                         break;
                     case NetMessage.PlayerList:
                         inbox.ListedStaff.Clear();

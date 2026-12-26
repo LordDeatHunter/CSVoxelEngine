@@ -26,6 +26,14 @@ public sealed class BlockDefinition
     /// (only functional blocks, a waystone or a machine, carry one).</summary>
     public string? Description { get; set; }
 
+    /// <summary>A deeper text about the block, which the Codex Arcana shows on its page once the block is studied; the
+    /// place for what a short <see cref="Description"/> has no room for. Omitted for a block with nothing more to say.</summary>
+    public string? Lore { get; set; }
+
+    /// <summary>False keeps the block out of the Field Guide's lists and totals: a part of a dungeon's puzzle nobody
+    /// carries home. A chest that rolls loot is a dungeon's too and always stays out. Default true.</summary>
+    public bool? Guide { get; set; }
+
     /// <summary>Model file name (<c>"block/cube_all"</c>) or an inline model object.</summary>
     public JsonElement Model { get; set; }
 

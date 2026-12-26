@@ -5,6 +5,7 @@
   // and the clamped look (models/block/workbench_side_jaw.json) come from the art batch.
   "name": "King's Jaw",
   "description": "The Skeleton King's lower jaw. Clamped to a workbench it grips fine work: rings, charms and enchanted gear.",
+  "lore": "It still closes. Clamped to a workbench it holds a ring or a charm steadier than any hand.",
   "texture": "assets/textures/items/kings_jaw.png",
   "rarity": "rare"
 }

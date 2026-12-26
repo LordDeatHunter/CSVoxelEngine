@@ -1,5 +1,7 @@
 {
   "name": "Mummy",
+  "description": "Slow and tough. It rises from the pyramids' sarcophagi, and out of the desert's sand at night.",
+  "lore": "Dead and dry as paper: fire bites it twice as hard as it bites the living, and anything made to harm the undead counts too.",
   "hitSfx": "skeleton_hit",
   "deathSfx": "skeleton_death",
   // The desert pyramid's undead (Mummy, a MeleeBrute): slow and tough, it swings and lunges. It rises from the pyramid's

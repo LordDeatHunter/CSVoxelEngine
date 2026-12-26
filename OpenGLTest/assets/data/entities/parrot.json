@@ -1,5 +1,6 @@
 {
   "name": "Parrot",
+  "description": "Comes in pairs and perches in the jungle's crowns.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The parrot of the jungle: it comes in pairs, perches in the crowns and flies off from whoever comes near (Bird,

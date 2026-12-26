@@ -5,7 +5,8 @@
   // (SteamPipes), which is no gas and is not metered. A side nobody set both draws and delivers; the wrench sets each side.
   // The tile is placeholder art (tools/generate-arcana-works-tiles.py).
   "name": "Gas Pipe",
-  "description": "Carries aspect gas from an alembic's glass to orb tables, and a boiler's steam to alembics. Use a wrench to set each end.",
+  "description": "Carries aspect gas to orb tables, and a boiler's steam to alembics. Use a wrench to set each end.",
+  "lore": "One pipe, two trades: it carries aspect gas away from an alembic's glass, and steam to its cauldron. Steam is never used up on the way, so one lit boiler can heat a whole row of alembics.",
   "renderer": "pipe",
   "pipe": { "kind": "gas" },
   "model": { "parent": "block/pipe_inventory", "textures": { "texture": "gas_pipe" } },
