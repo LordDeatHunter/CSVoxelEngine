@@ -130,6 +130,7 @@ public static class WorldSeed
         ExtremeRanges.Reseed();
         RockTowers.Reseed();
         WildMassifs.Reseed();
+        CraggyRanges.Reseed();
         SeaCliffs.Reseed();
         NoiseCaves.Reseed();
         OceanFormations.Reseed();
@@ -207,9 +208,11 @@ public static class WorldSeed
         EarthPillars.ResetCache();
         RockTowers.ResetCache();
         WildMassifs.ResetCache();
+        CraggyRanges.ResetCache();
         HillOutcrops.ResetCache();
         BigBoulders.ResetCache();
         LiftedLand.ResetCache();
+        FootShelves.ResetCache();
         KarstIslets.ResetCache();
         VolcanoSites.ResetCache();
         CaveLavaLakes.ResetCache();

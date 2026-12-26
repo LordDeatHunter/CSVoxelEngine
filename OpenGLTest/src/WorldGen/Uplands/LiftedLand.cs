@@ -165,7 +165,8 @@ internal static class LiftedLand
     private static float RunAt(LiftedLandSite site, float dx, float dz, float distance, float outline) =>
         WallRun(site.X + dx / distance * outline, site.Z + dz / distance * outline);
 
-    private static float ValueNoise(float x, float z, float period, int salt)
+    /// <summary>Smooth hashed value noise in 0..1, one lattice value per <paramref name="period"/> blocks.</summary>
+    internal static float ValueNoise(float x, float z, float period, int salt)
     {
         var px = x / period;
         var pz = z / period;
@@ -233,7 +234,7 @@ internal static class LiftedLand
         // Dry grass land at the center and all round the rim, clear of every rock tower and its open meadow
         if (!OnGrassLand(x, z)) return default;
         if (RockTowers.IsNear(x, z, reach + UplandsConfig.LiftedLandGap)) return default;
-        if (WildMassifs.IsNear(x, z, reach + UplandsConfig.LiftedLandGap)) return default;
+        if (RangeSites.IsNear(x, z, reach + UplandsConfig.LiftedLandGap)) return default;
         for (var k = 0; k < TerrainSites.RimPoints; k++)
         {
             TerrainSites.RimPoint(x, z, reach, k, out var rx, out var rz);
@@ -269,7 +270,8 @@ internal static class LiftedLand
 
     private static bool IsSloped(ulong hash) => SplitMix64.Unit(hash, 22) < UplandsConfig.LiftedLandSlopeChance;
 
-    private static bool OnGrassLand(float x, float z)
+    /// <summary>Whether (x, z) is land of a grass-filled biome, clear of the sea's and the desert's blends.</summary>
+    internal static bool OnGrassLand(float x, float z)
     {
         var biome = BiomeClassifier.BiomeWeights(x, z, out var ocean, out var desert);
         return ocean == 0f && desert == 0f && BiomeTraits.GrassFilled(biome);

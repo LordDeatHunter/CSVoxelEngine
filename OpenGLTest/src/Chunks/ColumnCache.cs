@@ -233,6 +233,7 @@ public static class ColumnCache
                 else if (dryTop == TerrainGenerator.SoilBlock)
                     dryTop = TerrainGenerator.SurfaceBlock;
             }
+            var capOnly = false;
             switch (funky!.Cover?[funkyIndex] ?? BandCover.Default)
             {
                 // A worldgen anomaly's earth (a floating island, a hollow hill) is grass over dirt whatever lies under it
@@ -245,12 +246,16 @@ public static class ColumnCache
                 case BandCover.Bare or BandCover.Layered or BandCover.Swirled:
                     soilDepth = 0;
                     break;
+                // A craggy range's ledge keeps the column's own ground; the hollow under it is bare
+                case BandCover.CapOnly:
+                    capOnly = true;
+                    break;
                 default:
                     if (funky.Sealed?[funkyIndex] == true) drySoil = TerrainGenerator.RockBlock;
                     break;
             }
             FunkyTerrain.FillColumn(blocks, x, z, lowerBoundY, funky!.Base[funkyIndex], funky.Solid[funkyIndex],
-                topBlock, soilBlock, soilDepth, wetTop, dryTop, drySoil);
+                topBlock, soilBlock, soilDepth, wetTop, dryTop, drySoil, capOnly);
             if (funky.Cover?[funkyIndex] is { } paint && DesertRockStrata.Paints(paint))
                 DesertRockStrata.Paint(blocks, x, z, worldX, worldZ, lowerBoundY, funky.Base[funkyIndex],
                     funky.Solid[funkyIndex], paint);

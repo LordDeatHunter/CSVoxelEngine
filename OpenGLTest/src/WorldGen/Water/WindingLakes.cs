@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Ranges;
 
@@ -68,7 +69,54 @@ internal static class WindingLakes
     internal static WindingLakeSite SiteAt(int gx, int gz) => Cache.GetOrAdd((gx, gz), BuildSiteFor);
 
     /// <summary>Drops every cached verdict. Only for <see cref="WorldSeed.Apply"/>, while no worldgen thread runs.</summary>
-    internal static void ResetCaches() => Cache.Clear();
+    internal static void ResetCaches()
+    {
+        Cache.Clear();
+        ProspectCache.Clear();
+    }
+
+    private static readonly GenerationalCache<(int X, int Z), WindingLakeSite[]> ProspectCache =
+        new(BigWaterConfig.WindingLakeSiteCacheCapacity, BigWaterConfig.WindingLakeSiteCacheGenerations);
+
+    private static readonly Func<(int X, int Z), WindingLakeSite[]> BuildProspectsFor = BuildProspects;
+
+    /// <summary>
+    /// Whether any lay the climate lets a cell's lake take, chosen or not, brings its water and flanks within
+    /// <paramref name="distance"/> of (x, z). Read by the craggy ranges, which stand along a lake and never in it: it asks
+    /// for no height, massif or peak, whose verdicts read the ranges, so it never recurses through them. False in a Legacy
+    /// world.
+    /// </summary>
+    internal static bool MayLieNear(float x, float z, float distance)
+    {
+        if (!Active) return false;
+        TerrainSites.CellRange(x, BigWaterConfig.WindingLakeCellBlocks, MaxReach + distance, out var minX, out var maxX);
+        TerrainSites.CellRange(z, BigWaterConfig.WindingLakeCellBlocks, MaxReach + distance, out var minZ, out var maxZ);
+        for (var gx = minX; gx <= maxX; gx++)
+        for (var gz = minZ; gz <= maxZ; gz++)
+            foreach (var site in ProspectCache.GetOrAdd((gx, gz), BuildProspectsFor))
+                for (var k = 0; k < ReachCount; k++)
+                {
+                    var r = site.ReachAt(k);
+                    if (r.Exists && r.Distance(x, z, out _) < MarginOf(r) + distance) return true;
+                }
+        return false;
+    }
+
+    private static WindingLakeSite[] BuildProspects((int X, int Z) cell)
+    {
+        if (!TryRoll(cell.X, cell.Z, out var hash, out var centerX, out var centerZ, out var size)
+            || !ClearsSpawn(centerX, centerZ, size)) return [];
+        var prospects = new List<WindingLakeSite>();
+        for (var t = 0; t < BigWaterConfig.WindingLakeLays; t++)
+        {
+            var site = Compose(hash, t, centerX, centerZ, size);
+            if (ClimateHolds(site)) prospects.Add(site);
+        }
+        return [.. prospects];
+    }
+
+    private static bool ClearsSpawn(float centerX, float centerZ, float size) =>
+        MathF.Sqrt(centerX * centerX + centerZ * centerZ) - NominalReach(size) >= BigWaterConfig.WindingLakeSpawnClear;
 
     // The largest reach of a candidate whose size roll is `size`, before its verdict: what the spacing and the per-column
     // cull use
@@ -94,15 +142,7 @@ internal static class WindingLakes
     internal static WindingLakeSite BuildSite((int X, int Z) cell)
     {
         if (!TryRoll(cell.X, cell.Z, out var hash, out var centerX, out var centerZ, out var size)) return default;
-        if (MathF.Sqrt(centerX * centerX + centerZ * centerZ) - NominalReach(size) < BigWaterConfig.WindingLakeSpawnClear)
-            return default;
-
-        var halfWidth = MathUtils.Lerp(BigWaterConfig.WindingLakeMinHalfWidth, BigWaterConfig.WindingLakeMaxHalfWidth,
-            SplitMix64.Unit(hash, 5));
-        var depth = MathUtils.Lerp(BigWaterConfig.WindingLakeMinDepth, BigWaterConfig.WindingLakeMaxDepth,
-            SplitMix64.Unit(hash, 50));
-        var islets = MathUtils.Lerp(BigWaterConfig.WindingLakeIsletMinThreshold, BigWaterConfig.WindingLakeIsletMaxThreshold,
-            SplitMix64.Unit(hash, 51));
+        if (!ClearsSpawn(centerX, centerZ, size)) return default;
 
         // Several lays of the same lake (an angle and a shift of its center each): the one whose flanks stand highest
         // wins, so a lake prefers to wind along a valley between high ground
@@ -110,12 +150,8 @@ internal static class WindingLakes
         var bestScore = float.NegativeInfinity;
         for (var t = 0; t < BigWaterConfig.WindingLakeLays; t++)
         {
-            var i = 60 + 3 * t;
-            var angle = SplitMix64.Unit(hash, i) * MathF.Tau;
-            var x = centerX + (SplitMix64.Unit(hash, i + 1) * 2f - 1f) * BigWaterConfig.WindingLakeJitter;
-            var z = centerZ + (SplitMix64.Unit(hash, i + 2) * 2f - 1f) * BigWaterConfig.WindingLakeJitter;
-            var site = Lay(hash, x, z, angle, HalfLengthFor(size), halfWidth, depth, islets, centerX, centerZ);
-            if (!site.Exists) continue;
+            var site = Compose(hash, t, centerX, centerZ, size);
+            if (!IsKept(site, centerX, centerZ)) continue;
             var score = FlankScore(site.Main);
             if (score <= bestScore) continue;
             best = site;
@@ -124,10 +160,21 @@ internal static class WindingLakes
         return best;
     }
 
-    // One lay of a lake: its main reach and arms, kept when its ground holds water and no relief landmark stands in it
-    private static WindingLakeSite Lay(ulong hash, float x, float z, float angle, float halfLength, float halfWidth,
-        float depth, float islets, float centerX, float centerZ)
+    // Lay `t` of a cell's lake: an angle and a shift of its center, the main reach and its arms
+    private static WindingLakeSite Compose(ulong hash, int t, float centerX, float centerZ, float size)
     {
+        var halfWidth = MathUtils.Lerp(BigWaterConfig.WindingLakeMinHalfWidth, BigWaterConfig.WindingLakeMaxHalfWidth,
+            SplitMix64.Unit(hash, 5));
+        var depth = MathUtils.Lerp(BigWaterConfig.WindingLakeMinDepth, BigWaterConfig.WindingLakeMaxDepth,
+            SplitMix64.Unit(hash, 50));
+        var islets = MathUtils.Lerp(BigWaterConfig.WindingLakeIsletMinThreshold, BigWaterConfig.WindingLakeIsletMaxThreshold,
+            SplitMix64.Unit(hash, 51));
+        var lay = 60 + 3 * t;
+        var angle = SplitMix64.Unit(hash, lay) * MathF.Tau;
+        var x = centerX + (SplitMix64.Unit(hash, lay + 1) * 2f - 1f) * BigWaterConfig.WindingLakeJitter;
+        var z = centerZ + (SplitMix64.Unit(hash, lay + 2) * 2f - 1f) * BigWaterConfig.WindingLakeJitter;
+        var halfLength = HalfLengthFor(size);
+
         var main = MakeReach(hash, 6, x, z, angle, halfLength, halfWidth, 1f);
         var arm0 = default(WindingLakeReach);
         var arm1 = default(WindingLakeReach);
@@ -155,15 +202,36 @@ internal static class WindingLakes
         {
             var r = site.ReachAt(k);
             if (!r.Exists) continue;
-            if (!GroundHolds(r)) return default;
             var dx = r.X - centerX;
             var dz = r.Z - centerZ;
             reach = MathF.Max(reach, MathF.Sqrt(dx * dx + dz * dz) + r.LineReach + MarginOf(r));
         }
-        if (MeetsReliefSite(site, centerX, centerZ, reach)) return default;
-        if (WildMassifs.IsNear(centerX, centerZ, reach)) return default;
-
         return site with { Reach = reach };
+    }
+
+    // Whether a lay stands: its ground holds water and no volcano, relief landmark or wild massif stands in it. The craggy
+    // ranges keep off every lay by themselves (MayLieNear)
+    private static bool IsKept(in WindingLakeSite site, float centerX, float centerZ) =>
+        ClimateHolds(site) && !MeetsCone(site) && !MeetsReliefSite(site, centerX, centerZ, site.Reach)
+        && !WildMassifs.IsNear(centerX, centerZ, site.Reach);
+
+    private static bool ClimateHolds(in WindingLakeSite site)
+    {
+        for (var k = 0; k < ReachCount; k++)
+            if (site.ReachAt(k) is { Exists: true } r && !ClimateHolds(r)) return false;
+        return true;
+    }
+
+    private static bool MeetsCone(in WindingLakeSite site)
+    {
+        for (var k = 0; k < ReachCount; k++)
+        {
+            if (site.ReachAt(k) is not { Exists: true } r) continue;
+            var shore = r.HalfWidth * WidthGrowth;
+            foreach (var (px, pz) in LinePoints(r, shore))
+                if (VolcanoSites.IntersectsConeDisc(px, pz, shore + BigWaterConfig.WindingLakeFlankReach)) return true;
+        }
+        return false;
     }
 
     // The mean relief height a reach's two flanks stand at, sampled past its widest water along its length; the relief
@@ -205,10 +273,9 @@ internal static class WindingLakes
     private static float MarginOf(in WindingLakeReach reach) =>
         reach.HalfWidth * WidthGrowth + BigWaterConfig.WindingLakeFlankReach;
 
-    // The climate along a reach's center line, past its ends and along both of its widest shores holds water
-    private static bool GroundHolds(in WindingLakeReach reach)
+    // Points along a reach's center line and past both ends to the round tips
+    private static IEnumerable<(float X, float Z)> LinePoints(WindingLakeReach reach, float shore)
     {
-        var shore = reach.HalfWidth * WidthGrowth;
         var steps = (int)MathF.Ceiling(2f * (reach.HalfLength + shore) / BigWaterConfig.WindingLakeSampleSpacing);
         for (var s = 0; s <= steps; s++)
         {
@@ -221,11 +288,18 @@ internal static class WindingLakes
                 px += MathF.CopySign(over, u) * reach.DirX;
                 pz += MathF.CopySign(over, u) * reach.DirZ;
             }
+            yield return (px, pz);
+        }
+    }
+
+    // The climate along a reach's center line and along both of its widest shores holds water
+    private static bool ClimateHolds(in WindingLakeReach reach)
+    {
+        var shore = reach.HalfWidth * WidthGrowth;
+        foreach (var (px, pz) in LinePoints(reach, shore))
             if (!HoldsWater(px, pz) || !HoldsWater(px - reach.DirZ * shore, pz + reach.DirX * shore)
                                     || !HoldsWater(px + reach.DirZ * shore, pz - reach.DirX * shore))
                 return false;
-            if (VolcanoSites.IntersectsConeDisc(px, pz, shore + BigWaterConfig.WindingLakeFlankReach)) return false;
-        }
         return true;
     }
 

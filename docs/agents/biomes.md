@@ -1083,7 +1083,7 @@ rock in a stream and a vista over the open steppe near the spawn).
 **Lifted land** (`WorldGen/Uplands/LiftedLand.cs`, `LiftedLandSite.cs`, outline `Shapes/LobedOutline.cs`, tuning
 `UplandsConfig.LiftedLand*`, Dynamic only). Irregular blocks of ordinary grass land pushed up whole: the top keeps the
 land's own surface (grass, trees, the hills' shape), the sides are steep, battered walls of rock. **Where**: one candidate per
-120-block cell (chance 0.7, salt `LIFT`), radius 9-38 (skewed small), kept outside `LiftedLandSpawnClearRadius` (96) plus
+120-block cell (chance 0.85, salt `LIFT`), radius 9-38 (skewed small), kept outside `LiftedLandSpawnClearRadius` (96) plus
 its reach, clear of a larger neighbor (`TerrainSites.YieldsToSizedNeighbor`, gap 8), and only where its center and eight
 rim points all lie on dry grass land (ocean and desert weight 0, a `BiomeTraits.GrassFilled` biome: forest, taiga, steppe,
 savanna, jungle), and no rock tower outline runs within its reach plus the gap (`RockTowers.IsNear`). The verdict reads only the climate and the tower verdicts (climate only too). **Shape**: a `LobedOutline` (three hashed cosine lobes summing to
@@ -1117,6 +1117,16 @@ low side still walled, the rest nearly flat; the verdict a pure function of cell
 `visual-examples/rock-islands.json` (`lifted_*`); `visual-examples/lifted-slope.json` (steeply tilted blocks side-on,
 and one up the slope from its low side); `visual-examples/lifted-walls.json` (`wall_*`: six walls side-on at eye level
 from the ground, `VOXEL_TIME=147`).
+
+**Foot shelves** (`WorldGen/Uplands/FootShelves.cs`, `FootShelfSite.cs`, tuning `FootShelfConfig`, switch `FootShelves`,
+Dynamic only). Small flat grass shelves on rock, a form of lifted land: one candidate per 50-block cell (salt `SHLF`), kept
+with `NearChance` within `NearBlocks` of a craggy range's foot and `FarChance` elsewhere, on dry grass land clear of rivers
+(`MinRiverClearance`), the spawn, rock towers and wild massifs. The top is level, `MinRise..MaxRise` over the ground at its
+middle; a third to half of the outline, facing roughly downhill, is a rough boulder wall with a bare lip, and the rest falls
+at `SkirtGrade` (under one, so the steps down to the land are single blocks). The term is `max(land, top - drop)`, after the
+lifted land: it only raises, is the land itself elsewhere, and where shelves overlap the higher one stands on the lower.
+The verdict reads `TerrainGenerator.ShelfFreeLandHeight`. On sloping ground the wall can stand up to `MaxWall`.
+`FootShelfTests`; `visual-examples/craggy-mountains.json` (`shelf_*`).
 
 **Karst islets** (`WorldGen/Karst/`, tuning `KarstConfig`, Dynamic only), after Ha Long Bay: clusters of sheer rock islets
 with green tops standing apart from the shore. **Where** (`KarstIslets`, verdicts cached per cell, reset by
@@ -1292,6 +1302,27 @@ which reads only the verdicts). On the default seed about 39 massifs within ±10
 but the wetlands and Charred. `WildMassifsTests`; `visual-examples/wild-massifs.json` (`VOXEL_TIME=147`) films a snowy
 frozen twin and its frozen tarn, a taiga twin, a forest twin and its tarn, a desert and a savanna massif, with
 before/after pairs taken from the parent commit's build at the same spots.
+
+**Craggy ranges** (`WorldGen/Ranges/CraggyRanges.cs`, `CraggyRangeSite.cs`, `CraggyColumn.cs`, `CraggyHollows.cs`,
+`CraggyRangeVerdict.cs`, tuning `CraggyRangeConfig`, switch `CraggyRange`, Dynamic only). The common mountains of ordinary
+land: long, bent, uneven bodies with ribbed walls, a wooded shoulder, slanting ledge paths and hollows under the ledges.
+**Where**: one hashed candidate per 640-block cell (salt `CRAG`), which tries up to `SpotTries` spots and headings;
+`CraggyRangeVerdict` keeps the first whose body stays off the spawn clearing, the sea, desert, wetland and Charred land,
+extreme ranges, wild massifs, rock towers (`TowerGap`) and the lines a winding lake may take (`WindingLakes.MayLieNear`,
+climate only). It reads no height with its own term in it (`TerrainGenerator.WildFreeLandHeight`), so it never recurses.
+**Shape**: the rise over the base land follows the share of the way from foot to crest line (apron, wall, shoulder, crest
+wall), with the crest line bent, the summits and saddles uneven, the outline warped, the walls shifted and in part melted
+by a form noise, and ribs and gullies down the faces. Rivers, coasts and the refused climates shrink the climb through one
+gate, so a river keeps its channel. Where two ranges overlap the higher owns the column. **Ledge paths**: 4-6 per range,
+each climbing `Min..MaxLedgeGrade` (under one block per block, so a path is walked by single steps) along the crest with a
+wander, 3.5-7 blocks wide, ended by a noise along the face and meeting where two cross. **Hollows**: the height term
+already holds a hollow's lip and floor; `CraggyHollows` (a band pass in `Compute`) only removes the rock between them under
+a roof of at least `HollowMinRoof`, and leaves out any column that does not reach the roof, so heights agree in the map,
+the far LOD and every probe, and nothing floats. **Surface**: past `BareSlope` the flank is bare gray rock with
+the biome's bands far apart (`CliffStrata`, the arid ones too) and little rock salt (`RockSaltThreshold`), gentler ground keeps `GreenSoil` up to `GreenTopHeight`, and trees grow `TreeLineLift` higher there;
+no ravine, canyon, cave entrance or funky terrain opens on a range. **Exclusion**: other landforms, ponds and lakes ask
+`RangeSites.IsNear` (wild massifs and craggy ranges together) or `CraggyRanges.IsNear`. On the default seed about 90 ranges
+within ±10000 cover about 4 % of the land. `CraggyRangesTests`; `visual-examples/craggy-mountains.json` (`VOXEL_TIME=147`).
 
 Dynamic deserts add a low-frequency erg field only where desert weight is positive. In its
 support, wind-aligned dunes have a long gentle stoss rise and a shorter steep slip face;

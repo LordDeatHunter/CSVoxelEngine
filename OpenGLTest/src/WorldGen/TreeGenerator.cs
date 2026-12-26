@@ -336,7 +336,9 @@ public static class TreeGenerator
         }
         if (column.DirtDepth[li] < rules.MinSoil)
             return false;
-        if (height < rules.MinGround || height > rules.MaxGround)
+        // The trees climb a craggy range's shoulders and ledges as far as its soil does
+        var treeLine = rules.MaxGround + (column.Craggy?[li] == true ? CraggyRangeConfig.TreeLineLift : 0);
+        if (height < rules.MinGround || height > treeLine)
             return false;
         if (!SurfaceClearance.Allows(baseGround, 1 + TreeRasterizer.ReachOf(found).Up))
             return false;

@@ -480,7 +480,12 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   kinds, a sheer bare wall and a green karst top, order-independent samples.
                                #   WildMassifsTests: none on Legacy or at the spawn, the identity off a massif, no sea, several
                                #   biomes, horns far over their foothills within a short run, concave profiles, a walled-in tarn,
-                               #   order-independent samples
+                               #   order-independent samples.
+                               #   CraggyRangesTests: none on Legacy or at the spawn, the identity off a range, off sea, desert
+                               #   and river channels, order-independent, no chunk seam, a ledge to climb by single steps on
+                               #   every range, hollows under a solid roof, no floating rock.
+                               #   Uplands/FootShelfTests: the same gates, raise only, gathered at the ranges' feet, walked up
+                               #   from the grassy sides and walled on the other
                                #   bounds, water and Legacy gates, rarity, the speckle tidy and the cover-based fill;
                                #   WetlandTests cover the Legacy gate, the mangrove's coast, the shape identity, shallow
                                #   pools without dry pits and mangrove roots that all end on the ground

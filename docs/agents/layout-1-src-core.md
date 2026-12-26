@@ -342,6 +342,9 @@ OpenGLTest/
                                #   highland and cordillera gates, wall, wobble, Dolomite and karst tiers, crown, apron, meadow
       WildMassifConfig.cs      # the wild massifs: seed offsets and salt, cell and chance, horn heights, radii, profile
                                #   exponent and spacing, lobing, warp, crags, terraces, fade, bare and snow-shed slopes, tarn
+      CraggyRangeConfig.cs     # the craggy ranges: seed offsets and salt, cell and chance, body, cross section, ribs, ledge
+                               #   paths, hollows, bare slope and green tops
+      FootShelfConfig.cs       # the foot shelves: cell, chances near a range and elsewhere, size, wall, grassy skirt, boulders
       SeaCliffConfig.cs        # the sea cliffs: region, plateau and foot, lean, notch and roughness, rubble, rock bands,
                                #   site cells, kind shares and each kind's sizes, the grotto glow
       DummyConfig.cs           # the training dummy: body, bout, wobble spring, sign text sizes and range

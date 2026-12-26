@@ -36,7 +36,9 @@ Also done: the lifted land's battered walls, a 0-4 block sloped rock face varyin
 Also done: the mega arches' per-site variety (any heading, wandering legs of uneven thickness and spacing, a stepped
 and sloping deck, per-span rise and soffit, five top profiles, a spire leg at either end) and their vines on mild, moist
 sites (documented under "Mega arches" in `docs/agents/biomes.md`, §11).
-Last updated 2026-12-26.
+Also done: the craggy ranges, the common mountains with ledge paths and hollows, and the foot shelves round them (§6
+"Craggy ranges", invariant 26).
+Last updated 2026-12-27.
 
 ## In progress
 
@@ -676,6 +678,11 @@ river valley and the dune profile after its range toward one absolute surface, t
 tarn's water is set in `Compute`. Other landforms and lakes keep off through `WildMassifs.IsNear`. Full description:
 `docs/agents/biomes.md` "Wild massifs".
 
+**Craggy ranges and foot shelves (`WorldGen/Ranges/CraggyRanges.cs`, `WorldGen/Uplands/FootShelves.cs`, Dynamic only).** The
+common mountains of non-desert land and the flat grass shelves at their feet. In `LandHeightCore` the range term follows the
+wild massifs and the shelf term follows the lifted land; `CraggyHollows` opens the hollows in `Compute`. Full description:
+`docs/agents/biomes.md` "Craggy ranges" and "Foot shelves".
+
 #### Surface/soil blocks (`ColumnCache.GenerateColumn`)
 | Biome | Top | Soil | Notes |
 |---|---|---|---|
@@ -868,6 +875,8 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   tablelands), FunkyTerrain 250-254, MeadowGrass 261, ExtremeRanges 271-276 (region, spine, spine warp, crest,
   crag, summit; ExtremeRangeConfig), RockTowers 541-544 (region, wobble, crown, apron gravel; RockTowerConfig),
   WildMassifs 621-622 (footprint warp, crag roughness; WildMassifConfig, salt "WMAS"),
+  CraggyRanges 631-634 (outline warp, form, ribs, ledges; CraggyRangeConfig, salt "CRAG"; the foot shelves have only
+  hash salts, "SHLF" and "SHL1".."SHL3"),
   `SulfurDeposits`' scorchland patches take 225, the sand pockets 226, and the next free noise offset is 227 (227-229 stay free)
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
@@ -1236,6 +1245,11 @@ Grep `Biome\.` to confirm; at time of writing:
    `MouthSeaStart`, so a channel that is wet where the ocean
    biome begins stays wet through the beach; past the line the carve only lowers ground and no lake is sampled. Anything
    new that raises an ocean column near land must refuse `WaterBodies.InRiverMouth` (`RiverMouthTests`).
+26. **Craggy ranges are walkable and hold together.** The range and shelf terms return their input bit for bit off every
+   site and in a Legacy world. A range's verdict reads only climate, the other ranges' and towers' verdicts, the river
+   clearance, the lakes' climate prospects and `WildFreeLandHeight`; a shelf's reads `ShelfFreeLandHeight`. A ledge's grade
+   and a shelf's skirt stay under one block per block. The hollow pass only removes rock below a solid roof and never
+   changes a height (`CraggyRangesTests`, `FootShelfTests`).
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1491,6 +1505,10 @@ unchanged); 23 of 300 random chunk columns changed.
   `WildMassifConfig` cell size, chance, salt, offset or shape number re-lays every massif. A cold tarn freezes like any
   water; the steep faces show the cliff strata bands, and a cold massif's faces are mostly stone with snow on each step
   rather than solid snow (the snow layer sits on top of every column).
+* **Craggy ranges re-lay their footprints.** Existing Dynamic seeds regenerate unmodified chunks on and round a range
+  (about 4 % of land) and under a foot shelf, and the features that keep off a range vanish from there; the lifted land's
+  chance rose from 0.7 to 0.85 with them, which adds blocks elsewhere. A saved world shows seams at the edge of its saved
+  chunks there. Any change to a `CraggyRangeConfig` or `FootShelfConfig` cell, salt, offset or shape number re-lays them.
 * **Rock towers re-lay their footprints.** Existing Dynamic seeds regenerate unmodified chunks under a tower (about 2 %
   of land) with the tower, so a saved world shows a cliff at the edge of its edited chunks there; the tree thinning round
   a tower changes the trees there too. Any change to a `RockTowerConfig` frequency, threshold, cell size, salt or offset

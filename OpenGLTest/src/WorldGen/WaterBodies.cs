@@ -425,7 +425,7 @@ internal static class WaterBodies
         // Tested first, which also skips the rim samples near a lake.
         if (GreatLakes.NearAnyFootprint(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance)
             || WindingLakes.NearFootprint(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance)
-            || WildMassifs.IsNear(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance))
+            || RangeSites.IsNear(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance))
         {
             surface = 0;
             floor = 0;
@@ -526,6 +526,17 @@ internal static class WaterBodies
         reach = t;
         if (t >= 1f) return 0f;
         return mask * (1f - t * t);
+    }
+
+    /// <summary>0..1 how far (x, z) lies from a river's channel, for a mountain that must leave the river its valley
+    /// (<see cref="Ranges.CraggyRanges"/>): 0 on the channel and its banks, 1 well past them or where no river runs.</summary>
+    internal static float RiverClearance(float x, float z)
+    {
+        if (!WorldGenerationConfig.LakesAndRiversEnabled) return 1f;
+        var ridge = RiverRidge(x, z, 0f, out var mask);
+        if (ridge >= CraggyRangeConfig.RiverFarRidge) return 1f;
+        var clear = MathUtils.SmoothStep(CraggyRangeConfig.RiverNearRidge, CraggyRangeConfig.RiverFarRidge, ridge);
+        return MathUtils.Lerp(1f, clear, MathUtils.SmoothStep(0f, 0.2f, mask));
     }
 
     /// <summary>
