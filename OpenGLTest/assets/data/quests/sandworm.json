@@ -2,7 +2,8 @@
   "title": "Desert Terror",
   "description": "Something huge moves under the desert sand.",
   "icon": "item/sandworm_fang",
-  "pos": [6, -7.5],
+  "page": "starting_out",
+  "pos": [18, -4],
   "requirements": [
     { "type": "kill", "entity": "sandworm" }
   ]

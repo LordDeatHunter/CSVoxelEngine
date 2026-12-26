@@ -1,6 +1,7 @@
 {
   "text": "Arcana",
-  "pos": [15.5, 3.5],
+  "page": "arcana",
+  "pos": [7, -3.5],
   "size": "large",
   "color": "blue"
 }

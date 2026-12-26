@@ -1,7 +1,8 @@
 {
   "title": "Firestarter",
   "icon": "item/firestarter",
-  "pos": [-8, -8],
+  "page": "starting_out",
+  "pos": [2, -2],
   "parents": ["sticks_and_stones"],
   "requirements": [
     { "type": "obtain", "item": "item/firestarter" }

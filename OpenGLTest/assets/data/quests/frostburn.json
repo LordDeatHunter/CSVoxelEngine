@@ -2,7 +2,8 @@
   "title": "Cold Fire",
   "description": "Blue crystals glow in the frost stone and burn cold to the touch. Mine a frostburn shard.",
   "icon": "item/frostburn_shard",
-  "pos": [13, -7.5],
+  "page": "starting_out",
+  "pos": [18, 6],
   "parents": ["warm_clothes"],
   "requirements": [
     { "type": "obtain", "item": "item/frostburn_shard" }

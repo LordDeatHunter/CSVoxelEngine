@@ -2,7 +2,8 @@
   "title": "Stone Age",
   "description": "Dig into the rock under the soil.",
   "icon": "stone",
-  "pos": [-6, -5],
+  "page": "starting_out",
+  "pos": [4, 0],
   "parents": ["primitive_tools"],
   "requirements": [
     { "type": "break", "tag": "stone", "label": "Stone", "count": 4 }

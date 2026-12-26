@@ -2,7 +2,8 @@
   "title": "Bronze Kit",
   "description": "Haft a bronze pickaxe and a bronze sword at the workbench.",
   "icon": "item/bronze_sword",
-  "pos": [-3, 7.5],
+  "page": "metalworks",
+  "pos": [13, 5],
   "parents": ["bronze"],
   "requirements": [
     { "type": "craft", "item": "item/bronze_pickaxe" },

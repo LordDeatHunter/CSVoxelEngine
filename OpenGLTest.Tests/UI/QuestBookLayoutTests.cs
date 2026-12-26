@@ -17,7 +17,7 @@ public class QuestBookLayoutTests
     [Fact]
     public void ZoomingKeepsTheGridPointUnderThePointer()
     {
-        var camera = new QuestViewData { PanX = 3f, PanY = -2f, Zoom = 1f };
+        var camera = new QuestPageView { PanX = 3f, PanY = -2f, Zoom = 1f };
         var pointer = new Vector2(400, 900);
         var before = QuestBookLayout.ToGrid(pointer, camera, Canvas);
 
@@ -30,7 +30,7 @@ public class QuestBookLayoutTests
     [Fact]
     public void ZoomStaysInItsRange()
     {
-        var camera = new QuestViewData();
+        var camera = new QuestPageView();
         for (var i = 0; i < 50; i++) QuestBookLayout.ZoomAbout(camera, Canvas * 0.5f, Canvas, 2f);
         Assert.Equal(QuestConfig.MaxZoom, camera.Zoom);
         for (var i = 0; i < 50; i++) QuestBookLayout.ZoomAbout(camera, Canvas * 0.5f, Canvas, 0.5f);
@@ -41,7 +41,8 @@ public class QuestBookLayoutTests
     public void ADragPansTheContentWithThePointerButAShortPressDoesNot()
     {
         var view = new QuestBookView();
-        view.Open(new QuestViewData { Zoom = 1.3f });
+        var book = Book(Quest("root", null, Break("stone")));
+        view.Open(new QuestViewData { Pages = new() { [book.Pages[0].Id] = new QuestPageView { Zoom = 1.3f } } }, new QuestLog(book), Canvas);
         var start = new Vector2(800, 500);
         var grabbed = QuestBookLayout.ToGrid(start, view.Camera, Canvas);
 
@@ -64,13 +65,13 @@ public class QuestBookLayoutTests
         child.Pos = [3, 0];
         var book = Book(root, child);
         var log = new QuestLog(book);
-        var camera = new QuestViewData();
+        var camera = new QuestPageView();
         var childPoint = QuestBookLayout.ToCanvas(book.Of("child").Position, camera, Canvas);
 
-        Assert.Same(book.Of("root"), QuestBookLayout.NodeAt(log, camera, Canvas, QuestBookLayout.ToCanvas(book.Of("root").Position, camera, Canvas)));
-        Assert.Null(QuestBookLayout.NodeAt(log, camera, Canvas, childPoint));
+        Assert.Same(book.Of("root"), QuestBookLayout.NodeAt(log, 0, camera, Canvas, QuestBookLayout.ToCanvas(book.Of("root").Position, camera, Canvas)));
+        Assert.Null(QuestBookLayout.NodeAt(log, 0, camera, Canvas, childPoint));
         log.OnBroke(Id("dirt"));
-        Assert.Same(book.Of("child"), QuestBookLayout.NodeAt(log, camera, Canvas, childPoint));
+        Assert.Same(book.Of("child"), QuestBookLayout.NodeAt(log, 0, camera, Canvas, childPoint));
     }
 
     [Fact]
@@ -80,11 +81,11 @@ public class QuestBookLayoutTests
         var child = Quest("child", ["root"], Break("stone"));
         child.Pos = [4, 0];
         var book = Book(root, child);
-        var camera = new QuestViewData();
+        var camera = new QuestPageView();
         var from = QuestBookLayout.ToCanvas(book.Of("root").Position, camera, Canvas);
         var to = QuestBookLayout.ToCanvas(book.Of("child").Position, camera, Canvas);
         const float tolerance = 6f;
-        (QuestType, QuestType)? At(Vector2 point) => QuestBookLayout.LinkAt(book.Quests, _ => true, camera, Canvas, point, tolerance) is { } hit
+        (QuestType, QuestType)? At(Vector2 point) => QuestBookLayout.LinkAt(book.Quests, 0, _ => true, camera, Canvas, point, tolerance) is { } hit
             ? (hit.Child, hit.Parent)
             : null;
 
@@ -93,6 +94,6 @@ public class QuestBookLayoutTests
         Assert.Null(At(middle + new Vector2(0f, tolerance * 3f)));
         Assert.Null(At(to + (to - from) * 0.5f));
         Assert.Null(At(to));
-        Assert.Null(QuestBookLayout.LinkAt(book.Quests, q => q.Id != "child", camera, Canvas, middle, tolerance));
+        Assert.Null(QuestBookLayout.LinkAt(book.Quests, 0, q => q.Id != "child", camera, Canvas, middle, tolerance));
     }
 }

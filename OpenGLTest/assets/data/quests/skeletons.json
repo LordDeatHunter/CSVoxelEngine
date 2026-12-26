@@ -2,7 +2,8 @@
   "title": "Bone Collector",
   "description": "Put two skeletons back to rest.",
   "icon": "item/bone",
-  "pos": [6.5, -3.5],
+  "page": "starting_out",
+  "pos": [14, 0],
   "requirements": [
     { "type": "kill", "entity": "skeleton", "count": 2 }
   ]

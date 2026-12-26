@@ -2,7 +2,8 @@
   "title": "Light the Way",
   "description": "Coal on a branch burns for a long time. Light up the dark.",
   "icon": "torch",
-  "pos": [-1, -3],
+  "page": "starting_out",
+  "pos": [6, 4],
   "parents": ["coal", "slime"],
   "unlock": "anyParentDone",
   "requirements": [

@@ -2,7 +2,8 @@
   "title": "What Things Are Made Of",
   "description": "Hold the Codex Arcana and keep right-click on blocks, plants and creatures. Every new thing adds to the aspects it carries; scan enough different things of one aspect and you have learned it.",
   "icon": "item/orb_empty",
-  "pos": [15.5, 3.5],
+  "page": "arcana",
+  "pos": [4.5, -1.5],
   "parents": ["codex_arcana"],
   "requirements": [
     { "type": "learn" }

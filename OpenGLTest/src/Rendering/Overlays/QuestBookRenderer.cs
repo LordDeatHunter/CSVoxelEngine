@@ -7,6 +7,8 @@ using VoxelEngine.Content.Quests;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Quests;
+using VoxelEngine.Rendering.Overlays.Widgets;
+using VoxelEngine.Saves;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Quests;
@@ -16,9 +18,10 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
-/// The [P] quest book: a dark grid backdrop, the edges between visible quests (green into a complete
+/// The [P] quest book: the open page on a dark grid backdrop, the edges between its visible quests (green into a complete
 /// quest, dusty brown into an open one), the nodes (a hex or circle frame tinted by state, a check badge on
-/// a complete one, a amber ring on the selected one, the quest's icon inside), the header with the tally,
+/// a complete one, an amber ring on the selected one, a lamp on a new one, the quest's icon inside; a gateway larger, with
+/// a sign of the page it leads to), the header with the tally, the page list with the tracked quest under it,
 /// the controls hint and, for the selected quest, the details panel. Positions come from
 /// <see cref="QuestBookLayout"/>, which the clicks read too; also draws the quest-complete toast card.
 /// Owns the node textures. Render thread only.
@@ -36,6 +39,9 @@ internal sealed class QuestBookRenderer : IDisposable
     private static readonly Rgba LockedShade = new(8, 10, 14, 175);
     private const float PanelPad = 18f;
     private const float RowHeight = 34f;
+    // A gateway's sign and a new quest's lamp, as shares of the node
+    private const float SignShare = 0.36f;
+    private const float LampShare = 0.2f;
     private const float RowIcon = 26f;
     private const float WrapLineHeight = 24f;
     private const float TrackerWidth = 320f;
@@ -66,10 +72,14 @@ internal sealed class QuestBookRenderer : IDisposable
         var canvas = _ui.ScreenSize;
         var book = log.Book;
         var hovered = view.Hover is { } pointer && !view.Dragging
-            ? QuestBookLayout.NodeAt(log, view.Camera, canvas, pointer)
+            ? QuestBookLayout.NodeAt(log, view.Page, view.Camera, canvas, pointer)
             : null;
-        DrawGraph(book, view.Camera, log.IsVisible, log.IsComplete, q => q == view.Selected, hovered, time, log.IsPreview,
-            log.IsMystery);
+        DrawGraph(book, view.Page, view.Camera, log.IsVisible, log.IsComplete, q => q == view.Selected, hovered, time,
+            log.IsPreview, log.IsMystery, view.IsFresh);
+        if (!book.Quests.Any(q => q.PlaceOn(view.Page) != null && log.IsVisible(q)))
+            using (_ui.UseFont(UiFont.Body))
+                _ui.DrawTextMiddle(QuestText.EmptyPage, QuestBookLayout.GraphRoom(canvas, book.Pages.Count).Center,
+                    _ui.CountScale, TextDim);
         var complete = book.Quests.Count(log.IsComplete);
 
         var header = QuestBookLayout.Header;
@@ -78,57 +88,106 @@ internal sealed class QuestBookRenderer : IDisposable
             header.X + _ui.TextWidth(QuestText.Title, _ui.HeadScale) + 20f, header.Y, _ui.CountScale, TextDim);
         var hint = QuestBookLayout.Hint(canvas);
         using (_ui.UseFont(UiFont.Body))
-            _ui.DrawTextCenteredY(QuestText.Hint, hint.X, hint.Y, _ui.CountScale, TextDim);
+        {
+            var fitted = _ui.FitLine(QuestText.Hint, _ui.CountScale, QuestBookLayout.Details(canvas).Left - hint.X * 2f);
+            _ui.DrawTextCenteredY(fitted.Text, hint.X, hint.Y, fitted.Scale, TextDim);
+        }
 
+        QuestPageListRenderer.Draw(_ui, QuestBookLayout.Pages(book.Pages.Count), book.Pages, view.Page,
+            page => RowOf(log, view.Data, page), time);
+        DrawTracked(log, view.Data, book.Pages.Count, time);
         if (view.Selected is { } selected)
-            DrawDetails(selected, log, view.Camera, canvas, time);
+            DrawDetails(selected, log, view, canvas, time);
         if (view.Group is { } group)
             _ui.Groups.Draw(group, time);
     }
 
-    /// <summary>The book's backdrop, grid, labels, parent edges and nodes over the whole canvas: what the quest
-    /// book and the DevStudio quest editor both draw. A quest <paramref name="visible"/> refuses is skipped (and so is
-    /// every edge to it), one <paramref name="complete"/> accepts draws done (a lit node, a green edge in, a check
+    // A page's row: how many of its own quests are done and whether one of them is new
+    private static QuestPageRow RowOf(QuestLog log, QuestViewData data, int page)
+    {
+        var (done, total) = QuestPageStatus.Tally(log, page);
+        return new QuestPageRow(QuestText.PageTally(done, total), total > 0 && done == total, QuestPageStatus.HasNew(log, data, page));
+    }
+
+    // The equipped quest under the page list, which a click goes to
+    private void DrawTracked(QuestLog log, QuestViewData data, int pageCount, float time)
+    {
+        if (QuestTracker.Current(log, data) is not { } quest) return;
+        var rect = QuestBookLayout.Tracked(pageCount);
+        var hovered = _ui.IsHovered(rect.Center, rect.Size);
+        _ui.Bevel.Tile(rect, hovered: hovered);
+        _ui.DrawQuestIcon(new Vector2(rect.Left + 30f, rect.Center.Y), RowIcon, quest, time);
+        using var _ = _ui.UseFont(UiFont.Body);
+        _ui.DrawTextCenteredY(QuestText.Tracking, rect.Left + 58f, rect.Center.Y - 11f, _ui.CountScale, TextDim);
+        var title = _ui.FitLine(quest.Title, _ui.CountScale, rect.Size.X - 70f);
+        _ui.DrawTextCenteredY(title.Text, rect.Left + 58f, rect.Center.Y + 11f, title.Scale, hovered ? AccentAmber : Paint);
+    }
+
+    /// <summary>One page's backdrop, grid, labels, parent edges and nodes over the whole canvas: what the quest
+    /// book and the DevStudio quest editor both draw. A quest that does not stand on page <paramref name="page"/> is not
+    /// drawn, and an edge only when both its quests do; a gateway carries a sign with the icon of the page it leads to. A
+    /// quest <paramref name="visible"/> refuses is skipped (and so is every edge to it), one <paramref name="complete"/> accepts draws done (a lit node, a green edge in, a check
     /// badge), one <paramref name="preview"/> accepts draws locked (a dark frame, its icon shaded, a "?"; with no icon
     /// at all when <paramref name="mystery"/> accepts it too), and every one <paramref name="selected"/> accepts gets the
-    /// amber ring.</summary>
-    internal void DrawGraph(QuestBook book, VoxelEngine.Saves.QuestViewData camera, Func<QuestType, bool> visible,
+    /// amber ring; one <paramref name="fresh"/> accepts carries a lit lamp.</summary>
+    internal void DrawGraph(QuestBook book, int page, QuestPageView camera, Func<QuestType, bool> visible,
         Func<QuestType, bool> complete, Func<QuestType, bool> selected, QuestType? hovered, float time,
-        Func<QuestType, bool>? preview = null, Func<QuestType, bool>? mystery = null)
+        Func<QuestType, bool>? preview = null, Func<QuestType, bool>? mystery = null, Func<QuestType, bool>? fresh = null)
     {
         var canvas = _ui.ScreenSize;
         _ui.DrawRect(canvas * 0.5f, canvas, Backdrop);
         DrawGrid(canvas, camera);
-        foreach (var label in book.Labels) DrawLabel(label, camera, canvas);
+        foreach (var label in book.Labels)
+            if (label.Page == page)
+                DrawLabel(label, camera, canvas);
 
         var edge = QuestConfig.EdgeThickness * camera.Zoom;
         foreach (var quest in book.Quests)
         {
-            if (!visible(quest)) continue;
-            var to = QuestBookLayout.ToCanvas(quest.Position, camera, canvas);
+            if (quest.PlaceOn(page) is not { } place || !visible(quest)) continue;
+            var to = QuestBookLayout.ToCanvas(place, camera, canvas);
             foreach (var parent in quest.Parents)
             {
-                if (!visible(book.Quests[parent])) continue;
-                var from = QuestBookLayout.ToCanvas(book.Quests[parent].Position, camera, canvas);
+                if (book.Quests[parent].PlaceOn(page) is not { } parentPlace || !visible(book.Quests[parent])) continue;
+                var from = QuestBookLayout.ToCanvas(parentPlace, camera, canvas);
                 DrawLine(from, to, edge, complete(quest) ? EdgeDone : EdgeOpen);
             }
         }
 
-        var size = QuestBookLayout.NodeSize(camera);
         // The 3D block icons depth-test among themselves; one clear before the first
         _ui.EnsureDepthCleared();
         foreach (var quest in book.Quests)
         {
-            if (!visible(quest)) continue;
-            DrawNode(quest, QuestBookLayout.ToCanvas(quest.Position, camera, canvas), size, complete(quest),
+            if (quest.PlaceOn(page) is not { } place || !visible(quest)) continue;
+            var center = QuestBookLayout.ToCanvas(place, camera, canvas);
+            DrawNode(quest, center, QuestBookLayout.NodeSize(camera, quest), complete(quest),
                 preview?.Invoke(quest) == true, mystery?.Invoke(quest) == true, selected(quest), quest == hovered,
                 camera.Zoom, time);
+            if (fresh?.Invoke(quest) == true)
+                QuestPageListRenderer.DrawLamp(_ui, center - new Vector2(QuestBookLayout.NodeSize(camera, quest) * 0.36f),
+                    QuestConfig.NodeSize * LampShare * camera.Zoom);
         }
+        DrawSigns(book, page, camera, visible, canvas, time);
+    }
 
+    // The sign at the lower right of every gateway: a small plate with the icon of the page its node leads to. After every
+    // node, since the signs' 3D icons lie over the nodes' own.
+    private void DrawSigns(QuestBook book, int page, QuestPageView camera, Func<QuestType, bool> visible, Vector2 canvas,
+        float time)
+    {
+        _ui.ClearDepthForOverlay();
+        foreach (var quest in book.Quests)
+        {
+            if (!quest.IsGateway || quest.PlaceOn(page) is not { } place || !visible(quest)) continue;
+            var size = QuestBookLayout.NodeSize(camera, quest);
+            var center = QuestBookLayout.ToCanvas(place, camera, canvas) + new Vector2(size * SignShare);
+            _ui.Bevel.Draw(new UiRect(center, new Vector2(size * SignShare)), Bevels.PanelOpaque with { Chamfer = 1, Light = AccentAmber });
+            QuestPageListRenderer.DrawIcon(_ui, book.Pages[quest.LeadsTo(page)], center, size * SignShare * 0.72f, time);
+        }
     }
 
     // A label's lines, each centered on the label's x, the block centered on its position, scaled with the zoom
-    private void DrawLabel(QuestLabel label, VoxelEngine.Saves.QuestViewData camera, Vector2 canvas)
+    private void DrawLabel(QuestLabel label, QuestPageView camera, Vector2 canvas)
     {
         var cap = QuestLabelStyle.CapHeight(label.Size) * camera.Zoom;
         var step = QuestLabelStyle.LineStep(cap);
@@ -141,7 +200,7 @@ internal sealed class QuestBookRenderer : IDisposable
     }
 
     /// <summary>The canvas rectangle a label's text covers, for the editor's hit test and selection outline.</summary>
-    internal UiRect LabelBounds(QuestLabel label, VoxelEngine.Saves.QuestViewData camera, Vector2 canvas)
+    internal UiRect LabelBounds(QuestLabel label, QuestPageView camera, Vector2 canvas)
     {
         var cap = QuestLabelStyle.CapHeight(label.Size) * camera.Zoom;
         var lines = label.Text.Split('\n');
@@ -152,7 +211,7 @@ internal sealed class QuestBookRenderer : IDisposable
     }
 
     // A faint grid that pans and zooms with the book; dropped once its lines would crowd together
-    private void DrawGrid(Vector2 canvas, VoxelEngine.Saves.QuestViewData camera)
+    private void DrawGrid(Vector2 canvas, QuestPageView camera)
     {
         var step = QuestConfig.GridSpacing * camera.Zoom;
         if (step < 24f) return;
@@ -185,7 +244,7 @@ internal sealed class QuestBookRenderer : IDisposable
             _ui.DrawTexture(center, new Vector2(size * 1.18f), frame, AccentAmber);
         _ui.DrawTexture(center, new Vector2(size), frame,
             hovered ? NodeHover : done ? NodeDone : locked ? NodeLocked : NodeOpen);
-        var icon = QuestConfig.NodeIconSize * zoom;
+        var icon = QuestConfig.NodeIconSize * QuestBookLayout.NodeScale(quest) * zoom;
         // A mystery shows only the "?", so its icon gives nothing away
         if (!mystery) _ui.DrawQuestIcon(center, icon, quest, time);
         if (locked)
@@ -202,7 +261,7 @@ internal sealed class QuestBookRenderer : IDisposable
         }
     }
 
-    private void DrawDetails(QuestType quest, QuestLog log, VoxelEngine.Saves.QuestViewData camera, Vector2 canvas, float time)
+    private void DrawDetails(QuestType quest, QuestLog log, QuestBookView view, Vector2 canvas, float time)
     {
         var panel = QuestBookLayout.Details(canvas);
         // Node icons wrote depth where the panel now covers them; the panel's own icons must draw over
@@ -224,11 +283,12 @@ internal sealed class QuestBookRenderer : IDisposable
         var done = log.IsComplete(quest);
         if (log.IsPreview(quest))
         {
-            DrawLockedDetails(quest, log, left, y, width);
+            DrawStatus(quest, log, view.Page, QuestText.Locked, TextDim, left + 52f, y + 26f, width - 56f);
+            DrawOpenParents(quest, log, canvas, left, width);
             return;
         }
-        _ui.DrawTextCenteredY(done ? QuestText.Complete : QuestText.InProgress, left + 52f, y + 26f, _ui.CountScale,
-            done ? ReadyGreen : TextDim);
+        DrawStatus(quest, log, view.Page, done ? QuestText.Complete : QuestText.InProgress, done ? ReadyGreen : TextDim,
+            left + 52f, y + 26f, width - 56f);
         y += 64f;
 
         y = DrawWrapped(quest.Description, left, y, width, Rgba.White) + 14f;
@@ -263,30 +323,39 @@ internal sealed class QuestBookRenderer : IDisposable
             _ui.DrawTextCenteredY(progress, panel.Right - PanelPad - progressWidth, y, _ui.CountScale, met ? ReadyGreen : TextDim);
             y += RowHeight + Math.Max(0, _wrapScratch.Count - 1) * WrapLineHeight;
         }
-        DrawEquipButton(quest, log, camera, canvas);
+        DrawEquipButton(quest, log, view.Data, canvas);
     }
 
-    // A locked preview's panel: "Locked" and the parents still to finish (a parent not shown yet reads "???"); the
-    // description and the requirements stay hidden until it unlocks
-    private void DrawLockedDetails(QuestType quest, QuestLog log, float left, float y, float width)
+    // The line under the title: the quest's state and, on a gateway, the other pages it stands on
+    private void DrawStatus(QuestType quest, QuestLog log, int page, string status, Rgba color, float left, float y, float width)
     {
-        _ui.DrawTextCenteredY(QuestText.Locked, left + 52f, y + 26f, _ui.CountScale, TextDim);
-        y += 64f;
-        _ui.DrawTextCenteredY(QuestText.FinishFirst, left, y, _ui.CountScale, AccentAmber);
-        y += 28f;
-        foreach (var index in quest.Parents)
+        _ui.DrawTextCenteredY(status, left, y, _ui.CountScale, color);
+        if (!quest.IsGateway) return;
+        var taken = _ui.TextWidth(status, _ui.CountScale) + 16f;
+        var pages = _ui.FitLine(QuestText.AlsoOn(log.Book, quest, page), _ui.CountScale, width - taken);
+        _ui.DrawTextCenteredY(pages.Text, left + taken, y, pages.Scale, AccentAmber);
+    }
+
+    // A locked preview's panel lists the parents still to finish (a parent not shown yet reads "???"), each shown one a link
+    // to it; the description and the requirements stay hidden until it unlocks
+    private void DrawOpenParents(QuestType quest, QuestLog log, Vector2 canvas, float left, float width)
+    {
+        var row = 0;
+        foreach (var parent in QuestBookLayout.OpenParents(log, quest))
         {
-            var parent = log.Book.Quests[index];
-            if (log.IsComplete(parent)) continue;
-            var name = log.IsVisible(parent) && !log.IsMystery(parent) ? parent.Title : QuestText.Unknown;
-            _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, width), left, y, _ui.CountScale, Rgba.White);
-            y += RowHeight;
+            var rect = QuestBookLayout.OpenParentRow(canvas, row);
+            if (row++ == 0)
+                _ui.DrawTextCenteredY(QuestText.FinishFirst, left, rect.Center.Y - 28f, _ui.CountScale, AccentAmber);
+            var shown = log.IsVisible(parent);
+            var name = shown && !log.IsMystery(parent) ? parent.Title : QuestText.Unknown;
+            _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, width), left, rect.Center.Y, _ui.CountScale,
+                shown && _ui.IsHovered(rect.Center, rect.Size) ? AccentAmber : Rgba.White);
         }
     }
 
-    private void DrawEquipButton(QuestType quest, QuestLog log, VoxelEngine.Saves.QuestViewData camera, Vector2 canvas)
+    private void DrawEquipButton(QuestType quest, QuestLog log, QuestViewData view, Vector2 canvas)
     {
-        var equipped = QuestTracker.IsEquipped(camera, quest);
+        var equipped = QuestTracker.IsEquipped(view, quest);
         if (!equipped && !QuestTracker.CanEquip(log, quest)) return;
         _ui.DrawButton(QuestBookLayout.EquipButton(canvas), equipped ? QuestText.Unequip : QuestText.Equip, true,
             equipped ? AccentAmber : ReadyGreen);
@@ -297,9 +366,9 @@ internal sealed class QuestBookRenderer : IDisposable
     /// no title or description. A requirement too long for its row wraps under itself and the row grows to fit, so no
     /// line is ever cut. Nothing draws when no quest is equipped; a finished one is unequipped on the way.
     /// </summary>
-    internal void DrawTracker(QuestLog log, VoxelEngine.Saves.QuestViewData camera, float time)
+    internal void DrawTracker(QuestLog log, QuestViewData view, float time)
     {
-        if (QuestTracker.Current(log, camera) is not { } quest) return;
+        if (QuestTracker.Current(log, view) is not { } quest) return;
         using var _ = _ui.UseFont(UiFont.Body);
         var minimap = MapLayout.Minimap(_ui.ScreenSize);
         var width = MathF.Max(minimap.Size.X, TrackerWidth);
@@ -367,9 +436,8 @@ internal sealed class QuestBookRenderer : IDisposable
     {
         if (toasts.Current is not { } quest || toasts.Alpha <= 0f) return;
         var canvas = _ui.ScreenSize;
-        var size = new Vector2(QuestConfig.ToastWidth, QuestConfig.ToastHeight);
-        var slide = toasts.Slide * (size.X + QuestConfig.ToastMarginRight);
-        var card = new UiRect(canvas - new Vector2(QuestConfig.ToastMarginRight, QuestConfig.ToastMarginBottom) - size * 0.5f, size);
+        var card = QuestBookLayout.ToastCard(canvas);
+        var slide = toasts.Slide * (card.Size.X + QuestConfig.ToastMarginRight);
         _ui.SetOverlay(new Vector2(slide, 0f), toasts.Alpha);
         _ui.ClearDepthForOverlay();
         _ui.Bevel.Raised(card, Bevels.PanelOpaque);

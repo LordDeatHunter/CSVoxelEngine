@@ -2,7 +2,8 @@
   "title": "Black Gold",
   "description": "Find coal in the stone.",
   "icon": "item/coal",
-  "pos": [-5, -3],
+  "page": "starting_out",
+  "pos": [4, 2],
   "parents": ["primitive_tools"],
   "requirements": [
     { "type": "obtain", "item": "item/coal", "count": 4 }

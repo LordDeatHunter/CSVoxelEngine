@@ -2,7 +2,8 @@
   "title": "Hunter",
   "description": "Bring down a deer or a boar.",
   "icon": "item/raw_venison",
-  "pos": [4, -8],
+  "page": "starting_out",
+  "pos": [6, -4],
   "anyOf": true,
   "requirements": [
     { "type": "kill", "entity": "deer" },

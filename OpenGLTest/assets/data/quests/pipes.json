@@ -2,7 +2,8 @@
   "title": "Plumbing",
   "description": "Item pipes, rolled from iron plates around glass, carry stacks between chests, machines and stations. The wrench sets each side to pull, push or both, and picks a machine's recipe.",
   "icon": "item_pipe",
-  "pos": [8, 7],
+  "page": "machines",
+  "pos": [13.5, 3.5],
   "parents": ["steel_parts"],
   "requirements": [
     { "type": "craft", "item": "item_pipe" },

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -11,10 +12,10 @@ namespace VoxelEngine.DevStudio;
 
 /// <summary>
 /// Writes a quest to its <c>&lt;id&gt;.json</c> in the shipped files' hand-written layout: two-space indent, the fields in
-/// schema order (<c>title, description, icon, pos, shape, parents, reveal, unlock, readable, anyOf, requirements</c>), <c>pos</c>
-/// and <c>parents</c> as inline arrays and each requirement as one line. A field at its loader default (no shape, readable
+/// schema order (<c>title, description, icon, page, pos, gateways, shape, parents, reveal, unlock, readable, anyOf, requirements</c>), <c>pos</c>
+/// and <c>parents</c> as inline arrays, <c>gateways</c> as an inline object and each requirement as one line. A field at its loader default (no shape, readable
 /// true, anyOf false, count 1) is left out, and so is the id, which is the file name. A label file is written the same way
-/// (<c>text, pos, size, color</c>, the default size and color left out). CRLF line endings, UTF-8 without a BOM.
+/// (<c>text, page, pos, size, color</c>, the default size and color left out). CRLF line endings, UTF-8 without a BOM.
 /// </summary>
 public static class QuestWriter
 {
@@ -37,7 +38,10 @@ public static class QuestWriter
         if (!string.IsNullOrEmpty(quest.Title)) fields.Add($"\"title\": {Text(quest.Title)}");
         if (!string.IsNullOrEmpty(quest.Description)) fields.Add($"\"description\": {Text(quest.Description)}");
         if (quest.Icon != null) fields.Add($"\"icon\": {Text(quest.Icon)}");
+        if (quest.Page != null) fields.Add($"\"page\": {Text(quest.Page)}");
         if (quest.Pos is { } pos) fields.Add($"\"pos\": {Numbers(pos)}");
+        if (quest.Gateways is { Count: > 0 } gateways)
+            fields.Add($"\"gateways\": {{ {string.Join(", ", gateways.Select(g => $"{Text(g.Key)}: {Numbers(g.Value)}"))} }}");
         if (quest.Shape != null) fields.Add($"\"shape\": {Text(quest.Shape)}");
         if (quest.Parents is { Length: > 0 } parents)
             fields.Add($"\"parents\": [{string.Join(", ", Array.ConvertAll(parents, Text))}]");
@@ -77,6 +81,7 @@ public static class QuestWriter
     public static string FormatLabel(QuestLabelDefinition label)
     {
         var fields = new List<string> { $"\"text\": {Text(label.Text ?? "")}" };
+        if (label.Page != null) fields.Add($"\"page\": {Text(label.Page)}");
         if (label.Pos is { } pos) fields.Add($"\"pos\": {Numbers(pos)}");
         if (label.Size != null) fields.Add($"\"size\": {Text(label.Size)}");
         if (label.Color != null) fields.Add($"\"color\": {Text(label.Color)}");

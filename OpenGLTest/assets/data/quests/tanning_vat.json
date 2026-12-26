@@ -2,7 +2,8 @@
   "title": "Into the Vat",
   "description": "Build a tanning vat and fill it with a bucket of water. A wooden bucket will do: join three planks with a couple of vines.",
   "icon": "tanning_vat",
-  "pos": [-9, 15.5],
+  "page": "metalworks",
+  "pos": [14, 14.5],
   "parents": ["bark"],
   "requirements": [
     { "type": "craft", "item": "tanning_vat" }

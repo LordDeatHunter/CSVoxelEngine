@@ -11,19 +11,20 @@ namespace VoxelEngine.UI.Quests;
 /// <summary>
 /// Where the quest book puts everything, shared by its renderer and its input: the grid-to-canvas mapping
 /// (the pan is the grid point at the canvas center, one grid step is <see cref="QuestConfig.GridSpacing"/>
-/// canvas units at zoom 1), zooming about the pointer, panning by a pointer's travel, the node hit test and
-/// the details panel. GL-free.
+/// canvas units at zoom 1), zooming about the pointer, panning by a pointer's travel, framing a page and centering a
+/// quest between the page list and the details panel, the node and link hit tests of a page, the page list, the tracked
+/// quest under it, the details panel and the toast card. GL-free.
 /// </summary>
 internal static class QuestBookLayout
 {
     private const float Margin = 24f;
 
     /// <summary>The canvas point a grid position is drawn at.</summary>
-    public static Vector2 ToCanvas(Vector2 grid, QuestViewData camera, Vector2 canvas) =>
+    public static Vector2 ToCanvas(Vector2 grid, QuestPageView camera, Vector2 canvas) =>
         canvas * 0.5f + (grid - new Vector2(camera.PanX, camera.PanY)) * (QuestConfig.GridSpacing * camera.Zoom);
 
     /// <summary>The grid position under a canvas point.</summary>
-    public static Vector2 ToGrid(Vector2 point, QuestViewData camera, Vector2 canvas) =>
+    public static Vector2 ToGrid(Vector2 point, QuestPageView camera, Vector2 canvas) =>
         new Vector2(camera.PanX, camera.PanY) + (point - canvas * 0.5f) / (QuestConfig.GridSpacing * camera.Zoom);
 
     /// <summary>The pan that moves the book by a pointer's travel from <paramref name="pan"/> (the content follows the pointer).</summary>
@@ -32,7 +33,7 @@ internal static class QuestBookLayout
 
     /// <summary>Multiplies the zoom by <paramref name="factor"/> (clamped to the zoom range) about
     /// <paramref name="point"/>: the grid position under the pointer stays under it.</summary>
-    public static void ZoomAbout(QuestViewData camera, Vector2 point, Vector2 canvas, float factor)
+    public static void ZoomAbout(QuestPageView camera, Vector2 point, Vector2 canvas, float factor)
     {
         var anchor = ToGrid(point, camera, canvas);
         camera.Zoom = Math.Clamp(camera.Zoom * factor, QuestConfig.MinZoom, QuestConfig.MaxZoom);
@@ -41,45 +42,79 @@ internal static class QuestBookLayout
         camera.PanY = pan.Y;
     }
 
-    /// <summary>A node's diameter at the camera's zoom.</summary>
-    public static float NodeSize(QuestViewData camera) => QuestConfig.NodeSize * camera.Zoom;
-
-    /// <summary>The visible quest whose node is under <paramref name="point"/>, or null.</summary>
-    public static QuestType? NodeAt(QuestLog log, QuestViewData camera, Vector2 canvas, Vector2 point) =>
-        NodeAt(log.Book.Quests, log.IsVisible, camera, canvas, point);
-
-    /// <summary>The quest of <paramref name="quests"/> that <paramref name="visible"/> accepts whose node is under
-    /// <paramref name="point"/>, or null; the DevStudio quest editor hit-tests every quest through it.</summary>
-    public static QuestType? NodeAt(IReadOnlyList<QuestType> quests, Func<QuestType, bool> visible, QuestViewData camera,
-        Vector2 canvas, Vector2 point)
+    /// <summary>A view that shows every one of <paramref name="points"/> (grid positions) inside <paramref name="room"/>,
+    /// the part of the canvas nothing covers, no closer than <paramref name="maxZoom"/>; the default view without any.</summary>
+    public static QuestPageView Framed(IReadOnlyCollection<Vector2> points, UiRect room, Vector2 canvas, float maxZoom)
     {
-        var radius = NodeSize(camera) * 0.5f;
+        if (points.Count == 0) return new QuestPageView();
+        var min = new Vector2(float.MaxValue);
+        var max = new Vector2(float.MinValue);
+        foreach (var point in points)
+        {
+            min = Vector2.Min(min, point);
+            max = Vector2.Max(max, point);
+        }
+        // A step of air around the outermost nodes
+        var span = (max - min + new Vector2(2f)) * QuestConfig.GridSpacing;
+        var view = new QuestPageView
+        {
+            Zoom = Math.Clamp(MathF.Min(room.Size.X / span.X, room.Size.Y / span.Y), QuestConfig.MinZoom, maxZoom),
+        };
+        CenterOn(view, (min + max) * 0.5f, room.Center, canvas);
+        return view;
+    }
+
+    /// <summary>Pans so <paramref name="grid"/> is drawn at the canvas point <paramref name="at"/>, keeping the zoom.</summary>
+    public static void CenterOn(QuestPageView camera, Vector2 grid, Vector2 at, Vector2 canvas)
+    {
+        var pan = grid - (at - canvas * 0.5f) / (QuestConfig.GridSpacing * camera.Zoom);
+        camera.PanX = pan.X;
+        camera.PanY = pan.Y;
+    }
+
+    /// <summary>How much larger than an ordinary node <paramref name="quest"/>'s is drawn: a gateway stands out.</summary>
+    public static float NodeScale(QuestType quest) => quest.IsGateway ? QuestConfig.GatewayScale : 1f;
+
+    /// <summary>The diameter of <paramref name="quest"/>'s node at the camera's zoom.</summary>
+    public static float NodeSize(QuestPageView camera, QuestType quest) => QuestConfig.NodeSize * NodeScale(quest) * camera.Zoom;
+
+    /// <summary>The visible quest whose node on page <paramref name="page"/> is under <paramref name="point"/>, or null.</summary>
+    public static QuestType? NodeAt(QuestLog log, int page, QuestPageView camera, Vector2 canvas, Vector2 point) =>
+        NodeAt(log.Book.Quests, page, log.IsVisible, camera, canvas, point);
+
+    /// <summary>The quest of <paramref name="quests"/> that <paramref name="visible"/> accepts whose node on page
+    /// <paramref name="page"/> is under <paramref name="point"/>, or null; the DevStudio quest editor hit-tests every
+    /// quest through it.</summary>
+    public static QuestType? NodeAt(IReadOnlyList<QuestType> quests, int page, Func<QuestType, bool> visible,
+        QuestPageView camera, Vector2 canvas, Vector2 point)
+    {
         foreach (var quest in quests)
         {
-            if (!visible(quest)) continue;
-            if (Vector2.DistanceSquared(ToCanvas(quest.Position, camera, canvas), point) <= radius * radius)
+            if (quest.PlaceOn(page) is not { } place || !visible(quest)) continue;
+            var radius = NodeSize(camera, quest) * 0.5f;
+            if (Vector2.DistanceSquared(ToCanvas(place, camera, canvas), point) <= radius * radius)
                 return quest;
         }
         return null;
     }
 
-    /// <summary>The parent link (child, parent) whose drawn line passes within <paramref name="tolerance"/> canvas units of
-    /// <paramref name="point"/>, between both quests <paramref name="visible"/> accepts, or null. Only the stretch of the
-    /// line outside the two nodes counts, so a press on a node is never a press on its links.</summary>
-    public static (QuestType Child, QuestType Parent)? LinkAt(IReadOnlyList<QuestType> quests, Func<QuestType, bool> visible,
-        QuestViewData camera, Vector2 canvas, Vector2 point, float tolerance)
+    /// <summary>The parent link (child, parent) on page <paramref name="page"/> whose drawn line passes within
+    /// <paramref name="tolerance"/> canvas units of <paramref name="point"/>, between both quests
+    /// <paramref name="visible"/> accepts, or null. Only the stretch of the line outside the two nodes counts, so a press on a node is never a press on its links.</summary>
+    public static (QuestType Child, QuestType Parent)? LinkAt(IReadOnlyList<QuestType> quests, int page,
+        Func<QuestType, bool> visible, QuestPageView camera, Vector2 canvas, Vector2 point, float tolerance)
     {
-        var radius = NodeSize(camera) * 0.5f;
         foreach (var child in quests)
         {
-            if (!visible(child)) continue;
-            var to = ToCanvas(child.Position, camera, canvas);
+            if (child.PlaceOn(page) is not { } childPlace || !visible(child)) continue;
+            var to = ToCanvas(childPlace, camera, canvas);
             foreach (var p in child.Parents)
             {
                 var parent = quests[p];
-                if (!visible(parent)) continue;
-                var from = ToCanvas(parent.Position, camera, canvas);
-                if (Vector2.Distance(point, from) <= radius || Vector2.Distance(point, to) <= radius) continue;
+                if (parent.PlaceOn(page) is not { } parentPlace || !visible(parent)) continue;
+                var from = ToCanvas(parentPlace, camera, canvas);
+                if (Vector2.Distance(point, from) <= NodeSize(camera, parent) * 0.5f
+                    || Vector2.Distance(point, to) <= NodeSize(camera, child) * 0.5f) continue;
                 var segment = to - from;
                 var length = segment.LengthSquared();
                 if (length <= 0f) continue;
@@ -88,6 +123,55 @@ internal static class QuestBookLayout
             }
         }
         return null;
+    }
+
+    /// <summary>The page list down the left edge, under the title line.</summary>
+    public static QuestPageList Pages(int count) => new(new Vector2(Margin, Header.Y + 34f), QuestConfig.PageListWidth, count);
+
+    /// <summary>The equipped quest's row under the page list; a click on it goes to the quest.</summary>
+    public static UiRect Tracked(int pageCount)
+    {
+        var list = Pages(pageCount).Bounds;
+        return UiRect.FromTopLeft(new Vector2(list.Left, list.Bottom + 14f), new Vector2(list.Size.X, 52f));
+    }
+
+    /// <summary>The part of the canvas a page is framed in: right of the page list, between the title and the hint
+    /// lines.</summary>
+    public static UiRect GraphRoom(Vector2 canvas, int pageCount)
+    {
+        var left = Pages(pageCount).Bounds.Right + Margin;
+        var top = Header.Y + 34f;
+        return UiRect.FromTopLeft(new Vector2(left, top), new Vector2(canvas.X - Margin - left, canvas.Y - Margin * 2f - 16f - top));
+    }
+
+    /// <summary>Where a quest the book goes to lands: halfway between the page list and the details panel.</summary>
+    public static Vector2 Focus(Vector2 canvas, int pageCount) =>
+        new((Pages(pageCount).Bounds.Right + Details(canvas).Left) * 0.5f, canvas.Y * 0.5f);
+
+    /// <summary>The parents a locked quest still waits for, in the order its details panel lists them.</summary>
+    public static IEnumerable<QuestType> OpenParents(QuestLog log, QuestType quest)
+    {
+        foreach (var index in quest.Parents)
+            if (!log.IsComplete(log.Book.Quests[index]))
+                yield return log.Book.Quests[index];
+    }
+
+    /// <summary>Row <paramref name="index"/> of the "Finish first" list in a locked quest's details panel; a click on a
+    /// parent the book shows goes to it.</summary>
+    public static UiRect OpenParentRow(Vector2 canvas, int index)
+    {
+        var panel = Details(canvas);
+        return new UiRect(new Vector2(panel.Center.X, panel.Top + 126f + index * OpenParentRowHeight),
+            new Vector2(panel.Size.X - 28f, OpenParentRowHeight));
+    }
+
+    private const float OpenParentRowHeight = 34f;
+
+    /// <summary>The quest-complete card at rest, in the bottom-right corner.</summary>
+    public static UiRect ToastCard(Vector2 canvas)
+    {
+        var size = new Vector2(QuestConfig.ToastWidth, QuestConfig.ToastHeight);
+        return new UiRect(canvas - new Vector2(QuestConfig.ToastMarginRight, QuestConfig.ToastMarginBottom) - size * 0.5f, size);
     }
 
     /// <summary>The details panel along the right edge.</summary>

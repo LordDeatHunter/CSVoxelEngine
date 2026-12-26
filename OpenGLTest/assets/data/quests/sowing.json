@@ -2,7 +2,8 @@
   "title": "Sowing Season",
   "description": "Craft wild wheat or barley into seeds and plant them on farmland. A ripe crop gives back grain and now and then a seed.",
   "icon": "item/wheat_seeds",
-  "pos": [-2.5, -5],
+  "page": "starting_out",
+  "pos": [8, 0],
   "parents": ["hoe"],
   "anyOf": true,
   "requirements": [

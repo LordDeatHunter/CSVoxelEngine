@@ -2,7 +2,8 @@
   "title": "Leather Clad",
   "description": "Cut a leather tunic and a leather cap on the table.",
   "icon": "item/leather_tunic",
-  "pos": [-14, 13],
+  "page": "metalworks",
+  "pos": [21, 14.5],
   "parents": ["leather_table"],
   "requirements": [
     { "type": "craft", "item": "item/leather_tunic" },

@@ -13,8 +13,10 @@ namespace VoxelEngine.Content.Quests;
 
 /// <summary>
 /// Loads <c>data/quests/&lt;id&gt;.json</c>, one quest per file named by its id, into <see cref="QuestRegistry"/>. A
-/// missing folder is no quests. The book's free text labels are <c>data/quests/labels/&lt;name&gt;.json</c>, one per file.
-/// Every error names its file: a duplicate or blank id, an unknown parent, a parent cycle, an unknown
+/// missing folder is no quests. The book's pages are <c>data/quests/pages/&lt;id&gt;.json</c> (<see cref="QuestPageCompiler"/>)
+/// and its free text labels <c>data/quests/labels/&lt;name&gt;.json</c>, one per file.
+/// Every error names its file: a duplicate or blank id, an unknown parent, a parent cycle, an unknown page, a parent that
+/// is not on the quest's page, an unknown
 /// icon, block, item or entity, a bad shape, position or count. <see cref="ReadQuests"/> and
 /// <see cref="Compile"/> touch no static state but the content tables, so tests call them directly.
 /// Runs last in <see cref="ContentRegistry.Load"/>, once blocks, items and entities are registered.
@@ -32,7 +34,8 @@ internal static class QuestLoader
         return Compile([.. ContentFiles.JsonFilesIn(folder).Select(file => (ReadQuest(file.Path), file.Path))],
             Directory.Exists(labels)
                 ? [.. ContentFiles.JsonFilesIn(labels).Select(file => (ReadLabel(file.Path), file.Path))]
-                : null);
+                : null,
+            QuestPageCompiler.Read(folder));
     }
 
     /// <summary>The subfolder of the quest folder that holds the book's labels.</summary>
@@ -51,15 +54,16 @@ internal static class QuestLoader
 
     internal static IReadOnlyList<string> LabelColorNames { get; } = [.. Enum.GetNames<QuestLabelColor>().Select(n => n.ToLowerInvariant())];
 
-    /// <summary>Compiles one label, throwing an error that names its file: blank text, no position, an unknown size or
-    /// color.</summary>
-    internal static QuestLabel CompileLabel(QuestLabelDefinition label, string path)
+    /// <summary>Compiles one label, throwing an error that names its file: blank text, no position, an unknown page, size
+    /// or color. Without <paramref name="pages"/> the book has its one unnamed page.</summary>
+    internal static QuestLabel CompileLabel(QuestLabelDefinition label, string path, IReadOnlyList<QuestPage>? pages = null)
     {
         if (string.IsNullOrWhiteSpace(label.Text))
             throw new InvalidOperationException($"Quest label '{label.Id}' in '{path}' has no text.");
         var position = ReadVector(label.Pos, "pos", path)
                        ?? throw new InvalidOperationException($"Quest label '{label.Id}' in '{path}' has no pos.");
-        return new QuestLabel(label.Id!, label.Text, position,
+        return new QuestLabel(label.Id!, label.Text,
+            QuestPageCompiler.IndexOf(label.Page, pages ?? [QuestPage.Only], $"Quest label '{label.Id}'", path), position,
             ReadName(label.Size, QuestLabelSize.Medium, LabelSizeNames, "size", $"Quest label '{label.Id}'", path),
             ReadName(label.Color, QuestLabelColor.Gray, LabelColorNames, "color", $"Quest label '{label.Id}'", path));
     }
@@ -86,10 +90,12 @@ internal static class QuestLoader
     }
 
     /// <summary>Compiles the quests (each with its id set, and the file it came from) into one book, throwing an error
-    /// that names the offending file.</summary>
+    /// that names the offending file. Without page files the book is one page, which no quest needs to name.</summary>
     internal static QuestBook Compile(IReadOnlyList<(QuestDefinition Quest, string Path)> quests,
-        IReadOnlyList<(QuestLabelDefinition Label, string Path)>? labels = null)
+        IReadOnlyList<(QuestLabelDefinition Label, string Path)>? labels = null,
+        IReadOnlyList<(QuestPageDefinition Page, string Path)>? pages = null)
     {
+        var bookPages = QuestPageCompiler.Compile(pages);
         // Pass 1: ids, so a parent may name any quest
         var entries = new List<(QuestDefinition Quest, string Path)>();
         var indexById = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -126,12 +132,21 @@ internal static class QuestLoader
         }
         RejectCycles(entries, parents, children);
 
-        var compiled = new QuestType[entries.Count];
+        // Pass 3: where each quest stands, so a parent's places can be checked against its child's page
+        var places = new QuestPlace[entries.Count][];
         for (var i = 0; i < entries.Count; i++)
         {
             var (quest, path) = entries[i];
             var position = ReadVector(quest.Pos, "pos", path)
                            ?? throw new InvalidOperationException($"Quest '{quest.Id}' in '{path}' has no pos.");
+            places[i] = QuestPageCompiler.PlacesOf(quest, position, bookPages, path);
+        }
+        QuestPageCompiler.RejectAbsentParents(entries, parents, places, bookPages);
+
+        var compiled = new QuestType[entries.Count];
+        for (var i = 0; i < entries.Count; i++)
+        {
+            var (quest, path) = entries[i];
             if (!TryResolveIcon(quest.Icon, out var icon, out var iconEntity))
                 throw new InvalidOperationException($"Quest '{quest.Id}' in '{path}' has icon '{quest.Icon}', which is not a registered block, item or entity/<name>.");
             if (quest.Requirements is not { Count: > 0 } requirements)
@@ -145,7 +160,7 @@ internal static class QuestLoader
                 Description = quest.Description ?? "",
                 IconId = icon,
                 IconEntity = iconEntity,
-                Position = position,
+                Places = places[i],
                 Shape = ReadShape(quest.Shape, parents[i].Length == 0, quest.Id!, path),
                 Reveal = ReadName(quest.Reveal, QuestReveal.Unlocked, RevealNames, "reveal", $"Quest '{quest.Id}'", path),
                 Unlock = ReadName(quest.Unlock, QuestUnlock.AllParentsDone, UnlockNames, "unlock", $"Quest '{quest.Id}'", path),
@@ -157,7 +172,7 @@ internal static class QuestLoader
                 Requirements = [.. requirements.Select(r => CompileRequirement(r, quest.Id!, path))]
             };
         }
-        return new QuestBook(compiled, [.. (labels ?? []).Select(l => CompileLabel(l.Label, l.Path))]);
+        return new QuestBook(compiled, [.. (labels ?? []).Select(l => CompileLabel(l.Label, l.Path, bookPages))], bookPages);
     }
 
     /// <summary>Resolves a quest icon: a block or item (<paramref name="id"/>), or <c>entity/&lt;name&gt;</c> naming a
@@ -281,7 +296,8 @@ internal static class QuestLoader
     private static string[] CamelNames<T>() where T : struct, Enum =>
         [.. Enum.GetNames<T>().Select(n => char.ToLowerInvariant(n[0]) + n[1..])];
 
-    private static Vector2? ReadVector(float[]? values, string field, string path)
+    /// <summary>Two finite numbers as a grid position, null when absent; anything else is refused naming the file.</summary>
+    internal static Vector2? ReadVector(float[]? values, string field, string path)
     {
         if (values == null) return null;
         if (values is not { Length: 2 } || !float.IsFinite(values[0]) || !float.IsFinite(values[1]))

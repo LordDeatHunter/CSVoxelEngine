@@ -2,7 +2,8 @@
   "title": "Cutting Board",
   "description": "Stack leather on a leather table, right-click it with the knife to pick a pattern and cut it out.",
   "icon": "leather_table",
-  "pos": [-11.5, 13],
+  "page": "metalworks",
+  "pos": [19, 14.5],
   "parents": ["leather"],
   "requirements": [
     { "type": "craft", "item": "leather_table" }

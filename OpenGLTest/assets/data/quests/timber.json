@@ -2,7 +2,8 @@
   "title": "Timber!",
   "description": "Fell any tree.",
   "icon": "oak_log",
-  "pos": [-10, -4],
+  "page": "starting_out",
+  "pos": [2, 2],
   "parents": ["primitive_tools"],
   "requirements": [
     { "type": "break", "tag": "log", "label": "Any log", "count": 4 }

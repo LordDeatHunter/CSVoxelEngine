@@ -2,7 +2,9 @@
   "title": "Raw Ore",
   "description": "Mine a chunk of copper or cassiterite ore.",
   "icon": "item/malachite_ore",
-  "pos": [-8, -1],
+  "page": "starting_out",
+  "pos": [0, 2],
+  "gateways": { "metalworks": [0, 0] },
   "parents": ["primitive_tools"],
   "anyOf": true,
   "requirements": [

@@ -25,6 +25,10 @@ public static class QuestConfig
     // Node diameter at zoom 1, and the item icon's size inside it
     public const float NodeSize = 56f;
     public const float NodeIconSize = 34f;
+    // How much larger a gateway's node and icon are: a quest that stands on several pages
+    public const float GatewayScale = 1.5f;
+    // The most a page is zoomed in when it is framed on its first open
+    public const float FrameMaxZoom = 1.1f;
     // Zoom range and the factor one wheel notch multiplies the zoom by
     public const float MinZoom = 0.4f;
     public const float MaxZoom = 2.5f;
@@ -33,6 +37,8 @@ public static class QuestConfig
     public const float DragThreshold = 6f;
     // Edge thickness at zoom 1
     public const float EdgeThickness = 4f;
+    // The page list's width, in canvas units
+    public const float PageListWidth = 300f;
     // The details panel's width, in canvas units
     public const float DetailsWidth = 440f;
 }

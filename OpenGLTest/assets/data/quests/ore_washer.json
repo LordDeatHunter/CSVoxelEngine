@@ -2,7 +2,8 @@
   "title": "Wash Day",
   "description": "An ore washer with water against it rinses crushed ore into washed ore, which melts into more metal, and sifts out flecks of the trace metal it carries.",
   "icon": "ore_washer",
-  "pos": [8, 5.5],
+  "page": "machines",
+  "pos": [7.5, 0],
   "parents": ["hand_crank"],
   "requirements": [
     { "type": "craft", "item": "ore_washer" },

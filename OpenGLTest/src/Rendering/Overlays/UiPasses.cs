@@ -382,7 +382,7 @@ internal sealed class UiPasses
     /// fading out, then the quest-complete toast card, in their own UI pass. <paramref name="time"/> is the window
     /// clock, so the fade runs while paused. <paramref name="showTracker"/> adds the equipped quest's requirements under the minimap.
     /// </summary>
-    internal void RenderQuests(IWindow window, QuestBookView view, QuestLog log, QuestToastQueue toasts, QuestViewData camera,
+    internal void RenderQuests(IWindow window, QuestBookView view, QuestLog log, QuestToastQueue toasts, QuestViewData data,
         bool showTracker, double time)
     {
         view.Transition.Step(view.IsOpen, (float)time);
@@ -390,7 +390,7 @@ internal sealed class UiPasses
         var windowSize = new Vector2(window.Size.X, window.Size.Y);
         _owner.Ui.Begin(window.Size, window.FramebufferSize,
             UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
-        if (showTracker) _owner.Ui.Quests.DrawTracker(log, camera, (float)time);
+        if (showTracker) _owner.Ui.Quests.DrawTracker(log, data, (float)time);
         if (view.Transition.Visible)
         {
             _owner.Ui.SetOverlay(Vector2.Zero, view.Transition.Alpha);

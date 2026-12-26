@@ -2,7 +2,8 @@
   "title": "Shifting Gears",
   "description": "A gearbox turns its fast end faster than its slow end; a clutch stops the turn behind it with a right-click.",
   "icon": "gearbox",
-  "pos": [4, 8.5],
+  "page": "machines",
+  "pos": [5, 4.5],
   "parents": ["water_wheel"],
   "requirements": [
     { "type": "craft", "item": "gearbox" },

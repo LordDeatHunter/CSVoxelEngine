@@ -2,7 +2,8 @@
   "title": "Pale Clay",
   "description": "Fireclay sits in pale blobs in the stone between y -4 and -64. It is soft: dig it with anything.",
   "icon": "item/fireclay_ball",
-  "pos": [-13, 6],
+  "page": "metalworks",
+  "pos": [8, 7],
   "parents": ["kiln"],
   "requirements": [
     { "type": "obtain", "item": "item/fireclay_ball", "count": 4 }

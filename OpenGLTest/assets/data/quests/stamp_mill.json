@@ -2,7 +2,8 @@
   "title": "Stamp Mill",
   "description": "Stack eight stamp mill frames, bound in forged iron plates, into a 2x2x2 cube and press it together: a powered crusher that works every unit you put in it.",
   "icon": "stamp_mill",
-  "pos": [8, 4],
+  "page": "machines",
+  "pos": [7.5, -1.5],
   "parents": ["hand_crank"],
   "requirements": [
     { "type": "build", "block": "stamp_mill" }

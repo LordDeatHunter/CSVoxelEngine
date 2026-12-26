@@ -2,7 +2,8 @@
   "title": "Hold the Line",
   "description": "At a workbench with a saw on it, six planks on a branch make a wooden shield. In your offhand it raises a guard while you hold right-click, turning heavy blows and arrows for a little stamina.",
   "icon": "item/wooden_shield",
-  "pos": [7.5, 2.5],
+  "page": "metalworks",
+  "pos": [19, 6.5],
   "parents": ["saw_bench"],
   "requirements": [
     { "type": "craft", "item": "item/wooden_shield" }

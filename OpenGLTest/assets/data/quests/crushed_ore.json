@@ -2,7 +2,8 @@
   "title": "Crushed Hopes",
   "description": "Grind a copper or tin chunk to powder in the quern.",
   "icon": "item/crushed_copper",
-  "pos": [-7, 1],
+  "page": "metalworks",
+  "pos": [2, 1],
   "parents": ["quern", "ore_chunk"],
   "anyOf": true,
   "requirements": [
