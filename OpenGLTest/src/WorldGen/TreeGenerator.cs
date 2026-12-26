@@ -309,6 +309,9 @@ public static class TreeGenerator
         // ... nor in or close round a big boulder (Dynamic)
         if (BigBoulders.IsNear(x, z))
             return false;
+        // ... nor in the crown of a sleeping forest ent, which stands there as a tree of its own (Dynamic)
+        if (Ents.EntSites.IsNear(x, z))
+            return false;
 
         if (!WinsSpacing(x, z, own, rules.Spacing))
             return false;

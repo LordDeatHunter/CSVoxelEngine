@@ -755,8 +755,11 @@ public static class NetFraming
     /// 207: the orb table's screen: the intent <see cref="NetIntentKind.OrbTable"/>, and on the station snapshot whether each
     /// table is infusing (a bool before its filled orbs) and how near steam each alembic is
     /// (<see cref="Simulation.Power.SteamReach"/>, two bits of its flags byte, its full flag now the third). An older peer would
-    /// misread the snapshot.</summary>
-    public const int ProtocolVersion = 207;
+    /// misread the snapshot.
+    /// 208: the forest ent, <see cref="NetEntityKind.ForestEnt"/>, in the entity list, its ground marks as
+    /// <see cref="NetGardenMark"/> entries; an older client would not know the kind and show nothing where one
+    /// stands.</summary>
+    public const int ProtocolVersion = 208;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

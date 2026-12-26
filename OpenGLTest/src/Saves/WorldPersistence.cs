@@ -685,6 +685,7 @@ internal sealed class WorldPersistence
         _world.Fires.SpreadEnabled = !saved.FireSpreadOff;
         _world.Dens?.Restore(saved.Dens);
         _world.Igloos?.Restore(saved.Igloos);
+        _world.EntGrove?.Restore(saved.Ents);
         _world.TempWebs.Restore(saved.TempWebs);
         skipped += RailSaves.Restore(saved.Railway, _world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated);
         if (skipped > 0)
@@ -720,6 +721,7 @@ internal sealed class WorldPersistence
             Saplings = _world.Saplings.Capture(),
             Dens = _world.Dens?.Capture(),
             Igloos = _world.Igloos?.Capture(),
+            Ents = _world.EntGrove?.Capture(),
             TempWebs = _world.TempWebs.Capture(),
             ArcanaWorks = _world.Works.Capture(),
             Pyramids = _world.Pyramids.Capture(),

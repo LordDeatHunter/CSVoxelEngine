@@ -8,6 +8,7 @@ using VoxelEngine.Content.Models;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Dummies;
+using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
@@ -633,6 +634,8 @@ public sealed class EntityPreviewState : IPreviewDriver
             return FirstSeen(new OldBloom(type, Vector3.Zero));
         if (string.Equals(type.Name, AntleredOne.EntityName, StringComparison.OrdinalIgnoreCase))
             return FirstSeen(new AntleredOne(type, Vector3.Zero));
+        if (string.Equals(type.Name, ForestEnt.EntityName, StringComparison.OrdinalIgnoreCase))
+            return FirstSeen(new ForestEnt(type, Vector3.Zero));
         if (Spider.KindOf(type.Name) is { } spider)
             return new Spider(type, Vector3.Zero, tier: 0, spider, spawnIn);
         if (string.Equals(type.Name, Scorpion.EntityName, StringComparison.OrdinalIgnoreCase))

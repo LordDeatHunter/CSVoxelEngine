@@ -445,6 +445,10 @@
       "hunger": 8,
       "metal": 4
     },
+    "heartwood_cudgel": {
+      "growth": 16,
+      "earth": 8
+    },
     "brood_dagger": {
       "hunger": 12,
       "blood": 8,

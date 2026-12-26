@@ -9,6 +9,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Dummies;
+using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.PyramidMobs;
@@ -704,6 +705,7 @@ internal sealed class ClientMirror
         NetEntityKind.DriftSpore => mob is DriftSpore,
         NetEntityKind.OldBloom => mob is OldBloom,
         NetEntityKind.AntleredOne => mob is AntleredOne,
+        NetEntityKind.ForestEnt => mob is ForestEnt,
         _ => NetEntity.TryGetWildlife(entry.Kind, out var species) && mob is Animal animal && animal.Kind == species,
     };
 
@@ -758,6 +760,7 @@ internal sealed class ClientMirror
             NetEntityKind.DriftSpore => SpawnGardenMirror(DriftSpore.EntityName, entry),
             NetEntityKind.OldBloom => _gardenBosses?.Spawn(OldBloom.EntityName, entry.Position),
             NetEntityKind.AntleredOne => _gardenBosses?.Spawn(AntleredOne.EntityName, entry.Position),
+            NetEntityKind.ForestEnt => _world.ForestEntManager?.Spawn(ForestEnt.EntityName, entry.Position),
             // A wild animal's kind names its species
             _ => NetEntity.TryGetWildlife(entry.Kind, out var species)
                 ? _wildlife?.Spawn(WildlifeSpecies.NameOf(species), entry.Position)
@@ -832,6 +835,7 @@ internal sealed class ClientMirror
             case SkeletonKing king: _kings?.Remove(king); break;
             case Sandworm sandworm: _sandworms?.Remove(sandworm); break;
             case TrainingDummy dummy: _world.Dummies.Remove(dummy); break;
+            case ForestEnt ent: _world.ForestEntManager?.Remove(ent); break;
             case GardenBoss garden: _gardenBosses?.Remove(garden); break;
         }
     }

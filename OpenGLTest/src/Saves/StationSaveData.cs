@@ -297,6 +297,16 @@ public sealed class StationSaveData
         public double DwellerKilledAt { get; set; }
     }
 
+    /// <summary>The forest ents that were slain: their sites stay empty for good.</summary>
+    public List<EntData>? Ents { get; set; }
+
+    /// <summary>One slain forest ent (see <see cref="Simulation.Ents.EntGrove"/>).</summary>
+    public sealed class EntData
+    {
+        /// <summary>Its site's cell as <c>int[2]</c> (cellX, cellZ).</summary>
+        public int[]? Cell { get; set; }
+    }
+
     /// <summary>One battle tower's lock state, keyed by its placement cell (see
     /// <see cref="Simulation.Tower.TowerManager"/>).</summary>
     public sealed class TowerData

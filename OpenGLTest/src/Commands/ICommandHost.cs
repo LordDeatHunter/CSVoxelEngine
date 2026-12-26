@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Weather;
 using VoxelEngine.WorldGen.Structures;
@@ -65,6 +66,9 @@ public interface ICommandHost
 
     /// <summary>The battle towers, so <c>/locate</c> skips a conquered one.</summary>
     TowerManager? Towers { get; }
+
+    /// <summary>The sleeping forest ents, so <c>/locate</c> skips a slain one; null, the default, knows of none.</summary>
+    EntGrove? Ents => null;
 
     /// <summary>Where the world's terrain comes from, so <c>/locate</c> skips a structure an imported map covers (the
     /// map holds its own terrain there); null, the default, reads every column as generated.</summary>

@@ -60,6 +60,8 @@ internal sealed class AmbientEffects
     private readonly RaptorEffects? _raptors;
     // The garden bosses' roots, waves and falling boulders; null on a headless server
     private readonly GardenBossEffects? _gardenBosses;
+    // The forest ents' creaks, their waking and their blows; null on a headless server
+    private readonly EntEffects? _ents;
     // The Lost Garden mobs' cracks, blows and shots; null on a headless server
     private readonly GardenMobEffects? _gardenMobs;
     // The steam and hiss of a mob water hurts; null on a headless server
@@ -94,6 +96,7 @@ internal sealed class AmbientEffects
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
         if (!serverMode) _raptors = new RaptorEffects(debris);
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave);
+        if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
         if (!serverMode) _scalds = new WaterScaldEffects(world, chunkManager, fire);
     }
@@ -453,7 +456,7 @@ internal sealed class AmbientEffects
 
     /// <summary>
     /// The bosses' shows: the Magma Elemental's fight (<see cref="VolcanoBossEffects"/>), the garden bosses'
-    /// (<see cref="GardenBossEffects"/>) and the Skeleton
+    /// (<see cref="GardenBossEffects"/>), the forest ents' (<see cref="EntEffects"/>) and the Skeleton
     /// King's, the altar ritual's (<see cref="UpdateRitualEffects"/>) and each slam's, whose club,
     /// landed within <see cref="JuiceConfig.SlamHeaveEffectRangeBlocks"/> of the eye on the authoritative world or a
     /// client's mirror (<see cref="SkeletonKing.TryTakeSlamLanded"/>), heaves the ground round the strike
@@ -472,6 +475,7 @@ internal sealed class AmbientEffects
         _frost?.Update(eye);
         _raptors?.Update(deltaTime, _world.SkyMobs, eye);
         _gardenBosses?.Update(eye, deltaTime);
+        _ents?.Update(eye, deltaTime);
         _gardenMobs?.Update(eye);
         LavaStirs.Update(deltaTime);
         var kings = _world.SkeletonKings;

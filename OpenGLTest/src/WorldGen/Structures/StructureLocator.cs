@@ -136,6 +136,28 @@ public static class StructureLocator
     }
 
     /// <summary>
+    /// The sleeping forest ent nearest column (<paramref name="x"/>, <paramref name="z"/>) within <paramref name="maxRings"/>
+    /// ent cells (<see cref="Ents.EntSites.TryFindNearest"/>; only the Dynamic profile has them): the foot of its trunk, and
+    /// a landing before its face. One <paramref name="slain"/> reports true for (its cell) is passed over, as is one an
+    /// imported map in <paramref name="source"/> covers.
+    /// </summary>
+    public static bool TryFindEnt(int x, int z, int maxRings, out StructureLocation location,
+        Func<int, int, bool>? slain = null, IWorldSource? source = null)
+    {
+        location = default;
+        if (!Ents.EntSites.TryFindNearest(x, z, maxRings, out var site,
+                s => slain?.Invoke(s.CellX, s.CellZ) == true || Covers(source, s.X, s.Z, s.X, s.Z))) return false;
+        var (frontX, frontZ) = site.Front;
+        var landX = site.X + frontX * ForestEntConfig.LocateLandingBlocks;
+        var landZ = site.Z + frontZ * ForestEntConfig.LocateLandingBlocks;
+        var dx = (double)site.X - x;
+        var dz = (double)site.Z - z;
+        location = new StructureLocation(site.X, site.Ground + 1, site.Z,
+            landX, RuinPlacement.HeightAt(landX, landZ) + 1, landZ, Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
     /// The desert pyramid nearest column (<paramref name="x"/>, <paramref name="z"/>) within <paramref name="maxRings"/>
     /// pyramid cells (<see cref="PyramidPlacement.TryFindNearest"/>), or false when there is none (every world but a
     /// Dynamic one): the mouth of its entrance tunnel on its base row (the column a pyramid map marks, and the one

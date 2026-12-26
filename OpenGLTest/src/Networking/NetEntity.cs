@@ -141,6 +141,9 @@ public enum NetEntityKind : byte
     OldBloom = 90,
     AntleredOne = 91,
     GardenMark = 92,
+
+    // The forest ent (the item field its state, GardenBoss.PackNet); its ground marks go as GardenMark entries too
+    ForestEnt = 93,
 }
 
 /// <summary>
@@ -216,7 +219,7 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
             or NetEntityKind.Mummy or NetEntityKind.Pharaoh or NetEntityKind.TrainingDummy
             or NetEntityKind.WokenStatue or NetEntityKind.Thornling or NetEntityKind.SpitterBloom
             or NetEntityKind.MossBoar or NetEntityKind.DriftSpore
-            or NetEntityKind.OldBloom or NetEntityKind.AntleredOne
+            or NetEntityKind.OldBloom or NetEntityKind.AntleredOne or NetEntityKind.ForestEnt
         || TryGetWildlife(kind, out _);
 
     /// <summary>The entry kind of a wild animal of <paramref name="species"/>.</summary>
