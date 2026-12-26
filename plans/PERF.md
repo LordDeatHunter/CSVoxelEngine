@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-22: the FPS audit's entries (F57-F93, G21-G25) and every older open one were worked through on the
+and 2026-11-05). Last updated 2026-12-26 (F94-F97, the gravel cascade); on 2026-12-22 the FPS audit's entries (F57-F93, G21-G25) and every older open one were worked through on the
 desktop: landed, ruled out with numbers, or left below because they need another machine or a new renderer.
 
 ## In progress
@@ -61,6 +61,17 @@ So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadow
   - **Measured ceiling** (2026-12-22, RTX 3070, 1080p, in-process arms with the chunk fragment shader cut to its alpha test): `worldPass` -0.41
     +-0.01 ms settled, -0.35 +-0.13 flying, -0.08 +-0.01 in caves, before paying for the pass that shades the ids. The settled view shades 5.5 fragments a
     pixel (3.5 flying, 1.1 in caves), so that pass costs at least a fifth of the 0.41: *estimated* net -0.2 ms (8%) settled, more at 4K.
+#### Hitches
+
+- [ ] **`F95` A fell remeshes up to 8 chunks on the main thread** - P2, S. `FellRemesh` rebuilds `TreeFellSyncRemeshChunks` chunks at once
+  when the falling tree's mesh is in, so the standing tree goes in the same frame its copy appears. **Hook:** queue them on the workers and
+  show the copy once `Chunk.ShownEdits` has caught up, as `FallingCubeShow` does for a falling cube.
+- [ ] **`F96` One 35-40 ms collection every 10-20 s** - P2, M. **Measured** (2026-12-26, RTX 3070, release publish, `gravel-cascade`): one
+  such frame in most plays, standing still or not, with or without a collapse. It is the price F91 names. **Hook:** find what
+  survives into the older generations (`dotnet-gcdump` on a settled world) before touching GC settings again.
+- [ ] **`F97` The first block broken after launch** - P3, S. 8-14 ms in `breaking` on a release publish, 2-3 ms for every later one: first
+  use of code and assets. **Hook:** warm the break path while the world loads.
+
 ### B. Worldgen, meshing and streaming
 
 Ranked by the G1 split (`WorldgenCostProbe`, medians of 3).
@@ -525,6 +536,22 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **A gravel cascade no longer hitches (F94)** (2026-12-26, RTX 3070, 1920x1080 High, `gravel-cascade` with `VOXEL_SEED=639535579`: one
+  block mined, a cave floor of a few hundred comes down). Every block that came loose and every one that landed rebuilt its whole chunk on
+  the main thread, 3-4 ms each and up to 128 a ring; the neighbor updates and the cubes' physics were never the cost. Now the
+  frame's edits queue each chunk once for the workers (`ChunkManager.DeferRemesh`), a ring has a time budget, and cubes and chips are
+  instanced. `entities` over the first 2.5 s: 5.1-16.1 -> 0.5 ms a frame. Frame times of the collapse (worst without the F96 collection):
+
+  | | p99 before | p99 after | worst before | worst after |
+  |---|---|---|---|---|
+  | Release publish, 3 pairs | 50.7 / 6.1 / 5.1 | 6.4 / 6.6 / 6.9 | 509 / 502 / 328 | 22 / 15 / 15 (the click, F97) |
+  | Debug build, 1 pair | 324 | 11.6 | 811 | 54 |
+  | `perf-lab/gravel-sheet`, 4,608 blocks, publish, 1 pair | 33.1 | 5.0 | 152 | 22 (the click) |
+
+  **Trap**: p99 hides this. A hitch makes so few frames that two of the three "before" plays have a p99 as good as "after": read the
+  worst frames. The landing dust (512 chips, a draw each) cost more than the cubes: `entityPass` 1.6-1.7 -> 0.9-1.1 ms at its height.
+  TNT gets the deferral for the gravel it loosens.
 
 - **Sky storeys** (2026-12-24, sky-layers; shared machine with other sessions' test hosts running, so treat single figures as
   +-15 %). Worldgen (a one-off probe, Dynamic default seed, 40 x 40 columns 6 chunks apart, cy 0-8 then 20-70 per column so
