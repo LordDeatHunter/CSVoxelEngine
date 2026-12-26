@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Guarding;
+using VoxelEngine.Entities.Hazards;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
@@ -40,12 +41,29 @@ public abstract class Mob
         Type = type;
         Position = position;
         Health = type.MaxHealth;
-        // The kind's own immunities, and a fireproof champion's to burning
+        // The kind's own immunities, and whatever stands fire to burning
         Effects.ImmunityCheck = effect => type.Immune.Contains(effect)
-                                          || (Trait == ChampionTrait.Fireproof && effect == RegionDanger.BurningEffect);
+                                          || (IsFireProof && effect == RegionDanger.BurningEffect);
+        _hazards = new MobHazards(this);
     }
 
     public EntityType Type { get; }
+
+    /// <summary>
+    /// Whether fire does nothing to this mob: a kind of hell or made of fire (the entity file's <c>fireProof</c>), or a
+    /// champion with the fireproof trait. The one question every source of fire asks: lava, block fires and campfires
+    /// (<see cref="Harm"/>), the burning effect whoever applies it (<see cref="Effects"/>), and the spells and missiles
+    /// made of it (<see cref="ShrugsOff"/>).
+    /// </summary>
+    public bool IsFireProof => Type.FireProof || Trait == ChampionTrait.Fireproof;
+
+    /// <summary>What of the world hurts this mob: what its hazards bill (<see cref="UpdateHazards"/>) and what it keeps
+    /// out of when it moves by itself.</summary>
+    public MobHarm Harm => new(
+        Lava: !IsFireProof && !Type.LavaProof,
+        Fire: !IsFireProof && !Type.Immune.Contains(RegionDanger.BurningEffect),
+        Water: Type.WeakTo.Contains(MobWater.SoakedEffect),
+        Thorns: !IsAmbient && !Type.ThornProof);
 
     /// <summary>Whether this mob flies (<see cref="RiggedMob.Fly"/>): no gravity, no fall damage, no ledge
     /// caution, a 3D wander goal and a 3D knock. Fixed by its kind, so nothing about it rides the wire.</summary>
@@ -433,33 +451,20 @@ public abstract class Mob
         && MobInterest.ShouldIdleDespawn(_interest.IdleSeconds, MobTargets.MinDistanceSquared(targets, Position));
 
     /// <summary>
-    /// Ledge caution (<see cref="LedgeProbe"/>): whether moving along the horizontal
-    /// <paramref name="direction"/> to <paramref name="distance"/> blocks from the body center would step
-    /// off a drop of more than <see cref="MobConfig.MobLedgeMaxDropBlocks"/>, with
-    /// <paramref name="targetEye"/> (the chased target's eye, or null) not standing below it. Never for a
-    /// flyer, which has no ledge to fall off. A burning block there is refused the same way
-    /// (<see cref="IsFireAhead"/>), so a mob stops short of a fire instead of walking into it.
+    /// Whether moving along the horizontal <paramref name="direction"/> to <paramref name="distance"/> blocks from the
+    /// body center would step off a drop of more than <see cref="MobConfig.MobLedgeMaxDropBlocks"/>, with
+    /// <paramref name="targetEye"/> (the chased target's eye, or null) not standing below it, or into anything that hurts
+    /// this mob (<see cref="HarmProbe.IsClosed"/>). Never for a flyer, which has no ledge to fall off
+    /// (<see cref="HarmProbe.AvoidInFlight"/>).
     /// </summary>
     public bool IsLedgeAhead(Vector3 direction, float distance, ChunkManager chunks, Vector3? targetEye) =>
-        IsFireAhead(direction, distance, chunks)
-        || (!Flies
-            && LedgeProbe.IsLedgeAhead(chunks, Position, Position.Y - BodyHalfHeight, direction, distance, targetEye));
+        !Flies && HarmProbe.IsClosed(Footprint, direction, distance, chunks, targetEye);
 
-    /// <summary>
-    /// Whether the step along <paramref name="direction"/> to <paramref name="distance"/> blocks from the body center
-    /// would put the body in or on a burning block (<see cref="IBurningCells.Touches"/>) it is not standing in already:
-    /// a mob already in the fire may leave it any way it likes.
-    /// </summary>
-    public bool IsFireAhead(Vector3 direction, float distance, ChunkManager chunks)
-    {
-        if (chunks.Burning is not { } burning) return false;
-        var feet = Position.Y - BodyHalfHeight;
-        var ahead = Position + direction * distance;
-        return burning.Touches(ahead.X, feet, ahead.Z, BodyHalfExtent, BodyHalfHeight * 2f)
-               && !burning.Touches(Position.X, feet, Position.Z, BodyHalfExtent, BodyHalfHeight * 2f);
-    }
+    /// <summary>The body as the ground it may walk on is judged for it.</summary>
+    internal HazardBody Footprint =>
+        new(Position - new Vector3(0f, BodyHalfHeight, 0f), BodyHalfExtent, BodyHalfHeight * 2f, Harm);
 
-    private float _lavaTimer;
+    private readonly MobHazards _hazards;
 
     /// <summary>The status effects on this mob (<see cref="StatusEffects"/>): ticked by
     /// <see cref="UpdateHazards"/> in the authoritative simulation, mirrored from the server on a client.</summary>
@@ -474,35 +479,16 @@ public abstract class Mob
     /// <summary>
     /// The shared world hazards, called by the owning manager once a frame right after the mob's own
     /// update, in the authoritative simulation only. The status effects tick first (their damage over
-    /// time lands through <see cref="TakeDamage"/>; a dying mob's effects are cleared). Then a body box
-    /// in lava (<see cref="MobLava"/>) burns one damage tick per <see cref="MobConfig.MobLavaTickSeconds"/>
-    /// with the hit flash, and leaving it (or dying) clears the partial tick; a head stuck in a block
-    /// (<see cref="BodyCollision.HeadStuck"/>) smothers it the same way, and thorns prick a body moving through them
-    /// (<see cref="ContactDamage"/>) unless its kind is <see cref="EntityType.ThornProof"/>. A death any of them causes rolls
-    /// the loot as usual, since the manager checks <see cref="IsDead"/> after this.
+    /// time lands through <see cref="TakeDamage"/>; a dying mob's effects are cleared), then lava, water, a
+    /// head stuck in a block and thorns (<see cref="MobHazards"/>), each only where <see cref="Harm"/> says it hurts this
+    /// mob. A death any of them causes rolls the loot as usual, since the manager checks <see cref="IsDead"/> after this.
     /// </summary>
     public void UpdateHazards(float deltaTime, ChunkManager chunks)
     {
         if (deltaTime <= 0f || chunks == null) return;
         UpdateEffects(deltaTime);
-        UpdateLava(deltaTime, chunks);
-        UpdateSuffocation(deltaTime, chunks);
-        UpdateContact(deltaTime, chunks);
+        _hazards.Update(deltaTime, chunks, BreathPoint, Suffocates);
     }
-
-    private readonly ContactTicker _contact = new();
-
-    private void UpdateContact(float deltaTime, ChunkManager chunks)
-    {
-        if (IsDying || IsAmbient || Type.ThornProof) return;
-        var feet = Position - new Vector3(0f, BodyHalfHeight, 0f);
-        var touch = ContactDamage.Touching(chunks, feet, BodyHalfExtent, BodyHalfHeight * 2f, mob: true);
-        var damage = _contact.Tick(deltaTime, touch, feet, out var carrier);
-        if (damage > 0) TakeDamage(damage);
-        if (carrier != null) StatusEffects.Apply(this, carrier.Effect!, carrier.EffectScale);
-    }
-
-    private float _suffocationTimer;
 
     /// <summary>The point that must be clear of blocks for the mob to breathe: its head, or the middle of a body that
     /// clings to walls and ceilings.</summary>
@@ -510,22 +496,6 @@ public abstract class Mob
 
     /// <summary>Whether a block over its head smothers it; not a body that moves through the ground.</summary>
     protected virtual bool Suffocates => !IsAmbient;
-
-    private void UpdateSuffocation(float deltaTime, ChunkManager chunks)
-    {
-        if (IsDying || !Suffocates || !BodyCollision.HeadStuck(BreathPoint, chunks))
-        {
-            _suffocationTimer = 0f;
-            return;
-        }
-
-        _suffocationTimer += deltaTime;
-        while (_suffocationTimer >= MobConfig.MobSuffocationTickSeconds && !IsDead)
-        {
-            _suffocationTimer -= MobConfig.MobSuffocationTickSeconds;
-            TakeDamage(Math.Max(1, (int)MathF.Ceiling(MaxHealth * MobConfig.MobSuffocationDamageShare)));
-        }
-    }
 
     private void UpdateEffects(float deltaTime)
     {
@@ -537,22 +507,6 @@ public abstract class Mob
 
         var damage = Effects.Tick(deltaTime, MaxHealth, Type.WeakTo);
         if (damage > 0) TakeDamage(damage);
-    }
-
-    private void UpdateLava(float deltaTime, ChunkManager chunks)
-    {
-        if (IsDying || Type.LavaProof || Trait == ChampionTrait.Fireproof || !MobLava.BodyInLava(Position, BodyHalfExtent, BodyHalfHeight, chunks))
-        {
-            _lavaTimer = 0f;
-            return;
-        }
-
-        _lavaTimer += deltaTime;
-        while (_lavaTimer >= MobConfig.MobLavaTickSeconds && !IsDead)
-        {
-            _lavaTimer -= MobConfig.MobLavaTickSeconds;
-            TakeDamage(MobLava.DamagePerTick(MaxHealth));
-        }
     }
 
     /// <summary>The mob's water-splash memory, stepped by the world from its feet each frame
@@ -648,9 +602,12 @@ public abstract class Mob
     public virtual int ScaleDamage(int amount, Vector3 from) =>
         Trait == ChampionTrait.Armored ? Math.Max(1, (int)MathF.Round(amount * MobConfig.ChampionArmoredShare)) : amount;
 
-    /// <summary>Whether a spell that carries the status effect <paramref name="effect"/> does this mob no damage at all: its
-    /// kind is proof against the effects it is immune to (<see cref="EntityType.EffectProof"/>; fire on a stone statue).</summary>
-    public bool ShrugsOff(string? effect) => effect != null && Type.EffectProof && Type.Immune.Contains(effect);
+    /// <summary>Whether a spell or a missile that carries the status effect <paramref name="effect"/> does this mob no damage
+    /// at all, and only glances off it: fire on a mob that stands fire (<see cref="IsFireProof"/>), or an effect its kind is
+    /// immune to and proof against (<see cref="EntityType.EffectProof"/>; poison on a stone statue).</summary>
+    public bool ShrugsOff(string? effect) =>
+        effect != null && ((IsFireProof && effect == RegionDanger.BurningEffect)
+                           || (Type.EffectProof && Type.Immune.Contains(effect)));
 
     /// <summary>Whether the mob passes for something else right now (a statue nobody woke, a bush): no name label, no map
     /// pin and no healthbar gives it away, though a blow still finds it. False by default.</summary>

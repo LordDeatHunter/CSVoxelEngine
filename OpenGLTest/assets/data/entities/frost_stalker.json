@@ -7,7 +7,7 @@
   "hitSfx": "dire_boar_hit",
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 3,
-  "hp": 110,
+  "hp": 132,
   "loot": "frost_stalker",
   "model": "assets/models/entity/frost_stalker.bbmodel"
 }

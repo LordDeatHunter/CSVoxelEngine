@@ -25,6 +25,7 @@ internal sealed class MobStrikes
     private readonly BlockDebrisSystem _debris;
     private readonly WorldSounds _sounds;
     private readonly bool _serverMode;
+    private double _lastHeldGlance = double.NegativeInfinity;
 
     private DamageNumberPool DamageNumbers => _world.DamageNumbers;
 
@@ -119,10 +120,16 @@ internal sealed class MobStrikes
 
     /// <summary>A blow of a kind <paramref name="mob"/> is proof against (<see cref="EntityType.ArrowProof"/>,
     /// <see cref="Mob.ShrugsOff"/>) glances off: no damage and no shove, a spark and a stone tick where it struck, and a
-    /// mob that lay dormant knows it was struck.</summary>
-    internal void Glance(Mob mob, Vector3 from)
+    /// mob that lay dormant knows it was struck. A <paramref name="held"/> spell, which hits every tick, rings off only once
+    /// per <see cref="JuiceConfig.HeldGlanceGapSeconds"/>.</summary>
+    internal void Glance(Mob mob, Vector3 from, bool held = false)
     {
         if (mob is RiggedMob rigged) rigged.Rouse();
+        if (held)
+        {
+            if (_world.Now - _lastHeldGlance < JuiceConfig.HeldGlanceGapSeconds) return;
+            _lastHeldGlance = _world.Now;
+        }
         ShowBlock(mob, from);
     }
 

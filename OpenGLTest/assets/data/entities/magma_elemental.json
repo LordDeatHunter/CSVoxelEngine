@@ -7,8 +7,7 @@
   // opening (VolcanoBoss): it rises out of the chamber's lava, attacks, dives back under and surfaces elsewhere. Its pool
   // is never scaled.
   "hp": 5000,
-  "immune": ["burning"],
-  "lavaProof": true,
+  "fireProof": true,
   "loot": "magma_elemental",
   "emissive": 1.0,
   "model": "assets/models/entity/magma_elemental.bbmodel"

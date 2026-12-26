@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Hazards;
 
 namespace VoxelEngine.Entities.Crawlers;
 
@@ -29,6 +30,9 @@ public sealed class CrawlerNavigator
 
     /// <summary>Whether a planned path is being followed.</summary>
     public bool Following => _path.Count > 0;
+
+    /// <summary>Whether <see cref="Plan"/> would look for a path now instead of waiting out its last one.</summary>
+    public bool MayPlan => _planCooldown <= 0f;
 
     /// <summary>Drops the path and the progress record: the chase is over or on hold.</summary>
     public void Reset()
@@ -81,17 +85,17 @@ public sealed class CrawlerNavigator
     /// Plans a path from the foothold the crawler holds toward <paramref name="chest"/>, ending within
     /// <paramref name="arriveRadius"/> of it where it can, and starts following it. At most one plan every
     /// <see cref="CrawlerConfig.PathRetrySeconds"/>, and only for a crawler holding a surface; false when none was
-    /// made or none was found.
+    /// made or none was found. The path keeps out of <paramref name="harm"/>.
     /// </summary>
     public bool Plan(Vector3 position, float halfExtent, Vector3 chest, float arriveRadius, SurfaceCrawler crawler,
-        ChunkManager chunks)
+        ChunkManager chunks, MobHarm harm)
     {
         if (_planCooldown > 0f || !crawler.Attached) return false;
         _planCooldown = CrawlerConfig.PathRetrySeconds;
 
         var (x, y, z) = position.BlockCell();
         var start = new CrawlerFoothold(x, y, z, CrawlFrame.IndexOf(crawler.Normal));
-        if (!CrawlerPathfinder.Shared.TryFind(start, chest, arriveRadius, halfExtent, chunks, _path)) return false;
+        if (!CrawlerPathfinder.Shared.TryFind(start, chest, arriveRadius, halfExtent, chunks, _path, harm)) return false;
         _next = 1;
         _pathIdle = 0f;
         _plannedFor = chest;

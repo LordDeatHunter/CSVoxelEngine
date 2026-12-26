@@ -1,4 +1,5 @@
 using System.Numerics;
+using VoxelEngine.Entities.Hazards;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Entities.Crawlers;
@@ -14,5 +15,6 @@ namespace VoxelEngine.Entities.Crawlers;
 /// <param name="Speed">The crawl speed along a surface.</param>
 /// <param name="MeleeReach">How far from the target's chest the kind's melee lands, where a planned path may end.</param>
 /// <param name="Facing">The heading's angle the body takes on the first surface it finds (a spawn, a restore).</param>
+/// <param name="Harm">What hurts the body (<see cref="Mob.Harm"/>), which it crawls round.</param>
 public readonly record struct CrawlOrder(Vector3 Move, IMobTarget? Target, Vector3? Wander, bool Dying, float Speed,
-    float MeleeReach, float Facing);
+    float MeleeReach, float Facing, MobHarm Harm = default);

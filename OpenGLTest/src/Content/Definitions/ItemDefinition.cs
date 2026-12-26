@@ -63,6 +63,10 @@ public sealed class ItemDefinition
     /// (a fire wisp's firebolt): <c>FireParticleKind</c> names, each once. Omitted for none.</summary>
     public string[]? FlightTrail { get; set; }
 
+    /// <summary>The status effect a mob's missile of this item is made of (<c>burning</c>: a magma bolt, a firebolt). Sent
+    /// back at a mob that shrugs the effect off, it does no damage. Omitted for a plain missile.</summary>
+    public string? MissileEffect { get; set; }
+
     /// <summary>How many hands holding the item takes: 1 (omitted) or 2. A two-handed item in the selected slot
     /// leaves the offhand disabled: its item is neither used, thrown nor lit while the two-handed one is held.</summary>
     public int? Hands { get; set; }

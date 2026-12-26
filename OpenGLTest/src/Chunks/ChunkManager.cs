@@ -9,6 +9,7 @@ using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
+using VoxelEngine.Entities.Hazards;
 using VoxelEngine.Interaction;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Player;
@@ -205,6 +206,13 @@ public class ChunkManager
     /// <summary>The world's blocks on fire (<see cref="IBurningCells"/>), or null where there is no world (a bare
     /// manager in a test): what a mob keeps out of.</summary>
     public IBurningCells? Burning { get; set; }
+
+    /// <summary>The world's lit campfires, the same way: a pile is no block fire, but a mob in one burns as well.</summary>
+    public IBurningCells? Campfires { get; set; }
+
+    /// <summary>The searches for a way round harm the world's mobs share in a tick; null (a bare manager in a test) is
+    /// as many as they ask for.</summary>
+    public HazardBudget? HazardSearches { get; set; }
 
     /// <inheritdoc cref="ChunkMeshScheduler.DirtyStartBudget"/>
     public int DirtyStartBudget { get => _meshScheduler.DirtyStartBudget; set => _meshScheduler.DirtyStartBudget = value; }

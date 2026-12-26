@@ -62,6 +62,8 @@ internal sealed class AmbientEffects
     private readonly GardenBossEffects? _gardenBosses;
     // The Lost Garden mobs' cracks, blows and shots; null on a headless server
     private readonly GardenMobEffects? _gardenMobs;
+    // The steam and hiss of a mob water hurts; null on a headless server
+    private readonly WaterScaldEffects? _scalds;
 
     private Camera Camera => _world.Camera;
 
@@ -93,6 +95,7 @@ internal sealed class AmbientEffects
         if (!serverMode) _raptors = new RaptorEffects(debris);
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
+        if (!serverMode) _scalds = new WaterScaldEffects(world, chunkManager, fire);
     }
 
     /// <summary>Burning stations feed both hearth particles and warm point lights.</summary>
@@ -257,8 +260,8 @@ internal sealed class AmbientEffects
     /// effect, within <see cref="ParticleConfig.FireParticleRadius"/>
     /// of the eye, nearest first and at most <see cref="StatusEffectConfig.MaxParticleEmitters"/> of them,
     /// puffs each of its effects' particle kind (a burning mob's embers) on the campfire particle
-    /// instance at about <see cref="StatusEffectConfig.ParticlesPerSecond"/> a second. Cosmetic:
-    /// singleplayer and a client, never a headless server.
+    /// instance at about <see cref="StatusEffectConfig.ParticlesPerSecond"/> a second. A mob water is hurting steams
+    /// and hisses too (<see cref="WaterScaldEffects"/>). Cosmetic: singleplayer and a client, never a headless server.
     /// </summary>
     internal void UpdateStatusParticles(float deltaTime)
     {
@@ -266,6 +269,7 @@ internal sealed class AmbientEffects
             return;
         var eye = Camera.RenderEye;
         const float reach = ParticleConfig.FireParticleRadius * ParticleConfig.FireParticleRadius;
+        _scalds?.Update(deltaTime, _mobs, eye);
         _statusEmitters.Clear();
         for (var i = 0; i < _mobs.Count; i++)
         {

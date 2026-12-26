@@ -112,9 +112,12 @@ public sealed class GiantScarab(EntityType type, Vector3 position, bool spawnIn 
     /// <inheritdoc />
     protected override float RunSpeed => GiantScarabConfig.ChargeSpeed;
 
-    // The charge is one straight line: it does not turn after its target
+    // The charge is one straight line: it does not turn after its target, nor round lava
     /// <inheritdoc />
     protected override bool FacesTarget => !_charging;
+
+    /// <inheritdoc />
+    protected override bool IsCommitted => _charging;
 
     /// <inheritdoc />
     public override string AttackClip => SnapClip;

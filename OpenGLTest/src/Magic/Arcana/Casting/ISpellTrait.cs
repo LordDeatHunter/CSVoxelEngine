@@ -18,6 +18,10 @@ internal interface ISpellTrait
     /// against it (<see cref="Mob.ShrugsOff"/>) takes no damage from the spell it leads.</summary>
     string? MobEffect => null;
 
+    /// <summary>Whether the trait drenches what it hits: a spell with one hits a mob water hurts
+    /// (<see cref="Entities.Hazards.MobHarm.Water"/>) harder.</summary>
+    bool Wets => false;
+
     /// <summary>Shapes how the cast's form flies and hits, once per cast, at <paramref name="strength"/>.</summary>
     void Tune(ref FormTuning tuning, int strength) { }
 

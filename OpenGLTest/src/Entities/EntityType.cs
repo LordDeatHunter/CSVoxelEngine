@@ -47,10 +47,16 @@ public sealed class EntityType
     public IReadOnlySet<string> Immune { get; init; } = new HashSet<string>();
 
     /// <summary>Status effect names this kind is weak to (the entity file's <c>weakTo</c>): their damage ticks bite
-    /// <see cref="MobConfig.WeaknessDamageFactor"/> times as hard. Empty by default.</summary>
+    /// <see cref="MobConfig.WeaknessDamageFactor"/> times as hard, and a kind weak to <c>soaked</c> is hurt by water itself
+    /// (<see cref="Hazards.MobWater"/>). Empty by default.</summary>
     public IReadOnlySet<string> WeakTo { get; init; } = new HashSet<string>();
 
-    /// <summary>Whether lava never burns this kind (the entity file's <c>lavaProof</c>); false by default.</summary>
+    /// <summary>Whether fire does nothing at all to this kind (the entity file's <c>fireProof</c>, <see cref="Mob.IsFireProof"/>);
+    /// it is then immune to <c>burning</c> and <see cref="LavaProof"/> too. False by default.</summary>
+    public bool FireProof { get; init; }
+
+    /// <summary>Whether lava never burns this kind (the entity file's <c>lavaProof</c> or <c>fireProof</c>); false by
+    /// default.</summary>
     public bool LavaProof { get; init; }
 
     /// <summary>Whether blocks that prick mobs (thorns) spare this kind (the entity file's <c>thornProof</c>); false by

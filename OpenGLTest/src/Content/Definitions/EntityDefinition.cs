@@ -34,19 +34,27 @@ public sealed class EntityDefinition
 
     /// <summary>
     /// Status effect file names (<c>assets/data/effects</c>) this entity can never be given: an effect applied to it is
-    /// refused (the hell and magma mobs are immune to <c>burning</c>). Omitted is immune to nothing; every name is
+    /// refused (a frost wisp's <c>frostburn</c>). Omitted is immune to nothing; every name is
     /// checked against the loaded effects.
     /// </summary>
     public string[]? Immune { get; set; }
 
     /// <summary>
     /// Status effect file names this entity is weak to: their damage ticks bite <see cref="MobConfig.WeaknessDamageFactor"/>
-    /// times as hard (the undead mummies and pharaoh burn fast). Omitted is weak to nothing; every name is checked against
-    /// the loaded effects.
+    /// times as hard (the undead mummies and pharaoh burn fast). An entity weak to <c>soaked</c> is hurt by water: standing
+    /// in it, a water spell and being wet through (the magmaborn). Omitted is weak to nothing; every name is checked
+    /// against the loaded effects.
     /// </summary>
     public string[]? WeakTo { get; set; }
 
-    /// <summary>Whether lava never burns this entity (a body of molten rock). Omitted is false: it burns like any mob.</summary>
+    /// <summary>Whether fire does nothing at all to this entity (a creature of hell, or one made of fire): not lava, a
+    /// burning block or a campfire, not the <c>burning</c> effect, and a spell or a bolt of fire glances off it. It stands
+    /// for <c>burning</c> in <see cref="Immune"/> and for <see cref="LavaProof"/>, which need not be written then. Omitted is
+    /// false.</summary>
+    public bool FireProof { get; set; }
+
+    /// <summary>Whether lava never burns this entity, though other fire does (a fixture). Omitted is false: it burns like any
+    /// mob.</summary>
     public bool LavaProof { get; set; }
 
     /// <summary>Whether blocks that prick mobs (thorns, a block's <c>contactDamage.hurtsMobs</c>) spare this entity: neither

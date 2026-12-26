@@ -498,8 +498,10 @@ the client's own prediction of the server's rule, so a client tells the same.
   `FormWorld.Touch` (a cell) and reads the `FormTuning` the cast's `SpellTraits` shaped, so every trait works on every
   form. Shipped: `burn` (sets mobs on fire, burns plants, thaws), `chill` (slows, freezes water), `soak` (marks a mob
   wet in `WetMobs`, puts fire out), `heavy` (more gravity, a harder landing), `push` (knockback), and the ones below.
-  A trait that leaves a status effect on a mob names it in `MobEffect`: a body proof against it (`Mob.ShrugsOff`, the woken
-  statue) takes no damage from a spell whose strongest such trait it is (`SpellTraits.LeadingEffect`).
+  A trait that leaves a status effect on a mob names it in `MobEffect`: a body proof against it (`Mob.ShrugsOff`: the woken
+  statue, and fire on anything `fireProof`) takes no damage from a spell whose strongest such trait it is
+  (`SpellTraits.LeadingEffect`). A trait that `Wets` (soak) makes the spell hit a mob water hurts harder
+  (`FormWorld.DamageFactor`) and soak leaves such a mob `soaked`.
   A trait that must not fire once per mob per tick (a held form hits many times a second) asks the cast's `TraitGate` first.
   - `root`: holds the mob (`rooted` effect) through `HoldResistance.TryHold`, drawn as two crossed vines.
   - `chain`: `ChainJumps` from the mob hit to the next ones in reach, an `ArcBody` per jump.

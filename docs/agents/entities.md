@@ -6,8 +6,9 @@ The mob base, shared mob rules, the slime and the goblin.
 
 Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` gives a display
 `name`, an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
-and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `lavaProof`
-(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback, the fire salamander, the fire wisp), an optional `thornProof` (`EntityType.ThornProof`: a block whose `contactDamage` has `hurtsMobs`, i.e. thorns, neither hurts it nor gives it its effect, read by `Mob.UpdateContact`; every Lost Garden mob and boss sets it), an optional `weakTo` list of status effects that bite it `MobConfig.WeaknessDamageFactor` times as hard (`EntityType.WeakTo`, read by `Mob`'s effect tick; names checked against the loaded effects like `immune`; the mummy's and the pharaoh's `burning`), an optional `arrowProof` (`EntityType.ArrowProof`: a bow's plain arrow glances off unhurt, `ThrowAction.GlancesOff`) and `effectProof` (`EntityType.EffectProof`: a spell led by an effect in `immune` does no damage either, `Mob.ShrugsOff`; both the woken statue's), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `fixture` (`EntityType.Fixture`, `Mob.IsFixture`: a thing players set up that only counts as a mob to be hit, see "Training dummy"), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
+and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `fireProof`
+(`EntityType.FireProof`: fire of any kind does nothing to it, see "Fire and water" below; it implies `burning` in `immune` and `lavaProof`; every creature of hell or made of fire sets it), an optional `lavaProof`
+(`EntityType.LavaProof`: lava alone never burns it; the training dummy), an optional `thornProof` (`EntityType.ThornProof`: a block whose `contactDamage` has `hurtsMobs`, i.e. thorns, neither hurts it nor gives it its effect; every Lost Garden mob and boss sets it), an optional `weakTo` list of status effects that bite it `MobConfig.WeaknessDamageFactor` times as hard (`EntityType.WeakTo`, read by `Mob`'s effect tick; names checked against the loaded effects like `immune`; the mummy's and the pharaoh's `burning`; the magmaborn's `soaked`, which makes water itself hurt it), an optional `arrowProof` (`EntityType.ArrowProof`: a bow's plain arrow glances off unhurt, `ThrowAction.GlancesOff`) and `effectProof` (`EntityType.EffectProof`: a spell led by an effect in `immune` does no damage either, `Mob.ShrugsOff`; both the woken statue's), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `fixture` (`EntityType.Fixture`, `Mob.IsFixture`: a thing players set up that only counts as a mob to be hit, see "Training dummy"), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
 (`EntityType.IsPlatform`, `Mob.IsPlatform` while it lives: a player stands on top of its body box and lands there softly, see "Sky jellyfish"), an optional `emissive`
 strength (`EntityType.Emissive`: the skin glows where its required mask `assets/textures/entities_emissive/<model file
 name>.png`, the skin's size, says - molten veins, eyes, crystals; `EntityLoader.ParseEmissive`, refused on `variants`;
@@ -201,7 +202,22 @@ full health (at least 1) per whole block past it, and nothing when the feet were
 update; a body box touching a burning fluid (`MobLava.BodyInLava`, sharing the cell test
 `BurningFluid.AnyInBox` with `PlayerBodyProbe.InLava`) takes `MobLava.DamagePerTick` (`MobLavaDamageShare` of its full health, at
 least 1) every `MobLavaTickSeconds` with the hit flash, leaving it clears the partial tick, and a
-death it causes rolls the loot as usual (`MobLavaTests`). **Suffocation**: the same call takes
+death it causes rolls the loot as usual (`MobLavaTests`). **Fire and water**: what of the world hurts a mob is one answer,
+`Mob.Harm` (`MobHarm`: lava, fire, water, thorns), read by the hazards that bill it (`MobHazards`, one per mob in
+`src/Entities/Hazards/`) and by the ground it keeps out of. `Mob.IsFireProof` (the kind's `fireProof`, or a champion's
+fireproof trait) is the one question every source of fire asks: lava, block fires and campfires through `Harm`, the
+`burning` effect whoever applies it (a blade's or a glove's `onHit`, a gear passive, a trait) through
+`StatusEffectSet.ImmunityCheck`, and a spell or a returned missile made of fire (an item's `missileEffect`) through
+`Mob.ShrugsOff`, which glances off with the block spark and sound (`MobStrikes.Glance`; a held spell rings once per
+`JuiceConfig.HeldGlanceGapSeconds`). A burning blade's cut still counts. Fireproof: the magmaborn, hellbrute, cinderwitch, cinder
+knight, ashcaller, Magma Elemental, scorchback, fire salamander, fire wisp, and the critters of hell and the Charred
+(ember fly, ember moth, ash moth, cinder beetle, skull crab). A new source of fire asks the same question, never a
+kind. A kind whose `weakTo` names `soaked` (`MobHarm.Water`; the magmaborn) is hurt by water (`MobWater`): a body box in
+any water, standing or flowing, loses `MobWaterDamageShare` every `MobWaterTickSeconds`; a spell with a trait that `Wets`
+(soak) hits it `WeaknessDamageFactor` times as hard and leaves it `soaked`, which costs `MobSoakedDamageShare` every
+`MobSoakedTickSeconds` until it dries. Rain does nothing. The steam and the hiss (`WaterScaldEffects`) are read off the mob's place and
+its effects on every side that draws, so nothing of them is on the wire (`FireProofMobTests`, `MobWaterTests`,
+`ElementWeaknessTests`; `visual-examples/magmaborn-water.json`). **Suffocation**: the same call takes
 `MobSuffocationDamageShare` of its health every `MobSuffocationTickSeconds` off a mob whose head (`Mob.BreathPoint`; the
 middle of a crawler) is stuck in a block (`BodyCollision.HeadStuck`); ambient critters and bodies that move through the
 ground (`Mob.Suffocates`: the sandworm, the Magma Elemental, the garden bosses) are exempt (`SuffocationTests`). `visual-examples/mob-hazards.json`
@@ -248,14 +264,9 @@ finding a block whose `BlockType.ManMadeEmission` (its emission, 0 when natural)
 the limit, or one of the world's burning stations (`ChunkManager.ManMadePointLights`, the point lights
 that are not voxel light: `StationPointLights` over the campfires, kilns and bloomeries, set
 by `World`; null on a test world) treated as a torch (`MobSpawner.StationLightEmission`). The cave,
-sky and hell searches use the same rule (`TorchSafeSpawnTests`). **Ledge caution**: a mob
-will not step (a goblin's next step, `MobLedgeProbeBlocks` past its body, zeroing its move in
-`Goblin.Update`) or hop (where a slime's flat-ground hop would land, sitting that hop out) onto ground
-more than `MobLedgeMaxDropBlocks` under its feet unless its target stands lower than that
-(`Mob.IsLedgeAhead` over `LedgeProbe`, which reads the live cells rather than the generated heightmap
-`World.TryGroundHeight` returns, so caves and dug pits count; an unloaded cell or lava below is a
-bottomless drop and water a soft landing), so a cautious mob never takes the fall damage above
-(`LedgeCautionTests`).
+sky and hell searches use the same rule (`TorchSafeSpawnTests`). The surface search and `TryScanFloor` also refuse a
+floor that would hurt an ordinary mob: lava, fire, a lit campfire or thorns on it (`HarmProbe.IsHarmfulGround`). A mob
+that is out and about keeps off such ground and off long drops by itself (see "Keeping out of harm").
 
 The first entity is the **slime** (`Slime` + `Simulation/SlimeManager.cs`), owned by `World`. It hops
 toward the player, damages on contact only while airborne (a slime merely bobbing in water is
@@ -493,9 +504,36 @@ over the drop its impact speed implies — free up to `Mob.SafeFallBlocks` (plus
 peak), then `MobFallDamagePerBlockShare` of the pool per whole block, nothing when the feet were in
 water (`MobFallDamageTests`). **Lava**: `Mob.UpdateHazards` with `MobLava.BodyInLava` deals a pool
 share every `MobLavaTickSeconds` with the hit flash, a death it causes rolling loot as usual
-(`MobLavaTests`). **Ledge caution**: `Mob.IsLedgeAhead` over `LedgeProbe` (live cells, not the
-heightmap) stops a step or a hop that would land more than `MobLedgeMaxDropBlocks` down unless the
-target stands lower (`LedgeCautionTests`).
+(`MobLavaTests`). **Drops and harm ahead**: the next section.
+
+### Keeping out of harm
+
+A mob that moves by itself treats what would hurt **it** as closed ground (`src/Entities/Hazards/`, tuning `HazardConfig`):
+lava, a block fire, a lit campfire, thorns that prick mobs, water for a mob weak to it, and a drop of more than
+`MobLedgeMaxDropBlocks` unless its target stands below (with no lava at the bottom). `Mob.Harm` (`MobHarm`) is the one
+answer both the hazards that bill it and the steering ask, so an immune mob walks straight through. All of it reads the
+live cells (dug pits and caves count, an unloaded cell is a bottomless drop) and runs on the authoritative side only;
+clients mirror the bodies. Other water closes nothing: mobs float and do not drown.
+- **The look ahead** (`HarmProbe.IsClosed`, also `Mob.IsLedgeAhead`), every step: one column `MobLedgeProbeBlocks` past the
+  body, a little farther at speed, and the body's box there. Lava that does nothing to a mob is open only flush with the
+  ground, so it can climb out on the far side.
+- **The way round** (`HazardSteering` in `RiggedMob.Walk`): only a closed way pays for a `HazardSearch`, A* over the columns
+  within `SearchRadiusBlocks`, at most `SearchMaxCells` of them, to the first good ground past the harm. All mobs of a
+  world share `SearchesPerTick` (`ChunkManager.HazardSearches`, refilled by `MobDirector.Update`). A found way is walked
+  to its end (the mob faces it, unless an attack plays); a failed search is not repeated for `RetrySeconds` and longer.
+  With no way round the mob stands at the edge facing its target, still striking and shooting. A stroll picks another goal,
+  and a mob in flight turns aside along the edge.
+- **In harm already** (shoved, or the ground caught fire): it makes for the nearest good ground, through harm where it must,
+  whatever else it wanted. Knockback itself is not softened.
+- **Rushes** (`RiggedMob.IsCommitted`: the scarab's and the moss boar's charge) stop at the edge but do not bend; a leap or
+  a pounce in the air is not steered.
+- **Other movers**: a slime asks where its next hop may land (`HazardSteering.Landing`) and sits it out when nowhere; a
+  flyer or a swimmer drops the part of its velocity that leads into harm and climbs (`HarmProbe.AvoidInFlight`); a
+  crawler's path skips harmful footholds (see "Getting unstuck" in `realm-mobs.md`). A ridden mount goes where its
+  rider steers.
+
+Tests: `HazardAvoidanceTests`, `LedgeCautionTests`; cost: `HazardSteeringCostProbe`; scenario
+`visual-examples/hazard-avoidance.json`.
 
 ### Modeled, not wired
 
@@ -517,7 +555,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   petals (`Guard_n`), a crown of seven petals (`Petal_n`) and lantern tendrils; a dead heart's part gives way to its dark
   twin (`HeartDead_n`). The stag stands about 9 blocks to the tops of the trees it has for antlers (`AntlerR/L`), its front
   bark and stone, its rump an open glowing wound: the weak side. Both rigs also hold the things their attacks raise.
-- **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 5000, immune to `burning`, `lavaProof`): the volcano
+- **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 5000, `fireProof`): the volcano
   dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall on a 3-block foot of melt (`foot_1..3`, three more tiers of the skirt, each wider and a little turned, the last widest where the lava cuts it, their sides cut from the skirt's own plates; and `waist_core`, which closes the joint of waist and skirt in a lean; both built by `tools/build-magma-elemental-foot.py`; the rig is drawn `StandRise` over
   the lava, so the foot reaches down into it), legless: a molten column on a flared, stepped foot, a plated chest with a glowing core, a basalt-framed head and long clawed arms.
   y = 0 is the lava surface and the model has no puddle of its own: it stands in the real lava, its base reaching 8 px
@@ -718,8 +756,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   The attack count's variant (pinch, threaten, slam) drives a mirror's clips. It drops 2-4 `crab_claw` and one
   `sharp_crab_claw`, its drop alone: a knife (`tags/knife.json`) that slices harder than the obsidian dagger and softer
   than the copper one. `KingCrabTests`; `visual-examples/shore-life.json`.
-- **Scorchback** (`Scorchback`): the Charred province's plated beast, neutral until hurt, immune to `burning` and
-  `lavaProof`. Its embedded 384x384 skin follows the hinged basalt plates. The horn and ears retract with `Horns`
+- **Scorchback** (`Scorchback`): the Charred province's plated beast, neutral until hurt, `fireProof`. Its embedded 384x384 skin follows the hinged basalt plates. The horn and ears retract with `Horns`
   when the body curls. Calm it wanders and basks (its `bask` clip). Any blow makes it angry for `ScorchbackAngerSeconds`
   (renewed while it sees its target) and it curls up, seen or not: the `curl` clip, then the `ball` clip as its
   locomotion pair (`EntityAnimator.SetGait`), spun about its center by the ground it covers (`BodyEffect`). Its
@@ -735,15 +772,14 @@ take a new species from it instead of naming it; adding one means a class (or a 
   corpse bloom uses), each once per lunge (`TryClaimRamHit`) and never another scorchback. `ScorchbackTests`;
   `visual-examples/scorchback.json` (`VOXEL_TIME=147`). It sounds with the default `mob_hit`/`mob_death`; its roll, lunge and bask have no sound yet (`plans/TODO.md`).
 - **Fire salamander** (`FireSalamander`, `fire_salamander.json`, `WildlifeConfig.Salamander*`): the Charred
-  province's low, sprawling lizard, black with molten blotches (`emissive`), neutral, immune to `burning` and
-  `lavaProof`. Calm it strolls and basks (its `bask` clip) and heeds nobody, however close (`Heeds` is its anger
+  province's low, sprawling lizard, black with molten blotches (`emissive`), neutral, `fireProof`. Calm it strolls and basks (its `bask` clip) and heeds nobody, however close (`Heeds` is its anger
   alone). A blow makes it angry for `SalamanderAngerSeconds` past its last sight of its target: it rears and hisses
   once (`threat`), then runs its attacker down in its `run` gait (`SalamanderRunSpeed`) and bites at the `bite`
   clip's `impact` whoever is in `InBiteReach`, setting them `burning` (`Animal.StrikeEffect`). The tapered tail and articulated legs use a custom
   embedded skin with a mask from `tools/generate-emissive-masks.py`. `FireSalamanderTests`; `visual-examples/fire-mobs.json`
   (`VOXEL_TIME=147`). Its hits and death are the small animals' groups; its hiss has no sound yet (`plans/TODO.md`).
 - **Fire wisp** (`FireWisp`, `fire_wisp.json`, `WildlifeConfig.Wisp*`): a flame spirit that keeps to the lava it
-  rose from, hostile on its own ground only, immune to `burning` and `lavaProof`, glowing whole (`emissive`). A
+  rose from, hostile on its own ground only, `fireProof`, glowing whole (`emissive`). A
   flyer that never perches (an `Animal` with a `FlightTuning`, not a `FlyingAnimal`).
   - **Home.** Where it spawned is its `Home`. It drifts between points within `WispRoamRadiusBlocks` of it (its
     own roam goals, never `Mob.WanderGoal`), `WispHoverMin..MaxBlocks` over whatever lies under it (`Fly` with

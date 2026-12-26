@@ -87,6 +87,7 @@ public static class ItemFactory
         float Emissive = 0f,
         string? EmissiveMaskPath = null,
         IReadOnlyList<FireParticleKind>? FlightTrail = null,
+        string? MissileEffect = null,
         bool TwoHanded = false,
         GuardProfile? Guard = null,
         HeavyProfile? Heavy = null,

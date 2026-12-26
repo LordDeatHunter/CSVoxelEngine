@@ -47,6 +47,8 @@ internal static class EntityLoader
             var blood = ParseBlood(definition.Blood, path);
             var bloodSize = ParseBloodSize(definition.Blood, path);
             var immune = (definition.Immune ?? []).Select(effect => effect.Trim()).ToHashSet(StringComparer.Ordinal);
+            // What stands fire can never be set burning either
+            if (definition.FireProof) immune.Add(RegionDanger.BurningEffect);
             var weakTo = (definition.WeakTo ?? []).Select(effect => effect.Trim()).ToHashSet(StringComparer.Ordinal);
             var attitude = ParseAttitude(definition.Attitude, path);
             if (definition.Ambient && loot != null)
@@ -81,7 +83,8 @@ internal static class EntityLoader
                 BloodSizeScale = bloodSize,
                 Immune = immune,
                 WeakTo = weakTo,
-                LavaProof = definition.LavaProof,
+                FireProof = definition.FireProof,
+                LavaProof = definition.LavaProof || definition.FireProof,
                 ThornProof = definition.ThornProof,
                 Ambient = definition.Ambient,
                 Fixture = definition.Fixture,
@@ -256,7 +259,8 @@ internal static class EntityLoader
             BloodSizeScale = bloodSize,
             Immune = immune,
             WeakTo = weakTo,
-            LavaProof = definition.LavaProof,
+            FireProof = definition.FireProof,
+            LavaProof = definition.LavaProof || definition.FireProof,
             ThornProof = definition.ThornProof,
             Ambient = definition.Ambient,
             Fixture = definition.Fixture,

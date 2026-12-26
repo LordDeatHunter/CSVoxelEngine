@@ -27,7 +27,7 @@ public static class FrostMobConfig
     public const float StalkerPounceSpeed = 10.5f;
     public const float StalkerPounceLift = 4.6f;
     public const float StalkerStrikeReach = 2.3f;
-    public const int StalkerPounceDamage = 50;
+    public const int StalkerPounceDamage = 55;
     public const float StalkerKnockbackSpeed = 4.5f;
     public const float StalkerKnockbackLift = 1.5f;
     public const float StalkerRetreatSeconds = 1.5f;
@@ -60,11 +60,11 @@ public static class FrostMobConfig
     public const float WispKeepAwayBlocks = 3f;
     public const float WispBoltRangeBlocks = 9f;
     public const float WispFirstCastDelaySeconds = 1f;
-    public const float WispCastCooldownSeconds = 3.2f;
+    public const float WispCastCooldownSeconds = 3f;
     public const float WispBoltSpeed = 13f;
     public const float WispBoltGravityScale = 0.05f;
     public const float WispBoltLifeSeconds = 1.1f;
-    public const int WispBoltDamage = 50;
+    public const int WispBoltDamage = 55;
     public const float WispBoltKnockbackSpeed = 2f;
     public const float WispBoltChill = 0.1f;
     public const float WispDrainRadiusBlocks = 4f;

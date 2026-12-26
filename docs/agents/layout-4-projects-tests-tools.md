@@ -181,6 +181,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     TowerMobs/                 # the skeleton's contract, bow band and line of sight, melee, undead, the ambient rattle's timer and range gate; the
                                #   Skeleton King's contract, leash, shockwave and volley fan, its brain's phases and choices
     Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path
+    Hazards/                   # what stands fire, what water hurts, the way round harm (mirrors src/Entities/Hazards);
+                               #   HazardSteeringCostProbe prints what that costs
     Slimes/                    # slime sizes, hops, knockback, split and merge (mirrors src/Entities/Slimes)
   Farming/                     # FarmingTests: tilling needs an open top, seeds only on farmland, harvest by hand and by
                                #   scythe resets the stage and drops the yield, a crop pops with its farmland, cotton picking
@@ -217,7 +219,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   FormRulesTests, TraitRulesTests: a rule per form and per trait on a CastingServer;
                                #   SpellChargeTests: the charge rule, its wire forms, every shape drawn; FieldFormsTests and FieldTraitsTests: the
                                #   field forms' and their traits' rules; SteeringTraitsTests: seek, phase and bounce change
-                               #   every flying and ground form, and each lands where it ends; Self/SelfHeartRulesTests and SelfTraitRulesTests: each
+                               #   every flying and ground form, and each lands where it ends; ElementWeaknessTests: fire glances off hell mobs, water
+                               #   scalds a magmaborn; Self/SelfHeartRulesTests and SelfTraitRulesTests: each
                                #   heart's and trait's rule on yourself, and every heart with every orb cast on yourself)
                                #   the cast rules, pacing and held-staff lookup, a refused cast told once a hold
                                #   (CastRefusalNoticeTests), a self cast's wrap in first person (Sprites/SelfWrapsTests),

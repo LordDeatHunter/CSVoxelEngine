@@ -4,7 +4,7 @@
   // shaft and arena (VolcanoShaftSpawns). The base pool at depth tier 0; CaveDifficulty scales it with the tier it
   // spawned at.
   "hp": 150,
-  "immune": ["burning"],
+  "fireProof": true,
   "loot": "ashcaller",
   "emissive": 2.0,
   "model": "assets/models/entity/ashcaller.bbmodel"

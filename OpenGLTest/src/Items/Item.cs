@@ -239,6 +239,10 @@ public abstract class Item
     /// (<see cref="ProjectileTrails"/>); empty for an item that leaves none.</summary>
     public IReadOnlyList<FireParticleKind> FlightTrail { get; internal init; } = [];
 
+    /// <summary>The status effect a mob's missile of this item is made of (JSON <c>missileEffect</c>), which decides what
+    /// shrugs it off (<see cref="Entities.Mob.ShrugsOff"/>), or null for a plain one.</summary>
+    public string? MissileEffect { get; internal init; }
+
     /// <summary>Whether holding the item takes both hands (JSON <c>hands: 2</c>): while it is the selected item the
     /// offhand is disabled (<see cref="UI.InventoryPanel.Inventory.OffhandUsable"/>).</summary>
     public bool TwoHanded { get; internal init; }
@@ -509,6 +513,7 @@ public abstract class Item
         Emissive = spec.Emissive;
         EmissiveMaskPath = spec.EmissiveMaskPath;
         FlightTrail = spec.FlightTrail ?? [];
+        MissileEffect = spec.MissileEffect;
         TwoHanded = spec.TwoHanded;
         Guard = spec.Guard;
         Heavy = spec.Heavy;

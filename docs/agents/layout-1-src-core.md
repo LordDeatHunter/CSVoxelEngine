@@ -391,6 +391,7 @@ OpenGLTest/
       MagmaElementalConfig.cs  # the Magma Elemental's body, stations, phases, timings and every attack's reach and damage
       GardenBossConfig.cs      # the Lost Garden's bosses: bodies, hearts, damage by side, pace, every attack's tell and reach, the boulder fall
       GaleraptorConfig.cs      # the galeraptor's body, flight, turns, enrage and every attack's tell, reach and damage
+      HazardConfig.cs          # mobs keeping out of harm: the look ahead, the search's reach and budget, following a way round
       FireConfig.cs            # block fires: the wood and kindling burn defaults, the fire tick, spread chance, tries and vigor,
                                #   the caps, rain's douse and spread factors, the spark, and the look's budgets (lights, embers, draw reach)
       CharcoalConfig.cs        # the charcoal pile: size and gap limits, smolder, grace and burn times, check cadence, smoke
@@ -951,7 +952,7 @@ OpenGLTest/
       HitKind.cs               # what kind of blow a mob hit is (melee, heavy, projectile, area): what a guard can turn
       ItemDrop.cs              # a pile of one collectable (Count) left behind by mining: usually a block, sometimes a pure item (see Item); also a stuck throw
       DropStick.cs             # what a thrown item that stays where it landed is stuck in (none, terrain, a mob's body)
-      LedgeProbe.cs            # GL-free ledge caution: the drop to the first ground ahead, safe-step rule
+      LedgeProbe.cs            # GL-free: the drop to the first ground in a column, and whether a mob takes it
       EntityContract.cs        # the startup checks of a clip-animated kind's model: the humanoid groups, a clip,
                                #   a clip's timeline event (RequireHumanoid), each naming the model file
       Mob.cs                   # abstract base of every hostile (Slime, Goblin, the hell mobs): position, health,
@@ -966,6 +967,17 @@ OpenGLTest/
       RegionDanger.cs          # GL-free regional danger ladder: tier from distance, biome and depth, the health and
                                #   damage multiplier, the champion roll, OnHit (venom, burning, slow), Pack/Unpack for saves and the wire
       ChampionTrait.cs         # None / Armored / Swift / Venomous / Fireproof / Searing / Chilling: a champion's extra
+      Hazards/                 # what of the world hurts a mob, and how it keeps out of it, namespace VoxelEngine.Entities.Hazards
+        MobHarm.cs             # GL-free: what hurts one mob (lava, fire, water, thorns), the one answer billing and avoiding share
+        MobHazards.cs          # one mob's hazard clocks: lava, water, soaked, suffocation, thorns (Mob.UpdateHazards)
+        MobWater.cs            # GL-free: the rule of a mob water hurts (weakTo soaked): body in water, soaked, scalded
+        HazardBody.cs          # a mob's body as its ground is judged: feet, size, what hurts it
+        HarmProbe.cs           # GL-free: does a body, a cell or a column hurt it, is its way closed, a flyer kept clear, spawn floors
+        Footing.cs             # what a walker finds in a column and at what height
+        FootingKind.cs         # open, wall, drop or harmful
+        HazardSteering.cs      # one mob's steering: the look ahead, the way round, the way out, a runner's turn aside, hop landings
+        HazardSearch.cs        # the small local A* for the way round harm or out of it
+        HazardBudget.cs        # the searches all mobs of a world share in a tick
       Guarding/                # a mob's guard (CB-7), namespace VoxelEngine.Entities.Guarding
         MobGuard.cs            # GL-free guard: threat, reaction delay, hold, cooldown, frontal block, heavy break, counter
         GuardTuning.cs         # one guarding kind's reach, chances and timings

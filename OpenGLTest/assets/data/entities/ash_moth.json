@@ -7,6 +7,7 @@
   "attitude": "neutral",
   "hp": 1,
   "ambient": true,
+  "fireProof": true,
   "scale": 0.25,
   "blood": { "color": [90, 86, 84] },
   "model": "assets/models/entity/ash_moth.bbmodel"

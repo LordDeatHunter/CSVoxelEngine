@@ -202,7 +202,7 @@ internal sealed class SpellStages
         if (!run.TakeHit()) return false;
         if (mob.ShrugsOff(element.Effect))
         {
-            _world.Strikes.Glance(mob, from);
+            _world.Strikes.Glance(mob, from, held: stats.Channeled);
             return true;
         }
         _world.Strikes.StrikeMob(mob, damage, from, run.Caster.Health);

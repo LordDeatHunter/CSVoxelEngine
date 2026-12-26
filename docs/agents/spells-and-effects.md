@@ -242,7 +242,7 @@ and every error names its file. Tests compile in-memory effects through the pure
 | `icon` | none | a `.png` path under `assets/`: the player's HUD icon |
 | `deathMessage` | none | the phrase after the player's name in a death line ("burned to death") |
 | `ward` | none | what the effect does to a player's body beyond damage and slowing (`StatusEffectWard`, a self cast's lasting half, see "Casting on yourself" in `arcana.md`): `damageFactor` (0..1, blows from mobs, falls, lava and cactus), `knockbackFactor` (0..1), `jumpFactor` (0..2), `gravityFactor` (0.05..3), `speedFactor` (1..2), `noticeFactor` (0..1, the mobs' notice range), `light` and `shocksAttacker` (true/false), `healStillSeconds` (0..60, 0 for none); a ward with every field neutral is refused. The active wards combine per body (`StatusEffectSet.Ward`: the lowest damage, knockback and notice, the product of jump and gravity, the highest speed, the shortest heal pace) |
-| `marker` | false | the effect does nothing by itself but mark the body for a rule that reads it (`soaked` lets storm reach its wearer and stops a burn; `spirit_bond` and `mirror_ward` keep a self cast's spirit and pane) |
+| `marker` | false | the effect does nothing by itself but mark the body for a rule that reads it (`soaked` lets storm reach its wearer, stops a burn and hurts a mob whose `weakTo` names it; `spirit_bond` and `mirror_ward` keep a self cast's spirit and pane) |
 
 An effect must do something: damage, a factor below 1, a block flag, `fallImmune`, a ward or `marker`. These ship: `venom` (the spiders' bite and
 the scorpions' sting and spit, see "Spiders"), `slowness` (a spider's web; 3 s, 0.45 speed, no damage, no icon) and `burning` (fire; 6 s,
