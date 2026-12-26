@@ -506,7 +506,7 @@ ending just left of the hearts, hidden while dead. `StatusEffectSetTests`, `Stat
 **Gear and equipment (I-1).** A player wears up to `GearConfig.EquipmentSlotCount` pieces (`Inventory.Equipment`, an
 `Equipment`: one instance id per slot, 5 armor slots in head/chest/legs/feet/gloves order, then 4 accessory slots, then the grapple slot (see "Grappling
 hook"; a save written before it restores every slot in place); a slot takes a `GearItem` of its own `GearSlot`, `GearSlots.Fits`). Gear is an item with an `equip` object in its JSON
-(`slot`, `armor`, `modifiers` by `GearStat` name, `set`, `visible`, `hidesHair` on a head piece (see "Character looks"), `immune`, `passives`, `abilities`, the climate shares
+(`slot`, `armor`, `modifiers` by `GearStat` name, `set`, `visible`, `hidesHair` and `hidesFace` on a head piece (see "Character looks"), `immune`, `passives`, `abilities`, the climate shares
 `warmth`, `cooling` and `deepCooling` (see "Climate protection"), `fists` on gloves (see "Bare fists"), `grapple` on a hook (see "Grappling hook"), `glide` on a glider (see "Glider"); `rarity` beside it),
 compiled by `ItemLoader.ParseEquip` into a `GearInfo`. `equip.abilities` (`air_jump`, `no_fall_damage`, `extra_air`,
 `magnet`, `bone_shrapnel`, `clear_water_sight`, `wisp_friend`, `ledge_climb`, `spring_jump`; an unknown name refuses the item) compiles into `GearInfo.Abilities` (`GearAbility` flags), and
@@ -1194,13 +1194,22 @@ held bait so everyone sees it on the hook. Covered by the `FishingManagerTests`,
 `visual-examples/fishing.json`.
 
 **Character looks.** What a player's character looks like is a `PlayerLook` (`Player/Look/`, immutable, GL-free): a style id per
-`LookSlot` (hair, beard, shirt, pants, shoes) and a color per `LookColor` (skin, eyes and one per slot). It is saved in the
+`LookSlot` (hair, beard, eyes, nose, mouth, ears, eyewear, shirt, waist, pants, socks, shoes), the colors picked per `LookColor`, the
+`BodyType` (male, female), the bust (0 to `MaxBust`, shown on a female body only) and the `LookSide` one-eyed eyewear is worn on. It is saved in the
 settings file (`GameSettings.Look`, `"hair": "short"`, `"hairColor": "#5A3A22"`), edited on the main menu's character page (see
 "The character page" in `launch-and-saves.md`), and is not a setting a reset touches. A style id is
 1 to 32 of `a-z`, `0-9`, `_` and `-` (`PlayerLook.IsStyleId`); one this build does not have is kept but shown as the slot's
 default. On a server everyone sees everyone's look (see "Character looks" in `multiplayer.md`).
 
-- **Styles are data**: `assets/data/look/<slot>/<id>.json` (`name`, `order` in the list, `paint`, `model`), loaded by
+- **Colors** (`LookColors`): a slot's art has a main color and may have an accent (the iris, the lips, a sole, leggings). The
+  features of the face have the skin as their main color. A color nobody picked is null in the look and shows the worn piece's own
+  (`color`, `accent` in its file): always ask `LookStyles.ColorOf(look, color)`, never `Picked`. `LookColors.ArePieces` tells the
+  slots whose color belongs to the piece (clothes, eyewear) from those where it is the character's (hair, face).
+- **Two bodies**: a style may carry a `female` object (its own `name`, `paint`, `model`, `color`...; art in `<id>_female.*`), which
+  `LookStyles.Of` returns for a female character under the same id, so a look never holds a pair that does not go together.
+- **One-eyed eyewear** (`oneEye`) is modeled on the right eye and mirrored for the left (`PlayerFigures.MeshesOf`).
+- **Styles are data**: `assets/data/look/<slot>/<id>.json` (`name`, `order` in the list, `paint`, `model`, `color`, `accent`,
+  `accentName`, `oneEye`, `coversLegs` on pants that hide the socks, `female`), loaded by
   `Content/Look/LookLoader` into `LookStyles`. With `"paint": true` the style lays `assets/models/player/<slot>/<id>.png` over the
   body's skin, in the body's own UV layout and size (`skin.png`): cloth that hugs the body and so fits under every armor. With
   `"model": true` it has `<id>.bbmodel` beside it: geometry of its own (hair, a hood), in groups named after the body parts it moves
@@ -1210,9 +1219,8 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   (`PlayerModel.HeadParts`) but turned back against its pitch by `BeardPose`, so it hangs before the chest instead of going
   through it; its pivot is `BeardPose.Hinge`. `stubble` is a see-through paint: a paint covers the skin by its alpha.
 - **Coloring** (`LookTint`): a gray texel (R = G = B) is a shade of the slot's color, gray 160 the color itself, darker its
-  shadows (turned a little toward blue), lighter its highlights; a pure green texel (R = B = 0) is the same in the eye color, on
-  the body's skin only. Any other texel keeps its own color, so the white of an eye, a button or a sole is drawn slightly off gray.
-  In a style's paint a pure green texel is bare instead (`LookSkin`): the skin shows there through whatever an earlier paint laid
+  shadows (turned a little toward blue), lighter its highlights; a pure blue texel (R = G = 0) is the same in the slot's accent. Any other texel keeps its own color, so the white of an eye, a button or a sole is drawn slightly off gray.
+  In a style's paint a pure green texel (R = B = 0) is bare (`LookSkin`): the skin, or the sock on it, shows there through whatever an earlier paint laid
   on it, as bare feet and sandals do under long trousers.
 - **Shoes** come from `tools/generate-player-shoes.py`: low-poly models on the shins around the body's foot (toe to z -2.1), over
   a paint that darkens the foot inside the shoe. A pair overlaps between the feet, so the inner edge is painted dark, and every
@@ -1221,7 +1229,8 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
 - **Drawing**: `PlayerFigures` (one in `PlayerPasses`, one in DevStudio) keeps a `PlayerFigure` per wearer, the body texture painted by
   `LookSkin.Paint` plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
   part's body, layers and armor with one matrix in every pass, shadows and the mirror included. Worn armor hides the hair and
-  clothes models of the parts it covers (`PlayerFigure.Shown`), never a beard; armor on the legs hides a skirt and the belt or
+  clothes models of the parts it covers (`PlayerFigure.Shown`), never a beard, nor the nose or the eyewear unless the piece has
+  `equip.hidesFace` (the pharaoh's mask); armor on the legs hides a skirt and the belt or
   waistband of the pants too.
 - **Pants and skirts** (`tools/generate-player-pants.py` draws them all): cloth that hugs the legs is paint, loose legs, pockets and
   belts are models on `Torso`, `Thigh*` and `Shin*`. A skirt's cloth is in a group of its own, `Skirt` (`SkirtDrape.Part`, pivot in

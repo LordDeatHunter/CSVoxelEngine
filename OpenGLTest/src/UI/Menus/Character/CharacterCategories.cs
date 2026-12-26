@@ -5,7 +5,7 @@ using VoxelEngine.Player.Look;
 
 namespace VoxelEngine.UI.Menus.Character;
 
-/// <summary>What each tab of the character page edits: its name, its style slot (skin and eyes have none), its color and
+/// <summary>What each tab of the character page edits: its name, its style slot (the skin has none), its color and
 /// what its tiles offer. GL-free.</summary>
 public static class CharacterCategories
 {
@@ -17,8 +17,14 @@ public static class CharacterCategories
         CharacterCategory.FacialHair => "FACIAL HAIR",
         CharacterCategory.Skin => "SKIN",
         CharacterCategory.Eyes => "EYES",
+        CharacterCategory.Nose => "NOSE",
+        CharacterCategory.Mouth => "MOUTH",
+        CharacterCategory.Ears => "EARS",
+        CharacterCategory.Eyewear => "EYEWEAR",
         CharacterCategory.Shirt => "SHIRT",
+        CharacterCategory.Waist => "WAIST",
         CharacterCategory.Pants => "PANTS",
+        CharacterCategory.Socks => "SOCKS",
         _ => "SHOES",
     };
 
@@ -27,8 +33,15 @@ public static class CharacterCategories
     {
         CharacterCategory.Hair => LookSlot.Hair,
         CharacterCategory.FacialHair => LookSlot.Beard,
+        CharacterCategory.Eyes => LookSlot.Eyes,
+        CharacterCategory.Nose => LookSlot.Nose,
+        CharacterCategory.Mouth => LookSlot.Mouth,
+        CharacterCategory.Ears => LookSlot.Ears,
+        CharacterCategory.Eyewear => LookSlot.Eyewear,
         CharacterCategory.Shirt => LookSlot.Shirt,
+        CharacterCategory.Waist => LookSlot.Waist,
         CharacterCategory.Pants => LookSlot.Pants,
+        CharacterCategory.Socks => LookSlot.Socks,
         CharacterCategory.Shoes => LookSlot.Shoes,
         _ => null,
     };
@@ -37,7 +50,7 @@ public static class CharacterCategories
     {
         CharacterCategory.Skin => LookColor.Skin,
         CharacterCategory.Eyes => LookColor.Eyes,
-        _ => PlayerLook.ColorFor(SlotOf(category)!.Value),
+        _ => LookColors.MainOf(SlotOf(category)!.Value),
     };
 
     /// <summary>The category's tiles: every style of its slot, or every preset of a category that is only a color.</summary>

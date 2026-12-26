@@ -34,7 +34,7 @@ internal sealed class PlayerFigure : IDisposable
     /// <summary>The head and the hanging parts (<see cref="PlayerModel.HeadParts"/>) this character's styles have.</summary>
     internal string[] HeadParts { get; }
 
-    internal PlayerFigure(GL gl, PlayerRig body, PlayerLook look, Func<LookStyle, StyleMeshes> meshesOf, bool srgb)
+    internal PlayerFigure(GL gl, PlayerRig body, PlayerLook look, Func<LookStyle, PlayerLook, StyleMeshes> meshesOf, bool srgb)
     {
         _gl = gl;
         _body = body;
@@ -45,8 +45,9 @@ internal sealed class PlayerFigure : IDisposable
         {
             var style = LookStyles.Of(look, slot);
             if (style.Model is not { } model) continue;
-            layers.Add(new Layer(slot, WithOwnSkirt(model, meshesOf(style)), TextureLoader.Upload(gl,
-                LookTint.Apply(model.TexturePixels, look.ColorOf(slot)), model.TextureWidth, model.TextureHeight, srgb)));
+            var (color, accent) = LookStyles.ColorsOf(look, slot);
+            layers.Add(new Layer(slot, WithOwnSkirt(model, meshesOf(style, look)), TextureLoader.Upload(gl,
+                LookTint.Apply(model.TexturePixels, color, accent), model.TextureWidth, model.TextureHeight, srgb)));
         }
         Layers = [.. layers];
         HeadParts = Array.FindAll(PlayerModel.HeadParts, part => part == "Head" || layers.Exists(layer => layer.Meshes.Parts.ContainsKey(part)));
@@ -80,13 +81,15 @@ internal sealed class PlayerFigure : IDisposable
     }
 
     /// <summary>Whether a style of <paramref name="slot"/> shows whole on <paramref name="part"/> under <paramref name="armor"/>: a
-    /// worn piece hides the clothes and the hair of the parts it covers, never a beard. Armor on the legs hides a skirt, and the
-    /// belt or the waistband that goes with the pants. A hood (<see cref="ArmorLook.HidesHair"/>) hides hanging hair too.</summary>
+    /// worn piece hides the clothes and the hair of the parts it covers, never the features of the face or the
+    /// eyewear, unless it hides the face (<see cref="ArmorLook.HidesFace"/>), and never a beard. Armor on the legs hides a skirt, the
+    /// waistband that goes with the pants and what is worn round the waist. A hood (<see cref="ArmorLook.HidesHair"/>) hides hanging hair too.</summary>
     internal static bool Shows(LookSlot slot, string part, ArmorLook armor)
     {
         if (slot == LookSlot.Beard) return true;
+        if (slot is LookSlot.Eyes or LookSlot.Nose or LookSlot.Mouth or LookSlot.Eyewear) return !armor.HidesFace;
         if (slot == LookSlot.Hair && armor.HidesHair) return false;
-        var ofTheLegs = part == SkirtDrape.Part || slot == LookSlot.Pants && part == "Torso";
+        var ofTheLegs = part == SkirtDrape.Part || slot is LookSlot.Pants or LookSlot.Waist && part == "Torso";
         return !armor.Covers(part) && !(ofTheLegs && armor.Covers("ThighL"));
     }
 

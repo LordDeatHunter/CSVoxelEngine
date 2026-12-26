@@ -814,8 +814,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (CellsToBreak: gently rising without sprint spares a pad) and the climb onto a pad (ClimbOnto)
       PlayerPhysics.cs         # walk/fly/swim input -> body position (moved through BodyCollision),
                                #   knockback, water state, pass-through and ground-friction probes; owns and ticks the ViewShake
-      Look/                    # what a character looks like (see "Character looks" in player-systems.md): PlayerLook (style and
-                               #   color choices), LookSlot, LookColor, LookStyle(s) (the loaded styles), LookTint (gray art to a
+      Look/                    # what a character looks like (see "Character looks" in player-systems.md): PlayerLook (build, style
+                               #   and color choices), BodyType, LookSlot, LookColor(s) (what colors what), LookSide, LookStyle(s) (the loaded styles), LookTint (gray art to a
                                #   color), LookSkin (paints the body texture), LookImage
       PlayerRig.cs             # the posed shape: pivots, cuboids, skin palette, mesh building (Blockbench or Steve)
       ArmorLook.cs             # what armor a body wears (an item id per slot), the parts each slot covers

@@ -6,8 +6,8 @@ namespace VoxelEngine.Player.Look;
 
 /// <summary>
 /// Colors the art of a character. A gray texel (R = G = B) is a shade of the chosen color: <see cref="NeutralGray"/> is the color
-/// itself, darker grays are its shadows, lighter ones its highlights. A pure green texel (R = B = 0) is the same in the second
-/// color, which only the body's skin uses, for the eyes. Any other texel (a buckle, a sole, the white of an eye drawn a hair off
+/// itself, darker grays are its shadows, lighter ones its highlights. A pure blue texel (R = G = 0) is the same in the art's
+/// second color, its accent (the iris, a sole, a trim). Any other texel (a buckle, a sole, the white of an eye drawn a hair off
 /// gray) stays as it was drawn. GL-free.
 /// </summary>
 public static class LookTint
@@ -22,8 +22,8 @@ public static class LookTint
     private static readonly Vector3 LightTone = new(1f, 0.97f, 0.88f);
 
     /// <summary>A copy of <paramref name="pixels"/> (RGBA) with its gray texels in shades of <paramref name="color"/> and its
-    /// green ones in shades of <paramref name="second"/>.</summary>
-    public static byte[] Apply(ReadOnlySpan<byte> pixels, Rgba color, Rgba? second = null)
+    /// pure blue ones in shades of <paramref name="accent"/>.</summary>
+    public static byte[] Apply(ReadOnlySpan<byte> pixels, Rgba color, Rgba? accent = null)
     {
         var tinted = pixels.ToArray();
         for (var i = 0; i + 3 < tinted.Length; i += 4)
@@ -32,7 +32,7 @@ public static class LookTint
             if (tinted[i + 3] == 0) continue;
             Rgba shade;
             if (r == g && g == b) shade = Shade(color, g);
-            else if (second is { } other && r == 0 && b == 0) shade = Shade(other, g);
+            else if (accent is { } other && r == 0 && g == 0) shade = Shade(other, b);
             else continue;
             (tinted[i], tinted[i + 1], tinted[i + 2]) = (shade.R, shade.G, shade.B);
         }

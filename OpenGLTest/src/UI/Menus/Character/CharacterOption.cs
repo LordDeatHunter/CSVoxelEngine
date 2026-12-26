@@ -10,5 +10,5 @@ public readonly record struct CharacterOption(string Name, LookSlot? Slot, strin
     public PlayerLook On(PlayerLook look) => Slot is { } slot ? look.With(slot, Style!) : look.With(Part, Color);
 
     /// <summary>Whether <paramref name="look"/> shows this option.</summary>
-    public bool IsOn(PlayerLook look) => Slot is { } slot ? LookStyles.Of(look, slot).Id == Style : look.Color(Part) == Color;
+    public bool IsOn(PlayerLook look) => Slot is { } slot ? LookStyles.Of(look, slot).Id == Style : LookStyles.ColorOf(look, Part) == Color;
 }

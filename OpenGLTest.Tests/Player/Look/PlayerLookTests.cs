@@ -17,7 +17,8 @@ public sealed class PlayerLookTests
     [Fact]
     public void ALookSurvivesTheSettingsFile()
     {
-        var look = PlayerLook.Default.With(LookSlot.Beard, "some_beard").With(LookColor.Hair, new Rgba(1, 2, 3));
+        var look = PlayerLook.Default.With(LookSlot.Beard, "some_beard").With(LookColor.Hair, new Rgba(1, 2, 3))
+            .With(LookColor.ShirtAccent, new Rgba(4, 5, 6)).With(BodyType.Female).WithBust(PlayerLook.MaxBust).With(LookSide.Left);
 
         Assert.Equal(look, PlayerLook.Load(look.Save()));
         Assert.NotEqual(PlayerLook.Default, look);
@@ -41,6 +42,27 @@ public sealed class PlayerLookTests
 
         Assert.Equal(PlayerLook.Default.Style(LookSlot.Hair), LookStyles.Of(look, LookSlot.Hair).Id);
         Assert.Equal("from_the_future", PlayerLook.Load(look.Save()).Style(LookSlot.Hair));
+    }
+
+    [Fact]
+    public void APieceComesInItsOwnColorUntilOneIsPicked()
+    {
+        var look = PlayerLook.Default.With(LookSlot.Shoes, "sneakers");
+        Assert.Equal(LookStyles.Of(look, LookSlot.Shoes).Color ?? LookStyles.ColorOf(look, LookColor.Shoes), LookStyles.ColorOf(look, LookColor.Shoes));
+
+        var picked = look.With(LookColor.Shoes, new Rgba(1, 2, 3));
+        Assert.Equal(new Rgba(1, 2, 3), LookStyles.ColorOf(picked, LookColor.Shoes));
+        Assert.Equal(look, picked.With(LookColor.Shoes, null));
+    }
+
+    [Fact]
+    public void ABustShowsOnlyOnAFemaleBodyAndIsKeptForIt()
+    {
+        var look = PlayerLook.Default.With(BodyType.Female).WithBust(PlayerLook.MaxBust + 5);
+
+        Assert.Equal(PlayerLook.MaxBust, look.Bust);
+        Assert.Equal(0, look.With(BodyType.Male).Bust);
+        Assert.Equal(look, look.With(BodyType.Male).With(BodyType.Female));
     }
 
     [Theory]
@@ -77,9 +99,9 @@ public sealed class PlayerLookTests
     }
 
     [Fact]
-    public void OnlyGrayAndGreenTexelsTakeAColor()
+    public void OnlyGrayAndBlueTexelsTakeAColor()
     {
-        byte[] art = [LookTint.NeutralGray, LookTint.NeutralGray, LookTint.NeutralGray, 255, 0, LookTint.NeutralGray, 0, 255, 244, 246, 248, 255, 80, 80, 80, 0];
+        byte[] art = [LookTint.NeutralGray, LookTint.NeutralGray, LookTint.NeutralGray, 255, 0, 0, LookTint.NeutralGray, 255, 244, 246, 248, 255, 80, 80, 80, 0];
         var skin = new Rgba(200, 150, 100);
         var eyes = new Rgba(40, 90, 160);
 
@@ -115,7 +137,7 @@ public sealed class PlayerLookTests
         var body = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerPasses.PlayerModelPath));
         var barefoot = PlayerLook.Default.With(LookSlot.Shoes, "none").With(LookColor.Shoes, new Rgba(0, 255, 0));
         var paint = LookStyles.Of(barefoot, LookSlot.Shoes).Paint!.Pixels;
-        var skin = LookTint.Apply(body.TexturePixels, barefoot.Color(LookColor.Skin), barefoot.Color(LookColor.Eyes));
+        var skin = LookTint.Apply(body.TexturePixels, LookStyles.ColorOf(barefoot, LookColor.Skin), LookStyles.ColorOf(barefoot, LookColor.Eyes));
 
         var painted = LookSkin.Paint(body, barefoot);
 

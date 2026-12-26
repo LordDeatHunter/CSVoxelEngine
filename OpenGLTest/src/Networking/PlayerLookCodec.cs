@@ -8,10 +8,11 @@ namespace VoxelEngine.Networking;
 
 /// <summary>
 /// A <see cref="PlayerLook"/> on the wire, its only writer and reader: per <see cref="LookSlot"/> the style id (an int length
-/// and that many ASCII bytes), then per <see cref="LookColor"/> three bytes. It ends the <see cref="NetMessage.ClientHello"/>;
+/// and that many ASCII bytes), then per <see cref="LookColor"/> a byte, 1 followed by the three of a picked color or 0 for the
+/// worn piece's own, then a byte each for the body, the bust and the eyewear's side. It ends the <see cref="NetMessage.ClientHello"/>;
 /// <see cref="NetMessage.PlayerLooks"/> is <c>(int count)</c> and per player <c>(int id, look)</c>. A style the reader does not
 /// have is kept (<see cref="LookStyles.Of"/> shows the slot's default for it); one that is no id at all
-/// (<see cref="PlayerLook.IsStyleId"/>) and a negative count are refused as <see cref="InvalidDataException"/>.
+/// (<see cref="PlayerLook.IsStyleId"/>), a byte out of its range and a negative count are refused as <see cref="InvalidDataException"/>.
 /// </summary>
 public static class PlayerLookCodec
 {
@@ -20,9 +21,11 @@ public static class PlayerLookCodec
         foreach (var slot in PlayerLook.Slots) writer.WriteBytes(Encoding.ASCII.GetBytes(look.Style(slot)));
         foreach (var color in PlayerLook.Colors)
         {
-            var value = look.Color(color);
-            writer.Write(value.R).Write(value.G).Write(value.B);
+            var picked = look.Picked(color);
+            writer.Write((byte)(picked == null ? 0 : 1));
+            if (picked is { } value) writer.Write(value.R).Write(value.G).Write(value.B);
         }
+        writer.Write((byte)look.Body).Write((byte)look.PickedBust).Write((byte)look.EyewearSide);
     }
 
     public static PlayerLook Read(PacketReader reader)
@@ -35,8 +38,18 @@ public static class PlayerLookCodec
             look = look.With(slot, style);
         }
         foreach (var color in PlayerLook.Colors)
-            look = look.With(color, new Rgba(reader.ReadByte(), reader.ReadByte(), reader.ReadByte()));
-        return look;
+        {
+            Rgba? picked = ReadUpTo(reader, 1) == 0 ? null : new Rgba(reader.ReadByte(), reader.ReadByte(), reader.ReadByte());
+            look = look.With(color, picked);
+        }
+        return look.With((BodyType)ReadUpTo(reader, (byte)BodyType.Female)).WithBust(ReadUpTo(reader, PlayerLook.MaxBust))
+            .With((LookSide)ReadUpTo(reader, (byte)LookSide.Left));
+    }
+
+    private static byte ReadUpTo(PacketReader reader, byte max)
+    {
+        var value = reader.ReadByte();
+        return value <= max ? value : throw new InvalidDataException("A look holds a value out of its range.");
     }
 
     /// <summary>Writes the looks of several players, by player id.</summary>

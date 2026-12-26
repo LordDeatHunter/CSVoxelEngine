@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using StbImageSharp;
 using VoxelEngine.Content.Models;
+using VoxelEngine.Data;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Look;
 
@@ -20,7 +21,21 @@ internal static class LookLoader
         public bool Paint { get; set; }
         /// <summary>Whether the style has a model, <c>&lt;id&gt;.bbmodel</c>.</summary>
         public bool Model { get; set; }
+        /// <summary>The color the piece comes in, as hex.</summary>
+        public string? Color { get; set; }
+        /// <summary>The color its accent comes in, as hex, for art with pure blue texels.</summary>
+        public string? Accent { get; set; }
+        /// <summary>What the accent colors, for the customization page.</summary>
+        public string? AccentName { get; set; }
+        /// <summary>Whether the eyewear is worn on one eye.</summary>
+        public bool OneEye { get; set; }
+        /// <summary>Whether the pants cover the legs down to the shoes.</summary>
+        public bool CoversLegs { get; set; }
+        /// <summary>The style as a female character wears it, its art in <c>&lt;id&gt;_female.*</c>.</summary>
+        public StyleDefinition? Female { get; set; }
     }
+
+    private const string FemaleArt = "_female";
 
     internal static void Load(string assetsRoot) => LookStyles.Publish(
         [.. PlayerLook.Slots.Select(slot => LoadSlot(assetsRoot, slot))]);
@@ -40,12 +55,36 @@ internal static class LookLoader
     private static LookStyle LoadStyle(LookSlot slot, string id, string path, string art)
     {
         var definition = ContentFiles.ReadJson<StyleDefinition>(path);
-        if (string.IsNullOrWhiteSpace(definition.Name)) throw new InvalidOperationException($"'{path}' needs a name.");
         if (!PlayerLook.IsStyleId(id))
             throw new InvalidOperationException($"'{path}': a style id is up to {PlayerLook.MaxStyleLength} of a-z, 0-9, _ and -.");
+        var style = BuildStyle(slot, id, definition, path, Path.Combine(art, id));
+        if (definition.Female is not { } female) return style;
+        female.Order = definition.Order;
+        return style with { Female = BuildStyle(slot, id, female, path, Path.Combine(art, id + FemaleArt)) };
+    }
+
+    private static LookStyle BuildStyle(LookSlot slot, string id, StyleDefinition definition, string path, string art)
+    {
+        if (string.IsNullOrWhiteSpace(definition.Name)) throw new InvalidOperationException($"'{path}' needs a name.");
+        if (definition.Accent != null && LookColors.AccentOf(slot) == null)
+            throw new InvalidOperationException($"'{path}': {slot} art has no accent.");
+        if (definition.OneEye && slot != LookSlot.Eyewear)
+            throw new InvalidOperationException($"'{path}': only eyewear is worn on one eye.");
         return new LookStyle(slot, id, definition.Name, definition.Order,
-            definition.Paint ? ReadImage(Path.Combine(art, id + ".png")) : null,
-            definition.Model ? ReadModel(Path.Combine(art, id + ".bbmodel")) : null);
+            definition.Paint ? ReadImage(art + ".png") : null, definition.Model ? ReadModel(art + ".bbmodel") : null)
+        {
+            Color = ReadColor(definition.Color, path),
+            Accent = ReadColor(definition.Accent, path),
+            AccentName = definition.AccentName,
+            OneEye = definition.OneEye,
+            CoversLegs = definition.CoversLegs,
+        };
+    }
+
+    private static Rgba? ReadColor(string? hex, string path)
+    {
+        if (hex == null) return null;
+        return HexColor.TryParse(hex, out var color) ? color : throw new InvalidOperationException($"'{path}': '{hex}' is no color.");
     }
 
     private static LookImage ReadImage(string path)

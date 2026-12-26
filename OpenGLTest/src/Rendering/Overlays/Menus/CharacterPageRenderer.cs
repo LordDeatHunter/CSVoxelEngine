@@ -156,7 +156,7 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
         ui.Bevel.SectionHeader(CharacterLayout.PickerHeading(view.Category), card.Left + Space.Lg,
             CharacterLayout.PickerHeadingY(screen), null);
         var part = CharacterCategories.ColorOf(view.Category);
-        _picker.Draw(CharacterLayout.Picker(part, screen), view.Picker, view.Saved.Color(part),
+        _picker.Draw(CharacterLayout.Picker(part, screen), view.Picker, LookStyles.ColorOf(view.Saved, part),
             [.. ColorPresets.Of(part).Select(preset => preset.Color)], view.HexFocused, time);
     }
 

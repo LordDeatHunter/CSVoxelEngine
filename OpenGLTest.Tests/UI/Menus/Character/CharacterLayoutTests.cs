@@ -144,7 +144,7 @@ public sealed class CharacterLayoutTests
             var presets = ColorPresets.Of(part);
             Assert.Equal(presets.Count, presets.Select(preset => preset.Color).Distinct().Count());
             Assert.Equal(presets.Count, presets.Select(preset => preset.Name).Distinct().Count());
-            Assert.Contains(presets, preset => preset.Color == PlayerLook.Default.Color(part));
+            if (PlayerLook.Default.Picked(part) is { } picked) Assert.Contains(presets, preset => preset.Color == picked);
         }
     }
 

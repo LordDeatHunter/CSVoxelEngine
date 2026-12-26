@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.Data;
 
 namespace VoxelEngine.Player.Look;
 
@@ -7,6 +8,9 @@ namespace VoxelEngine.Player.Look;
 /// thread after that.</summary>
 public static class LookStyles
 {
+    // Shown for a piece whose file names no color
+    private static readonly Rgba Undyed = new(LookTint.NeutralGray, LookTint.NeutralGray, LookTint.NeutralGray);
+
     private static LookStyle[][] _bySlot = [];
 
     internal static void Publish(LookStyle[][] bySlot) => _bySlot = bySlot;
@@ -15,10 +19,31 @@ public static class LookStyles
     public static IReadOnlyList<LookStyle> In(LookSlot slot) => _bySlot[(int)slot];
 
     /// <summary>The style <paramref name="look"/> wears in <paramref name="slot"/>: the slot's default for an id this build does
-    /// not know.</summary>
-    public static LookStyle Of(PlayerLook look, LookSlot slot) =>
-        Find(slot, look.Style(slot)) ?? Find(slot, PlayerLook.Default.Style(slot))
-        ?? throw new InvalidOperationException($"No default {slot} style is loaded.");
+    /// not know, and a female character's version where the style has one.</summary>
+    public static LookStyle Of(PlayerLook look, LookSlot slot)
+    {
+        var style = Find(slot, look.Style(slot)) ?? Find(slot, PlayerLook.Default.Style(slot))
+            ?? throw new InvalidOperationException($"No default {slot} style is loaded.");
+        return look.Body == BodyType.Female && style.Female is { } female ? female : style;
+    }
+
+    /// <summary>The color <paramref name="look"/> shows <paramref name="color"/> in: the one picked, else the one the worn piece
+    /// comes in.</summary>
+    public static Rgba ColorOf(PlayerLook look, LookColor color)
+    {
+        if (look.Picked(color) is { } picked) return picked;
+        foreach (var slot in PlayerLook.Slots)
+        {
+            if (LookColors.AccentOf(slot) == color) return Of(look, slot).Accent ?? Undyed;
+            if (LookColors.MainOf(slot) == color) return Of(look, slot).Color ?? Undyed;
+        }
+        return Undyed;
+    }
+
+    /// <summary>The colors of the style <paramref name="look"/> wears in <paramref name="slot"/>: of its gray texels and of its
+    /// accent.</summary>
+    public static (Rgba Main, Rgba? Accent) ColorsOf(PlayerLook look, LookSlot slot) =>
+        (ColorOf(look, LookColors.MainOf(slot)), LookColors.AccentOf(slot) is { } accent ? ColorOf(look, accent) : null);
 
     private static LookStyle? Find(LookSlot slot, string id) => Array.Find(_bySlot[(int)slot], style => style.Id == id);
 }

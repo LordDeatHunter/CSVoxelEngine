@@ -188,7 +188,7 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
         switch (hit.Part)
         {
             case ColorPickerPart.Before:
-                Paint(view.Saved.Color(part));
+                Paint(LookStyles.ColorOf(view.Saved, part));
                 break;
             case ColorPickerPart.Preset:
                 Paint(ColorPresets.Of(part)[hit.Index].Color);
@@ -214,12 +214,12 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
     private void Paint(Rgba color)
     {
         var part = CharacterCategories.ColorOf(view.Category);
-        var beardFollows = part == LookColor.Hair && view.Draft.Color(LookColor.Beard) == view.Draft.Color(LookColor.Hair);
+        var beardFollows = part == LookColor.Hair && view.Draft.Picked(LookColor.Beard) == view.Draft.Picked(LookColor.Hair);
         view.Draft = view.Draft.With(part, color);
         if (beardFollows) view.Draft = view.Draft.With(LookColor.Beard, color);
     }
 
-    private void ShowColor() => view.Picker.Set(view.Draft.Color(CharacterCategories.ColorOf(view.Category)));
+    private void ShowColor() => view.Picker.Set(LookStyles.ColorOf(view.Draft, CharacterCategories.ColorOf(view.Category)));
 
     private void Save()
     {

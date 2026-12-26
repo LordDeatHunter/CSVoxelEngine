@@ -42,7 +42,7 @@ public sealed class CharacterControllerTests
         _page.Show(CharacterCategory.Shirt);
         TypeHex(HexColor.Format(Odd));
 
-        Assert.Equal(Odd, View.Draft.Color(LookColor.Shirt));
+        Assert.Equal(Odd, LookStyles.ColorOf(View.Draft, LookColor.Shirt));
         Assert.Equal(PlayerLook.Default, _saved);
 
         Click(CharacterHitKind.Save);
@@ -59,7 +59,7 @@ public sealed class CharacterControllerTests
         Assert.False(Click(CharacterHitKind.Back));
         Assert.True(View.IsConfirming);
         Assert.False(Click(CharacterHitKind.KeepEditing));
-        Assert.Equal(Odd, View.Draft.Color(LookColor.Hair));
+        Assert.Equal(Odd, LookStyles.ColorOf(View.Draft, LookColor.Hair));
 
         Assert.False(_page.Escape());
         Assert.True(View.IsConfirming);
@@ -84,7 +84,7 @@ public sealed class CharacterControllerTests
     public void AnEditUndoneByHandAsksNothing()
     {
         TypeHex(HexColor.Format(Odd));
-        TypeHex(HexColor.Format(_saved.Color(LookColor.Hair)));
+        TypeHex(HexColor.Format(LookStyles.ColorOf(_saved, LookColor.Hair)));
 
         Assert.True(Click(CharacterHitKind.Back));
     }
@@ -101,7 +101,7 @@ public sealed class CharacterControllerTests
         Assert.False(View.Picker.HexIsValid);
         Assert.False(View.IsChanged);
         _page.BlurHex();
-        Assert.Equal(HexColor.Format(View.Draft.Color(LookColor.Hair)), View.Picker.Hex.Text);
+        Assert.Equal(HexColor.Format(LookStyles.ColorOf(View.Draft, LookColor.Hair)), View.Picker.Hex.Text);
     }
 
     [Fact]
@@ -114,15 +114,15 @@ public sealed class CharacterControllerTests
             {
                 Click(CharacterHitKind.Tile, i);
                 Assert.True(View.Options[i].IsOn(View.Draft), $"{category} {View.Options[i].Name}");
-                Assert.Equal(View.Draft.Color(CharacterCategories.ColorOf(category)), View.Picker.Color);
+                Assert.Equal(LookStyles.ColorOf(View.Draft, CharacterCategories.ColorOf(category)), View.Picker.Color);
             }
         }
     }
 
     [Fact]
-    public void EveryTabEditsAPartOfItsOwnAndTogetherTheyEditThemAll()
+    public void TheTabsTogetherEditEveryPart()
     {
-        Assert.Equal(PlayerLook.Colors.Order(), CharacterCategories.All.Select(CharacterCategories.ColorOf).Order());
+        Assert.All(PlayerLook.Slots, slot => Assert.Contains(LookColors.MainOf(slot), CharacterCategories.All.Select(CharacterCategories.ColorOf)));
         Assert.Equal(PlayerLook.Slots.Order(),
             CharacterCategories.All.Select(CharacterCategories.SlotOf).OfType<LookSlot>().Order());
     }
@@ -131,13 +131,13 @@ public sealed class CharacterControllerTests
     public void ABeardFollowsTheHairUntilItHasAColorOfItsOwn()
     {
         TypeHex(HexColor.Format(Odd));
-        Assert.Equal(Odd, View.Draft.Color(LookColor.Beard));
+        Assert.Equal(Odd, LookStyles.ColorOf(View.Draft, LookColor.Beard));
 
         _page.Show(CharacterCategory.FacialHair);
         TypeHex("#445566");
         _page.Show(CharacterCategory.Hair);
         TypeHex("#778899");
-        Assert.Equal("#445566", HexColor.Format(View.Draft.Color(LookColor.Beard)));
+        Assert.Equal("#445566", HexColor.Format(LookStyles.ColorOf(View.Draft, LookColor.Beard)));
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class CharacterControllerTests
         TypeHex(HexColor.Format(Odd));
         _page.Click(new CharacterHit(CharacterHitKind.Picker, -1, ColorPickerPart.Before));
 
-        Assert.Equal(_saved.Color(LookColor.Hair), View.Picker.Color);
+        Assert.Equal(LookStyles.ColorOf(_saved, LookColor.Hair), View.Picker.Color);
         Assert.False(View.IsChanged);
     }
 
@@ -160,7 +160,7 @@ public sealed class CharacterControllerTests
 
             Assert.NotEqual(before, View.Draft);
             Assert.All(PlayerLook.Slots, slot => Assert.Equal(View.Draft.Style(slot), LookStyles.Of(View.Draft, slot).Id));
-            Assert.Equal(View.Draft.Color(LookColor.Hair), View.Picker.Color);
+            Assert.Equal(LookStyles.ColorOf(View.Draft, LookColor.Hair), View.Picker.Color);
         }
         Assert.Equal(PlayerLook.Default, _saved);
 

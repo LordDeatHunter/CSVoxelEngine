@@ -473,6 +473,9 @@ public sealed class ItemDefinition
         /// <summary>Whether a worn head piece wraps the head so far that no hair shows, not even what hangs out below a cap.</summary>
         public bool? HidesHair { get; set; }
 
+        /// <summary>Whether a worn head piece closes over the face, so that no nose and no eyewear shows.</summary>
+        public bool? HidesFace { get; set; }
+
         /// <summary>Status effect names this piece makes the wearer immune to.</summary>
         public string[]? Immune { get; set; }
 

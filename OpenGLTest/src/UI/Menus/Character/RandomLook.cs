@@ -25,9 +25,9 @@ public static class RandomLook
         foreach (var slot in PlayerLook.Slots) look = look.With(slot, AnyOf(random, LookStyles.In(slot)).Id);
         if (random.Next(2) == 0) look = look.With(LookSlot.Beard, PlayerLook.Default.Style(LookSlot.Beard));
         foreach (var part in PlayerLook.Colors) look = look.With(part, AnyColor(random, part));
-        while (look.Color(LookColor.Pants) == look.Color(LookColor.Shirt))
+        while (look.Picked(LookColor.Pants) == look.Picked(LookColor.Shirt))
             look = look.With(LookColor.Pants, AnyColor(random, LookColor.Pants));
-        return look.With(LookColor.Beard, look.Color(LookColor.Hair));
+        return look.With(LookColor.Beard, look.Picked(LookColor.Hair));
     }
 
     private static Rgba AnyColor(Random random, LookColor part) => AnyOf(random, ColorPresets.Of(part)).Color;

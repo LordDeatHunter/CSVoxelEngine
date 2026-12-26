@@ -235,8 +235,8 @@ holds it (stale entries cost a few bytes); the decoder refuses every malformed p
 past the palette count, a state flag other than 0 or 1, a placed cell past the chunk, truncation anywhere) as `InvalidDataException` and compacts the
 cells with `ChunkBlocks.FromDense`, so a decoded snapshot never carries a duplicate or unused id.
 
-**Character looks (version 217).** `ClientHello` ends with the player's `PlayerLook` (`GameSettings.Look`,
-`PlayerLookCodec`: five style ids of at most `PlayerLook.MaxStyleLength` bytes, then three bytes per color). The server
+**Character looks (version 218).** `ClientHello` ends with the player's `PlayerLook` (`GameSettings.Look`,
+`PlayerLookCodec`: a style id of at most `PlayerLook.MaxStyleLength` bytes per slot, a byte per color and three more for a picked one, then the body, the bust and the eyewear's side). The server
 keeps it on `ServerPlayer.Look` for the whole session, since only the main menu edits a look, and tells it once:
 `PlayerSessions.ShareLooks` sends `PlayerLooks` (122, server to clients: a count, then a player id and look each) with
 everyone present to the joiner and with the joiner to everyone else, before the first `PlayerList` that names them, so

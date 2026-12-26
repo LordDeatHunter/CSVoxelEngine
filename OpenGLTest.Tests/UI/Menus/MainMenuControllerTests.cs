@@ -66,7 +66,7 @@ public sealed class MainMenuControllerTests : IDisposable
         controller.View.Character.Picker.Hex.Clear();
         TypeText(controller, "a0b0c0");
         controller.Character.ReadHex();
-        Assert.Equal(new Rgba(0xA0, 0xB0, 0xC0), controller.View.Character.Draft.Color(LookColor.Hair));
+        Assert.Equal(new Rgba(0xA0, 0xB0, 0xC0), controller.View.Character.Draft.Picked(LookColor.Hair));
         controller.Key(MenuKey.Enter);
         Assert.False(controller.View.Character.HexFocused);
 
@@ -77,7 +77,7 @@ public sealed class MainMenuControllerTests : IDisposable
         controller.ClickCharacter(new CharacterHit(CharacterHitKind.Save));
         controller.Key(MenuKey.Escape);
         Assert.Equal(MainMenuPage.Main, controller.View.Page);
-        Assert.Equal(new Rgba(0xA0, 0xB0, 0xC0), saved.Color(LookColor.Hair));
+        Assert.Equal(new Rgba(0xA0, 0xB0, 0xC0), saved.Picked(LookColor.Hair));
     }
 
     [Fact]

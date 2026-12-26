@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Graphics;
 using VoxelEngine.Networking.Client;
@@ -22,7 +23,7 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
     internal const int Preview = -1;
 
     private readonly Dictionary<int, PlayerFigure> _figures = [];
-    private readonly Dictionary<LookStyle, PlayerFigure.StyleMeshes> _styles = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<(LookStyle Style, bool Mirrored), PlayerFigure.StyleMeshes> _styles = [];
 
     /// <summary>Raised after a figure was made or freed, which binds and unbinds textures on whatever unit is live (see
     /// <see cref="TextureUnits.InvalidateTextureUnits"/>).</summary>
@@ -72,13 +73,19 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
         return false;
     }
 
-    private PlayerFigure.StyleMeshes MeshesOf(LookStyle style)
+    private PlayerFigure.StyleMeshes MeshesOf(LookStyle style, PlayerLook look)
     {
-        if (!_styles.TryGetValue(style, out var meshes))
-            _styles[style] = meshes = new PlayerFigure.StyleMeshes(PlayerRig.BuildMeshes(gl, style.Model!),
+        var key = (style, Mirrored: style.OneEye && look.EyewearSide == LookSide.Left);
+        if (!_styles.TryGetValue(key, out var meshes))
+            _styles[key] = meshes = new PlayerFigure.StyleMeshes(
+                key.Mirrored ? MirroredMeshes(style.Model!) : PlayerRig.BuildMeshes(gl, style.Model!),
                 style.UnderCap is { } low ? PlayerRig.BuildMesh(gl, low) : null);
         return meshes;
     }
+
+    // One-eyed eyewear hangs on the head, whose joint lies in the body's middle, so it mirrors about its own
+    private Dictionary<string, Mesh> MirroredMeshes(PlayerRig model) =>
+        model.Parts.ToDictionary(part => part.Key, part => PlayerRig.BuildTransformedMesh(gl, part.Value, Matrix4x4.CreateScale(-1f, 1f, 1f)));
 
     public void Dispose()
     {

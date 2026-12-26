@@ -7,7 +7,13 @@ public enum CharacterCategory
     FacialHair,
     Skin,
     Eyes,
+    Nose,
+    Mouth,
+    Ears,
+    Eyewear,
     Shirt,
+    Waist,
     Pants,
+    Socks,
     Shoes,
 }

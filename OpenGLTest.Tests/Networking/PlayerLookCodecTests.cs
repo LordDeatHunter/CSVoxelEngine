@@ -15,7 +15,8 @@ public sealed class PlayerLookCodecTests
 {
     private static readonly PlayerLook Dressed = PlayerLook.Default
         .With(LookSlot.Hair, "from_the_future").With(LookSlot.Beard, new string('x', PlayerLook.MaxStyleLength))
-        .With(LookColor.Skin, new Rgba(1, 2, 3)).With(LookColor.Shoes, new Rgba(255, 0, 128));
+        .With(LookColor.Skin, new Rgba(1, 2, 3)).With(LookColor.Shoes, new Rgba(255, 0, 128))
+        .With(LookColor.SocksAccent, new Rgba(7, 8, 9)).With(BodyType.Female).WithBust(PlayerLook.MaxBust).With(LookSide.Left);
 
     private static PacketReader ReaderOf(byte[] frame)
     {
@@ -75,6 +76,19 @@ public sealed class PlayerLookCodecTests
     public void AStyleLengthOutOfBoundsIsRefusedBeforeItIsRead(int length)
     {
         using var reader = ReaderOf(Frame(writer => writer.Write(length).Write((byte)'a')));
+
+        Assert.Throws<InvalidDataException>(() => PlayerLookCodec.Read(reader));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void ABodyABustOrASideOutOfRangeIsRefused(int fromTheEnd)
+    {
+        var frame = Frame(writer => PlayerLookCodec.Write(writer, Dressed));
+        frame[^fromTheEnd] = byte.MaxValue;
+        using var reader = ReaderOf(frame);
 
         Assert.Throws<InvalidDataException>(() => PlayerLookCodec.Read(reader));
     }
