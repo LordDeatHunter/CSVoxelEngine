@@ -106,7 +106,9 @@ script from the same constants.
 **Nothing is crafted from a molten metal's ingot.** An ingot is a storage form (cast in `mold_ingot`, melts back
 to the same ml) and no crafting recipe takes one (`MetalworksRecipeTests.NoCraftingRecipeTakesAnIngotOfAMoltenMetal`).
 Metal reaches an item by being cast (iron, never molten, by being forged on the anvil instead): the heads (pickaxe, axe, sword), the ring (`copper_ring`, `tin_ring`, `bronze_ring`,
-200 ml each, one `mold_ring` for all three metals) `copper_dagger` (`mold_dagger`, 200 ml) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines) and
+200 ml each, one `mold_ring` for all three metals), the daggers of the molten tool metals (`<metal>_dagger` in copper, tin,
+lead, bronze, silver and gold, cast whole in `mold_dagger`, 200 ml; the iron, vulcanite and magmasteel ones are forged whole of two
+pieces of their metal, steel's as `hot_steel_dagger`, which is quenched) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines) and
 `bronze_saw_blade` (`mold_saw`, bronze only, 300 ml, its silhouette `mold_saw.png` from `tools/generate-handsaw-sprites.py`;
 the `bronze_handsaw` is that blade + branch + 2 vines, no durability: it is set on a workbench, see "Workbench upgrades"). The ring doubles as the
 generic metal part for everything else made of copper, tin or bronze: the bronze armor (cap 5, tunic 8, pants 7, boots 4,
@@ -241,7 +243,8 @@ more blows to kill), two below falls in a few blows; a kit above is comfortable;
 its zone's kit. The armor sets total (pieces and set bonus) leather 12, lead 16, bronze 22, silver 27, iron 34, steel 44
 and magmasteel 58; the swords run tin 9, copper 11, lead 12, bronze 15, silver 18, iron 22, steel 27, vulcanite
 (`bleeding_edge`) 32, magmasteel 38, with the daggers flint 6, obsidian 7, crab claw 7.5 and copper 10 (a small step, a very
-small one, then metal's larger one, both a hit and a second: `ProgressionLadderTests`), the bows bow 10, webshot 12 and the antler bow (magmasteel tier) 22 for each of its two
+small one, then metal's larger one, both a hit and a second: `ProgressionLadderTests`) and the other metals' each under its own
+sword (gold 7, tin 8, lead 10.5, bronze 13, silver 16, iron 19, steel 23, vulcanite 28, magmasteel 33), the bows bow 10, webshot 12 and the antler bow (magmasteel tier) 22 for each of its two
 arrows, so a draw of it is worth an average magmasteel swing (`BowShotTests`), and every tier's pickaxe and axe clearing hardness
 at least 15% faster than the one below (an ore breaks in 1-3 s with the weakest pickaxe that mines it). Mobs scale on
 top of their base by depth (`CaveDifficulty`), hell layer (`LayerDifficulty`), sky zone (`SkyDifficulty`) and the
@@ -321,7 +324,7 @@ kind, `ContentRegistry.QuenchRecipes`, `QuenchInteraction`; flour is wetted into
 `content-blocks-items.md`). The steel tools are hafted like iron's
 (power 3.5, under vulcanite's 4), the `steel` set is between iron and magmasteel per piece, and nothing in the chain is
 looted (`SteelChainTests`, `ProgressionLadderTests`, `SmelteryWorldTests`). The bloom and tool head placeholders come from
-`tools/generate-progression-sprites.py`, the sword blades from `tools/generate-sword-sprites.py`. Not yet drawn: the furnace has no tuyere nozzles in its model and no lumps for
+`tools/generate-progression-sprites.py`, the sword blades from `tools/generate-blade-sprites.py`. Not yet drawn: the furnace has no tuyere nozzles in its model and no lumps for
 the packed blooms (its bars show them).
 
 **Vulcanite** is the tier above iron and steel, worked on the same anvil with no new mechanic. `vulcanite_ore` (hardness 60, above the
@@ -351,7 +354,7 @@ tunic immune to burning; see "Chain armor"), and into `magmasteel_sword_head`, `
 `_pickaxe_head`, hafted like iron's into `magmasteel_sword` and the axe and pickaxe (power 4, in the `pickaxe`/`axe` tags,
 faster than vulcanite's). `MagmasteelTierTests` (one loot-only metal forges every piece; each piece, the sword and the
 tools outclass iron's and vulcanite's). The ingot and tool placeholders come from `tools/generate-magmasteel-sprites.py`,
-the sword and its blade from `tools/generate-sword-sprites.py` (USER_TODO.md).
+the sword and its blade from `tools/generate-blade-sprites.py` (USER_TODO.md).
 
 **Frostburn and rimesteel** (the climate's cooling metal, see "Climate protection" in player-systems.md). `frostburn_ore`
 (`FrostburnGenerator`, Dynamic worlds only) lies only in stone under a taiga or frozen wasteland column, scarce under the
@@ -996,7 +999,7 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   more (it rolls its loot again).
 - **Scrape and salt** on the **fleshing beam** (`fleshing_beam`, a strapped log on splayed trestles, crafted from a log and planks), a work
   station with `{"tool": "knife", "recipes": "scrape"}`. Raw hides stack on it; a knife (`tags/knife.json`: the
-  `flint_knife`, crafted from flint and a branch, and the copper, obsidian and fang daggers, and the King Crab's `sharp_crab_claw`) scrapes the one recipe
+  `flint_knife`, crafted from flint and a branch, and the metal, obsidian and fang daggers, and the King Crab's `sharp_crab_claw`) scrapes the one recipe
   of its stack (`recipes/scrape/salted_hide.json`, and `salted_centipede_hide.json` in more strokes) in a few left-click strokes, with no pick (a knife's slice never claims a click on
   the station its tag works: `LeftClickAction` checks the station tool before the blades), and its `collectWith: item/salt` keeps the scraped hide on the
   beam until a right-click with **salt** takes it off as a `salted_hide` (or `salted_centipede_hide`), one salt a hide.

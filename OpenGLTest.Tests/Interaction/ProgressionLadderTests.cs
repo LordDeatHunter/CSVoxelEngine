@@ -76,6 +76,24 @@ public sealed class ProgressionLadderTests
     }
 
     [Fact]
+    public void EachMetalsDaggerOutranksTheOneBelowItAndHitsLighterThanItsOwnSword()
+    {
+        string[] ladder = [.. Ladder, "vulcanite", "magmasteel"];
+        for (var i = 1; i < ladder.Length; i++)
+            Assert.True(WeaponPace.AverageHit(ItemOf($"{ladder[i]}_dagger")) > WeaponPace.AverageHit(ItemOf($"{ladder[i - 1]}_dagger")),
+                $"{ladder[i]} dagger over {ladder[i - 1]}");
+
+        foreach (var metal in ladder.Append("gold"))
+        {
+            var dagger = ItemOf($"{metal}_dagger");
+            var sword = ItemOf(metal == "vulcanite" ? "bleeding_edge" : $"{metal}_sword");
+            Assert.True(WeaponPace.AverageHit(dagger) < WeaponPace.AverageHit(sword), $"{metal} dagger under its sword");
+            Assert.True(Combat.ReachOf(dagger) < Combat.ReachOf(sword), $"{metal} dagger reaches short of its sword");
+            Assert.True(ContentRegistry.IsInTag("knife", dagger.Id), $"{metal} dagger works as a knife");
+        }
+    }
+
+    [Fact]
     public void EachArmorSetOutranksTheOneBelowIt()
     {
         for (var i = 1; i < ArmorLadder.Length; i++)

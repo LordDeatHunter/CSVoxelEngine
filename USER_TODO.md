@@ -237,14 +237,16 @@ transparency around the shape.
 - [ ] **Tin tools** — `tin_axe.png`, `tin_pickaxe.png`, 32x32. Keep the tool-family silhouettes so tin reads
   as the same tools in a weaker metal.
 
-### Large swords
+### Large swords and daggers
 
-Made by `tools/generate-sword-sprites.py` (blade and hilt picked by the user from drafts): one drawing in a ramp per metal,
-42x42, the swords' own canvas. Re-running overwrites them (`--check` compares), so drop a metal from the script with its
+Made by `tools/generate-blade-sprites.py` (blade and hilt picked by the user from drafts): one drawing in a ramp per metal,
+the swords 42x42 (their own canvas), the daggers 32x32. Re-running overwrites them (`--check` compares), so drop a metal from the script with its
 replacement.
 
 - [ ] **Swords and blades** — `<metal>_sword.png` and `<metal>_sword_head.png` for iron, steel, tin, lead, silver, gold,
   bronze and magmasteel, and `hot_steel_sword_head.png`. Keep the blade alone the same blade as the sword's.
+- [ ] **Metal daggers** — `<metal>_dagger.png` for copper, tin, lead, bronze, silver, gold, iron, steel, vulcanite and
+  magmasteel, and `hot_steel_dagger.png` (glowing to the end of its grip). One shape, so they read as one family.
 
 ### Vulcanite (the heads and the sword)
 

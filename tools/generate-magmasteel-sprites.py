@@ -1,7 +1,7 @@
 """Deterministic generator of the magmasteel item sprites (placeholder art, listed in USER_TODO.md).
 
 Writes, under OpenGLTest/assets/textures/items, one magmasteel_<piece>.png per iron sprite in SPRITES: the ingot, the
-axe and pickaxe and their heads (generate-sword-sprites.py draws the sword). Each is a palette swap of its iron sprite, never noise:
+axe and pickaxe and their heads (generate-blade-sprites.py draws the sword). Each is a palette swap of its iron sprite, never noise:
 the iron's cool gray metal pixels (blue at or over red) are repainted with the six fixed magmasteel shades below
 (black volcanic steel rising to an ember glow), picked by the source shade's luminance rank, and every other pixel
 (a wooden haft, the transparent border) is kept as it is. The PNG reader, writer and recolor are the vulcanite

@@ -1,5 +1,5 @@
 {
-  // Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  // Placeholder sprite (tools/generate-blade-sprites.py, USER_TODO.md).
   "name": "Silver Sword",
   "texture": "assets/textures/items/silver_sword.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.8 },

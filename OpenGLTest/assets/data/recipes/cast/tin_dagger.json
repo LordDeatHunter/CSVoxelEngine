@@ -1,0 +1,10 @@
+{
+  // Pouring molten tin into a fired dagger mold; the cast melts back into the same 200 ml
+  // (recipes/melt/tin_dagger.json).
+  "mold": "block/fired_mold_dagger",
+  "fluid": "tin",
+  "amountMl": 200,
+  "coolSeconds": 2,
+  "result": "item/tin_dagger",
+  "count": 1
+}

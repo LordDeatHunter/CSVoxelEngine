@@ -1,0 +1,10 @@
+{
+  // Pouring molten silver into a fired dagger mold; the cast melts back into the same 200 ml
+  // (recipes/melt/silver_dagger.json).
+  "mold": "block/fired_mold_dagger",
+  "fluid": "silver",
+  "amountMl": 200,
+  "coolSeconds": 2,
+  "result": "item/silver_dagger",
+  "count": 1
+}

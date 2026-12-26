@@ -1,23 +1,23 @@
-"""Draws the large swords' item sprites and their unhafted blades (42x42): iron, steel, tin, lead, silver, gold, bronze and
-magmasteel, plus the hot steel blade. Hand-placed shapes, no noise and no source sprite (listed in USER_TODO.md).
+"""Draws the metal blades' item sprites: the large swords and their unhafted blades (42x42) in iron, steel, tin, lead, silver,
+gold, bronze and magmasteel, the daggers (32x32) in those, copper and vulcanite, and the hot steel blade and dagger.
+Hand-placed shapes, no noise and no source sprite (listed in USER_TODO.md).
 
-One drawing in every metal: a dark iron guard and pommel, a leather grip, the metal's own gem, and a blade shaded as a
+One drawing in every metal: a dark iron guard and pommel, a leather grip, the metal's own gem (a dagger's plain guard is of its
+metal, and one still hot glows to the end of its grip), and a blade shaded as a
 flattened diamond, a bright ridge down the middle with a lit face over it and a shaded one under it, crossed by slanted
 glints that swap from bright to dark at the ridge, as reflections do on two faces that lean apart. The blade alone is the
 sword's, moved, so forging one and hafting it shows the same piece of metal. The copper and cinder swords and the Bleeding
-Edge are drawings of their own and are not written.
+Edge are drawings of their own and are not written, nor are the daggers of bone, claw and stone.
 
 Run from the repo root:
-    python -I tools/generate-sword-sprites.py           (writes the sprites)
-    python -I tools/generate-sword-sprites.py --check   (exit 1 if any file differs)
+    python -I tools/generate-blade-sprites.py           (writes the sprites)
+    python -I tools/generate-blade-sprites.py --check   (exit 1 if any file differs)
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import progression_art_common as art  # noqa: E402
-
-SIZE = 42
 
 # Seven shades a metal, darkest first: two for the outline, five for the faces
 METALS = {
@@ -29,10 +29,12 @@ METALS = {
     "silver": "4a4f5e 737a8a 9aa2b0 bcc3cd d8dde5 eceff4 ffffff",
     "gold": "5e3a0c 8f5f12 bd861c dcaa28 f0c840 fae27a fff6b8",
     "bronze": "311309 55300f 7f541e a57029 c98d3d e3b061 f5d48c",
+    "copper": "3f0d08 731c08 9f3a10 c65c1c e8803a f7a65c ffd49a",
+    "vulcanite": "290f22 501838 762438 a02a3f c94149 ed6b5e ffb08e",
     "magmasteel": "241318 4e1c1e 802e1c b0431f d9661f f79a3c ffe0a0",
 }
 
-# The stone set in each sword's guard; a metal without one has no sword here, only a blade
+# The stone set in each sword's guard; a metal without one has no sword here
 GEMS = {
     "iron": "253a5e 3c5e8b 4f8fba 73bed3",
     "steel": "282e38 444e5c 687484 929eae",
@@ -43,6 +45,9 @@ GEMS = {
     "bronze": "253a5e 3c5e8b 9a6826 bb8536",
     "magmasteel": "181014 2e1a1c 4e221e 802e1c",
 }
+
+# The metals whose sword is drawn elsewhere, so only their dagger is written
+DAGGER_ONLY = ("copper", "vulcanite")
 
 # 0-5 the guard's and pommel's dark iron, a-e the leather grip
 HILT = art.keyed("012345abcde", "20232a 333841 4a515b 666e77 858d93 a9afb0 2b1a1b 46291f 68402b 8c5c3a ae7f52")
@@ -138,38 +143,87 @@ BLADE = (
     "..........................................",
 )
 
-# The blade sprite's blade lies this far left of and below the sword's
-BLADE_LEFT, BLADE_DOWN = 7, 6
+# A-G the metal's own shades, for the guard
+DAGGER = (
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    ".......................####.....",
+    "......................#####.....",
+    ".....................######.....",
+    "....................#######.....",
+    "...................#######......",
+    "..................#######.......",
+    ".................#######........",
+    "................#######.........",
+    ".........AAAA..#######..........",
+    ".........ABBBAAB#####...........",
+    "..........ABEDABB###............",
+    "...........ADDEABB#.............",
+    "...........aaBDEAA..............",
+    "...........abaBDDA..............",
+    "..........accbaDEBA.............",
+    ".........acdcaaABBA.............",
+    ".......aacdca...ABA.............",
+    ".......abcca.....AA.............",
+    ".......abba.....................",
+    "........aaa.....................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+)
+
+# Where a map's blade lies: a texel is x - y + the first along it and x + y - the second across it. The blade alone keeps the
+# sword's own count, so both are shaded alike
+SWORD_AXIS = (41, 41)
+BLADE_AXIS = (54, 40)
+DAGGER_AXIS = (31, 31)
+
+# Where the glints cross a blade, as (middle, reach) along it: bright and dark on the lit face, bright and dark on the shaded
+# one; then how far out its ground edges start
+SWORD_GLINTS = (((42, 4), (70, 4)), ((54, 5),), ((56, 5),), ((43, 4), (71, 4)), 3)
+DAGGER_GLINTS = (((38, 3), (54, 3)), ((46, 3),), ((46, 3),), ((38, 3), (54, 3)), 2)
 
 
-def glint(at, middle, reach):
-    return abs(at - middle) <= reach
+def crossed(at, glints):
+    return any(abs(at - middle) <= reach for middle, reach in glints)
 
 
-def face_shade(along, across):
+def face_shade(along, across, glints):
     """The shade of a blade texel off its outline: along runs from the pommel to the point, across from the ridge (0)
     out to either edge, negative on the lit side."""
     if across == 0:
         return 6
+    lit_bright, lit_dark, shaded_bright, shaded_dark, edge = glints
     at = along + 1.5 * across
     if across < 0:
-        shade = 5 if across <= -3 else 4
-        return shade + (1 if glint(at, 42, 4) or glint(at, 70, 4) else -1 if glint(at, 54, 5) else 0)
-    shade = 3 if across >= 3 else 2
-    return shade + (1 if glint(at, 56, 5) else -1 if glint(at, 43, 4) or glint(at, 71, 4) else 0)
+        shade, bright, dark = 5 if across <= -edge else 4, lit_bright, lit_dark
+    else:
+        shade, bright, dark = 3 if across >= edge else 2, shaded_bright, shaded_dark
+    return shade + (1 if crossed(at, bright) else -1 if crossed(at, dark) else 0)
 
 
-def draw(rows, metal, left=0, down=0):
-    """Paints a map in one metal; its blade is shaded as the sword's texel left and down of where it lies."""
+def draw(rows, metal, axis, glints):
+    """Paints a map in one metal, its blade shaded along its axis."""
+    size = len(rows)
     shades = art.ramp(METALS[metal])
     swatches = dict(HILT)
+    swatches.update(zip("ABCDEFG", shades))
+    if metal.startswith("hot_"):
+        swatches.update(zip("abcde", shades))
     if metal in GEMS:
         swatches.update(art.keyed("ghij", GEMS[metal]))
 
     def filled(x, y):
-        return 0 <= x < SIZE and 0 <= y < SIZE and rows[y][x] != "."
+        return 0 <= x < size and 0 <= y < size and rows[y][x] != "."
 
-    image = art.paint([row.replace("#", ".") for row in rows], swatches, SIZE)
+    image = art.paint([row.replace("#", ".") for row in rows], swatches, size)
     px = image.load()
     for y, row in enumerate(rows):
         for x, key in enumerate(row):
@@ -180,18 +234,24 @@ def draw(rows, metal, left=0, down=0):
             elif not (filled(x - 1, y) and filled(x, y - 1)):
                 shade = 1
             else:
-                sx, sy = x + left, y - down
-                shade = face_shade(sx + SIZE - 1 - sy, sx + sy - (SIZE - 1))
+                shade = max(1, min(6, face_shade(x - y + axis[0], x + y - axis[1], glints)))
             px[x, y] = shades[shade]
     return image
 
 
 def outputs():
     result = []
+
+    def add(name, image):
+        result.append((os.path.join(art.ITEMS, name + ".png"), image))
+
     for metal in METALS:
-        result.append((os.path.join(art.ITEMS, metal + "_sword_head.png"), draw(BLADE, metal, BLADE_LEFT, BLADE_DOWN)))
+        add(metal + "_dagger", draw(DAGGER, metal, DAGGER_AXIS, DAGGER_GLINTS))
+        if metal in DAGGER_ONLY:
+            continue
+        add(metal + "_sword_head", draw(BLADE, metal, BLADE_AXIS, SWORD_GLINTS))
         if metal in GEMS:
-            result.append((os.path.join(art.ITEMS, metal + "_sword.png"), draw(SWORD, metal)))
+            add(metal + "_sword", draw(SWORD, metal, SWORD_AXIS, SWORD_GLINTS))
     return result
 
 

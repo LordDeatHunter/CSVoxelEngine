@@ -36,7 +36,7 @@ RAMPS = {
 SPRITES = ()
 
 # Every cast metal: ingot and ring; the tool metals also their heads and tools (the swords are drawn by
-# generate-sword-sprites.py)
+# generate-blade-sprites.py)
 for _metal in ("lead", "silver", "gold", "pewter", "sterling", "electrum"):
     SPRITES += (
         (ITEMS, _metal + "_ingot", ITEMS, "tin_ingot", "all", _metal),

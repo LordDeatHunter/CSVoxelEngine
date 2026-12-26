@@ -1,6 +1,7 @@
 {
   // Copper Dagger: the melee skeletons' weapon (the skeleton warrior holds it, its entity file's held); a 5% drop from the
-  // warrior. A quick two-phase slice, lighter than the copper sword. Sprite is committed art.
+  // warrior. A quick two-phase slice, lighter than the copper sword. Placeholder sprite from
+  // tools/generate-blade-sprites.py (USER_TODO.md).
   "name": "Copper Dagger",
   "texture": "assets/textures/items/copper_dagger.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.4 },

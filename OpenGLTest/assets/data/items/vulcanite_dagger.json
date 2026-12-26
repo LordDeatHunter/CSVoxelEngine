@@ -1,0 +1,13 @@
+{
+  // Vulcanite Dagger: hammered out whole on the anvil (recipes/forge/vulcanite_dagger.json). A quick two-phase slice,
+  // lighter than its metal's sword. Placeholder sprite from tools/generate-blade-sprites.py (USER_TODO.md).
+  "name": "Vulcanite Dagger",
+  "texture": "assets/textures/items/vulcanite_dagger.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.4 },
+  "blade": { "grip": [10.5, 20.5] },
+  "attack": "slice",
+  "reach": 5,
+  "swingSeconds": 0.52,
+  "trail": { "color": [255, 120, 80] },
+  "entityDamage": 28
+}

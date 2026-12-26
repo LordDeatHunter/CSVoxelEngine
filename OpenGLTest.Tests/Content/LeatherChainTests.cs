@@ -61,7 +61,9 @@ public sealed class LeatherChainTests
     [Fact]
     public void EveryDaggerWorksTheLeatherStationsBecauseTheKnifeTagTakesIt()
     {
-        var daggers = ItemRegistry.All.Where(i => i.Name.EndsWith("Dagger") || i.Name.EndsWith("Knife")).ToList();
+        // One still hot off the anvil is no blade yet
+        var daggers = ItemRegistry.All
+            .Where(i => i.Blade != null && (i.Name.EndsWith("Dagger") || i.Name.EndsWith("Knife"))).ToList();
         Assert.NotEmpty(daggers);
         foreach (var dagger in daggers)
             Assert.True(ContentRegistry.IsInTag("knife", dagger.Id), dagger.Name);
