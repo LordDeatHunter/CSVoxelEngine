@@ -594,7 +594,7 @@ desert column, none alive, room under the hard cap; a client judges the same rul
 It burrows **virtually**: it never edits a block, so the edit-path hooks, saves and the journal never see it; a segment under
 the sand surface is simply not exposed.
 
-- **Content.** `assets/data/entities/sandworm.json` (hp 1700, loot `sandworm`: half the time the `wormscale_tunic`
+- **Content.** `assets/data/entities/sandworm.json` (hp 1450, loot `sandworm`: half the time the `wormscale_tunic`
   (chest armor a step over iron's, immune to slowness), plus always the fangs the `fang_dagger` (a slice that leaves
   venom) is crafted from, which nothing else in the game drops (`ChampionLootTests`),
   sandstone and a chance of the magnet charm) and its Blockbench project
