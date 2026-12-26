@@ -759,7 +759,7 @@ leaves); how strongly each glows is the block's `emissive` JSON.
   A sculpted, rounder foot with drips and rock plates of its own would read better than stepped squares.
 - [ ] **Breaking deck tiles** — `blocks/cracking_basalt.png`, `blocks/breaking_basalt.png` and
   `blocks_emissive/breaking_basalt.png`: the cobbled basalt tile with drawn cracks (dull red, then wide and glowing), by
-  `tools/generate-breaking-basalt-art.py`.
+  `tools/generate-breaking-basalt-art.py`. The ribs' half blocks (`cracking_basalt_slab`, `breaking_basalt_slab`) use them too.
 - [ ] **Magma Elemental fight clips** — `magma_elemental.bbmodel`'s `under`, `entrance`, `emerge`, `submerge`, `slam_r/l`,
   `crush`, `sweep_r/l`, `smash`, `surge`, `erupt`, `spit`, `lance`, `barrage`, `geyser`, `slump`, `spent`, `enrage` and `death` are keyed by
   `tools/generate-magma-elemental-clips.py` (never re-run it over hand-edited clips: it replaces them by name). Each

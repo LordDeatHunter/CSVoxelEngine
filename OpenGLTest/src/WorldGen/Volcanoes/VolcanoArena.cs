@@ -14,7 +14,9 @@ namespace VoxelEngine.WorldGen.Volcanoes;
 /// cardinals from the core out to the gallery (the first to the gate in the wall, <see cref="VolcanoHalls"/>, the one
 /// opposite to the locked chest), each a span with a wing along either side. The core and the spans never break
 /// (brick); the outer ring's eighths and the wings are the breakable pieces (<see cref="PieceAt"/>: cobbled basalt),
-/// and nothing that matters stands on one. The spans' chains run on down through a hatch in the deck to just over the
+/// and nothing that matters stands on one. Beside every bay the boss rises in, a few ribs (<see cref="VolcanoRib"/>) stick
+/// out from those pieces over the lake: single half slabs with open lava between them, never a rim. The spans' chains run on
+/// down through a hatch in the deck to just over the
 /// lava, and the core (which lies under the shaft's open void, so no roof is over it) carries eight gallows whose chain
 /// drops through a hatch the same way: a body in the lake climbs back up. The shore has a stair up to the gallery
 /// either side of every span. Light comes from above and from the rims, since the deck shades its own top from the
@@ -39,8 +41,14 @@ internal static class VolcanoArena
     /// <summary>How many breakable pieces the deck has: the outer ring's eighths first, then the wings.</summary>
     internal const int BreakablePieces = RingPieces + WingPieces;
 
+    /// <summary>How many of the breakable pieces are eighths of the outer ring; the wings, two to a walk, follow.</summary>
+    internal const int RingPieces = 8;
+
     private const int Deck = DeckLevel - 1;
-    private const int RingPieces = 8, WingPieces = 8;
+    /// <summary>How many bays of the lake the boss may rise in (<see cref="Bay"/>).</summary>
+    internal const int Bays = 8;
+
+    private const int WingPieces = 8;
     private const int Well = WorldGenerationConfig.VolcanoArenaWellRadius;
     private const int Core = WorldGenerationConfig.VolcanoArenaCoreRadius;
     private const int Rim = WorldGenerationConfig.VolcanoArenaDeckRadius;
@@ -70,11 +78,22 @@ internal static class VolcanoArena
 
     // Where the chains from the roof run through a span, as blocks out along the entrance's walk, repeated on all four:
     // the first just clear of the shaft's void overhead
-    private static readonly int[] Hatches = [WorldGenerationConfig.VolcanoShaftVoidRadius + 1, 20, 27];
+    private static readonly int[] Hatches = [WorldGenerationConfig.VolcanoShaftVoidRadius + 1, 18, 27];
 
-    // The chains that hang just off the outer ring's rim, over the lake, down to the lava: a way up onto the ring while
-    // it stands, and a brazier over its edge. Two to a quarter, between a walk and the diagonal
-    private static readonly (int Along, int Across)[] RimChains = [(Rim, 6), (6, Rim)];
+    // The chains that hang just off the deck's breakable pieces, over the lake, down to the lava: a way up while the piece
+    // stands, and a brazier over its edge. To a quarter two off the outer ring's rim, either side of the diagonal, and one
+    // off each wing's far part: round the bays, but not between a boss risen in one and the deck its arms swing over
+    private static readonly (int Along, int Across)[] LakeChains = [(12, 10), (10, 12), (25, WalkHalf + 1), (25, -WalkHalf - 1)];
+
+    // The ribs of one walk's two sides, repeated on all four: one off a wing sticks out from it a line's blocks out along
+    // the walk, one off the outer ring runs outward beside the walk, a line's blocks off it. The two sides differ, so they
+    // look broken off rather than built. A ring rib's line is one where the round edge runs straight, and each leaves
+    // open lava either side of it and round the body in the bay
+    private static readonly (bool OffRing, int Line, int Side, int Length)[] RibLines =
+    [
+        (false, 17, 1, 1), (false, 21, 1, 2), (true, 8, 1, 2),
+        (false, 19, -1, 1), (false, 22, -1, 2), (true, 6, -1, 1)
+    ];
 
     private static readonly (int Along, int Across)[] Pylons = [(Shore + 2, RampNear - 2), (Shore + 2, 2 - RampNear), (27, 27)];
 
@@ -86,8 +105,28 @@ internal static class VolcanoArena
         (39, 0), (36, 14), (14, 36), (33, 20), (20, 33), (44, 0), (41, 16), (16, 41), (31, 31)
     ];
 
-    // Built last: it reads the tables above
+    // Built last: they read the tables above
+    private static readonly VolcanoRib[] RibList = BuildRibs();
     private static readonly Column[] Plan = BuildPlan();
+
+    /// <summary>The deck's ribs, in the entrance's frame.</summary>
+    internal static IReadOnlyList<VolcanoRib> Ribs => RibList;
+
+    private static VolcanoRib[] BuildRibs()
+    {
+        var ribs = new List<VolcanoRib>();
+        for (var quarter = 0; quarter < 4; quarter++)
+        foreach (var (offRing, line, side, length) in RibLines)
+        {
+            var (a, b) = offRing
+                ? Turn(PixelCircle.HalfWidth(Rim, line) + 1, side * line, quarter)
+                : Turn(line, side * (WalkHalf + 1), quarter);
+            var (outA, outB) = offRing ? Turn(1, 0, quarter) : Turn(0, side, quarter);
+            ZoneOf(a - outA, b - outB, out var piece);
+            ribs.Add(new VolcanoRib(piece, a, b, outA, outB, length));
+        }
+        return ribs.ToArray();
+    }
 
     private static Column[] BuildPlan()
     {
@@ -98,10 +137,17 @@ internal static class VolcanoArena
             var zone = ZoneOf(a, b, out var piece);
             plan[Index(a, b)] = new Column(zone, (sbyte)piece, (byte)Surface2Of(zone, a, b), Fitting.None);
         }
+        foreach (var rib in RibList)
+            for (var i = 0; i < rib.Length; i++)
+            {
+                var (a, b) = rib.Cell(i);
+                plan[Index(a, b)] = new Column(VolcanoArenaZone.Rib, (sbyte)rib.Piece,
+                    (byte)Surface2Of(VolcanoArenaZone.Rib, a, b), Fitting.None);
+            }
         for (var quarter = 0; quarter < 4; quarter++)
         {
             foreach (var along in Hatches) Fit(plan, quarter, along, 0, Fitting.Hatch);
-            foreach (var (along, across) in RimChains) Fit(plan, quarter, along, across, Fitting.Hatch);
+            foreach (var (along, across) in LakeChains) Fit(plan, quarter, along, across, Fitting.Hatch);
             foreach (var (along, across) in Pylons) Fit(plan, quarter, along, across, Fitting.Pylon);
             foreach (var (along, across) in Lamps) Fit(plan, quarter, along, across, Fitting.Lamp);
             // The outer ring hangs on a chain on each diagonal; the core's gallows stand between the walks, one at
@@ -176,6 +222,7 @@ internal static class VolcanoArena
     private static int Surface2Of(VolcanoArenaZone zone, int a, int b) => zone switch
     {
         VolcanoArenaZone.Lava or VolcanoArenaZone.Shore => 2 * LavaTop,
+        VolcanoArenaZone.Rib => 2 * DeckLevel - 1,
         VolcanoArenaZone.Ramp => 2 * LavaTop + Math.Max(Math.Abs(a), Math.Abs(b)) - RampFoot + 1,
         _ => 2 * DeckLevel
     };
@@ -185,6 +232,12 @@ internal static class VolcanoArena
         var (fx, fz) = VolcanoLayout.Forward(site);
         return ((int)Math.Clamp(dx * fx + dz * fz, -Extent - 1, Extent + 1),
             (int)Math.Clamp(dz * fx - dx * fz, -Extent - 1, Extent + 1));
+    }
+
+    private static (int X, int Z) LocalToCell(VolcanoSite site, int a, int b)
+    {
+        var (fx, fz) = VolcanoLayout.Forward(site);
+        return (site.Deep.AxisX + a * fx - b * fz, site.Deep.AxisZ + a * fz + b * fx);
     }
 
     private static Column ColumnOver(VolcanoSite site, double dx, double dz)
@@ -230,6 +283,9 @@ internal static class VolcanoArena
             case VolcanoArenaZone.Ring or VolcanoArenaZone.Wing:
                 if (y == Deck) return VolcanoCell.Cracked;
                 break;
+            case VolcanoArenaZone.Rib:
+                if (y == Deck) return VolcanoCell.Slab;
+                break;
             case VolcanoArenaZone.Gallery:
                 return y < Deck ? VolcanoCell.Lining : y == Deck ? VolcanoCell.Paving : VolcanoCell.Air;
             case VolcanoArenaZone.Ramp:
@@ -246,11 +302,12 @@ internal static class VolcanoArena
     internal static VolcanoArenaZone ZoneAt(VolcanoSite site, double dx, double dz) => ColumnOver(site, dx, dz).Zone;
 
     /// <summary>The height a body stands at over an axis-relative point: the deck's and the gallery's
-    /// (<see cref="DeckLevel"/>), a stair's step, the shore's, or the lava's top (<see cref="LavaTop"/>) over open lava.</summary>
+    /// (<see cref="DeckLevel"/>), a rib's half a block under it, a stair's step, the shore's, or the lava's
+    /// top (<see cref="LavaTop"/>) over open lava.</summary>
     internal static double GroundHeight(VolcanoSite site, double dx, double dz) => ColumnOver(site, dx, dz).Surface2 * 0.5;
 
-    /// <summary>How far an axis-relative point lies from the nearest footing (the deck as built, whole, or the rock
-    /// round the lake); negative on footing, by how far inside its edge.</summary>
+    /// <summary>How far an axis-relative point lies from the nearest footing (the deck as built, whole, with its ribs, or
+    /// the rock round the lake); negative on footing, by how far inside its edge.</summary>
     internal static double FootingDistance(VolcanoSite site, double dx, double dz)
     {
         var r = Math.Sqrt(dx * dx + dz * dz);
@@ -259,7 +316,34 @@ internal static class VolcanoArena
         // The walks: the same on all four, so fold the point onto the first
         var along = Math.Max(Math.Abs(dx), Math.Abs(dz));
         var across = Math.Min(Math.Abs(dx), Math.Abs(dz));
-        return Math.Min(nearest, Math.Max(across - (WalkHalf + 0.5), Well + 0.5 - along));
+        nearest = Math.Min(nearest, Math.Max(across - (WalkHalf + 0.5), Well + 0.5 - along));
+        var (fx, fz) = VolcanoLayout.Forward(site);
+        foreach (var rib in RibList) nearest = Math.Min(nearest, rib.Distance(dx * fx + dz * fz, dz * fx - dx * fz));
+        return nearest;
+    }
+
+    /// <summary>The rib a point of the entrance's frame lies on, if any.</summary>
+    internal static bool TryRib(double a, double b, out VolcanoRib rib)
+    {
+        foreach (var candidate in RibList)
+        {
+            if (candidate.Distance(a, b) > 0) continue;
+            rib = candidate;
+            return true;
+        }
+        rib = default;
+        return false;
+    }
+
+    /// <summary>The cell the rib cell over (<paramref name="x"/>, <paramref name="z"/>) hangs on: the next one in toward
+    /// the deck, in the same layer; false for a column that is no rib's.</summary>
+    internal static bool TryRibRoot(VolcanoSite site, int x, int z, out (int X, int Z) root)
+    {
+        var (a, b) = CellToLocal(site, (long)x - site.Deep.AxisX, (long)z - site.Deep.AxisZ);
+        root = default;
+        if (!TryRib(a, b, out var rib)) return false;
+        root = LocalToCell(site, a - rib.OutA, b - rib.OutB);
+        return true;
     }
 
     /// <summary>Whether an axis-relative point lies over open lava with <paramref name="clearance"/> blocks of it all
@@ -268,20 +352,34 @@ internal static class VolcanoArena
         FootingDistance(site, dx, dz) >= clearance;
 
     /// <summary>Where the boss may rise, axis-relative: the well first (where it sleeps), then the eight bays of the
-    /// lake round from the entrance, each open to the roof between a walk and a diagonal, with the outer ring, a wing
-    /// and the shore in reach.</summary>
+    /// lake round from the entrance (<see cref="Bay"/>).</summary>
     internal static IReadOnlyList<(double X, double Z)> RisingSpots(VolcanoSite site)
     {
         var (fx, fz) = VolcanoLayout.Forward(site);
         var spots = new List<(double, double)> { (0, 0) };
-        for (var eighth = 0; eighth < 8; eighth++)
+        for (var bay = 0; bay < Bays; bay++)
         {
-            var (sin, cos) = Math.SinCos((eighth + 0.5) * Math.PI / 4);
-            var a = WorldGenerationConfig.VolcanoArenaBayRadius * cos;
-            var b = WorldGenerationConfig.VolcanoArenaBayRadius * sin;
+            var (a, b) = Bay(bay);
             spots.Add((a * fx - b * fz, a * fz + b * fx));
         }
         return spots;
+    }
+
+    /// <summary>The middle of a bay of the lake, in the entrance's frame, counted round from the entrance's walk: two to a
+    /// walk, one either side of it, open to the roof and near enough to the outer ring, a wing and their ribs for a
+    /// fighter on any of them to strike the body and be struck.</summary>
+    internal static (double A, double B) Bay(int bay)
+    {
+        // Odd bays lie on the near side of the next walk
+        const double along = WorldGenerationConfig.VolcanoArenaBayAlong, across = WorldGenerationConfig.VolcanoArenaBayAcross;
+        var (a, b) = (bay & 1) == 0 ? (along, across) : (across, along);
+        return ((bay >> 1) & 3) switch
+        {
+            0 => (a, b),
+            1 => (-b, a),
+            2 => (-a, -b),
+            _ => (b, -a)
+        };
     }
 
     /// <summary>The cell of the well's middle, in the lava's surface layer: where the boss sleeps and rises first.</summary>
@@ -300,7 +398,7 @@ internal static class VolcanoArena
         && PixelCircle.Contains(WorldGenerationConfig.VolcanoChamberRadius - 1, (long)x - site.Deep.AxisX, (long)z - site.Deep.AxisZ);
 
     /// <summary>The breakable piece a cell belongs to (0 to <see cref="BreakablePieces"/> - 1), or -1: only the deck's
-    /// own layer of a ring eighth or a wing is one.</summary>
+    /// own layer of a ring eighth or a wing, and of the ribs on them, is one.</summary>
     internal static int PieceAt(VolcanoSite site, int x, int y, int z)
     {
         if (!site.Deep.Exists || y != Deck) return -1;
@@ -308,20 +406,32 @@ internal static class VolcanoArena
         return ColumnAt(a, b).Piece;
     }
 
-    /// <summary>Every cell of a breakable piece: one block of the deck's layer each, as generated
+    /// <summary>Every cell of a breakable piece, its ribs' last and from the deck outward: one block of the deck's
+    /// layer each, as generated
     /// (<see cref="VolcanoStamp.OriginalAt"/> gives a cell's block and state back).</summary>
     internal static List<(int X, int Y, int Z)> PieceCells(VolcanoSite site, int piece)
     {
         var cells = new List<(int, int, int)>();
         if (!site.Deep.Exists || piece < 0) return cells;
-        var (fx, fz) = VolcanoLayout.Forward(site);
         for (var a = -Extent; a <= Extent; a++)
         for (var b = -Extent; b <= Extent; b++)
         {
-            if (Plan[Index(a, b)].Piece != piece) continue;
-            cells.Add((site.Deep.AxisX + a * fx - b * fz, Deck, site.Deep.AxisZ + a * fz + b * fx));
+            var column = Plan[Index(a, b)];
+            if (column.Piece == piece && column.Zone != VolcanoArenaZone.Rib) Add(a, b);
         }
+        foreach (var rib in RibList)
+            for (var i = 0; rib.Piece == piece && i < rib.Length; i++)
+            {
+                var (a, b) = rib.Cell(i);
+                Add(a, b);
+            }
         return cells;
+
+        void Add(int a, int b)
+        {
+            var (x, z) = LocalToCell(site, a, b);
+            cells.Add((x, Deck, z));
+        }
     }
 
     /// <summary>A breakable piece's name: "ring-0" to "ring-7", the outer ring's eighths round from the entrance's

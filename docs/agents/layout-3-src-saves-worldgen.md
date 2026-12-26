@@ -906,8 +906,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         VolcanoRooms.cs        # each floor's chests (facing, tier, the heart chest) and guard posts
         VolcanoStairwell.cs    # the square half-step stairwells between floors
         VolcanoArena.cs        # the boss arena: lake, shore, gallery, the hanging deck's core, ring, spans and wings, the
-                               #   breakable pieces, chains and gallows, rising spots, footing and ground queries
-        VolcanoArenaZone.cs    # what a column of the arena is: lava, core, span, ring, wing, shore, ramp, gallery
+                               #   breakable pieces and their ribs, chains and gallows, rising spots, footing and ground queries
+        VolcanoArenaZone.cs    # what a column of the arena is: lava, core, span, ring, wing, rib, shore, ramp, gallery
+        VolcanoRib.cs          # one rib: the piece it hangs on, its cells and the distance to it
         VolcanoCell.cs         # what an owned cell is stamped as: rock kinds, lava, air, chest, slab, wall, lights, chain
         VolcanoStamp.cs        # normal/probe post-strata owned volume writes and state reset
       Pyramids/                # the desert pyramids (see "Desert pyramids" in layers-and-structures.md); namespace

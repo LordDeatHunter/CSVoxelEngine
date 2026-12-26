@@ -316,8 +316,12 @@ shardling's cast with a wider wind-up to clear its hood.
     the deck's round part a point is on, the breakable piece over a point, the ground height there and where a
     boulder leaves the wall. Outside any volcano (a scenario's or DevStudio's spawn) it is the same plan laid flat
     round the body (`Flat`). The body stands on its foot `StandRise` (the deck's rise) over the lava its feet are in
-    (`MagmaElemental.PoseParts`), so its arms work at the deck's level; from the well the core ring is in its arms'
-    reach, from a bay hardly anything is, so there it plays its ranged set.
+    (`MagmaElemental.PoseParts`), so its arms work at the deck's level. In a bay it stands in the corner between a walk
+    and the outer ring (`VolcanoArenaBayAlong`/`Across`), near enough that a sword reaches it from the edge of either
+    and its arms reach some way in over both; its trunk is clear of the deck and the chains, its hands do rest on the
+    deck. The deck's **ribs** (`Ribs`, see `biomes.md`: single half slabs jutting out over the lava) are the closest
+    place to hit it from and the easiest to be thrown off. A rib is footing at its own height, half a block under the
+    deck, and part of the breakable piece it grows from.
   - **The fight** (`MagmaFight`, authoritative only, built on the body's first frame and ticked by
     `CaveMobManager.RunFight` against every target): a loop with a beat. It sleeps in the opening until a fighter comes
     within `WakeRadius`, makes its **entrance** (shielded), then: rise at a station, play a **phrase**
@@ -332,14 +336,17 @@ shardling's cast with a wider wind-up to clear its hood.
     the most fighters, gallery to the deck's rim in segments, from phase 2 the opposite walk too: jump it, or leave the
     walk for the ring or the gallery), **erupt** (the eight sectors of the deck's round part, core and outer ring,
     bursting in order from the focus' own, the way round alternating: walk ahead of it or step out onto a walk;
-    `MagmaGroundAttacks` lays both, on disjoint ground), **spit** (three bombs lobbed at the far fighters in turn) and phase 3's **cataclysm** (the
+    `MagmaGroundAttacks` lays both, on disjoint ground; a rib gets its own mark with its piece's attack, a wing's a
+    short surge from its tip that throws back onto the walk, a ring eighth's a wedge that bursts with its sector), **spit** (three bombs lobbed at the far fighters in turn) and phase 3's **cataclysm** (the
     eruption and the surge together, on disjoint ground). **Standing off is no shelter** (the ranged set,
     `MagmaRanged`, aimed at the fighters farthest off, in every phase's book): the **lance** (a jet along a strip from
     the body to the wall, as tall as the chamber, three in a fan in phase 3: step aside), the **barrage** (five bombs
     in a row along the line to the target, from short of it to past it: step aside, not back) and the **geysers**
     (three to five bursts, a disc under each of the three farthest fighters where they stand at that moment: keep
     moving). A bomb or a geyser aimed at a fighter lands at that fighter's own height (`MagmaRanged.GroundUnder`), so
-    a ledge or a tower of placed blocks is no cover, and none of the three asks for a line of sight. A close attack
+    a ledge or a tower of placed blocks is no cover, and none of the three asks for a line of sight. The close blows'
+    and the lance's marks lie at the ground height of the fighter they are aimed at (`MagmaFight.AimedGround`), so from
+    a bay they show on the deck and not on the lava under it. A close attack
     with nobody in the arms' reach is played as its stand-in (`MagmaPhrases.AtRange`: slam to lance, sweep to barrage,
     crush to geysers), and after `FarPatienceSeconds` with nobody in reach geysers come before the phrase goes on.
     **No free kill from outside**: a blow struck from outside the arena's volume (`MagmaArena.InFight`: the gate's
@@ -362,11 +369,14 @@ shardling's cast with a wider wind-up to clear its hood.
     `BreakCap[phase - 1]` pieces are cracked or gone at once. `Simulation/Caves/VolcanoDeck` (authoritative, ticked by
     `MobDirector` after the summoning) writes the cells through `RandomTickCells.Replace`, the full edit path (saved,
     journaled to clients, remeshed, fluid, gravity and support hooks): a cracked piece's cells become
-    `cracking_basalt`, then `breaking_basalt` (emissive, lit), then air; the arena's blocks drop nothing
+    `cracking_basalt`, then `breaking_basalt` (emissive, lit), then air, and its ribs' cells the same as half blocks
+    (`cracking_basalt_slab`, `breaking_basalt_slab`), so nobody on one is lifted; the arena's blocks drop nothing
     (`"loot": "none"`), a block a player put in a piece's cell (the player-placed mark, or any other id) drops as its
     item. It keeps no record: with no awake boss in a chamber somebody stands in, every missing or cracked cell is
     written back as generated (`VolcanoStamp.OriginalAt`), `DeckMendCells` every `DeckMendSeconds` so it is seen to
-    grow, never over another block and never into a cell a body is in; an unloaded cell waits for a later pass. A
+    grow, never over another block and never into a cell a body is in, and a rib only once the block it hangs on is
+    back; an unloaded cell waits for a later pass. So a chamber saved before the ribs were there grows them the first
+    time somebody stands in it with no fight on; until then the fight takes its deck for a whole one. A
     fight that begins (again, or from a save) surveys the deck as the world holds it (`MagmaBreaks.Adopt`: a piece
     mostly missing is gone and counts under the cap; a crack frozen by a save is closed).
   - **The wire** (protocol 150): the attack count plays every clip on a mirror, the item field is the state, and each
@@ -398,12 +408,14 @@ shardling's cast with a wider wind-up to clear its hood.
   `magma_elemental`, DevStudio, which drives it through the mirror path so every clip shows with its wind-up stretch
   and the `under` and `spent` loops as stances). Tests: `MagmaFightTests` and `MagmaPhrasesTests` (the rules above, on
   `MagmaFightRig`), `MagmaRangedTests` (the ranged set strikes whoever stands still far off or on a ledge, goes for the
-  far fighter in a group, and a blow from outside the arena does nothing), `MagmaBreaksTests` (the breaking rules), `VolcanoDeckTests` (the deck's cells in the real chamber: crack, glow, fall,
+  far fighter in a group, and a blow from outside the arena does nothing), `MagmaBreaksTests` (the breaking rules), `MagmaRibTests` (a fighter out on a rib: footing, marks and
+  their height), `VolcanoDeckTests` (the deck's cells in the real chamber: crack, glow, fall, the ribs with their piece,
   the cap, drops, the journal and the save flag, regrowth round a player's block and a body, a fight on a broken deck,
   an unloaded chunk), `VolcanoBossTests` (summoning, and the fight in the real chamber), `VolcanoRockfallTests`,
   `NetworkEntitySyncTests` and a `GameServerTests` loopback case (the mirror). `visual-examples/volcano-boss-fight.json`
   (`VOXEL_TIME=294`) films the whole fight twice a second (phase 1 from over the outer ring, phase 2 from the gallery, phase 3 and the
-  deck growing back from high over the lake) and `volcano-boss-lava.json` its lava from the core ring's edge and from above.
+  deck growing back from high over the lake), `volcano-boss-lava.json` its lava from the core ring's edge and from above,
+  and `volcano-ribs.json` the ribs, one walked out onto, and the boss in the bay beside them.
 - Known gaps: the fight's sounds are borrowed (see `USER_TODO.md`); the numbers are first guesses; a falling piece
   has no burst or sound of its own (the cells just go); blocks a player stacked on top of a piece are left hanging.
 
