@@ -519,7 +519,7 @@ whose `LocalPlayer.NotifyPlayerHurt` plays its own) and another player's mining 
 the first hit of a break, the break itself and each accepted hammer hit, excepting the miner, whose client plays every
 hit itself; the hits between the first and the last are not heard by others). What each side derives itself instead:
 the chest lids (`ChestLids.LidStarted`, which follows the viewers the station broadcast carries, so a server never
-queues them), the door and trapdoor swings (`DoorSwings.SwingStarted`, which follows the cell's state on every side),
+queues them) and the rattle of a chest refused to this player (`ChestLids.Rattled`), the door and trapdoor swings (`DoorSwings.SwingStarted`, which follows the cell's state on every side),
 the water splashes (`AmbientEffects.UpdateSplashes`: every body a side sees crossing a water surface hard enough to throw
 droplets splashes there, or plops below `AudioConfig.SplashMinScale`; a body coming up out of the water plays the
 lighter `splash_exit` run-off instead, `SfxLibrary.SplashGroupFor`), a bellows swelling back once the last body is off

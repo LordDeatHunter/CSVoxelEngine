@@ -874,6 +874,8 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Lost Garden gates and keys** - `garden_unlock`, `garden_bloom`, `garden_vines`, `garden_rattle`, `garden_rustle`,
   `garden_chord` and `garden_key`, sfxer patches. The weak ones are the metal: the judge still hears a drum in the shaken
   gate and the turning lock. Wanted: a real old lock and a rattled wooden gate.
+- [ ] **Shut chest's rattle** - `chest_locked` (a chest that stays shut, shaken by a hand), two sfxer patches nobody has
+  listened to or judged yet. Wanted: a recorded wooden chest shaken against its hasp.
 - [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
   boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
   molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.

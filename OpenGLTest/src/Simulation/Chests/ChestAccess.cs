@@ -10,13 +10,17 @@ namespace VoxelEngine.Simulation.Chests;
 /// <summary>
 /// The rules of reaching and using a chest as a player, GL-free and shared by singleplayer and a server: the chest
 /// must be a loaded chest block within reach of the player's eye (a little slack for movement), a locked chest
-/// (<see cref="ChestProfile.IsLocked"/>) takes one key from its opener the first time and is refused without one, and a
+/// (<see cref="ChestProfile.IsLocked"/>) takes one key from its opener the first time and is refused without one, a chest
+/// in a part of its structure that is not open yet (<see cref="ChunkManager.IsChestBarred"/>) is refused to everybody, and a
 /// move is a <see cref="ChestMove"/> judged by <see cref="ChestTransfer"/>.
 /// </summary>
 public static class ChestAccess
 {
     /// <summary>Extra blocks of reach a held-open chest allows beyond the interaction reach, so a step back does not slam it shut.</summary>
     public const float ReachSlackBlocks = 1.5f;
+
+    /// <summary>The toast a chest that is barred (<see cref="ChunkManager.IsChestBarred"/>) answers a hand with.</summary>
+    public const string BarredMessage = "Sealed until the way here is open";
 
     /// <summary>Whether a chest cell is within <paramref name="reach"/> blocks (plus the slack) of an eye.</summary>
     public static bool InReach(Vector3 eye, int x, int y, int z, float reach) =>
@@ -25,13 +29,13 @@ public static class ChestAccess
     /// <summary>
     /// Opens the chest at a cell for a player at <paramref name="eye"/>: its state, created (and a ruin chest rolled)
     /// on first use. A locked chest's first opening takes one of its key from <paramref name="opener"/>. Null, taking
-    /// nothing, when the cell is out of reach, unloaded or not a chest, or still locked and the opener (none for a
+    /// nothing, when the cell is out of reach, unloaded or not a chest, barred, or still locked and the opener (none for a
     /// chest that is already open) holds no key.
     /// </summary>
     public static ChestState? TryOpen(ChestManager chests, ChunkManager chunks, Vector3 eye, int x, int y, int z,
         float reach, Inventory? opener = null)
     {
-        if (!InReach(eye, x, y, z, reach)) return null;
+        if (!InReach(eye, x, y, z, reach) || chunks.IsChestBarred(x, y, z)) return null;
         if (IsLocked(chests, chunks, x, y, z, out var key) && (opener == null || opener.Remove(key, 1) == 0))
             return null;
         return chests.Open(chunks, x, y, z);

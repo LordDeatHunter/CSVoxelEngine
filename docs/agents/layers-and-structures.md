@@ -644,7 +644,8 @@ A lone head half a player placed by hand before the change stays a short coffin 
 pillars, sarcophagi, seal, hatches and trap blocks) is unbreakable while its pharaoh lives
 (`ChunkManager.SiteLock` = `PyramidManager.IsLocked`, read by `ChunkManager.IsUnbreakableAt` and the look label, which
 reads red), except one a player placed there (see "The rules until it is conquered" under "Lost Gardens"), decided by the
-record, never by rewriting blocks. Records are saved (`StationSaveData.Pyramids`: conquered,
+record, never by rewriting blocks. The treasury's chest is barred as long (see "Barred chests" in `player-systems.md`); the
+tombs' and the reward rooms', which nothing locked guards, never are. Records are saved (`StationSaveData.Pyramids`: conquered,
 sprung traps, risen sarcophagi) and the conquered pyramids' boxes ride the station snapshot, so a client (which has no
 seed) is locked everywhere outside a mirrored conquered box (`PyramidManagerTests`,
 `GameServerTests.AConqueredPyramidOpensForEveryClientIncludingOneThatJoinsLater`). Natural spawns are refused inside a
@@ -764,6 +765,8 @@ keeps a `GardenRecord` per garden a player came near.
 - The lock: `siteLocked` cells inside `GardenSite.Holds` are unbreakable. `ChunkManager.SiteLock` is now `SiteLocks.Of`,
   which asks the pyramids and the gardens (either locks on the authoritative side; a client counts a cell as open only where
   one of the two told it so). `garden_loose_earth` is not locked: it closes the nooks (below).
+- The chests: one behind a gate that has not opened yet, wherever on the way in the gate stands, is barred
+  (`GardenManager.IsChestBarred`, a nook's with its room; see "Barred chests" in `player-systems.md`).
 - What a player placed is never locked, whatever its id: `ChunkManager.IsUnbreakableAt` lets go of a cell the player-placed
   index names (`PlayerPlacedIndex`, saved with the chunk), so garden turf set down in a hub comes out again, for any player
   and before the conquest, here and in a pyramid. The mark goes when the cell changes, and a state change of a site-locked

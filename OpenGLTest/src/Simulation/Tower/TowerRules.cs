@@ -85,6 +85,20 @@ public static class TowerRules
     public static bool FloorAwake(int floor, bool previousDoorOpen) => floor == 0 || previousDoorOpen;
 
     /// <summary>
+    /// Whether a chest standing at height <paramref name="y"/> in <paramref name="record"/>'s tower is still out of bounds:
+    /// one on a floor that is not awake (<see cref="FloorAwake"/>), or one on the roof before the top floor's door is open.
+    /// None is once the Skeleton King fell.
+    /// </summary>
+    public static bool ChestBarred(TowerRecord record, int y)
+    {
+        if (record.BossDefeated) return false;
+        var floors = record.Floors;
+        if (y > floors[^1].TopY) return !floors[^1].DoorOpen;
+        var k = record.FloorOf(y);
+        return !FloorAwake(k, k == 0 || floors[k - 1].DoorOpen);
+    }
+
+    /// <summary>
     /// Whether floor <paramref name="floor"/>'s door may open: the floor is awake, none of its piles has a wave left and
     /// none of its skeletons is <paramref name="alive"/> (living, owed back after a despawn, or pending a save restore).
     /// </summary>

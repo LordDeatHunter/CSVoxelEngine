@@ -149,6 +149,8 @@ public sealed class ChestLidTests
     public void TheLockedRattleOnlyPlaysOnAShutRestingChestAndLeavesItAtRest()
     {
         var lids = Lids();
+        var rattles = 0;
+        lids.Rattled += _ => rattles++;
         Assert.True(lids.Wobble(Cell.X, Cell.Y, Cell.Z));
         Assert.Same(ChestModel.Wobble, PoseOf(lids).Clip);
         // A second knock while it rattles does not restart it
@@ -163,6 +165,8 @@ public sealed class ChestLidTests
         lids.Update(0.01f);
         Assert.False(lids.Wobble(Cell.X, Cell.Y, Cell.Z));
         Assert.Same(ChestModel.Close, PoseOf(lids).Clip);
+        // It is heard as often as it is seen
+        Assert.Equal(1, rattles);
     }
 
     [Fact]

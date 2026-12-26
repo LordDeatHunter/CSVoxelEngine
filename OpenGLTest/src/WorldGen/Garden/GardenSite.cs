@@ -125,6 +125,17 @@ public sealed class GardenSite
         return null;
     }
 
+    /// <summary>The index of the space whose open inside holds the world cell, or of the room whose nook does; null elsewhere.</summary>
+    internal int? RoomAt(int x, int y, int z)
+    {
+        if (SpaceAt(x, y, z) is { } space) return space.Index;
+        if (!Holds(x, y, z)) return null;
+        var (u, v) = ToLocal(x, z);
+        foreach (var nook in Layout.NookArray)
+            if (nook.Holds(u, y, v)) return nook.Room;
+        return null;
+    }
+
     /// <summary>Whether the world cell is inside the dungeon: in one of its spaces or in the walls and doorways round
     /// them.</summary>
     public bool IsIndoors(int x, int y, int z)

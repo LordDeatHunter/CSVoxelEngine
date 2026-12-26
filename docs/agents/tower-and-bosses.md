@@ -187,6 +187,11 @@ cave mobs) came after it.
   with a `TowerFloorState` per floor. A record is materialized lazily: every `MobConfig.TowerScanSeconds`, a target whose
   eye chunk is loaded and who stands in no record asks `TowerPlacement.TryFindAt` (the generation workers have usually
   cached the verdict already). `TowerRecord.Build` takes explicit floor data, which is the test and loopback seam.
+- **Chests out of bounds.** A chest on a floor that is not awake (or on the roof before the top floor's door is open) neither
+  opens nor breaks, for a creative player too: `TowerRules.ChestBarred`, asked through `TowerManager.IsChestBarred` as the
+  tower's part of the world's chest lock (see "Barred chests" in `player-systems.md`). The authoritative side tracks a tower
+  it is first asked of; a client answers from its mirrored records. None is barred once the king fell, and the collapse
+  writes past the rule. `TowerManagerTests`, `ChestServerTests`; film `visual-examples/tower-locked-chest.json`.
 - **Piles** (`SkeletonPileManager`) are entity-style spots, not blocks: each pile lies at a free position (`TowerRules.PileSpot`,
   a golden-angle spiral round its template pile spot, a pure function of the cell) and holds exactly **one** skeleton, so
   every skeleton of a floor has its own pile. A spot lays out `TowerDifficulty.PilesPerSpot(k)` piles (`PackSize(k)` times

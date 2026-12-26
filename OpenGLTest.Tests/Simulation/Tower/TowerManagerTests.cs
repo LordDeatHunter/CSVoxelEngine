@@ -1,10 +1,14 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.LeafDecay;
+using VoxelEngine.Simulation.Pyramids;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.WorldGen.Structures;
 using Xunit;
@@ -16,7 +20,7 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// and nothing of it lives, is owed or waits to be restored, and only after the floor below opened; an unloaded door
 /// cell never holds back the loaded ones; a floor's piles sleep until the floor below is open; a stray, despawned or
 /// idle bound skeleton is owed back (an idle one rising again at full health); the king's defeat kills the skeletons left
-/// in the tower; the scenario clear and the look-at line. Every record is synthetic, built inside one
+/// in the tower; a chest on a floor that is not open yet neither opens nor breaks; the scenario clear and the look-at line. Every record is synthetic, built inside one
 /// loaded chunk, so nothing depends on the world seed.
 /// </summary>
 public sealed class TowerManagerTests
@@ -79,6 +83,78 @@ public sealed class TowerManagerTests
         Assert.Equal(rig.Floor1.Piles.Length, rig.Towers.AlarmPilesNear((6, 7, 6)));
     }
 
+    [Fact]
+    public void AChestOnAFloorThatIsNotOpenNeitherOpensNorBreaksUntilTheDoorBelowDoes()
+    {
+        var rig = Setup();
+        var chests = new ChestManager();
+        var (ground, upper, roof) = (StandChest(rig, 1), StandChest(rig, 7), StandChest(rig, 13));
+
+        Assert.False(IsBarred(rig, chests, ground));
+        Assert.True(IsBarred(rig, chests, upper));
+        Assert.True(IsBarred(rig, chests, roof));
+
+        rig.Floor0.DoorOpen = true;
+        Assert.False(IsBarred(rig, chests, upper));
+        Assert.True(IsBarred(rig, chests, roof));
+
+        rig.Floor1.DoorOpen = true;
+        Assert.False(IsBarred(rig, chests, roof));
+    }
+
+    [Fact]
+    public void OnlyTheTowersOwnChestsAreBarredAndOnlyWhileItStands()
+    {
+        var rig = Setup();
+        var chests = new ChestManager();
+        var upper = StandChest(rig, 7);
+        Assert.True(IsBarred(rig, chests, upper));
+        // A chest a player set down up there is theirs
+        StandChest(rig, 7, state: 0);
+        Assert.False(IsBarred(rig, chests, upper));
+
+        StandChest(rig, 7);
+        rig.Record.AltarState = TowerAltarState.Defeated;
+        Assert.False(IsBarred(rig, chests, upper));
+    }
+
+    [Fact]
+    public void AClientBarsTheChestsOfTheTowersItWasToldOfAsItsServerDoes()
+    {
+        var rig = Setup();
+        var client = new TowerManager(null);
+        var chests = new ChestManager();
+        var upper = StandChest(rig, 7);
+        rig.Chunks.ChestLock = ChestLock(client);
+        foreach (var isOpen in new[] { false, true })
+        {
+            client.Track(TowerRecord.Mirror(rig.Record.Key, CenterX, CenterZ, rig.Record.OuterRadius,
+                [(0, 6, 0, 0, isOpen, []), (6, 12, 1, 0, false, [])], TowerAltarState.Dormant));
+            Assert.Equal(!isOpen, IsBarred(rig, chests, upper));
+        }
+    }
+
+    private static Func<ushort, byte, int, int, int, bool> ChestLock(TowerManager towers) =>
+        SiteLocks.ChestsOf(towers, new PyramidManager(null, null), new GardenManager(null));
+
+    // Stands a tower chest as generation makes it (or in the given state) at the height, off the piles and doors
+    private static (int X, int Y, int Z) StandChest(Rig rig, int y, byte? state = null)
+    {
+        rig.Chunks.Chunks[Vector3.Zero].SetBlockRaw(6, y, 6, TowerPalette.ChestBlock, state ?? ChestStates.Generated(1));
+        return (6, y, 6);
+    }
+
+    // Whether the chest is out of bounds, a hand, a pipe and a pick all being refused alike
+    private static bool IsBarred(Rig rig, ChestManager chests, (int X, int Y, int Z) at)
+    {
+        var (x, y, z) = at;
+        var barred = rig.Chunks.IsUnbreakableAt(TowerPalette.ChestBlock, x, y, z);
+        Assert.Equal(barred, rig.Chunks.IsChestBarred(x, y, z));
+        Assert.Equal(barred, chests.Open(rig.Chunks, x, y, z) == null);
+        Assert.Equal(barred, ChestAccess.TryOpen(chests, rig.Chunks, new Vector3(x, y, z), x, y, z, 4f) == null);
+        return barred;
+    }
+
     // Two floors in the origin chunk: floor 0 (band 0..6) and floor 1 (band 6..12), a pile and a two-cell door each
     private static Rig Setup()
     {
@@ -96,6 +172,7 @@ public sealed class TowerManagerTests
             (6, 12, new[] { Pile1 }, new[] { Door1A, Door1B }),
         ], hasSite: false);
         towers.Track(record);
+        chunks.ChestLock = ChestLock(towers);
         return new Rig { Chunks = chunks, Skeletons = new SkeletonManager(Type), Towers = towers, Record = record };
     }
 

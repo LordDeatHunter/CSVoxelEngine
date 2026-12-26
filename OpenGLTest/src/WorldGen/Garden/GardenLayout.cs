@@ -69,6 +69,9 @@ public sealed class GardenLayout
     /// <summary>The doorways of a space, the one it is reached by and those behind it.</summary>
     public IEnumerable<GardenLink> LinksOf(int space) => _links.Where(l => l.A == space || l.B == space);
 
+    /// <summary>The doorway space <paramref name="space"/> is reached by, or null for the entrance.</summary>
+    internal GardenLink? WayInto(int space) => Array.Find(_links, l => l.B == space);
+
     /// <summary>The nook behind the walls of room <paramref name="room"/>, or null.</summary>
     public GardenNook? NookOf(int room) => Array.Find(_nooks, n => n.Room == room);
 

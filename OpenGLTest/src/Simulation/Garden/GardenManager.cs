@@ -126,6 +126,20 @@ public sealed class GardenManager
         BlockType.ById[blockId] is not { SitePlaceable: true } && TryFindHolding(x, y, z, out var site)
         && !IsConquered(site.Key) && site.RefusesBuilding(x, y, z);
 
+    /// <summary>Whether the chest at the cell stands behind a gate that has not opened yet (a nook's chest behind its room's),
+    /// in a garden whose boss still lives: nobody is meant to be there, so it can be neither opened nor broken. A client
+    /// answers from the progress it was told of; false outside every garden it knows.</summary>
+    public bool IsChestBarred(int x, int y, int z)
+    {
+        if (!TryFindHolding(x, y, z, out var site) || IsConquered(site.Key)) return false;
+        if (site.RoomAt(x, y, z) is not { } space) return false;
+        // Nothing has opened in a garden that is not tracked yet
+        var progress = Find(site.Key)?.Progress;
+        for (var way = site.Layout.WayInto(space); way != null; way = site.Layout.WayInto(way.A))
+            if (way.Kind != GardenGateKind.Open && progress?.HasOpened(way.Index) != true) return true;
+        return false;
+    }
+
     // The authoritative side asks worldgen, a client the gardens it was told of
     private bool TryFindHolding(int x, int y, int z, out GardenSite site)
     {

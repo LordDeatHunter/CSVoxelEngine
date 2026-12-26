@@ -35,6 +35,10 @@ public sealed class ChestLids(AnimationClip open, AnimationClip close, Animation
     /// sound there.</summary>
     public event Action<(int X, int Y, int Z), bool>? LidStarted;
 
+    /// <summary>Raised with the chest's cell when the locked rattle starts (<see cref="Wobble"/>); listeners play its
+    /// sound there.</summary>
+    public event Action<(int X, int Y, int Z)>? Rattled;
+
     /// <summary>Whether any chest has a viewer told from outside, so the station broadcast has something to say.</summary>
     public bool HasViewed => _viewed.Count > 0;
 
@@ -60,7 +64,7 @@ public sealed class ChestLids(AnimationClip open, AnimationClip close, Animation
     }
 
     /// <summary>
-    /// Rattles the chest at the cell, the way a locked chest answers a hand: the wobble clip, once. Ignored (false)
+    /// Rattles the chest at the cell, the way a locked or barred chest answers a hand: the wobble clip, once. Ignored (false)
     /// while the chest is open or its lid is still moving, so it never cuts an open or a close short.
     /// </summary>
     public bool Wobble(int x, int y, int z)
@@ -68,6 +72,7 @@ public sealed class ChestLids(AnimationClip open, AnimationClip close, Animation
         var cell = (x, y, z);
         if (_open.Contains(cell) || _motions.ContainsKey(cell)) return false;
         _motions[cell] = (Motion.Wobbling, 0f);
+        Rattled?.Invoke(cell);
         return true;
     }
 

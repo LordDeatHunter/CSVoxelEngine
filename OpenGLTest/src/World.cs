@@ -797,6 +797,7 @@ public class World
                 _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt,
                 replaced: (x, y, z, before, after) => StatueCrumbles?.OnCellChanged(x, y, z, before, after)));
             _chunkManager.SiteLock = SiteLocks.Of(Pyramids, Gardens, mirrored: clientMode);
+            _chunkManager.ChestLock = SiteLocks.ChestsOf(_towers, Pyramids, Gardens);
             Puzzles = new GardenPuzzles(Gardens, _chunkManager, Sounds, clientMode ? null : new TowerBlockWriter(_chunkManager,
                 _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt), Statues)
             {
