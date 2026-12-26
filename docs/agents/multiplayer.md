@@ -736,7 +736,8 @@ singleplayer. Mob hits land through `IMobTarget.TakeHit` (below), which bills th
 pool and queues the knockback. Whatever changed the status marks `StatusDirty`, and `TickPlayers`
 then sends that player a `PlayerStatus` (modes, health, dead, the queued knockback, handed
 over and cleared by `TakePendingKnockback`, the air, the mana, the effect mask and the cave biome at the eye,
-`ServerPlayer.EyeCaveBiome`, which marks the status dirty only when it changes; see "Cave biome atmosphere");
+`ServerPlayer.EyeCaveBiome`, which marks the status dirty only when it changes; see "Cave biome atmosphere"; a dead
+player's status ends with its death line, `ClientSession.DeathLine`, which its death screen shows);
 one more goes out at join, so a returning player's
 health (or death) is mirrored at once. The status is saved with the player (health and respawn
 eye in `players/<slug>.json`). A **dead** player stays where it died: its states still record

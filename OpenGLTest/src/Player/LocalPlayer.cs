@@ -706,7 +706,7 @@ internal sealed class LocalPlayer
     internal bool Kill()
     {
         if (_health.IsDead) return false;
-        _health.TakeDamage(_health.Health);
+        _health.Kill();
         return true;
     }
 

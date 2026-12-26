@@ -38,6 +38,10 @@ public enum DamageSource : byte
 
     /// <summary>A falling block (sand, gravel) coming down on the body.</summary>
     FallingBlock,
+
+    /// <summary>A <c>/kill</c>; the killer argument of <see cref="DeathMessages.For"/> carries the one of
+    /// <see cref="DeathMessages.CommandPhrases"/> it drew.</summary>
+    Command,
 }
 
 /// <summary>
@@ -47,13 +51,25 @@ public enum DamageSource : byte
 /// </summary>
 public static class DeathMessages
 {
+    /// <summary>What may follow the player's name after a <c>/kill</c>. One is drawn as the blow lands, so the death
+    /// screen and the chat say the same one.</summary>
+    public static readonly string[] CommandPhrases =
+    [
+        "was struck down by a higher power",
+        "was erased by command",
+        "was unmade on the spot",
+        "was removed from the world",
+    ];
+
     /// <summary>The line for a death by <paramref name="source"/>; <paramref name="killer"/> is the
-    /// mob's display name when one dealt it, and for <see cref="DamageSource.Magic"/> the status
-    /// effect's death phrase ("burned to death"), which follows the player's name.</summary>
+    /// mob's display name when one dealt it, and for <see cref="DamageSource.Magic"/> (the status
+    /// effect's death phrase, "burned to death") and <see cref="DamageSource.Command"/> (one of
+    /// <see cref="CommandPhrases"/>) the words that follow the player's name.</summary>
     public static string For(string player, DamageSource source, string? killer) => source switch
     {
         DamageSource.Magic when !string.IsNullOrEmpty(killer) => $"{player} {killer}",
         DamageSource.Magic => $"{player} was killed by magic",
+        DamageSource.Command => $"{player} {(string.IsNullOrEmpty(killer) ? CommandPhrases[0] : killer)}",
         DamageSource.Mob when !string.IsNullOrEmpty(killer) => $"{player} was slain by {killer}",
         DamageSource.Mob => $"{player} was slain",
         DamageSource.Fall => $"{player} fell",

@@ -128,6 +128,7 @@ public sealed class GameServerTests : IDisposable
         public bool Operator;
         public int? Health;
         public bool Dead;
+        public string DeathLine = "";
         public uint EffectMask;
         public VoxelEngine.WorldGen.Biome? SurfaceBiome;
         public byte Heat;
@@ -241,6 +242,7 @@ public sealed class GameServerTests : IDisposable
                         Operator = status.Operator;
                         Health = status.Health;
                         Dead = status.Dead;
+                        DeathLine = status.DeathLine;
                         EffectMask = status.EffectMask;
                         SurfaceBiome = status.SurfaceBiome;
                         Heat = status.Heat;
@@ -879,6 +881,30 @@ public sealed class GameServerTests : IDisposable
         }
         Assert.DoesNotContain(inbox.Entities!, GoblinAlive);
         Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Slime && e.Health > 0);
+    }
+
+    [Fact]
+    public void AKillOnAnotherPlayerNamesTheCommandInChatAndOnItsDeathScreenNotTheLastAttacker()
+    {
+        using var op = Connect("Judge");
+        using var victim = Connect("Defendant");
+        _server.Operators.Add(op.PlayerName);
+        PlayerOf(victim).Status.TakeDamage(1, DamageSource.Mob, "Goblin");
+
+        SendLine(op, "/kill Defendant");
+        var line = AwaitSystemLine(op, m => DeathMessages.CommandPhrases.Any(phrase => m.Text == $"Defendant {phrase}"));
+        Assert.DoesNotContain(InboxOf(op).Chat, m => m.Text.Contains("Goblin", StringComparison.Ordinal));
+
+        var inbox = InboxOf(victim);
+        var sw = Stopwatch.StartNew();
+        while (!inbox.Dead && sw.Elapsed.TotalSeconds < 15)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            inbox.Drain(victim);
+        }
+        Assert.True(inbox.Dead);
+        Assert.Equal(line.Text, inbox.DeathLine);
     }
 
     [Theory]

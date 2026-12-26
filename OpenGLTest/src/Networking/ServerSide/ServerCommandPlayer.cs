@@ -61,7 +61,7 @@ internal sealed class ServerCommandPlayer(ClientConnection client, ServerPlayer 
     public bool Kill()
     {
         if (player.IsDead) return false;
-        player.Status.TakeDamage(player.Status.Health);
+        player.Status.Kill();
         player.StatusDirty = true;
         return true;
     }
