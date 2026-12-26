@@ -6,8 +6,8 @@ one light from the top left, a fixed palette of its own around the aspect's main
 contour in a dark tone of that color which is lit where the light meets it, so it reads on the book's paper and on
 the dark panels alike. The look is that of the item sprites (ingots, copper and primitive tools, coal, plank): one plain
 idea per icon, five or six muted swatches whose darks shift in hue, broad matte patches and next to no white shine.
-No scaling, no blends. The icons with a texture inside (a comment names it) are kept as finished texel rows, so writing them needs
-no Pixel Composer.
+No scaling, no blends. Most icons are kept as finished texel rows; a comment names the Pixel Composer texture in them, which is
+not needed to write them.
 
 Run from the repo root:
     python -I tools/generate-arcana-aspect-icons.py           (writes the 27 icons)
@@ -19,8 +19,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arcana_art_common as art  # noqa: E402
-from arcana_emblem_brush import (Emblem, color, curve, ellipse, grain, grown, hexes, moved, outline, polygon, rect,  # noqa: E402
-                                 stroke, trimmed, where)
+from arcana_emblem_brush import (Emblem, color, curve, ellipse, grain, hexes, moved, outline, polygon, rect, stroke,  # noqa: E402
+                                 where)
 
 OUT_DIR = os.path.join(art.TEXTURES, "arcana", "aspects")
 DRAWN = {}
@@ -279,25 +279,22 @@ def blood(e):
 
 @aspect
 def time(e):
-    """An hourglass between two bronze plates, half run out."""
-    bronze = hexes("4A2A14 6E4420 94632E BA8740 DDB160")
-    glass = hexes("5F7F88 8DAFB0 BAD3CB E6F2E6")
-    sand = hexes("9C6A20 C9932C E6BC48 F7DE84")
-    bulb = outline((7, 5, 1), (25, 5, 1), (24.6, 9.6), (21, 13.6), (17.8, 16), (21, 18.4), (24.6, 22.4), (25, 27, 1), (7, 27, 1),
-                   (7.4, 22.4), (11, 18.4), (14.2, 16), (11, 13.6), (7.4, 9.6))
-    e.shade(bulb, glass[:3], lambda x, y: 0.95 - (x - 8) / 17)
-    e.fill(bulb & where(lambda x, y: y > 9.6 and y < 16), sand[2])
-    e.fill(bulb & where(lambda x, y: y > 9.6 and y < 16 and x > 18.4), sand[1])
-    e.fill(bulb & rect(8, 9, 21, 10), sand[3])
-    e.fill(rect(15, 14, 17, 24), sand[2])
-    pile = bulb & where(lambda x, y: y > 21 + abs(x - 16) * 0.5)
-    e.shade(pile, sand, lambda x, y: 0.82 - (x - 9) * 0.036 - (y - 22) * 0.035 + 0.12 * grain(x, y))
-    e.fill(bulb & (rect(8, 6, 10, 9) | rect(9, 20, 10, 23)), glass[3])
-    e.contour(color("2C2A38"), color("4C6470"), bulb)
-    for top in (1, 26):
-        plate = rect(4, top, 28, top + 5) - {(4, top), (27, top), (4, top + 4), (27, top + 4)}
-        e.shade(plate, bronze, lambda x, y: 0.98 - (y - top) * 0.17 - (x - 4) * 0.012 + 0.09 * grain(x, y))
-        e.contour(color("2A160E"), color("4A2A14"), plate)
+    """An hourglass between two bronze plates and their posts, half run out."""
+    ramp = hexes("2A160E 22303E 4A2A14 7A4C24 7E4E16 48646E AE7834 B87E24 7EA2A6 DCA850 E4B442 B2D2CC F8DA7C F8DC96 "
+                 "E4F6EE FFF6CC FFFFFF")
+    # the grain of the bronze and the sand is ridge noise from Pixel Composer, brought down to these texels
+    e.stamp(1, 0, ("..cccccccccccccccccccccccccc..", ".cnnnnnnjjjjjjjjjjjjjjjjjjjja.", "cnnnnnnnnjjjjjjjgggggggdddddda",
+                   "cgggggnggddddddndddddddnggddda", "cggddddcddcccccdcddccdddccccca", ".ccccccccccccccccccccccccccca.",
+                   ".cjgaflqolllliiiiiiifflfbcjga.", ".cjgaflqolllliiiiiiiiflfbcjga.", ".cjgaflqollllliiiiiiiflfbcjga.",
+                   ".cnnafpqppllliiiiiiippppbcnna.", ".cdda.bmmmpppppppppphhhb.cdda.", ".cjga.fmmmmmmkkkhhhhhhhb.cjga.",
+                   ".cjga..bbmmmkkkhhhhhhbb..cjga.", ".cjga....bkkkkkhhhhhb....cjga.", ".cjga.....bkkkhheeeb.....cjga.",
+                   ".cjga......bbkmkebb......cjga.", ".cnna......fflmkibf......cnna.", ".cdda.....flllmkiffb.....cdda.",
+                   ".cjga....fllpimkifffb....cjga.", ".cjga..ffolllimkiffffbf..cjga.", ".cjga.flqoiiiimkipfffffb.cjga.",
+                   ".cjga.flqoiiiipmiiiffffb.cjga.", ".cnnafllqliikpmmmkiiffffbcnna.", ".cddaflqqlmkkkkkkkkkfflfbcdda.",
+                   ".cjgaflqlmmmkkkkkkkkkflfbcjga.", ".cjgaflqpmmkkkkhkkkkkhlfbcjga.", ".cnnnnnnnnnnnnjjjjgggggggggga.",
+                   "cjjjjnnnnjjjjjjjjggggggjjgggja", "cjggggnggddddddnddddgggnggggga", "cccccddcddccccccccccccccccccca",
+                   ".addddddddcccccccccccccccccca.", "..aaaaaaaaaaaaaaaaaaaaaaaaaa.."),
+            dict(zip("abcdefghijklmnopq", ramp)))
 
 
 @aspect
@@ -321,53 +318,40 @@ def gravity(e):
 
 @aspect
 def mirror(e):
-    """A silver hand mirror with a violet stone in its crest, the sky and a long glint in its glass."""
-    silver = hexes("4B5B78 7E90AC C7D3DE E8EFF5 FFFFFF")
-    sky = hexes("2F5790 4A80BC 86BCE6 CDEEFF FFFFFF")
-    gem = hexes("7A3CC0 C08CFF F0DCFF")
-    dark, lit = color("26334E"), color("56688A")
-    handle = rect(14, 22, 18, 28) | rect(13, 28, 19, 30)
-    e.fill(handle, silver[2])
-    e.fill(rect(14, 22, 15, 28) | rect(13, 28, 15, 30), silver[4])
-    e.fill(rect(17, 22, 18, 28) | rect(18, 28, 19, 30), silver[1])
-    e.fill(rect(14, 26, 18, 27), silver[0])
-    e.contour(dark, lit)
-    collar = polygon((11, 21), (21, 21), (18, 25), (14, 25))
-    frame = ellipse(16, 13.4, 9.6, 9.6) | collar | ellipse(16, 4, 3.4, 2.4)
-    e.relief(frame, silver, 2.6, 0, 1.05)
-    e.contour(dark, lit, frame)
-    glass = ellipse(16, 13.4, 6.9, 6.9)
-    e.fill(grown(glass), silver[0])
-    e.shade(glass, sky[:3], lambda x, y: 0.1 + (y - 6) / 15)
-    e.fill(glass & where(lambda x, y: 21 < x + y < 26), sky[3])
-    e.fill(glass & where(lambda x, y: 22 < x + y < 25 and x < 17), sky[4])
-    e.fill(glass & where(lambda x, y: 28 < x + y < 30), sky[3])
-    e.fill(rect(15, 3, 17, 5), gem[1])
-    e.dots(gem[2], (15, 3))
-    e.dots(gem[0], (16, 4))
+    """A mirror in a heavy silver frame, a long glint across its glass."""
+    ramp = hexes("26334E 1E3A6E 4B5B78 2F63A6 4F92D0 7E90AC 86C4EA B4C3D3 C6EEFC DEE7EF FFFFFF")
+    # the depth in the glass is cell noise from Pixel Composer, brought down to these texels
+    e.stamp(3, 0, ("...........cccc...........", ".........cckkkjac.........", ".......cckkkkkkkjac.......",
+                   "....ccckkkkkkkkjjjjacc....", "...ckkkkkkccccccjjjkkja...", "..ckkkkkccbbbbbbcckkjjha..",
+                   "..ckkkccbbbdddikkbccjjha..", ".ckkkcbbbddddikkkidbchhha.", ".ckkcbbdddddikkkiddidchfa.",
+                   ".ckkcbdddddikkkiddiddchfa.", ".ckkcbddddikkkiddidddchfa.", "ckkkcbdddikkkiddiddddchhha",
+                   "ckkkcbddikkkiddidddddchhfa", "ckkcbbdikkkiediddddddichfa", "ckkcbeikkkieeiddddddeichfa",
+                   "ckkcbikkkieeieeeeeeeeicffa", "ckkcbkkkieeieeeeeeeeeicffa", "ckkcbkkieeieeeeeeeeeeicffa",
+                   "ckkcbkieeieeeeeeeeeeiicffa", "ckjjciggieeeeeeeeeeeichffa", "cjjjcbgigeeeeeegeeeeichfca",
+                   ".ajjcbigeeeggggggeeeicffa.", ".ckkcbggeegggggggggeicffa.", ".cjjcbggeggggggggggiicffa.",
+                   ".cjjjcgggggggggggiiicffca.", "..ajjjcciggggggiiicchfca..", "..chhhhhcciiiiiiccfffcca..",
+                   "...ahffhhhccccccfffccca...", "....aaahhhhhhhffcccaaa....", ".......aahhhfffccaa.......",
+                   ".........aahfccaa.........", "...........aaaa..........."),
+            dict(zip("abcdefghijk", ramp)))
 
 
 @aspect
 def hunger(e):
-    """A pair of jaws about to close."""
-    skin = hexes("3A4418 566420 78872B 9DA83C C3C860")
-    bone = hexes("8F7A4E C4AE78 E8DCAC")
-    maw = hexes("1E0C14 3E1420 64202A")
-    head = outline((4.4, 8.6), (7.6, 4.4), (12, 2.6), (16, 3), (20, 2.6), (24.4, 4.4), (27.6, 8.6), (28.8, 16), (27.6, 23.4),
-                   (24.2, 27.6), (16, 29.6), (7.8, 27.6), (4.4, 23.4), (3.2, 16))
-    e.shade(head, skin, lambda x, y: (0.86 - (y - 3) * 0.045 if y < 13 else 0.72 - (y - 20) * 0.055) - (x - 4) * 0.012
-            + 0.13 * grain(x, y, 1.25))
-    e.contour(color("1E2410"), color("445018"))
-    mouth = where(lambda x, y: 9.4 + ((x - 16) / 13) ** 2 * 1.6 < y < 22.6 - ((x - 16) / 13) ** 2 * 1.6) & head
-    e.fill(mouth, maw[0])
-    e.fill(mouth - moved(mouth, 0, 1), maw[2])
-    e.fill(mouth - moved(mouth, 0, -1), maw[1])
-    for x, top, wide, tall in ((4, 10, 4, 6), (9, 9, 5, 9), (15, 9, 4, 6), (20, 9, 5, 9), (26, 10, 3, 5),
-                               (7, 21, 3, -5), (12.4, 22, 4, -8), (17.6, 22, 4, -8), (24, 21, 3, -5)):
-        tooth = polygon((x, top), (x + wide, top), (x + wide * 0.5, top + tall))
-        e.fill(tooth, bone[1])
-        e.fill(tooth & where(lambda px, py: px > x + wide * 0.62), bone[0])
-        e.fill(tooth & where(lambda px, py: px < x + wide * 0.42), bone[2])
+    """A round maw from the front, ring after ring of teeth leading down into the dark."""
+    ramp = hexes("12060C 2C0A18 171B0C 5A1424 2E3812 4E3C24 92283A 4E5E1C 8F7A4E 7A8C28 A8B640 C4AE78 D4D878 EADFB2")
+    # the hide's blotches are ridge noise from Pixel Composer, brought down to these texels
+    e.stamp(0, 0, ("................ee..............", "...........eeeeejkceee..........", "........eeemmkkjjjkmmmce........",
+                   ".......emmmmmkkjjjkmmmkkc.......", ".....eemmmmmmmkjjjkkmmkkkce.....", "....emmmmmmmlbbiiiiikkkkkjjc....",
+                   "...emmmmmmlllbddiiiibbkkkjjhc...", "...emmmmmlllldddiiidddikjjjjc...", "..ekkmmmblllldddiiidddiiijjhhc..",
+                   "..ekkkmbbddllbfffibbdiiiijjjhc..", ".ekkkknbdddblbfffabbbiiiiijjhhc.", ".ekjjnnnddiiiaaffaaffiiidgjjjhc.",
+                   ".ekjjnnnnbiiiaaaaaafffbdddjjjhc.", ".ekkjnnnnniiiaaaaaafffbdddijjjc.", "emkkknnndbaaaaaaaaaaaabdiiijjjhc",
+                   "emmkkbdddbaaaaaaaaaaaaiiiiiijhhc", "emmmkbdddlllaaaaaaafffiiiiiijhhc", "emmkknnndlllaaaaaaaafffdiiijhhc.",
+                   ".cmmknnnnnlaaaaaaaaaafbddgijjhc.", ".emkknnnnbbaaalaaiiaabbddghjjhc.", ".emkknnnddbblllaaiiibllldghjhhc.",
+                   ".ekkkhnddddbnllaaiiiblllllhhhhc.", "..cjhhhddddnnllbbnibdlllleehhc..", "..ejhhhhdnnnndddnnndddllleehhc..",
+                   "...chhhhjnnnndddnnnddgleeeeec...", "...ehhhjjjnnndddnnnnggheeeec....", "....chhjjjjhnggnnnnnhhheeec.....",
+                   ".....ccjjjjhheeeeehhhhheec......", ".......cjjjhheeeeeehhheec.......", "........cchheeeeeeeehhcc........",
+                   "..........cccceeeecccc..........", "..............cccc.............."),
+            dict(zip("abcdefghijklmn", ramp)))
 
 
 # ---- worldly ---------------------------------------------------------------------------------------------------
@@ -410,19 +394,21 @@ def metal(e):
 
 @aspect
 def soul(e):
-    """A wisp with hollow eyes, trailing off into its tail."""
-    ramp = hexes("6E3080 9A4AA2 C573C2 E3A0DC F7CFF0")
-    body = outline((13, 1.8, 1), (18, 4.2), (23.4, 8), (25.4, 14), (23.6, 20), (21.6, 23), (23.4, 26), (28, 27.4, 1),
-                   (23, 30), (16.4, 28.4),
-                   (10.4, 24), (6.4, 18.4), (5.6, 12), (8.4, 7.4), (12.6, 5))
-    body = trimmed(body)
-    e.shade(body, ramp, lambda x, y: 0.94 - (x - 7) * 0.026 - abs(y - 9) * 0.020 + 0.07 * grain(x, y, 1.6))
-    for x in (9, 16):
-        eye = outline((x, 12.6), (x + 1.6, 10.6), (x + 4.4, 11.4), (x + 4.4, 15.4), (x + 2.4, 17.2), (x + 0.2, 15.6))
-        e.fill(eye, color("3C1450"))
-        e.fill(eye - moved(eye, 0, 1), color("230A32"))
-    e.stamp(11, 19, ("m.mm.m", "mmmmmm", ".mm.mm"), {"m": color("2E0E40")})
-    e.contour(color("38154A"), color("6E3080"))
+    """A wisp with a faint light in its hollow eyes, trailing off into its tail."""
+    ramp = hexes("2A0E42 5A2478 9244A8 C573C8 EAA8E4 FCDCF6")
+    # the drift in its body is ridge noise from Pixel Composer, brought down to these texels
+    e.stamp(4, 1, (".........bbb.............", "........bdeeab...........", "........beeeddab.........",
+                   ".......beeeedddda........", ".....bbeeeeedddddab......", "....bfeeeffeedddddda.....",
+                   "...bffeeeffeeedddddda....", "..bfffeefffeeeeeeddca....", ".bfffffeffeeeeeeeedcca...",
+                   "bfffffaaafeeeaaaaeddca...", "bffffaaaaaeeaaaaaddddca..", "bffffaaaaaeeaaaaaddddda..",
+                   "bffffaadaaeeaadaaddcdda..", "bffffadfaaeeadfdaddccca..", "bffffaaaaaeeaadaaddccca..",
+                   "bffffaaaaeeeeaaadddccca..", "bfffffeaeeeeddadddddca...", ".afffeeeeeeeddccdddcca...",
+                   ".bffeeeaeaaeadcccdcca....", "..aeeddaaaaaadcccccca....", "..beedddaaeaadccccca.....",
+                   "...aedddddddddcccca......", "....adddddddcccccca......", ".....addddddcccccca......",
+                   "......adddddcccccccab....", ".......addddccccccbbbabb.", "........aadccccccbbbbbbba",
+                   "..........acccccccbbbbba.", "...........aacccccbbbba..", ".............aaaabbaaa...",
+                   ".................aa......"),
+            dict(zip("abcdef", ramp)))
 
 
 # ---- fused -----------------------------------------------------------------------------------------------------

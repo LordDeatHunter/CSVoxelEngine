@@ -1,4 +1,4 @@
-"""The brush the aspect icons are drawn with (generate-arcana-aspect-icons.py): shapes as sets of texels, relief shading
+"""The brush the aspect icons are drawn with (generate-arcana-aspect-icons.py): shapes as sets of texels, shading
 into a fixed ramp and a contour that is lit on one side and dark on the other.
 
 Everything works at the sprite's own 32x32 resolution with hard edges: a shape is the texels whose centers lie inside it,
@@ -103,11 +103,6 @@ def grown(shape):
     return shape | {(x + dx, y + dy) for x, y in shape for dx, dy in AROUND}
 
 
-def trimmed(shape):
-    """The shape without the lone texels that stick out of its sides."""
-    return {(x, y) for x, y in shape if sum((x + dx, y + dy) in shape for dx, dy in AROUND) > 1}
-
-
 def grain(x, y, size=1.0):
     """Broad uneven patches from -1 to 1, for a shade value: the hand-worked surface of the item sprites."""
     x, y = x / size, y / size
@@ -135,25 +130,6 @@ class Emblem:
         for at, pick in picks.items():
             if inside is None or at in inside:
                 self.texels[at] = ramp[pick]
-
-    def relief(self, shape, ramp, round_=4.0, low=0.05, high=1.0, inside=None):
-        """The shape as a body whose edge curves away over round_ texels, lit from the top left."""
-        outside = [(x, y) for x in range(-1, SIZE + 1) for y in range(-1, SIZE + 1) if (x, y) not in shape]
-        height = {}
-        for x, y in shape:
-            depth = min(1.0, (min(math.hypot(x - ox, y - oy) for ox, oy in outside) - 0.4) / round_)
-            height[x, y] = math.sqrt(1.0 - (1.0 - depth) ** 2) * round_
-        for _ in range(2):
-            height = {(x, y): sum(height.get((x + dx, y + dy), 0.0) for dx in (-1, 0, 1) for dy in (-1, 0, 1)) / 9.0
-                      for x, y in height}
-
-        def value(cx, cy):
-            x, y = int(cx), int(cy)
-            nx = (height.get((x - 1, y), 0.0) - height.get((x + 1, y), 0.0)) * 0.5
-            ny = (height.get((x, y - 1), 0.0) - height.get((x, y + 1), 0.0)) * 0.5
-            facing = (nx * LIGHT[0] + ny * LIGHT[1] + LIGHT[2]) / math.sqrt(nx * nx + ny * ny + 1.0)
-            return low + (high - low) * (facing + 0.35) / 1.35
-        self.shade(shape, ramp, value, inside)
 
     def ball(self, cx, cy, rx, ry, ramp, low=0.0, high=1.0, shape=None):
         """A sphere's shading over its own disc, or over shape."""
