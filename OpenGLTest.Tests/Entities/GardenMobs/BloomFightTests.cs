@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities.GardenMobs;
+using VoxelEngine.Entities.Posing;
+using VoxelEngine.Player;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities.GardenMobs;
@@ -57,6 +59,53 @@ public sealed class BloomFightTests
             for (var other = 0; other < GardenBossConfig.Hearts; other++)
                 Assert.Equal(other == heart, after[other] < before[other]);
         }
+    }
+
+    [Fact]
+    public void ABlowOnItsCoverSwaysOnlyTheLeafItFellOnAndLeavesItStillAgain()
+    {
+        var (rig, bloom) = Fight(3);
+        Assert.True(rig.RunUntil(() => !bloom.Dormant && bloom.IsResting, 20f));
+        var skeleton = new RigSkeleton(PlayerRig.FromBbmodel(bloom.Type.Model));
+        for (var leaf = 0; leaf < BloomLeaves.Count; leaf++)
+        {
+            var before = Pose(bloom, skeleton);
+            Assert.Equal(0, rig.Strike(500, bloom.Feet + BloomLeaves.SideOf(leaf) * 4f));
+            Assert.True(bloom.Leaves.TryTakeStruck(out var struck));
+            Assert.Equal(leaf, struck);
+            Assert.False(bloom.Leaves.TryTakeStruck(out _));
+
+            // Only the leaf's own clock runs, so whatever differs is the sway
+            bloom.Leaves.Tick(0.07f);
+            var swaying = Pose(bloom, skeleton);
+            for (var other = 0; other < BloomLeaves.Count; other++)
+            {
+                var part = skeleton.IndexOf(BloomLeaves.Parts[other].Leaf);
+                Assert.Equal(other == leaf, before[part] != swaying[part]);
+                Assert.Equal(other == leaf, bloom.Leaves.Sways(other));
+            }
+            bloom.Leaves.Tick(JuiceConfig.GardenLeafWobbleSeconds);
+            Assert.Equal(before, Pose(bloom, skeleton));
+        }
+    }
+
+    [Fact]
+    public void OnlyABlowItsCoverStopsSwaysALeaf()
+    {
+        var (rig, bloom) = Fight(3);
+        // One in its sleep does, too
+        rig.Strike(10, SideOf(bloom, 0));
+        Assert.True(bloom.Leaves.TryTakeStruck(out _));
+        UntilOpen(rig, bloom);
+        for (var heart = 0; heart < GardenBossConfig.Hearts; heart++) rig.Strike(10, SideOf(bloom, heart));
+        Assert.False(bloom.Leaves.TryTakeStruck(out _));
+    }
+
+    private static Matrix4x4[] Pose(OldBloom bloom, RigSkeleton skeleton)
+    {
+        var parts = new Matrix4x4[skeleton.Names.Length];
+        bloom.PosePartsAt(skeleton, Matrix4x4.Identity, parts);
+        return parts;
     }
 
     [Fact]

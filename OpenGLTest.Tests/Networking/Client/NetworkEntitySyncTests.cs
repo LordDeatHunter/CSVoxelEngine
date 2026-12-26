@@ -1006,6 +1006,19 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Equal(GardenBossCue.Burst, opened);
         while (boss.TryTakeCue(out _)) { }
 
+        // Blows its cover stopped there sway the same leaves here, each once, and bare hearts sway none
+        source.Open = false;
+        source.ScaleDamage(10, at + BloomLeaves.SideOf(4) * 4f);
+        source.ScaleDamage(10, at + BloomLeaves.SideOf(1) * 4f);
+        _world.ClientMirror.ApplyNetworkEntities([Boss(BloomMove.Peel)]);
+        Assert.True(boss.Leaves.TryTakeStruck(out var first));
+        Assert.True(boss.Leaves.TryTakeStruck(out var second));
+        Assert.Equal((1, 4), (Math.Min(first, second), Math.Max(first, second)));
+        source.Open = true;
+        _world.ClientMirror.ApplyNetworkEntities([Boss(BloomMove.Peel)]);
+        Assert.False(boss.Leaves.TryTakeStruck(out _));
+        while (boss.TryTakeCue(out _)) { }
+
         // A heart dies there: it goes dark here, its burst shown once, and the petals close
         var side = at + OldBloom.HeartSide(1) * 4f;
         source.TakeDamage(source.ScaleDamage(source.MaxHealth, side));

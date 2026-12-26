@@ -1024,6 +1024,7 @@ OpenGLTest/
         GardenAdds.cs          # the room mobs a boss called and that still live; lets go of strays and old ones
         GardenCall.cs          # one called mob: its kind, where, a spore's height and throw
         BoulderFall.cs         # the shared shockwave and the marked boulders after it; the rocks of a dead heart
+        BloomLeaves.cs         # the Old Bloom's covering leaves: which one a blow falls on, its sway and its bit on the wire
         OldBloom.cs            # the rooted flower: three hearts, petals, whom a blow finds
         BloomFight.cs          # its turns of attacks, the sweep's arms, the peel, what it lets out, a heart's death
         BloomMove.cs           # its clips in attack-count order

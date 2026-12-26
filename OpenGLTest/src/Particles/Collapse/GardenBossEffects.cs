@@ -42,7 +42,11 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
             var boss = bosses[i];
             while (boss.TryTakeStruck(out var mark)) Burst(mark, eye);
             while (boss.TryTakeCue(out var cue)) Play(cue, boss, eye);
-            if (boss is OldBloom { Recovering: true, IsDying: false }) Rumble(boss.Position, eye, deltaTime);
+            if (boss is OldBloom bloom)
+            {
+                while (bloom.Leaves.TryTakeStruck(out var leaf)) Rustle(bloom, leaf);
+                if (bloom is { Recovering: true, IsDying: false }) Rumble(bloom.Position, eye, deltaTime);
+            }
             for (var m = 0; m < boss.Marks.Count; m++)
             {
                 var mark = boss.Marks[m];
@@ -124,6 +128,14 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
         for (var i = 0; i < boss.Marks.Count; i++)
             if (boss.Marks[i].Id == id) return true;
         return false;
+    }
+
+    // A leaf of the Old Bloom's cover shrugged off a blow: no jolt, a few shreds of it and its own dull sound
+    private void Rustle(OldBloom bloom, int leaf)
+    {
+        var at = bloom.Feet + BloomLeaves.SideOf(leaf) * JuiceConfig.GardenLeafOut + new Vector3(0f, JuiceConfig.GardenLeafUp, 0f);
+        debris.Spark(at, JuiceConfig.GardenLeafColor, 0.5f, 6, 2.6f, 0.12f);
+        world.Sounds.PlayAt(SfxLibrary.BloomShrugGroup, at);
     }
 
     // The hall keeps shaking while its ceiling comes down

@@ -320,6 +320,16 @@ public static class JuiceConfig
     public const float GardenBoulderShake = 0.2f;
     public const float GardenSlamShake = 0.5f;
     public const float GardenRoarShake = 0.4f;
+    // A leaf of the covered Old Bloom that shrugged off a blow (BloomLeaves): it swings GardenLeafWobbleCycles times about
+    // its base, knocked in by up to GardenLeafWobbleRadians, its tip that share of it more and a little late
+    public const float GardenLeafWobbleSeconds = 0.9f;
+    public const float GardenLeafWobbleCycles = 3.5f;
+    public const float GardenLeafWobbleRadians = 0.17f;
+    public const float GardenLeafTipFactor = 0.8f;
+    public const float GardenLeafTipLagSeconds = 0.06f;
+    // Where its shreds fly from: so far out from the stalk and up from the floor, in blocks
+    public const float GardenLeafOut = 2.2f;
+    public const float GardenLeafUp = 2.2f;
     // --- The Magma Elemental's show (VolcanoBossEffects, MagmaGroundMarks). Its telegraphs are ground marks in the
     // blow color (TelegraphBlowColor); the ring where it will surface is MagmaSurfacingColor, dark against the lava.
     // Its body is tinted (MagmaElemental.BodyTint): toward MagmaHotColor as a wind-up runs (up to MagmaWindupTint),

@@ -861,7 +861,8 @@ the wake and the bursts a client sees are the server's (see "Volcano dungeon mob
 
 **The garden bosses' fights (version 191).** An `OldBloom` or `AntleredOne` entry carries its state in the item field
 (`GardenBoss.PackNet`: the players its pool is scaled to, asleep, then its stance: petals open, getting over a dead heart
-(version 203); stuck, charging, raging and a counter of blows on its back) and its attack count names its clip. The Old Bloom never moves, so its velocity field carries
+(version 203), a bit per covering leaf that flips with every blow it shrugs off (version 208); stuck, charging, raging and a
+counter of blows on its back) and its attack count names its clip. The Old Bloom never moves, so its velocity field carries
 its three hearts' health (`GardenBoss.NetVector`). Each live ground mark follows as a `GardenMark` entry sharing the boss's
 id (`NetGardenMark`); `ClientMirror.ApplyGardenMarks` hands each mirror exactly the listed ones, from which it draws the
 decals, poses the roots, boulders and vines (a mark an arm), raises the floor along a wave and plays the bursts

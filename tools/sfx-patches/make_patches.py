@@ -1406,6 +1406,20 @@ def _(i, k):
     ] + moan(1300, 130, 900, [(0, 0), (300, 1), (900, -4)], -9, id="sigh"), seed=731, master=[hp(60), rev(0.26, 0.12, 520)])
 
 
+@group("bloom_shrug", 3, -20)
+def _(i, k):
+    # A blow a guard leaf shrugs off: a dull slap on something thick and wet that gives, then the leaf swinging back
+    # and forth, each swing a shorter, softer brush against its neighbors. No sap, no crack: nothing was hurt
+    swings = [rustle(f"swing{n}", at, 170 - 14 * n, -3 - 4 * n, 1500 + 130 * k - 120 * n)
+              for n, at in enumerate((45, 185, 330, 480))]
+    return patch("", [
+        L("slap", noise("pink"), env([(0, 0), (3, 1), (70, 0)]), 0, [bp(430 + 40 * k, 0.9), lp(1300, slope=24)]),
+        thud(165 + 12 * k, 90, -3),
+        L("give", noise("brown"), env([(0, 0), (30, 1), (190, 0)]), -4, [bp(300 + 25 * k, 1.1)], start=20),
+        creak("stem", 60, 330, -7, 22, 48),
+    ] + swings, seed=736 + i, master=[hp(70), lp(4200), rev(0.2, 0.08, 320)])
+
+
 @group("root_burst", 3, -18)
 def _(i, k):
     # A root through the floor: soil thrown up, the heave under it, wood cracking as it stops

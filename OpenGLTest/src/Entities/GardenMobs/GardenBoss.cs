@@ -329,10 +329,14 @@ public abstract class GardenBoss : RealmMob
     /// <inheritdoc />
     protected override Matrix4x4 ShapeEffect(Vector3 feet) => Matrix4x4.Identity;
 
+    /// <summary>Runs on, each frame on both sides, what moves on it besides its clips; nothing by default.</summary>
+    private protected virtual void TickParts(float deltaTime) { }
+
     // What both sides run each frame: the loops, the cues of its clips, the struck roots sinking back
     private void TickLooks(float deltaTime)
     {
         SetGait();
+        TickParts(deltaTime);
         foreach (var (name, cue) in CueEvents)
             if (Animation.ConsumeEvent(name)) Cue(cue);
         for (var i = _bursts.Count - 1; i >= 0; i--)

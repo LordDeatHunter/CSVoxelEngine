@@ -339,6 +339,9 @@ public static class SfxLibrary
     /// <summary>Group played while the Old Bloom's petals peel off its hearts: a slow, wet creak.</summary>
     public const string BloomPeelGroup = "bloom_peel";
 
+    /// <summary>Group played when a leaf of the covered Old Bloom shrugs off a blow: a dull, springy, leafy thwack.</summary>
+    public const string BloomShrugGroup = "bloom_shrug";
+
     /// <summary>Group played when the Antlered One bellows, waking or starting to rage.</summary>
     public const string AntleredRoarGroup = "antlered_roar";
 

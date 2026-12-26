@@ -151,6 +151,9 @@ public static class GardenBossConfig
     /// <summary>How far from the stalk's middle a bloom comes up: past whoever stands at a heart.</summary>
     public const float BurstBloomNear = 4.5f;
     public const float BurstBloomFar = 6.5f;
+    /// <summary>A leaf of its cover that was struck sways again only after this long: longer than two snapshots, since a
+    /// client sees each sway as one flipped bit.</summary>
+    public const float LeafRestrikeSeconds = 0.25f;
     /// <summary>It opens again with up to this many of the mobs it let out still alive, and one more for every so many
     /// players past the first.</summary>
     public const int OpenWithAdds = 2;
