@@ -633,20 +633,41 @@ def static_arc(u, t, X, Y):
     return img
 
 
+# Small on purpose: a seed sheds a string of them across the fight. Open, leaning, closed; then the same the other way.
+FLUFF = [
+    ("..L.L..",
+     "W..M..W",
+     ".M.M.M.",
+     "..MLM..",
+     "...K...",
+     "...K...",
+     "...D..."),
+    ("...W.L.",
+     ".L.M..W",
+     "..M.MM.",
+     "...LM..",
+     "...K...",
+     "..K....",
+     "..D...."),
+    ("..W.L..",
+     "..M.M..",
+     "..MMM..",
+     "...L...",
+     "...K...",
+     "...K...",
+     "...D..."),
+]
+
+
 def drift_fluff(u, t, X, Y):
     """A tuft of the drift seed's down: fine hairs about a stalk, that close as it turns."""
     img = blank(16)
-    lean = 0.35 * math.sin(TAU * t / 6)
-    root = (8 + 3.5 * lean, 13)
-    head = (8 - 2 * lean, 7.5)
-    img[seg(X, Y, *root, *head) < 0.6] = K
-    spread = 1.15 + 0.2 * math.cos(TAU * t / 6)
-    for i in range(5):
-        a = -math.pi / 2 + lean + spread * (i - 2) / 2
-        tip = (head[0] + math.cos(a) * 5, head[1] + math.sin(a) * 5)
-        img[seg(X, Y, *head, *tip) < 0.62] = M if i % 2 else L
-        img[disc(X, Y, *tip, 0.9)] = W if i % 2 == 0 else L
-    img[disc(X, Y, *root, 1.2)] = D
+    step = int(round(t)) % 6
+    colors = {"K": K, "D": D, "M": M, "L": L, "W": W}
+    for y, row in enumerate(FLUFF[step % 3]):
+        for x, texel in enumerate(row if step < 3 else row[::-1]):
+            if texel != ".":
+                img[y + 4, x + 5] = colors[texel]
     return img
 
 

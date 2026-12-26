@@ -17,6 +17,9 @@ public readonly record struct ParticleLook
     /// <summary>The sprite particle's name, or null for a fire particle.</summary>
     public string? Sprite { get; private init; }
 
+    /// <summary>The share of the usual trail and burst a projectile sheds of it (<see cref="SpriteParticleKind.Trail"/>).</summary>
+    public float TrailShare => Sprite == null ? 1f : SpriteParticleRegistry.Require(Sprite).Trail;
+
     public static implicit operator ParticleLook(FireParticleKind kind) => new() { Fire = kind };
 
     /// <summary>The sprite particle named <paramref name="name"/>; looked up when it is puffed.</summary>

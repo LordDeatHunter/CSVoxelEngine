@@ -2,7 +2,7 @@
   // Every move of the sandworm in turn (docs/agents/tower-and-bosses.md "Sandworm"): run from OpenGLTest/ at noon
   //   $env:VOXEL_SCRIPT='visual-examples/sandworm-revamp.json'; $env:VOXEL_TIME='147'
   //   bin/Release/net10.0/VoxelEngine.exe
-  // The deep desert of sandworm.json at (256, 0), ground 9. A flying (so immune, but still hunted) player hovers 9 blocks
+  // The deep desert of sandworm.json at (392, 72), ground 9. A flying (so immune, but still hunted) player hovers 9 blocks
   // over the sand, filmed from the shoulder looking steeply down, since every move is aimed at the ground under it. The worm is told
   // its next move ("sandworm") and filmed through its wind-up, its blow and the way back under: the call (petals
   // shut, then the roar; three scarabs out of their mounds), the leap (an arch onto the mark), the quicksand (a glob, a
@@ -12,10 +12,10 @@
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [256.5, 18.5, 0.5], "yaw": 0, "pitch": -50 },
+    { "op": "teleport", "pos": [392.5, 18.5, 72.5], "yaw": 0, "pitch": -50 },
     { "op": "view", "mode": "shoulder" },
     { "op": "wait", "seconds": 14 },
-    { "op": "spawn", "entity": "sandworm", "pos": [272.5, 0.5] },
+    { "op": "spawn", "entity": "sandworm", "pos": [408.5, 72.5] },
     { "op": "wait", "seconds": 2 },
     { "op": "screenshot", "name": "thump", "hideHud": true },
     { "op": "sandworm", "move": "call" },

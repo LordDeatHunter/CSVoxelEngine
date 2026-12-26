@@ -44,6 +44,9 @@ public sealed record SpriteParticleKind
     public bool Along { get; init; }
     public bool Lit { get; init; }
 
+    /// <summary>The share of the usual trail and burst a projectile sheds of it.</summary>
+    public float Trail { get; init; } = 1f;
+
     /// <summary>The sRGB tints one of which each particle takes; never empty.</summary>
     public Vector3[] Tints { get; init; } = [Vector3.One];
 

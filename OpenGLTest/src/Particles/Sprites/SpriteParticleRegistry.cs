@@ -73,6 +73,8 @@ public static class SpriteParticleRegistry
             throw Bad(path, $"secondsPerFrame {definition.SecondsPerFrame}; a looping strip needs one above 0 and no other has one");
         if (!(definition.Alpha > 0f && definition.Alpha <= 1f))
             throw Bad(path, $"alpha {definition.Alpha}; expected above 0 up to 1");
+        if (!(definition.Trail > 0f && definition.Trail <= 1f))
+            throw Bad(path, $"trail {definition.Trail}; expected above 0 up to 1");
         if (!(definition.FadeIn >= 0f && definition.FadeOut >= 0f && definition.FadeIn + definition.FadeOut <= 1f))
             throw Bad(path, "fadeIn and fadeOut that are not shares of one life");
         if (!(definition.Speed >= 0f && definition.Drag >= 0f && definition.Sway >= 0f && definition.Wind >= 0f))
@@ -101,6 +103,7 @@ public static class SpriteParticleRegistry
             FadeOut = definition.FadeOut,
             Along = definition.Along,
             Lit = definition.Lit,
+            Trail = definition.Trail,
             Tints = definition.Tints is { Length: > 0 } tints ? [.. tints.Select(tint => ParseTint(tint, path))] : [Vector3.One],
         };
     }

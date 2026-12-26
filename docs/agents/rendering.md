@@ -346,7 +346,7 @@ mob idle in the three sub-biomes).
 colored dot. A kind is data: `assets/textures/particles/<name>.png` (square frames of 8, 16, 32 or 64 texels side by side, at
 the world's 32 texels a block) and `assets/data/particles/<name>.json` (`SpriteParticleDefinition`: `blend` `solid` or
 `additive`, `life` `[least, most]`, `loop` with `secondsPerFrame` or a strip played once over the life, `speed`, `rise`,
-`gravity`, `drag`, `sway`, `wind`, `alpha`, `fadeIn`, `fadeOut`, `along` for a quad that points where it flies, `lit` for
+`gravity`, `drag`, `sway`, `wind`, `alpha`, `fadeIn`, `fadeOut`, `trail` (the share of a projectile's usual trail it is shed at), `along` for a quad that points where it flies, `lit` for
 matter the dark dims, `tints`), read by `SpriteParticleRegistry` before the items and effects, which refuses a bad one by
 file. `SpriteParticleSystem` (`Particles/Sprites/`, owned by `AmbientEffects.Sprites`) keeps the live ones (`Puff`, `Throw`,
 `Lay` flat in the world, `Draw` in along a `SpiralPath`) and the ones an effect holds up for a single frame (`Show`): at most

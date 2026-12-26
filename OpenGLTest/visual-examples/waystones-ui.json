@@ -32,6 +32,8 @@
     { "op": "waystone", "action": "confirm" },
     { "op": "waystone", "action": "close" },
 
+    { "op": "teleport", "pos": [-40.5, 12.5, 62.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 0.5 },
     { "op": "waystone", "action": "open", "pos": [-38, 10, 59] },
     { "op": "waystone", "action": "confirm" },
     { "op": "waystone", "action": "close" },

@@ -152,6 +152,9 @@ internal sealed class SelectionPasses : IDisposable
         _gl.Enable(EnableCap.CullFace);
         _gl.CullFace(TriangleFace.Back);
         _gl.BindVertexArray(outlineVao);
+        // Every queued outline in one upload from the buffer's start: the Vulkan renderer refills a streaming buffer no other way
+        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, outlineVbo);
+        _gl.BufferSubData<Vector3>(BufferTargetARB.ArrayBuffer, 0, _outlineVertices.AsSpan(0, _queuedBeams * SelectionOutlineMesh.CornersPerBeam));
         foreach (var (firstBeam, beams, pulseDepth) in _queuedOutlines)
         {
             _owner.SelectionShader.SetUniform("uPulseDepth", pulseDepth);
@@ -176,7 +179,7 @@ internal sealed class SelectionPasses : IDisposable
         _queuedBeams = 0;
     }
 
-    // Builds the outline of boxes around blockPosition into the outline buffer after the beams already queued this
+    // Builds the outline of boxes around blockPosition into the outline vertices after the beams already queued this
     // frame, for RenderQueuedOutlines to draw
     private void QueueOutline(Camera camera, Vector3 blockPosition, float grow, BlockHitbox[] boxes, bool mining)
     {
@@ -209,9 +212,6 @@ internal sealed class SelectionPasses : IDisposable
             SelectionOutlineMesh.BuildBeam(blockPosition + s.From, blockPosition + s.To, thickness,
                 _outlineVertices.AsSpan((first + i) * corners, corners));
         }
-        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, outlineVbo);
-        _gl.BufferSubData<Vector3>(BufferTargetARB.ArrayBuffer, first * corners * 3 * sizeof(float),
-            _outlineVertices.AsSpan(first * corners, beams * corners));
         _queuedOutlines.Add((first, beams, SelectionPulse.Depth(mining)));
         _queuedBeams += beams;
     }

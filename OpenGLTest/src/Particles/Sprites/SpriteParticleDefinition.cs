@@ -49,6 +49,10 @@ public sealed class SpriteParticleDefinition
     /// <summary>Whether the light where it appears dims it (matter, not light).</summary>
     public bool Lit { get; set; }
 
+    /// <summary>The share of the usual trail and burst a projectile sheds of it (<see cref="ProjectileTrails"/>), above 0 up
+    /// to 1: a big, slow one would hide what the projectile is shot at.</summary>
+    public float Trail { get; set; } = 1f;
+
     /// <summary>Colors (<c>#RRGGBB</c>) its texels are multiplied by, one picked per particle; as drawn when absent.</summary>
     public string[]? Tints { get; set; }
 }

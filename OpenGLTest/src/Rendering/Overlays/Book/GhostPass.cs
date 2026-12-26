@@ -99,8 +99,14 @@ internal sealed class GhostPass : IDisposable
         _gl.Enable(EnableCap.CullFace);
         _gl.CullFace(TriangleFace.Back);
         _gl.BindVertexArray(_vao);
-        var drawn = 0;
-        foreach (var state in DrawOrder) drawn += DrawCells(state, drawn, ghost.IsFixed, camera);
+        // All of it in one upload from the buffer's start: the Vulkan renderer refills a streaming buffer no other way
+        Span<int> counts = stackalloc int[DrawOrder.Length];
+        var built = 0;
+        for (var i = 0; i < DrawOrder.Length; i++) built += counts[i] = Build(DrawOrder[i], built, camera);
+        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
+        _gl.BufferSubData<Vector3>(BufferTargetARB.ArrayBuffer, 0, _vertices.AsSpan(0, built * SelectionOutlineMesh.VertexCount));
+        var first = 0;
+        for (var i = 0; i < DrawOrder.Length; first += counts[i++]) Draw(DrawOrder[i], first, counts[i], ghost.IsFixed);
         _gl.Disable(EnableCap.CullFace);
         _gl.BindVertexArray(0);
         if (sceneDepthFresh)
@@ -113,9 +119,8 @@ internal sealed class GhostPass : IDisposable
         _gl.DepthMask(true);
     }
 
-    // The cells of one state as one draw, from box `first` of the buffer on; returns how many there were. An outline
-    // still following the look breathes, a fixed one holds still
-    private int DrawCells(GhostCell state, int first, bool isFixed, Camera camera)
+    // The boxes of the cells of one state, from box `first` on; returns how many there are
+    private int Build(GhostCell state, int first, Camera camera)
     {
         var count = 0;
         foreach (var (cell, cellState) in _cells)
@@ -129,10 +134,13 @@ internal sealed class GhostPass : IDisposable
                 _vertices.AsSpan((first + count) * SelectionOutlineMesh.VertexCount, SelectionOutlineMesh.VertexCount));
             count++;
         }
-        if (count == 0) return 0;
-        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
-        _gl.BufferSubData<Vector3>(BufferTargetARB.ArrayBuffer, first * SelectionOutlineMesh.VertexCount * 3 * sizeof(float),
-            _vertices.AsSpan(first * SelectionOutlineMesh.VertexCount, count * SelectionOutlineMesh.VertexCount));
+        return count;
+    }
+
+    // Boxes of one state as one draw. An outline still following the look breathes, a fixed one holds still
+    private void Draw(GhostCell state, int first, int count, bool isFixed)
+    {
+        if (count == 0) return;
         _owner.SelectionShader.SetUniform("uColor", Colors[(int)state]);
         _owner.SelectionShader.SetUniform("uOpacity", Opacities[(int)state]);
         _owner.SelectionShader.SetUniform("uPulseDepth", isFixed ? 0f : SelectionPulse.Depth(mining: false));
@@ -141,7 +149,6 @@ internal sealed class GhostPass : IDisposable
             _gl.DrawElements(PrimitiveType.Triangles, (uint)(count * SelectionOutlineMesh.IndexCount),
                 DrawElementsType.UnsignedInt, (void*)(first * SelectionOutlineMesh.IndexCount * sizeof(uint)));
         }
-        return count;
     }
 
     public void Dispose()

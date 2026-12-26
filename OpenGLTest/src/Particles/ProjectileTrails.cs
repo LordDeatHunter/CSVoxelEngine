@@ -38,7 +38,8 @@ internal sealed class ProjectileTrails(ParticleEmitter emitter)
         {
             if (Flies(projectile) || Vector3.DistanceSquared(last, eye) > reach) continue;
             foreach (var look in TrailOf(projectile)!)
-                emitter.Puff(look, last, ParticleConfig.ProjectileBurstCount, ParticleConfig.ProjectileBurstSpread);
+                emitter.Puff(look, last, Math.Max(1, (int)(ParticleConfig.ProjectileBurstCount * look.TrailShare)),
+                    ParticleConfig.ProjectileBurstSpread);
         }
 
         (_tracked, _seen) = (_seen, _tracked);
@@ -59,9 +60,9 @@ internal sealed class ProjectileTrails(ParticleEmitter emitter)
     private void Shed(ThrownProjectile projectile, IReadOnlyList<ParticleLook> trail, float deltaTime)
     {
         var flown = projectile.Velocity * deltaTime;
-        var owed = ParticleConfig.ProjectileTrailPerSecond * deltaTime;
         foreach (var look in trail)
         {
+            var owed = ParticleConfig.ProjectileTrailPerSecond * look.TrailShare * deltaTime;
             var count = (int)owed + (Random.Shared.NextSingle() < owed - (int)owed ? 1 : 0);
             for (var n = 0; n < count; n++)
                 emitter.Puff(look, projectile.Position - flown * Random.Shared.NextSingle(), 1, ThrownProjectile.HalfExtent);

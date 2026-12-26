@@ -8,10 +8,10 @@
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [256.5, 16.5, 0.5], "yaw": 0, "pitch": -6 },
+    { "op": "teleport", "pos": [392.5, 16.5, 72.5], "yaw": 0, "pitch": -6 },
     { "op": "wait", "seconds": 14 },
     { "op": "screenshot", "name": "none" },
-    { "op": "spawn", "entity": "sandworm", "pos": [276.5, 0.5] },
+    { "op": "spawn", "entity": "sandworm", "pos": [412.5, 72.5] },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "full" },
     { "op": "damage", "amount": 100 },
