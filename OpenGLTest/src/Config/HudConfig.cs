@@ -99,4 +99,15 @@ public static class HudConfig
     public const float PickupFeedSeconds = 3f;
     public const float PickupFeedFadeSeconds = 0.4f;
     public const int PickupFeedMaxRows = 6;
+
+    // The boss bar in the middle of the screen's top; the dungeon strip in the corner keeps clear of it.
+    public const float BossBarWidth = 640f;
+
+    // The strip of the dungeon a player is in (DungeonStrip): how often the authoritative side reads what it says, how
+    // fast it slides in and out, how many pieces crack a second when several fell at once, and how long its door, boss and
+    // keys jump when they change.
+    public const float DungeonReadSeconds = 0.2f;
+    public const float DungeonStripSlideRate = 7f;
+    public const float DungeonPiecesPerSecond = 2.2f;
+    public const float DungeonPopSeconds = 0.35f;
 }

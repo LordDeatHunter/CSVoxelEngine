@@ -635,6 +635,9 @@ internal sealed class ClientSession
             case NetMessage.GardenPuzzles:
                 w.Puzzles.Replace(GardenPuzzleNetCodec.Read(reader));
                 break;
+            case NetMessage.DungeonReadout:
+                w.DungeonHud?.Mirror(DungeonReadoutCodec.Read(reader));
+                break;
             case NetMessage.WaystoneRows:
                 WaystoneNetCodec.ReadRows(reader, waystoneRowsScratch);
                 Waystones.Replace(waystoneRowsScratch);

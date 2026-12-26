@@ -249,6 +249,9 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>The <see cref="Simulation.Garden.Puzzles.GardenPuzzles.Version"/> the client was last sent.</summary>
     public int GardenPuzzlesSent { get; set; } = -1;
 
+    /// <summary>What the client was last told of the dungeon its player is in, null for none.</summary>
+    internal Simulation.Dungeons.Readouts.DungeonReadout? DungeonSent { get; set; }
+
     /// <summary>What the player's magnifying glass searches the chests for; empty for nothing.</summary>
     public string ChestFilterTerm { get; set; } = "";
 

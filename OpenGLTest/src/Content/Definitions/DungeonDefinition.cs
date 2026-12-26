@@ -54,6 +54,9 @@ public sealed class DungeonDefinition
     /// <summary>The name its map pin shows under the pointer (required with <see cref="MapIcon"/>).</summary>
     public string? MapLabel { get; set; }
 
+    /// <summary>Optional: how the HUD's dungeon strip shows it to a player inside; omitted, it shows none.</summary>
+    public DungeonBannerDefinition? Banner { get; set; }
+
     /// <summary>Adit access instead of a shaft: a tunnel out to a slope (then entrance and the shaft blocks are unused).</summary>
     public AditDefinition? Adit { get; set; }
 }

@@ -136,6 +136,15 @@ internal sealed class IglooDwellers
         return record;
     }
 
+    /// <summary>Whether <paramref name="site"/>'s own yeti stands in it.</summary>
+    internal bool HasDweller(IglooSite site) =>
+        _records.TryGetValue((site.CellX, site.CellZ), out var record) && record.Dweller != null;
+
+    /// <summary>Whether <paramref name="site"/>'s yeti was killed and no other may have moved in yet.</summary>
+    internal bool IsDwellerSlain(IglooSite site, double now) =>
+        _records.TryGetValue((site.CellX, site.CellZ), out var record) && record.KilledAt is { } killed
+        && now - killed < IglooConfig.DwellerRespawnSeconds;
+
     /// <summary>The igloos whose yeti has died, for <c>stations.json</c>; null when none has.</summary>
     internal List<StationSaveData.IglooData>? Capture()
     {

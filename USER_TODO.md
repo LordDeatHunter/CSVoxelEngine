@@ -354,9 +354,8 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   `garden_carved_stone.png` (same generator). A center must say at a glance what opens its gate, an emblem read from ten
   blocks away. The bud, the symbol and the emblems have glow masks of the same name in `blocks_emissive/`.
 - [ ] **Lost Garden small key** — `blocks/garden_key.png` (the skin of `models/block/garden_key.json`, a bronze key with a
-  leafy bow that floats in its room and turns in the gate's lock), `ui/garden_key.png` (32x32, the key of the HUD strip),
-  `ui/garden_pip.png` and `garden_pip_empty.png` (16x16 leaves, a finished room and one still to do), all from
-  `tools/generate-garden-key-art.py`. The two pips share one outline; then delete the generator. The pedestal
+  leafy bow that floats in its room and turns in the gate's lock), `ui/garden_key.png` (32x32, the key of the HUD strip), both
+  from `tools/generate-garden-key-art.py`; then delete the generator. The pedestal
   (`models/block/garden_key_pedestal.json`) reuses the garden's cobble, statue stone and carved stone.
 - [ ] **Lost Garden lights** — `blocks/amber_bellflower.png`, `glowfruit_vine.png` (meets itself top to bottom),
   `honey_mushroom.png` (cutouts) and `honey_mushroom_cap.png`, `_rim.png` (the pad shows its top 8 rows), `_gills.png`,

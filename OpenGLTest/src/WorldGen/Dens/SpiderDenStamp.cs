@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
@@ -99,6 +100,21 @@ public static class SpiderDenStamp
         if (y == site.FloorY && roll < SpiderDenConfig.BoneChance + SpiderDenConfig.EggSacChance && NearHeart(site, x, z))
             return (EggSac, 0);
         return roll < WebChance(site, x, y, z) ? (Cobweb, (byte)0) : (BlockType.Air, (byte)0);
+    }
+
+    /// <summary>The cells of the den's egg sacs, as generation lays them: a scan of its floor.</summary>
+    internal static List<(int X, int Y, int Z)> EggSacCells(DenSite site)
+    {
+        var sacs = new List<(int X, int Y, int Z)>();
+        var (heartX, heartY, heartZ) = site.Heart;
+        var reachX = (int)MathF.Ceiling(site.RadiusX * SpiderDenConfig.EggSacRadiusShare) + 1;
+        var reachZ = (int)MathF.Ceiling(site.RadiusZ * SpiderDenConfig.EggSacRadiusShare) + 1;
+        for (var x = site.CenterX - reachX; x <= site.CenterX + reachX; x++)
+        for (var z = site.CenterZ - reachZ; z <= site.CenterZ + reachZ; z++)
+            if (site.Holds(x, site.FloorY, z)
+                && DressCavernCell(site, x, site.FloorY, z, heartX, heartY, heartZ).Id == EggSac)
+                sacs.Add((x, site.FloorY, z));
+        return sacs;
     }
 
     // Whether floor column (x, z) lies within EggSacRadiusShare of the cavern's radii: the clutch keeps to the middle
