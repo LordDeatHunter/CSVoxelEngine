@@ -62,7 +62,8 @@ around the player with the player's arrow turning, square or round (`GameSetting
 toggled on the map screen); M opens the **map screen** over the whole canvas (`App/MapInput`, owned by `GameplayInput`
 like the quest book, from a clean play state; M, E or Escape close it, and the death screen, the pause menu and a world
 switch put it down): a drag pans, the wheel zooms about the pointer (`MapScreenView`, GL-free: it follows the player
-until panned, every open starts on the player again, and CENTER goes back to that at `MapConfig.DefaultZoom`), the MINIMAP button flips the shape, a creative
+until panned, every open starts on the player again, and CENTER goes back to that at `MapConfig.DefaultZoom`), the MINIMAP button flips the shape, WAYPOINTS opens the player's
+waypoints and a double click makes one (below), a creative
 player's right-click teleports it to the block column under the pointer at the height it is at and closes the map (`MapInput.TeleportTo`,
 `Player/MapTeleport`, over the `/tp` path: held until the chunks there are in, lifted out of rock by `PlayerArrival`; a client asks with
 the `MapTeleport` intent; in survival a right-click does nothing, and the hint line names it only in creative), and the
@@ -116,8 +117,30 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   clear of the buttons), and they name themselves under the pointer there too. A pin under the pointer also tells how many blocks away it lies over
   the ground (`MapLayout.HoverText`; a player's pin tells the distance alone, since their name already stands). Another player's name stands under their arrow on both maps, a little smaller than the other small text (`MapConfig.PinNameScale`; `MapLayout.PinName`: slid
   sideways to stay inside the map, over the arrow at its bottom edge). An icon pin (`MapPin.IsIcon`) is drawn upright with its icon and shows
-  its label and distance under the [M] map's pointer; a marked place's or dungeon's icon is its kind's (`MapPin.Icon`,
-  `assets/textures/ui/map/<icon>.png`, loaded by `MapRenderer` the first time one draws). `MapPinsTests`, `MapLayoutTests`.
+  its label and distance under the [M] map's pointer; a marked place's or dungeon's icon is its kind's (`MapPin.Icon`),
+  and `MapPin.Sprite` names the file every icon pin draws with (`assets/textures/ui/map/<sprite>.png`, loaded by
+  `MapIconTextures` the first time one draws, `UIRenderer.MapIcons`). `MapPinsTests`, `MapLayoutTests`.
+- **Waypoints.** The player's own marks (`src/Map/Waypoints/`, GL-free): a `Waypoint` is a name (cleaned and cut like a
+  waystone's, `WaystoneNames.TrySanitize`), a color of the eight in `WaypointPalette` and a block. `LocalPlayer.Waypoints`, a
+  `WaypointBook`, holds up to `WaypointConfig.MaxCount`, and its `Version` rebuilds the pins (`MapPinKind.Waypoint`, the
+  gray `waypoint.png` pin tinted with the color, held to the rim like a place) and asks for a save. They live on this
+  machine only (see "Waypoints" in `launch-and-saves.md`): a server hears of one only when it is shared. A double click on
+  the bare [M] map (`UI/Widgets/DoubleClick`: two releases without a pan, close in time and place) opens the popup for the
+  block under it, at the height the map shows there, else at the player's own: a name, eight swatches, CREATE (Enter) and
+  CANCEL (Escape). The WAYPOINTS button opens the list: the searched list panel the waystones use (`SearchListLayout`,
+  `SearchListState`, `SearchListRenderer`), nearest first; a click on a row centers the map on it, and its icon buttons
+  share it, open the popup on it (the pencil) or delete it (the red X, which wants a second click). While either is up the
+  map neither pans, zooms nor teleports, and Escape steps back one page at a time. `UI/Waypoints/` is the GL-free half,
+  `WaypointRenderer` draws it and `App/Navigation/WaypointInput` (built by `MapInput`) drives it.
+  `WaypointBookTests`, `WaypointShareTests`, `WaypointViewTests`, `DoubleClickTests`; `visual-examples/waypoints.json`.
+- **A shared waypoint** is a chat line that carries it (`ChatMessage.Waypoint`; see "Chat" in `multiplayer.md`), drawn as a
+  card under "NAME shared a waypoint": its color, name and coordinates and "Click to add". With the chat open, a click on
+  the card adds it to the player's own (`WaypointInput.Take`), and a chat line says it was added, was known already (one of
+  theirs marks that very block) or found no room.
+- **The death waypoint.** Dying leaves a red skull (`MapPinKind.Death`, `death.png`) where the player died, named "Death,
+  day N HH:MM" by the world's clock; there is one, so the next death moves it (`WaypointBook.MarkDeath`). `LocalPlayer`
+  leaves it when a singleplayer player dies, and `ClientSession` when the server's word turns a client's player dead. It can
+  be deleted like any other but not renamed, recolored or shared, so its row has only the X.
 - **Dungeon marks.** A dungeon kind whose file names a `mapIcon` (and `mapLabel`), the places to be conquered (the goblin
   hideout, with its sleepers), is marked on a player's map once they come within `DungeonDiscoverRadiusBlocks`
   (horizontally) of any of its cells (`Simulation/Dungeons/DungeonDiscovery`, every `DungeonDiscoverSeconds` from

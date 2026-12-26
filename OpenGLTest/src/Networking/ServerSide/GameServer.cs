@@ -344,6 +344,10 @@ public sealed class GameServer : IDisposable
                 _chat.OnChatSend(client, reader);
                 break;
 
+            case NetMessage.WaypointShare:
+                _chat.OnWaypointShare(client, reader);
+                break;
+
             case NetMessage.PlayerState:
                 _sessions.OnPlayerState(client, reader);
                 break;

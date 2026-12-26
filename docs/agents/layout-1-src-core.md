@@ -92,6 +92,10 @@ OpenGLTest/
       ArcanaInput.cs           # the circle screen's input: open from the table, or the hold-a-staff toast; close on E/Escape or
                                #   a changed held staff; cursor and look capture; press, drag and release; the bind and
                                #   clear requests
+      Navigation/              # finding the way, namespace VoxelEngine.App.Navigation
+        WaypointInput.cs       # the waypoint popup's and list's input over the map screen (built by MapInput): the double click,
+                               #   the rows' buttons, the wheel, typing, and taking a waypoint shared in the chat
+        RealmLookup.cs         # the realm a block of a loaded world lies in, for the waystone and waypoint lists
       WaystoneInput.cs         # the waystone screen's input: discover on a right-click, the popup, rename dialog and teleport list,
                                #   cursor and look capture, clicks, keys, wheel, the close rules, the trip request; connected,
                                #   opens on the server's answer and sends the rename and the trip intent
@@ -494,6 +498,7 @@ OpenGLTest/
                                #   warp/detail/roll
       ChamberFormConfig.cs     # the chamber landforms: themes per size, forms per area, clear floor, pillar proportions
       WetlandConfig.cs         # the swamps and mangroves: province, coast and lowland ramps, hummock profile, mud, flora
+      WaypointConfig.cs        # how many waypoints a player keeps, their coordinate bounds, the double click's time and reach
       WaterRenderConfig.cs     # reflection and its reuse, waves, refraction, absorption, caustics, underwater rays
                                #   and fog, flow, foam, glitter, SSR, deep-water fog, LOD water sheet
       UplandsConfig.cs         # the double hills (stacked tiers), the earth pillars (fields, shape, strata, tree clearing, alcove), the hill

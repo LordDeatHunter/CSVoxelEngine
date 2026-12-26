@@ -7,6 +7,7 @@ using System.Text.Json;
 using Silk.NET.Input;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Items;
+using VoxelEngine.Map.Waypoints;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Garden.Statues;
 
@@ -429,7 +430,7 @@ public sealed class VisualScenario
             "player" => new VisualStep
             {
                 Op = "player",
-                Action = ReadChoice(element, index, "player", "action", ["use", "letgo", "hurt", "punch", "slice", "slicereturn", "cut", "backcut", "chop", "axechop", "axesplit", "hammerstrike", "equip", "charge", "release", "throw", "draw", "nock", "halfdraw", "loose", "shoot", "cast", "slideleft", "slideright", "slideback", "die", "revive"]),
+                Action = ReadChoice(element, index, "player", "action", ["use", "letgo", "hurt", "punch", "slice", "slicereturn", "cut", "backcut", "chop", "axechop", "axesplit", "hammerstrike", "equip", "charge", "release", "throw", "draw", "nock", "halfdraw", "loose", "shoot", "cast", "slideleft", "slideright", "slideback", "die", "revive", "respawn"]),
             },
             "select" => new VisualStep
             {
@@ -671,6 +672,7 @@ public sealed class VisualScenario
             "chat" => ReadChat(element, index),
             "quests" => ReadQuests(element, index),
             "map" => ReadMap(element, index),
+            "waypoint" => ReadWaypoint(element, index),
             "menu" => new VisualStep
             {
                 Op = "menu",
@@ -737,7 +739,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, waypoint, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 
@@ -892,6 +894,24 @@ public sealed class VisualScenario
             },
             _ => new VisualStep { Op = "map", Action = action },
         };
+    }
+
+    // waypoint drives the waypoint UI over the open map: "action" create (with an optional canvas point "at" [x, y]),
+    // name or search (with "text"), color (with "row", the 1-based palette color), confirm, back, list, show, share, edit
+    // or delete (with "row", 1-based: one click, so a waypoint goes on the second), or take (the newest card in the chat).
+    private static VisualStep ReadWaypoint(JsonElement element, int index)
+    {
+        var action = ReadChoice(element, index, "waypoint", "action",
+            ["create", "name", "color", "confirm", "back", "list", "search", "show", "share", "edit", "delete", "take"]);
+        var row = ReadInt(element, "row");
+        if (action is "color" or "show" or "share" or "edit" or "delete" && row < 1)
+            throw new InvalidOperationException($"Step {index} (waypoint {action}) needs 'row', counted from 1.");
+        if (action == "color" && row > WaypointPalette.Count)
+            throw new InvalidOperationException($"Step {index} (waypoint color) has {WaypointPalette.Count} colors to pick from.");
+        var text = element.TryGetProperty("text", out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        if (action is "name" or "search" && text == null)
+            throw new InvalidOperationException($"Step {index} (waypoint {action}) needs a 'text' string.");
+        return new VisualStep { Op = "waypoint", Action = action, Text = text, Row = row, Point = ReadPoint(element, "at", index) };
     }
 
     // An optional [x, y] field

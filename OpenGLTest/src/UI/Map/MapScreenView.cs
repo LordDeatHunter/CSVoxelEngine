@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.UI.Waypoints;
 
 namespace VoxelEngine.UI.Map;
 
@@ -18,6 +19,9 @@ internal sealed class MapScreenView
 
     /// <summary>The group card the screen's GROUP button opens, shared with the quest book.</summary>
     public GroupView? Group { get; set; }
+
+    /// <summary>The waypoint popup and list over the map.</summary>
+    public WaypointView Waypoints { get; } = new();
 
     public PanelTransition Transition { get; } = new();
 
@@ -54,6 +58,7 @@ internal sealed class MapScreenView
     public void Close()
     {
         IsOpen = false;
+        Waypoints.Close();
         EndPress();
     }
 

@@ -24,8 +24,6 @@ internal sealed class WaystoneRenderer
     private const float DistanceColumn = 130f;
     private const float RealmColumn = 130f;
 
-    private static readonly Rgba UndergroundColor = new(196, 172, 136);
-    private static readonly Rgba SkyColor = new(150, 205, 255);
     private static readonly Rgba RowFill = new(255, 255, 255, 8);
 
     private readonly UIRenderer _ui;
@@ -122,15 +120,7 @@ internal sealed class WaystoneRenderer
         _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, realmLeft - nameLeft - Margin), nameLeft, row.Center.Y,
             _ui.CountScale, nameColor);
 
-        _ui.DrawTextCenteredY(tag, realmLeft, row.Center.Y, _ui.CountScale, UIRenderer.Faded(RealmColor(waystone.Realm), dim));
+        _ui.DrawTextCenteredY(tag, realmLeft, row.Center.Y, _ui.CountScale, UIRenderer.Faded(RealmColors.Of(waystone.Realm), dim));
         _ui.DrawTextCenteredY(distance, distanceLeft, row.Center.Y, _ui.CountScale, waystone.Lost ? TextDim : Rgba.White);
     }
-
-    private static Rgba RealmColor(WaystoneRealm realm) => realm switch
-    {
-        WaystoneRealm.Underground => UndergroundColor,
-        WaystoneRealm.Hell => DangerRed,
-        WaystoneRealm.Sky => SkyColor,
-        _ => ReadyGreen,
-    };
 }

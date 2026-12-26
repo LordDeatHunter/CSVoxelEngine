@@ -643,7 +643,8 @@ internal sealed class WorldRenderer
         using (TraceRecorder.Zone("map.scan"))
             tracker.Update(eye, deltaTime);
         _mapPins.Collect(tracker.Reveal.ShownLayer, eye, Camera.Yaw, _remotePlayers, Mobs, Inventory.Waystones, _marksOf ??= Inventory.MarksOf,
-            Inventory.DungeonMarks, _world.ClientMirror?.SelfId is > 0 and var self ? TameBond.MirrorKey(self) : "");
+            Inventory.DungeonMarks, _world.ClientMirror?.SelfId is > 0 and var self ? TameBond.MirrorKey(self) : "",
+            _world.LocalPlayer.Waypoints);
         var focus = new Vector2(eye.X, eye.Z);
         screen.Follow(focus);
         return new MapFrame(tracker, _mapPins.Pins, focus, screen);

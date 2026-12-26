@@ -1,0 +1,73 @@
+{
+  // Waypoints: run with VOXEL_SCRIPT=visual-examples/waypoints.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // visual/waypoints/. Makes three waypoints on the map screen (the popup), lists and searches them, shares one in the
+  // chat and clicks its card, deletes it with the X's two clicks and takes it back from the card, then dies away from the
+  // spawn and films the red skull on the map, in the list and on the minimap.
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [-43.5, 12.5, 63.5], "yaw": -90, "pitch": -12 },
+    { "op": "creative", "on": false },
+    { "op": "wait", "seconds": 3 },
+
+    { "op": "map", "action": "open" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "map-button" },
+    { "op": "waypoint", "action": "create", "at": [1160, 400] },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "popup" },
+    { "op": "waypoint", "action": "name", "text": "Home base" },
+    { "op": "waypoint", "action": "color", "row": 7 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "popup-filled" },
+    { "op": "waypoint", "action": "confirm" },
+    { "op": "waypoint", "action": "create", "at": [700, 640] },
+    { "op": "waypoint", "action": "name", "text": "Iron vein" },
+    { "op": "waypoint", "action": "color", "row": 5 },
+    { "op": "waypoint", "action": "confirm" },
+    { "op": "waypoint", "action": "create", "at": [860, 330] },
+    { "op": "waypoint", "action": "name", "text": "Base camp" },
+    { "op": "waypoint", "action": "color", "row": 3 },
+    { "op": "waypoint", "action": "confirm" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "map-pins" },
+
+    { "op": "waypoint", "action": "list" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "list" },
+    { "op": "waypoint", "action": "search", "text": "base" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "list-search" },
+    { "op": "waypoint", "action": "edit", "row": 1 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "popup-edit" },
+    { "op": "waypoint", "action": "back" },
+
+    { "op": "waypoint", "action": "share", "row": 1 },
+    { "op": "waypoint", "action": "take" },
+    { "op": "waypoint", "action": "delete", "row": 1 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "list-delete-armed" },
+    { "op": "waypoint", "action": "delete", "row": 1 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "list-deleted" },
+    { "op": "waypoint", "action": "take" },
+    { "op": "map", "action": "close" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "chat-card" },
+
+    { "op": "damage", "target": "player", "amount": 1000 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "player", "action": "respawn" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "minimap-death" },
+    { "op": "map", "action": "open" },
+    { "op": "waypoint", "action": "list" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "list-death" },
+    { "op": "waypoint", "action": "search", "text": "death" },
+    { "op": "waypoint", "action": "show", "row": 1 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "map-death" },
+    { "op": "map", "action": "close" }
+  ]
+}

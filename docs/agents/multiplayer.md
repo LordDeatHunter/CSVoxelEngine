@@ -272,7 +272,7 @@ lacks goes out as `WireIds.NotOnServer` (`ushort.MaxValue`, which the registry n
 table (`BlockTables.RequireAssigned`, `AllInRange` over a decoded chunk's `Storage.IdSpan`), and an id outside its
 content throws `InvalidDataException`, which disconnects with "The server sent bad data" instead of crashing.
 `NetFraming.ProtocolVersion` must match in both hellos. Messages: `ClientHello` (version, name), `ServerHello`
-(version, player id, world name, seed, day clock, spawn, the id name tables), `KeepAlive`, `ChatSend`/`ChatMessage` (kind, sender, text, optional link; `ChatMessageCodec`),
+(version, player id, world name, seed, day clock, spawn, the id name tables), `KeepAlive`, `ChatSend`/`ChatMessage` (kind, sender, text, optional link, optional waypoint; `ChatMessageCodec`), `WaypointShare` (below),
 `PlayerState` (eye, yaw, pitch, flags, the newest correction it acks, the ledge byte), `PlayerStatus` (the
 player's server-owned status, `PlayerStatusCodec`: the creative/flight flags the server actually
 granted, health, a dead flag, the knockback impulse and lift of the mob hits since the last
@@ -1180,6 +1180,17 @@ the current view), so the two cannot drift. While the chat is open the cursor is
 (`GameplayInput.SyncChatCursor`, on the open/close edge; a close recaptures only when no death screen, panel or
 pause menu owns the cursor), a press in the input places its caret (`FieldPointer`) and a click on a link puts
 its command into the input without sending it (`ChatView.Suggest`).
+
+**Sharing a waypoint** (protocol 211). A waypoint is client-only data (see "Waypoints" in `player-systems.md`), so its share
+button sends it: `ClientSession.ShareWaypoint` sends `NetMessage.WaypointShare` (name, color index, block;
+`WaypointNetCodec`), and in singleplayer echoes the line locally. The server trusts none of it (`ServerChat.OnWaypointShare`):
+`WaypointShare.TryClean` cleans the name to printable ASCII and cuts it to length, and one with no name left, a color outside
+the palette or a block out of bounds is dropped, as is one from a player who has not joined. What passes is broadcast as the
+sender's own chat line, whose text says it all in words ("shared a waypoint: Home (120, 71, -45)", which is what the console
+and a log without cards show), and the `ChatMessage` ends with the waypoint itself. A client reading a waypoint that
+`TryClean` refuses drops the frame as malformed. `ChatLogLayout` gives such a line a card (`ChatLogCard`) under its heading,
+`ChatRenderer.WaypointAt` is the click's hit test, and taking one is the clicking client's own business: nothing goes back.
+`ChatMessageCodecTests`, `ChatLogLayoutTests`, `GameServerTests.ASharedWaypointReachesEveryClientCleanedAndAnImpossibleOneNobody`.
 
 **Commands** are trees declared with a builder (`OpenGLTest/src/Commands/`, GL-free, tested): `Cmd.Literal` starts a
 word and `Arg.*` an argument (a word from a list, an int range, a number, `x y z` coordinates with `~` relative to the

@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
+using VoxelEngine.App.Navigation;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
@@ -295,13 +296,5 @@ internal sealed class WaystoneInput
     private WaystoneRecord? RecordAt(int x, int y, int z) =>
         Connected ? session.Waystones.Peek(x, y, z) : _world?.Waystones.Peek(x, y, z);
 
-    // The realm by the cell's height and its column's surface, when the column source has it
-    private WaystoneRealm RealmAt(int x, int y, int z)
-    {
-        int? surface = null;
-        if (_world?.GetChunkManager().ColumnSource is { } columns
-            && columns.TryGet(VoxelCoords.WorldToChunk(x), VoxelCoords.WorldToChunk(z), out var terrain) && !terrain.IsEmpty)
-            surface = terrain.Heights[VoxelCoords.ColumnIndex(VoxelCoords.WorldToLocal(x), VoxelCoords.WorldToLocal(z))];
-        return WaystoneRealms.Classify(y, surface);
-    }
+    private WaystoneRealm RealmAt(int x, int y, int z) => RealmLookup.At(_world, x, y, z);
 }

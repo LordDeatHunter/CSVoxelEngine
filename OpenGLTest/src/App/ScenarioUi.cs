@@ -17,6 +17,7 @@ using VoxelEngine.Simulation.Power;
 using VoxelEngine.UI.AmountMenu;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Quests;
+using VoxelEngine.UI.Waypoints;
 using VoxelEngine.VisualTest;
 
 namespace VoxelEngine.App;
@@ -65,6 +66,51 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
                 map.ToggleGroup();
                 break;
         }
+    }
+
+    public void Waypoint(string action, string? text, int row, Vector2? point)
+    {
+        var world = RequirePlaying("waypoint");
+        var view = map.View.Waypoints;
+        var control = action switch
+        {
+            "show" => WaypointHitKind.Row,
+            "share" => WaypointHitKind.Share,
+            "edit" => WaypointHitKind.Edit,
+            "delete" => WaypointHitKind.Delete,
+            _ => WaypointHitKind.Outside,
+        };
+        if (control != WaypointHitKind.Outside && !map.Waypoints.PressRow(world, row, control))
+            throw new InvalidOperationException($"waypoint row {row + 1} is not listed.");
+        switch (action)
+        {
+            case "create":
+                map.Waypoints.BeginCreate(world, point ?? map.CanvasCenter);
+                break;
+            case "name":
+                view.Name.Set(text);
+                break;
+            case "color":
+                view.Color = (byte)row;
+                break;
+            case "confirm":
+                map.Waypoints.Confirm(world);
+                break;
+            case "back":
+                map.Back();
+                break;
+            case "list":
+                map.Waypoints.OpenList(world);
+                break;
+            case "search":
+                view.Listing.SearchFocused = true;
+                view.Listing.Search.Text.Set(text);
+                break;
+            case "take" when !map.Waypoints.TakeNewest(world):
+                throw new InvalidOperationException("no waypoint was shared in the chat.");
+        }
+        // The list's per-frame refresh runs in GameplayInput, which a scenario bypasses
+        map.Waypoints.Update(world);
     }
 
     public void Quests(string action, string? quest, float factor, Vector2? point)

@@ -174,7 +174,7 @@ public static class Program
         chatInput = new ChatInput(chatView, session, inputManager);
         menuInput = new MenuInput(windowManager, inputManager, renderManager, menu, pauseMenuView, settingsMenuView, panelInput, inventoryView, arcanaInput, waystoneInput);
         gameplay = new GameplayInput(inputManager, renderManager, inventoryView, chatView, pauseMenuView, panelInput, arcanaInput, waystoneInput, menuInput, session, diagnostics);
-        fieldPointer = new FieldPointer(inputManager, renderManager, menu, chatView, inventoryView, pauseMenuView, waystoneView, gameplay.Sign.View, gameplay.ChestFilter.View, new TextFieldKeys(inputManager));
+        fieldPointer = new FieldPointer(inputManager, renderManager, menu, chatView, inventoryView, pauseMenuView, waystoneView, gameplay.Sign.View, gameplay.ChestFilter.View, gameplay.Map.View, new TextFieldKeys(inputManager));
         inputEvents = new InputEvents(inputManager, renderManager, menu, inventoryView, chatView, pauseMenuView, settingsMenuView, panelInput, arcanaInput, waystoneInput, menuInput, chatInput, gameplay, fieldPointer);
 
         // A dev override (VOXEL_SCRIPT/SPAWN/LOOK) starts a storeless Dynamic world directly;
@@ -581,8 +581,8 @@ public static class Program
                     if (waitingScenario is { } scenario)
                     {
                         waitingScenario = null;
-                        // A scripted visit leaves no explored map behind
-                        loading.Persistence.ClientMapPath = null;
+                        // A scripted visit leaves no explored map and no waypoints behind
+                        loading.Persistence.CloseClientCache();
                         loadingView.Finish();
                         StartScenario(scenario);
                     }

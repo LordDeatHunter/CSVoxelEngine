@@ -10,6 +10,7 @@ using VoxelEngine.Effects.Sky;
 using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Map.Waypoints;
 using VoxelEngine.Particles;
 using VoxelEngine.Player.Climate;
 using VoxelEngine.Player.Dodge;
@@ -565,6 +566,8 @@ internal sealed class LocalPlayer
             case "throw": _world.Throws.ThrowFor(LocalContext(), 1f); Player.ReleaseThrow(1f); break;
             case "die": Player.DeathFall = 1f; Camera.DeathProgress = 1f; break;
             case "revive": Player.DeathFall = 0f; Camera.DeathProgress = 0f; break;
+            // The death screen's button, after a real death ("damage" on the player)
+            case "respawn": RespawnPrompt.Request(); break;
         }
     }
 
@@ -673,6 +676,16 @@ internal sealed class LocalPlayer
         var fromFront = forward.LengthSquared() > 1e-6f ? Vector3.Dot(toMob, Vector3.Normalize(forward)) : 0f;
         Player.Hurt(fromFront);
         Camera.AddHitKick(-toMob);
+    }
+
+    /// <summary>The player's waypoints in this world.</summary>
+    internal WaypointBook Waypoints { get; } = new();
+
+    /// <summary>The player just died: the death waypoint moves to where they fell.</summary>
+    internal void MarkDeath()
+    {
+        var feet = VoxelCoords.BlockCellOf(Camera.Position with { Y = Camera.Position.Y - Camera.EyeHeight });
+        Waypoints.MarkDeath(feet.X, feet.Y, feet.Z, $"day {Clock.DayNumber(LightingTime)} {Clock.Readout(LightingTime)}");
     }
 
     /// <summary>The death screen's state: the death plays, then the player stays down until they ask to respawn.</summary>
@@ -811,6 +824,8 @@ internal sealed class LocalPlayer
         {
             DeathLine = DeathMessages.For("Player", _health.LastSource, _health.LastKiller);
             _pendingDeathMessage = DeathLine;
+            // A client marks its own when its server says it died, and a server's player is nobody
+            if (!_serverMode && !_clientMode) MarkDeath();
         }
 
         // The death plays first: the view tips over and the body falls. Then the player stays down

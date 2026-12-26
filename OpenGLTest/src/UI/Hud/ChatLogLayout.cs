@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Map.Waypoints;
 
 namespace VoxelEngine.UI.Hud;
 
@@ -21,13 +22,20 @@ public sealed class ChatLogLayout
     /// <summary>The lines of the last <see cref="Build"/>: [0] is the newest and sits at the bottom.</summary>
     public IReadOnlyList<ChatLogLine> Lines => _lines;
 
+    private readonly List<ChatLogCard> _cards = new();
+
+    /// <summary>The shared waypoints' cards of the last <see cref="Build"/>; each covers <see cref="ChatLayout.CardLines"/>
+    /// empty <see cref="Lines"/>.</summary>
+    public IReadOnlyList<ChatLogCard> Cards => _cards;
+
     /// <summary>What stands before the server's own words.</summary>
     public const string ServerPrefix = "[Server] ";
 
     /// <summary>The text a message shows: "Sender: Text" for a player's line, "[Server] Text" for the server's own, the
-    /// text alone otherwise.</summary>
+    /// text alone otherwise. A shared waypoint's line only says who shared it: its card shows the rest.</summary>
     public static string DisplayText(in ChatMessage message) => message.Kind switch
     {
+        ChatKind.Player when message.Waypoint != null => $"{message.Sender} shared a waypoint",
         ChatKind.Player => $"{message.Sender}: {message.Text}",
         ChatKind.Server => ServerPrefix + message.Text,
         _ => message.Text,
@@ -49,12 +57,21 @@ public sealed class ChatLogLayout
     public void Build(ChatView view, Vector2 screen, TextMeasure measure)
     {
         _lines.Clear();
+        _cards.Clear();
         var messages = view.Messages;
         for (var m = messages.Count - 1; m >= 0 && _lines.Count < ChatLayout.VisibleMessages; m--)
         {
             var alpha = view.AlphaAt(m);
             if (alpha <= HiddenAlpha) continue;
             var message = messages[m];
+            if (message.Waypoint != null)
+            {
+                // A card with no room left whole is not shown, nor anything over it
+                if (_lines.Count + ChatLayout.CardLines > ChatLayout.VisibleMessages) return;
+                _cards.Add(new ChatLogCard(m, ChatLayout.Card(screen, view.IsOpen, _lines.Count), alpha));
+                for (var i = 0; i < ChatLayout.CardLines; i++)
+                    _lines.Add(new ChatLogLine(m, "", ChatLayout.LineTop(screen, view.IsOpen, _lines.Count), alpha, 0, 0, 0f, 0f));
+            }
             var display = DisplayText(message);
             _ranges.Clear();
             TextWrap.WrapRanges(display, ChatLayout.MaxWidth, measure, _ranges);
@@ -88,6 +105,15 @@ public sealed class ChatLogLayout
                     linkRight));
             }
         }
+    }
+
+    /// <summary>The shared waypoint whose card is under <paramref name="canvasPoint"/>, or null. Build with the same
+    /// <paramref name="view"/> first.</summary>
+    public WaypointShare? WaypointAt(ChatView view, Vector2 canvasPoint)
+    {
+        foreach (var card in _cards)
+            if (card.Box.Contains(canvasPoint)) return view.Messages[card.Message].Waypoint;
+        return null;
     }
 
     /// <summary>The link under <paramref name="canvasPoint"/> on the lines of the last <see cref="Build"/>, or null. Build

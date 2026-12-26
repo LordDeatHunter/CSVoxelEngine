@@ -141,6 +141,16 @@ public interface IScenarioUi
     void Map(string action, float factor, Vector2? point);
 
     /// <summary>
+    /// Drives the waypoint UI over the open map screen: <c>create</c> double-clicks canvas point <paramref name="point"/>
+    /// (the center when null), <c>name</c> puts <paramref name="text"/> into the popup, <c>color</c> picks palette color
+    /// <paramref name="row"/>, <c>confirm</c> and <c>back</c> are Enter and Escape, <c>list</c> presses WAYPOINTS,
+    /// <c>search</c> types <paramref name="text"/> into its search field, and <c>show</c>, <c>share</c>, <c>edit</c> and
+    /// <c>delete</c> click row <paramref name="row"/> (0-based) or its button once. <c>take</c> clicks the newest waypoint
+    /// card in the chat log, with the map open or not.
+    /// </summary>
+    void Waypoint(string action, string? text, int row, Vector2? point);
+
+    /// <summary>
     /// Shows a menu page (one of <see cref="VisualScenario.MenuPages"/>) in place of the world, or <c>close</c> to put
     /// the world back. With <paramref name="sample"/> the menu's lists, fields and notice are filled with long
     /// made-up entries first (in memory only), so a shot shows how the page copes with long text. A
