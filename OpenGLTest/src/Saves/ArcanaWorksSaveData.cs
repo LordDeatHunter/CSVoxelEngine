@@ -54,6 +54,9 @@ public sealed class ArcanaWorksSaveData
         public string? FillingAspect { get; set; }
         public int FillingAmount { get; set; }
 
+        /// <summary>Whether it was infusing.</summary>
+        public bool Infusing { get; set; }
+
         /// <summary>The filled orbs waiting to be taken, by item name.</summary>
         public List<string>? Filled { get; set; }
     }

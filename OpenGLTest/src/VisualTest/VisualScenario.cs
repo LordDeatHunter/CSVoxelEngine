@@ -667,6 +667,7 @@ public sealed class VisualScenario
             "fish" => ReadFish(element, index),
             "book" => ReadBook(element, index),
             "sideconfig" => ReadSideConfig(element, index),
+            "orbtable" => ReadOrbTable(element, index),
             "chat" => ReadChat(element, index),
             "quests" => ReadQuests(element, index),
             "map" => ReadMap(element, index),
@@ -736,7 +737,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 
@@ -1005,6 +1006,40 @@ public sealed class VisualScenario
                     : throw new InvalidOperationException($"Step {index + 1}: sideconfig pick needs a \"recipe\" name or \"auto\"."),
             },
             _ => new VisualStep { Op = "sideconfig", Action = action },
+        };
+    }
+
+    // orbtable drives the orb table's screen like a player's clicks: "action" open (with "pos" [x, y, z], the table's cell),
+    // pick (with "aspect", an aspect's id; without one the gas is cleared), infuse ("on" default true; false stops), put
+    // (the first carried orb the table fills) and take (with "what" empties, filled or partial), both with "count" (default
+    // 0, all of them), ask (the "how many?" popup on the table's empties) or close.
+    private static VisualStep ReadOrbTable(JsonElement element, int index)
+    {
+        var action = ReadChoice(element, index, "orbtable", "action", ["open", "pick", "infuse", "put", "take", "ask", "close"]);
+        var count = element.TryGetProperty("count", out var units) && units.TryGetInt32(out var n) && n > 0 ? n : 0;
+        return action switch
+        {
+            "open" => new VisualStep { Op = "orbtable", Action = action, Pos = ReadPos(element, index, "orbtable") },
+            "pick" => new VisualStep
+            {
+                Op = "orbtable",
+                Action = action,
+                Text = element.TryGetProperty("aspect", out var aspect) ? aspect.GetString() : null,
+            },
+            "infuse" => new VisualStep
+            {
+                Op = "orbtable",
+                Action = action,
+                Row = element.TryGetProperty("on", out var on) && !on.GetBoolean() ? 0 : 1,
+            },
+            "take" => new VisualStep
+            {
+                Op = "orbtable",
+                Action = action,
+                Text = ReadChoice(element, index, "orbtable", "what", ["empties", "filled", "partial"]),
+                Row = count,
+            },
+            _ => new VisualStep { Op = "orbtable", Action = action, Row = count },
         };
     }
 

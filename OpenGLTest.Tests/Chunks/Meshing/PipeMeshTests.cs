@@ -10,7 +10,7 @@ namespace VoxelEngine.Tests.Chunks.Meshing;
 /// <summary>
 /// A pipe arm's end in the chunk mesh (<see cref="PipeEmitter"/>): an arm into a container or a fluid is closed by an end
 /// cap, so its hollow inside never shows, while two joined pipes meet with no wall between them; in all six directions and
-/// for both pipe kinds.
+/// for every pipe kind.
 /// </summary>
 public sealed class PipeMeshTests
 {
@@ -35,6 +35,7 @@ public sealed class PipeMeshTests
     [Theory]
     [InlineData("item_pipe", "quern")]
     [InlineData("fluid_pipe", "water")]
+    [InlineData("gas_pipe", "boiler_part")]
     public void AnArmIntoAContainerOrFluidIsCappedButTwoJoinedPipesAreNot(string pipeName, string portName)
     {
         var pipe = ContentRegistry.RequireBlock(pipeName).Id;

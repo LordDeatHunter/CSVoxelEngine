@@ -10,6 +10,7 @@ using VoxelEngine.Content.Stations;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Power;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Simulation.Arcana;
@@ -17,8 +18,9 @@ namespace VoxelEngine.Simulation.Arcana;
 /// <summary>
 /// The alembics, GL-free: a cauldron lower half (an <see cref="ArcanaWorkKind.Alembic"/> block) with its glass upper half
 /// above it. It holds a stack of one kind of thing that carries aspects (<see cref="ArcanaSources.For"/>), put in by hand
-/// or by an item pipe, and while steam reaches its cauldron (a lit, watered boiler against it, the steam engine's own
-/// rule, handed in as <c>steamed</c>) each unit smelts for <see cref="ArcanaWorksConfig.SmeltSeconds"/> and releases its
+/// or by an item pipe, and while steam reaches its cauldron (a lit, watered boiler against it or at the
+/// end of a gas pipe, <see cref="SteamSupply.AtAlembic"/>, handed in as <c>steam</c>) each unit smelts for
+/// <see cref="ArcanaWorksConfig.SmeltSeconds"/> and releases its
 /// aspects' gas into the glass in the quantities the sources give, every aspect at no more than the alembic's tier. When
 /// the glass has no room for a unit's whole gas the smelting waits there (<see cref="AlembicState.Full"/>): nothing is
 /// lost. A stir (<see cref="Stir"/>) reacts the layers. Authoritative side ticks; a client only mirrors the snapshot.
@@ -26,6 +28,10 @@ namespace VoxelEngine.Simulation.Arcana;
 /// </summary>
 public sealed class AlembicManager
 {
+    // The flags byte of the station snapshot: how near steam it is, then whether its glass is full
+    private const int SteamBits = 3;
+    private const int FullFlag = 4;
+
     private readonly Dictionary<(int X, int Y, int Z), AlembicState> _alembics = new();
 
     /// <summary>Every tracked alembic by its lower cell.</summary>
@@ -107,12 +113,12 @@ public sealed class AlembicManager
     }
 
     /// <summary>
-    /// One authoritative frame: an alembic whose lower block is gone drops what waited to smelt (through
-    /// <paramref name="drop"/>, an id, where and how many; its gas escapes) and is forgotten, one in an unloaded chunk is left alone, and every other
-    /// smelts while <paramref name="steamed"/> says steam reaches it and its glass has room for the unit's gas.
+    /// One authoritative frame: an alembic whose lower block is gone drops what waited to smelt
+    /// (its gas escapes) and is forgotten, one in an unloaded chunk is left alone, and every other
+    /// smelts while <paramref name="steam"/> says steam reaches it and its glass has room for the unit's gas.
     /// </summary>
-    public void Update(float deltaTime, ChunkManager chunks, Func<(int X, int Y, int Z), bool> steamed,
-        Action<ushort, Vector3, int> drop)
+    public void Update(float deltaTime, ChunkManager chunks, Func<(int X, int Y, int Z), SteamReach> steam,
+        IArcanaWorksOutlet outlet)
     {
         List<(int X, int Y, int Z)>? gone = null;
         foreach (var (cell, state) in _alembics)
@@ -121,20 +127,20 @@ public sealed class AlembicManager
             if (chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z) != state.BlockId)
             {
                 (gone ??= []).Add(cell);
-                drop(state.InputId, new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f), state.InputCount);
+                outlet.Drop(state.InputId, new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f), state.InputCount);
                 continue;
             }
-            Smelt(state, deltaTime, steamed(cell));
+            Smelt(state, deltaTime, steam(cell));
         }
         if (gone == null) return;
         foreach (var cell in gone) _alembics.Remove(cell);
     }
 
-    private static void Smelt(AlembicState state, float deltaTime, bool steamed)
+    private static void Smelt(AlembicState state, float deltaTime, SteamReach steam)
     {
-        state.Steamed = steamed;
+        state.Steam = steam;
         state.Full = false;
-        if (state.InputCount <= 0 || !steamed) return;
+        if (state.InputCount <= 0 || !state.Steamed) return;
         var release = ReleaseOf(state.InputId, state.Tier);
         if (release.Sum(l => l.Amount) > state.Gas.Room)
         {
@@ -212,7 +218,7 @@ public sealed class AlembicManager
             writer.WriteId(state.InputId);
             writer.Write((byte)state.InputCount);
             writer.Write(state.Progress);
-            writer.Write((byte)((state.Steamed ? 1 : 0) | (state.Full ? 2 : 0)));
+            writer.Write((byte)((int)state.Steam | (state.Full ? FullFlag : 0)));
             writer.Write(state.Stirs);
             GasCodec.WriteColumn(writer, state.Gas);
         }
@@ -236,8 +242,8 @@ public sealed class AlembicManager
                 Progress = StationNetCodec.ReadFinite(reader),
             };
             var flags = reader.ReadByte();
-            state.Steamed = (flags & 1) != 0;
-            state.Full = (flags & 2) != 0;
+            state.Steam = (SteamReach)(flags & SteamBits);
+            state.Full = (flags & FullFlag) != 0;
             state.Stirs = reader.ReadInt();
             if (state.InputCount > ArcanaWorksConfig.InputCap || state.Progress < 0f)
                 throw new InvalidDataException("alembic snapshot out of range");

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Arcana;
@@ -17,16 +18,20 @@ namespace VoxelEngine.Simulation.Arcana;
 
 /// <summary>
 /// The orb tables, GL-free: an <see cref="ArcanaWorkKind.OrbTable"/> block holds a stack of one kind of empty orb (by
-/// hand or item pipe), is set to one aspect (<see cref="CycleAspect"/>) and takes only that aspect's gas from the gas
-/// pipes (<see cref="Wants"/>, <see cref="Pour"/>), filling one orb after another by the orb rule
-/// (<see cref="OrbFilling.Pour"/>: own tier, one aspect, never past capacity). A full orb goes onto its tray of filled orbs
-/// (taken by hand or item pipe); a full tray pauses the filling. Taking the orb being filled hands it out as a partial
-/// orb (<see cref="OrbItem.PartialItemName"/>) carrying its gas. Authoritative side ticks; a client only mirrors the
-/// snapshot. Main thread only.
+/// hand or item pipe) and is set to one aspect (<see cref="Pick"/>). Each infusion (<see cref="ArcanaWorks.TryInfuse"/>)
+/// fills one orb: it takes only that aspect's gas from the gas pipes (<see cref="Wants"/>, <see cref="Pour"/>) by the orb
+/// rule (<see cref="OrbFilling.Pour"/>: own tier, one aspect, never past capacity) until the orb is full or no more gas
+/// comes; an orb stopped short stands on the table with its gas for the next infusion. A full orb waits for an item pipe
+/// that draws from the table, or pops out when none does (<see cref="OrbOutput"/>). Taking the orb off hands it out as a
+/// partial orb (<see cref="OrbItem.PartialItemName"/>) carrying its gas. Authoritative side ticks; a client only mirrors
+/// the snapshot. Main thread only.
 /// </summary>
 public sealed class OrbTableManager
 {
     private readonly Dictionary<(int X, int Y, int Z), OrbTableState> _tables = new();
+
+    // The tables that filled an orb since the last frame, for its sound
+    private readonly HashSet<(int X, int Y, int Z)> _finished = [];
 
     /// <summary>Every tracked table by cell.</summary>
     public IReadOnlyDictionary<(int X, int Y, int Z), OrbTableState> All => _tables;
@@ -68,33 +73,41 @@ public sealed class OrbTableManager
     /// many it took.</summary>
     public int TryLoad((int X, int Y, int Z) cell, ushort blockId, ushort id, int count)
     {
-        var tier = EmptyTierOf(id);
-        if (count <= 0 || tier == 0) return 0;
+        if (count <= 0 || !TakesEmpty(cell, blockId, id)) return 0;
         var state = Ensure(cell, blockId);
-        if (tier > state.Tier || (state.EmptyCount > 0 && state.EmptyId != id)) return 0;
         var taken = Math.Min(count, ArcanaWorksConfig.TableEmptyCap - state.EmptyCount);
-        if (taken <= 0) return 0;
         state.EmptyId = id;
         state.EmptyCount += taken;
         return taken;
     }
 
     /// <summary>Sets a partly filled orb of <paramref name="tier"/> holding <paramref name="fill"/> on the table to go on
-    /// filling: only while it fills no orb, at a tier it fills, and with gas of its aspect (an unset table takes the orb's
-    /// aspect). False, changing nothing, otherwise.</summary>
+    /// filling, and the table to the orb's aspect: only while no orb stands on it and at a tier it fills. False, changing
+    /// nothing, otherwise.</summary>
     public bool TryLoadPartial((int X, int Y, int Z) cell, ushort blockId, int tier, OrbFillComponent fill)
     {
+        if (!TakesPartial(cell, blockId, tier)) return false;
+        if (fill.Aspect != null) Pick(cell, blockId, fill.Aspect);
         var state = Ensure(cell, blockId);
-        if (state.FillingTier != 0 || tier is < 1 or > 2 || tier > state.Tier
-            || (fill.Aspect != null && state.Aspect != null && fill.Aspect != state.Aspect))
-            return false;
-        state.Aspect ??= fill.Aspect;
         state.FillingTier = tier;
         state.Filling = fill;
         return true;
     }
 
-    /// <summary>Takes every filled orb off the tray into <paramref name="output"/>; false when there were none.</summary>
+    /// <summary>Whether <see cref="TryLoadPartial"/> would take an orb of <paramref name="tier"/>.</summary>
+    public bool TakesPartial((int X, int Y, int Z) cell, ushort blockId, int tier) =>
+        tier is 1 or 2 && tier <= OrbTableState.TierOf(blockId) && StateAt(cell) is null or { FillingTier: 0 };
+
+    /// <summary>Whether <see cref="TryLoad"/> would take any empty orb <paramref name="id"/>.</summary>
+    public bool TakesEmpty((int X, int Y, int Z) cell, ushort blockId, ushort id)
+    {
+        var tier = EmptyTierOf(id);
+        if (tier == 0 || tier > OrbTableState.TierOf(blockId)) return false;
+        return StateAt(cell) is not { EmptyCount: > 0 } state
+               || (state.EmptyId == id && state.EmptyCount < ArcanaWorksConfig.TableEmptyCap);
+    }
+
+    /// <summary>Takes every filled orb into <paramref name="output"/> (an item pipe's draw); false when there were none.</summary>
     public bool TakeFilled((int X, int Y, int Z) cell, List<ushort> output)
     {
         if (StateAt(cell) is not { Filled.Count: > 0 } state) return false;
@@ -103,76 +116,86 @@ public sealed class OrbTableManager
         return true;
     }
 
-    /// <summary>
-    /// Takes the orb being filled off the table: as a partial orb carrying its gas, or, holding none yet, back onto the
-    /// empty stack. Without one, takes the empty orbs. False when it holds neither.
-    /// </summary>
-    public bool TakeFilling((int X, int Y, int Z) cell, out ItemStack? partial, out ushort emptyId, out int emptyCount)
+    /// <summary>Takes up to <paramref name="count"/> filled orbs <paramref name="id"/> (0 for all of them), the newest first;
+    /// returns how many.</summary>
+    public int TakeFilled((int X, int Y, int Z) cell, ushort id, int count)
     {
-        partial = null;
-        emptyId = 0;
-        emptyCount = 0;
-        if (StateAt(cell) is not { } state) return false;
-        if (state.FillingTier > 0 && state.Filling.Amount > 0
-            && ContentRegistry.TryResolveItem(OrbItem.PartialItemName(state.FillingTier), out var partialId))
+        if (StateAt(cell) is not { } state) return 0;
+        var taken = 0;
+        for (var i = state.Filled.Count - 1; i >= 0 && (count <= 0 || taken < count); i--)
         {
-            partial = new ItemStack(0, partialId);
-            partial.Set(state.Filling);
-            state.FillingTier = 0;
-            state.Filling = default;
-            return true;
+            if (state.Filled[i] != id) continue;
+            state.Filled.RemoveAt(i);
+            taken++;
         }
-        if (state.FillingTier > 0 && InventoryOrbLedger.IdOf(OrbItem.Empty(state.FillingTier)) is { } back)
-        {
-            // An orb started but holding nothing goes back as the empty orb it was
-            if (state.EmptyCount == 0 || state.EmptyId == back)
-            {
-                state.EmptyId = back;
-                state.EmptyCount++;
-            }
-            state.FillingTier = 0;
-            state.Filling = default;
-        }
-        if (state.EmptyCount == 0) return false;
-        (emptyId, emptyCount) = (state.EmptyId, state.EmptyCount);
-        state.EmptyId = 0;
-        state.EmptyCount = 0;
-        return true;
+        return taken;
     }
 
-    /// <summary>Sets the table to the aspect after its current one in <paramref name="offered"/> (in that order, wrapping;
-    /// the first when its aspect is none of them); returns the aspect it is set to, or null when nothing is offered.</summary>
-    public ArcanaAspect? CycleAspect((int X, int Y, int Z) cell, ushort blockId, IReadOnlyList<ArcanaAspect> offered)
+    /// <summary>Puts back up to <paramref name="count"/> filled orbs <paramref name="id"/> a pipe drew and nothing took;
+    /// returns how many the output had room for.</summary>
+    public int PutBackFilled((int X, int Y, int Z) cell, ushort id, int count)
     {
-        if (offered.Count == 0) return null;
+        if (StateAt(cell) is not { } state || FilledOrbOf(id) == null) return 0;
+        var back = Math.Clamp(count, 0, ArcanaWorksConfig.TableFilledCap - state.Filled.Count);
+        for (var i = 0; i < back; i++) state.Filled.Add(id);
+        return back;
+    }
+
+    /// <summary>Takes the orb standing on the table as a partial orb carrying its gas, which ends its infusion; null when
+    /// none stands there.</summary>
+    public ItemStack? TakePartial((int X, int Y, int Z) cell)
+    {
+        if (StateAt(cell) is not { FillingTier: > 0 } state
+            || !ContentRegistry.TryResolveItem(OrbItem.PartialItemName(state.FillingTier), out var id)) return null;
+        var partial = new ItemStack(0, id);
+        if (state.Filling.Amount > 0) partial.Set(state.Filling);
+        state.FillingTier = 0;
+        state.Filling = default;
+        state.Infusing = false;
+        return partial;
+    }
+
+    /// <summary>Takes up to <paramref name="count"/> waiting empty orbs (0 for all of them); returns how many, of
+    /// <paramref name="id"/>.</summary>
+    public int TakeEmpties((int X, int Y, int Z) cell, int count, out ushort id)
+    {
+        id = 0;
+        if (StateAt(cell) is not { EmptyCount: > 0 } state) return 0;
+        id = state.EmptyId;
+        var taken = count <= 0 ? state.EmptyCount : Math.Min(count, state.EmptyCount);
+        state.EmptyCount -= taken;
+        if (state.EmptyCount == 0) state.EmptyId = 0;
+        return taken;
+    }
+
+    /// <summary>Sets the table to <paramref name="aspect"/>, or to none. Another aspect than it had ends an infusion; the
+    /// orb standing there keeps its gas.</summary>
+    public void Pick((int X, int Y, int Z) cell, ushort blockId, ArcanaAspect? aspect)
+    {
         var state = Ensure(cell, blockId);
-        var at = state.Aspect == null ? -1 : IndexOf(offered, state.Aspect);
-        state.Aspect = offered[(at + 1) % offered.Count];
-        return state.Aspect;
+        if (state.Aspect == aspect) return;
+        state.Aspect = aspect;
+        state.Infusing = false;
     }
 
-    private static int IndexOf(IReadOnlyList<ArcanaAspect> list, ArcanaAspect aspect)
+    /// <summary>Starts infusing one orb, or stops. Whether it may start is <see cref="ArcanaWorks.TryInfuse"/>'s.</summary>
+    internal void SetInfusing((int X, int Y, int Z) cell, bool on)
     {
-        for (var i = 0; i < list.Count; i++)
-            if (list[i] == aspect) return i;
-        return -1;
+        if (StateAt(cell) is not { } state || state.Infusing == on) return;
+        state.Infusing = on;
+        state.DrySeconds = 0f;
+        state.BubbleSeconds = 0f;
     }
 
     /// <summary>The gas the table at <paramref name="cell"/> takes now and how many units at most: its aspect at the tier of
-    /// the orb it fills (or would start), never more than <see cref="ArcanaWorksConfig.GasUnitsPerTransfer"/> or the orb's
-    /// room; null when it is unset, has no orb to fill, its tray is full, its orb holds another aspect or no filled orb
-    /// item of that gas exists.</summary>
+    /// the orb on it (or the one it would start), never more than <see cref="ArcanaWorksConfig.GasUnitsPerTransfer"/> or the
+    /// orb's room; null unless it is infusing, and when it has no orb to fill, its output is full, its orb holds another
+    /// aspect or no filled orb item of that gas exists.</summary>
     public (ArcanaOrb Gas, int Units)? Wants((int X, int Y, int Z) cell)
     {
-        if (StateAt(cell) is not { Aspect: { } aspect } state) return null;
-        var tier = state.FillingTier;
-        if (tier == 0)
-        {
-            if (state.EmptyCount == 0 || state.Filled.Count >= ArcanaWorksConfig.TableFilledCap) return null;
-            tier = EmptyTierOf(state.EmptyId);
-            if (tier == 0) return null;
-        }
-        else if (state.Filling.Aspect != null && state.Filling.Aspect != aspect)
+        if (StateAt(cell) is not { Infusing: true, Aspect: { } aspect } state
+            || state.Filled.Count >= ArcanaWorksConfig.TableFilledCap || state.NextTier is not (var tier and > 0)
+            || (state.Filling.Aspect != null && state.Filling.Aspect != aspect))
             return null;
         var gas = new ArcanaOrb(aspect, tier);
         if (InventoryOrbLedger.IdOf(OrbItem.Filled(gas)) == null) return null;
@@ -181,8 +204,8 @@ public sealed class OrbTableManager
     }
 
     /// <summary>Pours up to <paramref name="units"/> of <paramref name="gas"/> into the table's orb, starting one from its
-    /// empty stack when it fills none; returns how many units it took (0 for a gas it does not take). A full orb goes onto
-    /// the tray.</summary>
+    /// empty stack when none stands on it; returns how many units it took (0 for a gas it does not take). A full orb goes to
+    /// the output and ends the infusion: one press fills one orb.</summary>
     public int Pour((int X, int Y, int Z) cell, ArcanaOrb gas, int units)
     {
         if (Wants(cell) is not { } wanted || wanted.Gas != gas) return 0;
@@ -195,36 +218,79 @@ public sealed class OrbTableManager
         }
         var pour = OrbFilling.Pour(state.Filling, state.FillingTier, gas, Math.Min(units, wanted.Units));
         state.Filling = pour.Fill;
+        if (pour.Taken > 0) state.DrySeconds = 0f;
         if (pour.Full)
         {
             state.Filled.Add(InventoryOrbLedger.IdOf(OrbItem.Filled(gas))!.Value);
             state.FillingTier = 0;
             state.Filling = default;
+            state.Infusing = false;
+            _finished.Add(cell);
         }
         return pour.Taken;
     }
 
-    /// <summary>One authoritative frame: a table whose block is gone drops its orbs (the one being filled as a partial
-    /// orb, its gas kept) and is forgotten; one in an unloaded chunk is left alone.</summary>
-    public void Update(ChunkManager chunks, Action<ushort, Vector3, int> drop, Action<ItemStack, Vector3> dropInstance)
+    /// <summary>One authoritative frame, after the gas pipes: an infusion that got no gas for
+    /// <see cref="ArcanaWorksConfig.InfuseGraceSeconds"/> or lost its orb stops, and filled orbs no item pipe draws pop out
+    /// (<see cref="OrbOutput"/>). A table whose block is gone drops its orbs (the one being filled as a partial orb, its gas
+    /// kept) and is forgotten; one in an unloaded chunk is left alone.</summary>
+    public void Update(float deltaTime, ChunkManager chunks, IArcanaWorksOutlet outlet)
     {
         List<(int X, int Y, int Z)>? gone = null;
         foreach (var (cell, state) in _tables)
         {
-            if (chunks.ChunkAt(cell.X, cell.Y, cell.Z) == null || chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z) == state.BlockId)
-                continue;
-            (gone ??= []).Add(cell);
-            var at = new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f);
-            foreach (var (id, count) in DropManager.Piles(state.Filled)) drop(id, at, count);
-            state.Filled.Clear();
-            while (TakeFilling(cell, out var partial, out var emptyId, out var emptyCount))
+            if (chunks.ChunkAt(cell.X, cell.Y, cell.Z) == null) continue;
+            if (chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z) != state.BlockId)
             {
-                if (partial != null) dropInstance(partial, at);
-                drop(emptyId, at, emptyCount);
+                (gone ??= []).Add(cell);
+                Spill(cell, state, outlet);
+                continue;
             }
+            if (_finished.Contains(cell)) outlet.Sound(SfxLibrary.OrbFullGroup, TopOf(cell));
+            if (state.Infusing) Tend(cell, state, deltaTime, outlet);
+            if (state.Filled.Count > 0 && OrbOutput.IsSettled(chunks, cell)
+                                       && !OrbOutput.HasPipe(chunks, outlet.ItemPipeSides, cell))
+                PopOut(cell, state, chunks, outlet);
         }
+        _finished.Clear();
         if (gone == null) return;
         foreach (var cell in gone) _tables.Remove(cell);
+    }
+
+    private static Vector3 TopOf((int X, int Y, int Z) cell) => new(cell.X + 0.5f, cell.Y + 1f, cell.Z + 0.5f);
+
+    // An infusion running on: its gas bubbles while it comes, and it ends once none came for the grace or no orb is left
+    private static void Tend((int X, int Y, int Z) cell, OrbTableState state, float deltaTime, IArcanaWorksOutlet outlet)
+    {
+        state.DrySeconds += deltaTime;
+        if (state.NextTier == 0 || state.DrySeconds >= ArcanaWorksConfig.InfuseGraceSeconds)
+        {
+            state.Infusing = false;
+            return;
+        }
+        state.BubbleSeconds -= deltaTime;
+        if (state.BubbleSeconds > 0f || state.FillingTier == 0) return;
+        state.BubbleSeconds = ArcanaWorksConfig.InfuseBubbleSeconds;
+        outlet.Sound(SfxLibrary.OrbBubbleGroup, TopOf(cell));
+    }
+
+    private static void PopOut((int X, int Y, int Z) cell, OrbTableState state, ChunkManager chunks, IArcanaWorksOutlet outlet)
+    {
+        var (at, hop) = OrbOutput.ExitOf(chunks, cell);
+        foreach (var (id, count) in DropManager.Piles(state.Filled)) outlet.Drop(id, at, count, hop);
+        state.Filled.Clear();
+        outlet.Sound(SfxLibrary.OrbPopGroup, at);
+    }
+
+    // Everything the gone table held falls where it stood
+    private void Spill((int X, int Y, int Z) cell, OrbTableState state, IArcanaWorksOutlet outlet)
+    {
+        var at = new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f);
+        foreach (var (id, count) in DropManager.Piles(state.Filled)) outlet.Drop(id, at, count);
+        state.Filled.Clear();
+        if (TakePartial(cell) is { } partial) outlet.DropInstance(partial, at);
+        var empties = TakeEmpties(cell, 0, out var emptyId);
+        if (empties > 0) outlet.Drop(emptyId, at, empties);
     }
 
     /// <summary>The tables holding something or set to an aspect, for <c>stations.json</c>.</summary>
@@ -245,6 +311,7 @@ public sealed class OrbTableManager
                 FillingTier = state.FillingTier,
                 FillingAspect = state.Filling.Aspect?.Id,
                 FillingAmount = state.Filling.Amount,
+                Infusing = state.Infusing,
                 Filled = state.Filled.Count > 0 ? state.Filled.Select(SaveNames.NameOf).OfType<string>().ToList() : null,
             });
         }
@@ -284,6 +351,7 @@ public sealed class OrbTableManager
                 state.Filling = aspect == null ? default
                     : new OrbFillComponent(aspect, Math.Clamp(data.FillingAmount, 0, OrbItem.Capacity(data.FillingTier) - 1));
             }
+            state.Infusing = data.Infusing;
             foreach (var name in data.Filled ?? [])
             {
                 if (state.Filled.Count < ArcanaWorksConfig.TableFilledCap && SaveNames.TryResolve(name, out var orb)
@@ -311,6 +379,7 @@ public sealed class OrbTableManager
             writer.Write((byte)state.FillingTier);
             GasCodec.WriteAspect(writer, state.Filling.Aspect);
             writer.Write((ushort)state.Filling.Amount);
+            writer.Write(state.Infusing);
             writer.Write((byte)state.Filled.Count);
             foreach (var id in state.Filled) writer.WriteId(id);
         }
@@ -336,6 +405,7 @@ public sealed class OrbTableManager
             var fillAspect = GasCodec.ReadAspect(reader);
             var amount = reader.ReadUInt16();
             state.Filling = new OrbFillComponent(fillAspect, amount);
+            state.Infusing = reader.ReadBool();
             var filled = reader.ReadByte();
             if (state.EmptyCount > ArcanaWorksConfig.TableEmptyCap || state.FillingTier > 2
                 || filled > ArcanaWorksConfig.TableFilledCap || amount > Math.Max(OrbItem.Capacity(1), OrbItem.Capacity(2)))

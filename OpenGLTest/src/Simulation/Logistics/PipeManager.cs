@@ -19,7 +19,7 @@ namespace VoxelEngine.Simulation.Logistics;
 /// delivers, on the auto port). Every <see cref="PipeConfig.TransferSeconds"/> each end on a pulling side takes up to
 /// <see cref="PipeConfig.ItemsPerTransfer"/> of the first stack in its chest that some other end takes, or everything
 /// waiting at its station's out-port (the side's port, or on auto each out-port in turn; what no end takes falls out on
-/// top of the station), and hands them to the delivering ends in turn: a chest, a stamp mill or sawmill with a recipe for
+/// top of the station, or stays on an orb table), and hands them to the delivering ends in turn: a chest, a stamp mill or sawmill with a recipe for
 /// them, or a station's in-port (the side's, or on auto the first that takes them, <see cref="StationPorts"/>). A machine
 /// pushes what it makes into a pipe against a pushing side through <see cref="Deliver"/>. Items move at once; nothing
 /// travels inside a pipe, so a client sees only the chests, machines and stations change. A station that throws its product
@@ -158,7 +158,7 @@ public sealed class PipeManager(StationPorts? stations = null)
     }
 
     // Everything waiting at the station's out-port (the side's, or on auto each in turn) goes to the takers; what none
-    // takes falls out on top of the station
+    // takes stays at a port that keeps things for its pipe (an orb table's), else falls out on top of the station
     private void GiveFromStation(PipeEnd giver, List<PipeEnd> takers, Containers world, DropManager drops)
     {
         if (world.Stations == null) return;
@@ -173,6 +173,7 @@ public sealed class PipeManager(StationPorts? stations = null)
             foreach (var group in _pulled.GroupBy(id => id))
             {
                 var left = group.Count() - Hand(takers, group.Key, group.Count(), world);
+                left -= world.Stations.PutBack(anchor, ports[i], group.Key, left);
                 drops.Spawn(group.Key, top, left);
             }
             return;

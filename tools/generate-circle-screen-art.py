@@ -5,7 +5,9 @@ by UI/Circle/CircleScreenLayout.cs, whose texel numbers this file repeats).
 Writes, under OpenGLTest/assets/textures/arcana/circle:
   table.png    608x344  the table: the orb tray on the left, the inlaid circle with its heart and four ring wells in
                         the middle, the slot rail under it and the pinned note page on the right
-  slot.png     58x60    one plaque of the slot rail (the screen draws one per spell slot of the staff)
+  slot.png     58x60    one plaque of the slot rail (the screen draws one per spell slot of the staff), for up to four
+  slot_medium.png 40x60 the same for a staff of five or six slots
+  slot_narrow.png 30x60 the same for seven or eight, its round well a square one
   closed.png   44x44    the brass shutter over a ring well the held staff cannot open
 
 The slate, brass and teal are the spell table's own colors (textures/blocks/spell_dial.png), the page and its ink
@@ -319,9 +321,10 @@ def table():
     return c
 
 
-def slot():
-    """A slot plaque: a brass-edged tile with a well for the spell's heart and a tab for its number."""
-    w, h = 58, 60
+def slot(w):
+    """A slot plaque: a brass-edged tile with a well for the spell's heart and a tab for its number. The narrowest has no
+    room for a round well, so its whole upper field is sunk."""
+    h = 60
     c = Canvas(w, h)
     c.rect(0, 0, w, h, SLATE[0])
     for i in range(1, 3):
@@ -332,8 +335,14 @@ def slot():
             c.set(i, y, BRASS[3] if i == 1 else BRASS[2])
             c.set(w - 1 - i, y, BRASS[1] if i == 2 else BRASS[0])
     flecked(c, 3, 3, w - 6, h - 6, SLATE[1], SLATE[0], SLATE[2], 71)
-    ring(c, 29, 24, 17, 19, [SLATE[0], SLATE[0], SLATE[2], SLATE[3]], sunken=True)
-    disc(c, 29, 24, 17, SLATE[0])
+    if w >= 40:
+        r = min(19, w // 2 - 3)
+        ring(c, w // 2, 24, r - 2, r, [SLATE[0], SLATE[0], SLATE[2], SLATE[3]], sunken=True)
+        disc(c, w // 2, 24, r - 2, SLATE[0])
+    else:
+        c.rect(3, 9, w - 6, 30, SLATE[0])
+        c.rect(3, 39, w - 6, 1, SLATE[3])
+        c.rect(w - 4, 9, 1, 30, SLATE[2])
     c.rect(3, h - 17, w - 6, 1, BRASS[0])
     for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
         c.set(cx, cy, CLEAR)
@@ -374,7 +383,8 @@ def closed():
 def main():
     check = "--check" in sys.argv
     differs = False
-    for name, canvas in (("table.png", table()), ("slot.png", slot()), ("closed.png", closed())):
+    for name, canvas in (("table.png", table()), ("slot.png", slot(58)), ("slot_medium.png", slot(40)),
+                         ("slot_narrow.png", slot(30)), ("closed.png", closed())):
         path = os.path.join(OUT, name)
         data = canvas.png()
         if check:

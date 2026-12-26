@@ -1821,6 +1821,39 @@ def _(i, k):
                  seed=997 + i, master=[rev(0.16, 0.08, 280)])
 
 
+@group("orb_infuse", 1, -20)
+def _(i, k):
+    # An orb table set going: its valve turned, gas let into the glass, the crystal answering
+    return patch("", [rub("valve", 0, 150, 240, -7, 0.4), L("inrush", noise("pink"), env([(0, 0), (180, 1), (520, 0.35), (760, 0)]), 0, [hp(500), bp(env([(0, 900), (420, 2300)]), 0.6)], start=70),
+                      L("crystal", modal("glass", 0.5, 0.45, 0.3, hz=1180, modes=9), gain=-11, start=240)],
+                 seed=1001 + i, master=[rev(0.2, 0.1, 380)])
+
+
+@group("orb_bubble", 3, -26)
+def _(i, k):
+    # Gas bubbling up through a filling orb: a few round blips behind glass
+    blips = [L(f"blip{n}", {"type": "osc", "shape": "sine", "hz": env([(0, 330 + 70 * ((n * 2 + i) % 4)), (70, 620 + 90 * ((n + i) % 3))])},
+               env([(0, 0), (10, 1), (85, 0)]), -2 * (n % 2), start=n * 105 + (25 * ((n + i) % 3) if n else 0)) for n in range(4)]
+    return patch("", blips + [L("hiss", noise("pink"), env([(0, 0), (120, 1), (460, 0)]), -14, [bp(2600 + 200 * k, 0.6)])],
+                 seed=1003 + i, master=[lp(3400), rev(0.16, 0.08, 260)])
+
+
+@group("orb_full", 1, -19)
+def _(i, k):
+    # The orb full: the gas shut off and the whole crystal ringing
+    return patch("", [L("ring", modal("glass", 0.7, 0.7, 0.35, hz=1560, modes=11), gain=-2), L("over", modal("glass", 0.8, 0.5, 0.35, hz=2340, modes=8), gain=-9, start=70),
+                      rub("shut", 0, 70, 300, -10, 0.3)],
+                 seed=1007 + i, master=[rev(0.28, 0.14, 620)])
+
+
+@group("orb_pop", 2, -20)
+def _(i, k):
+    # A filled orb hops off its cradle: the claws let go, a puff, the glass touching brass
+    return patch("", [thud(260 + 40 * k, 70, -4), L("puff", noise("pink"), env([(0, 0), (12, 1), (120, 0)]), -4, [bp(env([(0, 1700 + 200 * k), (110, 700)]), 0.8)]),
+                      L("glass", modal("glass", 0.28, 0.7, 0.5, hz=2050 + 140 * k, modes=9), gain=-8, start=16)],
+                 seed=1009 + i, master=[rev(0.16, 0.08, 260)])
+
+
 # ---------------------------------------------------------------- the Lost Garden: blows, hurts and ends of its mobs
 def swing(id, at, ms, low, high, gain, q=0.9):
     """Something heavy through the air: its rush rises to the middle of the swing and falls off after it."""

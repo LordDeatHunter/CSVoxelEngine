@@ -63,6 +63,7 @@ public sealed class WorldIntentRuleTests
             WorldIntent.HookStrike(Eye, direction),
             WorldIntent.SceneSkip(Eye, direction),
             WorldIntent.MapTeleport(Eye, direction, -1200, 77),
+            WorldIntent.OrbTable(Eye, direction, (3, 64, -2), OrbTableMove.TakeFilled(ushort.MaxValue, 12)),
         };
 
         var seq = 40;
@@ -82,6 +83,29 @@ public sealed class WorldIntentRuleTests
             Assert.Equal(intent.Recipe, back.Recipe);
             Assert.Equal(intent.Slot, back.Slot);
         }
+    }
+
+    [Fact]
+    public void AnOrbTableMoveArrivesWholeAndAnUnknownOneIsRefused()
+    {
+        foreach (var move in new[]
+                 {
+                     OrbTableMove.Pick(null), OrbTableMove.Infuse(true), OrbTableMove.Infuse(false), OrbTableMove.PutEmpties(900, 0),
+                     OrbTableMove.PutPartial(70_000), OrbTableMove.TakeEmpties(5), OrbTableMove.TakePartial(),
+                     OrbTableMove.TakeFilled(901, 3),
+                 })
+        {
+            var back = RoundTrip(1, WorldIntent.OrbTable(Eye, Vector3.UnitX, (1, 2, 3), move), out _);
+            Assert.Equal(move, back.TableMove);
+            // The orbs land in an inventory only the server's snapshot shows; no cell changes, and a flood is capped
+            Assert.False(back.EditsCells);
+            Assert.True(back.PredictsInventory);
+            Assert.True(back.IsRateLimited);
+        }
+
+        var past = (OrbTableAction)(Enum.GetValues<OrbTableAction>().Max() + 1);
+        foreach (var bad in new[] { new OrbTableMove(past), new OrbTableMove(OrbTableAction.TakeEmpties, Value: -1) })
+            Assert.Throws<InvalidDataException>(() => RoundTrip(1, WorldIntent.OrbTable(Eye, Vector3.UnitX, (1, 2, 3), bad), out _));
     }
 
     [Fact]

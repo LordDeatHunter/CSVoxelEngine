@@ -1,4 +1,5 @@
 using VoxelEngine.Content.Stations;
+using VoxelEngine.Simulation.Power;
 
 namespace VoxelEngine.Simulation.Arcana;
 
@@ -20,8 +21,11 @@ public sealed class AlembicState(ushort blockId)
     /// <summary>Seconds of steam the unit being smelted has had.</summary>
     public float Progress { get; internal set; }
 
-    /// <summary>Whether steam reached it on its last update (the authoritative side's word, mirrored).</summary>
-    public bool Steamed { get; internal set; }
+    /// <summary>How near steam it was on its last update (the authoritative side's word, mirrored).</summary>
+    public SteamReach Steam { get; internal set; }
+
+    /// <summary>Whether steam reached it on its last update.</summary>
+    public bool Steamed => Steam == SteamReach.Steams;
 
     /// <summary>Whether its glass has no room for the next unit's gas, which pauses the smelting.</summary>
     public bool Full { get; internal set; }

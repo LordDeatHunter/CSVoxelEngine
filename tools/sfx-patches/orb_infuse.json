@@ -1,0 +1,232 @@
+{
+  "name": "orb_infuse",
+  "seed": 1001,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "valve",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "random": {
+            "rate_hz": 9,
+            "depth": 120.0
+          },
+          "base": 240
+        },
+        "roughness": 1,
+        "grain_ms": [
+          0.1,
+          0.6
+        ],
+        "cascade": 0.6,
+        "gain_jitter_db": 12
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 170,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "resonator",
+          "mix": 0.9,
+          "modes": [
+            {
+              "hz": 95.2,
+              "gain_db": -9,
+              "decay_ms": 60
+            },
+            {
+              "hz": 146.4,
+              "gain_db": -9,
+              "decay_ms": 55
+            },
+            {
+              "hz": 187.2,
+              "gain_db": -7,
+              "decay_ms": 50
+            },
+            {
+              "hz": 228.8,
+              "gain_db": -5,
+              "decay_ms": 46
+            },
+            {
+              "hz": 270.4,
+              "gain_db": -3,
+              "decay_ms": 42
+            },
+            {
+              "hz": 323.2,
+              "gain_db": -1,
+              "decay_ms": 38
+            },
+            {
+              "hz": 377.6,
+              "gain_db": 0,
+              "decay_ms": 34
+            },
+            {
+              "hz": 422.4,
+              "gain_db": 0,
+              "decay_ms": 30
+            },
+            {
+              "hz": 568.0,
+              "gain_db": 1,
+              "decay_ms": 26
+            },
+            {
+              "hz": 772.0,
+              "gain_db": 0,
+              "decay_ms": 20
+            },
+            {
+              "hz": 1060.0,
+              "gain_db": -2,
+              "decay_ms": 14
+            },
+            {
+              "hz": 1360.0,
+              "gain_db": -5,
+              "decay_ms": 10
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 3000,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 16,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            18.0,
+            1
+          ],
+          [
+            112.5,
+            0.8
+          ],
+          [
+            150,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "inrush",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                900
+              ],
+              [
+                420,
+                2300
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            180,
+            1
+          ],
+          [
+            520,
+            0.35
+          ],
+          [
+            760,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 70
+    },
+    {
+      "id": "crystal",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.5,
+        "damping": 0.3,
+        "mode_count": 9,
+        "strike": {
+          "hardness": 0.45,
+          "position": 0.28
+        },
+        "hz": 1180
+      },
+      "gain_db": -11,
+      "fx": [],
+      "start_ms": 240
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.2,
+        "decay_ms": 380,
+        "mix": 0.1,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

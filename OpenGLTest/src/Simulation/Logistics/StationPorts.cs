@@ -88,6 +88,12 @@ public sealed class StationPorts(
         return output.Count > before;
     }
 
+    /// <summary>Puts back what an <see cref="Extract"/> took and no end of the pipe did, at an out-port that holds things for
+    /// its pipe (an orb table's); returns how many went back. What any other port gave has left it for good.</summary>
+    public int PutBack(Vector3 anchor, StationPort port, ushort id, int count) => port == StationPort.Filled
+        ? works?.OrbTables.PutBackFilled(((int)anchor.X, (int)anchor.Y, (int)anchor.Z), id, count) ?? 0
+        : 0;
+
     private bool InsertOne(Vector3 anchor, StationPort port, ushort id)
     {
         var (x, y, z) = ((int)anchor.X, (int)anchor.Y, (int)anchor.Z);

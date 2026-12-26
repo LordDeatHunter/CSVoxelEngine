@@ -482,12 +482,13 @@ fully opaque and tileable on both axes.
 
 ### Arcana works
 
-- [ ] **Alembic, orb table and gas pipe tiles** — `blocks/alembic_bronze.png`, `alembic_rim.png`, `alembic_glass.png`
-  (mostly clear: a faint pane and one glint, so the gas layers read through it), `orb_table_top.png`,
-  `orb_table_side.png` and `blocks/gas_pipe.png`, written by `tools/generate-arcana-works-tiles.py` (the gas pipe is
+- [ ] **Alembic, orb table and gas pipe tiles** — `blocks/alembic_bronze.png` (the belly), `alembic_rim.png` (the deck round
+  the glass), `alembic_band.png` (the frieze), `alembic_cap.png` (the lid), `alembic_glass.png` (mostly clear: a faint
+  pane and two short glints, so the gas layers read through it), `arcana_port.png` (the pipe ports of both), `orb_table_top.png`,
+  `orb_table_side.png` (its frieze) and `blocks/gas_pipe.png`, written by `tools/generate-arcana-works-tiles.py` in the
+  spell table's slate, brass and teal; the models also wear your `oak_log_side`, `station_brass` and `spell_prism` (the gas pipe is
   the item pipe's drawing in copper with a violet window). Replace them by hand and stop re-running the script for the
-  ones you drew. The models (`models/block/alembic.json`, `alembic_upper.json`, `orb_table.json`) are hand-written
-  boxes; a Blockbench pass could give the cauldron a rounder belly and the table a carved foot.
+  ones you drew. Keep the ports the middle twelve texels (the pipe's width) and the friezes' eight-texel repeat.
 
 ### Volcano dungeon masonry
 
@@ -790,13 +791,19 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   white only on what glows, and the fill frames registered on `orb_empty.png` with the glint left clear.
 - [ ] **Circle screen** - `textures/arcana/circle/table.png` (608x344: the slate table with the orb pack's wells
   on the left, the brass circle with its heart and four ring seats in the middle, the staff slot tray under it and
-  the paper note on the right), `slot.png` (58x60: one staff slot's frame and well) and `closed.png` (44x44: the brass
+  the paper note on the right), `slot.png`, `slot_medium.png` and `slot_narrow.png` (58, 40 and
+  30x60: one staff slot's frame and well, for up to four, five or six, and seven or eight slots) and `closed.png` (44x44: the brass
   shutter over a ring place the staff lacks), all written by `tools/generate-circle-screen-art.py` in the spell
   dial's slate, brass and teal and the Codex Arcana's paper and ink. Redraw them by hand and delete the generator. Keep:
-  the three canvas sizes and every position `UI/Circle/CircleScreenLayout` reads (the 4x9 grid of 32-texel pack
+  the canvas sizes and every position `UI/Circle/CircleScreenLayout` reads (the 4x9 grid of 32-texel pack
   wells with the fused rows under the divider, the circle centered at texel (304, 128) with the ring seats 78
   texels from it, the slot tray row, the note page and the two buttons' strip at its foot), hard alpha, and the
   seats, wells and note left plain: the orbs, arcs, glows, shutters and text are drawn over them by the game.
+- [ ] **Orb table screen** - `textures/arcana/orb_table/table.png` (448x320: the slate table with the gas tray on the left,
+  the brass cradle and its gauge ring at the top right, the INFUSE recess and the orb shelf under it), `gas.png` and
+  `orb.png` (34x34: one gas's and one orb's well), written by `tools/generate-orb-table-screen-art.py` in the circle
+  screen's slate, brass and teal. Redraw them by hand and delete the generator. Keep: the canvas sizes, every position
+  `UI/OrbTable/OrbTableLayout` reads and hard alpha; glyphs, orbs, bubbles, buttons and text are drawn over them by the game.
 - [ ] **Spell shape strips** — `arcana/fx/shape_spike|vine|arc|lance|shard|thread|patch|ice|gust|jet|orb.png`, each
   with its `.json`, from `tools/generate-spell-shapes.py`: what the bodies of the spikes, vines, chain, lance, volley,
   gust and jet forms, of the leech, linger, cloud and encase traits and of a charge's orbs are drawn with. Keep: grays
@@ -897,8 +904,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Codex Arcana** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
   the quest-complete sound for a learned aspect. Wanted: a quill scratch loop while the ink draws, a paper page turn, a
   soft chime for a learned aspect and a leathery thump for opening and closing the book.
-- [ ] **Arcana works** - the alembic borrows the item insert sounds, `swoosh` for a stir, and `ui_click` for the orb table's aspect. Wanted: a bubbling simmer loop while an alembic smelts, a glassy swirl
-  for the stir, a soft hiss as a gas pipe moves gas and a rising glass ring when an orb fills.
+- [ ] **Arcana works** - the alembic borrows the item insert sounds and `swoosh` for a stir. Wanted: a bubbling simmer loop while an alembic smelts, a glassy swirl
+  for the stir and a soft hiss as a gas pipe moves gas. The orb table's own (`orb_infuse`, `orb_bubble_*`, `orb_full`,
+  `orb_pop_*`) are synthesized placeholders from `tools/sfx-patches`, not listened to yet.
 - [ ] **Oil** - the oil bucket borrows every bucket's fill and pour sounds, and a body going into oil is silent
   (splashes are water's alone). Wanted: a thick glug for the scoop and pour, a heavy, muffled plunge in and out of
   oil, and a slow sticky bubble pop for surfacing out of it.

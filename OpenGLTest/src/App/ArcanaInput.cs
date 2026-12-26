@@ -125,14 +125,14 @@ internal sealed class ArcanaInput
         }
     }
 
-    /// <summary>A key on the open circle screen: 1 to 4 show that slot of the staff, Enter binds, Delete clears.</summary>
+    /// <summary>A key on the open circle screen: the number keys show that slot of the staff, Enter binds, Delete clears.</summary>
     internal void HandleKey(Key key)
     {
         if (!view.IsOpen) return;
         if (Program.ActiveWorld is not { IsPlaying: true } w || !HeldStaff.TryGet(w.Inventory, out var staff, out var stack)) return;
         switch (key)
         {
-            case >= Key.Number1 and <= Key.Number4 when key - Key.Number1 < staff.Slots:
+            case >= Key.Number1 and <= Key.Number9 when key - Key.Number1 < staff.Slots:
                 view.SelectSlot(key - Key.Number1, stack.Get<StaffCirclesComponent>());
                 Program.PlayUi(SfxLibrary.UiClickGroup);
                 break;

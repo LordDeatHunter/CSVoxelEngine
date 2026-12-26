@@ -144,10 +144,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       GoblinManager.cs         # goblins: AI tick, their thrown stones, melee damage at the impact
                                #   event, loot + carried flint on death, ring spawning (night surface; caves by biome weight)
       Arcana/                  # the arcana works, namespace VoxelEngine.Simulation.Arcana (see "The arcana works" in arcana.md):
-                               #   ArcanaWorks (owns them, the offered aspects, save and wire), GasColumn and GasLayer (an
+                               #   ArcanaWorks (owns them, the gas at a table, what keeps it from infusing, save and wire), GasColumn and GasLayer (an
                                #   alembic's layered glass and its stir), StirOutcome, GasLayout (GL-free: the layers' heights
                                #   in the glass, the swirl), GasCodec, AlembicState/AlembicManager (smelting by steam),
-                               #   OrbTableState/OrbTableManager (filling orbs), GasPipeManager (the gas pipes' transfer)
+                               #   OrbTableState/OrbTableManager (one orb infused per press), InfuseBlock (why it cannot start),
+                               #   OrbOutput (the pipe that takes full orbs, or where they pop out), IArcanaWorksOutlet (drops,
+                               #   sounds, item pipe sides), GasPipeManager (the gas pipes' transfer)
       Camps/                   # goblin camps, namespace VoxelEngine.Simulation.Camps (see "Goblin camps")
       Dummies/                 # TrainingDummies: the training dummies standing, placing, taking down, their damage numbers
       Dungeons/                # a dungeon's sleepers, namespace VoxelEngine.Simulation.Dungeons (see "Sleepers")
@@ -297,8 +299,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   MachineManager (P-21: stamp mills, sawmills and mechanical bellows worked at their network's speed,
                                #   the picked recipes, the work cycle a machine's parts show), MachineMotion (each machine's shown
                                #   work cycle, eased after the real one), MachineRecipes (each machine kind's recipe list, fixed order; auto and picks),
-                               #   MachineStructures (the machine multiblocks' integrity sweep), SteamSupply (a steam engine's
-                               #   boiler: lit and watered)
+                               #   MachineStructures (the machine multiblocks' integrity sweep), SteamSupply (the one rule of
+                               #   what a lit, watered boiler steams), SteamPipes (its steam through the gas pipes to an alembic),
+                               #   SteamReach (how near steam a machine is)
       SaplingManager.cs        # the saplings planted in the world (an acorn, or any
                                #   ItemUseAction.PlantTree use), GL-free and main thread only
       WildlifeManager.cs       # the wild animals: heeded targets only, the boar's gore at its impact, herds spawned
@@ -524,7 +527,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       UiCanvas.cs              # the virtual UI canvas: reference size, uniform scale, scissor rects
       Widgets/                 # GL-free widget layouts the renderers only draw: UiRect, PanelFrameLayout, WidgetState and the
                                #   WidgetStates rule, TabStripLayout, ListRowLayout, SlotMarkers (the corner each slot text marker owns), TextBoxLayout, ScrollViewLayout, TooltipLayout,
-                               #   PointerDrag (one press-drag-release carrying a payload: a release in place is a click, elsewhere a
+                               #   TableArtLayout (a table drawn at a whole scale, its texels as rects, its CLOSE tab: the arcane
+                               #   screens), PointerDrag (one press-drag-release carrying a payload: a release in place is a click, elsewhere a
                                #   drop), DropdownState (a drop-down list's open flag, row geometry and click rule, drawn by
                                #   DropdownRenderer); the kit the [E] panel, craft card and chest card build on
                                #   (see "List-based UIs" in rendering.md); ScrollbarLayout (a list's thumb and which edges have more
@@ -676,6 +680,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         CircleScreenHit.cs, CircleScreenHitKind.cs, CirclePlaces.cs # one hit-test result; the heart and pack place numbers
         CircleDragItem.cs, CircleBindStep.cs # the dragged orb and where it came from; Refused / Asked / Bind
         CircleNotes.cs, CircleNoteLine.cs, CircleNoteStyle.cs # the note: a hint until the first cast, then the spell; what a bind lacks
+      OrbTable/                # the orb table's screen, GL-free (OrbTableScreenRenderer draws it, OrbTableInput drives it)
+        OrbTableView.cs        # the table as last shown: gases in pick order, orbs, gauge, why INFUSE is off, tips
+        OrbTableLayout.cs      # the 448x320 texel table: gas tray, cradle, plate, INFUSE, status, orb shelf, HitAt
+        OrbTableHit.cs, OrbTableHitKind.cs, OrbTableStack.cs # one hit-test result; one well of the shelf
       Groups/                  # the group card shared by the quest book and the map screen, GL-free (GroupRenderer draws it, GroupInput drives it)
         GroupLayout.cs         # the GROUP button, the card and its controls, the member rows
         GroupView.cs           # open flag, the invite-code field, the notice, the server's word on the player's group

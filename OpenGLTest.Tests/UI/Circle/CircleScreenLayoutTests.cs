@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Arcana;
+using VoxelEngine.Items;
 using VoxelEngine.UI.Circle;
 using VoxelEngine.UI.Widgets;
 using Xunit;
@@ -16,8 +18,6 @@ public sealed class CircleScreenLayoutTests
 {
     public CircleScreenLayoutTests() => TestContent.EnsureLoaded();
 
-    private const int Slots = 4;
-
     private static int Aspects => ArcanaRegistry.Catalog.All.Count;
 
     private static int BaseCount => ArcanaRegistry.Catalog.Base.Count;
@@ -27,7 +27,7 @@ public sealed class CircleScreenLayoutTests
         { 1920f, 1080f }, { 2560f, 1080f }, { 1920f, 1440f }, { 3840f, 2160f }, { 2880f, 1620f }, { 5120f, 1440f },
     };
 
-    private static List<(CircleScreenHit Hit, UiRect Rect)> Targets(Vector2 canvas)
+    private static List<(CircleScreenHit Hit, UiRect Rect)> Targets(Vector2 canvas, int slots)
     {
         var targets = new List<(CircleScreenHit, UiRect)>
         {
@@ -40,8 +40,8 @@ public sealed class CircleScreenLayoutTests
             targets.Add((new CircleScreenHit(CircleScreenHitKind.Place, place), CircleScreenLayout.Place(canvas, place)));
         for (var i = 0; i < Aspects; i++)
             targets.Add((new CircleScreenHit(CircleScreenHitKind.Orb, i), CircleScreenLayout.PackCellAt(canvas, i, BaseCount)));
-        for (var slot = 0; slot < Slots; slot++)
-            targets.Add((new CircleScreenHit(CircleScreenHitKind.Slot, slot), CircleScreenLayout.Slot(canvas, slot, Slots)));
+        for (var slot = 0; slot < slots; slot++)
+            targets.Add((new CircleScreenHit(CircleScreenHitKind.Slot, slot), CircleScreenLayout.Slot(canvas, slot, slots)));
         return targets;
     }
 
@@ -50,9 +50,36 @@ public sealed class CircleScreenLayoutTests
     public void EveryTargetAnswersToItsOwnCenterAndNoTwoOverlap(float width, float height)
     {
         var canvas = new Vector2(width, height);
-        var targets = Targets(canvas);
+        for (var slots = 1; slots <= SpellConfig.StaffMaxSlots; slots++)
+            AssertTargetsApart(canvas, slots);
+    }
+
+    /// <summary>Every staff the game ships shows its whole slot row on the rail, no plaque over another.</summary>
+    [Theory]
+    [MemberData(nameof(Canvases))]
+    public void EveryShippedStaffsSlotsStandOnTheRailApart(float width, float height)
+    {
+        var canvas = new Vector2(width, height);
+        var staffs = ItemRegistry.All.OfType<StaffItem>().ToList();
+        Assert.NotEmpty(staffs);
+        foreach (var staff in staffs)
+        {
+            AssertTargetsApart(canvas, staff.Slots);
+            var shelf = CircleScreenLayout.SlotShelf(canvas);
+            for (var slot = 0; slot < staff.Slots; slot++)
+            {
+                var rect = CircleScreenLayout.Slot(canvas, slot, staff.Slots);
+                Assert.True(rect.Left >= shelf.Left && rect.Right <= shelf.Right && rect.Top >= shelf.Top
+                            && rect.Bottom <= shelf.Bottom, $"slot {slot} of {staff.Name} leaves the rail on {canvas}");
+            }
+        }
+    }
+
+    private static void AssertTargetsApart(Vector2 canvas, int slots)
+    {
+        var targets = Targets(canvas, slots);
         foreach (var (hit, rect) in targets)
-            Assert.Equal(hit, CircleScreenLayout.HitAt(rect.Center, canvas, Aspects, BaseCount, Slots));
+            Assert.Equal(hit, CircleScreenLayout.HitAt(rect.Center, canvas, Aspects, BaseCount, slots));
 
         for (var a = 0; a < targets.Count; a++)
         for (var b = a + 1; b < targets.Count; b++)
@@ -60,7 +87,7 @@ public sealed class CircleScreenLayoutTests
             var (first, second) = (targets[a].Rect, targets[b].Rect);
             var gap = Vector2.Abs(first.Center - second.Center) - (first.Size + second.Size) / 2f;
             var apart = gap.X >= 0f || gap.Y >= 0f;
-            Assert.True(apart, $"{targets[a].Hit} and {targets[b].Hit} overlap on {canvas}");
+            Assert.True(apart, $"{targets[a].Hit} and {targets[b].Hit} overlap on {canvas} with {slots} slots");
         }
     }
 
@@ -78,7 +105,7 @@ public sealed class CircleScreenLayoutTests
             Assert.True(min.X >= 0f && min.Y >= 0f && max.X <= width && max.Y <= height, $"{rect} leaves {canvas}");
         }
         // A point off the table is on nothing
-        Assert.Equal(default, CircleScreenLayout.HitAt(new Vector2(-5f, -5f), canvas, Aspects, BaseCount, Slots));
+        Assert.Equal(default, CircleScreenLayout.HitAt(new Vector2(-5f, -5f), canvas, Aspects, BaseCount, SpellConfig.StaffMaxSlots));
     }
 
     [Theory]

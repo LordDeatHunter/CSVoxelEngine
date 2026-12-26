@@ -725,7 +725,8 @@ largest capacity) turns at its output while it touches a lit **boiler** with wat
 whose `kiln.boiler` flag marks it, so it is tracked, fuelled (by hand or its pipe Fuel port), lit, saved, swept and
 mirrored like any kiln, and it counts as watered while a water cell stands against any of its cells or a fluid pipe
 reaching into one (`PipeShape.IsPort` takes every boiler cell) belongs to a network with a pulling end in water, which is
-never used up (`SteamEngineWorldTests`); a network turns at its strongest source unless it stalls or jams, and
+never used up (`SteamEngineWorldTests`; the same boiler steams alembics, by touch or gas pipe: see "The arcana works"
+in `arcana.md`); a network turns at its strongest source unless it stalls or jams, and
 a machine reads its cell's speed with `PowerManager.SpeedAt`. A client builds the same networks, shifts and draws from its
 mirrored cells and takes only each network's speed, capacity and stall, by key, from the end of the station snapshot
 (`WriteNet`/`ReadNet`, a byte of `PowerProfile.MaxOutput`, a float and a bool, protocol 130); both sides turn each
@@ -846,7 +847,7 @@ rules, after tracking a station nobody touched yet (`BlockInteractions.TrackStat
 **port** (`SideRoles.PortOf`, `AutoPort` by default): a delivering end puts an item into that in-port, or on auto into
 the first in-port that takes it (so fuel finds a kiln's hearth and ore a bloomery's charge); a pulling end takes
 everything waiting at that out-port, or on auto at each out-port in turn, hands it on, and what no end takes falls out
-on top of the station, like a machine's output. **Output** (`StationPort.Product`) is the port of the stations that
+on top of the station, like a machine's output (an orb table's Filled orbs stay on it, `StationPorts.PutBack`). **Output** (`StationPort.Product`) is the port of the stations that
 throw their product out the moment it is made instead of holding it: a quern's crush (hand turned or shaft driven), a
 work station's finished work (by hand, or a trip hammer's stroke through `BlockInteractions.WorkStationHit`; work whose
 recipe names a `collectWith` hand still waits on the station) and a stump's split. They all go through one helper,

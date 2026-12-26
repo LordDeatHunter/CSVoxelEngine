@@ -188,6 +188,12 @@ public enum NetIntentKind : byte
     /// at the height it is at (<see cref="Player.MapTeleport"/>), as its <c>/tp</c> would, and refuses anybody not in
     /// creative. Carries the column as a cell whose height is not read. Edits no cell.</summary>
     MapTeleport = 39,
+
+    /// <summary>A press on the screen of the orb table at the cell the intent names (protocol 207): a
+    /// <see cref="Interaction.OrbTableMove"/> (<see cref="WorldIntent.TableMove"/>). The server judges the reach and the block
+    /// and applies it (<see cref="Interaction.OrbTableInteraction.Apply"/>); the table reaches every client on the station
+    /// snapshot, the orbs moved by the inventory snapshot. Edits no cell.</summary>
+    OrbTable = 40,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -255,6 +261,8 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.HookStrike"/>: nothing beyond the eye and aim.</item>
 /// <item><see cref="NetIntentKind.SceneSkip"/>: nothing beyond the eye and aim.</item>
 /// <item><see cref="NetIntentKind.MapTeleport"/>: the column to go to, as a cell (its height is not read).</item>
+/// <item><see cref="NetIntentKind.OrbTable"/>: the table's cell and the move (<see cref="TableMove"/>): its action
+/// (<see cref="Material"/>), orb item (<see cref="Recipe"/>) and value (<see cref="Slot"/>).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -287,11 +295,11 @@ public readonly record struct WorldIntent(
     public bool EditsCells => Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use
         or NetIntentKind.SideConfig;
 
-    /// <summary>Whether the client's prediction of the intent changes its inventory, so the server
-    /// answers it with an inventory snapshot.</summary>
+    /// <summary>Whether the client's prediction of the intent changes its inventory, or the intent itself does, so the
+    /// server answers it with an inventory snapshot.</summary>
     public bool PredictsInventory =>
         Kind is NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw or NetIntentKind.Forge
-            or NetIntentKind.Shoot or NetIntentKind.FishBait;
+            or NetIntentKind.Shoot or NetIntentKind.FishBait or NetIntentKind.OrbTable;
 
     /// <summary>Whether the intent may only be sent at the edit rate
     /// (<see cref="NetworkConfig.NetEditIntentsPerSecond"/>). A cast draws one edit token too, as a
@@ -303,7 +311,7 @@ public readonly record struct WorldIntent(
             or NetIntentKind.Shoot or NetIntentKind.SideConfig or NetIntentKind.AirJump or NetIntentKind.PickRecipe
             or NetIntentKind.FishCast or NetIntentKind.FishReel or NetIntentKind.FishBait
             or NetIntentKind.ScanComplete or NetIntentKind.ChargeRelease
-            or NetIntentKind.RailStrike or NetIntentKind.MapTeleport;
+            or NetIntentKind.RailStrike or NetIntentKind.MapTeleport or NetIntentKind.OrbTable;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -447,6 +455,13 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent PickRecipe(Vector3 eye, Vector3 direction, Vector3 cell, int pick) =>
         new(NetIntentKind.PickRecipe, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true, Slot: pick);
+
+    public static WorldIntent OrbTable(Vector3 eye, Vector3 direction, (int X, int Y, int Z) cell, Interaction.OrbTableMove move) =>
+        new(NetIntentKind.OrbTable, eye, direction, cell.X, cell.Y, cell.Z, HasCell: true, Slot: move.Value,
+            Recipe: move.Id, Material: (byte)move.Action);
+
+    /// <summary>The move an <see cref="NetIntentKind.OrbTable"/> intent makes.</summary>
+    public Interaction.OrbTableMove TableMove => new((Interaction.OrbTableAction)Material, Recipe, Slot);
 
     public static WorldIntent SelectMetal(Vector3 eye, Vector3 direction, Vector3 cell, byte materialId) =>
         new(NetIntentKind.SelectMetal, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true,

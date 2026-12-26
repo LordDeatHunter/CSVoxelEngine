@@ -141,6 +141,9 @@ internal sealed class InputEvents
             case MouseButton.Left when gameplay.SideConfig.IsOpen && inputManager.Mouse != null:
                 gameplay.SideConfig.HandleClick(inputManager.Mouse.Position);
                 break;
+            case MouseButton.Left when gameplay.OrbTable.IsOpen && inputManager.Mouse != null:
+                gameplay.OrbTable.HandleRelease(inputManager.Mouse.Position);
+                break;
             case MouseButton.Left when gameplay.Sign.IsOpen && inputManager.Mouse != null:
                 gameplay.Sign.HandleClick(inputManager.Mouse.Position);
                 break;
@@ -203,6 +206,7 @@ internal sealed class InputEvents
         if (waystoneInput.IsOpen) return waystoneInput.OverButton(at);
         if (gameplay.Forge.IsOpen) return gameplay.Forge.OverButton(at);
         if (gameplay.SideConfig.IsOpen) return gameplay.SideConfig.OverButton(at);
+        if (gameplay.OrbTable.IsOpen) return gameplay.OrbTable.OverButton(at);
         if (gameplay.Sign.IsOpen) return gameplay.Sign.OverButton(at);
         if (gameplay.ChestFilter.IsOpen) return gameplay.ChestFilter.OverButton(at);
         if (gameplay.Fishing.MenuOpen) return gameplay.Fishing.OverButton(at);
@@ -253,6 +257,10 @@ internal sealed class InputEvents
                                                            && button == MouseButton.Right && inputManager.Mouse != null:
                 arcanaInput.HandleRightPress(inputManager.Mouse.Position);
                 return;
+            case AppScreen.Playing when gameplay.OrbTable.IsOpen && !pauseMenuView.IsOpen
+                                                                 && button == MouseButton.Left && inputManager.Mouse != null:
+                gameplay.OrbTable.HandlePress(inputManager.Mouse.Position);
+                return;
             case AppScreen.Playing when gameplay.Map.IsOpen && !pauseMenuView.IsOpen
                                                             && button == MouseButton.Left && inputManager.Mouse != null:
                 gameplay.Map.HandlePress(inputManager.Mouse.Position);
@@ -297,6 +305,12 @@ internal sealed class InputEvents
         // ...and the rod's bait menu or a fish on the line, which must not lose the rod to the wheel
         if (gameplay.Forge.IsOpen || gameplay.SideConfig.IsOpen || gameplay.Sign.IsOpen || gameplay.ChestFilter.IsOpen
             || gameplay.Fishing.MenuOpen || FishingInput.Reeling(w)) return;
+        // ...and the orb table's screen, whose amount popup takes it
+        if (gameplay.OrbTable.IsOpen)
+        {
+            if (gameplay.OrbTable.Amount.IsOpen) gameplay.OrbTable.Amount.HandleScroll(_wheelSteps.Add(wheel.Y), textKeys.ShiftHeld);
+            return;
+        }
         // ...and the open Codex Arcana, whose lists it scrolls
         if (gameplay.Book.MenuOpen)
         {
@@ -395,6 +409,9 @@ internal sealed class InputEvents
             case AppScreen.Playing when gameplay.ChestFilter.IsOpen && !pauseMenuView.IsOpen:
                 gameplay.ChestFilter.Type(c);
                 break;
+            case AppScreen.Playing when gameplay.OrbTable.Amount.IsOpen && !pauseMenuView.IsOpen:
+                gameplay.OrbTable.Amount.Type(c);
+                break;
             case AppScreen.Playing when gameplay.Book.Renaming && !pauseMenuView.IsOpen:
                 gameplay.Book.Type(c);
                 break;
@@ -436,6 +453,8 @@ internal sealed class InputEvents
                 gameplay.Sign.HandleKey(key);
             else if (gameplay.ChestFilter.IsOpen && !pauseMenuView.IsOpen)
                 gameplay.ChestFilter.HandleKey(key);
+            else if (gameplay.OrbTable.Amount.IsOpen && !pauseMenuView.IsOpen)
+                gameplay.OrbTable.Amount.HandleKey(key);
             else if (gameplay.Book.Renaming && !pauseMenuView.IsOpen)
                 gameplay.Book.HandleKey(key);
             else if (inventoryView.IsOpen && !pauseMenuView.IsOpen)

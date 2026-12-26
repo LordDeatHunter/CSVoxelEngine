@@ -1,6 +1,6 @@
 {
   "title": "Bottled Aspect",
-  "description": "Run a gas pipe from the alembic to an orb table and lay an empty orb on it. The table fills the orb with one aspect's gas.",
+  "description": "Run a gas pipe from the alembic to an orb table and lay an empty orb on it. Right-click the table, pick a gas and press INFUSE: it fills one orb, which pops out when full.",
   "icon": "item/orb_fire",
   "pos": [18.5, 3.5],
   "parents": ["circle_alembic"],

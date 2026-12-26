@@ -60,8 +60,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       FellRemesh.cs            # holds a fell's chunks on their mesh until the falling tree's worker mesh is in (a client's
                                #   removed tree cells too, until their fell message claims them), with timeouts
       QuenchInteraction.cs     # a right-click on water with a hot forged part quenches it, and wets flour into dough (recipes/quench)
-      ArcanaWorksInteraction.cs # the arcana works' right-clicks: feed, take back and stir an alembic; load, set, empty an
+      ArcanaWorksInteraction.cs # the arcana works' right-clicks: feed, take back and stir an alembic; put an orb on an
                                #   orb table; let a held partial orb's gas out (crouched)
+      ArcanaWorksOutlet.cs     # the arcana works' drops, sounds and item pipes in the world (IArcanaWorksOutlet)
+      OrbTableInteraction.cs   # a player at an orb table: put an orb on, open the screen, judge and apply each press on it
+      OrbTableMove.cs, OrbTableAction.cs # one press on the orb table's screen: pick, infuse, stop, put or take orbs
       DummyInteraction.cs      # the sneaking right-click that takes a training dummy back
       SignInteraction.cs       # the empty hand's right-click on a sign, which opens it to write
       SideConfigInteraction.cs # the wrench: opens a pipe's or machine's side configuration, Apply sets a role or cuts a side
@@ -1099,6 +1102,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   water (RenderQueuedOutlines), and the crack overlay (RenderBlockBreaking)
         CircleScreenRenderer.cs # the circle screen (CircleScreenView at CircleScreenLayout): the orb pack, the living circle
                                #   (spokes, fusion arcs, broken arcs, pulses, shutters), the staff's slots, the note, BIND and CLEAR
+        OrbTableScreenRenderer.cs # the orb table's screen (OrbTableView at OrbTableLayout): the gas tray, the cradle's gauge,
+                               #   INFUSE filling with the gas, the orb shelf
+        ArcaneScreenKit.cs     # what both arcane tables' screens draw with: palette, table art and CLOSE tab, buttons, orbs,
+                               #   dotted rings, tip, wrapped text, all in whole art texels
         SpellDiscoveryRenderer.cs # the "spell discovered" card of a first cast (SpellDiscoveries)
         EntityIconRenderer.cs  # an entity drawn as a UI icon (a quest's entity icon, DevStudio's icon grid): its rig meshes in
                                #   the rest pose through the UI shader, built per kind on first use (UIRenderer.EntityIcons)

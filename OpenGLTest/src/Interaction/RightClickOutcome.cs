@@ -33,6 +33,10 @@ public enum RightClickOutcome
     /// <summary>A wrench on a pipe, a stamp mill or a sawmill: the local player opens its side configuration
     /// (<see cref="RightClickAction.LastSideConfigCell"/>).</summary>
     SideConfig,
+
+    /// <summary>An orb table took it with no orb in hand that goes on it: the local player opens its screen
+    /// (<see cref="RightClickAction.LastOrbTableCell"/>).</summary>
+    OrbTable,
     /// <summary>An empty hand on a smeltery took it: a local player opens its metal list
     /// (<see cref="RightClickAction.LastMetalListCell"/>).</summary>
     MetalList,

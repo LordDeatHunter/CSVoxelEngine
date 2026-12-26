@@ -690,6 +690,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "orbtable":
+                RunUi("orbtable", u => u.OrbTable(step.Action!, step.Pos, step.Text, step.Row));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} orbtable {step.Action} {step.Text}");
+                Advance();
+                break;
+
             case "book":
                 RunUi("book", u => u.Book(step.Action!, step.Text, step.Row));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} book {step.Action} {step.Text}");

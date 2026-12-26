@@ -113,6 +113,12 @@ public static class WorldIntentCodec
                 writer.Write(intent.Material);
                 writer.Write((byte)intent.Recipe);
                 break;
+            case NetIntentKind.OrbTable:
+                WriteCell(writer, intent);
+                writer.Write(intent.Material);
+                writer.WriteId(intent.Recipe);
+                writer.Write(intent.Slot);
+                break;
             case NetIntentKind.Dodge:
                 writer.Write((byte)intent.Dodge);
                 break;
@@ -153,7 +159,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.MapTeleport)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.OrbTable)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -327,6 +333,16 @@ public static class WorldIntentCodec
                     throw new InvalidDataException($"bad side configuration {face}/{config}/{port}");
                 return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Slot: face, Material: config,
                     Recipe: port);
+            }
+            case NetIntentKind.OrbTable:
+            {
+                var (x, y, z) = ReadCell(reader);
+                var action = reader.ReadByte();
+                var id = reader.ReadId();
+                var value = reader.ReadInt();
+                if (action > (byte)Interaction.OrbTableAction.TakeFilled || value < 0)
+                    throw new InvalidDataException($"bad orb table move {action}/{value}");
+                return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Slot: value, Recipe: id, Material: action);
             }
             case NetIntentKind.PickRecipe:
             {
