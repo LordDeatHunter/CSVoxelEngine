@@ -35,7 +35,7 @@ internal static class BodyMotion
 
     /// <summary>The fastest a floating body rises or sinks toward the surface, in blocks/s.</summary>
     internal const float FloatSpeed = 1.5f;
-    /// <summary>Rise speed per block a floating body's bottom is under the surface.</summary>
+    /// <summary>Rise speed per block a floating body's waterline is under the surface.</summary>
     internal const float BuoyancyStiffness = 3f;
     /// <summary>Damp rate of a floating body's vertical speed toward its rise.</summary>
     internal const float FloatDrag = 4f;
@@ -56,12 +56,12 @@ internal static class BodyMotion
 
     /// <summary>
     /// Buoyancy: instead of gravity, a floating body eases toward a rise proportional to how far its
-    /// <paramref name="bottomY"/> is under <paramref name="surfaceY"/>, so it climbs, barely
-    /// overshoots and bobs at the top. Vertical only; <see cref="DragInWater"/> is the horizontal half.
+    /// waterline <paramref name="lineY"/> (its bottom for one that lies on the water, higher for one that sits in it)
+    /// is under <paramref name="surfaceY"/>, so it climbs, barely overshoots and bobs there. Vertical only; <see cref="DragInWater"/> is the horizontal half.
     /// </summary>
-    internal static float FloatTowardSurface(float velocityY, float surfaceY, float bottomY, float deltaTime)
+    internal static float FloatTowardSurface(float velocityY, float surfaceY, float lineY, float deltaTime)
     {
-        var targetY = Math.Clamp((surfaceY - bottomY) * BuoyancyStiffness, -FloatSpeed, FloatSpeed);
+        var targetY = Math.Clamp((surfaceY - lineY) * BuoyancyStiffness, -FloatSpeed, FloatSpeed);
         return MathUtils.Damp(velocityY, targetY, FloatDrag, deltaTime);
     }
 

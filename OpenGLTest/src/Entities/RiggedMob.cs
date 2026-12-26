@@ -193,6 +193,11 @@ public abstract class RiggedMob : Mob
         Position += new Vector3(0f, (BodyScale - previousScale) * BaseBodyHeight * 0.5f, 0f);
     }
 
+    /// <summary>How far under a fluid's surface the feet of this body rest while it floats, in blocks
+    /// (<see cref="FloatDepth.Of"/>). 0, on top of the water, for a kind at home on it (a flyer set down on a
+    /// pond, a water strider) and for a dead swimmer drifting at the surface.</summary>
+    protected virtual float RestingDepth => Flies ? 0f : FloatDepth.Of(BodyHeight);
+
     /// <summary>Whether the mob currently stands on the ground.</summary>
     public bool IsGrounded { get; protected set; }
 
@@ -710,7 +715,7 @@ public abstract class RiggedMob : Mob
             BodyMotion.ScrubOnGround(ref _velocity, deltaTime);
         }
 
-        if (driven && IsGrounded && _hitWall)
+        if (driven && (IsGrounded || _inWater) && _hitWall)
         {
             _velocity.Y = hopSpeed;
             IsGrounded = false;
@@ -750,19 +755,22 @@ public abstract class RiggedMob : Mob
     private void FallOrFloat(float deltaTime, ChunkManager chunks)
     {
         var feetY = Position.Y - BodyHeight * 0.5f;
-        var feetCell = new Vector3(Position.X, feetY, Position.Z).BlockCell();
-        var surfaceY = chunks.GetFluidSurfaceGlobal(feetCell.X, feetCell.Y, feetCell.Z);
+        var feet = Position with { Y = feetY };
+        var feetCell = FloatDepth.FeetCell(feet);
+        var depth = RestingDepth;
+        var surfaceY = FloatDepth.SurfaceOver(chunks, feet, depth);
         var floating = feetY < surfaceY;
         _inWater = floating;
         _fluidSwim = chunks.TryGetCell(feetCell.X, feetCell.Y, feetCell.Z, out var feetId, out _)
             ? BlockType.SwimSpeedOf(feetId)
             : 1f;
 
-        // Buoyancy, the slime's and the item drops' numbers: a floating body eases toward a rise
-        // proportional to how far under the surface its feet are, so it climbs and bobs at the top.
+        // Buoyancy, the slime's and the item drops' numbers: a floating body eases toward the depth it rests at,
+        // by a speed proportional to how far off it is, so it climbs, or sinks in off a beach, and lies there. Where the
+        // water is shallower than that depth it sinks to the bottom and wades.
         if (floating)
         {
-            _velocity.Y = BodyMotion.FloatTowardSurface(_velocity.Y, surfaceY, feetY, deltaTime);
+            _velocity.Y = BodyMotion.FloatTowardSurface(_velocity.Y, surfaceY, feetY + depth, deltaTime);
             BodyMotion.DragInWater(ref _velocity, deltaTime, _fluidSwim);
         }
         else

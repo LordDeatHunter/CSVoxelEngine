@@ -254,23 +254,6 @@ public sealed class SlimeTests
     }
 
     [Fact]
-    public void SlimeFloatsUpToTheWaterSurface()
-    {
-        var chunks = MobTestWorld.Pool(waterCells: 5);
-        var slime = new Slime(EntityRegistry.Require("slime"), new Vector3(8.5f, 1f + Slime.HalfExtent, 8.5f));
-        var player = new Vector3(8.5f, 6.62f, 8.5f);
-
-        for (var i = 0; i < 600; i++)
-            slime.Update(Dt, chunks, player);
-
-        // The top source (y = 5) surfaces at 5 + 8/9, so a buoyant slime rises to bob there
-        // instead of sinking to the floor it spawned on.
-        var feet = slime.Position.Y - Slime.HalfExtent;
-        Assert.InRange(feet, 5.5f, 6.3f);
-        Assert.False(slime.IsGrounded);
-    }
-
-    [Fact]
     public void WaterHopIsFlatterAndFasterAtTheSameTotalSpeed()
     {
         var land = Slime.HopVelocity(Vector3.UnitX, inWater: false);

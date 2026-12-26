@@ -972,6 +972,7 @@ OpenGLTest/
       HitKind.cs               # what kind of blow a mob hit is (melee, heavy, projectile, area): what a guard can turn
       ItemDrop.cs              # a pile of one collectable (Count) left behind by mining: usually a block, sometimes a pure item (see Item); also a stuck throw
       DropStick.cs             # what a thrown item that stays where it landed is stuck in (none, terrain, a mob's body)
+      FloatDepth.cs            # GL-free: how deep a floating walker sits in the water, and the fluid surface over its feet
       LedgeProbe.cs            # GL-free: the drop to the first ground in a column, and whether a mob takes it
       EntityContract.cs        # the startup checks of a clip-animated kind's model: the humanoid groups, a clip,
                                #   a clip's timeline event (RequireHumanoid), each naming the model file

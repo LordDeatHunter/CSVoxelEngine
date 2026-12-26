@@ -322,6 +322,8 @@ public sealed class Slime : Mob
 
         toPlayer = Vector3.Normalize(toPlayer);
         _velocity = HopVelocity(toPlayer, _inWater, Size);
+        // Off its float depth the water it rises through brakes the hop: it leaves with that much more
+        if (_inWater) _velocity.Y += BodyMotion.FloatDrag * FloatDepth.Of(BodyHalfHeight * 2f);
         _velocity.X *= reachShare;
         _velocity.Z *= reachShare;
         IsGrounded = false;
@@ -355,17 +357,17 @@ public sealed class Slime : Mob
     private void ApplyPhysics(float deltaTime, ChunkManager chunks)
     {
         var feetY = Position.Y - BodyHalfHeight;
-        var feetCell = new Vector3(Position.X, feetY, Position.Z).BlockCell();
-        var surfaceY = chunks.GetFluidSurfaceGlobal(feetCell.X, feetCell.Y, feetCell.Z);
+        var depth = FloatDepth.Of(BodyHalfHeight * 2f);
+        var surfaceY = FloatDepth.SurfaceOver(chunks, Position with { Y = feetY }, depth);
         var floating = feetY < surfaceY;
         _inWater = floating;
 
         // Buoyancy, tuned like the item drops: instead of gravity a floating slime eases toward a
-        // rise proportional to how far under the surface it is, so it climbs, barely overshoots and
-        // bobs at the top. Water drags its sideways hop away and shrinks the hop itself.
+        // rise proportional to how far under its float depth it is, so it climbs, barely overshoots and
+        // bobs there, half in the water. Water drags its sideways hop away and shrinks the hop itself.
         if (floating)
         {
-            _velocity.Y = BodyMotion.FloatTowardSurface(_velocity.Y, surfaceY, feetY, deltaTime);
+            _velocity.Y = BodyMotion.FloatTowardSurface(_velocity.Y, surfaceY, feetY + depth, deltaTime);
 
             // Water scrubs the sideways motion so a floating slime drifts and bobs rather than
             // coasting: the same treatment the item drops get.

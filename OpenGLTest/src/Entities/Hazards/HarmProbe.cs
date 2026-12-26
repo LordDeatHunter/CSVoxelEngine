@@ -66,7 +66,7 @@ public static class HarmProbe
             return new Footing(harm.InCell(above) ? FootingKind.Harmful : FootingKind.Open, level + 1);
         }
         if (harm.InCell(id)) return new Footing(FootingKind.Harmful, level);
-        if (BlockType.IsFluid(id)) return new Footing(FootingKind.Open, level);
+        if (BlockType.HoldsFluid(id)) return new Footing(FootingKind.Open, level);
 
         for (var drop = 0; drop <= (int)MobConfig.MobLedgeMaxDropBlocks; drop++)
         {
@@ -74,7 +74,7 @@ public static class HarmProbe
             if (!chunks.TryGetCell(cx, y, cz, out id, out _)) return new Footing(FootingKind.Drop, level);
             if (BlockType.IsSolid(id)) return new Footing(FootingKind.Open, level - drop);
             if (harm.InCell(id)) return new Footing(FootingKind.Harmful, y);
-            if (!BlockType.IsFluid(id)) continue;
+            if (!BlockType.HoldsFluid(id)) continue;
             return BurningFluid.Is(id) && drop > 0
                 ? new Footing(FootingKind.Drop, level)
                 : new Footing(FootingKind.Open, y);
@@ -95,7 +95,7 @@ public static class HarmProbe
         if (direction.LengthSquared() < 1e-8f) return false;
         direction = Vector3.Normalize(direction);
 
-        var level = body.Level;
+        var level = body.LevelIn(chunks);
         var lead = body.Feet + direction * distance;
         var footing = Under(body.Harm, lead.X, lead.Z, level, chunks);
         if (footing.Kind == FootingKind.Drop)

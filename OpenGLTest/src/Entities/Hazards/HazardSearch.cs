@@ -69,7 +69,7 @@ internal sealed class HazardSearch
     private static bool TryFindFarSide(in HazardBody body, Vector3 direction, float distance, ChunkManager chunks,
         out int x, out int z)
     {
-        var level = body.Level;
+        var level = body.LevelIn(chunks);
         var met = false;
         var last = Math.Min(Radius - 1, (int)MathF.Ceiling(distance));
         for (var i = 1; i <= last; i++)
@@ -111,7 +111,7 @@ internal sealed class HazardSearch
         var originX = MathUtils.FloorToInt(body.Feet.X) - Radius;
         var originZ = MathUtils.FloorToInt(body.Feet.Z) - Radius;
         const int start = Radius * Side + Radius;
-        _columns[start] = new Column { Run = _run, Level = StartLevel(body, chunks), Parent = -1, Harmful = goal == null };
+        _columns[start] = new Column { Run = _run, Level = body.LevelIn(chunks), Parent = -1, Harmful = goal == null };
         _open.Enqueue(start, 0f);
 
         Span<bool> sides = stackalloc bool[4];
@@ -141,16 +141,6 @@ internal sealed class HazardSearch
             }
         }
         return false;
-    }
-
-    // A body sunk in a fluid floats up to its top before it climbs anywhere
-    private static int StartLevel(in HazardBody body, ChunkManager chunks)
-    {
-        var level = body.Level;
-        var x = MathUtils.FloorToInt(body.Feet.X);
-        var z = MathUtils.FloorToInt(body.Feet.Z);
-        for (var i = 0; i < Radius && IsFluid(chunks, x, level, z) && IsFluid(chunks, x, level + 1, z); i++) level++;
-        return level;
     }
 
     private static bool IsFluid(ChunkManager chunks, int x, int y, int z) =>

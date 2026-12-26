@@ -50,9 +50,6 @@ public static class TamingConfig
     /// <summary>How fast a ground mount sinks in water, and rises with Space held, in blocks a second.</summary>
     public const float SwimDriftSpeed = 2.5f;
 
-    /// <summary>How far under the water's surface a swimming ground mount's back stays, as a share of its height.</summary>
-    public const float FloatDepthShare = 0.55f;
-
     /// <summary>A flying mount's ease back down once over its ceiling, in blocks a second.</summary>
     public const float CeilingSinkSpeed = 2f;
 

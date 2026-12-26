@@ -1,0 +1,34 @@
+{
+  // Land animals in the water: run with VOXEL_SCRIPT=visual-examples/mob-float.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // in visual/mob-float/. A beach on a test world, a shelf two blocks wide and a block deep, then deep water: "afloat", a slime, a boar, a deer and
+  // a goblin dropped over the deep, floating with their bellies in the water and their heads out; "wading", a boar and a deer
+  // standing on the bed of the shelf; "low" and "later", the same from the water's height, the later one after they had time to move.
+  "testWorld": {
+    "floor": { "block": "sand", "fill": "sand", "thickness": 16 },
+    "shapes": [
+      { "shape": "box", "block": "water", "min": [-40, 0, -5], "max": [40, 0, -4] },
+      { "shape": "box", "block": "water", "min": [-40, -8, -60], "max": [40, 0, -6] }
+    ]
+  },
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [5.5, 3.4, -2.5], "yaw": -140, "pitch": -22 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "spawn", "entity": "boar", "pos": [-1.5, 1.2, -10.5] },
+    { "op": "spawn", "entity": "deer", "pos": [1.5, 1.2, -10.5] },
+    { "op": "spawn", "entity": "goblin", "pos": [4.0, 1.2, -10.5] },
+    { "op": "spawn", "entity": "slime", "pos": [-4.0, 1.2, -10.5] },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "afloat", "hideHud": true },
+    { "op": "spawn", "entity": "boar", "pos": [-0.5, 1, -4.5] },
+    { "op": "spawn", "entity": "deer", "pos": [2.0, 1, -4.5] },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "wading", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 1.3, -4.5], "yaw": -90, "pitch": -8 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "low", "hideHud": true },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "later", "hideHud": true }
+  ]
+}
