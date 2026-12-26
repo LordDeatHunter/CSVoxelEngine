@@ -260,7 +260,8 @@ fixed five-shade ramp by luminance rank): re-running puts the placeholders back 
 replaced entry from its `SPRITES` list with the replacement.
 
 - [ ] **Mudball** — `items/mudball.png`: a splat of mud, 32x32, hard alpha. Redraw by hand; no script writes it.
-- [ ] **Fireclay ball** — `items/fireclay_ball.png` (the earlier, dripping mudball recolored).
+- [ ] **Fireclay ball** — `items/fireclay_ball.png`: a splat like the mudball's in another shape, 32x32, five fireclay colors.
+  Redraw by hand; no script writes it.
 - [ ] **Lead, silver and gold ores** — `blocks/galena_ore.png` (the coal tile's cobbles in lead gray),
   `blocks/argentite_ore.png` (the hematite tile's specks in silver), and their chunk items `items/galena_ore.png`, `items/argentite_ore.png`, `items/gold_ore.png` and
   `items/crushed_lead.png`, `crushed_silver.png`, `crushed_gold.png` (tin's, recolored).

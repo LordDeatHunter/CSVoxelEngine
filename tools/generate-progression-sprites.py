@@ -21,7 +21,6 @@ ITEMS = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "items")
 BLOCKS = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "blocks")
 
 RAMPS = {
-    "fireclay": ((120, 108, 92), (156, 142, 120), (190, 176, 150), (216, 204, 178), (236, 228, 206)),
     "coke": ((34, 34, 38), (58, 58, 64), (86, 86, 94), (120, 122, 130), (160, 162, 170)),
     "lead": ((44, 48, 60), (70, 76, 92), (100, 108, 126), (132, 140, 158), (168, 176, 192)),
     "silver": ((90, 96, 108), (140, 148, 160), (186, 192, 202), (220, 224, 232), (248, 250, 255)),
@@ -34,9 +33,7 @@ RAMPS = {
 }
 
 # (output dir, output name, source dir, source name, predicate, ramp)
-SPRITES = (
-    (ITEMS, "fireclay_ball", ITEMS, "mudball", "all", "fireclay"),
-)
+SPRITES = ()
 
 # Every cast metal: ingot and ring; the tool metals also their heads and tools
 for _metal in ("lead", "silver", "gold", "pewter", "sterling", "electrum"):
