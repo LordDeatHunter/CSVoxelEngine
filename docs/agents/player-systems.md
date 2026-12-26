@@ -1207,6 +1207,12 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
 - **Coloring** (`LookTint`): a gray texel (R = G = B) is a shade of the slot's color, gray 160 the color itself, darker its
   shadows (turned a little toward blue), lighter its highlights; a pure green texel (R = B = 0) is the same in the eye color, on
   the body's skin only. Any other texel keeps its own color, so the white of an eye, a button or a sole is drawn slightly off gray.
+  In a style's paint a pure green texel is bare instead (`LookSkin`): the skin shows there through whatever an earlier paint laid
+  on it, as bare feet and sandals do under long trousers.
+- **Shoes** come from `tools/generate-player-shoes.py`: low-poly models on the shins around the body's foot (toe to z -2.1), over
+  a paint that darkens the foot inside the shoe. A pair overlaps between the feet, so the inner edge is painted dark, and every
+  sole is one flat color underneath, the same the body's sole gets, because the two lie in one plane (y 0). The script refuses
+  faces that would flicker and pieces below the ground.
 - **Drawing**: `PlayerFigures` (one in `PlayerPasses`, one in DevStudio) keeps a `PlayerFigure` per wearer, the body texture painted by
   `LookSkin.Paint` plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
   part's body, layers and armor with one matrix in every pass, shadows and the mirror included. Worn armor hides the hair and
@@ -1217,5 +1223,6 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   (the tunic) hangs its skirt on the thighs, so it follows the legs. Hems stand up to 0.8 units off the torso between y 11 and 14:
   a pants waistband stays inside that. The script refuses a model whose faces would flicker against each other or the body.
   `visual-examples/player-shirts.json` films every one.
+- `visual-examples/player-shoes.json` films every shoe style close, from all sides and walking.
 - `visual-examples/player-look.json` films several looks side by side: its `standin` steps take an `index` and a `look`, and
   `character` sets the local player's look for the run. `PlayerLookTests` checks every style against the body.

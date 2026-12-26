@@ -1,5 +1,6 @@
 {
   "name": "Sneakers",
   "order": 10,
-  "paint": true
+  "paint": true,
+  "model": true
 }

@@ -90,6 +90,21 @@ public sealed class PlayerLookTests
     }
 
     [Fact]
+    public void BareFeetShowTheSkinUnderLongTrousers()
+    {
+        var body = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerPasses.PlayerModelPath));
+        var barefoot = PlayerLook.Default.With(LookSlot.Shoes, "none").With(LookColor.Shoes, new Rgba(0, 255, 0));
+        var paint = LookStyles.Of(barefoot, LookSlot.Shoes).Paint!.Pixels;
+        var skin = LookTint.Apply(body.TexturePixels, barefoot.Color(LookColor.Skin), barefoot.Color(LookColor.Eyes));
+
+        var painted = LookSkin.Paint(body, barefoot);
+
+        var feet = Enumerable.Range(0, paint.Length / 4).Where(texel => paint[texel * 4 + 3] != 0).ToArray();
+        Assert.NotEmpty(feet);
+        Assert.All(feet, texel => Assert.Equal(skin[(texel * 4)..(texel * 4 + 4)], painted[(texel * 4)..(texel * 4 + 4)]));
+    }
+
+    [Fact]
     public void EveryStyleFitsTheBody()
     {
         var body = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerPasses.PlayerModelPath));
