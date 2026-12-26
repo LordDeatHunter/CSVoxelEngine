@@ -2,4 +2,29 @@
 
 Browse the [blocks](/game/blocks/), [items](/game/items/) and [mobs](/game/mobs/). Reference pages are generated from the game's own data files, so they always match the current build. Every model can be dragged to rotate.
 
-See [Controls](/game/controls) to get started, [Metals and progression](/game/progression) for the road from tin to steel, [From fire to steel](/game/metalworking) for a step-by-step guide through the stations, [Leatherworking](/game/leatherworking) for hides and leather, and [Machines](/game/machines) for power, machines and pipes.
+## Start here
+
+- [Controls](/game/controls): every key.
+- [Survival](/game/survival): health, stamina, fighting, gear, heat and cold.
+- [Map and quest book](/game/map-and-quests): finding your way, and what to do next.
+- [Metals and progression](/game/progression): the road from flint to magmasteel, and where to go in what.
+
+## Making things
+
+- [From fire to steel](/game/metalworking): a step-by-step guide through the stations.
+- [Leatherworking](/game/leatherworking): hides, leather and fur.
+- [Machines](/game/machines): power, machines and pipes.
+- [Railway](/game/railway): track, carts and old lines.
+- [Farming, fishing and taming](/game/farming-and-fishing): bread, fish and something to ride.
+- [Arcana](/game/arcana): studying the world and casting spells.
+
+## Exploring
+
+- [Biomes](/game/biomes), [terrain](/game/terrain) and the [layers](/game/layers) from hell to the sky.
+- [Places](/game/places): ruins, dens and dungeons. The [battle tower](/game/battle-tower) has its own page.
+- [Bosses](/game/bosses): where they are, how they fight and what they drop.
+- [Waystones](/game/waystones): fast travel.
+
+## Reference
+
+[Recipes](/game/reference/crafting), [quests](/game/reference/quests), [trees](/game/reference/trees), [arcana](/game/reference/magic), [structures](/game/structures/) and [commands](/game/commands).

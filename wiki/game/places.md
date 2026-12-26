@@ -1,0 +1,96 @@
+# Places
+
+What you can find out in the world, roughly from the easiest to the hardest. The large dungeons appear on your
+[map](/game/map-and-quests) once you come near, and some have maps that lead to them.
+
+[Waystones](/game/waystones) and the [battle tower](/game/battle-tower) have pages of their own.
+
+## Ruins
+
+**On the surface**: broken halls, watch pillars, campsites, standing stones, farmsteads, collapsed watchtowers, the ribcage
+of something huge, and burial barrows. Each has a chest with loot of its own kind, and now and then a
+[tower map](/game/items/tower_map).
+
+**Underground** there are buried rooms, **in hell** ruins of basalt, and **in the sky** ruins of stone with better loot than
+either.
+
+Crates and barrels do not shatter: mine them open, best with an axe. Clay pots and urns break at a swing.
+
+## Igloos
+
+Domes of snow brick on the frozen wasteland, less often in the taiga. A crawl tunnel leads in to a fire that keeps you warm.
+Some have a cellar and side rooms. An igloo with furs round the fire is **lived in** by a [yeti](/game/mobs/yeti), which
+guards a hoard. Only igloos hold the [hearth stone](/game/items/hearth_stone).
+
+## Spider dens
+
+Caves hung with thick webs and full of [spiders](/game/mobs/spider). The egg sacs hatch
+[spiderlings](/game/mobs/spiderling) if you break them, land on them or linger beside them. In the heart waits the
+[broodmother](/game/bosses#minibosses) with the den's chest.
+
+## Mineshafts
+
+A timber frame over a hole with a rope down it. Below are propped drifts, a cave-in to crawl over and a face of ore.
+
+## Abandoned outposts
+
+Mining camps in the caves, with huts, lanterns, bunks and long galleries. Some have ore crates, some a waystone, and many a
+station on an [old railway](/game/railway#abandoned-railways). A few are reached by a mineshaft's rope from the surface.
+
+## Goblin hideouts
+
+A door in a hillside, and behind it a tunnel to bunk rooms full of sleeping [goblins](/game/mobs/goblin). They wake if you
+are careless. [Chieftains](/game/mobs/goblin_chieftain) sleep round the stash, which holds copper and gold and, about one
+time in ten, an [alloy crucible](/game/items/alloy_crucible).
+
+On some nights goblins also camp in the open, round a fire with a chieftain.
+
+## Sunken catacombs
+
+A small stone crypt on the surface stands over a rope down to two to four floors of bone niches and sarcophagi. The chest in
+the reliquary always holds [Saint's Knucklebone](/game/items/saints_knucklebone), a charm against the undead.
+
+## Deep forge halls
+
+Under Charred and frozen land, reached by a long rope below a squat stone gatehouse. Great halls, cold bloomeries, real
+anvils and piles of ingots, all of it webbed and full of egg sacs. The vault always holds the
+[Forgefather's Signet](/game/items/forgefathers_signet), and rarely a [sealed retort](/game/items/sealed_retort).
+
+## Desert pyramid
+
+A stepped pyramid 80 to 110 blocks across, half sunk in the dunes. [Mummies](/game/mobs/mummy) out in the desert sometimes
+drop a [map](/game/items/pyramid_map) to the nearest one.
+
+Inside are three levels of rooms with darts, spikes, crumbling floors, falling sand and a rolling boulder. Every trap gives a
+sign before it goes off. Its walls cannot be mined while the [pharaoh](/game/bosses#pharaoh) lives, except where the bricks
+are **cracked**: behind those lie sealed tombs with chests. Some walls are hollow, too.
+
+The pharaoh waits in the burial chamber. When he falls, the treasury opens. It always holds a
+[sealed retort](/game/items/sealed_retort), which is what [steel](/game/metalworking) needs.
+
+## Volcano dungeon
+
+A [volcano](/game/biomes#charred)'s crater drops into a shaft, and stairs lead down through three floors: a gate hall, a
+foundry and a vault. [Cinder knights](/game/mobs/cinder_knight) and [ashcallers](/game/mobs/ashcaller) hold them. The chests
+are locked, and each takes a [volcanic key](/game/items/volcanic_key) dropped by the guards. One chest in the vault always
+holds an [ember heart](/game/items/ember_heart).
+
+At the bottom, past a quiet antechamber with a waystone, lies the arena over a lake of lava, home of the
+[Magma Elemental](/game/bosses#magma-elemental). A [volcano map](/game/items/volcano_map) sometimes lies in underground
+chests.
+
+## Sky citadels
+
+A ruined keep and one or two towers on neighboring sky islands, joined by plank bridges with gaps in the rails. The keep's
+vault always holds the [Windwalker's Pendant](/game/items/windwalkers_pendant).
+
+## Lost Garden
+
+The hardest dungeon there is: a wooded hill on one of the sky's great landmasses, with three overgrown floors inside it,
+where much has turned to stone. Expect keys, gates, puzzles, and two bosses, the [Old Bloom](/game/bosses#old-bloom) and the
+[Antlered One](/game/bosses#antlered-one). [Its map](/game/items/lost_garden_map) lies in the chests of sky citadels and sky
+ruins, and galeraptors and cloud golems rarely drop one.
+
+::: details A hint
+Things that have turned to stone can be turned back. Look for the right water.
+:::

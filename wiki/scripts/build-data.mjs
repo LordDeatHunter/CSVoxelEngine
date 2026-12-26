@@ -97,7 +97,7 @@ for (const { id, file } of listJson(path.join(assets, 'data/items'))) {
     id, name: d.name ?? id, texture: d.texture ? path.basename(d.texture) : null,
     entityDamage: d.entityDamage ?? null, blockDamage: d.blockDamage ?? null, tool: d.tool ?? null,
     fuelSeconds: d.fuel?.burnSeconds ?? null, attack: d.attack ?? null, staff: d.staff ?? null, use: d.use?.action ?? null,
-    sheet: sheetOf(d.spritesheet), teaches: d.teaches ?? null, summons: d.use?.action === 'summon' ? d.use.entity ?? null : null,
+    sheet: sheetOf(d.spritesheet), summons: d.use?.action === 'summon' ? d.use.entity ?? null : null,
     plants: d.use?.action === 'plant_tree' ? d.use.tree ?? null : null
   }
 }
@@ -119,6 +119,8 @@ const flatten = (id) => {
 }
 for (const id of Object.keys(lootFiles)) flatten(id)
 
+// Bosses whose file has no "boss" flag: a dungeon keeps each of them, and its fight shows the health bar
+const GREAT_BOSSES = new Set(['pharaoh', 'magma_elemental', 'old_bloom', 'antlered_one'])
 const entities = {}
 for (const { id, file } of listJson(path.join(assets, 'data/entities'))) {
   const d = readJson(file)
@@ -128,7 +130,7 @@ for (const { id, file } of listJson(path.join(assets, 'data/entities'))) {
   const mf = path.join(assets, 'models/entity', models[0])
   if (fs.existsSync(mf)) for (const a of JSON.parse(fs.readFileSync(mf, 'utf8')).animations ?? []) clips.push(a.name)
   else warn(`entity ${id}: missing model ${models[0]}`)
-  entities[id] = { id, name: d.name ?? id, hp: d.hp ?? null, loot: d.loot ?? null, boss: d.boss === true, models, clips }
+  entities[id] = { id, name: d.name ?? id, hp: d.hp ?? null, loot: d.loot ?? null, boss: d.boss === true || GREAT_BOSSES.has(id), models, clips }
 }
 
 const trees = Object.fromEntries(listJson(path.join(assets, 'data/trees')).map(({ id, file }) => {
@@ -141,13 +143,15 @@ const trees = Object.fromEntries(listJson(path.join(assets, 'data/trees')).map((
   }]
 }))
 
-const spells = {}
-for (const kind of ['element', 'shape', 'modifier', 'trigger']) {
-  for (const { id, file } of listJson(path.join(assets, 'data/spell', kind))) {
-    const d = readJson(file)
-    spells[`${kind}/${id}`] = { key: `${kind}/${id}`, kind, name: d.name ?? id, costShare: d.costShare, complexity: d.complexity, tags: d.tags ?? [], effect: d.effect ?? null, impact: d.impact ?? [], damageFactor: d.damageFactor ?? null, rangeFactor: d.rangeFactor ?? null }
-  }
-}
+const arcanaDir = path.join(assets, 'data/arcana')
+const readArcana = (dir) => listJson(path.join(arcanaDir, dir)).map(({ id, file }) => ({ id, ...readJson(file) }))
+const aspects = readArcana('aspects')
+const fusions = readArcana('fusions')
+const traits = readJson(path.join(arcanaDir, 'traits.json'))
+const moments = Object.values(readJson(path.join(arcanaDir, 'moments.json')))
+const questPages = listJson(path.join(assets, 'data/quests/pages'))
+  .map(({ id, file }) => ({ id, ...readJson(file) })).sort((a, b) => a.order - b.order)
+const quests = Object.fromEntries(listJson(path.join(assets, 'data/quests')).map(({ id, file }) => [id, { id, ...readJson(file) }]))
 const moltens = Object.fromEntries(listJson(path.join(assets, 'data/molten')).map(({ id, file }) => {
   const d = readJson(file)
   return [id, { id, name: d.name ?? id, color: d.color ?? [235, 130, 60], texture: d.texture ?? null }]
@@ -254,7 +258,6 @@ writeData('entities', entities)
 writeData('recipes', { recipes, ...recipeIndex })
 writeData('loot', loot)
 writeData('trees', trees)
-writeData('spells', spells)
 writeData('effects', effects)
 writeData('moltens', moltens)
 writeData('tags', tags)
@@ -397,11 +400,10 @@ writePage('game/items/index.md', '# Items\n\n<ItemGrid kind="items" />\n')
 
 for (const e of Object.values(entities)) {
   const drops = e.loot && loot[e.loot]?.length ? `<DropList table="${e.loot}" />` : null
-  // A boss is summoned, never found: name the item that wakes it, whose page carries the recipe
   const summoners = Object.values(items).filter((i) => i.summons === e.id).map((i) => 'item/' + i.id)
   writePage(`game/mobs/${e.id}.md`,
     `---\ntitle: ${JSON.stringify(e.name)}\n---\n\n# ${esc(e.name)}\n\n` +
-    (e.boss ? '::: warning Boss\nA boss is never found wandering: it has to be summoned.\n:::\n\n' : '') +
+    (e.boss ? `::: warning Boss\nWhere it waits, how it fights and what it drops: ${e.id === 'skeleton_king' ? '[Battle tower](/game/battle-tower#the-altar-and-the-skeleton-king)' : `[Bosses](/game/bosses#${e.id.replaceAll('_', '-')})`}.\n:::\n\n` : '') +
     `<ModelViewer kind="entity" id="${e.id}" />\n\n` +
     `| Property | Value |\n|---|---|\n${e.hp != null ? `| Health | ${e.hp} |\n` : ''}${e.clips.length ? `| Animations | ${e.clips.join(', ')} |\n` : ''}` +
     (summoners.length ? `\n## Summoned with\n\n<SlotList targets='${JSON.stringify(summoners)}' />\n` : '') +
@@ -422,11 +424,12 @@ the crucible with anything that melts, and light the kiln with a firestarter. A 
 its hearth and smokes from the flue on top of its dome. It keeps a crucible to one metal at a time (see the
 [melting recipes](/game/reference/crafting#melting)).
 
-Beside the hearth is a bake chamber: right-click a raw fire brick into it, or coal while sneaking (a plain click feeds
-coal to the fire), and it bakes while the kiln burns, into fire bricks or coke. Collect them with an empty hand (see
+Beside the hearth is a bake chamber: right-click a raw fire brick into it, or coal or charcoal while sneaking (a plain
+click feeds it to the fire), and it bakes while the kiln burns, into fire bricks or coke. It also bakes everything a
+campfire does: food, raw molds, crucibles and casting basins. Collect them with an empty hand (see
 [baking](/game/reference/crafting#baking)).`],
   alloy_furnace: ['The smeltery', `The alloy furnace is a smeltery: it needs no crucible, because it is its own vessel. Right-click coal into the
-firemouth (it burns coal only), light it with a firestarter, then right-click anything that melts straight into it, any
+firemouth (it burns coal and charcoal only), light it with a firestarter, then right-click anything that melts straight into it, any
 metal, as much as it holds. Whenever the molten metals inside make a full set of an alloy's parts it turns them into the
 alloy on its own, the alloy with the most sets first; whatever does not make a set stays as it is (see the
 [alloys](/game/reference/crafting#alloys)).
@@ -436,7 +439,8 @@ Right-click it with an empty hand to open the list of the metals it holds and pi
 right-click the faucet: it pours the picked metal into it until the mold is full or the metal runs out. The furnace's and
 the faucet's look-at lines both show the picked metal.
 
-It also makes steel: right-click iron blooms and coke into it, and each bloom packed with a coke turns into a steel bloom
+It also makes steel once a [sealed retort](/game/items/sealed_retort) is fitted: right-click the retort into it, then
+iron blooms and coke, and each bloom packed with a coke turns into a steel bloom
 while the fire is in the bloomery's heat band. Keep it there with a [Bellows](/game/blocks/bellows) against one of the
 two tuyeres (the cell beside the middle of either side wall, at the floor); a cold fire runs the work back, but never
 loses a bloom. Collect the steel blooms with an empty hand, forge them on an [anvil](/game/blocks/anvil) into hot parts
@@ -519,27 +523,89 @@ for (const t of Object.values(trees)) {
     ]) +
     `\n::: info\nThe sample is the tree the real growth engine produces for one fixed seed, standing on flat ground, and the slider replays its growth step by step. Wide-trunk bevels are drawn as plain cubes here, and every tree in the world is a little different.\n:::\n`)
 }
-const partRows = (kind) => Object.values(spells).filter((s) => s.kind === kind).map((s) => [
-  esc(s.name), pct(s.costShare), s.complexity, s.tags.join(', '),
-  [s.effect && `applies ${s.effect}`, s.impact.length && `impact: ${s.impact.join(', ')}`, s.damageFactor && `damage ×${s.damageFactor}`, s.rangeFactor && `range ×${s.rangeFactor}`].filter(Boolean).join('; ') || '—'])
+const aspectName = Object.fromEntries([...aspects, ...fusions].map((a) => [a.id, a.name]))
+const ringText = (ring) => Object.entries(ring ?? {}).map(([t, n]) => esc(traits[t]?.name ?? t) + (n > 1 ? ` ×${n}` : '')).join(', ')
+const staffRows = Object.values(items).filter((i) => i.staff?.arcana).map((i) => {
+  const a = i.staff.arcana
+  return [ref('item/' + i.id), a.spells, a.ring, a.groups.map(title).join(', '), a.tier > 1 ? 'yes' : 'no', a.favorite ? aspectName[a.favorite] : '—']
+})
+const effectRows = Object.values(effects).map((e) => [
+  esc(e.name), `${e.durationSeconds}s`, e.damageShare ? `${pct(e.damageShare)} of max health every ${e.tickSeconds}s` : '—', pct(e.moveFactor), pct(e.attackFactor)])
 writePage('game/reference/magic.md',
-  `# Magic\n\nA spell is built at a **spell table** with a staff in hand: one element, one shape, any modifiers and optionally a trigger. Each part adds to the mana cost (a share of the starting mana pool) and to the spell's complexity; past a threshold, complex spells can fizzle and backfire. Parts are learned from scrolls.\n\n` +
-  ['element', 'shape', 'modifier', 'trigger'].map((k) => {
-    const rows = partRows(k)
-    return rows.length ? `## ${title(k)}s\n\n${table(['Part', 'Cost share', 'Complexity', 'Staff tags', 'Effect'], rows)}` : ''
-  }).join('\n') +
-  `\n## Status effects\n\n${table(['Effect', 'Duration', 'Damage', 'Move speed', 'Attack speed'], Object.values(effects).map((e) => [
-    esc(e.name), `${e.durationSeconds}s`, e.damageShare ? `${pct(e.damageShare)} of max health every ${e.tickSeconds}s` : '—', pct(e.moveFactor), pct(e.attackFactor)]))}\n` +
-  `\n## Staffs\n\n${Object.values(items).filter((i) => i.staff).map((i) => `- ${ref('item/' + i.id)}: ${i.staff.slots} spell slots, tier ${i.staff.tier}, allows ${i.staff.tags.join(', ')} parts`).join('\n')}\n`)
+  `# Arcana reference
+
+Every aspect, fusion and staff, read from the game's data. [Arcana](/game/arcana) explains how to learn aspects, fill orbs and bind a spell.
+
+## Aspects
+
+An orb in the **heart** of the circle gives the spell its form; the same orb in the **ring** adds its trait to whatever the heart does. "Finds" is how many different things you must scan before the aspect is learned.
+
+${table(['Aspect', 'Group', 'Opposite', 'Finds', 'In the heart', 'In the ring', 'Greater orb'], aspects.map((a) => [
+    esc(a.name), title(a.group), a.opposite ? aspectName[a.opposite] : '—', a.studies, esc(a.heart.text), ringText(a.ring), esc(a.greater?.text ?? '—')]))}
+### Cast on yourself
+
+${table(['Aspect', 'What its spell does to you'], aspects.map((a) => [esc(a.name), esc(a.heart.self)]))}
+## Fusions
+
+Two aspects side by side in the ring, or stirred together in the alembic, become one.
+
+${table(['Fusion', 'Made of', 'In the ring', 'Greater orb'], fusions.map((f) => [
+    esc(f.name), f.parents.map((p) => aspectName[p]).join(' + '), ringText(f.ring), esc(f.greater?.text ?? '—')]))}
+## Traits
+
+${table(['Trait', 'Effect'], Object.values(traits).map((t) => [esc(t.name), esc(t.description)]))}
+## Moments
+
+Some events and places can be scanned too:
+
+${table(['Moment', 'When'], moments.map((m) => [esc(m.name), esc(m.description)]))}
+## Staffs
+
+${table(['Staff', 'Spells', 'Ring orbs', 'Aspect groups', 'Greater orbs', 'Favorite aspect'], staffRows)}
+## Status effects
+
+${table(['Effect', 'Duration', 'Damage', 'Move speed', 'Attack speed'], effectRows)}`)
+
+const questNeed = (r) => {
+  const target = r.label ?? (r.entity ? entities[r.entity]?.name ?? title(r.entity) : null)
+  const of = (key) => key ? ref(refKey(key, hasBlock, hasItem) ?? key) : esc(target ?? '')
+  const many = r.count > 1 ? `${r.count} × ` : ''
+  const needs = {
+    obtain: () => `Get ${many}${r.tag ? esc(target) : of(r.item)}`,
+    craft: () => `Craft ${many}${of(r.item)}`,
+    build: () => `Build ${r.block && structures[r.block] ? `[${esc(structures[r.block].name)}](/game/structures/${r.block})` : of(r.block)}`,
+    place: () => `Place ${many}${of(r.block)}`,
+    break: () => `Break ${many}${r.tag ? esc(target) : of(r.block)}`,
+    kill: () => `Defeat ${many}[${esc(target)}](/game/mobs/${r.entity})`,
+    bind: () => 'Bind a spell', discover: () => 'Cast a new spell', learn: () => 'Learn an aspect',
+    selfcast: () => 'Cast a spell on yourself'
+  }
+  if (!needs[r.type]) warn(`quest requirement '${r.type}' has no text`)
+  return needs[r.type]?.() ?? r.type
+}
+// The book keeps an unreadable quest's requirements to itself until it is done, and so does this list
+const questNeeds = (q) => q.readable === false ? 'a secret until it is done' : (q.requirements ?? []).map(questNeed).join(q.anyOf ? ' or ' : '; ')
+const questRow = (q) => [
+  `**${esc(q.title)}**`, q.description ? esc(q.description) : '—', questNeeds(q) || '—',
+  (q.parents ?? []).map((p) => esc(quests[p]?.title ?? p)).join(', ') || '—']
+// Left to right, as the book draws the page
+const questsOf = (page) => Object.values(quests).filter((q) => q.page === page)
+  .sort((a, b) => a.pos[0] - b.pos[0] || a.pos[1] - b.pos[1])
+writePage('game/reference/quests.md',
+  `# Quests
+
+Every quest of the quest book ([P]), read from the game's data. See [Map and quest book](/game/map-and-quests) for how the book works.
+
+` + questPages.map((p) => `## ${esc(p.name)}\n\n${table(['Quest', 'What to do', 'Done when', 'After'], questsOf(p.id).map(questRow))}`).join('\n'))
 
 const byKind = (k) => recipes.filter((r) => r.kind === k)
 const kindText = {
   craft: ['Crafting', 'Shapeless recipes made in the inventory. A recipe marked **Workbench** is made only while you stand at a [workbench](/game/blocks/workbench) (metal tools, shields, bows, metal chests and the machines); one that names a tool needs that tool in your inventory. The [sawmill](/game/blocks/sawmill) works every recipe that needs a saw by itself.'],
-  cook: ['Campfire cooking', 'Right-click a lit [campfire](/game/blocks/branch_pile) with the item.'],
-  crush: ['Crushing', 'Crushing in a [quern](/game/blocks/quern), turned by hand or by the end of a spinning block (a shaft, a wheel, a crank) against it. A powered [stamp mill](/game/structures/stamp_mill) works the same recipes on its own.'],
+  cook: ['Campfire cooking', 'Right-click a lit [campfire](/game/blocks/branch_pile) with the item. A lit [kiln](/game/structures/mud_brick_kiln) bakes all of these too, and faster.'],
+  crush: ['Crushing', 'Crushing in a [quern](/game/blocks/quern), turned by hand or by the end of a spinning block (a shaft, a wheel, a crank) against it. A powered [stamp mill](/game/structures/stamp_mill) works the same recipes on its own, and is the only one that mixes black powder.'],
   saw: ['Sawmill', 'A powered [sawmill](/game/blocks/sawmill) cuts logs into planks and sawdust, a unit at a time. Pick any other woodworking recipe for it with the [wrench](/game/items/wrench); see the [machines guide](/game/machines).'],
   wash: ['Ore washing', 'A powered [ore washer](/game/blocks/ore_washer) with water against it rinses crushed ore into washed ore, which melts into more metal, and sifts out flecks of the trace metal the ore carries.'],
-  bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) (coal while sneaking); it bakes while the fire burns.'],
+  bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) (coal, charcoal and logs while sneaking, or they feed the fire); it bakes while the fire burns. The chamber also bakes everything a [campfire](#campfire-cooking) does.'],
   melt: ['Melting', 'Put the item in a crucible inside a lit kiln, or straight into a lit [alloy furnace](/game/structures/alloy_furnace).'],
   cast: ['Casting', 'Pour molten metal from a crucible, or from the alloy furnace through a [faucet](/game/blocks/faucet), into a fired mold.'],
   alloy: ['Alloys', 'Only made in the [alloy furnace](/game/structures/alloy_furnace), on its own: whenever its molten metals make a full set of the parts, they become the same total amount of the result. A metal can be part of several alloys; the one with the most full sets goes first.'],

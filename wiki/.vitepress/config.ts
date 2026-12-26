@@ -14,28 +14,40 @@ export default defineConfig({
     ],
     sidebar: {
       '/game/': [
-        { text: 'Game', items: [{ text: 'Overview', link: '/game/' }, { text: 'Controls', link: '/game/controls' }] },
+        { text: 'Game', items: [
+          { text: 'Overview', link: '/game/' },
+          { text: 'Controls', link: '/game/controls' },
+          { text: 'Survival', link: '/game/survival' },
+          { text: 'Map and quest book', link: '/game/map-and-quests' },
+          { text: 'Metals and progression', link: '/game/progression' },
+          { text: 'Commands', link: '/game/commands' }
+        ] },
         { text: 'World', items: [
           { text: 'Biomes', link: '/game/biomes' },
           { text: 'Terrain', link: '/game/terrain' },
           { text: 'Layers', link: '/game/layers' },
+          { text: 'Places', link: '/game/places' },
           { text: 'Battle tower', link: '/game/battle-tower' },
-          { text: 'Trees', link: '/game/reference/trees' }
+          { text: 'Bosses', link: '/game/bosses' },
+          { text: 'Waystones', link: '/game/waystones' }
         ] },
         { text: 'Systems', items: [
-          { text: 'Metals and progression', link: '/game/progression' },
           { text: 'From fire to steel', link: '/game/metalworking' },
           { text: 'Leatherworking', link: '/game/leatherworking' },
           { text: 'Machines', link: '/game/machines' },
-          { text: 'Recipes', link: '/game/reference/crafting' },
-          { text: 'Structures', link: '/game/structures/' },
-          { text: 'Magic', link: '/game/reference/magic' },
-          { text: 'Waystones', link: '/game/waystones' }
+          { text: 'Railway', link: '/game/railway' },
+          { text: 'Farming, fishing and taming', link: '/game/farming-and-fishing' },
+          { text: 'Arcana', link: '/game/arcana' }
         ] },
         { text: 'Reference', items: [
           { text: 'Blocks', link: '/game/blocks/' },
           { text: 'Items', link: '/game/items/' },
-          { text: 'Mobs', link: '/game/mobs/' }
+          { text: 'Mobs', link: '/game/mobs/' },
+          { text: 'Recipes', link: '/game/reference/crafting' },
+          { text: 'Structures', link: '/game/structures/' },
+          { text: 'Quests', link: '/game/reference/quests' },
+          { text: 'Trees', link: '/game/reference/trees' },
+          { text: 'Arcana reference', link: '/game/reference/magic' }
         ] }
       ],
       '/dev/': [

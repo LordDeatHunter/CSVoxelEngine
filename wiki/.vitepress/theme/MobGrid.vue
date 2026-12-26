@@ -36,7 +36,7 @@ onMounted(async () => {
   </div>
   <template v-if="bosses.length">
     <h2 id="bosses" tabindex="-1">Bosses <a class="header-anchor" href="#bosses" aria-label="Permalink to &quot;Bosses&quot;">&#8203;</a></h2>
-    <p class="mg-note">Bosses never spawn on their own: each is summoned with an item.</p>
+    <p class="mg-note">Where each of them waits and how it fights is on the <a :href="withBase('/game/bosses')">Bosses</a> page.</p>
     <div class="mg">
       <a v-for="e in bosses" :key="e.id" class="mg-card mg-boss" :href="withBase(`/game/mobs/${e.id}`)">
         <span class="mg-portrait"><MobPortrait :id="e.id" :size="112" /></span>

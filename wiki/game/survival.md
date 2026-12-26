@@ -1,0 +1,108 @@
+# Survival
+
+## Health
+
+You have 100 health, and some armor and trinkets add more. Eight seconds after the last blow you took or dealt, it slowly
+comes back by itself.
+
+| To heal | |
+|---|---|
+| [Cooked venison](/game/items/cooked_venison), [bread](/game/items/bread) and other cooked food | hold right click to eat |
+| [Apples](/game/items/apple), [dates](/game/items/date) | a little, with no cooking |
+| [Bandage](/game/items/bandage) | two cotton |
+| [Ring of Mending](/game/items/ring_of_mending) | heals all the time, in a fight as well |
+
+Nobody starves: food only heals.
+
+### What hurts
+
+- **Drowning**: you have 15 seconds of air under water, shown as bubbles over the hearts. A [Gill Charm](/game/items/gill_charm) helps.
+- **Lava** burns fast and sets you on fire, and so does standing in a lit campfire. Water puts the fire out.
+- **Falls**, falling sand and gravel, and having your head stuck in a block.
+- **Heat and cold**, below.
+
+## Stamina
+
+The gold bar over the hotbar. Sprinting, jumping, dodging, guarding, fast swimming and hanging from a ledge spend it. It
+comes back quickest while you stand still and not at all while you sprint. Run it dry and you are exhausted: the bar turns
+red, and you cannot sprint until part of it is back.
+
+## Mana
+
+The blue bar pays for [spells](/game/arcana) and [waystone](/game/waystones) trips. It starts at 100, refills slowly by
+itself, and grows with every aspect you learn from the [Codex Arcana](/game/items/codex_arcana). A
+[mana draught](/game/items/mana_draught) restores some at once.
+
+## Fighting
+
+- **Dodge**: a quick slide back or to a side ([keys](/game/controls)). No hit lands while it runs.
+- **Guard**: hold right click with a sword or a [shield](/game/items/wooden_shield). It stops blows and projectiles from
+  the front for stamina, less with a better shield. A heavy blow is stopped only by a shield, and an attack that covers an
+  area by nothing. When the stamina runs out the guard breaks.
+- **Read the tell**: every strong attack is announced, and most of them mark the ground they will hit.
+
+## Gear
+
+You wear a head, chest, legs, feet and gloves piece, four accessories and a grappling hook. Armor takes its points straight
+off a blow. Pieces of the same set give a **set bonus**, shown in their tooltips. The same bonus from several trinkets does
+not add up: the strongest one counts.
+
+Gear found in chests has a **rarity** and rolled bonuses, so two of the same ring can differ.
+
+| Useful pieces | What they do |
+|---|---|
+| [Grippy gloves](/game/items/grippy_gloves) | hold `Space` at a ledge to hang from it and climb up |
+| [Cloud boots](/game/items/cloud_boots) | one more jump in the air |
+| [Spring boots](/game/items/spring_boots) | every jump a block higher, for no stamina |
+| [Goggles](/game/items/goggles) | clear sight under water |
+| [Grappling hook](/game/items/grappling_hook) | `R` throws it; swing on the rope or pull yourself up |
+| [Leaf glider](/game/items/leaf_glider), [vine whip](/game/items/vine_whip) | rewards of the [Lost Garden](/game/places#lost-garden) |
+
+Most of the crafted ones need a workbench with a [King's Jaw](/game/items/kings_jaw).
+
+### Rings from chests
+
+Nine rings are never crafted. Each kind of place hides its own:
+
+| Ring | Gives | Look in |
+|---|---|---|
+| [Vitality](/game/items/ring_of_vitality), [Mending](/game/items/ring_of_mending) | health, healing | catacombs, barrows, spider dens, goblin hideouts |
+| [Wells](/game/items/ring_of_wells), [Springs](/game/items/ring_of_springs) | mana, faster mana | crystal caves, standing stones, sky ruins and citadels |
+| [The Mole](/game/items/ring_of_the_mole) | faster mining | mines, outposts, deep forge halls |
+| [Cinders](/game/items/ring_of_cinders) | warmth | igloos, frozen caves |
+| [Dew](/game/items/ring_of_dew) | cooling | pyramids, desert caves |
+| [The Hare](/game/items/ring_of_the_hare) | speed | jungle caves |
+| [Plenty](/game/items/ring_of_plenty) | more healing | farmsteads, campsites |
+
+Two are made of a pair of them at a workbench with a King's Jaw: the
+[Ring of the Heart](/game/items/ring_of_the_heart) and the [Ring of the Deep Well](/game/items/ring_of_the_deep_well).
+
+## Heat and cold
+
+A small bar beside the hearts shows how hot or cold you are. Past its notch it starts to hurt, armor does not help, and cold
+slows you too.
+
+| Where | |
+|---|---|
+| Charred land | heat |
+| Hell and volcanoes | deep heat, which fills faster and is harder to hold off |
+| Taiga and snowy peaks | cold, which hurts only at night, in snowfall or in water |
+| Frozen wasteland | cold at any time |
+
+It reaches down into the caves below, but the sky is free of it. Deep underground the night and the weather no longer count.
+
+**Against the cold**
+
+- Stand by a fire: a lit campfire, kiln, [brazier](/game/blocks/brazier) or lava, or a torch with a roof over you. A hot
+  spring warms like a fire and keeps you warm for a while afterwards.
+- Stay dry and get under a roof: night, snow, rain, storms and water all make it worse.
+- Wear warm clothes. A full [leather](/game/leatherworking) set holds the cold off completely, and
+  [yeti fur](/game/leatherworking#yeti-fur) is the warmest there is. Metal armor does nothing.
+- A [hearth stone](/game/items/hearth_stone), a [Frostward Charm](/game/items/frost_charm) or a Ring of Cinders helps.
+
+**Against the heat**
+
+- Water cools you quickly, where there is any.
+- The [rime amulet](/game/items/rime_amulet) holds off all of the heat of Charred land and half of the deep heat.
+- A full set of rimesteel holds off both.
+- A [Fireward Charm](/game/items/fire_charm) or a Ring of Dew helps.

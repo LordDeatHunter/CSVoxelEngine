@@ -1,0 +1,106 @@
+# Bosses
+
+Bosses have a health bar at the top of the screen, and every strong attack shows itself before it lands. Each is made for a
+certain kit: see [where to go in what](/game/progression#where-to-go-in-what).
+
+| Boss | Health | Where | What for |
+|---|---|---|---|
+| [Forest Ent](#forest-ent) | 560 | forest, disguised as an oak | Heartwood Cudgel |
+| [Skeleton King](/game/battle-tower#the-altar-and-the-skeleton-king) | 650 | battle tower roof | King's Jaw, Bone-breaker Blade |
+| [Pharaoh](#pharaoh) | 900 | desert pyramid | the treasury with its sealed retort |
+| [Sandworm](#sandworm) | 1450 | desert, when called | sandworm fangs |
+| [Old Bloom](#old-bloom) | 3600 | Lost Garden | living staff, magmasteel |
+| [Antlered One](#antlered-one) | 4200 | Lost Garden | antler bow, magmasteel |
+| [Magma Elemental](#magma-elemental) | 5000 | volcano dungeon | magmasteel |
+
+## Forest Ent
+
+<ModelViewer kind="entity" id="forest_ent" />
+
+An oak that is not one: it has two knots over a crooked split, and creaks when there is no wind. Any blow or fire wakes it.
+
+- An **axe** does three and a half times the damage, and it is weak to fire.
+- It slams, sweeps (a shield stops that), stomps lines of roots along the ground, grasps at you and shakes down acorns. When
+  it is badly hurt it rages.
+
+It always drops the [Heartwood Cudgel](/game/items/heartwood_cudgel), with logs, planks, bark and acorns. A slain ent does
+not come back.
+
+## Pharaoh
+
+<ModelViewer kind="entity" id="pharaoh" />
+
+He sits on the throne in the burial chamber of a [desert pyramid](/game/places#desert-pyramid). Step in and the door shuts
+until the fight is over.
+
+- A combo of three cuts, and a cursed bolt.
+- His crook wakes the sarcophagi or raises a sandstorm.
+- A heavy hit staggers him.
+- At half health his mask cracks, and he rages.
+
+He drops the [Pharaoh's Mask](/game/items/pharaohs_mask), which wards off the cursed bolt, along with wraps and gold, and
+the treasury opens behind him. The [khopesh](/game/items/pharaohs_khopesh) lies in there.
+
+## Sandworm
+
+<ModelViewer kind="entity" id="sandworm" />
+
+It never comes by itself. Use a [dragonfly wing](/game/items/dragonfly_wing) on desert sand or sandstone to call it.
+
+- The plated body takes little damage. Hit the **head** and the **tail**.
+- The tail slam is stopped only by a shield. Jump the shockwave.
+- It leaps, spits sand, raises ridges, opens quicksand and calls scarabs.
+- Enraged, it coils round you: leave through the gap before the ring closes.
+
+It always drops six to ten [fangs](/game/items/sandworm_fang) for the [fang dagger](/game/items/fang_dagger), half the time
+the [wormscale tunic](/game/items/wormscale_tunic), and sometimes the [Lodestone Charm](/game/items/magnet_charm).
+
+## Magma Elemental
+
+<ModelViewer kind="entity" id="magma_elemental" />
+
+Throw an [ember heart](/game/items/ember_heart) into the lava in the middle of the arena at the bottom of a
+[volcano dungeon](/game/places#volcano-dungeon).
+
+- Its crust takes little damage until it slumps, spent. Strike then.
+- It dives into the lava and rises where a ring marks the ground.
+- It breaks parts of the arena away as the fight goes through its three phases. The core, the walks and the gallery hold.
+
+It drops a magmasteel weapon or armor piece, four to eight [ingots](/game/items/magmasteel_ingot) and volcanic keys. Another
+heart brings it back.
+
+## Old Bloom
+
+<ModelViewer kind="entity" id="old_bloom" />
+
+One of the two bosses of the [Lost Garden](/game/places#lost-garden). While its petals are shut nothing hurts it. After a
+round of attacks they open on **three hearts**: hit those.
+
+- It will not open while many of the creatures it called still live, so clear them first.
+- Roots punish anyone who keeps far away.
+
+It drops the [living staff](/game/items/living_staff), a [leaf glider](/game/items/leaf_glider) or a
+[vine whip](/game/items/vine_whip), and magmasteel.
+
+## Antlered One
+
+<ModelViewer kind="entity" id="antlered_one" />
+
+The other one. It is weak from **behind**.
+
+- It charges. Stand before a pillar and step aside, and its antlers stick.
+- It sweeps, stomps, kicks, leaps and hurls boulders, and rages below half its health.
+
+It drops the [antler bow](/game/items/antler_bow), a leaf glider or a vine whip, and magmasteel.
+
+## Minibosses
+
+Tougher than a normal enemy and worth the fight. The first four stay away for the first day and a half of a world.
+
+| Miniboss | Health | Where | Drops |
+|---|---|---|---|
+| [Goblin chieftain](/game/mobs/goblin_chieftain) | 80 | night camps, hideouts | goblin loot; it guards, so go round it |
+| [King Crab](/game/mobs/king_crab) | 160 | beaches | [crab claw](/game/items/crab_claw), [sharp crab claw](/game/items/sharp_crab_claw) |
+| [Dire boar](/game/mobs/dire_boar) | 220 | forest and taiga | [dire tusk](/game/items/dire_tusk) |
+| [Broodmother](/game/mobs/spider_broodmother) | 220 | spider dens | [broodmother fang](/game/items/broodmother_fang), [royal silk](/game/items/royal_silk) |
+| [Yeti](/game/mobs/yeti) | 165 | frozen wasteland, igloos | [yeti fur](/game/items/yeti_fur), [yeti claw](/game/items/yeti_claw) |

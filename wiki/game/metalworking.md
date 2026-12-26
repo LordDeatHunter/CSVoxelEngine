@@ -16,6 +16,11 @@ Pick [branches](/game/items/branch) off the ground and lay them down: each one a
 vine and strike the pile with it (it catches only now and then; the iron-struck
 [flint and steel](/game/items/flint_and_steel) later lights almost every time). Each branch burns about half a minute.
 
+**Charcoal** (*quest: Coal from Wood*) burns like coal, and needs no mine. Stack whole logs, cover every side of the pile
+with dirt, sand, gravel or clay, strike a fire starter on a log through one last gap and close it. The pile smolders for a
+few minutes, with smoke seeping through the earth, and leaves about a [charcoal](/game/items/charcoal) a log. Opened too
+soon, it catches fire and falls to ash. A kiln's bake chamber also chars logs, one at a time and slowly.
+
 Right-click a lit pile with something cookable in hand and it bakes on the fire. That is where the first ceramics come
 from:
 
@@ -26,7 +31,7 @@ from:
 
 The raw pieces are shaped on a [potter's table](/game/blocks/potters_table) (three logs and two mudballs). Right-click
 mudballs onto it to fill it with clay, right-click it with an empty hand to pick what to make, then hold the left button
-to shape it; it takes its mudballs from the table. A raw piece right-clicked back onto the table turns back into its
+to shape it; it takes its mudballs from the table (three for a mold, four for a crucible or a casting basin). A raw piece right-clicked back onto the table turns back into its
 mudballs, and a crouched empty hand takes the clay back.
 
 ## 2. Ore and the quern
@@ -43,13 +48,14 @@ A crude flint pickaxe mines [malachite](/game/blocks/malachite_ore) (copper) and
 
 Four mud bricks make a [mud bricks](/game/blocks/mud_bricks) block. Stack eight of them into a 2×2×2 cube and
 right-click a front face with an empty hand: the cube becomes a [mud brick kiln](/game/structures/mud_brick_kiln),
-opening toward you. It burns any fuel.
+opening toward you. It burns any fuel, and besides melting it bakes
+everything a campfire does, faster.
 
 To cast:
 
 1. Shape a raw crucible on the potter's table, fire it on the campfire, and right-click the
    [crucible](/game/items/crucible) into the kiln's mouth.
-2. Right-click crushed ore into the crucible. A kiln's crucible holds one metal at a time.
+2. Right-click crushed ore into the crucible. A kiln's crucible holds one metal at a time, up to 400 ml: four chunks.
 3. Feed the hearth fuel and light it with the firestarter. The metal melts a chunk at a time; a dead fire pauses it, it
    never loses progress.
 4. Lift the crucible out with an empty hand and right-click a fired mold with it to pour. When the mold is full the
@@ -57,12 +63,12 @@ To cast:
 
 The molds are the [ingot](/game/blocks/fired_mold_ingot), [pickaxe](/game/blocks/fired_mold_pickaxe),
 [axe](/game/blocks/fired_mold_axe), [sword](/game/blocks/fired_mold_sword), [ring](/game/blocks/fired_mold_ring),
-[dagger](/game/blocks/fired_mold_dagger) and [hammer](/game/blocks/fired_mold_hammer) molds. A cast head plus a branch and
-two vines is a tool. Every cast melts back into exactly the metal it took.
+[dagger](/game/blocks/fired_mold_dagger), [hammer](/game/blocks/fired_mold_hammer), [saw](/game/blocks/fired_mold_saw),
+[gear](/game/blocks/fired_mold_gear), [hoe](/game/blocks/fired_mold_hoe) and [scythe](/game/blocks/fired_mold_scythe)
+molds. A cast head plus a branch and two vines is a tool. Every cast melts back into exactly the metal it took.
 
 **Glass** (*quest: Clear as Glass*): sand melts in the crucible too. Pour it into a casting basin instead of a mold and it
-cools into a block of [glass](/game/blocks/glass). A kiln with no crucible in it bakes sand straight
-into glass.
+cools into a block of [glass](/game/blocks/glass).
 
 **Lead** (*quest: Heavy Metal*): [galena](/game/blocks/galena_ore) lies deeper and needs a copper pickaxe. It is
 kiln-cast like copper, and the lead pickaxe is the first that can mine hematite, the iron ore.
@@ -77,7 +83,7 @@ two [raw fire bricks](/game/items/fireclay_brick_raw).
 
 Beside the kiln's hearth is a **bake chamber**. Right-click raw fire bricks into it and they fire into
 [fire bricks](/game/items/fire_brick) while the kiln burns. [Coal](/game/items/coal) bakes there into
-[coke](/game/items/coke), the bloomery's fuel: load coal **while sneaking**, since a plain click feeds it to the fire.
+[coke](/game/items/coke), the bloomery's fuel, and so does charcoal: load either **while sneaking**, since a plain click feeds it to the fire.
 Collect what is baked with an empty hand.
 
 ## 5. The alloy furnace
@@ -88,7 +94,7 @@ Two fire bricks make an [alloy bricks](/game/blocks/alloy_bricks) block. Build a
 it with an [alloy crucible](/game/items/alloy_crucible) to set the crucible in and finish the
 [alloy furnace](/game/structures/alloy_furnace), the smeltery. Nobody can make the crucible: the
 [battle tower](/game/battle-tower)'s roof treasure always holds one, and a goblin hideout's stash sometimes does. Breaking
-the furnace gives the crucible back. It burns coal only and is its own
+the furnace gives the crucible back. It burns coal and charcoal only and is its own
 vessel: right-click any metal straight in, no crucible needed.
 
 The smeltery alloys on its own. Whenever its molten metals make a full set of an alloy's parts, they become that alloy:
@@ -133,21 +139,26 @@ Iron never melts; it is smelted solid into a bloom.
 
 ## 7. The anvil
 
-*Quests: Hammer Time, Chain Mail, Forged in Fire, Heavy Hitter, Strike a Light*
+*Quests: Hammer Time, Flat Out, Chain Mail, Forged in Fire, Heavy Hitter, Strike a Light*
 
-The [anvil](/game/blocks/anvil) is six cobblestone, and it comes right after bronze. Right-click metal onto it to stack
+The [anvil](/game/blocks/anvil) is six cobblestone, put together at a workbench, and it comes right after bronze. Right-click metal onto it to stack
 it, right-click it with a hammer to pick what to forge, then strike it with the hammer until the piece is done. The
 first hammer is the [copper hammer](/game/items/copper_hammer) (a head cast in the hammer mold, slow); the bronze one
-strikes faster. Every bloom leaves a [slag](/game/items/slag), which makes [slag bricks](/game/blocks/slag_bricks). The
+strikes faster, and iron, steel, vulcanite and
+magmasteel hammers faster still. Hammers mine rock too. Every bloom leaves a [slag](/game/items/slag), which makes [slag bricks](/game/blocks/slag_bricks). The
 iron heads become tools like the others, and the iron pickaxe is the one that breaks through the
 [barrier](/game/layers) into hell.
+
+**Plates are machinery.** One ingot (or bloom) hammers flat into one [plate](/game/items/copper_plate) in eight blows. Every
+metal has a plate, and every [machine](/game/machines), pipe, boiler and metal chest is built from them; copper plates
+start the first, the hand crank.
 
 **Armor is chain.** Every metal armor piece is hammered from its metal's chain: two ingots (or blooms) hammer into three
 lengths of [chain](/game/items/bronze_chain) at a time, and a piece takes a stack of chain with a little lining laid
 beside it on the anvil (right-click the lining on once chain is stacked): leather for lead, bronze and silver, blooms
-for iron, centipede leather for steel, ingots for magmasteel. A tunic is 32 chain, a full set 112, so a set is real
-work by hand. A [trip hammer](/game/blocks/trip_hammer) on a water wheel strikes for you, three times as fast, and once
-it has finished one chain it keeps making chain from whatever a pipe feeds the anvil.
+for iron, [centipede leather](/game/leatherworking#centipede-leather) for steel and rimesteel, ingots for magmasteel. A tunic is 32 chain, a full set 112, so a set is real
+work by hand. A [trip hammer](/game/blocks/trip_hammer) on a water wheel strikes for you, three times as fast as a
+bronze hammer, and once it has finished one chain it keeps making chain from whatever a pipe feeds the anvil.
 
 ## 8. Steel
 
@@ -165,3 +176,31 @@ Steel is iron carburized in the smeltery:
 
 Steel also makes the gears and springs of the later [machines](/game/machines), which take over the crushing, sawing,
 blowing and hammering of this chain.
+
+## 9. Past steel
+
+*Quest: Cold Fire*
+
+- **Rimesteel**: [frostburn ore](/game/blocks/frostburn_ore), found under the taiga and the frozen wasteland, drops shards;
+  three hammer into [refined frostburn](/game/items/refined_frostburn), and one of those laid beside four steel blooms makes
+  four [rimesteel ingots](/game/items/rimesteel_ingot). Its armor is better than steel's and keeps you
+  [cool](/game/survival#heat-and-cold) in Charred land and hell.
+- **Vulcanite**: three shards of [vulcanite ore](/game/blocks/vulcanite_ore) hammer into
+  [refined vulcanite](/game/items/refined_vulcanite), for a pickaxe, an axe, a hammer and the
+  [Bleeding Edge](/game/items/bleeding_edge), its sword. There is no vulcanite armor.
+- **Magmasteel**: [ingots](/game/items/magmasteel_ingot) are never smelted. They come out of the locked chests of a
+  volcano's dungeon and from the great [bosses](/game/bosses), and work on the anvil like the others.
+
+## Rubber and plastic
+
+*Quests: Milk of the Jungle, Bounce Back, Black Gold, Plastic Age*
+
+- **Rubber**: slender, pale rubber trees grow in the jungle, and a mature trunk shows dark tap holes. Hold a bucket or a
+  crucible in your offhand and hold right click on a hole with a [sap extractor](/game/items/sap_extractor) (a copper ring
+  and a branch): latex trickles in. A drained hole fills again over about a day. Pour the latex into an ingot mold and it
+  sets into a [rubber bar](/game/items/rubber_bar), for slingshots, goggles, gloves, pipes and the mechanical bellows.
+- **Plastic**: oil stands in small black pools deep in the desert. Cook a [bucket of oil](/game/items/oil_bucket) down with
+  a coal at the workbench into four [plastic bars](/game/items/plastic_bar), which stand in for glass in pipes, lanterns and
+  compasses, and for silk on a fishing rod.
+
+A [wooden bucket](/game/items/wooden_bucket) (three planks and two vines) carries water long before the iron one.
