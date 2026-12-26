@@ -32,7 +32,7 @@ public sealed class BookMenuTests
             BookMenuHit Hit(Vector2 point, BookMenuTab tab) =>
                 BookMenuLayout.HitAt(point, canvas, tab, aspects, baseCount, items, 0, spells, 0, spellChosen: true);
 
-            for (var tab = 0; tab < 3; tab++)
+            for (var tab = 0; tab < BookMenuLayout.TabCount; tab++)
                 Assert.Equal(new BookMenuHit(BookMenuHitKind.Tab, tab), Hit(BookMenuLayout.Tab(canvas, tab).Center, BookMenuTab.Aspects));
             Assert.Equal(BookMenuHitKind.Close, Hit(BookMenuLayout.Close(canvas).Center, BookMenuTab.Study).Kind);
             for (var i = 0; i < aspects; i++)

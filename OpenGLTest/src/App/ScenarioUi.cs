@@ -5,6 +5,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Content.Stations;
+using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
@@ -15,6 +16,7 @@ using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.Simulation.Power;
 using VoxelEngine.UI.AmountMenu;
+using VoxelEngine.UI.Guide;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Quests;
 using VoxelEngine.VisualTest;
@@ -473,11 +475,11 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
             throw new InvalidOperationException($"'{item}' could not go on the hook (none in the pack?).");
     }
 
-    public void Book(string action, string? text, int row)
+    public void Book(string action, string? section, string? text, int row)
     {
         var world = RequirePlaying("book");
         if (!BookInput.HoldsBook(world))
-            throw new InvalidOperationException("the Codex Arcana must be in hand (give and select item/codex_arcana first).");
+            throw new InvalidOperationException("a book must be in hand (give and select item/field_guide or item/codex_arcana first).");
         switch (action)
         {
             case "hold" or "release":
@@ -509,6 +511,30 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
                 book.Menu.RenameField.Clear();
                 book.TypeText(text!);
                 book.SubmitRename(world);
+                break;
+            case "guide":
+                book.OpenMenu(world, BookMenuTab.Guide);
+                if (!book.TurnGuide(world, Enum.Parse<GuideSection>(section!, ignoreCase: true), text))
+                    throw new InvalidOperationException($"the guide's {section} do not list '{text}' (not obtained or hit yet?).");
+                break;
+            case "search":
+                book.Menu.Guide.Search.Set(text);
+                break;
+            case "layer":
+                book.Menu.Guide.ShowLayer(row - 1);
+                break;
+            case "notes":
+                book.Menu.Guide.ShowsNotes = !book.Menu.Guide.ShowsNotes;
+                break;
+            case "show":
+                book.PressShow(world);
+                break;
+            case "fix":
+                book.Update(world, rightHeld: true);
+                if (!world.Ghost.IsFixed) throw new InvalidOperationException("no structure's corner could be fixed (nothing shown, or no block in reach?).");
+                break;
+            case "meet":
+                world.Inventory.Creatures.Add(EntityRegistry.Require(text!).Name);
                 break;
         }
         book.Update(world, rightHeld: false);

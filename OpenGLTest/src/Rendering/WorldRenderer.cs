@@ -105,6 +105,9 @@ internal sealed class WorldRenderer
     private PowerPartScene PartScene => new(_chunkManager.PartChunks, _world.Power, _world.Machines.Motion);
 
     // Everyone holding the open Codex Arcana in view: the local player, then the remote ones
+    private (ushort Id, byte State) BlockAt(int x, int y, int z) =>
+        _chunkManager.TryGetCell(x, y, z, out var id, out var state) ? (id, state) : (BlockType.Air, (byte)0);
+
     private List<BookHolder> BookHolders()
     {
         _bookHolders.Clear();
@@ -458,7 +461,10 @@ internal sealed class WorldRenderer
         // The altar's light goes under the forcefield it strikes, which writes depth
         renderManager.Billboards.RenderTowerBeams(Camera, _world.DomeEffects?.Showing, Now);
         var channelsWait = renderManager.Channels.GatherWater(Camera, _world.ChannelEffects);
-        renderManager.Terrain.RenderWorldTranslucent(Camera, renderManager.Selection.HasQueuedOutlines, channelsWait);
+        // A held book's outlined structure draws with the selection outline, after the translucent pass
+        var showGhost = _world.Ghost.Corner != null && Magic.Book.HeldBook.IsAnyInHands(_world.Inventory);
+        var outlinesWait = showGhost || renderManager.Selection.HasQueuedOutlines;
+        renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait);
         renderManager.Channels.RenderWater(Camera);
         SetGlow(renderManager, false);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.WaterPass);
@@ -468,11 +474,12 @@ internal sealed class WorldRenderer
         // composed its refracted, absorbed and mirrored look over it and the outline of a block in or beside water was
         // all but lost. It tests against the depth copied before the water (SelectionPasses.RenderQueuedOutlines),
         // so solid terrain still hides it, and goes before the clouds and the depthless particles, which cover it.
-        if (renderManager.Selection.HasQueuedOutlines)
+        if (outlinesWait)
         {
             FrameProfiler.Begin(ProfileSection.SelectPass);
             renderManager.GpuTimer.BeginGpuPass(ProfileSection.SelectPass);
             renderManager.Selection.RenderQueuedOutlines(Camera, renderManager.Terrain.CopiedSceneDepth);
+            if (showGhost) renderManager.Ghost.Render(_world.Ghost, Camera, renderManager.Terrain.CopiedSceneDepth, BlockAt);
             renderManager.GpuTimer.EndGpuPass(ProfileSection.SelectPass);
             FrameProfiler.End(ProfileSection.SelectPass);
         }

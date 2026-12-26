@@ -903,15 +903,19 @@ public sealed class VisualScenario
         return new Vector2((float)value[0].GetDouble(), (float)value[1].GetDouble());
     }
 
-    // book drives the Codex Arcana in hand: "action" hold (the scan button held from now on), release (let go), menu (with
+    // book drives the Codex Arcana or Field Guide in hand: "action" hold (the scan button held from now on), release (let go), menu (with
     // "page" aspects, study or spells: the book's menu opened on it), close, aspect (with "item", an aspect's id: chosen
     // on the aspects page), study (with "item", an item or block name: studied on the study page), rename (with "row",
     // 1-based, and "text": that spell of the spells page given the name) or discover (with "text", a spell circle's
-    // text form: written into the study as a cast would, so the spells page has something to show).
+    // text form: written into the study as a cast would, so the spells page has something to show). The Field Guide's pages,
+    // in either book: guide (with "page" blocks, items, creatures or multiblocks, and "item" for one thing's page), search
+    // (with "text"), layer (with "row", 1-based from the ground), notes (the structure's other side), show (the SHOW IN
+    // WORLD button, which stops a structure shown before), fix (the right-click that fixes its corner on the block looked
+    // at) and meet (with "item", an entity's name: noted as if hit).
     private static VisualStep ReadBook(JsonElement element, int index)
     {
         var action = ReadChoice(element, index, "book", "action",
-            ["hold", "release", "menu", "close", "aspect", "study", "rename", "discover"]);
+            ["hold", "release", "menu", "close", "aspect", "study", "rename", "discover", "guide", "search", "layer", "notes", "show", "fix", "meet"]);
         string Need(string field) =>
             element.TryGetProperty(field, out var value) && value.GetString() is { Length: > 0 } text
                 ? text
@@ -919,8 +923,16 @@ public sealed class VisualScenario
         return action switch
         {
             "menu" => new VisualStep { Op = "book", Action = action, Text = ReadChoice(element, index, "book menu", "page", ["aspects", "study", "spells"]) },
-            "aspect" or "study" => new VisualStep { Op = "book", Action = action, Text = Need("item") },
-            "discover" => new VisualStep { Op = "book", Action = action, Text = Need("text") },
+            "aspect" or "study" or "meet" => new VisualStep { Op = "book", Action = action, Text = Need("item") },
+            "discover" or "search" => new VisualStep { Op = "book", Action = action, Text = Need("text") },
+            "guide" => new VisualStep
+            {
+                Op = "book",
+                Action = action,
+                Tab = ReadChoice(element, index, "book guide", "page", ["blocks", "items", "creatures", "multiblocks"]),
+                Text = element.TryGetProperty("item", out var thing) ? thing.GetString() : null,
+            },
+            "layer" => new VisualStep { Op = "book", Action = action, Row = ReadInt(element, "row") },
             "rename" => new VisualStep
             {
                 Op = "book",

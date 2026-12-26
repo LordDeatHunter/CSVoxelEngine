@@ -16,17 +16,23 @@ internal static class BookMenuLayout
     public const int ArtWidth = 240;
     public const int ArtHeight = 156;
 
+    /// <summary>The Codex Arcana's page tabs, one for each <see cref="BookMenuTab"/>.</summary>
+    public const int TabCount = 4;
+
     public const int AspectColumns = 5;
     public const int ItemColumns = 5;
     public const int ItemRows = 6;
     public const int SpellRows = 8;
 
+    /// <summary>How far the guide's section tabs stand out over the book's left edge, in texels.</summary>
+    public const float SideTabWidth = 19f;
+
+    internal const float PageWidth = 92f;
+    internal const float LeftPageX = 17f;
+    internal const float RightPageX = 131f;
     private const float PageTop = 13f;
-    private const float PageWidth = 92f;
     private const float PageHeight = 130f;
-    private const float LeftPageX = 17f;
-    private const float RightPageX = 131f;
-    private const float TabWidth = 50f;
+    private const float TabWidth = 40f;
     private const float TabHeight = 13f;
     private const float Cell = 18f;
     private const float GridTop = 27f;
@@ -37,7 +43,7 @@ internal static class BookMenuLayout
 
     /// <summary>Canvas units per texel of the book: the largest whole number that fits the book and its tabs.</summary>
     public static float Scale(Vector2 canvas) =>
-        Math.Clamp(MathF.Floor(MathF.Min(canvas.X / (ArtWidth + 24f), canvas.Y / (ArtHeight + 2f * TabHeight + 10f))), 2f, 8f);
+        Math.Clamp(MathF.Floor(MathF.Min(canvas.X / (ArtWidth + 2f * SideTabWidth), canvas.Y / (ArtHeight + 2f * TabHeight + 10f))), 2f, 8f);
 
     /// <summary>The whole book.</summary>
     public static UiRect Book(Vector2 canvas)
@@ -67,7 +73,7 @@ internal static class BookMenuLayout
 
     /// <summary>The tab of page <paramref name="tab"/>, standing over the book's top edge.</summary>
     public static UiRect Tab(Vector2 canvas, int tab) =>
-        Texels(canvas, LeftPageX + 2f + tab * (TabWidth + 3f), -TabHeight + 3f, TabWidth, TabHeight);
+        Texels(canvas, LeftPageX + 2f + tab * (TabWidth + 2f), -TabHeight + 3f, TabWidth, TabHeight);
 
     public static UiRect Close(Vector2 canvas) => Texels(canvas, ArtWidth - 17f - 34f, -TabHeight + 3f, 34f, TabHeight);
 
@@ -111,7 +117,7 @@ internal static class BookMenuLayout
     public static BookMenuHit HitAt(Vector2 point, Vector2 canvas, BookMenuTab tab, int aspects, int baseCount, int items,
         int itemRow, int spells, int spellRow, bool spellChosen)
     {
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < TabCount; i++)
             if (Tab(canvas, i).Contains(point)) return new BookMenuHit(BookMenuHitKind.Tab, i);
         if (Close(canvas).Contains(point)) return new BookMenuHit(BookMenuHitKind.Close);
         if (!Book(canvas).Contains(point)) return default;

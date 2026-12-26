@@ -3,8 +3,10 @@ using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
+using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.ChestFilter;
+using VoxelEngine.UI.Guide;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
@@ -17,12 +19,12 @@ namespace VoxelEngine.App;
 /// The mouse's side of text fields: a left press on a field focuses it and puts the caret under
 /// the pointer (Shift extends the selection), and holding the button drags the selection; a right press empties the field. Covers
 /// the main-menu fields, the chat line (the cursor is free while the chat is open), the [E] search field, the chest search,
-/// the waystone screen's rename and search fields, a sign's lines and the magnifying glass's search. The click-up focus rules stay where they were.
+/// the waystone screen's rename and search fields, a sign's lines, the magnifying glass's search and the guide's. The click-up focus rules stay where they were.
 /// Owned by Program; main thread only.
 /// </summary>
 internal sealed class FieldPointer(InputManager inputManager, RenderManager renderManager, MainMenuController menu,
     ChatView chatView, InventoryView inventoryView, PauseMenuView pauseMenuView, WaystoneView waystoneView,
-    SignView signView, ChestFilterView chestFilterView, TextFieldKeys textKeys)
+    SignView signView, ChestFilterView chestFilterView, BookMenuView bookView, TextFieldKeys textKeys)
 {
     private TextFieldState? _field;
     private Vector2 _center;
@@ -73,6 +75,14 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
             {
                 var box = ChestFilterLayout.Field(ui.ScreenSize);
                 if (box.Contains(ui.ToCanvas(position))) Begin(chestFilterView.Field, box.Center, box.Size, position);
+                return;
+            }
+            case AppScreen.Playing when bookView is { IsOpen: true, Tab: BookMenuTab.Guide } && !pauseMenuView.IsOpen:
+            {
+                var box = GuideLayout.Search(ui.ScreenSize);
+                if (!box.Contains(ui.ToCanvas(position))) return;
+                bookView.Guide.Searching = true;
+                Begin(bookView.Guide.Search, box.Center, box.Size, position);
                 return;
             }
             // The amount popup owns the mouse: a press never reaches a search field behind it

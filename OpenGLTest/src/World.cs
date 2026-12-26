@@ -476,6 +476,10 @@ public class World
     /// <summary>Tells the player what is new in their Field Guide.</summary>
     internal UI.Guide.DiscoveryNotices Discoveries { get; } = new();
 
+    /// <summary>The structure the local player's book outlines in the world, seen by them alone and only while a book is
+    /// held.</summary>
+    internal Interaction.Ghosts.MultiblockGhost Ghost { get; } = new();
+
     /// <summary>The bottom-right "+N (total)" rows of recent pickups.</summary>
     public PickupFeed PickupFeed { get; } = new();
 
