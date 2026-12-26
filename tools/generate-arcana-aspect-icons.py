@@ -246,21 +246,41 @@ def void(e):
 
 @aspect
 def light(e):
-    """A sun burning from its heart outward, its rays cooling toward their tips."""
-    ramp = hexes("EE9A2E F8BD42 FFDB6C FFEFA6 FFFBE2")
+    """A sparkle: a white star over a ringed amber glow, its beams shooting out past the ring and brightening."""
+    umber, rust, amber, gold, straw, pale, white = hexes("7A3410 B85E18 E88E22 FBBB3C FFDC70 FFF2AE FFFEEE")
     c = 16.0
-    rays = set()
-    for i in range(16):
-        turn = i * math.tau / 16
-        reach, half = (14.6, 2.7) if i % 4 == 0 else (13.6, 2.6) if i % 2 == 0 else (10.8, 1.7)
-        ax, ay = math.sin(turn), -math.cos(turn)
-        rays |= polygon((c + ax * reach, c + ay * reach), (c + ax * 6 - ay * half, c + ay * 6 + ax * half),
-                        (c + ax * 6 + ay * half, c + ay * 6 - ax * half))
-    whole = rays | ellipse(c, c, 8)
-    e.shade(whole, ramp, lambda x, y: 0.62 - (math.hypot(x - c, y - c) - 8) * 0.095)
-    e.fill(ellipse(c, c, 8) - ellipse(c, c, 7), ramp[1])
-    e.shade(ellipse(c, c, 7), ramp, lambda x, y: 1.12 - math.hypot(x - c + 0.6, y - c + 0.6) * 0.074)
-    e.contour(color("B5651C"), color("D08428"))
+
+    def star(least):
+        """The four long beams as far as they are at least this bright, 0 at their edge to 1 at the heart."""
+        reach = lambda at: max(0.0, abs(at - c) - 0.5) ** 0.46  # noqa: E731
+        return where(lambda x, y: 1 - (reach(x) + reach(y)) ** (1 / 0.46) / 14.6 > least)
+
+    def corners(reach, half):
+        """The four short beams between them."""
+        beams = set()
+        for i in range(4):
+            ax, ay = math.cos(math.pi / 4 + i * math.pi / 2), math.sin(math.pi / 4 + i * math.pi / 2)
+            beams |= polygon((c + ax * reach, c + ay * reach), (c + ay * half, c - ax * half), (c - ay * half, c + ax * half))
+        return beams
+
+    orb = ellipse(c, c, 10.6)
+    whole = orb | star(0) | corners(13.6, 3.4)
+    e.fill(whole, gold)
+    e.contour(umber, rust)
+    for x, y in set(e.texels) - whole:
+        away = math.hypot(x + 0.5 - c, y + 0.5 - c)
+        if away > 11.9:
+            e.texels[x, y] = gold if away > 13.6 else amber
+    e.fill(orb, straw)
+    e.fill(orb & where(lambda x, y: x + y < 30), pale)
+    e.shade(ellipse(c, c, 9.3), [rust, amber, gold],
+            lambda x, y: 0.92 - math.hypot(x - c, y - c) * 0.072 + 0.16 * grain(x, y, 1.5))
+    for reach, half, paint in ((13.6, 3.4, gold), (10.88, 2.108, straw), (8.16, 1.156, pale)):
+        e.fill(corners(reach, half), paint)
+    e.fill(ellipse(c, c, 5), pale)
+    for least, paint in ((0, straw), (0.10, pale), (0.34, white)):
+        e.fill(star(least), paint)
+    e.fill(ellipse(c, c, 3.4), white)
 
 
 @aspect
@@ -575,24 +595,36 @@ def blizzard(e):
 
 @aspect
 def plasma(e):
-    """A white-hot core throwing crooked arcs that cool from pink to violet toward their tips."""
-    ramp = hexes("8A2CA6 C234A8 F04A9E FF86BC FFC2DA FFF4F6")
+    """A white-hot core in churning currents, throwing crooked arcs that cool from pink to violet toward their tips."""
+    ramp = hexes("2A0A3C 561470 9A2AA8 E8409E FF7CBC FFB8DC FFF2FA")
+    hot = hexes("8A2CA6 C234A8 E8409E FF7CBC FFB8DC")
     c = 16.0
     away = lambda x, y: math.hypot(x - c, y - c)  # noqa: E731
+
+    def arc(path, width, least):
+        """A crooked line thinning out toward its end."""
+        line = [tuple(a[k] + (b[k] - a[k]) * t / 12 for k in (0, 1)) for a, b in zip(path, path[1:]) for t in range(13)]
+        return set().union(*[ellipse(x, y, max(least, width * 0.5 * (1 - i / (len(line) - 1)))) for i, (x, y) in enumerate(line)])
+
     arcs = []
     for i in range(8):
         turn = i * math.pi / 4 + 0.12
-        length = 16.6 if i % 2 else 13.6
+        length = 16.4 if i % 2 else 13.8
         ax, ay = math.sin(turn), -math.cos(turn)
         at = lambda along, side: (c + ax * along - ay * side, c + ay * along + ax * side)  # noqa: E731
-        arcs.append((at(5, -1.6), at(length * 0.70, 1.5), at(length * 0.62, -1.3), at(length, 0.8)))
+        arcs.append((at(4, -1.6), at(length * 0.70, 1.5), at(length * 0.62, -1.3), at(length, 0.8)))
     for path in arcs:
-        e.shade(stroke(path, 3.0, 1.1, curved=False), ramp[:4], lambda x, y: 0.98 - (away(x, y) - 6) * 0.098)
-    e.contour(color("3E1258"), color("6E2288"))
+        e.shade(arc(path, 4.2, 0.6), hot[:4], lambda x, y: 0.98 - (away(x, y) - 7) * 0.105)
+    e.fill(ellipse(c, c, 8.6), ramp[3])
+    e.contour(ramp[0], color("4A1668"))
     for path in arcs:
-        e.shade(stroke(path, 1.5, 0.7, curved=False), ramp[1:5], lambda x, y: 1.02 - (away(x, y) - 7) * 0.105)
-    e.fill(ellipse(c, c, 7.6), ramp[2])
-    e.shade(ellipse(c, c, 6.9), ramp[2:], lambda x, y: 1.20 - away(x + 0.3, y + 0.3) * 0.142)
+        e.shade(arc(path, 2.1, 0.4), hot[1:], lambda x, y: 1.05 - (away(x, y) - 7.6) * 0.115)
+    e.fill(ellipse(c, c, 8.6), ramp[3])
+    # the currents: ridge noise wound round the center in Pixel Composer, brought down to these texels
+    e.stamp(8, 8, (".....ddddcc.....", "...cffeeeeddb...", "..deffbbbbdddb..", ".ceebbbccbbddda.",
+                    ".ccaabbeeeefcda.", "ccaabeeffeefceea", "cbaabefggfefceeb", "dbabefggggfeeeeb",
+                    "daacefggggfeeeeb", "daaccefggfeccddb", "daabeeeffeebcdbb", ".fabeeceecbbbbb.",
+                    ".fffeeffccccbbb.", "..ffaaccccccbc..", "...ffbbaabbcc...", ".....ffeeee....."), dict(zip("abcdefg", ramp)))
 
 
 @aspect
