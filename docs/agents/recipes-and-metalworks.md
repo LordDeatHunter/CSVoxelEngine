@@ -321,7 +321,7 @@ kind, `ContentRegistry.QuenchRecipes`, `QuenchInteraction`; flour is wetted into
 `content-blocks-items.md`). The steel tools are hafted like iron's
 (power 3.5, under vulcanite's 4), the `steel` set is between iron and magmasteel per piece, and nothing in the chain is
 looted (`SteelChainTests`, `ProgressionLadderTests`, `SmelteryWorldTests`). The bloom and tool head placeholders come from
-`tools/generate-progression-sprites.py`. Not yet drawn: the furnace has no tuyere nozzles in its model and no lumps for
+`tools/generate-progression-sprites.py`, the sword blades from `tools/generate-sword-sprites.py`. Not yet drawn: the furnace has no tuyere nozzles in its model and no lumps for
 the packed blooms (its bars show them).
 
 **Vulcanite** is the tier above iron and steel, worked on the same anvil with no new mechanic. `vulcanite_ore` (hardness 60, above the
@@ -350,8 +350,8 @@ It forges into `magmasteel_chain` (two from an ingot), hammered with ingots besi
 tunic immune to burning; see "Chain armor"), and into `magmasteel_sword_head`, `_axe_head` and
 `_pickaxe_head`, hafted like iron's into `magmasteel_sword` and the axe and pickaxe (power 4, in the `pickaxe`/`axe` tags,
 faster than vulcanite's). `MagmasteelTierTests` (one loot-only metal forges every piece; each piece, the sword and the
-tools outclass iron's and vulcanite's). The ingot and tool placeholders come from `tools/generate-magmasteel-sprites.py`
-(USER_TODO.md).
+tools outclass iron's and vulcanite's). The ingot and tool placeholders come from `tools/generate-magmasteel-sprites.py`,
+the sword and its blade from `tools/generate-sword-sprites.py` (USER_TODO.md).
 
 **Frostburn and rimesteel** (the climate's cooling metal, see "Climate protection" in player-systems.md). `frostburn_ore`
 (`FrostburnGenerator`, Dynamic worlds only) lies only in stone under a taiga or frozen wasteland column, scarce under the

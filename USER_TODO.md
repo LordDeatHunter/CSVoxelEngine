@@ -233,11 +233,18 @@ transparency around the shape.
 
 - [ ] **Tin ingot** — `tin_ingot.png`.
 - [ ] **Cassiterite ore (item)** — `cassiterite_ore.png` (the raw ore chunk, not the block tile below).
-- [ ] **Tin tool heads** — `tin_axe_head.png`, `tin_pickaxe_head.png`, `tin_sword_head.png`
-  (the sword head is 42x42).
-- [ ] **Tin tools** — `tin_axe.png`, `tin_pickaxe.png`, `tin_sword.png`. The sword is 42x42 (the
-  large-sword exception); everything else is 32x32. Keep the tool-family silhouettes so tin reads
+- [ ] **Tin tool heads** — `tin_axe_head.png`, `tin_pickaxe_head.png`.
+- [ ] **Tin tools** — `tin_axe.png`, `tin_pickaxe.png`, 32x32. Keep the tool-family silhouettes so tin reads
   as the same tools in a weaker metal.
+
+### Large swords
+
+Made by `tools/generate-sword-sprites.py` (blade and hilt picked by the user from drafts): one drawing in a ramp per metal,
+42x42, the swords' own canvas. Re-running overwrites them (`--check` compares), so drop a metal from the script with its
+replacement.
+
+- [ ] **Swords and blades** — `<metal>_sword.png` and `<metal>_sword_head.png` for iron, steel, tin, lead, silver, gold,
+  bronze and magmasteel, and `hot_steel_sword_head.png`. Keep the blade alone the same blade as the sword's.
 
 ### Vulcanite (the heads and the sword)
 
@@ -263,14 +270,13 @@ generator with the replacement). All 32x32.
 
 Made by `tools/generate-magmasteel-sprites.py` as palette swaps of the iron sprites (the gray metal repainted with a
 fixed six-shade ramp from black steel to an ember glow, the wooden haft kept): re-running puts the placeholders back
-(`--check` compares), so remove or repoint that generator with the replacement. All 32x32 but the sword, which keeps
-the iron sword's canvas.
+(`--check` compares), so remove or repoint that generator with the replacement. All 32x32.
 
 - [ ] **Magmasteel ingot** — `magmasteel_ingot.png`.
 - [ ] **Magmasteel armor** — `magmasteel_cap.png`, `magmasteel_tunic.png`, `magmasteel_pants.png`, `magmasteel_boots.png`, `magmasteel_gloves.png`.
 
-- [ ] **Magmasteel tools and heads** — `magmasteel_sword.png`, `magmasteel_axe.png`, `magmasteel_pickaxe.png`,
-  `magmasteel_sword_head.png`, `magmasteel_axe_head.png`, `magmasteel_pickaxe_head.png`.
+- [ ] **Magmasteel tools and heads** — `magmasteel_axe.png`, `magmasteel_pickaxe.png`,
+  `magmasteel_axe_head.png`, `magmasteel_pickaxe_head.png`.
 
 ### Progression rework
 
@@ -284,14 +290,14 @@ replaced entry from its `SPRITES` list with the replacement.
 - [ ] **Lead, silver and gold ores** — `blocks/galena_ore.png` (the coal tile's cobbles in lead gray),
   `blocks/argentite_ore.png` (the hematite tile's specks in silver), and their chunk items `items/galena_ore.png`, `items/argentite_ore.png`, `items/gold_ore.png` and
   `items/crushed_lead.png`, `crushed_silver.png`, `crushed_gold.png` (tin's, recolored).
-- [ ] **Lead, silver and gold tools** — `items/<metal>_pickaxe.png`, `_axe.png`, `_sword.png` and their `_head` sprites
+- [ ] **Lead, silver and gold tools** — `items/<metal>_pickaxe.png`, `_axe.png` and their `_head` sprites
   for lead, silver and gold (tin's, the metal recolored, the haft kept).
 - [ ] **Ingot and ring icons** — `items/<metal>_ingot.png` and `items/<metal>_ring.png` for lead, silver, gold, pewter, sterling and electrum (tin’s, recolored). The decorative gold block still uses the placeholder gold tile.
 - [ ] **Lead and silver armor** — `items/<metal>_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`.
 - [ ] **Steel armor** — Review the finished and hot steel cap, tunic, pants, boots and gloves.
 
-- [ ] **Steel** — `items/steel_bloom.png`, the finished parts `items/steel_pickaxe_head.png`, `_axe_head`, `_sword_head`,
-  the tools `steel_pickaxe.png`, `_axe`, `_sword`, and the glowing hot
+- [ ] **Steel** — `items/steel_bloom.png`, the finished parts `items/steel_pickaxe_head.png`, `_axe_head`,
+  the tools `steel_pickaxe.png`, `_axe`, and the glowing hot
   parts `items/hot_steel_<part>.png` (iron's, recolored blue-gray and ember-red).
 - [ ] **Hammers above bronze** — `items/{iron,steel,vulcanite,magmasteel}_hammer.png`, their `_hammer_head.png` and
   `items/hot_steel_hammer_head.png`, made by `tools/generate-hammer-sprites.py` (the bronze hammer's seven head shades

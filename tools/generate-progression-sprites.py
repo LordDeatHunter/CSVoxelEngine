@@ -35,7 +35,8 @@ RAMPS = {
 # (output dir, output name, source dir, source name, predicate, ramp)
 SPRITES = ()
 
-# Every cast metal: ingot and ring; the tool metals also their heads and tools
+# Every cast metal: ingot and ring; the tool metals also their heads and tools (the swords are drawn by
+# generate-sword-sprites.py)
 for _metal in ("lead", "silver", "gold", "pewter", "sterling", "electrum"):
     SPRITES += (
         (ITEMS, _metal + "_ingot", ITEMS, "tin_ingot", "all", _metal),
@@ -45,19 +46,17 @@ for _metal in ("lead", "silver", "gold"):
     SPRITES += (
         (ITEMS, _metal + "_pickaxe_head", ITEMS, "tin_pickaxe_head", "all", _metal),
         (ITEMS, _metal + "_axe_head", ITEMS, "tin_axe_head", "all", _metal),
-        (ITEMS, _metal + "_sword_head", ITEMS, "tin_sword_head", "all", _metal),
         (ITEMS, _metal + "_pickaxe", ITEMS, "tin_pickaxe", "cool", _metal),
         (ITEMS, _metal + "_axe", ITEMS, "tin_axe", "cool", _metal),
-        (ITEMS, _metal + "_sword", ITEMS, "tin_sword", "cool", _metal),
     )
 # Steel: the bloom, tool heads hot (glowing) and finished, and the tools, all recolored from iron's
 SPRITES += ((ITEMS, "steel_bloom", ITEMS, "bloom", "all", "steel"),)
-for _part in ("pickaxe_head", "axe_head", "sword_head"):
+for _part in ("pickaxe_head", "axe_head"):
     SPRITES += (
         (ITEMS, "steel_" + _part, ITEMS, "iron_" + _part, "all", "steel"),
         (ITEMS, "hot_steel_" + _part, ITEMS, "iron_" + _part, "all", "hot_steel"),
     )
-for _tool in ("pickaxe", "axe", "sword"):
+for _tool in ("pickaxe", "axe"):
     SPRITES += ((ITEMS, "steel_" + _tool, ITEMS, "iron_" + _tool, "cool", "steel"),)
 
 
