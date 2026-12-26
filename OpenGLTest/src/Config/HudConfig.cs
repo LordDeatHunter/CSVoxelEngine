@@ -7,7 +7,8 @@ namespace VoxelEngine.Config;
 public static class HudConfig
 {
     /// <summary>How far each mob's hitbox is grown on every side, in blocks, for the look-at label's crosshair pick
-    /// (<see cref="VoxelEngine.UI.Hud.EntityLookLabel.Pick"/>), so a thin or small body is not missed by a hair.</summary>
+    /// (<see cref="VoxelEngine.UI.Hud.EntityLookLabel.Pick"/>), so a thin or small body is not missed by a hair;
+    /// a left click counts the crosshair as on a mob by the same margin (<see cref="VoxelEngine.Interaction.SwingAim"/>).</summary>
     public const float LookLabelMobMargin = 0.15f;
 
     /// <summary>

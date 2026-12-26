@@ -571,8 +571,9 @@ the sand surface is simply not exposed.
   half in the ground, turning only `DashTurnDegreesPerSecond` so it can be dodged; ends on `DashMaxSeconds` or at the edge of the
   sand) and `Retreat` (no target for `RetreatAfterSeconds`, or all far: sinks away and is gone). A repeat of the last dive-or-slide
   pick is less likely. Its signals are `Telegraph` (how near the surface, 0..1), `Shake`, `Contact` (chomp, slide) and `SurfacePoint`.
-- **The mob** (`Sandworm : Mob`): `Position` is the head. `Mob` gained three virtual hooks for multi-part bodies, all defaulting to
-  the old single box: `OverlapsBox` (projectiles and spell bolts, `ThrownProjectile.FindMobHit`), `AimPointFrom` (every melee cone
+- **The mob** (`Sandworm : Mob`): `Position` is the head. `Mob` has four virtual hooks for multi-part bodies, all defaulting to
+  the old single box: `OverlapsBox` (projectiles and spell bolts, `ThrownProjectile.FindMobHit`), `RayMeetsBody` (what the
+  crosshair rests on: the look-at label and a left click), `AimPointFrom` (every melee cone
   and line of sight, null while nothing is exposed so a buried worm is untouchable) and `ScaleDamage` (`MobStrikes.StrikeMob`: the
   head takes the blow whole, the body `BodyDamageShare` of it), plus `ShowsHealthbar` (hidden under the sand). A segment is
   *exposed* (can be hit) when a quarter of it is above the surface and *visible* (drawn) when any of it is.

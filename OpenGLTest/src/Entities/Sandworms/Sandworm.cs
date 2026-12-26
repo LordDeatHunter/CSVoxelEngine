@@ -299,6 +299,22 @@ public sealed class Sandworm : Mob
     }
 
     /// <inheritdoc />
+    public override bool RayMeetsBody(Vector3 origin, Vector3 direction, float range, float margin, out float t)
+    {
+        t = range;
+        var met = false;
+        for (var i = 0; i < Chain.Count; i++)
+        {
+            if (!_exposed[i]) continue;
+            var half = new Vector3(SegmentHalfExtent(i) + margin);
+            if (!RayMeetsBox(Chain[i], half, origin, direction, t, out var at)) continue;
+            t = at;
+            met = true;
+        }
+        return met;
+    }
+
+    /// <inheritdoc />
     public override Vector3? AimPointFrom(Vector3 from)
     {
         var index = NearestExposed(from);

@@ -12,7 +12,8 @@ namespace VoxelEngine.Interaction;
 /// GL-free player-combat rules shared by the punch loop and the tests: the reach and spread of
 /// the forward punch cone and the damage one punch deals. A punch only connects with a target
 /// inside a narrow cone ahead of the eye, so facing matters; block mining numbers live in
-/// <see cref="Mining"/>.
+/// <see cref="Mining"/>. Which mobs a click reaches is one rule for every weapon, in singleplayer, in a client's
+/// prediction and on the server: <see cref="GatherTargets"/>.
 /// </summary>
 public static class Combat
 {
@@ -42,24 +43,35 @@ public static class Combat
     }
 
     /// <summary>
-    /// The mob a punch from <paramref name="origin"/> along <paramref name="direction"/> lands on: the nearest one whose aim
-    /// point (<see cref="Mob.AimPointFrom"/>) sits inside the punch cone (<see cref="InPunchCone"/>) with no sight-blocking
-    /// block on the segment to it (<see cref="BlockRaycaster.SegmentHitsBlock"/>), so a wall between the eye and a mob
-    /// stops it; null when none is in reach.
+    /// Fills <paramref name="targets"/> with the mobs a left click from <paramref name="origin"/> along the crosshair's
+    /// <paramref name="direction"/> strikes, nearest first: the punch, a slice, a sword's or a scythe's swing alike. A mob
+    /// is reached when its aim point (<see cref="Mob.AimPointFrom"/>) lies within <paramref name="reach"/> and inside the
+    /// punch cone (<paramref name="cone"/>) or the forward hemisphere (a sweep) with a clear line of sight to it, or when
+    /// the crosshair rests on its body. The crosshair decides whom the click goes to (<see cref="SwingAim"/>): behind the
+    /// block it rests on, no mob is struck, though it shows past the block's edge. A sweep that goes to one mob takes
+    /// every other one it reaches along; a click that goes to none leaves the list empty, and the block gets it.
     /// </summary>
-    public static Mob? NearestPunchTarget(IReadOnlyList<Mob> mobs, Vector3 origin, Vector3 direction, ChunkManager chunks)
+    internal static void GatherTargets(IReadOnlyList<Mob> mobs, Vector3 origin, Vector3 direction, bool cone, float reach,
+        ChunkManager chunks, List<(float Distance, Mob Mob)> targets)
     {
-        var bestDistance = float.PositiveInfinity;
-        Mob? best = null;
+        targets.Clear();
+        if (mobs.Count == 0) return;
+        var aim = new SwingAim(mobs, origin, direction, chunks);
+        var granted = false;
         foreach (var mob in mobs)
         {
-            if (mob.AimPointFrom(origin) is not { } aim) continue;
-            if (!InPunchCone(origin, direction, aim, out var distance) || !(distance < bestDistance)) continue;
-            if (BlockRaycaster.SegmentHitsBlock(origin, aim, chunks)) continue;
-            bestDistance = distance;
-            best = mob;
+            if (mob.AimPointFrom(origin) is not { } point) continue;
+            var inSpread = cone
+                ? InPunchCone(origin, direction, point, out var distance, reach)
+                : InFrontHemisphere(origin, direction, point, out distance, reach);
+            var grants = aim.Grants(mob, point);
+            if (distance > reach || (cone && !grants)) continue;
+            if (!aim.RestsOn(mob) && (!inSpread || BlockRaycaster.SegmentHitsBlock(origin, point, chunks))) continue;
+            granted |= grants;
+            targets.Add((distance, mob));
         }
-        return best;
+        if (!granted) targets.Clear();
+        targets.Sort(static (a, b) => a.Distance.CompareTo(b.Distance));
     }
 
     /// <summary>How far a melee swing with <paramref name="held"/> reaches: its own <c>reach</c>, else <see cref="PunchReach"/>.</summary>

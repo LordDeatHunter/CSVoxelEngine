@@ -17,7 +17,7 @@ public static class EntityLookLabel
 {
     /// <summary>
     /// The mob the crosshair ray from <paramref name="origin"/> along <paramref name="direction"/> rests on: the nearest
-    /// one whose hitbox, grown by <see cref="HudConfig.LookLabelMobMargin"/> on every side, the ray enters within
+    /// one whose hitbox (<see cref="Mob.RayMeetsBody"/>), grown by <see cref="HudConfig.LookLabelMobMargin"/> on every side, the ray enters within
     /// <paramref name="range"/>; a block the ray hits first (<see cref="BlockRaycaster.Raycast"/>) hides it. A mob with
     /// no hittable part (<see cref="Mob.AimPointFrom"/> null, a buried worm, a ridden mount) is never picked unless
     /// <paramref name="needsAimPoint"/> is false (a click that seats a rider), and one that passes for something else
@@ -34,10 +34,7 @@ public static class EntityLookLabel
         foreach (var mob in mobs)
         {
             if (mob.IsConcealed || (needsAimPoint && mob.AimPointFrom(origin) is null)) continue;
-            var half = new Vector3(mob.BodyHalfExtent, mob.BodyHalfHeight, mob.BodyHalfExtent)
-                       + new Vector3(margin);
-            if (!BlockRaycaster.RayIntersectsBox(origin, direction, mob.Position - half, mob.Position + half, nearest,
-                    out var t, out _)) continue;
+            if (!mob.RayMeetsBody(origin, direction, nearest, margin, out var t)) continue;
             nearest = t;
             best = mob;
         }

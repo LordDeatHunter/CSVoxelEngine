@@ -76,7 +76,10 @@ public sealed class CritterTests
         List<Mob> mobs = [ambient, goblin];
 
         // A swing along the line passes through the critter and lands on the goblin behind it
-        Assert.Same(goblin, VoxelEngine.Interaction.Combat.NearestPunchTarget(mobs, eye, Vector3.UnitX, chunks));
+        var struck = new List<(float Distance, Mob Mob)>();
+        VoxelEngine.Interaction.Combat.GatherTargets(mobs, eye, Vector3.UnitX, cone: true,
+            VoxelEngine.Interaction.Combat.PunchReach, chunks, struck);
+        Assert.Same(goblin, Assert.Single(struck).Mob);
         Assert.Null(VoxelEngine.UI.Hud.EntityLookLabel.Pick([ambient], eye, Vector3.UnitX, 10f, chunks));
         Assert.Null(ThrownProjectile.FindMobHit(ambient.Position, 0.5f, [ambient]));
         Assert.Same(goblin, ThrownProjectile.FindMobHit(goblin.Position, 0.5f, mobs));

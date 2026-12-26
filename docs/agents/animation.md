@@ -389,8 +389,8 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   half the zoom. Singleplayer and a client alike (it reads only the local arm);
   `visual-examples/throw-zoom.json` films it, `ThrowZoomTests` locks it down.
 - **Hit-stop** (`SwingHitStop`, `HitStop*` knobs): a punch or slice that connects
-  (`LeftClickAction.UpdatePunch`/`UpdateSlice`; on a client the *predicted* connect, a mob in the cone or
-  hemisphere with line of sight, since the server's verdict comes too late) calls
+  (`LeftClickAction.UpdatePunch`/`UpdateSlice`; on a client the *predicted* connect, a mob the swing goes to by
+  `Combat.GatherTargets`, since the server's verdict comes too late) calls
   `PlayerModel.HitStop`, which holds that swing at its impact pose (full extension, or
   `SliceImpactProgress`) and then replays the rest faster, so the swing still ends when it would have:
   the slice combo, the jab pace and `AttackPacing` never see it, and the world, mobs and movement
