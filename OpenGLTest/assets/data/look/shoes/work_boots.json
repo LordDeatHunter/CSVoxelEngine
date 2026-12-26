@@ -2,5 +2,8 @@
   "name": "Work Boots",
   "order": 70,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#A06A38",
+  "accent": "#C29C6E",
+  "accentName": "Laces"
 }

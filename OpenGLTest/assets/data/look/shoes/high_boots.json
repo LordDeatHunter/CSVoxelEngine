@@ -2,5 +2,8 @@
   "name": "High Boots",
   "order": 80,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#5C3820",
+  "accent": "#74492B",
+  "accentName": "Cuffs"
 }

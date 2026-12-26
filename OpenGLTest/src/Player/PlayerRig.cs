@@ -66,11 +66,20 @@ public sealed class PlayerRig
 
         /// <summary>This part with only the elements that lie wholly below <paramref name="y"/> (blocks, model space), or null
         /// if none does.</summary>
-        internal RigPart? Below(float y)
+        internal RigPart? Below(float y) => Only(cube => Pivot.Y + cube.Max.Y <= y);
+
+        /// <summary>This part with only the elements that lie wholly above <paramref name="y"/> (blocks, model space), or null
+        /// if none does.</summary>
+        internal RigPart? Above(float y) => Only(cube => Pivot.Y + cube.Min.Y >= y);
+
+        /// <summary>The height of its highest point (blocks, model space).</summary>
+        internal float Top => Pivot.Y + Cubes.Max(cube => cube.Max.Y);
+
+        private RigPart? Only(Func<RigCube, bool> shown)
         {
-            var low = new RigPart { Pivot = Pivot, Parent = Parent, RestAxes = RestAxes };
-            low.Cubes.AddRange(Cubes.Where(cube => Pivot.Y + cube.Max.Y <= y));
-            return low.Cubes.Count > 0 ? low : null;
+            var rest = new RigPart { Pivot = Pivot, Parent = Parent, RestAxes = RestAxes };
+            rest.Cubes.AddRange(Cubes.Where(shown));
+            return rest.Cubes.Count > 0 ? rest : null;
         }
 
         internal void Append(BbmodelPart part, Vector3 offset)

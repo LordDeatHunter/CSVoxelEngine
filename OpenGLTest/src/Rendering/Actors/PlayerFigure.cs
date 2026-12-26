@@ -45,8 +45,10 @@ internal sealed class PlayerFigure : IDisposable
         {
             var style = LookStyles.Of(look, slot);
             if (style.Model is not { } model) continue;
+            var meshes = meshesOf(style, look);
+            if (meshes.Parts.Count == 0) continue;
             var (color, accent) = LookStyles.ColorsOf(look, slot);
-            layers.Add(new Layer(slot, WithOwnSkirt(model, meshesOf(style, look)), TextureLoader.Upload(gl,
+            layers.Add(new Layer(slot, WithOwnSkirt(model, meshes), TextureLoader.Upload(gl,
                 LookTint.Apply(model.TexturePixels, color, accent), model.TextureWidth, model.TextureHeight, srgb)));
         }
         Layers = [.. layers];

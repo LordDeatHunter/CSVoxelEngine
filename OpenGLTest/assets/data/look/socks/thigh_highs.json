@@ -1,0 +1,9 @@
+{
+  "name": "Thigh-Highs",
+  "order": 90,
+  "paint": true,
+  "model": true,
+  "color": "#34323C",
+  "accent": "#7E3846",
+  "accentName": "Bands"
+}

@@ -73,7 +73,13 @@ transparency around the shape.
   the body's UV layout) for sneakers, high_tops, loafers, moccasins, sandals, ankle_boots, work_boots and high_boots, and
   `none.png` (bare feet), all from `tools/generate-player-shoes.py`. A replacement keeps the groups `ShinL` and `ShinR` with the
   player's pivots, grays where the chosen color goes, a flat underside at y 0 in the color of the paint's sole, and pure green
-  where the skin shows. Delete the script (and `tools/player_shoe_kit.py`) once they are hand-made, or a re-run overwrites them.
+  where the skin shows, and pure blues where the accent goes. Delete the script once they are hand-made, or a re-run overwrites
+  them (`tools/player_shoe_kit.py` is shared with the socks).
+- [ ] **Socks and tights** — `models/player/socks/<id>.png` (the knit laid on the skin, 224x176 in the body's UV layout) for every
+  style of `data/look/socks` but `none`, and `<id>.bbmodel` with `<id>_model.png` for `crew_socks`, `slouch_socks`, `leg_warmers`
+  and `thigh_highs`, all from `tools/generate-player-socks.py`. A replacement keeps grays for the chosen color and pure blues for
+  the accent, the alpha of the sheer tights, the groups `ShinL`/`ShinR` or `ThighL`/`ThighR` with the player's pivots, and an
+  element per band (a shoe hides the ones it reaches). Delete the script once they are hand-made.
 
 ### Accessories
 

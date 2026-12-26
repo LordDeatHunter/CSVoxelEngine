@@ -2,5 +2,8 @@
   "name": "High-Tops",
   "order": 20,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#96382F",
+  "accent": "#DCD7CC",
+  "accentName": "Soles"
 }

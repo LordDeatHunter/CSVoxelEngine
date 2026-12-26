@@ -23,7 +23,7 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
     internal const int Preview = -1;
 
     private readonly Dictionary<int, PlayerFigure> _figures = [];
-    private readonly Dictionary<(LookStyle Style, bool Mirrored), PlayerFigure.StyleMeshes> _styles = [];
+    private readonly Dictionary<(LookStyle Style, bool Mirrored, float FreeFrom), PlayerFigure.StyleMeshes> _styles = [];
 
     /// <summary>Raised after a figure was made or freed, which binds and unbinds textures on whatever unit is live (see
     /// <see cref="TextureUnits.InvalidateTextureUnits"/>).</summary>
@@ -75,10 +75,13 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
 
     private PlayerFigure.StyleMeshes MeshesOf(LookStyle style, PlayerLook look)
     {
-        var key = (style, Mirrored: style.OneEye && look.EyewearSide == LookSide.Left);
+        var key = (style, Mirrored: style.OneEye && look.EyewearSide == LookSide.Left,
+            FreeFrom: style.Slot == LookSlot.Socks ? SockFit.FreeFrom(look) : 0f);
         if (!_styles.TryGetValue(key, out var meshes))
             _styles[key] = meshes = new PlayerFigure.StyleMeshes(
-                key.Mirrored ? MirroredMeshes(style.Model!) : PlayerRig.BuildMeshes(gl, style.Model!),
+                key.Mirrored ? MirroredMeshes(style.Model!)
+                : style.Slot == LookSlot.Socks ? SockMeshes(style.Model!, key.FreeFrom)
+                : PlayerRig.BuildMeshes(gl, style.Model!),
                 style.UnderCap is { } low ? PlayerRig.BuildMesh(gl, low) : null);
         return meshes;
     }
@@ -86,6 +89,10 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
     // One-eyed eyewear hangs on the head, whose joint lies in the body's middle, so it mirrors about its own
     private Dictionary<string, Mesh> MirroredMeshes(PlayerRig model) =>
         model.Parts.ToDictionary(part => part.Key, part => PlayerRig.BuildTransformedMesh(gl, part.Value, Matrix4x4.CreateScale(-1f, 1f, 1f)));
+
+    // Without what the shoes and the pants of the look cover, so a pair has its own meshes with each height of shoe
+    private Dictionary<string, Mesh> SockMeshes(PlayerRig socks, float freeFrom) =>
+        SockFit.Shown(socks, freeFrom).ToDictionary(part => part.Key, part => PlayerRig.BuildMesh(gl, part.Value));
 
     public void Dispose()
     {

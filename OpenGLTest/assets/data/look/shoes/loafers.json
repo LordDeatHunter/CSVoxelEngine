@@ -2,5 +2,8 @@
   "name": "Loafers",
   "order": 30,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#5A3422",
+  "accent": "#5C3C28",
+  "accentName": "Soles"
 }

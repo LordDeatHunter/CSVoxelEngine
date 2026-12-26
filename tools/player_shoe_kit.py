@@ -1,4 +1,4 @@
-"""Shoe making for tools/generate-player-shoes.py: lofted low-poly pieces, painted texel by texel where they stand.
+"""Shoe and sock making for tools/generate-player-shoes.py and generate-player-socks.py: lofted low-poly pieces, painted texel by texel where they stand.
 
 A shoe is drawn once, as the player's R foot in model units (16 a block, y up, the toe toward -Z, the leg's box at
 x 0..3.2), and mirrored for the L foot, so both share one texture. A piece is a loft: a row of rectangular sections along Z
@@ -15,7 +15,7 @@ from PIL import Image
 
 TEXELS = 4
 SHEET_WIDTH = 128
-PIVOT = {"ShinR": (1.6, 6, 0), "ShinL": (-1.6, 6, 0)}
+PIVOT = {"ShinR": (1.6, 6, 0), "ShinL": (-1.6, 6, 0), "ThighR": (1.6, 12, 0), "ThighL": (-1.6, 12, 0)}
 # Pieces closer than this in one plane flicker (a hundredth of a unit is under a millimeter)
 CLEARANCE = 0.03
 
@@ -268,10 +268,10 @@ def _element(style, group, name, faces, mirror):
             "vertices": vertices, "faces": drawn}
 
 
-def bbmodel(style, shoe, sheet):
-    """The model's file, an element a line."""
+def bbmodel(style, shoe, sheet, limb="Shin"):
+    """The model's file, an element a line; what limb of the legs it is on."""
     elements, outliner = [], []
-    for group, mirror in (("ShinL", -1), ("ShinR", 1)):
+    for group, mirror in ((limb + "L", -1), (limb + "R", 1)):
         made = [_element(style, group, name, faces, mirror) for name, faces in shoe.pieces]
         elements += made
         outliner.append({"name": group, "origin": list(PIVOT[group]), "rotation": [0, 0, 0], "uuid": _id(style, group),
@@ -286,6 +286,16 @@ def bbmodel(style, shoe, sheet):
 
 
 # ---- fit ----
+
+def body_faces():
+    """The boxes of the leg and of the foot as tools/generate-player-body.py shapes them."""
+    body = Shoe()
+    body.box("Body thigh", (0.1, 6.05, -1.6), (3.14, 12, 1.6), None)
+    body.box("Body shin", (0, 0, -1.6), (3.2, 6, 1.6), None)
+    body.box("Body slim shin", (0.14, 0, -1.5), (3.08, 6, 1.5), None)
+    body.along("Body foot", [(-2.1, 0.2, 3.04, 0, 0.95), (-1.35, 0.08, 3.16, 0, 1.55), (1.58, 0.08, 3.16, 0, 1.55)], None)
+    return body.pieces
+
 
 def _clip(polygon, window):
     """The part of a convex polygon inside a convex window, both of (u, v) corners."""
