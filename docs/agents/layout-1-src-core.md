@@ -213,6 +213,10 @@ OpenGLTest/
         FluidEmitter.cs        # a fluid cell's surface and side quads: order-independent corner heights, corner light, per-corner flow codes
         LeafStyle.cs           # the Leaves setting as the mesher reads it: fast and balanced cull leaf-vs-leaf and fill holes, only fast grows no fringe
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
+        CrystalCluster.cs      # the crystals on a crystal block's open faces: which faces grow them, the hashed cluster, its emission
+                               #   for both mesh paths, and the item model's quads
+        CrystalFrame.cs        # one side of a cell as the right-handed space its crystals grow in
+        CrystalSpike.cs        # one spike of a cluster: a tapering flat-sided shaft with a point, facet by facet
         FringeDistance.cs      # the Leaf Fringe Distance option's levels and rule: a chunk draws its fins while its box is within reach of the eye
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         HotWaterCells.cs       # the mesher's hot-water reader: the padded snapshot plus the heaters (heatsWater blocks) within reach in the chunk below
@@ -226,7 +230,7 @@ OpenGLTest/
         StackEmitter.cs        # the stack-block emitters: pebble piles, branch piles, layered snow
         TreeWoodEmitter.cs     # tree wood: a thin cell's node box, tubes and plugs; the beveled pixel-rim trunk shell (RimBoxes)
         VoxelEmitter.cs        # the one definition of how a cell looks: picks the cell's emitter by renderer or replays its
-                               #   state's baked model (culling, AO, tint, sway, fringe); run by the chunk build and CellMesher
+                               #   state's baked model (culling, AO, tint, sway, fringe, crystals); run by the chunk build and CellMesher
         WaterSurfaceCodes.cs   # the 7-bit water-surface code a submerged face keys on (SubmergedSurfaceCode), its decode, BakedWaterSurface
       Sources/                 # where a world's terrain comes from: IWorldSource and its implementations (see "World sources")
         GeneratedWorldSource.cs # the default IWorldSource: ColumnCache.Get + Chunk.GenerateBlockData, byte-identical

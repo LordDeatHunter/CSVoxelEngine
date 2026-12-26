@@ -273,4 +273,49 @@ public static class SurfaceShadingConfig
     // How far each fin turns off its diagonal around the face normal, either way, in degrees: fins of
     // neighboring faces along one diagonal line would otherwise share a plane and z-fight where they overlap
     public const float LeafFringeJitterDegrees = 10f;
+
+    // --- Crystal clusters (CrystalCluster, the spikes on a crystal block's open faces) ---
+    // A cluster is one lead spike and 2-5 companions. How big the lead is decides how the whole cluster reads: this
+    // share of the faces grows a tall one, the next share a medium one and the rest stay low, so a wall of crystal
+    // has peaks and quiet spots. Lengths and radii are in blocks.
+    public const float CrystalTallShare = 0.35f;
+    public const float CrystalMediumShare = 0.4f;
+    public const float CrystalTallLengthMin = 0.54f;
+    public const float CrystalTallLengthMax = 0.68f;
+    public const float CrystalMediumLengthMin = 0.36f;
+    public const float CrystalMediumLengthMax = 0.5f;
+    public const float CrystalLowLengthMin = 0.24f;
+    public const float CrystalLowLengthMax = 0.32f;
+    // The lead's radius is this share of its length plus a base, so a long spike is slimmer for its size
+    public const float CrystalRadiusBase = 0.075f;
+    public const float CrystalRadiusPerLength = 0.12f;
+    // Companions, as shares of the lead's length and radius
+    public const int CrystalCompanionsMin = 2;
+    public const int CrystalCompanionsMax = 5;
+    public const float CrystalCompanionLengthMin = 0.45f;
+    public const float CrystalCompanionLengthMax = 0.8f;
+    public const float CrystalCompanionRadiusMin = 0.6f;
+    public const float CrystalCompanionRadiusMax = 0.85f;
+    // How far from the face's center a spike roots, and the sine of how far it leans: the lead stands near the middle
+    // and almost straight, the companions ring it and lean outward
+    public const float CrystalLeadOffsetMax = 0.09f;
+    public const float CrystalLeadLeanMax = 0.18f;
+    public const float CrystalCompanionOffsetMin = 0.2f;
+    public const float CrystalCompanionOffsetMax = 0.34f;
+    public const float CrystalCompanionLeanMin = 0.2f;
+    public const float CrystalCompanionLeanMax = 0.5f;
+    // No part of a spike gets further from the face's center than this along either edge, so a cluster never pierces a
+    // wall beside its face. Under half a block, with room for the root that starts behind the face.
+    public const float CrystalHalfSpan = 0.46f;
+    // How deep a spike roots behind its face, enough to bury the raised side of a leaning spike's base
+    public const float CrystalInset = 0.06f;
+    // A spike at least this long is a tapering shaft with a point, a shorter one a plain point; the point starts at this
+    // share of the length, where the shaft has narrowed to this share of its radius
+    public const float CrystalShaftLength = 0.26f;
+    public const float CrystalShoulderShare = 0.68f;
+    public const float CrystalShoulderRadius = 0.8f;
+    // Brightness of a spike's root against its tip, on top of the face's ambient occlusion
+    public const float CrystalRootShade = 0.7f;
+    // Length of the item model's spikes (icon, drop, hand) against the world's
+    public const float CrystalItemScale = 0.65f;
 }

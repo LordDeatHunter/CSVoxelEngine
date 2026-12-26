@@ -63,7 +63,7 @@ public static class TileMaterials
     }
 
     /// <summary>
-    /// Spreads each block's declared material across the tiles its faces use, then its
+    /// Spreads each block's declared material across the tiles its faces and crystals use, then its
     /// <c>emissive</c> across those tiles (or only the ones its <c>tiles</c> filter names). A block
     /// that declares neither leaves its tiles diffuse and dark.
     /// </summary>
@@ -81,7 +81,8 @@ public static class TileMaterials
         {
             if (type.Material is not { } material) continue;
 
-            foreach (var tile in type.FaceTiles)
+            IEnumerable<ushort> tiles = type.HasCrystals ? [.. type.FaceTiles, type.CrystalTile] : type.FaceTiles;
+            foreach (var tile in tiles)
             {
                 if (tile >= layerCount) continue;
                 var owner = owners[tile];

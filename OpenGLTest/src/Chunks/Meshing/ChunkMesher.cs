@@ -47,7 +47,7 @@ internal static class ChunkMesher
     /// (<see cref="ShadowCasterMesh"/>).
     /// </summary>
     internal static void EmitGreedyFaces(MeshScratch scratch, ushort[] padded, byte[] paddedState,
-        int chunkBaseY, byte[] sunLight, byte[] blockLight,
+        int chunkBaseX, int chunkBaseY, int chunkBaseZ, byte[] sunLight, byte[] blockLight,
         List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         MeshBufferPool pool, ref List<Vertex>? tVertices, ref List<uint>? tIndices,
         ref uint tIndexOffset, in BiomeTintFields fields, ShadowCasterMesh? casters = null)
@@ -101,7 +101,7 @@ internal static class ChunkMesher
         var planeRows = scratch.PlaneRows;
         // The build's resolved 3x3 column terrain, for a submerged face's water surface
         var columns = scratch.Columns;
-        // A leaf fringe's corner values, decoded from the face's key parts (see LeafFringe)
+        // The corner values of a face something grows on, decoded from its key parts (see LeafFringe, CrystalCluster)
         Span<byte> fShade = stackalloc byte[4];
         Span<float> fSun = stackalloc float[4];
         Span<float> fBlock = stackalloc float[4];
@@ -188,8 +188,9 @@ internal static class ChunkMesher
                         tint |= (ulong)(code >> 12) << (10 * j);
                     }
 
-                    // The fringe never merges: each face hashes its own depth and clump shift
-                    if (LeafFringe.Grows(faceType, neighbor))
+                    // What grows on a face never merges: each face hashes its own fringe or crystals
+                    var fringed = LeafFringe.Grows(faceType, neighbor);
+                    if (fringed || CrystalCluster.Grows(faceType, neighbor))
                     {
                         for (var j = 0; j < 4; j++)
                         {
@@ -198,8 +199,15 @@ internal static class ChunkMesher
                             fBlock[j] = (int)((light >> (12 * j + 6)) & 63) / ChunkFaceTables.SmoothLightDivisor;
                             fTint[j] = (ushort)((tint >> (10 * j)) & 0x3FF);
                         }
-                        LeafFringe.Emit(vertices, indices, ref indexOffset, faceType, f, x, y, z,
-                            fShade, fSun, fBlock, fTint, in fields);
+                        if (fringed)
+                            LeafFringe.Emit(vertices, indices, ref indexOffset, faceType, f, x, y, z,
+                                fShade, fSun, fBlock, fTint, in fields);
+                        else
+                            CrystalCluster.Emit(vertices, indices, ref indexOffset, faceType, f, new Vector3(x, y, z),
+                                chunkBaseX + x, chunkBaseY + y, chunkBaseZ + z, fShade, fSun, fBlock, fTint,
+                                BlockType.HoldsFluid(neighbor)
+                                    ? WaterSurfaceCodes.BakedWaterSurface(padded, paddedState, pIdx + faceDelta, chunkBaseY, columns)
+                                    : (ushort)0);
                     }
 
                     // Key layout: see GreedyKey. The light travels in a parallel 48-bit key: four

@@ -177,6 +177,35 @@ internal static class ModelBakeSteps
     }
 
     /// <summary>
+    /// Resolves each block's <c>crystals</c> tile (<see cref="BlockType.CrystalTile"/>). Both mesh paths emit the
+    /// crystals beside a plain cube face into the opaque pool, so the block must bake greedy and be opaque. Needs the
+    /// greedy flag settled by the bake loop.
+    /// </summary>
+    internal static void ResolveCrystals()
+    {
+        foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
+        {
+            if (definition.Crystals is not { } tile) continue;
+            var type = BlockType.ById[id]!;
+            if (!BlockType.GreedyById[id] || type.Cutout || type.Translucent)
+                throw new InvalidOperationException(
+                    $"Block '{type.Name}' declares crystals but is not an opaque block that bakes as a plain cube.");
+
+            try
+            {
+                type.CrystalTile = TextureAtlas.TileOf(tile);
+            }
+            catch (KeyNotFoundException e)
+            {
+                throw new InvalidOperationException(
+                    $"Block '{type.Name}' crystals names texture '{tile}', which is not an atlas tile.", e);
+            }
+
+            type.HasCrystals = true;
+        }
+    }
+
+    /// <summary>
     /// Sets each greedy block's <see cref="BlockType.SolidCasterFaces"/>: a face of an opaque (never translucent),
     /// non-swaying greedy cube whose quads cover it with fully opaque tiles - its face tile, or for a biome-tinted
     /// face the base or the tinted tile, either of which covers the whole face - and picks

@@ -3,6 +3,7 @@
   // the ember color. Tile is committed art.
   "name": "Ember Crystal",
   "model": { "parent": "block/cube_all", "textures": { "all": "ember_crystal" } },
+  "crystals": "ember_crystal_spikes",
   "emissive": 1.2,
   "sfx": "hit_glass",
   "hardness": 2,

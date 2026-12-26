@@ -308,6 +308,13 @@ public sealed class BlockDefinition
     /// </summary>
     public string? Fringe { get; set; }
 
+    /// <summary>
+    /// Atlas tile of the crystals that grow out of the block's open faces (<c>CrystalCluster</c>): four strips of
+    /// facet shades, drawn by <c>tools/generate-crystal-spikes.py</c>. Only legal on an opaque block that bakes as a
+    /// plain greedy cube. The tile shares the block's <see cref="Material"/> and <see cref="Emissive"/>.
+    /// </summary>
+    public string? Crystals { get; set; }
+
     /// <summary>Whether mining this <see cref="SupportBlock"/> dependent also breaks the holder under it, so a
     /// two-cell plant comes down whole from either cell (the tall fern's top). Only legal with
     /// <c>supportBlock</c>.</summary>

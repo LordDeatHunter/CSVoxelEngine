@@ -316,19 +316,22 @@ void main() {
     vec3 vBitangent = face == 4 ? vec3(0.0, 0.0, -1.0)
         : face == 5 ? vec3(0.0, 0.0, 1.0)
         : vec3(0.0, -1.0, 0.0);
-#ifdef CHUNK_DRAW
-    fNormal = vNormal;
-    fTangent = vTangent;
-    fBitangent = vBitangent;
-#else
-    // Vertex.SetModelNormal uses the water word for two octahedral coordinates on sloped model faces.
+    // Vertex.SetModelNormal uses the water word for two octahedral coordinates on faces off the axes (sloped entity
+    // models, crystal facets). Their texture runs up the slope, so the tangents follow the side faces' convention.
     if (face == 6) {
         vec2 p = vec2(vWaterSurface & 255u, vWaterSurface >> 8u) / 127.5 - 1.0;
         vNormal = vec3(p, 1.0 - abs(p.x) - abs(p.y));
         if (vNormal.z < 0.0)
             vNormal.xy = (1.0 - abs(p.yx)) * sign(p);
         vNormal = normalize(vNormal);
+        vTangent = abs(vNormal.y) > 0.999 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vNormal, vec3(0.0, 1.0, 0.0)));
+        vBitangent = cross(vNormal, vTangent);
     }
+#ifdef CHUNK_DRAW
+    fNormal = vNormal;
+    fTangent = vTangent;
+    fBitangent = vBitangent;
+#else
     fNormal = mat3(entityModel) * vNormal;
     fTangent = mat3(entityModel) * vTangent;
     fBitangent = mat3(entityModel) * vBitangent;

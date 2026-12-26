@@ -357,6 +357,12 @@ public sealed class MeshingTests
             Assert.Equal(2, t.Normal & 7);
             Assert.True(t.IsSubmerged);
             Assert.True(t.IsSwaying);
+
+            // A normal off the axes replaces the face code alone
+            var tilted = new Vertex(Vector3.Zero, 255, 255, 255, 255, Vector2.Zero, 0, 1f, 0f, tint: (ushort)tint);
+            tilted.SetModelNormal(Vector3.Normalize(new Vector3(1f, 2f, -3f)));
+            Assert.Equal(tint, tilted.BlockTint);
+            Assert.False(tilted.IsSubmerged || tilted.IsBiomeTinted || tilted.IsSwaying);
         }
 
         // The baked water surface survives its quarter-block quantization
