@@ -446,6 +446,8 @@ internal sealed class WorldRenderer
         BossGroundMarks.Collect(_world.CaveMobs, _groundMarks);
         BossGroundMarks.Collect(_world.GardenBosses, _groundMarks);
         BossGroundMarks.Collect(_world.ForestEnts, _groundMarks);
+        BossGroundMarks.Collect(_world.Sandworms, _groundMarks);
+        SandwormGroundMarks.Collect(_world.Quicksand, _groundMarks);
         foreach (var animal in _world.Wildlife)
             if (animal is Yeti yeti) YetiShockRing.Collect(yeti, _groundMarks);
         if (_groundMarks.Count > 0)

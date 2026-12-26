@@ -623,6 +623,11 @@ public sealed class VisualScenarioTests
         Assert.Empty(swing.Steps[0].Keys);
         Assert.Equal([Key.A], swing.Steps[1].Keys);
         Assert.Throws<InvalidOperationException>(() => VisualScenario.Parse("""{ "steps": [{ "op": "swing" }] }""", "bad"));
+        // A sandworm is told a move of its own, not just any phase
+        Assert.Equal("leap", VisualScenario.Parse("""{ "steps": [{ "op": "sandworm", "move": "leap" }] }""", "worm").Steps[0].Text);
+        Assert.Throws<InvalidOperationException>(() =>
+            VisualScenario.Parse("""{ "steps": [{ "op": "sandworm", "move": "retreat" }] }""", "bad"));
+
         // A forced raptor attack names one of its four
         Assert.True(Enum.TryParse<RaptorAttack>(scenario.Steps[2].Text, ignoreCase: true, out var forced) && forced == RaptorAttack.Gust);
         Assert.Throws<InvalidOperationException>(() =>

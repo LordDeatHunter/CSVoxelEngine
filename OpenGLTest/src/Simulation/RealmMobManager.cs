@@ -267,6 +267,9 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     /// lava hands it to solid ground.</summary>
     protected virtual Vector3 LootPointOf(TMob mob) => mob.Position;
 
+    /// <summary>Whether a killed <paramref name="mob"/> rolls its kind's loot: always, but for one a boss called up.</summary>
+    protected virtual bool DropsLoot(TMob mob) => true;
+
     /// <summary>Drops what a dying <paramref name="mob"/> wore (a saddle), before its loot. Nothing by default.</summary>
     protected virtual void DropWorn(TMob mob, DropManager drops) { }
 
@@ -340,7 +343,7 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
 
     private void DropLoot(TMob mob, DropManager drops)
     {
-        if (mob.Type.LootTable == null) return;
+        if (mob.Type.LootTable == null || !DropsLoot(mob)) return;
         _loot.Clear();
         var (x, y, z) = mob.Position.BlockCell();
         var context = new LootContext(x, y, z, 0);

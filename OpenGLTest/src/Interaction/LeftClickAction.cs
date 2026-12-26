@@ -173,7 +173,7 @@ internal sealed class LeftClickAction
     // Previous frame's left-click state, so the blades can see a fresh press.
     private bool _attackWasPressed;
     // The mobs a swing reaches, nearest first (reused every swing, so a swing allocates nothing).
-    private readonly List<(float Distance, Mob Mob)> _strikeScratch = [];
+    private readonly List<SwingTarget> _strikeScratch = [];
 
     // The head ray the selection raycast fired along (Camera.LastAimDirection), which a client's
     // break intents carry so the server's first-person ray lands on the same cell.
@@ -345,11 +345,11 @@ internal sealed class LeftClickAction
     internal bool PunchFor(PlayerContext player)
     {
         if (!IsPlaying) return false;
-        if (!TryFindPunchTarget(player.Eye, player.ViewDirection, out var target)) return false;
+        if (!TryFindPunchTarget(player.Eye, player.ViewDirection, out var target, out var at)) return false;
         var held = HeldItem(player.Inventory);
         var fists = player.Inventory.Equipment.BareFists;
         Strikes.StrikeMob(target, Combat.PunchDamage(held, GearDamage(player.Inventory), fists), player.Eye, player.Health,
-            shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee, fists: fists, tool: held);
+            shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee, fists: fists, tool: held, at: at);
         return true;
     }
 
@@ -1006,7 +1006,7 @@ internal sealed class LeftClickAction
         _punchGap = Mining.PunchGapSeconds(held, Camera.Effects?.AttackFactor ?? 1f,
             player.Inventory.Equipment.Stats.AttackSpeedFactor);
 
-        if (_holdFights != false && TryFindPunchTarget(player.Eye, _selectedAimDirection, out var target))
+        if (_holdFights != false && TryFindPunchTarget(player.Eye, _selectedAimDirection, out var target, out var at))
         {
             _holdFights = true;
             if (_punchTimer < _punchGap)
@@ -1018,13 +1018,13 @@ internal sealed class LeftClickAction
             {
                 _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, NetAttackKind.Punch));
                 // The predicted connect sparks too, like the hit-stop's freeze below
-                Strikes.SpawnHitSparks(target, player.Eye, held);
+                Strikes.SpawnHitSparks(target, player.Eye, held, at);
             }
             else
             {
                 var fists = player.Inventory.Equipment.BareFists;
                 Strikes.StrikeMob(target, Combat.PunchDamage(held, GearDamage(player.Inventory), fists), player.Eye,
-                    player.Health, shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee, fists: fists, tool: held);
+                    player.Health, shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee, fists: fists, tool: held, at: at);
             }
             // The punch connected, so the swing holds at full extension for a beat (cosmetic: the
             // punch timer above keeps the pace). A client only predicts the connect - a mob was in
@@ -1053,12 +1053,14 @@ internal sealed class LeftClickAction
         return true;
     }
 
-    // The mob a punch from the head along the crosshair's ray lands on, or false when the click goes to none
-    private bool TryFindPunchTarget(Vector3 origin, Vector3 direction, out Mob target)
+    // The mob a punch from the head along the crosshair's ray lands on, and where, or false when the click goes to none
+    private bool TryFindPunchTarget(Vector3 origin, Vector3 direction, out Mob target, out Vector3 at)
     {
         Combat.GatherTargets(_mobs, origin, direction, cone: true, Combat.PunchReach, _chunkManager, _strikeScratch);
-        target = _strikeScratch.Count > 0 ? _strikeScratch[0].Mob : null!;
-        return target != null;
+        var found = _strikeScratch.Count > 0;
+        target = found ? _strikeScratch[0].Mob : null!;
+        at = found ? _strikeScratch[0].At : default;
+        return found;
     }
 
     /// <summary>
@@ -1077,7 +1079,7 @@ internal sealed class LeftClickAction
         {
             _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, kind));
             connected = HasBladeTarget(player.Eye, _selectedAimDirection, cone, HeldItem(), out var predicted);
-            if (predicted != null) Strikes.SpawnHitSparks(predicted, player.Eye, HeldItem());
+            if (connected) Strikes.SpawnHitSparks(predicted.Mob, player.Eye, HeldItem(), predicted.At);
         }
         else
         {
@@ -1126,7 +1128,8 @@ internal sealed class LeftClickAction
         Combat.GatherTargets(_mobs, origin, direction, cone, Combat.ReachOf(weapon), _chunkManager, _strikeScratch);
         var struck = Math.Min(maxTargets, _strikeScratch.Count);
         for (var i = 0; i < struck; i++)
-            Strikes.StrikeMob(_strikeScratch[i].Mob, damage, origin, striker, shoveSpeed, shrapnel, weapon, blow, tool: weapon);
+            Strikes.StrikeMob(_strikeScratch[i].Mob, damage, origin, striker, shoveSpeed, shrapnel, weapon, blow,
+                tool: weapon, at: _strikeScratch[i].At);
         return struck;
     }
 
@@ -1152,13 +1155,13 @@ internal sealed class LeftClickAction
 
     /// <summary>Whether a blade swing from <paramref name="origin"/> along <paramref name="direction"/> would
     /// strike anything: some mob it goes to (<see cref="Combat.GatherTargets"/>; the punch cone when <paramref name="cone"/>,
-    /// else the forward hemisphere, as far as <paramref name="weapon"/> reaches). <paramref name="nearest"/> is the nearest such mob (null when
+    /// else the forward hemisphere, as far as <paramref name="weapon"/> reaches). <paramref name="nearest"/> is the nearest such mob (none when
     /// nothing would be struck), which a client's predicted hit-sparks land on.</summary>
-    private bool HasBladeTarget(Vector3 origin, Vector3 direction, bool cone, Item? weapon, out Mob? nearest)
+    private bool HasBladeTarget(Vector3 origin, Vector3 direction, bool cone, Item? weapon, out SwingTarget nearest)
     {
         Combat.GatherTargets(_mobs, origin, direction, cone, Combat.ReachOf(weapon), _chunkManager, _strikeScratch);
-        nearest = _strikeScratch.Count > 0 ? _strikeScratch[0].Mob : null;
-        return nearest != null;
+        nearest = _strikeScratch.Count > 0 ? _strikeScratch[0] : default;
+        return _strikeScratch.Count > 0;
     }
 
     // One hit, one sound, from the block's cell (SfxLibrary.HitGroupOf)

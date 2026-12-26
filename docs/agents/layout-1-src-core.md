@@ -1174,14 +1174,25 @@ OpenGLTest/
         SkeletonKingHome.cs    # where a king is leashed: its tower (or none), the altar-top feet, the leash radius
         TowerDifficulty.cs     # GL-free: the floor tier's pack size (PackSize) and piles per pile spot (PilesPerSpot), clamp
         TowerFloorRef.cs       # the tower (by placement cell) and floor whose lock a bound skeleton counts toward
-      Sandworms/               # the desert boss (see "Sandworm"): the mob, its chain, its brain and its pose
+      Sandworms/               # the desert boss (see "Sandworm"): the mob, its chain, its brain, its body and its pose
         Sandworm.cs            # the mob: the head is its position, the exposed segments by the sand surface, the segment hit tests and
-                               #   damage split, mouth dilation, the contact test; also the client mirror mode (phase, target and velocity from the server)
+                               #   damage split, its tint and hit sound, the contact test; also the client mirror mode (phase, target and velocity from the server)
         SandwormBrain.cs       # GL-free state machine: thump, dig, breach, air (dive or slide), dash, retreat; the head velocity and the signals
+        Moves/                 # GL-free set pieces, one class each on SandwormMove (when it wants to start, how it begins and steps):
+                               #   CallMove, CoilMove, EncircleMove, LeapMove, QuicksandMove, RidgeMove, SpitMove, TailSlamMove
+        SandwormStance.cs      # GL-free: what the body is posed from (phase, its clock, facing, the set piece's point)
+        SandwormPosture.cs     # GL-free: what the body does beyond trailing the head: settles, rears, slams, coils, dies
+        SandwormPulse.cs       # GL-free: the waves down the body, a blow's ripple, petals and teeth, the collapse of a dead one
+        SandwormBody.cs        # GL-free: the capsule of each segment a blow finds, as long as it is drawn
+        SandwormTrail.cs       # GL-free: where a server's worm was a moment ago, for swings at the body a client saw
+        SandwormMirror.cs      # GL-free: what a client's copy knows instead of a brain; replays the set pieces from point and yaw
+        SandEruption.cs        # what the points erupting this step do, billed once a target for each ridge or ring
+        ScarabMounds.cs        # GL-free: where the scarabs of a call come out, from a point and a yaw
+        QuicksandPool.cs       # one pool a glob left: its center and the seconds it has left
         SandRidge.cs           # GL-free sand ridge: a line from the head, each point marked by the front then erupting after a delay
         SandRing.cs            # GL-free encircle ring: rings closing on a center, one gap left open, each marked then erupting
         SandwormChain.cs       # GL-free follow-the-leader chain of segments: fixed link lengths, a bend limit, the taper
-        SandwormPose.cs        # GL-free world matrices of the model parts: a segment's, the inner tooth ring's
+        SandwormPose.cs        # GL-free world matrices of the model parts: a segment's, the inner tooth ring's, a petal's
       Dummies/                 # the training dummy (see "Training dummy"): TrainingDummy (the body, its hits and its sway),
                                #   DamageMeter (the damage per second over a bout, and how it is written)
       Crawlers/                # the mobs that walk every surface on solved legs (see "Spiders", "Scorpion")

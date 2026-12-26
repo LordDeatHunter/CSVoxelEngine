@@ -119,7 +119,11 @@ internal sealed class ThrowAction
         AddProjectiles(_world.Pyramids.Darts);
         if (_skeletons != null) AddProjectiles(_skeletons.Arrows);
         if (_kings != null) AddProjectiles(_kings.Bones);
-        if (_sandworms != null) AddProjectiles(_sandworms.Spits);
+        if (_sandworms != null)
+        {
+            AddProjectiles(_sandworms.Spits);
+            AddProjectiles(_sandworms.Globs);
+        }
         if (_wildlife != null)
         {
             AddProjectiles(_wildlife.Globs);
@@ -409,7 +413,7 @@ internal sealed class ThrowAction
                 if (_clientMode)
                 {
                     // The cosmetic copy's connect sparks where it stops on the mirrored mob
-                    Strikes.SpawnHitSparks(hit, projectile.Origin, ItemRegistry.TryGet(projectile.ItemId));
+                    Strikes.SpawnHitSparks(hit, projectile.Origin, ItemRegistry.TryGet(projectile.ItemId), projectile.Position);
                 }
                 else if (GlancesOff(projectile, hit))
                 {
@@ -418,7 +422,7 @@ internal sealed class ThrowAction
                 else
                 {
                     if (Strikes.StrikeMob(hit, projectile.Damage, projectile.Origin,
-                            tool: ItemRegistry.TryGet(projectile.ItemId))) PinStruck(projectile, hit);
+                            tool: ItemRegistry.TryGet(projectile.ItemId), at: projectile.Position)) PinStruck(projectile, hit);
                     LeaveInMob(projectile, hit);
                     if (projectile.Webs is { } webs) _world.TempWebs.String(hit.Position, webs);
                 }

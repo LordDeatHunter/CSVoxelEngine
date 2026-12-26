@@ -6,6 +6,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Sandworms;
+using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Particles;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Player;
@@ -20,8 +21,9 @@ namespace VoxelEngine.Simulation;
 /// worm hunt it over the sand under the chain, bills the head's chomp and the dash's contact to every target they
 /// touch, rolls the loot on a kill and retires a worm whose head has strayed from the desert or whose targets are
 /// all far. It also lobs the worm's sand spit (<see cref="Spits"/>: damage and slowness on a hit), sends its dive
-/// shockwave out over the sand (a target in the air is spared) and enrages it under
-/// <see cref="SandwormConfig.EnrageShare"/> of its health (PR-10). Joins the world's
+/// shockwave out over the sand (a target in the air is spared), brings the giant scarabs it calls
+/// (<see cref="ScarabBrood"/>), flies its globs and lays the quicksand they leave (<see cref="SandwormQuicksand"/>) and
+/// enrages it under <see cref="SandwormConfig.EnrageShare"/> of its health (PR-10). Joins the world's
 /// <see cref="MobCaps"/>. Main thread only.
 /// </summary>
 public sealed class SandwormManager : IMobPopulation
@@ -33,10 +35,27 @@ public sealed class SandwormManager : IMobPopulation
     private readonly Dictionary<Sandworm, (Vector3 Point, float Age)> _lastTargets = [];
     // The sand blasts the worms spat, in flight
     private readonly MobMissiles _spits = new();
+    // The globs of quicksand it heaved, in flight, the spots heaved at this frame and the pools they left
+    private readonly MobMissiles _globs = new();
+    private readonly List<Vector3> _globSpots = [];
+    private readonly SandwormQuicksand _quicksand = new();
+    private readonly ScarabBrood _brood = new();
     private readonly ushort _sandId = ContentRegistry.RequireBlock("sand").Id;
 
     /// <summary>The sand blasts in flight; drawn and mirrored like every mob missile.</summary>
     public IReadOnlyList<ThrownProjectile> Spits => _spits.Flying;
+
+    /// <summary>The globs of quicksand in flight, likewise.</summary>
+    public IReadOnlyList<ThrownProjectile> Globs => _globs.Flying;
+
+    /// <summary>The pools of quicksand lying about.</summary>
+    public IReadOnlyList<QuicksandPool> Quicksand => _quicksand.Pools;
+
+    /// <summary>Puts a scarab the worm called into the world (<see cref="ScarabBrood.Summon"/>).</summary>
+    internal Func<Vector3, GiantScarab?>? SummonScarab { init => _brood.Summon = value; }
+
+    /// <summary>A client takes the server's pools.</summary>
+    internal void MirrorQuicksand(IReadOnlyList<QuicksandPool> pools) => _quicksand.Mirror(pools);
 
     /// <summary>Joins <paramref name="caps"/> (the world's), or caps itself alone when none is given (tests).
     /// <paramref name="type"/> may be null (unregistered content), which leaves the boss out.</summary>
@@ -46,6 +65,9 @@ public sealed class SandwormManager : IMobPopulation
         _caps = caps ?? new MobCaps();
         _caps.Register(this);
     }
+
+    /// <summary>Whether the players who strike its worms see them late, as a server's do (<see cref="SandwormTrail"/>).</summary>
+    public bool ServesClients { get; init; }
 
     /// <summary>Every worm still drawn: the living one plus any playing its death.</summary>
     public IReadOnlyList<Sandworm> Worms => _worms;
@@ -75,6 +97,7 @@ public sealed class SandwormManager : IMobPopulation
     {
         if (_type == null || LivingCount > 0 || _caps.ForcedRoom <= 0) return null;
         var worm = new Sandworm(_type, head, heading);
+        if (ServesClients) worm.KeepTrail();
         _worms.Add(worm);
         return worm;
     }
@@ -132,6 +155,7 @@ public sealed class SandwormManager : IMobPopulation
             _lastTargets.Remove(_worms[i]);
             _worms.RemoveAt(i);
         }
+        _quicksand.Age(deltaTime);
     }
 
     /// <summary>The frame: hunts, bites, loots and retires.</summary>
@@ -177,8 +201,13 @@ public sealed class SandwormManager : IMobPopulation
             Spit(worm, targets);
             DiveShock(worm, targets);
             TailSlam(worm, targets);
+            if (worm.Brain.TakeCall()) _brood.Call(worm.SurfacePoint, worm.SurfaceYaw, chunks);
+            HeaveGlobs(worm);
         }
 
+        // The worm dead or gone, its brood goes too
+        if (!HasLiving) _brood.Dismiss();
+        FlyGlobs(deltaTime, chunks, targets);
         _spits.Update(deltaTime, chunks, targets);
         var hits = _spits.Hits;
         for (var i = 0; i < hits.Count; i++)
@@ -186,11 +215,36 @@ public sealed class SandwormManager : IMobPopulation
             var hit = hits[i];
             if (!hit.Target.TakeHit(hit.Damage, HitKind.Projectile, Vector3.Zero, 0f, 0f, _type?.DisplayName)) continue;
             DamageDealtThisFrame += hit.Damage;
-            StatusEffects.Apply(hit.Target, SlowEffect, SandwormConfig.SpitSlowScale);
+            StatusEffects.Apply(hit.Target, SandwormQuicksand.SlowEffect, SandwormConfig.SpitSlowScale);
         }
     }
 
-    private const string SlowEffect = "slowness";
+    // Each glob drawn as sand from the mouth to the spot it is meant for
+    private void HeaveGlobs(Sandworm worm)
+    {
+        _globSpots.Clear();
+        worm.Brain.TakeGlobs(_globSpots);
+        var mouth = worm.Position + new Vector3(0f, SandwormConfig.HeadRadiusBlocks * 0.5f, 0f);
+        foreach (var spot in _globSpots)
+        {
+            var seconds = MathF.Max(SandwormConfig.QuicksandMinFlightSeconds,
+                Vector3.Distance(mouth, spot) / SandwormConfig.QuicksandGlobSpeed);
+            _globs.Launch(_sandId, mouth, BodyMotion.Lob(spot - mouth, seconds), damage: 0);
+        }
+    }
+
+    // A glob hurts nobody: it leaves its pool where it comes down, or at the feet of whoever it bursts on
+    private void FlyGlobs(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
+    {
+        _globs.Update(deltaTime, chunks, targets);
+        foreach (var landing in _globs.Landings) Pool(chunks, landing);
+        foreach (var hit in _globs.Hits) Pool(chunks, hit.Target.Eye);
+        _quicksand.Age(deltaTime);
+        _quicksand.Drag(deltaTime, targets);
+    }
+
+    private void Pool(ChunkManager chunks, Vector3 at) =>
+        _quicksand.Add(at with { Y = SandwormGround.At(chunks, at.X, at.Z).SurfaceY });
 
     // Which blast of an enraged spit's fan comes next
     private int _spitFan;
@@ -202,30 +256,18 @@ public sealed class SandwormManager : IMobPopulation
     private void BillEruptions(Sandworm worm, IReadOnlyList<IMobTarget> targets)
     {
         var bursts = worm.Brain.SandBursts;
-        if (bursts.Count == 0) return;
-        if (worm.Brain.Ridge is { } ridge)
-            BillEruptions(worm, targets, ridge, SandwormConfig.RidgeRadius, SandwormConfig.RidgeHeight,
-                SandwormConfig.RidgeDamage, SandwormConfig.RidgeLift);
-        else if (worm.Brain.Ring is { } ring)
-            BillEruptions(worm, targets, ring, SandwormConfig.RingRadius, SandwormConfig.RingHeight,
-                SandwormConfig.RingDamage, SandwormConfig.RingLift);
-    }
-
-    private void BillEruptions(Sandworm worm, IReadOnlyList<IMobTarget> targets, object hazard, float radius, float height,
-        int damage, float lift)
-    {
-        var bursts = worm.Brain.SandBursts;
+        if (bursts.Count == 0 || worm.Brain.Eruption is not { } eruption) return;
         for (var t = 0; t < targets.Count; t++)
         {
             var target = targets[t];
             if (target.IsImmune || target.IsDead) continue;
-            if (_eruptionStruck.TryGetValue(target, out var last) && ReferenceEquals(last, hazard)) continue;
+            if (_eruptionStruck.TryGetValue(target, out var last) && ReferenceEquals(last, eruption.Source)) continue;
             foreach (var point in bursts)
             {
-                if (!MobTargets.InShockwave(point, target.Eye, radius, height)) continue;
-                _eruptionStruck[target] = hazard;
-                if (target.TakeHit(damage, HitKind.Area, AwayFrom(point, target), 3f, lift, worm.Type.DisplayName))
-                    DamageDealtThisFrame += damage;
+                if (!MobTargets.InShockwave(point, target.Eye, eruption.Radius, eruption.Height)) continue;
+                _eruptionStruck[target] = eruption.Source;
+                if (target.TakeHit(eruption.Damage, HitKind.Area, AwayFrom(point, target), 3f, eruption.Lift, worm.Type.DisplayName))
+                    DamageDealtThisFrame += eruption.Damage;
                 break;
             }
         }
@@ -301,7 +343,8 @@ public sealed class SandwormManager : IMobPopulation
             && ((seen == null && TargetsAllFar(worm, targets))
                 || !SandwormGround.IsNearDesert(chunks, worm.Position.X, worm.Position.Z, SandwormConfig.DesertLeaveBlocks)))
             worm.Brain.BeginRetreat();
-        worm.Brain.Enraged = worm.Health <= worm.MaxHealth * SandwormConfig.EnrageShare;
+        worm.Brain.Enraged = worm.IsEnraged;
+        worm.Brain.CanCall = _brood.CanCall;
         // The fury climbs as its health falls, smoothly, so the fight grows harder all the way down
         worm.Brain.Aggression = MathUtils.SmoothStep(0f, 1f, 1f - worm.Health / (float)Math.Max(1, worm.MaxHealth));
         var velocity = seen != null && PickBody(worm, targets) is { } body ? body.Velocity : Vector3.Zero;

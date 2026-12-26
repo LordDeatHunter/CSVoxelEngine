@@ -4,9 +4,11 @@
   "lore": "A dragonfly's wing, beating against the sand, sounds like something worth eating. All of its body shares one life, so strike whatever part is nearest.",
   "music": "sandworm",
   // The desert boss: a chain of segments sharing this one pool, summoned with a dragonfly wing (plans/SANDWORM.md)
-  "hp": 1700,
+  "hp": 1450,
   // The wiki lists a boss under its own Bosses heading on the mobs page (wiki/scripts/build-data.mjs); the game ignores this
   "boss": true,
+  "hitSfx": "worm_hit",
+  "deathSfx": "worm_death",
   "loot": "sandworm",
   "model": "assets/models/entity/sandworm.bbmodel"
 }

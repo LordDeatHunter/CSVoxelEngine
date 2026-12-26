@@ -68,6 +68,35 @@ public sealed class GroundHeaveTests
     }
 
     [Fact]
+    public void AMoundRunsAlongWithWhatPassesUnderTheGroundAndNeverStartsAColumnOverAndOver()
+    {
+        var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
+        const float radius = 1.5f, height = 0.6f, seconds = 0.5f, dt = 1f / 60f;
+        var heave = new GroundHeave();
+
+        // The highest the ground stands within reach of a point now
+        float Up(Vector3 at) => heave.Blocks
+            .Where(b => new Vector2(b.Center.X - at.X, b.Center.Z - at.Z).Length() <= 1f)
+            .Select(b => heave.LiftOf(b)).DefaultIfEmpty(0f).Max();
+
+        var start = new Vector3(3.5f, 1f, 8.5f);
+        var at = start;
+        for (var step = 0; step < 60; step++)
+        {
+            at += Vector3.UnitX * 9f * dt;
+            heave.Swell(chunks, at, radius, height, seconds);
+            heave.Update(dt);
+            Assert.All(heave.Blocks, b => Assert.InRange(heave.LiftOf(b), 0f, height));
+            Assert.All(heave.Blocks.GroupBy(b => b.Center), column => Assert.True(column.Count() <= 3, "a column was started over and over"));
+        }
+        Assert.True(Up(at) > height * 0.3f, "no mound where it is now");
+        Assert.True(Up(start) < 0.01f, "the ground it left still stands up");
+
+        for (var t = 0f; t < 1f; t += dt) heave.Update(dt);
+        Assert.Empty(heave.Blocks);
+    }
+
+    [Fact]
     public void AWindUpTrembleShakesEachColumnOnceGrowingUntilItEndsAndARiseSpikesHigherThanItShakes()
     {
         var stone = ContentRegistry.RequireBlock("stone").Id;

@@ -778,8 +778,13 @@ public static class NetFraming
     /// (<see cref="WaypointNetCodec"/>); an older peer would misread every chat line.
     /// 213: the dungeon a player is in, <see cref="NetMessage.DungeonReadout"/>, for the strip on their HUD.
     /// 214: the Field Guide. The inventory snapshot carries the creature kinds the player has hit
-    /// (<c>InventoryData.Creatures</c>), which the server judges; an older client would never list one.</summary>
-    public const int ProtocolVersion = 214;
+    /// (<c>InventoryData.Creatures</c>), which the server judges; an older client would never list one.
+    /// 215: a <see cref="NetEntityKind.SandwormTarget"/> entry carries the yaw its worm's set piece is laid out by (a ridge's
+    /// line, a ring's gap) and comes with a ridge too, and the worm's item field the segment its last blow
+    /// struck; an older client would lay the pieces out by the head's own heading. The worm's call, leap, quicksand and coil phases, and
+    /// <see cref="NetEntityKind.Quicksand"/>, a pool one of its globs left; an older client would show a worm at rest and
+    /// be slowed by nothing it sees.</summary>
+    public const int ProtocolVersion = 215;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

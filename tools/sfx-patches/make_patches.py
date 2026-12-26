@@ -2295,6 +2295,146 @@ def _(i, k):
     ], seed=1371, master=[hp(40), rev(0.36, 0.16, 1000)])
 
 
+# ---------------------------------------------------------------- the sandworm
+def sand(id, at, ms, rate, gain, hz=(1400, 6800), swell=0.12):
+    """Sand running: a dense hiss of grains with air behind it, in after swell of its time and slowly out."""
+    shape = env([(0, 0), (ms * swell, 1), (ms * 0.5, 0.55), (ms, 0)], "linear")
+    return L(id, parts("burst", env([(0, rate), (ms, rate * 0.3)]), hz, (2, 11), jitter=9), shape, gain,
+             [hp(700)], start=at)
+
+
+def gullet(at, hz, ms, glide, gain, id="gullet"):
+    """The worm's voice: a wide wet pipe with no words in it, fluttering as the petals shake in its breath."""
+    layers = voice(f"{id}{at}", hz, ms, glide, HOLLOW, -4, gain, start=at, rough=0.2, breath=5, tilt=1900, drive=12)
+    for layer in layers:
+        layer["fx"].append({"type": "gain", "db": {"random": {"rate_hz": 24, "depth": 10}, "base": -2}})
+    return layers
+
+
+@group("worm_roar", 2, -15)
+def _(i, k):
+    # A gust out of a pipe as wide as a door: it drops as it opens, holds and tears off, sand rattling in it
+    return patch("", gullet(0, 52 + 4 * k, 1700, [(0, 7), (260, 1), (1200, 0), (1700, -7)], 0)
+                 + gullet(90, 83 + 5 * k, 1450, [(0, 4), (300, 0), (1450, -9)], -6, id="over") + [
+        L("gust", noise("pink"), env([(0, 0), (180, 1), (1200, 0.7), (1900, 0)], "linear"), -4,
+          [bp(env([(0, 260), (300, 900), (1900, 330)]), 0.8), flutter(21, 8)]),
+        L("chest", noise("brown"), env([(0, 0), (150, 1), (1300, 0.8), (1900, 0)], "linear"), -1, [lp(130), flutter(13, 6)]),
+        sand("grains", 120, 1700, 170, -14),
+    ], seed=1401 + i, master=[hp(34), rev(0.45, 0.18, 1300)])
+
+
+@group("worm_rumble", 3, -24)
+def _(i, k):
+    # Something long passing under the feet: weight, a slow double heave, grit sifting over it
+    full = 1700
+    roll = env([(0, 0), (420, 1), (800, 0.6), (1150, 0.9), (full, 0)], "linear")
+    return patch("", [
+        L("weight", noise("brown"), roll, 0, [lp(120 + 14 * k), flutter(6 + k, 5)]),
+        L("push", noise("pink"), roll, -5, [bp(env([(0, 150), (800, 260 + 24 * k), (full, 160)]), 1.0), flutter(9 + k, 6)]),
+        sand("sift", 100, 1500, 90, -14, (900, 4200), 0.35),
+    ], seed=1411 + i, master=[hp(32), rev(0.25, 0.08, 420)])
+
+
+@group("worm_breach", 2, -15)
+def _(i, k):
+    # The ground bursts: a deep blow, a wall of sand thrown up, and it all rains down again
+    return patch("", [
+        thud(74 + 6 * k, 420, 2),
+        thud(120, 160, -3, "crust", start=24),
+        L("burst", noise("pink"), env([(0, 0), (10, 1), (150, 0.5), (900, 0)]), 0, [bp(env([(0, 1700), (900, 340)]), 0.6)]),
+        sand("up", 20, 900, 420, -5),
+        sand("rain", 620, 2100, 210, -10, (1800, 7600), 0.2),
+    ], seed=1421 + i, master=[hp(34), shaper(10), rev(0.34, 0.13, 800)], duration=3300)
+
+
+@group("worm_erupt", 3, -18)
+def _(i, k):
+    # One spout of sand out of the ground: a cough of air and a handful of grit
+    return patch("", [
+        thud(128 + 14 * k, 150, 0),
+        L("cough", noise("pink"), env([(0, 0), (8, 1), (90, 0.4), (330, 0)]), -3, [bp(env([(0, 1500 + 150 * k), (330, 420)]), 0.7)]),
+        sand("spray", 10, 520, 330, -6),
+    ], seed=1431 + i, master=[hp(48), shaper(7), rev(0.2, 0.08, 360)])
+
+
+@group("worm_slam", 2, -15)
+def _(i, k):
+    # A trunk of meat and plate flat onto sand: one dead blow with no ring, the sand jumping after it
+    return patch("", [
+        thud(62 + 6 * k, 360, 3),
+        L("slap", noise("pink"), env([(0, 1), (85, 0)]), -2, [bp(720 + 60 * k, 0.7)]),
+        L("plates", modal("wood", 0.9 + 0.08 * k, 0.4, 0.7, modes=18), None, -8),
+        sand("jump", 45, 900, 300, -8),
+    ], seed=1441 + i, master=[hp(32), shaper(11), rev(0.3, 0.1, 620)], duration=1500)
+
+
+@group("worm_dive", 2, -18)
+def _(i, k):
+    # Head first back under: a heavy push and sand closing over it for a long while
+    return patch("", [
+        thud(92 + 8 * k, 260, 0),
+        L("push", noise("brown"), env([(0, 0), (60, 1), (900, 0)], "linear"), -2, [lp(env([(0, 700), (900, 160)]))]),
+        sand("close", 60, 1500, 300, -5, (1100, 5200), 0.2),
+    ], seed=1451 + i, master=[hp(38), rev(0.24, 0.09, 500)])
+
+
+@group("worm_slide", 2, -23)
+def _(i, k):
+    # Plates dragged over sand: a long scrape in waves, in and out so one runs into the next
+    full = 1300
+    drag = env([(0, 0), (300, 1), (950, 0.85), (full, 0)], "linear")
+    return patch("", [
+        L("scrape", noise("pink"), drag, -2, [bp(env([(0, 900), (600, 1500 + 120 * k), (full, 950)]), 0.8), flutter(8 + k, 8)]),
+        L("belly", noise("brown"), drag, -3, [lp(210)]),
+        sand("wake", 0, full, 240, -7, swell=0.3),
+    ], seed=1461 + i, master=[hp(55), rev(0.18, 0.07, 340)])
+
+
+@group("worm_heave", 2, -17)
+def _(i, k):
+    # A mouthful of wet sand brought up and out: the throat shuts, then a thick wet cough
+    return patch("", gullet(90, 96 + 9 * k, 260, [(0, 5), (260, -8)], -3) + [
+        L("gulp", parts("burst", env([(0, 90), (130, 90)]), (180, 700), (18, 50), chirp=5), env([(0, 0), (30, 1), (110, 0.8), (150, 0)], "linear"), -2),
+        L("cough", noise("pink"), env([(0, 0), (12, 1), (220, 0)]), 0, [bp(env([(0, 1300), (220, 380)]), 0.7)], start=100),
+        L("wet", parts("burst", env([(0, 260), (260, 10)]), (420, 2100), (7, 30), q=4, chirp=5), env([(0, 1), (300, 0)]), -4, start=130),
+        thud(140, 120, -3, start=120),
+    ], seed=1471 + i, master=[hp(60), shaper(5), rev(0.2, 0.08, 360)])
+
+
+@group("worm_plate", 3, -17)
+def _(i, k):
+    # A blade turned by a back plate: horn as thick as a fist, a dry skid off it
+    return patch("", [
+        L("horn", modal("hollow", 0.82 + 0.08 * k, 0.75, 0.6, modes=22), None, -1),
+        thud(170 + 12 * k, 90, -5),
+        L("skid", noise(), env([(0, 1), (110, 0)]), -9, [bp(env([(0, 4600 + 300 * k), (110, 2300)]), 1.2)]),
+        L("tick", noise(), env([(0, 1), (9, 0)]), -8, [bp(6400, 0.7)]),
+    ], seed=1481 + i, master=[hp(90), shaper(4), rev(0.16, 0.07, 280)])
+
+
+@group("worm_hit", 3, -17)
+def _(i, k):
+    # A blade into the soft of it: a deep wet slap and a short hiss of breath
+    return patch("", [
+        thud(150 + 12 * k, 140, 0),
+        L("slap", noise("pink"), env([(0, 1), (60, 0)]), -3, [bp(820 + 80 * k, 0.8)]),
+        L("wet", parts("burst", env([(0, 260), (220, 0)]), (380, 1800), (8, 32), q=4, chirp=5), env([(0, 1), (260, 0)]), -5, start=15),
+        L("hiss", noise(), env([(0, 0), (50, 1), (280, 0)]), -14, [bp(2700 + 200 * k, 0.9)], start=50),
+    ], seed=1491 + i, master=[hp(58), shaper(6), rev(0.2, 0.09, 360)])
+
+
+@group("worm_death", 1, -15)
+def _(i, k):
+    # The last roar goes up, breaks and sinks; the neck comes down, and the sand runs in over all of it
+    return patch("", gullet(0, 58, 1700, [(0, 0), (350, 6), (1000, 2), (1700, -10)], 0)
+                 + gullet(120, 91, 1300, [(0, 2), (400, 5), (1300, -8)], -6, id="over") + [
+        L("gust", noise("pink"), env([(0, 0), (200, 1), (1100, 0.7), (1900, 0)], "linear"), -6,
+          [bp(env([(0, 300), (400, 1000), (1900, 260)]), 0.8), flutter(19, 9)]),
+        L("breath", noise("pink"), env([(0, 0), (300, 1), (1500, 0)], "linear"), -13, [bp(env([(0, 700), (1500, 240)]), 0.9)], start=2100),
+        sand("bury", 2200, 2400, 230, -9, (1000, 5000), 0.3),
+    ], seed=1501, master=[hp(34), rev(0.42, 0.18, 1300)])
+
+
 only = set(sys.argv[1:])
 for name, builders in G.items():
     if only and name not in only:

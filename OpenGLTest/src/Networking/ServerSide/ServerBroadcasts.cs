@@ -102,11 +102,12 @@ internal sealed class ServerBroadcasts
         var falling = _state.World.Falling;
         var projectiles = _state.World.Projectiles;
         var lures = _state.World.Fishing.Lures;
+        var quicksand = _state.World.Quicksand;
         _entitySeen.Clear();
 
         using var writer = new PacketWriter(NetMessage.EntityList);
-        // A sandworm also sends its body segments, and the point it will surface at (or slam, or ring) while it has one,
-        // and a Magma Elemental or a garden boss its live ground marks: entries sharing its id
+        // A sandworm also sends its body segments, and the point it will surface at (or lays its set piece out from) while
+        // it has one, and a Magma Elemental or a garden boss its live ground marks: entries sharing its id
         var wormExtras = 0;
         for (var i = 0; i < mobs.Count; i++)
         {
@@ -116,7 +117,8 @@ internal sealed class ServerBroadcasts
             wormExtras += worm.Chain.Count - 1;
             if (worm.SendsSurfacePoint) wormExtras++;
         }
-        writer.Write(mobs.Count + wormExtras + drops.Count + primed.Count + falling.Count + projectiles.Count + lures.Count);
+        writer.Write(mobs.Count + wormExtras + drops.Count + primed.Count + falling.Count + projectiles.Count + lures.Count
+                     + quicksand.Count);
         for (var i = 0; i < mobs.Count; i++)
         {
             var mob = mobs[i];
@@ -167,7 +169,7 @@ internal sealed class ServerBroadcasts
             };
             // The item field is a goblin's torch count (and its dormant bit), a skeleton's role and outfit, a cave mob's tier (a crawler's
             // with the face it clings to above it), a wild animal's posture, the Skeleton King's phase, a galeraptor's
-            // phase or a garden mob's hiding and pose (0 for the rest); every entry ends with a status-effect mask (NetEntity.Effects), a mob's own
+            // phase, a garden mob's hiding and pose or a sandworm's last blow (0 for the rest); every entry ends with a status-effect mask (NetEntity.Effects), a mob's own
             ushort itemField = mob switch
             {
                 Goblin goblin => goblin.NetItemField,
@@ -183,6 +185,7 @@ internal sealed class ServerBroadcasts
                 TrainingDummy dummy => dummy.NetSway,
                 GardenMob garden => garden.PackNet(),
                 GardenBoss garden => garden.PackNet(),
+                Sandworm worm => worm.PackBlow(),
                 _ => 0,
             };
             // A dummy is always whole, so its health field carries the number on its sign
@@ -205,8 +208,8 @@ internal sealed class ServerBroadcasts
                 NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormSegment, IdFor(mob), sandworm.Chain[s], 0f,
                     0, s, 0, Vector3.Zero));
             if (sandworm.SendsSurfacePoint)
-                NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormTarget, IdFor(mob), sandworm.SurfacePoint, 0f,
-                    (int)MathF.Round(sandworm.Telegraph * 1000f), 0, 0, Vector3.Zero));
+                NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormTarget, IdFor(mob), sandworm.SurfacePoint,
+                    sandworm.SurfaceYaw, (int)MathF.Round(sandworm.Telegraph * 1000f), 0, 0, Vector3.Zero));
         }
 
         for (var i = 0; i < drops.Count; i++)
@@ -254,6 +257,11 @@ internal sealed class ServerBroadcasts
             NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Lure, IdFor(lure), lure.Position, 0f, flags,
                 lure.OwnerId, lure.BaitId, lure.Velocity));
         }
+
+        // The sandworm's quicksand has no body of its own to be told apart by: a client takes the whole list each time
+        for (var i = 0; i < quicksand.Count; i++)
+            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Quicksand, i, quicksand[i].Center, 0f,
+                (int)MathF.Round(quicksand[i].Left * 1000f), 0, 0, Vector3.Zero));
 
         _state.Broadcast(writer.ToArray());
         PruneEntityIds();

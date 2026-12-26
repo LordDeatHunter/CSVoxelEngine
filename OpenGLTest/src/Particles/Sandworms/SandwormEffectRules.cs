@@ -1,7 +1,7 @@
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Juice;
 
-namespace VoxelEngine.Particles;
+namespace VoxelEngine.Particles.Sandworms;
 
 /// <summary>
 /// The numbers behind the sandworm's cosmetic effects, GL-free: how many sand chips a second, how fast and how
@@ -21,6 +21,12 @@ public static class SandwormEffectRules
     /// <summary>The radius of the churned sand around the surfacing point.</summary>
     public static float Radius(float telegraph) =>
         MathUtils.Lerp(SandwormConfig.TelegraphRadiusMin, SandwormConfig.TelegraphRadiusMax, telegraph);
+
+    /// <summary>How high the sand swells over a head <paramref name="depth"/> blocks under it: highest just under the
+    /// surface, a little at the depth it burrows at, none over one that is out of the sand.</summary>
+    public static float MoundHeight(float depth) =>
+        depth <= 0f ? 0f : MathUtils.Lerp(SandwormConfig.MoundHeight, SandwormConfig.MoundHeightDeep,
+            MathUtils.Clamp01(depth / SandwormConfig.BurrowDepthBlocks));
 
     /// <summary>The camera trauma the earthquake holds at <paramref name="distance"/> blocks from the head: only
     /// while the worm digs (<see cref="SandwormPhase.Dig"/>), full close by and gone at range.</summary>

@@ -46,13 +46,13 @@ internal readonly struct SwingAim
     }
 
     /// <summary>Whether the crosshair leaves the click to <paramref name="mob"/>, struck at <paramref name="aimPoint"/>
-    /// (<see cref="Mob.AimPointFrom"/>), rather than to a block before it.</summary>
+    /// (one of its <see cref="Mob.AimPoints"/>), rather than to a block before it.</summary>
     public bool Grants(Mob mob, Vector3 aimPoint)
     {
         if (_onMob || !_meetsBlock) return true;
         if (Vector3.Dot(aimPoint - _origin, _direction) <= _clear) return true;
         // Only the floor it stands on is forgiven: a block that rises above its feet is cover
-        return _floorY is { } floorY && floorY <= mob.Position.Y - mob.BodyHalfHeight + CombatConfig.AimFloorStep
+        return _floorY is { } floorY && floorY <= mob.FootingAt(aimPoint) + CombatConfig.AimFloorStep
                && Meets(mob, CombatConfig.AimFloorMargin);
     }
 

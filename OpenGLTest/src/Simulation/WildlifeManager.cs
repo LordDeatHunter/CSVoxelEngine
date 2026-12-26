@@ -208,6 +208,20 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             ? WildlifeSpecies.Create(type, position, spawnIn)
             : null;
 
+    /// <inheritdoc />
+    protected override bool DropsLoot(Animal mob) => mob is not GiantScarab { IsSummoned: true };
+
+    /// <summary>A giant scarab a sandworm called (<see cref="GiantScarab.IsSummoned"/>), digging itself out of the sand with
+    /// its body center at <paramref name="position"/>: a forced spawn like <see cref="RealmMobManager{TMob}.Spawn"/>. Null
+    /// for unregistered content or a full hard cap.</summary>
+    public GiantScarab? SummonScarab(Vector3 position)
+    {
+        if (Caps.ForcedRoom <= 0 || _types[(int)WildlifeKind.GiantScarab] is not { } type) return null;
+        var scarab = new GiantScarab(type, position) { IsSummoned = true };
+        Track(scarab);
+        return scarab;
+    }
+
     private Vector2 _wind;
     private bool _stormy;
 

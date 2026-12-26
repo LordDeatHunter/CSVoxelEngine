@@ -45,33 +45,58 @@ public static class Combat
     /// <summary>
     /// Fills <paramref name="targets"/> with the mobs a left click from <paramref name="origin"/> along the crosshair's
     /// <paramref name="direction"/> strikes, nearest first: the punch, a slice, a sword's or a scythe's swing alike. A mob
-    /// is reached when its aim point (<see cref="Mob.AimPointFrom"/>) lies within <paramref name="reach"/> and inside the
-    /// punch cone (<paramref name="cone"/>) or the forward hemisphere (a sweep) with a clear line of sight to it, or when
+    /// is reached when one of its aim points (<see cref="Mob.AimPoints"/>, the first that will do) lies within
+    /// <paramref name="reach"/> and inside the punch cone (<paramref name="cone"/>) or the forward hemisphere (a sweep) with a clear line of sight to it, or when
     /// the crosshair rests on its body. The crosshair decides whom the click goes to (<see cref="SwingAim"/>): behind the
     /// block it rests on, no mob is struck, though it shows past the block's edge. A sweep that goes to one mob takes
     /// every other one it reaches along; a click that goes to none leaves the list empty, and the block gets it.
     /// </summary>
     internal static void GatherTargets(IReadOnlyList<Mob> mobs, Vector3 origin, Vector3 direction, bool cone, float reach,
-        ChunkManager chunks, List<(float Distance, Mob Mob)> targets)
+        ChunkManager chunks, List<SwingTarget> targets)
     {
         targets.Clear();
         if (mobs.Count == 0) return;
         var aim = new SwingAim(mobs, origin, direction, chunks);
         var granted = false;
+        Span<Vector3> points = stackalloc Vector3[Mob.MaxAimPoints];
         foreach (var mob in mobs)
         {
-            if (mob.AimPointFrom(origin) is not { } point) continue;
-            var inSpread = cone
-                ? InPunchCone(origin, direction, point, out var distance, reach)
-                : InFrontHemisphere(origin, direction, point, out distance, reach);
-            var grants = aim.Grants(mob, point);
-            if (distance > reach || (cone && !grants)) continue;
-            if (!aim.RestsOn(mob) && (!inSpread || BlockRaycaster.SegmentHitsBlock(origin, point, chunks))) continue;
+            var count = mob.AimPoints(origin, direction, points);
+            if (count == 0 || !TryReach(mob, points[..count], aim, origin, direction, cone, reach, chunks, out var target,
+                    out var grants)) continue;
             granted |= grants;
-            targets.Add((distance, mob));
+            targets.Add(target);
         }
         if (!granted) targets.Clear();
         targets.Sort(static (a, b) => a.Distance.CompareTo(b.Distance));
+    }
+
+    // The first of the mob's aim points the swing reaches, one the crosshair leaves the click to before one it does not
+    private static bool TryReach(Mob mob, ReadOnlySpan<Vector3> points, in SwingAim aim, Vector3 origin, Vector3 direction,
+        bool cone, float reach, ChunkManager chunks, out SwingTarget target, out bool grants)
+    {
+        target = default;
+        grants = false;
+        var reached = false;
+        var rests = aim.RestsOn(mob);
+        for (var i = 0; i < points.Length; i++)
+        {
+            var point = points[i];
+            var inSpread = cone
+                ? InPunchCone(origin, direction, point, out var distance, reach)
+                : InFrontHemisphere(origin, direction, point, out distance, reach);
+            var granted = aim.Grants(mob, point);
+            if (distance > reach || (!granted && (cone || reached))) continue;
+            // The crosshair rests on the first point, if on any
+            var rested = rests && i == 0;
+            if (!rested && (!inSpread || BlockRaycaster.SegmentHitsBlock(origin, point, chunks))) continue;
+            target = new SwingTarget(distance, mob, point);
+            reached = true;
+            if (!granted) continue;
+            grants = true;
+            return true;
+        }
+        return reached;
     }
 
     /// <summary>How far a melee swing with <paramref name="held"/> reaches: its own <c>reach</c>, else <see cref="PunchReach"/>.</summary>

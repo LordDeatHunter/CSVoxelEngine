@@ -10,7 +10,7 @@ namespace VoxelEngine.Particles.Heave;
 /// surface blocks around where the club struck pop up out of the ground and settle back, in a ring that ripples outward
 /// from the Skeleton King's strike, highest near it (<see cref="Raise"/>); a garden boss's shockwave runs out through the
 /// floor with its crest where it strikes (<see cref="StartWave"/>); a block rise's burst throws one column up high
-/// (<see cref="Spike"/>); and the ground an attack is winding up to hit shivers, harder until the blow lands
+/// (<see cref="Spike"/>); a mound runs along over a sandworm's head (<see cref="Swell"/>); and the ground an attack is winding up to hit shivers, harder until the blow lands
 /// (<see cref="Tremble"/>). A copy of each block is drawn raised over the real one, which never changes: no cell, body,
 /// save or wire ever sees the heave (<see cref="LiftOf"/>, drawn by <c>ObjectPasses.RenderGroundHeave</c>). Tuning in
 /// <see cref="JuiceConfig"/> (<c>SlamHeave*</c>, <c>RiseSpike*</c>, <c>Telegraph*</c>, <c>GardenWave*</c>). Main thread only.
@@ -71,6 +71,31 @@ public sealed class GroundHeave
             JuiceConfig.RiseSpikeHeight, JuiceConfig.RiseSpikeSeconds));
     }
 
+    /// <summary>Something passes under <paramref name="at"/>: the ground columns within <paramref name="radius"/> (found like
+    /// <see cref="Raise"/>'s) swell up to <paramref name="height"/>, less toward the rim, and settle over
+    /// <paramref name="seconds"/>. Called every frame along its way it makes one running mound: a column already up is left
+    /// alone unless it now rises higher.</summary>
+    public void Swell(ChunkManager chunks, Vector3 at, float radius, float height, float seconds)
+    {
+        for (var x = MathUtils.FloorToInt(at.X - radius); x <= MathUtils.FloorToInt(at.X + radius); x++)
+        for (var z = MathUtils.FloorToInt(at.Z - radius); z <= MathUtils.FloorToInt(at.Z + radius); z++)
+        {
+            var distance = Vector2.Distance(new Vector2(x + 0.5f, z + 0.5f), new Vector2(at.X, at.Z));
+            if (distance > radius) continue;
+            var rise = height * (1f - 0.6f * distance / radius);
+            // A tenth more is no higher: the crest passing over a column would start it again and again
+            if (_swollen.TryGetValue((x, z), out var up) && _clock < up.Until && rise <= up.Height * 1.1f + 0.1f) continue;
+            if (!TryFindGround(chunks, x, z, MathUtils.FloorToInt(at.Y), out var y, out var id)) continue;
+            _swollen[(x, z)] = (_clock + seconds, rise);
+            var center = new Vector3(x + 0.5f, y + 0.5f, z + 0.5f);
+            _blocks.Add(new HeavedBlock(center, id, BlockDebrisSystem.TintAt(center, id, chunks.ColumnSource), _clock, rise, seconds));
+        }
+    }
+
+    // The columns Swell raised: until when, and how high. The settled ones are forgotten past so many
+    private const int SwollenKept = 256;
+    private readonly Dictionary<(int, int), (float Until, float Height)> _swollen = [];
+
     /// <summary>
     /// An attack winding up to hit <paramref name="points"/> for <paramref name="seconds"/>: each ground column under
     /// them (once, however many points share it) shivers in place, up to <see cref="JuiceConfig.TelegraphTrembleHeight"/>
@@ -126,10 +151,14 @@ public sealed class GroundHeave
         if (_blocks.Count == 0)
         {
             _clock = 0f;
+            _swollen.Clear();
             return;
         }
         _clock += deltaTime;
         _blocks.RemoveAll(_hasSettled);
+        if (_swollen.Count <= SwollenKept) return;
+        foreach (var (column, up) in _swollen)
+            if (_clock >= up.Until) _swollen.Remove(column);
     }
 
     // The ground of column (x, z) at or a few cells under level: a full cube under no full cube (a wall's face is no ground)

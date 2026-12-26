@@ -82,6 +82,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ChopRow.cs               # the row of a wide trunk one chop shares its damage over: which blocks, dealing, taking it down
       Combat.cs                # GL-free punch rules: the forward cone (30° half-angle), whom a left click strikes (GatherTargets)
                                #   and entity damage, shared by the punch loop and the tests
+      SwingTarget.cs           # one mob a left click reaches: how far, and the very point struck
       DoorState.cs             # GL-free state byte of an openable block: facing in bits 0-1, the
                                #   open bit 2, a side-hinged block's hinge bit 3, the shape counts
       DoubleDoor.cs            # GL-free double-door rules: a door's latch side, its partner (same facing,
@@ -599,6 +600,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         KingGroundMarks.cs     # GL-free: a Skeleton King's marks from its Windup and its live eruptions, cages and rains
         MagmaGroundMarks.cs    # GL-free: a Magma Elemental's marks and the ring where it will surface
         GardenGroundMarks.cs   # GL-free: a garden boss's marks, standing thorns in their own color
+        SandwormGroundMarks.cs # GL-free: a sandworm's set pieces, its scarabs' mounds and the pools of quicksand
         YetiShockRing.cs       # GL-free: the frost ring that runs out from a yeti's slam, the look of its impact
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
@@ -624,8 +626,6 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LeafParticleRenderer.cs  # the falling leaves as one back-to-front billboard draw
       LeafParticleSystem.cs    # falling leaves: ambient fall off any species' canopy near the camera + bursts where it was disturbed
       ParticleRing.cs          # a fixed-capacity, order-preserving particle store
-      SandwormEffectRules.cs   # GL-free numbers of the worm's sand and earthquake: chips and speed by closeness, the quake by distance
-      SandwormEffects.cs       # the worm's cosmetic show: thump rumble, surfacing sand, breach boom, dive splash, dash dust, quake
       SliceTrail.cs            # GL-free ring of blade-tip samples in the swinging player's owner frame, plus a live head
       SliceTrailGlow.cs        # GL-free twin of slice-trail-fragment.glsl: the soft body, the white core, the streak lanes
       SliceTrailRenderer.cs    # the additive ribbon draw of one SliceTrail (slice-trail-*.glsl)
@@ -659,8 +659,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         VolcanoBossEffects.cs  # the Magma Elemental's show: a burst, jolt and sound per struck mark and clip cue, its lava stirs, glide sparks, boulder chips
         GardenBossEffects.cs   # the garden bosses' show: ceiling dust, wave chips, a burst, jolt and sound per struck mark and cue
         EntEffects.cs          # the forest ents' show: a sleeper's creak, waking in soil and leaves, a burst, jolt and sound per mark and cue
-      Heave/                   # the Skeleton King's slam heaving the ground (never on a server)
-        GroundHeave.cs         # GL-free: ground round a strike pops up in a ripple, a rise burst spikes, a wind-up trembles; no write
+      Sandworms/               # the sandworm's show (never on a server)
+        SandwormEffects.cs     # by phase: the running mound and quake, churned sand, bursts, dust, roars, the falling-in death, and its sounds
+        SandwormEffectRules.cs # GL-free numbers: chips and speed by closeness, the mound by depth, the quake by distance
+        SandSpray.cs           # sand chips thrown up off the ground: a burst, or a churn at a rate
+      Heave/                   # ground blocks raised by a boss (never on a server)
+        GroundHeave.cs         # GL-free: ground round a strike pops up in a ripple, a rise burst spikes, a wind-up trembles, a mound runs over a sandworm; no write
         GroundWave.cs          # GL-free: a garden boss's shockwave as a ring of raised blocks, its crest at the strike radius
         HeavedBlock.cs         # one heaving block: its cell center, block, biome tint, start, height, seconds, tremble flag, wave
     Platform/                  # Silk.NET window and input setup

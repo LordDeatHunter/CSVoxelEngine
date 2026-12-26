@@ -116,6 +116,13 @@ round-robin over them under the global caps and despawn by the distance to the n
 follow real players" under "Multiple players and chat"); the `Update(..., Camera)` overloads wrap
 the camera as a one-target list.
 
+**Bodies of many parts** (the sandworm's segments, the centipede's joints) override virtual hooks of `Mob` that all default to the
+one box: `OverlapsBox` (projectiles and spell bolts), `RayMeetsBody` (what the crosshair rests on), `AimPointFrom` (the point a
+line of sight from the striker runs to, null while there is nothing to hit), `AimPoints` (every point a left click may land on, the one the
+player most likely means first; `Combat.GatherTargets` picks the first in reach and sight and hands it on as a `SwingTarget`),
+`ScaleBlow` (what a blow at that very point is worth; `ScaleDamage` when the point does not matter), and `PartAt`, `StruckPart` and
+`FootingAt` (where the blood, the sound, the number and the bar of the part struck go).
+
 **The regional danger ladder** (`Entities/RegionDanger.cs`, `ChampionTrait`, `MobConfig.Region*`/`Champion*`,
 PR-12) makes the surface's goblins, slimes and wild animals tougher where a player goes later. A
 natural spawn (`WildlifeManager.Place`, the goblins' surface and cave packs, the slimes' ring spawn) calls
@@ -947,7 +954,8 @@ body it touches takes `ChargeDamage` and is thrown back `ChargeKnockback` and up
 nobody, runs out or stalls on a wall leaves it **winded** (`daze`, hits count `WindedDamageFactor`). In reach it
 **snaps** (`snap` clip's `impact`, `SnapDamage`, `SnapCooldownSeconds`). **The shell**: a hit from within
 `ShellHalfAngleDegrees` of its facing counts only `ShellFrontShare` (`ShellCovers`, `ScaleDamage`); from behind or the
-side, from below its feet or while it is winded it takes the hit in full. It drops bones (no shell item: no recipe has a
+side, from below its feet or while it is winded it takes the hit in full. One a sandworm called (`IsSummoned`,
+`WildlifeManager.SummonScarab`) hunts by day too, drops nothing, is never saved and digs in again (`Dismiss`) with its worm. It drops bones (no shell item: no recipe has a
 place for one yet). `ZoneLadderTests` holds it in the desert surface zone's band by its snap. A mirror shows the tell,
 the charge's run and the burrow from the counted actions and its moving body.
 

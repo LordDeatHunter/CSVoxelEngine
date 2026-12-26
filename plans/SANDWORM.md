@@ -4,11 +4,11 @@
 
 ## Status
 
-All phases shipped: the model, content and chain/brain (`SandwormChain`, `SandwormBrain`), the mob, manager and
+All phases shipped, and the revamp of 2026-12-26 (more moves, a living body, a death, sounds): the model, content and chain/brain (`SandwormChain`, `SandwormBrain`), the mob, manager and
 segment-aware hit testing, the dragonfly-wing summon item, rendering and the sand/boom/earthquake effects, the client mirror,
 protocol 23 and saves, and the scenario. How it works lives in docs/agents/tower-and-bosses.md "Sandworm"; this file keeps only the
 decisions and what is left for later.
-Last updated 2026-12-21.
+Last updated 2026-12-26.
 
 ## In progress
 
@@ -17,11 +17,8 @@ Nothing.
 ## Open
 
 - [ ] **`SW-1` · Play-tested balance** — P2, S.
-  Every number in `SandwormConfig` is a first guess (900 hp and the plated body, 40 chomp damage, the spit, the dive
-  shockwave and the enrage of PR-10, the dash turn rate and speed, the telegraph range, how long it
-  stays exposed). Play a few fights with iron gear and retune.
-- [ ] **`SW-2` · A real death** — P3, S.
-  The worm only shrinks and sinks. A collapse (segments falling in turn, a long sand burst) would sell the kill.
+  The numbers in `SandwormConfig` are not play-tested: 1450 hp, the share its plates let through, the ranges, warnings and
+  cooldowns of its moves, how long it stays exposed. Play a few fights with iron gear and retune.
 - [ ] **`SW-5` · Hurts more than players** — P3, M.
   The worm bites players only: mobs, blocks and built structures in its path are untouched (a deliberate first scope).
 
@@ -32,8 +29,8 @@ Decisions made while planning:
 - **Virtual burrow, no block edits.** Terrain is never touched, so no edit-path hook, save, LOD or journal cost; sand
   particles and a boom sell it.
 - **Chain of 14 rigid segments, one health pool.** Head hits full damage, body hits `BodyDamageShare` of it; a segment
-  is hittable when a quarter of it is above the sand.
+  is hittable wherever any of it is above the sand.
 - **Summoned, never spawned.** A dragonfly wing on desert sand, one worm at a time, no altar or worldgen.
 - **Server-authoritative from the start**, saved in `entities.json`, mirrored on clients.
-- **Chomp** about 30 damage plus an upward launch (the fall tracker bills the landing); creative, flying and dead players
+- **Chomp** plus an upward launch (the fall tracker bills the landing); creative, flying and dead players
   are immune like any mob's target.

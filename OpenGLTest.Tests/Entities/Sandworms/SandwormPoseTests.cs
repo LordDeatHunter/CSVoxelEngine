@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Particles;
+using VoxelEngine.Particles.Sandworms;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities.Sandworms;
@@ -46,12 +46,12 @@ public sealed class SandwormPoseTests
     }
 
     [Fact]
-    public void APartShrinksAlongTheTaperAndWithItsScaleFactor()
+    public void APartShrinksAlongTheTaperAndWithItsShape()
     {
         var chain = StraightChain(Vector3.UnitX);
         var headSize = Vector3.Distance(Vector3.Transform(Vector3.UnitY, SandwormPose.Segment(chain, 0)), chain[0]);
         var tailSize = Vector3.Distance(Vector3.Transform(Vector3.UnitY, SandwormPose.Segment(chain, chain.Count - 1)), chain[^1]);
-        var shrunk = Vector3.Distance(Vector3.Transform(Vector3.UnitY, SandwormPose.Segment(chain, 0, 0.5f)), chain[0]);
+        var shrunk = Vector3.Distance(Vector3.Transform(Vector3.UnitY, SandwormPose.Segment(chain, 0, new Vector3(0.5f))), chain[0]);
 
         Assert.True(tailSize < headSize);
         Assert.Equal(headSize * 0.5f, shrunk, 3);

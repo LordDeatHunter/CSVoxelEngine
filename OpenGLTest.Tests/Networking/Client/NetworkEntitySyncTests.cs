@@ -487,6 +487,26 @@ public sealed class NetworkEntitySyncTests : IDisposable
     }
 
     [Fact]
+    public void AClientHoldsTheVeryPoolsOfQuicksandTheLastSnapshotListed()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
+        var pool = new NetEntity(NetEntityKind.Quicksand, 0, new Vector3(4f, 66f, 4f), 0f, 2500, 0, 0, Vector3.Zero);
+        var other = pool with { Id = 1, Position = new Vector3(9f, 66f, 4f) };
+
+        _world.ClientMirror.ApplyNetworkEntities([pool, other]);
+        Assert.Equal([pool.Position, other.Position], _world.Quicksand.Select(p => p.Center));
+        Assert.Equal(2.5f, _world.Quicksand[0].Left, 3);
+        Assert.False(NetEntity.IsMob(NetEntityKind.Quicksand));
+
+        _world.ClientMirror.ApplyNetworkEntities([other]);
+        Assert.Equal(other.Position, Assert.Single(_world.Quicksand).Center);
+        _world.ClientMirror.ApplyNetworkEntities([]);
+        Assert.Empty(_world.Quicksand);
+    }
+
+    [Fact]
     public void TheSandwormHeadIsAMobEntryAndItsTargetIsNot()
     {
         Assert.True(NetEntity.IsMob(NetEntityKind.Sandworm));
