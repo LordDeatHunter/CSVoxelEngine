@@ -123,6 +123,23 @@ public static class ParticleConfig
     public const float SpriteDarkBrightness = 0.35f;
     public const float SpriteNightSky = 0.25f;
 
+    // --- A bow's full-draw shot (ChargedShotTrails), by the distance flown ---
+    /// <summary>How far off a shot is still trailed.</summary>
+    public const float ShotTrailRadius = 80f;
+    /// <summary>The first blocks of the path stay clear, so nothing hangs in the archer's face.</summary>
+    public const float ShotTrailClear = 1.6f;
+    public const float ShotStreakEvery = 1.5f;
+    public const float ShotStreakDrift = 2f;
+    // The helix: a curl every so many blocks, a turn every so many, how far off the path and how fast it opens
+    public const float ShotCurlEvery = 0.45f;
+    public const float ShotCurlTurnBlocks = 3.6f;
+    public const float ShotCurlRadius = 0.16f;
+    public const float ShotCurlSpread = 0.7f;
+    public const float ShotRingAhead = 2.4f;
+    public const float ShotBurstBack = 0.35f;
+    public const int ShotBurstChips = 7;
+    public const float ShotChipSpeed = 3f;
+
     // --- Standing flames ---
     // A source holds one animated flame. Free flames still rise and shrink in projectile trails.
     public const float HearthWidth = 1.05f;

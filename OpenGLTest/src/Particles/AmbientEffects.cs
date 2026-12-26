@@ -53,6 +53,7 @@ internal sealed class AmbientEffects
     private readonly KilnManager _kilns;
     private readonly FurnaceEffects _furnaces;
     private readonly ProjectileTrails _trails;
+    private readonly ChargedShotTrails _shots;
     private readonly ParticleEmitter _emitter;
     private readonly GoblinManager? _goblins;
     // The Magma Elemental's smash and its boulders; null on a headless server
@@ -97,6 +98,7 @@ internal sealed class AmbientEffects
         Sprites = new SpriteParticleSystem { BrightnessAt = SpriteBrightness };
         _emitter = new ParticleEmitter(fire, Sprites);
         _trails = new ProjectileTrails(_emitter);
+        _shots = new ChargedShotTrails(Sprites);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
         if (!serverMode) _raptors = new RaptorEffects(debris);
@@ -664,12 +666,13 @@ internal sealed class AmbientEffects
     }
 
     /// <summary>The trails and end bursts of the projectiles that leave any (<see cref="ProjectileTrails"/>: a fire
-    /// wisp's firebolt), the local ones and a client's mirrored
+    /// wisp's firebolt; <see cref="ChargedShotTrails"/>: a bow's full-draw shot), the local ones and a client's mirrored
     /// ones alike. Cosmetic: never on a server.</summary>
     internal void UpdateProjectileTrails(float deltaTime)
     {
         if (_serverMode) return;
         _trails.Update(deltaTime, _projectiles, Camera.RenderEye);
+        _shots.Update(_projectiles, Camera.RenderEye);
     }
 
     /// <summary>

@@ -175,7 +175,7 @@ internal sealed class ThrowAction
         var ammo = BowShot.AmmoIn(bow, inventory);
         if (ammo == 0 && player.IsCreative) ammo = bow.AmmoId;
         if (ammo == 0 || !player.IsCreative && inventory.Remove(ammo, 1) != 1) return false;
-        LooseArrows(bow, ammo, player, charge01);
+        LooseArrows(held.Id, bow, ammo, player, charge01);
         return true;
     }
 
@@ -185,7 +185,7 @@ internal sealed class ThrowAction
     /// picked back up (<see cref="ThrownProjectile.Conjured"/>). An arrow whose place beside the aim line is inside a
     /// wall the archer hugs starts on the line instead.
     /// </summary>
-    private void LooseArrows(BowProfile bow, ushort ammo, PlayerContext player, float charge01)
+    private void LooseArrows(ushort bowId, BowProfile bow, ushort ammo, PlayerContext player, float charge01)
     {
         var forward = player.ViewDirection;
         var line = player.Eye + forward * 0.6f;
@@ -201,6 +201,7 @@ internal sealed class ThrowAction
             {
                 ThrowerId = player.PlayerId,
                 Critical = critical,
+                BowId = bowId,
                 Shot = true,
                 Volley = volley,
                 Conjured = i > 0,
