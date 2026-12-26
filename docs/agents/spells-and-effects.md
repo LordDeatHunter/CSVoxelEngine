@@ -309,7 +309,6 @@ uses, and every sprite's ramp is five fixed swatches around it (`ramp`).
 fixed palette of its own around the aspect's main color, lit from the top left. The contour is a dark tone of that color
 and a lighter one where the light meets it, never black, so an icon reads on the book's paper and on the dark panels
 alike, and each has its own silhouette. They are not tinted: the color is in the file.
-`mud_alternate.png` is a spare drawing no aspect uses.
 Every page draws them with `AspectIconTextures.Draw(aspect, center, room)`, never by a size of its own: `AspectIconLayout`
 takes the largest whole number of window pixels per texel the room holds, on whole pixels, or the half-size picture
 (filtered on load, 16 px) where not one fits, so no texel is dropped or doubled at any GUI scale

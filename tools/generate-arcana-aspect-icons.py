@@ -9,7 +9,7 @@ idea per icon, five or six muted swatches whose darks shift in hue, broad matte 
 No scaling, no blends.
 
 Run from the repo root:
-    python -I tools/generate-arcana-aspect-icons.py           (writes the 27 icons and the spare)
+    python -I tools/generate-arcana-aspect-icons.py           (writes the 27 icons)
     python -I tools/generate-arcana-aspect-icons.py --check   (exit 1 if any file differs)
 """
 import math
@@ -23,9 +23,6 @@ from arcana_emblem_brush import (Emblem, color, curve, depth, ellipse, grain, gr
 
 OUT_DIR = os.path.join(art.TEXTURES, "arcana", "aspects")
 DRAWN = {}
-
-# Icons kept for later: written beside the others, read by nothing yet
-SPARE = ["mud_alternate"]
 
 
 def aspect(draw):
@@ -537,33 +534,6 @@ def mud(e):
 
 
 @aspect
-def mud_alternate(e):
-    """A handful of mud thrown at a wall: thick in the middle, flung out in lobes, starting to run. No aspect uses it."""
-    ramp = hexes("3B281C 553C2A 72533A 917050 B39268")
-    dark, lit = color("1F1510"), color("3B281C")
-    splat = ellipse(15.6, 14.8, 10.8, 8.8)
-    for path, width, end, bead in (([(12, 12), (5.4, 6.4)], 5, 2.6, 2.3), ([(18, 10), (20.8, 5.2)], 6, 3.2, 2),
-                                   ([(20, 14), (28, 12.6)], 5, 2.4, 2.1), ([(12, 16), (4, 18)], 5.4, 2.6, 2.2),
-                                   ([(21, 18), (25, 22.4)], 6, 3.4, 2.4), ([(17, 18), (17.4, 27)], 5.6, 3, 2.4),
-                                   ([(10.4, 19), (9.6, 23)], 5, 3, 1.9)):
-        splat |= stroke(path, width, end, curved=False) | ellipse(*path[-1], bead)
-    splat = trimmed(splat)
-    deep = depth(splat)
-
-    def value(x, y):
-        at = (int(x), int(y))
-        rise = [deep.get((at[0] + dx, at[1] + dy), 0) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-        return 0.50 + 0.10 * (rise[0] - rise[1]) + 0.13 * (rise[2] - rise[3]) + 0.17 * grain(x, y, 1.45) - (y - 14) * 0.006
-    e.shade(splat, ramp, value)
-    e.contour(dark, lit)
-    for x, y, r in ((12.6, 3.4, 1.4), (28.4, 18, 1.5), (3.6, 25, 1.6)):
-        drop = ellipse(x, y, r)
-        e.fill(drop, ramp[2])
-        e.dots(ramp[3], (int(x - 0.6), int(y - 0.6)))
-        e.contour(dark, lit, drop)
-
-
-@aspect
 def blizzard(e):
     """A heavy snow cloud, its flakes driven sideways."""
     ramp = hexes("4A6488 6F90B0 9DBCD0 CADFE6 F2F8F4")
@@ -759,12 +729,11 @@ def main():
     missing = [name for name in art.ALL if name not in DRAWN]
     if missing:
         raise SystemExit("no icon for: " + ", ".join(missing))
-    names = [*art.ALL, *SPARE]
-    stale = [name for name in names if not art.save(build(name), os.path.join(OUT_DIR, name + ".png"), check)]
+    stale = [name for name in art.ALL if not art.save(build(name), os.path.join(OUT_DIR, name + ".png"), check)]
     if stale:
         print("differs: " + ", ".join(stale))
         sys.exit(1)
-    print(("checked" if check else "wrote") + " %d icons in %s" % (len(names), OUT_DIR))
+    print(("checked" if check else "wrote") + " %d icons in %s" % (len(art.ALL), OUT_DIR))
 
 
 if __name__ == "__main__":
