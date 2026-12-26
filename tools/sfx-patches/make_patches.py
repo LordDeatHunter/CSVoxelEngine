@@ -2295,6 +2295,44 @@ def _(i, k):
     ], seed=1371, master=[hp(40), rev(0.36, 0.16, 1000)])
 
 
+# ---------------------------------------------------------------- the Skeleton King
+# The common skeleton's recorded hits are loose crackle at 1.5-4 kHz with next to nothing under 300 Hz, and noise far more
+# than tone: a crack is a few broad snaps a hundredth of a second apart. The king's is the same, thicker: lower snaps, a
+# body under them, and his own partials only as a color (any louder and the judge heard a beep). His crown and plates
+# answer far behind, cold and out of tune with each other, so it is no chime
+BONE = [(455, -2, 26), (760, 0, 22), (1180, -1, 18), (1690, -3, 14), (2480, -5, 11)]
+CROWN = [(2130, -4, 90), (3370, 0, 130), (4710, -3, 120), (6280, -7, 90)]
+
+
+def snap(id, at, hz, ms, gain, q=0.55):
+    """One break of a dry bone: a broad burst of noise, gone at once."""
+    return L(id, noise(), env([(0, 1), (ms, 0)]), gain, [bp(hz, q)], start=at)
+
+
+@group("skeleton_king_hit", 4, -17)
+def _(i, k):
+    # One deep crack in three breaks with its splinters, the weight of the ribcage behind it, then a few loose bones
+    # settling, each its own size and quieter than the one before
+    layers = [
+        snap("crack", 0, 1380 + 70 * k, 36, 0),
+        snap("second", 15 + (2, 4, 0, 6)[i], 2500 + 150 * k, 22, 0),
+        snap("third", 33 + (4, 9, 0, 13)[i], 2050 - 90 * k, 30, -1),
+        L("splinters", parts("burst", env([(0, 420), (60, 260), (150, 0)]), (800, 4600), (1, 7), q=1.4, jitter=16),
+          env([(0, 1), (160, 0)]), 4, start=4),
+        thud(230 + 16 * k, 80, -1.5, "body"),
+        modes("bone", BONE, -12, tune=1.0 + 0.06 * k),
+        modes("crown", CROWN, -23, start=5, tune=1.0 + 0.02 * k),
+    ]
+    at = 105 + 9 * i
+    for n in range(3 + i % 2):
+        size = (1.5, 1.2, 1.75, 1.35)[(n + i) % 4]
+        layers += [snap(f"loose{n}", at, 1700 * size, 11, -13 - 2.5 * n),
+                   snap(f"catch{n}", at + 9, 2300 * size, 7, -16 - 2.5 * n),
+                   modes(f"knock{n}", BONE, -26 - 2.5 * n, start=at, tune=size)]
+        at += (62, 41, 74, 50)[(n + 2 * i) % 4]
+    return patch("", layers, seed=2901 + i, master=[hp(70), shaper(5), rev(0.2, 0.07, 260)])
+
+
 # ---------------------------------------------------------------- the sandworm
 def sand(id, at, ms, rate, gain, hz=(1400, 6800), swell=0.12):
     """Sand running: a dense hiss of grains with air behind it, in after swell of its time and slowly out."""
