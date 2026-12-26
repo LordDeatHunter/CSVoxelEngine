@@ -18,8 +18,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arcana_art_common as art  # noqa: E402
-from arcana_emblem_brush import (Emblem, color, curve, depth, ellipse, grain, grown, hexes, moved, outline,  # noqa: E402
-                                 polygon, rect, stroke, trimmed, where)
+from arcana_emblem_brush import (Emblem, color, curve, depth, ellipse, grain, grown, hexes, moved, outline, polygon,  # noqa: E402
+                                 rect, shrunk, stroke, trimmed, where)
 
 OUT_DIR = os.path.join(art.TEXTURES, "arcana", "aspects")
 DRAWN = {}
@@ -34,15 +34,22 @@ def aspect(draw):
 
 @aspect
 def fire(e):
-    """One flame of three tongues, cooling from its heart to its edges."""
-    ramp = hexes("8E1C1E C5301F E9581A F68B1E FBBF3A FFE88A")
-    body = outline((14, 1.6, 1), (18.6, 6), (20, 11), (21.4, 13.4), (24.6, 8.4, 1), (27, 14.6), (27, 21.6), (23.4, 27.4),
-                   (16, 29.8),
-                   (8.6, 27.6), (4.8, 21.8), (5, 15.6), (7.6, 10.4, 1), (9.6, 14.6), (13, 11), (14.8, 6.4))
-    body = trimmed(body)
-    deep = depth(body)
-    e.shade(body, ramp, lambda x, y: 0.03 + min(deep[int(x), int(y)], 6.5) * 0.088 + max(0, y - 12) * 0.019
-            - abs(x - 15.4) * 0.012 + 0.07 * math.sin(x * 1.25 + y * 0.35))
+    """One flame of three tongues, each layer licking up its own way inside the one before."""
+    wine, red, orange, amber, yellow, pale = hexes("8E1C1E C5301F E9581A F68B1E FBBF3A FFE88A")
+    body = outline((18.4, 1.4, 1), (18.2, 5), (21, 9), (23, 13), (24.6, 11), (25, 7.6, 1), (27.4, 13), (27.8, 20),
+                   (24.6, 26.6), (16, 29.8),
+                   (7.6, 26.8), (4.2, 20.4), (4.8, 14.6), (7.2, 9.4, 1), (8, 12.6), (9.6, 14), (12.2, 11), (14, 6))
+    e.fill(body, red)
+    e.fill(body - moved(body, -2, 0), wine)
+    e.fill(outline((16.4, 6.4, 1), (17, 10), (20, 14), (22.4, 17), (25, 14.4, 1), (25.6, 20), (23, 26), (16, 28.8),
+                   (8.6, 26), (6, 20.4),
+                   (6.8, 14.8, 1), (8.6, 17), (11, 16.6), (13.6, 12.6)) & body, orange)
+    e.fill(outline((15, 12.4, 1), (16.4, 16), (19.4, 18.6), (21, 21), (23.2, 19.4, 1), (22.6, 24), (20, 27), (15.6, 28),
+                   (10.4, 26.4), (8.4, 22.6),
+                   (8.6, 19.4, 1), (10.8, 20.6), (13.4, 17.4)) & body, amber)
+    e.fill(outline((14.6, 17.6, 1), (16, 20.4), (18.4, 22), (19.6, 24.4), (17.6, 27), (14.4, 27.2), (11.4, 25.4),
+                   (11.4, 23), (13.4, 21.4)), yellow)
+    e.fill(outline((14.4, 21.8, 1), (16.6, 24), (16.2, 26.2), (14, 26.4), (13, 24.8)), pale)
     e.contour(color("4A0F18"), color("7A1A1C"))
 
 
@@ -82,20 +89,18 @@ def frost(e):
 @aspect
 def water(e):
     """A single heavy drop, lit through from the far side."""
-    ramp = hexes("1B3A74 235796 2F78B4 4A9CCB 7CC4DC BCE6E6")
-    drop = outline((16, 1.6, 1), (19, 7.6), (24, 14), (26.2, 20.4), (23.4, 27), (16, 30), (8.6, 27), (5.8, 20.4), (8, 14),
-                   (13, 7.6))
-    deep = depth(drop)
-
-    def value(x, y):
-        nx, ny = (x - 16) / 10.4, (y - 20) / 10.4
-        lit = 0.52 - nx * 0.30 - ny * 0.16
-        bounce = max(0.0, nx * 0.75 + ny * 0.75 - 0.46) * 1.15 if deep[int(x), int(y)] > 1.6 else 0.0
-        return lit + bounce + 0.035 * grain(x, y, 1.4)
-    e.shade(drop, ramp[:5], value)
-    e.fill(stroke([(12.6, 13.4), (10, 17), (9.6, 20.4)], 1.6, 2.2), ramp[4])
-    e.fill(stroke([(11.4, 15.6), (10.2, 18)], 1.4), ramp[5])
-    e.contour(color("111F48"), color("1F4580"))
+    ramp = hexes("1F3A80 2558A0 3079BA 4A9CCB 82C8DC CDEDEA")
+    drop = outline((16, 1.6, 1), (19, 7.6), (24, 14), (26.2, 20.4), (23.4, 27), (16, 30), (8.6, 27), (5.8, 20.4),
+                   (8, 14), (13, 7.6))
+    e.shade(drop, ramp[:4], lambda x, y: 1.10 - math.hypot((x - 10) * 1.05, (y - 16) * 0.72) * 0.058)
+    inner = shrunk(drop)
+    glow = (ellipse(16, 20.4, 9, 8.8) - ellipse(14.2, 18.4, 8.6, 8.6)) & inner
+    e.fill(glow, ramp[2])
+    e.fill(glow & (ellipse(16, 20.4, 8.2, 8) - ellipse(14.9, 19.2, 8, 7.9)), ramp[3])
+    e.fill(stroke([(14.6, 9.4), (11.4, 14), (9.6, 18.6)], 1.3, 2.4) & inner, ramp[4])
+    e.fill(stroke([(11.2, 15), (10, 18)], 1.0, 1.4), ramp[5])
+    e.dots(ramp[4], (9, 21), (9, 22))
+    e.contour(color("121D4C"), color("214A8E"))
 
 
 @aspect
@@ -189,25 +194,25 @@ def growth(e):
 
 @aspect
 def storm(e):
-    """A bolt with a white-hot face and a deep side, throwing two sparks."""
-    deep, amber, gold, main, pale, white = hexes("B8720F DE9A1C F2BE2A F5E14A FFF6A0 FFFFFF")
-    bolt = polygon((13.4, 2), (25, 2), (20, 11), (27, 11), (9, 30), (13.6, 18), (6, 18))
-    e.fill(bolt, deep)
-    face = polygon((13.4, 2), (23, 2), (17.2, 12), (23.8, 12), (10.8, 26.4), (15.6, 16.4), (6, 16.4)) & bolt
-    e.fill(face, main)
-    e.fill(face - moved(face, -1, 0) - moved(face, 0, -1), gold)
-    e.fill(polygon((14.6, 3), (18.6, 3), (12, 15), (8, 15)), pale)
-    e.fill(polygon((15, 3), (16.8, 3), (11, 13.4), (9.4, 14)), white)
-    e.fill(polygon((17.4, 12.8), (20.8, 12.8), (15.4, 18.6)), pale)
-    e.dots(amber, (12, 25), (13, 24), (14, 22), (22, 12), (21, 13))
-    e.contour(color("6B3A0A"), color("A8640F"))
+    """A bolt folded along its middle, its left faces bright."""
+    amber, gold, main, pale, white = hexes("E39A24 F4BE36 FBDB55 FFF0A0 FFFCE4")
+    bolt = polygon((13.4, 2), (25, 2), (20, 11.4), (27, 11.4), (9, 30), (13.6, 18.4), (6, 18.4))
+    e.fill(bolt, main)
+    e.fill(bolt & polygon((20, 2), (25, 2), (20, 11.4), (15.6, 11.4)), gold)
+    e.fill(bolt & polygon((22.6, 11.4), (27, 11.4), (9, 30), (12, 23)), gold)
+    e.fill(bolt - moved(bolt, -1, 0), amber)
+    e.fill((bolt - moved(bolt, 0, -1)) & where(lambda x, y: y < 20), gold)
+    e.fill(bolt & polygon((13.4, 2), (17, 2), (10.6, 16), (6.6, 16.6)), pale)
+    e.fill(bolt & polygon((14.4, 3), (15.8, 3), (10, 14.4), (8.6, 15)), white)
+    e.fill(bolt & polygon((17, 12.4), (20.4, 12.4), (14, 21.4), (15.4, 17)), pale)
+    e.contour(color("94591A"), color("BE7F22"))
 
 
 @aspect
 def void(e):
     """A hole in the world and what it is swallowing: light wound round a black disc."""
-    ramp = hexes("2F1263 5B2A8C 7238BE 9A5CE0 CE9BFF F4DCFF")
-    black, faint = hexes("0D0418 1E0B38")
+    ramp = hexes("24145C 45288F 6C38B8 9A58DE C78DF4 EFD0FF")
+    black, faint = hexes("0B0416 1F0C3C")
     cx, cy = 16, 16
 
     def polar(x, y):
@@ -219,32 +224,37 @@ def void(e):
         return ((a / math.tau) * 3 + math.log(max(r, 1)) * 1.55) % 1.0
 
     swirl = where(lambda x, y: polar(x, y)[0] < 9.6 or (polar(x, y)[0] < 14.8 - wind(x, y) * 7.5))
-    e.shade(swirl, ramp, lambda x, y: 0.98 - wind(x, y) * 0.62 - max(0, polar(x, y)[0] - 7) * 0.045)
-    e.fill(ellipse(cx, cy, 6.6, 6.2), ramp[5])
-    e.fill(ellipse(cx + 0.5, cy + 0.5, 6.2, 5.8), ramp[4])
+
+    def value(x, y):
+        r, across = polar(x, y)[0], wind(x, y)
+        crest = 1.0 - min(1.0, abs(across - 0.20) / (0.30 if across < 0.20 else 0.62))
+        return 0.12 + crest * 0.62 + max(0.0, 9.5 - r) * 0.075 - max(0.0, r - 10.5) * 0.065
+    e.shade(swirl, ramp, value)
+    e.fill(ellipse(cx, cy, 6.4, 6.0), ramp[3])
+    e.fill(ellipse(cx, cy, 6.4, 6.0) & where(lambda x, y: x + y < 31), ramp[5])
+    e.fill(ellipse(cx, cy, 6.4, 6.0) & where(lambda x, y: 31 <= x + y < 36), ramp[4])
     e.fill(ellipse(cx, cy, 5.4, 5.0), black)
-    e.fill(ellipse(cx + 0.6, cy + 0.6, 4.6, 4.2) - ellipse(cx - 0.4, cy - 0.4, 4.6, 4.2), faint)
-    e.contour(color("22094A"), color("5A2A9E"))
+    e.fill(ellipse(cx, cy, 5.4, 5.0) - ellipse(cx - 0.9, cy - 0.9, 5.4, 5.0), faint)
+    e.contour(color("180A40"), color("4A2790"))
 
 
 @aspect
 def light(e):
-    """A sun with faceted rays, long and short by turns."""
-    umber, gold, straw, main, white = hexes("C98A26 F0B93E FFDD7A FFF3B8 FFFFFF")
+    """A sun burning from its heart outward, its rays cooling toward their tips."""
+    ramp = hexes("EE9A2E F8BD42 FFDB6C FFEFA6 FFFBE2")
     c = 16.0
+    rays = set()
     for i in range(16):
         turn = i * math.tau / 16
-        reach, half = (14.4, 3.2) if i % 4 == 0 else (14.0, 3.4) if i % 2 == 0 else (11.4, 1.9)
+        reach, half = (14.6, 2.7) if i % 4 == 0 else (13.6, 2.6) if i % 2 == 0 else (10.8, 1.7)
         ax, ay = math.sin(turn), -math.cos(turn)
-        ray = polygon((c + ax * reach, c + ay * reach), (c + ax * 5 - ay * half, c + ay * 5 + ax * half),
-                      (c + ax * 5 + ay * half, c + ay * 5 - ax * half))
-        for x, y in ray:
-            side = (x + 0.5 - c) * -ay + (y + 0.5 - c) * ax
-            lit = side * (-ay * -0.55 + ax * -0.7) > 0
-            e.fill({(x, y)}, main if lit else gold)
-    e.fill(ellipse(c, c, 7.8), umber)
-    e.ball(c, c, 7.0, 7.0, [gold, straw, straw, main, main, main, main, white], 0.1, 1.0)
-    e.contour(color("8A4F14"), color("B87820"))
+        rays |= polygon((c + ax * reach, c + ay * reach), (c + ax * 6 - ay * half, c + ay * 6 + ax * half),
+                        (c + ax * 6 + ay * half, c + ay * 6 - ax * half))
+    whole = rays | ellipse(c, c, 8)
+    e.shade(whole, ramp, lambda x, y: 0.62 - (math.hypot(x - c, y - c) - 8) * 0.095)
+    e.fill(ellipse(c, c, 8) - ellipse(c, c, 7), ramp[1])
+    e.shade(ellipse(c, c, 7), ramp, lambda x, y: 1.12 - math.hypot(x - c + 0.6, y - c + 0.6) * 0.074)
+    e.contour(color("B5651C"), color("D08428"))
 
 
 @aspect
@@ -295,9 +305,10 @@ def time(e):
 def gravity(e):
     """A great weight slammed into the ground, the ground split under it and chips thrown up on both sides."""
     ramp = hexes("35249A 5242CC 7A6CFF A89FFF E0DCFF")
-    slab = hexes("3A2F6E 5C4F9A 8A7DC8 BDB2EC")
+    slab = hexes("2A1B80 4431B2 6554DC 9C90FF")
     dark, lit, pit = color("1C1058"), color("4334B4"), color("160C40")
-    ground = outline((2, 25, 1), (8, 23), (24, 22), (30, 23.6, 1), (28, 27), (25, 29.6, 1), (19, 28.6), (14, 30, 1), (9, 28.6),
+    ground = outline((2, 25, 1), (8, 23), (24, 22), (30, 23.6, 1), (28, 27), (25, 29.6, 1), (19, 28.6), (14, 30, 1),
+                     (9, 28.6),
                      (4, 28.4))
     e.fill(ground, slab[1])
     e.fill(ground & where(lambda x, y: y < 27), slab[2])
@@ -360,9 +371,8 @@ def hunger(e):
     skin = hexes("3A4418 566420 78872B 9DA83C C3C860")
     bone = hexes("8F7A4E C4AE78 E8DCAC")
     maw = hexes("1E0C14 3E1420 64202A")
-    head = outline((3.4, 6), (6, 3), (11, 2.4), (16, 3.4), (21, 2.4), (26, 3), (28.6, 6), (28.8, 16), (28.6, 26), (25, 29),
-                   (16, 29.6),
-                   (7, 29), (3.4, 26), (3.2, 16))
+    head = outline((4.4, 8.6), (7.6, 4.4), (12, 2.6), (16, 3), (20, 2.6), (24.4, 4.4), (27.6, 8.6), (28.8, 16), (27.6, 23.4),
+                   (24.2, 27.6), (16, 29.6), (7.8, 27.6), (4.4, 23.4), (3.2, 16))
     e.shade(head, skin, lambda x, y: (0.86 - (y - 3) * 0.045 if y < 13 else 0.72 - (y - 20) * 0.055) - (x - 4) * 0.012
             + 0.13 * grain(x, y, 1.25))
     e.contour(color("1E2410"), color("445018"))
@@ -459,6 +469,7 @@ def soul(e):
         eye = outline((x, 12.6), (x + 1.6, 10.6), (x + 4.4, 11.4), (x + 4.4, 15.4), (x + 2.4, 17.2), (x + 0.2, 15.6))
         e.fill(eye, color("3C1450"))
         e.fill(eye - moved(eye, 0, 1), color("230A32"))
+    e.stamp(11, 19, ("m.mm.m", "mmmmmm", ".mm.mm"), {"m": color("2E0E40")})
     e.contour(color("38154A"), color("6E3080"))
 
 
@@ -489,14 +500,19 @@ def magma(e):
     lava = hexes("9A1F1E D23A1E F4701A FBA82C FFE27A")
     cone = outline((10.6, 9, 1), (21.4, 9, 1), (23, 15), (26, 22), (30.4, 29.6, 1), (1.6, 29.6, 1), (6, 22), (9, 15))
     e.shade(cone, rock, lambda x, y: 0.90 - (x - (11 - (y - 9) * 0.45)) / (11 + (y - 9) * 0.88) * 0.80 + 0.13 * grain(x, y, 1.2))
-    for path, width, end in (([(14, 9), (12.6, 14), (14.6, 18), (12.4, 23), (12.8, 30)], 3.0, 4.4),
-                             ([(20, 9), (20.4, 13), (21.4, 16.4)], 2.4, 1.8)):
+    main, branch = [(16, 9), (15, 14), (17.4, 19), (16.4, 24), (18, 30)], [(15.6, 17), (11.4, 22.6), (10.4, 27)]
+    for path, width, end in ((main, 5.2, 5.6), ([(12.6, 9), (11.6, 13), (11.8, 16)], 2.8, 2.2), (branch, 3.2, 2.6),
+                             ([(20, 9), (21.2, 14)], 2.6, 2.0)):
         flow = stroke(path, width, end) & cone
-        e.fill(grown(flow) & cone, rock[0])
-        e.shade(flow, lava[1:4], lambda x, y: 1.05 - (y - 9) * 0.042 + 0.12 * grain(x, y))
+        e.fill(flow, lava[0])
+        e.fill(flow & moved(flow, -1, -1), lava[1])
+    for path, width in ((main, 3), (branch, 1.5)):
+        e.fill(stroke(path, width) & cone, lava[2])
+        e.fill(stroke(path, width * 0.45) & cone, lava[3])
     e.contour(color("171218"), color("3B343B"))
     pool = ellipse(16, 9.4, 6, 2.0)
-    burst = outline((11.4, 9.6), (10.6, 6.4), (12, 3.6, 1), (14, 6), (16.4, 1.6, 1), (18.2, 5.4), (21, 4, 1), (20.6, 9.6)) | pool
+    burst = outline((11.4, 9.6), (10.6, 6.4), (12, 3.6, 1), (14, 6), (16.4, 1.6, 1), (18.2, 5.4), (21, 4, 1),
+                    (20.6, 9.6)) | pool
     deep = depth(burst)
     e.shade(burst, lava, lambda x, y: 0.12 + deep[int(x), int(y)] * 0.17 + max(0, y - 5) * 0.045)
     e.contour(color("5A1218"), color("8A1C1C"), burst)
@@ -535,24 +551,20 @@ def mud(e):
 
 @aspect
 def blizzard(e):
-    """A heavy snow cloud, its flakes driven sideways."""
+    """A heavy snow cloud with the snow blown out from under it."""
     ramp = hexes("4A6488 6F90B0 9DBCD0 CADFE6 F2F8F4")
     dark, lit = color("22324F"), color("46628A")
-    for x, y, run, fall in ((12, 18, 4, 7), (19.4, 18, 5, 9), (26.6, 18, 4, 7)):
-        streak = stroke([(x, y), (x - run, y + fall)], 1.5, 1.5, curved=False)
-        e.shade(streak, ramp[2:], lambda px, py: (py - y) / fall)
-        e.contour(dark, lit, streak)
-    for left, top in ((1, 19), (11, 27), (27, 26)):
-        rows = (".w.", "wlw", ".w.")
-        flake = {(left + x, top + y) for y, row in enumerate(rows) for x, letter in enumerate(row) if letter != "."}
-        e.stamp(left, top, rows, {"w": ramp[4], "l": ramp[3]})
-        e.contour(dark, lit, flake)
-    puffs = [(7, 13, 4.8, 4.4), (25, 13.4, 4.8, 4.2), (20.4, 9.6, 6, 5.8), (12.4, 8, 6.4, 6), (16, 13.6, 7, 4.4)]
-    whole = set().union(*[ellipse(*puff) for puff in puffs]) & rect(0, 0, 32, 17)
+    puffs = [(7, 11, 4.8, 4.2), (25, 11.4, 4.8, 4), (20.4, 8, 6, 5.6), (12.4, 6.8, 6.4, 5.6), (16, 11.6, 7, 4.2)]
+    whole = set().union(*[ellipse(*puff) for puff in puffs]) & rect(0, 0, 32, 15)
     for cx, cy, rx, ry in puffs:
         e.shade(ellipse(cx, cy, rx, ry) & whole, ramp, lambda x, y: 0.66 - (x - cx) / rx * 0.22 - (y - cy) / ry * 0.30
-                - (y - 9) * 0.032 + 0.07 * grain(x, y, 1.3))
+                - (y - 7.4) * 0.036 + 0.07 * grain(x, y, 1.3))
     e.contour(dark, lit, whole)
+    large, small = ("..w..", "..w..", "wwlww", "..w..", "..w.."), (".w.", "wlw", ".w.")
+    for left, top, rows in ((4, 19, large), (21, 20, large), (13, 26, small), (15, 19, small), (1, 27, small), (28, 28, small)):
+        flake = {(left + x, top + y) for y, row in enumerate(rows) for x, letter in enumerate(row) if letter != "."}
+        e.stamp(left, top, rows, {"w": ramp[4], "l": ramp[2]})
+        e.contour(dark, lit, flake)
 
 
 @aspect
@@ -606,9 +618,9 @@ def tempest(e):
 
 @aspect
 def crystal(e):
-    """A cluster of cut shards standing in their rock."""
+    """A cluster of cut shards standing in broken rock."""
     deep, shade, mid, light, white = hexes("2A8F98 5AC4C6 A6F0E8 D6FFF8 FFFFFF")
-    rock = hexes("24404E 3E6472 6C96A0")
+    rock = hexes("2C3F52 45606F 678793 95B2B6")
     dark, lit = color("124650"), color("2A8F98")
 
     def shard(tip, foot, half, cap):
@@ -628,11 +640,16 @@ def crystal(e):
     shard((27.4, 9), (20.6, 27), 2.5, 4.4)
     shard((4.4, 9.4), (11.4, 27), 2.6, 4.4)
     shard((15.6, 2), (16, 27), 4.0, 6)
-    shard((22.6, 15.4), (20.4, 28), 2.1, 3.4)
-    shard((9, 17), (11.6, 28), 2.1, 3.4)
-    base = outline((4, 29.8, 1), (6, 26), (10, 25.4), (13, 26.8), (17, 25.2), (21, 26.4), (25, 25.6), (28, 29.8, 1))
-    e.relief(base, rock, 2.4, 0, 1)
-    e.contour(color("12222E"), color("24404E"), base)
+    # the rock: each piece a lit top over a front that turns away to the right
+    for corners, ridge in ((((2, 27.6), (4.6, 25), (9, 24.6), (12, 27), (12, 30.6), (3, 30.6)), 27),
+                           (((20, 27), (22.6, 24.4), (26.4, 25), (30, 28.4), (29.4, 30.6), (20, 30.6)), 27.2),
+                           (((8.4, 26), (11, 22.6), (16, 21.8), (20.6, 23), (23, 26.6), (21.6, 30.6), (10, 30.6)), 25)):
+        piece = polygon(*corners)
+        left, right = min(x for x, _ in piece), max(x for x, _ in piece)
+        middle = left + (right - left) * 0.56
+        e.shade(piece, rock, lambda x, y: (0.90 if y < ridge + (x - middle) * 0.12 else 0.60 if x < middle else 0.32)
+                + 0.12 * grain(x, y, 0.9) - max(0, y - 29) * 0.10)
+        e.contour(color("17212F"), color("34495A"), piece)
 
 
 @aspect
@@ -695,26 +712,30 @@ def eclipse(e):
 
 @aspect
 def prism(e):
-    """A cut glass prism taking in a ray and letting it out in colors."""
-    ramp = hexes("7B4A9C A06CC0 C493DC E2BDF0 F8E6FB")
-    dark, lit = color("3C2052"), color("6E4590")
-    ray = polygon((0.4, 17), (12, 12.6), (12, 15), (0.4, 19.4))
-    e.fill(ray, color("FBF3D0"))
-    e.fill(ray - moved(ray, 0, -1), color("DCC890"))
-    e.contour(dark, lit)
-    bands = hexes("CF4148 E88438 F0CC54 5CA868 467CC0")
-    fan = where(lambda x, y: x > 14 and 6 + (x - 14) * 0.36 < y < 11.5 + (x - 14) * 0.82 and x + (y - 16) * 0.42 < 30.6)
+    """A block of cut glass: a white ray goes in on the left and leaves on the right in its colors."""
+    ramp = hexes("70389C A766C8 D79BEA F2CDF9 FFF4FF")
+    dark, lit = color("3C1C58"), color("7A46A0")
+    ray = where(lambda x, y: x < 13 and abs(y - (19.6 - x * 0.36)) < 1.25)
+    e.fill(ray, color("FFFBE6"))
+    e.fill(ray - moved(ray, 0, -1), color("E9D79A"))
+    e.contour(color("8A6A3A"), color("A98648"), ray)
+    bands = hexes("D8434C F08A34 F7D04E 58B26A 4583CC")
+    fan = where(lambda x, y: x > 19 and 12.4 + (x - 20) * 0.10 < y < 15.6 + (x - 20) * 0.74)
     for x, y in fan:
-        top, bottom = 6 + (x + 0.5 - 14) * 0.36, 11.5 + (x + 0.5 - 14) * 0.82
+        top, bottom = 12.4 + (x + 0.5 - 20) * 0.10, 15.6 + (x + 0.5 - 20) * 0.74
         e.fill({(x, y)}, bands[max(0, min(4, int((y + 0.5 - top) / (bottom - top) * 5)))])
     e.contour(dark, lit, fan)
-    glass, foot = polygon((13, 2), (24.6, 28), (1.4, 28)), 24
+    glass = polygon((16, 3), (29, 28), (3, 28))
+    face = polygon((16, 10.4), (23.4, 24.6), (8.6, 24.6))
     e.erase(grown(glass) - glass)
-    e.fill(glass, ramp[2])
-    e.fill(glass & where(lambda x, y: x > 13 + (y - 5) * 0.27), ramp[1])
-    e.fill(glass & where(lambda x, y: x < 13 - (y - 5) * 0.27), ramp[4])
-    e.fill(glass & where(lambda x, y: 13 - (y - 5) * 0.27 <= x < 13 - (y - 9) * 0.13), ramp[3])
-    e.fill(glass & where(lambda x, y: y > foot and x > 13 - (y - 5) * 0.27 - (y - foot)), ramp[0])
+    e.fill(glass & where(lambda x, y: x < 16), ramp[3])
+    e.fill(glass & where(lambda x, y: x >= 16), ramp[1])
+    e.fill(glass & where(lambda x, y: y > 24.6 and y - 24.6 > (8.6 - x) * 0.61 and y - 24.6 > (x - 23.4) * 0.61), ramp[0])
+    e.fill(glass - moved(glass, 1, 0) - moved(glass, 0, 1), ramp[4])
+    e.fill(face, ramp[2])
+    e.fill(face & where(lambda x, y: x + y * 0.5 > 28.6), ramp[1])
+    e.fill(face & where(lambda x, y: 26.6 < x + y < 29.2), ramp[4])
+    e.fill(face & where(lambda x, y: 31 < x + y < 32.2), ramp[3])
     e.contour(dark, lit, glass)
 
 
