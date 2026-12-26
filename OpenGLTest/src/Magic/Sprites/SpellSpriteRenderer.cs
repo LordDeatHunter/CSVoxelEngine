@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Arcana;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 
 namespace VoxelEngine.Magic.Sprites;
 
 /// <summary>
-/// Draws the spell sprites (<see cref="SpellSprite"/>: a flying body, a stream's puffs, a landing, a shape's quads) as
-/// quads of the arcana effect strips, camera-facing unless the sprite gives its own edges, all frames of which are the layers of one texture array
-/// (<see cref="SpellStripSet"/>). Two calls a frame: the solid strips with alpha blending, back to front, and the
+/// Draws sprites (<see cref="SpellSprite"/>: a spell's flying body, a stream's puffs, a landing, a shape's quads, a
+/// sprite particle) as quads of a family of animated strips (<see cref="ISpriteStrips"/>: the arcana effect strips or the
+/// sprite particles'), camera-facing unless the sprite gives its own edges, all frames of which are the layers of one
+/// texture array. Two calls a frame: the solid strips with alpha blending, back to front, and the
 /// light ones additively into the color and glow buffers. Main thread only.
 /// </summary>
 public sealed class SpellSpriteRenderer : IDisposable
@@ -23,7 +23,7 @@ public sealed class SpellSpriteRenderer : IDisposable
 
     private readonly GL _gl;
     private readonly Shader _shader;
-    private readonly SpellStripSet _strips;
+    private readonly ISpriteStrips _strips;
     private readonly uint _vao;
     private readonly uint _vbo;
     private readonly uint _ebo;
@@ -34,10 +34,10 @@ public sealed class SpellSpriteRenderer : IDisposable
     private readonly (SpellSprite Sprite, int Layer, float Size)[] _picked = new (SpellSprite, int, float)[MaxSprites];
     private bool _disposed;
 
-    public SpellSpriteRenderer(GL gl)
+    public SpellSpriteRenderer(GL gl, ISpriteStrips strips)
     {
         _gl = gl;
-        _strips = new SpellStripSet(ArcanaRegistry.Catalog);
+        _strips = strips;
         _shader = new Shader(gl,
             FileUtils.ReadFile("assets/shaders/bubble-particle-vertex.glsl"),
             FileUtils.ReadFile("assets/shaders/spell-sprite-fragment.glsl"));
@@ -45,7 +45,7 @@ public sealed class SpellSpriteRenderer : IDisposable
         _shader.SetUniform("uSprite", 0);
         _texture = _strips.Layers.Count == 0
             ? 0
-            : TextureLoader.UploadArray(gl, _strips.Layers, SpellStripSet.FrameSize, SpellStripSet.FrameSize, srgb: true);
+            : TextureLoader.UploadArray(gl, _strips.Layers, SpriteStripLayers.FrameSize, SpriteStripLayers.FrameSize, srgb: true);
 
         var indices = new ushort[MaxSprites * 6];
         for (var i = 0; i < MaxSprites; i++)
@@ -87,7 +87,7 @@ public sealed class SpellSpriteRenderer : IDisposable
         foreach (var sprite in sprites)
         {
             if (count >= MaxSprites) break;
-            var strip = sprite.Impact ? _strips.Impact(sprite.Sprite) : _strips.Body(sprite.Sprite);
+            var strip = _strips.StripOf(sprite);
             if (strip.Additive != additive || strip.LayerAt(sprite.Age) is var layer && layer < 0) continue;
             // An end right at the camera (the staff in the first-person hand) never fills the view
             var distance = Vector3.Distance(sprite.Position, cameraPos);

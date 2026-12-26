@@ -1,0 +1,11 @@
+{
+  // A pale light over the altar: a dot, a plus, a ring.
+  "blend": "additive",
+  "life": [1.2, 2.0],
+  "speed": 0.12,
+  "rise": 0.35,
+  "sway": 0.15,
+  "alpha": 0.7,
+  "fadeIn": 0.15,
+  "fadeOut": 0.4
+}

@@ -5,6 +5,7 @@ using System.Numerics;
 using Silk.NET.Maths;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.Content.Arcana;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Effects.Surfaces;
@@ -13,6 +14,7 @@ using VoxelEngine.Graphics.Vulkan;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Footprints;
 using VoxelEngine.Particles.LavaStirs;
+using VoxelEngine.Particles.Sprites;
 using VoxelEngine.Magic.Beams;
 using VoxelEngine.Particles.Telegraphs;
 using VoxelEngine.Player;
@@ -218,6 +220,7 @@ public class RenderManager : IDisposable
     private SpellBeamRenderer? _spellBeams;
     private Effects.Tower.TowerBeamRenderer? _towerBeams;
     private Magic.Sprites.SpellSpriteRenderer? _spellSprites;
+    private Magic.Sprites.SpellSpriteRenderer? _spriteParticles;
 
     // Entity healthbars: one five-heart billboard row above every live slime.
     // Null until LoadResources builds it.
@@ -468,6 +471,7 @@ public class RenderManager : IDisposable
     internal SpellBeamRenderer? SpellBeams => _spellBeams;
     internal Effects.Tower.TowerBeamRenderer? TowerBeams => _towerBeams;
     internal Magic.Sprites.SpellSpriteRenderer? SpellSprites => _spellSprites;
+    internal Magic.Sprites.SpellSpriteRenderer? SpriteParticles => _spriteParticles;
     internal EntityHealthbarRenderer? Healthbars => _healthbars;
     internal DamageNumberRenderer? DamageNumbers => _damageNumbers;
     internal NameTagRenderer? NameTags => _nameTags;
@@ -696,7 +700,8 @@ public class RenderManager : IDisposable
         _groundMarks = new GroundMarkRenderer(gl);
         _spellBeams = new SpellBeamRenderer(gl);
         _towerBeams = new Effects.Tower.TowerBeamRenderer(gl);
-        _spellSprites = new Magic.Sprites.SpellSpriteRenderer(gl);
+        _spellSprites = new Magic.Sprites.SpellSpriteRenderer(gl, new Magic.Sprites.SpellStripSet(ArcanaRegistry.Catalog));
+        _spriteParticles = new Magic.Sprites.SpellSpriteRenderer(gl, new SpriteParticleStrips(SpriteParticleRegistry.All));
         _healthbars = new EntityHealthbarRenderer(gl);
 
         blockCubes = new BlockCubeCache(gl);
@@ -1382,6 +1387,7 @@ public class RenderManager : IDisposable
         _spellBeams?.Dispose();
         _towerBeams?.Dispose();
         _spellSprites?.Dispose();
+        _spriteParticles?.Dispose();
         _healthbars?.Dispose();
         _damageNumbers?.Dispose();
         _nameTags?.Dispose();

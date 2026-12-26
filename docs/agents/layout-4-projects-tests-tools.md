@@ -282,7 +282,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   empty server standing still: SharedBreakServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
-  Particles/                   # every particle system and the dust, splash and pop emitters, the heal aura (HealAuraTests)
+  Particles/                   # every particle system and the dust, splash and pop emitters, the heal aura (HealAuraTests);
+                               #   Sprites/: the sprite particles and a bow's full-draw shot
     Collapse/                  # a defeated tower's collapse show: its rule, thrown blocks burst and never write a cell
                                #   (TowerCollapseEffectsTests)
     LavaStirs/                 # a lava stir's weight, the store that ages the ones left behind, the packing and the
@@ -724,6 +725,7 @@ tools/                                # asset generators: models, animation clip
                                       #   and exports), pack-fields.py, and the packed gray fields vapor.png, flame.png
   generate-apple-tree-tiles.py        # placeholder apple_leaves (the sky oak's leaves with apples set in) and hanging_apple
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
+  generate-particle-sprites.py        # the sprite particles' strips (textures/particles): shots, altar ritual, motes; USER_TODO.md; --check, --sheet
   generate-papyrus-art.py             # placeholder papyrus plant tiles, papyrus, papyrus paper and waystone scroll icons; USER_TODO.md; --check
   generate-wooden-bucket-art.py       # placeholder wooden bucket icons, empty and full, recolored from the iron ones; USER_TODO.md; --check
   generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check

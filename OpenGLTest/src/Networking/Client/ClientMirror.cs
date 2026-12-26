@@ -20,6 +20,7 @@ using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Interaction;
+using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Climate;
@@ -492,6 +493,7 @@ internal sealed class ClientMirror
                     netEntity.Position, netEntity.Velocity, 0f, 1f, gravityScale: netEntity.Yaw)
                 {
                     Critical = (netEntity.Health & NetEntity.NetProjectileCritical) != 0,
+                    BowId = BowInHandsOf(netEntity.Ammo),
                 };
         }
 
@@ -502,6 +504,19 @@ internal sealed class ClientMirror
             _netProjectiles.Remove(id);
         _netProjectileList.Clear();
         _netProjectileList.AddRange(_netProjectiles.Values);
+    }
+
+    // The bow another player has in hand as its arrow is first heard of, for the look of the shot; 0 for a mob or none
+    private ushort BowInHandsOf(int playerId)
+    {
+        if (playerId == 0) return 0;
+        foreach (var remote in _remotePlayers)
+        {
+            if (remote.Id != playerId) continue;
+            if (ItemRegistry.TryGet(remote.HeldId)?.Bow != null) return remote.HeldId;
+            return ItemRegistry.TryGet(remote.OffhandId)?.Bow != null ? remote.OffhandId : (ushort)0;
+        }
+        return 0;
     }
 
     /// <summary>Flies the mirrored projectiles on along their velocity (and gravity) between snapshots; one that strikes a

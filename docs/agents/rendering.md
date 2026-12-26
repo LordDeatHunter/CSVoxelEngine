@@ -335,12 +335,29 @@ without a read) runs `CaveBiomes.At` over `IWorldSource.GetColumn` in `LocalPlay
 rides the end of `PlayerStatus` (protocol 28), which a client mirrors (`ClientMirror.ApplyNetworkCaveBiome`
 -> `LocalPlayer.MirrorCaveBiome`). `Classify` already gives plain above the surface, inside the echo cover, in
 hell and in the sky, so the atmosphere is zero there. Each biome also drifts motes around the eye
-(`CaveClimate.Motes`, `AmbientEffects.UpdateCaveMotes` on the campfire `FireParticleSystem`: embers in the
-magma deep, sparks in crystal and fungal caves, steam in a frozen echo, smoke dust in a desert echo; paced by a
+(`CaveClimate.Motes`, a `ParticleLook` each, `AmbientEffects.UpdateCaveMotes`: embers in the magma deep, the sprite
+particles `crystal_mote` and `fungal_spore` in crystal and fungal caves, steam in a frozen echo, smoke dust in a desert echo; paced by a
 debt and capped at `ParticleConfig.CaveMoteMaxPerFrame`, singleplayer and a client, never a server).
 `CaveClimateTests`, `EyeCaveBiomeProbeTests`, `ServerPlayerCaveBiomeTests`, the cave byte in
 `NetworkProtocolTests`; `visual-examples/cave-biomes.json` (`VOXEL_TIME=147`, each biome's fog and motes, with its
 mob idle in the three sub-biomes).
+
+**Sprite particles.** An effect that is not fire, smoke or dust is drawn from its own animated strip, never as a soft
+colored dot. A kind is data: `assets/textures/particles/<name>.png` (square frames of 8, 16, 32 or 64 texels side by side, at
+the world's 32 texels a block) and `assets/data/particles/<name>.json` (`SpriteParticleDefinition`: `blend` `solid` or
+`additive`, `life` `[least, most]`, `loop` with `secondsPerFrame` or a strip played once over the life, `speed`, `rise`,
+`gravity`, `drag`, `sway`, `wind`, `alpha`, `fadeIn`, `fadeOut`, `along` for a quad that points where it flies, `lit` for
+matter the dark dims, `tints`), read by `SpriteParticleRegistry` before the items and effects, which refuses a bad one by
+file. `SpriteParticleSystem` (`Particles/Sprites/`, owned by `AmbientEffects.Sprites`) keeps the live ones (`Puff`, `Throw`,
+`Lay` flat in the world, `Draw` in along a `SpiralPath`) and the ones an effect holds up for a single frame (`Show`): at most
+`ParticleConfig.SpriteParticleMax` (384) and `SpriteParticleHeldMax` (128). They are drawn by a second `SpellSpriteRenderer`
+over their own strips (`ISpriteStrips`: `SpriteParticleStrips` beside the spells' `SpellStripSet`), two draw calls a frame, so
+there is no shader or Vulkan entry of their own; all strips are one array of about 210 64x64 layers (3.5 MB). Content names a
+fire particle kind or a sprite particle alike (`ParticleLook`, `ParticleEmitter`): a status effect's `particle`, an item's
+`flightTrail`, a cave biome's motes. The art is `tools/generate-particle-sprites.py`. Users: a bow's full-draw shot
+(`ChargedShotTrails`, look per bow in `bow.fullDraw`, about 50 sprites alive a shot), the tower altar (`AltarRitualEffects`,
+see `tower-and-bosses.md`), cave motes, `iron_skin`, `static_charge` and the drift seed. `SpriteParticleTests`,
+`ChargedShotTrailsTests`; `visual-examples/charged-shots.json`.
 
 **Surface biome atmosphere.** Each surface biome has its own air (`SurfaceClimate`, `Effects/Sky/`, GL-free; one
 `SurfaceAtmosphere` per biome in `AtmosphereConfig`): a sky hue its zenith and horizon move toward at their own

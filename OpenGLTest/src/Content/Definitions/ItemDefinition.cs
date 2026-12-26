@@ -59,8 +59,8 @@ public sealed class ItemDefinition
     /// <summary>Multiplier on the launch speed of a thrown copy (omitted: 1, the shared throw speed). Needs <see cref="ThrowDamage"/>.</summary>
     public float? ThrowSpeedScale { get; set; }
 
-    /// <summary>The fire particles a flying copy of this item sheds along its path and bursts into where it ends
-    /// (a fire wisp's firebolt): <c>FireParticleKind</c> names, each once. Omitted for none.</summary>
+    /// <summary>The particles a flying copy of this item sheds along its path and bursts into where it ends (a fire wisp's
+    /// firebolt): fire particle kinds or sprite particles of <c>data/particles</c>, each once. Omitted for none.</summary>
     public string[]? FlightTrail { get; set; }
 
     /// <summary>The status effect a mob's missile of this item is made of (<c>burning</c>: a magma bolt, a firebolt). Sent
@@ -139,6 +139,20 @@ public sealed class ItemDefinition
         public BowPinDefinition? Pin { get; set; }
         public BowStringDefinition? String { get; set; }
         public BowWebsDefinition? Webs { get; set; }
+        public BowFullDrawDefinition? FullDraw { get; set; }
+    }
+
+    /// <summary>A bow's <c>fullDraw</c>: the sprite particles (<c>data/particles</c>) its full-draw shot leaves, each the
+    /// parted air's when absent, and whether <c>burst</c> and <c>chips</c> are <c>tinted</c> by what was shot
+    /// (<see cref="VoxelEngine.Items.ShotLook"/>).</summary>
+    public sealed class BowFullDrawDefinition
+    {
+        public string? Streak { get; set; }
+        public string? Curl { get; set; }
+        public string? Flash { get; set; }
+        public string? Burst { get; set; }
+        public string? Chips { get; set; }
+        public bool? Tinted { get; set; }
     }
 
     /// <summary>A volley bow's <c>pin</c>: the status <c>effect</c> two arrows of one full draw put on the mob they both

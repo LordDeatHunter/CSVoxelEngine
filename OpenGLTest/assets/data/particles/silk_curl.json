@@ -1,0 +1,12 @@
+{
+  // A loose end of silk drifting off a webshot arrow.
+  "blend": "solid",
+  "life": [0.5, 0.8],
+  "speed": 0.2,
+  "gravity": 0.8,
+  "drag": 2,
+  "sway": 0.3,
+  "alpha": 0.75,
+  "fadeOut": 0.4,
+  "lit": true
+}

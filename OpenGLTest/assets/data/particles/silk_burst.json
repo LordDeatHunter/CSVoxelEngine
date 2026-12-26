@@ -1,0 +1,8 @@
+{
+  // A webshot arrow's hit: threads whipping out.
+  "blend": "solid",
+  "life": [0.36, 0.44],
+  "alpha": 0.85,
+  "fadeOut": 0.35,
+  "lit": true
+}

@@ -1,0 +1,8 @@
+{
+  // An antler bow's hit: leaves thrown out of a green flash.
+  "blend": "solid",
+  "life": [0.4, 0.48],
+  "alpha": 0.9,
+  "fadeOut": 0.3,
+  "lit": true
+}

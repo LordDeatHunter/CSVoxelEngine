@@ -97,13 +97,13 @@ internal static class StatusEffectLoader
             tint = ColorSpace.SrgbToLinear(new Vector3(color[0], color[1], color[2]) / 255f);
         }
 
-        FireParticleKind? particle = null;
+        ParticleLook? particle = null;
         if (definition.Particle != null)
         {
-            if (!FireParticleKinds.TryParse(definition.Particle, out var kind))
+            if (!ParticleLook.TryParse(definition.Particle, out var look))
                 throw new InvalidOperationException(
-                    $"Status effect '{path}' has particle '{definition.Particle}'; expected one of {string.Join(", ", FireParticleKinds.Names)}.");
-            particle = kind;
+                    $"Status effect '{path}' has particle '{definition.Particle}'; expected one of {ParticleLook.KnownNames}.");
+            particle = look;
         }
 
         if (definition.Icon != null

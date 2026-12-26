@@ -1,0 +1,9 @@
+{
+  // A green shoot along an antler bow's arrow that sheds its buds.
+  "blend": "solid",
+  "life": [0.24, 0.32],
+  "alpha": 0.7,
+  "fadeOut": 0.5,
+  "along": true,
+  "lit": true
+}

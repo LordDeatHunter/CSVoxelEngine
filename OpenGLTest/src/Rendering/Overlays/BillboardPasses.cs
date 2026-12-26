@@ -193,10 +193,18 @@ internal sealed class BillboardPasses
     /// when <paramref name="additive"/> is false, the light ones (which glow) when it is true; over whatever stands in
     /// front when <paramref name="throughWalls"/>.</summary>
     internal void RenderSpellSprites(Camera camera, IReadOnlyList<Magic.Sprites.SpellSprite> sprites, bool additive,
-        bool throughWalls = false)
+        bool throughWalls = false) => RenderSprites(_owner.SpellSprites, camera, sprites, additive, throughWalls);
+
+    /// <summary>Draws the sprite particles (<see cref="Particles.Sprites.SpriteParticleSystem"/>) with the same renderer over
+    /// their own strips: matter when <paramref name="additive"/> is false, light (which glows) when it is true.</summary>
+    internal void RenderSpriteParticles(Camera camera, IReadOnlyList<Magic.Sprites.SpellSprite> sprites, bool additive) =>
+        RenderSprites(_owner.SpriteParticles, camera, sprites, additive, throughWalls: false);
+
+    private void RenderSprites(Magic.Sprites.SpellSpriteRenderer? renderer, Camera camera,
+        IReadOnlyList<Magic.Sprites.SpellSprite> sprites, bool additive, bool throughWalls)
     {
-        if (camera == null || sprites.Count == 0 || _owner.SpellSprites == null) return;
-        _owner.SpellSprites.Render(sprites, additive, camera.GetViewProjection(), camera.RenderEye, camera.ViewDirection,
+        if (camera == null || sprites.Count == 0 || renderer == null) return;
+        renderer.Render(sprites, additive, camera.GetViewProjection(), camera.RenderEye, camera.ViewDirection,
             Lighting.FogColor, Lighting.FogNear, Lighting.FogFar, throughWalls);
         // The sprite renderer binds its own array to unit 0
         Units.InvalidateTextureUnits();

@@ -21,6 +21,7 @@ using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Entities;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
+using VoxelEngine.Particles.Sprites;
 using VoxelEngine.Saves;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Trees;
@@ -159,6 +160,8 @@ public static class ContentRegistry
         foreach (var (name, _) in itemFiles)
             ItemIds[name] = (ushort)nextId++;
 
+        // The items and the status effects name them
+        SpriteParticleRegistry.Load(assetsRoot);
         ItemLoader.LoadItems(itemFiles);
         LootTableCompiler.LoadLootTables(Path.Combine(assetsRoot, "data", "loot"));
         BlockFamilyExpander.ResolveLoot(families);

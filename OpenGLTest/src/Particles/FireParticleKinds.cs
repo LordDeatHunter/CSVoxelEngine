@@ -3,7 +3,7 @@ using System;
 namespace VoxelEngine.Particles;
 
 /// <summary>The JSON names of the <see cref="FireParticleKind"/>s: a status effect's <c>particle</c> and an item's
-/// <c>flightTrail</c> name a kind through here. GL-free.</summary>
+/// <c>flightTrail</c> name a kind through <see cref="ParticleLook"/>, which asks here first. GL-free.</summary>
 public static class FireParticleKinds
 {
     /// <summary>Every kind's name, in enum order.</summary>

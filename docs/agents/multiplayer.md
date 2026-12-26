@@ -1264,7 +1264,9 @@ the server notes `BreakStart` as `NetPlayerAction.MineStart` and `BreakComplete`
 through `ThrowAction.ShootFor` (the bow, the ammo and the charge judged there; the charge itself is taken from the client
 like a throw's) and shows the others as `NetPlayerAction.BowRelease` (0 charge: `BowLowered`, the draw put down unshot);
 the client's own arrow is a cosmetic copy dropped on a refusal like a throw's, and every projectile entry carries its
-gravity share in the yaw field and the critical flag in the health field, so the copies arc and spark alike; a webshot
+gravity share in the yaw field and the critical flag in the health field, so the copies arc alike and a full-draw one flies in its bow's look
+(`ShotLook`; the bow is not sent: `ClientMirror.BowInHandsOf` reads it off the shooter's hands on the player list as the arrow
+first appears, and a shooter this client does not know gets the plain look); a webshot
 arrow's temporary webs are server cells like any other (their state byte their life), which each client draws spreading
 open as the cell arrives (`TempWebs.NoteCell`); a third-person placement may land on a
 face other than the one the client predicted (any face of the hit cell turned toward the eye is

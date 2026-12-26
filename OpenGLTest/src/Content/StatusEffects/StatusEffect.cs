@@ -15,7 +15,7 @@ public sealed class StatusEffect
 
     internal StatusEffect(byte id, string name, string displayName, float durationSeconds, float tickSeconds,
         float damageShare, float moveFactor, float attackFactor, StatusEffectBlockAction blockActions,
-        Vector3? tintLinear, FireParticleKind? particle, string? iconPath, string? deathMessage, bool fallImmune,
+        Vector3? tintLinear, ParticleLook? particle, string? iconPath, string? deathMessage, bool fallImmune,
         StatusEffectWard? ward = null)
     {
         Ward = ward ?? StatusEffectWard.None;
@@ -78,7 +78,7 @@ public sealed class StatusEffect
     public float TintStrength => Harms ? StatusEffectConfig.MobTintStrength : StatusEffectConfig.BoonTintStrength;
 
     /// <summary>The particle an affected mob gives off, or null for none.</summary>
-    public FireParticleKind? Particle { get; }
+    public ParticleLook? Particle { get; }
 
     /// <summary>The HUD icon texture path, or null for none.</summary>
     public string? IconPath { get; }

@@ -13,10 +13,6 @@ public enum FireParticleKind : byte
     /// lighter, quicker to rise and swell, and shorter lived.</summary>
     Steam,
 
-    /// <summary>A bright, warm mote (a crystal or fungal cave's air, a ritual altar): drawn like smoke but small,
-    /// quick to rise and brief.</summary>
-    Spark,
-
     /// <summary>A free flame that rises and shrinks along a projectile trail.</summary>
     Flame,
 
@@ -70,7 +66,6 @@ public sealed class FireParticle
     {
         FireParticleKind.Ember => 1f - MathUtils.Clamp01(_age / _lifetime),
         FireParticleKind.Steam => JuiceConfig.SteamAlpha * (1f - MathUtils.Clamp01(_age / _lifetime)),
-        FireParticleKind.Spark => 0.9f * (1f - MathUtils.Clamp01(_age / _lifetime)),
         FireParticleKind.Flame => 0.96f * (1f - MathUtils.Clamp01(_age / _lifetime) * MathUtils.Clamp01(_age / _lifetime)),
         // Swells in over its first tenth, so a puff never pops into the cloud, then fades out
         FireParticleKind.Miasma => ParticleConfig.MiasmaAlpha * MathUtils.Clamp01(_age / (0.1f * _lifetime))
@@ -96,7 +91,6 @@ public sealed class FireParticle
     {
         FireParticleKind.Ember => EmberColor(_age / _lifetime),
         FireParticleKind.Steam => ((byte)236, (byte)238, (byte)242),
-        FireParticleKind.Spark => ((byte)255, (byte)238, (byte)170),
         FireParticleKind.Flame => ((byte)255, (byte)255, (byte)255),
         FireParticleKind.Miasma => ((byte)150, (byte)70, (byte)190),
         FireParticleKind.Pollen => ((byte)246, (byte)236, (byte)160),
@@ -171,7 +165,7 @@ public sealed class FireParticle
     private float _swayAmp;
 
     /// <param name="position">Spawn point, in world blocks.</param>
-    /// <param name="kind">Ember, smoke, steam or spark.</param>
+    /// <param name="kind">Which kind it is.</param>
     /// <param name="random">Randomness source; <see cref="Random.Shared"/> when null.</param>
     /// <param name="scale">Shrinks (or grows) the whole particle: its size, growth, lifetime, speed and
     /// sway all scale by it, so a torch's flame (a small scale) is a short, tight flicker over its head
@@ -222,16 +216,6 @@ public sealed class FireParticle
                 (rng.NextSingle() * 2f - 1f) * 0.3f);
             Size = JuiceConfig.SteamSize * (0.8f + 0.4f * rng.NextSingle());
             _grow = JuiceConfig.SteamGrow;
-        }
-        else if (kind == FireParticleKind.Spark)
-        {
-            _lifetime = JuiceConfig.SparkLifetime * (0.7f + 0.6f * rng.NextSingle());
-            _velocity = new Vector3(
-                (rng.NextSingle() * 2f - 1f) * 0.4f,
-                JuiceConfig.SparkRise * (0.8f + 0.4f * rng.NextSingle()),
-                (rng.NextSingle() * 2f - 1f) * 0.4f);
-            Size = JuiceConfig.SparkSize * (0.8f + 0.4f * rng.NextSingle());
-            _grow = 0f;
         }
         else if (kind == FireParticleKind.Glint)
         {

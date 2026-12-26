@@ -1,0 +1,12 @@
+{
+  // A soul called to the altar, or let go by it.
+  "blend": "additive",
+  "loop": true,
+  "secondsPerFrame": 0.07,
+  "life": [0.9, 1.4],
+  "drag": 0.8,
+  "alpha": 0.75,
+  "fadeIn": 0.25,
+  "fadeOut": 0.25,
+  "along": true
+}

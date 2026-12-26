@@ -1,0 +1,9 @@
+{
+  // Two threads wound about a webshot arrow's path that slacken and part.
+  "blend": "solid",
+  "life": [0.26, 0.34],
+  "alpha": 0.7,
+  "fadeOut": 0.5,
+  "along": true,
+  "lit": true
+}

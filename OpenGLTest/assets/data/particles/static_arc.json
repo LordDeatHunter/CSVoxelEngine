@@ -1,0 +1,8 @@
+{
+  // A crackle over a statically charged body.
+  "blend": "additive",
+  "life": [0.16, 0.26],
+  "speed": 0.3,
+  "alpha": 0.85,
+  "fadeOut": 0.2
+}

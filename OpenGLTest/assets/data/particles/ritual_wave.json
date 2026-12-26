@@ -1,0 +1,7 @@
+{
+  // A block of the wave behind that ring, running on over the roof.
+  "blend": "additive",
+  "life": [0.75, 0.95],
+  "drag": 1.6,
+  "fadeOut": 0.5
+}

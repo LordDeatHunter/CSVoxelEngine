@@ -6,6 +6,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Data;
 using VoxelEngine.Items;
+using VoxelEngine.Particles.Sprites;
 
 namespace VoxelEngine.Content;
 
@@ -61,12 +62,27 @@ internal static class BowParser
             Arrows = arrows,
             Spread = ParseSpread(bow.Spread, arrows, path),
             Pin = ParsePin(bow.Pin, arrows, path),
+            FullDraw = ParseFullDraw(bow.FullDraw, path),
         };
         return line.Grip == null ? profile : profile with { Grip = Texel(line.Grip, width, height, "bow.string.grip", path) };
     }
 
     // The most arrows one draw may shoot
     private const int MaxArrows = 5;
+
+    // Each particle a kind of data/particles (loaded before the items), the parted air's when the bow names none
+    private static ShotLook ParseFullDraw(ItemDefinition.BowFullDrawDefinition? look, string path)
+    {
+        var air = ShotLook.Air;
+        if (look == null) return air;
+        return new ShotLook(Named(look.Streak, air.Streak), Named(look.Curl, air.Curl), Named(look.Flash, air.Flash),
+            Named(look.Burst, air.Burst), Named(look.Chips, air.Chips), look.Tinted ?? false);
+
+        string Named(string? name, string otherwise) => name == null
+            ? otherwise
+            : SpriteParticleRegistry.TryGet(name)?.Name ?? throw new InvalidOperationException(
+                $"Item '{path}' has bow.fullDraw particle '{name}', which is not one of data/particles.");
+    }
 
     private static float ParseSpread(float? spread, int arrows, string path)
     {

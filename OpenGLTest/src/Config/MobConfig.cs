@@ -955,10 +955,8 @@ public static class MobConfig
     public const float SkeletonKingLeaveRadiusBlocks = 64f;
     /// <summary>The boss bar shows while the viewer is within this many blocks of the king.</summary>
     public const float SkeletonKingBossBarRangeBlocks = 48f;
-    /// <summary>The ritual's sparks and shake show within this many blocks of the altar.</summary>
+    /// <summary>How far from the altar, in blocks, its show is played and the ritual's shake is felt.</summary>
     public const float SkeletonKingRitualEffectRangeBlocks = 64f;
-    /// <summary>Sparks per second off an altar while its ritual runs.</summary>
-    public const float SkeletonKingRitualSparksPerSecond = 30f;
     /// <summary>Seconds between the ritual's small camera rumbles (a first guess).</summary>
     public const float SkeletonKingRitualShakePulseSeconds = 0.6f;
     /// <summary>Trauma of one ritual rumble within <see cref="SkeletonKingRitualShakeNearBlocks"/> of the altar, falling

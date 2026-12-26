@@ -42,6 +42,9 @@ public sealed record BowProfile(
     /// <summary>What two arrows of one full draw in the same mob do to it, or null for nothing.</summary>
     public VolleyPin? Pin { get; init; }
 
+    /// <summary>What its full-draw shot leaves in the air.</summary>
+    public ShotLook FullDraw { get; init; } = ShotLook.Air;
+
     /// <summary>How far off the aim line, to the right in blocks, arrow <paramref name="index"/> of
     /// <paramref name="arrows"/> flies when neighbors are <paramref name="spacing"/> apart.</summary>
     public static float OffsetOf(int index, int arrows, float spacing) => (index - (arrows - 1) * 0.5f) * spacing;

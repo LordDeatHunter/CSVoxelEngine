@@ -1,0 +1,11 @@
+{
+  // A tumbling chip of stone. Drawn in grays, so a slingshot's or a tablet's own stone can tint it.
+  "blend": "solid",
+  "life": [0.45, 0.8],
+  "speed": 1.2,
+  "gravity": 12,
+  "drag": 0.6,
+  "alpha": 1,
+  "fadeOut": 0.15,
+  "lit": true
+}

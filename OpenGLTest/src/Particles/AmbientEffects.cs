@@ -7,6 +7,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
+using VoxelEngine.Effects.Tower;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
@@ -14,6 +15,7 @@ using VoxelEngine.Juice;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Particles.LavaStirs;
+using VoxelEngine.Particles.Sprites;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Weather;
@@ -26,7 +28,8 @@ namespace VoxelEngine.Particles;
 /// <summary>
 /// The world's ambient effects: the burning cells the fire particles and the warm point lights
 /// share (<see cref="FireCells"/>), steam off hardening lava and hot springs, the embers over
-/// lava vents, the torch flames, the particles of the mobs' status effects, the corpse blooms' miasma, the cave biome motes, the local player's
+/// lava vents, the torch flames, the particles of the mobs' status effects, the corpse blooms' miasma, the cave biome motes, the full-draw
+/// shots and tower altars drawn with sprite particles (<see cref="Sprites"/>), the local player's
 /// bubbles, the water splashes of every body and the camera shake of a blast. Never gameplay: nothing here changes the simulation. The fire-cell
 /// and lava-vent gathers run on a headless server too, while the splashes, bubbles and torch flames
 /// skip it. Owned by <see cref="World"/>, which keeps the particle systems it feeds and draws them;
@@ -51,6 +54,10 @@ internal sealed class AmbientEffects
     private readonly KilnManager _kilns;
     private readonly FurnaceEffects _furnaces;
     private readonly ProjectileTrails _trails;
+    private readonly ChargedShotTrails _shots;
+    private readonly ParticleEmitter _emitter;
+    // The roof altars' wait, ritual and arrival; null on a headless server
+    private readonly AltarRitualEffects? _ritual;
     private readonly GoblinManager? _goblins;
     // The Magma Elemental's smash and its boulders; null on a headless server
     private readonly VolcanoBossEffects? _volcano;
@@ -91,7 +98,11 @@ internal sealed class AmbientEffects
         _goblins = goblins;
         _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries, world.CharcoalPiles);
         _blockFires = new BlockFireEffects(fire, world.Fires);
-        _trails = new ProjectileTrails(fire);
+        Sprites = new SpriteParticleSystem { BrightnessAt = SpriteBrightness };
+        _emitter = new ParticleEmitter(fire, Sprites);
+        _trails = new ProjectileTrails(_emitter);
+        _shots = new ChargedShotTrails(Sprites);
+        if (!serverMode) _ritual = new AltarRitualEffects(world, Sprites);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
         if (!serverMode) _raptors = new RaptorEffects(debris);
@@ -99,6 +110,20 @@ internal sealed class AmbientEffects
         if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
         if (!serverMode) _scalds = new WaterScaldEffects(world, chunkManager, fire);
+    }
+
+    /// <summary>The sprite particles of every effect here, drawn by <see cref="Rendering.WorldRenderer"/>.</summary>
+    internal SpriteParticleSystem Sprites { get; }
+
+    /// <summary>Moves the sprite particles on; run before the effects that put up this frame's. Never on a server.</summary>
+    internal void UpdateSprites(float deltaTime) => Sprites.Update(deltaTime, Wind.Direction(_world.LightingTime));
+
+    // The light a chip or a wisp of air shows by: the sky's by the hour, or the blocks'
+    private float SpriteBrightness(Vector3 at)
+    {
+        var light = EntityLight.Sample(_chunkManager, at);
+        var day = MathUtils.Lerp(ParticleConfig.SpriteNightSky, 1f, 1f - DayCycle.NightFactor(_world.LightingTime));
+        return MathUtils.Lerp(ParticleConfig.SpriteDarkBrightness, 1f, MathF.Max(light.Sun * day, light.Block));
     }
 
     /// <summary>Burning stations feed both hearth particles and warm point lights.</summary>
@@ -134,6 +159,7 @@ internal sealed class AmbientEffects
             _blockFires.AppendLights(_lightCells);
             _world.GardenEffects?.AppendLights(_lightCells);
             _world.DomeEffects?.AppendLights(_lightCells);
+            _ritual?.AppendLights(_lightCells);
             foreach (var point in _goblinTorches) _lightCells.Add(FireLight.Warm(point - FireParticleSystem.SpawnOffset));
             // A glowing spell's motes light the cells around them while they last, on every side that draws them
             foreach (var body in _world.Circles.Board.Views)
@@ -310,7 +336,7 @@ internal sealed class AmbientEffects
                 if ((mask & (1u << id)) == 0) continue;
                 if (StatusEffectRegistry.ById(id)?.Particle is not { } kind) continue;
                 if (Random.Shared.NextSingle() >= chance) continue;
-                _fire.Puff(at, 1, size, kind);
+                _emitter.Puff(kind, at, 1, size);
             }
         }
     }
@@ -369,7 +395,7 @@ internal sealed class AmbientEffects
 
     /// <summary>
     /// The drifting motes of the cave biome at the eye (CB-3, <see cref="CaveClimate.Motes"/>: embers in the
-    /// magma deep, sparks in crystal and fungal caves, steam glints in a frozen echo, dust in a desert one):
+    /// magma deep, drifting splinters of light in a crystal cave, spores in a fungal one, steam glints in a frozen echo, dust in a desert one):
     /// at the biome's rate, owed across frames so the rate is independent of the frame rate and capped at
     /// <see cref="ParticleConfig.CaveMoteMaxPerFrame"/>, each at a random open cell within
     /// <see cref="ParticleConfig.CaveMoteRadius"/> of the eye (a point inside a solid block is tried again up to
@@ -401,9 +427,9 @@ internal sealed class AmbientEffects
         EmitMotes(deltaTime, kind, rate, ref _surfaceMoteDebt, openAirOnly: true);
     }
 
-    // Puffs the motes owed at `rate` a second on the campfire particles, each at a random open cell within
+    // Puffs the motes owed at `rate` a second, each at a random open cell within
     // CaveMoteRadius of the eye (in the open air over its column when asked); the debt carries what is not yet owed
-    private void EmitMotes(float deltaTime, FireParticleKind? kind, float rate, ref float debt, bool openAirOnly)
+    private void EmitMotes(float deltaTime, ParticleLook? kind, float rate, ref float debt, bool openAirOnly)
     {
         if (kind is not { } moteKind)
         {
@@ -432,7 +458,7 @@ internal sealed class AmbientEffects
                 var block = _chunkManager.GetBlockGlobal(px, py, pz);
                 if (BlockType.IsSolid(block)) continue;
                 if (openAirOnly && !InOpenAir(px, py, pz)) continue;
-                _fire.Puff(point, 1, ParticleConfig.CaveMoteSpread, moteKind);
+                _emitter.Puff(moteKind, point, 1, ParticleConfig.CaveMoteSpread);
                 break;
             }
         }
@@ -446,18 +472,13 @@ internal sealed class AmbientEffects
         return y > column.Heights[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)];
     }
 
-    // The altar tops of the towers whose ritual runs this frame (UpdateRitualEffects), and its two clocks
-    private readonly List<Vector3> _ritualAltars = [];
-    private float _ritualSparkDebt;
-    private float _ritualShakeClock;
-
     /// <summary>The ground the bosses' blows heave (<see cref="UpdateBossEffects"/>), drawn by the entity pass.</summary>
     internal GroundHeave Heave { get; } = new();
 
     /// <summary>
     /// The bosses' shows: the Magma Elemental's fight (<see cref="VolcanoBossEffects"/>), the garden bosses'
     /// (<see cref="GardenBossEffects"/>), the forest ents' (<see cref="EntEffects"/>) and the Skeleton
-    /// King's, the altar ritual's (<see cref="UpdateRitualEffects"/>) and each slam's, whose club,
+    /// King's, the altar ritual's (<see cref="AltarRitualEffects"/>) and each slam's, whose club,
     /// landed within <see cref="JuiceConfig.SlamHeaveEffectRangeBlocks"/> of the eye on the authoritative world or a
     /// client's mirror (<see cref="SkeletonKing.TryTakeSlamLanded"/>), heaves the ground round the strike
     /// (<see cref="GroundHeave"/>) and jolts the camera by its distance. Cosmetic: singleplayer and a client, never a
@@ -467,7 +488,7 @@ internal sealed class AmbientEffects
     {
         if (_serverMode || deltaTime <= 0f)
             return;
-        UpdateRitualEffects(deltaTime);
+        _ritual?.Update(deltaTime);
 
         var eye = Camera.RenderEye;
         LavaStirs.Begin();
@@ -517,49 +538,6 @@ internal sealed class AmbientEffects
     }
 
     private float _kingChipDebt;
-
-    /// <summary>
-    /// The altar ritual's show: every tower altar whose ritual runs (<see cref="Simulation.Tower.TowerManager.RitualAltars"/>,
-    /// on the authoritative world or a client's mirrored records) within
-    /// <see cref="MobConfig.SkeletonKingRitualEffectRangeBlocks"/> of the eye throws sparks off its top at
-    /// <see cref="MobConfig.SkeletonKingRitualSparksPerSecond"/> on the campfire particle instance, and the nearest one
-    /// rumbles the camera every <see cref="MobConfig.SkeletonKingRitualShakePulseSeconds"/>, by its distance
-    /// (<see cref="ShakeFalloff"/>).
-    /// </summary>
-    private void UpdateRitualEffects(float deltaTime)
-    {
-        _ritualAltars.Clear();
-        _world.Towers.RitualAltars(_ritualAltars);
-        if (_ritualAltars.Count == 0)
-        {
-            _ritualSparkDebt = 0f;
-            _ritualShakeClock = 0f;
-            return;
-        }
-
-        var eye = Camera.RenderEye;
-        const float reach = MobConfig.SkeletonKingRitualEffectRangeBlocks * MobConfig.SkeletonKingRitualEffectRangeBlocks;
-        _ritualSparkDebt += MobConfig.SkeletonKingRitualSparksPerSecond * deltaTime;
-        var sparks = (int)_ritualSparkDebt;
-        _ritualSparkDebt -= sparks;
-        var nearest = float.MaxValue;
-        for (var i = 0; i < _ritualAltars.Count; i++)
-        {
-            var top = _ritualAltars[i];
-            var d2 = Vector3.DistanceSquared(top, eye);
-            if (d2 > reach) continue;
-            nearest = Math.Min(nearest, d2);
-            if (sparks > 0)
-                _fire.Puff(top, sparks, 0.8f, FireParticleKind.Spark);
-        }
-
-        _ritualShakeClock += deltaTime;
-        if (_ritualShakeClock < MobConfig.SkeletonKingRitualShakePulseSeconds || nearest == float.MaxValue) return;
-        _ritualShakeClock = 0f;
-        Camera.AddShake(ShakeFalloff.Trauma(MobConfig.SkeletonKingRitualShakeStrength,
-            MobConfig.SkeletonKingRitualShakeNearBlocks, MobConfig.SkeletonKingRitualEffectRangeBlocks,
-            MathF.Sqrt(nearest)));
-    }
 
     /// <summary>Shakes the local camera for a TNT blast at <paramref name="center"/>, by its distance
     /// (<see cref="ShakeFalloff"/>). Cosmetic: singleplayer and a client.</summary>
@@ -645,10 +623,13 @@ internal sealed class AmbientEffects
     }
 
     /// <summary>The trails and end bursts of the projectiles that leave any (<see cref="ProjectileTrails"/>: a fire
-    /// wisp's firebolt), the local ones and a client's mirrored ones alike. Cosmetic: never on a server.</summary>
+    /// wisp's firebolt; <see cref="ChargedShotTrails"/>: a bow's full-draw shot), the local ones and a client's mirrored
+    /// ones alike. Cosmetic: never on a server.</summary>
     internal void UpdateProjectileTrails(float deltaTime)
     {
-        if (!_serverMode) _trails.Update(deltaTime, _projectiles, Camera.RenderEye);
+        if (_serverMode) return;
+        _trails.Update(deltaTime, _projectiles, Camera.RenderEye);
+        _shots.Update(_projectiles, Camera.RenderEye);
     }
 
     /// <summary>

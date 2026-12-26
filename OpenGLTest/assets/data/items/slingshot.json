@@ -13,4 +13,6 @@
                           "item/charred_stone_pebble", "item/basalt_pebble", "item/hellrock_pebble", "item/flint",
                           "item/obsidian"],
            "speed": 36, "damage": 5, "gravity": 0.8, "fork": true,
-           "string": { "top": [8, 4], "bottom": [24, 4], "grip": [16, 24], "thickness": 1.2, "color": [120, 78, 48] } } }
+           "string": { "top": [8, 4], "bottom": [24, 4], "grip": [16, 24], "thickness": 1.2, "color": [120, 78, 48] },
+           // Its stone bursts into grit of its own color (tinted)
+           "fullDraw": { "burst": "stone_burst", "chips": "flint_chip", "tinted": true } } }
