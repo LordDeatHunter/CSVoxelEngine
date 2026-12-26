@@ -247,8 +247,8 @@ public sealed class RemotePlayer
         Model.HoldingItem = heldId != 0;
         Model.HoldingLantern = Simulation.Lanterns.LanternState.IsLantern(heldId);
         Model.HoldingBow = ItemRegistry.TryGet(heldId)?.Bow is not null;
-        var bookInHand = Magic.Book.HeldBook.Is(heldId);
-        Model.Book.InLeftHand = !bookInHand && Magic.Book.HeldBook.Is(offhandId);
+        var bookInHand = Magic.Book.HeldBook.IsAny(heldId);
+        Model.Book.InLeftHand = !bookInHand && Magic.Book.HeldBook.IsAny(offhandId);
         Model.Book.Holding = bookInHand || Model.Book.InLeftHand;
         if (!Model.Book.Holding) Model.Book.Scanning = false;
         if (!_hasTarget)

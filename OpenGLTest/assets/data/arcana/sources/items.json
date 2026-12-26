@@ -467,6 +467,10 @@
       "fire": 16,
       "metal": 12
     },
+    "field_guide": {
+      "growth": 8,
+      "echo": 4
+    },
     "codex_arcana": {
       "soul": 12,
       "time": 8,

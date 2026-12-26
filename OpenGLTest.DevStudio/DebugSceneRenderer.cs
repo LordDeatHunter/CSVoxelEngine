@@ -429,7 +429,7 @@ public sealed class DebugSceneRenderer : IDisposable
             if (!offhand && type is CrucibleItem)
                 model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out _);
             // The open book lies on the hand before the reader, as the game draws it (its page ink needs a world)
-            if (HeldBook.Is(type))
+            if (HeldBook.IsAny(type))
                 model = BookPose.MeshMatrix(player.Book.Frame(eyePos, bodyYaw, bodyPitch));
             if (player.BlossomOpen > 0f && type.HeldModel is { Petals.Count: > 0 } flower)
             {

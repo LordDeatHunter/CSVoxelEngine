@@ -45,6 +45,7 @@ internal static class ItemLoader
                 "grow" => ItemUseAction.Grow,
                 "plant_tree" => ItemUseAction.PlantTree,
                 "codex" => ItemUseAction.Codex,
+                "field_guide" => ItemUseAction.FieldGuide,
                 "restore_mana" => ItemUseAction.RestoreMana,
                 "summon" => ItemUseAction.Summon,
                 "place_entity" => ItemUseAction.PlaceEntity,
@@ -56,7 +57,7 @@ internal static class ItemLoader
                 "plant_crop" => ItemUseAction.PlantCrop,
                 "tap_sap" => ItemUseAction.TapSap,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, codex, restore_mana, summon, place_entity, mark_place, discover_waystone, configure_sides, filter_chests, till, plant_crop or tap_sap."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, codex, field_guide, restore_mana, summon, place_entity, mark_place, discover_waystone, configure_sides, filter_chests, till, plant_crop or tap_sap."),
             };
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
@@ -853,6 +854,9 @@ internal static class ItemLoader
                     break;
                 case ItemUseAction.Codex:
                     ValidateHeal(item, path, "codex");
+                    break;
+                case ItemUseAction.FieldGuide:
+                    ValidateHeal(item, path, "field_guide");
                     break;
                 case ItemUseAction.ConfigureSides:
                     ValidateHeal(item, path, "configure_sides");

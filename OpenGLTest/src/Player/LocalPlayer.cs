@@ -418,8 +418,8 @@ internal sealed class LocalPlayer
         _offhandId = Inventory.OffhandUsable ? Inventory.OffhandId : (ushort)0;
         HasOffhand = _offhandId != 0 && Inventory.OffhandCount > 0;
         Player.HoldingOffhand = HasOffhand;
-        var bookInHand = _hasHeld && Magic.Book.HeldBook.Is(_heldId);
-        Player.Book.InLeftHand = !bookInHand && HasOffhand && Magic.Book.HeldBook.Is(_offhandId);
+        var bookInHand = _hasHeld && Magic.Book.HeldBook.IsAny(_heldId);
+        Player.Book.InLeftHand = !bookInHand && HasOffhand && Magic.Book.HeldBook.IsAny(_offhandId);
         Player.Book.Holding = Player.Book.InLeftHand || (bookInHand && !Inventory.OffhandActive);
         Player.HoldingOffhandLantern = HasOffhand && Simulation.Lanterns.LanternState.IsLantern(_offhandId);
         // The shoulder camera shows the body from outside, where it trails the look; first person
