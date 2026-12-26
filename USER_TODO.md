@@ -346,10 +346,13 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   with the tiles.
 - [ ] **Frost lands finds** — `blocks/fur_pelt.png` (shaggy fur combed one way, in the yeti's gray-blue ramp; the
   floor pelt and the drying rack's hide both use it, and the rack's posts borrow `oak_planks`), and the item sprites
-  `yeti_fur_hood.png`, `yeti_fur_cloak.png`, `snow_boots.png` (the leather cap, tunic and boots repainted in that
-  ramp), `yeti_claw_dagger.png` (the copper dagger's shape in claw colors, no longer made by the script) and `hearth_stone.png` (a dark river stone with a
-  flame rune), all from `tools/generate-frost-lands-art.py`. The fur gear has no worn model yet (it draws as the
-  generic worn piece). Then delete the script.
+  `yeti_claw_dagger.png` (the copper dagger's shape in claw colors, no longer made by the script) and `hearth_stone.png` (a dark river stone with a
+  flame rune), all from `tools/generate-frost-lands-art.py`. Then delete the script.
+- [ ] **Yeti fur gear** — the worn models `models/armor/yeti_fur_hood.bbmodel`, `yeti_fur_cloak.bbmodel` and
+  `snow_boots.bbmodel` (skins embedded) and their icons `items/yeti_fur_hood.png`, `yeti_fur_cloak.png` and
+  `snow_boots.png` (32x32), all from `tools/generate-fur-gear-art.py`: leather under rows of white-gray fur locks. A
+  replacement keeps the groups and pivots each slot asks for (Head; Torso and both UpperArms; both Shins), the hood open
+  over the face, the cloak's back ending at the hips, and no two faces on one plane; icon and model share the two ramps.
 - [ ] **Frost stalker and frost wisp** — `models/entity/frost_stalker.png` (the jungle stalker's skin with its ranks
   reversed onto a gray winter pelt, ice-blue eyes), the skin embedded in `models/entity/frost_wisp.bbmodel` and its
   glow mask `entities_emissive/frost_wisp.png` (the fire wisp's, on the frostburn ramp) and `items/frost_bolt.png` (the

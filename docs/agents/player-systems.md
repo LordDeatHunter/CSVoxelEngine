@@ -586,7 +586,8 @@ and the main draw. Remote players use the worn ids in `PlayerList` (`RemotePlaye
 The Pharaoh's Mask (`tools/generate-pharaohs-mask.py`) covers the whole head: its hood is closed, its face stands far enough out to
 hold a mustache or whiskers (a long beard hangs out below), its eyes are painted, and all but the lappets, beard and queue ends
 above the shoulders, so the head turns over them.
-`ArmorLookTests`, `ArmorModelTests`; `visual-examples/gear-worn.json` (`VOXEL_TIME=147`), `pharaohs-mask.json` (260, 1494).
+`ArmorLookTests`, `ArmorModelTests`; `visual-examples/gear-worn.json` and `gear-fur.json`, the yeti fur set alone and
+mixed with other armor in the snow (`VOXEL_TIME=147`), `pharaohs-mask.json` (260, 1494).
 
 **Armor, modifiers and sets (I-2).** `PlayerHealth.TakeDamage(amount, source, ...)` runs the blow through
 `ArmorRules.Reduce`: a mob's blow loses armor's points flat (`max(min(hit, minDamage(source)), hit - armor)`), a blow from

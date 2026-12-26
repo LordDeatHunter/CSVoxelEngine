@@ -1,6 +1,6 @@
 {
   // Cut from yeti fur at the leather table: light, warm and quick over the snow.
-  // Placeholder sprite, a recolor of the leather boots (tools/generate-frost-lands-art.py, USER_TODO.md).
+  // Sprite and worn model from tools/generate-fur-gear-art.py (USER_TODO.md).
   "name": "Snow Boots",
   "texture": "assets/textures/items/snow_boots.png",
   "rarity": "uncommon",

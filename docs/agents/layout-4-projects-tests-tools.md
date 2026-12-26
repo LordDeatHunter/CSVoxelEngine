@@ -762,7 +762,9 @@ tools/                                # asset generators: models, animation clip
   generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots
-  generate-frost-lands-art.py         # the frost lands' placeholder art: the fur pelt tile, the fur gear and hearth stone sprites
+  generate-frost-lands-art.py         # the frost lands' placeholder art: the fur pelt tile, the hearth stone and frost bolt sprites
+  generate-fur-gear-art.py            # the yeti fur hood, cloak and snow boots: their worn models under models/armor (leather
+                                      #   under rows of fur locks) and their icons; USER_TODO.md; --check
   generate-emissive-masks.py          # the placeholder emissive masks (blocks_emissive/, items_emissive/), each picked from
                                       #   its texture's own texels by a rule (warm, bright, vivid, bluish); USER_TODO.md; --check
   generate-volcano-waystone-textures.py # stone, carved glyphs and crystal tiles for all five realms; --check
