@@ -13,29 +13,28 @@ namespace VoxelEngine.UI.Guide;
 /// Everything the Field Guide can list, by section and sorted by name: what the creative catalog shows
 /// (<see cref="InventoryTabs.TabOf"/>) except what its JSON keeps out (<see cref="Item.InGuide"/>), every creature a player
 /// can hit and every multiblock. The totals a player reads are these lists' lengths. GL-free; built once per loaded
-/// content, main thread only.
+/// content, and published whole.
 /// </summary>
 public static class GuideCatalog
 {
     /// <summary>The sections in the book's order.</summary>
     public static readonly IReadOnlyList<GuideSection> Sections = Enum.GetValues<GuideSection>();
 
-    private static GuideEntry[][] _entries = [];
-    // The registries the lists were built from: a content load publishes new ones
-    private static object? _items;
-    private static object? _creatures;
+    // The lists and the registries they were built from: a content load publishes new ones
+    private sealed record Lists(object Items, object Creatures, GuideEntry[][] Entries);
+
+    private static Lists? _lists;
 
     /// <summary>A section's things, known or not, sorted by name.</summary>
     public static IReadOnlyList<GuideEntry> Of(GuideSection section)
     {
-        if (!ReferenceEquals(_items, ItemRegistry.ById) || !ReferenceEquals(_creatures, EntityRegistry.ByName))
-        {
-            _items = ItemRegistry.ById;
-            _creatures = EntityRegistry.ByName;
-            _entries = [.. Sections.Select(s => Build(s).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(e => e.Id).ToArray())];
-        }
-        return _entries[(int)section];
+        var lists = _lists;
+        if (lists == null || !ReferenceEquals(lists.Items, ItemRegistry.ById)
+                          || !ReferenceEquals(lists.Creatures, EntityRegistry.ByName))
+            _lists = lists = new Lists(ItemRegistry.ById, EntityRegistry.ByName,
+                [.. Sections.Select(s => Build(s).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(e => e.Id).ToArray())]);
+        return lists.Entries[(int)section];
     }
 
     /// <summary>How many of a section's things the player knows.</summary>

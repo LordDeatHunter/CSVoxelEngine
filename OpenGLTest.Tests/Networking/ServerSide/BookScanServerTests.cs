@@ -272,8 +272,10 @@ public sealed class BookScanServerTests : IDisposable
         Assert.False(IsKnownOn(reader, Stone));
 
         // Studied, but never discovered: the scan is no news to the study and still opens the page
+        var studies = _studies[reader].Count;
         player.Inventory.Arcana.Scan(target.Thing);
         Assert.False(player.Inventory.Knows(Stone));
+        TickUntil(() => _studies[reader].Count > studies, "the changed study was sent, so the next one answers the scan");
         Scan(reader, player, target, aim, FullHold);
         Assert.True(player.Inventory.Knows(Stone));
         TickUntil(() => IsKnownOn(reader, Stone), "the scanner's client was told of the page");

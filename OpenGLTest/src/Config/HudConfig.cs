@@ -31,14 +31,15 @@ public static class HudConfig
     /// <summary>Seconds per breath of the selection outline (uPulsePeriod).</summary>
     public const float SelectionPulsePeriodSeconds = 1.6f;
 
-    /// <summary>Opacity of the blocks a structure shown in the world still wants (GhostBlocks).</summary>
-    public const float GhostBlockOpacity = 0.55f;
+    /// <summary>Opacity of the blocks a structure shown in the world still wants (GhostBlocks). It blends in linear light,
+    /// where sunlit ground behind a dark block outshines it: lower than this the block is lost by day.</summary>
+    public const float GhostBlockOpacity = 0.9f;
 
     /// <summary>The least block light those are drawn with, 0..1, so their own colors show in a cave and at night.</summary>
     public const float GhostBlockLightFloor = 0.4f;
 
     /// <summary>The share of their look that is <see cref="GhostBlockColor"/>, which no light touches.</summary>
-    public const float GhostBlockOwnLight = 0.35f;
+    public const float GhostBlockOwnLight = 0.14f;
 
     /// <summary>The pale color mixed over them, sRGB.</summary>
     public static readonly Vector3 GhostBlockColor = new(0.72f, 0.86f, 1f);

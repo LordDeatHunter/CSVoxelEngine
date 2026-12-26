@@ -144,12 +144,12 @@ public static class ParticleConfig
     public const float ShotPartialMost = 0.8f;
     // What is left at no strength at all, as shares of the full draw's: how closely streaks and curls follow each other,
     // their opacity and size, and how wide the helix is wound
-    public const float ShotLeastDensity = 0.1f;
-    public const float ShotLeastOpacity = 0.2f;
-    public const float ShotLeastSize = 0.6f;
-    public const float ShotLeastHelix = 0.4f;
+    public const float ShotLeastDensity = 0.3f;
+    public const float ShotLeastOpacity = 0.35f;
+    public const float ShotLeastSize = 0.7f;
+    public const float ShotLeastHelix = 0.5f;
     /// <summary>The strength over which the release's ring and the end's chips come in.</summary>
-    public const float ShotRingFrom = 0.3f;
+    public const float ShotRingFrom = 0.2f;
 
     // --- Standing flames ---
     // A source holds one animated flame. Free flames still rise and shrink in projectile trails.
