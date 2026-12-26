@@ -15,6 +15,9 @@ public static class RendererChoice
     /// <summary>The settings row's labels, by <see cref="RendererKind"/>.</summary>
     public static readonly string[] Names = ["OpenGL", "Vulkan"];
 
+    /// <summary>The renderer of a fresh install. macOS stops at OpenGL 4.1, so a Mac starts on Vulkan.</summary>
+    public static RendererKind Default => OperatingSystem.IsMacOS() ? RendererKind.Vulkan : RendererKind.OpenGl;
+
     /// <summary>The renderer this process runs.</summary>
     public static RendererKind Running { get; private set; }
 

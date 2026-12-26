@@ -199,14 +199,20 @@ internal sealed class MenuInput
         }
     }
 
-    // A new renderer needs a new window: asks for the restart, or takes Vulkan back where it cannot run
+    // A new renderer needs a new window: asks for the restart, or takes the pick back where it cannot run
     private void OnRendererPicked()
     {
         if (GameSettings.Renderer == RendererKind.Vulkan && RendererChoice.Running != RendererKind.Vulkan
             && VulkanDevice.Unsupported() is { } reason)
         {
             GameSettings.Renderer = RendererKind.OpenGl;
-            settingsMenuView.Prompt = RestartPrompt.Unavailable(reason);
+            settingsMenuView.Prompt = RestartPrompt.Unavailable(RendererKind.Vulkan, reason);
+            return;
+        }
+        if (OperatingSystem.IsMacOS() && GameSettings.Renderer == RendererKind.OpenGl && RendererChoice.Running == RendererKind.Vulkan)
+        {
+            GameSettings.Renderer = RendererKind.Vulkan;
+            settingsMenuView.Prompt = RestartPrompt.Unavailable(RendererKind.OpenGl, "macOS stops at OpenGL 4.1");
             return;
         }
         ShowRestartPrompt(GameSettings.Renderer);

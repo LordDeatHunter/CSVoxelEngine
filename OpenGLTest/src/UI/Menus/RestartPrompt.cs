@@ -4,7 +4,7 @@ namespace VoxelEngine.UI.Menus;
 
 /// <summary>
 /// The popup over the settings page after the renderer was changed: whether to restart now, or, for a machine that cannot
-/// run Vulkan, why the change was refused. <paramref name="CanRestart"/> is false for the second, which only has OK.
+/// run the picked one, why the change was refused. <paramref name="CanRestart"/> is false for the second, which only has OK.
 /// </summary>
 public sealed record RestartPrompt(string Title, string Message, bool CanRestart)
 {
@@ -21,6 +21,10 @@ public sealed record RestartPrompt(string Title, string Message, bool CanRestart
                 : "This needs a restart. LATER switches at the next start.", true);
     }
 
-    /// <summary>Why Vulkan stays off.</summary>
-    public static RestartPrompt Unavailable(string reason) => new("Vulkan can't run", $"Staying on OpenGL: {reason}.", false);
+    /// <summary>Why <paramref name="picked"/> stays off.</summary>
+    public static RestartPrompt Unavailable(RendererKind picked, string reason)
+    {
+        var stays = picked == RendererKind.Vulkan ? RendererKind.OpenGl : RendererKind.Vulkan;
+        return new RestartPrompt($"{RendererChoice.Names[(int)picked]} can't run", $"Staying on {RendererChoice.Names[(int)stays]}: {reason}.", false);
+    }
 }

@@ -19,6 +19,8 @@ internal sealed unsafe class VulkanDevice : IDisposable
     private const string PushDescriptorExtension = "VK_KHR_push_descriptor";
     private const string SwapchainExtension = "VK_KHR_swapchain";
     private const string FeedbackLoopExtension = "VK_EXT_attachment_feedback_loop_layout";
+    private const string PortabilityEnumerationExtension = "VK_KHR_portability_enumeration";
+    private const string PortabilitySubsetExtension = "VK_KHR_portability_subset";
 
     /// <summary>Descriptors one program may use, the least a push descriptor implementation offers.</summary>
     internal const uint MaxPushDescriptors = 32;
@@ -137,6 +139,9 @@ internal sealed unsafe class VulkanDevice : IDisposable
 
     private static Instance CreateInstance(Vk vk, string[] extensions)
     {
+        // The loader hides a driver over another API (MoltenVK over Metal) from a program that does not ask for it
+        var portable = OperatingSystem.IsMacOS() && InstanceExtensions(vk).Contains(PortabilityEnumerationExtension);
+        if (portable) extensions = [.. extensions, PortabilityEnumerationExtension];
         var name = (byte*)SilkMarshal.StringToPtr("CSVoxelEngine");
         var names = (byte**)SilkMarshal.StringArrayToPtr(extensions);
         try
@@ -148,6 +153,7 @@ internal sealed unsafe class VulkanDevice : IDisposable
             var info = new InstanceCreateInfo
             {
                 SType = StructureType.InstanceCreateInfo, PApplicationInfo = &app,
+                Flags = portable ? InstanceCreateFlags.EnumeratePortabilityBitKhr : InstanceCreateFlags.None,
                 EnabledExtensionCount = (uint)extensions.Length, PpEnabledExtensionNames = names,
             };
             VulkanException.Check(vk.CreateInstance(&info, null, out var instance), "vkCreateInstance");
@@ -161,7 +167,7 @@ internal sealed unsafe class VulkanDevice : IDisposable
         }
     }
 
-    // The first discrete GPU that has everything, else the first of any kind; the exception names what the last one lacked
+    // The best kind of GPU that has everything, the first of several; the exception names what the last one lacked
     private (PhysicalDevice, uint) Pick()
     {
         uint count = 0;
@@ -170,7 +176,8 @@ internal sealed unsafe class VulkanDevice : IDisposable
         fixed (PhysicalDevice* first = devices) Vk.EnumeratePhysicalDevices(_instance, &count, first);
 
         var lacking = "no Vulkan GPU found";
-        (PhysicalDevice, uint)? other = null;
+        (PhysicalDevice, uint)? best = null;
+        var bestRank = -1;
         foreach (var device in devices)
         {
             if (Lacks(device, out var family) is { } missing)
@@ -178,11 +185,29 @@ internal sealed unsafe class VulkanDevice : IDisposable
                 lacking = missing;
                 continue;
             }
-            Vk.GetPhysicalDeviceProperties(device, out var properties);
-            if (properties.DeviceType == PhysicalDeviceType.DiscreteGpu) return (device, family);
-            other ??= (device, family);
+            var driver = new PhysicalDeviceDriverProperties { SType = StructureType.PhysicalDeviceDriverProperties };
+            var properties = new PhysicalDeviceProperties2 { SType = StructureType.PhysicalDeviceProperties2, PNext = &driver };
+            Vk.GetPhysicalDeviceProperties2(device, &properties);
+            var rank = Rank(properties.Properties.DeviceType, driver.DriverID);
+            if (rank <= bestRank) continue;
+            (best, bestRank) = ((device, family), rank);
         }
-        return other ?? throw new VulkanException(lacking);
+        return best ?? throw new VulkanException(lacking);
+    }
+
+    /// <summary>How much a GPU is preferred. A driver that draws on the CPU (llvmpipe, which Mesa installs beside the real
+    /// ones) comes last. A Mac with both drivers for its one GPU lists it twice: MoltenVK draws about twice as fast as
+    /// KosmicKrisp (see "OpenGL against Vulkan on macOS" in PERF.md).</summary>
+    internal static int Rank(PhysicalDeviceType type, DriverId driver)
+    {
+        var kind = type switch
+        {
+            PhysicalDeviceType.DiscreteGpu => 3,
+            PhysicalDeviceType.IntegratedGpu => 2,
+            PhysicalDeviceType.Cpu => 0,
+            _ => 1,
+        };
+        return kind * 2 + (driver == DriverId.Moltenvk ? 1 : 0);
     }
 
     private string? Lacks(PhysicalDevice device, out uint family)
@@ -234,12 +259,23 @@ internal sealed unsafe class VulkanDevice : IDisposable
         uint count = 0;
         Vk.EnumerateDeviceExtensionProperties(device, (byte*)null, &count, null);
         var all = new ExtensionProperties[count];
+        fixed (ExtensionProperties* first = all) Vk.EnumerateDeviceExtensionProperties(device, (byte*)null, &count, first);
+        return Names(all);
+    }
+
+    private static HashSet<string> InstanceExtensions(Vk vk)
+    {
+        uint count = 0;
+        vk.EnumerateInstanceExtensionProperties((byte*)null, &count, null);
+        var all = new ExtensionProperties[count];
+        fixed (ExtensionProperties* first = all) vk.EnumerateInstanceExtensionProperties((byte*)null, &count, first);
+        return Names(all);
+    }
+
+    private static HashSet<string> Names(ExtensionProperties[] all)
+    {
         var names = new HashSet<string>();
-        fixed (ExtensionProperties* first = all)
-        {
-            Vk.EnumerateDeviceExtensionProperties(device, (byte*)null, &count, first);
-            for (var i = 0; i < count; i++) names.Add(SilkMarshal.PtrToString((nint)first[i].ExtensionName) ?? "");
-        }
+        foreach (var extension in all) names.Add(SilkMarshal.PtrToString((nint)extension.ExtensionName) ?? "");
         return names;
     }
 
@@ -247,6 +283,8 @@ internal sealed unsafe class VulkanDevice : IDisposable
     {
         var available = Extensions(Physical);
         List<string> extensions = [PushDescriptorExtension, SwapchainExtension];
+        // Vulkan wants this one enabled wherever a driver lists it
+        if (available.Contains(PortabilitySubsetExtension)) extensions.Add(PortabilitySubsetExtension);
 
         var feedback = new PhysicalDeviceAttachmentFeedbackLoopLayoutFeaturesEXT
         {

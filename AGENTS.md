@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this repository.
 
 A Minecraft-style voxel engine written in C# on .NET 10, using **Silk.NET** (windowing, input, OpenGL bindings) and StbImageSharp for texture loading. It renders an infinite, procedurally generated world (FastNoiseLite OpenSimplex2 noise) with chunk streaming, an underground of 3D-noise caves, worm-carved tunnels and heightmap ravines, a hell of endless cavern layers below a barrier band and floating sky islands above the clouds (see "Layers: hell below, sky above"), binary greedy chunk meshing with ambient occlusion (plain cubes are culled by bitmask and merged into larger quads wherever the result is pixel-identical; procedural blocks and fluids keep per-quad emitters — see "Chunk meshing"), frustum culling, block breaking/placement via raycast, and simple player physics (gravity, jumping, collision). The player spawns standing on the terrain at the origin (`SpawnOverrides.SpawnPosition`), or where they left a saved world; worlds are created, listed and opened from a main menu and saved to disk (see "Launch flow" and "Saves").
 
-Two renderers share one code path: **OpenGL** (the default) and **Vulkan 1.3** (the Renderer setting, applied on restart),
+Two renderers share one code path: **OpenGL** (the default, except on macOS) and **Vulkan 1.3** (the Renderer setting, applied on restart),
 which is an implementation of the GL calls the game makes, under `src/Graphics/Vulkan/` (see "The Vulkan renderer" in
 `rendering.md`). Write rendering code against `GL` as before; a GL function, enum or format the game did not use yet also needs
 its entry there.
@@ -16,7 +16,7 @@ with `ContextProfile.Core`, and every shader under `assets/shaders/` declares `#
 The chunk draw path uses those 4.6 core features directly — `gl_DrawID`, `BufferStorage`,
 persistent buffer mapping and `glMultiDrawElementsIndirect` (see "Chunk drawing" below) — so this
 is a hard requirement rather than a preference; any 2015+ desktop driver on Windows or Linux
-provides it, but **macOS (stuck at GL 4.1) is no longer supported**. The opaque chunk pass also runs compute shaders
+provides it. **macOS stops at GL 4.1, so a Mac runs the Vulkan renderer** (see "macOS" in `rendering.md`). The opaque chunk pass also runs compute shaders
 (the Hi-Z occlusion cull, which zeroes culled commands in the indirect buffer in place; see "Chunk
 drawing"), another 4.3+ core feature.
 

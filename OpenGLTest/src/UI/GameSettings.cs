@@ -190,7 +190,7 @@ public static class GameSettings
 
     public static void ResetToDefaults()
     {
-        Renderer = RendererKind.OpenGl;
+        Renderer = RendererChoice.Default;
         VSync = false;
         ResolutionIndex = 2;
         GuiScaleIndex = 0;
