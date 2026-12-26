@@ -14,7 +14,7 @@ title: "Boiler"
 | Fuel capacity | 16 units |
 | Melt speed | ×1 |
 | Alloys metals | no |
-| Burns | [Coal](/game/items/coal) only |
+| Burns | [Coal](/game/items/coal), [Charcoal](/game/items/charcoal) only |
 | Holds | one crucible |
 | Steam | drives a steam engine against it while lit and watered |
 

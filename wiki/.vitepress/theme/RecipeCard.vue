@@ -28,16 +28,19 @@ const STATIONS: Record<string, { label: string; block?: string }> = {
   cut: { label: 'Leather table', block: 'leather_table' },
   shape: { label: "Potter's table", block: 'potters_table' }
 }
-// A craft recipe that needs the workbench draws it as its station
-const station = computed(() => props.kind === 'craft' && recipe.value?.station
-  ? { label: 'Workbench', block: recipe.value.station.replace(/^block\//, '') }
-  : STATIONS[props.kind] ?? { label: props.kind })
+// A craft recipe that needs the workbench draws it as its station, and a crush recipe the quern can't work the stamp mill
+const station = computed(() => {
+  const r = recipe.value
+  if (props.kind === 'craft' && r?.station) return { label: 'Workbench', block: r.station.replace(/^block\//, '') }
+  if (props.kind === 'crush' && r?.machineOnly) return { label: 'Stamp mill', block: 'stamp_mill' }
+  return STATIONS[props.kind] ?? { label: props.kind }
+})
 
 const inputs = computed<Slot[]>(() => {
   const r = recipe.value
   if (!r) return []
   switch (props.kind) {
-    case 'craft': return r.ingredients.map((i: any) => ({ target: i.ref, count: i.count }))
+    case 'craft': case 'crush': return r.ingredients.map((i: any) => ({ target: i.ref, count: i.count }))
     case 'cast': return [{ target: r.inputs[0] }, { target: r.inputs[1], ml: r.ml }]
     case 'alloy': return r.parts.map((p: any) => ({ target: `fluid/${p.fluid}`, ml: p.ml }))
     case 'forge': case 'scrape': case 'cut': case 'shape': case 'saw': case 'wash': return [{ target: r.inputs[0], count: r.inputCount }]

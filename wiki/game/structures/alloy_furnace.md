@@ -14,7 +14,7 @@ title: "Alloy Furnace"
 | Fuel capacity | 8 units |
 | Melt speed | ×1.5 |
 | Alloys metals | yes |
-| Burns | [Coal](/game/items/coal) only |
+| Burns | [Coal](/game/items/coal), [Charcoal](/game/items/charcoal) only |
 | Holds | 3200 ml of metal (no crucible) |
 | Carburizes | 8 blooms at a time |
 

@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseJsonc } from './jsonc.mjs'
 import { resolveModel } from './models.mjs'
-import { buildRecipeIndex, refKey } from './recipes.mjs'
+import { buildRecipeIndex, recipeInputs, refKey } from './recipes.mjs'
 import { lootRows } from './loot.mjs'
 import { structureFrom } from './structures.mjs'
 import { campfireModel } from './campfire.mjs'
@@ -168,7 +168,7 @@ const byproductsOf = (d) => [...(d.byproduct ? [d.byproduct] : []), ...(d.byprod
 const rdir = path.join(assets, 'data/recipes')
 for (const { id, file } of listJson(rdir)) {
   const d = readJson(file)
-  const ingredients = d.ingredients.map((i) => ({ ref: i.tag ? 'tag/' + i.tag : R(i.item), count: i.count ?? 1 }))
+  const ingredients = recipeInputs(d, R)
   // `station` (the workbench) must stand within reach while crafting, `tool` is an item tag held in the inventory
   recipes.push({
     kind: 'craft', id, count: d.count ?? 1, station: d.station ? R(d.station) : null, tool: d.tool ?? null,
@@ -177,12 +177,12 @@ for (const { id, file } of listJson(rdir)) {
 }
 for (const { id, file } of listJson(path.join(rdir, 'cook'))) {
   const d = readJson(file)
-  recipes.push({ kind: 'cook', id, count: d.count ?? 1, seconds: d.cookSeconds, outputs: [R(d.result)], inputs: [R(d.input)] })
+  recipes.push({ kind: 'cook', id, count: d.count ?? 1, seconds: d.cookSeconds, outputs: [R(d.result)], inputs: recipeInputs(d, R).map((i) => i.ref) })
 }
 // The kiln's bake chamber: fired beside the hearth while the kiln burns
 for (const { id, file } of listJson(path.join(rdir, 'bake'))) {
   const d = readJson(file)
-  recipes.push({ kind: 'bake', id, count: d.count ?? 1, seconds: d.cookSeconds, outputs: [R(d.result)], inputs: [R(d.input)] })
+  recipes.push({ kind: 'bake', id, count: d.count ?? 1, seconds: d.cookSeconds, outputs: [R(d.result)], inputs: recipeInputs(d, R).map((i) => i.ref) })
 }
 // A hot part from the anvil, finished by right-clicking water with it
 for (const { id, file } of listJson(path.join(rdir, 'quench'))) {
@@ -195,7 +195,12 @@ for (const c of carburizers) {
 for (const { id, file } of listJson(path.join(rdir, 'crush'))) {
   const d = readJson(file)
   const byproducts = byproductsOf(d)
-  recipes.push({ kind: 'crush', id, count: d.count ?? 1, byproducts, outputs: [R(d.result), ...byproducts.map((b) => b.ref)], inputs: [R(d.input)] })
+  // A mix (black powder) takes several ingredients; `machineOnly` keeps a recipe off the quern
+  const ingredients = recipeInputs(d, R)
+  recipes.push({
+    kind: 'crush', id, count: d.count ?? 1, byproducts, machineOnly: !!d.machineOnly,
+    outputs: [R(d.result), ...byproducts.map((b) => b.ref)], inputs: ingredients.map((i) => i.ref), ingredients
+  })
 }
 for (const { id, file } of listJson(path.join(rdir, 'melt'))) {
   const d = readJson(file)
@@ -233,7 +238,8 @@ for (const kind of ['saw', 'wash']) {
     })
   }
 }
-const recipeIndex = buildRecipeIndex(recipes)
+const tagMembers = Object.fromEntries(Object.entries(tags).map(([tag, members]) => [tag, members.map(R)]))
+const recipeIndex = buildRecipeIndex(recipes, tagMembers)
 
 // ---- output ----
 // Only the generated top-level files: public/data/trees and public/data/sheets are written by the .NET exporter
