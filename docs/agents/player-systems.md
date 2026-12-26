@@ -133,6 +133,18 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   map neither pans, zooms nor teleports, and Escape steps back one page at a time. `UI/Waypoints/` is the GL-free half,
   `WaypointRenderer` draws it and `App/Navigation/WaypointInput` (built by `MapInput`) drives it.
   `WaypointBookTests`, `WaypointShareTests`, `WaypointViewTests`, `DoubleClickTests`; `visual-examples/waypoints.json`.
+- **The compass's icons** (`src/Map/Markers/`, GL-free). `CompassKinds` sorts the map's pins into kinds, one per icon: the
+  world spawn, waystones, each kind of marked place and mapped dungeon (a pyramid marked and one come near are one kind), waypoints,
+  the last death, the player's own tamed animals and the other players; a wild mob is none, and a quest has no place to
+  point at. `CompassMarkers.Pick` keeps the nearest of each kind over the ground, whatever its depth, and every other
+  player, leaves out the kinds the player hid and what lies within a block, and `TopStripRenderer.DrawCompass` draws them
+  in a row under the cardinals with the map's own icons (`MapIconTextures.DrawMarker`), a player's arrow turned the way they
+  face. A right-click with the compass in the main hand while crouching (Ctrl) opens its **panel** from anywhere
+  (`App/Navigation/CompassPanelInput`, `UI/CompassPanel/`, `CompassPanelRenderer`): a row per kind with its icon, name and
+  switch, a click anywhere on the row flips it, and E, Escape or a click beside it closes it. The choice is the player's
+  own: `GameSettings.HiddenCompassKinds`, by key, saved with the settings, never sent to a server; the map keeps showing
+  what the compass hides. A new dungeon with a `mapIcon` gets its row by itself. `CompassMarkersTests`, `CompassPanelTests`;
+  `visual-examples/waypoints.json`.
 - **A shared waypoint** is a chat line that carries it (`ChatMessage.Waypoint`; see "Chat" in `multiplayer.md`), drawn as a
   card under "NAME shared a waypoint": its color, name and coordinates and "Click to add". With the chat open, a click on
   the card adds it to the player's own (`WaypointInput.Take`), and a chat line says it was added, was known already (one of

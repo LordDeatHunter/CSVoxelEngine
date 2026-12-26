@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Silk.NET.Maths;
 using Silk.NET.Input;
+using VoxelEngine.App.Navigation;
 using VoxelEngine.Interaction;
 using VoxelEngine.Magic;
 using VoxelEngine.Networking;
@@ -79,6 +80,7 @@ internal sealed class GameplayInput
         OrbTable = new OrbTableInput(inputManager, renderManager, session, panelInput);
         Sign = new SignInput(inputManager, renderManager, session);
         ChestFilter = new ChestFilterInput(inputManager, renderManager, session);
+        CompassPanel = new CompassPanelInput(inputManager, renderManager);
         Fishing = new FishingInput(inputManager, renderManager, session);
         Book = new BookInput(inputManager, renderManager, session);
         Group = new GroupInput(renderManager, session);
@@ -106,6 +108,9 @@ internal sealed class GameplayInput
     /// <summary>The magnifying glass's chest search, opened by its right-click.</summary>
     internal ChestFilterInput ChestFilter { get; }
 
+    /// <summary>The compass's icon switches, opened by a crouched right-click with it.</summary>
+    internal CompassPanelInput CompassPanel { get; }
+
     // Whether a screen with a text field that always has the keyboard is up
     private bool TypingScreenUp => Sign.IsOpen || ChestFilter.IsOpen;
 
@@ -130,7 +135,7 @@ internal sealed class GameplayInput
     /// the rod's bait menu, the quest book or the map screen is open.</summary>
     /// <summary>Whether a screen that owns the mouse is up.</summary>
     internal bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
-                              || SideConfig.IsOpen || OrbTable.IsOpen || TypingScreenUp || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
+                              || SideConfig.IsOpen || OrbTable.IsOpen || CompassPanel.IsOpen || TypingScreenUp || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
 
     // Whether Enter or "/" may open the chat: from play, or over the map or the quest book, which only draw under it (not
     // while a field over them is typing). Any other panel owns the keyboard.
@@ -186,6 +191,7 @@ internal sealed class GameplayInput
         Scene.Reset();
         Sign.View.Close();
         ChestFilter.View.Close();
+        CompassPanel.View.Close();
         QuestBook.View.ResetForNewWorld();
         Map.View.ResetForNewWorld();
     }
@@ -220,6 +226,7 @@ internal sealed class GameplayInput
         OrbTable.Close();
         Sign.Close();
         ChestFilter.Close();
+        CompassPanel.Close();
         Fishing.CloseMenu();
         Book.CloseMenu();
         QuestBook.Close();
@@ -408,6 +415,8 @@ internal sealed class GameplayInput
                 Sign.Finish();
             else if (ChestFilter.IsOpen)
                 ChestFilter.Close();
+            else if (CompassPanel.IsOpen)
+                CompassPanel.Close();
             else if (Forge.IsOpen)
                 Forge.Close();
             else if (SideConfig.IsOpen)
@@ -477,6 +486,8 @@ internal sealed class GameplayInput
                 arcanaInput.SetOpen(false);
             else if (waystoneInput.IsOpen)
                 waystoneInput.Close();
+            else if (CompassPanel.IsOpen)
+                CompassPanel.Close();
             else if (Forge.IsOpen)
                 Forge.Close();
             else if (SideConfig.IsOpen)
@@ -597,6 +608,13 @@ internal sealed class GameplayInput
                 }
                 // So does the open book: its hold scans, its click opens its menu (BookInput)
                 if (BookInput.HoldsBook(w) && !saddleClick) break;
+                // And a compass while crouching, for its panel. Ctrl counts in the air and the water too, where it does
+                // not crouch
+                if ((w.Camera.IsSneaking || CtrlHeld) && CompassPanelInput.HoldsCompass(w) && !saddleClick)
+                {
+                    if (rightPressed) CompassPanel.Open(w);
+                    break;
+                }
                 FrameProfiler.Begin(ProfileSection.UsePlace);
                 // A timed use (use.seconds) charges instead of firing on the click, and runs only
                 // when the hold completes, but only once no block under the crosshair claimed the click
@@ -701,6 +719,7 @@ internal sealed class GameplayInput
             OrbTable.Close(recapture: false);
             Sign.Close(recapture: false);
             ChestFilter.Close(recapture: false);
+            CompassPanel.Close(recapture: false);
             Fishing.CloseMenu(recapture: false);
             Book.CloseMenu(recapture: false);
         }
@@ -709,6 +728,7 @@ internal sealed class GameplayInput
         OrbTable.Update(w);
         Sign.Update(w);
         ChestFilter.Update(w);
+        CompassPanel.Update(w);
         Fishing.Update(w);
         panelInput.Chest.Update(w);
         panelInput.Amount.Update(w);

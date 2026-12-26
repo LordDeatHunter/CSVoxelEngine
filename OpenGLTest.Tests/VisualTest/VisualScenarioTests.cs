@@ -742,6 +742,23 @@ public sealed class VisualScenarioTests
     }
 
     [Fact]
+    public void ACompassStepParsesItsActionAndATogglesKind()
+    {
+        var scenario = VisualScenario.Parse("""
+            { "steps": [
+              { "op": "compass", "action": "open" },
+              { "op": "compass", "action": "toggle", "kind": "waystone" },
+            ] }
+            """, "tour");
+        Assert.Equal(["open", "toggle"], scenario.Steps.Select(s => s.Action));
+        Assert.Equal("waystone", scenario.Steps[1].Text);
+
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            VisualScenario.Parse("""{ "steps": [{ "op": "compass", "action": "toggle" }] }""", "bad"));
+        Assert.Contains("compass", ex.Message);
+    }
+
+    [Fact]
     public void AMenuStepParsesItsPageAndWhetherToFillTheSample()
     {
         var scenario = VisualScenario.Parse("""

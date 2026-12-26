@@ -205,6 +205,8 @@ public class UIRenderer : IDisposable
     internal MapIconTextures MapIcons { get; }
     /// <summary>The waypoint popup and list over the map screen.</summary>
     internal WaypointRenderer Waypoints { get; }
+    /// <summary>The compass's icon switches.</summary>
+    internal CompassPanelRenderer CompassPanel { get; }
     /// <summary>The GROUP button and card over the quest book and the map screen.</summary>
     internal GroupRenderer Groups { get; }
     /// <summary>Entities drawn as icons (a quest whose icon is an entity).</summary>
@@ -356,6 +358,7 @@ public class UIRenderer : IDisposable
         MapIcons = new MapIconTextures(gl, this);
         Map = new MapRenderer(gl, this);
         Waypoints = new WaypointRenderer(this);
+        CompassPanel = new CompassPanelRenderer(this);
         Groups = new GroupRenderer(this);
         EntityIcons = new EntityIconRenderer(gl, this);
         AspectIcons = new AspectIconTextures(gl);

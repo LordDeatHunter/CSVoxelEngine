@@ -673,6 +673,7 @@ public sealed class VisualScenario
             "quests" => ReadQuests(element, index),
             "map" => ReadMap(element, index),
             "waypoint" => ReadWaypoint(element, index),
+            "compass" => ReadCompass(element, index),
             "menu" => new VisualStep
             {
                 Op = "menu",
@@ -739,7 +740,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, waypoint, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, waypoint, compass, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 
@@ -912,6 +913,16 @@ public sealed class VisualScenario
         if (action is "name" or "search" && text == null)
             throw new InvalidOperationException($"Step {index} (waypoint {action}) needs a 'text' string.");
         return new VisualStep { Op = "waypoint", Action = action, Text = text, Row = row, Point = ReadPoint(element, "at", index) };
+    }
+
+    // compass drives the compass's panel: "action" open, close, or toggle (with "kind", an icon kind's key)
+    private static VisualStep ReadCompass(JsonElement element, int index)
+    {
+        var action = ReadChoice(element, index, "compass", "action", ["open", "toggle", "close"]);
+        var kind = element.TryGetProperty("kind", out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        if (action == "toggle" && string.IsNullOrWhiteSpace(kind))
+            throw new InvalidOperationException($"Step {index} (compass toggle) needs a 'kind' string.");
+        return new VisualStep { Op = "compass", Action = action, Text = kind };
     }
 
     // An optional [x, y] field

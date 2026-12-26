@@ -404,6 +404,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       MapTile.cs               # one chunk column of one layer: 16x16 packed sRGB texels (alpha 0 unexplored) and heights
       MapTracker.cs            # the tiles of a client world: rescans a column on its chunks' remesh or when it comes in
                                #   range, nearest first a few a frame; the roof probe
+      Markers/                 # what the HUD compass points at, GL-free, namespace VoxelEngine.Map.Markers
+        CompassKind.cs, CompassKinds.cs # one kind of icon (key, label, sample pin); a pin's kind, and every kind for the panel
+        CompassMarker.cs, CompassMarkers.cs # one icon of the bar; the pick: the nearest of each kind shown, every player
       Waypoints/               # the player's waypoints, GL-free, namespace VoxelEngine.Map.Waypoints
         Waypoint.cs, WaypointAdd.cs # one waypoint; what came of adding one (added, known, full)
         WaypointBook.cs        # a world's waypoints: create, take a shared one once, edit, delete, the one death waypoint, restore
@@ -1128,6 +1131,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons)
         Navigation/            # finding the way (namespace VoxelEngine.Rendering.Overlays.Navigation)
           MapIconTextures.cs   # the map's icons (ui/map/<sprite>.png, loaded on first use) and how a pin draws with them
+          CompassPanelRenderer.cs # the compass's panel of icon switches (CompassPanelView at CompassPanelLayout)
           WaypointRenderer.cs  # the waypoint popup and list over the map screen (WaypointView at WaypointLayout)
         MapRegionTextures.cs   # one single-slice RGBA8 array texture (a view into blocks of 64 made ahead) per 8x8 chunk-column region of a layer's picture (the current one's patched per rescanned tile)
         QuestBookRenderer.cs   # the [P] quest book (grid, edges, node frames, icons and gateway signs, the page list, the details panel) and the quest toast card;

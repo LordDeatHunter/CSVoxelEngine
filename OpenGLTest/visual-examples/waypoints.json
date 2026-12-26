@@ -1,8 +1,9 @@
 {
   // Waypoints: run with VOXEL_SCRIPT=visual-examples/waypoints.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
   // visual/waypoints/. Makes three waypoints on the map screen (the popup), lists and searches them, shares one in the
-  // chat and clicks its card, deletes it with the X's two clicks and takes it back from the card, then dies away from the
-  // spawn and films the red skull on the map, in the list and on the minimap.
+  // chat and clicks its card, deletes it with the X's two clicks and takes it back from the card. Then the compass: its icons
+  // with a waystone discovered, the panel, and the bar with the waypoints taken off it. Last a death away from the spawn and
+  // the red skull on the compass, the minimap, the list and the map.
   "steps": [
     { "op": "wait", "seconds": 12 },
     { "op": "teleport", "pos": [-43.5, 12.5, 63.5], "yaw": -90, "pitch": -12 },
@@ -55,10 +56,33 @@
     { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "chat-card" },
 
+    { "op": "setblock", "pos": [-44, 10, 59], "block": "waystone_surface" },
+    { "op": "setblock", "pos": [-44, 11, 59], "block": "waystone_surface_upper" },
+    { "op": "waystone", "action": "open", "pos": [-44, 10, 59] },
+    { "op": "waystone", "action": "confirm" },
+    { "op": "waystone", "action": "close" },
+    { "op": "give", "block": "item/compass", "count": 1 },
+    { "op": "select", "slot": 1 },
+    { "op": "look", "yaw": -60, "pitch": -8 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "compass" },
+    { "op": "compass", "action": "open" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "compass-panel" },
+    { "op": "compass", "action": "toggle", "kind": "waypoint" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "compass-panel-off" },
+    { "op": "compass", "action": "close" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "compass-no-waypoints" },
+    { "op": "compass", "action": "toggle", "kind": "waypoint" },
+
     { "op": "damage", "target": "player", "amount": 1000 },
     { "op": "wait", "seconds": 2 },
     { "op": "player", "action": "respawn" },
     { "op": "wait", "seconds": 4 },
+    { "op": "look", "yaw": 140, "pitch": -8 },
+    { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "minimap-death" },
     { "op": "map", "action": "open" },
     { "op": "waypoint", "action": "list" },

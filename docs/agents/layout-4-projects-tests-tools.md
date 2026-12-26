@@ -241,6 +241,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   cave rock, relief), the tracker (rescans on a remesh, keeps an explored tile, drops a left cave
                                #   slice, the roof probe), the layer change (MapRevealTests: start, growth, a change midway, the cuts) and the pins
                                #   (attitude, a mob's heading, waypoints); FakeMapCells is their world
+    Markers/                   # the compass's pick: the nearest of each kind, every player, hidden kinds, the panel's list
     Waypoints/                 # the waypoint book (a shared one taken once, the one death waypoint, the cap, restore) and the
                                #   bounds on a shared one
   Networking/                  # protocol and codecs (the chat line's link and waypoint: ChatMessageCodecTests), end-to-end chunk and
@@ -410,6 +411,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     QuestBookLayoutTests.cs    # the quest book's zoom about the pointer, drag-to-pan and visible-only hit test
     QuestBookPagesTests.cs     # the pages: gateways lead both ways, a view per page, tallies that add up, the new lamp
     QuestTrackerTests.cs       # equipping replaces, locked quests refuse, completion unequips
+    CompassPanelTests.cs       # the compass's panel: a row flips its kind alone, a click beside it closes, the rows fit
     MapLayoutTests.cs          # the map's world <-> canvas round trip and north-up axes, the minimap's rim clamp (both shapes),
                                #   the screen's buttons, zoom about the pointer, pan-stops-following and CENTER
   VisualTest/                  # scenario parsing and ops, PNG capture

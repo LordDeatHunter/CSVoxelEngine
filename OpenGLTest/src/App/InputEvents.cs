@@ -152,6 +152,9 @@ internal sealed class InputEvents
             case MouseButton.Left when gameplay.ChestFilter.IsOpen && inputManager.Mouse != null:
                 gameplay.ChestFilter.HandleClick(inputManager.Mouse.Position);
                 break;
+            case MouseButton.Left when gameplay.CompassPanel.IsOpen && inputManager.Mouse != null:
+                gameplay.CompassPanel.HandleClick(inputManager.Mouse.Position);
+                break;
             case MouseButton.Left when gameplay.Fishing.MenuOpen && inputManager.Mouse != null:
                 gameplay.Fishing.HandleClick(inputManager.Mouse.Position);
                 break;
@@ -211,6 +214,7 @@ internal sealed class InputEvents
         if (gameplay.OrbTable.IsOpen) return gameplay.OrbTable.OverButton(at);
         if (gameplay.Sign.IsOpen) return gameplay.Sign.OverButton(at);
         if (gameplay.ChestFilter.IsOpen) return gameplay.ChestFilter.OverButton(at);
+        if (gameplay.CompassPanel.IsOpen) return gameplay.CompassPanel.OverButton(at);
         if (gameplay.Fishing.MenuOpen) return gameplay.Fishing.OverButton(at);
         if (gameplay.Book.MenuOpen) return gameplay.Book.OverButton(at);
         if (gameplay.QuestBook.IsOpen) return gameplay.QuestBook.OverButton(at, ActiveWorld!);
@@ -308,7 +312,7 @@ internal sealed class InputEvents
         // ...and the anvil's recipe list, so the wheel never steps the hammer out of the hand behind it
         // ...and the rod's bait menu or a fish on the line, which must not lose the rod to the wheel
         if (gameplay.Forge.IsOpen || gameplay.SideConfig.IsOpen || gameplay.Sign.IsOpen || gameplay.ChestFilter.IsOpen
-            || gameplay.Fishing.MenuOpen || FishingInput.Reeling(w)) return;
+            || gameplay.CompassPanel.IsOpen || gameplay.Fishing.MenuOpen || FishingInput.Reeling(w)) return;
         // ...and the orb table's screen, whose amount popup takes it
         if (gameplay.OrbTable.IsOpen)
         {

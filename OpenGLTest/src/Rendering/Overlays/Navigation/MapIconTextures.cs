@@ -14,6 +14,9 @@ namespace VoxelEngine.Rendering.Overlays.Navigation;
 /// kept until <see cref="Dispose"/>. Render thread only.</summary>
 internal sealed class MapIconTextures(GL gl, UIRenderer ui) : IDisposable
 {
+    /// <summary>The color of a player's arrow.</summary>
+    internal static readonly Rgba PlayerColor = new(90, 200, 255);
+
     private readonly Dictionary<string, uint> _textures = new(StringComparer.Ordinal);
 
     internal uint Of(string sprite)
@@ -31,6 +34,13 @@ internal sealed class MapIconTextures(GL gl, UIRenderer ui) : IDisposable
     /// <summary>Draws a waypoint's icon.</summary>
     internal void DrawWaypoint(byte color, bool isDeath, Vector2 at, float size, float alpha = 1f) =>
         Draw(new MapPin(isDeath ? MapPinKind.Death : MapPinKind.Waypoint, default, 0f, Color: color), at, size, alpha);
+
+    /// <summary>Draws a pin of a compass kind: its icon, or another player's arrow turned to <paramref name="heading"/>.</summary>
+    internal void DrawMarker(in MapPin pin, Vector2 at, float size, float heading, float alpha = 1f)
+    {
+        if (pin.IsIcon) Draw(pin, at, size, alpha);
+        else DrawArrow(at, size, heading, PlayerColor.WithAlpha(alpha));
+    }
 
     /// <summary>Draws the pin arrow turned to <paramref name="heading"/> (degrees, clockwise from up).</summary>
     internal void DrawArrow(Vector2 at, float size, float heading, Rgba color)

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.App.Navigation;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Quests;
@@ -9,7 +10,9 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana;
+using VoxelEngine.Map.Markers;
 using VoxelEngine.Railway.Carts;
+using VoxelEngine.UI;
 using VoxelEngine.UI.Book;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
@@ -30,7 +33,7 @@ namespace VoxelEngine.App;
 /// </summary>
 internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arcanaInput, WaystoneInput waystoneInput,
     ForgeInput forgeInput, ChatInput chatInput, QuestBookInput questBook, MapInput map, SideConfigInput sideConfig,
-    OrbTableInput orbTable, FishingInput fishing, BookInput book, ScenarioMenus menus)
+    OrbTableInput orbTable, FishingInput fishing, BookInput book, CompassPanelInput compassPanel, ScenarioMenus menus)
     : IScenarioUi
 {
     public void Menu(string page, bool sample, string? backdrop, string? tab, float? progress) =>
@@ -111,6 +114,27 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         }
         // The list's per-frame refresh runs in GameplayInput, which a scenario bypasses
         map.Waypoints.Update(world);
+    }
+
+    public void Compass(string action, string? kind)
+    {
+        var world = RequirePlaying("compass");
+        switch (action)
+        {
+            case "open":
+                if (!CompassPanelInput.HoldsCompass(world))
+                    throw new InvalidOperationException("opening the compass panel needs a compass in hand (give and select one first).");
+                compassPanel.Open(world);
+                break;
+            case "toggle":
+                if (!CompassKinds.All().Any(k => k.Key == kind))
+                    throw new InvalidOperationException($"'{kind}' is no kind of compass icon ({string.Join(", ", CompassKinds.All().Select(k => k.Key))}).");
+                GameSettings.ToggleCompassKind(kind!);
+                break;
+            case "close":
+                compassPanel.Close();
+                break;
+        }
     }
 
     public void Quests(string action, string? quest, float factor, Vector2? point)

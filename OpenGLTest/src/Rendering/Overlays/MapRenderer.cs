@@ -4,6 +4,7 @@ using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Data;
 using VoxelEngine.Map;
+using VoxelEngine.Rendering.Overlays.Navigation;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Waypoints;
@@ -31,7 +32,6 @@ namespace VoxelEngine.Rendering.Overlays;
 /// </summary>
 internal sealed class MapRenderer : IDisposable
 {
-    private static readonly Rgba PlayerColor = new(90, 200, 255);
     private static readonly Rgba HostileColor = new(240, 72, 60);
     private static readonly Rgba NeutralColor = new(250, 214, 80);
     private static readonly Rgba NorthColor = new(255, 92, 92);
@@ -254,7 +254,7 @@ internal sealed class MapRenderer : IDisposable
         {
             MapPinKind.Hostile => HostileColor,
             MapPinKind.Neutral => NeutralColor,
-            _ => PlayerColor,
+            _ => MapIconTextures.PlayerColor,
         };
         _ui.MapIcons.DrawArrow(at, size, pin.Heading, color);
     }

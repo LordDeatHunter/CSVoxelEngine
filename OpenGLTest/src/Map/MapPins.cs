@@ -38,6 +38,9 @@ public enum MapPinKind : byte
 
     /// <summary>The waypoint their last death left.</summary>
     Death,
+
+    /// <summary>The world spawn, on the HUD compass alone (<see cref="Markers.CompassMarkers"/>).</summary>
+    Spawn,
 }
 
 /// <summary>One pin: its kind, world XZ, compass heading in degrees (0 north, clockwise; arrows only), the name an
@@ -55,14 +58,15 @@ public readonly record struct MapPin(MapPinKind Kind, Vector2 Position, float He
         MapPinKind.Tamed => "tamed",
         MapPinKind.Waypoint => "waypoint",
         MapPinKind.Death => "death",
+        MapPinKind.Spawn => "spawn",
         MapPinKind.Marked or MapPinKind.Dungeon => Icon ?? "waystone",
         _ => "pin_arrow",
     };
 
     /// <summary>Whether it is drawn upright with its own icon and names itself under the pointer (a waystone, a marked
-    /// place, a dungeon, a tamed animal, a waypoint), not an arrow.</summary>
+    /// place, a dungeon, a tamed animal, a waypoint, the spawn), not an arrow.</summary>
     public bool IsIcon => Kind is MapPinKind.Waystone or MapPinKind.Marked or MapPinKind.Dungeon or MapPinKind.Tamed
-        or MapPinKind.Waypoint or MapPinKind.Death;
+        or MapPinKind.Waypoint or MapPinKind.Death or MapPinKind.Spawn;
 
     /// <summary>Whether a map holds it to its rim when it is farther off, pointing the way: players, places and the
     /// player's own tamed animals, never another mob.</summary>
