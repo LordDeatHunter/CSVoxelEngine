@@ -7,6 +7,7 @@ using VoxelEngine.App;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Data;
+using VoxelEngine.DevStudio.Widgets;
 using VoxelEngine.Entities;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.Saves;
@@ -38,7 +39,7 @@ namespace VoxelEngine.DevStudio;
 /// </summary>
 internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys, QuestIconPicker icons)
 {
-    private enum Field { Id, Title, Description, Target, Label, LabelText, IconSearch }
+    private enum Field { Id, Title, Description, Target, Label, LabelText }
 
     private enum Action
     {
@@ -230,8 +231,12 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         }
     }
 
-    /// <summary>Builds and draws the top bar, the right panel and the status lines.</summary>
-    public void DrawPanels(UIRenderer ui, Vector2? pointer, float time)
+    /// <summary>Whether a dragged icon or an open list lies over the icons, so none shows its tooltip.</summary>
+    internal bool CoversIcons => _iconDrag != null || _dropdowns.Any(d => d.Dropdown.IsOpen);
+
+    /// <summary>Builds and draws the top bar, the right panel and the status lines; its icons offer their
+    /// <paramref name="tooltip"/>.</summary>
+    public void DrawPanels(UIRenderer ui, Vector2? pointer, float time, StudioTooltip tooltip)
     {
         _screen = ui.ScreenSize;
         _ui = ui;
@@ -257,7 +262,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             else StudioWidgets.Button(ui, rect, label, enabled, active);
         }
         _pointer = pointer;
-        DrawDetailsText(ui);
+        DrawDetailsText(ui, tooltip);
         DrawStatus(ui);
         DrawDropdowns(ui, pointer);
         DrawDropTarget(ui, pointer);
@@ -322,14 +327,13 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         AddButtonAt(x, y, wide, Action.RevertAll, _now < _revertArmedUntil ? "CONFIRM?" : "REVERT ALL", State.Dirty);
     }
 
-    // The icon grid's header in the left panel: the search field, then one toggle per kind
+    // The kind toggles of the icon grid's header in the left panel, under the studio's search field
     private void BuildIconHeader()
     {
         var left = Pad + DevStudioUi.Inner;
         var top = DevStudioUi.GridHeaderTop;
-        _fields.Add((Rect(left, top, DevStudioUi.ContentWidth, FieldH), Field.IconSearch, 0, $"search ({Icons.Visible.Count})"));
         string[] labels = ["ITEMS", "BLOCKS", "ENTITIES"];
-        var chips = new TabStripLayout(Rect(left, top + FieldH + Space.Xs, DevStudioUi.ContentWidth, DevStudioUi.ChipH),
+        var chips = new TabStripLayout(Rect(left, top + SearchField.Height + Space.Xs, DevStudioUi.ContentWidth, DevStudioUi.ChipH),
             labels.Length, Space.Xs);
         for (var k = 0; k < labels.Length; k++)
             AddButton(chips.Tab(k), Action.ToggleKind, labels[k], true, Icons.Shows((IconKind)k), k);
@@ -567,7 +571,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         return y + LabelH + FieldH + Gap;
     }
 
-    private void DrawDetailsText(UIRenderer ui)
+    private void DrawDetailsText(UIRenderer ui, StudioTooltip tooltip)
     {
         var left = PanelLeft;
         var width = PanelRight - left;
@@ -607,7 +611,12 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         var pick = _buttons.First(b => b.Action == Action.PickIcon).Rect;
         StudioWidgets.Caption(ui, "ICON", left, pick.Top - LabelH * 0.5f, width);
         if (State.Preview.TryGet(quest.Id!, out var compiled) && (compiled.IconId != 0 || compiled.IconEntity != null))
-            ui.DrawQuestIcon(new Vector2(left + 14f, pick.Center.Y), 26f, compiled, 0f);
+        {
+            var icon = new UiRect(new Vector2(left + 14f, pick.Center.Y), new Vector2(26f));
+            ui.DrawQuestIcon(icon.Center, icon.Size.X, compiled, 0f);
+            if (compiled.IconEntity is { } entity) tooltip.Name(ui, icon, Icons.Named("kill", entity)?.Name ?? entity);
+            else tooltip.Item(ui, icon, compiled.IconId);
+        }
         StudioWidgets.Body(ui, quest.Icon ?? "", left + 34f, pick.Center.Y, pick.Left - left - 40f, Paint);
         StudioWidgets.Caption(ui, "REQUIREMENTS", left, pick.Bottom + Gap + LabelH * 0.5f, width);
         var captionWidth = CaptionWidth - Space.Xs;
@@ -615,13 +624,28 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         StudioWidgets.Caption(ui, "UNLOCK", left, _unlockDropdown.Box.Center.Y, captionWidth);
         StudioWidgets.Caption(ui, "SHOW", left, _revealDropdown.Box.Center.Y, captionWidth);
 
-        // Each requirement's count, between its - and + buttons
+        // Each requirement's count between its - and + buttons, and the icon of what it names after its PICK button
         foreach (var (rect, action, arg, _, _, _) in _buttons)
         {
             if (action != Action.CountDown) continue;
-            var count = (quest.Requirements![arg].Count ?? 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var requirement = quest.Requirements![arg];
+            if (Icons.Named(requirement.Type, QuestEditorState.TargetOf(requirement)) is { } named)
+                DrawNamedIcon(ui, named, new UiRect(new Vector2(left + 256f, rect.Center.Y), new Vector2(26f)), tooltip);
+            var count = (requirement.Count ?? 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
             StudioWidgets.BodyMiddle(ui, count, new UiRect(new Vector2(rect.Right + 30f, rect.Center.Y), new Vector2(52f, rect.Size.Y)), Paint);
         }
+    }
+
+    private static void DrawNamedIcon(UIRenderer ui, IconEntry entry, UiRect box, StudioTooltip tooltip)
+    {
+        if (entry.Kind == IconKind.Entity)
+        {
+            ui.EntityIcons.Draw(box.Center, box.Size.X, entry.Key);
+            tooltip.Name(ui, box, entry.Name);
+            return;
+        }
+        ui.DrawIdIcon(box.Center, box.Size.X, entry.Id, 0f, 0f);
+        tooltip.Item(ui, box, entry.Id);
     }
 
     // What the right panel says while nothing is selected
@@ -669,7 +693,6 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
 
     private string ValueOf(Field field, int arg)
     {
-        if (field == Field.IconSearch) return Icons.Query;
         // A label's line breaks show as \n, so the one-line field can hold them
         if (field == Field.LabelText)
             return State.SelectedLabel is { } name ? (State.FindLabel(name)?.Label.Text ?? "").Replace("\n", "\\n") : "";
@@ -1196,8 +1219,8 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         _field.ViewStart = 0;
     }
 
-    // Leaves the focused field, committing an id rename (every other field commits as it is typed)
-    private void Blur()
+    /// <summary>Leaves the focused field, committing an id rename (every other field commits as it is typed).</summary>
+    internal void Blur()
     {
         if (_focus is not { } focus) return;
         Commit(focus, true);
@@ -1208,11 +1231,6 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     private void Commit((Field Field, int Arg) focus, bool final)
     {
         var text = _field.Text;
-        if (focus.Field == Field.IconSearch)
-        {
-            Icons.SetQuery(text);
-            return;
-        }
         if (focus.Field == Field.LabelText)
         {
             if (_focusLabel is { } label) State.SetLabelText(label, text.Replace("\\n", "\n"));

@@ -2,14 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using System.Runtime.InteropServices;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
+using VoxelEngine.DevStudio.Machines;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Posing;
@@ -25,7 +23,6 @@ using VoxelEngine.Rendering;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
-using VoxelEngine.WorldGen.Trees.Shape;
 
 namespace VoxelEngine.DevStudio;
 
@@ -36,9 +33,8 @@ namespace VoxelEngine.DevStudio;
 /// matrices come straight from <see cref="PlayerModel"/> and <see cref="RenderManager.PoseHeldItem"/>,
 /// so the pose matches the game; lighting is fixed daylight so the transform is easy to read.
 /// The ENTITIES tab draws an <see cref="EntityPreviewState"/> part by part
-/// (<see cref="RenderEntity"/>), and the TREES tab draws a <see cref="TreePreviewState"/>'s
-/// ground and grown tree, meshed by the real chunk mesher through <see cref="CellBatchMesher"/>
-/// (<see cref="RenderTree"/>).
+/// (<see cref="RenderEntity"/>), the TREES section a <see cref="TreePreviewState"/>'s ground and grown tree
+/// (<see cref="TreeMeshes"/>) and the MACHINES section its block (<see cref="MachineSceneRenderer"/>).
 /// </summary>
 public sealed class DebugSceneRenderer : IDisposable
 {
@@ -46,6 +42,8 @@ public sealed class DebugSceneRenderer : IDisposable
     private static readonly Vector3 SunColor = new(1f, 0.96f, 0.88f);
     private static readonly Vector3 Ambient = new(0.42f, 0.45f, 0.52f);
     private static readonly Vector3 FogColor = new(0.3f, 0.6f, 0.9f);
+    // Texels less opaque than this are cut out of everything but a blended draw
+    private const float AlphaCutoff = 0.5f;
     private static readonly Vector3[] NoPoints = new Vector3[8];
 
     private readonly GL _gl;
@@ -86,18 +84,14 @@ public sealed class DebugSceneRenderer : IDisposable
     // One entity's per-part meshes (ordinal-sorted names, index-aligned), rig and skin.
     private sealed record EntityPreview(RigSkeleton Skeleton, Mesh[] Parts, Matrix4x4[] Pose, uint Texture);
 
-    // The TREES tab's meshes (one per touched scratch chunk, in world cell coordinates) and the
-    // TreePreviewState.Version they were built for; -1 forces the first build.
-    private readonly List<Mesh> _treeMeshes = new();
-    // The MACHINES tab's meshes of the shown block and shape: what stands still, and one mesh a moving part
-    private (BlockType Type, int Shape)? _machineShown;
-    private Mesh? _machineBody;
-    private Mesh?[] _machineParts = [];
+    // The TREES section's meshes
+    private readonly TreeMeshes _trees;
+    // The MACHINES section's block: its meshes, embers and gas
+    private readonly MachineSceneRenderer _machine;
     // The STATUES tab's figure with its whole and its cracked skin, and the plinth of the shown sign
     private EntityPreview? _statue;
     private uint _crackedStatue;
     private (ushort Block, Mesh Mesh)? _plinth;
-    private int _treeVersion = -1;
 
     public PlayerRig Rig { get; }
     public UIRenderer Ui { get; }
@@ -167,6 +161,8 @@ public sealed class DebugSceneRenderer : IDisposable
         _itemMeshes = new ItemMeshCache(gl, blockAtlas: _atlasTexture);
         _sliceTrail = new SliceTrailRenderer(gl, linearOutput: false);
         Ui = new UIRenderer(gl, _atlasTexture, _blockCubes, _itemMeshes, atlasIsSrgb: false);
+        _trees = new TreeMeshes(gl);
+        _machine = new MachineSceneRenderer(gl, this);
         _lavaLayer = ContentRegistry.RequireBlock("lava").Top;
     }
 
@@ -277,10 +273,7 @@ public sealed class DebugSceneRenderer : IDisposable
 
     /// <summary>
     /// Draws the TREES tab: <paramref name="state"/>'s ground plane and grown tree
-    /// (<see cref="TreePreviewState.MeshCells"/>). The meshes are rebuilt through
-    /// <see cref="CellBatchMesher"/> only when <see cref="TreePreviewState.Version"/> moved, so a
-    /// slider drag costs at most one rebuild per rendered frame. Same frame setup as
-    /// <see cref="RenderEntity"/>.
+    /// (<see cref="TreeMeshes"/>). Same frame setup as <see cref="RenderEntity"/>.
     /// </summary>
     public void RenderTree(Matrix4x4 viewProj, Vector3 eyePos, TreePreviewState state, float time,
         Vector2D<int> size)
@@ -288,44 +281,20 @@ public sealed class DebugSceneRenderer : IDisposable
         BeginScene(viewProj, eyePos, time, size);
         if (state.Selected is null) return;
 
-        if (state.Version != _treeVersion)
-        {
-            RebuildTreeMeshes(state.MeshCells);
-            _treeVersion = state.Version;
-        }
-
         BindWorldTextures();
-        foreach (var mesh in _treeMeshes)
+        foreach (var mesh in _trees.Of(state))
             Draw(mesh, Matrix4x4.Identity, viewProj);
     }
 
     /// <summary>
-    /// Draws the MACHINES tab: the standing part of <paramref name="state"/>'s block as its chunk meshes it (the
-    /// shape's pre-turned model) and each moving part posed by <see cref="MachinePreviewState.PartMatrix"/>, the block
-    /// standing on the origin. Same frame setup as <see cref="RenderEntity"/>.
+    /// Draws the MACHINES section's shown block (<see cref="MachineSceneRenderer"/>), standing on the origin. Same frame setup
+    /// as <see cref="RenderEntity"/>.
     /// </summary>
-    public void RenderMachine(Matrix4x4 viewProj, Vector3 eyePos, MachinePreviewState state, float time,
+    internal void RenderMachine(Matrix4x4 viewProj, Vector3 eyePos, MachinePreviewState state, float time,
         Vector2D<int> size)
     {
         BeginScene(viewProj, eyePos, time, size);
-        if (state.Selected is not { BakedModel: { } authored } type || state.ShownModel is not { } shown) return;
-
-        if (_machineShown != (type, state.Shape))
-        {
-            DisposeMachineMeshes();
-            _machineShown = (type, state.Shape);
-            _machineBody = PartMesh(shown.Quads, -1);
-            _machineParts = new Mesh?[authored.Parts.Length];
-            for (var i = 0; i < _machineParts.Length; i++)
-                _machineParts[i] = PartMesh(authored.Quads, i);
-        }
-
-        BindWorldTextures();
-        var stand = Matrix4x4.CreateTranslation(-state.Size * 0.5f, 0f, -state.Size * 0.5f);
-        if (_machineBody != null) Draw(_machineBody, stand, viewProj);
-        for (var i = 0; i < _machineParts.Length; i++)
-            if (_machineParts[i] is { } part)
-                Draw(part, state.PartMatrix(i) * stand, viewProj);
+        _machine.Draw(state, viewProj, eyePos);
     }
 
     /// <summary>
@@ -379,69 +348,7 @@ public sealed class DebugSceneRenderer : IDisposable
         _gl.DeleteTexture(_crackedStatue);
     }
 
-    // The quads of one part (-1: the standing ones) as a mesh in the model's own space, or null for none
-    private Mesh? PartMesh(BakedQuad[] quads, int part)
-    {
-        var own = Array.FindAll(quads, q => q.Part == part);
-        return own.Length == 0 ? null : Primitives.CreateBlockModel(_gl, own, center: Vector3.Zero);
-    }
-
-    private void DisposeMachineMeshes()
-    {
-        _machineBody?.Dispose();
-        _machineBody = null;
-        foreach (var mesh in _machineParts) mesh?.Dispose();
-        _machineParts = [];
-    }
-
-    private void RebuildTreeMeshes(IReadOnlyList<TreeCell> cells)
-    {
-        foreach (var mesh in _treeMeshes) mesh.Dispose();
-        _treeMeshes.Clear();
-
-        var translucent = 0;
-        foreach (var data in CellBatchMesher.Build(cells))
-        {
-            translucent += data.TranslucentVertices.Count;
-            if (data.Vertices.Count == 0) continue;
-            ToDisplaySpaceTint(data.Vertices);
-            _treeMeshes.Add(new Mesh(_gl, CollectionsMarshal.AsSpan(data.Vertices),
-                CollectionsMarshal.AsSpan(data.Indices)));
-        }
-        // Trees and grass mesh no translucent geometry; if a species ever does, say so rather than
-        // silently leaving it out of the preview.
-        if (translucent > 0)
-            Log.Warn($"Tree preview: {translucent} translucent vertices are not drawn.");
-    }
-
-    // The chunk mesher bakes a biome tint as a *linear* multiplier against the decoded gray of the
-    // textureless tiles (BiomeTint.VertexTint). The debugger samples its atlas undecoded and never
-    // encodes, so that multiplier would lift a tinted face about three times too bright here. Rebake
-    // it so the gray texel times Gain lands on the color the game displays: encode(grayLin * v * Gain).
-    private static void ToDisplaySpaceTint(List<Vertex> vertices)
-    {
-        var grayLinear = ColorSpace.SrgbToLinear(SurfaceShadingConfig.BiomeTintTextureGray) * BiomeTint.Gain;
-        var grayDisplay = SurfaceShadingConfig.BiomeTintTextureGray * BiomeTint.Gain;
-        var span = CollectionsMarshal.AsSpan(vertices);
-        for (var i = 0; i < span.Length; i++)
-        {
-            ref var v = ref span[i];
-            if (!v.IsBiomeTinted) continue;
-            var c = v.PackedColor;
-            var r = Rebake(c & 0xFF);
-            var g = Rebake((c >> 8) & 0xFF);
-            var b = Rebake((c >> 16) & 0xFF);
-            v.PackedColor = (c & 0xFF000000u) | r | (g << 8) | (b << 16);
-        }
-
-        uint Rebake(uint channel)
-        {
-            var display = ColorSpace.LinearToSrgb(channel / 255f * grayLinear) / grayDisplay;
-            return (uint)Math.Clamp(MathF.Round(display * 255f), 0f, 255f);
-        }
-    }
-
-    // The frame setup shared by the ENTITIES and TREES tabs.
+    // The frame setup every section but ITEMS shares.
     private void BeginScene(Matrix4x4 viewProj, Vector3 eyePos, float time, Vector2D<int> size)
     {
         _gl.Viewport(0, 0, (uint)size.X, (uint)size.Y);
@@ -624,12 +531,47 @@ public sealed class DebugSceneRenderer : IDisposable
         Draw(_playerMeshes[part], model, viewProj);
     }
 
-    private void Draw(Mesh mesh, in Matrix4x4 model, in Matrix4x4 viewProj, float alpha = 1f)
+    /// <summary>Draws a mesh with the world program and whatever texture is bound.</summary>
+    internal void Draw(Mesh mesh, in Matrix4x4 model, in Matrix4x4 viewProj, float alpha = 1f)
     {
         _world.SetUniform(_locModel, model);
         _world.SetUniform(_locMvp, model * viewProj);
         _world.SetUniform(_locAlpha, alpha);
         mesh.Render();
+    }
+
+    /// <summary>Draws a mesh with its see-through texels blended over what is already drawn, writing no depth.</summary>
+    internal void DrawBlended(Mesh mesh, in Matrix4x4 model, in Matrix4x4 viewProj)
+    {
+        _gl.DepthMask(false);
+        _world.SetUniform(_locAlphaCutoff, 0f);
+        Draw(mesh, model, viewProj);
+        _world.SetUniform(_locAlphaCutoff, AlphaCutoff);
+        _gl.DepthMask(true);
+    }
+
+    /// <summary>Draws a mesh that is its own light (an ember bed): full block light over the daylight.</summary>
+    internal void DrawSelfLit(Mesh mesh, in Matrix4x4 model, in Matrix4x4 viewProj, float alpha)
+    {
+        _world.SetUniform("uEntityBlock", 1f);
+        Draw(mesh, model, viewProj, alpha);
+        _world.SetUniform("uEntityBlock", 0f);
+    }
+
+    /// <summary>Draws an item's world shape, leaving the world's own textures bound.</summary>
+    internal void DrawItem(ushort itemId, in Matrix4x4 model, in Matrix4x4 viewProj)
+    {
+        if (!_itemMeshes.TryGetShape(itemId, out var mesh, out var texture)) return;
+        BindArray(0, texture);
+        Draw(mesh, model, viewProj);
+        BindWorldTextures();
+    }
+
+    /// <summary>Binds the world program and textures again after a draw with another program.</summary>
+    internal void ResumeWorld()
+    {
+        _world.Use();
+        BindWorldTextures();
     }
 
     private void ApplyFrameUniforms(Matrix4x4 viewProj, Vector3 eyePos, float time, Vector2D<int> size)
@@ -674,12 +616,12 @@ public sealed class DebugSceneRenderer : IDisposable
         _world.SetUniform("uReflViewProj", Matrix4x4.Identity);
         _world.SetUniform("uFlash", 0f);
         _world.SetUniform("uHitFlash", 0f);
-        _world.SetUniform(_locAlphaCutoff, 0.5f);
+        _world.SetUniform(_locAlphaCutoff, AlphaCutoff);
         _world.SetUniform("uLodLeafColor", new Vector3(0.17f, 0.29f, 0.07f));
         _world.SetUniform("uLavaLayer", _lavaLayer);
     }
 
-    private void BindWorldTextures()
+    internal void BindWorldTextures()
     {
         _gl.ActiveTexture(TextureUnit.Texture0 + 1);
         _gl.BindTexture(TextureTarget.Texture2D, _dummyShadow);
@@ -752,9 +694,8 @@ public sealed class DebugSceneRenderer : IDisposable
             _gl.DeleteTexture(preview.Texture);
         }
         _entityPreviews.Clear();
-        foreach (var mesh in _treeMeshes) mesh.Dispose();
-        _treeMeshes.Clear();
-        DisposeMachineMeshes();
+        _trees.Dispose();
+        _machine.Dispose();
         DisposeStatue();
         _world.Dispose();
         _gl.DeleteTexture(_paletteTex);

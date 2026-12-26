@@ -76,7 +76,13 @@ saddle going on, a camel ridden in first person and from the shoulder, getting o
 tamed camel without a saddle.
 
 The **DevStudio** (`dotnet run --project OpenGLTest.DevStudio -c Release`, same working-directory
-rule) previews held items, entities, trees and machines and edits the quest graphs. Its left panel has five tabs. **ITEMS** is the item grid with the
+rule) previews held items, entities, trees, machines and statues and edits the quest graphs. Its left panel
+(`Widgets/SectionPanel`) opens one section at a time. A drop-down across the panel's top names every section in full:
+one row whatever their number, so the viewport loses no room to it. Under it is a search field (`Widgets/SearchField`,
+one for all sections, each list keeping its own query; Enter or Escape leaves it). `SearchList.Matches` is the one
+matching rule: a display name or a content key, ignoring case. Items and blocks show the game's own hover tooltip
+wherever their icon is drawn (`Widgets/StudioTooltip` over `ItemTooltip`), the quest page's icon row and requirement
+icons included. `StudioSections` (GL-free, tested) holds what every section shows. **ITEMS** is the item grid with the
 display sliders, and the player body: its mode buttons are **every player animation**
 (`OpenGLTest.DevStudio/PlayerPreviewState.cs`, GL-free and tested): the poses IDLE WALK RUN SNEAK JUMP
 S-JUMP LAND SWIM FLOAT SURFACE FLY, and the swings and reactions PUNCH HEAVY SLICE BACK CUT B-CUT CHOP THROW HURT EQUIP DEATH, CAST (the staff gesture), SELF (the staff cast on yourself: raised, then folded toward the chest with its tip turned back), LEDGE (the grippy gloves' ledge hold: a hang, half a climb, the slide back, a hang and the whole climb onto the top at the game's speeds), RIDE and FLY RIDE (seated on a ground mount and on a flyer, `RidePose`), POUR (a crucible's pour held, then let go: lowered, tipped on the palm and righted again), TAP (a sap extractor held to a tap hole on a trunk ahead and taken away again), BOOK (the Codex Arcana held open, raised for a scan in the middle of the cycle; the book is posed in every mode while the Codex Arcana is the selected item, its page ink is not drawn here) and the dodges SLIDE L, SLIDE R, SLIDE B, SLIDE BL and SLIDE BR,
@@ -93,8 +99,8 @@ The studio is drawn with the game's own UI kit (`StudioWidgets` over `BevelRende
 amber lamp chips for whatever is on, sunken grid slots, titles in the display face and everything else in the body
 face, one-line text shrunk then cut and paragraphs wrapped), on a canvas scaled to fit a 1600x900 reference
 (`UiCanvas.ScaleFor`, the game's Auto GUI scale), so a larger window gets a larger UI; every layout and hit-test is
-in canvas units. The left panel is the tab chips over the scrolled grid, the right panel is sized to what its tab
-edits, and both animated tabs (ITEMS and ENTITIES) share a **dock** along the bottom of the viewport: one chip per
+in canvas units. The right panel is sized to what its section
+edits, and the animated sections (ITEMS, ENTITIES and MACHINES) share a **dock** along the bottom of the viewport: one chip per
 animation mode (the player's, or the selected entity's clips) over the **timeline**
 (`AnimationClock`, GL-free and tested): a **Progress** slider (seconds into the current play; dragging it
 scrubs, and the clock stops while it is held), a **Speed** slider (x0 to x4 in steps of 0.1, 0 pauses) and a
@@ -109,7 +115,9 @@ use `tab`, `search` and `row` to move owned fuel through the normal list. `held-
 held lighting, storage, tooltip and placed access at night. DevStudio `DEV_STUDIO_SELECT=lantern` previews the
 same raised carry pose and gravity-aligned hanging matrix as the game.
 
-**ENTITIES** lists every `EntityRegistry` entry and draws the selected one part by part
+**ENTITIES** lists every `EntityRegistry` entry, each row with the entity's portrait (`Widgets/EntityPortraits`: the
+quest book's entity icon taken once through `IconCapture` at the pixels it covers and kept as a texture until the UI's
+scale changes; the QUESTS grid draws the same ones), and draws the selected one part by part
 through its `EntityAnimator` (`DebugSceneRenderer.RenderEntity`). The shared chest model is listed last as "Chest"
 (`DEV_STUDIO_SELECT=chest`) with the modes OPEN CLOSE WOBBLE: no entity, so each clip plays alone on its own clock,
 exactly as a chest's lid shows it in the game (`EntityPreviewState.PoseParts`, a `ClipPose`), in the model's own
@@ -131,13 +139,18 @@ a hidden floor toward the camera and restarts). One-shot clips replay after a sh
 preview consumes their events itself. The GL-free, tested state behind the tab is
 `OpenGLTest.DevStudio/EntityPreviewState.cs`.
 
-**MACHINES** lists every block whose model has moving parts (the shafts, wheels and powered machines;
-`MachinePreviewState`, GL-free and tested) and draws the selected one as the world does: its housing still and each
-part posed by `PartPose`. Its modes are RUN (the network turns and the machine works), IDLE (it turns with nothing to
-work, so a working stroke runs out to its rest) and STOPPED (the network stands, from mid-stroke: every part holds),
-on the shared timeline (one work cycle, or one turn of a block without one), and FACING steps through the block's
-placed shapes. `DEV_STUDIO_SELECT=machine/<block>` opens it (`DEV_STUDIO_ANIM=run|idle|stopped`,
-`DEV_STUDIO_FACING=<shape state>`).
+**MACHINES** (`Machines/MachineSection`) has two tabs, each a `MachinePreviewState` (GL-free and tested) whose rows carry
+the block's icon. MACHINES lists every block whose model has moving parts (the shafts, wheels and powered machines) and
+the arcana works, MULTIBLOCKS every block with the multiblock renderer, drawn assembled (the stamp mill is on both).
+`MachineSceneRenderer` draws the selected one as the world does. A block with parts keeps its housing still and each part
+posed by `PartPose`: RUN (the network turns and the machine works), IDLE (it turns with nothing to work, so a working
+stroke runs out to its rest) and STOPPED (the network stands, from mid-stroke: every part holds). A kiln-like multiblock
+(the kiln, the alloy furnace, the boiler) and the bloomery are LIT, with their ember beds where the game lays them, or
+COLD. The alembic's gas (`ArcanaWorkPreview`, the first fusion's two parents, drawn by the game's `ArcanaGasQuads`) is
+RUN (a smelted batch lands every `SmeltSeconds`), STIR (two layers fuse with the swirl) or IDLE (they only roll), and the
+orb table's orb fills (RUN) or is full (IDLE). All of it is on the shared timeline, and FACING steps through the block's
+placed shapes. `DEV_STUDIO_SELECT=machine/<block>` opens the first tab that has the block, `multiblock/<block>` the
+MULTIBLOCKS one (`DEV_STUDIO_ANIM=<mode>`, `DEV_STUDIO_FACING=<shape state>`).
 
 **STATUES** (`StatuePreviewState`) poses a Lost Garden statue on its plinth, one grid entry a carved sign, with sliders for
 the head's yaw and pitch (stopping where the neck does), the arms (0 hanging, 1 held out) and the last tremor, and a button
@@ -157,7 +170,7 @@ cells, so the roots feature never shows here. The tree is rasterized with `TreeR
 by `CellBatchMesher` (`OpenGLTest/src/Chunks/Meshing/CellBatchMesher.cs`): the real chunk mesher run over scratch
 chunks at the cells' real chunk positions, padded by a ring of empty chunks, so thin tree-wood tubes,
 wide-trunk shells, the pixel-rim bevel, leaves and the biome tint look as in game, with no clipping at
-16-block seams. `DebugSceneRenderer.RenderTree` rebuilds the meshes only when the state's `Version`
+16-block seams. `TreeMeshes` rebuilds the meshes only when the state's `Version`
 moves, and `ToDisplaySpaceTint` rebakes the biome-tinted vertex colors for DevStudio, which
 samples its atlas without the sRGB decode. The camera frames the union of the current and the
 fully grown tree's bounds (`TreePreviewState.FitDistance`), so it stays steady while you scrub, and
@@ -185,8 +198,8 @@ dropdown), SHOW (the `reveal` mode, a dropdown; on a root, which the game always
 are disabled, and the editor keeps a root's fields empty, so a root that gains its first parent starts at the defaults
 while a quest that already has parents keeps its settings), icon and requirements: a type
 dropdown (the reusable `UI/Widgets/DropdownState`, drawn by `DropdownRenderer`) picks obtain/craft/break/place/kill, the target field takes an item (or `#tag`, which adds a label field), a block
-or an entity, `-`/`+` set the count, PICK arms the left grid for the target (NEXT MOB steps a kill through the registered
-entities), and a plain grid click sets the icon. The QUESTS tab's left grid has a search field (matching a display name or a quest name, ignoring case) and ITEMS / BLOCKS / ENTITIES toggles over it (`QuestIconPicker`); entities show as their model in its rest pose, turned to face the screen's left from slightly above (`UIRenderer.EntityIcons`, the same renderer as the game's quest book), and can name a kill requirement or the icon (`entity/<name>`). A grid entry dragged onto the panel lands on what is under it, outlined gold where it fits and red where it does not (`QuestEditorState.Accepts`: obtain and craft take an item or a block, break and place a block, kill an entity): a requirement row names it, the rest of the requirements area adds a fitting requirement (obtain an item, break a block, kill an entity, as one undo step), and the icon row sets the icon; dropped on the canvas an entity adds a quest that shows it and asks to kill it. Dragging a grid slot onto the canvas adds a quest where it is dropped,
+or an entity, `-`/`+` set the count (the icon of what is named stands beside them), PICK arms the left grid for the target (NEXT MOB steps a kill through the registered
+entities), and a plain grid click sets the icon. The QUESTS section's left grid has ITEMS / BLOCKS / ENTITIES toggles under the search field, which matches the quest name too (`QuestIconPicker`); entities show as their model in its rest pose, turned to face the screen's left from slightly above (`UIRenderer.EntityIcons`, the same renderer as the game's quest book), and can name a kill requirement or the icon (`entity/<name>`). A grid entry dragged onto the panel lands on what is under it, outlined gold where it fits and red where it does not (`QuestEditorState.Accepts`: obtain and craft take an item or a block, break and place a block, kill an entity): a requirement row names it, the rest of the requirements area adds a fitting requirement (obtain an item, break a block, kill an entity, as one undo step), and the icon row sets the icon; dropped on the canvas an entity adds a quest that shows it and asks to kill it. Dragging a grid slot onto the canvas adds a quest where it is dropped,
 with that icon, titled after it and asking to obtain it. UNDO and REDO (Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z) step through `QuestEditHistory`: every change that alters the
 quests is a step (one typed field or one drag is one step, a refused edit or a save none; REVERT ALL is a step too), and a
 new change after an undo drops what was undone; an undo never touches the files, so a quest saved since reads as unsaved
@@ -203,18 +216,23 @@ every quest file from disk. Closing with unsaved edits only logs a warning. The 
 `OpenGLTest.DevStudio/QuestEditorState.cs` (GL-free, `QuestEditorStateTests`), the page is `QuestEditorPage.cs`. The game
 reads the files at startup, so restart it to play an edit.
 
-Environment variables for scripted captures:
+Environment variables for scripted captures (`StudioLaunch`):
 - `DEV_STUDIO_SELECT=<item|entity|species>` tries the item grid first, then an entity by name or
   display name (switching to ENTITIES), then a tree species by file name (switching to TREES). A
   `tree/` prefix (`TreePreviewState.NamePrefix`) skips the first two, which is how `tree/cactus`
   reaches the species past the `cactus` block. `entity/<name>` (`EntityPreviewState.NamePrefix`) goes straight to
   the entities, for one that shares its name with an item (`entity/training_dummy`). `quest/<id>` opens QUESTS with that quest selected and
-  framed, and a bare `quest/` opens it with nothing selected. An unknown name logs a warning.
+  framed, and a bare `quest/` opens it with nothing selected. `machine/`, `multiblock/` and `statue/` are under
+  their sections above. An unknown name logs a warning.
+- `DEV_STUDIO_SEARCH=<text>` types into the search field of the section the others opened.
+- `DEV_STUDIO_SECTIONS=1` starts with the section list dropped down.
+- `DEV_STUDIO_POINTER=x,y` holds the pointer at a canvas position (of 1600x900 in the default window), so a capture
+  shows a hover look or a tooltip.
 - `DEV_STUDIO_TREE_STEP=<n|mature>` pins the TREES step (an integer, clamped to the slider range,
   or `mature`). Without it a selected species shows its mature tree.
 - `DEV_STUDIO_TREE_SEED=<n>` grows the TREES species from that world seed (as REGROW steps it), applied
   before the step, so `mature` shows that seed's worldgen tree.
-- `DEV_STUDIO_ANIM=<clip|hurt|hop|spawn|death|...>` picks the entity mode. An unknown mode logs a
+- `DEV_STUDIO_ANIM=<clip|hurt|hop|spawn|death|...>` picks the entity mode, or on MACHINES the block's. An unknown mode logs a
   warning listing the valid ones.
 - `DEV_STUDIO_PLAYER_ANIM=<mode>` picks the player animation (`idle`, `walk`, `run`, `sneak`, `jump`,
   `sprint jump`, `land`, `swim`, `swim idle`, `surface`, `fly`, `punch`, `heavy punch`, `slice`, `slice back`, `cut`, `back cut`, `chop`, `axe`, `axe split`, `hammer`, `throw`,

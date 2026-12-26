@@ -28,7 +28,9 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
 - **Read every PNG you capture** and say what you saw. The default selection is the first grid item
   ("Ash"), so pass `DEV_STUDIO_SELECT` or you are judging the wrong item.
 
-## Tabs and modes
+## Sections and modes
+The drop-down at the top of the left panel opens a section; the search field under it filters that section's list by
+display name or content key. Icons show the game's hover tooltip.
 - **ITEMS**: the held item on the player body (third person, or `VIEW: FIRST PERSON`) plus a chip per
   player animation in the dock along the bottom of the viewport (`PlayerPreviewState.AllModes`): `idle walk run sneak jump "sprint jump" land swim
   "swim idle" punch "heavy punch" slice "slice back" throw hurt equip death`. The right panel's sliders are
@@ -41,9 +43,10 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
   (`Mob.AnimateMirror`), so the spawn pop, hit recoil, death and the goblin's `BodyEffect` show.
   The shared chest model is listed last as `Chest` (`DEV_STUDIO_SELECT=chest`): `open close wobble`, each clip
   alone on its own clock, as a chest's lid plays it in the game.
-- **MACHINES**: every power block with moving parts (`DEV_STUDIO_SELECT=machine/<block>`), housing still and parts
-  posed as in the world: `run idle stopped` (`DEV_STUDIO_ANIM`), FACING steps the placed shapes
-  (`DEV_STUDIO_FACING=<state>`), on the shared timeline.
+- **MACHINES**: two tabs. MACHINES: every power block with moving parts (`DEV_STUDIO_SELECT=machine/<block>`), housing
+  still and parts posed as in the world: `run idle stopped`; the alembic with its gas moving: `run stir idle`; the orb
+  table: `run idle`. MULTIBLOCKS (`multiblock/<block>`): every multiblock assembled, `lit cold` for one with a hearth.
+  The mode is `DEV_STUDIO_ANIM`, FACING steps the placed shapes (`DEV_STUDIO_FACING=<state>`), on the shared timeline.
 - **STATUES**: the Lost Garden statue on its plinth (`DEV_STUDIO_SELECT=statue/<none|moon|sun|star>`), sliders for its head,
   arms and last tremor (`DEV_STUDIO_STATUE=<yaw>,<pitch>,<arms>`), and a button for the gift in its hands. No timeline.
 - **TREES**: a species grown pulse by pulse at a fixed seed (Step slider, STEP -/+, MATURE, REGROW).
@@ -51,7 +54,7 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
   fields, requirements, icon from the grid, SAVE / Ctrl+S, refused while it does not compile). Prefer it
   over hand-editing quest JSON when the user wants to lay out or restructure graphs; controls in
   `docs/agents/dev-tools.md`.
-- **Timeline** (ITEMS and ENTITIES, the dock's bottom row under the mode chips): Progress slider (seconds; dragging scrubs and stops the
+- **Timeline** (ITEMS, ENTITIES and MACHINES, the dock's bottom row under the mode chips): Progress slider (seconds; dragging scrubs and stops the
   clock), Speed (x0..x4 in 0.1 steps, 0 pauses), LOOP ON/OFF (off = play once and hold the last frame).
   `AnimationClock` steps the state in fixed 1/60 s slices and a scrub restarts the state and steps up to
   the time, so a scrubbed frame is exactly the played one. A one-shot's first play starts at once, so
@@ -60,9 +63,12 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
 ## Env vars (scripted captures)
 | var | meaning |
 |---|---|
-| `DEV_STUDIO_SELECT=<item\|entity\|species>` | item grid first, then entity by name/display name (switches to ENTITIES), then tree species (`tree/<name>` forces a species; `entity/<name>` forces an entity); `quest/<id>` opens QUESTS on that quest, a bare `quest/` with nothing selected |
+| `DEV_STUDIO_SELECT=<item\|entity\|species>` | item grid first, then entity by name/display name (switches to ENTITIES), then tree species (`tree/<name>` forces a species; `entity/<name>` forces an entity); `quest/<id>` opens QUESTS on that quest, a bare `quest/` with nothing selected; `machine/`, `multiblock/`, `statue/` open their sections |
+| `DEV_STUDIO_SEARCH=<text>` | types into the open section's search field |
+| `DEV_STUDIO_SECTIONS=1` | starts with the section list dropped down |
+| `DEV_STUDIO_POINTER=x,y` | holds the pointer at a canvas position (1600x900), for a tooltip or hover look |
 | `DEV_STUDIO_PLAYER_ANIM=<mode>` | a player animation (selects ITEMS); unknown logs the list |
-| `DEV_STUDIO_ANIM=<clip\|hurt\|hop\|spawn\|death\|landing>` | the entity mode |
+| `DEV_STUDIO_ANIM=<clip\|hurt\|hop\|spawn\|death\|landing>` | the entity mode, or the machine mode on MACHINES |
 | `DEV_STUDIO_TREE_STEP=<n\|mature>` | the TREES step |
 | `DEV_STUDIO_SHOT=<png>` | capture and quit (an early frame unless SHOT_AT) |
 | `DEV_STUDIO_SHOT_AT=<seconds>` | fixed-step the simulation and capture at that instant (deterministic) |
