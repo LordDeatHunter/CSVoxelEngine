@@ -40,4 +40,8 @@ public enum GardenMarkKind : byte
     /// <summary>A disc a root comes out of at somebody who keeps out of the Old Bloom's reach
     /// (<see cref="BloomBarrage"/>).</summary>
     RootBarrage,
+
+    /// <summary>Where the Antlered One, in the air for the mark's whole time, comes down. Its
+    /// <see cref="GardenMark.Inner"/> is how high it goes.</summary>
+    Leap,
 }

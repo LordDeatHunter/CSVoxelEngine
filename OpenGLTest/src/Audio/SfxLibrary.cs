@@ -224,6 +224,9 @@ public static class SfxLibrary
     /// <summary>The Antlered One's antlers swung sideways.</summary>
     public const string AntlerSweepGroup = "antler_sweep";
 
+    /// <summary>The Antlered One springing off the floor into a leap.</summary>
+    public const string AntleredLeapGroup = "antlered_leap";
+
     /// <summary>The Antlered One's antlers ramming into stone.</summary>
     public const string AntlerRamGroup = "antler_ram";
 

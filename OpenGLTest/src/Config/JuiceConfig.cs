@@ -320,6 +320,7 @@ public static class JuiceConfig
     public const float GardenBoulderShake = 0.2f;
     public const float GardenSlamShake = 0.5f;
     public const float GardenRoarShake = 0.4f;
+    public const float GardenLandShake = 0.65f;
     // A leaf of the covered Old Bloom that shrugged off a blow (BloomLeaves): it swings GardenLeafWobbleCycles times about
     // its base, knocked in by up to GardenLeafWobbleRadians, its tip that share of it more and a little late
     public const float GardenLeafWobbleSeconds = 0.9f;

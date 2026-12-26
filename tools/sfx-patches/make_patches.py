@@ -2018,6 +2018,18 @@ def _(i, k):
                  seed=1185 + i, master=[hp(60), rev(0.24, 0.1, 460)])
 
 
+@group("antlered_leap", 2, -16)
+def _(i, k):
+    # Tons of stag leaving the floor: a grunt of breath, both hind hooves tearing out the soil, then the rush of it all
+    return patch("", [
+        L("grunt", noise("pink"), env([(0, 0), (30, 1), (120, 0.7), (300, 0)]), -4, [bp(420 + 40 * k, 1.1), flutter(34, 6)]),
+        thud(150 + 12 * k, 200, 2, "shove", 40),
+        L("soil", noise("brown"), env([(0, 0), (6, 1), (260, 0)]), 0, [hp(80), lp(900, slope=24)], start=40),
+        L("clods", parts("burst", env([(0, 380), (380, 0)]), (420, 3000), (4, 26), q=2.5), env([(0, 1), (420, 0)]), -4, start=45),
+        swing("rush", 90, 620, 160, 700 + 60 * k, 0), rustle("crowns", 120, 620, -6, 2800), creak("boughs", 80, 420, -7, 40, 18, (260, 1100)),
+    ], seed=1187 + i, master=[shaper(5), hp(55), rev(0.3, 0.12, 640)])
+
+
 @group("antler_ram", 2, -14)
 def _(i, k):
     # Antlers into the pillar at full run: a tree breaking on a rock

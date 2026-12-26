@@ -865,7 +865,8 @@ the wake and the bursts a client sees are the server's (see "Volcano dungeon mob
 counter of blows on its back) and its attack count names its clip. The Old Bloom never moves, so its velocity field carries
 its three hearts' health (`GardenBoss.NetVector`). Each live ground mark follows as a `GardenMark` entry sharing the boss's
 id (`NetGardenMark`); `ClientMirror.ApplyGardenMarks` hands each mirror exactly the listed ones, from which it draws the
-decals, poses the roots, boulders and vines (a mark an arm), raises the floor along a wave and plays the bursts
+decals, poses the roots, boulders and vines (a mark an arm), flies the Antlered One's leap (version 208: the arc of its
+landing's mark and the entry's velocity, not the snapshot glide), raises the floor along a wave and plays the bursts
 (`GameServerTests.AGardenBosssFightReachesTheClientWhoseMirrorShowsTheSameStateClipAndMarks`).
 
 **Machine strokes (version 148).** The station snapshot's machine block (`MachineManager.WriteNet`/`ReadNet`) carries,

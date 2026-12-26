@@ -546,6 +546,29 @@ def body(tilt=(0, 0, 0), shift=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0,
     return pose
 
 
+# A foreleg's and a hind leg's hip, knee and sole (y, z), as add_stag's bones stand
+FORELEG, HINDLEG = ((45, -13), (24, -14), (0, -13.5)), ((47, 20), (23, 27), (0, 21.5))
+
+
+def footed(tilt=0, drop=0, back=0):
+    """The legs that keep all four hooves where they stand while the body sinks by drop, moves back and tilts nose up:
+    the knees go forward."""
+    def turns(hip, knee, sole):
+        lean = lambda dy, dz: math.atan2(-dz, -dy)
+        t = math.radians(tilt)
+        y, z = hip[0] - 44, hip[1] - 2
+        y, z = 44 - drop + y * math.cos(t) - z * math.sin(t), 2 + back + y * math.sin(t) + z * math.cos(t)
+        dy, dz = sole[0] - y, sole[1] - z
+        upper, lower = math.dist(hip, knee), math.dist(knee, sole)
+        reach = min(math.hypot(dy, dz), upper + lower - 1e-6)
+        way = lean(dy, dz) - t
+        thigh = way + math.acos((upper ** 2 + reach ** 2 - lower ** 2) / (2 * upper * reach)) - lean(knee[0] - hip[0], knee[1] - hip[1])
+        shin = way - math.acos((lower ** 2 + reach ** 2 - upper ** 2) / (2 * lower * reach)) - lean(sole[0] - knee[0], sole[1] - knee[1])
+        return round(math.degrees(thigh), 2), round(math.degrees(shin - thigh), 2)
+    fore, hind = turns(*FORELEG), turns(*HINDLEG)
+    return dict(tilt=(tilt, 0, 0), shift=(0, -drop, back), fr=fore, fl=fore, br=hind, bl=hind)
+
+
 # The antlers leveled at what stands before it
 LOWERED = dict(neck=(-52, 0, 0), head=(-22, 0, 0))
 
@@ -655,6 +678,19 @@ def stag_clips():
         (0.65, body(tilt=(-14, 0, 0), shift=(0, 1, -3), neck=(-14, 16, 0), head=(-4, 14, 0), tail=30, fr=(20, -10), fl=(18, -8), br=(52, -96), bl=(48, -92))),
         (0.8, body(tilt=(-22, 0, 0), shift=(0, 4, -6), neck=(-6, 0, 0), head=(8, 0, 0), jaw=-10, tail=50, fr=(30, -8), fl=(28, -6), br=(-62, 6), bl=(-56, 4))),
         (0.95, body(tilt=(-19, 0, 0), shift=(0, 3, -5), neck=(-6, 0, 0), head=(6, 0, 0), tail=40, fr=(26, -8), fl=(24, -6), br=(-50, -4), bl=(-44, -6))), (1.35, at_ease))
+
+    # It sinks low over all four legs and holds, looking up at where it goes; springs, tucks up over the top, reaches down
+    # with every hoof and comes in with its whole weight. Its fight carries it through the air: this only moves the limbs
+    leap = clips["leap"] = Clip(2.7).event(0.8, "leave", hard=False).event(1.85, "impact")
+    act(leap, {}, (0, at_ease), (0.35, body(neck=(-16, 0, 0), head=(6, 0, 0), tail=10, **footed(1, 12, 3))),
+        (0.65, body(neck=(-30, 0, 0), head=(18, 0, 0), jaw=-8, tail=20, **footed(3, 17, 5))),
+        (0.8, body(tilt=(16, 0, 0), shift=(0, 2, -3), neck=(-8, 0, 0), head=(4, 0, 0), jaw=-12, tail=-10, fr=(46, -84), fl=(38, -74), br=(-34, 4), bl=(-38, 2))),
+        (1.05, body(tilt=(13, 0, 0), shift=(0, 0, 0), neck=(-14, 0, 0), head=(2, 0, 0), jaw=-10, tail=-24, fr=(64, -112), fl=(56, -102), br=(-52, -26), bl=(-46, -34))),
+        (1.35, body(tilt=(-2, 0, 0), shift=(0, 0, 0), neck=(-22, 0, 0), head=(-6, 0, 0), tail=-10, fr=(54, -78), fl=(48, -70), br=(6, -78), bl=(0, -70))),
+        (1.7, body(tilt=(-12, 0, 0), shift=(0, 0, 0), neck=(-12, 0, 0), head=(-4, 0, 0), jaw=-10, tail=30, fr=(34, -20), fl=(28, -14), br=(38, -46), bl=(32, -40))),
+        (1.85, body(neck=(-34, 0, 0), head=(-14, 0, 0), jaw=-14, tail=34, **footed(-3, 14))),
+        (2.0, body(neck=(-40, 0, 0), head=(-18, 0, 0), jaw=-8, tail=10, **footed(-4, 18))),
+        (2.3, body(neck=(-18, 0, 0), head=(-6, 0, 0), **footed(-1, 7))), (2.7, at_ease))
 
     enrage = clips["enrage"] = Clip(2.1).event(0.75, "roar").event(1.45, "hoof")
     act(enrage, {}, (0, at_ease), (0.4, body(tilt=(-4, 0, 0), shift=(0, -5, 3), neck=(-40, 0, 0), head=(-20, 0, 0), fr=(10, -16), fl=(10, -16), br=(8, -14), bl=(8, -14))),

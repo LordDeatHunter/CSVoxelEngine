@@ -1030,7 +1030,7 @@ OpenGLTest/
         BloomBarrage.cs        # the roots it sends at whoever keeps out of its reach, beside its other attacks
         BloomMove.cs           # its clips in attack-count order
         AntleredOne.cs         # the stag: damage by the side of the blow, stuck, charging, raging
-        AntlerFight.cs         # its stalking, charge, crash, sweep, stomp and kick, the batches it calls
+        AntlerFight.cs         # its stalking, charge, crash, sweep, stomp, kick and leap, the batches it calls
         AntlerMove.cs          # its clips in attack-count order
       Goblins/                 # the goblin: the mob, its stone aim and its torch roll
         Goblin.cs              # the goblin: body physics, throw-then-melee AI, clip/event contract

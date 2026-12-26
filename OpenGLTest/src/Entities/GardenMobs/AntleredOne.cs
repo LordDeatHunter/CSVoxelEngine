@@ -8,8 +8,9 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// The Antlered One: a huge mossy stag with trees for antlers, the garden dungeon's other boss. What a blow does depends
 /// on where it comes from (<see cref="ShareFrom"/>): next to nothing on its armored front, half on its flanks, all of it
 /// on its back, which shows and sounds (<see cref="GardenBossCue.BackHit"/>, carried to a mirror as a small counter). It turns
-/// slowly enough to run round, and after ramming a pillar or a wall it is <see cref="Stuck"/> for some seconds. Its fight
-/// is <see cref="AntlerFight"/>'s.
+/// slowly enough to run round, and after ramming a pillar or a wall it is <see cref="Stuck"/> for some seconds. While it
+/// leaps, where it is follows from the mark it will land on (<see cref="GardenMark.LeapPoint"/>), here and on a mirror
+/// alike. Its fight is <see cref="AntlerFight"/>'s.
 /// </summary>
 public sealed class AntleredOne : GardenBoss
 {
@@ -20,9 +21,11 @@ public sealed class AntleredOne : GardenBoss
     public const string GallopClip = "gallop";
     public const string StuckClip = "stuck";
 
-    /// <summary>Timeline events: a blow landing, a wind-up breaking into the charge, and its bellow.</summary>
+    /// <summary>Timeline events: a blow landing, a wind-up breaking into the charge, a crouch into the leap, and its
+    /// bellow.</summary>
     public const string ImpactEvent = "impact";
     public const string GoEvent = "go";
+    public const string LeaveEvent = "leave";
     public const string RoarEvent = "roar";
 
     private const int StuckBit = 1;
@@ -33,12 +36,12 @@ public sealed class AntleredOne : GardenBoss
 
     // The clip of each move, in AntlerMove's order
     private static readonly string[] Clips =
-        ["roar", "paw", "crash", "free", "skid", "antlers", "stomp", "kick", "enrage"];
+        ["roar", "paw", "crash", "free", "skid", "antlers", "stomp", "kick", "enrage", "leap"];
 
     private static readonly (string, GardenBossCue)[] Cues =
     [
         (RoarEvent, GardenBossCue.Roar), ("hoof", GardenBossCue.Hoof), ("ram", GardenBossCue.Ram),
-        ("wilt", GardenBossCue.Wilt), ("fall", GardenBossCue.Fall),
+        ("wilt", GardenBossCue.Wilt), ("fall", GardenBossCue.Fall), (LeaveEvent, GardenBossCue.Spring),
     ];
 
     private static readonly float FrontCos = MathF.Cos(MathUtils.ToRadians(GardenBossConfig.FrontHalfAngleDegrees));
@@ -47,6 +50,8 @@ public sealed class AntleredOne : GardenBoss
 
     private int _backHits;
     private bool _backHitsKnown;
+    private bool _mirrorsLeap;
+    private Vector3 _leapLag;
 
     /// <param name="position">The body center.</param>
     public AntleredOne(EntityType type, Vector3 position) : base(type, position, GardenBossConfig.WalkClipSpeed)
@@ -93,6 +98,7 @@ public sealed class AntleredOne : GardenBoss
     /// <inheritdoc />
     protected override float WindupFactorOf(int variant) =>
         !Raging && (AntlerMove)variant is AntlerMove.Paw or AntlerMove.Antlers or AntlerMove.Stomp or AntlerMove.Kick
+            or AntlerMove.Leap
             ? GardenBossConfig.CalmWindupFactor
             : 1f;
 
@@ -106,6 +112,22 @@ public sealed class AntleredOne : GardenBoss
     /// than the shortest warning.</summary>
     internal float SecondsTo(AntlerMove move, string eventName) =>
         MathF.Max(GardenBossConfig.MinAnnounceSeconds, EventSeconds((int)move, eventName));
+
+    /// <summary>How long a leap is in the air: from its clip's spring to its landing, never less than the shortest
+    /// warning, since its disc is marked as it springs.</summary>
+    internal float LeapSeconds => MathF.Max(GardenBossConfig.MinAnnounceSeconds,
+        EventSeconds((int)AntlerMove.Leap, ImpactEvent) - EventSeconds((int)AntlerMove.Leap, LeaveEvent));
+
+    /// <summary>The mark it is about to land on, or null with its hooves on the floor.</summary>
+    internal GardenMark? Landing
+    {
+        get
+        {
+            for (var i = 0; i < Marks.Count; i++)
+                if (Marks[i].Kind == GardenMarkKind.Leap) return Marks[i];
+            return null;
+        }
+    }
 
     /// <summary>Turns toward the ground-plane <paramref name="point"/> at no more than <paramref name="rate"/> radians a
     /// second, and says whether it now faces it.</summary>
@@ -184,6 +206,24 @@ public sealed class AntleredOne : GardenBoss
     protected override int StanceShowing(string clip) =>
         clip == StuckClip ? StuckBit : clip == GallopClip ? ChargingBit : 0;
 
+    /// <summary>A mirror's leap follows its mark's arc, not the glide between snapshots, which lags too far behind for a
+    /// landing: whatever it was behind as it first heard of the leap it catches up on the way.</summary>
+    public override void AnimateMirror(float deltaTime)
+    {
+        var stood = Position;
+        base.AnimateMirror(deltaTime);
+        if (Landing is not { } landing)
+        {
+            _mirrorsLeap = false;
+            return;
+        }
+        var on = landing.LeapPoint(Velocity) + new Vector3(0f, BodyHalfHeight, 0f);
+        if (!_mirrorsLeap) _leapLag = stood - on;
+        _mirrorsLeap = true;
+        _leapLag *= MathF.Exp(-GardenBossConfig.LeapCatchUpRate * deltaTime);
+        Position = on + _leapLag;
+    }
+
     // --- Looks ---
 
     /// <inheritdoc />
@@ -216,6 +256,8 @@ public sealed class AntleredOne : GardenBoss
         RequireMoveEvent(AntlerMove.Stomp, ImpactEvent);
         RequireMoveEvent(AntlerMove.Kick, ImpactEvent);
         RequireMoveEvent(AntlerMove.Bellow, RoarEvent);
+        RequireMoveEvent(AntlerMove.Leap, LeaveEvent);
+        RequireMoveEvent(AntlerMove.Leap, ImpactEvent);
 
         void RequireMoveEvent(AntlerMove move, string eventName) =>
             EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, ClipOf(move)), eventName);

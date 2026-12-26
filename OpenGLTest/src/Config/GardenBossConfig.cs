@@ -233,6 +233,24 @@ public static class GardenBossConfig
     /// <summary>Seconds after the hooves come down that the first roots break the floor.</summary>
     public const float StompRootSeconds = 0.25f;
 
+    /// <summary>One attack in this many is a leap onto somebody, calm and enraged, so never two in a row.</summary>
+    public static readonly int[] LeapEvery = [4, 3];
+    /// <summary>How high its hooves rise in the middle of a leap, and the room it keeps from them up to the ceiling: its
+    /// antlers at their highest. Under a ceiling that leaves less than the least height it does not leap.</summary>
+    public const float LeapHeight = 6f;
+    public const float LeapHeadroom = 9.8f;
+    public const float LeapLeastHeight = 1.5f;
+    public const float LeapMaxBlocks = 26f;
+    /// <summary>How far round its middle it needs open floor, along its way and where it lands.</summary>
+    public const float LeapRoom = 1.7f;
+    public const float LeapRadius = 4f;
+    /// <summary>Boulders its landing shakes loose, calm and enraged.</summary>
+    public static readonly int[] LeapBoulders = [4, 7];
+    /// <summary>How fast a mirror that first hears of a leap closes the gap to it, per second.</summary>
+    public const float LeapCatchUpRate = 10f;
+    /// <summary>How fast a body that dies in the air comes down, in blocks per second.</summary>
+    public const float DeadFallSpeed = 16f;
+
     public const float KickReach = 5.6f;
     public const float KickHalfAngleDegrees = 48f;
     /// <summary>How long somebody may stand behind it before it kicks.</summary>

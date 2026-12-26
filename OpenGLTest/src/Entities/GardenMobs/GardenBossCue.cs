@@ -28,6 +28,9 @@ public enum GardenBossCue : byte
     /// <summary>The Antlered One's antlers ram into stone.</summary>
     Ram,
 
+    /// <summary>The Antlered One springs off the floor.</summary>
+    Spring,
+
     /// <summary>Dying, a petal drops or a leg gives way.</summary>
     Wilt,
 

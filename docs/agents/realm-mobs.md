@@ -692,12 +692,17 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   back), for arrows and spells by where they come from. It stalks one fighter after another round the pillars and charges
   the farthest down a marked lane it never turns out of; one that ends at a pillar or a wall sticks it there for
   `StuckSeconds`, its back open, while the boulder fall runs. Close by it sweeps its antlers or stomps up a line of roots;
-  whoever stays behind it past `KickPatienceSeconds` is kicked, except while it is stuck. Under half its health it rages:
+  whoever stays behind it past `KickPatienceSeconds` is kicked, except while it is stuck. One attack in `LeapEvery` is **a
+  leap** at a fighter picked at random: it crouches facing them, and as it springs its landing disc (kind `Leap`) is marked
+  where they stand then, with the wave and boulders that start as it lands. It leaps only where no pillar stands in the way
+  and the ceiling leaves its antlers room (`LeapHeadroom`). Its place in the air is read out of the mark
+  (`GardenMark.LeapPoint`), so a mirror lands where and when the server does. Under half its health it rages:
   faster, its stomp fans into three lines. All through the fight it rears and bellows for a batch of moss boars (which harry)
   and drift spores (`AntlerFight.BatchOf`), every `BatchSeconds` whether the last ones live or not, up to `BatchCap`; a due
   batch waits for room rather than being dropped. One comes with its rage.
 - **Models**: `tools/generate-garden-boss-models.py [old_bloom] [antlered_one]` over `tools/garden_boss_kit.py`; both
-  deterministic, with their glow masks. Sounds: `old_bloom_*`, `bloom_*`, `antlered_*` and `root_burst`.
+  deterministic, with their glow masks. Sounds: `old_bloom_*`, `bloom_*`, `antlered_*` and `root_burst`. The leap's clip moves
+  only the limbs: the fight carries the body.
 - **Plumbing**: `World.GardenBosses`, `World.GardenBossManager`, the `spawn` op, DevStudio's ENTITIES tab, the entity kinds
   `OldBloom`, `AntleredOne` and `GardenMark` (see "The garden bosses' fights" in `multiplayer.md`).
 - Tests: `BloomFightTests`, `AntlerFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in

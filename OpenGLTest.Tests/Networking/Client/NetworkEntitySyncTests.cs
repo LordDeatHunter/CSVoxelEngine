@@ -1088,6 +1088,48 @@ public sealed class NetworkEntitySyncTests : IDisposable
     }
 
     [Fact]
+    public void AMirroredLeapRisesFromWhereTheStagStoodAndLandsOnItsMarkWithoutAnotherSnapshot()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var at = new Vector3(4f, 60f, 4f);
+        var source = new AntleredOne(EntityRegistry.Require(AntleredOne.EntityName), at);
+        source.Wake(1);
+        NetEntity Boss(AntlerMove move, Vector3 position, Vector3 velocity) =>
+            new(NetEntityKind.AntleredOne, 7, position, source.Facing, source.Health, (int)move, source.PackNet(), velocity);
+
+        _world.ClientMirror.ApplyNetworkEntities([Boss(AntlerMove.Roar, at, Vector3.Zero)]);
+        var boss = Assert.IsType<AntleredOne>(Assert.Single(_world.GardenBosses));
+
+        // It is in the air already when the client hears of it
+        var landing = source.Feet + new Vector3(10f, 0f, -5f);
+        var velocity = new Vector3(10f, 0f, -5f);
+        var mark = GardenMark.Landing(landing, 5f, 4f, 1f).After(0.1f) with { Id = 3 };
+        var up = source.Position - source.Feet;
+        _world.ClientMirror.ApplyNetworkEntities([
+            Boss(AntlerMove.Leap, mark.LeapPoint(velocity) + up, velocity), NetGardenMark.Pack(7, mark),
+        ]);
+        const float step = 0.05f;
+        var (before, highest) = (boss.Position, 0f);
+        for (var left = mark.Left; left > step * 0.5f; left -= step)
+        {
+            boss.AnimateMirror(step);
+            Assert.True(Vector3.Distance(before, boss.Position) < 3f, "it jumped there");
+            before = boss.Position;
+            highest = MathF.Max(highest, boss.Feet.Y - landing.Y);
+        }
+        Assert.True(highest > 3f, $"it rose {highest} blocks");
+        Assert.True(Vector3.Distance(landing, boss.Feet) < 0.05f, $"it came down at {boss.Feet}, not at {landing}");
+
+        _world.ClientMirror.ApplyNetworkEntities([Boss(AntlerMove.Leap, landing + up, Vector3.Zero)]);
+        Assert.True(boss.TryTakeStruck(out var struck));
+        Assert.Equal(GardenMarkKind.Leap, struck.Kind);
+        boss.AnimateMirror(step);
+        Assert.True(Vector3.Distance(landing, boss.Feet) < 0.05f);
+    }
+
+    [Fact]
     public void AClientJoiningMidFightSeesTheMagmaElementalUpInItsPhaseWithItsMarks()
     {
         WorldSeed.Apply(WorldSeed.Default);

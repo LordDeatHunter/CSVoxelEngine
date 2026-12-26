@@ -17,6 +17,7 @@ internal static class GardenBlows
         GardenMarkKind.ThornSeed => (80, HitKind.Area, 5f, 3f),
         GardenMarkKind.ThornPatch => (70, HitKind.Area, 2f, 2f),
         GardenMarkKind.Slam => (104, HitKind.Area, 11f, 6f),
+        GardenMarkKind.Leap => (116, HitKind.Area, 12f, 7f),
         GardenMarkKind.Shockwave => (80, HitKind.Area, 7f, 6f),
         GardenMarkKind.Boulder => (96, HitKind.Area, 6f, 4f),
         GardenMarkKind.Charge => (120, HitKind.Heavy, 15f, 8f),

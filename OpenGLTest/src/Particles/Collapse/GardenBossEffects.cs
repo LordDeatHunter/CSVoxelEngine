@@ -188,6 +188,11 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 Shake(JuiceConfig.GardenSlamShake, at, eye);
                 world.Sounds.PlayAt(SfxLibrary.GardenSlamGroup, at);
                 return;
+            case GardenMarkKind.Leap:
+                Floor(at, 46, 6.5f);
+                Shake(JuiceConfig.GardenLandShake, at, eye);
+                world.Sounds.PlayAt(SfxLibrary.GardenSlamGroup, at);
+                return;
             case GardenMarkKind.Boulder:
                 debris.Puff(at + new Vector3(0f, 0.6f, 0f), at, _stoneId, JuiceConfig.BoulderBurstChips,
                     JuiceConfig.BoulderBurstSpeed, JuiceConfig.BoulderBurstChipSize, Random.Shared, chunks.ColumnSource);
@@ -251,6 +256,11 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 debris.Puff(brow, brow, _stoneId, 26, 6f, JuiceConfig.GardenChipSize, Random.Shared, chunks.ColumnSource);
                 Shake(JuiceConfig.GardenSlamShake, brow, eye);
                 world.Sounds.PlayAt(SfxLibrary.AntlerRamGroup, brow);
+                return;
+            case GardenBossCue.Spring:
+                Floor(boss.Feet - boss.Heading * boss.BodyHalfExtent, 16, 3.6f);
+                Shake(JuiceConfig.GardenSwingShake, boss.Feet, eye);
+                world.Sounds.PlayAt(SfxLibrary.AntleredLeapGroup, chest);
                 return;
             case GardenBossCue.Wilt:
                 debris.Splat(boss.Feet + new Vector3(0f, 1f, 0f), JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 14, 3f, 0.16f);

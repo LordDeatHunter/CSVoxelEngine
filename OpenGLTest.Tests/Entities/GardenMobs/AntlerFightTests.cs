@@ -9,7 +9,8 @@ namespace VoxelEngine.Tests.Entities.GardenMobs;
 /// <summary>
 /// The Antlered One's rules, fought headless (<see cref="GardenFightRig"/>): what a blow does goes by the side it comes from;
 /// a charge keeps to its marked lane, and one that ends at a pillar sticks it there while the hall shakes; it kicks
-/// whoever camps behind it; and it calls room mobs in batches all through the fight, never past their cap.
+/// whoever camps behind it; it leaps at anybody, comes down exactly on the disc it marked as it sprang and shakes the hall
+/// there; and it calls room mobs in batches all through the fight, never past their cap.
 /// </summary>
 public sealed class AntlerFightTests
 {
@@ -108,6 +109,71 @@ public sealed class AntlerFightTests
             kicked |= stag.Marks.Any(mark => mark.Kind == GardenMarkKind.HindKick && mark.Covers(camper.Eye));
         });
         Assert.True(kicked);
+    }
+
+    [Fact]
+    public void ALeapComesDownOnTheDiscMarkedAsItSpringsClearOfPillarsAndCeilingAndShakesTheHallThere()
+    {
+        var (rig, stag) = Fight(41, [GardenFightRig.PillarAt(5f, 5f), GardenFightRig.PillarAt(-6f, -4f)],
+            GardenFightRig.FighterAt(14f, 2f), GardenFightRig.FighterAt(-10f, 12f));
+        Assert.True(rig.RunUntil(() => stag.Landing != null, 90f), "it never leapt");
+        var disc = stag.Landing!.Value;
+        Assert.Contains(rig.Fighters, fighter => disc.Covers(fighter.Eye));
+        var wave = Assert.Single(stag.Marks, mark => mark.Kind == GardenMarkKind.Shockwave);
+        Assert.Equal(disc.Origin, wave.Origin);
+        Assert.Equal(disc.Left, wave.Left - wave.Run, 0.001f);
+        Assert.Contains(stag.Marks, mark => mark.Kind == GardenMarkKind.Boulder);
+
+        var highest = 0f;
+        Assert.True(rig.RunUntil(() => stag.Landing == null, 5f, () =>
+        {
+            if (stag.Landing is not { } still) return;
+            Assert.Equal(disc.Origin, still.Origin);
+            var height = stag.Feet.Y - rig.Arena.Floor.Y;
+            highest = float.Max(highest, height);
+            Assert.InRange(height, -0.01f, rig.Arena.Height - GardenBossConfig.LeapHeadroom);
+            Assert.True(rig.Arena.IsOpen(stag.Ground, GardenBossConfig.LeapRoom - 0.05f), "it went through stone");
+        }));
+        Assert.True(highest > GardenBossConfig.LeapLeastHeight, $"it rose {highest} blocks");
+        Assert.True(Vector3.Distance(disc.Origin, stag.Feet) < 0.001f, $"it landed at {stag.Feet}, not at {disc.Origin}");
+        wave = stag.Marks.Single(mark => mark.Kind == GardenMarkKind.Shockwave);
+        Assert.True(wave.Left - wave.Run < GardenFightRig.Step, "the wave did not start as it landed");
+    }
+
+    [Fact]
+    public void ItLeapsAtEverybodyCalmAndEnragedButNeverTwiceInARow()
+    {
+        foreach (var enraged in new[] { false, true })
+        {
+            var (rig, stag) = Fight(42, [], GardenFightRig.FighterAt(0f, 14f), GardenFightRig.FighterAt(-12f, -6f));
+            Assert.True(rig.RunUntil(() => !stag.Dormant, 5f));
+            if (enraged) stag.TakeDamage((int)(stag.MaxHealth * (1f - GardenBossConfig.EnrageShare)) + 1);
+            var moves = new List<AntlerMove>();
+            var seen = stag.AttackCount;
+            var prey = new HashSet<int>();
+            rig.Run(500f, () =>
+            {
+                if (stag.Landing is { } disc) prey.UnionWith(Enumerable.Range(0, 2).Where(i => disc.Covers(rig.Fighters[i].Eye)));
+                if (stag.AttackCount == seen) return;
+                seen = stag.AttackCount;
+                moves.Add(stag.Move);
+            });
+            Assert.Equal(enraged, stag.Raging);
+            Assert.Equal(2, prey.Count);
+            for (var i = 1; i < moves.Count; i++)
+                Assert.False(moves[i] == AntlerMove.Leap && moves[i - 1] == AntlerMove.Leap, "it leapt twice in a row");
+            Assert.True(moves.Count(move => move == AntlerMove.Leap) * 2 < moves.Count, "it does little else");
+        }
+    }
+
+    [Fact]
+    public void OneThatDiesInTheAirComesDown()
+    {
+        var (rig, stag) = Fight(43, [], GardenFightRig.FighterAt(0f, 14f));
+        Assert.True(rig.RunUntil(() => stag.Feet.Y > rig.Arena.Floor.Y + 2f, 90f), "it never leapt");
+        stag.TakeDamage(stag.MaxHealth);
+        Assert.True(rig.RunUntil(() => stag.Feet.Y <= rig.Arena.Floor.Y + 0.001f, stag.DeathSeconds * 0.5f), "it hangs in the air");
+        Assert.Empty(stag.Marks);
     }
 
     [Fact]
