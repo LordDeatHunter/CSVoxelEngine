@@ -817,6 +817,8 @@ tools/                                # asset generators: models, animation clip
                                       #   recolored by luminance rank onto fixed ramps (moss patches hashed); USER_TODO.md
   generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside
                                       #   seeded jagged clumps, wrapped so the tile repeats; USER_TODO.md
+  generate-player-hair.py            # the player's 13 short and medium hairstyles (models/player/hair/*.bbmodel, data/look/hair/*.json),
+                                     #   built from locks and tufts; refuses faces that would flicker; USER_TODO.md; --check, or style ids
   generate-plant-textureless.py      # the fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
   generate-limestone-tile.py         # placeholder limestone tile: the stone tile's values on a pale warm-gray ramp with two
                                       #   bedding seams; USER_TODO.md
