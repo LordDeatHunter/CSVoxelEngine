@@ -273,7 +273,7 @@ def striped_tights():
 STYLES = [      # id, name, how it is made, the color it comes in, its accent's color and what the page calls it
     ("none", "None", None),
     ("ankle_socks", "Ankle Socks", ankle_socks, "#DAD5CB"),
-    ("crew_socks", "Crew Socks", crew_socks, "#8E939C", "#B4503C", "Heels and Toes"),
+    ("crew_socks", "Crew Socks", crew_socks, "#8E939C", "#B4503C", "Heels"),
     ("slouch_socks", "Slouch Socks", slouch_socks, "#C8BCA6"),
     ("tube_socks", "Tube Socks", tube_socks, "#E2DED4", "#A83A34", "Stripes"),
     ("knee_socks", "Knee Socks", knee_socks, "#38425A"),

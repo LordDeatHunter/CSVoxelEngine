@@ -587,7 +587,7 @@ STYLES = {
     "pleated_skirt": ("Pleated Skirt", pleated_skirt, False, "#2B3C5E", "#E9E4D6", "Stripes"),
     "kilt": ("Kilt", kilt, False, "#97323A", "#DEC880", "Lines"),
     "ruffled_skirt": ("Ruffled Skirt", ruffled_skirt, True, "#C66A98", "#5A3558", "Leggings"),
-    "long_skirt": ("Long Skirt", long_skirt, True, "#3E7A5A", "#E6D9B0", "Border"),
+    "long_skirt": ("Long Skirt", long_skirt, False, "#3E7A5A", "#E6D9B0", "Border"),
 }
 
 
