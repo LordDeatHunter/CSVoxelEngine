@@ -143,7 +143,7 @@ public static class InventorySaveCodec
     {
         // Any pure item may be a tool instance, not just a Tools-category one: the spawn stock puts the
         // copper pickaxe and axe (no durability, no use action, so their StorageCategory is Misc) straight into the
-        // tools pool, and a save must bring them back. Lantern blocks also own instances.
+        // instance list, and a save must bring them back. Lantern blocks also own instances.
         var lantern = ImportLantern(tool);
         if (!SaveNames.TryResolve(tool.Name, out var id)
             || ItemRegistry.TryGet(id) is not { } item
@@ -291,8 +291,10 @@ public static class InventorySaveCodec
         InventoryCategory category, Dictionary<ushort, int> store, List<string> dropped)
     {
         if (entries == null) return;
-        var capacity = Inventory.CapacityOf(category);
-        var used = 0;
+        // A save from before the tools had a room of their own may hold a whole pool of stacked pickaxes, and all of them
+        // come back: each room's stacks are only held to the most the pool ever took, which bounds an edited file
+        var most = Inventory.CapacityOf(category);
+        var used = new Dictionary<InventoryCategory, int>();
         foreach (var entry in entries)
         {
             if (entry == null) continue;
@@ -302,14 +304,15 @@ public static class InventorySaveCodec
                 dropped.Add(entry.Name ?? "(no name)");
                 continue;
             }
-            var count = Math.Min(entry.Count ?? 0, capacity - used);
+            var room = Inventory.RoomOf(id) ?? category;
+            var count = Math.Min(entry.Count ?? 0, most - used.GetValueOrDefault(room));
             if (count <= 0) continue;
             store[id] = store.GetValueOrDefault(id) + count;
-            used += count;
+            used[room] = used.GetValueOrDefault(room) + count;
         }
     }
 
-    // Old lanterns were block-pool counts. Preserve every bounded old unit even when that exceeds today's tool cap.
+    // Old lanterns were block-pool counts. Preserve every bounded old unit.
     // Check all IDs against the same accepted-tool import rules before clearing the destination.
     private static void PreflightLegacyLanterns(PlayerSaveData.InventoryData data)
     {
@@ -353,11 +356,12 @@ public static class InventorySaveCodec
                     dropped.Add(tool.Name ?? "(no name)");
                     continue;
                 }
-                // Each pool keeps its own cap: a full tools pool never crowds out gear, nor the reverse
-                var pool = Inventory.RoomOf(item);
-                if (!LanternState.IsLantern(id) && inventory.UsedOf(pool) >= Inventory.CapacityOf(pool))
+                // Instances are held to their room by themselves, not together with its stacks: a save whose pickaxes
+                // overfill the tools' room still brings its buckets back. This only bounds an edited file
+                var room = item.TabCategory;
+                if (!LanternState.IsLantern(id) && inventory.InstancesIn(room) >= Inventory.CapacityOf(room))
                 {
-                    dropped.Add($"{tool.Name} (pool full)");
+                    dropped.Add($"{tool.Name} (no room)");
                     continue;
                 }
                 if (tool.InstanceId is not { } instanceId || instanceId <= 0

@@ -98,21 +98,20 @@ public sealed class CraftingTests
     {
         var inventory = TestInventory.Stocked();
         var flint = ContentRegistry.RequireItem("flint").Id;
-        var branch = ContentRegistry.RequireItem("branch").Id;
-        var vine = ContentRegistry.RequireItem("vine").Id;
-        var pickaxe = ContentRegistry.RequireItem("primitive_pickaxe").Id;
-        var recipe = ContentRegistry.RecipeForResult(pickaxe)!;
+        // A material made of materials: its ingredients and its result share one room
+        var recipe = ContentRegistry.RecipeByName("bandage")!;
+        var cotton = Assert.Single(recipe.Ingredients);
+        Assert.Equal(Inventory.RoomOf(cotton.Id), Inventory.RoomOf(recipe.ResultId));
 
         // Fill the pool to exactly full whatever the starting stock holds, so the
         // craft below only fits because its ingredients free the room first.
-        Assert.True(inventory.Add(flint, Inventory.MiscCapacity - inventory.UsedOf(InventoryCategory.Misc) - 3));
-        Assert.True(inventory.Add(branch));
-        Assert.True(inventory.Add(vine, 2));
+        Assert.True(inventory.Add(flint, Inventory.MiscCapacity - inventory.UsedOf(InventoryCategory.Misc) - cotton.Count));
+        Assert.True(inventory.Add(cotton.Id, cotton.Count));
         Assert.Equal(Inventory.MiscCapacity, inventory.UsedOf(InventoryCategory.Misc));
 
         Assert.True(inventory.CanCraft(recipe));
         Assert.True(inventory.TryCraft(recipe));
-        Assert.Equal(1, inventory.CountFor(pickaxe));
+        Assert.Equal(recipe.ResultCount, inventory.CountFor(recipe.ResultId));
     }
 
     [Fact]

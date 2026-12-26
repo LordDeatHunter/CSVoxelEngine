@@ -11,7 +11,7 @@ namespace VoxelEngine.Tests.UI.InventoryPanel;
 /// <summary>
 /// The inventory's save seam: <see cref="Inventory.Export"/> and <see cref="Inventory.Import"/>
 /// must round-trip every pool, tool instance and hotbar slot by name, replace rather than merge
-/// with the spawn stock, drop what this run cannot resolve and never break the pool caps or the
+/// with the spawn stock, drop what this run cannot resolve, bound an edited file and never break the
 /// uniqueness of tool instance ids.
 /// </summary>
 public sealed class InventorySaveTests

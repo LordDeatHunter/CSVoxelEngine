@@ -119,11 +119,10 @@ public sealed class CrucibleTests
         Assert.Equal(new CrucibleComponent(Copper, 0, ore.AmountMl),
             inventory.GetToolStack(second.InstanceId)!.Get<CrucibleComponent>());
 
-        // A full tools pool leaves the vessel where it was
+        // Full tools leave the vessel where it was
         var full = TestInventory.Stocked();
         var firestarter = ContentRegistry.RequireItem("firestarter").Id;
-        while (full.ToolEntries().Count < Inventory.ToolCapacity)
-            Assert.True(full.Add(firestarter));
+        while (full.Add(firestarter)) { }
         var before = full.ToolEntries().Count;
         Assert.Null(CrucibleInventory.Add(full, id, new CrucibleComponent(Copper, ore.AmountMl, 0)));
         Assert.Equal(before, full.ToolEntries().Count);

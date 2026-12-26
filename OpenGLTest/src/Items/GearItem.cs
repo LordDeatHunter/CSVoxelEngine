@@ -19,4 +19,7 @@ public sealed class GearItem : Item
 
     /// <summary>Gear has its own pool, apart from the tools.</summary>
     public override InventoryCategory StorageCategory => InventoryCategory.Gear;
+
+    /// <inheritdoc />
+    public override InventoryCategory TabCategory => InventoryCategory.Gear;
 }

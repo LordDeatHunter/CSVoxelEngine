@@ -25,13 +25,13 @@ public sealed class InventoryOrbLedger(Inventory inventory) : IOrbLedger
         foreach (var (orb, change) in delta)
         {
             if (change == 0) continue;
-            if (IdOf(orb) is not { } id || Inventory.CategoryOf(id) is not { } category
-                || category is InventoryCategory.Tools or InventoryCategory.Gear) return false;
+            if (IdOf(orb) is not { } id || Inventory.IsInstanceKind(id) || Inventory.RoomOf(id) is not { } room)
+                return false;
             if (change < 0 && inventory.CountFor(id) < -change) return false;
-            net[category] = net.GetValueOrDefault(category) + change;
+            net[room] = net.GetValueOrDefault(room) + change;
         }
-        foreach (var (category, change) in net)
-            if (change > 0 && inventory.UsedOf(category) + change > Inventory.CapacityOf(category)) return false;
+        foreach (var (room, change) in net)
+            if (change > 0 && inventory.UsedOf(room) + change > Inventory.CapacityOf(room)) return false;
         return true;
     }
 

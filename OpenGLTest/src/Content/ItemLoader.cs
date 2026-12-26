@@ -117,6 +117,8 @@ internal static class ItemLoader
 
             var staff = ParseStaff(definition, path);
             var equip = ParseEquip(definition, staff != null, path);
+            if (definition.ToolsTab != null && equip != null)
+                throw new InvalidOperationException($"Item '{path}' sets toolsTab but is wearable; gear has a tab of its own.");
             var rarity = ParseRarity(definition.Rarity, path);
 
             var id = ContentRegistry.ItemIds[name];
@@ -305,7 +307,8 @@ internal static class ItemLoader
                 Place: ParsePlace(use, action, path),
                 BindsToId: ResolveUseTarget(definition.BindsTo, "bindsTo", path),
                 OnlyItsFluid: ParseOnlyFluid(use, action, path),
-                Petrified: PetrifiedParser.Parse(definition.Petrified, target => ResolveUseTarget(target, "petrified.item", path), path)));
+                Petrified: PetrifiedParser.Parse(definition.Petrified, target => ResolveUseTarget(target, "petrified.item", path), path),
+                ToolsTab: definition.ToolsTab));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));

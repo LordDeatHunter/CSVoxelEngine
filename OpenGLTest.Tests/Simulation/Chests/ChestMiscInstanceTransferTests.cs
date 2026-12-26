@@ -72,19 +72,21 @@ public sealed class ChestMiscInstanceTransferTests
     }
 
     [Fact]
-    public void AFullToolsPoolKeepsAMiscInstanceInTheChestUntilThereIsRoom()
+    public void AFullRoomKeepsAMiscInstanceInTheChestUntilThereIsRoom()
     {
         var (inventory, itemId) = ImportSavedMiscInstance();
         var chest = new ChestState(2);
         Assert.Equal(1, ChestAccess.Apply(inventory, chest, ChestMove.DepositInstance(SavedInstanceId)));
-        var toolId = ItemRegistry.All.First(candidate => Inventory.CategoryOf(candidate.Id) == InventoryCategory.Tools).Id;
-        while (inventory.Add(toolId)) { }
-        Assert.False(inventory.Add(toolId));
+        // The instance takes the room of the tab that lists it, beside that tab's stacks
+        var room = Inventory.RoomOf(itemId)!.Value;
+        var fillerId = ItemRegistry.All.First(candidate => candidate.Id != itemId
+            && Inventory.CategoryOf(candidate.Id) == InventoryCategory.Misc && Inventory.RoomOf(candidate.Id) == room).Id;
+        Assert.True(inventory.Add(fillerId, Inventory.CapacityOf(room)));
+        Assert.False(inventory.Add(fillerId));
 
         Assert.Equal(0, ChestAccess.Apply(inventory, chest, ChestMove.Withdraw(0, 0)));
         Assert.Equal(SavedDisplayName, chest[0].Instance!.ResolvedName);
-        var existingTool = inventory.ToolEntries().First(entry => entry.ItemId == toolId);
-        Assert.True(inventory.RemoveTool(existingTool.InstanceId));
+        Assert.Equal(1, inventory.Remove(fillerId, 1));
         Assert.Equal(1, ChestAccess.Apply(inventory, chest, ChestMove.Withdraw(0, 0)));
         Assert.True(chest.IsEmpty);
         var restored = Assert.Single(inventory.ToolEntries(), entry => entry.ItemId == itemId);

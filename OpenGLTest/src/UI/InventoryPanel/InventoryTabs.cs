@@ -8,20 +8,18 @@ namespace VoxelEngine.UI.InventoryPanel;
 /// <summary>
 /// Which panel tab lists an item and what a tab lists, apart from how the item is stored. A pool
 /// (<see cref="Inventory.CategoryOf"/>) decides whether an id is a counted stack or an instance that carries its own
-/// state (a lantern's fuel, a tool's wear); a tab (<see cref="TabOf"/>) is only where the panel shows it, so moving an
-/// item between tabs changes <see cref="Item.TabCategory"/> and nothing in the storage, the saves or the network.
+/// state (a lantern's fuel, a tool's wear); a tab (<see cref="TabOf"/>) is where the panel shows it and whose room it
+/// takes, so the count on a tab is always that of its rows. Moving an item between tabs changes
+/// <see cref="Item.TabCategory"/> and nothing in how it is stored, saved or sent.
 /// </summary>
 public static class InventoryTabs
 {
     /// <summary>One listed row: the id, its name, how many the player holds and, for an instance, which one (else 0).</summary>
     public readonly record struct TabRow(ushort Id, string Name, int Count, int InstanceId);
 
-    /// <summary>The tab that lists an id, or null when it is not collectable (see <see cref="Inventory.CategoryOf"/>).</summary>
-    public static InventoryCategory? TabOf(ushort id)
-    {
-        if (Inventory.CategoryOf(id) == null) return null;
-        return BlockType.ById[id] != null ? InventoryCategory.Blocks : ItemRegistry.TryGet(id)?.TabCategory;
-    }
+    /// <summary>The tab that lists an id, or null when it is not collectable: the one whose room it takes
+    /// (<see cref="Inventory.RoomOf"/>).</summary>
+    public static InventoryCategory? TabOf(ushort id) => Inventory.RoomOf(id);
 
     /// <summary>
     /// Everything the player holds that one of <paramref name="tabs"/> lists, counted stacks and instances together,

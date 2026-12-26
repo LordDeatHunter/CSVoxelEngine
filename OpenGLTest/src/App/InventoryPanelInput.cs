@@ -556,8 +556,8 @@ internal sealed class InventoryPanelInput
     }
 
     /// <summary>Clicks the listed row <paramref name="row"/> (0-based) of the inventory list or its search results
-    /// (after a crafting tab step, the recipe list), as a click on it would. The creative catalog rows are buttons at a
-    /// click position, so they are not reachable this way.</summary>
+    /// (after a crafting tab step, the recipe list), as a click on it would, scrolling it into view first. The creative
+    /// catalog rows are buttons at a click position, so they are not reachable this way.</summary>
     internal void PickRow(int row)
     {
         var world = ActiveWorld ?? throw new InvalidOperationException("No world to pick a row in.");
@@ -573,6 +573,7 @@ internal sealed class InventoryPanelInput
         if (row < 0 || row >= list.RowCount)
             throw new InvalidOperationException($"Row {row + 1} is not listed ({list.RowCount} rows).");
         inventoryView.Focus = InventoryFocus.None;
+        RevealRow(row, list.RowCount, searching: list.Hits != null);
         ApplyRowClick(row, list, world.Inventory, creative, Vector2.Zero);
     }
 

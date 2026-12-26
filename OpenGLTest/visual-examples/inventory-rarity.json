@@ -2,10 +2,10 @@
   // Rarity chrome: run with VOXEL_SCRIPT=visual-examples/inventory-rarity.json VOXEL_TIME=147 from OpenGLTest/.
   // Shots land in visual/inventory-rarity/. Gives one piece of gear rolled at every rarity (a `give` with a
   // `rarity` leaves it unworn) and a rare non-gear blade, then films the [E] panel's Gear tab twice (the sheen
-  // moves between the shots), the tooltip of each listed row, and the Misc tab (a weapon without durability lists
-  // there, not under Tools) with the blade's row and tooltip.
+  // moves between the shots), the tooltip of each listed row, and the Tools tab (every weapon lists there,
+  // with or without durability) with the blade's row and tooltip.
   // Rolled pieces get generated names, so the Gear list order is not known ahead: every row is hovered.
-  // Row i (from 0) is centered at canvas y = 202 + 42 * i + 21.
+  // Row i (from 0) is centered at canvas y = 238 + 42 * i + 21.
   "steps": [
     { "op": "wait", "seconds": 12 },
     { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -10 },
@@ -28,28 +28,28 @@
     { "op": "screenshot", "name": "gear-rows-later" },
 
     // A tooltip on each listed row
-    { "op": "hover", "pos": [200, 223] },
+    { "op": "hover", "pos": [200, 259] },
     { "op": "wait", "seconds": 0.2 },
     { "op": "screenshot", "name": "tooltip-row-1" },
-    { "op": "hover", "pos": [200, 265] },
+    { "op": "hover", "pos": [200, 301] },
     { "op": "wait", "seconds": 0.2 },
     { "op": "screenshot", "name": "tooltip-row-2" },
-    { "op": "hover", "pos": [200, 307] },
+    { "op": "hover", "pos": [200, 343] },
     { "op": "wait", "seconds": 0.2 },
     { "op": "screenshot", "name": "tooltip-row-3" },
-    { "op": "hover", "pos": [200, 349] },
+    { "op": "hover", "pos": [200, 385] },
     { "op": "wait", "seconds": 0.2 },
     { "op": "screenshot", "name": "tooltip-row-4" },
-    { "op": "hover", "pos": [200, 391] },
+    { "op": "hover", "pos": [200, 427] },
     { "op": "wait", "seconds": 0.2 },
     { "op": "screenshot", "name": "tooltip-row-5" },
     { "op": "hover", "clear": true },
 
-    // The Misc tab: the rare blade's row and its tooltip
-    { "op": "tab", "tab": "misc" },
+    // The Tools tab: the rare blade's row and its tooltip
+    { "op": "tab", "tab": "tools" },
     { "op": "wait", "seconds": 0.2 },
-    { "op": "screenshot", "name": "misc-rows" },
-    { "op": "hover", "pos": [200, 223] },
+    { "op": "screenshot", "name": "tools-rows" },
+    { "op": "hover", "pos": [200, 259] },
     { "op": "wait", "seconds": 0.2 },
     { "op": "screenshot", "name": "blade-tooltip" },
     { "op": "hover", "clear": true },

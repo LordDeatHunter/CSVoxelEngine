@@ -87,7 +87,7 @@ public static class InventorySearch
         AddStacks(query, inventory, InventoryCategory.Misc, hits, owned);
         AddGearHits(query, inventory, hits);
 
-        // One row per live instance, like the Tools tab: tools do not stack, so two buckets
+        // One row per live instance, like the Tools tab: instances do not stack, so two buckets
         // are two rows. They never mark the kind owned: creative still lists its catalog row
         // (which grants another) beside them.
         foreach (var tool in inventory.ToolEntries())
@@ -109,14 +109,15 @@ public static class InventorySearch
         }
     }
 
-    private static void AddStacks(string query, Inventory inventory, InventoryCategory category,
+    private static void AddStacks(string query, Inventory inventory, InventoryCategory pool,
         List<SearchHit> hits, HashSet<ushort> owned)
     {
-        foreach (var row in inventory.StackEntries(category))
+        foreach (var row in inventory.StackEntries(pool))
         {
             owned.Add(row.Id);
             if (!Matches(row.Name, query)) continue;
-            hits.Add(new SearchHit(SearchHitKind.Inventory, row.Id, row.Name, category, 0, row.Count, null));
+            hits.Add(new SearchHit(SearchHitKind.Inventory, row.Id, row.Name,
+                InventoryTabs.TabOf(row.Id) ?? pool, 0, row.Count, null));
         }
     }
 

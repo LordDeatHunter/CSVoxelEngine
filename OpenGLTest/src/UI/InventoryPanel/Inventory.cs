@@ -16,9 +16,11 @@ namespace VoxelEngine.UI.InventoryPanel;
 
 /// <summary>
 /// The player's belongings: three category pools plus a 10-slot hotbar of references into
-/// them. Blocks and misc items stack per id against a shared per-category cap; tools are
-/// individual instances (at most <see cref="ToolCapacity"/>) that morph in place, so a
-/// bucket scooped in one slot becomes a water bucket in every slot holding that instance.
+/// them. Blocks and misc items stack per id; an item with a state of its own (a bucket, a hoe, a lantern) is an
+/// individual instance that morphs in place, so a bucket scooped in one slot becomes a water bucket in every slot
+/// holding that instance. How an id is stored (<see cref="CategoryOf"/>) and whose room it takes
+/// (<see cref="RoomOf"/>, always the panel tab that lists it) are separate: a pickaxe is a counted stack in the tools'
+/// room, a lantern an instance in the blocks' room.
 ///
 /// Pickups go through <see cref="Add"/>, which refuses what does not fit — the caller must
 /// leave a refused drop on the ground (see <see cref="CanAccept"/>). A new survival player
@@ -38,9 +40,9 @@ public class Inventory
     /// clear and move calls and their intents); it is never a valid selection.</summary>
     public const int OffhandIndex = SlotCount;
 
-    /// <summary>Shared pool caps: blocks and misc count every stacked unit, tools every instance.</summary>
+    /// <summary>The room of each panel tab: every stacked unit and every instance the tab lists counts against it.</summary>
     public const int BlockCapacity = 2048;
-    public const int ToolCapacity = 8;
+    public const int ToolCapacity = 32;
     public const int MiscCapacity = 2048;
 
     /// <summary>Gear instances a player carries (see <see cref="GearConfig.GearCapacity"/>); worn pieces count.</summary>
@@ -172,7 +174,7 @@ public class Inventory
     public bool CanPlaceSelected => SelectedBlockId != 0 && SelectedCount > 0 && !ItemRegistry.IsItem(SelectedBlockId);
 
     /// <summary>Pool an id stores into, or null when it is not collectable (air, fluids,
-    /// blocks without an item form, unknown ids).</summary>
+    /// blocks without an item form, unknown ids). Whose room it takes is <see cref="RoomOf"/>.</summary>
     public static InventoryCategory? CategoryOf(ushort id)
     {
         if (id == 0) return null;
@@ -186,18 +188,11 @@ public class Inventory
     public static bool IsInstanceKind(ushort id) =>
         CategoryOf(id) is InventoryCategory.Tools or InventoryCategory.Gear;
 
-    /// <summary>The category whose room an instance of <paramref name="item"/> takes: gear its own, a waystone scroll the
-    /// materials' (a player may carry a stack of them), anything else the tools'.</summary>
-    internal static InventoryCategory RoomOf(Item item) => item switch
-    {
-        GearItem => InventoryCategory.Gear,
-        WaystoneScrollItem => InventoryCategory.Misc,
-        _ => InventoryCategory.Tools,
-    };
-
-    // The category whose room a unit or instance of a collectable id takes
-    private static InventoryCategory? RoomOf(ushort id) =>
-        IsInstanceKind(id) && ItemRegistry.TryGet(id) is { } item ? RoomOf(item) : CategoryOf(id);
+    /// <summary>The category whose room a unit or instance of an id takes, which is the tab that lists it
+    /// (<see cref="Item.TabCategory"/>), or null when it is not collectable. Everything that asks whether something fits
+    /// asks this, never <see cref="CategoryOf"/>.</summary>
+    public static InventoryCategory? RoomOf(ushort id) =>
+        CategoryOf(id) is { } pool ? ItemRegistry.TryGet(id)?.TabCategory ?? pool : null;
 
     public static int CapacityOf(InventoryCategory category) => category switch
     {
@@ -208,15 +203,26 @@ public class Inventory
         _ => 0,
     };
 
+    /// <summary>The room taken in a category: every stacked unit and instance whose <see cref="RoomOf"/> it is. An
+    /// inventory saved under wider rules may hold more than <see cref="CapacityOf"/>; it then takes no more of it.</summary>
     public int UsedOf(InventoryCategory category) => category switch
     {
-        InventoryCategory.Blocks => _blocks.Values.Sum(),
-        InventoryCategory.Misc => _misc.Values.Sum() + InstancesIn(category),
-        InventoryCategory.Tools or InventoryCategory.Gear => InstancesIn(category),
+        InventoryCategory.Blocks => _blocks.Values.Sum() + InstancesIn(category),
+        InventoryCategory.Misc or InventoryCategory.Tools => StackedIn(category) + InstancesIn(category),
+        InventoryCategory.Gear => InstancesIn(category),
         _ => 0,
     };
 
-    private int InstancesIn(InventoryCategory category) => _tools.Count(t => RoomOf(t.Item) == category);
+    // The units of the misc stacks (materials and stackable tools alike) that take the category's room
+    private int StackedIn(InventoryCategory category)
+    {
+        var used = 0;
+        foreach (var (id, count) in _misc)
+            if (ItemRegistry.TryGet(id)?.TabCategory == category) used += count;
+        return used;
+    }
+
+    internal int InstancesIn(InventoryCategory category) => _tools.Count(t => t.Item.TabCategory == category);
 
     /// <summary>Whether a pickup of this id would fit (one unit, or one instance for tools).</summary>
     public bool CanAccept(ushort id)
@@ -272,14 +278,13 @@ public class Inventory
     {
         var category = CategoryOf(id);
         if (!category.HasValue || amount <= 0) return false;
+        var room = RoomFor(id);
+        if (room <= 0) return false;
 
         switch (category.Value)
         {
             case InventoryCategory.Tools:
             case InventoryCategory.Gear:
-                var pool = RoomOf(id)!.Value;
-                var room = CapacityOf(pool) - UsedOf(pool);
-                if (room <= 0 || _nextToolInstance == ExhaustedInstanceId) return false;
                 var newTool = CountFor(id) == 0;
                 var firstNewIndex = _tools.Count;
                 var take = (int)Math.Min(Math.Min(room, amount), (long)int.MaxValue - _nextToolInstance + 1);
@@ -291,11 +296,8 @@ public class Inventory
             default:
             {
                 var store = category.Value == InventoryCategory.Blocks ? _blocks : _misc;
-                var capacity = CapacityOf(category.Value);
-                var used = UsedOf(category.Value);
-                if (used >= capacity) return false;
                 var fresh = store.GetValueOrDefault(id) <= 0;
-                var n = Math.Min(capacity - used, amount);
+                var n = Math.Min(room, amount);
                 store[id] = CountFor(id) + n;
                 if (fresh && autoEquip)
                     EquipNewStackable(id);
@@ -346,16 +348,16 @@ public class Inventory
 
     /// <summary>
     /// Takes in a tool, piece of gear or restored misc instance that lives elsewhere (such as a chest slot), keeping
-    /// every component it carries. Misc instances use the tools pool. Survival ground pickups pass autoEquip to equip lanterns
-    /// into an empty hotbar slot. False, changing nothing, when its pool is full or its category cannot be an instance.
+    /// every component it carries. It takes the room of its own tab. Survival ground pickups pass autoEquip to equip lanterns
+    /// into an empty hotbar slot. False, changing nothing, when that room is full or its category cannot be an instance.
     /// </summary>
     public bool AddInstance(ItemStack template, bool autoEquip = false)
     {
         var category = CategoryOf(template.DefinitionId);
         if (category is not (InventoryCategory.Tools or InventoryCategory.Misc or InventoryCategory.Gear))
             return false;
-        var pool = RoomOf(template.Item);
-        if (UsedOf(pool) >= CapacityOf(pool) || _nextToolInstance == ExhaustedInstanceId)
+        var room = template.Item.TabCategory;
+        if (UsedOf(room) >= CapacityOf(room) || _nextToolInstance == ExhaustedInstanceId)
             return false;
         _known.Add(template.DefinitionId);
         _tools.Add(template.CloneAs(AllocateInstanceId()));
@@ -738,7 +740,8 @@ public class Inventory
         return $"unknown {id}";
     }
 
-    /// <summary>Stackable rows for a tab, holding something only (name-sorted).</summary>
+    /// <summary>Stackable rows of a storage pool, holding something only (name-sorted). The misc pool's rows include the
+    /// stackable tools; what a tab lists is <see cref="InventoryTabs.Entries"/>.</summary>
     public IReadOnlyList<StackRow> StackEntries(InventoryCategory category)
     {
         if (category is InventoryCategory.Crafting or InventoryCategory.Tools or InventoryCategory.Gear)
@@ -894,8 +897,9 @@ public class Inventory
 
     /// <summary>
     /// Replaces everything this inventory holds — the constructor's spawn stock included —
-    /// with a saved one (main thread). Pool caps are honored, tool instance ids are kept (a
-    /// repeated id is restored once) and later pickups get ids above every restored one; a
+    /// with a saved one (main thread). Everything a player could have saved comes back even when it takes more room than
+    /// a tab has now (it then takes no more until there is room; only an edited save's surplus is cut), tool instance ids
+    /// are kept (a repeated id is restored once) and later pickups get ids above every restored one; a
     /// durability or crucible value is clamped to this run's maximum. Names this run does not
     /// know, or that belong to the wrong pool, are dropped with one warning, and a hotbar slot
     /// pointing at dropped content comes back empty. The known spell parts are replaced by the saved

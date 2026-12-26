@@ -3,7 +3,7 @@ namespace VoxelEngine.Config;
 /// <summary>Gear and equipment tuning: how many pieces a player carries and wears, and how armor reduces damage.</summary>
 public static class GearConfig
 {
-    /// <summary>Gear instances a player can carry (their own pool, apart from the 8-slot tools pool).</summary>
+    /// <summary>Gear instances a player can carry (their own pool, apart from the tools).</summary>
     public const int GearCapacity = 64;
 
     /// <summary>Armor slots: head, chest, legs, feet, gloves, in that order.</summary>

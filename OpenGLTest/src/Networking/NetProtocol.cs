@@ -749,8 +749,10 @@ public static class NetFraming
     /// would misread it; and a <see cref="NetEntityKind.Galeraptor"/> entry is no longer followed by its ground mark (kind
     /// 83), since only a boss's attacks are marked on the ground.
     /// 205: the root of the Lost Garden's channels stands in a planter over a basin and the spring has one outlet. No frame
-    /// changed, but a client lays the rooms out itself, so an older one would aim at another piece than its server.</summary>
-    public const int ProtocolVersion = 205;
+    /// changed, but a client lays the rooms out itself, so an older one would aim at another piece than its server.
+    /// 206: the tools tab holds 32, stackable tools take its room and lanterns the blocks'. No frame changed, but an older
+    /// client would cut the server's inventory snapshot to its own eight tools and judge every pickup and craft by them.</summary>
+    public const int ProtocolVersion = 206;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

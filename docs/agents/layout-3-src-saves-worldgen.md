@@ -604,7 +604,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         HotbarSlot.cs          # one hotbar slot: a stackable id or a tool instance (the default is empty)
         HandScope.cs           # using-scope that points Inventory's Selected* readers at the offhand while a use runs
         Inventory.cs, ItemStack.cs  # the three pools, the hotbar, stacks and their components
-        InventoryCategory.cs   # which storage pool an id belongs to (Blocks, Tools, Misc, Crafting)
+        InventoryCategory.cs   # a storage pool, and the panel tab and room an id takes (Blocks, Tools, Misc, Crafting, Gear)
         InventoryCrafting.cs   # GL-free crafting rules behind Inventory's Craftable/CanCraftBatch/TryCraft forwarders
         InventoryPanelLayout.cs # [E] inventory list geometry: the filter chips, the search field, the catalog buttons, rows
                                #   and scrollbar hit-testing
