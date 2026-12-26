@@ -9,6 +9,7 @@ using VoxelEngine.Content.Shapes;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Logistics;
+using VoxelEngine.Simulation.Power;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Simulation.Arcana;
@@ -30,12 +31,18 @@ public sealed class ArcanaWorks
     /// <summary>The gas pipes.</summary>
     public GasPipeManager GasPipes { get; } = new();
 
-    /// <summary>One authoritative frame: the alembics smelt (<paramref name="steamed"/> says whether steam reaches a
-    /// cauldron), the gas pipes carry, and works whose blocks are gone drop what they held.</summary>
-    public void Update(float deltaTime, ChunkManager chunks, Func<(int X, int Y, int Z), bool> steamed,
+    /// <summary>The boilers' steam the gas pipes bring the alembics.</summary>
+    public SteamPipes Steam { get; }
+
+    public ArcanaWorks() => Steam = new SteamPipes(GasPipes.Ports);
+
+    /// <summary>One authoritative frame: the alembics smelt (<paramref name="steam"/> says how near steam a
+    /// cauldron is), the gas pipes carry, and works whose blocks are gone drop what they held.</summary>
+    public void Update(float deltaTime, ChunkManager chunks, Func<(int X, int Y, int Z), SteamReach> steam,
         Action<ushort, Vector3, int> drop, Action<ItemStack, Vector3> dropInstance)
     {
-        Alembics.Update(deltaTime, chunks, steamed, drop);
+        Steam.BeginTick();
+        Alembics.Update(deltaTime, chunks, steam, drop);
         GasPipes.Update(deltaTime, chunks, Alembics, OrbTables);
         OrbTables.Update(chunks, drop, dropInstance);
     }

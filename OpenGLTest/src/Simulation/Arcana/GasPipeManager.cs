@@ -13,7 +13,8 @@ namespace VoxelEngine.Simulation.Arcana;
 /// (<see cref="OrbTableManager.Wants"/>: its aspect at its orb's tier) from the first alembic at a pulling end whose glass
 /// holds that gas. A pipe side nobody set does both (an alembic only gives and a table only takes, so a plain line works),
 /// and the wrench sets a side's role like any pipe's. Gas moves at once from glass to orb, unit for unit: none is made or
-/// lost in a pipe. Authoritative side only; main thread only.
+/// lost in a pipe. The same pipes carry a boiler's steam to an alembic (<see cref="Power.SteamPipes"/>), which is no gas and
+/// moves nothing here. Authoritative side only; main thread only.
 /// </summary>
 public sealed class GasPipeManager
 {

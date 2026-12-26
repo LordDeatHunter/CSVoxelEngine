@@ -296,8 +296,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   MachineManager (P-21: stamp mills, sawmills and mechanical bellows worked at their network's speed,
                                #   the picked recipes, the work cycle a machine's parts show), MachineMotion (each machine's shown
                                #   work cycle, eased after the real one), MachineRecipes (each machine kind's recipe list, fixed order; auto and picks),
-                               #   MachineStructures (the machine multiblocks' integrity sweep), SteamSupply (a steam engine's
-                               #   boiler: lit and watered)
+                               #   MachineStructures (the machine multiblocks' integrity sweep), SteamSupply (the one rule of
+                               #   what a lit, watered boiler steams), SteamPipes (its steam through the gas pipes to an alembic),
+                               #   SteamReach (how near steam a machine is)
       SaplingManager.cs        # the saplings planted in the world (an acorn, or any
                                #   ItemUseAction.PlantTree use), GL-free and main thread only
       WildlifeManager.cs       # the wild animals: heeded targets only, the boar's gore at its impact, herds spawned

@@ -330,12 +330,20 @@ which is the same block file with `tier: 2` and is not built yet; a tier 1 alemb
 aspects as normal gas (`AlembicManager.ReleaseOf`, the gas tier is the smaller of the source's and the alembic's).
 
 **The alembic** (`alembic.json`, two cells: the bronze cauldron and its glass `alembic_upper`, written by the placement
-as any `upperHalf`) works while it touches a lit boiler with water, the steam engine's rule (`SteamSupply.Steams`).
+as any `upperHalf`) works while steam reaches it (`SteamSupply.AtAlembic`, below).
 It holds one kind of input (by hand or item pipe, port `Smelt`, up to `InputCap`; `AlembicManager.Smelts(id)`: a
 non-instance id that has sources). Each unit smelts `SmeltSeconds` and then releases its `ArcanaSources` amounts as gas
 into the glass (`GasColumn`, `GlassCapacity` units in all). A release that does not fit whole waits: the smelt pauses
 with its progress kept (`Full`) and nothing is lost. An empty hand stirs, a crouched empty hand takes the input back;
 breaking it drops the input (its gas escapes).
+
+**Steam** is one rule, `SteamSupply`: a boiler steams while it is lit and watered; a steam engine must touch one, an
+alembic's cauldron touches one or a gas pipe network joins it to one (`SteamPipes`). Steam is not metered (joined means
+steamed) and is no gas: it never lies in a glass or reaches a table. A pipe side that draws takes it at any cell of the
+boiler, one that delivers brings it to either half of the alembic, an unset side does both. `SteamPipes` keeps each
+network's walk and once a tick compares every pipe's arms with it, so a broken or cut pipe counts at once; fire and water
+are asked live. How near steam it is (`SteamReach`: no boiler, unlit, dry, steams) rides the alembic's flags byte on the
+station snapshot and is what the look-at label names (`PipedSteamWorldTests`).
 
 **Gas layers** (`GasColumn`): gas lies bottom-first in the order it came; a release adds each of its aspects on top,
 merging with the top layer only when it is the same gas. Taking draws from the highest layer of that gas down, and
@@ -348,7 +356,7 @@ layer between two reactions is torn and stays as it was. The stir count rides th
 
 **Gas pipes** (`gas_pipe.json`, `PipeKind.Gas`, `GasPipeManager`) share the item and fluid pipes' network walk, side
 roles, wrench and look; the shared sweep clock and gone-pipe cleanup is `PipeSweep`. A gas pipe reaches into either
-half of an alembic and into an orb table (`PipeShape.IsPort`); a side nobody set both draws and delivers. Every
+half of an alembic, into an orb table and into any cell of a boiler (`PipeShape.IsPort`; steam only, above); a side nobody set both draws and delivers. Every
 `GasTransferSeconds` each orb table at a delivering end asks for its aspect (`OrbTableManager.Wants`, up to
 `GasUnitsPerTransfer` and the orb's room) and takes it from the first alembic at a drawing end that holds it. Units
 only move: nothing is made or lost in a pipe.

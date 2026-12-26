@@ -1535,6 +1535,10 @@ public class World
     /// <summary>The alembics, orb tables and gas pipes of the arcana.</summary>
     public ArcanaWorks Works { get; } = new();
 
+    /// <summary>How near steam the alembic whose cauldron is at <paramref name="lower"/> is.</summary>
+    internal SteamReach SteamAtAlembic((int X, int Y, int Z) lower) => SteamSupply.AtAlembic(_chunkManager, _kilns, lower,
+        at => FluidPipes.SuppliesWater(_chunkManager, at), Works.Steam);
+
     /// <summary>The power networks (plans/TODO.md P-19): hand cranks, water wheels and their shafts.</summary>
     public PowerManager Power { get; }
 
@@ -1812,8 +1816,7 @@ public class World
         Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines, _dropManager);
         FluidPipes.Update((float)deltaTime, _chunkManager, _smithing.Vats, ((IItemUseWorld)ItemUse).ScoopFluidCell,
             ((IItemUseWorld)ItemUse).PourFluidCell);
-        Works.Update((float)deltaTime, _chunkManager, cell => SteamSupply.Steams(_chunkManager, _kilns, cell,
-            at => FluidPipes.SuppliesWater(_chunkManager, at)), _dropManager.Spawn, (stack, at) => _dropManager.SpawnInstance(stack, at));
+        Works.Update((float)deltaTime, _chunkManager, SteamAtAlembic, _dropManager.Spawn, (stack, at) => _dropManager.SpawnInstance(stack, at));
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);
         IngotPiles.Update(_chunkManager, _dropManager);
         Signs.Update(_chunkManager);

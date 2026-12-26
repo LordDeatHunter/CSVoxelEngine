@@ -5,6 +5,8 @@
   // ("stir_0".."stir_4": before, three frames of the swirl and the colors easing, after); then a feather's air and growth
   // gas arrive ("arrive_0".."arrive_4", the same around the new layer easing in), and the orb table is set to fire with
   // empty orbs on it ("label": its look-at label; "line": the whole line; "layers", "alembic_label": the glass;
+  // "steam_piped": a second alembic the boiler does not touch, smelting on steam a gas pipe brings; "steam_cut": the pipe
+  // broken, its label saying where the steam is missing.
   // "filling", "filling_later": the orb filling with fire gas; "partial_icon": it taken half full, its icon in the inventory).
   "steps": [
     { "op": "creative", "on": true },
@@ -50,6 +52,19 @@
     { "op": "screenshot", "name": "arrive_3", "hideHud": true },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "arrive_4", "hideHud": true },
+    { "op": "setblock", "pos": [146, 15, 255], "block": "gas_pipe" },
+    { "op": "setblock", "pos": [146, 15, 254], "block": "gas_pipe" },
+    { "op": "setblock", "pos": [146, 14, 253], "block": "alembic" },
+    { "op": "setblock", "pos": [146, 15, 253], "block": "alembic_upper" },
+    { "op": "teleport", "pos": [150.5, 15.9, 254.2], "yaw": -168.7, "pitch": -14 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "give", "block": "item/coal", "count": 2 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 7 },
+    { "op": "screenshot", "name": "steam_piped" },
+    { "op": "setblock", "pos": [146, 15, 254], "block": "air" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "steam_cut" },
     { "op": "teleport", "pos": [150.5, 15.4, 258.4], "yaw": -90, "pitch": -35 },
     { "op": "wait", "seconds": 0.5 },
     { "op": "give", "block": "item/orb_empty", "count": 3 },

@@ -662,7 +662,7 @@ tools/                                # asset generators: models, animation clip
   generate-arcana-aspect-icons.py     # the 27 aspect glyphs (textures/arcana/aspects/), hand-placed 16x16 pixel maps
   generate-arcana-orbs.py             # the orb item sprites (orb_*, greater_orb_*), their items_emissive masks and
                                       #   arcana/orb_fill.png: one glass shell, a hand-placed interior per aspect
-  generate-arcana-works-tiles.py      # placeholder tiles of the alembic (bronze, rim, glass), the orb table and the gas pipe
+  generate-arcana-works-tiles.py      # placeholder tiles of the alembic (bronze, band, cap, rim, glass), the orb table, their pipe port and the gas pipe
                                       #   (generate-pipe-sprites.py's drawing in copper and violet); USER_TODO.md
   generate-spell-shapes.py            # the gray shape strips of the spell bodies (textures/arcana/fx/shape_*.png and .json)
   generate-arcana-fx.py               # the effect strips and their JSON (textures/arcana/fx/): palettes, gas, gas_top,

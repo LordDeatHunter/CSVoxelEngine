@@ -724,7 +724,8 @@ largest capacity) turns at its output while it touches a lit **boiler** with wat
 whose `kiln.boiler` flag marks it, so it is tracked, fuelled (by hand or its pipe Fuel port), lit, saved, swept and
 mirrored like any kiln, and it counts as watered while a water cell stands against any of its cells or a fluid pipe
 reaching into one (`PipeShape.IsPort` takes every boiler cell) belongs to a network with a pulling end in water, which is
-never used up (`SteamEngineWorldTests`); a network turns at its strongest source unless it stalls or jams, and
+never used up (`SteamEngineWorldTests`; the same boiler steams alembics, by touch or gas pipe: see "The arcana works"
+in `arcana.md`); a network turns at its strongest source unless it stalls or jams, and
 a machine reads its cell's speed with `PowerManager.SpeedAt`. A client builds the same networks, shifts and draws from its
 mirrored cells and takes only each network's speed, capacity and stall, by key, from the end of the station snapshot
 (`WriteNet`/`ReadNet`, a byte of `PowerProfile.MaxOutput`, a float and a bool, protocol 130); both sides turn each

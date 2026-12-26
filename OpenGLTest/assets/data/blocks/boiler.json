@@ -1,7 +1,8 @@
 {
   // A boiler (plans/TODO.md P-19): a 2x2x2 structure of boiler_plating converted by a bare-hand right-click, a kiln of
   // its own that burns fuel (by hand or by pipe into its Fuel port) once lit; lit, with water against any of its cells or
-  // piped to one, it steams a steam engine against it (SteamSupply).
+  // piped to one, it steams a steam engine against it, and an alembic against it or at the end of a gas pipe
+  // (SteamSupply).
   "name": "Boiler",
   "model": "block/boiler",
   "renderer": "multiblock",
