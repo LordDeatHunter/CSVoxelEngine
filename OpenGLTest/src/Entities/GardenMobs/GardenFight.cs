@@ -212,7 +212,8 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
     {
         var distance = Vector2.Distance(at, new Vector2(now.Origin.X, now.Origin.Z));
         const float slack = GardenBossConfig.ShockwaveHalfWidth + BodySlack;
-        return distance >= was.WaveRadius - slack && distance <= now.WaveRadius + slack && distance <= now.Outer;
+        return distance >= was.WaveRadius - slack && distance <= now.WaveRadius + slack
+            && now.Covers(new Vector3(at.X, now.Origin.Y, at.Y));
     }
 
     private static bool VinePassed(in GardenMark was, in GardenMark now, Vector2 at)

@@ -9,7 +9,7 @@ namespace VoxelEngine.Particles.Heave;
 /// A shockwave running out through the floor as the floor's own blocks: a ring of them rises and settles as the crest goes
 /// by, highest exactly at the radius its caller says (<see cref="Advance"/>), so whoever draws a blow with it shows where
 /// that blow strikes. It spreads from block to block over open ground, round pillars but not through them, and stops at a
-/// wall. It hands each block it comes to over to its <see cref="GroundHeave"/> once and takes it back behind the crest, so
+/// wall. One with a direction keeps to its sector. It hands each block it comes to over to its <see cref="GroundHeave"/> once and takes it back behind the crest, so
 /// only the ring's own blocks are ever held. Cosmetic: no cell changes. Main thread only.
 /// </summary>
 public sealed class GroundWave
@@ -21,6 +21,8 @@ public sealed class GroundWave
 
     private readonly ChunkManager _chunks;
     private readonly Vector3 _origin;
+    private readonly Vector2 _forward;
+    private readonly float _halfAngle;
     private readonly int _west;
     private readonly int _north;
     private readonly int _side;
@@ -32,10 +34,14 @@ public sealed class GroundWave
 
     /// <param name="origin">Where it starts, at the level of the feet that stand there.</param>
     /// <param name="reach">How far it runs, in blocks.</param>
-    internal GroundWave(ChunkManager chunks, Vector3 origin, float reach)
+    /// <param name="yaw">The ground-plane angle (atan2 of z over x) its sector is centered on.</param>
+    /// <param name="halfAngle">The sector's half angle in radians, pi for a whole ring.</param>
+    internal GroundWave(ChunkManager chunks, Vector3 origin, float reach, float yaw = 0f, float halfAngle = MathF.PI)
     {
         _chunks = chunks;
         _origin = origin;
+        _forward = new Vector2(MathF.Cos(yaw), MathF.Sin(yaw));
+        _halfAngle = halfAngle;
         var half = (int)MathF.Ceiling(reach + JuiceConfig.GardenWaveHalfWidth) + 1;
         _west = (int)MathF.Floor(origin.X) - half;
         _north = (int)MathF.Floor(origin.Z) - half;
@@ -93,7 +99,7 @@ public sealed class GroundWave
         {
             ref var column = ref _columns[IndexOf(x, z)];
             if (column != Column.Unseen || DistanceTo(x + 0.5f, z + 0.5f) > front) continue;
-            if (!GroundHeave.TryFindGround(_chunks, x, z, level, out var y, out var id))
+            if (!InSector(x + 0.5f, z + 0.5f) || !GroundHeave.TryFindGround(_chunks, x, z, level, out var y, out var id))
             {
                 column = Column.Shut;
                 continue;
@@ -143,6 +149,10 @@ public sealed class GroundWave
         _waiting[waiting] = _waiting[^1];
         _waiting.RemoveAt(_waiting.Count - 1);
     }
+
+    private bool InSector(float x, float z) =>
+        _halfAngle >= MathF.PI || Vector2.Dot(new Vector2(x - _origin.X, z - _origin.Z), _forward)
+        >= MathF.Cos(_halfAngle) * DistanceTo(x, z);
 
     private float DistanceTo(float x, float z)
     {

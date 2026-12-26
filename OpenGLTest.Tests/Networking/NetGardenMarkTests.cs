@@ -26,6 +26,22 @@ public sealed class NetGardenMarkTests
     }
 
     [Fact]
+    public void AWaveOverASectorStrikesAndShowsTheSameGroundOnAClient()
+    {
+        var wave = GardenMark.Wave(new Vector3(40f, 21f, -7f), -1.1f, 1f, 1.8f, 15f, 0.96f) with { Id = 3 };
+        var running = wave.After(1.5f);
+        var mirrored = NetGardenMark.Unpack(NetGardenMark.Pack(9, running));
+        Assert.True(mirrored.IsRunning);
+        Assert.Equal(running.WaveRadius, mirrored.WaveRadius, 0.05f);
+        for (var x = -16; x <= 16; x++)
+        for (var z = -16; z <= 16; z++)
+        {
+            var at = wave.Origin + new Vector3(x, 0f, z);
+            Assert.Equal(running.Covers(at), mirrored.Covers(at));
+        }
+    }
+
+    [Fact]
     public void AMarkOfAKindThisBuildDoesNotKnowStillMarksItsGround()
     {
         var unknown = (GardenMarkKind)(Enum.GetValues<GardenMarkKind>().Max(kind => (int)kind) + 1);

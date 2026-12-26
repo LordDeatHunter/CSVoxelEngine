@@ -184,6 +184,26 @@ public sealed class GardenMarkTests
         Assert.True(rings[^1].Inner > wave.Outer * 0.8f, "the last one is a disc, not a ring");
     }
 
+    [Fact]
+    public void AWaveOverASectorIsWarnedOfAcrossThatSectorAloneFromItsStartToItsReach()
+    {
+        const float step = 1f / 60f, lead = GardenBossConfig.ShockwaveWarnSeconds;
+        var wave = GardenMark.Wave(GardenFightRig.Center, 2.3f, 0.9f, 2f, 14f, lead);
+        var arcs = new List<GroundMark>();
+        for (var clock = step; clock < lead; clock += step) wave.After(clock).AddGround(arcs, default, default);
+        Assert.NotEmpty(arcs);
+        Assert.Equal(wave.Inner, arcs[0].Inner);
+        Assert.Equal(wave.Outer, arcs[^1].Outer, 0.3f);
+        for (var angle = 0f; angle < MathF.Tau; angle += 0.05f)
+        for (var radius = 0.5f; radius < 17f; radius += 0.5f)
+        {
+            var at = wave.Origin + new Vector3(MathF.Cos(angle), 0f, MathF.Sin(angle)) * radius;
+            if (arcs.Any(arc => arc.Covers(at))) Assert.True(wave.Covers(at), $"{radius} blocks out at {angle}");
+        }
+        Assert.Equal(wave.Inner, wave.WaveRadius);
+        Assert.Equal(wave.Outer, (wave with { Left = 0f }).WaveRadius, 0.001f);
+    }
+
     // A fight that lays nothing by itself: the test lays its marks
     private sealed class QuietFight(GardenBoss body, GardenArena arena) : GardenFight(body, arena)
     {

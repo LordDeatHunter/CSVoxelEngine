@@ -8,13 +8,14 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// answers by where they stand: its antlers sweep whoever is before it, a rearing stomp sends roots out along its heading,
 /// and whoever keeps away gets a charge down a marked lane it never turns out of. A charge that reaches a pillar or a wall
 /// rams its antlers into it: it is stuck there for some seconds, the opening at its back, while the crash's wave and
-/// boulders (<see cref="BoulderFall"/>) cross the hall. Whoever stands behind it too long outside that opening is kicked.
+/// boulders (<see cref="BoulderFall"/>) cross the hall. Whenever somebody has stayed behind it for some
+/// seconds outside that opening (<see cref="WatchItsBack"/>) its next move is a kick, whose wave runs out backwards.
 /// Every few attacks it leaps at a fighter picked at random, near or far: it crouches facing them, and as it springs the
 /// disc it will land on is marked where they stand then; its landing shakes the hall like a crash.
 /// Under half its health it rages: faster, and its stomp fans out. All through the fight it bellows for batches of moss
 /// boars and drift spores (<see cref="BatchOf"/>), on a clock that runs on whether the last ones live or not, up to a cap;
-/// the first comes soon after its entrance and one with its rage. No attack starts while a mark of another still waits to
-/// strike. GL-free.
+/// the first comes soon after its entrance and one with its rage. No attack but the kick starts while a mark of another
+/// still waits to strike. GL-free.
 /// </summary>
 internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenFight(stag, arena)
 {
@@ -38,6 +39,7 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
     private Vector3 _flight;
     private float _timer;
     private float _behind;
+    private float _sinceBehind;
     private int _lane;
     private Vector2 _from;
     private Vector2 _heading;
@@ -70,8 +72,7 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
         _timer -= deltaTime;
         _batch -= deltaTime;
         if (_bellow > 0f && (_bellow -= deltaTime) <= 0f) CallBatch();
-        var camped = AnyoneBehind();
-        _behind = camped && !_stag.Stuck ? _behind + deltaTime : MathF.Max(0f, _behind - deltaTime);
+        var camped = WatchItsBack(deltaTime);
         switch (_stage)
         {
             case Stage.Stalking or Stage.Squaring when !_stag.Raging
@@ -80,8 +81,8 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
                 Bellow();
                 return;
 
-            case Stage.Stalking or Stage.Squaring when camped && _behind >= GardenBossConfig.KickPatienceSeconds
-                    && !AnyBlowPending():
+            // It waits for no mark an earlier attack left: boulders and roots would keep whoever is at its back safe there
+            case Stage.Stalking or Stage.Squaring when camped && _behind >= GardenBossConfig.KickPatienceSeconds:
                 _behind = 0f;
                 Strike(AntlerMove.Kick);
                 return;
@@ -258,16 +259,32 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
         _timer = GardenBossConfig.SquareSeconds;
     }
 
+    // Counts how long somebody has been behind it, whoever it is after: a short way out of there, by their steps or its own
+    // turning, holds the count, a longer one runs it down. Neither its seconds in the stone count nor those of a kick, which
+    // leaves it time for another attack before the next. Whether somebody is there now
+    private bool WatchItsBack(float deltaTime)
+    {
+        var camped = AnyoneBehind();
+        if (_stag.Stuck || _stage == Stage.Acting && _stag.Move == AntlerMove.Kick) return camped;
+        _sinceBehind = camped ? 0f : _sinceBehind + deltaTime;
+        if (camped) _behind = MathF.Min(GardenBossConfig.KickPatienceSeconds, _behind + deltaTime);
+        else if (_sinceBehind > GardenBossConfig.KickGraceSeconds) _behind = MathF.Max(0f, _behind - deltaTime);
+        return camped;
+    }
+
     private bool AnyoneBehind()
     {
         foreach (var fighter in Fighters)
-        {
-            var to = Flat(fighter) - _stag.Ground;
-            var distance = to.Length();
-            if (distance <= GardenBossConfig.KickReach && distance > 0.1f && Vector2.Dot(to / distance, Heading)
-                <= -MathF.Cos(MathUtils.ToRadians(GardenBossConfig.KickHalfAngleDegrees))) return true;
-        }
+            if (IsBehind(fighter)) return true;
         return false;
+    }
+
+    private bool IsBehind(IMobTarget fighter)
+    {
+        var to = Flat(fighter) - _stag.Ground;
+        var distance = to.Length();
+        return distance <= GardenBossConfig.BehindBlocks && distance > 0.1f && Vector2.Dot(to / distance, Heading)
+            <= -MathF.Cos(MathUtils.ToRadians(GardenBossConfig.KickHalfAngleDegrees));
     }
 
     // --- Attacks ---
@@ -298,8 +315,13 @@ internal sealed class AntlerFight(AntleredOne stag, GardenArena arena) : GardenF
                     MathUtils.ToRadians(GardenBossConfig.AntlerHalfAngleDegrees), impact));
                 return;
             case AntlerMove.Kick:
+                // Whoever keeps at its back it could turn after for good: the others are next
+                for (var skipped = 1; skipped < Fighters.Count && IsBehind(_focus!); skipped++) TakeNextFocus();
+                var halfAngle = MathUtils.ToRadians(GardenBossConfig.KickHalfAngleDegrees);
                 _stag.Lay(GardenMark.Sector(GardenMarkKind.HindKick, floor, yaw + MathF.PI, GardenBossConfig.KickReach,
-                    MathUtils.ToRadians(GardenBossConfig.KickHalfAngleDegrees), impact));
+                    halfAngle, impact));
+                _stag.Lay(GardenMark.Wave(floor, yaw + MathF.PI, halfAngle, GardenBossConfig.KickWaveStart,
+                    GardenBossConfig.KickWaveReach, impact));
                 return;
             default:
                 _stag.Lay(GardenMark.Disc(GardenMarkKind.Slam,
