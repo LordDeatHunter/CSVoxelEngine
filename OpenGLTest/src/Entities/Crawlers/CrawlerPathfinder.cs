@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Hazards;
 
 namespace VoxelEngine.Entities.Crawlers;
 
@@ -49,10 +50,10 @@ public sealed class CrawlerPathfinder
     /// <paramref name="goal"/> for a body of <paramref name="halfExtent"/>: to the first foothold whose body center is
     /// within <paramref name="arriveRadius"/> of the goal, else to the one nearest it among the
     /// <see cref="CrawlerConfig.PathMaxNodes"/> expanded. False (and an empty path) when no foothold is a gain of at
-    /// least a block on the start.
+    /// least a block on the start. A foothold in <paramref name="harm"/>, or on a burning block, is no foothold.
     /// </summary>
     public bool TryFind(CrawlerFoothold start, Vector3 goal, float arriveRadius, float halfExtent, ChunkManager chunks,
-        List<CrawlerFoothold> path)
+        List<CrawlerFoothold> path, MobHarm harm = default)
     {
         path.Clear();
         _slots.Clear();
@@ -92,7 +93,8 @@ public sealed class CrawlerPathfinder
             _moves.Clear();
             Moves(node.Foothold, halfExtent, chunks, _moves);
             for (var i = 0; i < _moves.Count; i++)
-                Relax(slot, node.Cost, _moves[i], start, halfExtent, goal);
+                if (!IsHarmful(_moves[i].Foothold, harm, halfExtent, chunks))
+                    Relax(slot, node.Cost, _moves[i], start, halfExtent, goal);
         }
 
         if (!found && bestDistance > startDistance - MinGainBlocks) return false;
@@ -102,6 +104,14 @@ public sealed class CrawlerPathfinder
         if (path.Count >= 2) return true;
         path.Clear();
         return false;
+    }
+
+    // The foothold's own cell hurts, or the block it clings to burns
+    private static bool IsHarmful(CrawlerFoothold foothold, MobHarm harm, float halfExtent, ChunkManager chunks)
+    {
+        if (!harm.Any) return false;
+        var center = foothold.Center(halfExtent);
+        return HarmProbe.HurtsAt(harm, center, chunks) || HarmProbe.HurtsAt(harm, center - foothold.Normal, chunks);
     }
 
     // Opens or improves the node a move from the expanded node reaches

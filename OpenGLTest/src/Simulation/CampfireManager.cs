@@ -20,7 +20,7 @@ namespace VoxelEngine.Simulation;
 /// back up with branches while it still has at least one left.
 /// Main thread only, like the other managers.
 /// </summary>
-public sealed class CampfireManager
+public sealed class CampfireManager : IBurningCells
 {
     public const float BurnSeconds = 30f;
     public const int AshPerExtinguish = 4;
@@ -83,6 +83,10 @@ public sealed class CampfireManager
                 if (IsLit(cx, y, cz)) return true;
         return false;
     }
+
+    bool IBurningCells.IsBurning(int x, int y, int z) => IsLit(x, y, z);
+
+    bool IBurningCells.Touches(float x, float feetY, float z, float radius, float height) => IsBodyInLit(x, feetY, z, radius);
 
     public bool Ignite(int x, int y, int z) => Ignite(x, y, z, BurnSeconds);
 

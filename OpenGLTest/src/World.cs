@@ -19,6 +19,7 @@ using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
+using VoxelEngine.Entities.Hazards;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Entities.Sandworms;
@@ -675,6 +676,8 @@ public class World
             _chunkManager.BuildsLightOnly = serverMode;
             // The burning stations keep mob spawns off the ground they light (MobSpawner.IsLitByManMadeLight)
             _chunkManager.Burning = Fires;
+            _chunkManager.Campfires = _campfires;
+            _chunkManager.HazardSearches = new HazardBudget();
             _chunkManager.ManMadePointLights = new StationPointLights(_campfires, _kilns, _smithing.Bloomeries);
             if (serverMode)
             {

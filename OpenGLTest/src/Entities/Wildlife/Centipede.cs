@@ -125,7 +125,7 @@ public sealed class Centipede : Animal
         var position = Position;
         var velocity = Velocity;
         var order = new CrawlOrder(move, target, wander, IsDying, WildlifeConfig.CentipedeWalkSpeed * MoveFactor,
-            WildlifeConfig.CentipedeBiteReach, Facing);
+            WildlifeConfig.CentipedeBiteReach, Facing, Harm);
         var impact = _drive.Step(ref position, ref velocity, order, deltaTime, chunks);
         Position = position;
         SetVelocity(velocity);

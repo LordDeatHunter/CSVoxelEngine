@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Entities.Guarding;
+using VoxelEngine.Entities.Hazards;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Posing;
 using VoxelEngine.Player;
@@ -439,9 +440,10 @@ public abstract class RiggedMob : Mob
     }
 
     /// <summary>Turns the facing toward <paramref name="yaw"/> over a few frames, or at once on the
-    /// very first look.</summary>
+    /// very first look. On a detour round harm the walk decides the facing instead.</summary>
     protected void FaceYaw(float yaw, float deltaTime)
     {
+        if (IsOnDetour) return;
         if (_facingKnown) TurnToward(yaw, TurnRate, deltaTime);
         else Facing = yaw;
         _facingKnown = true;
@@ -467,7 +469,8 @@ public abstract class RiggedMob : Mob
 
     /// <summary>
     /// Moves the body for one frame: never off a ledge the fall would punish (unless
-    /// <paramref name="targetEye"/> is down there), the horizontal velocity eased toward
+    /// <paramref name="targetEye"/> is down there) nor into what hurts it, but round it where a way leads
+    /// (<see cref="HazardSteering"/>), the horizontal velocity eased toward
     /// <paramref name="move"/> times <paramref name="groundSpeed"/> on the ground or
     /// <paramref name="swimSpeed"/> afloat (friction toward a stop with no move), an auto-jump at
     /// <paramref name="jumpSpeed"/> over a step walked into last frame, then the physics, the
@@ -476,10 +479,8 @@ public abstract class RiggedMob : Mob
     protected void Walk(Vector3 move, Vector3? targetEye, float groundSpeed, float swimSpeed, float jumpSpeed,
         float deltaTime, ChunkManager chunks)
     {
-        // Ledge caution: never step off a drop the fall would punish unless the target is down there
-        if (move != Vector3.Zero && IsGrounded
-            && IsLedgeAhead(move, BodyHalfWidth + MobConfig.MobLedgeProbeBlocks, chunks, targetEye))
-            move = Vector3.Zero;
+        // A body that goes nowhere by itself (dying, rooted, perched) is not steered either
+        if (!IsDying && groundSpeed > 0f) move = SteerClear(move, targetEye, deltaTime, chunks);
 
         if (IsGrounded || _inWater)
         {
@@ -527,6 +528,26 @@ public abstract class RiggedMob : Mob
         // A flyer set down on the ground levels out of whatever turn it banked into
         _bank = MathUtils.Damp(_bank, 0f, FlightLeanRate, deltaTime);
     }
+
+    // The move with what would hurt the mob walked round, left or stopped at. On such a detour it faces the way it walks,
+    // whatever it was about to look at (FaceYaw), and a stroll that got nowhere picks another goal.
+    private Vector3 SteerClear(Vector3 move, Vector3? targetEye, float deltaTime, ChunkManager chunks)
+    {
+        _steering ??= new HazardSteering();
+        var steered = _steering.Steer(Footprint, move, _velocity, targetEye, IsGrounded || _inWater, IsCommitted,
+            deltaTime, chunks);
+        if (IsOnDetour) TurnToward(YawOf(steered), TurnRate, deltaTime);
+        if (_steering.GaveUp && targetEye == null) ForgetWanderGoal();
+        return steered;
+    }
+
+    private HazardSteering? _steering;
+
+    // Walking round harm with no attack playing, which would face its target
+    private bool IsOnDetour => _steering is { OnDetour: true } && !Animation.IsActionPlaying;
+
+    /// <summary>Whether the mob is in a rush it cannot bend (a charge): it stops short of harm, but goes round none.</summary>
+    protected virtual bool IsCommitted => false;
 
     /// <summary>
     /// One frame of flight, for a kind built with a <see cref="FlightTuning"/>: no gravity, ground
@@ -581,6 +602,7 @@ public abstract class RiggedMob : Mob
                 desired.Y = FlightSteering.HoldUnderCeiling(desired.Y, Position.Y, ceiling);
                 desired = FlightSteering.AvoidDry(Position, desired, MinSwimDepth, chunks);
             }
+            desired = HarmProbe.AvoidInFlight(Footprint, desired, flight.VerticalSpeed * speedFactor, chunks);
             var steered = BodyMotion.Steer(_velocity, desired, flight.Acceleration, deltaTime);
             // Gliding with no wall to climb, it falls under its own weight until it sinks at the glide speed
             if (glide is { } fall && desired.Y <= -fall.Sink && _velocity.Y > -fall.Sink)

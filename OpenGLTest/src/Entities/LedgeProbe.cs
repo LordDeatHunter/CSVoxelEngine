@@ -1,13 +1,11 @@
-using System.Numerics;
 using VoxelEngine.Chunks;
-using VoxelEngine.Player;
 
 namespace VoxelEngine.Entities;
 
 /// <summary>
 /// Ledge caution, GL-free (main thread: it reads the live chunk map): how far the ground lies under a
-/// mob's feet in a column ahead of it, and whether stepping or hopping there is safe. A drop of more
-/// than <see cref="MobConfig.MobLedgeMaxDropBlocks"/> is refused unless the mob's target
+/// mob's feet in a column, and whether a drop is one it takes (<see cref="Hazards.HarmProbe"/> looks ahead by
+/// it). A drop of more than <see cref="MobConfig.MobLedgeMaxDropBlocks"/> is refused unless the mob's target
 /// stands below it, so a mob that is not chasing anything down never walks off a cliff that its fall
 /// damage would punish. The probe reads the live cells (player edits and caves included), not the
 /// generated heightmap; an unloaded cell or lava under the edge counts as a bottomless drop.
@@ -48,22 +46,4 @@ public static class LedgeProbe
     /// always, a longer one only when the target is below.</summary>
     public static bool IsSafe(int drop, bool targetBelow) =>
         targetBelow || drop <= MobConfig.MobLedgeMaxDropBlocks;
-
-    /// <summary>
-    /// Whether moving a body (center <paramref name="center"/>, feet <paramref name="feetY"/>) along the
-    /// horizontal <paramref name="direction"/> to <paramref name="distance"/> blocks from its center would
-    /// step off a ledge it should not: the drop there is not safe and the target (its eye
-    /// <paramref name="targetEye"/>, or none) is not below.
-    /// </summary>
-    public static bool IsLedgeAhead(ChunkManager chunks, Vector3 center, float feetY, Vector3 direction, float distance,
-        Vector3? targetEye)
-    {
-        direction.Y = 0f;
-        if (direction.LengthSquared() < 1e-8f) return false;
-        var probe = center + Vector3.Normalize(direction) * distance;
-        var maxScan = (int)MobConfig.MobLedgeMaxDropBlocks + 1;
-        var drop = DropBelow(chunks, probe.X, feetY, probe.Z, maxScan);
-        var below = targetEye is { } eye && TargetBelow(feetY, eye.Y - Camera.EyeHeight);
-        return !IsSafe(drop, below);
-    }
 }

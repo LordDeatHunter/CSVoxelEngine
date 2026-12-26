@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Data;
+using VoxelEngine.Entities.Hazards;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Caves;
@@ -74,6 +75,8 @@ public static class MobSpawner
             if (!chunks.TryGetCell(x, height, z, out var ground, out _) || !BlockType.IsSolid(ground)) continue;
             if (!chunks.TryGetCell(x, height + 1, z, out var above1, out _) || BlockType.IsSolid(above1)) continue;
             if (!chunks.TryGetCell(x, height + 2, z, out var above2, out _) || BlockType.IsSolid(above2)) continue;
+            // Never into poured lava, a fire or thorns
+            if (HarmProbe.IsHarmfulGround(chunks, x, height + 1, z)) continue;
             // Never inside a battle tower: its dark ground floor passes every check above. A column a world source
             // supplies holds no generated tower.
             if (!source.Supplies(chunkX, chunkZ) && blockedColumn(x, z)) continue;
@@ -396,7 +399,7 @@ public static class MobSpawner
     }
 
     // Scans column (x, z) down from top for at most scanDepth cells to the first solid floor with two
-    // clear, dry cells above it; false at an unloaded cell, or when the scan ends without one.
+    // clear, dry cells above it that would hurt no mob; false at an unloaded cell, or when the scan ends without one.
     internal static bool TryScanFloor(ChunkManager chunks, int x, int top, int z, int scanDepth, out int floorY)
     {
         var clearAbove = 0;
@@ -413,7 +416,7 @@ public static class MobSpawner
                 clearAbove++;
                 continue;
             }
-            if (clearAbove >= 2)
+            if (clearAbove >= 2 && !HarmProbe.IsHarmfulGround(chunks, x, y + 1, z))
             {
                 floorY = y;
                 return true;

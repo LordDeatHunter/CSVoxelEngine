@@ -74,7 +74,8 @@ one). `Mob.Flies` follows from that, so it is a property of the kind and needs n
 calls `RiggedMob.Fly(goal, chasing, speedFactor, ...)` instead of `Walk`:
 - **No ground rules.** No gravity (`BodyMotion.Steer` eases the 3D velocity toward the steered one), no
   ground friction, auto-jump or buoyancy, no fall damage (`Mob.NoteLanding` never bills a flyer) and no ledge
-  caution (`Mob.IsLedgeAhead` is false). A dying flyer drops out of the sky under gravity.
+  caution (`Mob.IsLedgeAhead` is false); fire, lava and thorns it still steers clear of (`HarmProbe.AvoidInFlight`, see
+  "Keeping out of harm" in `entities.md`). A dying flyer drops out of the sky under gravity.
 - **Steering** (`FlightSteering`, GL-free and state-free): a chased target's goal is
   `ChaseGoal(eye, HoverHeight)` (each flyer rolls its own `HoverHeight` inside the band at spawn, so a flock
   spreads out); with no goal it hovers where it is at `HoverHeight` over the floor. `GroundBelow` probes down
@@ -446,6 +447,9 @@ animated pivots. The giant spider has red eyes and the broodmother has green eye
   not tier-scaled) and applies the `slowness` status effect (`WebSlownessScale`). A blow knocks it off a wall or ceiling (`Shove` lets go and throws it); on a floor it slides like
   any walker, and only there does a player walking into it shove it. It never takes fall damage (`SafeFallBlocks`
   infinite).
+- **Keeping out of harm**: a crawl whose next cell (or the block under it) would hurt it (`CrawlOrder.Harm`) stops and plans
+  the path below at once, out of the searches all mobs share; the path takes no foothold in harm or on a burning block, and
+  a leap does not land in any.
 - **Getting unstuck** (`CrawlerNavigator`, `CrawlerPathfinder`, both GL-free): the straight crawl hovers level with a
   target off the face it holds (a crawler on a wall beside a player across the room keeps turning back past the
   player's height) or presses into a dead end. The navigator watches the chase: no `StallProgressBlocks` closer to the

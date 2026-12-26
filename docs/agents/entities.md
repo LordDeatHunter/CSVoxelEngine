@@ -264,14 +264,9 @@ finding a block whose `BlockType.ManMadeEmission` (its emission, 0 when natural)
 the limit, or one of the world's burning stations (`ChunkManager.ManMadePointLights`, the point lights
 that are not voxel light: `StationPointLights` over the campfires, kilns and bloomeries, set
 by `World`; null on a test world) treated as a torch (`MobSpawner.StationLightEmission`). The cave,
-sky and hell searches use the same rule (`TorchSafeSpawnTests`). **Ledge caution**: a mob
-will not step (a goblin's next step, `MobLedgeProbeBlocks` past its body, zeroing its move in
-`Goblin.Update`) or hop (where a slime's flat-ground hop would land, sitting that hop out) onto ground
-more than `MobLedgeMaxDropBlocks` under its feet unless its target stands lower than that
-(`Mob.IsLedgeAhead` over `LedgeProbe`, which reads the live cells rather than the generated heightmap
-`World.TryGroundHeight` returns, so caves and dug pits count; an unloaded cell or lava below is a
-bottomless drop and water a soft landing), so a cautious mob never takes the fall damage above
-(`LedgeCautionTests`).
+sky and hell searches use the same rule (`TorchSafeSpawnTests`). The surface search and `TryScanFloor` also refuse a
+floor that would hurt an ordinary mob: lava, fire, a lit campfire or thorns on it (`HarmProbe.IsHarmfulGround`). A mob
+that is out and about keeps off such ground and off long drops by itself (see "Keeping out of harm").
 
 The first entity is the **slime** (`Slime` + `Simulation/SlimeManager.cs`), owned by `World`. It hops
 toward the player, damages on contact only while airborne (a slime merely bobbing in water is
@@ -496,9 +491,36 @@ over the drop its impact speed implies — free up to `Mob.SafeFallBlocks` (plus
 peak), then `MobFallDamagePerBlockShare` of the pool per whole block, nothing when the feet were in
 water (`MobFallDamageTests`). **Lava**: `Mob.UpdateHazards` with `MobLava.BodyInLava` deals a pool
 share every `MobLavaTickSeconds` with the hit flash, a death it causes rolling loot as usual
-(`MobLavaTests`). **Ledge caution**: `Mob.IsLedgeAhead` over `LedgeProbe` (live cells, not the
-heightmap) stops a step or a hop that would land more than `MobLedgeMaxDropBlocks` down unless the
-target stands lower (`LedgeCautionTests`).
+(`MobLavaTests`). **Drops and harm ahead**: the next section.
+
+### Keeping out of harm
+
+A mob that moves by itself treats what would hurt **it** as closed ground (`src/Entities/Hazards/`, tuning `HazardConfig`):
+lava, a block fire, a lit campfire, thorns that prick mobs, water for a mob weak to it, and a drop of more than
+`MobLedgeMaxDropBlocks` unless its target stands below (with no lava at the bottom). `Mob.Harm` (`MobHarm`) is the one
+answer both the hazards that bill it and the steering ask, so an immune mob walks straight through. All of it reads the
+live cells (dug pits and caves count, an unloaded cell is a bottomless drop) and runs on the authoritative side only;
+clients mirror the bodies. Other water closes nothing: mobs float and do not drown.
+- **The look ahead** (`HarmProbe.IsClosed`, also `Mob.IsLedgeAhead`), every step: one column `MobLedgeProbeBlocks` past the
+  body, a little farther at speed, and the body's box there. Lava that does nothing to a mob is open only flush with the
+  ground, so it can climb out on the far side.
+- **The way round** (`HazardSteering` in `RiggedMob.Walk`): only a closed way pays for a `HazardSearch`, A* over the columns
+  within `SearchRadiusBlocks`, at most `SearchMaxCells` of them, to the first good ground past the harm. All mobs of a
+  world share `SearchesPerTick` (`ChunkManager.HazardSearches`, refilled by `MobDirector.Update`). A found way is walked
+  to its end (the mob faces it, unless an attack plays); a failed search is not repeated for `RetrySeconds` and longer.
+  With no way round the mob stands at the edge facing its target, still striking and shooting. A stroll picks another goal,
+  and a mob in flight turns aside along the edge.
+- **In harm already** (shoved, or the ground caught fire): it makes for the nearest good ground, through harm where it must,
+  whatever else it wanted. Knockback itself is not softened.
+- **Rushes** (`RiggedMob.IsCommitted`: the scarab's and the moss boar's charge) stop at the edge but do not bend; a leap or
+  a pounce in the air is not steered.
+- **Other movers**: a slime asks where its next hop may land (`HazardSteering.Landing`) and sits it out when nowhere; a
+  flyer or a swimmer drops the part of its velocity that leads into harm and climbs (`HarmProbe.AvoidInFlight`); a
+  crawler's path skips harmful footholds (see "Getting unstuck" in `realm-mobs.md`). A ridden mount goes where its
+  rider steers.
+
+Tests: `HazardAvoidanceTests`, `LedgeCautionTests`; cost: `HazardSteeringCostProbe`; scenario
+`visual-examples/hazard-avoidance.json`.
 
 ### Modeled, not wired
 

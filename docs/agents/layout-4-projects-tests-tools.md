@@ -160,7 +160,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     TowerMobs/                 # the skeleton's contract, bow band and line of sight, melee, undead, the ambient rattle's timer and range gate; the
                                #   Skeleton King's contract, leash, shockwave and volley fan, its brain's phases and choices
     Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path
-    Hazards/                   # what stands fire, what water hurts (mirrors src/Entities/Hazards)
+    Hazards/                   # what stands fire, what water hurts, the way round harm (mirrors src/Entities/Hazards);
+                               #   HazardSteeringCostProbe prints what that costs
     Slimes/                    # slime sizes, hops, knockback, split and merge (mirrors src/Entities/Slimes)
   Farming/                     # FarmingTests: tilling needs an open top, seeds only on farmland, harvest by hand and by
                                #   scythe resets the stage and drops the yield, a crop pops with its farmland, cotton picking

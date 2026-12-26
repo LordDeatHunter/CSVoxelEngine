@@ -13,6 +13,9 @@ namespace VoxelEngine.Entities.Hazards;
 /// <param name="Thorns">Blocks that prick mobs prick it.</param>
 public readonly record struct MobHarm(bool Lava, bool Fire, bool Water, bool Thorns)
 {
+    /// <summary>Whether anything at all hurts it.</summary>
+    public bool Any => Lava || Fire || Water || Thorns;
+
     /// <summary>What hurts a mob with nothing special about it: the ground no mob is spawned onto.</summary>
     public static MobHarm Ordinary => new(Lava: true, Fire: true, Water: false, Thorns: true);
 

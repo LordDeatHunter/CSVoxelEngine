@@ -260,6 +260,9 @@ public sealed class MossBoar : GardenMob
     }
 
     /// <inheritdoc />
+    protected override bool IsCommitted => Stance == BoarStance.Charging;
+
+    /// <inheritdoc />
     protected override void Locomote(Vector3 move, IMobTarget? target, Vector3? wander, float deltaTime,
         ChunkManager chunks)
     {

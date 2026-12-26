@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Hazards;
 
 namespace VoxelEngine.Entities.Slimes;
 
@@ -57,6 +58,9 @@ public sealed class Slime : Mob
     private readonly float _windupSeconds;
     private float _windup;
     private Vector3 _windupTarget;
+    // The share of a full hop's reach the crouched hop leaps, less to land on a cell of a way round harm
+    private float _windupReach = 1f;
+    private HazardSteering? _steering;
     private float _clock;
     private float _damageCooldown;
     private float _nextHop;
@@ -252,34 +256,44 @@ public sealed class Slime : Mob
             if (_windup <= 0f)
             {
                 _windup = 0f;
-                HopToward(_windupTarget);
+                HopToward(_windupTarget, _windupReach);
             }
             return;
         }
 
         if (IsDying) return;
-        if (playerPosition is not { } target) return;
+        _steering ??= new HazardSteering();
+        _steering.Tick(deltaTime);
+        // With nobody to hop at it still hops out of what hurts it
+        if (playerPosition == null && !_steering.StandsInHarm(Footprint, chunks)) return;
 
         _hopTimer += deltaTime * MoveFactor;
         if (_hopTimer < _nextHop) return;
 
         _hopTimer = 0f;
         _nextHop = HopIntervalSeconds + (Random.Shared.NextSingle() - 0.5f) * 2f * HopIntervalJitter;
-        // Ledge caution: sit this hop out when it would land off a drop the target is not below
-        if (HopLandsOffALedge(target, chunks)) return;
+        // It never hops off a drop its target is not below, nor into what hurts it: it hops round that where a way leads,
+        // or sits this hop out
+        var goal = playerPosition ?? Position;
+        var reach = HopReach;
+        if (_steering.Landing(Footprint, goal, reach, chunks) is not { } landing) return;
         _windup = _windupSeconds;
-        _windupTarget = target;
+        _windupTarget = landing;
+        var to = new Vector2(landing.X - Position.X, landing.Z - Position.Z).Length();
+        _windupReach = landing == goal ? 1f : Math.Clamp(to / reach, MinHopShare, 1f);
     }
 
-    // Whether a hop toward the target (an eye, or a wander goal) would come down past a ledge: the
-    // drop is judged where a hop on flat ground lands, its reach being 2 vx vy / g.
-    private bool HopLandsOffALedge(Vector3 target, ChunkManager chunks)
+    // The least share of a full hop a slime leaps to land on a cell close by
+    private const float MinHopShare = 0.35f;
+
+    // How far off a hop on flat ground comes down: 2 vx vy / g
+    private float HopReach
     {
-        var direction = new Vector3(target.X - Position.X, 0f, target.Z - Position.Z);
-        if (direction.LengthSquared() < 1e-6f) return false;
-        var hop = HopVelocity(Vector3.Normalize(direction), _inWater, Size);
-        var reach = 2f * MathF.Sqrt(hop.X * hop.X + hop.Z * hop.Z) * hop.Y / BodyMotion.Gravity;
-        return IsLedgeAhead(direction, reach, chunks, target);
+        get
+        {
+            var hop = HopVelocity(Vector3.UnitX, _inWater, Size);
+            return 2f * hop.X * hop.Y / BodyMotion.Gravity;
+        }
     }
 
     private void UpdateSquash(float deltaTime, bool wasGrounded, float fallSpeed)
@@ -301,13 +315,15 @@ public sealed class Slime : Mob
         _squash.Step(target, deltaTime);
     }
 
-    private void HopToward(Vector3 playerPosition)
+    private void HopToward(Vector3 playerPosition, float reachShare)
     {
         var toPlayer = new Vector3(playerPosition.X - Position.X, 0f, playerPosition.Z - Position.Z);
         if (toPlayer.LengthSquared() < 1e-6f) return;
 
         toPlayer = Vector3.Normalize(toPlayer);
         _velocity = HopVelocity(toPlayer, _inWater, Size);
+        _velocity.X *= reachShare;
+        _velocity.Z *= reachShare;
         IsGrounded = false;
         _squash.Impulse(LaunchKick);
 

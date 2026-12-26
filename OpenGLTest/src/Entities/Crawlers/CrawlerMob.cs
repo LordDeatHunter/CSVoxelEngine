@@ -178,7 +178,7 @@ public abstract class CrawlerMob : CaveMob
     {
         var position = Position;
         var velocity = Velocity;
-        var order = new CrawlOrder(move, target, wander, IsDying, _crawlSpeed * MoveFactor, MeleeReach, Facing);
+        var order = new CrawlOrder(move, target, wander, IsDying, _crawlSpeed * MoveFactor, MeleeReach, Facing, Harm);
         var impact = _drive.Step(ref position, ref velocity, order, deltaTime, chunks);
         Position = position;
         SetVelocity(velocity);
