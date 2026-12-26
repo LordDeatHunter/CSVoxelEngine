@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities;
 using VoxelEngine.Entities.Taming;
 
 namespace VoxelEngine.Player.Riding;
@@ -159,7 +160,7 @@ public sealed class MountMotion
     private MountEffort StepGround(in RideInput input, float deltaTime, ChunkManager chunks, MountStamina? stamina)
     {
         var half = HalfExtentsOf(_spec, _halfWidth);
-        InWater = Submersion(chunks) > TamingConfig.FloatDepthShare * _bodyHeight * 0.5f;
+        InWater = Submersion(chunks) > FloatDepth.Of(_bodyHeight) * 0.5f;
         var wish = Steer(input, flat: true);
         // A sprint runs forward on dry ground, on a mount that has a pace above its walk and the breath for it
         Sprinting = input.Sprint && input.Forward > 0f && !InWater && _spec.WalkSpeed < _spec.Speed
@@ -174,9 +175,9 @@ public sealed class MountMotion
 
         if (InWater)
         {
-            // Afloat its back stays under the surface: it drifts toward the float depth, a little up with Space
+            // Afloat its belly is in the water: it drifts toward the float depth, a little up with Space
             var depth = Submersion(chunks);
-            var want = Math.Clamp((depth - TamingConfig.FloatDepthShare * _bodyHeight) * 3f,
+            var want = Math.Clamp((depth - FloatDepth.Of(_bodyHeight)) * 3f,
                 -TamingConfig.SwimDriftSpeed, TamingConfig.SwimDriftSpeed);
             if (input.Jump) want = MathF.Max(want, TamingConfig.SwimDriftSpeed * 0.5f);
             _velocity.Y = MathUtils.Damp(_velocity.Y, want, 4f, deltaTime);

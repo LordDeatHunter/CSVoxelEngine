@@ -35,6 +35,10 @@ public sealed class WaterStrider(EntityType type, Vector3 position, bool spawnIn
     /// <inheritdoc />
     protected override float JumpSpeed => 0f;
 
+    /// <inheritdoc />
+    /// <remarks>It stands on the water.</remarks>
+    protected override float RestingDepth => 0f;
+
     /// <summary>Throws, naming the model file, unless the model has the humanoid groups and idle and walk clips.</summary>
     public static void ValidateContent(EntityType type) => ValidateWalker(type, "WaterStrider");
 

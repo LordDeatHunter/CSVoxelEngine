@@ -65,6 +65,10 @@ public static class MobConfig
     /// <see cref="BodyMotion.Gravity"/> anything much below 8 peaks short of the step's top.</summary>
     public const float StepJumpSpeed = 8.5f;
 
+    /// <summary>The share of its height a floating walker sits under the surface (<see cref="Entities.FloatDepth"/>), and a
+    /// swimming ground mount with it (<see cref="Player.Riding.MountMotion"/>): belly in, back and head out.</summary>
+    public const float MobFloatDepthShare = 0.55f;
+
     // --- Mob fall damage (MobFallDamage, Mob.NoteLanding) ---
     // A mob landing from more than its safe height takes this share of its own full health (at least
     // 1) per whole block past it, so the rule suits a small and a large pool alike. The safe height is

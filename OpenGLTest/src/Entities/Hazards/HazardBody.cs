@@ -1,4 +1,5 @@
 using System.Numerics;
+using VoxelEngine.Chunks;
 
 namespace VoxelEngine.Entities.Hazards;
 
@@ -12,8 +13,20 @@ public readonly record struct HazardBody(Vector3 Feet, float HalfWidth, float He
     // A body resting on a block may lie a float step under its top
     private const float FeetTolerance = 0.05f;
 
-    /// <summary>The height of the cell its feet are in.</summary>
-    public int Level => MathUtils.FloorToInt(Feet.Y + FeetTolerance);
+    /// <summary>The height of the cell it walks on from: the one its feet are in, or, sunk in a fluid, the top one of
+    /// that fluid, since a body floats up and climbs ashore off the surface, not off its feet.</summary>
+    public int LevelIn(ChunkManager chunks)
+    {
+        var level = MathUtils.FloorToInt(Feet.Y + FeetTolerance);
+        var x = MathUtils.FloorToInt(Feet.X);
+        var z = MathUtils.FloorToInt(Feet.Z);
+        for (var i = 0; i < HazardConfig.SearchRadiusBlocks && IsFluid(chunks, x, level, z) && IsFluid(chunks, x, level + 1, z); i++)
+            level++;
+        return level;
+    }
+
+    private static bool IsFluid(ChunkManager chunks, int x, int y, int z) =>
+        chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.HoldsFluid(id);
 
     /// <summary>The same body standing in the middle of a cell.</summary>
     public static Vector3 StandingIn(int x, int level, int z) => new(x + 0.5f, level, z + 0.5f);

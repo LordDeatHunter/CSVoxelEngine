@@ -239,12 +239,12 @@ public sealed class SurfaceCrawler
         float deltaTime, ChunkManager chunks, bool mayGrab)
     {
         var bottom = position.Y - half.Y;
-        var (cellX, cellY, cellZ) = new Vector3(position.X, bottom, position.Z).BlockCell();
-        var surfaceY = chunks.GetFluidSurfaceGlobal(cellX, cellY, cellZ);
+        var depth = FloatDepth.Of(half.Y * 2f);
+        var surfaceY = FloatDepth.SurfaceOver(chunks, position with { Y = bottom }, depth);
         InWater = bottom < surfaceY;
         if (InWater)
         {
-            velocity.Y = BodyMotion.FloatTowardSurface(velocity.Y, surfaceY, bottom, deltaTime);
+            velocity.Y = BodyMotion.FloatTowardSurface(velocity.Y, surfaceY, bottom + depth, deltaTime);
             var paddle = goal is { } wanted && mayGrab ? new Vector3(wanted.X, 0f, wanted.Z) : Vector3.Zero;
             if (paddle.LengthSquared() > 1e-6f)
             {

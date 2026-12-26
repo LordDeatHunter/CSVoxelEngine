@@ -278,8 +278,8 @@ that is out and about keeps off such ground and off long drops by itself (see "K
 
 The first entity is the **slime** (`Slime` + `Simulation/SlimeManager.cs`), owned by `World`. It hops
 toward the player, damages on contact only while airborne (a slime merely bobbing in water is
-harmless), is shoved (harmlessly) by the player when grounded, floats to the surface of water like an
-item drop (its water hops keep a land hop's total speed but halve the vertical and move it into the
+harmless), is shoved (harmlessly) by the player when grounded, floats half sunk in water like every land
+mob (`FloatDepth`, see "Wildlife") (its water hops keep a land hop's total speed but halve the vertical and move it into the
 horizontal, so it skims forward as a low jumping slide), and rolls its `loot` table on death. Natural
 spawns appear on dry forest surface in a 20-40 block ring around the player; `SlimeManager` holds the
 cadence, damage and shove numbers via `MobConfig.Slime*`. Slimes come in **sizes**
@@ -407,8 +407,7 @@ stones never pile up as pickups. The rules:
   event, and only if the player is still in reach (`TryTakeMeleeImpact` + `Goblin.Reaches`).
 - **Immunity.** A creative or flying player takes no damage from stones or swings, which is what lets
   `visual-examples/goblins.json` film them from a hovering camera.
-- **Movement.** Goblins auto-jump a one-block step they walked into, float and paddle in water like
-  the slime, and are shoved away when they overlap the player on the ground.
+- **Movement.** Goblins auto-jump a one-block step they walked into, float in water to the chest (`FloatDepth`) and paddle, and are shoved away when they overlap the player on the ground.
   `BoxSweep` collides a solid cell whole, except an openable block's (`BlockType.OpenableById`: a door, a trapdoor), which is only its current panel boxes (`TreeWoodShape.OverlapsShape`), so mobs, drops, projectiles and debris pass an open door and stop at a shut one, and tree wood's and a `collidesByHitbox` block's, which are their drawn shape as for the player's body (a thin branch's node and tubes, a mold's slab), so a perched crow stands on the limb itself; a falling cube sweeps with `wholeCells` (it turns back into a block where it rests). The cell probes (`LedgeProbe`, the crawler pathfinder, the spawner) still read a door cell as solid, so nothing plans a path through a door; a body only walks through one that is in its way and open.
   Every ground mob (`RiggedMob.SweepBody`, `Slime`) moves through `BoxSweep.MoveBody`: while rising it sweeps Y
   first and keeps its sideways speed through a wall hit (`RiggedMob.Walk` also keeps driving the move while
@@ -524,7 +523,9 @@ live cells (dug pits and caves count, an unloaded cell is a bottomless drop) and
 clients mirror the bodies. Other water closes nothing: mobs float and do not drown.
 - **The look ahead** (`HarmProbe.IsClosed`, also `Mob.IsLedgeAhead`), every step: one column `MobLedgeProbeBlocks` past the
   body, a little farther at speed, and the body's box there. Lava that does nothing to a mob is open only flush with the
-  ground, so it can climb out on the far side.
+  ground, so it can climb out on the far side. A body
+  sunk in a fluid is judged from that fluid's top cell, where it climbs ashore (`HazardBody.LevelIn`); a plant standing in
+  water counts as the water.
 - **The way round** (`HazardSteering` in `RiggedMob.Walk`): only a closed way pays for a `HazardSearch`, A* over the columns
   within `SearchRadiusBlocks`, at most `SearchMaxCells` of them, to the first good ground past the harm. All mobs of a
   world share `SearchesPerTick` (`ChunkManager.HazardSearches`, refilled by `MobDirector.Update`). A found way is walked
@@ -657,6 +658,12 @@ take a new species from it instead of naming it; adding one means a class (or a 
 `CritterSpawnRules` under the surface), a `NetEntityKind` after the last one and its numbers in
 `Config/WildlifeConfig` (`WildlifeSpeciesTests` holds the table to the kinds, the bodies and the wire).
 
+- **In the water.** A floating walker sits **in** the water, not on it: its feet rest `MobFloatDepthShare` of its height
+  under the surface (`Entities/FloatDepth`, `RiggedMob.RestingDepth`), belly under and head out, and where the water is
+  shallower than that it stands on the bottom and wades. Every walking `RiggedMob` (goblins and the realms' mobs too),
+  the slimes, the crawlers off a wall and a ridden ground mount share the one share. `RestingDepth` is 0, on top of the
+  water, for a flyer that came down (the duck), a dead swimmer and the water strider. Pressed against a bank it jumps
+  out. A client mirrors the server's height. `FloatDepthTests`; `visual-examples/mob-float.json` (`VOXEL_TIME=147`).
 - **Budget.** Animals fill their own cap beside the hostile one (`IMobPopulation.IsWildlife`, `MobCaps.WildlifeCap`:
   `WildlifeConfig.WildlifeCap` per player, scaled like the natural cap, with its own `WildlifeSpawnHaste`), so a herd
   never takes an enemy's place nor the other way round; both still count toward the one hard cap. The critters among

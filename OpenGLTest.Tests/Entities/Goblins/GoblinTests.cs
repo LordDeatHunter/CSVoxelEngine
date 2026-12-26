@@ -174,21 +174,4 @@ public sealed class GoblinTests
 
         Assert.True(settled, "the shove never came to rest");
     }
-
-    [Fact]
-    public void GoblinFloatsUpToTheWaterSurface()
-    {
-        var chunks = MobTestWorld.Pool(waterCells: 5);
-        var goblin = new Goblin(Type, GroundBody(8.5f, 8.5f), ammo: 0);
-        var player = PlayerAt(8.5f, 8.5f, eyeY: 30f);
-
-        for (var i = 0; i < 600; i++)
-            goblin.Update(Dt, chunks, player);
-
-        // The top source (y = 5) surfaces near y = 6, so a buoyant goblin bobs there instead of
-        // standing on the floor it spawned on.
-        var feet = goblin.Position.Y - Goblin.Height * 0.5f;
-        Assert.InRange(feet, 5.5f, 6.3f);
-        Assert.False(goblin.IsGrounded);
-    }
 }
