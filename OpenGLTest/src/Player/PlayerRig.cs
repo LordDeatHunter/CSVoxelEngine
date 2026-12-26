@@ -101,6 +101,13 @@ public sealed class PlayerRig
         public Vector3 Min, Max;
         public UvRect?[] Faces = new UvRect?[6];
 
+        /// <summary>The element made of <paramref name="faces"/>, about the part's pivot.</summary>
+        internal static RigCube Of(BbmodelGeometry.Face[] faces)
+        {
+            var points = faces.SelectMany(face => face.Positions).ToArray();
+            return new RigCube { Min = points.Aggregate(Vector3.Min), Max = points.Aggregate(Vector3.Max), Polygons = faces };
+        }
+
         /// <summary>Its faces as polygons about the part's pivot, whether it is a box or a mesh.</summary>
         internal IEnumerable<BbmodelGeometry.Face> Outline()
         {

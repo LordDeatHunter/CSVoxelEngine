@@ -839,6 +839,10 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   stands off it, texture embedded): T-shirt, long sleeve, tank top, button shirt, hoodie, sweater, turtleneck, scarf, vest, jacket,
   overalls, tunic, gi and poncho, all from `tools/generate-player-shirts.py`. Gray texels take the shirt color (160 is the color
   itself), pure blue ones the accent on the same scale, anything meant to keep its own color is off gray. Keep the group names and pivots of the body's parts.
+- [ ] **Player belts and sashes** - `OpenGLTest/assets/models/player/waist/` (`<id>.bbmodel`, texture embedded): leather, wide, studded,
+  crossed, utility, rope and chain belt, sash, gi belt, obi and waist cincher, from `tools/generate-player-waist.py`. Model them on the bare torso
+  (its surface at x 4 and z 2: the game moves them out over the clothes), `Torso` for the band and `Skirt` for what hangs, with
+  a row of points every unit or so. Gray texels take the main color, pure blue ones the accent (buckle, pouches, fringe).
 - [ ] **Player underwear** - `OpenGLTest/assets/models/player/shirt/none_female.png` (the cropped top) and
   `pants/underwear.png`, `pants/underwear_female.png`, from `tools/generate-player-underwear.py`: paint in the body's UV layout
   (224x176), gray for the main color, pure blue for the trim and the waistband. The top must keep covering the whole chest:

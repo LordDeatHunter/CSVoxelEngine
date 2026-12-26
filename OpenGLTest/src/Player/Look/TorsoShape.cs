@@ -89,11 +89,7 @@ public readonly record struct TorsoShape(BodyType Body, int Bust)
                         piece.Positions[i] = Place(piece.Positions[i]) - part.Pivot;
                     faces.Add(piece);
                 }
-            var points = faces.SelectMany(face => face.Positions).ToArray();
-            laid.Cubes.Add(new PlayerRig.RigCube
-            {
-                Min = points.Aggregate(Vector3.Min), Max = points.Aggregate(Vector3.Max), Polygons = [.. faces],
-            });
+            laid.Cubes.Add(PlayerRig.RigCube.Of([.. faces]));
         }
         return laid;
     }

@@ -826,6 +826,8 @@ tools/                                # asset generators: models, animation clip
                                       #   the .bbmodel writer and the check for flickering faces; writes nothing
   generate-player-shirts.py           # every shirt of the character look (look/shirt/<id>.json with its colors, models/player/shirt/<id>.png and
                                       #   .bbmodel), or only the ids named; USER_TODO.md; --check
+  generate-player-waist.py            # the belts, the sash, the obi and the cincher of the character look (models/player/waist, look/waist/<id>.json),
+                                      #   with player_shirt_kit.py; refuses faces that would flicker; USER_TODO.md; --check
   generate-player-pants.py            # the character's pants and skirts (models/player/pants, look/pants/<id>.json), with player_pants_kit.py; --check
   generate-player-underwear.py        # what the character wears under everything: the shirt style none (a top on a female) and the pants
                                       #   style underwear, with player_pants_kit.py; USER_TODO.md; --check

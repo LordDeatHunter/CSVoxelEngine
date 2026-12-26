@@ -18,6 +18,7 @@ DENSITY = 4
 PIVOTS = {
     "Torso": (0, 12, 0), "UpperArmL": (-5.6, 21.2, 0), "UpperArmR": (5.6, 21.2, 0),
     "ForearmL": (-5.6, 15.2, 0), "ForearmR": (5.6, 15.2, 0), "ThighL": (-1.6, 12, 0), "ThighR": (1.6, 12, 0),
+    "Skirt": (0, 12, 0),
 }
 # The body's boxes and where player.bbmodel keeps their faces: north, east, south, west, up, down as (u, v, w, h)
 BODY = {

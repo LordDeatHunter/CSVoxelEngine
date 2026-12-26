@@ -7,6 +7,7 @@ using VoxelEngine.Graphics;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Look;
+using VoxelEngine.Player.Posing;
 
 namespace VoxelEngine.Rendering.Actors;
 
@@ -26,7 +27,7 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
     internal static readonly Matrix4x4 Mirror = Matrix4x4.CreateScale(-1f, 1f, 1f);
 
     private readonly Dictionary<int, PlayerFigure> _figures = [];
-    private readonly Dictionary<(LookStyle Style, bool Mirrored, float FreeFrom, TorsoShape Shape), PlayerFigure.StyleMeshes> _styles = [];
+    private readonly Dictionary<(LookStyle Style, bool Mirrored, float FreeFrom, WaistFit Fit, TorsoShape Shape), PlayerFigure.StyleMeshes> _styles = [];
     private readonly Dictionary<TorsoShape, Mesh> _torsos = [];
 
     /// <summary>Raised after a figure was made or freed, which binds and unbinds textures on whatever unit is live (see
@@ -90,14 +91,21 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
         // Only what is worn on the torso differs from one shape to the next
         var shape = style.Model!.Parts.ContainsKey("Torso") ? TorsoShape.Of(look) : default;
         var key = (style, Mirrored: style.OneEye && look.EyewearSide == LookSide.Left,
-            FreeFrom: style.Slot == LookSlot.Socks ? SockFit.FreeFrom(look) : 0f, shape);
-        if (!_styles.TryGetValue(key, out var meshes))
-            _styles[key] = meshes = new PlayerFigure.StyleMeshes(
-                key.Mirrored ? style.Model.Parts.ToDictionary(part => part.Key, part => MirroredMesh(part.Value))
-                : style.Slot == LookSlot.Socks ? SockMeshes(style.Model, key.FreeFrom)
-                : ShapedMeshes(style.Model, shape),
-                style.UnderCap is not { } shown ? null : key.Mirrored ? MirroredMesh(shown) : PlayerRig.BuildMesh(gl, shown));
-        return meshes;
+            FreeFrom: style.Slot == LookSlot.Socks ? SockFit.FreeFrom(look) : 0f,
+            Fit: style.Slot == LookSlot.Waist ? WaistFit.Of(look) : default, shape);
+        if (_styles.TryGetValue(key, out var meshes)) return meshes;
+        // Socks go without what the shoes and the pants of the look cover, and a belt lies over its shirt and pants, so both have
+        // their own meshes with each of those
+        var parts = style.Slot switch
+        {
+            LookSlot.Socks => SockFit.Shown(style.Model, key.FreeFrom),
+            LookSlot.Waist => key.Fit.Worn(style.Model),
+            _ => style.Model.Parts,
+        };
+        return _styles[key] = new PlayerFigure.StyleMeshes(
+            parts.ToDictionary(part => part.Key, part => key.Mirrored ? MirroredMesh(part.Value) : ShapedMesh(part.Key, part.Value, shape)),
+            style.UnderCap is not { } shown ? null : key.Mirrored ? MirroredMesh(shown) : PlayerRig.BuildMesh(gl, shown),
+            parts.GetValueOrDefault(SkirtDrape.Part));
     }
 
     private Mesh TorsoOf(TorsoShape shape)
@@ -107,15 +115,11 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
         return mesh;
     }
 
-    private Dictionary<string, Mesh> ShapedMeshes(PlayerRig model, TorsoShape shape) => model.Parts.ToDictionary(part => part.Key,
-        part => PlayerRig.BuildMesh(gl, part.Key == "Torso" && !shape.IsPlain ? shape.Lay(part.Value) : part.Value));
+    private Mesh ShapedMesh(string name, PlayerRig.RigPart part, TorsoShape shape) =>
+        PlayerRig.BuildMesh(gl, name == "Torso" && !shape.IsPlain ? shape.Lay(part) : part);
 
     // One-eyed eyewear hangs on the head, whose joint lies in the body's middle, so it mirrors about its own
     private Mesh MirroredMesh(PlayerRig.RigPart part) => PlayerRig.BuildTransformedMesh(gl, part, Mirror);
-
-    // Without what the shoes and the pants of the look cover, so a pair has its own meshes with each height of shoe
-    private Dictionary<string, Mesh> SockMeshes(PlayerRig socks, float freeFrom) =>
-        SockFit.Shown(socks, freeFrom).ToDictionary(part => part.Key, part => PlayerRig.BuildMesh(gl, part.Value));
 
     public void Dispose()
     {

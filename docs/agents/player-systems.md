@@ -1278,7 +1278,7 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   `LookSkin.Paint` plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
   part's body, layers and armor with one matrix in every pass, shadows and the mirror included. Worn armor hides the hair and
   clothes models of the parts it covers (`PlayerFigure.Shown`), never a beard, nor the nose unless the piece has
-  `equip.hidesFace` (the pharaoh's mask), and leaves the front of the eyewear; armor on the legs hides a skirt and the belt or
+  `equip.hidesFace` (the pharaoh's mask), and leaves the front of the eyewear; armor on the legs hides a skirt and the
   waistband of the pants too.
 - **Pants and skirts** (`tools/generate-player-pants.py` draws them all): cloth that hugs the legs is paint, loose legs, pockets and
   slim waistbands are models on `Torso`, `Thigh*` and `Shin*` (a belt is a style of the waist slot). `coversLegs` is set on what leaves no
@@ -1311,6 +1311,17 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   shoes with every pants style and allows no two faces in one plane, back to back included, since nothing is culled;
   `visual-examples/player-clothes.json` films them together, in their own colors and with picked accents, and
   `player-clothes-motion.json` running.
+- **Belts and sashes** (`tools/generate-player-waist.py`, on `player_shirt_kit.py`): models on `Torso`, what hangs down (the ends of a
+  sash, a rope, a chain, the gi's belt) in the group `Skirt`, so it lies over the legs as a skirt does. A piece is modeled on the
+  bare torso, whose surface is at x 4 and z 2, and knows of no shirt: `WaistFit` (GL-free) measures how far the models of the worn
+  shirt and pants reach in front, behind and at the sides over the piece's own height, and moves what lay on the skin out to
+  there (points inside the body by their share, so a band is one solid block without a gap at its edge); hanging ends stand off as
+  far as anything they passed on the way down, over a skirt a little farther the lower they hang. It is
+  worn over everything, a poncho too, which it gathers in. `TorsoShape`
+  is laid on after that, as on the shirt under it, so keep a piece below y 15.3, where the bust begins. `PlayerFigures` keeps the meshes per piece,
+  shirt, pants and shape. Armor on the chest or the legs hides all of it. `WaistFitTests` puts every piece over every shirt and
+  pants on both bodies: no shared plane, no cloth before it; `SkirtTests` moves the ends over every skirt.
+  `visual-examples/player-waist.json` films every piece from all sides, `player-waist-motion.json` running, crouching and riding.
 - `visual-examples/player-shoes.json` films every shoe style close, from all sides and walking.
 - **Long hair** (`tools/generate-player-long-hair.py`, orders from 200) sits on `Head` and hangs in parts of its own, which
   `Player/Posing/HairSwing` swings: `HairBack` and its end link `HairBackEnd` down the back, `HairL`/`HairR` and theirs before the
