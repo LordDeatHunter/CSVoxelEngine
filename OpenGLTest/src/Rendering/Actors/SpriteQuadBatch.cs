@@ -11,12 +11,16 @@ namespace VoxelEngine.Rendering.Actors;
 /// <summary>
 /// A batch of dynamic world-space quads drawn with the bubble program: an array sprite, a per-vertex layer and tint,
 /// alpha discard, fog, unlit. A pass adds its quads each frame (<see cref="Quad"/>) and draws them in one call with
-/// its own array texture (<see cref="Flush"/>). Owns the program and the buffers. Render thread only.
+/// its own array texture (<see cref="Flush"/>). Owns the program and the buffers. With no owner (DevStudio, which has no
+/// render manager) it draws without fog. Render thread only.
 /// </summary>
 internal sealed class SpriteQuadBatch : IDisposable
 {
     private readonly GL _gl;
-    private readonly RenderManager _owner;
+    // Past anything a scene without an owner shows: no fog
+    private const float NoFog = 1e6f;
+
+    private readonly RenderManager? _owner;
     private readonly Shader _shader;
     private readonly uint _vao;
     private readonly uint _vbo;
@@ -26,7 +30,7 @@ internal sealed class SpriteQuadBatch : IDisposable
     private int _vertexCapacity;
     private int _indexCapacity;
 
-    internal SpriteQuadBatch(GL gl, RenderManager owner)
+    internal SpriteQuadBatch(GL gl, RenderManager? owner)
     {
         _gl = gl;
         _owner = owner;
@@ -72,10 +76,10 @@ internal sealed class SpriteQuadBatch : IDisposable
         _shader.Use();
         _shader.SetUniform("uVP", viewProj);
         _shader.SetUniform("uCameraPos", eye);
-        var lighting = _owner.Lighting;
-        _shader.SetUniform("uFogColor", lighting.FogColor);
-        _shader.SetUniform("uFogNear", lighting.FogNear);
-        _shader.SetUniform("uFogFar", lighting.FogFar);
+        var lighting = _owner?.Lighting;
+        _shader.SetUniform("uFogColor", lighting?.FogColor ?? Vector3.Zero);
+        _shader.SetUniform("uFogNear", lighting?.FogNear ?? NoFog);
+        _shader.SetUniform("uFogFar", lighting?.FogFar ?? NoFog * 2f);
         _gl.ActiveTexture(TextureUnit.Texture0);
         _gl.BindTexture(TextureTarget.Texture2DArray, arrayTexture);
         _gl.BindVertexArray(_vao);
@@ -102,7 +106,7 @@ internal sealed class SpriteQuadBatch : IDisposable
             _gl.DrawElements(PrimitiveType.Triangles, (uint)indices.Length, DrawElementsType.UnsignedInt, null);
         }
         _gl.BindVertexArray(0);
-        _owner.Units.InvalidateTextureUnits();
+        _owner?.Units.InvalidateTextureUnits();
         Clear();
     }
 

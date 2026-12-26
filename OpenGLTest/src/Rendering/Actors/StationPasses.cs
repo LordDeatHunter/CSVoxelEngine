@@ -348,15 +348,10 @@ internal sealed class StationPasses : IDisposable
         _emberQuad ??= Primitives.CreateFlatQuad(_gl, Rgba.FromFloat(1f, 1f, 1f, 1f),
             UvRect.Tile(TextureAtlas.TileOf("ember_bed")));
         var (columns, rows) = KilnRenderer.EmberGrid(size);
-        var cell = new Vector2(size.X / columns, size.Y / rows);
-        var place = Matrix4x4.CreateRotationY(yaw) * Matrix4x4.CreateTranslation(center);
         for (var row = 0; row < rows; row++)
         for (var column = 0; column < columns; column++)
         {
-            var model = Matrix4x4.CreateScale(cell.X, 1f, cell.Y)
-                        * Matrix4x4.CreateTranslation((column + 0.5f) * cell.X - size.X * 0.5f, 0f,
-                            (row + 0.5f) * cell.Y - size.Y * 0.5f)
-                        * place;
+            var model = KilnRenderer.EmberTile(center, size, yaw, column, row);
             _owner.SetDrawUniforms(model, model * viewProj, alpha, EntityLightSample.SelfLit);
             _emberQuad.Render();
         }

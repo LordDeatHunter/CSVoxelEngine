@@ -5,19 +5,34 @@ File tree (part 4 of 4): DevStudio, the dedicated server, the wiki exporter, the
 ```
 .github/workflows/                    # CI: wiki.yml builds and deploys the wiki; release.yml publishes win/linux zips of the game
                                       #   and server to a GitHub Release when a pushed commit message has [release] (dev-tools.md, "Releases")
-OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, ENTITIES, TREES, MACHINES and QUESTS tabs)
+OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, ENTITIES, TREES, MACHINES, STATUES and QUESTS sections)
   VoxelEngine.DevStudio.csproj        # the project file (references the game project)
   GlobalUsings.cs                     # VoxelEngine.Core and the Shader alias
   AnimationClock.cs                   # the playback controls of DevStudio's timeline
-  StudioTab.cs                        # which grid DevStudio's left panel shows, and
-                                      #   so what the scene previews: the player holding an item
+  StudioTab.cs                        # the sections DevStudio's left panel opens
   DebugSceneRenderer.cs               # a minimal standalone renderer for DevStudio: content registry, block atlas
   EntityPreviewState.cs               # GL-free state of the ENTITIES tab
-  MachinePreviewState.cs              # GL-free state of the MACHINES tab: a power block's parts on the timeline (run, idle, stopped)
+  TreeMeshes.cs                       # the TREES section's chunk-mesher meshes, rebuilt when its state's version moves
   StatuePreviewState.cs               # GL-free state of the STATUES tab: the garden statue's sign, head, arms, tremor and gift
-  DevStudioProgram.cs                 # standalone DevStudio entry point: a window showing the player model holding the selected item
-  DevStudioUi.cs                      # immediate-mode UI for DevStudio in the game's look: the tab chips and grid on the left,
-                                      #   the tab's right panel, the animation dock (mode chips over the timeline)
+  DevStudioProgram.cs                 # standalone DevStudio entry point: the window, its input and what each section renders
+  StudioSections.cs                   # GL-free: every section's state, timeline, searched list and selection, and which is open
+  StudioLaunch.cs                     # the DEV_STUDIO_* variables that set the studio up for a scripted capture
+  StudioCamera.cs                     # GL-free: the orbit, pan, zoom and first-person look, and the dragged model's offset
+  DevStudioUi.cs                      # immediate-mode UI for DevStudio in the game's look: the section's right panel and
+                                      #   the animation dock (mode chips over the timeline)
+  Machines/                           # the MACHINES section
+    MachineSection.cs, MachineGroup.cs # its two tabs (MACHINES, MULTIBLOCKS) on one timeline, and the name lookup
+    MachinePreviewState.cs            # GL-free state of one tab: a machine's parts, a hearth's embers or an arcana work
+    ArcanaWorkPreview.cs              # GL-free: the gas an alembic holds (run, stir, idle) and the orb a table fills
+    EmberBed.cs                       # one bed of embers in a lit multiblock
+    MachineSceneRenderer.cs           # draws the shown block: housing, moving parts, embers, gas and orb
+  Widgets/                            # the widgets the sections share
+    SectionPanel.cs                   # the left panel: the section drop-down, the search, the machine tabs and the list
+    SearchField.cs, SearchList.cs     # the search field, and a list filtered by the one matching rule (GL-free)
+    StudioGrid.cs                     # a list's scrolled slots: icon squares or rows
+    GridEntry.cs                      # one item or block of the ITEMS grid, and all of them in its order
+    StudioTooltip.cs                  # the hovered icon's tooltip: the game's ItemTooltip, or a plain name
+    EntityPortraits.cs                # the entities' icons rendered once and kept as textures
   StudioWidgets.cs                    # the draw primitives every DevStudio page shares: buttons, chips, slots, sliders
                                       #   and text that shrinks, cuts or wraps by the game's overflow rule
   DebugButton.cs, DebugSlider.cs      # what a DevStudioUi button does, and one editable number (a labeled track)
@@ -177,7 +192,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the lock on either half, old worlds' loose halves joined); its own helper
                                #   SupportTestWorld
   DevStudio/                   # the OpenGLTest.DevStudio project: the timeline, the
-                               #   preview states (the machines' among them), the display editor and its JSON writer, the quest editor
+                               #   preview states (the machines' and the arcana works' among them), the sections and their search, the display editor and its JSON writer, the quest editor
                                #   and the quest writer
   Items/                       # item uses (acorn, firestarter, heal, grow-tree,
                                #   timed use, a map's read: PlaceMapItemTests), the staff slot binding and the hierarchy;

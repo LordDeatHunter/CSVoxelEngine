@@ -8,6 +8,8 @@ using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using VoxelEngine.App;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.DevStudio.Machines;
+using VoxelEngine.DevStudio.Widgets;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
@@ -19,22 +21,15 @@ using VoxelEngine.VisualTest;
 namespace VoxelEngine.DevStudio;
 
 /// <summary>
-/// Standalone dev-studio entrypoint: a window showing the player model in its carrying pose
-/// with the selected item in the right hand. Left-drag orbits the camera, right-drag moves the
-/// model, middle-drag pans, the wheel zooms (or scrolls the item grid), and the UI edits the
-/// item's display transform and previews the walk/mine/jump animations. Three tabs: ITEMS (the
-/// above), ENTITIES, which swaps the player for a registered entity and previews each of its
-/// Blockbench clips (and the hurt flash) through <see cref="EntityPreviewState"/>, and TREES,
-/// which grows the selected tree species pulse by pulse over flat grass at a fixed seed through
-/// <see cref="TreePreviewState"/>, framed on the tree's bounds (the wheel zooms that framing). MACHINES shows a power
-/// block or a powered machine moving its parts (<see cref="MachinePreviewState"/>; <c>DEV_STUDIO_SELECT=machine/</c>
-/// plus its name, <c>DEV_STUDIO_ANIM</c> its mode and <c>DEV_STUDIO_FACING</c> its shape). STATUES poses a garden statue
-/// (<see cref="StatuePreviewState"/>; <c>DEV_STUDIO_SELECT=statue/</c> plus its sign, <c>DEV_STUDIO_STATUE</c> its pose). QUESTS edits the
-/// quest graphs under <c>assets/data/quests</c> (<see cref="QuestEditorPage"/>) and saves them back.
-/// <c>DEV_STUDIO_SELECT</c> resolves an item, then an entity, then a species (a <c>tree/</c>
-/// prefix forces the species, a <c>quest/</c> prefix selects a quest on the QUESTS tab), and
-/// <c>DEV_STUDIO_TREE_STEP</c> (an integer or <c>mature</c>) pins the shown growth step for a scripted capture, and
-/// <c>DEV_STUDIO_TREE_SEED</c> the world seed the tree grows from.
+/// Standalone dev-studio entrypoint: a window showing what the open section previews (<see cref="StudioSections"/>) under
+/// the studio's panels (<see cref="DevStudioUi"/>). Left-drag orbits the camera (<see cref="StudioCamera"/>), right-drag
+/// moves the model, middle-drag pans, the wheel zooms or scrolls the list under it. ITEMS poses the player
+/// holding the selected item and edits the item's display transform, ENTITIES previews an entity's Blockbench clips
+/// (<see cref="EntityPreviewState"/>), TREES grows a species pulse by pulse (<see cref="TreePreviewState"/>), framed on the
+/// tree's bounds, MACHINES moves a power block's parts, an alembic's gas or lights a multiblock
+/// (<see cref="MachineSection"/>), STATUES poses a garden statue (<see cref="StatuePreviewState"/>) and QUESTS edits the
+/// quest graphs under <c>assets/data/quests</c> (<see cref="QuestEditorPage"/>) and saves them back. The
+/// <c>DEV_STUDIO_*</c> variables set it up for a scripted capture (<see cref="StudioLaunch"/>).
 /// </summary>
 public static class DevStudioProgram
 {
@@ -43,57 +38,25 @@ public static class DevStudioProgram
     private static InputManager _input = null!;
     private static DebugSceneRenderer _scene = null!;
     private static DevStudioUi _ui = null!;
-    // No initializer: it snapshots EntityRegistry, so it is built in OnLoad once the scene
-    // renderer has loaded the content; a static initializer would see an empty registry.
-    private static EntityPreviewState _entities = null!;
-    // No initializer for the same reason: it snapshots TreeSpeciesRegistry.
-    private static TreePreviewState _trees = null!;
-    // No initializer for the same reason: it snapshots the block registry.
-    private static MachinePreviewState _machines = null!;
-    private static readonly StatuePreviewState Statues = new();
+    private static TextFieldKeys _keys = null!;
+    private static EntityPortraits _portraits = null!;
+    private static readonly StudioTooltip Tooltip = new();
+    private static readonly StudioCamera View = new();
+    // No initializer: it snapshots the registries, so it is built in OnLoad once the scene renderer has loaded the
+    // content; a static initializer would see empty ones.
+    private static StudioSections _sections = null!;
     // Built in OnLoad too: the quest editor compiles against the loaded blocks, items and entities.
     private static QuestEditorPage _quests = null!;
-    // The QUESTS tab's entity pictures, drawn once at load
-    private const string QuestPrefix = "quest/";
-    private static StudioTab _tab;
-    // The player model the ITEMS tab poses; the preview state replaces it on a restart, so it is read through here.
-    private static PlayerModel Player => _playerAnim.Model;
-    // The timeline of each animated tab: progress, speed and loop over the state's one play.
-    private static readonly AnimationClock PlayerClock = new();
-    private static readonly AnimationClock EntityClock = new();
-    private static readonly AnimationClock MachineClock = new();
-    private static AnimationClock ActiveClock => _tab switch
-    {
-        StudioTab.Entities => EntityClock,
-        StudioTab.Machines => MachineClock,
-        _ => PlayerClock,
-    };
-    // The player's animation modes (idle, walk, jump, swim, punch, slice, throw, ...), driving Player.
-    private static PlayerPreviewState _playerAnim = null!;
-    private static readonly ItemDisplayEditor Editor = new();
 
-    private static float _orbitYaw = 30f;
-    private static float _orbitPitch = 12f;
-    private static float _distance = 4.5f;
-    // The trees tab frames the tree's bounds itself; the wheel scales that fitted distance.
-    private static float _treeZoom = 1f;
     // The MACHINES tab orbits a one-cell block from this share of the orbit distance, so it fills the view
     private const float MachineViewShare = 0.36f;
     // The STATUES tab orbits the figure on its plinth from this share of it, about its middle
     private const float StatueViewShare = 0.75f;
     private const float StatueMiddle = 1.1f;
-    private const float FieldOfViewY = 70f * MathF.PI / 180f;
-    private const float NearPlane = 0.05f;
-    private const float FarPlane = 200f;
-    private static Vector3 _pan;
-    private static Vector3 _modelOffset;
     internal const float BodyYaw = -90f;
     // Orbit targets: the player's chest, and roughly the middle of a goblin-sized entity.
     private static readonly Vector3 PlayerOrbitTarget = new(0f, 0.95f, 0f);
     private static readonly Vector3 EntityOrbitTarget = new(0f, 0.65f, 0f);
-    private static bool _firstPerson;
-    private static float _lookYaw = BodyYaw;
-    private static float _lookPitch;
     private static Vector2 _mouseDelta;
     private static Vector2 _lastMouse;
     private static bool _haveMouse;
@@ -102,7 +65,8 @@ public static class DevStudioProgram
     private static bool _rightDrag;
     private static bool _middleDrag;
     private static string? _dragSlider;
-    private static string _status = "";
+    // Where a scripted capture holds the pointer, or null to follow the mouse
+    private static Vector2? _heldPointer;
 
     private static double _time;
 
@@ -110,13 +74,11 @@ public static class DevStudioProgram
     // (UiCanvas.ScaleFor, the game's Auto GUI scale), so a larger window gets a larger UI instead of a lost one.
     private static readonly Vector2 ReferenceSize = new(1600f, 900f);
 
-    // Set to a PNG path to render a few frames, save one screenshot and quit. Used for
+    // A PNG path (DEV_STUDIO_SHOT) to render a few frames, save one screenshot and quit. Used for
     // scripted verification of the tool without a human at the window.
-    private const string ScreenshotVariable = "DEV_STUDIO_SHOT";
     private static string? _screenshotPath;
     // Seconds of simulated animation to run before the screenshot (DEV_STUDIO_SHOT_AT); null = the
     // usual early frame.
-    private const string ShotAtVariable = "DEV_STUDIO_SHOT_AT";
     private static double? _shotAt;
     private static double _simulated;
     private static int _frameCount;
@@ -125,8 +87,8 @@ public static class DevStudioProgram
     public static void Main()
     {
         AssetRoot.UseAssetsDirectory();
-        _screenshotPath = Environment.GetEnvironmentVariable(ScreenshotVariable)?.Trim();
-        if (double.TryParse(Environment.GetEnvironmentVariable(ShotAtVariable)?.Trim(), NumberStyles.Float,
+        _screenshotPath = StudioLaunch.Value("SHOT");
+        if (double.TryParse(StudioLaunch.Value("SHOT_AT"), NumberStyles.Float,
                 CultureInfo.InvariantCulture, out var shotAt) && shotAt >= 0.0)
             _shotAt = shotAt;
         Log.WriteLine($"DevStudio assets: {Directory.GetCurrentDirectory()}");
@@ -157,192 +119,19 @@ public static class DevStudioProgram
 
         _scene = new DebugSceneRenderer(_gl);
         _input = new InputManager(_window);
-        _ui = new DevStudioUi();
-        var icons = QuestIconPicker.FromContent(_ui.Entries);
-        _quests = new QuestEditorPage(QuestEditorState.Load(Path.Combine("assets", "data", "quests")),
-            new TextFieldKeys(_input), icons);
+        _keys = new TextFieldKeys(_input);
+        _portraits = new EntityPortraits(_gl);
+        _sections = new StudioSections(new PlayerModel { Rig = _scene.Rig, HoldingItem = true });
+        _sections.Player.TrailSampler = SampleTrail;
+        _quests = new QuestEditorPage(QuestEditorState.Load(Path.Combine("assets", "data", "quests")), _keys,
+            _sections.QuestIcons);
         _quests.Frame(CanvasSize);
-        _entities = new EntityPreviewState();
-        _trees = new TreePreviewState();
-        _machines = new MachinePreviewState();
-        _playerAnim = new PlayerPreviewState(new PlayerModel { Rig = _scene.Rig, HoldingItem = true });
-        _playerAnim.TrailSampler = SampleTrail;
-        PlayerClock.Attach(_playerAnim);
-        EntityClock.Attach(_entities);
-        MachineClock.Attach(_machines);
+        _ui = new DevStudioUi(_sections, _keys, _portraits, Tooltip, PickEntry);
 
-        if (_ui.Entries.Count > 0)
-            Editor.Select(_ui.Entries[0].Id);
-        var select = Environment.GetEnvironmentVariable("DEV_STUDIO_SELECT")?.Trim();
-        if (select?.StartsWith(QuestPrefix, StringComparison.OrdinalIgnoreCase) == true)
-        {
-            var id = select[QuestPrefix.Length..];
-            // A bare "quest/" opens the tab with nothing selected (the whole graph framed, the hints shown).
-            if (id.Length == 0)
-                _tab = StudioTab.Quests;
-            else if (_quests.State.Find(id) != null)
-            {
-                _tab = StudioTab.Quests;
-                _quests.State.Select(id);
-                _quests.Frame(CanvasSize, id);
-            }
-            else
-                Log.Warn($"DEV_STUDIO_SELECT: no quest with id '{id}'.");
-        }
-        else if (!string.IsNullOrEmpty(select))
-        {
-            // Items, then entities, then tree species; "tree/<name>" skips straight to the species,
-            // since a bare name such as "cactus" is also a block, and "entity/<name>" to the entity.
-            var forceTree = select.StartsWith(TreePreviewState.NamePrefix, StringComparison.OrdinalIgnoreCase);
-            if (select.StartsWith(MachinePreviewState.NamePrefix, StringComparison.OrdinalIgnoreCase))
-            {
-                if (_machines.SelectByName(select)) _tab = StudioTab.Machines;
-                else Log.Warn($"DEV_STUDIO_SELECT: no block with moving parts named '{select}'.");
-            }
-            else if (select.StartsWith(StatuePreviewState.NamePrefix, StringComparison.OrdinalIgnoreCase))
-            {
-                if (Statues.SelectByName(select)) _tab = StudioTab.Statues;
-                else Log.Warn($"DEV_STUDIO_SELECT: no statue '{select}' ({string.Join(", ", Statues.Entries)}).");
-            }
-            else if (select.StartsWith(EntityPreviewState.NamePrefix, StringComparison.OrdinalIgnoreCase))
-            {
-                if (_entities.SelectByName(select[EntityPreviewState.NamePrefix.Length..])) _tab = StudioTab.Entities;
-                else Log.Warn($"DEV_STUDIO_SELECT: no entity named '{select}'.");
-            }
-            else if (!forceTree && TrySelectByName(select))
-                _tab = StudioTab.Items;
-            else if (!forceTree && _entities.SelectByName(select))
-                _tab = StudioTab.Entities;
-            else if (_trees.SelectByName(select))
-                _tab = StudioTab.Trees;
-            else
-                Log.Warn($"DEV_STUDIO_SELECT: no item, entity or tree species named '{select}'.");
-        }
-
-        // The bait shown on a held fishing rod's hook (DEV_STUDIO_BAIT=worm): an item whose JSON makes it bait.
-        var bait = Environment.GetEnvironmentVariable("DEV_STUDIO_BAIT")?.Trim();
-        if (!string.IsNullOrEmpty(bait))
-        {
-            if (ItemRegistry.FindByFileName(bait) is { Bait: not null } baitItem)
-                _scene.RodBait = baitItem.Id;
-            else
-                Log.Warn($"DEV_STUDIO_BAIT: '{bait}' is not a bait item.");
-        }
-
-        // The tree seed to grow with (DEV_STUDIO_TREE_SEED), before the step so "mature" follows it.
-        var treeSeed = Environment.GetEnvironmentVariable("DEV_STUDIO_TREE_SEED")?.Trim();
-        if (!string.IsNullOrEmpty(treeSeed))
-        {
-            if (int.TryParse(treeSeed, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seed))
-                _trees.SetSeed(seed);
-            else
-                Log.Warn($"DEV_STUDIO_TREE_SEED: '{treeSeed}' is not an integer.");
-        }
-
-        // The tree growth step to show: an integer (clamped to the species' range) or "mature".
-        var treeStep = Environment.GetEnvironmentVariable("DEV_STUDIO_TREE_STEP")?.Trim();
-        if (!string.IsNullOrEmpty(treeStep))
-        {
-            if (string.Equals(treeStep, "mature", StringComparison.OrdinalIgnoreCase))
-                _trees.Mature();
-            else if (int.TryParse(treeStep, NumberStyles.Integer, CultureInfo.InvariantCulture, out var step))
-                _trees.SetStep(step);
-            else
-                Log.Warn($"DEV_STUDIO_TREE_STEP: '{treeStep}' is neither an integer step nor 'mature'.");
-        }
-
-        // A player animation (DEV_STUDIO_PLAYER_ANIM=slice, throw, swim, ...) selects the ITEMS tab.
-        var playerAnim = Environment.GetEnvironmentVariable("DEV_STUDIO_PLAYER_ANIM")?.Trim();
-        if (!string.IsNullOrEmpty(playerAnim))
-        {
-            if (_playerAnim.SetMode(playerAnim)) _tab = StudioTab.Items;
-            else Log.Warn($"DEV_STUDIO_PLAYER_ANIM: '{playerAnim}' is not a player animation " +
-                          $"({string.Join(", ", PlayerPreviewState.AllModes)}).");
-        }
-
-        // The shape of the MACHINES tab's block (DEV_STUDIO_FACING=0..3 a facing, 4 and up upright).
-        var facing = Environment.GetEnvironmentVariable("DEV_STUDIO_FACING")?.Trim();
-        if (!string.IsNullOrEmpty(facing))
-        {
-            if (int.TryParse(facing, NumberStyles.Integer, CultureInfo.InvariantCulture, out var shape))
-                _machines.SetShape(shape);
-            else
-                Log.Warn($"DEV_STUDIO_FACING: '{facing}' is not a shape index.");
-        }
-
-        // The STATUES tab's pose (DEV_STUDIO_STATUE=yaw,pitch,arms): degrees, and 0..1 for the arms.
-        var statue = Environment.GetEnvironmentVariable("DEV_STUDIO_STATUE")?.Trim();
-        if (!string.IsNullOrEmpty(statue))
-        {
-            var parts = statue.Split(',');
-            if (parts.Length == 3
-                && float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var headYaw)
-                && float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var headPitch)
-                && float.TryParse(parts[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var arms))
-                (Statues.HeadYaw, Statues.HeadPitch, Statues.Arms) = (headYaw, headPitch, arms);
-            else
-                Log.Warn($"DEV_STUDIO_STATUE: '{statue}' is not 'yaw,pitch,arms'.");
-        }
-
-        // A clip name of the selected entity, or "hurt"; on the MACHINES tab one of its modes.
-        var anim = Environment.GetEnvironmentVariable("DEV_STUDIO_ANIM")?.Trim();
-        if (!string.IsNullOrEmpty(anim) && _tab == StudioTab.Machines)
-        {
-            if (!_machines.SetMode(anim))
-                Log.Warn($"DEV_STUDIO_ANIM: '{anim}' is not a machine mode ({string.Join(", ", _machines.Modes)}).");
-        }
-        else if (!string.IsNullOrEmpty(anim) && !_entities.SetMode(anim))
-            Log.Warn($"DEV_STUDIO_ANIM: '{anim}' is not a mode of " +
-                     $"{_entities.Selected?.DisplayName ?? "any entity"} ({string.Join(", ", _entities.Modes)}).");
-
-        if (string.Equals(Environment.GetEnvironmentVariable("DEV_STUDIO_VIEW")?.Trim(), "first",
-                StringComparison.OrdinalIgnoreCase))
-            _firstPerson = true;
-
-        // The orbit camera's yaw and pitch in degrees: yaw 0 looks at the player's back (the model faces -Z),
-        // 90 from its right side... 180 from the front, which is where a limb coming off the body shows.
-        var orbit = Environment.GetEnvironmentVariable("DEV_STUDIO_ORBIT")?.Trim();
-        if (!string.IsNullOrEmpty(orbit))
-        {
-            var parts = orbit.Split(',');
-            var distance = _distance;
-            if (parts.Length is 2 or 3
-                && float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var oy)
-                && float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var op)
-                && (parts.Length == 2
-                    || float.TryParse(parts[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out distance)))
-            {
-                _orbitYaw = oy;
-                _orbitPitch = Math.Clamp(op, -85f, 85f);
-                _distance = Math.Clamp(distance, 1.2f, 20f);
-            }
-            else
-                Log.Warn($"DEV_STUDIO_ORBIT: '{orbit}' is not 'yaw,pitch' in degrees, with an optional ',distance' in blocks.");
-        }
-
-        var look = Environment.GetEnvironmentVariable("DEV_STUDIO_LOOK")?.Trim();
-        if (!string.IsNullOrEmpty(look) && TryParseLook(look, out var lookYaw, out var lookPitch))
-        {
-            _lookYaw = lookYaw;
-            _lookPitch = lookPitch;
-        }
-
-        // Playback options: DEV_STUDIO_SPEED=<0..4> and DEV_STUDIO_LOOP=<0|1> apply to both timelines.
-        var speed = Environment.GetEnvironmentVariable("DEV_STUDIO_SPEED")?.Trim();
-        if (!string.IsNullOrEmpty(speed))
-        {
-            if (float.TryParse(speed, NumberStyles.Float, CultureInfo.InvariantCulture, out var speedValue))
-                PlayerClock.Speed = EntityClock.Speed = MachineClock.Speed = speedValue;
-            else
-                Log.Warn($"DEV_STUDIO_SPEED: '{speed}' is not a number.");
-        }
-        var loop = Environment.GetEnvironmentVariable("DEV_STUDIO_LOOP")?.Trim();
-        if (loop is "0" or "1")
-            PlayerClock.Loop = EntityClock.Loop = MachineClock.Loop = loop == "1";
-        // The mode may have been picked above: start both timelines from its beginning.
-        PlayerClock.Reset();
-        EntityClock.Reset();
-        MachineClock.Reset();
+        StudioLaunch.Apply(_sections, View, _scene, _quests, CanvasSize);
+        _heldPointer = StudioLaunch.Pointer();
+        if (StudioLaunch.Value("SECTIONS") == "1") _ui.List.OpenPicker();
+        _ui.List.Grid.Reveal(_sections.SelectedEntry);
 
         if (_input.Mouse is { } mouse)
         {
@@ -356,22 +145,25 @@ public static class DevStudioProgram
             keyboard.KeyDown += OnKeyDown;
             keyboard.KeyChar += (_, c) =>
             {
-                if (_tab == StudioTab.Quests) _quests.KeyChar(c);
+                if (!_ui.List.Search.KeyChar(c) && OnQuests) _quests.KeyChar(c);
             };
         }
     }
 
-    // The QUESTS tab takes its own keys; elsewhere Space pauses or resumes the animation timeline of the tab shown.
+    private static bool OnQuests => _sections.Tab == StudioTab.Quests;
+
+    // A focused search field takes the keys first, but for the quest page's save, undo and redo; then the quest page takes
+    // its own; elsewhere Space pauses or resumes the open section's timeline.
     private static void OnKeyDown(IKeyboard keyboard, Key key, int scancode)
     {
-        if (_tab == StudioTab.Quests)
+        var questCommand = OnQuests && _keys.CtrlHeld && (key is Key.S or Key.Z or Key.Y);
+        if (!questCommand && _ui.List.Search.KeyDown(key)) return;
+        if (OnQuests)
         {
-            _quests.KeyDown(key, Held(Key.ControlLeft, Key.ControlRight), Held(Key.ShiftLeft, Key.ShiftRight));
+            _quests.KeyDown(key, _keys.CtrlHeld, _keys.ShiftHeld);
             return;
         }
-        if (key != Key.Space || _tab is StudioTab.Trees or StudioTab.Statues) return;
-
-        ActiveClock.Paused = !ActiveClock.Paused;
+        if (key == Key.Space && _sections.Clock is { } clock) clock.Paused = !clock.Paused;
     }
 
     private static Vector2 WindowSize => new(_window.Size.X, _window.Size.Y);
@@ -384,32 +176,7 @@ public static class DevStudioProgram
     private static Vector2 CanvasSize => UiCanvas.CanvasSizeFor(WindowSize, UiScale);
 
     // The pointer for hover looks: none while a camera drag has the cursor captured
-    private static Vector2? CanvasPointer => _haveMouse && !_captured ? ToCanvas(_lastMouse) : null;
-
-    private static bool TrySelectByName(string name)
-    {
-        foreach (var entry in _ui.Entries)
-        {
-            var matches = entry.Name.Equals(name, StringComparison.OrdinalIgnoreCase)
-                || (ItemRegistry.TryGet(entry.Id) is { } item
-                    && item.SourceName.Equals(name, StringComparison.OrdinalIgnoreCase));
-            if (!matches) continue;
-
-            Editor.Select(entry.Id);
-            return true;
-        }
-        return false;
-    }
-
-    private static bool TryParseLook(string value, out float yaw, out float pitch)
-    {
-        yaw = _lookYaw;
-        pitch = _lookPitch;
-        var parts = value.Split(',');
-        return parts.Length == 2
-            && float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out yaw)
-            && float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out pitch);
-    }
+    private static Vector2? CanvasPointer => _heldPointer ?? (_haveMouse && !_captured ? ToCanvas(_lastMouse) : null);
 
     private static void OnUpdate(double deltaTime)
     {
@@ -424,18 +191,7 @@ public static class DevStudioProgram
         var dt = _shotAt != null ? 1.0 / 60.0 : Math.Clamp(deltaTime, 0.0, 0.05);
         _time += _shotAt != null ? dt : deltaTime;
         _simulated += dt;
-        var equipped = Editor.Type;
-        _playerAnim.GuardRotation = equipped?.Guard?.RaisedRotation ?? default;
-        _playerAnim.PickaxeGap = Mining.IsPickaxe(equipped) ? Mining.BlockHitGapSeconds(equipped) : null;
-        _playerAnim.EatingSeconds = equipped?.UsePose == UsePose.Eat ? equipped.UseSeconds : null;
-        if (equipped is { UsePose: UsePose.Wrap })
-        {
-            _playerAnim.WrapItemId = equipped.Id;
-            _playerAnim.WrapSeconds = equipped.UseSeconds;
-        }
-        _playerAnim.PourTarget = _modelOffset + PourMoldOffset;
-        _playerAnim.TapTarget = _modelOffset + TapHoleOffset;
-        _playerAnim.HoldsBook = VoxelEngine.Magic.Book.HeldBook.Is(equipped);
+        FeedPlayer();
 
         var motion = _mouseDelta;
         _mouseDelta = Vector2.Zero;
@@ -445,15 +201,15 @@ public static class DevStudioProgram
         {
             if (_leftDrag && mouse.IsButtonPressed(MouseButton.Left))
             {
-                if (_firstPerson && _tab == StudioTab.Items) Look(motion);
-                else Orbit(motion);
+                if (InFirstPerson) View.Look(motion);
+                else View.Orbit(motion);
             }
 
             if (_rightDrag && mouse.IsButtonPressed(MouseButton.Right))
-                MoveModel(motion);
+                View.MoveModel(motion, ViewDistance);
 
             if (_middleDrag && mouse.IsButtonPressed(MouseButton.Middle))
-                Pan(motion);
+                View.Pan(motion, ViewDistance);
 
             if (_dragSlider is { } label)
             {
@@ -466,25 +222,26 @@ public static class DevStudioProgram
         }
 
         // Dragging the progress slider scrubs: the clocks stop and the slider owns the time.
-        PlayerClock.Scrubbing = EntityClock.Scrubbing = MachineClock.Scrubbing =
-            _dragSlider == DevStudioUi.ProgressSlider;
+        foreach (var clock in _sections.Clocks) clock.Scrubbing = _dragSlider == DevStudioUi.ProgressSlider;
+        _sections.Clock?.Update((float)dt);
+    }
 
-        switch (_tab)
+    // What the player's modes take from the selected item and from where the model stands
+    private static void FeedPlayer()
+    {
+        var player = _sections.Player;
+        var equipped = _sections.Editor.Type;
+        player.GuardRotation = equipped?.Guard?.RaisedRotation ?? default;
+        player.PickaxeGap = Mining.IsPickaxe(equipped) ? Mining.BlockHitGapSeconds(equipped) : null;
+        player.EatingSeconds = equipped?.UsePose == UsePose.Eat ? equipped.UseSeconds : null;
+        if (equipped is { UsePose: UsePose.Wrap })
         {
-            case StudioTab.Entities:
-                EntityClock.Update((float)dt);
-                break;
-            case StudioTab.Machines:
-                MachineClock.Update((float)dt);
-                break;
-            case StudioTab.Trees or StudioTab.Quests or StudioTab.Statues:
-                // A tree only changes on a step, seed or species change, a quest graph on an edit, a statue on its sliders;
-                // nothing animates.
-                break;
-            default:
-                UpdateAnimation((float)dt);
-                break;
+            player.WrapItemId = equipped.Id;
+            player.WrapSeconds = equipped.UseSeconds;
         }
+        player.PourTarget = View.ModelOffset + PourMoldOffset;
+        player.TapTarget = View.ModelOffset + TapHoleOffset;
+        player.HoldsBook = VoxelEngine.Magic.Book.HeldBook.Is(equipped);
     }
 
     private static void OnRender(double deltaTime)
@@ -493,14 +250,14 @@ public static class DevStudioProgram
         if (size.X <= 0 || size.Y <= 0) return;
 
         var aspect = size.X / (float)size.Y;
-        var projection = Matrix4x4.CreatePerspectiveFieldOfView(FieldOfViewY, aspect, NearPlane, FarPlane);
-        switch (_tab)
+        var projection = StudioCamera.Projection(aspect);
+        switch (_sections.Tab)
         {
             case StudioTab.Entities:
             {
-                // First person has no meaning without the player, so the entity tab always orbits.
-                var entityView = BuildView(EntityOrbitTarget, out var cameraEye);
-                _scene.RenderEntity(entityView * projection, cameraEye, _entities, (float)_time, size);
+                // First person has no meaning without the player, so only the item section has it
+                var entityView = View.Orbiting(EntityOrbitTarget, View.Distance, out var cameraEye);
+                _scene.RenderEntity(entityView * projection, cameraEye, _sections.Entities, (float)_time, size);
                 break;
             }
             case StudioTab.Trees:
@@ -509,15 +266,17 @@ public static class DevStudioProgram
             case StudioTab.Machines:
             {
                 // The block stands on the origin: orbit its middle
-                var machineView = BuildView(new Vector3(0f, _machines.Size * 0.5f, 0f), _distance * MachineViewShare * _machines.Size,
-                    out var cameraEye);
-                _scene.RenderMachine(machineView * projection, cameraEye, _machines, (float)_time, size);
+                var machine = _sections.Machines.Shown;
+                var machineView = View.Orbiting(new Vector3(0f, machine.Height * 0.5f, 0f),
+                    View.Distance * MachineViewShare * machine.Height, out var cameraEye);
+                _scene.RenderMachine(machineView * projection, cameraEye, machine, (float)_time, size);
                 break;
             }
             case StudioTab.Statues:
             {
-                var statueView = BuildView(new Vector3(0f, StatueMiddle, 0f), _distance * StatueViewShare, out var cameraEye);
-                _scene.RenderStatue(statueView * projection, cameraEye, Statues, (float)_time, size);
+                var statueView = View.Orbiting(new Vector3(0f, StatueMiddle, 0f), View.Distance * StatueViewShare,
+                    out var cameraEye);
+                _scene.RenderStatue(statueView * projection, cameraEye, _sections.Statues, (float)_time, size);
                 break;
             }
             case StudioTab.Quests:
@@ -534,14 +293,12 @@ public static class DevStudioProgram
         _scene.Ui.Pointer = pointer;
         _scene.Ui.PointerDown = _input.Mouse?.IsButtonPressed(MouseButton.Left) == true;
         _scene.Ui.Begin(size, _window.FramebufferSize, UiScale);
-        if (_tab == StudioTab.Quests)
+        if (OnQuests)
             _quests.DrawCanvas(_scene.Ui, pointer, (float)_time);
-        _ui.Draw(_scene.Ui, Editor, _entities, _trees, _machines, Statues, _tab, _playerAnim, _status,
-            _firstPerson && _tab == StudioTab.Items,
-            _tab is StudioTab.Items or StudioTab.Entities or StudioTab.Machines ? ActiveClock : null,
-            _quests.Icons, _quests.HighlightedIcon);
-        if (_tab == StudioTab.Quests)
-            _quests.DrawPanels(_scene.Ui, pointer, (float)_time);
+        _ui.Draw(_scene.Ui, InFirstPerson, _quests.HighlightedIcon, (float)_time);
+        if (OnQuests)
+            _quests.DrawPanels(_scene.Ui, pointer, (float)_time, Tooltip);
+        _ui.List.DrawOverlay(_scene.Ui, (float)_time, OnQuests && _quests.CoversIcons);
         _scene.Ui.End();
         _gl.BindVertexArray(0);
 
@@ -552,16 +309,22 @@ public static class DevStudioProgram
     // baobab and a cactus both fill the frame; the far plane grows with it so the crown never clips.
     private static void RenderTreeScene(float aspect, Vector2D<int> size)
     {
-        var radius = _trees.FramingRadius;
+        var trees = _sections.Trees;
         var distance = TreeViewDistance(aspect);
-        var projection = Matrix4x4.CreatePerspectiveFieldOfView(FieldOfViewY, aspect, NearPlane,
-            MathF.Max(FarPlane, distance + 2f * radius));
-        var view = BuildView(_trees.FramingCenter, distance, out var eye);
-        _scene.RenderTree(view * projection, eye, _trees, (float)_time, size);
+        var projection = StudioCamera.Projection(aspect,
+            MathF.Max(StudioCamera.FarPlane, distance + 2f * trees.FramingRadius));
+        var view = View.Orbiting(trees.FramingCenter, distance, out var eye);
+        _scene.RenderTree(view * projection, eye, trees, (float)_time, size);
     }
 
     private static float TreeViewDistance(float aspect) =>
-        TreePreviewState.FitDistance(_trees.FramingRadius, FieldOfViewY, aspect) * _treeZoom;
+        TreePreviewState.FitDistance(_sections.Trees.FramingRadius, StudioCamera.FieldOfViewY, aspect) * View.TreeZoom;
+
+    // How far the open section's camera stands off, which a drag of the camera or the model is scaled by
+    private static float ViewDistance =>
+        _sections.Tab == StudioTab.Trees ? TreeViewDistance(WindowAspect()) : View.Distance;
+
+    private static bool InFirstPerson => View.FirstPerson && _sections.Tab == StudioTab.Items;
 
     private static float WindowAspect()
     {
@@ -573,26 +336,17 @@ public static class DevStudioProgram
     {
         var eye = BodyEye();
 
-        Matrix4x4 view;
-        float bodyYaw;
+        // The model stays put and the camera looks around it. The game turns the body with the camera, but with no world
+        // on screen that would make the one visible thing - the hand and item - rotate in lockstep, so horizontal
+        // look could never be seen.
         var cameraEye = eye;
-        if (_firstPerson)
-        {
-            // The model stays put and the camera looks around it. The game turns the body with
-            // the camera, but with no world on screen that would make the one visible thing -
-            // the hand and item - rotate in lockstep, so horizontal look could never be seen.
-            bodyYaw = BodyYaw;
-            var forward = ForwardFrom(_lookYaw, _lookPitch);
-            view = Matrix4x4.CreateLookAt(eye, eye + forward, Vector3.UnitY);
-        }
-        else
-        {
-            bodyYaw = BodyYaw;
-            view = BuildView(PlayerOrbitTarget, out cameraEye);
-        }
+        var view = View.FirstPerson
+            ? View.Looking(eye)
+            : View.Orbiting(PlayerOrbitTarget, View.Distance, out cameraEye);
 
-        _scene.Render(view * projection, eye, bodyYaw, 0f, Player, Editor, (float)_time, size, _firstPerson);
-        _scene.RenderSliceTrail(_playerAnim.Trail, _playerAnim.Elapsed, view * projection, cameraEye);
+        var player = _sections.Player;
+        _scene.Render(view * projection, eye, BodyYaw, 0f, player.Model, _sections.Editor, (float)_time, size, View.FirstPerson);
+        _scene.RenderSliceTrail(player.Trail, player.Elapsed, view * projection, cameraEye);
     }
 
     // Poses the selected blade exactly as DebugSceneRenderer draws it (the editor's live display, scale
@@ -601,17 +355,18 @@ public static class DevStudioProgram
     private static bool SampleTrail(PlayerModel model, out Matrix4x4 blade, out Matrix4x4 owner)
     {
         blade = owner = Matrix4x4.Identity;
-        if (_tab != StudioTab.Items || !Editor.HasSelection || !Editor.IsPureItem) return false;
-        if (ItemRegistry.TryGet(Editor.SelectedId) is not { Attack: AttackPattern.Slice or AttackPattern.Sword } item)
+        var (editor, trail) = (_sections.Editor, _sections.Player.Trail);
+        if (_sections.Tab != StudioTab.Items || !editor.HasSelection || !editor.IsPureItem) return false;
+        if (ItemRegistry.TryGet(editor.SelectedId) is not { Attack: AttackPattern.Slice or AttackPattern.Sword } item)
             return false;
 
         var eye = BodyEye();
-        var back = _firstPerson ? PlayerModel.FirstPersonBodyBack : 0f;
-        _playerAnim.Trail.Edge = item.Blade?.Edge ?? 0;
+        var back = View.FirstPerson ? PlayerModel.FirstPersonBodyBack : 0f;
+        trail.Edge = item.Blade?.Edge ?? 0;
         blade = HeldItemPose.SpriteSpace(model, item, offhand: false) * HeldItemPose.Pose(model.GetHandAnchorMatrix(eye, BodyYaw, back, 0f),
-            Editor.DisplayMatrix(model.HeldItemRotationOffset), Editor.ItemHeldScale, Editor.ItemGrip);
+            editor.DisplayMatrix(model.HeldItemRotationOffset), editor.ItemHeldScale, editor.ItemGrip);
         owner = SliceTrail.OwnerFrameAt(eye, model.DrawnBodyYaw(BodyYaw));
-        _playerAnim.Trail.Color = item.TrailColorOrDefault;
+        trail.Color = item.TrailColorOrDefault;
         return true;
     }
 
@@ -637,80 +392,15 @@ public static class DevStudioProgram
     // The tap mode's hole from the feet: on a trunk's bark at chest height, a little ahead and to the right hand's side
     private static readonly Vector3 TapHoleOffset = new(0.25f, 1.1f, -0.6f);
 
-    private static Vector3 BodyEye() => _modelOffset + new Vector3(0f, Camera.EyeHeight, 0f);
+    private static Vector3 BodyEye() => View.ModelOffset + new Vector3(0f, Camera.EyeHeight, 0f);
 
-    private static Matrix4x4 BuildView(Vector3 orbitTarget, out Vector3 eye) =>
-        BuildView(orbitTarget, _distance, out eye);
-
-    private static Matrix4x4 BuildView(Vector3 orbitTarget, float distance, out Vector3 eye)
+    // A slot of the left panel's list was pressed: the QUESTS grid's rides the pointer, any other selects its entry
+    private static void PickEntry(int entry)
     {
-        var target = orbitTarget + _pan;
-        eye = target + OrbitDirection() * distance;
-        return Matrix4x4.CreateLookAt(eye, target, Vector3.UnitY);
-    }
-
-    private static Vector3 OrbitDirection()
-    {
-        var yaw = _orbitYaw * MathF.PI / 180f;
-        var pitch = _orbitPitch * MathF.PI / 180f;
-        return new Vector3(
-            MathF.Cos(pitch) * MathF.Sin(yaw),
-            MathF.Sin(pitch),
-            MathF.Cos(pitch) * MathF.Cos(yaw));
-    }
-
-    private static void Orbit(Vector2 delta)
-    {
-        _orbitYaw -= delta.X * 0.4f;
-        _orbitPitch = Math.Clamp(_orbitPitch + delta.Y * 0.4f, -85f, 85f);
-    }
-
-    private static void Look(Vector2 delta)
-    {
-        const float sensitivity = 0.2f;
-        _lookYaw += delta.X * sensitivity;
-        _lookPitch = Math.Clamp(_lookPitch - delta.Y * sensitivity, -89f, 89f);
-    }
-
-    // Camera.GetForwardVector's convention: yaw 0 faces +X, pitch positive looks up.
-    private static Vector3 ForwardFrom(float yawDeg, float pitchDeg)
-    {
-        var yaw = yawDeg * MathF.PI / 180f;
-        var pitch = pitchDeg * MathF.PI / 180f;
-        return Vector3.Normalize(new Vector3(
-            MathF.Cos(pitch) * MathF.Cos(yaw),
-            MathF.Sin(pitch),
-            MathF.Cos(pitch) * MathF.Sin(yaw)));
-    }
-
-    private static void Pan(Vector2 delta)
-    {
-        var (right, up, scale) = ScreenBasis();
-        _pan += right * (-delta.X * scale) + up * (delta.Y * scale);
-    }
-
-    private static void MoveModel(Vector2 delta)
-    {
-        // Opposite world signs to Pan: moving the camera moves the scene the other way, so the
-        // model must translate itself along the drag to follow the cursor by the same amount.
-        var (right, up, scale) = ScreenBasis();
-        _modelOffset += right * (delta.X * scale) - up * (delta.Y * scale);
-    }
-
-    // Camera-plane axes plus a distance-scaled pixel step, shared by pan and model move.
-    private static (Vector3 Right, Vector3 Up, float Scale) ScreenBasis()
-    {
-        var forward = -OrbitDirection();
-        var right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitY));
-        var distance = _tab == StudioTab.Trees ? TreeViewDistance(WindowAspect()) : _distance;
-        return (right, Vector3.Cross(right, forward), distance * 0.0016f);
-    }
-
-    private static void UpdateAnimation(float dt)
-    {
-        if (dt <= 0f) return;
-
-        PlayerClock.Update(dt);
+        // A key typed since the last draw may have shortened the quest grid the slots were laid out over
+        if (!OnQuests) _sections.Select(entry);
+        else if (entry < _quests.Icons.Visible.Count)
+            _quests.BeginIconDrag(_quests.Icons.Visible[entry], ToCanvas(_input.Mouse!.Position));
     }
 
     private static void OnMouseDown(IMouse mouse, MouseButton button)
@@ -719,6 +409,11 @@ public static class DevStudioProgram
 
         if (button == MouseButton.Left)
         {
+            if (_ui.List.Press(position))
+            {
+                _quests.Blur();
+                return;
+            }
             if (_ui.ButtonAt(position) is { } debugButton)
             {
                 HandleButton(debugButton.Button, debugButton.Arg);
@@ -730,39 +425,9 @@ public static class DevStudioProgram
                 slider.Set(DevStudioUi.ValueAt(slider, position.X));
                 return;
             }
-            if (_ui.SlotAt(position) is { } slot)
+            if (OnQuests)
             {
-                // The slot index belongs to whichever grid the active tab shows.
-                switch (_tab)
-                {
-                    case StudioTab.Entities:
-                        _entities.Select(slot);
-                        EntityClock.Reset();
-                        break;
-                    case StudioTab.Trees:
-                        _trees.Select(slot);
-                        break;
-                    case StudioTab.Machines:
-                        _machines.Select(slot);
-                        MachineClock.Reset();
-                        break;
-                    case StudioTab.Statues:
-                        Statues.Select(slot);
-                        break;
-                    case StudioTab.Quests:
-                        _quests.BeginIconDrag(_quests.Icons.Visible[slot], position);
-                        break;
-                    default:
-                        Editor.Select(_ui.Entries[slot].Id);
-                        _status = "";
-                        break;
-                }
-                return;
-            }
-            if (_tab == StudioTab.Quests)
-            {
-                _quests.MouseDown(position, _time, Held(Key.ControlLeft, Key.ControlRight),
-                    Held(Key.ShiftLeft, Key.ShiftRight));
+                _quests.MouseDown(position, _time, _keys.CtrlHeld, _keys.ShiftHeld);
                 return;
             }
             _leftDrag = true;
@@ -770,7 +435,7 @@ public static class DevStudioProgram
             return;
         }
 
-        if (_tab == StudioTab.Quests)
+        if (OnQuests)
         {
             if (button == MouseButton.Middle) _quests.PanDown(position);
             else if (button == MouseButton.Right) _quests.RightDown(position);
@@ -803,7 +468,7 @@ public static class DevStudioProgram
 
     private static void OnMouseMove(IMouse mouse, Vector2 position)
     {
-        if (_tab == StudioTab.Quests) _quests.MouseMove(ToCanvas(position), Held(Key.AltLeft, Key.AltRight));
+        if (OnQuests) _quests.MouseMove(ToCanvas(position), Held(Key.AltLeft, Key.AltRight));
         if (!_haveMouse)
         {
             _lastMouse = position;
@@ -828,92 +493,61 @@ public static class DevStudioProgram
     private static void OnScroll(IMouse mouse, ScrollWheel wheel)
     {
         var position = ToCanvas(mouse.Position);
-        if (_ui.OverGrid(position))
-            _ui.ScrollBy(wheel.Y > 0 ? -1 : 1);
-        else if (_tab == StudioTab.Quests)
+        if (_ui.OverList(position))
+            _ui.List.Grid.ScrollBy(wheel.Y > 0 ? -1 : 1);
+        else if (OnQuests)
             _quests.Scroll(position, wheel.Y);
-        else if (_tab == StudioTab.Trees)
-            _treeZoom = Math.Clamp(_treeZoom * (wheel.Y > 0 ? 0.9f : 1.1f), 0.3f, 3f);
+        else if (_sections.Tab == StudioTab.Trees)
+            View.ZoomTree(wheel.Y);
         else
-            _distance = Math.Clamp(_distance - wheel.Y * 0.4f, 1.2f, 20f);
+            View.Zoom(wheel.Y);
     }
 
     private static void HandleButton(DebugButton button, int arg)
     {
         switch (button)
         {
-            case DebugButton.TabItems:
-                _tab = StudioTab.Items;
-                break;
-            case DebugButton.TabEntities:
-                _tab = StudioTab.Entities;
-                break;
-            case DebugButton.TabTrees:
-                _tab = StudioTab.Trees;
-                break;
-            case DebugButton.TabQuests:
-                _tab = StudioTab.Quests;
-                break;
-            case DebugButton.TabMachines:
-                _tab = StudioTab.Machines;
-                break;
-            case DebugButton.TabStatues:
-                _tab = StudioTab.Statues;
-                break;
             case DebugButton.StatueGift:
-                Statues.NextGift();
+                _sections.Statues.NextGift();
                 break;
             case DebugButton.MachineMode:
-                if (arg >= 0 && arg < _machines.Modes.Count)
-                {
-                    _machines.SetMode(_machines.Modes[arg]);
-                    MachineClock.Reset();
-                }
+                var machine = _sections.Machines.Shown;
+                if (machine.SetMode(machine.Modes[arg])) _sections.Machines.Clock.Reset();
                 break;
             case DebugButton.MachineFacing:
-                _machines.SetShape(_machines.Shape + 1);
+                _sections.Machines.Shown.SetShape(_sections.Machines.Shown.Shape + 1);
                 break;
             case DebugButton.TreeStepDown:
-                _trees.StepBy(-1);
+                _sections.Trees.StepBy(-1);
                 break;
             case DebugButton.TreeStepUp:
-                _trees.StepBy(1);
+                _sections.Trees.StepBy(1);
                 break;
             case DebugButton.TreeMature:
-                _trees.Mature();
+                _sections.Trees.Mature();
                 break;
             case DebugButton.TreeRegrow:
-                _trees.Regrow();
+                _sections.Trees.Regrow();
                 break;
             case DebugButton.EntityMode:
-                if (arg >= 0 && arg < _entities.Modes.Count)
-                {
-                    _entities.SetMode(_entities.Modes[arg]);
-                    EntityClock.Reset();
-                }
+                if (_sections.Entities.SetMode(_sections.Entities.Modes[arg])) _sections.EntityClock.Reset();
                 break;
             case DebugButton.PlayerMode:
-                if (arg >= 0 && arg < PlayerPreviewState.AllModes.Count)
-                {
-                    _playerAnim.SetMode(PlayerPreviewState.AllModes[arg]);
-                    PlayerClock.Reset();
-                }
+                if (_sections.Player.SetMode(PlayerPreviewState.AllModes[arg])) _sections.PlayerClock.Reset();
                 break;
-            case DebugButton.Loop:
-                ActiveClock.Loop = !ActiveClock.Loop;
+            case DebugButton.Loop when _sections.Clock is { } clock:
+                clock.Loop = !clock.Loop;
                 break;
             case DebugButton.FirstPerson:
-                _firstPerson = !_firstPerson;
-                _lookYaw = BodyYaw;
-                _lookPitch = 0f;
+                View.ToggleFirstPerson();
                 break;
             case DebugButton.ReloadDisplay:
-                Editor.ReloadDisplay();
-                _status = "Reloaded from JSON";
+                _sections.Editor.ReloadDisplay();
+                _sections.Status = "Reloaded from JSON";
                 break;
             case DebugButton.ResetPreview:
-                Editor.ResetPreview();
-                _status = "Preview reset";
+                _sections.Editor.ResetPreview();
+                _sections.Status = "Preview reset";
                 break;
             case DebugButton.Save:
                 SaveDisplay();
@@ -923,22 +557,22 @@ public static class DevStudioProgram
 
     private static void SaveDisplay()
     {
-        if (Editor.SourcePath is not { } path)
+        if (_sections.Editor.SourcePath is not { } path)
         {
-            _status = "Block transforms are not saved";
+            _sections.Status = "Block transforms are not saved";
             return;
         }
 
         try
         {
-            ItemJsonDisplayWriter.Save(path, Editor.Rotation, Editor.Translation, Editor.Scale);
-            _status = $"Saved {path}";
-            Log.WriteLine(_status);
+            ItemJsonDisplayWriter.Save(path, _sections.Editor.Rotation, _sections.Editor.Translation, _sections.Editor.Scale);
+            _sections.Status = $"Saved {path}";
+            Log.WriteLine(_sections.Status);
         }
         catch (Exception e)
         {
-            _status = "Save failed: " + e.Message;
-            Log.Warn(_status);
+            _sections.Status = "Save failed: " + e.Message;
+            Log.Warn(_sections.Status);
         }
     }
 
@@ -949,6 +583,7 @@ public static class DevStudioProgram
     {
         if (_quests?.State.Dirty == true)
             Log.Warn("DevStudio closed with unsaved quest edits; they are lost.");
+        _portraits?.Dispose();
         _scene?.Dispose();
         _input?.Dispose();
         Log.Shutdown();

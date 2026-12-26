@@ -390,10 +390,10 @@ intent; nothing is predicted, so every viewer shows the server's table. It draws
 **The models** (`alembic.json`, `alembic_upper.json`, `orb_table.json`) are the spell table's furniture: oak foot and
 posts, `station_brass` trim, slate friezes and dials with teal inlays (tiles: `tools/generate-arcana-works-tiles.py`). Each
 side has a port of the pipe's own width reaching the cell edge, where a gas or item pipe's arm ends. The panes stand at
-3/16 and 13/16 and the cradle's top at 14.5/16: `GasLayout` and `ArcanaWorksPass.DrawOrbs` draw by those numbers.
+3/16 and 13/16 and the cradle's top at 14.5/16: `GasLayout` and `ArcanaGasQuads.OrbCenter` draw by those numbers.
 Compare the three with `visual-examples/arcana-furniture.json`.
 
-**Drawing** (`ArcanaWorksPass`, in the entity pass before the blended glass, so the gas shows through it from every
+**Drawing** (`ArcanaWorksPass` through `ArcanaGasQuads`, which DevStudio's MACHINES section shares, in the entity pass before the blended glass, so the gas shows through it from every
 side): each layer is a box inside the panes (`GasLayout`) textured with the `arcana/fx/gas` strip and topped with the
 `gas_top` strip's rolling surface, both multiplied by the aspect's color and glowing a little; a stir turns the
 texture round the box (`GasLayout.SwirlAngle`). What is drawn eases toward what the glass holds (`GasLayerEase`,

@@ -48,6 +48,17 @@ public class QuestIconPickerTests
     }
 
     [Fact]
+    public void ARequirementsTargetIsFoundOnlyAsAKindItsTypeTakes()
+    {
+        var picker = Picker();
+
+        Assert.Equal("Slime", picker.Named("kill", "slime")?.Name);
+        Assert.Equal("Oak Log", picker.Named("break", "oak_log")?.Name);
+        Assert.Null(picker.Named("kill", "oak_log"));
+        Assert.Null(picker.Named("obtain", "#logs"));
+    }
+
+    [Fact]
     public void TheContentGridOffersEveryRegisteredEntityByItsFileName()
     {
         TestContent.EnsureLoaded();

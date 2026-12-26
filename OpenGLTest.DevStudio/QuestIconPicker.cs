@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.DevStudio.Widgets;
 using VoxelEngine.Entities;
 
 namespace VoxelEngine.DevStudio;
@@ -8,7 +9,7 @@ namespace VoxelEngine.DevStudio;
 /// <summary>
 /// The QUESTS tab's icon grid, GL-free: every item, block and entity a quest may name, and the ones the search and the
 /// kind filters let through (<see cref="Visible"/>). A query matches an entry's display name or its quest name
-/// (<see cref="IconEntry.Key"/>), ignoring case; an empty query matches everything of a shown kind.
+/// (<see cref="IconEntry.Key"/>) by the rule of every search in the studio (<see cref="SearchList.Matches"/>).
 /// </summary>
 public sealed class QuestIconPicker
 {
@@ -22,7 +23,7 @@ public sealed class QuestIconPicker
 
     /// <summary>The grid's entries for the content loaded: the studio's items and blocks in its grid order, then every
     /// registered entity by display name.</summary>
-    public static QuestIconPicker FromContent(IEnumerable<DevStudioUi.GridEntry> itemsAndBlocks) =>
+    public static QuestIconPicker FromContent(IEnumerable<GridEntry> itemsAndBlocks) =>
         new(itemsAndBlocks
             .Select(e => new IconEntry(e.IsBlock ? IconKind.Block : IconKind.Item, e.Id, e.Name, QuestEditorState.ContentName(e.Id)))
             .Concat(EntityRegistry.ByName.Values
@@ -50,11 +51,15 @@ public sealed class QuestIconPicker
         Refresh();
     }
 
-    /// <summary>Whether <paramref name="entry"/> matches <paramref name="query"/> by its display or quest name.</summary>
-    public static bool Matches(IconEntry entry, string query) =>
-        query.Length == 0
-        || entry.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
-        || entry.Key.Contains(query, StringComparison.OrdinalIgnoreCase);
+    /// <summary>The entry a requirement of <paramref name="type"/> names as <paramref name="target"/>, or null for a tag, an
+    /// unknown name or a type that names nothing.</summary>
+    public IconEntry? Named(string? type, string target)
+    {
+        foreach (var entry in All)
+            if (entry.Key == target && QuestEditorState.Accepts(type, entry.Kind))
+                return entry;
+        return null;
+    }
 
-    private void Refresh() => Visible = [.. All.Where(e => Shows(e.Kind) && Matches(e, Query))];
+    private void Refresh() => Visible = [.. All.Where(e => Shows(e.Kind) && SearchList.Matches(Query, e.Name, e.Key))];
 }

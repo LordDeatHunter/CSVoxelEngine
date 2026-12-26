@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.App;
 using VoxelEngine.Content.Quests;
-using VoxelEngine.Items;
+using VoxelEngine.DevStudio.Machines;
+using VoxelEngine.DevStudio.Widgets;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI.Widgets;
 using static VoxelEngine.UI.UiTheme;
@@ -10,21 +12,19 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.DevStudio;
 
 /// <summary>
-/// Immediate-mode UI for DevStudio in the game's own look (<see cref="StudioWidgets"/>): a left panel with the
-/// tab chips over a scrolled grid (items, entities, tree species or the quest icons), a right panel sized to what the
-/// tab edits, and on the animated tabs a dock along the bottom of the viewport with one chip per animation mode over
+/// Immediate-mode UI for DevStudio in the game's own look (<see cref="StudioWidgets"/>): the left panel that picks a
+/// section and an entry of it (<see cref="SectionPanel"/>), a right panel sized to what the
+/// section edits, and on the animated sections a dock along the bottom of the viewport with one chip per animation mode over
 /// the timeline (progress, speed, loop). ITEMS edits the selected item's display and held transforms, TREES holds
 /// STEP -/STEP +/MATURE, REGROW and the growth step slider (<see cref="TreeStepSlider"/>) over
 /// <see cref="TreePreviewState"/>, ENTITIES only names the entity, STATUES poses a garden
 /// statue (<see cref="StatuePreviewState"/>), and on QUESTS the quest page draws the right
-/// panel's content and the grid's header itself. Everything is laid out in canvas units
+/// panel's content and the kind filters over the grid itself. Everything is laid out in canvas units
 /// (<see cref="UIRenderer.ScreenSize"/>); geometry is rebuilt each <see cref="Draw"/> and kept so the next frame's
 /// mouse-down can hit-test it, mirroring how the game's panels work.
 /// </summary>
-public sealed class DevStudioUi
+internal sealed class DevStudioUi
 {
-    public readonly record struct GridEntry(ushort Id, string Name, bool IsBlock);
-
     /// <summary>The trees tab's growth step slider, which the program drags by label.</summary>
     public const string TreeStepSlider = "Step";
 
@@ -45,17 +45,8 @@ public sealed class DevStudioUi
     internal const float TitleY = Pad + Inner + TextSize.Head * 0.5f;
     internal const float SubtitleY = TitleY + TextSize.Head * 0.5f + Space.Sm + TextSize.Body * 0.5f;
     internal const float ControlsTop = SubtitleY + TextSize.Body * 0.5f + Space.Md;
-    // Under the tab chips: the grid's header, then the grid. The QUESTS header is a search field over the kind
-    // filters, which the quest page lays out and draws.
+    // Under the section picker: the search field, then a section's chips, then its list
     internal const float GridHeaderTop = Pad + Inner + ChipH + Space.Sm;
-    private const float HeaderH = 28f;
-    internal const float QuestHeaderH = 28f + Space.Xs + ChipH + Space.Sm;
-    private const float SlotSize = 48f;
-    private const float SlotGap = 6f;
-    // Entities and tree species have no icon, so their slots are wide enough to hold the name.
-    private const int NameColumns = 2;
-    private const float NameSlotH = 30f;
-    private const float ScrollbarW = 6f;
     // A section header's line, and the gap it keeps over the first row under it
     private const float SectionH = 22f;
     private const float SectionGap = 6f;
@@ -66,55 +57,26 @@ public sealed class DevStudioUi
     private const float SpeedWidth = 180f;
     private const float LoopWidth = 110f;
 
-    public IReadOnlyList<GridEntry> Entries { get; }
-
-    private int _columns = 6;
-    private int _visibleRows = 1;
-    // One scroll position per tab, so switching back to ITEMS finds the grid where it was left.
-    private readonly int[] _scrollByTab = new int[Enum.GetValues<StudioTab>().Length];
-    private StudioTab _tab;
-    private int _gridCount;
-    private float _gridTop;
-    private float _rowStride;
+    private readonly StudioSections _sections;
     // Where the dock sits this frame (null when the tab has none, or the viewport is too narrow for it).
     private UiRect? _dock;
 
-    private readonly List<(UiRect Rect, int Entry)> _slots = new();
     private readonly List<DebugSlider> _sliders = new();
     private readonly List<(UiRect Rect, DebugButton Button, int Arg, string Label, bool Enabled, bool Active, bool Chip)> _buttons = new();
     // The right panel's section headers and its dim one-line notes, as (text, left, center y)
-    private readonly List<(string Text, float Left, float CenterY)> _sections = new();
+    private readonly List<(string Text, float Left, float CenterY)> _headers = new();
     private readonly List<(string Text, float Left, float CenterY)> _notes = new();
 
-    public DevStudioUi()
+    /// <param name="picked">Told the entry a press in the left panel's list picked.</param>
+    internal DevStudioUi(StudioSections sections, TextFieldKeys keys, EntityPortraits portraits, StudioTooltip tooltip,
+        Action<int> picked)
     {
-        var entries = new List<GridEntry>();
-        foreach (var (id, item) in ItemRegistry.ById)
-            entries.Add(new GridEntry(id, item.Name, !ItemRegistry.IsItem(id)));
-        entries.Sort((a, b) =>
-        {
-            if (a.IsBlock != b.IsBlock) return a.IsBlock ? 1 : -1;
-            var byName = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
-            return byName != 0 ? byName : a.Id.CompareTo(b.Id);
-        });
-        Entries = entries;
+        _sections = sections;
+        List = new SectionPanel(sections, keys, portraits, tooltip, picked);
     }
 
-    public int Scroll => _scrollByTab[(int)_tab];
-
-    public void ScrollBy(int rows)
-    {
-        var max = Math.Max(0, TotalRows() - _visibleRows);
-        _scrollByTab[(int)_tab] = Math.Clamp(Scroll + rows, 0, max);
-    }
-
-    public int? SlotAt(Vector2 point)
-    {
-        foreach (var (rect, entry) in _slots)
-            if (rect.Contains(point))
-                return entry;
-        return null;
-    }
+    /// <summary>The left panel: the section picker, the search and the open section's list.</summary>
+    internal SectionPanel List { get; }
 
     /// <summary>The slider whose track (and the knob's overhang) is under <paramref name="point"/>.</summary>
     public DebugSlider? SliderAt(Vector2 point)
@@ -136,7 +98,8 @@ public sealed class DevStudioUi
         return null;
     }
 
-    public bool OverGrid(Vector2 point) => point.X <= Pad + PanelWidth;
+    /// <summary>Whether <paramref name="point"/> is over the left panel, whose list the wheel then scrolls.</summary>
+    public bool OverList(Vector2 point) => point.X <= Pad + PanelWidth;
 
     /// <summary>The enabled button under <paramref name="point"/> and its argument (the mode
     /// index for <see cref="DebugButton.EntityMode"/>, 0 otherwise); only buttons the last
@@ -155,157 +118,82 @@ public sealed class DevStudioUi
     public static float ValueAt(DebugSlider slider, float x) =>
         slider.Min + Fraction(slider, x) * (slider.Max - slider.Min);
 
-    public void Draw(UIRenderer ui, ItemDisplayEditor editor, EntityPreviewState entities, TreePreviewState trees,
-        MachinePreviewState machines, StatuePreviewState statues, StudioTab tab, PlayerPreviewState player, string status, bool firstPerson,
-        AnimationClock? timeline = null, QuestIconPicker? questIcons = null, QuestType? questIcon = null)
+    /// <summary>Draws the panels of the open section.</summary>
+    /// <param name="questIcon">The quest whose icon the QUESTS grid highlights.</param>
+    public void Draw(UIRenderer ui, bool firstPerson, QuestType? questIcon, float time)
     {
         var screen = ui.ScreenSize;
-        _tab = tab;
+        var tab = _sections.Tab;
         _sliders.Clear();
         _buttons.Clear();
-        _sections.Clear();
+        _headers.Clear();
         _notes.Clear();
         _dock = null;
-        BuildTabs(tab);
-        var count = tab switch
-        {
-            StudioTab.Entities => entities.Entries.Count,
-            StudioTab.Trees => trees.Entries.Count,
-            StudioTab.Machines => machines.Entries.Count,
-            StudioTab.Statues => statues.Entries.Count,
-            StudioTab.Quests => questIcons?.Visible.Count ?? 0,
-            _ => Entries.Count,
-        };
-        BuildGrid(screen, count, tab, tab is StudioTab.Entities or StudioTab.Trees or StudioTab.Machines or StudioTab.Statues);
 
-        // The right panel ends under what its tab put in it; the quest page fills the whole height itself.
+        // The right panel ends under what its section put in it; the quest page fills the whole height itself.
         var right = screen.X - Pad - PanelWidth + Inner;
         var contentBottom = tab switch
         {
             StudioTab.Entities => SubtitleY + TextSize.Body * 0.5f,
-            StudioTab.Trees => BuildTreeControls(trees, right),
-            StudioTab.Machines => BuildMachineControls(machines, right),
-            StudioTab.Statues => BuildStatueControls(statues, right),
+            StudioTab.Trees => BuildTreeControls(_sections.Trees, right),
+            StudioTab.Machines => BuildMachineControls(_sections.Machines.Shown, right),
+            StudioTab.Statues => BuildStatueControls(_sections.Statues, right),
             StudioTab.Quests => screen.Y - Pad - Inner,
-            _ => BuildItemControls(editor, right, firstPerson),
+            _ => BuildItemControls(_sections.Editor, right, firstPerson),
         };
-        if (timeline != null && tab == StudioTab.Entities)
-            BuildDock(screen, timeline, DebugButton.EntityMode, entities.Modes.Count,
-                i => entities.Modes[i].ToUpperInvariant(),
-                i => string.Equals(entities.Modes[i], entities.Mode, StringComparison.OrdinalIgnoreCase));
-        else if (timeline != null && tab == StudioTab.Machines)
-            BuildDock(screen, timeline, DebugButton.MachineMode, machines.Modes.Count,
-                i => machines.Modes[i].ToUpperInvariant(), i => machines.Modes[i] == machines.Mode);
-        else if (timeline != null && tab == StudioTab.Items)
-            BuildDock(screen, timeline, DebugButton.PlayerMode, PlayerPreviewState.AllModes.Count,
-                i => PlayerPreviewState.LabelOf(PlayerPreviewState.AllModes[i]),
-                i => string.Equals(PlayerPreviewState.AllModes[i], player.Mode, StringComparison.OrdinalIgnoreCase));
+        if (_sections.Clock is { } timeline) BuildTimeline(screen, timeline);
 
+        List.Draw(ui, questIcon, time);
         // Over the quest canvas nothing may show through a panel.
-        var opaque = tab == StudioTab.Quests;
-        ui.DrawPanelFrame(UiRect.FromTopLeft(new Vector2(Pad), new Vector2(PanelWidth, screen.Y - Pad * 2f)), opaque);
         ui.DrawPanelFrame(UiRect.FromTopLeft(new Vector2(screen.X - Pad - PanelWidth, Pad),
-            new Vector2(PanelWidth, contentBottom + Inner - Pad)), opaque);
+            new Vector2(PanelWidth, contentBottom + Inner - Pad)), tab == StudioTab.Quests);
         if (_dock is { } dock)
             ui.DrawPanelFrame(dock);
 
         switch (tab)
         {
             case StudioTab.Entities:
-                DrawGridHeader(ui, $"ENTITIES ({entities.Entries.Count})");
-                DrawNameGrid(ui, entities.SelectedIndex, i => entities.Entries[i].DisplayName);
-                DrawEntityTitle(ui, entities, right);
+                DrawEntityTitle(ui, _sections.Entities, right);
                 break;
             case StudioTab.Trees:
-                DrawGridHeader(ui, $"TREES ({trees.Entries.Count})");
-                DrawNameGrid(ui, trees.SelectedIndex, i => TreePreviewState.DisplayNameOf(trees.Entries[i]));
-                DrawTreeTitle(ui, trees, right);
+                DrawTreeTitle(ui, _sections.Trees, right);
                 break;
             case StudioTab.Machines:
-                DrawGridHeader(ui, $"MACHINES ({machines.Entries.Count})");
-                DrawNameGrid(ui, machines.SelectedIndex, i => machines.Entries[i].DisplayName);
-                StudioWidgets.Title(ui, machines.Selected?.DisplayName ?? "No machines", right, TitleY, ContentWidth);
-                StudioWidgets.Caption(ui, $"{machines.Selected?.BakedModel?.Parts.Length ?? 0} moving parts", right,
-                    SubtitleY, ContentWidth);
+                DrawMachineTitle(ui, _sections.Machines.Shown, right);
                 break;
             case StudioTab.Statues:
-                DrawGridHeader(ui, $"STATUES ({statues.Entries.Count})");
-                DrawNameGrid(ui, statues.SelectedIndex, i => statues.Entries[i].ToString());
+                var statues = _sections.Statues;
                 StudioWidgets.Title(ui, "Garden statue", right, TitleY, ContentWidth);
                 StudioWidgets.Caption(ui, $"plinth sign: {statues.Entries[statues.SelectedIndex]}", right, SubtitleY, ContentWidth);
                 break;
-            case StudioTab.Quests when questIcons != null:
-                DrawQuestIcons(ui, questIcons, questIcon);
-                break;
-            default:
-                DrawGridHeader(ui, $"ITEMS ({Entries.Count})");
-                DrawGrid(ui, editor.SelectedId);
-                DrawItemTitle(ui, editor, right, status);
+            case StudioTab.Items:
+                DrawItemTitle(ui, _sections.Editor, right, _sections.Status);
                 break;
         }
-        DrawScrollbar(ui);
         DrawControls(ui);
     }
 
-    private static readonly (DebugButton Button, StudioTab Tab, string Label)[] Tabs =
-    [
-        (DebugButton.TabItems, StudioTab.Items, "ITEMS"),
-        (DebugButton.TabEntities, StudioTab.Entities, "ENTITIES"),
-        (DebugButton.TabTrees, StudioTab.Trees, "TREES"),
-        (DebugButton.TabMachines, StudioTab.Machines, "MACHINES"),
-        (DebugButton.TabStatues, StudioTab.Statues, "STATUES"),
-        (DebugButton.TabQuests, StudioTab.Quests, "QUESTS"),
-    ];
-
-    // A tab's side padding, in letters of its label, when the row's width is shared out
-    private const int TabPadLetters = 3;
-
-    private void BuildTabs(StudioTab tab)
+    // The dock of the open section: a chip for each of its animation modes over the timeline
+    private void BuildTimeline(Vector2 screen, AnimationClock timeline)
     {
-        // Each tab is as wide as its label's share of the row, so ENTITIES is not lettered smaller than ITEMS.
-        var letters = 0;
-        foreach (var entry in Tabs) letters += entry.Label.Length + TabPadLetters;
-        var room = ContentWidth - Space.Xs * (Tabs.Length - 1);
-        var left = Pad + Inner;
-        foreach (var (button, target, label) in Tabs)
+        switch (_sections.Tab)
         {
-            var width = room * (label.Length + TabPadLetters) / letters;
-            AddButton(Row(left, Pad + Inner, width, ChipH), button, label, true, tab == target, chip: true);
-            left += width + Space.Xs;
-        }
-    }
-
-    private void BuildGrid(Vector2 screen, int count, StudioTab tab, bool nameSlots)
-    {
-        _slots.Clear();
-        _gridCount = count;
-
-        // The scrollbar keeps its own column at the panel's right edge.
-        var available = ContentWidth - ScrollbarW - Space.Xs;
-        var slotSize = nameSlots
-            ? new Vector2((available - (NameColumns - 1) * SlotGap) / NameColumns, NameSlotH)
-            : new Vector2(SlotSize);
-        _columns = nameSlots ? NameColumns : Math.Max(1, (int)((available + SlotGap) / (SlotSize + SlotGap)));
-        var strideX = slotSize.X + SlotGap;
-        _rowStride = slotSize.Y + SlotGap;
-        var gridWidth = _columns * slotSize.X + (_columns - 1) * SlotGap;
-        var gridLeft = Pad + Inner + (available - gridWidth) * 0.5f;
-        _gridTop = GridHeaderTop + (tab == StudioTab.Quests ? QuestHeaderH : HeaderH);
-        _visibleRows = Math.Max(1, (int)((screen.Y - Pad - Inner - _gridTop + SlotGap) / _rowStride));
-
-        var scroll = _scrollByTab[(int)tab] = Math.Clamp(_scrollByTab[(int)tab], 0,
-            Math.Max(0, TotalRows() - _visibleRows));
-
-        for (var row = 0; row < _visibleRows; row++)
-        {
-            for (var col = 0; col < _columns; col++)
-            {
-                var index = (scroll + row) * _columns + col;
-                if (index >= count) return;
-
-                _slots.Add((UiRect.FromTopLeft(
-                    new Vector2(gridLeft + col * strideX, _gridTop + row * _rowStride), slotSize), index));
-            }
+            case StudioTab.Entities:
+                var entities = _sections.Entities;
+                BuildDock(screen, timeline, DebugButton.EntityMode, entities.Modes.Count,
+                    i => entities.Modes[i].ToUpperInvariant(),
+                    i => string.Equals(entities.Modes[i], entities.Mode, StringComparison.OrdinalIgnoreCase));
+                break;
+            case StudioTab.Machines:
+                var machines = _sections.Machines.Shown;
+                BuildDock(screen, timeline, DebugButton.MachineMode, machines.Modes.Count,
+                    i => machines.Modes[i].ToUpperInvariant(), i => machines.Modes[i] == machines.Mode);
+                break;
+            case StudioTab.Items:
+                BuildDock(screen, timeline, DebugButton.PlayerMode, PlayerPreviewState.AllModes.Count,
+                    i => PlayerPreviewState.LabelOf(PlayerPreviewState.AllModes[i]),
+                    i => string.Equals(PlayerPreviewState.AllModes[i], _sections.Player.Mode, StringComparison.OrdinalIgnoreCase));
+                break;
         }
     }
 
@@ -443,7 +331,7 @@ public sealed class DevStudioUi
 
     private float AddSection(string text, float left, float y)
     {
-        _sections.Add((text, left, y + SectionH * 0.5f));
+        _headers.Add((text, left, y + SectionH * 0.5f));
         return y + SectionH + SectionGap;
     }
 
@@ -495,66 +383,6 @@ public sealed class DevStudioUi
     private static UiRect Row(float left, float top, float width, float height) =>
         UiRect.FromTopLeft(new Vector2(left, top), new Vector2(width, height));
 
-    private int TotalRows() => (_gridCount + _columns - 1) / _columns;
-
-    // Flat sprites for items, cubes for blocks: the same mix the inventory rows show.
-    private void DrawGrid(UIRenderer ui, ushort selectedId)
-    {
-        foreach (var (rect, index) in _slots)
-        {
-            var entry = Entries[index];
-            StudioWidgets.Slot(ui, rect, entry.Id == selectedId);
-            if (entry.IsBlock)
-                ui.DrawBlockIcon(rect.Center, SlotSize * 0.74f, entry.Id);
-            else
-                ui.DrawItemSprite(rect.Center, SlotSize * 0.72f, entry.Id, 0f, 0f);
-        }
-    }
-
-    // The quest grid: cubes for blocks, sprites for items, models for entities, the selected quest's icon highlighted;
-    // the quest page draws the header (search and filters) over it
-    private void DrawQuestIcons(UIRenderer ui, QuestIconPicker icons, QuestType? selected)
-    {
-        foreach (var (rect, index) in _slots)
-        {
-            var entry = icons.Visible[index];
-            StudioWidgets.Slot(ui, rect, selected != null && entry.Is(selected));
-            switch (entry.Kind)
-            {
-                case IconKind.Block:
-                    ui.DrawBlockIcon(rect.Center, SlotSize * 0.74f, entry.Id);
-                    break;
-                case IconKind.Item:
-                    ui.DrawItemSprite(rect.Center, SlotSize * 0.72f, entry.Id, 0f, 0f);
-                    break;
-                case IconKind.Entity:
-                    ui.EntityIcons.Draw(rect.Center, SlotSize * 0.8f, entry.Key);
-                    break;
-            }
-        }
-    }
-
-    // No icon exists for a tree species (and an entity's would not say which one it is), so a slot is its name.
-    private void DrawNameGrid(UIRenderer ui, int selected, Func<int, string> nameOf)
-    {
-        foreach (var (rect, index) in _slots)
-        {
-            StudioWidgets.Slot(ui, rect, index == selected);
-            StudioWidgets.BodyMiddle(ui, nameOf(index), rect.Inset(Space.Sm), index == selected ? AccentAmber : Paint);
-        }
-    }
-
-    private static void DrawGridHeader(UIRenderer ui, string header) =>
-        ui.Bevel.SectionHeader(header, Pad + Inner, GridHeaderTop + HeaderH * 0.5f - Space.Xs, null);
-
-    // The grid scrolls by whole rows, so the bar alone says where it is.
-    private void DrawScrollbar(UIRenderer ui)
-    {
-        var view = _visibleRows * _rowStride - SlotGap;
-        var track = Row(Pad + PanelWidth - Inner - ScrollbarW, _gridTop, ScrollbarW, view);
-        ui.Bevel.Scrollbar(track, TotalRows() * _rowStride - SlotGap, view, Scroll * _rowStride);
-    }
-
     private static void DrawItemTitle(UIRenderer ui, ItemDisplayEditor editor, float left, string status)
     {
         StudioWidgets.Title(ui, editor.DisplayName, left, TitleY, ContentWidth);
@@ -573,6 +401,16 @@ public sealed class DevStudioUi
         StudioWidgets.Caption(ui, note, left, SubtitleY, ContentWidth);
     }
 
+    private static void DrawMachineTitle(UIRenderer ui, MachinePreviewState machines, float left)
+    {
+        StudioWidgets.Title(ui, machines.Selected?.DisplayName ?? "No machines", left, TitleY, ContentWidth);
+        var note = machines.Work is { } work
+            ? work.Orb is { } orb ? $"{orb.Amount} units in the orb" : $"{work.GasUnits} units of gas"
+            : machines.PartCount > 0 ? $"{machines.PartCount} moving parts"
+            : $"{machines.Size}x{machines.Size}x{machines.Size} blocks";
+        StudioWidgets.Caption(ui, note, left, SubtitleY, ContentWidth);
+    }
+
     private static void DrawTreeTitle(UIRenderer ui, TreePreviewState trees, float left)
     {
         if (trees.Selected is not { } species)
@@ -588,7 +426,7 @@ public sealed class DevStudioUi
 
     private void DrawControls(UIRenderer ui)
     {
-        foreach (var (text, left, centerY) in _sections)
+        foreach (var (text, left, centerY) in _headers)
             ui.Bevel.SectionHeader(text, left, centerY, null);
         foreach (var (text, left, centerY) in _notes)
             StudioWidgets.Caption(ui, text, left, centerY, ContentWidth);
