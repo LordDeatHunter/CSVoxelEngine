@@ -291,10 +291,12 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
 
     /// <summary>One <paramref name="kind"/> hit of <paramref name="damage"/> on <paramref name="target"/>, shoved
     /// horizontally away from <paramref name="from"/>, counted into <see cref="DamageDealtThisFrame"/> when it lands.
-    /// Returns whether it landed (a raised guard can turn it), so on-hit effects follow only a landed blow.</summary>
+    /// Returns whether it landed (a raised guard can turn it, and nothing lands on a player no hit can hurt: a boss may fight
+    /// one, but never harms them), so on-hit effects follow only a landed blow.</summary>
     protected bool Hit(IMobTarget target, int damage, HitKind kind, Vector3 from, float knockbackSpeed, float lift,
         string? attacker)
     {
+        if (target.IsImmune) return false;
         var eye = target.Eye;
         if (!target.TakeHit(damage, kind, new Vector3(eye.X - from.X, 0f, eye.Z - from.Z), knockbackSpeed, lift, attacker))
             return false;

@@ -18,6 +18,6 @@ internal static class EntBlows
         GardenMarkKind.AntlerSweep => (26, HitKind.Heavy, 12f, 5f),
         GardenMarkKind.RootWhip => (22, HitKind.Area, 3f, 8f),
         GardenMarkKind.RootSpoke => (22, HitKind.Area, 5f, 7f),
-        _ => (20, HitKind.Area, 5f, 3f),
+        _ => (22, HitKind.Area, 5f, 3f),
     };
 }

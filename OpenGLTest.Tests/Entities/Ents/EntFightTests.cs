@@ -52,6 +52,26 @@ public sealed class EntFightTests
         Assert.Equal(rig.Ent.MaxHealth, rig.Ent.Health);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ItFightsAPlayerNoHitCanHurtButOnlyHarmsOneThatCanBeHurt(bool immune)
+    {
+        var fighter = EntFightRig.FighterAt(4f, 0f);
+        var rig = new EntFightRig(4, fighter);
+        rig.Wake();
+        fighter.IsFlying = immune;
+        var (struck, billed) = (false, 0);
+        rig.Run(20f, () =>
+        {
+            struck |= rig.Ent.Marks.Count > 0;
+            billed += rig.Manager.DamageDealtThisFrame;
+        });
+        Assert.True(struck, "it never struck");
+        Assert.Equal(immune, fighter.HitsTaken == 0);
+        Assert.Equal(immune, billed == 0);
+    }
+
     [Fact]
     public void EveryBlowIsAnnouncedAndItsRigHasAPartForEach()
     {
