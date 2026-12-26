@@ -314,7 +314,7 @@ internal static class ChunkMeshBuilder
             ChunkMesher.EmitGreedyFaces(MeshScratch.Current, padded, paddedState,
                 emitter.WorldX0, emitter.WorldY0, emitter.WorldZ0, sunLight, blockLight,
                 emitter.Vertices, emitter.Indices, ref emitter.IndexOffset, pool,
-                ref emitter.TVertices, ref emitter.TIndices, ref emitter.TIndexOffset, in emitter.Fields, casters);
+                ref emitter.TVertices, ref emitter.TIndices, ref emitter.TIndexOffset, in emitter.Fields, casters, chunk.GrowsClusters);
         var greedyBlended = emitter.TVertices?.Count ?? 0;
 
         for (var x = 0; x < Size; x++)
@@ -346,6 +346,7 @@ internal static class ChunkMeshBuilder
             HotFluidVents = emitter.Vents?.ToArray(), SpringVents = emitter.SpringVents?.ToArray(),
             FlamePoints = emitter.Flames?.ToArray(), ChestCells = emitter.Chests?.ToArray(),
             PartCells = emitter.PartCells?.ToArray(),
+            LeftOutClusters = greedy && MeshScratch.Current.LeftOutClusters,
         };
     }
 }

@@ -163,6 +163,10 @@ public class Chunk : IDisposable
     /// <summary>When the last scheduled mesh build started, on <see cref="RemeshPacer"/>'s clock. Main thread only.</summary>
     internal long MeshStartedAt { get; set; }
 
+    /// <summary>Whether the next mesh build grows the crystals and ore rocks (<see cref="Meshing.ClusterReach"/>). The
+    /// scheduler sets it before it hands the chunk to a build, which reads it once.</summary>
+    internal bool GrowsClusters { get; set; } = true;
+
     /// <summary>Seconds since the chunk first had something to draw, up to the end of its fade-in at
     /// <see cref="MAX_LIFETIME"/>; <see cref="ChunkRenderLists.AdvanceFades"/> moves it.</summary>
     public double lifetime = 0.0f;

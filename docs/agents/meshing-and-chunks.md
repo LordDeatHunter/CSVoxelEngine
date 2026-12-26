@@ -295,6 +295,12 @@ pieces are rolled by `ClusterGrowth`).
   and the break chips stay the plain cube. The item (`BlockCubeCache.WholeModel`) adds shorter clusters on all six sides
   (`FaceCluster.ItemQuads`), rocks as they are in the world.
 
+- **Reach** (`ClusterReach`, `StreamingConfig.ClusterRadius`): only chunks within 6 chunks (96 blocks) of a focus mesh their
+  clusters. In the whole load sphere they were a third of all chunk geometry (2.27 -> 3.33 GB at the `perf-bench` spot), nearly
+  all of it in caves nobody was near. The scheduler sets `Chunk.GrowsClusters` when it starts a build, the greedy pass reports
+  what it left out (`ChunkMeshData.LeftOutClusters`), and such a chunk is queued again when a focus crosses a chunk border and
+  comes within reach. A chunk left behind keeps its clusters until something else remeshes it. `ClusterReachTests`.
+
 Crystals take about 30 quads an open face against a leaf fringe's four, which their rarity pays for: they are accents in
 cave walls, geodes and hell ceilings, never a whole terrain layer. Ores are all over the cave walls, so rocks take 13, 18 or
 23 (the big rock 8, each other one 5), 16.75 on average: 40% of the faces carry two, 45% three and 15% four. To make them

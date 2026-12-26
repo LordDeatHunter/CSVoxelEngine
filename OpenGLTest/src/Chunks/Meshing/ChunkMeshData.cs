@@ -82,6 +82,9 @@ public record ChunkMeshData(List<Vertex> Vertices, List<uint> Indices,
     /// the build made no solid part (<see cref="ShadowCasterMesh"/>).</summary>
     public FaceBucketEnds SolidFaceEnds { get; init; }
 
+    /// <summary>Whether open faces went without their crystals or rocks, the chunk being out of <see cref="ClusterReach"/>.</summary>
+    public bool LeftOutClusters { get; init; }
+
     /// <summary>The chunk's <see cref="Chunk.Edits"/> when the build began: every one of those writes is in this mesh.</summary>
     public int Edits { get; internal set; }
 

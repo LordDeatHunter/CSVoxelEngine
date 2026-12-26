@@ -44,14 +44,16 @@ internal static class ChunkMesher
     /// REPEAT tiles the texture per cell. With <paramref name="casters"/> the visible quads of every solid caster
     /// face (<see cref="BlockType.SolidCasterFaces"/>) go to its solid lists instead of <paramref name="vertices"/>,
     /// and each face slice's solid faces are merged again, ignoring the key, into its depth-only caster quads
-    /// (<see cref="ShadowCasterMesh"/>).
+    /// (<see cref="ShadowCasterMesh"/>). Without <paramref name="growClusters"/> no face grows its crystals or rocks, and
+    /// <see cref="MeshScratch.LeftOutClusters"/> says whether one would have.
     /// </summary>
     internal static void EmitGreedyFaces(MeshScratch scratch, ushort[] padded, byte[] paddedState,
         int chunkBaseX, int chunkBaseY, int chunkBaseZ, byte[] sunLight, byte[] blockLight,
         List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         MeshBufferPool pool, ref List<Vertex>? tVertices, ref List<uint>? tIndices,
-        ref uint tIndexOffset, in BiomeTintFields fields, ShadowCasterMesh? casters = null)
+        ref uint tIndexOffset, in BiomeTintFields fields, ShadowCasterMesh? casters = null, bool growClusters = true)
     {
+        scratch.LeftOutClusters = false;
         var greedyCols = scratch.GreedyColumns;
         var occCols = scratch.OccluderColumns;
         for (var a = 0; a < 3; a++)
@@ -190,7 +192,13 @@ internal static class ChunkMesher
 
                     // What grows on a face never merges: each face hashes its own fringe or cluster
                     var fringed = LeafFringe.Grows(faceType, neighbor);
-                    if (fringed || FaceCluster.Grows(faceType, neighbor))
+                    var clustered = FaceCluster.Grows(faceType, neighbor);
+                    if (clustered && !growClusters)
+                    {
+                        scratch.LeftOutClusters = true;
+                        clustered = false;
+                    }
+                    if (fringed || clustered)
                     {
                         for (var j = 0; j < 4; j++)
                         {

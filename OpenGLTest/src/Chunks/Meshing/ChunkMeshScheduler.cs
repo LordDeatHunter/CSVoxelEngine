@@ -104,6 +104,9 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     // Chooses which dirty chunks start building each frame; shares the dirty set and the in-flight claims
     private readonly DirtyChunkPicker _picker = new(manager);
 
+    // Which chunks are near enough to mesh their crystals and ore rocks
+    private readonly ClusterReach _clusters = new();
+
     // Mesh builds are dispatched as plain thread-pool work items rather than one
     // Task.Run(async ...) per chunk: at up to MaxDirtyChunksPerFrame starts a frame, the closure +
     // delegate + Task + state machine per start fed the streaming gen0 rate (PERF_TODO C4).
@@ -216,6 +219,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
 
     internal void ProcessDirtyChunks(Vector3[] foci)
     {
+        _clusters.Follow(foci, _dirtyInbox);
         // Before the backpressure return too, so the inbox never grows while the backlog is full
         DrainDirtyInbox();
         if (_dirtyChunks.Count == 0) return;
@@ -254,6 +258,8 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             poolReturnAttempted = true;
             manager.MeshBuffers.Return(meshData);
             renderLists.SyncRenderable(chunk);
+            var key = ChunkKey.Pack(chunk.Position);
+            if (_clusters.NoteShown(key, chunk.Position, meshData.LeftOutClusters)) MarkDirtyKey(key);
             // The first mesh gives the cave cull the chunk's visibility set even when it is empty (all air, or
             // enclosed) and the chunk therefore never enters Renderable
             if (!wasMeshed) renderLists.MeshVersion++;
@@ -283,6 +289,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             return;
 
         _picker.Pacer.NoteStart(key, chunk);
+        chunk.GrowsClusters = _clusters.Covers(pos);
 
         _pendingMeshWork.Enqueue((pos, chunk));
         TryStartMeshRunner();
@@ -587,6 +594,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             return;
         }
 
+        chunk.GrowsClusters = _clusters.Covers(pos);
         _immediate.Add((key, chunk));
     }
 
@@ -724,6 +732,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         _generatingMeshes.TryRemove(key, out _);
         DrainDirtyInbox();
         _picker.Pacer.Forget(key);
+        _clusters.Forget(key);
         _dirtyChunks.Remove(key);
         // A chunk reloaded here later starts unheld: its first mesh must not wait on a hold made for this one
         _holds.Remove(key);
@@ -748,5 +757,6 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         _applyScratch.Clear();
         _picker.Clear();
         _picker.Pacer.Clear();
+        _clusters.Clear();
     }
 }

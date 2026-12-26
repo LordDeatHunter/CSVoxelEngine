@@ -84,6 +84,9 @@ internal sealed class MeshScratch
     internal readonly ushort[] HeatersBelow = new ushort[Chunk.BlockCount];
     internal bool AnyHeatersBelow;
 
+    /// <summary>Whether the greedy pass left out a face's crystals or rocks because it was told to (<see cref="ClusterReach"/>).</summary>
+    internal bool LeftOutClusters;
+
     internal void ClearColumns() => Array.Clear(Columns, 0, Columns.Length);
 
     /// <summary>The four corners of one biome-tinted or fringed face in <see cref="VoxelEmitter"/>: AO shade, smooth

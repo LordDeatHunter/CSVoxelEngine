@@ -40,6 +40,12 @@ public static class StreamingConfig
     public const int PromptRemeshRadiusSq = PromptRemeshRadius * PromptRemeshRadius;
     public const int FarRemeshIntervalMs = 1000;
 
+    // Only chunks within this many chunks of a focus mesh their crystals and ore rocks (ClusterReach). In the whole load
+    // sphere they were a third of all chunk geometry, over a gigabyte, nearly all of it in caves nobody was near; at this
+    // distance (96 blocks) a rock stands out by a pixel or two.
+    public const int ClusterRadius = 6;
+    public const int ClusterRadiusSq = ClusterRadius * ClusterRadius;
+
     // How many dirty-set entries one frame scans for mesh candidates. The set holds
     // thousands of entries mid-stream, so an uncapped scan is milliseconds by itself;
     // leftovers simply wait for the next frames (item 19).
