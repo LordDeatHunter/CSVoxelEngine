@@ -75,14 +75,16 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
         var wave = _waves[known].Wave;
         if (wave == null)
         {
-            wave = GroundHeave.StartWave(chunks, mark.Origin, mark.Outer);
+            wave = GroundHeave.StartWave(chunks, mark.Origin, mark.Outer, mark.Yaw, mark.HalfAngle);
             _waves[known] = (boss, mark.Id, wave);
         }
         heave.MoveWave(wave, mark.WaveRadius);
         if (!dust) return;
-        for (var chip = 0; chip < JuiceConfig.GardenCrestChips; chip++)
+        // As thick along a sector's crest as along a whole ring's
+        var chips = (int)MathF.Ceiling(JuiceConfig.GardenCrestChips * mark.HalfAngle / MathF.PI);
+        for (var chip = 0; chip < chips; chip++)
         {
-            var (sin, cos) = MathF.SinCos(Random.Shared.NextSingle() * MathF.Tau);
+            var (sin, cos) = MathF.SinCos(mark.Yaw + (Random.Shared.NextSingle() * 2f - 1f) * mark.HalfAngle);
             var at = mark.Origin + new Vector3(cos, 0f, sin) * mark.WaveRadius;
             if (!wave.HasReached(at)) continue;
             // Off the top of the risen block: a small chip, and every other time a slow clod of dust
@@ -97,14 +99,18 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
         return -1;
     }
 
+    // The first blocks a wave will run over
     private void Tremble(in GardenMark mark)
     {
-        const int reach = (int)JuiceConfig.GardenWaveTrembleRadius + 1;
+        var radius = mark.Inner + JuiceConfig.GardenWaveTrembleRadius;
+        var reach = (int)radius + 1;
         _trembling.Clear();
         for (var x = -reach; x <= reach; x++)
         for (var z = -reach; z <= reach; z++)
-            if (x * x + z * z <= JuiceConfig.GardenWaveTrembleRadius * JuiceConfig.GardenWaveTrembleRadius)
-                _trembling.Add(mark.Origin + new Vector3(x, 0.01f, z));
+        {
+            var at = mark.Origin + new Vector3(x, 0.01f, z);
+            if (x * x + z * z <= radius * radius && mark.Covers(at)) _trembling.Add(at);
+        }
         heave.Tremble(chunks, _trembling, mark.Left - mark.Run);
     }
 

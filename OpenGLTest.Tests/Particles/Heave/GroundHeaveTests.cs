@@ -177,4 +177,30 @@ public sealed class GroundHeaveTests
         heave.Update(0.015f);
         Assert.Empty(heave.Blocks);
     }
+    [Fact]
+    public void AWaveOverASectorRaisesAllOfItsOpenFloorAndNoneOutsideIt()
+    {
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        var origin = new Vector3(8.5f, 1f, 8.5f);
+        const float start = 1.8f, reach = 14f, halfAngle = MathF.PI / 3f;
+        for (var yaw = -3f; yaw <= 3f; yaw += 0.35f)
+        {
+            float Off(float x, float z) => MathF.Abs(MathF.IEEERemainder(MathF.Atan2(z - origin.Z, x - origin.X) - yaw, MathF.Tau));
+            var heave = new GroundHeave();
+            var wave = GroundHeave.StartWave(chunks, origin, reach, yaw, halfAngle);
+            for (var radius = start; radius <= reach; radius += 0.15f)
+            {
+                heave.MoveWave(wave, radius);
+                heave.Update(0.015f);
+                Assert.All(heave.Blocks, block => Assert.InRange(Off(block.Center.X, block.Center.Z), 0f, halfAngle + 0.001f));
+            }
+            for (var x = -5.5f; x <= 22.5f; x++)
+            for (var z = -5.5f; z <= 22.5f; z++)
+            {
+                var distance = new Vector2(x - origin.X, z - origin.Z).Length();
+                if (distance < start || distance > reach || MathF.Abs(Off(x, z) - halfAngle) < 0.001f) continue;
+                Assert.Equal(Off(x, z) < halfAngle, wave.HasReached(new Vector3(x, 1f, z)));
+            }
+        }
+    }
 }

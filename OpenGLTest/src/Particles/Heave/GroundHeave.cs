@@ -119,9 +119,10 @@ public sealed class GroundHeave
     }
 
     /// <summary>Starts a wave through the ground from <paramref name="origin"/> (at the feet's level) out to
-    /// <paramref name="reach"/>; its caller moves the crest (<see cref="MoveWave"/>) and ends it
+    /// <paramref name="reach"/>, <paramref name="halfAngle"/> radians either side of <paramref name="yaw"/>; its caller moves the crest (<see cref="MoveWave"/>) and ends it
     /// (<see cref="GroundWave.End"/>).</summary>
-    internal static GroundWave StartWave(ChunkManager chunks, Vector3 origin, float reach) => new(chunks, origin, reach);
+    internal static GroundWave StartWave(ChunkManager chunks, Vector3 origin, float reach, float yaw = 0f,
+        float halfAngle = MathF.PI) => new(chunks, origin, reach, yaw, halfAngle);
 
     /// <summary>Moves the crest of <paramref name="wave"/> to <paramref name="radius"/> from its origin.</summary>
     internal void MoveWave(GroundWave wave, float radius) => wave.Advance(radius, _blocks);

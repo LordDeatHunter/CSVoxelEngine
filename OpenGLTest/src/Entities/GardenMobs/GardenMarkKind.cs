@@ -22,7 +22,7 @@ public enum GardenMarkKind : byte
     /// <summary>The ground right round a quake or under a stomp.</summary>
     Slam,
 
-    /// <summary>A wave running out over the floor through the mark's run: jump it.</summary>
+    /// <summary>A wave running out over the floor through the mark's run, to every side or over a sector: jump it.</summary>
     Shockwave,
 
     /// <summary>Where a boulder falls from the ceiling. Its <see cref="GardenMark.Inner"/> is the drop's height.</summary>

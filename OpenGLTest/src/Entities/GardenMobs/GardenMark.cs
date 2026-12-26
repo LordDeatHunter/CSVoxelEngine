@@ -18,7 +18,8 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// <param name="Origin">A sector's center or a strip's start, on the floor.</param>
 /// <param name="Yaw">The ground-plane angle (atan2 of z over x) a sector is centered on or a strip runs along; the
 /// angle a sweeping vine starts from.</param>
-/// <param name="Inner">A sector's inner radius; a strip's half width; a boulder's drop height; a leap's height.</param>
+/// <param name="Inner">A sector's inner radius, where a wave starts from; a strip's half width; a boulder's drop height; a
+/// leap's height.</param>
 /// <param name="Outer">A sector's outer radius; a strip's length.</param>
 /// <param name="HalfAngle">A sector's half angle in radians (pi for a whole disc or ring).</param>
 /// <param name="Total">The seconds from when it was laid to its end.</param>
@@ -55,10 +56,10 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
     public GardenMark After(float seconds) => this with { Left = Left - seconds };
 
     /// <summary>How far from <see cref="Origin"/> a wave's crest is.</summary>
-    public float WaveRadius => Outer * Run01;
+    public float WaveRadius => Inner + (Outer - Inner) * Run01;
 
-    /// <summary>How far from <see cref="Origin"/> the ring that warns of a wave is: it grows from there to the wave's whole
-    /// reach in the last <see cref="GardenBossConfig.ShockwaveWarnSeconds"/> before the wave starts, and arrives as it does.
+    /// <summary>How far from <see cref="Origin"/> the ring that warns of a wave is: it grows from where the wave starts to its
+    /// whole reach in the last <see cref="GardenBossConfig.ShockwaveWarnSeconds"/> before the wave starts, and arrives as it does.
     /// Null before that and once the wave runs.</summary>
     public float? WarningRadius
     {
@@ -67,7 +68,7 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
             var ahead = Left - Run;
             return ahead is <= 0f or > GardenBossConfig.ShockwaveWarnSeconds
                 ? null
-                : Outer * (1f - ahead / GardenBossConfig.ShockwaveWarnSeconds);
+                : Inner + (Outer - Inner) * (1f - ahead / GardenBossConfig.ShockwaveWarnSeconds);
         }
     }
 
@@ -104,7 +105,7 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
             : GroundMark.Cone(Origin, Forward, Inner, Outer, HalfAngle, Lead01, colorSrgb);
 
     /// <summary>Appends its decal: the exact ground it strikes, and for a vine the wedge of floor it comes over next. A wave
-    /// has one only right before it starts, the ring of its <see cref="WarningRadius"/>; running, it is shown by the floor's
+    /// has one only right before it starts, the ring of its <see cref="WarningRadius"/>, as wide as its sector; running, it is shown by the floor's
     /// own blocks, rising at its crest (<see cref="Particles.Heave.GroundWave"/>).</summary>
     public void AddGround(List<GroundMark> into, Vector3 blowColor, Vector3 thornColor)
     {
@@ -112,8 +113,8 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
         {
             case GardenMarkKind.Shockwave:
                 if (WarningRadius is { } ring)
-                    into.Add(GroundMark.Ring(Origin, MathF.Max(0f, ring - GardenBossConfig.ShockwaveHalfWidth),
-                        MathF.Min(Outer, ring + GardenBossConfig.ShockwaveHalfWidth), 1f, blowColor));
+                    into.Add(GroundMark.Cone(Origin, Forward, MathF.Max(Inner, ring - GardenBossConfig.ShockwaveHalfWidth),
+                        MathF.Min(Outer, ring + GardenBossConfig.ShockwaveHalfWidth), HalfAngle, 1f, blowColor));
                 return;
             case GardenMarkKind.VineSweep:
                 var half = GardenBossConfig.SweepWarnRadians * 0.5f;
@@ -152,11 +153,16 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
     public static GardenMark Lane(Vector3 start, float yaw, float length, float halfWidth, float lead, float run) =>
         new(0, GardenMarkKind.Charge, start, yaw, halfWidth, length, 0f, lead + run, lead + run, run);
 
-    /// <summary>A wave that starts after <paramref name="lead"/> seconds and runs out to <paramref name="reach"/>.</summary>
-    public static GardenMark Wave(Vector3 center, float reach, float lead)
+    /// <summary>A wave that starts after <paramref name="lead"/> seconds and runs out to <paramref name="reach"/>, to every
+    /// side.</summary>
+    public static GardenMark Wave(Vector3 center, float reach, float lead) => Wave(center, 0f, MathF.PI, 0f, reach, lead);
+
+    /// <summary>A wave that runs out only <paramref name="halfAngle"/> either side of <paramref name="yaw"/>, starting
+    /// <paramref name="inner"/> from <paramref name="center"/> after <paramref name="lead"/> seconds.</summary>
+    public static GardenMark Wave(Vector3 center, float yaw, float halfAngle, float inner, float reach, float lead)
     {
-        var run = reach / GardenBossConfig.ShockwaveSpeed;
-        return new GardenMark(0, GardenMarkKind.Shockwave, center, 0f, 0f, reach, MathF.PI, lead + run, lead + run, run);
+        var run = (reach - inner) / GardenBossConfig.ShockwaveSpeed;
+        return new GardenMark(0, GardenMarkKind.Shockwave, center, yaw, inner, reach, halfAngle, lead + run, lead + run, run);
     }
 
     /// <summary>A vine that lies at <paramref name="yaw"/> for <paramref name="lead"/> seconds, then goes once round in

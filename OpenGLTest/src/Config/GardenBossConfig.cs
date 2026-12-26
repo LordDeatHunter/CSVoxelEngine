@@ -252,9 +252,18 @@ public static class GardenBossConfig
     public const float DeadFallSpeed = 16f;
 
     public const float KickReach = 5.6f;
-    public const float KickHalfAngleDegrees = 48f;
-    /// <summary>How long somebody may stand behind it before it kicks.</summary>
+    /// <summary>The half angle of what counts as behind it, of its kick and of the kick's wave: all of the back, so whoever
+    /// makes it kick is struck by one or the other.</summary>
+    public const float KickHalfAngleDegrees = BackHalfAngleDegrees;
+    /// <summary>How far from its middle somebody behind it still makes it kick: past the kick, within its wave.</summary>
+    public const float BehindBlocks = 8f;
+    /// <summary>How long somebody may stay behind it before it kicks, and how long they may be out of there before the
+    /// count of it runs down.</summary>
     public const float KickPatienceSeconds = 2.5f;
+    public const float KickGraceSeconds = 1.5f;
+    /// <summary>How far from its middle its hind hooves land, from where the kick's wave starts, and how far that runs.</summary>
+    public const float KickWaveStart = 1.8f;
+    public const float KickWaveReach = 15f;
 
     /// <summary>The batches of room mobs it bellows for, calm and enraged: the seconds from one to the next, however the
     /// last one fared, and the boars and spores of each. More players add spores one for one, boars one for two.</summary>

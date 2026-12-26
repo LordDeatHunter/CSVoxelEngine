@@ -669,7 +669,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SandSpray.cs           # sand chips thrown up off the ground: a burst, or a churn at a rate
       Heave/                   # ground blocks raised by a boss (never on a server)
         GroundHeave.cs         # GL-free: ground round a strike pops up in a ripple, a rise burst spikes, a wind-up trembles, a mound runs over a sandworm; no write
-        GroundWave.cs          # GL-free: a garden boss's shockwave as a ring of raised blocks, its crest at the strike radius
+        GroundWave.cs          # GL-free: a garden boss's shockwave as a ring (or a sector of one) of raised blocks, its crest at the strike radius
         HeavedBlock.cs         # one heaving block: its cell center, block, biome tint, start, height, seconds, tremble flag, wave
     Platform/                  # Silk.NET window and input setup
       InputManager.cs          # keyboard/mouse context

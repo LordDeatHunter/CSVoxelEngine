@@ -9,7 +9,7 @@ namespace VoxelEngine.Tests.Entities.GardenMobs;
 /// <summary>
 /// The Antlered One's rules, fought headless (<see cref="GardenFightRig"/>): what a blow does goes by the side it comes from;
 /// a charge keeps to its marked lane, and one that ends at a pillar sticks it there while the hall shakes; it kicks
-/// whoever camps behind it; it leaps at anybody, comes down exactly on the disc it marked as it sprang and shakes the hall
+/// whoever camps behind it, busy or not, and the kick's wave runs out behind it alone; it leaps at anybody, comes down exactly on the disc it marked as it sprang and shakes the hall
 /// there; and it calls room mobs in batches all through the fight, never past their cap.
 /// </summary>
 public sealed class AntlerFightTests
@@ -97,18 +97,136 @@ public sealed class AntlerFightTests
         Assert.True(ran > 0);
     }
 
-    [Fact]
-    public void WhoeverStaysBehindItIsKicked()
+    // Where a point lies that is so far from it, so many degrees off straight behind
+    private static Vector3 Behind(AntleredOne stag, float blocks, float degrees = 0f)
     {
-        var camper = GardenFightRig.FighterAt(8f, 0f);
-        var (rig, stag) = Fight(5, [], camper);
-        var kicked = false;
-        rig.RunUntil(() => kicked, 40f, () =>
+        var away = Vector3.Transform(-stag.Heading, Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathUtils.ToRadians(degrees)));
+        return StubTarget.EyeAt(stag.Feet with { Y = GardenFightRig.Center.Y } + away * blocks);
+    }
+
+    // A patience and the longest attack it may be in the middle of
+    private const float KickedBy = GardenBossConfig.KickPatienceSeconds + 5f;
+
+    [Theory]
+    [InlineData(3f, 0f)]
+    [InlineData(7f, 0f)]
+    [InlineData(4f, 55f)]
+    [InlineData(4f, -55f)]
+    public void WhoeverStaysBehindItIsKickedThoughItIsBusyWithAnotherInFront(float blocks, float degrees)
+    {
+        var (camper, mate) = (GardenFightRig.FighterAt(8f, 0f), GardenFightRig.FighterAt(4f, 0f));
+        var (rig, stag) = Fight(5, [], mate, camper);
+        Assert.True(rig.RunUntil(() => !stag.Dormant && stag.IsResting, 10f));
+        var moves = new List<AntlerMove>();
+        var seen = stag.AttackCount;
+        var waited = 0f;
+        rig.Run(40f, () =>
         {
-            camper.Eye = StubTarget.EyeAt(stag.Feet - stag.Heading * 3f);
-            kicked |= stag.Marks.Any(mark => mark.Kind == GardenMarkKind.HindKick && mark.Covers(camper.Eye));
+            mate.Eye = Behind(stag, 4f, 180f);
+            camper.Eye = Behind(stag, blocks, degrees);
+            // A leap is never cut short: the wait starts over as it is up again
+            waited = stag.Landing != null || stag.Move == AntlerMove.Leap && !stag.IsResting ? 0f : waited + GardenFightRig.Step;
+            Assert.True(waited < KickedBy, $"nobody was kicked for {waited} s, after {string.Join(' ', moves)}");
+            if (stag.AttackCount == seen) return;
+            seen = stag.AttackCount;
+            moves.Add(stag.Move);
+            if (stag.Move != AntlerMove.Kick) return;
+            waited = 0f;
         });
-        Assert.True(kicked);
+        // The one in front gets their share too
+        Assert.Contains(AntlerMove.Kick, moves);
+        Assert.True(moves.Count(move => move != AntlerMove.Kick) * 3 >= moves.Count, $"it does little but kick: {string.Join(' ', moves)}");
+    }
+
+    [Fact]
+    public void ShortDodgesOutFromBehindItDoNotStartItsPatienceOver()
+    {
+        const float behindSeconds = 0.9f, besideSeconds = 0.8f;
+        var (dodger, mate) = (GardenFightRig.FighterAt(8f, 0f), GardenFightRig.FighterAt(4f, 0f));
+        var (rig, stag) = Fight(5, [], mate, dodger);
+        Assert.True(rig.RunUntil(() => !stag.Dormant && stag.IsResting, 10f));
+        var (clock, behind) = (0f, 0f);
+        Assert.True(rig.RunUntil(() => stag.Move == AntlerMove.Kick, 30f, () =>
+        {
+            clock += GardenFightRig.Step;
+            var back = clock % (behindSeconds + besideSeconds) < behindSeconds;
+            if (back) behind += GardenFightRig.Step;
+            mate.Eye = Behind(stag, 4f, 180f);
+            dodger.Eye = Behind(stag, 3f, back ? 0f : 90f);
+        }), "it never kicked");
+        Assert.True(behind < KickedBy, $"it kicked after {behind} s behind it");
+    }
+
+    [Fact]
+    public void WhoeverOnlyPassesBehindItIsNotKicked()
+    {
+        var (passer, mate) = (GardenFightRig.FighterAt(8f, 0f), GardenFightRig.FighterAt(4f, 0f));
+        var (rig, stag) = Fight(5, [], mate, passer);
+        var clock = 0f;
+        rig.Run(60f, () =>
+        {
+            clock += GardenFightRig.Step;
+            mate.Eye = Behind(stag, 4f, 180f);
+            passer.Eye = Behind(stag, 3f, clock % 6f < 1f ? 0f : 120f);
+            Assert.NotEqual(AntlerMove.Kick, stag.Move);
+        });
+    }
+
+    [Fact]
+    public void StuckInStoneItNeverKicksWhoeverIsAtItsBack()
+    {
+        var (rig, stag) = FightBetweenPillars(3);
+        Assert.True(rig.RunUntil(() => stag.Stuck, 60f), "it never ran into the pillar");
+        var stuckAt = stag.AttackCount;
+        var stuck = 0f;
+        Assert.True(rig.RunUntil(() => !stag.Stuck, 30f, () =>
+        {
+            foreach (var fighter in rig.Fighters) ((StubTarget)fighter).Eye = Behind(stag, 3f);
+            if (!stag.Stuck) return;
+            stuck += GardenFightRig.Step;
+            Assert.Equal(stuckAt, stag.AttackCount);
+            Assert.DoesNotContain(stag.Marks, mark => mark.Kind == GardenMarkKind.HindKick);
+        }));
+        Assert.True(stuck > GardenBossConfig.KickPatienceSeconds);
+        // Those seconds were the players' opening: they do not count toward the kick
+        Assert.False(rig.RunUntil(() => stag.Move == AntlerMove.Kick, GardenBossConfig.KickPatienceSeconds * 0.8f,
+            () => ((StubTarget)rig.Fighters[0]).Eye = Behind(stag, 3f)));
+    }
+
+    [Fact]
+    public void AKicksWaveRunsOutBehindItAloneFromWhereTheHoovesLandAndBringsNoBoulders()
+    {
+        var (camper, far, jumper) = (GardenFightRig.FighterAt(8f, 0f), GardenFightRig.FighterAt(6f, 6f), GardenFightRig.FighterAt(-6f, 6f));
+        var (front, side) = (GardenFightRig.FighterAt(4f, 0f), GardenFightRig.FighterAt(0f, 6f));
+        var (rig, stag) = Fight(5, [], front, camper, far, jumper, side);
+        Assert.True(rig.RunUntil(() => stag.Marks.Any(mark => mark.Kind == GardenMarkKind.HindKick), 40f, () =>
+        {
+            front.Eye = Behind(stag, 4f, 180f);
+            camper.Eye = Behind(stag, 3f);
+        }));
+        var kick = stag.Marks.Single(mark => mark.Kind == GardenMarkKind.HindKick);
+        var wave = Assert.Single(stag.Marks, mark => mark.Kind == GardenMarkKind.Shockwave);
+        Assert.Equal(kick.Left, wave.Left - wave.Run, 0.001f);
+        Assert.True(wave.Outer > kick.Outer * 2f);
+
+        jumper.IsGrounded = false;
+        far.Eye = Behind(stag, 12f, 20f);
+        jumper.Eye = Behind(stag, 12f, -20f) + Vector3.UnitY;
+        side.Eye = Behind(stag, 4f, 90f);
+        Assert.Contains(rig.Fighters, fighter => ReferenceEquals(fighter, far) && wave.Covers(fighter.Eye));
+        var before = rig.Fighters.ToDictionary(fighter => fighter, fighter => ((StubTarget)fighter).HitsTaken);
+        int Hits(StubTarget fighter) => fighter.HitsTaken - before[fighter];
+        Assert.True(rig.RunUntil(() => stag.Marks.Count == 0, 5f, () =>
+        {
+            Assert.DoesNotContain(stag.Marks, mark => mark.Kind == GardenMarkKind.Boulder);
+            // Kick and wave never land on one fighter in the same frame
+            Assert.Equal(stag.Fight!.Blows.Count, stag.Fight.Blows.Select(blow => blow.Target).Distinct().Count());
+        }));
+        Assert.True(Hits(camper) > 0);
+        Assert.Equal(1, Hits(far));
+        Assert.Equal(0, Hits(jumper));
+        Assert.Equal(0, Hits(front));
+        Assert.Equal(0, Hits(side));
     }
 
     [Fact]

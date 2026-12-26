@@ -801,8 +801,10 @@ public static class NetFraming
     /// every station after it.
     /// 222: a <see cref="NetAttackKind.SwordHeavy"/> attack carries the share of a full charge it was let go with, and the
     /// server times that charge from the <see cref="NetIntentKind.HeavyCharge"/> before it; an older server would misread
-    /// the attack.</summary>
-    public const int ProtocolVersion = 222;
+    /// the attack.
+    /// 223: a garden boss's shockwave mark may cover a sector and start away from its middle (the Antlered One's kick); an
+    /// older client would show it running out to every side.</summary>
+    public const int ProtocolVersion = 223;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

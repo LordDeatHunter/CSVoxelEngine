@@ -665,7 +665,9 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   strikes nobody. The wave itself has no decal: the floor's own blocks
   rise in a ring whose crest is the mark's `WaveRadius`, the radius it strikes at (`GroundWave`, driven each frame by
   `GardenBossEffects` from the mark, so a client's is the server's). It spreads from block to block, round pillars but not
-  through walls. Copies are drawn; no cell changes.
+  through walls. Copies are drawn; no cell changes. A wave has its mark's sector (`Yaw`, `HalfAngle`) and starts at its
+  `Inner` radius: a whole ring from the middle for a crash, a quake or a landing, the back alone for the Antlered One's kick;
+  strike, tremble, warning ring, raised blocks and chips all keep to it.
 - **Called mobs** (`GardenAdds`, `GardenCall`): a fight says when, which and where; `GardenBossManager.SpawnAdd`, wired by
   `MobDirector` to `GardenMobManager.Summon`, brings them in past the rooms' own cap. The boss keeps count of exactly the
   mobs it called. One that has been outside the hall for `AddStraySeconds`, or lived `AddLifeSeconds`, withers without loot,
@@ -694,7 +696,12 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   back), for arrows and spells by where they come from. It stalks one fighter after another round the pillars and charges
   the farthest down a marked lane it never turns out of; one that ends at a pillar or a wall sticks it there for
   `StuckSeconds`, its back open, while the boulder fall runs. Close by it sweeps its antlers or stomps up a line of roots;
-  whoever stays behind it past `KickPatienceSeconds` is kicked, except while it is stuck. One attack in `LeapEvery` is **a
+  **the kick** answers whoever stays behind it (`AntlerFight.WatchItsBack`): somebody, its focus or not, within
+  `BehindBlocks` and the back's angle for `KickPatienceSeconds` in all makes it its next move, before any other attack and
+  without waiting for marks left by the last one, but never in the middle of a move. Being out of there for less than
+  `KickGraceSeconds` holds the count, longer runs it down; time stuck in the stone and the kick's own clip do not count, so
+  another attack fits between two kicks, and after one it turns to a fighter who is not behind it. As the hooves land a shockwave runs `KickWaveReach` blocks out behind it over the
+  kick's sector, with no boulders. One attack in `LeapEvery` is **a
   leap** at a fighter picked at random: it crouches facing them, and as it springs its landing disc (kind `Leap`) is marked
   where they stand then, with the wave and boulders that start as it lands. It leaps only where no pillar stands in the way
   and the ceiling leaves its antlers room (`LeapHeadroom`). Its place in the air is read out of the mark
@@ -710,7 +717,7 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
 - Tests: `BloomFightTests`, `AntlerFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in
   `NetworkEntitySyncTests`, `GameServerTests` and `BossSelectionTests`. `visual-examples/garden-bosses.json`
   (`VOXEL_TIME=147`) films both in halls of plain blocks, `garden-boss-moves.json` the leaf sway, the barrage, the wave's
-  warning ring and the leap. The wave's own rules are in `GroundHeaveTests`.
+  warning ring, the leap and the kick with its wave. The wave's own rules are in `GroundHeaveTests`.
 
 ### Mob guards
 
