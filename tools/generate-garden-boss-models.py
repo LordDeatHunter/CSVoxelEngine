@@ -546,7 +546,7 @@ def body(tilt=(0, 0, 0), shift=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0,
     return pose
 
 
-# A foreleg's and a hind leg's hip, knee and sole (y, z), as add_stag's bones stand
+# A foreleg's and a hind leg's hip, knee and sole (y, z), as build_stag's bones stand
 FORELEG, HINDLEG = ((45, -13), (24, -14), (0, -13.5)), ((47, 20), (23, 27), (0, 21.5))
 
 
