@@ -252,6 +252,15 @@ public class Chunk : IDisposable
     /// flood (<see cref="ChunkMeshData.HasSkyLight"/>). Read by the cave cull. Main thread only.</summary>
     public bool? HasSkyLight { get; private set; }
 
+    private int _edits;
+
+    /// <summary>How many cell writes this chunk has taken. A write done on the main thread is in the chunk's picture once
+    /// <see cref="ShownEdits"/> reaches the count right after it.</summary>
+    internal int Edits => Volatile.Read(ref _edits);
+
+    /// <summary>The <see cref="Edits"/> the applied mesh was built from. Main thread only.</summary>
+    internal int ShownEdits { get; private set; }
+
     private long _meshRevision;
 
     /// <summary>Generation advanced by synchronous remesh requests to invalidate older worker output.</summary>
@@ -501,6 +510,8 @@ public class Chunk : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void MarkModified()
     {
+        // After the cell write, so a build that reads this count also reads the cell
+        Volatile.Write(ref _edits, _edits + 1);
         if (!ModifiedSinceSave) ModifiedSinceSave = true;
         if (!_lodStale && WriteHook?.LodStale is { } stale)
         {
@@ -747,7 +758,11 @@ public class Chunk : IDisposable
     internal ChunkMeshData? GenerateMeshData(ChunkManager chunkManager, bool greedy, bool shadowCasters)
     {
         using var _ = TraceRecorder.Zone("meshBuild");
-        return ChunkMeshBuilder.GenerateMeshData(this, chunkManager, greedy, shadowCasters);
+        // Before the cells are read: a write landing in between is then rebuilt for, never taken as shown
+        var edits = Edits;
+        var mesh = ChunkMeshBuilder.GenerateMeshData(this, chunkManager, greedy, shadowCasters);
+        if (mesh != null) mesh.Edits = edits;
+        return mesh;
     }
 
     /// <summary>
@@ -793,6 +808,7 @@ public class Chunk : IDisposable
         ChunkGeometryPool? translucentPool)
     {
         IsMeshed = true;
+        ShownEdits = meshData.Edits;
         Visibility = meshData.Visibility;
         HasSkyLight = meshData.HasSkyLight;
         PublishLight(meshData.Light);
@@ -840,6 +856,7 @@ public class Chunk : IDisposable
     public void MarkMeshedHeadless(ChunkMeshData meshData)
     {
         IsMeshed = true;
+        ShownEdits = meshData.Edits;
         Visibility = meshData.Visibility;
         HasSkyLight = meshData.HasSkyLight;
         PublishLight(meshData.Light);

@@ -98,6 +98,10 @@ public static class SimulationConfig
     /// land. Each cube is a draw and a network entity.</summary>
     public const int FallCascadeMaxCubes = 128;
 
+    /// <summary>The longest a falling cube waits for its chunk's mesh to let go of its block, or to take it in again
+    /// (<c>FallingCubeShow</c>); a loaded chunk near the player takes a few frames.</summary>
+    public const float FallingCubeMeshWaitSeconds = 0.5f;
+
     /// <summary>How far a falling block (sand, gravel) comes down on a body unfelt, in blocks; past it every whole block
     /// hurts more (<c>FallingBlockStrikes</c>).</summary>
     public const float FallingBlockSafeBlocks = 3f;

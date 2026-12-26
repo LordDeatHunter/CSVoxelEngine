@@ -1,32 +1,13 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
-using System.Runtime.InteropServices;
 
 namespace VoxelEngine.Chunks;
 
 /// <summary>A simulation's cell access for one frame: reads and writes through a direct-mapped chunk cache and collects the chunks the writes touch for one MarkDirty batch. Each simulation owns its own instance (the fluid tick through <c>FluidCells</c>, the leaf decay directly), cleared by its own <see cref="BeginFrame"/> and flushed by its own <see cref="FlushDirty"/>, so neither ever sees the other's cache or dirty set. Main thread only.</summary>
 internal sealed class ChunkCellCache
 {
-    // Chunks touched by this frame's writes, remeshed by FlushDirty. Packed chunk keys (ChunkKey)
-    // rather than Vector3 so the set never pays the float-vector hashing tax.
-    private readonly HashSet<long> _dirtyChunks = [];
-
-    // The cells this frame's writes changed light or shadow in, as one box of chunk-local bounds per chunk holding
-    // them: FlushDirty relights the reach of each box once, however many writes of the frame fell in it (a lava front
-    // that steps through a chunk relights its neighbors once a tick, not once a cell)
-    private readonly Dictionary<long, CellBox> _relit = [];
-
-    private struct CellBox(int x, int y, int z)
-    {
-        public int MinX = x, MinY = y, MinZ = z, MaxX = x, MaxY = y, MaxZ = z;
-
-        public void Add(int x, int y, int z)
-        {
-            MinX = Math.Min(MinX, x); MinY = Math.Min(MinY, y); MinZ = Math.Min(MinZ, z);
-            MaxX = Math.Max(MaxX, x); MaxY = Math.Max(MaxY, y); MaxZ = Math.Max(MaxZ, z);
-        }
-    }
+    // What this frame's writes ask of the mesh pipeline, handed over by FlushDirty
+    private readonly EditedCells _edited = new();
 
     // The manager this frame's reads and writes go through; set by BeginFrame before the ticks run
     private ChunkManager _chunks = null!;
@@ -59,20 +40,7 @@ internal sealed class ChunkCellCache
 
     /// <summary>Marks every chunk this frame's writes touched dirty, once each, plus the light reach of the cells
     /// whose light or shadow they changed (<see cref="ChunkManager.MarkLightDirty"/>), then forgets them.</summary>
-    internal void FlushDirty(ChunkManager chunks)
-    {
-        foreach (var key in _dirtyChunks)
-            chunks.MarkDirty(ChunkKey.ToVector3(key));
-        _dirtyChunks.Clear();
-
-        foreach (var (key, box) in _relit)
-        {
-            var origin = ChunkKey.ToVector3(key) * Chunk.Size;
-            chunks.MarkLightDirty(origin + new Vector3(box.MinX, box.MinY, box.MinZ),
-                origin + new Vector3(box.MaxX, box.MaxY, box.MaxZ));
-        }
-        _relit.Clear();
-    }
+    internal void FlushDirty(ChunkManager chunks) => _edited.Flush(chunks);
 
     /// <summary>
     /// The loaded chunk owning a cell, through the frame's direct-mapped cache. A miss probes
@@ -142,14 +110,7 @@ internal sealed class ChunkCellCache
         var ly = y & Chunk.SizeMask;
         var lz = z & Chunk.SizeMask;
         var previous = chunk!.SetBlockRaw(lx, ly, lz, id, state);
-        if (!remesh) return true;
-
-        AddTouchedChunks(x, y, z, _dirtyChunks);
-        AddHeatedChunks(x, y, z, previous, id, _dirtyChunks);
-        if (!ChangesLightOrShadow(previous, id)) return true;
-        ref var box = ref CollectionsMarshal.GetValueRefOrAddDefault(_relit, ChunkKey.PackBlock(x, y, z), out var known);
-        if (known) box.Add(lx, ly, lz);
-        else box = new CellBox(lx, ly, lz);
+        if (remesh) _edited.Add(x, y, z, previous, id);
         return true;
     }
 

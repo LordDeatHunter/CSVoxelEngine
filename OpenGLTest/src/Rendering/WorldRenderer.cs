@@ -244,7 +244,7 @@ internal sealed class WorldRenderer
         renderManager.Rails.Scene = _world.Railway;
         renderManager.Statues.Scene = (_world.Statues, _world.StatueCrumbles);
         if (_chunkManager.CaveCull.SeesSky)
-            renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _tntManager.Primed, _falling.Falling, _toppling, Player, Slimes,
+            renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _tntManager.Primed, _falling.Drawn, _toppling, Player, Slimes,
                 _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
                 skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,
                 skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, gardenBosses: _world.GardenBosses, forestEnts: _world.ForestEnts,
@@ -259,7 +259,7 @@ internal sealed class WorldRenderer
         renderManager.Terrain.CullWater(Camera, _chunkManager.TranslucentRenderable, _lodManager.RegionList,
             _chunkManager.CaveCull);
         renderManager.Reflection.RenderReflection(Camera, _chunkManager.CullTable, _lodManager.RegionList,
-            new ReflectionEntities(_dropManager.Drops, _projectiles, _tntManager.Primed, _falling.Falling, Slimes, Goblins,
+            new ReflectionEntities(_dropManager.Drops, _projectiles, _tntManager.Primed, _falling.Drawn, Slimes, Goblins,
                 _toppling, Player, RiggedKinds()));
         renderManager.GpuTimer.EndGpuPass(ProfileSection.Reflection);
         FrameProfiler.End(ProfileSection.Reflection);
@@ -333,7 +333,7 @@ internal sealed class WorldRenderer
         renderManager.Channels.Render(Camera, _world.ChannelEffects, (float)Now);
         renderManager.SealSlab.Render(Camera, _world.ChamberSeals);
         renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);
-        renderManager.Objects.RenderFallingBlocks(Camera, _falling.Falling);
+        renderManager.Objects.RenderFallingBlocks(Camera, _falling.Drawn);
         renderManager.Mobs.RenderMobs(Camera, Slimes, Goblins, RiggedKinds(), _world.Sandworms);
         // A pour's stream takes the metal of the mold it runs into
         renderManager.Players.Casting = _world.Casting;
