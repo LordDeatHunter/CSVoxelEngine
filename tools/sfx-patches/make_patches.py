@@ -2184,6 +2184,76 @@ def _(i, k):
     ], seed=1307 + i, master=[hp(38), rev(0.45, 0.14, 700)])
 
 
+# ---------------------------------------------------------------- the forest ent
+@group("ent_creak", 2, -27)
+def _(i, k):
+    # A trunk leaning with no wind in it: one long slow give of old wood, and half a second later a short answer
+    return patch("", [
+        creak("lean", 0, 1300, 0, 7 + 2 * i, 24 + 5 * i, (150, 620)),
+        creak("answer", 1500, 420, -5, 12, 30, (210, 800)),
+    ], seed=1321 + i, master=[hp(80), rev(0.3, 0.14, 700)])
+
+
+@group("ent_split", 1, -17)
+def _(i, k):
+    # Bark opening down a trunk: the strain first, then it goes from the top down in three tears, and a low breath let out
+    return patch("", [
+        creak("strain", 0, 520, -2, 20, 74, (170, 720)),
+        splinter("tear", 380, 260, 110, -1, (420, 3200)),
+        splinter("lower", 640, 300, 80, -4, (340, 2400)),
+        splinter("last", 980, 220, 60, -8, (300, 2000)),
+        thud(120, 260, -2, "give", start=390),
+        rustle("crown", 420, 1200, -11),
+    ] + moan(900, 78, 900, [(0, 0), (250, 2), (900, -3)], -4, id="breath"), seed=1331, master=[hp(45), shaper(4), rev(0.32, 0.14, 800)])
+
+
+@group("ent_roar", 2, -16)
+def _(i, k):
+    # A groan as big as the trunk it comes out of: a throat far under a stag's, wood straining all through it, its crown
+    # shaking on top
+    return patch("", bellow(0, 66 + 4 * k, 1500, [(0, -3), (350, 3), (1000, 1), (1500, -6)], 0)
+                 + moan(120, 99 + 5 * k, 1300, [(0, 0), (300, 2), (1300, -5)], -7, id="over") + [
+        L("chest", noise("brown"), env([(0, 0), (200, 1), (1200, 0.8), (1800, 0)], "linear"), -2,
+          [bp(110, 0.7), {"type": "gain", "db": {"random": {"rate_hz": 17, "depth": 9}, "base": 0}}]),
+        creak("wood", 100, 1400, -5, 26, 80, (190, 900)),
+        dry_leaves("crown", 200, 1500, 190, -13),
+    ], seed=1341 + i, master=[hp(38), rev(0.4, 0.17, 1100)])
+
+
+@group("ent_rustle", 2, -20)
+def _(i, k):
+    # A whole crown shaken: two sweeps of leaves, the boughs under them giving a little
+    return patch("", [
+        dry_leaves("shake", 0, 620, 330, 0),
+        dry_leaves("back", 420 + 40 * i, 900, 240, -3, (1100, 5600)),
+        rustle("mass", 0, 1100, -7, 2300),
+        creak("boughs", 80, 700, -7, 18, 46),
+    ], seed=1351 + i, master=[hp(140), rev(0.28, 0.12, 520)])
+
+
+@group("ent_hit", 3, -17)
+def _(i, k):
+    # An axe into a living trunk: a dull knock with no ring, chips, and a grunt of wood behind it
+    return patch("", [
+        L("trunk", modal("wood", 0.92 + 0.06 * k, 0.55, 0.5, modes=22), None, -1),
+        thud(150 + 12 * k, 130, 0),
+        L("tick", noise(), env([(0, 1), (14, 0)]), -11, [bp(5400, 0.7)]),
+        splinter("chips", 6, 150, 110, -5, (700, 4200)),
+        creak("grunt", 60, 260, -6, 34, 70, (170, 640)),
+    ], seed=1361 + i, master=[hp(55), shaper(6), rev(0.2, 0.09, 340)])
+
+
+@group("ent_death", 1, -16)
+def _(i, k):
+    # The groan runs out of breath as the trunk starts to lean, slow cracks run together, and the tree is on its way down
+    return patch("", bellow(0, 62, 1500, [(0, 2), (400, 1), (1500, -8)], 0) + [
+        creak("lean", 900, 1500, -1, 10, 90, (160, 760)),
+        splinter("cracks", 1500, 700, 70, -3, (380, 2600)),
+        splinter("go", 2200, 500, 170, 0, (360, 3200)),
+        dry_leaves("crown", 1700, 1900, 260, -6),
+    ], seed=1371, master=[hp(40), rev(0.36, 0.16, 1000)])
+
+
 only = set(sys.argv[1:])
 for name, builders in G.items():
     if only and name not in only:
