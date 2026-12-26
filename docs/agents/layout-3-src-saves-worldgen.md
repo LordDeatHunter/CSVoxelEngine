@@ -395,7 +395,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenStatue.cs        # one statue: its spot, cell, body yaw and what changed since it was carved
         StatueChange.cs, StatueUse.cs  # what changed about one (saved and sent); a player's click on one (GardenStatues.Used)
         StatueInteraction.cs   # the right-click on one: give a unit, take it back, touch
-        StatuePose.cs          # the figure's IBonePose: head yaw and pitch, arms from hanging to held out, where the hands cup
+        StatuePose.cs          # the figure's IBonePose: head yaw and pitch, arms from hanging to held out, turning wrists, cupped hands
         StatueLook.cs          # how a figure looks at one moment (pose, tremor, cracks) and the matrix of what it holds
         Puzzles/               # the puzzles at play, namespace VoxelEngine.Simulation.Garden.Puzzles
           GardenPuzzles.cs     # World component: wakes, ticks and shows them, uses and steps, finished rooms, saves, mirrors
