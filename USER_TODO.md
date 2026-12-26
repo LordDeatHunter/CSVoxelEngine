@@ -67,6 +67,14 @@ transparency around the shape.
   gloves' pose and outline; a replacement model keeps the groups `ForearmL` and `ForearmR` with the player's pivots and a
   full-color skin. Delete the script when either file is hand-made, or a re-run overwrites it.
 
+### Player character
+
+- [ ] **Shoe styles** — `models/player/shoes/<id>.bbmodel` with `<id>_model.png` (the shoe) and `<id>.png` (the foot under it, in
+  the body's UV layout) for sneakers, high_tops, loafers, moccasins, sandals, ankle_boots, work_boots and high_boots, and
+  `none.png` (bare feet), all from `tools/generate-player-shoes.py`. A replacement keeps the groups `ShinL` and `ShinR` with the
+  player's pivots, grays where the chosen color goes, a flat underside at y 0 in the color of the paint's sole, and pure green
+  where the skin shows. Delete the script (and `tools/player_shoe_kit.py`) once they are hand-made, or a re-run overwrites them.
+
 ### Accessories
 
 - [ ] **Charms** — `bone_charm.png`, `ember_charm.png`, `feather_charm.png`, `fire_charm.png`,

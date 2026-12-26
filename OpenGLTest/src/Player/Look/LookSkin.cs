@@ -3,7 +3,9 @@ using VoxelEngine.Data;
 
 namespace VoxelEngine.Player.Look;
 
-/// <summary>Paints the texture of a character's body: the skin in its color, then the clothes that lie on it. GL-free.</summary>
+/// <summary>Paints the texture of a character's body: the skin in its color, then the clothes that lie on it. A pure green texel
+/// (R = B = 0) of a paint is bare: the skin shows there, whatever an earlier paint laid on it (a bare foot under a long trouser
+/// leg). GL-free.</summary>
 public static class LookSkin
 {
     // The shoes lie over the trouser legs and the shirt over the waistband
@@ -12,21 +14,27 @@ public static class LookSkin
     /// <summary>The body texture of <paramref name="look"/>, the size of the <paramref name="body"/>'s own skin.</summary>
     public static byte[] Paint(PlayerRig body, PlayerLook look)
     {
-        var skin = LookTint.Apply(body.TexturePixels, look.Color(LookColor.Skin), look.Color(LookColor.Eyes));
+        var bare = LookTint.Apply(body.TexturePixels, look.Color(LookColor.Skin), look.Color(LookColor.Eyes));
+        var skin = (byte[])bare.Clone();
         foreach (var slot in PaintOrder)
         {
             if (LookStyles.Of(look, slot) is not { Paint: { } paint } style) continue;
             if (paint.Width != body.TextureWidth || paint.Height != body.TextureHeight)
                 throw new InvalidOperationException(
                     $"The {slot} style '{style.Id}' is painted {paint.Width}x{paint.Height}; the body is {body.TextureWidth}x{body.TextureHeight}.");
-            Lay(LookTint.Apply(paint.Pixels, look.ColorOf(slot)), skin);
+            Lay(paint.Pixels, LookTint.Apply(paint.Pixels, look.ColorOf(slot)), bare, skin);
         }
         return skin;
     }
 
-    private static void Lay(ReadOnlySpan<byte> paint, Span<byte> skin)
+    // What is bare is read from the paint as it was drawn: a slot may be colored pure green itself
+    private static void Lay(ReadOnlySpan<byte> paint, ReadOnlySpan<byte> tinted, ReadOnlySpan<byte> bare, Span<byte> skin)
     {
         for (var i = 0; i + 3 < skin.Length; i += 4)
-            if (paint[i + 3] != 0) paint.Slice(i, 4).CopyTo(skin[i..]);
+        {
+            if (paint[i + 3] == 0) continue;
+            var isBare = paint[i] == 0 && paint[i + 1] != 0 && paint[i + 2] == 0;
+            (isBare ? bare : tinted).Slice(i, 4).CopyTo(skin[i..]);
+        }
     }
 }
