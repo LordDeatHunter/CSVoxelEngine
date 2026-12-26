@@ -69,6 +69,22 @@ public sealed class GardenMobManagerTests
     }
 
     [Fact]
+    public void AHeldThornlingStaysDownForAPlayerAndItsPackUntilItIsCalledOrStruck()
+    {
+        var held = Raise(Thornling.EntityName, 8.5f);
+        var alsoHeld = Raise(Thornling.EntityName, 6.5f);
+        held.IsHeld = alsoHeld.IsHeld = true;
+
+        Run(PlayerAt(9.5f), 0.5f);
+        Assert.Equal(0, _manager.WakeWithin(held.Position, 6f));
+        Assert.True(held.IsConcealed && alsoHeld.IsConcealed, "a held thornling came out by itself");
+
+        held.Wake();
+        alsoHeld.TakeDamage(1);
+        Assert.False(held.IsConcealed || alsoHeld.IsConcealed, "a held thornling could not be brought out");
+    }
+
+    [Fact]
     public void TheRoomsCallWakesEverythingHiddenWithinItsReach()
     {
         var inside = Raise(WokenStatue.EntityName, 4.5f);

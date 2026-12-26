@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
@@ -17,7 +19,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 
 /// <summary>
 /// A Lost Garden's puzzles over a loopback server: a garden is laid round the joined player so that one room of it stands on
-/// the flat world's floor. Right-clicks alone open the flowers, close them after a wrong one and turn the channels until the
+/// the flat world's floor. Right-clicks alone open the flowers, close them after a wrong one, which calls the thornlings out, and turn the channels until the
 /// root greens, a body alone lights the safe path or falls through it, and everybody is told of a solved room, whoever joins
 /// later included.
 /// </summary>
@@ -43,6 +45,7 @@ public sealed class GardenPuzzleServerTests : IDisposable
         Touch(alice, player, site, room, 3);
         _server.TickUntil(() => room.Answer.Select((_, turn) => turn).All(turn => !IsOpen(site, room, turn))
                                 && !_server.InboxOf(bob).Puzzles.Exists(p => p.Room == room.Room.Index), "a wrong flower left others open");
+        foreach (var mob in _server.World.GardenMobs.Mobs) mob.BeginDying();
 
         for (var turn = 0; turn < room.Answer.Length; turn++)
         {
@@ -54,6 +57,28 @@ public sealed class GardenPuzzleServerTests : IDisposable
 
         var carol = _server.Connect("Carol");
         _server.TickUntil(() => Told(carol, carol, room, solved: true), "a player who joined later was not told of the solved room");
+    }
+
+    [Fact]
+    public void AWrongFlowerCallsAThornlingOutFromUnderEachForEverybody()
+    {
+        var (alice, bob, player, site, room) = Round<FlowerSequence>(CanTouchAllFlowers);
+        Touch(alice, player, site, room, 1);
+
+        // Everybody has seen each of them in the ground before it comes out of it
+        var hidden = new Dictionary<(NetworkClient Client, int Flower), int>();
+        NetworkClient[] clients = [alice, bob];
+        _server.TickUntil(() =>
+        {
+            foreach (var client in clients)
+                for (var i = 0; i < room.Pieces.Count; i++)
+                    foreach (var entry in _server.InboxOf(client).Entities)
+                        if (entry.Kind == NetEntityKind.Thornling && GardenMob.IsHiddenIn(entry.ItemId) && IsUnder(site, room, i, entry))
+                            hidden[(client, i)] = entry.Id;
+            return hidden.Count == clients.Length * room.Pieces.Count;
+        }, "a flower hid no thornling a client could see");
+        _server.TickUntil(() => hidden.All(h => _server.InboxOf(h.Key.Client).Entities.Exists(e =>
+            e.Id == h.Value && !GardenMob.IsHiddenIn(e.ItemId))), "a thornling never came out for everybody");
     }
 
     [Fact]
@@ -159,6 +184,13 @@ public sealed class GardenPuzzleServerTests : IDisposable
         var target = new Vector3(x, y, z);
         var aim = Vector3.Normalize(target + new Vector3(0.5f) - player.Position);
         _server.Send(client, WorldIntent.Use(player.Position, aim, target));
+    }
+
+    private static bool IsUnder(GardenSite site, GardenPuzzleRoom room, int flower, NetEntity entry)
+    {
+        var (u, _, v) = room.Pieces[flower][0];
+        var (x, z) = site.ToWorld(u, v);
+        return new Vector2(entry.Position.X - x - 0.5f, entry.Position.Z - z - 0.5f).Length() < 0.4f;
     }
 
     private bool IsOpen(GardenSite site, GardenPuzzleRoom room, int turn) =>

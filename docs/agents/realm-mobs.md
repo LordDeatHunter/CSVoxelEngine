@@ -605,7 +605,8 @@ harder, unlike a sleeper's), or at the room's call.
   `HitKind.Area`, jumped or walked out of). `arrowProof`: a plain arrow glances off and lies there
   (`ThrowAction.GlancesOff`, `ThrownProjectile.IsPlainArrow`; a webshot's arrow and thrown weapons work). `effectProof`
   over `immune` burning, poison and venom: a spell led by one of them does no damage (`Mob.ShrugsOff`); it still wakes it.
-- **Thornling** (`Thornling`): sunk in the ground with its tuft showing; the plant in its cell cut away wakes it too, and one
+- **Thornling** (`Thornling`): sunk in the ground with its tuft showing; one a wrong note hid under a singing flower is held
+  there (`GardenMob.IsHeld`: neither a player near nor its pack wakes it, a blow does) until the flowers close; the plant in its cell cut away wakes it too, and one
   that wakes calls every thornling within `ThornlingPackWakeRadius`. Claws (`melee`) and small leaps (`leap`, one hit by touch
   while airborne).
 - **Spitter bloom** (`SpitterBloom`, `GardenFace`, `GardenFaces`): rooted on a floor, wall or ceiling, dies with that block.

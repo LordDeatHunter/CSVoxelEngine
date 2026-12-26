@@ -27,7 +27,12 @@ public sealed class LivePuzzleTests
         public readonly HashSet<GardenCell> Bodies = [];
         public readonly Dictionary<GardenCell, ushort> Held = [];
         public readonly HashSet<GardenCell> Sealed = [];
+        // Where thornlings were hidden and where they were called out, in turn
+        public readonly List<GardenCell> Hidden = [];
+        public readonly List<GardenCell> Woken = [];
 
+        public void HideThornling(GardenCell at) => Hidden.Add(at);
+        public void WakeThornling(GardenCell at) => Woken.Add(at);
         public bool IsBodyIn(GardenCell cell) => Bodies.Contains(cell);
         public ushort HeldAt(GardenCell statue) => Held.GetValueOrDefault(statue);
         public void Seal(GardenCell statue) => Sealed.Add(statue);
@@ -99,6 +104,27 @@ public sealed class LivePuzzleTests
         foreach (var piece in room.Answer) puzzle.Use(piece, false, stage);
         Assert.True(puzzle.IsSolved);
     });
+
+    [Fact]
+    public void A_wrong_note_calls_a_thornling_out_from_under_every_flower_and_a_right_one_none() =>
+        With<FlowerSequence>((room, stage) =>
+        {
+            var puzzle = room.Kind.Wake(room);
+            puzzle.Use(room.Answer[0], false, stage);
+            puzzle.Tick(GardenConfig.FlowerSulkSeconds + 0.1f, stage);
+            Assert.Empty(stage.Hidden);
+
+            puzzle.Use(room.Answer[2], false, stage);
+            var flowers = room.Pieces.Select(p => p[0]).ToList();
+            Assert.Equal(flowers, stage.Hidden);
+            // They lie there while the flowers sulk, and nothing more is hidden by a click in the meantime
+            puzzle.Use(room.Answer[1], false, stage);
+            Assert.Empty(stage.Woken);
+            puzzle.Tick(GardenConfig.FlowerSulkSeconds + 0.1f, stage);
+            puzzle.Tick(GardenConfig.FlowerSulkSeconds + 0.1f, stage);
+            Assert.Equal(flowers, stage.Hidden);
+            Assert.Equal(flowers, stage.Woken);
+        });
 
     [Fact]
     public void The_stone_takes_only_the_right_numbers_and_sets_wrong_ones_back() => With<CountingDials>((room, stage) =>

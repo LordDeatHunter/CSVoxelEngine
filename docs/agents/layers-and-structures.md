@@ -807,7 +807,7 @@ keeps a `GardenRecord` per garden a player came near.
   three of any kind for a key, one or two small ones for a puzzle, only spores where things are counted, none on the safe path
   or the climb), on free ground (`GardenSpots`). One that was beaten
   stays gone, one let go because everybody left comes back, a finished room gets none; rest and fight rooms,
-  hubs and halls have none. `GardenHalls` raises the hall's boss (`BossOf`) once somebody is within `BossRaiseBlocks` and lets it
+  hubs and halls have none. The thornlings of a failed flower puzzle are its own as well. `GardenHalls` raises the hall's boss (`BossOf`) once somebody is within `BossRaiseBlocks` and lets it
   go beyond `BossLetGoBlocks`; its death conquers the garden, which opens the treasury. Neither body is ever saved: both are raised
   again after a load, but the beaten posts of unfinished rooms and a fighting boss's wounds are (`GardenData.Beaten`,
   `BossWounds`). All of it is asked on the authoritative side and needs loaded chunks.
@@ -854,7 +854,7 @@ always the kind that `TakesTallRoom`.
   bytes, the same in a save and on the wire; empty means as laid out, and a moment's state (a flower's sulk) stays out. A wrong
   try only ever sets it back to its start. A look only changes a block's state unless `MayReplace` allows another block, and a
   solid one never closes round a body. A piece that is a statue is used whenever `GardenStatues.Used` is raised for it;
-  `IPuzzleStage` tells what one holds and seals its hands.
+  `IPuzzleStage` tells what one holds and seals its hands, and hides and wakes thornlings.
 - **`GardenPuzzles`** (`World.Puzzles`, ticked after the gardens) wakes them lazily, runs those within `PuzzleRadiusBlocks` of a
   player, and reports a solved room to `RoomsOf(record)`, an `IGardenRooms` (`FinishRoom`, `IsFinished`), as often as that
   forgets it: the garden's `GardenProgress`, which opens the gates behind it.
@@ -865,7 +865,9 @@ always the kind that `TakesTallRoom`.
   its icons (`GardenGlyph`: a `GardenIcon` and its dots), in a row or a grid (`GardenPicture.Columns`), are drawn by
   `GardenPanelPass`, not in the blocks.
 - **Flowers** (`FlowerSequence`): four singing flowers on floor 1, five or six on floor 2, touched in the mural's order.
-  A wrong one closes them all. **Hidden wall** (`HiddenWall`): an empty room with a nook; digging a hole through or standing in
+  A wrong one closes them all, and a thornling jumps out from under every flower: `GardenGarrisons.HideThornling` sets it in
+  the ground, held, as the flowers begin to sulk, `WakeThornling` calls it out when they close, so a client has seen it hidden
+  before it plays its `wake` clip. A flower whose last one still lives hides no other; no save keeps them. **Hidden wall** (`HiddenWall`): an empty room with a nook; digging a hole through or standing in
   the nook finishes it. **Counting dials** (`CountingDials`): two dials on floor 1, three on floor 2, each under a picture; the
   answer is how many of that thing stand on the floor, and the pull stone checks it. Its things (`GardenPuzzleBlocks.Things`,
   and the singing flowers) are all `siteLocked`, the count is a census of the furniture's own cells, and they stand only

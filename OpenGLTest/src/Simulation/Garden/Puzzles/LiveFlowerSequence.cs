@@ -6,9 +6,10 @@ namespace VoxelEngine.Simulation.Garden.Puzzles;
 
 /// <summary>
 /// The tall flowers at play. The state is how many of them stand open, always the first ones of the order. A touch in turn
-/// opens the next with its note; a wrong one opens too, for a moment, and then all close with a falling chord. A touch on
-/// a flower that is open already, or while they sulk, does nothing, so two players never undo each other by a click too
-/// many.
+/// opens the next with its note; a wrong one opens too, for a moment, and then all close with a falling chord and a
+/// thornling jumps out from under every one of them. It lies in the ground while they sulk, so every client has seen it
+/// hidden before it rises. A touch on a flower that is open already, or while they sulk, does nothing, so two players never
+/// undo each other by a click too many.
 /// </summary>
 internal sealed class LiveFlowerSequence(GardenPuzzleRoom room) : LivePuzzle(room)
 {
@@ -27,6 +28,7 @@ internal sealed class LiveFlowerSequence(GardenPuzzleRoom room) : LivePuzzle(roo
         {
             _wrong = piece;
             _sulk = GardenConfig.FlowerSulkSeconds;
+            foreach (var flower in Room.Pieces) stage.HideThornling(flower[0]);
             return;
         }
         _open++;
@@ -40,6 +42,7 @@ internal sealed class LiveFlowerSequence(GardenPuzzleRoom room) : LivePuzzle(roo
         _sulk -= deltaTime;
         if (_sulk > 0f) return;
         stage.Sound("garden_flowers_close", Room.Pieces[_wrong][^1]);
+        foreach (var flower in Room.Pieces) stage.WakeThornling(flower[0]);
         _wrong = -1;
         if (_open == 0) return;
         _open = 0;

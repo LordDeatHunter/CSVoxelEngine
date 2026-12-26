@@ -22,4 +22,11 @@ public interface IPuzzleStage
 
     /// <summary>Closes that statue's hands for good.</summary>
     void Seal(GardenCell statue) { }
+
+    /// <summary>Hides a thornling in the ground at the cell, held back until <see cref="WakeThornling"/>; nothing while the
+    /// one hidden there last still lives.</summary>
+    void HideThornling(GardenCell at) { }
+
+    /// <summary>Calls the thornling held back at the cell out of the ground.</summary>
+    void WakeThornling(GardenCell at) { }
 }
