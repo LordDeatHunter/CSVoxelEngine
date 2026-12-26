@@ -93,7 +93,11 @@ internal sealed class BodyPartMatrices
             * Matrix4x4.CreateRotationY(mods.HeadYaw)
             * Matrix4x4.CreateFromAxisAngle(swingAxis, -pose.TorsoPitch * ledgeBlend)
             * Matrix4x4.CreateTranslation(Pivot("Head") - Pivot("Torso")) * torsoFrame;
-        Matrix4x4 Head() => HeadFrame(0.06f * _model.Eating.Bite + WrapNod * _model.Wrap.Weight);
+        var headNod = 0.06f * _model.Eating.Bite + WrapNod * _model.Wrap.Weight;
+        Matrix4x4 Head() => HeadFrame(headNod);
+        Matrix4x4 Beard() =>
+            Matrix4x4.CreateFromAxisAngle(swingAxis, BeardPose.Swing(headPitch + mods.HeadPitch - headNod, mods.HeadYaw))
+            * Matrix4x4.CreateTranslation(BeardPose.Hinge - Pivot("Head")) * Head();
 
         // The arm's two frames: the base flexion and yaw, then the pose-specific overlays.
         void ArmFrames(Vector3 pivot, float shoulder, float sweep, float elbow,
@@ -330,6 +334,7 @@ internal sealed class BodyPartMatrices
         {
             "Torso" => Torso(),
             "Head" => Head(),
+            "Beard" => Beard(),
             "UpperArmL" => ArmPart(false, false),
             "UpperArmR" => ArmPart(true, false),
             "ForearmL" => ArmPart(false, true),

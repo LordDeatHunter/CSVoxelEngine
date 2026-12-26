@@ -24,9 +24,16 @@ public static class LookSkin
         return skin;
     }
 
+    // A see-through texel (stubble) lets that much of the skin show
     private static void Lay(ReadOnlySpan<byte> paint, Span<byte> skin)
     {
         for (var i = 0; i + 3 < skin.Length; i += 4)
-            if (paint[i + 3] != 0) paint.Slice(i, 4).CopyTo(skin[i..]);
+        {
+            var cover = paint[i + 3];
+            if (cover == 0) continue;
+            for (var channel = i; channel < i + 3; channel++)
+                skin[channel] = (byte)((paint[channel] * cover + skin[channel] * (byte.MaxValue - cover)) / byte.MaxValue);
+            skin[i + 3] = Math.Max(skin[i + 3], cover);
+        }
     }
 }
