@@ -363,6 +363,33 @@ public static class SfxLibrary
     /// <summary>Group played when a forest ent's crown is shaken or loses its leaves.</summary>
     public const string EntRustleGroup = "ent_rustle";
 
+    /// <summary>Group played when a sandworm roars at the head of its call.</summary>
+    public const string WormRoarGroup = "worm_roar";
+
+    /// <summary>Group played over and over by a sandworm swimming under the sand, and as it drums.</summary>
+    public const string WormRumbleGroup = "worm_rumble";
+
+    /// <summary>Group played when a sandworm breaks out of the ground.</summary>
+    public const string WormBreachGroup = "worm_breach";
+
+    /// <summary>Group played when a spout of sand bursts out of the ground.</summary>
+    public const string WormEruptGroup = "worm_erupt";
+
+    /// <summary>Group played when a sandworm's tail, or its dying head, comes down flat.</summary>
+    public const string WormSlamGroup = "worm_slam";
+
+    /// <summary>Group played when a sandworm lands or goes back under the sand.</summary>
+    public const string WormDiveGroup = "worm_dive";
+
+    /// <summary>Group played over and over while a sandworm slides along the sand.</summary>
+    public const string WormSlideGroup = "worm_slide";
+
+    /// <summary>Group played when a sandworm spits out a mouthful of sand.</summary>
+    public const string WormHeaveGroup = "worm_heave";
+
+    /// <summary>Group played when a plate on a sandworm's back turns a blow.</summary>
+    public const string WormPlateGroup = "worm_plate";
+
     /// <summary>The group a hit on (or the mining of) a block plays: its authored <c>sfx</c>, the default for an
     /// unknown or air id, which is also what a block with no authored sfx plays.</summary>
     public static string HitGroupOf(ushort blockId) => BlockType.ById[blockId]?.Sfx ?? DefaultGroup;

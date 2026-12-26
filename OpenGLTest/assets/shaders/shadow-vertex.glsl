@@ -21,7 +21,7 @@ uniform mat4 uModel;
 // Instanced entity casters (EntityInstanceBatch): with uInstanced set, the light MVP comes from the draw's record at
 // gl_BaseInstance + gl_InstanceID (its mvp) instead of uLightMVP. The same buffer and layout as test-vertex.glsl's.
 // No entity vertex sways, so the sway block's TO_WORLD never needs the record's model.
-struct EntityInstance { mat4 model; mat4 mvp; vec4 lightAlpha; vec4 statusTint; vec4 championAura; vec4 look; };
+struct EntityInstance { mat4 model; mat4 mvp; vec4 lightAlpha; vec4 statusTint; vec4 championAura; vec4 look; vec4 paint; };
 layout (std430, binding = 3) readonly buffer EntityInstances { EntityInstance instances[]; };
 uniform int uInstanced;
 #define TO_WORLD(p) ((uModel * vec4((p), 1.0)).xyz)

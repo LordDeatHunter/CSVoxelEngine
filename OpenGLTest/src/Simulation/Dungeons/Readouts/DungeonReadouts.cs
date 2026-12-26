@@ -1,0 +1,36 @@
+using System.Collections.Generic;
+using System.Numerics;
+using VoxelEngine.Simulation.Caves;
+
+namespace VoxelEngine.Simulation.Dungeons.Readouts;
+
+/// <summary>Every dungeon's reader: what the strip tells a player standing at a point, or null outside them all. No two
+/// dungeons share a cell, so the first that knows the point answers. Authoritative side only; main thread only.</summary>
+internal sealed class DungeonReadouts(IReadOnlyList<IDungeonReader> readers)
+{
+    /// <summary>The readers of a world's dungeons; <paramref name="caveMobs"/> stand the volcanoes' garrisons, null in a
+    /// world without any.</summary>
+    internal static DungeonReadouts Of(World world, CaveMobManager? caveMobs)
+    {
+        var cells = new DungeonCells(world.GetChunkManager(), world.Chests);
+        var readers = new List<IDungeonReader>
+        {
+            new TowerReader(world.Towers),
+            new PyramidReader(world.Pyramids, () => world.CaveMobs),
+            new GardenReader(world.Gardens, () => world.GardenBosses),
+            new VolcanoReader(() => world.CaveMobs, (site, floor) => caveMobs?.IsGarrisonRoused(site, floor) == true, cells),
+            new RoomDungeonReader(cells),
+        };
+        if (world.Dens is { } dens) readers.Add(new DenReader(dens, cells, () => world.LightingTime));
+        if (world.Igloos is { } igloos) readers.Add(new IglooReader(igloos, () => world.LightingTime));
+        return new DungeonReadouts(readers);
+    }
+
+    /// <inheritdoc cref="IDungeonReader.Read"/>
+    internal DungeonReadout? Read(Vector3 eye, DungeonReadout? last)
+    {
+        foreach (var reader in readers)
+            if (reader.Read(eye, last) is { } readout) return readout;
+        return null;
+    }
+}

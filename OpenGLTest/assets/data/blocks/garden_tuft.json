@@ -11,8 +11,6 @@
   "castsAO": false,
   "cutout": true,
   "light": { "passes": true },
-  "hasItem": false,
-  "loot": "none",
   "needsSupport": true,
   "blocksSight": false,
   "replaceableByPlacement": true,

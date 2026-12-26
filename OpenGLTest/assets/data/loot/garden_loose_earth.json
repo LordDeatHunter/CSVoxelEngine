@@ -1,6 +1,0 @@
-{
-  // The Lost Garden's loose earth falls apart into plain dirt
-  "pools": [
-    { "rolls": 1, "entries": [ { "item": "block/dirt" } ] }
-  ]
-}

@@ -1,5 +1,6 @@
 {
   "name": "Jungle Stalker",
+  "description": "The jungle's big cat. It creeps up hidden, crouches, and pounces.",
   // The jungle's big cat (PR-11): creeps up hidden, crouches, pounces (JungleStalker,
   // WildlifeConfig). Placeholder model and skin from tools/generate-jungle-mob-models.py (USER_TODO.md).
   "blood": { "color": [150, 20, 20] },

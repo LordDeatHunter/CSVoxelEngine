@@ -89,8 +89,9 @@ own strength and do not change with the region.
 
 - The [Skeleton King](/game/mobs/skeleton_king) on top of a [battle tower](/game/battle-tower) is the test of bronze.
 - The [sandworm](/game/mobs/sandworm) hunts the desert. Only its head and tail take full damage; its plated body turns
-  most of a blow aside. It spits sand that slows you, sends a shockwave around it when it dives (jump it), and below half
-  health it breaches twice in a row and dashes faster. It always drops a unique: the
+  most of a blow aside. A mound of sand shows where it swims. It leaps onto the marked spot, spits sand that slows you, leaves pools
+  of quicksand, calls giant scarabs out of the ground and sends a shockwave around it when it dives (jump it). Below half
+  health it roars, breaches twice in a row, dashes faster and coils its body round you: leave through the gap. It always drops a unique: the
   [wormscale tunic](/game/items/wormscale_tunic) or the [fang dagger](/game/items/fang_dagger).
 - The jungle is as dangerous as the tower: [centipedes](/game/mobs/centipede), [corpse blooms](/game/mobs/corpse_bloom),
   the [jungle stalker](/game/mobs/jungle_stalker), a big cat that creeps up unseen, crouches and pounces, and the

@@ -1,5 +1,6 @@
 {
   "name": "Cloud Golem",
+  "description": "A heavy bruiser of the sky islands.",
   "hitSfx": "rock_mob_hit",
   "deathSfx": "rock_mob_death",
   // A sky bruiser, tougher than a first-layer hellbrute; SkyDifficulty scales it with the zone's tier

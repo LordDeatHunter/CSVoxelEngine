@@ -9,6 +9,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
@@ -343,6 +344,14 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 var attack = Enum.Parse<RaptorAttack>(step.Text!, ignoreCase: true);
                 var started = world.BeginRaptorAttack(attack);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} raptor {attack}: {(started ? "started" : "no free galeraptor")}");
+                Advance();
+                break;
+
+            case "sandworm":
+                // Every sandworm starts the named move as soon as it digs
+                var move = Enum.Parse<SandwormPhase>(step.Text!, ignoreCase: true);
+                foreach (var worm in world.Sandworms) worm.Brain.Order(move);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} sandworm {move}");
                 Advance();
                 break;
 
@@ -697,8 +706,8 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "book":
-                RunUi("book", u => u.Book(step.Action!, step.Text, step.Row));
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} book {step.Action} {step.Text}");
+                RunUi("book", u => u.Book(step.Action!, step.Tab, step.Text, step.Row));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} book {step.Action} {step.Tab} {step.Text}");
                 Advance();
                 break;
 
@@ -729,6 +738,18 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "map":
                 RunUi("map", u => u.Map(step.Action!, step.Scale, step.Point));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} map {step.Action}");
+                Advance();
+                break;
+
+            case "waypoint":
+                RunUi("waypoint", u => u.Waypoint(step.Action!, step.Text, step.Row - 1, step.Point));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} waypoint {step.Action} {step.Text}");
+                Advance();
+                break;
+
+            case "compass":
+                RunUi("compass", u => u.Compass(step.Action!, step.Text));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} compass {step.Action} {step.Text}");
                 Advance();
                 break;
 

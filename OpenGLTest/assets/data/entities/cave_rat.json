@@ -1,5 +1,6 @@
 {
   "name": "Cave Rat",
+  "description": "A pest of the caves. It comes in packs that run in, bite and back off.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The caves' pest: it comes in packs that run in, bite and back off (Rat, WildlifeConfig.Rat*). Hostile. Its model

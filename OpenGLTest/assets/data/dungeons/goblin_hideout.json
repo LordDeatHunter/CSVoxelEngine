@@ -14,5 +14,6 @@
   "cover": [3, 6],
   "mapIcon": "hideout",
   "mapLabel": "Goblin hideout",
+  "banner": { "title": "Goblin Hideout", "icon": "goblin_hideout", "color": [142, 190, 84] },
   "adit": { "maxLength": 20, "lining": "oak_planks", "beam": "oak_support_beam", "step": "oak_planks_slab", "door": "oak_door", "width": 3, "height": 4 }
 }

@@ -1,5 +1,6 @@
 {
   "name": "Penguin",
+  "description": "Waddles along the tundra's shores and flees on its belly.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The bird of the tundra's shores: it waddles, preens, and flees on its belly from anyone who comes close (Deer,

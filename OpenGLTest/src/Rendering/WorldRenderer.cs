@@ -33,6 +33,7 @@ using VoxelEngine.UI.Forge;
 using VoxelEngine.UI.OrbTable;
 using VoxelEngine.UI.SideConfig;
 using VoxelEngine.UI.ChestFilter;
+using VoxelEngine.UI.CompassPanel;
 using VoxelEngine.UI.Sign;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Waystone;
@@ -105,6 +106,9 @@ internal sealed class WorldRenderer
     private PowerPartScene PartScene => new(_chunkManager.PartChunks, _world.Power, _world.Machines.Motion);
 
     // Everyone holding the open Codex Arcana in view: the local player, then the remote ones
+    private (ushort Id, byte State) BlockAt(int x, int y, int z) =>
+        _chunkManager.TryGetCell(x, y, z, out var id, out var state) ? (id, state) : (BlockType.Air, (byte)0);
+
     private List<BookHolder> BookHolders()
     {
         _bookHolders.Clear();
@@ -245,7 +249,7 @@ internal sealed class WorldRenderer
         renderManager.Statues.Scene = (_world.Statues, _world.StatueCrumbles);
         renderManager.EntOaks.Update(_world.ForestEnts, _chunkManager);
         if (_chunkManager.CaveCull.SeesSky)
-            renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _tntManager.Primed, _falling.Falling, _toppling, Player, Slimes,
+            renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _tntManager.Primed, _falling.Drawn, _toppling, Player, Slimes,
                 _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
                 skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,
                 skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, gardenBosses: _world.GardenBosses, forestEnts: _world.ForestEnts,
@@ -260,7 +264,7 @@ internal sealed class WorldRenderer
         renderManager.Terrain.CullWater(Camera, _chunkManager.TranslucentRenderable, _lodManager.RegionList,
             _chunkManager.CaveCull);
         renderManager.Reflection.RenderReflection(Camera, _chunkManager.CullTable, _lodManager.RegionList,
-            new ReflectionEntities(_dropManager.Drops, _projectiles, _tntManager.Primed, _falling.Falling, Slimes, Goblins,
+            new ReflectionEntities(_dropManager.Drops, _projectiles, _tntManager.Primed, _falling.Drawn, Slimes, Goblins,
                 _toppling, Player, RiggedKinds()));
         renderManager.GpuTimer.EndGpuPass(ProfileSection.Reflection);
         FrameProfiler.End(ProfileSection.Reflection);
@@ -334,7 +338,7 @@ internal sealed class WorldRenderer
         renderManager.Channels.Render(Camera, _world.ChannelEffects, (float)Now);
         renderManager.SealSlab.Render(Camera, _world.ChamberSeals);
         renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);
-        renderManager.Objects.RenderFallingBlocks(Camera, _falling.Falling);
+        renderManager.Objects.RenderFallingBlocks(Camera, _falling.Drawn);
         renderManager.Mobs.RenderMobs(Camera, Slimes, Goblins, RiggedKinds(), _world.Sandworms);
         renderManager.EntOaks.Render(Camera);
         // A pour's stream takes the metal of the mold it runs into
@@ -444,6 +448,8 @@ internal sealed class WorldRenderer
         BossGroundMarks.Collect(_world.CaveMobs, _groundMarks);
         BossGroundMarks.Collect(_world.GardenBosses, _groundMarks);
         BossGroundMarks.Collect(_world.ForestEnts, _groundMarks);
+        BossGroundMarks.Collect(_world.Sandworms, _groundMarks);
+        SandwormGroundMarks.Collect(_world.Quicksand, _groundMarks);
         foreach (var animal in _world.Wildlife)
             if (animal is Yeti yeti) YetiShockRing.Collect(yeti, _groundMarks);
         if (_groundMarks.Count > 0)
@@ -460,7 +466,10 @@ internal sealed class WorldRenderer
         // The altar's light goes under the forcefield it strikes, which writes depth
         renderManager.Billboards.RenderTowerBeams(Camera, _world.DomeEffects?.Showing, Now);
         var channelsWait = renderManager.Channels.GatherWater(Camera, _world.ChannelEffects);
-        renderManager.Terrain.RenderWorldTranslucent(Camera, renderManager.Selection.HasQueuedOutlines, channelsWait);
+        // A held book's outlined structure draws with the selection outline, after the translucent pass
+        var showGhost = _world.Ghost.Corner != null && Magic.Book.HeldBook.IsAnyInHands(_world.Inventory);
+        var outlinesWait = showGhost || renderManager.Selection.HasQueuedOutlines;
+        renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait);
         renderManager.Channels.RenderWater(Camera);
         SetGlow(renderManager, false);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.WaterPass);
@@ -470,11 +479,12 @@ internal sealed class WorldRenderer
         // composed its refracted, absorbed and mirrored look over it and the outline of a block in or beside water was
         // all but lost. It tests against the depth copied before the water (SelectionPasses.RenderQueuedOutlines),
         // so solid terrain still hides it, and goes before the clouds and the depthless particles, which cover it.
-        if (renderManager.Selection.HasQueuedOutlines)
+        if (outlinesWait)
         {
             FrameProfiler.Begin(ProfileSection.SelectPass);
             renderManager.GpuTimer.BeginGpuPass(ProfileSection.SelectPass);
             renderManager.Selection.RenderQueuedOutlines(Camera, renderManager.Terrain.CopiedSceneDepth);
+            if (showGhost) renderManager.Ghost.Render(_world.Ghost, Camera, renderManager.Terrain.CopiedSceneDepth, BlockAt);
             renderManager.GpuTimer.EndGpuPass(ProfileSection.SelectPass);
             FrameProfiler.End(ProfileSection.SelectPass);
         }
@@ -588,7 +598,8 @@ internal sealed class WorldRenderer
     /// circle screen, <paramref name="waystone"/> the waystone screen and
     /// <paramref name="forge"/> the anvil's recipe list, <paramref name="sideConfig"/> the wrench's side configuration and
     /// <paramref name="baitMenu"/> the fishing rod's bait menu, <paramref name="sign"/> the sign's edit screen,
-    /// <paramref name="chestFilter"/> the magnifying glass's search and <paramref name="orbTable"/> the orb table's, each drawn over the HUD while open; the local player's reel
+    /// <paramref name="chestFilter"/> the magnifying glass's search, <paramref name="orbTable"/> the orb table's and
+    /// <paramref name="compassPanel"/> the compass's, each drawn over the HUD while open; the local player's reel
     /// minigame bar rides the HUD while a fish is on.
     /// </summary>
     internal void RenderUI(RenderManager renderManager, InventoryView view, float time,
@@ -596,13 +607,13 @@ internal sealed class WorldRenderer
         SettingsMenuView? settings = null, CircleScreenView? circle = null, WaystoneView? waystone = null,
         ForgeView? forge = null, MapScreenView? mapScreen = null, SideConfigView? sideConfig = null,
         BaitMenuView? baitMenu = null, SignView? sign = null, ChestFilterView? chestFilter = null,
-        OrbTableView? orbTable = null)
+        OrbTableView? orbTable = null, CompassPanelView? compassPanel = null)
     {
         renderManager.UiPasses.RenderUI(_window!, Inventory, view, time, fps, showProfiler, Camera, showCoordinates, menu, settings,
             _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
             _staffSlot.Label(Inventory), _health.Effects.Mask, circle, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
             UpdateMap(mapScreen), sideConfig, baitMenu, _world.LocalFishingBar,
-            showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter, _world.GardenEffects?.Strip, orbTable);
+            showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter, _world.DungeonHud?.Strip, orbTable, compassPanel);
     }
 
     // The X overlay's info block: the eye biome (a client's is mirrored from the server's status), the light at the eye
@@ -649,7 +660,8 @@ internal sealed class WorldRenderer
         using (TraceRecorder.Zone("map.scan"))
             tracker.Update(eye, deltaTime);
         _mapPins.Collect(tracker.Reveal.ShownLayer, eye, Camera.Yaw, _remotePlayers, Mobs, Inventory.Waystones, _marksOf ??= Inventory.MarksOf,
-            Inventory.DungeonMarks, _world.ClientMirror?.SelfId is > 0 and var self ? TameBond.MirrorKey(self) : "");
+            Inventory.DungeonMarks, _world.ClientMirror?.SelfId is > 0 and var self ? TameBond.MirrorKey(self) : "",
+            _world.LocalPlayer.Waypoints);
         var focus = new Vector2(eye.X, eye.Z);
         screen.Follow(focus);
         return new MapFrame(tracker, _mapPins.Pins, focus, screen);

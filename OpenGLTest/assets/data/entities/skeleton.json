@@ -1,5 +1,6 @@
 {
   "name": "Skeleton Archer",
+  "description": "A lanky archer of the battle towers.",
   "hitSfx": "skeleton_hit",
   "deathSfx": "skeleton_death",
   // The ranged half of the tower's skeletons (skeleton_warrior.json is the melee half): lanky and tall, a bow in

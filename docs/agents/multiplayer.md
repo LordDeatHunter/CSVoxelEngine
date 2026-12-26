@@ -272,7 +272,7 @@ lacks goes out as `WireIds.NotOnServer` (`ushort.MaxValue`, which the registry n
 table (`BlockTables.RequireAssigned`, `AllInRange` over a decoded chunk's `Storage.IdSpan`), and an id outside its
 content throws `InvalidDataException`, which disconnects with "The server sent bad data" instead of crashing.
 `NetFraming.ProtocolVersion` must match in both hellos. Messages: `ClientHello` (version, name), `ServerHello`
-(version, player id, world name, seed, day clock, spawn, the id name tables), `KeepAlive`, `ChatSend`/`ChatMessage` (kind, sender, text, optional link; `ChatMessageCodec`),
+(version, player id, world name, seed, day clock, spawn, the id name tables), `KeepAlive`, `ChatSend`/`ChatMessage` (kind, sender, text, optional link, optional waypoint; `ChatMessageCodec`), `WaypointShare` (below),
 `PlayerState` (eye, yaw, pitch, flags, the newest correction it acks, the ledge byte), `PlayerStatus` (the
 player's server-owned status, `PlayerStatusCodec`: the creative/flight flags the server actually
 granted, health, a dead flag, the knockback impulse and lift of the mob hits since the last
@@ -302,7 +302,9 @@ no frame: the petrified key is an ordinary drop thrown by an ordinary intent, an
 mirrored drops; `GardenWaterfallServerTests`. Version 197 adds five kinds, which changes the layout every client builds for
 itself, as does version 205, the planter and basin of the root channels, whose water runs on each side from the turns alone,
 `GardenPuzzles.UpdateMirror`), and version 208, the deal of keys and gates and the
-nooks that all solve the hidden wall). Version 206 adds no frame either: it changes how much each inventory tab holds, by which both
+nooks that all solve the hidden wall), and `DungeonReadout` (version 213: what the HUD's dungeon strip tells one player of
+the dungeon they are in, or that they are in none, `DungeonReadoutCodec`; `DungeonSessions` works it out per player a few times
+a second, since a client has no seed to find dungeons by, and sends it when it changed; `DungeonReadoutServerTests`). Version 206 adds no frame either: it changes how much each inventory tab holds, by which both
 sides judge a pickup and a craft (see "Pools, tabs and room" in `player-systems.md`). The intent protocol came with version 3: a client
 never writes a cell (the old raw `BlockEdit` is retired and refused), every intent carries a
 per-player sequence id, and `InventoryState` carries the id of the newest intent it reflects.
@@ -895,6 +897,9 @@ sent (the site tells). Giving and taking are the `Use` intent, not predicted; a 
 
 **Ledge holds (version 145).** `PlayerState` ends with the ledge byte (`LedgeClimb.ToWire`: 0 for none, else 1 plus the held wall's axis, a quarter turn each, times 63 plus the climb's progress in 62 steps), sent at once whenever the hold starts or ends (`ClientSession`), so the server knows it before any intent sent after the grab. The server takes the report as a claim only from a glove wearer who is not flying (`ServerPlayer.LedgeReport`, `LedgeClaimed`: the worn gear grants `ledge_climb`). `MovementRules.Judge(..., ledge:)` counts a claimed body as supported where the cells really make a ledge at its eye (`LedgeRules.HoldsBody`: on one of the four sides, a top edge with the hands' room above it lies within `NetContactSlack` of the body face, between the feet and the eye), so an honest hang is no hover and an honest climb spends no rise budget; a hold is no ground to jump from, though: a body supported only by the claim leaves it with a ground jump's apex already spent (`AirRiseBlocks`), so a modified client cannot chain unclimbable ledges up a wall a fresh jump at a time; once the feet are over the top the ordinary ground probe holds the body. A claim without the gloves, in the open, against a wall with no edge near the head, or rising past the top is judged like any other body. `StaleStateGravity` leaves a body that `HoldsLedge` where it is (a frozen client hangs on), and `ObserveAcceptedState` ends the fall only at a hang (`LedgeRules.HangsBody`: the top no further under the eye than a catch puts it), never for a body standing beside a step. While claimed, `IntentReplay` refuses the world intents that need a hand (`NeedsAHand`: break, place, use and its charge, throw, attack, cast, hammer, stump hit, reap, fish cast and reel, a charged shoot, a raised heavy blow), so a click sent before the grab or after the climb, when the byte is 0, is judged normally. `PlayerList` ends every entry with the claimed byte (0 when the claim does not stand); `RemotePlayer` poses the hang and climb from it, facing the wall it names (never guessed from the look) and `ClientMirror` plays the grip sound once when a hold starts in view (`TakeLedgeCatch`). `LedgeMovementRulesTests`, `GameServerTests.AGlovedClimberHangsAndClimbsUncorrectedAndTheWatcherSeesTheClimb`.
 
+**Field Guide (protocol 214).** The inventory snapshot carries the creatures its player hit (`InventoryData.Creatures`, entity
+file names) beside the known ids, noted on the server by `PlayerHealth.NoteStruck`; the client's pages and its "New ..." line
+read its mirror. The structure a book outlines in the world (`World.Ghost`) is never sent. `FieldGuideServerTests`.
 **Groups (protocol 99).** Players form groups on a server (`ServerSide/PlayerGroups`, saved as the world folder's
 `groups.json` by `ServerSide/GroupSessions`): anyone may create one, which gets a 6-character invite code
 (`PlayerGroups.CodeAlphabet`, no look-alike characters), and anyone who knows the code joins it; a player is in at most
@@ -1051,7 +1056,7 @@ reconcile. A mob mirror never jumps to a snapshot after its first: `Mob.NetworkS
 `Mob.SmoothMirror` (run by `AnimateMirror`) glides toward, the server's position carried on along its velocity
 (horizontal only for a walker, for at most `NetMirrorExtrapolateSeconds`), eased at `NetMirrorSmoothRate`, with the
 facing eased too and a snap past `NetMirrorSnapBlocks`; the sandworm dead-reckons its own head
-(`SmoothsMirror => false`). Drops are reconciled by network id the same way (`ClientMirror.ApplyNetworkDrops`,
+(`SmoothsMirror => false`) and lays its set pieces out from the point and yaw it is sent (`SandwormMirror`). Drops are reconciled by network id the same way (`ClientMirror.ApplyNetworkDrops`,
 `ItemDrop.MirrorSetState`/`AnimateMirror` ticked by `ClientMirror.AnimateMirrors`), so a drop keeps its spin clock
 instead of being rebuilt at age 0 every snapshot; primed TNT and falling blocks become **display-only mirrors**, and only in client mode
 (`ApplyNetworkMirrors`, so a singleplayer world can never acquire a cube its `Update` would tick
@@ -1059,8 +1064,9 @@ and detonate): a primed TNT is reconciled by id (`PrimedTnt.Mirror` / `MirrorSet
 strobe clock survives snapshots, the fuse clamped so a bad pair cannot divide the flash by zero),
 falling cubes likewise (`FallingBlock.MirrorSetState`, `FallingBlockManager.ReplaceMirrors`), each taking the
 snapshot's velocity too (protocol 105), and `WorldRenderer.Render` draws both through the usual
-`_tntManager.Primed`/`_falling.Falling` lists. A client never calls `TntManager.Update` or
-`FallingBlockManager.Update`, so a mirror never lands or detonates (the cells it leaves arrive as `BlockChanges`);
+`_tntManager.Primed`/`_falling.Drawn` lists. A client never calls `TntManager.Update` or
+`FallingBlockManager.Update`, so a mirror never lands or detonates (the cells it leaves arrive as `BlockChanges`, and
+`FallingBlockManager.ShowLanded` keeps a cube in a landed one's cell until the client's mesh holds the block);
 `UpdateClient` burns the TNT fuse down locally and moves both on by their own physics between snapshots
 (`TntManager.AnimateMirrors`, `FallingBlockManager.AnimateMirrors`; over an unloaded chunk a mirror holds still), so
 the flash keeps its pace and a cube glides instead of stepping at 10 Hz; a mirrored falling cube shoves the client's
@@ -1181,6 +1187,17 @@ the current view), so the two cannot drift. While the chat is open the cursor is
 (`GameplayInput.SyncChatCursor`, on the open/close edge; a close recaptures only when no death screen, panel or
 pause menu owns the cursor), a press in the input places its caret (`FieldPointer`) and a click on a link puts
 its command into the input without sending it (`ChatView.Suggest`).
+
+**Sharing a waypoint** (protocol 212). A waypoint is client-only data (see "Waypoints" in `player-systems.md`), so its share
+button sends it: `ClientSession.ShareWaypoint` sends `NetMessage.WaypointShare` (name, color index, block;
+`WaypointNetCodec`), and in singleplayer echoes the line locally. The server trusts none of it (`ServerChat.OnWaypointShare`):
+`WaypointShare.TryClean` cleans the name to printable ASCII and cuts it to length, and one with no name left, a color outside
+the palette or a block out of bounds is dropped, as is one from a player who has not joined. What passes is broadcast as the
+sender's own chat line, whose text says it all in words ("shared a waypoint: Home (120, 71, -45)", which is what the console
+and a log without cards show), and the `ChatMessage` ends with the waypoint itself. A client reading a waypoint that
+`TryClean` refuses drops the frame as malformed. `ChatLogLayout` gives such a line a card (`ChatLogCard`) under its heading,
+`ChatRenderer.WaypointAt` is the click's hit test, and taking one is the clicking client's own business: nothing goes back.
+`ChatMessageCodecTests`, `ChatLogLayoutTests`, `GameServerTests.ASharedWaypointReachesEveryClientCleanedAndAnImpossibleOneNobody`.
 
 **Commands** are trees declared with a builder (`OpenGLTest/src/Commands/`, GL-free, tested): `Cmd.Literal` starts a
 word and `Arg.*` an argument (a word from a list, an int range, a number, `x y z` coordinates with `~` relative to the

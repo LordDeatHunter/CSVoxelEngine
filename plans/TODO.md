@@ -203,7 +203,7 @@ each other, so an entry may be mandatory for every player.
   Blood moons, raids, meteors, wandering bosses, seasonal changes; drives `F-5` and gives the
   base a reason to be defended (`P-54`).
 - [ ] **`P-58` · Landmarks & navigation** — P3, S–M.
-  Rare named landmarks, obelisks, map fragments; feeds `U-17` waypoints and exploration goals.
+  Rare named landmarks, obelisks, map fragments; feeds waypoints and exploration goals.
 
 ### 2. Fun
 
@@ -274,7 +274,6 @@ each other, so an entry may be mandatory for every player.
 - [ ] **`U-13` · Spell wheel / magic hotbar** — P3, M. For `P-14`; the selection options live in `MAGIC.md` `MG-15`.
 - [ ] **`U-14` · Tech / research tree UI** — P3, L. For `P-46`, Factorio-style.
 - [ ] **`U-16` · Bestiary / codex** — P3, M. Mobs, blocks, recipes, lore as discoverable entries.
-- [ ] **`U-17` · Waypoints & compass markers** — P3, S–M. Feeds `P-58`, `P-50`.
 - [ ] **`U-18` · Storage / logistics UI** — P3, M. Chests, sorting, filters; for `P-31`.
 - [ ] **`U-19` · Dedicated station UIs** — P3, M. Furnace, anvil, kiln, casting, enchanting.
 - [ ] **`U-20` · Accessibility options** — P2, M.
@@ -342,7 +341,7 @@ each other, so an entry may be mandatory for every player.
   `tools/sfx-patches/`. Still open: **ambient mob voices** beyond the crow, boar, duck, camel and skeleton (through
   `WildlifeCallSet`: the scorchback's roll rumble, lunge impact and bask bellow, the fire salamander's hiss, the fire
   wisp's crackle, the firebolt's cast and impact), **fishing** (cast, bite, reel), a **felled tree's** crash,
-  **status effects** (gained, ticking, worn off), the **sandworm**, the **power machines'** running loops (the engine
+  **status effects** (gained, ticking, worn off), the **power machines'** running loops (the engine
   only plays one-shots), **lava** sizzle, a **respawn** cue, and **fire** crackle. The **clay pot and urn** (the cave
   breakables) knock with `hit_rock` until a pottery shatter group exists (a clip set and `"sfx"` on
   `blocks/clay_pot.json`/`clay_urn.json`). Note: audio decodes with NAudio.Core + NLayer and plays through

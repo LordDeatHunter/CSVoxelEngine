@@ -35,36 +35,42 @@ public static class ClientMapCache
         Path.Combine(root ?? DefaultRoot, FileNameFor(address, worldName, seed));
 
     /// <summary>The cached tiles at <paramref name="path"/>, or null when there is none or it cannot be read (warned).</summary>
-    public static IReadOnlyList<(MapLayer Layer, MapTile Tile)>? Read(string path)
+    public static IReadOnlyList<(MapLayer Layer, MapTile Tile)>? Read(string path) =>
+        ReadBytes(path) is { } bytes ? MapSaveCodec.TryParse(bytes) : null;
+
+    /// <summary>Writes <paramref name="tiles"/> to <paramref name="path"/> (<see cref="WriteBytes"/>).</summary>
+    public static void Write(string path, IReadOnlyList<(MapLayer Layer, MapTile Tile)> tiles) =>
+        WriteBytes(path, MapSaveCodec.ToBytes(tiles));
+
+    /// <summary>The bytes of a file kept for a server, or null when there is none or it cannot be read (warned).</summary>
+    internal static byte[]? ReadBytes(string path)
     {
-        byte[] bytes;
         try
         {
-            if (!File.Exists(path)) return null;
-            bytes = File.ReadAllBytes(path);
+            return File.Exists(path) ? File.ReadAllBytes(path) : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Log.Warn($"Server map cache: could not read {path} ({e.Message})");
+            Log.Warn($"Server cache: could not read {path} ({e.Message})");
             return null;
         }
-        return MapSaveCodec.TryParse(bytes);
     }
 
-    /// <summary>Writes <paramref name="tiles"/> to <paramref name="path"/> through a temporary file; a failure is warned
-    /// and keeps the previous file.</summary>
-    public static void Write(string path, IReadOnlyList<(MapLayer Layer, MapTile Tile)> tiles)
+    /// <summary>Writes a file kept for a server through a temporary file; a failure is warned and keeps the previous
+    /// file.</summary>
+    internal static void WriteBytes(string path, byte[] bytes)
     {
         var temp = path + ".tmp";
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllBytes(temp, MapSaveCodec.ToBytes(tiles));
+            File.WriteAllBytes(temp, bytes);
             File.Move(temp, path, overwrite: true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Log.Warn($"Server map cache: could not write {path} ({e.Message})");
+            Log.Warn($"Server cache: could not write {path} ({e.Message})");
         }
     }
+
 }

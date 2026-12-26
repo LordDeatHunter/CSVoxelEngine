@@ -82,6 +82,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ChopRow.cs               # the row of a wide trunk one chop shares its damage over: which blocks, dealing, taking it down
       Combat.cs                # GL-free punch rules: the forward cone (30° half-angle), whom a left click strikes (GatherTargets)
                                #   and entity damage, shared by the punch loop and the tests
+      SwingTarget.cs           # one mob a left click reaches: how far, and the very point struck
       DoorState.cs             # GL-free state byte of an openable block: facing in bits 0-1, the
                                #   open bit 2, a side-hinged block's hinge bit 3, the shape counts
       DoubleDoor.cs            # GL-free double-door rules: a door's latch side, its partner (same facing,
@@ -103,7 +104,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Placement.cs             # GL-free placement rules: which cell a right-click fills (a stack
                                #   flagged replaceableByPlacement, layered snow, is taken over in
                                #   place), what a placement may write over, and TryMount (a torch
-                               #   on a block's side becomes its wallBlock, facing the hit normal)
+                               #   on a block's side becomes its wallBlock, facing the hit normal; the look's facing or stage)
       RightClickAction.cs      # World component: the right-click chain (TryUseSelected: stations, the spell table,
                                #   a staff's cast, the item's use, placement; one overload hands back the outcome)
                                #   and the timed use charge
@@ -131,6 +132,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   half's partner cell and block, and the lower (main) half every half drops and picks as
       CraftingStations.cs      # GL-free: the crafting stations (a workbench) within reach of an eye and the upgrades each
                                #   carries, for Inventory.NearStations; the card's "at a Workbench with a saw" (Where)
+      Ghosts/                  # GhostCell (missing, done, wrong), MultiblockGhost: the structure a held book outlines in the world, GL-free
       Upgrades/                # a crafting station's upgrades (a saw, the King's Jaw on a workbench)
         StationUpgrades.cs     # GL-free: which upgrade an item sets, the last one set, the state with one set or taken off
         StationUpgradeInteraction.cs # BlockInteractions component: a right-click sets an upgrade on both halves, refuses
@@ -259,7 +261,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         BookScans.cs           # a world's scans (World.Scans): Begin/Complete over the rules, the local hold, item
                                #   studies, the offered moment, the learned cards
         BookSketches.cs        # the ink sketches by thing, built from captured icons
-        HeldBook.cs            # which items are the book and whether one is in the hand
+        HeldBook.cs            # which items are the codex, or either book, and whether one is in the hand
         InkSketch.cs           # an icon turned into ink tones and the order they are laid down (Reveal)
         LearnedToasts.cs       # the queue of learned-aspect cards, one at a time
         MomentProbe.cs         # what a moment's rule reads at an eye: sky, weather, depth, layer, place
@@ -406,11 +408,20 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       MapTile.cs               # one chunk column of one layer: 16x16 packed sRGB texels (alpha 0 unexplored) and heights
       MapTracker.cs            # the tiles of a client world: rescans a column on its chunks' remesh or when it comes in
                                #   range, nearest first a few a frame; the roof probe
+      Markers/                 # what the HUD compass points at, GL-free, namespace VoxelEngine.Map.Markers
+        CompassKind.cs, CompassKinds.cs # one kind of icon (key, label, sample pin); a pin's kind, and every kind for the panel
+        CompassMarker.cs, CompassMarkers.cs # one icon of the bar; the pick: the nearest of each kind shown, every player
+      Waypoints/               # the player's waypoints, GL-free, namespace VoxelEngine.Map.Waypoints
+        Waypoint.cs, WaypointAdd.cs # one waypoint; what came of adding one (added, known, full)
+        WaypointBook.cs        # a world's waypoints: create, take a shared one once, edit, delete, the one death waypoint, restore
+        WaypointPalette.cs     # the eight colors
+        WaypointShare.cs       # a waypoint as a chat line carries it, and TryClean, the bounds on one from anywhere else
     Networking/                # the GL-free multiplayer protocol and codecs both sides share
                                #   (see "Multiple players and chat"); the client and the server side below
       ArcanaStudyCodec.cs      # a player's study snapshot (ArcanaSaveData) and a spell rename on the wire
-      ChatMessageCodec.cs      # one ChatMessage frame (kind, sender, text, optional link), its one writer and reader;
-                               #   a link that does not fit its text is a malformed frame
+      ChatMessageCodec.cs      # one ChatMessage frame (kind, sender, text, optional link, optional waypoint), its one writer and
+                               #   reader; a link that does not fit its text or an impossible waypoint is a malformed frame
+      WaypointNetCodec.cs      # a shared waypoint's bytes, in WaypointShare and at the end of a ChatMessage
       ChunkNetCodec.cs         # the chunk payload (mode byte, then one id | id palette + index bytes | ushort per
                                #   cell, then the state; malformed -> InvalidDataException) and column terrain
                                #   (heights, water levels, corner climate), Deflate-compressed
@@ -447,6 +458,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   queued pickups one player is sent (near)
       PickupNoteCodec.cs       # the OwnPickups frame (what the player itself picked up or was given), bounds-checked
       GardenNetCodec.cs        # the GardenShow frame: what a Lost Garden's gates and keys do
+      DungeonReadoutCodec.cs   # the DungeonReadout frame: what the dungeon strip tells one player, bounds-checked
       SceneNetCodec.cs         # the Scene frame: the camera shots a player is taken to watch
       BlockFireCodec.cs        # the BlockFire frame (burning cells set with their clocks, or ended with the reason), bounds-checked
       BlockDamageCodec.cs      # the BlockDamage frame (mined cells: damage, bite face, the hit's share, natural wood), bounds-checked
@@ -556,6 +568,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the rows kept current, the rename, the trip judged, held and landed
         ChestFilterSessions.cs # the magnifying glass for each player: its term kept, the matching chests around it sent
         GardenPuzzleSessions.cs # the Lost Gardens' puzzles sent to each player at join and on every change
+        DungeonSessions.cs     # the dungeon strip for each player: read a few times a second, sent when it changed
         SignSessions.cs        # signs for each player: a writing judged, the texts sent at join and on every change
         StatueSessions.cs      # garden statues for each player: what changed about them, sent at join and on every change
         WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
@@ -587,6 +600,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         KingGroundMarks.cs     # GL-free: a Skeleton King's marks from its Windup and its live eruptions, cages and rains
         MagmaGroundMarks.cs    # GL-free: a Magma Elemental's marks and the ring where it will surface
         GardenGroundMarks.cs   # GL-free: a garden boss's marks, standing thorns in their own color
+        SandwormGroundMarks.cs # GL-free: a sandworm's set pieces, its scarabs' mounds and the pools of quicksand
         YetiShockRing.cs       # GL-free: the frost ring that runs out from a yeti's slam, the look of its impact
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
@@ -612,8 +626,6 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LeafParticleRenderer.cs  # the falling leaves as one back-to-front billboard draw
       LeafParticleSystem.cs    # falling leaves: ambient fall off any species' canopy near the camera + bursts where it was disturbed
       ParticleRing.cs          # a fixed-capacity, order-preserving particle store
-      SandwormEffectRules.cs   # GL-free numbers of the worm's sand and earthquake: chips and speed by closeness, the quake by distance
-      SandwormEffects.cs       # the worm's cosmetic show: thump rumble, surfacing sand, breach boom, dive splash, dash dust, quake
       SliceTrail.cs            # GL-free ring of blade-tip samples in the swinging player's owner frame, plus a live head
       SliceTrailGlow.cs        # GL-free twin of slice-trail-fragment.glsl: the soft body, the white core, the streak lanes
       SliceTrailRenderer.cs    # the additive ribbon draw of one SliceTrail (slice-trail-*.glsl)
@@ -647,8 +659,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         VolcanoBossEffects.cs  # the Magma Elemental's show: a burst, jolt and sound per struck mark and clip cue, its lava stirs, glide sparks, boulder chips
         GardenBossEffects.cs   # the garden bosses' show: ceiling dust, wave chips, a burst, jolt and sound per struck mark and cue
         EntEffects.cs          # the forest ents' show: a sleeper's creak, waking in soil and leaves, a burst, jolt and sound per mark and cue
-      Heave/                   # the Skeleton King's slam heaving the ground (never on a server)
-        GroundHeave.cs         # GL-free: ground round a strike pops up in a ripple, a rise burst spikes, a wind-up trembles; no write
+      Sandworms/               # the sandworm's show (never on a server)
+        SandwormEffects.cs     # by phase: the running mound and quake, churned sand, bursts, dust, roars, the falling-in death, and its sounds
+        SandwormEffectRules.cs # GL-free numbers: chips and speed by closeness, the mound by depth, the quake by distance
+        SandSpray.cs           # sand chips thrown up off the ground: a burst, or a churn at a rate
+      Heave/                   # ground blocks raised by a boss (never on a server)
+        GroundHeave.cs         # GL-free: ground round a strike pops up in a ripple, a rise burst spikes, a wind-up trembles, a mound runs over a sandworm; no write
         GroundWave.cs          # GL-free: a garden boss's shockwave as a ring of raised blocks, its crest at the strike radius
         HeavedBlock.cs         # one heaving block: its cell center, block, biome tint, start, height, seconds, tremble flag, wave
     Platform/                  # Silk.NET window and input setup
@@ -1039,13 +1055,21 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         AspectIconTextures.cs  # the aspect icons as UI textures, by aspect id
         BookHudRenderer.cs     # the Codex Arcana's HUD: prompt and fill bar, moment hint, learned card, the look label's
                                #   aspects line
-        BookMenuRenderer.cs    # draws the Codex Arcana's menu (BookMenuView at BookMenuLayout): aspects, study, spells
+        Book/                  # the books' pages (namespace VoxelEngine.Rendering.Overlays.Book)
+          BookCovers.cs        # a book's cover colors and the tabs cut from them
+          BookPageKit.cs       # ink, headings, wrapped text and buttons, shared by every page
+          GuidePageRenderer.cs # the guide's section tabs, list and counts, and which right page to draw
+          GuideEntryRenderer.cs # a block's, item's or creature's page: picture, lines, stat bars, aspects
+          GuidePlanRenderer.cs # a multiblock's plan: materials, one layer, the slider
+          GhostPass.cs         # the outlined structure's cells in the world, after the translucent pass
+        BookMenuRenderer.cs    # draws the open book (BookMenuView at BookMenuLayout): aspects, study, spells, the guide's pages
         IconCapture.cs         # renders one item, block or mob icon into pixels inside a UI pass (32x32, or DevStudio's portraits)
         BlockFireRenderer.cs   # draws every burning block as one batch (char on its faces, flame sheets off them) from each
                                #   cell's own mesh, re-meshed a few cells a frame; two draws however many burn
         BillboardPasses.cs     # the world-space billboard draws: healthbars, damage numbers, notice pips and the
                                #   leaf, fire and bubble particles and the slice trails (RenderSliceTrails)
-        Garden/GardenStripRenderer.cs # the Lost Garden strip: the floor, its keys, a leaf per room, a key flying to it
+        Dungeons/DungeonStripRenderer.cs # the strip of the dungeon the player is in: panel, emblem, pieces that crack, keys
+                               #   flying to it
         ChatRenderer.cs        # the chat HUD: draws the log from ChatLogLayout (link runs colored and underlined) and the
                                #   input line; LinkCommandAt, the click hit-test over the same layout
         CraftCardRenderer.cs   # the crafting page's card (bevel card, sunken ingredient boxes, steppers, CRAFT) and its
@@ -1089,6 +1113,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   to 0 right after; Ui.LiquidBars
           InputFieldRenderer.cs # the one-line text field (sunken bevel, body font, placeholder, selection, blinking caret,
                                 #   scrolled to the caret) and its caret hit-test; Ui.InputFields
+          IconButtonRenderer.cs # small square buttons with a flat glyph (ButtonIcon) and a tooltip; Ui.IconButtons
+          SearchListRenderer.cs # a searched, scrolled list (search field, well, clipped rows drawn by the page); Ui.SearchLists
           TextBlockRenderer.cs # wrapped text fitted to a box by TextBlock's rule (wrap, shrink, cut last), cached; Ui.TextBlocks
           FontScope.cs         # what UIRenderer.UseFont returns: disposing it puts the previous font back
         Climate/               # the climate's overlays (namespace VoxelEngine.Rendering.Overlays.Climate)
@@ -1127,7 +1153,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the rest pose through the UI shader, built per kind on first use (UIRenderer.EntityIcons)
         GroupRenderer.cs       # the GROUP button and the group card over the quest book and the map screen
         MapRenderer.cs         # the top-right minimap (square scissored or round via uClipCircle, pins held to the rim) and
-                               #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons); owns the pin sprites
+                               #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons)
+        Navigation/            # finding the way (namespace VoxelEngine.Rendering.Overlays.Navigation)
+          MapIconTextures.cs   # the map's icons (ui/map/<sprite>.png, loaded on first use) and how a pin draws with them
+          CompassPanelRenderer.cs # the compass's panel of icon switches (CompassPanelView at CompassPanelLayout)
+          WaypointRenderer.cs  # the waypoint popup and list over the map screen (WaypointView at WaypointLayout)
         MapRegionTextures.cs   # one single-slice RGBA8 array texture (a view into blocks of 64 made ahead) per 8x8 chunk-column region of a layer's picture (the current one's patched per rescanned tile)
         QuestBookRenderer.cs   # the [P] quest book (grid, edges, node frames, icons and gateway signs, the page list, the details panel) and the quest toast card;
                                #   owns the node textures; DrawGraph (backdrop, grid, edges, nodes) is shared with

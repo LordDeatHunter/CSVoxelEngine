@@ -8,10 +8,10 @@ public static class WaystoneText
 {
     public const string DiscoveredLine = "has been discovered";
     public const string RenameTitle = "Rename waystone";
+    public const string RenameTip = "Rename";
     public const string RenameHint = "Enter saves, Esc cancels";
     public const string SearchPlaceholder = "Search waystones";
     public const string NoneFound = "No waystones found yet";
-    public const string NothingMatches = "Nothing matches";
     public const string Here = "here";
     public const string Lost = "lost";
     public const string TripRefused = "The waystone refused the trip";

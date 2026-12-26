@@ -12,5 +12,6 @@
   "cover": [6, 12],
   "shaftWall": "oak_planks",
   "shaftRope": "rope",
-  "linkOutposts": 0.4
+  "linkOutposts": 0.4,
+  "banner": { "title": "Collapsed Mineshaft", "icon": "collapsed_mineshaft", "color": [214, 160, 92] }
 }

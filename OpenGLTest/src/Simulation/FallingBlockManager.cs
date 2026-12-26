@@ -17,10 +17,18 @@ public class FallingBlockManager
     private readonly List<FallingBlock> _falling = [];
     private readonly List<FallingBlockLanding> _landings = [];
     private readonly FallingCascade _cascade;
+    private readonly FallingCubeShow _show = new();
 
     public FallingBlockManager() => _cascade = new FallingCascade(this);
 
     public IReadOnlyList<FallingBlock> Falling => _falling;
+
+    /// <summary>The collapse under way, for tests.</summary>
+    internal FallingCascade Cascade => _cascade;
+
+    /// <summary>The cubes to draw: the live ones the chunk meshes have let go of, and the landed ones they have not taken
+    /// in yet (<see cref="FallingCubeShow"/>).</summary>
+    public IReadOnlyList<FallingBlock> Drawn => _show.Drawn;
 
     /// <summary>
     /// Pops the support-fragile blocks an emptied cell (x, y, z) was holding up; the world wires it to
@@ -60,16 +68,16 @@ public class FallingBlockManager
         return block;
     }
 
+    /// <summary>Resumes a cube a save held mid-fall (<see cref="Saves.InFlightSaves"/>): it falls and lands like any
+    /// other.</summary>
+    internal void AddRestored(FallingBlock cube) => _falling.Add(cube);
+
     /// <summary>
     /// A multiplayer client replaces its cubes with the server's mirrors (each kept by network id and set to the
     /// server's snapshot). Only a client calls this, and it never calls <see cref="Update"/>, so a mirror never lands
     /// here; <see cref="AnimateMirrors"/> moves it on between snapshots, it is drawn, it shoves the client's player and
     /// it still blocks a placement into its cell (<see cref="OverlapsAny"/>).
     /// </summary>
-    /// <summary>Resumes a cube a save held mid-fall (<see cref="Saves.InFlightSaves"/>): it falls and lands like any
-    /// other.</summary>
-    internal void AddRestored(FallingBlock cube) => _falling.Add(cube);
-
     internal void ReplaceMirrors(IEnumerable<FallingBlock> mirrors)
     {
         _falling.Clear();
@@ -86,13 +94,22 @@ public class FallingBlockManager
             var (x, y, z) = block.Position.BlockCell();
             if (chunks.ChunkAt(x, y, z) != null) block.Update(deltaTime, chunks);
         }
+        _show.Refresh(deltaTime, _falling);
     }
 
+    /// <summary>A client's cell update wrote a mirrored cube of <paramref name="blockId"/> back at
+    /// <paramref name="cell"/>: a stand-in is drawn there until the chunk's mesh holds the block, as for a cube that lands
+    /// in this world.</summary>
+    internal void ShowLanded(Chunk chunk, Vector3 cell, ushort blockId) =>
+        _show.Land(new FallingBlock(cell + new Vector3(0.5f), blockId), chunk, cell);
+
     /// <summary>
-    /// Moves every live cube and writes the rested ones back as blocks.
+    /// Moves every live cube and writes the rested ones back as blocks. The chunks this edits rebuild on the mesh workers,
+    /// once each for the whole frame (<see cref="ChunkManager.DeferRemesh"/>), never here.
     /// </summary>
     public void Update(float deltaTime, ChunkManager chunks, DropManager drops, FluidManager fluids)
     {
+        using var edits = chunks.DeferRemesh();
         _landings.Clear();
         // Ascending, because a toppled column is stored bottom-up: the lowest cube is written
         // back as a block before the one above it moves for this frame, so each cube lands on
@@ -123,6 +140,7 @@ public class FallingBlockManager
         }
 
         _cascade.Update(deltaTime, chunks, fluids);
+        _show.Refresh(deltaTime, _falling);
     }
 
     /// <summary>
@@ -132,6 +150,7 @@ public class FallingBlockManager
     /// </summary>
     public void Disturb(ChunkManager chunks, FluidManager fluids, int x, int y, int z)
     {
+        using var edits = chunks.DeferRemesh();
         TryTopple(chunks, fluids, x, y, z);
         TryTopple(chunks, fluids, x, y + 1, z);
         _cascade.WakeAround(chunks, x, y, z);
@@ -154,6 +173,7 @@ public class FallingBlockManager
         if (!chunks.TryGetCell(x, y - 1, z, out var below, out _) || BlockType.IsSolid(below))
             return false;
 
+        using var edits = chunks.DeferRemesh();
         List<FallingBlock>? batch = null;
         var cy = y;
         while (true)
@@ -172,7 +192,9 @@ public class FallingBlockManager
             if (!chunk.RemoveBlockAt(cell, chunks)) break;
 
             batch ??= [];
-            batch.Add(Spawn(cell, curId));
+            var cube = Spawn(cell, curId);
+            batch.Add(cube);
+            _show.Leave(cube, chunk);
 
             // Water beside or above the freed cell pours into it on the next fluid tick
             fluids.ScheduleAround(cell);
@@ -203,6 +225,7 @@ public class FallingBlockManager
     /// </summary>
     public void CheckColumn(ChunkManager chunks, FluidManager fluids, int x, int z, int yMin, int yMax)
     {
+        using var edits = chunks.DeferRemesh();
         for (var y = yMin; y <= yMax; y++)
             Disturb(chunks, fluids, x, y, z);
     }
@@ -236,6 +259,7 @@ public class FallingBlockManager
         if (chunk.PlaceBlockAt(cell, block.BlockId, chunks))
         {
             _landings.Add(new FallingBlockLanding(cell, block.BlockId, block.FallBlocks, block.IsSubmerged));
+            _show.Land(block, chunk, cell);
             fluids.ScheduleAround(cell);
         }
         else

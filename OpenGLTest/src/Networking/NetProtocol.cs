@@ -202,6 +202,12 @@ public enum NetMessage : byte
     /// <summary>Server to one client: its player watches these shots from now on, spared from all harm, or is back from them
     /// (<see cref="SceneNetCodec"/>).</summary>
     Scene = 115,
+    /// <summary>Client to server: a waypoint to share in the chat (<see cref="WaypointNetCodec"/>). Everyone gets it at the
+    /// end of a <see cref="ChatMessage"/>.</summary>
+    WaypointShare = 120,
+    /// <summary>Server to one client: what the HUD's dungeon strip tells its player about the dungeon they are in, or that
+    /// they are in none (<see cref="DungeonReadoutCodec"/>), whenever that changes.</summary>
+    DungeonReadout = 121,
 }
 
 /// <summary>
@@ -766,8 +772,19 @@ public static class NetFraming
     /// 210: a Lost Garden's floor has as many keys as key gates, its waterfall hides a key instead of opening a gate, and
     /// any of its hidden walls solves the puzzle that asks for one. No frame changed, but a client lays the rooms, keys, gates
     /// and nooks out itself, so an older one would show others than its server's.
-    /// 211: a dead player's status ends with its death line, which its death screen shows.</summary>
-    public const int ProtocolVersion = 211;
+    /// 211: a dead player's status ends with its death line, which its death screen shows.
+    /// 212: waypoints shared in the chat, <see cref="NetMessage.WaypointShare"/>, and each
+    /// <see cref="NetMessage.ChatMessage"/> ends with whether it carries one and the waypoint
+    /// (<see cref="WaypointNetCodec"/>); an older peer would misread every chat line.
+    /// 213: the dungeon a player is in, <see cref="NetMessage.DungeonReadout"/>, for the strip on their HUD.
+    /// 214: the Field Guide. The inventory snapshot carries the creature kinds the player has hit
+    /// (<c>InventoryData.Creatures</c>), which the server judges; an older client would never list one.
+    /// 215: a <see cref="NetEntityKind.SandwormTarget"/> entry carries the yaw its worm's set piece is laid out by (a ridge's
+    /// line, a ring's gap) and comes with a ridge too, and the worm's item field the segment its last blow
+    /// struck; an older client would lay the pieces out by the head's own heading. The worm's call, leap, quicksand and coil phases, and
+    /// <see cref="NetEntityKind.Quicksand"/>, a pool one of its globs left; an older client would show a worm at rest and
+    /// be slowed by nothing it sees.</summary>
+    public const int ProtocolVersion = 215;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

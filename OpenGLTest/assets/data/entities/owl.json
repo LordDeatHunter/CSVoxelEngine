@@ -1,5 +1,6 @@
 {
   "name": "Owl",
+  "description": "Perches in the crowns of the taiga with glowing eyes. It never fights.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The owl of the taiga: it perches in the crowns and flies off from whoever comes near, never fighting (Bird,

@@ -1,5 +1,6 @@
 {
   "name": "Sky Jellyfish",
+  "description": "A cloud-white giant that drifts among the sky islands and harms nobody. Its bell is a soft place to land.",
   "landedOnSfx": "jelly_bounce",
   "hitSfx": "fish_hit",
   "deathSfx": "fish_hit",

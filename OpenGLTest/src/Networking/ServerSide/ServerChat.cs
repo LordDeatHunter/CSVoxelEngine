@@ -4,7 +4,7 @@ using VoxelEngine.UI.Hud;
 
 namespace VoxelEngine.Networking.ServerSide;
 
-/// <summary>Chat on the server: relays a player's line to everyone, runs a command line for its sender on the shared command trees (<see cref="GameCommands"/>) and sends the server's system lines. Main thread only.</summary>
+/// <summary>Chat on the server: relays a player's line or shared waypoint to everyone, runs a command line for its sender on the shared command trees (<see cref="GameCommands"/>) and sends the server's system lines. Main thread only.</summary>
 internal sealed class ServerChat
 {
     private readonly ServerState _state;
@@ -37,6 +37,15 @@ internal sealed class ServerChat
         }
         BroadcastChat(ChatKind.Player, client.Name, text);
         Log.WriteLine($"chat: <{client.Name}> {text}");
+    }
+
+    /// <summary>A player shares a waypoint: everyone gets it as a chat line of theirs, cleaned (its name printable and cut to
+    /// length); one that names none (an unknown color, a block out of bounds) is dropped.</summary>
+    internal void OnWaypointShare(ClientConnection client, PacketReader reader)
+    {
+        if (!WaypointNetCodec.TryRead(reader, out var waypoint)) return;
+        Broadcast(new ChatMessage(ChatKind.Player, client.Name, waypoint.ChatText, Waypoint: waypoint));
+        Log.WriteLine($"chat: <{client.Name}> {waypoint.ChatText}");
     }
 
     /// <summary>
@@ -89,10 +98,12 @@ internal sealed class ServerChat
         client.Send(writer.ToArray());
     }
 
-    private void BroadcastChat(ChatKind kind, string sender, string text)
+    private void BroadcastChat(ChatKind kind, string sender, string text) => Broadcast(new ChatMessage(kind, sender, text));
+
+    private void Broadcast(in ChatMessage message)
     {
         using var writer = new PacketWriter(NetMessage.ChatMessage);
-        ChatMessageCodec.Write(writer, new ChatMessage(kind, sender, text));
+        ChatMessageCodec.Write(writer, message);
         _state.Broadcast(writer.ToArray());
     }
 

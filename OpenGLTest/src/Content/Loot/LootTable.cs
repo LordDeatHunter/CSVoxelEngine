@@ -42,6 +42,24 @@ public sealed class LootTable
                 yield return entry;
     }
 
+    /// <summary>Every id some roll of the table can yield, nested tables included, each once.</summary>
+    public IReadOnlySet<ushort> PossibleItems()
+    {
+        var ids = new HashSet<ushort>();
+        CollectItems(ids, 0);
+        return ids;
+    }
+
+    private void CollectItems(HashSet<ushort> into, int depth)
+    {
+        if (depth > MaxNesting) return;
+        foreach (var entry in AllEntries())
+        {
+            if (entry.Nested != null) entry.Nested.CollectItems(into, depth + 1);
+            else if (!entry.IsEmpty) into.Add(entry.Item);
+        }
+    }
+
     /// <summary>Rolls every pool and appends the produced ids to <paramref name="into"/>.</summary>
     public void Roll(LootContext context, List<ushort> into) => Roll(context, into, Random.Shared);
 

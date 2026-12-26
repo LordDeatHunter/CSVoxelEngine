@@ -5,7 +5,8 @@ The mob base, shared mob rules, the slime and the goblin.
 ## Entities
 
 Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` gives a display
-`name`, an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
+`name`, a `description` and an optional `lore` for its page in the Field Guide and the Codex Arcana (every kind a player
+can hit needs a description, `GuideCatalogTests`), an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
 and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `fireProof`
 (`EntityType.FireProof`: fire of any kind does nothing to it, see "Fire and water" below; it implies `burning` in `immune` and `lavaProof`; every creature of hell or made of fire sets it), an optional `lavaProof`
 (`EntityType.LavaProof`: lava alone never burns it; the training dummy), an optional `thornProof` (`EntityType.ThornProof`: a block whose `contactDamage` has `hurtsMobs`, i.e. thorns, neither hurts it nor gives it its effect; every Lost Garden mob and boss sets it), an optional `weakTo` list of status effects that bite it `MobConfig.WeaknessDamageFactor` times as hard (`EntityType.WeakTo`, read by `Mob`'s effect tick; names checked against the loaded effects like `immune`; the mummy's and the pharaoh's `burning`; the magmaborn's `soaked`, which makes water itself hurt it), an optional `toolDamage` map of item tag to factor on every blow dealt with such an item (`EntityType.ToolFactor`, applied in `MobStrikes.StrikeMob`; tags checked against the loaded tags; with `toolSfx`, the sound of a favored blow; the forest ent's `axe` 2), an optional `foliage` (`EntityType.Foliage`, `FoliagePaint`: `paint`, the sRGB green its skin's leaves are painted in, and `parts`, the model groups that are all leaves, drawn in the foliage tint of the column the mob stands in; refused on `variants`; the forest ent's), an optional `arrowProof` (`EntityType.ArrowProof`: a bow's plain arrow glances off unhurt, `ThrowAction.GlancesOff`) and `effectProof` (`EntityType.EffectProof`: a spell led by an effect in `immune` does no damage either, `Mob.ShrugsOff`; both the woken statue's), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `fixture` (`EntityType.Fixture`, `Mob.IsFixture`: a thing players set up that only counts as a mob to be hit, see "Training dummy"), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
@@ -114,6 +115,13 @@ singleplayer, every connected player on a server), chase the nearest non-immune 
 round-robin over them under the global caps and despawn by the distance to the nearest (see "Mobs
 follow real players" under "Multiple players and chat"); the `Update(..., Camera)` overloads wrap
 the camera as a one-target list.
+
+**Bodies of many parts** (the sandworm's segments, the centipede's joints) override virtual hooks of `Mob` that all default to the
+one box: `OverlapsBox` (projectiles and spell bolts), `RayMeetsBody` (what the crosshair rests on), `AimPointFrom` (the point a
+line of sight from the striker runs to, null while there is nothing to hit), `AimPoints` (every point a left click may land on, the one the
+player most likely means first; `Combat.GatherTargets` picks the first in reach and sight and hands it on as a `SwingTarget`),
+`ScaleBlow` (what a blow at that very point is worth; `ScaleDamage` when the point does not matter), and `PartAt`, `StruckPart` and
+`FootingAt` (where the blood, the sound, the number and the bar of the part struck go).
 
 **The regional danger ladder** (`Entities/RegionDanger.cs`, `ChampionTrait`, `MobConfig.Region*`/`Champion*`,
 PR-12) makes the surface's goblins, slimes and wild animals tougher where a player goes later. A
@@ -946,7 +954,8 @@ body it touches takes `ChargeDamage` and is thrown back `ChargeKnockback` and up
 nobody, runs out or stalls on a wall leaves it **winded** (`daze`, hits count `WindedDamageFactor`). In reach it
 **snaps** (`snap` clip's `impact`, `SnapDamage`, `SnapCooldownSeconds`). **The shell**: a hit from within
 `ShellHalfAngleDegrees` of its facing counts only `ShellFrontShare` (`ShellCovers`, `ScaleDamage`); from behind or the
-side, from below its feet or while it is winded it takes the hit in full. It drops bones (no shell item: no recipe has a
+side, from below its feet or while it is winded it takes the hit in full. One a sandworm called (`IsSummoned`,
+`WildlifeManager.SummonScarab`) hunts by day too, drops nothing, is never saved and digs in again (`Dismiss`) with its worm. It drops bones (no shell item: no recipe has a
 place for one yet). `ZoneLadderTests` holds it in the desert surface zone's band by its snap. A mirror shows the tell,
 the charge's run and the burrow from the counted actions and its moving body.
 

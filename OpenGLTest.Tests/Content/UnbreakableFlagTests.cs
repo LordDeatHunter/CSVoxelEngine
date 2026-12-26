@@ -20,6 +20,8 @@ public sealed class UnbreakableFlagTests
         "fluid",
         "falls",
         "needs-support",
+        "needs-support-flow-resistant",
+        "site-locked-needs-support",
         "replaceable-by-placement",
         "flammable",
         "melts",
@@ -35,6 +37,8 @@ public sealed class UnbreakableFlagTests
         "fluid" => new BlockDefinition { Unbreakable = true, Fluid = true },
         "falls" => new BlockDefinition { Unbreakable = true, Falls = true },
         "needs-support" => new BlockDefinition { Unbreakable = true, NeedsSupport = true },
+        "needs-support-flow-resistant" => new BlockDefinition { Unbreakable = true, NeedsSupport = true, FlowResistant = true },
+        "site-locked-needs-support" => new BlockDefinition { SiteLocked = true, NeedsSupport = true },
         "replaceable-by-placement" => new BlockDefinition { Unbreakable = true, ReplaceableByPlacement = true },
         "flammable" => new BlockDefinition { Unbreakable = true, Flammable = true },
         "melts" => new BlockDefinition { Unbreakable = true, MeltsTo = "water" },
@@ -72,6 +76,8 @@ public sealed class UnbreakableFlagTests
     {
         Validate(new BlockDefinition { Unbreakable = true }, "brick.json");
         Validate(new BlockDefinition { Fluid = true }, "water.json");
+        // The support pops ask the site's lock, and no flow washes a flow-resistant plant away
+        Validate(new BlockDefinition { SiteLocked = true, NeedsSupport = true, FlowResistant = true }, "clover.json");
         Validate(new BlockDefinition { Unbreakable = false, Fluid = true, Flammable = true }, "odd.json");
     }
 

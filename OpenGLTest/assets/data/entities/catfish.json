@@ -1,5 +1,6 @@
 {
   "name": "Catfish",
+  "description": "A large, slow, whiskered fish that keeps alone near the bottom of warm lakes, rivers and swamps.",
   "hitSfx": "fish_hit",
   "deathSfx": "fish_hit",
   // A large, slow, whiskered fish that keeps alone near the bottom of the warm land's lakes, rivers, swamps and

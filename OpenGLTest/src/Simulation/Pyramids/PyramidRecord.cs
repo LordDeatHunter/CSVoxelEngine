@@ -29,6 +29,13 @@ public sealed class PyramidRecord
     /// <summary>The sarcophagi (indices into <see cref="PyramidFeatures.Sarcophagi"/>) whose mummy has risen.</summary>
     public HashSet<int> Risen { get; } = [];
 
+    /// <summary>Which of <see cref="Risen"/> a save brought back: which living mummy is whose is not saved, so these have
+    /// none in <see cref="Mummies"/>.</summary>
+    internal HashSet<int> RisenBeforeLoad { get; } = [];
+
+    /// <summary>The mummies that rose since the world was opened, living or not, by the sarcophagus each rose from.</summary>
+    internal Dictionary<Mummy, int> Mummies { get; } = [];
+
     /// <summary>The rooms (indices) whose one-shot trap has gone off.</summary>
     public HashSet<int> Sprung { get; } = [];
 

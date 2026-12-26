@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Map.Waypoints;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
@@ -18,8 +19,10 @@ public enum ChatKind
 }
 
 /// <summary>One line in the chat log: who sent it, its text and, optionally, a clickable span of that text whose click
-/// suggests a command (<see cref="ChatLink"/>; the server's <c>/locate</c> answers with one).</summary>
-public readonly record struct ChatMessage(ChatKind Kind, string Sender, string Text, ChatLink? Link = null);
+/// suggests a command (<see cref="ChatLink"/>; the server's <c>/locate</c> answers with one), or a waypoint a player
+/// shared, which the log shows as a card (its text names the waypoint too).</summary>
+public readonly record struct ChatMessage(ChatKind Kind, string Sender, string Text, ChatLink? Link = null,
+    WaypointShare? Waypoint = null);
 
 /// <summary>
 /// GL-free state of the universal chat, shared by singleplayer and multiplayer: a bounded log of
@@ -120,9 +123,9 @@ public sealed class ChatView
 
     /// <summary>Appends a line, dropping the oldest once the log is full. A <paramref name="link"/> that does not fit the
     /// text (<see cref="ChatLink.FitsIn"/>) is dropped, so every stored span is safe to draw and hit-test.</summary>
-    public void AddMessage(ChatKind kind, string sender, string text, ChatLink? link = null)
+    public void AddMessage(ChatKind kind, string sender, string text, ChatLink? link = null, WaypointShare? waypoint = null)
     {
-        _messages.Add(new ChatMessage(kind, sender, text, link is { } l && l.FitsIn(text) ? l : null));
+        _messages.Add(new ChatMessage(kind, sender, text, link is { } l && l.FitsIn(text) ? l : null, waypoint));
         _arrived.Add(_clock);
         if (_messages.Count > MaxMessages)
         {
@@ -197,6 +200,15 @@ public static class ChatLayout
     public const int VisibleMessages = 10;
     public const float InputHeight = 40f;
     public const float InputWidth = 560f;
+
+    /// <summary>Lines a shared waypoint's card takes, under the line that says who shared it.</summary>
+    public const int CardLines = 2;
+    public const float CardWidth = 460f;
+
+    /// <summary>The card whose lowest line sits <paramref name="fromBottom"/> lines up.</summary>
+    public static UiRect Card(Vector2 screen, bool inputOpen, int fromBottom) =>
+        UiRect.FromTopLeft(new Vector2(Left, LineTop(screen, inputOpen, fromBottom + CardLines - 1)),
+            new Vector2(CardWidth, CardLines * LineHeight - 2f));
 
     /// <summary>Baseline the newest log line sits on, just above the hotbar (or the input when open).</summary>
     public static float LogBottom(Vector2 screen, bool inputOpen) =>

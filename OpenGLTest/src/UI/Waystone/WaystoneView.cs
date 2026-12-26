@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.Waystone;
 
@@ -21,7 +22,7 @@ public sealed class WaystoneView
     private string _rowsQuery = "";
     private (int X, int Y, int Z) _rowsCell;
     private DiscoveredWaystones? _rowsFor;
-    // The page RENAME was clicked on, which the dialog steps back to
+    // The page the pencil was clicked on, which the dialog steps back to
     private WaystonePage _renameFrom = WaystonePage.Discovered;
 
     /// <summary>Which page is up.</summary>
@@ -42,14 +43,8 @@ public sealed class WaystoneView
     /// <summary>The rename dialog's text field, capped at <see cref="WaystoneNames.MaxLength"/>.</summary>
     public TextFieldState RenameField { get; } = new(WaystoneNames.MaxLength);
 
-    /// <summary>The teleport list's search field: it filters the rows by name.</summary>
-    public SearchFieldState Search { get; } = new();
-
-    /// <summary>Whether the search field has the keyboard (a click on it gives it, Escape takes it back).</summary>
-    public bool SearchFocused { get; set; }
-
-    /// <summary>Canvas pixels the list is scrolled by; the draw and the hit-test clamp on read.</summary>
-    public float ScrollOffset { get; set; }
+    /// <summary>The teleport list's search field, which filters the rows by name, and its scroll.</summary>
+    public SearchListState Listing { get; } = new();
 
     /// <summary>The screen's open and close easing, stepped by the UI pass.</summary>
     public PanelTransition Transition { get; } = new();
@@ -64,7 +59,7 @@ public sealed class WaystoneView
     public System.Numerics.Vector2? Hover { get; set; }
 
     /// <summary>Whether a text field owns the keyboard: the rename dialog always, the list while its search is focused.</summary>
-    public bool HasFocusedField => Page == WaystonePage.Rename || (Page == WaystonePage.List && SearchFocused);
+    public bool HasFocusedField => Page == WaystonePage.Rename || (Page == WaystonePage.List && Listing.SearchFocused);
 
     /// <summary>Whether the rename field holds a name a waystone would keep (<see cref="WaystoneNames.TrySanitize"/>).</summary>
     public bool CanSubmitRename => WaystoneNames.TrySanitize(RenameField.Text, out _);
@@ -90,13 +85,13 @@ public sealed class WaystoneView
             Page = WaystonePage.List;
     }
 
-    /// <summary>RENAME on the discovery popup or the teleport list: the dialog opens holding the current name, all of it
+    /// <summary>The pencil on the discovery popup or the teleport list: the dialog opens holding the current name, all of it
     /// selected. Refused (false) unless one of the two is up and this player may rename.</summary>
     public bool BeginRename()
     {
         if (Page is not (WaystonePage.Discovered or WaystonePage.List) || !CanRename) return false;
         _renameFrom = Page;
-        SearchFocused = false;
+        Listing.SearchFocused = false;
         RenameField.Set(Name);
         RenameField.SelectAll();
         Page = WaystonePage.Rename;
@@ -123,8 +118,8 @@ public sealed class WaystoneView
             case WaystonePage.Rename:
                 Page = _renameFrom;
                 break;
-            case WaystonePage.List when SearchFocused:
-                SearchFocused = false;
+            case WaystonePage.List when Listing.SearchFocused:
+                Listing.SearchFocused = false;
                 break;
             default:
                 Close();
@@ -137,9 +132,7 @@ public sealed class WaystoneView
     {
         Page = WaystonePage.Closed;
         RenameField.Clear();
-        Search.Clear();
-        SearchFocused = false;
-        ScrollOffset = 0f;
+        Listing.Reset();
         _rowsFor = null;
     }
 
@@ -158,7 +151,7 @@ public sealed class WaystoneView
     public IReadOnlyList<WaystoneRow> Rows(DiscoveredWaystones discovered, int registryVersion,
         Func<int, int, int, WaystoneRecord?> record, Func<int, int, int, WaystoneRealm> realm)
     {
-        var query = Search.Query;
+        var query = Listing.Search.Query;
         if (ReferenceEquals(_rowsFor, discovered) && _rowsDiscovered == discovered.Version
             && _rowsRegistry == registryVersion && _rowsQuery == query && _rowsCell == Cell)
             return _rows;

@@ -10,6 +10,7 @@ using VoxelEngine.Effects.Sky;
 using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Map.Waypoints;
 using VoxelEngine.Particles;
 using VoxelEngine.Player.Climate;
 using VoxelEngine.Player.Dodge;
@@ -18,6 +19,7 @@ using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Discovery;
 using VoxelEngine.Status;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -50,6 +52,9 @@ internal sealed class LocalPlayer
     private HudToast Toast => _world.Toast;
     private double LightingTime => _world.LightingTime;
 
+    /// <summary>The local player hit <paramref name="mob"/> with something it threw or shot.</summary>
+    internal void NoteStruck(Mob mob) => _health.NoteStruck(mob);
+
     /// <summary>This player's climate gauges (a scenario's <c>climate</c> step sets them).</summary>
     internal ClimateExposure Climate => _health.Exposure;
 
@@ -68,8 +73,9 @@ internal sealed class LocalPlayer
         var authoritative = !serverMode && !clientMode;
         _localContext = new PlayerContext(Inventory) { Camera = Camera, Health = _health, Quests = authoritative ? Quests : null };
         Guard = new LocalGuard(world, health, debris, authoritative);
-        if (authoritative)
-            Quests.Completed += QuestToasts.Push;
+        if (!authoritative) return;
+        Quests.Completed += QuestToasts.Push;
+        _health.Struck = mob => CreatureDiscovery.Note(Inventory, mob);
     }
 
     /// <summary>The local player's guard: raised and lowered by the right-click input, played and worn here.</summary>
@@ -413,8 +419,8 @@ internal sealed class LocalPlayer
         _offhandId = Inventory.OffhandUsable ? Inventory.OffhandId : (ushort)0;
         HasOffhand = _offhandId != 0 && Inventory.OffhandCount > 0;
         Player.HoldingOffhand = HasOffhand;
-        var bookInHand = _hasHeld && Magic.Book.HeldBook.Is(_heldId);
-        Player.Book.InLeftHand = !bookInHand && HasOffhand && Magic.Book.HeldBook.Is(_offhandId);
+        var bookInHand = _hasHeld && Magic.Book.HeldBook.IsAny(_heldId);
+        Player.Book.InLeftHand = !bookInHand && HasOffhand && Magic.Book.HeldBook.IsAny(_offhandId);
         Player.Book.Holding = Player.Book.InLeftHand || (bookInHand && !Inventory.OffhandActive);
         Player.HoldingOffhandLantern = HasOffhand && Simulation.Lanterns.LanternState.IsLantern(_offhandId);
         // The shoulder camera shows the body from outside, where it trails the look; first person
@@ -565,6 +571,8 @@ internal sealed class LocalPlayer
             case "throw": _world.Throws.ThrowFor(LocalContext(), 1f); Player.ReleaseThrow(1f); break;
             case "die": Player.DeathFall = 1f; Camera.DeathProgress = 1f; break;
             case "revive": Player.DeathFall = 0f; Camera.DeathProgress = 0f; break;
+            // The death screen's button, after a real death ("damage" on the player)
+            case "respawn": RespawnPrompt.Request(); break;
         }
     }
 
@@ -673,6 +681,16 @@ internal sealed class LocalPlayer
         var fromFront = forward.LengthSquared() > 1e-6f ? Vector3.Dot(toMob, Vector3.Normalize(forward)) : 0f;
         Player.Hurt(fromFront);
         Camera.AddHitKick(-toMob);
+    }
+
+    /// <summary>The player's waypoints in this world.</summary>
+    internal WaypointBook Waypoints { get; } = new();
+
+    /// <summary>The player just died: the death waypoint moves to where they fell.</summary>
+    internal void MarkDeath()
+    {
+        var feet = VoxelCoords.BlockCellOf(Camera.Position with { Y = Camera.Position.Y - Camera.EyeHeight });
+        Waypoints.MarkDeath(feet.X, feet.Y, feet.Z, $"day {Clock.DayNumber(LightingTime)} {Clock.Readout(LightingTime)}");
     }
 
     /// <summary>The death screen's state: the death plays, then the player stays down until they ask to respawn.</summary>
@@ -811,6 +829,8 @@ internal sealed class LocalPlayer
         {
             DeathLine = DeathMessages.For("Player", _health.LastSource, _health.LastKiller);
             _pendingDeathMessage = DeathLine;
+            // A client marks its own when its server says it died, and a server's player is nobody
+            if (!_serverMode && !_clientMode) MarkDeath();
         }
 
         // The death plays first: the view tips over and the body falls. Then the player stays down

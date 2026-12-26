@@ -88,12 +88,15 @@ public interface IScenarioUi
     void Fish(string action, string? item);
 
     /// <summary>
-    /// Drives the Codex Arcana in hand: <c>hold</c> and <c>release</c> are its scan button, <c>menu</c> opens its menu on
+    /// Drives the Codex Arcana or Field Guide in hand: <c>hold</c> and <c>release</c> are its scan button, <c>menu</c> opens its menu on
     /// the page named <paramref name="text"/> and <c>close</c> closes it, <c>aspect</c> chooses the aspect with that id,
     /// <c>study</c> studies the inventory item of that name, <c>rename</c> names the spell at <paramref name="row"/>
-    /// (1-based) and <c>discover</c> writes the spell circle with that text form into the study.
+    /// (1-based) and <c>discover</c> writes the spell circle with that text form into the study. On the guide's pages, in
+    /// either book: <c>guide</c> turns to <paramref name="section"/> and the page of the thing named, <c>search</c> types,
+    /// <c>layer</c> shows layer <paramref name="row"/> (1-based), <c>notes</c> turns a structure's page over, <c>show</c>
+    /// presses its SHOW IN WORLD button, <c>fix</c> right-clicks the block looked at and <c>meet</c> notes that creature as hit.
     /// </summary>
-    void Book(string action, string? text, int row);
+    void Book(string action, string? section, string? text, int row);
 
     /// <summary>
     /// Drives the wrench's side configuration: <c>open</c> opens it on the pipe or machine at <paramref name="cell"/> (a
@@ -139,6 +142,22 @@ public interface IScenarioUi
     /// card as its GROUP button does.
     /// </summary>
     void Map(string action, float factor, Vector2? point);
+
+    /// <summary>
+    /// Drives the waypoint UI over the open map screen: <c>create</c> double-clicks canvas point <paramref name="point"/>
+    /// (the center when null), <c>name</c> puts <paramref name="text"/> into the popup, <c>color</c> picks palette color
+    /// <paramref name="row"/>, <c>confirm</c> and <c>back</c> are Enter and Escape, <c>list</c> presses WAYPOINTS,
+    /// <c>search</c> types <paramref name="text"/> into its search field, and <c>show</c>, <c>share</c>, <c>edit</c> and
+    /// <c>delete</c> click row <paramref name="row"/> (0-based) or its button once. <c>take</c> clicks the newest waypoint
+    /// card in the chat log, with the map open or not.
+    /// </summary>
+    void Waypoint(string action, string? text, int row, Vector2? point);
+
+    /// <summary>
+    /// Drives the compass's panel: <c>open</c> (a compass in the main hand), <c>toggle</c> flips the switch of the icon kind
+    /// <paramref name="kind"/> for this run only, with the panel up or not, and <c>close</c>.
+    /// </summary>
+    void Compass(string action, string? kind);
 
     /// <summary>
     /// Shows a menu page (one of <see cref="VisualScenario.MenuPages"/>) in place of the world, or <c>close</c> to put

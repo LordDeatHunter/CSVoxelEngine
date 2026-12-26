@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.Data;
 using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Content.Dungeons;
@@ -64,11 +65,23 @@ internal static class DungeonLoader
             if (!File.Exists(icon)) throw new InvalidOperationException(Fail($"names mapIcon '{d.MapIcon}', which has no {icon}."));
         }
         var spec = new DungeonSpec(name, index, set, heart, shift, chance, StableHash(name), biomes, minFloors, maxFloors,
-            maxRooms, extent, minCover, maxCover, d.Adit is { } adit ? Adit(adit, Fail) : Shaft(d, Fail), d.MapIcon, d.MapLabel);
+            maxRooms, extent, minCover, maxCover, d.Adit is { } adit ? Adit(adit, Fail) : Shaft(d, Fail), d.MapIcon, d.MapLabel,
+            d.Banner is { } banner ? Banner(banner, path, Fail) : null);
         if (extent < rooms.Max(t => t.Size) || 2 * spec.Reach >= 1 << shift)
             throw new InvalidOperationException(Fail(
                 $"has maxExtent {extent}: it must hold its largest room and, with its access, fit twice inside a {1 << shift}-block cell."));
         return spec;
+    }
+
+    private static DungeonBanner Banner(DungeonBannerDefinition b, string path, Func<string, string> fail)
+    {
+        if (string.IsNullOrWhiteSpace(b.Title)) throw new InvalidOperationException(fail("has a banner without a title."));
+        var icon = Path.Combine(Path.GetDirectoryName(path) ?? "", "..", "..", "textures", "ui", "dungeons", b.Icon + ".png");
+        if (string.IsNullOrWhiteSpace(b.Icon) || !File.Exists(icon))
+            throw new InvalidOperationException(fail($"names banner icon '{b.Icon}', which has no {icon}."));
+        if (b.Color is not [>= 0 and <= 255, >= 0 and <= 255, >= 0 and <= 255])
+            throw new InvalidOperationException(fail("needs a banner color [r, g, b] of 0..255."));
+        return new DungeonBanner(b.Title, b.Icon, new Rgba((byte)b.Color[0], (byte)b.Color[1], (byte)b.Color[2]));
     }
 
     private static ShaftAccess Shaft(DungeonDefinition d, Func<string, string> fail)

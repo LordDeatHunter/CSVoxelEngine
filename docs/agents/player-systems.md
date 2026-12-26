@@ -65,7 +65,8 @@ around the player with the player's arrow turning, square or round (`GameSetting
 toggled on the map screen); M opens the **map screen** over the whole canvas (`App/MapInput`, owned by `GameplayInput`
 like the quest book, from a clean play state; M, E or Escape close it, and the death screen, the pause menu and a world
 switch put it down): a drag pans, the wheel zooms about the pointer (`MapScreenView`, GL-free: it follows the player
-until panned, every open starts on the player again, and CENTER goes back to that at `MapConfig.DefaultZoom`), the MINIMAP button flips the shape, a creative
+until panned, every open starts on the player again, and CENTER goes back to that at `MapConfig.DefaultZoom`), the MINIMAP button flips the shape, WAYPOINTS opens the player's
+waypoints and a double click makes one (below), a creative
 player's right-click teleports it to the block column under the pointer at the height it is at and closes the map (`MapInput.TeleportTo`,
 `Player/MapTeleport`, over the `/tp` path: held until the chunks there are in, lifted out of rock by `PlayerArrival`; a client asks with
 the `MapTeleport` intent; in survival a right-click does nothing, and the hint line names it only in creative), and the
@@ -119,8 +120,42 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   clear of the buttons), and they name themselves under the pointer there too. A pin under the pointer also tells how many blocks away it lies over
   the ground (`MapLayout.HoverText`; a player's pin tells the distance alone, since their name already stands). Another player's name stands under their arrow on both maps, a little smaller than the other small text (`MapConfig.PinNameScale`; `MapLayout.PinName`: slid
   sideways to stay inside the map, over the arrow at its bottom edge). An icon pin (`MapPin.IsIcon`) is drawn upright with its icon and shows
-  its label and distance under the [M] map's pointer; a marked place's or dungeon's icon is its kind's (`MapPin.Icon`,
-  `assets/textures/ui/map/<icon>.png`, loaded by `MapRenderer` the first time one draws). `MapPinsTests`, `MapLayoutTests`.
+  its label and distance under the [M] map's pointer; a marked place's or dungeon's icon is its kind's (`MapPin.Icon`),
+  and `MapPin.Sprite` names the file every icon pin draws with (`assets/textures/ui/map/<sprite>.png`, loaded by
+  `MapIconTextures` the first time one draws, `UIRenderer.MapIcons`). `MapPinsTests`, `MapLayoutTests`.
+- **Waypoints.** The player's own marks (`src/Map/Waypoints/`, GL-free): a `Waypoint` is a name (cleaned and cut like a
+  waystone's, `WaystoneNames.TrySanitize`), a color of the eight in `WaypointPalette` and a block. `LocalPlayer.Waypoints`, a
+  `WaypointBook`, holds up to `WaypointConfig.MaxCount`, and its `Version` rebuilds the pins (`MapPinKind.Waypoint`, the
+  gray `waypoint.png` pin tinted with the color, held to the rim like a place) and asks for a save. They live on this
+  machine only (see "Waypoints" in `launch-and-saves.md`): a server hears of one only when it is shared. A double click on
+  the bare [M] map (`UI/Widgets/DoubleClick`: two releases without a pan, close in time and place) opens the popup for the
+  block under it, at the height the map shows there, else at the player's own: a name, eight swatches, CREATE (Enter) and
+  CANCEL (Escape). The WAYPOINTS button opens the list: the searched list panel the waystones use (`SearchListLayout`,
+  `SearchListState`, `SearchListRenderer`), nearest first; a click on a row centers the map on it, and its icon buttons
+  share it, open the popup on it (the pencil) or delete it (the red X, which wants a second click). While either is up the
+  map neither pans, zooms nor teleports, and Escape steps back one page at a time. `UI/Waypoints/` is the GL-free half,
+  `WaypointRenderer` draws it and `App/Navigation/WaypointInput` (built by `MapInput`) drives it.
+  `WaypointBookTests`, `WaypointShareTests`, `WaypointViewTests`, `DoubleClickTests`; `visual-examples/waypoints.json`.
+- **The compass's icons** (`src/Map/Markers/`, GL-free). `CompassKinds` sorts the map's pins into kinds, one per icon: the
+  world spawn, waystones, each kind of marked place and mapped dungeon (a pyramid marked and one come near are one kind), waypoints,
+  the last death, the player's own tamed animals and the other players; a wild mob is none, and a quest has no place to
+  point at. `CompassMarkers.Pick` keeps the nearest of each kind over the ground, whatever its depth, and every other
+  player, leaves out the kinds the player hid and what lies within a block, and `TopStripRenderer.DrawCompass` draws them
+  in a row under the cardinals with the map's own icons (`MapIconTextures.DrawMarker`), a player's arrow turned the way they
+  face. A right-click with the compass in the main hand while crouching (Ctrl) opens its **panel** from anywhere
+  (`App/Navigation/CompassPanelInput`, `UI/CompassPanel/`, `CompassPanelRenderer`): a row per kind with its icon, name and
+  switch, a click anywhere on the row flips it, and E, Escape or a click beside it closes it. The choice is the player's
+  own: `GameSettings.HiddenCompassKinds`, by key, saved with the settings, never sent to a server; the map keeps showing
+  what the compass hides. A new dungeon with a `mapIcon` gets its row by itself. `CompassMarkersTests`, `CompassPanelTests`;
+  `visual-examples/waypoints.json`.
+- **A shared waypoint** is a chat line that carries it (`ChatMessage.Waypoint`; see "Chat" in `multiplayer.md`), drawn as a
+  card under "NAME shared a waypoint": its color, name and coordinates and "Click to add". With the chat open, a click on
+  the card adds it to the player's own (`WaypointInput.Take`), and a chat line says it was added, was known already (one of
+  theirs marks that very block) or found no room.
+- **The death waypoint.** Dying leaves a red skull (`MapPinKind.Death`, `death.png`) where the player died, named "Death,
+  day N HH:MM" by the world's clock; there is one, so the next death moves it (`WaypointBook.MarkDeath`). `LocalPlayer`
+  leaves it when a singleplayer player dies, and `ClientSession` when the server's word turns a client's player dead. It can
+  be deleted like any other but not renamed, recolored or shared, so its row has only the X.
 - **Dungeon marks.** A dungeon kind whose file names a `mapIcon` (and `mapLabel`), the places to be conquered (the goblin
   hideout, with its sleepers), is marked on a player's map once they come within `DungeonDiscoverRadiusBlocks`
   (horizontally) of any of its cells (`Simulation/Dungeons/DungeonDiscovery`, every `DungeonDiscoverSeconds` from
@@ -227,7 +262,13 @@ seen through). The Lost Garden's floors (`GardenScenes`), the battle tower's end
 game's own reasons: out of the cart, off the mount, the hook and the glider first, no fall to pay for, turned to a point; a
 connected one's client is told by a `PlayerCorrection` with a yaw. `SceneStageTests`, `SceneCameraTests`.
 
-**Lost Garden strip.** While the player is inside an unconquered Lost Garden a small strip slides in at the top left (`UI/Garden/GardenStrip` over a `GardenReadout`, drawn by `GardenStripRenderer`): the floor, its small keys and a leaf per room that fills as rooms are finished. A key the player took flies to it. It hides under a panel and under the `X` profiler. A scene (`SceneCamera`) hides the whole HUD, and `App/SceneInput` takes every key: Escape or half a second of jump leaves it.
+**Dungeon strip.** While the player is inside a dungeon a small panel slides in at the top left, under the FPS line: the dungeon's emblem and name, and under it one line with the place ("Floor 2/5"), its pieces, keys, the lock on the way on and the boss's face.
+- *What it says* is one `DungeonReadout` (`Simulation/Dungeons/Readouts/`): theme, place, two `DungeonRow`s (a `DungeonPiece`, done of total), `DungeonDoor`, `DungeonBoss`, keys. One `IDungeonReader` per kind of dungeon fills it in, `DungeonReadouts` asks them in turn every `HudConfig.DungeonReadSeconds`; authoritative side only, a client is sent it (`NetMessage.DungeonReadout`, see `multiplayer.md`). A new dungeon is a reader, a `DungeonThemes` entry (or a room-set dungeon's `banner`) and an emblem.
+- *Per dungeon.* Battle tower: the floor's skeletons as bones (one still in its pile counts as alive), the door up, the King on the roof; gone once the tower comes down. Desert pyramid: the level's mummies; in the crypt also the treasury's seal and the pharaoh. Lost Garden: the rooms as leaves, the keys, the symbol gate, the boss on the lowest floor. Volcano: the hall's garrison (a guard counts for the hall it was posted in, `CaveMob.Post`) and chests, the Magma Elemental once summoned. Buried dungeons: the floor counted from the top, its sleepers or egg sacs and its chests. Spider den: egg sacs, the heart's chest, the broodmother. Lived-in igloo: its yeti. Ruins, outposts and citadels have nothing to clear and no strip.
+- *No spoilers.* A reader tells only what the player could see: a mummy behind a false wall, in a sand trap or in the burial chamber is counted once it has risen. Somebody who comes back to a place that is done sees no strip; whoever finished it keeps it (with the boss slain) until they leave, which is what a reader's `last` argument is for.
+- *How it looks.* `DungeonStrip` (GL-free) runs it: pieces crack one after another (`DungeonTally`), another place shows as it stands, a door, boss or key that changes jumps, and a Lost Garden key the player took flies to it before it is counted. `DungeonStripLayout` places everything in canvas units, clear of the boss bar at every GUI scale: more than `MaxIcons` pieces, or rows too wide together, become one icon and a count. `DungeonStripRenderer` draws it from `ui/dungeons/` (`tools/generate-dungeon-strip-art.py`; the sheets' rows are the `DungeonPiece` and `DungeonBossFace` values). `Effects/Dungeons/DungeonHud` feeds the local player's.
+- It hides under a panel and under the `X` profiler. A scene (`SceneCamera`) hides the whole HUD, and `App/SceneInput` takes every key: Escape or half a second of jump leaves it.
+- `DungeonReadersTests`, `DungeonStripTests`, `DungeonStripLayoutTests`, `DungeonReadoutCodecTests`, `DungeonReadoutServerTests`; `visual-examples/dungeon-strips.json`.
 
 **Grappling hook.** Gear worn in the grapple slot (`GearSlot.Grapple`, the last Equipment slot, `GearConfig.GrappleSlotIndex`; a slot only hooks fit) with an `equip.grapple` object (`reach`, `reelSpeed`: `GrappleParser` into `GearInfo.Grapple`, a `GrappleProfile`). The shipped one is `item/grappling_hook` (an iron-stage workbench craft under the King's Jaw from an `iron_hook`, forged from iron chain, and rope; quest `grappling_hook`). The rules are GL-free in `Player/Grapple/` (tuning in `GrappleConfig`): `Camera.Grapple` (a `GrappleHook`) is the state (`Idle`, `Flying`, `Attached`, `Returning`), stepped each frame by `GrappleMotion.Update` (owned by `PlayerPhysics`), whose `Swing` takes the frame of a hanging or reeled body through the thin `PlayerPhysics.StepGrapple`. *Throw*: a press of [R] with a hook worn (`Camera.GearGrapple`, none while dead or flying) and the cooldown over throws it from the hand (`GrappleRules.Hand`, a little under the eye) along the look at `FlightSpeed`; it bites the first cell `GrappleRules.Bites` (solid, and neither slowing nor sinking a body, so plants and water pass; mobs are only hit by a hook that strikes, see "Vine whip"), placed just inside the face (`FirstBite`, bisected), or winds back at `ReturnSpeed` from its reach. A press while it flies calls it back, and one while it holds lets go, at once; holding [R] on does nothing more. *Swing* (`GrappleSwing.Step`, fixed `SubstepSeconds` steps, so the same at 30 and 240 FPS): gravity and momentum, WASD a gentle push (`SwingPushAcceleration`), light drag; the rope only stops the hand getting farther than its length from the anchor (slack is free fall, it never pushes), walls collide axis by axis and the rope's pull-back never moves the body into a block. The rope's length is the hand-to-hook distance at the bite. *Reel*: while the hook holds, holding Space winds the rope in, speeding up by `ReelAcceleration` to the item's `reelSpeed` and braking into its stop at `MinRopeBlocks` under the hook; while it winds the rope holds the body to the reel's speed along it, and the pull is momentum a body that lets go keeps. Holding crouch lets rope out at `ExtendSpeed` up to the reach; both keys at once keep the rope as it is. On the hook Space is only the reel (`PlayerPhysics` hides it from the jump, the air jump, the dodge, the glider, the ledge grab, a climbed rope and the swim, and `ModeToggles` from the creative double tap), and a Space still held when the hook lets go starts no ground jump, though it does catch a ledge in reach. *Letting go*: [R] lets go with the whole velocity, in the air and with the reel winding plus a small `ReleaseHopSpeed` hop, and the air does not brake a body flying on faster than its walk until it lands (`GrappleSwing.Coast`); the hold also ends when the anchor stops biting (a broken block), when terrain cuts the straight hand-to-hook line for `BlockedReleaseSeconds` (no rope wrapping), on a teleport (every `TestTeleport`: `/tp`, waystone travel, arrival), mounting, opening a waystone, death (no hook worn) or flight; there is no bed to sleep in. Walking, swimming and climbing frames are only tethered (`GrappleSwing.Tether`), so water, ladders and ledges keep their own rules, and a body stuck in a block is left to the walk, which pushes it out; a hook that bites while the body hangs from a ledge takes it off the ledge. Both fall trackers end the fall while the hook holds (`LocalPlayer`'s `caught`, `ServerPlayer`), so a fall caught by the rope deals nothing and fall damage counts from where the player lets go. Both hands stay free. *Look*: `GrapplePass` draws the rope as ten textured segments (`models/item/grapple_rope.bbmodel`) hanging on a sag curve (`GrappleRope`, slack sags, a taut rope is straight) from the left fist to the hook model (`models/item/grappling_hook.bbmodel`), and `PlayerModel.SetGrapple` turns the left arm toward the hook (`Posing/ReachPose`, `BodyPartMatrices.GrappleReach`) in F5 and on remote players (not in first person, where the arm would fill the view); the throw plays the throw sound and the bite the anchor block's place sound. *Multiplayer* (protocol 158): `PlayerState` ends with the client's `GrappleLook` (`GrappleNetCodec`), which the server judges (`GrappleClaim.Judge`: a hook worn, the cooldown, an anchor that bites and lies within reach) and answers a refusal with `GrappleRefused`, on which the client lets go; each `PlayerList` entry ends with the accepted look, which `RemotePlayer` draws and dead-reckons in flight. `MovementRules` lets a body held by an accepted hook rise and hang without the rise cap or hover budget, and a release grants the fling's lift (`GrappleClaim.ReleaseLift`). `GrappleTests`, `GrappleNetCodecTests`, `GrappleParserTests`, `GearTests`, `GameServerTests.AHookedPlayerReelsUpAndHangsUncorrectedAndTheWatcherSeesTheHook`, `GameServerTests.AHookIsRefusedWithoutOneWornOutOfReachOrInAir`; `visual-examples/grappling-hook.json`.
 
@@ -815,14 +856,17 @@ faces the way into the dungeon.
 `RightClickOutcome.Waystone`) reaches `App/WaystoneInput`, which discovers it (`World.DiscoverWaystoneFor`) and opens the
 GL-free `WaystoneView` (`UI/Waystone/`, drawn by `WaystoneRenderer` in `UiPasses.RenderUI`, geometry and hit-tests in
 `WaystoneLayout`): a waystone new to the player shows the **discovery popup** ("{name} has been discovered", CONFIRM, and
-RENAME only for its first discoverer), RENAME opens the **rename dialog** (a `TextFieldState` capped at
+a pencil button, tooltip "Rename", only for its first discoverer), the pencil opens the **rename dialog** (a `TextFieldState` capped at
 `WaystoneNames.MaxLength`, Enter or RENAME saves through `World.RenameWaystoneFor`, Escape or CANCEL steps back to the page it
-was opened from: the teleport list has the same RENAME at the end of its title row),
+was opened from: the teleport list has the same pencil at the end of its title row),
 and CONFIRM, or any later visit, shows the **teleport list**: the player's discovered waystones (`WaystoneRows.Build`: the
 current one first and not selectable, then the standing ones nearest first, the lost ones last and greyed), each with its
 realm tag (`WaystoneRealms.Classify`: hell under `HellTopY`, sky from `SkyIslandBottomY`, between them underground when it lies
 `UndergroundDepthBlocks` under its column's surface from `ChunkManager.ColumnSource`) and its distance, a search field filtering
-by name, a scroll list and a footer with the mana requirement (`WaystoneText.ManaLine`, red when unmet). The cursor is free and
+by name, a scroll list and a footer with the mana requirement (`WaystoneText.ManaLine`, red when unmet). The searched list is
+shared with the map's waypoint list: `SearchListLayout` (geometry and hit-test), `SearchListState` (query, focus, scroll, the
+name filter) and `SearchListRenderer`; the pencil is an `IconButtonRenderer` button (`ButtonIcon`, flat one-color glyphs under
+`assets/textures/ui/icons/`, with a tooltip). The cursor is free and
 the look frozen while it is up; E (when no field has focus) or Escape close it, and so do the pause menu, the death screen, a
 world switch and leaving the waystone's reach or its block (`WaystoneTeleport.IsAtWaystone`, checked every frame). A row click
 runs `World.TeleportViaWaystone`: `WaystoneTeleport.TryPay` (the pure rule: not the current waystone, discovered, a registry row
@@ -957,8 +1001,8 @@ and may stand on others too: a **gateway** (`gateways`), one quest with one stat
 on each page (`QuestType.Places`, `PlaceOn(page)`), drawn `QuestConfig.GatewayScale` times larger, with a sign of the page it
 leads to (`LeadsTo`). A line is only ever drawn between two quests of the open page: every parent must stand on its child's own page,
 at home or as a gateway, which the loader enforces. The shipped gateways are `ore_chunk`, `quern`, `alloy_crucible` and
-`kings_jaw` (starting out -> metalworks), `metal_plate`, `anvil`, `saw_bench` and `steel_parts` (metalworks -> machines) and
-`leather` (metalworks -> arcana). `QuestPageLayoutTests` holds the shipped layout to its rules: on every page the nodes stand
+`kings_jaw` (starting out -> metalworks), `metal_plate`, `anvil`, `saw_bench` and `steel_parts` (metalworks -> machines),
+`leather` (metalworks -> arcana) and `field_guide` (starting out -> arcana). `QuestPageLayoutTests` holds the shipped layout to its rules: on every page the nodes stand
 apart, no line runs through a foreign node or across another line, and the labels are clear of both.
 
 A page's headings are
@@ -1043,6 +1087,39 @@ both `World.Update` and `UpdateClient`; as each card starts, `quest_complete.wav
 (`SfxLibrary.QuestCompleteGroup`). The card (accent bar, node frame with the icon, "Quest Complete!", the title) is drawn
 bottom-right by `QuestBookRenderer.DrawToast`, over the world or the book, hidden with the HUD.
 
+**The Field Guide.** The early book (`items/field_guide.json`, `use.action: "field_guide"`, by hand from 2 bark, 2 vine and a
+branch; quest `field_guide`) that lists what its reader came to know, and that the Codex Arcana is made from. It is held,
+posed and opened like the codex (`HeldBook.IsAny*`; `HeldBook.Is*` stays the codex alone, which is what scans), in bark covers.
+Nothing is kept in the book: what is known lives in the player's `Inventory`, so a second copy, a lost one or the codex
+shows the same pages.
+
+- **What counts.** A block or item is known from the first time it is obtained or mined (`Inventory.Knows`, above), a
+  creature from the first hit its player lands on it, by hand, spell or anything thrown or shot, blocked blows and pets
+  included (`PlayerHealth.Struck`/`NoteStruck`, `Simulation/Discovery/CreatureDiscovery`, `Inventory.Creatures`, entity file names in
+  `player.json`), and a multiblock once every block it is built of was obtained. All of it is decided on the authoritative
+  side and rides the inventory snapshot. A save from before the lists counts what it holds. `UI/Guide/DiscoveryNotices`
+  watches the sets and toasts "New: Stone", "New creature: Deer" or "New structure to build: Bloomery".
+- **What is listed** (`GuideCatalog`, `GuideEntry`): the four `GuideSection`s, sorted by name. Blocks and items are what the
+  creative catalog shows (`InventoryTabs.TabOf`) minus what its JSON keeps out (`"guide": false`, and loot chests); creatures
+  are every kind but `ambient` and `fixture` ones; multiblocks are every anchor block (`MultiblockPattern.Of`). The totals are
+  these lists' lengths. An unknown thing is counted and never named, except multiblocks, which are listed gray.
+- **An entry's page** (`GuideNotes.Describe`): the tooltip's text, equipment's numbers as bars (`GuideStats`, each against the
+  best known thing of the same kind, so a bar never hints at what is still to be found), how it is made and which creatures
+  leave it (`GuideSources`, unknown ingredients and creatures counted, not named), and in the codex the aspects of a studied
+  thing and its deeper text (`GuideLore`, the `lore` field of block, item and entity files): it opens once the thing was
+  scanned, and at once for a thing that carries no aspects.
+- **A multiblock's page**: its use, its blocks' counts, the fitting it needs, and one layer at a time from above with the
+  front at the foot, on a slider (`GuidePlanRenderer`), all from `MultiblockPattern`, which reads the same JSON the converter builds by.
+- **Show in world** (`Interaction/Ghosts/MultiblockGhost`, `World.Ghost`, `App/Book/GhostInput`, drawn by `GhostPass`): the
+  book closes and the outline follows the block looked at; a right-click fixes that block as the front bottom left corner, the
+  front toward the player. A missing cell is pale, a right one green, one with another block in the way red. It stays until
+  the book is opened again, which turns to the structure's page with STOP SHOWING on it. It is this client's alone, never
+  sent or saved, and only drawn while either hand holds either book.
+- **State, layout, input, drawing**: `GuideView`, `GuideLayout`, `GuideInput` (through `BookInput`, which gives the search field the
+  keyboard), `GuidePageRenderer`, `GuideEntryRenderer`, all inside the codex's menu (`BookMenuView.IsCodex`, tab `Guide`).
+
+Tests: `GuideCatalogTests`, `DiscoveryTests`, `GuideLoreTests`, `GuidePageTests`, `HeldBookTests`, `MultiblockGhostTests`,
+`FieldGuideServerTests`; film with `visual-examples/field-guide.json`.
 **Fishing (F-9).** The fishing rod (`items/fishing_rod.json`, a `rod` object: `RodProfile`, see the item schema in
 `content-blocks-items.md`; crafted at a workbench from branches, spider silk and a bone) is a 3D item (`heldModel`
 `models/item/fishing_rod.bbmodel`) with durability. Its line is drawn by code like a bow string (`PlayerPasses.DrawRodLine`, the

@@ -1,0 +1,26 @@
+{
+  // The gravel floor of a big cave that comes down when one block of it is mined (VOXEL_SEED=639535579,
+  // VOXEL_TIME=147, from OpenGLTest/). The marks split a frame log into the still cave ("rest") and the collapse
+  // ("cascade"): python tools/perf-bench.py run --scenario gravel-cascade --env VOXEL_SEED=639535579
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "give", "block": "torch", "count": 1 },
+    { "op": "teleport", "pos": [220.0, -88.7, 121.8], "yaw": -47, "pitch": -28 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "before" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "mark", "name": "rest" },
+    { "op": "wait", "seconds": 3 },
+    { "op": "mark", "name": "cascade" },
+    { "op": "mine", "seconds": 0.001 },
+    { "op": "wait", "seconds": 7 },
+    { "op": "mark", "name": "travel" },
+    { "op": "screenshot", "name": "after" },
+    { "op": "look", "yaw": -47, "pitch": -80 },
+    { "op": "mark", "name": "second-click" },
+    { "op": "mine", "seconds": 0.21 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "mark", "name": "travel" }
+  ]
+}

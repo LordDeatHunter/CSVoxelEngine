@@ -86,6 +86,7 @@ public sealed class GameServer : IDisposable
     private readonly SignSessions _signs;
     private readonly StatueSessions _statues;
     private readonly GardenPuzzleSessions _gardenPuzzles;
+    private readonly DungeonSessions _dungeons;
     private readonly ChestFilterSessions _chestFilters;
     private readonly GroupSessions _groups;
     private double _playerSaveTimer;
@@ -114,6 +115,7 @@ public sealed class GameServer : IDisposable
         _signs = new SignSessions(_state);
         _statues = new StatueSessions(_state);
         _gardenPuzzles = new GardenPuzzleSessions(_state);
+        _dungeons = new DungeonSessions(_state);
         _chestFilters = new ChestFilterSessions(_state);
         _groups = new GroupSessions(_state);
         // It listens to the world's gardens for as long as both live
@@ -265,6 +267,7 @@ public sealed class GameServer : IDisposable
         _signs.Tick();
         _statues.Tick();
         _gardenPuzzles.Tick();
+        _dungeons.Tick(deltaTime);
         _chestFilters.Tick(deltaTime);
         _sessions.TickPlayers(deltaTime);
 
@@ -342,6 +345,10 @@ public sealed class GameServer : IDisposable
 
             case NetMessage.ChatSend:
                 _chat.OnChatSend(client, reader);
+                break;
+
+            case NetMessage.WaypointShare:
+                _chat.OnWaypointShare(client, reader);
                 break;
 
             case NetMessage.PlayerState:

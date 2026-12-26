@@ -5,7 +5,8 @@
   // metal its ore carries as flecks. Right-click with crushed ore puts the stack in; anything else takes it back. Placed
   // like a shaft.
   "name": "Ore Washer",
-  "description": "While powered and touching water, washes crushed ore into washed ore, which melts into more metal, plus flecks of the trace metal it carries.",
+  "description": "Powered and touching water, it washes crushed ore, which then melts into more metal.",
+  "lore": "Raw ore is never pure. The water carries off the dirt and leaves more metal, and at the bottom of the trough lie flecks of whatever else the vein held. It is the only way to get two metals out of one stone.",
   "model": "block/ore_washer",
   "facing": "horizontal",
   "axisFromFace": true,

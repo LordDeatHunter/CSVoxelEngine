@@ -1,5 +1,6 @@
 {
   "name": "Cinder Knight",
+  "description": "An armored brute that guards the volcano's shafts and arena.",
   "hitSfx": "hit_metal",
   "deathSfx": "break_metal",
   // The volcano dungeon's armored brute (CinderKnight, a MeleeBrute): spawns only in a volcano's shaft and arena

@@ -95,7 +95,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   temp asset root with N extra stone copies, so ids pass 255), TestInventory (a pre-stocked Inventory),
                                #   DropListExtensions (a drop list read as the items in its piles), RecordingArcanaOutlet (what the arcana works drop),
                                #   TestProcessQos (opts the test process out of Windows' background throttling, which starved chunk generation),
-                               #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
+                               #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, FlatMap (5x5 flat chunk columns for a fight), LodTestRegions (recorded far-LOD columns), StampedTree,
                                #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, StillMob, TestGardens (real and made-up Lost Gardens), SkyZoneFinder (sky zones under the seed),
                                #   the stand-and-trade combat model: Kit (a worn kit and weapon), Foe (a mob's health, hit
                                #   and pace) and CombatModel (hits to die, blows to kill, the edge between them),
@@ -127,7 +127,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Sources/                   # the generated and imported world sources
     Streaming/                 # the generation workers, the scan frontier, the streaming foci
   Content/                     # the registry and its baked tables (a spent fluid bucket's empty bucket: CraftRemainderTests): blocks, models, shapes (panes,
-                               #   tree wood, multiblocks), loot, recipes, kiln and molds, spell parts and
+                               #   tree wood, multiblocks), the Lost Garden's blocks as a player's (GardenBlockContentTests), loot, recipes, kiln and molds, spell parts and
                                #   recipes, status effects and the status block flags, the tower lock blocks, the
                                #   pacing relations (PacingTests: digging per kit, chain steps, boss margins; ZoneLadderTests: each
                                #   zone's mobs against its kit, the kit below and two below; ProgressionReachabilityTests:
@@ -183,7 +183,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   summons, curse, stagger, mask phase, scaling and boss bar
     TowerMobs/                 # the skeleton's contract, bow band and line of sight, melee, undead, the ambient rattle's timer and range gate; the
                                #   Skeleton King's contract, leash, shockwave and volley fan, its brain's phases and choices
-    Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path
+    Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path, that it never idles
+                               #   (SandwormNeverIdlesTests), that a swing lands where it is aimed (SandwormSwingTests), its later moves
+                               #   (SandwormSetPiecesTests), its living body and its death (SandwormShowTests)
     Hazards/                   # what stands fire, what water hurts, the way round harm (mirrors src/Entities/Hazards);
                                #   HazardSteeringCostProbe prints what that costs
     Slimes/                    # slime sizes, hops, knockback, split and merge (mirrors src/Entities/Slimes)
@@ -195,7 +197,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), a wide trunk's row (ChopRowTests), what a held
                                #   button works on with mobs about (MiningHoldTests), whom a click goes to
                                #   (SwingAimTests; through the real click path, CrosshairClickTests), combat and the slice combo,
-                               #   placement, support, doors and stairs, multiblocks, the selection
+                               #   placement (a garden block's: GardenBlockPlacementTests), support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
                                #   (CobwebTests), the rope's climb, chain and flags (RopeTests), signs (SignTests), the potter's table
                                #   (PotteryWorldTests), a structure built around its found part (StationFittingWorldTests), a blade's on-hit
@@ -241,8 +243,11 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Map/                         # the map's layer rule and switch hold, the column scan (plants seen through, fluid depth, unexplored,
                                #   cave rock, relief), the tracker (rescans on a remesh, keeps an explored tile, drops a left cave
                                #   slice, the roof probe), the layer change (MapRevealTests: start, growth, a change midway, the cuts) and the pins
-                               #   (attitude, a mob's heading); FakeMapCells is their world
-  Networking/                  # protocol and codecs (the chat line's link: ChatMessageCodecTests), end-to-end chunk and
+                               #   (attitude, a mob's heading, waypoints); FakeMapCells is their world
+    Markers/                   # the compass's pick: the nearest of each kind, every player, hidden kinds, the panel's list
+    Waypoints/                 # the waypoint book (a shared one taken once, the one death waypoint, the cap, restore) and the
+                               #   bounds on a shared one
+  Networking/                  # protocol and codecs (the chat line's link and waypoint: ChatMessageCodecTests), end-to-end chunk and
                                #   imported-world streaming
     Client/                    # client streaming, the mesh gate, the join gate (loopback), predictions and intent flow, the entity
                                #   mirror, remote players, worldgen isolation
@@ -289,7 +294,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (TowerCollapseEffectsTests)
     LavaStirs/                 # a lava stir's weight, the store that ages the ones left behind, the packing and the
                                #   array size both shader stages declare (LavaStirTests)
-    Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write
+    Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write; a running mound
   Player/                      # camera, physics, water phases and swimming, health and fall tracking, suffocation (SuffocationTests),
                                #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the glider and the
                                #   server's check of it (GlideTests), the saved-player restore,
@@ -317,7 +322,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     ScreenSpace/               # the half-res target
   Saves/                       # codecs and stores of world, chunk, player, entity
                                #   and server saves, names, seed parsing, world sources; the explored map's save
-                               #   (MapSaveTests: round trip, damaged file, cave never saved, a world hands it to the next),
+                               #   (MapSaveTests: round trip, damaged file, cave never saved, a world hands it to the next), the waypoints'
+                               #   files (WaypointKeeperTests: per world, per server),
                                #   entity numeric-field admission (EntitySaveNumericAdmissionTests)
   Settings/                    # the recommended-preset rule (never higher on a weaker machine, the integrated cap,
                                #   software and unknown hardware, the GPU kind from real strings) and the presets
@@ -344,7 +350,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   player close but not sneaking, the ambush and pack alarm, the chest alarm, a killed
                                #   one's bed spent while a despawned one's lays another, every bed's kind can lie down;
                                #   DungeonDiscoveryTests: marked once near a mapped kind, never an unmapped one, the marks
-                               #   through the save and the snapshot)
+                               #   through the save and the snapshot; Readouts/DungeonReadersTests: what the HUD strip is told
+                               #   of each dungeon, no hidden mummy, silent in a place that is done)
     Caves/                     # the cave spawn filter and rules, the cave mob manager (spawns by biome, tier, caps, attacks), the desert's
                                #   mummies by night against its scorpions by day (DesertSurfaceSpawnTests)
     SpawnBoosts/               # the spawn boosts: the rows and the clock (SpawnBoostClockTests: only in place, per player,
@@ -393,21 +400,27 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   rarity chrome twin (RarityStyleTests, RarityChromeTests)
     AmountMenu/                # the "how many?" popup's count clamps, typing and slider, and its place on the canvas (AmountMenuViewTests)
     Riding/                    # the mount's HUD card stays on screen, in the hotbar's band and clear of every slot (MountCardLayoutTests)
+    Dungeons/                  # the dungeon strip: pieces cracking in turn, its layout clear of the other HUD at every scale
     Hud/                       # chat (its log layout and link hit-test: ChatLogLayoutTests), clock, compass, hit marker,
                                #   hotbar feedback, toasts, tooltips, the look label, screenshot paths, the liquid bars (LiquidBarTests)
     InventoryPanel/            # the inventory and its save shape, the [E] panel layout, crafting cards, the creative catalog, search
                                #   and its scope, the tab counts, the right-click equip
     Menus/                     # main and pause menus, the loading screen and its mosaic reveal (LoadingMosaicTests), text fields (digits-only), the HOST page's
                                #   port check, refusals and new-world-then-host
+    Guide/                     # the Field Guide: GuideCatalogTests (what is listed and counted), DiscoveryTests (each source, saves,
+                               #   notices), GuideLoreTests, GuidePageTests (hit test, scrolling, bars, unknown things unnamed);
+                               #   Magic/Book/HeldBookTests, Interaction/MultiblockGhostTests, the loopback FieldGuideServerTests
     BookMenuTests.cs           # the Codex Arcana's menu: every control hit at its middle, scroll clamps, what an aspect's page
                                #   may tell at each stage
     Circle/                    # the circle screen: the draft's rules and the bind question, layout hit-tests on every
                                #   canvas, the note (missing iff a bind is refused, a hint that gives nothing away)
     OrbTable/                  # the orb table's screen: layout hit-tests on every canvas, pick order, INFUSE's reasons, the shelf
     Waystone/                  # the waystone screen's page rules, rows and layout hit-tests
+    Waypoints/                 # the waypoint popup's and list's page rules, search, two-click delete and layout hit-tests
     QuestBookLayoutTests.cs    # the quest book's zoom about the pointer, drag-to-pan and visible-only hit test
     QuestBookPagesTests.cs     # the pages: gateways lead both ways, a view per page, tallies that add up, the new lamp
     QuestTrackerTests.cs       # equipping replaces, locked quests refuse, completion unequips
+    CompassPanelTests.cs       # the compass's panel: a row flips its kind alone, a click beside it closes, the rows fit
     MapLayoutTests.cs          # the map's world <-> canvas round trip and north-up axes, the minimap's rim clamp (both shapes),
                                #   the screen's buttons, zoom about the pointer, pan-stops-following and CENTER
   VisualTest/                  # scenario parsing and ops, PNG capture
@@ -561,6 +574,8 @@ tools/                                # asset generators: models, animation clip
                                       #   palette; USER_TODO.md; --check
   generate-codex-arcana-art.py        # the held Codex Arcana's model and skin, its page texture and the menu's book art, in the
                                       #   hand-drawn sprite's palette (never the sprite itself)
+  generate-field-guide-art.py         # the Field Guide's sprite, held model and skin and its menu book, from the codex
+                                      #   generator's shapes in bark colors; USER_TODO.md; --check
   generate-goblin-clips.py            # generates both goblin rigs, pixel skins and animation clips
   generate-app-icon.py                # the application icon assets/icon/app.ico (16-256 px, nearest-neighbor from the
                                       #   player-made iron pickaxe sprite); the .exe's ApplicationIcon; --check compares
@@ -610,6 +625,7 @@ tools/                                # asset generators: models, animation clip
   generate-pyramid-map-art.py         # placeholder pyramid map item (the tower map's parchment, a stepped pyramid, a red X); --check
   generate-lost-garden-map-art.py     # placeholder Lost Garden map pin (a hill with a leafed doorway) and map item; --check
   generate-garden-blocks-art.py       # placeholder tiles and glow masks of the Lost Garden's blocks; USER_TODO.md; --check
+  generate-garden-figure-model.py     # placeholder block models and tile of the statue a player places; USER_TODO.md; --check, --boxes prints its hitboxes
   generate-garden-statue-art.py       # placeholder tiles of the garden statues' plinths, the hidden button and its tuft; USER_TODO.md; --check
   garden_greens.py                    # the bush's ramp and the bush, sunflower and buttercup leaves every plant generator draws with (a library)
   garden_icon_art.py                  # painter of the puzzle icons and the blossoms the puzzle plants wear (a library of generate-garden-puzzle-art.py)
@@ -617,7 +633,7 @@ tools/                                # asset generators: models, animation clip
   generate-garden-falls-art.py        # placeholder restoring water, wet rock, pool bed, petrified key and item sprites; USER_TODO.md; --check
   generate-garden-floor-art.py        # placeholder tiles of the leaf floor, the climb room and the channels' root; USER_TODO.md; --check
   generate-garden-channel-art.py      # placeholder tiles and the block models of the root channels, spring, basin and planter; USER_TODO.md; --check
-  generate-garden-key-art.py          # placeholder small key skin and HUD strip icons of the Lost Garden; USER_TODO.md
+  generate-garden-key-art.py          # placeholder small key skin and HUD icon of the Lost Garden; USER_TODO.md
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue
@@ -707,6 +723,8 @@ tools/                                # asset generators: models, animation clip
   generate-charred-bricks-tile.py     # placeholder charred bricks: the tower bricks' courses on the charred stone's ramp
   generate-poi-ruin-tiles.py          # deterministic placeholder porous bone_block (5 colors), goblin_bedroll
                                       #   (7) and chieftain_bedroll (6) tiles of the places of interest; USER_TODO.md
+  generate-dungeon-strip-art.py       # placeholder icons of the HUD's dungeon strip (ui/dungeons/): an emblem a dungeon, the
+                                      #   pieces whole, cracked and broken, the boss faces, the lock; USER_TODO.md
   generate-dungeon-map-icons.py       # deterministic placeholder map pin of the goblin hideout (ui/map/hideout.png, 9 colors);
                                       #   USER_TODO.md
   arcana_art_common.py                # shared by the generate-arcana-* scripts: the aspect color table, the five-swatch
@@ -732,6 +750,8 @@ tools/                                # asset generators: models, animation clip
   generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check
+  generate-waypoint-icons.py          # placeholder waypoint, death and spawn icons (ui/map/) and the flat pencil, X and share glyphs
+                                      #   (ui/icons/); USER_TODO.md; --check
   generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots

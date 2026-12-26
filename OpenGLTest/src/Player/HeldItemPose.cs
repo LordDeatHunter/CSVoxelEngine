@@ -45,7 +45,7 @@ public static class HeldItemPose
     {
         // The open book is not in a fist: it lies on the open hand before the reader (BookPose). Only one is ever open,
         // so with a book in either hand the second is shrunk to nothing
-        if (Magic.Book.HeldBook.Is(type))
+        if (Magic.Book.HeldBook.IsAny(type))
             return player.Book.InLeftHand == offhand
                 ? BookPose.MeshMatrix(player.Book.Frame(eye, yawDeg, pitchDeg))
                 : Matrix4x4.CreateScale(0f);

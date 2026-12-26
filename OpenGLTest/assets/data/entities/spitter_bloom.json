@@ -1,5 +1,6 @@
 {
   "name": "Spitter Bloom",
+  "description": "A rooted flower of the Lost Garden that spits a fan of seeds from the floor, a wall or the ceiling.",
   "hitSfx": "spitter_hit",
   "deathSfx": "spitter_death",
   // The Lost Garden's rooted flower (SpitterBloom, GardenMobConfig): grows from a floor, a wall or a ceiling, spits a fan

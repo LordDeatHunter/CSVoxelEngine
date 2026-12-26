@@ -454,13 +454,14 @@ and the mirror's `DrawMirrorMobs`) and their near shadow casters skip the per-dr
 every visible part, armor piece and held item into an `EntityInstanceBatch` keyed by (mesh, unit-0 texture, self-lit)
 and draws each group with one `glDrawElementsInstancedBaseInstance` (`Mesh.RenderInstanced`) whose `EntityInstance`
 records (the model and MVP matrices computed on the CPU exactly as the uniform path did, the light, alpha and the
-look: hit flash, status tint, champion aura, and in `Look.yzw` the local foliage color of a mob's painted leaves as an
-offset from 1, `FoliagePaint`, which the vertex stage multiplies into `fColor`) sit in `EntityInstanceRing`'s SSBO at binding 3. The plain programs'
+look: hit flash, status tint, champion aura, biome tint less white, and in `Paint` the local foliage color of a mob's painted
+leaves as an offset from 1, `FoliagePaint`, which the vertex stage multiplies into `fColor`) sit in `EntityInstanceRing`'s SSBO at binding 3. The plain programs'
 `uInstanced` switch makes the vertex stage read the record at `gl_BaseInstance + gl_InstanceID` instead of the
 uniforms (the world program hands the look to the fragment stage as flat varyings; the shadow program reads only the
 record's MVP, since no entity vertex sways), so an instanced draw transforms and shades exactly like the uniform one.
 The ring rotates in step with `ChunkDrawBatch` (`EntityInstanceRing.BeginFrame` right after its `BeginFrame`), whose
-fence wait is what frees the slot. The wave and
+fence wait is what frees the slot. The falling cubes and the break, dust and splash chips (`ObjectPasses.DrawCubes`)
+go the same way, so a collapse's hundred cubes and 512 chips are a draw per block. The wave and
 sway blocks of `test-vertex.glsl` and `shadow-vertex.glsl` must stay byte-identical — a
 `TO_WORLD(p)` macro is what lets them be, and `ChunkDrawShaderTests` guards the sway block and
 its weight decode (both read `vColor.a` at location 1).

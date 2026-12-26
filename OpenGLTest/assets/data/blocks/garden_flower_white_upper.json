@@ -1,7 +1,7 @@
 {
-  // The blossom of the white singing flower, a daisy of eight long petals: stage 0 closed, stage 1 open and glowing in its color
-  // (Simulation/Garden/Puzzles/LiveFlowerSequence). The model named here is the open one, whose tile glows. Placeholder
-  // art (USER_TODO.md).
+  // The blossom of the white singing flower, a daisy of eight long petals: stage 0 closed, stage 1 open and glowing in
+  // its color (Simulation/Garden/Puzzles/LiveFlowerSequence). The model named here is the open one, whose tile glows. A
+  // player plants it open (placedStage). Placeholder art (USER_TODO.md).
   "name": "White Singing Flower",
   "model": { "parent": "block/cross", "textures": { "cross": "garden_flower_white_open" } },
   "stages": [
@@ -9,7 +9,9 @@
     { "parent": "block/cross", "textures": { "cross": "garden_flower_white_open" } }
   ],
   "emissive": { "strength": 1.6, "tiles": ["garden_flower_white_open"] },
+  "placedStage": 1,
   "sfx": "hit_plant",
+  "hardness": 0,
   "solid": false,
   "occludes": false,
   "castsAO": false,

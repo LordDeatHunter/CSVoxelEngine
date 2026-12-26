@@ -49,13 +49,15 @@ internal sealed class MobPasses : IDisposable
 
     // One rig per registered kind, including separate skins for goblins and their chieftains.
     private readonly Dictionary<EntityType, RigMeshes> _rigs = [];
-    // The sandworm rig (one mesh per part: Body, Head, Jaw, Tail) drawn once per chain segment; null when the
+    // The sandworm rig (one mesh per part: Body, Head, Jaw, Petal0..5, Tail) drawn once per chain segment; null when the
     // entity is not registered. The part indices are looked up once from its sorted names.
     private RigMeshes? _sandworm;
     private int _wormBody;
     private int _wormHead;
     private int _wormMouth;
     private int _wormTail;
+    // The mouth's petals: each one's mesh and its hinge in the head's space
+    private readonly List<(int Mesh, Vector3 Pivot)> _wormPetals = [];
     private readonly List<(Matrix4x4 Model, int Mesh, Vector3 LightAt)> _wormParts = [];
     // The pass's mob draws, gathered and then drawn instanced, and the view-projection they are gathered through
     private readonly EntityInstanceBatch _batch = new();
@@ -103,9 +105,12 @@ internal sealed class MobPasses : IDisposable
             _wormHead = Array.IndexOf(_sandworm.PartNames, "Head");
             _wormMouth = Array.IndexOf(_sandworm.PartNames, "Jaw");
             _wormTail = Array.IndexOf(_sandworm.PartNames, "Tail");
-            if (_wormBody < 0 || _wormHead < 0 || _wormMouth < 0 || _wormTail < 0)
+            for (var i = 0; i < _sandworm.PartNames.Length; i++)
+                if (_sandworm.PartNames[i].StartsWith("Petal", StringComparison.Ordinal))
+                    _wormPetals.Add((i, _sandworm.Rig.Parts[_sandworm.PartNames[i]].Pivot));
+            if (_wormBody < 0 || _wormHead < 0 || _wormMouth < 0 || _wormTail < 0 || _wormPetals.Count == 0)
                 throw new InvalidOperationException(
-                    $"Entity model '{wormType.ModelPath}' needs the groups Body, Head, Jaw and Tail (tools/generate-sandworm-model.py).");
+                    $"Entity model '{wormType.ModelPath}' needs the groups Body, Head, Jaw, Petal0.. and Tail (tools/generate-sandworm-model.py).");
         }
         _flintId = ContentRegistry.RequireItem("flint").Id;
         _torchId = ContentRegistry.RequireBlock("torch").Id;
@@ -238,7 +243,7 @@ internal sealed class MobPasses : IDisposable
         }
     }
 
-    // The sandworms: every visible chain segment with its part of the model (the head with its inner tooth ring, a body ring, the
+    // The sandworms: every visible chain segment with its part of the model (the head with its petals and inner tooth ring, a body ring, the
     // tail), each lit where it stands
     private void GatherSandworms(IReadOnlyList<Sandworm> worms, in Frustum frustum)
     {
@@ -263,13 +268,14 @@ internal sealed class MobPasses : IDisposable
     internal List<(Matrix4x4 Model, int Mesh, Vector3 LightAt)> GatherSandwormParts(Sandworm worm)
     {
         _wormParts.Clear();
-        // A dying worm shrinks a little and sinks into the sand
-        var shrink = 1f - 0.4f * worm.DeathProgress;
-        var sink = worm.DeathProgress * worm.DeathProgress * 4f;
         for (var i = 0; i < worm.Chain.Count; i++)
         {
             if (!worm.IsVisible(i)) continue;
-            var model = SandwormPose.Segment(worm.Chain, i, shrink, sink);
+            // The waves that run down it; a dying one falls in on itself and into the sand, from the tail on
+            var girth = worm.Pulse.Girth(i, worm.StruckSegment, worm.SinceStruck);
+            var fallen = worm.IsDying ? SandwormPulse.Collapse(i, worm.DeathProgress) : 0f;
+            var model = SandwormPose.Segment(worm.Chain, i, SandwormPulse.Slump(fallen) * new Vector3(girth, girth, 1f),
+                fallen * SandwormConfig.CollapseSinkBlocks);
             var lightAt = worm.Chain[i] + new Vector3(0f, Sandworm.SegmentHalfExtent(i) + 0.5f, 0f);
             var mesh = SandwormChain.KindOf(i) switch
             {
@@ -278,7 +284,10 @@ internal sealed class MobPasses : IDisposable
                 _ => _wormBody,
             };
             _wormParts.Add((model, mesh, lightAt));
-            if (i == 0) _wormParts.Add((SandwormPose.Mouth(model, worm.MouthScale), _wormMouth, lightAt));
+            if (i > 0) continue;
+            _wormParts.Add((SandwormPose.Mouth(model, worm.Pulse.Mouth), _wormMouth, lightAt));
+            foreach (var (petal, pivot) in _wormPetals)
+                _wormParts.Add((SandwormPose.Petal(model, pivot, worm.Pulse.Petals), petal, lightAt));
         }
         return _wormParts;
     }
@@ -397,7 +406,7 @@ internal sealed class MobPasses : IDisposable
         if (_owner.LightSource is not { } chunks
             || !BiomeTint.TryCellTint(chunks.ColumnSource, BiomeTintPalette.Foliage, x, z, out var tint)) return look;
         var shift = foliage.FactorFor(tint) - Vector3.One;
-        look.Look = new Vector4(look.Look.X, shift.X, shift.Y, shift.Z);
+        look.Paint = new Vector4(shift, 0f);
         return look;
     }
 

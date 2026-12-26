@@ -635,8 +635,15 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private bool RaiseGuard(int x, int groundY, int z, string kind, int tier)
     {
         if (!_garrisonChunks!.TryGetCell(x, groundY, z, out var id, out _) || !BlockType.IsSolid(id)) return false;
-        return Spawn(kind, new Vector3(x + 0.5f, groundY + 1 + HeightOf(kind) * 0.5f, z + 0.5f), tier) != null;
+        var at = new Vector3(x + 0.5f, groundY + 1 + HeightOf(kind) * 0.5f, z + 0.5f);
+        if (Spawn(kind, at, tier) is not { } guard) return false;
+        guard.Post = at;
+        return true;
     }
+
+    /// <summary>Whether a volcano dungeon's hall has had its garrison raised and is quiet since: what is not standing of
+    /// it was killed (<see cref="VolcanoGarrisons.IsQuiet"/>).</summary>
+    internal bool IsGarrisonRoused(VolcanoSite site, int floor) => _garrisons.IsQuiet(site, floor);
 
     // One natural mob of the kind standing on floor cell (x, y, z) at the given tier, which may be a champion; null when
     // the kind is not registered, the spot is already crowded (MobCaps.AllowsNaturalSpawnAt) or the hard cap is full

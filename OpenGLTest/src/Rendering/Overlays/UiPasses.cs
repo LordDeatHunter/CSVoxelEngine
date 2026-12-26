@@ -20,14 +20,16 @@ using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.UI.Circle;
+using VoxelEngine.Interaction.Ghosts;
 using VoxelEngine.Magic.Book;
 using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Fishing;
 using VoxelEngine.UI.Forge;
-using VoxelEngine.UI.Garden;
+using VoxelEngine.UI.Dungeons;
 using VoxelEngine.UI.OrbTable;
 using VoxelEngine.UI.SideConfig;
 using VoxelEngine.UI.ChestFilter;
+using VoxelEngine.UI.CompassPanel;
 using VoxelEngine.UI.Sign;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Quests;
@@ -88,14 +90,15 @@ internal sealed class UiPasses
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
         MapFrame? map = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
         FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null, SignView? sign = null,
-        ChestFilterView? chestFilter = null, GardenStrip? garden = null, OrbTableView? orbTable = null)
+        ChestFilterView? chestFilter = null, DungeonStrip? dungeon = null, OrbTableView? orbTable = null,
+        CompassPanelView? compassPanel = null)
     {
         // Any panel (the [E] inventory, the circle screen, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
         var mapUp = map?.Screen.IsOpen == true;
         var panelUp = view.IsOpen || circle?.IsOpen == true || waystone?.IsOpen == true || forge?.IsOpen == true
                       || sideConfig?.IsOpen == true || baitMenu?.IsOpen == true || sign?.IsOpen == true
-                      || chestFilter?.IsOpen == true || orbTable?.IsOpen == true || mapUp;
+                      || chestFilter?.IsOpen == true || orbTable?.IsOpen == true || compassPanel?.IsOpen == true || mapUp;
         var windowSize = new Vector2(window.Size.X, window.Size.Y);
         _owner.Ui.Begin(window.Size, window.FramebufferSize, UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
 
@@ -152,7 +155,7 @@ internal sealed class UiPasses
                 _owner.Ui.FishingBar.Draw(reel);
         }
         if (hasCompass)
-            _owner.Ui.TopStrip.DrawCompass(camera!.Yaw, camera.Position, showCoordinates);
+            _owner.Ui.TopStrip.DrawCompass(camera!.Yaw, camera.Position, map?.Pins ?? [], showCoordinates);
         else if (hasClock)
             _owner.Ui.TopStrip.DrawClock(Clock.DayNumber(lightingTime), Clock.Readout(lightingTime));
         // The minimap stands down while the map screen covers it
@@ -172,9 +175,9 @@ internal sealed class UiPasses
             if (debugInfo != null)
                 _owner.Ui.Hud.DrawDebugInfo(debugInfo, below);
         }
-        // The profiler's table takes the garden strip's corner
-        if (garden != null && camera != null && !showProfiler && !panelUp)
-            _owner.Ui.GardenStrip.Draw(garden, camera.GetViewMatrix() * camera.GetProjectionMatrix());
+        // The profiler's table takes the dungeon strip's corner
+        if (dungeon != null && camera != null && !showProfiler && !panelUp)
+            _owner.Ui.DungeonStrip.Draw(dungeon, camera.GetViewMatrix() * camera.GetProjectionMatrix());
         var heading = camera != null ? Compass.HeadingFromYaw(camera.Yaw) : 0f;
         _owner.Ui.Hud.DrawHotbar(inventory, heading, time, hotbarPops);
         if (hotbarPops != null && camera != null)
@@ -317,6 +320,16 @@ internal sealed class UiPasses
                 _owner.Ui.ClearOverlay();
             }
         }
+        if (compassPanel != null)
+        {
+            compassPanel.Transition.Step(compassPanel.IsOpen, time);
+            if (compassPanel.IsOpen)
+            {
+                _owner.Ui.SetOverlay(new Vector2(0f, compassPanel.Transition.SlideY), compassPanel.Transition.Alpha);
+                _owner.Ui.CompassPanel.Draw(compassPanel);
+                _owner.Ui.ClearOverlay();
+            }
+        }
         if (map is { Screen: var screen } frame)
         {
             screen.Transition.Step(screen.IsOpen, time);
@@ -338,9 +351,10 @@ internal sealed class UiPasses
     /// <summary>
     /// The Codex Arcana's pass over the HUD: it makes the ink sketch the held book asked for (<see cref="IconCapture"/>),
     /// and with <paramref name="drawHud"/> draws the "aspect learned" card, the "spell discovered" flourish, the prompt under the crosshair
-    /// (<paramref name="showPrompt"/>: no screen is up) and the open menu.
+    /// (<paramref name="showPrompt"/>: no screen is up) and the open menu, which knows the structure outlined in the world
+    /// (<paramref name="ghost"/>).
     /// </summary>
-    internal void RenderBook(IWindow window, BookScans scans, BookMenuView menu, Inventory inventory, bool drawHud,
+    internal void RenderBook(IWindow window, BookScans scans, BookMenuView menu, Inventory inventory, MultiblockGhost ghost, bool drawHud,
         bool showPrompt, double time, SpellDiscoveries discoveries)
     {
         var sketches = _owner.Players.BookPages.Sketches;
@@ -358,7 +372,7 @@ internal sealed class UiPasses
         if (drawHud)
         {
             if (showPrompt && !menu.IsOpen) _owner.Ui.BookHud.DrawPrompt(scans.Hold);
-            if (menu.IsOpen) _owner.Ui.BookMenu.Draw(menu, inventory, (float)time);
+            if (menu.IsOpen) _owner.Ui.BookMenu.Draw(menu, inventory, ghost, (float)time);
             _owner.Ui.BookHud.DrawLearned(scans.Learned);
             _owner.Ui.Discovery.Draw(discoveries, inventory.Arcana, (float)time);
         }

@@ -112,6 +112,10 @@ public sealed class PlayerSaveData
         /// <summary>The dungeons this player has come near, oldest first. Null in an inventory saved before dungeons were
         /// marked.</summary>
         public List<DungeonMarkData>? DungeonMarks { get; set; }
+
+        /// <summary>The creature kinds this player has hit, by entity file name, oldest first. Null in an inventory saved
+        /// before the Field Guide existed.</summary>
+        public List<string>? Creatures { get; set; }
     }
 
     /// <summary>One discovered dungeon: its kind's name and the [x, z] column of its way in.</summary>

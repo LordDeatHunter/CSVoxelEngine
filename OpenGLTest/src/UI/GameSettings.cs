@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using VoxelEngine.Chunks.Meshing;
@@ -94,6 +96,18 @@ public static class GameSettings
     // Map
     /// <summary>Whether the top-right minimap is round instead of square (the [M] map screen's toggle).</summary>
     public static bool MinimapRound { get; set; }
+
+    private static readonly HashSet<string> _hiddenCompassKinds = new(StringComparer.Ordinal);
+
+    /// <summary>The kinds of icon the player took off the HUD compass (<see cref="VoxelEngine.Map.Markers.CompassKinds"/>, by key); they
+    /// stay on the map.</summary>
+    public static IReadOnlySet<string> HiddenCompassKinds => _hiddenCompassKinds;
+
+    /// <summary>Takes a kind of icon off the HUD compass, or puts it back.</summary>
+    public static void ToggleCompassKind(string kind)
+    {
+        if (!_hiddenCompassKinds.Remove(kind)) _hiddenCompassKinds.Add(kind);
+    }
 
     // Identity (not a setting either: a reset keeps it)
     /// <summary>The name this player connects to servers and hosts under (<see cref="PlayerNames"/>), set on the multiplayer
@@ -208,6 +222,7 @@ public static class GameSettings
         HideBodyInFirstPerson = false;
         HideMissingRecipes = false;
         MinimapRound = false;
+        _hiddenCompassKinds.Clear();
         ShowFps = true;
     }
 
@@ -271,6 +286,11 @@ public static class GameSettings
         if (dto.HideBodyInFirstPerson is { } hideBody) HideBodyInFirstPerson = hideBody;
         if (dto.HideMissingRecipes is { } hideMissing) HideMissingRecipes = hideMissing;
         if (dto.MinimapRound is { } minimapRound) MinimapRound = minimapRound;
+        if (dto.HiddenCompassKinds is { } hiddenKinds)
+        {
+            _hiddenCompassKinds.Clear();
+            _hiddenCompassKinds.UnionWith(hiddenKinds.OfType<string>());
+        }
         if (dto.ShowFps is { } showFps) ShowFps = showFps;
         if (dto.HostPort is { } hostPort) HostPort = Math.Clamp(hostPort, ServerAddress.MinPort, ServerAddress.MaxPort);
         if (dto.HostUpnp is { } hostUpnp) HostUpnp = hostUpnp;
@@ -333,6 +353,7 @@ public static class GameSettings
             HideBodyInFirstPerson = HideBodyInFirstPerson,
             HideMissingRecipes = HideMissingRecipes,
             MinimapRound = MinimapRound,
+            HiddenCompassKinds = [.. _hiddenCompassKinds],
             ShowFps = ShowFps,
             HostPort = HostPort,
             HostUpnp = HostUpnp,
@@ -394,6 +415,7 @@ public static class GameSettings
         public bool? HideBodyInFirstPerson { get; set; }
         public bool? HideMissingRecipes { get; set; }
         public bool? MinimapRound { get; set; }
+        public string?[]? HiddenCompassKinds { get; set; }
         public bool? ShowFps { get; set; }
         public int? HostPort { get; set; }
         public bool? HostUpnp { get; set; }

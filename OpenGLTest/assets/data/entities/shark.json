@@ -1,5 +1,6 @@
 {
   "name": "Shark",
+  "description": "The open sea's hunter. It cruises, then charges a swimmer.",
   "hitSfx": "fish_hit",
   "deathSfx": "fish_hit",
   // The open sea's hunter, about three and a half blocks long: cruises, then charges a swimmer and bites.

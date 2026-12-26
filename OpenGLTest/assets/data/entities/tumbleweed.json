@@ -1,5 +1,6 @@
 {
   "name": "Tumbleweed",
+  "description": "No animal at all: a dry ball of sticks the wind rolls over steppe and desert.",
   "hitSfx": "brush_hit",
   "deathSfx": "brush_death",
   // No animal: a dry ball the wind rolls over the steppe and the desert; in a storm it hits whoever it meets and

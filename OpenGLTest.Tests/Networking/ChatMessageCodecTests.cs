@@ -1,4 +1,5 @@
 using System.IO;
+using VoxelEngine.Map.Waypoints;
 using VoxelEngine.Networking;
 using VoxelEngine.UI.Hud;
 using Xunit;
@@ -6,7 +7,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Networking;
 
 /// <summary>
-/// A chat line on the wire (<see cref="ChatMessageCodec"/>): a plain line and a linked one round-trip every field, while a
+/// A chat line on the wire (<see cref="ChatMessageCodec"/>): a plain line, a linked one and one sharing a waypoint round-trip every field, while a
 /// link outside its text or a command the input could not hold is a malformed frame.
 /// </summary>
 public sealed class ChatMessageCodecTests
@@ -60,6 +61,26 @@ public sealed class ChatMessageCodecTests
         var message = new ChatMessage(ChatKind.System, "", Text, link);
 
         Assert.Equal(message, RoundTrip(message));
+    }
+
+    [Fact]
+    public void ASharedWaypointRoundTripsWithItsLine()
+    {
+        var waypoint = new WaypointShare("Home", 3, -120, 71, 4096);
+        var message = new ChatMessage(ChatKind.Player, "Alice", waypoint.ChatText, Waypoint: waypoint);
+
+        Assert.Equal(message, RoundTrip(message));
+    }
+
+    [Fact]
+    public void AWaypointThatNamesNoneIsAMalformedFrame()
+    {
+        using var writer = new PacketWriter(NetMessage.ChatMessage);
+        ChatMessageCodec.Write(writer, new ChatMessage(ChatKind.Player, "Alice", "look",
+            Waypoint: new WaypointShare("Home", 0, WaypointConfig.MaxCoordinate + 1, 0, 0)));
+        using var reader = ReaderOf(writer);
+
+        Assert.Throws<InvalidDataException>(() => ChatMessageCodec.Read(reader));
     }
 
     [Fact]

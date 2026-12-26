@@ -14,5 +14,6 @@
   "maxExtent": 26,
   "cover": [30, 48],
   "shaftWall": "stone_bricks",
-  "shaftRope": "rope"
+  "shaftRope": "rope",
+  "banner": { "title": "Deep Forge Hall", "icon": "deep_forge_hall", "color": [240, 138, 66] }
 }

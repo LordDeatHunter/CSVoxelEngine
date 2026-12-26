@@ -20,6 +20,9 @@ public abstract class CaveMob : RealmMob
     /// <summary>The depth tier this mob spawned with, 0..<see cref="MobConfig.CaveMaxTier"/>, fixed for life.</summary>
     public int Tier { get; }
 
+    /// <summary>Where a garrison's guard was stood, null for any other mob and for one a save brought back.</summary>
+    internal Vector3? Post { get; set; }
+
     /// <inheritdoc />
     protected override int BaseMaxHealth => CaveDifficulty.Scale(Type.MaxHealth, Tier);
 }

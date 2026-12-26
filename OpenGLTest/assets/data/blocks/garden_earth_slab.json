@@ -1,9 +1,7 @@
 {
-  // The Lost Garden's uneven walls, a low half block (WorldGen/Garden/GardenRelief). Only a garden places it, so it has no item;
-  // once the garden is conquered it breaks into the whole block. Site-locked until then.
+  // The Lost Garden's uneven walls, a low half block (WorldGen/Garden/GardenRelief). Site-locked until the garden is
+  // conquered, then mined and placed like any other block (recipes/garden_earth_slab.json).
   "name": "Garden Earth Slab",
-  "hasItem": false,
-  "loot": "garden_turf",
   "model": {
     "parent": "block/slab",
     "textures": { "bottom": "garden_earth", "top": "garden_earth", "side": "garden_earth" }

@@ -1,15 +1,14 @@
 {
-  // The Lost Garden's mossy cobble, a half block against a side turned to stone moss and all: a waterfall room beyond the reach of its restoring
-  // water (WorldGen/Garden/Puzzles/PetrifiedRoom). Generated only, with no item. Site-locked until the garden is conquered,
-  // then it breaks into garden cobble. Placeholder art (USER_TODO.md).
+  // The Lost Garden's mossy cobble, a half block against a side turned to stone moss and all: a waterfall room beyond the
+  // reach of its restoring water (WorldGen/Garden/Puzzles/PetrifiedRoom). Site-locked until the garden is conquered, then
+  // mined and placed like any other block (recipes/petrified_cobble_panel.json). Placeholder art (USER_TODO.md).
   "name": "Petrified Cobble Panel",
-  "hasItem": false,
-  "loot": "garden_cobble",
   "model": {
     "parent": "block/panel",
     "textures": { "bottom": "petrified_cobble", "top": "petrified_cobble", "side": "petrified_cobble" }
   },
   "facing": "horizontal",
+  "facingFromLook": true,
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 },

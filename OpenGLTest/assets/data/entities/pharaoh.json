@@ -1,5 +1,7 @@
 {
   "name": "Pharaoh",
+  "description": "The master of a desert pyramid, seated on the burial chamber's throne until somebody comes near.",
+  "lore": "He gathers strength from the number of players in the chamber as he wakes, so three do not have it three times as easy as one. Undead and bone dry, he burns badly. With him the whole pyramid falls, and its walls can be mined at last.",
   "hitSfx": "hit_metal",
   "deathSfx": "break_metal",
   "music": "pharaoh",

@@ -26,6 +26,14 @@ public sealed class BlockDefinition
     /// (only functional blocks, a waystone or a machine, carry one).</summary>
     public string? Description { get; set; }
 
+    /// <summary>A deeper text about the block, which the Codex Arcana shows on its page once the block is studied; the
+    /// place for what a short <see cref="Description"/> has no room for. Omitted for a block with nothing more to say.</summary>
+    public string? Lore { get; set; }
+
+    /// <summary>False keeps the block out of the Field Guide's lists and totals: a part of a dungeon's puzzle nobody
+    /// carries home. A chest that rolls loot is a dungeon's too and always stays out. Default true.</summary>
+    public bool? Guide { get; set; }
+
     /// <summary>Model file name (<c>"block/cube_all"</c>) or an inline model object.</summary>
     public JsonElement Model { get; set; }
 
@@ -583,6 +591,15 @@ public sealed class BlockDefinition
     /// <summary>What the look-at label calls the block in each of its <see cref="Stages"/>, one name per stage (a withered
     /// root that is green again). Omitted means <see cref="Name"/> in every stage.</summary>
     public string[]? StageNames { get; set; }
+
+    /// <summary>The stage a placement starts a block of <see cref="Stages"/> in (a singing flower is planted open, though
+    /// the garden's own start closed). Omitted means stage 0. Not with <see cref="StageFromLook"/>.</summary>
+    public int? PlacedStage { get; set; }
+
+    /// <summary>Whether the first four <see cref="Stages"/> are one shape in its four quarter turns, clockwise from above,
+    /// stage 0 pointing to the world's +x, and a placement picks the one pointing along the placing player's look (a root
+    /// channel). Needs at least four stages. Omitted means false.</summary>
+    public bool? StageFromLook { get; set; }
 
     /// <summary>What a right-click or a scythe takes from a ripe cell (<see cref="HarvestDefinition"/>); needs
     /// <see cref="Stages"/>.</summary>

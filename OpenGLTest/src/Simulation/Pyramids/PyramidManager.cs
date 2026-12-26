@@ -287,7 +287,9 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
         var s = record.Site.Features.Sarcophagi[index];
         var mummy = caveMobs.SpawnMummy(s.Feet + new Vector3(0f, PyramidMobConfig.MummyHeight * 0.5f + 0.01f, 0f),
             MummyEntrance.Rise);
-        mummy?.RestoreState(mummy.MaxHealth, s.Facing, Vector3.Zero);
+        if (mummy == null) return true;
+        mummy.RestoreState(mummy.MaxHealth, s.Facing, Vector3.Zero);
+        record.Mummies[mummy] = index;
         return true;
     }
 
@@ -368,7 +370,7 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
             }
             var record = Track(site);
             foreach (var i in data.Risen ?? [])
-                if (i >= 0 && i < site.Features.Sarcophagi.Count) record.Risen.Add(i);
+                if (i >= 0 && i < site.Features.Sarcophagi.Count && record.Risen.Add(i)) record.RisenBeforeLoad.Add(i);
             foreach (var i in data.Sprung ?? [])
                 if (i >= 0 && i < site.Layout.Rooms.Count) record.Sprung.Add(i);
             if (data.Conquered) Conquer(record);

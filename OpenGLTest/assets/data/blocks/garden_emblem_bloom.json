@@ -3,6 +3,8 @@
   // a stone block, its amber inlay glowing (textures/blocks_emissive). Site-locked until the garden is conquered.
   // Placeholder art (USER_TODO.md).
   "name": "Bloom Emblem",
+  // A puzzle's piece: the Field Guide does not count it
+  "guide": false,
   "model": {
     "parent": "block/cube_bottom_top",
     "textures": { "top": "garden_carved_stone", "bottom": "garden_carved_stone", "side": "garden_emblem_bloom" }

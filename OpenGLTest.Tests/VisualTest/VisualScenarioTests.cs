@@ -623,6 +623,11 @@ public sealed class VisualScenarioTests
         Assert.Empty(swing.Steps[0].Keys);
         Assert.Equal([Key.A], swing.Steps[1].Keys);
         Assert.Throws<InvalidOperationException>(() => VisualScenario.Parse("""{ "steps": [{ "op": "swing" }] }""", "bad"));
+        // A sandworm is told a move of its own, not just any phase
+        Assert.Equal("leap", VisualScenario.Parse("""{ "steps": [{ "op": "sandworm", "move": "leap" }] }""", "worm").Steps[0].Text);
+        Assert.Throws<InvalidOperationException>(() =>
+            VisualScenario.Parse("""{ "steps": [{ "op": "sandworm", "move": "retreat" }] }""", "bad"));
+
         // A forced raptor attack names one of its four
         Assert.True(Enum.TryParse<RaptorAttack>(scenario.Steps[2].Text, ignoreCase: true, out var forced) && forced == RaptorAttack.Gust);
         Assert.Throws<InvalidOperationException>(() =>
@@ -710,6 +715,52 @@ public sealed class VisualScenarioTests
         var ex = Assert.Throws<InvalidOperationException>(() =>
             VisualScenario.Parse($$"""{ "steps": [{{step}}] }""", "bad"));
         Assert.Contains("waystone", ex.Message);
+    }
+
+    [Fact]
+    public void AWaypointStepParsesItsActionAndWhatThatActionNeeds()
+    {
+        var scenario = VisualScenario.Parse("""
+            { "steps": [
+              { "op": "waypoint", "action": "create", "at": [640, 300] },
+              { "op": "waypoint", "action": "name", "text": "Home" },
+              { "op": "waypoint", "action": "delete", "row": 2 },
+              { "op": "waypoint", "action": "take" },
+            ] }
+            """, "tour");
+        Assert.Equal(["create", "name", "delete", "take"], scenario.Steps.Select(s => s.Action));
+        Assert.Equal(new System.Numerics.Vector2(640, 300), scenario.Steps[0].Point);
+        Assert.Equal("Home", scenario.Steps[1].Text);
+        Assert.Equal(2, scenario.Steps[2].Row);
+    }
+
+    [Theory]
+    [InlineData("""{ "op": "waypoint", "action": "fly" }""")]
+    [InlineData("""{ "op": "waypoint", "action": "name" }""")]
+    [InlineData("""{ "op": "waypoint", "action": "share" }""")]
+    [InlineData("""{ "op": "waypoint", "action": "color", "row": 200 }""")]
+    public void AWaypointStepMissingWhatItsActionNeedsIsRefused(string step)
+    {
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            VisualScenario.Parse($$"""{ "steps": [{{step}}] }""", "bad"));
+        Assert.Contains("waypoint", ex.Message);
+    }
+
+    [Fact]
+    public void ACompassStepParsesItsActionAndATogglesKind()
+    {
+        var scenario = VisualScenario.Parse("""
+            { "steps": [
+              { "op": "compass", "action": "open" },
+              { "op": "compass", "action": "toggle", "kind": "waystone" },
+            ] }
+            """, "tour");
+        Assert.Equal(["open", "toggle"], scenario.Steps.Select(s => s.Action));
+        Assert.Equal("waystone", scenario.Steps[1].Text);
+
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            VisualScenario.Parse("""{ "steps": [{ "op": "compass", "action": "toggle" }] }""", "bad"));
+        Assert.Contains("compass", ex.Message);
     }
 
     [Fact]

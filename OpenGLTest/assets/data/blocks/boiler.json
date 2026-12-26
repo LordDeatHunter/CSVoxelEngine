@@ -4,6 +4,8 @@
   // piped to one, it steams a steam engine against it, and an alembic against it or at the end of a gas pipe
   // (SteamSupply).
   "name": "Boiler",
+  "description": "Turns water and fuel into steam for a steam engine or an alembic.",
+  "lore": "Fire below, water against any of its sides or through a pipe. While it has both it steams, and the steam costs nothing more, whether it drives one engine or a row of alembics.",
   "model": "block/boiler",
   "renderer": "multiblock",
   "multiblock": {

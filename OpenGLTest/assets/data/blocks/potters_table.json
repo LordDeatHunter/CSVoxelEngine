@@ -6,7 +6,8 @@
   // its left button shapes the picked one out of the pool (WorkStationManager). Three logs and two mudballs
   // (recipes/potters_table.json). The wheel face sits at the work surface.
   "name": "Potter's Table",
-  "description": "Load it with mudballs, pick a pattern with an empty hand, then hold the left button to shape raw molds and vessels. A raw piece put back on it returns its clay.",
+  "description": "Load it with mudballs, pick a pattern with an empty hand, then hold the left button to shape it.",
+  "lore": "Clay forgives. A raw piece you put back on the table gives you its clay again, so shape a mold, look at it, and change your mind. What comes off the table is raw: fire it on a campfire or in a kiln before metal touches it.",
   "model": "block/potters_table",
   "hardness": 4,
   "sfx": "hit_wood",

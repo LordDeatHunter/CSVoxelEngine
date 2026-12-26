@@ -3,12 +3,16 @@ using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
+using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.ChestFilter;
+using VoxelEngine.UI.Guide;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Sign;
+using VoxelEngine.UI.Waypoints;
 using VoxelEngine.UI.Waystone;
 
 namespace VoxelEngine.App;
@@ -17,12 +21,12 @@ namespace VoxelEngine.App;
 /// The mouse's side of text fields: a left press on a field focuses it and puts the caret under
 /// the pointer (Shift extends the selection), and holding the button drags the selection; a right press empties the field. Covers
 /// the main-menu fields, the chat line (the cursor is free while the chat is open), the [E] search field, the chest search,
-/// the waystone screen's rename and search fields, a sign's lines and the magnifying glass's search. The click-up focus rules stay where they were.
+/// the waystone screen's rename and search fields, a sign's lines, the magnifying glass's search, the guide's, and a waypoint's name and the waypoint search over the map. The click-up focus rules stay where they were.
 /// Owned by Program; main thread only.
 /// </summary>
 internal sealed class FieldPointer(InputManager inputManager, RenderManager renderManager, MainMenuController menu,
     ChatView chatView, InventoryView inventoryView, PauseMenuView pauseMenuView, WaystoneView waystoneView,
-    SignView signView, ChestFilterView chestFilterView, TextFieldKeys textKeys)
+    SignView signView, ChestFilterView chestFilterView, MapScreenView mapView, BookMenuView bookView, TextFieldKeys textKeys)
 {
     private TextFieldState? _field;
     private Vector2 _center;
@@ -75,6 +79,17 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
                 if (box.Contains(ui.ToCanvas(position))) Begin(chestFilterView.Field, box.Center, box.Size, position);
                 return;
             }
+            case AppScreen.Playing when mapView is { IsOpen: true, Waypoints.IsOpen: true } && !pauseMenuView.IsOpen:
+                PressWaypoints(mapView.Waypoints, ui.ToCanvas(position), ui.ScreenSize, position);
+                return;
+            case AppScreen.Playing when bookView is { IsOpen: true, Tab: BookMenuTab.Guide } && !pauseMenuView.IsOpen:
+            {
+                var box = GuideLayout.Search(ui.ScreenSize);
+                if (!box.Contains(ui.ToCanvas(position))) return;
+                bookView.Guide.Searching = true;
+                Begin(bookView.Guide.Search, box.Center, box.Size, position);
+                return;
+            }
             // The amount popup owns the mouse: a press never reaches a search field behind it
             case AppScreen.Playing when inventoryView.Amount.IsOpen:
                 return;
@@ -115,10 +130,19 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
             Begin(waystoneView.RenameField, field.Center, field.Size, position);
             return;
         }
-        var box = WaystoneLayout.SearchBox(screen);
+        var box = WaystoneLayout.ListLayout(screen).SearchBox;
         if (waystoneView.Page != WaystonePage.List || !box.Contains(point)) return;
-        waystoneView.SearchFocused = true;
-        Begin(waystoneView.Search.Text, box.Center, box.Size, position);
+        waystoneView.Listing.SearchFocused = true;
+        Begin(waystoneView.Listing.Search.Text, box.Center, box.Size, position);
+    }
+
+    // The waypoint UI's two fields: the popup's name and the list's search
+    private void PressWaypoints(WaypointView view, Vector2 point, Vector2 screen, Vector2 position)
+    {
+        var box = view.Page == WaypointPage.Edit ? WaypointLayout.NameField(screen) : WaypointLayout.ListLayout(screen).SearchBox;
+        if (!box.Contains(point)) return;
+        if (view.Page == WaypointPage.List) view.Listing.SearchFocused = true;
+        Begin(view.Page == WaypointPage.Edit ? view.Name : view.Listing.Search.Text, box.Center, box.Size, position);
     }
 
     /// <summary>Every frame: while the button stays down after a press on a field, the selection follows the pointer.</summary>

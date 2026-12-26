@@ -228,6 +228,13 @@ public sealed record BlockType
     /// <summary>What the block does, from its JSON <c>description</c>, shown on its item's tooltip; null for most blocks.</summary>
     public string? Description { get; init; }
 
+    /// <summary>The Codex Arcana's deeper text about the block, from its JSON <c>lore</c>; null for most blocks.</summary>
+    public string? Lore { get; init; }
+
+    /// <summary>Whether the Field Guide lists and counts the block's item: its JSON <c>guide</c>, and never a chest that
+    /// rolls loot, which only a dungeon sets up.</summary>
+    public bool InGuide { get; init; } = true;
+
     /// <summary>Id assigned at load; what chunk storage holds.</summary>
     public required ushort Id { get; init; }
 
@@ -1026,6 +1033,14 @@ public sealed record BlockType
 
     /// <summary>How many <c>stages</c> the block has (0 without), so the loaders can check a stage before the bake.</summary>
     public byte StageCount { get; init; }
+
+    /// <summary>The stage a placement starts the block in (<c>placedStage</c>), 0 unless the file says otherwise; see
+    /// <c>Placement.PlacedStageOf</c>.</summary>
+    public byte PlacedStage { get; init; }
+
+    /// <summary>Whether a placement picks one of the first four stages, the block's quarter turns, by the player's look
+    /// (<c>stageFromLook</c>, <c>Placement.LookStage</c>).</summary>
+    public bool StageFromLook { get; init; }
 
     /// <summary>What harvesting a ripe cell yields and leaves (<c>harvest</c>), or null.</summary>
     public HarvestProfile? Harvest { get; init; }

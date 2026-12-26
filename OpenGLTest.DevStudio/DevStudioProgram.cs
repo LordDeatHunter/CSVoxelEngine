@@ -241,7 +241,7 @@ public static class DevStudioProgram
         }
         player.PourTarget = View.ModelOffset + PourMoldOffset;
         player.TapTarget = View.ModelOffset + TapHoleOffset;
-        player.HoldsBook = VoxelEngine.Magic.Book.HeldBook.Is(equipped);
+        player.HoldsBook = VoxelEngine.Magic.Book.HeldBook.IsAny(equipped);
     }
 
     private static void OnRender(double deltaTime)

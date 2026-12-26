@@ -1,5 +1,7 @@
 {
   "name": "Forest Ent",
+  "description": "It sleeps as one of the forest's oaks until somebody strikes it.",
+  "lore": "Not every oak is one, but one oak may be. It sleeps through rain, wind and squirrels, and wakes only when it is struck. Its wood is old and dry: fire burns it harder than a blade cuts.",
   "hitSfx": "ent_hit",
   "deathSfx": "ent_death",
   // The forest's hidden boss (ForestEnt): it sleeps as one of the oaks until somebody strikes it. Fought before the

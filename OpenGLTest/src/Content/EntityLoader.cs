@@ -76,6 +76,8 @@ internal static class EntityLoader
             {
                 Name = name,
                 DisplayName = definition.Name ?? name,
+                Description = definition.Description,
+                Lore = definition.Lore,
                 MaxHealth = hp,
                 LootTable = loot,
                 Attitude = attitude,
@@ -288,6 +290,8 @@ internal static class EntityLoader
         {
             Name = name,
             DisplayName = definition.Name ?? name,
+            Description = definition.Description,
+            Lore = definition.Lore,
             MaxHealth = hp,
             LootTable = loot,
             Attitude = attitude,

@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Data;
-using VoxelEngine.Graphics;
 using VoxelEngine.Map;
+using VoxelEngine.Rendering.Overlays.Navigation;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Map;
+using VoxelEngine.UI.Waypoints;
 using VoxelEngine.UI.Widgets;
 using static VoxelEngine.UI.UiTheme;
 
@@ -17,20 +18,20 @@ namespace VoxelEngine.Rendering.Overlays;
 /// <list type="bullet">
 /// <item>the minimap under the top-right corner, north-up around the player, square (scissored) or round (clipped by
 /// the ui shader's <c>uClipCircle</c>), with the pins over it: arrows for players, hostile and neutral mobs, an icon
-/// per tamed animal, discovered waystone and place marked with a map (each kind's icon), another player's name under their
+/// per tamed animal, discovered waystone, place marked with a map (each kind's icon) and waypoint, another player's name under their
 /// arrow, a far player, place or own tamed
 /// animal held to the rim and any other far mob left out. When the layer changes, the new one grows over the old as a
 /// bright-rimmed circle from the player (<see cref="MapReveal"/>);</item>
 /// <item>the [M] map screen over the whole canvas, panned and zoomed by its <see cref="MapScreenView"/>, with the same
 /// pins (those the minimap holds to its rim are held to the screen's edge too), the name and distance of the pin under the
 /// pointer (a player's distance alone, their name always stands), the pointer's block coordinates (only in creative or with a compass on the hotbar), the layer it shows and the
-/// CENTER and minimap shape buttons.</item>
+/// CENTER, minimap shape and WAYPOINTS buttons.</item>
 /// </list>
-/// Owns the pin sprites and the region textures. Render thread only.
+/// The waypoint popup and list (<see cref="Navigation.WaypointRenderer"/>) draw over it. Owns the region textures; the pin
+/// sprites are <see cref="Navigation.MapIconTextures"/>'. Render thread only.
 /// </summary>
 internal sealed class MapRenderer : IDisposable
 {
-    private static readonly Rgba PlayerColor = new(90, 200, 255);
     private static readonly Rgba HostileColor = new(240, 72, 60);
     private static readonly Rgba NeutralColor = new(250, 214, 80);
     private static readonly Rgba NorthColor = new(255, 92, 92);
@@ -43,11 +44,6 @@ internal sealed class MapRenderer : IDisposable
 
     private readonly GL _gl;
     private readonly UIRenderer _ui;
-    private readonly uint _arrowTexture;
-    private readonly uint _waystoneTexture;
-    private readonly uint _tamedTexture;
-    // A dungeon kind's map icon, loaded the first time one of its pins draws
-    private readonly Dictionary<string, uint> _icons = [];
     private readonly MapRegionTextures _regions;
     private readonly int _locClipCircle;
     private int _readoutX = int.MinValue, _readoutZ = int.MinValue;
@@ -57,9 +53,6 @@ internal sealed class MapRenderer : IDisposable
     {
         _gl = gl;
         _ui = ui;
-        _arrowTexture = TextureLoader.LoadFromFile(gl, "assets/textures/ui/map/pin_arrow.png");
-        _waystoneTexture = TextureLoader.LoadFromFile(gl, "assets/textures/ui/map/waystone.png");
-        _tamedTexture = TextureLoader.LoadFromFile(gl, "assets/textures/ui/map/tamed.png");
         _regions = new MapRegionTextures(gl);
         _locClipCircle = ui.UiShader.GetUniformLocation("uClipCircle");
     }
@@ -130,6 +123,8 @@ internal sealed class MapRenderer : IDisposable
         _ui.DrawRect(whole.Center, whole.Size, Unexplored);
         DrawRegions(tracker, tracker.Reveal.CurrentId, view.Center, view.Zoom, whole);
 
+        // The waypoint popup and list lie over the pins and take the pointer
+        var pinPointer = view.Waypoints.IsOpen ? null : view.Hover;
         (MapPin Pin, Vector2 At)? hovered = null;
         foreach (var pin in pins)
         {
@@ -138,7 +133,7 @@ internal sealed class MapRenderer : IDisposable
             else if (!whole.Inset(-MapConfig.PlayerPinSize).Contains(at)) continue;
             DrawPin(pin, at, SizeOf(pin.Kind));
             DrawPlayerName(pin, at, whole);
-            if ((pin.IsIcon || pin.Kind == MapPinKind.Player) && view.Hover is { } pointer
+            if ((pin.IsIcon || pin.Kind == MapPinKind.Player) && pinPointer is { } pointer
                 && Vector2.Distance(pointer, at) <= MapConfig.PlaceHoverRadius)
                 hovered = (pin, at);
         }
@@ -150,14 +145,22 @@ internal sealed class MapRenderer : IDisposable
             _ui.DrawTextMiddle(text, new Vector2(x, over.Y - SizeOf(place.Kind) - 4f), _ui.CountScale, AccentAmber);
         }
 
+        // The block the open popup is about
+        if (view.Waypoints.Page == WaypointPage.Edit)
+        {
+            var (x, _, z) = view.Waypoints.Block;
+            _ui.MapIcons.DrawWaypoint(view.Waypoints.Color, false,
+                MapLayout.ToCanvas(new Vector2(x + 0.5f, z + 0.5f), view.Center, view.Zoom, whole.Center), MapConfig.PlacePinSize);
+        }
+
         var header = MapLayout.Header;
         _ui.DrawTextCenteredY("MAP", header.X, header.Y, _ui.HeadScale, AccentAmber);
         _ui.DrawTextCenteredY(LayerName(tracker.Layer), header.X + _ui.TextWidth("MAP", _ui.HeadScale) + 20f, header.Y,
             _ui.CountScale, TextDim);
         var hint = MapLayout.Hint(canvas);
         _ui.DrawTextCenteredY(view.Teleports
-                ? "Drag to pan   Wheel to zoom   Right-click to teleport   M or Esc to close"
-                : "Drag to pan   Wheel to zoom   M or Esc to close",
+                ? "Drag to pan   Wheel to zoom   Double-click to add a waypoint   Right-click to teleport   M or Esc to close"
+                : "Drag to pan   Wheel to zoom   Double-click to add a waypoint   M or Esc to close",
             hint.X, hint.Y, _ui.CountScale, TextDim);
         if (showCoordinates && view.Hover is { } point)
         {
@@ -170,6 +173,8 @@ internal sealed class MapRenderer : IDisposable
         _ui.DrawButton(MapLayout.ShapeButton(canvas), GameSettings.MinimapRound ? "MINIMAP: ROUND" : "MINIMAP: SQUARE",
             true, AccentAmber);
         _ui.DrawButton(MapLayout.CenterButton(canvas), "CENTER", !view.Following, ReadyGreen);
+        _ui.DrawButton(MapLayout.WaypointsButton(canvas), WaypointText.ListTitle, true, AccentAmber);
+        _ui.Waypoints.Draw(view.Waypoints, time);
         if (view.Group is { } group)
             _ui.Groups.Draw(group, time);
     }
@@ -224,8 +229,8 @@ internal sealed class MapRenderer : IDisposable
     private static float SizeOf(MapPinKind kind) => kind switch
     {
         MapPinKind.Self or MapPinKind.Player => MapConfig.PlayerPinSize,
-        MapPinKind.Waystone or MapPinKind.Marked or MapPinKind.Dungeon or MapPinKind.Tamed => MapConfig.PlacePinSize,
-        _ => MapConfig.MobPinSize,
+        MapPinKind.Hostile or MapPinKind.Neutral => MapConfig.MobPinSize,
+        _ => MapConfig.PlacePinSize,
     };
 
     // Another player's name under their arrow; no other pin has one drawn all the time
@@ -242,20 +247,16 @@ internal sealed class MapRenderer : IDisposable
     {
         if (pin.IsIcon)
         {
-            _ui.DrawTexture(at, new Vector2(size), IconTexture(pin));
+            _ui.MapIcons.Draw(pin, at, size);
             return;
         }
         var color = pin.Kind switch
         {
             MapPinKind.Hostile => HostileColor,
             MapPinKind.Neutral => NeutralColor,
-            _ => PlayerColor,
+            _ => MapIconTextures.PlayerColor,
         };
-        // The flip into the Y-down canvas comes first, so a positive turn is clockwise on screen, like a heading
-        var model = Matrix4x4.CreateScale(size, -size, 1f)
-                    * Matrix4x4.CreateRotationZ(pin.Heading * (MathF.PI / 180f))
-                    * Matrix4x4.CreateTranslation(at.X, at.Y, 0f);
-        _ui.DrawMesh(_ui.UnitSquare, model, color, _arrowTexture);
+        _ui.MapIcons.DrawArrow(at, size, pin.Heading, color);
     }
 
     // Drops every fragment outside a canvas circle: the shader compares against gl_FragCoord, in framebuffer pixels
@@ -286,22 +287,5 @@ internal sealed class MapRenderer : IDisposable
         _ui.UiShader.SetUniform(_locClipCircle, Vector3.Zero);
     }
 
-    private uint IconTexture(MapPin pin)
-    {
-        if (pin.Kind == MapPinKind.Tamed) return _tamedTexture;
-        if (pin.Kind is not (MapPinKind.Marked or MapPinKind.Dungeon) || pin.Icon is not { } icon) return _waystoneTexture;
-        if (!_icons.TryGetValue(icon, out var texture))
-            _icons[icon] = texture = TextureLoader.LoadFromFile(_gl, $"assets/textures/ui/map/{icon}.png");
-        return texture;
-    }
-
-    public void Dispose()
-    {
-        foreach (var texture in _icons.Values) _gl.DeleteTexture(texture);
-        _icons.Clear();
-        _gl.DeleteTexture(_arrowTexture);
-        _gl.DeleteTexture(_waystoneTexture);
-        _gl.DeleteTexture(_tamedTexture);
-        _regions.Dispose();
-    }
+    public void Dispose() => _regions.Dispose();
 }

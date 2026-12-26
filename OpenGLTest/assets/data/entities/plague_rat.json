@@ -1,5 +1,6 @@
 {
   "name": "Plague Rat",
+  "description": "The cave rat's larger, rarer kin from deeper down. Its bite leaves the plague.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The cave rat's rarer kin of the deeper caves: larger, twice its health and its bite, and that bite leaves the

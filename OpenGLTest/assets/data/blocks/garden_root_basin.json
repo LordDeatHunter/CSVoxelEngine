@@ -1,8 +1,9 @@
 {
-  // The moat in the floor round the foot of the withered root's planter, rimmed in the spring's gold. The state byte is its
-  // stage: the side of the world the channels run to, its inlet facing back along them (0 +x, 1 +z, 2 -x, 3 -z), and 4 more
-  // while water stands in it (Simulation/Garden/Puzzles/LiveRootChannels). Site-locked, generated only. Placeholder art
-  // (USER_TODO.md).
+  // The moat in the floor round the foot of the withered root's planter, rimmed in the spring's gold. The state byte is
+  // its stage: the side of the world the channels run to, its inlet facing back along them (0 +x, 1 +z, 2 -x, 3 -z), and
+  // 4 more while water stands in it (Simulation/Garden/Puzzles/LiveRootChannels). Site-locked until the garden is
+  // conquered, then a stone like any other: placed by a player it is turned along the look (stageFromLook) and stays dry.
+  // Placeholder art (USER_TODO.md).
   "name": "Root Basin",
   "model": "block/garden_root_basin_0",
   "stages": [
@@ -19,10 +20,9 @@
   "hardness": 3,
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
+  "stageFromLook": true,
   "occludes": false,
   "castsAO": false,
   "light": { "passes": true },
-  "hasItem": false,
-  "loot": "none",
   "siteLocked": true
 }

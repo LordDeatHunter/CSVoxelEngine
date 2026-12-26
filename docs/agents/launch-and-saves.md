@@ -286,6 +286,13 @@ store-failure notice without escaping the input handler, while DELETE remains av
   `WorldPersistence.UpdateClientMapCache` (from `World.UpdateClient`, on the autosave interval) and the closing
   `FlushAll` write it through a temporary file when the explored version moved, so reconnecting to the same world
   brings the map back.
+- **Waypoints** (see "Waypoints" in `player-systems.md`) are the player's, never the server's:
+  `Saves/Waypoints/WaypointKeeper`, owned by `WorldPersistence`, reads and writes `WaypointSaveCodec`'s JSON (name,
+  color, block, whether it is the death one) as `waypoints.json` in a singleplayer world's save folder, and for a connected
+  client as `server-maps/<hash>.waypoints.json` beside that server's map cache, under the same hash, so each server address
+  and world has its own (`WorldPersistence.OpenClientCache`, `CloseClientCache`). A book whose `Version` moved is written at
+  the next autosave check and by the closing `FlushAll`. An unreadable file reads as no waypoints, with a warning; in a save
+  folder it is set aside as `.bad` first. A dedicated server writes none. `WaypointKeeperTests`.
 - **The explored map** (`map.bin`, `MapSaveCodec`: "CVMP", a version byte, then a Deflate body of the surface and
   sky `MapTile`s, each its layer kind, its layer's top (version 2: which sky tier), chunk column, 256 texels and 256
   heights; a cave slice is never kept). A version 1 file, from before the sky tiers, still reads, its sky tiles as the

@@ -1,4 +1,3 @@
-using System;
 using System.Numerics;
 using VoxelEngine.UI.Widgets;
 
@@ -6,10 +5,10 @@ namespace VoxelEngine.UI.Waystone;
 
 /// <summary>
 /// GL-free geometry of the waystone screen in canvas units (see <see cref="UiCanvas"/>), every box centered on the
-/// canvas: the discovery popup (the name, a line under it, CONFIRM and, for the first discoverer, RENAME), the rename
-/// dialog (a title, the text field, RENAME and CANCEL) and the teleport list panel (a title row with RENAME for the first
-/// discoverer, the search field, the scrolled rows and a footer with the mana requirement). The draw (<c>WaystoneRenderer</c>) and the clicks
-/// (<c>WaystoneInput</c>) read this one definition through <see cref="HitAt"/>.
+/// canvas: the discovery popup (the name, a line under it, CONFIRM and, for the first discoverer, the rename pencil), the
+/// rename dialog (a title, the text field, RENAME and CANCEL) and the teleport list, a <see cref="SearchListLayout"/> with
+/// the pencil at the end of its title row for the first discoverer and the mana requirement in its footer. The draw
+/// (<c>WaystoneRenderer</c>) and the clicks (<c>WaystoneInput</c>) read this one definition through <see cref="HitAt"/>.
 /// </summary>
 public static class WaystoneLayout
 {
@@ -19,20 +18,13 @@ public static class WaystoneLayout
     public const float ButtonWidth = 200f;
     public const float ButtonHeight = 48f;
     public const float ButtonGap = 48f;
+    // Between CONFIRM and the pencil beside it
+    private const float PencilGap = 16f;
     public const float FieldWidth = 600f;
     public const float FieldHeight = 48f;
 
     public const float PanelWidth = 820f;
     public const float PanelHeight = 680f;
-    public const float TitleHeight = 40f;
-    public const float ListRenameWidth = 160f;
-    public const float SearchHeight = 40f;
-    public const float FooterHeight = 36f;
-    public const float Gap = 10f;
-    public const float RowHeight = 44f;
-
-    /// <summary>The wheel scrolls this many rows a notch.</summary>
-    public const int WheelStepRows = 3;
 
     private static float Edge => UiTheme.Space.Lg + 8f;
 
@@ -49,17 +41,17 @@ public static class WaystoneLayout
 
     private static float PopupButtonY(Vector2 canvas) => PopupBox(canvas).Bottom - Edge - ButtonHeight * 0.5f;
 
-    /// <summary>CONFIRM: alone in the middle, or on the left beside RENAME when the player may rename.</summary>
+    /// <summary>CONFIRM: alone in the middle, or the pair with the pencil centered when the player may rename.</summary>
     public static UiRect ConfirmButton(Vector2 canvas, bool canRename)
     {
-        var x = canRename ? canvas.X * 0.5f - (ButtonGap + ButtonWidth) * 0.5f : canvas.X * 0.5f;
+        var x = canRename ? canvas.X * 0.5f - (PencilGap + ButtonHeight) * 0.5f : canvas.X * 0.5f;
         return new UiRect(new Vector2(x, PopupButtonY(canvas)), new Vector2(ButtonWidth, ButtonHeight));
     }
 
-    /// <summary>RENAME, right of CONFIRM (shown only to the first discoverer).</summary>
+    /// <summary>The rename pencil, right of CONFIRM (shown only to the first discoverer).</summary>
     public static UiRect RenameButton(Vector2 canvas) =>
-        new(new Vector2(canvas.X * 0.5f + (ButtonGap + ButtonWidth) * 0.5f, PopupButtonY(canvas)),
-            new Vector2(ButtonWidth, ButtonHeight));
+        new(new Vector2(ConfirmButton(canvas, canRename: true).Right + PencilGap + ButtonHeight * 0.5f, PopupButtonY(canvas)),
+            new Vector2(ButtonHeight));
 
     // ---- Rename dialog ----
 
@@ -90,67 +82,29 @@ public static class WaystoneLayout
 
     // ---- Teleport list ----
 
-    /// <summary>The list panel.</summary>
-    public static UiRect Panel(Vector2 canvas) => new(canvas * 0.5f, new Vector2(PanelWidth, PanelHeight));
+    /// <summary>The list panel: its rows, search field and footer.</summary>
+    public static SearchListLayout ListLayout(Vector2 canvas) =>
+        new(new UiRect(canvas * 0.5f, new Vector2(PanelWidth, PanelHeight)));
 
-    private static UiRect Content(Vector2 canvas) => PanelFrameLayout.Standard(Panel(canvas)).Content;
-
-    /// <summary>The title row: the current waystone's name, ending short of RENAME when the player may rename.</summary>
+    /// <summary>The title: the current waystone's name, ending short of the pencil when the player may rename.</summary>
     public static UiRect Title(Vector2 canvas, bool canRename)
     {
-        var content = Content(canvas);
-        var width = canRename ? ListRenameButton(canvas).Left - Gap - content.Left : content.Size.X;
-        return UiRect.FromTopLeft(new Vector2(content.Left, content.Top), new Vector2(width, TitleHeight));
+        var row = ListLayout(canvas).TitleRow;
+        if (!canRename) return row;
+        return UiRect.FromTopLeft(new Vector2(row.Left, row.Top),
+            new Vector2(ListRenameButton(canvas).Left - SearchListLayout.Gap - row.Left, row.Size.Y));
     }
 
-    /// <summary>RENAME at the right end of the title row (shown only to the first discoverer).</summary>
+    /// <summary>The rename pencil at the right end of the title row (shown only to the first discoverer).</summary>
     public static UiRect ListRenameButton(Vector2 canvas)
     {
-        var content = Content(canvas);
-        return UiRect.FromTopLeft(new Vector2(content.Right - ListRenameWidth, content.Top),
-            new Vector2(ListRenameWidth, TitleHeight));
-    }
-
-    /// <summary>The search field, under the title.</summary>
-    public static UiRect SearchBox(Vector2 canvas)
-    {
-        var content = Content(canvas);
-        return UiRect.FromTopLeft(new Vector2(content.Left, content.Top + TitleHeight + Gap),
-            new Vector2(content.Size.X, SearchHeight));
-    }
-
-    /// <summary>The footer: the mana requirement and where the player stands with it.</summary>
-    public static UiRect Footer(Vector2 canvas)
-    {
-        var content = Content(canvas);
-        return UiRect.FromTopLeft(new Vector2(content.Left, content.Bottom - FooterHeight),
-            new Vector2(content.Size.X, FooterHeight));
-    }
-
-    /// <summary>The list viewport, between the search field and the footer.</summary>
-    public static UiRect List(Vector2 canvas)
-    {
-        var content = Content(canvas);
-        var top = content.Top + TitleHeight + Gap + SearchHeight + Gap;
-        var bottom = content.Bottom - FooterHeight - Gap;
-        return UiRect.FromTopLeft(new Vector2(content.Left, top), new Vector2(content.Size.X, MathF.Max(0f, bottom - top)));
-    }
-
-    /// <summary>The scroll offset clamped for this many rows.</summary>
-    public static float ClampedOffset(float offset, int rowCount, Vector2 canvas) =>
-        ScrollList.Clamp(offset, rowCount * RowHeight, List(canvas).Size.Y);
-
-    /// <summary>Row <paramref name="row"/> of a list scrolled by <paramref name="offset"/>.</summary>
-    public static UiRect RowRect(int row, Vector2 canvas, float offset)
-    {
-        var list = List(canvas);
-        return UiRect.FromTopLeft(new Vector2(list.Left, list.Top + ScrollList.RowTop(row, offset, RowHeight)),
-            new Vector2(list.Size.X, RowHeight - 4f));
+        var row = ListLayout(canvas).TitleRow;
+        return UiRect.FromTopLeft(new Vector2(row.Right - row.Size.Y, row.Top), new Vector2(row.Size.Y));
     }
 
     /// <summary>
-    /// What <paramref name="point"/> lands on while <paramref name="page"/> is up: the popup's buttons (RENAME only
-    /// when <paramref name="canRename"/>), the rename dialog's field and buttons, or the list's RENAME, search field and rows
+    /// What <paramref name="point"/> lands on while <paramref name="page"/> is up: the popup's buttons (the pencil only
+    /// when <paramref name="canRename"/>), the rename dialog's field and buttons, or the list's pencil, search field and rows
     /// (<paramref name="rowCount"/> rows scrolled by <paramref name="offset"/>, which is clamped here).
     /// </summary>
     public static WaystoneHit HitAt(WaystonePage page, Vector2 point, Vector2 canvas, bool canRename, int rowCount,
@@ -171,14 +125,11 @@ public static class WaystoneLayout
 
             case WaystonePage.List:
             {
-                if (!Panel(canvas).Contains(point)) return new WaystoneHit(WaystoneHitKind.None);
+                var layout = ListLayout(canvas);
+                if (!layout.Panel.Contains(point)) return new WaystoneHit(WaystoneHitKind.None);
                 if (canRename && ListRenameButton(canvas).Contains(point)) return new WaystoneHit(WaystoneHitKind.Rename);
-                if (SearchBox(canvas).Contains(point)) return new WaystoneHit(WaystoneHitKind.Search);
-                var list = List(canvas);
-                if (point.X < list.Left || point.X >= list.Right) return new WaystoneHit(WaystoneHitKind.Panel);
-                var row = ScrollList.RowAt(point.Y - list.Top, ClampedOffset(offset, rowCount, canvas), RowHeight,
-                    rowCount, list.Size.Y);
-                return row is { } r ? new WaystoneHit(WaystoneHitKind.Row, r) : new WaystoneHit(WaystoneHitKind.Panel);
+                if (layout.SearchBox.Contains(point)) return new WaystoneHit(WaystoneHitKind.Search);
+                return layout.RowAt(point, rowCount, offset) is { } r ? new WaystoneHit(WaystoneHitKind.Row, r) : new WaystoneHit(WaystoneHitKind.Panel);
             }
 
             default:

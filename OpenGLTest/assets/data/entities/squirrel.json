@@ -1,5 +1,6 @@
 {
   "name": "Squirrel",
+  "description": "Runs up the nearest trunk when it is startled, and now and then shakes an acorn loose.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The squirrel of the forest and the taiga days: spooked it runs up the nearest trunk, and a fright now and then

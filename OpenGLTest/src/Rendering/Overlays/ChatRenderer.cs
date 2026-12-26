@@ -1,9 +1,11 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Data;
+using VoxelEngine.Map.Waypoints;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Waypoints;
 using VoxelEngine.UI.Widgets;
 using static VoxelEngine.UI.UiTheme;
 
@@ -19,6 +21,12 @@ internal sealed class ChatRenderer
     // Where a link's underline sits under the line's top, and how thick it is (canvas units)
     private const float LinkUnderlineDrop = ChatLayout.LineHeight - 4f;
     private const float LinkUnderlineHeight = 2f;
+
+    // A shared waypoint's card: the stripe in its color, the icon and the gaps
+    private const float CardStripe = 4f;
+    private const float CardIcon = 28f;
+    private const float CardIconCenter = 26f;
+    private const float CardPad = 10f;
 
     // The completion popup and the usage hint cover the log lines behind them, so they are near opaque
     private static readonly Rgba LogBackground = Rgba.Gray(0f, 0.35f);
@@ -38,7 +46,7 @@ internal sealed class ChatRenderer
     /// The chat HUD over a playing world: the most recent lines bottom-left over a translucent
     /// backdrop (sender and text together, a long message wrapped over several lines) and, while the
     /// input is open, the single-line input field above the hotbar. A link's run is drawn in the link
-    /// color and underlined. Geometry comes from <see cref="ChatLayout"/> and <see cref="ChatLogLayout"/>.
+    /// color and underlined, and a shared waypoint is a card. Geometry comes from <see cref="ChatLayout"/> and <see cref="ChatLogLayout"/>.
     /// </summary>
     internal void DrawChat(ChatView view, float time)
     {
@@ -60,6 +68,8 @@ internal sealed class ChatRenderer
             // Lines[0] is the newest line and sits at the bottom; a fading line's alpha rides its color
             for (var i = 0; i < visible; i++)
                 DrawLine(lines[i], view.Messages[lines[i].Message].Kind);
+            foreach (var card in _log.Cards)
+                if (view.Messages[card.Message].Waypoint is { } waypoint) DrawCard(card, waypoint, view.IsOpen);
         }
 
         if (!view.IsOpen) return;
@@ -153,6 +163,35 @@ internal sealed class ChatRenderer
         _ui.DrawText(text[line.LinkEnd..], new Vector2(line.LinkRight, line.Top), scale, color);
         _ui.DrawRect(new Vector2((line.LinkLeft + line.LinkRight) * 0.5f, line.Top + LinkUnderlineDrop),
             new Vector2(line.LinkRight - line.LinkLeft, LinkUnderlineHeight), linkColor);
+    }
+
+    // A shared waypoint: its icon, name and block, lit under the pointer while the chat is open to be clicked
+    private void DrawCard(in ChatLogCard card, in WaypointShare waypoint, bool open)
+    {
+        var box = card.Box;
+        var hovered = open && _ui.IsHovered(box.Center, box.Size);
+        _ui.DrawRect(box.Center, box.Size, UIRenderer.Faded(hovered ? ButtonHover : ChipBackground, card.Alpha));
+        _ui.DrawRect(new Vector2(box.Left + CardStripe * 0.5f, box.Center.Y), new Vector2(CardStripe, box.Size.Y),
+            WaypointPalette.Of(waypoint.Color).WithAlpha(card.Alpha));
+        _ui.MapIcons.DrawWaypoint(waypoint.Color, false, new Vector2(box.Left + CardIconCenter, box.Center.Y), CardIcon, card.Alpha);
+
+        var scale = _ui.CountScale;
+        var hintLeft = box.Right - CardPad - _ui.TextWidth(WaypointText.CardHint, scale);
+        var textLeft = box.Left + CardIconCenter + CardIcon * 0.5f + CardPad;
+        var line = box.Size.Y * 0.25f;
+        _ui.DrawTextCenteredY(_ui.FittedText(waypoint.Name, scale, hintLeft - textLeft - CardPad), textLeft, box.Center.Y - line,
+            scale, Rgba.White.WithAlpha(card.Alpha));
+        _ui.DrawTextCenteredY(waypoint.Coordinates, textLeft, box.Center.Y + line, scale, TextDim.WithAlpha(card.Alpha));
+        _ui.DrawTextCenteredY(WaypointText.CardHint, hintLeft, box.Center.Y, scale, LinkBlue.WithAlpha(card.Alpha));
+    }
+
+    /// <summary>The waypoint whose card is under the window point <paramref name="windowPosition"/>, or null; the log is
+    /// rebuilt like <see cref="LinkCommandAt"/>'s.</summary>
+    internal WaypointShare? WaypointAt(Vector2 windowPosition, ChatView view)
+    {
+        using var _ = _ui.UseFont(UiFont.Body);
+        _log.Build(view, _ui.ScreenSize, _measure);
+        return _log.WaypointAt(view, _ui.ToCanvas(windowPosition));
     }
 
     /// <summary>The command of the chat link under the window point <paramref name="windowPosition"/>, or null. The log is

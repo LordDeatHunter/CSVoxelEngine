@@ -1,5 +1,6 @@
 {
   "name": "Moss Boar",
+  "description": "The Lost Garden's overgrown boar. It paws the ground, then charges in a straight line.",
   "hitSfx": "moss_boar_hit",
   "deathSfx": "moss_boar_death",
   // The Lost Garden's overgrown boar (MossBoar, GardenMobConfig): paws the ground, charges in a straight line and stuns

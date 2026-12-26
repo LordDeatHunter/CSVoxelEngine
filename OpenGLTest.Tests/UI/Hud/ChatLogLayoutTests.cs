@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Map.Waypoints;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using Xunit;
@@ -57,6 +58,44 @@ public sealed class ChatLogLayoutTests
         Assert.Null(layout.LinkAt(chat, new Vector2(CharX(start - 1), MidY(linked))));
         Assert.Null(layout.LinkAt(chat, new Vector2(CharX(end + 1), MidY(linked))));
         Assert.Null(layout.LinkAt(chat, new Vector2(CharX(start + 1), MidY(other))));
+    }
+
+    [Fact]
+    public void ASharedWaypointIsACardUnderItsLineAndAClickOnItYieldsIt()
+    {
+        var waypoint = new WaypointShare("Home", 2, 10, 70, -5);
+        var chat = new ChatView();
+        chat.Open();
+        chat.AddSystem("Before");
+        chat.AddMessage(ChatKind.Player, "Alice", waypoint.ChatText, waypoint: waypoint);
+        chat.AddSystem("After");
+
+        var layout = Built(chat);
+        var card = Assert.Single(layout.Cards);
+        var heading = layout.Lines.Single(l => l.Message == 1 && l.Text.Length > 0);
+        var before = layout.Lines.Single(l => l.Message == 0);
+        var after = layout.Lines.Single(l => l.Message == 2);
+
+        Assert.Contains("Alice", heading.Text);
+        Assert.True(before.Top < heading.Top && heading.Top + ChatLayout.LineHeight <= card.Box.Top + 0.01f);
+        Assert.True(card.Box.Bottom <= after.Top);
+        Assert.Equal(waypoint, layout.WaypointAt(chat, card.Box.Center));
+        Assert.Null(layout.WaypointAt(chat, new Vector2(card.Box.Center.X, MidY(heading))));
+        Assert.Null(layout.WaypointAt(chat, new Vector2(card.Box.Center.X, MidY(after))));
+    }
+
+    [Fact]
+    public void ACardThatDoesNotFitWholeIsNotShown()
+    {
+        var chat = new ChatView();
+        chat.Open();
+        chat.AddMessage(ChatKind.Player, "Alice", "look", waypoint: new WaypointShare("Home", 2, 10, 70, -5));
+        for (var i = 0; i < ChatLayout.VisibleMessages - 1; i++) chat.AddSystem("line");
+
+        var layout = Built(chat);
+
+        Assert.Empty(layout.Cards);
+        Assert.DoesNotContain(layout.Lines, l => l.Message == 0);
     }
 
     [Fact]

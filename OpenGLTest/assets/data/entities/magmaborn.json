@@ -1,5 +1,7 @@
 {
   "name": "Magmaborn",
+  "description": "A burning brute of the magma-touched deep. Water hurts it.",
+  "lore": "Molten rock with a shape. Being wet through, standing in water and any water spell all hurt it, so a bucket is worth more here than a better blade.",
   "hitSfx": "rock_mob_hit",
   "deathSfx": "rock_mob_death",
   // The magma-touched deep's burning brute (CB-4). The base pool at depth tier 0;

@@ -5,6 +5,8 @@
   // cells join its network through the anchor). Right-click any cell with ore puts it in; pipes and the wrench work it like a
   // sawmill.
   "name": "Stamp Mill",
+  "description": "Crushes ore by the stack while a shaft turns it.",
+  "lore": "It crushes what a quern crushes, but every piece, one after another, for as long as its shaft turns. It pulls as hard as a large machine, so give it a water wheel of its own. Black powder is stamped here as well.",
   "model": "block/stamp_mill",
   "renderer": "multiblock",
   "multiblock": {

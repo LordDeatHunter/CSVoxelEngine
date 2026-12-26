@@ -1,5 +1,6 @@
 {
   "name": "Deer",
+  "description": "A shy grazer that watches from afar and bolts from anyone who comes close.",
   // A shy grazer that watches from afar and bolts from anyone who comes close (Deer, WildlifeConfig)
   "attitude": "neutral",
   "hp": 20,

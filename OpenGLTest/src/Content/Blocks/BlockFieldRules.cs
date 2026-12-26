@@ -183,6 +183,8 @@ internal static class BlockFieldRules
     /// and flow pops (needsSupport), placement takeover (replaceableByPlacement), burning and
     /// thawing (flammable, meltsTo), felling, decay and growth (tree wood), multiblock convert and
     /// revert (multiblock renderers), two-cell removal (upperHalf, sideHalf) and priming (prime_tnt).
+    /// A <c>siteLocked</c> block may need support when it is also <c>flowResistant</c>: every support pop asks
+    /// <c>ChunkManager.IsUnbreakableAt</c>, and no flow washes it away.
     /// </summary>
     internal static void ValidateUnbreakable(BlockDefinition definition, BlockRenderer renderer, string path)
     {
@@ -191,7 +193,8 @@ internal static class BlockFieldRules
         string? field = null;
         if (definition.Fluid ?? false) field = "fluid (a fluid cannot be unbreakable)";
         else if (definition.Falls ?? false) field = "falls";
-        else if (definition.NeedsSupport ?? false) field = "needsSupport";
+        else if ((definition.NeedsSupport ?? false)
+                 && ((definition.Unbreakable ?? false) || !(definition.FlowResistant ?? false))) field = "needsSupport";
         else if (definition.ReplaceableByPlacement ?? false) field = "replaceableByPlacement";
         else if (definition.Flammable is { Burns: true }) field = "flammable";
         else if (definition.Shatters ?? false) field = "shatters";

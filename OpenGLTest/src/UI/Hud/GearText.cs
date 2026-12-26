@@ -33,14 +33,21 @@ public static class GearText
     public static string Line(GearStat stat, float value)
     {
         if (stat == GearStat.Armor)
-            return $"Armor {value.ToString("0", CultureInfo.InvariantCulture)}";
+            return $"Armor {Amount(stat, value)}";
+        return $"{Amount(stat, value)} {Label(stat)}";
+    }
+
+    /// <summary>A stat's amount alone, as <see cref="Line(GearStat, float)"/> writes it: "+30", "+10%", armor "4".</summary>
+    public static string Amount(GearStat stat, float value)
+    {
+        if (stat == GearStat.Armor) return value.ToString("0", CultureInfo.InvariantCulture);
         var sign = value >= 0f ? "+" : "-";
         var amount = stat == GearStat.HealthRegen
             ? System.Math.Abs(value).ToString("0.0#", CultureInfo.InvariantCulture)
             : GearStats.IsFlat(stat)
             ? System.Math.Abs(value).ToString("0", CultureInfo.InvariantCulture)
             : $"{System.Math.Abs(value * 100f).ToString("0", CultureInfo.InvariantCulture)}%";
-        return $"{sign}{amount} {Label(stat)}";
+        return sign + amount;
     }
 
     /// <summary>The tooltip line of a unique piece with a bonus (<see cref="GearInfo.Unique"/>): how it stacks.</summary>

@@ -108,6 +108,35 @@ public sealed class GameSettingsTests
     }
 
     [Fact]
+    public void TheHiddenCompassKindsRoundTripAndAFileWithoutThemHidesNoMore()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".json");
+        try
+        {
+            GameSettings.ResetToDefaults();
+            GameSettings.ToggleCompassKind("waystone");
+            GameSettings.ToggleCompassKind("death");
+            GameSettings.Save(path);
+
+            GameSettings.ResetToDefaults();
+            Assert.Empty(GameSettings.HiddenCompassKinds);
+            GameSettings.Load(path);
+            Assert.True(GameSettings.HiddenCompassKinds.SetEquals(["waystone", "death"]));
+
+            // A settings file from before the choice existed
+            File.WriteAllText(path, "{}");
+            GameSettings.ResetToDefaults();
+            GameSettings.Load(path);
+            Assert.Empty(GameSettings.HiddenCompassKinds);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            GameSettings.ResetToDefaults();
+        }
+    }
+
+    [Fact]
     public void BrokenFileKeepsCurrentValues()
     {
         var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".json");

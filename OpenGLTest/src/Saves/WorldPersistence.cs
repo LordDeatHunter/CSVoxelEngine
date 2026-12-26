@@ -18,6 +18,7 @@ using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Player;
 using VoxelEngine.Railway.Saves;
+using VoxelEngine.Saves.Waypoints;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Garden;
@@ -49,6 +50,8 @@ internal sealed class WorldPersistence
     private readonly SandwormManager? _sandworms;
     private readonly PlayerHealth _health;
     private readonly bool _serverMode;
+    // The local player's waypoints; none on a server
+    private readonly WaypointKeeper? _waypoints;
     private readonly CampfireManager _campfires;
     private readonly QuernManager _querns;
     private readonly KilnManager _kilns;
@@ -105,6 +108,11 @@ internal sealed class WorldPersistence
             // survival world hosted once does not reopen in creative flight at the centroid.
             _hostedPlayer = _savedPlayer;
         }
+        else
+        {
+            _waypoints = new WaypointKeeper(world.LocalPlayer.Waypoints, saveStore);
+            _waypoints.Load();
+        }
         var skippedNullRecords = 0;
         if (savedEntities?.Mobs != null)
             foreach (var mob in savedEntities.Mobs)
@@ -131,6 +139,7 @@ internal sealed class WorldPersistence
     /// <summary>Advances the autosave clock and runs an autosave pass when it is due; nothing without a save store.</summary>
     internal void UpdateAutosave(double deltaTime)
     {
+        _waypoints?.SaveIfChanged();
         if (_saveStore != null)
         {
             _autosaveTimer += deltaTime;
@@ -141,13 +150,29 @@ internal sealed class WorldPersistence
 
     /// <summary>A connected client's map cache file (<see cref="ClientMapCache.PathFor"/>), set by the session that built
     /// the client world; null for every other world, which keeps its map in its save store.</summary>
-    internal string? ClientMapPath { get; set; }
+    internal string? ClientMapPath { get; private set; }
+
+    /// <summary>This client world's caches are the ones of <paramref name="mapPath"/>: its explored map goes there and its
+    /// waypoints are read from beside it.</summary>
+    internal void OpenClientCache(string mapPath)
+    {
+        ClientMapPath = mapPath;
+        _waypoints?.OpenBeside(mapPath);
+    }
+
+    /// <summary>This client world writes no cache any more.</summary>
+    internal void CloseClientCache()
+    {
+        ClientMapPath = null;
+        _waypoints?.CloseFile();
+    }
 
     /// <summary>A connected client's autosave: on the autosave interval its explored map, if it changed, is written to its
     /// <see cref="ClientMapPath"/> (encoded off the main thread, like <see cref="SaveMapIfChanged"/>). Nothing without one.</summary>
     internal void UpdateClientMapCache(double deltaTime)
     {
         if (ClientMapPath == null) return;
+        _waypoints?.SaveIfChanged();
         _autosaveTimer += deltaTime;
         if (_autosaveTimer < SaveConfig.AutosaveIntervalSeconds) return;
         _autosaveTimer = 0;
@@ -592,7 +617,9 @@ internal sealed class WorldPersistence
             select MobSaveCodec.Capture(t, t.Ammo, torches: t.Torches));
         mobs.AddRange(from t in HellMobs where !t.IsDead select MobSaveCodec.Capture(t, null));
         mobs.AddRange(from t in SkyMobs where !t.IsDead select MobSaveCodec.Capture(t, null, tier: t.Tier));
-        mobs.AddRange(from t in _world.Wildlife where !t.IsDead select MobSaveCodec.Capture(t, null));
+        // The scarabs a sandworm called are its brood of the moment: the restored worm calls new ones
+        mobs.AddRange(from t in _world.Wildlife where !t.IsDead && t is not GiantScarab { IsSummoned: true }
+            select MobSaveCodec.Capture(t, null));
         // A pharaoh is not saved: its pyramid raises it fresh on its throne when a player comes back
         mobs.AddRange(from t in CaveMobs where !t.IsDead && t is not Pharaoh
             select MobSaveCodec.Capture(t, null, tier: t.Tier));
@@ -792,9 +819,10 @@ internal sealed class WorldPersistence
     /// </summary>
     internal void FlushAll()
     {
+        _waypoints?.SaveIfChanged();
         if (_saveStore == null)
         {
-            // A connected client keeps only its explored map, in its own cache
+            // A connected client keeps only its explored map and its waypoints, in its own cache
             SaveClientMapIfChanged(wait: true);
             return;
         }

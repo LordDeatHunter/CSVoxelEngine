@@ -194,6 +194,8 @@ transparency around the shape.
 - [ ] **Yeti** — `models/entity/yeti.bbmodel` (embedded 384 px skin) and `textures/entities_emissive/yeti.png` (the eyes), from `tools/generate-yeti-model.py`. A replacement keeps the groups (`Torso` > `Head` > `Jaw`, `ArmL/R` > `ForearmL/R`; `LegL/R` > `ShinL/R`), the locators `hand_r`, `hand_l` and `boulder`, and the clips `idle`, `walk`, `run`, `melee` (event `impact`), `swipe` (`impact`), `roar` (`roar`), `throw` (`grab`, `release`), `hurt`, `death` (`thud`) and `spawn`. Then delete the script.
 - [ ] **Forest ent** — `models/entity/forest_ent.bbmodel` (embedded 1024 px skin) and `textures/entities_emissive/forest_ent.png` (eyes and mouth), from `tools/generate-forest-ent-model.py`. A replacement keeps the groups `Body`, `Crown`, `Root_1..16` and `Boulder_1..12` (its acorns), the groups `TellFace` and `TellRoot`, all that is drawn of it asleep, on the lowest three blocks of a real oak's trunk, and the leaf groups `LeavesArmR/L`, `LeavesHandR/L` and `Beard` (with `Crown` listed in `forest_ent.json`'s `foliage`, painted in its `paint` green), and the clips `dormant` (a bare trunk on the block grid, its face to -Z), `rise` (`split`, `tear`, `roar`), `settle` (`wilt`), `idle`, `walk`, `slam`, `grasp` and `stomp` (`impact`), `sweep` (`lash`, `impact`), `shake` (`rustle`), `rage` (`roar`), `hurt` and `death` (`wilt`, `fall`). Then delete the script.
 - [ ] **Heartwood Cudgel** — `items/heartwood_cudgel.png` (32x32), from `tools/generate-heartwood-cudgel.py`.
+- [ ] **Sandworm** — `models/entity/sandworm.bbmodel` with `sandworm.png` (768 px skin), from `tools/generate-sandworm-model.py`. A replacement keeps the groups `Head` (with its children `Jaw`, the inner teeth, and `Petal0..5`, each hinged at its pivot on the lip and pointing ahead when shut), `Body` and `Tail`, all facing -Z about the origin, and the clips `idle`, `bite` (`impact`), `hurt`, `roar`, `spit` and `slam` (`impact`). Then delete the script (it also draws `sandworm_fang.png`).
+- [ ] **Sandworm sounds** — `worm_roar_1..2`, `worm_rumble_1..3`, `worm_breach_1..2`, `worm_erupt_1..3`, `worm_slam_1..2`, `worm_dive_1..2`, `worm_slide_1..2`, `worm_heave_1..2`, `worm_plate_1..3`, `worm_hit_1..3` and `worm_death` in `assets/sfx/`, from `tools/sfx-patches/`. Never listened to.
 - [ ] **Forest ent sounds** — `ent_creak_1..2`, `ent_split`, `ent_roar_1..2`, `ent_rustle_1..2`, `ent_hit_1..3` and `ent_death` in `assets/sfx/`, from `tools/sfx-patches/`. Never listened to.
 - [ ] **Mummy** — `models/entity/mummy.bbmodel` (embedded 192 px skin) and `textures/entities_emissive/mummy.png` (the one eye), from `tools/generate-mummy-model.py` with `tools/desert_undead_art.py`. A replacement keeps the humanoid groups, the strip groups (`StripHead`, `StripBack`, `StripChest`, `StripArmR`, `StripArmL`), the locators `hand_r` and `hand_l` and the clips `idle`, `walk`, `melee` (`impact`), `lunge` (`leap`, `impact`), `spawn` (`burst`), `rise` (`sit`, `stand`), `hurt` and `death` (`dust`, `settle`). Then delete the script.
 - [ ] **Pharaoh** — `models/entity/pharaoh.bbmodel` (embedded 256 px skin) and `textures/entities_emissive/pharaoh.png` (the eyes behind the mask), from `tools/generate-pharaoh-model.py` with `tools/desert_undead_art.py`. A replacement keeps the humanoid groups plus `MaskShard`, `Apron`, `Cloak`, `Khopesh` and `Crook`, the locators `cast`, `blade_tip`, `hand_r` and `hand_l`, and the clips `idle`, `walk`, `throne_idle`, `stand` (`rise`), `combo` (three `impact`s), `summon` (`summon`), `curse` (`release`), `stagger`, `phase` (`crack`, `burst`), `hurt` and `death` (`collapse`, `settle`). Then delete the scripts (and `tools/mob_rig_kit.py` once the yeti's is gone too).
@@ -354,10 +356,14 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   `garden_carved_stone.png` (same generator). A center must say at a glance what opens its gate, an emblem read from ten
   blocks away. The bud, the symbol and the emblems have glow masks of the same name in `blocks_emissive/`.
 - [ ] **Lost Garden small key** — `blocks/garden_key.png` (the skin of `models/block/garden_key.json`, a bronze key with a
-  leafy bow that floats in its room and turns in the gate's lock), `ui/garden_key.png` (32x32, the key of the HUD strip),
-  `ui/garden_pip.png` and `garden_pip_empty.png` (16x16 leaves, a finished room and one still to do), all from
-  `tools/generate-garden-key-art.py`. The two pips share one outline; then delete the generator. The pedestal
+  leafy bow that floats in its room and turns in the gate's lock), `ui/garden_key.png` (32x32, the key of the HUD strip), both
+  from `tools/generate-garden-key-art.py`; then delete the generator. The pedestal
   (`models/block/garden_key_pedestal.json`) reuses the garden's cobble, statue stone and carved stone.
+- [ ] **Dungeon strip icons** — `ui/dungeons/`: ten 32x32 emblems (one a dungeon, shown in a dark well at their own size),
+  `pieces.png` (16x16 cells: whole, cracked and broken; rows skeleton bone, mummy, sleeper, egg sac, volcano guard, garden
+  leaf, yeti, chest), `bosses.png` (24x24 cells: asleep, stirring, awake, slain; rows Skeleton King, pharaoh, Magma Elemental,
+  broodmother, garden boss) and `doors.png` (a lock shut and open), all from `tools/generate-dungeon-strip-art.py`. Keep the
+  cell order and make whole and broken differ in outline, not only in color. Then delete the script.
 - [ ] **Lost Garden lights** — `blocks/amber_bellflower.png`, `glowfruit_vine.png` (meets itself top to bottom),
   `honey_mushroom.png` (cutouts) and `honey_mushroom_cap.png`, `_rim.png` (the pad shows its top 8 rows), `_gills.png`,
   `_stem.png` (same generator), with glow masks for all but the gills and the stem.
@@ -370,6 +376,10 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   `garden_button.png` and `garden_tuft.png` (a cutout), all from `tools/generate-garden-statue-art.py`. The figure itself is
   `models/entity/garden_statue.bbmodel`; keep plinth, figure and rubble in one weathered cool gray stone
   (`tools/garden_stone.py`).
+- [ ] **Lost Garden statue as a block** — `models/block/garden_statue_figure.json`, `garden_statue_figure_upper.json` and
+  `blocks/garden_statue_figure.png` (chest, face and skirt), from `tools/generate-garden-figure-model.py`: the figure of boxes
+  a player's `garden_statue_figure*` wears over two cells. Should look like `models/entity/garden_statue.bbmodel`; the hitboxes
+  of the eight block files are its elements (`--boxes`).
 - [ ] **Lost Garden singing flowers** — `blocks/garden_flower_stem.png` and `garden_flower_{red,yellow,blue,white,violet,orange}_closed.png`
   and `_open.png` (32x32 cutouts, the blossom's stalk meeting the stem at x 14 to 17), with glow masks for the open ones, all from
   `tools/generate-garden-puzzle-art.py`. Each needs a color and a shape no other has, told apart from six blocks and still when closed.
@@ -788,6 +798,10 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   and `textures/arcana/book/menu.png` (the menu's open book), all written by `tools/generate-codex-arcana-art.py` in the
   sprite's palette. The inventory sprite is the hand-drawn `items/codex_arcana.png` and is final. Redraw the skin, the
   page or the menu sheet by hand and take it out of the generator.
+- [ ] **Field Guide** - the inventory sprite `items/field_guide.png`, the open book `models/item/field_guide.bbmodel` with its skin
+  `models/item/field_guide.png` and the menu's book `textures/arcana/book/guide.png`, all from
+  `tools/generate-field-guide-art.py`: the Codex Arcana's shapes in olive bark with vine cords and a green leaf. Redraw any
+  of them by hand and take it out of the generator. Keep the sizes, and the menu sheet's page places (the text is laid on them).
 - [ ] **Aspect glyphs** — `arcana/aspects/<name>.png` (27 files, 16x16, hard alpha), drawn as pixel maps inside
   `tools/generate-arcana-aspect-icons.py` (ramps in `tools/arcana_art_common.py`). Redraw any of them by hand and
   delete its map from the generator. Keep: 16x16, a body within the inner 14x14, the one-texel ink contour
@@ -854,6 +868,11 @@ the placeholders back (`--check` compares).
 
 - [ ] **Tamed animal map icon** — `map/tamed.png` (32x32, a rose paw print, 5 colors) from
   `tools/generate-tamed-map-icon.py`. Drawn at half size, so keep it bold; then delete the generator.
+- [ ] **Waypoint, death and spawn icons** — `map/waypoint.png` (32x32, a map pin in five grays, tinted with the waypoint's
+  color, so keep it gray), `map/death.png` (a red skull) and `map/spawn.png` (a house with a light-blue roof, the compass's
+  mark of the world spawn), drawn from 16 to 24 pixels; from `tools/generate-waypoint-icons.py`.
+- [ ] **Icon button glyphs** — `icons/pencil.png` (rename), `icons/cross.png` (delete) and `icons/share.png` (share in the
+  chat), 32x32, flat white since the UI tints them; from the same `tools/generate-waypoint-icons.py`.
 - [ ] **Quest book nodes** — `quest_node_circle.png` (a non-root quest's frame) and `quest_node_hex.png` (a root's, a
   pointy-top hexagon), 64x64: a dark fill inside a light rim, near gray, since `QuestBookRenderer` tints them by state
   (open, complete, hovered, the gold selection ring). Keep the item icon's room in the middle (about the inner 60%).

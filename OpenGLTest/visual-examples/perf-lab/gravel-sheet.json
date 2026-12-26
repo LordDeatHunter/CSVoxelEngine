@@ -1,0 +1,23 @@
+{
+  // Perf lab: 4,608 blocks of gravel hanging in two layers over the flat floor, brought down by mining one of them.
+  // It falls in waves (FallCascadeMaxCubes); the frames of "cascade" may take longer to be over, never stand out.
+  "testWorld": {
+    "floor": { },
+    "shapes": [ { "shape": "box", "block": "gravel", "min": [-24, 12, -40], "max": [23, 13, 7] } ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 17.2, 0.5], "yaw": -90, "pitch": -50 },
+    { "op": "wait", "seconds": 9 },
+    { "op": "mark", "name": "rest" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "mark", "name": "cascade" },
+    { "op": "mine", "seconds": 0.001 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "falling" },
+    { "op": "wait", "seconds": 24 },
+    { "op": "mark", "name": "travel" },
+    { "op": "screenshot", "name": "down" }
+  ]
+}

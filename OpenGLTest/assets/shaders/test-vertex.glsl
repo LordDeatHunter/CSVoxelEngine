@@ -61,7 +61,7 @@ flat out vec4 fChampionAura;
 // Instanced entity draws (EntityInstanceBatch): with uInstanced set, the model and MVP matrices, the light, the alpha
 // and the look above come from the draw's record at gl_BaseInstance + gl_InstanceID instead of the uniforms. The
 // layout is EntityInstance's, byte for byte, and shadow-vertex.glsl declares the same buffer.
-struct EntityInstance { mat4 model; mat4 mvp; vec4 lightAlpha; vec4 statusTint; vec4 championAura; vec4 look; };
+struct EntityInstance { mat4 model; mat4 mvp; vec4 lightAlpha; vec4 statusTint; vec4 championAura; vec4 look; vec4 paint; };
 layout (std430, binding = 3) readonly buffer EntityInstances { EntityInstance instances[]; };
 uniform int uInstanced;
 #define TO_WORLD(p) ((entityModel * vec4((p), 1.0)).xyz)
@@ -184,13 +184,15 @@ void main() {
     fHitFlash = uHitFlash;
     fStatusTint = uStatusTint;
     fChampionAura = uChampionAura;
+    vec3 biomeTint = uBiomeTint;
     if (uInstanced != 0) {
         EntityInstance inst = instances[gl_BaseInstance + gl_InstanceID];
         entityModel = inst.model;
         entityMvp = inst.mvp;
         entityLight = inst.lightAlpha;
         fHitFlash = inst.look.x;
-        paint += inst.look.yzw; // a mob's leaves in the local foliage tint (FoliagePaint)
+        biomeTint = inst.look.yzw + 1.0;
+        paint += inst.paint.xyz; // a mob's leaves in the local foliage tint (FoliagePaint)
         fStatusTint = inst.statusTint;
         fChampionAura = inst.championAura;
     }
@@ -257,7 +259,7 @@ void main() {
     fTintGain = biomeTinted ? 4.0 : 1.0;
     fSwayFlag = swaying ? 1.0 : 0.0;
 #ifndef CHUNK_DRAW
-    if (biomeTinted) fColor.rgb *= uBiomeTint;
+    if (biomeTinted) fColor.rgb *= biomeTint;
     fColor.rgb *= paint;
 #endif
     fTexCoord = vTexCoord;

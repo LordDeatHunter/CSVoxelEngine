@@ -1,5 +1,6 @@
 {
   "name": "Thornling",
+  "description": "A seedpod on legs that hides as a tuft of tall grass, then rushes in with its pack.",
   "hitSfx": "thornling_hit",
   "deathSfx": "thornling_death",
   // The Lost Garden's seedpod on legs (Thornling, GardenMobConfig): hides as a tuft of tall grass, then rushes in a pack.

@@ -5,7 +5,8 @@
   // wrench can also switch a side's connection off (the pipe's state byte). The tile is placeholder art
   // (tools/generate-pipe-sprites.py).
   "name": "Item Pipe",
-  "description": "Moves items between chests, machines and stations; what a quern or anvil makes goes into a pipe beside it. Use a wrench to set each end to pull or push.",
+  "description": "Moves items between chests, machines and stations. Use a wrench to set each end to pull or push.",
+  "lore": "An end nobody set delivers. To empty a chest, touch that end with a wrench until it pulls. What a quern or an anvil makes falls into a pipe beside it by itself, and a pipe that finds no room waits with its load instead of spilling it.",
   "renderer": "pipe",
   "pipe": { "kind": "item" },
   "model": { "parent": "block/pipe_inventory", "textures": { "texture": "item_pipe" } },

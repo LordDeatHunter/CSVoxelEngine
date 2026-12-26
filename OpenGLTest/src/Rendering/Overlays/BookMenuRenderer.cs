@@ -5,50 +5,45 @@ using Silk.NET.OpenGL;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
+using VoxelEngine.Interaction.Ghosts;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Magic.Book;
+using VoxelEngine.Rendering.Overlays.Book;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Book;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using static VoxelEngine.Rendering.Overlays.Book.BookPageKit;
 
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// The Codex Arcana's menu: the held book's open spread over the screen (<c>arcana/book/menu.png</c>, at whole canvas
-/// units per texel, <see cref="BookMenuLayout"/>), written in ink without the HUD's text shadow. Three pages behind
+/// units per texel, <see cref="BookMenuLayout"/>), written in ink without the HUD's text shadow. Its own three pages stand behind
 /// the tabs on its top edge: the aspects (the grid on the left, the chosen one's notes on the right,
 /// <see cref="BookAspectNotes"/>), the study page (what the player carries on the left, the thing studied last on the
-/// right) and the spells (the discovered ones on the left, the chosen one's circle, text and name on the right).
+/// right) and the spells (the discovered ones on the left, the chosen one's circle, text and name on the right). The
+/// guide's pages (<see cref="GuidePageRenderer"/>) are a fourth tab, and all there is in the Field Guide's own covers
+/// (<c>arcana/book/guide.png</c>).
 /// </summary>
 internal sealed class BookMenuRenderer : IDisposable
 {
     private const string ArtPath = "assets/textures/arcana/book/menu.png";
+    private const string GuideArtPath = "assets/textures/arcana/book/guide.png";
     private const int ArtSheet = 256;
-    private const float HeadPx = 24f;
-    private const float BodyPx = 16f;
-    private const float SmallPx = 13f;
     private const int RingDots = 40;
 
-    // The held book's colors, which are the sprite's (tools/generate-codex-arcana-art.py)
-    private static readonly Rgba Ink = new(0x44, 0x29, 0x23);
-    private static readonly Rgba Faded = new(0x8A, 0x4E, 0x3A);
-    private static readonly Rgba Mark = new(0x90, 0x39, 0xB2);
-    private static readonly Rgba Leather = new(0x8A, 0x4E, 0x3A);
-    private static readonly Rgba LeatherLight = new(0xA2, 0x61, 0x4B);
-    private static readonly Rgba LeatherDark = new(0x44, 0x29, 0x23);
-    private static readonly Rgba Paper = new(0xE0, 0xD6, 0xBA);
-    private static readonly Rgba PaperShade = new(0xC2, 0xBC, 0xAB);
     private static readonly Rgba Unknown = new(0xA2, 0x61, 0x4B, 130);
     private static readonly Rgba Dim = new(0, 0, 0, 120);
-    private static readonly string[] TabNames = ["ASPECTS", "STUDY", "SPELLS"];
+    // In BookMenuTab's order
+    private static readonly string[] TabNames = ["ASPECTS", "STUDY", "SPELLS", "GUIDE"];
 
     private readonly GL _gl;
     private readonly UIRenderer _ui;
     private readonly uint _art;
-    private readonly Dictionary<(string Text, int Width, int Px), string[]> _wrapped = new();
-    private readonly List<string> _wrapScratch = [];
+    private readonly uint _guideArt;
+    private readonly BookPageKit _kit;
+    private readonly GuidePageRenderer _guide;
     private readonly Dictionary<(int, int), string> _counts = new();
     private IReadOnlyList<ArcanaAspect>? _aspects;
     private List<BookLine> _notes = [];
@@ -63,10 +58,13 @@ internal sealed class BookMenuRenderer : IDisposable
         _gl = gl;
         _ui = ui;
         _art = TextureLoader.LoadFromFile(gl, ArtPath);
+        _guideArt = TextureLoader.LoadFromFile(gl, GuideArtPath);
+        _kit = new BookPageKit(ui);
+        _guide = new GuidePageRenderer(ui, _kit);
     }
 
-    /// <summary>Draws the open book and its page.</summary>
-    internal void Draw(BookMenuView view, Inventory inventory, float time)
+    /// <summary>Draws the open book and its page; <paramref name="ghost"/> is the structure outlined in the world, if any.</summary>
+    internal void Draw(BookMenuView view, Inventory inventory, MultiblockGhost ghost, float time)
     {
         if (_ui.Font == null) return;
         var canvas = _ui.ScreenSize;
@@ -74,9 +72,11 @@ internal sealed class BookMenuRenderer : IDisposable
         var book = BookMenuLayout.Book(canvas);
         _ui.DrawRect(_ui.ScreenCenter, canvas, Dim);
         _ui.ClearDepthForOverlay();
-        DrawTabs(view, canvas);
+        var covers = view.IsCodex ? BookCovers.Codex : BookCovers.FieldGuide;
+        DrawTabs(view, canvas, covers);
+        if (view.Tab == BookMenuTab.Guide) _guide.DrawTabs(view.Guide, canvas, scale, covers, time);
         // The sheet is larger than the book on it; the book sits in its top left corner
-        _ui.DrawTexture(new Vector2(book.Left, book.Top) + new Vector2(ArtSheet * 0.5f * scale), new Vector2(ArtSheet * scale), _art);
+        _ui.DrawTexture(new Vector2(book.Left, book.Top) + new Vector2(ArtSheet * 0.5f * scale), new Vector2(ArtSheet * scale), view.IsCodex ? _art : _guideArt);
 
         _ui.TextShadowed = false;
         var study = inventory.Arcana;
@@ -84,26 +84,26 @@ internal sealed class BookMenuRenderer : IDisposable
         {
             case BookMenuTab.Aspects: DrawAspects(view, study, canvas, scale); break;
             case BookMenuTab.Study: DrawStudy(view, study, canvas, scale, time); break;
+            case BookMenuTab.Guide: _guide.Draw(view.Guide, inventory, ghost, view.IsCodex, canvas, scale, time); break;
             default: DrawSpells(view, study, canvas, scale, time); break;
         }
         _ui.TextShadowed = true;
     }
 
-    private void DrawTabs(BookMenuView view, Vector2 canvas)
+    // The Field Guide has the guide's pages alone, so nothing to turn to
+    private void DrawTabs(BookMenuView view, Vector2 canvas, in BookCovers covers)
     {
-        for (var i = 0; i < TabNames.Length; i++)
-            DrawTab(BookMenuLayout.Tab(canvas, i), TabNames[i], (int)view.Tab == i);
-        DrawTab(BookMenuLayout.Close(canvas), "CLOSE", false);
+        if (view.IsCodex)
+            for (var i = 0; i < TabNames.Length; i++)
+                DrawTab(BookMenuLayout.Tab(canvas, i), TabNames[i], (int)view.Tab == i, covers);
+        DrawTab(BookMenuLayout.Close(canvas), "CLOSE", false, covers);
     }
 
-    // A tab is a slip of paper (the open page's) or leather standing over the book's top edge
-    private void DrawTab(UiRect rect, string name, bool active)
+    private void DrawTab(UiRect rect, string name, bool active, in BookCovers covers)
     {
-        var hovered = _ui.IsHovered(rect.Center, rect.Size);
-        _ui.DrawRect(rect.Center, rect.Size, LeatherDark);
-        _ui.DrawRect(rect.Center + new Vector2(0f, 1f), rect.Size - new Vector2(4f, 2f), active ? Paper : hovered ? LeatherLight : Leather);
+        covers.DrawSlip(_ui, rect, active);
         using var _ = _ui.UseFont(UiFont.Display);
-        _ui.TextShadowed = active ? false : true;
+        _ui.TextShadowed = !active;
         _ui.DrawTextMiddle(name, rect.Center - new Vector2(0f, 2f), Px(BodyPx), active ? Ink : Paper);
         _ui.TextShadowed = true;
     }
@@ -326,10 +326,7 @@ internal sealed class BookMenuRenderer : IDisposable
             _ui.TextShadowed = false;
         }
         var button = BookMenuLayout.RenameButton(canvas);
-        _ui.DrawRect(button.Center, button.Size, _ui.IsHovered(button.Center, button.Size) ? Mark : Ink);
-        _ui.DrawRect(button.Center, button.Size - new Vector2(2f * scale), Paper);
-        using (_ui.UseFont(UiFont.Display))
-            _ui.DrawTextMiddle(view.Renaming ? "WRITE" : "RENAME", button.Center - new Vector2(0f, 2f), Px(BodyPx), Ink);
+        _kit.Button(button, view.Renaming ? "WRITE" : "RENAME", scale);
     }
 
     // The circle as the canonical key writes it: the heart in the middle, the ring's places at the four quarters from
@@ -374,17 +371,15 @@ internal sealed class BookMenuRenderer : IDisposable
 
     // ---- text
 
-    private float Px(float px) => _ui.CountScale * px / TextSize.Body;
+    private float Px(float px) => _kit.Px(px);
 
     private static Vector2 Snap(Vector2 point, float scale) =>
         new(MathF.Round(point.X / scale) * scale, MathF.Round(point.Y / scale) * scale);
 
-    private void Heading(string text, UiRect page)
-    {
-        using var _ = _ui.UseFont(UiFont.Display);
-        var line = _ui.FitLine(text, Px(HeadPx), page.Size.X);
-        _ui.DrawText(line.Text, new Vector2(page.Left, page.Top), line.Scale, Ink);
-    }
+    private void Heading(string text, UiRect page) => _kit.Heading(text, page);
+
+    private float Wrapped(string text, float left, float top, float width, float px, Rgba color) =>
+        _kit.Wrapped(text, left, top, width, px, color);
 
     private void DrawLines(List<BookLine> lines, UiRect page, float headingWidth)
     {
@@ -403,27 +398,6 @@ internal sealed class BookMenuRenderer : IDisposable
         }
     }
 
-    // Body text wrapped to a page; returns the y below its last line
-    private float Wrapped(string text, float left, float top, float width, float px, Rgba color)
-    {
-        using var _ = _ui.UseFont(UiFont.Body);
-        var scale = Px(px);
-        var key = (text, (int)width, (int)px);
-        if (!_wrapped.TryGetValue(key, out var lines))
-        {
-            if (_wrapped.Count > 256) _wrapped.Clear();
-            _wrapScratch.Clear();
-            TextWrap.Wrap(text, width, line => _ui.MeasureTextWidth(line.ToString(), scale), _wrapScratch);
-            _wrapped[key] = lines = [.. _wrapScratch];
-        }
-        foreach (var line in lines)
-        {
-            _ui.DrawText(line, new Vector2(left, top), scale, color);
-            top += px + 7f;
-        }
-        return top;
-    }
-
     // "have/need" under an aspect in progress, or a bare "xN" amount with need 0
     private string Count(int have, int need)
     {
@@ -432,5 +406,9 @@ internal sealed class BookMenuRenderer : IDisposable
         return text;
     }
 
-    public void Dispose() => _gl.DeleteTexture(_art);
+    public void Dispose()
+    {
+        _gl.DeleteTexture(_art);
+        _gl.DeleteTexture(_guideArt);
+    }
 }

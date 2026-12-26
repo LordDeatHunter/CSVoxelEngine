@@ -16,6 +16,7 @@ using VoxelEngine.Player.Ledge;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Discovery;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Status;
 using VoxelEngine.UI.InventoryPanel;
@@ -57,6 +58,7 @@ public sealed class ServerPlayer : IMobTarget
         CanAcceptDrop = Inventory.CanAccept;
         Context = new PlayerContext(Inventory) { Name = name, PlayerId = id, Eye = position, Health = Status, Quests = Quests };
         Status.Spared = () => InScene;
+        Status.Struck = mob => InventoryChanged |= CreatureDiscovery.Note(Inventory, mob);
     }
 
     /// <summary>This player's quest progress, advanced by its own intents and gains; bound to <see cref="Inventory"/>
@@ -248,6 +250,9 @@ public sealed class ServerPlayer : IMobTarget
 
     /// <summary>The <see cref="Simulation.Garden.Puzzles.GardenPuzzles.Version"/> the client was last sent.</summary>
     public int GardenPuzzlesSent { get; set; } = -1;
+
+    /// <summary>What the client was last told of the dungeon its player is in, null for none.</summary>
+    internal Simulation.Dungeons.Readouts.DungeonReadout? DungeonSent { get; set; }
 
     /// <summary>What the player's magnifying glass searches the chests for; empty for nothing.</summary>
     public string ChestFilterTerm { get; set; } = "";

@@ -13,6 +13,7 @@
   "light": { "emission": 12, "color": [255, 204, 136], "passes": true, "natural": true },
   "climbable": true,
   "hasItem": false,
+  "pickAs": "block/glowfruit_vine",
   "loot": "garden_climbing_vine",
   "siteLocked": true,
   "blocksSight": false,

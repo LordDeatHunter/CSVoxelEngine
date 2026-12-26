@@ -56,6 +56,21 @@ public static class TextureLoader
         return UploadArray(gl, layers, image.Width / cols, image.Height / rows, srgb: srgb);
     }
 
+    /// <summary>Uploads every cell of a grid sheet as a texture of its own, row-major from the top-left, for icons that are
+    /// drawn one at a time.</summary>
+    public static uint[] LoadCells(GL gl, string path, int cols, int rows)
+    {
+        using var stream = File.OpenRead(path);
+        var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+        if (image.Width % cols != 0 || image.Height % rows != 0)
+            throw new InvalidOperationException($"Sheet '{path}' is {image.Width}x{image.Height}, which {cols}x{rows} cells do not divide evenly.");
+        var cells = new uint[cols * rows];
+        for (var i = 0; i < cells.Length; i++)
+            cells[i] = Upload(gl, CropFrame(image.Data, image.Width, image.Height, cols, rows, i), image.Width / cols,
+                image.Height / rows);
+        return cells;
+    }
+
     /// <summary>
     /// Copies one row-major cell out of a top-first RGBA buffer: the same crop the UI sheet
     /// split and the item-drop fallback below share.

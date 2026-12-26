@@ -123,13 +123,15 @@ internal sealed class InputEvents
                     && !panelInput.Amount.IsOpen && inputManager.Mouse != null)
                     panelInput.HandleInventoryRightClick(inputManager.Mouse.Position);
                 break;
-            // Only a drawn link is clickable, and the click never reaches the world: mining, use and the middle
+            // Only a drawn link or a shared waypoint's card is clickable, and the click never reaches the world: mining, use and the middle
             // pick already stand aside while the chat is open
             case MouseButton.Left when chatView.IsOpen && gameplay.HudVisible && inputManager.Mouse != null:
                 // A drag begun before the chat opened over the map or the quest book ends with the button
                 gameplay.QuestBook.View.EndPress();
                 gameplay.Map.View.EndPress();
-                if (renderManager.Ui.Chat.LinkCommandAt(inputManager.Mouse.Position, chatView) is { } command)
+                if (renderManager.Ui.Chat.WaypointAt(inputManager.Mouse.Position, chatView) is { } shared)
+                    gameplay.Map.Waypoints.Take(ActiveWorld!, shared);
+                else if (renderManager.Ui.Chat.LinkCommandAt(inputManager.Mouse.Position, chatView) is { } command)
                     chatView.Suggest(command);
                 break;
             case MouseButton.Left when waystoneInput.IsOpen && inputManager.Mouse != null:
@@ -150,6 +152,9 @@ internal sealed class InputEvents
             case MouseButton.Left when gameplay.ChestFilter.IsOpen && inputManager.Mouse != null:
                 gameplay.ChestFilter.HandleClick(inputManager.Mouse.Position);
                 break;
+            case MouseButton.Left when gameplay.CompassPanel.IsOpen && inputManager.Mouse != null:
+                gameplay.CompassPanel.HandleClick(inputManager.Mouse.Position);
+                break;
             case MouseButton.Left when gameplay.Fishing.MenuOpen && inputManager.Mouse != null:
                 gameplay.Fishing.HandleClick(inputManager.Mouse.Position);
                 break;
@@ -160,7 +165,7 @@ internal sealed class InputEvents
                 gameplay.QuestBook.HandleRelease(inputManager.Mouse.Position, ActiveWorld!);
                 break;
             case MouseButton.Left when gameplay.Map.IsOpen && inputManager.Mouse != null:
-                gameplay.Map.HandleRelease(inputManager.Mouse.Position);
+                gameplay.Map.HandleRelease(inputManager.Mouse.Position, ActiveWorld!);
                 break;
             case MouseButton.Left when arcanaInput.IsOpen && inputManager.Mouse != null:
                 arcanaInput.HandleRelease(inputManager.Mouse.Position);
@@ -209,10 +214,12 @@ internal sealed class InputEvents
         if (gameplay.OrbTable.IsOpen) return gameplay.OrbTable.OverButton(at);
         if (gameplay.Sign.IsOpen) return gameplay.Sign.OverButton(at);
         if (gameplay.ChestFilter.IsOpen) return gameplay.ChestFilter.OverButton(at);
+        if (gameplay.CompassPanel.IsOpen) return gameplay.CompassPanel.OverButton(at);
         if (gameplay.Fishing.MenuOpen) return gameplay.Fishing.OverButton(at);
         if (gameplay.Book.MenuOpen) return gameplay.Book.OverButton(at);
         if (gameplay.QuestBook.IsOpen) return gameplay.QuestBook.OverButton(at, ActiveWorld!);
-        if (gameplay.Map.IsOpen || arcanaInput.IsOpen) return false;
+        if (gameplay.Map.IsOpen) return gameplay.Map.OverButton(at);
+        if (arcanaInput.IsOpen) return false;
         return inventoryView.IsOpen && panelInput.OverButton(at);
     }
 
@@ -305,7 +312,7 @@ internal sealed class InputEvents
         // ...and the anvil's recipe list, so the wheel never steps the hammer out of the hand behind it
         // ...and the rod's bait menu or a fish on the line, which must not lose the rod to the wheel
         if (gameplay.Forge.IsOpen || gameplay.SideConfig.IsOpen || gameplay.Sign.IsOpen || gameplay.ChestFilter.IsOpen
-            || gameplay.Fishing.MenuOpen || FishingInput.Reeling(w)) return;
+            || gameplay.CompassPanel.IsOpen || gameplay.Fishing.MenuOpen || FishingInput.Reeling(w)) return;
         // ...and the orb table's screen, whose amount popup takes it
         if (gameplay.OrbTable.IsOpen)
         {
@@ -413,11 +420,14 @@ internal sealed class InputEvents
             case AppScreen.Playing when gameplay.OrbTable.Amount.IsOpen && !pauseMenuView.IsOpen:
                 gameplay.OrbTable.Amount.Type(c);
                 break;
-            case AppScreen.Playing when gameplay.Book.Renaming && !pauseMenuView.IsOpen:
+            case AppScreen.Playing when gameplay.Book.Typing && !pauseMenuView.IsOpen:
                 gameplay.Book.Type(c);
                 break;
             case AppScreen.Playing when gameplay.Group.View.CodeFocused && !pauseMenuView.IsOpen:
                 gameplay.Group.Type(c);
+                break;
+            case AppScreen.Playing when gameplay.Map.HasFocusedField && !pauseMenuView.IsOpen:
+                gameplay.Map.Waypoints.Type(c);
                 break;
             case AppScreen.Playing when inventoryView.IsOpen && !pauseMenuView.IsOpen:
                 panelInput.HandleInventoryType(c);
@@ -456,12 +466,14 @@ internal sealed class InputEvents
                 gameplay.ChestFilter.HandleKey(key);
             else if (gameplay.OrbTable.Amount.IsOpen && !pauseMenuView.IsOpen)
                 gameplay.OrbTable.Amount.HandleKey(key);
-            else if (gameplay.Book.Renaming && !pauseMenuView.IsOpen)
+            else if (gameplay.Book.Typing && !pauseMenuView.IsOpen)
                 gameplay.Book.HandleKey(key);
             else if (inventoryView.IsOpen && !pauseMenuView.IsOpen)
                 panelInput.HandleInventoryKey(key);
             else if (gameplay.Group.View.CodeFocused && !pauseMenuView.IsOpen)
                 gameplay.Group.HandleKey(key);
+            else if (gameplay.Map.HasFocusedField && !pauseMenuView.IsOpen)
+                gameplay.Map.Waypoints.HandleKey(key);
             else if (key is Key.Enter or Key.KeypadEnter && ActiveWorld is { } world)
                 gameplay.RequestRespawn(world);
             return;

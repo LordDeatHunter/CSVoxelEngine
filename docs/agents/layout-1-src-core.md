@@ -48,8 +48,10 @@ OpenGLTest/
       ForgeInput.cs            # a work station's recipe list input, and a smeltery's metal list (OpenMetals, PickMetal), (built by GameplayInput): open on its tool's right-click on a
                                #   stacked station (anvil, leather table), cursor and look capture, card clicks pick, the close
                                #   rules; connected, predicts and sends the Forge intent
-      BookInput.cs             # the Codex Arcana's menu input: opens it when the hold asks, tabs, aspect and spell picks, the
-                               #   study page's click and drag, the rename field, scrolling, and the scan sounds
+      Book/GhostInput.cs       # the right-click that fixes the structure a held book outlines in the world
+      Book/GuideInput.cs       # the guide pages' input: sections, search, entries, the plan's slider, SHOW IN WORLD
+      BookInput.cs             # both books' menu input: opens it when the hold asks (the Field Guide on any press), tabs, aspect
+                               #   and spell picks, the study page's click and drag, the rename field, scrolling, the scan sounds
       GameplayInput.cs         # a playing world's per-frame polled input: key edges, hotbar, right-click chain, pause-gated world update, mining, middle pick;
                                #   frees the cursor while the chat is open (SyncChatCursor); saves a due F2 or scripted screenshot
                                #   (CaptureScreenshotIfDue)
@@ -92,6 +94,11 @@ OpenGLTest/
       ArcanaInput.cs           # the circle screen's input: open from the table, or the hold-a-staff toast; close on E/Escape or
                                #   a changed held staff; cursor and look capture; press, drag and release; the bind and
                                #   clear requests
+      Navigation/              # finding the way, namespace VoxelEngine.App.Navigation
+        WaypointInput.cs       # the waypoint popup's and list's input over the map screen (built by MapInput): the double click,
+                               #   the rows' buttons, the wheel, typing, and taking a waypoint shared in the chat
+        CompassPanelInput.cs   # the compass panel's input: the crouched right-click that opens it, a row's switch, saving the choice
+        RealmLookup.cs         # the realm a block of a loaded world lies in, for the waystone and waypoint lists
       WaystoneInput.cs         # the waystone screen's input: discover on a right-click, the popup, rename dialog and teleport list,
                                #   cursor and look capture, clicks, keys, wheel, the close rules, the trip request; connected,
                                #   opens on the server's answer and sends the rename and the trip intent
@@ -158,6 +165,7 @@ OpenGLTest/
                                #   the single-writer lock-free rules, the thread-static DenseScratch
       ChunkCellCache.cs        # a simulation's per-frame cell access: the 16-slot chunk cache, TryGetCell, the raw Write
                                #   that queues the touched chunks, the MarkDirty batch; one instance per owner
+      EditedCells.cs           # what a batch of cell writes leaves to remesh: the touched chunks and each one's light box, flushed once
       ChunkFluidQueries.cs     # the fluid surface, column-top and flow queries over the loaded cells (behind ChunkManager.GetFluid*)
       ChunkKey.cs              # packs a chunk position into one long, so the chunk
                                #   dictionaries hash one integer instead of three floats; the one 21-bit bit math, which CellKey shares at block scale
@@ -495,6 +503,7 @@ OpenGLTest/
                                #   warp/detail/roll
       ChamberFormConfig.cs     # the chamber landforms: themes per size, forms per area, clear floor, pillar proportions
       WetlandConfig.cs         # the swamps and mangroves: province, coast and lowland ramps, hummock profile, mud, flora
+      WaypointConfig.cs        # how many waypoints a player keeps, their coordinate bounds, the double click's time and reach
       WaterRenderConfig.cs     # reflection and its reuse, waves, refraction, absorption, caustics, underwater rays
                                #   and fog, flow, foam, glitter, SSR, deep-water fog, LOD water sheet
       UplandsConfig.cs         # the double hills (stacked tiers), the earth pillars (fields, shape, strata, tree clearing, alcove), the hill
@@ -553,7 +562,7 @@ OpenGLTest/
                                #   pickAs, randomTick target/becomes), queued per file and resolved once all load
         RandomTickKind.cs      # a block's random tick behavior (randomTick.behavior): none, grassSpread, soak, growDown,
                                #   farmland, ripen
-        StageFieldRules.cs     # a block JSON's stages (2..MaxStages models) and harvest (loot, ripe, reset) rules
+        StageFieldRules.cs     # a block JSON's stages (2..MaxStages models), the one a placement starts in and harvest (loot, ripe, reset) rules
         HarvestProfile.cs      # a staged block's harvest: its loot, the ripe and reset stages, the next stage toward ripe
         BlockLoader.cs         # data/blocks -> BlockType and the per-id tables: LoadBlocks, BuildType and RegisterTables
         BlockFamilyExpander.cs # data/block_families -> a block definition per rock and part (template + part + the rock's
@@ -591,6 +600,7 @@ OpenGLTest/
         SpellPartDefinition.cs # JSON shape of assets/data/spell/<kind>/<name>.json
         StatusEffectDefinition.cs # JSON shape of assets/data/effects/<name>.json
         DungeonDefinition.cs   # JSON shape of assets/data/dungeons/<name>.json, one buried dungeon kind
+        DungeonBannerDefinition.cs # JSON shape of a dungeon's "banner" object: title, icon, color
         AditDefinition.cs      # JSON shape of a dungeon's "adit" object: tunnel length, lining, beam, step, door, width, height
         IFileNamedDefinition.cs # a definition whose id is its file name (a quest, a quest book label)
         QuestDefinition.cs     # JSON shape of assets/data/quests/<id>.json, one quest (its id is the file name)
@@ -604,6 +614,7 @@ OpenGLTest/
         DungeonSpec.cs         # one compiled kind: room set, heart, cell, chance, salt, biomes, floors, room caps, extent,
                                #   cover and its access; Reach, Allows
         DungeonAccess.cs       # how a dungeon is reached (its Reach past the layout): ShaftAccess or AditAccess
+        DungeonBanner.cs       # its name, emblem and color on the HUD's dungeon strip
         ShaftAccess.cs         # the rope shaft: entrance template, its anchor row, lining and rope blocks
         AditAccess.cs          # the tunnel: max length, lining, beam, step (Climbs), door and its upper half, passage half width and height
         DungeonLoader.cs       # data/dungeons/*.json -> specs, after the structures; Compile is pure, errors name the file
@@ -655,6 +666,7 @@ OpenGLTest/
                                #   (UVs cropped, not squashed) and closed with the hitboxes' section in the splitFace tile
         MultiblockBoxes.cs     # a shaped multiblock's `multiblock.boxes` turned to each facing and cut up per
                                #   cell (Build), and the piece a cell's state byte names (At)
+        MultiblockPattern.cs   # how a multiblock is built, read off its anchor: every cell's block by layer, the counts
         MultiblockShape.cs     # a multiblock volume's geometry at any size (2..4): rotating a point,
                                #   a direction or a whole baked model to a facing; the legal sizes
         PaneProfile.cs         # one pane block's dimensions (its "pane" JSON): post and
@@ -833,9 +845,10 @@ OpenGLTest/
       Pyramid/                 # the slab of a burial chamber, GL-free, namespace VoxelEngine.Effects.Pyramid (SealSlabPass draws it)
         ChamberSealEffects.cs  # hears of the slab's cells and plays its slide: sand, dust, the jolt
         ChamberSealShow.cs     # one slab while it slides: its cells out of the chunk mesh, how far it hangs over its place
+      Dungeons/DungeonHud.cs   # the local player's dungeon strip and what feeds it: the world's readers or the server
       Garden/                  # what is seen and heard of the Lost Gardens' gates and keys, GL-free (GardenPass draws it)
-        GardenEffects.cs       # plays each GardenShow: the moving gates, leaves, glints, warm lights, sounds, floating keys, the
-                               #   HUD strip's readout, the scene's start
+        GardenEffects.cs       # plays each GardenShow: the moving gates, leaves, glints, warm lights, sounds, floating keys, a
+                               #   taken key's flight to the dungeon strip
         GardenGateShow.cs      # one gate or doorway of vines while it moves (GardenShowMode, GardenShowCell): out of the chunk mesh,
                                #   its clock, when each ring withers
         GardenWither.cs        # how a cell of leaves browns, curls and shrinks, ring by ring
@@ -1166,14 +1179,25 @@ OpenGLTest/
         SkeletonKingHome.cs    # where a king is leashed: its tower (or none), the altar-top feet, the leash radius
         TowerDifficulty.cs     # GL-free: the floor tier's pack size (PackSize) and piles per pile spot (PilesPerSpot), clamp
         TowerFloorRef.cs       # the tower (by placement cell) and floor whose lock a bound skeleton counts toward
-      Sandworms/               # the desert boss (see "Sandworm"): the mob, its chain, its brain and its pose
+      Sandworms/               # the desert boss (see "Sandworm"): the mob, its chain, its brain, its body and its pose
         Sandworm.cs            # the mob: the head is its position, the exposed segments by the sand surface, the segment hit tests and
-                               #   damage split, mouth dilation, the contact test; also the client mirror mode (phase, target and velocity from the server)
+                               #   damage split, its tint and hit sound, the contact test; also the client mirror mode (phase, target and velocity from the server)
         SandwormBrain.cs       # GL-free state machine: thump, dig, breach, air (dive or slide), dash, retreat; the head velocity and the signals
+        Moves/                 # GL-free set pieces, one class each on SandwormMove (when it wants to start, how it begins and steps):
+                               #   CallMove, CoilMove, EncircleMove, LeapMove, QuicksandMove, RidgeMove, SpitMove, TailSlamMove
+        SandwormStance.cs      # GL-free: what the body is posed from (phase, its clock, facing, the set piece's point)
+        SandwormPosture.cs     # GL-free: what the body does beyond trailing the head: settles, rears, slams, coils, dies
+        SandwormPulse.cs       # GL-free: the waves down the body, a blow's ripple, petals and teeth, the collapse of a dead one
+        SandwormBody.cs        # GL-free: the capsule of each segment a blow finds, as long as it is drawn
+        SandwormTrail.cs       # GL-free: where a server's worm was a moment ago, for swings at the body a client saw
+        SandwormMirror.cs      # GL-free: what a client's copy knows instead of a brain; replays the set pieces from point and yaw
+        SandEruption.cs        # what the points erupting this step do, billed once a target for each ridge or ring
+        ScarabMounds.cs        # GL-free: where the scarabs of a call come out, from a point and a yaw
+        QuicksandPool.cs       # one pool a glob left: its center and the seconds it has left
         SandRidge.cs           # GL-free sand ridge: a line from the head, each point marked by the front then erupting after a delay
         SandRing.cs            # GL-free encircle ring: rings closing on a center, one gap left open, each marked then erupting
         SandwormChain.cs       # GL-free follow-the-leader chain of segments: fixed link lengths, a bend limit, the taper
-        SandwormPose.cs        # GL-free world matrices of the model parts: a segment's, the inner tooth ring's
+        SandwormPose.cs        # GL-free world matrices of the model parts: a segment's, the inner tooth ring's, a petal's
       Dummies/                 # the training dummy (see "Training dummy"): TrainingDummy (the body, its hits and its sway),
                                #   DamageMeter (the damage per second over a bout, and how it is written)
       Crawlers/                # the mobs that walk every surface on solved legs (see "Spiders", "Scorpion")

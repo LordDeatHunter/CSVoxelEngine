@@ -231,9 +231,12 @@ internal sealed class ClientMirror
             // the mirror never told how far (a client in a server world only; never on a server)
             if (_clientMode && id != change.Id && BlockType.IsFalling(change.Id)
                 && NearMirroredFallingCube(change.X, change.Y, change.Z, change.Id))
+            {
+                _falling.ShowLanded(chunk, new Vector3(change.X, change.Y, change.Z), change.Id);
                 GroundDust.LandBlock(new Vector3(change.X, change.Y, change.Z), change.Id,
                     JuiceConfig.FallingBlockDustClientFallBlocks, submerged: BlockType.IsFluid(id), _debris,
                     _chunkManager.ColumnSource);
+            }
             // The server's lava hardening into its rock: steam, like a local hardening
             if (_clientMode && change.Id != 0 && BlockType.IsFluid(id) && BlockType.HardensToById[id] == change.Id)
                 _netHardened.Add(new Vector3(change.X, change.Y, change.Z));
@@ -302,7 +305,11 @@ internal sealed class ClientMirror
                 }
                 if (existing is Goblin goblin) goblin.MirrorDormant((entry.ItemId & Goblin.DormantNetBit) != 0);
                 if (existing is CrawlerMob crawling) crawling.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
-                if (existing is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
+                if (existing is Sandworm worm)
+                {
+                    worm.MirrorPhase(PhaseOf(entry.Ammo));
+                    worm.MirrorBlow(entry.ItemId);
+                }
                 if (existing is SkeletonKing king) king.MirrorNet(entry.ItemId);
                 if (existing is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
                 if (existing is Mummy mummy) mummy.MirrorNet(entry.ItemId);
@@ -336,6 +343,7 @@ internal sealed class ClientMirror
         }
 
         ApplySandwormTargets(entities);
+        ApplyQuicksand(entities);
         ApplyMagmaMarks(entities);
         ApplyGardenMarks(entities);
 
@@ -647,8 +655,20 @@ internal sealed class ClientMirror
             if (entry.Kind == NetEntityKind.SandwormSegment)
                 worm.Chain.Set(entry.Ammo, entry.Position);
             else
-                worm.MirrorTarget(entry.Position, Math.Clamp(entry.Health / 1000f, 0f, 1f));
+                worm.MirrorTarget(entry.Position, entry.Yaw, Math.Clamp(entry.Health / 1000f, 0f, 1f));
         }
+    }
+
+    private readonly List<QuicksandPool> _quicksand = [];
+
+    // The pools of quicksand a sandworm left, the whole list each snapshot
+    private void ApplyQuicksand(IReadOnlyList<NetEntity> entities)
+    {
+        if (_sandworms == null) return;
+        _quicksand.Clear();
+        foreach (var entry in entities)
+            if (entry.Kind == NetEntityKind.Quicksand) _quicksand.Add(new QuicksandPool(entry.Position, entry.Health / 1000f));
+        _sandworms.MirrorQuicksand(_quicksand);
     }
 
     private readonly List<MagmaMark> _magmaMarks = [];
@@ -802,7 +822,11 @@ internal sealed class ClientMirror
             sleeper.MirrorDormant((entry.ItemId & Goblin.DormantNetBit) != 0);
         }
         if (mob is CrawlerMob crawler) crawler.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
-        if (mob is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
+        if (mob is Sandworm worm)
+        {
+            worm.MirrorPhase(PhaseOf(entry.Ammo));
+            worm.MirrorBlow(entry.ItemId, fresh: true);
+        }
         if (mob is SkeletonKing king) king.MirrorNet(entry.ItemId);
         if (mob is Galeraptor raptor) raptor.MirrorPhase(entry.ItemId);
         if (mob is Mummy mummy) mummy.MirrorNet(entry.ItemId);

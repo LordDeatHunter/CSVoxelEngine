@@ -4,7 +4,8 @@
   // which carries the light.
   "name": "Lantern",
   "sfx": "hit_metal",
-  "description": "Burns the fuel stored in it to light its surroundings. Right-click a placed lantern, or right-click in air while holding it, to add fuel. Crouch and right-click to pick a placed one up.",
+  "description": "Burns the fuel stored in it. Right-click to add fuel, crouch and right-click to pick a placed one up.",
+  "lore": "It holds several fuels at once and burns them one after another. Coal lasts longest of the common ones. Lanterns found in old ruins burn an everfuel that never runs out, but it is brittle: take it out and it crumbles.",
   "model": "block/lantern",
   "hardness": 1,
   "solid": false,

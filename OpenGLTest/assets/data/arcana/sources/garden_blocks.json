@@ -68,6 +68,217 @@
     "garden_treasury_chest": {
       "growth": 8,
       "light": 8
+    },
+    "garden_loose_earth": {
+      "earth": 12,
+      "growth": 4
+    },
+    "garden_moss": {
+      "growth": 16,
+      "earth": 4
+    },
+    "garden_leaf_tile": {
+      "growth": 12,
+      "light": 4
+    },
+    "garden_pool_bed": {
+      "earth": 12,
+      "light": 8
+    },
+    "garden_wet_rock": {
+      "earth": 12,
+      "water": 8
+    },
+    "garden_great_clover": {
+      "growth": 12
+    },
+    "garden_great_lily": {
+      "growth": 8,
+      "water": 4
+    },
+    "garden_crown_flower": {
+      "growth": 8,
+      "light": 12
+    },
+    "garden_tuft": {
+      "growth": 8,
+      "air": 4
+    },
+    "garden_crumbs": {
+      "earth": 4
+    },
+    "garden_curtain": {
+      "growth": 12,
+      "light": 4
+    },
+    "garden_flower_red": {
+      "growth": 8,
+      "air": 4,
+      "blood": 4
+    },
+    "garden_flower_yellow": {
+      "growth": 8,
+      "air": 4,
+      "light": 4
+    },
+    "garden_flower_blue": {
+      "growth": 8,
+      "air": 4,
+      "water": 4
+    },
+    "garden_flower_white": {
+      "growth": 8,
+      "air": 4,
+      "soul": 4
+    },
+    "garden_flower_violet": {
+      "growth": 8,
+      "air": 4,
+      "time": 4
+    },
+    "garden_flower_orange": {
+      "growth": 8,
+      "air": 4,
+      "fire": 4
+    },
+    "garden_mural": {
+      "earth": 12,
+      "time": 8
+    },
+    "garden_mural_left": {
+      "earth": 12,
+      "time": 8
+    },
+    "garden_mural_middle": {
+      "earth": 12,
+      "time": 8
+    },
+    "garden_mural_right": {
+      "earth": 12,
+      "time": 8
+    },
+    "garden_sign_stone": {
+      "earth": 12,
+      "time": 4
+    },
+    "garden_dial": {
+      "earth": 12,
+      "time": 8
+    },
+    "garden_start_stone": {
+      "earth": 12,
+      "soul": 4
+    },
+    "garden_key_pedestal": {
+      "earth": 12,
+      "time": 4
+    },
+    "garden_channel_straight": {
+      "earth": 12,
+      "water": 4
+    },
+    "garden_channel_bend": {
+      "earth": 12,
+      "water": 4
+    },
+    "garden_channel_tee": {
+      "earth": 12,
+      "water": 4
+    },
+    "garden_spring": {
+      "earth": 12,
+      "water": 12
+    },
+    "garden_root_basin": {
+      "earth": 12,
+      "water": 8
+    },
+    "garden_root_planter": {
+      "earth": 12,
+      "growth": 8
+    },
+    "garden_withered_root": {
+      "growth": 8,
+      "time": 8
+    },
+    "broken_statue": {
+      "earth": 12,
+      "time": 8,
+      "soul": 4
+    },
+    "garden_statue_figure": {
+      "earth": 16,
+      "time": 8,
+      "soul": 8
+    },
+    "garden_statue_figure_moon": {
+      "earth": 16,
+      "time": 8,
+      "soul": 12
+    },
+    "garden_statue_figure_sun": {
+      "earth": 16,
+      "time": 8,
+      "soul": 8,
+      "light": 8
+    },
+    "garden_statue_figure_star": {
+      "earth": 16,
+      "time": 8,
+      "soul": 8,
+      "air": 8
+    },
+    "petrified_turf": {
+      "earth": 16,
+      "time": 8
+    },
+    "petrified_earth": {
+      "earth": 16,
+      "time": 8
+    },
+    "petrified_stony_earth": {
+      "earth": 16,
+      "time": 8
+    },
+    "petrified_cobble": {
+      "earth": 16,
+      "time": 8
+    },
+    "petrified_leaves": {
+      "earth": 16,
+      "time": 8
+    },
+    "petrified_root": {
+      "earth": 16,
+      "time": 8
+    },
+    "petrified_loose_earth": {
+      "earth": 12,
+      "time": 4
+    },
+    "petrified_bush": {
+      "earth": 4,
+      "time": 8
+    },
+    "petrified_fern": {
+      "earth": 4,
+      "time": 8
+    },
+    "petrified_flower": {
+      "earth": 4,
+      "time": 8
+    },
+    "petrified_grass": {
+      "earth": 4,
+      "time": 8
+    },
+    "petrified_mushroom": {
+      "earth": 4,
+      "time": 8
+    },
+    "petrified_vine": {
+      "earth": 4,
+      "time": 8
     }
   }
 }

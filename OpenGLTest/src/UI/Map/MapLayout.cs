@@ -17,6 +17,7 @@ internal static class MapLayout
     private const float ButtonGap = 12f;
     private static readonly Vector2 CenterButtonSize = new(130f, ButtonHeight);
     private static readonly Vector2 ShapeButtonSize = new(300f, ButtonHeight);
+    private static readonly Vector2 WaypointsButtonSize = new(190f, ButtonHeight);
 
     /// <summary>The canvas point world XZ <paramref name="world"/> is drawn at.</summary>
     public static Vector2 ToCanvas(Vector2 world, Vector2 center, float zoom, Vector2 viewCenter) =>
@@ -141,6 +142,14 @@ internal static class MapLayout
             ShapeButtonSize);
     }
 
+    /// <summary>The WAYPOINTS button, left of the shape toggle: it opens the waypoint list.</summary>
+    public static UiRect WaypointsButton(Vector2 canvas)
+    {
+        var shape = ShapeButton(canvas);
+        return new UiRect(new Vector2(shape.Left - ButtonGap - WaypointsButtonSize.X * 0.5f, shape.Center.Y),
+            WaypointsButtonSize);
+    }
+
     /// <summary>The title line's left edge and center height, top-left of the canvas.</summary>
     public static Vector2 Header => new(Margin, Margin + ButtonHeight * 0.5f);
 
@@ -152,5 +161,5 @@ internal static class MapLayout
 
     /// <summary>Whether a press at <paramref name="point"/> lands on a button rather than the map.</summary>
     public static bool OnButton(Vector2 point, Vector2 canvas) =>
-        CenterButton(canvas).Contains(point) || ShapeButton(canvas).Contains(point);
+        CenterButton(canvas).Contains(point) || ShapeButton(canvas).Contains(point) || WaypointsButton(canvas).Contains(point);
 }

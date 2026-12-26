@@ -1,0 +1,9 @@
+{
+  "result": "block/garden_turf_slab",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/garden_turf", "count": 1 }
+  ]
+}

@@ -40,6 +40,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Footprints;
 using VoxelEngine.Particles.Garden;
+using VoxelEngine.Particles.Sandworms;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Swimming;
 using VoxelEngine.Quests;
@@ -219,8 +220,7 @@ public class World
     /// <summary>The ambient cosmetic effects: steam, lava embers, torch flames, bubbles, splashes, blast shake.</summary>
     internal AmbientEffects Ambient { get; }
 
-    /// <summary>The sandworm's cosmetic show: thump rumble, surfacing sand, breach boom, dash dust and the
-    /// earthquake (never built on a headless server).</summary>
+    /// <summary>The sandworm's cosmetic show and its sounds (never built on a headless server).</summary>
     internal SandwormEffects? WormEffects { get; }
 
     /// <summary>A defeated tower's collapse show: rubble chips, thrown blocks and the rumble (never built on a headless
@@ -245,6 +245,13 @@ public class World
     /// <summary>The Lost Gardens' gates, vines and small keys as this side shows them (never built on a headless
     /// server).</summary>
     internal Effects.Garden.GardenEffects? GardenEffects { get; }
+
+    /// <summary>What a player in a dungeon is told of it (<see cref="DungeonHud"/>, the server's sessions); null on a
+    /// client, which has no seed to find dungeons by.</summary>
+    internal Simulation.Dungeons.Readouts.DungeonReadouts? DungeonReadouts { get; }
+
+    /// <summary>The local player's dungeon strip (never built on a headless server).</summary>
+    internal Effects.Dungeons.DungeonHud? DungeonHud { get; }
 
     /// <summary>The Lost Gardens' root channels as this side shows them (never built on a headless server).</summary>
     internal Effects.Garden.ChannelEffects? ChannelEffects { get; }
@@ -473,6 +480,13 @@ public class World
     /// its alpha is above zero.</summary>
     public HudToast Toast { get; } = new();
 
+    /// <summary>Tells the player what is new in their Field Guide.</summary>
+    internal UI.Guide.DiscoveryNotices Discoveries { get; } = new();
+
+    /// <summary>The structure the local player's book outlines in the world, seen by them alone and only while a book is
+    /// held.</summary>
+    internal Interaction.Ghosts.MultiblockGhost Ghost { get; } = new();
+
     /// <summary>The bottom-right "+N (total)" rows of recent pickups.</summary>
     public PickupFeed PickupFeed { get; } = new();
 
@@ -570,6 +584,9 @@ public class World
 
     /// <summary>The live sandworm boss, if any (plus one playing its death), feeding the entity and shadow passes.</summary>
     public IReadOnlyList<Sandworm> Sandworms => _sandworms?.Worms ?? [];
+
+    /// <summary>The pools of quicksand the sandworm left.</summary>
+    internal IReadOnlyList<QuicksandPool> Quicksand => _sandworms?.Quicksand ?? [];
 
     // Every live mob of every kind, rebuilt once a frame after the mob managers ran
     // (MobDirector.RefreshMobs), so punch, slice, thrown items and healthbars target them all.
@@ -754,7 +771,10 @@ public class World
             if (EntityRegistry.TryGet(SkeletonKing.EntityName) is { } kingType)
                 _kings = new SkeletonKingManager(kingType, _mobCaps);
             if (EntityRegistry.TryGet(Sandworm.EntityName) is { } wormType)
-                _sandworms = new SandwormManager(wormType, _mobCaps);
+                _sandworms = new SandwormManager(wormType, _mobCaps)
+                {
+                    ServesClients = serverMode, SummonScarab = at => _wildlife?.SummonScarab(at),
+                };
             var bloomType = EntityRegistry.TryGet(OldBloom.EntityName);
             var stagType = EntityRegistry.TryGet(AntleredOne.EntityName);
             if (bloomType != null || stagType != null)
@@ -782,7 +802,7 @@ public class World
             Ambient = new AmbientEffects(this, _chunkManager, _fire, _torchFire, _bubbles, _debris, _dropManager,
                 _falling, _tntManager, _mobs, _projectiles, serverMode, _campfires, _kilns, _goblins);
             if (!serverMode)
-                WormEffects = new SandwormEffects(Camera, _debris, _chunkManager);
+                WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave);
             _dropManager.InstanceLoot = (id, cell) => Lanterns.DropRemoved(id, cell, _dropManager);
             Edits = new BlockEditor(this, _chunkManager, _debris, _dropManager, _campfires, _querns, _kilns, _casting,
                 _fluidManager, _leafDecay, _leaves, _falling, _toppling, clientMode, serverMode);
@@ -836,7 +856,7 @@ public class World
                     new Effects.Tower.TowerTremorEffects(Camera, _towers, _chunkManager, Sounds, _fire, _debris, () => LightingTime));
                 _puzzleEffects = new GardenPuzzleEffects(this, _chunkManager, _fire, _debris);
                 GardenEffects = new Effects.Garden.GardenEffects(Camera, _chunkManager, Gardens, Sounds, _fire, _leaves,
-                    () => LocalAnglerId);
+                    () => LocalAnglerId, at => DungeonHud?.Strip.FlyKey(at));
                 ChannelEffects = new Effects.Garden.ChannelEffects(this, _chunkManager, _fire, _debris, _leaves);
                 Gardens.Shown += GardenEffects.Play;
                 Stage.Watching += (_, shots) => Camera.Scene.Show(shots);
@@ -855,6 +875,8 @@ public class World
             if (_wildlife is { } wildlife && !clientMode)
                 Igloos = new IglooDwellers(at => wildlife.Spawn(Yeti.EntityName, at), () => wildlife.Mobs);
             if (ForestEntManager is { } ents && !clientMode) EntGrove = new EntGrove(ents);
+            if (!clientMode) DungeonReadouts = Simulation.Dungeons.Readouts.DungeonReadouts.Of(this, _caveMobs);
+            if (!serverMode) DungeonHud = new Effects.Dungeons.DungeonHud(Camera, DungeonReadouts);
             Dummies = new TrainingDummies(this, _chunkManager, serverMode);
             LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay, _debris,
@@ -1685,6 +1707,7 @@ public class World
         Puzzles.UpdateMirror((float)deltaTime, Camera.Position);
         _puzzleEffects?.Update((float)deltaTime);
         GardenEffects?.Update((float)deltaTime);
+        DungeonHud?.Update((float)deltaTime);
         ChannelEffects?.Update((float)deltaTime);
         Camera.Scene.Update((float)deltaTime);
         Ambient.GatherStationFires((float)deltaTime);
@@ -1933,6 +1956,7 @@ public class World
             DomeEffects?.Update((float)deltaTime);
             _puzzleEffects?.Update((float)deltaTime);
             GardenEffects?.Update((float)deltaTime);
+            DungeonHud?.Update((float)deltaTime);
             ChannelEffects?.Update((float)deltaTime);
             Camera.Scene.Update((float)deltaTime);
         }
@@ -2013,6 +2037,7 @@ public class World
         _hotbarPops.Update(Inventory, deltaTime);
         _hotbarName.Update(Inventory, deltaTime);
         DamageNumbers.Update(deltaTime);
+        if (Discoveries.Update(Inventory) is { } found) Toast.Show(found);
         Toast.Update(deltaTime);
         PickupFeed.Update(deltaTime);
         LocalPlayer.UpdateQuestToasts(deltaTime);

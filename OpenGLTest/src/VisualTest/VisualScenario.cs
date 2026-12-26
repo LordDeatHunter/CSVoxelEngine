@@ -7,6 +7,7 @@ using System.Text.Json;
 using Silk.NET.Input;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Items;
+using VoxelEngine.Map.Waypoints;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Garden.Statues;
 
@@ -429,7 +430,7 @@ public sealed class VisualScenario
             "player" => new VisualStep
             {
                 Op = "player",
-                Action = ReadChoice(element, index, "player", "action", ["use", "letgo", "hurt", "punch", "slice", "slicereturn", "cut", "backcut", "chop", "axechop", "axesplit", "hammerstrike", "equip", "charge", "release", "throw", "draw", "nock", "halfdraw", "loose", "shoot", "cast", "slideleft", "slideright", "slideback", "die", "revive"]),
+                Action = ReadChoice(element, index, "player", "action", ["use", "letgo", "hurt", "punch", "slice", "slicereturn", "cut", "backcut", "chop", "axechop", "axesplit", "hammerstrike", "equip", "charge", "release", "throw", "draw", "nock", "halfdraw", "loose", "shoot", "cast", "slideleft", "slideright", "slideback", "die", "revive", "respawn"]),
             },
             "select" => new VisualStep
             {
@@ -457,6 +458,12 @@ public sealed class VisualScenario
             {
                 Op = "raptor",
                 Text = ReadChoice(element, index, "raptor", "attack", ["swoop", "volley", "gust", "boulder"]),
+            },
+            "sandworm" => new VisualStep
+            {
+                Op = "sandworm",
+                Text = ReadChoice(element, index, "sandworm", "move",
+                    ["call", "leap", "quicksand", "coil", "circle", "ridge", "spit", "tailslam"]),
             },
             "throw" => new VisualStep
                 { Op = "throw", Whole = element.TryGetProperty("all", out var all) && all.GetBoolean() },
@@ -671,6 +678,8 @@ public sealed class VisualScenario
             "chat" => ReadChat(element, index),
             "quests" => ReadQuests(element, index),
             "map" => ReadMap(element, index),
+            "waypoint" => ReadWaypoint(element, index),
+            "compass" => ReadCompass(element, index),
             "menu" => new VisualStep
             {
                 Op = "menu",
@@ -737,7 +746,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, waypoint, compass, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 
@@ -894,6 +903,34 @@ public sealed class VisualScenario
         };
     }
 
+    // waypoint drives the waypoint UI over the open map: "action" create (with an optional canvas point "at" [x, y]),
+    // name or search (with "text"), color (with "row", the 1-based palette color), confirm, back, list, show, share, edit
+    // or delete (with "row", 1-based: one click, so a waypoint goes on the second), or take (the newest card in the chat).
+    private static VisualStep ReadWaypoint(JsonElement element, int index)
+    {
+        var action = ReadChoice(element, index, "waypoint", "action",
+            ["create", "name", "color", "confirm", "back", "list", "search", "show", "share", "edit", "delete", "take"]);
+        var row = ReadInt(element, "row");
+        if (action is "color" or "show" or "share" or "edit" or "delete" && row < 1)
+            throw new InvalidOperationException($"Step {index} (waypoint {action}) needs 'row', counted from 1.");
+        if (action == "color" && row > WaypointPalette.Count)
+            throw new InvalidOperationException($"Step {index} (waypoint color) has {WaypointPalette.Count} colors to pick from.");
+        var text = element.TryGetProperty("text", out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        if (action is "name" or "search" && text == null)
+            throw new InvalidOperationException($"Step {index} (waypoint {action}) needs a 'text' string.");
+        return new VisualStep { Op = "waypoint", Action = action, Text = text, Row = row, Point = ReadPoint(element, "at", index) };
+    }
+
+    // compass drives the compass's panel: "action" open, close, or toggle (with "kind", an icon kind's key)
+    private static VisualStep ReadCompass(JsonElement element, int index)
+    {
+        var action = ReadChoice(element, index, "compass", "action", ["open", "toggle", "close"]);
+        var kind = element.TryGetProperty("kind", out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        if (action == "toggle" && string.IsNullOrWhiteSpace(kind))
+            throw new InvalidOperationException($"Step {index} (compass toggle) needs a 'kind' string.");
+        return new VisualStep { Op = "compass", Action = action, Text = kind };
+    }
+
     // An optional [x, y] field
     private static Vector2? ReadPoint(JsonElement element, string field, int index)
     {
@@ -903,15 +940,19 @@ public sealed class VisualScenario
         return new Vector2((float)value[0].GetDouble(), (float)value[1].GetDouble());
     }
 
-    // book drives the Codex Arcana in hand: "action" hold (the scan button held from now on), release (let go), menu (with
+    // book drives the Codex Arcana or Field Guide in hand: "action" hold (the scan button held from now on), release (let go), menu (with
     // "page" aspects, study or spells: the book's menu opened on it), close, aspect (with "item", an aspect's id: chosen
     // on the aspects page), study (with "item", an item or block name: studied on the study page), rename (with "row",
     // 1-based, and "text": that spell of the spells page given the name) or discover (with "text", a spell circle's
-    // text form: written into the study as a cast would, so the spells page has something to show).
+    // text form: written into the study as a cast would, so the spells page has something to show). The Field Guide's pages,
+    // in either book: guide (with "page" blocks, items, creatures or multiblocks, and "item" for one thing's page), search
+    // (with "text"), layer (with "row", 1-based from the ground), notes (the structure's other side), show (the SHOW IN
+    // WORLD button, which stops a structure shown before), fix (the right-click that fixes its corner on the block looked
+    // at) and meet (with "item", an entity's name: noted as if hit).
     private static VisualStep ReadBook(JsonElement element, int index)
     {
         var action = ReadChoice(element, index, "book", "action",
-            ["hold", "release", "menu", "close", "aspect", "study", "rename", "discover"]);
+            ["hold", "release", "menu", "close", "aspect", "study", "rename", "discover", "guide", "search", "layer", "notes", "show", "fix", "meet"]);
         string Need(string field) =>
             element.TryGetProperty(field, out var value) && value.GetString() is { Length: > 0 } text
                 ? text
@@ -919,8 +960,16 @@ public sealed class VisualScenario
         return action switch
         {
             "menu" => new VisualStep { Op = "book", Action = action, Text = ReadChoice(element, index, "book menu", "page", ["aspects", "study", "spells"]) },
-            "aspect" or "study" => new VisualStep { Op = "book", Action = action, Text = Need("item") },
-            "discover" => new VisualStep { Op = "book", Action = action, Text = Need("text") },
+            "aspect" or "study" or "meet" => new VisualStep { Op = "book", Action = action, Text = Need("item") },
+            "discover" or "search" => new VisualStep { Op = "book", Action = action, Text = Need("text") },
+            "guide" => new VisualStep
+            {
+                Op = "book",
+                Action = action,
+                Tab = ReadChoice(element, index, "book guide", "page", ["blocks", "items", "creatures", "multiblocks"]),
+                Text = element.TryGetProperty("item", out var thing) ? thing.GetString() : null,
+            },
+            "layer" => new VisualStep { Op = "book", Action = action, Row = ReadInt(element, "row") },
             "rename" => new VisualStep
             {
                 Op = "book",

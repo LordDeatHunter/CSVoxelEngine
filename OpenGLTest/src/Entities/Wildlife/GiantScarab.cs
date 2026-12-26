@@ -17,7 +17,7 @@ namespace VoxelEngine.Entities.Wildlife;
 /// player leaves it winded (<see cref="IsWinded"/>, the <see cref="DazeClip"/>). Its shell turns most of a blow that
 /// comes from its front (<see cref="ScaleDamage"/>); from behind, from the side, from below its feet or while it is
 /// winded it has no such cover. One caught under the open sky by the morning digs in (<see cref="BurrowClip"/>) and
-/// is gone (<see cref="HasStrayed"/>). Every state a client needs rides the attack count: the tell, the snap, the daze
+/// is gone (<see cref="HasStrayed"/>); one a sandworm called stays until the worm is gone (<see cref="Dismiss"/>). Every state a client needs rides the attack count: the tell, the snap, the daze
 /// and the burrow are counted clips, and the charge is its run gait. Main thread only.
 /// </summary>
 public sealed class GiantScarab(EntityType type, Vector3 position, bool spawnIn = true)
@@ -65,9 +65,17 @@ public sealed class GiantScarab(EntityType type, Vector3 position, bool spawnIn 
     private bool _burrowing;
     private float _burrowTime;
     private float _skyCheckIn;
+    private bool _dismissed;
 
     /// <inheritdoc />
     public override WildlifeKind Kind => WildlifeKind.GiantScarab;
+
+    /// <summary>Whether a sandworm called it out of the sand (<c>ScarabBrood</c>): it stays by day until its worm is gone,
+    /// is never saved and drops nothing. Authoritative side; a mirror never tells.</summary>
+    public bool IsSummoned { get; init; }
+
+    /// <summary>Its worm is dead or gone: it digs in as soon as it can.</summary>
+    public void Dismiss() => _dismissed = true;
 
     /// <summary>Whether it is running its charge right now.</summary>
     public bool IsCharging => _charging;
@@ -187,14 +195,20 @@ public sealed class GiantScarab(EntityType type, Vector3 position, bool spawnIn 
     public static bool MustLeave(float night, int skyLight) =>
         night <= GiantScarabConfig.LeaveNightFactor && skyLight >= GiantScarabConfig.OpenSkyLight;
 
-    // By morning a scarab under the open sky digs in, unless somebody is fighting it
+    // By morning a scarab under the open sky digs in, unless somebody is fighting it; a summoned one goes by its worm
     /// <inheritdoc />
     public override void FeelHour(float night, float deltaTime, ChunkManager chunks)
     {
         _skyCheckIn -= deltaTime;
         if (_skyCheckIn > 0f) return;
         _skyCheckIn = GiantScarabConfig.SkyCheckSeconds;
-        if (_burrowing || IsDying || _charging || _hurtLeft > 0f || !IsGrounded || Animation.IsActionPlaying) return;
+        if (_burrowing || IsDying || _charging || !IsGrounded || Animation.IsActionPlaying) return;
+        if (IsSummoned)
+        {
+            if (_dismissed) StartAttack(BurrowAction);
+            return;
+        }
+        if (_hurtLeft > 0f) return;
         var skyLight = (int)MathF.Round(EntityLight.Sample(chunks, Position).Sun * 15f);
         if (MustLeave(night, skyLight)) StartAttack(BurrowAction);
     }
