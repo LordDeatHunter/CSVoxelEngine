@@ -1368,7 +1368,7 @@ larger shapes on top of the ordinary rivers and ponds:
 - **River mouths** (`RiverMouth`, the `Mouth*` constants): a river that reaches a coast runs on through the beach into
   the sea. The ocean biome begins at `OceanShoreWeight`, while its ground stands dry for some blocks more, so the channel
   is carved in ocean columns too (`WaterBodies.SeaChannel`, called in `TerrainGenerator.Compute`; it only ever lowers
-  the ground there and fades out on the sea floor over `MouthSeaStart..MouthSeaEnd`). Across the coast belt
+  the ground there and fades out on the sea floor over `MouthSeaStart..MouthSeaEnd`, never dug through an archipelago shelf). Across the coast belt
   `MouthStart..MouthEnd` of the folded ocean weight the river gathers: its rarity mask eases open (`MouthMaskOpening`),
   its carve strengthens (`MouthStrength`), its channel and floodplain widen (`MouthWidthScale`) and its braid islands
   sink, all growing seaward, so a channel wet at the coast line stays wet to the sea and its banks open out. Its climb is

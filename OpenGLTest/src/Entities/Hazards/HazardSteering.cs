@@ -22,6 +22,9 @@ internal sealed class HazardSteering
     // How many cells of the way a body may be found past the one it was sent to
     private const int LookAhead = 2;
 
+    // How near the middle of its last cell a body coming down there stops steering
+    private const float ArrivedBlocks = 0.1f;
+
     private readonly List<Vector3> _path = [];
     private int _next;
     private float _pathAge;
@@ -54,7 +57,7 @@ internal sealed class HazardSteering
         Tick(deltaTime);
         if (StandsInHarm(body, chunks) || _escaping)
         {
-            if (TryLeaveHarm(body, chunks, out var way)) return Detour(way);
+            if (TryLeaveHarm(body, footed, chunks, out var way)) return Detour(way);
             return move;
         }
 
@@ -100,7 +103,7 @@ internal sealed class HazardSteering
     public Vector3? Landing(in HazardBody body, Vector3 target, float reach, ChunkManager chunks)
     {
         if (StandsInHarm(body, chunks) || _escaping)
-            return TryLeaveHarm(body, chunks, out _) ? HopAlong(body, reach) : target;
+            return TryLeaveHarm(body, footed: true, chunks, out _) ? HopAlong(body, reach) : target;
 
         var to = new Vector3(target.X - body.Feet.X, 0f, target.Z - body.Feet.Z);
         var distance = to.Length();
@@ -139,11 +142,23 @@ internal sealed class HazardSteering
     }
 
     // The way out of harm, planned when there is none yet and kept to its end, a cell of good ground, so the body does
-    // not stop with its heels in the fire. False when none is known: it then goes where it likes.
-    private bool TryLeaveHarm(in HazardBody body, ChunkManager chunks, out Vector3 way)
+    // not stop with its heels in the fire. A body that climbed out has not arrived while it is still in the air: it keeps to
+    // the last cell until it lands, or a chase would turn it round over the edge and drop it back in. False when none is
+    // known: it then goes where it likes.
+    private bool TryLeaveHarm(in HazardBody body, bool footed, ChunkManager chunks, out Vector3 way)
     {
         if (!_escaping) Drop();
-        if (TryAdvance(body, HazardConfig.WaypointReachBlocks, out way) && _pathIdle <= HazardConfig.PathStallSeconds) return true;
+        if (_pathIdle <= HazardConfig.PathStallSeconds)
+        {
+            if (TryAdvance(body, HazardConfig.WaypointReachBlocks, out way)) return true;
+            if (_escaping && !footed)
+            {
+                var left = Flat(_path[^1] - body.Feet);
+                way = left.Length() > ArrivedBlocks ? Vector3.Normalize(left) : Vector3.Zero;
+                return true;
+            }
+        }
+        way = Vector3.Zero;
         Drop();
         if (!_inHarm || _cooldown > 0f || !TakeSearch(chunks)) return false;
         if (!HazardSearch.Shared.TryEscape(body, chunks, _path))

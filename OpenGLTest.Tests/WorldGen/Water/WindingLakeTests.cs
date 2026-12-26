@@ -201,6 +201,9 @@ public sealed class WindingLakeTests : IDisposable
         for (var z = -6000; z < 6000; z += 61)
         {
             if (BigRivers.BedDepth(x, z) >= -0.5f || WaterBodies.RiverWeight(x, z) < 0.9f || !OnLand(x, z)) continue;
+            // An island sinks where its river opens into the sea
+            var ocean = BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _);
+            if (RiverMouth.Share(ocean) > 0f) continue;
             var level = Level(x, z);
             if (level == WaterBodies.NoWater || level != HighRivers.LevelAt(x, z)) continue;
             braids++;

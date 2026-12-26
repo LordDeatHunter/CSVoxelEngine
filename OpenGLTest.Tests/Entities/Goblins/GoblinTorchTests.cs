@@ -82,7 +82,7 @@ public sealed class GoblinTorchTests
         var torch = ContentRegistry.RequireBlock("torch").Id;
         var torches = 0;
         foreach (var drop in drops.Drops)
-            if (drop.BlockId == torch) torches++;
+            if (drop.BlockId == torch) torches += drop.Count;
         Assert.Equal(2, torches);
     }
 }

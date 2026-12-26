@@ -725,9 +725,12 @@ public static class TerrainGenerator
                     if (wetland > 0f)
                         riverBed = MathF.Max(riverBed, WorldGenerationConfig.SeaLevel - WetlandConfig.MaxPoolDepth);
                     var carved = MathUtils.Lerp(heightF, riverBed, river);
-                    // The sea's floor may lie deeper than the river's bed: past the coast line the channel only digs
+                    // The sea's floor may lie deeper than the river's bed: past the coast line the channel only digs, and
+                    // never through the wadeable shelf under an island chain
                     if (river > 0f)
-                        heightF = biome == Biome.Ocean ? MathF.Min(heightF, carved) : carved;
+                        heightF = biome == Biome.Ocean
+                            ? MathF.Min(heightF, ArchipelagoShelf.Lift(worldX, worldZ, carved))
+                            : carved;
                 }
 
                 waterLevel[i] = WaterBodies.WaterLevelFor(biome, gate, riverWeight, riverLevel, lakeWeight,
