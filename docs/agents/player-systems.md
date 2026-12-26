@@ -1195,8 +1195,9 @@ held bait so everyone sees it on the hook. Covered by the `FishingManagerTests`,
 
 **Character looks.** What a player's character looks like is a `PlayerLook` (`Player/Look/`, immutable, GL-free): a style id per
 `LookSlot` (hair, beard, shirt, pants, shoes) and a color per `LookColor` (skin, eyes and one per slot). It is saved in the
-settings file (`GameSettings.Look`, `"hair": "short"`, `"hairColor": "#5A3A22"`) and is not a setting a reset touches. An id this
-build does not have is kept but shown as the slot's default.
+settings file (`GameSettings.Look`, `"hair": "short"`, `"hairColor": "#5A3A22"`) and is not a setting a reset touches. A style id is
+1 to 32 of `a-z`, `0-9`, `_` and `-` (`PlayerLook.IsStyleId`); one this build does not have is kept but shown as the slot's
+default. On a server everyone sees everyone's look (see "Character looks" in `multiplayer.md`).
 
 - **Styles are data**: `assets/data/look/<slot>/<id>.json` (`name`, `order` in the list, `paint`, `model`), loaded by
   `Content/Look/LookLoader` into `LookStyles`. With `"paint": true` the style lays `assets/models/player/<slot>/<id>.png` over the

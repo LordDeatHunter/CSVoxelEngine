@@ -7,6 +7,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using VoxelEngine.Config;
+using VoxelEngine.Player.Look;
 
 namespace VoxelEngine.Networking.Client;
 
@@ -28,7 +29,8 @@ public readonly record struct ServerHelloInfo(string WorldName, int Seed, double
 /// land on <see cref="Inbound"/> and only the main thread drains it and touches the world; outbound
 /// sends are lock-guarded. GL-free.
 /// </summary>
-public sealed class NetworkClient(ServerAddress address, string playerName, double timeoutSeconds) : IDisposable
+public sealed class NetworkClient(ServerAddress address, string playerName, double timeoutSeconds, PlayerLook? look = null)
+    : IDisposable
 {
     private readonly object _writeGate = new();
     private readonly object _stateGate = new();
@@ -100,6 +102,7 @@ public sealed class NetworkClient(ServerAddress address, string playerName, doub
             {
                 hello.Write(NetFraming.ProtocolVersion);
                 hello.Write(PlayerName);
+                PlayerLookCodec.Write(hello, look ?? PlayerLook.Default);
                 Send(hello.ToArray());
             }
 

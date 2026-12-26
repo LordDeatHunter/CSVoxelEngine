@@ -445,6 +445,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       NetPlayerAction.cs       # the swing a player just made, as the server rebroadcasts it in each
                                #   player list entry (with a counter that moves on every new one)
       GroupNetCodec.cs         # the group frames (GroupAction, GroupState), NetGroupAction, GroupNotice, GroupStateData
+      PlayerLookCodec.cs       # a player's character look: the end of the hello and the PlayerLooks message, bounds-checked
       PlayerNames.cs           # the player-name rule (2..16 printable ASCII, no spaces), a server's sanitizer, defaults
       NetPlayerFlags.cs        # the PlayerState flags byte (creative, flying), a request to the server
       NetProtocol.cs           # NetMessage ids, length-prefixed framing, PacketWriter/PacketReader
@@ -489,6 +490,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ClientPrediction.cs    # GL-free: a client's pending predictions vs the server's answers (sequence ids)
         LureMirror.cs          # the server's fishing lures as a client sees them: reconciled by id, airborne ones flown on
         NetworkClient.cs       # the client: connect + handshake, reader thread, inbound queue, sends
+        PlayerLookMirror.cs    # GL-free: the other players' looks by id, until a player list no longer names them
         RemotePlayer.cs        # another player as the client sees them: pose smoothing + a PlayerModel
         WaystoneMirror.cs      # GL-free: the waystone rows the server sent, its activation answer and the trip awaiting
                                #   its landing correction

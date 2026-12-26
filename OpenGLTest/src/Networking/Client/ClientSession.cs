@@ -156,7 +156,7 @@ internal sealed class ClientSession
         netClient?.Dispose();
         prediction = new ClientPrediction();
         netClient = new NetworkClient(target.Address, GameSettings.PlayerName,
-            NetworkConfig.NetConnectTimeoutSeconds);
+            NetworkConfig.NetConnectTimeoutSeconds, GameSettings.Look);
         var client = netClient;
         new Thread(() => client.Connect()) { IsBackground = true, Name = "net-connect" }.Start();
     }
@@ -425,6 +425,9 @@ internal sealed class ClientSession
                 w.ClientMirror.SyncRemotePlayers(remoteScratch, netPlayerId);
                 break;
             }
+            case NetMessage.PlayerLooks:
+                w.ClientMirror.Looks.Read(reader);
+                break;
             case NetMessage.BlockCorrection:
             {
                 // The server's state of the cells around an intent's target, after judging it: it

@@ -8,6 +8,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Magic.Channels;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Climate;
+using VoxelEngine.Player.Look;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Maps;
@@ -41,9 +42,12 @@ internal sealed class PlayerSessions
 
     internal void Join(ClientConnection client, PacketReader reader)
     {
+        // The whole hello is read before the player exists, so a broken one leaves nothing behind
+        var requestedName = reader.ReadString();
+        var look = PlayerLookCodec.Read(reader);
         // Unique among the players online, since the name keys the player's save file: two
         // clients both called "Player" must not load (and overwrite) the same inventory
-        client.Name = UniqueName(PlayerNames.Sanitize(reader.ReadString()));
+        client.Name = UniqueName(PlayerNames.Sanitize(requestedName));
         client.Hello = true;
         _state.Pending.Remove(client);
         // The server camera stands at the world spawn and never follows the players, so every
@@ -53,6 +57,7 @@ internal sealed class PlayerSessions
         {
             LastStateAt = _state.Elapsed,
             IsOperator = _state.IsOperator(client.Name),
+            Look = look,
         };
         // A returning player gets back their inventory and modes, and starts where they left
         var restored = player.Restore(ServerPlayerSaves.Load(_state.World.SaveStore, client.Name), _state.IsOperator(client.Name));
@@ -67,6 +72,7 @@ internal sealed class PlayerSessions
         _state.Players[client.Id] = player;
         _state.PlayerList.Add(player);
         SendServerHello(client, spawn);
+        ShareLooks(client, player);
         SendInventory(client, player);
         SendQuests(client, player);
         SendStudy(client, player);
@@ -275,6 +281,25 @@ internal sealed class PlayerSessions
         writer.Write(eye);
         writer.Write(yaw);
         client.Send(writer.ToArray());
+    }
+
+    // Tells a joining player everyone's look and everyone else theirs, ahead of the first player list with the new player
+    // in it, so nobody is ever drawn in the default look first
+    private void ShareLooks(ClientConnection client, ServerPlayer joined)
+    {
+        var present = new Dictionary<int, PlayerLook>();
+        foreach (var player in _state.PlayerList)
+            if (player != joined) present[player.Id] = player.Look;
+        if (present.Count == 0) return;
+        client.Send(LooksFrame(present));
+        _state.Broadcast(LooksFrame(new Dictionary<int, PlayerLook> { [joined.Id] = joined.Look }), exceptPlayer: joined.Id);
+    }
+
+    private static byte[] LooksFrame(Dictionary<int, PlayerLook> looks)
+    {
+        using var writer = new PacketWriter(NetMessage.PlayerLooks);
+        PlayerLookCodec.WriteAll(writer, looks);
+        return writer.ToArray();
     }
 
     private void SendServerHello(ClientConnection client, Vector3 spawn)

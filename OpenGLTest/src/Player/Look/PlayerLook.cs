@@ -11,7 +11,7 @@ namespace VoxelEngine.Player.Look;
 /// </summary>
 public sealed class PlayerLook : IEquatable<PlayerLook>
 {
-    /// <summary>The longest style id a look holds; a longer one (from a peer or an edited file) is dropped.</summary>
+    /// <summary>The longest style id a look holds.</summary>
     public const int MaxStyleLength = 32;
 
     public static readonly LookSlot[] Slots = Enum.GetValues<LookSlot>();
@@ -44,10 +44,20 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
     /// <summary>Which color belongs to <paramref name="slot"/>.</summary>
     public static LookColor ColorFor(LookSlot slot) => LookColor.Hair + (int)slot;
 
-    /// <summary>This look with another style; one that is empty or too long to be an id changes nothing.</summary>
+    /// <summary>Whether <paramref name="style"/> can be a style's id, whether or not this build has it: 1 to
+    /// <see cref="MaxStyleLength"/> lowercase ASCII letters, digits, <c>_</c> and <c>-</c>.</summary>
+    public static bool IsStyleId(string? style)
+    {
+        if (style is null || style.Length is 0 or > MaxStyleLength) return false;
+        foreach (var c in style)
+            if (!char.IsAsciiLetterLower(c) && !char.IsAsciiDigit(c) && c is not ('_' or '-')) return false;
+        return true;
+    }
+
+    /// <summary>This look with another style; one that is no id (<see cref="IsStyleId"/>) changes nothing.</summary>
     public PlayerLook With(LookSlot slot, string style)
     {
-        if (string.IsNullOrEmpty(style) || style.Length > MaxStyleLength || style == Style(slot)) return this;
+        if (!IsStyleId(style) || style == Style(slot)) return this;
         var styles = (string[])_styles.Clone();
         styles[(int)slot] = style;
         return new PlayerLook(styles, _colors);
@@ -89,7 +99,7 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
     private static string KeyOf(LookColor color) => color.ToString().ToLowerInvariant() + ColorSuffix;
 
     /// <inheritdoc />
-    public bool Equals(PlayerLook? other) =>
+    public bool Equals(PlayerLook? other) => ReferenceEquals(this, other) ||
         other != null && _styles.AsSpan().SequenceEqual(other._styles) && _colors.AsSpan().SequenceEqual(other._colors);
 
     /// <inheritdoc />

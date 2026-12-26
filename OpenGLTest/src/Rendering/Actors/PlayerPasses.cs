@@ -103,7 +103,7 @@ internal sealed class PlayerPasses : IDisposable
         Grapples = new GrapplePass(_gearModels, owner);
         Gliders = new GliderPass(_gearModels, owner);
         PlayerRig = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerModelPath));
-        Figures = new PlayerFigures(gl, PlayerRig);
+        Figures = new PlayerFigures(gl, PlayerRig) { GlStateChanged = Units.InvalidateTextureUnits };
         _whiteTex = TextureLoader.Upload(gl, [255, 255, 255, 255], 1, 1, srgb: true);
     }
 
@@ -129,6 +129,9 @@ internal sealed class PlayerPasses : IDisposable
             {
                 if (ItemRegistry.TryGet(piece) is not GearItem gear) continue;
                 model = _armor[piece] = ArmorMeshes.Load(_gl, ArmorModels.PathOf(gear), ArmorLook.PartsOf(slot));
+                // The upload took the skin off its unit
+                Units.InvalidateTextureUnits();
+                Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
             }
             if (model == null || !model.Parts.TryGetValue(part, out var mesh)) continue;
             Units.BindUnit(0, TextureTarget.Texture2DArray, model.Texture);
