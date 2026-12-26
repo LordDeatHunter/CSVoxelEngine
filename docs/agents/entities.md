@@ -524,7 +524,8 @@ clients mirror the bodies. Other water closes nothing: mobs float and do not dro
   With no way round the mob stands at the edge facing its target, still striking and shooting. A stroll picks another goal,
   and a mob in flight turns aside along the edge.
 - **In harm already** (shoved, or the ground caught fire): it makes for the nearest good ground, through harm where it must,
-  whatever else it wanted. Knockback itself is not softened.
+  whatever else it wanted, and keeps to that ground until it stands there: a leap out does not turn back in the air.
+  Knockback itself is not softened.
 - **Rushes** (`RiggedMob.IsCommitted`: the scarab's and the moss boar's charge) stop at the edge but do not bend; a leap or
   a pounce in the air is not steered.
 - **Other movers**: a slime asks where its next hop may land (`HazardSteering.Landing`) and sits it out when nowhere; a
