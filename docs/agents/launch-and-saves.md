@@ -48,10 +48,13 @@ only the draft the preview wears: SAVE writes the look and the settings file, RE
 (`Turntable`) turns by itself until it is dragged or zoomed.
 
 - **Choices over the tiles** (`CharacterChoices`): rows of buttons a tab has besides its tiles, namely MALE / FEMALE and a female
-  body's bust on BODY, and the wearer's LEFT EYE / RIGHT EYE while the eyewear worn is `oneEye`. The tiles' well starts under
-  them. The same class has the quiet line that says socks are hidden under pants that cover the legs.
+  body's bust on BODY, and the wearer's LEFT EYE / RIGHT EYE while the eyewear worn is `oneEye`. EYES has TWO COLORS (OFF / ON: a color
+  for each iris; ON starts from the present one, or from the left eye's last one of this visit) and CLOSED EYE (NONE / LEFT /
+  RIGHT; without NONE for eyes that wink, where it is the eye that winks). For eyes that are drawn shut both rows are disabled
+  (`CharacterChoice.IsOpen`) and the color card says why. The tiles' well starts under them. The same class has the quiet line that says socks are hidden under pants that cover the legs.
 - **What the picker colors** (`CharacterParts`, from the worn style): the piece, its accent, or both, in which case two small tabs
-  replace the card's heading (SHOES | `accentName`). Eyes and mouths are colored by their accent only (the iris, the lips). A nose,
+  replace the card's heading (SHOES | `accentName`). Eyes and mouths are colored by their accent only (the iris, the lips);
+  with two eye colors the tabs are LEFT EYE | RIGHT EYE, the wearer's. A nose,
   ears, a mouth without lips and a piece whose art takes no color (`LookStyle.TakesColor`) have no picker, only a note.
 - **Whose color it is**: a piece of clothing or eyewear (`LookColors.ArePieces`) comes in its own colors; those the player gave it
   come back with it for as long as the page stays open (`PieceColors`, which RESET empties), and its tile shows them. DEFAULT COLOR
@@ -60,7 +63,7 @@ only the draft the preview wears: SAVE writes the look and the settings file, RE
   hair's color follows the hair until it is given its own.
 - **Tiles** are framed per tab (`FigureShot.Tile`) and leave off what would hide the part (`CharacterCategories.ForTiles`): eyewear
   over eyes, a beard round a mouth, hair over ears, long pants and shoes over socks.
-- **RANDOMIZE** (`RandomLook`) dresses either body: few beards on women, eyewear on one in five, socks mostly where the legs
+- **RANDOMIZE** (`RandomLook`) dresses either body: few beards on women, eyewear on one in five, two eye colors or a closed eye on very few, socks mostly where the legs
   show, pieces in their own or a preset color; the shirt `none` and the pants `none` and `underwear` are never drawn.
 - **Color picker** (`ColorPickerState`, `ColorPickerLayout`, `ColorPickerRenderer`; reusable): a saturation and brightness
   square, a hue strip (both held at their edges when a drag leaves them), a before and after swatch (a click on the first brings

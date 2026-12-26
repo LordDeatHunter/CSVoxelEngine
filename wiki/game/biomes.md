@@ -1,6 +1,6 @@
 # Biomes
 
-The world has nine biomes. **Ocean** is a flooded basin that ramps from a sandy shore down to bare stone. Six land biomes sit on a 3×3 grid of temperature and humidity, and two more are carved out of it:
+The world has eleven biomes. **Ocean** is a flooded basin that ramps from a sandy shore down to bare stone. Six land biomes sit on a 3×3 grid of temperature and humidity, and four more are carved out of it:
 
 |               | wet    | semi-dry | dry    |
 |---------------|--------|----------|--------|
@@ -9,36 +9,46 @@ The world has nine biomes. **Ocean** is a flooded basin that ramps from a sandy 
 | **warm**      | forest | savanna  | desert |
 
 - **Jungle** takes the hottest, wettest corner of the warm, wet forest. It borders only forest, savanna and ocean.
+- **Swamps** lie in some low, wet land that is not cold, and **mangroves** on warm, wet coasts.
 - **Charred** land is a volcanic province laid over the grid wherever its own noise says so, independent of the climate.
 
 Borders blend smoothly, so a biome change is a slope rather than a cliff. Sand and snow are always kept far apart: the band between them is forest or steppe.
 
 ## Forest
 
-Rolling grass hills with flat valleys. Oak woods, flowers in open clumps, grass tufts, fallen logs and boulders. The grass and leaves take their color from the climate.
+Rolling grass hills with flat valleys. Oak woods, flowers in open clumps, grass tufts, fallen logs and boulders. The grass and leaves take their color from the climate. Some woods are violet oaks, and wild barley grows in clumps. One rare oak is no oak at all: see the [Forest Ent](/game/bosses#forest-ent).
 
 <ShotGallery slugs="forest" hero />
 
 ## Jungle
 
-A hot, soaked rainforest lowland, and a step up in danger from the forest: it is the next frontier after the battle tower, best entered in bronze gear.
+A hot, soaked rainforest lowland, and a step up in danger from the forest: it is the next frontier after the battle tower, best entered in full bronze.
 
 - **Trees:** a dense canopy of tall **mahogany**, red trunks bare for twenty blocks on buttress roots, about 32 blocks tall. Rarer **emergent giants** tower over it at about 45 blocks.
+- **Rubber trees** stand here and there, slender, pale and mottled: a grown one can be [tapped](/game/metalworking#rubber-and-plastic).
 - **Vines** hang from both canopies.
 - **Floor:** mud patches under ferns, tall ferns and bushes that cover almost every block.
 - **Wildlife:** the **corpse bloom**, the **giant centipede**, the stalking **jungle stalker** and the **venom spitter**, all far tougher than forest animals. Dragonflies drift over it.
 
 <ShotGallery slugs="jungle,jungle_floor" hero />
 
+## Swamp
+
+Low, misty wetland: shallow pools with lily pads and reeds between hummocks of grass and mud, under dark, low oaks hung with moss. Frogs, ducks, dragonflies and fireflies live here.
+
+## Mangrove
+
+The warm coast's swamp: bare mud and shallow water where mangroves wade on their prop roots, with root tangles floating between them.
+
 ## Charred
 
-A volcanic province of charred stone, ash and shallow cinder, with leafless charred trees. Its ponds and lakes are lava rather than water, ringed with obsidian, and a volcano can rise out of it. The **scorchback** and the **fire salamander** live here, and fire wisps rise over its lava lakes.
+A volcanic province of charred stone, ash and shallow cinder, with leafless charred trees. Its ponds, lakes and rivers are lava rather than water, banked with obsidian, no snow ever lies on it, and [sulfur](/game/blocks/sulfur_block) crusts the ground in patches. Its heart is wrecked land: shattered plateaus, fissures, craters, ridges, sinkholes, ash dunes and leaning shards of obsidian. The [heat](/game/survival#heat-and-cold) hurts without something that cools you, and a [volcano](/game/places#volcano-dungeon) can rise out of it. The **scorchback** and the **fire salamander** live here, and fire wisps rise over its lava lakes.
 
 <ShotGallery slugs="charred" hero />
 
 ## Steppe
 
-An open, dry-tinted grass plain with scattered dead trees and flowers. Lakes and rivers hold water here just as in the forest.
+An open, dry-tinted grass plain with scattered dead trees, flowers and clumps of wild wheat. Lakes and rivers hold water here just as in the forest.
 
 <ShotGallery slugs="steppe" hero />
 
@@ -50,25 +60,32 @@ Dry grassland of umbrella-crowned stone pines, with wild cotton growing in clump
 
 ## Desert
 
-Dunes of sand over sandstone. Cacti, dead trees and dead shrubs, desert wells, and oases with palms. No surface water gathers here, and ponds close on their own rim before they reach it. Bleached skulls and bone piles lie on the open sand between the plants; each breaks into one to three [bones](/game/items/bone).
+Dunes of sand over sandstone. No surface water gathers here, and ponds close on their own rim before they reach it. The desert is not the same everywhere:
+
+- **Dead sand** is bare: long dune ridges, bleached skulls and bone piles that break into [bones](/game/items/bone), and now and then the skeleton of something huge. In a sand sea nothing grows at all.
+- **Lively stretches** have red sand, tall saguaros, barrel cacti, agaves, desert shrubs and wildflowers in patches of one color.
+- **Oases** are ponds under palms. Some palms carry [dates](/game/items/date), and [papyrus](/game/items/papyrus) grows in the shallows. Wells stand here and there too.
+- **Oil** lies in small black pools between the dunes, deep in the desert.
+
+Camels wander the sand and can be [tamed](/game/farming-and-fishing#taming). Scorpions hunt by day and [mummies](/game/mobs/mummy) climb out of the sand at night, now and then with a map to a [pyramid](/game/places#desert-pyramid). The [sandworm](/game/bosses#sandworm) comes only when it is called.
 
 <ShotGallery slugs="desert" hero />
 
 ## Taiga
 
-A snowy spruce wood, with snow on the ground and dusted over the canopy.
+A snowy spruce wood, with snow on the ground and dusted over the canopy. A calm day here never hurts, but night, snowfall and water make the [cold](/game/survival#heat-and-cold) bite.
 
 <ShotGallery slugs="taiga" hero />
 
-## Frozen
+## Frozen wasteland
 
-A tundra: permafrost under the snow, sparse dead shrubs, leafless snags and occasional ice spikes.
+Permafrost and frost stone under the snow, with sparse dead shrubs, leafless snags and ice spikes. Rough plains are split by deep cracks and broken by spiky ranges and blocky massifs. The [cold](/game/survival#heat-and-cold) never lets up without warm clothes or a fire, down in the caves as well. [Igloos](/game/places#igloos) stand on it, blue [frostburn ore](/game/blocks/frostburn_ore) glows in the stone, and frost stalkers, frost wisps and [yetis](/game/mobs/yeti) live here.
 
 <ShotGallery slugs="frozen,tundra" />
 
 ## Ocean
 
-Sand, then gravel, then stone with depth, with sea stacks near shores. In cold seas the water freezes into a walkable sheet of ice whose edge breaks into floes and open leads.
+Sand, then gravel, then stone with depth. Warm shallows grow coral reefs, milder ones meadows of kelp and sea moss, and the deep plain is lit by glow moss. Shores change with the land behind them: grass down to the water, sand, gravel, stones or low cliffs, with rocks and sea stacks off some of them. In cold seas the water freezes into a walkable sheet of ice whose edge breaks into floes and open leads.
 
 <ShotGallery slugs="ocean_bay,pack_ice,pack_ice_low" />
 
@@ -112,12 +129,13 @@ them gone at a hit and some squashed underfoot.
   Hell has its skull crabs, ember flies, fire salamanders and fire wisps that guard their lava, and seeds drift over the
   sky meadows.
 
-Hostile mobs sometimes spawn as a **champion**: tougher, with a trait shown by a rim glow and a rising sweep in its
-color. Animals and critters never do.
+Hostile mobs sometimes spawn as a [champion](/game/progression#champions). Animals and critters never do.
 
 ## Underground
 
 Caves come as large rooms and winding tunnels, with rare entrances to the surface. Ores (coal, malachite, tin, lead, hematite, silver and gold, each in its own band of depth; see [Metals and progression](/game/progression)), fireclay, gravel and sand pockets, geodes, glow mushrooms, stalactites, underground pools, hot springs and deep lava pockets are all found in the rock. Under frozen and desert land the upper caves echo the surface, in frost stone over permafrost or in sandstone.
+
+The largest caves are **chambers**, great rooms joined by passages, more of them the deeper you go. Now and then the desert opens into a round **sinkhole** that drops into the caves below.
 
 Under the jungle the shallow caves are its own:
 - Wide winding tubes, their walls overgrown with moss and creepers, in a damp green mist.
@@ -134,7 +152,12 @@ each from above.
 
 The caves are **dressed**: cobwebs gather in batches in cave corners, vines hang from the shallow ceilings under forest,
 savanna and jungle, the shallow caves under grassy land are lined with dirt and mossy cobblestone over grass and ferns,
-and under frozen land some caves are glazed in ice, their still pools frozen over.
+and under frozen land some caves are glazed in ice, their still pools frozen over. Clay pots and urns stand about (a blade
+smashes them), and crates and provision barrels have to be mined open. Under the desert, steppe and savanna,
+[saltpeter](/game/blocks/saltpeter_crust) crusts the walls, and magnetite pebbles lie on deep floors.
+
+Thick webs and egg sacs mean a [spider den](/game/places#spider-dens), and planks and lanterns an
+[outpost](/game/places#abandoned-outposts) or an [old railway](/game/railway#abandoned-railways).
 
 **Abandoned outposts** are old mining camps carved into the rock: a propped hall of
 [support beams](/game/blocks/oak_support_beam) and plank floors lit by lanterns, with huts, a store, a smithy with an

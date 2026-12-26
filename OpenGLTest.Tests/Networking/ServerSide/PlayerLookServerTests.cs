@@ -23,7 +23,8 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 public sealed class PlayerLookServerTests : IDisposable
 {
     private static readonly PlayerLook Red = PlayerLook.Default.With(LookColor.Shirt, new Rgba(200, 10, 10));
-    private static readonly PlayerLook Blue = PlayerLook.Default.With(LookColor.Hair, new Rgba(10, 10, 200)).With(LookSlot.Hair, "from_the_future");
+    private static readonly PlayerLook Blue = PlayerLook.Default.With(LookColor.Hair, new Rgba(10, 10, 200)).With(LookSlot.Hair, "from_the_future")
+        .With(LookColor.LeftEye, new Rgba(10, 200, 10)).WithClosedEye(LookSide.Right);
 
     private readonly World _world;
     private readonly GameServer _server;

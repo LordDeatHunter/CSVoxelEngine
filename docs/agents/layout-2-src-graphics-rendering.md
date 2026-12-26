@@ -818,6 +818,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Look/                    # what a character looks like (see "Character looks" in player-systems.md): PlayerLook (build, style
                                #   and color choices), BodyType, LookSlot, LookColor(s) (what colors what), LookSide, LookStyle(s) (the loaded styles), LookTint (gray art to a
                                #   color), LookSkin (paints the body texture), SockFit (which cuffs and folds the shoes leave free), LookImage,
+                               #   LookLids and EyeLids (the eyes' paints with the lids down), EyeBlink (when a character blinks),
                                #   TorsoShape (the waist and bust, laid on torso and clothes), Scar with ScarPlace and ScarRegion, Scars (the loaded
                                #   ones and which exclude each other), ScarOverlap (measures that), BodySheet (where the skin's texels lie on the body)
       PlayerRig.cs             # the posed shape: pivots, cuboids, skin palette, mesh building (Blockbench or Steve)
@@ -992,7 +993,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ObjectPasses.cs        # drops, thrown items, primed TNT, falling blocks, mining debris, a collapsing tower's
                                #   thrown blocks (RenderCollapseDebris) and toppling trees
                                #   (Render*/Draw* pairs; the mirror reuses the Draw* cores)
-        PlayerFigure.cs        # one character's textures: the painted body and each style model's, for its PlayerLook
+        PlayerFigure.cs        # one character's textures: the painted body (also with its lids down) and each style model's, for its PlayerLook
         SkirtMesh.cs           # one wearer's skirt: its cloth laid anew over the legs when their pose changed
         PlayerFigures.cs       # the figures per wearer and the meshes they share; owned by PlayerPasses and DevStudio
         PlayerPasses.cs        # the player body, held item and remote players (RenderPlayer, RenderHeldItem, RenderRemotePlayers),

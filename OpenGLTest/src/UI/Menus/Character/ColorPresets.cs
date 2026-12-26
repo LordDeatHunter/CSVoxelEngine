@@ -54,7 +54,7 @@ public static class ColorPresets
     public static IReadOnlyList<ColorPreset> Of(LookColor part) => part switch
     {
         LookColor.Skin => Skin,
-        LookColor.Eyes => Eyes,
+        LookColor.Eyes or LookColor.LeftEye => Eyes,
         LookColor.Hair or LookColor.Beard => Hair,
         LookColor.Mouth => Lips,
         _ => Cloth,

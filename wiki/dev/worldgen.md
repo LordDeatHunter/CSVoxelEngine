@@ -4,7 +4,7 @@ Worldgen is a **pure function of world position and the seed**: each chunk gener
 
 ## Invariants
 
-- Nothing generated is ever solid above `height(x, z)`. Heights come from the column cache and already include ravines.
+- Nothing the terrain fill lays is ever solid above `height(x, z)`. Heights come from the column cache and already include ravines, sinkholes and the overhanging shapes' real tops.
 - Carvers (noise caves, worm tunnels) only remove blocks.
 - A per-chunk cave biome map is classified once, right after the column fill and before the carvers, and dresses them: the cave shape, the ore richness, the exclusive cave ores and the palette pass all read it, and its point query equals it across every seam (`plans/BIOMEGEN.md` §12).
 - Water fills air up to the column's own level in a wet column. There is no single water plane: oceans sit at sea level, rivers at their own level and ponds at their own surface.
@@ -28,4 +28,6 @@ Hell's **halls** come from a second, low-frequency noise per layer that lowers t
 
 ## Far-terrain LOD
 
-Full-detail chunks load to 16 chunks (256 blocks). Rings of reduced-resolution regions (2-, 4- and 8-block cells) extend the view to about 2048 blocks. Each ring is eroded and biased so that finer geometry always buries coarser geometry through the depth buffer, and regions fully covered by finer ones are skipped. Mining a block caps its column's LOD height so a dug hole never exposes the buried shell.
+Full-detail chunks load to 16 chunks (256 blocks). Three rings of regions built of 2-, 4- and 8-block cells extend the view to about 2048 blocks.
+
+The cells are the world's real blocks. One low-priority thread walks the columns nearest first, reads each chunk live when it is loaded, from the save when it was edited, and from worldgen otherwise, and records it as cells, kept per world under `lod/`. A cell is solid when enough of its blocks are, and takes the block most often exposed in it. Every raw block write marks its chunk stale and it is read again, so an edit shows in the distance and no edit path needs a hook of its own for it.

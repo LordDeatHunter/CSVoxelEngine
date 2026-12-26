@@ -16,8 +16,10 @@ Only `model` is required. Commonly used fields:
 | `light.emission`, `light.color` | Block light 0 to 15 and its color |
 | `cutout`, `translucent`, `occludes`, `sway` | Rendering behavior |
 | `biomeTint` | Color the block by climate (grass or foliage palette) |
-| `renderer` | `model` (default), `tree_wood`, `pebbles`, `branch_pile`, `snow_layers`, `fluid`, `quern`, `multiblock`, `multiblock_part`, `pane` |
+| `renderer` | `model` (default), `tree_wood`, `pebbles`, `branch_pile`, `snow_layers`, `fluid`, `quern`, `multiblock`, `multiblock_part`, `pane`, `pipe`, `beam`, `ingot_pile` |
 | `facing`, `open`, `upperHalf`, `wallBlock` | Rotation, openable and two-cell blocks |
+| `power`, `pipe`, `kiln`, `arcanaWork`, `workstation` | What a machine or station block does |
+| `chest` | Slots, skin, loot table and lock of a chest |
 | `loot`, `onBreak`, `sfx` | Drops, break action and sound group |
 
 When a block must behave differently, add a **data flag** that call sites read, instead of another per-id branch in code.
@@ -28,20 +30,25 @@ Minecraft Java block-model format: `parent` (chained), `textures` with `#var` re
 
 ## Item (`assets/data/items/<name>.json`)
 
-`name` and `texture` are all a plain pickup needs. Optional: `use` (right-click action), `display` (held pose), `blockDamage`, `entityDamage`, `attack` (`punch`, `slice`, `sword`), `tool`, `fuel`, `crucible`, `staff`, `teaches`, `throwDamage`.
+`name` and `texture` are all a plain pickup needs. Optional: `use` (right-click action), `display` (held pose), `heldModel` (a 3D model in the hand), `blockDamage`, `entityDamage`, `attack` (`punch`, `slice`, `sword`), `tool`, `durability`, `fuel`, `crucible`, `staff`, `guard` (a sword or shield that blocks), `heals`, `throwDamage`, `rarity`.
+
+Gear carries an `equip` object: `slot`, `armor`, `modifiers`, `set`, `abilities`, and its shares against the weather, `warmth`, `cooling` and `deepCooling`. The set bonuses live in `assets/data/sets/<name>.json`.
 
 ## Recipes (`assets/data/recipes/...`)
 
 | Kind | Location | Shape |
 |---|---|---|
-| Craft | `recipes/<result>.json` | `{ result, count, ingredients: [{ item or tag, count }] }` |
+| Craft | `recipes/<result>.json` | `{ result, count, ingredients: [{ item or tag, count }], station, upgrade }` (`station` is the block it is made at, `upgrade` what that workbench must hold, such as `jaw` or `saw`) |
 | Cook | `recipes/cook/<input>.json` | `{ input, result, count, cookSeconds }` |
-| Crush | `recipes/crush/<input>.json` | `{ input, result, count }` |
+| Crush | `recipes/crush/<input>.json` | `{ input, result, count, byproducts }`, or a mix: `{ ingredients: [...], machineOnly, result, count }`, which only the stamp mill grinds when `machineOnly` is set |
 | Melt | `recipes/melt/<input>.json` | `{ input, fluid, amountMl }` |
 | Cast | `recipes/cast/<result>.json` | `{ mold, fluid, amountMl, coolSeconds, result, count }` |
 | Alloy | `recipes/alloy/<name>.json` | `{ result, parts: [{ fluid, ml }] }` |
-| Bake | `recipes/bake/<input>.json` | `{ input, result, count, cookSeconds }` (the kiln's bake chamber) |
-| Forge | `recipes/forge/<result>.json` | `{ input, inputCount, result, count, hits, byproduct: { item, count } }` (the anvil) |
+| Bake | `recipes/bake/<input>.json` | `{ input or tag, result, count, cookSeconds }` (the kiln's bake chamber, which also takes every cook recipe) |
+| Forge | `recipes/forge/<result>.json` | `{ input, inputCount, result, count, hits, extra, byproduct: { item, count } }` (the anvil; `extra` is a second thing laid beside the input) |
+| Shape, Cut | `recipes/shape/`, `recipes/cut/<result>.json` | `{ input, inputCount, result, count, hits }` (clay by hand, leather on the leather table) |
+| Scrape | `recipes/scrape/<result>.json` | the same with `collectWith`, the item that takes the result off the fleshing beam |
+| Saw, Wash | `recipes/saw/`, `recipes/wash/<input>.json` | `{ input, result, count, byproducts: [{ item, count }] }` |
 | Quench | `recipes/quench/<input>.json` | `{ input, result, count, sfx }` (a hot part, or flour, right-clicked on water; `sfx` replaces the hiss) |
 
 A kiln block's `kiln` object holds its station data: `fuelCap`, `meltSpeed`, `canAlloy`, an optional `fuels` tag, and
@@ -56,7 +63,7 @@ Names resolve like loot entries, with `block/` and `item/` prefixes pinning the 
 
 ## Entities (`assets/data/entities/<name>.json`)
 
-`name`, `hp`, optional `loot`, and an optional `model` (or `variants`). The Blockbench `.bbmodel` carries the rig and its animation clips. Rest rotations on groups and cubes are rejected; entities animate from their clips.
+`name`, `hp`, optional `loot`, and an optional `model` (or `variants`). Behavior flags include `attitude`, `ambient` (a critter nothing can hurt), `immune`, `weakTo`, `miniboss`, `boss` and `homeTier`; `tame` (`items`, `chance`) and `mount` (`kind`, `seats`, speeds, `stamina`) make an animal tameable and rideable. The Blockbench `.bbmodel` carries the rig and its animation clips. It may be built of cubes and meshes, with rest rotations.
 
 ## Tree species (`assets/data/trees/<species>.json`)
 
@@ -68,6 +75,28 @@ Names resolve like loot entries, with `block/` and `item/` prefixes pinning the 
 
 A `room` is one room of a room `set`: layer 0 is its floor and its top layer its ceiling, `doors` lists its door cells (`side` and `offset` along the wall, never a corner), and `stairsUp` the cells whose ceiling opens to the room above. A layout joins rooms of one set door to door, rooms of different sizes leaving gaps, and stacks floors over the stair rooms; the basalt ruins in hell are built from the `basalt_ruin` set this way. A new room is a JSON file.
 
-## Spell parts and status effects
+## Dungeons (`assets/data/dungeons/<name>.json`)
 
-Spell parts live in `assets/data/spell/<kind>/<name>.json` with `costShare`, `complexity`, `tags`, plus per-kind fields (`effect`, `impact`, `delivery`, `damageFactor`, `rangeFactor`). Status effects live in `assets/data/effects/<name>.json` with `durationSeconds`, damage over time, speed factors and block actions. A new part or effect is a JSON file, never a `switch` on its name.
+A room `set` sunk under the ground, with a `heart` room, `floors`, `maxRooms`, `cover`, `biomes`, and a way in: an `entrance` template over a rope shaft, or an `adit` tunnel from a slope. `mapIcon` and `mapLabel` put it on the map, and `banner` names it on the screen.
+
+## Arcana and status effects
+
+Everything magic reads lives in `assets/data/arcana/`:
+
+| File | Contents |
+|---|---|
+| `aspects/<id>.json` | `name`, `adjective`, `color`, `group`, `opposite`, `studies`, `heart` (its spell form), `ring` (traits by strength), `greater` |
+| `fusions/<id>.json` | `name`, `adjective`, `color`, `parents`, `ring`, `greater` |
+| `traits.json` | Each trait's text and what one strength of it costs and adds |
+| `moments.json` | Events that can be studied, with their aspects |
+| `sources/*.json`, `families.json` | What raw things and whole families carry. Anything else derives its aspects from its recipes |
+
+Status effects live in `assets/data/effects/<name>.json` with `durationSeconds`, damage over time, speed factors and block actions. A new effect is a JSON file, never a `switch` on its name.
+
+## Quests (`assets/data/quests/<id>.json`)
+
+`title`, `description`, `icon`, `page`, `pos` on the page, `parents`, and `requirements` (`{ type, item, count }` and the like; `anyOf` needs only one of them). `gateways` shows a quest on another page as well, and `readable: false` keeps its text secret until it is done. The pages are `quests/pages/<id>.json`. DevStudio edits the graph.
+
+## Other folders
+
+`tags/` (named lists of items), `block_families/`, `molten/` (metals and other pourable fluids), `particles/`, `look/` (hair, clothes and faces of the character page) and `railway/`.

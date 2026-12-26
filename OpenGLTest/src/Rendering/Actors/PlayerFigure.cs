@@ -8,8 +8,9 @@ using VoxelEngine.Player.Posing;
 
 namespace VoxelEngine.Rendering.Actors;
 
-/// <summary>One character as it is drawn: the body's texture painted for its <see cref="PlayerLook"/>, and the texture of every
-/// style that has a model. The meshes are shared by every figure (<see cref="PlayerFigures"/>). Render thread only.</summary>
+/// <summary>One character as it is drawn: the body's texture painted for its <see cref="PlayerLook"/>, once more with the lids half
+/// down and once shut from its first blink on, and the texture of every style that has a model. The meshes are shared by every figure
+/// (<see cref="PlayerFigures"/>). Render thread only.</summary>
 internal sealed class PlayerFigure : IDisposable
 {
     /// <summary>The alpha under which a texel of a character is a hole. Above it, it is blended: a lens is clearer than the world's
@@ -27,12 +28,20 @@ internal sealed class PlayerFigure : IDisposable
     private readonly TorsoShape _shape;
     private readonly Mesh _torso;
     private readonly List<SkirtMesh> _skirts = [];
+    private readonly bool _srgb;
+    private readonly int _wearer;
+    private readonly bool _blinks;
+    private readonly Action? _glStateChanged;
+
+    // The body's texture by its lids, 0 for those not painted yet
+    private readonly uint[] _skins = new uint[Enum.GetValues<EyeLids>().Length];
+    private EyeLids _lids;
 
     /// <summary>What the figure was built from.</summary>
     internal PlayerLook Look { get; }
 
-    /// <summary>The body's texture, clothes included.</summary>
-    internal uint Skin { get; }
+    /// <summary>The body's texture, clothes included, with the eyes as <see cref="Drape"/> last left them.</summary>
+    internal uint Skin => _skins[(int)_lids];
 
     /// <summary>The styles with a model of their own.</summary>
     internal Layer[] Layers { get; }
@@ -40,15 +49,21 @@ internal sealed class PlayerFigure : IDisposable
     /// <summary>The head and the hanging parts (<see cref="PlayerModel.HeadParts"/>) this character's styles have.</summary>
     internal string[] HeadParts { get; }
 
-    internal PlayerFigure(GL gl, PlayerRig body, PlayerLook look, Func<TorsoShape, Mesh> torsoOf,
-        Func<LookStyle, PlayerLook, StyleMeshes> meshesOf, bool srgb)
+    /// <param name="wearer">The wearer's key, which its blinks come from.</param>
+    /// <param name="glStateChanged">Called after a blink's texture was made, which binds it on whatever unit is live.</param>
+    internal PlayerFigure(GL gl, PlayerRig body, int wearer, PlayerLook look, Func<TorsoShape, Mesh> torsoOf,
+        Func<LookStyle, PlayerLook, StyleMeshes> meshesOf, bool srgb, Action? glStateChanged)
     {
         _gl = gl;
         _body = body;
         _shape = TorsoShape.Of(look);
         _torso = torsoOf(_shape);
         Look = look;
-        Skin = TextureLoader.Upload(gl, LookSkin.Paint(body, look), body.TextureWidth, body.TextureHeight, srgb);
+        _srgb = srgb;
+        _wearer = wearer;
+        _blinks = LookStyles.Of(look, LookSlot.Eyes).Lids != null;
+        _glStateChanged = glStateChanged;
+        _skins[(int)EyeLids.Open] = PaintSkin(EyeLids.Open);
         var layers = new List<Layer>();
         foreach (var slot in PlayerLook.Slots)
         {
@@ -64,6 +79,18 @@ internal sealed class PlayerFigure : IDisposable
         HeadParts = Array.FindAll(PlayerModel.HeadParts, part => part == "Head" || layers.Exists(layer => layer.Meshes.Parts.ContainsKey(part)));
     }
 
+    private uint PaintSkin(EyeLids lids) =>
+        TextureLoader.Upload(_gl, LookSkin.Paint(_body, Look, lids), _body.TextureWidth, _body.TextureHeight, _srgb);
+
+    // The eyes at the moment of the pose; those of the dead do not blink
+    private void Blink(PlayerModel model)
+    {
+        _lids = _blinks && model.DeathFall <= 0f ? EyeBlink.At(model.PoseTime, _wearer) : EyeLids.Open;
+        if (Skin != 0) return;
+        _skins[(int)_lids] = PaintSkin(_lids);
+        _glStateChanged?.Invoke();
+    }
+
     // A skirt's cloth follows its wearer's legs, so it is the one mesh a figure does not share
     private StyleMeshes WithOwnSkirt(PlayerRig model, StyleMeshes shared)
     {
@@ -74,10 +101,12 @@ internal sealed class PlayerFigure : IDisposable
     }
 
     /// <summary>Lays what hangs loose on <paramref name="model"/>, looking at <paramref name="pitchDeg"/> in
-    /// <paramref name="armor"/>, over the body: a skirt over the legs, hair and a beard before the chest. Every pass calls it
-    /// before it draws the parts; one that does not shows the cloth as it was last laid, at first over straight legs.</summary>
+    /// <paramref name="armor"/>, over the body (a skirt over the legs, hair and a beard before the chest) and
+    /// sets the eyes of that moment. Every pass calls it before it binds <see cref="Skin"/> and draws the parts; one that does not shows the
+    /// cloth and the lids as they last were, at first over straight legs.</summary>
     internal void Drape(PlayerModel model, float pitchDeg, ArmorLook armor)
     {
+        Blink(model);
         model.TorsoShape = armor.Covers("Torso") ? default : _shape;
         if (_skirts.Count == 0) return;
         var drape = model.GetSkirtDrape(pitchDeg);
@@ -115,7 +144,8 @@ internal sealed class PlayerFigure : IDisposable
     public void Dispose()
     {
         foreach (var skirt in _skirts) skirt.Dispose();
-        _gl.DeleteTexture(Skin);
+        foreach (var skin in _skins)
+            if (skin != 0) _gl.DeleteTexture(skin);
         foreach (var layer in Layers) _gl.DeleteTexture(layer.Texture);
     }
 }

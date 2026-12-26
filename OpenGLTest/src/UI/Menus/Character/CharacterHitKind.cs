@@ -12,6 +12,8 @@ public enum CharacterHitKind
     BodyType,
     Bust,
     EyewearSide,
+    EyeColors,
+    ClosedEye,
     Scrollbar,
     /// <summary>A part of the color picker (<see cref="CharacterHit.Part"/>).</summary>
     Picker,

@@ -1,6 +1,7 @@
 // three.js scene builders for the wiki's ModelViewer: blocks (resolved model elements), items (extruded
 // sprite) and entities (.bbmodel with animation clips). three is imported lazily so SSR never loads it.
 import { pivotBox } from './pivot.ts'
+import { meshPolygons, turnCorner } from './bbmodel-geometry.ts'
 import { clipTime, keyValue, positionToBlocks, rotationToEuler, sample, sheetFrame, storesPreviewSigns, type Key, type Sheet, type Vec3 } from './animation.ts'
 
 type THREE = typeof import('three')
@@ -324,13 +325,25 @@ export async function entityRoot(T: THREE, model: any, modelFile: string, base: 
     for (const n of nodes) {
       if (typeof n === 'string') {
         const el = cubes.get(n)
-        if (!el || el.type !== 'cube') continue
-        const pos: number[] = []
+        if (!el || el.type === 'locator') continue
+        let pos: number[] = []
         const uvs: number[] = []
         const idx: number[] = []
-        for (const [face, f] of Object.entries<any>(el.faces)) {
-          if (f.texture == null || !f.uv) continue
-          pushFace(pos, uvs, idx, face, el.from, el.to, f.uv, rw, rh)
+        if (el.type === 'mesh') {
+          for (const p of meshPolygons(el)) {
+            const first = pos.length / 3
+            p.points.forEach((point) => pos.push(...point))
+            p.uvs.forEach(([u, v]) => uvs.push(u / rw, 1 - v / rh))
+            for (let i = 2; i < p.points.length; i++) idx.push(first, first + i - 1, first + i)
+          }
+        } else {
+          for (const [face, f] of Object.entries<any>(el.faces)) {
+            if (f.texture == null || !f.uv) continue
+            pushFace(pos, uvs, idx, face, el.from, el.to, f.uv, rw, rh)
+          }
+          const turned: number[] = []
+          for (let i = 0; i < pos.length; i += 3) turned.push(...turnCorner(el, [pos[i], pos[i + 1], pos[i + 2]]))
+          pos = turned
         }
         const g = new T.BufferGeometry()
         g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))

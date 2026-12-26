@@ -6,11 +6,11 @@ The site is VitePress, in the `wiki/` folder, deployed to GitHub Pages by `.gith
 
 `wiki/scripts/build-data.mjs` runs before every build. It reads `OpenGLTest/assets` and writes:
 
-- `public/data/*.json`: resolved block models, items, entities, recipes (with made-from and used-in indexes), loot, trees, spells and effects.
+- `public/data/*.json`: resolved block models, items, entities, recipes (with made-from and used-in indexes), loot, trees and effects.
 - `public/assets/`: the block and item textures and the entity `.bbmodel` files with their skins.
-- One page per block, item and mob under `game/blocks`, `game/items` and `game/mobs`, plus the generated overview pages in `game/reference/`.
+- One page per block, item and mob under `game/blocks`, `game/items` and `game/mobs`, plus the generated overview pages in `game/reference/`: recipes, trees, the arcana reference and quests.
 
-All of that is gitignored and rebuilt in CI. The hand-written pages (controls, biomes, layers, waystones and everything under `dev/`) are committed.
+All of that is gitignored and rebuilt in CI. The multiblock pages in `game/structures/` are generated too, but committed: change their text in `structureUse` in `build-data.mjs`, never by hand. The other pages under `game/` and everything under `dev/` are written by hand, so update them when the game changes.
 
 ## Tree growth data
 
@@ -22,7 +22,7 @@ The tree pages replay data from `OpenGLTest.WikiExport`, a small headless consol
 
 - **Blocks** are built from the resolved model elements with nearest-neighbor textures.
 - **Items** are the sprite extruded into a thin slab of voxels.
-- **Mobs** load the real `.bbmodel` (cubes, nested groups, per-face UVs) and play its clips with the engine's sign convention: rotation (x, y, z) in degrees becomes Euler (-x, -y, z) applied X first, and position (x, y, z) in pixels becomes (-x, y, z) / 16 blocks. A model saved by Blockbench 5 (format 5.0) stores those signs already flipped, keeps its group data in a root `groups` array and embeds its skin; the viewer reads both layouts.
+- **Mobs** load the real `.bbmodel` (cubes, meshes, nested groups, rest rotations; `bbmodel-geometry.ts` is the twin of the engine's `BbmodelGeometry`) and play its clips with the engine's sign convention: rotation (x, y, z) in degrees becomes Euler (-x, -y, z) applied X first, and position (x, y, z) in pixels becomes (-x, y, z) / 16 blocks. A model saved by Blockbench 5 (format 5.0) stores those signs already flipped, keeps its group data in a root `groups` array and embeds its skin; the viewer reads both layouts.
 
 Blocks whose shape depends on placement (panes, fluids, tree wood and others) show a representative shape.
 
@@ -36,7 +36,7 @@ Loot tables are flattened per item when the data is built, a nested table (`{ "t
 
 ## Recipes and icons
 
-Recipes are drawn by `<RecipeCard kind="craft" id="..."/>`: framed inventory-style slots with count badges (milliliters for molten metal), an arrow through the station (the quern, bake chamber, kiln, casting basin, alloy furnace, anvil, fleshing beam, leather table, sawmill, ore washer or water block, the workbench for a craft recipe that names it as its `station`, or a crafting grid; a smeltery's `carburize` object becomes a recipe of its own), a glowing output slot and any byproducts (slag, sawdust, flecks) beside it. A craft recipe's `tool` shows in its header ("with any saw"). `RecipeSlot` links to the block or item page and shows its name on hover; a tag input ("any axe") cycles through its members. Item icons are their sprites. Block icons are rendered once each from the real block model by one shared offscreen three.js renderer (`icons.ts`) and cached, which also fits multiblock structures, and the same renderer draws the mob portraits (rest pose, from the front) for `<MobGrid>`, the Mobs index. The Blocks and Items index pages use `<ItemGrid>`, a searchable grid of the same icons.
+Recipes are drawn by `<RecipeCard kind="craft" id="..."/>`: framed inventory-style slots with count badges (milliliters for molten metal), an arrow through the station (the quern, bake chamber, kiln, casting basin, alloy furnace, anvil, fleshing beam, leather table, sawmill, ore washer or water block, the stamp mill for a crush mix, the workbench for a craft recipe that names it as its `station`, or a crafting grid; a smeltery's `carburize` object becomes a recipe of its own), a glowing output slot and any byproducts (slag, sawdust, flecks) beside it. A craft recipe's `tool` shows in its header ("with any saw"). `RecipeSlot` links to the block or item page and shows its name on hover; a tag input ("any axe") cycles through its members. Item icons are their sprites. Block icons are rendered once each from the real block model by one shared offscreen three.js renderer (`icons.ts`) and cached, which also fits multiblock structures, and the same renderer draws the mob portraits (rest pose, from the front) for `<MobGrid>`, the Mobs index. The Blocks and Items index pages use `<ItemGrid>`, a searchable grid of the same icons.
 
 ## Screenshots
 

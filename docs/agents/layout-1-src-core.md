@@ -347,6 +347,7 @@ OpenGLTest/
       DummyConfig.cs           # the training dummy: body, bout, wobble spring, sign text sizes and range
       FootprintConfig.cs       # footprints: default visibility and persistence, fade share, cap, print size and tint
       AudioConfig.cs           # ambience clip folders, volume, gaps and outdoor gate; the rain loop's fades and muffle; the sfx volume
+      BlinkConfig.cs           # a character's blink: the gaps, how long the lids are half down and shut, the double ones
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
       HighWaterConfig.cs       # high water (Dynamic): river level grid, margin and step, river falls, tarn rim and flatness
       HudConfig.cs             # selection outline and pulse, hotbar name fade, pop and flash, the loading screen

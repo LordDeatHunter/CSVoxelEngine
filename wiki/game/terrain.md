@@ -14,15 +14,43 @@ Mountain ranges rise only inside highlands, as chains hundreds of blocks long. R
 
 <ShotGallery slugs="range_along,range_across,massif,massif_summit,lone_peak" />
 
-## Islands
+Rarer mountains break the pattern:
 
-Islands and archipelagos rise out of deep water. Island land is ordinary land of its climate, sand-rimmed where it meets the sea, and islets string out in chains.
+- **Extreme ranges** are long chains of sheer, jagged summits that rise out of the land within a few dozen blocks.
+- **Wild massifs** carry one to three horn-shaped peaks with a saddle between them, sometimes with a small lake in it, in any land biome.
+- **Rock towers** stand up abruptly out of gentle land, and **rock monoliths** are their biggest cousins: one to three huge freestanding towers, fins or domes.
+
+## Hills and plains
+
+- **Double hills** are hills standing on the shoulders of bigger hills, common in grassy hill country.
+- **Lifted land** is a patch of ordinary ground pushed up whole, with its grass and trees, on steep rock walls.
+- **Earth pillars** are narrow dirt spires with grass on every ledge, in groups in forest and taiga meadows. Some hide a stash.
+- **Outcrops** of tilted stone and lone **boulders**, from knee high to giants, stand on the slopes.
+- **Tablelands** climb inland in broad flat steps, badlands where they meet the desert.
+
+## Landmarks
+
+Old, strange shapes, each a rare find:
+
+- **Funky terrain**: shelves of turf hanging off hillsides, arches to walk under and stone mushrooms.
+- **Spires**: clusters of leaning horns and flat-topped columns with grass on their ledges.
+- **Mega arches**: a row of rock legs under one thick, grassy roof, standing in shallow sea, in a lake or on open grass.
+- **Floating islands** low over the ground or the coast, **sky needles**, thin **pillars**, giant **overhangs**, hollow hills, slot canyons and mushroom rocks.
+- In the desert, **buttes**, slender and great **arches**, wavy swells of rock and domes with a cave through them.
+
+## Islands and coasts
+
+Islands and archipelagos rise out of deep water. Island land is ordinary land of its climate, sand-rimmed where it meets the sea, and islets string out in chains. The sea inside an archipelago is shallow enough to wade.
+
+**Karst islets** are clusters of sheer rock with green tops standing off the shore, and on rare stretches of coast pale **sea cliffs** rise straight out of deep water, cut by grottos, arches and passages.
 
 <ShotGallery slugs="island,island_beach,archipelago" />
 
 ## Great lakes and rivers
 
 Far from the spawn, rare **great lakes** spread over lobed bowls a few hundred blocks across, sometimes with an island in the main lobe. A lake standing above sea level feeds a river that steps down one block at a time, so the river meets the lake at its own surface, and an outflow channel may leave the lake's low side.
+
+Rivers run at the height of their land rather than at sea level, and pour down from step to step as **waterfalls**. Some widen into **big rivers** in broad valleys, and **cenotes** open as round, water-filled holes in the ground.
 
 <ShotGallery slugs="great_lake_elevated,great_lake_island" />
 

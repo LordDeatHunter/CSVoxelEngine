@@ -7,7 +7,8 @@ using VoxelEngine.Player.Look;
 namespace VoxelEngine.UI.Menus.Character;
 
 /// <summary>A dressed character thrown together at random, GL-free: either body, any face, half of the men and few of the women
-/// with a beard, which is in the hair's color, eyewear and something round the waist on some, socks where the legs show, and every
+/// with a beard, which is in the hair's color, eyewear and something round the waist on some, two eye colors or a
+/// closed eye on very few, socks where the legs show, and every
 /// piece in its own or a preset color, the pants never in the shirt's.</summary>
 public static class RandomLook
 {
@@ -25,6 +26,8 @@ public static class RandomLook
     private const float Waists = 0.4f;
     private const float SocksOnBareLegs = 0.65f;
     private const float SocksUnderPants = 0.1f;
+    private const float TwoEyeColors = 0.04f;
+    private const float ClosedEyes = 0.03f;
     private const float OwnColors = 0.5f;
     private const float OwnAccents = 0.75f;
 
@@ -47,6 +50,7 @@ public static class RandomLook
         look = Some(random, look, LookSlot.Eyewear, Eyewear);
         look = Some(random, look, LookSlot.Waist, Waists);
         look = Some(random, look, LookSlot.Socks, LookStyles.Of(look, LookSlot.Pants).CoversLegs ? SocksUnderPants : SocksOnBareLegs);
+        look = look.WithClosedEye(random.NextSingle() < ClosedEyes ? AnyOf(random, Enum.GetValues<LookSide>()) : null);
         return Color(random, look);
     }
 
@@ -67,6 +71,7 @@ public static class RandomLook
             look = look.With(part, CharacterParts.HasOwnColor(part) && random.NextSingle() < OwnShare(part) ? null : AnyColor(random, part));
         while (LookStyles.ColorOf(look, LookColor.Pants) == LookStyles.ColorOf(look, LookColor.Shirt))
             look = look.With(LookColor.Pants, AnyColor(random, LookColor.Pants));
+        if (random.NextSingle() >= TwoEyeColors) look = look.With(LookColor.LeftEye, null);
         return look.With(LookColor.Beard, look.Picked(LookColor.Hair));
     }
 

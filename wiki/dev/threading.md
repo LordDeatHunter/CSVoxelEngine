@@ -17,7 +17,7 @@ Chunk work is split across threads, and **OpenGL calls are only legal on the mai
 
 ## Block-edit hooks
 
-Every path that writes or removes blocks must call the shared hooks: the fluid schedule, leaf decay, gravity (`TryTopple` above), the far LOD and canopy invalidation, saves, and networking. Read the edit-path checklist before adding any such path.
+Every path that writes or removes blocks must call the shared hooks: the fluid schedule, leaf decay, gravity (`Disturb` on the edited cell), saves, and networking. The far LOD needs none: it hears every raw write. Read the edit-path checklist before adding any such path.
 
 ## Main-thread simulations
 

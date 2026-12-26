@@ -389,19 +389,22 @@ def overalls():
 
 def poncho():
     """A woven blanket with a hole for the head: points in front and behind, a fringe, the corners over the arms."""
-    def drop(t):
-        # How far above the slanted edge a texel is
-        return t.y - (12.6 + np.abs(t.x) * 0.72)
+    def drop(t, x):
+        # How far above the height of the slanted edge at x a texel is
+        return t.y - (12.6 + np.abs(x) * 0.72)
 
     def woven(t):
         """The dark band in the wool, in shades, and the pattern in the accent."""
         if t.side not in "NSEW":
             return np.zeros(t.shape), np.zeros(t.shape, dtype=bool)
-        d = np.floor(drop(t) * 4).astype(int)
-        a = np.floor(np.abs(t.x if t.side in "NS" else t.z) * 4).astype(int)
-        zigzag = np.abs(a % 8 - 4)
-        return np.where((d >= 6) & (d < 14), -2, 0), \
-            (d >= 2) & (d < 4) | (d >= 7) & (d < 13) & ((d - 7 - zigzag) // 2 == 0) | (d >= 16) & (d < 18)
+        d = np.floor(drop(t, t.x) * 4).astype(int)
+        # Upright diamonds along the band, each at the height the band has in the diamond's middle
+        along = np.abs(t.x if t.side in "NS" else t.z)
+        middle = np.floor(along / 2) * 2 + 1
+        up = drop(t, middle if t.side in "NS" else t.x) - 2.5
+        whole = along < (8 if t.side in "NS" else 2)
+        return np.where((d >= 5) & (d < 15), -2, 0), \
+            (d >= 2) & (d < 4) | whole & (np.abs(along - middle) + np.abs(up) < 0.8) | (d >= 16) & (d < 18)
     wool = cloth(4.2, [crease("NS", (2.8, 21), (2.2, 15), 1.0, 0.9), crease("NS", (-2.6, 21), (-2.0, 15), 1.0, 0.8),
                        crease("NS", (0.4, 19), (0.2, 13), 0.9, 0.7)], 121, patchy=0.25, relief=2.2,
                  weave=lambda t: woven(t)[0], over=[trim(lambda t: woven(t)[1], ACCENT, 4)])

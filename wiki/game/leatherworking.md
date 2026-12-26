@@ -73,4 +73,10 @@ each. The leather table cuts the centipede set from it:
 | [Centipede gloves](/game/items/centipede_gloves) | 2 |
 
 The set protects about as well as iron and stays light: two pieces quicken your step, three your swing. Centipede
-leather also lines steel armor.
+leather also lines steel and rimesteel armor.
+
+## Yeti fur
+
+A [yeti](/game/mobs/yeti) drops [yeti fur](/game/items/yeti_fur), which needs no tanning. The leather table cuts it straight
+into a [hood](/game/items/yeti_fur_hood) (3), a [cloak](/game/items/yeti_fur_cloak) (6) and
+[snow boots](/game/items/snow_boots) (2), the warmest [clothes](/game/survival#heat-and-cold) there are.

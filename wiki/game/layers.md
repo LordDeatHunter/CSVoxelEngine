@@ -4,9 +4,9 @@ The overworld shares the world with two realms: a Nether-like hell under it and 
 
 | Layer | Height (Y) | What is there |
 |---|---|---|
-| Sky islands | 320 to 520 | Floating islands everywhere, crowding into zones, with their own biomes, flora and mobs |
+| Sky islands | 320 to 1120 | Floating islands and broken continents, with their own biomes, flora and mobs, thickest below 520 and rarer above |
 | Cloud sea | 290 to 301 | A thick, nearly continuous sea of solid cloud |
-| Cloud patches | 198 to 203 | Solid cloud slabs above every mountain |
+| Cloud patches | 198 to 203 | Patches of solid cloud, higher than any mountain |
 | Overworld | down to −500 | Everything the biomes page describes |
 | Cave biomes | about −20 to −500 | The overworld's caves, echoing frozen and desert land near the top and turning into crystal, fungal and magma-touched caves below about −264 (see the [biomes page](/game/biomes)) |
 | Barrier | −500 to −600 | A sealed band separating the overworld from hell |
@@ -14,8 +14,8 @@ The overworld shares the world with two realms: a Nether-like hell under it and 
 
 ## Getting there
 
-- **Down**: the barrier and hell's rock slabs can only be dug with an **iron pickaxe** or better (the vulcanite pickaxe, forged from the vulcanite ore that veins the basalt by hell's lava). Hell itself has no bottom, and falls hurt as usual.
-- **Up**: the sky has no gate. Solid cloud blocks catch a fall without damage, and the player sinks half a block into them, so you can build up and stand on them.
+- **Down**: the barrier and hell's rock slabs can only be dug with an **iron pickaxe** or better (such as the vulcanite pickaxe, forged from the vulcanite ore that veins the basalt by hell's lava). Hell itself has no bottom, and falls hurt as usual. It is also hot: bring something that [cools](/game/survival#heat-and-cold) you.
+- **Up**: the sky has no gate. Solid cloud blocks catch a fall without damage, and the player sinks half a block into them, so you can build up and stand on them. Come in magmasteel: nothing in the sky is made for less.
 - **Back again**: once you have found a [waystone](/game/waystones) in a realm, you can travel to it from any other waystone.
 
 ## Hell
@@ -46,11 +46,14 @@ In the heart of a hall may stand a **basalt ruin**: a few basalt rooms joined by
 
 <ShotGallery slugs="sky_cloud_patches,sky_cloud_sea,sky_zone" />
 
-Most of the sky's land is **landmasses**: huge floating plates hundreds of blocks across, cracked into pieces with gaps between them and ringed with small crumbs of rock, about one every kilometer. Ordinary islands float between them, everywhere in the band, so a flyer always has several in view, and crowd closer together inside zones. Some islands are **lake islands**, a wooded rim round a lake that never spills. Each island is one of two biomes:
+Most of the sky's land is **landmasses**: huge floating plates hundreds of blocks across, cracked into pieces with gaps between them and ringed with small crumbs of rock, about one every kilometer. Ordinary islands float between them, everywhere in the band, so a flyer always has several in view, and crowd closer together inside zones. Above the first band four more storeys of islands overlap one another up to Y 1120. Some islands are **lake islands**, a wooded rim round a lake that never spills, and some are **orchards** hung with [apples](/game/items/apple). The ground is [sky grass](/game/blocks/sky_grass) over skysoil and skystone, sea green in the meadow and ice blue in the frost:
 
-- **Meadow**: grass over dirt over stone, with tall grass, flowers, sparse vines and broad sky oaks.
-- **Frost highland**: frosted turf over permafrost, with crystal outcrops, frost ferns, thicker vines and glowing crystal trees.
+- **Meadow**: tall grass, flowers, sparse vines and broad sky oaks.
+- **Frost highland**: crystal outcrops, frost ferns, thicker vines and glowing crystal trees.
 
 <ShotGallery slugs="sky_island,sky_meadow,sky_meadow_above,sky_frost,sky_frost_above" />
 
-Its mobs are the **galeraptor**, an agile flyer that duels you with marked swoops, feather volleys, wing gusts and dropped boulders and can be struck on the ground after a missed swoop, and the **cloud golem**, a slow bruiser whose slam sends out a shockwave. They spawn only inside zones; bigger zones hold harder mobs, and only the biggest zones hold golems.
+Its mobs are the **galeraptor**, an agile flyer that duels you with marked swoops, feather volleys, wing gusts and dropped boulders and can be struck on the ground after a missed swoop, and the **cloud golem**, a slow bruiser whose slam sends out a shockwave. They spawn only inside zones; bigger zones hold harder mobs, and only the biggest zones hold golems. The huge [sky jellyfish](/game/mobs/sky_jellyfish) drifts by and leaves you alone if you leave it alone.
+
+Two great places stand up here: [sky citadels](/game/places#sky-citadels) and, on the broadest landmasses, the
+[Lost Garden](/game/places#lost-garden).
