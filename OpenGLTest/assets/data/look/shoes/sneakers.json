@@ -2,5 +2,8 @@
   "name": "Sneakers",
   "order": 10,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#3A3436",
+  "accent": "#DCD7CC",
+  "accentName": "Soles"
 }

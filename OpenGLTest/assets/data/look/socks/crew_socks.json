@@ -1,0 +1,9 @@
+{
+  "name": "Crew Socks",
+  "order": 20,
+  "paint": true,
+  "model": true,
+  "color": "#8E939C",
+  "accent": "#B4503C",
+  "accentName": "Heels and Toes"
+}

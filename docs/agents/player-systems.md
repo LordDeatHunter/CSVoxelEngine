@@ -1223,9 +1223,17 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   In a style's paint a pure green texel (R = B = 0) is bare (`LookSkin`): the skin, or the sock on it, shows there through whatever an earlier paint laid
   on it, as bare feet and sandals do under long trousers.
 - **Shoes** come from `tools/generate-player-shoes.py`: low-poly models on the shins around the body's foot (toe to z -2.1), over
-  a paint that darkens the foot inside the shoe. A pair overlaps between the feet, so the inner edge is painted dark, and every
+  a paint that darkens the foot inside the shoe. Each has one accent (soles, laces, fur, cuffs), a material drawn in blues by
+  `accent()`, whose default is the color the material was drawn in. A pair overlaps between the feet, so the inner edge is painted dark, and every
   sole is one flat color underneath, the same the body's sole gets, because the two lie in one plane (y 0). The script refuses
   faces that would flicker and pieces below the ground.
+- **Socks and tights** (`tools/generate-player-socks.py`, sharing `player_shoe_kit.py`) are paints laid on the skin before the
+  pants and the shoes, so those cover them and a shoe's bare texels show them; sheer tights cover by their alpha. Cuffs, folds and
+  leg warmers are models on `Shin*` or `Thigh*`, an element per band: `SockFit` (GL-free) draws only the elements that begin above
+  the shoe's highest point, and none under pants with `coversLegs`. The rows of the shin's paint next to the knee are drawn once
+  more on the joint (see "The body"), so a sock ends right at the knee or below y 3.85 of the shin, or a second edge shows on
+  top of a bent knee; and the rows at y 1.5 to 2 are one color, since the top of the foot samples the line between them.
+  `FootwearTests`; `visual-examples/player-socks.json` films every pair, over each shoe, under long pants and armor, and moving.
 - **Drawing**: `PlayerFigures` (one in `PlayerPasses`, one in DevStudio) keeps a `PlayerFigure` per wearer, the body texture painted by
   `LookSkin.Paint` plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
   part's body, layers and armor with one matrix in every pass, shadows and the mirror included. Worn armor hides the hair and

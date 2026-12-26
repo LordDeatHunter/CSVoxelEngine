@@ -2,5 +2,8 @@
   "name": "Moccasins",
   "order": 40,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#A8743E",
+  "accent": "#EAE0CC",
+  "accentName": "Fur"
 }

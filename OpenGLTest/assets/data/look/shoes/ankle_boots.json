@@ -2,5 +2,8 @@
   "name": "Ankle Boots",
   "order": 60,
   "paint": true,
-  "model": true
+  "model": true,
+  "color": "#403230",
+  "accent": "#5C3C28",
+  "accentName": "Soles"
 }

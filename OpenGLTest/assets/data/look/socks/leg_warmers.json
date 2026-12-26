@@ -1,0 +1,9 @@
+{
+  "name": "Leg Warmers",
+  "order": 80,
+  "paint": true,
+  "model": true,
+  "color": "#A85F4C",
+  "accent": "#DCC09A",
+  "accentName": "Cuffs"
+}

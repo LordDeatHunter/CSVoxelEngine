@@ -782,7 +782,9 @@ tools/                                # asset generators: models, animation clip
                                       #   cap and palm pad, embedded skin), all from texel grids; USER_TODO.md
   generate-player-shoes.py            # the character's shoe styles: data files, paints, models and their textures; stops on faces
                                       #   that would flicker; USER_TODO.md; --check
-  player_shoe_kit.py                  # its lofts, texel painting by position, texture packing, .bbmodel writing and fit check; writes nothing
+  generate-player-socks.py            # the character's socks and tights: data files, paints, models of cuffs and folds; USER_TODO.md; --check
+  player_shoe_kit.py                  # the shoes' and socks' lofts, texel painting by position, texture packing, .bbmodel writing and fit
+                                      #   check; writes nothing
   generate-spring-boots-art.py        # placeholder spring boots art: the items/spring_boots.png icon and the worn model
   generate-workbench-upgrade-art.py   # the King's Jaw icon, the workbench_saw and workbench_side_jaw models (the plain bench
                                       #   halves plus elements) and their four workbench_* tiles; USER_TODO.md
