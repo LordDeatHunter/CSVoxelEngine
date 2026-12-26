@@ -104,6 +104,13 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuController cont
         if (step.Side != null) ClickCharacter(CharacterHitKind.EyewearSide, step.Side == "left" ? 0 : 1);
         if (step.TwoColors) ClickCharacter(CharacterHitKind.EyeColors, 1);
         if (step.ClosedEye is { } closed) ClickCharacter(CharacterHitKind.ClosedEye, closed);
+        foreach (var id in step.Scars ?? [])
+        {
+            var scar = Scars.Find(id) ?? throw new InvalidOperationException($"there is no scar '{id}'.");
+            ClickCharacter(CharacterHitKind.ScarRegion, (int)scar.Region);
+            ClickCharacter(CharacterHitKind.Tile, TileOf(page, id));
+        }
+        if (step.Region != null) ClickCharacter(CharacterHitKind.ScarRegion, (int)Enum.Parse<ScarRegion>(step.Region, ignoreCase: true));
         if (step.Accent) ClickCharacter(CharacterHitKind.Part, 1);
         if (step.Yaw != null || step.Zoom != null) page.Turntable.Hold(step.Yaw ?? page.Turntable.Yaw, step.Zoom ?? 1f);
         if (step.Rows != 0f) menuInput.Character.Scroll(step.Rows);

@@ -812,6 +812,10 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   lips, everything else off gray; the group `Head` at 0, 22, 0; a nose's bridge within z -4.2 and its underside near y 24.5.
   Eyes drawn open also have `<id>_half.png` and `<id>_shut.png` (`tools/player_eye_lids.py`), the same eyes blinking, and the wink
   `wink_wink.png`: no white or blue texel may be left in a shut one.
+- [ ] **Player scars** — `../player/scars/<id>.png` (paints in the body skin's layout, 224x176), from
+  `tools/generate-player-scars.py`. Keep: opaque grays only (160 is the skin color itself); a scar of one side on that side; a
+  texel of plain skin between scars of different places (`ScarTests`); nothing in the top seven rows of a forearm or shin, which
+  are drawn again on the joint.
 - [ ] **Player eyewear** — `../player/eyewear/<id>.bbmodel` (skins embedded, 5 texels a unit), from
   `tools/generate-player-eyewear.py`. Keep: grays for the frame or cloth, pure blues for the accent (lenses, strap, chain),
   everything else off gray; lenses as single sheets with their see-through alpha (above 0.1); the group `Head` at 0, 22, 0;

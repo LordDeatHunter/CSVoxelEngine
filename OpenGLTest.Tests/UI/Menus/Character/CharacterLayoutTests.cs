@@ -36,15 +36,22 @@ public sealed class CharacterLayoutTests
         from shown in category == CharacterCategory.Eyes ? new[] { worn, worn.With(LookColor.LeftEye, new Rgba(1, 2, 3)) } : [worn]
         select LongView(category, shown);
 
+    // The scars' tab on every region, with a scar on and with none
+    private static IEnumerable<CharacterView> ScarViews() =>
+        from region in System.Enum.GetValues<ScarRegion>()
+        from look in Scars.All.Where(scar => scar.Region == region).Select(scar => PlayerLook.Default.WithScar(scar.Id)).Append(PlayerLook.Default)
+        select new CharacterView { Category = CharacterCategory.Scars, Region = region, Draft = look, Options = CharacterCategories.OptionsOf(region) };
+
     private static IEnumerable<(UiRect Rect, CharacterHit Hit)> Parts(CharacterView view, Vector2 screen)
     {
         yield return (CharacterLayout.Preview(screen), new(CharacterHitKind.Preview));
         foreach (var category in CharacterCategories.All)
             yield return (CharacterLayout.Tab(category, screen), new(CharacterHitKind.Category, (int)category));
-        yield return (CharacterLayout.ScrollTrack(view, screen), new(CharacterHitKind.Scrollbar));
+        if (CharacterLayout.List(view, screen).Overflows) yield return (CharacterLayout.ScrollTrack(view, screen), new(CharacterHitKind.Scrollbar));
         CharacterHitKind[] buttons = [CharacterHitKind.Randomize, CharacterHitKind.Reset, CharacterHitKind.Save, CharacterHitKind.Back];
         for (var i = 0; i < buttons.Length; i++) yield return (CharacterLayout.Button(i, screen), new(buttons[i]));
-        var choices = CharacterChoices.Of(view.Category, view.Draft);
+        if (view.Category == CharacterCategory.Scars) yield return (CharacterLayout.ClearButton(screen), new(CharacterHitKind.ClearScars));
+        var choices = view.Choices;
         for (var row = 0; row < choices.Count; row++)
             for (var i = 0; i < choices[row].Labels.Length && choices[row].IsOpen; i++)
                 yield return (CharacterLayout.Choice(choices[row], row, i, screen), new(choices[row].Kind, i));
@@ -64,7 +71,7 @@ public sealed class CharacterLayoutTests
     public void AClickHitsWhatIsDrawnThereAndNothingOverlaps(float width, float height)
     {
         var screen = new Vector2(width, height);
-        foreach (var view in Views())
+        foreach (var view in Views().Concat(ScarViews()))
         {
             var parts = Parts(view, screen).ToList();
             var panel = CharacterLayout.Panel(screen);
@@ -140,7 +147,8 @@ public sealed class CharacterLayoutTests
         var labels = CharacterCategories.All.Select(c => (CharacterCategories.Label(c), CharacterLayout.Tab(c, screen).Size.X))
             .Concat(CharacterLayout.ButtonLabels.Select((label, i) => (label, CharacterLayout.Button(i, screen).Size.X)))
             .Append((CharacterLayout.DefaultLabel, CharacterLayout.DefaultButton(screen).Size.X))
-            .Concat(Views().SelectMany(view => CharacterChoices.Of(view.Category, view.Draft)).SelectMany(choice =>
+            .Append((CharacterLayout.ClearLabel, CharacterLayout.ClearButton(screen).Size.X))
+            .Concat(Views().SelectMany(view => view.Choices).SelectMany(choice =>
                 choice.Labels.Select((label, i) => (label, CharacterLayout.Choice(choice, 0, i, screen).Size.X))))
             .Concat(CharacterLayout.ConfirmLabels.Select(label => (label, MainMenuLayout.ConfirmButtonSize.X)));
         foreach (var (label, width) in labels)
@@ -149,7 +157,7 @@ public sealed class CharacterLayoutTests
 
         Assert.True(Support.UiFonts.DisplayWidth(CharacterLayout.ConfirmQuestion, Support.UiFonts.HeadScale)
                     <= MainMenuLayout.ConfirmBoxSize.X - 64f);
-        foreach (var choice in Views().SelectMany(view => CharacterChoices.Of(view.Category, view.Draft)).Where(choice => choice.Heading != null))
+        foreach (var choice in Views().SelectMany(view => view.Choices).Where(choice => choice.Heading != null))
             Assert.True(Support.UiFonts.DisplayWidth(choice.Heading!, Support.UiFonts.CountScale) + UiTheme.Space.Sm <= CharacterLayout.ChoiceHeadingWidth(choice),
                 choice.Heading);
         // An accent's name may fall back to the narrower letters
@@ -159,6 +167,19 @@ public sealed class CharacterLayoutTests
         foreach (var category in CharacterCategories.All)
             Assert.True(Support.UiFonts.DisplayWidth(CharacterLayout.PickerHeading(category), Support.UiFonts.CountScale)
                         <= CharacterLayout.PickerCard(screen).Size.X - 2f * UiTheme.Space.Lg, category.ToString());
+    }
+
+    [Fact]
+    public void WhatIsSaidOfAScarFitsWhereItStands()
+    {
+        var screen = UiCanvas.ReferenceSize;
+        foreach (var view in ScarViews())
+        {
+            Assert.True(Support.UiFonts.BodyWidth(view.Note!, Support.UiFonts.CountScale) <= CharacterLayout.Well(view, screen).Size.X, view.Note);
+            var tile = CharacterLayout.Tile(0, CharacterLayout.List(view, screen), 0f);
+            Assert.All(view.Options, option =>
+                Assert.True(Support.UiFonts.BodyWidth(ScarPlaces.NameOf(option.Scar!), Support.UiFonts.CountScale) <= tile.Size.X, option.Style));
+        }
     }
 
     [Fact]

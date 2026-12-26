@@ -24,7 +24,8 @@ public sealed class PlayerLookServerTests : IDisposable
 {
     private static readonly PlayerLook Red = PlayerLook.Default.With(LookColor.Shirt, new Rgba(200, 10, 10));
     private static readonly PlayerLook Blue = PlayerLook.Default.With(LookColor.Hair, new Rgba(10, 10, 200)).With(LookSlot.Hair, "from_the_future")
-        .With(LookColor.LeftEye, new Rgba(10, 200, 10)).WithClosedEye(LookSide.Right);
+        .With(LookColor.LeftEye, new Rgba(10, 200, 10)).WithClosedEye(LookSide.Right)
+        .WithScar("eye_left_long").WithScar("scar_from_the_future");
 
     private readonly World _world;
     private readonly GameServer _server;

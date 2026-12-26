@@ -675,7 +675,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   loading screen's lighter blur; an older pre-blurred snapshot passes through
         Character/             # the main menu's character page, GL-free (namespace VoxelEngine.UI.Menus.Character)
           CharacterCategory.cs, CharacterCategories.cs # the tabs in their two rows, and each one's name, slot, options and tiles' look
-          CharacterChoice.cs, CharacterChoices.cs # the rows of buttons over the tiles: body type, bust, which eye, two eye colors, the closed eye; the hidden-socks line
+          CharacterChoice.cs, CharacterChoices.cs # the rows of buttons over the tiles: body type, bust, which eye, two eye colors, the closed eye; the lines about hidden socks and scars
+          ScarPlaces.cs        # what the page calls the place a scar is on
           CharacterParts.cs    # which colors a tab edits with the style worn: the piece's, its accent's, both or none
           PieceColors.cs       # the colors given to each piece during a visit, which come back with it
           CharacterOption.cs   # one tile: a style of a slot, or a color

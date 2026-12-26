@@ -623,7 +623,8 @@ OpenGLTest/
         AditAccess.cs          # the tunnel: max length, lining, beam, step (Climbs), door and its upper half, passage half width and height
         DungeonLoader.cs       # data/dungeons/*.json -> specs, after the structures; Compile is pure, errors name the file
         DungeonRegistry.cs     # every kind in file-name order (its Index), published once by ContentRegistry.Load
-      Look/                    # LookLoader: the character styles (assets/data/look/<slot>/) with their paint and models
+      Look/                    # LookLoader: the character styles (assets/data/look/<slot>/) with their paint and models;
+                               #   ScarLoader: the scars (assets/data/look/scars/) with their paints
       Loot/                    # compiled loot tables, loot context, wood loot bands
         LootTable.cs, LootContext.cs  # compiled loot tables and the world cell they roll at
         ChampionLootTiers.cs     # champion loot: the age tiers by the killer's quests and the boss bonuses (data/loot/champion/tiers.json)

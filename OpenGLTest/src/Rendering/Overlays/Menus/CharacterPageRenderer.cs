@@ -84,7 +84,7 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
         var frame = well.Inset(2f * Bevel.PixelSize);
         if (Figures != null)
             _figure.Draw(Figures, Figures.Of(PlayerFigures.Preview, view.Draft), _breathing, FigureShot.Preview(view.Turntable),
-                frame, frame, HeaderIcons.IdOf(GroundBlock));
+                frame, frame, Rgba.White, HeaderIcons.IdOf(GroundBlock));
         if (view.Turntable.Touched) return;
         using var _ = ui.UseFont(UiFont.Body);
         ui.DrawTextMiddle(CharacterLayout.PreviewHint, new Vector2(well.Center.X, well.Top + HintMargin), ui.CountScale, TextDim);
@@ -96,7 +96,7 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
 
     private void DrawChoices(CharacterView view, Vector2 screen)
     {
-        var choices = CharacterChoices.Of(view.Category, view.Draft);
+        var choices = view.Choices;
         for (var row = 0; row < choices.Count; row++)
         {
             var choice = choices[row];
@@ -112,7 +112,7 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
                 else ui.Bevel.Button(button, choice.Labels[i], false, SlotBorderColor);
             }
         }
-        if (CharacterChoices.Note(view.Category, view.Draft) is not { } note) return;
+        if (view.Note is not { } note) return;
         using var _ = ui.UseFont(UiFont.Body);
         ui.DrawTextMiddle(note, CharacterLayout.Note(view, screen), ui.CountScale, TextDim);
     }
@@ -127,34 +127,60 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
         var end = Math.Min(endRow * CharacterLayout.Columns, view.Options.Count);
         if (Figures != null) _tiles.Update(Figures, view, first, end);
 
-        var (x, y, width, height) = UiCanvas.ScissorRect(new Vector2(list.View.Left, list.View.Top) + ui.OverlayOffset,
-            list.View.Size, ui.Scale, ui.WindowSize, ui.FramebufferSize);
+        CutOffAt(list.View, () =>
+        {
+            for (var i = first; i < end; i++) DrawTileBox(view, CharacterLayout.Tile(i, list, offset), view.Options[i], list.View);
+        });
+        for (var i = first; i < end && Figures != null; i++)
+            if (_tiles.Of(Figures, i) is { } figure)
+                _figure.Draw(Figures, figure, _still, view.ShotOf(view.Options[i]),
+                    CharacterLayout.TileFigure(CharacterLayout.Tile(i, list, offset), view.Options[i].Scar != null), list.View,
+                    view.Options[i].InTheWay(view.Draft) == null ? Rgba.White : Dimmed);
+        if (view.Category == CharacterCategory.Scars)
+            CutOffAt(list.View, () =>
+            {
+                for (var i = first; i < end; i++) DrawScarText(view, CharacterLayout.Tile(i, list, offset), view.Options[i]);
+            });
+        ui.Bevel.Scroll(list.View, CharacterLayout.ScrollTrack(view, screen), list.ContentHeight, list.View.Size.Y, offset, Bevels.Inset.FillBottom);
+    }
+
+    // What is drawn reaches no further out than the frame
+    private void CutOffAt(UiRect frame, Action draw)
+    {
+        var (x, y, width, height) = UiCanvas.ScissorRect(new Vector2(frame.Left, frame.Top) + ui.OverlayOffset, frame.Size, ui.Scale,
+            ui.WindowSize, ui.FramebufferSize);
         gl.Enable(EnableCap.ScissorTest);
         gl.Scissor(x, y, (uint)width, (uint)height);
         try
         {
-            for (var i = first; i < end; i++) DrawTileBox(view, CharacterLayout.Tile(i, list, offset), view.Options[i], list.View);
+            draw();
         }
         finally
         {
             gl.Disable(EnableCap.ScissorTest);
         }
-
-        if (Figures != null)
-        {
-            var shot = FigureShot.Tile(view.Category, view.Draft);
-            for (var i = first; i < end; i++)
-                if (_tiles.Of(Figures, i) is { } figure)
-                    _figure.Draw(Figures, figure, _still, shot, CharacterLayout.TileFigure(CharacterLayout.Tile(i, list, offset)), list.View);
-        }
-        ui.Bevel.Scroll(list.View, CharacterLayout.ScrollTrack(view, screen), list.ContentHeight, list.View.Size.Y, offset, Bevels.Inset.FillBottom);
     }
 
-    // A tile without its figure: lit under the pointer, ringed when the character wears it, its name along the bottom
+    // Over a scar's figure: its place and, when it cannot be picked, the scar that is in its way
+    private void DrawScarText(CharacterView view, UiRect tile, in CharacterOption option)
+    {
+        if (option.Scar is not { } scar) return;
+        using var _ = ui.UseFont(UiFont.Body);
+        var other = option.InTheWay(view.Draft);
+        var place = ui.FitLine(ScarPlaces.NameOf(scar), ui.CountScale, tile.Size.X - 2f * Space.Sm);
+        ui.DrawTextMiddle(place.Text, CharacterLayout.TileCaption(tile), place.Scale, other == null ? Paint : TextDim);
+        if (other != null)
+            ui.TextBlocks.Draw($"{other.Name} is in the way", CharacterLayout.TileFigure(tile, hasCaption: true), ui.CountScale,
+                AccentAmber, TextAlign.Center, middle: true);
+    }
+
+    // A tile without its figure: lit under the pointer unless it cannot be picked, ringed when the character wears it, its name along
+    // the bottom
     private void DrawTileBox(CharacterView view, UiRect tile, in CharacterOption option, UiRect visible)
     {
         var worn = option.IsOn(view.Draft);
-        var hovered = ui.IsHovered(tile.Center, tile.Size) && ui.IsHovered(visible.Center, visible.Size);
+        var blocked = option.InTheWay(view.Draft) != null;
+        var hovered = !blocked && ui.IsHovered(tile.Center, tile.Size) && ui.IsHovered(visible.Center, visible.Size);
         var lit = ui.Bevel.HoverEase(tile, hovered);
         ui.Bevel.Draw(tile, Bevels.Chip with
         {
@@ -165,9 +191,10 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
         });
         using var _ = ui.UseFont(UiFont.Body);
         var name = ui.FitLine(option.Name, ui.CountScale, tile.Size.X - 2f * Space.Sm);
-        ui.DrawTextMiddle(name.Text, CharacterLayout.TileLabel(tile), name.Scale, worn ? AccentAmber : Paint);
+        ui.DrawTextMiddle(name.Text, CharacterLayout.TileLabel(tile), name.Scale, worn ? AccentAmber : blocked ? TextDim : Paint);
     }
 
+    private static readonly Rgba Dimmed = new(70, 72, 76);
     private static readonly Rgba TileTop = new(58, 66, 74);
     private static readonly Rgba TileBottom = new(36, 41, 46);
     private static readonly Rgba TileTopLit = new(82, 92, 102);
@@ -202,9 +229,11 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
 
     private void DrawNoColor(CharacterView view, Vector2 screen)
     {
-        ui.Bevel.Card(CharacterLayout.NoColorCard(screen));
-        ui.Bevel.SectionHeader(CharacterLayout.NoColorHeading, CharacterLayout.NoColorCard(screen).Left + Space.Lg,
+        ui.Bevel.Card(CharacterLayout.NoColorCard(view.Category, screen));
+        ui.Bevel.SectionHeader(CharacterLayout.NoColorHeading, CharacterLayout.PickerCard(screen).Left + Space.Lg,
             CharacterLayout.PickerHeadingY(screen), null);
+        if (view.Category == CharacterCategory.Scars)
+            ui.Bevel.Button(CharacterLayout.ClearButton(screen), CharacterLayout.ClearLabel, view.Draft.ScarIds.Count > 0, SlotBorderColor);
         using var _ = ui.UseFont(UiFont.Body);
         ui.TextBlocks.Draw(CharacterLayout.NoColorNote(view.Category), CharacterLayout.NoColorText(screen), ui.CountScale, TextDim);
     }

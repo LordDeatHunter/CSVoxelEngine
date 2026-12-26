@@ -409,7 +409,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     InventoryPanel/            # the inventory and its save shape, the [E] panel layout, crafting cards, the creative catalog, search
                                #   and its scope, the tab counts, the right-click equip
     Menus/                     # main and pause menus, the loading screen and its mosaic reveal (LoadingMosaicTests), text fields (digits-only), the HOST page's
-                               #   port check, refusals and new-world-then-host; Character/ (the character page's rules, its pieces' colors and its geometry)
+                               #   port check, refusals and new-world-then-host; Character/ (the character page's rules, its pieces' colors, its scars and its geometry)
     Guide/                     # the Field Guide: GuideCatalogTests (what is listed and counted), DiscoveryTests (each source, scans, saves,
                                #   notices), GuideLoreTests, GuidePageTests (hit test, scrolling, bars, unknown things unnamed);
                                #   Magic/Book/HeldBookTests, Interaction/MultiblockGhostTests,
@@ -819,6 +819,8 @@ tools/                                # asset generators: models, animation clip
   generate-player-faces.py            # the player's eyes, mouths, noses and ears: paints, models and the data/look entries; refuses faces
                                       #   that would flicker; USER_TODO.md; --check
   player_eye_lids.py                  # the same eyes half shut and shut, derived from the open art or drawn by hand; writes nothing
+  generate-player-scars.py            # the player's healed scars: a paint and a data/look/scars entry each, drawn for the right side and
+                                      #   mirrored for the left; USER_TODO.md; --check
   generate-player-eyewear.py          # the player's glasses, goggles, visor, blindfold, eyepatch, monocle and scouter: models and the
                                       #   data/look/eyewear entries; refuses faces that would flicker; USER_TODO.md; --check
   generate-frost-centipede-armor.py   # the ten worn rimesteel_* and centipede_* models under models/armor, pivoted like the player's parts;

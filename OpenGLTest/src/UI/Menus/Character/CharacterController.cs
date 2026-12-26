@@ -26,17 +26,19 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
         view.Saved = view.Draft = saved();
         view.Pieces.Clear();
         view.LeftEye = null;
+        view.Region = ScarRegion.Face;
         view.IsConfirming = false;
         view.Drag = CharacterHitKind.None;
         Show(CharacterCategories.All[0]);
-        view.Turntable.Rest(FigureShot.Tile(view.Category, view.Draft).Focus);
+        view.Turntable.Rest(view.Shot.Focus);
     }
 
     /// <summary>Opens a tab, its tiles from the top.</summary>
     public void Show(CharacterCategory category)
     {
         view.Category = category;
-        view.Options = CharacterCategories.OptionsOf(category, view.Draft.Body);
+        view.Options = category == CharacterCategory.Scars ? CharacterCategories.OptionsOf(view.Region)
+            : CharacterCategories.OptionsOf(category, view.Draft.Body);
         view.WantsAccent = false;
         view.Scroll.JumpTo(0f);
         view.HexFocused = false;
@@ -54,8 +56,16 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
                 Show((CharacterCategory)hit.Index);
                 return false;
             case CharacterHitKind.Tile when hit.Index >= 0 && hit.Index < view.Options.Count:
+                if (view.Options[hit.Index].InTheWay(view.Draft) != null) return false;
                 view.Pieces.Remember(view.Draft);
                 Change(view.With(view.Options[hit.Index]));
+                return false;
+            case CharacterHitKind.ScarRegion:
+                view.Region = (ScarRegion)hit.Index;
+                Show(CharacterCategory.Scars);
+                return false;
+            case CharacterHitKind.ClearScars:
+                Change(view.Draft.WithoutScars());
                 return false;
             case CharacterHitKind.EyeColors:
                 ShareEyeColor(hit.Index == 0);

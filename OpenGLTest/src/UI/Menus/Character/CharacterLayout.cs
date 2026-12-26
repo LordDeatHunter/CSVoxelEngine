@@ -22,6 +22,7 @@ public static class CharacterLayout
     public const string Title = "CHARACTER";
     public const string DefaultLabel = "DEFAULT COLOR";
     public const string NoColorHeading = "COLOR";
+    public const string ClearLabel = "CLEAR SCARS";
     public const string PreviewHint = "Drag to turn, scroll to zoom";
 
     /// <summary>The tiles in a row.</summary>
@@ -41,7 +42,7 @@ public static class CharacterLayout
     private const float TabHeight = 44f;
     private const float TabGap = 8f;
     // A tab is as wide as its letters plus this many more
-    private const int TabPadLetters = 3;
+    private const int TabPadLetters = 2;
     private const float PickerWidth = 364f;
     private const float PickerPad = 16f;
     private const float PickerHeader = 54f;
@@ -66,6 +67,7 @@ public static class CharacterLayout
     private const float RowHeight = 192f;
     private const float TileGap = 10f;
     private const float TileLabelHeight = 30f;
+    private const float TileCaptionHeight = 28f;
 
     private static readonly CharacterHitKind[] Buttons =
         [CharacterHitKind.Randomize, CharacterHitKind.Reset, CharacterHitKind.Save, CharacterHitKind.Back];
@@ -113,24 +115,33 @@ public static class CharacterLayout
         new Vector2(Panel(screen).Right - Pad - PickerWidth, ContentTop(screen)), new Vector2(PickerWidth, PickerHeight));
 
     /// <summary>The card of a tab with nothing to color.</summary>
-    public static UiRect NoColorCard(Vector2 screen)
+    public static UiRect NoColorCard(CharacterCategory category, Vector2 screen)
     {
         var card = PickerCard(screen);
-        return UiRect.FromTopLeft(new Vector2(card.Left, card.Top), card.Size with { Y = NoColorHeight });
+        var height = category == CharacterCategory.Scars ? NoColorHeight + PickerPad + DefaultHeight : NoColorHeight;
+        return UiRect.FromTopLeft(new Vector2(card.Left, card.Top), card.Size with { Y = height });
+    }
+
+    /// <summary>The button at the foot of the scars' card that takes them all off.</summary>
+    public static UiRect ClearButton(Vector2 screen)
+    {
+        var card = NoColorCard(CharacterCategory.Scars, screen);
+        return UiRect.FromTopLeft(new Vector2(card.Left + PickerPad, card.Bottom - PickerPad - DefaultHeight),
+            new Vector2(card.Size.X - 2f * PickerPad, DefaultHeight));
     }
 
     /// <summary>Where <see cref="NoColorNote"/> stands on it.</summary>
     public static UiRect NoColorText(Vector2 screen)
     {
-        var card = NoColorCard(screen);
+        var card = PickerCard(screen);
         return UiRect.FromTopLeft(new Vector2(card.Left + PickerPad, card.Top + PickerHeader),
-            new Vector2(card.Size.X - 2f * PickerPad, card.Size.Y - PickerHeader - PickerPad));
+            new Vector2(card.Size.X - 2f * PickerPad, NoColorHeight - PickerHeader - PickerPad));
     }
 
     /// <summary>Why <paramref name="category"/> has nothing to color.</summary>
     public static string NoColorNote(CharacterCategory category) => category switch
     {
-        CharacterCategory.Nose or CharacterCategory.Mouth or CharacterCategory.Ears => "Takes the color of the skin, which is picked under BODY.",
+        CharacterCategory.Nose or CharacterCategory.Mouth or CharacterCategory.Ears or CharacterCategory.Scars => "In the color of the skin, which is picked under BODY.",
         CharacterCategory.Eyes => "These eyes are shut: there is no iris to color and no lid to close.",
         _ => "Nothing to color here.",
     };
@@ -199,15 +210,15 @@ public static class CharacterLayout
     public static Vector2 ChoiceHeading(int row, Vector2 screen) =>
         new(TabsLeft(screen) + Bevel.PixelSize, ContentTop(screen) + row * (ChoiceHeight + ChoiceGap) + ChoiceHeight * 0.5f);
 
-    /// <summary>The middle of the quiet line over the tiles (<see cref="CharacterChoices.Note"/>).</summary>
+    /// <summary>The middle of the quiet line over the tiles (<see cref="CharacterView.Note"/>).</summary>
     public static Vector2 Note(CharacterView view, Vector2 screen) => new(Well(view, screen).Center.X,
         Well(view, screen).Top - ChoiceGap - NoteHeight * 0.5f);
 
     /// <summary>The sunken well the tiles scroll in, under the open tab's choices.</summary>
     public static UiRect Well(CharacterView view, Vector2 screen)
     {
-        var top = ContentTop(screen) + CharacterChoices.Of(view.Category, view.Draft).Count * (ChoiceHeight + ChoiceGap);
-        if (CharacterChoices.Note(view.Category, view.Draft) != null) top += NoteHeight + ChoiceGap;
+        var top = ContentTop(screen) + view.Choices.Count * (ChoiceHeight + ChoiceGap);
+        if (view.Note != null) top += NoteHeight + ChoiceGap;
         return UiRect.FromTopLeft(new Vector2(TabsLeft(screen), top), new Vector2(WellWidth(screen), BodyBottom(screen) - top));
     }
 
@@ -238,13 +249,17 @@ public static class CharacterLayout
             new Vector2(pitch - TileGap, RowHeight - TileGap));
     }
 
-    /// <summary>The part of a tile its character is drawn in, over its name.</summary>
-    public static UiRect TileFigure(UiRect tile)
+    /// <summary>The part of a tile its character is drawn in, over its name and, for a scar, under the name of its place.</summary>
+    public static UiRect TileFigure(UiRect tile, bool hasCaption)
     {
         const float rim = 2f * Bevel.PixelSize;
-        return UiRect.FromTopLeft(new Vector2(tile.Left + rim, tile.Top + rim),
-            new Vector2(tile.Size.X - 2f * rim, tile.Size.Y - TileLabelHeight - rim));
+        var top = hasCaption ? TileCaptionHeight : rim;
+        return UiRect.FromTopLeft(new Vector2(tile.Left + rim, tile.Top + top),
+            new Vector2(tile.Size.X - 2f * rim, tile.Size.Y - TileLabelHeight - top));
     }
+
+    /// <summary>The middle of the line at the top of a scar's tile that names its place.</summary>
+    public static Vector2 TileCaption(UiRect tile) => new(tile.Center.X, tile.Top + TileCaptionHeight * 0.5f + 1f);
 
     /// <summary>The center of a tile's name.</summary>
     public static Vector2 TileLabel(UiRect tile) => new(tile.Center.X, tile.Bottom - TileLabelHeight * 0.5f - 1f);
@@ -275,7 +290,7 @@ public static class CharacterLayout
             if (Tab(category, screen).Contains(point)) return new(CharacterHitKind.Category, (int)category);
 
         if (PickerCard(screen).Contains(point)) return CardHitAt(point, screen, view);
-        var choices = CharacterChoices.Of(view.Category, view.Draft);
+        var choices = view.Choices;
         for (var row = 0; row < choices.Count; row++)
         for (var i = 0; i < choices[row].Labels.Length; i++)
             if (choices[row].IsOpen && Choice(choices[row], row, i, screen).Contains(point)) return new(choices[row].Kind, i);
@@ -291,6 +306,7 @@ public static class CharacterLayout
 
     private static CharacterHit CardHitAt(Vector2 point, Vector2 screen, CharacterView view)
     {
+        if (view.Category == CharacterCategory.Scars && ClearButton(screen).Contains(point)) return new(CharacterHitKind.ClearScars);
         if (Picker(view, screen) is not { } picker) return new(CharacterHitKind.None);
         for (var i = 0; i < 2 && view.Parts.AreTwo; i++)
             if (PartTab(i, screen).Contains(point)) return new(CharacterHitKind.Part, i);

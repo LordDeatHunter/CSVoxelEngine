@@ -10,6 +10,7 @@ public enum CharacterCategory
     Nose,
     Mouth,
     Ears,
+    Scars,
     Eyewear,
     Shirt,
     Waist,

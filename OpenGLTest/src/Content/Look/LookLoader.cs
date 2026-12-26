@@ -100,7 +100,7 @@ internal static class LookLoader
         return HexColor.TryParse(hex, out var color) ? color : throw new InvalidOperationException($"'{path}': '{hex}' is no color.");
     }
 
-    private static LookImage ReadImage(string path)
+    internal static LookImage ReadImage(string path)
     {
         using var stream = File.OpenRead(path);
         var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
