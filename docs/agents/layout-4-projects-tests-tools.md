@@ -95,7 +95,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   temp asset root with N extra stone copies, so ids pass 255), TestInventory (a pre-stocked Inventory),
                                #   DropListExtensions (a drop list read as the items in its piles), RecordingArcanaOutlet (what the arcana works drop),
                                #   TestProcessQos (opts the test process out of Windows' background throttling, which starved chunk generation),
-                               #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
+                               #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, FlatMap (5x5 flat chunk columns for a fight), LodTestRegions (recorded far-LOD columns), StampedTree,
                                #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, StillMob, TestGardens (real and made-up Lost Gardens), SkyZoneFinder (sky zones under the seed),
                                #   the stand-and-trade combat model: Kit (a worn kit and weapon), Foe (a mob's health, hit
                                #   and pace) and CombatModel (hits to die, blows to kill, the edge between them),
@@ -182,7 +182,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   summons, curse, stagger, mask phase, scaling and boss bar
     TowerMobs/                 # the skeleton's contract, bow band and line of sight, melee, undead, the ambient rattle's timer and range gate; the
                                #   Skeleton King's contract, leash, shockwave and volley fan, its brain's phases and choices
-    Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path
+    Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path, that it never idles
+                               #   (SandwormNeverIdlesTests), that a swing lands where it is aimed (SandwormSwingTests), its later moves
+                               #   (SandwormSetPiecesTests), its living body and its death (SandwormShowTests)
     Hazards/                   # what stands fire, what water hurts, the way round harm (mirrors src/Entities/Hazards);
                                #   HazardSteeringCostProbe prints what that costs
     Slimes/                    # slime sizes, hops, knockback, split and merge (mirrors src/Entities/Slimes)
@@ -287,7 +289,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (TowerCollapseEffectsTests)
     LavaStirs/                 # a lava stir's weight, the store that ages the ones left behind, the packing and the
                                #   array size both shader stages declare (LavaStirTests)
-    Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write
+    Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write; a running mound
   Player/                      # camera, physics, water phases and swimming, health and fall tracking, suffocation (SuffocationTests),
                                #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the glider and the
                                #   server's check of it (GlideTests), the saved-player restore,

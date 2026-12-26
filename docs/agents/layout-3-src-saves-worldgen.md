@@ -324,6 +324,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   slam impact, the sky-band ring spawn on island tops (tier-scaled packs, big-zone golems)
       SandwormGround.cs        # what the worm reads of the ground: the surface height, sand or not, desert or not
       SandwormManager.cs       # the sandworm boss: one at a time, summoned (by a dragonfly wing), hunts, bites, loot, retreat; client mirrors
+      SandwormQuicksand.cs     # GL-free: the pools its globs left: age, slow whoever stands in one; a client's copy
+      ScarabBrood.cs           # the giant scarabs it called: when more may come, and dismissing them with the worm
       SlimeManager.cs          # slimes: hop AI tick, contact damage, loot, ring spawning (surface, and caves but the magma deep)
       Dens/                    # the living spider dens (see "Spider dens")
         TempWebs.cs            # the webshot bow's temporary webs: strung round a hit, cleared on time, slowing mobs, the
