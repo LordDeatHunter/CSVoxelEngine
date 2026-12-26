@@ -216,7 +216,8 @@ def shorts():
 
 
 def waistband(model, cord=False, low=11.96, high=12.95):
-    """A gathered elastic waist close round the hips, under every shirt. Its cord hangs out below their hems."""
+    """A gathered elastic waist close round the hips, under every shirt. The ends of its cord hang out
+    below their hems and go with the thighs, as a long top's flaps over them do."""
     model.part("Torso", HIPS)
 
     def gathers(x, y, w, h):
@@ -225,8 +226,8 @@ def waistband(model, cord=False, low=11.96, high=12.95):
               {"side": gathers, "up": lambda x, y, w, h: 5, "down": lambda x, y, w, h: 0.6})
     if not cord:
         return
-    for x, bottom in ((-0.75, 10.0), (0.35, 10.5)):
-        model.box("Torso", (x, bottom, -2.15), (x + 0.4, 11.7, -1.85),
+    for side, x, bottom in (("L", -0.75, 10.0), ("R", 0.35, 10.5)):
+        model.box("Thigh" + side, (x, bottom, -2.15), (x + 0.4, 11.7, -1.85),
                   {"all": lambda i, j, w, h: accent(3 if j >= h - 2 or i else 5)}, skip=("south",))
 
 
