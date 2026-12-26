@@ -847,6 +847,11 @@ the placeholders back (`--check` compares).
 
 - [ ] **Tamed animal map icon** — `map/tamed.png` (32x32, a rose paw print, 5 colors) from
   `tools/generate-tamed-map-icon.py`. Drawn at half size, so keep it bold; then delete the generator.
+- [ ] **Waypoint, death and spawn icons** — `map/waypoint.png` (32x32, a map pin in five grays, tinted with the waypoint's
+  color, so keep it gray), `map/death.png` (a red skull) and `map/spawn.png` (a house with a light-blue roof, the compass's
+  mark of the world spawn), drawn from 16 to 24 pixels; from `tools/generate-waypoint-icons.py`.
+- [ ] **Icon button glyphs** — `icons/pencil.png` (rename), `icons/cross.png` (delete) and `icons/share.png` (share in the
+  chat), 32x32, flat white since the UI tints them; from the same `tools/generate-waypoint-icons.py`.
 - [ ] **Quest book nodes** — `quest_node_circle.png` (a non-root quest's frame) and `quest_node_hex.png` (a root's, a
   pointy-top hexagon), 64x64: a dark fill inside a light rim, near gray, since `QuestBookRenderer` tints them by state
   (open, complete, hovered, the gold selection ring). Keep the item icon's room in the middle (about the inner 60%).

@@ -115,10 +115,10 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
             Begin(waystoneView.RenameField, field.Center, field.Size, position);
             return;
         }
-        var box = WaystoneLayout.SearchBox(screen);
+        var box = WaystoneLayout.ListLayout(screen).SearchBox;
         if (waystoneView.Page != WaystonePage.List || !box.Contains(point)) return;
-        waystoneView.SearchFocused = true;
-        Begin(waystoneView.Search.Text, box.Center, box.Size, position);
+        waystoneView.Listing.SearchFocused = true;
+        Begin(waystoneView.Listing.Search.Text, box.Center, box.Size, position);
     }
 
     /// <summary>Every frame: while the button stays down after a press on a field, the selection follows the pointer.</summary>

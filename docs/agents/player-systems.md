@@ -812,14 +812,17 @@ faces the way into the dungeon.
 `RightClickOutcome.Waystone`) reaches `App/WaystoneInput`, which discovers it (`World.DiscoverWaystoneFor`) and opens the
 GL-free `WaystoneView` (`UI/Waystone/`, drawn by `WaystoneRenderer` in `UiPasses.RenderUI`, geometry and hit-tests in
 `WaystoneLayout`): a waystone new to the player shows the **discovery popup** ("{name} has been discovered", CONFIRM, and
-RENAME only for its first discoverer), RENAME opens the **rename dialog** (a `TextFieldState` capped at
+a pencil button, tooltip "Rename", only for its first discoverer), the pencil opens the **rename dialog** (a `TextFieldState` capped at
 `WaystoneNames.MaxLength`, Enter or RENAME saves through `World.RenameWaystoneFor`, Escape or CANCEL steps back to the page it
-was opened from: the teleport list has the same RENAME at the end of its title row),
+was opened from: the teleport list has the same pencil at the end of its title row),
 and CONFIRM, or any later visit, shows the **teleport list**: the player's discovered waystones (`WaystoneRows.Build`: the
 current one first and not selectable, then the standing ones nearest first, the lost ones last and greyed), each with its
 realm tag (`WaystoneRealms.Classify`: hell under `HellTopY`, sky from `SkyIslandBottomY`, between them underground when it lies
 `UndergroundDepthBlocks` under its column's surface from `ChunkManager.ColumnSource`) and its distance, a search field filtering
-by name, a scroll list and a footer with the mana requirement (`WaystoneText.ManaLine`, red when unmet). The cursor is free and
+by name, a scroll list and a footer with the mana requirement (`WaystoneText.ManaLine`, red when unmet). The searched list is
+shared with the map's waypoint list: `SearchListLayout` (geometry and hit-test), `SearchListState` (query, focus, scroll, the
+name filter) and `SearchListRenderer`; the pencil is an `IconButtonRenderer` button (`ButtonIcon`, flat one-color glyphs under
+`assets/textures/ui/icons/`, with a tooltip). The cursor is free and
 the look frozen while it is up; E (when no field has focus) or Escape close it, and so do the pause menu, the death screen, a
 world switch and leaving the waystone's reach or its block (`WaystoneTeleport.IsAtWaystone`, checked every frame). A row click
 runs `World.TeleportViaWaystone`: `WaystoneTeleport.TryPay` (the pure rule: not the current waystone, discovered, a registry row

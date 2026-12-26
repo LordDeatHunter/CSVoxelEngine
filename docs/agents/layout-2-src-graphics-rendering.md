@@ -1079,6 +1079,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   to 0 right after; Ui.LiquidBars
           InputFieldRenderer.cs # the one-line text field (sunken bevel, body font, placeholder, selection, blinking caret,
                                 #   scrolled to the caret) and its caret hit-test; Ui.InputFields
+          IconButtonRenderer.cs # small square buttons with a flat glyph (ButtonIcon) and a tooltip; Ui.IconButtons
+          SearchListRenderer.cs # a searched, scrolled list (search field, well, clipped rows drawn by the page); Ui.SearchLists
           TextBlockRenderer.cs # wrapped text fitted to a box by TextBlock's rule (wrap, shrink, cut last), cached; Ui.TextBlocks
           FontScope.cs         # what UIRenderer.UseFont returns: disposing it puts the previous font back
         Climate/               # the climate's overlays (namespace VoxelEngine.Rendering.Overlays.Climate)

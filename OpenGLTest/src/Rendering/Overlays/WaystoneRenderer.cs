@@ -1,6 +1,5 @@
 using System;
 using System.Numerics;
-using Silk.NET.OpenGL;
 using VoxelEngine.Data;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.UI;
@@ -11,8 +10,8 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
-/// The waystone screen: the discovery popup ("{name} has been discovered", CONFIRM and, for the first discoverer,
-/// RENAME), the rename dialog (the name field, RENAME and CANCEL) and the teleport list panel (the current waystone's
+/// The waystone screen: the discovery popup ("{name} has been discovered", CONFIRM and, for the first discoverer, the
+/// rename pencil), the rename dialog (the name field, RENAME and CANCEL) and the teleport list panel (the current waystone's
 /// name, the search field, the scrolled rows with name, realm tag and distance, lost rows dimmed, the current one marked
 /// and a footer with the mana requirement in green or red). Every rectangle comes from <see cref="WaystoneLayout"/>,
 /// which the clicks read too. Draws through the <see cref="UIRenderer"/> primitives. Render thread only.
@@ -29,14 +28,9 @@ internal sealed class WaystoneRenderer
     private static readonly Rgba SkyColor = new(150, 205, 255);
     private static readonly Rgba RowFill = new(255, 255, 255, 8);
 
-    private readonly GL _gl;
     private readonly UIRenderer _ui;
 
-    internal WaystoneRenderer(GL gl, UIRenderer ui)
-    {
-        _gl = gl;
-        _ui = ui;
-    }
+    internal WaystoneRenderer(UIRenderer ui) => _ui = ui;
 
     /// <summary>Draws the page <paramref name="view"/> has up; <paramref name="time"/> blinks the caret.</summary>
     internal void Draw(WaystoneView view, float time)
@@ -53,6 +47,7 @@ internal sealed class WaystoneRenderer
                 DrawList(view, time);
                 break;
         }
+        _ui.IconButtons.DrawTooltip(time);
     }
 
     private void DrawPopup(WaystoneView view)
@@ -67,7 +62,7 @@ internal sealed class WaystoneRenderer
                 Rgba.White);
         _ui.DrawButton(WaystoneLayout.ConfirmButton(canvas, view.CanRename), "CONFIRM", true, ReadyGreen);
         if (view.CanRename)
-            _ui.DrawButton(WaystoneLayout.RenameButton(canvas), "RENAME", true, AccentAmber);
+            _ui.IconButtons.Draw(WaystoneLayout.RenameButton(canvas), ButtonIcon.Pencil, Paint, WaystoneText.RenameTip);
     }
 
     private void DrawRename(WaystoneView view, float time)
@@ -90,51 +85,22 @@ internal sealed class WaystoneRenderer
     private void DrawList(WaystoneView view, float time)
     {
         var canvas = _ui.ScreenSize;
-        _ui.DrawPanelFrame(WaystoneLayout.Panel(canvas));
+        var layout = WaystoneLayout.ListLayout(canvas);
+        _ui.DrawPanelFrame(layout.Panel);
 
         var title = WaystoneLayout.Title(canvas, view.CanRename);
         var name = _ui.FitLine(view.Name, _ui.HeadScale, title.Size.X);
         _ui.DrawTextCenteredY(name.Text, title.Left, title.Center.Y, name.Scale, AccentAmber);
         if (view.CanRename)
-            _ui.DrawButton(WaystoneLayout.ListRenameButton(canvas), "RENAME", true, AccentAmber);
+            _ui.IconButtons.Draw(WaystoneLayout.ListRenameButton(canvas), ButtonIcon.Pencil, Paint, WaystoneText.RenameTip);
 
-        var search = WaystoneLayout.SearchBox(canvas);
-        _ui.DrawInputField(search.Center, search.Size, view.Search.Text, view.SearchFocused, WaystoneText.SearchPlaceholder,
-            time);
+        var rows = view.LastRows;
+        _ui.SearchLists.Draw(layout, view.Listing, WaystoneText.SearchPlaceholder, WaystoneText.NoneFound, rows.Count, time,
+            (i, row) => DrawRow(row, rows[i], view.Hover, layout.List));
 
         using var _ = _ui.UseFont(UiFont.Body);
-        var footer = WaystoneLayout.Footer(canvas);
         var (mana, met) = WaystoneText.ManaLine(view.Mana.Free, view.Mana.MoreThanHalf);
-        _ui.TextBlocks.Draw(mana, footer, _ui.CountScale, met ? ReadyGreen : DangerRed, TextAlign.Center, middle: true);
-
-        var list = WaystoneLayout.List(canvas);
-        _ui.Bevel.Inset(list);
-        var rows = view.LastRows;
-        if (rows.Count == 0)
-        {
-            var empty = view.Search.IsEmpty ? WaystoneText.NoneFound : WaystoneText.NothingMatches;
-            _ui.TextBlocks.Draw(empty, list, _ui.CountScale, TextDim, TextAlign.Center, middle: true);
-            return;
-        }
-
-        var offset = WaystoneLayout.ClampedOffset(view.ScrollOffset, rows.Count, canvas);
-        var (first, end) = ScrollList.VisibleRange(offset, WaystoneLayout.RowHeight, rows.Count, list.Size.Y);
-
-        // The pass's depth clear must happen before the scissor goes on (a clear honors it)
-        _ui.EnsureDepthCleared();
-        var (sx, sy, sw, sh) = UiCanvas.ScissorRect(new Vector2(list.Left, list.Top) + _ui.OverlayOffset, list.Size,
-            _ui.Scale, _ui.WindowSize, _ui.FramebufferSize);
-        _gl.Enable(EnableCap.ScissorTest);
-        _gl.Scissor(sx, sy, (uint)sw, (uint)sh);
-        try
-        {
-            for (var i = first; i < end; i++)
-                DrawRow(WaystoneLayout.RowRect(i, canvas, offset), rows[i], view.Hover, list);
-        }
-        finally
-        {
-            _gl.Disable(EnableCap.ScissorTest);
-        }
+        _ui.TextBlocks.Draw(mana, layout.Footer, _ui.CountScale, met ? ReadyGreen : DangerRed, TextAlign.Center, middle: true);
     }
 
     private void DrawRow(UiRect row, in WaystoneRow waystone, Vector2? hover, UiRect list)
