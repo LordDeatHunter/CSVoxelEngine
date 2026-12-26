@@ -632,7 +632,7 @@ internal sealed class ClientMirror
             if (entry.Kind == NetEntityKind.SandwormSegment)
                 worm.Chain.Set(entry.Ammo, entry.Position);
             else
-                worm.MirrorTarget(entry.Position, Math.Clamp(entry.Health / 1000f, 0f, 1f));
+                worm.MirrorTarget(entry.Position, entry.Yaw, Math.Clamp(entry.Health / 1000f, 0f, 1f));
         }
     }
 

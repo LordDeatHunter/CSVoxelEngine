@@ -95,6 +95,19 @@ public sealed class SandwormChain
         if (index >= 1 && index < _points.Length) _points[index] = center;
     }
 
+    /// <summary>Lets the segments from 1 to <paramref name="last"/> that hang over the sand fall by up to
+    /// <paramref name="drop"/> blocks toward it (<see cref="SandwormPosture.RestOn"/>, <paramref name="ground"/> the sand's
+    /// height under each), every link kept at its length. One under the sand stays there.</summary>
+    public void Settle(ReadOnlySpan<float> ground, float drop, int last)
+    {
+        for (var i = 1; i <= last; i++)
+        {
+            var rest = SandwormPosture.RestOn(ground[i], i);
+            if (_points[i].Y > rest) _points[i].Y = MathF.Max(rest, _points[i].Y - drop);
+        }
+        Follow(_points[0]);
+    }
+
     private static float[] BuildLinks()
     {
         var links = new float[SandwormConfig.SegmentCount];

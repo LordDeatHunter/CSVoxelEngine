@@ -33,6 +33,11 @@ public static class SandwormConfig
     /// <summary>Draw scale of the tail.</summary>
     public const float TailScale = 0.6f;
 
+    /// <summary>How fast a stretch of body hanging in the air falls to the sand once the head no longer carries it, in
+    /// blocks per second, and how high its center rests there, as a share of its radius.</summary>
+    public const float SettleSpeed = 14f;
+    public const float RestShare = 0.35f;
+
     // --- Brain: the thump, the dig and its telegraph ---
 
     /// <summary>How long the summon's thumping lasts before the worm starts digging.</summary>
@@ -76,10 +81,22 @@ public static class SandwormConfig
     /// <summary>Seconds with no target before the worm gives up and burrows away.</summary>
     public const float RetreatAfterSeconds = 6f;
 
+    /// <summary>With no target the worm circles where it last knew one, this far out and this fast, until it gives
+    /// up.</summary>
+    public const float ProwlRadiusBlocks = 8f;
+    public const float ProwlSpeed = 9f;
+
+    /// <summary>The longest a retreating worm sinks before it is gone, whatever of it is still above the sand.</summary>
+    public const float RetreatMaxSeconds = 6f;
+
+    /// <summary>Seconds of travel between two set pieces that keep the head in place, so they never add up to a worm that
+    /// seems stuck.</summary>
+    public const float RoamBetweenStandsSeconds = 1.5f;
+
     // --- Brain: breach and air ---
 
-    /// <summary>Upward speed of the head as it breaches.</summary>
-    public const float BreachUpSpeed = 30f;
+    /// <summary>How high over the sand a breach carries the head; the leap is as hard as the head's depth asks.</summary>
+    public const float BreachRiseBlocks = 11f;
 
     /// <summary>Height above the sand at which a breach ends and the head is airborne.</summary>
     public const float BreachClearBlocks = 2f;
@@ -222,9 +239,9 @@ public static class SandwormConfig
     public const float SpitSpreadDegrees = 10f;
 
     /// <summary>The sand ridge (CB-9): from a dig at a target RidgeMinRange..RidgeMaxRange off, once per
-    /// dig at RidgeChance, the burrowed worm stops and drives a ridge of sand along the line to where the target is going
-    /// (SandRidge): RidgeLengthBlocks long at RidgeSpeed, a point every RidgeStepBlocks erupting RidgeDelaySeconds after
-    /// the front marks it; an eruption throws every target within RidgeRadius up for RidgeDamage. Its cooldown falls from
+    /// dig at RidgeChance, the burrowed worm drives a ridge of sand along the line to where the target is going and swims
+    /// under its front (SandRidge): RidgeLengthBlocks long at RidgeSpeed, a point every RidgeStepBlocks erupting
+    /// RidgeDelaySeconds after the front marks it; an eruption throws every target within RidgeRadius up for RidgeDamage. Its cooldown falls from
     /// RidgeCooldownSeconds to RidgeCooldownMinSeconds with the worm's fury.</summary>
     public const float RidgeMinRange = 6f;
     public const float RidgeMaxRange = 18f;
@@ -241,11 +258,12 @@ public static class SandwormConfig
     public const float RidgeCooldownMinSeconds = 6f;
 
     /// <summary>The tail slam (CB-13): when a dash ends or a dive goes back under with a target within
-    /// TailSlamReachBlocks of the tail segment, the worm holds still while its tail rises over where the target stood
+    /// TailSlamReachBlocks of the tail segment (checked TailSlamPrimeSeconds long), the worm holds still while its tail rises over where the target stood
     /// (the sand churns there) for TailSlamWindupSeconds, then brings it down: every target within TailSlamRadius (and
     /// TailSlamHeight over the sand) takes TailSlamDamage as a heavy blow, which only a raised shield turns, and is thrown
     /// TailSlamKnockback back. The worm digs on TailSlamRecoverSeconds later.</summary>
     public const float TailSlamReachBlocks = 7f;
+    public const float TailSlamPrimeSeconds = 0.25f;
     public const float TailSlamWindupSeconds = 0.9f;
     public const float TailSlamRecoverSeconds = 0.5f;
     public const float TailSlamRadius = 2.4f;
@@ -255,8 +273,8 @@ public static class SandwormConfig
 
     /// <summary>The encircle (CB-13, enraged only): from a dig at a target RingMinRange..RingMaxRange
     /// off and off its cooldown, the worm circles the target under the sand CircleRadiusBlocks out for CircleSeconds at
-    /// CircleTurnsPerSecond, then stops facing where the ring leaves its gap: a ring of eruptions (SandRing) closes in
-    /// on where the target stood, RingSteps rings from RingStartRadius down to RingEndRadius, one every RingStepSeconds,
+    /// CircleTurnsPerSecond, and goes on round while a ring of eruptions (SandRing) closes in on where the target stood,
+    /// RingSteps rings from RingStartRadius down to RingEndRadius, one every RingStepSeconds,
     /// RingPoints round each less a gap of RingGapDegrees; each point erupts RingDelaySeconds after its ring is marked
     /// and throws every target within RingRadius up for RingDamage, once a ring. Its cooldown falls from
     /// RingCooldownSeconds to RingCooldownMinSeconds with the worm's fury.</summary>

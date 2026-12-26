@@ -167,9 +167,10 @@ public enum NetEntityKind : byte
 /// head velocity a client dead-reckons along) whose <see cref="Ammo"/> is its phase (<c>SandwormPhase</c>); each body
 /// segment follows as a <see cref="NetEntityKind.SandwormSegment"/> entry with the worm's id, <see cref="Position"/> its
 /// center and <see cref="Ammo"/> its chain index (from 1), so every client draws the server's body and drags it on after
-/// the head between snapshots. While it digs toward a surfacing point a
+/// the head between snapshots. While it digs toward a surfacing point, and through every set piece, a
 /// <see cref="NetEntityKind.SandwormTarget"/> entry with the worm's id follows its head: <see cref="Position"/> the
-/// point and <see cref="Health"/> how near it is in thousandths (the sand telegraph).
+/// point, <see cref="Yaw"/> the yaw a set piece is laid out by (a ridge's line, a ring's gap) and <see cref="Health"/> how
+/// near the blow is in thousandths (the sand telegraph).
 /// A garden boss puts its state in <see cref="ItemId"/> (<c>GardenBoss.PackNet</c>) and each of its live ground marks
 /// follows it as a <see cref="NetEntityKind.GardenMark"/> entry with its id (<see cref="NetGardenMark"/>); the Old Bloom,
 /// rooted for life, puts its three hearts' health in <see cref="Velocity"/> (<c>GardenBoss.NetVector</c>).

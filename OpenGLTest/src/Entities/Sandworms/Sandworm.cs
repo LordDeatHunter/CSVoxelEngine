@@ -22,19 +22,8 @@ public sealed class Sandworm : Mob
     private readonly bool[] _visible = new bool[SandwormConfig.SegmentCount];
     private float _contactCooldown;
 
-    // A client mirror never runs the brain: it replays what the server sends (the phase, the head velocity it
-    // dead-reckons along and the point the worm is about to surface at) and drags its own chain after the head
-    private bool _mirror;
-    private SandwormPhase _mirrorPhase = SandwormPhase.Thump;
-    private float _mirrorPhaseSeconds;
-    private Vector3 _mirrorVelocity;
-    private Vector3 _mirrorSurface;
-    private float _mirrorTelegraph;
-    private SandRidge? _mirrorRidge;
-    private SandRing? _mirrorRing;
-    private bool _mirrorSlamLanded;
-    private readonly List<Vector3> _mirrorSandMarks = [];
-    private readonly List<Vector3> _mirrorSandBursts = [];
+    // A client's copy never runs the brain: it replays what the server sends; null in the authoritative world
+    private SandwormMirror? _mirror;
 
     /// <param name="type">The sandworm entity type.</param>
     /// <param name="head">The head's starting center (under the sand for a fresh worm).</param>
@@ -57,53 +46,50 @@ public sealed class Sandworm : Mob
     public Vector3? LastDeflect { get; set; }
 
     /// <summary>The current phase (the server's, on a client mirror).</summary>
-    public SandwormPhase Phase => _mirror ? _mirrorPhase : Brain.Phase;
+    public SandwormPhase Phase => _mirror?.Phase ?? Brain.Phase;
 
     /// <summary>Seconds spent in the current phase.</summary>
-    public float PhaseSeconds => _mirror ? _mirrorPhaseSeconds : Brain.PhaseSeconds;
+    public float PhaseSeconds => _mirror?.PhaseSeconds ?? Brain.PhaseSeconds;
 
     /// <summary>How close the worm is to surfacing, 0..1: what the sand telegraph reads.</summary>
-    public float Telegraph => _mirror ? _mirrorTelegraph : Brain.Telegraph;
+    public float Telegraph => _mirror?.Telegraph ?? Brain.Telegraph;
 
-    /// <summary>Where the worm is heading to surface, while digging.</summary>
-    public Vector3 SurfacePoint => _mirror ? _mirrorSurface : Brain.SurfacePoint;
+    /// <summary>Where the worm is heading to surface while digging, or the point its set piece is laid out
+    /// from.</summary>
+    public Vector3 SurfacePoint => _mirror?.SurfacePoint ?? Brain.SurfacePoint;
+
+    /// <summary>The yaw its set piece is laid out by (<see cref="SandwormBrain.SurfaceYaw"/>).</summary>
+    public float SurfaceYaw => _mirror?.SurfaceYaw ?? Brain.SurfaceYaw;
 
     /// <summary>The sand points marked this step for an eruption to come (the brain's, or a mirror's own ridge's, ring's
     /// and tail slam's), for the looks.</summary>
-    public IReadOnlyList<Vector3> SandMarks => _mirror ? _mirrorSandMarks : Brain.SandMarks;
+    public IReadOnlyList<Vector3> SandMarks => _mirror?.Marks ?? Brain.SandMarks;
 
     /// <summary>The sand points that erupted this step (the brain's, or a mirror's own), for the looks.</summary>
-    public IReadOnlyList<Vector3> SandBursts => _mirror ? _mirrorSandBursts : Brain.SandBursts;
+    public IReadOnlyList<Vector3> SandBursts => _mirror?.Bursts ?? Brain.SandBursts;
 
     /// <summary>Whether the server sends this worm's surfacing point (<see cref="SurfacePoint"/>) to its clients: while
-    /// it digs toward one, and through a tail slam (where the tail comes down), a circle and a ring (their center).</summary>
+    /// it digs toward one, and through every set piece laid out from one (a ridge's start, where a tail slam comes down, the
+    /// center of a circle and a ring).</summary>
     public bool SendsSurfacePoint =>
-        Phase is SandwormPhase.TailSlam or SandwormPhase.Circle or SandwormPhase.Ring
+        Phase is SandwormPhase.Ridge or SandwormPhase.TailSlam or SandwormPhase.Circle or SandwormPhase.Ring
         || (Phase == SandwormPhase.Dig && Telegraph > 0f);
 
     /// <summary>Whether this worm is a client's display-only copy of the server's.</summary>
-    public bool IsMirror => _mirror;
+    public bool IsMirror => _mirror != null;
 
     /// <summary>Makes this worm a client mirror: its phase and target come from the server, never its brain.</summary>
-    internal void MarkMirror() => _mirror = true;
+    internal void MarkMirror() => _mirror = new SandwormMirror();
 
     /// <summary>A mirror takes the server's phase (a change restarts the phase clock).</summary>
-    internal void MirrorPhase(SandwormPhase phase)
-    {
-        if (phase == _mirrorPhase) return;
-        _mirrorPhase = phase;
-        _mirrorPhaseSeconds = 0f;
-    }
+    internal void MirrorPhase(SandwormPhase phase) => _mirror?.TakePhase(phase);
 
-    /// <summary>A mirror takes the point the server says the worm will surface at, and how near it is (0..1).</summary>
-    internal void MirrorTarget(Vector3 point, float telegraph)
-    {
-        _mirrorSurface = point;
-        _mirrorTelegraph = telegraph;
-    }
+    /// <summary>A mirror takes the point the server says the worm will surface at (or lays its set piece out from), that
+    /// set piece's yaw, and how near the blow is (0..1).</summary>
+    internal void MirrorTarget(Vector3 point, float yaw, float telegraph) => _mirror?.TakeTarget(point, yaw, telegraph);
 
-    /// <summary>A mirror forgets the surfacing point (the server sends one only while the worm digs toward it).</summary>
-    internal void ClearMirrorTarget() => _mirrorTelegraph = 0f;
+    /// <summary>A mirror forgets how near the blow is (the server sends a point only while there is one).</summary>
+    internal void ClearMirrorTarget() => _mirror?.ClearTarget();
 
     /// <inheritdoc />
     public override float BodyHalfExtent => SandwormConfig.HeadRadiusBlocks;
@@ -118,14 +104,14 @@ public sealed class Sandworm : Mob
     public override float DeathSeconds => SandwormConfig.DeathSeconds;
 
     /// <inheritdoc />
-    public override Vector3 Velocity => _mirror ? _mirrorVelocity : Brain.Velocity;
+    public override Vector3 Velocity => _mirror?.Velocity ?? Brain.Velocity;
 
     /// <inheritdoc />
     protected override void SetVelocity(Vector3 velocity)
     {
         // The brain owns the head's motion; a restore only puts back health and facing, and a mirror
         // keeps the velocity the server sent
-        if (_mirror) _mirrorVelocity = velocity;
+        if (_mirror != null) _mirror.Velocity = velocity;
     }
 
     /// <summary>A boss is never knocked about by a blow.</summary>
@@ -191,10 +177,10 @@ public sealed class Sandworm : Mob
             Brain.Update(deltaTime, new SandwormSenses(Position, target, surface, onSand, targetVelocity, Chain[Chain.Count - 1]));
             Position += Brain.Velocity * deltaTime;
             Facing = Brain.Heading;
-            Chain.Follow(Position);
+            PoseBody(groundAt, deltaTime);
         }
 
-        RefreshExposure(groundAt);
+        RefreshExposure();
     }
 
     /// <summary>
@@ -205,59 +191,22 @@ public sealed class Sandworm : Mob
     public void AnimateMirrorFrame(float deltaTime, Func<float, float, (float SurfaceY, bool OnSand)> groundAt)
     {
         AnimateMirror(deltaTime);
-        var before = _mirrorPhaseSeconds;
-        _mirrorPhaseSeconds += deltaTime;
-        _mirrorSandMarks.Clear();
-        _mirrorSandBursts.Clear();
-        if (!IsDying)
+        if (!IsDying && _mirror != null)
         {
-            Position += _mirrorVelocity * deltaTime;
-            Chain.Follow(Position);
-            ReplayRidge(deltaTime, groundAt);
-            ReplayRing(deltaTime);
-            ReplayTailSlam(before);
+            Position += _mirror.Velocity * deltaTime;
+            _mirror.Step(deltaTime);
+            PoseBody(groundAt, deltaTime);
         }
 
-        RefreshExposure(groundAt);
+        RefreshExposure();
     }
 
-    // A ridge runs from where the head is, along its heading, the moment the server says one started
-    private void ReplayRidge(float deltaTime, Func<float, float, (float SurfaceY, bool OnSand)> groundAt)
+    // The chain dragged after the head, then whatever the phase makes of the body
+    private void PoseBody(Func<float, float, (float SurfaceY, bool OnSand)> groundAt, float deltaTime)
     {
-        if (_mirrorPhase != SandwormPhase.Ridge)
-        {
-            _mirrorRidge = null;
-            return;
-        }
-        _mirrorRidge ??= new SandRidge(new Vector3(Position.X, groundAt(Position.X, Position.Z).SurfaceY, Position.Z),
-            new Vector3(MathF.Sin(Facing), 0f, MathF.Cos(Facing)));
-        _mirrorRidge.Tick(deltaTime, _mirrorSandMarks, _mirrorSandBursts);
-    }
-
-    // A ring closes on the center the server sends, its gap facing the worm's heading, the moment the server says it began
-    private void ReplayRing(float deltaTime)
-    {
-        if (_mirrorPhase != SandwormPhase.Ring)
-        {
-            _mirrorRing = null;
-            return;
-        }
-        _mirrorRing ??= new SandRing(_mirrorSurface, Facing);
-        _mirrorRing.Tick(deltaTime, _mirrorSandMarks, _mirrorSandBursts);
-    }
-
-    // A tail slam marks the point the server sends as it begins and erupts there when its windup runs out
-    private void ReplayTailSlam(float before)
-    {
-        if (_mirrorPhase != SandwormPhase.TailSlam) return;
-        if (before <= 0f)
-        {
-            _mirrorSlamLanded = false;
-            _mirrorSandMarks.Add(_mirrorSurface);
-        }
-        if (_mirrorSlamLanded || _mirrorPhaseSeconds < SandwormConfig.TailSlamWindupSeconds) return;
-        _mirrorSlamLanded = true;
-        _mirrorSandBursts.Add(_mirrorSurface);
+        Chain.Follow(Position);
+        for (var i = 0; i < Chain.Count; i++) _ground[i] = groundAt(Chain[i].X, Chain[i].Z).SurfaceY;
+        SandwormPosture.Shape(Chain, Phase, _ground, deltaTime);
     }
 
     /// <summary>
@@ -350,13 +299,12 @@ public sealed class Sandworm : Mob
         return best;
     }
 
-    private void RefreshExposure(Func<float, float, (float SurfaceY, bool OnSand)> groundAt)
+    private void RefreshExposure()
     {
         for (var i = 0; i < Chain.Count; i++)
         {
             var center = Chain[i];
-            var surface = groundAt(center.X, center.Z).SurfaceY;
-            _ground[i] = surface;
+            var surface = _ground[i];
             // At least a quarter of the segment above the sand
             _exposed[i] = center.Y >= surface - SegmentHalfExtent(i) * 0.5f;
             _visible[i] = center.Y + SegmentHalfExtent(i) > surface;

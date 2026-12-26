@@ -762,8 +762,11 @@ public static class NetFraming
     /// leave it on the floor.
     /// 209: the forest ent, <see cref="NetEntityKind.ForestEnt"/>, in the entity list, its ground marks as
     /// <see cref="NetGardenMark"/> entries; an older client would not know the kind and show nothing where one
-    /// stands.</summary>
-    public const int ProtocolVersion = 209;
+    /// stands.
+    /// 210: a <see cref="NetEntityKind.SandwormTarget"/> entry carries the yaw its worm's set piece is laid out by (a ridge's
+    /// line, a ring's gap) and comes with a ridge too; an older client would lay both out by the head's own
+    /// heading.</summary>
+    public const int ProtocolVersion = 210;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

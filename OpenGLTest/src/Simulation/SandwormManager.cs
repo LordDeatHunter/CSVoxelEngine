@@ -202,30 +202,18 @@ public sealed class SandwormManager : IMobPopulation
     private void BillEruptions(Sandworm worm, IReadOnlyList<IMobTarget> targets)
     {
         var bursts = worm.Brain.SandBursts;
-        if (bursts.Count == 0) return;
-        if (worm.Brain.Ridge is { } ridge)
-            BillEruptions(worm, targets, ridge, SandwormConfig.RidgeRadius, SandwormConfig.RidgeHeight,
-                SandwormConfig.RidgeDamage, SandwormConfig.RidgeLift);
-        else if (worm.Brain.Ring is { } ring)
-            BillEruptions(worm, targets, ring, SandwormConfig.RingRadius, SandwormConfig.RingHeight,
-                SandwormConfig.RingDamage, SandwormConfig.RingLift);
-    }
-
-    private void BillEruptions(Sandworm worm, IReadOnlyList<IMobTarget> targets, object hazard, float radius, float height,
-        int damage, float lift)
-    {
-        var bursts = worm.Brain.SandBursts;
+        if (bursts.Count == 0 || worm.Brain.Eruption is not { } eruption) return;
         for (var t = 0; t < targets.Count; t++)
         {
             var target = targets[t];
             if (target.IsImmune || target.IsDead) continue;
-            if (_eruptionStruck.TryGetValue(target, out var last) && ReferenceEquals(last, hazard)) continue;
+            if (_eruptionStruck.TryGetValue(target, out var last) && ReferenceEquals(last, eruption.Source)) continue;
             foreach (var point in bursts)
             {
-                if (!MobTargets.InShockwave(point, target.Eye, radius, height)) continue;
-                _eruptionStruck[target] = hazard;
-                if (target.TakeHit(damage, HitKind.Area, AwayFrom(point, target), 3f, lift, worm.Type.DisplayName))
-                    DamageDealtThisFrame += damage;
+                if (!MobTargets.InShockwave(point, target.Eye, eruption.Radius, eruption.Height)) continue;
+                _eruptionStruck[target] = eruption.Source;
+                if (target.TakeHit(eruption.Damage, HitKind.Area, AwayFrom(point, target), 3f, eruption.Lift, worm.Type.DisplayName))
+                    DamageDealtThisFrame += eruption.Damage;
                 break;
             }
         }

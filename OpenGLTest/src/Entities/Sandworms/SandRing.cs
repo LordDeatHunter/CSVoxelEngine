@@ -13,7 +13,7 @@ namespace VoxelEngine.Entities.Sandworms;
 /// <see cref="SandwormConfig.RingGapDegrees"/> of the gap's yaw, so every ring leaves the same way out. A ring's points
 /// are marked when it starts and erupt <see cref="SandwormConfig.RingDelaySeconds"/> later. The center and the gap are
 /// fixed when it starts, so a client's mirror runs the same ring from what it is sent (the worm's surfacing point and
-/// heading). Yaws follow the worm's heading: (sin, cos) = (X, Z).
+/// its yaw). Yaws follow the worm's heading: (sin, cos) = (X, Z).
 /// </summary>
 public sealed class SandRing
 {
