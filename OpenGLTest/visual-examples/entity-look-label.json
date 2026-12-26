@@ -5,6 +5,8 @@
   // deer (neutral), a wounded, burning champion goblin, a slime and a skeleton. The label shows the name, the attitude
   // line, the health bar and the effect icons in the block label's place. One shot drops the crosshair onto the ground
   // under the goblin, still inside the attack's cone: the label is the block's, since only the crosshair ray picks a mob.
+  // Last, a boss (the Skeleton King): under its boss bar there is no label of its own and no hearts, with the Codex
+  // Arcana in hand only its aspects line.
   "testWorld": { "floor": { } },
   "steps": [
     { "op": "creative" },
@@ -36,6 +38,16 @@
     { "op": "wait", "seconds": 0.2 },
     { "op": "damage", "amount": 4 },
     { "op": "wait", "seconds": 0.2 },
-    { "op": "screenshot", "name": "skeleton" }
+    { "op": "screenshot", "name": "skeleton" },
+    { "op": "teleport", "pos": [96.5, 3, 4.5], "yaw": -90, "pitch": -8 },
+    { "op": "spawn", "entity": "skeleton_king", "pos": [96.5, -2.5] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "aim", "entity": "skeleton_king" },
+    { "op": "wait", "seconds": 0.1 },
+    { "op": "screenshot", "name": "boss" },
+    { "op": "give", "block": "codex_arcana" },
+    { "op": "aim", "entity": "skeleton_king" },
+    { "op": "wait", "seconds": 0.1 },
+    { "op": "screenshot", "name": "boss-codex" }
   ]
 }

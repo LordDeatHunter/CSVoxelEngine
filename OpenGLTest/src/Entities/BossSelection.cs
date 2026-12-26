@@ -12,12 +12,16 @@ public static class BossSelection
     /// <see cref="Mob.BossBarRange"/>.</summary>
     public static BossBarState? Nearest(IReadOnlyList<Mob> mobs, Vector3 from)
     {
-        var best = Pick(mobs, from, static mob => mob.IsBoss);
+        var best = Shown(mobs, from);
         return best == null
             ? null
             : new BossBarState(best.Type.DisplayName, System.Math.Clamp(best.Health / (float)best.MaxHealth, 0f, 1f),
                 best.BossBarParts);
     }
+
+    /// <summary>The boss whose bar <see cref="Nearest"/> draws for a viewer at <paramref name="from"/>, or null. The
+    /// bar is all a screen says of it: it takes no look-at label and no row of hearts.</summary>
+    public static Mob? Shown(IReadOnlyList<Mob> mobs, Vector3 from) => Pick(mobs, from, static mob => mob.IsBoss);
 
     /// <summary>The music (<see cref="EntityType.Music"/>) of the nearest boss that fights within its
     /// <see cref="Mob.BossBarRange"/> of <paramref name="from"/>; without one, that of the nearest living mob with any, at any
