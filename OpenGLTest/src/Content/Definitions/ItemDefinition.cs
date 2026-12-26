@@ -703,7 +703,8 @@ public sealed class ItemDefinition
     /// Optional spritesheet: the texture holds a grid of frames instead of one sprite.
     /// Frames are row-major (frame 0 is the top-left cell) and picked per draw by
     /// <c>mode</c>: <c>heading</c> selects from the player's compass heading (north = 0),
-    /// <c>loop</c> slides through them at <c>fps</c>. Omit the whole object for a plain sprite.
+    /// <c>loop</c> slides through them at <c>fps</c>, <c>clock</c> follows the time of day (its frames are laid out
+    /// as <see cref="VoxelEngine.UI.Hud.ClockFace"/> says). Omit the whole object for a plain sprite.
     /// </summary>
     public SpritesheetDefinition? Spritesheet { get; set; }
 
@@ -719,7 +720,7 @@ public sealed class ItemDefinition
         /// <summary>Frames used, from the top-left; defaults to the whole grid.</summary>
         public int? Frames { get; set; }
 
-        /// <summary><c>heading</c> or <c>loop</c>.</summary>
+        /// <summary><c>heading</c>, <c>loop</c> or <c>clock</c>.</summary>
         public string? Mode { get; set; }
 
         /// <summary>Frames per second for <c>loop</c>; defaults to 8.</summary>

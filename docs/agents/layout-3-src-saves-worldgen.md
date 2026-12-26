@@ -595,6 +595,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ChatLogCard.cs         # one laid-out waypoint card: its message, waypoint, box and alpha
         ChatLogLine.cs         # one laid-out log line: its message, text, top, alpha and its part of the link
         Clock.cs               # pure clock math behind the HUD's held-clock readout (see TopStripRenderer.DrawClock)
+        ClockFace.cs           # which frame of its sheet a clock item shows: the hands or the sun and moon disc
         Compass.cs             # HUD compass heading math
         DebugInfoLines.cs      # the X overlay's info block lines (biome, light, chunk/local cell, facing), pure
         CrosshairState.cs      # throw charge, break or split progress and hit marker, handed to the UI pass

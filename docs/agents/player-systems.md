@@ -148,6 +148,12 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   own: `GameSettings.HiddenCompassKinds`, by key, saved with the settings, never sent to a server; the map keeps showing
   what the compass hides. A new dungeon with a `mapIcon` gets its row by itself. `CompassMarkersTests`, `CompassPanelTests`;
   `visual-examples/waypoints.json`.
+- **The clock's faces.** The item's sheet follows the world's time (`ItemAnimationMode.Clock`, `UI/Hud/ClockFace`): an hour
+  and a minute hand in quarter hours, or a sun and moon disc that turns with the sun's own orbit, so its horizon passes the
+  pointer at sunrise and sunset. A right-click with it in the main hand while crouching (Ctrl) switches them
+  (`App/Navigation/ClockInput`). Like the compass's icons the choice is the player's own (`GameSettings.ClockShowsDisc`),
+  never sent to a server: a clock in another player's hand shows the right time on the face the viewer picked. Drops show
+  the sheet's first frame. `ClockTests`; the sheets come from `tools/generate-dial-sprites.py`.
 - **A shared waypoint** is a chat line that carries it (`ChatMessage.Waypoint`; see "Chat" in `multiplayer.md`), drawn as a
   card under "NAME shared a waypoint": its color, name and coordinates and "Click to add". With the chat open, a click on
   the card adds it to the player's own (`WaypointInput.Take`), and a chat line says it was added, was known already (one of

@@ -99,6 +99,7 @@ OpenGLTest/
         WaypointInput.cs       # the waypoint popup's and list's input over the map screen (built by MapInput): the double click,
                                #   the rows' buttons, the wheel, typing, and taking a waypoint shared in the chat
         CompassPanelInput.cs   # the compass panel's input: the crouched right-click that opens it, a row's switch, saving the choice
+        ClockInput.cs          # the held clock: the crouched right-click that switches its hands and its sun and moon disc
         RealmLookup.cs         # the realm a block of a loaded world lies in, for the waystone and waypoint lists
       WaystoneInput.cs         # the waystone screen's input: discover on a right-click, the popup, rename dialog and teleport list,
                                #   cursor and look capture, clicks, keys, wheel, the close rules, the trip request; connected,

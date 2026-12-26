@@ -639,6 +639,8 @@ tools/                                # asset generators: models, animation clip
   generate-garden-channel-art.py      # placeholder tiles and the block models of the root channels, spring, basin and planter; USER_TODO.md; --check
   generate-garden-key-art.py          # placeholder small key skin and HUD icon of the Lost Garden; USER_TODO.md
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
+  generate-dial-sprites.py            # the clock (hands, sun and moon disc) and compass sheets; the cases' brushed grain is
+                                      #   dial-src/grain.png, noise from Pixel Composer (dial-src/build-grain.py)
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue
                                       #   ramp with partial alpha (frost streaks more opaque); listed in USER_TODO.md

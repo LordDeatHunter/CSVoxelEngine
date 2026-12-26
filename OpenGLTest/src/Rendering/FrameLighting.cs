@@ -14,6 +14,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Rendering.Atmosphere;
 using VoxelEngine.Settings;
 using VoxelEngine.UI;
+using VoxelEngine.UI.Hud;
 using VoxelEngine.Weather;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
@@ -312,6 +313,7 @@ internal sealed class FrameLighting
 
         _time = (float)time;
         _timeD = time;
+        ClockFace.Time = time;
         // Both from the double clock: the offset is bounded but its phase needs the precision
         _wind = Wind.Direction(time);
         _windOffset = Wind.Offset(time, SkyConfig.WindGustSpeed);

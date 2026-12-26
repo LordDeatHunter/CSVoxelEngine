@@ -110,6 +110,9 @@ public static class GameSettings
         if (!_hiddenCompassKinds.Remove(kind)) _hiddenCompassKinds.Add(kind);
     }
 
+    /// <summary>Whether a clock shows its sun and moon disc instead of its hands (a crouched right-click with it switches).</summary>
+    public static bool ClockShowsDisc { get; set; }
+
     // Identity (not a setting either: a reset keeps it)
     /// <summary>The name this player connects to servers and hosts under (<see cref="PlayerNames"/>), set on the multiplayer
     /// page; a fresh install picks a random one (<see cref="EnsurePlayerName"/>), so it is never empty once loaded.</summary>
@@ -227,6 +230,7 @@ public static class GameSettings
         HideMissingRecipes = false;
         MinimapRound = false;
         _hiddenCompassKinds.Clear();
+        ClockShowsDisc = false;
         ShowFps = true;
     }
 
@@ -295,6 +299,7 @@ public static class GameSettings
             _hiddenCompassKinds.Clear();
             _hiddenCompassKinds.UnionWith(hiddenKinds.OfType<string>());
         }
+        if (dto.ClockShowsDisc is { } clockShowsDisc) ClockShowsDisc = clockShowsDisc;
         if (dto.ShowFps is { } showFps) ShowFps = showFps;
         if (dto.HostPort is { } hostPort) HostPort = Math.Clamp(hostPort, ServerAddress.MinPort, ServerAddress.MaxPort);
         if (dto.HostUpnp is { } hostUpnp) HostUpnp = hostUpnp;
@@ -359,6 +364,7 @@ public static class GameSettings
             HideMissingRecipes = HideMissingRecipes,
             MinimapRound = MinimapRound,
             HiddenCompassKinds = [.. _hiddenCompassKinds],
+            ClockShowsDisc = ClockShowsDisc,
             ShowFps = ShowFps,
             HostPort = HostPort,
             HostUpnp = HostUpnp,
@@ -422,6 +428,7 @@ public static class GameSettings
         public bool? HideMissingRecipes { get; set; }
         public bool? MinimapRound { get; set; }
         public string?[]? HiddenCompassKinds { get; set; }
+        public bool? ClockShowsDisc { get; set; }
         public bool? ShowFps { get; set; }
         public int? HostPort { get; set; }
         public bool? HostUpnp { get; set; }
