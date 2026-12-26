@@ -733,6 +733,9 @@ bench and never before a nook's patch (a room without such a place goes without)
   draws) under the undrawn `garden_statue_upper`; the figure is drawn over them (`StatuePasses`, `StatueModel`,
   `StatueLook`). So players, mobs, arrows and clicks meet it, nothing can push it, and saves, the journal and the lock need
   nothing new. It stands exactly as long as its lower cell holds its block.
+- *The arms* (`StatuePose.Arms`) run from 0 (hanging) to 1 (held out). Along the whole way each forearm turns about its own
+  length, eased, until the palms are up and the thumbs point away from the body; a gift lies on the palms (`Hands`). In the
+  world a statue is carved at one end or the other (`Holds`), so nothing about its arms is saved or sent.
 - *In the world* `Simulation/Garden/GardenStatues` (`World.Statues`) keeps what changed: `Of(site)` (in the site's order),
   `TryGetAt(x, y, z)` (either half), `SetHeld`, `Seal` (hands closed for good), `TurnHead` (grinds round at `HeadTurnRate`),
   `TryGaze(statue, out origin, out direction)` (from between the eyes, `StatueBody.Gaze`), and the event `Used`
@@ -925,6 +928,7 @@ column before the mouth (`GardenSite.Mouth`).
 
 Tests: `GardenLayoutTests` (cover, one tree, key orders), `GardenCellsTests` (whole locked walls, a walk to every room, no
 dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `StatueBodyTests`,
+`StatuePoseTests` (the wrists' turn, the palms under a gift),
 `StatuePuzzleTests` (gazes meet, no statue hides anything), `GardenStatuesTests` (giving, sealing, crumbling once, save and
 wire), `StatueServerTests`, `GardenFurnitureTests` (every
 room furnished, no kind twice without need, hints reached first, the mural's order and the census right), `FloorPuzzleTests`

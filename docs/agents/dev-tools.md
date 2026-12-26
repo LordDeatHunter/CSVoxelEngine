@@ -140,8 +140,8 @@ placed shapes. `DEV_STUDIO_SELECT=machine/<block>` opens it (`DEV_STUDIO_ANIM=ru
 `DEV_STUDIO_FACING=<shape state>`).
 
 **STATUES** (`StatuePreviewState`) poses a Lost Garden statue on its plinth, one grid entry a carved sign, with sliders for
-the head's yaw and pitch (stopping where the neck does), the arms (0 hanging, 1 held out) and the last tremor, and a button
-that lays each of the holding puzzle's gifts into its hands. `DEV_STUDIO_SELECT=statue/<none|moon|sun|star>`,
+the head's yaw and pitch (stopping where the neck does), the arms (0 hanging, 1 held out, the wrists turning on the
+way) and the last tremor, and a button that lays each of the holding puzzle's gifts into its hands. `DEV_STUDIO_SELECT=statue/<none|moon|sun|star>`,
 `DEV_STUDIO_STATUE=<yaw>,<pitch>,<arms>` (degrees, degrees, 0..1).
 
 **TREES** lists every `TreeSpeciesRegistry` species and grows the selected one pulse by pulse over a
