@@ -8,6 +8,7 @@ using Silk.NET.Input;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Items;
 using VoxelEngine.Map.Waypoints;
+using VoxelEngine.Player.Look;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Garden.Statues;
 
@@ -116,6 +117,9 @@ public sealed class VisualStep
     /// <summary>The spell part keys (<c>&lt;kind&gt;/&lt;name&gt;</c>) a <c>cast</c> step fires, in
     /// recipe order (resolved at run time).</summary>
     public string[] Parts { get; init; } = [];
+
+    /// <summary>The character a <c>character</c> step gives the player or a <c>standin</c> step the stand-in; null leaves it.</summary>
+    public PlayerLook? Look { get; init; }
 
     /// <summary>How many consecutive frames a <c>channel</c> step saves as screenshots (0 for none), starting
     /// <see cref="ShotAt"/> seconds into the hold.</summary>
@@ -374,6 +378,9 @@ public sealed class VisualScenario
                 Op = "creative",
                 On = !element.TryGetProperty("on", out var creativeOn) || creativeOn.GetBoolean(),
             },
+            // The player's own character for this run: "look" as the settings file holds one ("hair": "short",
+            // "hairColor": "#5A3A22", ...), whatever it leaves out at its default
+            "character" => new VisualStep { Op = "character", Look = ReadLook(element) ?? PlayerLook.Default },
             "hidebody" => new VisualStep
             {
                 Op = "hidebody",
@@ -625,9 +632,12 @@ public sealed class VisualScenario
             // Another player standing at pos (the eye), facing yaw: Block is what it holds ("block", optional), Parts the
             // gear it wears ("wear": item names) and Action what a client is told it did: "use" starts the held item's
             // timed use, "letgo" ends it early and "landed" is the use taking effect
+            // "index" tells several stand-ins apart, "look" is their character (see "character")
             "standin" => new VisualStep
             {
                 Op = "standin",
+                Slot = element.TryGetProperty("index", out var which) ? which.GetInt32() : 0,
+                Look = ReadLook(element),
                 Pos = ReadPos(element, index, "standin"),
                 Yaw = ReadOptionalFloat(element, "yaw"),
                 Pitch = ReadOptionalFloat(element, "pitch"),
@@ -1299,6 +1309,9 @@ public sealed class VisualScenario
         }
         return new VisualStep { Op = "cast", Parts = keys };
     }
+
+    private static PlayerLook? ReadLook(JsonElement element) =>
+        element.TryGetProperty("look", out var look) ? PlayerLook.Load(look.Deserialize<Dictionary<string, string>>()) : null;
 
     private static float? ReadOptionalFloat(JsonElement element, string field) =>
         element.TryGetProperty(field, out var value) ? (float)value.GetDouble() : null;

@@ -1188,3 +1188,23 @@ entries (owner, bait, floating and bitten flags) mirrored by `LureMirror`; the a
 held bait so everyone sees it on the hook. Covered by the `FishingManagerTests`, `FishingMinigameTests`,
 `FishingLureTests` and the loopback `GameServerTests`/`NetworkEntitySyncTests` cases; filmed by
 `visual-examples/fishing.json`.
+
+**Character looks.** What a player's character looks like is a `PlayerLook` (`Player/Look/`, immutable, GL-free): a style id per
+`LookSlot` (hair, beard, shirt, pants, shoes) and a color per `LookColor` (skin, eyes and one per slot). It is saved in the
+settings file (`GameSettings.Look`, `"hair": "short"`, `"hairColor": "#5A3A22"`) and is not a setting a reset touches. An id this
+build does not have is kept but shown as the slot's default.
+
+- **Styles are data**: `assets/data/look/<slot>/<id>.json` (`name`, `order` in the list, `paint`, `model`), loaded by
+  `Content/Look/LookLoader` into `LookStyles`. With `"paint": true` the style lays `assets/models/player/<slot>/<id>.png` over the
+  body's skin, in the body's own UV layout and size (`skin.png`): cloth that hugs the body and so fits under every armor. With
+  `"model": true` it has `<id>.bbmodel` beside it: geometry of its own (hair, a hood), in groups named after the body parts it moves
+  with (`PlayerModel.AllParts`), each pivoting where the body's part does. A style may have both, or neither ("none").
+- **Coloring** (`LookTint`): a gray texel (R = G = B) is a shade of the slot's color, gray 160 the color itself, darker its
+  shadows (turned a little toward blue), lighter its highlights; a pure green texel (R = B = 0) is the same in the eye color, on
+  the body's skin only. Any other texel keeps its own color, so the white of an eye, a button or a sole is drawn slightly off gray.
+- **Drawing**: `PlayerFigures` (one in `PlayerPasses`, one in DevStudio) keeps a `PlayerFigure` per wearer, the body texture painted by
+  `LookSkin.Paint` plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
+  part's body, layers and armor with one matrix in every pass, shadows and the mirror included. Worn armor hides the hair and
+  clothes models of the parts it covers (`PlayerFigure.Shows`), never a beard.
+- `visual-examples/player-look.json` films several looks side by side: its `standin` steps take an `index` and a `look`, and
+  `character` sets the local player's look for the run. `PlayerLookTests` checks every style against the body.

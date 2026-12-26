@@ -20,8 +20,8 @@ namespace VoxelEngine.Rendering.Actors;
 /// <summary>
 /// The player draws: the local player's body (first person, shoulder-surf and the glide
 /// between them, or the whole body for the water mirror), the item in its right hand and every
-/// remote player. Owns the player rig, built from its Blockbench project at load, with its
-/// palette texture and one mesh per body part; the world program and the item and block caches
+/// remote player. Owns the player rig, built from its Blockbench project at load, and the
+/// characters drawn with it; the world program and the item and block caches
 /// stay owned by <see cref="RenderManager"/>. Render thread only.
 /// </summary>
 internal sealed class PlayerPasses : IDisposable
@@ -29,9 +29,7 @@ internal sealed class PlayerPasses : IDisposable
     private readonly GL _gl;
     private readonly RenderManager _owner;
 
-    private uint _playerPaletteTex;
     private uint _whiteTex;
-    private Dictionary<string, Mesh> _playerMeshes = new();
 
     // Rods of a bow string, a fishing line or a hook: one unit cube per color, stretched per segment (BowString.Segment)
     private readonly Dictionary<Rgba, Mesh> _stringRods = new();
@@ -70,14 +68,17 @@ internal sealed class PlayerPasses : IDisposable
     // The hook's rods: a dull iron
     private static readonly Rgba HookColor = new(96, 100, 108);
 
-    /// <summary>Blockbench project behind the player model; a missing or broken file falls back to built-in Steve.</summary>
+    /// <summary>Blockbench project behind the player's body.</summary>
     internal const string PlayerModelPath = "assets/models/player/player.bbmodel";
 
-    /// <summary>The player shape being drawn: the Blockbench file when it loads, built-in Steve otherwise.</summary>
-    internal PlayerRig PlayerRig { get; private set; } = PlayerRig.BuiltIn();
+    /// <summary>The player's body.</summary>
+    internal PlayerRig PlayerRig { get; }
 
-    // Player skin, for the shadow pass.
-    internal uint PlayerPaletteTex => _playerPaletteTex;
+    /// <summary>The characters being drawn, one per player.</summary>
+    internal PlayerFigures Figures { get; }
+
+    /// <summary>The local player's character.</summary>
+    internal PlayerFigure LocalFigure => Figures.Of(PlayerFigures.Local, GameSettings.Look);
 
     private TextureUnits Units => _owner.Units;
 
@@ -101,24 +102,23 @@ internal sealed class PlayerPasses : IDisposable
         _gearModels = new ModelMeshes(gl, owner);
         Grapples = new GrapplePass(_gearModels, owner);
         Gliders = new GliderPass(_gearModels, owner);
-        try
-        {
-            PlayerRig = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerModelPath));
-        }
-        catch (Exception e)
-        {
-            Log.WriteLine($"Player model '{PlayerModelPath}' not used ({e.Message}); using built-in Steve.");
-        }
-        _playerPaletteTex = TextureLoader.Upload(gl, PlayerRig.TexturePixels,
-            PlayerRig.TextureWidth, PlayerRig.TextureHeight, srgb: true);
-        _playerMeshes = PlayerRig.BuildMeshes(gl, PlayerRig);
+        PlayerRig = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerModelPath));
+        Figures = new PlayerFigures(gl, PlayerRig);
         _whiteTex = TextureLoader.Upload(gl, [255, 255, 255, 255], 1, 1, srgb: true);
     }
 
-    /// <summary>Wearable groups inherit the skin's current bone matrix in every view.</summary>
-    internal void DrawPart(string part, ArmorLook armor)
+    /// <summary>Draws <paramref name="part"/> of a character: the body, its hair and clothes, and the armor over them, all with
+    /// the part's current matrix. The figure's skin must be bound, and is bound again on the way out.</summary>
+    internal void DrawPart(string part, ArmorLook armor, PlayerFigure figure)
     {
-        _playerMeshes[part].Render();
+        if (Figures.Body.TryGetValue(part, out var body)) body.Render();
+        foreach (var layer in figure.Layers)
+        {
+            if (!layer.Parts.TryGetValue(part, out var mesh) || !PlayerFigure.Shows(layer, part, armor)) continue;
+            Units.BindUnit(0, TextureTarget.Texture2DArray, layer.Texture);
+            mesh.Render();
+            Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
+        }
         if (armor.IsNone) return;
 
         for (var slot = 0; slot < GearConfig.ArmorSlotCount; slot++)
@@ -133,21 +133,21 @@ internal sealed class PlayerPasses : IDisposable
             if (model == null || !model.Parts.TryGetValue(part, out var mesh)) continue;
             Units.BindUnit(0, TextureTarget.Texture2DArray, model.Texture);
             mesh.Render();
-            Units.BindUnit(0, TextureTarget.Texture2DArray, _playerPaletteTex);
+            Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
         }
     }
 
     /// <summary>
     /// Draws every remote player as the player body posed at their broadcast eye, using the client's
-    /// own player rig and textures so all players look alike. A remote's held item is not on the
+    /// own player rig, each in its own look (<see cref="RemotePlayer.Look"/>). A remote's held item is not on the
     /// wire, so while one swings a blade the client draws the first item with that attack pattern
     /// (<see cref="SliceTrailSystem.AssumedBlade"/>) in its hand: the same blade its slice trail is
     /// built from. Restores the world textures on the way out, like <see cref="MobPasses.RenderMobs"/>.
     /// </summary>
     internal void RenderRemotePlayers(Camera camera, IReadOnlyList<RemotePlayer> players)
     {
-        if (camera == null || _playerMeshes.Count == 0 || players.Count == 0)
-            return;
+        Figures.Prune(players);
+        if (camera == null || players.Count == 0) return;
 
         _owner.WorldShader.Use();
         _owner.BindEntityTextures(false);
@@ -155,7 +155,8 @@ internal sealed class PlayerPasses : IDisposable
         foreach (var remote in players)
         {
             // Bound per remote: the previous held item left its texture on unit 0
-            Units.BindUnit(0, TextureTarget.Texture2DArray, _playerPaletteTex);
+            var figure = Figures.Of(remote.Id, remote.Look);
+            Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
             var light = _owner.LightAt(remote.Eye);
             // An affected player is tinted like an affected mob
             _owner.SetDrawLook(0f, remote.Effects.TintLook(), Vector4.Zero);
@@ -163,12 +164,12 @@ internal sealed class PlayerPasses : IDisposable
             {
                 var model = remote.Model.GetPartMatrix(part, remote.Eye, remote.Yaw, remote.Pitch);
                 _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
-                DrawPart(part, remote.Armor);
+                DrawPart(part, remote.Armor, figure);
             }
 
             var head = remote.Model.GetPartMatrix("Head", remote.Eye, remote.Yaw, remote.Pitch);
             _owner.SetDrawUniforms(head, head * viewProj, 1f, light);
-            DrawPart("Head", remote.Armor);
+            DrawPart("Head", remote.Armor, figure);
 
             DrawWrapStrip(remote.Model, remote.Armor, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
             DrawRemoteHeldItem(remote, remote.HeldId, offhand: false, viewProj, light);
@@ -247,7 +248,8 @@ internal sealed class PlayerPasses : IDisposable
         _owner.WorldShader.Use();
         _owner.BindEntityTextures(mirror);
 
-        Units.BindUnit(0, TextureTarget.Texture2DArray, _playerPaletteTex);
+        var figure = LocalFigure;
+        Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
 
         var armor = LocalArmor;
         var blend = fullBody ? 1f : camera.ShoulderBlend;
@@ -265,7 +267,7 @@ internal sealed class PlayerPasses : IDisposable
                 var model = NeckClearance.Apply(part, player.GetPartMatrix(part, camera.Position, bodyYaw, camera.Pitch,
                     player.FirstPersonBack), clearance);
                 _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
-                DrawPart(part, armor);
+                DrawPart(part, armor, figure);
             }
         }
         else if (blend >= 1f)
@@ -274,11 +276,11 @@ internal sealed class PlayerPasses : IDisposable
             {
                 var model = player.GetPartMatrix(part, camera.Position, bodyYaw, camera.Pitch);
                 _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
-                DrawPart(part, armor);
+                DrawPart(part, armor, figure);
             }
             var head = player.GetPartMatrix("Head", camera.Position, bodyYaw, camera.Pitch);
             _owner.SetDrawUniforms(head, head * viewProj, 1f, light);
-            DrawPart("Head", armor);
+            DrawPart("Head", armor, figure);
         }
         else
         {
@@ -289,12 +291,12 @@ internal sealed class PlayerPasses : IDisposable
                 var model = NeckClearance.Apply(part,
                     player.GetPartMatrix(part, camera.Position, bodyYaw, camera.Pitch, back), clearance);
                 _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
-                DrawPart(part, armor);
+                DrawPart(part, armor, figure);
             }
             _gl.DepthMask(false);
             var head = player.GetPartMatrix("Head", camera.Position, bodyYaw, camera.Pitch);
             _owner.SetDrawUniforms(head, head * viewProj, blend, light);
-            DrawPart("Head", armor);
+            DrawPart("Head", armor, figure);
             _gl.DepthMask(true);
         }
 
@@ -586,7 +588,7 @@ internal sealed class PlayerPasses : IDisposable
         rod.Render();
     }
 
-    /// <summary>Frees the part meshes and the palette texture, in the order the renderer always
+    /// <summary>Frees the characters and the gear drawn on them, in the order the renderer always
     /// freed them.</summary>
     public void Dispose()
     {
@@ -599,12 +601,9 @@ internal sealed class PlayerPasses : IDisposable
         _bobberMesh = null;
         if (_bobberTexture != 0) _gl.DeleteTexture(_bobberTexture);
         _bobberTexture = 0;
-        foreach (var mesh in _playerMeshes.Values)
-            mesh.Dispose();
-        _playerMeshes.Clear();
+        Figures.Dispose();
         foreach (var model in _armor.Values) model?.Dispose();
         _armor.Clear();
         _gl.DeleteTexture(_whiteTex);
-        _gl.DeleteTexture(_playerPaletteTex);
     }
 }

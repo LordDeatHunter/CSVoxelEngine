@@ -620,6 +620,7 @@ OpenGLTest/
         AditAccess.cs          # the tunnel: max length, lining, beam, step (Climbs), door and its upper half, passage half width and height
         DungeonLoader.cs       # data/dungeons/*.json -> specs, after the structures; Compile is pure, errors name the file
         DungeonRegistry.cs     # every kind in file-name order (its Index), published once by ContentRegistry.Load
+      Look/                    # LookLoader: the character styles (assets/data/look/<slot>/) with their paint and models
       Loot/                    # compiled loot tables, loot context, wood loot bands
         LootTable.cs, LootContext.cs  # compiled loot tables and the world cell they roll at
         ChampionLootTiers.cs     # champion loot: the age tiers by the killer's quests and the boss bonuses (data/loot/champion/tiers.json)
@@ -828,6 +829,7 @@ OpenGLTest/
                                #   MayDrawBox: the exact cull of a model-transformed mesh box, near plane
                                #   skipped since GL clips past it (FrustumDrawCullTests)
       Plane.cs                 # one plane (normal + distance): Normalize and the signed distance to a point
+      HexColor.cs              # colors as #RRGGBB text, read in the long or short form with or without the #
       Rgba.cs                  # straight (non-premultiplied) 8-bit RGBA color, matching the packing Vertex expects
       UvRect.cs                # an axis-aligned region of one slice of an array texture, in 0..1 UV space
       Vector3Directions.cs     # integer companion to CardinalDirections, in the SAME

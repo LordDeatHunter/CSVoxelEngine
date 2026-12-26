@@ -1,0 +1,37 @@
+{
+  // The player's character (PlayerLook): stand-ins in different looks side by side, front, back and close, then the local
+  // player from the shoulder, in first person and under armor. Run from OpenGLTest/ with VOXEL_TIME=260
+  // VOXEL_SCRIPT=visual-examples/player-look.json, again with VOXEL_RENDERER=vulkan.
+  "output": "visual/player-look",
+  "steps": [
+    {"op": "creative", "on": true},
+    {"op": "fly", "on": true},
+    {"op": "teleport", "pos": [0.5, 121.9, 3.4], "yaw": -90, "pitch": -4},
+    {"op": "wait", "seconds": 5},
+    {"op": "standin", "index": 0, "pos": [-1.7, 121.7, 0.5], "yaw": 90},
+    {"op": "standin", "index": 1, "pos": [-0.6, 121.7, 0.5], "yaw": 90, "look": {"skinColor": "#8A5638", "hair": "none", "shirtColor": "#A8322E", "pantsColor": "#3A3A40", "shoesColor": "#C8B070"}},
+    {"op": "standin", "index": 2, "pos": [0.5, 121.7, 0.5], "yaw": 90, "look": {"skinColor": "#F2CDB0", "hairColor": "#C8702A", "eyesColor": "#3E8A4A", "shirtColor": "#E8E4DA", "pantsColor": "#6A4A30"}},
+    {"op": "standin", "index": 3, "pos": [1.6, 121.7, 0.5], "yaw": 90, "look": {"skinColor": "#5A3626", "hairColor": "#141216", "shirtColor": "#F0B83A", "pantsColor": "#22304A", "shoesColor": "#E8E8E8"}},
+    {"op": "standin", "index": 4, "pos": [2.7, 121.7, 0.5], "yaw": 90, "wear": ["leather_cap", "leather_tunic"], "look": {"hairColor": "#E0C060"}},
+    {"op": "wait", "seconds": 1},
+    {"op": "teleport", "pos": [0.5, 121.9, 3.4], "yaw": -90, "pitch": -12},
+    {"op": "wait", "seconds": 0.3},
+    {"op": "screenshot", "name": "front", "hideHud": true},
+    {"op": "teleport", "pos": [-0.1, 121.8, 1.9], "yaw": -90, "pitch": -6},
+    {"op": "wait", "seconds": 0.3},
+    {"op": "screenshot", "name": "close", "hideHud": true},
+    {"op": "teleport", "pos": [3.4, 122.6, -2.2], "yaw": 130, "pitch": -20},
+    {"op": "wait", "seconds": 0.3},
+    {"op": "screenshot", "name": "back", "hideHud": true},
+    {"op": "character", "look": {"hairColor": "#C8702A", "shirtColor": "#7A4AB0"}},
+    {"op": "teleport", "pos": [0.5, 121.9, 8.5], "yaw": -90, "pitch": -8},
+    {"op": "view", "mode": "shoulder"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "own_shoulder", "hideHud": true},
+    {"op": "view", "mode": "first"},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "look", "yaw": -90, "pitch": -70},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "own_first_person", "hideHud": true}
+  ]
+}

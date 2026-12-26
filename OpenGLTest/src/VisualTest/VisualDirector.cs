@@ -518,6 +518,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "character":
+                // For this run only (never saved)
+                GameSettings.Look = step.Look!;
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} character");
+                Advance();
+                break;
+
             case "hidebody":
                 // The Hide Body in First Person setting for this run only (never saved)
                 GameSettings.HideBodyInFirstPerson = step.On;
@@ -620,7 +627,9 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 foreach (var part in step.Parts)
                     if (ItemRegistry.TryGet(ContentRegistry.Require(part)) is GearItem gear && (int)gear.Info.Slot < worn.Length)
                         worn[(int)gear.Info.Slot] = gear.Id;
-                var standIn = world.RemotePlayers.FirstOrDefault(r => r.Id == StandInId + 1) ?? world.AddStandIn(StandInId + 1, "Stand-in");
+                var standInId = StandInId + 1 + step.Slot;
+                var standIn = world.RemotePlayers.FirstOrDefault(r => r.Id == standInId) ?? world.AddStandIn(standInId, "Stand-in");
+                if (step.Look is { } character) standIn.Look = character;
                 standIn.SetTarget(step.Pos!.Value, step.Yaw ?? 0f, step.Pitch ?? 0f,
                     action: step.Action switch
                     {

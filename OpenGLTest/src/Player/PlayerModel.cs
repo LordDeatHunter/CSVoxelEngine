@@ -1093,6 +1093,9 @@ public class PlayerModel
     public static readonly string[] BodyParts =
         ["Torso", "UpperArmL", "UpperArmR", "ForearmL", "ForearmR", "ThighL", "ThighR", "ShinL", "ShinR"];
 
+    /// <summary>Every part of the body, the head included.</summary>
+    public static readonly string[] AllParts = [.. BodyParts, "Head"];
+
     // First-person draws everything but the head. The torso only reads when the eye sits
     // forward of the chest plane (like real eyes forward of the sternum), so the whole
     // body shifts back a touch in the main pass: looking down then shows the shirt front

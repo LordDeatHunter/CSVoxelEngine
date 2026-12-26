@@ -8,6 +8,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Content.Loot;
+using VoxelEngine.Content.Look;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Content.Recipes;
@@ -190,6 +191,7 @@ public static class ContentRegistry
         ChestModel.Load(assetsRoot);
         RailModels.Load(assetsRoot);
         StatueModel.Load(assetsRoot);
+        LookLoader.Load(assetsRoot);
         TreeSpeciesLoader.LoadTreeSpecies(Path.Combine(assetsRoot, "data", "trees"));
         StatusEffectLoader.LoadEffects(Path.Combine(assetsRoot, "data", "effects"));
         SpellPartLoader.LoadSpellParts(Path.Combine(assetsRoot, "data", "spell"));

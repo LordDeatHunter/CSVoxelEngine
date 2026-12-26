@@ -1,0 +1,75 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Silk.NET.OpenGL;
+using VoxelEngine.Graphics;
+using VoxelEngine.Networking.Client;
+using VoxelEngine.Player;
+using VoxelEngine.Player.Look;
+
+namespace VoxelEngine.Rendering.Actors;
+
+/// <summary>
+/// The figures (<see cref="PlayerFigure"/>) being drawn, one per wearer, and the meshes they share: the body's and each
+/// style's, built on first use. A wearer's figure is rebuilt when its look changes. Render thread only.
+/// </summary>
+internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : IDisposable
+{
+    /// <summary>The wearer key of the player at this machine (remote players use their ids, which start above it).</summary>
+    internal const int Local = 0;
+
+    /// <summary>The wearer key of the customization page's preview.</summary>
+    internal const int Preview = -1;
+
+    private readonly Dictionary<int, PlayerFigure> _figures = [];
+    private readonly Dictionary<LookStyle, Dictionary<string, Mesh>> _styles = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The body's own meshes, by part.</summary>
+    internal Dictionary<string, Mesh> Body { get; } = PlayerRig.BuildMeshes(gl, body);
+
+    /// <summary>The figure of <paramref name="wearer"/> in <paramref name="look"/>.</summary>
+    internal PlayerFigure Of(int wearer, PlayerLook look)
+    {
+        if (_figures.TryGetValue(wearer, out var figure))
+        {
+            if (figure.Look.Equals(look)) return figure;
+            figure.Dispose();
+        }
+        return _figures[wearer] = new PlayerFigure(gl, body, look, MeshesOf, srgb);
+    }
+
+    /// <summary>Frees the figure of a remote player who is no longer among <paramref name="players"/>, one a call.</summary>
+    internal void Prune(IReadOnlyList<RemotePlayer> players)
+    {
+        foreach (var (wearer, figure) in _figures)
+        {
+            if (wearer <= Local || IsAmong(players, wearer)) continue;
+            figure.Dispose();
+            _figures.Remove(wearer);
+            return;
+        }
+    }
+
+    private static bool IsAmong(IReadOnlyList<RemotePlayer> players, int id)
+    {
+        for (var i = 0; i < players.Count; i++)
+            if (players[i].Id == id) return true;
+        return false;
+    }
+
+    private Dictionary<string, Mesh> MeshesOf(LookStyle style)
+    {
+        if (!_styles.TryGetValue(style, out var meshes))
+            _styles[style] = meshes = PlayerRig.BuildMeshes(gl, style.Model!);
+        return meshes;
+    }
+
+    public void Dispose()
+    {
+        foreach (var figure in _figures.Values) figure.Dispose();
+        foreach (var mesh in _styles.Values.Append(Body).SelectMany(parts => parts.Values)) mesh.Dispose();
+        _figures.Clear();
+        _styles.Clear();
+        Body.Clear();
+    }
+}

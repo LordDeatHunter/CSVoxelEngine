@@ -1,0 +1,108 @@
+using System.Linq;
+using VoxelEngine.Content.Models;
+using VoxelEngine.Data;
+using VoxelEngine.Player;
+using VoxelEngine.Player.Look;
+using VoxelEngine.Rendering.Actors;
+using Xunit;
+
+namespace VoxelEngine.Tests.Player.Look;
+
+/// <summary>What a player's character is made of: how a look is saved, which style it shows and how its art is colored.</summary>
+public sealed class PlayerLookTests
+{
+    public PlayerLookTests() => TestContent.EnsureLoaded();
+
+    [Fact]
+    public void ALookSurvivesTheSettingsFile()
+    {
+        var look = PlayerLook.Default.With(LookSlot.Beard, "some_beard").With(LookColor.Hair, new Rgba(1, 2, 3));
+
+        Assert.Equal(look, PlayerLook.Load(look.Save()));
+        Assert.NotEqual(PlayerLook.Default, look);
+    }
+
+    [Fact]
+    public void AnUnreadableLookKeepsWhatItCanAndTheDefaultsForTheRest()
+    {
+        var saved = PlayerLook.Default.With(LookColor.Skin, new Rgba(9, 9, 9)).Save();
+        saved["hairColor"] = "chestnut";
+        saved["shirt"] = new string('x', PlayerLook.MaxStyleLength + 1);
+        saved.Remove("pants");
+
+        Assert.Equal(PlayerLook.Default.With(LookColor.Skin, new Rgba(9, 9, 9)), PlayerLook.Load(saved));
+    }
+
+    [Fact]
+    public void AStyleThisBuildDoesNotHaveIsShownAsTheDefaultButKept()
+    {
+        var look = PlayerLook.Default.With(LookSlot.Hair, "from_the_future");
+
+        Assert.Equal(PlayerLook.Default.Style(LookSlot.Hair), LookStyles.Of(look, LookSlot.Hair).Id);
+        Assert.Equal("from_the_future", PlayerLook.Load(look.Save()).Style(LookSlot.Hair));
+    }
+
+    [Theory]
+    [InlineData("#1A2B3C", 0x1A, 0x2B, 0x3C)]
+    [InlineData("1a2b3c", 0x1A, 0x2B, 0x3C)]
+    [InlineData(" #fa0 ", 0xFF, 0xAA, 0x00)]
+    public void AHexColorIsReadInEveryFormPeopleType(string text, byte r, byte g, byte b)
+    {
+        Assert.True(HexColor.TryParse(text, out var color));
+        Assert.Equal(new Rgba(r, g, b), color);
+        Assert.True(HexColor.TryParse(HexColor.Format(color), out var again));
+        Assert.Equal(color, again);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(null)]
+    [InlineData("#12345")]
+    [InlineData("#GG0000")]
+    [InlineData("+12345")]
+    public void AnythingElseIsNoColor(string? text) => Assert.False(HexColor.TryParse(text, out _));
+
+    [Theory]
+    [InlineData(0xDC, 0xA3, 0x60)]
+    [InlineData(0x08, 0x08, 0x0A)]
+    [InlineData(0xFF, 0xFF, 0xFF)]
+    public void ABrighterGrayIsNeverADarkerShade(byte r, byte g, byte b)
+    {
+        var color = new Rgba(r, g, b);
+        var shades = Enumerable.Range(0, 256).Select(gray => LookTint.Shade(color, (byte)gray)).Select(s => s.R + s.G + s.B).ToArray();
+
+        Assert.All(shades.Zip(shades.Skip(1)), pair => Assert.True(pair.Second >= pair.First));
+        Assert.True(shades[^1] > shades[0]);
+    }
+
+    [Fact]
+    public void OnlyGrayAndGreenTexelsTakeAColor()
+    {
+        byte[] art = [LookTint.NeutralGray, LookTint.NeutralGray, LookTint.NeutralGray, 255, 0, LookTint.NeutralGray, 0, 255, 244, 246, 248, 255, 80, 80, 80, 0];
+        var skin = new Rgba(200, 150, 100);
+        var eyes = new Rgba(40, 90, 160);
+
+        var tinted = LookTint.Apply(art, skin, eyes);
+
+        Assert.Equal([skin.R, skin.G, skin.B, 255], tinted[..4]);
+        Assert.Equal([eyes.R, eyes.G, eyes.B, 255], tinted[4..8]);
+        Assert.Equal(art[8..], tinted[8..]);
+    }
+
+    [Fact]
+    public void EveryStyleFitsTheBody()
+    {
+        var body = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerPasses.PlayerModelPath));
+        foreach (var slot in PlayerLook.Slots)
+        foreach (var style in LookStyles.In(slot))
+        {
+            var skin = LookSkin.Paint(body, PlayerLook.Default.With(slot, style.Id));
+            Assert.Equal(body.TexturePixels.Length, skin.Length);
+            if (style.Model is not { } model) continue;
+            // A group moves with the body part of its name, so it turns about the same joint
+            foreach (var (name, part) in model.Parts)
+                if (body.Parts.TryGetValue(name, out var bone))
+                    Assert.True((bone.Pivot - part.Pivot).Length() < 0.001f, $"{slot} {style.Id}: {name} hangs on another joint");
+        }
+    }
+}

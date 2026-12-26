@@ -20,6 +20,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Posing;
 using VoxelEngine.Rendering;
+using VoxelEngine.Rendering.Actors;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
@@ -49,7 +50,6 @@ public sealed class DebugSceneRenderer : IDisposable
     private readonly GL _gl;
     private readonly Shader _world;
     private readonly uint _atlasTexture;
-    private readonly uint _paletteTex;
     private uint _dummyColor;
     private uint _dummyShadow;
     private uint _whiteTex;
@@ -64,7 +64,7 @@ public sealed class DebugSceneRenderer : IDisposable
     /// <summary>The bait drawn on a held fishing rod's hook (DEV_STUDIO_BAIT), 0 for a bare hook.</summary>
     internal ushort RodBait { get; set; }
     private readonly float _lavaLayer;
-    private readonly Dictionary<string, Mesh> _playerMeshes;
+    private readonly PlayerFigures _figures;
     private readonly BlockCubeCache _blockCubes;
     private readonly ItemMeshCache _itemMeshes;
     // The debugger renders straight into display space, so the trail keeps its sRGB color undecoded.
@@ -145,18 +145,9 @@ public sealed class DebugSceneRenderer : IDisposable
         _locPointColor = _world.GetUniformArrayLocations("uPointColor", 8);
         CreateDummyTextures();
 
-        try
-        {
-            Rig = PlayerRig.FromBbmodel(BbmodelLoader.Load(RenderManager.PlayerModelPath));
-        }
-        catch (Exception e)
-        {
-            Log.WriteLine($"Player model '{RenderManager.PlayerModelPath}' not used ({e.Message}); using built-in Steve.");
-            Rig = PlayerRig.BuiltIn();
-        }
-
-        _paletteTex = TextureLoader.Upload(gl, Rig.TexturePixels, Rig.TextureWidth, Rig.TextureHeight);
-        _playerMeshes = PlayerRig.BuildMeshes(gl, Rig);
+        Rig = PlayerRig.FromBbmodel(BbmodelLoader.Load(RenderManager.PlayerModelPath));
+        // Plain (not sRGB) textures: this renderer is not linear-lit, like its atlas
+        _figures = new PlayerFigures(gl, Rig, srgb: false);
         _blockCubes = new BlockCubeCache(gl);
         _itemMeshes = new ItemMeshCache(gl, blockAtlas: _atlasTexture);
         _sliceTrail = new SliceTrailRenderer(gl, linearOutput: false);
@@ -189,7 +180,7 @@ public sealed class DebugSceneRenderer : IDisposable
         // the eye sits forward of the chest, which is also where the held item is anchored.
         var backOffset = firstPerson ? player.FirstPersonBack : 0f;
         BindWorldTextures();
-        BindArray(0, _paletteTex);
+        BindArray(0, Figure.Skin);
         var clearance = firstPerson
             ? NeckClearance.Shift(player, viewProj, eyePos, bodyYaw, bodyPitch, backOffset)
             : Vector3.Zero;
@@ -531,8 +522,18 @@ public sealed class DebugSceneRenderer : IDisposable
         PlayerModel player, float backOffset, Vector3 clearance = default)
     {
         var model = NeckClearance.Apply(part, player.GetPartMatrix(part, eyePos, yaw, pitch, backOffset), clearance);
-        Draw(_playerMeshes[part], model, viewProj);
+        if (_figures.Body.TryGetValue(part, out var body)) Draw(body, model, viewProj);
+        foreach (var layer in Figure.Layers)
+        {
+            if (!layer.Parts.TryGetValue(part, out var mesh)) continue;
+            BindArray(0, layer.Texture);
+            Draw(mesh, model, viewProj);
+            BindArray(0, Figure.Skin);
+        }
     }
+
+    // The character this install plays
+    private PlayerFigure Figure => _figures.Of(PlayerFigures.Local, GameSettings.Look);
 
     /// <summary>Draws a mesh with the world program and whatever texture is bound.</summary>
     internal void Draw(Mesh mesh, in Matrix4x4 model, in Matrix4x4 viewProj, float alpha = 1f)
@@ -690,7 +691,7 @@ public sealed class DebugSceneRenderer : IDisposable
         }
         foreach (var plate in _wrapPlates.Values) plate.Dispose();
         if (_whiteTex != 0) _gl.DeleteTexture(_whiteTex);
-        foreach (var mesh in _playerMeshes.Values) mesh.Dispose();
+        _figures.Dispose();
         foreach (var preview in _entityPreviews.Values)
         {
             foreach (var mesh in preview.Parts) mesh.Dispose();
@@ -701,7 +702,6 @@ public sealed class DebugSceneRenderer : IDisposable
         _machine.Dispose();
         DisposeStatue();
         _world.Dispose();
-        _gl.DeleteTexture(_paletteTex);
         _gl.DeleteTexture(_dummyColor);
         _gl.DeleteTexture(_dummyShadow);
         GC.SuppressFinalize(this);

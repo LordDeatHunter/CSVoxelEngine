@@ -809,6 +809,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (CellsToBreak: gently rising without sprint spares a pad) and the climb onto a pad (ClimbOnto)
       PlayerPhysics.cs         # walk/fly/swim input -> body position (moved through BodyCollision),
                                #   knockback, water state, pass-through and ground-friction probes; owns and ticks the ViewShake
+      Look/                    # what a character looks like (see "Character looks" in player-systems.md): PlayerLook (style and
+                               #   color choices), LookSlot, LookColor, LookStyle(s) (the loaded styles), LookTint (gray art to a
+                               #   color), LookSkin (paints the body texture), LookImage
       PlayerRig.cs             # the posed shape: pivots, cuboids, skin palette, mesh building (Blockbench or Steve)
       ArmorLook.cs             # what armor a body wears (an item id per slot), the parts each slot covers
       ArmorModels.cs           # loads textured Blockbench rigs per wearable item or skeleton outfit
@@ -981,6 +984,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ObjectPasses.cs        # drops, thrown items, primed TNT, falling blocks, mining debris, a collapsing tower's
                                #   thrown blocks (RenderCollapseDebris) and toppling trees
                                #   (Render*/Draw* pairs; the mirror reuses the Draw* cores)
+        PlayerFigure.cs        # one character's textures: the painted body and each style model's, for its PlayerLook
+        PlayerFigures.cs       # the figures per wearer and the meshes they share; owned by PlayerPasses and DevStudio
         PlayerPasses.cs        # the player body, held item and remote players (RenderPlayer, RenderHeldItem, RenderRemotePlayers),
                                #   the player rig and its meshes; the held sprite through HeldItemPose and DrawItemSprite,
                                #   and the assumed blade (SliceTrailSystem.AssumedBlade) while a remote player swings

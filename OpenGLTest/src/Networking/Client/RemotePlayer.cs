@@ -11,6 +11,7 @@ using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Glide;
 using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Ledge;
+using VoxelEngine.Player.Look;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.Status;
 
@@ -84,6 +85,9 @@ public sealed class RemotePlayer
 
     /// <summary>The armor this player wears, from the newest broadcast.</summary>
     public ArmorLook Armor { get; private set; } = ArmorLook.None;
+
+    /// <summary>What their character looks like.</summary>
+    public PlayerLook Look { get; set; } = PlayerLook.Default;
 
     public Vector3 Eye { get; private set; }
 

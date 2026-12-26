@@ -278,7 +278,7 @@ internal sealed class ShadowPass
 
         if (player != null && camera != null)
         {
-            Units.BindUnit(0, TextureTarget.Texture2DArray, Players.PlayerPaletteTex);
+            Units.BindUnit(0, TextureTarget.Texture2DArray, Players.LocalFigure.Skin);
             foreach (var part in PlayerModel.BodyParts)
                 DrawPlayerPartShadow(player, part, camera);
             DrawPlayerPartShadow(player, "Head", camera);
@@ -539,6 +539,6 @@ internal sealed class ShadowPass
         var model = player.GetPartMatrix(part, camera.Position, camera.PlayerYaw, camera.Pitch);
         _owner.ShadowShader.SetUniform("uModel", model);
         _owner.ShadowShader.SetUniform("uLightMVP", model * _owner.NearShadow.ViewProj);
-        Players.DrawPart(part, Players.LocalArmor);
+        Players.DrawPart(part, Players.LocalArmor, Players.LocalFigure);
     }
 }

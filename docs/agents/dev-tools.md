@@ -5,7 +5,7 @@
 The `player` action `use` starts a normal right-click. Following `wait` steps advance a timed use. `shoot` looses the held
 bow's arrow at the draw in `"charge"` (0..1, a full one by default; `visual-examples/charged-shots.json`).
 `visual-examples/eating.json` exercises a main-hand meal and an offhand meal. The `player` action `letgo` lets a timed use go
-early (`RightClickAction.ReleaseUseCharge`). `standin` (`{ "op": "standin", "pos": [x, y, z], "yaw": d, "block": name,
+early (`RightClickAction.ReleaseUseCharge`). `character` (`{ "op": "character", "look": { "hair": "short", "hairColor": "#5A3A22" } }`) gives the player a look for the run (never saved); a `standin` takes the same `look`, and an `index` to have several. `standin` (`{ "op": "standin", "pos": [x, y, z], "yaw": d, "block": name,
 "action": "use", "wear": [names] }`, all but `pos` optional) puts another player, drawn as a remote player, with its eye at
 `pos`, holding `block` and wearing the gear named, and feeds it what a client would be told: `use` starts the held item's
 timed use, `letgo` ends it early (`BowLowered`) and `landed` is the server's word that it took effect (`Punch`).

@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Networking;
+using VoxelEngine.Player.Look;
 using VoxelEngine.Settings;
 using VoxelEngine.UI.Menus;
 
@@ -123,6 +124,9 @@ public static class GameSettings
         _playerNameLoaded = true;
         Save();
     }
+
+    /// <summary>What this player's character looks like, set on the main menu's character page.</summary>
+    public static PlayerLook Look { get; set; } = PlayerLook.Default;
 
     // Whether the settings file held a legal name (a fresh install's default is replaced by a random one)
     private static bool _playerNameLoaded;
@@ -310,6 +314,7 @@ public static class GameSettings
             PlayerName = dto.PlayerName!;
             _playerNameLoaded = true;
         }
+        Look = PlayerLook.Load(dto.Look);
         return dto.HasGraphics;
     }
 
@@ -358,6 +363,7 @@ public static class GameSettings
             HostPort = HostPort,
             HostUpnp = HostUpnp,
             PlayerName = PlayerName,
+            Look = Look.Save(),
         };
         try
         {
@@ -420,6 +426,7 @@ public static class GameSettings
         public int? HostPort { get; set; }
         public bool? HostUpnp { get; set; }
         public string? PlayerName { get; set; }
+        public Dictionary<string, string>? Look { get; set; }
 
         // Whether any graphics option was in the file: every settings file written since the options
         // existed holds them all, so one is enough
