@@ -57,7 +57,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       PlayerSaveReader.cs      # marks rejected player JSON for .bad preservation before replacement
       PlayerSaveData.cs        # the player.json shape: pose, modes, health, clock, inventory + hotbar, quests, arcana
       ArcanaSaveData.cs        # the arcana study's save form: scanned keys, learned aspects, discovered spells and names
-      QuestSaveData.cs, QuestViewData.cs  # quest progress by id (completed, counts) and the quest book's pan and zoom
+      QuestSaveData.cs, QuestViewData.cs, QuestPageView.cs  # quest progress by id (completed, counts) and what the quest book
+                               #   remembers: the open page, each page's pan and zoom, the seen quests, the equipped one
       SaveNames.cs             # block/ and item/ namespaced content names, so saves never store raw ids
       StationSaveCodec.cs      # reads/writes stations.json
       StationSaveReader.cs     # marks rejected station JSON for preservation before replacement
@@ -693,9 +694,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         MapScreenView.cs       # open flag, transition, center and zoom, follow-the-player until panned, the press and drag
       Quests/                  # the [P] quest book, GL-free (QuestBookRenderer draws it, QuestBookInput drives it)
         EntityIconLayout.cs    # an entity icon's turn (facing the screen's left, from above) and its fit: the rest pose's turned bounds centered and scaled to a unit span
-        QuestBookLayout.cs     # grid <-> canvas, zoom about the pointer, pan by a drag, the node and link hit tests (also over a plain quest list, for DevStudio), the details panel and its EQUIP button
+        QuestBookLayout.cs     # grid <-> canvas, zoom about the pointer, pan by a drag, the node and link hit tests (also over a plain quest list, for DevStudio), the details panel and its EQUIP button, the page list, tracked row and toast rects, framing a page
         QuestTracker.cs        # the equipped quest: one at a time, open and readable only, unequipped on completion
-        QuestBookView.cs       # open flag, transition, the bound pan/zoom, the selection, the press and drag
+        QuestBookView.cs       # open flag, transition, the open page and its pan/zoom, going to a quest or through a gateway, the press and drag
+        QuestPageList.cs       # the page list's rows: rects, hit test, the next page by key
+        QuestPageRow.cs        # what one row says: its tally, whether it is done, its lamp
+        QuestPageStatus.cs     # a page's tally and whether it holds a new quest, marking quests as seen
         QuestText.cs           # the fixed strings and the requirement lines
         QuestLabelStyle.cs     # a book label's cap height per size, line step and color
       Waystone/                # the waystone screen, GL-free (WaystoneRenderer draws it, WaystoneInput drives it)

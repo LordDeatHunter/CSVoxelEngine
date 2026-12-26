@@ -4,7 +4,7 @@ Leather is made from a hunted hide in four steps, each on its own station: **ski
 it needs metal, so it runs alongside the early [metalworks](/game/metalworking); the bloomery's
 [bellows](/game/blocks/bellows) and the Codex Arcana both need leather.
 
-The quest book ([P]) follows it in its **Leatherworking** branch; each step below names its quest.
+The quest book ([P]) follows it under **Leatherworking** on its **Metal and leather** page; each step below names its quest.
 
 ## 1. Skin
 

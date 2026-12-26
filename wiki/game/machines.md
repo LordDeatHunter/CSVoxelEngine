@@ -4,7 +4,7 @@ Past bronze, the work that wore your arms out can turn by itself. A **power sour
 the turn to **machines**, and **pipes** move what the machines need and make between chests, machines and the stations
 of [From fire to steel](/game/metalworking). Every machine is put together at a [workbench](/game/blocks/workbench).
 
-The quest book ([P]) follows this page in its **Machines** branch; each section below names its quests.
+The quest book ([P]) follows this page on its **Primitive machines** page; each section below names its quests.
 
 ## The tiers
 

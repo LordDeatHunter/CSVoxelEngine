@@ -911,7 +911,8 @@ in the open, in a sealed dark room and by a torch, with open lids. The matches a
 in `ContentRegistry.Load` by `QuestLoader` into `QuestRegistry.Book` (a `QuestBook` of compiled `QuestType`s). A quest's id
 is its file name (saves and the wire name a quest by it; an `id` key in the file is never read). A quest has a `title`,
 `description`, `icon` (a block or item, `item/`/`block/` prefix allowed, or `entity/<name>` to draw that entity's model in
-its rest pose, `EntityIconRenderer` laid out by `EntityIconLayout`), `pos` (`[x, y]` grid steps in the book),
+its rest pose, `EntityIconRenderer` laid out by `EntityIconLayout`), `page` (a page id, below), `pos` (`[x, y]` grid steps on that page),
+`gateways` (optional: `{ "<page>": [x, y] }`, the other pages it also stands on),
 `parents` (quest ids), `shape` (`hex` or `circle`; default hex for a quest with no
 parents, circle otherwise), `reveal` (when the quest shows in the book as a locked preview before it unlocks:
 `unlocked`, the default, not before; `always`; `anyParentShown` or `allParentsShown`, while one or every parent shows, done
@@ -928,23 +929,38 @@ quest once any one requirement is met instead of all) and `requirements`, each `
 "item"|"block"|"entity": name, "count": n }` (count default 1; a `build` names a multiblock anchor block,
 `mud_brick_kiln`, `alloy_furnace` or `bloomery`, the loader refusing any other block; `learn`, `bind`, `discover` and `selfcast` are the spell circles' and take only a count: a learn reads how many base aspects the player's `ArcanaStudy` knows and a discover how many spells it has first cast, both reread when the study gains one and when the quest unlocks, a bind counts each bind the authoritative side accepted, `QuestLog.OnCircleBound`, and a selfcast each accepted cast on yourself, `QuestLog.OnSelfCast`; the `circle_*` quests lead from the Codex Arcana through an alembic and an orb to a first cast and on to a first cast on yourself (`circle_self`), `QuestCircleTests`). An obtain or craft requirement may name a `tag` (a
 `data/tags` file, optional `label` for its display name) instead of an `item`: any member counts and an obtain sums the held
-counts across them (`copper_tin_casts` for the first-pour quest). The loader refuses, naming the file, a duplicate or blank id, an unknown or repeated parent, a parent cycle, an unknown
+counts across them (`copper_tin_casts` for the first-pour quest). The loader refuses, naming the file, a duplicate or blank id, an unknown or repeated parent, a parent cycle, an unknown or
+missing page, a gateway to the quest's own page, a parent that does not stand on the quest's own page, an unknown
 icon, item, block or entity, a count below 1, a bad shape, type or position, and a quest with no requirements
-(`QuestLoaderTests`, which also proves every shipped quest can unlock). There are no sections: the book's headings are
+(`QuestLoaderTests`, which also proves every shipped quest can unlock).
+
+**Pages.** The book is split into pages, one file each: `assets/data/quests/pages/<id>.json` (`QuestPageDefinition`: `name`,
+`order` in the list, `icon` like a quest's), compiled by `QuestPageCompiler` into `QuestBook.Pages`; a book without page
+files (the tests' small ones) is one page that nothing has to name. Shipped: `starting_out` (adventure, survival, food,
+dungeons), `metalworks` (metal and leather), `machines` (the primitive machines) and `arcana`. A quest belongs to one page
+and may stand on others too: a **gateway** (`gateways`), one quest with one state and one completion, with a place of its own
+on each page (`QuestType.Places`, `PlaceOn(page)`), drawn `QuestConfig.GatewayScale` times larger, with a sign of the page it
+leads to (`LeadsTo`). A line is only ever drawn between two quests of the open page: every parent must stand on its child's own page,
+at home or as a gateway, which the loader enforces. The shipped gateways are `ore_chunk`, `quern`, `alloy_crucible` and
+`kings_jaw` (starting out -> metalworks), `metal_plate`, `anvil`, `saw_bench` and `steel_parts` (metalworks -> machines) and
+`leather` (metalworks -> arcana). `QuestPageLayoutTests` holds the shipped layout to its rules: on every page the nodes stand
+apart, no line runs through a foreign node or across another line, and the labels are clear of both.
+
+A page's headings are
 **labels**, free text placed anywhere, one per file in `assets/data/quests/labels/<name>.json` (`QuestLabelDefinition`:
-`text`, which may hold line breaks, `pos`, `size` small/medium/large, default medium, and `color`
+`text`, which may hold line breaks, `page`, `pos`, `size` small/medium/large, default medium, and `color`
 gray/white/gold/green/red/blue, default gray; the loader refuses blank text or an unknown size or color, naming the file).
 `QuestBookRenderer.DrawGraph` draws them under the edges and nodes, each line centered, scaled with the zoom
 (`QuestLabelStyle`). DevStudio's QUESTS tab edits and saves these files
 visually (see "DevStudio" in `dev-tools.md`).
-The **Metalworks** branch follows the station chain (the `campfire` quest in Survival, then the potter's table, the kiln, fire bricks and
+The **Metalworks** branch (page `metalworks`) follows the station chain (the `campfire` quest in Survival, then the potter's table, the kiln, fire bricks and
 coke, the smeltery and its faucet, the bloomery and bellows, the anvil and steel, one `build` quest per structure), each
 gated furnace behind the quest for its found part along the ladder: `skeletons` (the tower) -> `alloy_crucible` ->
 `alloy_furnace` -> `bronze` -> `bronze_kit` -> `masters_tuyere` (the jungle) -> `bloomery` -> `iron`, and `iron` ->
 `sealed_retort` (the pyramid) -> `steel_bloom`; `anvil` follows `bronze`, `chain_mail` (bronze chain and a bronze tunic)
-the anvil, and `trip_hammer` the water wheel and the anvil. The **Leatherworking** branch (`labels/leatherworking.json`)
+the anvil, and `trip_hammer` the water wheel and the anvil. The **Leatherworking** branch (the same page, `labels/leatherworking.json`)
 the four leather steps, its `leather` quest a parent of the bellows, and `centipede_leather` (obtain it and cut a
-centipede tunic) after the tanning vat. The **Machines** branch (`labels/machines.json`) leaves the bronze kit for the handsaw, sets it on a workbench
+centipede tunic) after the tanning vat. The **Machines** branch (page `machines`, `labels/machines.json`) leaves the bronze kit for the handsaw, sets it on a workbench
 (`saw_bench`, a sawn plank; the wooden shield hangs off it) and climbs the power tiers (crank, water wheel, gearbox, windmill, ore washer, stamp mill), then from the steel tools through the
 steel parts to the sawmill, mechanical bellows, pipes, assembler and steam; the `workbench` quest sits in Survival, and `kings_jaw` (obtain the King's Jaw) follows `skeleton_king`. The wiki's hand-written guides `wiki/game/metalworking.md` and `wiki/game/leatherworking.md` walk the same steps
 and name each step's quests, so a renamed or moved quest is renamed there too.
@@ -956,7 +972,7 @@ The rules are `QuestLog`'s (GL-free, one per player; `QuestLogTests`):
 - `obtain` reads the held count **only when an item is gained**: `Inventory.Gained` (raised by `Add` and `AddInstance`,
   never by `Import`) feeds `QuestLog.OnGained` once the log is `Bind`-ed; when a quest unlocks, its obtain requirements check
   what is already held once (this can cascade). Nothing polls the inventory;
-- the **Arcana** branch (label `labels/arcana.json`) starts at crafting the Codex Arcana (`codex_arcana`): the `circle_*`
+- the **Arcana** branch (page `arcana`, label `labels/arcana.json`) starts at crafting the Codex Arcana (`codex_arcana`): the `circle_*`
   quests above it, and the wooden staff, the spell table and the crystal staff (`arcana_*`) below;
 - `craft` counts results through `Inventory.Crafted` (the crafting list's `TryCraft`), and directly through
   `QuestLog.OnCrafted` the last hit of any work station (`BlockInteractions.WorkStationHit`'s `quests`, passed by
@@ -980,10 +996,18 @@ snapshot after joining) and imports it (`ServerPlayerQuestTests`). Progress pers
 **The quest book ([P]).** `QuestBookInput` (owned by `GameplayInput`) opens it from a clean play state (no chat, pause menu,
 death screen or other panel); P, E and Escape close it, and it counts as a panel (`PanelOpen`): the cursor is free, the look
 frozen, the hotbar and the world's clicks stand aside. A left press that travels `QuestConfig.DragThreshold` pans, a release
-that never traveled selects the quest under the pointer (or clears the selection on empty space; a click in the details
-panel keeps it), and the wheel zooms about the pointer (`QuestBookLayout.ZoomAbout`, clamped to
-`QuestConfig.MinZoom..MaxZoom`; `QuestBookLayoutTests`). In creative, Shift+left-click on a quest earns it and every quest it depends on (`QuestLog.ForceEarn`, each a real completion with its toast and unlock cascade) and Shift+right-click unearns it and every quest that depends on it (`QuestLog.ForceUnearn`); on a client the edit goes to the server as the `CreativeQuest` inventory intent, applied to that player's own log only when the server lets it be creative, and the log comes back as its `QuestState` (`QuestForceTests`). The pan and zoom are the local player's `QuestViewData`, so they are
-where they were on the next open, and singleplayer saves them in `QuestSaveData.View`. `QuestBookRenderer` (in
+that never traveled clicks the quest under the pointer: its details show, and a gateway opens the page it leads to, centered
+on its node there (`QuestBookView.Click`; a click on empty space clears the selection, one in the details panel keeps it), and the wheel zooms about the pointer (`QuestBookLayout.ZoomAbout`, clamped to
+`QuestConfig.MinZoom..MaxZoom`; `QuestBookLayoutTests`). In creative, Shift+left-click on a quest earns it and every quest it depends on (`QuestLog.ForceEarn`, each a real completion with its toast and unlock cascade) and Shift+right-click unearns it and every quest that depends on it (`QuestLog.ForceUnearn`); on a client the edit goes to the server as the `CreativeQuest` inventory intent, applied to that player's own log only when the server lets it be creative, and the log comes back as its `QuestState` (`QuestForceTests`).
+**The page list** down the left edge (`QuestPageList`, drawn by `Widgets/QuestPageListRenderer`, shared with DevStudio) has a
+row per page: icon, name, done / total of the quests that belong to it (`QuestPageStatus.Tally`; a gateway counts on its own
+page only, so the rows add up to the header's tally) and a lamp while one of them is new: unlocked, open and not yet seen on
+an open page. A click, the number keys, Up / PageUp and Down / PageDown change the page. Under the list a row names the equipped
+quest; a click on it, on a completion toast (or P while one shows) or on an unfinished parent in a locked quest's details goes to that
+quest: `QuestBookView.GoTo` opens its page and centers its node with the details showing. The open page, each page's pan and zoom and
+the seen quests are the local player's `QuestViewData`, so they are where they were on the next open, and singleplayer saves
+them in `QuestSaveData.View` (a save from before the pages keeps its equipped quest); a page never opened yet is framed to show
+all of it. None of this goes over the wire: a client keeps its own (`QuestBookPagesTests`). `QuestBookRenderer` (in
 `UiPasses.RenderQuests`, after the HUD pass) draws an opaque grid backdrop, the edges between shown quests (green into a
 complete quest), the hex or circle node frames (tinted by state, a check badge when complete, a gold ring when selected;
 a locked preview, `QuestLog.IsPreview`, gets a dark frame, its icon shaded over and a "?", and its details panel shows only

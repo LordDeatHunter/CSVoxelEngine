@@ -71,7 +71,8 @@ OpenGLTest/
                                #   the GROUP button, create / join by code / leave sent to the server, the code field
       MenuInput.cs             # the pause menu's and shared settings page's input, and applying the window-level settings
       QuestBookInput.cs        # the [P] quest book's input (built by GameplayInput): the toggle, cursor and look capture, the
-                               #   press that pans past the drag threshold or selects on release, the wheel zoom
+                               #   press that pans past the drag threshold or selects on release, the wheel zoom,
+                               #   the page keys and list, and the jumps to a quest
       MapInput.cs              # the [M] map screen's input (built by GameplayInput): the toggle, cursor and look capture, the
                                #   press that pans past the drag threshold or presses CENTER / the minimap shape, the wheel zoom,
                                #   a creative right-click's teleport
@@ -360,7 +361,7 @@ OpenGLTest/
       MapConfig.cs             # the map: the cave slice's roof probe, step and depth, the layer switch hold, the scan radius and
                                #   budget, the tile cap, the relief and depth shading, the minimap's size and scale, the map
                                #   screen's zoom range, the pin sizes
-      QuestConfig.cs           # the quest toast's timing and size; the quest book's grid step, node size, zoom range, drag threshold
+      QuestConfig.cs           # the quest toast's timing and size; the quest book's grid step, node and gateway size, zoom range, drag threshold, page list
       CircleCastConfig.cs      # casting spell circles: the forms' numbers (spray, boulder, beam, plain bolt), the traits'
                                #   (burn, chill, soak, heavy, push), the stream puffs, the bodies' wire range, the hint's cost words
       FormFlightConfig.cs      # the spikes, jet, gust, vines, chain, lance and volley forms' numbers, the bodies kept
@@ -588,6 +589,7 @@ OpenGLTest/
         IFileNamedDefinition.cs # a definition whose id is its file name (a quest, a quest book label)
         QuestDefinition.cs     # JSON shape of assets/data/quests/<id>.json, one quest (its id is the file name)
         QuestLabelDefinition.cs # JSON shape of assets/data/quests/labels/<name>.json, one free text in the quest book
+        QuestPageDefinition.cs # JSON shape of assets/data/quests/pages/<id>.json, one page of the quest book
         QuestRequirementDefinition.cs # JSON shape of one quest requirement
         RoomDoorDefinition.cs  # JSON shape of one room template door (side, offset)
         TagDefinition.cs       # JSON shape of assets/data/tags/<name>.json
@@ -696,14 +698,17 @@ OpenGLTest/
         SpellRecipe.cs         # one stage: element + shape + modifiers + trigger -> cost, verdict, fizzle, factors
         SpellStats.cs, SpellVerdict.cs  # what a recipe compiles to; the first rule it breaks
       Quests/                  # quests (see "Quests (U-15)"): the compiled quest book, loader and registry
-        QuestBook.cs           # every compiled quest, by index and id
+        QuestBook.cs           # every compiled quest, by index and id, with the pages and labels
+        QuestPage.cs           # one compiled page: id, name, icon; Only, the one page of a book without page files
+        QuestPageCompiler.cs   # data/quests/pages/*.json -> the pages, and every quest's places on them (parents must stand on the child's page)
+        QuestPlace.cs          # a quest's position on one page
         QuestLoader.cs         # data/quests/*.json -> a QuestBook; Compile is pure (tests); refuses cycles and unknown names
         QuestRegistry.cs       # the published QuestBook, set once by ContentRegistry.Load
-        QuestType.cs           # one compiled quest: id, text, icon, grid position, shape, parents, children, requirements
+        QuestType.cs           # one compiled quest: id, text, icon, places (its page, then its gateways), shape, parents, children, requirements
         QuestRequirement.cs, QuestRequirementKind.cs  # obtain/craft/break/place/kill/study with its target and count, and the
                                #   spell circles' learn/bind/discover, which name nothing
         QuestShape.cs          # Hex / Circle node frame
-        QuestLabel.cs          # one compiled quest book label: text, position, size, color
+        QuestLabel.cs          # one compiled quest book label: text, page, position, size, color
         QuestLabelSize.cs, QuestLabelColor.cs # a label's size (small/medium/large) and color names
         QuestUnlock.cs         # when a quest unlocks (all parents done, any parent done, always)
         QuestReveal.cs         # when a quest shows as a locked preview before it unlocks (unlocked, always, a parent or

@@ -47,7 +47,7 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
 - **STATUES**: the Lost Garden statue on its plinth (`DEV_STUDIO_SELECT=statue/<none|moon|sun|star>`), sliders for its head,
   arms and last tremor (`DEV_STUDIO_STATUE=<yaw>,<pitch>,<arms>`), and a button for the gift in its hands. No timeline.
 - **TREES**: a species grown pulse by pulse at a fixed seed (Step slider, STEP -/+, MATURE, REGROW).
-- **QUESTS**: a visual editor for `assets/data/quests/*.json` (add, delete, drag, link with Ctrl+click,
+- **QUESTS**: a visual editor for `assets/data/quests/*.json` (add, delete, drag, link, pages and gateways,
   fields, requirements, icon from the grid, SAVE / Ctrl+S, refused while it does not compile). Prefer it
   over hand-editing quest JSON when the user wants to lay out or restructure graphs; controls in
   `docs/agents/dev-tools.md`.
