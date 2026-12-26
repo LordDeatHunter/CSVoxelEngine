@@ -57,10 +57,6 @@ public static class RodBaiting
         rod.Set(bait.Count > 1 ? bait with { Count = bait.Count - 1 } : default);
     }
 
-    // Whether the bait coming off the hook fits back into its pool (equipping the same kind again frees its own units)
-    private static bool Fits(Inventory inventory, RodBait bait)
-    {
-        if (Inventory.CategoryOf(bait.BaitId) is not { } category) return false;
-        return Inventory.CapacityOf(category) - inventory.UsedOf(category) >= bait.Count;
-    }
+    // Whether the bait coming off the hook fits back into the inventory (equipping the same kind again frees its own units)
+    private static bool Fits(Inventory inventory, RodBait bait) => inventory.RoomFor(bait.BaitId) >= bait.Count;
 }

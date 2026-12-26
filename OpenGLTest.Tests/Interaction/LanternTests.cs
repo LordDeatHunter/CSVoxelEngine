@@ -118,7 +118,7 @@ public sealed class LanternTests : IDisposable
         var stack = AcquireLantern();
         var fuel = Fuel(stack, Coal, 3);
         fuel.Advance(.5f);
-        Inventory.Add(Lantern, Inventory.ToolCapacity, autoEquip: false);
+        Inventory.Add(_test.Stone, Inventory.BlockCapacity, autoEquip: false);
         Inventory.Select(7);
         var before = InventoryNetCodec.Encode(Inventory.Export());
         Assert.False(DropPickup.Credit(Inventory, Lantern, stack));
@@ -474,7 +474,7 @@ public sealed class LanternTests : IDisposable
         var state = Fuel(AcquireLantern(), Coal, 2);
         var cell = new Vector3(4, _test.Top, 4);
         Assert.True(World.TryPlaceSelectedBlockAt(_test.Player.Context, cell, Vector3.UnitY));
-        Inventory.Add(Lantern, Inventory.ToolCapacity);
+        Inventory.Add(_test.Stone, Inventory.BlockCapacity, autoEquip: false);
         var before = InventoryNetCodec.Encode(Inventory.Export());
         AimAt(cell + Vector3.UnitY);
         _test.Player.Context.RemoteSneaking = true;

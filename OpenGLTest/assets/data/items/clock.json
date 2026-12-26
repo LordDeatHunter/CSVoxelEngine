@@ -5,5 +5,6 @@
   "name": "Clock",
   "description": "While it is in your hotbar, the top of the screen shows the day and the time of day.",
   "texture": "assets/textures/items/clock.png",
+  "toolsTab": true,
   "display": { "rotation": [-60, 0, 0], "scale": 0.67 }
 }

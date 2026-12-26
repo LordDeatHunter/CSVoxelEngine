@@ -574,6 +574,10 @@ public sealed class ItemDefinition
     /// <summary>Carried one to a slot, apart from its kind, instead of stacking (<see cref="Items.Item.Single"/>).</summary>
     public bool Single { get; set; }
 
+    /// <summary>Overrides whether the item is listed in the tools tab and takes its room
+    /// (<see cref="Items.Item.TabCategory"/>); omitted, the rule there decides. Never on wearable gear.</summary>
+    public bool? ToolsTab { get; set; }
+
     /// <summary>The waystone scroll the item becomes when it is used on a waystone its holder has discovered, e.g.
     /// <c>item/waystone_scroll</c> (<see cref="Items.Item.BindsToId"/>).</summary>
     public string? BindsTo { get; set; }

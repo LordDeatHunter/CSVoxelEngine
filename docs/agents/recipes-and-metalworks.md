@@ -1135,7 +1135,7 @@ and places, so a chest goes on top of a machine, a chest or a door (aimed down a
 beyond, see "Crouch edge" in `player-systems.md`); a client raises a `Place` intent for it, which the
 server never routes through an interaction (`RightClickPriorityTests`, the crouched case in `GameServerTests`;
 `visual-examples/crouch-place.json`, `VOXEL_TIME=147`). On a kiln: an empty hand lifts the crucible out into the hand, equipped exactly as a crucible lifted off the ground (and puts it
-straight back when the tools pool is full), a crucible stands one in, a melt input charges it, fuel
+straight back when the tools tab is full), a crucible stands one in, a melt input charges it, fuel
 goes into the hearth, a **firestarter falls through** to its own `Item.OnUse` so it can strike and
 spend durability, and a block in hand it does not take falls through unclaimed (to a smeltery's metal list, else
 spent by the use-before-place rule above) — any other click on a kiln is spent. On a mold: a crucible click is spent either way (a started pour as

@@ -74,9 +74,11 @@ Accessory abilities, the ring ladder and the set rule change are done (docs/agen
   (`ItemTooltip.Lines(..., worn, out colors)`). Content: `ember_charm` (immune to burning, a 25% on-hit burning).
   `GearRulesTests`.
 - **Decisions.** No durability on gear. Stats gear may change in v1: max health, max mana and mana regen, move speed,
-  mining and attack speed and damage. Chest sizes come from block JSON. Gear uses a new pool because only the 8-slot
-  Tools pool carries per-instance components today.
-- **Code facts (2026-11-07).** `Inventory` pools: blocks and misc are counts (cap 2048 each), tools a list capped at 8;
+  mining and attack speed and damage. Chest sizes come from block JSON. Gear uses a new pool because only the
+  Tools pool carried per-instance components then.
+- **Code facts (2026-11-07).** `Inventory` pools: blocks and misc are counts, tools a list. Since
+  2026-12-26 the caps belong to the tabs, not the pools: 2048 blocks (lanterns included), 32 tools (the stackable pickaxes and
+  weapons included), 2048 materials (`Inventory.RoomOf`);
   `ItemStack` holds struct components (`StaffComponent`, `CrucibleComponent`); `ItemStack.Enchantments` is saved but
   unread. The inventory wire form is the same JSON as `player.json`, so new `PlayerSaveData` fields sync for free.
   Every player hit ends at `PlayerHealth.TakeDamage`; mob damage in singleplayer is billed in

@@ -171,13 +171,11 @@ public sealed class CraftingSession
                 available += inventory.CountFor(id);
             max = Math.Min(max, available / Math.Max(1, ingredient.Count));
         }
-        var category = Inventory.CategoryOf(Recipe.ResultId);
-        if (category.HasValue)
+        if (Inventory.RoomOf(Recipe.ResultId) is { } room)
         {
-            var net = Recipe.ResultCount - FreedPerBatch(category.Value);
+            var net = Recipe.ResultCount - InventoryCrafting.FreedBy(Recipe, room, null);
             if (net > 0 && max > 0)
-                max = Math.Min(max,
-                    (Inventory.CapacityOf(category.Value) - inventory.UsedOf(category.Value)) / net);
+                max = Math.Min(max, (Inventory.CapacityOf(room) - inventory.UsedOf(room)) / net);
         }
         return Math.Max(0, max);
     }
@@ -196,10 +194,7 @@ public sealed class CraftingSession
         {
             if (inventory.CountFor(member) < reserved) return false;
         }
-        var category = Inventory.CategoryOf(Recipe.ResultId);
-        if (!category.HasValue) return false;
-        return inventory.UsedOf(category.Value) - FreedPerBatch(category.Value) * Batch
-            + Recipe.ResultCount * Batch <= Inventory.CapacityOf(category.Value);
+        return HasRoom(inventory);
     }
 
     /// <summary>One line for under the [CRAFT] button: what is missing, or what is ready.</summary>
@@ -223,11 +218,7 @@ public sealed class CraftingSession
             if (inventory.CountFor(member) < reserved)
                 return $"Not enough {Inventory.DisplayName(member)} anymore";
         }
-        var category = Inventory.CategoryOf(Recipe.ResultId);
-        if (category.HasValue && inventory.UsedOf(category.Value)
-                - FreedPerBatch(category.Value) * Batch + Recipe.ResultCount * Batch
-                > Inventory.CapacityOf(category.Value))
-            return "No room for the result";
+        if (!HasRoom(inventory)) return "No room for the result";
         var total = Recipe.ResultCount * Batch;
         return Batch > 1 ? $"Ready — craft {Batch}x for {total} {Inventory.DisplayName(Recipe.ResultId)}"
             : $"Ready — craft {total} {Inventory.DisplayName(Recipe.ResultId)}";
@@ -301,25 +292,7 @@ public sealed class CraftingSession
         return totals;
     }
 
-    private int FreedPerBatch(InventoryCategory category)
-    {
-        if (Recipe == null) return 0;
-        var freed = 0;
-        foreach (var ingredient in Recipe.Ingredients)
-        {
-            if (ingredient.IsTag)
-            {
-                var allSame = true;
-                foreach (var id in ingredient.AcceptedIds)
-                    if (Inventory.CategoryOf(id) != category)
-                    {
-                        allSame = false;
-                        break;
-                    }
-                if (allSame) freed += ingredient.Count;
-            }
-            else if (Inventory.CategoryOf(ingredient.Id) == category) freed += ingredient.Count;
-        }
-        return freed;
-    }
+    // Whether the fed members leave room for the batch's results
+    private bool HasRoom(Inventory inventory) => Recipe != null
+        && InventoryCrafting.HasRoom(inventory, Recipe, Batch, (index, _) => FedAt(index).MemberId);
 }

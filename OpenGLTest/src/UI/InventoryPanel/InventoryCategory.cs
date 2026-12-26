@@ -1,6 +1,7 @@
 namespace VoxelEngine.UI.InventoryPanel;
 
-/// <summary>Which storage pool an id belongs to. Each pool has its own shared cap.</summary>
+/// <summary>Both the storage pool an id belongs to (<see cref="Inventory.CategoryOf"/>) and the panel tab that lists it and
+/// whose shared cap it counts against (<see cref="Inventory.RoomOf"/>).</summary>
 public enum InventoryCategory
 {
     Blocks,

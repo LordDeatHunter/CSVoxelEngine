@@ -656,7 +656,7 @@ holds one and a plain tier only sometimes). Every locked chest is `unbreakable`,
 `ChestLoot.Materialize(profile, state, cell, seed)` and `ChestManager.NotifyBlockRemoved(..., removedState, ...)` take the
 cell's state (`BlockEditor` passes `brokenState`, `Open` reads it), so opening and breaking unopened agree. A slot is a
 stackable or one component-preserving instance (`ChestSlot`, `ItemStack.CloneAs`); accepted restored misc instances use
-the Tools pool capacity, while ordinary misc items remain stackable. Moves are
+the room of the tab that lists them, while ordinary misc items remain stackable. Moves are
 `ChestTransfer` (conserving, merging up to `ChestConfig.MaxStack`) behind `ChestAccess.Apply`, the same in singleplayer and on
 the server. A break and the stale sweep spill the contents as drops (instances retain their components there). Over the wire
 (protocol 20) the client sends `ChestOpen`/`ChestMove`/`ChestClose` and gets a per-player `ChestContents`; since protocol 166
@@ -693,8 +693,20 @@ and Tab rest and every click, release and wheel goes to it. The count is only a 
 `ThrowAction.ThrowItem`). `AmountMenuViewTests`, `ChestServerTests` (a chosen amount, asking for more, a full side),
 `ListedThrowServerTests`; `visual-examples/amount-menu.json` (`VOXEL_TIME=147`, the `amount` op).
 
+**Pools, tabs and room.** Two questions about an id have two answers. `Inventory.CategoryOf` is its storage: a counted stack
+(Blocks, Misc) or separate instances (Tools, Gear) for whatever carries a state of its own. `Inventory.RoomOf` is the tab that
+lists it (`InventoryTabs.TabOf` is the same call) and whose cap it counts against (`ToolCapacity`, 32; blocks and materials 2048
+each), read from `Item.TabCategory`: a pickaxe is a counted stack in the Tools tab, each unit taking one of its places, and a
+lantern an instance in the Blocks tab. Which items are tools is a rule over their JSON, see `toolsTab` in
+`content-blocks-items.md`. Everything that asks whether something fits asks `RoomOf`, `RoomFor` or `CanAccept` (pickups, chests,
+crafting through `InventoryCrafting.HasRoom`, bait, orbs, the server's intents), so the count on a tab is always that of its rows;
+`CategoryOf` only says how to store. An inventory saved when more fitted (60 stacked pickaxes) loads whole and takes no more
+until there is room: the import bounds each room's stacks and instances separately, only against an edited file. The rule
+came with protocol 206, since an older client would cut the snapshot to its own caps. `InventoryRoomTests`,
+`visual-examples/tools-tab.json`.
+
 **Lantern fuel.** `Simulation/Lanterns/` owns the individual `LanternComponent`, eight-slot list storage and
-fuel clock. Right-click a placed lantern to open it; crouch-right-click it to pick it up (a full Tools pool leaves
+fuel clock. Right-click a placed lantern to open it; crouch-right-click it to pick it up (a full Blocks tab leaves
 it untouched). Both this pickup and ordinary dropped-lantern collection equip the new instance into the selected
 empty hotbar slot, otherwise the first empty slot, otherwise inventory only; occupied slots and the current selection
 are preserved, including on the authoritative server. That pickup takes precedence over a held lantern. Otherwise crouch-right-click opens the selected
@@ -721,7 +733,7 @@ A lantern spends a stored lump only when its current burn is exhausted. Existing
 An endless fuel freezes the current burn and consumes neither stored fuel nor itself. Only the selected held lantern of a
 living player and loaded placed lanterns advance; unselected, chest-stored, dropped and unloaded lanterns pause,
 including across restarts. Hotbar moves preserve the same instance and fuel; moving it out of the selected slot
-closes its held fuel session, and clearing its new slot leaves the instance in the Tools pool. Placement transfers
+closes its held fuel session, and clearing its new slot leaves the instance in the inventory. Placement transfers
 the instance even in creative, so it never duplicates its contents.
 The tooltip and the held/placed storage card above Search fuel read the same current burn fraction (empty at zero,
 full with an everfuel); stored reserves remain in the list. `lantern-followup.json` covers these card states and ground pickup.
@@ -829,7 +841,7 @@ snapshot like any instance) is read with a right-click anywhere (`use.action: "d
 `WaystoneScrolls.TryRead`): the waystone joins the reader's list under its current name without its chunk being loaded, and
 the scroll leaves its `use.result`, the bare paper. One to a waystone the reader knows does nothing and is kept, and so is
 one whose waystone is lost, with a toast. A creative player spends neither. Each scroll is an instance, but it counts
-against the materials' room, not the eight tools (`Inventory.RoomOf`). A client predicts both; the server's replay of the
+against the materials' room, not the tools' (`Inventory.RoomOf`). A client predicts both; the server's replay of the
 `Use` decides, tells the reader by toast and resends the inventory (protocol 179). `WaystoneScrollItemTests`,
 `WaystoneServerTests`.
 

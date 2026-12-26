@@ -153,6 +153,10 @@ public abstract class Item
     /// stacking with its kind.</summary>
     public bool Single { get; internal init; }
 
+    /// <summary>JSON <c>toolsTab</c>: whether the item belongs to the tools tab, for one the rule of
+    /// <see cref="TabCategory"/> judges wrong (a handsaw, whose use is a workbench's); null leaves it to the rule.</summary>
+    public bool? ToolsTab { get; internal init; }
+
     /// <summary>JSON <c>bindsTo</c>: the waystone scroll this item becomes when it is used on a waystone its holder has
     /// discovered (paper, or an empty scroll itself), or 0 for an item that binds to none.</summary>
     public ushort BindsToId { get; internal init; }
@@ -352,13 +356,24 @@ public abstract class Item
     /// <summary>Held-item uniform scale multiplier.</summary>
     public float DisplayScale { get; internal init; } = 1f;
 
-    /// <summary>Which inventory pool this item stores into. Replaces the old
-    /// <c>UseResultId != 0 || MaxDurability > 0</c> probe in <c>Inventory.CategoryOf</c>.</summary>
+    /// <summary>Which inventory pool this item stores into: Tools for one with a state of its own, which is carried as
+    /// separate instances, Misc for one that stacks (a pickaxe too). Which tab it belongs to is <see cref="TabCategory"/>.</summary>
     public virtual InventoryCategory StorageCategory =>
         UseResultId != 0 || MaxDurability > 0 || Single ? InventoryCategory.Tools : InventoryCategory.Misc;
 
-    /// <summary>Which panel tab lists this item (<see cref="InventoryTabs"/>), apart from the pool it is stored in.</summary>
-    public virtual InventoryCategory TabCategory => StorageCategory;
+    /// <summary>Which panel tab lists this item (<see cref="InventoryTabs"/>) and whose room it takes
+    /// (<see cref="Inventory.RoomOf"/>), apart from the pool it is stored in: the tools' for whatever is held as a tool or
+    /// a weapon (<see cref="ToolsTab"/> overrides), else the materials'.</summary>
+    public virtual InventoryCategory TabCategory =>
+        (ToolsTab ?? HeldAsTool) ? InventoryCategory.Tools : InventoryCategory.Misc;
+
+    // Mines, fights, shoots, fishes or guards in the hand, works what it is used on without being spent, or carries a
+    // state of its own. An action that spends the item (planting, eating, laying a pebble) leaves it a material.
+    private bool HeldAsTool =>
+        StorageCategory == InventoryCategory.Tools || IsTool || Attack != AttackPattern.Punch
+        || Bow != null || Rod != null || Guard != null
+        || UseAction is ItemUseAction.Till or ItemUseAction.ConfigureSides or ItemUseAction.FilterChests
+            or ItemUseAction.TapSap;
 
     /// <summary>
     /// Whether holding this item should make the block selection raycast see fluids. Only an
@@ -484,6 +499,7 @@ public abstract class Item
         ModelOnlyInHand = spec.ModelOnlyInHand;
         ModelInHand = spec.ModelInHand;
         Single = spec.Single;
+        ToolsTab = spec.ToolsTab;
         BindsToId = spec.BindsToId;
         OnlyItsFluid = spec.OnlyItsFluid;
         Petrified = spec.Petrified;

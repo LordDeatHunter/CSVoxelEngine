@@ -73,30 +73,37 @@ internal static class InventoryCrafting
             else if (AvailableFor(inventory, ingredient) < need) return false;
         }
 
-        var category = Inventory.CategoryOf(recipe.ResultId);
-        if (!category.HasValue || !Fits(inventory, recipe, batch, category.Value, pickMember)) return false;
-        // What the spent ingredients leave behind must fit its own pool too
+        return HasRoom(inventory, recipe, batch, pickMember);
+    }
+
+    /// <summary>Whether <paramref name="batch"/> crafts' results, and what their spent ingredients leave behind, fit the
+    /// room each takes (<see cref="Inventory.RoomOf"/>) once the ingredients are gone.</summary>
+    internal static bool HasRoom(Inventory inventory, CraftingRecipe recipe, int batch,
+        Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
+    {
+        if (Inventory.RoomOf(recipe.ResultId) is not { } room || !Fits(inventory, recipe, batch, room, pickMember))
+            return false;
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {
             var remainder = RemainderOf(recipe.Ingredients[i], i, pickMember);
-            if (remainder == 0 || Inventory.CategoryOf(remainder) is not { } left || left == category.Value) continue;
+            if (remainder == 0 || Inventory.RoomOf(remainder) is not { } left || left == room) continue;
             if (!Fits(inventory, recipe, batch, left, pickMember)) return false;
         }
         return true;
     }
 
-    // Whether the pool of the category holds what the craft adds to it (the result and the remainders that go there)
+    // Whether the room of the category holds what the craft adds to it (the result and the remainders that go there)
     // once the ingredients it spends from it are gone
     private static bool Fits(Inventory inventory, CraftingRecipe recipe, int batch, InventoryCategory category,
         Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
     {
-        var added = Inventory.CategoryOf(recipe.ResultId) == category ? recipe.ResultCount : 0;
+        var added = Inventory.RoomOf(recipe.ResultId) == category ? recipe.ResultCount : 0;
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {
             var remainder = RemainderOf(recipe.Ingredients[i], i, pickMember);
-            if (remainder != 0 && Inventory.CategoryOf(remainder) == category) added += recipe.Ingredients[i].Count;
+            if (remainder != 0 && Inventory.RoomOf(remainder) == category) added += recipe.Ingredients[i].Count;
         }
-        return inventory.UsedOf(category) - FreedBy(recipe, category) * batch + added * batch
+        return inventory.UsedOf(category) - FreedBy(recipe, category, pickMember) * batch + added * batch
                <= Inventory.CapacityOf(category);
     }
 
@@ -161,17 +168,19 @@ internal static class InventoryCrafting
         return total;
     }
 
-    private static int FreedBy(CraftingRecipe recipe, InventoryCategory category)
+    /// <summary>The room of <paramref name="category"/> one craft's ingredients free: the picked member's, or for an
+    /// unpicked tag only what every member would free.</summary>
+    internal static int FreedBy(CraftingRecipe recipe, InventoryCategory category,
+        Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
     {
         var freed = 0;
-        foreach (var ingredient in recipe.Ingredients)
+        for (var i = 0; i < recipe.Ingredients.Length; i++)
         {
-            if (ingredient.IsTag)
-            {
-                if (ingredient.AcceptedIds.All(id => Inventory.CategoryOf(id) == category))
-                    freed += ingredient.Count;
-            }
-            else if (Inventory.CategoryOf(ingredient.Id) == category) freed += ingredient.Count;
+            var ingredient = recipe.Ingredients[i];
+            var frees = pickMember != null
+                ? Inventory.RoomOf(pickMember(i, ingredient)) == category
+                : ingredient.AcceptedIds.All(id => Inventory.RoomOf(id) == category);
+            if (frees) freed += ingredient.Count;
         }
         return freed;
     }
