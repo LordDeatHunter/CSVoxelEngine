@@ -766,6 +766,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, the joints that reach an offset,
                                #   and the arm frames that put the fist on a point with the elbow toward a pole (Reach)
+        ChestClearance.cs      # GL-free: turns an arm held across the body clear of a fuller chest
         BeardPose.cs           # GL-free: how the loose end of a long beard hangs before the chest whatever the head's pitch
         BookPose.cs            # the held Codex Arcana: its frame in front of the chest, the palm under its spine, held/raise/turn/burst
                                #   and its page
@@ -816,7 +817,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   knockback, water state, pass-through and ground-friction probes; owns and ticks the ViewShake
       Look/                    # what a character looks like (see "Character looks" in player-systems.md): PlayerLook (build, style
                                #   and color choices), BodyType, LookSlot, LookColor(s) (what colors what), LookSide, LookStyle(s) (the loaded styles), LookTint (gray art to a
-                               #   color), LookSkin (paints the body texture), LookImage
+                               #   color), LookSkin (paints the body texture), LookImage, TorsoShape (the waist and bust, laid on torso and clothes)
       PlayerRig.cs             # the posed shape: pivots, cuboids, skin palette, mesh building (Blockbench or Steve)
       ArmorLook.cs             # what armor a body wears (an item id per slot), the parts each slot covers
       ArmorModels.cs           # loads textured Blockbench rigs per wearable item or skeleton outfit

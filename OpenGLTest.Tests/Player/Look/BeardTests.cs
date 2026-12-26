@@ -20,14 +20,24 @@ public sealed class BeardTests
 
     public BeardTests() => TestContent.EnsureLoaded();
 
-    [Theory]
-    [InlineData(0f)]
-    [InlineData(-40f)]
-    [InlineData(40f)]
-    public void AHangingBeardNeverSinksIntoTheChest(float headLead)
+    public static TheoryData<float, int> HeadLeadsAndBusts
     {
+        get
+        {
+            var data = new TheoryData<float, int>();
+            foreach (var lead in new[] { -40f, 0f, 40f })
+                for (var bust = 0; bust <= PlayerLook.MaxBust; bust++) data.Add(lead, bust);
+            return data;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(HeadLeadsAndBusts))]
+    public void AHangingBeardNeverSinksIntoTheChest(float headLead, int bust)
+    {
+        var shape = new TorsoShape(BodyType.Female, bust);
         // The first look places the body, the next ones lead it by the turn
-        var model = new PlayerModel { BodyYawLags = true };
+        var model = new PlayerModel { BodyYawLags = true, TorsoShape = shape };
         model.SetLook(-90f, 0f);
         for (var pitch = -89f; pitch <= 89f; pitch += 2f)
         {
@@ -41,7 +51,7 @@ public sealed class BeardTests
                 var place = Vector3.Transform(Vector3.Transform(point, beard), toTorso);
                 // A raised chin carries it over the shoulders, where there is no chest
                 if (place.Y > PlayerRig.TorsoHeight) continue;
-                Assert.True(place.Z < -PlayerRig.TorsoDepth / 2f, $"{style} at pitch {pitch}: {place}");
+                Assert.True(place.Z < -PlayerRig.TorsoDepth / 2f - shape.SwellAt(place.X, place.Y + PlayerRig.HipY), $"{style} at pitch {pitch}: {place}");
             }
         }
     }

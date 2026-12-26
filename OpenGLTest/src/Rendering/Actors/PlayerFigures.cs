@@ -11,8 +11,8 @@ using VoxelEngine.Player.Look;
 namespace VoxelEngine.Rendering.Actors;
 
 /// <summary>
-/// The figures (<see cref="PlayerFigure"/>) being drawn, one per wearer, and the meshes they share: the body's and each
-/// style's, built on first use. A wearer's figure is rebuilt when its look changes. Render thread only.
+/// The figures (<see cref="PlayerFigure"/>) being drawn, one per wearer, and the meshes they share: the body's, its torso's and
+/// each style's on every <see cref="TorsoShape"/>, built on first use. A wearer's figure is rebuilt when its look changes. Render thread only.
 /// </summary>
 internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : IDisposable
 {
@@ -23,14 +23,23 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
     internal const int Preview = -1;
 
     private readonly Dictionary<int, PlayerFigure> _figures = [];
-    private readonly Dictionary<(LookStyle Style, bool Mirrored), PlayerFigure.StyleMeshes> _styles = [];
+    private readonly Dictionary<(LookStyle Style, bool Mirrored, TorsoShape Shape), PlayerFigure.StyleMeshes> _styles = [];
+    private readonly Dictionary<TorsoShape, Mesh> _torsos = [];
 
     /// <summary>Raised after a figure was made or freed, which binds and unbinds textures on whatever unit is live (see
     /// <see cref="TextureUnits.InvalidateTextureUnits"/>).</summary>
     internal Action? GlStateChanged { get; init; }
 
-    /// <summary>The body's own meshes, by part.</summary>
-    internal Dictionary<string, Mesh> Body { get; } = PlayerRig.BuildMeshes(gl, body);
+    // The body's own meshes, by part, as they were modeled
+    private readonly Dictionary<string, Mesh> _body = PlayerRig.BuildMeshes(gl, body);
+
+    /// <summary>The body's own mesh of <paramref name="part"/> as <paramref name="figure"/> has it under
+    /// <paramref name="armor"/>, null for a part that is no body part (a skirt).</summary>
+    internal Mesh? BodyOf(PlayerFigure figure, string part, ArmorLook armor)
+    {
+        if (!_body.TryGetValue(part, out var mesh)) return null;
+        return part == "Torso" ? figure.Torso(armor, mesh) : mesh;
+    }
 
     /// <summary>The figure of <paramref name="wearer"/> in <paramref name="look"/>.</summary>
     internal PlayerFigure Of(int wearer, PlayerLook look)
@@ -40,7 +49,7 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
             if (figure.Look.Equals(look)) return figure;
             figure.Dispose();
         }
-        _figures[wearer] = figure = new PlayerFigure(gl, body, look, MeshesOf, srgb);
+        _figures[wearer] = figure = new PlayerFigure(gl, body, look, TorsoOf, MeshesOf, srgb);
         GlStateChanged?.Invoke();
         return figure;
     }
@@ -75,13 +84,25 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
 
     private PlayerFigure.StyleMeshes MeshesOf(LookStyle style, PlayerLook look)
     {
-        var key = (style, Mirrored: style.OneEye && look.EyewearSide == LookSide.Left);
+        // Only what is worn on the torso differs from one shape to the next
+        var shape = style.Model!.Parts.ContainsKey("Torso") ? TorsoShape.Of(look) : default;
+        var key = (style, Mirrored: style.OneEye && look.EyewearSide == LookSide.Left, shape);
         if (!_styles.TryGetValue(key, out var meshes))
             _styles[key] = meshes = new PlayerFigure.StyleMeshes(
-                key.Mirrored ? MirroredMeshes(style.Model!) : PlayerRig.BuildMeshes(gl, style.Model!),
+                key.Mirrored ? MirroredMeshes(style.Model) : ShapedMeshes(style.Model, shape),
                 style.UnderCap is { } low ? PlayerRig.BuildMesh(gl, low) : null);
         return meshes;
     }
+
+    private Mesh TorsoOf(TorsoShape shape)
+    {
+        if (shape.IsPlain) return _body["Torso"];
+        if (!_torsos.TryGetValue(shape, out var mesh)) _torsos[shape] = mesh = PlayerRig.BuildMesh(gl, shape.Lay(body.Parts["Torso"]));
+        return mesh;
+    }
+
+    private Dictionary<string, Mesh> ShapedMeshes(PlayerRig model, TorsoShape shape) => model.Parts.ToDictionary(part => part.Key,
+        part => PlayerRig.BuildMesh(gl, part.Key == "Torso" && !shape.IsPlain ? shape.Lay(part.Value) : part.Value));
 
     // One-eyed eyewear hangs on the head, whose joint lies in the body's middle, so it mirrors about its own
     private Dictionary<string, Mesh> MirroredMeshes(PlayerRig model) =>
@@ -90,10 +111,12 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
     public void Dispose()
     {
         foreach (var figure in _figures.Values) figure.Dispose();
-        foreach (var mesh in _styles.Values.Select(style => style.Parts).Append(Body).SelectMany(parts => parts.Values)) mesh.Dispose();
+        foreach (var mesh in _styles.Values.Select(style => style.Parts).Append(_body).SelectMany(parts => parts.Values)) mesh.Dispose();
+        foreach (var mesh in _torsos.Values) mesh.Dispose();
         foreach (var style in _styles.Values) style.UnderCap?.Dispose();
         _figures.Clear();
         _styles.Clear();
-        Body.Clear();
+        _torsos.Clear();
+        _body.Clear();
     }
 }

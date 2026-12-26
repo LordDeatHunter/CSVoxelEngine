@@ -1207,6 +1207,21 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   slots whose color belongs to the piece (clothes, eyewear) from those where it is the character's (hair, face).
 - **Two bodies**: a style may carry a `female` object (its own `name`, `paint`, `model`, `color`...; art in `<id>_female.*`), which
   `LookStyles.Of` returns for a female character under the same id, so a look never holds a pair that does not go together.
+- **Underwear** (`tools/generate-player-underwear.py`, all paint) is worn by everyone, always: `LookSkin` lays
+  `LookStyles.Underwear` over the skin before any other piece, in its own colors (the picked ones when it is all that is worn).
+  It is the shirt style `none` ("No Shirt": nothing on a male, a cropped top on a female through `female`) and the pants style
+  `underwear` (boxer shorts, briefs). So no cut of a shirt, no bare texel and no style id this build does not know leaves a
+  female character without her top, on any client (`UnderwearTests`). The body's own skin is a plain mannequin.
+- **Figures** (`TorsoShape`, GL-free): a female body keeps the skeleton, the boxes and the UVs of the male one, with a waist
+  0.35 units narrower on either side and a bust of up to 1.45 units. The shape moves points of the torso's front by where they
+  lie (x, y), over one grid of flat facets, and is laid on the `Torso` part of the body and of every style model alike, cut
+  along that grid: a hem, a strap or a scarf keeps its distance to the chest, and a new garment needs nothing for it. The meshes
+  are kept per style and shape in `PlayerFigures`. Under a chest piece the torso is the modeled one
+  (`PlayerFigures.BodyOf`), so nothing pokes through a tunic. `PlayerFigure.Drape` also gives the pose that figure
+  (`PlayerModel.TorsoShape`): `HairSwing` and `BeardPose` hang clear of the chest, and `ChestClearance` turns an arm whose
+  forearm would sink into it forward about the shoulder. A bow's hands stay on the arrow's line, so only its elbow swings
+  clear (`BowPose.ApplyArm`); aimed at one's own feet that arm still sinks up to 1.2 units into the fullest chest. `TorsoShapeTests`;
+  `visual-examples/player-figure.json` films both bodies, every bust, shirts, hair, tunics and the first-person view.
 - **One-eyed eyewear** (`oneEye`) is modeled on the right eye and mirrored for the left (`PlayerFigures.MeshesOf`).
 - **Styles are data**: `assets/data/look/<slot>/<id>.json` (`name`, `order` in the list, `paint`, `model`, `color`, `accent`,
   `accentName`, `oneEye`, `coversLegs` on pants that hide the socks, `female`), loaded by
@@ -1237,7 +1252,7 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   the middle of the hips), modeled over straight legs. It is no rigid part: `Player/Posing/SkirtDrape` (GL-free, from the frame's
   pose) moves every point of it, the front over the leg that is forward, the back over the one behind, the sides stretched between
   them, below the knees the same over the shins, spread out astride a mount and lifted by a fall. A figure owns its skirt's mesh
-  (`SkirtMesh`), and every pass that draws a body calls `PlayerFigure.Drape(model, pitch)` first; it uploads only when the pose
+  (`SkirtMesh`), and every pass that draws a body calls `PlayerFigure.Drape(model, pitch, armor)` first; it uploads only when the pose
   changed. The cloth bends at its vertices, so give it rows about every 2 units (one at the knee, y 6) and a column at x = 0, keep
   its front and back flat out to |x| 3.4, and at least 0.4 off the legs. `SkirtTests` moves every skirt through every kind of
   movement and checks that no leg crosses the cloth; `visual-examples/player-pants.json`
@@ -1271,8 +1286,7 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   ball under the head for the same reason, seen while the head tilts. Each original box face keeps its rectangle in the skin,
   since the clothes are painted in that layout: a joint head folds back over the rows next to the joint, a foot squeezes its
   sides into the shin's, and only the nose and the ears have texels of their own (x 100..136, y 76..88). A texture edge stays a
-  hair inside its rectangle. The skin wears a painted tank top and shorts, off gray so that they are never tinted, under every
-  shirt and pants. The pivots and the forearm's lowest point (`PlayerModel.HandDepth`) are fixed: poses, held items and armor
+  hair inside its rectangle. The pivots and the forearm's lowest point (`PlayerModel.HandDepth`) are fixed: poses, held items and armor
   hang on them; the thumb stays within 1.7 units of the bone, under the gloves.
 - `visual-examples/player-body.json` films the body: its sides, bent elbows, armor, the moves and the first-person view.
 - `visual-examples/player-look.json` films several looks side by side: its `standin` steps take an `index` and a `look`, and

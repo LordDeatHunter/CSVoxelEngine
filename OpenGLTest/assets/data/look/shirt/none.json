@@ -1,0 +1,11 @@
+{
+  "name": "No Shirt",
+  "order": 0,
+  "female": {
+    "name": "Underwear",
+    "paint": true,
+    "color": "#8A5C74",
+    "accent": "#DCC3CC",
+    "accentName": "Trim"
+  }
+}

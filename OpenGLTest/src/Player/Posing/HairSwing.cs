@@ -30,6 +30,10 @@ internal sealed class HairSwing(PlayerModel model)
 
     // How far the middle of a chain keeps from the middle of the torso, in blocks: half the torso, a tunic and half the hair
     private const float Clear = 3.6f / 16f;
+    // The shares of the chest's own depth a front chain keeps before it where its root sinks and at its bend; the end link lies
+    // over all of it
+    private const float RootShare = 0.4f;
+    private const float BendShare = 0.7f;
     // How far above the torso's top a chain's root starts to be pushed clear of it, in blocks
     private const float SinkHeight = 2.5f / 16f;
     // The length of an end link that is held clear, in blocks
@@ -68,19 +72,20 @@ internal sealed class HairSwing(PlayerModel model)
         var root = Vector3.Transform(chain.Root - headPivot, head);
         // A bowed and turned head sinks the place a chain leaves it into the chest or the back: there it leaves from outside
         var sunk = MathUtils.Clamp01((head.Translation.Y + SinkHeight - root.Y) / SinkHeight);
-        root.Z = chain.Side * MathF.Max(root.Z * chain.Side, Clear * sunk);
+        var chest = chain.Side < 0f ? model.TorsoShape.ChestDepth : 0f;
+        root.Z = chain.Side * MathF.Max(root.Z * chain.Side, (Clear + chest * RootShare) * sunk);
         // The way the head's own down points, seen from the side: how far it carries the chain off the body
         var down = Vector3.TransformNormal(-Vector3.UnitY, head);
         var follow = MathF.Max(0f, MathF.Atan2(down.Z * chain.Side, -down.Y));
         var lift = Lift(chain.Side);
         var lag = chain.Side * model.SwayYaw * TurnShare;
 
-        var rootAngle = MathF.Max(follow, Reach(root.Z * chain.Side, chain.RootLength)) + lift;
+        var rootAngle = MathF.Max(follow, Reach(root.Z * chain.Side, chain.RootLength, Clear + chest * BendShare)) + lift;
         var rootMatrix = Hang(rootAngle, lag, chain.Side, root);
         if (!isEnd) return rootMatrix;
 
         var bend = Vector3.Transform(chain.Bend - chain.Root, rootMatrix);
-        var endAngle = MathF.Max(rootAngle * EndFollow, Reach(bend.Z * chain.Side, EndLength)) + lift * EndSwing;
+        var endAngle = MathF.Max(rootAngle * EndFollow, Reach(bend.Z * chain.Side, EndLength, Clear + chest)) + lift * EndSwing;
         return Hang(endAngle, lag * EndSwing, chain.Side, bend);
     }
 
@@ -90,9 +95,9 @@ internal sealed class HairSwing(PlayerModel model)
         return (Chains[index / 2], index % 2 == 1);
     }
 
-    // The angle off straight down that brings the end of a link starting at distance out clear of the torso
-    private static float Reach(float distance, float length) =>
-        MathF.Asin(Math.Clamp((Clear - distance) / length, 0f, MaxReach));
+    // The angle off straight down that brings the end of a link starting at distance out as far as clear
+    private static float Reach(float distance, float length, float clear) =>
+        MathF.Asin(Math.Clamp((clear - distance) / length, 0f, MaxReach));
 
     private static Matrix4x4 Hang(float angle, float lag, float side, Vector3 at) =>
         Matrix4x4.CreateRotationX(-side * angle) * Matrix4x4.CreateRotationZ(lag) * Matrix4x4.CreateTranslation(at);

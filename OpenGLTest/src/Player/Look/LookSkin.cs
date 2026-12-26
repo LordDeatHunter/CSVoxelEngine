@@ -3,9 +3,10 @@ using VoxelEngine.Data;
 
 namespace VoxelEngine.Player.Look;
 
-/// <summary>Paints the texture of a character's body: the skin in its color, then the face and the clothes that lie on it. A pure
-/// green texel (R = B = 0) of a paint is bare: the skin shows there, or the sock on it, whatever an earlier paint laid on it (a
-/// foot without a shoe under a long trouser leg). GL-free.</summary>
+/// <summary>Paints the texture of a character's body: the skin in its color, the underwear, which is always worn
+/// (<see cref="LookStyles.Underwear"/>), then the face and the clothes that lie on it. A pure green texel (R = B = 0) of a paint is
+/// bare: the skin shows there, or the sock or the underwear on it, whatever an earlier paint laid on it (a foot without a shoe
+/// under a long trouser leg). GL-free.</summary>
 public static class LookSkin
 {
     // Over the socks: the shoes lie over the trouser legs, the shirt over the waistband
@@ -19,20 +20,32 @@ public static class LookSkin
     public static byte[] Paint(PlayerRig body, PlayerLook look)
     {
         var bare = LookTint.Apply(body.TexturePixels, LookStyles.ColorOf(look, LookColor.Skin), LookStyles.ColorOf(look, LookColor.Eyes));
+        foreach (var slot in PlayerLook.Slots) LayUnderwear(body, look, slot, bare);
         LayStyle(body, look, LookSlot.Socks, (byte[])bare.Clone(), bare);
         var skin = (byte[])bare.Clone();
-        foreach (var slot in PaintOrder) LayStyle(body, look, slot, bare, skin);
+        foreach (var slot in PaintOrder)
+            if (LookStyles.Of(look, slot) != LookStyles.Underwear(look, slot)) LayStyle(body, look, slot, bare, skin);
         return skin;
     }
 
-    private static void LayStyle(PlayerRig body, PlayerLook look, LookSlot slot, ReadOnlySpan<byte> bare, Span<byte> skin)
+    // Under other clothes it keeps the colors it comes in: those picked are the clothes'
+    private static void LayUnderwear(PlayerRig body, PlayerLook look, LookSlot slot, Span<byte> skin)
     {
-        if (LookStyles.Of(look, slot) is not { Paint: { } paint } style) return;
+        if (LookStyles.Underwear(look, slot) is not { } style) return;
+        var colors = LookStyles.Of(look, slot) == style ? LookStyles.ColorsOf(look, slot) : LookStyles.OwnColors(style);
+        Lay(body, style, colors, skin.ToArray(), skin);
+    }
+
+    private static void LayStyle(PlayerRig body, PlayerLook look, LookSlot slot, ReadOnlySpan<byte> bare, Span<byte> skin) =>
+        Lay(body, LookStyles.Of(look, slot), LookStyles.ColorsOf(look, slot), bare, skin);
+
+    private static void Lay(PlayerRig body, LookStyle style, (Rgba Main, Rgba? Accent) colors, ReadOnlySpan<byte> bare, Span<byte> skin)
+    {
+        if (style.Paint is not { } paint) return;
         if (paint.Width != body.TextureWidth || paint.Height != body.TextureHeight)
             throw new InvalidOperationException(
-                $"The {slot} style '{style.Id}' is painted {paint.Width}x{paint.Height}; the body is {body.TextureWidth}x{body.TextureHeight}.");
-        var (color, accent) = LookStyles.ColorsOf(look, slot);
-        Lay(paint.Pixels, LookTint.Apply(paint.Pixels, color, accent), bare, skin);
+                $"The {style.Slot} style '{style.Id}' is painted {paint.Width}x{paint.Height}; the body is {body.TextureWidth}x{body.TextureHeight}.");
+        Lay(paint.Pixels, LookTint.Apply(paint.Pixels, colors.Main, colors.Accent), bare, skin);
     }
 
     // What is bare is read from the paint as it was drawn: a slot may be colored pure green itself. A see-through texel

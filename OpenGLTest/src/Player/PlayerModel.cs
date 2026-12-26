@@ -5,6 +5,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Juice;
 using VoxelEngine.Particles;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Player.Look;
 using VoxelEngine.Player.Posing;
 
 namespace VoxelEngine.Player;
@@ -256,6 +257,9 @@ public class PlayerModel
     internal ShoulderReach Reach { get; }
     /// <summary>Assembles the joint pose.</summary>
     internal PoseBuilder Poses { get; }
+    /// <summary>The figure of the torso being drawn: what hangs before its chest or is held there keeps clear of it.</summary>
+    internal TorsoShape TorsoShape { get; set; }
+
     /// <summary>The swing of long hair off the head.</summary>
     internal HairSwing Hair { get; }
     /// <summary>The body-part and hand-anchor matrices.</summary>

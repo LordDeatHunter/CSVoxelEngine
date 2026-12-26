@@ -1,0 +1,15 @@
+{
+  "name": "Underwear",
+  "order": 100,
+  "paint": true,
+  "color": "#4A5D7C",
+  "accent": "#C3CAD4",
+  "accentName": "Waistband",
+  "female": {
+    "name": "Underwear",
+    "paint": true,
+    "color": "#8A5C74",
+    "accent": "#DCC3CC",
+    "accentName": "Waistband"
+  }
+}

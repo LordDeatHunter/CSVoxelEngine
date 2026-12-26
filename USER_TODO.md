@@ -825,6 +825,10 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   stands off it, texture embedded): T-shirt, long sleeve, tank top, button shirt, hoodie, sweater, turtleneck, scarf, vest, jacket,
   overalls, tunic and poncho, all from `tools/generate-player-shirts.py`. Gray texels take the shirt color (160 is the color
   itself), anything meant to keep its own color is off gray. Keep the group names and pivots of the body's parts.
+- [ ] **Player underwear** - `OpenGLTest/assets/models/player/shirt/none_female.png` (the cropped top) and
+  `pants/underwear.png`, `pants/underwear_female.png`, from `tools/generate-player-underwear.py`: paint in the body's UV layout
+  (224x176), gray for the main color, pure blue for the trim and the waistband. The top must keep covering the whole chest:
+  it is worn under every shirt.
 - [ ] **Earthworm drop** — `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
 - [ ] **Plague effect** — The plague effect has no HUD icon yet.
 - [ ] **Sky Jellyfish** — Add sounds for the sky jellyfish.

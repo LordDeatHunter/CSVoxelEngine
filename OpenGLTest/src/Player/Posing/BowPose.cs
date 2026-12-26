@@ -63,6 +63,8 @@ internal sealed class BowPose
     // bow arm's elbow out to its own side and down, the string arm's back, out and a little up
     private static readonly Vector3 BowElbowPole = new(0.75f, -0.6f, -0.1f);
     private static readonly Vector3 StringElbowPole = new(-0.55f, 0.3f, -0.8f);
+    // How far a fuller chest (TorsoShape) swings the bow arm's elbow forward off it, per block it stands out
+    private const float ChestPole = 16f;
 
     private bool Drawing => _model.UsePoseActive == UsePose.Bow && _model.UseCharge.HasValue;
     private bool Releasing => !Drawing && _model.BowReleaseProgress < 1f;
@@ -167,6 +169,8 @@ internal sealed class BowPose
         if (weight <= 0.001f) return;
         var p = slot > 0f ? BowElbowPole : StringElbowPole;
         var pole = bowSide * p.X + up * p.Y + forward * p.Z;
+        // Less the more the aim is up or down, or the body side-on to it: the arm lies along the chest then, not across it
+        if (slot > 0f) pole -= Vector3.UnitZ * (ChestPole * _model.TorsoShape.ChestDepth * MathF.Max(0f, -forward.Z));
         ArmSolver.BlendReach(shoulder, socket, target, pole, handDepth, weight, ref upper, ref fore);
     }
 }
