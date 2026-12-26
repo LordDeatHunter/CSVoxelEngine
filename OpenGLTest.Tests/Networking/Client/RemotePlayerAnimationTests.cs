@@ -192,10 +192,20 @@ public sealed class RemotePlayerAnimationTests
         Assert.False(remote.Model.IsChargingSword);
         Assert.Equal(SwordSwing.Heavy, remote.Model.ActiveSwordSwing);
 
-        // Raised again and lowered unstruck: the blade drops without a swing
+        // Raised again and let go early: it goes on from where the blade is instead of starting over
         for (var i = 0; i < 120; i++) remote.Update(Dt);
         remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.HeavyCharge, 4, heldId: sword);
-        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.HeavyChargeLowered, 5, heldId: sword);
+        for (var i = 0; i < 8; i++) remote.Update(Dt);
+        var raised = remote.Model.SwordProgress;
+        Assert.InRange(raised, 0.01f, PlayerModel.SwordChargeHoldProgress - 0.01f);
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.SwordHeavy, 5, heldId: sword);
+        Assert.False(remote.Model.IsChargingSword);
+        Assert.Equal(raised, remote.Model.SwordProgress);
+
+        // Raised again and lowered unstruck: the blade drops without a swing
+        for (var i = 0; i < 120; i++) remote.Update(Dt);
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.HeavyCharge, 6, heldId: sword);
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.HeavyChargeLowered, 7, heldId: sword);
         Assert.False(remote.Model.IsChargingSword);
     }
 

@@ -7,9 +7,9 @@ public enum MobBlow : byte
     /// <summary>Anything not swung in hand: never blocked.</summary>
     Ranged,
 
-    /// <summary>A punch, a slice or a sword swing.</summary>
+    /// <summary>A punch, a slice or a sword swing, a heavy blow let go before its full charge included.</summary>
     Melee,
 
-    /// <summary>A charged heavy blow: it breaks a guard.</summary>
+    /// <summary>A fully charged heavy blow: it breaks a guard.</summary>
     Heavy,
 }

@@ -11,7 +11,7 @@ namespace VoxelEngine.Networking.ServerSide;
 /// (<see cref="PlayerModel.SliceDuration"/>: a buffered return swing only starts when the previous
 /// one finished), and a sword swing once the swing before it has played out
 /// (<see cref="PlayerModel.SwordDuration"/> of the previous swing, each of the chain's having its
-/// own length), and a scythe's sweep once per its whole swing. GL-free.
+/// own length), a heavy blow no sooner than its blade can rise and fall, and a scythe's sweep once per its whole swing. GL-free.
 /// </summary>
 public static class AttackPacing
 {
@@ -23,9 +23,12 @@ public static class AttackPacing
         // A scythe's one swing plays out in full before the next
         if (next == NetAttackKind.ScytheReap) return PlayerModel.SwordDuration(SwordSwing.ScytheReap);
         if (!NetAttacks.IsSword(next)) return Combat.SliceSeconds(held);
-        // A heavy blow is charged first, at least its charge time after whatever came before
+        // A heavy blow, however little charged, first rises overhead and comes down; how charged it may be is judged
+        // apart (BladeCharge)
         if (next == NetAttackKind.SwordHeavy)
-            return held?.Heavy?.ChargeSeconds ?? float.PositiveInfinity;
+            return held?.Heavy == null
+                ? float.PositiveInfinity
+                : PlayerModel.SwordImpactProgress(SwordSwing.Heavy) * PlayerModel.SwordDuration(SwordSwing.Heavy);
         // A sword swing starts when the swing before it in the chain has finished: the previous attack's own
         // length when that was a sword swing, and the shortest swing's when the last attack was something else
         // (a punch or a slice with another item in hand), which no chain can beat.

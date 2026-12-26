@@ -58,6 +58,7 @@ public static class WorldIntentCodec
                 break;
             case NetIntentKind.Attack:
                 writer.Write((byte)intent.Attack);
+                if (intent.Attack == NetAttackKind.SwordHeavy) writer.Write(intent.Charge);
                 break;
             case NetIntentKind.Respawn:
             case NetIntentKind.AirJump:
@@ -222,7 +223,12 @@ public static class WorldIntentCodec
                 var attack = (NetAttackKind)reader.ReadByte();
                 if (attack is < NetAttackKind.Punch or > NetAttacks.Last)
                     throw new InvalidDataException($"unknown attack {(byte)attack}");
-                return new WorldIntent(kind, eye, direction, Attack: attack);
+                if (attack != NetAttackKind.SwordHeavy)
+                    return new WorldIntent(kind, eye, direction, Attack: attack);
+                var charge = reader.ReadFloat();
+                if (!float.IsFinite(charge))
+                    throw new InvalidDataException("world intent charge is not finite");
+                return new WorldIntent(kind, eye, direction, Attack: attack, Charge: Math.Clamp(charge, 0f, 1f));
             }
             case NetIntentKind.Respawn:
             case NetIntentKind.AirJump:

@@ -49,6 +49,7 @@ public sealed class WorldIntentRuleTests
             WorldIntent.Throw(Eye, direction, 0.75f),
             WorldIntent.AttackWith(Eye, direction, NetAttackKind.SliceReturn),
             WorldIntent.AttackWith(Eye, direction, NetAttackKind.SwordChop),
+            WorldIntent.AttackWith(Eye, direction, NetAttackKind.SwordHeavy, 0.4f),
             WorldIntent.Hammer(Eye, direction, cell),
             WorldIntent.StumpHit(Eye, direction, cell),
             WorldIntent.Reap(Eye, direction, cell),

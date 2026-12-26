@@ -31,7 +31,7 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
   `ReactionMin..MaxSeconds` delay, never mid-swing, holds it up to `HoldSeconds`, then stays open for `CooldownSeconds`.
   While reacting, up or staggered it neither walks nor swings (`RealmMob.Update` skips `Decide`), and a block's counter
   is the warrior's `Counter` override. `MobStrikes.StrikeMob` asks `Mob.Guard` first
-  with the blow's `MobBlow` (a punch, a slice or a sword swing is melee, the charged heavy blow heavy, a thrown item, a
+  with the blow's `MobBlow` (a punch, a slice or a sword swing is melee, the fully charged heavy blow heavy (one let go early is melee), a thrown item, a
   spell, shrapnel or a falling tree ranged): an up guard blocks a melee blow from its front (`HalfAngleDegrees`; no
   damage, the block sound and sparks, the guard lowered and `CounterChance` of an immediate counter-swing), lets a
   flank, back or ranged blow land, and breaks on a heavy one (the `guard_break` clip, `StaggerSeconds` of stagger in

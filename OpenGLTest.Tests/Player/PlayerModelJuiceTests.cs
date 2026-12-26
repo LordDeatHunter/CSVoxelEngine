@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.DevStudio;
+using VoxelEngine.Interaction;
 using VoxelEngine.Player;
 using Xunit;
 
@@ -377,6 +378,45 @@ public sealed class PlayerModelJuiceTests
         model.Update(PlayerModel.MineDuration * 0.33f, 0f);
         var thrustElbow = Origin("ForearmR");
         Assert.True(thrustElbow.X < elbow.X - 0.05f);
+    }
+
+    // ---- the heavy blow ----
+
+    [Theory]
+    [InlineData(0.02f)]
+    [InlineData(0.1f)]
+    [InlineData(0.25f)]
+    public void ABladeLetGoHalfwayUpRisesOnLikeOneStillHeldAndThenComesDown(float heldSeconds)
+    {
+        var eye = new System.Numerics.Vector3(0.5f, 70f, 0.5f);
+        var held = Settled(m => m.HoldingItem = true);
+        var released = Settled(m => m.HoldingItem = true);
+        held.StartSwordCharge();
+        released.StartSwordCharge();
+        for (var t = 0f; t < heldSeconds; t += Dt)
+        {
+            held.Update(Dt, 0f);
+            released.Update(Dt, 0f);
+        }
+        released.ReleaseSwordCharge();
+
+        // Until the top nothing tells the two apart, so the release itself never shows as a jump
+        while (held.SwordProgress + 2f * Dt < PlayerModel.SwordChargeHoldProgress)
+        {
+            held.Update(Dt, 0f);
+            released.Update(Dt, 0f);
+            var apart = System.Numerics.Vector3.Distance(held.GetHandAnchorMatrix(eye, -90f).Translation,
+                released.GetHandAnchorMatrix(eye, -90f).Translation);
+            Assert.InRange(apart, 0f, 1e-3f);
+        }
+
+        for (var t = 0f; t < PlayerModel.SwordDuration(SwordSwing.Heavy); t += Dt)
+        {
+            held.Update(Dt, 0f);
+            released.Update(Dt, 0f);
+        }
+        Assert.True(held.IsChargingSword);
+        Assert.False(released.IsSwordSwinging);
     }
 
     // ---- the slice ----

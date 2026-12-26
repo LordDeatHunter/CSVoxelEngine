@@ -798,8 +798,11 @@ public static class NetFraming
     /// look.
     /// 220: a look has scars; an older client would misread every look.
     /// 221: a quern in the station snapshot carries whether a hand turns it and its speed; an older client would misread
-    /// every station after it.</summary>
-    public const int ProtocolVersion = 221;
+    /// every station after it.
+    /// 222: a <see cref="NetAttackKind.SwordHeavy"/> attack carries the share of a full charge it was let go with, and the
+    /// server times that charge from the <see cref="NetIntentKind.HeavyCharge"/> before it; an older server would misread
+    /// the attack.</summary>
+    public const int ProtocolVersion = 222;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -44,6 +44,9 @@ public class PlayerModel
     /// <summary>Progress through <paramref name="swing"/> at which its damage lands.</summary>
     public static float SwordImpactProgress(SwordSwing swing) => SwordMotion.ImpactProgress(swing);
 
+    /// <summary>Progress through a heavy blow where the raised blade holds while it charges.</summary>
+    public static float SwordChargeHoldProgress => SwordMotion.ChargeHoldProgress(SwordSwing.Heavy);
+
     /// <summary>The shortest sword swing's length, the least gap any sword swing can follow another at.</summary>
     public static float ShortestSwordSwingSeconds
     {
@@ -856,10 +859,11 @@ public class PlayerModel
     /// <summary>Whether a heavy blow is held up, charging.</summary>
     public bool IsChargingSword => _swordCharging;
 
-    /// <summary>Brings a charging heavy blow down: the swing plays on from the top of its wind-up.</summary>
+    /// <summary>Brings a charging heavy blow down: the swing plays on from where the blade is, so one let go before it
+    /// reached the top rises the rest of the way first.</summary>
     public void ReleaseSwordCharge() => _swordCharging = false;
 
-    /// <summary>Drops a charging heavy blow without striking (an early release, the item switched away).</summary>
+    /// <summary>Drops a charging heavy blow without striking (the item switched away, a guard raised).</summary>
     public void CancelSwordCharge()
     {
         if (!_swordCharging) return;

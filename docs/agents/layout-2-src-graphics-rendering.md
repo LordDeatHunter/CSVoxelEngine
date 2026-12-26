@@ -118,7 +118,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SwordCombo.cs            # the sword's cut / back cut / chop chain: click/queue/advance state and the
                                #   window after a swing in which a click let go continues the chain
       SwordSwing.cs            # the three sword swings, in chain order, and the tool swings and the heavy blow outside it
-      HeavyCharge.cs           # GL-free click-versus-hold rule of a blade's press (tap, charge, heavy, early)
+      HeavyCharge.cs           # GL-free click-versus-hold rule of a blade's press (tap, charge, heavy with its share, late)
       ScytheSweep.cs           # GL-free scythe harvest rules: where a swing's harvest is centered, the cells round it nearest first
       ReapSwing.cs             # GL-free: a scythe's one swing as the left click drives it (start, the strike and the harvest at its
                                #   impact, no second swing until it has played out)
@@ -510,6 +510,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   and the rules its intents and moves are judged by (the dedicated CLI is OpenGLTest.Server)
         BookScanReplay.cs      # a client's scan intents judged on the server: start, complete, cancel, and the
                                #   gesture the others are shown
+        BladeCharge.cs         # GL-free: the server's clock of a raised blade, which caps a heavy blow's claimed charge
         AttackPacing.cs        # GL-free: the shortest gap from one attack to the next (a punch's pace, a
                                #   slice's swing, the sword swing before the one asked for)
         BreakProgress.cs       # GL-free: a player's mining on the server, judged against the held item's hits

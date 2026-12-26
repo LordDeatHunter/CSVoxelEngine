@@ -15,21 +15,22 @@ public enum HeavyChargeStep : byte
     /// <summary>The button outlasted the tap window and may charge: raise the blade.</summary>
     BeginCharge,
 
-    /// <summary>Released once fully charged: bring the heavy blow down.</summary>
+    /// <summary>Released with the blade up: bring the heavy blow down, as strong as <see cref="HeavyCharge.Share"/> of
+    /// the charge makes it.</summary>
     Heavy,
 
-    /// <summary>Released too late for a tap and before a full charge: whatever was charging drops, and the press is no
-    /// click, so it never continues a combo.</summary>
-    Early,
+    /// <summary>Released too late for a tap with the blade never raised: the press is no click, so it never continues a
+    /// combo.</summary>
+    Late,
 }
 
 /// <summary>
 /// Tells a click from a hold on a blade, GL-free so the attack loop and the tests share it. A press opens a short tap
 /// window (<see cref="CombatConfig.HeavyTapSeconds"/>): a release inside it is a <see cref="HeavyChargeStep.Tap"/>, the
 /// only thing a combo goes on with. A hold past it begins the charge of a blade that has a heavy blow as soon as it may
-/// (no swing still playing, the player can pay), and a release then is the <see cref="HeavyChargeStep.Heavy"/> blow once
-/// <see cref="HeavyProfile.ChargeSeconds"/> have passed since the blade went up; any other late release is
-/// <see cref="HeavyChargeStep.Early"/>.
+/// (no swing still playing, the player can pay), and a release then is the <see cref="HeavyChargeStep.Heavy"/> blow, whose
+/// <see cref="Share"/> grows until <see cref="HeavyProfile.ChargeSeconds"/> have passed since the blade went up; a late
+/// release before it ever did is <see cref="HeavyChargeStep.Late"/>.
 /// </summary>
 public sealed class HeavyCharge
 {
@@ -42,6 +43,9 @@ public sealed class HeavyCharge
 
     /// <summary>Whether a press is waiting to be told apart (inside the tap window, waiting to charge or charging).</summary>
     public bool Pending => _pressed;
+
+    /// <summary>The share of a full charge, 0..1, the last <see cref="HeavyChargeStep.Heavy"/> blow was released with.</summary>
+    public float Share { get; private set; }
 
     /// <summary>
     /// Feeds one frame: <paramref name="justPressed"/> opens a press, <paramref name="holding"/> is the button's state,
@@ -59,9 +63,10 @@ public sealed class HeavyCharge
 
         if (!holding)
         {
-            var step = Charging && _charged >= heavy?.ChargeSeconds ? HeavyChargeStep.Heavy
+            var step = Charging && heavy != null ? HeavyChargeStep.Heavy
                 : _held < CombatConfig.HeavyTapSeconds ? HeavyChargeStep.Tap
-                : HeavyChargeStep.Early;
+                : HeavyChargeStep.Late;
+            Share = heavy?.ShareOf(_charged) ?? 0f;
             Reset();
             return step;
         }

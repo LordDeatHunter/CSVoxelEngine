@@ -364,15 +364,18 @@ internal sealed class IntentReplay
         return true;
     }
 
-    // A raised heavy blow the others see only when the held item has one; lowering it is always shown. It changes nothing
-    private static bool HeavyChargeFor(ServerPlayer player, in WorldIntent intent)
+    // A raised heavy blow counts, and is shown to the others, only when the held item has one; lowering it always is. The
+    // server times the blow's charge from here
+    private bool HeavyChargeFor(ServerPlayer player, in WorldIntent intent)
     {
         if (intent.Slot != 0)
         {
+            player.BladeCharge.Lower();
             player.NoteAction(NetPlayerAction.HeavyChargeLowered);
             return true;
         }
-        if (player.Inventory.HeldItem?.Heavy == null) return false;
+        if (player.Inventory.HeldItem is not { Heavy: not null } blade) return false;
+        player.BladeCharge.Raise(blade, _state.Elapsed);
         player.NoteAction(NetPlayerAction.HeavyCharge);
         return true;
     }
@@ -528,9 +531,13 @@ internal sealed class IntentReplay
         var held = player.Inventory.HeldItem;
         if (NetAttacks.PatternOf(intent.Attack) != (held?.Attack ?? AttackPattern.Punch))
             return false;
-        // A heavy blow needs a blade that has one
-        if (intent.Attack == NetAttackKind.SwordHeavy && held?.Heavy == null)
-            return false;
+        // A heavy blow needs a blade that has one, and is only as charged as the server's own clock allows
+        var charge = 0f;
+        if (intent.Attack == NetAttackKind.SwordHeavy)
+        {
+            if (held?.Heavy == null) return false;
+            charge = player.BladeCharge.ShareAt(held, intent.Charge, _state.Elapsed, NetworkConfig.NetAttackSlackSeconds);
+        }
         if (!player.TryAttack(intent.Attack, held, _state.Elapsed, NetworkConfig.NetAttackSlackSeconds))
             return false;
         switch (intent.Attack)
@@ -543,7 +550,7 @@ internal sealed class IntentReplay
                 _state.World.SliceFor(player.Context, intent.Attack == NetAttackKind.SliceReturn);
                 break;
             default:
-                _state.World.SwordFor(player.Context, NetAttacks.SwordSwingOf(intent.Attack));
+                _state.World.SwordFor(player.Context, NetAttacks.SwordSwingOf(intent.Attack), charge);
                 break;
         }
         return true;

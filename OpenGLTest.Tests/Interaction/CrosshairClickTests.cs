@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Entities.Dummies;
+using VoxelEngine.Interaction;
 using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
@@ -97,6 +99,29 @@ public sealed class CrosshairClickTests : IDisposable
         LookAt(world, mob.Position + new Vector3(0f, mob.BodyHalfHeight * 0.6f, 0f));
         Assert.False(Click(world));
         Assert.True(mob.HitsTaken > 0, $"the {held} missed the mob under the crosshair");
+    }
+
+    [Fact]
+    public void AHeavyBlowLetGoEarlyStrikesForLessThanAFullOne()
+    {
+        var world = WorldWithTheRock(clientMode: false, "iron_sword");
+        var sword = ContentRegistry.RequireItem("iron_sword");
+        Assert.True(world.SpawnEntity(TrainingDummy.EntityName, MobFeet));
+        var dummy = Assert.IsType<TrainingDummy>(Assert.Single(world.Mobs));
+        LookAt(world, dummy.Position + new Vector3(0f, dummy.BodyHalfHeight * 0.6f, 0f));
+
+        int Blow(float charge)
+        {
+            var before = dummy.TotalDamage;
+            Run(world, CombatConfig.HeavyTapSeconds + charge * sword.Heavy!.ChargeSeconds, holding: true);
+            Run(world, 3f, holding: false);
+            return dummy.TotalDamage - before;
+        }
+
+        var early = Blow(0.4f);
+        var full = Blow(1.2f);
+        Assert.InRange(early, 1, full - 1);
+        Assert.Equal(Combat.SwordDamage(sword, SwordSwing.Heavy), full);
     }
 
     [Fact]

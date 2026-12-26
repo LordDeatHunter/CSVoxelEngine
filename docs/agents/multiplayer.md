@@ -636,11 +636,16 @@ empty. Then, by kind:
 - **Attack** — a swing needs the weapon that makes it in hand (`NetAttacks.PatternOf`: a slice a
   slicing blade, a sword swing a sword, a punch anything else), each at most once per its pace
   (`ServerPlayer.TryAttack`, `AttackPacing`: the held item's hit gap, its slice length (`Combat.SliceSeconds`),
-  for a heavy blow (`NetAttackKind.SwordHeavy`, refused from a blade without one, protocol 88) its charge time,
+  for a heavy blow (`NetAttackKind.SwordHeavy`, refused from a blade without one, protocol 88) the time its blade takes
+  to rise and fall, however little it was charged,
   or for a sword swing the length of the swing before it, `PlayerModel.SwordDuration` of the
   player's last attack, less `NetAttackSlackSeconds`); `World.PunchFor`/`SliceFor`/`SwordFor` find
   the targets among the server's mobs from the intent's eye and aim with the `Combat` rules.
-- **HeavyCharge** (protocol 104) â€” cosmetic: a client raising a blade for a heavy blow (`BladeAttack.RaiseHeavyCharge`,
+  A heavy blow carries the share of a full charge it was let go with (protocol 222), and strikes for the smaller of that
+  and what the server's own clock allows (`BladeCharge.ShareAt`: the time since the HeavyCharge that raised this blade,
+  less the strike's own, plus `NetAttackSlackSeconds`). A blow whose blade was never seen going up counts as uncharged.
+- **HeavyCharge** (protocol 104) — starts (slot 0) or ends (slot 1) the server's clock of the charge
+  (`ServerPlayer.BladeCharge`; any attack that lands ends it too), and is what the others see: a client raising a blade for a heavy blow (`BladeAttack.RaiseHeavyCharge`,
   slot 0) is shown to the others as `NetPlayerAction.HeavyCharge` (refused unless the held item has a heavy blow), and
   one lowering it unstruck (slot 1) as `HeavyChargeLowered`; `RemotePlayer` holds the blade overhead
   (`PlayerModel.StartSwordCharge`) until the `SwordHeavy` action brings it down or any other action lowers it.
