@@ -7,7 +7,8 @@ their skins embedded), with the assets/data/look entries of all four.
 
 A paint is drawn on the north face of the head, 32x32 texels (player.bbmodel). Grays take the skin color (160 is the color
 itself), pure blues the accent (the iris, the lips), everything else is kept off gray. Eyes stay above row 20 and mouths below
-row 21, so that noses fit between them and a fringe or a beard leaves most of them free.
+row 21, so that noses fit between them and a fringe or a beard leaves most of them free. Eyes drawn open also get
+<id>_half.png and <id>_shut.png, the same with their lids down (player_eye_lids.py), and a wink <id>_wink.png, the eye it closes.
 Models are in the player's own space: 16 units a block, the face looks to -Z, +X is its right side. A nose keeps its bridge
 (above y 25.4) within z -4.2, where glasses sit, and its underside near y 24.6, over a mustache. A model with two faces lying
 on each other or on the head (they would flicker) is refused.
@@ -22,6 +23,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lowpoly_kit import Rig, center, cross, dot, sub, unit  # noqa: E402
+from player_eye_lids import lids  # noqa: E402
 from player_hair_kit import coplanar  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
@@ -54,7 +56,8 @@ GLINTS = {"1": (0, "d"), "2": (1, "d"), "3": (0, "g"), "4": (1, "g")}
 IRIS = {"accent": "#3A5A8C", "accentName": "Iris"}
 LIPS = {"accent": "#B4544E", "accentName": "Lips"}
 
-# id: (name, extra fields, first row, the eye from its outer corner to the nose, what the eye on the viewer's left has instead).
+# id: (name, extra fields, first row, the eye from its outer corner to the nose, what the eye on the viewer's left has instead: a
+# first row and art of its own, or for a style that winks, the eye drawn here being shut, the style both are while open).
 # The first letter is the fourth texel from the middle of the cheek (column 4 of the face), the nose begins at the tenth
 EYES = {
     "normal": ("Normal", IRIS, 9, """
@@ -277,6 +280,8 @@ EYES = {
 ...-----""", None),
 }
 
+SHUT_ALREADY = ("happy", "calm")
+
 # id: (name, extra fields, first row, the mouth as the viewer sees it, 14 texels wide: columns 9 to 22 of the face)
 MOUTHS = {
     "smile": ("Smile", {}, 23, """
@@ -407,8 +412,6 @@ def draw(sheet, first, art, place, letters):
 
 def eyes(first, art, other):
     sheet = Image.new("RGBA", SHEET, (0, 0, 0, 0))
-    if isinstance(other, str):
-        other = EYES[other][2:4]
     for left, (row, lines) in enumerate(((first, art), other or (first, art))):
         def place(column, letter):
             if letter in GLINTS:
@@ -417,6 +420,22 @@ def eyes(first, art, other):
             return 27 - column if left else 4 + column, letter
         draw(sheet, row, lines, place, EYE)
     return sheet
+
+
+def eye_files(style, fields, first, art, other):
+    """The style file's fields and the paints of a pair of eyes, by what is added to its id."""
+    if style in SHUT_ALREADY:
+        return fields, {"": eyes(first, art, other)}
+    paints = {}
+    if isinstance(other, str):
+        fields, paints["_wink"] = fields | {"winks": True}, eyes(first, art, None)
+        style = other
+        _, _, first, art, other = EYES[other]
+    paints[""] = eyes(first, art, other)
+    pairs = lids(style, first, art), lids(style, *other) if other else (None, None)
+    for suffix, down, other_down in zip(("_half", "_shut"), *pairs):
+        paints[suffix] = eyes(*down, other_down)
+    return fields | {"lids": True}, paints
 
 
 def mouth(first, art):
@@ -629,8 +648,10 @@ def model(slot, style, build):
 def files():
     """Every generated file: path and bytes."""
     for n, (style, (name, fields, first, art, other)) in enumerate(EYES.items()):
+        fields, paints = eye_files(style, fields, first, art, other)
         yield entry("eyes", style, name, 10 * n, paint=True, **fields)
-        yield MODELS / "eyes" / (style + ".png"), png(eyes(first, art, other))
+        for suffix, paint in paints.items():
+            yield MODELS / "eyes" / (style + suffix + ".png"), png(paint)
     for n, (style, (name, fields, first, art)) in enumerate(MOUTHS.items()):
         yield entry("mouth", style, name, 10 * n, paint=True, **fields)
         yield MODELS / "mouth" / (style + ".png"), png(mouth(first, art))

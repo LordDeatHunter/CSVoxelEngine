@@ -33,7 +33,8 @@ public sealed class CharacterLayoutTests
         from body in new[] { BodyType.Male, BodyType.Female }
         let look = PlayerLook.Default.With(body)
         from worn in CharacterCategories.SlotOf(category) is { } slot ? LookStyles.In(slot).Select(style => look.With(slot, style.Id)) : [look]
-        select LongView(category, worn);
+        from shown in category == CharacterCategory.Eyes ? new[] { worn, worn.With(LookColor.LeftEye, new Rgba(1, 2, 3)) } : [worn]
+        select LongView(category, shown);
 
     private static IEnumerable<(UiRect Rect, CharacterHit Hit)> Parts(CharacterView view, Vector2 screen)
     {
@@ -45,7 +46,7 @@ public sealed class CharacterLayoutTests
         for (var i = 0; i < buttons.Length; i++) yield return (CharacterLayout.Button(i, screen), new(buttons[i]));
         var choices = CharacterChoices.Of(view.Category, view.Draft);
         for (var row = 0; row < choices.Count; row++)
-            for (var i = 0; i < choices[row].Labels.Length; i++)
+            for (var i = 0; i < choices[row].Labels.Length && choices[row].IsOpen; i++)
                 yield return (CharacterLayout.Choice(choices[row], row, i, screen), new(choices[row].Kind, i));
         if (view.Part is not { } part || CharacterLayout.Picker(view, screen) is not { } picker) yield break;
         for (var i = 0; i < 2 && view.Parts.AreTwo; i++) yield return (CharacterLayout.PartTab(i, screen), new(CharacterHitKind.Part, i));
@@ -148,6 +149,9 @@ public sealed class CharacterLayoutTests
 
         Assert.True(Support.UiFonts.DisplayWidth(CharacterLayout.ConfirmQuestion, Support.UiFonts.HeadScale)
                     <= MainMenuLayout.ConfirmBoxSize.X - 64f);
+        foreach (var choice in Views().SelectMany(view => CharacterChoices.Of(view.Category, view.Draft)).Where(choice => choice.Heading != null))
+            Assert.True(Support.UiFonts.DisplayWidth(choice.Heading!, Support.UiFonts.CountScale) + UiTheme.Space.Sm <= CharacterLayout.ChoiceHeadingWidth(choice),
+                choice.Heading);
         // An accent's name may fall back to the narrower letters
         foreach (var view in Views().Where(view => view.Parts.AreTwo))
             Assert.True(Support.UiFonts.BodyWidth(view.Parts.AccentLabel, Support.UiFonts.CountScale)

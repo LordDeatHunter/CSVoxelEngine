@@ -180,8 +180,8 @@ public sealed class DebugSceneRenderer : IDisposable
         // the eye sits forward of the chest, which is also where the held item is anchored.
         var backOffset = firstPerson ? player.FirstPersonBack : 0f;
         BindWorldTextures();
-        BindArray(0, Figure.Skin);
         Figure.Drape(player, bodyPitch, ArmorLook.None);
+        BindArray(0, Figure.Skin);
         var clearance = firstPerson
             ? NeckClearance.Shift(player, viewProj, eyePos, bodyYaw, bodyPitch, backOffset)
             : Vector3.Zero;

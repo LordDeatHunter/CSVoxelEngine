@@ -25,6 +25,7 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
     {
         view.Saved = view.Draft = saved();
         view.Pieces.Clear();
+        view.LeftEye = null;
         view.IsConfirming = false;
         view.Drag = CharacterHitKind.None;
         Show(CharacterCategories.All[0]);
@@ -56,7 +57,10 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
                 view.Pieces.Remember(view.Draft);
                 Change(view.With(view.Options[hit.Index]));
                 return false;
-            case CharacterHitKind.BodyType or CharacterHitKind.Bust or CharacterHitKind.EyewearSide:
+            case CharacterHitKind.EyeColors:
+                ShareEyeColor(hit.Index == 0);
+                return false;
+            case CharacterHitKind.BodyType or CharacterHitKind.Bust or CharacterHitKind.EyewearSide or CharacterHitKind.ClosedEye:
                 Change(CharacterChoices.On(view.Draft, hit.Kind, hit.Index));
                 return false;
             case CharacterHitKind.Part:
@@ -75,6 +79,7 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
                 return false;
             case CharacterHitKind.Reset:
                 view.Pieces.Clear();
+                view.LeftEye = null;
                 Change(PlayerLook.Default);
                 return false;
             case CharacterHitKind.Save:
@@ -208,6 +213,16 @@ public sealed class CharacterController(CharacterView view, Func<PlayerLook> sav
                 return;
         }
         ShowColor();
+    }
+
+    // One color for both eyes, or the left one in a color of its own: the one it had before, if it had one
+    private void ShareEyeColor(bool shared)
+    {
+        var own = view.Draft.Picked(LookColor.LeftEye);
+        if (shared == (own == null)) return;
+        view.LeftEye = own ?? view.LeftEye;
+        var look = CharacterChoices.On(view.Draft, CharacterHitKind.EyeColors, shared ? 0 : 1);
+        Change(!shared && view.LeftEye is { } before ? look.With(LookColor.LeftEye, before) : look);
     }
 
     // Another look, with the picker on the color it gives the open tab's part. A style may have another name on another body

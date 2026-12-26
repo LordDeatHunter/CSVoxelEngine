@@ -16,7 +16,8 @@ public sealed class PlayerLookCodecTests
     private static readonly PlayerLook Dressed = PlayerLook.Default
         .With(LookSlot.Hair, "from_the_future").With(LookSlot.Beard, new string('x', PlayerLook.MaxStyleLength))
         .With(LookColor.Skin, new Rgba(1, 2, 3)).With(LookColor.Shoes, new Rgba(255, 0, 128))
-        .With(LookColor.SocksAccent, new Rgba(7, 8, 9)).With(BodyType.Female).WithBust(PlayerLook.MaxBust).With(LookSide.Left);
+        .With(LookColor.SocksAccent, new Rgba(7, 8, 9)).With(BodyType.Female).WithBust(PlayerLook.MaxBust).With(LookSide.Left)
+        .With(LookColor.LeftEye, new Rgba(4, 5, 6)).WithClosedEye(LookSide.Right);
 
     private static PacketReader ReaderOf(byte[] frame)
     {
@@ -35,7 +36,7 @@ public sealed class PlayerLookCodecTests
     [Fact]
     public void LooksRoundTripByPlayer()
     {
-        var sent = new Dictionary<int, PlayerLook> { [3] = Dressed, [9] = PlayerLook.Default };
+        var sent = new Dictionary<int, PlayerLook> { [3] = Dressed, [5] = Dressed.WithClosedEye(LookSide.Left), [9] = PlayerLook.Default };
         using var reader = ReaderOf(Frame(writer => PlayerLookCodec.WriteAll(writer, sent)));
 
         var back = new Dictionary<int, PlayerLook> { [3] = PlayerLook.Default };
@@ -84,7 +85,8 @@ public sealed class PlayerLookCodecTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
-    public void ABodyABustOrASideOutOfRangeIsRefused(int fromTheEnd)
+    [InlineData(4)]
+    public void ABodyABustOrAnEyeOutOfRangeIsRefused(int fromTheEnd)
     {
         var frame = Frame(writer => PlayerLookCodec.Write(writer, Dressed));
         frame[^fromTheEnd] = byte.MaxValue;

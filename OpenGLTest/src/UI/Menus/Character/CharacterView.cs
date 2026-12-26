@@ -27,10 +27,14 @@ public sealed class CharacterView
     /// <summary>The colors given to the pieces that are not worn now.</summary>
     internal PieceColors Pieces { get; } = new();
 
+    /// <summary>The left eye's color when it last had its own during this visit, for when it gets one again.</summary>
+    internal Rgba? LeftEye { get; set; }
+
     private LookSlot? Slot => CharacterCategories.SlotOf(Category);
 
     /// <summary>The colors the open tab edits.</summary>
-    public CharacterParts Parts => CharacterParts.Of(Slot is { } slot ? LookStyles.Of(Draft, slot) : null);
+    public CharacterParts Parts => CharacterParts.Of(Slot is { } slot ? LookStyles.Of(Draft, slot) : null,
+        CharacterCategories.Label(Category), Draft.Picked(LookColor.LeftEye) != null);
 
     /// <summary>Whether the accent's tab was picked over the picker, which counts while there is one.</summary>
     public bool WantsAccent { get; internal set; }
@@ -65,9 +69,10 @@ public sealed class CharacterView
     public PlayerLook OnTile(in CharacterOption option) => CharacterCategories.ForTiles(Category, With(option));
 
     /// <summary>What was picked for <paramref name="part"/> before the edit: as saved, or nothing (the piece's own color) when the
-    /// saved look wears another piece.</summary>
-    public Rgba? PickedBefore(LookColor part) =>
-        Slot is { } slot && LookColors.ArePieces(slot) && Saved.Style(slot) != Draft.Style(slot) ? null : Saved.Picked(part);
+    /// saved look wears another piece. A left eye that had none was in the color of the right one.</summary>
+    public Rgba? PickedBefore(LookColor part) => part == LookColor.LeftEye ? LookStyles.ColorOf(Saved, part)
+        : Slot is { } slot && LookColors.ArePieces(slot) && Saved.Style(slot) != Draft.Style(slot) ? null
+        : Saved.Picked(part);
 
     /// <summary>The color of <see cref="PickedBefore"/>.</summary>
     public Rgba ColorBefore(LookColor part) => LookStyles.ColorOf(Draft.With(part, PickedBefore(part)), part);

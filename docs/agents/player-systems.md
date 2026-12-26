@@ -1201,7 +1201,8 @@ held bait so everyone sees it on the hook. Covered by the `FishingManagerTests`,
 
 **Character looks.** What a player's character looks like is a `PlayerLook` (`Player/Look/`, immutable, GL-free): a style id per
 `LookSlot` (hair, beard, eyes, nose, mouth, ears, eyewear, shirt, waist, pants, socks, shoes), the colors picked per `LookColor`, the
-`BodyType` (male, female), the bust (0 to `MaxBust`, shown on a female body only) and the `LookSide` one-eyed eyewear is worn on. It is saved in the
+`BodyType` (male, female), the bust (0 to `MaxBust`, shown on a female body only) the `LookSide` one-eyed eyewear is worn on and
+the eye that is closed for good, if any (`ClosedEye`). It is saved in the
 settings file (`GameSettings.Look`, `"hair": "short"`, `"hairColor": "#5A3A22"`), edited on the main menu's character page (see
 "The character page" in `launch-and-saves.md`), and is not a setting a reset touches. A style id is
 1 to 32 of `a-z`, `0-9`, `_` and `-` (`PlayerLook.IsStyleId`); one this build does not have is kept but shown as the slot's
@@ -1211,6 +1212,7 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   features of the face have the skin as their main color. A color nobody picked is null in the look and shows the worn piece's own
   (`color`, `accent` in its file): always ask `LookStyles.ColorOf(look, color)`, never `Picked`. `LookColors.ArePieces` tells the
   slots whose color belongs to the piece (clothes, eyewear) from those where it is the character's (hair, face).
+  `LookColor.LeftEye` is the iris of the wearer's left eye alone; not picked (null) it is in the color of `Eyes`, both eyes'.
 - **Two bodies**: a style may carry a `female` object (its own `name`, `paint`, `model`, `color`...; art in `<id>_female.*`), which
   `LookStyles.Of` returns for a female character under the same id, so a look never holds a pair that does not go together.
 - **Underwear** (`tools/generate-player-underwear.py`, all paint) is worn by everyone, always: `LookSkin` lays
@@ -1237,8 +1239,22 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   shell of short hair, the temples of glasses under it. Under head armor only the elements that lie wholly before the cheek plates and
   under the brow show (`LookStyle.UnderCap`), so a frame or strap is split at z -3.16; the rest is inside the cap, and all of it
   is gone under `equip.hidesFace`. `EyewearTests`; `visual-examples/player-eyewear.json` films every piece, with hair, noses, ears and every cap.
+- **Lids and blinking**: eyes drawn open have `"lids": true` and, beside `<id>.png`, the same paint with the lids half down and
+  shut (`_half.png`, `_shut.png`: `LookStyle.Lids`), and eyes that wink (`"winks": true`) `_wink.png`, the eye they always keep
+  closed. `tools/player_eye_lids.py` derives them: the lash line comes down over the opening of each column to its middle or its
+  lower edge, brow, bags and tears stay; what the rule draws badly is drawn by hand there (`HALF`, `SHUT`). Eyes drawn shut (`happy`,
+  `calm`) have none, so they neither blink nor close. `LookSkin.Paint(body, look, lids)` lays the eyes one by one, the wearer's left
+  from the texture columns before 48, each from its own paint (`LookSkin.EyePaint(look, side, lids)`) with its own iris: the
+  eye `LookStyles.ClosedEye` names (the picked one, else a wink's left) always from the closed one. What shows of an open eye is
+  the paint's pure blue texels and its near-white ones; the lashes, the lids and the tears are none of these.
+  *When* is `EyeBlink.At(clock, seed)` (GL-free, tuning in `BlinkConfig`): one blink per beat of the mean gap at a hashed moment, now
+  and then a double one, open at clock 0. The clock is the pose's own (`PlayerModel.PoseTime`, so it stands still with the
+  animations), the seed the wearer's key in `PlayerFigures`, i.e. the player's id: nothing is sent, and no two players blink
+  in step. `PlayerFigure.Drape` sets the lids, so every pass must call it before it binds `Skin`; the half and the shut texture are
+  painted once each, when a figure first needs them. The page's tiles are never moved on, so they stay open and never pay for it,
+  and the dead do not blink. `EyeTests`; DevStudio mode `blink`; `visual-examples/player-eyes.json`.
 - **Styles are data**: `assets/data/look/<slot>/<id>.json` (`name`, `order` in the list, `paint`, `model`, `color`, `accent`,
-  `accentName`, `oneEye`, `coversLegs` on pants that hide the socks, `female`), loaded by
+  `accentName`, `oneEye`, `lids`, `winks`, `coversLegs` on pants that hide the socks, `female`), loaded by
   `Content/Look/LookLoader` into `LookStyles`. With `"paint": true` the style lays `assets/models/player/<slot>/<id>.png` over the
   body's skin, in the body's own UV layout and size (`skin.png`): cloth that hugs the body and so fits under every armor. With
   `"model": true` it has `<id>.bbmodel` beside it: geometry of its own (hair, a hood), in groups named after the body parts it moves
@@ -1251,7 +1267,7 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   and expressions, brows included) and mouths are paints on the head's north face, drawn in the script as texel art: eyes above
   row 20, mouths from row 21, so a fringe and a beard leave them readable. The iris and the lips are accents; closed eyes and
   mouths without lips have none. A glint is on the viewer's left in both eyes, all else mirrors unless a style draws its two eyes
-  apart (`wink`, `smug`). A nose is a model on `Head` over a small paint of its shadow: above y 25.4 it stays within z -4.2, where
+  apart (`smug`). A nose is a model on `Head` over a small paint of its shadow: above y 25.4 it stays within z -4.2, where
   glasses sit, and it ends near y 24.5, over a mustache; only `pointed`, `hooked`, `long` and `clown` come out through a
   cap's nose guard. Ears are models on `Head`, hidden under head armor: `round` and `small` lie on the head, the others are leaves
   along a path (`Feature.ear`) that comes out through the hair (the elf and goblin ears through every style, the pointed ones not
@@ -1275,7 +1291,7 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   top of a bent knee; and the rows at y 1.5 to 2 are one color, since the top of the foot samples the line between them.
   `FootwearTests`; `visual-examples/player-socks.json` films every pair, over each shoe, under long pants and armor, and moving.
 - **Drawing**: `PlayerFigures` (one in `PlayerPasses`, one in DevStudio) keeps a `PlayerFigure` per wearer, the body texture painted by
-  `LookSkin.Paint` plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
+  `LookSkin.Paint` (three from its first blink on) plus a tinted texture per style model, rebuilt when its look changes; the meshes are shared. `DrawPart` draws a
   part's body, layers and armor with one matrix in every pass, shadows and the mirror included. Worn armor hides the hair and
   clothes models of the parts it covers (`PlayerFigure.Shown`), never a beard, nor the nose unless the piece has
   `equip.hidesFace` (the pharaoh's mask), and leaves the front of the eyewear; armor on the legs hides a skirt and the belt or

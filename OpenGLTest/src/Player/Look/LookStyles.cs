@@ -46,6 +46,7 @@ public static class LookStyles
     public static Rgba ColorOf(PlayerLook look, LookColor color)
     {
         if (look.Picked(color) is { } picked) return picked;
+        if (color == LookColor.LeftEye) return ColorOf(look, LookColor.Eyes);
         foreach (var slot in PlayerLook.Slots)
         {
             if (LookColors.AccentOf(slot) == color) return Of(look, slot).Accent ?? Undyed;
@@ -53,6 +54,11 @@ public static class LookStyles
         }
         return Undyed;
     }
+
+    /// <summary>The eye <paramref name="look"/> keeps closed: the one picked, for eyes that wink the left if none is. Null for
+    /// none, and for eyes that are drawn shut.</summary>
+    public static LookSide? ClosedEye(PlayerLook look) => Of(look, LookSlot.Eyes).Lids is not { } lids ? null
+        : look.ClosedEye ?? (lids.Wink != null ? LookSide.Left : null);
 
     /// <summary>The colors of the style <paramref name="look"/> wears in <paramref name="slot"/>: of its gray texels and of its
     /// accent.</summary>
