@@ -182,7 +182,7 @@ internal static class ItemLoader
                     $"Item '{path}' needs both attack scythe and a sweep, or neither.");
             var trailColor = ParseTrail(definition.Trail, attack, path);
             var shrapnel = ParseShrapnel(definition.Shrapnel, attack, path);
-            var onHit = ParseOnHit(definition.OnHit, attack, path);
+            var onHit = ParseOnHit(definition.OnHit, attack, definition.Tool != null, path);
 
             var blockDamage = definition.BlockDamage ?? Mining.DefaultBlockDamage;
             if (!float.IsFinite(blockDamage) || blockDamage <= 0f || blockDamage > 1000f)
@@ -628,16 +628,16 @@ internal static class ItemLoader
     }
 
     /// <summary>
-    /// The <c>onHit</c> effects (one object or an array), empty when the item names none. Only a blade (a slice or sword
-    /// attack) puts an effect on what it hits, and each must be an <c>on_hit</c> trigger.
+    /// The <c>onHit</c> effects (one object or an array), empty when the item names none. Only a blade (a slice,
+    /// sword or scythe attack) or a tool puts an effect on what it hits, and each must be an <c>on_hit</c> trigger.
     /// </summary>
     internal static IReadOnlyList<GearPassive> ParseOnHit(ItemDefinition.PassiveDefinition[]? onHit, AttackPattern attack,
-        string path)
+        bool isTool, string path)
     {
         if (onHit is not { Length: > 0 }) return [];
-        if (attack == AttackPattern.Punch)
+        if (attack == AttackPattern.Punch && !isTool)
             throw new InvalidOperationException(
-                $"Item '{path}' has an onHit object, but only slice and sword items put an effect on what they hit.");
+                $"Item '{path}' has an onHit object, but only blades and tools put an effect on what they hit.");
         return PassiveParser.OnHitList(onHit, "onHit", path);
     }
 

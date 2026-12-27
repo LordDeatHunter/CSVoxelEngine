@@ -64,6 +64,8 @@ Throw an [ember heart](/game/items/ember_heart) into the lava in the middle of t
 
 - Its crust takes little damage until it slumps, spent. Strike then.
 - **Frost** bites it twice as hard, crust or no crust: frost spells and anything that leaves frostburn.
+- [Rimesteel](/game/metalworking#_9-past-steel) weapons strike it a quarter harder on top of the cold they leave. The
+  [sword](/game/items/rimesteel_sword) and [dagger](/game/items/rimesteel_dagger) are the best blades to bring.
 - It dives into the lava and rises where a ring marks the ground.
 - It breaks parts of the arena away as the fight goes through its three phases. The core, the walks and the gallery hold.
 

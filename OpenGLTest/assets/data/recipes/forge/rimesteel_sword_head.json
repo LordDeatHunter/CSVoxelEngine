@@ -1,0 +1,9 @@
+{
+  // A sword head, drawn out of four rimesteel ingots on the anvil, in fewer blows than steel's and more than magmasteel's;
+  // hafted in recipes/rimesteel_sword.json.
+  "input": "item/rimesteel_ingot",
+  "inputCount": 4,
+  "result": "item/rimesteel_sword_head",
+  "count": 1,
+  "hits": 8
+}

@@ -1,0 +1,9 @@
+{
+  // A hoe head, drawn out of two rimesteel ingots on the anvil, in fewer blows than steel's and more than magmasteel's;
+  // hafted in recipes/rimesteel_hoe.json.
+  "input": "item/rimesteel_ingot",
+  "inputCount": 2,
+  "result": "item/rimesteel_hoe_head",
+  "count": 1,
+  "hits": 5
+}

@@ -1,0 +1,9 @@
+{
+  // A pickaxe head, drawn out of three rimesteel ingots on the anvil, in fewer blows than steel's and more than magmasteel's;
+  // hafted in recipes/rimesteel_pickaxe.json.
+  "input": "item/rimesteel_ingot",
+  "inputCount": 3,
+  "result": "item/rimesteel_pickaxe_head",
+  "count": 1,
+  "hits": 7
+}

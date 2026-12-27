@@ -144,7 +144,7 @@ Iron never melts; it is smelted solid into a bloom.
 The [anvil](/game/blocks/anvil) is six cobblestone, put together at a workbench, and it comes right after bronze. Right-click metal onto it to stack
 it, right-click it with a hammer to pick what to forge, then strike it with the hammer until the piece is done. The
 first hammer is the [copper hammer](/game/items/copper_hammer) (a head cast in the hammer mold, slow); the bronze one
-strikes faster, and iron, steel, vulcanite and
+strikes faster, and iron, steel, rimesteel, vulcanite and
 magmasteel hammers faster still. Hammers mine rock too. Every bloom leaves a [slag](/game/items/slag), which makes [slag bricks](/game/blocks/slag_bricks). The
 iron heads become tools like the others, and the iron pickaxe is the one that breaks through the
 [barrier](/game/layers) into hell.
@@ -184,7 +184,10 @@ blowing and hammering of this chain.
 - **Rimesteel**: [frostburn ore](/game/blocks/frostburn_ore), found under the taiga and the frozen wasteland, drops shards;
   three hammer into [refined frostburn](/game/items/refined_frostburn), and one of those laid beside four steel blooms makes
   four [rimesteel ingots](/game/items/rimesteel_ingot). Its armor is better than steel's and keeps you
-  [cool](/game/survival#heat-and-cold) in Charred land and hell.
+  [cool](/game/survival#heat-and-cold) in Charred land and hell. The ingots also forge into heads for a full set of tools, from the
+  [sword](/game/items/rimesteel_sword) to the [hammer](/game/items/rimesteel_hammer), a step above steel's. Their hits can leave a
+  short frostburn that slows what they strike, the sword and dagger most often, and they hit the
+  [Magma Elemental](/game/bosses#magma-elemental) extra hard. They mine nothing that steel cannot.
 - **Vulcanite**: three shards of [vulcanite ore](/game/blocks/vulcanite_ore) hammer into
   [refined vulcanite](/game/items/refined_vulcanite), for a pickaxe, an axe, a hammer and the
   [Bleeding Edge](/game/items/bleeding_edge), its sword. There is no vulcanite armor.

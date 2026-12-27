@@ -1,0 +1,14 @@
+{
+  // Rimesteel Scythe: one slow sweep that hits like the metal's sword, and when the swing is over cuts every grass, fern and
+  // web within 3 columns of where it was aimed (tags/scythe_harvest.json, Interaction/ScytheSweep). It mines nothing. Hafted
+  // from its head in recipes/rimesteel_scythe.json. Its hits can leave a short frostburn, and what is weak
+  // to frost takes a harder blow from it (Combat.VersusFrost).
+  // Placeholder sprite from tools/generate-rimesteel-tool-sprites.py (USER_TODO.md).
+  "name": "Rimesteel Scythe",
+  "texture": "assets/textures/items/rimesteel_scythe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "attack": "scythe",
+  "entityDamage": 29,
+  "sweep": { "radius": 3, "tag": "scythe_harvest" },
+  "onHit": { "trigger": "on_hit", "effect": "frostburn", "chance": 0.15, "scale": 0.2 }
+}

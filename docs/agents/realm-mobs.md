@@ -291,7 +291,9 @@ shardling's cast with a wider wind-up to clear its hood.
   Tests: `VolcanoDungeonMobTests`, `VolcanoGarrisonsTests`, `CaveMobTests` (the shared bases).
   `visual-examples/volcano-shaft.json` films the guards in their halls.
 - **The Magma Elemental** (`magma_elemental.json`, hp 4300, `fireProof`, `weakTo` frostburn: its ticks bite double and go
-  through the crust, and a frost spell's own hit is doubled too, `FormWorld.WeaknessFactor`, `SpellStages`; never scaled:
+  through the crust, a frost spell's own hit is doubled too, `FormWorld.WeaknessFactor`, `SpellStages`, and a weapon that
+  leaves frostburn strikes him `MobConfig.FrostBlowFactor` as hard, `Combat.VersusFrost`; see "The rimesteel tools" in
+  `recipes-and-metalworks.md` for the balance; never scaled:
   `CaveMobManager` builds it at tier 0) is the dungeon's boss, a `CaveMob` that lives in the chamber's lava and never
   walks. Its tuning is `Config/MagmaElementalConfig`. Three classes share the job:
   - **The body** (`MagmaElemental`, the same on both sides): its seventeen clips are all counted with the attacks

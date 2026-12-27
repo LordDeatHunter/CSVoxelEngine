@@ -218,8 +218,8 @@ public abstract class Item
     /// name one.</summary>
     public ShrapnelProfile? Shrapnel { get; internal init; }
 
-    /// <summary>The status effects a landed hit with this blade puts on the enemy, each rolled on its own (its JSON
-    /// <c>onHit</c>); empty for most items. Only a slice or sword item may name any.</summary>
+    /// <summary>The status effects a landed hit with this blade or tool puts on the enemy, each rolled on its own (its JSON
+    /// <c>onHit</c>); empty for most items. Only a blade or a tool may name any.</summary>
     public IReadOnlyList<GearPassive> OnHit { get; internal init; } = [];
 
     /// <summary>Damage one left-click hit removes from a block's hardness; the bare-hand

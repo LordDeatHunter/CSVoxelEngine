@@ -115,6 +115,24 @@ public static class Combat
     public static int VersusTool(int damage, float factor) =>
         (int)MathF.Round(damage * factor, MidpointRounding.AwayFromZero);
 
+    /// <summary>A blow of <paramref name="damage"/> by what leaves <see cref="Mob.FrostEffect"/> on a hit (the on-hit effects of
+    /// the weapon or tool, <paramref name="onHit"/>, or of a bare fist's gloves, <paramref name="fistsOnHit"/>): raised by
+    /// <see cref="MobConfig.FrostBlowFactor"/> against a target weak to frost (<see cref="Mob.IsWeakToFrost"/>), whether or
+    /// not the effect takes this time; unchanged otherwise.</summary>
+    public static int VersusFrost(int damage, bool targetIsWeakToFrost, IReadOnlyList<GearPassive>? onHit,
+        IReadOnlyList<GearPassive>? fistsOnHit = null) =>
+        targetIsWeakToFrost && (LeavesFrost(onHit) || LeavesFrost(fistsOnHit))
+            ? VersusTool(damage, MobConfig.FrostBlowFactor)
+            : damage;
+
+    private static bool LeavesFrost(IReadOnlyList<GearPassive>? onHit)
+    {
+        if (onHit == null) return false;
+        foreach (var effect in onHit)
+            if (effect.Effect == Mob.FrostEffect) return true;
+        return false;
+    }
+
     /// <summary>
     /// Whether a body at <paramref name="target"/> sits inside the forward hemisphere from
     /// <paramref name="origin"/> facing <paramref name="direction"/>: within the punch reach

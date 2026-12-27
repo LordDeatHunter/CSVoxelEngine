@@ -313,9 +313,9 @@ public sealed class ItemDefinition
     /// </summary>
     public ShrapnelDefinition? Shrapnel { get; set; }
 
-    /// <summary>Optional status effects a landed hit with this blade puts on the enemy: one object or an array of them,
+    /// <summary>Optional status effects a landed hit with this blade or tool puts on the enemy: one object or an array of them,
     /// each the same shape as a gear passive (<c>trigger</c> <c>on_hit</c>, <c>effect</c>, <c>chance</c>, <c>scale</c>), each
-    /// rolled on its own. Only legal on a <c>slice</c> or <c>sword</c> item.</summary>
+    /// rolled on its own. Only legal on a <c>slice</c>, <c>sword</c> or <c>scythe</c> item or one with a <c>tool</c>.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(OneOrManyConverter<PassiveDefinition>))]
     public PassiveDefinition[]? OnHit { get; set; }
 
