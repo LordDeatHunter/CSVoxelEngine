@@ -223,7 +223,7 @@ public static class WorldFeatureConfig
     public const float RuinOrganicIslandChance = 0.06f;
     // The largest ground step across a surface ruin footprint, and across a sky island top under one
     public const int RuinSurfaceMaxStep = 2;
-    public const int RuinSkyMaxStep = 2; // sky_ruin.json lays as many foundation layers under its floor
+    public const int RuinSkyMaxStep = 2; // sky_ruin.json and waystone_sky_arch.json lay as many foundation layers under their floors
     // Rock an underground room keeps between its roof and the ground over its center
     public const int RuinUndergroundCover = 16;
 

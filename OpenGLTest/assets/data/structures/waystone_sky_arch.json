@@ -1,9 +1,10 @@
 {
   // The sky waystone (plans/WAYSTONES.md): a frost-stone arch on the same island as a sky ruin (WaystonePlacement). A round
-  // frost-stone plaza with a crystal heart, the waystone under an arch of two pillars and a crystal-keyed lintel.
+  // frost-stone plaza with a crystal heart, flush in the ground over two foundation layers (as deep as the ground may step across
+  // it, WorldFeatureConfig.RuinSkyMaxStep), the waystone under an arch of two pillars and a crystal-keyed lintel.
   "kind": "sky",
   "satellite": true,
-  "groundLayer": 0,
+  "groundLayer": 3,
   "palette": {
     "f": "frost_stone",
     "k": "sapphire_crystal",
@@ -15,64 +16,82 @@
       " fffff ",
       "fffffff",
       "fffffff",
+      "fffffff",
+      "fffffff",
+      "fffffff",
+      " fffff "
+    ],
+    [
+      " fffff ",
+      "fffffff",
+      "fffffff",
+      "fffffff",
+      "fffffff",
+      "fffffff",
+      " fffff "
+    ],
+    [
+      " fffff ",
+      "fffffff",
+      "fffffff",
       "fffkfff",
       "fffffff",
       "fffffff",
       " fffff "
     ],
     [
-      "       ",
-      "       ",
-      "       ",
+      " ..... ",
+      ".......",
+      ".......",
       "f..W..f",
-      "       ",
-      "       ",
-      "       "
+      ".......",
+      ".......",
+      " ..... "
     ],
     [
-      "       ",
-      "       ",
-      "       ",
+      " ..... ",
+      ".......",
+      ".......",
       "f..U..f",
-      "       ",
-      "       ",
-      "       "
+      ".......",
+      ".......",
+      " ..... "
     ],
     [
-      "       ",
-      "       ",
-      "       ",
+      " ..... ",
+      ".......",
+      ".......",
       "f.....f",
-      "       ",
-      "       ",
-      "       "
+      ".......",
+      ".......",
+      " ..... "
     ],
     [
-      "       ",
-      "       ",
-      "       ",
+      " ..... ",
+      ".......",
+      ".......",
       "f.....f",
-      "       ",
-      "       ",
-      "       "
+      ".......",
+      ".......",
+      " ..... "
     ],
     [
-      "       ",
-      "       ",
-      "       ",
+      " ..... ",
+      ".......",
+      ".......",
       "fffkfff",
-      "       ",
-      "       ",
-      "       "
+      ".......",
+      ".......",
+      " ..... "
     ],
     [
-      "       ",
-      "       ",
-      "       ",
-      "   k   ",
-      "       ",
-      "       ",
-      "       "
+      " ..... ",
+      ".......",
+      ".......",
+      "...k...",
+      ".......",
+      ".......",
+      " ..... "
     ]
   ]
 }
