@@ -94,15 +94,7 @@ internal sealed class CloudSheepHerds
     {
         if (SkyFaunaSpawner.CountNear(wildlife.Mobs, WildlifeKind.CloudSheep, target.Eye, CloudSheepConfig.NearbyRadiusBlocks)
             >= CloudSheepConfig.MaxNearby) return false;
-        if (!MobSpawner.TryFindSkySpawn(chunks, SpawnOrigin.Of(target), CloudSheepConfig.SpawnMinRadiusBlocks,
-                CloudSheepConfig.SpawnMaxRadiusBlocks, CloudSheepConfig.SpawnTries, CloudSheepConfig.SpawnSearchHalfHeight,
-                CloudSheepConfig.SpawnScanDepth, out var x, out var groundY, out var z))
-            return false;
-        var spot = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
-        if (SkyBiomes.At(spot.X, spot.Z) != SkyBiome.Meadow) return false;
-        if (SkyFaunaSpawner.CountNear(wildlife.Mobs, WildlifeKind.CloudSheep, spot, CloudSheepConfig.CrowdRadiusBlocks) > 0)
-            return false;
-        if (!HasRoom(chunks, x, groundY, z)) return false;
+        if (!TryFindMeadow(wildlife, chunks, target, out var x, out var groundY, out var z)) return false;
 
         var herd = Random.Shared.Next(CloudSheepConfig.HerdMin, CloudSheepConfig.HerdMax + 1);
         var placed = wildlife.Place(chunks, WildlifeKind.CloudSheep, x, groundY, z) == null ? 0 : 1;
@@ -116,6 +108,27 @@ internal sealed class CloudSheepHerds
                 placed++;
         }
         return placed > 0;
+    }
+
+    // Most spots of an island lie too near its edge, so one turn looks at several
+    private static bool TryFindMeadow(WildlifeManager wildlife, ChunkManager chunks, IMobTarget target, out int x,
+        out int groundY, out int z)
+    {
+        for (var n = 0; n < CloudSheepConfig.SpotsPerTurn; n++)
+        {
+            if (!MobSpawner.TryFindSkySpawn(chunks, SpawnOrigin.Of(target), CloudSheepConfig.SpawnMinRadiusBlocks,
+                    CloudSheepConfig.SpawnMaxRadiusBlocks, CloudSheepConfig.SpawnTries,
+                    CloudSheepConfig.SpawnSearchHalfHeight, CloudSheepConfig.SpawnScanDepth, out x, out groundY, out z))
+                return false;
+            var spot = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
+            if (SkyBiomes.At(spot.X, spot.Z) == SkyBiome.Meadow
+                && SkyFaunaSpawner.CountNear(wildlife.Mobs, WildlifeKind.CloudSheep, spot, CloudSheepConfig.CrowdRadiusBlocks) == 0
+                && HasRoom(chunks, x, groundY, z))
+                return true;
+        }
+
+        x = groundY = z = 0;
+        return false;
     }
 
     /// <summary>Whether the ground round a floor cell is wide enough for a herd: most of the columns probed on

@@ -65,7 +65,8 @@ public static class ShrineFoxConfig
 
     // --- Appearing ---
     // Its own clock over the sky's spawn turns: the first after FirstMin..MaxSeconds spent among the islands, then every
-    // NextMin..MaxSeconds, never while one is within CrowdRadiusBlocks.
+    // NextMin..MaxSeconds, never while one is within CrowdRadiusBlocks. It takes the
+    // first of SpotsPerTurn spots a trail starts from.
     public const float FirstMinSeconds = 120f;
     public const float FirstMaxSeconds = 300f;
     public const float NextMinSeconds = 420f;
@@ -75,6 +76,7 @@ public static class ShrineFoxConfig
     public const float SpawnMinRadiusBlocks = 20f;
     public const float SpawnMaxRadiusBlocks = 40f;
     public const int SpawnTries = 16;
+    public const int SpotsPerTurn = 3;
     public const int SpawnSearchHalfHeight = 14;
     public const int SpawnScanDepth = 26;
 }

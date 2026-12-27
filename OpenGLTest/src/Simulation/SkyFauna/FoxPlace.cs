@@ -1,4 +1,4 @@
-using System.Numerics;
+using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Wildlife;
@@ -17,15 +17,22 @@ internal readonly record struct FoxPlace(SpawnOrigin Origin, float MinRadius, fl
     public static FoxPlace Around(IMobTarget target) =>
         new(SpawnOrigin.Of(target), ShrineFoxConfig.SpawnMinRadiusBlocks, ShrineFoxConfig.SpawnMaxRadiusBlocks);
 
-    /// <summary>Puts a fox on natural ground of the place, or returns null: none found, one already about
+    /// <summary>Puts a fox on natural ground of the place, or returns null: none found that a trail starts from, one already about
     /// (<see cref="ShrineFoxConfig.CrowdRadiusBlocks"/>), or no room under the caps.</summary>
     public ShrineFox? TrySpawn(WildlifeManager wildlife, ChunkManager chunks)
     {
         if (SkyFaunaSpawner.CountNear(wildlife.Mobs, WildlifeKind.ShrineFox, Origin.Eye, ShrineFoxConfig.CrowdRadiusBlocks) > 0)
             return null;
-        if (!MobSpawner.TryFindSkySpawn(chunks, Origin, MinRadius, MaxRadius, ShrineFoxConfig.SpawnTries,
-                ShrineFoxConfig.SpawnSearchHalfHeight, ShrineFoxConfig.SpawnScanDepth, out var x, out var groundY, out var z))
-            return null;
-        return wildlife.Place(chunks, WildlifeKind.ShrineFox, x, groundY, z) as ShrineFox;
+        for (var n = 0; n < ShrineFoxConfig.SpotsPerTurn; n++)
+        {
+            if (!MobSpawner.TryFindSkySpawn(chunks, Origin, MinRadius, MaxRadius, ShrineFoxConfig.SpawnTries,
+                    ShrineFoxConfig.SpawnSearchHalfHeight, ShrineFoxConfig.SpawnScanDepth, out var x, out var groundY, out var z))
+                return null;
+            // Not on an islet or a rock, where it would have nothing to lead to
+            if (FoxTrail.Find(chunks, (x, groundY + 1, z), Random.Shared) != null)
+                return wildlife.Place(chunks, WildlifeKind.ShrineFox, x, groundY, z) as ShrineFox;
+        }
+
+        return null;
     }
 }

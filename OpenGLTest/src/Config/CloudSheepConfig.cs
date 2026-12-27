@@ -57,8 +57,8 @@ public static class CloudSheepConfig
     public const float WoolSproutScale = 0.62f;
 
     // --- Spawning ---
-    // A turn of the sky is a herd's with HerdChance, when no sheep is within CrowdRadiusBlocks of the spot found and
-    // fewer than MaxNearby are round the player. The spot must be meadow with at least RoomShare of the RoomRays x
+    // A turn of the sky is a herd's with HerdChance, when no sheep is within CrowdRadiusBlocks of the spot found (the
+    // first good one of SpotsPerTurn) and fewer than MaxNearby are round the player. The spot must be meadow with at least RoomShare of the RoomRays x
     // RoomRings columns round it, RoomStepBlocks apart, being ground near its own height.
     public const float HerdChance = 0.55f;
     public const int HerdMin = 3;
@@ -70,6 +70,7 @@ public static class CloudSheepConfig
     public const float SpawnMinRadiusBlocks = 24f;
     public const float SpawnMaxRadiusBlocks = 64f;
     public const int SpawnTries = 12;
+    public const int SpotsPerTurn = 10;
     public const int SpawnSearchHalfHeight = 24;
     public const int SpawnScanDepth = 40;
     public const int RoomRays = 8;
