@@ -88,10 +88,9 @@ Mirror only the yaw for a mirrored swing (exact for a display yaw of +-90). The 
 ## Adding an animation
 - Player: a mode in `OpenGLTest.DevStudio/PlayerPreviewState.cs` (`AllModes`, `LabelOf`, `Duration`,
   `Update`, `Busy`/`Fire` for a one-shot) that only feeds the real `PlayerModel` the inputs and triggers the
-  game does; extend `PlayerPreviewStateTests`/`AnimationClockTests` (every mode must seek reproducibly).
+  game does; every mode must seek reproducibly.
 - Mob: a clip in the `.bbmodel` shows up as a button by itself (goblin clips come from
-  `tools/generate-goblin-clips.py`); a code-driven mode goes in `EntityPreviewState.cs` plus
-  `EntityPreviewStateTests`.
+  `tools/generate-goblin-clips.py`); a code-driven mode goes in `EntityPreviewState.cs`.
 - Verify with a `SHOT_AT` capture from the angle where the problem shows, then the world scenario
   (`visual-examples/animations*.json`).
 
