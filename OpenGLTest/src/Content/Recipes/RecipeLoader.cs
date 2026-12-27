@@ -297,6 +297,9 @@ internal static class RecipeLoader
             definition.Hot ?? true);
     }
 
+    /// <summary>Whether a molten material is a metal: every hot one that does not say otherwise.</summary>
+    internal static bool IsMetal(MoltenMaterialDefinition definition) => definition.Metal ?? definition.Hot ?? true;
+
     private static MeltRecipe CompileMeltRecipe(string name, MeltRecipeDefinition definition, string path)
     {
         if (definition.Input == null || !ContentFiles.TryResolve(definition.Input, out var inputId))

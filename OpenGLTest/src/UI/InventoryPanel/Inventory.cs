@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Items;
 using VoxelEngine.Magic.Arcana;
@@ -266,7 +267,7 @@ public class Inventory
     public bool Add(ushort id, int amount = 1, bool autoEquip = true)
     {
         if (!AddToPool(id, amount, autoEquip)) return false;
-        _known.Add(id);
+        MarkKnown(id);
         Gained?.Invoke(id);
         return true;
     }
@@ -850,9 +851,14 @@ public class Inventory
 
     /// <summary>
     /// Marks an id discovered without crediting it: the player mined that block (a break by TNT or any other
-    /// non-player cause never calls this) or studied the thing with the Codex Arcana. False when it was already known.
+    /// non-player cause never calls this) or studied the thing with the Codex Arcana. A hot metal piece makes its cold form
+    /// known too. False when it was already known.
     /// </summary>
-    public bool MarkKnown(ushort id) => _known.Add(id);
+    public bool MarkKnown(ushort id)
+    {
+        _known.Add(HotMetals.ColdOf(id));
+        return _known.Add(id);
+    }
 
     /// <summary>
     /// Moves whenever the spell parts this inventory knows really change (never for an equal set), so

@@ -178,7 +178,7 @@ public sealed class CastingTests
         Assert.Equal(start - recipe.AmountMl, stack.Get<CrucibleComponent>().MoltenMl);
         casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
 
-        Assert.Equal(Enumerable.Repeat(recipe.ResultId, recipe.ResultCount), casting.Collect(Cell));
+        Assert.Equal(Enumerable.Repeat(recipe.GivenId, recipe.ResultCount), casting.Collect(Cell));
 
         // Molten copper has no basin recipe: the pour is refused
         var copperStack = CrucibleInventory.Add(inventory, Crucible.Id, new CrucibleComponent(Copper, 100, 0))!;
@@ -215,7 +215,7 @@ public sealed class CastingTests
         casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         Assert.True(state.Done);
 
-        Assert.Equal(Enumerable.Repeat(recipe.ResultId, recipe.ResultCount), casting.Collect(Cell));
+        Assert.Equal(Enumerable.Repeat(recipe.GivenId, recipe.ResultCount), casting.Collect(Cell));
         Assert.Null(casting.StateAt(0, 0, 0));
         Assert.Empty(casting.Collect(Cell));
     }
@@ -398,8 +398,8 @@ public sealed class CastingTests
         casting.Update(pourTime, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         casting.NotifyBlockRemoved(Cell, drops);
-        Assert.Equal(recipe.ResultCount, drops.Drops.CountOf(recipe.ResultId));
-        Assert.All(drops.Drops, drop => Assert.Equal(recipe.ResultId, drop.BlockId));
+        Assert.Equal(recipe.ResultCount, drops.Drops.CountOf(recipe.GivenId));
+        Assert.All(drops.Drops, drop => Assert.Equal(recipe.GivenId, drop.BlockId));
         Assert.Null(casting.StateAt(0, 0, 0));
 
         // Metal that had not set yet goes with the mold
@@ -420,8 +420,8 @@ public sealed class CastingTests
         casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         SetCell(chunks, ContentRegistry.RequireBlock("stone").Id);
         casting.Update(0.1f, chunks, blasted, Pourer(inventory, stack.InstanceId, Standing), Reach);
-        Assert.Equal(recipe.ResultCount, blasted.Drops.CountOf(recipe.ResultId));
-        Assert.All(blasted.Drops, drop => Assert.Equal(recipe.ResultId, drop.BlockId));
+        Assert.Equal(recipe.ResultCount, blasted.Drops.CountOf(recipe.GivenId));
+        Assert.All(blasted.Drops, drop => Assert.Equal(recipe.GivenId, drop.BlockId));
         Assert.Null(casting.StateAt(0, 0, 0));
         Assert.False(casting.HasAny);
     }

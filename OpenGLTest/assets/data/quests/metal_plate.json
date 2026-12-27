@@ -1,6 +1,6 @@
 {
   "title": "Flat Out",
-  "description": "Stack an ingot on the anvil and hammer it flat: eight blows make a plate. Every metal has one, and every machine, pipe and boiler is built from them. A copper plate starts the first: the hand crank.",
+  "description": "Stack an ingot on the anvil while it is hot (straight from its mold, or heated again in a lit kiln) and hammer it flat: eight blows make a plate. Every metal has one, and every machine, pipe and boiler is built from them. A copper plate starts the first: the hand crank.",
   "icon": "item/copper_plate",
   "page": "metalworks",
   "pos": [20.5, 1.5],

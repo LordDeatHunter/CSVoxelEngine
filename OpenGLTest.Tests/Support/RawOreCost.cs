@@ -63,8 +63,6 @@ public sealed class RawOreCost
             return new Cost(new Dictionary<ushort, double> { [id] = 1 }, new HashSet<string>());
         if (OreCrushes.FirstOrDefault(r => r.ResultId == id) is { } crush)
             return Of(crush.InputId).Times(1.0 / crush.ResultCount).Via("quern");
-        if (ContentRegistry.QuenchRecipes.FirstOrDefault(r => r.ResultId == id) is { } quench)
-            return Of(quench.InputId).Times(1.0 / quench.ResultCount).Via("quench");
         if (ContentRegistry.WorkRecipeForResult(id) is { } work)
             return Of(work.InputId).Times((double)work.InputCount / work.ResultCount)
                 .Plus(work.ExtraId == 0 ? Cost.None : Of(work.ExtraId).Times((double)work.ExtraCount / work.ResultCount))

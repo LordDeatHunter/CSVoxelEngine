@@ -1875,7 +1875,7 @@ public sealed class GameServerTests : IDisposable
         var stations = _world.Smithing.WorkStations;
         stations.Ensure(arena.Front, anvil.Id);
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(stations.TryStack(arena.Front, recipe.InputId));
+            Assert.True(stations.TryStack(arena.Front, recipe.TakenId));
 
         GrantAsSurvival(smith, recipe.ExtraId, 1);
         var aim = Vector3.Normalize(arena.Front + new Vector3(0.5f, 0.9f, 0.5f) - arena.Eye);
@@ -3302,7 +3302,7 @@ public sealed class GameServerTests : IDisposable
         Assert.True(_world.Interactions.TryTrackWorkStationAt(cell, out _));
         var recipe = ContentRegistry.WorkRecipes.First(r => r.Hits > 2 && r.Station == anvil.WorkStation!.Recipes);
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.InputId));
+            Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
         Assert.True(_world.Smithing.Select(cell, recipe.ResultId));
         var state = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
 
@@ -3347,7 +3347,7 @@ public sealed class GameServerTests : IDisposable
         var recipe = ContentRegistry.WorkRecipes.First(r => r.Station == anvil.WorkStation!.Recipes && r.CollectWithId == 0
                                                             && !Inventory.IsInstanceKind(r.ResultId));
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.InputId));
+            Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
         Assert.True(_world.Smithing.Select(cell, recipe.ResultId));
         var station = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
 
@@ -3364,8 +3364,8 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(0, station.InputCount);
 
         var chest = _world.Chests.Open(_world.GetChunkManager(), (int)cell.X, (int)cell.Y, (int)cell.Z + 2)!;
-        Assert.Equal(recipe.ResultCount, chest.CountOf(recipe.ResultId));
-        Assert.DoesNotContain(_world.Drops, d => d.BlockId == recipe.ResultId);
+        Assert.Equal(recipe.ResultCount, chest.CountOf(recipe.GivenId));
+        Assert.DoesNotContain(_world.Drops, d => d.BlockId == recipe.GivenId);
         // The finishing blow still sounds for everyone near; the entity lists that follow carry no drop of the result
         var inbox = InboxOf(watcher);
         sw.Restart();
@@ -3375,7 +3375,7 @@ public sealed class GameServerTests : IDisposable
         sw.Restart();
         while (inbox.Entities == null && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
         Assert.NotNull(inbox.Entities);
-        Assert.DoesNotContain(inbox.Entities!, e => e.Kind == NetEntityKind.Drop && e.ItemId == recipe.ResultId);
+        Assert.DoesNotContain(inbox.Entities!, e => e.Kind == NetEntityKind.Drop && e.ItemId == recipe.GivenId);
     }
 
     [Fact]
@@ -3392,7 +3392,7 @@ public sealed class GameServerTests : IDisposable
         var recipe = forge.First(r => ContentRegistry.IsInTag("metal_plates", r.ResultId) && r.ExtraId == 0
                                       && forge.Any(o => o.InputId == r.InputId && o.ResultId != r.ResultId));
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.InputId));
+            Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
         var station = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
 
         var hammer = ContentRegistry.RequireItem("bronze_hammer");
@@ -3411,8 +3411,8 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(0, station.InputCount);
         // The plate and nothing else of that metal came off the anvil: lying on it, or already in the smith's pack
         int Made(ushort id) => _world.Drops.CountOf(id) + PlayerOf(client).Inventory.CountFor(id);
-        Assert.Equal(recipe.ResultCount, Made(recipe.ResultId));
-        Assert.All(forge.Where(o => o.InputId == recipe.InputId && o.ResultId != recipe.ResultId), o => Assert.Equal(0, Made(o.ResultId)));
+        Assert.Equal(recipe.ResultCount, Made(recipe.GivenId));
+        Assert.All(forge.Where(o => o.InputId == recipe.InputId && o.ResultId != recipe.ResultId), o => Assert.Equal(0, Made(o.GivenId)));
     }
 
     [Fact]

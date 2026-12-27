@@ -108,7 +108,7 @@ to the same ml) and no crafting recipe takes one (`MetalworksRecipeTests.NoCraft
 Metal reaches an item by being cast (iron, never molten, by being forged on the anvil instead): the heads (pickaxe, axe, sword), the ring (`copper_ring`, `tin_ring`, `bronze_ring`,
 200 ml each, one `mold_ring` for all three metals), the dagger heads of the molten tool metals (`<metal>_dagger_head` in copper, tin,
 lead, bronze, silver and gold, cast in `mold_dagger`, 200 ml; the iron, vulcanite and magmasteel ones are forged of two
-pieces of their metal, steel's as `hot_steel_dagger_head`, which is quenched; each is hafted like a sword head, head + branch +
+pieces of their metal; each is hafted like a sword head, head + branch +
 2 vines, and no mold or anvil makes a finished blade) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines) and
 `bronze_saw_blade` (`mold_saw`, bronze only, 300 ml, its silhouette `mold_saw.png` from `tools/generate-handsaw-sprites.py`;
 the `bronze_handsaw` is that blade + branch + 2 vines, no durability: it is set on a workbench, see "Workbench upgrades"). The ring doubles as the
@@ -118,7 +118,7 @@ the `focus_ring` and `reserve_charm` (2 sterling rings and a vine; see "Lead, si
 
 **Metal plates** are the sheet metal of machinery. Every metal has one (`<metal>_plate`, the `metal_plates` tag): one
 ingot hammered flat on the anvil in 8 hits (`recipes/forge/<metal>_plate.json`), so the ingot is still never crafted
-from; iron's from one bloom, leaving its slag; steel's from one steel bloom as a `hot_steel_plate` that is quenched;
+from; iron's from one bloom, leaving its slag; steel's from one steel bloom;
 rimesteel's and magmasteel's from their ingots and vulcanite's from refined vulcanite. A work that takes one unit caps
 the anvil's stack at one, so plates in number are a trip hammer's job: copper, tin, gold, pewter, electrum and sterling
 ingots have no other work and need no pick, the others (chain, heads) are picked once and repeated
@@ -313,20 +313,34 @@ progresses in the band and runs back under it, never losing a bloom. An empty ha
 (before the bake chamber's results and the metal list). Breaking the furnace drops what it held. Saved as
 `KilnData.Carburize` and sent at the end of each kiln record (protocol 78; the retort as `KilnData.Retort`, absent in a
 save from before parts and then counted fitted, and the record's last byte, protocol 154); the furnace's bars show the heat, the pair
-under way and the steel blooms waiting (`StationBars.Kiln`). The anvil forges a steel bloom (`recipes/forge/hot_steel_*`,
-iron's bloom counts, more hits) into a **hot** part: the tool and blade heads, a coil of `hot_steel_chain` (two blooms, quenched into
-two `steel_chain`, the steel armor's chain, see "Chain armor"), and the Arc B material,
-two `hot_steel_gear` from two blooms, two `hot_steel_spring` from one and a `hot_steel_saw_blade` from one (plans/TODO.md
-P-43; the steel-tier machines of `P-21` build on the quenched `steel_gear`, `steel_spring` and `steel_saw_blade`, see
-"Powered machines"). No crafting recipe takes
-a hot part; a right-click on water with one in hand quenches it into the finished part (`recipes/quench/<input>.json`,
-the quern's schema plus an optional `sfx`, the sound group played in place of the quench hiss and refused on every other
-kind, `ContentRegistry.QuenchRecipes`, `QuenchInteraction`; flour is wetted into dough the same way, see "Bread" in
-`content-blocks-items.md`). The steel tools are hafted like iron's
+under way and the steel blooms waiting (`StationBars.Kiln`). The anvil forges a steel bloom (`recipes/forge/steel_*`,
+iron's bloom counts, more hits) into the tool and blade heads, two `steel_chain` from two blooms (the steel armor's
+chain, see "Chain armor"), and the Arc B material, two `steel_gear` from two blooms, two `steel_spring` from one and a
+`steel_saw_blade` from one (plans/TODO.md P-43; the steel-tier machines of `P-21` build on them, see "Powered
+machines"), all of it hot like every forged metal (see "Hot metal"). The steel tools are hafted like iron's
 (power 3.5, under vulcanite's 4), the `steel` set is between iron and magmasteel per piece, and nothing in the chain is
 looted (`SteelChainTests`, `ProgressionLadderTests`, `SmelteryWorldTests`). The bloom and tool head placeholders come from
 `tools/generate-progression-sprites.py`, the sword blades from `tools/generate-blade-sprites.py`. Not yet drawn: the furnace has no tuyere nozzles in its model and no lumps for
 the packed blooms (its bars show them).
+
+**Hot metal** (`Content/HotMetals.cs`, tuning `HeatConfig`). Every metal piece has a hot form, `hot_<name>` ("Hot <Name>"),
+made at load from the cold item with its sprite and none of its uses; no JSON and no list names them. A piece has one when
+a `recipes/forge` recipe takes or makes it or a mold casts it from a molten material that is a metal
+(`MoltenMaterialDefinition.metal`, by default whatever is molten hot; glass says `false`), so new metal content gets one with its
+recipe; blocks (a cast gold block), slag and linings have none, and a hand-written `hot_<name>` is refused. **Recipes are
+written, listed and walked in cold ids** (salvage, the guide, arcana, quests, a station's pick); heat is added where things
+enter and leave a station:
+- the forge takes only the hot form of its input and gives the hot form of its result (`WorkRecipe.TakenId`/`GivenId`,
+  by hand, trip hammer and pipe alike); a second input may lie there cold or hot; cold metal is refused with a hint;
+- a mold (`CastRecipe.GivenId`), a bloomery's blooms and a carburizer's steel blooms come out hot; loot and old saves are cold;
+- a lit kiln, alloy furnace or bloomery **reheats** cold metal in its bake chamber (`KilnBakeChamber`,
+  `HotMetals.ReheatRecipeFor`, `HeatConfig.ReheatSeconds` a piece, up to the block's `reheatCap`), by hand or through the Heat and Heated
+  ports. Metal that melts goes into a crucible standing in the hearth (or the alloy furnace's own melt) first, and a
+  bloom into a working carburizer; a campfire is too weak;
+- melting and carburizing take a hot piece like a cold one.
+Hot metal never cools by itself. It is left out of the creative list, the item search and the guide
+(`give item/hot_<name>` works), and carries its cold form's aspects. A held one counts for an `obtain` quest and a forged
+one for a `craft` quest of the cold piece (`QuestLog`). `HotMetalTests`.
 
 **Vulcanite** is the tier above iron and steel, worked on the same anvil with no new mechanic. `vulcanite_ore` (hardness 60, above the
 basalt it veins; `tools: {"pickaxe": 3}`, so the iron pickaxe and up) drops a `vulcanite_shard` (its loot table). The shard is
@@ -371,16 +385,15 @@ ore may lie.
 **Chain armor.** Every metal armor piece is hammered on the anvil, never crafted in the pack: a stack of its metal's
 chain with a second input beside it (`extra`, see "Work stations"). The chain comes off the anvil in batches
 (`recipes/forge/<metal>_chain.json`): lead, bronze and silver three from two cast ingots, iron three from two blooms (and
-their slag), steel a hot coil from two steel blooms quenched into two, magmasteel two from an ingot. Each set takes 20
+their slag), steel two from two steel blooms, magmasteel two from an ingot. Each set takes 20
 chain for the cap, 32 for the tunic, 28 for the pants and 16 each for the boots and gloves (112 a set), beside 1, 2, 2,
 1 and 1 of its lining: leather for lead, bronze and silver, `centipede_leather` for steel and rimesteel, and plates (iron two blooms a
 lining unit, magmasteel an ingot) for iron and magmasteel. A set by hand is 30-80 hammer blows a piece; the trip hammer
 (see "Powered machines") is what makes the chain pay. The first smithing hammer is the `copper_hammer` (head cast in the
-hammer mold, a blow every 3.5 s, no mining power), so lead chain needs no bronze. The old ring recipes and the hot steel
-armor pieces are gone (`SaveNames.RenamedItems` loads a held `hot_steel_<piece>` as the finished one). `ChainArmorTests`
+hammer mold, a blow every 3.5 s, no mining power), so lead chain needs no bronze. The old ring recipes are gone. `ChainArmorTests`
 (every piece from its chain with a second input, the chain in batches of which a piece takes several, a set's blows never
-fewer than the set below it); the chain, `copper_hammer` and `hot_steel_chain` sprites: `hot_steel_chain`,
-`copper_hammer` and `copper_hammer_head` are placeholders from `tools/generate-gear-recipes-sprites.py` (USER_TODO.md).
+fewer than the set below it); the `copper_hammer` and
+`copper_hammer_head` sprites are placeholders from `tools/generate-gear-recipes-sprites.py` (USER_TODO.md).
 
 **The cave ores** (`CaveOres`, CB-2) are three ores found only in one cave sub-biome each: `amethyst_crystal` in crystal
 caves and `jade_crystal` in fungal caves (copper pickaxe and up), which drop themselves, and `cinnabar_ore` in the
@@ -644,7 +657,7 @@ is no wrought iron: the bloom is the forge metal.
   vulcanite shards and refined vulcanite) stacks on it, with a chain armor piece's lining or plates beside the stack, a
   right-click with a member of the `hammer` tag (the `copper_hammer`, a blow every 3.5 s, and the `bronze_hammer`,
   bronze-headed, `tool.hitDelayMs` 2500, so there is no spamming; the iron, steel, vulcanite and magmasteel hammers are the same tool with a
-  shorter delay, their heads forged from 4 blooms, steel blooms (hot, quenched), refined vulcanite or magmasteel ingots) opens its recipe list, and the hammer's hits forge the pick, dropping
+  shorter delay, their heads forged from 4 blooms, steel blooms, refined vulcanite or magmasteel ingots) opens its recipe list, and the hammer's hits forge the pick, dropping
   its result and `byproduct` (a bloom's slag, one per bloom) on top of the anvil. Recipes are data
   (`recipes/forge/<result>.json`, see the top of this file), so another solid metal plugs in with its own files.
 - **Persistence and the wire.** The bloomeries save into `stations.json` (`Bloomeries`) beside the work stations
@@ -653,7 +666,7 @@ is no wrought iron: the bloom is the forge metal.
   are display-only mirrors that never tick.
 - **Look and feel.** `RenderManager.Smithing.RenderSmithing` (`SmithingPasses`) draws the ore charge as a pile in the
   throat, its top piece shrinking as the unit smelts (`BloomeryLayout.ChargeStack`), the fuel as a bed on the hearth
-  inside the arch, the finished blooms piled at the arch's front (self-lit while the fire still smelts), and an anvil's
+  inside the arch, the finished blooms piled at the arch's front with the metal heating on one side of them and the heated on the other, and an anvil's
   stack as one face-up piece per unit, each resting on the one below and turned a little against it. A lit bloomery's
   hearth and throat glow with an ember bed whose brightness follows the heat (`BloomeryRules.GlowAlpha`, dull under the
   band, full at `BloomeryConfig.GlowFullHeat`), it smokes out of its throat, and a jump in its heat (a landing on the
@@ -811,7 +824,7 @@ a bellows its speed (`StationBars.Machine`/`MachineDetail`); a quern
 likewise names the crushable waiting on it after its icon (`StationBars.QuernDetail`). All three are made at the workbench
 with a shaft, at their tier on the metal ladder (`MachineTierTests`): the ore washer and the trip hammer from a
 `bronze_gear` (bronze cast in the fired `mold_gear`, which melts back), post-bronze like the power; the sawmill from a `steel_saw_blade` (forged
-hot from a steel bloom and quenched), a steel spring, a bronze gear and two steel plates, steel tier; the mechanical bellows from a hand
+from a steel bloom), a steel spring, a bronze gear and two steel plates, steel tier; the mechanical bellows from a hand
 bellows, a steel spring and two steel plates. The ore washer also takes a magnetite pebble (its lodestone sorts the
 ore), like the clutch (one) and the power hub (two): the machines past the deep caves the magnetite lies in.
 `MachineTests`, `MachineMixTests`, the sawmill case in `GameServerTests`, the mill's mix in `CharcoalServerTests`; `visual-examples/machines.json` (`VOXEL_TIME=147`).
@@ -844,8 +857,8 @@ of the first stack in its chest that another end takes, and hands them to the de
 `ChestTransfer.Place`, a stamp mill or sawmill by `MachineManager.TryInsert`); a machine's output rides in through `Deliver`.
 Items move at once, nothing travels inside a pipe. **Stations** are containers too: every station with an inventory has
 **ports** by what its block is (`StationPortCatalog`, GL-free, `StationPort`; a multiblock part has its anchor's): a kiln
-(the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked and
-Carburizer/Steel, a bloomery Ore, Fuel and Bloom, a campfire Food and Cooked, a quern Grind and Output, a tanning vat
+(the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked,
+Carburizer/Steel and Heat/Heated (cold metal in, hot metal out), a bloomery Ore, Fuel, Bloom and Heat/Heated, a campfire Food and Cooked, a quern Grind and Output, a tanning vat
 Hides, Tannin and Leather, a work station Stack and Output (and Extra, the second input beside the stack, when a recipe
 of its folder takes one; appended last, since ports save by index), a stump Output, a cast mold or basin Cast, an
 alembic Smelt, an orb table Orbs and Filled.

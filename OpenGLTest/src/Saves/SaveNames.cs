@@ -48,12 +48,6 @@ public static class SaveNames
         ["crow_feather"] = "feather",
         // The book was called the Arcanum while the old codex still existed
         ["arcanum"] = "codex_arcana",
-        // The steel armor is hammered cold from quenched chain now: a hot piece still held loads as the finished one
-        ["hot_steel_cap"] = "steel_cap",
-        ["hot_steel_tunic"] = "steel_tunic",
-        ["hot_steel_pants"] = "steel_pants",
-        ["hot_steel_boots"] = "steel_boots",
-        ["hot_steel_gloves"] = "steel_gloves",
         // The dagger was forged whole for a day; its blade is a part now
         ["hot_steel_dagger"] = "hot_steel_dagger_head",
     };

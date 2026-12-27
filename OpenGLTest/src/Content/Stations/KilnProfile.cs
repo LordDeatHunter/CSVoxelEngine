@@ -45,6 +45,13 @@ public sealed record KilnProfile(int FuelCap, float MeltSpeed, bool CanAlloy)
     /// <summary>Units of one bake input its bake chamber holds (<c>bakeCap</c>, recipes/bake); 0 bakes nothing.</summary>
     public int BakeCap { get; init; }
 
+    /// <summary>Cold metal pieces its fire heats at once (<c>reheatCap</c>, <see cref="HotMetals"/>), in the same chamber;
+    /// 0 heats none.</summary>
+    public int ReheatCap { get; init; }
+
+    /// <summary>The most its chamber ever holds of one input, baking or heating.</summary>
+    public int ChamberCap => Math.Max(BakeCap, ReheatCap);
+
     /// <summary>Milliliters the structure itself holds when it is its own vessel (<c>vesselMl</c>, the smeltery: no
     /// crucible, metal charged straight in and poured out through a faucet); 0 for a kiln that melts into a
     /// crucible.</summary>

@@ -366,7 +366,7 @@ public sealed class CastingManager
         if (!_casts.TryGetValue(key, out var state) || !state.Done) return _collected;
 
         for (var n = 0; n < state.Recipe.ResultCount; n++)
-            _collected.Add(state.Recipe.ResultId);
+            _collected.Add(state.Recipe.GivenId);
         _casts.Remove(key);
         return _collected;
     }
@@ -391,7 +391,7 @@ public sealed class CastingManager
     {
         foreach (var (key, state) in _casts)
             yield return (new Vector3(key.X, key.Y, key.Z), state.Recipe.MaterialId,
-                state.Fill01, state.Cool01, state.Done, state.Recipe.ResultId, state.FromFaucet);
+                state.Fill01, state.Cool01, state.Done, state.Recipe.GivenId, state.FromFaucet);
     }
 
     /// <summary>Every mold cell holding a pour by content name, for <c>stations.json</c> (at most
@@ -545,6 +545,6 @@ public sealed class CastingManager
 
     private static void SpawnResult(CastState state, Vector3 cell, DropManager drops)
     {
-        drops.Spawn(state.Recipe.ResultId, cell, state.Recipe.ResultCount);
+        drops.Spawn(state.Recipe.GivenId, cell, state.Recipe.ResultCount);
     }
 }

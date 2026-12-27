@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Data;
 using VoxelEngine.Entities;
@@ -101,8 +102,6 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
     {
         var light = owner.LightAt(BloomeryLayout.ToWorld(anchor, facing, BloomeryLayout.MouthLocal));
         var yaw = KilnRenderer.OpeningYaw(facing);
-        // Blooms fresh out of a fire that is still hot glow by themselves
-        var hot = state.Lit && BloomeryRules.Smelts(state.Heat);
 
         if (state.Lit)
         {
@@ -122,9 +121,12 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
             BloomeryLayout.ToWorld(anchor, facing, BloomeryLayout.ChargeLocal), yaw, PieceSize, light, viewProj,
             ref atlasBound);
 
-        DrawPile(state.Profile.BloomId, state.Blooms, 1f,
-            BloomeryLayout.ToWorld(anchor, facing, BloomeryLayout.BloomLocal), yaw, PieceSize,
-            hot ? EntityLightSample.SelfLit : light, viewProj, ref atlasBound);
+        DrawPile(HotMetals.HotOf(state.Profile.BloomId), state.Blooms, 1f,
+            BloomeryLayout.ToWorld(anchor, facing, BloomeryLayout.BloomLocal), yaw, PieceSize, light, viewProj, ref atlasBound);
+        DrawPile(state.Heating.InputId, state.Heating.InputCount, 1f,
+            BloomeryLayout.ToWorld(anchor, facing, BloomeryLayout.HeatingLocal), yaw, PieceSize, light, viewProj, ref atlasBound);
+        DrawPile(state.Heating.ResultId, state.Heating.ResultCount, 1f,
+            BloomeryLayout.ToWorld(anchor, facing, BloomeryLayout.HeatedLocal), yaw, PieceSize, light, viewProj, ref atlasBound);
     }
 
     // The stored fuel as a bed on the hearth floor (BloomeryLayout.FuelSlotLocal): sprites lie face-up on it,

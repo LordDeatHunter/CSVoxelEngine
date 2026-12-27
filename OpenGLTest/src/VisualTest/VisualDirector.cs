@@ -984,7 +984,9 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         var anvils = world.Smithing.WorkStations;
         anvils.Ensure(cell, type.Id);
         if (step.Metal == null) return;
+        // A scenario names the metal cold; an anvil takes it hot
         var metal = ContentRegistry.RequireItem(step.Metal).Id;
+        if (type.WorkStation?.Recipes == HotMetals.Forge) metal = HotMetals.HotOf(metal);
         for (var i = 0; i < step.Count; i++)
             if (!anvils.TryStack(cell, metal))
                 throw new InvalidOperationException(

@@ -7,7 +7,7 @@
   // Mining any cell drops one alloy_bricks and reverts the other shell cells.
   "name": "Alloy Furnace",
   "description": "A smeltery that holds molten metal itself, mixes alloys and pours them out through faucets.",
-  "lore": "It is its own crucible. Put in any metal and it melts; put in the right two and they join: three parts copper to one of tin is bronze, gold and silver in equal parts are electrum, tin with a little lead is pewter, silver with a touch of copper is sterling. Tear the furnace down and the melt is lost.",
+  "lore": "It is its own crucible. Put in any metal and it melts; put in the right two and they join: three parts copper to one of tin is bronze, gold and silver in equal parts are electrum, tin with a little lead is pewter, silver with a touch of copper is sterling. Metal that never melts, like iron and steel, only heats through, ready for the anvil. Tear the furnace down and the melt is lost.",
   "model": "block/alloy_furnace",
   "renderer": "multiblock",
   "multiblock": {
@@ -44,7 +44,7 @@
   // It also carburizes (PR-6): iron blooms packed with coke become steel blooms while a bellows
   // at a tuyere (the cell beside the middle of either side wall, at the floor) keeps the fire in the bloomery's band.
   "kiln": {
-    "fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true, "vesselMl": 3200, "fuels": "furnace_fuel",
+    "fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true, "vesselMl": 3200, "reheatCap": 8, "fuels": "furnace_fuel",
     "carburize": {
       "input": "item/bloom", "carburizer": "item/coke", "result": "item/steel_bloom",
       "seconds": 15, "cap": 8, "tuyeres": [[-1, 0, 1], [3, 0, 1]],

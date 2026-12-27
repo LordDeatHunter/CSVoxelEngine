@@ -1,6 +1,6 @@
 {
   "title": "Springs and Cogs",
-  "description": "Forge steel gears and springs from a steel bloom on the anvil and quench them: the parts of every steel machine.",
+  "description": "Forge steel gears and springs from hot steel blooms on the anvil and throw them into water to cool: the parts of every steel machine.",
   "icon": "item/steel_gear",
   "page": "metalworks",
   "pos": [25, 5],

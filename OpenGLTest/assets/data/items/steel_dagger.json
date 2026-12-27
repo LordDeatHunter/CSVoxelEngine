@@ -1,5 +1,5 @@
 {
-  // Steel Dagger: hafted from its forged and quenched head (recipes/steel_dagger.json). A quick two-phase slice,
+  // Steel Dagger: hafted from its forged head (recipes/steel_dagger.json). A quick two-phase slice,
   // lighter than its metal's sword. Placeholder sprite from tools/generate-blade-sprites.py (USER_TODO.md).
   "name": "Steel Dagger",
   "texture": "assets/textures/items/steel_dagger.png",

@@ -422,7 +422,7 @@ internal static class BlockSchemaParser
                 $"Block '{path}' has a kiln whose canAlloy and vesselMl disagree: an alloying kiln is a smeltery, its own vessel, and only it is.");
         profile = profile with
         {
-            FuelTag = definition.Fuels, BakeCap = bakeCap, VesselMl = vesselMl, Boiler = definition.Boiler ?? false,
+            FuelTag = definition.Fuels, BakeCap = bakeCap, ReheatCap = ParseReheatCap(definition.ReheatCap, path), VesselMl = vesselMl, Boiler = definition.Boiler ?? false,
             Carburize = ParseCarburize(definition.Carburize, profile.CanAlloy, multiblockSize, path),
         };
 
@@ -433,6 +433,14 @@ internal static class BlockSchemaParser
                 $"Block '{path}' is a kiln of multiblock.size {multiblockSize}, but kiln models exist only for sizes {string.Join(", ", KilnLayout.All.Select(l => l.VolumeSize))}.");
         return profile with { Layout = layout };
     }
+
+    // How many cold metal pieces a kiln's or a bloomery's fire heats at once
+    private static int ParseReheatCap(int? cap, string path) => cap switch
+    {
+        null => 0,
+        >= 0 and <= KilnProfile.MaxFuelCap => cap.Value,
+        _ => throw new InvalidOperationException($"Block '{path}' has reheatCap {cap}; expected 0..{KilnProfile.MaxFuelCap}."),
+    };
 
     /// <summary>Reads a smeltery's <c>kiln.carburize</c> object into its <see cref="CarburizeProfile"/>; only a smeltery
     /// (<paramref name="smeltery"/>) may carburize. Null for none; anything it refuses throws naming the file.</summary>
@@ -487,7 +495,7 @@ internal static class BlockSchemaParser
                 definition.FuelCap ?? BloomeryProfile.DefaultFuelCap,
                 ResolveItemName(definition.Ore, "bloomery.ore", path),
                 ResolveItemName(definition.Bloom, "bloomery.bloom", path),
-                tuyeres, multiblockSize) with { FuelTag = definition.Fuels };
+                tuyeres, multiblockSize) with { FuelTag = definition.Fuels, ReheatCap = ParseReheatCap(definition.ReheatCap, path) };
         }
         catch (ArgumentException e)
         {

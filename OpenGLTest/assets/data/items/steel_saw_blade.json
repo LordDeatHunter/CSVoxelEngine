@@ -1,5 +1,5 @@
 {
-  // A quenched steel saw blade, the part that makes the sawmill a steel-tier machine (plans/TODO.md P-21).
+  // A steel saw blade, the part that makes the sawmill a steel-tier machine (plans/TODO.md P-21).
   "name": "Steel Saw Blade",
   "texture": "assets/textures/items/steel_saw_blade.png"
 }

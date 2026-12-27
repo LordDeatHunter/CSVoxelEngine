@@ -73,9 +73,7 @@ public sealed class ForgeView
     public int ExtraCount { get; private set; }
 
     /// <summary>Whether the stack shown pays for <paramref name="recipe"/>, its second input included.</summary>
-    public bool Affords(WorkRecipe recipe) => InputId == recipe.InputId && InputCount >= recipe.InputCount
-                                              && (recipe.ExtraId == 0
-                                                  || (ExtraId == recipe.ExtraId && ExtraCount >= recipe.ExtraCount));
+    public bool Affords(WorkRecipe recipe) => recipe.PaidBy(InputId, InputCount, ExtraId, ExtraCount);
 
     /// <summary>The pointer in canvas units, for the hover look; null when there is none.</summary>
     public Vector2? Hover { get; set; }

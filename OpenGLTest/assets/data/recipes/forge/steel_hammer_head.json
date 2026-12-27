@@ -1,0 +1,9 @@
+{
+  // A hammer head, drawn out of 4 steel blooms on the anvil; hafted in recipes/steel_hammer.json.
+  "input": "item/steel_bloom",
+  "inputCount": 4,
+  "result": "item/steel_hammer_head",
+  "count": 1,
+  "hits": 10,
+  "byproduct": { "item": "item/slag", "count": 4 }
+}

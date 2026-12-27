@@ -82,7 +82,7 @@ public sealed class TripHammerWorldTests : IDisposable
     [Fact]
     public void ItForgesWhatIsPickedOnTheAnvilUnderItOnlyWhileItsNetworkTurns()
     {
-        var station = Build(ContentRegistry.RequireItem("bloom").Id, 4);
+        var station = Build(ContentRegistry.RequireItem("hot_bloom").Id, 4);
         var recipe = station.OfferedHere.First(r => r.CollectWithId == 0);
         Assert.True(_world.World.Smithing.WorkStations.TrySelect(Anvil, recipe.ResultId));
 
@@ -91,7 +91,7 @@ public sealed class TripHammerWorldTests : IDisposable
 
         Flood();
         Run(Seconds * (recipe.Hits + 4));
-        Assert.Contains(_world.World.Drops, d => d.BlockId == recipe.ResultId);
+        Assert.Contains(_world.World.Drops, d => d.BlockId == recipe.GivenId);
     }
 
     [Fact]
@@ -99,27 +99,27 @@ public sealed class TripHammerWorldTests : IDisposable
     {
         // A metal whose one work on the anvil is its plate
         var recipe = Forge.First(r => IsPlate(r) && Forge.Count(o => o.InputId == r.InputId) == 1);
-        var station = Build(recipe.InputId, recipe.InputCount);
+        var station = Build(recipe.TakenId, recipe.InputCount);
         Flood();
         Run(Seconds * (recipe.Hits + 2));
         Assert.Equal(0, station.InputCount);
-        Assert.Equal(recipe.ResultCount, Dropped(recipe.ResultId));
+        Assert.Equal(recipe.ResultCount, Dropped(recipe.GivenId));
     }
 
     [Fact]
     public void APlatePickedOnceIsMadeAgainFromTheNextStackOfAMetalWithOtherWork()
     {
         var recipe = Forge.First(r => IsPlate(r) && r.ByproductId == 0 && Forge.Any(o => o.InputId == r.InputId && o.ResultId != r.ResultId));
-        var station = Build(recipe.InputId, recipe.InputCount);
+        var station = Build(recipe.TakenId, recipe.InputCount);
         Assert.True(_world.World.Smithing.WorkStations.TrySelect(Anvil, recipe.ResultId));
         Flood();
         Run(Seconds * (recipe.Hits + 2));
         Assert.Equal(0, station.InputCount);
 
         // What a pipe or a hand stacks next is worked into the same plate, never the metal's other work
-        Stack(recipe.InputId, recipe.InputCount);
+        Stack(recipe.TakenId, recipe.InputCount);
         Run(Seconds * (recipe.Hits + 2));
         Assert.Equal(0, station.InputCount);
-        Assert.Equal(recipe.ResultCount * 2, Dropped(recipe.ResultId));
+        Assert.Equal(recipe.ResultCount * 2, Dropped(recipe.GivenId));
     }
 }

@@ -803,8 +803,10 @@ public static class NetFraming
     /// server times that charge from the <see cref="NetIntentKind.HeavyCharge"/> before it; an older server would misread
     /// the attack.
     /// 223: a garden boss's shockwave mark may cover a sector and start away from its middle (the Antlered One's kick); an
-    /// older client would show it running out to every side.</summary>
-    public const int ProtocolVersion = 223;
+    /// older client would show it running out to every side.
+    /// 226: hot metal. Every metal piece has a hot form among the content ids and a bloomery's snapshot carries the metal
+    /// heating in its fire.</summary>
+    public const int ProtocolVersion = 226;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

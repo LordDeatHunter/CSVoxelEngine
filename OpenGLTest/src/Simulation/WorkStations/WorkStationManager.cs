@@ -46,7 +46,8 @@ public readonly record struct WorkHit(WorkHitKind Kind, ushort ResultId = 0, int
 /// every recipe of its folder, a hit the pool cannot pay for is refused, the pick stays picked once made, and a result
 /// of its recipes put on it goes back into the pool at its cost (<see cref="TryReclaim"/>). Main thread only; saved with
 /// the world and mirrored to clients like the other stations. An entry whose block is gone is swept and its stack handed
-/// back as drops.
+/// back as drops. The forge works metal hot (<see cref="WorkRecipe.Hot"/>): it stacks only the hot form of an input and
+/// hands out the hot form of a result, while a pick is named by the cold result as the recipe is.
 /// </summary>
 public sealed class WorkStationManager
 {
@@ -117,9 +118,7 @@ public sealed class WorkStationManager
 
         /// <summary>Whether the stack holds <paramref name="recipe"/>'s input, at least as many as it takes, and its
         /// second input beside it when it takes one.</summary>
-        public bool Affords(WorkRecipe recipe) => InputId == recipe.InputId && InputCount >= recipe.InputCount
-                                                  && (recipe.ExtraId == 0
-                                                      || (ExtraId == recipe.ExtraId && ExtraCount >= recipe.ExtraCount));
+        public bool Affords(WorkRecipe recipe) => recipe.PaidBy(InputId, InputCount, ExtraId, ExtraCount);
 
         /// <summary>The recipe a machine's hit works (a trip hammer's): <see cref="Workable"/>, or with nothing picked the
         /// one the station last finished (<see cref="RepeatResultId"/>) when it is offered again and paid for. Null when
@@ -166,7 +165,7 @@ public sealed class WorkStationManager
     {
         var cap = 0;
         foreach (var recipe in ContentRegistry.WorkRecipes)
-            if (recipe.InputId == inputId && recipe.Station == station)
+            if (recipe.TakesInput(inputId) && recipe.Station == station)
                 cap = Math.Max(cap, recipe.InputCount);
         return cap;
     }
@@ -183,7 +182,7 @@ public sealed class WorkStationManager
         return inputId == 0 || count <= 0
             ? []
             : ContentRegistry.WorkRecipes
-                .Where(r => r.Station == station && r.InputId == inputId && r.InputCount <= count).ToArray();
+                .Where(r => r.Station == station && r.TakesInput(inputId) && r.InputCount <= count).ToArray();
     }
 
     /// <summary>Live state of the station at this cell, or null when none is tracked.</summary>
@@ -202,7 +201,7 @@ public sealed class WorkStationManager
     {
         var cap = 0;
         foreach (var recipe in ContentRegistry.WorkRecipes)
-            if (recipe.ExtraId == extraId && recipe.Station == station)
+            if (recipe.TakesExtra(extraId) && recipe.Station == station)
                 cap = Math.Max(cap, recipe.ExtraCount);
         return cap;
     }
@@ -373,7 +372,7 @@ public sealed class WorkStationManager
             state.FinishedCount += recipe.ResultCount;
             dropped = 0;
         }
-        return new WorkHit(WorkHitKind.Finished, recipe.ResultId, dropped, recipe.ByproductId, recipe.ByproductCount);
+        return new WorkHit(WorkHitKind.Finished, recipe.GivenId, dropped, recipe.ByproductId, recipe.ByproductCount);
     }
 
     /// <summary>
@@ -463,7 +462,9 @@ public sealed class WorkStationManager
         var state = new State { BlockId = block, CooldownLeft = Math.Clamp(data.Cooldown, 0f, 60f) };
         if (state.Station == null) return null;
 
+        // Metal laid on an anvil before it had to be hot is heated, so the work on it can go on
         if (data.Metal != null && SaveNames.TryResolve(data.Metal, out var input)
+            && (input = state.Station == HotMetals.Forge ? HotMetals.HotOf(input) : input) != 0
             && CapOf(state, input) is var cap and > 0 && data.Count >= 1)
         {
             state.InputId = input;
@@ -475,7 +476,9 @@ public sealed class WorkStationManager
             state.ExtraId = extra;
             state.ExtraCount = Math.Min(data.ExtraCount, extraCap);
         }
-        if (data.Repeat != null && SaveNames.TryResolve(data.Repeat, out var repeat) && IsStationResult(state.Station, repeat))
+        // A recipe is named by its cold result; older saves name the steel ones by the hot part
+        if (data.Repeat != null && SaveNames.TryResolve(data.Repeat, out var repeat)
+            && (repeat = HotMetals.ColdOf(repeat)) != 0 && IsStationResult(state.Station, repeat))
             state.RepeatResultId = repeat;
         if (data.Finished != null && SaveNames.TryResolve(data.Finished, out var finished)
             && IsWaitingResult(state.Station, finished) && data.FinishedCount >= 1)
@@ -486,7 +489,7 @@ public sealed class WorkStationManager
         if (state.IsBlank) return null;
 
         if (data.Selected != null && SaveNames.TryResolve(data.Selected, out var selected)
-            && state.Offers(selected) is { } recipe && data.Hits >= 0 && data.Hits < recipe.Hits)
+            && state.Offers(selected = HotMetals.ColdOf(selected)) is { } recipe && data.Hits >= 0 && data.Hits < recipe.Hits)
         {
             state.SelectedResultId = selected;
             state.Hits = data.Hits;

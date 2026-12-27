@@ -245,7 +245,7 @@ internal static class ItemLoader
             var rod = RodParser.Parse(definition.Rod, heldModel, path);
 
             VesselLinkResolver.Note(id, definition, path);
-            types[id] = ItemFactory.Create(name, new ItemFactory.ItemSpec(
+            var spec = new ItemFactory.ItemSpec(
                 id, definition.Name ?? name, definition.Texture,
                 action,
                 ResolveUseTarget(use?.Result, "use.result", path),
@@ -313,7 +313,11 @@ internal static class ItemLoader
                 BindsToId: ResolveUseTarget(definition.BindsTo, "bindsTo", path),
                 OnlyItsFluid: ParseOnlyFluid(use, action, path),
                 Petrified: PetrifiedParser.Parse(definition.Petrified, target => ResolveUseTarget(target, "petrified.item", path), path),
-                ToolsTab: definition.ToolsTab));
+                ToolsTab: definition.ToolsTab);
+            types[id] = ItemFactory.Create(name, spec);
+            if (HotMetals.SpecOf(spec) is not { } hot) continue;
+            types[hot.Id] = ItemFactory.Create(hot.SourceName, hot);
+            if (ContentRegistry.ItemModels.TryGetValue(id, out var model)) ContentRegistry.ItemModels[hot.Id] = model;
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));

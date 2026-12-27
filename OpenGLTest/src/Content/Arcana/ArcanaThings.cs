@@ -16,7 +16,7 @@ public static class ArcanaThings
     public const string MomentPrefix = "moment/";
 
     /// <summary>The key of a block or item, or null for air and unnamed ids.</summary>
-    public static string? Of(ushort id) => SaveNames.NameOf(id);
+    public static string? Of(ushort id) => SaveNames.NameOf(HotMetals.ColdOf(id));
 
     /// <summary>The key of an entity kind (its file name).</summary>
     public static string Mob(string entity) => MobPrefix + entity;

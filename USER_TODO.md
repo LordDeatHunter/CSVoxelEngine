@@ -40,9 +40,8 @@
   delete the script once it is replaced.
 - [ ] **Armor models** — Review the individual wearable models and skeleton outfits in `assets/models/armor/`.
 
-- [ ] **Steel spring** — `items/steel_spring.png` and `hot_steel_spring.png` are generated 32x32 five-color stand-ins
-  (`tools/generate-steel-part-sprites.py`; delete it once they are replaced). Keep the hot one in the glowing ramp the
-  other hot steel parts use.
+- [ ] **Steel spring** — `items/steel_spring.png` is a generated 32x32 five-color stand-in
+  (`tools/generate-steel-part-sprites.py`; delete it once it is replaced).
 - [ ] **Washed ores** — `items/washed_<copper|tin|lead|silver|gold>.png` (the crushed sprite with clean glints) and
   `items/<copper|tin|lead|silver>_flecks.png` (a pinch of grains in the crushed colors) are placeholders from
   `tools/generate-washed-ore-sprites.py`. Delete the script once hand-drawn art replaces them.
@@ -173,7 +172,7 @@ transparency around the shape.
 ### Tools and weapons
 
 - [ ] **Shields** — `wooden_shield.png`, `copper_shield.png`, `bronze_shield.png`, `iron_shield.png`,
-  `steel_shield.png`, `hot_steel_shield.png` (`tools/generate-shield-sprites.py`: a heater shield of vertical planks
+  `steel_shield.png` (`tools/generate-shield-sprites.py`: a heater shield of vertical planks
   with a metal rim and boss, 7 colors each). Keep the face pointing at the viewer (the held display shows it head-on
   while guarding), then delete the generator.
 - [ ] **Saddle icon** — `items/saddle.png` (32x32, a side view on a red-brown cloth with a bronze buckle and stirrup, in the
@@ -188,7 +187,7 @@ transparency around the shape.
   updates those two texels to its own limb tips.
 
 - [ ] **Metal hoes** — `items/<metal>_hoe.png` and `items/<metal>_hoe_head.png` for copper, tin, bronze, gold, silver,
-  lead, steel, magmasteel and vulcanite, and the glowing `items/hot_steel_hoe_head.png`: the hand-drawn `iron_hoe.png`
+  lead, steel, magmasteel and vulcanite: the hand-drawn `iron_hoe.png`
   and `iron_hoe_head.png` with the six iron shades swapped for the metal's own ramp (the haft kept), by a one-off script
   that is not in the repo. Redraw them per metal, or recolor again after changing the iron hoe; keep them 32x32.
 
@@ -244,10 +243,10 @@ the swords 42x42 (their own canvas), the daggers 32x32. Re-running overwrites th
 replacement.
 
 - [ ] **Swords and blades** — `<metal>_sword.png` and `<metal>_sword_head.png` for iron, steel, tin, lead, silver, gold,
-  bronze and magmasteel, and `hot_steel_sword_head.png`. Keep the blade alone the same blade as the sword's.
+  bronze and magmasteel. Keep the blade alone the same blade as the sword's.
 - [ ] **Metal daggers** — `<metal>_dagger.png` for copper, tin, lead, bronze, silver, gold, iron, steel and
   magmasteel. One shape, so they read as one family.
-- [ ] **Dagger heads** — `<metal>_dagger_head.png` for the same metals but iron, and `hot_steel_dagger_head.png`: your
+- [ ] **Dagger heads** — `<metal>_dagger_head.png` for the same metals but iron: your
   `iron_dagger_head.png` (final art, not a placeholder) recolored shade for shade. Keep each the same blade as its dagger's.
 - [ ] **Vulcanite dagger head** — `vulcanite_dagger_head.png` (32x32), placed by hand, no script: the blade of your
   `vulcanite_dagger.png` with a short tang, in that sprite's own colors. Keep it the karambit's blade.
@@ -267,8 +266,6 @@ committed art and not listed. The Bleeding Edge head (`bleeding_edge_head.png`) 
 Made by `tools/generate-gear-recipes-sprites.py` as palette swaps (re-running puts them back, so remove or repoint that
 generator with the replacement). All 32x32.
 
-- [ ] **Hot steel chain** — `hot_steel_chain.png`: `steel_chain.png` repainted on the hot-steel glow ramp. Keep it
-  reading as the same coil, glowing.
 - [ ] **Copper hammer** — `copper_hammer.png` and `copper_hammer_head.png`: the bronze hammer and head with the metal
   repainted in the copper ingot's shades. Keep them distinct from bronze at a glance.
 
@@ -300,13 +297,12 @@ replaced entry from its `SPRITES` list with the replacement.
   for lead, silver and gold (tin's, the metal recolored, the haft kept).
 - [ ] **Ingot and ring icons** — `items/<metal>_ingot.png` and `items/<metal>_ring.png` for lead, silver, gold, pewter, sterling and electrum (tin’s, recolored). The decorative gold block still uses the placeholder gold tile.
 - [ ] **Lead and silver armor** — `items/<metal>_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`.
-- [ ] **Steel armor** — Review the finished and hot steel cap, tunic, pants, boots and gloves.
+- [ ] **Steel armor** — Review the steel cap, tunic, pants, boots and gloves.
 
 - [ ] **Steel** — `items/steel_bloom.png`, the finished parts `items/steel_pickaxe_head.png`, `_axe_head`,
-  the tools `steel_pickaxe.png`, `_axe`, and the glowing hot
-  parts `items/hot_steel_<part>.png` (iron's, recolored blue-gray and ember-red).
-- [ ] **Hammers above bronze** — `items/{iron,steel,magmasteel}_hammer.png`, their and vulcanite's `_hammer_head.png` and
-  `items/hot_steel_hammer_head.png`, made by `tools/generate-hammer-sprites.py` (the bronze hammer's seven head shades
+  and the tools `steel_pickaxe.png`, `_axe` (iron's, recolored blue-gray).
+- [ ] **Hammers above bronze** — `items/{iron,steel,magmasteel}_hammer.png`, their and vulcanite's `_hammer_head.png`,
+  made by `tools/generate-hammer-sprites.py` (the bronze hammer's seven head shades
   swapped for each metal's ramp, the haft kept; re-running puts the placeholders back, `--check` compares).
 - [ ] **Sandworm uniques** — `items/wormscale_tunic.png`.
 - [ ] **Volcano map** — `items/volcano_map.png` from `tools/generate-volcano-map-art.py`: the tower map's parchment
@@ -354,10 +350,10 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   `steel_chain.png`, `rimesteel_chain.png`, `magmasteel_chain.png` (`tools/generate-metal-chain-sprites.py`: one shape,
   five shades from each metal's ingot, steel's and rimesteel's from their armor).
 - [ ] **Metal plate colors** — `items/<metal>_plate.png` for copper, tin, lead, silver, gold, bronze, pewter, electrum,
-  sterling, iron, steel, rimesteel, magmasteel and vulcanite, and `hot_steel_plate.png`
+  sterling, iron, steel, rimesteel, magmasteel and vulcanite
   (`tools/generate-metal-plate-sprites.py`). The shape and shading are your hand-drawn plate, texel for texel; only the
   seven swatches a metal are picked here (from its ingot, ring, chain or armor, with two steps set between the five of
-  lead, silver, gold, pewter, electrum, sterling, hot steel and magmasteel). Review the ramps, mainly the pale metals
+  lead, silver, gold, pewter, electrum, sterling and magmasteel). Review the ramps, mainly the pale metals
   side by side (tin, silver, sterling, pewter, rimesteel); change one by editing its line in the script's `METALS`.
 - [ ] **Master's tuyere** — `items/masters_tuyere.png` (`tools/generate-progression-loot-sprites.py`): aged bronze,
   verdigris in the low places and a maker's mark (a spoked wheel). The sealed retort beside it is chosen and final

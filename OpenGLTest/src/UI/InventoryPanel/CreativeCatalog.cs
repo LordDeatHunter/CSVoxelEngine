@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.Content;
 using VoxelEngine.Items;
 
 namespace VoxelEngine.UI.InventoryPanel;
@@ -22,14 +23,15 @@ public static class CreativeCatalog
     /// <summary>
     /// Every item whose tab is one of <paramref name="categories"/>, grouped in their order and name-sorted inside each,
     /// with the player's current count for each, and every owned tool or gear instance right after its kind's row.
-    /// Blocks come through their <see cref="BlockItem"/>, so a fluid or an itemless block is simply absent.
+    /// Blocks come through their <see cref="BlockItem"/>, so a fluid or an itemless block is simply absent, and
+    /// hot metal is left out: it would list every metal piece twice.
     /// </summary>
     public static IReadOnlyList<CatalogEntry> Entries(IReadOnlyList<InventoryCategory> categories, Inventory inventory)
     {
         var entries = new List<(int Group, CatalogEntry Entry)>();
         foreach (var item in ItemRegistry.All)
         {
-            if (InventoryTabs.GroupOf(item.Id, categories) is not { } group) continue;
+            if (HotMetals.IsHot(item.Id) || InventoryTabs.GroupOf(item.Id, categories) is not { } group) continue;
             entries.Add((group, new CatalogEntry(item.Id, item.Name,
                 Inventory.IsInstanceKind(item.Id) ? 0 : inventory.CountFor(item.Id))));
         }

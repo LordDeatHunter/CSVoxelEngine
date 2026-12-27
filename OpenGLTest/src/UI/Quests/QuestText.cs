@@ -55,6 +55,7 @@ internal static class QuestText
             QuestRequirementKind.Break => "Break",
             QuestRequirementKind.Place => "Place",
             QuestRequirementKind.Build => "Build",
+            QuestRequirementKind.Quench => "Quench",
             _ => "Kill"
         };
         var amount = requirement.Count == 1 ? (requirement.Kind == QuestRequirementKind.Kill ? "a " : "") : $"{requirement.Count} ";

@@ -92,20 +92,22 @@ public sealed class SmelteryWorldTests : IDisposable
         var profile = state.Profile.Carburize!;
         var player = _world.Player;
         var inventory = player.Inventory;
-        Assert.True(inventory.Add(profile.InputId));
+        // A bloom straight from the bloomery: a cold one would heat here instead
+        var bloom = HotMetals.HotOf(profile.InputId);
+        Assert.True(inventory.Add(bloom));
         Assert.True(inventory.Add(profile.CarburizerId));
         Assert.True(inventory.Add(profile.Fitting!.ItemId));
         var front = anchor + new Vector3(1.5f, 1.5f, Smeltery.MultiblockSize);
         var eye = front + new Vector3(0f, 0f, 2.5f);
         player.Aim(eye, Vector3.Normalize(front - eye));
         // A bloom is refused until the retort is fitted
-        Assert.True(inventory.PickBlock(profile.InputId));
+        Assert.True(inventory.PickBlock(bloom));
         Assert.True(Use(out _));
         Assert.Equal(0, state.Carburizer.Blooms);
         Assert.True(inventory.PickBlock(profile.Fitting.ItemId));
         Assert.True(Use(out _));
         Assert.True(state.Carburizer.Fitted);
-        Assert.True(inventory.PickBlock(profile.InputId));
+        Assert.True(inventory.PickBlock(bloom));
         Assert.True(Use(out _));
         Assert.True(inventory.PickBlock(profile.CarburizerId));
         Assert.True(Use(out _));
@@ -129,7 +131,7 @@ public sealed class SmelteryWorldTests : IDisposable
     }
 
     [Fact]
-    public void WaterQuenchesAHotPartInHand()
+    public void ARightClickOnWaterWetsFlourButNoLongerCoolsHotMetal()
     {
         _world = new SupportTestWorld();
         var (x, y, z) = (6, _world.Top + 1, 6);
@@ -147,6 +149,12 @@ public sealed class SmelteryWorldTests : IDisposable
         Assert.True(Use(out _));
         Assert.Equal(0, inventory.CountFor(recipe.InputId));
         Assert.Equal(recipe.ResultCount, inventory.CountFor(recipe.ResultId));
+
+        var hot = HotMetals.Pairs.Values.First();
+        Assert.True(inventory.Add(hot));
+        Assert.True(inventory.PickBlock(hot));
+        Use(out _);
+        Assert.Equal((1, 0), (inventory.CountFor(hot), inventory.CountFor(HotMetals.ColdOf(hot))));
     }
 
     [Fact]

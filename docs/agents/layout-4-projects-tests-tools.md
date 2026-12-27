@@ -670,8 +670,8 @@ tools/                                # asset generators: models, animation clip
   generate-gear-recipes-sprites.py    # deterministic placeholder copper_hammer and copper_hammer_head:
                                       #   palette swaps of the bronze hammer onto fixed ramps; USER_TODO.md
   generate-blade-sprites.py           # the eight large swords sharing one drawing (iron, steel, tin, lead, silver, gold, bronze,
-                                      #   magmasteel) and their blades, those metals' and copper's daggers and dagger heads, and the
-                                      #   two hot steel heads, a ramp per metal; USER_TODO.md; --check
+                                      #   magmasteel) and their blades, those metals' and copper's daggers and dagger heads,
+                                      #   a ramp per metal; USER_TODO.md; --check
   generate-progression-sprites.py     # original galena, argentite, gold, cassiterite and cinnabar tiles and available ore items,
                                       #   plus five-shade swaps for progression gear and materials
   progression_art_common.py           # shared by the progression overhaul's art scripts below: texture paths, hex ramps,
@@ -684,10 +684,10 @@ tools/                                # asset generators: models, animation clip
                                       #   icons (the steel icons repainted pale, cracks of cold fire from their gems); USER_TODO.md; --check
   generate-centipede-gear-sprites.py  # deterministic placeholder centipede hide, salted hide, leather and armor icons: the
                                       #   leather armor's outlines filled with overlapping lit plates; USER_TODO.md; --check
-  generate-metal-chain-sprites.py     # one chain pattern in eight metal palettes including hot steel; --check
+  generate-metal-chain-sprites.py     # one chain pattern in seven metal palettes; --check
   generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
                                       #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)
-  generate-metal-plate-sprites.py     # the hand-drawn plate repainted in each metal's seven swatches (hot steel too); --check
+  generate-metal-plate-sprites.py     # the hand-drawn plate repainted in each metal's seven swatches; --check
   generate-progression-loot-sprites.py # deterministic placeholder station part (master's
                                       #   tuyere), yeti fur and claw, mummy wrap, pharaoh's khopesh; USER_TODO.md; --check
   generate-progression-block-tiles.py # full-block frostburn crystals, igloo and pyramid tiles (bricks, carved

@@ -40,21 +40,18 @@ public sealed class SteelChainTests
     }
 
     [Fact]
-    public void EverySteelPartIsForgedHotAndOnlyWaterFinishesIt()
+    public void EverySteelPartIsOnlyForgedAndTheSteelToolsAreHaftedFromThem()
     {
         var forged = SteelRecipes();
         Assert.NotEmpty(forged);
         foreach (var recipe in forged)
         {
-            var quench = ContentRegistry.QuenchRecipeForInput(recipe.ResultId);
-            Assert.True(quench != null, $"{recipe.Name} comes off the anvil hot and water finishes it");
-            Assert.DoesNotContain(ContentRegistry.Recipes, r => r.Ingredients.Any(i => i.AcceptedIds.Contains(recipe.ResultId)));
-            Assert.Null(ContentRegistry.RecipeForResult(quench!.ResultId));
+            Assert.True(HotMetals.IsHot(recipe.GivenId), $"{recipe.Name} comes off the anvil hot");
+            Assert.Null(ContentRegistry.RecipeForResult(recipe.ResultId));
         }
-        // The steel tools are hafted from quenched heads
-        var quenched = forged.Select(r => ContentRegistry.QuenchRecipeForInput(r.ResultId)!.ResultId).ToHashSet();
+        var parts = forged.Select(r => r.ResultId).ToHashSet();
         var tools = ItemRegistry.All.Where(i => i.ToolPower > 0 && ContentRegistry.RecipeForResult(i.Id) is { } r
-            && r.Ingredients.Any(g => g.AcceptedIds.Any(quenched.Contains))).ToList();
+            && r.Ingredients.Any(g => g.AcceptedIds.Any(parts.Contains))).ToList();
         Assert.NotEmpty(tools);
     }
 
@@ -63,7 +60,6 @@ public sealed class SteelChainTests
     {
         var forged = SteelRecipes();
         var names = forged.Select(r => r.ResultId)
-            .Concat(forged.Select(r => ContentRegistry.QuenchRecipeForInput(r.ResultId)!.ResultId))
             .Append(Profile.ResultId)
             .Select(id => SaveNames.NameOf(id)!)
             .ToList();

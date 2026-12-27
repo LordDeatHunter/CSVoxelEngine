@@ -228,7 +228,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   their own collision, and squeezes a pinned player out of the arrived panel
       HellMobManager.cs        # the hell mobs: AI tick, the brute's blow at its impact, the casters' fire bolts
                                #   (MobMissiles; damage + burning), loot, despawn, the hell-only ring spawn (packs by layer)
-      KilnBakeChamber.cs       # a kiln's bake chamber: loads one bake input up to the cap, bakes it while lit, keeps the results
+      KilnBakeChamber.cs       # a kiln's bake chamber (and a bloomery's, for metal): loads one bake input or cold metal up to the cap, bakes it while lit, keeps the results
       KilnCarburizer.cs        # a smeltery's carburizer: packed blooms and coke, the bloomery heat model, steel blooms waiting
       KilnSnapshots.cs         # the kiln registry's stations.json and StationState shape (Capture, Restore, Write, Read)
       KilnManager.cs           # kiln block entities keyed by anchor: fuel, ignition, the crucible

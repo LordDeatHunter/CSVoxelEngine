@@ -430,8 +430,8 @@ internal sealed class BlockInteractions
         }
 
         // A bake input goes into the bake chamber; one that
-        // also burns (coal) only while sneaking, so a plain click still feeds the hearth
-        if (ContentRegistry.BakeRecipeForInput(held.Id) != null && (player.IsSneaking || held.FuelSeconds <= 0f)
+        // also burns (coal) only while sneaking, so a plain click still feeds the hearth. Cold metal goes in to heat
+        if (KilnBakeChamber.RecipeFor(held.Id) != null && (player.IsSneaking || held.FuelSeconds <= 0f)
             && _kilns.TryLoadBake(anchor, held.Id))
         {
             SoundInsert(held, new Vector3(hx, hy, hz), player);
@@ -445,7 +445,7 @@ internal sealed class BlockInteractions
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
             if (player.Camera != null && ContentRegistry.MeltRecipeForInput(inventory.SelectedBlockId) is { } melt
                 && _kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is { } kiln)
-                _world.Toast.Show(MeltRefusal.Text(kiln, melt));
+                _world.Toast.Show(MeltRefusal.Text(kiln, melt, held.Id));
             return held is not BlockItem;
         }
         SoundInsert(held, new Vector3(hx, hy, hz), player);
@@ -485,7 +485,7 @@ internal sealed class BlockInteractions
 
     /// <summary>
     /// Right-click on a bloomery: an empty hand collects what a finished run left (blooms, then slag; whatever does
-    /// not fit the inventory drops), the profile's ore and any fuel are loaded one unit at a time, a firestarter is
+    /// not fit the inventory drops), the profile's ore, cold metal to heat and any fuel are loaded one unit at a time, a firestarter is
     /// passed through to its own <see cref="Item.OnUse"/> so it can strike, and a block in hand it does not take falls
     /// through unclaimed (the chain spends it, never placing it against the structure). Any other click on a bloomery
     /// is spent. Returns whether the click belonged
@@ -513,13 +513,13 @@ internal sealed class BlockInteractions
             case null:
             {
                 var output = new List<ushort>();
-                if (!bloomeries.TryCollect(anchor, output)) return true;
+                if (!bloomeries.TryCollect(anchor, output) & !bloomeries.TryCollectHeated(anchor, output)) return true;
                 GiveAll(inventory, output, anchor);
                 return true;
             }
         }
 
-        if (bloomeries.TryAddOre(anchor, held.Id) || (held.FuelSeconds > 0f && bloomeries.TryAddFuel(anchor, held)))
+        if (bloomeries.TryAddOre(anchor, held.Id) || bloomeries.TryAddMetal(anchor, held.Id) || (held.FuelSeconds > 0f && bloomeries.TryAddFuel(anchor, held)))
         {
             SoundInsert(held, new Vector3(hx, hy, hz), player);
             if (!player.IsCreative)
@@ -576,6 +576,12 @@ internal sealed class BlockInteractions
             SoundInsert(held, cell, player);
             if (!player.IsCreative)
                 SpendStationInput(inventory);
+            return true;
+        }
+        // Cold metal is refused with a word, and takes nothing back either
+        if (held != null && ContentRegistry.IsWorkInput(profile.Recipes, HotMetals.HotOf(held.Id)) && HotMetals.CanHeat(held.Id))
+        {
+            if (player.Camera != null) _world.Toast.Show("Too cold to hammer: heat it in a lit kiln, alloy furnace or bloomery");
             return true;
         }
         // An input that does not stack (a full stack, another input) takes nothing back, and on a bare-handed station

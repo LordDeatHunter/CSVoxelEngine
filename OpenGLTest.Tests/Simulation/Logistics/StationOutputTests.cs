@@ -182,7 +182,7 @@ public sealed class StationOutputTests : IDisposable
                                                             && r.CollectWithId == 0 && r.ExtraId == 0
                                                             && Inventory.IsInstanceKind(r.ResultId) == gear);
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(World.Smithing.WorkStations.TryStack(cell, recipe.InputId));
+            Assert.True(World.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
         Assert.True(World.Smithing.Select(cell, recipe.ResultId));
         return recipe;
     }
@@ -201,7 +201,7 @@ public sealed class StationOutputTests : IDisposable
 
         var chest = ChestAt(4, 2);
         // A piece of gear lies there as an instance, which CountOf (stackables only) passes over
-        Assert.Equal(recipe.ResultCount, Enumerable.Range(0, chest.SlotCount).Where(s => chest[s].Id == recipe.ResultId)
+        Assert.Equal(recipe.ResultCount, Enumerable.Range(0, chest.SlotCount).Where(s => chest[s].Id == recipe.GivenId)
             .Sum(s => chest[s].Count));
         Assert.Equal(recipe.ByproductCount, chest.CountOf(recipe.ByproductId));
         Assert.Empty(World.Drops);
@@ -233,7 +233,7 @@ public sealed class StationOutputTests : IDisposable
         }
 
         Assert.Equal(recipe.ByproductCount, chest.CountOf(recipe.ByproductId));
-        Assert.Equal(recipe.ResultCount, chest.CountOf(recipe.ResultId));
+        Assert.Equal(recipe.ResultCount, chest.CountOf(recipe.GivenId));
         Assert.Empty(World.Drops);
         Assert.Equal(0, station.InputCount);
     }

@@ -63,6 +63,9 @@ public sealed class StationPorts(
             case StationPort.Baked:
                 kilns.TryCollectBake(anchor, output);
                 break;
+            case StationPort.Heated:
+                if (!kilns.TryCollectBake(anchor, output)) smithing.Bloomeries.TryCollectHeated(anchor, output);
+                break;
             case StationPort.Steel:
                 kilns.TryCollectCarburized(anchor, output);
                 break;
@@ -105,6 +108,8 @@ public sealed class StationPorts(
                 return kilns.TryInsertMelt(anchor, id);
             case StationPort.Bake:
                 return kilns.TryLoadBake(anchor, id);
+            case StationPort.Heat:
+                return kilns.TryLoadBake(anchor, id) || smithing.Bloomeries.TryAddMetal(anchor, id);
             case StationPort.Carburize:
                 return kilns.TryLoadCarburize(anchor, id);
             case StationPort.Ore:

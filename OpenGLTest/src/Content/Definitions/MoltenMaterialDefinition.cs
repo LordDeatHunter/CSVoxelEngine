@@ -15,4 +15,8 @@ public sealed class MoltenMaterialDefinition
     /// <summary>Whether it is hot (molten metal and glass, the default): a hot material glows, hisses and needs a
     /// heatproof vessel, and only a hot one enters a kiln or a smeltery. <c>false</c> for a cold liquid (latex).</summary>
     public bool? Hot { get; set; }
+
+    /// <summary>Whether it is a metal, so what a mold makes of it comes out glowing (<c>HotMetals</c>). Default: whether it
+    /// is hot; <c>false</c> for molten glass.</summary>
+    public bool? Metal { get; set; }
 }

@@ -29,7 +29,6 @@ RAMPS = {
     "sterling": ((100, 98, 100), (150, 148, 150), (196, 194, 194), (228, 226, 224), (252, 250, 246)),
     "electrum": ((120, 96, 40), (170, 146, 70), (212, 190, 110), (236, 220, 150), (252, 242, 196)),
     "steel": ((40, 46, 56), (68, 78, 92), (104, 116, 132), (146, 158, 174), (196, 206, 220)),
-    "hot_steel": ((120, 20, 10), (190, 50, 15), (235, 110, 30), (250, 175, 60), (255, 235, 150)),
 }
 
 # (output dir, output name, source dir, source name, predicate, ramp)
@@ -49,12 +48,11 @@ for _metal in ("lead", "silver", "gold"):
         (ITEMS, _metal + "_pickaxe", ITEMS, "tin_pickaxe", "cool", _metal),
         (ITEMS, _metal + "_axe", ITEMS, "tin_axe", "cool", _metal),
     )
-# Steel: the bloom, tool heads hot (glowing) and finished, and the tools, all recolored from iron's
+# Steel: the bloom, the tool heads and the tools, all recolored from iron's
 SPRITES += ((ITEMS, "steel_bloom", ITEMS, "bloom", "all", "steel"),)
 for _part in ("pickaxe_head", "axe_head"):
     SPRITES += (
         (ITEMS, "steel_" + _part, ITEMS, "iron_" + _part, "all", "steel"),
-        (ITEMS, "hot_steel_" + _part, ITEMS, "iron_" + _part, "all", "hot_steel"),
     )
 for _tool in ("pickaxe", "axe"):
     SPRITES += ((ITEMS, "steel_" + _tool, ITEMS, "iron_" + _tool, "cool", "steel"),)

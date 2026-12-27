@@ -1080,6 +1080,9 @@ public sealed class BlockDefinition
         /// <summary>Units of one bake input the bake chamber holds, 0..64. Default 0 (no bake chamber).</summary>
         public int? BakeCap { get; set; }
 
+        /// <summary>Cold metal pieces its fire heats at once, 0..64. Default 0 (heats none).</summary>
+        public int? ReheatCap { get; set; }
+
         /// <summary>Milliliters the structure holds as its own vessel (a smeltery), 0..100000. Default 0 (melts into a
         /// crucible).</summary>
         public int? VesselMl { get; set; }
@@ -1113,6 +1116,9 @@ public sealed class BlockDefinition
 
         /// <summary>Units of fuel the shaft holds, 1..64. Default 4.</summary>
         public int? FuelCap { get; set; }
+
+        /// <summary>Cold metal pieces its fire heats at once, 0..64. Default 0 (heats none).</summary>
+        public int? ReheatCap { get; set; }
 
         /// <summary>The item the shaft smelts (a name like <c>item/crushed_iron</c>). Required.</summary>
         public string? Ore { get; set; }
