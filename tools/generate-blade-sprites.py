@@ -1,5 +1,5 @@
 """Draws the metal blades' item sprites: the large swords and their unhafted blades (42x42) in iron, steel, tin, lead, silver,
-gold, bronze and magmasteel, the daggers (32x32) in those, copper and vulcanite, and the hot steel blade and dagger.
+gold, bronze and magmasteel, the daggers (32x32) in those and copper, and the hot steel blade and dagger.
 Hand-placed shapes, no noise and no source sprite (listed in USER_TODO.md).
 
 One drawing in every metal: a dark iron guard and pommel, a leather grip, the metal's own gem (a dagger's plain guard is of its
@@ -7,7 +7,7 @@ metal, and one still hot glows to the end of its grip), and a blade shaded as a
 flattened diamond, a bright ridge down the middle with a lit face over it and a shaded one under it, crossed by slanted
 glints that swap from bright to dark at the ridge, as reflections do on two faces that lean apart. The blade alone is the
 sword's, moved, so forging one and hafting it shows the same piece of metal. The copper and cinder swords and the Bleeding
-Edge are drawings of their own and are not written, nor are the daggers of bone, claw and stone.
+Edge are drawings of their own and are not written, nor are the vulcanite karambit and the daggers of bone, claw and stone.
 
 Run from the repo root:
     python -I tools/generate-blade-sprites.py           (writes the sprites)
@@ -30,7 +30,6 @@ METALS = {
     "gold": "5e3a0c 8f5f12 bd861c dcaa28 f0c840 fae27a fff6b8",
     "bronze": "311309 55300f 7f541e a57029 c98d3d e3b061 f5d48c",
     "copper": "3f0d08 731c08 9f3a10 c65c1c e8803a f7a65c ffd49a",
-    "vulcanite": "290f22 501838 762438 a02a3f c94149 ed6b5e ffb08e",
     "magmasteel": "241318 4e1c1e 802e1c b0431f d9661f f79a3c ffe0a0",
 }
 
@@ -47,7 +46,7 @@ GEMS = {
 }
 
 # The metals whose sword is drawn elsewhere, so only their dagger is written
-DAGGER_ONLY = ("copper", "vulcanite")
+DAGGER_ONLY = ("copper",)
 
 # 0-5 the guard's and pommel's dark iron, a-e the leather grip
 HILT = art.keyed("012345abcde", "20232a 333841 4a515b 666e77 858d93 a9afb0 2b1a1b 46291f 68402b 8c5c3a ae7f52")

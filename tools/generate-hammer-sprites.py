@@ -1,7 +1,7 @@
 """Placeholder 32x32 hammer sprites for the metal tiers above bronze (iron, steel, vulcanite, magmasteel).
 
-Writes OpenGLTest/assets/textures/items/{iron,steel,vulcanite,magmasteel}_hammer{,_head}.png and
-hot_steel_hammer_head.png as palette swaps of the bronze hammer: each of the head's seven bronze shades is repainted by
+Writes OpenGLTest/assets/textures/items/{iron,steel,magmasteel}_hammer.png, {iron,steel,vulcanite,magmasteel}_hammer_head.png
+and hot_steel_hammer_head.png (the vulcanite hammer is a drawing of its own) as palette swaps of the bronze hammer: each of the head's seven bronze shades is repainted by
 luminance rank with the matching seven-shade ramp (no blends), the haft kept. Logged in USER_TODO.md; once hand-drawn art
 replaces them, delete the entry here so a re-run cannot put the placeholders back. `--check` compares instead of writing.
 """
@@ -22,7 +22,7 @@ RAMPS = {
     "hot_steel": [(60, 8, 5), (120, 20, 10), (190, 50, 15), (235, 110, 30), (250, 175, 60), (255, 235, 150), (255, 246, 205)],
 }
 # (output name, source sprite, ramp)
-SPRITES = [(f"{m}_hammer", "bronze_hammer", m) for m in ("iron", "steel", "vulcanite", "magmasteel")]
+SPRITES = [(f"{m}_hammer", "bronze_hammer", m) for m in ("iron", "steel", "magmasteel")]
 SPRITES += [(f"{m}_hammer_head", "bronze_hammer_head", m) for m in ("iron", "steel", "vulcanite", "magmasteel")]
 SPRITES += [("hot_steel_hammer_head", "bronze_hammer_head", "hot_steel")]
 

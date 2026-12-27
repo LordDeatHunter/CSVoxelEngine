@@ -245,7 +245,7 @@ replacement.
 
 - [ ] **Swords and blades** — `<metal>_sword.png` and `<metal>_sword_head.png` for iron, steel, tin, lead, silver, gold,
   bronze and magmasteel, and `hot_steel_sword_head.png`. Keep the blade alone the same blade as the sword's.
-- [ ] **Metal daggers** — `<metal>_dagger.png` for copper, tin, lead, bronze, silver, gold, iron, steel, vulcanite and
+- [ ] **Metal daggers** — `<metal>_dagger.png` for copper, tin, lead, bronze, silver, gold, iron, steel and
   magmasteel, and `hot_steel_dagger.png` (glowing to the end of its grip). One shape, so they read as one family.
 
 ### Vulcanite (the heads and the sword)
@@ -301,7 +301,7 @@ replaced entry from its `SPRITES` list with the replacement.
 - [ ] **Steel** — `items/steel_bloom.png`, the finished parts `items/steel_pickaxe_head.png`, `_axe_head`,
   the tools `steel_pickaxe.png`, `_axe`, and the glowing hot
   parts `items/hot_steel_<part>.png` (iron's, recolored blue-gray and ember-red).
-- [ ] **Hammers above bronze** — `items/{iron,steel,vulcanite,magmasteel}_hammer.png`, their `_hammer_head.png` and
+- [ ] **Hammers above bronze** — `items/{iron,steel,magmasteel}_hammer.png`, their and vulcanite's `_hammer_head.png` and
   `items/hot_steel_hammer_head.png`, made by `tools/generate-hammer-sprites.py` (the bronze hammer's seven head shades
   swapped for each metal's ramp, the haft kept; re-running puts the placeholders back, `--check` compares).
 - [ ] **Sandworm uniques** — `items/wormscale_tunic.png`.
