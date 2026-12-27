@@ -1,0 +1,8 @@
+{
+  // Planted on farmland by right-click (Farming/PlantCropItem); no recipe makes them, they come off a ripe cotton plant
+  // (loot/cotton_plant.json, cotton_harvest.json). Placeholder sprite (tools/generate-cotton-crop-art.py, USER_TODO.md).
+  "name": "Cotton Seeds",
+  "description": "Picked with ripe cotton now and then. Right-click farmland to plant cotton.",
+  "texture": "assets/textures/items/cotton_seeds.png",
+  "use": { "action": "plant_crop", "block": "block/cotton_crop" }
+}

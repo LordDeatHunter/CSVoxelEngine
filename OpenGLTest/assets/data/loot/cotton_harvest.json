@@ -1,0 +1,8 @@
+{
+  // Ripe farmed cotton picked by hand or by a scythe (Farming/CropHarvest): 1-2 cotton bolls, now and then a spare seed.
+  // Rarer than the grains' 0.4: a picked plant is ripe again after one growth step, theirs after three
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/cotton", "count": { "min": 1, "max": 2 } } ] },
+    { "chance": 0.2, "rolls": 1, "entries": [ { "item": "item/cotton_seeds", "count": 1 } ] }
+  ]
+}

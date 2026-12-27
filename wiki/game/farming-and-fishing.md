@@ -6,7 +6,8 @@
 
 1. Till dirt or grass into farmland with a [hoe](/game/items/primitive_hoe).
 2. Gather wild wheat from the steppe or wild barley from the forest.
-   Each crafts into two seeds.
+   Each crafts into two seeds. [Cotton seeds](/game/items/cotton_seeds) come off ripe wild cotton in the savanna instead, now and
+   then as you pick it.
 3. Plant the seeds. Crops grow faster on farmland that water keeps wet, and ash feeds them.
 4. Pick a ripe crop with a right click, or reap a whole patch with a [scythe](/game/items/copper_scythe). It starts growing
    again by itself.
@@ -20,7 +21,8 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
 
 ### Other plants
 
-- **Cotton** grows in the savanna and gives [cotton](/game/items/cotton) for bandages.
+- **Cotton** grows wild in the savanna and gives [cotton](/game/items/cotton) for bandages. Planted on farmland, it can be
+  picked again and again: a picked plant only has to fill its bolls, not grow up from a seedling.
 - **Papyrus** stands in the shallows of desert oases and becomes [paper](/game/items/papyrus_paper) for
   [waystone scrolls](/game/waystones#waystone-scrolls).
 - **Palms** carry clusters of [dates](/game/items/date), and the sky's orchards [apples](/game/items/apple).

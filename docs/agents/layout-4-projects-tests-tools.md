@@ -201,7 +201,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   HazardSteeringCostProbe prints what that costs
     Slimes/                    # slime sizes, hops, knockback, split and merge (mirrors src/Entities/Slimes)
   Farming/                     # FarmingTests: tilling needs an open top, seeds only on farmland, harvest by hand and by
-                               #   scythe resets the stage and drops the yield, a crop pops with its farmland, cotton picking
+                               #   scythe resets the stage and drops the yield, a crop pops with its farmland, cotton picking,
+                               #   planted cotton growing, picked and growing back
   Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials; Vulkan/: every
                                #   shader file compiles for Vulkan, every GL call has its counterpart, uniform writes,
                                #   the pipelines remembered between runs
@@ -936,6 +937,7 @@ tools/                                # asset generators: models, animation clip
                                       #   sharded processes beside the parallel rest (functional-tests skill)
   scroll-sprite.py                    # utility: lays one sprite out as a scrolling animation sheet (frames wrapped toward a direction,
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
+  generate-cotton-crop-art.py         # placeholder farmed cotton: its three growing stages and the cotton seeds; USER_TODO.md
   generate-farming-textures.py        # deterministic placeholder farming art: farmland dry/wet, wheat and barley stages, wild
                                       #   wheat/barley, picked cotton, seeds, wheat and barley; USER_TODO.md
   generate-garden-reward-art.py       # placeholder art of the Lost Garden's four rewards: the antler bow, vine whip, leaf glider and

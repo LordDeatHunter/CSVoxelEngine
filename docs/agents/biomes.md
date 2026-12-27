@@ -1668,7 +1668,8 @@ lands on dithered sand), stamped after the pebbles and before the flowers and fo
 inside the cell (so centers are at least `MinCenterSpacing` apart), a disc whose `MinMembers` nearest
 cells always belong and whose rest thin toward the rim, and a column asks every cell that can reach
 it, so a clump is never cut at a cell or chunk border. A pure hash of (cell, seed), no noise, so no
-reseed; a later clumped plant needs only its own spec and gate.
+reseed; a later clumped plant needs only its own spec and gate. Its seeds farm it as `cotton_crop` (see "**Farming**" in
+`content-blocks-items.md`).
 **Wild crops** are the second user (`WildCropGenerator`, Dynamic worlds only so the Legacy recipe stays frozen):
 `wild_wheat` clumps on the steppe and `wild_barley` clumps in the forest, each crop its own `PlantClumpSpec` (the
 shared `WorldFeatureConfig.WildCrop*` shape, its own salt) gated by the undithered biome at the clump's center, stamped

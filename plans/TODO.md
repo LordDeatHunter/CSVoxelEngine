@@ -42,7 +42,7 @@ the other while still being faster together.
 #### Survival basics
 
 - [ ] **`P-12` · Farming** — P2, M.
-  Tilling with a hoe, farmland moisture, wheat and barley with growth stages, seeds, wild crops and cotton shipped
+  Tilling with a hoe, farmland moisture, wheat, barley and cotton with growth stages, seeds and wild crops shipped
   (`content-blocks-items.md` "Farming"), and the grain bakes into bread: quern, water, campfire or kiln
   (`content-blocks-items.md` "Bread"). Open: wheat and barley are the same crop twice (one flour; barley needs a use
   of its own, such as feed for `P-38` or a brew), a dedicated bread oven if the campfire and kiln feel wrong for it, and

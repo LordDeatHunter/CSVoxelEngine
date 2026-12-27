@@ -1,6 +1,7 @@
 {
-  // Cotton plant: 1-2 cotton bolls
+  // Wild cotton plant in boll, picked or broken: 1-2 cotton bolls, and often enough a seed to start a field with
   "pools": [
-    { "rolls": 1, "entries": [ { "item": "item/cotton", "count": { "min": 1, "max": 2 } } ] }
+    { "rolls": 1, "entries": [ { "item": "item/cotton", "count": { "min": 1, "max": 2 } } ] },
+    { "chance": 0.4, "rolls": 1, "entries": [ { "item": "item/cotton_seeds", "count": 1 } ] }
   ]
 }

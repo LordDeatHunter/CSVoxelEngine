@@ -13,7 +13,7 @@ namespace VoxelEngine.Tests.Farming;
 /// replayed intent would be: a hoe tills only a block whose top is open, clearing the tall grass on it; seeds plant only
 /// on farmland; a right-click on a ripe crop yields its harvest and resets it, leaving the block, and leaves an unripe one
 /// alone; a scythe picks the ripe crops in its sweep without breaking any; a crop pops when its farmland goes; picking a
-/// cotton plant leaves it in its picked stage.
+/// cotton plant leaves it in its picked stage; planted cotton grows, is picked and grows back on the same plant.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -236,5 +236,36 @@ public sealed class FarmingTests : IDisposable
         Assert.True(DropsOf(Item("cotton")) > 0);
         // A picked plant has nothing more to give until it grows back
         Assert.False(RightClickAt(X, _ground + 1, Z));
+    }
+
+    [Fact]
+    public void PlantedCottonGrowsIsPickedAndGrowsBackAndNeverCostsItsSeed()
+    {
+        var crop = ContentRegistry.RequireBlock("cotton_crop");
+        ushort cotton = Item("cotton"), seeds = Item("cotton_seeds");
+        _world.Set(X + 1, _ground, Z, Farmland);
+        _world.Set(X + 2, _ground, Z, Block("water"));
+        Hold(seeds);
+        Assert.True(RightClickAt(X + 1, _ground, Z));
+        Assert.Equal(0, _world.Player.Inventory.CountFor(seeds));
+
+        for (var harvest = 0; harvest < 2; harvest++)
+        {
+            Assert.Equal(crop.Id, _world.IdAt(X + 1, _ground + 1, Z));
+            Assert.False(crop.Harvest!.IsRipe(_world.StateAt(X + 1, _ground + 1, Z)));
+            for (var tick = 0; tick < crop.StageCount; tick++)
+                _world.World.RandomTicks.ForceTick(_world.Manager, X + 1, _ground, Z);
+            Assert.True(crop.Harvest.IsRipe(_world.StateAt(X + 1, _ground + 1, Z)));
+
+            var had = DropsOf(cotton);
+            Assert.True(RightClickAt(X + 1, _ground + 1, Z));
+            Assert.True(DropsOf(cotton) > had);
+        }
+
+        // Picked bare, the plant still gives its seed back and no more cotton
+        int cottonBefore = DropsOf(cotton), seedsBefore = DropsOf(seeds);
+        Assert.True(_world.Break(X + 1, _ground + 1, Z));
+        Assert.Equal(cottonBefore, DropsOf(cotton));
+        Assert.True(DropsOf(seeds) > seedsBefore);
     }
 }
