@@ -1,0 +1,10 @@
+{
+  // A bubble in a pool of the sandworm's venom: it swells, thins and pops where it stands.
+  "blend": "solid",
+  "life": [0.6, 1.1],
+  "speed": 0.05,
+  "rise": 0.08,
+  "alpha": 0.75,
+  "fadeOut": 0.2,
+  "lit": true
+}

@@ -234,6 +234,10 @@
       "soul": 8,
       "hunger": 4
     },
+    "venom_gob": {
+      "blood": 4,
+      "water": 4
+    },
     "raw_tea_cup": {
       "earth": 4,
       "fire": 2

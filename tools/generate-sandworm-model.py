@@ -15,7 +15,9 @@ same three parts once per segment at that segment's position and orientation:
   Head   the outer collar, lip and teeth. Its centered Jaw child carries the contracting inner ring, and its six
          children Petal0..Petal5 are the lobes that shut over the mouth in a bud and fold back open like a flower, each
          hinged at its group's pivot on the lip (SandwormPose.Petal turns them in the game)
-  Body   one ring of the body (drawn at every body segment, scaled down toward the tail)
+  Body   one ring of the body (drawn at every body segment, scaled down toward the tail): the hide, the raw flesh under the
+         plates and the horns. Its eight children Plate0..Plate7 are the plates over it, each hinged at its group's pivot on
+         the edge toward the head: they lie flat, and lift while the worm stands (SandwormPose.Plate)
   Tail   the tapering last segment with its fluted tip
 Every part is authored centered on its own origin (0, 0, 0) in pixels (16 px = 1 block) and faces -Z, so the
 chain places a part by a matrix alone. The body ring is BODY_LINK_PX long plus an overlap on each end, so a
@@ -45,8 +47,19 @@ Clip, v = hell.Clip, hell.v
 
 # The hell generator's humanoid bone list drives its clip and uuid code; this rig has its own.
 PETALS = 6
-hell.BONES = ("Head", "Jaw", "Body", "Tail") + tuple(f"Petal{i}" for i in range(PETALS))
+PLATES = 8
+hell.BONES = ("Head", "Jaw", "Body", "Tail") + tuple(f"Petal{i}" for i in range(PETALS)) + tuple(f"Plate{i}" for i in range(PLATES))
 HINGE = (23, -23)  # a petal's hinge: its distance from the centerline and its depth
+PLATE_HINGE = (20, -18)  # a plate's
+
+
+def plate_angle(i):
+    return 360 * i / PLATES + 22.5
+
+
+def hinge_at(hinge, degrees):
+    a = math.radians(degrees)
+    return round(-hinge[0] * math.sin(a), 4), round(hinge[0] * math.cos(a), 4), hinge[1]
 
 BODY_LINK_PX = 40  # the chain's link distance for a body segment, in pixels (2.5 blocks)
 
@@ -76,6 +89,15 @@ def enamel(face, x, y, w, h, ax, ay):
 def hide(face, x, y, w, h, ax, ay):
     fold = (y + x // 5) % 9
     return OCHRE[(0, 1, 1, 2, 3, 3, 2, 1, 1)[fold]]
+
+
+def flesh(face, x, y, w, h, ax, ay):
+    """What the plates cover: bands of muscle across, a dark seam between two, pale where a band stands highest."""
+    band = (y + (x // 4) % 2) % 8
+    shade = (1, 2, 3, 4, 4, 3, 2, 1)[band]
+    if min(x, w - 1 - x) < 1:
+        shade -= 1
+    return FLESH[max(0, min(5, shade + (band == 3 and hell.hash2(x // 3, y // 8, ax) % 3 == 0)))]
 
 
 def scale_plate(face, x, y, w, h, ax, ay):
@@ -129,9 +151,8 @@ SANDWORM = {
     "name": "sandworm",
     "uuid": 0xf0,
     "skin": 768,
-    "origins": dict.fromkeys(hell.BONES, (0, 0, 0)) | {
-        f"Petal{i}": (round(-HINGE[0] * math.sin(math.tau * i / PETALS), 4),
-                      round(HINGE[0] * math.cos(math.tau * i / PETALS), 4), HINGE[1]) for i in range(PETALS)},
+    "origins": dict.fromkeys(hell.BONES, (0, 0, 0)) | {f"Petal{i}": hinge_at(HINGE, 360 * i / PETALS) for i in range(PETALS)}
+    | {f"Plate{i}": hinge_at(PLATE_HINGE, plate_angle(i)) for i in range(PLATES)},
     "cubes": [],
 }
 SECTORS = []
@@ -183,7 +204,9 @@ SANDWORM["cubes"].append(("gullet", "Head", (-8, -8, 5), (8, 8, 8), THROAT))
 
 # Overlap the links through bends. Shorter back scales leave a band of dark flexible hide.
 ring("joint", "Body", 8, (-BODY_LINK_PX / 2 - 4, 2, 20), (BODY_LINK_PX / 2 + 4, 2, 20), HIDE)
-ring("scute", "Body", 8, (-19, 16, 23), (11, 15, 26), scale_plate, offset=22.5)
+ring("meat", "Body", 8, (-17, 12, 21), (13, 12, 21), flesh, offset=22.5)
+for plate in range(PLATES):
+    sector(f"scute_{plate}", f"Plate{plate}", plate_angle(plate), 8, (-19, 16, 23), (11, 21.4, 26), scale_plate, "lobe")
 # Horns down the back, the middle row the tallest: they lean to the rear
 for row, (turn, height) in enumerate(((0, 37), (45, 33), (-45, 33))):
     sector(f"horn_{row}", "Body", turn, 20, (-9, 22, 24), (9, 22, height), spine, "horn")
@@ -196,7 +219,8 @@ def outliner(rig):
     cubes_of = {bone: [hell.uuid(rig, i + 1) for i, c in enumerate(rig["cubes"]) if c[1] == bone] for bone in hell.BONES}
     mouth = [hell.group(rig, bone, cubes_of[bone]) for bone in hell.BONES if bone == "Jaw" or bone.startswith("Petal")]
     head = hell.group(rig, "Head", cubes_of["Head"] + mouth)
-    return [head, hell.group(rig, "Body", cubes_of["Body"]), hell.group(rig, "Tail", cubes_of["Tail"])]
+    plates = [hell.group(rig, bone, cubes_of[bone]) for bone in hell.BONES if bone.startswith("Plate")]
+    return [head, hell.group(rig, "Body", cubes_of["Body"] + plates), hell.group(rig, "Tail", cubes_of["Tail"])]
 
 
 hell.outliner = outliner
