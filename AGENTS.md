@@ -100,6 +100,8 @@ Cross-references inside the docs such as `see "Chunk drawing" below` name a sect
 - **Machines cost more and more** (the user's rule). Each step up the machine ladder takes far more material than the one before
   it, until a late machine would take insanely long to pay for by hand and only the machines and automation before it make it
   reasonable. Hold every new or changed machine recipe to that, and never let a machine need what only itself can make.
+- **Multiblocks have a shape and materials of their own** (the user's rule). A new multiblock is not one more 2x2x2 or 3x3x3 cube of a
+  single block: give it the footprint, height, gaps and mix of blocks that suit what it does.
 - **Tuning constants** live in `src/Config/` classes; animation curves in `MathUtils`.
 - **Release builds only** (SDK 10 / C# 14, see above). The working tree is **CRLF**: use the `crlf-safe-edit` skill for any
   scripted or bulk edit.
