@@ -18,7 +18,8 @@ namespace VoxelEngine.Chunks.Meshing;
 /// it whole leaves it, so two connected panes meet flush with no face between them, and an arm into
 /// a wall stops against it. Tops and bottoms on the cell's top and bottom cull against an occluder,
 /// and against a same-block pane above or below wherever that pane has the same post or arm, so a
-/// stack of panes shows no buried faces either; a rail that stops short of the cell's top or bottom
+/// stack of panes shows no buried faces either; a straight run without a post (<see cref="PaneProfile.HasPost"/>) is one
+/// bar; a rail that stops short of the cell's top or bottom
 /// always keeps its cap. Faces are lit like the other emitters'
 /// (<see cref="ChunkLighting.EmitterFaceLight"/>), shaded flat, with UVs cropped from the block's
 /// tiles so the texture continues across post and arms.
@@ -55,8 +56,10 @@ internal static class PaneEmitter
         var nbIdx = pIdx + FaceNeighborDelta[face];
         var nb = padded[nbIdx];
         if (BlockType.Occludes(nb)) return PostBit | 15;
-        if (type.CullSelf && nb == type.Id) return PostBit | MaskInSnapshot(padded, paddedState, nbIdx);
-        return 0;
+        if (!type.CullSelf || nb != type.Id) return 0;
+        var beyond = MaskInSnapshot(padded, paddedState, nbIdx);
+        // A run without a post does not cover the wider post under or over it
+        return PaneShape.ProfileOf(nb).HasPost(beyond) ? PostBit | beyond : beyond;
     }
 
     internal static void EmitPane(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
@@ -73,6 +76,23 @@ internal static class PaneEmitter
         var lightBase = LightIdx(x, y, z);
         for (var i = 0; i < 6; i++)
             lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
+
+        if (!profile.HasPost(mask))
+        {
+            // One bar from edge to edge: its two long walls, and its caps where the cell beyond does not reach both ways too
+            var wall = (mask & 1) != 0 ? 2 : 0;
+            for (var rail = 0; rail < profile.Rails.Length; rail++)
+            {
+                profile.RunBox(mask, rail, out var min, out var max);
+                Face(vertices, indices, ref indexOffset, basePos, min, max, wall, type.Side, lights);
+                Face(vertices, indices, ref indexOffset, basePos, min, max, wall + 1, type.Side, lights);
+                if (max.Y < 1f || (hiddenTop & mask) != mask)
+                    Face(vertices, indices, ref indexOffset, basePos, min, max, 4, type.Top, lights);
+                if (min.Y > 0f || (hiddenBottom & mask) != mask)
+                    Face(vertices, indices, ref indexOffset, basePos, min, max, 5, type.Bottom, lights);
+            }
+            return;
+        }
 
         // The post: a side only where no arm covering it whole leaves it, its caps where nothing
         // covers them. A narrower or railed arm leaves part of the side showing, so the side stays

@@ -1321,6 +1321,10 @@ public sealed class BlockDefinition
         /// <summary>The height bands every arm fills, <c>[bottom, top]</c> in 0..16 px, ascending
         /// and apart. Default <c>[[0, 16]]</c>, the full height.</summary>
         public int[][]? Rails { get; set; }
+
+        /// <summary>Whether a cell joined on two opposite sides and no other drops its post and is one straight bar as wide
+        /// as the arms (a wall). Default false.</summary>
+        public bool? PlainRuns { get; set; }
     }
 
     /// <summary>

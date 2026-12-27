@@ -53,11 +53,14 @@ public sealed class PaneProfileTests
 
                 var min = boxes.Select(b => b.Min).Aggregate(Vector3.Min);
                 var max = boxes.Select(b => b.Max).Aggregate(Vector3.Max);
-                Assert.Equal((mask & 4) != 0 ? 0f : profile.PostNear, min.X);
-                Assert.Equal((mask & 8) != 0 ? 1f : profile.PostFar, max.X);
-                Assert.Equal((mask & 1) != 0 ? 0f : profile.PostNear, min.Z);
-                Assert.Equal((mask & 2) != 0 ? 1f : profile.PostFar, max.Z);
-                // The post always stands the full height
+                // A wall's straight run is as narrow as its arms: no post stands out of it
+                var plain = profile.PlainRuns && mask is 0b0011 or 0b1100;
+                var (near, far) = plain ? (profile.ArmNear, profile.ArmFar) : (profile.PostNear, profile.PostFar);
+                Assert.Equal((mask & 4) != 0 ? 0f : near, min.X);
+                Assert.Equal((mask & 8) != 0 ? 1f : far, max.X);
+                Assert.Equal((mask & 1) != 0 ? 0f : near, min.Z);
+                Assert.Equal((mask & 2) != 0 ? 1f : far, max.Z);
+                // The post, or a wall's run, always stands the full height
                 Assert.Equal((0f, 1f), (min.Y, max.Y));
             }
         }

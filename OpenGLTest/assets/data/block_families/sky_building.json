@@ -32,7 +32,7 @@
       "label": "Wall",
       "model": "block/wall_inventory",
       "renderer": "pane",
-      "pane": { "post": 8, "arm": 6 },
+      "pane": { "post": 8, "arm": 6, "plainRuns": true },
       // Stacked walls fuse: no buried caps between a pillar and the pillar above it
       "cullSelf": true
     }

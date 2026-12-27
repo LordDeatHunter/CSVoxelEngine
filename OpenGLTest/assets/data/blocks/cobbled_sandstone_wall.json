@@ -4,7 +4,7 @@
   "name": "Cobbled Sandstone Wall",
   "model": { "parent": "block/wall_inventory", "textures": { "texture": "cobbled_sandstone" } },
   "renderer": "pane",
-  "pane": { "post": 8, "arm": 6 },
+  "pane": { "post": 8, "arm": 6, "plainRuns": true },
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 },

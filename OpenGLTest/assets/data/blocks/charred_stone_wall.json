@@ -4,7 +4,7 @@
   "name": "Charred Stone Wall",
   "model": { "parent": "block/wall_inventory", "textures": { "texture": "charred_stone" } },
   "renderer": "pane",
-  "pane": { "post": 8, "arm": 6 },
+  "pane": { "post": 8, "arm": 6, "plainRuns": true },
   "sfx": "hit_rock",
   "hardness": 5,
   "requiresTool": true,

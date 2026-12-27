@@ -12,7 +12,8 @@ namespace VoxelEngine.Content.Shapes;
 /// wall), derived from its four horizontal neighbors at mesh time and never stored: a full-height
 /// center post, plus an arm reaching the cell edge toward every neighbor it connects to
 /// (<see cref="ConnectsTo(PaneProfile, ushort, byte)"/>: a pane of the same shape, or a solid full
-/// cube). A lone pane is just the post, as in Minecraft. How wide the post and arms are and which
+/// cube). A lone pane is just the post, as in Minecraft, and a wall running straight through has none
+/// (<see cref="PaneProfile.HasPost"/>). How wide the post and arms are and which
 /// height bands an arm fills is the block's <see cref="PaneProfile"/> (its <c>pane</c> JSON; the
 /// glass pane's 2 px post and arms are <see cref="PaneProfile.Default"/>). Directions are the
 /// horizontal <see cref="Chunk.CubeFaces"/> indices (north -Z = 0, south +Z = 1, west -X = 2,

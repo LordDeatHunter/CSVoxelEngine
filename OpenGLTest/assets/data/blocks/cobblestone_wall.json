@@ -1,12 +1,13 @@
 {
   // A cobblestone wall: the fence's pane renderer with a wall's dimensions, an 8 px pillar and
   // 6 px arms reaching the full height toward every neighboring wall (any pane of the same
-  // shape) or solid full cube, so stacked walls meet seamlessly. Six from six cobblestone
+  // shape) or solid full cube, so stacked walls meet seamlessly; a straight run is the 6 px bar
+  // alone ("plainRuns"), the pillar standing at ends, corners and crossings. Six from six cobblestone
   // (recipes/cobblestone_wall.json).
   "name": "Cobblestone Wall",
   "model": { "parent": "block/wall_inventory", "textures": { "texture": "cobblestone" } },
   "renderer": "pane",
-  "pane": { "post": 8, "arm": 6 },
+  "pane": { "post": 8, "arm": 6, "plainRuns": true },
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 },

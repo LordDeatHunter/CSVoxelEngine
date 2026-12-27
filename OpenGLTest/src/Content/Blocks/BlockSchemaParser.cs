@@ -755,7 +755,7 @@ internal static class BlockSchemaParser
 
         try
         {
-            return PaneProfile.Create(post, arm, rails);
+            return PaneProfile.Create(post, arm, rails, definition.PlainRuns ?? false);
         }
         catch (ArgumentException e)
         {

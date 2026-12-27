@@ -10,7 +10,7 @@ namespace VoxelEngine.Content.Shapes;
 /// how wide its full-height center post is, how wide its arms are, and the height bands
 /// (<see cref="Rails"/>) each arm fills - one full-height band for a glass pane or a wall, two
 /// rails for a fence. Everything is cell-local (0..1), centered on the cell; an arm is never wider
-/// than the post. Immutable and interned by <see cref="Create"/>, so two blocks with the same
+/// than the post. A wall's straight run has no post at all (<see cref="PlainRuns"/>). Immutable and interned by <see cref="Create"/>, so two blocks with the same
 /// dimensions share one instance, which is what <see cref="PaneShape.ConnectsTo(PaneProfile, ushort, byte)"/>
 /// compares: panes of one shape join each other, a fence never reaches into a glass pane. The
 /// boxes of every arm mask are built once here. GL-free.
@@ -22,7 +22,7 @@ public sealed class PaneProfile
 
     /// <summary>The glass pane's shape, and every pane block's that declares no <c>pane</c>
     /// object: a 2 px post, 2 px arms, filling the full height.</summary>
-    public static readonly PaneProfile Default = new(2, 2, [(0, PixelsPerBlock)]);
+    public static readonly PaneProfile Default = new(2, 2, [(0, PixelsPerBlock)], false);
 
     // Every profile handed out so far beyond the default, so equal dimensions share an instance
     private static readonly List<PaneProfile> Interned = [];
@@ -30,8 +30,9 @@ public sealed class PaneProfile
 
     private readonly BlockHitbox[][] _boxesByMask;
 
-    private PaneProfile(int postPx, int armPx, (int Bottom, int Top)[] railsPx)
+    private PaneProfile(int postPx, int armPx, (int Bottom, int Top)[] railsPx, bool plainRuns)
     {
+        PlainRuns = plainRuns;
         PostPx = postPx;
         ArmPx = armPx;
         RailsPx = railsPx;
@@ -45,6 +46,10 @@ public sealed class PaneProfile
         FullArms = armPx == postPx && railsPx.Length == 1 && railsPx[0] == (0, PixelsPerBlock);
         _boxesByMask = BuildAllBoxes();
     }
+
+    /// <summary>Whether a cell joined on two opposite sides and no other is one straight bar as wide as the arms, without
+    /// the post (<see cref="HasPost"/>).</summary>
+    public bool PlainRuns { get; }
 
     /// <summary>The post's width in pixels.</summary>
     public int PostPx { get; }
@@ -78,9 +83,10 @@ public sealed class PaneProfile
     /// The profile with these dimensions (pixels): <paramref name="postPx"/> 1..16,
     /// <paramref name="armPx"/> 1..post, <paramref name="railsPx"/> a non-empty list of
     /// <c>(bottom, top)</c> bands inside 0..16, ascending and apart. Equal dimensions return the
-    /// same instance. Throws <see cref="ArgumentException"/> on anything else.
+    /// same instance, and so do equal <paramref name="plainRuns"/> (<see cref="PlainRuns"/>). Throws
+    /// <see cref="ArgumentException"/> on anything else.
     /// </summary>
-    public static PaneProfile Create(int postPx, int armPx, IReadOnlyList<(int Bottom, int Top)> railsPx)
+    public static PaneProfile Create(int postPx, int armPx, IReadOnlyList<(int Bottom, int Top)> railsPx, bool plainRuns = false)
     {
         if (postPx is < 1 or > PixelsPerBlock)
             throw new ArgumentException($"post {postPx} px; expected 1..{PixelsPerBlock}.");
@@ -99,24 +105,42 @@ public sealed class PaneProfile
 
         var rails = new (int, int)[railsPx.Count];
         for (var i = 0; i < rails.Length; i++) rails[i] = railsPx[i];
-        if (Default.Matches(postPx, armPx, rails)) return Default;
+        if (Default.Matches(postPx, armPx, rails, plainRuns)) return Default;
         lock (InternLock)
         {
             foreach (var profile in Interned)
-                if (profile.Matches(postPx, armPx, rails))
+                if (profile.Matches(postPx, armPx, rails, plainRuns))
                     return profile;
-            var created = new PaneProfile(postPx, armPx, rails);
+            var created = new PaneProfile(postPx, armPx, rails, plainRuns);
             Interned.Add(created);
             return created;
         }
     }
 
-    private bool Matches(int postPx, int armPx, (int Bottom, int Top)[] rails)
+    private bool Matches(int postPx, int armPx, (int Bottom, int Top)[] rails, bool plainRuns)
     {
-        if (postPx != PostPx || armPx != ArmPx || rails.Length != RailsPx.Count) return false;
+        if (postPx != PostPx || armPx != ArmPx || plainRuns != PlainRuns || rails.Length != RailsPx.Count) return false;
         for (var i = 0; i < rails.Length; i++)
             if (rails[i] != RailsPx[i]) return false;
         return true;
+    }
+
+    /// <summary>Whether a cell with arm mask <paramref name="mask"/> has a post: always, but for a
+    /// <see cref="PlainRuns"/> one that runs straight through.</summary>
+    public bool HasPost(int mask) => !PlainRuns || (mask & 15) is not (AlongZ or AlongX);
+
+    // The arm masks of a straight run: north and south, west and east
+    private const int AlongZ = 0b0011;
+    private const int AlongX = 0b1100;
+
+    /// <summary>The bar of a run without a post (<see cref="HasPost"/>) over the height band <paramref name="rail"/>, from
+    /// cell edge to cell edge along the arms of <paramref name="mask"/>, cell-local.</summary>
+    public void RunBox(int mask, int rail, out Vector3 min, out Vector3 max)
+    {
+        var (bottom, top) = Rails[rail];
+        (min, max) = (mask & 15) == AlongZ
+            ? (new Vector3(ArmNear, bottom, 0f), new Vector3(ArmFar, top, 1f))
+            : (new Vector3(0f, bottom, ArmNear), new Vector3(1f, top, ArmFar));
     }
 
     /// <summary>The full-height center post, cell-local.</summary>
@@ -144,8 +168,8 @@ public sealed class PaneProfile
     /// The selection and collision boxes of a pane of this shape with arm mask
     /// <paramref name="mask"/>, never overlapping, so their outline traces the drawn shape. With
     /// <see cref="FullArms"/> that is one bar along X through the post (out to the cell edge on
-    /// each side with an arm) plus a north and a south stub; otherwise the post plus one box per
-    /// arm and rail. The arrays are shared; never write into them.
+    /// each side with an arm) plus a north and a south stub; without a post (<see cref="HasPost"/>)
+    /// one bar per rail; otherwise the post plus one box per arm and rail. The arrays are shared; never write into them.
     /// </summary>
     public BlockHitbox[] Boxes(int mask) => _boxesByMask[mask & 15];
 
@@ -153,8 +177,19 @@ public sealed class PaneProfile
     {
         var all = new BlockHitbox[16][];
         for (var mask = 0; mask < 16; mask++)
-            all[mask] = FullArms ? MergedBoxes(mask) : SplitBoxes(mask);
+            all[mask] = !HasPost(mask) ? RunBoxes(mask) : FullArms ? MergedBoxes(mask) : SplitBoxes(mask);
         return all;
+    }
+
+    private BlockHitbox[] RunBoxes(int mask)
+    {
+        var boxes = new BlockHitbox[Rails.Length];
+        for (var rail = 0; rail < boxes.Length; rail++)
+        {
+            RunBox(mask, rail, out var min, out var max);
+            boxes[rail] = new BlockHitbox(min, max);
+        }
+        return boxes;
     }
 
     private BlockHitbox[] MergedBoxes(int mask)
