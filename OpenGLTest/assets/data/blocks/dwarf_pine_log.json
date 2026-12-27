@@ -1,0 +1,18 @@
+{
+  // The gnarled trunk of a dwarf pine (trees/dwarf_pine.json), which stands among the sky's balancing stones: tree wood,
+  // its thickness in the state byte. Tiles from tools/generate-balancing-stones-art.py (placeholder, USER_TODO.md).
+  "name": "Dwarf Pine Log",
+  "model": { "parent": "block/cube_column", "textures": { "end": "dwarf_pine_log_top", "side": "dwarf_pine_log_side" } },
+  "hardness": 16,
+  "renderer": "tree_wood",
+  // Placed upright on a floor or ceiling, or lying out of the wall it is placed against
+  "axisFromFace": true,
+  "sfx": "hit_wood",
+  "requiresTool": true,
+  "tools": { "axe": 1 },
+  "wood": {
+    "tipHardness": 0.25,
+    "handMaxThickness": 4,
+    "loot": [ { "minThickness": 0, "loot": "wood" }, { "minThickness": 7, "loot": "self" } ]
+  }
+}

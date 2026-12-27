@@ -39,6 +39,7 @@
   },
   "rocks": [
     { "rock": "cobbled_skystone" },
+    { "rock": "weathered_skystone" },
     { "rock": "skystone_bricks", "label": "Skystone Brick" },
     { "rock": "skystone_tiles", "label": "Skystone Tile", "parts": ["slab"] },
     { "rock": "windcedar_planks", "label": "Windcedar Plank", "parts": ["slab", "stairs"] },

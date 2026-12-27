@@ -1,0 +1,6 @@
+{
+  // Weathered skystone ground (in the quern, or broken with a hammer) into the pale gravel it lies in
+  "input": "block/weathered_skystone",
+  "result": "block/pale_gravel",
+  "count": 1
+}

@@ -1,0 +1,16 @@
+{
+  // Raked gravel whose lines run along x against z (raked_gravel.json)
+  "name": "Raked Gravel",
+  "model": { "parent": "block/cube_bottom_top", "textures": { "top": "raked_gravel_rising", "bottom": "pale_gravel", "side": "pale_gravel" } },
+  "sfx": "hit_gravel",
+  "stepSfx": "step_gravel",
+  "footprintVisibility": 0.3,
+  "footprintPersistence": 15,
+  "hardness": 2.5,
+  "falls": true,
+  "footstepDust": true,
+  "hasItem": false,
+  // Dug up, the lines are gone
+  "loot": "pale_gravel",
+  "tillsTo": "raked_gravel"
+}

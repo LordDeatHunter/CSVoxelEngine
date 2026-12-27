@@ -1,0 +1,4 @@
+{
+  // Raked gravel, dug up, is plain pale gravel
+  "pools": [ { "rolls": 1, "entries": [ { "item": "block/pale_gravel" } ] } ]
+}

@@ -1,0 +1,10 @@
+{
+  // Skystone rubbed smooth with sand
+  "result": "block/weathered_skystone",
+  "station": "block/workbench",
+  "count": 4,
+  "ingredients": [
+    { "item": "block/skystone", "count": 4 },
+    { "item": "block/sand", "count": 1 }
+  ]
+}
