@@ -6,6 +6,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Drying;
+using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.Weather;
 using VoxelEngine.WorldGen;
 using Xunit;
@@ -85,6 +86,8 @@ public sealed class SkyHarvestChainTests : IDisposable
         var had = player.Inventory.CountFor(drink.Id);
         Assert.True(Click(X + 3, _ground, Z));
         Assert.Equal(had - 1, player.Inventory.CountFor(drink.Id));
+        // The cup comes back
+        Assert.Equal(1, player.Inventory.CountFor(drink.Profile.ReturnsId));
         Assert.Equal(drink.Profile.Seconds, player.Status.Effects.RemainingSeconds(effect), 2);
 
         // A second cup waits until the first has worn off
@@ -155,6 +158,28 @@ public sealed class SkyHarvestChainTests : IDisposable
 
         Craft(Item("cloud_tea"));
         Drink("cloud_tea");
+    }
+
+    [Fact]
+    public void MilkIsDrunkASipAtATimeUntilLessThanOneIsLeftAndTheLastDropLeavesTheEmptyBucket()
+    {
+        var milk = ContentRegistry.MoltenMaterialByName("milk")!.Id;
+        var bucket = Assert.IsType<CrucibleItem>(ContentRegistry.RequireItem("milk_bucket"));
+        var ml = bucket.Sip!.Ml;
+        var inventory = _world.Player.Inventory;
+        Hold(bucket.Id);
+        var stack = inventory.GetToolStack(inventory.SelectedToolInstance)!;
+
+        // A sip and a bit: one drink, and the bit stays
+        stack.Set(new CrucibleComponent([new CrucibleMetal(milk, ml + 1, 0)]));
+        Assert.True(Click(X + 3, _ground, Z));
+        Assert.Equal(1, stack.Get<CrucibleComponent>().MoltenOf(milk));
+        Click(X + 3, _ground, Z);
+        Assert.Equal(1, stack.Get<CrucibleComponent>().MoltenOf(milk));
+
+        stack.Set(new CrucibleComponent([new CrucibleMetal(milk, ml, 0)]));
+        Assert.True(Click(X + 3, _ground, Z));
+        Assert.Equal(Item("iron_bucket"), inventory.SelectedBlockId);
     }
 
     [Fact]

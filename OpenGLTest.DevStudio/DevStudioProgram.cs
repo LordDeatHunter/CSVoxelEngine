@@ -233,7 +233,8 @@ public static class DevStudioProgram
         var equipped = _sections.Editor.Type;
         player.GuardRotation = equipped?.Guard?.RaisedRotation ?? default;
         player.PickaxeGap = Mining.IsPickaxe(equipped) ? Mining.BlockHitGapSeconds(equipped) : null;
-        player.EatingSeconds = equipped?.UsePose == UsePose.Eat ? equipped.UseSeconds : null;
+        player.EatingSeconds = equipped?.UsePose is UsePose.Eat or UsePose.Drink ? equipped.UseSeconds : null;
+        player.Drinks = equipped?.UsePose == UsePose.Drink;
         if (equipped is { UsePose: UsePose.Wrap })
         {
             player.WrapItemId = equipped.Id;

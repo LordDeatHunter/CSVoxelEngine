@@ -624,8 +624,9 @@ public sealed class ItemDefinition
     /// </summary>
     public float? RestoresMana { get; set; }
 
-    /// <summary>What a drink gives, <c>{"effect": "verdant", "seconds": 30}</c>; required by, and only legal with,
-    /// <c>use.action: "drink"</c> (<see cref="DrinkParser"/>).</summary>
+    /// <summary>What a drink gives, <c>{"effect": "verdant", "seconds": 30, "returns": "item/tea_cup"}</c>, or on a vessel by
+    /// the ml (<c>crucible</c>) what one sip takes and gives, <c>{"liquid": "milk", "ml": 250, "heals": 10}</c>; required by,
+    /// and only legal with, <c>use.action: "drink"</c> (<see cref="DrinkParser"/>).</summary>
     public DrinkDefinition? Drink { get; set; }
 
     /// <summary>The <c>drink</c> object.</summary>
@@ -636,6 +637,18 @@ public sealed class ItemDefinition
 
         /// <summary>Seconds the effect lasts, above 0 and at most four times the effect's own duration.</summary>
         public float? Seconds { get; set; }
+
+        /// <summary>The empty vessel left in the drinker's hands (<c>item/tea_cup</c>); omitted, nothing.</summary>
+        public string? Returns { get; set; }
+
+        /// <summary>A vessel's: the liquid drunk out of it, a molten material's file name.</summary>
+        public string? Liquid { get; set; }
+
+        /// <summary>A vessel's: the ml one drink takes, at most what the vessel holds.</summary>
+        public int? Ml { get; set; }
+
+        /// <summary>A vessel's: the health one drink restores, 0 or more.</summary>
+        public int? Heals { get; set; }
     }
 
     /// <summary>

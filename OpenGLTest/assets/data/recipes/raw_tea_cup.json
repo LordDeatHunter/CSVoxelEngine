@@ -1,0 +1,8 @@
+{
+  // Two cups pinched out of one ball of clay
+  "result": "item/raw_tea_cup",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/fireclay_ball", "count": 1 }
+  ]
+}

@@ -1,9 +1,10 @@
 {
-  // One bundle of dried tea makes a cup
+  // One bundle of dried tea fills a cup, which comes back once it is drunk
   "result": "item/cloud_tea",
   "station": "block/kettle_hearth",
   "count": 1,
   "ingredients": [
-    { "item": "item/dried_tea", "count": 1 }
+    { "item": "item/dried_tea", "count": 1 },
+    { "item": "item/tea_cup", "count": 1 }
   ]
 }

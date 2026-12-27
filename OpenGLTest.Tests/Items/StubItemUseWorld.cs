@@ -42,6 +42,13 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public bool Drink(DrinkProfile drink) => Drinks;
 
+    /// <summary>The ml in the vessel in hand, of whatever is asked for.</summary>
+    public int Vessel { get; set; }
+
+    public int VesselMl(byte material) => Vessel;
+
+    public void DrainVessel(byte material, int ml) => Vessel -= ml;
+
     /// <summary>What <see cref="DiscoverWaystone"/> answers.</summary>
     public bool DiscoversWaystone { get; set; }
 

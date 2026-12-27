@@ -321,8 +321,11 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>In Punch mode the selected pick uses its mining stroke and hit interval.</summary>
     public float? PickaxeGap { get; set; }
 
-    /// <summary>Duration of a meal when the selected item is food.</summary>
+    /// <summary>Duration of a meal or a drink when the selected item is one.</summary>
     public float? EatingSeconds { get; set; }
+
+    /// <summary>Whether the selected item is drunk rather than eaten.</summary>
+    public bool Drinks { get; set; }
 
     /// <summary>The item the bandage modes wind (its sprite colors the strip), 0 for plain linen.</summary>
     public ushort WrapItemId { get; set; }
@@ -444,7 +447,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
                 Throwing(deltaTime);
                 break;
             case Use:
-                if (EatingSeconds is { } seconds) Using(deltaTime, UsePose.Eat, 0f, seconds);
+                if (EatingSeconds is { } seconds) Using(deltaTime, Drinks ? UsePose.Drink : UsePose.Eat, 0f, seconds);
                 else Using(deltaTime, UsePose.Raise, UseHoldSeconds);
                 break;
             case Bandage:

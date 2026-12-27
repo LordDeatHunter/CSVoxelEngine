@@ -78,19 +78,24 @@ internal static class ItemLoader
                     $"Item '{path}' has use.seconds {use?.Seconds}; expected 0..10 seconds.");
             var usePose = use?.Pose?.Trim().ToLowerInvariant() switch
             {
-                // A heal that takes time and names no pose is wound on like a bandage
-                null or "" => action == ItemUseAction.Heal && useSeconds > 0f ? UsePose.Wrap : UsePose.Raise,
+                // A heal that takes time and names no pose is wound on like a bandage, a drink is drunk
+                null or "" when useSeconds > 0f && action == ItemUseAction.Heal => UsePose.Wrap,
+                null or "" when useSeconds > 0f && action is ItemUseAction.Drink or ItemUseAction.RestoreMana => UsePose.Drink,
+                null or "" => UsePose.Raise,
                 "raise" => UsePose.Raise,
                 "bow" => UsePose.Bow,
                 "eat" => UsePose.Eat,
                 "wrap" => UsePose.Wrap,
+                "drink" => UsePose.Drink,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.pose '{use!.Pose}'; expected raise, bow, eat or wrap."),
+                    $"Item '{path}' has unknown use.pose '{use!.Pose}'; expected raise, bow, eat, wrap or drink."),
             };
             if (usePose == UsePose.Bow && useSeconds <= 0f)
                 throw new InvalidOperationException($"Item '{path}' has use.pose bow but no use.seconds to draw over.");
             if (usePose == UsePose.Eat && useSeconds <= 0f)
                 throw new InvalidOperationException($"Item '{path}' needs positive use.seconds for eating.");
+            if (usePose == UsePose.Drink && useSeconds <= 0f)
+                throw new InvalidOperationException($"Item '{path}' has use.pose drink but no use.seconds to drink over.");
             if (usePose == UsePose.Wrap && useSeconds <= 0f)
                 throw new InvalidOperationException($"Item '{path}' has use.pose wrap but no use.seconds to wind over.");
             var chance = use?.Chance ?? 1f;
@@ -279,6 +284,7 @@ internal static class ItemLoader
                 StaffArcana: StaffArcanaParser.Parse(definition.Staff?.Arcana, path),
                 RestoresMana: restoresMana,
                 Drink: DrinkParser.Parse(definition, action, path),
+                Sip: DrinkParser.ParseSip(definition, action, path),
                 Heals: heals,
                 Rarity: rarity,
                 Equip: equip,
@@ -868,7 +874,7 @@ internal static class ItemLoader
                     break;
                 case ItemUseAction.Drink:
                     ValidateHeal(item, path, "drink");
-                    DrinkParser.Validate((DrinkItem)item, path);
+                    DrinkParser.Validate(item, path);
                     break;
                 case ItemUseAction.Grow:
                     ValidateGrow(item, path);

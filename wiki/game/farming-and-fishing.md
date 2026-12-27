@@ -34,10 +34,12 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
 - **Tea bushes** grow on the sky islands too. Pick the pale tips, hang them on a
   [drying rack](/game/blocks/windcedar_drying_rack) under the open sky, and brew the dried leaves on a
   [kettle hearth](/game/blocks/kettle_hearth) into [cloud tea](/game/items/cloud_tea), which mends you while you stand still.
+  It takes a [tea cup](/game/items/tea_cup), shaped of [fireclay](/game/items/fireclay_ball) and fired in a kiln, and you get
+  the cup back when you have drunk it.
 - The same rack turns any raw meat of a land animal into [dried meat](/game/items/dried_meat) in two minutes: it heals less than
   a cooked cut but is eaten much faster.
 - **Lantern pods** hang under the islands and grow back after picking. Eat them, steam them into
-  [dumplings](/game/items/pod_dumpling), or steep one with tea for a [cordial](/game/items/pod_cordial) that breaks a fall.
+  [dumplings](/game/items/pod_dumpling), or steep one with tea for a [cordial](/game/items/pod_cordial) that breaks a fall. That takes a cup too.
 
 ## Fishing
 
@@ -77,6 +79,9 @@ while; a buffalo charges.
 
 Hold a bucket, wooden or iron, to a tame cow, buffalo or goat and keep the right button down: milk runs until you let go, the
 bucket is full or the animal is dry. Its milk comes back over the next minutes. Do not try it on a wild one.
+
+Hold right-click with a milk bucket to drink a quarter of a bucket, which heals a little. One press is one drink, and a bucket
+with less than that in it is only good for pouring.
 
 1. Pour a full bucket of milk into a [casting basin](/game/blocks/casting_basin). It sets into a
    [fresh cheese](/game/blocks/fresh_cheese).

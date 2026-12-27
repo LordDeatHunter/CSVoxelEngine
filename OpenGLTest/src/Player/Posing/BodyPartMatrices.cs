@@ -111,7 +111,7 @@ internal sealed class BodyPartMatrices
             * Matrix4x4.CreateFromAxisAngle(swingAxis, -pose.TorsoPitch * ledgeBlend)
             * Matrix4x4.CreateTranslation(Pivot("Head") - Pivot("Torso"));
         Matrix4x4 HeadFrame(float nod) => HeadOnTorso(nod) * torsoFrame;
-        var headNod = 0.06f * _model.Eating.Bite + WrapNod * _model.Wrap.Weight;
+        var headNod = _model.Eating.Nod + WrapNod * _model.Wrap.Weight;
         Matrix4x4 Head() => HeadFrame(headNod);
         Matrix4x4 Beard() =>
             Matrix4x4.CreateFromAxisAngle(swingAxis, BeardPose.Swing(headPitch + mods.HeadPitch - headNod, mods.HeadYaw, _model.TorsoShape.ChestDepth))

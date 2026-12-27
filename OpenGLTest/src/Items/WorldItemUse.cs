@@ -165,8 +165,8 @@ internal sealed class WorldItemUse : IItemUseWorld
             if (result.Punch)
                 LocalPlayer.PunchSwing();
             // Heard by everyone near (a failed attempt too); the using player's own client already played its prediction
-            // Each client already sounds the bites at hand contact. Finishing a meal adds no fourth bite.
-            if (result.Sounds && item.UsePose != UsePose.Eat && item.UseSfx is { } sfx)
+            // Each client already sounds the bites and swallows at hand contact. Finishing a meal adds no fourth bite.
+            if (result.Sounds && item.UsePose is not (UsePose.Eat or UsePose.Drink) && item.UseSfx is { } sfx)
                 _world.Sounds.PlayAt(sfx, player.Eye, player.PlayerId);
             return result.Applied;
         }
@@ -450,6 +450,16 @@ internal sealed class WorldItemUse : IItemUseWorld
         return true;
     }
 
+    int IItemUseWorld.VesselMl(byte material) =>
+        ActiveInventory.GetToolStack(_activeToolInstance)?.Get<CrucibleComponent>().MoltenOf(material) ?? 0;
+
+    void IItemUseWorld.DrainVessel(byte material, int ml)
+    {
+        if (ActiveInventory.GetToolStack(_activeToolInstance) is not { } stack) return;
+        stack.Set(stack.Get<CrucibleComponent>().With(material, -ml, 0));
+        LiquidVessels.SettleEmpty(ActiveInventory, stack);
+    }
+
     bool IItemUseWorld.Grow(Vector3 cell)
     {
         var (x, y, z) = cell.BlockCell();
@@ -527,7 +537,11 @@ internal sealed class WorldItemUse : IItemUseWorld
 
     bool IItemUseWorld.DiscoverWaystone(in WaystoneScrollComponent target) => Scrolls.TryRead(ActiveContext, target);
 
-    void IItemUseWorld.PutInHand(ushort itemId) => ActiveInventory.AddToHand(itemId);
+    void IItemUseWorld.PutInHand(ushort itemId)
+    {
+        // With no room left it falls at the player's feet; a client leaves that to its server
+        if (!ActiveInventory.AddToHand(itemId) && !_clientMode) _world.DropSpawner.SpawnAt(itemId, ActiveContext.Eye);
+    }
 
     void IItemUseWorld.ConsumeSelected()
     {

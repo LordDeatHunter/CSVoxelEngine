@@ -1,0 +1,7 @@
+{
+  // A raw cup fired in a lit kiln's bake chamber.
+  "input": "item/raw_tea_cup",
+  "result": "item/tea_cup",
+  "count": 1,
+  "cookSeconds": 5
+}

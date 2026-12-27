@@ -23,4 +23,8 @@ public enum UsePose
     /// <summary>Wind the item round the other forearm (a bandage): the free arm comes up across the body, the hand goes
     /// round it turn by turn and pulls the end tight. The default for a timed heal that is not eaten.</summary>
     Wrap,
+
+    /// <summary>Bring a cup or a bucket to the mouth and tip it over a few swallows, the head leaning back. The default for
+    /// a timed drink.</summary>
+    Drink,
 }

@@ -167,6 +167,11 @@ overshoot or jiggle.
   the food sprite at its held transform. The update loop emits them once per contact, independent of render passes.
   The same contact plays the food's `use.sfx` centered locally or at the held food for other players.
   Canceling lowers the arm without further crumbs. DevStudio's Use preview follows the selected food's duration.
+- **Drinking** (`UsePose.Drink`, the same `EatingPose`): the default pose of a timed `drink` or `restore_mana`, so the tea, the
+  cordial, the mana draught and a sip of milk out of a bucket. The hand comes to the mouth as for a meal, then the cup tips
+  (`EatingPose.Tip`, a turn about the hand's X) half way by the first swallow and on until it is empty, the head leaning back
+  with it (`EatingPose.Nod`). Two swallows sound the drink's `use.sfx` (`drink`) at the mouth, with no crumbs, and the use adds
+  no third.
 - **Bandage wrap** (`UsePose.Wrap`, `Player/Posing/WrapPose.cs`, the strip `WrapStrip`, its colors `WrapPalette`):
   every timed `heal` item that is not eaten (the default pose of `use.action` `heal` with `use.seconds`, so the
   `bandage` and the `mummy_wrap`). On the item's use clock the free arm comes up across the body (in the slots: the

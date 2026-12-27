@@ -191,7 +191,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       GuardProfile.cs          # how an item guards (JSON guard): stamina per block, raise time, heavy blows, sound
       HeavyProfile.cs          # a sword's charged heavy blow (JSON heavy): charge time, damage factor, stamina cost
       DrinkItem.cs             # a drink (drink): gives its status effect, spent once, refused while the effect is on
-      DrinkProfile.cs          # what a drink gives: effect and seconds
+      DrinkProfile.cs          # what a drink gives: effect and seconds, and the empty vessel it leaves
+      SipProfile.cs            # what a vessel of a liquid is drunk by: which liquid, how much a sip takes and heals
       HealItem.cs              # restores health (a bandage): heals the player the use
                                #   runs for by PlayerConfig.BandageHealAmount
       IgniteItem.cs            # strikes a spark at the aimed block: a dry TNT block primes, a fully built firepit lights
@@ -1142,8 +1143,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           GuideEntryRenderer.cs # a block's, item's or creature's page: picture, lines, stat bars, aspects
           GuidePlanRenderer.cs # a multiblock's plan: materials, its blocks in 3D up to a layer, the slider
           GhostPass.cs         # the shown structure's outlined cells, after the translucent pass
-          GhostBlocks.cs       # its missing blocks as one translucent mesh, built on a worker, after the clouds
           ScanGlowPass.cs      # the shimmer over a block the open codex has not studied yet, on the whole object
+          GhostBlocks.cs       # its missing blocks as one translucent mesh, built on a worker, after the clouds
         BookMenuRenderer.cs    # draws the open book (BookMenuView at BookMenuLayout): aspects, study, spells, the guide's pages
         IconCapture.cs         # renders one item, block or mob icon into pixels inside a UI pass (32x32, or DevStudio's portraits)
         BlockFireRenderer.cs   # draws every burning block as one batch (char on its faces, flame sheets off them) from each

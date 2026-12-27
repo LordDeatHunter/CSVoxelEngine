@@ -1,10 +1,11 @@
 {
-  // Dried tea steeped with a lantern pod
+  // Dried tea steeped with a lantern pod in a cup, which comes back once it is drunk
   "result": "item/pod_cordial",
   "station": "block/kettle_hearth",
   "count": 1,
   "ingredients": [
     { "item": "item/dried_tea", "count": 1 },
-    { "item": "item/lantern_pod", "count": 1 }
+    { "item": "item/lantern_pod", "count": 1 },
+    { "item": "item/tea_cup", "count": 1 }
   ]
 }

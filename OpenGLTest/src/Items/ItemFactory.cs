@@ -108,7 +108,8 @@ public static class ItemFactory
         bool OnlyItsFluid = false,
         PetrifiedForm? Petrified = null,
         bool? ToolsTab = null,
-        bool Slays = false);
+        bool Slays = false,
+        SipProfile? Sip = null);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,

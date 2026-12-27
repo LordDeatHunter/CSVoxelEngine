@@ -1,0 +1,8 @@
+{
+  // An empty cup: cloud tea and pod cordial are poured into it (recipes/cloud_tea.json) and leave it behind once drunk.
+  // Fired from a raw one in a kiln's bake chamber (recipes/bake/raw_tea_cup.json).
+  // Placeholder sprite (tools/generate-sky-harvest-art.py, USER_TODO.md).
+  "name": "Tea Cup",
+  "description": "Brew tea in it at a kettle hearth. Drinking leaves you the cup.",
+  "texture": "assets/textures/items/tea_cup.png"
+}

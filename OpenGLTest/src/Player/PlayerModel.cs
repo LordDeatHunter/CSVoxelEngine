@@ -939,7 +939,7 @@ public class PlayerModel
     {
         _actionOffhand = offhand;
         _usePose = pose;
-        Eating.Reset();
+        Eating.Reset(drinks: pose == UsePose.Drink);
         if (pose == UsePose.Wrap) Wrap.Start(itemId, offhand);
         else Wrap.Cancel();
         _useCharge01 = 0f;
@@ -963,7 +963,7 @@ public class PlayerModel
     {
         if (!_useCharge01.HasValue) return;
         _useCharge01 = MathUtils.Clamp01(charge01);
-        if (_usePose == UsePose.Eat) Eating.SetProgress(_useCharge01.Value);
+        if (_usePose is UsePose.Eat or UsePose.Drink) Eating.SetProgress(_useCharge01.Value);
         if (_usePose == UsePose.Wrap) Wrap.SetProgress(_useCharge01.Value);
     }
 

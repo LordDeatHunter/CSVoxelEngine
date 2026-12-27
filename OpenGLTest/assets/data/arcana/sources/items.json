@@ -222,6 +222,26 @@
       "growth": 8,
       "air": 8
     },
+    "dried_meat": {
+      "blood": 4,
+      "air": 4
+    },
+    "death_scythe": {
+      "soul": 16,
+      "void": 8
+    },
+    "cursed_orb": {
+      "soul": 8,
+      "hunger": 4
+    },
+    "raw_tea_cup": {
+      "earth": 4,
+      "fire": 2
+    },
+    "tea_cup": {
+      "earth": 4,
+      "fire": 4
+    },
     "cloud_tea": {
       "water": 8,
       "air": 8,

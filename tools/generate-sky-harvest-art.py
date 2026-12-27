@@ -530,30 +530,45 @@ def vessel(t, r, cx, rim_y, rx, ry, depth, foot, drink):
     t.stamp(b.outlined())
 
 
-def cloud_tea():
+def painted_cup(drink):
+    """The sky people's cup with its painted cloud, holding a drink or its own shaded inside."""
     t = Tile()
-    vessel(t, CUP, 16, 12, 11, 3.8, 13, 5.5, GREENTEA)
-    # a painted cloud on the cup and a leaf afloat
+    vessel(t, CUP, 16, 12, 11, 3.8, 13, 5.5, drink)
     for x, y in ((13, 18), (14, 18), (12, 19), (15, 19), (16, 19), (11, 20), (17, 20), (12, 21), (13, 21), (14, 21), (15, 21), (16, 21)):
         t.put(x, y, CUP, 1)
+    return t
+
+
+def tea_cup():
+    return painted_cup(CUP[1:5])
+
+
+def raw_tea_cup():
+    t = Tile()
+    vessel(t, CLAY, 16, 12, 11, 3.8, 13, 5.5, CLAY[1:4])
+    return t
+
+
+def cloud_tea():
+    t = painted_cup(GREENTEA)
+    # a leaf afloat
     leaf(t, TEA, 14, 12.8, -8, 6, 1.1, light=0.6)
     return t
 
 
 def pod_cordial():
-    t = Tile()
-    vessel(t, TWIGCUP, 16, 15, 13, 5.2, 13, 6, CORAL)
+    t = painted_cup(CORAL)
     p = Tile()
-    husk(p, HUSK, 19, 9, 4, 8)
+    husk(p, HUSK, 19, 7, 3.4, 6.5)
     t.stamp(p.outlined())
     for x in range(14, 25):
-        if (x, 17) in t.px:
-            t.put(x, 17, CORAL, 3 if x % 3 else 2)
-    leaf(t, FLUSH, 9, 15, 12, 5.5, 1.3, light=0.4)
+        if (x, 14) in t.px:
+            t.put(x, 14, CORAL, 3 if x % 3 else 2)
+    leaf(t, FLUSH, 9, 12, 12, 4.5, 1.2, light=0.4)
     return t
 
 
-TWIGCUP = ramp("3a2026", "5c332f", "85503f", "ab7452", "cf9f70")
+CLAY = ramp("4a332f", "6b4d43", "8f6b5a", "b18c75", "cdac92", "e2c8ae")
 
 BLOCKS = {
     "millet_stage0": millet_stage0, "millet_stage1": millet_stage1, "millet_stage2": millet_stage2, "millet_stage3": millet_stage3,
@@ -563,6 +578,7 @@ BLOCKS = {
 ITEMS = {
     "millet": millet_item, "millet_seeds": millet_seeds, "tea_leaves": tea_leaves_item, "dried_tea": dried_tea_item,
     "lantern_pod": lantern_pod_item, "millet_cake": millet_cake, "pod_dumpling": pod_dumpling, "cloud_tea": cloud_tea,
+    "tea_cup": tea_cup, "raw_tea_cup": raw_tea_cup,
     "pod_cordial": pod_cordial,
 }
 MASKS = {"lantern_pod_ripe": lantern_pod_glow}

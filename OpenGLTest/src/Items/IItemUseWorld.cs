@@ -155,6 +155,13 @@ public interface IItemUseWorld
     /// are the server's mirror.</summary>
     bool Drink(DrinkProfile drink);
 
+    /// <summary>The ml of the liquid <paramref name="material"/> in the vessel in hand, 0 when a vessel is not in hand.</summary>
+    int VesselMl(byte material);
+
+    /// <summary>Takes <paramref name="ml"/> of <paramref name="material"/> out of the vessel in hand, which must hold them; an
+    /// emptied bucket turns back into the empty one.</summary>
+    void DrainVessel(byte material, int ml);
+
     /// <summary>
     /// Grows what the targeted cell is (ash): the tree it belongs to by a few pulses
     /// (<see cref="SimulationConfig.AshGrowthPulses"/>), through the same reactive growth
