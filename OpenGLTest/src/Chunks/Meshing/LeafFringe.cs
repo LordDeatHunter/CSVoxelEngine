@@ -29,7 +29,7 @@ internal static class LeafFringe
     /// <paramref name="neighbor"/> looks out of the canopy: a face against another fringe block is
     /// inside the crown and grows none. The fast leaf style (<see cref="LeafStyle.Fast"/>) grows none at all.</summary>
     internal static bool Grows(BlockType type, ushort neighbor) =>
-        type.HasFringe && LeafStyle.Current != LeafStyle.Fast && BlockType.ById[neighbor] is not { HasFringe: true };
+        type.HasFringe && LeafStyle.GrowsFringe && BlockType.ById[neighbor] is not { HasFringe: true };
 
     /// <summary>
     /// Emits the fringe fins of face <paramref name="f"/> of the cell at chunk-local

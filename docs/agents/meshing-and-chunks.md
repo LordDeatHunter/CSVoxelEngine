@@ -276,7 +276,8 @@ texture, which stays. `GrassSkirt.Hangs` leaves a side bare when its neighbor cl
 it) or holds a fluid. It takes the side's corner light and AO and the block's biome tint, but its own slope as normal
 (`Vertex.SetModelNormal`), so it is lit between the top and the side. Both mesh paths emit it right after the face, like the
 fringe, and its slice is one of `BlockType.FringeLayers`: it lies in the *fins* part of the mesh, so the **Leaf Fringe
-Distance** option leaves it off far chunks too. The tile covers the top 18 of 32 rows (`GrassSkirtLength`,
+Distance** option leaves it off far chunks too, and the Fast **Leaves** style hangs none at all, like the fringe
+(`LeafStyle.GrowsFringe`). The tile covers the top 18 of 32 rows (`GrassSkirtLength`,
 `tools/generate-grass-skirt-texture.py`). `GrassSkirtTests`; `visual-examples/grass-skirt.json`.
 
 **Face clusters: crystals and ore rocks.** A block with a `crystals` or a `rocks` tile (`BlockType.Cluster`, a `ClusterShape`,
@@ -325,15 +326,16 @@ neighbor being broken, the pop, the item and a crystal cave.
 Fancy, Medium and Low Fast), which `MenuInput.SyncWindowSettings` hands to the mesher as `LeafStyle.Current` (a volatile
 static the mesh threads read).
 - **Fancy** (the default): the fringe, and every leaf-vs-leaf face open.
-- **Fast**: no fringe (`LeafFringe.Grows`), and a closed crown: `LeafStyle.Hides` culls a fringe leaf's face against another
+- **Fast**: no fringe (`LeafFringe.Grows`) and no grass skirts (`GrassSkirt.Hangs`), and a closed crown: `LeafStyle.Hides` culls a fringe leaf's face against another
   fringe leaf in both mesh paths, like a solid block, and `LeafStyle.FaceAlpha` gives every remaining leaf face
   `Vertex.OpaqueFoliageAlpha`, the far LOD's opaque-foliage flag, so `test-fragment.glsl`'s `lodLeaves` path fills the texture
   holes with the leaf color (gray times the biome tint, or `uLodLeafColor` on an untinted species) instead of showing the
   hollow crown through them. The shadow pass still cuts the holes.
-- **Balanced**: the closed crown of Fast with the fringe of Fancy, so the outline stays bushy. A style that instead kept the
+- **Balanced**: the closed crown of Fast with the fringe and grass skirts of Fancy, so the outline stays bushy. A style that instead kept the
   outer leaves open and closed only the leaves behind them gained nothing (`plans/PERF.md`, F76 under Ruled out).
 
-A change remeshes every loaded chunk whose palette may hold a fringe leaf (`ChunkManager.RemeshFoliage`); a build already in
+A change remeshes every loaded chunk whose palette may hold a fringe leaf, and those that may hold skirted turf when the change
+turns the skirts on or off (`ChunkManager.RemeshFoliage`); a build already in
 flight meshes again. Client-side only: the server meshes nothing. `LeafStyleTests`; `visual-examples/fancy-leaves.json` (the
 `fancyleaves` scenario op) films an oak and a forest in all three. With a style that grows the fringe, the **Leaf Fringe
 Distance** option draws the fins only on chunks within its reach (see "Shadow caster range");

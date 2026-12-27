@@ -661,15 +661,15 @@ public class ChunkManager
     /// <inheritdoc cref="ChunkMeshScheduler.MarkDirty"/>
     public void MarkDirty(Vector3 pos) => _meshScheduler.MarkDirty(pos);
 
-    /// <summary>Re-dirties every loaded chunk that may hold canopy leaves, after <see cref="LeafStyle.Current"/>
-    /// changed; the rest keep their meshes. A build already in flight keeps its entry, so it meshes again.
+    /// <summary>Re-dirties every loaded chunk that may hold canopy leaves, and with <paramref name="turf"/> any that
+    /// may hold a block with a grass skirt, after <see cref="LeafStyle.Current"/> changed; the rest keep their meshes. A build already in flight keeps its entry, so it meshes again.
     /// Returns how many chunks were marked.</summary>
-    public int RemeshFoliage()
+    public int RemeshFoliage(bool turf)
     {
         var marked = 0;
         foreach (var (key, chunk) in Chunks.Packed)
         {
-            if (!LeafStyle.MayHoldFoliage(chunk.Storage.IdSpan)) continue;
+            if (!LeafStyle.MayHoldFoliage(chunk.Storage.IdSpan, turf)) continue;
             _meshScheduler.MarkDirtyKey(key);
             marked++;
         }

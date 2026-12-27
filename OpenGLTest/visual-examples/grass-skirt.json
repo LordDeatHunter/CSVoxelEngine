@@ -9,6 +9,8 @@
   //   4 below        - the ledge from below the edge: the blades show from behind too
   //   5 sky          - the sky grass ledge
   //   6 far          - the ledges from afar
+  //   7 fast         - the first ledge after switching Leaves to Fast live: no skirts, only the short side texture
+  //   8 balanced     - and to Balanced: the skirts are back
   "testWorld": {
     "floor": { "top": 0, "block": "stone", "fill": "stone", "thickness": 4 },
     "pad": false,
@@ -51,6 +53,13 @@
     { "op": "screenshot", "hideHud": true },
     { "op": "teleport", "pos": [16.0, 12.0, -30.0], "yaw": 90, "pitch": -16 },
     { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [3.5, 3.2, 0.2], "yaw": 48, "pitch": -24 },
+    { "op": "fancyleaves", "style": "fast" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "fancyleaves", "style": "balanced" },
+    { "op": "wait", "seconds": 2 },
     { "op": "screenshot", "hideHud": true }
   ]
 }

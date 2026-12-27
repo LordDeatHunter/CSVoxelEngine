@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -11,15 +12,19 @@ namespace VoxelEngine.Tests.Chunks.Meshing;
 /// <summary>
 /// The blades hanging off a turf block's open sides (<c>GrassSkirt</c>): one skirt a side, hinged at the block's top edge
 /// and swung out over the side below; none where a neighbor closes the side or a fluid stands against it; and the greedy
-/// pass and the per-voxel replay hang the very same ones.
+/// pass and the per-voxel replay hang the very same ones. They come and go with the leaf fringe (<see cref="LeafStyle"/>), so
+/// this runs alone: the style is process-wide.
 /// </summary>
-public sealed class GrassSkirtTests
+[Collection("Leaf style")]
+public sealed class GrassSkirtTests : IDisposable
 {
     // One side's skirt is a quad seen from both sides
     private const int VerticesPerSkirt = 8;
     private static readonly Vector3 Cell = new(8, 8, 8);
 
     public GrassSkirtTests() => TestContent.EnsureLoaded();
+
+    public void Dispose() => LeafStyle.Current = LeafStyle.Fancy;
 
     private static List<BlockType> SkirtBlocks()
     {
@@ -95,6 +100,19 @@ public sealed class GrassSkirtTests
     [InlineData("tall_grass")]
     [InlineData("cobblestone_slab")]
     public void ABlockThatLeavesTheSideOpenKeepsTheSkirt(string neighbor) => Assert.Equal(4, SkirtsBeside(neighbor));
+
+    [Theory]
+    [InlineData(LeafStyle.Fast)]
+    [InlineData(LeafStyle.Balanced)]
+    [InlineData(LeafStyle.Fancy)]
+    public void SkirtsHangExactlyInTheStylesThatGrowTheLeafFringe(int style)
+    {
+        var leaves = BlockType.Types.Values.First(t => t.HasFringe);
+        LeafStyle.Current = style;
+        foreach (var type in SkirtBlocks())
+        foreach (var greedy in new[] { true, false })
+            Assert.Equal(LeafFringe.Grows(leaves, 0), SkirtVertices(type, greedy, Cell).Count > 0);
+    }
 
     [Fact]
     public void NoSkirtHangsInAFluid() => Assert.Equal(3, SkirtsBeside("water"));

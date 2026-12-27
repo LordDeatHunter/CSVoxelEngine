@@ -28,9 +28,10 @@ internal static class GrassSkirt
 
     /// <summary>Whether a skirt hangs over side <paramref name="f"/> of <paramref name="type"/>, whose neighbor there is
     /// <paramref name="neighbor"/> in state <paramref name="neighborState"/>: only over an open side, neither under a
-    /// fluid nor behind a block that closes the space the blades hang in.</summary>
+    /// fluid nor behind a block that closes the space the blades hang in. The fast leaf style (<see cref="LeafStyle.Fast"/>)
+    /// hangs none at all.</summary>
     internal static bool Hangs(BlockType type, int f, ushort neighbor, byte neighborState) =>
-        type.HasSkirt && ChunkMesher.FaceAxis[f] != 1 && !BlockType.HoldsFluid(neighbor)
+        type.HasSkirt && LeafStyle.GrowsFringe && ChunkMesher.FaceAxis[f] != 1 && !BlockType.HoldsFluid(neighbor)
         && !BlockShape.ClosesUpperSide(neighbor, neighborState, CubeFaces[f].normal);
 
     /// <summary>
