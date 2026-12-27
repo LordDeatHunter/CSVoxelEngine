@@ -525,7 +525,7 @@ the item's `use.sfx`, excepting the user: an applied use, or a fire starter's st
 fuse and blast, a thrown item or arrow striking a block (that block's hit group), a work station's finishing blow
 (its `workstation.doneSfx`), a multiblock formed by hand (`multiblock_form`, excepting the builder), an item or fuel put
 into a station (`BlockInteractions.SoundInsert`, the item's `insertSfx`, excepting the player whose client predicted it:
-a campfire, a quern, a kiln, a bloomery, a machine, a work station's stack, a salted hide, a tanning vat), a quern's
+a campfire, a quern, a kiln, a bloomery, a machine, a work station's stack, a salted hide, a tanning vat, a drying rack), a quern's
 turn and its product (`QuernManager.PlaySound`, `quern_grind` per turn and `quern_done`, set only where the querns are
 simulated, excepting no one), a landing from a height (`LandingSfx.Sound`: a mob's in `World.Update`, excepting no one,
 and a player's in `PlayerSessions.PressOnLanding`, excepting that player, whose `LocalPlayer` plays its own centered;
@@ -678,7 +678,7 @@ empty. Then, by kind:
   landing on the station's cell, and the recipe offered for the input stacked there (`WorkStationManager.Offered`: that
   input, no more than the stack holds); the pick rides the station broadcast. The client predicted the same call on its
   mirror. Stacking on a work station, taking back, collecting a waiting result with its item and every tanning vat
-  click are plain `Use` intents (the right-click chain);
+  and drying rack click are plain `Use` intents (the right-click chain);
   `ServerPlayer.Aim` copies the player's reported sneaking flag into `PlayerContext.RemoteSneaking`, so a crouched
   right-click takes the whole stack back on the server too.
 - **Waystone** — `WaystoneSessions.TripFor`: standing at the waystone the player last activated, no trip already waiting,

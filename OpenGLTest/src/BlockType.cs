@@ -654,6 +654,10 @@ public sealed record BlockType
     /// (<see cref="Simulation.Leatherwork.TanningVatManager"/>).</summary>
     public TanningProfile? Tanning { get; init; }
 
+    /// <summary>The drying rack profile of this block (its <c>drying</c> object), or null when it is no rack
+    /// (<see cref="Simulation.Drying.DryingRackManager"/>).</summary>
+    public DryingProfile? Drying { get; init; }
+
     /// <summary>The arcana work this block is (its <c>arcanaWork</c> object: an alembic's lower half or an orb table), or
     /// null (<see cref="Simulation.Arcana.ArcanaWorks"/>).</summary>
     public ArcanaWorkProfile? ArcanaWork { get; init; }

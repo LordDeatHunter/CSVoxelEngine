@@ -1,0 +1,7 @@
+{
+  // Millet roasted into a cake on a lit campfire.
+  "input": "item/millet",
+  "result": "item/millet_cake",
+  "count": 1,
+  "cookSeconds": 10
+}

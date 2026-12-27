@@ -2,6 +2,7 @@
   // An everburning hearth (everburning_hearth.json) with a bronze kettle on a trivet over it.
   // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
   "name": "Kettle Hearth",
+  "description": "Dumplings, tea and cordial are made while you stand near it.",
   "lore": "The kettle is warm. It is always warm.",
   "model": "block/kettle_hearth",
   "hardness": 4,

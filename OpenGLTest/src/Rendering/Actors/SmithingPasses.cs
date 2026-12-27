@@ -10,6 +10,7 @@ using VoxelEngine.Graphics;
 using VoxelEngine.Items;
 using VoxelEngine.Juice;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Drying;
 using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.WorkStations;
@@ -20,7 +21,7 @@ namespace VoxelEngine.Rendering.Actors;
 /// The iron works' draws of the entity pass: what a bloomery holds (the ore charge in its throat, the fuel bed and
 /// the finished blooms in its tapping arch, and the glow of its hearth and throat, which follows the fire's heat)
 /// what lies on a work station (an anvil's metal, a fleshing beam's hides), what is in a tanning vat (its water or
-/// liquor, the hides soaking in it, the leather left when it is done), and every bellows that is pressed down, squashed to its height. Where a bloomery's props lie is <see cref="BloomeryLayout"/>. Owns no GL
+/// liquor, the hides soaking in it, the leather left when it is done), what hangs on a drying rack, and every bellows that is pressed down, squashed to its height. Where a bloomery's props lie is <see cref="BloomeryLayout"/>. Owns no GL
 /// resource: the meshes, the ember quad and the texture binds are <see cref="StationPasses"/>'s. Render thread only.
 /// </summary>
 internal sealed class SmithingPasses(RenderManager owner, StationPasses stations)
@@ -55,7 +56,7 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
     /// Draws every bloomery's props and every work station's stack. Nothing is drawn for the station or the shaft
     /// themselves: they are the block's own model.
     /// </summary>
-    internal void RenderSmithing(Camera camera, SmithingStations smithing)
+    internal void RenderSmithing(Camera camera, SmithingStations smithing, ChunkManager chunks)
     {
         if (camera == null || smithing == null) return;
         if (!smithing.HasAny && smithing.Bellows.Active.Count == 0) return;
@@ -79,6 +80,10 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
         foreach (var (cell, state) in smithing.Vats.View())
             if (StationPasses.InView(frustum, cell))
                 DrawVat(cell, state, viewProj, ref atlasBound);
+
+        foreach (var (cell, rack) in smithing.Racks.View())
+            if (!rack.IsEmpty && StationPasses.InView(frustum, cell))
+                DrawRack(cell, rack, chunks.GetStateGlobal((int)cell.X, (int)cell.Y, (int)cell.Z) & 3, viewProj, ref atlasBound);
 
         // A pressed bellows: its block model squashed to its height, standing on the cell's floor (the chunk
         // mesh leaves the cell out while it is not a full block, see BellowsSquash)
@@ -302,6 +307,25 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
         if (state.Leather > 0)
             DrawPile(state.Bath!.ResultId, state.Leather, 1f, cell + new Vector3(0.5f, VatFloorY, 0.5f), 0f, WorkPieceSize,
                 light, viewProj, ref atlasBound);
+    }
+
+    // What hangs on a rack: each peg's item by its stem, the fresh one until it is dry and then what it became
+    private void DrawRack(Vector3 cell, RackState rack, int facing, Matrix4x4 viewProj, ref bool atlasBound)
+    {
+        const float size = Config.DryingConfig.HungSize;
+        var pegs = rack.Profile.Pegs[facing];
+        var yaw = KilnRenderer.OpeningYaw(facing);
+        var light = owner.LightAt(cell + new Vector3(0.5f, 1.2f, 0.5f));
+        for (var i = 0; i < pegs.Length; i++)
+        {
+            var id = rack.ItemOn(i);
+            if (id == 0 || stations.BindStationMesh(id, ref atlasBound) is not { } mesh) continue;
+            var twist = yaw + (i % 2 == 0 ? 1f : -1f) * Config.DryingConfig.HungTwist;
+            var hung = Matrix4x4.CreateScale(size) * SpritePose.HungByTheStem(twist)
+                       * Matrix4x4.CreateTranslation(cell + pegs[i] - new Vector3(0f, size * 0.5f, 0f));
+            owner.SetDrawUniforms(hung, hung * viewProj, 1f, light);
+            mesh.Render();
+        }
     }
 
     private void DrawPile(ushort id, int count, float topScale, Vector3 foot, float yaw, float pieceSize,

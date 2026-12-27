@@ -1,0 +1,30 @@
+{
+  // A lantern pod hanging from what is over it (support "above"): leaves, an island's underside. Stage 0 is ripe, its
+  // paper husk aglow; a right-click picks it (harvest: a lantern pod) and leaves the small green one of stage 1, whose random
+  // tick (ripen) grows it back. The plain block is the ripe one, so worldgen simply places it (WorldGen/Sky/SkyHarvest).
+  // Tiles from tools/generate-sky-harvest-art.py (placeholder, USER_TODO.md).
+  "name": "Hanging Lantern Pod",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cross", "textures": { "cross": "lantern_pod_ripe" } },
+  "stages": [
+    { "parent": "block/cross", "textures": { "cross": "lantern_pod_ripe" } },
+    { "parent": "block/cross", "textures": { "cross": "lantern_pod_unripe" } }
+  ],
+  "harvest": { "loot": "hanging_lantern_pod", "ripe": 0, "reset": 1 },
+  "randomTick": { "behavior": "ripen" },
+  "emissive": { "strength": 1.1, "tiles": ["lantern_pod_ripe"] },
+  "hardness": 0,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "support": "above",
+  "blocksSight": false,
+  "loot": "none",
+  "hitbox": { "min": [0.2, 0.1, 0.2], "max": [0.8, 1, 0.8] }
+}

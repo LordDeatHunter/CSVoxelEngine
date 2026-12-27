@@ -373,6 +373,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   placed for real smelting only while steamed, its pause when full, the save (ArcanaWorksWorldTests); the orb table: one
                                #   press one orb, run dry and gone on with, into a pipe or popped out, nothing made or lost
                                #   (OrbTableWorldTests); ArcanaWorksRig (both standing in a live world)
+    Drying/                    # the drying rack: pegs, each on its own clock, the roof's pause, drops, save, wire
     Leatherwork/               # the tanning vat: water, bark and batch rules, the pause, the finish, collect, sweep, save, wire
     WorkStations/              # the work station on the anvil and the fleshing beam: stack, offer, pick or auto-pick, hits,
                                #   a result waiting for its collect item, sweep, save, wire; the pool station (PoolStationTests)
@@ -620,6 +621,7 @@ tools/                                # asset generators: models, animation clip
   generate-sky-home-art.py            # slate roof, eave, plaster, framed plaster, paper screen and lantern, straw mat, bronze bell,
                                       #   roof tile items; USER_TODO.md
   generate-sky-furniture.py           # the sky homes' hearth, kettle, table, ware, quilt tiles and chest skin; USER_TODO.md
+  generate-sky-harvest-art.py         # foxtail millet, tea bush, lantern pod tiles and the icons of what they become; USER_TODO.md
   build-sky-homes.py                  # draws the sky people's structure templates (data/structures/sky_*.json)
   generate-sky-fauna-models.py        # deterministic sky_manta, cloud_sheep and shrine_fox .bbmodels (rigs, clips, embedded skins) and the manta's and fox's glow layers
   generate-sky-fauna-item-sprites.py  # deterministic cloud_wool, raw_mutton and cooked_mutton icons

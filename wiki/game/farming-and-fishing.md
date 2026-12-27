@@ -25,6 +25,16 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
   [waystone scrolls](/game/waystones#waystone-scrolls).
 - **Palms** carry clusters of [dates](/game/items/date), and the sky's orchards [apples](/game/items/apple).
 
+### The sky's harvest
+
+- **Foxtail millet** grows wild on the sky's meadow islands and in the beds of the sky people's homes. It is farmed like wheat;
+  roast it into a [millet cake](/game/items/millet_cake).
+- **Tea bushes** grow on the sky islands too. Pick the pale tips, hang them on a
+  [drying rack](/game/blocks/windcedar_drying_rack) under the open sky, and brew the dried leaves on a
+  [kettle hearth](/game/blocks/kettle_hearth) into [cloud tea](/game/items/cloud_tea), which mends you while you stand still.
+- **Lantern pods** hang under the islands and grow back after picking. Eat them, steam them into
+  [dumplings](/game/items/pod_dumpling), or steep one with tea for a [cordial](/game/items/pod_cordial) that breaks a fall.
+
 ## Fishing
 
 The [fishing rod](/game/items/fishing_rod) takes two branches, three spider silk and a bone at a workbench.

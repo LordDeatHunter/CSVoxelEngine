@@ -1,0 +1,13 @@
+{
+  // A tea bush clipped low: two stacked cushions of leaves on a short stem, a sloping spray on each side.
+  "textures": {"particle": "#leaves", "leaves": "tea_bush_leaves", "spray": "tea_bush_spray", "stem": "windcedar_log_side"},
+  "elements": [
+    { "from": [2, 2, 2], "to": [14, 8, 14], "faces": {"north": {"uv": [2, 8, 14, 14], "texture": "#leaves"}, "south": {"uv": [2, 8, 14, 14], "texture": "#leaves"}, "west": {"uv": [2, 8, 14, 14], "texture": "#leaves"}, "east": {"uv": [2, 8, 14, 14], "texture": "#leaves"}, "up": {"uv": [2, 2, 14, 14], "texture": "#leaves"}, "down": {"uv": [2, 2, 14, 14], "texture": "#leaves"}} },
+    { "from": [3.5, 8, 3.5], "to": [12.5, 10.5, 12.5], "faces": {"north": {"uv": [3.5, 5.5, 12.5, 8], "texture": "#leaves"}, "south": {"uv": [3.5, 5.5, 12.5, 8], "texture": "#leaves"}, "west": {"uv": [3.5, 5.5, 12.5, 8], "texture": "#leaves"}, "east": {"uv": [3.5, 5.5, 12.5, 8], "texture": "#leaves"}, "up": {"uv": [3.5, 3.5, 12.5, 12.5], "texture": "#leaves"}} },
+    { "from": [7, 0, 7], "to": [9, 2, 9], "faces": {"north": {"texture": "#stem"}, "south": {"texture": "#stem"}, "west": {"texture": "#stem"}, "east": {"texture": "#stem"}} },
+    { "from": [1, 0.5, 2.6], "to": [15, 9.5, 2.6], "rotation": {"origin": [8, 0.5, 2.6], "axis": "x", "angle": -22.5}, "shade": false, "faces": {"north": {"uv": [1, 0, 15, 9], "texture": "#spray"}} },
+    { "from": [1, 0.5, 13.4], "to": [15, 9.5, 13.4], "rotation": {"origin": [8, 0.5, 13.4], "axis": "x", "angle": 22.5}, "shade": false, "faces": {"north": {"uv": [1, 0, 15, 9], "texture": "#spray"}} },
+    { "from": [2.6, 0.5, 1], "to": [2.6, 9.5, 15], "rotation": {"origin": [2.6, 0.5, 8], "axis": "z", "angle": 22.5}, "shade": false, "faces": {"east": {"uv": [1, 0, 15, 9], "texture": "#spray"}} },
+    { "from": [13.4, 0.5, 1], "to": [13.4, 9.5, 15], "rotation": {"origin": [13.4, 0.5, 8], "axis": "z", "angle": -22.5}, "shade": false, "faces": {"east": {"uv": [1, 0, 15, 9], "texture": "#spray"}} }
+  ]
+}

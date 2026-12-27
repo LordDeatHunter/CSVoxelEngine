@@ -184,6 +184,22 @@
       "growth": 8,
       "fire": 4
     },
+    "item/millet": {
+      "growth": 8,
+      "air": 4
+    },
+    "millet_seeds": {
+      "growth": 8,
+      "air": 4
+    },
+    "tea_leaves": {
+      "growth": 8,
+      "air": 4
+    },
+    "lantern_pod": {
+      "growth": 8,
+      "light": 4
+    },
     "wheat": {
       "growth": 8,
       "air": 4

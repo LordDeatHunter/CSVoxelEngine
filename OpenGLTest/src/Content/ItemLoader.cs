@@ -48,6 +48,7 @@ internal static class ItemLoader
                 "codex" => ItemUseAction.Codex,
                 "field_guide" => ItemUseAction.FieldGuide,
                 "restore_mana" => ItemUseAction.RestoreMana,
+                "drink" => ItemUseAction.Drink,
                 "summon" => ItemUseAction.Summon,
                 "place_entity" => ItemUseAction.PlaceEntity,
                 "mark_place" => ItemUseAction.MarkPlace,
@@ -58,7 +59,7 @@ internal static class ItemLoader
                 "plant_crop" => ItemUseAction.PlantCrop,
                 "tap_sap" => ItemUseAction.TapSap,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, codex, field_guide, restore_mana, summon, place_entity, mark_place, discover_waystone, configure_sides, filter_chests, till, plant_crop or tap_sap."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, codex, field_guide, restore_mana, drink, summon, place_entity, mark_place, discover_waystone, configure_sides, filter_chests, till, plant_crop or tap_sap."),
             };
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
@@ -276,6 +277,7 @@ internal static class ItemLoader
                 StaffTags: staff?.Tags,
                 StaffArcana: StaffArcanaParser.Parse(definition.Staff?.Arcana, path),
                 RestoresMana: restoresMana,
+                Drink: DrinkParser.Parse(definition, action, path),
                 Heals: heals,
                 Rarity: rarity,
                 Equip: equip,
@@ -860,6 +862,10 @@ internal static class ItemLoader
                     break;
                 case ItemUseAction.RestoreMana:
                     ValidateHeal(item, path, "restore_mana");
+                    break;
+                case ItemUseAction.Drink:
+                    ValidateHeal(item, path, "drink");
+                    DrinkParser.Validate((DrinkItem)item, path);
                     break;
                 case ItemUseAction.Grow:
                     ValidateGrow(item, path);

@@ -82,6 +82,12 @@ public enum ItemUseAction
     RestoreMana,
 
     /// <summary>
+    /// Gives the player the use runs for the status effect of the item's <c>drink</c> object (a tea,
+    /// <see cref="DrinkItem"/>), spending one unit. Refused, and not spent, while that effect is still on them.
+    /// </summary>
+    Drink,
+
+    /// <summary>
     /// Wakes the boss named by the item's <c>use.entity</c> at the aimed cell (a dragonfly wing, <see cref="SummonItem"/>),
     /// spending one unit. Refused, and not spent, where the boss cannot be summoned (not on desert sand, or one
     /// is already alive).

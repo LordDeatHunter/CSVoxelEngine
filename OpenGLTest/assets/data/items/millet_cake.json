@@ -1,0 +1,11 @@
+{
+  // The plain food of the sky people: millet roasted into a cake on a campfire (recipes/cook/millet.json). One step from the
+  // field, so it stands just over an apple and well under bread.
+  // Placeholder sprite (tools/generate-sky-harvest-art.py, USER_TODO.md).
+  "name": "Millet Cake",
+  "description": "Hold right-click to eat it and restore some health.",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/millet_cake.png",
+  "use": { "action": "heal", "pose": "eat", "sfx": "bite_bread", "seconds": 1.0 },
+  "heals": 16
+}

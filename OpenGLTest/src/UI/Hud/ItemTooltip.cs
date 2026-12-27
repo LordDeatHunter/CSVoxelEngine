@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content;
+using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic.Arcana;
@@ -99,6 +100,8 @@ public static class ItemTooltip
         }
         if (item is RestoreManaItem draught)
             lines.Add($"Restores {draught.Restores:P0} mana");
+        if (item is DrinkItem { Profile: var drink })
+            lines.Add($"{StatusEffectRegistry.Require(drink.Effect).DisplayName} for {drink.Seconds:0} s");
         if (item is GearItem gear)
             AddGearLines(lines, colors, gear, stack, worn, rarity, style);
         return lines;

@@ -205,6 +205,7 @@ public sealed class ProgressionReachabilityTests
             if (type.Bloomery is { } bloomery) made.Add(bloomery.BloomId);
             if (type.Kiln?.Carburize is { } carburize) made.Add(carburize.ResultId);
             if (type.Tanning is { } tanning) made.UnionWith(tanning.Baths.Select(b => b.ResultId));
+            if (type.Drying is { } drying) made.UnionWith(drying.Recipes.Select(r => r.ResultId));
             if (type.MultiblockSourceId != 0) made.Add(type.Id);
         }
         return made;
@@ -310,6 +311,9 @@ public sealed class ProgressionReachabilityTests
                 if (type.Tanning is { } tanning)
                     foreach (var bath in tanning.Baths)
                         grew |= Offer(bath.ResultId, Max(Z(type.Id), Z(bath.InputId), Z(tanning.TanninId), Z(tanning.WaterId)));
+                if (type.Drying is { } drying)
+                    foreach (var dries in drying.Recipes)
+                        grew |= Offer(dries.ResultId, Max(Z(type.Id), Z(dries.InputId)));
             }
         } while (grew);
         return (zone, molten);

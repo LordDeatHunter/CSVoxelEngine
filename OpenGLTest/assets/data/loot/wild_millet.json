@@ -1,0 +1,6 @@
+{
+  // Wild millet: one head of millet, which crafts into seeds (recipes/millet_seeds.json)
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/millet", "count": 1 } ] }
+  ]
+}

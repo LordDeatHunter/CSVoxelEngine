@@ -1092,6 +1092,18 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   any stage, and both leather stations' knife is crafted without iron), `TanningVatTests` (one bath kind a batch, its own bark share and time, its kind's save and wire), `LeatherWorksWorldTests`;
   `IronChainTests.EveryWorkRecipeIsReachableFromTheRawWorld` covers every station folder.
 
+**Drying rack** (`windcedar_drying_rack`, three windcedar planks; `src/Simulation/Drying/`, declared by the `drying` object in
+`content-blocks-items.md`; the igloos' `drying_rack` is only a decoration). A right-click hangs one held thing the rack dries on
+the first bare of its six pegs; otherwise any hand takes the dry ones off, and an empty one the fresh when none is dry
+(`BlockInteractions.TryRackInteract`, `DryingRackManager.TryUse`). Every peg dries on its own clock (`DryingRules.Step`, tea
+leaves in 90 s) while the rack stands **in the open** (`DryingRules.AirAt`, looked at once a second): no solid block but leaves
+within `DryingConfig.RoofSearch` cells over it (`Roofs.IsOpen`, which `FireRules.OpenToSky` shares) and no rain or snow falling
+on it, which never happens above the clouds. A pause loses nothing. The rack ticks with the works
+(`SmithingStations.Racks`, given the world's weather), saves as `Racks` in `stations.json`, rides the `StationState` frame after
+the vats and drops what hangs on it when its block goes. `SmithingPasses.DrawRack` hangs each peg's sprite by the stem
+(`SpritePose.HungByTheStem`), the fresh item until it is dry and then its result; the look-at line and bar are `DryingReadout`,
+which also says what keeps it from drying. Tests: `DryingRackTests`, `SkyHarvestChainTests`, the loopback `DryingRackServerTests`.
+
 **The alloy furnace** (`alloy_furnace` / `alloy_furnace_part`, `multiblock.size` 3) is the second
 kiln and the **smeltery** (PR-5): a 3x3x3 hollow shell of `alloy_bricks` (two fire bricks each,
 `recipes/alloy_bricks.json`) built around a found `alloy_crucible` (its `multiblock.fitting`: right-clicked into the finished

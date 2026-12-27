@@ -620,6 +620,15 @@ public sealed class VisualScenario
                 Heat = element.TryGetProperty("progress", out var progress) && progress.TryGetSingle(out var p) ? p : 0f,
                 Fuel = ReadInt(element, "leather"),
             },
+            // A drying rack ("block"): "count" of what it dries hung on it, the first "dry" of them already dry
+            "rack" => new VisualStep
+            {
+                Op = "rack",
+                Pos = ReadPos(element, index, "rack"),
+                Block = ReadGiveBlock(element, index),
+                Count = ReadInt(element, "count"),
+                Fuel = ReadInt(element, "dry"),
+            },
             "chest" => ReadChest(element, index),
             "chestwobble" => new VisualStep { Op = "chestwobble", Pos = ReadPos(element, index, "chestwobble") },
             // Count of the item "block" names put into the chest at pos, as a hand would stack it

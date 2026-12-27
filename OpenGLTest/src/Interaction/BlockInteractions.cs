@@ -637,6 +637,28 @@ internal sealed class BlockInteractions
         return true;
     }
 
+    /// <summary>
+    /// Right-click on a drying rack (<see cref="Simulation.Drying.DryingRackManager.TryUse"/>): a thing it dries is hung up, the
+    /// dry ones come off into the inventory. On a click the rack refuses the click falls through unclaimed. Returns whether
+    /// the click belonged to the rack.
+    /// </summary>
+    internal bool TryRackInteract(float maxDistance, PlayerContext player)
+    {
+        if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
+        var (x, y, z) = hit.BlockCell();
+        var cell = new Vector3(x, y, z);
+        var racks = _world.Smithing.Racks;
+        if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || !racks.Ensure(cell, id)) return false;
+
+        var inventory = player.Inventory;
+        var held = inventory.HeldItem;
+        if (!racks.TryUse(cell, held?.Id ?? 0, out var use)) return false;
+        if (use.Consume) SoundInsert(held, cell, player);
+        if (use.Consume && !player.IsCreative) inventory.ConsumeSelected();
+        Give(inventory, use.GiveId, use.GiveCount, cell);
+        return true;
+    }
+
     // What went into the station at the cell sounds by what it is (Item.InsertSfx: fuel knocks, ore clatters, a hide
     // flops), for everyone near but the player whose own client already played it (null: nobody predicted it)
     private void SoundInsert(Item? item, Vector3 cell, PlayerContext? player)

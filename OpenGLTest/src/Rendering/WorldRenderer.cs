@@ -327,7 +327,7 @@ internal sealed class WorldRenderer
         renderManager.Stations.RenderBonePiles(Camera, _world.Towers);
         renderManager.Stations.RenderKilns(Camera, _kilns);
         renderManager.Stations.RenderStandingCrucibles(Camera, _world.StandingCrucibles);
-        renderManager.Smithing.RenderSmithing(Camera, _world.Smithing);
+        renderManager.Smithing.RenderSmithing(Camera, _world.Smithing, _chunkManager);
         renderManager.Stations.RenderCastings(Camera, _casting);
         renderManager.Stations.ArcanaWorks.Render(Camera, _world.Works, (float)Now);
         renderManager.Stations.GardenPanels.Render(Camera, _world.Gardens, _world.Puzzles, _chunkManager);

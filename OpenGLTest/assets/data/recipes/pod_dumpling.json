@@ -1,0 +1,10 @@
+{
+  // Steamed over the kettle: millet dough round a lantern pod
+  "result": "item/pod_dumpling",
+  "station": "block/kettle_hearth",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/millet", "count": 2 },
+    { "item": "item/lantern_pod", "count": 1 }
+  ]
+}

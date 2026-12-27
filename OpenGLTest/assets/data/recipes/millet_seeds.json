@@ -1,0 +1,8 @@
+{
+  // Threshing a head of millet for seed
+  "result": "item/millet_seeds",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/millet", "count": 1 }
+  ]
+}

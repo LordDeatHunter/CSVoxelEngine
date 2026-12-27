@@ -809,7 +809,7 @@ public static class NetFraming
     /// 227: the sky manta, the cloud sheep and the shrine fox (<see cref="NetEntityKind.SkyManta"/>,
     /// <see cref="NetEntityKind.CloudSheep"/>, <see cref="NetEntityKind.ShrineFox"/>) join the animals; an older peer would
     /// not know their kinds.</summary>
-    public const int ProtocolVersion = 227;
+    public const int ProtocolVersion = 228;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

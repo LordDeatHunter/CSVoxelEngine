@@ -720,6 +720,10 @@ public sealed class BlockDefinition
     /// result over time. Only legal on a plain model block.</summary>
     public TanningDefinition? Tanning { get; set; }
 
+    /// <summary>Marks the block as a drying rack: things hang on its pegs and dry in the open
+    /// (<see cref="Stations.DryingParser"/>). Only legal on a plain model block with a horizontal facing.</summary>
+    public DryingDefinition? Drying { get; set; }
+
     /// <summary>Marks the block as an arcana work: <c>{"kind": "alembic" | "orb_table", "tier": 1}</c>
     /// (<see cref="Stations.ArcanaWorkParser"/>). Only legal on a model block; an alembic needs an upper half.</summary>
     public ArcanaWorkDefinition? ArcanaWork { get; set; }
@@ -732,6 +736,31 @@ public sealed class BlockDefinition
 
         /// <summary>1 or 2; default 1.</summary>
         public int? Tier { get; set; }
+    }
+
+    /// <summary>The <c>"drying"</c> object: <c>{"dries": [{"input": "item/tea_leaves", "result": "item/dried_tea",
+    /// "seconds": 90}], "pegs": [[4, 13, 4], ...]}</c>.</summary>
+    public sealed class DryingDefinition
+    {
+        /// <summary>What the rack dries; required, at least one.</summary>
+        public List<DriesDefinition>? Dries { get; set; }
+
+        /// <summary>Where each thing hangs, <c>[x, y, z]</c> in 0..16 model units, authored facing north: the point its stem
+        /// is tied to. One thing a peg, 1..16 pegs; required.</summary>
+        public float[][]? Pegs { get; set; }
+    }
+
+    /// <summary>One entry of <c>drying.dries</c>.</summary>
+    public sealed class DriesDefinition
+    {
+        /// <summary>The item hung up; required, not another entry's.</summary>
+        public string? Input { get; set; }
+
+        /// <summary>What it dries into, one for one; required.</summary>
+        public string? Result { get; set; }
+
+        /// <summary>Seconds it hangs in the open until it is dry; required, above 0.</summary>
+        public float? Seconds { get; set; }
     }
 
     /// <summary>The <c>"tanning"</c> object: <c>{"input": "item/salted_hide", "result": "item/leather", "count": 2,

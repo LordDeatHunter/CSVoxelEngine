@@ -239,6 +239,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       KilnSnapshots.cs         # the kiln registry's stations.json and StationState shape (Capture, Restore, Write, Read)
       KilnManager.cs           # kiln block entities keyed by anchor: fuel, ignition, the crucible
                                #   slot and its melt loop, plus the multiblock integrity sweep
+      Drying/                  # the drying rack, namespace VoxelEngine.Simulation.Drying (see "Drying rack")
+        DryingAir.cs           # what the air at a rack does: Dry, Roofed or Wet
+        DryingRackManager.cs   # racks keyed by cell: the right-click, the drying tick, the sweep, save and wire
+        DryingReadout.cs       # GL-free look-at line and bar of a rack
+        DryingRules.cs         # GL-free: the air at a rack, and each peg drying on its own clock
+        RackPeg.cs             # what hangs on one peg and for how long
+        RackState.cs           # one rack: its block, profile and pegs; what each peg holds now
+        RackUse.cs             # what a right-click did to the hand
       Leatherwork/             # the tanning vat, namespace VoxelEngine.Simulation.Leatherwork (see "Leatherworking")
       Logistics/               # item movement (P-20): SideRole (disabled, input, output, both), SideRoles (six side roles per
                                #   cell with a store's defaults, saved and on the station snapshot), PipeNetworks (the pipe
@@ -287,6 +295,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Weathering/              # what the weather and heat do to blocks, namespace VoxelEngine.Simulation.Weathering (see "Random ticks")
         WeatherDraw.cs         # the weather's own random draw of column tops near the players, beside the random tick
         IWeatherDrawBehavior.cs # what the weather does to a drawn column top (Active, Chance, Visit)
+        Roofs.cs               # whether anything over a cell keeps the weather off it (block fires, drying racks)
         Snowfall.cs            # the draw's snowfall: a first layer on a top that carries snow, a snow cell grows, cap and drift
         ColumnTops.cs          # the exposed top of a column from under the clouds down, air chunks skipped by palette; none
                                #   on a column that stands into the clouds
@@ -1136,6 +1145,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SkyOrchards.cs         # which meadow islands are floating orchards, and their pool and curb columns
         SkyFlora.cs            # an island column's sparkle top, the plant over it and the vine under it: part of the
                                #   one column rule BlockAt and the stamp share
+        SkyHarvest.cs          # wild millet, tea bushes and lantern pods, asked by SkyFlora at an island column's two ends
         SkyLandmasses.cs       # the great sky landmasses: sites, the warped elliptical coast, the per-plate column rule,
                                #   the zone influence, the plates under a Legacy island's disc (TryFindPlates) and whether an
                                #   organic island stands too close to its land (Crowds)

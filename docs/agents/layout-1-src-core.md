@@ -316,6 +316,7 @@ OpenGLTest/
       BigWaterConfig.cs        # big water (Dynamic): big-river mask, width, valley and bed; pond islands; waterfall
                                #   cells, candidates, reach, drop, width, slot and the verdict cache
       FarmingConfig.cs         # farming: farmland's water reach
+      DryingConfig.cs          # drying racks: the roof search, the air check, how a hung item is drawn
       HeatConfig.cs            # hot metal: how long a cold piece takes to heat, its light
       FloraPushConfig.cs       # plants leaning away from bodies: how many bodies, reach, lean, press, easing
       FishingConfig.cs         # fishing: the line's dangle and sag, the cast, the lure, attraction and the bite, the reel minigame
@@ -456,6 +457,7 @@ OpenGLTest/
       SignConfig.cs            # signs: lines, characters, the most kept, how far and how big the writing draws
       SkyIslandBodyConfig.cs   # a Dynamic world's organic sky islands: size tiers, spacing, body noises, lakes, caches
       SkyHomeConfig.cs         # the sky people's homes: cells, shares, tries, foot and path limits, the hamlet, the foxes' draw
+      SkyHarvestConfig.cs      # the sky's wild harvest: millet and tea clumps, lantern pods
       SkyIslandConfig.cs       # the sky layer's worldgen (L-12): island zones (Zone*: cells, sizes, tiers, gap),
                                #   Legacy islands (Island*: cells, radii, dome, taper, stalactites, the flora headroom),
                                #   the sky biomes and their flora (L-13: SkyBiome*, Meadow*/Frost* rates, vines,
@@ -806,6 +808,9 @@ OpenGLTest/
         TanningProfile.cs      # a tanning vat's compiled `tanning` object: its baths, tannin and water items, capacity,
                                #   liquid height; the first bath, a hide's bath, the bark cap
         TanningBath.cs         # one bath of a tanning vat: the salted hide, its leather and count, tannin share, seconds
+        DryingProfile.cs       # a drying rack's compiled `drying` object: its recipes and its pegs by facing
+        DryingRecipe.cs        # one thing a drying rack dries: input, result, seconds
+        DryingParser.cs        # a block's drying object -> DryingProfile, refusing bad items, seconds and pegs
         StationFitting.cs      # a found part a structure is built around or a furnace's slot needs: item, where-to-look hint
         WorkStationProfile.cs  # a work station's compiled `workstation` object: tool tag (null: an empty hand), recipe
                                #   folder, surface height, stack, pool

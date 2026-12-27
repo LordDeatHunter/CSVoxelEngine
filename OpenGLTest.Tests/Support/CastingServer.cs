@@ -40,6 +40,9 @@ internal sealed class CastingServer : IDisposable
         public readonly HashSet<SpellBodyShape> ShapesShown = [];
         public readonly List<SpellBodyView> Bodies = [];
         public uint EffectMask;
+
+        // The newest station snapshot, as it came
+        public byte[]? Stations;
         public readonly Dictionary<string, uint> ListedEffects = new();
         public readonly Dictionary<string, NetPlayerAction> ListedActions = new();
 
@@ -199,6 +202,9 @@ internal sealed class CastingServer : IDisposable
                         var damaged = new List<BlockDamageCodec.Cell>();
                         BlockDamageCodec.Read(reader, damaged);
                         inbox.BlockDamage.AddRange(damaged);
+                        break;
+                    case NetMessage.StationState:
+                        inbox.Stations = payload;
                         break;
                     case NetMessage.SpellBodies:
                         SpellBodiesCodec.Read(reader, inbox.Bodies);

@@ -2,14 +2,16 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Drying;
 using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.WorkStations;
+using VoxelEngine.Weather;
 
 namespace VoxelEngine.Simulation.Smithing;
 
 /// <summary>
-/// The works of a world: its bloomeries, its work stations (anvils, fleshing beams, leather tables) and its tanning
-/// vats, owned by <see cref="World"/> as one unit so the frame, the save (<c>stations.json</c>) and the station broadcast
+/// The works of a world: its bloomeries, its work stations (anvils, fleshing beams, leather tables), its tanning
+/// vats and its drying racks, owned by <see cref="World"/> as one unit so the frame, the save (<c>stations.json</c>) and the station broadcast
 /// (<see cref="StationNetCodec"/>) each plumb a single object (the name predates the leather works). Main thread only; a client's copy is a display-only mirror that never ticks.
 /// </summary>
 public sealed class SmithingStations
@@ -23,11 +25,14 @@ public sealed class SmithingStations
     /// <summary>The tanning vats.</summary>
     public TanningVatManager Vats { get; } = new();
 
+    /// <summary>The drying racks.</summary>
+    public DryingRackManager Racks { get; } = new();
+
     /// <summary>How far each bellows is pressed down, for the draw (display only, never saved or sent).</summary>
     public BellowsSquash Bellows { get; } = new();
 
     /// <summary>Whether any holds anything, so an empty world sends no snapshot for them.</summary>
-    public bool HasAny => Bloomeries.HasAny || WorkStations.HasAny || Vats.HasAny;
+    public bool HasAny => Bloomeries.HasAny || WorkStations.HasAny || Vats.HasAny || Racks.HasAny;
 
     /// <summary>
     /// Picks the recipe making <paramref name="resultId"/> for the stack on the work station at <paramref name="cell"/>, to be
@@ -37,39 +42,44 @@ public sealed class SmithingStations
     /// </summary>
     public bool Select(Vector3 cell, ushort resultId) => WorkStations.TrySelect(cell, resultId);
 
-    /// <summary>Runs all three for one frame.</summary>
-    public void Update(float deltaTime, ChunkManager chunks, DropManager drops)
+    /// <summary>Runs them all for one frame under <paramref name="weather"/>, which a drying rack stands in.</summary>
+    public void Update(float deltaTime, ChunkManager chunks, DropManager drops, in WeatherState weather = default)
     {
         Bloomeries.Update(deltaTime, chunks, drops);
         WorkStations.Update(deltaTime, chunks, drops);
         Vats.Update(deltaTime, chunks, drops);
+        Racks.Update(deltaTime, chunks, drops, weather);
     }
 
-    /// <summary>Writes all three (bloomeries, then work stations, then vats).</summary>
+    /// <summary>Writes them all (bloomeries, work stations, vats, racks).</summary>
     internal void WriteNet(PacketWriter writer)
     {
         Bloomeries.WriteNet(writer);
         WorkStations.WriteNet(writer);
         Vats.WriteNet(writer);
+        Racks.WriteNet(writer);
     }
 
-    /// <summary>Replaces all three with a snapshot written by <see cref="WriteNet"/>.</summary>
+    /// <summary>Replaces them all with a snapshot written by <see cref="WriteNet"/>.</summary>
     internal void ReadNet(PacketReader reader)
     {
         Bloomeries.ReadNet(reader);
         WorkStations.ReadNet(reader);
         Vats.ReadNet(reader);
+        Racks.ReadNet(reader);
     }
 
-    /// <summary>Captures all three into <paramref name="data"/>.</summary>
+    /// <summary>Captures them all into <paramref name="data"/>.</summary>
     internal void Capture(StationSaveData data)
     {
         data.Bloomeries = Bloomeries.Capture();
         data.Anvils = WorkStations.Capture();
         data.Vats = Vats.Capture();
+        data.Racks = Racks.Capture();
     }
 
-    /// <summary>Restores all three from <paramref name="saved"/>; returns how many entries were dropped.</summary>
+    /// <summary>Restores them all from <paramref name="saved"/>; returns how many entries were dropped.</summary>
     internal int Restore(StationSaveData saved) =>
-        Bloomeries.Restore(saved.Bloomeries) + WorkStations.Restore(saved.Anvils) + Vats.Restore(saved.Vats);
+        Bloomeries.Restore(saved.Bloomeries) + WorkStations.Restore(saved.Anvils) + Vats.Restore(saved.Vats)
+        + Racks.Restore(saved.Racks);
 }
