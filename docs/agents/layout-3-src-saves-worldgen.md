@@ -333,7 +333,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SkyFaunaSpawner.cs     # the sky's wildlife turn: mantas, the fox's clock, a herd, else a jellyfish
         SkyMantaSpawns.cs      # a group of mantas on an open ring between the islands
         CloudSheepHerds.cs     # a herd's spawn on a roomy meadow, its middle, its fear of galeraptors, scares passed on
-        FoxPlace.cs            # a place a shrine fox may appear round, and the try to put one there
+        FoxPlace.cs            # a place a shrine fox may appear round (the player, or a bell pavilion or gate near them), and the try to put one there
         FoxCaches.cs           # lays and fills the chest a fox dug up, through the full edit path
       SpawnBoosts/             # the spawn boosts (see "Spawn boosts"), namespace VoxelEngine.Simulation.SpawnBoosts
         SpawnPlace.cs          # the places a player can stand in that a boost keys on (flags: shore, ocean, sandy shore, spider den)
@@ -1186,6 +1186,19 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           SkyIslandFeature.cs  # what an island carries: None, Lake, Orchard
           SkyIslandFeatures.cs # the feature roll and how each is built into the finished land
           SkyIslandGround.cs   # the queries for what stands on or hangs under an island: TryFindLevel, TryUnderside
+        Homes/                 # the sky people's homes (see "The sky people's homes"), namespace VoxelEngine.WorldGen.Sky.Homes
+          SkyHomes.cs          # one lone site and one hamlet per cell, cached: CellAt, Covers, Meets, TryFindNearest, the stamp
+          SkyLoneHomes.cs      # the search for a cell's one home, cliff house or pavilion with its gate
+          SkyHamlets.cs        # the search for a cell's hamlet: the yard, the gate and pavilion, homes, beds, lanterns
+          SkyCliffHouses.cs    # the rims a cliff house can hang from
+          SkyHomeSearch.cs     # what the searches share: usable islands, what a site keeps clear of, the gate before a pavilion
+          SkyHomeBuilder.cs    # stands templates on the land and lays graded paths with stairs
+          SkyHomeLand.cs       # one island's bare top and rock, and the other islands about it
+          SkyHomeSite.cs       # a finished site: buildings, paths, bounds; CellAt, Covers
+          SkyHomeSiteKind.cs   # Home, Shrine, Hamlet
+          SkyHomePath.cs       # one paved column: height, paving, stair
+          SkyHomePaving.cs     # what paths and yards are laid with
+          SkyHomeTemplates.cs  # the templates by their part in a site
       WorldgenStats.cs         # lock-free worldgen timing from the generation workers,
                                #   drained once a second by FrameProfiler
       WormCarver.cs            # worm-carved tunnels: per-XZ-cell deterministic paths, cached, carved sphere by sphere
@@ -1403,7 +1416,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         RuinPlacement.cs       # the ruins of the four realms on hashed cells, and the realm site rules satellites share
         StructureLocation.cs   # where StructureLocator found a structure: its center and ground floor, the landing beside it,
                                #   the distance
-        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), pyramid, Lost Garden, den, outpost, railway station, grove or oil pool from worldgen,
+        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), pyramid, Lost Garden, sky home or hamlet, den, outpost, railway station, grove or oil pool from worldgen,
                                #   exact by roll distance, and the landing beside it; pure, never on a client
         StructureSearches.cs   # runs structure searches on the thread pool, completed on the main thread (World.Searches)
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window; WriteCell,

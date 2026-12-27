@@ -260,7 +260,8 @@ OpenGLTest/
                                #   ColumnData), Supplies, Fill(chunk); thread-safe, deterministic (see "World sources")
         SuppliedColumns.cs     # thread-static: the map columns whose rooted trees a fill beside an imported map skips
         TestWorldLayout.cs     # a profiling scenario's testWorld: void or flat floor, pad, biome, far LOD, natural mobs,
-                               #   shapes; parsed GL- and registry-free (dev-tools.md, "Test worlds and the perf lab")
+                               #   shapes, structures; parsed GL- and registry-free (dev-tools.md, "Test worlds and the perf lab")
+        TestWorldStructure.cs  # one structure template a TestWorldLayout stamps: name, corner, quarter turns
         TestWorldShape.cs      # one block-filled box, sphere or vertical cylinder of a TestWorldLayout
         TestWorldSource.cs     # the IWorldSource over a TestWorldLayout: every column supplied, heights and water levels
                                #   read off its cells, no far LOD in a void
@@ -305,7 +306,7 @@ OpenGLTest/
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, MistCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   KillMobsCommand (/killmobs, alias /butcher), TamedCommand (/tamed summon),
-                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, Grove, Outpost, Railway, BasaltRuin, OilPool, Garden: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
+                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, Grove, Outpost, Railway, BasaltRuin, OilPool, Garden, SkyHome, SkyHamlet: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
                                #   multiplayer-only), SayCommand (/say, the server's own chat line), StopCommand (/stop, /quit: the server's terminal only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
@@ -453,6 +454,7 @@ OpenGLTest/
       KilnConfig.cs            # the kiln's share of a campfire's cooking time
       SignConfig.cs            # signs: lines, characters, the most kept, how far and how big the writing draws
       SkyIslandBodyConfig.cs   # a Dynamic world's organic sky islands: size tiers, spacing, body noises, lakes, caches
+      SkyHomeConfig.cs         # the sky people's homes: cells, shares, tries, foot and path limits, the hamlet, the foxes' draw
       SkyIslandConfig.cs       # the sky layer's worldgen (L-12): island zones (Zone*: cells, sizes, tiers, gap),
                                #   Legacy islands (Island*: cells, radii, dome, taper, stalactites, the flora headroom),
                                #   the sky biomes and their flora (L-13: SkyBiome*, Meadow*/Frost* rates, vines,
@@ -765,17 +767,19 @@ OpenGLTest/
         StatusEffectWard.cs    # what an effect does to a player's body beyond damage and slowing (a self cast's ward)
       Structures/              # structure templates (see "Structure templates and ruins")
         StructureCell.cs       # the packed template/tower cell: block id bits 0-15, state 16-23, None (-1) writes nothing
+        HomeSpec.cs            # a skyHome template's foot (block and layer) and the column its path begins at, for its four turns
         RoomDoor.cs            # one door of a room template: its wall cell and RoomSide
         RoomSide.cs            # North / South / West / East: the wall of a room footprint a door lies on
         RoomSpec.cs            # a room template's set, doors and stair hole cells, precomputed for its four turns
-        StructureKind.cs       # Surface / Underground / Hell / Sky / TowerFloor / TowerAltar / Room / Outpost / Entrance / Citadel:
-                               #   which placement uses it
+        StructureKind.cs       # Surface / Underground / Hell / Sky / TowerFloor / TowerAltar / Room / Outpost / Entrance / Citadel /
+                               #   SkyHome: which placement uses it
         StructureLoader.cs     # data/structures/*.json -> templates; a two-cell block stands whole, a satellite holds
                                #   exactly one waystone, a ruin none; a room's doors, stairs and set height (CompileRoom)
         StructureRegistry.cs   # templates by kind and role: Of (ruins), SatellitesOf (waystones), TryPick(..., satellite),
                                #   RoomsOf(set)
         StructureTemplate.cs   # one compiled template: kind, Satellite, weight, size, height, ground layer, MaxStep, four
-                               #   turns, its RoomSpec when a room
+                               #   turns, its RoomSpec when a room, its HomeSpec when a sky home
+        StructureTurn.cs       # how a cell's state turns with its template: facings, timbers, quarter-turn stages, multiblocks
       Stations/                # GL-free render constants of the kiln, quern and casting passes, molten materials
         KilnRenderer.cs, QuernRenderer.cs,
           CastingRenderer.cs   # GL-free placement/animation

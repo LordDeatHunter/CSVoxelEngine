@@ -139,6 +139,7 @@ internal static class SkyTrees
             ? (top, Math.Min(WorldGenerationConfig.SkyIslandTopY, top + SkyIslandConfig.SkyTreeRows))
             : (SkyStoreys.Bottom(storey), SkyStoreys.Top(storey));
         var space = new SkyTreeSpace(x0, z0, CellBlocks, minY, maxY);
+        if (!space.IsFree(x, top + 1, z)) return null;
         var graph = TreeGrower.GrowToMaturity(species, x, top + 1, z, space);
         var cells = TreeRasterizer.Rasterize(graph, species, space, out var woodCount).ToArray();
         WorldgenStats.AddGrow(System.Diagnostics.Stopwatch.GetTimestamp() - start);

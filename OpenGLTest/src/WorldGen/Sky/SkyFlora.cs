@@ -1,4 +1,5 @@
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Sky.Homes;
 
 namespace VoxelEngine.WorldGen.Sky;
 
@@ -10,7 +11,7 @@ namespace VoxelEngine.WorldGen.Sky;
 /// top cell in <see cref="SkyIslandPalette.PlantRate"/> holds a plant in the cell over it; and one underside
 /// column in <see cref="SkyIslandPalette.VineRate"/> hangs a vine of 1 to
 /// <see cref="SkyIslandConfig.SkyVineMaxLength"/> cells straight down from its bottom cell, so every vine
-/// cell hangs from the island or the vine cell over it. Trees are separate (<see cref="SkyTrees"/>): they
+/// cell hangs from the island or the vine cell over it. Neither grows in a home of the sky people. Trees are separate (<see cref="SkyTrees"/>): they
 /// grow over this and may replace a plant.
 /// </summary>
 internal static class SkyFlora
@@ -33,8 +34,9 @@ internal static class SkyFlora
     {
         if (y >= bottom && y <= top)
             return y == top && IsSparkle(palette, x, z) ? palette.Sparkle : palette.BlockAt(y, top);
-        if (y == top + 1) return PlantAt(palette, x, z);
-        return y < bottom && y >= bottom - VineLength(palette, x, z) ? VineBlock : BlockType.Air;
+        var flora = y == top + 1 ? PlantAt(palette, x, z)
+            : y < bottom && y >= bottom - VineLength(palette, x, z) ? VineBlock : BlockType.Air;
+        return flora != BlockType.Air && SkyHomes.Covers(x, y, z) ? BlockType.Air : flora;
     }
 
     /// <summary>Whether the top cell of column (x, z) is the palette's sparkle.</summary>

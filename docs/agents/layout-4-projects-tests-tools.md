@@ -265,6 +265,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table, and presses on its screen judged: ArcanaWorksServerTests;
                                #   everybody's look told before the first list naming them, broken ones refused: PlayerLookServerTests;
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
+                               #   a mill nobody touched seen turning by a client that joins: SkyHomeServerTests;
                                #   a gift in a garden statue's hands reaching the others and a late joiner: StatueServerTests;
                                #   clients solving a Lost Garden's flowers, channels and path, everybody told: GardenPuzzleServerTests;
                                #   a client's petrified key off its pedestal and into the waterfall: GardenWaterfallServerTests;
@@ -533,7 +534,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   RiverMouthTests (a river at the coast line reaches the sea over several seeds, beaches
                                #   stand elsewhere, raised rivers down before the coast, Legacy kept)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
-                               #   flora, the sky's own ground (SkyGroundTests; mirrors src/WorldGen/Sky), the storeys
+                               #   flora, the sky's own ground (SkyGroundTests; mirrors src/WorldGen/Sky), the sky people's homes
+                               #   (Homes/SkyHomesTests: placement, paths, clearances; Homes/SkyHomeBuildingTests: every room reached), the storeys
                                #   (SkyStoreyTests), the cloud batches (SkyCloudBatchTests), a Dynamic world's
                                #   organic islands (OrganicIslandTests) and a Legacy world's sky kept exactly
                                #   (LegacySkyIdentityTests against the embedded LegacySkyIdentity.csv)
@@ -615,6 +617,8 @@ tools/                                # asset generators: models, animation clip
   generate-windcedar-art.py           # the windcedar's log, leaves, planks, beam, door, ladder, carved panel and cone; USER_TODO.md
   generate-sky-home-art.py            # slate roof, eave, plaster, framed plaster, paper screen and lantern, straw mat, bronze bell,
                                       #   roof tile items; USER_TODO.md
+  generate-sky-furniture.py           # the sky homes' hearth, kettle, table, ware, quilt tiles and chest skin; USER_TODO.md
+  build-sky-homes.py                  # draws the sky people's structure templates (data/structures/sky_*.json)
   generate-sky-fauna-models.py        # deterministic sky_manta, cloud_sheep and shrine_fox .bbmodels (rigs, clips, embedded skins) and the manta's and fox's glow layers
   generate-sky-fauna-item-sprites.py  # deterministic cloud_wool, raw_mutton and cooked_mutton icons
   generate-sky-mob-models.py          # deterministic galeraptor/cloudgolem .bbmodel (rig + clips) on the hell script's
