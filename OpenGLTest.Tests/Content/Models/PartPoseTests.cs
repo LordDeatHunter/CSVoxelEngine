@@ -170,7 +170,7 @@ public sealed class PartPoseTests
             var atRest = PartPose.Local(part, 0f, part.Rest, Vector3.One);
             var turned = PartPose.Local(part, 2.3f, part.Rest, Vector3.One);
             var worked = PartPose.Local(part, 0f, part.Rest + 0.37f, Vector3.One);
-            if (part.Drive == PartDrive.Work)
+            if (part.Drive != PartDrive.Network)
             {
                 AssertNear(atRest, turned, $"{type.Name}/{part.Name} follows the network");
                 Assert.NotEqual(atRest, worked);

@@ -100,6 +100,11 @@ Two drives:
   (`MachineMotionConfig.MinCatchUpRate`..`MaxCatchUpRate`), never backward and frozen at speed 0, so starting,
   stopping, a speed change or a late snapshot never snaps a part; without work the stroke runs out to its rest and
   stays there. The cycle wraps when the real action lands, so the hammer's head meets the work as the hit does.
+
+A spinning wheel and a loom stand in no network: `PowerPartPasses` reads their `QuernManager` state instead, one work cycle a
+turn (`QuernState.Angle`), and two shares that size their `grow` parts, `load` (`Loaded01`: the lint on the distaff, the warp)
+and `unit` (`Worked01`: the yarn on the spindle, the cloth). DevStudio shows them full of material and through a unit a turn.
+
 The curves are `PartPose.Curve`, picked by a part's `curve` and built from the `MathUtils` easings with their shares
 in `MachineMotionConfig`: `hammer` is a slow eased lift, a hang and a fall that accelerates into the hit, `stamp` a
 cam's lift and a drop, `puff` a quick squeeze, a hold and a slower refill, `press` a ram driven down, a dwell and a

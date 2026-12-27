@@ -195,12 +195,12 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
             foreach (var cell in network.Cells)
             {
                 _networkOf[cell.Cell] = network;
-                // A quern at the end of a spinning block is driven by it, and draws on its network like a machine
+                // A quern, a spinning wheel or a loom at the end of a spinning block is driven by it, and draws on its network like a machine
                 if (!cell.Profile.Spins) continue;
                 var (sx, sy, sz) = PowerNetworks.Step(cell.Axis);
                 foreach (var sign in new[] { 1, -1 })
                     if (chunks.TryGetCell(cell.Cell.X + sx * sign, cell.Cell.Y + sy * sign, cell.Cell.Z + sz * sign, out var end, out _)
-                        && BlockType.ById[end]?.Renderer == BlockRenderer.Quern)
+                        && BlockType.ById[end]?.HandStation != null)
                         network.Draw += PowerConfig.QuernDraw * network.RatioOf(cell.Cell);
             }
         }

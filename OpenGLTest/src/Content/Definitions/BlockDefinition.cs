@@ -778,6 +778,11 @@ public sealed class BlockDefinition
     /// (<see cref="Stations.ArcanaWorkParser"/>). Only legal on a model block; an alembic needs an upper half.</summary>
     public ArcanaWorkDefinition? ArcanaWork { get; set; }
 
+    /// <summary>Marks the block as a station turned by a right-click or by a shaft's end against it: <c>"grind"</c> (a
+    /// quern), <c>"spin"</c> (a spinning wheel) or <c>"weave"</c> (a loom). Only legal on a quern or a plain model
+    /// block.</summary>
+    public string? HandStation { get; set; }
+
     /// <summary>The <c>"arcanaWork"</c> object.</summary>
     public sealed class ArcanaWorkDefinition
     {

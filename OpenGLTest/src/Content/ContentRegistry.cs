@@ -100,6 +100,12 @@ public static class ContentRegistry
     /// wire than a hand's wirecutter gets, glass into panes, paper and bandages.</summary>
     internal static readonly List<CrushRecipe> CutterRecipes = [];
 
+    /// <summary>The spinning wheel's recipes (<c>recipes/spin</c>, the quern's schema with an input count and turns).</summary>
+    internal static readonly List<CrushRecipe> SpinRecipes = [];
+
+    /// <summary>The loom's recipes (<c>recipes/weave</c>, the spinning wheel's schema).</summary>
+    internal static readonly List<CrushRecipe> WeaveRecipes = [];
+
     /// <summary>Every one-input recipe only a machine works, beside the crushing it shares with the quern.</summary>
     internal static IEnumerable<CrushRecipe> MachineOnlyRecipes =>
         SawRecipes.Concat(WashRecipes).Concat(CoilRecipes).Concat(CutterRecipes);
@@ -204,6 +210,8 @@ public static class ContentRegistry
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "wash"), WashRecipes, "Wash");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "coil"), CoilRecipes, "Coil");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "cutter"), CutterRecipes, "Cutter");
+        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "spin"), SpinRecipes, "Spin");
+        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "weave"), WeaveRecipes, "Weave");
         DryBurnLoader.Load(Path.Combine(assetsRoot, "data", "recipes", "dry_burn"));
         RecipeLoader.LoadMoltenMaterials(Path.Combine(assetsRoot, "data", "molten"));
         RecipeLoader.LoadMeltRecipes(Path.Combine(assetsRoot, "data", "recipes", "melt"));
@@ -597,6 +605,24 @@ public static class ContentRegistry
         return null;
     }
 
+    /// <summary>Every recipe a hand-turned station of <paramref name="kind"/> works (a quern's without the machine-only
+    /// ones).</summary>
+    public static IEnumerable<CrushRecipe> HandStationRecipes(HandStationKind kind) => kind switch
+    {
+        HandStationKind.Spin => SpinRecipes,
+        HandStationKind.Weave => WeaveRecipes,
+        _ => CrushRecipes.Where(r => !r.MachineOnly),
+    };
+
+    /// <summary>The recipe a hand-turned station of <paramref name="kind"/> works on this id, or null.</summary>
+    public static CrushRecipe? HandStationRecipe(HandStationKind kind, ushort id)
+    {
+        if (kind == HandStationKind.Grind) return CrushRecipeForInput(id);
+        foreach (var recipe in kind == HandStationKind.Spin ? SpinRecipes : WeaveRecipes)
+            if (recipe.InputId == id) return recipe;
+        return null;
+    }
+
     /// <summary>Whether some machine-only crush recipe (the stamp mill's) takes this id among its ingredients: what a
     /// quern refuses with a word rather than silently.</summary>
     public static bool IsMachineCrushIngredient(ushort id) =>
@@ -705,6 +731,8 @@ public static class ContentRegistry
         WashRecipes.Clear();
         CoilRecipes.Clear();
         CutterRecipes.Clear();
+        SpinRecipes.Clear();
+        WeaveRecipes.Clear();
         DryBurnRecipesList.Clear();
         MoltenMaterialsList.Clear();
         MeltRecipes.Clear();

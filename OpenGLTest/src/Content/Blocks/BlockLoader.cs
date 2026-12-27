@@ -246,6 +246,7 @@ internal static class BlockLoader
             Tanning = BlockSchemaParser.ParseTanning(definition.Tanning, renderer, path),
             Drying = DryingParser.Parse(definition, renderer, horizontalFacing, path),
             ArcanaWork = ArcanaWorkParser.Parse(definition, renderer, path),
+            HandStation = BlockSchemaParser.ParseHandStation(definition.HandStation, renderer, path),
             Upgrades = StationUpgradeParser.Parse(definition, horizontalFacing, path, ResolveModel),
             IsBellows = definition.Bellows ?? false,
             Withers = definition.Withers ?? false,

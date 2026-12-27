@@ -5,13 +5,14 @@ namespace VoxelEngine.Content.Recipes;
 
 /// <summary>One compiled one-step conversion: a quern recipe (crushable input and the crushed result), or a water
 /// quench recipe (a hot forged part and the finished one, <c>recipes/quench</c>), or what a machine's own folder makes of
-/// its input (a sawmill, an ore washer, a spring coiler, a cutter). A machine-only crush may take a mix
+/// its input (a sawmill, an ore washer, a spring coiler, a cutter), or what a spinning wheel or a loom makes in
+/// <see cref="Turns"/> turns. A machine-only crush may take a mix
 /// (<see cref="Ingredients"/>: black powder from saltpeter, sulfur and charcoal).</summary>
 public sealed class CrushRecipe
 {
     public CrushRecipe(string name, ushort inputId, ushort resultId, int resultCount,
         IReadOnlyList<(ushort Id, int Count)>? byproducts = null, string? sfx = null,
-        IReadOnlyList<(ushort Id, int Count)>? ingredients = null, bool machineOnly = false)
+        IReadOnlyList<(ushort Id, int Count)>? ingredients = null, bool machineOnly = false, int turns = 0)
     {
         Sfx = sfx;
         Name = name;
@@ -21,6 +22,7 @@ public sealed class CrushRecipe
         Byproducts = byproducts ?? [];
         Ingredients = ingredients ?? [(inputId, 1)];
         MachineOnly = machineOnly;
+        Turns = turns;
     }
 
     /// <summary>Everything one unit takes, each with its count; the first is <see cref="InputId"/>. One entry of one for
@@ -29,6 +31,10 @@ public sealed class CrushRecipe
 
     /// <summary>Whether only a powered crusher works it (never the quern or a hammer's blow).</summary>
     public bool MachineOnly { get; }
+
+    /// <summary>How many whole turns of a spinning wheel or a loom one unit takes; 0 for every other recipe (a quern's
+    /// turn crushes by a roll instead).</summary>
+    public int Turns { get; }
 
     /// <summary>Further ids one crush throws out beside the result, each with its count; empty for most.</summary>
     public IReadOnlyList<(ushort Id, int Count)> Byproducts { get; }

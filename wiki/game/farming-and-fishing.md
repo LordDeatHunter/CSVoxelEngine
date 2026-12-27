@@ -21,7 +21,7 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
 
 ### Other plants
 
-- **Cotton** grows wild in the savanna and gives [cotton](/game/items/cotton) for bandages. Planted on farmland, it can be
+- **Cotton** grows wild in the savanna and gives [cotton](/game/items/cotton) for bandages and [cloth](#cotton-to-cloth). Planted on farmland, it can be
   picked again and again: a picked plant only has to fill its bolls, not grow up from a seedling.
 - **Papyrus** stands in the shallows of desert oases and becomes [paper](/game/items/papyrus_paper) for
   [waystone scrolls](/game/waystones#waystone-scrolls).
@@ -41,9 +41,24 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
 - **Lantern pods** hang under the islands and grow back after picking. Eat them, steam them into
   [dumplings](/game/items/pod_dumpling), or steep one with tea for a [cordial](/game/items/pod_cordial) that breaks a fall. That takes a cup too.
 
+## Cotton to cloth
+
+1. **Spin.** Right-click a [spinning wheel](/game/blocks/spinning_wheel) with two cotton to put them on, then right-click to
+   turn it. Two turns make a ball of [yarn](/game/items/yarn). Cloud wool and spider silk spin as well.
+2. **Weave.** String a [loom](/game/blocks/loom) with four yarn and turn it four times for a [fabric](/game/items/fabric).
+
+Yarn does whatever spider silk does in a bow, a fishing rod, rope and grippy gloves. Fabric makes bandages, quilts and a
+windmill's sails. A spinning shaft against either station turns it for you, and [item pipes](/game/machines) carry the
+cotton in and the cloth out: two wheels keep one loom busy.
+
+<RecipeCard kind="craft" id="spinning_wheel" />
+<RecipeCard kind="craft" id="loom" />
+<RecipeCard kind="spin" id="cotton" />
+<RecipeCard kind="weave" id="yarn" />
+
 ## Fishing
 
-The [fishing rod](/game/items/fishing_rod) takes two branches, three spider silk and a bone at a workbench.
+The [fishing rod](/game/items/fishing_rod) takes two branches, three spider silk or [yarn](/game/items/yarn) and a bone at a workbench.
 
 1. **Bait** (optional): `Left Ctrl` + right click opens the bait menu. [Worms](/game/items/worm) turn up when you dig dirt or
    grass, and fish bite far more readily for them.

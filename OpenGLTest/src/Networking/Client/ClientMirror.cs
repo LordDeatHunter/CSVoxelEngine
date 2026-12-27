@@ -257,8 +257,8 @@ internal sealed class ClientMirror
                 _world.StatueCrumbles?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
                 _world.ChamberSeals?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
             }
-            if (BlockType.ById[change.Id]?.Renderer == BlockRenderer.Quern)
-                _querns.Ensure(change.X, change.Y, change.Z);
+            if (BlockType.ById[change.Id]?.HandStation is { } hand)
+                _querns.Ensure(change.X, change.Y, change.Z, hand);
             // Chop damage belongs to the wood that was there (the server forgets it the same way)
             if (!BlockType.IsTreeWood(change.Id))
                 _chunkManager.ChopDamage.Clear(change.X, change.Y, change.Z);

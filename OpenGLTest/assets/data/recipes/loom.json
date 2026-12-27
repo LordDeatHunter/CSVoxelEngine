@@ -1,0 +1,11 @@
+{
+  // The second step from cotton to cloth, as cheap as the spinning wheel, and nothing spun or woven in it either.
+  "result": "block/loom",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/oak_planks", "count": 8 },
+    { "item": "item/wooden_gear", "count": 1 },
+    { "item": "block/shaft", "count": 2 }
+  ]
+}

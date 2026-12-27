@@ -6,6 +6,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
+using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Power;
 using VoxelEngine.Simulation.Smithing;
 
@@ -158,7 +159,11 @@ public sealed class MachinePreviewState : IPreviewDriver
     public Matrix4x4 PartMatrix(int index)
     {
         var placement = PartPose.Placement(Selected!, Shape);
-        return PartPose.Local(Selected.BakedModel!.Parts[index], Turn, Cycle, PartPose.Senses(placement)) * placement;
+        var part = Selected.BakedModel!.Parts[index];
+        // A spinning wheel or a loom is shown full of material and through its unit in one turn. Never quite nothing: a
+        // part of no length has no normals
+        var drive = part.DriveAt(Cycle, 1f, MathF.Max(Cycle, 0.01f));
+        return PartPose.Local(part, Turn, drive, PartPose.Senses(placement)) * placement;
     }
 
     public void Select(int index)
@@ -211,8 +216,8 @@ public sealed class MachinePreviewState : IPreviewDriver
     }
 
     // The seconds one work cycle takes at speed 1, or 0 for a block that only turns
-    private float CycleSeconds =>
-        Selected?.Power is { } profile && HasWorkParts ? MachineManager.CycleSeconds(profile) : 0f;
+    private float CycleSeconds => Selected?.HandStation != null ? QuernManager.FullRotationSeconds
+        : Selected?.Power is { } profile && HasWorkParts ? MachineManager.CycleSeconds(profile) : 0f;
 
     private bool HasWorkParts
     {

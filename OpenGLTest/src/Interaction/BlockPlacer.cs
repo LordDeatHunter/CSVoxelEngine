@@ -317,7 +317,7 @@ internal sealed class BlockPlacer
 
         // The chunk only meshes a quern's base: register the cell so its plate draws at
         // rest until it is inserted into or spun.
-        if (BlockType.ById[blockId]?.Renderer == BlockRenderer.Quern) _querns.Ensure(x, y, z);
+        if (BlockType.ById[blockId]?.HandStation is { } hand) _querns.Ensure(x, y, z, hand);
 
         // A block placed into water displaces it, so the neighbors recompute their levels
         _fluidManager.ScheduleAround(cell);

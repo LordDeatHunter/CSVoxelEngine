@@ -270,7 +270,7 @@ internal sealed class LeftClickAction
         var (ax, ay, az) = ((int)anchor.X, (int)anchor.Y, (int)anchor.Z);
         if (type.Renderer == BlockRenderer.BranchPile)
             return StationBars.Campfire(_world.Campfires, x, y, z, _chunkManager.GetStateGlobal(x, y, z), type.StackMax);
-        if (type.Renderer == BlockRenderer.Quern) return StationBars.Quern(_world.Querns.StateAt(x, y, z));
+        if (type.HandStation != null) return StationBars.Quern(_world.Querns.StateAt(x, y, z));
         if (type.CrucibleStand) return StationBars.StandingCrucible(_world.StandingCrucibles.Peek((x, y, z)));
         if (type.Kiln != null) return StationBars.Kiln(_world.Kilns.StateAt(ax, ay, az));
         if (type.IsFaucet)
@@ -291,17 +291,17 @@ internal sealed class LeftClickAction
         return StationBars.Mold(blockId, _world.Casting.StateAt(x, y, z));
     }
 
-    // The item a stamp mill, sawmill or quern under the crosshair holds, drawn beside its status line; 0 for anything else
+    // The item a stamp mill, sawmill, quern, spinning wheel or loom under the crosshair holds, drawn beside its status line; 0 for anything else
     private ushort DetailIconAt(ushort blockId, int x, int y, int z)
     {
         var type = BlockType.ById[blockId];
         if (type?.Power is { Kind: PowerKind.Machine })
             return _world.Machines.StateAt(MachineManager.AnchorOf(_chunkManager, (x, y, z))) is { Count: > 0 } machine ? machine.InputId : (ushort)0;
-        if (type?.Renderer == BlockRenderer.Quern) return _world.Querns.StateAt(x, y, z)?.InputId ?? 0;
+        if (type?.HandStation != null) return _world.Querns.StateAt(x, y, z)?.InputId ?? 0;
         return 0;
     }
 
-    // The status line of the arcana work, bloomery, coke oven, work station, tanning vat, drying rack, machine or quern under the crosshair, null for anything else
+    // The status line of the arcana work, bloomery, coke oven, work station, tanning vat, drying rack, machine or hand-turned station under the crosshair, null for anything else
     private string? IronWorksDetail(ushort blockId, Vector3 anchor, int x, int y, int z)
     {
         var type = BlockType.ById[blockId];
@@ -335,7 +335,7 @@ internal sealed class LeftClickAction
             return StationBars.PowerDetail(_world.Power.NetworkAt((x, y, z)), _world.Power.SpeedAt((x, y, z)),
                 block.Kind == PowerKind.Clutch
                 && (_chunkManager.GetStateGlobal(x, y, z) & PowerProfile.ClutchOpenBit) != 0);
-        if (type?.Renderer == BlockRenderer.Quern) return StationBars.QuernDetail(_world.Querns.StateAt(x, y, z));
+        if (type?.HandStation != null) return StationBars.QuernDetail(_world.Querns.StateAt(x, y, z));
         return null;
     }
 

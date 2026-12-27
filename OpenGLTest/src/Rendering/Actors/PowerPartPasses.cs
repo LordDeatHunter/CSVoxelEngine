@@ -17,7 +17,7 @@ namespace VoxelEngine.Rendering.Actors;
 /// <c>parts</c>, <see cref="ModelPart"/>) has no geometry in its chunk's mesh: every cell a mesh recorded
 /// (<see cref="Chunk.PartCells"/>) is drawn here, each part's mesh set into the cell as the chunk sets the rest of the
 /// model (<see cref="PartPose.Placement"/>) and moved by the cell's turn and its machine's work cycle
-/// (<see cref="PartPose.Local"/>), for the entity pass and the near shadow cascade. A shaft is one part, a stamp mill
+/// (<see cref="PartPose.Local"/>), or by the turn, material and progress of a spinning wheel or a loom, for the entity pass and the near shadow cascade. A shaft is one part, a stamp mill
 /// its cam shaft, wheel and stamps. One mesh a part and block, built on first sight, and one instanced draw a mesh
 /// however many blocks show it. Render thread only.
 /// </summary>
@@ -81,13 +81,18 @@ internal sealed class PowerPartPasses(GL gl, RenderManager owner) : IDisposable
                 var shape = BlockType.ShapeIndex(chunk.GetLocalState(x, y, z), set.Placements.Length);
                 var place = set.Placements[shape] * Matrix4x4.CreateTranslation(corner);
                 var turn = scene.Power.NetworkAt(cell) is { } network ? network.Angle * network.RatioOf(cell) : 0f;
-                var work = scene.Motion.CycleAt(cell);
+                var station = scene.Stations.StateAt(cell.Item1, cell.Item2, cell.Item3);
+                var work = station != null ? station.Angle / MathF.Tau : scene.Motion.CycleAt(cell);
+                var (load, unit) = (station?.Loaded01 ?? 0f, station?.Worked01 ?? 0f);
                 var light = default(EntityLightSample);
                 var sampled = !lit;
                 for (var i = 0; i < set.Parts.Length; i++)
                 {
                     if (set.Meshes[i] is not { } mesh) continue;
-                    var model = PartPose.Local(set.Parts[i], turn, work, set.Senses[shape]) * place;
+                    var part = set.Parts[i];
+                    var drive = part.DriveAt(work, load, unit);
+                    if (part.Motion == PartMotion.Grow && drive <= 0f) continue;
+                    var model = PartPose.Local(part, turn, drive, set.Senses[shape]) * place;
                     if (!frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax)) continue;
                     if (!sampled)
                     {

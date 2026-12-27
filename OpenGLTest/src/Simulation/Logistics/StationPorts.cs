@@ -125,7 +125,7 @@ public sealed class StationPorts(
                 return smithing.Bloomeries.TryAddOre(anchor, id);
             case StationPort.Food:
                 return campfires.TryPlaceFood(x, y, z, id);
-            case StationPort.Grind:
+            case StationPort.Grind or StationPort.Fiber:
                 return querns.TryInsert(x, y, z, id);
             case StationPort.Hides or StationPort.Tannin:
             {

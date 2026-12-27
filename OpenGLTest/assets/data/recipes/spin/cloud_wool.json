@@ -1,0 +1,7 @@
+{
+  // Cloud wool spins as cotton does
+  "input": "item/cloud_wool",
+  "inputCount": 2,
+  "turns": 2,
+  "result": "item/yarn"
+}

@@ -1,0 +1,8 @@
+{
+  // Fabric torn into strips: more bandages than the cotton in it makes by hand (bandage.json)
+  "result": "item/bandage",
+  "count": 5,
+  "ingredients": [
+    { "item": "item/fabric", "count": 1 }
+  ]
+}

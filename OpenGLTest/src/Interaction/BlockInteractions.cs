@@ -279,10 +279,11 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
-    /// Right-click on a quern: holding a crushable inserts one unit into an empty quern, holding a part of a mix only a
+    /// Right-click on a quern, a spinning wheel or a loom: holding a crushable inserts one unit into an empty quern, holding a part of a mix only a
     /// stamp mill works (black powder's saltpeter, sulfur or charcoal) is refused with a word to the player and leaves the
     /// quern be, and anything else spins the plate through one full rotation (a quern already turning swallows the click).
-    /// Returns whether a quern was aimed at.
+    /// A spinning wheel and a loom take as many of their material from the hand as they still need for one unit.
+    /// Returns whether one of the three was aimed at.
     /// </summary>
     internal bool TryQuernInteract(float maxDistance, PlayerContext player)
     {
@@ -292,25 +293,32 @@ internal sealed class BlockInteractions
         var hy = (int)hit.Y;
         var hz = (int)hit.Z;
         if (!_chunkManager.TryGetCell(hx, hy, hz, out var hitId, out _)) return false;
-        if (BlockType.ById[hitId]?.Renderer != BlockRenderer.Quern) return false;
+        if (BlockType.ById[hitId]?.HandStation is not { } kind) return false;
 
         if (_querns.IsSpinning(hx, hy, hz)) return true;
 
         var selected = inventory.SelectedBlockId;
-        if (selected != 0 && inventory.SelectedCount > 0 && ContentRegistry.CrushRecipeForInput(selected) == null
+        if (kind == HandStationKind.Grind && selected != 0 && inventory.SelectedCount > 0
+            && ContentRegistry.CrushRecipeForInput(selected) == null
             && ContentRegistry.IsMachineCrushIngredient(selected))
         {
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
             if (player.Camera != null) _world.Toast.Show(QuernRefusal(selected));
             return true;
         }
-        if (selected != 0 && inventory.SelectedCount > 0
-            && ContentRegistry.CrushRecipeForInput(selected) != null
-            && _querns.TryInsert(hx, hy, hz, selected))
+        _querns.Ensure(hx, hy, hz, kind);
+        var held = inventory.HeldItem;
+        var put = false;
+        while (selected != 0 && inventory.SelectedCount > 0 && inventory.SelectedBlockId == selected
+               && _querns.TryInsert(hx, hy, hz, selected))
         {
-            SoundInsert(inventory.HeldItem, new Vector3(hx, hy, hz), player);
+            put = true;
             if (!player.IsCreative)
                 SpendStationInput(inventory);
+        }
+        if (put)
+        {
+            SoundInsert(held, new Vector3(hx, hy, hz), player);
             return true;
         }
 
@@ -736,7 +744,7 @@ internal sealed class BlockInteractions
 
     /// <summary>Makes sure the work station block at <paramref name="cell"/> is tracked and gives its profile. False
     /// when the cell is no work station.</summary>
-    /// <summary>Makes sure the station the cell belongs to is tracked (a kiln, a bloomery, a coke oven, a tanning vat or a work station,
+    /// <summary>Makes sure the station the cell belongs to is tracked (a kiln, a bloomery, a coke oven, a tanning vat, a quern, a spinning wheel, a loom or a work station,
     /// each tracked on its first use otherwise), so a pipe can work its ports before anyone touched it.</summary>
     internal void TrackStationAt((int X, int Y, int Z) cell)
     {
@@ -747,6 +755,8 @@ internal sealed class BlockInteractions
         if (!_chunkManager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _)) return;
         if (BlockType.ById[id]?.Tanning != null)
             _world.Smithing.Vats.Ensure(at, id);
+        else if (BlockType.ById[id]?.HandStation is { } hand)
+            _querns.Ensure(cell.X, cell.Y, cell.Z, hand);
         else if (BlockType.ById[id]?.ArcanaWork is { } work)
         {
             if (work.Kind == ArcanaWorkKind.Alembic) _world.Works.Alembics.Ensure(cell, id);

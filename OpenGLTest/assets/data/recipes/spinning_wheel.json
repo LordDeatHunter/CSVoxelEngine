@@ -1,0 +1,11 @@
+{
+  // The first step from cotton to cloth, early and cheap: no metal in it, and nothing spun or woven.
+  "result": "block/spinning_wheel",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/oak_planks", "count": 6 },
+    { "item": "item/wooden_gear", "count": 1 },
+    { "item": "block/shaft", "count": 1 }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  // Two bolls to a ball of yarn in two turns of the wheel
+  "input": "item/cotton",
+  "inputCount": 2,
+  "turns": 2,
+  "result": "item/yarn"
+}

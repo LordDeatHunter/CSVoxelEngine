@@ -663,6 +663,10 @@ public sealed record BlockType
     /// null (<see cref="Simulation.Arcana.ArcanaWorks"/>).</summary>
     public ArcanaWorkProfile? ArcanaWork { get; init; }
 
+    /// <summary>What this block does as a station a hand or a shaft turns (its <c>handStation</c>: a quern, a spinning
+    /// wheel, a loom), or null (<see cref="Simulation.QuernManager"/>).</summary>
+    public HandStationKind? HandStation { get; init; }
+
     /// <summary>Whether this block is a bloomery's bellows (its <c>bellows</c> flag): a body landing on it beside a
     /// lit bloomery's tuyere heats that bloomery (<see cref="Simulation.Smithing.BloomeryManager.PressBellows"/>).</summary>
     public bool IsBellows { get; init; }

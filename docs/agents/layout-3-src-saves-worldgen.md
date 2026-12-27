@@ -339,7 +339,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   hell floors, sky island tops; none where man-made light reaches (IsLitByManMadeLight)
       RealmMobManager.cs       # the realm mob managers' shared frame: the capped list, forced spawn, mirrors, the update
                                #   loop (target, hazards, loot, attack, shove, despawn), Hit and the spawn turn
-      QuernManager.cs          # block-entity registry for querns: one crushable unit per cell plus a one-rotation spin timer
+      QuernManager.cs          # block-entity registry for querns, spinning wheels and looms: one unit of material per cell, its turn
+                               #   by hand or shaft and, for the last two, the whole turns done on it
       Power/                   # the power networks (P-19): PowerNetworks (GL-free joining and keys, PowerCell, PowerNetwork),
                                #   PowerManager (the sweep, cranks and wheels, speeds and angles, the speeds on the wire),
                                #   MachineManager (P-21: stamp mills, sawmills and mechanical bellows worked at their network's speed,
@@ -1687,6 +1688,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
   assets/data/recipes/<out>.json      # crafting recipes: result, count, ingredients
   assets/data/recipes/cook/<in>.json  # campfire recipes: input -> result after cookSeconds
   assets/data/recipes/crush/<in>.json # quern recipes: input -> crushed result (plus optional byproducts)
+  assets/data/recipes/spin/<in>.json  # spinning wheel recipes: inputCount of the input -> yarn after turns
+  assets/data/recipes/weave/<in>.json # loom recipes, the same schema: yarn -> fabric
   assets/data/recipes/melt/<in>.json  # what a block or item melts into, and how many ml
   assets/data/recipes/cast/<out>.json # (fired mold + material) -> result, amount and cooling time
   assets/data/recipes/alloy/<name>.json # an alloy: result + parts (material, ml); a full set -> the summed ml of the result

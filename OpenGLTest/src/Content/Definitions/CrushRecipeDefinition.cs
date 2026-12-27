@@ -6,9 +6,13 @@ public sealed class CrushRecipeDefinition
     /// <summary>Crushable input id, e.g. <c>item/malachite_ore</c>.</summary>
     public string? Input { get; set; }
 
-    /// <summary>How many of <see cref="Input"/> one unit of work takes, default 1; spring coiler and cutter recipes only
-    /// (two lengths of wire a spring).</summary>
+    /// <summary>How many of <see cref="Input"/> one unit of work takes, default 1; spring coiler, cutter, spinning wheel
+    /// and loom recipes only (two lengths of wire a spring).</summary>
     public int? InputCount { get; set; }
+
+    /// <summary>How many whole turns of the station one unit takes; spinning wheel and loom recipes only, which must
+    /// name it.</summary>
+    public int? Turns { get; set; }
 
     /// <summary>A mix in place of <see cref="Input"/>: every ingredient with its count one unit takes, the first the
     /// main one (black powder: saltpeter, sulfur and charcoal). Crush recipes only, and only with

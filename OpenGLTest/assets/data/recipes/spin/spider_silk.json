@@ -1,0 +1,7 @@
+{
+  // Spider silk doubled up into yarn, for the loom
+  "input": "item/spider_silk",
+  "inputCount": 2,
+  "turns": 2,
+  "result": "item/yarn"
+}

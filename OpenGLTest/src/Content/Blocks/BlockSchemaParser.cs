@@ -582,6 +582,25 @@ internal static class BlockSchemaParser
         return new TextureSheet(texture, cols, rows, frames, fps, span);
     }
 
+    /// <summary>Reads a block's <c>handStation</c>, or null without one. The quern's renderer and the grind kind go
+    /// together; the others are plain model blocks.</summary>
+    internal static HandStationKind? ParseHandStation(string? kind, BlockRenderer renderer, string path)
+    {
+        HandStationKind? parsed = kind switch
+        {
+            null => null,
+            "grind" => HandStationKind.Grind,
+            "spin" => HandStationKind.Spin,
+            "weave" => HandStationKind.Weave,
+            _ => throw new InvalidOperationException($"Block '{path}' has handStation '{kind}'; expected grind, spin or weave."),
+        };
+        if ((parsed == HandStationKind.Grind) != (renderer == BlockRenderer.Quern)
+            || (parsed != null && renderer is not (BlockRenderer.Quern or BlockRenderer.Model)))
+            throw new InvalidOperationException(
+                $"Block '{path}' has handStation '{kind}' with renderer \"{renderer}\"; a quern grinds, a plain model block spins or weaves.");
+        return parsed;
+    }
+
     /// <summary>Reads a block's <c>tanning</c> object, or null without one. A tanning vat is a plain model block; its
     /// items must resolve, its capacity is 1..16 (so a batch's result fits the wire's byte) and its seconds positive.</summary>
     internal static TanningProfile? ParseTanning(BlockDefinition.TanningDefinition? definition, BlockRenderer renderer,

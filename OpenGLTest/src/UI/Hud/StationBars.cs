@@ -215,11 +215,16 @@ public static class StationBars
             ? [new StationBar($"Worked {state.Hits}/{recipe.Hits}", state.Hits / (float)Math.Max(1, recipe.Hits), StationBarKind.Progress)]
             : null;
 
-    /// <summary>The bar of a quern whose plate is turning: how far through its rotation it is. Null at rest.</summary>
-    public static List<StationBar>? Quern(QuernManager.QuernState? state) =>
-        state is { Spinning: true }
-            ? [new StationBar("Grinding", state.Angle / MathF.Tau, StationBarKind.Progress)]
-            : null;
+    /// <summary>The bar of a quern whose plate is turning: how far through its rotation it is, null at rest. A spinning
+    /// wheel's or a loom's is how far its unit is worked, null until all of its material is in.</summary>
+    public static List<StationBar>? Quern(QuernManager.QuernState? state) => state switch
+    {
+        { Kind: HandStationKind.Grind, Spinning: true } =>
+            [new StationBar("Grinding", state.Angle / MathF.Tau, StationBarKind.Progress)],
+        { Kind: not HandStationKind.Grind, Loaded01: >= 1f } =>
+            [new StationBar(state.Kind == HandStationKind.Spin ? "Spinning" : "Weaving", state.Worked01, StationBarKind.Progress)],
+        _ => null,
+    };
 
     /// <summary>The bar of a stamp mill or sawmill holding something: how far the unit being worked is
     /// (<paramref name="seconds"/> a unit at speed 1), captioned with its speed, or why its <paramref name="network"/>
@@ -271,9 +276,12 @@ public static class StationBars
         _ => speed > 0f ? $"Speed {speed:0.#}" : "Not turning",
     };
 
-    /// <summary>The status line of a quern with a crushable waiting: its name (drawn after its icon). Null when empty.</summary>
+    /// <summary>The status line of a quern, a spinning wheel or a loom that holds something: its name (drawn after its icon),
+    /// with how many of the unit's are in where it takes several. Null when empty.</summary>
     public static string? QuernDetail(QuernManager.QuernState? state) =>
-        state is { HasInput: true } ? Inventory.DisplayName(state.InputId) : null;
+        state is not { HasInput: true } ? null
+        : state.Needed > 1 ? $"{state.Count}/{state.Needed} {Inventory.DisplayName(state.InputId)}"
+        : Inventory.DisplayName(state.InputId);
 
     /// <summary>The bars of a cast mold: its pour, its cooling or its finished cast, each labeled with the metal and the
     /// milliliters it holds of the milliliters it needs. An empty mold shows one nameless bar at zero, since any metal it

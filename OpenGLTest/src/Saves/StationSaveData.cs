@@ -495,6 +495,15 @@ public sealed class StationSaveData
         public string? Input { get; set; }
         public float Angle { get; set; }
         public bool Spinning { get; set; }
+
+        /// <summary>The <see cref="Content.Stations.HandStationKind"/> of a spinning wheel or a loom; null for a quern.</summary>
+        public string? Kind { get; set; }
+
+        /// <summary>How many of the input it holds; null for one.</summary>
+        public int? Count { get; set; }
+
+        /// <summary>Whole turns done on them; null for none.</summary>
+        public int? Turns { get; set; }
     }
 
     /// <summary>One kiln structure, keyed by its anchor cell.</summary>

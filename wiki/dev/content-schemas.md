@@ -41,6 +41,7 @@ Gear carries an `equip` object: `slot`, `armor`, `modifiers`, `set`, `abilities`
 | Craft | `recipes/<result>.json` | `{ result, count, ingredients: [{ item or tag, count }], station, upgrade }` (`station` is the block it is made at, `upgrade` what that workbench must hold, such as `jaw` or `saw`) |
 | Cook | `recipes/cook/<input>.json` | `{ input, result, count, cookSeconds }` |
 | Crush | `recipes/crush/<input>.json` | `{ input, result, count, byproducts }`, or a mix: `{ ingredients: [...], machineOnly, result, count }`, which only the stamp mill grinds when `machineOnly` is set |
+| Spin, weave | `recipes/spin/<input>.json`, `recipes/weave/<input>.json` | `{ input, inputCount, turns, result, count }`: `turns` whole turns of the spinning wheel or the loom a unit |
 | Melt | `recipes/melt/<input>.json` | `{ input, fluid, amountMl }` |
 | Cast | `recipes/cast/<result>.json` | `{ mold, fluid, amountMl, coolSeconds, result, count }` |
 | Alloy | `recipes/alloy/<name>.json` | `{ result, parts: [{ fluid, ml }] }` |

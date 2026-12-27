@@ -832,8 +832,10 @@ public static class NetFraming
     /// (<see cref="Simulation.WorkStations.StationToolManager"/>), and a click in a station's window takes one off
     /// (<see cref="NetIntentKind.TakeStationTool"/>); an older peer would misread the first and refuse the second.
     /// 239: a bit of the posture byte of a wild animal that can be tamed says it pleads for the food it is shown
-    /// (<c>Animal.PleadingBit</c>); an older client would show it just standing.</summary>
-    public const int ProtocolVersion = 239;
+    /// (<c>Animal.PleadingBit</c>); an older client would show it just standing.
+    /// 244: a quern in the station snapshot carries its kind (a spinning wheel and a loom are kept with them), how many of
+    /// its input it holds and the turns done on them; an older peer would misread everything after the first.</summary>
+    public const int ProtocolVersion = 244;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

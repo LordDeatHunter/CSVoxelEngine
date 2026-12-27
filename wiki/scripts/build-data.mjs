@@ -241,8 +241,8 @@ for (const kind of ['forge', 'scrape', 'cut', 'shape']) {
   }
 }
 // Powered machine recipes: the sawmill's logs, the ore washer's crushed ore, the spring coiler's wire and the cutter's
-// plates, a unit at a time
-for (const [kind, folder] of [['saw', 'saw'], ['wash', 'wash'], ['coil', 'coil'], ['machinecut', 'cutter']]) {
+// plates, a unit at a time; and the spinning wheel's and the loom's, which a hand turns too
+for (const [kind, folder] of [['saw', 'saw'], ['wash', 'wash'], ['coil', 'coil'], ['machinecut', 'cutter'], ['spin', 'spin'], ['weave', 'weave']]) {
   for (const { id, file } of listJson(path.join(rdir, folder))) {
     const d = readJson(file)
     const byproducts = byproductsOf(d)
@@ -640,6 +640,8 @@ const kindText = {
   wash: ['Ore washing', 'A powered [ore washer](/game/blocks/ore_washer) with water against it rinses crushed ore into washed ore, which melts into more metal, and sifts out flecks of the trace metal the ore carries.'],
   coil: ['Spring coiling', 'A powered [spring coiler](/game/blocks/spring_coiler) winds wire into springs of the same metal. Nothing else makes a spring.'],
   machinecut: ['Cutter', 'A powered [cutter](/game/blocks/cutter) gets twice as much wire out of a plate as a [wirecutter](/game/items/wirecutter) in your hand, and wastes less glass, papyrus and cloth. It also cuts every stone slab, stair and panel a workbench with a saw would.'],
+  spin: ['Spinning', 'On a [spinning wheel](/game/blocks/spinning_wheel), two turns a ball of yarn, by hand or by the end of a spinning block against it.'],
+  weave: ['Weaving', 'On a [loom](/game/blocks/loom), four turns a fabric, by hand or by the end of a spinning block against it.'],
   bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) and it bakes while the fire burns. The chamber also bakes everything a [campfire](#campfire-cooking) does.'],
   dry_burn: ['Dry burning', 'Only in a [coke oven](/game/structures/coke_oven): load up to sixteen charges of one kind over a fire and they char together. A batch takes 40 seconds and then the time below for each charge.'],
   melt: ['Melting', 'Put the item in a crucible inside a lit kiln, or straight into a lit [alloy furnace](/game/structures/alloy_furnace).'],

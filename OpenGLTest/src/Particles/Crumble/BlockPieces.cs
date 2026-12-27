@@ -76,7 +76,7 @@ internal sealed class BlockPieces
             _vertices.Clear();
             _indices.Clear();
             uint offset = 0;
-            BlockCubeEmitter.EmitModel(_vertices, _indices, ref offset, model, Vector3.Zero, tinted: false);
+            BlockCubeEmitter.EmitModel(_vertices, _indices, ref offset, model.Emptied(), Vector3.Zero, tinted: false);
         }
         var boxes = type.Renderer == BlockRenderer.SnowLayers
             ? SnowShape.GetBoxes(x, y, z, state, type.StackMax)

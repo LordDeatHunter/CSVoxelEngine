@@ -6,7 +6,7 @@ namespace VoxelEngine.Content.Arcana;
 
 /// <summary>
 /// Every loaded recipe of every station as an <see cref="AspectMaking"/>, in load order: crafting, cooking, baking,
-/// crushing, quenching, sawing, washing, coiling, cutting, the work stations, melting, casting and alloying. Read once at load by
+/// crushing, quenching, sawing, washing, coiling, cutting, spinning, weaving, the work stations, melting, casting and alloying. Read once at load by
 /// <see cref="ArcanaSourceLoader"/>; the no-gain test walks the same list.
 /// </summary>
 internal static class RecipeMakings
@@ -25,7 +25,8 @@ internal static class RecipeMakings
         foreach (var r in ContentRegistry.DryBurnRecipes)
             list.Add(Single(r.Name, r.InputId, r.InputCount, [(r.ResultId, r.ResultCount)]));
         foreach (var r in ContentRegistry.CrushRecipes.Concat(ContentRegistry.QuenchRecipes)
-                     .Concat(ContentRegistry.MachineOnlyRecipes))
+                     .Concat(ContentRegistry.MachineOnlyRecipes).Concat(ContentRegistry.SpinRecipes)
+                     .Concat(ContentRegistry.WeaveRecipes))
             list.Add(new AspectMaking(r.Name,
                 r.Ingredients.Select(i => new AspectMaking.Input([i.Id], i.Count)).ToList(),
                 r.Outputs.Select(o => ((int)o.Id, (double)o.Count)).ToList()));

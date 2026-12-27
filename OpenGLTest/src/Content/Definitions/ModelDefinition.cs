@@ -43,10 +43,11 @@ public sealed class ModelDefinition
 
     /// <summary>
     /// One moving part (<c>Content/Models/ModelPart</c>): <c>motion</c> is <c>"turn"</c> (the default), <c>"slide"</c>,
-    /// <c>"rock"</c> or <c>"squeeze"</c>, about or along <c>axis</c> (<c>"x"</c>, <c>"y"</c> or <c>"z"</c>, the default)
+    /// <c>"rock"</c>, <c>"squeeze"</c> or <c>"grow"</c>, about or along <c>axis</c> (<c>"x"</c>, <c>"y"</c> or <c>"z"</c>, the default)
     /// through <c>origin</c> (0..16 like an element; the middle of the cell by default). <c>drive</c> is
     /// <c>"network"</c> (the default: it moves whenever the power network turns) or <c>"work"</c> (only through the
-    /// machine's own work cycle). A turn goes <c>ratio</c> times round for each turn or cycle of its drive; the others
+    /// machine's own work cycle); a grow takes <c>"load"</c> or <c>"unit"</c> instead (how much material a spinning wheel
+    /// or a loom holds, how far it is worked) and stands at that share of its length from its origin. A turn goes <c>ratio</c> times round for each turn or cycle of its drive; the others
     /// go <c>travel</c> out and back (sixteenths for a slide, degrees for a rock, a share of the length for a squeeze)
     /// along <c>curve</c> (<c>"crank"</c>, <c>"sine"</c>, <c>"hammer"</c>, <c>"stamp"</c>, <c>"puff"</c>,
     /// <c>"press"</c>), <c>ratio</c> cycles for each of the drive's, the authored pose standing <c>offset</c> (0..1)
