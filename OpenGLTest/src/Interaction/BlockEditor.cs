@@ -119,6 +119,8 @@ internal sealed class BlockEditor
     /// hands anything back and nothing fells or topples, since the server runs the real break and
     /// broadcasts what it did.
     /// </summary>
+    /// <param name="pickedUp">Whether what the block was worth is already in a hand (a stand picked up, the last wedge cut
+    /// off a wheel): it drops nothing and makes no break sound.</param>
     /// <param name="predicted">Whether <paramref name="player"/>'s own client already showed (and sounded) this
     /// break, as it does for its own mining; false for a break the world made on their behalf (a burst egg sac).</param>
     /// <param name="burnt">Whether a fire took the block (<c>WorldFireHost</c>): the block itself drops nothing
@@ -156,7 +158,7 @@ internal sealed class BlockEditor
         // Creative breaks drop nothing, but trees still fall. A client rolls no loot at all: what
         // a break drops is the server's, and reaches the client as drops it can pick up.
         var creative = player.IsCreative;
-        var dropsLoot = !creative && !_clientMode && !burnt;
+        var dropsLoot = !creative && !_clientMode && !burnt && !pickedUp;
         // Stations hand back what they held only where they really run
         var stationDrops = _clientMode ? null : _dropManager;
 
