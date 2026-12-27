@@ -416,7 +416,7 @@ internal sealed class LocalPlayer
         Player.SetTap(tap != null || milked != null, tap is { } hole
             ? Content.Shapes.TapHoles.HolePoint(hole.X, hole.Y, hole.Z, hole.Face,
                 _world.GetChunkManager().GetStateGlobal(hole.X, hole.Y, hole.Z))
-            : milked?.UdderPoint ?? default);
+            : milked?.UdderPoint() ?? default);
         // A disabled offhand (a two-handed item in the main hand) is drawn empty
         _offhandId = Inventory.OffhandUsable ? Inventory.OffhandId : (ushort)0;
         HasOffhand = _offhandId != 0 && Inventory.OffhandCount > 0;

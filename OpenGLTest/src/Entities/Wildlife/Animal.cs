@@ -194,14 +194,11 @@ public abstract class Animal : RealmMob
     public bool IsBeingMilked => Milk is { IsDrawn: true };
 
     /// <summary>Where its teats are in the world as it stands (<see cref="MilkSpec.Udder"/>).</summary>
-    public Vector3 UdderPoint
+    public Vector3 UdderPoint(float across = 0f)
     {
-        get
-        {
-            var at = (Milk?.Spec.Udder ?? Vector3.Zero) * BodyScale;
-            var right = new Vector3(-Forward.Z, 0f, Forward.X);
-            return Position + new Vector3(0f, at.Y - BodyHalfHeight, 0f) + right * at.X - Forward * at.Z;
-        }
+        var at = (Milk?.Spec.Udder ?? Vector3.Zero) * BodyScale;
+        var right = new Vector3(-Forward.Z, 0f, Forward.X);
+        return Position + new Vector3(0f, at.Y - BodyHalfHeight, 0f) + right * (at.X + across) - Forward * at.Z;
     }
 
     /// <summary>Starts the calm a feeding buys a wild animal (<see cref="TamingConfig.FedCalmSeconds"/>).</summary>

@@ -64,11 +64,10 @@ internal sealed class MilkStream
         left -= deltaTime;
         if (left <= 0f)
         {
-            var color = new Vector3(liquid.Color.R, liquid.Color.G, liquid.Color.B) / 255f * 0.92f;
-            var across = Vector3.UnitX * (side * MilkingConfig.SquirtSpread);
-            debris.Gore(animal.UdderPoint + across, -Vector3.UnitY, color, MilkingConfig.SquirtDrops, MilkingConfig.SquirtSpeed,
+            var color = new Vector3(liquid.Color.R, liquid.Color.G, liquid.Color.B) / 255f;
+            debris.Jet(animal.UdderPoint(side * MilkingConfig.SquirtSpread), color, MilkingConfig.SquirtDrops, MilkingConfig.SquirtSpeed,
                 MilkingConfig.SquirtDropSize);
-            sounds.PlayAt(SfxLibrary.MilkSquirtGroup, animal.UdderPoint);
+            sounds.PlayAt(SfxLibrary.MilkSquirtGroup, animal.UdderPoint());
             left += MilkingConfig.SquirtSeconds;
             side = -side;
         }

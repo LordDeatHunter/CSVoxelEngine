@@ -206,7 +206,7 @@ public sealed class RemotePlayer
     public void SetMilking(Animal? animal)
     {
         MilkedAnimal = animal;
-        if (animal != null) Model.SetTap(true, animal.UdderPoint);
+        if (animal != null) Model.SetTap(true, animal.UdderPoint());
     }
 
     public bool HeldLit { get; private set; }

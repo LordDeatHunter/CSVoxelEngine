@@ -18,12 +18,12 @@ public static class MilkingConfig
     public const float DryBelowMl = 40f;
 
     /// <summary>Seconds between two pulls: a jet from alternating teats and its sound.</summary>
-    public const float SquirtSeconds = 0.42f;
+    public const float SquirtSeconds = 0.36f;
 
-    /// <summary>The drops of one jet, how fast they fall (blocks a second) and how big they are (blocks).</summary>
-    public const int SquirtDrops = 4;
-    public const float SquirtSpeed = 1.6f;
-    public const float SquirtDropSize = 0.035f;
+    /// <summary>The beads of one jet, how fast they start to fall (blocks a second) and how big they are (blocks).</summary>
+    public const int SquirtDrops = 9;
+    public const float SquirtSpeed = 0.9f;
+    public const float SquirtDropSize = 0.04f;
 
     /// <summary>How far the jets of the two sides stand apart, in blocks.</summary>
     public const float SquirtSpread = 0.07f;
